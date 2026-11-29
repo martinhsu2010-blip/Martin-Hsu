@@ -12,7 +12,8 @@ BASE = "f4e5782251ea7efa672354a136ed0d797087c1db"
 PHONE = "Mozilla/5.0 (Linux; Android 14; Mobile) AppleWebKit/537.36 Chrome/130.0 Mobile Safari/537.36"
 VIEW = dict(width=800, height=450)
 READY = "window.__VH && __VH.WORLD.vehicles.length && __VH.renderer"
-STRUCT_FIELDS = ("meshes", "calls", "triangles", "geometries", "textures", "materials", "bodies", "shapes")
+RENDER_FIELDS = ("meshes", "calls", "triangles", "geometries", "textures", "materials")
+PHYSICS_FIELDS = ("bodies", "shapes")
 
 INIT_SCRIPT = """let seed=5019, gameSeed=5019;
 Math.random=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
@@ -69,7 +70,8 @@ MEASURE = """async () => {
     prev=key;
     await new Promise(res=>setTimeout(res,500));
   }
-  if(streak<5) return {settled:false,rows:[],content:null};
+  if(streak<5) return {settled:false,settledSnap:null,rows:[],content:null};
+  const settledSnap=last.snap;
   const t0=Math.ceil((performance.now()+100)/1000)*1000, rows=[];
   for(let i=0;i<120;i++){
     r.info.autoReset=false; r.info.reset(); gameFrame(t0+40*i);
@@ -90,44 +92,35 @@ MEASURE = """async () => {
     standaloneDelta={pre,post,keysMatch:JSON.stringify(preKeys)===JSON.stringify(postKeys)};
     spyAfter={...window.__we03Spy};
   }
-  return {settled:true,rows,content:last.inv.content,endContent:endInv.content,spyBefore,spyAfter,standaloneDelta};
+  return {settled:true,settledSnap,rows,content:last.inv.content,endContent:endInv.content,spyBefore,spyAfter,standaloneDelta};
 }"""
-
 
 @contextmanager
 def serve():
-    base = subprocess.check_output(["git", "show", BASE + ":index.html"], cwd=ROOT)
-    candidate = (ROOT / "index.html").read_bytes()
-
+    base, candidate = subprocess.check_output(["git", "show", BASE + ":index.html"], cwd=ROOT), (ROOT / "index.html").read_bytes()
     class Handler(SimpleHTTPRequestHandler):
         def do_GET(self):
             parts = urlsplit(self.path).path.split("/", 2)
             if len(parts) == 3 and parts[1] in ("base", "pr") and parts[2] == "index.html":
-                data = (base if parts[1] == "base" else candidate).replace(
-                    b"Math.random()", b"window.gameRandom()"
-                ).replace(b"window.__VH = { TREE_COLLIDERS", b"window.__VH = { composer, persistSave, TREE_COLLIDERS")
+                data = (base if parts[1] == "base" else candidate).replace(b"Math.random()", b"window.gameRandom()").replace(b"window.__VH = { TREE_COLLIDERS", b"window.__VH = { composer, persistSave, TREE_COLLIDERS")
                 self.send_response(200)
                 self.send_header("Content-Type", "text/html; charset=utf-8")
                 self.send_header("Content-Length", str(len(data)))
                 self.end_headers()
                 self.wfile.write(data)
                 return
-            if len(parts) == 3 and parts[1] in ("base", "pr"):
-                self.path = "/" + parts[2]
+            if len(parts) == 3 and parts[1] in ("base", "pr"): self.path = "/" + parts[2]
             super().do_GET()
-        def log_message(self, *_):
-            pass
+        def log_message(self, *_): pass
     with ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Handler, directory=ROOT)) as srv:
         threading.Thread(target=srv.serve_forever, daemon=True).start()
         try: yield f"http://127.0.0.1:{srv.server_port}"
         finally: srv.shutdown()
 
 def new_ctx(browser, save=None):
-    ctx = browser.new_context(viewport=VIEW, screen=VIEW, device_scale_factor=1, is_mobile=True,
-                              has_touch=True, user_agent=PHONE, service_workers="block")
+    ctx = browser.new_context(viewport=VIEW, screen=VIEW, device_scale_factor=1, is_mobile=True, has_touch=True, user_agent=PHONE, service_workers="block")
     ctx.add_init_script("if(!localStorage.getItem('vh_settings'))localStorage.setItem('vh_settings',JSON.stringify({quality:'LOW',qualityDevice:'PHONE',fpsCap:30}));")
-    if save is not None:
-        ctx.add_init_script("if(!localStorage.getItem('vh_save'))localStorage.setItem('vh_save'," + json.dumps(json.dumps(save)) + ");")
+    if save is not None: ctx.add_init_script("if(!localStorage.getItem('vh_save'))localStorage.setItem('vh_save'," + json.dumps(json.dumps(save)) + ");")
     ctx.add_init_script(INIT_SCRIPT)
     return ctx
 
@@ -155,7 +148,8 @@ def run_side(pw, exe, host, target, save_fixture):
         assert not errors, f"{target} pageerrors: {errors}"
         for k in ("content", "endContent"):
             if batch.get(k) is not None: batch[k] = hashlib.sha256(batch[k].encode()).hexdigest()
-        print(f"[{target}] settled={batch['settled']} content={str(batch['content'])[:12]} last={batch['rows'][-1] if batch['rows'] else None}", flush=True)
+        ss = batch["settledSnap"]
+        print(f"[{target}] settled={batch['settled']} content={str(batch['content'])[:12]} settledPhys={{bodies:{ss['bodies'] if ss else None},shapes:{ss['shapes'] if ss else None}}} last={batch['rows'][-1] if batch['rows'] else None}", flush=True)
         return meta, batch
     return with_page(pw, exe, save_fixture, _run)
 
@@ -185,7 +179,13 @@ def main():
     if not (b1["settled"] and b2["settled"] and pr["settled"]) or b1["content"] != b2["content"] or b1["content"] != pr["content"] or b1["endContent"] != pr["endContent"]:
         print("RESULT: INCONCLUSIVE (scene settlement or inventory mismatch)")
         raise SystemExit(2)
-    for f in STRUCT_FIELDS:
+    for f in PHYSICS_FIELDS:
+        v1, v2, vp = b1["settledSnap"][f], b2["settledSnap"][f], pr["settledSnap"][f]
+        if v1 != v2:
+            print(f"RESULT: INCONCLUSIVE (BASE/BASE repeat disagree on settled {f}: {v1} vs {v2})")
+            raise SystemExit(2)
+        assert v1 == vp, f"Physics regression on settled {f}: BASE={v1} PR={vp}"
+    for f in RENDER_FIELDS:
         r1, r2, rp = [x[f] for x in b1["rows"]], [x[f] for x in b2["rows"]], [x[f] for x in pr["rows"]]
         if r1 != r2:
             print(f"RESULT: INCONCLUSIVE (BASE/BASE repeat disagree on {f})")
@@ -195,7 +195,7 @@ def main():
     assert pr["spyAfter"]["instances"] == 1 and pr["spyAfter"]["calls"] > 0, pr["spyAfter"]
     assert pr["standaloneDelta"]["keysMatch"] and pr["standaloneDelta"]["pre"] == pr["standaloneDelta"]["post"]
     print("SPY:", pr["spyBefore"], "->", pr["spyAfter"])
-    print("RESULT: PASS (WE-03B BASE/BASE reproducible, PR==BASE +0 on all structural/physics/save metrics, zero instances/calls in normal play)")
+    print("RESULT: PASS (WE-03B BASE/BASE reproducible, PR==BASE +0 on settled bodies/shapes & 120-frame render/save metrics, zero instances/calls in normal play)")
 
 if __name__ == "__main__":
     main()

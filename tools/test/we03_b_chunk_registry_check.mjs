@@ -120,6 +120,10 @@ function checkWS01(api) {
             assert.equal(runSignature(orders[oi]), baseline, `WS01_DETERMINISM mismatch run=${r} order=${oi}`);
         }
     }
+    const sortReg = api.createChunkRegistry();
+    for (const id of ['a', 'B', 'Z', 'b']) sortReg.register({ object_id: id, prototype_id: 'R01', bounds: { minX: 0, minZ: 0, maxX: 10, maxZ: 10 } });
+    assert.deepEqual(sortReg.snapshot().objectIds, ['B', 'Z', 'a', 'b'], 'WS01_UTF16_SORT');
+    assert.deepEqual(sortReg.queryAABB({ minX: 0, minZ: 0, maxX: 10, maxZ: 10 }).map((r) => r.object_id), ['B', 'Z', 'a', 'b'], 'WS01_UTF16_SORT');
 }
 
 // WS02: Spatial correctness, 10,000 synthetic AABBs, boundaries, strict parser, limits, aliasing, Map keys
@@ -280,6 +284,13 @@ function checkWS04(api) {
     }
     assert.deepEqual([legalOk, illegalRej], [12, 37], 'WS04_EXACT_12_OF_49');
     assert.equal('setCollisionState' in api.createChunkRegistry(), false, 'WS04_NO_COLLISION_SETTER');
+    for (const [fSt, tSt] of [['READY', 'ACTIVE'], ['EVICTING', 'UNLOADED']]) {
+        const nr = api.createChunkRegistry();
+        nr.register({ object_id: 'nt', prototype_id: 'R01', bounds: { minX: 0, minZ: 0, maxX: 10, maxZ: 10 } });
+        const tok = reachState(nr, 'nt', fSt);
+        const r = nr.transitionVisualState('nt', tSt);
+        assert.deepEqual([r.accepted, r.reason, nr.getObject('nt').visual_state, nr.getObject('nt').generation_token], [false, 'STALE_TOKEN', fSt, tok], `WS04_NO_TOKEN_REJECT ${fSt}->${tSt}`);
+    }
 
     const reg = api.createChunkRegistry();
     reg.register({ object_id: 'sim', prototype_id: 'R01', bounds: { minX: 0, minZ: 0, maxX: 10, maxZ: 10 } });
@@ -368,6 +379,7 @@ function checkWS25(api) {
     assert.deepEqual(api.getHlodMetadata('L0:-3:3'), { parent_chunk_id: 'L1:-2:1', hierarchy_level: 0, aggregate_bounds: null, representation_type: 'UNIMPLEMENTED' });
     assert.equal(api.getHlodMetadata('L2:0:0').parent_chunk_id, null);
     assert.throws(() => api.getParentChunkId('L2:0:0'), RangeError);
+    assert.throws(() => api.getParentChunkCoord(0, 0, 2), /No HLOD parent/, 'WS25_L2_COORD_NO_PARENT');
 
     const rng = makeRng(2525);
     const bigCases = [
@@ -385,7 +397,7 @@ function checkWS25(api) {
     }
 }
 
-// NC01-NC15: every mutation must trigger its own named AssertionError (never tool crash)
+// NC01-NC15 + T-1 mutants: every mutation must trigger its own named AssertionError (never tool crash)
 function checkNegativeControls() {
     const mutate = (pat, rep) => {
         assert.ok(block.includes(pat), `NC_PATCH_ANCHOR missing: ${pat}`);
@@ -407,6 +419,9 @@ function checkNegativeControls() {
         ['NC13', 'WS03_FIXTURE_OWNER', () => checkWS03(mutate('minZ: boundsInternal[1], maxX: boundsInternal[2]', 'maxX: boundsInternal[1], minZ: boundsInternal[2]'))],
         ['NC14', 'NC14_INTERNAL_REF_LEAK', () => checkWS02(mutate('return rec ? cloneRecord(rec) : null;', 'return rec || null;'))],
         ['NC15', 'WS04_COLLISION_UNCHANGED', () => checkWS04(mutate('rec.visual_state = toState;', 'rec.visual_state = toState; rec.collision_state = toState;'))],
+        ['T1_NO_TOK', 'WS04_NO_TOKEN_REJECT', () => checkWS04(mutate("'EVICTING->UNLOADED', 'READY->ACTIVE'", "'LOADING->READY'"))],
+        ['T1_UTF16_SORT', 'WS01_UTF16_SORT', () => checkWS01(mutate('const compareObjectId = (a, b) => (a < b ? -1 : (a > b ? 1 : 0));', 'const compareObjectId = (a, b) => a.localeCompare(b);'))],
+        ['T1_L2_COORD', 'WS25_L2_COORD_NO_PARENT', () => checkWS25(mutate('if (lv !== 0 && lv !== 1) throw', 'if (lv !== 0 && lv !== 1 && lv !== 2) throw'))],
     ];
     for (const [id, tag, fn] of cases) {
         let caught = null;
