@@ -1,5 +1,6 @@
 # Release log (newest first). Game releases need version + commit SHA.
 
+- 2026-11-29 | vh-2026-11-29-01 | Claude (impl. Codex) | main c5b7173 | T-018A2 device frame-time diagnostics released (PR #142 main 0f756eb + release PR #147): HUD and recorder only with `?fps=1`, no behaviour change; new CI workflow `we03-a2.yml`; D-073 (R3 wording) and D-074 (A2 accepted on one device cell: S26 Ultra / PHONE_MED / CBD day, P99 16.8 ms; eight cells PENDING_EVIDENCE); no budget approved
 - 2026-11-29 | (docs only, no game release) | Claude | main ca0547f | D-071: Martin selects the Implementer (Codex/Gemini alternatives presented by ChatGPT) for new tasks; COLLAB v3.6 section 5.1 sentence added; not retroactive; no game change, no CACHE bump
 - 2026-11-29 | (tooling and docs only, no game release) | Claude | main 8164d3a | D-072 (Claude runs the A2-C16 browser part); tooling PR #143 and review/evidence PR #144 merged; T-018A2 PR #142 reviewed: REQUEST CHANGES (R1), A2-C16 PASS; no game change on main, no CACHE bump
 - 2026-11-29 | (docs only, no game release) | Claude | main 831fc72 | ChatGPT concurrence with T-018A2 v1.1 and A2-C1..C17 recorded (D-070); no new blocker; no game change, no CACHE bump

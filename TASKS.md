@@ -20,7 +20,7 @@ Base commit: full `origin/main` SHA confirmed when Codex starts (registration co
 Spec: `specs/T-018A2-spec-v1.1.md` (entry point, supersedes v1.0 per D-070; Claude conditions A2-C1..C17 win) + ChatGPT draft `specs/T-018A2-draft-v1.1-chatgpt.md` + `specs/T-018A2-g0-review-v1.0.md` + `specs/T-018A2-g0-followup-v1.1.md`; governance `specs/WE-03-budget-governance-v1.0.md`
 Scope: `index.html` diagnostics block only (<= 250 added+changed lines, WE03A2-DIAG banners, active only with `?fps=1`), `tools/test/we03_a2_diagnostics_check.mjs`, `tools/test/we03_a2_browser_check.py` (<= 700 lines combined). No `sw.js`, manifest, save, pacing, quality, physics or rendering change; no streaming.
 Gates: A2-G01..G18 plus negative controls NC01..NC14; CI green; Claude and ChatGPT review; device matrix 3x3 per A2-C12/C15 (B4 >= 0.97 x fpsCap is reported, not an A2 gate, D-070); Martin acceptance.
-Status: Registered; Codex implementing in PR #142 (single active code PR). Review of 0a94942f: A2-C16 PASS, REQUEST CHANGES for R1 (browser comparison non-deterministic, `specs/T-018A2-review-pr142-v1.0.md`); Claude runs the A2-C16 browser part (D-072); rebase after tooling PR #143. T-018B and later, budget values, streaming and WE-04..WE-09 not authorized. ChatGPT concurred with A2-C1..C17 (D-070); Claude owes Martin a device operation sheet before device acceptance.
+Status: Done (D-074, accepted by Martin 2026-11-29 18:52). PR #142 merged (main 0f756eb, D-073); release PR #147 (main c5b7173, CACHE `vh-2026-11-29-01`) with CI workflow `we03-a2.yml`. Device evidence: one cell (S26 Ultra / PHONE_MED / CBD day, driving), `specs/we03/a2_device_evidence/`; the other eight 3x3 cells are PENDING_EVIDENCE (deviation from D-069). No numeric budget approved; T-018B and later, streaming and WE-04..WE-09 not authorized.
 
 ### T-018 WE-03 C+ Hybrid World Streaming Architecture (series umbrella, not a code task; HIGH-risk series, decomposed into small sequential tasks) (Registered 2026-11-28, D-065; approved by Martin 2026-11-28 21:20)
 Owner: Claude
@@ -30,7 +30,7 @@ Priority: P1
 Base commit: Engineering BASE `e8d5250fce0ea5f07f68840481cb95d2eca803fb` (game source equals Audit BASE `84319439243b51aa8d119e33eb62a0637feea887`; CACHE `vh-2026-11-27-02`); each subtask records its own baseline SHA.
 Spec: `specs/WE-03-series-spec-v1.0.md` (entry point, Claude conditions B1, B2, B4, B5, B6 and N1-N11 win) + ChatGPT draft `specs/WE-03-draft-v1.0-chatgpt.md` + `specs/WE-03-g0-review-v1.0.md`
 Scope: series constraints and subtask sequence only. No game file, `sw.js`, CACHE, `vh_save`, WE-01/WE-02 artifact or verdict is touched or authorized; WE-04..WE-09 not authorized; draft section 22 budgets stay provisional until T-018A1 is accepted and Martin confirms revised budgets.
-Status: Registered; T-018A1 is Done (D-067); T-018A2 registered (D-069). Every other subtask, starting with T-018B, is registered only when its own spec is approved by Martin. Budget governance (plan C) adopted by D-068; no numeric budget approved.
+Status: Registered; T-018A1 is Done (D-067); T-018A2 is Done (D-074; one device cell, eight PENDING_EVIDENCE). Every other subtask, starting with T-018B, is registered only when its own spec is approved by Martin. Budget governance (plan C) adopted by D-068; no numeric budget approved.
 
 ### T-018A1 WE-03A Performance Baseline and Architecture Calibration (read-only measurement tooling and reports; LOW risk, LARGE volume) (Registered 2026-11-28, D-065; approved by Martin 2026-11-28 21:20; pre-start gates PASS)
 Owner: Claude
