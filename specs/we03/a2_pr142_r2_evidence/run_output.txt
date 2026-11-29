@@ -1,0 +1,10 @@
+Claude independent run at 7e852dd47d4a6782250bd0fba2827f03cbb6954b (Codex R1 revision), SwiftShader headless, 844x390
+python3 tools/test/we03_a2_browser_check.py --artifacts /tmp/we03-a2-r1
+  A2-C16 geometry PASS
+  PostFX False and True: base-True, pr-False PASS for calls, triangles, meshes, materials, textures, bodies, shapes; contacts INCONCLUSIVE (BASE repeats disagree)
+  pr-True (diagnostics ON): calls FAIL, triangles FAIL (both PostFX modes); meshes, materials, textures, bodies, shapes PASS
+  RESULT: AssertionError matched-content regressions [(False,'pr-True','calls'),(False,'pr-True','triangles'),(True,'pr-True','calls'),(True,'pr-True','triangles')]
+Row diff: only measured callback index 5 differs: BASE 368 calls / 911,558 tri vs diagnostics-on 334 / 911,150 (PostFX True: 370/911,560 vs 336/911,152). All other 29 rows equal.
+Cause: finish.beforeRender calls info.reset() after update(); counts of anything rendered earlier in the same frame (callback 5 has a pre-render pass, 34 calls) are discarded, so diagnostics-on counters are not full-frame.
+Hypothesis check (temporary local patch, NOT in the PR): move info.reset() from beforeRender to begin() (frame start). Result: RESULT: PASS, all render fields PASS in both modes (evidence in hypothesis_reset_at_frame_start/). 
+Node test we03_a2_diagnostics_check.mjs PASS; CI at the commit: check success, facade success, syntax in progress when sampled.

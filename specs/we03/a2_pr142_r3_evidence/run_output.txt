@@ -1,0 +1,8 @@
+Claude independent run at 1f6df6a4c0004395fbe03b151f1f4b8aae1c9f50 (Codex R2 revision), SwiftShader headless, 844x390
+python3 tools/test/we03_a2_browser_check.py --artifacts /tmp/we03-a2-r2   -> EXIT 0
+  A2-C16 geometry PASS
+  PostFX False and True, labels base-True / pr-False / pr-True: calls, triangles, meshes, materials, textures, bodies, shapes all PASS; contacts INCONCLUSIVE: BASE repeats disagree
+  RESULT: PASS (matched structural, save and HUD checks; see contacts verdicts; device FPS pending)
+Also PASS at this commit: syntax_check, i18n_check.py/.mjs, hud_check, camera_check(a08531a), traffic, collision, suburb, urban, we03_a2_diagnostics_check.
+CI at the commit: check success, facade success, syntax success.
+Diff since 7e852dd: index.html 4 lines (info.reset() moved from beforeRender to begin()); we03_a2_diagnostics_check.mjs +24/-6. index.html total 210 added + 22 deleted (232); tests 326 + 225 = 551.
