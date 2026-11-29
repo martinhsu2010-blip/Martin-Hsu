@@ -12447,7 +12447,9 @@
             const physics={bodies:U,shapes:U,contacts:U,substeps:U,contactsUpdated:false};
             let phase='COLD', id=1, measure=0, removed=0, signature=null, start=0, previous=null;
             let count=0, used=0, cursor=0, overflow=0, over50=0, over100=0, stalls=0, max=0, longest=eventSlot();
-            const emptyStats={frameP50:U,frameP95:U,frameP99:U,physicsP95:U,gameUpdateP95:U,renderP95:U,sortedSamples:0};
+            const emptyStats={frameP50:U,frameP95:U,frameP99:U,physicsP95:U,gameUpdateP95:U,renderP95:U,sortedSamples:0,finalStatsUpdate:false};
+            const aggregatedStats={percentileWindow:'last 60 s',counterWindow:'whole segment'}, cpuKeys=['','physicsP95','gameUpdateP95','renderP95'];
+            const q=p=>used?scratch[Math.ceil(used*p)-1]:U, shapeCount=(sum,b)=>sum+b.shapes.length;
             let stats=emptyStats, lastStats=-Infinity, seq=0, pending=null, programDelta=0, textureDelta=0, geometryDelta=0, programName=U;
             let hiddenAt=document.hidden?performance.now():null, hiddenMs=0, interruptions=0, sampleMs=0, sampled=0;
             let startHour,startX,startZ,endHour,endX,endZ, binStart=null,binFrames=0,binCount=0,binIndex=0;
@@ -12473,17 +12475,18 @@
                 const pos=getActivePosition();
                 endHour=STATE.timeOfDay; endX=pos.x; endZ=pos.z;
             }
-            function aggregate(now) {
-                const before=performance.now(), n=used, q=(p)=>n?scratch[Math.ceil(n*p)-1]:U;
-                stats={statisticsAt:now,percentileWindow:'last 60 s',counterWindow:'whole segment',sortedSamples:n};
+            let aggregatedCount=0;
+            function aggregate(now,final=false) {
+                const before=performance.now(), n=used;
+                stats=aggregatedStats; stats.statisticsAt=now; stats.sortedSamples=n; stats.finalStatsUpdate=final; aggregatedCount=count;
                 for (let column=0;column<samples.length;column++) {
                     for (let i=0;i<n;i++) scratch[i]=samples[column][(cursor-n+i+capacity)%capacity];
-                    scratch.subarray(0,n).sort();
-                    if (!column) Object.assign(stats,{frameP50:q(.5),frameP95:q(.95),frameP99:q(.99)});
-                    else stats[['','physicsP95','gameUpdateP95','renderP95'][column]]=q(.95);
+                    if (final) {scratch.fill(Infinity,n); scratch.sort();} else scratch.subarray(0,n).sort();
+                    if (!column) {stats.frameP50=q(.5); stats.frameP95=q(.95); stats.frameP99=q(.99);}
+                    else stats[cpuKeys[column]]=q(.95);
                 }
                 physics.bodies=physicsWorld.bodies.length;
-                physics.shapes=physicsWorld.bodies.reduce((sum,b)=>sum+b.shapes.length,0);
+                physics.shapes=physicsWorld.bodies.reduce(shapeCount,0);
                 stats.statsUpdateMs=performance.now()-before; lastStats=now;
             }
             function summary(reason) {
@@ -12501,8 +12504,8 @@
             }
             function close(reason) {
                 if (previous===null) return;
-                if (previous-lastStats>=1000) {
-                    aggregate(previous);
+                if (count!==aggregatedCount) {
+                    aggregate(previous,true);
                     finalStatsCost=stats.statsUpdateMs;
                 }
                 if (frozen.length===8) { frozen.splice(1,1); removed++; }
@@ -12510,7 +12513,7 @@
                 if (reason==='boundary' && phase!=='COLD') phase='MEASURE_'+(++measure);
                 else {phase='WARM_UP'; measure=0;}
                 id++; previous=null; pending=null; signature=null; stats=emptyStats;
-                count=used=cursor=overflow=over50=over100=stalls=max=0;
+                aggregatedCount=count=used=cursor=overflow=over50=over100=stalls=max=0;
                 longest=eventSlot();
             }
             function interrupt(reason) {

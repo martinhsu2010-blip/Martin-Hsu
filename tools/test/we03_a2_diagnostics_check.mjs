@@ -67,6 +67,28 @@ function percentiles(s) {
         for(const p of [50,95,99])assert.equal(got['frameP'+p],rank(xs,p/100),'nearest rank');
     }
 }
+function finalStats(s) {
+    for (const n of [30,60]) {
+        const f=fixture(s); f.frame(10);
+        for (let i=1;i<=n;i++) f.frame(10+i*34);
+        assert.equal(f.snapshot().finalStatsUpdate,false);
+        f.frame(10+n*34+500);
+        const d=f.freeze();
+        assert.deepEqual([d.sampleCount,d.sortedSamples,d.frameP99,d.longestFrame,d.finalStatsUpdate],
+            [n+1,n+1,500,500,true],'interrupted final statistics');
+    }
+    const f=fixture(s); f.frame(10);
+    for (let i=1;i<59;i++) f.frame(10+i*1000);
+    f.costs.fill(12); f.frame(59010);
+    assert.equal(f.snapshot().sortedSamples,59);
+    for (const t of [59210,59410,59610,60010]) f.frame(t);
+    const d=f.snapshot().coldSnapshot;
+    assert.deepEqual([d.reason,d.sortedSamples,d.sampleCount,d.finalStatsUpdate],['boundary',63,63,true]);
+    assert.deepEqual([d.physicsP95,d.gameUpdateP95,d.renderP95],[12,24,12]);
+    const settled=fixture(s); settled.frame(10); settled.frame(1030);
+    assert.equal(settled.freeze().finalStatsUpdate,false,'already current at close');
+}
+finalStats(block);
 function thresholds(s) {
     const got=runList(intervals,s);
     assert.deepEqual([got.over50,got.over100,got.over50Ratio,got.over100Ratio],[3,1,.3,.1],'strict thresholds');
@@ -182,21 +204,22 @@ for(const preset of presets) {
     assert.equal(f.snapshot().preset,preset);
 }
 const negative=[
-    [percentiles,'Math.ceil(n*p)','Math.floor(n*p)',/nearest rank/],
+    [percentiles,'Math.ceil(used*p)','Math.floor(used*p)',/nearest rank/],
     [thresholds,'interval>50','interval>=50',/strict thresholds/],
     [stall,'if (interval<=0)','if (interval<=0 || interval>2000)',/stall retained/],
     [stall,'const interval=now-previous','const interval=Math.min(100,now-previous)',/unclamped interval/],
     [cap,'if (elapsed < interval - 1) return;', 'if (elapsed < interval - 1) {recordFps(now);return;}',/rendered callbacks only/],
     [phases,"phase='WARM_UP'; measure=0","phase='COLD'; measure=0",/cold isolated/],
     [off,"get('fps')==='1'","get('fps')!=='0'",/default off/],
-    [counters,'physics.shapes=physicsWorld.bodies.reduce((sum,b)=>sum+b.shapes.length,0)','physics.shapes=0',/Cannon counters/],
+    [counters,'physics.shapes=physicsWorld.bodies.reduce(shapeCount,0)','physics.shapes=0',/Cannon counters/],
     [counters,'resources.drawCalls=info.render?.calls??U','resources.drawCalls=0',/all render passes/],
     [availability,'gpuTime:U','gpuTime:0',/GPU unavailable/],
     [overflow,'{overflow++; used--;}','{used--;}',/valid window overflow/],
     [attrib,'advance(now);','cpu.physicsStepMs=t2-t1; advance(now);',/preceding CPU/],
     [resets,'info.autoReset=false','info.autoReset=true',/diagnostic autoReset/],
     [viewport,'signature.viewportWidth!==innerWidth','false',/viewport interruption/],
-    [updatePass,'finish.beforeRender=()=>{t3=','finish.beforeRender=()=>{info.reset(); t3=',/update pass included/]
+    [updatePass,'finish.beforeRender=()=>{t3=','finish.beforeRender=()=>{info.reset(); t3=',/update pass included/],
+    [finalStats,'count!==aggregatedCount','previous-lastStats>=1000',/interrupted final statistics/]
 ];
 for(const [i,[check,a,b,reason]] of negative.entries()) {
     assert.ok(block.includes(a));assert.throws(()=>check(block.replace(a,b)),e=>e.code==='ERR_ASSERTION' && reason.test(e.message));
