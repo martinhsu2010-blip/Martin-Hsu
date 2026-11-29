@@ -12747,6 +12747,329 @@
         window.__VH = { TREE_COLLIDERS, refreshTreeColliders, treeColliderDiagnostics, PHYS_DEBUG, setPhysicsDebug, updatePhysicsDebug, TRAFFIC, updateTrafficPhysics, trafficDiagnostics, changeLanguage, refreshMissionLabels, renderDrivingHUD, showBanner, VH_I18N, WMAP, openGameHub, closeModals, __stunt: (dt) => updateStuntJumps(dt), __recycle: (dt) => recycleTraffic(dt), SAVE, STUNT, DELIVERY, CAR_MODELS, loadCarModel, startDeliveryJob, nearestDepot, getActivePosition, TREES, DAY, skyAtHour, applySkyParams, updateDayCycle, __th: terrainHeight, RealisticRaycastVehicle, updateFacadeLOD, applyQualitySetting, applySkyPreset, ROAD_NET, MISSION, startMission, THREE, CANNON, STATE, INPUT, WORLD, CAM, PLAYER, physicsWorld, camera, scene, renderer, toggleEnterExitCar, teleportTo, updateCameraAndLights, buildShowcaseSiteA, setShowcaseSiteAVisible, applyShowcaseFacades, buildShowcaseFacadeMaps, buildShowcaseFacadeLayout, buildShowcaseSiteANear, updateShowcaseSiteALOD };
         if (recordFps) window.__VH.diag=recordFps.api;
         // === WE03A2-DIAG END ===
+        // === WE03B-CHUNK-REGISTRY BEGIN ===
+        const WE03B_API = (() => {
+            const CHUNK_SIZE = 128;
+            const MAX_OBJECT_CHUNKS = 256;
+            const MAX_QUERY_CHUNKS = 4096;
+            const HLOD_LEVELS = Object.freeze([0, 1, 2]);
+            const VISUAL_STATES = Object.freeze(['UNLOADED', 'QUEUED', 'LOADING', 'READY', 'ACTIVE', 'EVICTING', 'FAILED']);
+            const COLLISION_STATES = Object.freeze(['UNLOADED', 'QUEUED', 'LOADING', 'READY', 'ACTIVE', 'EVICTING', 'FAILED']);
+            const LEGAL_VISUAL_TRANSITIONS = new Map([
+                ['UNLOADED', new Set(['QUEUED'])],
+                ['QUEUED', new Set(['LOADING', 'UNLOADED'])],
+                ['LOADING', new Set(['READY', 'UNLOADED', 'FAILED'])],
+                ['READY', new Set(['ACTIVE', 'UNLOADED'])],
+                ['ACTIVE', new Set(['EVICTING'])],
+                ['EVICTING', new Set(['UNLOADED'])],
+                ['FAILED', new Set(['QUEUED', 'UNLOADED'])],
+            ]);
+            const TOKEN_REQUIRED_EDGES = new Set(['LOADING->READY', 'LOADING->FAILED', 'EVICTING->UNLOADED', 'READY->ACTIVE']);
+            const CHUNK_ID_RE = /^L(0|1|2):(0|-?[1-9]\d*):(0|-?[1-9]\d*)$/;
+
+            const normZero = (n) => (n === 0 ? 0 : n);
+            const compareObjectId = (a, b) => (a < b ? -1 : (a > b ? 1 : 0));
+
+            function assertFinite(n, label) {
+                if (typeof n !== 'number' || !Number.isFinite(n)) throw new TypeError(`Invalid finite number: ${label}`);
+                return normZero(n);
+            }
+            function assertSafeInt(n, label) {
+                if (typeof n !== 'number' || !Number.isSafeInteger(n)) throw new RangeError(`Invalid safe integer: ${label}`);
+                return normZero(n);
+            }
+            function validateId(id, label) {
+                if (typeof id !== 'string' || id.length === 0 || id.trim() !== id) {
+                    throw new TypeError(`Invalid ${label}: must be non-empty trimmed string`);
+                }
+                return id;
+            }
+            function worldToChunkIndex(coord) {
+                const c = assertFinite(coord, 'coord');
+                return assertSafeInt(Math.floor(c / CHUNK_SIZE), 'chunkIndex');
+            }
+            function worldToChunkCoord(x, z) {
+                return { cx: worldToChunkIndex(x), cz: worldToChunkIndex(z) };
+            }
+            function formatChunkId(cx, cz, level = 0) {
+                const lv = assertSafeInt(level, 'level');
+                if (!HLOD_LEVELS.includes(lv)) throw new RangeError(`Unsupported chunk level: ${level}`);
+                return `L${lv}:${assertSafeInt(cx, 'cx')}:${assertSafeInt(cz, 'cz')}`;
+            }
+            function parseChunkId(chunkId) {
+                if (typeof chunkId !== 'string') throw new TypeError('chunkId must be a string');
+                const m = CHUNK_ID_RE.exec(chunkId);
+                if (!m) throw new RangeError(`Malformed chunk_id: ${chunkId}`);
+                return { level: Number(m[1]), cx: assertSafeInt(Number(m[2]), 'cx'), cz: assertSafeInt(Number(m[3]), 'cz') };
+            }
+            function compareChunkId(a, b) {
+                const pa = parseChunkId(a);
+                const pb = parseChunkId(b);
+                if (pa.level !== pb.level) return pa.level - pb.level;
+                return pa.cz !== pb.cz ? pa.cz - pb.cz : pa.cx - pb.cx;
+            }
+            function getParentChunkCoord(cx, cz, level = 0) {
+                const lv = assertSafeInt(level, 'level');
+                if (lv !== 0 && lv !== 1) throw new RangeError(`No HLOD parent for level: ${level}`);
+                const parentCX = assertSafeInt(Math.floor(assertSafeInt(cx, 'cx') / 2), 'parentCX');
+                const parentCZ = assertSafeInt(Math.floor(assertSafeInt(cz, 'cz') / 2), 'parentCZ');
+                const parentLevel = lv + 1;
+                return { level: parentLevel, cx: parentCX, cz: parentCZ, chunk_id: formatChunkId(parentCX, parentCZ, parentLevel) };
+            }
+            function getParentChunkId(chunkId) {
+                const p = parseChunkId(chunkId);
+                return getParentChunkCoord(p.cx, p.cz, p.level).chunk_id;
+            }
+            function getHlodMetadata(chunkId) {
+                const p = parseChunkId(chunkId);
+                return {
+                    parent_chunk_id: p.level < 2 ? getParentChunkId(chunkId) : null,
+                    hierarchy_level: p.level,
+                    aggregate_bounds: null,
+                    representation_type: 'UNIMPLEMENTED',
+                };
+            }
+            function normalizeBounds(bounds) {
+                if (!bounds || typeof bounds !== 'object' || Array.isArray(bounds)) {
+                    throw new TypeError('bounds must be an object with minX, minZ, maxX, maxZ');
+                }
+                const minX = assertFinite(bounds.minX, 'bounds.minX');
+                const minZ = assertFinite(bounds.minZ, 'bounds.minZ');
+                const maxX = assertFinite(bounds.maxX, 'bounds.maxX');
+                const maxZ = assertFinite(bounds.maxZ, 'bounds.maxZ');
+                if (!(minX < maxX) || !(minZ < maxZ)) throw new RangeError('bounds must satisfy min < max on X and Z');
+                const out = { minX, minZ, maxX, maxZ };
+                if (bounds.minY !== undefined || bounds.maxY !== undefined) {
+                    const minY = assertFinite(bounds.minY, 'bounds.minY');
+                    const maxY = assertFinite(bounds.maxY, 'bounds.maxY');
+                    if (!(minY < maxY)) throw new RangeError('bounds must satisfy minY < maxY');
+                    out.minY = minY;
+                    out.maxY = maxY;
+                }
+                return out;
+            }
+            function boundsFromInternal(boundsInternal) {
+                if (!Array.isArray(boundsInternal) || boundsInternal.length !== 4) {
+                    throw new TypeError('bounds_internal must be [xmin, zmin, xmax, zmax]');
+                }
+                return normalizeBounds({ minX: boundsInternal[0], minZ: boundsInternal[1], maxX: boundsInternal[2], maxZ: boundsInternal[3] });
+            }
+            function computeOwnerChunk(bounds) {
+                const b = normalizeBounds(bounds);
+                const cx = worldToChunkIndex(assertFinite((b.minX + b.maxX) / 2, 'centerX'));
+                const cz = worldToChunkIndex(assertFinite((b.minZ + b.maxZ) / 2, 'centerZ'));
+                return { cx, cz, chunk_id: formatChunkId(cx, cz, 0) };
+            }
+            function computeCoverageChunks(bounds, maxChunks = MAX_OBJECT_CHUNKS) {
+                const b = normalizeBounds(bounds);
+                const limit = assertSafeInt(maxChunks, 'maxChunks');
+                if (limit < 1) throw new RangeError('maxChunks must be >= 1');
+                const minCX = worldToChunkIndex(b.minX);
+                const minCZ = worldToChunkIndex(b.minZ);
+                const maxCX = assertSafeInt(Math.ceil(b.maxX / CHUNK_SIZE) - 1, 'maxCX');
+                const maxCZ = assertSafeInt(Math.ceil(b.maxZ / CHUNK_SIZE) - 1, 'maxCZ');
+                const spanX = assertSafeInt(maxCX - minCX + 1, 'spanX');
+                const spanZ = assertSafeInt(maxCZ - minCZ + 1, 'spanZ');
+                if (spanX < 1 || spanZ < 1) throw new RangeError('Invalid coverage chunk span');
+                if (spanX > limit || spanZ > limit || spanX * spanZ > limit) {
+                    throw new RangeError(`Coverage chunk count exceeds limit (${limit})`);
+                }
+                const chunks = [];
+                for (let cz = minCZ; cz <= maxCZ; cz++) {
+                    for (let cx = minCX; cx <= maxCX; cx++) chunks.push(formatChunkId(cx, cz, 0));
+                }
+                return chunks;
+            }
+            function cloneRecord(rec) {
+                return {
+                    object_id: rec.object_id, chunk_id: rec.chunk_id, prototype_id: rec.prototype_id,
+                    bounds: { ...rec.bounds }, visual_state: rec.visual_state, collision_state: rec.collision_state,
+                    resource_handles: { ...rec.resource_handles }, generation_token: rec.generation_token,
+                    coverage_chunks: rec.coverage_chunks.slice(),
+                };
+            }
+            function createChunkRegistry(options = {}) {
+                if (options !== undefined && (typeof options !== 'object' || options === null)) {
+                    throw new TypeError('options must be an object');
+                }
+                let nextToken = options.initialGenerationToken === undefined
+                    ? 0 : assertSafeInt(options.initialGenerationToken, 'initialGenerationToken');
+                if (nextToken < 0) throw new RangeError('initialGenerationToken must be >= 0');
+                const records = new Map();
+                const ownerIndex = new Map();
+                const coverageIndex = new Map();
+                let duplicateRegistrationRejected = 0;
+                let invalidTransitionRejected = 0;
+                let staleCompletionRejected = 0;
+
+                const reject = (reason, rec) => ({
+                    accepted: false, reason,
+                    visual_state: rec ? rec.visual_state : null,
+                    generation_token: rec ? rec.generation_token : null,
+                });
+                function addRef(map, chunkId, objectId) {
+                    let set = map.get(chunkId);
+                    if (!set) { set = new Set(); map.set(chunkId, set); }
+                    set.add(objectId);
+                }
+                function delRef(map, chunkId, objectId) {
+                    const set = map.get(chunkId);
+                    if (!set) return;
+                    set.delete(objectId);
+                    if (set.size === 0) map.delete(chunkId);
+                }
+                function issueToken() {
+                    if (nextToken >= Number.MAX_SAFE_INTEGER) {
+                        throw new RangeError('Generation token exhausted at Number.MAX_SAFE_INTEGER');
+                    }
+                    nextToken += 1;
+                    return nextToken;
+                }
+                function register(entry) {
+                    if (!entry || typeof entry !== 'object' || Array.isArray(entry)) {
+                        throw new TypeError('register entry must be an object');
+                    }
+                    const object_id = validateId(entry.object_id, 'object_id');
+                    const prototype_id = validateId(entry.prototype_id, 'prototype_id');
+                    const bounds = normalizeBounds(entry.bounds);
+                    if (records.has(object_id)) {
+                        duplicateRegistrationRejected += 1;
+                        throw new Error(`Duplicate object_id: ${object_id}`);
+                    }
+                    const owner = computeOwnerChunk(bounds);
+                    const coverage_chunks = computeCoverageChunks(bounds, MAX_OBJECT_CHUNKS);
+                    const rec = {
+                        object_id, chunk_id: owner.chunk_id, prototype_id, bounds,
+                        visual_state: 'UNLOADED', collision_state: 'UNLOADED',
+                        resource_handles: {}, generation_token: null, coverage_chunks,
+                    };
+                    records.set(object_id, rec);
+                    addRef(ownerIndex, rec.chunk_id, object_id);
+                    for (const cid of coverage_chunks) addRef(coverageIndex, cid, object_id);
+                    return cloneRecord(rec);
+                }
+                function remove(objectId) {
+                    const id = validateId(objectId, 'object_id');
+                    const rec = records.get(id);
+                    if (!rec) return null;
+                    rec.generation_token = null;
+                    const removed = cloneRecord(rec);
+                    records.delete(id);
+                    delRef(ownerIndex, rec.chunk_id, id);
+                    for (const cid of rec.coverage_chunks) delRef(coverageIndex, cid, id);
+                    return removed;
+                }
+                function getObject(objectId) {
+                    const rec = records.get(validateId(objectId, 'object_id'));
+                    return rec ? cloneRecord(rec) : null;
+                }
+                function byChunk(map, chunkId) {
+                    parseChunkId(chunkId);
+                    const set = map.get(chunkId);
+                    return set ? Array.from(set).sort(compareObjectId).map((id) => cloneRecord(records.get(id))) : [];
+                }
+                function queryAABB(aabb) {
+                    const q = normalizeBounds(aabb);
+                    const chunks = computeCoverageChunks(q, MAX_QUERY_CHUNKS);
+                    const seen = new Set();
+                    const hits = [];
+                    for (const cid of chunks) {
+                        const set = coverageIndex.get(cid);
+                        if (!set) continue;
+                        for (const id of set) {
+                            if (seen.has(id)) continue;
+                            seen.add(id);
+                            const b = records.get(id).bounds;
+                            if (b.minX < q.maxX && b.maxX > q.minX && b.minZ < q.maxZ && b.maxZ > q.minZ) hits.push(id);
+                        }
+                    }
+                    return hits.sort(compareObjectId).map((id) => cloneRecord(records.get(id)));
+                }
+                function requestVisualLoad(objectId) {
+                    const rec = records.get(validateId(objectId, 'object_id'));
+                    if (!rec) { invalidTransitionRejected += 1; return reject('UNKNOWN_OBJECT', null); }
+                    if (rec.visual_state === 'QUEUED' || rec.visual_state === 'LOADING') {
+                        return { accepted: true, deduplicated: true, visual_state: rec.visual_state, generation_token: rec.generation_token };
+                    }
+                    if (rec.visual_state === 'UNLOADED' || rec.visual_state === 'FAILED') {
+                        const tok = issueToken();
+                        rec.visual_state = 'QUEUED';
+                        rec.generation_token = tok;
+                        return { accepted: true, deduplicated: false, visual_state: 'QUEUED', generation_token: tok };
+                    }
+                    invalidTransitionRejected += 1;
+                    return reject('INVALID_TRANSITION', rec);
+                }
+                function transitionVisualState(objectId, toState, token) {
+                    const id = validateId(objectId, 'object_id');
+                    if (!VISUAL_STATES.includes(toState)) { invalidTransitionRejected += 1; return reject('INVALID_STATE', null); }
+                    const rec = records.get(id);
+                    if (!rec) {
+                        if (token !== undefined) staleCompletionRejected += 1; else invalidTransitionRejected += 1;
+                        return reject(token !== undefined ? 'STALE_OBJECT_REMOVED' : 'UNKNOWN_OBJECT', null);
+                    }
+                    const fromState = rec.visual_state;
+                    if (!LEGAL_VISUAL_TRANSITIONS.get(fromState).has(toState)) {
+                        if (token !== undefined) staleCompletionRejected += 1; else invalidTransitionRejected += 1;
+                        return reject(token !== undefined ? 'STALE_INVALID_STATE' : 'INVALID_TRANSITION', rec);
+                    }
+                    const edge = `${fromState}->${toState}`;
+                    if (TOKEN_REQUIRED_EDGES.has(edge) || token !== undefined) {
+                        if (rec.generation_token === null || token !== rec.generation_token) {
+                            staleCompletionRejected += 1;
+                            return reject('STALE_TOKEN', rec);
+                        }
+                    }
+                    if (edge === 'UNLOADED->QUEUED' || edge === 'FAILED->QUEUED') {
+                        const tok = issueToken();
+                        rec.visual_state = 'QUEUED';
+                        rec.generation_token = tok;
+                    } else {
+                        rec.visual_state = toState;
+                        if (toState === 'UNLOADED' || toState === 'FAILED') rec.generation_token = null;
+                    }
+                    return { accepted: true, visual_state: rec.visual_state, generation_token: rec.generation_token };
+                }
+                function completeVisualEvent(objectId, toState, token) {
+                    if (token === undefined || token === null || !Number.isSafeInteger(token)) {
+                        staleCompletionRejected += 1;
+                        return reject('INVALID_TOKEN', null);
+                    }
+                    return transitionVisualState(objectId, toState, token);
+                }
+                function snapshot() {
+                    let ownerReferenceCount = 0;
+                    for (const s of ownerIndex.values()) ownerReferenceCount += s.size;
+                    let coverageReferenceCount = 0;
+                    for (const s of coverageIndex.values()) coverageReferenceCount += s.size;
+                    return {
+                        objectCount: records.size, ownerChunkCount: ownerIndex.size, coverageChunkCount: coverageIndex.size,
+                        ownerReferenceCount, coverageReferenceCount,
+                        duplicateRegistrationRejected, invalidTransitionRejected, staleCompletionRejected,
+                        objectIds: Array.from(records.keys()).sort(compareObjectId),
+                        ownerChunks: Array.from(ownerIndex.keys()).sort(compareChunkId),
+                        coverageChunks: Array.from(coverageIndex.keys()).sort(compareChunkId),
+                    };
+                }
+                return Object.freeze({
+                    register, remove, getObject, queryAABB, snapshot,
+                    getOwnerObjects: (chunkId) => byChunk(ownerIndex, chunkId),
+                    getCoverageObjects: (chunkId) => byChunk(coverageIndex, chunkId),
+                    requestVisualLoad, transitionVisualState, completeVisualEvent,
+                });
+            }
+            return Object.freeze({
+                getChunkRegistryConstants: () => Object.freeze({
+                    CHUNK_SIZE, MAX_OBJECT_CHUNKS, MAX_QUERY_CHUNKS, HLOD_LEVELS, VISUAL_STATES, COLLISION_STATES,
+                }),
+                worldToChunkIndex, worldToChunkCoord, formatChunkId, parseChunkId,
+                getParentChunkCoord, getParentChunkId, getHlodMetadata,
+                boundsFromInternal, normalizeBounds, computeOwnerChunk, computeCoverageChunks,
+                compareObjectId, compareChunkId, createChunkRegistry,
+            });
+        })();
+        if (typeof window !== 'undefined' && window.__VH) window.__VH.we03 = WE03B_API;
+        // === WE03B-CHUNK-REGISTRY END ===
     </script>
 </body>
 </html>
