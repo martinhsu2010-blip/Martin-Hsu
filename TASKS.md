@@ -11,6 +11,17 @@ Rollback / blockers: none. Every Stage 3 task still needs its own Martin-approve
 (none)
 
 ## Ready for Implementer
+### T-018B WE-03B Chunk Registry (deterministic 128 m spatial data layer, no runtime path; HIGH risk, SMALL volume) (Registered 2026-11-29, D-075; approved by Martin 2026-11-29 19:29)
+Owner: Claude
+Implementer: Gemini (Stage 3; selected by Martin under D-071 for this task only; reason in D-075)
+Reviewer: Claude (diff review and independent verification); ChatGPT (read-only review); Martin accepts
+Priority: P1
+Base commit: full `origin/main` SHA given by Claude in the start prompt (registration confirmed main `ede403b9218b4a3950112f612ca60d8cfba01a6a` before this PR); CACHE `vh-2026-11-29-01` (Claude bumps it at release)
+Spec: `specs/T-018B-spec-v1.1.md` (entry point) + `specs/T-018B-g0-review-v1.0.md` (conditions B-C1..B-C15) + `specs/T-018B-draft-v1.0-chatgpt.md`
+Scope: `index.html` section `WE03B-CHUNK-REGISTRY` only (<= 350 added+changed lines), `tools/test/we03_b_chunk_registry_check.mjs`, `tools/test/we03_b_browser_check.py` (<= 650 lines combined). No instance in normal play; no `sw.js`, docs, specs or CI edits.
+Gates: WS01-05, WS25, NC01-NC15, 57-parcel fixture (57 / 57 / 16 / 34 / max 4 / 101 coverage refs / 22 coverage chunks), structural regression (meshes, draw calls, triangles, bodies, shapes, localStorage = 0 change), physics per D-029 plus deterministic gates (B-C1), all AGENTS checks, CI green, Claude and ChatGPT review, Martin acceptance. After release Claude re-measures the one baselined device cell (S26 Ultra / PHONE_MED / CBD day).
+Status: Registered. Gemini starts only after Claude's pre-start audit and start prompt. T-018C1 and later, active streaming, numeric budgets and WE-04..WE-09 not authorized.
+
 ### T-018A2 WE-03A2 Device Frame-Time Diagnostics (diagnostics only, no behaviour change; HIGH risk, SMALL volume) (Registered 2026-11-29, D-068/D-069; approved by Martin 2026-11-29 02:03)
 Owner: Claude
 Implementer: Codex
@@ -30,7 +41,7 @@ Priority: P1
 Base commit: Engineering BASE `e8d5250fce0ea5f07f68840481cb95d2eca803fb` (game source equals Audit BASE `84319439243b51aa8d119e33eb62a0637feea887`; CACHE `vh-2026-11-27-02`); each subtask records its own baseline SHA.
 Spec: `specs/WE-03-series-spec-v1.0.md` (entry point, Claude conditions B1, B2, B4, B5, B6 and N1-N11 win) + ChatGPT draft `specs/WE-03-draft-v1.0-chatgpt.md` + `specs/WE-03-g0-review-v1.0.md`
 Scope: series constraints and subtask sequence only. No game file, `sw.js`, CACHE, `vh_save`, WE-01/WE-02 artifact or verdict is touched or authorized; WE-04..WE-09 not authorized; draft section 22 budgets stay provisional until T-018A1 is accepted and Martin confirms revised budgets.
-Status: Registered; T-018A1 is Done (D-067); T-018A2 is Done (D-074; one device cell, eight PENDING_EVIDENCE). Every other subtask, starting with T-018B, is registered only when its own spec is approved by Martin. Budget governance (plan C) adopted by D-068; no numeric budget approved.
+Status: Registered; T-018A1 is Done (D-067); T-018A2 is Done (D-074; one device cell, eight PENDING_EVIDENCE). T-018B is registered (D-075). Every other subtask, starting with T-018C1, is registered only when its own spec is approved by Martin. Budget governance (plan C) adopted by D-068; no numeric budget approved.
 
 ### T-018A1 WE-03A Performance Baseline and Architecture Calibration (read-only measurement tooling and reports; LOW risk, LARGE volume) (Registered 2026-11-28, D-065; approved by Martin 2026-11-28 21:20; pre-start gates PASS)
 Owner: Claude
