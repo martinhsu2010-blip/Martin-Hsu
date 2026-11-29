@@ -1,0 +1,21 @@
+name: WE-03B chunk registry (T-018B)
+on:
+  pull_request:
+    paths:
+      - 'index.html'
+      - 'tools/test/we03_b_*'
+      - '.github/workflows/we03-b.yml'
+permissions:
+  contents: read
+jobs:
+  b:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - run: python3 -m pip install playwright==1.55.0
+      - name: Registry deterministic tests, fixture and negative controls
+        run: node tools/test/we03_b_chunk_registry_check.mjs
+      - name: Browser check (BASE/BASE/PR structure, save, zero-instance spy)
+        run: python3 tools/test/we03_b_browser_check.py
