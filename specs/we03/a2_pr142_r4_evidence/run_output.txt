@@ -1,0 +1,10 @@
+Claude independent run at b7cfa5a6544e97eb072d7d8ab4283470f8a7d3d8 (Codex R3 revision), SwiftShader headless, 844x390
+python3 tools/test/we03_a2_browser_check.py --artifacts /tmp/we03-a2-r3 -> EXIT 0; A2-C16 geometry PASS (4 lines, box x235 y348 w374 h40, no overlaps)
+  PostFX False and True, base-True / pr-False / pr-True: calls, triangles, meshes, materials, textures, bodies, shapes PASS; contacts INCONCLUSIVE (BASE repeats disagree)
+Independent Node repro (A2 fixture, scratch script, not in the PR):
+  A 30x34 ms + 500 ms then teleport: N 31, sortedSamples 31, P50 34, P95 34, P99 500, finalStatsUpdate true, INCOMPLETE
+  B 60x34 ms + 500 ms then teleport: N 61, sortedSamples 61, P99 500
+  C natural 60 s boundary (100 x 600 ms, physics work 50 ms in the last 7 frames): N 100, sorted 100, physicsP95 50 = independent nearest-rank 50; the previous commit 1f6df6a also gives 50 here (the boundary path was not affected, see r5 review)
+  D 40 x 34 ms then close: final true, sorted 40, N 40
+All mandatory checks PASS (syntax, i18n py/mjs, hud, camera a08531a, traffic, collision, suburb, urban, we03_a2_diagnostics_check). CI: check, syntax, facade success.
+Sizes: index.html 213 added + 22 deleted (235, ceiling 250); tests 326 + 248 = 574 (ceiling 700).
