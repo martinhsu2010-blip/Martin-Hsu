@@ -1,0 +1,10 @@
+Claude independent run at 0a94942fce8ca86dce9712a136ebc9d5b524d18d (base a08531a), SwiftShader headless, 844x390
+python3 tools/test/we03_a2_browser_check.py --artifacts /tmp/we03-a2-0a94942f
+  A2-C16 geometry PASS
+  FAIL after HUD: AssertionError (post=False, target=pr, enabled=True, k=calls) base-off first run calls 368 triangles 911558 vs pr-on calls 334 triangles 911150
+Determinism probe (same harness, post=False): rows[0] calls/triangles/meshes
+  base-off x5: 333/908798/939, 353/1405680/959, 353/1405680/959, 353/1405680/959, 353/1405680/959
+  matching states: pr-off 333/908798 = base-off 333/908798; pr-off 353/1405680 = base-off 353/1405680; pr-on 333/908798; base-on 333/908798
+Other checks at this commit: syntax_check, i18n_check.py/.mjs, hud_check, camera_check(a08531a), traffic_check, collision_check, suburb_check, urban_check, we03_a2_diagnostics_check, route_legality, explore_picks, zone_arrival, midtown x5, t014b3, we01a-e = PASS
+  t014b1_site_a_check killed by this sandbox (exit 137), passed in CI; pwatest.py PASS (swReg active, no external requests)
+CI at the commit: syntax FAIL (WE-02 MP14 index.html != BASE, tooling issue, fixed in PR #143), facade success, check success
