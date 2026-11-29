@@ -50,8 +50,23 @@ function checkStaticIsolation() {
     assert.equal(html.split(BEGIN).length - 1, 1, 'WE03B BEGIN marker must appear once');
     assert.equal(html.split(END).length - 1, 1, 'WE03B END marker must appear once');
     const before = execFileSync('git', ['show', BASE + ':index.html'], { cwd: root, encoding: 'utf8', maxBuffer: 4e6 });
-    const stripped = html.replace(/^[^\n]*WE03B-CHUNK-REGISTRY BEGIN[^\n]*\n[\s\S]*?^[^\n]*WE03B-CHUNK-REGISTRY END[^\n]*\n/gm, '');
-    assert.equal(stripped, before, 'Only WE03B-CHUNK-REGISTRY block may differ from BASE index.html');
+    // Sections added by LATER registered tasks (Claude extends this list at registration; D-076/D-078). BASE pin stays pre-B.
+    const AUTHORIZED = ['WE03C1-ASSET-REGISTRY'];
+    const strip = (t, name) => {
+        const re = new RegExp('^[^\\n]*' + name + ' BEGIN[^\\n]*\\n[\\s\\S]*?^[^\\n]*' + name + ' END[^\\n]*\\n', 'gm');
+        assert.ok((t.match(re) || []).length <= 1, name + ' must appear at most once');
+        return t.replace(re, '');
+    };
+    const outside = (h) => AUTHORIZED.reduce(strip, strip(h, 'WE03B-CHUNK-REGISTRY'));
+    assert.equal(outside(html), before, 'Only WE03B-CHUNK-REGISTRY block (and authorized later sections) may differ from BASE index.html');
+    {   // self-controls for the lock itself
+        const clean = outside(html), anchor = '    </script>\n';
+        const pair = '        // === WE03C1-ASSET-REGISTRY BEGIN ===\n        const x = 1;\n        // === WE03C1-ASSET-REGISTRY END ===\n';
+        assert.equal(outside(clean.replace(anchor, pair + anchor)), before, 'an authorized section is tolerated');
+        assert.notEqual(outside('// stray edit\n' + clean), before, 'a stray edit outside the block is caught');
+        assert.notEqual(outside(clean.replace(anchor, pair + '        const stray = 1;\n' + anchor)), before, 'a stray edit next to an authorized section is caught');
+        assert.throws(() => outside(clean.replace(anchor, pair + pair + anchor)), /at most once/, 'a duplicated authorized section is rejected');
+    }
     assert.doesNotMatch(
         block,
         /\b(?:setInterval|setTimeout|requestAnimationFrame|addEventListener|fetch|localStorage|InstancedMesh|WebGLRenderer|physicsWorld|localeCompare)\b|Math\.(?:random|trunc)\(|Date\.now|performance\.now|\|\s*0\b|>>\s*0\b/,
