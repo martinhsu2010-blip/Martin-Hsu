@@ -12,7 +12,7 @@ Older drafts (`T-018A2-draft-v1.0-chatgpt.md`) are history only.
 Summary of the added conditions:
 - A2-C14: B4 is measured and reported in A2 but does not block A2 acceptance; it blocks streaming implementation and F2.
 - A2-C15: snapshot records start/end `timeOfDay` and player x/z per segment; device results are grouped by observed day/night with drift flagged; no game time control is added; `teleportTo()` triggers a segment interruption only when the diag object exists.
-- A2-C16: Codex proves the 4-line HUD fits in a phone-landscape Playwright screenshot (viewport recorded) with all B4 fields and preset/fpsCap/CACHE/release, without covering driving view or touch controls; otherwise STOP.
+- A2-C16 (executor amended by D-072: Claude runs the browser part at the PR's exact commit and attaches the 844x390 screenshot, layout JSON, commit.txt and output; Codex still writes the HUD checks in `we03_a2_browser_check.py` and marks anything it could not run as NOT RUN): the 4-line HUD must fit in a phone-landscape Playwright screenshot (viewport recorded) with all B4 fields and preset/fpsCap/CACHE/release, without covering driving view or touch controls; otherwise STOP.
 - A2-C17: resource-delta events are logged at the frame that produced them (with that frame's CPU) and completed with the next interval; mean sampling self-time is in the snapshot; the 10,000-call batch runs only in the test harness; test line count estimate reported at about 500 lines, STOP if above 700.
 
 Registration unchanged: base `origin/main` is confirmed at Codex start; one active code PR; T-018B and later, budget values, streaming and WE-04..WE-09 not authorized.
