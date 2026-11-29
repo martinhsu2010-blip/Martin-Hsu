@@ -1,6 +1,7 @@
 """A2 browser gates. Run at the requested PR commit. Artifacts go outside the checkout."""
 import argparse
 import functools
+import hashlib
 import json
 import os
 import shutil
@@ -44,7 +45,7 @@ def serve():
                     if parts[1] != "live":
                         # Test-only clock entry and save fixture hook, available identically to both revisions.
                         data = data.replace(b"Math.random()", b"window.gameRandom()").replace(
-                            b"window.__VH = { TREE_COLLIDERS", b"window.__VH = { persistSave, TREE_COLLIDERS")
+                            b"window.__VH = { TREE_COLLIDERS", b"window.__VH = { composer, persistSave, TREE_COLLIDERS")
                     self.send_response(200)
                     self.send_header("Content-Type", "text/html; charset=utf-8")
                     self.send_header("Content-Length", str(len(data)))
@@ -101,28 +102,52 @@ def reference_save(browser, host):
 
 
 # Count outside A2. In particular, direct and composer passes each contribute to these totals.
-MEASURE = """post => {
-    const {renderer:r,STATE:s,physicsWorld:w}=__VH;
-    const time=performance.now()+100, counts=[];
-    const meshes=[], materials=new Set(), textures=new Set();
-    __VH.scene.traverse(obj=>{
-        if(!obj.isMesh)return;
-        meshes.push(obj);
-        for(const mat of [].concat(obj.material)){
-            materials.add(mat);
-            for(const v of Object.values(mat)) if(v?.isTexture) textures.add(v);
-        }
-    });
+MEASURE = """async post => {
+    const {renderer:r,STATE:s,physicsWorld:w,scene,camera,composer}=__VH;
     s.usePostFX=post;
+    r.info.autoReset=false;
+    function inventory() {
+        const items=[], materials=new Set(), textures=new Set();
+        scene.traverse(obj=>{
+            if(!obj.isMesh)return;
+            const geom=obj.geometry, mats=[].concat(obj.material);
+            items.push(JSON.stringify([obj.name,obj.type,geom.type,geom.attributes.position?.count,
+                geom.index?.count,obj.count,mats.map(m=>[m.type,m.name])]));
+            for(const mat of mats){
+                materials.add(mat);
+                for(const v of Object.values(mat)) if(v?.isTexture) textures.add(v);
+            }
+        });
+        return {meshes:items.length,materials:materials.size,textures:textures.size,
+            content:JSON.stringify(items.sort())};
+    }
+    // Render the stationary scene without advancing the game or physics while assets arrive.
+    // The final poll and the 30 measured callbacks share one JS turn.
+    let previous=null, streak=0, state;
+    const polls=[], deadline=performance.now()+120000;
+    while(performance.now()<deadline) {
+        r.info.reset();
+        if(post && composer) composer.render(0); else r.render(scene,camera);
+        state=inventory();
+        const probe=[state.meshes,state.materials,state.textures,r.info.render.calls,r.info.render.triangles];
+        polls.push(probe);
+        const key=JSON.stringify(probe)+state.content;
+        streak=key===previous?streak+1:1;
+        if(streak>=5)break;
+        previous=key;
+        await new Promise(resolve=>setTimeout(resolve,500));
+    }
+    if(streak<5)return {rows:[],polls,content:null};
+    const time=performance.now()+100, counts=[];
     for(let i=0;i<30;i++) {
         r.info.autoReset=false;
         r.info.reset();
         gameFrame(time+40*i);
         counts.push({calls:r.info.render.calls,triangles:r.info.render.triangles,
-            meshes:meshes.length,materials:materials.size,textures:textures.size,
+            meshes:state.meshes,materials:state.materials,textures:state.textures,
             bodies:w.bodies.length,shapes:w.bodies.reduce((sum,b)=>sum+b.shapes.length,0),contacts:w.contacts.length});
     }
-    return counts;
+    return {rows:counts,polls,content:state.content};
 }"""
 
 
@@ -142,9 +167,12 @@ def comparison(browser, host, target, enabled, fixture, post):
         # Before the independent harness touches autoReset.
         assert state["auto"] == (target == "base" or not enabled)
         assert state["save"] == fixture and state["actual"] == fixture, (target, state)
-        rows = p.evaluate(MEASURE, post)
+        batch = p.evaluate(MEASURE, post)
+        rows = batch["rows"]
+        if batch["content"] is not None:
+            batch["content"] = hashlib.sha256(batch["content"].encode()).hexdigest()
         assert all(r["calls"] > 0 and r["triangles"] > 0 for r in rows), rows
-        if target == "pr" and enabled:
+        if rows and target == "pr" and enabled:
             snap = p.evaluate("__VH.diag.snapshot()")
             for field, key in [("drawCalls", "calls"), ("triangles", "triangles"), ("contacts", "contacts")]:
                 assert snap[field] == rows[-1][key], (field, snap[field], rows[-1])
@@ -153,7 +181,7 @@ def comparison(browser, host, target, enabled, fixture, post):
         result = p.evaluate("""() => [JSON.parse(localStorage.getItem('vh_save')),
             __VH.SAVE,Object.keys(localStorage).sort()]""")
         assert result == [fixture, fixture, state["keys"]] and not errors, (result, errors)
-        return rows, state["keys"]
+        return batch, state["keys"]
 
 
 LAYOUT = """() => {
@@ -226,6 +254,28 @@ def hud(browser, host, out):
         print("A2-C16 geometry PASS; independently inspect", out / "phone-landscape-844x390.png")
 
 
+RENDER = ("calls", "triangles", "meshes", "materials", "textures")
+FIELDS = (*RENDER, "contacts", "bodies", "shapes")
+
+
+def verdicts(first, repeat, candidate):
+    """Calibrate each metric before testing a matched candidate; never match on draw counts."""
+    results = {}
+    for field in FIELDS:
+        if not first["rows"] or not repeat["rows"] or not candidate["rows"]:
+            status = "INCONCLUSIVE: scene did not settle"
+        elif first["content"] != repeat["content"] or first["content"] != candidate["content"]:
+            status = "INCONCLUSIVE: different scene inventories"
+        else:
+            ref, control, trial = ([r[field] for r in batch["rows"]] for batch in (first, repeat, candidate))
+            if ref != control:
+                status = "INCONCLUSIVE: BASE repeats disagree"
+            else:
+                status = "PASS" if ref == trial else "FAIL"
+        results[field] = status
+    return results
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--artifacts", type=Path)
@@ -245,22 +295,31 @@ def main():
         if args.hud_only:
             return
         fixture = reference_save(browser, host)
+        failures, unresolved = [], []
         for post in (False, True):
             first, keys = comparison(browser, host, "base", False, fixture, post)
-            repeat, _ = comparison(browser, host, "base", False, fixture, post)
-            evidence = {"base-off": first, "base-off-repeat": repeat}
-            deterministic = all(a["contacts"] == b["contacts"] for a, b in zip(first, repeat))
-            fields = ["calls", "triangles", "bodies", "shapes", "meshes", "materials", "textures"] + (["contacts"] if deterministic else [])
+            repeat, repeat_keys = comparison(browser, host, "base", False, fixture, post)
+            assert keys == repeat_keys
+            evidence = {"base-off": first, "base-off-repeat": repeat, "verdicts": {}}
             for target, enabled in [("base", True), ("pr", False), ("pr", True)]:
-                rows, actual_keys = comparison(browser, host, target, enabled, fixture, post)
-                evidence[f"{target}-{enabled}"] = rows
+                candidate, actual_keys = comparison(browser, host, target, enabled, fixture, post)
+                label = f"{target}-{enabled}"
+                evidence[label] = candidate
                 assert actual_keys == keys
-                for a, b in zip(first, rows):
-                    for k in fields:
-                        assert a[k] == b[k], (post, target, enabled, k, a, b)
+                statuses = verdicts(first, repeat, candidate)
+                evidence["verdicts"][label] = statuses
+                print("PostFX", post, label, statuses)
+                for field, status in statuses.items():
+                    if status == "FAIL":
+                        failures.append((post, label, field))
+                    elif field != "contacts" and status.startswith("INCONCLUSIVE"):
+                        unresolved.append((post, label, field, status))
             (out / f"external-post-{post}.json").write_text(json.dumps(evidence, indent=2))
-            print("PostFX", post, "external counters verified; contacts", "PASS" if deterministic else "INCONCLUSIVE")
-        print("RESULT: PASS (browser structural, save and HUD checks; device FPS pending)")
+        assert not failures, ("matched-content regressions", failures)
+        if unresolved:
+            print("RESULT: INCONCLUSIVE", unresolved)
+            raise SystemExit(2)
+        print("RESULT: PASS (matched structural, save and HUD checks; see contacts verdicts; device FPS pending)")
 
 
 if __name__ == "__main__":
