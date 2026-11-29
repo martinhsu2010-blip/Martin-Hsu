@@ -31,5 +31,8 @@ Add one assertion each (about 12 lines in total; combined test size stays <= 650
 - The B Node test pins BASE `f4e5782`; it will need the same treatment as D-076 when C1 is registered (Claude handles it then).
 - Not verified here: render comparison across the full preset x location x hour grid. Reason: stripped-equals-BASE is proven byte-for-byte and the block is definitions only, so the browser check (PHONE_LOW CBD noon) plus A2 check are proportionate. PWA offline (`pwatest.py`) will be run on the release build, where the CACHE bump makes it meaningful.
 
+## Governance re-check (COLLAB v3.5 §9)
+`main` protection: PR required, `enforce_admins=true`, no force push, no deletion; rulesets empty. Unchanged.
+
 ## After approval
 Merge #153 on Martin's "合併"; Claude release PR (CACHE bump + CI wiring for `we03_b_*`); docs for T-018B Done; post-release re-measure of the one baselined cell (S26 Ultra / PHONE_MED / CBD day, `?fps=1`, fpsCap fixed) on Martin's device. Martin decides final acceptance. T-018C1 and later remain unauthorized.
