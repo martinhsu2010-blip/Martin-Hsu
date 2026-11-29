@@ -1,0 +1,25 @@
+name: WE-03A2 device diagnostics (T-018A2)
+on:
+  pull_request:
+    paths:
+      - 'index.html'
+      - 'tools/test/we03_a2_*'
+      - 'tools/test/collision_harness.mjs'
+      - '.github/workflows/we03-a2.yml'
+permissions:
+  contents: read
+jobs:
+  a2:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - run: python3 -m pip install playwright==1.55.0
+      - name: Diagnostics deterministic tests, negative controls and 11 presets
+        run: node tools/test/we03_a2_diagnostics_check.mjs
+      - name: Diagnostics browser check (HUD 844x390, BASE comparison, save and offline)
+        run: python3 tools/test/we03_a2_browser_check.py --artifacts "$RUNNER_TEMP/we03-a2"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: we03-a2-evidence, path: '${{ runner.temp }}/we03-a2', if-no-files-found: ignore }
