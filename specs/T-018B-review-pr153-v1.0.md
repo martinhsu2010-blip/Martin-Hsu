@@ -36,3 +36,9 @@ Add one assertion each (about 12 lines in total; combined test size stays <= 650
 
 ## After approval
 Merge #153 on Martin's "合併"; Claude release PR (CACHE bump + CI wiring for `we03_b_*`); docs for T-018B Done; post-release re-measure of the one baselined cell (S26 Ultra / PHONE_MED / CBD day, `?fps=1`, fpsCap fixed) on Martin's device. Martin decides final acceptance. T-018C1 and later remain unauthorized.
+
+## Re-review at head `c3cb0ca` (2026-11-29): APPROVE
+- Diff vs `4e7c0c6`: only the two test files (tests 645 lines combined, cap 650). `index.html` and `sw.js` byte-identical to the reviewed head, so the inertness proof and the physics evidence above still apply.
+- F-1 fixed: bodies/shapes are compared on the settled snapshot; render fields stay per-frame; BASE/BASE INCONCLUSIVE logic kept. My 3 consecutive runs: all PASS, settled 551 bodies / 4086 shapes on BASE, BASE and PR.
+- T-1 fixed: assertions added for tokenless READY->ACTIVE / EVICTING->UNLOADED, UTF-16 id order, L2 parent throws; each has a named RED mutant. My own mutants M09, M13, M14, M15 are now killed. M23/M24 still survive (equivalent / reason-code-only, non-blocking as noted).
+- Node registry check PASS; A2 diagnostics check PASS.
