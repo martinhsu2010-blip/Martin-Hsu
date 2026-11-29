@@ -9,6 +9,8 @@ import argparse, collections, hashlib, json, os, subprocess, sys
 import xml.etree.ElementTree as ET
 
 BASE = "84319439243b51aa8d119e33eb62a0637feea887"
+# MP14/MP15 judge T-017 production at its accepted commit (D-064); later authorized game tasks (T-018A2) must not break this check.
+ACCEPTED = "e8d5250fce0ea5f07f68840481cb95d2eca803fb"
 BASE_HASH = {"index.html": "c8131a487d0dc81316e6adcf19226722cdce02728150ca5cee86575875cf63a3",
              "sw.js": "d8cf792dd060773bf8e592b2420aa14ee29b94c4de0e724b511766993dd295a9"}
 SPEC_BOUNDS = {"B1": [-10, 490, 830, 1330], "B2": [-1000, -400, 720, 1170], "B3": [-740, -240, -910, -510]}
@@ -275,11 +277,12 @@ def verify(indir, plandir, repo):
         ok = True
         for f, h in BASE_HASH.items():
             blob = subprocess.run(["git", "-C", repo, "show", f"{BASE}:{f}"], capture_output=True, check=True).stdout
-            ok &= hashlib.sha256(blob).hexdigest() == h == sha(os.path.join(repo, f))
-        names = subprocess.run(["git", "-C", repo, "diff", "--name-only", BASE, "HEAD"], capture_output=True, check=True, text=True).stdout.split()
+            accepted = subprocess.run(["git", "-C", repo, "show", f"{ACCEPTED}:{f}"], capture_output=True, check=True).stdout
+            ok &= hashlib.sha256(blob).hexdigest() == h == hashlib.sha256(accepted).hexdigest()
+        names = subprocess.run(["git", "-C", repo, "diff", "--name-only", BASE, ACCEPTED], capture_output=True, check=True, text=True).stdout.split()
         game = [n for n in names if n.split("/")[0] not in ("specs", "tools", "docs", ".github", "handoffs") and not n.endswith(".md")]
         R.chk("MP14", ok and not game, f"index.html and sw.js equal BASE; game files changed since BASE: {game or 0}")
-        R.chk("MP15", "const CACHE = 'vh-2026-11-27-02'" in open(os.path.join(repo, "sw.js")).read(), "CACHE unchanged (vh-2026-11-27-02)")
+        R.chk("MP15", "const CACHE = 'vh-2026-11-27-02'" in subprocess.run(["git", "-C", repo, "show", f"{ACCEPTED}:sw.js"], capture_output=True, check=True, text=True).stdout, "CACHE unchanged (vh-2026-11-27-02)")
         prod = "checked"
     except Exception as ex:  # git not available: recorded, not silently passed
         R.chk("MP14", False, f"production check could not run: {ex}")

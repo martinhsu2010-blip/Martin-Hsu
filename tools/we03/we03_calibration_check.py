@@ -28,6 +28,7 @@ ARRAYS = ("frame_ms", "draw_calls", "triangles", "shadow_triangles", "shadow_cal
 
 def J(p): return json.loads(Path(p).read_text(encoding="utf-8"))
 def blob_sha1(path): b = Path(path).read_bytes(); return hashlib.sha1(b"blob %d\0" % len(b) + b).hexdigest()
+def base_bytes(rel): r = subprocess.run(["git", "-C", str(ROOT), "show", f"{BASE}:{rel}"], capture_output=True); return r.stdout if r.returncode == 0 else (ROOT / rel).read_bytes()  # BASE evidence; later authorized game tasks must not break A1 checks
 def rank(a, q): s = sorted(a); return s[max(0, min(len(s) - 1, math.ceil(q * len(s) / 100) - 1))]
 def close(a, b, tol=1e-3): return abs(a - b) <= tol * max(1.0, abs(b))
 
@@ -351,7 +352,7 @@ def v_protected(base, files=None):
     for rel in ("index.html", "sw.js", "manifest.webmanifest", "manifest.zh-TW.webmanifest"):
         if rel not in rec: f.append(f"{rel}: no recorded blob")
     for rel, sha in rec.items():
-        cur = (files or {}).get(rel) or (blob_sha1(ROOT / rel) if (ROOT / rel).exists() else None)
+        cur = (files or {}).get(rel) or hashlib.sha1(b"blob %d\0" % len(base_bytes(rel)) + base_bytes(rel)).hexdigest()
         if cur != sha: f.append(f"protected file changed: {rel}")
     return f
 
@@ -370,7 +371,7 @@ def git_changed():
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument("--dir", default=str(ROOT / "specs/we03")); ap.add_argument("--skip-git", action="store_true"); a = ap.parse_args(); D = Path(a.dir)
     d, fp, bud, base = (J(D / n) for n in ("calibration_data.json", "fixture_plan.json", "proposed_budgets.json", "baseline_metrics.json"))
-    plan = J(ROOT / "specs/we02/district_plan.json"); src = (ROOT / "index.html").read_text(); lines = src.splitlines()
+    plan = J(ROOT / "specs/we02/district_plan.json"); src = base_bytes("index.html").decode(); lines = src.splitlines()
     cells = {(math.floor(float(r["x_center"]) / 5), math.floor(float(r["z_center"]) / 5)): r["region_id"] for r in csv.DictReader(open(ROOT / "tools/fixtures/we01/we01a_common_l0_cells.csv"))}
     t = base.get("terrain_l0") or {}; terrain = {(math.floor(x / 5), math.floor(z / 5)): h for x, z, h in zip(t.get("x", []), t.get("z", []), t.get("height_m", []))}
     beach = J(ROOT / "tools/fixtures/we01/e_formal/map_geometry.json")["beach_regions"]; sr = dict(zip(("LOW", "MED", "HIGH", "ULTRA"), map(int, re.search(r"shadowRange: \{ LOW: (\d+), MED: (\d+), HIGH: (\d+), ULTRA: (\d+)", src).groups())))
