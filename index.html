@@ -12632,10 +12632,10 @@
                     display(latest?.reason==='boundary' && previous-start<5000?latest:summary(null));
                 }
             }
-            finish.begin=()=>{t0=performance.now();}; finish.interrupt=interrupt;
+            finish.begin=()=>{t0=performance.now(); info.reset();}; finish.interrupt=interrupt;
             finish.beforeStep=()=>{steps=physicsWorld.stepnumber; t1=performance.now();};
             finish.afterStep=()=>{t2=performance.now(); substeps=physicsWorld.stepnumber-steps;};
-            finish.beforeRender=()=>{info.reset(); t3=performance.now();};
+            finish.beforeRender=()=>{t3=performance.now();};
             finish.api=Object.freeze({snapshot});
             display(summary(null));
             return finish;

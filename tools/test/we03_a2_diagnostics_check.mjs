@@ -27,9 +27,9 @@ function fixture(source=block,query='?fps=1',profile='PHONE',cache=['vh-test'],c
     const pos={x:-60,z:0};
     const info={autoReset:true,render:{calls:0,triangles:0},memory:{geometries:8,textures:10},programs:[],
         reset(){this.render.calls=0; this.render.triangles=0;}};
-    function pass(n) {
+    function pass(n,triangles=n*8) {
         if(info.autoReset)info.reset();
-        info.render.calls+=n;info.render.triangles+=n*8;
+        info.render.calls+=n;info.render.triangles+=triangles;
     }
     const costs=[1,2,3,4];
     const h={URLSearchParams,structuredClone,PROFILE:profile,STATE:state,location:{search:query},
@@ -49,7 +49,7 @@ function fixture(source=block,query='?fps=1',profile='PHONE',cache=['vh-test'],c
     };
     vm.createContext(h);
     vm.runInContext(core(source)+loop(source)+'\nthis.rec=recordFps;this.draw=animate;',h);
-    return {h,state,info,pos,costs,frame:t=>{clock=t;h.draw(t);},steps:n=>{steps=n;},
+    return {h,state,info,pos,costs,pass,frame:t=>{clock=t;h.draw(t);},steps:n=>{steps=n;},
         get output(){return output;},get renders(){return renders;},get bytes(){return allocated;},
         keys:()=>keysRead,visible:(flag,t)=>{clock=t;h.document.hidden=!flag;listener();},
         snapshot:()=>h.rec.api.snapshot(),freeze:()=>{h.rec.interrupt('teleport');return h.rec.api.snapshot().frozenSegments.at(-1);}};
@@ -109,6 +109,23 @@ function counters(s) {
     assert.equal(d.triangles,40);f.state.usePostFX=false;f.frame(1090);
     assert.equal(f.snapshot().drawCalls,3);
 }
+// A render during game update belongs to the same frame as the final direct/composer pass.
+function updatePass(s) {
+    for (const post of [false,true]) {
+        const f=fixture(s), calls=post?5:3, triangles=8*calls;
+        f.state.usePostFX=post;
+        f.frame(10);
+        f.h.updateVehicleFX=()=>f.pass(34,408);
+        f.frame(50);
+        const early=f.snapshot();
+        assert.deepEqual([early.drawCalls,early.triangles],[calls+34,triangles+408],'update pass included');
+        f.h.updateVehicleFX=noop;
+        f.frame(90);
+        const next=f.snapshot();
+        assert.deepEqual([next.drawCalls,next.triangles],[calls,triangles],'new frame starts empty');
+    }
+}
+updatePass(block);
 function attrib(s) {
     const f=fixture(s); f.frame(10);
     f.costs.splice(0,4,4,6,8,110); f.info.programs.push({name:'Ch03_Body'}); f.info.memory.textures++;
@@ -178,7 +195,8 @@ const negative=[
     [overflow,'{overflow++; used--;}','{used--;}',/valid window overflow/],
     [attrib,'advance(now);','cpu.physicsStepMs=t2-t1; advance(now);',/preceding CPU/],
     [resets,'info.autoReset=false','info.autoReset=true',/diagnostic autoReset/],
-    [viewport,'signature.viewportWidth!==innerWidth','false',/viewport interruption/]
+    [viewport,'signature.viewportWidth!==innerWidth','false',/viewport interruption/],
+    [updatePass,'finish.beforeRender=()=>{t3=','finish.beforeRender=()=>{info.reset(); t3=',/update pass included/]
 ];
 for(const [i,[check,a,b,reason]] of negative.entries()) {
     assert.ok(block.includes(a));assert.throws(()=>check(block.replace(a,b)),e=>e.code==='ERR_ASSERTION' && reason.test(e.message));
