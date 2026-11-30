@@ -1,0 +1,289 @@
+{
+ "mode": "pr",
+ "a": "/home/claude/c2base",
+ "b": "/home/claude/c2pr",
+ "pairs_requested": 5,
+ "window": [
+  0.75,
+  1.33
+ ],
+ "cap": 1.25,
+ "presets": {
+  "PHONE_LOW": {
+   "pairs": [
+    {
+     "order": [
+      "A",
+      "B"
+     ],
+     "median_ms_A": 10.2,
+     "median_ms_B": 9.6,
+     "ratio_B_over_A": 0.94118,
+     "bodies": {
+      "A": 551,
+      "B": 551
+     },
+     "shapes": {
+      "A": 4086,
+      "B": 4086
+     }
+    },
+    {
+     "order": [
+      "B",
+      "A"
+     ],
+     "median_ms_A": 9.9,
+     "median_ms_B": 9.6,
+     "ratio_B_over_A": 0.9697,
+     "bodies": {
+      "A": 551,
+      "B": 551
+     },
+     "shapes": {
+      "A": 4086,
+      "B": 4086
+     }
+    },
+    {
+     "order": [
+      "A",
+      "B"
+     ],
+     "median_ms_A": 9.7,
+     "median_ms_B": 9.7,
+     "ratio_B_over_A": 1.0,
+     "bodies": {
+      "A": 551,
+      "B": 551
+     },
+     "shapes": {
+      "A": 4086,
+      "B": 4086
+     }
+    },
+    {
+     "order": [
+      "B",
+      "A"
+     ],
+     "median_ms_A": 9.5,
+     "median_ms_B": 9.5,
+     "ratio_B_over_A": 1.0,
+     "bodies": {
+      "A": 551,
+      "B": 551
+     },
+     "shapes": {
+      "A": 4086,
+      "B": 4086
+     }
+    },
+    {
+     "order": [
+      "A",
+      "B"
+     ],
+     "median_ms_A": 9.4,
+     "median_ms_B": 9.4,
+     "ratio_B_over_A": 1.0,
+     "bodies": {
+      "A": 551,
+      "B": 551
+     },
+     "shapes": {
+      "A": 4086,
+      "B": 4086
+     }
+    }
+   ],
+   "median_ratio": 1.0,
+   "bodies_shapes_equal": true,
+   "verdict": "PASS"
+  },
+  "TABLET_MED": {
+   "pairs": [
+    {
+     "order": [
+      "A",
+      "B"
+     ],
+     "median_ms_A": 14.3,
+     "median_ms_B": 13.6,
+     "ratio_B_over_A": 0.95105,
+     "bodies": {
+      "A": 582,
+      "B": 582
+     },
+     "shapes": {
+      "A": 4131,
+      "B": 4131
+     }
+    },
+    {
+     "order": [
+      "B",
+      "A"
+     ],
+     "median_ms_A": 13.6,
+     "median_ms_B": 13.0,
+     "ratio_B_over_A": 0.95588,
+     "bodies": {
+      "A": 582,
+      "B": 582
+     },
+     "shapes": {
+      "A": 4131,
+      "B": 4131
+     }
+    },
+    {
+     "order": [
+      "A",
+      "B"
+     ],
+     "median_ms_A": 14.1,
+     "median_ms_B": 13.7,
+     "ratio_B_over_A": 0.97163,
+     "bodies": {
+      "A": 582,
+      "B": 582
+     },
+     "shapes": {
+      "A": 4131,
+      "B": 4131
+     }
+    },
+    {
+     "order": [
+      "B",
+      "A"
+     ],
+     "median_ms_A": 12.9,
+     "median_ms_B": 13.7,
+     "ratio_B_over_A": 1.06202,
+     "bodies": {
+      "A": 582,
+      "B": 582
+     },
+     "shapes": {
+      "A": 4131,
+      "B": 4131
+     }
+    },
+    {
+     "order": [
+      "A",
+      "B"
+     ],
+     "median_ms_A": 13.8,
+     "median_ms_B": 13.1,
+     "ratio_B_over_A": 0.94928,
+     "bodies": {
+      "A": 582,
+      "B": 582
+     },
+     "shapes": {
+      "A": 4131,
+      "B": 4131
+     }
+    }
+   ],
+   "median_ratio": 0.95588,
+   "bodies_shapes_equal": true,
+   "verdict": "PASS"
+  },
+  "DESKTOP_HIGH": {
+   "pairs": [
+    {
+     "order": [
+      "A",
+      "B"
+     ],
+     "median_ms_A": 28.2,
+     "median_ms_B": 29.3,
+     "ratio_B_over_A": 1.03901,
+     "bodies": {
+      "A": 691,
+      "B": 691
+     },
+     "shapes": {
+      "A": 4219,
+      "B": 4219
+     }
+    },
+    {
+     "order": [
+      "B",
+      "A"
+     ],
+     "median_ms_A": 29.6,
+     "median_ms_B": 29.4,
+     "ratio_B_over_A": 0.99324,
+     "bodies": {
+      "A": 691,
+      "B": 691
+     },
+     "shapes": {
+      "A": 4219,
+      "B": 4219
+     }
+    },
+    {
+     "order": [
+      "A",
+      "B"
+     ],
+     "median_ms_A": 26.2,
+     "median_ms_B": 27.7,
+     "ratio_B_over_A": 1.05725,
+     "bodies": {
+      "A": 691,
+      "B": 691
+     },
+     "shapes": {
+      "A": 4219,
+      "B": 4219
+     }
+    },
+    {
+     "order": [
+      "B",
+      "A"
+     ],
+     "median_ms_A": 26.5,
+     "median_ms_B": 27.9,
+     "ratio_B_over_A": 1.05283,
+     "bodies": {
+      "A": 691,
+      "B": 691
+     },
+     "shapes": {
+      "A": 4219,
+      "B": 4219
+     }
+    },
+    {
+     "order": [
+      "A",
+      "B"
+     ],
+     "median_ms_A": 27.65,
+     "median_ms_B": 26.8,
+     "ratio_B_over_A": 0.96926,
+     "bodies": {
+      "A": 691,
+      "B": 691
+     },
+     "shapes": {
+      "A": 4219,
+      "B": 4219
+     }
+    }
+   ],
+   "median_ratio": 1.03901,
+   "bodies_shapes_equal": true,
+   "verdict": "PASS"
+  }
+ }
+}
