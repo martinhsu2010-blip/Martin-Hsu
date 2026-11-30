@@ -19,7 +19,7 @@ Priority: P1
 Base commit: `7998616a733a6455f12dddf08130d05dcad70bcd` (CACHE `vh-2026-11-30-03`)
 Spec: `specs/T-018C2b1-spec-v1.0.md` (written by Claude; no ChatGPT draft, stated exception)
 Scope: `WE03C2B-REPLAY` section only (<= 15 lines); C2b tests (<= 560 combined).
-Status: Registered; start prompt given. T-018C2b acceptance waits for this fix and a successful phone replay.
+Status: Merged and released, awaiting Martin's acceptance (驗收) together with T-018C2b. PR #182 (Gemini, head 1f9a697) merged after Claude's review ACCEPT (#183); CACHE `vh-2026-11-30-04` (D-090). Acceptance needs a phone replay that reaches the end of the B1 route.
 
 ### T-018C2b WE-03C2b Replay Driver & Observation (six canonical replays, pure pose function, test-only renderer.render wrapper, device replay URL; HIGH risk, SMALL volume) (Registered 2026-11-30, D-086; approved by Martin 2026-11-30 17:57)
 Owner: Claude
