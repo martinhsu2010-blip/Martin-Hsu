@@ -1,3 +1,2 @@
 
-
-2026-11-30: N-4 fixed (#173). T-018C2b G0 merged (#174) and registered (D-086, Gemini, `we03replay` URL). C2b blocked on the two D-083 device cells and the test-lock PR.
+2026-11-30: T-018C2b pre-start audit (AGENTS PASS; wrapper probe on PHONE_LOW/PHONE_MED/DESKTOP_HIGH; C2b-C6 corrected: renderer.render is an own property in r160, restore by assignment). Gemini start prompt with BASE 0510ef1.
