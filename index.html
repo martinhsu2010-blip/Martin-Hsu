@@ -13070,6 +13070,402 @@
         })();
         if (typeof window !== 'undefined' && window.__VH) window.__VH.we03 = WE03B_API;
         // === WE03B-CHUNK-REGISTRY END ===
+        // === WE03C1-ASSET-REGISTRY BEGIN ===
+        const WE03C1_API = (() => {
+            const CONSTS = Object.freeze({
+                RESOURCE_TYPES: Object.freeze(['GEOMETRY', 'MATERIAL', 'TEXTURE']),
+                CACHE_POLICIES: Object.freeze(['TRANSIENT', 'CACHEABLE']),
+                LIFECYCLE_STATES: Object.freeze(['LIVE', 'IDLE', 'DISPOSING', 'DISPOSE_FAILED']),
+                RELEASE_REASONS: Object.freeze(['UNKNOWN', 'ALREADY_RELEASED', 'FOREIGN', 'REENTRANT', 'CLOSED']),
+                MATERIAL_KINDS: Object.freeze(['MeshBasicMaterial', 'MeshLambertMaterial', 'MeshStandardMaterial']),
+                TEXTURE_KINDS: Object.freeze(['Texture', 'DataTexture', 'CanvasTexture']),
+                ERROR_CODES: Object.freeze(['INVALID_ARGUMENT', 'INVALID_KEY', 'TYPE_MISMATCH', 'INVALID_DESCRIPTOR', 'DESCRIPTOR_CONFLICT', 'INVALID_DEPS', 'OWNERSHIP_REJECTED', 'CREATION_FAILED', 'EXTERNAL_DISPOSE_REJECTED', 'REENTRANT', 'CLOSED', 'CLOCK_BACKWARDS', 'DISPOSE_FAILED_KEY', 'ACQUISITION_ID_OVERFLOW', 'MINT_CLOSED']),
+                DEFAULT_CACHE_LIMITS: Object.freeze({ maxRecords: 0, maxBytes: 0 }),
+                FIVE_SECOND_LIMIT_MS: 5000,
+            });
+            const KEY_RE = /^(GEOMETRY|MATERIAL|TEXTURE):([A-Za-z0-9_.-]+)\/([A-Za-z0-9_.-]+)@(0|[1-9][0-9]*)(?:#([A-Za-z0-9_.-]+))?$/;
+            const TEX_NUMS = Object.freeze(['format', 'type', 'wrapS', 'wrapT', 'magFilter', 'minFilter']);
+            const TEX_FIELDS = Object.freeze([...TEX_NUMS, 'colorSpace', 'generateMipmaps', 'flipY']);
+            const R160_MIPS = Object.freeze([1004, 1005, 1007, 1008]);
+            const REQ_CTORS = Object.freeze(['BufferGeometry', 'BufferAttribute', 'InterleavedBuffer', 'InterleavedBufferAttribute', ...CONSTS.MATERIAL_KINDS, ...CONSTS.TEXTURE_KINDS]);
+            const HANDLE_ISSUER = new WeakMap(), CLAIMED_GEOM_PARTS = new WeakSet();
+            let instanceCount = 0;
+            const cmpUtf16 = (a, b) => (a < b ? -1 : (a > b ? 1 : 0));
+            const fail = (code, msg) => { const e = new Error(msg); e.code = code; return e; };
+            const isNonNegInt = (v) => typeof v === 'number' && Number.isSafeInteger(v) && v >= 0 && !Object.is(v, -0);
+            const isPlain = (v) => !!v && typeof v === 'object' && !Array.isArray(v) && (Object.getPrototypeOf(v) === Object.prototype || Object.getPrototypeOf(v) === null);
+            const protoDispose = (o) => { const p = o && typeof o === 'object' ? Object.getPrototypeOf(o) : null; if (p && typeof p.dispose === 'function') p.dispose.call(o); };
+            const sortIdle = (a, b) => (a.zero_ref_since - b.zero_ref_since) || cmpUtf16(a.resource_key, b.resource_key);
+            function parseAssetKey(key) {
+                if (typeof key !== 'string') throw fail('INVALID_KEY', 'Asset key must be a string');
+                const m = KEY_RE.exec(key);
+                if (!m) throw fail('INVALID_KEY', `Invalid asset key: ${key}`);
+                const rev = Number(m[4]);
+                if (!Number.isSafeInteger(rev) || String(rev) !== m[4]) throw fail('INVALID_KEY', `Unsafe revision: ${m[4]}`);
+                return Object.freeze({ type: m[1], namespace: m[2], id: m[3], revision: rev, variant: m[5] || null });
+            }
+            function formatAssetKey(p) {
+                if (!p || typeof p !== 'object' || !isNonNegInt(p.revision)) throw fail('INVALID_KEY', 'Invalid asset key parts');
+                const hasVar = p.variant !== undefined && p.variant !== null;
+                if (hasVar && (typeof p.variant !== 'string' || !p.variant.length)) throw fail('INVALID_KEY', 'Invalid variant');
+                const key = `${p.type}:${p.namespace}/${p.id}@${p.revision}${hasVar ? '#' + p.variant : ''}`;
+                const q = parseAssetKey(key);
+                if (q.type !== p.type || q.namespace !== p.namespace || q.id !== p.id || q.revision !== p.revision || q.variant !== (hasVar ? p.variant : null)) throw fail('INVALID_KEY', 'Key round-trip mismatch');
+                return key;
+            }
+            function canonicalizeData(val, seen) {
+                const t = typeof val;
+                if (val === null || t === 'boolean' || t === 'string') return { frozen: val, canon: JSON.stringify(val) };
+                if (t === 'number') {
+                    if (!Number.isFinite(val) || Object.is(val, -0)) throw fail('INVALID_DESCRIPTOR', 'Non-finite or -0 number');
+                    return { frozen: val, canon: String(val) };
+                }
+                if (t !== 'object' || seen.has(val) || Object.getOwnPropertySymbols(val).length > 0) throw fail('INVALID_DESCRIPTOR', 'Invalid descriptor value');
+                seen.add(val);
+                try {
+                    if (Array.isArray(val)) {
+                        const out = [], parts = [];
+                        for (let i = 0; i < val.length; i++) {
+                            if (!(i in val)) throw fail('INVALID_DESCRIPTOR', 'Sparse array rejected');
+                            const c = canonicalizeData(val[i], seen); out.push(c.frozen); parts.push(c.canon);
+                        }
+                        return { frozen: Object.freeze(out), canon: '[' + parts.join(',') + ']' };
+                    }
+                    if (!isPlain(val)) throw fail('INVALID_DESCRIPTOR', 'Class instance rejected');
+                    const out = {}, parts = [];
+                    for (const k of Object.keys(val).sort(cmpUtf16)) {
+                        const c = canonicalizeData(val[k], seen);
+                        Object.defineProperty(out, k, { value: c.frozen, enumerable: true, writable: false, configurable: false });
+                        parts.push(JSON.stringify(k) + ':' + c.canon);
+                    }
+                    return { frozen: Object.freeze(out), canon: '{' + parts.join(',') + '}' };
+                } finally { seen.delete(val); }
+            }
+            function validateDescriptor(type, desc) {
+                if (!isPlain(desc)) throw fail('INVALID_DESCRIPTOR', 'Descriptor must be plain object');
+                const res = canonicalizeData(desc, new Set()), d = res.frozen;
+                if (type === 'GEOMETRY') {
+                    if (typeof d.variant !== 'string' || !d.variant.length) throw fail('INVALID_DESCRIPTOR', 'Geometry requires variant');
+                } else if (type === 'MATERIAL') {
+                    if (!CONSTS.MATERIAL_KINDS.includes(d.kind) || !isPlain(d.textures)) throw fail('INVALID_DESCRIPTOR', 'Material requires kind and textures');
+                    for (const s of Object.keys(d.textures)) if (typeof d.textures[s] !== 'string' || parseAssetKey(d.textures[s]).type !== 'TEXTURE') throw fail('INVALID_DESCRIPTOR', `Bad texture key: ${s}`);
+                } else {
+                    if (!isNonNegInt(d.width) || d.width < 1 || !isNonNegInt(d.height) || d.height < 1) throw fail('INVALID_DESCRIPTOR', 'Invalid texture size');
+                    if (TEX_NUMS.some((f) => typeof d[f] !== 'number' || !Number.isSafeInteger(d[f]))) throw fail('INVALID_DESCRIPTOR', 'Invalid texture enum');
+                    if (typeof d.colorSpace !== 'string' || typeof d.generateMipmaps !== 'boolean' || typeof d.flipY !== 'boolean') throw fail('INVALID_DESCRIPTOR', 'Invalid texture flags');
+                }
+                return res;
+            }
+            function estimateTextureBytes(desc, three) {
+                if (!desc || typeof desc !== 'object' || !isNonNegInt(desc.width) || desc.width < 1 || !isNonNegInt(desc.height) || desc.height < 1) return null;
+                const ubyte = three && three.UnsignedByteType !== undefined ? three.UnsignedByteType : 1009;
+                const rgba = three && three.RGBAFormat !== undefined ? three.RGBAFormat : 1023;
+                const red = three && three.RedFormat !== undefined ? three.RedFormat : 1028;
+                if (desc.type !== ubyte) return null;
+                const bpt = desc.format === rgba ? 4 : (desc.format === red ? 1 : 0);
+                if (!bpt) return null;
+                const mips = three ? [three.NearestMipmapNearestFilter, three.NearestMipmapLinearFilter, three.LinearMipmapNearestFilter, three.LinearMipmapLinearFilter] : R160_MIPS;
+                const hasMips = desc.generateMipmaps === true && mips.includes(desc.minFilter);
+                let w = desc.width, h = desc.height, total = 0;
+                while (true) {
+                    total += w * h * bpt;
+                    if (!hasMips || (w === 1 && h === 1)) break;
+                    w = Math.max(1, Math.floor(w / 2)); h = Math.max(1, Math.floor(h / 2));
+                }
+                return total;
+            }
+            function inspectGeometry(geom) {
+                const parts = [], buffers = new Set();
+                const addAttr = (a) => {
+                    if (!a || typeof a !== 'object') return;
+                    parts.push(a);
+                    if (a.isInterleavedBufferAttribute || (a.data && typeof a.data === 'object' && ArrayBuffer.isView(a.data.array))) {
+                        parts.push(a.data);
+                        if (a.data && ArrayBuffer.isView(a.data.array)) buffers.add(a.data.array.buffer);
+                    } else if (ArrayBuffer.isView(a.array)) buffers.add(a.array.buffer);
+                };
+                if (geom.index != null) addAttr(geom.index);
+                if (geom.attributes && typeof geom.attributes === 'object') for (const k of Object.keys(geom.attributes)) addAttr(geom.attributes[k]);
+                if (geom.morphAttributes && typeof geom.morphAttributes === 'object') for (const k of Object.keys(geom.morphAttributes)) if (Array.isArray(geom.morphAttributes[k])) geom.morphAttributes[k].forEach(addAttr);
+                let bytes = 0;
+                for (const b of buffers) bytes += b.byteLength;
+                return { parts, buffers, bytes };
+            }
+            function sumResourceBytes(list) {
+                const geomBufs = new Set(), texSrc = new Map();
+                for (const r of list) {
+                    if (r.resource_type === 'GEOMETRY') for (const b of r.backingBuffers) geomBufs.add(b);
+                    else if (r.resource_type === 'TEXTURE' && r.estimated_bytes !== null && !texSrc.has(r.sourceIdentity)) texSrc.set(r.sourceIdentity, r.estimated_bytes);
+                }
+                let geomBytes = 0, texBytes = 0;
+                for (const b of geomBufs) geomBytes += b.byteLength;
+                for (const b of texSrc.values()) texBytes += b;
+                return { geomBytes, texBytes };
+            }
+
+            function createAssetRegistry(options) {
+                if (!options || typeof options !== 'object') throw fail('INVALID_ARGUMENT', 'Options object required');
+                const { three, clock } = options;
+                if (!three || typeof three !== 'object' || REQ_CTORS.some((c) => typeof three[c] !== 'function')) throw fail('INVALID_ARGUMENT', 'Valid three namespace required');
+                if (typeof clock !== 'function') throw fail('INVALID_ARGUMENT', 'Injected clock required');
+                const rawLim = options.cacheLimits === undefined ? CONSTS.DEFAULT_CACHE_LIMITS : options.cacheLimits;
+                if (!isPlain(rawLim) || !isNonNegInt(rawLim.maxRecords) || !isNonNegInt(rawLim.maxBytes)) throw fail('INVALID_ARGUMENT', 'Invalid cacheLimits');
+                const cacheLimits = Object.freeze({ maxRecords: rawLim.maxRecords, maxBytes: rawLim.maxBytes });
+                const registryToken = Object.freeze({}), records = new Map(), activeHandles = new Map(), releasedHandles = new WeakSet(), ownedResources = new WeakSet();
+                const counters = {
+                    factoryInvocationCount: 0, successfulDisposalCount: 0, disposalFailureCount: 0, invalidReleaseRejectionCount: 0,
+                    descriptorConflictRejectionCount: 0, ownershipRejectionCount: 0, creationFailureCount: 0, externalDisposeRejected: 0,
+                };
+                let nextAcqId = 0, lastClock = -Infinity, inMutator = false, closed = false;
+                instanceCount += 1;
+
+                const readClock = (strict) => {
+                    const now = clock();
+                    if (typeof now !== 'number' || !Number.isFinite(now)) throw fail('INVALID_ARGUMENT', 'Clock must return finite number');
+                    if (strict && now < lastClock) throw fail('CLOCK_BACKWARDS', `Clock moved backwards: ${now} < ${lastClock}`);
+                    if (strict) lastClock = now;
+                    return now;
+                };
+                const mintHandle = (key, isDep) => {
+                    if (nextAcqId >= Number.MAX_SAFE_INTEGER) throw fail('ACQUISITION_ID_OVERFLOW', 'Acquisition id overflow');
+                    nextAcqId += 1;
+                    const h = Object.freeze(Object.create(null));
+                    HANDLE_ISSUER.set(h, registryToken); activeHandles.set(h, { key, id: nextAcqId, isDep });
+                    return h;
+                };
+                function analyzeCached(list) {
+                    const depCnt = new Map(), soleTex = [], unknownSoleTex = new Set();
+                    for (const r of list) if (r.resource_type === 'MATERIAL') for (const tk of r.depKeys) depCnt.set(tk, (depCnt.get(tk) || 0) + 1);
+                    for (const [tk, c] of depCnt) {
+                        const tr = records.get(tk);
+                        if (tr && tr.external_ref_count === 0 && tr.dep_ref_count > 0 && c === tr.dep_ref_count) {
+                            soleTex.push(tr); if (tr.estimated_bytes === null) unknownSoleTex.add(tk);
+                        }
+                    }
+                    const b = sumResourceBytes([...list, ...soleTex]);
+                    return { retainedDepCount: soleTex.length, bytes: b.geomBytes + b.texBytes, unknownSoleTex };
+                }
+                function partitionIdle() {
+                    const idleTrans = [], idleCache = [];
+                    for (const r of records.values()) if (r.lifecycle_state === 'IDLE') (r.cache_policy === 'CACHEABLE' ? idleCache : idleTrans).push(r);
+                    idleTrans.sort(sortIdle); idleCache.sort(sortIdle);
+                    const evictable = [], kept = idleCache.slice();
+                    while (true) {
+                        const st = analyzeCached(kept);
+                        const idx = kept.findIndex((r) => r.estimated_bytes === null || (r.resource_type === 'MATERIAL' && r.depKeys.some((tk) => st.unknownSoleTex.has(tk))));
+                        if (idx >= 0) { evictable.push(kept.splice(idx, 1)[0]); continue; }
+                        if (kept.length > cacheLimits.maxRecords || st.bytes > cacheLimits.maxBytes) { evictable.push(kept.shift()); continue; }
+                        return { idleTrans, evictable, kept, stats: st };
+                    }
+                }
+                function validateDeps(descTextures, deps) {
+                    const expSlots = Object.keys(descTextures).sort(cmpUtf16);
+                    if (!expSlots.length) {
+                        if (deps !== undefined && deps !== null && (!isPlain(deps) || Object.keys(deps).length)) throw fail('INVALID_DEPS', 'Unexpected deps');
+                        return { depKeys: [], depResources: Object.freeze(Object.create(null)) };
+                    }
+                    if (!isPlain(deps)) throw fail('INVALID_DEPS', 'Material deps required');
+                    const actSlots = Object.keys(deps).sort(cmpUtf16);
+                    if (actSlots.length !== expSlots.length || actSlots.some((s, i) => s !== expSlots[i])) throw fail('INVALID_DEPS', 'Deps slots mismatch');
+                    const distinct = new Set(), depRes = Object.create(null);
+                    for (const slot of expSlots) {
+                        const h = deps[slot], entry = h && HANDLE_ISSUER.get(h) === registryToken ? activeHandles.get(h) : null;
+                        const tr = entry && !entry.isDep ? records.get(entry.key) : null;
+                        if (!tr || tr.resource_type !== 'TEXTURE' || tr.lifecycle_state !== 'LIVE' || tr.resource_key !== descTextures[slot]) throw fail('INVALID_DEPS', `Invalid dep: ${slot}`);
+                        distinct.add(tr.resource_key); depRes[slot] = tr.resource_instance;
+                    }
+                    return { depKeys: [...distinct].sort(cmpUtf16), depResources: Object.freeze(depRes) };
+                }
+                function acquire(opts) {
+                    if (closed) throw fail('CLOSED', 'Registry closed');
+                    if (inMutator) throw fail('REENTRANT', 'Reentrant acquire');
+                    if (!opts || typeof opts !== 'object') throw fail('INVALID_ARGUMENT', 'Acquire options required');
+                    const { key, type, descriptor, factory, deps } = opts, cachePolicy = opts.cachePolicy === undefined ? 'TRANSIENT' : opts.cachePolicy;
+                    if (!CONSTS.RESOURCE_TYPES.includes(type) || !CONSTS.CACHE_POLICIES.includes(cachePolicy) || typeof factory !== 'function') throw fail('INVALID_ARGUMENT', 'Invalid acquire arguments');
+                    if (parseAssetKey(key).type !== type) throw fail('TYPE_MISMATCH', 'Key type mismatch');
+                    const { frozen: frozenDesc, canon } = validateDescriptor(type, descriptor);
+                    if (type !== 'MATERIAL' && deps !== undefined && deps !== null && (!isPlain(deps) || Object.keys(deps).length)) throw fail('INVALID_DEPS', `${type} cannot have deps`);
+                    const existing = records.get(key);
+                    if (existing) {
+                        if (existing.lifecycle_state === 'DISPOSE_FAILED') throw fail('DISPOSE_FAILED_KEY', `Disposal failed: ${key}`);
+                        if (existing.lifecycle_state === 'DISPOSING') throw fail('REENTRANT', `Resource disposing: ${key}`);
+                        if (existing.canonicalDescriptor !== canon) { counters.descriptorConflictRejectionCount += 1; throw fail('DESCRIPTOR_CONFLICT', 'Descriptor mismatch'); }
+                        if (type === 'MATERIAL') validateDeps(frozenDesc.textures, deps);
+                        const handle = mintHandle(key, false);
+                        existing.ref_count += 1; existing.external_ref_count += 1;
+                        if (existing.lifecycle_state === 'IDLE') { existing.lifecycle_state = 'LIVE'; existing.zero_ref_since = null; }
+                        return Object.freeze({ handle, resource: existing.resource_instance });
+                    }
+                    const depInfo = type === 'MATERIAL' ? validateDeps(frozenDesc.textures, deps) : { depKeys: [], depResources: Object.freeze(Object.create(null)) };
+                    const acquiredDeps = depInfo.depKeys.map((tk) => {
+                        const dh = mintHandle(tk, true), tr = records.get(tk);
+                        tr.ref_count += 1; tr.dep_ref_count += 1; return { key: tk, handle: dh };
+                    });
+                    const callPrimary = [], callGeomParts = new Set();
+                    let mintOpen = true;
+                    const open = () => { if (!mintOpen) throw fail('MINT_CLOSED', 'Mint closed'); };
+                    const mint = Object.freeze({
+                        geometry: () => { open(); const g = new three.BufferGeometry(); callPrimary.push({ type: 'GEOMETRY', obj: g }); return g; },
+                        attribute: (a, s, n) => { open(); const x = new three.BufferAttribute(a, s, n); callGeomParts.add(x); return x; },
+                        interleavedBuffer: (a, s) => { open(); const x = new three.InterleavedBuffer(a, s); callGeomParts.add(x); return x; },
+                        interleavedAttribute: (b, s, o, n) => { open(); const x = new three.InterleavedBufferAttribute(b, s, o, n); callGeomParts.add(x); return x; },
+                        material: (kind, params) => { open(); if (!CONSTS.MATERIAL_KINDS.includes(kind)) throw fail('OWNERSHIP_REJECTED', `Bad material: ${kind}`); const m = new three[kind](params); callPrimary.push({ type: 'MATERIAL', matKind: kind, obj: m }); return m; },
+                        texture: (kind, ...args) => { open(); if (!CONSTS.TEXTURE_KINDS.includes(kind)) throw fail('OWNERSHIP_REJECTED', `Bad texture: ${kind}`); const tx = new three[kind](...args); callPrimary.push({ type: 'TEXTURE', obj: tx }); return tx; },
+                    });
+                    const rollback = () => {
+                        for (const p of callPrimary) { try { protoDispose(p.obj); } catch (_) { /* cleanup */ } }
+                        for (const d of acquiredDeps) { activeHandles.delete(d.handle); releasedHandles.add(d.handle); const tr = records.get(d.key); if (tr) { tr.ref_count -= 1; tr.dep_ref_count -= 1; } }
+                    };
+                    let result;
+                    counters.factoryInvocationCount += 1; inMutator = true;
+                    try { result = factory(mint, depInfo.depResources); } catch (err) {
+                        mintOpen = false; inMutator = false; rollback();
+                        if (err && err.code === 'OWNERSHIP_REJECTED') { counters.ownershipRejectionCount += 1; throw err; }
+                        counters.creationFailureCount += 1; const w = fail('CREATION_FAILED', `Factory failed: ${err && err.message ? err.message : err}`); w.cause = err; throw w;
+                    } finally { mintOpen = false; inMutator = false; }
+                    const failOwn = (msg) => { rollback(); counters.ownershipRejectionCount += 1; throw fail('OWNERSHIP_REJECTED', msg); };
+                    if (callPrimary.length !== 1 || result !== callPrimary[0].obj || callPrimary[0].type !== type) failOwn('Must mint and return one matching resource');
+                    let estBytes = 0, backingBuffers = null, sourceIdentity = null, geomParts = null;
+                    if (type === 'GEOMETRY') {
+                        const gi = inspectGeometry(result);
+                        if (gi.parts.some((p) => !callGeomParts.has(p) || CLAIMED_GEOM_PARTS.has(p))) failOwn('Unminted or shared geometry attribute');
+                        estBytes = gi.bytes; backingBuffers = gi.buffers; geomParts = gi.parts;
+                    } else if (type === 'MATERIAL') {
+                        if (callPrimary[0].matKind !== frozenDesc.kind) failOwn('Material kind mismatch');
+                        const allowed = new Set(Object.values(depInfo.depResources));
+                        for (const prop of Object.getOwnPropertyNames(result)) { const v = result[prop]; if (v && typeof v === 'object' && v.isTexture && !allowed.has(v)) failOwn(`Undeclared texture on ${prop}`); }
+                    } else {
+                        const img = result.image || (result.source && result.source.data) || null;
+                        if (!img || img.width !== frozenDesc.width || img.height !== frozenDesc.height || TEX_FIELDS.some((f) => result[f] !== frozenDesc[f])) failOwn('Texture fields differ from descriptor');
+                        estBytes = estimateTextureBytes(frozenDesc, three); sourceIdentity = (result.source && result.source.data) || img || result.source || result;
+                    }
+                    if (geomParts) for (const p of geomParts) CLAIMED_GEOM_PARTS.add(p);
+                    ownedResources.add(result);
+                    Object.defineProperty(result, 'dispose', {
+                        value: function registryOwnedDisposeBlocked() { counters.externalDisposeRejected += 1; throw fail('EXTERNAL_DISPOSE_REJECTED', 'Direct dispose forbidden'); },
+                        writable: false, configurable: false, enumerable: false,
+                    });
+                    const handle = mintHandle(key, false);
+                    records.set(key, {
+                        resource_key: key, resource_type: type, descriptor: frozenDesc, canonicalDescriptor: canon, resource_instance: result,
+                        ref_count: 1, external_ref_count: 1, dep_ref_count: 0, cache_policy: cachePolicy, zero_ref_since: null,
+                        dependency_handles: acquiredDeps, depKeys: depInfo.depKeys, estimated_bytes: estBytes, backingBuffers, sourceIdentity,
+                        lifecycle_state: 'LIVE', dispose_error: null,
+                    });
+                    return Object.freeze({ handle, resource: result });
+                }
+                function release(handle) {
+                    const rej = (reason) => { counters.invalidReleaseRejectionCount += 1; return Object.freeze({ accepted: false, reason }); };
+                    if (closed) return rej('CLOSED');
+                    if (inMutator) return rej('REENTRANT');
+                    if (!handle || (typeof handle !== 'object' && typeof handle !== 'function')) return rej('UNKNOWN');
+                    const issuer = HANDLE_ISSUER.get(handle);
+                    if (!issuer) return rej('UNKNOWN');
+                    if (issuer !== registryToken) return rej('FOREIGN');
+                    const entry = activeHandles.get(handle);
+                    if (!entry) return rej(releasedHandles.has(handle) ? 'ALREADY_RELEASED' : 'UNKNOWN');
+                    if (entry.isDep) return rej('UNKNOWN');
+                    const rec = records.get(entry.key), now = rec.ref_count === 1 ? readClock(true) : null;
+                    activeHandles.delete(handle); releasedHandles.add(handle);
+                    rec.ref_count -= 1; rec.external_ref_count -= 1;
+                    if (rec.ref_count === 0) { rec.lifecycle_state = 'IDLE'; rec.zero_ref_since = now; }
+                    return Object.freeze({ accepted: true, reason: null });
+                }
+                function disposeRecord(rec, now) {
+                    if (rec.ref_count !== 0 || rec.external_ref_count !== 0 || rec.dep_ref_count !== 0 || !ownedResources.has(rec.resource_instance) || rec.lifecycle_state !== 'IDLE') return false;
+                    rec.lifecycle_state = 'DISPOSING'; inMutator = true;
+                    try { protoDispose(rec.resource_instance); } catch (err) {
+                        rec.lifecycle_state = 'DISPOSE_FAILED'; rec.dispose_error = String(err && err.message ? err.message : err);
+                        counters.disposalFailureCount += 1; return false;
+                    } finally { inMutator = false; }
+                    records.delete(rec.resource_key); counters.successfulDisposalCount += 1;
+                    for (const d of rec.dependency_handles) {
+                        activeHandles.delete(d.handle); releasedHandles.add(d.handle);
+                        const tr = records.get(d.key);
+                        if (tr) { tr.ref_count -= 1; tr.dep_ref_count -= 1; if (tr.ref_count === 0) { tr.lifecycle_state = 'IDLE'; tr.zero_ref_since = now; } }
+                    }
+                    return true;
+                }
+                function drain(mode) {
+                    if (closed) throw fail('CLOSED', 'Registry closed');
+                    if (inMutator) throw fail('REENTRANT', `Reentrant ${mode}`);
+                    const now = readClock(true);
+                    let disposedCount = 0, failedCount = 0;
+                    for (let pass = 0, limit = records.size + 2; pass < limit; pass++) {
+                        const batch = mode === 'collect'
+                            ? (() => { const p = partitionIdle(); return p.idleTrans.length ? p.idleTrans : (p.evictable.length ? [p.evictable[0]] : []); })()
+                            : [...records.values()].filter((r) => r.lifecycle_state === 'IDLE' && r.cache_policy === 'CACHEABLE').sort(sortIdle);
+                        if (!batch.length) break;
+                        let progressed = false;
+                        for (const rec of batch) {
+                            if (disposeRecord(rec, now)) { disposedCount += 1; progressed = true; }
+                            else if (rec.lifecycle_state === 'DISPOSE_FAILED') { failedCount += 1; progressed = true; }
+                        }
+                        if (!progressed) break;
+                    }
+                    return Object.freeze({ disposedCount, failedCount });
+                }
+                function shutdownReport(accepted, reason) {
+                    const extKeys = new Set(), failedKeys = [];
+                    let extCount = 0;
+                    for (const e of activeHandles.values()) if (!e.isDep) { extCount += 1; extKeys.add(e.key); }
+                    for (const r of records.values()) if (r.lifecycle_state === 'DISPOSE_FAILED') failedKeys.push(r.resource_key);
+                    return Object.freeze({
+                        accepted, reason, outstandingHandleCount: extCount, outstandingKeys: Object.freeze([...extKeys].sort(cmpUtf16)),
+                        disposalFailureCount: failedKeys.length, failedKeys: Object.freeze(failedKeys.sort(cmpUtf16)),
+                    });
+                }
+                function shutdown() {
+                    if (closed) return shutdownReport(false, 'CLOSED');
+                    if (inMutator) return shutdownReport(false, 'REENTRANT');
+                    const pre = shutdownReport(false, null);
+                    if (pre.outstandingHandleCount > 0) return Object.freeze({ ...pre, reason: 'OUTSTANDING_HANDLES' });
+                    if (pre.disposalFailureCount > 0) return Object.freeze({ ...pre, reason: 'DISPOSE_FAILED_RECORDS' });
+                    drain('collect'); drain('clearCache'); drain('collect');
+                    if (records.size > 0 || activeHandles.size > 0) return shutdownReport(false, 'DISPOSE_FAILED_RECORDS');
+                    closed = true; return shutdownReport(true, null);
+                }
+                function snapshot() {
+                    const now = readClock(false), { idleTrans, evictable, kept, stats } = partitionIdle();
+                    const recs = [...records.values()], bytes = sumResourceBytes(recs), errs = {}, byType = { GEOMETRY: 0, MATERIAL: 0, TEXTURE: 0 };
+                    const byState = { LIVE: [], IDLE: [], DISPOSING: [], DISPOSE_FAILED: [] };
+                    let zeroCnt = 0, unknownCnt = 0, extH = 0, depH = 0, oldest = 0;
+                    for (const r of recs) {
+                        byType[r.resource_type] += 1;
+                        if (r.ref_count === 0) zeroCnt += 1;
+                        if (r.estimated_bytes === null) unknownCnt += 1;
+                        byState[r.lifecycle_state].push(r.resource_key);
+                        if (r.lifecycle_state === 'DISPOSE_FAILED') errs[r.resource_key] = r.dispose_error;
+                    }
+                    for (const e of activeHandles.values()) if (e.isDep) depH += 1; else extH += 1;
+                    for (const r of [...idleTrans, ...evictable]) oldest = Math.max(oldest, now - r.zero_ref_since);
+                    return Object.freeze({
+                        geometryRecordCount: byType.GEOMETRY, materialRecordCount: byType.MATERIAL, textureRecordCount: byType.TEXTURE,
+                        activeExternalHandleCount: extH, activeDependencyHandleCount: depH, totalReferenceCount: extH + depH,
+                        zeroReferenceRecordCount: zeroCnt, cachedRecordCount: kept.length, cacheRetainedDependencyCount: stats.retainedDepCount,
+                        estimatedGeometryBytes: bytes.geomBytes, estimatedTextureBytes: bytes.texBytes, unknownSizeResourceCount: unknownCnt,
+                        estimatedCacheBytes: stats.bytes, ...counters, oldestEligibleIdleMs: oldest, instanceCount, closed,
+                        disposeErrors: Object.freeze(Object.fromEntries(Object.keys(errs).sort(cmpUtf16).map((k) => [k, errs[k]]))),
+                        keysByState: Object.freeze(Object.fromEntries(CONSTS.LIFECYCLE_STATES.map((s) => [s, Object.freeze(byState[s].sort(cmpUtf16))]))),
+                    });
+                }
+                const getRecordInfo = (key) => {
+                    const r = records.get(key);
+                    return !r ? null : Object.freeze({
+                        resource_key: r.resource_key, resource_type: r.resource_type, descriptor: r.descriptor, ref_count: r.ref_count,
+                        external_ref_count: r.external_ref_count, dependency_ref_count: r.dep_ref_count, cache_policy: r.cache_policy,
+                        zero_ref_since: r.zero_ref_since, estimated_bytes: r.estimated_bytes, lifecycle_state: r.lifecycle_state, dispose_error: r.dispose_error,
+                    });
+                };
+                return Object.freeze({ acquire, release, collect: () => drain('collect'), clearCache: () => drain('clearCache'), shutdown, snapshot, getRecordInfo });
+            }
+            return Object.freeze({
+                createAssetRegistry, formatAssetKey, parseAssetKey, estimateTextureBytes,
+                getInstanceCount: () => instanceCount, getAssetRegistryConstants: () => CONSTS,
+            });
+        })();
+        if (typeof window !== 'undefined' && window.__VH) window.__VH.we03c1 = WE03C1_API;
+        // === WE03C1-ASSET-REGISTRY END ===
     </script>
 </body>
 </html>
