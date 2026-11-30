@@ -1,0 +1,21 @@
+name: WE-03C2a synthetic fixture (T-018C2a)
+on:
+  pull_request:
+    paths:
+      - 'index.html'
+      - 'tools/test/we03_c2_*'
+      - '.github/workflows/we03-c2.yml'
+permissions:
+  contents: read
+jobs:
+  c2:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - run: python3 -m pip install playwright==1.55.0
+      - name: Fixture deterministic tests (C2-G, 100 cycles, NC01-NC18, NC21-NC28)
+        run: node tools/test/we03_c2_fixture_check.mjs
+      - name: Browser check (normal parity, GPU upload, cycles, fail-closed, save isolation)
+        run: python3 tools/test/we03_c2_browser_check.py
