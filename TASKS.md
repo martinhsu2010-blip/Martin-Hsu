@@ -20,7 +20,7 @@ Base commit: full `origin/main` SHA given by Claude in the start prompt, after t
 Spec: `specs/T-018C1-spec-v1.1.md` (entry point) + `specs/T-018C1-g0-review-v1.0.md` (conditions C1-C1..C1-C20) + `specs/T-018C1-draft-v1.0-chatgpt.md`
 Scope: `index.html` section `WE03C1-ASSET-REGISTRY` only (<= 400 added+changed lines), `tools/test/we03_c1_asset_registry_check.mjs`, `tools/test/we03_c1_browser_check.py` (<= 800 lines combined). Separate inert `__VH.we03c1`; `__VH.we03` untouched. No instance in normal play; no `sw.js`, docs, specs or CI edits.
 Gates: WS08-WS10, early WS11 (100 cycles), C1-G01..G18, NC01-NC21, ownership by minting (C1-C2), real three.js r160 disposal in an isolated renderer (C1-C12), structural regression (meshes, draw calls, triangles, geometries, textures, materials, bodies, shapes, localStorage = 0 change; outside-block byte identity), physics per D-029 (C1-C17), all AGENTS checks, CI green, Claude and ChatGPT review, Martin acceptance. After release Claude re-measures the S26 Ultra / PHONE_MED / CBD day cell.
-Status: Registered. Waiting for Claude's test-lock PR (C1-C13), pre-start audit and start prompt. Gemini has not started. The eight PENDING_EVIDENCE device cells are required before T-018C2 starts.
+Status: Registered. Test locks merged (PR #159, main 04482ea); pre-start audit complete (`specs/we03/c1_prestart/audit_v1.0.md`); start prompt given with BASE `04482eaaf2108e656078327e313f4dc00697b8ae`. The eight PENDING_EVIDENCE device cells are required before T-018C2 starts.
 
 ### T-018B WE-03B Chunk Registry (deterministic 128 m spatial data layer, no runtime path; HIGH risk, SMALL volume) (Registered 2026-11-29, D-075; approved by Martin 2026-11-29 19:29)
 Owner: Claude
