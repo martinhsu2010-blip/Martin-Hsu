@@ -19,7 +19,7 @@ Priority: P1
 Base commit: full main SHA in Claude's start prompt (after test locks and device baseline)
 Spec: `specs/T-018C2a-spec-v1.1.md` + `specs/T-018C2-g0-review-v1.0.md` (C2-C1..C2-C18) + `specs/T-018C2-draft-v1.0-chatgpt.md`
 Scope: `index.html` section `WE03C2-FIXTURE` (<= 450 lines), `tools/test/we03_c2_fixture_check.mjs`, `tools/test/we03_c2_browser_check.py` (<= 800 combined). No replay or camera change (that is T-018C2b).
-Status: Merged and released, awaiting Martin's acceptance (驗收). PR #169 (Gemini, head ec9c4e8) merged as 891af73 after Claude's review ACCEPT (`specs/T-018C2a-review-pr169-v1.0.md`, PR #170); release PR adds `we03-c2.yml` and CACHE `vh-2026-11-30-02` (D-084). Notes N-1 (synchronous texture generation), N-2 (ocean reflection doubles draws), N-3 (hidden box faces) carried to T-018C2b/C3. Next gate: two device reference cells before T-018C2b (D-083).
+Status: Done. Accepted by Martin 2026-11-30 16:27 ("驗收", D-085) after release PR #171 (main bd4b09f, CACHE `vh-2026-11-30-02`, CI syntax/check/c2 green). Notes N-1..N-3 (D-084) and N-4 (flaky browser-check baseline, D-085) carried to T-018C2b. Next gate: two device reference cells before T-018C2b (D-083).
 
 ### T-018C1 WE-03C1 Asset Registry (registry-owned geometry/material/texture with handles, reference counts, dependencies, cache accounting and safe disposal; no runtime path; HIGH risk, SMALL volume) (Registered 2026-11-29, D-078; approved by Martin 2026-11-29 23:56)
 Owner: Claude
@@ -62,7 +62,7 @@ Priority: P1
 Base commit: Engineering BASE `e8d5250fce0ea5f07f68840481cb95d2eca803fb` (game source equals Audit BASE `84319439243b51aa8d119e33eb62a0637feea887`; CACHE `vh-2026-11-27-02`); each subtask records its own baseline SHA.
 Spec: `specs/WE-03-series-spec-v1.0.md` (entry point, Claude conditions B1, B2, B4, B5, B6 and N1-N11 win) + ChatGPT draft `specs/WE-03-draft-v1.0-chatgpt.md` + `specs/WE-03-g0-review-v1.0.md`
 Scope: series constraints and subtask sequence only. No game file, `sw.js`, CACHE, `vh_save`, WE-01/WE-02 artifact or verdict is touched or authorized; WE-04..WE-09 not authorized; draft section 22 budgets stay provisional until T-018A1 is accepted and Martin confirms revised budgets.
-Status: Registered; T-018A1 is Done (D-067); T-018A2 is Done (D-074; one device cell, eight PENDING_EVIDENCE). T-018B is Done (D-077). T-018C1 is Done (D-080). T-018C2 is split; T-018C2a is registered (D-082) and T-018C2b is approved in principle but not registered. Every other subtask, starting with T-018C2b, is registered only when its own spec is approved by Martin. Budget governance (plan C) adopted by D-068; no numeric budget approved.
+Status: Registered; T-018A1 is Done (D-067); T-018A2 is Done (D-074; one device cell, eight PENDING_EVIDENCE). T-018B is Done (D-077). T-018C1 is Done (D-080). T-018C2 is split; T-018C2a is Done (D-085) and T-018C2b is approved in principle but not registered. Every other subtask, starting with T-018C2b, is registered only when its own spec is approved by Martin. Budget governance (plan C) adopted by D-068; no numeric budget approved.
 
 ### T-018A1 WE-03A Performance Baseline and Architecture Calibration (read-only measurement tooling and reports; LOW risk, LARGE volume) (Registered 2026-11-28, D-065; approved by Martin 2026-11-28 21:20; pre-start gates PASS)
 Owner: Claude
