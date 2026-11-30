@@ -15,6 +15,9 @@ Task: T-018C2a (WE-03 C+ series; first half of T-018C2 after the split). Risk HI
 4. Series B1 test-only teleport means a test observation viewpoint, not moving the player (C2-C12; implemented in C2b).
 5. Device baseline: nine cells at fpsCap 30, B4 = average >= 29.1 FPS per window; C2a does not start before the nine cells are recorded and reviewed (C2-C16).
 
+## Amendment D-083 (Martin, 2026-11-30 11:55)
+Decision 5 and pre-start gate 3 are replaced: the nine device cells are NOT required before C2a. Before T-018C2b starts: two reference cells (S26 Ultra PHONE_MED and Tab S11 TABLET_MED, CBD day, fpsCap 30, three MEASURE windows, B4 average >= 29.1 FPS). Before T-018C3 starts: all nine cells of C2-C16. C2a's normal-mode isolation is proven by Claude's headless structural, render-grid and D-029 checks.
+
 ## C2a scope
 In: embedded canonical fixture (C2-C4), placement (C2-C5), four prototypes × three static LODs (C2-C6, C2-C7), textures and mask upload (C2-C8), C1/B registry use (C2-C9), URL activation and preset handling (C2-C3), batched init and cancellation (C2-C10), teardown, diagnostics, save isolation (C2-C13), WS26 and the C2-G/NC items in this scope plus NC25-NC28 where applicable (C2-C14).
 Out: replay driver, observation viewpoint and render wrapper, destination switching (C2b).

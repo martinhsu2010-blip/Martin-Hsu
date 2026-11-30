@@ -19,7 +19,7 @@ Priority: P1
 Base commit: full main SHA in Claude's start prompt (after test locks and device baseline)
 Spec: `specs/T-018C2a-spec-v1.1.md` + `specs/T-018C2-g0-review-v1.0.md` (C2-C1..C2-C18) + `specs/T-018C2-draft-v1.0-chatgpt.md`
 Scope: `index.html` section `WE03C2-FIXTURE` (<= 450 lines), `tools/test/we03_c2_fixture_check.mjs`, `tools/test/we03_c2_browser_check.py` (<= 800 combined). No replay or camera change (that is T-018C2b).
-Status: Registered. BLOCKED on the nine device cells (D-080, C2-C16: fpsCap 30, B4 average >= 29.1 FPS) and the test-lock PR; then pre-start audit and start prompt.
+Status: Registered. Test locks merged (PR #167). Device cells moved by D-083 (not required before C2a). Pre-start audit complete (`specs/we03/c2a_prestart/audit_v1.0.md`); start prompt given with BASE `9f601e0b6306a7b2960a7499de66a2447d64f896`.
 
 ### T-018C1 WE-03C1 Asset Registry (registry-owned geometry/material/texture with handles, reference counts, dependencies, cache accounting and safe disposal; no runtime path; HIGH risk, SMALL volume) (Registered 2026-11-29, D-078; approved by Martin 2026-11-29 23:56)
 Owner: Claude
