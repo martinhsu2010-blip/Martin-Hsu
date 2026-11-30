@@ -84,7 +84,7 @@ function checkStaticAndNormal(c2Src = block) {
     assert.equal(html.split(END).length - 1, 1, 'WE03C2 END must appear once');
     assert.equal(html.indexOf(BEGIN), html.indexOf(C1_END) + C1_END.length + 1, 'WE03C2 must follow WE03C1 END');
     const before = execFileSync('git', ['show', BASE + ':index.html'], { cwd: root, encoding: 'utf8', maxBuffer: 4e6 });
-    const AUTHORIZED = ['WE03C2B-REPLAY'];
+    const AUTHORIZED = ['WE03C2B-REPLAY', 'WE03C3-VISUAL-LIFECYCLE'];
     const strip = (t, name) => {
         const re = new RegExp('^[^\\n]*' + name + ' BEGIN[^\\n]*\\n[\\s\\S]*?^[^\\n]*' + name + ' END[^\\n]*\\n', 'gm');
         assert.ok((t.match(re) || []).length <= 1, name + ' must appear at most once');
