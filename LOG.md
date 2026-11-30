@@ -1,3 +1,3 @@
 
 
-2026-11-30: C2b phone replay never ran: Claude's 250 ms interruption rule (C2b-C7) trips on the first-render hitch (275 ms on S26). T-018C2b1 fix registered (D-089, Gemini). C2b acceptance on hold.
+2026-11-30: T-018C2b1 released (D-090, CACHE vh-2026-11-30-04). Waiting for Martin's phone replay and 驗收 of C2b + C2b1.
