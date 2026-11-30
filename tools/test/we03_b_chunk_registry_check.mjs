@@ -51,7 +51,7 @@ function checkStaticIsolation() {
     assert.equal(html.split(END).length - 1, 1, 'WE03B END marker must appear once');
     const before = execFileSync('git', ['show', BASE + ':index.html'], { cwd: root, encoding: 'utf8', maxBuffer: 4e6 });
     // Sections added by LATER registered tasks (Claude extends this list at registration; D-076/D-078). BASE pin stays pre-B.
-    const AUTHORIZED = ['WE03C1-ASSET-REGISTRY'];
+    const AUTHORIZED = ['WE03C1-ASSET-REGISTRY', 'WE03C2-FIXTURE'];
     const strip = (t, name) => {
         const re = new RegExp('^[^\\n]*' + name + ' BEGIN[^\\n]*\\n[\\s\\S]*?^[^\\n]*' + name + ' END[^\\n]*\\n', 'gm');
         assert.ok((t.match(re) || []).length <= 1, name + ' must appear at most once');
@@ -66,6 +66,7 @@ function checkStaticIsolation() {
         assert.notEqual(outside('// stray edit\n' + clean), before, 'a stray edit outside the block is caught');
         assert.notEqual(outside(clean.replace(anchor, pair + '        const stray = 1;\n' + anchor)), before, 'a stray edit next to an authorized section is caught');
         assert.throws(() => outside(clean.replace(anchor, pair + pair + anchor)), /at most once/, 'a duplicated authorized section is rejected');
+        assert.notEqual(outside(clean.replace(anchor, '        // === WE03C2-FIXTURE BEGIN ===\n        const y = 1;\n' + anchor)), before, 'a malformed (unterminated) authorized section is caught');
     }
     assert.doesNotMatch(
         block,
