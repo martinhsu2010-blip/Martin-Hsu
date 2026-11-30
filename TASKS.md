@@ -11,6 +11,16 @@ Rollback / blockers: none. Every Stage 3 task still needs its own Martin-approve
 (none)
 
 ## Ready for Implementer
+### T-018C2b WE-03C2b Replay Driver & Observation (six canonical replays, pure pose function, test-only renderer.render wrapper, device replay URL; HIGH risk, SMALL volume) (Registered 2026-11-30, D-086; approved by Martin 2026-11-30 17:57)
+Owner: Claude
+Implementer: Gemini (Stage 3; Martin's choice for this task only)
+Reviewer: Claude; ChatGPT (read-only); Martin accepts
+Priority: P1
+Base commit: full main SHA in Claude's start prompt (after test locks and device cells)
+Spec: `specs/T-018C2b-spec-v1.1.md` + `specs/T-018C2b-g0-review-v1.0.md` (C2b-C1..C2b-C14) + `specs/T-018C2b-draft-v1.0-chatgpt.md`
+Scope: `index.html` section `WE03C2B-REPLAY` (<= 200 lines), `tools/test/we03_c2b_replay_check.mjs`, `tools/test/we03_c2b_browser_check.py` (<= 500 combined).
+Status: Registered. BLOCKED on the two D-083 device cells (S26 PHONE_MED and Tab S11 TABLET_MED, CBD day, fpsCap 30, B4) and the test-lock PR; then pre-start audit and start prompt.
+
 ### T-018C2a WE-03C2a Synthetic Fixture and Test Loader (four synthetic prototypes × 3 LODs, canonical 40/57/60/120 fixtures, URL test activation, batched init, teardown; HIGH risk, SMALL volume) (Registered 2026-11-30, D-082; approved by Martin 2026-11-30 11:29)
 Owner: Claude
 Implementer: Gemini (Stage 3; Martin's choice under COLLAB v3.7 for this task only)
@@ -62,7 +72,7 @@ Priority: P1
 Base commit: Engineering BASE `e8d5250fce0ea5f07f68840481cb95d2eca803fb` (game source equals Audit BASE `84319439243b51aa8d119e33eb62a0637feea887`; CACHE `vh-2026-11-27-02`); each subtask records its own baseline SHA.
 Spec: `specs/WE-03-series-spec-v1.0.md` (entry point, Claude conditions B1, B2, B4, B5, B6 and N1-N11 win) + ChatGPT draft `specs/WE-03-draft-v1.0-chatgpt.md` + `specs/WE-03-g0-review-v1.0.md`
 Scope: series constraints and subtask sequence only. No game file, `sw.js`, CACHE, `vh_save`, WE-01/WE-02 artifact or verdict is touched or authorized; WE-04..WE-09 not authorized; draft section 22 budgets stay provisional until T-018A1 is accepted and Martin confirms revised budgets.
-Status: Registered; T-018A1 is Done (D-067); T-018A2 is Done (D-074; one device cell, eight PENDING_EVIDENCE). T-018B is Done (D-077). T-018C1 is Done (D-080). T-018C2 is split; T-018C2a is Done (D-085) and T-018C2b is approved in principle but not registered. Every other subtask, starting with T-018C2b, is registered only when its own spec is approved by Martin. Budget governance (plan C) adopted by D-068; no numeric budget approved.
+Status: Registered; T-018A1 is Done (D-067); T-018A2 is Done (D-074; one device cell, eight PENDING_EVIDENCE). T-018B is Done (D-077). T-018C1 is Done (D-080). T-018C2 is split; T-018C2a is Done (D-085) and T-018C2b is registered (D-086). Every other subtask, starting with T-018C3, is registered only when its own spec is approved by Martin. Budget governance (plan C) adopted by D-068; no numeric budget approved.
 
 ### T-018A1 WE-03A Performance Baseline and Architecture Calibration (read-only measurement tooling and reports; LOW risk, LARGE volume) (Registered 2026-11-28, D-065; approved by Martin 2026-11-28 21:20; pre-start gates PASS)
 Owner: Claude

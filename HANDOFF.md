@@ -1,3 +1,3 @@
 
 
-2026-11-30: T-018C2a accepted (D-085). N-4 flaky c2 browser-check baseline recorded; fix owner pending. Next: two device reference cells and the T-018C2b spec.
+2026-11-30: N-4 fixed (#173). T-018C2b G0 merged (#174) and registered (D-086, Gemini, `we03replay` URL). C2b blocked on the two D-083 device cells and the test-lock PR.
