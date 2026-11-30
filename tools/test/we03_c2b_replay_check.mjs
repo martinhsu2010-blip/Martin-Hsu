@@ -206,10 +206,17 @@ function checkDriverLifecycle(c2bSrc = block, run100 = true) {
     assert.equal(drv.snapshot().state, 'RUNNING', 'C2B_G19_STALE_SESSION');
     drv.stop(s3.sessionId);
 
-    // C2b-C7 interruption (>250ms clock gap) + C2b-C9 auto-start (5s after READY)
-    nowMs = 50000; drv.start('S1_B1_border_sweep', 'real_time'); renderer.render(scene, camera);
-    nowMs = 50260; renderer.render(scene, camera);
-    assert.ok(drv.snapshot().state === 'FAILED' && drv.snapshot().interruptionReason === 'INTERRUPTED' && !drv.snapshot().evidenceValid && renderer.render === origRender, 'C2B_C7_INTERRUPTED');
+    // T-018C2b1 (C2b-C7): T1 slow renders (300 ms, 900 ms), T3 900 ms pause (no interrupt), T2 1500 ms pause (INTERRUPTED)
+    nowMs = 50000; drv.start('S1_B1_border_sweep', 'real_time');
+    renderer._hook = () => { nowMs += 300; }; renderer.render(scene, camera); // 50000 -> 50300
+    nowMs = 50316; renderer._hook = () => { nowMs += 900; }; renderer.render(scene, camera); // 50316 -> 51216
+    assert.ok(drv.snapshot().state === 'RUNNING' && drv.snapshot().evidenceValid, 'T1_SLOW_RENDER_NO_INTERRUPT');
+    nowMs = 51416; renderer._hook = null; renderer.render(scene, camera); // 200 ms after end (1100 ms after start)
+    assert.ok(drv.snapshot().state === 'RUNNING' && drv.snapshot().evidenceValid, 'T1_SLOW_RENDER_NO_INTERRUPT');
+    nowMs = 52316; renderer.render(scene, camera); // 900 ms pause between frames
+    assert.ok(drv.snapshot().state === 'RUNNING' && drv.snapshot().evidenceValid, 'T3_PAUSE_900MS_NO_INTERRUPT');
+    nowMs = 53816; renderer.render(scene, camera); // 1500 ms pause between frames
+    assert.ok(drv.snapshot().state === 'FAILED' && drv.snapshot().interruptionReason === 'INTERRUPTED' && !drv.snapshot().evidenceValid && renderer.render === origRender, 'T2_PAUSE_1500MS_INTERRUPTS');
     nowMs = 60000; drv.stop(); drv._scheduleAuto('S1_B1_border_sweep');
     const stepAuto = () => { const [id, fn] = st.rafMap.entries().next().value; st.rafMap.delete(id); fn(); };
     stepAuto(); assert.equal(drv.snapshot().state, 'OFF');
@@ -263,6 +270,9 @@ function checkNegativeControls() {
         ['NC21', 'NC21_WRAPPER_REMOVED_ON_TEARDOWN', () => runDrv(patch([['const abortRun = (reason) => { cancelAuto(); restoreWrapper();', 'const abortRun = (reason) => { cancelAuto();']]))],
         ['NC22', 'NC22_REPLAY_REQUIRES_TEST', () => runNorm(patch([["if (c2q.mode !== 'TEST') return inv('REPLAY_REQUIRES_WE03TEST');", 'if (false) return inv("REPLAY_REQUIRES_WE03TEST");']]))],
         ['NC23', 'NC23_NO_DELETE_RESTORE', () => runDrv(patch([['renderer.render = st.origRender;', 'delete renderer.render;']]))],
+        ['NC24', 'T1_SLOW_RENDER_NO_INTERRUPT', () => runDrv(patch([['const elapsed = Math.max(0, (now - st.startClock) / 1000);', 'st.lastClock = now; const elapsed = Math.max(0, (now - st.startClock) / 1000);'], ["if (st.mode === 'real_time' && st.state === 'RUNNING') st.lastClock = clk();", '']]))],
+        ['NC25', 'T3_PAUSE_900MS_NO_INTERRUPT', () => runDrv(patch([['INTERRUPT_MS = 1000', 'INTERRUPT_MS = 250']]))],
+        ['NC26', 'T2_PAUSE_1500MS_INTERRUPTS', () => runDrv(patch([["if (!Number.isFinite(now) || (st.lastClock !== null && now - st.lastClock > INTERRUPT_MS)) { abortRun('INTERRUPTED'); return orig.apply(this, arguments); }", 'if (false) { abortRun("INTERRUPTED"); }']]))],
     ];
     for (const [id, tag, fn] of cases) {
         let caught = null; try { fn(); } catch (err) { caught = err; }
@@ -277,4 +287,4 @@ const st0 = loadStack();
 checkScenariosAndOracle(st0.c2bApi, st0.win.__VH.__th, true);
 checkDriverLifecycle(block, true);
 checkNegativeControls();
-console.log('RESULT: PASS (WE-03C2b C2B-G01..G24, 1/60s oracle, FPS 15/30/60/120+irregular <=1e-6m, 100 cycles, NC01-NC23 all RED)');
+console.log('RESULT: PASS (WE-03C2b+C2b1 C2B-G01..G24, T1-T3, 1/60s oracle, FPS 15/30/60/120+irregular <=1e-6m, 100 cycles, NC01-NC26 all RED)');
