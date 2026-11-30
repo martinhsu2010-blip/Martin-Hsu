@@ -13903,7 +13903,7 @@
         // === WE03C2-FIXTURE END ===
         // === WE03C2B-REPLAY BEGIN ===
         const WE03C2B_API = (() => {
-            const frz = Object.freeze, PITCH_RAD = -12 * Math.PI / 180, CAM_HEIGHT = 8, INTERRUPT_MS = 250, AUTO_DELAY_MS = 5000;
+            const frz = Object.freeze, PITCH_RAD = -12 * Math.PI / 180, CAM_HEIGHT = 8, INTERRUPT_MS = 1000, AUTO_DELAY_MS = 5000;
             const AUTO_ALLOWED = frz(['S1_B1_border_sweep', 'S6_high_speed_pass']), SCENARIO_MAP = Object.create(null);
             const SCENARIO_LIST = frz([
                 ['S1_B1_border_sweep', 'path', 84, 12, [[-10, 1024], [490, 1024], [-10, 1024]], null, 'out and back along the z=1024 chunk border (8 x 128) through B1'],
@@ -14023,7 +14023,6 @@
                         if (st.mode === 'real_time' && st.state === 'RUNNING') {
                             const now = clk();
                             if (!Number.isFinite(now) || (st.lastClock !== null && now - st.lastClock > INTERRUPT_MS)) { abortRun('INTERRUPTED'); return orig.apply(this, arguments); }
-                            st.lastClock = now;
                             const elapsed = Math.max(0, (now - st.startClock) / 1000);
                             if (elapsed >= st.scenario.sim_seconds) { st.simTime = st.scenario.sim_seconds; st.state = 'COMPLETE'; st.completed = true; } else st.simTime = elapsed;
                         }
@@ -14039,6 +14038,7 @@
                             return orig.apply(this, arguments);
                         } finally {
                             st.depth -= 1;
+                            if (st.mode === 'real_time' && st.state === 'RUNNING') st.lastClock = clk();
                             rCam.position.copy(savedPos); rCam.quaternion.copy(savedQuat); rCam.matrix.copy(savedMat); rCam.matrixWorld.copy(savedWorld);
                             rCam.matrixWorldInverse.copy(savedInv);
                             rCam.matrixWorldNeedsUpdate = savedNeeds; st.lastRestoreOk = true;
