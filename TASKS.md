@@ -19,7 +19,7 @@ Priority: P1
 Base commit: full main SHA in Claude's start prompt (after test locks and device cells)
 Spec: `specs/T-018C2b-spec-v1.1.md` + `specs/T-018C2b-g0-review-v1.0.md` (C2b-C1..C2b-C14) + `specs/T-018C2b-draft-v1.0-chatgpt.md`
 Scope: `index.html` section `WE03C2B-REPLAY` (<= 200 lines), `tools/test/we03_c2b_replay_check.mjs`, `tools/test/we03_c2b_browser_check.py` (<= 500 combined).
-Status: Registered. Test locks merged (#176). Device cells recorded (`specs/we03/c2b_device_baseline/`, both PASS B4; D-087). Pre-start audit complete (`specs/we03/c2b_prestart/audit_v1.0.md`, C2b-C6 corrected); start prompt given with BASE `0510ef1f68b31ab2af8897010771adbf122a9174`.
+Status: Merged and released, awaiting Martin's acceptance (驗收). PR #178 (Gemini, head 05d1a54 after one test-only revision) merged as e5bbd28 after Claude's review ACCEPT (`specs/T-018C2b-review-pr178-v1.0.md`, PR #179); release PR adds `we03-c2b.yml` and CACHE `vh-2026-11-30-03` (D-088). Post-release (D-087): one phone and one tablet run of `?we03test=120&we03lod=2&we03replay=S1_B1_border_sweep&fps=1`, information only.
 
 ### T-018C2a WE-03C2a Synthetic Fixture and Test Loader (four synthetic prototypes × 3 LODs, canonical 40/57/60/120 fixtures, URL test activation, batched init, teardown; HIGH risk, SMALL volume) (Registered 2026-11-30, D-082; approved by Martin 2026-11-30 11:29)
 Owner: Claude

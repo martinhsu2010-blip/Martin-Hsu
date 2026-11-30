@@ -1,0 +1,21 @@
+name: WE-03C2b replay driver (T-018C2b)
+on:
+  pull_request:
+    paths:
+      - 'index.html'
+      - 'tools/test/we03_c2b_*'
+      - '.github/workflows/we03-c2b.yml'
+permissions:
+  contents: read
+jobs:
+  c2b:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - run: python3 -m pip install playwright==1.55.0
+      - name: Replay deterministic tests (C2B-G, oracle, FPS independence, NC01-NC23)
+        run: node tools/test/we03_c2b_replay_check.mjs
+      - name: Browser check (normal parity, direct + PostFX, cycles, teardown, save isolation)
+        run: python3 tools/test/we03_c2b_browser_check.py
