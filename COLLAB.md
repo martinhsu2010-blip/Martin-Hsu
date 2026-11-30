@@ -1,6 +1,8 @@
-# COLLAB v3.6 — ChatGPT × Codex × Antigravity (Gemini) × Claude protocol (VICE HORIZON VI)
+# COLLAB v3.7 — ChatGPT × Codex × Antigravity (Gemini) × Claude protocol (VICE HORIZON VI)
 
-> **狀態：v3.6，已由 Martin 批准（2026-11-21 19:04，「批准」，依 Claude 起草的 COLLAB-v3.6-DRAFT.md；Martin 決定不經 ChatGPT 交叉審查）。** 起草／登錄：Claude。取代 v3.5；D-027。
+> **狀態：v3.7，已由 Martin 批准（2026-11-30 11:09，「批准」，依 Claude 起草的 `specs/COLLAB-v3.7-draft.md`，PR #165；D-081）。v3.7 只新增 §1.1（Claude Code 為可選第三實作者）及相關訊息／路由條文，其餘沿用 v3.6 原文。**
+>
+> v3.6 狀態（保留）：v3.6，已由 Martin 批准（2026-11-21 19:04，「批准」，依 Claude 起草的 COLLAB-v3.6-DRAFT.md；Martin 決定不經 ChatGPT 交叉審查）。** 起草／登錄：Claude。取代 v3.5；D-027。
 
 ## 0. 沿革及本版目的
 
@@ -9,6 +11,12 @@ v3（2026-11-18，D-011）確立固定協作流程；v3.1（D-016）固定各階
 v3.5（D-021）建立可審計的三階段能力升級制度，使 Gemini 在通過實績與測試閘門後，可被指派與 Codex **同等範圍**的程式任務；但**同等範圍不等於自動獲得任務、不等於較少測試，更不等於可以同時開第二個程式 PR**。實績：T-006（階段 1，PR #53）、T-007（階段 2，PR #59）、T-008（階段 2，PR #63）皆已由 Martin 實機驗收；Martin 於 2026-11-21 批准 Gemini 升至階段 3（D-026）。
 
 **v3.6 的新增政策目標**：在 Gemini 已達階段 3 的前提下，加入**任務路由規則**（§5.1）與**分段任務規則**（§5.2），使耗 token 的大量、低風險、可測試的工作預設由 Gemini 承擔，需要判斷力的高風險小任務預設由 Codex 承擔，並把審查瓶頸（Claude）納入考量。**v3.6 不放寬任何既有閘門。**
+
+### v3.7 變更摘要（相對 v3.6；D-081）
+
+1. **新增 §1.1**：Martin 可逐案選 `Implementer: Claude`，範圍與 Codex 相同；實作用專門的 Claude 對話（Claude-impl），審查改由 **Codex（程式審查）＋另一個全新 Claude 對話（Claude-review，獨立量測與發布）**，兩者都 approve 才可合併。
+2. **§5.1 D-071 擴充**為 Codex／Gemini／Claude 三選項；§7.5 新增三種標準訊息。
+3. **未改動**：唯一共享程式 PR 鎖、一任務一實作者、D-013 逐 PR 重驗、Gemini 階段制度、§4.3 測試閘門與獨立量測、只有 Martin 明示才算數。
 
 ### v3.6 變更摘要（相對 v3.5）
 
@@ -31,6 +39,14 @@ Martin 在 ChatGPT、Claude、Codex 與 Antigravity 間傳遞訊息；AI 不共�
 
 以上角色**不因 Gemini 升級而改變**。尤其 Claude 不得將自己的獨立效能驗證轉交實作者自證。
 
+### 1.1 Claude Code 為可選第三實作者（v3.7，D-081）
+
+- **Claude 實作者（Claude-impl）**：Martin 逐案選定 `Implementer: Claude` 時，由一個專門實作的 Claude Code 對話完成整項任務。範圍與 Codex 相同（不分階段）。分支 `claude-impl/T-xxx-name`，從最新 `main` 開。遵守 `AGENTS.md` 對實作者的全部限制：程式 PR 不得改 `sw.js`、協作文件、`specs/`、`.github/`、既有測試（規格允許者除外），不得合併、不得直推 `main`，受唯一共享程式 PR 鎖約束。
+- **Claude 審查者（Claude-review）**：**另一個全新的 Claude Code 對話**，由 Martin 開啟。只拿 repo、規格、PR 編號與 Codex 審查結果，**不得讀取、引用或接續實作者對話**。負責原本 Claude 在 §3 第 6–7 步、§4.3 的全部工作：獨立量測（D-029 物理、渲染、瀏覽器檢查、PWA、存檔）、對抗測試、審查文件、CI 接線、合併與發布（CACHE、協作文件）。G0 與登記也由審查用的 Claude 對話負責；若 G0 已由後來的實作者對話做過，須在登記時記錄並告知 Martin。
+- **Codex（只在 Claude 實作的任務當審查者）**：唯讀審查 PR diff，跑 AGENTS 檢查與 Node 測試，回報 approve／changes-requested 並附命令與結果；**不得推送到 Claude 的分支或修改任何檔案**。
+- **合併條件**：Codex approve ＋ Claude-review approve ＋ CI 綠燈 ＋ Martin 說「合併」。修正回合最多兩輪（§3 第 6 步）。實作者自報的 PASS 與數據只作參考（§4.3 獨立性）。
+- **已知限制**：審查者與實作者是同一種模型，可能有相同盲點；因此 Codex 審查（不同模型）是必要條件，不可省略。`Implementer: Claude` 不放寬任何閘門。
+
 ## 2. Repo 文件與同步
 
 Repo root 是唯一正式位置；忽略舊 `records/` 路徑。
@@ -52,8 +68,8 @@ Repo root 是唯一正式位置；忽略舊 `records/` 路徑。
 | 2. Design/spec | ChatGPT | 一份完整獨立的 `T-xxx-spec-vN.md`，含 `Implementer`、當前 Gemini 階段、回歸測試、風險與硬限制 |
 | 3. Spec review | Claude | 審查可行性、手機成本、存檔相容性、任務範圍與測試可行性；Martin 明確說「批准 T-xxx vN」才進下一步 |
 | 4. Register | Claude | docs-only PR 將完整核准規格原文寫入 `specs/`，同步 `TASKS`／`DECISIONS`；合併後報告 main SHA |
-| 5. Implement | 指定 Codex 或 Gemini | 單一實作者執行整個 task，在獨立分支開**唯一**程式 PR、跑 CI 及規格測試 |
-| 6. Review | Claude | 獨立 review、執行指定驗證及效能比較，回報 approve／changes-requested／reject；修正回合最多兩輪後交由 Martin 決定 |
+| 5. Implement | 指定 Codex、Gemini 或 Claude-impl（§1.1） | 單一實作者執行整個 task，在獨立分支開**唯一**程式 PR、跑 CI 及規格測試 |
+| 6. Review | Claude（實作者是 Claude 時：Codex ＋ Claude-review，§1.1） | 獨立 review、執行指定驗證及效能比較，回報 approve／changes-requested／reject；修正回合最多兩輪後交由 Martin 決定 |
 | 7. Release | Claude | 合併 PR、調整 `sw.js` CACHE、確認部署／離線、更新 `DECISIONS`／`TASKS`／`LOG`／`HANDOFF` |
 | 8. Accept | Martin | 用指定實機驗收並留下數值、畫面及裁定；通過後才可啟動下一個程式任務 |
 
@@ -139,7 +155,7 @@ Repo root 是唯一正式位置；忽略舊 `records/` 路徑。
 4. **風險優先於量。** 任務只要觸及任一高風險系統（物理、碰撞、車輛、世界生成／地形／道路、交通／警察 AI、renderer／draw calls／效能關鍵路徑、存檔／`vh_save` schema），即屬高風險，適用規則 2／3 與 §4.3；不得把高風險部分藏在大型低風險任務內，或拆成同時進行的 PR 迴避。
 5. **預設不是永久排他。** Martin 可逐項改派；改派不放寬閘門。分類爭議由 Claude 在 spec review 提出，Martin 裁決。
 
-**（D-071 新增）** 新實作任務在 ChatGPT 定案 `Implementer` 前，須先向 Martin 列出 Codex／Gemini 可選方案、取捨與建議，由 Martin 選定；不追溯改變已登記任務（例如 T-018A2 = Codex）。
+**（D-071 新增，D-081 擴充）** 新實作任務在 ChatGPT 定案 `Implementer` 前，須先向 Martin 列出 Codex／Gemini／Claude 可選方案、取捨與建議，由 Martin 選定；不追溯改變已登記任務（例如 T-018A2 = Codex）。選 Claude 時，選擇理由須寫明代價：Claude 額度同時負擔審查，一個任務需兩個 Claude 對話加 Codex 審查。
 
 ### 5.2 分段任務規則（v3.6 新增；Claude 審查是瓶頸）
 
@@ -235,9 +251,15 @@ Claude must independently repeat the T-005B-style paired physics measurement and
 - Gemini promotion: `批准 Gemini 升至階段 N，依 COLLAB v3.6，證據 PR #...`。
 - Claude 給 Martin 的各階段回報：一句話交代操作、PR／main SHA／裁定、Martin 下一步；未經 Martin 實機回報不得稱「device-measured」。
 
+### 7.5 Claude 實作任務的標準訊息（v3.7，D-081）
+
+- **Martin → Claude-impl（新對話，中文；由 Claude-review 起草）**：任務編號、規格路徑、BASE SHA、分支 `claude-impl/T-xxx-name`、檔案白名單與行數上限、STOP 條件；結尾「你是實作者。只開 PR，不合併，不改 `sw.js`、文件、`specs/` 或 CI」。
+- **Martin → Codex（英文）**：`Review PR #N (Implementer: Claude) read-only against spec <path>; run the AGENTS checks and the task's Node tests; do not push or edit files; reply approve or changes-requested with commands and RESULT lines.`
+- **Martin → Claude-review（新對話）**：「你是 T-xxx 的獨立審查者，實作者是另一個 Claude 對話。不要讀實作者對話。PR #N，Codex 審查結果：…」
+
 ## 8. `TASKS.md` 與紀錄格式
 
-既有欄位維持：`ID, Title, Owner (exactly ONE), Implementer (Codex|Gemini), Reviewer, Priority, Depends on, Base commit, Branch/PR, Acceptance, Verification, Output`。`T-xxx-spec` 需附 `Required Gemini stage`（若 Gemini 實作）、至少一個量化／可自動測的回歸接受條件。程式 PR 一次只有一個。
+既有欄位維持：`ID, Title, Owner (exactly ONE), Implementer (Codex|Gemini|Claude), Reviewer, Priority, Depends on, Base commit, Branch/PR, Acceptance, Verification, Output`。`T-xxx-spec` 需附 `Required Gemini stage`（若 Gemini 實作）、至少一個量化／可自動測的回歸接受條件。程式 PR 一次只有一個。
 
 `TASKS.md` 維護獨立的 `Gemini qualification` 區塊，格式如下（實際內容以 `TASKS.md` 為準）：
 
