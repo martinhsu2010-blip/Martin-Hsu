@@ -19,7 +19,7 @@ Priority: P1
 Base commit: `7998616a733a6455f12dddf08130d05dcad70bcd` (CACHE `vh-2026-11-30-03`)
 Spec: `specs/T-018C2b1-spec-v1.0.md` (written by Claude; no ChatGPT draft, stated exception)
 Scope: `WE03C2B-REPLAY` section only (<= 15 lines); C2b tests (<= 560 combined).
-Status: Merged and released, awaiting Martin's acceptance (驗收) together with T-018C2b. PR #182 (Gemini, head 1f9a697) merged after Claude's review ACCEPT (#183); CACHE `vh-2026-11-30-04` (D-090). Acceptance needs a phone replay that reaches the end of the B1 route.
+Status: Done. Accepted by Martin 2026-11-30 23:05 ("驗收", D-091) together with T-018C2b after the Tab S11 replay ran. PR #182 (Gemini, head 1f9a697) merged after Claude's review ACCEPT (#183); CACHE `vh-2026-11-30-04` (D-090). Acceptance needs a phone replay that reaches the end of the B1 route.
 
 ### T-018C2b WE-03C2b Replay Driver & Observation (six canonical replays, pure pose function, test-only renderer.render wrapper, device replay URL; HIGH risk, SMALL volume) (Registered 2026-11-30, D-086; approved by Martin 2026-11-30 17:57)
 Owner: Claude
@@ -29,7 +29,7 @@ Priority: P1
 Base commit: full main SHA in Claude's start prompt (after test locks and device cells)
 Spec: `specs/T-018C2b-spec-v1.1.md` + `specs/T-018C2b-g0-review-v1.0.md` (C2b-C1..C2b-C14) + `specs/T-018C2b-draft-v1.0-chatgpt.md`
 Scope: `index.html` section `WE03C2B-REPLAY` (<= 200 lines), `tools/test/we03_c2b_replay_check.mjs`, `tools/test/we03_c2b_browser_check.py` (<= 500 combined).
-Status: Merged and released, awaiting Martin's acceptance (驗收). PR #178 (Gemini, head 05d1a54 after one test-only revision) merged as e5bbd28 after Claude's review ACCEPT (`specs/T-018C2b-review-pr178-v1.0.md`, PR #179); release PR adds `we03-c2b.yml` and CACHE `vh-2026-11-30-03` (D-088). Post-release (D-087): one phone and one tablet run of `?we03test=120&we03lod=2&we03replay=S1_B1_border_sweep&fps=1`, information only.
+Status: Done. Accepted by Martin 2026-11-30 23:05 ("驗收", D-091) with the T-018C2b1 fix; Tab S11 replay ran at about 58.8 FPS uncapped with the 120 fixture in view (`specs/we03/c2b_device_postrelease/`).
 
 ### T-018C2a WE-03C2a Synthetic Fixture and Test Loader (four synthetic prototypes × 3 LODs, canonical 40/57/60/120 fixtures, URL test activation, batched init, teardown; HIGH risk, SMALL volume) (Registered 2026-11-30, D-082; approved by Martin 2026-11-30 11:29)
 Owner: Claude
@@ -82,7 +82,7 @@ Priority: P1
 Base commit: Engineering BASE `e8d5250fce0ea5f07f68840481cb95d2eca803fb` (game source equals Audit BASE `84319439243b51aa8d119e33eb62a0637feea887`; CACHE `vh-2026-11-27-02`); each subtask records its own baseline SHA.
 Spec: `specs/WE-03-series-spec-v1.0.md` (entry point, Claude conditions B1, B2, B4, B5, B6 and N1-N11 win) + ChatGPT draft `specs/WE-03-draft-v1.0-chatgpt.md` + `specs/WE-03-g0-review-v1.0.md`
 Scope: series constraints and subtask sequence only. No game file, `sw.js`, CACHE, `vh_save`, WE-01/WE-02 artifact or verdict is touched or authorized; WE-04..WE-09 not authorized; draft section 22 budgets stay provisional until T-018A1 is accepted and Martin confirms revised budgets.
-Status: Registered; T-018A1 is Done (D-067); T-018A2 is Done (D-074; one device cell, eight PENDING_EVIDENCE). T-018B is Done (D-077). T-018C1 is Done (D-080). T-018C2 is split; T-018C2a is Done (D-085) and T-018C2b is registered (D-086). Every other subtask, starting with T-018C3, is registered only when its own spec is approved by Martin. Budget governance (plan C) adopted by D-068; no numeric budget approved.
+Status: Registered; T-018A1 is Done (D-067); T-018A2 is Done (D-074; one device cell, eight PENDING_EVIDENCE). T-018B is Done (D-077). T-018C1 is Done (D-080). T-018C2 is split; T-018C2a is Done (D-085) and T-018C2b is Done (D-091). Every other subtask, starting with T-018C3, is registered only when its own spec is approved by Martin. Budget governance (plan C) adopted by D-068; no numeric budget approved.
 
 ### T-018A1 WE-03A Performance Baseline and Architecture Calibration (read-only measurement tooling and reports; LOW risk, LARGE volume) (Registered 2026-11-28, D-065; approved by Martin 2026-11-28 21:20; pre-start gates PASS)
 Owner: Claude
