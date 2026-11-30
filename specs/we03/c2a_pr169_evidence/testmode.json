@@ -1,0 +1,278 @@
+{
+ "TABLET_MED we03test=120&we03lod=0": {
+  "ready": "READY",
+  "init": 691.1000000000058,
+  "meshes": 120,
+  "byProto": {
+   "R01": 26,
+   "R02": 14,
+   "R05": 68,
+   "R08": 12
+  },
+  "analytic": 787032,
+  "texBytes": 23767716,
+  "fixtureView": {
+   "off": {
+    "calls": 135,
+    "tri": 628946
+   },
+   "on": {
+    "calls": 235,
+    "tri": 1493138
+   },
+   "addedCalls": 100,
+   "addedTri": 864192
+  },
+  "memReady": {
+   "geometries": 98,
+   "textures": 38
+  },
+  "memAfter": {
+   "geometries": 94,
+   "textures": 30
+  },
+  "teardown": {
+   "accepted": true,
+   "reason": "PROBE",
+   "disposedCount": 16,
+   "disposalFailureCount": 0
+  },
+  "after": {
+   "state": "OFF",
+   "mode": "TEST",
+   "active": false,
+   "attached": false,
+   "fixtureCount": 0,
+   "fixtureSeed": 20261128,
+   "assetRevision": 1,
+   "fixedLod": null,
+   "preset": null,
+   "objectsByPrototype": {},
+   "objectsByClassification": {},
+   "registeredObjectCount": 0,
+   "ownerChunkCount": 0,
+   "coverageChunkCount": 0,
+   "fixtureMeshCount": 0,
+   "geometryRecordCount": 0,
+   "materialRecordCount": 0,
+   "textureRecordCount": 0,
+   "activeHandleCount": 0,
+   "dependencyHandleCount": 0,
+   "estimatedGeometryBytes": 0,
+   "estimatedTextureBytes": 0,
+   "actualAssetTriangles": {},
+   "analyticResidentTriangles": 0,
+   "initDurationMs": 691.1000000000058,
+   "errorCount": 0,
+   "cancellationCount": 0,
+   "lastError": null,
+   "lastCleanup": {
+    "accepted": true,
+    "reason": "PROBE",
+    "disposedCount": 16,
+    "disposalFailureCount": 0
+   },
+   "rafActive": false
+  },
+  "groupLeft": false,
+  "errors": []
+ },
+ "DESKTOP_HIGH we03test=120&we03lod=0": {
+  "ready": "READY",
+  "init": 978.0999999999767,
+  "meshes": 120,
+  "byProto": {
+   "R01": 26,
+   "R02": 14,
+   "R05": 68,
+   "R08": 12
+  },
+  "analytic": 787032,
+  "texBytes": 23767716,
+  "fixtureView": {
+   "off": {
+    "calls": 306,
+    "tri": 2467896
+   },
+   "on": {
+    "calls": 406,
+    "tri": 3332088
+   },
+   "addedCalls": 100,
+   "addedTri": 864192
+  },
+  "memReady": {
+   "geometries": 202,
+   "textures": 44
+  },
+  "memAfter": {
+   "geometries": 198,
+   "textures": 36
+  },
+  "teardown": {
+   "accepted": true,
+   "reason": "PROBE",
+   "disposedCount": 16,
+   "disposalFailureCount": 0
+  },
+  "after": {
+   "state": "OFF",
+   "mode": "TEST",
+   "active": false,
+   "attached": false,
+   "fixtureCount": 0,
+   "fixtureSeed": 20261128,
+   "assetRevision": 1,
+   "fixedLod": null,
+   "preset": null,
+   "objectsByPrototype": {},
+   "objectsByClassification": {},
+   "registeredObjectCount": 0,
+   "ownerChunkCount": 0,
+   "coverageChunkCount": 0,
+   "fixtureMeshCount": 0,
+   "geometryRecordCount": 0,
+   "materialRecordCount": 0,
+   "textureRecordCount": 0,
+   "activeHandleCount": 0,
+   "dependencyHandleCount": 0,
+   "estimatedGeometryBytes": 0,
+   "estimatedTextureBytes": 0,
+   "actualAssetTriangles": {},
+   "analyticResidentTriangles": 0,
+   "initDurationMs": 978.0999999999767,
+   "errorCount": 0,
+   "cancellationCount": 0,
+   "lastError": null,
+   "lastCleanup": {
+    "accepted": true,
+    "reason": "PROBE",
+    "disposedCount": 16,
+    "disposalFailureCount": 0
+   },
+   "rafActive": false
+  },
+  "groupLeft": false,
+  "errors": []
+ },
+ "PHONE_LOW we03test=57&we03lod=2": {
+  "ready": "READY",
+  "init": 290.5,
+  "meshes": 57,
+  "byProto": {
+   "R01": 12,
+   "R02": 7,
+   "R05": 33,
+   "R08": 5
+  },
+  "analytic": 9036,
+  "texBytes": 23767716,
+  "fixtureView": {
+   "off": {
+    "calls": 129,
+    "tri": 445104
+   },
+   "on": {
+    "calls": 157,
+    "tri": 450312
+   },
+   "addedCalls": 28,
+   "addedTri": 5208
+  },
+  "memReady": {
+   "geometries": 96,
+   "textures": 23
+  },
+  "memAfter": {
+   "geometries": 94,
+   "textures": 19
+  },
+  "teardown": {
+   "accepted": true,
+   "reason": "PROBE",
+   "disposedCount": 16,
+   "disposalFailureCount": 0
+  },
+  "after": {
+   "state": "OFF",
+   "mode": "TEST",
+   "active": false,
+   "attached": false,
+   "fixtureCount": 0,
+   "fixtureSeed": 20261128,
+   "assetRevision": 1,
+   "fixedLod": null,
+   "preset": null,
+   "objectsByPrototype": {},
+   "objectsByClassification": {},
+   "registeredObjectCount": 0,
+   "ownerChunkCount": 0,
+   "coverageChunkCount": 0,
+   "fixtureMeshCount": 0,
+   "geometryRecordCount": 0,
+   "materialRecordCount": 0,
+   "textureRecordCount": 0,
+   "activeHandleCount": 0,
+   "dependencyHandleCount": 0,
+   "estimatedGeometryBytes": 0,
+   "estimatedTextureBytes": 0,
+   "actualAssetTriangles": {},
+   "analyticResidentTriangles": 0,
+   "initDurationMs": 290.5,
+   "errorCount": 0,
+   "cancellationCount": 0,
+   "lastError": null,
+   "lastCleanup": {
+    "accepted": true,
+    "reason": "PROBE",
+    "disposedCount": 16,
+    "disposalFailureCount": 0
+   },
+   "rafActive": false
+  },
+  "groupLeft": false,
+  "errors": []
+ },
+ "flag[]": {
+  "state": "OFF",
+  "mode": "NORMAL",
+  "err": null,
+  "group": false,
+  "rafActive": false
+ },
+ "flag[we03test=50]": {
+  "state": "FAILED",
+  "mode": "INVALID",
+  "err": "INVALID_WE03TEST",
+  "group": false,
+  "rafActive": false
+ },
+ "flag[we03test=40&we03test=40]": {
+  "state": "FAILED",
+  "mode": "INVALID",
+  "err": "DUPLICATE_WE03TEST",
+  "group": false,
+  "rafActive": false
+ },
+ "flag[we03lod=1]": {
+  "state": "FAILED",
+  "mode": "INVALID",
+  "err": "LOD_WITHOUT_TEST",
+  "group": false,
+  "rafActive": false
+ },
+ "flag[we03test=40&we03lod=3]": {
+  "state": "FAILED",
+  "mode": "INVALID",
+  "err": "INVALID_WE03LOD",
+  "group": false,
+  "rafActive": false
+ },
+ "unsupported IGPU_MED": {
+  "state": "FAILED",
+  "mode": "TEST",
+  "err": "UNSUPPORTED_PRESET",
+  "group": false,
+  "rafActive": false
+ }
+}
