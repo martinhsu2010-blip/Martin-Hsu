@@ -1,6 +1,6 @@
 # COLLAB v3.7 草案：新增 Claude Code 為第三實作者（選項）
 
-> **狀態：DRAFT，尚未生效。** 起草：Claude（依 COLLAB v3.6 §6，協議修訂先以草案提出）。依據：Martin 2026-11-30 11:04「幫我加一個選項讓 claude code 加入成實作者」，以及他選定的兩點：**審查＝Codex＋另一個全新 Claude 對話**；**範圍＝所有任務**（與 Codex 同等）。Martin 說「批准」後，Claude 才把本草案寫進 `COLLAB.md`（升 v3.7）、`AGENTS.md`、`DECISIONS.md`（新決策編號）、`TASKS.md`、`HANDOFF.md`。
+> **狀態：已批准（Martin 2026-11-30 11:09「批准」，D-081），內容已併入 `COLLAB.md` v3.7；本檔保留為草案原文。** 起草：Claude（依 COLLAB v3.6 §6，協議修訂先以草案提出）。依據：Martin 2026-11-30 11:04「幫我加一個選項讓 claude code 加入成實作者」，以及他選定的兩點：**審查＝Codex＋另一個全新 Claude 對話**；**範圍＝所有任務**（與 Codex 同等）。Martin 說「批准」後，Claude 才把本草案寫進 `COLLAB.md`（升 v3.7）、`AGENTS.md`、`DECISIONS.md`（新決策編號）、`TASKS.md`、`HANDOFF.md`。
 
 ## 1. 為什麼需要特別規則
 

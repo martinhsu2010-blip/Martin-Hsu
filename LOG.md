@@ -1,3 +1,3 @@
 
 
-2026-11-30: T-018C1 accepted by Martin (D-080), Done. Next gate before T-018C2: S26 Ultra PHONE_MED CBD day re-measure plus the eight pending device cells (PHONE_LOW, TABLET_MED/Tab S11, CBD night, Suburbs). T-018C2 spec not yet written.
+2026-11-30: COLLAB v3.7 approved (D-081): Claude Code is an optional third implementer (Claude-impl session; review by Codex + a separate Claude-review session). AGENTS/TASKS/CLAUDE.md updated.

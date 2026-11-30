@@ -1,6 +1,6 @@
-# AGENTS.md — rules for Codex and Antigravity/Gemini (and any coding agent) working on VICE HORIZON VI
+# AGENTS.md — rules for Codex, Antigravity/Gemini and Claude-impl (and any coding agent) working on VICE HORIZON VI
 
-Read `COLLAB.md` (v3.6) first; this file is the short version for the coding agent. Your spec is the file named in your task message under `specs/` plus the task entry in `TASKS.md`; if either is missing or contradicts the other, stop and say so in the PR description.
+Read `COLLAB.md` (v3.7) first; this file is the short version for the coding agent. Your spec is the file named in your task message under `specs/` plus the task entry in `TASKS.md`; if either is missing or contradicts the other, stop and say so in the PR description.
 
 ## Project
 Open-world driving browser game: Three.js r160 + cannon-es 0.20, one file `index.html` (~9,900 lines, search for `// ====` banners; function/section map in `HANDOFF.md`), PWA served by GitHub Pages from `main`. Architecture and current systems: `HANDOFF.md`. Task you are working on: `TASKS.md`. Decisions you must respect: `DECISIONS.md`.
@@ -25,6 +25,13 @@ Applies only when `TASKS.md` says `Implementer: Gemini`; everything else in this
 - **Branch and diff:** branch `gemini/<task-id>` from the latest `main`. Stage 1: minimal diff to `index.html` only. Stages 2-3: `index.html` plus new or updated test code in `tools/test/` where the spec requires it. Never edit `sw.js`, the docs, `specs/`, `.github/` or binary assets. No reformatting, reordering or "cleanup" of unrelated code; PR to `main` with the template; never merge, never push to `main`.
 - The one-active-code-PR lock is shared with Codex: if any code PR is open, wait.
 - **Routing and sizing (COLLAB v3.6 §5.1-5.2):** large-volume, low-risk, testable work goes to Gemini; small high-risk judgment work goes to Codex by default (Gemini only at Stage 3 with the full §4.3 gate). Risk overrides volume: if a task touches any high-risk system it is high-risk, whatever its size. Large tasks are split into phased small tasks, one task / one implementer / one PR each, each with its own regression test. Suggested starting limits per PR: about 600 lines of `index.html` logic/markup/style change, or about 800 data lines / 150 i18n keys; one system boundary per phase. If your task exceeds that, stop and report so it can be split.
+
+## Claude implementer (Claude-impl) — D-081 (COLLAB v3.7 §1.1)
+Applies only when `TASKS.md` says `Implementer: Claude`; everything else in this file applies to you too.
+- Codex-equivalent scope; no stages. Branch `claude-impl/T-<id>-<short-name>` from the latest `main`.
+- You are the implementer in this conversation, not the reviewer: do not merge, do not edit `sw.js`, docs, `specs/`, `.github/` or existing tests (unless the spec allows), do not write the review or release.
+- The one-active-code-PR lock is shared with Codex and Gemini.
+- Your PR is reviewed by Codex (read-only) and by a separate fresh Claude session (Claude-review) that measures independently; your own PASS lines are supporting evidence only.
 
 ## Hard constraints (the reviewer checks these)
 - Mobile performance first: no per-frame allocations in hot loops, keep draw calls low (use InstancedMesh / merged static meshes), keep physics cost low (cannon-es `step` is the main cost). Say how your change affects phones.

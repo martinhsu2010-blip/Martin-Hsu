@@ -1,6 +1,9 @@
 # CLAUDE.md — working notes for Claude (reviewer / integrator / releaser)
 
-Roles and pipeline are in `COLLAB.md` (v3.6); this file only covers how Claude works efficiently. It never changes a role, a test requirement or an approved spec.
+Roles and pipeline are in `COLLAB.md` (v3.7); this file only covers how Claude works efficiently. It never changes a role, a test requirement or an approved spec.
+
+## Which role am I? (D-081)
+The handoff at the start of a conversation states the role. **Reviewer/integrator/releaser** is the default when nothing is stated. If it says you are **Claude-impl** for a task: follow the `AGENTS.md` Claude-implementer section, open one PR on `claude-impl/T-xxx-name`, never merge, review or release it, and never touch `sw.js` or docs. If you are **Claude-review** for a task implemented by another Claude conversation: do not read or continue that conversation; use only the repo, spec, PR and Codex's review.
 
 ## Token efficiency (never at the cost of review quality)
 1. **Review the diff, not the file.** Fetch the PR diff (`gh api repos/.../pulls/N/files`) and read changed hunks with their surroundings; locate anything else with `grep -n` and read small ranges of `index.html`. Use `HANDOFF.md` as the code map.
