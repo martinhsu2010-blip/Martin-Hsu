@@ -1,0 +1,21 @@
+name: WE-03C1 asset registry (T-018C1)
+on:
+  pull_request:
+    paths:
+      - 'index.html'
+      - 'tools/test/we03_c1_*'
+      - '.github/workflows/we03-c1.yml'
+permissions:
+  contents: read
+jobs:
+  c1:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - run: python3 -m pip install playwright==1.55.0
+      - name: Asset registry deterministic tests (WS08-WS11, C1-G, NC01-NC21)
+        run: node tools/test/we03_c1_asset_registry_check.mjs
+      - name: Browser check (BASE/BASE/PR structure, zero-instance spy, isolated three.js cleanup)
+        run: python3 tools/test/we03_c1_browser_check.py
