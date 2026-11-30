@@ -14108,6 +14108,8 @@
             });
             const NS = 'we03c3', REV = 1, GROUP_NAME = 'we03_c2_fixture', CACHE_POLICY = 'TRANSIENT', HELD = frz(['QUEUED', 'LOADING', 'READY', 'ACTIVE', 'EVICTING']);
             const COUNTS = frz([40, 57, 60, 120]), LODS = frz([0, 1, 2]), REPLAYS = frz(['S1_B1_border_sweep', 'S2_B2_reversal', 'S5_destination_switch', 'S6_high_speed_pass']);
+            // Load errors that are never retried (spec section 23, G0 C3-C5): invalid descriptors, ownership violations, disposal failures. Matched by C1 error code only.
+            const NON_RETRYABLE = frz(['INVALID_DESCRIPTOR', 'DESCRIPTOR_CONFLICT', 'INVALID_KEY', 'INVALID_DEPS', 'TYPE_MISMATCH', 'OWNERSHIP_REJECTED', 'FOREIGN', 'EXTERNAL_DISPOSE_REJECTED', 'DISPOSE_FAILED', 'DISPOSE_FAILED_KEY', 'DISPOSE_FAILED_RECORDS']);
             const OFF_RESULT = frz({ accepted: true, reason: 'ALREADY_OFF', disposedCount: 0, disposalFailureCount: 0 });
             function parseStreamQuery(search) {
                 const p = new URLSearchParams(typeof search === 'string' ? search : ''), s = p.getAll('we03stream'), l = p.getAll('we03slod'), r = p.getAll('we03sreplay');
@@ -14183,7 +14185,7 @@
                         retained: new Set(), desired: new Set(), dist: new Map(), obs: null, lastRec: -Infinity, inflight: 0, dirty: false,
                         driver: null, replayStarted: false, firstUse: Object.create(null), textureFactoryCalls: 0,
                         st: { frames: 0, workMs: 0, maxFrameMs: 0, maxUnitMs: 0, overruns: 0, initMs: 0, initFrames: 0, initMaxFrameMs: 0, initMaxUnitMs: 0,
-                            loadStarts: 0, retries: 0, failures: 0, cancellations: 0, staleCompletions: 0, activations: 0, evictions: 0, attachFailures: 0,
+                            loadStarts: 0, retries: 0, failures: 0, nonRetryable: 0, cancellations: 0, staleCompletions: 0, activations: 0, evictions: 0, attachFailures: 0,
                             invariantErrors: 0, maxQueueWaitMs: 0, maxPopInMs: 0, popInSamples: 0, collects: 0, firstUseFrameMs: Object.create(null) },
                     };
                     s.group.name = GROUP_NAME; scene.add(s.group);
@@ -14279,7 +14281,7 @@
                     if (!s.chunkReg.transitionVisualState(id, 'LOADING', q.token).accepted) { s.st.invariantErrors += 1; return; }
                     const it = s.items.get(id), pr = s.protoRes[it.proto], attempt = (s.attempts.get(id) || 0) + 1;
                     const entry = { sid: s.sid, id, token: q.token, reg: s.assetReg, handles: [], mesh: null, active: false, released: false, releaseErrors: 0, reqAt: q.at };
-                    let err = null;
+                    let err = null, errCode = null;
                     s.attempts.set(id, attempt); s.st.loadStarts += 1; s.st.maxQueueWaitMs = Math.max(s.st.maxQueueWaitMs, t - q.at);
                     try { // acquisitions are bound to this object_id + generation token; any failure rolls back this request only
                         const g = s.assetReg.acquire({ key: pr.gKey, type: 'GEOMETRY', descriptor: pr.gDesc, cachePolicy: CACHE_POLICY, factory: pr.gFactory });
@@ -14290,10 +14292,10 @@
                         mesh.name = 'we03_c3_' + id; mesh.castShadow = false; mesh.receiveShadow = false;
                         mesh.position.set(it.cx, it.y, it.cz); mesh.rotation.set(0, (it.idx & 1) ? Math.PI : 0, 0);
                         entry.mesh = mesh;
-                    } catch (e) { err = String(e && e.code ? e.code : (e && e.message ? e.message : e)); releaseEntry(entry); entry.mesh = null; }
+                    } catch (e) { errCode = e && typeof e.code === 'string' ? e.code : null; err = String(errCode || (e && e.message ? e.message : e)); releaseEntry(entry); entry.mesh = null; }
                     const delay = Number(delayOf(id, attempt, s.sid));
                     s.loading.set(id, q.token); s.inflight += 1; seq += 1;
-                    queue.push({ sid: s.sid, id, token: q.token, entry, err, due: t + (Number.isFinite(delay) && delay > 0 ? delay : 0), seq });
+                    queue.push({ sid: s.sid, id, token: q.token, entry, err, errCode, due: t + (Number.isFinite(delay) && delay > 0 ? delay : 0), seq });
                 }
                 function complete(c, t) {
                     if (c.sid === s.sid) s.inflight -= 1;
@@ -14304,7 +14306,8 @@
                         s.chunkReg.completeVisualEvent(c.id, 'FAILED', c.token); s.st.failures += 1;
                         const a = (s.fails.get(c.id) || 0) + 1; // failures, not cancelled loads, count towards the two retries
                         s.fails.set(c.id, a);
-                        if (a <= PARAMS.RETRY_MS.length) s.retryAt.set(c.id, t + PARAMS.RETRY_MS[a - 1]); else s.exhausted.add(c.id);
+                        if (NON_RETRYABLE.includes(c.errCode)) { s.exhausted.add(c.id); s.st.nonRetryable += 1; }
+                        else if (a <= PARAMS.RETRY_MS.length) s.retryAt.set(c.id, t + PARAMS.RETRY_MS[a - 1]); else s.exhausted.add(c.id);
                         return;
                     }
                     if (!s.chunkReg.completeVisualEvent(c.id, 'READY', c.token).accepted) return stale();
@@ -14356,7 +14359,7 @@
                         for (const p in s.firstUse) { const f = s.firstUse[p]; if (!f.done && t0 > f.at) { f.done = true; s.st.firstUseFrameMs[p] = t0 - f.at; } }
                         if (queue.length) {
                             queue.sort((a, b) => (a.due - b.due) || (a.seq - b.seq));
-                            while (queue.length && queue[0].due <= t0 && s.sid === mySid) complete(queue.shift(), t0);
+                            while (queue.length && queue[0].due <= t0 && s.sid === mySid && more()) { const c = queue.shift(); unit(() => complete(c, t0)); } // budgeted; rest stays queued in (due, seq) order
                         }
                         if (s.retryAt.size) retryDue(t0);
                         if (t0 - s.lastRec >= PARAMS.RECONCILE_MS) reconcile(t0);
@@ -14450,7 +14453,7 @@
             }
             const bootSnap = frz({ state: bootQ.mode === 'INVALID' ? 'FAILED' : 'OFF', mode: bootQ.mode, sessionId: 0, lastError: bootQ.error, attachedMeshCount: 0, rafActive: false });
             return frz({
-                getConstants: () => frz({ PARAMS, NS, REV, GROUP_NAME, CACHE_POLICY, COUNTS, LODS, REPLAYS }), parseStreamQuery, createController,
+                getConstants: () => frz({ PARAMS, NON_RETRYABLE, NS, REV, GROUP_NAME, CACHE_POLICY, COUNTS, LODS, REPLAYS }), parseStreamQuery, createController,
                 snapshot: () => (live ? live.snapshot() : bootSnap), teardown: (reason) => (live ? live.teardown(reason) : OFF_RESULT),
                 getReplayDriver: () => (live ? live.getReplayDriver() : null), getTexturesForProbe: () => (live ? live.getTexturesForProbe() : frz([])),
             });

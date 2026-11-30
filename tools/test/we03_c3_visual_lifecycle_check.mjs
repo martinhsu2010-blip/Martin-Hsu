@@ -34,7 +34,7 @@ function loadStack(c3Src = block, search = '') {
 // B spy: logs every lifecycle call C3 makes (tick number, edge, token, result) without changing B.
 function spyB(bApi, E) {
     return { ...bApi, createChunkRegistry: (o) => {
-        const r = bApi.createChunkRegistry(o), wrap = (fn) => (...a) => { const prev = r.getObject(a[0]), res = r[fn](...a); E.log.push({ tick: E.tickNo, T: E.T, fn, id: a[0], from: prev && prev.visual_state, to: fn === 'requestVisualLoad' ? 'QUEUED' : a[1], token: a[2], res }); return res; };
+        const r = bApi.createChunkRegistry(o), wrap = (fn) => (...a) => { const prev = r.getObject(a[0]), res = r[fn](...a); if (E.cost && fn === 'completeVisualEvent' && a[1] === 'READY') E.T += E.cost(a[0]); E.log.push({ tick: E.tickNo, T: E.T, fn, id: a[0], from: prev && prev.visual_state, to: fn === 'requestVisualLoad' ? 'QUEUED' : a[1], token: a[2], res }); return res; };
         return { ...r, requestVisualLoad: wrap('requestVisualLoad'), transitionVisualState: wrap('transitionVisualState'), completeVisualEvent: wrap('completeVisualEvent') };
     } };
 }
@@ -42,7 +42,7 @@ function spyB(bApi, E) {
 function spyC1(c1Api, E) {
     return { ...c1Api, createAssetRegistry: (o) => {
         const r = c1Api.createAssetRegistry(o);
-        return { ...r, acquire: (a) => { E.policies.add(a.cachePolicy); if (E.failAcquire && E.failAcquire(a)) { const e = new Error('injected'); e.code = 'CREATION_FAILED'; throw e; } return r.acquire(a); } };
+        return { ...r, acquire: (a) => { E.policies.add(a.cachePolicy); const f = E.failAcquire && E.failAcquire(a); if (f) { const e = new Error('injected'); e.code = typeof f === 'string' ? f : 'CREATION_FAILED'; throw e; } return r.acquire(a); } };
     } };
 }
 function fakeFixture(c2Api, objs) { return { ...c2Api, getCanonicalObjects: () => Object.freeze(objs.map((o) => Object.freeze({ ...o, b: Object.freeze(o.b) }))) }; }
@@ -343,6 +343,38 @@ function checkCyclesAndTeardown(src = block, n = 100, check = true) { // G20/WS1
     return { cycles: n, steady: base[0], textureFactoryCalls: s.textureFactoryCalls };
 }
 
+function checkBudgetedCompletions(src = block) { // R1: due completions are separable units under the 2 ms target; the rest continue next frame in (due, seq) order
+    const objs = ['X1', 'X2', 'X3', 'X4'].map((id, k) => ({ id, proto: 'R05', b: [10 + 30 * k, 10, 30 + 30 * k, 30] }));
+    const st = loadStack(src), E = makeEnv(st, { c2: fakeFixture(st.c2Api, objs), delay: (id) => ({ X1: 400, X2: 300, X3: 200, X4: 100 })[id] });
+    E.start(40, 2); E.tick(3, 10); // all 4 loads started (2 per frame), none due yet
+    const starts = E.log.filter((l) => l.to === 'LOADING'), due = Object.fromEntries(starts.map((l, i) => [l.id, [l.T + ({ X1: 400, X2: 300, X3: 200, X4: 100 })[l.id], i]]));
+    const expected = Object.keys(due).sort((a, b) => (due[a][0] - due[b][0]) || (due[a][1] - due[b][1]));
+    assert.equal(starts.length, 4, 'C3_R1_SETUP');
+    E.T += 1000; E.cost = (id) => (id === expected[0] ? 3 : 1); // first completion overruns (3 ms), the others take 1 ms each
+    const perFrame = [];
+    for (let f = 0; f < 6 && E.log.filter((l) => l.to === 'READY').length < 4; f++) { const n0 = E.log.filter((l) => l.to === 'READY').length; E.tick(1, 0); perFrame.push(E.log.filter((l) => l.to === 'READY').length - n0); }
+    const stats = E.ctl.snapshot().stats;
+    assert.ok(perFrame.every((n) => n >= 1 && n <= 2) && perFrame[0] === 1 && perFrame.reduce((a, n) => a + n, 0) === 4, `C3_R1_COMPLETION_BUDGET ${perFrame}`);
+    assert.ok(stats.overruns >= 1 && stats.maxUnitMs >= 3, 'C3_R1_COMPLETION_RECORDED');
+    assert.deepEqual(E.log.filter((l) => l.to === 'READY').map((l) => l.id), expected, 'C3_R1_COMPLETION_ORDER');
+    E.cost = null; E.tick(20, 16);
+    assert.equal(E.ctl.snapshot().byState.ACTIVE, 4, 'C3_R1_ALL_COMPLETE');
+    return perFrame;
+}
+const NON_RETRYABLE = ['INVALID_DESCRIPTOR', 'DESCRIPTOR_CONFLICT', 'INVALID_KEY', 'INVALID_DEPS', 'TYPE_MISMATCH', 'OWNERSHIP_REJECTED', 'FOREIGN', 'EXTERNAL_DISPOSE_REJECTED', 'DISPOSE_FAILED', 'DISPOSE_FAILED_KEY', 'DISPOSE_FAILED_RECORDS'];
+function checkNonRetryable(src = block) { // R2: classified by C1 error code; non-retryable -> FAILED/exhausted with 0 retries, transient -> 250/1000 ms retries
+    const out = {};
+    for (const code of [...NON_RETRYABLE, 'CREATION_FAILED']) {
+        const st = loadStack(src), E = makeEnv(st, { c2: fakeFixture(st.c2Api, [{ id: 'Z1', proto: 'R01', b: [10, 10, 50, 50] }]) });
+        E.start(40, 2); E.failAcquire = (a) => (a.type === 'GEOMETRY' ? code : null); E.tick(300, 10);
+        const loads = E.log.filter((l) => l.to === 'LOADING').length, sn = E.ctl.snapshot();
+        out[code] = loads;
+        if (code === 'CREATION_FAILED') assert.ok(loads === 3 && sn.stats.retries === 2 && sn.stats.nonRetryable === 0, `C3_R2_TRANSIENT_RETRIED ${code} loads=${loads}`);
+        else assert.ok(loads === 1 && sn.stats.retries === 0 && sn.exhaustedCount === 1 && sn.byState.FAILED === 1 && sn.pendingRetryCount === 0 && sn.stats.nonRetryable === 1, `C3_R2_NON_RETRYABLE ${code} loads=${loads}`);
+    }
+    return out;
+}
+
 // ---------- negative controls ----------
 function checkNegativeControls() {
     const patch = (pairs) => { let s = block; for (const [p, r] of pairs) { assert.ok(s.includes(p), `NC_ANCHOR missing: ${p}`); s = s.replace(p, r); } return s; };
@@ -374,6 +406,8 @@ function checkNegativeControls() {
         ['NC25', 'C3_NC25_PIXELS', () => checkPixelsAndShared(patch([['altCol = pal.map((c) => pack(c, -18));', 'altCol = pal.map((c) => pack(c, -17));']]))],
         ['NC26', 'C3_NC26_FAIL_CLOSED', () => checkStaticAndNormal(patch([["if (p.getAll('we03test').length || p.getAll('we03lod').length || p.getAll('we03replay').length) return out('INVALID', 'STREAM_WITH_CONTROL_A');", '']]))],
         ['NC27', 'C3_G23_REPLAY_ADAPTER', () => checkReplays(patch([['we03c2: adapter, clock: now,', 'we03c2, clock: now,']]))],
+        ['NC28', 'C3_R1_COMPLETION_BUDGET', () => checkBudgetedCompletions(patch([['while (queue.length && queue[0].due <= t0 && s.sid === mySid && more()) { const c = queue.shift(); unit(() => complete(c, t0)); }', 'while (queue.length && queue[0].due <= t0 && s.sid === mySid) complete(queue.shift(), t0);']]))],
+        ['NC29', 'C3_R2_NON_RETRYABLE', () => checkNonRetryable(patch([['if (NON_RETRYABLE.includes(c.errCode)) { s.exhausted.add(c.id); s.st.nonRetryable += 1; }\n                        else ', '']]))],
     ];
     for (const [id, tag, fn] of cases) {
         let caught = null; try { fn(); } catch (err) { caught = err; }
@@ -394,8 +428,10 @@ checkFailuresAndRetry();
 const aging = checkAging();
 const replays = checkReplays();
 const cycles = checkCyclesAndTeardown();
+const r1 = checkBudgetedCompletions(), r2 = checkNonRetryable();
+console.log('R1 completions per frame:', JSON.stringify(r1), 'R2 loads per code:', JSON.stringify(r2));
 console.log('WS05:', JSON.stringify({ staleCompletions: race.stale, erroneousReactivations: race.react, cancelledLoadingGenerations: race.cancels }));
 console.log('WS11:', JSON.stringify(cycles), 'G17:', JSON.stringify(aging));
 console.log('REPLAYS:', JSON.stringify(replays));
 checkNegativeControls();
-console.log('RESULT: PASS (WE-03C3 C3-G01..G28 node scope, WS05 stale>=100 reactivation=0, WS11 100 cycles no growth, 57/120 S1/S2/S5/S6 settle to oracle, NC01-NC27 all RED)');
+console.log('RESULT: PASS (WE-03C3 C3-G01..G28 node scope, WS05 stale>=100 reactivation=0, WS11 100 cycles no growth, 57/120 S1/S2/S5/S6 settle to oracle, R1 budgeted completions, R2 non-retryable codes, NC01-NC29 all RED)');
