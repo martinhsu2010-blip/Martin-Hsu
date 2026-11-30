@@ -96,7 +96,7 @@ function checkStaticIsolation() {
     assert.equal(html.split(END).length - 1, 1, 'WE03C1 END must appear once');
     assert.equal(html.indexOf(BEGIN), html.indexOf(B_END) + B_END.length + 1, 'WE03C1 must follow WE03B END');
     const before = execFileSync('git', ['show', BASE + ':index.html'], { cwd: root, encoding: 'utf8', maxBuffer: 4e6 });
-    const AUTHORIZED = [];
+    const AUTHORIZED = ['WE03C2-FIXTURE']; // later registered sections (Claude, D-082)
     const strip = (t, name) => {
         const re = new RegExp('^[^\\n]*' + name + ' BEGIN[^\\n]*\\n[\\s\\S]*?^[^\\n]*' + name + ' END[^\\n]*\\n', 'gm');
         assert.ok((t.match(re) || []).length <= 1, name + ' must appear at most once');
@@ -111,6 +111,7 @@ function checkStaticIsolation() {
         assert.notEqual(outsideWith('// stray edit\n' + clean, AUTHORIZED), before, 'stray edit outside block caught');
         assert.notEqual(outsideWith(clean.replace(anchor, pair + '        const stray = 1;\n' + anchor), ['WE03C2-SELF-TEST']), before, 'stray edit next to section caught');
         assert.throws(() => outsideWith(clean.replace(anchor, pair + pair + anchor), ['WE03C2-SELF-TEST']), /at most once/, 'duplicate authorized section rejected');
+        assert.notEqual(outsideWith(clean.replace(anchor, '        // === WE03C2-SELF-TEST BEGIN ===\n        const y = 1;\n' + anchor), ['WE03C2-SELF-TEST']), before, 'malformed (unterminated) authorized section caught');
     }
     const bodyWithoutExport = block.replace(/^\s*if \(typeof window !== 'undefined' && window\.__VH\) window\.__VH\.we03c1 = WE03C1_API;\s*$/m, '');
     assert.doesNotMatch(

@@ -17,7 +17,7 @@ const cleanLoop=loop(block).replaceAll(/^            if \(recordFps\) recordFps\
     .replace("if (recordFps) recordFps.interrupt('pause'); ",'');
 assert.equal(cleanLoop,originalLoop,'pacing, physics, rendering and quality control order');
 // Sections added by LATER registered tasks (Claude extends this list at registration; D-076). Anything else outside the A2 block stays pinned to the pre-A2 file.
-const AUTHORIZED=['WE03B-CHUNK-REGISTRY','WE03C1-ASSET-REGISTRY'];
+const AUTHORIZED=['WE03B-CHUNK-REGISTRY','WE03C1-ASSET-REGISTRY','WE03C2-FIXTURE'];
 const stripAuthorized=s=>AUTHORIZED.reduce((t,name)=>{
     const re=new RegExp('^[^\\n]*'+name+' BEGIN[^\\n]*\\n[\\s\\S]*?^[^\\n]*'+name+' END[^\\n]*\\n','gm');
     assert.ok((t.match(re)||[]).length<=1,name+' must appear at most once');
@@ -32,6 +32,7 @@ assert.equal(lockedOutside(html),expectedOutside,'everything outside the A2 bloc
     assert.notEqual(lockedOutside('// stray edit\n'+clean),expectedOutside,'a stray edit outside the block is caught');
     assert.notEqual(lockedOutside(clean.replace(end,end+pair.replace('const x=1;','const x=1;\n')+'\n        const stray=1;')),expectedOutside,'a stray edit next to an authorized section is caught');
     assert.throws(()=>lockedOutside(clean.replace(end,end+pair+pair)),/at most once/,'a duplicated authorized section is rejected');
+    assert.notEqual(lockedOutside(clean.replace(end,end+'\n        // === WE03C2-FIXTURE BEGIN ===\n        const y=1;')),expectedOutside,'a malformed (unterminated) authorized section is caught');
 }
 assert.doesNotMatch(core(block),/\b(?:fetch|setInterval|setTimeout|localStorage|InstancedMesh|WebGLRenderer|chunkRegistry)\b|renderer\.compile\(/);
 function fixture(source=block,query='?fps=1',profile='PHONE',cache=['vh-test'],controlled=true) {
