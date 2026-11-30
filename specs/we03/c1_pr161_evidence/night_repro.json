@@ -1,0 +1,122 @@
+[
+ {
+  "loc": "CBD",
+  "side": "BASE",
+  "run": 0,
+  "dc": 319,
+  "tri": 678120,
+  "meshes": 724,
+  "skinned": 8,
+  "errors": []
+ },
+ {
+  "loc": "CBD",
+  "side": "PR",
+  "run": 0,
+  "dc": 319,
+  "tri": 678120,
+  "meshes": 621,
+  "skinned": 8,
+  "errors": []
+ },
+ {
+  "loc": "CBD",
+  "side": "PR",
+  "run": 1,
+  "dc": 319,
+  "tri": 678120,
+  "meshes": 621,
+  "skinned": 8,
+  "errors": []
+ },
+ {
+  "loc": "CBD",
+  "side": "BASE",
+  "run": 1,
+  "dc": 319,
+  "tri": 678120,
+  "meshes": 621,
+  "skinned": 8,
+  "errors": []
+ },
+ {
+  "loc": "CBD",
+  "side": "BASE",
+  "run": 2,
+  "dc": 319,
+  "tri": 678120,
+  "meshes": 724,
+  "skinned": 8,
+  "errors": []
+ },
+ {
+  "loc": "CBD",
+  "side": "PR",
+  "run": 2,
+  "dc": 319,
+  "tri": 678120,
+  "meshes": 621,
+  "skinned": 8,
+  "errors": []
+ },
+ {
+  "loc": "Suburbs",
+  "side": "BASE",
+  "run": 0,
+  "dc": 152,
+  "tri": 720640,
+  "meshes": 720,
+  "skinned": 14,
+  "errors": []
+ },
+ {
+  "loc": "Suburbs",
+  "side": "PR",
+  "run": 0,
+  "dc": 169,
+  "tri": 725912,
+  "meshes": 621,
+  "skinned": 8,
+  "errors": []
+ },
+ {
+  "loc": "Suburbs",
+  "side": "PR",
+  "run": 1,
+  "dc": 169,
+  "tri": 725912,
+  "meshes": 724,
+  "skinned": 8,
+  "errors": []
+ },
+ {
+  "loc": "Suburbs",
+  "side": "BASE",
+  "run": 1,
+  "dc": 169,
+  "tri": 725912,
+  "meshes": 621,
+  "skinned": 8,
+  "errors": []
+ },
+ {
+  "loc": "Suburbs",
+  "side": "BASE",
+  "run": 2,
+  "dc": 169,
+  "tri": 725912,
+  "meshes": 724,
+  "skinned": 8,
+  "errors": []
+ },
+ {
+  "loc": "Suburbs",
+  "side": "PR",
+  "run": 2,
+  "dc": 169,
+  "tri": 725912,
+  "meshes": 621,
+  "skinned": 8,
+  "errors": []
+ }
+]
