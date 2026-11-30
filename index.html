@@ -13466,6 +13466,441 @@
         })();
         if (typeof window !== 'undefined' && window.__VH) window.__VH.we03c1 = WE03C1_API;
         // === WE03C1-ASSET-REGISTRY END ===
+        // === WE03C2-FIXTURE BEGIN ===
+        const WE03C2_API = (() => {
+            const CONSTS = Object.freeze({
+                SCHEMA: 'we03-fixture-plan-v1', SEED: 20261128, ASSET_REVISION: 1, BATCH_SIZE: 8, GROUP_NAME: 'we03_c2_fixture',
+                VALID_COUNTS: Object.freeze([40, 57, 60, 120]), VALID_LODS: Object.freeze([0, 1, 2]),
+                SUPPORTED_PRESETS: Object.freeze(['PHONE_LOW', 'PHONE_MED', 'TABLET_MED', 'DESKTOP_HIGH']),
+                SITE_A_BOUNDS: Object.freeze([-561, -831, -441, -753]), BEACH_BOUNDS: Object.freeze([225, -1100, 465, 1100]),
+                PROTOS: Object.freeze({
+                    R01: Object.freeze({ w: 30, d: 28, h: 8.4, floors: 2, nx: 5, nz: 4, roofM: 4, det: Object.freeze([5, 2, 2, 5, 18]), ceil: Object.freeze([12000, 3000, 300]), pal: Object.freeze([0xd9d2c5, 0x3b4d5e, 0x6f7378, 0xb5aa99]) }),
+                    R02: Object.freeze({ w: 44, d: 38, h: 10.4, floors: 3, nx: 5, nz: 4, roofM: 6, det: Object.freeze([6, 3, 2, 6, 26]), ceil: Object.freeze([20000, 5000, 600]), pal: Object.freeze([0xcfd6dc, 0x2e4356, 0x5c636b, 0x9aa6b2]) }),
+                    R05: Object.freeze({ w: 18.6, d: 18, h: 5.4, floors: 1, nx: 4, nz: 3, roofM: 2, det: Object.freeze([6, 3, 2, 5, 16]), ceil: Object.freeze([5000, 1200, 150]), pal: Object.freeze([0xe3d5c1, 0x4b5563, 0x7c6f64, 0xc7b8a1]) }),
+                    R08: Object.freeze({ w: 21, d: 20, h: 12.0, floors: 3, nx: 2, nz: 2, roofM: 3, det: Object.freeze([5, 3, 2, 5, 18]), ceil: Object.freeze([8000, 2000, 240]), pal: Object.freeze([0xd6dce2, 0x334155, 0x64748b, 0xa8b3bf]) }),
+                }),
+            });
+            const RAW_FIXTURE = Object.freeze([
+                ["B1_R01_002","R01","B1",0,1,[38,897,80,931],[0,7],[[0,7]],40,null,null],
+                ["B1_R01_004","R01","B1",0,1,[128,897,170,931],[1,7],[[1,7]],40,null,null],
+                ["B1_R01_006","R01","B1",0,1,[-10,966,32,1000],[0,7],[[-1,7],[0,7]],40,null,null],
+                ["B1_R01_008","R01","B1",0,2,[116,966,158,1000],[1,7],[[0,7],[1,7]],57,null,null],
+                ["B1_R01_012","R01","B1",0,1,[53,1008,95,1042],[0,8],[[0,7],[0,8]],40,null,null],
+                ["B1_R01_016","R01","B1",0,2,[116,1042,158,1076],[1,8],[[0,8],[1,8]],57,null,null],
+                ["B1_R01_020","R01","B1",0,1,[53,1084,95,1118],[0,8],[[0,8]],40,null,null],
+                ["B1_R02_001","R02","B1",0,1,[-10,897,38,939],[0,7],[[-1,7],[0,7]],40,null,null],
+                ["B1_R02_003","R02","B1",0,1,[80,897,128,939],[0,7],[[0,7]],40,null,null],
+                ["B1_R02_005","R02","B1",0,1,[170,897,218,939],[1,7],[[1,7]],40,null,null],
+                ["B1_R02_007","R02","B1",0,1,[53,966,101,1008],[0,7],[[0,7]],40,null,null],
+                ["B1_R02_009","R02","B1",0,1,[-8,1000,40,1042],[0,7],[[-1,7],[-1,8],[0,7],[0,8]],40,null,null],
+                ["B1_R02_011","R02","B1",0,2,[116,1000,164,1042],[1,7],[[0,7],[0,8],[1,7],[1,8]],57,null,null],
+                ["B1_R02_013","R02","B1",0,2,[-8,1042,40,1084],[0,8],[[-1,8],[0,8]],57,null,null],
+                ["B2_R05_037","R05","B2",0,1,[-446,969,-424,993],[-4,7],[[-4,7]],40,null,null],
+                ["B2_R05_040","R05","B2",0,1,[-535,976,-513,1000],[-5,7],[[-5,7]],40,null,null],
+                ["B2_R05_041","R05","B2",0,1,[-560,978,-538,1002],[-5,7],[[-5,7]],40,null,null],
+                ["B2_R05_042","R05","B2",0,1,[-586,980,-564,1004],[-5,7],[[-5,7]],40,null,null],
+                ["B2_R05_044","R05","B2",0,1,[-611,982,-589,1006],[-5,7],[[-5,7]],40,null,null],
+                ["B2_R05_045","R05","B2",0,1,[-636,984,-614,1008],[-5,7],[[-5,7]],40,null,null],
+                ["B2_R05_046","R05","B2",0,1,[-662,986,-640,1010],[-6,7],[[-6,7]],40,null,null],
+                ["B2_R05_048","R05","B2",0,1,[-687,988,-665,1012],[-6,7],[[-6,7]],40,null,null],
+                ["B2_R05_051","R05","B2",0,1,[-432,1007,-408,1029],[-4,7],[[-4,7],[-4,8]],40,null,null],
+                ["B2_R05_052","R05","B2",0,1,[-457,1009,-433,1031],[-4,7],[[-4,7],[-4,8]],40,null,null],
+                ["B2_R05_054","R05","B2",0,1,[-483,1011,-459,1033],[-4,7],[[-4,7],[-4,8]],40,null,null],
+                ["B2_R05_055","R05","B2",0,1,[-508,1013,-484,1035],[-4,8],[[-4,7],[-4,8]],40,null,null],
+                ["B2_R05_056","R05","B2",0,2,[-533,1015,-509,1037],[-5,8],[[-5,7],[-5,8],[-4,7],[-4,8]],57,null,null],
+                ["B2_R05_057","R05","B2",0,2,[-559,1017,-535,1039],[-5,8],[[-5,7],[-5,8]],57,null,null],
+                ["B2_R05_058","R05","B2",0,2,[-584,1019,-560,1041],[-5,8],[[-5,7],[-5,8]],57,null,null],
+                ["B2_R05_059","R05","B2",0,2,[-609,1021,-585,1043],[-5,8],[[-5,7],[-5,8]],57,null,null],
+                ["B2_R05_060","R05","B2",0,2,[-635,1023,-611,1045],[-5,8],[[-5,7],[-5,8]],57,null,null],
+                ["B2_R05_061","R05","B2",0,2,[-660,1025,-636,1047],[-6,8],[[-6,8],[-5,8]],57,null,null],
+                ["B3_R01_001","R01","B3",0,1,[-402,-863,-360,-829],[-3,-7],[[-4,-7],[-3,-7]],40,null,null],
+                ["B3_R01_006","R01","B3",0,1,[-360,-863,-318,-829],[-3,-7],[[-3,-7]],40,null,null],
+                ["B3_R01_011","R01","B3",0,1,[-294,-863,-260,-821],[-3,-7],[[-3,-7]],40,null,null],
+                ["B3_R01_016","R01","B3",0,1,[-402,-807,-360,-773],[-3,-7],[[-4,-7],[-3,-7]],40,null,null],
+                ["B3_R01_021","R01","B3",0,2,[-360,-781,-326,-739],[-3,-6],[[-3,-7],[-3,-6]],57,null,null],
+                ["B3_R05_003","R05","B3",0,1,[-646,-872,-622,-850],[-5,-7],[[-6,-7],[-5,-7]],40,null,null],
+                ["B3_R05_004","R05","B3",0,1,[-582,-863,-558,-841],[-5,-7],[[-5,-7]],40,null,null],
+                ["B3_R05_005","R05","B3",0,1,[-558,-863,-534,-841],[-5,-7],[[-5,-7]],40,null,null],
+                ["B3_R05_008","R05","B3",0,1,[-496,-863,-472,-841],[-4,-7],[[-4,-7]],40,null,null],
+                ["B3_R05_009","R05","B3",0,1,[-472,-863,-448,-841],[-4,-7],[[-4,-7]],40,null,null],
+                ["B3_R05_010","R05","B3",0,1,[-318,-863,-294,-841],[-3,-7],[[-3,-7]],40,null,null],
+                ["B3_R05_013","R05","B3",0,1,[-402,-829,-378,-807],[-4,-7],[[-4,-7],[-3,-7]],40,null,null],
+                ["B3_R05_014","R05","B3",0,1,[-284,-821,-260,-799],[-3,-7],[[-3,-7]],40,null,null],
+                ["B3_R05_015","R05","B3",0,1,[-644,-812,-620,-790],[-5,-7],[[-6,-7],[-5,-7]],40,null,null],
+                ["B3_R05_018","R05","B3",0,1,[-644,-790,-620,-768],[-5,-7],[[-6,-7],[-5,-7]],40,null,null],
+                ["B3_R05_019","R05","B3",0,2,[-284,-775,-260,-753],[-3,-6],[[-3,-7],[-3,-6]],57,null,null],
+                ["B3_R05_020","R05","B3",0,2,[-402,-773,-378,-751],[-4,-6],[[-4,-7],[-4,-6],[-3,-7],[-3,-6]],57,null,null],
+                ["B3_R05_023","R05","B3",0,2,[-644,-768,-620,-746],[-5,-6],[[-6,-6],[-5,-6]],57,null,null],
+                ["B3_R05_024","R05","B3",0,2,[-646,-746,-622,-724],[-5,-6],[[-6,-6],[-5,-6]],57,null,null],
+                ["B3_R05_025","R05","B3",0,2,[-646,-724,-622,-702],[-5,-6],[[-6,-6],[-5,-6]],57,null,null],
+                ["B3_R08_002","R08","B3",0,1,[-646,-910,-622,-872],[-5,-7],[[-6,-8],[-6,-7],[-5,-8],[-5,-7]],40,null,null],
+                ["B3_R08_007","R08","B3",0,1,[-534,-863,-496,-839],[-5,-7],[[-5,-7],[-4,-7]],40,null,null],
+                ["B3_R08_012","R08","B3",0,1,[-644,-850,-620,-812],[-5,-7],[[-6,-7],[-5,-7]],40,null,null],
+                ["B3_R08_017","R08","B3",0,1,[-298,-799,-260,-775],[-3,-7],[[-3,-7]],40,null,null],
+                ["B3_R08_022","R08","B3",0,2,[-326,-777,-302,-739],[-3,-6],[[-3,-7],[-3,-6]],57,null,null],
+                ["SYN_B3_R01_001","R01","B3",1,null,[-350,-820,-308,-786],[-3,-7],[[-3,-7]],60,"B3_DENSITY","B3"],
+                ["SYN_B3_R05_001","R05","B3",1,null,[-645,-600,-621,-578],[-5,-5],[[-6,-5],[-5,-5]],60,"B3_DENSITY","B3"],
+                ["SYN_B1_R08_001","R08","B1",1,null,[70,1140,108,1164],[0,9],[[0,8],[0,9]],60,"GLOBAL_STRESS_ONLY","B3"],
+                ["SYN_B1_R01_001","R01","B1",1,null,[310,1195,352,1229],[2,9],[[2,9]],120,"REGION_DENSITY","B1"],
+                ["SYN_B2_R01_001","R01","B2",1,null,[-950,890,-908,924],[-8,7],[[-8,6],[-8,7]],120,"REGION_DENSITY","B2"],
+                ["SYN_B1_R01_002","R01","B1",1,null,[335,1130,377,1164],[2,8],[[2,8],[2,9]],120,"GLOBAL_STRESS_ONLY","B3"],
+                ["SYN_B1_R01_003","R01","B1",1,null,[15,1235,57,1269],[0,9],[[0,9]],120,"REGION_DENSITY","B1"],
+                ["SYN_B2_R01_002","R01","B2",1,null,[-705,1070,-663,1104],[-6,8],[[-6,8]],120,"REGION_DENSITY","B2"],
+                ["SYN_B1_R01_004","R01","B1",1,null,[155,1085,197,1119],[1,8],[[1,8]],120,"GLOBAL_STRESS_ONLY","B3"],
+                ["SYN_B1_R01_005","R01","B1",1,null,[295,1285,337,1319],[2,10],[[2,10]],120,"REGION_DENSITY","B1"],
+                ["SYN_B2_R01_003","R01","B2",1,null,[-895,885,-853,919],[-7,7],[[-7,6],[-7,7]],120,"REGION_DENSITY","B2"],
+                ["SYN_B1_R01_006","R01","B1",1,null,[230,1195,272,1229],[1,9],[[1,9],[2,9]],120,"GLOBAL_STRESS_ONLY","B3"],
+                ["SYN_B1_R01_007","R01","B1",1,null,[335,1240,377,1274],[2,9],[[2,9]],120,"REGION_DENSITY","B1"],
+                ["SYN_B2_R01_004","R01","B2",1,null,[-495,1060,-453,1094],[-4,8],[[-4,8]],120,"REGION_DENSITY","B2"],
+                ["SYN_B1_R01_008","R01","B1",1,null,[250,1140,292,1174],[2,9],[[1,8],[1,9],[2,8],[2,9]],120,"GLOBAL_STRESS_ONLY","B3"],
+                ["SYN_B1_R01_009","R01","B1",1,null,[-10,1180,32,1214],[0,9],[[-1,9],[0,9]],120,"REGION_DENSITY","B1"],
+                ["SYN_B1_R02_001","R02","B1",1,null,[215,1280,263,1322],[1,10],[[1,10],[2,10]],120,"REGION_DENSITY","B1"],
+                ["SYN_B2_R02_001","R02","B2",1,null,[-765,910,-717,952],[-6,7],[[-6,7]],120,"REGION_DENSITY","B2"],
+                ["SYN_B1_R02_002","R02","B1",1,null,[155,1270,203,1312],[1,10],[[1,9],[1,10]],120,"GLOBAL_STRESS_ONLY","B3"],
+                ["SYN_B1_R02_003","R02","B1",1,null,[105,1170,153,1212],[1,9],[[0,9],[1,9]],120,"REGION_DENSITY","B1"],
+                ["SYN_B2_R02_002","R02","B2",1,null,[-725,855,-677,897],[-6,6],[[-6,6],[-6,7]],120,"REGION_DENSITY","B2"],
+                ["SYN_B1_R02_004","R02","B1",1,null,[175,1175,223,1217],[1,9],[[1,9]],120,"GLOBAL_STRESS_ONLY","B3"],
+                ["SYN_B1_R02_005","R02","B1",1,null,[165,1220,213,1262],[1,9],[[1,9]],120,"REGION_DENSITY","B1"],
+                ["SYN_B1_R05_001","R05","B1",1,null,[185,1015,209,1037],[1,8],[[1,7],[1,8]],120,"REGION_DENSITY","B1"],
+                ["SYN_B2_R05_001","R05","B2",1,null,[-570,1130,-546,1152],[-5,8],[[-5,8]],120,"REGION_DENSITY","B2"],
+                ["SYN_B3_R05_002","R05","B3",1,null,[-645,-540,-621,-518],[-5,-5],[[-6,-5],[-5,-5]],120,"B3_DENSITY","B3"],
+                ["SYN_B1_R05_002","R05","B1",1,null,[350,1295,374,1317],[2,10],[[2,10]],120,"REGION_DENSITY","B1"],
+                ["SYN_B2_R05_002","R05","B2",1,null,[-740,1040,-716,1062],[-6,8],[[-6,8]],120,"REGION_DENSITY","B2"],
+                ["SYN_B3_R05_003","R05","B3",1,null,[-645,-575,-621,-553],[-5,-5],[[-6,-5],[-5,-5]],120,"B3_DENSITY","B3"],
+                ["SYN_B1_R05_003","R05","B1",1,null,[265,1305,289,1327],[2,10],[[2,10]],120,"REGION_DENSITY","B1"],
+                ["SYN_B2_R05_003","R05","B2",1,null,[-720,1130,-696,1152],[-6,8],[[-6,8]],120,"REGION_DENSITY","B2"],
+                ["SYN_B3_R05_004","R05","B3",1,null,[-645,-645,-621,-623],[-5,-5],[[-6,-6],[-6,-5],[-5,-6],[-5,-5]],120,"B3_DENSITY","B3"],
+                ["SYN_B1_R05_004","R05","B1",1,null,[190,1125,214,1147],[1,8],[[1,8]],120,"REGION_DENSITY","B1"],
+                ["SYN_B2_R05_004","R05","B2",1,null,[-620,895,-596,917],[-5,7],[[-5,6],[-5,7]],120,"REGION_DENSITY","B2"],
+                ["SYN_B3_R05_005","R05","B3",1,null,[-645,-680,-621,-658],[-5,-6],[[-6,-6],[-5,-6]],120,"B3_DENSITY","B3"],
+                ["SYN_B1_R05_005","R05","B1",1,null,[180,835,204,857],[1,6],[[1,6]],120,"REGION_DENSITY","B1"],
+                ["SYN_B2_R05_005","R05","B2",1,null,[-930,1025,-906,1047],[-8,8],[[-8,8]],120,"REGION_DENSITY","B2"],
+                ["SYN_B1_R05_006","R05","B1",1,null,[215,1245,239,1267],[1,9],[[1,9]],120,"GLOBAL_STRESS_ONLY","B3"],
+                ["SYN_B1_R05_007","R05","B1",1,null,[190,985,214,1007],[1,7],[[1,7]],120,"REGION_DENSITY","B1"],
+                ["SYN_B2_R05_006","R05","B2",1,null,[-690,930,-666,952],[-6,7],[[-6,7]],120,"REGION_DENSITY","B2"],
+                ["SYN_B1_R05_008","R05","B1",1,null,[95,1235,119,1257],[0,9],[[0,9]],120,"GLOBAL_STRESS_ONLY","B3"],
+                ["SYN_B1_R05_009","R05","B1",1,null,[175,1050,199,1072],[1,8],[[1,8]],120,"REGION_DENSITY","B1"],
+                ["SYN_B2_R05_007","R05","B2",1,null,[-980,1085,-956,1107],[-8,8],[[-8,8]],120,"REGION_DENSITY","B2"],
+                ["SYN_B1_R05_010","R05","B1",1,null,[40,1275,64,1297],[0,10],[[0,9],[0,10]],120,"GLOBAL_STRESS_ONLY","B3"],
+                ["SYN_B1_R05_011","R05","B1",1,null,[175,1150,199,1172],[1,9],[[1,8],[1,9]],120,"REGION_DENSITY","B1"],
+                ["SYN_B2_R05_008","R05","B2",1,null,[-985,1135,-961,1157],[-8,8],[[-8,8],[-8,9]],120,"REGION_DENSITY","B2"],
+                ["SYN_B1_R05_012","R05","B1",1,null,[40,1165,64,1187],[0,9],[[0,9]],120,"GLOBAL_STRESS_ONLY","B3"],
+                ["SYN_B1_R05_013","R05","B1",1,null,[75,1260,99,1282],[0,9],[[0,9],[0,10]],120,"REGION_DENSITY","B1"],
+                ["SYN_B2_R05_009","R05","B2",1,null,[-695,900,-671,922],[-6,7],[[-6,7]],120,"REGION_DENSITY","B2"],
+                ["SYN_B1_R05_014","R05","B1",1,null,[280,1230,304,1252],[2,9],[[2,9]],120,"GLOBAL_STRESS_ONLY","B3"],
+                ["SYN_B1_R05_015","R05","B1",1,null,[130,835,154,857],[1,6],[[1,6]],120,"REGION_DENSITY","B1"],
+                ["SYN_B2_R05_010","R05","B2",1,null,[-780,1115,-756,1137],[-6,8],[[-7,8],[-6,8]],120,"REGION_DENSITY","B2"],
+                ["SYN_B1_R05_016","R05","B1",1,null,[250,1250,274,1272],[2,9],[[1,9],[2,9]],120,"GLOBAL_STRESS_ONLY","B3"],
+                ["SYN_B1_R05_017","R05","B1",1,null,[260,1105,284,1127],[2,8],[[2,8]],120,"REGION_DENSITY","B1"],
+                ["SYN_B2_R05_011","R05","B2",1,null,[-740,985,-716,1007],[-6,7],[[-6,7]],120,"REGION_DENSITY","B2"],
+                ["SYN_B1_R05_018","R05","B1",1,null,[220,1100,244,1122],[1,8],[[1,8]],120,"GLOBAL_STRESS_ONLY","B3"],
+                ["SYN_B1_R05_019","R05","B1",1,null,[-10,1110,14,1132],[0,8],[[-1,8],[0,8]],120,"REGION_DENSITY","B1"],
+                ["SYN_B1_R08_002","R08","B1",1,null,[95,1290,133,1314],[0,10],[[0,10],[1,10]],120,"REGION_DENSITY","B1"],
+                ["SYN_B2_R08_001","R08","B2",1,null,[-925,830,-887,854],[-8,6],[[-8,6],[-7,6]],120,"REGION_DENSITY","B2"],
+                ["SYN_B1_R08_003","R08","B1",1,null,[280,1255,318,1279],[2,9],[[2,9]],120,"GLOBAL_STRESS_ONLY","B3"],
+                ["SYN_B1_R08_004","R08","B1",1,null,[35,1205,73,1229],[0,9],[[0,9]],120,"REGION_DENSITY","B1"],
+                ["SYN_B2_R08_002","R08","B2",1,null,[-510,950,-472,974],[-4,7],[[-4,7]],120,"REGION_DENSITY","B2"],
+                ["SYN_B1_R08_005","R08","B1",1,null,[5,1135,43,1159],[0,8],[[0,8],[0,9]],120,"GLOBAL_STRESS_ONLY","B3"],
+            ]);
+            const EMPTY = Object.freeze({});
+            const unpackRow = (r) => Object.freeze({
+                id: r[0], proto: r[1], region: r[2], kind: r[3] === 0 ? 'WE02_PARCEL' : 'SYNTHETIC_ONLY', phase: r[4],
+                b: Object.freeze(r[5].slice()), owner_chunk_128: Object.freeze(r[6].slice()),
+                coverage_chunks_128: Object.freeze(r[7].map((c) => Object.freeze(c.slice()))),
+                minSet: r[8], classification: r[9], intended_region: r[10],
+            });
+            function getCanonicalObjects(count) {
+                if (count === undefined || count === null) return Object.freeze(RAW_FIXTURE.map(unpackRow));
+                if (!CONSTS.VALID_COUNTS.includes(count)) throw new RangeError(`Invalid fixture count: ${count}`);
+                return Object.freeze(RAW_FIXTURE.filter((r) => r[8] <= count).map(unpackRow));
+            }
+            function parseTestQuery(search) {
+                const p = new URLSearchParams(typeof search === 'string' ? search : '');
+                const tVals = p.getAll('we03test'), lVals = p.getAll('we03lod');
+                if (!tVals.length && !lVals.length) return Object.freeze({ mode: 'NORMAL', active: false, valid: true, count: null, lod: null, error: null });
+                const bad = (error) => Object.freeze({ mode: 'INVALID', active: false, valid: false, count: null, lod: null, error });
+                if (!tVals.length) return bad('LOD_WITHOUT_TEST');
+                if (tVals.length > 1) return bad('DUPLICATE_WE03TEST');
+                if (lVals.length > 1) return bad('DUPLICATE_WE03LOD');
+                if (!/^(40|57|60|120)$/.test(tVals[0])) return bad('INVALID_WE03TEST');
+                if (lVals.length === 1 && !/^[012]$/.test(lVals[0])) return bad('INVALID_WE03LOD');
+                return Object.freeze({ mode: 'TEST', active: true, valid: true, count: Number(tVals[0]), lod: lVals.length ? Number(lVals[0]) : 2, error: null });
+            }
+            function buildPrototypeGeometryData(proto, lod) {
+                const sp = CONSTS.PROTOS[proto];
+                if (!sp || !CONSTS.VALID_LODS.includes(lod)) throw new RangeError(`Invalid prototype/LOD: ${proto}/${lod}`);
+                const W = sp.w, D = sp.d, H = sp.h, hw = W / 2, hd = D / 2, pos = [], norm = [], uv = [], idx = [];
+                const addBox = (x0, y0, z0, x1, y1, z1, tx, ty) => {
+                    if (x1 - x0 < 0.02 || y1 - y0 < 0.02 || z1 - z0 < 0.02) return;
+                    const u0 = tx * 0.25 + 0.01, u1 = u0 + 0.23, v0 = ty * 0.25 + 0.01, v1 = v0 + 0.23;
+                    const faces = [
+                        [[x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1], [0, 0, 1]],
+                        [[x1, y0, z0], [x0, y0, z0], [x0, y1, z0], [x1, y1, z0], [0, 0, -1]],
+                        [[x1, y0, z1], [x1, y0, z0], [x1, y1, z0], [x1, y1, z1], [1, 0, 0]],
+                        [[x0, y0, z0], [x0, y0, z1], [x0, y1, z1], [x0, y1, z0], [-1, 0, 0]],
+                        [[x0, y1, z1], [x1, y1, z1], [x1, y1, z0], [x0, y1, z0], [0, 1, 0]],
+                        [[x0, y0, z0], [x1, y0, z0], [x1, y0, z1], [x0, y0, z1], [0, -1, 0]],
+                    ];
+                    for (const f of faces) {
+                        const base = pos.length / 3;
+                        for (let i = 0; i < 4; i++) { pos.push(f[i][0], f[i][1], f[i][2]); norm.push(f[4][0], f[4][1], f[4][2]); }
+                        uv.push(u0, v0, u1, v0, u1, v1, u0, v1);
+                        idx.push(base, base + 1, base + 2, base, base + 2, base + 3);
+                    }
+                };
+                const addRing = (rx, rz, y0, y1, t, tx, ty) => {
+                    addBox(-rx, y0, rz - t, rx, y1, rz, tx, ty);
+                    addBox(-rx, y0, -rz, rx, y1, -rz + t, tx, ty);
+                    addBox(rx - t, y0, -rz + t, rx, y1, rz - t, tx, ty);
+                    addBox(-rx, y0, -rz + t, -rx + t, y1, rz - t, tx, ty);
+                };
+                const coreW = W - 1.2, coreD = D - 1.2, chw = coreW / 2, chd = coreD / 2, plinthH = 0.4, bodyTop = H - 0.55;
+                addBox(-hw, 0, -hd, hw, plinthH, hd, 3, 0);
+                if (proto === 'R08' || proto === 'R02') {
+                    const sy = plinthH + (bodyTop - plinthH) * (proto === 'R08' ? 0.62 : 0.72), ins = proto === 'R08' ? 1.4 : 3.0;
+                    addBox(-chw, plinthH, -chd, chw, sy, chd, 0, 0);
+                    addBox(-(chw - ins), sy, -(chd - ins), chw - ins, bodyTop, chd - ins, 0, 1);
+                } else addBox(-chw, plinthH, -chd, chw, bodyTop, chd, 0, 0);
+                addRing(chw, chd, bodyTop, H, 0.45, 2, 0);
+                addBox(-2.4, plinthH + 2.5, chd, 2.4, plinthH + 2.8, hd - 0.05, 3, 1);
+                for (let s = 0; s < 3; s++) addBox(-1.8, s * 0.13, chd + (2 - s) * 0.18, 1.8, (s + 1) * 0.13, chd + (3 - s) * 0.18 - 0.01, 3, 0);
+                for (let r = 0; r < sp.roofM; r++) {
+                    const rx = -chw * 0.5 + (r + 0.5) * (coreW * 0.5 / sp.roofM);
+                    addBox(rx - 0.7, bodyTop, -1.2, rx + 0.7, H - 0.05, 1.2, 2, 1);
+                }
+                if (lod <= 1) {
+                    const flH = (bodyTop - plinthH) / sp.floors, [nP, vBars, hBars, nFins, slats] = sp.det;
+                    for (let fl = 1; fl <= sp.floors; fl++) addRing(chw + 0.16, chd + 0.16, plinthH + fl * flH - 0.18, plinthH + fl * flH - 0.04, 0.15, 3, 1);
+                    const addBay = (cx, cz, y0, y1, bw, axis, dir, hasBalc) => {
+                        const p = 0.06, fd = 0.18, ft = 0.10, half = bw * 0.38;
+                        const out = (u0, u1, vy0, vy1, d0, d1, tx, ty) => axis === 0
+                            ? addBox(cx + u0, vy0, dir > 0 ? cz + d0 : cz - d1, cx + u1, vy1, dir > 0 ? cz + d1 : cz - d0, tx, ty)
+                            : addBox(dir > 0 ? cx + d0 : cx - d1, vy0, cz + u0, dir > 0 ? cx + d1 : cx - d0, vy1, cz + u1, tx, ty);
+                        out(-half + ft, half - ft, y0 + ft, y1 - ft, 0.01, p, 1, 0);
+                        out(-half, half, y0, y0 + ft, 0.01, fd, 3, 1);
+                        out(-half, half, y1 - ft, y1, 0.01, fd, 3, 1);
+                        if (hasBalc) {
+                            const bd = 0.50, rh = 0.72;
+                            out(-half - 0.06, half + 0.06, y0 - 0.12, y0 - 0.01, 0.02, bd, 3, 0);
+                            out(-half - 0.06, half + 0.06, y0 + rh, y0 + rh + 0.06, bd - 0.06, bd, 3, 1);
+                            if (lod === 0) {
+                                out(-half - 0.06, -half, y0, y0 + rh, bd - 0.06, bd, 3, 1);
+                                out(half, half + 0.06, y0, y0 + rh, bd - 0.06, bd, 3, 1);
+                                for (let k = 1; k < nP; k++) { const px = -half + (k / nP) * (2 * half); out(px - 0.025, px + 0.025, y0, y0 + rh, bd - 0.055, bd - 0.01, 3, 1); }
+                                out(-half - 0.06, -half, y0 + rh, y0 + rh + 0.06, 0.04, bd - 0.07, 3, 1);
+                                out(half, half + 0.06, y0 + rh, y0 + rh + 0.06, 0.04, bd - 0.07, 3, 1);
+                            }
+                        }
+                        if (lod === 0) {
+                            out(-half, -half + ft, y0 + ft, y1 - ft, 0.01, fd, 3, 1);
+                            out(half - ft, half, y0 + ft, y1 - ft, 0.01, fd, 3, 1);
+                            for (let k = 1; k <= vBars; k++) { const mx = -half + ft + (k / (vBars + 1)) * (2 * (half - ft)); out(mx - 0.025, mx + 0.025, y0 + ft, y1 - ft, p + 0.01, fd - 0.02, 2, 2); }
+                            for (let k = 1; k <= hBars; k++) { const my = y0 + ft + (k / (hBars + 1)) * (y1 - y0 - 2 * ft); out(-half + ft, half - ft, my - 0.025, my + 0.025, p + 0.01, fd - 0.03, 2, 2); }
+                            for (let k = 0; k < nFins; k++) { const fx = -half + (k + 0.5) * (2 * half / nFins); out(fx - 0.03, fx + 0.03, y1 + 0.02, y1 + 0.14, 0.04, 0.28, 2, 1); }
+                        }
+                    };
+                    for (let fl = 0; fl < sp.floors; fl++) {
+                        const wy0 = plinthH + fl * flH + 0.55, wy1 = plinthH + (fl + 1) * flH - 0.35;
+                        if (wy1 - wy0 < 0.6) continue;
+                        const ins = proto === 'R08' && fl >= 2 ? 1.4 : (proto === 'R02' && fl >= 2 ? 3.0 : 0);
+                        const effW = coreW - 2 * ins, effD = coreD - 2 * ins, bx = effW / sp.nx, bz = effD / sp.nz;
+                        for (let i = 0; i < sp.nx; i++) {
+                            const cx = -effW / 2 + (i + 0.5) * bx;
+                            addBay(cx, effD / 2, wy0, wy1, bx, 0, 1, fl > 0 || proto === 'R05');
+                            addBay(cx, -effD / 2, wy0, wy1, bx, 0, -1, fl > 0);
+                        }
+                        for (let j = 0; j < sp.nz; j++) {
+                            const cz = -effD / 2 + (j + 0.5) * bz;
+                            addBay(effW / 2, cz, wy0, wy1, bz, 1, 1, fl > 0);
+                            addBay(-effW / 2, cz, wy0, wy1, bz, 1, -1, fl > 0);
+                        }
+                    }
+                    if (lod === 0) {
+                        for (let s = 0; s < slats; s++) {
+                            const sx = -chw * 0.65 + (s + 0.5) * (coreW * 0.65 / slats);
+                            addBox(sx - 0.05, bodyTop + 0.02, -chd * 0.55, sx + 0.05, H - 0.08, -chd * 0.55 + 0.16, 2, 2);
+                            addBox(sx - 0.05, bodyTop + 0.02, chd * 0.55 - 0.16, sx + 0.05, H - 0.08, chd * 0.55, 2, 2);
+                        }
+                    }
+                }
+                const positions = new Float32Array(pos), normals = new Float32Array(norm), uvs = new Float32Array(uv);
+                const indices = positions.length / 3 > 65535 ? new Uint32Array(idx) : new Uint16Array(idx);
+                return Object.freeze({ positions, normals, uvs, indices, triangles: indices.length / 3, bounds: Object.freeze({ minX: -hw, maxX: hw, minY: 0, maxY: H, minZ: -hd, maxZ: hd }) });
+            }
+            function buildAtlasPixels(proto) {
+                const pal = CONSTS.PROTOS[proto].pal, bytes = new Uint8Array(1024 * 1024 * 4), u32 = new Uint32Array(bytes.buffer);
+                const pack = (hex, d) => (255 << 24) | (Math.max(0, (hex & 255) + d) << 16) | (Math.max(0, ((hex >> 8) & 255) + d) << 8) | Math.max(0, ((hex >> 16) & 255) + d);
+                const baseCol = pal.map((c) => pack(c, 0)), altCol = pal.map((c) => pack(c, -18));
+                for (let y = 0; y < 1024; y++) {
+                    const ro = y * 1024, ty = y >> 8, sy = (y & 31) < 2;
+                    for (let x = 0; x < 1024; x++) u32[ro + x] = (sy || (x & 31) < 2) ? altCol[((x >> 8) + ty) & 3] : baseCol[x >> 8];
+                }
+                return bytes;
+            }
+            function buildMaskPixels(proto) {
+                const sh = proto === 'R01' ? 0 : (proto === 'R02' ? 1 : (proto === 'R05' ? 2 : 3)), data = new Uint8Array(512 * 512);
+                for (let y = 0; y < 512; y++) {
+                    const ro = y * 512, ey = (y & 127) < 12 || (y & 127) > 115;
+                    for (let x = 0; x < 512; x++) data[ro + x] = (ey || (x & 127) < 12 || (x & 127) > 115) ? (140 + sh * 8) : (235 - (((x ^ y) + sh) & 15));
+                }
+                return data;
+            }
+            function makeSnapshot(s) {
+                const a = s.assetReg ? s.assetReg.snapshot() : null, c = s.chunkReg ? s.chunkReg.snapshot() : null;
+                return Object.freeze({
+                    state: s.state, mode: s.mode, active: s.state === 'INITIALIZING' || s.state === 'READY', attached: s.attached,
+                    fixtureCount: s.activeCount, fixtureSeed: CONSTS.SEED, assetRevision: CONSTS.ASSET_REVISION, fixedLod: s.activeLod,
+                    preset: s.sessionPreset, objectsByPrototype: s.byProto, objectsByClassification: s.byClass,
+                    registeredObjectCount: c ? c.objectCount : 0, ownerChunkCount: c ? c.ownerChunkCount : 0, coverageChunkCount: c ? c.coverageChunkCount : 0,
+                    fixtureMeshCount: s.meshCount, geometryRecordCount: a ? a.geometryRecordCount : 0, materialRecordCount: a ? a.materialRecordCount : 0,
+                    textureRecordCount: a ? a.textureRecordCount : 0, activeHandleCount: a ? a.activeExternalHandleCount : 0,
+                    dependencyHandleCount: a ? a.activeDependencyHandleCount : 0, estimatedGeometryBytes: a ? a.estimatedGeometryBytes : 0,
+                    estimatedTextureBytes: a ? a.estimatedTextureBytes : 0, actualAssetTriangles: s.triByProto, analyticResidentTriangles: s.analyticTriangles,
+                    initDurationMs: s.initDurationMs, errorCount: s.errorCount, cancellationCount: s.cancellationCount,
+                    lastError: s.lastError, lastCleanup: s.lastCleanup, rafActive: s.rafId !== 0,
+                });
+            }
+            function createFixtureLoader(env) {
+                if (!env || typeof env !== 'object') throw new TypeError('Loader environment required');
+                const { three, scene, terrainHeight, we03, we03c1, getPreset, clock, raf, cancelRaf } = env;
+                const testModeEnabled = env.testMode === true, meshTable = new Map(), handles = { materials: [], textures: [], geometries: [] };
+                const st = { state: 'OFF', mode: testModeEnabled ? 'TEST' : 'NORMAL', lastError: null, lastCleanup: null, activeCount: 0, activeLod: null, sessionPreset: null, rafId: 0, initDurationMs: 0, errorCount: 0, cancellationCount: 0, attached: false, assetReg: null, chunkReg: null, meshCount: 0, triByProto: EMPTY, analyticTriangles: 0, byProto: EMPTY, byClass: EMPTY };
+                let sessionToken = 0, initStartMs = 0, group = null, protoRes = null;
+
+                function releaseAndReset(targetState, reason, errCode) {
+                    sessionToken += 1;
+                    if (st.rafId) { try { if (cancelRaf) cancelRaf(st.rafId); } catch (_) { /* ignore */ } st.rafId = 0; }
+                    if (group && st.attached && scene) { scene.remove(group); st.attached = false; }
+                    if (group && Array.isArray(group.children)) group.children.length = 0;
+                    meshTable.clear(); st.meshCount = 0;
+                    let dispCount = 0, failCount = 0, shutdownOk = true;
+                    if (st.assetReg) {
+                        for (const list of [handles.materials, handles.textures, handles.geometries]) while (list.length) st.assetReg.release(list.pop());
+                        st.assetReg.collect(); st.assetReg.clearCache(); st.assetReg.collect();
+                        const preSnap = st.assetReg.snapshot(), sd = st.assetReg.shutdown();
+                        dispCount = preSnap.successfulDisposalCount; failCount = preSnap.disposalFailureCount; shutdownOk = sd.accepted && failCount === 0;
+                    } else { handles.materials.length = 0; handles.textures.length = 0; handles.geometries.length = 0; }
+                    if (st.chunkReg) for (const id of st.chunkReg.snapshot().objectIds) st.chunkReg.remove(id);
+                    group = null; st.chunkReg = null; st.assetReg = null; protoRes = null;
+                    st.activeCount = 0; st.activeLod = null; st.sessionPreset = null; st.analyticTriangles = 0;
+                    st.triByProto = EMPTY; st.byProto = EMPTY; st.byClass = EMPTY;
+                    if (!shutdownOk) { st.state = 'FAILED'; st.lastError = 'TEARDOWN_FAILED'; st.errorCount += 1; }
+                    else { st.state = targetState; st.lastError = errCode || null; }
+                    st.lastCleanup = Object.freeze({ accepted: shutdownOk, reason, disposedCount: dispCount, disposalFailureCount: failCount });
+                    return st.lastCleanup;
+                }
+                function teardown(reason = 'EXPLICIT') {
+                    if (st.state === 'INITIALIZING') st.cancellationCount += 1;
+                    if (st.state === 'OFF' && !st.assetReg && !st.chunkReg && !group) return Object.freeze({ accepted: true, reason: 'ALREADY_OFF', disposedCount: 0, disposalFailureCount: 0 });
+                    st.state = 'TEARING_DOWN';
+                    return releaseAndReset('OFF', reason, null);
+                }
+                const failInit = (code) => { st.errorCount += 1; releaseAndReset('FAILED', code, code); return Object.freeze({ accepted: false, reason: code }); };
+                function activate(opts) {
+                    if (!testModeEnabled) { st.lastError = 'NORMAL_MODE_DISABLED'; st.errorCount += 1; return Object.freeze({ accepted: false, reason: 'NORMAL_MODE_DISABLED' }); }
+                    if (st.state === 'INITIALIZING' || st.state === 'READY' || st.state === 'TEARING_DOWN') return Object.freeze({ accepted: false, reason: 'ALREADY_ACTIVE' });
+                    const count = opts && opts.count, lod = opts && opts.lod !== undefined ? opts.lod : 2;
+                    if (!CONSTS.VALID_COUNTS.includes(count)) return failInit('INVALID_WE03TEST');
+                    if (!CONSTS.VALID_LODS.includes(lod)) return failInit('INVALID_WE03LOD');
+                    const preset = typeof getPreset === 'function' ? getPreset() : 'UNSUPPORTED';
+                    if (!CONSTS.SUPPORTED_PRESETS.includes(preset)) return failInit('UNSUPPORTED_PRESET');
+                    sessionToken += 1;
+                    const myToken = sessionToken;
+                    st.state = 'INITIALIZING'; st.lastError = null; st.activeCount = count; st.activeLod = lod; st.sessionPreset = preset;
+                    initStartMs = clock(); st.initDurationMs = 0;
+                    try {
+                        const items = getCanonicalObjects(count);
+                        if (items.length !== count) return failInit('CANONICAL_COUNT_MISMATCH');
+                        st.chunkReg = we03.createChunkRegistry();
+                        st.assetReg = we03c1.createAssetRegistry({ three, clock, cacheLimits: { maxRecords: 0, maxBytes: 0 } });
+                        const protos = [...new Set(items.map((o) => o.proto))].sort(), tCounts = {};
+                        protoRes = Object.create(null);
+                        const texCfg = (cs) => ({ colorSpace: cs, wrapS: three.RepeatWrapping, wrapT: three.RepeatWrapping, magFilter: three.LinearFilter, minFilter: three.LinearMipmapLinearFilter, generateMipmaps: true, flipY: false });
+                        for (const p of protos) {
+                            const aKey = `TEXTURE:we03c2/${p}-atlas@${CONSTS.ASSET_REVISION}`, mKey = `TEXTURE:we03c2/${p}-mask@${CONSTS.ASSET_REVISION}`;
+                            const matKey = `MATERIAL:we03c2/${p}-mat@${CONSTS.ASSET_REVISION}`, gKey = `GEOMETRY:we03c2/${p}-mesh@${CONSTS.ASSET_REVISION}#lod${lod}`;
+                            const aCfg = texCfg(three.SRGBColorSpace), mCfg = texCfg(three.NoColorSpace);
+                            const aAcq = st.assetReg.acquire({ key: aKey, type: 'TEXTURE', descriptor: { width: 1024, height: 1024, format: three.RGBAFormat, type: three.UnsignedByteType, ...aCfg }, cachePolicy: 'TRANSIENT', factory: (m) => Object.assign(m.texture('DataTexture', buildAtlasPixels(p), 1024, 1024, three.RGBAFormat, three.UnsignedByteType), aCfg, { needsUpdate: true }) });
+                            handles.textures.push(aAcq.handle);
+                            const mAcq = st.assetReg.acquire({ key: mKey, type: 'TEXTURE', descriptor: { width: 512, height: 512, format: three.RedFormat, type: three.UnsignedByteType, ...mCfg }, cachePolicy: 'TRANSIENT', factory: (m) => Object.assign(m.texture('DataTexture', buildMaskPixels(p), 512, 512, three.RedFormat, three.UnsignedByteType), mCfg, { needsUpdate: true }) });
+                            handles.textures.push(mAcq.handle);
+                            const matAcq = st.assetReg.acquire({ key: matKey, type: 'MATERIAL', descriptor: { kind: 'MeshLambertMaterial', aoMapIntensity: 0.55, textures: { map: aKey, aoMap: mKey } }, deps: { map: aAcq.handle, aoMap: mAcq.handle }, cachePolicy: 'TRANSIENT', factory: (m, d) => m.material('MeshLambertMaterial', { map: d.map, aoMap: d.aoMap, aoMapIntensity: 0.55 }) });
+                            handles.materials.push(matAcq.handle);
+                            const gd = buildPrototypeGeometryData(p, lod); tCounts[p] = gd.triangles;
+                            const gAcq = st.assetReg.acquire({ key: gKey, type: 'GEOMETRY', descriptor: { variant: `lod${lod}`, proto: p }, cachePolicy: 'TRANSIENT', factory: (m) => {
+                                const g = m.geometry();
+                                g.setAttribute('position', m.attribute(gd.positions, 3)); g.setAttribute('normal', m.attribute(gd.normals, 3));
+                                g.setAttribute('uv', m.attribute(gd.uvs, 2)); g.setIndex(m.attribute(gd.indices, 1));
+                                return g;
+                            } });
+                            handles.geometries.push(gAcq.handle);
+                            protoRes[p] = { geom: gAcq.resource, mat: matAcq.resource, atlas: aAcq.resource, mask: mAcq.resource };
+                        }
+                        const pCnt = { R01: 0, R02: 0, R05: 0, R08: 0 }, cCnt = { WE02_PARCEL: 0, SYNTHETIC_ONLY: 0 };
+                        let totTri = 0;
+                        for (const o of items) { pCnt[o.proto] += 1; cCnt[o.kind] += 1; totTri += tCounts[o.proto]; }
+                        st.triByProto = Object.freeze(tCounts); st.byProto = Object.freeze(pCnt); st.byClass = Object.freeze(cCnt); st.analyticTriangles = totTri;
+                        group = new three.Group(); group.name = CONSTS.GROUP_NAME;
+                        let cursor = 0;
+                        const step = () => {
+                            if (myToken !== sessionToken) return;
+                            st.rafId = 0;
+                            if (getPreset() !== st.sessionPreset) { teardown('PRESET_CHANGED'); return; }
+                            if (st.state === 'INITIALIZING') {
+                                try {
+                                    const end = Math.min(cursor + CONSTS.BATCH_SIZE, items.length);
+                                    for (let i = cursor; i < end; i++) {
+                                        const o = items[i], regRec = st.chunkReg.register({ object_id: o.id, prototype_id: o.proto, bounds: { minX: o.b[0], minZ: o.b[1], maxX: o.b[2], maxZ: o.b[3] } });
+                                        if (regRec.chunk_id !== `L0:${o.owner_chunk_128[0]}:${o.owner_chunk_128[1]}`) throw new Error('OWNER_CHUNK_MISMATCH');
+                                        const cx = (o.b[0] + o.b[2]) / 2, cz = (o.b[1] + o.b[3]) / 2, y = terrainHeight(cx, cz);
+                                        if (!Number.isFinite(y)) throw new Error('INVALID_TERRAIN_HEIGHT');
+                                        const pr = protoRes[o.proto], mesh = new three.Mesh(pr.geom, pr.mat);
+                                        mesh.name = 'we03_c2_' + o.id; mesh.castShadow = false; mesh.receiveShadow = false;
+                                        mesh.position.set(cx, y, cz); mesh.rotation.set(0, (i & 1) ? Math.PI : 0, 0);
+                                        group.add(mesh); meshTable.set(o.id, Object.freeze({ proto: o.proto, lod, ownerChunk: regRec.chunk_id }));
+                                    }
+                                    cursor = end; st.meshCount = meshTable.size;
+                                    if (cursor < items.length) { st.rafId = raf(step); return; }
+                                    if (meshTable.size !== items.length || group.children.length !== items.length) throw new Error('INCOMPLETE_BUILD');
+                                    scene.add(group); st.attached = true; st.initDurationMs = Math.max(0, clock() - initStartMs);
+                                    st.state = 'READY'; st.rafId = raf(step);
+                                } catch (err) { failInit(err && err.code ? err.code : (err && err.message ? err.message : 'INIT_BATCH_FAILED')); }
+                            } else if (st.state === 'READY') st.rafId = raf(step);
+                        };
+                        st.rafId = raf(step);
+                        return Object.freeze({ accepted: true, reason: null, sessionToken: myToken });
+                    } catch (err) { return failInit(err && err.code ? err.code : (err && err.message ? err.message : 'INIT_FAILED')); }
+                }
+                const getTexturesForProbe = () => !protoRes ? Object.freeze([]) : Object.freeze(Object.keys(protoRes).sort().map((p) => Object.freeze({ proto: p, ...protoRes[p] })));
+                return Object.freeze({ activate, teardown, snapshot: () => makeSnapshot(st), getTexturesForProbe });
+            }
+
+            const bootQuery = parseTestQuery(typeof location !== 'undefined' && location ? location.search : '');
+            let liveLoader = null;
+            function ensureLiveLoader() {
+                if (liveLoader) return liveLoader;
+                const vh = typeof window !== 'undefined' ? window.__VH : null;
+                if (!vh) return null;
+                liveLoader = createFixtureLoader({
+                    three: vh.THREE, scene: vh.scene, terrainHeight: vh.__th, we03: vh.we03, we03c1: vh.we03c1,
+                    getPreset: () => (typeof PROFILE === 'string' && vh.STATE ? PROFILE + '_' + vh.STATE.quality : 'UNSUPPORTED'),
+                    clock: () => performance.now(), raf: (fn) => requestAnimationFrame(fn), cancelRaf: (id) => cancelAnimationFrame(id),
+                    testMode: bootQuery.mode === 'TEST',
+                });
+                return liveLoader;
+            }
+            if (bootQuery.mode === 'TEST' && typeof window !== 'undefined' && window.__VH) { const ld = ensureLiveLoader(); if (ld) ld.activate({ count: bootQuery.count, lod: bootQuery.lod }); }
+            const bootSnap = makeSnapshot({ state: bootQuery.mode === 'INVALID' ? 'FAILED' : 'OFF', mode: bootQuery.mode, attached: false, activeCount: 0, activeLod: null, sessionPreset: null, byProto: EMPTY, byClass: EMPTY, assetReg: null, chunkReg: null, meshCount: 0, triByProto: EMPTY, analyticTriangles: 0, initDurationMs: 0, errorCount: bootQuery.mode === 'INVALID' ? 1 : 0, cancellationCount: 0, lastError: bootQuery.error, lastCleanup: null, rafId: 0 });
+            return Object.freeze({
+                getConstants: () => CONSTS, getCanonicalObjects, parseTestQuery, buildPrototypeGeometryData, createFixtureLoader,
+                activate: (opts) => bootQuery.mode !== 'TEST' ? Object.freeze({ accepted: false, reason: 'NORMAL_MODE_DISABLED' }) : ensureLiveLoader().activate(opts),
+                teardown: (reason) => liveLoader ? liveLoader.teardown(reason) : Object.freeze({ accepted: true, reason: 'ALREADY_OFF', disposedCount: 0, disposalFailureCount: 0 }),
+                snapshot: () => liveLoader ? liveLoader.snapshot() : bootSnap,
+                getTexturesForProbe: () => liveLoader ? liveLoader.getTexturesForProbe() : Object.freeze([]),
+            });
+        })();
+        if (typeof window !== 'undefined' && window.__VH) window.__VH.we03c2 = WE03C2_API;
+        // === WE03C2-FIXTURE END ===
     </script>
 </body>
 </html>
