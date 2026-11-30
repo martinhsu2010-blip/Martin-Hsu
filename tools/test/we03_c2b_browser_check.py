@@ -68,7 +68,8 @@ MEASURE_DIRECT = """async () => {
   const waitC2=async(want)=>{ const end=performance.now()+60000; while(performance.now()<end){ if(c2.snapshot().state===want) return true; await new Promise(res=>requestAnimationFrame(res)); } return c2.snapshot().state===want; };
   const waitBoot=await waitC2('READY');
   const pSnap=()=>{ const p=__VH.PLAYER, b=p.body, vb=__VH.WORLD.vehicles[0]?.chassisBody; return JSON.stringify([p.mode,b?.position?.x,b?.position?.y,b?.position?.z,b?.velocity?.x,b?.velocity?.y,b?.velocity?.z,vb?.position?.x,vb?.position?.y,vb?.position?.z,vb?.velocity?.x,vb?.velocity?.y,vb?.velocity?.z]); };
-  const pBefore=pSnap(), saveBefore=localStorage.getItem('vh_save'), keysBefore=Object.keys(localStorage).sort();
+  const normSave=(s)=>{ const norm=(v)=>Array.isArray(v)?v.map(norm):v&&typeof v==='object'?Object.fromEntries(Object.keys(v).sort().map(k=>[k,norm(v[k])])):v; return JSON.stringify(norm(JSON.parse(s))); };
+  const pBefore=pSnap(), saveBefore=normSave(localStorage.getItem('vh_save')), keysBefore=Object.keys(localStorage).sort();
   const baseRender=()=>{ const c0=camSnap(camera); r.render(scene,camera); return camSnap(camera)===c0; };
   baseRender();
   const scenOk=[];
@@ -113,9 +114,12 @@ MEASURE_DIRECT = """async () => {
   const excOk=excCaught && camSnap(camera)===c0;
   s.quality='HIGH'; const autoOff=await waitC2('OFF'); r.render(scene,camera);
   const presetSn=c2b.snapshot(), presetOk=autoOff && presetSn.state==='FAILED' && presetSn.interruptionReason==='FIXTURE_GONE' && descOk();
+  const checkSave=()=>normSave(localStorage.getItem('vh_save'))===saveBefore && JSON.stringify(Object.keys(localStorage).sort())===JSON.stringify(keysBefore);
+  const saveSame=checkSave(), rawAfter=localStorage.getItem('vh_save'), mut=JSON.parse(rawAfter);
+  mut.cash=(mut.cash||0)+1; localStorage.setItem('vh_save',JSON.stringify(mut));
+  const saveMutDetected=!checkSave(); localStorage.setItem('vh_save',rawAfter);
   return {waitBoot,usePostFX:!!s.usePostFX,scenOk,cycles20Ok,memSame:JSON.stringify(memPre20)===JSON.stringify(memPost20),
-    tdCyclesOk,sizeOk,nestedOk,excOk,presetOk,playerSame:pSnap()===pBefore,
-    saveSame:localStorage.getItem('vh_save')===saveBefore && JSON.stringify(Object.keys(localStorage).sort())===JSON.stringify(keysBefore),descFinal:descOk()};
+    tdCyclesOk,sizeOk,nestedOk,excOk,presetOk,playerSame:pSnap()===pBefore,saveSame,saveMutDetected,descFinal:descOk()};
 }"""
 MEASURE_POSTFX = """async () => {
   const {renderer:r,STATE:s,camera,composer,we03c2:c2,we03c2b:c2b}=__VH;
@@ -129,7 +133,6 @@ MEASURE_POSTFX = """async () => {
   return {ready:c2.snapshot().state==='READY',usePostFX:!!s.usePostFX,accepted:a.accepted,main:sn.mainRenderCalls,total:sn.totalRenderCalls,
     camRestored,descOk:r.render===origR && !!d && d.value===origD.value && d.writable===origD.writable && d.enumerable===origD.enumerable && d.configurable===origD.configurable};
 }"""
-
 @contextmanager
 def serve():
     base, candidate = subprocess.check_output(["git", "show", BASE + ":index.html"], cwd=ROOT), (ROOT / "index.html").read_bytes()
@@ -147,7 +150,6 @@ def serve():
         threading.Thread(target=srv.serve_forever, daemon=True).start()
         try: yield f"http://127.0.0.1:{srv.server_port}"
         finally: srv.shutdown()
-
 def with_page(pw, exe, save, quality, fn):
     for attempt in range(5):
         try:
@@ -160,7 +162,6 @@ def with_page(pw, exe, save, quality, fn):
         except Exception as exc:
             if attempt == 4 or ("Page crashed" not in str(exc) and "network error" not in str(exc)): raise
             time.sleep(0.5)
-
 def run_side(pw, exe, host, target, save, query="", quality="LOW", script=MEASURE_NORMAL):
     def _run(p):
         errors = []
@@ -179,7 +180,6 @@ def run_side(pw, exe, host, target, save, query="", quality="LOW", script=MEASUR
             print(f"[{target}{query}/{quality}] done", flush=True)
         return meta, out
     return with_page(pw, exe, save, quality, _run)
-
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--chromium", default=os.getenv("CHROME_BIN"))
@@ -208,12 +208,11 @@ def main():
     assert pr["renderSame"] and pr["spy"] == {"hooked": True, "startCalls": 0} and pr["c2bSnap"]["state"] == "OFF" and not pr["c2bSnap"]["wrapperInstalled"], pr
     assert dm["waitBoot"] and not dm["usePostFX"] and all(x["ok"] for x in dm["scenOk"]) and len(dm["scenOk"]) == 6, dm
     assert dm["cycles20Ok"] and dm["memSame"] and dm["tdCyclesOk"] and dm["sizeOk"] == {"57": True, "120": True}, dm
-    assert dm["nestedOk"] and dm["excOk"] and dm["presetOk"] and dm["playerSame"] and dm["saveSame"] and dm["descFinal"], dm
+    assert dm["nestedOk"] and dm["excOk"] and dm["presetOk"] and dm["playerSame"] and dm["saveSame"] and dm["saveMutDetected"] and dm["descFinal"], dm
     assert pm["ready"] and pm["usePostFX"] and pm["accepted"] and pm["main"] == 1 and pm["total"] > pm["main"] and pm["camRestored"] and pm["descOk"], pm
     assert bad["snap"]["state"] == "FAILED" and bad["snap"]["lastError"] == "REPLAY_REQUIRES_WE03TEST" and not bad["snap"]["wrapperInstalled"] and bad["save"] == save_fx, bad
-    print("DIRECT:", {k: dm[k] for k in ("usePostFX", "cycles20Ok", "memSame", "tdCyclesOk", "sizeOk", "nestedOk", "excOk", "presetOk", "playerSame", "saveSame", "descFinal")})
+    print("DIRECT:", {k: dm[k] for k in ("usePostFX", "cycles20Ok", "memSame", "tdCyclesOk", "sizeOk", "nestedOk", "excOk", "presetOk", "playerSame", "saveSame", "saveMutDetected", "descFinal")})
     print("POSTFX:", pm)
-    print("RESULT: PASS (WE-03C2b BASE/BASE reproducible, normal +0 physics/render & renderer identity, PHONE_LOW direct + PHONE_MED PostFX, 6 scenarios, 20 cycles, 3 teardowns, 57/120 LOD2, nested/exc/preset/save isolated)")
-
+    print("RESULT: PASS (WE-03C2b BASE/BASE reproducible, normal +0 physics/render & renderer identity, PHONE_LOW direct + PHONE_MED PostFX, 6 scenarios, 20 cycles, 3 teardowns, 57/120 LOD2, nested/exc/preset/save+NC isolated)")
 if __name__ == "__main__":
     main()
