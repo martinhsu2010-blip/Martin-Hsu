@@ -1,3 +1,3 @@
 
 
-2026-11-30: T-018C2b and T-018C2b1 accepted (D-091). Tab S11 replay evidence in specs/we03/c2b_device_postrelease/. Next: T-018C3 spec (class B).
+2026-11-30: T-018C3 G0 approved (D-092): Claude-impl, class A (no game-loop hook), C1 notes closed, 550/1000 lines. Lock PR adds C3 to all locks and freezes accepted sections.
