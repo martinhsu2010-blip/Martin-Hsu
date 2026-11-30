@@ -86,6 +86,14 @@ MEASURE_TEST = """async () => {
     return c2.snapshot().state===want;
   };
   const countMeshes=()=>{ let n=0; scene.traverse(o=>{ if(o.isMesh) n++; }); return n; };
+  // N-4 (D-085/D-086): gate on fixture-owned meshes (by name or by a fixture texture), not on the unstable world mesh total.
+  const fixTex=()=>new Set(c2.getTexturesForProbe().flatMap(p=>[p.atlas,p.mask]));
+  const fixtureOwned=(tex)=>{ let n=0; scene.traverse(o=>{ if(o.isMesh&&(String(o.name).startsWith('we03_c2_')||(o.material&&!Array.isArray(o.material)&&(tex.has(o.material.map)||tex.has(o.material.aoMap))))) n++; }); return n; };
+  const leakCheck=(tag,tex)=>{ const e=[], m=memSnap(), f=fixtureOwned(tex);
+    if(m.geometries!==baseMem.geometries||m.textures!==baseMem.textures) e.push(`${tag}:leak_mem:${JSON.stringify(m)}vs${JSON.stringify(baseMem)}`);
+    if(f!==0) e.push(`${tag}:leak_fixture_meshes:${f}`);
+    if(scene.getObjectByName('we03_c2_fixture')) e.push(`${tag}:group_remains`);
+    return e; };
   const physSnap=()=>({bodies:w.bodies.length,shapes:w.bodies.reduce((a,b)=>a+b.shapes.length,0)});
   const memSnap=()=>({geometries:r.info.memory.geometries,textures:r.info.memory.textures});
   const waitBoot=await waitState('READY',30000);
@@ -163,7 +171,7 @@ MEASURE_TEST = """async () => {
   for(let i=0;i<3;i++) plan.push({count:57,lod:2,render:i===2});
   for(let i=0;i<3;i++) plan.push({count:60,lod:1,render:i===2});
   for(let i=0;i<3;i++) plan.push({count:120,lod:0,render:i===2});
-  const cycleErrs=[];
+  const cycleErrs=[], worldMeshDeltas=[];
   for(let idx=0;idx<plan.length;idx++){
     const step=plan[idx];
     const act=c2.activate({count:step.count,lod:step.lod});
@@ -178,16 +186,28 @@ MEASURE_TEST = """async () => {
       if(pm.geometries-baseMem.geometries!==4||pm.textures-baseMem.textures!==8)
         cycleErrs.push(`cyc${idx}:peak_mem_delta:${pm.geometries-baseMem.geometries}/${pm.textures-baseMem.textures}`);
     }
+    const tex=fixTex();
     const td=c2.teardown('CYCLE_'+idx);
-    const am=memSnap(), ac=countMeshes(), ap=physSnap(), sAfter=c2.snapshot();
+    const ac=countMeshes(), ap=physSnap(), sAfter=c2.snapshot();
+    worldMeshDeltas.push(ac-baseMeshes);
     if(!td.accepted||td.disposedCount!==16||sAfter.state!=='OFF'||sAfter.activeHandleCount!==0)
       cycleErrs.push(`cyc${idx}:teardown_fail:${JSON.stringify(td)}`);
-    if(am.geometries!==baseMem.geometries||am.textures!==baseMem.textures||ac!==baseMeshes)
-      cycleErrs.push(`cyc${idx}:leak:mem=${JSON.stringify(am)}vs${JSON.stringify(baseMem)},meshes=${ac}vs${baseMeshes}`);
+    cycleErrs.push(...leakCheck(`cyc${idx}`,tex));
     if(ap.bodies!==basePhys.bodies||ap.shapes!==basePhys.shapes)
       cycleErrs.push(`cyc${idx}:phys_changed:${JSON.stringify(ap)}vs${JSON.stringify(basePhys)}`);
-    if(scene.getObjectByName('we03_c2_fixture')) cycleErrs.push(`cyc${idx}:group_remains`);
   }
+
+  // N-4 self-controls for the leak check itself
+  const ready=async (n)=>{ c2.activate({count:n,lod:2}); await waitState('READY',20000); renderPrototypes(); };
+  const ctl={};
+  { const victim=scene.children.find(o=>o.isMesh&&!String(o.name).startsWith('we03_c2_')); await ready(40); const tex=fixTex(); c2.teardown('CTL_A');
+    if(victim) scene.remove(victim); ctl.worldRemovalTolerated=victim?leakCheck('ctlA',tex).length===0:null; if(victim) scene.add(victim); }
+  { await ready(40); const tex=fixTex(), grp=scene.getObjectByName('we03_c2_fixture'), m=grp.children[0]; c2.teardown('CTL_B');
+    scene.add(m); ctl.leakedMeshCaught=leakCheck('ctlB',tex).some(x=>x.includes('leak_fixture_meshes')); scene.remove(m); }
+  { await ready(40); const tex=fixTex(); c2.teardown('CTL_C'); const t=new THREE.DataTexture(new Uint8Array(4),1,1); t.needsUpdate=true; r.initTexture(t);
+    ctl.leakedResourceCaught=leakCheck('ctlC',tex).some(x=>x.includes('leak_mem')); t.dispose(); }
+  { await ready(40); const tex=fixTex(); const e=leakCheck('ctlD',tex); ctl.missingTeardownCaught=e.some(x=>x.includes('leak_fixture_meshes'))&&e.some(x=>x.includes('group_remains')); c2.teardown('CTL_D'); }
+  ctl.cleanAfterControls=leakCheck('ctlEnd',new Set()).length===0;
 
   // Preset-change auto-teardown during READY
   c2.activate({count:40,lod:2});
@@ -200,7 +220,7 @@ MEASURE_TEST = """async () => {
 
   return {waitBoot,isWebGL2,bootSnap,bootTd,bootDelta,gpuUpload,meshAudit,
     staticShapeCount:staticBoxes.length,conflictCount:conflicts.length,conflicts:conflicts.slice(0,10),
-    baseMem,baseMeshes,basePhys,bootPhys,cyclesRun:plan.length,cycleErrs,
+    baseMem,baseMeshes,basePhys,bootPhys,cyclesRun:plan.length,cycleErrs,ctl,worldMeshDeltas,
     presetAutoOff,afterPresetMem,afterPresetSnap,
     saveUnchanged:bootSave===endSave,bootSave:JSON.parse(bootSave),bootKeys,endKeys};
 }"""
@@ -297,12 +317,13 @@ def main():
     for p, u in tm["gpuUpload"].items():
         assert u["atlasUploaded"] and u["maskUploaded"] and u["maskMip"] is True, (p, u)
     assert tm["bootTd"]["accepted"] and tm["bootTd"]["disposedCount"] == 16 and not tm["cycleErrs"], (tm["bootTd"], tm["cycleErrs"])
+    assert tm["ctl"] == {"worldRemovalTolerated": True, "leakedMeshCaught": True, "leakedResourceCaught": True, "missingTeardownCaught": True, "cleanAfterControls": True}, tm["ctl"]
     assert tm["presetAutoOff"] and tm["afterPresetMem"] == tm["baseMem"] and tm["afterPresetSnap"]["state"] == "OFF", tm
     assert tm["saveUnchanged"] and tm["bootSave"] == save_fixture and tm["bootKeys"] == tm["endKeys"] == b1_m["keys"]
     assert bad["snap"]["state"] == "FAILED" and bad["snap"]["lastError"] == "INVALID_WE03TEST" and bad["c1"] == 0 and not bad["grp"] and bad["save"] == save_fixture, bad
     print("GPU_UPLOAD:", json.dumps(tm["gpuUpload"]))
     print("OVERLAP:", f"staticShapes={tm['staticShapeCount']} conflicts={tm['conflictCount']}")
-    print("CYCLES:", f"ran={tm['cyclesRun']} bootDelta={tm['bootDelta']} baseMem={tm['baseMem']} presetAutoOff={tm['presetAutoOff']}")
+    print("CYCLES:", f"ran={tm['cyclesRun']} bootDelta={tm['bootDelta']} baseMem={tm['baseMem']} presetAutoOff={tm['presetAutoOff']} worldMeshDelta(min,max)=({min(tm['worldMeshDeltas'])},{max(tm['worldMeshDeltas'])}) leakControls={tm['ctl']}")
     print("RESULT: PASS (WE-03C2a BASE/BASE reproducible, normal +0 physics/render, WebGL2 RGBA8+R8 uploaded, 0 runtime overlaps, 29 in-page cycles + preset auto-teardown + fail-closed invalid flag + save isolated)")
 
 if __name__ == "__main__":
