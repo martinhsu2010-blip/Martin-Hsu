@@ -13901,6 +13901,202 @@
         })();
         if (typeof window !== 'undefined' && window.__VH) window.__VH.we03c2 = WE03C2_API;
         // === WE03C2-FIXTURE END ===
+        // === WE03C2B-REPLAY BEGIN ===
+        const WE03C2B_API = (() => {
+            const frz = Object.freeze, PITCH_RAD = -12 * Math.PI / 180, CAM_HEIGHT = 8, INTERRUPT_MS = 250, AUTO_DELAY_MS = 5000;
+            const AUTO_ALLOWED = frz(['S1_B1_border_sweep', 'S6_high_speed_pass']), SCENARIO_MAP = Object.create(null);
+            const SCENARIO_LIST = frz([
+                ['S1_B1_border_sweep', 'path', 84, 12, [[-10, 1024], [490, 1024], [-10, 1024]], null, 'out and back along the z=1024 chunk border (8 x 128) through B1'],
+                ['S2_B2_reversal', 'path', 80, 15, [[-1000, 945], [-400, 945], [-1000, 945]], null, 'drive east then reverse direction across x chunk borders in B2'],
+                ['S3_B3_diagonal', 'path', 80, 8, [[-740, -910], [-240, -510]], null, 'slow diagonal through B3, crossing x=-512 and z=-768 borders'],
+                ['S4_far_view_avenue', 'path', 100, 6, [[0, -100], [0, -700]], null, 'far observation: avenue x=0 from CBD towards B3 at low speed'],
+                ['S5_destination_switch', 'teleport_hold', 60, 20, [[240, 1080], [-490, -710], [-700, 945]], ['B1', 'B3', 'B2'], 'test-only destination switch B1 -> B3 -> B2 with 20 s holds'],
+                ['S6_high_speed_pass', 'path', 78, 68, [[0, -880], [0, 880], [0, -880], [0, 880]], null, 'three peak-speed passes along avenue x=0 past the planned district edge'],
+            ].map(([name, kind, sim_seconds, param, pts, stopRegions, description]) => {
+                const fPts = frz(pts.map((p) => frz([p[0], p[1]]))), segs = [];
+                if (kind === 'path') for (let i = 0, cum = 0; i < fPts.length - 1; i++) {
+                    const a = fPts[i], b = fPts[i + 1], dx = b[0] - a[0], dz = b[1] - a[1], len = Math.hypot(dx, dz);
+                    segs.push(frz({ x0: a[0], z0: a[1], dx, dz, len, cumStart: cum, cumEnd: cum + len, heading: Math.atan2(dx, dz) }));
+                    cum += len;
+                }
+                const pub = frz(kind === 'path' ? { name, kind, sim_seconds, speed_mps: param, waypoints: fPts, description } : { name, kind, sim_seconds, hold_seconds: param, stops: fPts, description });
+                return (SCENARIO_MAP[name] = frz({ ...pub, pub, stopRegions: stopRegions ? frz(stopRegions) : null, segs: frz(segs) }));
+            }));
+            const computeS5Headings = (c2Api) => {
+                const s5 = SCENARIO_MAP.S5_destination_switch, objs = c2Api && c2Api.getCanonicalObjects ? c2Api.getCanonicalObjects(120) : [];
+                return frz(s5.stops.map((stop, idx) => {
+                    const reg = s5.stopRegions[idx];
+                    let sx = 0, sz = 0, n = 0;
+                    for (let i = 0; i < objs.length; i++) if (objs[i].region === reg) { sx += (objs[i].b[0] + objs[i].b[2]) * 0.5; sz += (objs[i].b[1] + objs[i].b[3]) * 0.5; n += 1; }
+                    return n > 0 ? Math.atan2(sx / n - stop[0], sz / n - stop[1]) : 0;
+                }));
+            };
+            function evalPoseInto(sc, t, s5H, terrainFn, out) {
+                const tc = t < 0 ? 0 : (t > sc.sim_seconds ? sc.sim_seconds : t);
+                let x = 0, z = 0, heading = 0;
+                if (sc.kind === 'teleport_hold') {
+                    const last = sc.stops.length - 1, idx = tc >= sc.sim_seconds ? last : Math.min(last, Math.floor(tc / sc.hold_seconds));
+                    x = sc.stops[idx][0]; z = sc.stops[idx][1]; heading = s5H[idx] || 0;
+                } else {
+                    const dist = sc.speed_mps * tc, segs = sc.segs, lastIdx = segs.length - 1;
+                    for (let i = 0; i < segs.length; i++) {
+                        const s = segs[i];
+                        if (dist < s.cumEnd || i === lastIdx) {
+                            const f = s.len > 0 ? Math.min(1, Math.max(0, (dist - s.cumStart) / s.len)) : 0;
+                            x = s.x0 + s.dx * f; z = s.z0 + s.dz * f; heading = s.heading;
+                            break;
+                        }
+                    }
+                }
+                const th = typeof terrainFn === 'function' ? terrainFn(x, z) : 0;
+                const yaw = Math.atan2(-Math.sin(heading), -Math.cos(heading));
+                const hy = yaw * 0.5, hp = PITCH_RAD * 0.5, cy = Math.cos(hy), sy = Math.sin(hy), cp = Math.cos(hp), sp = Math.sin(hp);
+                out.x = x; out.y = (Number.isFinite(th) ? th : 0) + CAM_HEIGHT; out.z = z; out.heading = heading; out.pitch = PITCH_RAD;
+                out.qx = cy * sp; out.qy = sy * cp; out.qz = -sy * sp; out.qw = cy * cp;
+                return out;
+            }
+            const listScenarios = () => frz(SCENARIO_LIST.map((s) => s.pub));
+            function parseReplayQuery(search, c2Api) {
+                const rVals = new URLSearchParams(typeof search === 'string' ? search : '').getAll('we03replay');
+                if (!rVals.length) return frz({ mode: 'NONE', scenario: null, error: null });
+                const inv = (error) => frz({ mode: 'INVALID', scenario: null, error });
+                const c2q = c2Api && c2Api.parseTestQuery ? c2Api.parseTestQuery(search) : { mode: 'NORMAL' };
+                if (c2q.mode !== 'TEST') return inv('REPLAY_REQUIRES_WE03TEST');
+                if (rVals.length > 1) return inv('DUPLICATE_WE03REPLAY');
+                if (!AUTO_ALLOWED.includes(rVals[0])) return inv('INVALID_WE03REPLAY');
+                return frz({ mode: 'AUTO', scenario: rVals[0], error: null });
+            }
+            function samplePoseWith(name, t, c2Api, terrainFn, s5Cache) {
+                const sc = SCENARIO_MAP[name];
+                if (!sc) return frz({ valid: false, reason: 'INVALID_SCENARIO' });
+                if (typeof t !== 'number' || !Number.isFinite(t) || t < 0) return frz({ valid: false, reason: 'INVALID_TIME' });
+                const p = evalPoseInto(sc, t, s5Cache || computeS5Headings(c2Api), terrainFn, {});
+                return frz({ valid: true, reason: null, x: p.x, y: p.y, z: p.z, heading: p.heading, pitch: p.pitch });
+            }
+            const initState = (state = 'OFF', err = null) => ({
+                state, sessionId: 0, fixtureGroup: null, fixtureCount: 0, scenario: null, mode: null, simTime: 0, startClock: 0, lastClock: null,
+                completed: false, evidenceValid: !err, interruptionReason: null, wrapperInstalled: false, mainRenderCalls: 0, totalRenderCalls: 0,
+                errorCount: err ? 1 : 0, lastError: err, lastRestoreOk: true, s5Headings: null, hasPose: false,
+                pose: { x: 0, y: 0, z: 0, heading: 0, pitch: PITCH_RAD, qx: 0, qy: 0, qz: 0, qw: 1 }, origRender: null, origRenderDesc: null, depth: 0, autoRafId: 0,
+            });
+            const makeSnap = (st, scene) => frz({
+                state: st.state, sessionId: st.sessionId, fixtureValid: !!(st.fixtureGroup && st.fixtureGroup.parent === scene), fixtureCount: st.fixtureCount,
+                scenario: st.scenario ? st.scenario.name : null, mode: st.mode, simTime: st.simTime, duration: st.scenario ? st.scenario.sim_seconds : 0,
+                pose: st.hasPose ? frz({ x: st.pose.x, y: st.pose.y, z: st.pose.z, heading: st.pose.heading, pitch: PITCH_RAD }) : null,
+                completed: st.completed, evidenceValid: st.evidenceValid, interruptionReason: st.interruptionReason, wrapperInstalled: st.wrapperInstalled,
+                mainRenderCalls: st.mainRenderCalls, totalRenderCalls: st.totalRenderCalls, errorCount: st.errorCount, lastError: st.lastError, lastRestoreOk: st.lastRestoreOk,
+            });
+            function createReplayDriver(opts) {
+                const { three, renderer, scene, camera, terrainHeight, we03c2, clock, testMode, raf, cancelRaf } = opts || {};
+                const clk = typeof clock === 'function' ? clock : () => performance.now(), st = initState();
+                const reject = (reason, countErr = true) => { if (countErr) { st.errorCount += 1; st.lastError = reason; } return frz({ accepted: false, reason, sessionId: st.sessionId }); };
+                const cancelAuto = () => { if (st.autoRafId && typeof cancelRaf === 'function') { cancelRaf(st.autoRafId); st.autoRafId = 0; } };
+                function restoreWrapper() {
+                    if (!st.wrapperInstalled || !renderer) return true;
+                    renderer.render = st.origRender;
+                    const d = Object.getOwnPropertyDescriptor(renderer, 'render'), od = st.origRenderDesc;
+                    const ok = renderer.render === st.origRender && (!od || (!!d && d.value === od.value && d.writable === od.writable && d.enumerable === od.enumerable && d.configurable === od.configurable));
+                    st.wrapperInstalled = false; st.origRender = null; st.origRenderDesc = null; st.lastRestoreOk = ok;
+                    return ok;
+                }
+                const abortRun = (reason) => { cancelAuto(); restoreWrapper(); Object.assign(st, { fixtureGroup: null, state: 'FAILED', evidenceValid: false, interruptionReason: reason, lastError: reason, errorCount: st.errorCount + 1 }); };
+                function start(name, mode = 'accelerated') {
+                    if (!testMode) return reject('NORMAL_MODE_DISABLED');
+                    if (st.state === 'RUNNING' || st.state === 'COMPLETE') return reject('ALREADY_ACTIVE', false);
+                    const sc = SCENARIO_MAP[name];
+                    if (!sc) return reject('INVALID_SCENARIO');
+                    if (mode !== 'accelerated' && mode !== 'real_time') return reject('INVALID_MODE');
+                    const c2Snap = we03c2 && we03c2.snapshot ? we03c2.snapshot() : null;
+                    if (!c2Snap || c2Snap.state !== 'READY') return reject('FIXTURE_NOT_READY');
+                    const grp = scene && scene.getObjectByName ? scene.getObjectByName('we03_c2_fixture') : null;
+                    if (!grp || grp.parent !== scene) return reject('FIXTURE_GROUP_MISSING');
+                    if (!renderer || typeof renderer.render !== 'function' || !camera || !three) return reject('RENDERER_UNAVAILABLE');
+                    cancelAuto();
+                    const mySession = st.sessionId + 1, orig = renderer.render;
+                    Object.assign(st, { sessionId: mySession, fixtureGroup: grp, fixtureCount: c2Snap.fixtureCount || 0, scenario: sc, mode, simTime: 0, completed: false, evidenceValid: true, interruptionReason: null, lastError: null, mainRenderCalls: 0, totalRenderCalls: 0, lastRestoreOk: true, s5Headings: computeS5Headings(we03c2), startClock: mode === 'real_time' ? clk() : 0, lastClock: null, hasPose: true, origRender: orig, origRenderDesc: Object.getOwnPropertyDescriptor(renderer, 'render') || null });
+                    const savedPos = new three.Vector3(), savedQuat = new three.Quaternion(), savedMat = new three.Matrix4(), savedWorld = new three.Matrix4(), savedInv = new three.Matrix4();
+                    evalPoseInto(sc, 0, st.s5Headings, terrainHeight, st.pose);
+                    renderer.render = function we03c2bRenderWrapper(rScene, rCam) {
+                        st.totalRenderCalls += 1;
+                        if (rCam !== camera || st.depth > 0 || st.sessionId !== mySession) return orig.apply(this, arguments);
+                        if (!st.fixtureGroup || st.fixtureGroup.parent !== scene) { abortRun('FIXTURE_GONE'); return orig.apply(this, arguments); }
+                        if (st.mode === 'real_time' && st.state === 'RUNNING') {
+                            const now = clk();
+                            if (!Number.isFinite(now) || (st.lastClock !== null && now - st.lastClock > INTERRUPT_MS)) { abortRun('INTERRUPTED'); return orig.apply(this, arguments); }
+                            st.lastClock = now;
+                            const elapsed = Math.max(0, (now - st.startClock) / 1000);
+                            if (elapsed >= st.scenario.sim_seconds) { st.simTime = st.scenario.sim_seconds; st.state = 'COMPLETE'; st.completed = true; } else st.simTime = elapsed;
+                        }
+                        evalPoseInto(st.scenario, st.simTime, st.s5Headings, terrainHeight, st.pose);
+                        savedPos.copy(rCam.position); savedQuat.copy(rCam.quaternion); savedMat.copy(rCam.matrix); savedWorld.copy(rCam.matrixWorld); savedInv.copy(rCam.matrixWorldInverse);
+                        const savedNeeds = rCam.matrixWorldNeedsUpdate;
+                        st.depth += 1; st.mainRenderCalls += 1;
+                        try {
+                            rCam.position.set(st.pose.x, st.pose.y, st.pose.z); rCam.quaternion.set(st.pose.qx, st.pose.qy, st.pose.qz, st.pose.qw);
+                            rCam.matrix.compose(rCam.position, rCam.quaternion, rCam.scale);
+                            rCam.matrixWorld.copy(rCam.matrix); rCam.matrixWorldInverse.copy(rCam.matrixWorld).invert();
+                            rCam.matrixWorldNeedsUpdate = false;
+                            return orig.apply(this, arguments);
+                        } finally {
+                            st.depth -= 1;
+                            rCam.position.copy(savedPos); rCam.quaternion.copy(savedQuat); rCam.matrix.copy(savedMat); rCam.matrixWorld.copy(savedWorld);
+                            rCam.matrixWorldInverse.copy(savedInv);
+                            rCam.matrixWorldNeedsUpdate = savedNeeds; st.lastRestoreOk = true;
+                        }
+                    };
+                    st.wrapperInstalled = true; st.state = 'RUNNING';
+                    return frz({ accepted: true, reason: null, sessionId: mySession });
+                }
+                function setTime(t, expectedSessionId) {
+                    if (expectedSessionId !== undefined && expectedSessionId !== st.sessionId) return reject('STALE_SESSION', false);
+                    if (st.state !== 'RUNNING' && st.state !== 'COMPLETE') return reject('NOT_RUNNING', false);
+                    if (st.mode !== 'accelerated') return reject('MODE_NOT_ACCELERATED');
+                    if (typeof t !== 'number' || !Number.isFinite(t) || t < 0) return reject('INVALID_TIME');
+                    if (!st.fixtureGroup || st.fixtureGroup.parent !== scene) { abortRun('FIXTURE_GONE'); return reject('FIXTURE_GONE', false); }
+                    if (st.state === 'COMPLETE') return reject('ALREADY_COMPLETE', false);
+                    if (t >= st.scenario.sim_seconds) { st.simTime = st.scenario.sim_seconds; st.state = 'COMPLETE'; st.completed = true; } else st.simTime = t;
+                    evalPoseInto(st.scenario, st.simTime, st.s5Headings, terrainHeight, st.pose); st.hasPose = true;
+                    return frz({ accepted: true, reason: null, sessionId: st.sessionId, simTime: st.simTime, completed: st.completed });
+                }
+                function stop(expectedSessionId) {
+                    if (expectedSessionId !== undefined && expectedSessionId !== st.sessionId) return reject('STALE_SESSION', false);
+                    cancelAuto();
+                    if (st.state === 'OFF' && !st.wrapperInstalled) return frz({ accepted: true, reason: 'ALREADY_OFF', sessionId: st.sessionId });
+                    restoreWrapper(); st.fixtureGroup = null; st.state = 'OFF';
+                    return frz({ accepted: true, reason: null, sessionId: st.sessionId, restoreOk: st.lastRestoreOk });
+                }
+                function scheduleAuto(name) {
+                    if (!testMode || typeof raf !== 'function') return;
+                    let readyAt = null;
+                    const poll = () => {
+                        st.autoRafId = 0;
+                        const s = we03c2 && we03c2.snapshot ? we03c2.snapshot() : null;
+                        if (!s || s.state === 'FAILED' || s.state === 'OFF') { st.state = 'FAILED'; st.lastError = 'FIXTURE_NOT_READY'; st.errorCount += 1; return; }
+                        if (s.state === 'READY') { const now = clk(); if (readyAt === null) readyAt = now; if (now - readyAt >= AUTO_DELAY_MS) { start(name, 'real_time'); return; } }
+                        st.autoRafId = raf(poll);
+                    };
+                    st.autoRafId = raf(poll);
+                }
+                return frz({ listScenarios, samplePose: (n, t) => samplePoseWith(n, t, we03c2, terrainHeight, st.s5Headings), start, setTime, stop, snapshot: () => makeSnap(st, scene), _scheduleAuto: scheduleAuto });
+            }
+            const getVh = () => (typeof window !== 'undefined' ? window.__VH : null), vh0 = getVh(), search0 = typeof location !== 'undefined' && location ? location.search : '';
+            const c2q0 = vh0 && vh0.we03c2 ? vh0.we03c2.parseTestQuery(search0) : { mode: 'NORMAL' }, rq0 = parseReplayQuery(search0, vh0 && vh0.we03c2);
+            const idleSt = initState(rq0.mode === 'INVALID' ? 'FAILED' : 'OFF', rq0.error);
+            let liveDriver = null;
+            const ensureLive = () => liveDriver || (getVh() ? (liveDriver = createReplayDriver({ three: getVh().THREE, renderer: getVh().renderer, scene: getVh().scene, camera: getVh().camera, terrainHeight: getVh().__th, we03c2: getVh().we03c2, clock: () => performance.now(), testMode: c2q0.mode === 'TEST', raf: (fn) => requestAnimationFrame(fn), cancelRaf: (id) => cancelAnimationFrame(id) })) : null);
+            if (rq0.mode === 'AUTO' && vh0) { const d = ensureLive(); if (d) d._scheduleAuto(rq0.scenario); }
+            return frz({
+                listScenarios, createReplayDriver,
+                samplePose: (n, t) => samplePoseWith(n, t, getVh() && getVh().we03c2, getVh() && getVh().__th, null),
+                parseReplayQuery: (s) => parseReplayQuery(s, getVh() && getVh().we03c2),
+                start: (n, m) => c2q0.mode !== 'TEST' ? frz({ accepted: false, reason: 'NORMAL_MODE_DISABLED', sessionId: 0 }) : ensureLive().start(n, m),
+                setTime: (t, sid) => liveDriver ? liveDriver.setTime(t, sid) : frz({ accepted: false, reason: 'NOT_RUNNING', sessionId: 0 }),
+                stop: (sid) => liveDriver ? liveDriver.stop(sid) : frz({ accepted: true, reason: 'ALREADY_OFF', sessionId: 0 }),
+                snapshot: () => liveDriver ? liveDriver.snapshot() : makeSnap(idleSt, null),
+            });
+        })();
+        if (typeof window !== 'undefined' && window.__VH) window.__VH.we03c2b = WE03C2B_API;
+        // === WE03C2B-REPLAY END ===
     </script>
 </body>
 </html>
