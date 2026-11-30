@@ -4,6 +4,7 @@ on:
     paths:
       - 'index.html'
       - 'tools/test/we03_c2b_*'
+      - 'tools/test/we03_frozen_sections_check.mjs'
       - '.github/workflows/we03-c2b.yml'
 permissions:
   contents: read
@@ -15,6 +16,8 @@ jobs:
       - uses: actions/checkout@v4
         with: { fetch-depth: 0 }
       - run: python3 -m pip install playwright==1.55.0
+      - name: Accepted WE-03 sections frozen (D-092)
+        run: node tools/test/we03_frozen_sections_check.mjs
       - name: Replay deterministic tests (C2B-G, oracle, FPS independence, NC01-NC23)
         run: node tools/test/we03_c2b_replay_check.mjs
       - name: Browser check (normal parity, direct + PostFX, cycles, teardown, save isolation)
