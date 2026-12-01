@@ -35,9 +35,9 @@ STATIC_SNAP = """async () => {
 SMOKE = """async () => {
   const vh=__VH, w=vh.physicsWorld, d=vh.we03d, frames=async(n)=>{ for(let i=0;i<n;i++) await new Promise(r=>requestAnimationFrame(r)); };
   await frames(10); const a=d.snapshot(), td=d.teardown('SMOKE');
-  for (let i=0;i<300 && d.snapshot().state!=='OFF';i++) await frames(1);
+  for (let i=0;i<3000 && d.snapshot().state!=='OFF';i++) await frames(1);
   const b=d.snapshot();
-  return {state:a.state, preset:a.preset, registered:a.registeredObjectCount, rafActive:a.rafActive, td:td.state, after:b.state, afterRaf:b.rafActive, dBodies:w.bodies.filter(x=>x.collisionFilterGroup===65).length, c3:vh.we03c3.snapshot().state};
+  return {state:a.state, preset:a.preset, registered:a.registeredObjectCount, owned:a.ownedBodyCount, rafActive:a.rafActive, td:td.state, after:b.state, afterRaf:b.rafActive, dBodies:w.bodies.filter(x=>x.collisionFilterGroup===65).length, c3:vh.we03c3.snapshot().state};
 }"""
 
 # Live world: instrumented step (WS12), group-64 probe traversal (blocking), WS13 counters, teardown.
@@ -119,7 +119,7 @@ def main():
         normal = run(pw, exe, host, "PHONE_LOW", "", STATIC_SNAP)
         invalid = {q: run(pw, exe, host, "PHONE_LOW", q, STATIC_SNAP) for q in ("?we03collision=1", "?we03stream=40&we03collision=1&we03collision=1", "?we03stream=40&we03test=40&we03collision=1")}
         uns = run(pw, exe, host, "TABLET_LOW", "?we03stream=40&we03collision=1", STATIC_SNAP)
-        smoke = {p: run(pw, exe, host, p, "?we03stream=40&we03collision=1", SMOKE) for p in ("PHONE_LOW", "TABLET_MED", "DESKTOP_HIGH")}
+        smoke = {p: run(pw, exe, host, p, "?we03stream=40&we03collision=1", SMOKE, freeze=False) for p in ("PHONE_LOW", "TABLET_MED", "DESKTOP_HIGH")}  # teardown needs completed steps (C-D10/C-D11)
         live40 = run(pw, exe, host, "PHONE_MED", "?we03stream=40&we03collision=1&fps=1", LIVE, [82, 167.36], freeze=False)
         live120 = run(pw, exe, host, "TABLET_MED", "?we03stream=120&we03slod=auto&we03collision=1&fps=1", LIVE, [167.36], freeze=False)
     # D-G01 normal mode (class A): no D session, body, rAF; frozen export
