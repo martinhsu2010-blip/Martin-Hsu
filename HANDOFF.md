@@ -1,5 +1,6 @@
 
 
+2026-12-01: D-101: CI live replay steps (C3/C4) report INCONCLUSIVE on GitHub runners after two interrupted attempts; Claude-review runs them locally on every reviewed head.
 2026-12-01: T-018D accepted ("驗收", D-100). Open: CI live real-time replay steps (C3/C4) still flaky on GitHub runners, decision pending. Next: T-018E1 is registered only when its own spec is approved.
 2026-12-01: T-018D merged (#199, Claude-impl, head 21562fe; Claude-review + Codex APPROVED after F1 (three rounds) and F2) and released: CACHE vh-2026-12-01-03, we03-d.yml, D frozen (D-099). Waiting for Martin's 驗收.
 2026-12-01: T-018D G0 approved (D-098): Claude-impl, class A (own frame callback, no game-loop edit), 120 stress-only vs the 32-body budget, 500/1200 lines. Lock PR authorizes the D section.

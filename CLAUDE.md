@@ -20,4 +20,5 @@ The handoff at the start of a conversation states the role. **Reviewer/integrato
 - `PHONE_LOW` skips `loadPolyHavenModels()` (no facade kit, `__phDone` never fires): use TABLET/MED or spoofed DESKTOP/HIGH to judge facades.
 - Claude in Chrome is not reachable from the phone app: give Martin manual steps instead.
 - Release = bump `CACHE` in `sw.js` (Claude only); Codex never edits it or the docs.
+- GitHub runners stall frames > 1 s, so the C3/C4 live real-time replay steps can report INCONCLUSIVE in CI (D-101): run `we03_c3_browser_check.py` / `we03_c4_browser_check.py` locally on every reviewed head that changes `index.html` and record the live result.
 - Every Gemini PR review: also re-check `main` protection with `gh api repos/martinhsu2010-blip/Martin-Hsu/branches/main/protection` (required PR, `enforce_admins=true`, no force push/deletion) and `.../rulesets` (empty), and record the result in the review (COLLAB v3.5 §9).
