@@ -1,0 +1,24 @@
+name: WE-03C4 dynamic LOD controller (T-018C4)
+on:
+  pull_request:
+    paths:
+      - 'index.html'
+      - 'tools/test/we03_c4_*'
+      - 'tools/test/we03_frozen_sections_check.mjs'
+      - '.github/workflows/we03-c4.yml'
+permissions:
+  contents: read
+jobs:
+  c4:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - run: python3 -m pip install playwright==1.55.0
+      - name: Accepted WE-03 sections frozen (D-096)
+        run: node tools/test/we03_frozen_sections_check.mjs
+      - name: LOD controller deterministic tests (C4-G01..G36 without G13, P1, NC01-NC28 without NC25)
+        run: node tools/test/we03_c4_lod_controller_check.mjs
+      - name: Browser check (WS06 render-boundary probe, WS11 cycles, matrix, PostFX, live auto replay, fail-closed)
+        run: python3 tools/test/we03_c4_browser_check.py

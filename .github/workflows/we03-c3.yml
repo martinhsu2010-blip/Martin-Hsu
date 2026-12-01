@@ -16,7 +16,7 @@ jobs:
       - uses: actions/checkout@v4
         with: { fetch-depth: 0 }
       - run: python3 -m pip install playwright==1.55.0
-      - name: Accepted WE-03 sections frozen (D-092)
+      - name: Accepted WE-03 sections frozen (D-092, D-096)
         run: node tools/test/we03_frozen_sections_check.mjs
       - name: Lifecycle deterministic tests (C3-G01..G28, R1/R2, NC01-NC29)
         run: node tools/test/we03_c3_visual_lifecycle_check.mjs
