@@ -51,7 +51,7 @@ function checkStaticIsolation() {
     assert.equal(html.split(END).length - 1, 1, 'WE03B END marker must appear once');
     const before = execFileSync('git', ['show', BASE + ':index.html'], { cwd: root, encoding: 'utf8', maxBuffer: 4e6 });
     // Sections added by LATER registered tasks (Claude extends this list at registration; D-076/D-078). BASE pin stays pre-B.
-    const AUTHORIZED = ['WE03C1-ASSET-REGISTRY', 'WE03C2-FIXTURE', 'WE03C2B-REPLAY', 'WE03C3-VISUAL-LIFECYCLE'];
+    const AUTHORIZED = ['WE03C1-ASSET-REGISTRY', 'WE03C2-FIXTURE', 'WE03C2B-REPLAY', 'WE03C3-VISUAL-LIFECYCLE', 'WE03C4-LOD-CONTROLLER'];
     const strip = (t, name) => {
         const re = new RegExp('^[^\\n]*' + name + ' BEGIN[^\\n]*\\n[\\s\\S]*?^[^\\n]*' + name + ' END[^\\n]*\\n', 'gm');
         assert.ok((t.match(re) || []).length <= 1, name + ' must appear at most once');

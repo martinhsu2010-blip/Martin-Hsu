@@ -17,7 +17,7 @@ const cleanLoop=loop(block).replaceAll(/^            if \(recordFps\) recordFps\
     .replace("if (recordFps) recordFps.interrupt('pause'); ",'');
 assert.equal(cleanLoop,originalLoop,'pacing, physics, rendering and quality control order');
 // Sections added by LATER registered tasks (Claude extends this list at registration; D-076). Anything else outside the A2 block stays pinned to the pre-A2 file.
-const AUTHORIZED=['WE03B-CHUNK-REGISTRY','WE03C1-ASSET-REGISTRY','WE03C2-FIXTURE','WE03C2B-REPLAY','WE03C3-VISUAL-LIFECYCLE'];
+const AUTHORIZED=['WE03B-CHUNK-REGISTRY','WE03C1-ASSET-REGISTRY','WE03C2-FIXTURE','WE03C2B-REPLAY','WE03C3-VISUAL-LIFECYCLE','WE03C4-LOD-CONTROLLER'];
 const stripAuthorized=s=>AUTHORIZED.reduce((t,name)=>{
     const re=new RegExp('^[^\\n]*'+name+' BEGIN[^\\n]*\\n[\\s\\S]*?^[^\\n]*'+name+' END[^\\n]*\\n','gm');
     assert.ok((t.match(re)||[]).length<=1,name+' must appear at most once');
