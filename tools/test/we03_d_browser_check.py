@@ -67,7 +67,8 @@ LIVE = """async (speeds) => {
   const s=d.snapshot(), td=d.teardown('LIVE'), off=await wait(()=>d.snapshot().state==='OFF', 60000);
   const f=d.snapshot(); w.step=st; w.addBody=ad; w.removeBody=rm;
   return {running, preset:s.preset, fixture:s.fixtureCount, relevant:s.relevantBodyCount, maxOwned:s.stats.maxOwnedBodies, softExceeded:s.softBudget.exceeded, dupCount:s.duplicateBodyCount, ownership:s.stats.ownershipViolations,
-    errors:s.stats.errors, invalidObs:s.stats.invalidObservations, M, runs, td:td.state, off, after:{state:f.state, rafActive:f.rafActive, dBodies:w.bodies.filter(b=>b.collisionFilterGroup===65).length}};
+    errors:s.stats.errors, invalidObs:s.stats.invalidObservations, M, runs, td:td.state, off, after:{state:f.state, rafActive:f.rafActive, dBodies:w.bodies.filter(b=>b.collisionFilterGroup===65).length},
+    observer:{sweeps:f.stats.observerSweeps, meanMs:f.stats.observerMs/Math.max(1,f.stats.observerSweeps), maxMs:f.stats.observerMaxMs, worldBodies:w.bodies.length}};
 }"""
 
 @contextmanager
@@ -137,7 +138,7 @@ def main():
     check_live("TABLET_MED/120 (stress-only budget)", live120, 120)
     assert live40["preset"] == "PHONE_MED" and live120["preset"] == "TABLET_MED", (live40["preset"], live120["preset"])
     for tag, r in (("PHONE_MED/40", live40), ("TABLET_MED/120", live120)):
-        print("LIVE", tag, json.dumps({"steps": r["M"]["steps"], "midStep": r["M"]["mid"], "dAdds": r["M"]["adds"], "dRemoves": r["M"]["removes"], "relevant": r["relevant"], "maxOwned": r["maxOwned"], "softExceeded": r["softExceeded"],
+        print("LIVE", tag, json.dumps({"steps": r["M"]["steps"], "midStep": r["M"]["mid"], "dAdds": r["M"]["adds"], "dRemoves": r["M"]["removes"], "relevant": r["relevant"], "maxOwned": r["maxOwned"], "softExceeded": r["softExceeded"], "observerPerStep": r["observer"],
               "runs": [{k: x[k] for k in ("v", "touched", "misses", "calibration", "maxOwned", "maxFrameMs", "overruns", "frames")} | {"stopBeforeFace": round(x["face"] - x["maxX"], 2), "maxLatencyS": round(x["latency"]["maxS"], 4)} for x in r["runs"]]}))
     print("SMOKE:", {p: (r["state"], r["after"]) for p, r in smoke.items()}, "UNSUPPORTED:", uns["error"], "INVALID:", {q: r["error"] for q, r in invalid.items()})
     print("RESULT: PASS (WE-03D normal mode inert, invalid/Control A/unsupported fail closed, 4 presets start and tear down, live WS12 mid-step D mutations 0, WS13 duplicates/readiness misses 0, group-64 probe blocked by streamed boxes at 82/167.36 m/s; headless only)")

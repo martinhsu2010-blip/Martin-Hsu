@@ -14754,7 +14754,7 @@
                         lat: { samples: 0, maxS: 0, initialSamples: 0, initialMaxS: 0 }, prot: { CONTACT: 0, CONSTRAINT: 0, SWEPT: 0, MISSING_DATA: 0 },
                         st: { frames: 0, workMs: 0, maxFrameMs: 0, overruns: 0, preparations: 0, additions: 0, removals: 0, cancellations: 0, failures: 0, nonRetryable: 0,
                             retries: 0, exhausted: 0, staleCompletions: 0, staleCommitRejected: 0, invalidObservations: 0, readinessMisses: 0, removalBlocked: 0,
-                            ownershipViolations: 0, maxOwnedBodies: 0, maxOwnedShapes: 0, maxPrepare: 0, maxAdd: 0, maxRemove: 0, errors: 0 },
+                            ownershipViolations: 0, maxOwnedBodies: 0, maxOwnedShapes: 0, maxPrepare: 0, maxAdd: 0, maxRemove: 0, errors: 0, observerSweeps: 0, observerMs: 0, observerMaxMs: 0 },
                         perFrame: { prepare: 0, add: 0, remove: 0 },
                     };
                     if (typeof raf === 'function') {
@@ -14770,6 +14770,9 @@
                         const mark = (b, why) => { if (ss.owned.has(b)) { ss.refStep.set(b, step); ss.refWhy.set(b, why); } };
                         for (const c of cs) { if (!c || !c.bi || !c.bj) { ss.allStep = step; return; } mark(c.bi, 'CONTACT'); mark(c.bj, 'CONTACT'); }
                         for (const k of ks) { if (!k) { ss.allStep = step; return; } mark(k.bodyA, 'CONSTRAINT'); mark(k.bodyB, 'CONSTRAINT'); }
+                        const c0 = cpu(); let n = 0; // swept test at this step for bodies awaiting removal (all of them during teardown)
+                        for (const [id, b] of ss.byId) { if (ss.recs.get(id).state !== 'REMOVE_PENDING') continue; n += 1; const why = sweptAt(ss.recs.get(id).d); if (why) mark(b, why); }
+                        if (n) { const w = cpu() - c0, o = ss.st; o.observerSweeps += 1; o.observerMs += w; if (w > o.observerMaxMs) o.observerMaxMs = w; }
                     };
                     world.addEventListener('postStep', ss.onPost);
                     return frz({ accepted: true, reason: null, sessionId: s.sid });
@@ -14908,6 +14911,17 @@
                     const he = rec.d.he, pos = rec.d.pos; // swept: body AABB (centre +- boundingRadius) expanded by boundingRadius + 2 m + speed * 3/60 s
                     for (let i = 0; i < s.relB.length; i++) {
                         const r = s.relB[i], p = r.position, m = 2 * r.boundingRadius + PARAMS.GUARD_M + s.relV[i] * PARAMS.SWEEP_S;
+                        if (Math.abs(p.x - pos[0]) <= he[0] + m && Math.abs(p.y - pos[1]) <= he[1] + m && Math.abs(p.z - pos[2]) <= he[2] + m) return 'SWEPT';
+                    }
+                    return null;
+                }
+                // Read-only swept test against the world's current relevant bodies (used by the per-step observer, C-D10 / review F1).
+                function sweptAt(d) {
+                    const he = d.he, pos = d.pos;
+                    for (const r of world.bodies) {
+                        if (r.type === STATIC || s.owned.has(r)) continue;
+                        const p = r.position, v = r.velocity, sp = Math.sqrt(v.x * v.x + v.y * v.y + v.z * v.z), m = 2 * r.boundingRadius + PARAMS.GUARD_M + sp * PARAMS.SWEEP_S;
+                        if (!Number.isFinite(p.x + p.y + p.z + m)) return 'MISSING_DATA';
                         if (Math.abs(p.x - pos[0]) <= he[0] + m && Math.abs(p.y - pos[1]) <= he[1] + m && Math.abs(p.z - pos[2]) <= he[2] + m) return 'SWEPT';
                     }
                     return null;

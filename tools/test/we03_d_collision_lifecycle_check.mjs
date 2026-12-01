@@ -95,7 +95,8 @@ function staticCheck(d = dBlock) {
     // F1: exactly one listener, the read-only postStep observer, registered in start and removed at teardown
     assert.deepEqual(body.match(/\w+\.(add|remove)EventListener\([^)]*\)/g), ["world.addEventListener('postStep', ss.onPost)", "world.removeEventListener('postStep', s.onPost)"], 'D_G01_STATIC only the postStep observer listener');
     const obs = body.slice(body.indexOf('ss.onPost = () => {'), body.indexOf("world.addEventListener('postStep', ss.onPost)"));
-    assert.ok(obs.length > 0 && !/addBody|removeBody|tick\(|broadphase|\.position|\.velocity|\.state\b|\.gen\b/.test(obs), 'D_G01_STATIC observer is read-only (no world/body/lifecycle mutation)');
+    const swept = body.slice(body.indexOf('function sweptAt(d) {'), body.indexOf('function clearSteps('));
+    for (const [txt, nm] of [[obs, 'observer'], [swept, 'sweptAt']]) assert.ok(txt.length > 0 && !/addBody|removeBody|tick\(|broadphase|updateAABB|wakeUp|sleep\(|\.(position|velocity|quaternion|state|gen|body|reason|protStep)\s*=[^=]|\.(position|velocity)\.(set|copy)\(/.test(txt), `D_G01_STATIC ${nm} is read-only (no world/body/lifecycle mutation)`);
     assert.ok(!/\bslod\b|\.lod\b|getTexturesForProbe|visual_state/.test(body), 'D_G08_STATIC descriptors never read a visual LOD or state');
 }
 staticCheck();
@@ -250,7 +251,7 @@ function checkReadiness(d = dBlock) {
         assert.equal(s.stats.readinessMisses, 0, `D_G34 WS13 readiness misses 0 at ${v} m/s`);
         assert.ok(s.latency.samples > 0 && s.latency.maxS <= P.T_READY_S && s.calibration === 'CALIBRATED', `D_G34 latency <= T_ready in simulated time (${s.latency.maxS})`);
         assert.ok(s.readiness === 'READY' || s.readiness === 'NOT_READY', 'D_G34 readiness reported');
-        if (d === dBlock) report.traverse.push({ v, dt: +dt.toFixed(4), maxLatencyS: +s.latency.maxS.toFixed(4), samples: s.latency.samples, initialMaxS: +s.latency.initialMaxS.toFixed(4), maxOwned: s.stats.maxOwnedBodies, maxFrameMsNode: +s.stats.maxFrameMs.toFixed(3), stopX: +(r.maxX - r.face).toFixed(2) });
+        if (d === dBlock) report.traverse.push({ v, dt: +dt.toFixed(4), maxLatencyS: +s.latency.maxS.toFixed(4), samples: s.latency.samples, initialMaxS: +s.latency.initialMaxS.toFixed(4), maxOwned: s.stats.maxOwnedBodies, maxFrameMsNode: +s.stats.maxFrameMs.toFixed(3), observerSweeps: s.stats.observerSweeps, observerMeanMs: +(s.stats.observerMs / Math.max(1, s.stats.observerSweeps)).toFixed(4), observerMaxMs: +s.stats.observerMaxMs.toFixed(3), stopX: +(r.maxX - r.face).toFixed(2) });
     }
     // tunnelling with an already resident box, reported separately (C-D14)
     { const E = mk(st, { objs: [obj('T', 0, -9)] }); E.ctl.start({ count: 40 }); const pr = probe(E.world, -40, 1, 0); E.frame(3); pr.velocity.set(167.36, 0, 0); let mx = -Infinity; for (let i = 0; i < 60; i++) { E.frame(1, { dt: 0.05 }); mx = Math.max(mx, pr.position.x); }
@@ -339,6 +340,17 @@ function checkProtection(d = dBlock) {
             assert.ok(E.world.bodies.includes(b) && E.rec('X').reason === 'CONTACT', `D_G18_F1 substep-${sub} contact blocks removal`);
             E.frame(1); assert.equal(E.world.bodies.includes(b), sub === 2, `D_G18_F1 removal only after three clear completed steps (substep ${sub})`);
             E.frame(2); assert.ok(!E.world.bodies.includes(b), 'D_G18_F1 removed once clear');
+        }
+        for (const sub of [1, 2]) { // swept margin only in substep `sub` of a 3-substep frame; far and slow at the frame end
+            const { E, pr, b } = setupOne(st), near = -(2 * pr.boundingRadius + 3);
+            pr.position.set(-3, 1, 0); E.frame(1, { step: false }); pr.position.set(5000, 1, 0); E.frame(1); assert.equal(E.rec('X').state, 'REMOVE_PENDING', 'pending');
+            let k = 0; const mv = () => { k += 1; if (k === sub) { pr.position.set(near, 1, 0); pr.velocity.set(-60, 0, 0); } else { pr.position.set(5000, 1, 0); pr.velocity.set(0, 0, 0); } };
+            E.world.addEventListener('postStep', mv); const ev = E.world._listeners.postStep; ev.unshift(ev.pop()); // moves before D's observer reads the step
+            E.frame(1, { dt: 0.05 }); E.world.removeEventListener('postStep', mv);
+            assert.ok(pr.position.x === 5000 && pr.velocity.x === 0 && E.world.bodies.includes(b) && E.rec('X').reason === 'SWEPT', `D_G20_F1 substep-${sub} swept body blocks removal`);
+            E.frame(1); assert.equal(E.world.bodies.includes(b), sub === 2, `D_G20_F1 removal only after three clear completed steps (substep ${sub})`);
+            E.frame(2); assert.ok(!E.world.bodies.includes(b), 'D_G20_F1 removed once clear');
+            if (d === dBlock) report.observer = { sweeps: E.snap().stats.observerSweeps, meanMs: +(E.snap().stats.observerMs / Math.max(1, E.snap().stats.observerSweeps)).toFixed(4) };
         }
         const { E, pr, b } = setupOne(st); pr.position.set(-3, 1, 0); E.frame(1, { step: false }); pr.position.set(5000, 1, 0); E.frame(1);
         const fn = E.world._listeners.postStep.find((f) => f !== undefined); E.world.removeEventListener('postStep', fn); // observer blind for a step
@@ -530,7 +542,7 @@ nc('NC09 uncalibrated READY', mut(dBlock, 'L.samples > 0 && L.maxS <= T_READY &&
 nc('NC10 mutation during step (static)', mut(dBlock, "world.addEventListener('postStep', ss.onPost);", "world.addEventListener('postStep', ss.onPost); world.addEventListener('postStep', tick);"), staticCheck, /D_G01_STATIC/);
 nc('NC11 remove an active-contact body', mut(dBlock, "if (s.cRef.has(b)) return 'CONTACT';", ''), checkProtection, /D_G18/);
 nc('NC12 remove an active-constraint body', mut(mut(dBlock, "if (s.kRef.has(b)) return 'CONSTRAINT';", ''), "mark(k.bodyA, 'CONSTRAINT'); mark(k.bodyB, 'CONSTRAINT');", ''), checkProtection, /D_G19/);
-nc('NC13 ignore swept volume', mut(dBlock, "Math.abs(p.z - pos[2]) <= he[2] + m) return 'SWEPT';", "Math.abs(p.z - pos[2]) <= he[2] + m) return null;"), checkProtection, /D_G20|D_G18/);
+nc('NC13 ignore swept volume', dBlock.split("Math.abs(p.z - pos[2]) <= he[2] + m) return 'SWEPT';").join("Math.abs(p.z - pos[2]) <= he[2] + m) return null;"), checkProtection, /D_G20|D_G18/); // tick-time and per-step tests
 nc('NC14 skip final recheck', mut(mut(dBlock, 'const why = protectionOf(rec, b); // immediately before removal', 'const why = null;'), 'rec.reason = protectionOf(rec, b);', 'rec.reason = rec.clear > PARAMS.CLEAR_STEPS ? null : protectionOf(rec, b);'), checkProtection, /D_G22/);
 nc('NC15 stale generation', mut(mut(dBlock, "rec.state !== 'PREPARING' || rec.gen !== c.gen ||", "rec.state !== 'PREPARING' ||"), 'if (rec.bodyGen !== rec.gen || !rec.retained)', 'if (!rec.retained)'), checkGenerations, /D_G26|D_G24/);
 nc('NC16 stale session', mut(dBlock, 'const rec = c.sid === s.sid ? s.recs.get(c.id) : null;', 'const rec = s.recs.get(c.id);'), checkGenerations, /D_G25/);
@@ -549,7 +561,8 @@ nc('NC28 camera as collision evidence', mut(dBlock, 'for (const b of world.bodie
 nc('NC29 mutation inside step (runtime)', mut(dBlock, 's.rafId = raf(cb);\n                    }', "s.rafId = raf(cb);\n                    }\n                    world.addEventListener('postStep', tick);"), checkSafePoints, /D_G16/);
 nc('NC30 sleeping vehicle ignored', mut(dBlock, 'if (b.type === STATIC || s.owned.has(b)) continue;', 'if (b.type === STATIC || s.owned.has(b) || b.sleepState === 2) continue;'), checkRadii, /NC30/);
 nc('NC31 per-frame protection history (F1)', mut(mut(dBlock, "world.addEventListener('postStep', ss.onPost);", ''), 'if (step !== s.seenStep) { s.gapStep = step; s.seenStep = step; }', ''), checkProtection, /D_G18_F1|D_G21_F1/);
+nc('NC33 per-step swept test dropped (F1)', mut(dBlock, 'const why = sweptAt(ss.recs.get(id).d); if (why) mark(b, why);', ''), checkProtection, /D_G20_F1/);
 nc('NC32 state-only readiness (F2)', mut(dBlock, 'const isReady = (rec) => RESIDENT.includes(rec.state) && inWorld(s.byId.get(rec.id));', 'const isReady = (rec) => RESIDENT.includes(rec.state);'), checkProtection, /D_G30_F2/);
-assert.equal(NC.length, 32, 'NC01..NC30 + F1/F2 negative controls');
+assert.equal(NC.length, 33, 'NC01..NC30 + F1 (2) / F2 negative controls');
 console.log('T_READY / traversal (simulated time):', JSON.stringify(report));
 console.log(`RESULT: PASS (WE-03D D-G01..G42 Node checks in real cannon-es isolated worlds; WS12 mid-step mutations 0 over ${WS12.worlds} worlds; WS13 duplicates 0 over ${WS13.checks} frame checks; ${NC.length} negative controls (NC01..NC30 + F1/F2) fail as intended)`);
