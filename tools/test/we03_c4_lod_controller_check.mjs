@@ -290,6 +290,22 @@ function checkScheduler(src = { c3: c3Block, c4: block }) { // G23 shared limits
     E2.until((s) => E2.quiet(s) && s.lod.committedByLod[1] === 4);
     return { maxStarts: E.maxStartsPerTick, maxCommits: E.maxCommitsPerTick, maxInflight: E.maxInflight };
 }
+function checkAging(src = { c3: c3Block, c4: block }) { // G25 aging: under a steady stream of fresh upgrades an earlier downgrade starts once older than AGING_MS; aged requests start oldest first
+    const objs = [box('D', 'R05', -2, -1, 2)]; // DESKTOP_HIGH: D01 200 (downgrade 0->1 at >= 220), D12 500 (upgrade 2->1 at <= 450), entry 1080, retention 1320
+    for (let k = 0; k < 60; k++) objs.push(box(`U_${String(k).padStart(2, '0')}`, 'R05', 500 + 25 * k, -1, 2));
+    const st = loadStack(src), E = makeEnv(st, { c2: fake(st.c2Api, objs), preset: 'DESKTOP_HIGH', delay: (id, a, sid, rep) => (rep ? 800 : 0) });
+    E.start(40); E.until((s) => E.quiet(s) && E.lodOf.get('D') === 0 && s.byState.ACTIVE === 25); E.tick(60, 16);
+    const T0 = E.T, n0 = E.reps.length;
+    // 25 m per 100 ms tick (250 m/s: the tracker resets, so dUp = current distance and request times are exact): U_k requests 2->1 at step k + 2, D requests 0->1 at step 9;
+    // one fresh upgrade per tick against a replacement throughput of 4 in flight / 800 ms, so upgrades are always queued and only aging can start D
+    for (let n = 1; n <= 52; n++) { E.pos = { x: 25 * n, z: 0 }; E.tick(1, 100); }
+    const reqT = (r) => (r.id === 'D' ? (r.lod === 1 ? T0 + 900 : null) : (r.lod === 1 && r.cur === 2 ? T0 + 100 * (Number(r.id.slice(2)) + 2) : null));
+    const starts = E.reps.slice(n0), d = starts.find((r) => r.id === 'D');
+    assert.ok(d && d.T >= T0 + 900 + 1000 && starts.some((r) => r.id !== 'D' && reqT(r) !== null && reqT(r) < d.T && r.T > d.T), `C4_G25_AGING downgrade start=${d ? d.T - T0 : 'never'}`); // upgrades were still queued when D started
+    const aged = starts.filter((r) => reqT(r) !== null && r.T - reqT(r) >= 1000);
+    assert.ok(aged.length >= 10 && aged.every((r, i) => i === 0 || reqT(aged[i - 1]) <= reqT(r)), `C4_G25_AGING oldest first ${aged.map((r) => r.id).join()}`);
+    return { downgradeWaitMs: d.T - (T0 + 900), agedStarts: aged.length };
+}
 function checkCyclesAndTeardown(src = { c3: c3Block, c4: block }, n = 100) { // G28/WS11, G29, G30, G27 monotonic clock + TRANSIENT, G15 count of real replacements
     const st = loadStack(src), E = makeEnv(st);
     E.start(40);
@@ -386,6 +402,7 @@ function checkNegativeControls() {
         ['NC23', 'C4_G14_LOD2_FIRST', () => checkStagedAndOscillation(p3([['const lod = s.pol ? 2 : s.lod;', 'const lod = s.pol ? 1 : s.lod;']]))],
         ['NC24', 'C4_G15_WS06_NO_BLANK', () => checkFailures(p3([['s.rep.delete(c.id); e.repExh = c.lod;', 's.rep.delete(c.id); s.group.remove(e.mesh); e.repExh = c.lod;']]))],
         ['NC26', 'C4_G05_FIXED_MODE_UNCHANGED', () => checkFixedModeUnchanged(p3([['s.R = PARAMS;', 's.R = frz({ ...PARAMS, ENTER_M: 640 });']]))],
+        ['NC27', 'C4_G25_AGING', () => checkAging(p3([['(aged(b) - aged(a)) || (aged(a) ? a.at - b.at : b.up - a.up)', '(b.up - a.up)']]))],
     ];
     for (const [id, tag, fn] of cases) {
         let caught = null; try { fn(); } catch (err) { caught = err; }
@@ -405,11 +422,12 @@ checkRadii();
 const stale = checkStale();
 const fails = checkFailures();
 const sched = checkScheduler();
+const aging = checkAging();
 const cyc = checkCyclesAndTeardown();
 const rp = checkReplays();
 console.log('WS07:', JSON.stringify({ policy: pol, controllerCommitsDuring100Oscillations: osc }));
 console.log('WS05:', JSON.stringify(stale), 'G21/G22 replacement starts per code:', JSON.stringify(fails));
-console.log('G23:', JSON.stringify(sched), 'WS11/WS06:', JSON.stringify(cyc));
+console.log('G23:', JSON.stringify(sched), 'G25 aging:', JSON.stringify(aging), 'WS11/WS06:', JSON.stringify(cyc));
 console.log('REPLAYS:', JSON.stringify(rp));
 checkNegativeControls();
-console.log('RESULT: PASS (WE-03C4 C4-G01..G36 without G13 node scope, WS05 stale>=100 no stale commit, WS06 probe 0 blank/duplicate, WS07 0 unintended switches, WS11 100 cycles no growth, NC01-NC26 without NC25 all RED)');
+console.log('RESULT: PASS (WE-03C4 C4-G01..G36 without G13 node scope, WS05 stale>=100 no stale commit, WS06 probe 0 blank/duplicate, WS07 0 unintended switches, WS11 100 cycles no growth, G25 aging, NC01-NC27 without NC25 all RED)');
