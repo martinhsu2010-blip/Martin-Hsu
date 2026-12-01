@@ -353,3 +353,6 @@ D-092 | 2026-11-30 | recorded | Lock maintenance: `WE03C3-VISUAL-LIFECYCLE` auth
 
 ## D-093 T-018C3 merged and released (CACHE vh-2026-12-01-01)
 D-093 | 2026-12-01 | agreed | Martin ("合併", 2026-12-01 08:10, covering #189 and the release PR as Claude stated beforehand): PR #189 (Claude-impl, head 39bfd6d) merged after Codex APPROVED and Claude-review APPROVED the same SHA. Round 1 (3f2720d) was CHANGES REQUESTED for R1 (completion drain outside the frame budget) and R2 (non-retryable C1 errors retried); fixed with NC28/NC29. Release PR: `.github/workflows/we03-c3.yml` (the C3 file allowlist now pins the diff BASE..d59ec80, the merge of #189, so later PRs may touch other files), CACHE `vh-2026-11-30-04` -> `vh-2026-12-01-01`, review `specs/T-018C3-review-pr189-v1.0.md` with the headless Control A vs streamed comparison. Class A (D-087): T-018C3 becomes Done on Martin's "驗收"; the device run is information only.
+
+## D-094 T-018C3 accepted
+D-094 | 2026-12-01 | agreed | Martin ("驗收", 2026-12-01 08:37) accepted T-018C3 on CACHE vh-2026-12-01-01 (release PR #190, main 79c61db). Class A (D-087): the device run of `?we03stream=120&we03slod=2&we03sreplay=S1_B1_border_sweep&fps=1` is information only and was not required. T-018C3 Done; T-018C4 is registered only when its own spec is approved.
