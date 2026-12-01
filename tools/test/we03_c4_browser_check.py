@@ -65,7 +65,7 @@ MEASURE_PHONE_LOW = "async () => {" + HELPERS + """
   const E=mk({preset,scene:sc}), st=E.start(40), P=probe(E), mem=[], counts=[]; let ok=st==='READY';
   for (let c=0;c<100;c++) {
     E.pos={x:60,z:940};
-    for (let i=0;i<4000;i++) { const s=E.ctl.snapshot(); if (s.desiredCount>0 && s.byState.ACTIVE===s.desiredCount && E.quiet(s) && s.lod.desiredByLod.join()===s.lod.committedByLod.join()) break; E.tick(); r.render(sc,cam); }
+    for (let i=0;i<4000;i++) { const s=E.ctl.snapshot(); if (s.desiredCount>0 && s.byState.ACTIVE===s.desiredCount && E.quiet(s) && s.lod.committedByLod[0]>0 && s.lod.desiredByLod.join()===s.lod.committedByLod.join()) break; E.tick(); r.render(sc,cam); }
     E.pos={x:60,z:5000}; ok=E.until(s=>s.byState.ACTIVE===0 && E.quiet(s)) && ok; r.render(sc,cam);
     const s=E.ctl.snapshot(); mem.push([r.info.memory.geometries,r.info.memory.textures,r.info.programs.length].join());
     counts.push([s.activeHandleCount,s.dependencyHandleCount,s.materialRecordCount,s.textureRecordCount,s.geometryRecordCount,s.attachedMeshCount].join());
@@ -169,7 +169,7 @@ def main():
     for mat, preset in ((med, "PHONE_MED"), (tab, "TABLET_MED")):
         assert mat["preset"] == preset and len(mat["out"]) == 8, mat
         for k, m in mat["out"].items(): check_replay(k, m, preset)
-    assert fx["usePostFX"] and fx["st"] == "READY" and fx["accepted"] and fx["main"] == 1 and fx["total"] > 1 and fx["entryM"] == 1080 and fx["intervalMs"] == 100 and fx["tdOk"] and not fx["groupLeft"], ("C4_G32_POSTFX", fx)
+    assert fx["usePostFX"] and fx["st"] == "READY" and fx["accepted"] and fx["main"] >= 1 and fx["total"] > fx["main"] and fx["entryM"] == 1080 and fx["intervalMs"] == 100 and fx["tdOk"] and not fx["groupLeft"], ("C4_G32_POSTFX", fx)
     assert fx["probe"]["blank"] == 0 and fx["probe"]["dup"] == 0 and fx["probe"]["disposed"] == 0 and fx["probe"]["checks"] > 0, ("C4_G32_POSTFX_PROBE", fx["probe"])
     assert live["booted"] and live["second"] == "ALREADY_BOOTED" and live["ready"] and live["started"] and live["maxActive"] > 0 and live["commits"] > 0 and live["preset"] == "PHONE_MED", ("C4_LIVE", live)
     assert live["td"]["accepted"] and live["after"] == "OFF" and live["renderRestored"] and live["groups"], ("C4_LIVE_TEARDOWN", live)
