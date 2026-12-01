@@ -118,7 +118,31 @@ def run(pw, exe, host, preset, query, script, arg=None, freeze=True):
             if attempt == 2 or "Page crashed" not in str(exc): raise
             time.sleep(0.5)
 
+def live_verdict(lv, on_ci):
+    """D-101: readiness (ready, started) is always asserted; only the live-progress assertions (maxActive, REPLAY source) may be INCONCLUSIVE,
+    and only on GitHub Actions after both attempts were INTERRUPTED. Returns "PASS" or "INCONCLUSIVE"; raises AssertionError otherwise."""
+    assert lv["ready"] and lv["started"], ("E1_LIVE_S1_READINESS", lv)
+    progress = lv["maxActive"] > 0 and "REPLAY" in lv["sources"]
+    if on_ci and lv["attempts"] == 2 and lv["interruption"] == "INTERRUPTED" and not progress: return "INCONCLUSIVE"
+    assert progress, ("E1_LIVE_S1", lv)
+    return "PASS"
+
+def self_test():  # decision-function controls (no browser): readiness stays mandatory even when the progress assertions are INCONCLUSIVE
+    ok = dict(ready=True, started=True, attempts=2, interruption="INTERRUPTED", maxActive=0, sources=["PLAYER"])
+    assert live_verdict(ok, True) == "INCONCLUSIVE", "INCONCLUSIVE needs CI + two interrupted attempts + no progress"
+    for bad in (dict(ok, ready=False), dict(ok, started=False)):
+        for ci in (True, False):
+            try: live_verdict(bad, ci)
+            except AssertionError: continue
+            raise SystemExit(f"self-test: INCONCLUSIVE skipped a readiness assertion ({bad}, ci={ci})")
+    for lv, ci in ((ok, False), (dict(ok, attempts=1), True), (dict(ok, interruption=None), True)):  # local run / one attempt / not interrupted: progress is asserted
+        try: live_verdict(lv, ci)
+        except AssertionError: continue
+        raise SystemExit(f"self-test: missing progress accepted ({lv}, ci={ci})")
+    assert live_verdict(dict(ok, maxActive=3, sources=["PLAYER", "REPLAY"]), False) == "PASS"
+
 def main():
+    self_test()
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--chromium", default=os.getenv("CHROME_BIN"))
     args = ap.parse_args()
@@ -148,9 +172,8 @@ def main():
         assert r["td"] in ("OFF", "TEARDOWN_PENDING") and r["off"] and r["after"] == {"state": "OFF", "rafActive": False, "dBodies": 0, "groups": False}, ("E1_G40_TEARDOWN", p, r)
     # visual evidence (C-E12): live S1 progress follows D-101; accelerated S2/S6 and teardown always asserted
     lv = visual["live"]
-    inconclusive = os.environ.get("GITHUB_ACTIONS") == "true" and lv["attempts"] == 2 and lv["interruption"] == "INTERRUPTED" and not (lv["maxActive"] > 0 and "REPLAY" in lv["sources"])  # D-101: CI only, both attempts interrupted
-    if inconclusive: print("LIVE: INCONCLUSIVE on this CI runner (replay interrupted on both attempts); progress assertions skipped, cleanup still asserted; Claude-review runs this step locally (D-101)")
-    else: assert lv["ready"] and lv["started"] and lv["maxActive"] > 0 and "REPLAY" in lv["sources"], ("E1_LIVE_S1", lv)
+    inconclusive = live_verdict(lv, os.environ.get("GITHUB_ACTIONS") == "true") == "INCONCLUSIVE"  # D-101: readiness always asserted
+    if inconclusive: print("LIVE: INCONCLUSIVE on this CI runner (replay interrupted on both attempts); progress assertions skipped, readiness and cleanup still asserted; Claude-review runs this step locally (D-101)")
     for name, a in visual["acc"].items():
         assert a["accepted"] and a["maxActive"] > 0 and a["c3State"] == "READY" and a["invariantErrors"] == 0, ("E1_VISUAL_ACCEL", name, a)
     assert visual["preset"] == "PHONE_MED" and visual["off"] and not visual["groups"] and visual["stats"]["errors"] == 0, ("E1_VISUAL_TEARDOWN", visual)
