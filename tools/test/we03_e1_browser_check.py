@@ -140,7 +140,7 @@ def main():
     for p, r in smoke.items():
         assert r["ready"] and r["state"] == "RUNNING" and r["preset"] == p and r["target"] == (4 if p == "DESKTOP_HIGH" else 2), ("E1_G03_PRESET", p, r)
         assert r["frames"] >= 2 and r["dTicks"] == r["frames"] == r["c3Ticks"] == r["c3Frames"] == r["dFrames"], ("E1_G20_EPOCH", p, r)
-        assert r["rafCalls"] <= 2 * r["frames"] + 4, ("E1_G22_NO_SUBSYSTEM_LOOP", p, r)
+        assert r["rafCalls"] <= 3 * r["frames"] + 4, ("E1_G22_NO_SUBSYSTEM_LOOP", p, r)  # per frame: E1, the game loop and this test's own wait; a C3/D loop would add 2
         assert r["c3Boot"] == "OFF" and r["dBoot"] == "OFF" and not r["c4Booted"], ("E1_G04_SINGLE", p, r)
         assert r["td"] in ("OFF", "TEARDOWN_PENDING") and r["off"] and r["after"] == {"state": "OFF", "rafActive": False, "dBodies": 0, "groups": False}, ("E1_G40_TEARDOWN", p, r)
     # visual evidence (C-E12): live S1 progress follows D-101; accelerated S2/S6 and teardown always asserted
