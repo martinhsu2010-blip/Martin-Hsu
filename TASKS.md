@@ -19,7 +19,7 @@ Priority: P1
 Base commit: full main SHA in Claude-review's handoff (after the lock PR)
 Spec: `specs/T-018C3-spec-v1.1.md` + `specs/T-018C3-g0-review-v1.0.md` (C3-C1..C3-C15) + `specs/T-018C3-draft-v1.0-chatgpt.md`
 Scope: `index.html` section `WE03C3-VISUAL-LIFECYCLE` only (<= 550 lines), `tools/test/we03_c3_visual_lifecycle_check.mjs`, `tools/test/we03_c3_browser_check.py` (<= 1,000 combined). Class A (D-087).
-Status: Merged and released, waiting for Martin's "驗收". PR #189 (Claude-impl, head 39bfd6d) merged 2026-12-01 after Codex APPROVED and Claude-review APPROVED the same SHA (round 1 3f2720d: R1 completion budget, R2 non-retryable errors); review `specs/T-018C3-review-pr189-v1.0.md`; CACHE `vh-2026-12-01-01`, `we03-c3.yml` (D-093). Device run information only (D-087).
+Status: Done. Accepted by Martin 2026-12-01 08:37 ("驗收", D-094) after release PR #190 (main 79c61db, CACHE `vh-2026-12-01-01`, `we03-c3.yml` green). PR #189 (Claude-impl, head 39bfd6d; Codex + Claude-review APPROVED); review `specs/T-018C3-review-pr189-v1.0.md`. Class A: no device evidence required (D-087).
 
 ### T-018C2b1 Replay interruption fix (C2b hotfix; MEDIUM risk, TINY volume) (Registered 2026-11-30, D-089; approved by Martin 2026-11-30 22:08)
 Owner: Claude
@@ -92,7 +92,7 @@ Priority: P1
 Base commit: Engineering BASE `e8d5250fce0ea5f07f68840481cb95d2eca803fb` (game source equals Audit BASE `84319439243b51aa8d119e33eb62a0637feea887`; CACHE `vh-2026-11-27-02`); each subtask records its own baseline SHA.
 Spec: `specs/WE-03-series-spec-v1.0.md` (entry point, Claude conditions B1, B2, B4, B5, B6 and N1-N11 win) + ChatGPT draft `specs/WE-03-draft-v1.0-chatgpt.md` + `specs/WE-03-g0-review-v1.0.md`
 Scope: series constraints and subtask sequence only. No game file, `sw.js`, CACHE, `vh_save`, WE-01/WE-02 artifact or verdict is touched or authorized; WE-04..WE-09 not authorized; draft section 22 budgets stay provisional until T-018A1 is accepted and Martin confirms revised budgets.
-Status: Registered; T-018A1 is Done (D-067); T-018A2 is Done (D-074; one device cell, eight PENDING_EVIDENCE). T-018B is Done (D-077). T-018C1 is Done (D-080). T-018C2 is split; T-018C2a is Done (D-085) and T-018C2b is Done (D-091). T-018C3 is merged and released (D-093). Every other subtask, starting with T-018C4, is registered only when its own spec is approved by Martin. Budget governance (plan C) adopted by D-068; no numeric budget approved.
+Status: Registered; T-018A1 is Done (D-067); T-018A2 is Done (D-074; one device cell, eight PENDING_EVIDENCE). T-018B is Done (D-077). T-018C1 is Done (D-080). T-018C2 is split; T-018C2a is Done (D-085) and T-018C2b is Done (D-091). T-018C3 is Done (D-094). Every other subtask, starting with T-018C4, is registered only when its own spec is approved by Martin. Budget governance (plan C) adopted by D-068; no numeric budget approved.
 
 ### T-018A1 WE-03A Performance Baseline and Architecture Calibration (read-only measurement tooling and reports; LOW risk, LARGE volume) (Registered 2026-11-28, D-065; approved by Martin 2026-11-28 21:20; pre-start gates PASS)
 Owner: Claude
