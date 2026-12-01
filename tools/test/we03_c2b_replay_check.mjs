@@ -71,7 +71,7 @@ function checkStaticAndNormal(c2bSrc = block) {
     assert.equal(html.split(BEGIN).length - 1, 1, 'WE03C2B BEGIN once');
     assert.equal(html.split(END).length - 1, 1, 'WE03C2B END once');
     assert.equal(html.indexOf(BEGIN), html.indexOf(C2A_END) + C2A_END.length + 1, 'WE03C2B must follow WE03C2 END');
-    const before = execFileSync('git', ['show', BASE + ':index.html'], { cwd: root, encoding: 'utf8', maxBuffer: 4e6 }), AUTHORIZED = ['WE03C3-VISUAL-LIFECYCLE', 'WE03C4-LOD-CONTROLLER'];
+    const before = execFileSync('git', ['show', BASE + ':index.html'], { cwd: root, encoding: 'utf8', maxBuffer: 4e6 }), AUTHORIZED = ['WE03C3-VISUAL-LIFECYCLE', 'WE03C4-LOD-CONTROLLER', 'WE03D-COLLISION-LIFECYCLE'];
     const strip = (t, name) => { const re = new RegExp('^[^\\n]*' + name + ' BEGIN[^\\n]*\\n[\\s\\S]*?^[^\\n]*' + name + ' END[^\\n]*\\n', 'gm'); assert.ok((t.match(re) || []).length <= 1, name + ' at most once'); return t.replace(re, ''); };
     const outsideWith = (h, auth) => auth.reduce(strip, strip(h, 'WE03C2B-REPLAY'));
     assert.equal(outsideWith(html, AUTHORIZED), before, 'Only WE03C2B-REPLAY may differ from BASE');
