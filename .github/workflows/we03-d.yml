@@ -1,0 +1,24 @@
+name: WE-03D collision lifecycle (T-018D)
+on:
+  pull_request:
+    paths:
+      - 'index.html'
+      - 'tools/test/we03_d_*'
+      - 'tools/test/we03_frozen_sections_check.mjs'
+      - '.github/workflows/we03-d.yml'
+permissions:
+  contents: read
+jobs:
+  d:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - run: python3 -m pip install playwright==1.55.0
+      - name: Accepted WE-03 sections frozen (D-099)
+        run: node tools/test/we03_frozen_sections_check.mjs
+      - name: Collision lifecycle tests in real cannon-es (D-G01..G42, F1/F2, NC01..NC34)
+        run: node tools/test/we03_d_collision_lifecycle_check.mjs
+      - name: Browser check (normal inert, fail-closed, presets, live safe point, probe blocking)
+        run: python3 tools/test/we03_d_browser_check.py
