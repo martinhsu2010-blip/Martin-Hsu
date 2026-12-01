@@ -104,7 +104,7 @@ staticCheck();
 function outsideCheck(h = html) { // D-G41: nothing outside the D section changes; D directly after C4 END; A2..C4 frozen
     const before = execFileSync('git', ['show', BASE + ':index.html'], { cwd: root, encoding: 'utf8', maxBuffer: 4e6 });
     const strip = (t, name) => { const re = new RegExp('^[^\\n]*' + name + ' BEGIN[^\\n]*\\n[\\s\\S]*?^[^\\n]*' + name + ' END[^\\n]*\\n', 'gm'); assert.ok((t.match(re) || []).length <= 1, 'D_G41 ' + name + ' at most once'); return t.replace(re, ''); };
-    assert.equal(strip(h, 'WE03D-COLLISION-LIFECYCLE'), before, 'D_G41_OUTSIDE only the D section may differ from BASE');
+    assert.equal(strip(strip(strip(h, 'WE03E1-PREDICTIVE-SCHEDULER'), 'WE03D-COLLISION-LIFECYCLE'), 'WE03C3-VISUAL-LIFECYCLE'), strip(before, 'WE03C3-VISUAL-LIFECYCLE'), 'D_G41_OUTSIDE only the D section may differ from BASE'); // later: E1 section and bounded C3 edits (Claude, D-102)
     const c4End = '        // === WE03C4-LOD-CONTROLLER END ===\n';
     assert.equal(h.indexOf('        // === WE03D-COLLISION-LIFECYCLE BEGIN ==='), h.indexOf(c4End) + c4End.length, 'D_G41_OUTSIDE D directly after C4 END');
 }
@@ -566,7 +566,7 @@ nc('NC22 READY with missing bodies', mut(dBlock, "(missing ? 'NOT_READY' : 'READ
 nc('NC23 delayed collider not detected', mut(dBlock, 'rec.missed = true; s.st.readinessMisses += 1;', 'rec.missed = true;'), checkReadiness, /D_G36/);
 nc('NC24 forced teardown', mut(mut(dBlock, 'if (why) { rec.reason = why;', 'if (why && !s.closing) { rec.reason = why;'), '.filter((r) => r.clear > PARAMS.CLEAR_STEPS)', '.filter((r) => s.closing || r.clear > PARAMS.CLEAR_STEPS)'), checkTeardown, /D_G37/);
 nc('NC25 leak across sessions', mut(dBlock, 'if (!s.owned.size) finishTeardown();\n                    return', 's.owned.clear(); s.byId.clear(); finishTeardown();\n                    return'), checkTeardown, /D_G38|D_G37|cycle/);
-nc('NC26 frozen visual section', null, () => outsideCheck(html.replace('MAX_ACTIVATIONS: 2', 'MAX_ACTIVATIONS: 3')), /D_G41_OUTSIDE/);
+nc('NC26 frozen visual section', null, () => outsideCheck(html.replace('COOLDOWN_MS: 500', 'COOLDOWN_MS: 400')), /D_G41_OUTSIDE/); // C4 (strictly frozen); C3 edits are bounded by the frozen-sections check since D-102
 nc('NC27 production collision behaviour', mut(dBlock, 'if (b.type === STATIC || s.owned.has(b)) continue;', 'if (b.type === STATIC || s.owned.has(b)) continue; b.collisionFilterMask = 1;'), checkIndependence, /D_G40/);
 nc('NC28 camera as collision evidence', mut(dBlock, 'for (const b of world.bodies) {\n                        if (b.type', "for (const b of [...world.bodies, ...(window.__VH && window.__VH.camera ? [{ type: 1, position: window.__VH.camera.position, velocity: { x: 0, y: 0, z: 0 }, boundingRadius: 1 }] : [])]) {\n                        if (b.type"), checkIndependence, /NC28/);
 nc('NC29 mutation inside step (runtime)', mut(dBlock, 's.rafId = raf(cb);\n                    }', "s.rafId = raf(cb);\n                    }\n                    world.addEventListener('postStep', tick);"), checkSafePoints, /D_G16/);
