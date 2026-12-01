@@ -1,5 +1,6 @@
 
 
+2026-12-01: T-018C4 G0 approved (D-095): Claude-impl, class A, 4 presets run / 7 fail closed, projected size deferred, 450/1000 lines. Lock PR authorizes C4 and freezes C3 in bounded-edit mode.
 2026-12-01: T-018C3 accepted ("驗收", D-094). Next: T-018C4 is registered only when its spec is approved.
 2026-12-01: T-018C3 merged (#189, Claude-impl, head 39bfd6d; Codex + Claude-review APPROVED after R1/R2 fix) and released: CACHE vh-2026-12-01-01, we03-c3.yml CI (D-093). Waiting for Martin's 驗收.
 2026-11-30: T-018C3 G0 approved (D-092): Claude-impl, class A (no game-loop hook), C1 notes closed, 550/1000 lines. Lock PR adds C3 to all locks and freezes accepted sections.
