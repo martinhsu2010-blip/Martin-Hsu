@@ -243,8 +243,27 @@ function checkStale(src = { c3: c3Block, c4: block }) { // G17/WS05, G18, G19, e
     E2.delay = (id, a, sid, rep) => (rep ? (sid === 2 ? 800 : 1600) : 0);
     E2.start(40); E2.tick(30, 20); const t1 = E2.T, oldReps = E2.reps.filter((r) => r.sid === 2).length; E2.ctl.teardown(); E2.lodOf.clear();
     E2.start(40); E2.until((s) => E2.lodOf.get('Q') === 0 && E2.quiet(s));
-    assert.ok(oldReps >= 1 && E2.changes.filter((c) => c.id === 'Q')[0].T >= t1 + 1600 && E2.ctl.snapshot().lod.stats.staleCompletions >= 1 && E2.ctl.snapshot().lifetime.sessions === 3, 'C4_G19_SESSION_RESTART');
+    assert.ok(oldReps >= 1 && E2.changes.filter((c) => c.id === 'Q')[0].T >= t1 + 1600 && E2.ctl.snapshot().lifetime.staleRepCompletions >= 1 && E2.ctl.snapshot().lifetime.sessions === 3, 'C4_G19_SESSION_RESTART');
     return { stale: ls.staleCompletions, superseded: ls.superseded, commits: ls.commits };
+}
+function checkCrossSession(src = { c3: c3Block, c4: block }) { // P1: replacement completions of a torn-down auto session in a later fixed (and auto) session
+    const out = {};
+    for (const next of [2, 'auto']) {
+        const st = loadStack(src), E = makeEnv(st, { delay: (id, a, sid, rep) => (rep ? 1500 : 0) });
+        E.start(40); E.pos = { x: 60, z: 940 }; E.until((s) => s.lod.pending.LOADING >= 1);
+        const loading = E.ctl.snapshot().lod.pending.LOADING, oldReg = E.ctl.inspect().assetReg, td = E.ctl.teardown('SWITCH');
+        assert.ok(td.accepted && td.outstandingHandleCount === 0 && oldReg.snapshot().closed, 'C4_P1_CROSS_SESSION teardown');
+        E.lodOf.clear(); E.changes.length = 0; const n0 = E.reps.length, t1 = E.T;
+        E.start(40, next); E.tick(250, 16); // the old completions fall due (+1,500 ms) inside the new session
+        const s = E.ctl.snapshot(), newReps = E.reps.slice(n0);
+        assert.ok(s.state === 'READY' && s.lastError === null && s.lifetime.staleRepCompletions === loading && s.stats.invariantErrors === 0, `C4_P1_CROSS_SESSION ${next} ${s.state} ${s.lastError} ${s.lifetime.staleRepCompletions}/${loading}`);
+        assert.ok(next === 2 ? (s.lod === undefined && E.changes.length === 0 && newReps.length === 0) : E.changes.every((c) => newReps.some((r) => r.id === c.id && r.lod === c.to && c.T >= r.T + 1500)), `C4_P1_CROSS_SESSION nothing committed ${next}`);
+        E.pos = { x: 60, z: 5000 }; E.until((x) => x.byState.ACTIVE === 0 && x.inflightCount === 0 && (!x.lod || E.quiet(x)));
+        const s2 = E.ctl.snapshot(), td2 = E.ctl.teardown('END');
+        assert.ok([s2.activeHandleCount, s2.dependencyHandleCount, s2.geometryRecordCount].join() === '12,8,0' && td2.accepted && td2.outstandingHandleCount === 0 && t1 < E.T, `C4_P1_CROSS_SESSION no leak ${next}`);
+        out[next] = { staleRepCompletions: s.lifetime.staleRepCompletions };
+    }
+    return out;
 }
 function checkFailures(src = { c3: c3Block, c4: block }) { // G20, G21, G22 (replacement failures keep the old LOD)
     const NON_RETRYABLE = ['INVALID_DESCRIPTOR', 'DESCRIPTOR_CONFLICT', 'INVALID_KEY', 'INVALID_DEPS', 'TYPE_MISMATCH', 'OWNERSHIP_REJECTED', 'FOREIGN', 'EXTERNAL_DISPOSE_REJECTED', 'DISPOSE_FAILED', 'DISPOSE_FAILED_KEY', 'DISPOSE_FAILED_RECORDS'];
@@ -386,7 +405,7 @@ function checkNegativeControls() {
         ['NC07', 'C4_G15_WS06_NO_BLANK', () => checkStagedAndOscillation(p3([["r.state = 'LOADING'; s.lodSt.starts += 1;", "r.state = 'LOADING'; s.lodSt.starts += 1; s.group.remove(e.mesh);"], ['e.mesh.geometry = c.geom;', 's.group.add(e.mesh); e.mesh.geometry = c.geom;']]))],
         ['NC08', 'C4_G16_NO_DUPLICATE', () => checkStagedAndOscillation(p3([['e.mesh.geometry = c.geom;', 'const dupl = e.mesh.clone(); s.group.add(dupl); e.mesh.geometry = c.geom;']]))],
         ['NC09', 'C4_G17_NO_STALE_COMMIT', () => checkStale(p3([['!r || r.gen !== c.gen || r.gen !== e.repGen || r.lod !== c.lod', '!r || r.lod !== c.lod']]))],
-        ['NC10', 'C4_G27_NO_PREMATURE_DISPOSAL', () => checkStale(p3([['const e = c.sid === s.sid ? s.live.get(c.id) : null,', 'const e = s.live.get(c.id),'], ['if (!e || !e.active || !c || c.released || c.sid !== s.sid || !rec ||', 'if (!e || !e.active || !c || !rec ||']]))], // all three session guards removed
+        ['NC10', 'C4_G27_NO_PREMATURE_DISPOSAL', () => checkStale(p3([['if (c.sid !== s.sid || !s.pol) {', 'if (!s.pol) {'], ['if (!e || !e.active || !c || c.released || c.sid !== s.sid || !rec ||', 'if (!e || !e.active || !c || !rec ||']]))], // all three session guards removed
         ['NC11', 'C4_G18_EVICT_REENTER', () => checkStale(p3([['if (!e || !e.active || e.token !== c.token || !r ||', 'if (!e || !e.active || !r ||']]))],
         ['NC12', 'C4_G27_NO_PREMATURE_DISPOSAL', () => checkStagedAndOscillation(p3([['if (!e.reg.release(old).accepted) e.releaseErrors += 1;', 'if (!e.reg.release(e.handles[0]).accepted) e.releaseErrors += 1;']]))],
         ['NC13', 'C4_G26_SHARED_TEXTURES', () => checkStagedAndOscillation(p3([["cand.handles.push(g.handle); cand.geom = g.resource;", "cand.handles.push(g.handle); cand.geom = g.resource; const pr0 = s.protoRes[s.items.get(id).proto]; cand.handles.unshift(s.assetReg.acquire({ key: `TEXTURE:${NS}/${pr0.lods[2].gDesc.proto}-atlas-lod${r.lod}@${REV}`, type: 'TEXTURE', descriptor: { width: 1, height: 1, format: three.RGBAFormat, type: three.UnsignedByteType, colorSpace: three.NoColorSpace, wrapS: three.RepeatWrapping, wrapT: three.RepeatWrapping, magFilter: three.LinearFilter, minFilter: three.LinearFilter, generateMipmaps: false, flipY: false }, cachePolicy: CACHE_POLICY, factory: (m) => Object.assign(m.texture('DataTexture', new Uint8Array(4), 1, 1, three.RGBAFormat, three.UnsignedByteType), { colorSpace: three.NoColorSpace, wrapS: three.RepeatWrapping, wrapT: three.RepeatWrapping, magFilter: three.LinearFilter, minFilter: three.LinearFilter, generateMipmaps: false, flipY: false }) }).handle);"]]))],
@@ -403,6 +422,7 @@ function checkNegativeControls() {
         ['NC24', 'C4_G15_WS06_NO_BLANK', () => checkFailures(p3([['s.rep.delete(c.id); e.repExh = c.lod;', 's.rep.delete(c.id); s.group.remove(e.mesh); e.repExh = c.lod;']]))],
         ['NC26', 'C4_G05_FIXED_MODE_UNCHANGED', () => checkFixedModeUnchanged(p3([['s.R = PARAMS;', 's.R = frz({ ...PARAMS, ENTER_M: 640 });']]))],
         ['NC27', 'C4_G25_AGING', () => checkAging(p3([['(aged(b) - aged(a)) || (aged(a) ? a.at - b.at : b.up - a.up)', '(b.up - a.up)']]))],
+        ['NC28', 'C4_P1_CROSS_SESSION', () => checkCrossSession(p3([['life.staleRepCompletions = (life.staleRepCompletions || 0) + 1; releaseEntry(c.entry); return;', 's.lodSt.staleCompletions += 1; releaseEntry(c.entry); return;']]))],
     ];
     for (const [id, tag, fn] of cases) {
         let caught = null; try { fn(); } catch (err) { caught = err; }
@@ -421,13 +441,14 @@ const osc = checkStagedAndOscillation();
 checkRadii();
 const stale = checkStale();
 const fails = checkFailures();
+const cross = checkCrossSession();
 const sched = checkScheduler();
 const aging = checkAging();
 const cyc = checkCyclesAndTeardown();
 const rp = checkReplays();
 console.log('WS07:', JSON.stringify({ policy: pol, controllerCommitsDuring100Oscillations: osc }));
-console.log('WS05:', JSON.stringify(stale), 'G21/G22 replacement starts per code:', JSON.stringify(fails));
+console.log('WS05:', JSON.stringify(stale), 'P1 cross-session:', JSON.stringify(cross), 'G21/G22 replacement starts per code:', JSON.stringify(fails));
 console.log('G23:', JSON.stringify(sched), 'G25 aging:', JSON.stringify(aging), 'WS11/WS06:', JSON.stringify(cyc));
 console.log('REPLAYS:', JSON.stringify(rp));
 checkNegativeControls();
-console.log('RESULT: PASS (WE-03C4 C4-G01..G36 without G13 node scope, WS05 stale>=100 no stale commit, WS06 probe 0 blank/duplicate, WS07 0 unintended switches, WS11 100 cycles no growth, G25 aging, NC01-NC27 without NC25 all RED)');
+console.log('RESULT: PASS (WE-03C4 C4-G01..G36 without G13 node scope, WS05 stale>=100 no stale commit, WS06 probe 0 blank/duplicate, WS07 0 unintended switches, WS11 100 cycles no growth, G25 aging, P1 cross-session completions, NC01-NC28 without NC25 all RED)');

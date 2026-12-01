@@ -14408,7 +14408,10 @@
                     queue.push({ rep: true, sid: s.sid, id, token: e.token, gen: r.gen, lod: r.lod, entry: cand, err, errCode, due: t + (Number.isFinite(delay) && delay > 0 ? delay : 0), seq });
                 }
                 function completeRep(c, t) {
-                    const e = c.sid === s.sid ? s.live.get(c.id) : null, r = e ? s.rep.get(c.id) : null;
+                    if (c.sid !== s.sid || !s.pol) { // another (auto or fixed) session's candidate: release only its own handle, count it on the controller
+                        life.staleRepCompletions = (life.staleRepCompletions || 0) + 1; releaseEntry(c.entry); return; // lazy key: fixed-only snapshots keep the accepted shape
+                    }
+                    const e = s.live.get(c.id), r = e ? s.rep.get(c.id) : null;
                     if (!e || !e.active || e.token !== c.token || !r || r.gen !== c.gen || r.gen !== e.repGen || r.lod !== c.lod || r.state !== 'LOADING') {
                         s.lodSt.staleCompletions += 1; releaseEntry(c.entry); return; // releases only its own candidate handle
                     }
