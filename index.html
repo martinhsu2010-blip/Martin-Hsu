@@ -14106,6 +14106,7 @@
                 ENTER_M: 650, LEAVE_M: 750, RECONCILE_MS: 250, FRAME_MS: 2, MAX_STARTS: 2, MAX_INFLIGHT: 4, MAX_ACTIVATIONS: 2, MAX_EVICTIONS: 4,
                 AGING_MS: 1000, RETRY_MS: frz([250, 1000]), REPLAY_DELAY_MS: 5000, ATLAS_BAND_ROWS: 32, MASK_BAND_ROWS: 64, REGISTER_BATCH: 8,
             });
+            const C3_PARAMS = PARAMS; // T-018E1: tick() shadows PARAMS with the injected shared budget
             const NS = 'we03c3', REV = 1, GROUP_NAME = 'we03_c2_fixture', CACHE_POLICY = 'TRANSIENT', HELD = frz(['QUEUED', 'LOADING', 'READY', 'ACTIVE', 'EVICTING']);
             const COUNTS = frz([40, 57, 60, 120]), LODS = frz([0, 1, 2]), REPLAYS = frz(['S1_B1_border_sweep', 'S2_B2_reversal', 'S5_destination_switch', 'S6_high_speed_pass']);
             // Load errors that are never retried (spec section 23, G0 C3-C5): invalid descriptors, ownership violations, disposal failures. Matched by C1 error code only.
@@ -14293,6 +14294,15 @@
                             if (r.visual_state === 'UNLOADED' && !s.exhausted.has(id)) toRequest.push(id);
                         }
                     }
+                    if (typeof env.speculative === 'function') { // T-018E1 (C-E3/C-E8): speculative ids join desired/retained; required entries are never removed
+                        s.spec = new Set();
+                        for (const id of env.speculative()) {
+                            const r = s.items.has(id) && !retained.has(id) ? s.chunkReg.getObject(id) : null;
+                            if (!r) continue;
+                            retained.add(id); desired.add(id); s.spec.add(id); s.dist.set(id, aabbDistance(r.bounds, o.x, o.z));
+                            if (r.visual_state === 'UNLOADED' && !s.exhausted.has(id)) toRequest.push(id);
+                        }
+                    }
                     for (const id of [...s.queued.keys(), ...s.loading.keys(), ...s.retryAt.keys(), ...s.live.keys()]) if (!retained.has(id)) cancelHeld(id);
                     s.retained = retained; s.desired = desired;
                     for (const id of toRequest) {
@@ -14452,6 +14462,7 @@
                     if (!s || (s.state !== 'PREPARING' && s.state !== 'READY')) return;
                     const t0 = now(), mySid = s.sid;
                     let units = 0;
+                    const PARAMS = typeof env.budgetMs === 'function' ? frz({ ...C3_PARAMS, FRAME_MS: Math.max(0, Number(env.budgetMs()) || 0) }) : C3_PARAMS; // T-018E1 (C-E5): shared budget
                     const more = () => units === 0 || now() - t0 < PARAMS.FRAME_MS; // budget checked before every separable unit
                     const unit = (fn) => { const u = now(); fn(); const d = now() - u; units += 1; if (d > s.st.maxUnitMs) s.st.maxUnitMs = d; if (d > PARAMS.FRAME_MS) s.st.overruns += 1; };
                     try {
@@ -14482,6 +14493,7 @@
                         if (s.queued.size && s.inflight < PARAMS.MAX_INFLIGHT) {
                             const dist = (id) => (s.dist.has(id) ? s.dist.get(id) : Infinity), aged = (q) => t0 - q.at >= PARAMS.AGING_MS;
                             const cand = [...s.queued].sort(([ia, a], [ib, b]) => {
+                                if (s.spec && s.spec.has(ia) !== s.spec.has(ib)) return s.spec.has(ia) ? 1 : -1; // T-018E1 (C-E9): required before speculative, then aging
                                 const ga = aged(a), gb = aged(b);
                                 if (ga !== gb) return ga ? -1 : 1;
                                 return (ga ? a.at - b.at : 0) || (dist(ia) - dist(ib)) || cmpId(ia, ib);
@@ -14499,6 +14511,7 @@
                         if (s && s.sid === mySid) { const code = err && err.code ? err.code : (err && err.message ? err.message : 'TICK_FAILED'); try { teardown('ERROR'); } catch (_) { /* reported below */ } s.state = 'FAILED'; s.lastError = code; }
                         return;
                     } finally {
+                        if (s && s.sid === mySid && s.st && units > 0 && !(PARAMS.FRAME_MS > 0)) { s.st.minProgressUnits = (s.st.minProgressUnits || 0) + 1; s.st.minProgressMs = (s.st.minProgressMs || 0) + (now() - t0); } // T-018E1: unit at budget 0
                         if (s && s.sid === mySid && s.st) { const w = now() - t0; s.st.frames += 1; s.st.workMs += w; if (w > s.st.maxFrameMs) s.st.maxFrameMs = w; }
                     }
                 }
@@ -14566,7 +14579,7 @@
             }
             const bootQ = parseStreamQueryAuto(typeof location !== 'undefined' && location ? location.search : '');
             let live = null, liveEnv = null, autoBooted = false;
-            if (bootQ.mode === 'STREAM' && typeof window !== 'undefined' && window.__VH) {
+            if (bootQ.mode === 'STREAM' && typeof window !== 'undefined' && window.__VH && !new URLSearchParams(location.search).has('we03predict')) { // T-018E1: E1 owns the session
                 const vh = window.__VH;
                 live = createController(liveEnv = {
                     three: vh.THREE, scene: vh.scene, renderer: vh.renderer, camera: vh.camera, terrainHeight: vh.__th,
@@ -15058,7 +15071,7 @@
             const c3Parse = typeof WE03C3_API !== 'undefined' && WE03C3_API ? WE03C3_API.parseStreamQuery : null;
             const bootQ = parseCollisionQuery(typeof location !== 'undefined' && location ? location.search : '', c3Parse);
             let live = null;
-            if (bootQ.mode === 'COLLISION' && typeof window !== 'undefined' && window.__VH) { // own boot, independent of C3's visual session state
+            if (bootQ.mode === 'COLLISION' && typeof window !== 'undefined' && window.__VH && !new URLSearchParams(location.search).has('we03predict')) { // own boot; E1 owns it with we03predict
                 const vh = window.__VH;
                 live = createController({
                     CANNON: vh.CANNON, world: vh.physicsWorld, terrainHeight: vh.__th, we03: vh.we03, we03c2: vh.we03c2,
@@ -15075,6 +15088,204 @@
         })();
         if (typeof window !== 'undefined' && window.__VH) window.__VH.we03d = WE03D_API;
         // === WE03D-COLLISION-LIFECYCLE END ===
+        // === WE03E1-PREDICTIVE-SCHEDULER BEGIN ===
+        // T-018E1 predictive streaming scheduler (test sessions only: ?we03stream=N&we03collision=1&we03predict=1, D-102). Class A (C-E2):
+        // without a valid flag this section only defines functions and the frozen export. In predictive mode E1 creates one C3 and one D
+        // controller with an injected raf that only stores their frame callback; E1's single session rAF is the only frame epoch: D's
+        // callback first (mandatory), then C3's with the remaining shared budget (C-E1/C-E5). E1 never adds/removes bodies or meshes.
+        const WE03E1_API = (() => {
+            const frz = Object.freeze, cmpId = (a, b) => (a < b ? -1 : (a > b ? 1 : 0)), EMPTY = frz([]);
+            const PARAMS = frz({
+                PREDICT_MS: 100, HORIZON_S: 4, PRELOAD_MIN_M: 128, PRELOAD_PAD_M: 64, LATERAL_M: 64, MIN_SPEED_MPS: 1, GAP_MS: 1000, MAX_SPEED_MPS: 200,
+                REVERSAL_DOT: -0.5, TARGET_MS: 2, TARGET_DESKTOP_MS: 4, FIXED_D12_M: 300,
+            });
+            const COUNTS = frz([40, 57, 60, 120]), LODS = frz([0, 1, 2, 'auto']);
+            const OFF_RESULT = frz({ accepted: true, reason: 'ALREADY_OFF', state: 'OFF' });
+            const preload = (v) => Math.max(PARAMS.PRELOAD_MIN_M, PARAMS.HORIZON_S * v + PARAMS.PRELOAD_PAD_M); // C-E7, v in m/s (horizontal)
+            // Exact distance between segment A-B and an axis-aligned footprint (0 when they intersect; Liang-Barsky clip, then endpoints/corners).
+            function segRectDist(ax, az, bx, bz, f) {
+                const dx = bx - ax, dz = bz - az;
+                let t0 = 0, t1 = 1;
+                const clip = (p, q) => { if (p === 0) return q >= 0; const r = q / p; if (p < 0) { if (r > t1) return false; if (r > t0) t0 = r; } else { if (r < t0) return false; if (r < t1) t1 = r; } return true; };
+                if (clip(-dx, ax - f.minX) && clip(dx, f.maxX - ax) && clip(-dz, az - f.minZ) && clip(dz, f.maxZ - az)) return 0;
+                const pr = (px, pz) => Math.hypot(Math.max(f.minX - px, 0, px - f.maxX), Math.max(f.minZ - pz, 0, pz - f.maxZ));
+                const L = dx * dx + dz * dz, ps = (px, pz) => { const t = L > 0 ? Math.max(0, Math.min(1, ((px - ax) * dx + (pz - az) * dz) / L)) : 0; return Math.hypot(px - ax - t * dx, pz - az - t * dz); };
+                return Math.min(pr(ax, az), pr(bx, bz), ps(f.minX, f.minZ), ps(f.minX, f.maxZ), ps(f.maxX, f.minZ), ps(f.maxX, f.maxZ));
+            }
+            // C-E4: we03predict=1 only with a valid we03stream=N (C3's parser) and we03collision=1 (D's parser, same N); fails closed otherwise.
+            function parsePredictQuery(search, parseStream, parseCollision) {
+                const p = new URLSearchParams(typeof search === 'string' ? search : ''), e = p.getAll('we03predict');
+                const out = (mode, error, q = null) => frz({ mode, active: mode === 'PREDICT', valid: mode !== 'INVALID', count: q ? q.count : null, lod: q ? q.lod : null, replay: q ? q.replay : null, error });
+                if (!e.length) return out('NORMAL', null);
+                if (e.length > 1) return out('INVALID', 'DUPLICATE_WE03PREDICT');
+                if (e[0] !== '1') return out('INVALID', 'INVALID_WE03PREDICT');
+                if (p.getAll('we03test').length) return out('INVALID', 'PREDICT_WITH_CONTROL_A');
+                if (!p.getAll('we03stream').length) return out('INVALID', 'PREDICT_WITHOUT_WE03STREAM');
+                if (!p.getAll('we03collision').length) return out('INVALID', 'PREDICT_WITHOUT_WE03COLLISION');
+                const q = typeof parseStream === 'function' ? parseStream(search) : null, c = typeof parseCollision === 'function' ? parseCollision(search, parseStream) : null;
+                if (!q || q.mode !== 'STREAM') return out('INVALID', q && q.error ? q.error : 'INVALID_WE03STREAM');
+                if (!c || c.mode !== 'COLLISION' || c.count !== q.count) return out('INVALID', c && c.error ? c.error : 'INVALID_WE03COLLISION');
+                return out('PREDICT', null, q);
+            }
+
+            function createCoordinator(env) {
+                if (!env || typeof env !== 'object') throw new TypeError('Coordinator environment required');
+                const { we03, we03c2, c3Api, dApi, c3Env, dEnv, getPreset, getPlayerPosition, raf, cancelRaf } = env;
+                if (typeof env.clock !== 'function') throw new TypeError('Injected clock required');
+                const clock = env.clock, cpu = typeof env.cpuClock === 'function' ? env.cpuClock : env.clock;
+                let sidCounter = 0, s = null, lastCleanup = null;
+                const life = { sessions: 0, teardowns: 0, startFailures: 0 };
+                const reject = (reason) => frz({ accepted: false, reason });
+                const failStart = (reason) => { life.startFailures += 1; lastCleanup = null; s = { state: 'FAILED', lastError: reason, sid: 0 }; return reject(reason); };
+
+                function start(opts) {
+                    if (s && (s.state === 'RUNNING' || s.state === 'TEARDOWN_PENDING')) return reject(s.state === 'RUNNING' ? 'ALREADY_ACTIVE' : 'TEARDOWN_PENDING');
+                    const count = opts && opts.count, lod = opts && opts.lod !== undefined ? opts.lod : 2, replay = opts && opts.replay ? opts.replay : null;
+                    if (!COUNTS.includes(count)) return failStart('INVALID_WE03STREAM');
+                    if (!LODS.includes(lod)) return failStart('INVALID_WE03SLOD');
+                    const preset = typeof getPreset === 'function' ? getPreset() : 'UNSUPPORTED';
+                    if (!we03c2.getConstants().SUPPORTED_PRESETS.includes(preset)) return failStart('UNSUPPORTED_PRESET'); // before any allocation
+                    const pol = lod === 'auto' ? env.lodPolicy : null;
+                    if (lod === 'auto' && !(pol && typeof pol.radii === 'function' && pol.radii(preset))) return failStart('INVALID_LOD_POLICY');
+                    sidCounter += 1; life.sessions += 1; lastCleanup = null;
+                    const slot = { d: null, c: null }; // stored subsystem frame callbacks: never registered with the browser frame loop
+                    const ss = {
+                        sid: sidCounter, state: 'RUNNING', count, lod, replay, preset, slot, closing: null, rafId: 0, lastError: null, reg: we03.createChunkRegistry(), foot: new Map(),
+                        target: preset === 'DESKTOP_HIGH' ? PARAMS.TARGET_DESKTOP_MS : PARAMS.TARGET_MS, budget: 0, spec: EMPTY, gen: 0, obs: null, dir: null, speed: 0, preloadM: 0,
+                        lastPredict: -Infinity, lastReset: null, d12: pol ? (typeof env.d12Of === 'function' ? env.d12Of(preset) : null) : PARAMS.FIXED_D12_M, // diagnostic (C-E10)
+                        st: { frames: 0, dTicks: 0, c3Ticks: 0, dMs: 0, c3Ms: 0, predictMs: 0, maxDMs: 0, maxC3Ms: 0, maxPredictMs: 0, overruns: 0, maxOverrunMs: 0, zeroBudgetFrames: 0,
+                            updates: 0, resets: 0, reversals: 0, specMax: 0, errors: 0 },
+                    };
+                    for (const o of we03c2.getCanonicalObjects(count)) { const f = frz({ minX: o.b[0], minZ: o.b[1], maxX: o.b[2], maxZ: o.b[3] }); ss.reg.register({ object_id: o.id, prototype_id: o.proto, bounds: f }); ss.foot.set(o.id, f); }
+                    ss.c3 = c3Api.createController({ ...c3Env, getPreset, getPlayerPosition, clock, lodPolicy: pol || undefined,
+                        raf: (fn) => { slot.c = fn; return 1; }, cancelRaf: () => { slot.c = null; }, budgetMs: () => ss.budget, speculative: () => ss.spec });
+                    ss.d = dApi.createController({ ...dEnv, getPreset, cpuClock: cpu, raf: (fn) => { slot.d = fn; return 1; }, cancelRaf: () => { slot.d = null; } });
+                    s = ss;
+                    const rc = ss.c3.start({ count, lod, replay });
+                    if (!rc.accepted) { s = null; return failStart('C3_' + rc.reason); }
+                    const rd = ss.d.start({ count });
+                    if (!rd.accepted) { ss.c3.teardown('E1_START_FAILED'); s = null; return failStart('D_' + rd.reason); }
+                    ss.rafId = raf(() => frame(ss));
+                    return frz({ accepted: true, reason: null, sessionId: ss.sid });
+                }
+
+                // C-E6 visual channel only (wall clock): C3's observer rule, replay pose when valid, else the player.
+                function observe(ss) {
+                    const drv = ss.c3.getReplayDriver(), d = drv ? drv.snapshot() : null;
+                    if (d && (d.state === 'RUNNING' || d.state === 'COMPLETE') && d.pose) return { source: 'REPLAY', x: d.pose.x, z: d.pose.z };
+                    const p = typeof getPlayerPosition === 'function' ? getPlayerPosition() : null;
+                    return p ? { source: 'PLAYER', x: p.x, z: p.z } : null;
+                }
+                function resetPrediction(ss, why) { ss.spec = EMPTY; ss.dir = null; ss.speed = 0; ss.preloadM = 0; ss.gen += 1; ss.st.resets += 1; ss.lastReset = why; }
+                // C-E7: corridor from the visual observer along the horizontal velocity, D_preload long, 64 m lateral padding, own B registry.
+                function predict(ss, t) {
+                    ss.lastPredict = t; ss.st.updates += 1;
+                    const o = observe(ss), prev = ss.obs, ok = !!o && Number.isFinite(o.x) && Number.isFinite(o.z);
+                    const dt = prev && ok ? (t - prev.t) / 1000 : 0, dist = prev && ok ? Math.hypot(o.x - prev.x, o.z - prev.z) : 0;
+                    let why = !ok ? 'INVALID' : (!prev ? null : (prev.source !== o.source ? 'SOURCE' : (t - prev.t > PARAMS.GAP_MS ? 'GAP' : (!(dt > 0) || dist / dt > PARAMS.MAX_SPEED_MPS ? 'SPEED' : null))));
+                    ss.obs = ok ? { source: o.source, x: o.x, z: o.z, t } : null; // a new session starts with no sample (session change = reset)
+                    if (why) { resetPrediction(ss, why); return; }
+                    if (!prev) return; // two valid samples are needed for a velocity
+                    const v = dist / dt;
+                    ss.speed = v;
+                    if (v < PARAMS.MIN_SPEED_MPS) { ss.spec = EMPTY; ss.preloadM = 0; return; } // no speculation when (nearly) stationary
+                    const ux = (o.x - prev.x) / dist, uz = (o.z - prev.z) / dist;
+                    if (ss.dir && ss.dir[0] * ux + ss.dir[1] * uz <= PARAMS.REVERSAL_DOT) { ss.gen += 1; ss.st.reversals += 1; } // >= 120 degrees
+                    ss.dir = frz([ux, uz]);
+                    const Dp = preload(v), ex = o.x + ux * Dp, ez = o.z + uz * Dp, W = PARAMS.LATERAL_M + 1; // +1 m: B's query is strict
+                    const ids = new Set();
+                    for (const r of ss.reg.queryAABB({ minX: Math.min(o.x, ex) - W, minZ: Math.min(o.z, ez) - W, maxX: Math.max(o.x, ex) + W, maxZ: Math.max(o.z, ez) + W })) {
+                        if (segRectDist(o.x, o.z, ex, ez, ss.foot.get(r.object_id)) <= PARAMS.LATERAL_M) ids.add(r.object_id);
+                    }
+                    ss.preloadM = Dp; ss.spec = frz([...ids].sort(cmpId)); ss.st.specMax = Math.max(ss.st.specMax, ss.spec.length);
+                }
+
+                // The only frame epoch (C-E1): D's stored callback (mandatory), prediction, then C3's with the remaining shared budget (C-E5).
+                function frame(ss) {
+                    if (s !== ss || (ss.state !== 'RUNNING' && ss.state !== 'TEARDOWN_PENDING')) return;
+                    ss.rafId = 0;
+                    const st = ss.st;
+                    try {
+                        if (!ss.closing && typeof getPreset === 'function' && getPreset() !== ss.preset) teardown('PRESET_CHANGE');
+                        const d0 = cpu();
+                        if (ss.slot.d) { const cb = ss.slot.d; ss.slot.d = null; cb(); st.dTicks += 1; }
+                        const dMs = cpu() - d0, p0 = cpu();
+                        if (!ss.closing && clock() - ss.lastPredict >= PARAMS.PREDICT_MS) predict(ss, clock());
+                        const pMs = cpu() - p0, c0 = cpu();
+                        ss.budget = Math.max(0, ss.target - dMs - pMs);
+                        if (ss.budget === 0) st.zeroBudgetFrames += 1;
+                        if (ss.slot.c && !ss.closing) { const cb = ss.slot.c; ss.slot.c = null; cb(); st.c3Ticks += 1; }
+                        const cMs = cpu() - c0, total = dMs + pMs + cMs;
+                        st.frames += 1; st.dMs += dMs; st.c3Ms += cMs; st.predictMs += pMs;
+                        st.maxDMs = Math.max(st.maxDMs, dMs); st.maxC3Ms = Math.max(st.maxC3Ms, cMs); st.maxPredictMs = Math.max(st.maxPredictMs, pMs);
+                        if (total > ss.target) { st.overruns += 1; st.maxOverrunMs = Math.max(st.maxOverrunMs, total - ss.target); } // report-only (C-E15)
+                        if (ss.closing && ss.d.snapshot().state !== 'TEARDOWN_PENDING' && !ss.slot.d) finish(ss);
+                    } catch (err) {
+                        st.errors += 1; ss.lastError = err && err.message ? err.message : 'FRAME_FAILED';
+                        if (!ss.closing) { try { teardown('ERROR'); } catch (_) { /* reported */ } }
+                    }
+                    if (s === ss && (ss.state === 'RUNNING' || ss.state === 'TEARDOWN_PENDING') && !ss.rafId) ss.rafId = raf(() => frame(ss));
+                }
+
+                // C-E11: teardown never forces D; E1's frame keeps running D's tick until D reports OFF.
+                function teardown(reason = 'EXPLICIT') {
+                    const ss = s;
+                    if (!ss || (ss.state !== 'RUNNING' && ss.state !== 'TEARDOWN_PENDING')) return lastCleanup || OFF_RESULT;
+                    if (!ss.closing) {
+                        ss.closing = reason; ss.state = 'TEARDOWN_PENDING'; life.teardowns += 1; ss.spec = EMPTY; ss.gen += 1;
+                        ss.c3Result = ss.c3.teardown(reason); ss.slot.c = null;
+                        ss.d.teardown(reason);
+                    }
+                    if (ss.d.snapshot().state !== 'TEARDOWN_PENDING' && !ss.slot.d) finish(ss);
+                    return frz({ accepted: true, reason: ss.closing, state: ss.state, dState: ss.d.snapshot().state });
+                }
+                function finish(ss) {
+                    if (ss.rafId && typeof cancelRaf === 'function') { try { cancelRaf(ss.rafId); } catch (_) { /* ignore */ } }
+                    ss.rafId = 0; ss.slot.c = null; ss.slot.d = null;
+                    for (const id of ss.reg.snapshot().objectIds) ss.reg.remove(id);
+                    ss.state = 'OFF';
+                    lastCleanup = frz({ accepted: !!(ss.c3Result && ss.c3Result.accepted), reason: ss.closing, state: 'OFF', c3: ss.c3Result || null, dState: ss.d.snapshot().state });
+                }
+
+                function snapshot() {
+                    const ss = s, on = !!(ss && ss.c3);
+                    return frz({
+                        state: ss ? ss.state : 'OFF', mode: 'PREDICT', sessionId: ss ? ss.sid : 0, preset: on ? ss.preset : null, fixtureCount: on ? ss.count : 0, lod: on ? ss.lod : null,
+                        targetMs: on ? ss.target : null, budgetMs: on ? ss.budget : 0, d12M: on ? ss.d12 : null, stats: frz(on ? { ...ss.st } : {}), lifetime: frz({ ...life }),
+                        prediction: frz(on ? { generation: ss.gen, source: ss.obs ? ss.obs.source : null, speed: ss.speed, direction: ss.dir, preloadM: ss.preloadM,
+                            speculativeIds: ss.spec, speculativeCount: ss.spec.length, lastReset: ss.lastReset } : {}),
+                        stored: frz({ d: !!(on && ss.slot.d), c3: !!(on && ss.slot.c) }), rafActive: !!(ss && ss.rafId), teardown: on ? ss.closing : null,
+                        lastError: ss ? ss.lastError : null, lastCleanup, c3: on ? ss.c3.snapshot() : null, d: on ? ss.d.snapshot() : null,
+                    });
+                }
+                const inspect = () => (!s || !s.c3) ? null : frz({ sid: s.sid, c3: s.c3, d: s.d, chunkReg: s.reg });
+                const api = frz({ start, teardown, snapshot, inspect });
+                return api;
+            }
+
+            const c3 = typeof WE03C3_API !== 'undefined' && WE03C3_API ? WE03C3_API : null, dd = typeof WE03D_API !== 'undefined' && WE03D_API ? WE03D_API : null;
+            const bootQ = parsePredictQuery(typeof location !== 'undefined' && location ? location.search : '', c3 && c3.parseStreamQuery, dd && dd.parseCollisionQuery);
+            let live = null;
+            if (bootQ.mode === 'PREDICT' && c3 && dd && typeof window !== 'undefined' && window.__VH) {
+                const vh = window.__VH;
+                live = createCoordinator({
+                    we03: vh.we03, we03c2: vh.we03c2, c3Api: c3, dApi: dd, lodPolicy: vh.we03c4 ? vh.we03c4.getPolicy() : null, d12Of: (p) => (vh.we03c4 ? vh.we03c4.getConstants().PRESETS[p].D12 : null),
+                    c3Env: { three: vh.THREE, scene: vh.scene, renderer: vh.renderer, camera: vh.camera, terrainHeight: vh.__th, we03: vh.we03, we03c1: vh.we03c1, we03c2: vh.we03c2, we03c2b: vh.we03c2b },
+                    dEnv: { CANNON: vh.CANNON, world: vh.physicsWorld, terrainHeight: vh.__th, we03: vh.we03, we03c2: vh.we03c2 },
+                    getPreset: () => (typeof PROFILE === 'string' && vh.STATE ? PROFILE + '_' + vh.STATE.quality : 'UNSUPPORTED'),
+                    getPlayerPosition: () => vh.getActivePosition(), clock: () => performance.now(),
+                    raf: (fn) => requestAnimationFrame(fn), cancelRaf: (id) => cancelAnimationFrame(id),
+                });
+                live.start({ count: bootQ.count, lod: bootQ.lod, replay: bootQ.replay });
+            }
+            const bootSnap = frz({ state: bootQ.mode === 'INVALID' ? 'FAILED' : 'OFF', mode: bootQ.mode, sessionId: 0, lastError: bootQ.error, rafActive: false });
+            return frz({
+                getConstants: () => frz({ PARAMS, COUNTS, LODS }), preload, segRectDist, parsePredictQuery, createCoordinator,
+                snapshot: () => (live ? live.snapshot() : bootSnap), teardown: (reason) => (live ? live.teardown(reason) : OFF_RESULT), inspect: () => (live ? live.inspect() : null),
+            });
+        })();
+        if (typeof window !== 'undefined' && window.__VH) window.__VH.we03e1 = WE03E1_API;
+        // === WE03E1-PREDICTIVE-SCHEDULER END ===
     </script>
 </body>
 </html>
