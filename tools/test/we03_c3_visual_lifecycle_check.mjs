@@ -103,7 +103,8 @@ function outsideCheck(h = html) {
         assert.throws(() => outsideWith(clean.replace(anchor, pair + pair + anchor), ['WE03C4-X']), /at most once/, 'duplicate rejected');
         assert.notEqual(outsideWith(clean.replace(anchor, '        // === WE03C4-X BEGIN ===\n        const x = 1;\n' + anchor), ['WE03C4-X']), before, 'unterminated BEGIN caught');
     }
-    const changed = execFileSync('git', ['diff', '--name-only', BASE], { cwd: root, encoding: 'utf8' }).split('\n').filter(Boolean);
+    const IMPL = 'd59ec80dec75890747fd98e24bbf40e04d95d088'; // T-018C3 merge commit (#189); later PRs (release, docs, C4+) may change other files (D-093)
+    const changed = execFileSync('git', ['diff', '--name-only', BASE, IMPL], { cwd: root, encoding: 'utf8' }).split('\n').filter(Boolean);
     assert.ok(changed.every((f) => ['index.html', 'tools/test/we03_c3_visual_lifecycle_check.mjs', 'tools/test/we03_c3_browser_check.py'].includes(f)), `C3_G28_FILE_ALLOWLIST ${changed}`);
 }
 function checkStaticAndNormal(src = block) {
