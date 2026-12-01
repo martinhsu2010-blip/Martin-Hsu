@@ -1,4 +1,4 @@
-// WE-03E1 (T-018E1) predictive scheduler checks: E1-G01..G42, WS14 (independent oracle), NC01..NC32 (spec v1.1, G0 C-E1..C-E16, D-102).
+// WE-03E1 (T-018E1) predictive scheduler checks: E1-G01..G42, WS14 (independent oracle), NC01..NC33 (NC33: review F1) (spec v1.1, G0 C-E1..C-E16, D-102).
 // One harness: the accepted B/C1/C2a/C2b/C4 sections, the C3 and D sections (bounded edits) and the E1 section run together with real
 // three.js r160 objects (no WebGL) and real cannon-es 0.20 (libs/). E1 drives the real C3 and D controllers; the trace is deterministic
 // (seeded LCG, injected wall clock, 1/60 s steps). The WS14 oracle is computed from canonical fixture data and the probe trace, never from
@@ -249,6 +249,22 @@ function checkScheduler(src = {}) {
         assert.ok(all && T - t0 <= 2000, `E1_G27/G29 finite workload: every eligible request served within 2,000 ms (${T - t0})`);
         ctl.teardown('T');
     }
+    { // G19B (review F1): a speculatively requested object that now sits in C3's retention band (650 < d <= 750, queued, aged > 1,000 ms)
+      // is classed by requirement (not required) and never starts before a newly required object
+        const objs = [0, 1, 2, 3].map((i) => ({ id: `B${i}`, proto: 'R05', b: [100 + 20 * i, -9, 118.6 + 20 * i, 9] })).concat([{ id: 'SB', proto: 'R05', b: [-718.6, -9, -700, 9] }, { id: 'RQ', proto: 'R05', b: [660, -9, 678.6, 9] }]);
+        const c2 = { ...st.c2Api, getCanonicalObjects: () => Object.freeze(objs.map((x) => Object.freeze({ ...x, b: Object.freeze(x.b) }))) }, pos = { x: 0, z: 0 }; let T = 5000;
+        const ctl = st.c3Api.createController({ three: THREE, scene: st.scene, renderer: { render() {} }, camera: st.camera, terrainHeight: th, we03: st.bApi, we03c1: st.c1Api, we03c2: c2, we03c2b: st.c2bApi,
+            getPreset: () => 'PHONE_MED', getPlayerPosition: () => pos, clock: () => T, completionDelay: (id) => (id[0] === 'B' ? 3000 + 600 * Number(id[1]) : 10), budgetMs: () => 2, speculative: () => ['SB'] }); // one slot frees at a time
+        ctl.start({ count: 40, lod: 2 }); const tick = (n) => { for (let i = 0; i < n; i++) { T += 16; ctl.tick(); } }, vs = (id) => ctl.inspect().chunkReg.getObject(id).visual_state;
+        tick(30); while (ctl.snapshot().state !== 'READY') tick(1);
+        tick(20); assert.ok(vs('SB') === 'QUEUED' && ctl.inspect().retained.includes('SB') && ctl.snapshot().inflightCount === 4, 'E1_G19B setup: SB queued, retained in the band, behind 4 required loads');
+        tick(70); pos.x = 20; // SB now 720 m (retention band) and aged; RQ becomes required (640 m)
+        let first = null;
+        for (let i = 0; i < 200 && first === null; i++) { tick(1); for (const id of ['RQ', 'SB']) if (first === null && !['QUEUED', 'UNLOADED'].includes(vs(id))) first = id; }
+        assert.equal(first, 'RQ', 'E1_G19B required starts before an aged retention-band speculative request');
+        tick(150); assert.ok(vs('SB') !== 'UNLOADED' && ctl.inspect().retained.includes('SB'), 'E1_G19B speculative id in the band stays retained (not cancelled)');
+        ctl.teardown('T');
+    }
 }
 checkScheduler();
 
@@ -381,8 +397,8 @@ nc('NC06 negative-coordinate chunk mapping', () => checkGeometry(mut(E1, 'minX: 
 nc('NC07 duplicate canonical demand', () => checkGeometry(mut(E1, 'ss.spec = frz([...ids].sort(cmpId));', 'ss.spec = frz([...ids, ...ids].sort(cmpId));')), /E1_G13/);
 nc('NC08 shrink necessary set', () => checkPrediction(C3m('s.spec = new Set();', 's.spec = new Set(); retained.clear(); desired.clear();')), /E1_G14/);
 nc('NC09 stale prediction after reversal', () => checkPrediction(E1m('ss.preloadM = Dp; ss.spec = frz([...ids].sort(cmpId));', 'ss.preloadM = Dp; if (!ss.spec.length) ss.spec = frz([...ids].sort(cmpId));')), /E1_G16|E1_G17/);
-nc('NC10 cancel work promoted to required', () => checkPrediction(C3m('                    s.retained = retained; s.desired = desired;', '                    if (s.prevX) for (const id of s.prevX) if (s.spec && !s.spec.has(id)) cancelHeld(id); s.prevX = s.spec; s.retained = retained; s.desired = desired;')), /E1_G18/);
-nc('NC11 invert necessary/speculative priority', () => checkScheduler(C3m("return s.spec.has(ia) ? 1 : -1;", "return s.spec.has(ia) ? -1 : 1;")), /E1_G19/);
+nc('NC10 cancel work promoted to required', () => checkPrediction(C3m('                    s.retained = retained; s.desired = desired;', '                    if (s.prevX) for (const id of s.prevX) if (s.spec && !s.spec.has(id)) cancelHeld(id); s.prevX = s.spec; s.retained = retained; s.desired = desired;')), /E1_G18|E1_G14/); // cancelling a required id is caught by G14 or G18
+nc('NC11 invert necessary/speculative priority', () => checkScheduler(C3m("return s.req.has(ia) ? -1 : 1;", "return s.req.has(ia) ? 1 : -1;")), /E1_G19/);
 nc('NC12 separate full budgets', () => checkScheduler(E1m('ss.budget = Math.max(0, ss.target - dMs - pMs);', 'ss.budget = ss.target;')), /E1_G21|E1_G23/);
 nc('NC13 same work twice', () => checkScheduler(E1m('cb(); st.dTicks += 1;', 'cb(); if (ss.slot.d) { const c2 = ss.slot.d; ss.slot.d = null; c2(); } st.dTicks += 1;')), /E1_G20/);
 nc('NC14 discretionary work after the deadline', () => checkScheduler(C3m('frz({ ...C3_PARAMS, FRAME_MS: Math.max(0, Number(env.budgetMs()) || 0) })', 'C3_PARAMS')), /E1_G23/);
@@ -403,7 +419,9 @@ nc('NC28 leak across sessions', () => checkSafety(E1m('ss.c3Result = ss.c3.teard
 nc('NC29 frozen section edited', () => outsideCheck(html.replace('COOLDOWN_MS: 500', 'COOLDOWN_MS: 400')), /E1_G42_OUTSIDE/);
 nc('NC30 non-E1 behaviour changed', () => checkUnchanged(mut(C3, "typeof env.budgetMs === 'function' ? frz(", "true ? frz(").replace('FRAME_MS: Math.max(0, Number(env.budgetMs()) || 0)', 'FRAME_MS: 0.6')), /E1_G05/);
 nc('NC31 subsystem loop on the real rAF', () => checkScheduler(E1m('raf: (fn) => { slot.c = fn; return 1; }', 'raf: (fn) => { slot.c = fn; return raf(fn); }')), /E1_G20|E1_G22/);
-nc('NC32 aged speculative start ahead of required', () => checkScheduler(C3m("if (s.spec && s.spec.has(ia) !== s.spec.has(ib)) return s.spec.has(ia) ? 1 : -1;", '')), /E1_G19/);
+nc('NC32 aged speculative start ahead of required', () => checkScheduler(C3m("if (s.req && s.req.has(ia) !== s.req.has(ib)) return s.req.has(ia) ? -1 : 1;", '')), /E1_G19/);
+nc('NC33 retained-band speculative classed as required (review F1)', () => checkScheduler({ c3: mut(mut(mut(C3, "if (s.req && s.req.has(ia) !== s.req.has(ib)) return s.req.has(ia) ? -1 : 1;", "if (s.spec && s.spec.has(ia) !== s.spec.has(ib)) return s.spec.has(ia) ? 1 : -1;"),
+    '                            s.spec.add(id);\n                            if (retained.has(id)) continue;', '                            if (retained.has(id)) continue;'), 'retained.add(id); desired.add(id); s.dist.set(id,', 'retained.add(id); desired.add(id); s.spec.add(id); s.dist.set(id,') }), /E1_G19B/);
 function checkCamera(e1src = E1) { // replay camera passes the fixture, physical probe far away: D requires nothing (visual channel only)
     const st = loadStack({ e1: e1src }, ''), E = mk(st, { x: 9e4, z: 0 }), objs = st.c2Api.getCanonicalObjects(57); E.start(57, 2); E.settle(); E.c3().getReplayDriver().start('S1_B1_border_sweep', 'real_time');
     let near = Infinity, req = 0;
@@ -411,6 +429,6 @@ function checkCamera(e1src = E1) { // replay camera passes the fixture, physical
     assert.ok(near < 100 && req === 0 && E.snap().d.ownedBodyCount === 0, `E1_NC24 replay pose is visual only, never collision evidence (closest ${near.toFixed(1)} m)`);
 }
 checkCamera();
-assert.equal(NC.length, 32, 'NC01..NC32');
+assert.equal(NC.length, 33, 'NC01..NC33');
 console.log('E1 report:', JSON.stringify(report));
 console.log(`RESULT: PASS (WE-03E1 E1-G01..G42 Node checks; WS14 ${W.crossings}+${W2.crossings} chunk crossings, ${W.reversals}+${W2.reversals} reversals, 0 visual / 0 collision misses (independent oracle); ${NC.length} negative controls fail as intended)`);

@@ -14295,11 +14295,13 @@
                         }
                     }
                     if (typeof env.speculative === 'function') { // T-018E1 (C-E3/C-E8): speculative ids join desired/retained; required entries are never removed
-                        s.spec = new Set();
+                        s.req = new Set(desired); s.spec = new Set(); // C-E9: class by requirement (C3's own ENTER set), not by origin
                         for (const id of env.speculative()) {
-                            const r = s.items.has(id) && !retained.has(id) ? s.chunkReg.getObject(id) : null;
-                            if (!r) continue;
-                            retained.add(id); desired.add(id); s.spec.add(id); s.dist.set(id, aabbDistance(r.bounds, o.x, o.z));
+                            if (!s.items.has(id)) continue;
+                            s.spec.add(id);
+                            if (retained.has(id)) continue; // already retained (required or retention band): stays retained, never cancelled
+                            const r = s.chunkReg.getObject(id);
+                            retained.add(id); desired.add(id); s.dist.set(id, aabbDistance(r.bounds, o.x, o.z));
                             if (r.visual_state === 'UNLOADED' && !s.exhausted.has(id)) toRequest.push(id);
                         }
                     }
@@ -14493,7 +14495,7 @@
                         if (s.queued.size && s.inflight < PARAMS.MAX_INFLIGHT) {
                             const dist = (id) => (s.dist.has(id) ? s.dist.get(id) : Infinity), aged = (q) => t0 - q.at >= PARAMS.AGING_MS;
                             const cand = [...s.queued].sort(([ia, a], [ib, b]) => {
-                                if (s.spec && s.spec.has(ia) !== s.spec.has(ib)) return s.spec.has(ia) ? 1 : -1; // T-018E1 (C-E9): required before speculative, then aging
+                                if (s.req && s.req.has(ia) !== s.req.has(ib)) return s.req.has(ia) ? -1 : 1; // T-018E1 (C-E9): required before everything else, then aging
                                 const ga = aged(a), gb = aged(b);
                                 if (ga !== gb) return ga ? -1 : 1;
                                 return (ga ? a.at - b.at : 0) || (dist(ia) - dist(ib)) || cmpId(ia, ib);
