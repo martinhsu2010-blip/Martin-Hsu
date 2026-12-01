@@ -14097,6 +14097,369 @@
         })();
         if (typeof window !== 'undefined' && window.__VH) window.__VH.we03c2b = WE03C2B_API;
         // === WE03C2B-REPLAY END ===
+        // === WE03C3-VISUAL-LIFECYCLE BEGIN ===
+        // T-018C3 streamed visual lifecycle (test sessions only, ?we03stream=40|57|60|120). Without a valid flag this section only
+        // defines functions and the frozen export: no rAF, timer, listener, registry or scene change. Parameters are provisional test values.
+        const WE03C3_API = (() => {
+            const frz = Object.freeze, cmpId = (a, b) => (a < b ? -1 : (a > b ? 1 : 0));
+            const PARAMS = frz({
+                ENTER_M: 650, LEAVE_M: 750, RECONCILE_MS: 250, FRAME_MS: 2, MAX_STARTS: 2, MAX_INFLIGHT: 4, MAX_ACTIVATIONS: 2, MAX_EVICTIONS: 4,
+                AGING_MS: 1000, RETRY_MS: frz([250, 1000]), REPLAY_DELAY_MS: 5000, ATLAS_BAND_ROWS: 32, MASK_BAND_ROWS: 64, REGISTER_BATCH: 8,
+            });
+            const NS = 'we03c3', REV = 1, GROUP_NAME = 'we03_c2_fixture', CACHE_POLICY = 'TRANSIENT', HELD = frz(['QUEUED', 'LOADING', 'READY', 'ACTIVE', 'EVICTING']);
+            const COUNTS = frz([40, 57, 60, 120]), LODS = frz([0, 1, 2]), REPLAYS = frz(['S1_B1_border_sweep', 'S2_B2_reversal', 'S5_destination_switch', 'S6_high_speed_pass']);
+            // Load errors that are never retried (spec section 23, G0 C3-C5): invalid descriptors, ownership violations, disposal failures. Matched by C1 error code only.
+            const NON_RETRYABLE = frz(['INVALID_DESCRIPTOR', 'DESCRIPTOR_CONFLICT', 'INVALID_KEY', 'INVALID_DEPS', 'TYPE_MISMATCH', 'OWNERSHIP_REJECTED', 'FOREIGN', 'EXTERNAL_DISPOSE_REJECTED', 'DISPOSE_FAILED', 'DISPOSE_FAILED_KEY', 'DISPOSE_FAILED_RECORDS']);
+            const OFF_RESULT = frz({ accepted: true, reason: 'ALREADY_OFF', disposedCount: 0, disposalFailureCount: 0 });
+            function parseStreamQuery(search) {
+                const p = new URLSearchParams(typeof search === 'string' ? search : ''), s = p.getAll('we03stream'), l = p.getAll('we03slod'), r = p.getAll('we03sreplay');
+                const out = (mode, error, count = null, lod = null, replay = null) => frz({ mode, active: mode === 'STREAM', valid: mode !== 'INVALID', count, lod, replay, error });
+                if (!s.length) return (l.length || r.length) ? out('INVALID', 'STREAM_FLAG_WITHOUT_WE03STREAM') : out('NORMAL', null);
+                if (p.getAll('we03test').length || p.getAll('we03lod').length || p.getAll('we03replay').length) return out('INVALID', 'STREAM_WITH_CONTROL_A');
+                if (s.length > 1 || l.length > 1 || r.length > 1) return out('INVALID', 'DUPLICATE_STREAM_FLAG');
+                if (!/^(40|57|60|120)$/.test(s[0])) return out('INVALID', 'INVALID_WE03STREAM');
+                if (l.length && !/^[012]$/.test(l[0])) return out('INVALID', 'INVALID_WE03SLOD');
+                if (r.length && !REPLAYS.includes(r[0])) return out('INVALID', 'INVALID_WE03SREPLAY');
+                return out('STREAM', null, Number(s[0]), l.length ? Number(l[0]) : 2, r.length ? r[0] : null);
+            }
+            // Pixel code copied verbatim from C2a buildAtlasPixels/buildMaskPixels (content-identical); only the outer row loop is split into bands.
+            function atlasBuilder(pal) {
+                const bytes = new Uint8Array(1024 * 1024 * 4), u32 = new Uint32Array(bytes.buffer);
+                const pack = (hex, d) => (255 << 24) | (Math.max(0, (hex & 255) + d) << 16) | (Math.max(0, ((hex >> 8) & 255) + d) << 8) | Math.max(0, ((hex >> 16) & 255) + d);
+                const baseCol = pal.map((c) => pack(c, 0)), altCol = pal.map((c) => pack(c, -18));
+                return frz({ rows: 1024, data: bytes, band: (y0, y1) => {
+                    for (let y = y0; y < y1; y++) {
+                        const ro = y * 1024, ty = y >> 8, sy = (y & 31) < 2;
+                        for (let x = 0; x < 1024; x++) u32[ro + x] = (sy || (x & 31) < 2) ? altCol[((x >> 8) + ty) & 3] : baseCol[x >> 8];
+                    }
+                } });
+            }
+            function maskBuilder(proto) {
+                const sh = proto === 'R01' ? 0 : (proto === 'R02' ? 1 : (proto === 'R05' ? 2 : 3)), data = new Uint8Array(512 * 512);
+                return frz({ rows: 512, data, band: (y0, y1) => {
+                    for (let y = y0; y < y1; y++) {
+                        const ro = y * 512, ey = (y & 127) < 12 || (y & 127) > 115;
+                        for (let x = 0; x < 512; x++) data[ro + x] = (ey || (x & 127) < 12 || (x & 127) > 115) ? (140 + sh * 8) : (235 - (((x ^ y) + sh) & 15));
+                    }
+                } });
+            }
+            const aabbDistance = (b, x, z) => Math.hypot(Math.max(b.minX - x, 0, x - b.maxX), Math.max(b.minZ - z, 0, z - b.maxZ));
+
+            function createController(env) {
+                if (!env || typeof env !== 'object') throw new TypeError('Controller environment required');
+                const { three, scene, renderer, camera, terrainHeight, we03, we03c1, we03c2, we03c2b, getPreset, getPlayerPosition, raf, cancelRaf } = env;
+                if (typeof env.clock !== 'function') throw new TypeError('Injected clock required');
+                const delayOf = typeof env.completionDelay === 'function' ? env.completionDelay : () => 0;
+                let lastT = 0, sidCounter = 0, seq = 0, s = null, lastCleanup = null;
+                // C3-C9: C1 only ever sees this monotonic clock, so C1 N-1 (CLOCK_BACKWARDS at the last release) is unreachable from C3.
+                const now = () => { const t = env.clock(); if (typeof t === 'number' && Number.isFinite(t) && t > lastT) lastT = t; return lastT; };
+                const queue = []; // C3 completion work queue: { sid, id, token, entry, err, due, seq }; drained only in the session tick
+                const life = { sessions: 0, staleCompletions: 0, staleSessionCompletions: 0, initCancellations: 0, teardowns: 0 };
+                const releaseEntry = (e) => {
+                    if (!e || e.released) return;
+                    e.released = true;
+                    while (e.handles.length) { const r = e.reg.release(e.handles.pop()); if (!r.accepted) e.releaseErrors += 1; }
+                    if (s && e.sid === s.sid) s.dirty = true;
+                };
+                const adapter = frz({
+                    snapshot: () => frz({ state: !s ? 'OFF' : (s.state === 'PREPARING' ? 'INITIALIZING' : s.state), fixtureCount: s ? s.count : 0 }),
+                    getCanonicalObjects: (c) => we03c2.getCanonicalObjects(c), parseTestQuery: (q) => we03c2.parseTestQuery(q),
+                });
+                function failStart(reason) { lastCleanup = null; s = { state: 'FAILED', lastError: reason, sid: 0 }; return frz({ accepted: false, reason }); }
+
+                function start(opts) {
+                    if (s && (s.state === 'PREPARING' || s.state === 'READY')) return frz({ accepted: false, reason: 'ALREADY_ACTIVE' });
+                    const count = opts && opts.count, lod = opts && opts.lod !== undefined ? opts.lod : 2, replay = opts && opts.replay ? opts.replay : null;
+                    if (!COUNTS.includes(count)) return failStart('INVALID_WE03STREAM');
+                    if (!LODS.includes(lod)) return failStart('INVALID_WE03SLOD');
+                    if (replay !== null && !REPLAYS.includes(replay)) return failStart('INVALID_WE03SREPLAY');
+                    const preset = typeof getPreset === 'function' ? getPreset() : 'UNSUPPORTED';
+                    if (!we03c2.getConstants().SUPPORTED_PRESETS.includes(preset)) return failStart('UNSUPPORTED_PRESET');
+                    const objs = we03c2.getCanonicalObjects(count), t = now();
+                    sidCounter += 1; life.sessions += 1;
+                    s = {
+                        sid: sidCounter, state: 'PREPARING', count, objectTotal: objs.length, lod, replay, preset, lastError: null, startAt: t, readyAt: null, rafId: 0,
+                        chunkReg: we03.createChunkRegistry(), assetReg: we03c1.createAssetRegistry({ three, clock: now, cacheLimits: { maxRecords: 0, maxBytes: 0 } }),
+                        group: new three.Group(), items: new Map(), protoRes: Object.create(null), sessionHandles: [], prep: [], prepAt: 0,
+                        queued: new Map(), loading: new Map(), live: new Map(), retryAt: new Map(), attempts: new Map(), fails: new Map(), exhausted: new Set(),
+                        retained: new Set(), desired: new Set(), dist: new Map(), obs: null, lastRec: -Infinity, inflight: 0, dirty: false,
+                        driver: null, replayStarted: false, firstUse: Object.create(null), textureFactoryCalls: 0,
+                        st: { frames: 0, workMs: 0, maxFrameMs: 0, maxUnitMs: 0, overruns: 0, initMs: 0, initFrames: 0, initMaxFrameMs: 0, initMaxUnitMs: 0,
+                            loadStarts: 0, retries: 0, failures: 0, nonRetryable: 0, cancellations: 0, staleCompletions: 0, activations: 0, evictions: 0, attachFailures: 0,
+                            invariantErrors: 0, maxQueueWaitMs: 0, maxPopInMs: 0, popInSamples: 0, collects: 0, firstUseFrameMs: Object.create(null) },
+                    };
+                    s.group.name = GROUP_NAME; scene.add(s.group);
+                    const protos = [...new Set(objs.map((o) => o.proto))].sort(), C = we03c2.getConstants();
+                    const texCfg = (cs) => ({ colorSpace: cs, wrapS: three.RepeatWrapping, wrapT: three.RepeatWrapping, magFilter: three.LinearFilter, minFilter: three.LinearMipmapLinearFilter, generateMipmaps: true, flipY: false });
+                    for (const p of protos) {
+                        const pr = s.protoRes[p] = {
+                            atlasB: atlasBuilder(C.PROTOS[p].pal), maskB: maskBuilder(p), gd: null, atlas: null, mask: null, mat: null,
+                            aKey: `TEXTURE:${NS}/${p}-atlas@${REV}`, mKey: `TEXTURE:${NS}/${p}-mask@${REV}`, matKey: `MATERIAL:${NS}/${p}-mat@${REV}`,
+                            gKey: `GEOMETRY:${NS}/${p}-mesh@${REV}#lod${lod}`, gDesc: frz({ variant: `lod${lod}`, proto: p }), matDeps: null,
+                        };
+                        pr.matDesc = frz({ kind: 'MeshLambertMaterial', aoMapIntensity: 0.55, textures: frz({ map: pr.aKey, aoMap: pr.mKey }) });
+                        pr.gFactory = (m) => {
+                            const g = m.geometry(), gd = pr.gd;
+                            g.setAttribute('position', m.attribute(gd.positions, 3)); g.setAttribute('normal', m.attribute(gd.normals, 3));
+                            g.setAttribute('uv', m.attribute(gd.uvs, 2)); g.setIndex(m.attribute(gd.indices, 1));
+                            return g;
+                        };
+                        s.prep.push(() => { pr.gd = we03c2.buildPrototypeGeometryData(p, lod); });
+                        for (const [b, n] of [[pr.atlasB, PARAMS.ATLAS_BAND_ROWS], [pr.maskB, PARAMS.MASK_BAND_ROWS]]) for (let y = 0; y < b.rows; y += n) s.prep.push(() => b.band(y, y + n));
+                        s.prep.push(() => { // texture creation + material: indivisible unit, GPU upload happens at first render (recorded as firstUseFrameMs)
+                            const aCfg = texCfg(three.SRGBColorSpace), mCfg = texCfg(three.NoColorSpace), reg = s.assetReg;
+                            const a = reg.acquire({ key: pr.aKey, type: 'TEXTURE', descriptor: { width: 1024, height: 1024, format: three.RGBAFormat, type: three.UnsignedByteType, ...aCfg }, cachePolicy: CACHE_POLICY,
+                                factory: (m) => { s.textureFactoryCalls += 1; return Object.assign(m.texture('DataTexture', pr.atlasB.data, 1024, 1024, three.RGBAFormat, three.UnsignedByteType), aCfg, { needsUpdate: true }); } });
+                            s.sessionHandles.push(a.handle); pr.atlas = a.resource;
+                            const k = reg.acquire({ key: pr.mKey, type: 'TEXTURE', descriptor: { width: 512, height: 512, format: three.RedFormat, type: three.UnsignedByteType, ...mCfg }, cachePolicy: CACHE_POLICY,
+                                factory: (m) => { s.textureFactoryCalls += 1; return Object.assign(m.texture('DataTexture', pr.maskB.data, 512, 512, three.RedFormat, three.UnsignedByteType), mCfg, { needsUpdate: true }); } });
+                            s.sessionHandles.push(k.handle); pr.mask = k.resource; pr.matDeps = frz({ map: a.handle, aoMap: k.handle });
+                            const mt = reg.acquire({ key: pr.matKey, type: 'MATERIAL', descriptor: pr.matDesc, deps: pr.matDeps, cachePolicy: CACHE_POLICY,
+                                factory: (m, d) => m.material('MeshLambertMaterial', { map: d.map, aoMap: d.aoMap, aoMapIntensity: 0.55 }) });
+                            s.sessionHandles.push(mt.handle); pr.mat = mt.resource;
+                        });
+                    }
+                    for (let i = 0; i < objs.length; i += PARAMS.REGISTER_BATCH) {
+                        s.prep.push(() => {
+                            for (let k = i; k < Math.min(i + PARAMS.REGISTER_BATCH, objs.length); k++) {
+                                const o = objs[k], rec = s.chunkReg.register({ object_id: o.id, prototype_id: o.proto, bounds: { minX: o.b[0], minZ: o.b[1], maxX: o.b[2], maxZ: o.b[3] } });
+                                const cx = (o.b[0] + o.b[2]) / 2, cz = (o.b[1] + o.b[3]) / 2, y = terrainHeight(cx, cz);
+                                if (!Number.isFinite(y)) throw new Error('INVALID_TERRAIN_HEIGHT');
+                                s.items.set(o.id, frz({ id: o.id, proto: o.proto, idx: k, cx, cz, y, chunk: rec.chunk_id }));
+                            }
+                        });
+                    }
+                    if (we03c2b && typeof we03c2b.createReplayDriver === 'function') {
+                        s.driver = we03c2b.createReplayDriver({ three, renderer, scene, camera, terrainHeight, we03c2: adapter, clock: now, testMode: true, raf, cancelRaf });
+                    }
+                    if (typeof raf === 'function') { const mySid = s.sid, step = () => { if (!s || s.sid !== mySid) return; s.rafId = 0; tick(); if (s && s.sid === mySid && (s.state === 'PREPARING' || s.state === 'READY')) s.rafId = raf(step); }; s.rafId = raf(step); }
+                    return frz({ accepted: true, reason: null, sessionId: s.sid });
+                }
+
+                function observe() {
+                    const d = s.driver ? s.driver.snapshot() : null;
+                    if (d && (d.state === 'RUNNING' || d.state === 'COMPLETE') && d.pose) return frz({ source: 'REPLAY', x: d.pose.x, z: d.pose.z });
+                    const p = typeof getPlayerPosition === 'function' ? getPlayerPosition() : null; // read-only: never written
+                    return p && Number.isFinite(p.x) && Number.isFinite(p.z) ? frz({ source: 'PLAYER', x: p.x, z: p.z }) : null;
+                }
+                const bState = (id) => { const r = s.chunkReg.getObject(id); return r ? r.visual_state : null; };
+                function cancelHeld(id) { // not retained: QUEUED/LOADING/READY -> UNLOADED, pending retry -> UNLOADED; ACTIVE waits for the budgeted eviction
+                    if (s.queued.has(id)) { const q = s.queued.get(id); s.queued.delete(id); s.chunkReg.transitionVisualState(id, 'UNLOADED', q.token); s.st.cancellations += 1; }
+                    else if (s.loading.has(id)) { const tok = s.loading.get(id); s.loading.delete(id); s.chunkReg.transitionVisualState(id, 'UNLOADED', tok); s.st.cancellations += 1; }
+                    else if (s.retryAt.has(id)) { s.retryAt.delete(id); s.chunkReg.transitionVisualState(id, 'UNLOADED'); s.st.cancellations += 1; }
+                    else if (s.live.has(id) && !s.live.get(id).active) {
+                        const e = s.live.get(id); s.live.delete(id); s.chunkReg.transitionVisualState(id, 'UNLOADED', e.token); releaseEntry(e); s.st.cancellations += 1;
+                    }
+                }
+                function reconcile(t) {
+                    const o = observe();
+                    s.lastRec = t;
+                    if (!o) return;
+                    s.obs = o;
+                    const L = PARAMS.LEAVE_M + 1, hits = s.chunkReg.queryAABB({ minX: o.x - L, minZ: o.z - L, maxX: o.x + L, maxZ: o.z + L });
+                    const retained = new Set(), desired = new Set(), toRequest = [];
+                    s.dist.clear();
+                    for (const r of hits) {
+                        const id = r.object_id;
+                        if (retained.has(id)) continue; // canonical object_id dedup across coverage chunks
+                        const d = aabbDistance(r.bounds, o.x, o.z), held = HELD.includes(r.visual_state) || s.retryAt.has(id);
+                        if (d <= PARAMS.ENTER_M || (d <= PARAMS.LEAVE_M && held)) {
+                            retained.add(id); s.dist.set(id, d);
+                            if (d <= PARAMS.ENTER_M) desired.add(id);
+                            if (r.visual_state === 'UNLOADED' && !s.exhausted.has(id)) toRequest.push(id);
+                        }
+                    }
+                    for (const id of [...s.queued.keys(), ...s.loading.keys(), ...s.retryAt.keys(), ...s.live.keys()]) if (!retained.has(id)) cancelHeld(id);
+                    s.retained = retained; s.desired = desired;
+                    for (const id of toRequest) {
+                        const r = s.chunkReg.requestVisualLoad(id);
+                        if (r.accepted && !r.deduplicated) s.queued.set(id, { token: r.generation_token, at: t });
+                    }
+                }
+                function startLoad(id, q, t) {
+                    s.queued.delete(id);
+                    if (!s.chunkReg.transitionVisualState(id, 'LOADING', q.token).accepted) { s.st.invariantErrors += 1; return; }
+                    const it = s.items.get(id), pr = s.protoRes[it.proto], attempt = (s.attempts.get(id) || 0) + 1;
+                    const entry = { sid: s.sid, id, token: q.token, reg: s.assetReg, handles: [], mesh: null, active: false, released: false, releaseErrors: 0, reqAt: q.at };
+                    let err = null, errCode = null;
+                    s.attempts.set(id, attempt); s.st.loadStarts += 1; s.st.maxQueueWaitMs = Math.max(s.st.maxQueueWaitMs, t - q.at);
+                    try { // acquisitions are bound to this object_id + generation token; any failure rolls back this request only
+                        const g = s.assetReg.acquire({ key: pr.gKey, type: 'GEOMETRY', descriptor: pr.gDesc, cachePolicy: CACHE_POLICY, factory: pr.gFactory });
+                        entry.handles.push(g.handle);
+                        const m = s.assetReg.acquire({ key: pr.matKey, type: 'MATERIAL', descriptor: pr.matDesc, deps: pr.matDeps, cachePolicy: CACHE_POLICY, factory: () => { throw new Error('MATERIAL_NOT_SESSION_OWNED'); } });
+                        entry.handles.push(m.handle);
+                        const mesh = new three.Mesh(g.resource, m.resource);
+                        mesh.name = 'we03_c3_' + id; mesh.castShadow = false; mesh.receiveShadow = false;
+                        mesh.position.set(it.cx, it.y, it.cz); mesh.rotation.set(0, (it.idx & 1) ? Math.PI : 0, 0);
+                        entry.mesh = mesh;
+                    } catch (e) { errCode = e && typeof e.code === 'string' ? e.code : null; err = String(errCode || (e && e.message ? e.message : e)); releaseEntry(entry); entry.mesh = null; }
+                    const delay = Number(delayOf(id, attempt, s.sid));
+                    s.loading.set(id, q.token); s.inflight += 1; seq += 1;
+                    queue.push({ sid: s.sid, id, token: q.token, entry, err, errCode, due: t + (Number.isFinite(delay) && delay > 0 ? delay : 0), seq });
+                }
+                function complete(c, t) {
+                    if (c.sid === s.sid) s.inflight -= 1;
+                    const stale = () => { life.staleCompletions += 1; if (c.sid === s.sid) s.st.staleCompletions += 1; else life.staleSessionCompletions += 1; releaseEntry(c.entry); };
+                    if (c.sid !== s.sid || s.loading.get(c.id) !== c.token) return stale(); // previous session, cancelled or replaced generation
+                    s.loading.delete(c.id);
+                    if (c.err !== null) {
+                        s.chunkReg.completeVisualEvent(c.id, 'FAILED', c.token); s.st.failures += 1;
+                        const a = (s.fails.get(c.id) || 0) + 1; // failures, not cancelled loads, count towards the two retries
+                        s.fails.set(c.id, a);
+                        if (NON_RETRYABLE.includes(c.errCode)) { s.exhausted.add(c.id); s.st.nonRetryable += 1; }
+                        else if (a <= PARAMS.RETRY_MS.length) s.retryAt.set(c.id, t + PARAMS.RETRY_MS[a - 1]); else s.exhausted.add(c.id);
+                        return;
+                    }
+                    if (!s.chunkReg.completeVisualEvent(c.id, 'READY', c.token).accepted) return stale();
+                    s.live.set(c.id, c.entry);
+                }
+                function activate(id, e, t) {
+                    try { s.group.add(e.mesh); } catch (_) {
+                        if (e.mesh.parent) e.mesh.parent.remove(e.mesh);
+                        s.live.delete(id); s.chunkReg.transitionVisualState(id, 'UNLOADED', e.token); releaseEntry(e); s.exhausted.add(id); s.st.attachFailures += 1; return; // scene failure: not retried
+                    }
+                    if (!s.chunkReg.completeVisualEvent(id, 'ACTIVE', e.token).accepted) { s.group.remove(e.mesh); s.live.delete(id); releaseEntry(e); s.st.invariantErrors += 1; return; }
+                    e.active = true; s.st.activations += 1; s.st.popInSamples += 1; s.st.maxPopInMs = Math.max(s.st.maxPopInMs, t - e.reqAt);
+                    const p = s.items.get(id).proto;
+                    if (!s.firstUse[p]) s.firstUse[p] = { at: t, done: false };
+                }
+                function evict(id, e) {
+                    if (!s.chunkReg.completeVisualEvent(id, 'EVICTING', e.token).accepted) s.st.invariantErrors += 1;
+                    s.group.remove(e.mesh); // detach first, then release this generation's own handles
+                    s.live.delete(id); releaseEntry(e);
+                    if (!s.chunkReg.completeVisualEvent(id, 'UNLOADED', e.token).accepted) s.st.invariantErrors += 1;
+                    s.st.evictions += 1;
+                }
+                function retryDue(t) {
+                    for (const [id, at] of [...s.retryAt]) {
+                        if (at > t) continue;
+                        s.retryAt.delete(id);
+                        if (!s.retained.has(id)) { s.chunkReg.transitionVisualState(id, 'UNLOADED'); continue; }
+                        const r = s.chunkReg.requestVisualLoad(id); // FAILED -> QUEUED with B's fresh token
+                        if (r.accepted) { s.queued.set(id, { token: r.generation_token, at: t }); s.st.retries += 1; }
+                    }
+                }
+                function tick() {
+                    if (!s || (s.state !== 'PREPARING' && s.state !== 'READY')) return;
+                    const t0 = now(), mySid = s.sid;
+                    let units = 0;
+                    const more = () => units === 0 || now() - t0 < PARAMS.FRAME_MS; // budget checked before every separable unit
+                    const unit = (fn) => { const u = now(); fn(); const d = now() - u; units += 1; if (d > s.st.maxUnitMs) s.st.maxUnitMs = d; if (d > PARAMS.FRAME_MS) s.st.overruns += 1; };
+                    try {
+                        if ((typeof getPreset === 'function' ? getPreset() : 'UNSUPPORTED') !== s.preset) { teardown('PRESET_CHANGED'); return; }
+                        if (s.state === 'PREPARING') {
+                            while (s.prepAt < s.prep.length && more()) unit(s.prep[s.prepAt++]);
+                            s.st.initFrames += 1; s.st.initMaxFrameMs = Math.max(s.st.initMaxFrameMs, now() - t0); s.st.initMaxUnitMs = s.st.maxUnitMs;
+                            if (s.prepAt === s.prep.length) {
+                                if (s.items.size !== s.objectTotal || s.chunkReg.snapshot().objectCount !== s.objectTotal) throw new Error('INCOMPLETE_PREPARATION');
+                                s.state = 'READY'; s.readyAt = now(); s.st.initMs = s.readyAt - s.startAt;
+                            }
+                            return;
+                        }
+                        for (const p in s.firstUse) { const f = s.firstUse[p]; if (!f.done && t0 > f.at) { f.done = true; s.st.firstUseFrameMs[p] = t0 - f.at; } }
+                        if (queue.length) {
+                            queue.sort((a, b) => (a.due - b.due) || (a.seq - b.seq));
+                            while (queue.length && queue[0].due <= t0 && s.sid === mySid && more()) { const c = queue.shift(); unit(() => complete(c, t0)); } // budgeted; rest stays queued in (due, seq) order
+                        }
+                        if (s.retryAt.size) retryDue(t0);
+                        if (t0 - s.lastRec >= PARAMS.RECONCILE_MS) reconcile(t0);
+                        let n = 0;
+                        for (const [id, e] of [...s.live]) { if (n >= PARAMS.MAX_EVICTIONS || !more()) break; if (e.active && !s.retained.has(id)) { unit(() => evict(id, e)); n += 1; } }
+                        n = 0;
+                        for (const [id, e] of [...s.live]) { if (n >= PARAMS.MAX_ACTIVATIONS || !more()) break; if (!e.active && s.retained.has(id)) { unit(() => activate(id, e, t0)); n += 1; } }
+                        if (s.queued.size && s.inflight < PARAMS.MAX_INFLIGHT) {
+                            const dist = (id) => (s.dist.has(id) ? s.dist.get(id) : Infinity), aged = (q) => t0 - q.at >= PARAMS.AGING_MS;
+                            const cand = [...s.queued].sort(([ia, a], [ib, b]) => {
+                                const ga = aged(a), gb = aged(b);
+                                if (ga !== gb) return ga ? -1 : 1;
+                                return (ga ? a.at - b.at : 0) || (dist(ia) - dist(ib)) || cmpId(ia, ib);
+                            });
+                            for (let i = 0; i < cand.length && i < PARAMS.MAX_STARTS && s.inflight < PARAMS.MAX_INFLIGHT && more(); i++) unit(() => startLoad(cand[i][0], cand[i][1], t0));
+                        }
+                        if (s.dirty) { s.dirty = false; s.assetReg.collect(); s.st.collects += 1; } // TRANSIENT zero-ref records are disposed in the same tick
+                        if (s.replay && !s.replayStarted && s.driver && t0 - s.readyAt >= PARAMS.REPLAY_DELAY_MS) { s.replayStarted = true; s.driver.start(s.replay, 'real_time'); }
+                    } catch (err) {
+                        if (s && s.sid === mySid) { const code = err && err.code ? err.code : (err && err.message ? err.message : 'TICK_FAILED'); try { teardown('ERROR'); } catch (_) { /* reported below */ } s.state = 'FAILED'; s.lastError = code; }
+                        return;
+                    } finally {
+                        if (s && s.sid === mySid && s.st) { const w = now() - t0; s.st.frames += 1; s.st.workMs += w; if (w > s.st.maxFrameMs) s.st.maxFrameMs = w; }
+                    }
+                }
+
+                function teardown(reason = 'EXPLICIT') {
+                    if (!s || !s.assetReg || s.state === 'OFF') return OFF_RESULT;
+                    if (s.state === 'PREPARING') life.initCancellations += 1;
+                    const old = s, reg = old.assetReg;
+                    old.state = 'TEARING_DOWN'; life.teardowns += 1;
+                    if (old.rafId && typeof cancelRaf === 'function') { try { cancelRaf(old.rafId); } catch (_) { /* ignore */ } }
+                    old.rafId = 0;
+                    let driverOk = true;
+                    if (old.driver) { const r = old.driver.stop(); driverOk = r.accepted && r.restoreOk !== false; }
+                    if (old.group.parent) old.group.parent.remove(old.group);
+                    while (old.group.children.length) old.group.remove(old.group.children[old.group.children.length - 1]);
+                    for (const c of queue) if (c.sid === old.sid) releaseEntry(c.entry); // in-flight work: released now, its completion stays stale
+                    for (const e of old.live.values()) releaseEntry(e);
+                    old.live.clear(); old.loading.clear(); old.queued.clear(); old.retryAt.clear(); old.inflight = 0;
+                    while (old.sessionHandles.length) reg.release(old.sessionHandles.pop());
+                    reg.collect(); reg.clearCache(); reg.collect();
+                    const pre = reg.snapshot(), sd = reg.shutdown();
+                    for (const id of old.chunkReg.snapshot().objectIds) old.chunkReg.remove(id);
+                    const ok = sd.accepted && pre.disposalFailureCount === 0 && driverOk;
+                    lastCleanup = frz({ accepted: ok, reason, disposedCount: pre.successfulDisposalCount, disposalFailureCount: pre.disposalFailureCount, outstandingHandleCount: sd.outstandingHandleCount, driverRestoreOk: driverOk });
+                    old.state = ok ? 'OFF' : 'FAILED'; old.lastError = ok ? null : 'TEARDOWN_FAILED';
+                    return lastCleanup;
+                }
+
+                function snapshot() {
+                    const byState = { UNLOADED: 0, QUEUED: 0, LOADING: 0, READY: 0, ACTIVE: 0, EVICTING: 0, FAILED: 0 };
+                    const ok = s && s.chunkReg && (s.state === 'PREPARING' || s.state === 'READY');
+                    if (ok) for (const id of s.items.keys()) byState[bState(id)] += 1;
+                    const a = ok ? s.assetReg.snapshot() : null, t = now();
+                    let oldest = 0;
+                    if (ok) for (const q of s.queued.values()) oldest = Math.max(oldest, t - q.at);
+                    return frz({
+                        state: s ? s.state : 'OFF', mode: 'STREAM', sessionId: s ? s.sid : 0, fixtureCount: s ? s.count || 0 : 0, fixedLod: s && s.lod !== undefined ? s.lod : null,
+                        preset: s ? s.preset || null : null, replay: s ? s.replay || null : null, replayStarted: !!(s && s.replayStarted),
+                        observer: s && s.obs ? s.obs : null, registeredObjectCount: ok ? s.items.size : 0,
+                        desiredCount: ok ? s.desired.size : 0, retainedCount: ok ? s.retained.size : 0, byState: frz(byState),
+                        attachedMeshCount: ok ? s.group.children.length : 0, groupAttached: !!(ok && s.group.parent === scene),
+                        queuedCount: ok ? s.queued.size : 0, inflightCount: ok ? s.inflight : 0, pendingRetryCount: ok ? s.retryAt.size : 0, exhaustedCount: ok ? s.exhausted.size : 0,
+                        oldestQueueAgeMs: oldest, stats: frz({ ...(s && s.st ? s.st : {}), firstUseFrameMs: frz({ ...(s && s.st ? s.st.firstUseFrameMs : {}) }) }),
+                        lifetime: frz({ ...life }), queueLength: queue.length, textureFactoryCalls: s ? s.textureFactoryCalls || 0 : 0,
+                        geometryRecordCount: a ? a.geometryRecordCount : 0, materialRecordCount: a ? a.materialRecordCount : 0, textureRecordCount: a ? a.textureRecordCount : 0,
+                        activeHandleCount: a ? a.activeExternalHandleCount : 0, dependencyHandleCount: a ? a.activeDependencyHandleCount : 0,
+                        zeroReferenceRecordCount: a ? a.zeroReferenceRecordCount : 0, cachedRecordCount: a ? a.cachedRecordCount : 0,
+                        estimatedGeometryBytes: a ? a.estimatedGeometryBytes : 0, estimatedTextureBytes: a ? a.estimatedTextureBytes : 0,
+                        rafActive: !!(s && s.rafId), lastError: s ? s.lastError : null, lastCleanup,
+                    });
+                }
+                const getTexturesForProbe = () => (!s || !s.protoRes || s.state !== 'READY') ? frz([]) : frz(Object.keys(s.protoRes).sort().map((p) => frz({ proto: p, atlas: s.protoRes[p].atlas, mask: s.protoRes[p].mask, mat: s.protoRes[p].mat })));
+                const inspect = () => (!s || !s.group) ? null : frz({ group: s.group, assetReg: s.assetReg, chunkReg: s.chunkReg, sid: s.sid, liveTokens: frz(new Map([...s.live].map(([id, e]) => [id, e.token]))), retained: frz([...s.retained]) });
+                return frz({ start, tick, teardown, snapshot, getTexturesForProbe, getReplayDriver: () => (s && s.driver) || null, inspect });
+            }
+
+            const bootQ = parseStreamQuery(typeof location !== 'undefined' && location ? location.search : '');
+            let live = null;
+            if (bootQ.mode === 'STREAM' && typeof window !== 'undefined' && window.__VH) {
+                const vh = window.__VH;
+                live = createController({
+                    three: vh.THREE, scene: vh.scene, renderer: vh.renderer, camera: vh.camera, terrainHeight: vh.__th,
+                    we03: vh.we03, we03c1: vh.we03c1, we03c2: vh.we03c2, we03c2b: vh.we03c2b,
+                    getPreset: () => (typeof PROFILE === 'string' && vh.STATE ? PROFILE + '_' + vh.STATE.quality : 'UNSUPPORTED'),
+                    getPlayerPosition: () => vh.getActivePosition(), clock: () => performance.now(),
+                    raf: (fn) => requestAnimationFrame(fn), cancelRaf: (id) => cancelAnimationFrame(id),
+                });
+                live.start({ count: bootQ.count, lod: bootQ.lod, replay: bootQ.replay });
+            }
+            const bootSnap = frz({ state: bootQ.mode === 'INVALID' ? 'FAILED' : 'OFF', mode: bootQ.mode, sessionId: 0, lastError: bootQ.error, attachedMeshCount: 0, rafActive: false });
+            return frz({
+                getConstants: () => frz({ PARAMS, NON_RETRYABLE, NS, REV, GROUP_NAME, CACHE_POLICY, COUNTS, LODS, REPLAYS }), parseStreamQuery, createController,
+                snapshot: () => (live ? live.snapshot() : bootSnap), teardown: (reason) => (live ? live.teardown(reason) : OFF_RESULT),
+                getReplayDriver: () => (live ? live.getReplayDriver() : null), getTexturesForProbe: () => (live ? live.getTexturesForProbe() : frz([])),
+            });
+        })();
+        if (typeof window !== 'undefined' && window.__VH) window.__VH.we03c3 = WE03C3_API;
+        // === WE03C3-VISUAL-LIFECYCLE END ===
     </script>
 </body>
 </html>
