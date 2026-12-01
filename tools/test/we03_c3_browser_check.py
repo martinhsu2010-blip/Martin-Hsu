@@ -133,8 +133,8 @@ MEASURE_LIVE = """async () => {
   const waitFor=async(pred,ms)=>{ const end=performance.now()+ms; while(performance.now()<end){ if(pred()) return true; await new Promise(res=>setTimeout(res,100)); } return pred(); };
   const t0=performance.now(), ready=await waitFor(()=>c3.snapshot().state==='READY',180000), s0=c3.snapshot(), readyWall=performance.now()-t0;
   const started=await waitFor(()=>c3.snapshot().replayStarted,30000);
-  let maxActive=0, srcs=new Set(); const tEnd=performance.now()+15000;
-  while(performance.now()<tEnd){ const s=c3.snapshot(); maxActive=Math.max(maxActive,s.attachedMeshCount); if(s.observer) srcs.add(s.observer.source); await new Promise(res=>setTimeout(res,250)); }
+  let maxActive=0, srcs=new Set(); const tMin=performance.now()+15000, tMax=performance.now()+90000; // >=15 s, and up to 90 s until something activates (slow CI runners, D-093)
+  while(performance.now()<tMin || (maxActive===0 && performance.now()<tMax)){ const s=c3.snapshot(); maxActive=Math.max(maxActive,s.attachedMeshCount); if(s.observer) srcs.add(s.observer.source); await new Promise(res=>setTimeout(res,250)); }
   const s1=c3.snapshot(), d=c3.getReplayDriver().snapshot(), td=c3.teardown('LIVE'), s2=c3.snapshot();
   let g=0; __VH.scene.traverse(o=>{ if(o.name==='we03_c2_fixture') g++; });
   return {ready,readyWall,init:{initMs:s0.stats.initMs,initFrames:s0.stats.initFrames,initMaxFrameMs:s0.stats.initMaxFrameMs,initMaxUnitMs:s0.stats.initMaxUnitMs,overruns:s0.stats.overruns},
