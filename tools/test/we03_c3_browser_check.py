@@ -206,7 +206,7 @@ def main():
         _, pf = run_side(pw, exe, host, "pr", save_fx, "", "MED", MEASURE_POSTFX)
         _, both = run_side(pw, exe, host, "pr", save_fx, "?we03test=40&we03stream=40", "LOW", "async () => { const e=performance.now()+120000; while(performance.now()<e && __VH.we03c2.snapshot().state!=='READY') await new Promise(r=>requestAnimationFrame(r)); let g=0; __VH.scene.traverse(o=>{ if(o.name==='we03_c2_fixture') g++; }); return {c3:__VH.we03c3.snapshot(), c2:__VH.we03c2.snapshot().state, c2Meshes:__VH.we03c2.snapshot().fixtureMeshCount, groups:g}; }")
         _, lv = run_side(pw, exe, host, "pr", save_fx, "?we03stream=120&we03slod=2&we03sreplay=S1_B1_border_sweep", "LOW", MEASURE_LIVE, freeze=False)
-        if "REPLAY" not in lv["sources"] and lv["driver"]["interruption"] == "INTERRUPTED":  # runner frame gap > 1 s interrupted the C2b driver: rerun once, same assertions (D-096)
+        if lv["driver"]["interruption"] == "INTERRUPTED" and not (lv["maxActive"] > 0 and "REPLAY" in lv["sources"]):  # runner frame gap > 1 s interrupted the C2b driver: rerun once, same assertions (D-096)
             print("LIVE: replay interrupted on this runner", lv["driver"], "- rerunning once")
             _, lv = run_side(pw, exe, host, "pr", save_fx, "?we03stream=120&we03slod=2&we03sreplay=S1_B1_border_sweep", "LOW", MEASURE_LIVE, freeze=False)
     # G24/G26/G28 normal-mode parity (BASE/BASE control, then BASE/PR)
