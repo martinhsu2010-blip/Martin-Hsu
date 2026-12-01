@@ -101,7 +101,8 @@ function outsideCheck(h = html) {
     const strip = (t, name) => { const re = new RegExp('^[^\\n]*' + name + ' BEGIN[^\\n]*\\n[\\s\\S]*?^[^\\n]*' + name + ' END[^\\n]*\\n', 'gm'); assert.ok((t.match(re) || []).length <= 1, 'C4_G35 ' + name + ' at most once'); return t.replace(re, ''); };
     assert.equal(strip(strip(h, 'WE03C4-LOD-CONTROLLER'), 'WE03C3-VISUAL-LIFECYCLE'), strip(before, 'WE03C3-VISUAL-LIFECYCLE'), 'C4_G35_OUTSIDE only the C3 and C4 sections may differ from BASE');
     assert.equal(h.indexOf('        // === WE03C4-LOD-CONTROLLER BEGIN ==='), h.indexOf('        // === WE03C3-VISUAL-LIFECYCLE END ===\n') + '        // === WE03C3-VISUAL-LIFECYCLE END ===\n'.length, 'C4_G35_OUTSIDE C4 directly after C3 END');
-    const changed = execFileSync('git', ['diff', '--name-only', BASE], { cwd: root, encoding: 'utf8' }).split('\n').filter(Boolean);
+    const IMPL = 'a4966fccc9e8112121fd39fcb3af059e4c9f4934'; // T-018C4 merge commit (#194); later PRs may change other files (D-096)
+    const changed = execFileSync('git', ['diff', '--name-only', BASE, IMPL], { cwd: root, encoding: 'utf8' }).split('\n').filter(Boolean);
     assert.ok(changed.every((f) => ['index.html', 'tools/test/we03_c4_lod_controller_check.mjs', 'tools/test/we03_c4_browser_check.py'].includes(f)), `C4_G36_FILE_ALLOWLIST ${changed}`);
 }
 function checkStaticAndNormal(src = { c3: c3Block, c4: block }) {
