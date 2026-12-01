@@ -53,7 +53,7 @@ VISUAL = """async () => {
   drv.stop(); const acc={};
   for (const name of ['S2_B2_reversal','S6_high_speed_pass']) { // accelerated camera traces (visual evidence only)
     const a=drv.start(name,'accelerated'), dur=vh.we03c2b.listScenarios().find(x=>x.name===name).sim_seconds; let mx=0, ms=0, gen0=e.snapshot().prediction.generation;
-    for (let t=0;t<=dur+1e-9;t+=0.25) { drv.setTime(t); for (let k=0;k<3;k++) await frame(); const s=e.snapshot(); mx=Math.max(mx,s.c3.attachedMeshCount); ms=Math.max(ms,s.prediction.speculativeCount); }
+    for (let t=0;t<=dur+1e-9;t+=2) { drv.setTime(t); for (let k=0;k<2;k++) await frame(); // coarse: headless frames are slow; visual evidence only const s=e.snapshot(); mx=Math.max(mx,s.c3.attachedMeshCount); ms=Math.max(ms,s.prediction.speculativeCount); }
     const s=e.snapshot(); acc[name]={accepted:a.accepted, maxActive:mx, maxSpec:ms, generations:s.prediction.generation-gen0, c3State:s.c3.state, invariantErrors:s.c3.stats.invariantErrors, stale:s.c3.stats.staleCompletions}; drv.stop();
   }
   const s=e.snapshot(), td=e.teardown('VISUAL'), off=await wait(()=>e.snapshot().state==='OFF', 60000);
