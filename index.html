@@ -14171,10 +14171,14 @@
                     if (s && (s.state === 'PREPARING' || s.state === 'READY')) return frz({ accepted: false, reason: 'ALREADY_ACTIVE' });
                     const count = opts && opts.count, lod = opts && opts.lod !== undefined ? opts.lod : 2, replay = opts && opts.replay ? opts.replay : null;
                     if (!COUNTS.includes(count)) return failStart('INVALID_WE03STREAM');
-                    if (!LODS.includes(lod)) return failStart('INVALID_WE03SLOD');
+                    if (!LODS.includes(lod) && lod !== 'auto') return failStart('INVALID_WE03SLOD');
                     if (replay !== null && !REPLAYS.includes(replay)) return failStart('INVALID_WE03SREPLAY');
                     const preset = typeof getPreset === 'function' ? getPreset() : 'UNSUPPORTED';
                     if (!we03c2.getConstants().SUPPORTED_PRESETS.includes(preset)) return failStart('UNSUPPORTED_PRESET');
+                    const pol = lod === 'auto' ? env.lodPolicy : null; // T-018C4: auto mode needs the C4 policy; fixed mode never reads it
+                    if (lod === 'auto' && !(pol && ['radii', 'intervalMs', 'select', 'createTracker', 'distance'].every((k) => typeof pol[k] === 'function'))) return failStart('INVALID_LOD_POLICY');
+                    const R = pol ? pol.radii(preset) : null;
+                    if (pol && !R) return failStart('UNSUPPORTED_PRESET');
                     const objs = we03c2.getCanonicalObjects(count), t = now();
                     sidCounter += 1; life.sessions += 1;
                     s = {
@@ -14189,9 +14193,16 @@
                             invariantErrors: 0, maxQueueWaitMs: 0, maxPopInMs: 0, popInSamples: 0, collects: 0, firstUseFrameMs: Object.create(null) },
                     };
                     s.group.name = GROUP_NAME; scene.add(s.group);
+                    s.R = PARAMS;
+                    if (pol) {
+                        Object.assign(s, { pol, R: frz({ ...PARAMS, ENTER_M: R.entry, LEAVE_M: R.retention }), lodMs: pol.intervalMs(preset), lastLod: -Infinity, tracker: pol.createTracker(), rep: new Map(), lodObs: null });
+                        s.lodSt = { evaluations: 0, invalidSamples: 0, starts: 0, commits: 0, upgrades: 0, downgrades: 0, cancelled: 0, superseded: 0, staleCompletions: 0, staleCommitRejected: 0,
+                            failures: 0, retries: 0, exhausted: 0, nonRetryable: 0, cooldownSuppressed: 0, hysteresisSuppressed: 0, maxLatencyMs: 0 };
+                    }
                     const protos = [...new Set(objs.map((o) => o.proto))].sort(), C = we03c2.getConstants();
                     const texCfg = (cs) => ({ colorSpace: cs, wrapS: three.RepeatWrapping, wrapT: three.RepeatWrapping, magFilter: three.LinearFilter, minFilter: three.LinearMipmapLinearFilter, generateMipmaps: true, flipY: false });
                     for (const p of protos) {
+                        const lod = s.pol ? 2 : s.lod; // auto: objects enter at LOD2 (C4-C7); fixed mode: the session LOD
                         const pr = s.protoRes[p] = {
                             atlasB: atlasBuilder(C.PROTOS[p].pal), maskB: maskBuilder(p), gd: null, atlas: null, mask: null, mat: null,
                             aKey: `TEXTURE:${NS}/${p}-atlas@${REV}`, mKey: `TEXTURE:${NS}/${p}-mask@${REV}`, matKey: `MATERIAL:${NS}/${p}-mat@${REV}`,
@@ -14205,6 +14216,18 @@
                             return g;
                         };
                         s.prep.push(() => { pr.gd = we03c2.buildPrototypeGeometryData(p, lod); });
+                        if (s.pol) { // auto: LOD1/LOD0 geometry data as their own budgeted units; atlas, mask and material stay shared across LODs (C4-C10)
+                            pr.lods = [0, 1].map((n) => ({ n, gd: null, gKey: `GEOMETRY:${NS}/${p}-mesh@${REV}#lod${n}`, gDesc: frz({ variant: `lod${n}`, proto: p }) })).concat([pr]);
+                            for (const q of [pr.lods[1], pr.lods[0]]) {
+                                q.gFactory = (m) => {
+                                    const g = m.geometry(), gd = q.gd;
+                                    g.setAttribute('position', m.attribute(gd.positions, 3)); g.setAttribute('normal', m.attribute(gd.normals, 3));
+                                    g.setAttribute('uv', m.attribute(gd.uvs, 2)); g.setIndex(m.attribute(gd.indices, 1));
+                                    return g;
+                                };
+                                s.prep.push(() => { q.gd = we03c2.buildPrototypeGeometryData(p, q.n); });
+                            }
+                        }
                         for (const [b, n] of [[pr.atlasB, PARAMS.ATLAS_BAND_ROWS], [pr.maskB, PARAMS.MASK_BAND_ROWS]]) for (let y = 0; y < b.rows; y += n) s.prep.push(() => b.band(y, y + n));
                         s.prep.push(() => { // texture creation + material: indivisible unit, GPU upload happens at first render (recorded as firstUseFrameMs)
                             const aCfg = texCfg(three.SRGBColorSpace), mCfg = texCfg(three.NoColorSpace), reg = s.assetReg;
@@ -14225,7 +14248,7 @@
                                 const o = objs[k], rec = s.chunkReg.register({ object_id: o.id, prototype_id: o.proto, bounds: { minX: o.b[0], minZ: o.b[1], maxX: o.b[2], maxZ: o.b[3] } });
                                 const cx = (o.b[0] + o.b[2]) / 2, cz = (o.b[1] + o.b[3]) / 2, y = terrainHeight(cx, cz);
                                 if (!Number.isFinite(y)) throw new Error('INVALID_TERRAIN_HEIGHT');
-                                s.items.set(o.id, frz({ id: o.id, proto: o.proto, idx: k, cx, cz, y, chunk: rec.chunk_id }));
+                                s.items.set(o.id, frz({ id: o.id, proto: o.proto, idx: k, cx, cz, y, chunk: rec.chunk_id, b: rec.bounds }));
                             }
                         });
                     }
@@ -14252,6 +14275,7 @@
                     }
                 }
                 function reconcile(t) {
+                    const PARAMS = s.R; // fixed mode: C3 PARAMS (650/750); auto: 0.90 / 1.10 x D2OUT from the C4 policy (C4-C4)
                     const o = observe();
                     s.lastRec = t;
                     if (!o) return;
@@ -14299,6 +14323,7 @@
                 }
                 function complete(c, t) {
                     if (c.sid === s.sid) s.inflight -= 1;
+                    if (c.rep) return completeRep(c, t);
                     const stale = () => { life.staleCompletions += 1; if (c.sid === s.sid) s.st.staleCompletions += 1; else life.staleSessionCompletions += 1; releaseEntry(c.entry); };
                     if (c.sid !== s.sid || s.loading.get(c.id) !== c.token) return stale(); // previous session, cancelled or replaced generation
                     s.loading.delete(c.id);
@@ -14319,11 +14344,13 @@
                         s.live.delete(id); s.chunkReg.transitionVisualState(id, 'UNLOADED', e.token); releaseEntry(e); s.exhausted.add(id); s.st.attachFailures += 1; return; // scene failure: not retried
                     }
                     if (!s.chunkReg.completeVisualEvent(id, 'ACTIVE', e.token).accepted) { s.group.remove(e.mesh); s.live.delete(id); releaseEntry(e); s.st.invariantErrors += 1; return; }
+                    if (s.pol) Object.assign(e, { lod: 2, want: 2, commitAt: -Infinity, dir: 0, repGen: 0, repExh: null }); // first representation is LOD2
                     e.active = true; s.st.activations += 1; s.st.popInSamples += 1; s.st.maxPopInMs = Math.max(s.st.maxPopInMs, t - e.reqAt);
                     const p = s.items.get(id).proto;
                     if (!s.firstUse[p]) s.firstUse[p] = { at: t, done: false };
                 }
                 function evict(id, e) {
+                    if (s.pol) cancelRep(id, 'EVICTED');
                     if (!s.chunkReg.completeVisualEvent(id, 'EVICTING', e.token).accepted) s.st.invariantErrors += 1;
                     s.group.remove(e.mesh); // detach first, then release this generation's own handles
                     s.live.delete(id); releaseEntry(e);
@@ -14338,6 +14365,88 @@
                         const r = s.chunkReg.requestVisualLoad(id); // FAILED -> QUEUED with B's fresh token
                         if (r.accepted) { s.queued.set(id, { token: r.generation_token, at: t }); s.st.retries += 1; }
                     }
+                }
+                // T-018C4 replacement lifecycle (C4-C8/C4-C9): B stays ACTIVE; identity = sid + object_id + B token + replacement generation + LOD;
+                // the candidate geometry is swapped into the existing mesh inside tick() only, then the replaced geometry handle is released.
+                function cancelRep(id, why) {
+                    const r = s.rep.get(id);
+                    if (!r) return;
+                    s.rep.delete(id); // a LOADING candidate is released by its now-stale completion
+                    if (r.cand) releaseEntry(r.cand);
+                    if (why === 'SUPERSEDED') s.lodSt.superseded += 1; else s.lodSt.cancelled += 1;
+                }
+                function evaluateLod(t) {
+                    s.lastLod = t; s.lodSt.evaluations += 1;
+                    const o = observe(), p = o ? s.tracker.sample(o.source, o.x, o.z, t) : null;
+                    if (!o || !p) { s.lodSt.invalidSamples += 1; return; } // keep the existing desired state
+                    s.lodObs = p;
+                    for (const [id, e] of s.live) {
+                        if (!e.active || !s.retained.has(id)) continue;
+                        const b = s.items.get(id).b, d = s.pol.distance(b, o.x, o.z), dUp = Math.min(d, s.pol.distance(b, p.x, p.z)); // look-ahead: upgrades only
+                        const dec = s.pol.select(s.preset, e.lod, d, dUp, t, e.commitAt, e.dir), r = s.rep.get(id);
+                        if (!dec || !LODS.includes(dec.target)) { s.lodSt.invalidSamples += 1; continue; }
+                        if (dec.reason === 'COOLDOWN') s.lodSt.cooldownSuppressed += 1; else if (dec.reason === 'HYSTERESIS') s.lodSt.hysteresisSuppressed += 1;
+                        e.want = dec.target;
+                        if (e.repExh !== null && e.repExh !== dec.target) e.repExh = null; // a new desired state may request again
+                        if (dec.target === e.lod || dec.target === e.repExh) { if (r) cancelRep(id, 'SUPERSEDED'); continue; }
+                        if (r && r.lod === dec.target) continue;
+                        if (r) cancelRep(id, 'SUPERSEDED');
+                        s.rep.set(id, { gen: ++e.repGen, lod: dec.target, state: 'QUEUED', at: t, first: t, fails: 0, retryAt: 0, cand: null, up: dec.target < e.lod ? 1 : 0 });
+                    }
+                }
+                function startRep(id, r, t) {
+                    const e = s.live.get(id), q = s.protoRes[s.items.get(id).proto].lods[r.lod];
+                    const cand = { sid: s.sid, id, reg: s.assetReg, handles: [], released: false, releaseErrors: 0, geom: null };
+                    let err = null, errCode = null;
+                    r.state = 'LOADING'; s.lodSt.starts += 1;
+                    try {
+                        const g = s.assetReg.acquire({ key: q.gKey, type: 'GEOMETRY', descriptor: q.gDesc, cachePolicy: CACHE_POLICY, factory: q.gFactory });
+                        cand.handles.push(g.handle); cand.geom = g.resource;
+                    } catch (x) { errCode = x && typeof x.code === 'string' ? x.code : null; err = String(errCode || (x && x.message ? x.message : x)); releaseEntry(cand); }
+                    const delay = Number(delayOf(id, 0, s.sid, frz({ lod: r.lod, gen: r.gen })));
+                    s.inflight += 1; seq += 1;
+                    queue.push({ rep: true, sid: s.sid, id, token: e.token, gen: r.gen, lod: r.lod, entry: cand, err, errCode, due: t + (Number.isFinite(delay) && delay > 0 ? delay : 0), seq });
+                }
+                function completeRep(c, t) {
+                    if (c.sid !== s.sid || !s.pol) { // another (auto or fixed) session's candidate: release only its own handle, count it on the controller
+                        life.staleRepCompletions = (life.staleRepCompletions || 0) + 1; releaseEntry(c.entry); return; // lazy key: fixed-only snapshots keep the accepted shape
+                    }
+                    const e = s.live.get(c.id), r = e ? s.rep.get(c.id) : null;
+                    if (!e || !e.active || e.token !== c.token || !r || r.gen !== c.gen || r.gen !== e.repGen || r.lod !== c.lod || r.state !== 'LOADING') {
+                        s.lodSt.staleCompletions += 1; releaseEntry(c.entry); return; // releases only its own candidate handle
+                    }
+                    if (c.err === null) { r.state = 'READY'; r.cand = c.entry; return; }
+                    s.lodSt.failures += 1; r.fails += 1;
+                    if (NON_RETRYABLE.includes(c.errCode) || r.fails > PARAMS.RETRY_MS.length) { // exhausted: keep the committed LOD
+                        s.rep.delete(c.id); e.repExh = c.lod; s.lodSt.exhausted += 1; if (NON_RETRYABLE.includes(c.errCode)) s.lodSt.nonRetryable += 1;
+                        return;
+                    }
+                    r.state = 'RETRY'; r.retryAt = t + PARAMS.RETRY_MS[r.fails - 1];
+                }
+                function repRetryDue(t) { // replacement retries: own counter, fresh replacement generation; superseded requests are gone from s.rep
+                    for (const [id, r] of s.rep) if (r.state === 'RETRY' && r.retryAt <= t) { r.state = 'QUEUED'; r.gen = ++s.live.get(id).repGen; r.at = t; s.lodSt.retries += 1; }
+                }
+                function commitRep(id, r, t) {
+                    const e = s.live.get(id), c = r.cand, rec = s.chunkReg.getObject(id);
+                    s.rep.delete(id);
+                    if (!e || !e.active || !c || c.released || c.sid !== s.sid || !rec || rec.visual_state !== 'ACTIVE' || rec.generation_token !== e.token || r.gen !== e.repGen || !s.retained.has(id)) {
+                        if (c) releaseEntry(c);
+                        s.lodSt.staleCommitRejected += 1; return;
+                    }
+                    const old = e.handles[0], from = e.lod;
+                    e.mesh.geometry = c.geom; // swap first: the mesh always references a live geometry
+                    e.handles[0] = c.handles.pop(); c.released = true;
+                    if (!e.reg.release(old).accepted) e.releaseErrors += 1;
+                    s.dirty = true; e.lod = r.lod; e.dir = r.lod < from ? -1 : 1; e.commitAt = t;
+                    s.lodSt.commits += 1; if (e.dir < 0) s.lodSt.upgrades += 1; else s.lodSt.downgrades += 1;
+                    s.lodSt.maxLatencyMs = Math.max(s.lodSt.maxLatencyMs, t - r.first);
+                }
+                function lodSnap() {
+                    const committed = [0, 0, 0], desired = [0, 0, 0], pending = { QUEUED: 0, LOADING: 0, READY: 0, RETRY: 0 };
+                    for (const e of s.live.values()) if (e.active) { committed[e.lod] += 1; desired[e.want] += 1; }
+                    for (const r of s.rep.values()) pending[r.state] += 1;
+                    return frz({ mode: 'AUTO', preset: s.preset, intervalMs: s.lodMs, entryM: s.R.ENTER_M, retentionM: s.R.LEAVE_M, committedByLod: frz(committed), desiredByLod: frz(desired),
+                        pending: frz(pending), observer: s.lodObs, velocityResets: s.tracker.resets(), stats: frz({ ...s.lodSt }) });
                 }
                 function tick() {
                     if (!s || (s.state !== 'PREPARING' && s.state !== 'READY')) return;
@@ -14363,10 +14472,13 @@
                         }
                         if (s.retryAt.size) retryDue(t0);
                         if (t0 - s.lastRec >= PARAMS.RECONCILE_MS) reconcile(t0);
+                        if (s.pol) { repRetryDue(t0); if (t0 - s.lastLod >= s.lodMs && more()) unit(() => evaluateLod(t0)); }
                         let n = 0;
                         for (const [id, e] of [...s.live]) { if (n >= PARAMS.MAX_EVICTIONS || !more()) break; if (e.active && !s.retained.has(id)) { unit(() => evict(id, e)); n += 1; } }
                         n = 0;
                         for (const [id, e] of [...s.live]) { if (n >= PARAMS.MAX_ACTIVATIONS || !more()) break; if (!e.active && s.retained.has(id)) { unit(() => activate(id, e, t0)); n += 1; } }
+                        if (s.pol) for (const [id, r] of [...s.rep]) { if (n >= PARAMS.MAX_ACTIVATIONS || !more()) break; if (r.state === 'READY') { unit(() => commitRep(id, r, t0)); n += 1; } } // commits share the 2/frame limit
+                        const starts0 = s.st.loadStarts;
                         if (s.queued.size && s.inflight < PARAMS.MAX_INFLIGHT) {
                             const dist = (id) => (s.dist.has(id) ? s.dist.get(id) : Infinity), aged = (q) => t0 - q.at >= PARAMS.AGING_MS;
                             const cand = [...s.queued].sort(([ia, a], [ib, b]) => {
@@ -14375,6 +14487,11 @@
                                 return (ga ? a.at - b.at : 0) || (dist(ia) - dist(ib)) || cmpId(ia, ib);
                             });
                             for (let i = 0; i < cand.length && i < PARAMS.MAX_STARTS && s.inflight < PARAMS.MAX_INFLIGHT && more(); i++) unit(() => startLoad(cand[i][0], cand[i][1], t0));
+                        }
+                        if (s.pol && s.rep.size && s.inflight < PARAMS.MAX_INFLIGHT) { // replacement loads share starts (2/frame) and in-flight (4); initial loads went first
+                            const aged = (r) => t0 - r.at >= PARAMS.AGING_MS, dd = (id) => (s.dist.has(id) ? s.dist.get(id) : Infinity);
+                            const list = [...s.rep].filter(([, r]) => r.state === 'QUEUED').sort(([ia, a], [ib, b]) => (aged(b) - aged(a)) || (aged(a) ? a.at - b.at : b.up - a.up) || (dd(ia) - dd(ib)) || cmpId(ia, ib));
+                            for (let i = 0; i < list.length && s.st.loadStarts - starts0 + i < PARAMS.MAX_STARTS && s.inflight < PARAMS.MAX_INFLIGHT && more(); i++) unit(() => startRep(list[i][0], list[i][1], t0));
                         }
                         if (s.dirty) { s.dirty = false; s.assetReg.collect(); s.st.collects += 1; } // TRANSIENT zero-ref records are disposed in the same tick
                         if (s.replay && !s.replayStarted && s.driver && t0 - s.readyAt >= PARAMS.REPLAY_DELAY_MS) { s.replayStarted = true; s.driver.start(s.replay, 'real_time'); }
@@ -14399,6 +14516,7 @@
                     while (old.group.children.length) old.group.remove(old.group.children[old.group.children.length - 1]);
                     for (const c of queue) if (c.sid === old.sid) releaseEntry(c.entry); // in-flight work: released now, its completion stays stale
                     for (const e of old.live.values()) releaseEntry(e);
+                    if (old.rep) { for (const r of old.rep.values()) if (r.cand) releaseEntry(r.cand); old.rep.clear(); }
                     old.live.clear(); old.loading.clear(); old.queued.clear(); old.retryAt.clear(); old.inflight = 0;
                     while (old.sessionHandles.length) reg.release(old.sessionHandles.pop());
                     reg.collect(); reg.clearCache(); reg.collect();
@@ -14431,6 +14549,7 @@
                         zeroReferenceRecordCount: a ? a.zeroReferenceRecordCount : 0, cachedRecordCount: a ? a.cachedRecordCount : 0,
                         estimatedGeometryBytes: a ? a.estimatedGeometryBytes : 0, estimatedTextureBytes: a ? a.estimatedTextureBytes : 0,
                         rafActive: !!(s && s.rafId), lastError: s ? s.lastError : null, lastCleanup,
+                        ...(ok && s.pol ? { lod: lodSnap() } : {}),
                     });
                 }
                 const getTexturesForProbe = () => (!s || !s.protoRes || s.state !== 'READY') ? frz([]) : frz(Object.keys(s.protoRes).sort().map((p) => frz({ proto: p, atlas: s.protoRes[p].atlas, mask: s.protoRes[p].mask, mat: s.protoRes[p].mat })));
@@ -14438,28 +14557,122 @@
                 return frz({ start, tick, teardown, snapshot, getTexturesForProbe, getReplayDriver: () => (s && s.driver) || null, inspect });
             }
 
-            const bootQ = parseStreamQuery(typeof location !== 'undefined' && location ? location.search : '');
-            let live = null;
+            function parseStreamQueryAuto(search) { // T-018C4 (C4-C2): one we03slod=auto is parsed as the default case, then marked 'auto'; all other cases unchanged
+                const p = new URLSearchParams(typeof search === 'string' ? search : '');
+                if (p.getAll('we03slod').length !== 1 || p.get('we03slod') !== 'auto') return parseStreamQuery(search);
+                p.delete('we03slod');
+                const q = parseStreamQuery('?' + p.toString());
+                return q.mode === 'STREAM' ? frz({ ...q, lod: 'auto' }) : (p.getAll('we03stream').length ? q : parseStreamQuery(search));
+            }
+            const bootQ = parseStreamQueryAuto(typeof location !== 'undefined' && location ? location.search : '');
+            let live = null, liveEnv = null, autoBooted = false;
             if (bootQ.mode === 'STREAM' && typeof window !== 'undefined' && window.__VH) {
                 const vh = window.__VH;
-                live = createController({
+                live = createController(liveEnv = {
                     three: vh.THREE, scene: vh.scene, renderer: vh.renderer, camera: vh.camera, terrainHeight: vh.__th,
                     we03: vh.we03, we03c1: vh.we03c1, we03c2: vh.we03c2, we03c2b: vh.we03c2b,
                     getPreset: () => (typeof PROFILE === 'string' && vh.STATE ? PROFILE + '_' + vh.STATE.quality : 'UNSUPPORTED'),
                     getPlayerPosition: () => vh.getActivePosition(), clock: () => performance.now(),
                     raf: (fn) => requestAnimationFrame(fn), cancelRaf: (id) => cancelAnimationFrame(id),
                 });
-                live.start({ count: bootQ.count, lod: bootQ.lod, replay: bootQ.replay });
+                if (bootQ.lod !== 'auto') live.start({ count: bootQ.count, lod: bootQ.lod, replay: bootQ.replay }); // auto waits for C4's bootAuto
             }
             const bootSnap = frz({ state: bootQ.mode === 'INVALID' ? 'FAILED' : 'OFF', mode: bootQ.mode, sessionId: 0, lastError: bootQ.error, attachedMeshCount: 0, rafActive: false });
             return frz({
-                getConstants: () => frz({ PARAMS, NON_RETRYABLE, NS, REV, GROUP_NAME, CACHE_POLICY, COUNTS, LODS, REPLAYS }), parseStreamQuery, createController,
+                getConstants: () => frz({ PARAMS, NON_RETRYABLE, NS, REV, GROUP_NAME, CACHE_POLICY, COUNTS, LODS, REPLAYS }), parseStreamQuery: parseStreamQueryAuto, createController,
                 snapshot: () => (live ? live.snapshot() : bootSnap), teardown: (reason) => (live ? live.teardown(reason) : OFF_RESULT),
                 getReplayDriver: () => (live ? live.getReplayDriver() : null), getTexturesForProbe: () => (live ? live.getTexturesForProbe() : frz([])),
+                bootAuto: (policy) => { // T-018C4 (C4-C2): starts the single auto session once, only for a ?we03slod=auto boot
+                    if (!live || bootQ.lod !== 'auto') return frz({ accepted: false, reason: 'NOT_AUTO_BOOT' });
+                    if (autoBooted) return frz({ accepted: false, reason: 'ALREADY_BOOTED' });
+                    autoBooted = true; liveEnv.lodPolicy = policy;
+                    return live.start({ count: bootQ.count, lod: 'auto', replay: bootQ.replay });
+                },
             });
         })();
         if (typeof window !== 'undefined' && window.__VH) window.__VH.we03c3 = WE03C3_API;
         // === WE03C3-VISUAL-LIFECYCLE END ===
+        // === WE03C4-LOD-CONTROLLER BEGIN ===
+        // T-018C4 dynamic LOD policy (D-095). C4 decides, C3 executes: this section holds the preset table, pure policy functions and the
+        // ?we03slod=auto boot call; C3 owns the session, registries, meshes, scheduler and replay. Normal mode: definitions and the frozen export only.
+        const WE03C4_API = (() => {
+            const frz = Object.freeze, has = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
+            const CONSTS = frz({ HYST_UP: 0.9, HYST_DOWN: 1.1, ENTRY_K: 0.9, RETENTION_K: 1.1, COOLDOWN_MS: 500, LOOKAHEAD_S: 0.5, LOOKAHEAD_MAX_M: 64, GAP_MS: 1000, MAX_SPEED_MPS: 200 });
+            // D01, D12, D2OUT (m) and evaluation interval (ms) per QUALITY_CONFIG preset (draft section 8): provisional test values, not budgets.
+            // Only RUNNABLE presets start an auto session (C4-C3); the other 7 rows are PENDING_EVIDENCE and fail closed. No nearest-row fallback.
+            const PRESETS = frz(Object.fromEntries([
+                ['PHONE_LOW', 100, 250, 650, 250], ['PHONE_MED', 120, 300, 750, 200], ['TABLET_LOW', 120, 300, 750, 250], ['TABLET_MED', 140, 350, 850, 200],
+                ['TABLET_HIGH', 160, 400, 950, 150], ['IGPU_LOW', 100, 250, 650, 250], ['IGPU_MED', 120, 300, 750, 200], ['IGPU_HIGH', 140, 350, 850, 200],
+                ['DESKTOP_MED', 160, 400, 1000, 150], ['DESKTOP_HIGH', 200, 500, 1200, 100], ['DESKTOP_ULTRA', 240, 600, 1400, 100],
+            ].map(([k, d01, d12, d2out, intervalMs]) => [k, frz({ D01: d01, D12: d12, D2OUT: d2out, intervalMs })])));
+            const RUNNABLE = frz(['PHONE_LOW', 'PHONE_MED', 'TABLET_MED', 'DESKTOP_HIGH']);
+            const frac = (D, k) => (D * Math.round(k * 1000)) / 1000; // exact for the integer table values (0.9 x 650 = 585, 1.1 x 650 = 715)
+            const row = (preset) => (typeof preset === 'string' && RUNNABLE.includes(preset) && has(PRESETS, preset) ? PRESETS[preset] : null);
+            function footprintDistance(b, x, z) { // horizontal distance to the footprint AABB; 0 inside
+                if (!b || ![b.minX, b.minZ, b.maxX, b.maxZ, x, z].every(Number.isFinite)) return NaN;
+                return Math.hypot(Math.max(b.minX - x, 0, x - b.maxX), Math.max(b.minZ - z, 0, z - b.maxZ));
+            }
+            function radii(preset) { // entry inclusive (d <= entry), retained while d <= retention, evictable only beyond (C4-C4)
+                const r = row(preset);
+                return r ? frz({ entry: frac(r.D2OUT, CONSTS.ENTRY_K), retention: frac(r.D2OUT, CONSTS.RETENTION_K) }) : null;
+            }
+            const intervalMs = (preset) => { const r = row(preset); return r ? r.intervalMs : null; };
+            const baseLod = (r, d) => (d <= r.D01 ? 0 : (d <= r.D12 ? 1 : 2));
+            // One step per decision. Upgrade across boundary D when dUp <= 0.9 D (dUp = min(current, look-ahead)); downgrade when the current
+            // distance >= 1.1 D; otherwise keep. The 500 ms cooldown from the last commit blocks a change of direction only (C4-C7).
+            function selectLod(preset, lod, d, dUp, t, commitAt, dir) {
+                const r = row(preset);
+                if (!r || ![0, 1, 2].includes(lod) || !Number.isFinite(d) || !Number.isFinite(dUp) || d < 0 || dUp < 0) return null;
+                const B = [r.D01, r.D12];
+                let target = lod, reason = null;
+                if (lod > 0 && dUp <= frac(B[lod - 1], CONSTS.HYST_UP)) target = lod - 1;
+                else if (lod < 2 && d >= frac(B[lod], CONSTS.HYST_DOWN)) target = lod + 1;
+                if (target === lod && baseLod(r, d) !== lod) reason = 'HYSTERESIS';
+                if (target !== lod) {
+                    const nd = target < lod ? -1 : 1;
+                    if (dir && nd !== dir && Number.isFinite(t) && t - commitAt < CONSTS.COOLDOWN_MS) { target = lod; reason = 'COOLDOWN'; }
+                }
+                return frz({ target, reason });
+            }
+            // Velocity from consecutive valid samples of one source; reset on source change, gap > 1,000 ms or implied speed > 200 m/s (C4-C6).
+            function createTracker() {
+                let prev = null, v = null, resets = 0;
+                function sample(source, x, z, t) {
+                    if (typeof source !== 'string' || ![x, z, t].every(Number.isFinite)) return null; // invalid sample: caller keeps its state
+                    let reset = null;
+                    if (!prev) reset = 'START';
+                    else if (prev.source !== source) reset = 'SOURCE';
+                    else if (t - prev.t > CONSTS.GAP_MS) reset = 'GAP';
+                    else if (t > prev.t) {
+                        const dt = (t - prev.t) / 1000, vx = (x - prev.x) / dt, vz = (z - prev.z) / dt;
+                        if (Math.hypot(vx, vz) > CONSTS.MAX_SPEED_MPS) reset = 'SPEED'; else v = { vx, vz };
+                    }
+                    if (reset) { v = null; if (prev) resets += 1; }
+                    if (!prev || t >= prev.t) prev = { source, x, z, t };
+                    if (!v) return frz({ source, x, z, vx: 0, vz: 0, reset });
+                    let dx = v.vx * CONSTS.LOOKAHEAD_S, dz = v.vz * CONSTS.LOOKAHEAD_S;
+                    const m = Math.hypot(dx, dz);
+                    if (m > CONSTS.LOOKAHEAD_MAX_M) { dx *= CONSTS.LOOKAHEAD_MAX_M / m; dz *= CONSTS.LOOKAHEAD_MAX_M / m; }
+                    return frz({ source, x: x + dx, z: z + dz, vx: v.vx, vz: v.vz, reset: null });
+                }
+                return frz({ sample, resets: () => resets });
+            }
+            const policy = frz({ radii, intervalMs, select: selectLod, createTracker, distance: footprintDistance });
+            const c3 = typeof WE03C3_API !== 'undefined' ? WE03C3_API : null;
+            const parseLodMode = (search) => { const q = c3 ? c3.parseStreamQuery(search) : null; return frz({ auto: !!(q && q.mode === 'STREAM' && q.lod === 'auto'), query: q }); };
+            const boot = parseLodMode(typeof location !== 'undefined' && location ? location.search : '');
+            const bootResult = boot.auto && c3 && typeof window !== 'undefined' && window.__VH ? c3.bootAuto(policy) : null; // C4-C2: the single auto session
+            return frz({
+                getConstants: () => frz({ ...CONSTS, PRESETS, RUNNABLE }), footprintDistance, radii, intervalMs, selectLod, createTracker, parseLodMode, getPolicy: () => policy,
+                snapshot: () => {
+                    const s3 = c3 ? c3.snapshot() : null;
+                    return frz({ mode: boot.auto ? 'AUTO' : (boot.query ? boot.query.mode : 'NORMAL'), booted: !!(bootResult && bootResult.accepted), bootReason: bootResult ? bootResult.reason : null,
+                        state: s3 ? s3.state : 'OFF', lod: s3 && s3.lod ? s3.lod : null });
+                },
+            });
+        })();
+        if (typeof window !== 'undefined' && window.__VH) window.__VH.we03c4 = WE03C4_API;
+        // === WE03C4-LOD-CONTROLLER END ===
     </script>
 </body>
 </html>
