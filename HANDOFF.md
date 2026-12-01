@@ -1,5 +1,6 @@
 
 
+2026-12-01: T-018D merged (#199, Claude-impl, head 21562fe; Claude-review + Codex APPROVED after F1 (three rounds) and F2) and released: CACHE vh-2026-12-01-03, we03-d.yml, D frozen (D-099). Waiting for Martin's 驗收.
 2026-12-01: T-018D G0 approved (D-098): Claude-impl, class A (own frame callback, no game-loop edit), 120 stress-only vs the 32-body budget, 500/1200 lines. Lock PR authorizes the D section.
 2026-12-01: T-018C4 accepted ("驗收", D-097). Next: T-018D is registered only when its own spec is approved.
 2026-12-01: T-018C4 merged (#194, Claude-impl, head fad06a3; Codex + Claude-review APPROVED after F1 and P1) and released: CACHE vh-2026-12-01-02, we03-c4.yml, live-step rerun on INTERRUPTED, C3/C4 frozen (D-096). Waiting for Martin's 驗收.

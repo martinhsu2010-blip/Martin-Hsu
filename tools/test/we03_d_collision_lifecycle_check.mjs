@@ -111,9 +111,10 @@ function outsideCheck(h = html) { // D-G41: nothing outside the D section change
 outsideCheck();
 execFileSync('node', ['tools/test/we03_frozen_sections_check.mjs'], { cwd: root, stdio: 'pipe' }); // A2..C4 pinned (C-D16)
 {
-    const changed = execFileSync('git', ['diff', '--name-only', BASE, 'HEAD'], { cwd: root, encoding: 'utf8' }).split('\n').filter(Boolean);
+    const IMPL = '32fee428b5e6eb3a88157648b00ff6e316873724'; // T-018D merge commit (#199); later PRs (release, docs, E1+) may change other files (D-099)
+    const changed = execFileSync('git', ['diff', '--name-only', BASE, IMPL], { cwd: root, encoding: 'utf8' }).split('\n').filter(Boolean);
     assert.ok(changed.every((f) => ['index.html', 'tools/test/we03_d_collision_lifecycle_check.mjs', 'tools/test/we03_d_browser_check.py'].includes(f)), `D_G41_FILE_ALLOWLIST ${changed}`);
-    assert.equal(execFileSync('git', ['diff', '--name-only', BASE, '--', 'sw.js'], { cwd: root, encoding: 'utf8' }).trim(), '', 'D_G42 sw.js/CACHE unchanged');
+    assert.equal(execFileSync('git', ['diff', '--name-only', BASE, IMPL, '--', 'sw.js'], { cwd: root, encoding: 'utf8' }).trim(), '', 'D_G42 sw.js/CACHE unchanged');
 }
 
 // ---------- G01 normal mode, G02 activation, G03 presets ----------
