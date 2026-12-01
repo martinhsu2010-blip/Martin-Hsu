@@ -74,11 +74,11 @@ PHYSICAL = """async (speeds) => {
     const p=new C.Body({mass:1500, collisionFilterGroup:64, collisionFilterMask:64, linearDamping:0, angularDamping:0, allowSleep:false, fixedRotation:true});
     p.addShape(new C.Box(new C.Vec3(1,0.75,2.25))); p.linearFactor.set(1,0,1); p.position.set(face-400, t.pos[1]-t.he[1]+3, t.pos[2]); p.updateMassProperties();
     await frame(); ad.call(w,p); await frame(); p.velocity.set(v,0,0);
-    const t0=w.time, s0=e.snapshot(); let maxX=-Infinity, touched=false, k=0;
-    while (w.time-t0 < 400/v+3 && k++<4000) { await frame(); maxX=Math.max(maxX,p.position.x);
+    const t0=w.time, s0=e.snapshot(); let maxX=-Infinity, touched=false, minVx=v, k=0;
+    while (w.time-t0 < 400/v+3 && k++<4000) { await frame(); maxX=Math.max(maxX,p.position.x); minVx=Math.min(minVx,p.velocity.x);
       if (w.contacts.some(c=>(c.bi===p&&c.bj.collisionFilterGroup===65)||(c.bj===p&&c.bi.collisionFilterGroup===65))) touched=true; if (p.position.x>face+60) break; }
     const s=e.snapshot(); await frame(); rm.call(w,p);
-    runs.push({v, touched, blocked:maxX<face, misses:s.d.stats.readinessMisses-s0.d.stats.readinessMisses, calibration:s.d.calibration, maxLatencyS:s.d.latency.maxS, dup:s.d.duplicateBodyCount,
+    runs.push({v, touched, blocked:maxX<t.pos[0] && minVx<v/2, penetration:maxX-(face-1), /* a 2.8 m substep at 167 m/s may overlap the face; never past the centre */ misses:s.d.stats.readinessMisses-s0.d.stats.readinessMisses, calibration:s.d.calibration, maxLatencyS:s.d.latency.maxS, dup:s.d.duplicateBodyCount,
       epochFrames:s.stats.frames-s0.stats.frames, dTicks:s.stats.dTicks-s0.stats.dTicks, maxDMs:s.stats.maxDMs, maxC3Ms:s.stats.maxC3Ms, overruns:s.stats.overruns, maxOwned:s.d.stats.maxOwnedBodies});
   }
   const s=e.snapshot(), td=e.teardown('PHYSICAL'), off=await wait(()=>e.snapshot().state==='OFF', 60000), f=e.snapshot(); w.step=st; w.addBody=ad; w.removeBody=rm;
