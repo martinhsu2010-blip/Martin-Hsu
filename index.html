@@ -14816,7 +14816,7 @@
                         else if (rec.reqAt === null) rec.reqAt = since; // conservative: it may have become required right after the previous observation
                         if (rec.state === 'UNLOADED' && req) { rec.state = 'QUEUED'; rec.qAt = t; rec.attempts = 0; }
                         else if (PENDING_REQ.includes(rec.state) && !ret) cancel(rec);
-                        else if (rec.state === 'ACTIVE' && !ret) rec.state = 'REMOVE_PENDING';
+                        else if (rec.state === 'ACTIVE' && !ret) { rec.state = 'REMOVE_PENDING'; rec.protStep = world.stepnumber; } // per-step history starts now
                         else if (rec.state === 'REMOVE_PENDING' && ret) rec.state = 'ACTIVE'; // pending removal cancelled on re-entry
                         else if (rec.state === 'FAILED' && rec.retryAt !== null) {
                             if (!ret) { cancel(rec); rec.attempts = 0; } else if (req && t >= rec.retryAt) { rec.retryAt = null; rec.state = 'QUEUED'; rec.qAt = t; s.st.retries += 1; }
@@ -15007,7 +15007,7 @@
                 function beginTeardown(reason) {
                     s.closing = reason; s.state = 'TEARDOWN_PENDING'; life.teardowns += 1;
                     for (const rec of s.recs.values()) {
-                        if (rec.state === 'ACTIVE') rec.state = 'REMOVE_PENDING';
+                        if (rec.state === 'ACTIVE') { rec.state = 'REMOVE_PENDING'; rec.protStep = world.stepnumber; } // three observed steps from here
                         else if (PENDING_REQ.includes(rec.state) || (rec.state === 'FAILED' && rec.retryAt !== null)) cancel(rec);
                     }
                 }

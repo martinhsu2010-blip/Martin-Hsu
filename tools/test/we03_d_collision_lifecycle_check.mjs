@@ -352,6 +352,16 @@ function checkProtection(d = dBlock) {
             E.frame(2); assert.ok(!E.world.bodies.includes(b), 'D_G20_F1 removed once clear');
             if (d === dBlock) report.observer = { sweeps: E.snap().stats.observerSweeps, meanMs: +(E.snap().stats.observerMs / Math.max(1, E.snap().stats.observerSweeps)).toFixed(4) };
         }
+        for (const path of ['RECONCILE', 'TEARDOWN']) for (const sub of [1, 2]) { // swept only in substep `sub` while still ACTIVE; ACTIVE -> REMOVE_PENDING at that frame / by teardown
+            const { E, pr, b } = setupOne(st), near = -(2 * pr.boundingRadius + 3), end = path === 'RECONCILE' ? 5000 : -60;
+            let k = 0; const mv = () => { k += 1; if (k === sub) { pr.position.set(near, 1, 0); pr.velocity.set(-60, 0, 0); } else { pr.position.set(end, 1, 0); pr.velocity.set(0, 0, 0); } };
+            E.world.addEventListener('postStep', mv); const ev = E.world._listeners.postStep; ev.unshift(ev.pop());
+            E.frame(1, { dt: 0.05 }); E.world.removeEventListener('postStep', mv);
+            const kept = [E.world.bodies.includes(b)]; // RECONCILE: turned REMOVE_PENDING in this frame's tick; TEARDOWN: still ACTIVE, teardown now
+            if (path === 'TEARDOWN') { assert.equal(E.rec('X').state, 'ACTIVE', 'still ACTIVE'); E.ctl.teardown('T'); }
+            for (let i = 0; i < 3; i++) { E.frame(1); kept.push(E.world.bodies.includes(b)); }
+            assert.deepEqual(kept, [true, true, true, false], `D_G20_F1B ${path} substep-${sub}: removal only after three later observed steps`);
+        }
         const { E, pr, b } = setupOne(st); pr.position.set(-3, 1, 0); E.frame(1, { step: false }); pr.position.set(5000, 1, 0); E.frame(1);
         const fn = E.world._listeners.postStep.find((f) => f !== undefined); E.world.removeEventListener('postStep', fn); // observer blind for a step
         E.frame(1); E.world.addEventListener('postStep', fn); E.frame(2);
@@ -562,7 +572,8 @@ nc('NC29 mutation inside step (runtime)', mut(dBlock, 's.rafId = raf(cb);\n     
 nc('NC30 sleeping vehicle ignored', mut(dBlock, 'if (b.type === STATIC || s.owned.has(b)) continue;', 'if (b.type === STATIC || s.owned.has(b) || b.sleepState === 2) continue;'), checkRadii, /NC30/);
 nc('NC31 per-frame protection history (F1)', mut(mut(dBlock, "world.addEventListener('postStep', ss.onPost);", ''), 'if (step !== s.seenStep) { s.gapStep = step; s.seenStep = step; }', ''), checkProtection, /D_G18_F1|D_G21_F1/);
 nc('NC33 per-step swept test dropped (F1)', mut(dBlock, 'const why = sweptAt(ss.recs.get(id).d); if (why) mark(b, why);', ''), checkProtection, /D_G20_F1/);
+nc('NC34 no protection restart on REMOVE_PENDING (F1)', mut(mut(dBlock, "rec.state = 'REMOVE_PENDING'; rec.protStep = world.stepnumber; } // per-step history starts now", "rec.state = 'REMOVE_PENDING'; }"), "rec.state = 'REMOVE_PENDING'; rec.protStep = world.stepnumber; } // three observed steps from here", "rec.state = 'REMOVE_PENDING'; }"), checkProtection, /D_G20_F1B/);
 nc('NC32 state-only readiness (F2)', mut(dBlock, 'const isReady = (rec) => RESIDENT.includes(rec.state) && inWorld(s.byId.get(rec.id));', 'const isReady = (rec) => RESIDENT.includes(rec.state);'), checkProtection, /D_G30_F2/);
-assert.equal(NC.length, 33, 'NC01..NC30 + F1 (2) / F2 negative controls');
+assert.equal(NC.length, 34, 'NC01..NC30 + F1 (3) / F2 negative controls');
 console.log('T_READY / traversal (simulated time):', JSON.stringify(report));
 console.log(`RESULT: PASS (WE-03D D-G01..G42 Node checks in real cannon-es isolated worlds; WS12 mid-step mutations 0 over ${WS12.worlds} worlds; WS13 duplicates 0 over ${WS13.checks} frame checks; ${NC.length} negative controls (NC01..NC30 + F1/F2) fail as intended)`);
