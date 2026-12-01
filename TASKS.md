@@ -11,6 +11,16 @@ Rollback / blockers: none. Every Stage 3 task still needs its own Martin-approve
 (none)
 
 ## Ready for Implementer
+### T-018E1 WE-03E1 Predictive Streaming Scheduler (test-only coordinator: one frame epoch driving D then C3, shared budget, directional visual preloading, WS14; HIGH risk, SMALL volume) (Registered 2026-12-01, D-102; approved by Martin 2026-12-01 20:34)
+Owner: Claude-review
+Implementer: Claude (Claude-impl, separate conversation; COLLAB v3.7 §1.1)
+Reviewer: Codex (read-only code review) + Claude-review (independent verification, release); Martin accepts
+Priority: P1
+Base commit: full main SHA in Claude-review's handoff (after the lock PR)
+Spec: `specs/T-018E1-spec-v1.1.md` + `specs/T-018E1-g0-review-v1.0.md` (C-E1..C-E16) + `specs/T-018E1-draft-v1.0-chatgpt.md`
+Scope: `index.html` section `WE03E1-PREDICTIVE-SCHEDULER` plus C3 (<= 30) / D (<= 3) changed base lines (<= 450 added+changed), `tools/test/we03_e1_predictive_scheduler_check.mjs`, `tools/test/we03_e1_browser_check.py` (<= 1,200 combined). Class A (D-087).
+Status: Registered. Waiting for the lock PR merge, pre-start audit and handoff.
+
 ### T-018D WE-03D Collision Streaming (test-only collision lifecycle for the synthetic fixture: D-owned sidecar, safe mutations between steps, protection, simulated-time readiness; HIGH risk, SMALL volume) (Registered 2026-12-01, D-098; approved by Martin 2026-12-01 15:26)
 Owner: Claude-review
 Implementer: Claude (Claude-impl, separate conversation; COLLAB v3.7 §1.1)
@@ -112,7 +122,7 @@ Priority: P1
 Base commit: Engineering BASE `e8d5250fce0ea5f07f68840481cb95d2eca803fb` (game source equals Audit BASE `84319439243b51aa8d119e33eb62a0637feea887`; CACHE `vh-2026-11-27-02`); each subtask records its own baseline SHA.
 Spec: `specs/WE-03-series-spec-v1.0.md` (entry point, Claude conditions B1, B2, B4, B5, B6 and N1-N11 win) + ChatGPT draft `specs/WE-03-draft-v1.0-chatgpt.md` + `specs/WE-03-g0-review-v1.0.md`
 Scope: series constraints and subtask sequence only. No game file, `sw.js`, CACHE, `vh_save`, WE-01/WE-02 artifact or verdict is touched or authorized; WE-04..WE-09 not authorized; draft section 22 budgets stay provisional until T-018A1 is accepted and Martin confirms revised budgets.
-Status: Registered; T-018A1 is Done (D-067); T-018A2 is Done (D-074; one device cell, eight PENDING_EVIDENCE). T-018B is Done (D-077). T-018C1 is Done (D-080). T-018C2 is split; T-018C2a is Done (D-085) and T-018C2b is Done (D-091). T-018C3 is Done (D-094). T-018C4 is Done (D-097). T-018D is Done (D-100). Every other subtask, starting with T-018D, is registered only when its own spec is approved by Martin. Budget governance (plan C) adopted by D-068; no numeric budget approved.
+Status: Registered; T-018A1 is Done (D-067); T-018A2 is Done (D-074; one device cell, eight PENDING_EVIDENCE). T-018B is Done (D-077). T-018C1 is Done (D-080). T-018C2 is split; T-018C2a is Done (D-085) and T-018C2b is Done (D-091). T-018C3 is Done (D-094). T-018C4 is Done (D-097). T-018D is Done (D-100). T-018E1 is registered (D-102). Every other subtask, starting with T-018D, is registered only when its own spec is approved by Martin. Budget governance (plan C) adopted by D-068; no numeric budget approved.
 
 ### T-018A1 WE-03A Performance Baseline and Architecture Calibration (read-only measurement tooling and reports; LOW risk, LARGE volume) (Registered 2026-11-28, D-065; approved by Martin 2026-11-28 21:20; pre-start gates PASS)
 Owner: Claude
