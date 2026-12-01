@@ -14676,7 +14676,8 @@
         // === WE03D-COLLISION-LIFECYCLE BEGIN ===
         // T-018D collision lifecycle for the synthetic fixture (test sessions only: ?we03stream=N&we03collision=1, D-098). Class A (C-D1/C-D2):
         // without a valid flag this section only defines functions and the frozen export (no rAF, body, shape, scene object, listener or storage).
-        // A session mutates the physics world only from its own requestAnimationFrame callback, i.e. between two physicsWorld.step calls.
+        // A session mutates the physics world only from its own requestAnimationFrame callback, i.e. between two physicsWorld.step calls;
+        // its read-only postStep observer only records which D bodies each completed step's contacts/constraints reference (C-D10).
         // The D sidecar keyed by object_id is the only collision authority; B's collision_state stays UNLOADED; C3/C4 are never read or written.
         const WE03D_API = (() => {
             const frz = Object.freeze, cmpId = (a, b) => (a < b ? -1 : (a > b ? 1 : 0));
@@ -14743,13 +14744,13 @@
                     for (const d of descs) {
                         reg.register({ object_id: d.id, prototype_id: d.proto, bounds: d.foot }); // own B registry: queryAABB + coverage dedup only
                         recs.set(d.id, { id: d.id, d, state: 'UNLOADED', gen: 0, body: null, bodyGen: -1, qAt: 0, reqAt: null, attempts: 0, retryAt: null, failCode: null,
-                            clearObs: 0, lastStep: -1, reason: null, missed: false, dist: Infinity, required: false, retained: false });
+                            protStep: 0, reason: null, missed: false, dist: Infinity, required: false, retained: false });
                         ext.minX = Math.min(ext.minX, d.foot.minX); ext.minZ = Math.min(ext.minZ, d.foot.minZ); ext.maxX = Math.max(ext.maxX, d.foot.maxX); ext.maxZ = Math.max(ext.maxZ, d.foot.maxZ);
                     }
                     sidCounter += 1; life.sessions += 1; lastCleanup = null;
                     s = {
                         sid: sidCounter, state: 'RUNNING', count, preset, reg, recs, ext, owned: new Set(), byId: new Map(), relB: [], relV: [], badObs: false, noData: false,
-                        cRef: new Set(), kRef: new Set(), lastObsT: null, required: 0, retained: 0, maxSpeed: 0, closing: null, rafId: 0, initialDone: false, lastError: null,
+                        cRef: new Set(), kRef: new Set(), refStep: new Map(), refWhy: new Map(), allStep: -1, gapStep: -1, seenStep: world.stepnumber, onPost: null, lastObsT: null, required: 0, retained: 0, maxSpeed: 0, closing: null, rafId: 0, initialDone: false, lastError: null,
                         lat: { samples: 0, maxS: 0, initialSamples: 0, initialMaxS: 0 }, prot: { CONTACT: 0, CONSTRAINT: 0, SWEPT: 0, MISSING_DATA: 0 },
                         st: { frames: 0, workMs: 0, maxFrameMs: 0, overruns: 0, preparations: 0, additions: 0, removals: 0, cancellations: 0, failures: 0, nonRetryable: 0,
                             retries: 0, exhausted: 0, staleCompletions: 0, staleCommitRejected: 0, invalidObservations: 0, readinessMisses: 0, removalBlocked: 0,
@@ -14760,6 +14761,17 @@
                         const my = s.sid, cb = () => { if (!s || s.sid !== my) return; s.rafId = 0; tick(); if (s && s.sid === my && (s.state === 'RUNNING' || s.state === 'TEARDOWN_PENDING')) s.rafId = raf(cb); };
                         s.rafId = raf(cb);
                     }
+                    const ss = s; // C-D10 history: read-only observer of every completed step; it never mutates the world, a body or D state other than this log
+                    ss.onPost = () => {
+                        const step = world.stepnumber, cs = world.contacts, ks = world.constraints;
+                        if (step !== ss.seenStep + 1) ss.gapStep = step; // an unobserved step: everything protected
+                        ss.seenStep = step;
+                        if (!Array.isArray(cs) || !Array.isArray(ks)) { ss.allStep = step; return; }
+                        const mark = (b, why) => { if (ss.owned.has(b)) { ss.refStep.set(b, step); ss.refWhy.set(b, why); } };
+                        for (const c of cs) { if (!c || !c.bi || !c.bj) { ss.allStep = step; return; } mark(c.bi, 'CONTACT'); mark(c.bj, 'CONTACT'); }
+                        for (const k of ks) { if (!k) { ss.allStep = step; return; } mark(k.bodyA, 'CONSTRAINT'); mark(k.bodyB, 'CONSTRAINT'); }
+                    };
+                    world.addEventListener('postStep', ss.onPost);
                     return frz({ accepted: true, reason: null, sessionId: s.sid });
                 }
 
@@ -14874,7 +14886,7 @@
                     }
                     if (world.broadphase) world.broadphase.dirty = true;
                     s.owned.add(b); s.byId.set(rec.id, b); s.st.additions += 1; s.perFrame.add += 1;
-                    rec.state = 'ACTIVE'; rec.clearObs = 0; rec.lastStep = world.stepnumber; rec.reason = null; rec.missed = false; rec.failCode = null;
+                    rec.state = 'ACTIVE'; rec.protStep = world.stepnumber; rec.reason = null; rec.missed = false; rec.failCode = null;
                     if (rec.reqAt !== null) {
                         const lat = (t - rec.reqAt) / 1000, L = s.lat; rec.reqAt = null;
                         if (s.initialDone) { L.samples += 1; L.maxS = Math.max(L.maxS, lat); } else { L.initialSamples += 1; L.initialMaxS = Math.max(L.initialMaxS, lat); }
@@ -14900,13 +14912,32 @@
                     }
                     return null;
                 }
+                // Completed steps since the last protection of this body (observer log, tick-time checks, insertion, unobserved or data-less steps).
+                function clearSteps(rec, b, step) {
+                    const ref = s.refStep.has(b) ? s.refStep.get(b) : -1, last = Math.max(rec.protStep, ref, s.allStep, s.gapStep), n = step - last;
+                    if (!rec.reason && n <= PARAMS.CLEAR_STEPS && last !== rec.protStep) rec.reason = ref === last ? s.refWhy.get(b) : 'MISSING_DATA';
+                    return n;
+                }
                 function updateProtection(step) {
                     s.prot.CONTACT = 0; s.prot.CONSTRAINT = 0; s.prot.SWEPT = 0; s.prot.MISSING_DATA = 0;
+                    if (step !== s.seenStep) { s.gapStep = step; s.seenStep = step; } // steps the observer did not see
                     for (const rec of s.recs.values()) {
                         if (!RESIDENT.includes(rec.state)) continue;
                         const b = s.byId.get(rec.id);
-                        if (step !== rec.lastStep) { rec.reason = protectionOf(rec, b); rec.clearObs = rec.reason ? 0 : rec.clearObs + 1; rec.lastStep = step; }
-                        if (rec.reason) s.prot[rec.reason] += 1;
+                        rec.reason = protectionOf(rec, b);
+                        if (rec.reason) rec.protStep = step;
+                        rec.clear = clearSteps(rec, b, step);
+                        if (rec.clear <= PARAMS.CLEAR_STEPS && rec.reason) s.prot[rec.reason] += 1;
+                    }
+                }
+                // F2: a resident record counts only while its exact owned body is a member of this world; a lost body is an ownership
+                // violation: ownership is dropped without touching the world and the object is re-requested through the normal path.
+                const inWorld = (b) => !!b && b.world === world && world.bodies[b.index] === b;
+                function verifyOwned() {
+                    for (const [id, b] of [...s.byId]) {
+                        if (inWorld(b) && s.owned.has(b)) continue;
+                        s.st.ownershipViolations += 1; s.owned.delete(b); s.byId.delete(id); s.refStep.delete(b); s.refWhy.delete(b);
+                        const rec = s.recs.get(id); rec.gen += 1; rec.state = 'UNLOADED'; rec.reqAt = null; rec.reason = null;
                     }
                 }
                 function ownedBody(id) { // exact D-owned identity in this world; anything else is an ownership violation and is never mutated
@@ -14916,16 +14947,16 @@
                     return null;
                 }
                 function remove(step) { // at most 4 removals per frame; unprotected now and at the previous two completed steps; final recheck
-                    const cand = inState('REMOVE_PENDING').filter((r) => r.clearObs > PARAMS.CLEAR_STEPS).sort((a, b) => (b.dist - a.dist) || cmpId(a.id, b.id));
+                    const cand = inState('REMOVE_PENDING').filter((r) => r.clear > PARAMS.CLEAR_STEPS).sort((a, b) => (b.dist - a.dist) || cmpId(a.id, b.id));
                     for (let i = 0, n = 0; i < cand.length && n < PARAMS.MAX_REMOVE; i++) {
                         const rec = cand[i], b = ownedBody(rec.id);
                         if (!b) { const lost = s.byId.get(rec.id); s.byId.delete(rec.id); s.owned.delete(lost); rec.state = 'FAILED'; rec.failCode = 'OWNERSHIP_REJECTED'; continue; }
                         const why = protectionOf(rec, b); // immediately before removal
-                        if (why) { rec.reason = why; rec.clearObs = 0; s.st.removalBlocked += 1; continue; }
+                        if (why) { rec.reason = why; rec.protStep = step; rec.clear = 0; s.st.removalBlocked += 1; continue; }
                         world.removeBody(b);
                         if (world.broadphase) world.broadphase.dirty = true;
-                        s.owned.delete(b); s.byId.delete(rec.id); n += 1; s.st.removals += 1; s.perFrame.remove += 1;
-                        rec.gen += 1; rec.state = 'UNLOADED'; rec.reason = null; rec.clearObs = 0;
+                        s.owned.delete(b); s.byId.delete(rec.id); s.refStep.delete(b); s.refWhy.delete(b); n += 1; s.st.removals += 1; s.perFrame.remove += 1;
+                        rec.gen += 1; rec.state = 'UNLOADED'; rec.reason = null;
                     }
                 }
 
@@ -14935,7 +14966,7 @@
                     s.perFrame.prepare = 0; s.perFrame.add = 0; s.perFrame.remove = 0;
                     try {
                         if (!s.closing && typeof getPreset === 'function' && getPreset() !== s.preset) beginTeardown('PRESET_CHANGE');
-                        observe(); scanRefs();
+                        verifyOwned(); observe(); scanRefs();
                         if (!s.closing) reconcile(t);
                         drain(t);
                         updateProtection(step);
@@ -14954,7 +14985,8 @@
                         }
                     }
                 }
-                const missingCount = () => { let n = 0; for (const rec of s.recs.values()) if (rec.required && !RESIDENT.includes(rec.state)) n += 1; return n; };
+                const isReady = (rec) => RESIDENT.includes(rec.state) && inWorld(s.byId.get(rec.id));
+                const missingCount = () => { let n = 0; for (const rec of s.recs.values()) if (rec.required && !isReady(rec)) n += 1; return n; };
                 const shapeCount = () => { let n = 0; for (const b of s.owned) n += b.shapes.length; return n; };
 
                 // C-D11: teardown stops requests, cancels queued work and removes bodies only through the protected path; never forced.
@@ -14968,6 +15000,7 @@
                 function finishTeardown() {
                     if (s.rafId && typeof cancelRaf === 'function') { try { cancelRaf(s.rafId); } catch (_) { /* ignore */ } }
                     s.rafId = 0;
+                    if (s.onPost) { world.removeEventListener('postStep', s.onPost); s.onPost = null; }
                     for (const id of s.reg.snapshot().objectIds) s.reg.remove(id);
                     s.state = 'OFF';
                     lastCleanup = frz({ accepted: true, reason: s.closing, state: 'OFF', ownedBodyCount: 0 });
@@ -14984,7 +15017,7 @@
                     const byState = {}; for (const k of STATES) byState[k] = 0;
                     let inWorld = 0, ready = 0;
                     if (on) {
-                        for (const rec of s.recs.values()) { byState[rec.state] += 1; if (rec.required && RESIDENT.includes(rec.state)) ready += 1; }
+                        for (const rec of s.recs.values()) { byState[rec.state] += 1; if (rec.required && isReady(rec)) ready += 1; }
                         for (const b of world.bodies) if (s.owned.has(b)) inWorld += 1;
                     }
                     const L = on ? s.lat : { samples: 0, maxS: 0, initialSamples: 0, initialMaxS: 0 }, misses = on ? s.st.readinessMisses : 0, missing = on ? missingCount() : 0;
