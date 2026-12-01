@@ -1,4 +1,4 @@
-// WE-03E1 (T-018E1) predictive scheduler checks: E1-G01..G42, WS14 (independent oracle), NC01..NC33 (NC33: review F1) (spec v1.1, G0 C-E1..C-E16, D-102).
+// WE-03E1 (T-018E1) predictive scheduler checks: E1-G01..G42, WS14 (independent oracle), NC01..NC34 (NC33/NC34: review findings) (spec v1.1, G0 C-E1..C-E16, D-102).
 // One harness: the accepted B/C1/C2a/C2b/C4 sections, the C3 and D sections (bounded edits) and the E1 section run together with real
 // three.js r160 objects (no WebGL) and real cannon-es 0.20 (libs/). E1 drives the real C3 and D controllers; the trace is deterministic
 // (seeded LCG, injected wall clock, 1/60 s steps). The WS14 oracle is computed from canonical fixture data and the probe trace, never from
@@ -265,6 +265,21 @@ function checkScheduler(src = {}) {
         tick(150); assert.ok(vs('SB') !== 'UNLOADED' && ctl.inspect().retained.includes('SB'), 'E1_G19B speculative id in the band stays retained (not cancelled)');
         ctl.teardown('T');
     }
+    { // G19C (review F1, auto LOD): one free start slot; a required LOD replacement starts before an aged speculative initial request
+        const objs = [{ id: 'A', proto: 'R05', b: [90, -9, 108.6, 9] }, ...[0, 1, 2, 3].map((i) => ({ id: `B${i}`, proto: 'R05', b: [200 + 25 * i, -9, 218.6 + 25 * i, 9] })), { id: 'SP', proto: 'R05', b: [-918.6, -9, -900, 9] }];
+        const c2 = { ...st.c2Api, getCanonicalObjects: () => Object.freeze(objs.map((x) => Object.freeze({ ...x, b: Object.freeze(x.b) }))) }, pos = { x: 0, z: 0 }; let T = 5000, spec = [];
+        const ctl = st.c3Api.createController({ three: THREE, scene: st.scene, renderer: { render() {} }, camera: st.camera, terrainHeight: th, we03: st.bApi, we03c1: st.c1Api, we03c2: c2, we03c2b: st.c2bApi,
+            getPreset: () => 'PHONE_MED', getPlayerPosition: () => pos, clock: () => T, lodPolicy: st.c4Api.getPolicy(), budgetMs: () => 2, speculative: () => spec,
+            completionDelay: (id, a, sid, rep) => (rep ? 10 : (id === 'B3' ? 1500 : (id[0] === 'B' ? 4000 : 10))) });
+        ctl.start({ count: 40, lod: 'auto' }); const tick = (n) => { for (let i = 0; i < n; i++) { T += 16; ctl.tick(); } }, vs = (id) => ctl.inspect().chunkReg.getObject(id).visual_state;
+        while (ctl.snapshot().state !== 'READY') tick(1);
+        tick(10); spec = ['SP']; tick(30);
+        assert.ok(vs('A') === 'ACTIVE' && vs('SP') === 'QUEUED' && ctl.snapshot().inflightCount === 4 && ctl.snapshot().lod.pending.QUEUED >= 1, 'E1_G19C setup: 4 in flight, A replacement queued, SP queued');
+        let first = null; const r0 = ctl.snapshot().lod.stats.starts;
+        for (let i = 0; i < 200 && first === null; i++) { tick(1); if (ctl.snapshot().lod.stats.starts > r0) first = 'REPLACEMENT'; else if (vs('SP') !== 'QUEUED') first = 'SP'; }
+        assert.equal(first, 'REPLACEMENT', 'E1_G19C required LOD replacement starts before a speculative initial request');
+        ctl.teardown('T');
+    }
 }
 checkScheduler();
 
@@ -429,6 +444,8 @@ function checkCamera(e1src = E1) { // replay camera passes the fixture, physical
     assert.ok(near < 100 && req === 0 && E.snap().d.ownedBodyCount === 0, `E1_NC24 replay pose is visual only, never collision evidence (closest ${near.toFixed(1)} m)`);
 }
 checkCamera();
-assert.equal(NC.length, 33, 'NC01..NC33');
+nc('NC34 speculative initial starts before required LOD replacements (review F1)', () => checkScheduler({ c3: mut(mut(C3, "                            if (s.req) while (cand.length && !s.req.has(cand[cand.length - 1][0])) cand.pop(); // T-018E1 (C-E9): required initial starts only here\n", ''),
+    'if (s.req && s.queued.size && s.inflight < PARAMS.MAX_INFLIGHT) { // T-018E1 (C-E9): speculative initial starts', 'if (false) { // T-018E1 (C-E9): speculative initial starts') }), /E1_G19C/);
+assert.equal(NC.length, 34, 'NC01..NC34');
 console.log('E1 report:', JSON.stringify(report));
 console.log(`RESULT: PASS (WE-03E1 E1-G01..G42 Node checks; WS14 ${W.crossings}+${W2.crossings} chunk crossings, ${W.reversals}+${W2.reversals} reversals, 0 visual / 0 collision misses (independent oracle); ${NC.length} negative controls fail as intended)`);

@@ -14492,6 +14492,7 @@
                         for (const [id, e] of [...s.live]) { if (n >= PARAMS.MAX_ACTIVATIONS || !more()) break; if (!e.active && s.retained.has(id)) { unit(() => activate(id, e, t0)); n += 1; } }
                         if (s.pol) for (const [id, r] of [...s.rep]) { if (n >= PARAMS.MAX_ACTIVATIONS || !more()) break; if (r.state === 'READY') { unit(() => commitRep(id, r, t0)); n += 1; } } // commits share the 2/frame limit
                         const starts0 = s.st.loadStarts;
+                        const rep0 = s.lodSt ? s.lodSt.starts : 0; // T-018E1 (C-E9): replacement starts this tick share the 2 start slots
                         if (s.queued.size && s.inflight < PARAMS.MAX_INFLIGHT) {
                             const dist = (id) => (s.dist.has(id) ? s.dist.get(id) : Infinity), aged = (q) => t0 - q.at >= PARAMS.AGING_MS;
                             const cand = [...s.queued].sort(([ia, a], [ib, b]) => {
@@ -14500,12 +14501,18 @@
                                 if (ga !== gb) return ga ? -1 : 1;
                                 return (ga ? a.at - b.at : 0) || (dist(ia) - dist(ib)) || cmpId(ia, ib);
                             });
+                            if (s.req) while (cand.length && !s.req.has(cand[cand.length - 1][0])) cand.pop(); // T-018E1 (C-E9): required initial starts only here
                             for (let i = 0; i < cand.length && i < PARAMS.MAX_STARTS && s.inflight < PARAMS.MAX_INFLIGHT && more(); i++) unit(() => startLoad(cand[i][0], cand[i][1], t0));
                         }
                         if (s.pol && s.rep.size && s.inflight < PARAMS.MAX_INFLIGHT) { // replacement loads share starts (2/frame) and in-flight (4); initial loads went first
                             const aged = (r) => t0 - r.at >= PARAMS.AGING_MS, dd = (id) => (s.dist.has(id) ? s.dist.get(id) : Infinity);
                             const list = [...s.rep].filter(([, r]) => r.state === 'QUEUED').sort(([ia, a], [ib, b]) => (aged(b) - aged(a)) || (aged(a) ? a.at - b.at : b.up - a.up) || (dd(ia) - dd(ib)) || cmpId(ia, ib));
                             for (let i = 0; i < list.length && s.st.loadStarts - starts0 + i < PARAMS.MAX_STARTS && s.inflight < PARAMS.MAX_INFLIGHT && more(); i++) unit(() => startRep(list[i][0], list[i][1], t0));
+                        }
+                        if (s.req && s.queued.size && s.inflight < PARAMS.MAX_INFLIGHT) { // T-018E1 (C-E9): speculative initial starts after required LOD replacements, remaining shared slots
+                            const aged = (q) => t0 - q.at >= PARAMS.AGING_MS, dd = (id) => (s.dist.has(id) ? s.dist.get(id) : Infinity), used = () => s.st.loadStarts - starts0 + (s.lodSt ? s.lodSt.starts - rep0 : 0);
+                            const sp = [...s.queued].filter(([id]) => !s.req.has(id)).sort(([ia, a], [ib, b]) => (aged(b) - aged(a)) || (aged(a) ? a.at - b.at : 0) || (dd(ia) - dd(ib)) || cmpId(ia, ib));
+                            for (let i = 0; i < sp.length && used() < PARAMS.MAX_STARTS && s.inflight < PARAMS.MAX_INFLIGHT && more(); i++) unit(() => startLoad(sp[i][0], sp[i][1], t0));
                         }
                         if (s.dirty) { s.dirty = false; s.assetReg.collect(); s.st.collects += 1; } // TRANSIENT zero-ref records are disposed in the same tick
                         if (s.replay && !s.replayStarted && s.driver && t0 - s.readyAt >= PARAMS.REPLAY_DELAY_MS) { s.replayStarted = true; s.driver.start(s.replay, 'real_time'); }

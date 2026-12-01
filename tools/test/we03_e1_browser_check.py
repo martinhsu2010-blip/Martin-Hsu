@@ -46,10 +46,13 @@ VISUAL = """async () => {
   const vh=__VH, e=vh.we03e1, frame=()=>new Promise(r=>requestAnimationFrame(r));
   const wait=async(p,ms)=>{ const t=performance.now()+ms; while(performance.now()<t){ if(p()) return true; await frame(); } return p(); };
   const ready=await wait(()=>e.snapshot().c3 && e.snapshot().c3.state==='READY', 180000), c3=e.inspect().c3, drv=c3.getReplayDriver();
-  const started=await wait(()=>e.snapshot().c3.replayStarted, 30000); let maxActive=0, sources=new Set(), maxSpec=0;
-  const end=performance.now()+20000;
-  while (performance.now()<end) { const s=e.snapshot(); maxActive=Math.max(maxActive, s.c3.attachedMeshCount); sources.add(s.prediction.source); maxSpec=Math.max(maxSpec, s.prediction.speculativeCount); await frame(); }
-  const live={ready, started, maxActive, sources:[...sources], maxSpec, driver:drv.snapshot().state, interruption:drv.snapshot().interruptionReason||null};
+  const started=await wait(()=>e.snapshot().c3.replayStarted, 30000);
+  const measure=async()=>{ let maxActive=0, sources=new Set(), maxSpec=0; const end=performance.now()+20000;
+    while (performance.now()<end) { const s=e.snapshot(); maxActive=Math.max(maxActive, s.c3.attachedMeshCount); sources.add(s.prediction.source); maxSpec=Math.max(maxSpec, s.prediction.speculativeCount); await frame(); }
+    return {maxActive, sources:[...sources], maxSpec, driver:drv.snapshot().state, interruption:drv.snapshot().interruptionReason||null}; };
+  let m=await measure(), attempts=1;
+  if (m.interruption==='INTERRUPTED' && !(m.maxActive>0 && m.sources.includes('REPLAY'))) { /* D-101 / D-096: rerun the live step once */ drv.stop(); drv.start('S1_B1_border_sweep','real_time'); attempts=2; m=await measure(); }
+  const live={ready, started, attempts, ...m};
   drv.stop(); const acc={};
   for (const name of ['S2_B2_reversal','S6_high_speed_pass']) { // accelerated camera traces (visual evidence only)
     const a=drv.start(name,'accelerated'), dur=vh.we03c2b.listScenarios().find(x=>x.name===name).sim_seconds; let mx=0, ms=0, gen0=e.snapshot().prediction.generation;
@@ -145,8 +148,8 @@ def main():
         assert r["td"] in ("OFF", "TEARDOWN_PENDING") and r["off"] and r["after"] == {"state": "OFF", "rafActive": False, "dBodies": 0, "groups": False}, ("E1_G40_TEARDOWN", p, r)
     # visual evidence (C-E12): live S1 progress follows D-101; accelerated S2/S6 and teardown always asserted
     lv = visual["live"]
-    inconclusive = os.environ.get("GITHUB_ACTIONS") == "true" and lv["interruption"] == "INTERRUPTED" and not (lv["maxActive"] > 0 and "REPLAY" in lv["sources"])
-    if inconclusive: print("LIVE: INCONCLUSIVE on this CI runner (replay interrupted); progress assertions skipped, cleanup still asserted; Claude-review runs this step locally (D-101)")
+    inconclusive = os.environ.get("GITHUB_ACTIONS") == "true" and lv["attempts"] == 2 and lv["interruption"] == "INTERRUPTED" and not (lv["maxActive"] > 0 and "REPLAY" in lv["sources"])  # D-101: CI only, both attempts interrupted
+    if inconclusive: print("LIVE: INCONCLUSIVE on this CI runner (replay interrupted on both attempts); progress assertions skipped, cleanup still asserted; Claude-review runs this step locally (D-101)")
     else: assert lv["ready"] and lv["started"] and lv["maxActive"] > 0 and "REPLAY" in lv["sources"], ("E1_LIVE_S1", lv)
     for name, a in visual["acc"].items():
         assert a["accepted"] and a["maxActive"] > 0 and a["c3State"] == "READY" and a["invariantErrors"] == 0, ("E1_VISUAL_ACCEL", name, a)
