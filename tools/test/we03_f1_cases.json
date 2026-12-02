@@ -81,9 +81,9 @@
       "expectedInvariants": ["A-LOD-01", "A-VIS-02", "A-CNT-02", "A-CNT-05", "A-RES-03"]
     },
     {
-      "scenarioId": "F2-S03", "title": "High-speed traversal", "durationSec": 60, "clockDomain": "D_SIM_AND_E1_FRAME",
+      "scenarioId": "F2-S03", "title": "High-speed traversal", "durationSec": 60, "clockDomain": "D_SIM_AND_E1_FRAME", "speedsMps": [82, 167.36],
       "fixturePopulations": [57, 60, 120], "presets": ["PHONE_LOW", "PHONE_MED", "TABLET_MED", "DESKTOP_HIGH"],
-      "initialState": {"x": -687, "z": 988, "heading": 0, "speedMps": 82}, "routeRefs": ["S6_high_speed_pass"],
+      "initialState": {"x": -687, "z": 960, "heading": 0, "speedMps": 82}, "routeRefs": ["S6_high_speed_pass"],
       "orderedEvents": [{"atSec": 0, "op": "ACCEL_82"}, {"atSec": 25, "op": "PASS_B1_167"}, {"atSec": 45, "op": "DECEL_STOP"}, {"atSec": 60, "op": "TEARDOWN"}],
       "expectedInvariants": ["A-COL-02", "A-COL-03", "A-COL-04", "A-SCH-01", "A-SCH-02"]
     },
