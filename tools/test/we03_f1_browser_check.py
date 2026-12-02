@@ -380,16 +380,19 @@ def run_offline_s08_ws19_and_nc26(pw, exe, host, expected_cache, precache_paths)
                 assert_errors_clean(errs, page, tag)
                 ck(True, f"A-WS19-05 {tag} normal game initialization completed offline")
 
+            cdp = ctx.new_cdp_session(page)
+            cdp.send("Network.setCacheDisabled", {"cacheDisabled": True})
             ctx.set_offline(True)
             ck(True, "A-WS19-04 browser context set offline")
             offline_reload_check("WS19_offline_pos")
             save_offline, obs_off = stabilize_save(page, "WS19_offline")
             assert_storage_clean(page, "WS19_offline", expected_rep=True)
             ck(save_online == save_offline, "A-WS19-06 representative save mismatch across offline reload")
+            nc26_kill = "async () => { for (const k of await caches.keys()) await caches.delete(k); for (const r of await navigator.serviceWorker.getRegistrations()) await r.unregister(); }"
             nc26 = run_nc("NC26", "Offline initialization failure", "Isolated browser offline/cache fault", "A-WS19-05",
                           lambda: offline_reload_check("NC26_pos"),
-                          lambda: (page.evaluate("async () => { const ks = await caches.keys(); await Promise.all(ks.map(k => caches.delete(k))); }"),
-                                   offline_reload_check("NC26_neg")))
+                          lambda: (page.evaluate(nc26_kill), offline_reload_check("NC26_neg")))
+            cdp.send("Network.setCacheDisabled", {"cacheDisabled": False})
             ctx.set_offline(False)
         finally:
             ctx.close()
