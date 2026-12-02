@@ -18,3 +18,4 @@
 2026-12-02: T-018E2 accepted by Martin (驗收, 2026-12-02 14:17) after #211 (ae16590) and release #212 (0088ecc, CACHE vh-2026-12-02-02) (D-107). T-018F1/F2, production migration and WE-04..WE-09 not authorized.
 2026-12-02: T-018F1 G0: v1.0 APPROVE WITH CONDITIONS; v1.1 re-check APPROVE WITH CONDITIONS (B1..B10, `specs/T-018F1-g0-review-v1.1.md`). Martin approved C-F1-5 waiver (D-108) and the spec with B1..B10 (D-109). Next: Claude pre-start audit and F1a registration; no implementation yet.
 2026-12-02: T-018F1a pre-start audit done and registered (D-110): F1-R02 constructible, NC06/07/10/12/16 feasible, E2 subprocess needs fetch-depth 0, we03-f1a.yml added. Waiting for Martin's 登記 and the Gemini handoff.
+2026-12-02: T-018F1a merged (#216, Gemini Stage 3, head b588371, 598acbc; round 1 CHANGES REQUESTED, round 2 APPROVED), D-111. No release (runtime identical). Waiting for Martin's 驗收; F1b not yet authorized.

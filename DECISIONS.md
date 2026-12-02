@@ -405,3 +405,6 @@ D-109 | 2026-12-02 | agreed | Martin ("批准並合併", 2026-12-02 15:51): `spe
 
 ## D-110 T-018F1a registered
 D-110 | 2026-12-02 | agreed | Claude-review pre-start audit done (`specs/T-018F1a-prestart-audit-v1.0.md`: interface audit, F1-R02 constructible, NC06/07/10/12/16 feasible, Node WE-03 regressions PASS at main, main protection intact, no open PR). T-018F1a registered for Gemini (Stage 3) on `gemini/T-018F1a-deterministic-stress` with `we03-f1a.yml` (frozen sections + independent BASE/HEAD integrity + F1a tests). Implementation starts only with Martin's "登記" and Claude's handoff naming the exact BASE SHA. F1b, F2, production migration, WE-04..WE-09 not authorized.
+
+## D-111 T-018F1a merged
+D-111 | 2026-12-02 | agreed | PR #216 (Gemini Stage 3) approved by Claude-review in round 2 (head b588371; round 1 found S03 high-speed traversal missing and hard-coded PASS statuses) and merged as 598acbc on Martin's "合併" (2026-12-02 20:24). Review record `specs/T-018F1a-review-pr216-v1.0.md`. No runtime change, no release needed (index.html/sw.js unchanged). Waiting for Martin's 驗收 of F1a; F1b pre-start audit and registration only after that. F2, production migration and WE-04..WE-09 not authorized.
