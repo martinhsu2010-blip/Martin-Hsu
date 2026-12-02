@@ -1,8 +1,7 @@
 #!/usr/bin/env python3
 """WE-03F1b (T-018F1b) browser integration, regression, negative controls & full F1 report (class A, 0 runtime lines).
 Spec v1.1 + G0 B1..B10 (D-108..D-110) + F1b pre-start audit C1..C9. Imports shared helpers read-only from E2 check."""
-import argparse, hashlib, json, os, re, shutil, subprocess, sys, tempfile, threading, time
-from concurrent.futures import ThreadPoolExecutor
+import argparse, hashlib, json, os, re, shutil, subprocess, sys, tempfile, time
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 
@@ -29,16 +28,15 @@ PREEXISTING_EXCEPTIONS = []  # C6 / probe 4: empty on HEAD
 REJ_INIT = "window.__unhandledRejs=[];window.addEventListener('unhandledrejection',e=>window.__unhandledRejs.push(String(e.reason||e)));"
 INT_GATES = {"F1-G01", "F1-G02", "F1-G29"}
 TOK_RE = re.compile(r"\bA-[A-Z0-9]+-\d+\b")
-EVAL_COUNTS, EVAL_LOCK, TLS = {}, threading.Lock(), threading.local()
+EVAL_COUNTS, REC_EVAL = {}, True
 
 
 def ck(cond, msg):
     if not cond:
         raise AssertionError(msg)
-    if getattr(TLS, "rec", True):
-        with EVAL_LOCK:
-            for tok in TOK_RE.findall(msg):
-                EVAL_COUNTS[tok] = EVAL_COUNTS.get(tok, 0) + 1
+    if REC_EVAL:
+        for tok in TOK_RE.findall(msg):
+            EVAL_COUNTS[tok] = EVAL_COUNTS.get(tok, 0) + 1
 
 
 def sha256_bytes(data):
@@ -263,8 +261,9 @@ def run_br_row(pw, exe, host, br_id, preset, pop, lod_mode, fixed_lod, focus, br
 
 
 def run_nc(nc_id, defect, method, expected_assertion, pos_fn, neg_fn):
+    global REC_EVAL
     tok_re = re.compile(rf"\b{re.escape(expected_assertion)}\b")
-    err, TLS.rec = None, False
+    err, REC_EVAL = None, False
     try:
         pos_fn()
         try:
@@ -272,7 +271,7 @@ def run_nc(nc_id, defect, method, expected_assertion, pos_fn, neg_fn):
         except Exception as exc:
             err = exc
     finally:
-        TLS.rec = True
+        REC_EVAL = True
     msg = str(err) if err else ""
     ck(isinstance(err, AssertionError) and bool(tok_re.search(msg)),
        f"A-NC-01 {nc_id} expected {expected_assertion}, got {type(err).__name__ + ': ' + msg if err else 'NO_ERROR'}")
@@ -500,39 +499,18 @@ def main():
         EVAL_COUNTS["A-WORLD-01"] = EVAL_COUNTS.get("A-WORLD-01", 0) + 1
     base_sha = (integ and integ.get("base_sha")) or rep.get("baseSha") or subprocess.check_output(["git", "rev-parse", "origin/main"], cwd=ROOT, text=True).strip()
 
-    # Step 2: Execute BR01..BR12, S07/WS18/F1-R01/NC24/NC25 & S08/WS19/NC26 across 2 balanced workers (isolated contexts)
-    def run_br_worker(specs, exe, host):
-        out_list = []
-        with sync_playwright() as pw:
-            with pw.chromium.launch(executable_path=exe, args=LAUNCH_ARGS) as browser:
-                for spec in specs:
-                    out_list.append(run_br_row(pw, exe, host, *spec, browser=browser))
-        return out_list
-
-    def resolve_exe():
-        if args.chromium:
-            return args.chromium
-        with sync_playwright() as pw:
-            return (pw.chromium.executable_path if Path(pw.chromium.executable_path).is_file() else None) or shutil.which("google-chrome") or shutil.which("chromium")
-
-    exe = resolve_exe()
-    by_spec = {s[0]: s for s in BR_SPECS}
-    w0_specs = [by_spec[k] for k in ("BR11", "BR07", "BR05", "BR03", "BR01", "BR09")]
-    w1_specs = [by_spec[k] for k in ("BR04", "BR12", "BR08", "BR06", "BR10", "BR02")]
-    with serve() as host, ThreadPoolExecutor(max_workers=2) as pool:
-        f0 = pool.submit(run_br_worker, w0_specs, exe, host)
-        f1 = pool.submit(run_br_worker, w1_specs, exe, host)
-        by_id, br04_save = {}, None
-        for br_res, s_save in f0.result() + f1.result():
-            by_id[br_res["id"]] = br_res
+    # Step 2: Execute BR01..BR12, S07/WS18/F1-R01/NC24/NC25 & S08/WS19/NC26 sequentially (isolated fresh browser/context)
+    br_results, br04_save = [], None
+    with serve() as host, sync_playwright() as pw:
+        exe = args.chromium or (pw.chromium.executable_path if Path(pw.chromium.executable_path).is_file() else None) or shutil.which("google-chrome") or shutil.which("chromium")
+        for spec in BR_SPECS:
+            br_res, s_save = run_br_row(pw, exe, host, *spec)
+            br_results.append(br_res)
             if br_res["id"] == "BR04":
                 br04_save = s_save
-        br_results = [by_id[spec[0]] for spec in BR_SPECS]
         ck(len(br_results) == 12, "A-BR-01 all 12 BR01..BR12 rows executed")
-
-        with sync_playwright() as pw:
-            ws18_res, nc24, nc25 = run_normal_s07_ws18_and_nc24_25(pw, exe, host, br04_save)
-            ws19_res, nc26 = run_offline_s08_ws19_and_nc26(pw, exe, host, expected_cache, precache_paths)
+        ws18_res, nc24, nc25 = run_normal_s07_ws18_and_nc24_25(pw, exe, host, br04_save)
+        ws19_res, nc26 = run_offline_s08_ws19_and_nc26(pw, exe, host, expected_cache, precache_paths)
 
     # Step 3: Execute NC27 & NC28 on isolated temporary git worktree
     nc27, nc28 = run_worktree_ncs(base_sha)
