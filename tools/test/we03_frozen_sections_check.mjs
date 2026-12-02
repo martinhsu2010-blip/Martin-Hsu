@@ -11,9 +11,9 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
-const FROZEN_AT = '124d015429f87300719a3f2912d7b476a9180016'; // main after the T-018E1 merge (#205, D-103); A2..C2b identical to 7961aa8 (D-091), C4 to a4966fc (D-096); C3 and D carry the bounded E1 edits and are frozen as merged
-const ACCEPTED = ['WE03A2-DIAG', 'WE03B-CHUNK-REGISTRY', 'WE03C1-ASSET-REGISTRY', 'WE03C2-FIXTURE', 'WE03C2B-REPLAY', 'WE03C3-VISUAL-LIFECYCLE', 'WE03C4-LOD-CONTROLLER', 'WE03D-COLLISION-LIFECYCLE', 'WE03E1-PREDICTIVE-SCHEDULER'];
-const BOUNDED = { 'WE03C3-VISUAL-LIFECYCLE': 15, 'WE03D-COLLISION-LIFECYCLE': 20, 'WE03E1-PREDICTIVE-SCHEDULER': 25 }; // T-018E2 (D-105, spec v1.1 section 6): bounded env hooks, attach point, post-execution callback; FROZEN_AT text pinned
+const FROZEN_AT = 'ae165900e4828726770df0775b182d6be7fee0fc'; // main after the T-018E2 merge (#211, D-106); A2..C2b identical to 7961aa8 (D-091), C4 to a4966fc (D-096); C3, D and E1 carry the bounded E2 edits and are frozen as merged
+const ACCEPTED = ['WE03A2-DIAG', 'WE03B-CHUNK-REGISTRY', 'WE03C1-ASSET-REGISTRY', 'WE03C2-FIXTURE', 'WE03C2B-REPLAY', 'WE03C3-VISUAL-LIFECYCLE', 'WE03C4-LOD-CONTROLLER', 'WE03D-COLLISION-LIFECYCLE', 'WE03E1-PREDICTIVE-SCHEDULER', 'WE03E2-DESTINATION-READINESS'];
+const BOUNDED = {}; // T-018E2 (D-105) bounded-edit mode ended at the #211 merge (D-106): every accepted section is strict now; the mode stays for later bounded tasks
 const STRICT = ACCEPTED.filter((n) => !(n in BOUNDED));
 
 function section(text, name) {

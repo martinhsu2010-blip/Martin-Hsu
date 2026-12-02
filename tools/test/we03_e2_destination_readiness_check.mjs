@@ -144,8 +144,9 @@ function checkStaticAndFrozen(h = html, e2src = E2) {
     assert.equal((stripE2(h).match(/SHOWCASE_SITE_A/g) || []).length, (stripE2(AUDIT_HTML).match(/SHOWCASE_SITE_A/g) || []).length, 'E2_G26_SITE_A_UNCHANGED');
 }
 checkStaticAndFrozen();
-execFileSync('node', ['tools/test/we03_frozen_sections_check.mjs'], { cwd: root, stdio: 'pipe' });
-assert.equal(execFileSync('git', ['diff', '--name-only', BASE, '--', 'sw.js'], { cwd: root, encoding: 'utf8' }).trim(), '', 'E2_G40 sw.js unchanged');
+execFileSync('node', ['tools/test/we03_frozen_sections_check.mjs'], { cwd: root, stdio: 'pipe' }); // A2..E2 pinned at the #211 merge (D-106)
+const IMPL = 'ae165900e4828726770df0775b182d6be7fee0fc'; // T-018E2 merge commit (#211); later PRs may change other files (D-106)
+assert.equal(execFileSync('git', ['diff', '--name-only', BASE, IMPL, '--', 'sw.js'], { cwd: root, encoding: 'utf8' }).trim(), '', 'E2_G40 sw.js unchanged');
 
 // ---------- G01 normal, G02 activation, G03 presets, G04 single epoch, G05 unchanged without E2 ----------
 function checkBoot(src = {}) {
