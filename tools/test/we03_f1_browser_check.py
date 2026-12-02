@@ -198,8 +198,9 @@ def run_br_row(pw, exe, host, br_id, preset, pop, lod_mode, fixed_lod, focus, br
     device = preset.split("_")[0]
     lod_q = str(fixed_lod) if lod_mode == "fixed" else "auto"
     query = f"?we03stream={pop}&we03slod={lod_q}&we03collision=1&we03predict=1&we03destination=1"
-    for attempt in range(4):
-        own_b = None
+    attempts = 0
+    for attempt in range(2):
+        attempts, own_b = attempt + 1, None
         try:
             b = browser if (browser is not None and attempt == 0) else pw.chromium.launch(executable_path=exe, args=LAUNCH_ARGS)
             if b is not browser:
@@ -221,7 +222,7 @@ def run_br_row(pw, exe, host, br_id, preset, pop, lod_mode, fixed_lod, focus, br
                 dt_s = round(time.time() - t0, 2)
             break
         except Exception as exc:
-            if attempt == 3 or not any(k in str(exc) for k in ("Page crashed", "network error", "Timeout", "Target closed")):
+            if attempt == 1 or not any(k in str(exc) for k in ("Page crashed", "Target closed")):
                 raise
             time.sleep(0.5)
         finally:
@@ -255,8 +256,8 @@ def run_br_row(pw, exe, host, br_id, preset, pop, lod_mode, fixed_lod, focus, br
     ck(out["off"] and aft == {"e1": "OFF", "e2": "OFF", "dBodies": 0, "groups": False, "handles": 0, "dispFail": 0}, f"A-BR-03 {br_id} teardown: {aft}")
     m, is_stress = out["metrics"], pop >= 60
     ck(isinstance(m["elapsedMs"], (int, float)) and m["elapsedMs"] >= 0 and isinstance(m["maxOwnedBodies"], int), f"A-BR-04 {br_id} metrics: {m}")
-    print(f"[{br_id} {preset}/{pop}/{lod_q}] PASS in {dt_s}s (bodies={m['maxOwnedBodies']}, soft={m['softExceeded']})", flush=True)
-    return {"id": br_id, "phase": "f1b", "preset": preset, "population": pop, "lodMode": lod_mode, "fixedLod": fixed_lod, "focus": focus,
+    print(f"[{br_id} {preset}/{pop}/{lod_q}] PASS in {dt_s}s (attempts={attempts}, bodies={m['maxOwnedBodies']}, soft={m['softExceeded']})", flush=True)
+    return {"id": br_id, "phase": "f1b", "preset": preset, "population": pop, "lodMode": lod_mode, "fixedLod": fixed_lod, "focus": focus, "attempts": attempts,
             "capacityClass": "STRESS" if is_stress else "FUNCTIONAL", "timingClassification": "REPORT_ONLY", "capacityReportOnly": is_stress,
             "metrics": m, "wallSec": dt_s, "assertions": ["A-BR-01", "A-BR-02", "A-BR-03", "A-BR-04"]}, stab_save
 
@@ -562,7 +563,7 @@ def main():
     rep["gates"], g_stat = gates, {g["id"]: g["status"] for g in gates}
     rep["wsMapping"].update({"WS17": g_stat["F1-G24"], "WS18": g_stat["F1-G25"], "WS19": g_stat["F1-G26"], "WS21": g_stat["F1-G28"], "WS22": g_stat["F1-G29"]})
     rep["evaluatedAssertions"], rep["profile"], rep["runnerVersion"] = dict(sorted(EVAL_COUNTS.items())), "full", "T-018F1-full-1.0"
-    rep["browserReport"] = {"brCount": len(br_results), "ws18": ws18_res, "ws19": ws19_res}
+    rep["browserReport"] = {"brCount": len(br_results), "attempts": {r["id"]: r["attempts"] for r in br_results}, "ws18": ws18_res, "ws19": ws19_res}
     all_gates_pass = all(g["status"] == "PASS" for g in gates)
     rep["verdict"] = ("FAIL" if summary["fail"] > 0 or any(g["status"] == "FAIL" for g in gates) or (integ and not integ_ok)
                       else "PASS" if integ and integ_ok and summary["inconclusive"] == 0 and summary["notRun"] == 0 and all_gates_pass else "INCONCLUSIVE")
