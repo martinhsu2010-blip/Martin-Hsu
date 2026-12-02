@@ -99,7 +99,7 @@ function probe(E, s0) {
 function outsideCheck(h = html) {
     const before = execFileSync('git', ['show', BASE + ':index.html'], { cwd: root, encoding: 'utf8', maxBuffer: 4e6 });
     const strip = (t, name) => { const re = new RegExp('^[^\\n]*' + name + ' BEGIN[^\\n]*\\n[\\s\\S]*?^[^\\n]*' + name + ' END[^\\n]*\\n', 'gm'); assert.ok((t.match(re) || []).length <= 1, 'C4_G35 ' + name + ' at most once'); return t.replace(re, ''); };
-    assert.equal(strip(strip(strip(strip(h, 'WE03E1-PREDICTIVE-SCHEDULER'), 'WE03D-COLLISION-LIFECYCLE'), 'WE03C4-LOD-CONTROLLER'), 'WE03C3-VISUAL-LIFECYCLE'), // later registered section D (Claude, D-098)
+    assert.equal(strip(strip(strip(strip(strip(h, 'WE03E2-DESTINATION-READINESS'), 'WE03E1-PREDICTIVE-SCHEDULER'), 'WE03D-COLLISION-LIFECYCLE'), 'WE03C4-LOD-CONTROLLER'), 'WE03C3-VISUAL-LIFECYCLE'), // later registered section D (Claude, D-098)
          strip(before, 'WE03C3-VISUAL-LIFECYCLE'), 'C4_G35_OUTSIDE only the C3 and C4 sections may differ from BASE');
     assert.equal(h.indexOf('        // === WE03C4-LOD-CONTROLLER BEGIN ==='), h.indexOf('        // === WE03C3-VISUAL-LIFECYCLE END ===\n') + '        // === WE03C3-VISUAL-LIFECYCLE END ===\n'.length, 'C4_G35_OUTSIDE C4 directly after C3 END');
     const IMPL = 'a4966fccc9e8112121fd39fcb3af059e4c9f4934'; // T-018C4 merge commit (#194); later PRs may change other files (D-096)

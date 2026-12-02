@@ -79,7 +79,7 @@ function staticCheck(e1 = E1) {
 staticCheck();
 function outsideCheck(h = html) {
     const strip = (t, name) => { const re = new RegExp('^[^\\n]*' + name + ' BEGIN[^\\n]*\\n[\\s\\S]*?^[^\\n]*' + name + ' END[^\\n]*\\n', 'gm'); assert.ok((t.match(re) || []).length <= 1, name + ' once'); return t.replace(re, ''); };
-    const S = (t) => strip(strip(strip(t, 'WE03E1-PREDICTIVE-SCHEDULER'), 'WE03D-COLLISION-LIFECYCLE'), 'WE03C3-VISUAL-LIFECYCLE');
+    const S = (t) => strip(strip(strip(strip(t, 'WE03E2-DESTINATION-READINESS'), 'WE03E1-PREDICTIVE-SCHEDULER'), 'WE03D-COLLISION-LIFECYCLE'), 'WE03C3-VISUAL-LIFECYCLE');
     assert.equal(S(h), S(BASE_HTML), 'E1_G42_OUTSIDE only E1 + bounded C3/D may differ');
     const dEnd = '        // === WE03D-COLLISION-LIFECYCLE END ===\n';
     assert.equal(h.indexOf('        // === WE03E1-PREDICTIVE-SCHEDULER BEGIN ==='), h.indexOf(dEnd) + dEnd.length, 'E1_G42_OUTSIDE E1 directly after D END');
