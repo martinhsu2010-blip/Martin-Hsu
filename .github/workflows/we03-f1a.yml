@@ -3,6 +3,7 @@ on:
   pull_request:
     paths:
       - 'tools/test/we03_f1_*'
+      - '!tools/test/we03_f1_browser_check.py'
       - 'tools/test/we03_frozen_sections_check.mjs'
       - '.github/workflows/we03-f1a.yml'
 permissions:

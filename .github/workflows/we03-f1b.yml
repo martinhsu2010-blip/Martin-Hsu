@@ -1,0 +1,45 @@
+name: WE-03F1b browser integration and regression (T-018F1b)
+on:
+  pull_request:
+    paths:
+      - 'tools/test/we03_f1_*'
+      - 'tools/test/we03_frozen_sections_check.mjs'
+      - '.github/workflows/we03-f1b.yml'
+permissions:
+  contents: read
+jobs:
+  f1b:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - run: python3 -m pip install playwright==1.55.0
+      - name: Accepted WE-03 sections frozen
+        run: node tools/test/we03_frozen_sections_check.mjs
+      - name: Independent integrity (BASE/HEAD identity, SHA-256, file scope; waiver D-108)
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -e
+          test ${#BASE_SHA} -eq 40 && test ${#HEAD_SHA} -eq 40
+          if ! git diff --name-only "$BASE_SHA" "$HEAD_SHA" | grep -q '^tools/test/we03_f1_'; then echo "No F1 test files in this PR: scope check not applicable"; exit 0; fi
+          ALLOW='tools/test/we03_f1_browser_check.py'
+          git diff --name-status "$BASE_SHA" "$HEAD_SHA" > "$RUNNER_TEMP/scope.txt"
+          cat "$RUNNER_TEMP/scope.txt"
+          WORLD_OK=true; SCOPE_OK=true
+          while read -r st path rest; do
+            if [ "$st" != "A" ] || [ -n "$rest" ] || ! echo " $ALLOW " | grep -q " $path "; then SCOPE_OK=false; fi
+          done < "$RUNNER_TEMP/scope.txt"
+          git diff --name-only "$BASE_SHA" "$HEAD_SHA" | grep -v '^tools/test/we03_f1_' && WORLD_OK=false || true
+          IB=$(git show "$BASE_SHA:index.html" | sha256sum | cut -d' ' -f1); IH=$(git show "$HEAD_SHA:index.html" | sha256sum | cut -d' ' -f1)
+          SB=$(git show "$BASE_SHA:sw.js" | sha256sum | cut -d' ' -f1); SH=$(git show "$HEAD_SHA:sw.js" | sha256sum | cut -d' ' -f1)
+          RUNTIME_OK=false; [ "$IB" = "$IH" ] && [ "$SB" = "$SH" ] && RUNTIME_OK=true
+          printf '{"base_sha":"%s","head_sha":"%s","scope_ok":%s,"runtime_ok":%s,"world_ok":%s,"index_sha256":["%s","%s"],"sw_sha256":["%s","%s"]}\n' "$BASE_SHA" "$HEAD_SHA" $SCOPE_OK $RUNTIME_OK $WORLD_OK "$IB" "$IH" "$SB" "$SH" | tee "$RUNNER_TEMP/integrity.json"
+          test $SCOPE_OK = true && test $RUNTIME_OK = true && test $WORLD_OK = true
+      - name: F1b browser integration, regression, negative controls and full F1 report
+        if: hashFiles('tools/test/we03_f1_browser_check.py') != ''
+        env:
+          F1_INTEGRITY_JSON: ${{ runner.temp }}/integrity.json
+        run: python3 tools/test/we03_f1_browser_check.py
