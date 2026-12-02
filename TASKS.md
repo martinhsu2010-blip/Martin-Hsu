@@ -11,6 +11,17 @@ Rollback / blockers: none. Every Stage 3 task still needs its own Martin-approve
 (none)
 
 ## Ready for Implementer
+### T-018F1a WE-03F1a Deterministic Cross-System Stress (test-only: 32 configurations x 3 seeds = 96 Node smoke runs, S01-S06, frozen E2 subprocess, F1-R02, NC01-NC23 + NC29/NC30, F1a report profile; LOW risk, LARGE volume split sequentially) (Registered 2026-12-02, D-110; spec approved by Martin 2026-12-02 15:51, D-109)
+Owner: Claude-review
+Implementer: Gemini (Antigravity, Stage 3)
+Reviewer: Claude-review; Martin accepts
+Priority: P1
+Base commit: full main SHA in Claude-review's handoff (after this registration PR)
+Branch: `gemini/T-018F1a-deterministic-stress`
+Spec: `specs/T-018F1-spec-v1.1.md` + `specs/T-018F1-g0-review-v1.1.md` (B1..B10) + `specs/T-018F1a-prestart-audit-v1.0.md`
+Scope: new files only: `tools/test/we03_f1_cases.json` (<= 250), `tools/test/we03_f1_stress_check.mjs` (<= 600), `tools/test/we03_f1_report_check.mjs` (<= 200); runtime allowance 0 (D-108 waiver of paired measurements holds only while `index.html` and `sw.js` stay byte-identical). Class A (D-087). Implementer may not touch `index.html`, `sw.js`, CI, docs, specs, existing tests or the frozen-sections check. T-018F1b (browser, `we03_f1_browser_check.py`, <= 600) is registered only after F1a acceptance.
+Status: Registered; implementation not started.
+
 ### T-018E2 WE-03E2 Destination Readiness (test-only fast-travel/respawn preparation: additive destination demand, independent readiness and clearance, 5 s deadline, single-use synchronous commit, WS15/WS16; HIGH risk, SMALL volume) (Registered 2026-12-02, D-105; approved by Martin 2026-12-02 10:48)
 Owner: Claude-review
 Implementer: Gemini (Antigravity, Stage 3; first high-risk task, two failed review rounds return Gemini to Stage 2)

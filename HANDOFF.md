@@ -17,3 +17,4 @@
 2026-12-02: T-018E2 merged (#211, Gemini Stage 3, head 7d1ef91, Claude-review APPROVED in round 1) and released: CACHE vh-2026-12-02-02, frozen check re-pinned at ae16590 (C3, D, E1, E2 strict), D-106. Waiting for Martin's 驗收.
 2026-12-02: T-018E2 accepted by Martin (驗收, 2026-12-02 14:17) after #211 (ae16590) and release #212 (0088ecc, CACHE vh-2026-12-02-02) (D-107). T-018F1/F2, production migration and WE-04..WE-09 not authorized.
 2026-12-02: T-018F1 spec v1.1 + B1..B10 approved (D-108 waiver, D-109). Split F1a (Node, 1,050 lines) then F1b (browser, 600 lines), Gemini Stage 3. Next: Claude pre-start audit (B10 probes, interface audit) and F1a registration PR; F1b only after F1a acceptance.
+2026-12-02: T-018F1a registered (D-110), Gemini Stage 3, files we03_f1_cases.json / stress_check.mjs / report_check.mjs (<= 1,050 lines), CI we03-f1a.yml (integrity JSON via F1_INTEGRITY_JSON). F1b waits for F1a acceptance.

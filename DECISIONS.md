@@ -402,3 +402,6 @@ D-108 | 2026-12-02 | agreed | Martin ("批准 C-F1-5：F1a 與 F1b 豁免重複�
 
 ## D-109 T-018F1 spec v1.1 approved (with B1..B10)
 D-109 | 2026-12-02 | agreed | Martin ("批准並合併", 2026-12-02 15:51): `specs/T-018F1-spec-v1.1.md` plus the binding addenda B1..B10 of `specs/T-018F1-g0-review-v1.1.md` approved; F1 is split into sequential T-018F1a (Node only, 1,050 lines) and T-018F1b (browser only, 600 lines), Gemini Antigravity Stage 3, LOW/LARGE, class A, runtime allowance 0. Not yet authorized: F1a registration and implementation (Claude's pre-start audit incl. B10 probes first), F1b (needs F1a accepted), F2, production migration, WE-04..WE-09.
+
+## D-110 T-018F1a registered
+D-110 | 2026-12-02 | agreed | Claude-review pre-start audit done (`specs/T-018F1a-prestart-audit-v1.0.md`: interface audit, F1-R02 constructible, NC06/07/10/12/16 feasible, Node WE-03 regressions PASS at main, main protection intact, no open PR). T-018F1a registered for Gemini (Stage 3) on `gemini/T-018F1a-deterministic-stress` with `we03-f1a.yml` (frozen sections + independent BASE/HEAD integrity + F1a tests). Implementation starts only with Martin's "登記" and Claude's handoff naming the exact BASE SHA. F1b, F2, production migration, WE-04..WE-09 not authorized.
