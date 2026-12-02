@@ -86,11 +86,13 @@ function outsideCheck(h = html) {
 }
 outsideCheck();
 {
-    const out = execFileSync('node', ['tools/test/we03_frozen_sections_check.mjs'], { cwd: root, encoding: 'utf8' });
-    const m = /WE03C3-VISUAL-LIFECYCLE (\d+)\/30, WE03D-COLLISION-LIFECYCLE (\d+)\/3/.exec(out); assert.ok(m, 'E1_G42 frozen-sections bounded counts'); report.bounded = { c3: +m[1], d: +m[2] };
-    const changed = execFileSync('git', ['diff', '--name-only', BASE, 'HEAD'], { cwd: root, encoding: 'utf8' }).split('\n').filter(Boolean);
+    execFileSync('node', ['tools/test/we03_frozen_sections_check.mjs'], { cwd: root, stdio: 'pipe' }); // A2..E1 pinned at the #205 merge (D-103); the bounded counts below are measured against BASE
+    const IMPL = '124d015429f87300719a3f2912d7b476a9180016'; // T-018E1 merge commit (#205); later PRs (release, docs, E2+) may change other files (D-103)
+    const cnt = (name) => { const sec = (t) => { const b = t.indexOf(`// === ${name} BEGIN ===`), e = t.indexOf(`// === ${name} END ===`); return t.slice(b, e).split('\n'); }; const a = sec(BASE_HTML), b = sec(html), L = Array.from({ length: a.length + 1 }, () => new Uint16Array(b.length + 1)); for (let i = a.length - 1; i >= 0; i--) for (let j = b.length - 1; j >= 0; j--) L[i][j] = a[i] === b[j] ? L[i + 1][j + 1] + 1 : Math.max(L[i + 1][j], L[i][j + 1]); return a.length - L[0][0]; };
+    report.bounded = { c3: cnt('WE03C3-VISUAL-LIFECYCLE'), d: cnt('WE03D-COLLISION-LIFECYCLE') }; assert.ok(report.bounded.c3 <= 30 && report.bounded.d <= 3, `E1_G42 bounded counts ${JSON.stringify(report.bounded)}`);
+    const changed = execFileSync('git', ['diff', '--name-only', BASE, IMPL], { cwd: root, encoding: 'utf8' }).split('\n').filter(Boolean);
     assert.ok(changed.every((f) => ['index.html', 'tools/test/we03_e1_predictive_scheduler_check.mjs', 'tools/test/we03_e1_browser_check.py'].includes(f)), `E1_G42_FILE_ALLOWLIST ${changed}`);
-    assert.equal(execFileSync('git', ['diff', '--name-only', BASE, '--', 'sw.js'], { cwd: root, encoding: 'utf8' }).trim(), '', 'E1_G42 sw.js unchanged');
+    assert.equal(execFileSync('git', ['diff', '--name-only', BASE, IMPL, '--', 'sw.js'], { cwd: root, encoding: 'utf8' }).trim(), '', 'E1_G42 sw.js unchanged');
 }
 
 // ---------- G01 normal, G02 activation, G03 presets, G04 single session, G05 unchanged without E1 ----------

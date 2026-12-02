@@ -1,0 +1,24 @@
+name: WE-03E1 predictive scheduler (T-018E1)
+on:
+  pull_request:
+    paths:
+      - 'index.html'
+      - 'tools/test/we03_e1_*'
+      - 'tools/test/we03_frozen_sections_check.mjs'
+      - '.github/workflows/we03-e1.yml'
+permissions:
+  contents: read
+jobs:
+  e1:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - run: python3 -m pip install playwright==1.55.0
+      - name: Accepted WE-03 sections frozen (D-103)
+        run: node tools/test/we03_frozen_sections_check.mjs
+      - name: Predictive scheduler tests (E1-G01..G42, WS14, NC01..NC34)
+        run: node tools/test/we03_e1_predictive_scheduler_check.mjs
+      - name: Browser check (normal inert, fail-closed, presets, one epoch, visual live + accelerated, physical)
+        run: python3 tools/test/we03_e1_browser_check.py

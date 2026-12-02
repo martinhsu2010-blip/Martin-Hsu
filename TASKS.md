@@ -19,7 +19,7 @@ Priority: P1
 Base commit: full main SHA in Claude-review's handoff (after the lock PR)
 Spec: `specs/T-018E1-spec-v1.1.md` + `specs/T-018E1-g0-review-v1.0.md` (C-E1..C-E16) + `specs/T-018E1-draft-v1.0-chatgpt.md`
 Scope: `index.html` section `WE03E1-PREDICTIVE-SCHEDULER` plus C3 (<= 30) / D (<= 3) changed base lines (<= 450 added+changed), `tools/test/we03_e1_predictive_scheduler_check.mjs`, `tools/test/we03_e1_browser_check.py` (<= 1,200 combined). Class A (D-087).
-Status: Registered. Waiting for the lock PR merge, pre-start audit and handoff.
+Status: Merged (#205, 124d015) and released (CACHE vh-2026-12-02-01, D-103). Waiting for Martin's 驗收.
 
 ### T-018D WE-03D Collision Streaming (test-only collision lifecycle for the synthetic fixture: D-owned sidecar, safe mutations between steps, protection, simulated-time readiness; HIGH risk, SMALL volume) (Registered 2026-12-01, D-098; approved by Martin 2026-12-01 15:26)
 Owner: Claude-review

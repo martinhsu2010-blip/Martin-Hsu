@@ -11,9 +11,9 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
-const FROZEN_AT = '32fee428b5e6eb3a88157648b00ff6e316873724'; // main after the T-018D merge (#199); A2..C2b identical to 7961aa8 (D-091), C3/C4 to a4966fc (D-096)
-const ACCEPTED = ['WE03A2-DIAG', 'WE03B-CHUNK-REGISTRY', 'WE03C1-ASSET-REGISTRY', 'WE03C2-FIXTURE', 'WE03C2B-REPLAY', 'WE03C3-VISUAL-LIFECYCLE', 'WE03C4-LOD-CONTROLLER', 'WE03D-COLLISION-LIFECYCLE'];
-const BOUNDED = { 'WE03C3-VISUAL-LIFECYCLE': 30, 'WE03D-COLLISION-LIFECYCLE': 3 }; // T-018E1 (D-102)
+const FROZEN_AT = '124d015429f87300719a3f2912d7b476a9180016'; // main after the T-018E1 merge (#205, D-103); A2..C2b identical to 7961aa8 (D-091), C4 to a4966fc (D-096); C3 and D carry the bounded E1 edits and are frozen as merged
+const ACCEPTED = ['WE03A2-DIAG', 'WE03B-CHUNK-REGISTRY', 'WE03C1-ASSET-REGISTRY', 'WE03C2-FIXTURE', 'WE03C2B-REPLAY', 'WE03C3-VISUAL-LIFECYCLE', 'WE03C4-LOD-CONTROLLER', 'WE03D-COLLISION-LIFECYCLE', 'WE03E1-PREDICTIVE-SCHEDULER'];
+const BOUNDED = {}; // T-018E1 (D-102) bounded-edit mode ended at the #205 merge (D-103): every accepted section is strict now; the mode stays for later bounded tasks
 const STRICT = ACCEPTED.filter((n) => !(n in BOUNDED));
 
 function section(text, name) {
@@ -46,7 +46,7 @@ const changedNow = check(html, base);
 const old = execFileSync('git', ['show', '7961aa8605477c96b11966d4aa28f0f73d7b480a:index.html'], { cwd: root, encoding: 'utf8', maxBuffer: 4e6 });
 for (const name of ACCEPTED.slice(0, 5)) assert.equal(section(base, name), section(old, name), `${name} identical at 7961aa8 and ${FROZEN_AT.slice(0, 7)}`);
 const c4pin = execFileSync('git', ['show', 'a4966fccc9e8112121fd39fcb3af059e4c9f4934:index.html'], { cwd: root, encoding: 'utf8', maxBuffer: 4e6 });
-for (const name of ACCEPTED.slice(5, 7)) assert.equal(section(base, name), section(c4pin, name), `${name} identical at a4966fc and ${FROZEN_AT.slice(0, 7)}`);
+for (const name of ['WE03C4-LOD-CONTROLLER']) assert.equal(section(base, name), section(c4pin, name), `${name} identical at a4966fc and ${FROZEN_AT.slice(0, 7)}`);
 
 // self-controls
 const c2b = section(html, 'WE03C2B-REPLAY');
