@@ -304,6 +304,7 @@ def run_normal_s07_ws18_and_nc24_25(pw, exe, host, br04_save):
             assert_storage_clean(page, "WS18_fresh_2", expected_rep=False)
             ck(fresh1 == fresh2, "A-R01-02 A-R01-03 fresh save mismatch across reload")
             res["fresh"] = {"obsLoad": obs1, "obsReload": obs2, "stabilizedSave": fresh1}
+    with pw.chromium.launch(executable_path=exe, args=LAUNCH_ARGS) as browser:
         with browser.new_context(device_scale_factor=1, service_workers="block", **DEVICES["PHONE"]) as ctx:
             ctx.add_init_script(make_init_script("PHONE_LOW", seed_save=True))
             page = ctx.new_page()
