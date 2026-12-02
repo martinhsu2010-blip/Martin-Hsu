@@ -529,17 +529,9 @@ def main():
         br_results = [by_id[spec[0]] for spec in BR_SPECS]
         ck(len(br_results) == 12, "A-BR-01 all 12 BR01..BR12 rows executed")
 
-        def run_s07_w():
-            with sync_playwright() as pw:
-                return run_normal_s07_ws18_and_nc24_25(pw, exe, host, br04_save)
-
-        def run_s08_w():
-            with sync_playwright() as pw:
-                return run_offline_s08_ws19_and_nc26(pw, exe, host, expected_cache, precache_paths)
-
-        f_s07, f_s08 = pool.submit(run_s07_w), pool.submit(run_s08_w)
-        ws18_res, nc24, nc25 = f_s07.result()
-        ws19_res, nc26 = f_s08.result()
+        with sync_playwright() as pw:
+            ws18_res, nc24, nc25 = run_normal_s07_ws18_and_nc24_25(pw, exe, host, br04_save)
+            ws19_res, nc26 = run_offline_s08_ws19_and_nc26(pw, exe, host, expected_cache, precache_paths)
 
     # Step 3: Execute NC27 & NC28 on isolated temporary git worktree
     nc27, nc28 = run_worktree_ncs(base_sha)
