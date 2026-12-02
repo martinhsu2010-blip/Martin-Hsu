@@ -20,7 +20,7 @@ Base commit: full main SHA in Claude-review's handoff (after this registration P
 Branch: `gemini/T-018E2-destination-readiness`
 Spec: `specs/T-018E2-spec-v1.1.md` + `specs/T-018E2-g0-review-v1.0.md` + `specs/T-018E2-g0-review-v1.1.md` (V1..V8) + `specs/T-018E2-prestart-audit-v1.0.md` (destination table, WS15 revisions, WS16 distribution) + `specs/T-018E2-draft-v1.0-chatgpt.md`
 Scope: `index.html` section `WE03E2-DESTINATION-READINESS` plus bounded C3 (<= 15) / D (<= 20) / E1 (<= 25) changed base lines (<= 350 added+changed), `tools/test/we03_e2_destination_readiness_check.mjs`, `tools/test/we03_e2_browser_check.py` (<= 1,000 combined). Class A (D-087). Implementer may not touch `sw.js`, CI, docs, specs, accepted tests or the frozen-sections check.
-Status: Merged (#211, ae16590) and released (CACHE vh-2026-12-02-02, D-106). Waiting for Martin's 驗收.
+Status: Accepted by Martin 2026-12-02 (D-107). #211 ae16590, release #212 0088ecc, CACHE vh-2026-12-02-02.
 
 ### T-018E1 WE-03E1 Predictive Streaming Scheduler (test-only coordinator: one frame epoch driving D then C3, shared budget, directional visual preloading, WS14; HIGH risk, SMALL volume) (Registered 2026-12-01, D-102; approved by Martin 2026-12-01 20:34)
 Owner: Claude-review
