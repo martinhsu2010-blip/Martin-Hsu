@@ -1,0 +1,29 @@
+name: WE-03E2 destination readiness (T-018E2)
+on:
+  pull_request:
+    paths:
+      - 'index.html'
+      - 'tools/test/we03_e2_*'
+      - 'tools/test/we03_frozen_sections_check.mjs'
+      - '.github/workflows/we03-e2.yml'
+permissions:
+  contents: read
+jobs:
+  e2:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - run: python3 -m pip install playwright==1.55.0
+      - name: Accepted WE-03 sections frozen (D-105)
+        run: node tools/test/we03_frozen_sections_check.mjs
+      - name: E2 tests must exist once the E2 section exists
+        run: |
+          if grep -q 'WE03E2-DESTINATION-READINESS BEGIN' index.html; then test -f tools/test/we03_e2_destination_readiness_check.mjs && test -f tools/test/we03_e2_browser_check.py; fi
+      - name: Destination readiness tests (E2-G01..G40, WS15, WS16, NC01..NC30)
+        if: hashFiles('tools/test/we03_e2_destination_readiness_check.mjs') != ''
+        run: node tools/test/we03_e2_destination_readiness_check.mjs
+      - name: Browser check (normal inert, fail-closed, presets, request lifecycle, timeouts, real mesh and world membership)
+        if: hashFiles('tools/test/we03_e2_browser_check.py') != ''
+        run: python3 tools/test/we03_e2_browser_check.py

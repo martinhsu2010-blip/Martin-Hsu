@@ -104,7 +104,7 @@ staticCheck();
 function outsideCheck(h = html) { // D-G41: nothing outside the D section changes; D directly after C4 END; A2..C4 frozen
     const before = execFileSync('git', ['show', BASE + ':index.html'], { cwd: root, encoding: 'utf8', maxBuffer: 4e6 });
     const strip = (t, name) => { const re = new RegExp('^[^\\n]*' + name + ' BEGIN[^\\n]*\\n[\\s\\S]*?^[^\\n]*' + name + ' END[^\\n]*\\n', 'gm'); assert.ok((t.match(re) || []).length <= 1, 'D_G41 ' + name + ' at most once'); return t.replace(re, ''); };
-    assert.equal(strip(strip(strip(h, 'WE03E1-PREDICTIVE-SCHEDULER'), 'WE03D-COLLISION-LIFECYCLE'), 'WE03C3-VISUAL-LIFECYCLE'), strip(before, 'WE03C3-VISUAL-LIFECYCLE'), 'D_G41_OUTSIDE only the D section may differ from BASE'); // later: E1 section and bounded C3 edits (Claude, D-102)
+    assert.equal(strip(strip(strip(strip(h, 'WE03E2-DESTINATION-READINESS'), 'WE03E1-PREDICTIVE-SCHEDULER'), 'WE03D-COLLISION-LIFECYCLE'), 'WE03C3-VISUAL-LIFECYCLE'), strip(before, 'WE03C3-VISUAL-LIFECYCLE'), 'D_G41_OUTSIDE only the D section may differ from BASE'); // later: E1 section and bounded C3 edits (Claude, D-102)
     const c4End = '        // === WE03C4-LOD-CONTROLLER END ===\n';
     assert.equal(h.indexOf('        // === WE03D-COLLISION-LIFECYCLE BEGIN ==='), h.indexOf(c4End) + c4End.length, 'D_G41_OUTSIDE D directly after C4 END');
 }
