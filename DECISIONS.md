@@ -396,3 +396,9 @@ D-106 | 2026-12-02 | agreed | Martin ("合併", 2026-12-02 13:49, covering #211 
 
 ## D-107 T-018E2 accepted
 D-107 | 2026-12-02 | agreed | Martin ("驗收", 2026-12-02 14:17): T-018E2 WE-03E2 Destination Readiness accepted after #211 (ae16590) and release #212 (0088ecc, CACHE vh-2026-12-02-02, D-106). E2 is test-only (no production caller of fast travel or respawn). Not authorized: T-018F1, F2, production migration, WE-04..WE-09; ChatGPT writes a spec and Claude-review does a G0 review first.
+
+## D-108 T-018F1 paired-measurement waiver (C-F1-5)
+D-108 | 2026-12-02 | agreed | Martin ("批准 C-F1-5：F1a 與 F1b 豁免重複物理及渲染配對量測，前提是 Runtime 完全一致，F2 完整量測要求不變。", 2026-12-02 15:36): T-018F1a and T-018F1b are exempt from repeated paired physics/render measurements while `index.html` and `sw.js` stay byte-identical. Independent BASE/HEAD SHA-256 and file-scope verification stay mandatory (Claude); if runtime identity fails, STOP and the waiver is void. All correctness, regression, negative-control and CI gates and all F2 measurement and acceptance requirements are unchanged. Task-specific, not a general Stage 3 exemption.
+
+## D-109 T-018F1 spec v1.1 approved (with B1..B10)
+D-109 | 2026-12-02 | agreed | Martin ("批准並合併", 2026-12-02 15:51): `specs/T-018F1-spec-v1.1.md` plus the binding addenda B1..B10 of `specs/T-018F1-g0-review-v1.1.md` approved; F1 is split into sequential T-018F1a (Node only, 1,050 lines) and T-018F1b (browser only, 600 lines), Gemini Antigravity Stage 3, LOW/LARGE, class A, runtime allowance 0. Not yet authorized: F1a registration and implementation (Claude's pre-start audit incl. B10 probes first), F1b (needs F1a accepted), F2, production migration, WE-04..WE-09.
