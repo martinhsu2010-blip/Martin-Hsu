@@ -408,3 +408,6 @@ D-110 | 2026-12-02 | agreed | Claude-review pre-start audit done (`specs/T-018F1
 
 ## D-111 T-018F1a merged
 D-111 | 2026-12-02 | agreed | PR #216 (Gemini Stage 3) approved by Claude-review in round 2 (head b588371; round 1 found S03 high-speed traversal missing and hard-coded PASS statuses) and merged as 598acbc on Martin's "合併" (2026-12-02 20:24). Review record `specs/T-018F1a-review-pr216-v1.0.md`. No runtime change, no release needed (index.html/sw.js unchanged). Waiting for Martin's 驗收 of F1a; F1b pre-start audit and registration only after that. F2, production migration and WE-04..WE-09 not authorized.
+
+## D-112 T-018F1a accepted
+D-112 | 2026-12-02 | agreed | Martin ("驗收", 2026-12-02 20:31): T-018F1a accepted after #216 (598acbc) and docs #217 (092c1e8). Not yet authorized: T-018F1b pre-start audit/registration and implementation, F2, production migration, WE-04..WE-09.

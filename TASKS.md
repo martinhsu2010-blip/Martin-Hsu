@@ -11,7 +11,7 @@ Rollback / blockers: none. Every Stage 3 task still needs its own Martin-approve
 (none)
 
 ## Ready for Implementer
-### T-018F1a WE-03F1a Deterministic Cross-System Stress (test-only: 32 configurations x 3 seeds = 96 Node smoke runs, S01-S06, frozen E2 subprocess, F1-R02, NC01-NC23 + NC29/NC30, F1a report profile; LOW risk, LARGE volume split sequentially) (Registered 2026-12-02, D-110; MERGED #216 -> 598acbc 2026-12-02, D-111, awaiting Martin acceptance; spec approved by Martin 2026-12-02 15:51, D-109)
+### T-018F1a WE-03F1a Deterministic Cross-System Stress (test-only: 32 configurations x 3 seeds = 96 Node smoke runs, S01-S06, frozen E2 subprocess, F1-R02, NC01-NC23 + NC29/NC30, F1a report profile; LOW risk, LARGE volume split sequentially) (Registered 2026-12-02, D-110; MERGED #216 -> 598acbc 2026-12-02, D-111, ACCEPTED by Martin 2026-12-02, D-112; spec approved by Martin 2026-12-02 15:51, D-109)
 Owner: Claude-review
 Implementer: Gemini (Antigravity, Stage 3)
 Reviewer: Claude-review; Martin accepts

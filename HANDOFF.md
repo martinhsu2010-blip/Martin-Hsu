@@ -19,3 +19,4 @@
 2026-12-02: T-018F1 spec v1.1 + B1..B10 approved (D-108 waiver, D-109). Split F1a (Node, 1,050 lines) then F1b (browser, 600 lines), Gemini Stage 3. Next: Claude pre-start audit (B10 probes, interface audit) and F1a registration PR; F1b only after F1a acceptance.
 2026-12-02: T-018F1a registered (D-110), Gemini Stage 3, files we03_f1_cases.json / stress_check.mjs / report_check.mjs (<= 1,050 lines), CI we03-f1a.yml (integrity JSON via F1_INTEGRITY_JSON). F1b waits for F1a acceptance.
 2026-12-02: T-018F1a merged (#216 -> 598acbc, D-111): tools/test/we03_f1_cases.json, we03_f1_stress_check.mjs, we03_f1_report_check.mjs, CI we03-f1a.yml; run locally with F1_INTEGRITY_JSON. Next: Martin 驗收 F1a, then Claude pre-start audit and registration of F1b (browser, we03_f1_browser_check.py <= 600).
+2026-12-02: T-018F1a ACCEPTED (D-112). F1b (browser, we03_f1_browser_check.py <= 600) not started; needs Martin 開始 for the pre-start audit, then 登記.
