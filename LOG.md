@@ -1,5 +1,6 @@
 
 
+2026-12-02: T-018E1 merged (#205, Claude-impl, head 23e5dde; Claude-review + Codex APPROVED the same SHA after F1 (class by requirement; start order) and F2 (D-101 rerun; readiness mandatory)) and released: CACHE vh-2026-12-02-01, we03-e1.yml, C3/D/E1 frozen (D-103). Waiting for Martin's 驗收.
 2026-12-01: T-018E1 G0 approved (D-102): Claude-impl, class A, E1 drives D then C3 via injected frame callbacks, WS14 visual deadline = preset D12, E1 live steps under D-101, 450/1200 lines.
 2026-12-01: D-101: CI live replay steps (C3/C4) report INCONCLUSIVE on GitHub runners after two interrupted attempts; Claude-review runs them locally on every reviewed head.
 2026-12-01: T-018D accepted ("驗收", D-100). Open: CI live real-time replay steps (C3/C4) still flaky on GitHub runners, decision pending. Next: T-018E1 is registered only when its own spec is approved.
