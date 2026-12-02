@@ -14294,6 +14294,15 @@
                             if (r.visual_state === 'UNLOADED' && !s.exhausted.has(id)) toRequest.push(id);
                         }
                     }
+                    if (typeof env.destinationRequired === 'function') { // T-018E2 (C-E2-4): destination-required ids enter desired/retained before s.req (required initial class)
+                        const reqIds = env.destinationRequired();
+                        if (reqIds) for (const id of reqIds) {
+                            if (!s.items.has(id)) continue;
+                            desired.add(id); if (retained.has(id)) continue;
+                            const r = s.chunkReg.getObject(id); retained.add(id); s.dist.set(id, aabbDistance(r.bounds, o.x, o.z));
+                            if (r.visual_state === 'UNLOADED' && !s.exhausted.has(id)) toRequest.push(id);
+                        }
+                    }
                     if (typeof env.speculative === 'function') { // T-018E1 (C-E3/C-E8): speculative ids join desired/retained; required entries are never removed
                         s.req = new Set(desired); s.spec = new Set(); // C-E9: class by requirement (C3's own ENTER set), not by origin
                         for (const id of env.speculative()) {
@@ -14830,6 +14839,18 @@
                             }
                         }
                     }
+                    if (typeof env.destinationDemand === 'function') { // T-018E2 (C-E2-3/V5): extra speed-0 demand points; never in relB/relV, protection or WS13 misses
+                        const R = radii(0, T_READY), L = R.leave, pts = env.destinationDemand();
+                        if (pts) for (const pt of pts) {
+                            if (!pt || !Number.isFinite(pt.x + pt.z)) continue;
+                            const x = pt.x, z = pt.z;
+                            if (x + L < E.minX || x - L > E.maxX || z + L < E.minZ || z - L > E.maxZ) continue;
+                            for (const hit of s.reg.queryAABB({ minX: x - L - 1, minZ: z - L - 1, maxX: x + L + 1, maxZ: z + L + 1 })) {
+                                const rec = s.recs.get(hit.object_id), d = footDistance(rec.d.foot, x, z);
+                                if (d <= L) { retained.add(rec.id); if (d < rec.dist) rec.dist = d; if (d <= R.enter) required.add(rec.id); }
+                            }
+                        }
+                    }
                     s.lastObsT = t; s.required = required.size; s.retained = retained.size;
                     for (const rec of s.recs.values()) {
                         const req = required.has(rec.id), ret = retained.has(rec.id);
@@ -15159,16 +15180,20 @@
                     sidCounter += 1; life.sessions += 1; lastCleanup = null;
                     const slot = { d: null, c: null }; // stored subsystem frame callbacks: never registered with the browser frame loop
                     const ss = {
-                        sid: sidCounter, state: 'RUNNING', count, lod, replay, preset, slot, closing: null, rafId: 0, lastError: null, reg: we03.createChunkRegistry(), foot: new Map(),
+                        sid: sidCounter, state: 'RUNNING', count, lod, replay, preset, slot, closing: null, rafId: 0, lastError: null, reg: we03.createChunkRegistry(), foot: new Map(), dest: null,
                         target: preset === 'DESKTOP_HIGH' ? PARAMS.TARGET_DESKTOP_MS : PARAMS.TARGET_MS, budget: 0, spec: EMPTY, gen: 0, obs: null, dir: null, speed: 0, preloadM: 0,
                         lastPredict: -Infinity, lastReset: null, d12: pol ? (typeof env.d12Of === 'function' ? env.d12Of(preset) : null) : PARAMS.FIXED_D12_M, // diagnostic (C-E10)
                         st: { frames: 0, dTicks: 0, c3Ticks: 0, dMs: 0, c3Ms: 0, predictMs: 0, maxDMs: 0, maxC3Ms: 0, maxPredictMs: 0, overruns: 0, maxOverrunMs: 0, zeroBudgetFrames: 0,
                             updates: 0, resets: 0, reversals: 0, specMax: 0, errors: 0 },
                     };
                     for (const o of we03c2.getCanonicalObjects(count)) { const f = frz({ minX: o.b[0], minZ: o.b[1], maxX: o.b[2], maxZ: o.b[3] }); ss.reg.register({ object_id: o.id, prototype_id: o.proto, bounds: f }); ss.foot.set(o.id, f); }
-                    ss.c3 = c3Api.createController({ ...c3Env, getPreset, getPlayerPosition, clock, lodPolicy: pol || undefined,
-                        raf: (fn) => { slot.c = fn; return 1; }, cancelRaf: () => { slot.c = null; }, budgetMs: () => ss.budget, speculative: () => ss.spec });
-                    ss.d = dApi.createController({ ...dEnv, getPreset, cpuClock: cpu, raf: (fn) => { slot.d = fn; return 1; }, cancelRaf: () => { slot.d = null; } });
+                    const obsPos = (x) => { const p = x.dest && typeof x.dest.getObserverPosition === 'function' ? x.dest.getObserverPosition() : null; return p || (typeof getPlayerPosition === 'function' ? getPlayerPosition() : null); }; // T-018E2 (V1)
+                    ss.obsPos = () => obsPos(ss);
+                    ss.c3 = c3Api.createController({ ...c3Env, getPreset, getPlayerPosition: ss.obsPos, clock, lodPolicy: pol || undefined,
+                        raf: (fn) => { slot.c = fn; return 1; }, cancelRaf: () => { slot.c = null; }, budgetMs: () => ss.budget, speculative: () => ss.spec,
+                        destinationRequired: () => (ss.dest && typeof ss.dest.visualIds === 'function' ? ss.dest.visualIds() : EMPTY) });
+                    ss.d = dApi.createController({ ...dEnv, getPreset, cpuClock: cpu, raf: (fn) => { slot.d = fn; return 1; }, cancelRaf: () => { slot.d = null; },
+                        destinationDemand: () => (ss.dest && typeof ss.dest.collisionPoints === 'function' ? ss.dest.collisionPoints() : EMPTY) });
                     s = ss;
                     const rc = ss.c3.start({ count, lod, replay });
                     if (!rc.accepted) { s = null; return failStart('C3_' + rc.reason); }
@@ -15182,7 +15207,7 @@
                 function observe(ss) {
                     const drv = ss.c3.getReplayDriver(), d = drv ? drv.snapshot() : null;
                     if (d && (d.state === 'RUNNING' || d.state === 'COMPLETE') && d.pose) return { source: 'REPLAY', x: d.pose.x, z: d.pose.z };
-                    const p = typeof getPlayerPosition === 'function' ? getPlayerPosition() : null;
+                    const p = ss.obsPos();
                     return p ? { source: 'PLAYER', x: p.x, z: p.z } : null;
                 }
                 function resetPrediction(ss, why) { ss.spec = EMPTY; ss.dir = null; ss.speed = 0; ss.preloadM = 0; ss.gen += 1; ss.st.resets += 1; ss.lastReset = why; }
@@ -15228,6 +15253,7 @@
                         st.frames += 1; st.dMs += dMs; st.c3Ms += cMs; st.predictMs += pMs;
                         st.maxDMs = Math.max(st.maxDMs, dMs); st.maxC3Ms = Math.max(st.maxC3Ms, cMs); st.maxPredictMs = Math.max(st.maxPredictMs, pMs);
                         if (total > ss.target) { st.overruns += 1; st.maxOverrunMs = Math.max(st.maxOverrunMs, total - ss.target); } // report-only (C-E15)
+                        if (!ss.closing && ss.dest && typeof ss.dest.afterFrame === 'function') ss.dest.afterFrame(clock()); // T-018E2 (C-E2-5/V2)
                         if (ss.closing && ss.d.snapshot().state !== 'TEARDOWN_PENDING' && !ss.slot.d) finish(ss);
                     } catch (err) {
                         st.errors += 1; ss.lastError = err && err.message ? err.message : 'FRAME_FAILED';
@@ -15242,6 +15268,7 @@
                     if (!ss || (ss.state !== 'RUNNING' && ss.state !== 'TEARDOWN_PENDING')) return lastCleanup || OFF_RESULT;
                     if (!ss.closing) {
                         ss.closing = reason; ss.state = 'TEARDOWN_PENDING'; life.teardowns += 1; ss.spec = EMPTY; ss.gen += 1;
+                        if (ss.dest && typeof ss.dest.onTeardown === 'function') { try { ss.dest.onTeardown(reason); } catch (_) { /* E2 isolated */ } } // T-018E2
                         ss.c3Result = ss.c3.teardown(reason); ss.slot.c = null;
                         ss.d.teardown(reason);
                     }
@@ -15250,7 +15277,7 @@
                 }
                 function finish(ss) {
                     if (ss.rafId && typeof cancelRaf === 'function') { try { cancelRaf(ss.rafId); } catch (_) { /* ignore */ } }
-                    ss.rafId = 0; ss.slot.c = null; ss.slot.d = null;
+                    ss.rafId = 0; ss.slot.c = null; ss.slot.d = null; ss.dest = null;
                     for (const id of ss.reg.snapshot().objectIds) ss.reg.remove(id);
                     ss.state = 'OFF';
                     lastCleanup = frz({ accepted: !!(ss.c3Result && ss.c3Result.accepted), reason: ss.closing, state: 'OFF', c3: ss.c3Result || null, dState: ss.d.snapshot().state });
@@ -15267,8 +15294,15 @@
                         lastError: ss ? ss.lastError : null, lastCleanup, c3: on ? ss.c3.snapshot() : null, d: on ? ss.d.snapshot() : null,
                     });
                 }
+                function attachDestination(provider) { // T-018E2 (V3): single E1-owned attach point; fails closed if E1 is not RUNNING
+                    if (!s || s.state !== 'RUNNING') return reject('E1_NOT_RUNNING');
+                    if (!provider || typeof provider !== 'object') return reject('INVALID_PROVIDER');
+                    if (s.dest) return reject('ALREADY_ATTACHED');
+                    const ss = s; ss.dest = provider;
+                    return frz({ accepted: true, reason: null, sessionId: ss.sid, clock, detach: () => { if (ss.dest === provider) ss.dest = null; } });
+                }
                 const inspect = () => (!s || !s.c3) ? null : frz({ sid: s.sid, c3: s.c3, d: s.d, chunkReg: s.reg });
-                const api = frz({ start, teardown, snapshot, inspect });
+                const api = frz({ start, teardown, snapshot, inspect, attachDestination });
                 return api;
             }
 
@@ -15291,10 +15325,309 @@
             return frz({
                 getConstants: () => frz({ PARAMS, COUNTS, LODS }), preload, segRectDist, parsePredictQuery, createCoordinator,
                 snapshot: () => (live ? live.snapshot() : bootSnap), teardown: (reason) => (live ? live.teardown(reason) : OFF_RESULT), inspect: () => (live ? live.inspect() : null),
+                attachDestination: (p) => (live ? live.attachDestination(p) : frz({ accepted: false, reason: 'E1_NOT_RUNNING' })),
             });
         })();
         if (typeof window !== 'undefined' && window.__VH) window.__VH.we03e1 = WE03E1_API;
         // === WE03E1-PREDICTIVE-SCHEDULER END ===
+        // === WE03E2-DESTINATION-READINESS BEGIN ===
+        // T-018E2 destination readiness coordinator (test sessions only: ?we03stream=N&we03collision=1&we03predict=1&we03destination=1, D-105).
+        // Class A: without a valid flag this section only defines functions and the frozen export (no rAF, timer, listener, DOM, body, mesh or storage).
+        // Attaches to E1's single frame epoch via attachDestination (V3): D then C3 then E2 synchronously; never forces reconcile, never touches production reset paths.
+        const WE03E2_API = (() => {
+            const frz = Object.freeze, cmpId = (a, b) => (a < b ? -1 : (a > b ? 1 : 0)), EMPTY = frz([]);
+            const PARAMS = frz({ TIMEOUT_MS: 5000, COLLISION_ENTER_M: 140, COLLISION_LEAVE_M: 180, FIXED_VISUAL_M: 300, ACTOR_HE: frz([1, 0.75, 2.25]), ACTOR_MASS: 1500, ACTOR_GROUP: 64, ACTOR_MASK: 64, ARRIVAL_Y_OFFSET_M: 1.35, CLEARANCE_EPS_M: 0.05 });
+            const REQUEST_TYPES = frz(['FAST_TRAVEL', 'RESPAWN']), STATES = frz(['IDLE', 'PREPARING', 'READY', 'COMMITTING', 'SUCCEEDED', 'TIMED_OUT', 'CANCELLED', 'FAILED']);
+            const TERMINAL = frz(['SUCCEEDED', 'TIMED_OUT', 'CANCELLED', 'FAILED']), DEST_PREFIX = 'E2_', FORBIDDEN_ID = 'SHOWCASE_SITE_A';
+            const DESTINATIONS = frz({
+                E2_P1: frz({ id: 'E2_P1', x: 108, z: 1013, heading: 0, cluster: 'B1' }), E2_P2: frz({ id: 'E2_P2', x: 190, z: 960, heading: Math.PI / 2, cluster: 'B1' }),
+                E2_N1: frz({ id: 'E2_N1', x: -547, z: 969, heading: Math.PI, cluster: 'B2' }), E2_N2: frz({ id: 'E2_N2', x: -454, z: -806, heading: -Math.PI / 2, cluster: 'B3' }),
+            });
+            const OFF_RESULT = frz({ accepted: true, reason: 'ALREADY_OFF', state: 'OFF' }), EMPTY_RES = frz({ required: 0, ready: 0, missing: EMPTY });
+            const ZERO_COUNTS = frz({ commits: 0, fastTravelCommits: 0, respawnCommits: 0, timeouts: 0, cancellations: 0, failures: 0, supersessions: 0, staleEvents: 0, sourceMutations: 0, teardowns: 0 });
+            const footDist = (b, x, z) => Math.hypot(Math.max(b[0] - x, 0, x - b[2]), Math.max(b[1] - z, 0, z - b[3]));
+            const reject = (reason) => frz({ accepted: false, reason });
+            const makeSnap = (o) => frz({
+                state: 'OFF', sessionState: 'OFF', requestState: 'IDLE', mode: 'NORMAL', attached: false, sessionId: 0, preset: null, fixtureCount: 0, lod: null,
+                visualRadiusM: null, collisionEnterM: PARAMS.COLLISION_ENTER_M, collisionLeaveM: PARAMS.COLLISION_LEAVE_M, requestId: 0, requestGen: 0, requestType: null,
+                destinationId: null, startAt: null, deadline: null, elapsedMs: 0, visual: EMPTY_RES, collision: EMPTY_RES, clearance: null, mission: null, terminalReason: null,
+                presentationState: 'IDLE', counts: ZERO_COUNTS, teardownStatus: null, lastError: null, lastRequest: null, ...o,
+            });
+            // C-E2-18: we03destination=1 requires valid E1 activation; invalid/duplicate fails closed (E2 OFF with reason) without altering E1.
+            function parseDestinationQuery(search, parsePredict, parseStream, parseCollision) {
+                const p = new URLSearchParams(typeof search === 'string' ? search : ''), d = p.getAll('we03destination');
+                const out = (mode, error, q = null) => frz({ mode, active: mode === 'DESTINATION', valid: mode !== 'INVALID', count: q ? q.count : null, lod: q ? q.lod : null, replay: q ? q.replay : null, error });
+                if (!d.length) return out('NORMAL', null);
+                if (d.length > 1) return out('INVALID', 'DUPLICATE_WE03DESTINATION');
+                if (d[0] !== '1' || p.getAll('we03test').length) return out('INVALID', d[0] !== '1' ? 'INVALID_WE03DESTINATION' : 'DESTINATION_WITH_CONTROL_A');
+                const q = typeof parsePredict === 'function' ? parsePredict(search, parseStream, parseCollision) : null;
+                return q && q.mode === 'PREDICT' ? out('DESTINATION', null, q) : out('INVALID', q && q.error ? q.error : 'DESTINATION_WITHOUT_WE03PREDICT');
+            }
+            function validateDestination(input, terrainHeight) {
+                const raw = typeof input === 'string' ? DESTINATIONS[input] : input;
+                if (!raw || typeof raw !== 'object') return frz({ ok: false, reason: 'INVALID_DESTINATION' });
+                const id = raw.id, x = raw.x, z = raw.z, heading = raw.heading, yOff = raw.yOffset !== undefined ? raw.yOffset : PARAMS.ARRIVAL_Y_OFFSET_M;
+                if (typeof id !== 'string' || !id.length) return frz({ ok: false, reason: 'INVALID_DESTINATION_ID' });
+                if (id === FORBIDDEN_ID) return frz({ ok: false, reason: 'FORBIDDEN_DESTINATION' });
+                if (!id.startsWith(DEST_PREFIX)) return frz({ ok: false, reason: 'INVALID_DESTINATION_PREFIX' });
+                if (!Number.isFinite(x) || !Number.isFinite(z) || !Number.isFinite(heading) || !Number.isFinite(yOff)) return frz({ ok: false, reason: 'INVALID_DESTINATION_COORDS' });
+                const groundY = typeof terrainHeight === 'function' ? terrainHeight(x, z) : NaN, y = raw.y !== undefined ? raw.y : groundY + yOff;
+                if (!Number.isFinite(groundY)) return frz({ ok: false, reason: 'INVALID_TERRAIN_HEIGHT' });
+                if (!Number.isFinite(y) || y - PARAMS.ACTOR_HE[1] < groundY - PARAMS.CLEARANCE_EPS_M) return frz({ ok: false, reason: 'INVALID_DESTINATION_HEIGHT' });
+                return frz({ ok: true, reason: null, dest: frz({ id, x, y, z, heading, groundY, cluster: raw.cluster || null }) });
+            }
+            // C-E2-9: 2D SAT oriented car box (1 x 0.75 x 2.25 m, yaw heading) vs canonical collision boxes + terrain-relative height. Never relocates.
+            function checkObbClearance(dest, descs, terrainHeight) {
+                const he = PARAMS.ACTOR_HE, gy = dest && typeof terrainHeight === 'function' ? terrainHeight(dest.x, dest.z) : NaN;
+                if (!dest || !Number.isFinite(dest.x + dest.y + dest.z + dest.heading)) return frz({ clear: false, reason: 'INVALID_DESTINATION', obstructedBy: null, minClearance: 0 });
+                if (!Number.isFinite(gy) || dest.y - he[1] < gy - PARAMS.CLEARANCE_EPS_M) return frz({ clear: false, reason: 'TERRAIN_CLEARANCE_FAILED', obstructedBy: null, minClearance: 0 });
+                const c = Math.cos(dest.heading), s = Math.sin(dest.heading), ac = Math.abs(c), as = Math.abs(s);
+                let minClr = Infinity;
+                for (const d of descs) {
+                    const dx = dest.x - d.pos[0], dy = dest.y - d.pos[1], dz = dest.z - d.pos[2], hx = d.he[0], hy = d.he[1], hz = d.he[2];
+                    const gap = Math.max(Math.abs(dy) - (he[1] + hy), Math.abs(dx) - (hx + he[0] * ac + he[2] * as), Math.abs(dz) - (hz + he[0] * as + he[2] * ac),
+                        Math.abs(dx * c - dz * s) - (he[0] + hx * ac + hz * as), Math.abs(dx * s + dz * c) - (he[2] + hx * as + hz * ac));
+                    if (gap < 0) return frz({ clear: false, reason: 'DESTINATION_OBSTRUCTED', obstructedBy: d.id, minClearance: 0 });
+                    if (gap < minClr) minClr = gap;
+                }
+                return frz({ clear: true, reason: null, obstructedBy: null, minClearance: Number.isFinite(minClr) ? minClr : Infinity });
+            }
+            // V4: test actor factory (car body 1 x 0.75 x 2.25 m, 1,500 kg, group/mask 64); caller owns physicsWorld membership.
+            function createTestActor(CANNON, opts = {}) {
+                const he = PARAMS.ACTOR_HE, h = Number.isFinite(opts.heading) ? opts.heading : 0;
+                const b = new CANNON.Body({ mass: PARAMS.ACTOR_MASS, collisionFilterGroup: PARAMS.ACTOR_GROUP, collisionFilterMask: PARAMS.ACTOR_MASK, linearDamping: 0, angularDamping: 0, allowSleep: false, fixedRotation: !!opts.fixedRotation });
+                b.addShape(new CANNON.Box(new CANNON.Vec3(he[0], he[1], he[2])));
+                if (opts.linearFactor) b.linearFactor.set(opts.linearFactor[0], opts.linearFactor[1], opts.linearFactor[2]);
+                const x = Number.isFinite(opts.x) ? opts.x : 0, y = Number.isFinite(opts.y) ? opts.y : PARAMS.ARRIVAL_Y_OFFSET_M, z = Number.isFinite(opts.z) ? opts.z : 0;
+                b.position.set(x, y, z); b.previousPosition.set(x, y, z); b.interpolatedPosition.set(x, y, z);
+                b.quaternion.set(0, Math.sin(h / 2), 0, Math.cos(h / 2)); b.aabbNeedsUpdate = true; b.updateMassProperties();
+                return { body: b, state: { recoveryPending: !!opts.recoveryPending, overturned: !!opts.overturned } };
+            }
+            const hasVec = (v) => !!v && typeof v.set === 'function' && Number.isFinite(v.x + v.y + v.z);
+            function validateActor(actor, world, type) {
+                const b = actor && typeof actor === 'object' ? actor.body : null;
+                if (!b || !world || !Array.isArray(world.bodies) || b.type === 2 || b.mass <= 0 || b.world !== world || world.bodies[b.index] !== b) return false;
+                if (![b.position, b.previousPosition, b.interpolatedPosition, b.velocity, b.angularVelocity, b.force, b.torque].every(hasVec)) return false;
+                if (!b.quaternion || typeof b.quaternion.set !== 'function' || !Number.isFinite(b.quaternion.x + b.quaternion.y + b.quaternion.z + b.quaternion.w) || typeof b.wakeUp !== 'function') return false;
+                return type !== 'RESPAWN' || (!!actor.state && typeof actor.state === 'object' && !Object.isFrozen(actor.state) && typeof actor.state.recoveryPending === 'boolean' && typeof actor.state.overturned === 'boolean');
+            }
+            // V4: complete arrival mutation set in exact order, all-or-nothing; RESPAWN clears recoveryPending & overturned, FAST_TRAVEL leaves them unchanged.
+            function applyArrivalMutation(actor, dest, type) {
+                const b = actor.body;
+                b.position.set(dest.x, dest.y, dest.z); b.previousPosition.set(dest.x, dest.y, dest.z); b.interpolatedPosition.set(dest.x, dest.y, dest.z);
+                b.velocity.set(0, 0, 0); b.angularVelocity.set(0, 0, 0); b.force.set(0, 0, 0); b.torque.set(0, 0, 0);
+                b.quaternion.set(0, Math.sin(dest.heading / 2), 0, Math.cos(dest.heading / 2)); b.aabbNeedsUpdate = true; b.wakeUp();
+                if (type === 'RESPAWN') { actor.state.recoveryPending = false; actor.state.overturned = false; }
+            }
+
+            function createCoordinator(env) {
+                if (!env || typeof env !== 'object') throw new TypeError('Coordinator environment required');
+                const { e1, we03c2, we03c4, we03d, terrainHeight } = env;
+                if (!e1 || typeof e1.attachDestination !== 'function' || typeof e1.snapshot !== 'function') throw new TypeError('E1 coordinator required');
+                let s = null, reqSeq = 0, genSeq = 0, boundActor = env.actor || null, lastActor = null, lastError = null;
+                const usedIds = new Set(), counts = { ...ZERO_COUNTS };
+                const safe = (fn) => { try { fn(); } catch (_) { /* isolated */ } };
+                const readClock = (req) => { const raw = req.clockFn(); if (typeof raw !== 'number' || !Number.isFinite(raw)) return NaN; if (raw > req.lastClock) req.lastClock = raw; return req.lastClock; };
+                const evalMission = (pol, phase, type, dest, requestId) => {
+                    if (!pol || typeof pol.evaluate !== 'function') return frz({ allowed: true, reason: null, phase });
+                    const r = pol.evaluate(frz({ phase, type, destinationId: dest.id, destination: dest, requestId }));
+                    return r && r.allowed === true ? frz({ allowed: true, reason: null, phase }) : frz({ allowed: false, reason: (r && r.reason) || 'MISSION_RESTRICTED', phase });
+                };
+                const freezeReq = (r, nowT = null) => frz({
+                    sessionId: r.sessionId, requestId: r.id, requestGen: r.gen, requestType: r.type, state: r.state, destinationId: r.dest.id, destination: r.dest,
+                    startAt: r.startAt, deadline: r.deadline, elapsedMs: Number.isFinite(nowT) ? Math.max(0, nowT - r.startAt) : (r.endedAt !== null ? Math.max(0, r.endedAt - r.startAt) : 0),
+                    visual: frz({ required: r.visIds.length, ready: r.visReady, missing: r.missingVis }), collision: frz({ required: r.colIds.length, ready: r.colReady, missing: r.missingCol }),
+                    clearance: r.clearance, mission: r.mission, terminalReason: r.terminalReason, committedAt: r.committedAt, endedAt: r.endedAt,
+                });
+                function restorePres(req, state, reason) {
+                    if (!req.presActive) return;
+                    req.presActive = false; if (s) s.presState = 'RESTORED';
+                    if (req.presentation && typeof req.presentation.restore === 'function') safe(() => req.presentation.restore(frz({ requestId: req.id, type: req.type, destinationId: req.dest.id, state, reason })));
+                }
+                function terminate(req, state, reason, at) {
+                    req.state = state; req.terminalReason = reason; req.authUsed = true; req.endedAt = Number.isFinite(at) ? at : req.lastClock;
+                    if (s && s.active === req) s.active = null;
+                    if (state === 'TIMED_OUT') counts.timeouts += 1; else if (state === 'CANCELLED') counts.cancellations += 1; else if (state === 'FAILED') { counts.failures += 1; lastError = reason; }
+                    restorePres(req, state, reason);
+                    if (s) s.lastReq = freezeReq(req, req.endedAt);
+                }
+                function evalVisual(req, c3) {
+                    const snap = c3.snapshot(), insp = c3.inspect();
+                    if (!snap || snap.state !== 'READY' || !snap.groupAttached || !insp || !insp.group || !insp.chunkReg || !insp.liveTokens) return { ok: false, ready: 0, missing: req.visIds };
+                    const meshes = new Map();
+                    for (const ch of insp.group.children) if (ch && ch.parent === insp.group && ch.geometry && ch.material) meshes.set(ch.name, ch);
+                    const missing = []; let ready = 0;
+                    for (const id of req.visIds) {
+                        const rec = insp.chunkReg.getObject(id), tok = insp.liveTokens.get(id);
+                        if (rec && rec.visual_state === 'ACTIVE' && tok !== undefined && tok === rec.generation_token && meshes.has('we03_c3_' + id)) ready += 1; else missing.push(id);
+                    }
+                    return { ok: !missing.length, ready, missing: missing.length ? frz(missing) : EMPTY };
+                }
+                function evalCollision(req, d) {
+                    const snap = d.snapshot(), insp = d.inspect();
+                    if (!snap || snap.state !== 'RUNNING' || !insp || !insp.world || !Array.isArray(insp.world.bodies)) return { ok: false, ready: 0, missing: req.colIds };
+                    const owned = new Set(insp.owned), byId = new Map(insp.byId), recMap = new Map(insp.records.map((r) => [r.id, r])), wb = insp.world.bodies;
+                    const missing = []; let ready = 0;
+                    for (const id of req.colIds) {
+                        const rec = recMap.get(id), b = byId.get(id);
+                        if (rec && (rec.state === 'ACTIVE' || rec.state === 'REMOVE_PENDING') && b && owned.has(b) && b.world === insp.world && wb[b.index] === b) ready += 1; else missing.push(id);
+                    }
+                    return { ok: !missing.length, ready, missing: missing.length ? frz(missing) : EMPTY };
+                }
+                // C-E2-5/V2: invoked synchronously by E1 after D then C3; catches own errors so E1 never tears down on an E2 fault.
+                function afterFrame(e1Now) {
+                    if (!s || !s.active || s.closing) return;
+                    const req = s.active;
+                    try {
+                        const t = readClock(req);
+                        if (!Number.isFinite(t)) { terminate(req, 'FAILED', 'INVALID_CLOCK', e1Now); return; }
+                        const e1S = e1.snapshot(), e1I = e1.inspect();
+                        if (!e1S || e1S.state !== 'RUNNING' || e1S.sessionId !== req.sessionId || !e1I || !e1I.c3 || !e1I.d) { terminate(req, 'CANCELLED', 'SESSION_ENDED', t); return; }
+                        if (t >= req.deadline) { terminate(req, 'TIMED_OUT', 'DEADLINE_EXCEEDED', t); return; } // C-E2-8: timeout wins at exact boundary
+                        const vr = evalVisual(req, e1I.c3), cr = evalCollision(req, e1I.d);
+                        req.visReady = vr.ready; req.missingVis = vr.missing; req.colReady = cr.ready; req.missingCol = cr.missing;
+                        if (!vr.ok || !cr.ok) { if (req.state === 'READY') req.state = 'PREPARING'; return; }
+                        if (req.state === 'PREPARING') req.state = 'READY';
+                        if (typeof env.beforeCommit === 'function') env.beforeCommit(freezeReq(req, t));
+                        const t2 = readClock(req);
+                        if (!Number.isFinite(t2)) { terminate(req, 'FAILED', 'INVALID_CLOCK', t); return; }
+                        if (!s || s.active !== req || req.authUsed || req.state !== 'READY') { counts.staleEvents += 1; return; }
+                        if (t2 >= req.deadline) { terminate(req, 'TIMED_OUT', 'DEADLINE_EXCEEDED', t2); return; }
+                        const e1S2 = e1.snapshot(), e1I2 = e1.inspect();
+                        if (!e1S2 || e1S2.state !== 'RUNNING' || e1S2.sessionId !== req.sessionId || !e1I2 || !e1I2.c3 || !e1I2.d) { terminate(req, 'CANCELLED', 'SESSION_ENDED', t2); return; }
+                        const vr2 = evalVisual(req, e1I2.c3), cr2 = evalCollision(req, e1I2.d);
+                        req.visReady = vr2.ready; req.missingVis = vr2.missing; req.colReady = cr2.ready; req.missingCol = cr2.missing;
+                        if (!vr2.ok || !cr2.ok) { req.state = 'PREPARING'; return; }
+                        const clr = checkObbClearance(req.dest, s.descs, terrainHeight); req.clearance = clr;
+                        if (!clr.clear) { terminate(req, 'FAILED', clr.reason || 'DESTINATION_OBSTRUCTED', t2); return; }
+                        const mp = evalMission(req.missionPolicy, 'COMMIT', req.type, req.dest, req.id); req.mission = mp;
+                        if (!mp.allowed) { terminate(req, 'CANCELLED', mp.reason || 'MISSION_RESTRICTED', t2); return; }
+                        const dInsp = e1I2.d.inspect();
+                        if (!dInsp || !validateActor(req.actor, dInsp.world, req.type)) { terminate(req, 'FAILED', 'INVALID_ACTOR', t2); return; }
+                        req.state = 'COMMITTING'; req.authUsed = true;
+                        applyArrivalMutation(req.actor, req.dest, req.type);
+                        lastActor = req.actor; req.committedAt = t2; counts.commits += 1;
+                        if (req.type === 'FAST_TRAVEL') counts.fastTravelCommits += 1; else counts.respawnCommits += 1;
+                        terminate(req, 'SUCCEEDED', 'COMMITTED', t2);
+                    } catch (err) {
+                        if (s && s.active === req) terminate(req, 'FAILED', err && err.message ? err.message : 'E2_FRAME_ERROR', e1Now);
+                    }
+                }
+                function onTeardown(reason = 'E1_TEARDOWN') {
+                    if (!s || s.closing) return;
+                    s.closing = reason; counts.teardowns += 1;
+                    if (s.active) terminate(s.active, 'CANCELLED', 'TEARDOWN_' + reason, s.active.lastClock);
+                }
+                function attach() {
+                    if (s && !s.closing) return reject('ALREADY_ATTACHED');
+                    const e1S = e1.snapshot(), e1I = e1.inspect();
+                    if (!e1S || e1S.state !== 'RUNNING' || !e1I) return reject('E1_NOT_RUNNING');
+                    const visRadius = e1S.lod === 'auto' ? (Number.isFinite(e1S.d12M) ? e1S.d12M : (we03c4 ? we03c4.getConstants().PRESETS[e1S.preset].D12 : NaN)) : PARAMS.FIXED_VISUAL_M;
+                    if (!Number.isFinite(visRadius)) return reject('INVALID_VISUAL_RADIUS');
+                    const objs = we03c2.getCanonicalObjects(e1S.fixtureCount), descs = we03d.buildDescriptors(objs, we03c2.getConstants().PROTOS, terrainHeight);
+                    const att = e1.attachDestination({
+                        visualIds: () => (s && s.active && !s.closing ? s.active.visIds : EMPTY),
+                        collisionPoints: () => (s && s.active && !s.closing ? s.active.colPoint : EMPTY),
+                        getObserverPosition: () => { const a = (s && s.active ? s.active.actor : null) || boundActor || lastActor; return a && a.body ? a.body.position : null; },
+                        afterFrame, onTeardown,
+                    });
+                    if (!att.accepted) return att;
+                    s = { e1Sid: att.sessionId, e1Clock: att.clock, detach: att.detach, preset: e1S.preset, count: e1S.fixtureCount, lod: e1S.lod, visRadius, objs, descs, active: null, lastReq: null, closing: null, presState: 'IDLE' };
+                    return frz({ accepted: true, reason: null, sessionId: s.e1Sid });
+                }
+                function request(opts) {
+                    if (!s || s.closing) return reject(s ? 'TEARING_DOWN' : 'NOT_ATTACHED');
+                    const e1S = e1.snapshot(), e1I = e1.inspect();
+                    if (!e1S || e1S.state !== 'RUNNING' || e1S.sessionId !== s.e1Sid || !e1I || !e1I.d) return reject('E1_NOT_RUNNING');
+                    if (!opts || typeof opts !== 'object') return reject('INVALID_REQUEST');
+                    const type = opts.type;
+                    if (!REQUEST_TYPES.includes(type)) return reject('INVALID_REQUEST_TYPE');
+                    if (opts.requestId !== undefined && usedIds.has(opts.requestId)) { counts.staleEvents += 1; return reject('REUSED_REQUEST_ID'); }
+                    const vd = validateDestination(opts.destination, terrainHeight);
+                    if (!vd.ok) return reject(vd.reason);
+                    const actor = opts.actor || boundActor, dInsp = e1I.d.inspect();
+                    if (!dInsp || !validateActor(actor, dInsp.world, type)) return reject('INVALID_ACTOR');
+                    const pol = opts.missionPolicy !== undefined ? opts.missionPolicy : (env.missionPolicy || null);
+                    let mp; try { mp = evalMission(pol, 'REQUEST', type, vd.dest, reqSeq + 1); } catch (e) { return reject(e && e.message ? e.message : 'MISSION_POLICY_ERROR'); }
+                    if (!mp.allowed) return reject(mp.reason);
+                    const clockFn = typeof opts.clock === 'function' ? opts.clock : (typeof env.clock === 'function' ? env.clock : s.e1Clock);
+                    const startAt = clockFn();
+                    if (typeof startAt !== 'number' || !Number.isFinite(startAt)) return reject('INVALID_CLOCK');
+                    if (s.active) { counts.supersessions += 1; terminate(s.active, 'CANCELLED', 'SUPERSEDED', startAt); } // invalidate old before publishing new
+                    reqSeq += 1; genSeq += 1; usedIds.add(reqSeq);
+                    const dest = vd.dest, visIds = [], colIds = [];
+                    for (const o of s.objs) { const d = footDist(o.b, dest.x, dest.z); if (d <= s.visRadius) visIds.push(o.id); if (d <= PARAMS.COLLISION_ENTER_M) colIds.push(o.id); }
+                    visIds.sort(cmpId); colIds.sort(cmpId);
+                    const pres = opts.presentation !== undefined ? opts.presentation : (env.presentation || null);
+                    const req = {
+                        id: reqSeq, gen: genSeq, sessionId: s.e1Sid, type, dest, state: 'PREPARING', startAt, deadline: startAt + PARAMS.TIMEOUT_MS, lastClock: startAt,
+                        visIds: frz(visIds), colIds: frz(colIds), colPoint: frz([frz({ x: dest.x, z: dest.z })]), actor, missionPolicy: pol, presentation: pres, clockFn,
+                        authUsed: false, visReady: 0, colReady: 0, missingVis: frz(visIds), missingCol: frz(colIds), clearance: null, mission: mp, terminalReason: null, committedAt: null, endedAt: null, presActive: true,
+                    };
+                    s.active = req; s.presState = 'ACTIVE';
+                    if (pres && typeof pres.begin === 'function') {
+                        try { pres.begin(frz({ requestId: req.id, type: req.type, destinationId: dest.id })); }
+                        catch (err) { terminate(req, 'FAILED', err && err.message ? err.message : 'PRESENTATION_FAILED', startAt); return reject('PRESENTATION_FAILED'); }
+                    }
+                    return frz({ accepted: true, reason: null, sessionId: req.sessionId, requestId: req.id, requestGen: req.gen, deadline: req.deadline });
+                }
+                function cancel(requestId, reason = 'EXPLICIT_CANCEL') {
+                    if (!s || !s.active) { if (requestId !== undefined) counts.staleEvents += 1; return reject('NO_ACTIVE_REQUEST'); }
+                    if (requestId !== undefined && s.active.id !== requestId) { counts.staleEvents += 1; return reject('STALE_REQUEST'); }
+                    const req = s.active, t = readClock(req);
+                    terminate(req, 'CANCELLED', reason, Number.isFinite(t) ? t : req.lastClock);
+                    return frz({ accepted: true, reason, requestId: req.id });
+                }
+                function processEvent(evt) {
+                    if (!evt || typeof evt !== 'object' || !s || !s.active || s.closing || evt.sessionId !== s.e1Sid || evt.requestId !== s.active.id || evt.gen !== s.active.gen || s.active.authUsed) { counts.staleEvents += 1; return reject('STALE_EVENT'); }
+                    return evt.kind === 'CANCEL' ? cancel(evt.requestId, evt.reason || 'EVENT_CANCEL') : reject('COMMIT_FRAME_ONLY');
+                }
+                function teardown(reason = 'EXPLICIT') {
+                    if (!s) return OFF_RESULT;
+                    onTeardown(reason);
+                    const r = e1.teardown(reason);
+                    return frz({ accepted: true, reason: s.closing, state: r.state === 'OFF' ? 'OFF' : 'TEARDOWN_PENDING', e1State: r.state, dState: r.dState || 'OFF' });
+                }
+                function snapshot() {
+                    const e1S = e1.snapshot(), e1Off = !e1S || e1S.state === 'OFF', liveOn = !!(s && !s.closing && !e1Off), closing = !!(s && s.closing);
+                    const req = liveOn ? s.active : null, ref = req ? freezeReq(req, req.lastClock) : (s ? s.lastReq : null);
+                    return makeSnap({
+                        state: !s ? 'OFF' : (closing ? (e1Off ? 'OFF' : 'TEARDOWN_PENDING') : (req ? req.state : (ref ? ref.state : 'IDLE'))),
+                        sessionState: !s || (closing && e1Off) ? 'OFF' : (closing ? 'TEARDOWN_PENDING' : 'ATTACHED'),
+                        requestState: req ? req.state : (ref ? ref.state : 'IDLE'), mode: 'DESTINATION', attached: liveOn,
+                        sessionId: s ? s.e1Sid : 0, preset: s ? s.preset : null, fixtureCount: s ? s.count : 0, lod: s ? s.lod : null, visualRadiusM: s ? s.visRadius : null,
+                        requestId: ref ? ref.requestId : 0, requestGen: ref ? ref.requestGen : 0, requestType: ref ? ref.requestType : null,
+                        destinationId: ref ? ref.destinationId : null, startAt: ref ? ref.startAt : null, deadline: ref ? ref.deadline : null, elapsedMs: ref ? ref.elapsedMs : 0,
+                        visual: ref ? ref.visual : EMPTY_RES, collision: ref ? ref.collision : EMPTY_RES, clearance: ref ? ref.clearance : null, mission: ref ? ref.mission : null,
+                        terminalReason: ref ? ref.terminalReason : null, presentationState: s ? s.presState : 'IDLE', counts: frz({ ...counts }),
+                        teardownStatus: !s ? null : (closing ? (e1Off ? 'OFF' : 'TEARDOWN_PENDING') : null), lastError, lastRequest: s ? s.lastReq : null,
+                    });
+                }
+                const inspect = () => (!s ? null : frz({ sessionId: s.e1Sid, attached: !s.closing, activeRequestId: s.active ? s.active.id : 0, activeRequestGen: s.active ? s.active.gen : 0, visRadius: s.visRadius, hasActor: !!(boundActor || lastActor) }));
+                return frz({ attach, setActor: (a) => { boundActor = a || null; }, request, cancel, processEvent, teardown, snapshot, inspect });
+            }
+
+            const e1 = typeof WE03E1_API !== 'undefined' && WE03E1_API ? WE03E1_API : null;
+            const c3 = typeof WE03C3_API !== 'undefined' && WE03C3_API ? WE03C3_API : null;
+            const dd = typeof WE03D_API !== 'undefined' && WE03D_API ? WE03D_API : null;
+            const bootQ = parseDestinationQuery(typeof location !== 'undefined' && location ? location.search : '', e1 && e1.parsePredictQuery, c3 && c3.parseStreamQuery, dd && dd.parseCollisionQuery);
+            let live = null, bootErr = bootQ.error;
+            if (bootQ.mode === 'DESTINATION' && e1 && typeof window !== 'undefined' && window.__VH) {
+                const vh = window.__VH;
+                if (e1.snapshot().state === 'RUNNING') { live = createCoordinator({ e1, we03c2: vh.we03c2, we03c4: vh.we03c4, we03d: dd, terrainHeight: vh.__th }); const r = live.attach(); if (!r.accepted) { bootErr = r.reason; live = null; } }
+                else bootErr = e1.snapshot().lastError || 'E1_NOT_RUNNING';
+            }
+            const bootSnap = makeSnap({ mode: bootQ.mode, lastError: bootErr });
+            return frz({
+                getConstants: () => frz({ PARAMS, REQUEST_TYPES, STATES, TERMINAL, DEST_PREFIX, DESTINATIONS }),
+                parseDestinationQuery, validateDestination, checkObbClearance, createTestActor, validateActor, applyArrivalMutation, createCoordinator,
+                setActor: (a) => { if (live) live.setActor(a); }, request: (o) => (live ? live.request(o) : reject(bootErr || 'NOT_ACTIVE')),
+                cancel: (id, r) => (live ? live.cancel(id, r) : reject('NOT_ACTIVE')), processEvent: (e) => (live ? live.processEvent(e) : reject('NOT_ACTIVE')),
+                teardown: (r) => (live ? live.teardown(r) : OFF_RESULT), snapshot: () => (live ? live.snapshot() : bootSnap), inspect: () => (live ? live.inspect() : null),
+            });
+        })();
+        if (typeof window !== 'undefined' && window.__VH) window.__VH.we03e2 = WE03E2_API;
+        // === WE03E2-DESTINATION-READINESS END ===
     </script>
 </body>
 </html>
