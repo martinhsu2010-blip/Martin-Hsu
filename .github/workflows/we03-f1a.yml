@@ -3,6 +3,7 @@ on:
   pull_request:
     paths:
       - 'tools/test/we03_f1_*'
+      - '!tools/test/we03_f1_browser_check.py'
       - 'tools/test/we03_frozen_sections_check.mjs'
       - '.github/workflows/we03-f1a.yml'
 permissions:
@@ -17,6 +18,7 @@ jobs:
       - name: Accepted WE-03 sections frozen
         run: node tools/test/we03_frozen_sections_check.mjs
       - name: Independent integrity (BASE/HEAD identity, SHA-256, file scope; waiver D-108)
+        id: integ
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
@@ -24,6 +26,7 @@ jobs:
           set -e
           test ${#BASE_SHA} -eq 40 && test ${#HEAD_SHA} -eq 40
           if ! git diff --name-only "$BASE_SHA" "$HEAD_SHA" | grep -q '^tools/test/we03_f1_'; then echo "No F1 test files in this PR (registration or docs): scope check not applicable"; exit 0; fi
+          echo "applicable=true" >> "$GITHUB_OUTPUT"
           ALLOW='tools/test/we03_f1_cases.json tools/test/we03_f1_stress_check.mjs tools/test/we03_f1_report_check.mjs'
           git diff --name-status "$BASE_SHA" "$HEAD_SHA" > "$RUNNER_TEMP/scope.txt"
           cat "$RUNNER_TEMP/scope.txt"
@@ -38,12 +41,12 @@ jobs:
           printf '{"base_sha":"%s","head_sha":"%s","scope_ok":%s,"runtime_ok":%s,"world_ok":%s,"index_sha256":["%s","%s"],"sw_sha256":["%s","%s"]}\n' "$BASE_SHA" "$HEAD_SHA" $SCOPE_OK $RUNTIME_OK $WORLD_OK "$IB" "$IH" "$SB" "$SH" | tee "$RUNNER_TEMP/integrity.json"
           test $SCOPE_OK = true && test $RUNTIME_OK = true && test $WORLD_OK = true
       - name: F1a deterministic stress, frozen E2 subprocess and negative controls
-        if: hashFiles('tools/test/we03_f1_stress_check.mjs') != ''
+        if: steps.integ.outputs.applicable == 'true' && hashFiles('tools/test/we03_f1_stress_check.mjs') != ''
         env:
           F1_INTEGRITY_JSON: ${{ runner.temp }}/integrity.json
         run: node tools/test/we03_f1_stress_check.mjs
       - name: F1a report validation (F1a profile)
-        if: hashFiles('tools/test/we03_f1_report_check.mjs') != ''
+        if: steps.integ.outputs.applicable == 'true' && hashFiles('tools/test/we03_f1_report_check.mjs') != ''
         env:
           F1_INTEGRITY_JSON: ${{ runner.temp }}/integrity.json
         run: node tools/test/we03_f1_report_check.mjs
