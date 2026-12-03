@@ -1,0 +1,89 @@
+{
+ "probe": "A-1b S05 SWEEP_AND_CYCLE feasibility matrix at 113.0 m/s",
+ "meta": {
+  "candidateSha": "34ae74bbb11745ca7bf750ab4aa1df5c522ed3e2",
+  "indexHtmlSha256": "d1a2f20abdd60f30f13187911d81e565f3a68d96860ace69b06d14b86a14a082",
+  "swJsSha256": "d974281f1d646dac158fd7deab205b624da9fc1dea5b5056177bcb446af24329",
+  "manifestSha256": "43f3a870bb92209c1ee39de24d2f13bfd857c6dabf95c7587c4ab36640e6c325",
+  "appliedSpeedMps": 113.0,
+  "manifestInitialSpeedMps": 20,
+  "operation": "A-1 override of S05 SWEEP_AND_CYCLE at t=0 only; no production speed/physics/control change"
+ },
+ "criteria": [
+  "owner-chunk boundary crossing",
+  "streamed activation (B1 peak>0, handles>0)",
+  "unload and release (B1 ACTIVE==0 and no B1 meshes)",
+  "reload readiness (B1 ACTIVE>=90% peak, E1 missingRequiredCount==0, actor<150 m)",
+  "tReady<=30 sim s",
+  "invariants A-VIS-01/02 A-RES-01/02/03 A-COL-01/02/03 (A-DST-03/05 not exercised by the sweep; mandatory in full S05)"
+ ],
+ "simAndWallSeparate": true,
+ "rows": [
+  {
+   "nB1": 52,
+   "peak": 52,
+   "tOut": 8.666666666666647,
+   "tZero": 13.46666666666663,
+   "tBack": 20.066666666666823,
+   "tReady": 24.06666666666702,
+   "simSec": 24.06666666666702,
+   "wallMs": 19145,
+   "ownerChunkTransitions": 1,
+   "chunkTransitions": 20,
+   "handlesPeak": 224,
+   "handlesAtZero": 74,
+   "b1MeshesAtZero": 0,
+   "readyInfo": {
+    "a": 52,
+    "peak": 52,
+    "d": 148,
+    "missing": 0
+   },
+   "V": {
+    "A_VIS_01": 0,
+    "A_VIS_02": 0,
+    "A_RES_01": 0,
+    "A_RES_02": 0,
+    "A_COL_01": 0,
+    "A_COL_02": 0,
+    "A_COL_03": 0
+   },
+   "first": {},
+   "teardown": {
+    "dbg": {
+     "tdMs": 65381,
+     "tdReturnState": "TEARDOWN_PENDING",
+     "e1": "OFF",
+     "e2": "OFF",
+     "d": {
+      "st": "OFF",
+      "pend": 0,
+      "prot": 0,
+      "owned": 0,
+      "inW": 0,
+      "td": "F2PRE",
+      "err": null
+     },
+     "c3": {
+      "st": "OFF",
+      "h": 0,
+      "err": null
+     },
+     "e2td": "OFF",
+     "e2err": null,
+     "wallTd": 84526
+    },
+    "off": true,
+    "handles": 0,
+    "dispFail": 0,
+    "dBodies": 0,
+    "state": "TEARDOWN_PENDING"
+   },
+   "midStepMutations": 0,
+   "result": "PASS",
+   "margin": 5.93,
+   "preset": "DESKTOP_HIGH",
+   "pop": 120
+  }
+ ]
+}
