@@ -1,0 +1,79 @@
+import sys, json, hashlib, subprocess
+sys.path.insert(0,'/home/claude/martin-hsu/tools/test')
+import we03_e2_browser_check as E
+from playwright.sync_api import sync_playwright
+SPEED=113.0
+JS="""async (cfg) => {
+ const vh=__VH,e1=vh.we03e1,e2=vh.we03e2,w=vh.physicsWorld,C=vh.CANNON, frame=()=>new Promise(r=>requestAnimationFrame(r));
+ const wait=async(p,ms,step=false)=>{const t=performance.now()+ms; while(performance.now()<t){ if(p()) return true; if(step) w.step(1/60); await frame(); } return p();};
+ const st0=w.step, ad0=w.addBody, rm0=w.removeBody, M={inStep:false,mid:0};
+ w.step=function(){M.inStep=true; try{return st0.apply(this,arguments);}finally{M.inStep=false;}};
+ w.addBody=function(b){ if(b.collisionFilterGroup===65&&M.inStep) M.mid++; return ad0.call(this,b); };
+ w.removeBody=function(b){ if(b.collisionFilterGroup===65&&M.inStep) M.mid++; return rm0.call(this,b); };
+ await wait(()=>e1.snapshot().c3 && e1.snapshot().c3.state==='READY',120000);
+ window.__resumeGame(); const e1a=e1.snapshot(); await wait(()=>e1.snapshot().stats.frames>=e1a.stats.frames+3,60000); window.__pauseGame();
+ const gy=(x,z)=>vh.__th(x,z);
+ const actor=e2.createTestActor(C,{x:108,y:gy(108,1013)+1.35,z:1013,heading:0,linearFactor:[1,0,1],fixedRotation:true});
+ ad0.call(w,actor.body); e2.setActor(actor);
+ await wait(()=>e1.snapshot().d.missingRequiredCount===0,30000,true);
+ const all=vh.we03c2.getCanonicalObjects(cfg.pop), objs=all.filter(o=>o.region==='B1'), ids=new Set(objs.map(o=>o.id));
+ const ownerChunks=new Set(objs.map(o=>o.owner_chunk_128.join(',')));
+ const md=(x,z)=>Math.min(...objs.map(o=>Math.hypot(Math.max(o.b[0]-x,0,x-o.b[2]),Math.max(o.b[1]-z,0,z-o.b[3]))));
+ const dt=1/30, ci=()=>e1.inspect().c3.inspect();
+ const V={A_VIS_01:0,A_VIS_02:0,A_RES_01:0,A_RES_02:0,A_COL_01:0,A_COL_02:0,A_COL_03:0}, first={};
+ const bad=(k,msg)=>{V[k]++; if(!first[k]) first[k]=msg;};
+ const check=(deep)=>{ const s=e1.snapshot(), c=s.c3, d=s.d;
+   if (c.activeHandleCount<0||c.dependencyHandleCount<0||c.zeroReferenceRecordCount<0) bad('A_RES_01','neg handle/ref count');
+   if (c.lastError) bad('A_RES_02','c3 lastError '+JSON.stringify(c.lastError).slice(0,80));
+   if (d.duplicateBodyCount!==0) bad('A_COL_01','duplicateBodyCount '+d.duplicateBodyCount);
+   if (d.ownedBodiesInWorld!==d.ownedBodyCount) bad('A_COL_02','owned '+d.ownedBodyCount+' inWorld '+d.ownedBodiesInWorld);
+   if (deep) { const i=ci(), kids=i.group.children.filter(ch=>ch&&ch.geometry&&ch.material), names=kids.map(k=>k.name), set=new Set(names);
+     if (set.size!==names.length) bad('A_VIS_01','duplicate mesh name');
+     for (const o of all){ const r=i.chunkReg.getObject(o.id); if (r&&r.visual_state==='ACTIVE'&&!set.has('we03_c3_'+o.id)) bad('A_VIS_02','ACTIVE without mesh '+o.id); } } };
+ const sn=()=>{const c=ci().chunkReg; let n=0; for(const o of objs){const r=c.getObject(o.id); if(r&&r.visual_state==='ACTIVE') n++;} return n;};
+ const chunkOf=(x,z)=>Math.floor(x/128)+','+Math.floor(z/128);
+ let t=0, z=1013, phase='OUT', dz=-1, peak=0, tOut=null,tZero=null,tBack=null,tReady=null, prevCh=chunkOf(108,z), trans=0, ownerTrans=0, handlesPeak=0, handlesAtZero=null, meshesAtZero=null, wall0=performance.now(), readyInfo=null, fr=0;
+ for (let i=0;i<1500;i++){
+   z+=dz*cfg.speed*dt; t+=dt; actor.body.position.set(108,gy(108,z)+1.35,z); actor.body.velocity.set(0,0,dz*cfg.speed);
+   w.step(1/60); w.step(1/60); await frame(); fr++;
+   const ch=chunkOf(108,z); if(ch!==prevCh){trans++; if(ownerChunks.has(ch)||ownerChunks.has(prevCh)) ownerTrans++; prevCh=ch;}
+   const a=sn(), d=md(108,z); check(fr%4===0);
+   if(phase==='OUT'){ if(a>peak) peak=a; const h=e1.snapshot().c3.activeHandleCount; if(h>handlesPeak) handlesPeak=h; }
+   if(phase==='OUT' && d>770+30){phase='WAIT'; tOut=t;}
+   if(phase==='WAIT' && a===0 && t>tOut){phase='BACK'; tZero=t; dz=1; const s=e1.snapshot().c3; handlesAtZero=s.activeHandleCount; meshesAtZero=ci().group.children.filter(ch=>ch&&ch.geometry&&ch.material&&ids.has(ch.name.replace('we03_c3_',''))).length;}
+   if(phase==='BACK' && !tBack && d<650-50) tBack=t;
+   if(phase==='BACK' && d<150 && e1.snapshot().d.missingRequiredCount===0 && a>=Math.ceil(0.9*peak)){ tReady=t; readyInfo={a,peak,d:Math.round(d),missing:e1.snapshot().d.missingRequiredCount}; check(true); break; }
+ }
+ const simEnd=t, wallMs=Math.round(performance.now()-wall0);
+ rm0.call(w,actor.body);
+ const td=e2.teardown('F2PRE'); let off=await wait(()=>e1.snapshot().state==='OFF'&&e2.snapshot().state==='OFF',cfg.tdMs||60000,true); const dbg={e1:e1.snapshot().state,e2:e2.snapshot().state,d:(()=>{const x=e1.snapshot().d;return {st:x.state,pend:x.pendingRemoveCount,prot:x.protectedCount,owned:x.ownedBodyCount,inW:x.ownedBodiesInWorld,td:x.teardown,err:x.lastError}})(),c3:(()=>{const x=e1.snapshot().c3;return {st:x.state,h:x.activeHandleCount,err:x.lastError}})(),e2td:e2.snapshot().teardownStatus,e2err:e2.snapshot().lastError,wallTd:Math.round(performance.now()-wall0)};
+ w.step=st0; w.addBody=ad0; w.removeBody=rm0;
+ const lc=e1.snapshot().lastCleanup, dB=w.bodies.filter(b=>b.collisionFilterGroup===65).length;
+ const handles=lc&&lc.c3?lc.c3.outstandingHandleCount:-1, dispFail=lc&&lc.c3?lc.c3.disposalFailureCount:-1;
+ if (handles!==0) bad('A_RES_03','outstanding handles '+handles); if (dispFail!==0) bad('A_RES_02','disposal failures '+dispFail); if (dB!==0) bad('A_COL_02','bodies after teardown '+dB); if (M.mid!==0) bad('A_COL_03','mutation during step '+M.mid);
+ return JSON.stringify({nB1:objs.length,peak,tOut,tZero,tBack,tReady,simSec:simEnd,wallMs,ownerChunkTransitions:ownerTrans,chunkTransitions:trans,handlesPeak,handlesAtZero,b1MeshesAtZero:meshesAtZero,readyInfo,V,first,teardown:{dbg,off,handles,dispFail,dBodies:dB,state:td&&td.state},midStepMutations:M.mid});
+}"""
+def sha(p): return hashlib.sha256(open(p,'rb').read()).hexdigest()
+root='/home/claude/martin-hsu/'
+meta={"candidateSha":subprocess.check_output(['git','-C',root,'rev-parse','34ae74b']).decode().strip(),"indexHtmlSha256":sha(root+'index.html'),"swJsSha256":sha(root+'sw.js'),"manifestSha256":sha(root+'tools/test/we03_f1_cases.json'),"appliedSpeedMps":SPEED,"manifestInitialSpeedMps":20,"operation":"A-1 override of S05 SWEEP_AND_CYCLE at t=0 only; no production speed/physics/control change"}
+import os
+cells=[("PHONE_LOW",n) for n in (40,57,60,120)]+[("PHONE_MED",60)]+[("TABLET_MED",n) for n in (40,57,60,120)]+[("DESKTOP_HIGH",n) for n in (40,57,60,120)]
+if os.environ.get('ONLY'): cells=[("DESKTOP_HIGH",120)]
+rows=[]
+with E.serve() as host, sync_playwright() as pw:
+    b=pw.chromium.launch(executable_path='/usr/bin/google-chrome',args=["--use-angle=swiftshader","--enable-unsafe-swiftshader","--disable-dev-shm-usage"])
+    for preset,pop in cells:
+        dev,qual=preset.split("_")
+        ctx=b.new_context(device_scale_factor=1,service_workers="block",**E.DEVICES[dev])
+        ctx.add_init_script(E.FREEZE+f"localStorage.setItem('vh_settings',JSON.stringify({{quality:'{qual}',qualityDevice:'{dev}',fpsCap:30}}));"+(E.GPU_SPOOF if dev=="DESKTOP" else ""))
+        p=ctx.new_page(); p.goto(f"{host}/index.html?we03stream={pop}&we03slod=auto&we03collision=1&we03predict=1&we03destination=1",wait_until="domcontentloaded"); p.wait_for_function(E.READY,timeout=90000); p.wait_for_timeout(4000)
+        try:
+            d=json.loads(p.evaluate(JS,{"speed":SPEED,"pop":pop,"tdMs":int(os.environ.get('TD','60000'))})); 
+            print('RAW',json.dumps(d)[:1500],flush=True); viol=sum(v or 0 for v in d['V'].values()); life=(d['ownerChunkTransitions']>=1 and d['peak']>0 and d['handlesPeak']>0 and d['tZero'] is not None and d['b1MeshesAtZero']==0 and d['tReady'] is not None and d['tReady']<=30)
+            d['result']='PASS' if (life and viol==0 and d['teardown']['off']) else ('INCONCLUSIVE' if d['tReady'] is None else 'FAIL')
+            d['margin']=None if d['tReady'] is None else round(30-d['tReady'],2)
+        except Exception as e: d={"err":str(e)[:300],"result":"INCONCLUSIVE"}
+        d.update(preset=preset,pop=pop); rows.append(d); print(json.dumps({k:d.get(k) for k in ('preset','pop','result','tOut','tZero','tBack','tReady','margin','wallMs','V')}),flush=True)
+        ctx.close()
+    b.close()
+json.dump({"probe":"A-1b S05 SWEEP_AND_CYCLE feasibility matrix at 113.0 m/s","meta":meta,"criteria":["owner-chunk boundary crossing","streamed activation (B1 peak>0, handles>0)","unload and release (B1 ACTIVE==0 and no B1 meshes)","reload readiness (B1 ACTIVE>=90% peak, E1 missingRequiredCount==0, actor<150 m)","tReady<=30 sim s","invariants A-VIS-01/02 A-RES-01/02/03 A-COL-01/02/03 (A-DST-03/05 not exercised by the sweep; mandatory in full S05)"],"simAndWallSeparate":True,"rows":rows},open('/home/claude/f2probe/p7_only.json' if os.environ.get('ONLY') else '/home/claude/martin-hsu/specs/we03/f2/prestart_probe_sweep_cycle_a1.json','w'),indent=1)

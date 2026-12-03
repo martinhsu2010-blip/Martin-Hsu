@@ -23,3 +23,4 @@
 2026-12-03: T-018F1b merged (#220, Gemini Stage 3, head e6de369, 78071c7; round 1 CHANGES REQUESTED for silent retries, round 2 APPROVED), D-114. No release (runtime identical). Waiting for Martin's 驗收; F2 not authorized.
 2026-12-03: T-018F1b accepted by Martin (驗收, 08:37) after #220 (78071c7) and #221 (886d736), D-115. T-018F1 complete; F2 not authorized.
 2026-12-03: T-018F2 spec v1.1 + R-A1..R-A7 approved by Martin (D-116). Pre-start audit done and registered (D-117): BASE 0f756eb is the A2 commit; SWEEP_AND_CYCLE feasible only at 113 m/s (A-1); CI identity per workflow; matrices frozen. Waiting for Martin's merge of #223 (docs only), then the Gemini F2-A handoff with the exact SHA.
+2026-12-03: T-018F2 A-1 conditionally approved by Martin; supplemental verification PASS (13/13 S05 cells at 113 m/s, max tReady 24.13 s, min margin 5.87 s; A2 collection method fixed; teardown wait >= 150 s for 120). Waiting for Martin's merge of #223.

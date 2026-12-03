@@ -2,7 +2,7 @@
 
 Auditor: Claude-review. Main: `34ae74bbb11745ca7bf750ab4aa1df5c522ed3e2`. Spec: `specs/T-018F2-spec-v1.1.md` + R-A1..R-A7 (`specs/T-018F2-g0-recheck-v1.1.md`). Martin approved both on 2026-12-03 (D-116).
 
-## Verdict: PRE-START PASS (three gated items)
+## Verdict: PRE-START PASS (three gated items) — supplemental A-1 verification PASS (13/13)
 
 All 37 §41 items are confirmed or fixed below. Three items are deliberately gated to a later phase, not to registration: G1 (mutation runs, F2-B), G2 (driven-route proof, before F2-C), G3 (execution HEAD SHA, set after the docs PR merges). Nothing required changing the frozen manifests or the spec.
 
@@ -16,7 +16,7 @@ All 37 §41 items are confirmed or fixed below. Three items are deliberately gat
 | sw.js SHA-256 | `d8cf792dd060773bf8e592b2420aa14ee29b94c4de0e724b511766993dd295a9` | `d974281f1d646dac158fd7deab205b624da9fc1dea5b5056177bcb446af24329` |
 | CACHE | `vh-2026-11-27-02` | `vh-2026-12-02-02` |
 
-**F-2 SWEEP_AND_CYCLE is feasible only at high actor speed (R-A4).** Probe: `specs/we03/f2/prestart_probe_sweep_cycle.json` (+ script `.py.txt`). Cluster = region B1 objects; start (108,1013); sim clock; headless SwiftShader. Geometry: one-way path to leave retention is about 890 m, so the round trip is about 1,780 m. At the manifest's initial 20 m/s that is about 89 s: infeasible. Results at 82 m/s (accepted base no-nitro ceiling, 81.94): PHONE_LOW 19.2–20.3 s, PHONE_MED 20.0–21.3 s, TABLET_MED 22.4–23.6 s (all populations 40/57/60/120, all within 30 s); DESKTOP_HIGH 32.1–32.6 s (fails; its retention is longer and eviction is rate-limited). At 113 m/s (base nitro ceiling, 113.08) DESKTOP_HIGH pop 120 completes in 24.2 s; at 167 m/s in 16.0 s. **Binding addendum A-1:** the S05 SWEEP_AND_CYCLE operation sets the test actor's kinematic speed to 113.0 m/s at t = 0 for every preset (the manifest's `speedMps: 20` stays as the actor's t = 0 state and event timestamps stay frozen). Ready = B1 visuals ACTIVE ≥ 90% of peak, E1 `missingRequiredCount == 0`, actor within 150 m of the nearest B1 object, all before DEST_SUPERSEDE (30 s). If any cell finishes after 30 s, STOP and return to G0. Limitation: the probe drives simulated time; wall time was 0.6–0.8 of sim time.
+**F-2 SWEEP_AND_CYCLE is feasible only at high actor speed (R-A4).** Probe: `specs/we03/f2/prestart_probe_sweep_cycle.json` (+ script `.py.txt`). Cluster = region B1 objects; start (108,1013); sim clock; headless SwiftShader. Geometry: one-way path to leave retention is about 890 m, so the round trip is about 1,780 m. At the manifest's initial 20 m/s that is about 89 s: infeasible. Results at 82 m/s (accepted base no-nitro ceiling, 81.94): PHONE_LOW 19.2–20.3 s, PHONE_MED 20.0–21.3 s, TABLET_MED 22.4–23.6 s (all populations 40/57/60/120, all within 30 s); DESKTOP_HIGH 32.1–32.6 s (fails; its retention is longer and eviction is rate-limited). At 113 m/s (base nitro ceiling, 113.08) DESKTOP_HIGH pop 120 completes in 24.2 s; at 167 m/s in 16.0 s. **Binding addendum A-1 (conditionally approved by Martin; verified 13/13 below):** the S05 SWEEP_AND_CYCLE operation sets the test actor's kinematic speed to 113.0 m/s at t = 0 for every preset (the manifest's `speedMps: 20` stays as the actor's t = 0 state and event timestamps stay frozen). Ready = B1 visuals ACTIVE ≥ 90% of peak, E1 `missingRequiredCount == 0`, actor within 150 m of the nearest B1 object, all before DEST_SUPERSEDE (30 s). If any cell finishes after 30 s, STOP and return to G0. Limitation: the probe drives simulated time; wall time was 0.6–0.8 of sim time.
 
 **F-3 CI identity (WS27, §13).** For each workflow I fetched the PR head SHA of the last successful run and compared `index.html` byte-for-byte with the candidate. Identical-input runs exist for we03-a2, b, c1, c2 (head 7d1ef91, run ids 46815999849, …770, …4121, …922), c2b, c3, c4, d, e1, e2 (head 87639a4; ids 46820237363, …395, …322, …383, …400, …297), we03-f1a (60604c2, 46886935952), we03-f1b (e6de369, 46997063124), pwa-cache-check (e6de369, 46997063154) and t014b2-facade (46816000064). `coverage-render.yml`: no identical run in the last six (not an AGENTS mandatory check; record as not applicable unless Martin says otherwise). Other inputs changed since those runs: `we03_frozen_sections_check.mjs` (F1a), F1 files, we03-f1a/f1b workflows (#219 gating). Therefore CI transfer is supporting evidence only; every regression is also run locally on the candidate (WS28). PR runs test the merge ref, so each run's tested tree is the head-plus-base merge; this limitation is recorded.
 
@@ -65,6 +65,51 @@ All 37 §41 items are confirmed or fixed below. Three items are deliberately gat
 | 35 | Report schema, transfer | FROZEN (below) |
 | 36 | Registration | In this docs PR (D-117); effective when Martin merges |
 | 37 | English Gemini handoff | Drafted below; issued with the exact SHA after the merge (G3) |
+
+## Supplemental verification (Martin, 2026-12-03: "選擇方案 A，有條件批准 A-1，準備 Claude 補充驗證與 PR #223 合併交接。")
+
+Martin approved A-1 conditionally (A-1a..A-1f in the ChatGPT handoff). A-1 scope: the 113.0 m/s speed applies only to the synthetic S05 SWEEP_AND_CYCLE test actor at t = 0; the manifest keeps `speedMps: 20` as the initial state and its frozen timestamps; no production speed, physics, control or gameplay changes.
+
+### A-1b/c/d — 13 S05 configurations at 113.0 m/s (all PASS)
+
+Evidence: `specs/we03/f2/prestart_probe_sweep_cycle_a1.json` (script `prestart_probe_sweep_cycle_a1.py.txt`; original probe `prestart_probe_sweep_cycle.json` preserved unchanged). Candidate `34ae74b`, index.html/sw.js/manifest fingerprints recorded in the JSON (`meta`). Times are simulated seconds; wall time is recorded separately and was shorter than sim time in every cell. The old DESKTOP_HIGH/120 row was re-run under the same final contract (not reused).
+
+| Preset | Pop | tOut | tZero | tBack | tReady | Margin to 30 s | Wall (s) | Result |
+|---|---|---|---|---|---|---|---|---|
+| PHONE_LOW | 40 | 8.1 | 8.2 | 10.0 | 14.0 | 16.0 | 7.9 | PASS |
+| PHONE_LOW | 57 | 8.1 | 8.2 | 10.0 | 14.0 | 16.0 | 7.8 | PASS |
+| PHONE_LOW | 60 | 8.1 | 8.2 | 10.0 | 14.0 | 16.0 | 7.9 | PASS |
+| PHONE_LOW | 120 | 8.7 | 8.7 | 10.5 | 15.0 | 15.0 | 8.4 | PASS |
+| PHONE_MED | 60 | 8.1 | 8.7 | 11.1 | 15.1 | 14.9 | 8.7 | PASS |
+| TABLET_MED | 40 | 8.1 | 9.7 | 13.1 | 17.1 | 12.9 | 10.1 | PASS |
+| TABLET_MED | 57 | 8.1 | 9.6 | 12.9 | 16.9 | 13.1 | 10.2 | PASS |
+| TABLET_MED | 60 | 8.1 | 9.5 | 12.6 | 16.6 | 13.4 | 9.8 | PASS |
+| TABLET_MED | 120 | 8.7 | 10.1 | 13.3 | 17.3 | 12.7 | 10.2 | PASS |
+| DESKTOP_HIGH | 40 | 8.1 | 12.9 | 19.5 | 23.5 | 6.5 | 18.9 | PASS |
+| DESKTOP_HIGH | 57 | 8.1 | 12.8 | 19.3 | 23.3 | 6.7 | 18.9 | PASS |
+| DESKTOP_HIGH | 60 | 8.1 | 12.7 | 19.1 | 23.1 | 6.9 | 18.5 | PASS |
+| DESKTOP_HIGH | 120 | 8.7 | 13.5 | 20.1 | 24.1 | 5.9 | 19.2 | PASS |
+
+Coverage 13/13; maximum tReady 24.13 s (DESKTOP_HIGH 120); minimum margin 5.87 s. In every cell: one owner-chunk boundary crossing, B1 streamed resources activated (peak and handle count above baseline), B1 visuals fully unloaded with no B1 meshes at tZero, reload to at least 90% of the observed peak with E1 `missingRequiredCount == 0` and the actor within 150 m of the nearest B1 object, all before 30 s. Per-frame invariants checked: A-VIS-01 (unique mesh names), A-VIS-02 (every ACTIVE record has its mesh), A-RES-01 (no negative handle or reference counts), A-RES-02 (no C3 error, no disposal failure), A-RES-03 (no outstanding handles after teardown), A-COL-01 (no duplicate bodies), A-COL-02 (owned bodies in world; none left after teardown), A-COL-03 (no mid-step mutation): zero violations in all 13. A-DST-03 and A-DST-05 are destination assertions and are not exercised by the sweep; they stay mandatory in the full S05 run. The 90% criterion does not waive any invariant.
+
+**F-6 teardown time.** After the sweep, DESKTOP_HIGH with 120 buildings needed about 65 s of wall time to reach E1/E2 OFF (the first attempt used a 60 s cap and reported a pending teardown; with a 150 s cap it completed cleanly with 0 handles and 0 bodies). Binding for F2-A and F2-B: the driver's teardown wait is at least 150 s wall for 120 buildings; a teardown that exceeds the cap is INCONCLUSIVE, not PASS.
+
+### A-1e — A2 collection method for 120 measured seconds
+
+How A2 works (read from `createFpsReadout`): segments last 60 s (closed at the first frame at or after 60 s); the first is COLD, then WARM_UP, then MEASURE_1, MEASURE_2, MEASURE_3, … (ids 1, 2, 3, …); any interruption (app hidden, preset or resolution change, pause, teleport) closes the segment as INCOMPLETE and restarts the sequence at WARM_UP. For the first 5 s of each new segment the HUD shows the previous completed segment's final summary (label, id, `COMPLETE`, N, Avg, percentiles, counters). Avg = 1000 × N / duration.
+
+Collection method (binding for F2-C):
+1. Open the device URL (spec §28). Warm-up is the first 3 minutes (COLD, WARM_UP, MEASURE_1; drive to the workload start, do not rely on these numbers). The two measured windows are **MEASURE_2 (segment #4) and MEASURE_3 (segment #5)**, from 3:00 to 5:00 after page load; the workload runs the whole time.
+2. Screenshot the HUD at 4:00–4:05 (final summary of MEASURE_2, `COMPLETE`) and at 5:00–5:05 (final summary of MEASURE_3, `COMPLETE`). Each screenshot must show the label, id, status, N, Avg, P50/P95/P99, >50/>100, max, min1s, preset, resScale and cap. Ids #4 and #5 with labels MEASURE_2 and MEASURE_3 prove there was no interruption since page load.
+3. Valid run: both screenshots present, both `COMPLETE`, consecutive ids, cap 30, preset and CACHE correct. Otherwise the run is invalid and repeated; an interrupted run keeps its evidence with the reason.
+4. Window duration is not printed; it is derived as 1000 × N / Avg (labelled DERIVED; Avg is rounded to 0.1, so the error is at most 0.2%). Run average FPS = (N2 + N3) / (N2/Avg2 + N3/Avg3) (frames per second), equivalent to total frames over total derived duration (§31). If the result lies within 0.3% of 29.1 FPS the run is INCONCLUSIVE and repeated.
+5. Percentiles are reported per window only (never averaged). The >100 ms share uses that window's own count and N. Min 1 s FPS is per window.
+6. Not on the HUD: refresh rate ("Hz N/A"), time of day, player position. Refresh rate: the device's display setting if readable, else UNAVAILABLE. Time of day: observed day or night from the game view (D-070 grouping, not an exact hour). Position: a landmark or world-map screenshot taken after the 5:05 capture only (the map must not be opened during the measured windows). Anything not obtainable is UNAVAILABLE, never estimated as exact.
+7. The 18-run plan, cooling breaks and thermal stop rule are unchanged. Each run takes about 6 minutes including setup.
+
+### A-1f — integrity
+
+`index.html` SHA-256 `d1a2f20a…4082`, `sw.js` SHA-256 `d974281f…4329`, CACHE `vh-2026-12-02-02`, `tools/test/we03_f1_cases.json` and all A1 evidence: byte-identical to main `34ae74b`; the PR changes only `TASKS.md`, `LOG.md`, `DECISIONS.md`, `HANDOFF.md` and files under `specs/`; no CI or test-tool change.
 
 ## Frozen contracts
 

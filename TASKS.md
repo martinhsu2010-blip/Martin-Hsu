@@ -18,7 +18,7 @@ Reviewer: Claude-review; Martin accepts F2 and WE-03 separately
 Priority: P1
 Base commit: full main SHA in Claude-review's Gemini handoff (after this registration PR)
 Branch: none (no game-code PR; Gemini commits nothing)
-Spec: `specs/T-018F2-spec-v1.1.md` + `specs/T-018F2-g0-review-v1.0.md` (G0-C1..C14) + `specs/T-018F2-g0-recheck-v1.1.md` (R-A1..R-A7) + `specs/we03/f2/prestart_audit.md` (F-1..F-5, A-1)
+Spec: `specs/T-018F2-spec-v1.1.md` + `specs/T-018F2-g0-review-v1.0.md` (G0-C1..C14) + `specs/T-018F2-g0-recheck-v1.1.md` (R-A1..R-A7) + `specs/we03/f2/prestart_audit.md` (F-1..F-6, A-1 verified, A2 collection method)
 Scope: runtime allowance 0, permanent test-code allowance 0, Gemini tracked-file allowance 0; evidence goes to `specs/we03/f2/` (Claude-owned docs); A1 evidence is never overwritten.
 Status: Registered; F2-A not started. Not authorized: production migration, WE-04..WE-09, budget promotion, combined-benefit PASS.
 
