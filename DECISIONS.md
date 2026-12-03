@@ -417,3 +417,6 @@ D-113 | 2026-12-02 | agreed | Claude-review pre-start audit done (`specs/T-018F1
 
 ## D-114 T-018F1b merged
 D-114 | 2026-12-03 | agreed | PR #220 (Gemini Stage 3) approved by Claude-review in round 2 (head e6de369; round 1 required removing silent retries) and merged as 78071c7 on Martin's "合併" (2026-12-03 08:28). Review record `specs/T-018F1b-review-pr220-v1.0.md`. BR08 fixed LOD 1 (C2) supersedes the F1a manifest value 0. No runtime change, no release needed. Waiting for Martin's 驗收 of F1b. Not authorized: F2, production migration, WE-04..WE-09.
+
+## D-115 T-018F1b accepted
+D-115 | 2026-12-03 | agreed | Martin ("驗收", 2026-12-03 08:37): T-018F1b accepted after #220 (78071c7) and docs #221 (886d736). T-018F1 (F1a + F1b) is complete as test-only evidence (Node and headless SwiftShader). Not authorized: F2, production migration, WE-04..WE-09.
