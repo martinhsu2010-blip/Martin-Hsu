@@ -11,7 +11,7 @@ Rollback / blockers: none. Every Stage 3 task still needs its own Martin-approve
 (none)
 
 ## Ready for Implementer
-### T-018F1b WE-03F1b Browser Integration and Regression (test-only: BR01-BR12, S07/S08, WS17-WS19, F1-R01 save stabilization, NC24-NC28, full F1 report; LOW risk, LARGE volume) (Registered 2026-12-02, D-113; spec approved D-109)
+### T-018F1b WE-03F1b Browser Integration and Regression (test-only: BR01-BR12, S07/S08, WS17-WS19, F1-R01 save stabilization, NC24-NC28, full F1 report; LOW risk, LARGE volume) (Registered 2026-12-02, D-113; MERGED #220 -> 78071c7 2026-12-03, D-114, awaiting Martin acceptance; spec approved D-109)
 Owner: Claude-review
 Implementer: Gemini (Antigravity, Stage 3)
 Reviewer: Claude-review; Martin accepts
@@ -20,7 +20,7 @@ Base commit: full main SHA in Claude-review's handoff (after this registration P
 Branch: `gemini/T-018F1b-browser-regression`
 Spec: `specs/T-018F1-spec-v1.1.md` + `specs/T-018F1-g0-review-v1.1.md` (B1..B10) + `specs/T-018F1a-review-pr216-v1.0.md` + `specs/T-018F1b-prestart-audit-v1.0.md` (C1..C9)
 Scope: new file only: `tools/test/we03_f1_browser_check.py` (<= 600 lines, <= 200 columns); F1a files, `index.html`, `sw.js`, E2/C3/C4 tests untouched; runtime allowance 0 (D-108 waiver holds only while `index.html` and `sw.js` are byte-identical).
-Status: Registered; implementation not started.
+Status: Merged (#220, 78071c7); awaiting Martin acceptance.
 
 ### T-018F1a WE-03F1a Deterministic Cross-System Stress (test-only: 32 configurations x 3 seeds = 96 Node smoke runs, S01-S06, frozen E2 subprocess, F1-R02, NC01-NC23 + NC29/NC30, F1a report profile; LOW risk, LARGE volume split sequentially) (Registered 2026-12-02, D-110; MERGED #216 -> 598acbc, ACCEPTED by Martin 2026-12-02, D-112; MERGED #216 -> 598acbc 2026-12-02, D-111, awaiting Martin acceptance; spec approved by Martin 2026-12-02 15:51, D-109)
 Owner: Claude-review
