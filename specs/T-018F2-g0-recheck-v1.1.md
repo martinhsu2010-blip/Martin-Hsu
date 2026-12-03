@@ -13,7 +13,7 @@ All of G0-C1..C14 are incorporated (§44 table checked line by line). M1–M3 ma
 |---|---|
 | R1 | PASS. C1→§8, C2→§16–17, C3→§22–23, C4→§18, C5→§19, C6→§27, C7→§30–31, C8→§28, C9→§13, C10→§26, C11→§7/11/42, C12→§40, C13→§38, C14→§43. |
 | R2 | PASS. §1 M1–M3 equal the quoted approval; M4 correctly reserved. D-116 will record M1–M3 (+M4 reservation). |
-| R3 | PASS. `0f756eb4cc631077682547bdf5fdb0c5c5912400` resolves. It predates A2 and WE-03 flags, so BASE comparisons are limited to metrics BASE can produce (renderer counters, B8 physics) — see R-A1. |
+| R3 | PASS. `0f756eb4cc631077682547bdf5fdb0c5c5912400` resolves. It is the T-018A2 commit: A2 diagnostics exist at BASE, WE-03 flags and counters do not, so BASE comparisons use renderer counters, A2 fields and B8 physics (corrected in `specs/we03/f2/prestart_audit.md` F-1) — see R-A1. |
 | R4 | PASS WITH CONDITION R-A2 (extension rule needs a non-cherry-picking validity definition). |
 | R5 | PASS. 4 presets × 6 locations × 2 times = 48 cells. Pre-start must list the comparison conditions and total cells (R-A3). |
 | R6 | PASS. Checked against `we03_f1_cases.json`: S01 pop 60, S02 60, S03 120, S04 57, S05 60 are all in the manifests' applicable populations, and PHONE_MED is in every manifest's presets. |
@@ -31,7 +31,7 @@ All of G0-C1..C14 are incorporated (§44 table checked line by line). M1–M3 ma
 
 ## Binding addenda
 
-- **R-A1 (§8.2).** The BASE harness is a scratch driver at `0f756eb`, same measurement definitions as the candidate. Metrics that BASE cannot emit (A2 HUD, WE-03 counters) are NOT_APPLICABLE for BASE, not zero.
+- **R-A1 (§8.2).** The BASE harness is a scratch driver at `0f756eb`, same measurement definitions as the candidate. Metrics that BASE cannot emit (WE-03 flags and counters) are NOT_APPLICABLE for BASE, not zero.
 - **R-A2 (§17).** Group validity is decided only from the baseline self-control interval [1/1.10, 1.10], never from the candidate ratio. All groups (initial, repeat, extension: 5 pairs each, max 15 pairs) are reported. If the control is out of interval in every group, the result is INCONCLUSIVE and goes to Martin. The ratio of a valid group is reported per group; pooling only if declared before execution.
 - **R-A3 (§15).** Pre-start audit lists every comparison condition and total cell count. Claude's independent static subset (proposed): 4 presets × {B1, CBD, Suburbs} × {12:00, 23:00} = 24 cells for BASE-vs-candidate normal mode, plus the matched Control A fixed-LOD cells. Fixed before execution.
 - **R-A4 (§18.1).** Pre-start includes a headless feasibility probe of SWEEP_AND_CYCLE in 30 s using accepted actor speeds (ceilings in `proposed_budgets.json`). Manifest timestamps stay frozen. If unload + reload cannot complete before DEST_SUPERSEDE, STOP and return to G0.
