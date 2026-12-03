@@ -11,6 +11,17 @@ Rollback / blockers: none. Every Stage 3 task still needs its own Martin-approve
 (none)
 
 ## Ready for Implementer
+### T-018F2 WE-03F2 Integration, Performance and Device Acceptance (verification-only: WS23, WS24, WS27, WS28; 56 Gemini dynamic runs, 15 independent Claude runs, 18 device runs; LOW risk, LARGE volume) (Registered 2026-12-03, D-117; spec approved D-116)
+Owner: Claude-review
+Implementer: None for production runtime (Gemini Stage 3 executes F2-A bulk tests; Claude-review F2-B; Martin F2-C)
+Reviewer: Claude-review; Martin accepts F2 and WE-03 separately
+Priority: P1
+Base commit: full main SHA in Claude-review's Gemini handoff (after this registration PR)
+Branch: none (no game-code PR; Gemini commits nothing)
+Spec: `specs/T-018F2-spec-v1.1.md` + `specs/T-018F2-g0-review-v1.0.md` (G0-C1..C14) + `specs/T-018F2-g0-recheck-v1.1.md` (R-A1..R-A7) + `specs/we03/f2/prestart_audit.md` (F-1..F-6, A-1 verified, A2 collection method)
+Scope: runtime allowance 0, permanent test-code allowance 0, Gemini tracked-file allowance 0; evidence goes to `specs/we03/f2/` (Claude-owned docs); A1 evidence is never overwritten.
+Status: Registered; F2-A not started. Not authorized: production migration, WE-04..WE-09, budget promotion, combined-benefit PASS.
+
 ### T-018F1b WE-03F1b Browser Integration and Regression (test-only: BR01-BR12, S07/S08, WS17-WS19, F1-R01 save stabilization, NC24-NC28, full F1 report; LOW risk, LARGE volume) (Registered 2026-12-02, D-113; MERGED #220 -> 78071c7 2026-12-03, D-114, ACCEPTED by Martin 2026-12-03, D-115; spec approved D-109)
 Owner: Claude-review
 Implementer: Gemini (Antigravity, Stage 3)

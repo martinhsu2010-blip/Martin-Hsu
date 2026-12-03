@@ -1,0 +1,47 @@
+import sys, json
+sys.path.insert(0,'/home/claude/martin-hsu/tools/test')
+import we03_e2_browser_check as E
+from playwright.sync_api import sync_playwright
+JS="""async (cfg) => {
+ const vh=__VH,e1=vh.we03e1,e2=vh.we03e2,w=vh.physicsWorld,C=vh.CANNON, frame=()=>new Promise(r=>requestAnimationFrame(r));
+ const wait=async(p,ms)=>{const t=performance.now()+ms; while(performance.now()<t){ if(p()) return true; await frame(); } return p();};
+ await wait(()=>e1.snapshot().c3 && e1.snapshot().c3.state==='READY',120000);
+ window.__resumeGame(); const e1a=e1.snapshot(); await wait(()=>e1.snapshot().stats.frames>=e1a.stats.frames+3,60000); window.__pauseGame();
+ const gy=(x,z)=>vh.__th(x,z);
+ const actor=e2.createTestActor(C,{x:108,y:gy(108,1013)+1.35,z:1013,heading:0,linearFactor:[1,0,1],fixedRotation:true});
+ w.addBody(actor.body); e2.setActor(actor);
+ await wait(()=>e1.snapshot().d.missingRequiredCount===0,30000);
+ const all=vh.we03c2.getCanonicalObjects(cfg.pop); const objs=all.filter(o=>o.region==='B1');
+ const md=(x,z)=>Math.min(...objs.map(o=>Math.hypot(Math.max(o.b[0]-x,0,x-o.b[2]),Math.max(o.b[1]-z,0,z-o.b[3]))));
+ const start={x:108,z:1013,md:md(108,1013)};
+ // path: dir along z until sim out distance, then back
+ const trace=[]; let t=0, wall0=performance.now(), z=1013, phase='OUT', dz=cfg.dirz, tOut=null,tZero=null,tBack=null,tReady=null,maxOut=0, zTurn=null;
+ const dt=1/30, ci=()=>e1.inspect().c3.inspect(), sn=()=>{const c=ci().chunkReg; let n=0; for(const o of objs){const r=c.getObject(o.id); if(r&&r.visual_state==='ACTIVE') n++;} return n;};
+ const act0=sn(); let minAct=act0, peak=0;
+ for (let i=0;i<2400;i++){
+   z += dz*cfg.speed*dt; t+=dt; actor.body.position.set(108, gy(108,z)+1.35, z); actor.body.velocity.set(0,0,dz*cfg.speed);
+   w.step(1/60); w.step(1/60); await frame();
+   const a=sn(), d=md(108,z); if(a<minAct) minAct=a; if(phase==='OUT'&&a>peak) peak=a;
+   if (phase==='OUT' && d>cfg.leave+cfg.margin+30) {phase='WAIT_UNLOAD'; zTurn=z; tOut=t;}
+   if (phase==='WAIT_UNLOAD' && a===0 && t>tOut) {phase='BACK'; tZero=t; dz=-dz;}
+   if (phase==='BACK' && d<cfg.enter-50 && !tBack) tBack=t;
+   if (phase==='BACK' && md(108,z)<150 && e1.snapshot().d.missingRequiredCount===0 && a>=Math.ceil(0.9*peak) ) {tReady=t; break;}
+   if (i%15===0) trace.push([+t.toFixed(1),Math.round(z),Math.round(d),a]);
+ }
+ return JSON.stringify({start,act0,minAct,zTurn,tOut,tZero,tBack,tReady,simEnd:t,peak,nB1:objs.length,wallMs:Math.round(performance.now()-wall0),trace:trace.filter((_,i)=>i%2==0).slice(0,40)});
+}"""
+cells=[(p,n,sp) for n in (40,57,60,120) for p in ("PHONE_LOW","PHONE_MED","TABLET_MED","DESKTOP_HIGH") for sp in (82.0,)]
+if len(sys.argv)>1: cells=[(p,n,float(sys.argv[1])) for n in (120,) for p in ("DESKTOP_HIGH",)]
+with E.serve() as host, sync_playwright() as pw:
+    b=pw.chromium.launch(executable_path='/usr/bin/google-chrome',args=["--use-angle=swiftshader","--enable-unsafe-swiftshader","--disable-dev-shm-usage"])
+    for preset,pop,sp in cells:
+        dev,qual=preset.split("_")
+        ctx=b.new_context(device_scale_factor=1,service_workers="block",**E.DEVICES[dev])
+        ctx.add_init_script(E.FREEZE+f"localStorage.setItem('vh_settings',JSON.stringify({{quality:'{qual}',qualityDevice:'{dev}',fpsCap:30}}));"+(E.GPU_SPOOF if dev=="DESKTOP" else ""))
+        p=ctx.new_page(); p.goto(f"{host}/index.html?we03stream={pop}&we03slod=auto&we03collision=1&we03predict=1&we03destination=1",wait_until="domcontentloaded"); p.wait_for_function(E.READY,timeout=90000); p.wait_for_timeout(4000)
+        try:
+            d=json.loads(p.evaluate(JS,{"speed":sp,"pop":pop,"dirz":-1,"leave":750,"enter":650,"margin":20})); d.pop('trace',None)
+            print(json.dumps({"preset":preset,"pop":pop,"speed":sp,**d}),flush=True)
+        except Exception as e: print(json.dumps({"preset":preset,"pop":pop,"err":str(e)[:200]}),flush=True)
+        ctx.close()
+    b.close()
