@@ -23,3 +23,4 @@
 2026-12-03: T-018F1b merged (#220 -> 78071c7, D-114): tools/test/we03_f1_browser_check.py (full F1 report, run locally with F1_INTEGRITY_JSON; ~3-4 min sequential), CI we03-f1b.yml. Next: Martin 驗收 F1b; F2 and WE-04..WE-09 not authorized.
 2026-12-03: T-018F1b ACCEPTED (D-115); T-018F1 (F1a+F1b) complete. Next step needs a new Martin decision (F2 spec / WE-04); nothing authorized.
 2026-12-03: T-018F2 registered (D-117) after spec approval (D-116). Next: Martin merges the docs PR #223; Claude then issues the English Gemini F2-A handoff with the exact SHA. F2-B follows Gemini; F2-C only after the driven-route proof. Nothing else authorized.
+2026-12-04: T-018F2 F2-A verified and F2-B done (D-119; `specs/we03/f2/`). Open: F2-C device runs (18, A2 method), budget decision, M4 benefit reference, final F2/WE-03 acceptance (Martin only).
