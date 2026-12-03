@@ -420,3 +420,9 @@ D-114 | 2026-12-03 | agreed | PR #220 (Gemini Stage 3) approved by Claude-review
 
 ## D-115 T-018F1b accepted
 D-115 | 2026-12-03 | agreed | Martin ("驗收", 2026-12-03 08:37): T-018F1b accepted after #220 (78071c7) and docs #221 (886d736). T-018F1 (F1a + F1b) is complete as test-only evidence (Node and headless SwiftShader). Not authorized: F2, production migration, WE-04..WE-09.
+
+## D-116 T-018F2 spec approved
+D-116 | 2026-12-03 | agreed | Martin ("正式批准 T-018F2 Spec v1.1 與 R-A1～R-A7，準備 Claude pre-start audit 交接。", 2026-12-03): spec v1.1 and binding addenda R-A1..R-A7 approved (`specs/T-018F2-spec-v1.1.md`, `specs/T-018F2-g0-review-v1.0.md`, `specs/T-018F2-g0-recheck-v1.1.md`). Earlier decisions recorded: M1 Option B (Gemini F2-A, Claude F2-B, Martin F2-C); M2 Control A alternative (matched fixed-LOD visual + analytical collision, combined benefit PENDING_EVIDENCE); M3 PHONE_MED mandatory (56 dynamic runs); M4 benefit-reference miss decisions reserved to Martin. Runtime allowance 0; Gemini tracked-file allowance 0. This is not F2 acceptance.
+
+## D-117 T-018F2 pre-start audit and registration
+D-117 | 2026-12-03 | agreed | Claude-review pre-start audit done (`specs/we03/f2/prestart_audit.md`): PRE-START PASS with gated items (mutation runs, driven-route proof before F2-C, execution SHA). Findings: BASE 0f756eb is the A2 commit (corrects the G0 re-check R3 wording); SWEEP_AND_CYCLE completes within 30 s only at 113 m/s test-actor speed (addendum A-1; probe `specs/we03/f2/prestart_probe_sweep_cycle.json`); CI identity per workflow recorded (coverage-render has no identical run); A2 HUD lacks refresh rate, time of day and position (recorded by hand). T-018F2 registered. Not authorized: Gemini start before the merge and the exact-SHA handoff, production migration, WE-04..WE-09, budget promotion.
