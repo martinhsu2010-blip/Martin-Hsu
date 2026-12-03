@@ -414,3 +414,6 @@ D-112 | 2026-12-02 | agreed | Martin ("驗收", 2026-12-02 20:31, confirmed in t
 
 ## D-113 T-018F1b registered
 D-113 | 2026-12-02 | agreed | Claude-review pre-start audit done (`specs/T-018F1b-prestart-audit-v1.0.md`: save stabilizes at the second 250 ms observation, offline method from repo root, fixed LOD 0/1/2/auto accepted on all BR presets, console clean on HEAD, full-profile validator accepts a complete report, binding addenda C1..C9). T-018F1b registered for Gemini (Stage 3) on `gemini/T-018F1b-browser-regression`, new file `tools/test/we03_f1_browser_check.py` (<= 600 lines), CI `we03-f1b.yml`; runtime allowance 0, waiver D-108 holds while `index.html`/`sw.js` are identical. Not authorized: F2, production migration, WE-04..WE-09.
+
+## D-114 T-018F1b merged
+D-114 | 2026-12-03 | agreed | PR #220 (Gemini Stage 3) approved by Claude-review in round 2 (head e6de369; round 1 required removing silent retries) and merged as 78071c7 on Martin's "合併" (2026-12-03 08:28). Review record `specs/T-018F1b-review-pr220-v1.0.md`. BR08 fixed LOD 1 (C2) supersedes the F1a manifest value 0. No runtime change, no release needed. Waiting for Martin's 驗收 of F1b. Not authorized: F2, production migration, WE-04..WE-09.

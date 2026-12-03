@@ -20,3 +20,4 @@
 2026-12-02: T-018F1a pre-start audit done and registered (D-110): F1-R02 constructible, NC06/07/10/12/16 feasible, E2 subprocess needs fetch-depth 0, we03-f1a.yml added. Waiting for Martin's 登記 and the Gemini handoff.
 2026-12-02: T-018F1a merged (#216, Gemini Stage 3, head b588371, 598acbc; round 1 CHANGES REQUESTED, round 2 APPROVED), D-111. No release (runtime identical). Waiting for Martin's 驗收; F1b not yet authorized.
 2026-12-02: T-018F1a accepted by Martin (D-112). T-018F1b pre-start audit done and registered (D-113): probes on save stabilization, offline hosting, fixed LOD, console health; we03-f1b.yml added (we03-f1a.yml excludes the browser file). Waiting for Gemini handoff with the exact BASE.
+2026-12-03: T-018F1b merged (#220, Gemini Stage 3, head e6de369, 78071c7; round 1 CHANGES REQUESTED for silent retries, round 2 APPROVED), D-114. No release (runtime identical). Waiting for Martin's 驗收; F2 not authorized.
