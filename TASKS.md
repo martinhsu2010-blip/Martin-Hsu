@@ -730,3 +730,14 @@ Base commit: exact main SHA in Claude's Gemini handoff (after the docs PR merges
 Spec: `specs/WE-04A1-spec-v1.0.md` + `specs/WE-04-g0-review-v1.0.md` (C1-C15) + `specs/we04/a1/prestart_audit.md`
 Scope: R01-R07, gates A1-01..10, NC-A1-01..10, staged Stage 1/2/3 with Claude checkpoints; evidence under `specs/we04/a1/` by Claude only.
 Status: ACCEPTED by Martin 2026-12-04 (D-123); Stage 1, Stage 2 Rev 2 and Stage 3 independently verified by Claude with open notes (`specs/we04/a1/claude_verification.md`). Not authorized: A2, road construction, asset import, CACHE, budget promotion.
+
+### T-019A2 WE-04A2 Cross-device World & Existing Asset Inventory (verification-only, LOW risk, LARGE volume; staged) (Registered 2026-12-04, D-124)
+Owner: Claude-review
+Implementer: Gemini (Antigravity Stage 3); verification-only, tracked files 0, runtime 0, no PR
+Reviewer: Claude-review; Martin accepts
+Priority: P1
+Depends: T-019A1 accepted (D-123); WE-03 closure (D-121); master D-122 with C1-C15; A2 G0 (A2-C1..C12) and pre-start
+Base commit: exact main SHA in Claude's Gemini handoff (after the docs PR merges)
+Spec: `specs/WE-04A2-spec-v1.0.md` + `specs/WE-04A2-g0-review-v1.0.md` + `specs/we04/a2/prestart_audit.md`
+Scope: R01-R08, gates A2-01..10, NC-A2-01..12; S1 world (33 loads, limit 1,100 lines), S2 assets (limit 800), S3 baseline and handoffs (limit 800), total <= 2,700; evidence under `specs/we04/a2/` by Claude only, raw archives external.
+Status: Registered; Stage 1 not started. Not authorized: B1, C1 or later nodes, runtime change, canonical layout, road construction, building replacement, asset import, CACHE, release, budget promotion.
