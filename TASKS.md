@@ -715,3 +715,18 @@ Second purchase after Lexus:
 - Porsche purchase leaves $370.
 
 These are planning calculations, not measured gameplay results.
+
+### T-019 WE-04 Road & World Renaissance (series umbrella, not a code task) (Registered 2026-12-04, D-122)
+Owner: Claude-review
+Spec: `specs/WE-04-Master-Spec-v1.0.md` + `specs/WE-04-g0-review-v1.0.md` (C1-C15)
+Status: Registered; only T-019A1 is authorized. Every later node (A2, B1.. H) needs its own spec, G0, Martin approval and registration. Not authorized: production migration, road/terrain/building changes, asset import, CACHE, budget promotion.
+
+### T-019A1 WE-04A1 Existing Road Inventory and Read-only Land/Dependency Audit (verification-only, LOW risk, LARGE volume) (Registered 2026-12-04, D-122)
+Owner: Claude-review
+Implementer: Gemini (Antigravity, Stage 3); verification-only, tracked files 0, runtime 0, no PR
+Reviewer: Claude-review; Martin accepts
+Priority: P1
+Base commit: exact main SHA in Claude's Gemini handoff (after the docs PR merges)
+Spec: `specs/WE-04A1-spec-v1.0.md` + `specs/WE-04-g0-review-v1.0.md` (C1-C15) + `specs/we04/a1/prestart_audit.md`
+Scope: R01-R07, gates A1-01..10, NC-A1-01..10, staged Stage 1/2/3 with Claude checkpoints; evidence under `specs/we04/a1/` by Claude only.
+Status: Registered; A1 not started. Not authorized: A2, road construction, asset import, CACHE, budget promotion.

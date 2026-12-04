@@ -26,3 +26,4 @@
 2026-12-04: T-018F2 F2-A verified and F2-B done (D-119; `specs/we03/f2/`). Open: F2-C device runs (18, A2 method), budget decision, M4 benefit reference, final F2/WE-03 acceptance (Martin only).
 2026-12-04: T-018F2 F2-C skipped by Martin (D-120); device FPS/B4 NOT_RUN, combined benefit PENDING_EVIDENCE, budget proposal unpromoted. Waiting for Martin's explicit F2/WE-03 decision.
 2026-12-04: T-018F2 and WE-03 ACCEPTED (D-121). Open: combined benefit PENDING_EVIDENCE, M4 unruled, device runs NOT_RUN. WE-04..WE-09, production migration, budget promotion not authorized.
+2026-12-04: T-019 (WE-04 umbrella) and T-019A1 registered (D-122); Gemini not started (needs merged docs PR + handoff SHA). Building production A/B/C unselected. A2 and later nodes not authorized.
