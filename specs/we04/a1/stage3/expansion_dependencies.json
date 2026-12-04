@@ -1,0 +1,357 @@
+{
+  "schema_version": "we04a1-r06-1.0",
+  "audit_base": "4f61a665bd8fc32cead1fa576bd79547fb51da78",
+  "historical_total_x01_h02_m": 960.214,
+  "recomputed_total_x01_h02_m": 960.214188,
+  "primary_roads": {
+    "X01": {
+      "road_code": "X01",
+      "historical_state": "CONDITIONAL_VERIFIED",
+      "geom_corridor_state": "LEGAL",
+      "expected_connection_id": "J:X01->AVE_-240@START",
+      "connection_present_in_road_survey": true,
+      "connection_detail": {
+        "distance_m": 0.0,
+        "endpoint": "START",
+        "height_a_m": 0.0,
+        "height_b_m": 0.0,
+        "height_diff_m": 0.0,
+        "id": "J:X01->AVE_-240@START",
+        "kind": "CANDIDATE_TO_EXISTING",
+        "nearest_on_target": [
+          -240.0,
+          880.0
+        ],
+        "point": [
+          -240.0,
+          880.0
+        ],
+        "reason": null,
+        "road_a": "X01",
+        "road_b": "AVE_-240",
+        "status": "VERIFIED",
+        "target_connectivity": "VERIFIED",
+        "target_elevation_type": "GROUND",
+        "threshold_m": 13.0
+      },
+      "present_road_id": "AVE_-240",
+      "present_road_exists_in_stage1": true,
+      "historical_length_m": 362.908,
+      "expected_length_m": 362.908,
+      "recomputed_length_xz_m": 362.908204,
+      "delta_m": 0.000204,
+      "sampling_and_rounding": "road_survey polyline (123 pts, max spacing 2.999 m), rounded to 3 decimals in historical fixture",
+      "carriageway_width_m": 7.0,
+      "corridor_half_width_m": 5.5,
+      "cor_margin_m": 54.5,
+      "cor_margin_ok": true,
+      "road_corridor_audit_band_m": 60.0,
+      "land_comparison_rule": "WE-01 1m grid (intersection area > 1e-6 m2); beach reported separately",
+      "beach_encroachment_m2": 0.0,
+      "grade_range_pct": {
+        "max_step_grade_pct": 0.0,
+        "net_average_grade_pct": 0.0,
+        "limit_pct": 6.0,
+        "grade_ok": true,
+        "height_provenances": [
+          "DIRECT_RUNTIME_1M",
+          "INTERPOLATED_1M"
+        ]
+      },
+      "obstacles": {
+        "advisory_street_furniture": [],
+        "blocking": [],
+        "conservative": [],
+        "junction_overlaps": [
+          {
+            "endpoint": "START",
+            "footprints": [
+              {
+                "category": "ROAD",
+                "id": "ROAD_AVE_-240_0",
+                "segment_id": "AVE_-240"
+              },
+              {
+                "category": "ROAD",
+                "id": "ROAD_CRS_880_0",
+                "segment_id": "CRS_880"
+              },
+              {
+                "category": "SIDEWALK",
+                "id": "SWK_AVE_-240_0",
+                "segment_id": "AVE_-240"
+              },
+              {
+                "category": "SIDEWALK",
+                "id": "SWK_CRS_880_0",
+                "segment_id": "CRS_880"
+              }
+            ],
+            "kind": "JUNCTION_OVERLAP",
+            "run_length_m": 71.978
+          }
+        ]
+      },
+      "optional_extension_links": [
+        {
+          "endpoint": [
+            110.0,
+            960.0
+          ],
+          "endpoint_label": "END",
+          "gap_m": 68.0,
+          "reason": "AVE110_EXTENSION_REQUIRED",
+          "status": "UNVERIFIED",
+          "target_segment_id": "AVE_110"
+        }
+      ],
+      "dependency_chains": [
+        [
+          "X01",
+          "J:X01->AVE_-240@START"
+        ],
+        [
+          "X01",
+          "J:X01->CRS_880@START"
+        ],
+        [
+          "X01",
+          "J:H02<->X01",
+          "H02",
+          "J:H02->AVE_-240@END"
+        ],
+        [
+          "X01",
+          "J:H02<->X01",
+          "H02",
+          "J:H02->CRS_880@END"
+        ],
+        [
+          "X01",
+          "J:C02<->X01",
+          "C02",
+          "J:C01<->C02",
+          "C01",
+          "J:C01->CRS_880@START"
+        ],
+        [
+          "X01",
+          "J:C02<->X01",
+          "C02",
+          "J:C01<->C02",
+          "C01",
+          "J:C01->RIB_0@START"
+        ]
+      ],
+      "source_locator": "tools/fixtures/we01/e_formal/road_survey.json:roads.X01"
+    },
+    "H02": {
+      "road_code": "H02",
+      "historical_state": "CONDITIONAL_VERIFIED",
+      "geom_corridor_state": "LEGAL",
+      "expected_connection_id": "J:H02->AVE_-240@END",
+      "connection_present_in_road_survey": true,
+      "connection_detail": {
+        "distance_m": 0.0,
+        "endpoint": "END",
+        "height_a_m": 0.0,
+        "height_b_m": 0.0,
+        "height_diff_m": 0.0,
+        "id": "J:H02->AVE_-240@END",
+        "kind": "CANDIDATE_TO_EXISTING",
+        "nearest_on_target": [
+          -240.0,
+          880.0
+        ],
+        "point": [
+          -240.0,
+          880.0
+        ],
+        "reason": null,
+        "road_a": "H02",
+        "road_b": "AVE_-240",
+        "status": "VERIFIED",
+        "target_connectivity": "VERIFIED",
+        "target_elevation_type": "GROUND",
+        "threshold_m": 13.0
+      },
+      "present_road_id": "AVE_-240",
+      "present_road_exists_in_stage1": true,
+      "historical_length_m": 597.306,
+      "expected_length_m": 597.306,
+      "recomputed_length_xz_m": 597.305984,
+      "delta_m": -1.6e-05,
+      "sampling_and_rounding": "road_survey polyline (202 pts, max spacing 2.988 m), rounded to 3 decimals in historical fixture",
+      "carriageway_width_m": 8.0,
+      "corridor_half_width_m": 6.0,
+      "cor_margin_m": 54.0,
+      "cor_margin_ok": true,
+      "road_corridor_audit_band_m": 60.0,
+      "land_comparison_rule": "WE-01 1m grid (intersection area > 1e-6 m2); beach reported separately",
+      "beach_encroachment_m2": 0.0,
+      "grade_range_pct": {
+        "max_step_grade_pct": 0.0,
+        "net_average_grade_pct": 0.0,
+        "limit_pct": 9.0,
+        "grade_ok": true,
+        "height_provenances": [
+          "DIRECT_RUNTIME_1M",
+          "INTERPOLATED_1M"
+        ]
+      },
+      "obstacles": {
+        "advisory_street_furniture": [
+          {
+            "id": "SCN_2019",
+            "source_group": "SCENE_BOX3"
+          },
+          {
+            "id": "SCN_2023",
+            "source_group": "SCENE_BOX3"
+          },
+          {
+            "id": "SCN_2027",
+            "source_group": "SCENE_BOX3"
+          }
+        ],
+        "blocking": [],
+        "conservative": [],
+        "junction_overlaps": [
+          {
+            "endpoint": "END",
+            "footprints": [
+              {
+                "category": "ROAD",
+                "id": "ROAD_AVE_-240_0",
+                "segment_id": "AVE_-240"
+              },
+              {
+                "category": "ROAD",
+                "id": "ROAD_CRS_880_0",
+                "segment_id": "CRS_880"
+              },
+              {
+                "category": "SIDEWALK",
+                "id": "SWK_AVE_-240_1",
+                "segment_id": "AVE_-240"
+              },
+              {
+                "category": "SIDEWALK",
+                "id": "SWK_CRS_880_0",
+                "segment_id": "CRS_880"
+              }
+            ],
+            "kind": "JUNCTION_OVERLAP",
+            "run_length_m": 41.733
+          }
+        ]
+      },
+      "optional_extension_links": [],
+      "dependency_chains": [
+        [
+          "H02",
+          "J:H02->AVE_-240@END"
+        ],
+        [
+          "H02",
+          "J:H02->CRS_880@END"
+        ],
+        [
+          "H02",
+          "J:H02<->X01",
+          "X01",
+          "J:X01->AVE_-240@START"
+        ],
+        [
+          "H02",
+          "J:H02<->X01",
+          "X01",
+          "J:X01->CRS_880@START"
+        ],
+        [
+          "H02",
+          "J:H02<->X01",
+          "X01",
+          "J:C02<->X01",
+          "C02",
+          "J:C01<->C02",
+          "C01",
+          "J:C01->CRS_880@START"
+        ],
+        [
+          "H02",
+          "J:H02<->X01",
+          "X01",
+          "J:C02<->X01",
+          "C02",
+          "J:C01<->C02",
+          "C01",
+          "J:C01->RIB_0@START"
+        ]
+      ],
+      "source_locator": "tools/fixtures/we01/e_formal/road_survey.json:roads.H02"
+    }
+  },
+  "preserved_facts": {
+    "B1_phase1_r01_zero_margin": {
+      "parcels": [
+        "B1_R01_002",
+        "B1_R01_004",
+        "B1_R01_006",
+        "B1_R01_012",
+        "B1_R01_020"
+      ],
+      "internal_street": "ENVELOPE_B1_ST_0305",
+      "margin": 0,
+      "source": "specs/we02/district_plan.json:b1_phase1_zero_margin;specs/we02/masterplan.md:94-100"
+    },
+    "B2_access_and_proxy": {
+      "sole_connection": "H02",
+      "prototype_proxy": "R05 flat proxy",
+      "R06_status": "UNRESOLVED",
+      "source": "specs/we02/masterplan.md:37,92,98"
+    },
+    "H01": {
+      "status": "NOT_FEASIBLE",
+      "max_step_grade_pct": 135.633,
+      "source": "tools/fixtures/we01/e_formal/road_survey.json:roads.H01"
+    },
+    "C01": {
+      "status": "EXCLUDED_IN_ENVELOPE",
+      "reason": "excluded in ENVELOPE (conflict B1_R02_005)",
+      "source": "specs/we02/district_plan.json:excluded_never_planned.C01"
+    },
+    "AVE_110": {
+      "status": "UNVERIFIED",
+      "reason": "optional extension, UNVERIFIED",
+      "source": "specs/we02/district_plan.json:excluded_never_planned.AVE_110"
+    },
+    "U01": {
+      "status": "EXISTING_REUSE",
+      "matched_existing_segment_id": "CRS_-720",
+      "source": "tools/fixtures/we01/e_formal/road_survey.json:roads.U01"
+    },
+    "C02": {
+      "phase": "PHASE_2",
+      "beach_encroachment_m2": 224.0,
+      "authorization": "NONE",
+      "source": "tools/fixtures/we01/e_formal/road_survey.json:roads.C02;specs/we02/masterplan.md:46,86,99"
+    },
+    "X01_phase1": {
+      "beach_encroachment_m2": 0.0,
+      "new_residential_buildings": 0,
+      "source": "tools/fixtures/we01/e_formal/road_survey.json:roads.X01;specs/we02/masterplan.md:45,69"
+    },
+    "site_a": {
+      "bounds_xz": [
+        -561,
+        -831,
+        -441,
+        -753
+      ],
+      "area_m2": 9360,
+      "source": "tools/fixtures/we01/e_formal/map_geometry.json:site_a[0];specs/we02/masterplan.md:85"
+    }
+  },
+  "out_of_coverage_policy": "ROAD_CORRIDOR audit is restricted to +-60 m of control polyline; out-of-coverage areas are UNVERIFIED. No replacement alignment proposed."
+}

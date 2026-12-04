@@ -1,0 +1,425 @@
+{
+  "browser_build": "Chromium 140.0.7339.16",
+  "loads": [
+    {
+      "load_id": "LOAD_PHONE_LOW_r1",
+      "target_preset": "PHONE_LOW",
+      "rep": 1,
+      "readback_preset": "PHONE_LOW",
+      "readback_matches": true,
+      "gl_renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "browser_build": "Chromium 140.0.7339.16",
+      "wall_sec": 28.442,
+      "page_errors": [],
+      "we03_states": {
+        "c3": "OFF",
+        "d": "OFF",
+        "e1": "OFF",
+        "e2": "OFF",
+        "syntheticGroupPresent": false
+      },
+      "world_counts": {
+        "buildings": 840,
+        "vehicles": 27,
+        "physicsBodies": 564
+      },
+      "unique_road_count": 45,
+      "total_length_xz_mm": 34158515,
+      "total_length_3d_mm": 34179752,
+      "canonical_fingerprint_sha256": "74e8b4bf9411f2ca62f984ca439f09ba6ab93fdf10add0040648e1b5c0235363",
+      "raw_log": "raw_loads/LOAD_PHONE_LOW_r1.json"
+    },
+    {
+      "load_id": "LOAD_PHONE_LOW_r2",
+      "target_preset": "PHONE_LOW",
+      "rep": 2,
+      "readback_preset": "PHONE_LOW",
+      "readback_matches": true,
+      "gl_renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "browser_build": "Chromium 140.0.7339.16",
+      "wall_sec": 16.366,
+      "page_errors": [],
+      "we03_states": {
+        "c3": "OFF",
+        "d": "OFF",
+        "e1": "OFF",
+        "e2": "OFF",
+        "syntheticGroupPresent": false
+      },
+      "world_counts": {
+        "buildings": 840,
+        "vehicles": 27,
+        "physicsBodies": 564
+      },
+      "unique_road_count": 45,
+      "total_length_xz_mm": 34158515,
+      "total_length_3d_mm": 34179752,
+      "canonical_fingerprint_sha256": "74e8b4bf9411f2ca62f984ca439f09ba6ab93fdf10add0040648e1b5c0235363",
+      "raw_log": "raw_loads/LOAD_PHONE_LOW_r2.json"
+    },
+    {
+      "load_id": "LOAD_PHONE_LOW_r3",
+      "target_preset": "PHONE_LOW",
+      "rep": 3,
+      "readback_preset": "PHONE_LOW",
+      "readback_matches": true,
+      "gl_renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "browser_build": "Chromium 140.0.7339.16",
+      "wall_sec": 16.142,
+      "page_errors": [],
+      "we03_states": {
+        "c3": "OFF",
+        "d": "OFF",
+        "e1": "OFF",
+        "e2": "OFF",
+        "syntheticGroupPresent": false
+      },
+      "world_counts": {
+        "buildings": 840,
+        "vehicles": 27,
+        "physicsBodies": 564
+      },
+      "unique_road_count": 45,
+      "total_length_xz_mm": 34158515,
+      "total_length_3d_mm": 34179752,
+      "canonical_fingerprint_sha256": "74e8b4bf9411f2ca62f984ca439f09ba6ab93fdf10add0040648e1b5c0235363",
+      "raw_log": "raw_loads/LOAD_PHONE_LOW_r3.json"
+    },
+    {
+      "load_id": "LOAD_DESKTOP_HIGH_r1",
+      "target_preset": "DESKTOP_HIGH",
+      "rep": 1,
+      "readback_preset": "DESKTOP_HIGH",
+      "readback_matches": true,
+      "gl_renderer": "Test RTX discrete GPU",
+      "browser_build": "Chromium 140.0.7339.16",
+      "wall_sec": 40.863,
+      "page_errors": [],
+      "we03_states": {
+        "c3": "OFF",
+        "d": "OFF",
+        "e1": "OFF",
+        "e2": "OFF",
+        "syntheticGroupPresent": false
+      },
+      "world_counts": {
+        "buildings": 704,
+        "vehicles": 57,
+        "physicsBodies": 700
+      },
+      "unique_road_count": 45,
+      "total_length_xz_mm": 34158515,
+      "total_length_3d_mm": 34179752,
+      "canonical_fingerprint_sha256": "74e8b4bf9411f2ca62f984ca439f09ba6ab93fdf10add0040648e1b5c0235363",
+      "raw_log": "raw_loads/LOAD_DESKTOP_HIGH_r1.json"
+    },
+    {
+      "load_id": "LOAD_DESKTOP_HIGH_r2",
+      "target_preset": "DESKTOP_HIGH",
+      "rep": 2,
+      "readback_preset": "DESKTOP_HIGH",
+      "readback_matches": true,
+      "gl_renderer": "Test RTX discrete GPU",
+      "browser_build": "Chromium 140.0.7339.16",
+      "wall_sec": 18.142,
+      "page_errors": [],
+      "we03_states": {
+        "c3": "OFF",
+        "d": "OFF",
+        "e1": "OFF",
+        "e2": "OFF",
+        "syntheticGroupPresent": false
+      },
+      "world_counts": {
+        "buildings": 704,
+        "vehicles": 57,
+        "physicsBodies": 700
+      },
+      "unique_road_count": 45,
+      "total_length_xz_mm": 34158515,
+      "total_length_3d_mm": 34179752,
+      "canonical_fingerprint_sha256": "74e8b4bf9411f2ca62f984ca439f09ba6ab93fdf10add0040648e1b5c0235363",
+      "raw_log": "raw_loads/LOAD_DESKTOP_HIGH_r2.json"
+    },
+    {
+      "load_id": "LOAD_DESKTOP_HIGH_r3",
+      "target_preset": "DESKTOP_HIGH",
+      "rep": 3,
+      "readback_preset": "DESKTOP_HIGH",
+      "readback_matches": true,
+      "gl_renderer": "Test RTX discrete GPU",
+      "browser_build": "Chromium 140.0.7339.16",
+      "wall_sec": 18.903,
+      "page_errors": [],
+      "we03_states": {
+        "c3": "OFF",
+        "d": "OFF",
+        "e1": "OFF",
+        "e2": "OFF",
+        "syntheticGroupPresent": false
+      },
+      "world_counts": {
+        "buildings": 704,
+        "vehicles": 57,
+        "physicsBodies": 700
+      },
+      "unique_road_count": 45,
+      "total_length_xz_mm": 34158515,
+      "total_length_3d_mm": 34179752,
+      "canonical_fingerprint_sha256": "74e8b4bf9411f2ca62f984ca439f09ba6ab93fdf10add0040648e1b5c0235363",
+      "raw_log": "raw_loads/LOAD_DESKTOP_HIGH_r3.json"
+    },
+    {
+      "load_id": "LOAD_PHONE_MED_r1",
+      "target_preset": "PHONE_MED",
+      "rep": 1,
+      "readback_preset": "PHONE_MED",
+      "readback_matches": true,
+      "gl_renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "browser_build": "Chromium 140.0.7339.16",
+      "wall_sec": 16.437,
+      "page_errors": [],
+      "we03_states": {
+        "c3": "OFF",
+        "d": "OFF",
+        "e1": "OFF",
+        "e2": "OFF",
+        "syntheticGroupPresent": false
+      },
+      "world_counts": {
+        "buildings": 840,
+        "vehicles": 35,
+        "physicsBodies": 591
+      },
+      "unique_road_count": 45,
+      "total_length_xz_mm": 34158515,
+      "total_length_3d_mm": 34179752,
+      "canonical_fingerprint_sha256": "74e8b4bf9411f2ca62f984ca439f09ba6ab93fdf10add0040648e1b5c0235363",
+      "raw_log": "raw_loads/LOAD_PHONE_MED_r1.json"
+    },
+    {
+      "load_id": "LOAD_TABLET_LOW_r1",
+      "target_preset": "TABLET_LOW",
+      "rep": 1,
+      "readback_preset": "TABLET_LOW",
+      "readback_matches": true,
+      "gl_renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "browser_build": "Chromium 140.0.7339.16",
+      "wall_sec": 16.438,
+      "page_errors": [],
+      "we03_states": {
+        "c3": "OFF",
+        "d": "OFF",
+        "e1": "OFF",
+        "e2": "OFF",
+        "syntheticGroupPresent": false
+      },
+      "world_counts": {
+        "buildings": 840,
+        "vehicles": 33,
+        "physicsBodies": 570
+      },
+      "unique_road_count": 45,
+      "total_length_xz_mm": 34158515,
+      "total_length_3d_mm": 34179752,
+      "canonical_fingerprint_sha256": "74e8b4bf9411f2ca62f984ca439f09ba6ab93fdf10add0040648e1b5c0235363",
+      "raw_log": "raw_loads/LOAD_TABLET_LOW_r1.json"
+    },
+    {
+      "load_id": "LOAD_TABLET_MED_r1",
+      "target_preset": "TABLET_MED",
+      "rep": 1,
+      "readback_preset": "TABLET_MED",
+      "readback_matches": true,
+      "gl_renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "browser_build": "Chromium 140.0.7339.16",
+      "wall_sec": 17.348,
+      "page_errors": [],
+      "we03_states": {
+        "c3": "OFF",
+        "d": "OFF",
+        "e1": "OFF",
+        "e2": "OFF",
+        "syntheticGroupPresent": false
+      },
+      "world_counts": {
+        "buildings": 840,
+        "vehicles": 37,
+        "physicsBodies": 595
+      },
+      "unique_road_count": 45,
+      "total_length_xz_mm": 34158515,
+      "total_length_3d_mm": 34179752,
+      "canonical_fingerprint_sha256": "74e8b4bf9411f2ca62f984ca439f09ba6ab93fdf10add0040648e1b5c0235363",
+      "raw_log": "raw_loads/LOAD_TABLET_MED_r1.json"
+    },
+    {
+      "load_id": "LOAD_TABLET_HIGH_r1",
+      "target_preset": "TABLET_HIGH",
+      "rep": 1,
+      "readback_preset": "TABLET_HIGH",
+      "readback_matches": true,
+      "gl_renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "browser_build": "Chromium 140.0.7339.16",
+      "wall_sec": 17.249,
+      "page_errors": [],
+      "we03_states": {
+        "c3": "OFF",
+        "d": "OFF",
+        "e1": "OFF",
+        "e2": "OFF",
+        "syntheticGroupPresent": false
+      },
+      "world_counts": {
+        "buildings": 840,
+        "vehicles": 51,
+        "physicsBodies": 627
+      },
+      "unique_road_count": 45,
+      "total_length_xz_mm": 34158515,
+      "total_length_3d_mm": 34179752,
+      "canonical_fingerprint_sha256": "74e8b4bf9411f2ca62f984ca439f09ba6ab93fdf10add0040648e1b5c0235363",
+      "raw_log": "raw_loads/LOAD_TABLET_HIGH_r1.json"
+    },
+    {
+      "load_id": "LOAD_DESKTOP_MED_r1",
+      "target_preset": "DESKTOP_MED",
+      "rep": 1,
+      "readback_preset": "DESKTOP_MED",
+      "readback_matches": true,
+      "gl_renderer": "Test RTX discrete GPU",
+      "browser_build": "Chromium 140.0.7339.16",
+      "wall_sec": 19.189,
+      "page_errors": [],
+      "we03_states": {
+        "c3": "OFF",
+        "d": "OFF",
+        "e1": "OFF",
+        "e2": "OFF",
+        "syntheticGroupPresent": false
+      },
+      "world_counts": {
+        "buildings": 704,
+        "vehicles": 45,
+        "physicsBodies": 688
+      },
+      "unique_road_count": 45,
+      "total_length_xz_mm": 34158515,
+      "total_length_3d_mm": 34179752,
+      "canonical_fingerprint_sha256": "74e8b4bf9411f2ca62f984ca439f09ba6ab93fdf10add0040648e1b5c0235363",
+      "raw_log": "raw_loads/LOAD_DESKTOP_MED_r1.json"
+    },
+    {
+      "load_id": "LOAD_DESKTOP_ULTRA_r1",
+      "target_preset": "DESKTOP_ULTRA",
+      "rep": 1,
+      "readback_preset": "DESKTOP_ULTRA",
+      "readback_matches": true,
+      "gl_renderer": "Test RTX discrete GPU",
+      "browser_build": "Chromium 140.0.7339.16",
+      "wall_sec": 18.012,
+      "page_errors": [],
+      "we03_states": {
+        "c3": "OFF",
+        "d": "OFF",
+        "e1": "OFF",
+        "e2": "OFF",
+        "syntheticGroupPresent": false
+      },
+      "world_counts": {
+        "buildings": 704,
+        "vehicles": 73,
+        "physicsBodies": 724
+      },
+      "unique_road_count": 45,
+      "total_length_xz_mm": 34158515,
+      "total_length_3d_mm": 34179752,
+      "canonical_fingerprint_sha256": "74e8b4bf9411f2ca62f984ca439f09ba6ab93fdf10add0040648e1b5c0235363",
+      "raw_log": "raw_loads/LOAD_DESKTOP_ULTRA_r1.json"
+    },
+    {
+      "load_id": "LOAD_IGPU_LOW_r1",
+      "target_preset": "IGPU_LOW",
+      "rep": 1,
+      "readback_preset": "IGPU_LOW",
+      "readback_matches": true,
+      "gl_renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "browser_build": "Chromium 140.0.7339.16",
+      "wall_sec": 17.27,
+      "page_errors": [],
+      "we03_states": {
+        "c3": "OFF",
+        "d": "OFF",
+        "e1": "OFF",
+        "e2": "OFF",
+        "syntheticGroupPresent": false
+      },
+      "world_counts": {
+        "buildings": 840,
+        "vehicles": 25,
+        "physicsBodies": 568
+      },
+      "unique_road_count": 45,
+      "total_length_xz_mm": 34158515,
+      "total_length_3d_mm": 34179752,
+      "canonical_fingerprint_sha256": "74e8b4bf9411f2ca62f984ca439f09ba6ab93fdf10add0040648e1b5c0235363",
+      "raw_log": "raw_loads/LOAD_IGPU_LOW_r1.json"
+    },
+    {
+      "load_id": "LOAD_IGPU_MED_r1",
+      "target_preset": "IGPU_MED",
+      "rep": 1,
+      "readback_preset": "IGPU_MED",
+      "readback_matches": true,
+      "gl_renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "browser_build": "Chromium 140.0.7339.16",
+      "wall_sec": 17.627,
+      "page_errors": [],
+      "we03_states": {
+        "c3": "OFF",
+        "d": "OFF",
+        "e1": "OFF",
+        "e2": "OFF",
+        "syntheticGroupPresent": false
+      },
+      "world_counts": {
+        "buildings": 840,
+        "vehicles": 39,
+        "physicsBodies": 599
+      },
+      "unique_road_count": 45,
+      "total_length_xz_mm": 34158515,
+      "total_length_3d_mm": 34179752,
+      "canonical_fingerprint_sha256": "74e8b4bf9411f2ca62f984ca439f09ba6ab93fdf10add0040648e1b5c0235363",
+      "raw_log": "raw_loads/LOAD_IGPU_MED_r1.json"
+    },
+    {
+      "load_id": "LOAD_IGPU_HIGH_r1",
+      "target_preset": "IGPU_HIGH",
+      "rep": 1,
+      "readback_preset": "IGPU_HIGH",
+      "readback_matches": true,
+      "gl_renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "browser_build": "Chromium 140.0.7339.16",
+      "wall_sec": 17.007,
+      "page_errors": [],
+      "we03_states": {
+        "c3": "OFF",
+        "d": "OFF",
+        "e1": "OFF",
+        "e2": "OFF",
+        "syntheticGroupPresent": false
+      },
+      "world_counts": {
+        "buildings": 840,
+        "vehicles": 49,
+        "physicsBodies": 625
+      },
+      "unique_road_count": 45,
+      "total_length_xz_mm": 34158515,
+      "total_length_3d_mm": 34179752,
+      "canonical_fingerprint_sha256": "74e8b4bf9411f2ca62f984ca439f09ba6ab93fdf10add0040648e1b5c0235363",
+      "raw_log": "raw_loads/LOAD_IGPU_HIGH_r1.json"
+    }
+  ]
+}

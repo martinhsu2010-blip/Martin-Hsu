@@ -1,0 +1,2496 @@
+{
+  "schema_version": "we04a1-r04-1.0",
+  "audit_base": "4f61a665bd8fc32cead1fa576bd79547fb51da78",
+  "denominator": {
+    "roads": 45,
+    "length_xz_mm": 34158515,
+    "length_xz_m": 34158.515
+  },
+  "totals_by_label": {
+    "R-A": {
+      "count": 0,
+      "length_xz_mm": 0,
+      "share_pct": 0.0
+    },
+    "R-B1_INVESTIGATION": {
+      "count": 0,
+      "length_xz_mm": 0,
+      "share_pct": 0.0
+    },
+    "R-B2_INVESTIGATION": {
+      "count": 19,
+      "length_xz_mm": 16945500,
+      "share_pct": 49.6084
+    },
+    "R-B3_INVESTIGATION": {
+      "count": 17,
+      "length_xz_mm": 6722286,
+      "share_pct": 19.6797
+    },
+    "UNCLASSIFIED": {
+      "count": 9,
+      "length_xz_mm": 10490729,
+      "share_pct": 30.7119
+    }
+  },
+  "totals_by_status": {
+    "OPEN": {
+      "count": 10,
+      "length_xz_mm": 4438536,
+      "share_pct": 12.9939
+    },
+    "DEFERRED": {
+      "count": 26,
+      "length_xz_mm": 19229250,
+      "share_pct": 56.2942
+    },
+    "BLOCKED": {
+      "count": 9,
+      "length_xz_mm": 10490729,
+      "share_pct": 30.7119
+    }
+  },
+  "totals_by_label_x_status": {
+    "R-A": {
+      "OPEN": {
+        "count": 0,
+        "length_xz_mm": 0
+      },
+      "DEFERRED": {
+        "count": 0,
+        "length_xz_mm": 0
+      },
+      "BLOCKED": {
+        "count": 0,
+        "length_xz_mm": 0
+      }
+    },
+    "R-B1_INVESTIGATION": {
+      "OPEN": {
+        "count": 0,
+        "length_xz_mm": 0
+      },
+      "DEFERRED": {
+        "count": 0,
+        "length_xz_mm": 0
+      },
+      "BLOCKED": {
+        "count": 0,
+        "length_xz_mm": 0
+      }
+    },
+    "R-B2_INVESTIGATION": {
+      "OPEN": {
+        "count": 0,
+        "length_xz_mm": 0
+      },
+      "DEFERRED": {
+        "count": 19,
+        "length_xz_mm": 16945500
+      },
+      "BLOCKED": {
+        "count": 0,
+        "length_xz_mm": 0
+      }
+    },
+    "R-B3_INVESTIGATION": {
+      "OPEN": {
+        "count": 10,
+        "length_xz_mm": 4438536
+      },
+      "DEFERRED": {
+        "count": 7,
+        "length_xz_mm": 2283750
+      },
+      "BLOCKED": {
+        "count": 0,
+        "length_xz_mm": 0
+      }
+    },
+    "UNCLASSIFIED": {
+      "OPEN": {
+        "count": 0,
+        "length_xz_mm": 0
+      },
+      "DEFERRED": {
+        "count": 0,
+        "length_xz_mm": 0
+      },
+      "BLOCKED": {
+        "count": 9,
+        "length_xz_mm": 10490729
+      }
+    }
+  },
+  "totals_by_district": {
+    "CROSSES": {
+      "count": 33,
+      "length_xz_mm": 27724756
+    },
+    "OCEAN_DRIVE": {
+      "count": 1,
+      "length_xz_mm": 1784000
+    },
+    "MOUNT_CHILIAD": {
+      "count": 1,
+      "length_xz_mm": 1367639
+    },
+    "SUBURBS": {
+      "count": 2,
+      "length_xz_mm": 1592336
+    },
+    "DOWNTOWN_CBD": {
+      "count": 2,
+      "length_xz_mm": 422446
+    },
+    "STUNT_AIRPORT": {
+      "count": 2,
+      "length_xz_mm": 422446
+    },
+    "OLD_TOWN": {
+      "count": 4,
+      "length_xz_mm": 844892
+    }
+  },
+  "totals_by_family": {
+    "straight_avenues": {
+      "count": 6,
+      "length_xz_mm": 9520000
+    },
+    "straight_cross_streets": {
+      "count": 15,
+      "length_xz_mm": 11275000
+    },
+    "ribbons": {
+      "count": 3,
+      "length_xz_mm": 3196310
+    },
+    "roundabouts": {
+      "count": 1,
+      "length_xz_mm": 138175
+    },
+    "hill_road": {
+      "count": 1,
+      "length_xz_mm": 1367639
+    },
+    "suburb_roads": {
+      "count": 4,
+      "length_xz_mm": 2929172
+    },
+    "terrain_links": {
+      "count": 2,
+      "length_xz_mm": 180051
+    },
+    "elevated_ring": {
+      "count": 1,
+      "length_xz_mm": 3017492
+    },
+    "elevated_spurs": {
+      "count": 12,
+      "length_xz_mm": 2534676
+    }
+  },
+  "targets_vs_observed": {
+    "target_30_35_25_10_pct": {
+      "R-A": 30.0,
+      "R-B1_INVESTIGATION": 35.0,
+      "R-B2_INVESTIGATION": 25.0,
+      "R-B3_INVESTIGATION": 10.0
+    },
+    "observed_minus_target_pct": {
+      "R-A": -30.0,
+      "R-B1_INVESTIGATION": -35.0,
+      "R-B2_INVESTIGATION": 24.6084,
+      "R-B3_INVESTIGATION": 9.6797
+    },
+    "target_70_30_rebuild_vs_keep_pct": {
+      "rebuild_target_pct": 70.0,
+      "keep_target_pct": 30.0
+    },
+    "observed_non_unclassified_investigation_mm": 23667786,
+    "observed_non_unclassified_investigation_pct": 69.2881,
+    "gap_to_70pct_rebuild_pct": -0.7119
+  },
+  "scheme_registers_no_selection": {
+    "C_plus_40_45_15": {
+      "note": "Candidate register and potential denominator only; no selections, no weights.",
+      "potential_denominator_mm": 34158515,
+      "open_candidate_pool_mm": 4438536,
+      "deferred_pool_mm": 19229250,
+      "blocked_pool_mm": 10490729
+    },
+    "B_plus_20_40_30_10": {
+      "note": "Candidate register and potential denominator only; no selections, no weights.",
+      "potential_denominator_mm": 34158515,
+      "open_candidate_pool_mm": 4438536,
+      "deferred_pool_mm": 19229250,
+      "blocked_pool_mm": 10490729
+    }
+  },
+  "roads": [
+    {
+      "parent_id": "AVE_-600",
+      "segment_id": "AVE_-600_S0",
+      "family": "straight_avenues",
+      "length_xz_mm": 1192000,
+      "district": "CROSSES[OLD_TOWN,STUNT_AIRPORT,UNKNOWN]",
+      "district_kind": "CROSSES",
+      "status": "BLOCKED",
+      "blocked_reasons": [
+        "PROTECTION_OR_PARCEL_OVERLAP:WE01_REGION_B3"
+      ],
+      "label": "UNCLASSIFIED",
+      "would_be_label": "R-B2_INVESTIGATION",
+      "flags": {
+        "F_GRADE_MAX_PCT": 0.0,
+        "F_JUNCTIONS": {
+          "count": 11,
+          "ids": [
+            "JCT_AVE_-600__CRS_-120_0",
+            "JCT_AVE_-600__CRS_-240_0",
+            "JCT_AVE_-600__CRS_-360_0",
+            "JCT_AVE_-600__CRS_-480_0",
+            "JCT_AVE_-600__CRS_-600_0",
+            "JCT_AVE_-600__CRS_-720_0",
+            "JCT_AVE_-600__CRS_-880_0",
+            "JCT_AVE_-600__CRS_0_0",
+            "JCT_AVE_-600__CRS_120_0",
+            "JCT_AVE_-600__CRS_240_0",
+            "JCT_AVE_-600__TRD_6_CHILIAD_LINK_B_0"
+          ]
+        },
+        "F_GSEP": 4,
+        "F_PROFILE_CHANGE": true,
+        "F_SUPPORT": "GROUND",
+        "F_COLLIDER_OVERLAP_PER_100M": {
+          "PHONE_LOW": 16.443,
+          "DESKTOP_HIGH": 16.443,
+          "TABLET_HIGH": 16.443,
+          "IGPU_HIGH": 16.443,
+          "DESKTOP_ULTRA": 16.443
+        },
+        "F_BUILDING_DIRECT_OVERLAP": {
+          "PHONE_LOW": 0,
+          "DESKTOP_HIGH": 0,
+          "TABLET_HIGH": 0,
+          "IGPU_HIGH": 0,
+          "DESKTOP_ULTRA": 0
+        },
+        "F_BUILDING_20M": {
+          "PHONE_LOW": 26,
+          "DESKTOP_HIGH": 37,
+          "TABLET_HIGH": 26,
+          "IGPU_HIGH": 26,
+          "DESKTOP_ULTRA": 37
+        },
+        "F_ART_OBS": "NONE"
+      }
+    },
+    {
+      "parent_id": "AVE_-420",
+      "segment_id": "AVE_-420_S0",
+      "family": "straight_avenues",
+      "length_xz_mm": 1192000,
+      "district": "CROSSES[OLD_TOWN,STUNT_AIRPORT,UNKNOWN]",
+      "district_kind": "CROSSES",
+      "status": "BLOCKED",
+      "blocked_reasons": [
+        "PROTECTION_OR_PARCEL_OVERLAP:WE01_REGION_B3"
+      ],
+      "label": "UNCLASSIFIED",
+      "would_be_label": "R-B2_INVESTIGATION",
+      "flags": {
+        "F_GRADE_MAX_PCT": 0.0,
+        "F_JUNCTIONS": {
+          "count": 12,
+          "ids": [
+            "JCT_AVE_-420__CRS_-120_0",
+            "JCT_AVE_-420__CRS_-240_0",
+            "JCT_AVE_-420__CRS_-360_0",
+            "JCT_AVE_-420__CRS_-480_0",
+            "JCT_AVE_-420__CRS_-600_0",
+            "JCT_AVE_-420__CRS_-720_0",
+            "JCT_AVE_-420__CRS_-880_0",
+            "JCT_AVE_-420__CRS_0_0",
+            "JCT_AVE_-420__CRS_120_0",
+            "JCT_AVE_-420__CRS_240_0",
+            "JCT_AVE_-420__RIB_VICE_BROADWAY_0",
+            "JCT_AVE_-420__TRD_5_CHILIAD_LINK_A_0"
+          ]
+        },
+        "F_GSEP": 6,
+        "F_PROFILE_CHANGE": true,
+        "F_SUPPORT": "GROUND",
+        "F_COLLIDER_OVERLAP_PER_100M": {
+          "PHONE_LOW": 11.1577,
+          "DESKTOP_HIGH": 11.1577,
+          "TABLET_HIGH": 11.1577,
+          "IGPU_HIGH": 11.1577,
+          "DESKTOP_ULTRA": 11.1577
+        },
+        "F_BUILDING_DIRECT_OVERLAP": {
+          "PHONE_LOW": 0,
+          "DESKTOP_HIGH": 0,
+          "TABLET_HIGH": 0,
+          "IGPU_HIGH": 0,
+          "DESKTOP_ULTRA": 0
+        },
+        "F_BUILDING_20M": {
+          "PHONE_LOW": 55,
+          "DESKTOP_HIGH": 71,
+          "TABLET_HIGH": 55,
+          "IGPU_HIGH": 55,
+          "DESKTOP_ULTRA": 71
+        },
+        "F_ART_OBS": "NONE"
+      }
+    },
+    {
+      "parent_id": "AVE_-240",
+      "segment_id": "AVE_-240_S0",
+      "family": "straight_avenues",
+      "length_xz_mm": 1784000,
+      "district": "CROSSES[DOWNTOWN_CBD,OLD_TOWN,UNKNOWN]",
+      "district_kind": "CROSSES",
+      "status": "DEFERRED",
+      "blocked_reasons": [],
+      "label": "R-B2_INVESTIGATION",
+      "would_be_label": "R-B2_INVESTIGATION",
+      "flags": {
+        "F_GRADE_MAX_PCT": 0.0,
+        "F_JUNCTIONS": {
+          "count": 19,
+          "ids": [
+            "JCT_AVE_-240__CRS_-120_0",
+            "JCT_AVE_-240__CRS_-240_0",
+            "JCT_AVE_-240__CRS_-360_0",
+            "JCT_AVE_-240__CRS_-480_0",
+            "JCT_AVE_-240__CRS_-600_0",
+            "JCT_AVE_-240__CRS_-720_0",
+            "JCT_AVE_-240__CRS_-880_0",
+            "JCT_AVE_-240__CRS_0_0",
+            "JCT_AVE_-240__CRS_120_0",
+            "JCT_AVE_-240__CRS_240_0",
+            "JCT_AVE_-240__CRS_360_0",
+            "JCT_AVE_-240__CRS_480_0",
+            "JCT_AVE_-240__CRS_600_0",
+            "JCT_AVE_-240__CRS_720_0",
+            "JCT_AVE_-240__CRS_880_0",
+            "JCT_AVE_-240__RB_-240_0_0",
+            "JCT_AVE_-240__RB_-240_0_1",
+            "JCT_AVE_-240__RIB_SUNSET_DIAGONAL_0",
+            "JCT_AVE_-240__RIB_VICE_BROADWAY_0"
+          ]
+        },
+        "F_GSEP": 2,
+        "F_PROFILE_CHANGE": true,
+        "F_SUPPORT": "GROUND",
+        "F_COLLIDER_OVERLAP_PER_100M": {
+          "PHONE_LOW": 1.6816,
+          "DESKTOP_HIGH": 1.6816,
+          "TABLET_HIGH": 1.6816,
+          "IGPU_HIGH": 1.6816,
+          "DESKTOP_ULTRA": 1.6816
+        },
+        "F_BUILDING_DIRECT_OVERLAP": {
+          "PHONE_LOW": 0,
+          "DESKTOP_HIGH": 0,
+          "TABLET_HIGH": 0,
+          "IGPU_HIGH": 0,
+          "DESKTOP_ULTRA": 0
+        },
+        "F_BUILDING_20M": {
+          "PHONE_LOW": 70,
+          "DESKTOP_HIGH": 71,
+          "TABLET_HIGH": 70,
+          "IGPU_HIGH": 70,
+          "DESKTOP_ULTRA": 71
+        },
+        "F_ART_OBS": "NONE"
+      }
+    },
+    {
+      "parent_id": "AVE_-120",
+      "segment_id": "AVE_-120_S0",
+      "family": "straight_avenues",
+      "length_xz_mm": 1784000,
+      "district": "CROSSES[DOWNTOWN_CBD,OLD_TOWN,UNKNOWN]",
+      "district_kind": "CROSSES",
+      "status": "DEFERRED",
+      "blocked_reasons": [],
+      "label": "R-B2_INVESTIGATION",
+      "would_be_label": "R-B2_INVESTIGATION",
+      "flags": {
+        "F_GRADE_MAX_PCT": 0.0,
+        "F_JUNCTIONS": {
+          "count": 17,
+          "ids": [
+            "JCT_AVE_-120__CRS_-120_0",
+            "JCT_AVE_-120__CRS_-240_0",
+            "JCT_AVE_-120__CRS_-360_0",
+            "JCT_AVE_-120__CRS_-480_0",
+            "JCT_AVE_-120__CRS_-600_0",
+            "JCT_AVE_-120__CRS_-720_0",
+            "JCT_AVE_-120__CRS_-880_0",
+            "JCT_AVE_-120__CRS_0_0",
+            "JCT_AVE_-120__CRS_120_0",
+            "JCT_AVE_-120__CRS_240_0",
+            "JCT_AVE_-120__CRS_360_0",
+            "JCT_AVE_-120__CRS_480_0",
+            "JCT_AVE_-120__CRS_600_0",
+            "JCT_AVE_-120__CRS_720_0",
+            "JCT_AVE_-120__CRS_880_0",
+            "JCT_AVE_-120__RIB_SUNSET_DIAGONAL_0",
+            "JCT_AVE_-120__RIB_VICE_BROADWAY_0"
+          ]
+        },
+        "F_GSEP": 6,
+        "F_PROFILE_CHANGE": true,
+        "F_SUPPORT": "GROUND",
+        "F_COLLIDER_OVERLAP_PER_100M": {
+          "PHONE_LOW": 8.4641,
+          "DESKTOP_HIGH": 8.4641,
+          "TABLET_HIGH": 8.4641,
+          "IGPU_HIGH": 8.4641,
+          "DESKTOP_ULTRA": 8.4641
+        },
+        "F_BUILDING_DIRECT_OVERLAP": {
+          "PHONE_LOW": 0,
+          "DESKTOP_HIGH": 0,
+          "TABLET_HIGH": 0,
+          "IGPU_HIGH": 0,
+          "DESKTOP_ULTRA": 0
+        },
+        "F_BUILDING_20M": {
+          "PHONE_LOW": 76,
+          "DESKTOP_HIGH": 69,
+          "TABLET_HIGH": 76,
+          "IGPU_HIGH": 76,
+          "DESKTOP_ULTRA": 69
+        },
+        "F_ART_OBS": "NONE"
+      }
+    },
+    {
+      "parent_id": "AVE_0",
+      "segment_id": "AVE_0_S0",
+      "family": "straight_avenues",
+      "length_xz_mm": 1784000,
+      "district": "CROSSES[DOWNTOWN_CBD,OLD_TOWN,UNKNOWN]",
+      "district_kind": "CROSSES",
+      "status": "BLOCKED",
+      "blocked_reasons": [
+        "PROTECTION_OR_PARCEL_OVERLAP:B1_R02_001"
+      ],
+      "label": "UNCLASSIFIED",
+      "would_be_label": "R-B2_INVESTIGATION",
+      "flags": {
+        "F_GRADE_MAX_PCT": 0.0,
+        "F_JUNCTIONS": {
+          "count": 17,
+          "ids": [
+            "JCT_AVE_0__CRS_-120_0",
+            "JCT_AVE_0__CRS_-240_0",
+            "JCT_AVE_0__CRS_-360_0",
+            "JCT_AVE_0__CRS_-480_0",
+            "JCT_AVE_0__CRS_-600_0",
+            "JCT_AVE_0__CRS_-720_0",
+            "JCT_AVE_0__CRS_-880_0",
+            "JCT_AVE_0__CRS_0_0",
+            "JCT_AVE_0__CRS_120_0",
+            "JCT_AVE_0__CRS_240_0",
+            "JCT_AVE_0__CRS_360_0",
+            "JCT_AVE_0__CRS_480_0",
+            "JCT_AVE_0__CRS_600_0",
+            "JCT_AVE_0__CRS_720_0",
+            "JCT_AVE_0__CRS_880_0",
+            "JCT_AVE_0__RIB_SUNSET_DIAGONAL_0",
+            "JCT_AVE_0__RIB_VICE_BROADWAY_0"
+          ]
+        },
+        "F_GSEP": 6,
+        "F_PROFILE_CHANGE": true,
+        "F_SUPPORT": "GROUND",
+        "F_COLLIDER_OVERLAP_PER_100M": {
+          "PHONE_LOW": 5.213,
+          "DESKTOP_HIGH": 5.2691,
+          "TABLET_HIGH": 5.213,
+          "IGPU_HIGH": 5.213,
+          "DESKTOP_ULTRA": 5.2691
+        },
+        "F_BUILDING_DIRECT_OVERLAP": {
+          "PHONE_LOW": 0,
+          "DESKTOP_HIGH": 3,
+          "TABLET_HIGH": 0,
+          "IGPU_HIGH": 0,
+          "DESKTOP_ULTRA": 3
+        },
+        "F_BUILDING_20M": {
+          "PHONE_LOW": 99,
+          "DESKTOP_HIGH": 90,
+          "TABLET_HIGH": 99,
+          "IGPU_HIGH": 99,
+          "DESKTOP_ULTRA": 90
+        },
+        "F_ART_OBS": "NONE"
+      }
+    },
+    {
+      "parent_id": "AVE_110",
+      "segment_id": "AVE_110_S0",
+      "family": "straight_avenues",
+      "length_xz_mm": 1784000,
+      "district": "OCEAN_DRIVE",
+      "district_kind": "SINGLE_DISTRICT",
+      "status": "BLOCKED",
+      "blocked_reasons": [
+        "PROTECTION_OR_PARCEL_OVERLAP:B1_R02_003",
+        "EXCLUDED_NEVER_PLANNED:optional extension, UNVERIFIED"
+      ],
+      "label": "UNCLASSIFIED",
+      "would_be_label": "R-B2_INVESTIGATION",
+      "flags": {
+        "F_GRADE_MAX_PCT": 0.0,
+        "F_JUNCTIONS": {
+          "count": 17,
+          "ids": [
+            "JCT_AVE_110__CRS_-120_0",
+            "JCT_AVE_110__CRS_-240_0",
+            "JCT_AVE_110__CRS_-360_0",
+            "JCT_AVE_110__CRS_-480_0",
+            "JCT_AVE_110__CRS_-600_0",
+            "JCT_AVE_110__CRS_-720_0",
+            "JCT_AVE_110__CRS_-880_0",
+            "JCT_AVE_110__CRS_0_0",
+            "JCT_AVE_110__CRS_120_0",
+            "JCT_AVE_110__CRS_240_0",
+            "JCT_AVE_110__CRS_360_0",
+            "JCT_AVE_110__CRS_480_0",
+            "JCT_AVE_110__CRS_600_0",
+            "JCT_AVE_110__CRS_720_0",
+            "JCT_AVE_110__CRS_880_0",
+            "JCT_AVE_110__RIB_SUNSET_DIAGONAL_0",
+            "JCT_AVE_110__RIB_VICE_BROADWAY_0"
+          ]
+        },
+        "F_GSEP": 4,
+        "F_PROFILE_CHANGE": true,
+        "F_SUPPORT": "GROUND",
+        "F_COLLIDER_OVERLAP_PER_100M": {
+          "PHONE_LOW": 2.8027,
+          "DESKTOP_HIGH": 2.8587,
+          "TABLET_HIGH": 2.8027,
+          "IGPU_HIGH": 2.8027,
+          "DESKTOP_ULTRA": 2.8587
+        },
+        "F_BUILDING_DIRECT_OVERLAP": {
+          "PHONE_LOW": 0,
+          "DESKTOP_HIGH": 2,
+          "TABLET_HIGH": 0,
+          "IGPU_HIGH": 0,
+          "DESKTOP_ULTRA": 2
+        },
+        "F_BUILDING_20M": {
+          "PHONE_LOW": 53,
+          "DESKTOP_HIGH": 51,
+          "TABLET_HIGH": 53,
+          "IGPU_HIGH": 53,
+          "DESKTOP_ULTRA": 51
+        },
+        "F_ART_OBS": "NONE"
+      }
+    },
+    {
+      "parent_id": "CRS_-880",
+      "segment_id": "CRS_-880_S0",
+      "family": "straight_cross_streets",
+      "length_xz_mm": 845000,
+      "district": "CROSSES[OCEAN_DRIVE,OLD_TOWN]",
+      "district_kind": "CROSSES",
+      "status": "BLOCKED",
+      "blocked_reasons": [
+        "PROTECTION_OR_PARCEL_OVERLAP:B3_R05_003,B3_R08_002"
+      ],
+      "label": "UNCLASSIFIED",
+      "would_be_label": "R-B2_INVESTIGATION",
+      "flags": {
+        "F_GRADE_MAX_PCT": 0.0,
+        "F_JUNCTIONS": {
+          "count": 7,
+          "ids": [
+            "JCT_AVE_-120__CRS_-880_0",
+            "JCT_AVE_-240__CRS_-880_0",
+            "JCT_AVE_-420__CRS_-880_0",
+            "JCT_AVE_-600__CRS_-880_0",
+            "JCT_AVE_0__CRS_-880_0",
+            "JCT_AVE_110__CRS_-880_0",
+            "JCT_CRS_-880__RIB_COASTAL_HWY_0"
+          ]
+        },
+        "F_GSEP": 0,
+        "F_PROFILE_CHANGE": true,
+        "F_SUPPORT": "GROUND",
+        "F_COLLIDER_OVERLAP_PER_100M": {
+          "PHONE_LOW": 0.1183,
+          "DESKTOP_HIGH": 0.1183,
+          "TABLET_HIGH": 0.1183,
+          "IGPU_HIGH": 0.1183,
+          "DESKTOP_ULTRA": 0.1183
+        },
+        "F_BUILDING_DIRECT_OVERLAP": {
+          "PHONE_LOW": 0,
+          "DESKTOP_HIGH": 0,
+          "TABLET_HIGH": 0,
+          "IGPU_HIGH": 0,
+          "DESKTOP_ULTRA": 0
+        },
+        "F_BUILDING_20M": {
+          "PHONE_LOW": 0,
+          "DESKTOP_HIGH": 0,
+          "TABLET_HIGH": 0,
+          "IGPU_HIGH": 0,
+          "DESKTOP_ULTRA": 0
+        },
+        "F_ART_OBS": "NONE"
+      }
+    },
+    {
+      "parent_id": "CRS_-720",
+      "segment_id": "CRS_-720_S0",
+      "family": "straight_cross_streets",
+      "length_xz_mm": 845000,
+      "district": "CROSSES[OCEAN_DRIVE,OLD_TOWN]",
+      "district_kind": "CROSSES",
+      "status": "BLOCKED",
+      "blocked_reasons": [
+        "PROTECTION_OR_PARCEL_OVERLAP:B3_R05_024,B3_R05_025,WE01_REGION_B3"
+      ],
+      "label": "UNCLASSIFIED",
+      "would_be_label": "R-B2_INVESTIGATION",
+      "flags": {
+        "F_GRADE_MAX_PCT": 0.0,
+        "F_JUNCTIONS": {
+          "count": 7,
+          "ids": [
+            "JCT_AVE_-120__CRS_-720_0",
+            "JCT_AVE_-240__CRS_-720_0",
+            "JCT_AVE_-420__CRS_-720_0",
+            "JCT_AVE_-600__CRS_-720_0",
+            "JCT_AVE_0__CRS_-720_0",
+            "JCT_AVE_110__CRS_-720_0",
+            "JCT_CRS_-720__RIB_COASTAL_HWY_0"
+          ]
+        },
+        "F_GSEP": 0,
+        "F_PROFILE_CHANGE": true,
+        "F_SUPPORT": "GROUND",
+        "F_COLLIDER_OVERLAP_PER_100M": {
+          "PHONE_LOW": 4.3787,
+          "DESKTOP_HIGH": 4.3787,
+          "TABLET_HIGH": 4.3787,
+          "IGPU_HIGH": 4.3787,
+          "DESKTOP_ULTRA": 4.3787
+        },
+        "F_BUILDING_DIRECT_OVERLAP": {
+          "PHONE_LOW": 0,
+          "DESKTOP_HIGH": 0,
+          "TABLET_HIGH": 0,
+          "IGPU_HIGH": 0,
+          "DESKTOP_ULTRA": 0
+        },
+        "F_BUILDING_20M": {
+          "PHONE_LOW": 30,
+          "DESKTOP_HIGH": 23,
+          "TABLET_HIGH": 30,
+          "IGPU_HIGH": 30,
+          "DESKTOP_ULTRA": 23
+        },
+        "F_ART_OBS": "NONE"
+      }
+    },
+    {
+      "parent_id": "CRS_-600",
+      "segment_id": "CRS_-600_S0",
+      "family": "straight_cross_streets",
+      "length_xz_mm": 845000,
+      "district": "CROSSES[OCEAN_DRIVE,OLD_TOWN]",
+      "district_kind": "CROSSES",
+      "status": "BLOCKED",
+      "blocked_reasons": [
+        "PROTECTION_OR_PARCEL_OVERLAP:WE01_REGION_B3"
+      ],
+      "label": "UNCLASSIFIED",
+      "would_be_label": "R-B2_INVESTIGATION",
+      "flags": {
+        "F_GRADE_MAX_PCT": 0.0,
+        "F_JUNCTIONS": {
+          "count": 7,
+          "ids": [
+            "JCT_AVE_-120__CRS_-600_0",
+            "JCT_AVE_-240__CRS_-600_0",
+            "JCT_AVE_-420__CRS_-600_0",
+            "JCT_AVE_-600__CRS_-600_0",
+            "JCT_AVE_0__CRS_-600_0",
+            "JCT_AVE_110__CRS_-600_0",
+            "JCT_CRS_-600__RIB_VICE_BROADWAY_0"
+          ]
+        },
+        "F_GSEP": 4,
+        "F_PROFILE_CHANGE": true,
+        "F_SUPPORT": "GROUND",
+        "F_COLLIDER_OVERLAP_PER_100M": {
+          "PHONE_LOW": 20.355,
+          "DESKTOP_HIGH": 20.355,
+          "TABLET_HIGH": 20.355,
+          "IGPU_HIGH": 20.355,
+          "DESKTOP_ULTRA": 20.355
+        },
+        "F_BUILDING_DIRECT_OVERLAP": {
+          "PHONE_LOW": 0,
+          "DESKTOP_HIGH": 0,
+          "TABLET_HIGH": 0,
+          "IGPU_HIGH": 0,
+          "DESKTOP_ULTRA": 0
+        },
+        "F_BUILDING_20M": {
+          "PHONE_LOW": 62,
+          "DESKTOP_HIGH": 45,
+          "TABLET_HIGH": 62,
+          "IGPU_HIGH": 62,
+          "DESKTOP_ULTRA": 45
+        },
+        "F_ART_OBS": "NONE"
+      }
+    },
+    {
+      "parent_id": "CRS_-480",
+      "segment_id": "CRS_-480_S0",
+      "family": "straight_cross_streets",
+      "length_xz_mm": 845000,
+      "district": "CROSSES[OCEAN_DRIVE,OLD_TOWN]",
+      "district_kind": "CROSSES",
+      "status": "DEFERRED",
+      "blocked_reasons": [],
+      "label": "R-B2_INVESTIGATION",
+      "would_be_label": "R-B2_INVESTIGATION",
+      "flags": {
+        "F_GRADE_MAX_PCT": 0.0,
+        "F_JUNCTIONS": {
+          "count": 7,
+          "ids": [
+            "JCT_AVE_-120__CRS_-480_0",
+            "JCT_AVE_-240__CRS_-480_0",
+            "JCT_AVE_-420__CRS_-480_0",
+            "JCT_AVE_-600__CRS_-480_0",
+            "JCT_AVE_0__CRS_-480_0",
+            "JCT_AVE_110__CRS_-480_0",
+            "JCT_CRS_-480__RIB_VICE_BROADWAY_0"
+          ]
+        },
+        "F_GSEP": 2,
+        "F_PROFILE_CHANGE": true,
+        "F_SUPPORT": "GROUND",
+        "F_COLLIDER_OVERLAP_PER_100M": {
+          "PHONE_LOW": 0.1183,
+          "DESKTOP_HIGH": 0.1183,
+          "TABLET_HIGH": 0.1183,
+          "IGPU_HIGH": 0.1183,
+          "DESKTOP_ULTRA": 0.1183
+        },
+        "F_BUILDING_DIRECT_OVERLAP": {
+          "PHONE_LOW": 0,
+          "DESKTOP_HIGH": 0,
+          "TABLET_HIGH": 0,
+          "IGPU_HIGH": 0,
+          "DESKTOP_ULTRA": 0
+        },
+        "F_BUILDING_20M": {
+          "PHONE_LOW": 57,
+          "DESKTOP_HIGH": 46,
+          "TABLET_HIGH": 57,
+          "IGPU_HIGH": 57,
+          "DESKTOP_ULTRA": 46
+        },
+        "F_ART_OBS": "NONE"
+      }
+    },
+    {
+      "parent_id": "CRS_-360",
+      "segment_id": "CRS_-360_S0",
+      "family": "straight_cross_streets",
+      "length_xz_mm": 845000,
+      "district": "CROSSES[OCEAN_DRIVE,UNKNOWN]",
+      "district_kind": "CROSSES",
+      "status": "DEFERRED",
+      "blocked_reasons": [],
+      "label": "R-B2_INVESTIGATION",
+      "would_be_label": "R-B2_INVESTIGATION",
+      "flags": {
+        "F_GRADE_MAX_PCT": 0.0,
+        "F_JUNCTIONS": {
+          "count": 8,
+          "ids": [
+            "JCT_AVE_-120__CRS_-360_0",
+            "JCT_AVE_-240__CRS_-360_0",
+            "JCT_AVE_-420__CRS_-360_0",
+            "JCT_AVE_-600__CRS_-360_0",
+            "JCT_AVE_0__CRS_-360_0",
+            "JCT_AVE_110__CRS_-360_0",
+            "JCT_CRS_-360__RIB_COASTAL_HWY_0",
+            "JCT_CRS_-360__RIB_VICE_BROADWAY_0"
+          ]
+        },
+        "F_GSEP": 4,
+        "F_PROFILE_CHANGE": true,
+        "F_SUPPORT": "GROUND",
+        "F_COLLIDER_OVERLAP_PER_100M": {
+          "PHONE_LOW": 0.1183,
+          "DESKTOP_HIGH": 0.1183,
+          "TABLET_HIGH": 0.1183,
+          "IGPU_HIGH": 0.1183,
+          "DESKTOP_ULTRA": 0.1183
+        },
+        "F_BUILDING_DIRECT_OVERLAP": {
+          "PHONE_LOW": 0,
+          "DESKTOP_HIGH": 0,
+          "TABLET_HIGH": 0,
+          "IGPU_HIGH": 0,
+          "DESKTOP_ULTRA": 0
+        },
+        "F_BUILDING_20M": {
+          "PHONE_LOW": 65,
+          "DESKTOP_HIGH": 45,
+          "TABLET_HIGH": 65,
+          "IGPU_HIGH": 65,
+          "DESKTOP_ULTRA": 45
+        },
+        "F_ART_OBS": "NONE"
+      }
+    },
+    {
+      "parent_id": "CRS_-240",
+      "segment_id": "CRS_-240_S0",
+      "family": "straight_cross_streets",
+      "length_xz_mm": 845000,
+      "district": "CROSSES[DOWNTOWN_CBD,OCEAN_DRIVE,STUNT_AIRPORT,UNKNOWN]",
+      "district_kind": "CROSSES",
+      "status": "DEFERRED",
+      "blocked_reasons": [],
+      "label": "R-B2_INVESTIGATION",
+      "would_be_label": "R-B2_INVESTIGATION",
+      "flags": {
+        "F_GRADE_MAX_PCT": 0.0,
+        "F_JUNCTIONS": {
+          "count": 8,
+          "ids": [
+            "JCT_AVE_-120__CRS_-240_0",
+            "JCT_AVE_-240__CRS_-240_0",
+            "JCT_AVE_-420__CRS_-240_0",
+            "JCT_AVE_-600__CRS_-240_0",
+            "JCT_AVE_0__CRS_-240_0",
+            "JCT_AVE_110__CRS_-240_0",
+            "JCT_CRS_-240__RIB_COASTAL_HWY_0",
+            "JCT_CRS_-240__RIB_VICE_BROADWAY_0"
+          ]
+        },
+        "F_GSEP": 4,
+        "F_PROFILE_CHANGE": true,
+        "F_SUPPORT": "GROUND",
+        "F_COLLIDER_OVERLAP_PER_100M": {
+          "PHONE_LOW": 1.0651,
+          "DESKTOP_HIGH": 1.0651,
+          "TABLET_HIGH": 1.0651,
+          "IGPU_HIGH": 1.0651,
+          "DESKTOP_ULTRA": 1.0651
+        },
+        "F_BUILDING_DIRECT_OVERLAP": {
+          "PHONE_LOW": 0,
+          "DESKTOP_HIGH": 0,
+          "TABLET_HIGH": 0,
+          "IGPU_HIGH": 0,
+          "DESKTOP_ULTRA": 0
+        },
+        "F_BUILDING_20M": {
+          "PHONE_LOW": 56,
+          "DESKTOP_HIGH": 39,
+          "TABLET_HIGH": 56,
+          "IGPU_HIGH": 56,
+          "DESKTOP_ULTRA": 39
+        },
+        "F_ART_OBS": "NONE"
+      }
+    },
+    {
+      "parent_id": "CRS_-120",
+      "segment_id": "CRS_-120_S0",
+      "family": "straight_cross_streets",
+      "length_xz_mm": 845000,
+      "district": "CROSSES[DOWNTOWN_CBD,OCEAN_DRIVE,STUNT_AIRPORT,UNKNOWN]",
+      "district_kind": "CROSSES",
+      "status": "DEFERRED",
+      "blocked_reasons": [],
+      "label": "R-B2_INVESTIGATION",
+      "would_be_label": "R-B2_INVESTIGATION",
+      "flags": {
+        "F_GRADE_MAX_PCT": 0.0,
+        "F_JUNCTIONS": {
+          "count": 8,
+          "ids": [
+            "JCT_AVE_-120__CRS_-120_0",
+            "JCT_AVE_-240__CRS_-120_0",
+            "JCT_AVE_-420__CRS_-120_0",
+            "JCT_AVE_-600__CRS_-120_0",
+            "JCT_AVE_0__CRS_-120_0",
+            "JCT_AVE_110__CRS_-120_0",
+            "JCT_CRS_-120__RIB_COASTAL_HWY_0",
+            "JCT_CRS_-120__RIB_VICE_BROADWAY_0"
+          ]
+        },
+        "F_GSEP": 2,
+        "F_PROFILE_CHANGE": true,
+        "F_SUPPORT": "GROUND",
+        "F_COLLIDER_OVERLAP_PER_100M": {
+          "PHONE_LOW": 3.0769,
+          "DESKTOP_HIGH": 3.0769,
+          "TABLET_HIGH": 3.0769,
+          "IGPU_HIGH": 3.0769,
+          "DESKTOP_ULTRA": 3.0769
+        },
+        "F_BUILDING_DIRECT_OVERLAP": {
+          "PHONE_LOW": 0,
+          "DESKTOP_HIGH": 0,
+          "TABLET_HIGH": 0,
+          "IGPU_HIGH": 0,
+          "DESKTOP_ULTRA": 0
+        },
+        "F_BUILDING_20M": {
+          "PHONE_LOW": 38,
+          "DESKTOP_HIGH": 29,
+          "TABLET_HIGH": 38,
+          "IGPU_HIGH": 38,
+          "DESKTOP_ULTRA": 29
+        },
+        "F_ART_OBS": "NONE"
+      }
+    },
+    {
+      "parent_id": "CRS_0",
+      "segment_id": "CRS_0_S0",
+      "family": "straight_cross_streets",
+      "length_xz_mm": 845000,
+      "district": "CROSSES[DOWNTOWN_CBD,OCEAN_DRIVE,STUNT_AIRPORT,UNKNOWN,VICE_CIRCLE]",
+      "district_kind": "CROSSES",
+      "status": "DEFERRED",
+      "blocked_reasons": [],
+      "label": "R-B2_INVESTIGATION",
+      "would_be_label": "R-B2_INVESTIGATION",
+      "flags": {
+        "F_GRADE_MAX_PCT": 0.0,
+        "F_JUNCTIONS": {
+          "count": 11,
+          "ids": [
+            "JCT_AVE_-120__CRS_0_0",
+            "JCT_AVE_-240__CRS_0_0",
+            "JCT_AVE_-420__CRS_0_0",
+            "JCT_AVE_-600__CRS_0_0",
+            "JCT_AVE_0__CRS_0_0",
+            "JCT_AVE_110__CRS_0_0",
+            "JCT_CRS_0__RB_-240_0_0",
+            "JCT_CRS_0__RB_-240_0_1",
+            "JCT_CRS_0__RIB_COASTAL_HWY_0",
+            "JCT_CRS_0__RIB_SUNSET_DIAGONAL_0",
+            "JCT_CRS_0__RIB_VICE_BROADWAY_0"
+          ]
+        },
+        "F_GSEP": 4,
+        "F_PROFILE_CHANGE": true,
+        "F_SUPPORT": "GROUND",
+        "F_COLLIDER_OVERLAP_PER_100M": {
+          "PHONE_LOW": 2.7219,
+          "DESKTOP_HIGH": 2.7219,
+          "TABLET_HIGH": 2.7219,
+          "IGPU_HIGH": 2.7219,
+          "DESKTOP_ULTRA": 2.7219
+        },
+        "F_BUILDING_DIRECT_OVERLAP": {
+          "PHONE_LOW": 0,
+          "DESKTOP_HIGH": 0,
+          "TABLET_HIGH": 0,
+          "IGPU_HIGH": 0,
+          "DESKTOP_ULTRA": 0
+        },
+        "F_BUILDING_20M": {
+          "PHONE_LOW": 34,
+          "DESKTOP_HIGH": 29,
+          "TABLET_HIGH": 34,
+          "IGPU_HIGH": 34,
+          "DESKTOP_ULTRA": 29
+        },
+        "F_ART_OBS": "NONE"
+      }
+    },
+    {
+      "parent_id": "CRS_120",
+      "segment_id": "CRS_120_S0",
+      "family": "straight_cross_streets",
+      "length_xz_mm": 845000,
+      "district": "CROSSES[DOWNTOWN_CBD,OCEAN_DRIVE,STUNT_AIRPORT,UNKNOWN]",
+      "district_kind": "CROSSES",
+      "status": "DEFERRED",
+      "blocked_reasons": [],
+      "label": "R-B2_INVESTIGATION",
+      "would_be_label": "R-B2_INVESTIGATION",
+      "flags": {
+        "F_GRADE_MAX_PCT": 0.0,
+        "F_JUNCTIONS": {
+          "count": 8,
+          "ids": [
+            "JCT_AVE_-120__CRS_120_0",
+            "JCT_AVE_-240__CRS_120_0",
+            "JCT_AVE_-420__CRS_120_0",
+            "JCT_AVE_-600__CRS_120_0",
+            "JCT_AVE_0__CRS_120_0",
+            "JCT_AVE_110__CRS_120_0",
+            "JCT_CRS_120__RIB_COASTAL_HWY_0",
+            "JCT_CRS_120__RIB_SUNSET_DIAGONAL_0"
+          ]
+        },
+        "F_GSEP": 4,
+        "F_PROFILE_CHANGE": true,
+        "F_SUPPORT": "GROUND",
+        "F_COLLIDER_OVERLAP_PER_100M": {
+          "PHONE_LOW": 3.787,
+          "DESKTOP_HIGH": 3.787,
+          "TABLET_HIGH": 3.787,
+          "IGPU_HIGH": 3.787,
+          "DESKTOP_ULTRA": 3.787
+        },
+        "F_BUILDING_DIRECT_OVERLAP": {
+          "PHONE_LOW": 0,
+          "DESKTOP_HIGH": 0,
+          "TABLET_HIGH": 0,
+          "IGPU_HIGH": 0,
+          "DESKTOP_ULTRA": 0
+        },
+        "F_BUILDING_20M": {
+          "PHONE_LOW": 40,
+          "DESKTOP_HIGH": 30,
+          "TABLET_HIGH": 40,
+          "IGPU_HIGH": 40,
+          "DESKTOP_ULTRA": 30
+        },
+        "F_ART_OBS": "NONE"
+      }
+    },
+    {
+      "parent_id": "CRS_240",
+      "segment_id": "CRS_240_S0",
+      "family": "straight_cross_streets",
+      "length_xz_mm": 845000,
+      "district": "CROSSES[DOWNTOWN_CBD,OCEAN_DRIVE,STUNT_AIRPORT,UNKNOWN]",
+      "district_kind": "CROSSES",
+      "status": "DEFERRED",
+      "blocked_reasons": [],
+      "label": "R-B2_INVESTIGATION",
+      "would_be_label": "R-B2_INVESTIGATION",
+      "flags": {
+        "F_GRADE_MAX_PCT": 0.0,
+        "F_JUNCTIONS": {
+          "count": 8,
+          "ids": [
+            "JCT_AVE_-120__CRS_240_0",
+            "JCT_AVE_-240__CRS_240_0",
+            "JCT_AVE_-420__CRS_240_0",
+            "JCT_AVE_-600__CRS_240_0",
+            "JCT_AVE_0__CRS_240_0",
+            "JCT_AVE_110__CRS_240_0",
+            "JCT_CRS_240__RIB_COASTAL_HWY_0",
+            "JCT_CRS_240__RIB_SUNSET_DIAGONAL_0"
+          ]
+        },
+        "F_GSEP": 4,
+        "F_PROFILE_CHANGE": true,
+        "F_SUPPORT": "GROUND",
+        "F_COLLIDER_OVERLAP_PER_100M": {
+          "PHONE_LOW": 20.2367,
+          "DESKTOP_HIGH": 20.2367,
+          "TABLET_HIGH": 20.2367,
+          "IGPU_HIGH": 20.2367,
+          "DESKTOP_ULTRA": 20.2367
+        },
+        "F_BUILDING_DIRECT_OVERLAP": {
+          "PHONE_LOW": 0,
+          "DESKTOP_HIGH": 0,
+          "TABLET_HIGH": 0,
+          "IGPU_HIGH": 0,
+          "DESKTOP_ULTRA": 0
+        },
+        "F_BUILDING_20M": {
+          "PHONE_LOW": 32,
+          "DESKTOP_HIGH": 25,
+          "TABLET_HIGH": 32,
+          "IGPU_HIGH": 32,
+          "DESKTOP_ULTRA": 25
+        },
+        "F_ART_OBS": "NONE"
+      }
+    },
+    {
+      "parent_id": "CRS_360",
+      "segment_id": "CRS_360_S0",
+      "family": "straight_cross_streets",
+      "length_xz_mm": 565000,
+      "district": "CROSSES[MOUNT_CHILIAD,OCEAN_DRIVE,UNKNOWN]",
+      "district_kind": "CROSSES",
+      "status": "DEFERRED",
+      "blocked_reasons": [],
+      "label": "R-B2_INVESTIGATION",
+      "would_be_label": "R-B2_INVESTIGATION",
+      "flags": {
+        "F_GRADE_MAX_PCT": 0.0,
+        "F_JUNCTIONS": {
+          "count": 5,
+          "ids": [
+            "JCT_AVE_-120__CRS_360_0",
+            "JCT_AVE_-240__CRS_360_0",
+            "JCT_AVE_0__CRS_360_0",
+            "JCT_AVE_110__CRS_360_0",
+            "JCT_CRS_360__RIB_SUNSET_DIAGONAL_0"
+          ]
+        },
+        "F_GSEP": 0,
+        "F_PROFILE_CHANGE": true,
+        "F_SUPPORT": "GROUND",
+        "F_COLLIDER_OVERLAP_PER_100M": {
+          "PHONE_LOW": 0.354,
+          "DESKTOP_HIGH": 0.354,
+          "TABLET_HIGH": 0.354,
+          "IGPU_HIGH": 0.354,
+          "DESKTOP_ULTRA": 0.354
+        },
+        "F_BUILDING_DIRECT_OVERLAP": {
+          "PHONE_LOW": 0,
+          "DESKTOP_HIGH": 0,
+          "TABLET_HIGH": 0,
+          "IGPU_HIGH": 0,
+          "DESKTOP_ULTRA": 0
+        },
+        "F_BUILDING_20M": {
+          "PHONE_LOW": 22,
+          "DESKTOP_HIGH": 17,
+          "TABLET_HIGH": 22,
+          "IGPU_HIGH": 22,
+          "DESKTOP_ULTRA": 17
+        },
+        "F_ART_OBS": "NONE"
+      }
+    },
+    {
+      "parent_id": "CRS_480",
+      "segment_id": "CRS_480_S0",
+      "family": "straight_cross_streets",
+      "length_xz_mm": 565000,
+      "district": "CROSSES[MOUNT_CHILIAD,OCEAN_DRIVE,UNKNOWN]",
+      "district_kind": "CROSSES",
+      "status": "DEFERRED",
+      "blocked_reasons": [],
+      "label": "R-B2_INVESTIGATION",
+      "would_be_label": "R-B2_INVESTIGATION",
+      "flags": {
+        "F_GRADE_MAX_PCT": 0.0,
+        "F_JUNCTIONS": {
+          "count": 5,
+          "ids": [
+            "JCT_AVE_-120__CRS_480_0",
+            "JCT_AVE_-240__CRS_480_0",
+            "JCT_AVE_0__CRS_480_0",
+            "JCT_AVE_110__CRS_480_0",
+            "JCT_CRS_480__RIB_SUNSET_DIAGONAL_0"
+          ]
+        },
+        "F_GSEP": 0,
+        "F_PROFILE_CHANGE": true,
+        "F_SUPPORT": "GROUND",
+        "F_COLLIDER_OVERLAP_PER_100M": {
+          "PHONE_LOW": 0.354,
+          "DESKTOP_HIGH": 0.354,
+          "TABLET_HIGH": 0.354,
+          "IGPU_HIGH": 0.354,
+          "DESKTOP_ULTRA": 0.354
+        },
+        "F_BUILDING_DIRECT_OVERLAP": {
+          "PHONE_LOW": 0,
+          "DESKTOP_HIGH": 0,
+          "TABLET_HIGH": 0,
+          "IGPU_HIGH": 0,
+          "DESKTOP_ULTRA": 0
+        },
+        "F_BUILDING_20M": {
+          "PHONE_LOW": 26,
+          "DESKTOP_HIGH": 23,
+          "TABLET_HIGH": 26,
+          "IGPU_HIGH": 26,
+          "DESKTOP_ULTRA": 23
+        },
+        "F_ART_OBS": "NONE"
+      }
+    },
+    {
+      "parent_id": "CRS_600",
+      "segment_id": "CRS_600_S0",
+      "family": "straight_cross_streets",
+      "length_xz_mm": 565000,
+      "district": "CROSSES[MOUNT_CHILIAD,OCEAN_DRIVE,UNKNOWN]",
+      "district_kind": "CROSSES",
+      "status": "DEFERRED",
+      "blocked_reasons": [],
+      "label": "R-B2_INVESTIGATION",
+      "would_be_label": "R-B2_INVESTIGATION",
+      "flags": {
+        "F_GRADE_MAX_PCT": 0.0,
+        "F_JUNCTIONS": {
+          "count": 4,
+          "ids": [
+            "JCT_AVE_-120__CRS_600_0",
+            "JCT_AVE_-240__CRS_600_0",
+            "JCT_AVE_0__CRS_600_0",
+            "JCT_AVE_110__CRS_600_0"
+          ]
+        },
+        "F_GSEP": 0,
+        "F_PROFILE_CHANGE": true,
+        "F_SUPPORT": "GROUND",
+        "F_COLLIDER_OVERLAP_PER_100M": {
+          "PHONE_LOW": 6.7257,
+          "DESKTOP_HIGH": 6.7257,
+          "TABLET_HIGH": 6.7257,
+          "IGPU_HIGH": 6.7257,
+          "DESKTOP_ULTRA": 6.7257
+        },
+        "F_BUILDING_DIRECT_OVERLAP": {
+          "PHONE_LOW": 0,
+          "DESKTOP_HIGH": 0,
+          "TABLET_HIGH": 0,
+          "IGPU_HIGH": 0,
+          "DESKTOP_ULTRA": 0
+        },
+        "F_BUILDING_20M": {
+          "PHONE_LOW": 20,
+          "DESKTOP_HIGH": 21,
+          "TABLET_HIGH": 20,
+          "IGPU_HIGH": 20,
+          "DESKTOP_ULTRA": 21
+        },
+        "F_ART_OBS": "NONE"
+      }
+    },
+    {
+      "parent_id": "CRS_720",
+      "segment_id": "CRS_720_S0",
+      "family": "straight_cross_streets",
+      "length_xz_mm": 565000,
+      "district": "CROSSES[MOUNT_CHILIAD,OCEAN_DRIVE,UNKNOWN]",
+      "district_kind": "CROSSES",
+      "status": "DEFERRED",
+      "blocked_reasons": [],
+      "label": "R-B2_INVESTIGATION",
+      "would_be_label": "R-B2_INVESTIGATION",
+      "flags": {
+        "F_GRADE_MAX_PCT": 0.0,
+        "F_JUNCTIONS": {
+          "count": 5,
+          "ids": [
+            "JCT_AVE_-120__CRS_720_0",
+            "JCT_AVE_-240__CRS_720_0",
+            "JCT_AVE_0__CRS_720_0",
+            "JCT_AVE_110__CRS_720_0",
+            "JCT_CRS_720__RIB_COASTAL_HWY_0"
+          ]
+        },
+        "F_GSEP": 0,
+        "F_PROFILE_CHANGE": true,
+        "F_SUPPORT": "GROUND",
+        "F_COLLIDER_OVERLAP_PER_100M": {
+          "PHONE_LOW": 0.354,
+          "DESKTOP_HIGH": 0.354,
+          "TABLET_HIGH": 0.354,
+          "IGPU_HIGH": 0.354,
+          "DESKTOP_ULTRA": 0.354
+        },
+        "F_BUILDING_DIRECT_OVERLAP": {
+          "PHONE_LOW": 0,
+          "DESKTOP_HIGH": 0,
+          "TABLET_HIGH": 0,
+          "IGPU_HIGH": 0,
+          "DESKTOP_ULTRA": 0
+        },
+        "F_BUILDING_20M": {
+          "PHONE_LOW": 9,
+          "DESKTOP_HIGH": 9,
+          "TABLET_HIGH": 9,
+          "IGPU_HIGH": 9,
+          "DESKTOP_ULTRA": 9
+        },
+        "F_ART_OBS": "NONE"
+      }
+    },
+    {
+      "parent_id": "CRS_880",
+      "segment_id": "CRS_880_S0",
+      "family": "straight_cross_streets",
+      "length_xz_mm": 565000,
+      "district": "CROSSES[OCEAN_DRIVE,UNKNOWN]",
+      "district_kind": "CROSSES",
+      "status": "DEFERRED",
+      "blocked_reasons": [],
+      "label": "R-B2_INVESTIGATION",
+      "would_be_label": "R-B2_INVESTIGATION",
+      "flags": {
+        "F_GRADE_MAX_PCT": 0.0,
+        "F_JUNCTIONS": {
+          "count": 5,
+          "ids": [
+            "JCT_AVE_-120__CRS_880_0",
+            "JCT_AVE_-240__CRS_880_0",
+            "JCT_AVE_0__CRS_880_0",
+            "JCT_AVE_110__CRS_880_0",
+            "JCT_CRS_880__RIB_COASTAL_HWY_0"
+          ]
+        },
+        "F_GSEP": 0,
+        "F_PROFILE_CHANGE": true,
+        "F_SUPPORT": "GROUND",
+        "F_COLLIDER_OVERLAP_PER_100M": {
+          "PHONE_LOW": 0.177,
+          "DESKTOP_HIGH": 0.177,
+          "TABLET_HIGH": 0.177,
+          "IGPU_HIGH": 0.177,
+          "DESKTOP_ULTRA": 0.177
+        },
+        "F_BUILDING_DIRECT_OVERLAP": {
+          "PHONE_LOW": 0,
+          "DESKTOP_HIGH": 0,
+          "TABLET_HIGH": 0,
+          "IGPU_HIGH": 0,
+          "DESKTOP_ULTRA": 0
+        },
+        "F_BUILDING_20M": {
+          "PHONE_LOW": 0,
+          "DESKTOP_HIGH": 0,
+          "TABLET_HIGH": 0,
+          "IGPU_HIGH": 0,
+          "DESKTOP_ULTRA": 0
+        },
+        "F_ART_OBS": "NONE"
+      }
+    },
+    {
+      "parent_id": "RIB_COASTAL_HWY",
+      "segment_id": "RIB_COASTAL_HWY_S0",
+      "family": "ribbons",
+      "length_xz_mm": 1792506,
+      "district": "CROSSES[OCEAN_DRIVE,SANTA_CRUZ_BOARDWALK,STARLIGHT_MARINA]",
+      "district_kind": "CROSSES",
+      "status": "BLOCKED",
+      "blocked_reasons": [
+        "PROTECTION_OR_PARCEL_OVERLAP:B1_R02_005"
+      ],
+      "label": "UNCLASSIFIED",
+      "would_be_label": "R-B2_INVESTIGATION",
+      "flags": {
+        "F_GRADE_MAX_PCT": 0.0,
+        "F_JUNCTIONS": {
+          "count": 10,
+          "ids": [
+            "JCT_CRS_-120__RIB_COASTAL_HWY_0",
+            "JCT_CRS_-240__RIB_COASTAL_HWY_0",
+            "JCT_CRS_-360__RIB_COASTAL_HWY_0",
+            "JCT_CRS_-720__RIB_COASTAL_HWY_0",
+            "JCT_CRS_-880__RIB_COASTAL_HWY_0",
+            "JCT_CRS_0__RIB_COASTAL_HWY_0",
+            "JCT_CRS_120__RIB_COASTAL_HWY_0",
+            "JCT_CRS_240__RIB_COASTAL_HWY_0",
+            "JCT_CRS_720__RIB_COASTAL_HWY_0",
+            "JCT_CRS_880__RIB_COASTAL_HWY_0"
+          ]
+        },
+        "F_GSEP": 0,
+        "F_PROFILE_CHANGE": true,
+        "F_SUPPORT": "GROUND",
+        "F_COLLIDER_OVERLAP_PER_100M": {
+          "PHONE_LOW": 0.0558,
+          "DESKTOP_HIGH": 0.0558,
+          "TABLET_HIGH": 0.0558,
+          "IGPU_HIGH": 0.0558,
+          "DESKTOP_ULTRA": 0.0558
+        },
+        "F_BUILDING_DIRECT_OVERLAP": {
+          "PHONE_LOW": 0,
+          "DESKTOP_HIGH": 0,
+          "TABLET_HIGH": 0,
+          "IGPU_HIGH": 0,
+          "DESKTOP_ULTRA": 0
+        },
+        "F_BUILDING_20M": {
+          "PHONE_LOW": 0,
+          "DESKTOP_HIGH": 0,
+          "TABLET_HIGH": 0,
+          "IGPU_HIGH": 0,
+          "DESKTOP_ULTRA": 0
+        },
+        "F_ART_OBS": "NONE"
+      }
+    },
+    {
+      "parent_id": "RIB_VICE_BROADWAY",
+      "segment_id": "RIB_VICE_BROADWAY_S0",
+      "family": "ribbons",
+      "length_xz_mm": 802464,
+      "district": "CROSSES[DOWNTOWN_CBD,OCEAN_DRIVE,OLD_TOWN,UNKNOWN]",
+      "district_kind": "CROSSES",
+      "status": "DEFERRED",
+      "blocked_reasons": [],
+      "label": "R-B2_INVESTIGATION",
+      "would_be_label": "R-B2_INVESTIGATION",
+      "flags": {
+        "F_GRADE_MAX_PCT": 0.0,
+        "F_JUNCTIONS": {
+          "count": 12,
+          "ids": [
+            "JCT_AVE_-120__RIB_VICE_BROADWAY_0",
+            "JCT_AVE_-240__RIB_VICE_BROADWAY_0",
+            "JCT_AVE_-420__RIB_VICE_BROADWAY_0",
+            "JCT_AVE_0__RIB_VICE_BROADWAY_0",
+            "JCT_AVE_110__RIB_VICE_BROADWAY_0",
+            "JCT_CRS_-120__RIB_VICE_BROADWAY_0",
+            "JCT_CRS_-240__RIB_VICE_BROADWAY_0",
+            "JCT_CRS_-360__RIB_VICE_BROADWAY_0",
+            "JCT_CRS_-480__RIB_VICE_BROADWAY_0",
+            "JCT_CRS_-600__RIB_VICE_BROADWAY_0",
+            "JCT_CRS_0__RIB_VICE_BROADWAY_0",
+            "JCT_RIB_VICE_BROADWAY__RIB_SUNSET_DIAGONAL_0"
+          ]
+        },
+        "F_GSEP": 3,
+        "F_PROFILE_CHANGE": true,
+        "F_SUPPORT": "GROUND",
+        "F_COLLIDER_OVERLAP_PER_100M": {
+          "PHONE_LOW": 0.1246,
+          "DESKTOP_HIGH": 0.1246,
+          "TABLET_HIGH": 0.1246,
+          "IGPU_HIGH": 0.1246,
+          "DESKTOP_ULTRA": 0.1246
+        },
+        "F_BUILDING_DIRECT_OVERLAP": {
+          "PHONE_LOW": 0,
+          "DESKTOP_HIGH": 0,
+          "TABLET_HIGH": 0,
+          "IGPU_HIGH": 0,
+          "DESKTOP_ULTRA": 0
+        },
+        "F_BUILDING_20M": {
+          "PHONE_LOW": 50,
+          "DESKTOP_HIGH": 52,
+          "TABLET_HIGH": 50,
+          "IGPU_HIGH": 50,
+          "DESKTOP_ULTRA": 52
+        },
+        "F_ART_OBS": "NONE"
+      }
+    },
+    {
+      "parent_id": "RIB_SUNSET_DIAGONAL",
+      "segment_id": "RIB_SUNSET_DIAGONAL_S0",
+      "family": "ribbons",
+      "length_xz_mm": 601340,
+      "district": "CROSSES[DOWNTOWN_CBD,OCEAN_DRIVE,UNKNOWN]",
+      "district_kind": "CROSSES",
+      "status": "DEFERRED",
+      "blocked_reasons": [],
+      "label": "R-B2_INVESTIGATION",
+      "would_be_label": "R-B2_INVESTIGATION",
+      "flags": {
+        "F_GRADE_MAX_PCT": 0.0,
+        "F_JUNCTIONS": {
+          "count": 10,
+          "ids": [
+            "JCT_AVE_-120__RIB_SUNSET_DIAGONAL_0",
+            "JCT_AVE_-240__RIB_SUNSET_DIAGONAL_0",
+            "JCT_AVE_0__RIB_SUNSET_DIAGONAL_0",
+            "JCT_AVE_110__RIB_SUNSET_DIAGONAL_0",
+            "JCT_CRS_0__RIB_SUNSET_DIAGONAL_0",
+            "JCT_CRS_120__RIB_SUNSET_DIAGONAL_0",
+            "JCT_CRS_240__RIB_SUNSET_DIAGONAL_0",
+            "JCT_CRS_360__RIB_SUNSET_DIAGONAL_0",
+            "JCT_CRS_480__RIB_SUNSET_DIAGONAL_0",
+            "JCT_RIB_VICE_BROADWAY__RIB_SUNSET_DIAGONAL_0"
+          ]
+        },
+        "F_GSEP": 4,
+        "F_PROFILE_CHANGE": true,
+        "F_SUPPORT": "GROUND",
+        "F_COLLIDER_OVERLAP_PER_100M": {
+          "PHONE_LOW": 1.9955,
+          "DESKTOP_HIGH": 1.9955,
+          "TABLET_HIGH": 1.9955,
+          "IGPU_HIGH": 1.9955,
+          "DESKTOP_ULTRA": 1.9955
+        },
+        "F_BUILDING_DIRECT_OVERLAP": {
+          "PHONE_LOW": 0,
+          "DESKTOP_HIGH": 0,
+          "TABLET_HIGH": 0,
+          "IGPU_HIGH": 0,
+          "DESKTOP_ULTRA": 0
+        },
+        "F_BUILDING_20M": {
+          "PHONE_LOW": 16,
+          "DESKTOP_HIGH": 18,
+          "TABLET_HIGH": 16,
+          "IGPU_HIGH": 16,
+          "DESKTOP_ULTRA": 18
+        },
+        "F_ART_OBS": "NONE"
+      }
+    },
+    {
+      "parent_id": "RB_-240_0",
+      "segment_id": "RB_-240_0_S0",
+      "family": "roundabouts",
+      "length_xz_mm": 138175,
+      "district": "CROSSES[DOWNTOWN_CBD,VICE_CIRCLE]",
+      "district_kind": "CROSSES",
+      "status": "DEFERRED",
+      "blocked_reasons": [],
+      "label": "R-B2_INVESTIGATION",
+      "would_be_label": "R-B2_INVESTIGATION",
+      "flags": {
+        "F_GRADE_MAX_PCT": 0.0,
+        "F_JUNCTIONS": {
+          "count": 4,
+          "ids": [
+            "JCT_AVE_-240__RB_-240_0_0",
+            "JCT_AVE_-240__RB_-240_0_1",
+            "JCT_CRS_0__RB_-240_0_0",
+            "JCT_CRS_0__RB_-240_0_1"
+          ]
+        },
+        "F_GSEP": 0,
+        "F_PROFILE_CHANGE": true,
+        "F_SUPPORT": "GROUND",
+        "F_COLLIDER_OVERLAP_PER_100M": {
+          "PHONE_LOW": 2.8949,
+          "DESKTOP_HIGH": 2.8949,
+          "TABLET_HIGH": 2.8949,
+          "IGPU_HIGH": 2.8949,
+          "DESKTOP_ULTRA": 2.8949
+        },
+        "F_BUILDING_DIRECT_OVERLAP": {
+          "PHONE_LOW": 0,
+          "DESKTOP_HIGH": 0,
+          "TABLET_HIGH": 0,
+          "IGPU_HIGH": 0,
+          "DESKTOP_ULTRA": 0
+        },
+        "F_BUILDING_20M": {
+          "PHONE_LOW": 12,
+          "DESKTOP_HIGH": 12,
+          "TABLET_HIGH": 12,
+          "IGPU_HIGH": 12,
+          "DESKTOP_ULTRA": 12
+        },
+        "F_ART_OBS": "NONE"
+      }
+    },
+    {
+      "parent_id": "TRD_0_HILL_ROAD",
+      "segment_id": "TRD_0_HILL_ROAD_S0",
+      "family": "hill_road",
+      "length_xz_mm": 1367639,
+      "district": "MOUNT_CHILIAD",
+      "district_kind": "SINGLE_DISTRICT",
+      "status": "OPEN",
+      "blocked_reasons": [],
+      "label": "R-B3_INVESTIGATION",
+      "would_be_label": null,
+      "flags": {
+        "F_GRADE_MAX_PCT": 16.0,
+        "F_JUNCTIONS": {
+          "count": 0,
+          "ids": []
+        },
+        "F_GSEP": 0,
+        "F_PROFILE_CHANGE": false,
+        "F_SUPPORT": "TERRAIN",
+        "F_COLLIDER_OVERLAP_PER_100M": {
+          "PHONE_LOW": 0.2925,
+          "DESKTOP_HIGH": 0.2925,
+          "TABLET_HIGH": 0.2925,
+          "IGPU_HIGH": 0.2925,
+          "DESKTOP_ULTRA": 0.2925
+        },
+        "F_BUILDING_DIRECT_OVERLAP": {
+          "PHONE_LOW": 0,
+          "DESKTOP_HIGH": 0,
+          "TABLET_HIGH": 0,
+          "IGPU_HIGH": 0,
+          "DESKTOP_ULTRA": 0
+        },
+        "F_BUILDING_20M": {
+          "PHONE_LOW": 0,
+          "DESKTOP_HIGH": 0,
+          "TABLET_HIGH": 0,
+          "IGPU_HIGH": 0,
+          "DESKTOP_ULTRA": 0
+        },
+        "F_ART_OBS": "NONE"
+      }
+    },
+    {
+      "parent_id": "TRD_1_SUBURB_MAIN",
+      "segment_id": "TRD_1_SUBURB_MAIN_S0",
+      "family": "suburb_roads",
+      "length_xz_mm": 767574,
+      "district": "CROSSES[STUNT_AIRPORT,SUBURBS]",
+      "district_kind": "CROSSES",
+      "status": "DEFERRED",
+      "blocked_reasons": [],
+      "label": "R-B3_INVESTIGATION",
+      "would_be_label": "R-B3_INVESTIGATION",
+      "flags": {
+        "F_GRADE_MAX_PCT": 9.0,
+        "F_JUNCTIONS": {
+          "count": 1,
+          "ids": [
+            "JCT_TRD_1_SUBURB_MAIN__TRD_3_HILLCREST_LOOP_0"
+          ]
+        },
+        "F_GSEP": 0,
+        "F_PROFILE_CHANGE": false,
+        "F_SUPPORT": "TERRAIN",
+        "F_COLLIDER_OVERLAP_PER_100M": {
+          "PHONE_LOW": 0.2606,
+          "DESKTOP_HIGH": 0.2606,
+          "TABLET_HIGH": 0.2606,
+          "IGPU_HIGH": 0.2606,
+          "DESKTOP_ULTRA": 0.2606
+        },
+        "F_BUILDING_DIRECT_OVERLAP": {
+          "PHONE_LOW": 0,
+          "DESKTOP_HIGH": 0,
+          "TABLET_HIGH": 0,
+          "IGPU_HIGH": 0,
+          "DESKTOP_ULTRA": 0
+        },
+        "F_BUILDING_20M": {
+          "PHONE_LOW": 0,
+          "DESKTOP_HIGH": 0,
+          "TABLET_HIGH": 0,
+          "IGPU_HIGH": 0,
+          "DESKTOP_ULTRA": 0
+        },
+        "F_ART_OBS": "NONE"
+      }
+    },
+    {
+      "parent_id": "TRD_2_MAPLE_AVE",
+      "segment_id": "TRD_2_MAPLE_AVE_S0",
+      "family": "suburb_roads",
+      "length_xz_mm": 569262,
+      "district": "CROSSES[OLD_TOWN,SUBURBS]",
+      "district_kind": "CROSSES",
+      "status": "DEFERRED",
+      "blocked_reasons": [],
+      "label": "R-B3_INVESTIGATION",
+      "would_be_label": "R-B3_INVESTIGATION",
+      "flags": {
+        "F_GRADE_MAX_PCT": 9.0,
+        "F_JUNCTIONS": {
+          "count": 0,
+          "ids": []
+        },
+        "F_GSEP": 0,
+        "F_PROFILE_CHANGE": false,
+        "F_SUPPORT": "TERRAIN",
+        "F_COLLIDER_OVERLAP_PER_100M": {
+          "PHONE_LOW": 0.3513,
+          "DESKTOP_HIGH": 0.3513,
+          "TABLET_HIGH": 0.3513,
+          "IGPU_HIGH": 0.3513,
+          "DESKTOP_ULTRA": 0.3513
+        },
+        "F_BUILDING_DIRECT_OVERLAP": {
+          "PHONE_LOW": 0,
+          "DESKTOP_HIGH": 0,
+          "TABLET_HIGH": 0,
+          "IGPU_HIGH": 0,
+          "DESKTOP_ULTRA": 0
+        },
+        "F_BUILDING_20M": {
+          "PHONE_LOW": 0,
+          "DESKTOP_HIGH": 0,
+          "TABLET_HIGH": 0,
+          "IGPU_HIGH": 0,
+          "DESKTOP_ULTRA": 0
+        },
+        "F_ART_OBS": "NONE"
+      }
+    },
+    {
+      "parent_id": "TRD_3_HILLCREST_LOOP",
+      "segment_id": "TRD_3_HILLCREST_LOOP_S0",
+      "family": "suburb_roads",
+      "length_xz_mm": 755470,
+      "district": "SUBURBS",
+      "district_kind": "SINGLE_DISTRICT",
+      "status": "OPEN",
+      "blocked_reasons": [],
+      "label": "R-B3_INVESTIGATION",
+      "would_be_label": null,
+      "flags": {
+        "F_GRADE_MAX_PCT": 8.4765,
+        "F_JUNCTIONS": {
+          "count": 1,
+          "ids": [
+            "JCT_TRD_1_SUBURB_MAIN__TRD_3_HILLCREST_LOOP_0"
+          ]
+        },
+        "F_GSEP": 0,
+        "F_PROFILE_CHANGE": false,
+        "F_SUPPORT": "TERRAIN",
+        "F_COLLIDER_OVERLAP_PER_100M": {
+          "PHONE_LOW": 0.1324,
+          "DESKTOP_HIGH": 0.1324,
+          "TABLET_HIGH": 0.1324,
+          "IGPU_HIGH": 0.1324,
+          "DESKTOP_ULTRA": 0.1324
+        },
+        "F_BUILDING_DIRECT_OVERLAP": {
+          "PHONE_LOW": 0,
+          "DESKTOP_HIGH": 0,
+          "TABLET_HIGH": 0,
+          "IGPU_HIGH": 0,
+          "DESKTOP_ULTRA": 0
+        },
+        "F_BUILDING_20M": {
+          "PHONE_LOW": 0,
+          "DESKTOP_HIGH": 0,
+          "TABLET_HIGH": 0,
+          "IGPU_HIGH": 0,
+          "DESKTOP_ULTRA": 0
+        },
+        "F_ART_OBS": "NONE"
+      }
+    },
+    {
+      "parent_id": "TRD_4_VALLEY_LOOP",
+      "segment_id": "TRD_4_VALLEY_LOOP_S0",
+      "family": "suburb_roads",
+      "length_xz_mm": 836866,
+      "district": "SUBURBS",
+      "district_kind": "SINGLE_DISTRICT",
+      "status": "OPEN",
+      "blocked_reasons": [],
+      "label": "R-B3_INVESTIGATION",
+      "would_be_label": null,
+      "flags": {
+        "F_GRADE_MAX_PCT": 9.0,
+        "F_JUNCTIONS": {
+          "count": 0,
+          "ids": []
+        },
+        "F_GSEP": 0,
+        "F_PROFILE_CHANGE": false,
+        "F_SUPPORT": "TERRAIN",
+        "F_COLLIDER_OVERLAP_PER_100M": {
+          "PHONE_LOW": 0.1195,
+          "DESKTOP_HIGH": 0.1195,
+          "TABLET_HIGH": 0.1195,
+          "IGPU_HIGH": 0.1195,
+          "DESKTOP_ULTRA": 0.1195
+        },
+        "F_BUILDING_DIRECT_OVERLAP": {
+          "PHONE_LOW": 0,
+          "DESKTOP_HIGH": 0,
+          "TABLET_HIGH": 0,
+          "IGPU_HIGH": 0,
+          "DESKTOP_ULTRA": 0
+        },
+        "F_BUILDING_20M": {
+          "PHONE_LOW": 0,
+          "DESKTOP_HIGH": 0,
+          "TABLET_HIGH": 0,
+          "IGPU_HIGH": 0,
+          "DESKTOP_ULTRA": 0
+        },
+        "F_ART_OBS": "NONE"
+      }
+    },
+    {
+      "parent_id": "TRD_5_CHILIAD_LINK_A",
+      "segment_id": "TRD_5_CHILIAD_LINK_A_S0",
+      "family": "terrain_links",
+      "length_xz_mm": 78029,
+      "district": "CROSSES[MOUNT_CHILIAD,UNKNOWN]",
+      "district_kind": "CROSSES",
+      "status": "DEFERRED",
+      "blocked_reasons": [],
+      "label": "R-B2_INVESTIGATION",
+      "would_be_label": "R-B2_INVESTIGATION",
+      "flags": {
+        "F_GRADE_MAX_PCT": 0.0,
+        "F_JUNCTIONS": {
+          "count": 1,
+          "ids": [
+            "JCT_AVE_-420__TRD_5_CHILIAD_LINK_A_0"
+          ]
+        },
+        "F_GSEP": 0,
+        "F_PROFILE_CHANGE": true,
+        "F_SUPPORT": "TERRAIN",
+        "F_COLLIDER_OVERLAP_PER_100M": {
+          "PHONE_LOW": 2.5631,
+          "DESKTOP_HIGH": 2.5631,
+          "TABLET_HIGH": 2.5631,
+          "IGPU_HIGH": 2.5631,
+          "DESKTOP_ULTRA": 2.5631
+        },
+        "F_BUILDING_DIRECT_OVERLAP": {
+          "PHONE_LOW": 0,
+          "DESKTOP_HIGH": 0,
+          "TABLET_HIGH": 0,
+          "IGPU_HIGH": 0,
+          "DESKTOP_ULTRA": 0
+        },
+        "F_BUILDING_20M": {
+          "PHONE_LOW": 0,
+          "DESKTOP_HIGH": 0,
+          "TABLET_HIGH": 0,
+          "IGPU_HIGH": 0,
+          "DESKTOP_ULTRA": 0
+        },
+        "F_ART_OBS": "NONE"
+      }
+    },
+    {
+      "parent_id": "TRD_6_CHILIAD_LINK_B",
+      "segment_id": "TRD_6_CHILIAD_LINK_B_S0",
+      "family": "terrain_links",
+      "length_xz_mm": 102022,
+      "district": "CROSSES[MOUNT_CHILIAD,UNKNOWN]",
+      "district_kind": "CROSSES",
+      "status": "DEFERRED",
+      "blocked_reasons": [],
+      "label": "R-B3_INVESTIGATION",
+      "would_be_label": "R-B3_INVESTIGATION",
+      "flags": {
+        "F_GRADE_MAX_PCT": 9.0,
+        "F_JUNCTIONS": {
+          "count": 1,
+          "ids": [
+            "JCT_AVE_-600__TRD_6_CHILIAD_LINK_B_0"
+          ]
+        },
+        "F_GSEP": 0,
+        "F_PROFILE_CHANGE": true,
+        "F_SUPPORT": "TERRAIN",
+        "F_COLLIDER_OVERLAP_PER_100M": {
+          "PHONE_LOW": 1.9604,
+          "DESKTOP_HIGH": 1.9604,
+          "TABLET_HIGH": 1.9604,
+          "IGPU_HIGH": 1.9604,
+          "DESKTOP_ULTRA": 1.9604
+        },
+        "F_BUILDING_DIRECT_OVERLAP": {
+          "PHONE_LOW": 0,
+          "DESKTOP_HIGH": 0,
+          "TABLET_HIGH": 0,
+          "IGPU_HIGH": 0,
+          "DESKTOP_ULTRA": 0
+        },
+        "F_BUILDING_20M": {
+          "PHONE_LOW": 0,
+          "DESKTOP_HIGH": 0,
+          "TABLET_HIGH": 0,
+          "IGPU_HIGH": 0,
+          "DESKTOP_ULTRA": 0
+        },
+        "F_ART_OBS": "NONE"
+      }
+    },
+    {
+      "parent_id": "ELEV_RING",
+      "segment_id": "ELEV_RING_S0",
+      "family": "elevated_ring",
+      "length_xz_mm": 3017492,
+      "district": "CROSSES[DOWNTOWN_CBD,OCEAN_DRIVE,OLD_TOWN,STUNT_AIRPORT,UNKNOWN]",
+      "district_kind": "CROSSES",
+      "status": "DEFERRED",
+      "blocked_reasons": [],
+      "label": "R-B2_INVESTIGATION",
+      "would_be_label": "R-B2_INVESTIGATION",
+      "flags": {
+        "F_GRADE_MAX_PCT": 0.0,
+        "F_JUNCTIONS": {
+          "count": 0,
+          "ids": []
+        },
+        "F_GSEP": 40,
+        "F_PROFILE_CHANGE": false,
+        "F_SUPPORT": "ELEVATED",
+        "F_COLLIDER_OVERLAP_PER_100M": {
+          "PHONE_LOW": 46.3961,
+          "DESKTOP_HIGH": 46.3961,
+          "TABLET_HIGH": 46.3961,
+          "IGPU_HIGH": 46.3961,
+          "DESKTOP_ULTRA": 46.3961
+        },
+        "F_BUILDING_DIRECT_OVERLAP": {
+          "PHONE_LOW": 0,
+          "DESKTOP_HIGH": 0,
+          "TABLET_HIGH": 0,
+          "IGPU_HIGH": 0,
+          "DESKTOP_ULTRA": 0
+        },
+        "F_BUILDING_20M": {
+          "PHONE_LOW": 131,
+          "DESKTOP_HIGH": 115,
+          "TABLET_HIGH": 131,
+          "IGPU_HIGH": 131,
+          "DESKTOP_ULTRA": 115
+        },
+        "F_ART_OBS": "NONE"
+      }
+    },
+    {
+      "parent_id": "ELEV_SPUR_00_NORTH_OFF_POS",
+      "segment_id": "ELEV_SPUR_00_NORTH_OFF_POS_S0",
+      "family": "elevated_spurs",
+      "length_xz_mm": 211223,
+      "district": "DOWNTOWN_CBD",
+      "district_kind": "SINGLE_DISTRICT",
+      "status": "OPEN",
+      "blocked_reasons": [],
+      "label": "R-B3_INVESTIGATION",
+      "would_be_label": null,
+      "flags": {
+        "F_GRADE_MAX_PCT": 9.2133,
+        "F_JUNCTIONS": {
+          "count": 0,
+          "ids": []
+        },
+        "F_GSEP": 3,
+        "F_PROFILE_CHANGE": false,
+        "F_SUPPORT": "ELEVATED_RAMP",
+        "F_COLLIDER_OVERLAP_PER_100M": {
+          "PHONE_LOW": 54.9183,
+          "DESKTOP_HIGH": 54.9183,
+          "TABLET_HIGH": 54.9183,
+          "IGPU_HIGH": 54.9183,
+          "DESKTOP_ULTRA": 54.9183
+        },
+        "F_BUILDING_DIRECT_OVERLAP": {
+          "PHONE_LOW": 0,
+          "DESKTOP_HIGH": 0,
+          "TABLET_HIGH": 0,
+          "IGPU_HIGH": 0,
+          "DESKTOP_ULTRA": 0
+        },
+        "F_BUILDING_20M": {
+          "PHONE_LOW": 9,
+          "DESKTOP_HIGH": 7,
+          "TABLET_HIGH": 9,
+          "IGPU_HIGH": 9,
+          "DESKTOP_ULTRA": 7
+        },
+        "F_ART_OBS": "NONE"
+      }
+    },
+    {
+      "parent_id": "ELEV_SPUR_01_NORTH_ON_POS",
+      "segment_id": "ELEV_SPUR_01_NORTH_ON_POS_S0",
+      "family": "elevated_spurs",
+      "length_xz_mm": 211223,
+      "district": "CROSSES[STUNT_AIRPORT,UNKNOWN]",
+      "district_kind": "CROSSES",
+      "status": "DEFERRED",
+      "blocked_reasons": [],
+      "label": "R-B3_INVESTIGATION",
+      "would_be_label": "R-B3_INVESTIGATION",
+      "flags": {
+        "F_GRADE_MAX_PCT": 9.2133,
+        "F_JUNCTIONS": {
+          "count": 0,
+          "ids": []
+        },
+        "F_GSEP": 1,
+        "F_PROFILE_CHANGE": false,
+        "F_SUPPORT": "ELEVATED_RAMP",
+        "F_COLLIDER_OVERLAP_PER_100M": {
+          "PHONE_LOW": 55.8651,
+          "DESKTOP_HIGH": 55.8651,
+          "TABLET_HIGH": 55.8651,
+          "IGPU_HIGH": 55.8651,
+          "DESKTOP_ULTRA": 55.8651
+        },
+        "F_BUILDING_DIRECT_OVERLAP": {
+          "PHONE_LOW": 0,
+          "DESKTOP_HIGH": 0,
+          "TABLET_HIGH": 0,
+          "IGPU_HIGH": 0,
+          "DESKTOP_ULTRA": 0
+        },
+        "F_BUILDING_20M": {
+          "PHONE_LOW": 11,
+          "DESKTOP_HIGH": 7,
+          "TABLET_HIGH": 11,
+          "IGPU_HIGH": 11,
+          "DESKTOP_ULTRA": 7
+        },
+        "F_ART_OBS": "NONE"
+      }
+    },
+    {
+      "parent_id": "ELEV_SPUR_02_NORTH_OFF_NEG",
+      "segment_id": "ELEV_SPUR_02_NORTH_OFF_NEG_S0",
+      "family": "elevated_spurs",
+      "length_xz_mm": 211223,
+      "district": "CROSSES[STUNT_AIRPORT,UNKNOWN]",
+      "district_kind": "CROSSES",
+      "status": "DEFERRED",
+      "blocked_reasons": [],
+      "label": "R-B3_INVESTIGATION",
+      "would_be_label": "R-B3_INVESTIGATION",
+      "flags": {
+        "F_GRADE_MAX_PCT": 9.2133,
+        "F_JUNCTIONS": {
+          "count": 0,
+          "ids": []
+        },
+        "F_GSEP": 1,
+        "F_PROFILE_CHANGE": false,
+        "F_SUPPORT": "ELEVATED_RAMP",
+        "F_COLLIDER_OVERLAP_PER_100M": {
+          "PHONE_LOW": 55.8651,
+          "DESKTOP_HIGH": 55.8651,
+          "TABLET_HIGH": 55.8651,
+          "IGPU_HIGH": 55.8651,
+          "DESKTOP_ULTRA": 55.8651
+        },
+        "F_BUILDING_DIRECT_OVERLAP": {
+          "PHONE_LOW": 0,
+          "DESKTOP_HIGH": 0,
+          "TABLET_HIGH": 0,
+          "IGPU_HIGH": 0,
+          "DESKTOP_ULTRA": 0
+        },
+        "F_BUILDING_20M": {
+          "PHONE_LOW": 1,
+          "DESKTOP_HIGH": 0,
+          "TABLET_HIGH": 1,
+          "IGPU_HIGH": 1,
+          "DESKTOP_ULTRA": 0
+        },
+        "F_ART_OBS": "NONE"
+      }
+    },
+    {
+      "parent_id": "ELEV_SPUR_03_NORTH_ON_NEG",
+      "segment_id": "ELEV_SPUR_03_NORTH_ON_NEG_S0",
+      "family": "elevated_spurs",
+      "length_xz_mm": 211223,
+      "district": "DOWNTOWN_CBD",
+      "district_kind": "SINGLE_DISTRICT",
+      "status": "OPEN",
+      "blocked_reasons": [],
+      "label": "R-B3_INVESTIGATION",
+      "would_be_label": null,
+      "flags": {
+        "F_GRADE_MAX_PCT": 9.2133,
+        "F_JUNCTIONS": {
+          "count": 0,
+          "ids": []
+        },
+        "F_GSEP": 3,
+        "F_PROFILE_CHANGE": false,
+        "F_SUPPORT": "ELEVATED_RAMP",
+        "F_COLLIDER_OVERLAP_PER_100M": {
+          "PHONE_LOW": 54.4448,
+          "DESKTOP_HIGH": 54.4448,
+          "TABLET_HIGH": 54.4448,
+          "IGPU_HIGH": 54.4448,
+          "DESKTOP_ULTRA": 54.4448
+        },
+        "F_BUILDING_DIRECT_OVERLAP": {
+          "PHONE_LOW": 0,
+          "DESKTOP_HIGH": 0,
+          "TABLET_HIGH": 0,
+          "IGPU_HIGH": 0,
+          "DESKTOP_ULTRA": 0
+        },
+        "F_BUILDING_20M": {
+          "PHONE_LOW": 7,
+          "DESKTOP_HIGH": 7,
+          "TABLET_HIGH": 7,
+          "IGPU_HIGH": 7,
+          "DESKTOP_ULTRA": 7
+        },
+        "F_ART_OBS": "NONE"
+      }
+    },
+    {
+      "parent_id": "ELEV_SPUR_04_WEST_OFF_POS",
+      "segment_id": "ELEV_SPUR_04_WEST_OFF_POS_S0",
+      "family": "elevated_spurs",
+      "length_xz_mm": 211223,
+      "district": "STUNT_AIRPORT",
+      "district_kind": "SINGLE_DISTRICT",
+      "status": "OPEN",
+      "blocked_reasons": [],
+      "label": "R-B3_INVESTIGATION",
+      "would_be_label": null,
+      "flags": {
+        "F_GRADE_MAX_PCT": 9.2133,
+        "F_JUNCTIONS": {
+          "count": 0,
+          "ids": []
+        },
+        "F_GSEP": 2,
+        "F_PROFILE_CHANGE": false,
+        "F_SUPPORT": "ELEVATED_RAMP",
+        "F_COLLIDER_OVERLAP_PER_100M": {
+          "PHONE_LOW": 53.498,
+          "DESKTOP_HIGH": 53.498,
+          "TABLET_HIGH": 53.498,
+          "IGPU_HIGH": 53.498,
+          "DESKTOP_ULTRA": 53.498
+        },
+        "F_BUILDING_DIRECT_OVERLAP": {
+          "PHONE_LOW": 0,
+          "DESKTOP_HIGH": 0,
+          "TABLET_HIGH": 0,
+          "IGPU_HIGH": 0,
+          "DESKTOP_ULTRA": 0
+        },
+        "F_BUILDING_20M": {
+          "PHONE_LOW": 0,
+          "DESKTOP_HIGH": 0,
+          "TABLET_HIGH": 0,
+          "IGPU_HIGH": 0,
+          "DESKTOP_ULTRA": 0
+        },
+        "F_ART_OBS": "NONE"
+      }
+    },
+    {
+      "parent_id": "ELEV_SPUR_05_WEST_ON_POS",
+      "segment_id": "ELEV_SPUR_05_WEST_ON_POS_S0",
+      "family": "elevated_spurs",
+      "length_xz_mm": 211223,
+      "district": "CROSSES[STUNT_AIRPORT,UNKNOWN]",
+      "district_kind": "CROSSES",
+      "status": "DEFERRED",
+      "blocked_reasons": [],
+      "label": "R-B3_INVESTIGATION",
+      "would_be_label": "R-B3_INVESTIGATION",
+      "flags": {
+        "F_GRADE_MAX_PCT": 9.2133,
+        "F_JUNCTIONS": {
+          "count": 0,
+          "ids": []
+        },
+        "F_GSEP": 2,
+        "F_PROFILE_CHANGE": false,
+        "F_SUPPORT": "ELEVATED_RAMP",
+        "F_COLLIDER_OVERLAP_PER_100M": {
+          "PHONE_LOW": 53.0245,
+          "DESKTOP_HIGH": 53.0245,
+          "TABLET_HIGH": 53.0245,
+          "IGPU_HIGH": 53.0245,
+          "DESKTOP_ULTRA": 53.0245
+        },
+        "F_BUILDING_DIRECT_OVERLAP": {
+          "PHONE_LOW": 0,
+          "DESKTOP_HIGH": 0,
+          "TABLET_HIGH": 0,
+          "IGPU_HIGH": 0,
+          "DESKTOP_ULTRA": 0
+        },
+        "F_BUILDING_20M": {
+          "PHONE_LOW": 11,
+          "DESKTOP_HIGH": 11,
+          "TABLET_HIGH": 11,
+          "IGPU_HIGH": 11,
+          "DESKTOP_ULTRA": 11
+        },
+        "F_ART_OBS": "NONE"
+      }
+    },
+    {
+      "parent_id": "ELEV_SPUR_06_WEST_OFF_NEG",
+      "segment_id": "ELEV_SPUR_06_WEST_OFF_NEG_S0",
+      "family": "elevated_spurs",
+      "length_xz_mm": 211223,
+      "district": "CROSSES[STUNT_AIRPORT,UNKNOWN]",
+      "district_kind": "CROSSES",
+      "status": "DEFERRED",
+      "blocked_reasons": [],
+      "label": "R-B3_INVESTIGATION",
+      "would_be_label": "R-B3_INVESTIGATION",
+      "flags": {
+        "F_GRADE_MAX_PCT": 9.2133,
+        "F_JUNCTIONS": {
+          "count": 0,
+          "ids": []
+        },
+        "F_GSEP": 2,
+        "F_PROFILE_CHANGE": false,
+        "F_SUPPORT": "ELEVATED_RAMP",
+        "F_COLLIDER_OVERLAP_PER_100M": {
+          "PHONE_LOW": 53.0245,
+          "DESKTOP_HIGH": 53.0245,
+          "TABLET_HIGH": 53.0245,
+          "IGPU_HIGH": 53.0245,
+          "DESKTOP_ULTRA": 53.0245
+        },
+        "F_BUILDING_DIRECT_OVERLAP": {
+          "PHONE_LOW": 0,
+          "DESKTOP_HIGH": 0,
+          "TABLET_HIGH": 0,
+          "IGPU_HIGH": 0,
+          "DESKTOP_ULTRA": 0
+        },
+        "F_BUILDING_20M": {
+          "PHONE_LOW": 0,
+          "DESKTOP_HIGH": 0,
+          "TABLET_HIGH": 0,
+          "IGPU_HIGH": 0,
+          "DESKTOP_ULTRA": 0
+        },
+        "F_ART_OBS": "NONE"
+      }
+    },
+    {
+      "parent_id": "ELEV_SPUR_07_WEST_ON_NEG",
+      "segment_id": "ELEV_SPUR_07_WEST_ON_NEG_S0",
+      "family": "elevated_spurs",
+      "length_xz_mm": 211223,
+      "district": "STUNT_AIRPORT",
+      "district_kind": "SINGLE_DISTRICT",
+      "status": "OPEN",
+      "blocked_reasons": [],
+      "label": "R-B3_INVESTIGATION",
+      "would_be_label": null,
+      "flags": {
+        "F_GRADE_MAX_PCT": 9.2133,
+        "F_JUNCTIONS": {
+          "count": 0,
+          "ids": []
+        },
+        "F_GSEP": 2,
+        "F_PROFILE_CHANGE": false,
+        "F_SUPPORT": "ELEVATED_RAMP",
+        "F_COLLIDER_OVERLAP_PER_100M": {
+          "PHONE_LOW": 53.498,
+          "DESKTOP_HIGH": 53.498,
+          "TABLET_HIGH": 53.498,
+          "IGPU_HIGH": 53.498,
+          "DESKTOP_ULTRA": 53.498
+        },
+        "F_BUILDING_DIRECT_OVERLAP": {
+          "PHONE_LOW": 0,
+          "DESKTOP_HIGH": 0,
+          "TABLET_HIGH": 0,
+          "IGPU_HIGH": 0,
+          "DESKTOP_ULTRA": 0
+        },
+        "F_BUILDING_20M": {
+          "PHONE_LOW": 0,
+          "DESKTOP_HIGH": 0,
+          "TABLET_HIGH": 0,
+          "IGPU_HIGH": 0,
+          "DESKTOP_ULTRA": 0
+        },
+        "F_ART_OBS": "NONE"
+      }
+    },
+    {
+      "parent_id": "ELEV_SPUR_08_SOUTH_OFF_POS",
+      "segment_id": "ELEV_SPUR_08_SOUTH_OFF_POS_S0",
+      "family": "elevated_spurs",
+      "length_xz_mm": 211223,
+      "district": "OLD_TOWN",
+      "district_kind": "SINGLE_DISTRICT",
+      "status": "OPEN",
+      "blocked_reasons": [],
+      "label": "R-B3_INVESTIGATION",
+      "would_be_label": null,
+      "flags": {
+        "F_GRADE_MAX_PCT": 9.2133,
+        "F_JUNCTIONS": {
+          "count": 0,
+          "ids": []
+        },
+        "F_GSEP": 2,
+        "F_PROFILE_CHANGE": false,
+        "F_SUPPORT": "ELEVATED_RAMP",
+        "F_COLLIDER_OVERLAP_PER_100M": {
+          "PHONE_LOW": 54.9183,
+          "DESKTOP_HIGH": 54.9183,
+          "TABLET_HIGH": 54.9183,
+          "IGPU_HIGH": 54.9183,
+          "DESKTOP_ULTRA": 54.9183
+        },
+        "F_BUILDING_DIRECT_OVERLAP": {
+          "PHONE_LOW": 0,
+          "DESKTOP_HIGH": 0,
+          "TABLET_HIGH": 0,
+          "IGPU_HIGH": 0,
+          "DESKTOP_ULTRA": 0
+        },
+        "F_BUILDING_20M": {
+          "PHONE_LOW": 13,
+          "DESKTOP_HIGH": 11,
+          "TABLET_HIGH": 13,
+          "IGPU_HIGH": 13,
+          "DESKTOP_ULTRA": 11
+        },
+        "F_ART_OBS": "NONE"
+      }
+    },
+    {
+      "parent_id": "ELEV_SPUR_09_SOUTH_ON_POS",
+      "segment_id": "ELEV_SPUR_09_SOUTH_ON_POS_S0",
+      "family": "elevated_spurs",
+      "length_xz_mm": 211223,
+      "district": "OLD_TOWN",
+      "district_kind": "SINGLE_DISTRICT",
+      "status": "OPEN",
+      "blocked_reasons": [],
+      "label": "R-B3_INVESTIGATION",
+      "would_be_label": null,
+      "flags": {
+        "F_GRADE_MAX_PCT": 9.2133,
+        "F_JUNCTIONS": {
+          "count": 0,
+          "ids": []
+        },
+        "F_GSEP": 2,
+        "F_PROFILE_CHANGE": false,
+        "F_SUPPORT": "ELEVATED_RAMP",
+        "F_COLLIDER_OVERLAP_PER_100M": {
+          "PHONE_LOW": 54.4448,
+          "DESKTOP_HIGH": 54.4448,
+          "TABLET_HIGH": 54.4448,
+          "IGPU_HIGH": 54.4448,
+          "DESKTOP_ULTRA": 54.4448
+        },
+        "F_BUILDING_DIRECT_OVERLAP": {
+          "PHONE_LOW": 0,
+          "DESKTOP_HIGH": 0,
+          "TABLET_HIGH": 0,
+          "IGPU_HIGH": 0,
+          "DESKTOP_ULTRA": 0
+        },
+        "F_BUILDING_20M": {
+          "PHONE_LOW": 12,
+          "DESKTOP_HIGH": 7,
+          "TABLET_HIGH": 12,
+          "IGPU_HIGH": 12,
+          "DESKTOP_ULTRA": 7
+        },
+        "F_ART_OBS": "NONE"
+      }
+    },
+    {
+      "parent_id": "ELEV_SPUR_10_SOUTH_OFF_NEG",
+      "segment_id": "ELEV_SPUR_10_SOUTH_OFF_NEG_S0",
+      "family": "elevated_spurs",
+      "length_xz_mm": 211223,
+      "district": "OLD_TOWN",
+      "district_kind": "SINGLE_DISTRICT",
+      "status": "OPEN",
+      "blocked_reasons": [],
+      "label": "R-B3_INVESTIGATION",
+      "would_be_label": null,
+      "flags": {
+        "F_GRADE_MAX_PCT": 9.2133,
+        "F_JUNCTIONS": {
+          "count": 0,
+          "ids": []
+        },
+        "F_GSEP": 2,
+        "F_PROFILE_CHANGE": false,
+        "F_SUPPORT": "ELEVATED_RAMP",
+        "F_COLLIDER_OVERLAP_PER_100M": {
+          "PHONE_LOW": 54.9183,
+          "DESKTOP_HIGH": 54.9183,
+          "TABLET_HIGH": 54.9183,
+          "IGPU_HIGH": 54.9183,
+          "DESKTOP_ULTRA": 54.9183
+        },
+        "F_BUILDING_DIRECT_OVERLAP": {
+          "PHONE_LOW": 0,
+          "DESKTOP_HIGH": 0,
+          "TABLET_HIGH": 0,
+          "IGPU_HIGH": 0,
+          "DESKTOP_ULTRA": 0
+        },
+        "F_BUILDING_20M": {
+          "PHONE_LOW": 11,
+          "DESKTOP_HIGH": 7,
+          "TABLET_HIGH": 11,
+          "IGPU_HIGH": 11,
+          "DESKTOP_ULTRA": 7
+        },
+        "F_ART_OBS": "NONE"
+      }
+    },
+    {
+      "parent_id": "ELEV_SPUR_11_SOUTH_ON_NEG",
+      "segment_id": "ELEV_SPUR_11_SOUTH_ON_NEG_S0",
+      "family": "elevated_spurs",
+      "length_xz_mm": 211223,
+      "district": "OLD_TOWN",
+      "district_kind": "SINGLE_DISTRICT",
+      "status": "BLOCKED",
+      "blocked_reasons": [
+        "PROTECTION_OR_PARCEL_OVERLAP:WE01_REGION_B3"
+      ],
+      "label": "UNCLASSIFIED",
+      "would_be_label": "R-B3_INVESTIGATION",
+      "flags": {
+        "F_GRADE_MAX_PCT": 9.2133,
+        "F_JUNCTIONS": {
+          "count": 0,
+          "ids": []
+        },
+        "F_GSEP": 1,
+        "F_PROFILE_CHANGE": false,
+        "F_SUPPORT": "ELEVATED_RAMP",
+        "F_COLLIDER_OVERLAP_PER_100M": {
+          "PHONE_LOW": 55.8651,
+          "DESKTOP_HIGH": 55.8651,
+          "TABLET_HIGH": 55.8651,
+          "IGPU_HIGH": 55.8651,
+          "DESKTOP_ULTRA": 55.8651
+        },
+        "F_BUILDING_DIRECT_OVERLAP": {
+          "PHONE_LOW": 0,
+          "DESKTOP_HIGH": 0,
+          "TABLET_HIGH": 0,
+          "IGPU_HIGH": 0,
+          "DESKTOP_ULTRA": 0
+        },
+        "F_BUILDING_20M": {
+          "PHONE_LOW": 14,
+          "DESKTOP_HIGH": 13,
+          "TABLET_HIGH": 14,
+          "IGPU_HIGH": 14,
+          "DESKTOP_ULTRA": 13
+        },
+        "F_ART_OBS": "NONE"
+      }
+    }
+  ]
+}

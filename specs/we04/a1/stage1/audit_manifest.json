@@ -1,0 +1,176 @@
+{
+  "schema_version": "we04a1-manifest-stage1-1.0",
+  "task": "T-019A1 / WE-04A1 Stage 1",
+  "operator": "Gemini Antigravity Stage 3",
+  "timestamp_utc_metadata_only": "2026-12-04T00:53:05Z",
+  "git_head": "4f61a665bd8fc32cead1fa576bd79547fb51da78",
+  "git_status_porcelain": "",
+  "tracked_files_modified": 0,
+  "index_html_sha256": "d1a2f20abdd60f30f13187911d81e565f3a68d96860ace69b06d14b86a14a082",
+  "sw_js_sha256": "d974281f1d646dac158fd7deab205b624da9fc1dea5b5056177bcb446af24329",
+  "cache_version": "vh-2026-12-02-02",
+  "we01_inputs_manifest_sha256": "5842c8f1d7d6858e4e5378e0b4885e1fa7e75cc2a533447d9215b3253da7c838",
+  "we01_fixture_hashes": {
+    "capacity_inventory.json": "0efa1a1763b64b91ac3ab671b0d8d7360c939c32c26190d4b16e8a2a5246bc1a",
+    "conditional_parcels.json": "51d8eb8e6ac60b7f36bf0ba86895aa069befe331f37d5d54e04ad1de2ded0124",
+    "feasibility.json": "6131fb4a11ab2e43ed9799307158b18b61c2e469e97f85ed78e202dbd69832b4",
+    "internal_streets.json": "adfd26957555bffbb7e5a3d9e216a4a1ecd47c871be35bb63fc8a57611c2274e",
+    "land_inventory.json": "e15e600e10a03a5d2a5f042c6e9171155b5df32f267faa5b24f1a87217838f9a",
+    "map_geometry.json": "c17cc1ce8080627e4744394e5ffefdec7e7b6d516f7eb8fd25c5f2f605e1460e",
+    "parcel_candidates.json": "e27f457a95cbe04d529563f3bc002425e8e818efc7c5571f1b741b0f3722a586",
+    "road_survey.json": "4afd52d2b51273f1e890aeda3c3ade22927124926c12a1e3aa3cefe30f3eeb27"
+  },
+  "browser_build": "Chromium 140.0.7339.16",
+  "scratch_line_counts": {
+    "extract_stage1.py": 739,
+    "validate_stage1.py": 300
+  },
+  "total_scratch_lines": 1039,
+  "evidence_files_excluding_self": [
+    {
+      "path": "commands/01_extract_stage1.log",
+      "bytes": 1690,
+      "sha256": "e75a180f87624e70bf331603ea0890461c54a8232809f6349093363a6a3f49cb"
+    },
+    {
+      "path": "commands/01_extract_stage1_attempt1_timeout.log",
+      "bytes": 2191,
+      "sha256": "7eba0c9ab0e6db8a97cb53dbc63d4ebdec17b8145b3d1aa6f6d250a3082703c4"
+    },
+    {
+      "path": "commands/02_validate_stage1.log",
+      "bytes": 440,
+      "sha256": "cd434b78c749483ca129b12f812645227c9b7e510aad3d0436cf3c885af5da10"
+    },
+    {
+      "path": "coverage_ledger.json",
+      "bytes": 6509,
+      "sha256": "718c604858f53a931346c036a67d6576f3c492c884780f1e177c5e8318711422"
+    },
+    {
+      "path": "known_gaps.md",
+      "bytes": 1271,
+      "sha256": "199ab3b4560a03e946e170c836f4e3dc7b784e1e745e1dfa623c745c530786e0"
+    },
+    {
+      "path": "loads_15_table.json",
+      "bytes": 13592,
+      "sha256": "f8c762a39a0398b45454f14ee243c4f818ea4a7ef8d6fc388660b8edc2b8d650"
+    },
+    {
+      "path": "protection_register.json",
+      "bytes": 5810,
+      "sha256": "17abd9cbc826ce3862b755a29166ce44d1596d7e9931649361f99c612b70cb08"
+    },
+    {
+      "path": "raw_loads/LOAD_DESKTOP_HIGH_r1.json",
+      "bytes": 399989,
+      "sha256": "585a96c33f38a3cef1d6a5734c7d607d01613cdf8f606859d6d87cee847c1b05"
+    },
+    {
+      "path": "raw_loads/LOAD_DESKTOP_HIGH_r2.json",
+      "bytes": 399989,
+      "sha256": "a894957bdb5b6d6661dae23e4b01348d57e0c4027e8470d63b5c6d14e5b2e00d"
+    },
+    {
+      "path": "raw_loads/LOAD_DESKTOP_HIGH_r3.json",
+      "bytes": 399989,
+      "sha256": "0aa0dcff37ac35f0bceb8c969d1de926cc0bbf164ec5d980e7a12040656625f7"
+    },
+    {
+      "path": "raw_loads/LOAD_DESKTOP_MED_r1.json",
+      "bytes": 399985,
+      "sha256": "82a161fab76d6b235005a4ac091550ac1cf96db980f38afcd205ccc653d3bbb2"
+    },
+    {
+      "path": "raw_loads/LOAD_DESKTOP_ULTRA_r1.json",
+      "bytes": 399993,
+      "sha256": "d9a7419b8a23f49263c53056e057ae19e8be75c7abf0559e5a7de80cca856fcd"
+    },
+    {
+      "path": "raw_loads/LOAD_IGPU_HIGH_r1.json",
+      "bytes": 400048,
+      "sha256": "e7d371e4959979f67f5845fe22e4077fd949f84ea945816518c649489f18e2c4"
+    },
+    {
+      "path": "raw_loads/LOAD_IGPU_LOW_r1.json",
+      "bytes": 400044,
+      "sha256": "ef406ded95fc9e7f2e3e753832fbcbdbcdddc07b864e99eea4f69464ab98a297"
+    },
+    {
+      "path": "raw_loads/LOAD_IGPU_MED_r1.json",
+      "bytes": 400044,
+      "sha256": "ff4f2fcefff1c99241aaf80257b812fd5a12cf8b42937de3803d9cfea0514977"
+    },
+    {
+      "path": "raw_loads/LOAD_PHONE_LOW_r1.json",
+      "bytes": 400049,
+      "sha256": "6b43b122a098990718debd1558f309f24ede43f4bd23c70895847a0d4a90c21c"
+    },
+    {
+      "path": "raw_loads/LOAD_PHONE_LOW_r2.json",
+      "bytes": 400049,
+      "sha256": "f0750dade07d0afeb4819099ba752320d2f4e91289f9cd8134d159da46111769"
+    },
+    {
+      "path": "raw_loads/LOAD_PHONE_LOW_r3.json",
+      "bytes": 400049,
+      "sha256": "02db0557cc62e0ec61d8a27237547d76de2ced8f427ad1c75149b9af77f5b4dd"
+    },
+    {
+      "path": "raw_loads/LOAD_PHONE_MED_r1.json",
+      "bytes": 400048,
+      "sha256": "e6691efe78191479502723f5d9f956049aa87191a346c7e70d2b2280006062c3"
+    },
+    {
+      "path": "raw_loads/LOAD_TABLET_HIGH_r1.json",
+      "bytes": 400056,
+      "sha256": "177cc761786756501e3c13037896d35cd17d2b29f1b47baab06547126a47bdf1"
+    },
+    {
+      "path": "raw_loads/LOAD_TABLET_LOW_r1.json",
+      "bytes": 400053,
+      "sha256": "0ee082e2ee355c81969d99d1c1874ec04984be6c64c91b4fcb7a412e9b306032"
+    },
+    {
+      "path": "raw_loads/LOAD_TABLET_MED_r1.json",
+      "bytes": 400052,
+      "sha256": "a692ecaa4f893a19aceb3612deb69bff7099433efd0434a4a54cfd0d095fc4f9"
+    },
+    {
+      "path": "road_inventory.json",
+      "bytes": 520526,
+      "sha256": "932c4c55bb1be80664a1577ddb01e9ac9881a78b084d0ff448dc903905d90e68"
+    },
+    {
+      "path": "scratch_sources/extract_stage1.py",
+      "bytes": 47377,
+      "sha256": "1687c13db924701f0ec7b98001dad4c4db42abf87ebc4713ff73540f2a93abfa"
+    },
+    {
+      "path": "scratch_sources/validate_stage1.py",
+      "bytes": 16699,
+      "sha256": "fb7c4580dc2f22e03de9a4240d9ba0601856876a79c85d9693b24c91df1b5264"
+    },
+    {
+      "path": "screenshots/DESKTOP_HIGH_spawn_clean.png",
+      "bytes": 1266700,
+      "sha256": "3afb15292fe1fd71b1837153b53d3bda28d84c34d44f70f43580df31eefdb90f"
+    },
+    {
+      "path": "screenshots/PHONE_LOW_spawn_clean.png",
+      "bytes": 202432,
+      "sha256": "77e60a1b1bb059f7d7ffc1c9e8bf374a45fe2c341ba13c31bc4b38e248f6c191"
+    },
+    {
+      "path": "validation_report.json",
+      "bytes": 5044,
+      "sha256": "5276e1f032e33dd9ac418b2dc792dc1f131c1cec8ac5e474d2b0f17bab767239"
+    },
+    {
+      "path": "world_restructure_limits.md",
+      "bytes": 2958,
+      "sha256": "230e2fb6480902b1367c4c4d6be3e42a86e973b2acd8ca069c47b4393ab618fa"
+    }
+  ]
+}

@@ -729,4 +729,4 @@ Priority: P1
 Base commit: exact main SHA in Claude's Gemini handoff (after the docs PR merges)
 Spec: `specs/WE-04A1-spec-v1.0.md` + `specs/WE-04-g0-review-v1.0.md` (C1-C15) + `specs/we04/a1/prestart_audit.md`
 Scope: R01-R07, gates A1-01..10, NC-A1-01..10, staged Stage 1/2/3 with Claude checkpoints; evidence under `specs/we04/a1/` by Claude only.
-Status: Registered; A1 not started. Not authorized: A2, road construction, asset import, CACHE, budget promotion.
+Status: ACCEPTED by Martin 2026-12-04 (D-123); Stage 1, Stage 2 Rev 2 and Stage 3 independently verified by Claude with open notes (`specs/we04/a1/claude_verification.md`). Not authorized: A2, road construction, asset import, CACHE, budget promotion.

@@ -1,0 +1,1600 @@
+{
+  "schema_version": "we04a1-district-assignment-1.0",
+  "audit_base": "4f61a665bd8fc32cead1fa576bd79547fb51da78",
+  "sampling_step_m": 10.0,
+  "unbounded_fallback_note": "index.html:9624,10260 uses 'midtown' as an unbounded default fallback; uncovered points are recorded as UNKNOWN rather than guessed.",
+  "sourced_boundaries": [
+    {
+      "id": "MOUNT_CHILIAD",
+      "predicate": "-910 < x < -330 and 310 < z < 810",
+      "source": "index.html:2767,9628,10253"
+    },
+    {
+      "id": "SUBURBS",
+      "predicate": "-1600 < x < -650 and -1020 < z < 270",
+      "source": "index.html:3047,9629,10254"
+    },
+    {
+      "id": "OLD_TOWN",
+      "predicate": "-650 < x < 100 and z < -420",
+      "source": "index.html:9630"
+    },
+    {
+      "id": "DOWNTOWN_CBD",
+      "predicate": "-250 < x < 90 and |z| <= 330",
+      "source": "index.html:9631,10258"
+    },
+    {
+      "id": "VICE_CIRCLE",
+      "predicate": "hypot(x + 240, z) < 40",
+      "source": "index.html:9632"
+    },
+    {
+      "id": "STARLIGHT_MARINA",
+      "predicate": "x > 235 and z > 240",
+      "source": "index.html:9633,10255"
+    },
+    {
+      "id": "SANTA_CRUZ_BOARDWALK",
+      "predicate": "x > 235 and z <= 240",
+      "source": "index.html:9634,10255"
+    },
+    {
+      "id": "OCEAN_DRIVE",
+      "predicate": "80 < x <= 235",
+      "source": "index.html:9635,10256"
+    },
+    {
+      "id": "STUNT_AIRPORT",
+      "predicate": "x < -360 and |z| < 260",
+      "source": "index.html:9636,10259"
+    }
+  ],
+  "summary_by_bucket": {
+    "CROSSES": {
+      "count": 33,
+      "length_xz_mm": 27724756,
+      "roads": [
+        "AVE_-600",
+        "AVE_-420",
+        "AVE_-240",
+        "AVE_-120",
+        "AVE_0",
+        "CRS_-880",
+        "CRS_-720",
+        "CRS_-600",
+        "CRS_-480",
+        "CRS_-360",
+        "CRS_-240",
+        "CRS_-120",
+        "CRS_0",
+        "CRS_120",
+        "CRS_240",
+        "CRS_360",
+        "CRS_480",
+        "CRS_600",
+        "CRS_720",
+        "CRS_880",
+        "RIB_COASTAL_HWY",
+        "RIB_VICE_BROADWAY",
+        "RIB_SUNSET_DIAGONAL",
+        "RB_-240_0",
+        "TRD_1_SUBURB_MAIN",
+        "TRD_2_MAPLE_AVE",
+        "TRD_5_CHILIAD_LINK_A",
+        "TRD_6_CHILIAD_LINK_B",
+        "ELEV_RING",
+        "ELEV_SPUR_01_NORTH_ON_POS",
+        "ELEV_SPUR_02_NORTH_OFF_NEG",
+        "ELEV_SPUR_05_WEST_ON_POS",
+        "ELEV_SPUR_06_WEST_OFF_NEG"
+      ]
+    },
+    "OCEAN_DRIVE": {
+      "count": 1,
+      "length_xz_mm": 1784000,
+      "roads": [
+        "AVE_110"
+      ]
+    },
+    "MOUNT_CHILIAD": {
+      "count": 1,
+      "length_xz_mm": 1367639,
+      "roads": [
+        "TRD_0_HILL_ROAD"
+      ]
+    },
+    "SUBURBS": {
+      "count": 2,
+      "length_xz_mm": 1592336,
+      "roads": [
+        "TRD_3_HILLCREST_LOOP",
+        "TRD_4_VALLEY_LOOP"
+      ]
+    },
+    "DOWNTOWN_CBD": {
+      "count": 2,
+      "length_xz_mm": 422446,
+      "roads": [
+        "ELEV_SPUR_00_NORTH_OFF_POS",
+        "ELEV_SPUR_03_NORTH_ON_NEG"
+      ]
+    },
+    "STUNT_AIRPORT": {
+      "count": 2,
+      "length_xz_mm": 422446,
+      "roads": [
+        "ELEV_SPUR_04_WEST_OFF_POS",
+        "ELEV_SPUR_07_WEST_ON_NEG"
+      ]
+    },
+    "OLD_TOWN": {
+      "count": 4,
+      "length_xz_mm": 844892,
+      "roads": [
+        "ELEV_SPUR_08_SOUTH_OFF_POS",
+        "ELEV_SPUR_09_SOUTH_ON_POS",
+        "ELEV_SPUR_10_SOUTH_OFF_NEG",
+        "ELEV_SPUR_11_SOUTH_ON_NEG"
+      ]
+    }
+  },
+  "total_roads": 45,
+  "total_length_xz_mm": 34158515,
+  "roads": [
+    {
+      "parent_id": "AVE_-600",
+      "segment_id": "AVE_-600_S0",
+      "family": "straight_avenues",
+      "length_xz_mm": 1192000,
+      "assignment": "CROSSES[OLD_TOWN,STUNT_AIRPORT,UNKNOWN]",
+      "assignment_kind": "CROSSES",
+      "districts_touched": [
+        "OLD_TOWN",
+        "STUNT_AIRPORT",
+        "UNKNOWN"
+      ],
+      "station_ranges": [
+        {
+          "district": "OLD_TOWN",
+          "station_start_m": 0.0,
+          "station_end_m": 466.867
+        },
+        {
+          "district": "UNKNOWN",
+          "station_start_m": 476.8,
+          "station_end_m": 625.8
+        },
+        {
+          "district": "STUNT_AIRPORT",
+          "station_start_m": 635.733,
+          "station_end_m": 1142.333
+        },
+        {
+          "district": "UNKNOWN",
+          "station_start_m": 1152.267,
+          "station_end_m": 1192.0
+        }
+      ],
+      "class": "UNVERIFIED",
+      "hud_elevated_zone": null,
+      "we01_overlays": [
+        {
+          "overlay_id": "WE01_B3_INITIAL",
+          "source": "tools/fixtures/we01/e_formal/land_inventory.json:regions[B3].initial_polygon"
+        }
+      ]
+    },
+    {
+      "parent_id": "AVE_-420",
+      "segment_id": "AVE_-420_S0",
+      "family": "straight_avenues",
+      "length_xz_mm": 1192000,
+      "assignment": "CROSSES[OLD_TOWN,STUNT_AIRPORT,UNKNOWN]",
+      "assignment_kind": "CROSSES",
+      "districts_touched": [
+        "OLD_TOWN",
+        "STUNT_AIRPORT",
+        "UNKNOWN"
+      ],
+      "station_ranges": [
+        {
+          "district": "OLD_TOWN",
+          "station_start_m": 0.0,
+          "station_end_m": 466.867
+        },
+        {
+          "district": "UNKNOWN",
+          "station_start_m": 476.8,
+          "station_end_m": 625.8
+        },
+        {
+          "district": "STUNT_AIRPORT",
+          "station_start_m": 635.733,
+          "station_end_m": 1142.333
+        },
+        {
+          "district": "UNKNOWN",
+          "station_start_m": 1152.267,
+          "station_end_m": 1192.0
+        }
+      ],
+      "class": "UNVERIFIED",
+      "hud_elevated_zone": null,
+      "we01_overlays": [
+        {
+          "overlay_id": "WE01_B3_INITIAL",
+          "source": "tools/fixtures/we01/e_formal/land_inventory.json:regions[B3].initial_polygon"
+        }
+      ]
+    },
+    {
+      "parent_id": "AVE_-240",
+      "segment_id": "AVE_-240_S0",
+      "family": "straight_avenues",
+      "length_xz_mm": 1784000,
+      "assignment": "CROSSES[DOWNTOWN_CBD,OLD_TOWN,UNKNOWN]",
+      "assignment_kind": "CROSSES",
+      "districts_touched": [
+        "DOWNTOWN_CBD",
+        "OLD_TOWN",
+        "UNKNOWN"
+      ],
+      "station_ranges": [
+        {
+          "district": "OLD_TOWN",
+          "station_start_m": 0.0,
+          "station_end_m": 468.425
+        },
+        {
+          "district": "UNKNOWN",
+          "station_start_m": 478.391,
+          "station_end_m": 558.123
+        },
+        {
+          "district": "DOWNTOWN_CBD",
+          "station_start_m": 568.089,
+          "station_end_m": 1215.911
+        },
+        {
+          "district": "UNKNOWN",
+          "station_start_m": 1225.877,
+          "station_end_m": 1784.0
+        }
+      ],
+      "class": "UNVERIFIED",
+      "hud_elevated_zone": null,
+      "we01_overlays": []
+    },
+    {
+      "parent_id": "AVE_-120",
+      "segment_id": "AVE_-120_S0",
+      "family": "straight_avenues",
+      "length_xz_mm": 1784000,
+      "assignment": "CROSSES[DOWNTOWN_CBD,OLD_TOWN,UNKNOWN]",
+      "assignment_kind": "CROSSES",
+      "districts_touched": [
+        "DOWNTOWN_CBD",
+        "OLD_TOWN",
+        "UNKNOWN"
+      ],
+      "station_ranges": [
+        {
+          "district": "OLD_TOWN",
+          "station_start_m": 0.0,
+          "station_end_m": 468.425
+        },
+        {
+          "district": "UNKNOWN",
+          "station_start_m": 478.391,
+          "station_end_m": 558.123
+        },
+        {
+          "district": "DOWNTOWN_CBD",
+          "station_start_m": 568.089,
+          "station_end_m": 1215.911
+        },
+        {
+          "district": "UNKNOWN",
+          "station_start_m": 1225.877,
+          "station_end_m": 1784.0
+        }
+      ],
+      "class": "UNVERIFIED",
+      "hud_elevated_zone": null,
+      "we01_overlays": []
+    },
+    {
+      "parent_id": "AVE_0",
+      "segment_id": "AVE_0_S0",
+      "family": "straight_avenues",
+      "length_xz_mm": 1784000,
+      "assignment": "CROSSES[DOWNTOWN_CBD,OLD_TOWN,UNKNOWN]",
+      "assignment_kind": "CROSSES",
+      "districts_touched": [
+        "DOWNTOWN_CBD",
+        "OLD_TOWN",
+        "UNKNOWN"
+      ],
+      "station_ranges": [
+        {
+          "district": "OLD_TOWN",
+          "station_start_m": 0.0,
+          "station_end_m": 468.425
+        },
+        {
+          "district": "UNKNOWN",
+          "station_start_m": 478.391,
+          "station_end_m": 558.123
+        },
+        {
+          "district": "DOWNTOWN_CBD",
+          "station_start_m": 568.089,
+          "station_end_m": 1215.911
+        },
+        {
+          "district": "UNKNOWN",
+          "station_start_m": 1225.877,
+          "station_end_m": 1784.0
+        }
+      ],
+      "class": "UNVERIFIED",
+      "hud_elevated_zone": null,
+      "we01_overlays": []
+    },
+    {
+      "parent_id": "AVE_110",
+      "segment_id": "AVE_110_S0",
+      "family": "straight_avenues",
+      "length_xz_mm": 1784000,
+      "assignment": "OCEAN_DRIVE",
+      "assignment_kind": "SINGLE_DISTRICT",
+      "districts_touched": [
+        "OCEAN_DRIVE"
+      ],
+      "station_ranges": [
+        {
+          "district": "OCEAN_DRIVE",
+          "station_start_m": 0.0,
+          "station_end_m": 1784.0
+        }
+      ],
+      "class": "MEASURED_GEOMETRY",
+      "hud_elevated_zone": null,
+      "we01_overlays": []
+    },
+    {
+      "parent_id": "CRS_-880",
+      "segment_id": "CRS_-880_S0",
+      "family": "straight_cross_streets",
+      "length_xz_mm": 845000,
+      "assignment": "CROSSES[OCEAN_DRIVE,OLD_TOWN]",
+      "assignment_kind": "CROSSES",
+      "districts_touched": [
+        "OCEAN_DRIVE",
+        "OLD_TOWN"
+      ],
+      "station_ranges": [
+        {
+          "district": "OLD_TOWN",
+          "station_start_m": 0.0,
+          "station_end_m": 715.765
+        },
+        {
+          "district": "OCEAN_DRIVE",
+          "station_start_m": 725.706,
+          "station_end_m": 845.0
+        }
+      ],
+      "class": "MEASURED_GEOMETRY",
+      "hud_elevated_zone": null,
+      "we01_overlays": [
+        {
+          "overlay_id": "BEACH_REGION",
+          "source": "tools/fixtures/we01/e_formal/map_geometry.json:beach_regions[0]"
+        }
+      ]
+    },
+    {
+      "parent_id": "CRS_-720",
+      "segment_id": "CRS_-720_S0",
+      "family": "straight_cross_streets",
+      "length_xz_mm": 845000,
+      "assignment": "CROSSES[OCEAN_DRIVE,OLD_TOWN]",
+      "assignment_kind": "CROSSES",
+      "districts_touched": [
+        "OCEAN_DRIVE",
+        "OLD_TOWN"
+      ],
+      "station_ranges": [
+        {
+          "district": "OLD_TOWN",
+          "station_start_m": 0.0,
+          "station_end_m": 715.765
+        },
+        {
+          "district": "OCEAN_DRIVE",
+          "station_start_m": 725.706,
+          "station_end_m": 845.0
+        }
+      ],
+      "class": "MEASURED_GEOMETRY",
+      "hud_elevated_zone": null,
+      "we01_overlays": [
+        {
+          "overlay_id": "BEACH_REGION",
+          "source": "tools/fixtures/we01/e_formal/map_geometry.json:beach_regions[0]"
+        },
+        {
+          "overlay_id": "WE01_B3_INITIAL",
+          "source": "tools/fixtures/we01/e_formal/land_inventory.json:regions[B3].initial_polygon"
+        }
+      ]
+    },
+    {
+      "parent_id": "CRS_-600",
+      "segment_id": "CRS_-600_S0",
+      "family": "straight_cross_streets",
+      "length_xz_mm": 845000,
+      "assignment": "CROSSES[OCEAN_DRIVE,OLD_TOWN]",
+      "assignment_kind": "CROSSES",
+      "districts_touched": [
+        "OCEAN_DRIVE",
+        "OLD_TOWN"
+      ],
+      "station_ranges": [
+        {
+          "district": "OLD_TOWN",
+          "station_start_m": 0.0,
+          "station_end_m": 715.765
+        },
+        {
+          "district": "OCEAN_DRIVE",
+          "station_start_m": 725.706,
+          "station_end_m": 845.0
+        }
+      ],
+      "class": "MEASURED_GEOMETRY",
+      "hud_elevated_zone": null,
+      "we01_overlays": [
+        {
+          "overlay_id": "BEACH_REGION",
+          "source": "tools/fixtures/we01/e_formal/map_geometry.json:beach_regions[0]"
+        }
+      ]
+    },
+    {
+      "parent_id": "CRS_-480",
+      "segment_id": "CRS_-480_S0",
+      "family": "straight_cross_streets",
+      "length_xz_mm": 845000,
+      "assignment": "CROSSES[OCEAN_DRIVE,OLD_TOWN]",
+      "assignment_kind": "CROSSES",
+      "districts_touched": [
+        "OCEAN_DRIVE",
+        "OLD_TOWN"
+      ],
+      "station_ranges": [
+        {
+          "district": "OLD_TOWN",
+          "station_start_m": 0.0,
+          "station_end_m": 715.765
+        },
+        {
+          "district": "OCEAN_DRIVE",
+          "station_start_m": 725.706,
+          "station_end_m": 845.0
+        }
+      ],
+      "class": "MEASURED_GEOMETRY",
+      "hud_elevated_zone": null,
+      "we01_overlays": [
+        {
+          "overlay_id": "BEACH_REGION",
+          "source": "tools/fixtures/we01/e_formal/map_geometry.json:beach_regions[0]"
+        }
+      ]
+    },
+    {
+      "parent_id": "CRS_-360",
+      "segment_id": "CRS_-360_S0",
+      "family": "straight_cross_streets",
+      "length_xz_mm": 845000,
+      "assignment": "CROSSES[OCEAN_DRIVE,UNKNOWN]",
+      "assignment_kind": "CROSSES",
+      "districts_touched": [
+        "OCEAN_DRIVE",
+        "UNKNOWN"
+      ],
+      "station_ranges": [
+        {
+          "district": "UNKNOWN",
+          "station_start_m": 0.0,
+          "station_end_m": 695.882
+        },
+        {
+          "district": "OCEAN_DRIVE",
+          "station_start_m": 705.824,
+          "station_end_m": 845.0
+        }
+      ],
+      "class": "UNVERIFIED",
+      "hud_elevated_zone": null,
+      "we01_overlays": [
+        {
+          "overlay_id": "BEACH_REGION",
+          "source": "tools/fixtures/we01/e_formal/map_geometry.json:beach_regions[0]"
+        }
+      ]
+    },
+    {
+      "parent_id": "CRS_-240",
+      "segment_id": "CRS_-240_S0",
+      "family": "straight_cross_streets",
+      "length_xz_mm": 845000,
+      "assignment": "CROSSES[DOWNTOWN_CBD,OCEAN_DRIVE,STUNT_AIRPORT,UNKNOWN]",
+      "assignment_kind": "CROSSES",
+      "districts_touched": [
+        "DOWNTOWN_CBD",
+        "OCEAN_DRIVE",
+        "STUNT_AIRPORT",
+        "UNKNOWN"
+      ],
+      "station_ranges": [
+        {
+          "district": "STUNT_AIRPORT",
+          "station_start_m": 0.0,
+          "station_end_m": 258.471
+        },
+        {
+          "district": "UNKNOWN",
+          "station_start_m": 268.412,
+          "station_end_m": 367.824
+        },
+        {
+          "district": "DOWNTOWN_CBD",
+          "station_start_m": 377.765,
+          "station_end_m": 705.824
+        },
+        {
+          "district": "OCEAN_DRIVE",
+          "station_start_m": 715.765,
+          "station_end_m": 845.0
+        }
+      ],
+      "class": "UNVERIFIED",
+      "hud_elevated_zone": null,
+      "we01_overlays": [
+        {
+          "overlay_id": "BEACH_REGION",
+          "source": "tools/fixtures/we01/e_formal/map_geometry.json:beach_regions[0]"
+        }
+      ]
+    },
+    {
+      "parent_id": "CRS_-120",
+      "segment_id": "CRS_-120_S0",
+      "family": "straight_cross_streets",
+      "length_xz_mm": 845000,
+      "assignment": "CROSSES[DOWNTOWN_CBD,OCEAN_DRIVE,STUNT_AIRPORT,UNKNOWN]",
+      "assignment_kind": "CROSSES",
+      "districts_touched": [
+        "DOWNTOWN_CBD",
+        "OCEAN_DRIVE",
+        "STUNT_AIRPORT",
+        "UNKNOWN"
+      ],
+      "station_ranges": [
+        {
+          "district": "STUNT_AIRPORT",
+          "station_start_m": 0.0,
+          "station_end_m": 258.471
+        },
+        {
+          "district": "UNKNOWN",
+          "station_start_m": 268.412,
+          "station_end_m": 367.824
+        },
+        {
+          "district": "DOWNTOWN_CBD",
+          "station_start_m": 377.765,
+          "station_end_m": 705.824
+        },
+        {
+          "district": "OCEAN_DRIVE",
+          "station_start_m": 715.765,
+          "station_end_m": 845.0
+        }
+      ],
+      "class": "UNVERIFIED",
+      "hud_elevated_zone": null,
+      "we01_overlays": [
+        {
+          "overlay_id": "BEACH_REGION",
+          "source": "tools/fixtures/we01/e_formal/map_geometry.json:beach_regions[0]"
+        }
+      ]
+    },
+    {
+      "parent_id": "CRS_0",
+      "segment_id": "CRS_0_S0",
+      "family": "straight_cross_streets",
+      "length_xz_mm": 845000,
+      "assignment": "CROSSES[DOWNTOWN_CBD,OCEAN_DRIVE,STUNT_AIRPORT,UNKNOWN,VICE_CIRCLE]",
+      "assignment_kind": "CROSSES",
+      "districts_touched": [
+        "DOWNTOWN_CBD",
+        "OCEAN_DRIVE",
+        "STUNT_AIRPORT",
+        "UNKNOWN",
+        "VICE_CIRCLE"
+      ],
+      "station_ranges": [
+        {
+          "district": "STUNT_AIRPORT",
+          "station_start_m": 0.0,
+          "station_end_m": 258.471
+        },
+        {
+          "district": "UNKNOWN",
+          "station_start_m": 268.412,
+          "station_end_m": 338.0
+        },
+        {
+          "district": "VICE_CIRCLE",
+          "station_start_m": 347.941,
+          "station_end_m": 367.824
+        },
+        {
+          "district": "DOWNTOWN_CBD",
+          "station_start_m": 377.765,
+          "station_end_m": 705.824
+        },
+        {
+          "district": "OCEAN_DRIVE",
+          "station_start_m": 715.765,
+          "station_end_m": 845.0
+        }
+      ],
+      "class": "UNVERIFIED",
+      "hud_elevated_zone": null,
+      "we01_overlays": [
+        {
+          "overlay_id": "BEACH_REGION",
+          "source": "tools/fixtures/we01/e_formal/map_geometry.json:beach_regions[0]"
+        }
+      ]
+    },
+    {
+      "parent_id": "CRS_120",
+      "segment_id": "CRS_120_S0",
+      "family": "straight_cross_streets",
+      "length_xz_mm": 845000,
+      "assignment": "CROSSES[DOWNTOWN_CBD,OCEAN_DRIVE,STUNT_AIRPORT,UNKNOWN]",
+      "assignment_kind": "CROSSES",
+      "districts_touched": [
+        "DOWNTOWN_CBD",
+        "OCEAN_DRIVE",
+        "STUNT_AIRPORT",
+        "UNKNOWN"
+      ],
+      "station_ranges": [
+        {
+          "district": "STUNT_AIRPORT",
+          "station_start_m": 0.0,
+          "station_end_m": 258.471
+        },
+        {
+          "district": "UNKNOWN",
+          "station_start_m": 268.412,
+          "station_end_m": 367.824
+        },
+        {
+          "district": "DOWNTOWN_CBD",
+          "station_start_m": 377.765,
+          "station_end_m": 705.824
+        },
+        {
+          "district": "OCEAN_DRIVE",
+          "station_start_m": 715.765,
+          "station_end_m": 845.0
+        }
+      ],
+      "class": "UNVERIFIED",
+      "hud_elevated_zone": null,
+      "we01_overlays": [
+        {
+          "overlay_id": "BEACH_REGION",
+          "source": "tools/fixtures/we01/e_formal/map_geometry.json:beach_regions[0]"
+        }
+      ]
+    },
+    {
+      "parent_id": "CRS_240",
+      "segment_id": "CRS_240_S0",
+      "family": "straight_cross_streets",
+      "length_xz_mm": 845000,
+      "assignment": "CROSSES[DOWNTOWN_CBD,OCEAN_DRIVE,STUNT_AIRPORT,UNKNOWN]",
+      "assignment_kind": "CROSSES",
+      "districts_touched": [
+        "DOWNTOWN_CBD",
+        "OCEAN_DRIVE",
+        "STUNT_AIRPORT",
+        "UNKNOWN"
+      ],
+      "station_ranges": [
+        {
+          "district": "STUNT_AIRPORT",
+          "station_start_m": 0.0,
+          "station_end_m": 258.471
+        },
+        {
+          "district": "UNKNOWN",
+          "station_start_m": 268.412,
+          "station_end_m": 367.824
+        },
+        {
+          "district": "DOWNTOWN_CBD",
+          "station_start_m": 377.765,
+          "station_end_m": 705.824
+        },
+        {
+          "district": "OCEAN_DRIVE",
+          "station_start_m": 715.765,
+          "station_end_m": 845.0
+        }
+      ],
+      "class": "UNVERIFIED",
+      "hud_elevated_zone": null,
+      "we01_overlays": [
+        {
+          "overlay_id": "BEACH_REGION",
+          "source": "tools/fixtures/we01/e_formal/map_geometry.json:beach_regions[0]"
+        }
+      ]
+    },
+    {
+      "parent_id": "CRS_360",
+      "segment_id": "CRS_360_S0",
+      "family": "straight_cross_streets",
+      "length_xz_mm": 565000,
+      "assignment": "CROSSES[MOUNT_CHILIAD,OCEAN_DRIVE,UNKNOWN]",
+      "assignment_kind": "CROSSES",
+      "districts_touched": [
+        "MOUNT_CHILIAD",
+        "OCEAN_DRIVE",
+        "UNKNOWN"
+      ],
+      "station_ranges": [
+        {
+          "district": "MOUNT_CHILIAD",
+          "station_start_m": 0.0,
+          "station_end_m": 9.912
+        },
+        {
+          "district": "UNKNOWN",
+          "station_start_m": 19.825,
+          "station_end_m": 416.316
+        },
+        {
+          "district": "OCEAN_DRIVE",
+          "station_start_m": 426.228,
+          "station_end_m": 565.0
+        }
+      ],
+      "class": "UNVERIFIED",
+      "hud_elevated_zone": null,
+      "we01_overlays": [
+        {
+          "overlay_id": "BEACH_REGION",
+          "source": "tools/fixtures/we01/e_formal/map_geometry.json:beach_regions[0]"
+        }
+      ]
+    },
+    {
+      "parent_id": "CRS_480",
+      "segment_id": "CRS_480_S0",
+      "family": "straight_cross_streets",
+      "length_xz_mm": 565000,
+      "assignment": "CROSSES[MOUNT_CHILIAD,OCEAN_DRIVE,UNKNOWN]",
+      "assignment_kind": "CROSSES",
+      "districts_touched": [
+        "MOUNT_CHILIAD",
+        "OCEAN_DRIVE",
+        "UNKNOWN"
+      ],
+      "station_ranges": [
+        {
+          "district": "MOUNT_CHILIAD",
+          "station_start_m": 0.0,
+          "station_end_m": 9.912
+        },
+        {
+          "district": "UNKNOWN",
+          "station_start_m": 19.825,
+          "station_end_m": 416.316
+        },
+        {
+          "district": "OCEAN_DRIVE",
+          "station_start_m": 426.228,
+          "station_end_m": 565.0
+        }
+      ],
+      "class": "UNVERIFIED",
+      "hud_elevated_zone": null,
+      "we01_overlays": [
+        {
+          "overlay_id": "BEACH_REGION",
+          "source": "tools/fixtures/we01/e_formal/map_geometry.json:beach_regions[0]"
+        }
+      ]
+    },
+    {
+      "parent_id": "CRS_600",
+      "segment_id": "CRS_600_S0",
+      "family": "straight_cross_streets",
+      "length_xz_mm": 565000,
+      "assignment": "CROSSES[MOUNT_CHILIAD,OCEAN_DRIVE,UNKNOWN]",
+      "assignment_kind": "CROSSES",
+      "districts_touched": [
+        "MOUNT_CHILIAD",
+        "OCEAN_DRIVE",
+        "UNKNOWN"
+      ],
+      "station_ranges": [
+        {
+          "district": "MOUNT_CHILIAD",
+          "station_start_m": 0.0,
+          "station_end_m": 9.912
+        },
+        {
+          "district": "UNKNOWN",
+          "station_start_m": 19.825,
+          "station_end_m": 416.316
+        },
+        {
+          "district": "OCEAN_DRIVE",
+          "station_start_m": 426.228,
+          "station_end_m": 565.0
+        }
+      ],
+      "class": "UNVERIFIED",
+      "hud_elevated_zone": null,
+      "we01_overlays": [
+        {
+          "overlay_id": "BEACH_REGION",
+          "source": "tools/fixtures/we01/e_formal/map_geometry.json:beach_regions[0]"
+        }
+      ]
+    },
+    {
+      "parent_id": "CRS_720",
+      "segment_id": "CRS_720_S0",
+      "family": "straight_cross_streets",
+      "length_xz_mm": 565000,
+      "assignment": "CROSSES[MOUNT_CHILIAD,OCEAN_DRIVE,UNKNOWN]",
+      "assignment_kind": "CROSSES",
+      "districts_touched": [
+        "MOUNT_CHILIAD",
+        "OCEAN_DRIVE",
+        "UNKNOWN"
+      ],
+      "station_ranges": [
+        {
+          "district": "MOUNT_CHILIAD",
+          "station_start_m": 0.0,
+          "station_end_m": 9.912
+        },
+        {
+          "district": "UNKNOWN",
+          "station_start_m": 19.825,
+          "station_end_m": 416.316
+        },
+        {
+          "district": "OCEAN_DRIVE",
+          "station_start_m": 426.228,
+          "station_end_m": 565.0
+        }
+      ],
+      "class": "UNVERIFIED",
+      "hud_elevated_zone": null,
+      "we01_overlays": [
+        {
+          "overlay_id": "BEACH_REGION",
+          "source": "tools/fixtures/we01/e_formal/map_geometry.json:beach_regions[0]"
+        }
+      ]
+    },
+    {
+      "parent_id": "CRS_880",
+      "segment_id": "CRS_880_S0",
+      "family": "straight_cross_streets",
+      "length_xz_mm": 565000,
+      "assignment": "CROSSES[OCEAN_DRIVE,UNKNOWN]",
+      "assignment_kind": "CROSSES",
+      "districts_touched": [
+        "OCEAN_DRIVE",
+        "UNKNOWN"
+      ],
+      "station_ranges": [
+        {
+          "district": "UNKNOWN",
+          "station_start_m": 0.0,
+          "station_end_m": 416.316
+        },
+        {
+          "district": "OCEAN_DRIVE",
+          "station_start_m": 426.228,
+          "station_end_m": 565.0
+        }
+      ],
+      "class": "UNVERIFIED",
+      "hud_elevated_zone": null,
+      "we01_overlays": [
+        {
+          "overlay_id": "BEACH_REGION",
+          "source": "tools/fixtures/we01/e_formal/map_geometry.json:beach_regions[0]"
+        }
+      ]
+    },
+    {
+      "parent_id": "RIB_COASTAL_HWY",
+      "segment_id": "RIB_COASTAL_HWY_S0",
+      "family": "ribbons",
+      "length_xz_mm": 1792506,
+      "assignment": "CROSSES[OCEAN_DRIVE,SANTA_CRUZ_BOARDWALK,STARLIGHT_MARINA]",
+      "assignment_kind": "CROSSES",
+      "districts_touched": [
+        "OCEAN_DRIVE",
+        "SANTA_CRUZ_BOARDWALK",
+        "STARLIGHT_MARINA"
+      ],
+      "station_ranges": [
+        {
+          "district": "OCEAN_DRIVE",
+          "station_start_m": 0.0,
+          "station_end_m": 243.202
+        },
+        {
+          "district": "SANTA_CRUZ_BOARDWALK",
+          "station_start_m": 246.206,
+          "station_end_m": 468.398
+        },
+        {
+          "district": "OCEAN_DRIVE",
+          "station_start_m": 471.399,
+          "station_end_m": 1294.086
+        },
+        {
+          "district": "STARLIGHT_MARINA",
+          "station_start_m": 1297.088,
+          "station_end_m": 1537.293
+        },
+        {
+          "district": "OCEAN_DRIVE",
+          "station_start_m": 1540.296,
+          "station_end_m": 1792.506
+        }
+      ],
+      "class": "MEASURED_GEOMETRY",
+      "hud_elevated_zone": null,
+      "we01_overlays": [
+        {
+          "overlay_id": "BEACH_REGION",
+          "source": "tools/fixtures/we01/e_formal/map_geometry.json:beach_regions[0]"
+        }
+      ]
+    },
+    {
+      "parent_id": "RIB_VICE_BROADWAY",
+      "segment_id": "RIB_VICE_BROADWAY_S0",
+      "family": "ribbons",
+      "length_xz_mm": 802464,
+      "assignment": "CROSSES[DOWNTOWN_CBD,OCEAN_DRIVE,OLD_TOWN,UNKNOWN]",
+      "assignment_kind": "CROSSES",
+      "districts_touched": [
+        "DOWNTOWN_CBD",
+        "OCEAN_DRIVE",
+        "OLD_TOWN",
+        "UNKNOWN"
+      ],
+      "station_ranges": [
+        {
+          "district": "OLD_TOWN",
+          "station_start_m": 0.0,
+          "station_end_m": 222.409
+        },
+        {
+          "district": "UNKNOWN",
+          "station_start_m": 225.413,
+          "station_end_m": 339.62
+        },
+        {
+          "district": "DOWNTOWN_CBD",
+          "station_start_m": 342.627,
+          "station_end_m": 772.409
+        },
+        {
+          "district": "OCEAN_DRIVE",
+          "station_start_m": 775.415,
+          "station_end_m": 802.464
+        }
+      ],
+      "class": "UNVERIFIED",
+      "hud_elevated_zone": null,
+      "we01_overlays": []
+    },
+    {
+      "parent_id": "RIB_SUNSET_DIAGONAL",
+      "segment_id": "RIB_SUNSET_DIAGONAL_S0",
+      "family": "ribbons",
+      "length_xz_mm": 601340,
+      "assignment": "CROSSES[DOWNTOWN_CBD,OCEAN_DRIVE,UNKNOWN]",
+      "assignment_kind": "CROSSES",
+      "districts_touched": [
+        "DOWNTOWN_CBD",
+        "OCEAN_DRIVE",
+        "UNKNOWN"
+      ],
+      "station_ranges": [
+        {
+          "district": "UNKNOWN",
+          "station_start_m": 0.0,
+          "station_end_m": 165.368
+        },
+        {
+          "district": "DOWNTOWN_CBD",
+          "station_start_m": 168.374,
+          "station_end_m": 571.273
+        },
+        {
+          "district": "OCEAN_DRIVE",
+          "station_start_m": 574.279,
+          "station_end_m": 601.34
+        }
+      ],
+      "class": "UNVERIFIED",
+      "hud_elevated_zone": null,
+      "we01_overlays": []
+    },
+    {
+      "parent_id": "RB_-240_0",
+      "segment_id": "RB_-240_0_S0",
+      "family": "roundabouts",
+      "length_xz_mm": 138175,
+      "assignment": "CROSSES[DOWNTOWN_CBD,VICE_CIRCLE]",
+      "assignment_kind": "CROSSES",
+      "districts_touched": [
+        "DOWNTOWN_CBD",
+        "VICE_CIRCLE"
+      ],
+      "station_ranges": [
+        {
+          "district": "DOWNTOWN_CBD",
+          "station_start_m": 0.0,
+          "station_end_m": 43.18
+        },
+        {
+          "district": "VICE_CIRCLE",
+          "station_start_m": 45.339,
+          "station_end_m": 92.836
+        },
+        {
+          "district": "DOWNTOWN_CBD",
+          "station_start_m": 94.995,
+          "station_end_m": 138.175
+        }
+      ],
+      "class": "MEASURED_GEOMETRY",
+      "hud_elevated_zone": null,
+      "we01_overlays": []
+    },
+    {
+      "parent_id": "TRD_0_HILL_ROAD",
+      "segment_id": "TRD_0_HILL_ROAD_S0",
+      "family": "hill_road",
+      "length_xz_mm": 1367639,
+      "assignment": "MOUNT_CHILIAD",
+      "assignment_kind": "SINGLE_DISTRICT",
+      "districts_touched": [
+        "MOUNT_CHILIAD"
+      ],
+      "station_ranges": [
+        {
+          "district": "MOUNT_CHILIAD",
+          "station_start_m": 0.0,
+          "station_end_m": 1367.639
+        }
+      ],
+      "class": "MEASURED_GEOMETRY",
+      "hud_elevated_zone": null,
+      "we01_overlays": []
+    },
+    {
+      "parent_id": "TRD_1_SUBURB_MAIN",
+      "segment_id": "TRD_1_SUBURB_MAIN_S0",
+      "family": "suburb_roads",
+      "length_xz_mm": 767574,
+      "assignment": "CROSSES[STUNT_AIRPORT,SUBURBS]",
+      "assignment_kind": "CROSSES",
+      "districts_touched": [
+        "STUNT_AIRPORT",
+        "SUBURBS"
+      ],
+      "station_ranges": [
+        {
+          "district": "STUNT_AIRPORT",
+          "station_start_m": 0.0,
+          "station_end_m": 5.997
+        },
+        {
+          "district": "SUBURBS",
+          "station_start_m": 8.995,
+          "station_end_m": 767.574
+        }
+      ],
+      "class": "MEASURED_GEOMETRY",
+      "hud_elevated_zone": null,
+      "we01_overlays": []
+    },
+    {
+      "parent_id": "TRD_2_MAPLE_AVE",
+      "segment_id": "TRD_2_MAPLE_AVE_S0",
+      "family": "suburb_roads",
+      "length_xz_mm": 569262,
+      "assignment": "CROSSES[OLD_TOWN,SUBURBS]",
+      "assignment_kind": "CROSSES",
+      "districts_touched": [
+        "OLD_TOWN",
+        "SUBURBS"
+      ],
+      "station_ranges": [
+        {
+          "district": "OLD_TOWN",
+          "station_start_m": 0.0,
+          "station_end_m": 5.992
+        },
+        {
+          "district": "SUBURBS",
+          "station_start_m": 8.988,
+          "station_end_m": 569.262
+        }
+      ],
+      "class": "MEASURED_GEOMETRY",
+      "hud_elevated_zone": null,
+      "we01_overlays": []
+    },
+    {
+      "parent_id": "TRD_3_HILLCREST_LOOP",
+      "segment_id": "TRD_3_HILLCREST_LOOP_S0",
+      "family": "suburb_roads",
+      "length_xz_mm": 755470,
+      "assignment": "SUBURBS",
+      "assignment_kind": "SINGLE_DISTRICT",
+      "districts_touched": [
+        "SUBURBS"
+      ],
+      "station_ranges": [
+        {
+          "district": "SUBURBS",
+          "station_start_m": 0.0,
+          "station_end_m": 755.47
+        }
+      ],
+      "class": "MEASURED_GEOMETRY",
+      "hud_elevated_zone": null,
+      "we01_overlays": []
+    },
+    {
+      "parent_id": "TRD_4_VALLEY_LOOP",
+      "segment_id": "TRD_4_VALLEY_LOOP_S0",
+      "family": "suburb_roads",
+      "length_xz_mm": 836866,
+      "assignment": "SUBURBS",
+      "assignment_kind": "SINGLE_DISTRICT",
+      "districts_touched": [
+        "SUBURBS"
+      ],
+      "station_ranges": [
+        {
+          "district": "SUBURBS",
+          "station_start_m": 0.0,
+          "station_end_m": 836.866
+        }
+      ],
+      "class": "MEASURED_GEOMETRY",
+      "hud_elevated_zone": null,
+      "we01_overlays": []
+    },
+    {
+      "parent_id": "TRD_5_CHILIAD_LINK_A",
+      "segment_id": "TRD_5_CHILIAD_LINK_A_S0",
+      "family": "terrain_links",
+      "length_xz_mm": 78029,
+      "assignment": "CROSSES[MOUNT_CHILIAD,UNKNOWN]",
+      "assignment_kind": "CROSSES",
+      "districts_touched": [
+        "MOUNT_CHILIAD",
+        "UNKNOWN"
+      ],
+      "station_ranges": [
+        {
+          "district": "UNKNOWN",
+          "station_start_m": 0.0,
+          "station_end_m": 18.007
+        },
+        {
+          "district": "MOUNT_CHILIAD",
+          "station_start_m": 21.008,
+          "station_end_m": 78.029
+        }
+      ],
+      "class": "UNVERIFIED",
+      "hud_elevated_zone": null,
+      "we01_overlays": []
+    },
+    {
+      "parent_id": "TRD_6_CHILIAD_LINK_B",
+      "segment_id": "TRD_6_CHILIAD_LINK_B_S0",
+      "family": "terrain_links",
+      "length_xz_mm": 102022,
+      "assignment": "CROSSES[MOUNT_CHILIAD,UNKNOWN]",
+      "assignment_kind": "CROSSES",
+      "districts_touched": [
+        "MOUNT_CHILIAD",
+        "UNKNOWN"
+      ],
+      "station_ranges": [
+        {
+          "district": "UNKNOWN",
+          "station_start_m": 0.0,
+          "station_end_m": 18.004
+        },
+        {
+          "district": "MOUNT_CHILIAD",
+          "station_start_m": 21.005,
+          "station_end_m": 102.022
+        }
+      ],
+      "class": "UNVERIFIED",
+      "hud_elevated_zone": null,
+      "we01_overlays": []
+    },
+    {
+      "parent_id": "ELEV_RING",
+      "segment_id": "ELEV_RING_S0",
+      "family": "elevated_ring",
+      "length_xz_mm": 3017492,
+      "assignment": "CROSSES[DOWNTOWN_CBD,OCEAN_DRIVE,OLD_TOWN,STUNT_AIRPORT,UNKNOWN]",
+      "assignment_kind": "CROSSES",
+      "districts_touched": [
+        "DOWNTOWN_CBD",
+        "OCEAN_DRIVE",
+        "OLD_TOWN",
+        "STUNT_AIRPORT",
+        "UNKNOWN"
+      ],
+      "station_ranges": [
+        {
+          "district": "OLD_TOWN",
+          "station_start_m": 0.0,
+          "station_end_m": 40.073
+        },
+        {
+          "district": "OCEAN_DRIVE",
+          "station_start_m": 44.084,
+          "station_end_m": 864.48
+        },
+        {
+          "district": "DOWNTOWN_CBD",
+          "station_start_m": 868.486,
+          "station_end_m": 1204.64
+        },
+        {
+          "district": "UNKNOWN",
+          "station_start_m": 1208.641,
+          "station_end_m": 1316.679
+        },
+        {
+          "district": "STUNT_AIRPORT",
+          "station_start_m": 1320.68,
+          "station_end_m": 2033.04
+        },
+        {
+          "district": "UNKNOWN",
+          "station_start_m": 2037.041,
+          "station_end_m": 2193.095
+        },
+        {
+          "district": "OLD_TOWN",
+          "station_start_m": 2197.097,
+          "station_end_m": 3017.492
+        }
+      ],
+      "class": "UNVERIFIED",
+      "hud_elevated_zone": "RING_EXPRESSWAY",
+      "we01_overlays": []
+    },
+    {
+      "parent_id": "ELEV_SPUR_00_NORTH_OFF_POS",
+      "segment_id": "ELEV_SPUR_00_NORTH_OFF_POS_S0",
+      "family": "elevated_spurs",
+      "length_xz_mm": 211223,
+      "assignment": "DOWNTOWN_CBD",
+      "assignment_kind": "SINGLE_DISTRICT",
+      "districts_touched": [
+        "DOWNTOWN_CBD"
+      ],
+      "station_ranges": [
+        {
+          "district": "DOWNTOWN_CBD",
+          "station_start_m": 0.0,
+          "station_end_m": 211.223
+        }
+      ],
+      "class": "MEASURED_GEOMETRY",
+      "hud_elevated_zone": "RING_EXPRESSWAY",
+      "we01_overlays": []
+    },
+    {
+      "parent_id": "ELEV_SPUR_01_NORTH_ON_POS",
+      "segment_id": "ELEV_SPUR_01_NORTH_ON_POS_S0",
+      "family": "elevated_spurs",
+      "length_xz_mm": 211223,
+      "assignment": "CROSSES[STUNT_AIRPORT,UNKNOWN]",
+      "assignment_kind": "CROSSES",
+      "districts_touched": [
+        "STUNT_AIRPORT",
+        "UNKNOWN"
+      ],
+      "station_ranges": [
+        {
+          "district": "UNKNOWN",
+          "station_start_m": 0.0,
+          "station_end_m": 78.336
+        },
+        {
+          "district": "STUNT_AIRPORT",
+          "station_start_m": 81.391,
+          "station_end_m": 211.223
+        }
+      ],
+      "class": "UNVERIFIED",
+      "hud_elevated_zone": "RING_EXPRESSWAY",
+      "we01_overlays": []
+    },
+    {
+      "parent_id": "ELEV_SPUR_02_NORTH_OFF_NEG",
+      "segment_id": "ELEV_SPUR_02_NORTH_OFF_NEG_S0",
+      "family": "elevated_spurs",
+      "length_xz_mm": 211223,
+      "assignment": "CROSSES[STUNT_AIRPORT,UNKNOWN]",
+      "assignment_kind": "CROSSES",
+      "districts_touched": [
+        "STUNT_AIRPORT",
+        "UNKNOWN"
+      ],
+      "station_ranges": [
+        {
+          "district": "STUNT_AIRPORT",
+          "station_start_m": 0.0,
+          "station_end_m": 129.832
+        },
+        {
+          "district": "UNKNOWN",
+          "station_start_m": 132.887,
+          "station_end_m": 211.223
+        }
+      ],
+      "class": "UNVERIFIED",
+      "hud_elevated_zone": "RING_EXPRESSWAY",
+      "we01_overlays": []
+    },
+    {
+      "parent_id": "ELEV_SPUR_03_NORTH_ON_NEG",
+      "segment_id": "ELEV_SPUR_03_NORTH_ON_NEG_S0",
+      "family": "elevated_spurs",
+      "length_xz_mm": 211223,
+      "assignment": "DOWNTOWN_CBD",
+      "assignment_kind": "SINGLE_DISTRICT",
+      "districts_touched": [
+        "DOWNTOWN_CBD"
+      ],
+      "station_ranges": [
+        {
+          "district": "DOWNTOWN_CBD",
+          "station_start_m": 0.0,
+          "station_end_m": 211.223
+        }
+      ],
+      "class": "MEASURED_GEOMETRY",
+      "hud_elevated_zone": "RING_EXPRESSWAY",
+      "we01_overlays": []
+    },
+    {
+      "parent_id": "ELEV_SPUR_04_WEST_OFF_POS",
+      "segment_id": "ELEV_SPUR_04_WEST_OFF_POS_S0",
+      "family": "elevated_spurs",
+      "length_xz_mm": 211223,
+      "assignment": "STUNT_AIRPORT",
+      "assignment_kind": "SINGLE_DISTRICT",
+      "districts_touched": [
+        "STUNT_AIRPORT"
+      ],
+      "station_ranges": [
+        {
+          "district": "STUNT_AIRPORT",
+          "station_start_m": 0.0,
+          "station_end_m": 211.223
+        }
+      ],
+      "class": "MEASURED_GEOMETRY",
+      "hud_elevated_zone": "RING_EXPRESSWAY",
+      "we01_overlays": []
+    },
+    {
+      "parent_id": "ELEV_SPUR_05_WEST_ON_POS",
+      "segment_id": "ELEV_SPUR_05_WEST_ON_POS_S0",
+      "family": "elevated_spurs",
+      "length_xz_mm": 211223,
+      "assignment": "CROSSES[STUNT_AIRPORT,UNKNOWN]",
+      "assignment_kind": "CROSSES",
+      "districts_touched": [
+        "STUNT_AIRPORT",
+        "UNKNOWN"
+      ],
+      "station_ranges": [
+        {
+          "district": "STUNT_AIRPORT",
+          "station_start_m": 0.0,
+          "station_end_m": 99.549
+        },
+        {
+          "district": "UNKNOWN",
+          "station_start_m": 102.55,
+          "station_end_m": 211.223
+        }
+      ],
+      "class": "UNVERIFIED",
+      "hud_elevated_zone": "RING_EXPRESSWAY",
+      "we01_overlays": []
+    },
+    {
+      "parent_id": "ELEV_SPUR_06_WEST_OFF_NEG",
+      "segment_id": "ELEV_SPUR_06_WEST_OFF_NEG_S0",
+      "family": "elevated_spurs",
+      "length_xz_mm": 211223,
+      "assignment": "CROSSES[STUNT_AIRPORT,UNKNOWN]",
+      "assignment_kind": "CROSSES",
+      "districts_touched": [
+        "STUNT_AIRPORT",
+        "UNKNOWN"
+      ],
+      "station_ranges": [
+        {
+          "district": "UNKNOWN",
+          "station_start_m": 0.0,
+          "station_end_m": 108.673
+        },
+        {
+          "district": "STUNT_AIRPORT",
+          "station_start_m": 111.674,
+          "station_end_m": 211.223
+        }
+      ],
+      "class": "UNVERIFIED",
+      "hud_elevated_zone": "RING_EXPRESSWAY",
+      "we01_overlays": []
+    },
+    {
+      "parent_id": "ELEV_SPUR_07_WEST_ON_NEG",
+      "segment_id": "ELEV_SPUR_07_WEST_ON_NEG_S0",
+      "family": "elevated_spurs",
+      "length_xz_mm": 211223,
+      "assignment": "STUNT_AIRPORT",
+      "assignment_kind": "SINGLE_DISTRICT",
+      "districts_touched": [
+        "STUNT_AIRPORT"
+      ],
+      "station_ranges": [
+        {
+          "district": "STUNT_AIRPORT",
+          "station_start_m": 0.0,
+          "station_end_m": 211.223
+        }
+      ],
+      "class": "MEASURED_GEOMETRY",
+      "hud_elevated_zone": "RING_EXPRESSWAY",
+      "we01_overlays": []
+    },
+    {
+      "parent_id": "ELEV_SPUR_08_SOUTH_OFF_POS",
+      "segment_id": "ELEV_SPUR_08_SOUTH_OFF_POS_S0",
+      "family": "elevated_spurs",
+      "length_xz_mm": 211223,
+      "assignment": "OLD_TOWN",
+      "assignment_kind": "SINGLE_DISTRICT",
+      "districts_touched": [
+        "OLD_TOWN"
+      ],
+      "station_ranges": [
+        {
+          "district": "OLD_TOWN",
+          "station_start_m": 0.0,
+          "station_end_m": 211.223
+        }
+      ],
+      "class": "MEASURED_GEOMETRY",
+      "hud_elevated_zone": "RING_EXPRESSWAY",
+      "we01_overlays": []
+    },
+    {
+      "parent_id": "ELEV_SPUR_09_SOUTH_ON_POS",
+      "segment_id": "ELEV_SPUR_09_SOUTH_ON_POS_S0",
+      "family": "elevated_spurs",
+      "length_xz_mm": 211223,
+      "assignment": "OLD_TOWN",
+      "assignment_kind": "SINGLE_DISTRICT",
+      "districts_touched": [
+        "OLD_TOWN"
+      ],
+      "station_ranges": [
+        {
+          "district": "OLD_TOWN",
+          "station_start_m": 0.0,
+          "station_end_m": 211.223
+        }
+      ],
+      "class": "MEASURED_GEOMETRY",
+      "hud_elevated_zone": "RING_EXPRESSWAY",
+      "we01_overlays": []
+    },
+    {
+      "parent_id": "ELEV_SPUR_10_SOUTH_OFF_NEG",
+      "segment_id": "ELEV_SPUR_10_SOUTH_OFF_NEG_S0",
+      "family": "elevated_spurs",
+      "length_xz_mm": 211223,
+      "assignment": "OLD_TOWN",
+      "assignment_kind": "SINGLE_DISTRICT",
+      "districts_touched": [
+        "OLD_TOWN"
+      ],
+      "station_ranges": [
+        {
+          "district": "OLD_TOWN",
+          "station_start_m": 0.0,
+          "station_end_m": 211.223
+        }
+      ],
+      "class": "MEASURED_GEOMETRY",
+      "hud_elevated_zone": "RING_EXPRESSWAY",
+      "we01_overlays": []
+    },
+    {
+      "parent_id": "ELEV_SPUR_11_SOUTH_ON_NEG",
+      "segment_id": "ELEV_SPUR_11_SOUTH_ON_NEG_S0",
+      "family": "elevated_spurs",
+      "length_xz_mm": 211223,
+      "assignment": "OLD_TOWN",
+      "assignment_kind": "SINGLE_DISTRICT",
+      "districts_touched": [
+        "OLD_TOWN"
+      ],
+      "station_ranges": [
+        {
+          "district": "OLD_TOWN",
+          "station_start_m": 0.0,
+          "station_end_m": 211.223
+        }
+      ],
+      "class": "MEASURED_GEOMETRY",
+      "hud_elevated_zone": "RING_EXPRESSWAY",
+      "we01_overlays": [
+        {
+          "overlay_id": "WE01_B3_INITIAL",
+          "source": "tools/fixtures/we01/e_formal/land_inventory.json:regions[B3].initial_polygon"
+        }
+      ]
+    }
+  ]
+}

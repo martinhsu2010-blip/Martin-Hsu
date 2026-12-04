@@ -1,0 +1,85 @@
+{
+  "schema_version": "we04a1-validation-stage3-1.0",
+  "audit_base": "4f61a665bd8fc32cead1fa576bd79547fb51da78",
+  "stage": "STAGE_3",
+  "controls_scope": [
+    "CONTROL_UNMODIFIED",
+    "NC-A1-07",
+    "NC-A1-08a",
+    "NC-A1-08b",
+    "NC-A1-09"
+  ],
+  "all_controls_passed": true,
+  "results": [
+    {
+      "test_id": "CONTROL_UNMODIFIED",
+      "target_file": "road_rebuild_candidates.json",
+      "original_sha256": "65b2c952189285898bd4806e38e198b923cba8bb69658c45c2c8f7715ccced79",
+      "mutant_sha256": "65b2c952189285898bd4806e38e198b923cba8bb69658c45c2c8f7715ccced79",
+      "expected_assertion": null,
+      "actual_assertion": null,
+      "expected_exit": 0,
+      "actual_exit": 0,
+      "status": "PASS",
+      "assertions_passed": [
+        "ASSERT_A1_01_BASE_AND_FIXTURES",
+        "ASSERT_A1_05_MISSING_DEPENDENCY_RECORD",
+        "ASSERT_A1_06_BLOCKED_IN_DENOMINATOR",
+        "ASSERT_A1_07_X01_H02_CONNECTION_OR_PHASE",
+        "ASSERT_A1_08_R05_SHOWCASE_AND_SHOTS"
+      ]
+    },
+    {
+      "test_id": "NC-A1-07",
+      "target_file": "road_rebuild_candidates.json",
+      "mutation": "dropped a BLOCKED road from denominator",
+      "original_sha256": "65b2c952189285898bd4806e38e198b923cba8bb69658c45c2c8f7715ccced79",
+      "mutant_sha256": "97f4e8e4c1284f4d93ab823a963975aba26250ac376c97d3e3eb4d6f8310755b",
+      "expected_assertion": "ASSERT_A1_06_BLOCKED_IN_DENOMINATOR",
+      "actual_assertion": "ASSERT_A1_06_BLOCKED_IN_DENOMINATOR",
+      "detail": "road count/set mismatch got=44 exp=45",
+      "expected_exit": 1,
+      "actual_exit": 1,
+      "status": "PASS"
+    },
+    {
+      "test_id": "NC-A1-08a",
+      "target_file": "expansion_dependencies.json",
+      "mutation": "swapped X01 and H02 connection IDs",
+      "original_sha256": "db407520486034f4de4b4db584c0fd6006c3522376ec3bc29907a0158c35ba37",
+      "mutant_sha256": "f4932b823039b56032b42f411e8cd3d6ddcd9623c225d0e137057ad1bdd146b7",
+      "expected_assertion": "ASSERT_A1_07_X01_H02_CONNECTION_OR_PHASE",
+      "actual_assertion": "ASSERT_A1_07_X01_H02_CONNECTION_OR_PHASE",
+      "detail": "X01 connection or length mismatch",
+      "expected_exit": 1,
+      "actual_exit": 1,
+      "status": "PASS"
+    },
+    {
+      "test_id": "NC-A1-08b",
+      "target_file": "expansion_dependencies.json",
+      "mutation": "set C02 phase to PHASE_1",
+      "original_sha256": "db407520486034f4de4b4db584c0fd6006c3522376ec3bc29907a0158c35ba37",
+      "mutant_sha256": "1e4b4fbbd03db13372536c39b4681b49dcb29941a71d6495e3042f78e7292287",
+      "expected_assertion": "ASSERT_A1_07_X01_H02_CONNECTION_OR_PHASE",
+      "actual_assertion": "ASSERT_A1_07_X01_H02_CONNECTION_OR_PHASE",
+      "detail": "C02 phase/beach/auth mismatch",
+      "expected_exit": 1,
+      "actual_exit": 1,
+      "status": "PASS"
+    },
+    {
+      "test_id": "NC-A1-09",
+      "target_file": "road_dependency_map.json",
+      "mutation": "removed a road dependency record (Stage 2 regression)",
+      "original_sha256": "f3f2aed5aa6615dfcbf5e38ba97900e2f20be8026c316ff26a51e065ad0c7972",
+      "mutant_sha256": "4db5e365036bc8293825ab22112c1ec93fa001a0711f3bddfca82116fbc1035a",
+      "expected_assertion": "ASSERT_A1_05_MISSING_DEPENDENCY_RECORD",
+      "actual_assertion": "ASSERT_A1_05_MISSING_DEPENDENCY_RECORD",
+      "detail": "Stage 2 road_dependency_map missing road record",
+      "expected_exit": 1,
+      "actual_exit": 1,
+      "status": "PASS"
+    }
+  ]
+}
