@@ -1,0 +1,129 @@
+{
+  "schema_version": "we04a1-validation-stage1-1.0",
+  "audit_base": "4f61a665bd8fc32cead1fa576bd79547fb51da78",
+  "stage": "STAGE_1",
+  "controls_scope": [
+    "CONTROL_UNMODIFIED",
+    "NC-A1-01",
+    "NC-A1-02",
+    "NC-A1-03",
+    "NC-A1-04",
+    "NC-A1-05",
+    "NC-A1-06",
+    "NC-A1-10"
+  ],
+  "deferred_to_stage2_3": [
+    "NC-A1-07",
+    "NC-A1-08",
+    "NC-A1-09"
+  ],
+  "all_controls_passed": true,
+  "results": [
+    {
+      "test_id": "CONTROL_UNMODIFIED",
+      "target_file": "out/*",
+      "original_sha256": "932c4c55bb1be80664a1577ddb01e9ac9881a78b084d0ff448dc903905d90e68",
+      "mutant_sha256": "932c4c55bb1be80664a1577ddb01e9ac9881a78b084d0ff448dc903905d90e68",
+      "expected_assertion": null,
+      "actual_assertion": null,
+      "expected_exit": 0,
+      "actual_exit": 0,
+      "status": "PASS",
+      "assertions_passed": [
+        "ASSERT_A1_01_FIXTURE_HASH",
+        "ASSERT_A1_08_PROTECTED_POLYGON",
+        "ASSERT_A1_02_DUPLICATE_SEGMENT",
+        "ASSERT_A1_02_DROPPED_LEDGER",
+        "ASSERT_A1_02_GRADE_SEPARATION",
+        "ASSERT_A1_04_NO_FALSE_VERIFIED_TOTAL",
+        "ASSERT_A1_04_CLOSED_LOOP",
+        "ASSERT_A1_04_LENGTH_EXACT",
+        "ASSERT_A1_03_PRESET_READBACK"
+      ]
+    },
+    {
+      "test_id": "NC-A1-01",
+      "target_file": "road_inventory.json",
+      "original_sha256": "932c4c55bb1be80664a1577ddb01e9ac9881a78b084d0ff448dc903905d90e68",
+      "mutant_sha256": "bb07614fba6ff4db5392248943c4ee5638f99b1c34d1053962848b8aeeb4c7e4",
+      "expected_assertion": "ASSERT_A1_02_DUPLICATE_SEGMENT",
+      "actual_assertion": "ASSERT_A1_02_DUPLICATE_SEGMENT",
+      "detail": "duplicate segment/parent ID detected (46 vs 45)",
+      "expected_exit": 1,
+      "actual_exit": 1,
+      "status": "PASS"
+    },
+    {
+      "test_id": "NC-A1-02",
+      "target_file": "coverage_ledger.json",
+      "original_sha256": "718c604858f53a931346c036a67d6576f3c492c884780f1e177c5e8318711422",
+      "mutant_sha256": "2fa628402c97050af98d1f354f781a49cd20376769be606b7c670f216cf47f8d",
+      "expected_assertion": "ASSERT_A1_02_DROPPED_LEDGER",
+      "actual_assertion": "ASSERT_A1_02_DROPPED_LEDGER",
+      "detail": "missing families: ['elevated_spurs']",
+      "expected_exit": 1,
+      "actual_exit": 1,
+      "status": "PASS"
+    },
+    {
+      "test_id": "NC-A1-03",
+      "target_file": "road_inventory.json",
+      "original_sha256": "932c4c55bb1be80664a1577ddb01e9ac9881a78b084d0ff448dc903905d90e68",
+      "mutant_sha256": "9395e6a18d5fbffed8563eeca39c195cf8004025b3e1436f22304e54cb973d23",
+      "expected_assertion": "ASSERT_A1_04_CLOSED_LOOP",
+      "actual_assertion": "ASSERT_A1_04_CLOSED_LOOP",
+      "detail": "ELEV_RING closed-loop length mismatch (got 3013701, expected 3017492)",
+      "expected_exit": 1,
+      "actual_exit": 1,
+      "status": "PASS"
+    },
+    {
+      "test_id": "NC-A1-04",
+      "target_file": "road_inventory.json",
+      "original_sha256": "932c4c55bb1be80664a1577ddb01e9ac9881a78b084d0ff448dc903905d90e68",
+      "mutant_sha256": "a0fa48544c9d2d4d6ba99365428f91b238a8657fd0be96ca90513abc5ad8cb32",
+      "expected_assertion": "ASSERT_A1_02_GRADE_SEPARATION",
+      "actual_assertion": "ASSERT_A1_02_GRADE_SEPARATION",
+      "detail": "ELEVATED road ELEV_RING merged with ground y",
+      "expected_exit": 1,
+      "actual_exit": 1,
+      "status": "PASS"
+    },
+    {
+      "test_id": "NC-A1-05",
+      "target_file": "loads_15_table.json",
+      "original_sha256": "f8c762a39a0398b45454f14ee243c4f818ea4a7ef8d6fc388660b8edc2b8d650",
+      "mutant_sha256": "3c71bbf6dfd9ee00959cef62eae4c3b21b339035e0f9c1cb0e48bd1cc82c101c",
+      "expected_assertion": "ASSERT_A1_03_PRESET_READBACK",
+      "actual_assertion": "ASSERT_A1_03_PRESET_READBACK",
+      "detail": "synthetic/WE-03 contamination on LOAD_PHONE_LOW_r1: {'c3': 'OFF', 'd': 'OFF', 'e1': 'OFF', 'e2': 'OFF', 'syntheticGroupPresent': True}",
+      "expected_exit": 1,
+      "actual_exit": 1,
+      "status": "PASS"
+    },
+    {
+      "test_id": "NC-A1-06",
+      "target_file": "protection_register.json",
+      "original_sha256": "17abd9cbc826ce3862b755a29166ce44d1596d7e9931649361f99c612b70cb08",
+      "mutant_sha256": "d027e006f8077743316fd1a0772fde965f9be542c9ae35e605894bc8fe89b4d2",
+      "expected_assertion": "ASSERT_A1_08_PROTECTED_POLYGON",
+      "actual_assertion": "ASSERT_A1_08_PROTECTED_POLYGON",
+      "detail": "Site A polygon or area altered",
+      "expected_exit": 1,
+      "actual_exit": 1,
+      "status": "PASS"
+    },
+    {
+      "test_id": "NC-A1-10",
+      "target_file": "road_inventory.json",
+      "original_sha256": "932c4c55bb1be80664a1577ddb01e9ac9881a78b084d0ff448dc903905d90e68",
+      "mutant_sha256": "14b17b9f666ae5eba6a4a2b4c8e5bef23aa1e649148dde3e6228761a94656ea0",
+      "expected_assertion": "ASSERT_A1_04_NO_FALSE_VERIFIED_TOTAL",
+      "actual_assertion": "ASSERT_A1_04_NO_FALSE_VERIFIED_TOTAL",
+      "detail": "claimed verified total despite unknown lengths: ['AVE_-600']",
+      "expected_exit": 1,
+      "actual_exit": 1,
+      "status": "PASS"
+    }
+  ]
+}

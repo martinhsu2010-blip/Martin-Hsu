@@ -1,0 +1,43 @@
+{
+  "schema_version": "we04a1-validation-stage2-1.0",
+  "audit_base": "4f61a665bd8fc32cead1fa576bd79547fb51da78",
+  "stage": "STAGE_2",
+  "controls_scope": [
+    "CONTROL_UNMODIFIED",
+    "NC-A1-09"
+  ],
+  "all_controls_passed": true,
+  "results": [
+    {
+      "test_id": "CONTROL_UNMODIFIED",
+      "target_file": "road_dependency_map.json",
+      "original_sha256": "f3f2aed5aa6615dfcbf5e38ba97900e2f20be8026c316ff26a51e065ad0c7972",
+      "mutant_sha256": "f3f2aed5aa6615dfcbf5e38ba97900e2f20be8026c316ff26a51e065ad0c7972",
+      "expected_assertion": null,
+      "actual_assertion": null,
+      "expected_exit": 0,
+      "actual_exit": 0,
+      "status": "PASS",
+      "assertions_passed": [
+        "ASSERT_A1_01_BASE_AND_FIXTURES",
+        "ASSERT_A1_05_MISSING_DEPENDENCY_RECORD",
+        "ASSERT_A1_05_NO_SILENT_OMISSION",
+        "ASSERT_A1_05_LINK_SCHEMA",
+        "ASSERT_A1_03_STAGE2_LOADS"
+      ]
+    },
+    {
+      "test_id": "NC-A1-09",
+      "target_file": "road_dependency_map.json",
+      "mutation": "removed road dependency record ELEV_SPUR_11_SOUTH_ON_NEG",
+      "original_sha256": "f3f2aed5aa6615dfcbf5e38ba97900e2f20be8026c316ff26a51e065ad0c7972",
+      "mutant_sha256": "4db5e365036bc8293825ab22112c1ec93fa001a0711f3bddfca82116fbc1035a",
+      "expected_assertion": "ASSERT_A1_05_MISSING_DEPENDENCY_RECORD",
+      "actual_assertion": "ASSERT_A1_05_MISSING_DEPENDENCY_RECORD",
+      "detail": "road coverage mismatch missing=['ELEV_SPUR_11_SOUTH_ON_NEG'] extra=[]",
+      "expected_exit": 1,
+      "actual_exit": 1,
+      "status": "PASS"
+    }
+  ]
+}

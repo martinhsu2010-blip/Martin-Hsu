@@ -1,0 +1,185 @@
+{
+  "schema_version": "we04a1-r01-1.0",
+  "audit_base": "4f61a665bd8fc32cead1fa576bd79547fb51da78",
+  "evidence_class": "SOURCE+HEADLESS",
+  "road_net_keys_observed": [
+    "avenueHalf",
+    "avenueZ",
+    "avenuesX",
+    "crossHalf",
+    "crossX0",
+    "crossX1",
+    "crossZ",
+    "elevH",
+    "hill",
+    "hillAveZ",
+    "hillRoad",
+    "pavedCross",
+    "pavedCrossEast",
+    "ribbons",
+    "ring",
+    "roundabouts",
+    "routesCount",
+    "routesMeta",
+    "spurs",
+    "suburb",
+    "suburbRoadsCount",
+    "terrainRegions",
+    "terrainRoads"
+  ],
+  "counted_road_families": [
+    {
+      "family": "straight_avenues",
+      "source_field": "ROAD_NET.avenuesX",
+      "source_ref": "index.html:2762,6161-6168",
+      "expected_count": 6,
+      "matched_count": 6,
+      "missing_or_ambiguous": 0,
+      "aliases": [],
+      "surface_desc": "Flat paved asphalt planes (width 24m, y=0.06); west of -340 truncated north at hillAveZ=300; others [-892, +892]."
+    },
+    {
+      "family": "straight_cross_streets",
+      "source_field": "ROAD_NET.crossZ",
+      "source_ref": "index.html:2763-2764,6190-6202",
+      "expected_count": 15,
+      "matched_count": 15,
+      "missing_or_ambiguous": 0,
+      "aliases": [],
+      "surface_desc": "Flat paved asphalt planes (width 22m, y=0.068); west end pavedCrossWest(z) (-340 for z>=360, -620 otherwise) to pavedCrossEast=225."
+    },
+    {
+      "family": "ribbons",
+      "source_field": "ROAD_NET.ribbons",
+      "source_ref": "index.html:2876-2904,3506-3532",
+      "expected_count": 3,
+      "matched_count": 3,
+      "missing_or_ambiguous": 0,
+      "aliases": [
+        "RIBBON_DEFS"
+      ],
+      "surface_desc": "Curved flat asphalt ribbons (Coastal Hwy half=8.5m 2L; Vice Broadway half=9m 4L; Sunset Diagonal half=9m 4L; CatmullRom centripetal spacing=3m)."
+    },
+    {
+      "family": "roundabouts",
+      "source_field": "ROAD_NET.roundabouts",
+      "source_ref": "index.html:2766,3542-3589",
+      "expected_count": 1,
+      "matched_count": 1,
+      "missing_or_ambiguous": 0,
+      "aliases": [],
+      "surface_desc": "Single circular ring at (-240, 0), rIn=16m, rOut=28m (12m carway), central island cylinder collider r=14.3m."
+    },
+    {
+      "family": "hill_road",
+      "source_field": "ROAD_NET.hillRoad",
+      "source_ref": "index.html:2907-2945,3090",
+      "expected_count": 1,
+      "matched_count": 1,
+      "missing_or_ambiguous": 0,
+      "aliases": [
+        "ROAD_NET.terrainRoads[0]"
+      ],
+      "surface_desc": "Mount Chiliad switchback road (half=7.5m, 3D y 0..~106m, banked, supported by terrainHeight trimesh). Counted once via terrainRoads[0]."
+    },
+    {
+      "family": "suburb_roads",
+      "source_field": "ROAD_NET.suburbRoads",
+      "source_ref": "index.html:3091-3096",
+      "expected_count": 4,
+      "matched_count": 4,
+      "missing_or_ambiguous": 0,
+      "aliases": [
+        "ROAD_NET.terrainRoads[1..4]"
+      ],
+      "surface_desc": "4 suburban hill roads (half=6.5m, 3D terrainHeight supported): suburb_main, maple_ave, hillcrest_loop, valley_loop. Counted once via terrainRoads[1..4]."
+    },
+    {
+      "family": "terrain_links",
+      "source_field": "ROAD_NET.terrainRoads[5..6]",
+      "source_ref": "index.html:3098-3099",
+      "expected_count": 2,
+      "matched_count": 2,
+      "missing_or_ambiguous": 0,
+      "aliases": [],
+      "surface_desc": "2 Chiliad connector links (half=6.5m, 3D terrainHeight): chiliad_link_a (from AVE_-420) and chiliad_link_b (from AVE_-600). Present only on terrainRoads, not suburbRoads."
+    },
+    {
+      "family": "elevated_ring",
+      "source_field": "ROAD_NET.ring",
+      "source_ref": "index.html:3141-3171,5937-6048",
+      "expected_count": 1,
+      "matched_count": 1,
+      "missing_or_ambiguous": 0,
+      "aliases": [],
+      "surface_desc": "Closed elevated highway loop at y=10m (half=9m, 4L, extruded deck + box colliders every 8m). Closing segment counted exactly once."
+    },
+    {
+      "family": "elevated_spurs",
+      "source_field": "ROAD_NET.spurs",
+      "source_ref": "index.html:3174-3210,5978-6047",
+      "expected_count": 12,
+      "matched_count": 12,
+      "missing_or_ambiguous": 0,
+      "aliases": [],
+      "surface_desc": "12 one-way elevated ramps (NORTH/WEST/SOUTH x OFF+/ON+/OFF-/ON-, half=3.8m, y: 10<->0m, extruded deck + box colliders)."
+    }
+  ],
+  "excluded_non_road_entries": [
+    {
+      "id": "EXCL_AI_ROUTES",
+      "source_field": "ROAD_NET.routes",
+      "source_ref": "index.html:2993-3044,3228-3260",
+      "count": 11,
+      "rationale": "AI traffic navigation splines (offset lane loops); NOT physical roads."
+    },
+    {
+      "id": "EXCL_SIDEWALKS",
+      "source_field": "visitAvenueSidewalks / ribbon sidewalks",
+      "source_ref": "index.html:3511-3531,4745-4755,6170-6177",
+      "count": null,
+      "rationale": "Pedestrian sidewalks parallel to avenues/ribbons; excluded from road centerline length per spec A1-R01."
+    },
+    {
+      "id": "EXCL_INTERSECTION_PADS",
+      "source_field": "intersectionPadMat pads",
+      "source_ref": "index.html:6205-6224",
+      "count": null,
+      "rationale": "Visual overlap-masking asphalt squares (24.4x22.4m) at straight intersections; not separate roads."
+    },
+    {
+      "id": "EXCL_TERRAIN_REGIONS",
+      "source_field": "ROAD_NET.terrainRegions / hill / suburb",
+      "source_ref": "index.html:2767,3047,3059-3062",
+      "count": 2,
+      "rationale": "Terrain heightfield bounding structs (hill, suburb); not roads."
+    },
+    {
+      "id": "EXCL_AIRPORT_STUNT_RAMPS",
+      "source_field": "STUNT_JUMPS AP1-AP3 / runway clearance",
+      "source_ref": "index.html:4690,6930-6932",
+      "count": 3,
+      "rationale": "Stunt airport corridor along AVE_-420 and 3 jump ramps; ramps are stunt props, not separate road segments."
+    },
+    {
+      "id": "EXCL_BEACH_PROMENADE_COASTER",
+      "source_field": "Boardwalk / Giant Dipper coaster",
+      "source_ref": "index.html:6110,6634-6730",
+      "count": null,
+      "rationale": "Beach sand, amusement boardwalk, and roller coaster track; non-road recreational surfaces."
+    },
+    {
+      "id": "EXCL_RING_HELPER_FN",
+      "source_field": "ROAD_NET.ringAt",
+      "source_ref": "index.html:3161-3171",
+      "count": 1,
+      "rationale": "Runtime interpolation function on ROAD_NET, not a road object."
+    }
+  ],
+  "totals": {
+    "counted_families": 9,
+    "unique_physical_roads": 45,
+    "missing_or_ambiguous_roads": 0,
+    "duplicate_counted_ids": 0
+  }
+}

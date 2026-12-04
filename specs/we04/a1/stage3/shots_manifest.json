@@ -1,0 +1,654 @@
+{
+  "audit_base": "4f61a665bd8fc32cead1fa576bd79547fb51da78",
+  "browser_build": "Chromium 140.0.7339.16",
+  "shots": [
+    {
+      "candidate_id": "R05_AVE_-240_S0270_S0520",
+      "view": "dir_fwd_day",
+      "preset": "DESKTOP_HIGH",
+      "readback_preset": "DESKTOP_HIGH",
+      "time_of_day": 12,
+      "sky": "day",
+      "camera_pos": [
+        -240.0,
+        2.2,
+        -607.0
+      ],
+      "camera_look_at": [
+        -240.0,
+        2.0,
+        -372.0
+      ],
+      "source_sha": "4f61a665bd8fc32cead1fa576bd79547fb51da78",
+      "browser_build": "Chromium 140.0.7339.16",
+      "file": "screenshots/R05_AVE_-240_S0270_S0520_DESKTOP_HIGH_dir_fwd_day.png",
+      "bytes": 174385,
+      "sha256": "a42ba236801e3029ce0472587f1764533aae15983adeeab387dc474c43e328c0",
+      "png_encoding": "1280x720_indexed_256_fastoctree_for_20MB_artifact_limit"
+    },
+    {
+      "candidate_id": "R05_AVE_-240_S0270_S0520",
+      "view": "dir_rev_day",
+      "preset": "DESKTOP_HIGH",
+      "readback_preset": "DESKTOP_HIGH",
+      "time_of_day": 12,
+      "sky": "day",
+      "camera_pos": [
+        -240.0,
+        2.2,
+        -387.0
+      ],
+      "camera_look_at": [
+        -240.0,
+        2.0,
+        -622.0
+      ],
+      "source_sha": "4f61a665bd8fc32cead1fa576bd79547fb51da78",
+      "browser_build": "Chromium 140.0.7339.16",
+      "file": "screenshots/R05_AVE_-240_S0270_S0520_DESKTOP_HIGH_dir_rev_day.png",
+      "bytes": 245824,
+      "sha256": "1ad41f556d7b0be70d0f3698411101e710260d686c40f3e1f84f57f6cbdd87ee",
+      "png_encoding": "1280x720_indexed_256_fastoctree_for_20MB_artifact_limit"
+    },
+    {
+      "candidate_id": "R05_AVE_-240_S0270_S0520",
+      "view": "ped_frontage_day",
+      "preset": "DESKTOP_HIGH",
+      "readback_preset": "DESKTOP_HIGH",
+      "time_of_day": 12,
+      "sky": "day",
+      "camera_pos": [
+        -254.5,
+        1.7,
+        -497.0
+      ],
+      "camera_look_at": [
+        -222.0,
+        5.5,
+        -497.0
+      ],
+      "source_sha": "4f61a665bd8fc32cead1fa576bd79547fb51da78",
+      "browser_build": "Chromium 140.0.7339.16",
+      "file": "screenshots/R05_AVE_-240_S0270_S0520_DESKTOP_HIGH_ped_frontage_day.png",
+      "bytes": 209785,
+      "sha256": "4fbbf85e1b935340ed3cd8bd8415df9e090b4cedd58a389fe0bb4e032ff3335d",
+      "png_encoding": "1280x720_indexed_256_fastoctree_for_20MB_artifact_limit"
+    },
+    {
+      "candidate_id": "R05_AVE_-240_S0270_S0520",
+      "view": "overview_day",
+      "preset": "DESKTOP_HIGH",
+      "readback_preset": "DESKTOP_HIGH",
+      "time_of_day": 12,
+      "sky": "day",
+      "camera_pos": [
+        -295.0,
+        48.0,
+        -542.0
+      ],
+      "camera_look_at": [
+        -240.0,
+        2.0,
+        -497.0
+      ],
+      "source_sha": "4f61a665bd8fc32cead1fa576bd79547fb51da78",
+      "browser_build": "Chromium 140.0.7339.16",
+      "file": "screenshots/R05_AVE_-240_S0270_S0520_DESKTOP_HIGH_overview_day.png",
+      "bytes": 226386,
+      "sha256": "54b06e4c16ae279500266ac4d1de1799613b1fb7553fc9240285060e6d13e36e",
+      "png_encoding": "1280x720_indexed_256_fastoctree_for_20MB_artifact_limit"
+    },
+    {
+      "candidate_id": "R05_AVE_-240_S0270_S0520",
+      "view": "ped_frontage_night",
+      "preset": "DESKTOP_HIGH",
+      "readback_preset": "DESKTOP_HIGH",
+      "time_of_day": 22,
+      "sky": "night",
+      "camera_pos": [
+        -254.5,
+        1.7,
+        -497.0
+      ],
+      "camera_look_at": [
+        -222.0,
+        5.5,
+        -497.0
+      ],
+      "source_sha": "4f61a665bd8fc32cead1fa576bd79547fb51da78",
+      "browser_build": "Chromium 140.0.7339.16",
+      "file": "screenshots/R05_AVE_-240_S0270_S0520_DESKTOP_HIGH_ped_frontage_night.png",
+      "bytes": 95773,
+      "sha256": "44ba128204d5034e549610712add02188ed44e610ddc0d58f4d78db88991091d",
+      "png_encoding": "1280x720_indexed_256_fastoctree_for_20MB_artifact_limit"
+    },
+    {
+      "candidate_id": "R05_AVE_-240_S0280_S0530",
+      "view": "dir_fwd_day",
+      "preset": "DESKTOP_HIGH",
+      "readback_preset": "DESKTOP_HIGH",
+      "time_of_day": 12,
+      "sky": "day",
+      "camera_pos": [
+        -240.0,
+        2.2,
+        -597.0
+      ],
+      "camera_look_at": [
+        -240.0,
+        2.0,
+        -362.0
+      ],
+      "source_sha": "4f61a665bd8fc32cead1fa576bd79547fb51da78",
+      "browser_build": "Chromium 140.0.7339.16",
+      "file": "screenshots/R05_AVE_-240_S0280_S0530_DESKTOP_HIGH_dir_fwd_day.png",
+      "bytes": 199719,
+      "sha256": "4453cfa3ef8f3ee22b5bc8e7d7b2a2d0b056b1f4d3cdbfb6215f4922e8185fe9",
+      "png_encoding": "1280x720_indexed_256_fastoctree_for_20MB_artifact_limit"
+    },
+    {
+      "candidate_id": "R05_AVE_-240_S0280_S0530",
+      "view": "dir_rev_day",
+      "preset": "DESKTOP_HIGH",
+      "readback_preset": "DESKTOP_HIGH",
+      "time_of_day": 12,
+      "sky": "day",
+      "camera_pos": [
+        -240.0,
+        2.2,
+        -377.0
+      ],
+      "camera_look_at": [
+        -240.0,
+        2.0,
+        -612.0
+      ],
+      "source_sha": "4f61a665bd8fc32cead1fa576bd79547fb51da78",
+      "browser_build": "Chromium 140.0.7339.16",
+      "file": "screenshots/R05_AVE_-240_S0280_S0530_DESKTOP_HIGH_dir_rev_day.png",
+      "bytes": 239792,
+      "sha256": "9506d646290e8c6aa3d86fc5b260d897b2cac19f08d67907bcd0d8b7c9a263d5",
+      "png_encoding": "1280x720_indexed_256_fastoctree_for_20MB_artifact_limit"
+    },
+    {
+      "candidate_id": "R05_AVE_-240_S0280_S0530",
+      "view": "ped_frontage_day",
+      "preset": "DESKTOP_HIGH",
+      "readback_preset": "DESKTOP_HIGH",
+      "time_of_day": 12,
+      "sky": "day",
+      "camera_pos": [
+        -254.5,
+        1.7,
+        -487.0
+      ],
+      "camera_look_at": [
+        -222.0,
+        5.5,
+        -487.0
+      ],
+      "source_sha": "4f61a665bd8fc32cead1fa576bd79547fb51da78",
+      "browser_build": "Chromium 140.0.7339.16",
+      "file": "screenshots/R05_AVE_-240_S0280_S0530_DESKTOP_HIGH_ped_frontage_day.png",
+      "bytes": 230687,
+      "sha256": "5cebd7ea2d1af5d72e11b2ba99c445f1d56b7dfc18efa09576b43900304bf5d9",
+      "png_encoding": "1280x720_indexed_256_fastoctree_for_20MB_artifact_limit"
+    },
+    {
+      "candidate_id": "R05_AVE_-240_S0280_S0530",
+      "view": "overview_day",
+      "preset": "DESKTOP_HIGH",
+      "readback_preset": "DESKTOP_HIGH",
+      "time_of_day": 12,
+      "sky": "day",
+      "camera_pos": [
+        -295.0,
+        48.0,
+        -532.0
+      ],
+      "camera_look_at": [
+        -240.0,
+        2.0,
+        -487.0
+      ],
+      "source_sha": "4f61a665bd8fc32cead1fa576bd79547fb51da78",
+      "browser_build": "Chromium 140.0.7339.16",
+      "file": "screenshots/R05_AVE_-240_S0280_S0530_DESKTOP_HIGH_overview_day.png",
+      "bytes": 229154,
+      "sha256": "babdec90f3c0e81b0406397cba20f370065b23627e161cde765cd6bc7e6ddb67",
+      "png_encoding": "1280x720_indexed_256_fastoctree_for_20MB_artifact_limit"
+    },
+    {
+      "candidate_id": "R05_AVE_-240_S0280_S0530",
+      "view": "ped_frontage_night",
+      "preset": "DESKTOP_HIGH",
+      "readback_preset": "DESKTOP_HIGH",
+      "time_of_day": 22,
+      "sky": "night",
+      "camera_pos": [
+        -254.5,
+        1.7,
+        -487.0
+      ],
+      "camera_look_at": [
+        -222.0,
+        5.5,
+        -487.0
+      ],
+      "source_sha": "4f61a665bd8fc32cead1fa576bd79547fb51da78",
+      "browser_build": "Chromium 140.0.7339.16",
+      "file": "screenshots/R05_AVE_-240_S0280_S0530_DESKTOP_HIGH_ped_frontage_night.png",
+      "bytes": 102340,
+      "sha256": "1c7ff1bcc953e18044f09d4891f727b97ef38881758a8879184484df1fcd3e88",
+      "png_encoding": "1280x720_indexed_256_fastoctree_for_20MB_artifact_limit"
+    },
+    {
+      "candidate_id": "R05_AVE_-240_S0540_S0790",
+      "view": "dir_fwd_day",
+      "preset": "DESKTOP_HIGH",
+      "readback_preset": "DESKTOP_HIGH",
+      "time_of_day": 12,
+      "sky": "day",
+      "camera_pos": [
+        -240.0,
+        2.2,
+        -337.0
+      ],
+      "camera_look_at": [
+        -240.0,
+        2.0,
+        -102.0
+      ],
+      "source_sha": "4f61a665bd8fc32cead1fa576bd79547fb51da78",
+      "browser_build": "Chromium 140.0.7339.16",
+      "file": "screenshots/R05_AVE_-240_S0540_S0790_DESKTOP_HIGH_dir_fwd_day.png",
+      "bytes": 198284,
+      "sha256": "ed37dde18b174c480a9aac62361a193239a2965452d1d1279b2d2c1e5a6bef1b",
+      "png_encoding": "1280x720_indexed_256_fastoctree_for_20MB_artifact_limit"
+    },
+    {
+      "candidate_id": "R05_AVE_-240_S0540_S0790",
+      "view": "dir_rev_day",
+      "preset": "DESKTOP_HIGH",
+      "readback_preset": "DESKTOP_HIGH",
+      "time_of_day": 12,
+      "sky": "day",
+      "camera_pos": [
+        -240.0,
+        2.2,
+        -117.0
+      ],
+      "camera_look_at": [
+        -240.0,
+        2.0,
+        -352.0
+      ],
+      "source_sha": "4f61a665bd8fc32cead1fa576bd79547fb51da78",
+      "browser_build": "Chromium 140.0.7339.16",
+      "file": "screenshots/R05_AVE_-240_S0540_S0790_DESKTOP_HIGH_dir_rev_day.png",
+      "bytes": 161799,
+      "sha256": "5b8d4d86185a73f09f57e4be523d2a92d0ead384c08779669f5cd654902f4504",
+      "png_encoding": "1280x720_indexed_256_fastoctree_for_20MB_artifact_limit"
+    },
+    {
+      "candidate_id": "R05_AVE_-240_S0540_S0790",
+      "view": "ped_frontage_day",
+      "preset": "DESKTOP_HIGH",
+      "readback_preset": "DESKTOP_HIGH",
+      "time_of_day": 12,
+      "sky": "day",
+      "camera_pos": [
+        -254.5,
+        1.7,
+        -227.0
+      ],
+      "camera_look_at": [
+        -222.0,
+        5.5,
+        -227.0
+      ],
+      "source_sha": "4f61a665bd8fc32cead1fa576bd79547fb51da78",
+      "browser_build": "Chromium 140.0.7339.16",
+      "file": "screenshots/R05_AVE_-240_S0540_S0790_DESKTOP_HIGH_ped_frontage_day.png",
+      "bytes": 170976,
+      "sha256": "875037918c4ffc6adc4eee43a29c5ae48c398d0ca13b630c9840b42e3cfe9eae",
+      "png_encoding": "1280x720_indexed_256_fastoctree_for_20MB_artifact_limit"
+    },
+    {
+      "candidate_id": "R05_AVE_-240_S0540_S0790",
+      "view": "overview_day",
+      "preset": "DESKTOP_HIGH",
+      "readback_preset": "DESKTOP_HIGH",
+      "time_of_day": 12,
+      "sky": "day",
+      "camera_pos": [
+        -295.0,
+        48.0,
+        -272.0
+      ],
+      "camera_look_at": [
+        -240.0,
+        2.0,
+        -227.0
+      ],
+      "source_sha": "4f61a665bd8fc32cead1fa576bd79547fb51da78",
+      "browser_build": "Chromium 140.0.7339.16",
+      "file": "screenshots/R05_AVE_-240_S0540_S0790_DESKTOP_HIGH_overview_day.png",
+      "bytes": 196682,
+      "sha256": "17f94a080410cfe5238f0a14f0300739d675244e98c546e717920c65b11ef01c",
+      "png_encoding": "1280x720_indexed_256_fastoctree_for_20MB_artifact_limit"
+    },
+    {
+      "candidate_id": "R05_AVE_-240_S0540_S0790",
+      "view": "ped_frontage_night",
+      "preset": "DESKTOP_HIGH",
+      "readback_preset": "DESKTOP_HIGH",
+      "time_of_day": 22,
+      "sky": "night",
+      "camera_pos": [
+        -254.5,
+        1.7,
+        -227.0
+      ],
+      "camera_look_at": [
+        -222.0,
+        5.5,
+        -227.0
+      ],
+      "source_sha": "4f61a665bd8fc32cead1fa576bd79547fb51da78",
+      "browser_build": "Chromium 140.0.7339.16",
+      "file": "screenshots/R05_AVE_-240_S0540_S0790_DESKTOP_HIGH_ped_frontage_night.png",
+      "bytes": 95439,
+      "sha256": "2591fc837429dd54febda40ca869ecb16e643333bde5b9bab5e3573410455ae5",
+      "png_encoding": "1280x720_indexed_256_fastoctree_for_20MB_artifact_limit"
+    },
+    {
+      "candidate_id": "R05_AVE_-240_S0270_S0520",
+      "view": "dir_fwd_day",
+      "preset": "TABLET_MED",
+      "readback_preset": "TABLET_MED",
+      "time_of_day": 12,
+      "sky": "day",
+      "camera_pos": [
+        -240.0,
+        2.2,
+        -607.0
+      ],
+      "camera_look_at": [
+        -240.0,
+        2.0,
+        -372.0
+      ],
+      "source_sha": "4f61a665bd8fc32cead1fa576bd79547fb51da78",
+      "browser_build": "Chromium 140.0.7339.16",
+      "file": "screenshots/R05_AVE_-240_S0270_S0520_TABLET_MED_dir_fwd_day.png",
+      "bytes": 131437,
+      "sha256": "b07e09269c482c5a85e922279952c3a06a2b5729e5da09b7709ea66246c6795c",
+      "png_encoding": "1280x720_indexed_256_fastoctree_for_20MB_artifact_limit"
+    },
+    {
+      "candidate_id": "R05_AVE_-240_S0270_S0520",
+      "view": "dir_rev_day",
+      "preset": "TABLET_MED",
+      "readback_preset": "TABLET_MED",
+      "time_of_day": 12,
+      "sky": "day",
+      "camera_pos": [
+        -240.0,
+        2.2,
+        -387.0
+      ],
+      "camera_look_at": [
+        -240.0,
+        2.0,
+        -622.0
+      ],
+      "source_sha": "4f61a665bd8fc32cead1fa576bd79547fb51da78",
+      "browser_build": "Chromium 140.0.7339.16",
+      "file": "screenshots/R05_AVE_-240_S0270_S0520_TABLET_MED_dir_rev_day.png",
+      "bytes": 180094,
+      "sha256": "c856a2236640ea6f81fe7866f47119ac456a4917334d14e7257cdcff44a8b137",
+      "png_encoding": "1280x720_indexed_256_fastoctree_for_20MB_artifact_limit"
+    },
+    {
+      "candidate_id": "R05_AVE_-240_S0270_S0520",
+      "view": "ped_frontage_day",
+      "preset": "TABLET_MED",
+      "readback_preset": "TABLET_MED",
+      "time_of_day": 12,
+      "sky": "day",
+      "camera_pos": [
+        -254.5,
+        1.7,
+        -497.0
+      ],
+      "camera_look_at": [
+        -222.0,
+        5.5,
+        -497.0
+      ],
+      "source_sha": "4f61a665bd8fc32cead1fa576bd79547fb51da78",
+      "browser_build": "Chromium 140.0.7339.16",
+      "file": "screenshots/R05_AVE_-240_S0270_S0520_TABLET_MED_ped_frontage_day.png",
+      "bytes": 95025,
+      "sha256": "d756327adf797b37a0588b369a1f9890de8edb886255f16e3c4a9046a54c7784",
+      "png_encoding": "1280x720_indexed_256_fastoctree_for_20MB_artifact_limit"
+    },
+    {
+      "candidate_id": "R05_AVE_-240_S0270_S0520",
+      "view": "overview_day",
+      "preset": "TABLET_MED",
+      "readback_preset": "TABLET_MED",
+      "time_of_day": 12,
+      "sky": "day",
+      "camera_pos": [
+        -295.0,
+        48.0,
+        -542.0
+      ],
+      "camera_look_at": [
+        -240.0,
+        2.0,
+        -497.0
+      ],
+      "source_sha": "4f61a665bd8fc32cead1fa576bd79547fb51da78",
+      "browser_build": "Chromium 140.0.7339.16",
+      "file": "screenshots/R05_AVE_-240_S0270_S0520_TABLET_MED_overview_day.png",
+      "bytes": 167611,
+      "sha256": "f8b4ab6bd7f3b69278409845ae56448a4818088b2164ad504c297da743abde66",
+      "png_encoding": "1280x720_indexed_256_fastoctree_for_20MB_artifact_limit"
+    },
+    {
+      "candidate_id": "R05_AVE_-240_S0280_S0530",
+      "view": "dir_fwd_day",
+      "preset": "TABLET_MED",
+      "readback_preset": "TABLET_MED",
+      "time_of_day": 12,
+      "sky": "day",
+      "camera_pos": [
+        -240.0,
+        2.2,
+        -597.0
+      ],
+      "camera_look_at": [
+        -240.0,
+        2.0,
+        -362.0
+      ],
+      "source_sha": "4f61a665bd8fc32cead1fa576bd79547fb51da78",
+      "browser_build": "Chromium 140.0.7339.16",
+      "file": "screenshots/R05_AVE_-240_S0280_S0530_TABLET_MED_dir_fwd_day.png",
+      "bytes": 143874,
+      "sha256": "2bd3a4c2c9850c1ce646c6b77c61135144c5c3be3954dbcf2f3e632083b04213",
+      "png_encoding": "1280x720_indexed_256_fastoctree_for_20MB_artifact_limit"
+    },
+    {
+      "candidate_id": "R05_AVE_-240_S0280_S0530",
+      "view": "dir_rev_day",
+      "preset": "TABLET_MED",
+      "readback_preset": "TABLET_MED",
+      "time_of_day": 12,
+      "sky": "day",
+      "camera_pos": [
+        -240.0,
+        2.2,
+        -377.0
+      ],
+      "camera_look_at": [
+        -240.0,
+        2.0,
+        -612.0
+      ],
+      "source_sha": "4f61a665bd8fc32cead1fa576bd79547fb51da78",
+      "browser_build": "Chromium 140.0.7339.16",
+      "file": "screenshots/R05_AVE_-240_S0280_S0530_TABLET_MED_dir_rev_day.png",
+      "bytes": 168073,
+      "sha256": "b39539a72495517df688a6ad20d33793fcf16d8ca9835442e807cd34bb4fe65d",
+      "png_encoding": "1280x720_indexed_256_fastoctree_for_20MB_artifact_limit"
+    },
+    {
+      "candidate_id": "R05_AVE_-240_S0280_S0530",
+      "view": "ped_frontage_day",
+      "preset": "TABLET_MED",
+      "readback_preset": "TABLET_MED",
+      "time_of_day": 12,
+      "sky": "day",
+      "camera_pos": [
+        -254.5,
+        1.7,
+        -487.0
+      ],
+      "camera_look_at": [
+        -222.0,
+        5.5,
+        -487.0
+      ],
+      "source_sha": "4f61a665bd8fc32cead1fa576bd79547fb51da78",
+      "browser_build": "Chromium 140.0.7339.16",
+      "file": "screenshots/R05_AVE_-240_S0280_S0530_TABLET_MED_ped_frontage_day.png",
+      "bytes": 137374,
+      "sha256": "4d63cdfeba69e6cfde7d3f77675e696e825a1a5cfc0fb3c76a5383d26f9e5499",
+      "png_encoding": "1280x720_indexed_256_fastoctree_for_20MB_artifact_limit"
+    },
+    {
+      "candidate_id": "R05_AVE_-240_S0280_S0530",
+      "view": "overview_day",
+      "preset": "TABLET_MED",
+      "readback_preset": "TABLET_MED",
+      "time_of_day": 12,
+      "sky": "day",
+      "camera_pos": [
+        -295.0,
+        48.0,
+        -532.0
+      ],
+      "camera_look_at": [
+        -240.0,
+        2.0,
+        -487.0
+      ],
+      "source_sha": "4f61a665bd8fc32cead1fa576bd79547fb51da78",
+      "browser_build": "Chromium 140.0.7339.16",
+      "file": "screenshots/R05_AVE_-240_S0280_S0530_TABLET_MED_overview_day.png",
+      "bytes": 165530,
+      "sha256": "278988a3a30479137e3e8bd3880181dd324d26d1379e234a14c6fb9cdb6b2d21",
+      "png_encoding": "1280x720_indexed_256_fastoctree_for_20MB_artifact_limit"
+    },
+    {
+      "candidate_id": "R05_AVE_-240_S0540_S0790",
+      "view": "dir_fwd_day",
+      "preset": "TABLET_MED",
+      "readback_preset": "TABLET_MED",
+      "time_of_day": 12,
+      "sky": "day",
+      "camera_pos": [
+        -240.0,
+        2.2,
+        -337.0
+      ],
+      "camera_look_at": [
+        -240.0,
+        2.0,
+        -102.0
+      ],
+      "source_sha": "4f61a665bd8fc32cead1fa576bd79547fb51da78",
+      "browser_build": "Chromium 140.0.7339.16",
+      "file": "screenshots/R05_AVE_-240_S0540_S0790_TABLET_MED_dir_fwd_day.png",
+      "bytes": 126716,
+      "sha256": "4bf8c8713d35c11cd5724e01054b8b1f5f6eef8f340571b49aa6f7b2ded99ecd",
+      "png_encoding": "1280x720_indexed_256_fastoctree_for_20MB_artifact_limit"
+    },
+    {
+      "candidate_id": "R05_AVE_-240_S0540_S0790",
+      "view": "dir_rev_day",
+      "preset": "TABLET_MED",
+      "readback_preset": "TABLET_MED",
+      "time_of_day": 12,
+      "sky": "day",
+      "camera_pos": [
+        -240.0,
+        2.2,
+        -117.0
+      ],
+      "camera_look_at": [
+        -240.0,
+        2.0,
+        -352.0
+      ],
+      "source_sha": "4f61a665bd8fc32cead1fa576bd79547fb51da78",
+      "browser_build": "Chromium 140.0.7339.16",
+      "file": "screenshots/R05_AVE_-240_S0540_S0790_TABLET_MED_dir_rev_day.png",
+      "bytes": 112164,
+      "sha256": "aa1f9f7acaf12f5ec82ba29edbe75045ccfee6eba0b9cbc7f29f082eb62a2d9d",
+      "png_encoding": "1280x720_indexed_256_fastoctree_for_20MB_artifact_limit"
+    },
+    {
+      "candidate_id": "R05_AVE_-240_S0540_S0790",
+      "view": "ped_frontage_day",
+      "preset": "TABLET_MED",
+      "readback_preset": "TABLET_MED",
+      "time_of_day": 12,
+      "sky": "day",
+      "camera_pos": [
+        -254.5,
+        1.7,
+        -227.0
+      ],
+      "camera_look_at": [
+        -222.0,
+        5.5,
+        -227.0
+      ],
+      "source_sha": "4f61a665bd8fc32cead1fa576bd79547fb51da78",
+      "browser_build": "Chromium 140.0.7339.16",
+      "file": "screenshots/R05_AVE_-240_S0540_S0790_TABLET_MED_ped_frontage_day.png",
+      "bytes": 90638,
+      "sha256": "745f114f82814c45bf5910b6af06e8f11e0edebf309f86ccb86788bffff77e5f",
+      "png_encoding": "1280x720_indexed_256_fastoctree_for_20MB_artifact_limit"
+    },
+    {
+      "candidate_id": "R05_AVE_-240_S0540_S0790",
+      "view": "overview_day",
+      "preset": "TABLET_MED",
+      "readback_preset": "TABLET_MED",
+      "time_of_day": 12,
+      "sky": "day",
+      "camera_pos": [
+        -295.0,
+        48.0,
+        -272.0
+      ],
+      "camera_look_at": [
+        -240.0,
+        2.0,
+        -227.0
+      ],
+      "source_sha": "4f61a665bd8fc32cead1fa576bd79547fb51da78",
+      "browser_build": "Chromium 140.0.7339.16",
+      "file": "screenshots/R05_AVE_-240_S0540_S0790_TABLET_MED_overview_day.png",
+      "bytes": 132125,
+      "sha256": "a3158204d4f1df569f70ef180339ccdfffc854461998004c5169f5e50e0d27bc",
+      "png_encoding": "1280x720_indexed_256_fastoctree_for_20MB_artifact_limit"
+    }
+  ]
+}

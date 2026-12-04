@@ -1,0 +1,212 @@
+{
+  "browser_build": "Chromium 140.0.7339.16",
+  "loads": [
+    {
+      "load_id": "S2_PHONE_LOW_r1",
+      "target_preset": "PHONE_LOW",
+      "rep": 1,
+      "readback_preset": "PHONE_LOW",
+      "readback_matches": true,
+      "browser_build": "Chromium 140.0.7339.16",
+      "wall_sec": 17.72,
+      "page_errors": [],
+      "we03_states": {
+        "c3": "OFF",
+        "d": "OFF",
+        "e1": "OFF",
+        "e2": "OFF",
+        "syntheticGroupPresent": false
+      },
+      "building_count": 840,
+      "static_collider_count": 4000,
+      "dynamic_body_count": 69,
+      "buildings_sha256": "d18ee81ef4520ad0537388327439b448260d5bbfafb9956429c26dc16052f748",
+      "static_colliders_sha256": "8c897032a69f50d1217b4316d84085bc1a065e0fdfed6ab04ed7fcaff0093d4c",
+      "raw_log": "raw_loads/S2_PHONE_LOW_r1.json"
+    },
+    {
+      "load_id": "S2_PHONE_LOW_r2",
+      "target_preset": "PHONE_LOW",
+      "rep": 2,
+      "readback_preset": "PHONE_LOW",
+      "readback_matches": true,
+      "browser_build": "Chromium 140.0.7339.16",
+      "wall_sec": 16.872,
+      "page_errors": [],
+      "we03_states": {
+        "c3": "OFF",
+        "d": "OFF",
+        "e1": "OFF",
+        "e2": "OFF",
+        "syntheticGroupPresent": false
+      },
+      "building_count": 840,
+      "static_collider_count": 4000,
+      "dynamic_body_count": 69,
+      "buildings_sha256": "d18ee81ef4520ad0537388327439b448260d5bbfafb9956429c26dc16052f748",
+      "static_colliders_sha256": "8c897032a69f50d1217b4316d84085bc1a065e0fdfed6ab04ed7fcaff0093d4c",
+      "raw_log": "raw_loads/S2_PHONE_LOW_r2.json"
+    },
+    {
+      "load_id": "S2_PHONE_LOW_r3",
+      "target_preset": "PHONE_LOW",
+      "rep": 3,
+      "readback_preset": "PHONE_LOW",
+      "readback_matches": true,
+      "browser_build": "Chromium 140.0.7339.16",
+      "wall_sec": 16.434,
+      "page_errors": [],
+      "we03_states": {
+        "c3": "OFF",
+        "d": "OFF",
+        "e1": "OFF",
+        "e2": "OFF",
+        "syntheticGroupPresent": false
+      },
+      "building_count": 840,
+      "static_collider_count": 4000,
+      "dynamic_body_count": 69,
+      "buildings_sha256": "d18ee81ef4520ad0537388327439b448260d5bbfafb9956429c26dc16052f748",
+      "static_colliders_sha256": "8c897032a69f50d1217b4316d84085bc1a065e0fdfed6ab04ed7fcaff0093d4c",
+      "raw_log": "raw_loads/S2_PHONE_LOW_r3.json"
+    },
+    {
+      "load_id": "S2_DESKTOP_HIGH_r1",
+      "target_preset": "DESKTOP_HIGH",
+      "rep": 1,
+      "readback_preset": "DESKTOP_HIGH",
+      "readback_matches": true,
+      "browser_build": "Chromium 140.0.7339.16",
+      "wall_sec": 21.278,
+      "page_errors": [],
+      "we03_states": {
+        "c3": "OFF",
+        "d": "OFF",
+        "e1": "OFF",
+        "e2": "OFF",
+        "syntheticGroupPresent": false
+      },
+      "building_count": 704,
+      "static_collider_count": 4030,
+      "dynamic_body_count": 140,
+      "buildings_sha256": "c64c55ba4e9bf6116e075622072a8d859e4013c31a4048c287b7c1e6261172e0",
+      "static_colliders_sha256": "199994e82c70d7e4315753f83f580eeecea7a7d0306e75f8352c1b3315501878",
+      "raw_log": "raw_loads/S2_DESKTOP_HIGH_r1.json"
+    },
+    {
+      "load_id": "S2_DESKTOP_HIGH_r2",
+      "target_preset": "DESKTOP_HIGH",
+      "rep": 2,
+      "readback_preset": "DESKTOP_HIGH",
+      "readback_matches": true,
+      "browser_build": "Chromium 140.0.7339.16",
+      "wall_sec": 22.439,
+      "page_errors": [],
+      "we03_states": {
+        "c3": "OFF",
+        "d": "OFF",
+        "e1": "OFF",
+        "e2": "OFF",
+        "syntheticGroupPresent": false
+      },
+      "building_count": 704,
+      "static_collider_count": 4030,
+      "dynamic_body_count": 140,
+      "buildings_sha256": "c64c55ba4e9bf6116e075622072a8d859e4013c31a4048c287b7c1e6261172e0",
+      "static_colliders_sha256": "199994e82c70d7e4315753f83f580eeecea7a7d0306e75f8352c1b3315501878",
+      "raw_log": "raw_loads/S2_DESKTOP_HIGH_r2.json"
+    },
+    {
+      "load_id": "S2_DESKTOP_HIGH_r3",
+      "target_preset": "DESKTOP_HIGH",
+      "rep": 3,
+      "readback_preset": "DESKTOP_HIGH",
+      "readback_matches": true,
+      "browser_build": "Chromium 140.0.7339.16",
+      "wall_sec": 21.567,
+      "page_errors": [],
+      "we03_states": {
+        "c3": "OFF",
+        "d": "OFF",
+        "e1": "OFF",
+        "e2": "OFF",
+        "syntheticGroupPresent": false
+      },
+      "building_count": 704,
+      "static_collider_count": 4030,
+      "dynamic_body_count": 140,
+      "buildings_sha256": "c64c55ba4e9bf6116e075622072a8d859e4013c31a4048c287b7c1e6261172e0",
+      "static_colliders_sha256": "199994e82c70d7e4315753f83f580eeecea7a7d0306e75f8352c1b3315501878",
+      "raw_log": "raw_loads/S2_DESKTOP_HIGH_r3.json"
+    },
+    {
+      "load_id": "S2_TABLET_HIGH_r1",
+      "target_preset": "TABLET_HIGH",
+      "rep": 1,
+      "readback_preset": "TABLET_HIGH",
+      "readback_matches": true,
+      "browser_build": "Chromium 140.0.7339.16",
+      "wall_sec": 18.051,
+      "page_errors": [],
+      "we03_states": {
+        "c3": "OFF",
+        "d": "OFF",
+        "e1": "OFF",
+        "e2": "OFF",
+        "syntheticGroupPresent": false
+      },
+      "building_count": 840,
+      "static_collider_count": 4000,
+      "dynamic_body_count": 132,
+      "buildings_sha256": "d18ee81ef4520ad0537388327439b448260d5bbfafb9956429c26dc16052f748",
+      "static_colliders_sha256": "382cc7559e19ee49b9e7e77792a06a76546656e0bc172d25cc882dd81af6224e",
+      "raw_log": "raw_loads/S2_TABLET_HIGH_r1.json"
+    },
+    {
+      "load_id": "S2_IGPU_HIGH_r1",
+      "target_preset": "IGPU_HIGH",
+      "rep": 1,
+      "readback_preset": "IGPU_HIGH",
+      "readback_matches": true,
+      "browser_build": "Chromium 140.0.7339.16",
+      "wall_sec": 18.499,
+      "page_errors": [],
+      "we03_states": {
+        "c3": "OFF",
+        "d": "OFF",
+        "e1": "OFF",
+        "e2": "OFF",
+        "syntheticGroupPresent": false
+      },
+      "building_count": 840,
+      "static_collider_count": 4000,
+      "dynamic_body_count": 130,
+      "buildings_sha256": "d18ee81ef4520ad0537388327439b448260d5bbfafb9956429c26dc16052f748",
+      "static_colliders_sha256": "45a75fa10604f7138aaadb22b87e784c823d163f21c3851a9fd49f9305e22a14",
+      "raw_log": "raw_loads/S2_IGPU_HIGH_r1.json"
+    },
+    {
+      "load_id": "S2_DESKTOP_ULTRA_r1",
+      "target_preset": "DESKTOP_ULTRA",
+      "rep": 1,
+      "readback_preset": "DESKTOP_ULTRA",
+      "readback_matches": true,
+      "browser_build": "Chromium 140.0.7339.16",
+      "wall_sec": 20.337,
+      "page_errors": [],
+      "we03_states": {
+        "c3": "OFF",
+        "d": "OFF",
+        "e1": "OFF",
+        "e2": "OFF",
+        "syntheticGroupPresent": false
+      },
+      "building_count": 704,
+      "static_collider_count": 4030,
+      "dynamic_body_count": 164,
+      "buildings_sha256": "c64c55ba4e9bf6116e075622072a8d859e4013c31a4048c287b7c1e6261172e0",
+      "static_colliders_sha256": "6cd3acdf2adae6213b0e9813218c19229871cfa582d2b22b8c55718b281dc509",
+      "raw_log": "raw_loads/S2_DESKTOP_ULTRA_r1.json"
+    }
+  ]
+}
