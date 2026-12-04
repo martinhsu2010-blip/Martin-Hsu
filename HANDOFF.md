@@ -28,3 +28,4 @@
 2026-12-04: T-018F2 and WE-03 ACCEPTED (D-121). Open: combined benefit PENDING_EVIDENCE, M4 unruled, device runs NOT_RUN. WE-04..WE-09, production migration, budget promotion not authorized.
 2026-12-04: T-019 (WE-04 umbrella) and T-019A1 registered (D-122); Gemini not started (needs merged docs PR + handoff SHA). Building production A/B/C unselected. A2 and later nodes not authorized.
 2026-12-04: T-019A1 ACCEPTED (D-123); evidence `specs/we04/a1/`. R04 shares are not 70/30 evidence (rule table needs design review); R05 top 3 mechanical. A2 and later nodes, building A/B/C choice, production migration, budget promotion not authorized.
+2026-12-04: T-019A2 registered (D-124, G0 A2-C1..C12; limits 1,100/800/800; waiver only while runtime byte-identical); Gemini not started (needs merged docs PR + handoff SHA). B1/C1 and later nodes not authorized.
