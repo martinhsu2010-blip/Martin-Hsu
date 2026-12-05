@@ -1,0 +1,237 @@
+{
+  "schema_version": "we04a2-collision-links-1.0",
+  "execution_sha": "2549a5066fee52f8ed8a00b75237844fca501511",
+  "by_preset": {
+    "PHONE_LOW": {
+      "static_shape_count": 4000,
+      "static_unique_body_count": 495,
+      "body_count_equals_building_count": false,
+      "by_shape_type": {
+        "Box": 3649,
+        "Cylinder": 1,
+        "Trimesh": 2,
+        "ConvexPolyhedron": 348
+      },
+      "by_precision": {
+        "EXACT_OUTLINE": 3997,
+        "CONSERVATIVE_PROXY": 3
+      },
+      "city_infill_linked_shapes": 776,
+      "trees_with_collider_definition": 693,
+      "trees_active_in_physicsWorld": 37,
+      "trees_pooled_inactive_definition_present": 656,
+      "unlinked_suburb_parcels_direct_shape": 210,
+      "note": "Suburb houses map to compound WORLD.suburbBodies; body count != building count; inactive pooled trees retain TREE_COLLIDERS.entries definitions."
+    },
+    "PHONE_MED": {
+      "static_shape_count": 4000,
+      "static_unique_body_count": 495,
+      "body_count_equals_building_count": false,
+      "by_shape_type": {
+        "Box": 3649,
+        "Cylinder": 1,
+        "Trimesh": 2,
+        "ConvexPolyhedron": 348
+      },
+      "by_precision": {
+        "EXACT_OUTLINE": 3997,
+        "CONSERVATIVE_PROXY": 3
+      },
+      "city_infill_linked_shapes": 776,
+      "trees_with_collider_definition": 693,
+      "trees_active_in_physicsWorld": 37,
+      "trees_pooled_inactive_definition_present": 656,
+      "unlinked_suburb_parcels_direct_shape": 210,
+      "note": "Suburb houses map to compound WORLD.suburbBodies; body count != building count; inactive pooled trees retain TREE_COLLIDERS.entries definitions."
+    },
+    "TABLET_LOW": {
+      "static_shape_count": 4000,
+      "static_unique_body_count": 495,
+      "body_count_equals_building_count": false,
+      "by_shape_type": {
+        "Box": 3649,
+        "Cylinder": 1,
+        "Trimesh": 2,
+        "ConvexPolyhedron": 348
+      },
+      "by_precision": {
+        "EXACT_OUTLINE": 3997,
+        "CONSERVATIVE_PROXY": 3
+      },
+      "city_infill_linked_shapes": 776,
+      "trees_with_collider_definition": 693,
+      "trees_active_in_physicsWorld": 37,
+      "trees_pooled_inactive_definition_present": 656,
+      "unlinked_suburb_parcels_direct_shape": 210,
+      "note": "Suburb houses map to compound WORLD.suburbBodies; body count != building count; inactive pooled trees retain TREE_COLLIDERS.entries definitions."
+    },
+    "TABLET_MED": {
+      "static_shape_count": 4000,
+      "static_unique_body_count": 495,
+      "body_count_equals_building_count": false,
+      "by_shape_type": {
+        "Box": 3649,
+        "Cylinder": 1,
+        "Trimesh": 2,
+        "ConvexPolyhedron": 348
+      },
+      "by_precision": {
+        "EXACT_OUTLINE": 3997,
+        "CONSERVATIVE_PROXY": 3
+      },
+      "city_infill_linked_shapes": 776,
+      "trees_with_collider_definition": 693,
+      "trees_active_in_physicsWorld": 37,
+      "trees_pooled_inactive_definition_present": 656,
+      "unlinked_suburb_parcels_direct_shape": 210,
+      "note": "Suburb houses map to compound WORLD.suburbBodies; body count != building count; inactive pooled trees retain TREE_COLLIDERS.entries definitions."
+    },
+    "TABLET_HIGH": {
+      "static_shape_count": 4000,
+      "static_unique_body_count": 495,
+      "body_count_equals_building_count": false,
+      "by_shape_type": {
+        "Box": 3649,
+        "Cylinder": 1,
+        "Trimesh": 2,
+        "ConvexPolyhedron": 348
+      },
+      "by_precision": {
+        "EXACT_OUTLINE": 3997,
+        "CONSERVATIVE_PROXY": 3
+      },
+      "city_infill_linked_shapes": 776,
+      "trees_with_collider_definition": 693,
+      "trees_active_in_physicsWorld": 37,
+      "trees_pooled_inactive_definition_present": 656,
+      "unlinked_suburb_parcels_direct_shape": 210,
+      "note": "Suburb houses map to compound WORLD.suburbBodies; body count != building count; inactive pooled trees retain TREE_COLLIDERS.entries definitions."
+    },
+    "DESKTOP_MED": {
+      "static_shape_count": 4030,
+      "static_unique_body_count": 560,
+      "body_count_equals_building_count": false,
+      "by_shape_type": {
+        "Box": 3679,
+        "Cylinder": 1,
+        "Trimesh": 2,
+        "ConvexPolyhedron": 348
+      },
+      "by_precision": {
+        "EXACT_OUTLINE": 4027,
+        "CONSERVATIVE_PROXY": 3
+      },
+      "city_infill_linked_shapes": 554,
+      "trees_with_collider_definition": 1216,
+      "trees_active_in_physicsWorld": 23,
+      "trees_pooled_inactive_definition_present": 1193,
+      "unlinked_suburb_parcels_direct_shape": 390,
+      "note": "Suburb houses map to compound WORLD.suburbBodies; body count != building count; inactive pooled trees retain TREE_COLLIDERS.entries definitions."
+    },
+    "DESKTOP_HIGH": {
+      "static_shape_count": 4030,
+      "static_unique_body_count": 560,
+      "body_count_equals_building_count": false,
+      "by_shape_type": {
+        "Box": 3679,
+        "Cylinder": 1,
+        "Trimesh": 2,
+        "ConvexPolyhedron": 348
+      },
+      "by_precision": {
+        "EXACT_OUTLINE": 4027,
+        "CONSERVATIVE_PROXY": 3
+      },
+      "city_infill_linked_shapes": 554,
+      "trees_with_collider_definition": 1216,
+      "trees_active_in_physicsWorld": 23,
+      "trees_pooled_inactive_definition_present": 1193,
+      "unlinked_suburb_parcels_direct_shape": 390,
+      "note": "Suburb houses map to compound WORLD.suburbBodies; body count != building count; inactive pooled trees retain TREE_COLLIDERS.entries definitions."
+    },
+    "DESKTOP_ULTRA": {
+      "static_shape_count": 4030,
+      "static_unique_body_count": 560,
+      "body_count_equals_building_count": false,
+      "by_shape_type": {
+        "Box": 3679,
+        "Cylinder": 1,
+        "Trimesh": 2,
+        "ConvexPolyhedron": 348
+      },
+      "by_precision": {
+        "EXACT_OUTLINE": 4027,
+        "CONSERVATIVE_PROXY": 3
+      },
+      "city_infill_linked_shapes": 554,
+      "trees_with_collider_definition": 1216,
+      "trees_active_in_physicsWorld": 23,
+      "trees_pooled_inactive_definition_present": 1193,
+      "unlinked_suburb_parcels_direct_shape": 390,
+      "note": "Suburb houses map to compound WORLD.suburbBodies; body count != building count; inactive pooled trees retain TREE_COLLIDERS.entries definitions."
+    },
+    "IGPU_LOW": {
+      "static_shape_count": 4000,
+      "static_unique_body_count": 495,
+      "body_count_equals_building_count": false,
+      "by_shape_type": {
+        "Box": 3649,
+        "Cylinder": 1,
+        "Trimesh": 2,
+        "ConvexPolyhedron": 348
+      },
+      "by_precision": {
+        "EXACT_OUTLINE": 3997,
+        "CONSERVATIVE_PROXY": 3
+      },
+      "city_infill_linked_shapes": 776,
+      "trees_with_collider_definition": 693,
+      "trees_active_in_physicsWorld": 37,
+      "trees_pooled_inactive_definition_present": 656,
+      "unlinked_suburb_parcels_direct_shape": 210,
+      "note": "Suburb houses map to compound WORLD.suburbBodies; body count != building count; inactive pooled trees retain TREE_COLLIDERS.entries definitions."
+    },
+    "IGPU_MED": {
+      "static_shape_count": 4000,
+      "static_unique_body_count": 495,
+      "body_count_equals_building_count": false,
+      "by_shape_type": {
+        "Box": 3649,
+        "Cylinder": 1,
+        "Trimesh": 2,
+        "ConvexPolyhedron": 348
+      },
+      "by_precision": {
+        "EXACT_OUTLINE": 3997,
+        "CONSERVATIVE_PROXY": 3
+      },
+      "city_infill_linked_shapes": 776,
+      "trees_with_collider_definition": 693,
+      "trees_active_in_physicsWorld": 37,
+      "trees_pooled_inactive_definition_present": 656,
+      "unlinked_suburb_parcels_direct_shape": 210,
+      "note": "Suburb houses map to compound WORLD.suburbBodies; body count != building count; inactive pooled trees retain TREE_COLLIDERS.entries definitions."
+    },
+    "IGPU_HIGH": {
+      "static_shape_count": 4000,
+      "static_unique_body_count": 495,
+      "body_count_equals_building_count": false,
+      "by_shape_type": {
+        "Box": 3649,
+        "Cylinder": 1,
+        "Trimesh": 2,
+        "ConvexPolyhedron": 348
+      },
+      "by_precision": {
+        "EXACT_OUTLINE": 3997,
+        "CONSERVATIVE_PROXY": 3
+      },
+      "city_infill_linked_shapes": 776,
+      "trees_with_collider_definition": 693,
+      "trees_active_in_physicsWorld": 37,
+      "trees_pooled_inactive_definition_present": 656,
+      "unlinked_suburb_parcels_direct_shape": 210,
+      "note": "Suburb houses map to compound WORLD.suburbBodies; body count != building count; inactive pooled trees retain TREE_COLLIDERS.entries definitions."
+    }
+  }
+}

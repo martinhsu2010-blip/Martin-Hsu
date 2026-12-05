@@ -1,0 +1,2494 @@
+{
+  "schema_version": "we04a2-preset-world-diff-1.1",
+  "execution_sha": "2549a5066fee52f8ed8a00b75237844fca501511",
+  "f2_slot_type_normalization_before_after": {
+    "pair": "PHONE_LOW__vs__DESKTOP_HIGH",
+    "family": "CITY_INFILL",
+    "before_unnormalized": {
+      "SAME": 53,
+      "SAME_BUT_ATTRS_DIFFER": 168,
+      "differing_fields": {
+        "height_m": 168
+      },
+      "MATCHED_BY_KEY_TOTAL": 221,
+      "CHANGED": 2,
+      "PRESET_ONLY_A": 553,
+      "PRESET_ONLY_B": 331,
+      "PRESET_ONLY": 884,
+      "AMBIGUOUS_GROUPS": 0,
+      "AMBIGUOUS_MEMBERS": 0,
+      "UNKNOWN": 0,
+      "ambiguous_detail": []
+    },
+    "after_normalized_city_infill": {
+      "SAME": 53,
+      "SAME_BUT_ATTRS_DIFFER": 173,
+      "differing_fields": {
+        "height_m": 172,
+        "semantic_type": 5
+      },
+      "MATCHED_BY_KEY_TOTAL": 226,
+      "CHANGED": 2,
+      "PRESET_ONLY_A": 548,
+      "PRESET_ONLY_B": 326,
+      "PRESET_ONLY": 874,
+      "AMBIGUOUS_GROUPS": 0,
+      "AMBIGUOUS_MEMBERS": 0,
+      "UNKNOWN": 0,
+      "ambiguous_detail": []
+    }
+  },
+  "repeat_fingerprint_agreement": {
+    "PHONE_LOW": {
+      "ROADS": {
+        "equal_across_3_loads": true,
+        "unique_fingerprints": [
+          "93b0c801e1a6e005b710074368fce76fe88019a2b9535cea5c3182f4da8f91fb"
+        ]
+      },
+      "TERRAIN": {
+        "equal_across_3_loads": true,
+        "unique_fingerprints": [
+          "ffaf74ffb40185a62ad1d151101c8f8a296bf8d0df5b84555797d1422ff5c2c6"
+        ]
+      },
+      "CITY_ORIGINAL": {
+        "equal_across_3_loads": true,
+        "unique_fingerprints": [
+          "e78296249af3533dc8615c2e27f261f11887645fcd0e8fbd97b8819b9ee8cab4"
+        ]
+      },
+      "CITY_INFILL": {
+        "equal_across_3_loads": true,
+        "unique_fingerprints": [
+          "de42382f4f866b07d9b4bee14429fdc57f0d8854261e90556ea7610c20f17d90"
+        ]
+      },
+      "SUBURB_HOUSES": {
+        "equal_across_3_loads": true,
+        "unique_fingerprints": [
+          "a6cf66714461a86057bc26a60ede34cc12c26f1f8edaa339557cab37c4ae465a"
+        ]
+      },
+      "SITE_A": {
+        "equal_across_3_loads": true,
+        "unique_fingerprints": [
+          "5899325455b45957e490521309dfbb3900190beb14091ca6b4ea1e2d5e6b51cc"
+        ]
+      },
+      "STATIC_COLLISION": {
+        "equal_across_3_loads": true,
+        "unique_fingerprints": [
+          "857275f51282998ee486e352a2ffcb29873d047b1c6d2b2f66938a38fc25ac92"
+        ]
+      },
+      "ANCHORS": {
+        "equal_across_3_loads": true,
+        "unique_fingerprints": [
+          "7d79a7b723ecb42bad15dba3298d4260d9b3a04f667d08e4d4706f92c90c8b08"
+        ]
+      },
+      "TREES": {
+        "equal_across_3_loads": true,
+        "unique_fingerprints": [
+          "64b6ab2525af009e5f213991f3ff15cce34bdf0ef744b2e6218f4eea40c31107"
+        ]
+      },
+      "STREET_FIXTURES": {
+        "equal_across_3_loads": true,
+        "unique_fingerprints": [
+          null
+        ]
+      }
+    },
+    "PHONE_MED": {
+      "ROADS": {
+        "equal_across_3_loads": true,
+        "unique_fingerprints": [
+          "93b0c801e1a6e005b710074368fce76fe88019a2b9535cea5c3182f4da8f91fb"
+        ]
+      },
+      "TERRAIN": {
+        "equal_across_3_loads": true,
+        "unique_fingerprints": [
+          "ffaf74ffb40185a62ad1d151101c8f8a296bf8d0df5b84555797d1422ff5c2c6"
+        ]
+      },
+      "CITY_ORIGINAL": {
+        "equal_across_3_loads": true,
+        "unique_fingerprints": [
+          "e78296249af3533dc8615c2e27f261f11887645fcd0e8fbd97b8819b9ee8cab4"
+        ]
+      },
+      "CITY_INFILL": {
+        "equal_across_3_loads": true,
+        "unique_fingerprints": [
+          "de42382f4f866b07d9b4bee14429fdc57f0d8854261e90556ea7610c20f17d90"
+        ]
+      },
+      "SUBURB_HOUSES": {
+        "equal_across_3_loads": true,
+        "unique_fingerprints": [
+          "a6cf66714461a86057bc26a60ede34cc12c26f1f8edaa339557cab37c4ae465a"
+        ]
+      },
+      "SITE_A": {
+        "equal_across_3_loads": true,
+        "unique_fingerprints": [
+          "5899325455b45957e490521309dfbb3900190beb14091ca6b4ea1e2d5e6b51cc"
+        ]
+      },
+      "STATIC_COLLISION": {
+        "equal_across_3_loads": true,
+        "unique_fingerprints": [
+          "857275f51282998ee486e352a2ffcb29873d047b1c6d2b2f66938a38fc25ac92"
+        ]
+      },
+      "ANCHORS": {
+        "equal_across_3_loads": true,
+        "unique_fingerprints": [
+          "7d79a7b723ecb42bad15dba3298d4260d9b3a04f667d08e4d4706f92c90c8b08"
+        ]
+      },
+      "TREES": {
+        "equal_across_3_loads": true,
+        "unique_fingerprints": [
+          "64b6ab2525af009e5f213991f3ff15cce34bdf0ef744b2e6218f4eea40c31107"
+        ]
+      },
+      "STREET_FIXTURES": {
+        "equal_across_3_loads": true,
+        "unique_fingerprints": [
+          null
+        ]
+      }
+    },
+    "TABLET_LOW": {
+      "ROADS": {
+        "equal_across_3_loads": true,
+        "unique_fingerprints": [
+          "93b0c801e1a6e005b710074368fce76fe88019a2b9535cea5c3182f4da8f91fb"
+        ]
+      },
+      "TERRAIN": {
+        "equal_across_3_loads": true,
+        "unique_fingerprints": [
+          "ffaf74ffb40185a62ad1d151101c8f8a296bf8d0df5b84555797d1422ff5c2c6"
+        ]
+      },
+      "CITY_ORIGINAL": {
+        "equal_across_3_loads": true,
+        "unique_fingerprints": [
+          "e78296249af3533dc8615c2e27f261f11887645fcd0e8fbd97b8819b9ee8cab4"
+        ]
+      },
+      "CITY_INFILL": {
+        "equal_across_3_loads": true,
+        "unique_fingerprints": [
+          "de42382f4f866b07d9b4bee14429fdc57f0d8854261e90556ea7610c20f17d90"
+        ]
+      },
+      "SUBURB_HOUSES": {
+        "equal_across_3_loads": true,
+        "unique_fingerprints": [
+          "a6cf66714461a86057bc26a60ede34cc12c26f1f8edaa339557cab37c4ae465a"
+        ]
+      },
+      "SITE_A": {
+        "equal_across_3_loads": true,
+        "unique_fingerprints": [
+          "5899325455b45957e490521309dfbb3900190beb14091ca6b4ea1e2d5e6b51cc"
+        ]
+      },
+      "STATIC_COLLISION": {
+        "equal_across_3_loads": true,
+        "unique_fingerprints": [
+          "857275f51282998ee486e352a2ffcb29873d047b1c6d2b2f66938a38fc25ac92"
+        ]
+      },
+      "ANCHORS": {
+        "equal_across_3_loads": true,
+        "unique_fingerprints": [
+          "7d79a7b723ecb42bad15dba3298d4260d9b3a04f667d08e4d4706f92c90c8b08"
+        ]
+      },
+      "TREES": {
+        "equal_across_3_loads": true,
+        "unique_fingerprints": [
+          "64b6ab2525af009e5f213991f3ff15cce34bdf0ef744b2e6218f4eea40c31107"
+        ]
+      },
+      "STREET_FIXTURES": {
+        "equal_across_3_loads": true,
+        "unique_fingerprints": [
+          null
+        ]
+      }
+    },
+    "TABLET_MED": {
+      "ROADS": {
+        "equal_across_3_loads": true,
+        "unique_fingerprints": [
+          "93b0c801e1a6e005b710074368fce76fe88019a2b9535cea5c3182f4da8f91fb"
+        ]
+      },
+      "TERRAIN": {
+        "equal_across_3_loads": true,
+        "unique_fingerprints": [
+          "ffaf74ffb40185a62ad1d151101c8f8a296bf8d0df5b84555797d1422ff5c2c6"
+        ]
+      },
+      "CITY_ORIGINAL": {
+        "equal_across_3_loads": true,
+        "unique_fingerprints": [
+          "e78296249af3533dc8615c2e27f261f11887645fcd0e8fbd97b8819b9ee8cab4"
+        ]
+      },
+      "CITY_INFILL": {
+        "equal_across_3_loads": true,
+        "unique_fingerprints": [
+          "de42382f4f866b07d9b4bee14429fdc57f0d8854261e90556ea7610c20f17d90"
+        ]
+      },
+      "SUBURB_HOUSES": {
+        "equal_across_3_loads": true,
+        "unique_fingerprints": [
+          "a6cf66714461a86057bc26a60ede34cc12c26f1f8edaa339557cab37c4ae465a"
+        ]
+      },
+      "SITE_A": {
+        "equal_across_3_loads": true,
+        "unique_fingerprints": [
+          "5899325455b45957e490521309dfbb3900190beb14091ca6b4ea1e2d5e6b51cc"
+        ]
+      },
+      "STATIC_COLLISION": {
+        "equal_across_3_loads": true,
+        "unique_fingerprints": [
+          "857275f51282998ee486e352a2ffcb29873d047b1c6d2b2f66938a38fc25ac92"
+        ]
+      },
+      "ANCHORS": {
+        "equal_across_3_loads": true,
+        "unique_fingerprints": [
+          "7d79a7b723ecb42bad15dba3298d4260d9b3a04f667d08e4d4706f92c90c8b08"
+        ]
+      },
+      "TREES": {
+        "equal_across_3_loads": true,
+        "unique_fingerprints": [
+          "64b6ab2525af009e5f213991f3ff15cce34bdf0ef744b2e6218f4eea40c31107"
+        ]
+      },
+      "STREET_FIXTURES": {
+        "equal_across_3_loads": true,
+        "unique_fingerprints": [
+          null
+        ]
+      }
+    },
+    "TABLET_HIGH": {
+      "ROADS": {
+        "equal_across_3_loads": true,
+        "unique_fingerprints": [
+          "93b0c801e1a6e005b710074368fce76fe88019a2b9535cea5c3182f4da8f91fb"
+        ]
+      },
+      "TERRAIN": {
+        "equal_across_3_loads": true,
+        "unique_fingerprints": [
+          "ffaf74ffb40185a62ad1d151101c8f8a296bf8d0df5b84555797d1422ff5c2c6"
+        ]
+      },
+      "CITY_ORIGINAL": {
+        "equal_across_3_loads": true,
+        "unique_fingerprints": [
+          "e78296249af3533dc8615c2e27f261f11887645fcd0e8fbd97b8819b9ee8cab4"
+        ]
+      },
+      "CITY_INFILL": {
+        "equal_across_3_loads": true,
+        "unique_fingerprints": [
+          "de42382f4f866b07d9b4bee14429fdc57f0d8854261e90556ea7610c20f17d90"
+        ]
+      },
+      "SUBURB_HOUSES": {
+        "equal_across_3_loads": true,
+        "unique_fingerprints": [
+          "a6cf66714461a86057bc26a60ede34cc12c26f1f8edaa339557cab37c4ae465a"
+        ]
+      },
+      "SITE_A": {
+        "equal_across_3_loads": true,
+        "unique_fingerprints": [
+          "5899325455b45957e490521309dfbb3900190beb14091ca6b4ea1e2d5e6b51cc"
+        ]
+      },
+      "STATIC_COLLISION": {
+        "equal_across_3_loads": true,
+        "unique_fingerprints": [
+          "857275f51282998ee486e352a2ffcb29873d047b1c6d2b2f66938a38fc25ac92"
+        ]
+      },
+      "ANCHORS": {
+        "equal_across_3_loads": true,
+        "unique_fingerprints": [
+          "7d79a7b723ecb42bad15dba3298d4260d9b3a04f667d08e4d4706f92c90c8b08"
+        ]
+      },
+      "TREES": {
+        "equal_across_3_loads": true,
+        "unique_fingerprints": [
+          "64b6ab2525af009e5f213991f3ff15cce34bdf0ef744b2e6218f4eea40c31107"
+        ]
+      },
+      "STREET_FIXTURES": {
+        "equal_across_3_loads": true,
+        "unique_fingerprints": [
+          null
+        ]
+      }
+    },
+    "DESKTOP_MED": {
+      "ROADS": {
+        "equal_across_3_loads": true,
+        "unique_fingerprints": [
+          "93b0c801e1a6e005b710074368fce76fe88019a2b9535cea5c3182f4da8f91fb"
+        ]
+      },
+      "TERRAIN": {
+        "equal_across_3_loads": true,
+        "unique_fingerprints": [
+          "ffaf74ffb40185a62ad1d151101c8f8a296bf8d0df5b84555797d1422ff5c2c6"
+        ]
+      },
+      "CITY_ORIGINAL": {
+        "equal_across_3_loads": true,
+        "unique_fingerprints": [
+          "f89c511565a56b9b15d0f4ac50eb6bd2fb4089103a3913fff6f58a1e9213d466"
+        ]
+      },
+      "CITY_INFILL": {
+        "equal_across_3_loads": true,
+        "unique_fingerprints": [
+          "0d018493d78bccfa3ffdc6a5f87bf974bd4af590082452b8a925efeec4156938"
+        ]
+      },
+      "SUBURB_HOUSES": {
+        "equal_across_3_loads": true,
+        "unique_fingerprints": [
+          "08c6b89b173f88c162ed12dd2aebb0341b074c52ef98410464d72d5cd17b5b72"
+        ]
+      },
+      "SITE_A": {
+        "equal_across_3_loads": true,
+        "unique_fingerprints": [
+          "5899325455b45957e490521309dfbb3900190beb14091ca6b4ea1e2d5e6b51cc"
+        ]
+      },
+      "STATIC_COLLISION": {
+        "equal_across_3_loads": true,
+        "unique_fingerprints": [
+          "06411f473166a099d48b1bd753c724b616b97e39323fa2d38a54928c8886f419"
+        ]
+      },
+      "ANCHORS": {
+        "equal_across_3_loads": true,
+        "unique_fingerprints": [
+          "7d79a7b723ecb42bad15dba3298d4260d9b3a04f667d08e4d4706f92c90c8b08"
+        ]
+      },
+      "TREES": {
+        "equal_across_3_loads": true,
+        "unique_fingerprints": [
+          "952272962e7780265d8131f764b1b08b62af4cf26ec3fb9428b4ced817cde0a3"
+        ]
+      },
+      "STREET_FIXTURES": {
+        "equal_across_3_loads": true,
+        "unique_fingerprints": [
+          null
+        ]
+      }
+    },
+    "DESKTOP_HIGH": {
+      "ROADS": {
+        "equal_across_3_loads": true,
+        "unique_fingerprints": [
+          "93b0c801e1a6e005b710074368fce76fe88019a2b9535cea5c3182f4da8f91fb"
+        ]
+      },
+      "TERRAIN": {
+        "equal_across_3_loads": true,
+        "unique_fingerprints": [
+          "ffaf74ffb40185a62ad1d151101c8f8a296bf8d0df5b84555797d1422ff5c2c6"
+        ]
+      },
+      "CITY_ORIGINAL": {
+        "equal_across_3_loads": true,
+        "unique_fingerprints": [
+          "f89c511565a56b9b15d0f4ac50eb6bd2fb4089103a3913fff6f58a1e9213d466"
+        ]
+      },
+      "CITY_INFILL": {
+        "equal_across_3_loads": true,
+        "unique_fingerprints": [
+          "0d018493d78bccfa3ffdc6a5f87bf974bd4af590082452b8a925efeec4156938"
+        ]
+      },
+      "SUBURB_HOUSES": {
+        "equal_across_3_loads": true,
+        "unique_fingerprints": [
+          "08c6b89b173f88c162ed12dd2aebb0341b074c52ef98410464d72d5cd17b5b72"
+        ]
+      },
+      "SITE_A": {
+        "equal_across_3_loads": true,
+        "unique_fingerprints": [
+          "5899325455b45957e490521309dfbb3900190beb14091ca6b4ea1e2d5e6b51cc"
+        ]
+      },
+      "STATIC_COLLISION": {
+        "equal_across_3_loads": true,
+        "unique_fingerprints": [
+          "06411f473166a099d48b1bd753c724b616b97e39323fa2d38a54928c8886f419"
+        ]
+      },
+      "ANCHORS": {
+        "equal_across_3_loads": true,
+        "unique_fingerprints": [
+          "7d79a7b723ecb42bad15dba3298d4260d9b3a04f667d08e4d4706f92c90c8b08"
+        ]
+      },
+      "TREES": {
+        "equal_across_3_loads": true,
+        "unique_fingerprints": [
+          "952272962e7780265d8131f764b1b08b62af4cf26ec3fb9428b4ced817cde0a3"
+        ]
+      },
+      "STREET_FIXTURES": {
+        "equal_across_3_loads": true,
+        "unique_fingerprints": [
+          null
+        ]
+      }
+    },
+    "DESKTOP_ULTRA": {
+      "ROADS": {
+        "equal_across_3_loads": true,
+        "unique_fingerprints": [
+          "93b0c801e1a6e005b710074368fce76fe88019a2b9535cea5c3182f4da8f91fb"
+        ]
+      },
+      "TERRAIN": {
+        "equal_across_3_loads": true,
+        "unique_fingerprints": [
+          "ffaf74ffb40185a62ad1d151101c8f8a296bf8d0df5b84555797d1422ff5c2c6"
+        ]
+      },
+      "CITY_ORIGINAL": {
+        "equal_across_3_loads": true,
+        "unique_fingerprints": [
+          "f89c511565a56b9b15d0f4ac50eb6bd2fb4089103a3913fff6f58a1e9213d466"
+        ]
+      },
+      "CITY_INFILL": {
+        "equal_across_3_loads": true,
+        "unique_fingerprints": [
+          "0d018493d78bccfa3ffdc6a5f87bf974bd4af590082452b8a925efeec4156938"
+        ]
+      },
+      "SUBURB_HOUSES": {
+        "equal_across_3_loads": true,
+        "unique_fingerprints": [
+          "08c6b89b173f88c162ed12dd2aebb0341b074c52ef98410464d72d5cd17b5b72"
+        ]
+      },
+      "SITE_A": {
+        "equal_across_3_loads": true,
+        "unique_fingerprints": [
+          "5899325455b45957e490521309dfbb3900190beb14091ca6b4ea1e2d5e6b51cc"
+        ]
+      },
+      "STATIC_COLLISION": {
+        "equal_across_3_loads": true,
+        "unique_fingerprints": [
+          "06411f473166a099d48b1bd753c724b616b97e39323fa2d38a54928c8886f419"
+        ]
+      },
+      "ANCHORS": {
+        "equal_across_3_loads": true,
+        "unique_fingerprints": [
+          "7d79a7b723ecb42bad15dba3298d4260d9b3a04f667d08e4d4706f92c90c8b08"
+        ]
+      },
+      "TREES": {
+        "equal_across_3_loads": true,
+        "unique_fingerprints": [
+          "952272962e7780265d8131f764b1b08b62af4cf26ec3fb9428b4ced817cde0a3"
+        ]
+      },
+      "STREET_FIXTURES": {
+        "equal_across_3_loads": true,
+        "unique_fingerprints": [
+          null
+        ]
+      }
+    },
+    "IGPU_LOW": {
+      "ROADS": {
+        "equal_across_3_loads": true,
+        "unique_fingerprints": [
+          "93b0c801e1a6e005b710074368fce76fe88019a2b9535cea5c3182f4da8f91fb"
+        ]
+      },
+      "TERRAIN": {
+        "equal_across_3_loads": true,
+        "unique_fingerprints": [
+          "ffaf74ffb40185a62ad1d151101c8f8a296bf8d0df5b84555797d1422ff5c2c6"
+        ]
+      },
+      "CITY_ORIGINAL": {
+        "equal_across_3_loads": true,
+        "unique_fingerprints": [
+          "e78296249af3533dc8615c2e27f261f11887645fcd0e8fbd97b8819b9ee8cab4"
+        ]
+      },
+      "CITY_INFILL": {
+        "equal_across_3_loads": true,
+        "unique_fingerprints": [
+          "de42382f4f866b07d9b4bee14429fdc57f0d8854261e90556ea7610c20f17d90"
+        ]
+      },
+      "SUBURB_HOUSES": {
+        "equal_across_3_loads": true,
+        "unique_fingerprints": [
+          "a6cf66714461a86057bc26a60ede34cc12c26f1f8edaa339557cab37c4ae465a"
+        ]
+      },
+      "SITE_A": {
+        "equal_across_3_loads": true,
+        "unique_fingerprints": [
+          "5899325455b45957e490521309dfbb3900190beb14091ca6b4ea1e2d5e6b51cc"
+        ]
+      },
+      "STATIC_COLLISION": {
+        "equal_across_3_loads": true,
+        "unique_fingerprints": [
+          "857275f51282998ee486e352a2ffcb29873d047b1c6d2b2f66938a38fc25ac92"
+        ]
+      },
+      "ANCHORS": {
+        "equal_across_3_loads": true,
+        "unique_fingerprints": [
+          "7d79a7b723ecb42bad15dba3298d4260d9b3a04f667d08e4d4706f92c90c8b08"
+        ]
+      },
+      "TREES": {
+        "equal_across_3_loads": true,
+        "unique_fingerprints": [
+          "64b6ab2525af009e5f213991f3ff15cce34bdf0ef744b2e6218f4eea40c31107"
+        ]
+      },
+      "STREET_FIXTURES": {
+        "equal_across_3_loads": true,
+        "unique_fingerprints": [
+          null
+        ]
+      }
+    },
+    "IGPU_MED": {
+      "ROADS": {
+        "equal_across_3_loads": true,
+        "unique_fingerprints": [
+          "93b0c801e1a6e005b710074368fce76fe88019a2b9535cea5c3182f4da8f91fb"
+        ]
+      },
+      "TERRAIN": {
+        "equal_across_3_loads": true,
+        "unique_fingerprints": [
+          "ffaf74ffb40185a62ad1d151101c8f8a296bf8d0df5b84555797d1422ff5c2c6"
+        ]
+      },
+      "CITY_ORIGINAL": {
+        "equal_across_3_loads": true,
+        "unique_fingerprints": [
+          "e78296249af3533dc8615c2e27f261f11887645fcd0e8fbd97b8819b9ee8cab4"
+        ]
+      },
+      "CITY_INFILL": {
+        "equal_across_3_loads": true,
+        "unique_fingerprints": [
+          "de42382f4f866b07d9b4bee14429fdc57f0d8854261e90556ea7610c20f17d90"
+        ]
+      },
+      "SUBURB_HOUSES": {
+        "equal_across_3_loads": true,
+        "unique_fingerprints": [
+          "a6cf66714461a86057bc26a60ede34cc12c26f1f8edaa339557cab37c4ae465a"
+        ]
+      },
+      "SITE_A": {
+        "equal_across_3_loads": true,
+        "unique_fingerprints": [
+          "5899325455b45957e490521309dfbb3900190beb14091ca6b4ea1e2d5e6b51cc"
+        ]
+      },
+      "STATIC_COLLISION": {
+        "equal_across_3_loads": true,
+        "unique_fingerprints": [
+          "857275f51282998ee486e352a2ffcb29873d047b1c6d2b2f66938a38fc25ac92"
+        ]
+      },
+      "ANCHORS": {
+        "equal_across_3_loads": true,
+        "unique_fingerprints": [
+          "7d79a7b723ecb42bad15dba3298d4260d9b3a04f667d08e4d4706f92c90c8b08"
+        ]
+      },
+      "TREES": {
+        "equal_across_3_loads": true,
+        "unique_fingerprints": [
+          "64b6ab2525af009e5f213991f3ff15cce34bdf0ef744b2e6218f4eea40c31107"
+        ]
+      },
+      "STREET_FIXTURES": {
+        "equal_across_3_loads": true,
+        "unique_fingerprints": [
+          null
+        ]
+      }
+    },
+    "IGPU_HIGH": {
+      "ROADS": {
+        "equal_across_3_loads": true,
+        "unique_fingerprints": [
+          "93b0c801e1a6e005b710074368fce76fe88019a2b9535cea5c3182f4da8f91fb"
+        ]
+      },
+      "TERRAIN": {
+        "equal_across_3_loads": true,
+        "unique_fingerprints": [
+          "ffaf74ffb40185a62ad1d151101c8f8a296bf8d0df5b84555797d1422ff5c2c6"
+        ]
+      },
+      "CITY_ORIGINAL": {
+        "equal_across_3_loads": true,
+        "unique_fingerprints": [
+          "e78296249af3533dc8615c2e27f261f11887645fcd0e8fbd97b8819b9ee8cab4"
+        ]
+      },
+      "CITY_INFILL": {
+        "equal_across_3_loads": true,
+        "unique_fingerprints": [
+          "de42382f4f866b07d9b4bee14429fdc57f0d8854261e90556ea7610c20f17d90"
+        ]
+      },
+      "SUBURB_HOUSES": {
+        "equal_across_3_loads": true,
+        "unique_fingerprints": [
+          "a6cf66714461a86057bc26a60ede34cc12c26f1f8edaa339557cab37c4ae465a"
+        ]
+      },
+      "SITE_A": {
+        "equal_across_3_loads": true,
+        "unique_fingerprints": [
+          "5899325455b45957e490521309dfbb3900190beb14091ca6b4ea1e2d5e6b51cc"
+        ]
+      },
+      "STATIC_COLLISION": {
+        "equal_across_3_loads": true,
+        "unique_fingerprints": [
+          "857275f51282998ee486e352a2ffcb29873d047b1c6d2b2f66938a38fc25ac92"
+        ]
+      },
+      "ANCHORS": {
+        "equal_across_3_loads": true,
+        "unique_fingerprints": [
+          "7d79a7b723ecb42bad15dba3298d4260d9b3a04f667d08e4d4706f92c90c8b08"
+        ]
+      },
+      "TREES": {
+        "equal_across_3_loads": true,
+        "unique_fingerprints": [
+          "64b6ab2525af009e5f213991f3ff15cce34bdf0ef744b2e6218f4eea40c31107"
+        ]
+      },
+      "STREET_FIXTURES": {
+        "equal_across_3_loads": true,
+        "unique_fingerprints": [
+          null
+        ]
+      }
+    }
+  },
+  "dynamic_counts_min_median_max": {
+    "PHONE_LOW": {
+      "dynamicPhysicsBodies": {
+        "min": 69,
+        "median": 69,
+        "max": 69
+      },
+      "pedestrians": {
+        "min": 8,
+        "median": 8,
+        "max": 8
+      },
+      "policeUnits": {
+        "min": 2,
+        "median": 2,
+        "max": 2
+      },
+      "propsBodies": {
+        "min": 33,
+        "median": 33,
+        "max": 33
+      },
+      "trafficCars": {
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "vehicles": {
+        "min": 27,
+        "median": 27,
+        "max": 27
+      }
+    },
+    "PHONE_MED": {
+      "dynamicPhysicsBodies": {
+        "min": 96,
+        "median": 96,
+        "max": 96
+      },
+      "pedestrians": {
+        "min": 10,
+        "median": 10,
+        "max": 10
+      },
+      "policeUnits": {
+        "min": 2,
+        "median": 2,
+        "max": 2
+      },
+      "propsBodies": {
+        "min": 50,
+        "median": 50,
+        "max": 50
+      },
+      "trafficCars": {
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "vehicles": {
+        "min": 35,
+        "median": 35,
+        "max": 35
+      }
+    },
+    "TABLET_LOW": {
+      "dynamicPhysicsBodies": {
+        "min": 75,
+        "median": 75,
+        "max": 75
+      },
+      "pedestrians": {
+        "min": 8,
+        "median": 8,
+        "max": 8
+      },
+      "policeUnits": {
+        "min": 2,
+        "median": 2,
+        "max": 2
+      },
+      "propsBodies": {
+        "min": 33,
+        "median": 33,
+        "max": 33
+      },
+      "trafficCars": {
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "vehicles": {
+        "min": 33,
+        "median": 33,
+        "max": 33
+      }
+    },
+    "TABLET_MED": {
+      "dynamicPhysicsBodies": {
+        "min": 100,
+        "median": 100,
+        "max": 100
+      },
+      "pedestrians": {
+        "min": 12,
+        "median": 12,
+        "max": 12
+      },
+      "policeUnits": {
+        "min": 2,
+        "median": 2,
+        "max": 2
+      },
+      "propsBodies": {
+        "min": 50,
+        "median": 50,
+        "max": 50
+      },
+      "trafficCars": {
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "vehicles": {
+        "min": 37,
+        "median": 37,
+        "max": 37
+      }
+    },
+    "TABLET_HIGH": {
+      "dynamicPhysicsBodies": {
+        "min": 132,
+        "median": 132,
+        "max": 132
+      },
+      "pedestrians": {
+        "min": 14,
+        "median": 14,
+        "max": 14
+      },
+      "policeUnits": {
+        "min": 2,
+        "median": 2,
+        "max": 2
+      },
+      "propsBodies": {
+        "min": 66,
+        "median": 66,
+        "max": 66
+      },
+      "trafficCars": {
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "vehicles": {
+        "min": 51,
+        "median": 51,
+        "max": 51
+      }
+    },
+    "DESKTOP_MED": {
+      "dynamicPhysicsBodies": {
+        "min": 128,
+        "median": 128,
+        "max": 128
+      },
+      "pedestrians": {
+        "min": 16,
+        "median": 16,
+        "max": 16
+      },
+      "policeUnits": {
+        "min": 2,
+        "median": 2,
+        "max": 2
+      },
+      "propsBodies": {
+        "min": 66,
+        "median": 66,
+        "max": 66
+      },
+      "trafficCars": {
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "vehicles": {
+        "min": 45,
+        "median": 45,
+        "max": 45
+      }
+    },
+    "DESKTOP_HIGH": {
+      "dynamicPhysicsBodies": {
+        "min": 140,
+        "median": 140,
+        "max": 140
+      },
+      "pedestrians": {
+        "min": 16,
+        "median": 16,
+        "max": 16
+      },
+      "policeUnits": {
+        "min": 2,
+        "median": 2,
+        "max": 2
+      },
+      "propsBodies": {
+        "min": 66,
+        "median": 66,
+        "max": 66
+      },
+      "trafficCars": {
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "vehicles": {
+        "min": 57,
+        "median": 57,
+        "max": 57
+      }
+    },
+    "DESKTOP_ULTRA": {
+      "dynamicPhysicsBodies": {
+        "min": 164,
+        "median": 164,
+        "max": 164
+      },
+      "pedestrians": {
+        "min": 24,
+        "median": 24,
+        "max": 24
+      },
+      "policeUnits": {
+        "min": 2,
+        "median": 2,
+        "max": 2
+      },
+      "propsBodies": {
+        "min": 66,
+        "median": 66,
+        "max": 66
+      },
+      "trafficCars": {
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "vehicles": {
+        "min": 73,
+        "median": 73,
+        "max": 73
+      }
+    },
+    "IGPU_LOW": {
+      "dynamicPhysicsBodies": {
+        "min": 73,
+        "median": 73,
+        "max": 73
+      },
+      "pedestrians": {
+        "min": 8,
+        "median": 8,
+        "max": 8
+      },
+      "policeUnits": {
+        "min": 2,
+        "median": 2,
+        "max": 2
+      },
+      "propsBodies": {
+        "min": 39,
+        "median": 39,
+        "max": 39
+      },
+      "trafficCars": {
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "vehicles": {
+        "min": 25,
+        "median": 25,
+        "max": 25
+      }
+    },
+    "IGPU_MED": {
+      "dynamicPhysicsBodies": {
+        "min": 104,
+        "median": 104,
+        "max": 104
+      },
+      "pedestrians": {
+        "min": 12,
+        "median": 12,
+        "max": 12
+      },
+      "policeUnits": {
+        "min": 2,
+        "median": 2,
+        "max": 2
+      },
+      "propsBodies": {
+        "min": 52,
+        "median": 52,
+        "max": 52
+      },
+      "trafficCars": {
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "vehicles": {
+        "min": 39,
+        "median": 39,
+        "max": 39
+      }
+    },
+    "IGPU_HIGH": {
+      "dynamicPhysicsBodies": {
+        "min": 130,
+        "median": 130,
+        "max": 130
+      },
+      "pedestrians": {
+        "min": 14,
+        "median": 14,
+        "max": 14
+      },
+      "policeUnits": {
+        "min": 2,
+        "median": 2,
+        "max": 2
+      },
+      "propsBodies": {
+        "min": 66,
+        "median": 66,
+        "max": 66
+      },
+      "trafficCars": {
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "vehicles": {
+        "min": 49,
+        "median": 49,
+        "max": 49
+      }
+    }
+  },
+  "union_and_intersection_all_11": {
+    "ROADS": {
+      "confirmed_union": 45,
+      "confirmed_intersection_all_11": 45,
+      "ambiguous_key_occurrences_across_11": 0
+    },
+    "TERRAIN": {
+      "confirmed_union": 2,
+      "confirmed_intersection_all_11": 2,
+      "ambiguous_key_occurrences_across_11": 0
+    },
+    "CITY_ORIGINAL": {
+      "confirmed_union": 202,
+      "confirmed_intersection_all_11": 12,
+      "ambiguous_key_occurrences_across_11": 0
+    },
+    "CITY_INFILL": {
+      "confirmed_union": 1104,
+      "confirmed_intersection_all_11": 226,
+      "ambiguous_key_occurrences_across_11": 0
+    },
+    "SUBURB_HOUSES": {
+      "confirmed_union": 474,
+      "confirmed_intersection_all_11": 126,
+      "ambiguous_key_occurrences_across_11": 0
+    },
+    "SITE_A": {
+      "confirmed_union": 2,
+      "confirmed_intersection_all_11": 2,
+      "ambiguous_key_occurrences_across_11": 0
+    },
+    "STATIC_COLLISION": {
+      "confirmed_union": 4926,
+      "confirmed_intersection_all_11": 3104,
+      "ambiguous_key_occurrences_across_11": 0
+    },
+    "ANCHORS": {
+      "confirmed_union": 12,
+      "confirmed_intersection_all_11": 12,
+      "ambiguous_key_occurrences_across_11": 0
+    },
+    "TREES": {
+      "confirmed_union": 1424,
+      "confirmed_intersection_all_11": 485,
+      "ambiguous_key_occurrences_across_11": 0
+    },
+    "STREET_FIXTURES": {
+      "confirmed_union": 0,
+      "confirmed_intersection_all_11": 0,
+      "ambiguous_key_occurrences_across_11": 0
+    }
+  },
+  "pairwise_diffs": {
+    "PHONE_LOW__vs__DESKTOP_HIGH": {
+      "ROADS": {
+        "SAME": 45,
+        "SAME_BUT_ATTRS_DIFFER": 0,
+        "differing_fields": {},
+        "MATCHED_BY_KEY_TOTAL": 45,
+        "CHANGED": 0,
+        "PRESET_ONLY_A": 0,
+        "PRESET_ONLY_B": 0,
+        "PRESET_ONLY": 0,
+        "AMBIGUOUS_GROUPS": 0,
+        "AMBIGUOUS_MEMBERS": 0,
+        "UNKNOWN": 0,
+        "ambiguous_detail": []
+      },
+      "TERRAIN": {
+        "SAME": 2,
+        "SAME_BUT_ATTRS_DIFFER": 0,
+        "differing_fields": {},
+        "MATCHED_BY_KEY_TOTAL": 2,
+        "CHANGED": 0,
+        "PRESET_ONLY_A": 0,
+        "PRESET_ONLY_B": 0,
+        "PRESET_ONLY": 0,
+        "AMBIGUOUS_GROUPS": 0,
+        "AMBIGUOUS_MEMBERS": 0,
+        "UNKNOWN": 0,
+        "ambiguous_detail": []
+      },
+      "CITY_ORIGINAL": {
+        "SAME": 12,
+        "SAME_BUT_ATTRS_DIFFER": 0,
+        "differing_fields": {},
+        "MATCHED_BY_KEY_TOTAL": 12,
+        "CHANGED": 0,
+        "PRESET_ONLY_A": 52,
+        "PRESET_ONLY_B": 138,
+        "PRESET_ONLY": 190,
+        "AMBIGUOUS_GROUPS": 0,
+        "AMBIGUOUS_MEMBERS": 0,
+        "UNKNOWN": 0,
+        "ambiguous_detail": []
+      },
+      "CITY_INFILL": {
+        "SAME": 53,
+        "SAME_BUT_ATTRS_DIFFER": 173,
+        "differing_fields": {
+          "height_m": 172,
+          "semantic_type": 5
+        },
+        "MATCHED_BY_KEY_TOTAL": 226,
+        "CHANGED": 2,
+        "PRESET_ONLY_A": 548,
+        "PRESET_ONLY_B": 326,
+        "PRESET_ONLY": 874,
+        "AMBIGUOUS_GROUPS": 0,
+        "AMBIGUOUS_MEMBERS": 0,
+        "UNKNOWN": 0,
+        "ambiguous_detail": []
+      },
+      "SUBURB_HOUSES": {
+        "SAME": 126,
+        "SAME_BUT_ATTRS_DIFFER": 0,
+        "differing_fields": {},
+        "MATCHED_BY_KEY_TOTAL": 126,
+        "CHANGED": 6,
+        "PRESET_ONLY_A": 78,
+        "PRESET_ONLY_B": 258,
+        "PRESET_ONLY": 336,
+        "AMBIGUOUS_GROUPS": 0,
+        "AMBIGUOUS_MEMBERS": 0,
+        "UNKNOWN": 0,
+        "ambiguous_detail": []
+      },
+      "SITE_A": {
+        "SAME": 2,
+        "SAME_BUT_ATTRS_DIFFER": 0,
+        "differing_fields": {},
+        "MATCHED_BY_KEY_TOTAL": 2,
+        "CHANGED": 0,
+        "PRESET_ONLY_A": 0,
+        "PRESET_ONLY_B": 0,
+        "PRESET_ONLY": 0,
+        "AMBIGUOUS_GROUPS": 0,
+        "AMBIGUOUS_MEMBERS": 0,
+        "UNKNOWN": 0,
+        "ambiguous_detail": []
+      },
+      "STATIC_COLLISION": {
+        "SAME": 3104,
+        "SAME_BUT_ATTRS_DIFFER": 0,
+        "differing_fields": {},
+        "MATCHED_BY_KEY_TOTAL": 3104,
+        "CHANGED": 199,
+        "PRESET_ONLY_A": 697,
+        "PRESET_ONLY_B": 727,
+        "PRESET_ONLY": 1424,
+        "AMBIGUOUS_GROUPS": 0,
+        "AMBIGUOUS_MEMBERS": 0,
+        "UNKNOWN": 0,
+        "ambiguous_detail": []
+      },
+      "ANCHORS": {
+        "SAME": 12,
+        "SAME_BUT_ATTRS_DIFFER": 0,
+        "differing_fields": {},
+        "MATCHED_BY_KEY_TOTAL": 12,
+        "CHANGED": 0,
+        "PRESET_ONLY_A": 0,
+        "PRESET_ONLY_B": 0,
+        "PRESET_ONLY": 0,
+        "AMBIGUOUS_GROUPS": 0,
+        "AMBIGUOUS_MEMBERS": 0,
+        "UNKNOWN": 0,
+        "ambiguous_detail": []
+      },
+      "TREES": {
+        "SAME": 485,
+        "SAME_BUT_ATTRS_DIFFER": 0,
+        "differing_fields": {},
+        "MATCHED_BY_KEY_TOTAL": 485,
+        "CHANGED": 0,
+        "PRESET_ONLY_A": 208,
+        "PRESET_ONLY_B": 731,
+        "PRESET_ONLY": 939,
+        "AMBIGUOUS_GROUPS": 0,
+        "AMBIGUOUS_MEMBERS": 0,
+        "UNKNOWN": 0,
+        "ambiguous_detail": []
+      },
+      "STREET_FIXTURES": {
+        "SAME": 0,
+        "SAME_BUT_ATTRS_DIFFER": 0,
+        "differing_fields": {},
+        "MATCHED_BY_KEY_TOTAL": 0,
+        "CHANGED": 0,
+        "PRESET_ONLY_A": 0,
+        "PRESET_ONLY_B": 0,
+        "PRESET_ONLY": 0,
+        "AMBIGUOUS_GROUPS": 0,
+        "AMBIGUOUS_MEMBERS": 0,
+        "UNKNOWN": 0,
+        "ambiguous_detail": []
+      }
+    },
+    "PHONE_LOW__vs__TABLET_MED": {
+      "ROADS": {
+        "SAME": 45,
+        "SAME_BUT_ATTRS_DIFFER": 0,
+        "differing_fields": {},
+        "MATCHED_BY_KEY_TOTAL": 45,
+        "CHANGED": 0,
+        "PRESET_ONLY_A": 0,
+        "PRESET_ONLY_B": 0,
+        "PRESET_ONLY": 0,
+        "AMBIGUOUS_GROUPS": 0,
+        "AMBIGUOUS_MEMBERS": 0,
+        "UNKNOWN": 0,
+        "ambiguous_detail": []
+      },
+      "TERRAIN": {
+        "SAME": 2,
+        "SAME_BUT_ATTRS_DIFFER": 0,
+        "differing_fields": {},
+        "MATCHED_BY_KEY_TOTAL": 2,
+        "CHANGED": 0,
+        "PRESET_ONLY_A": 0,
+        "PRESET_ONLY_B": 0,
+        "PRESET_ONLY": 0,
+        "AMBIGUOUS_GROUPS": 0,
+        "AMBIGUOUS_MEMBERS": 0,
+        "UNKNOWN": 0,
+        "ambiguous_detail": []
+      },
+      "CITY_ORIGINAL": {
+        "SAME": 64,
+        "SAME_BUT_ATTRS_DIFFER": 0,
+        "differing_fields": {},
+        "MATCHED_BY_KEY_TOTAL": 64,
+        "CHANGED": 0,
+        "PRESET_ONLY_A": 0,
+        "PRESET_ONLY_B": 0,
+        "PRESET_ONLY": 0,
+        "AMBIGUOUS_GROUPS": 0,
+        "AMBIGUOUS_MEMBERS": 0,
+        "UNKNOWN": 0,
+        "ambiguous_detail": []
+      },
+      "CITY_INFILL": {
+        "SAME": 776,
+        "SAME_BUT_ATTRS_DIFFER": 0,
+        "differing_fields": {},
+        "MATCHED_BY_KEY_TOTAL": 776,
+        "CHANGED": 0,
+        "PRESET_ONLY_A": 0,
+        "PRESET_ONLY_B": 0,
+        "PRESET_ONLY": 0,
+        "AMBIGUOUS_GROUPS": 0,
+        "AMBIGUOUS_MEMBERS": 0,
+        "UNKNOWN": 0,
+        "ambiguous_detail": []
+      },
+      "SUBURB_HOUSES": {
+        "SAME": 210,
+        "SAME_BUT_ATTRS_DIFFER": 0,
+        "differing_fields": {},
+        "MATCHED_BY_KEY_TOTAL": 210,
+        "CHANGED": 0,
+        "PRESET_ONLY_A": 0,
+        "PRESET_ONLY_B": 0,
+        "PRESET_ONLY": 0,
+        "AMBIGUOUS_GROUPS": 0,
+        "AMBIGUOUS_MEMBERS": 0,
+        "UNKNOWN": 0,
+        "ambiguous_detail": []
+      },
+      "SITE_A": {
+        "SAME": 2,
+        "SAME_BUT_ATTRS_DIFFER": 0,
+        "differing_fields": {},
+        "MATCHED_BY_KEY_TOTAL": 2,
+        "CHANGED": 0,
+        "PRESET_ONLY_A": 0,
+        "PRESET_ONLY_B": 0,
+        "PRESET_ONLY": 0,
+        "AMBIGUOUS_GROUPS": 0,
+        "AMBIGUOUS_MEMBERS": 0,
+        "UNKNOWN": 0,
+        "ambiguous_detail": []
+      },
+      "STATIC_COLLISION": {
+        "SAME": 4000,
+        "SAME_BUT_ATTRS_DIFFER": 0,
+        "differing_fields": {},
+        "MATCHED_BY_KEY_TOTAL": 4000,
+        "CHANGED": 0,
+        "PRESET_ONLY_A": 0,
+        "PRESET_ONLY_B": 0,
+        "PRESET_ONLY": 0,
+        "AMBIGUOUS_GROUPS": 0,
+        "AMBIGUOUS_MEMBERS": 0,
+        "UNKNOWN": 0,
+        "ambiguous_detail": []
+      },
+      "ANCHORS": {
+        "SAME": 12,
+        "SAME_BUT_ATTRS_DIFFER": 0,
+        "differing_fields": {},
+        "MATCHED_BY_KEY_TOTAL": 12,
+        "CHANGED": 0,
+        "PRESET_ONLY_A": 0,
+        "PRESET_ONLY_B": 0,
+        "PRESET_ONLY": 0,
+        "AMBIGUOUS_GROUPS": 0,
+        "AMBIGUOUS_MEMBERS": 0,
+        "UNKNOWN": 0,
+        "ambiguous_detail": []
+      },
+      "TREES": {
+        "SAME": 693,
+        "SAME_BUT_ATTRS_DIFFER": 0,
+        "differing_fields": {},
+        "MATCHED_BY_KEY_TOTAL": 693,
+        "CHANGED": 0,
+        "PRESET_ONLY_A": 0,
+        "PRESET_ONLY_B": 0,
+        "PRESET_ONLY": 0,
+        "AMBIGUOUS_GROUPS": 0,
+        "AMBIGUOUS_MEMBERS": 0,
+        "UNKNOWN": 0,
+        "ambiguous_detail": []
+      },
+      "STREET_FIXTURES": {
+        "SAME": 0,
+        "SAME_BUT_ATTRS_DIFFER": 0,
+        "differing_fields": {},
+        "MATCHED_BY_KEY_TOTAL": 0,
+        "CHANGED": 0,
+        "PRESET_ONLY_A": 0,
+        "PRESET_ONLY_B": 0,
+        "PRESET_ONLY": 0,
+        "AMBIGUOUS_GROUPS": 0,
+        "AMBIGUOUS_MEMBERS": 0,
+        "UNKNOWN": 0,
+        "ambiguous_detail": []
+      }
+    },
+    "PHONE_LOW__vs__IGPU_HIGH": {
+      "ROADS": {
+        "SAME": 45,
+        "SAME_BUT_ATTRS_DIFFER": 0,
+        "differing_fields": {},
+        "MATCHED_BY_KEY_TOTAL": 45,
+        "CHANGED": 0,
+        "PRESET_ONLY_A": 0,
+        "PRESET_ONLY_B": 0,
+        "PRESET_ONLY": 0,
+        "AMBIGUOUS_GROUPS": 0,
+        "AMBIGUOUS_MEMBERS": 0,
+        "UNKNOWN": 0,
+        "ambiguous_detail": []
+      },
+      "TERRAIN": {
+        "SAME": 2,
+        "SAME_BUT_ATTRS_DIFFER": 0,
+        "differing_fields": {},
+        "MATCHED_BY_KEY_TOTAL": 2,
+        "CHANGED": 0,
+        "PRESET_ONLY_A": 0,
+        "PRESET_ONLY_B": 0,
+        "PRESET_ONLY": 0,
+        "AMBIGUOUS_GROUPS": 0,
+        "AMBIGUOUS_MEMBERS": 0,
+        "UNKNOWN": 0,
+        "ambiguous_detail": []
+      },
+      "CITY_ORIGINAL": {
+        "SAME": 64,
+        "SAME_BUT_ATTRS_DIFFER": 0,
+        "differing_fields": {},
+        "MATCHED_BY_KEY_TOTAL": 64,
+        "CHANGED": 0,
+        "PRESET_ONLY_A": 0,
+        "PRESET_ONLY_B": 0,
+        "PRESET_ONLY": 0,
+        "AMBIGUOUS_GROUPS": 0,
+        "AMBIGUOUS_MEMBERS": 0,
+        "UNKNOWN": 0,
+        "ambiguous_detail": []
+      },
+      "CITY_INFILL": {
+        "SAME": 776,
+        "SAME_BUT_ATTRS_DIFFER": 0,
+        "differing_fields": {},
+        "MATCHED_BY_KEY_TOTAL": 776,
+        "CHANGED": 0,
+        "PRESET_ONLY_A": 0,
+        "PRESET_ONLY_B": 0,
+        "PRESET_ONLY": 0,
+        "AMBIGUOUS_GROUPS": 0,
+        "AMBIGUOUS_MEMBERS": 0,
+        "UNKNOWN": 0,
+        "ambiguous_detail": []
+      },
+      "SUBURB_HOUSES": {
+        "SAME": 210,
+        "SAME_BUT_ATTRS_DIFFER": 0,
+        "differing_fields": {},
+        "MATCHED_BY_KEY_TOTAL": 210,
+        "CHANGED": 0,
+        "PRESET_ONLY_A": 0,
+        "PRESET_ONLY_B": 0,
+        "PRESET_ONLY": 0,
+        "AMBIGUOUS_GROUPS": 0,
+        "AMBIGUOUS_MEMBERS": 0,
+        "UNKNOWN": 0,
+        "ambiguous_detail": []
+      },
+      "SITE_A": {
+        "SAME": 2,
+        "SAME_BUT_ATTRS_DIFFER": 0,
+        "differing_fields": {},
+        "MATCHED_BY_KEY_TOTAL": 2,
+        "CHANGED": 0,
+        "PRESET_ONLY_A": 0,
+        "PRESET_ONLY_B": 0,
+        "PRESET_ONLY": 0,
+        "AMBIGUOUS_GROUPS": 0,
+        "AMBIGUOUS_MEMBERS": 0,
+        "UNKNOWN": 0,
+        "ambiguous_detail": []
+      },
+      "STATIC_COLLISION": {
+        "SAME": 4000,
+        "SAME_BUT_ATTRS_DIFFER": 0,
+        "differing_fields": {},
+        "MATCHED_BY_KEY_TOTAL": 4000,
+        "CHANGED": 0,
+        "PRESET_ONLY_A": 0,
+        "PRESET_ONLY_B": 0,
+        "PRESET_ONLY": 0,
+        "AMBIGUOUS_GROUPS": 0,
+        "AMBIGUOUS_MEMBERS": 0,
+        "UNKNOWN": 0,
+        "ambiguous_detail": []
+      },
+      "ANCHORS": {
+        "SAME": 12,
+        "SAME_BUT_ATTRS_DIFFER": 0,
+        "differing_fields": {},
+        "MATCHED_BY_KEY_TOTAL": 12,
+        "CHANGED": 0,
+        "PRESET_ONLY_A": 0,
+        "PRESET_ONLY_B": 0,
+        "PRESET_ONLY": 0,
+        "AMBIGUOUS_GROUPS": 0,
+        "AMBIGUOUS_MEMBERS": 0,
+        "UNKNOWN": 0,
+        "ambiguous_detail": []
+      },
+      "TREES": {
+        "SAME": 693,
+        "SAME_BUT_ATTRS_DIFFER": 0,
+        "differing_fields": {},
+        "MATCHED_BY_KEY_TOTAL": 693,
+        "CHANGED": 0,
+        "PRESET_ONLY_A": 0,
+        "PRESET_ONLY_B": 0,
+        "PRESET_ONLY": 0,
+        "AMBIGUOUS_GROUPS": 0,
+        "AMBIGUOUS_MEMBERS": 0,
+        "UNKNOWN": 0,
+        "ambiguous_detail": []
+      },
+      "STREET_FIXTURES": {
+        "SAME": 0,
+        "SAME_BUT_ATTRS_DIFFER": 0,
+        "differing_fields": {},
+        "MATCHED_BY_KEY_TOTAL": 0,
+        "CHANGED": 0,
+        "PRESET_ONLY_A": 0,
+        "PRESET_ONLY_B": 0,
+        "PRESET_ONLY": 0,
+        "AMBIGUOUS_GROUPS": 0,
+        "AMBIGUOUS_MEMBERS": 0,
+        "UNKNOWN": 0,
+        "ambiguous_detail": []
+      }
+    },
+    "DESKTOP_HIGH__vs__DESKTOP_ULTRA": {
+      "ROADS": {
+        "SAME": 45,
+        "SAME_BUT_ATTRS_DIFFER": 0,
+        "differing_fields": {},
+        "MATCHED_BY_KEY_TOTAL": 45,
+        "CHANGED": 0,
+        "PRESET_ONLY_A": 0,
+        "PRESET_ONLY_B": 0,
+        "PRESET_ONLY": 0,
+        "AMBIGUOUS_GROUPS": 0,
+        "AMBIGUOUS_MEMBERS": 0,
+        "UNKNOWN": 0,
+        "ambiguous_detail": []
+      },
+      "TERRAIN": {
+        "SAME": 2,
+        "SAME_BUT_ATTRS_DIFFER": 0,
+        "differing_fields": {},
+        "MATCHED_BY_KEY_TOTAL": 2,
+        "CHANGED": 0,
+        "PRESET_ONLY_A": 0,
+        "PRESET_ONLY_B": 0,
+        "PRESET_ONLY": 0,
+        "AMBIGUOUS_GROUPS": 0,
+        "AMBIGUOUS_MEMBERS": 0,
+        "UNKNOWN": 0,
+        "ambiguous_detail": []
+      },
+      "CITY_ORIGINAL": {
+        "SAME": 150,
+        "SAME_BUT_ATTRS_DIFFER": 0,
+        "differing_fields": {},
+        "MATCHED_BY_KEY_TOTAL": 150,
+        "CHANGED": 0,
+        "PRESET_ONLY_A": 0,
+        "PRESET_ONLY_B": 0,
+        "PRESET_ONLY": 0,
+        "AMBIGUOUS_GROUPS": 0,
+        "AMBIGUOUS_MEMBERS": 0,
+        "UNKNOWN": 0,
+        "ambiguous_detail": []
+      },
+      "CITY_INFILL": {
+        "SAME": 554,
+        "SAME_BUT_ATTRS_DIFFER": 0,
+        "differing_fields": {},
+        "MATCHED_BY_KEY_TOTAL": 554,
+        "CHANGED": 0,
+        "PRESET_ONLY_A": 0,
+        "PRESET_ONLY_B": 0,
+        "PRESET_ONLY": 0,
+        "AMBIGUOUS_GROUPS": 0,
+        "AMBIGUOUS_MEMBERS": 0,
+        "UNKNOWN": 0,
+        "ambiguous_detail": []
+      },
+      "SUBURB_HOUSES": {
+        "SAME": 390,
+        "SAME_BUT_ATTRS_DIFFER": 0,
+        "differing_fields": {},
+        "MATCHED_BY_KEY_TOTAL": 390,
+        "CHANGED": 0,
+        "PRESET_ONLY_A": 0,
+        "PRESET_ONLY_B": 0,
+        "PRESET_ONLY": 0,
+        "AMBIGUOUS_GROUPS": 0,
+        "AMBIGUOUS_MEMBERS": 0,
+        "UNKNOWN": 0,
+        "ambiguous_detail": []
+      },
+      "SITE_A": {
+        "SAME": 2,
+        "SAME_BUT_ATTRS_DIFFER": 0,
+        "differing_fields": {},
+        "MATCHED_BY_KEY_TOTAL": 2,
+        "CHANGED": 0,
+        "PRESET_ONLY_A": 0,
+        "PRESET_ONLY_B": 0,
+        "PRESET_ONLY": 0,
+        "AMBIGUOUS_GROUPS": 0,
+        "AMBIGUOUS_MEMBERS": 0,
+        "UNKNOWN": 0,
+        "ambiguous_detail": []
+      },
+      "STATIC_COLLISION": {
+        "SAME": 4030,
+        "SAME_BUT_ATTRS_DIFFER": 0,
+        "differing_fields": {},
+        "MATCHED_BY_KEY_TOTAL": 4030,
+        "CHANGED": 0,
+        "PRESET_ONLY_A": 0,
+        "PRESET_ONLY_B": 0,
+        "PRESET_ONLY": 0,
+        "AMBIGUOUS_GROUPS": 0,
+        "AMBIGUOUS_MEMBERS": 0,
+        "UNKNOWN": 0,
+        "ambiguous_detail": []
+      },
+      "ANCHORS": {
+        "SAME": 12,
+        "SAME_BUT_ATTRS_DIFFER": 0,
+        "differing_fields": {},
+        "MATCHED_BY_KEY_TOTAL": 12,
+        "CHANGED": 0,
+        "PRESET_ONLY_A": 0,
+        "PRESET_ONLY_B": 0,
+        "PRESET_ONLY": 0,
+        "AMBIGUOUS_GROUPS": 0,
+        "AMBIGUOUS_MEMBERS": 0,
+        "UNKNOWN": 0,
+        "ambiguous_detail": []
+      },
+      "TREES": {
+        "SAME": 1216,
+        "SAME_BUT_ATTRS_DIFFER": 0,
+        "differing_fields": {},
+        "MATCHED_BY_KEY_TOTAL": 1216,
+        "CHANGED": 0,
+        "PRESET_ONLY_A": 0,
+        "PRESET_ONLY_B": 0,
+        "PRESET_ONLY": 0,
+        "AMBIGUOUS_GROUPS": 0,
+        "AMBIGUOUS_MEMBERS": 0,
+        "UNKNOWN": 0,
+        "ambiguous_detail": []
+      },
+      "STREET_FIXTURES": {
+        "SAME": 0,
+        "SAME_BUT_ATTRS_DIFFER": 0,
+        "differing_fields": {},
+        "MATCHED_BY_KEY_TOTAL": 0,
+        "CHANGED": 0,
+        "PRESET_ONLY_A": 0,
+        "PRESET_ONLY_B": 0,
+        "PRESET_ONLY": 0,
+        "AMBIGUOUS_GROUPS": 0,
+        "AMBIGUOUS_MEMBERS": 0,
+        "UNKNOWN": 0,
+        "ambiguous_detail": []
+      }
+    },
+    "DESKTOP_MED__vs__DESKTOP_HIGH": {
+      "ROADS": {
+        "SAME": 45,
+        "SAME_BUT_ATTRS_DIFFER": 0,
+        "differing_fields": {},
+        "MATCHED_BY_KEY_TOTAL": 45,
+        "CHANGED": 0,
+        "PRESET_ONLY_A": 0,
+        "PRESET_ONLY_B": 0,
+        "PRESET_ONLY": 0,
+        "AMBIGUOUS_GROUPS": 0,
+        "AMBIGUOUS_MEMBERS": 0,
+        "UNKNOWN": 0,
+        "ambiguous_detail": []
+      },
+      "TERRAIN": {
+        "SAME": 2,
+        "SAME_BUT_ATTRS_DIFFER": 0,
+        "differing_fields": {},
+        "MATCHED_BY_KEY_TOTAL": 2,
+        "CHANGED": 0,
+        "PRESET_ONLY_A": 0,
+        "PRESET_ONLY_B": 0,
+        "PRESET_ONLY": 0,
+        "AMBIGUOUS_GROUPS": 0,
+        "AMBIGUOUS_MEMBERS": 0,
+        "UNKNOWN": 0,
+        "ambiguous_detail": []
+      },
+      "CITY_ORIGINAL": {
+        "SAME": 150,
+        "SAME_BUT_ATTRS_DIFFER": 0,
+        "differing_fields": {},
+        "MATCHED_BY_KEY_TOTAL": 150,
+        "CHANGED": 0,
+        "PRESET_ONLY_A": 0,
+        "PRESET_ONLY_B": 0,
+        "PRESET_ONLY": 0,
+        "AMBIGUOUS_GROUPS": 0,
+        "AMBIGUOUS_MEMBERS": 0,
+        "UNKNOWN": 0,
+        "ambiguous_detail": []
+      },
+      "CITY_INFILL": {
+        "SAME": 554,
+        "SAME_BUT_ATTRS_DIFFER": 0,
+        "differing_fields": {},
+        "MATCHED_BY_KEY_TOTAL": 554,
+        "CHANGED": 0,
+        "PRESET_ONLY_A": 0,
+        "PRESET_ONLY_B": 0,
+        "PRESET_ONLY": 0,
+        "AMBIGUOUS_GROUPS": 0,
+        "AMBIGUOUS_MEMBERS": 0,
+        "UNKNOWN": 0,
+        "ambiguous_detail": []
+      },
+      "SUBURB_HOUSES": {
+        "SAME": 390,
+        "SAME_BUT_ATTRS_DIFFER": 0,
+        "differing_fields": {},
+        "MATCHED_BY_KEY_TOTAL": 390,
+        "CHANGED": 0,
+        "PRESET_ONLY_A": 0,
+        "PRESET_ONLY_B": 0,
+        "PRESET_ONLY": 0,
+        "AMBIGUOUS_GROUPS": 0,
+        "AMBIGUOUS_MEMBERS": 0,
+        "UNKNOWN": 0,
+        "ambiguous_detail": []
+      },
+      "SITE_A": {
+        "SAME": 2,
+        "SAME_BUT_ATTRS_DIFFER": 0,
+        "differing_fields": {},
+        "MATCHED_BY_KEY_TOTAL": 2,
+        "CHANGED": 0,
+        "PRESET_ONLY_A": 0,
+        "PRESET_ONLY_B": 0,
+        "PRESET_ONLY": 0,
+        "AMBIGUOUS_GROUPS": 0,
+        "AMBIGUOUS_MEMBERS": 0,
+        "UNKNOWN": 0,
+        "ambiguous_detail": []
+      },
+      "STATIC_COLLISION": {
+        "SAME": 4030,
+        "SAME_BUT_ATTRS_DIFFER": 0,
+        "differing_fields": {},
+        "MATCHED_BY_KEY_TOTAL": 4030,
+        "CHANGED": 0,
+        "PRESET_ONLY_A": 0,
+        "PRESET_ONLY_B": 0,
+        "PRESET_ONLY": 0,
+        "AMBIGUOUS_GROUPS": 0,
+        "AMBIGUOUS_MEMBERS": 0,
+        "UNKNOWN": 0,
+        "ambiguous_detail": []
+      },
+      "ANCHORS": {
+        "SAME": 12,
+        "SAME_BUT_ATTRS_DIFFER": 0,
+        "differing_fields": {},
+        "MATCHED_BY_KEY_TOTAL": 12,
+        "CHANGED": 0,
+        "PRESET_ONLY_A": 0,
+        "PRESET_ONLY_B": 0,
+        "PRESET_ONLY": 0,
+        "AMBIGUOUS_GROUPS": 0,
+        "AMBIGUOUS_MEMBERS": 0,
+        "UNKNOWN": 0,
+        "ambiguous_detail": []
+      },
+      "TREES": {
+        "SAME": 1216,
+        "SAME_BUT_ATTRS_DIFFER": 0,
+        "differing_fields": {},
+        "MATCHED_BY_KEY_TOTAL": 1216,
+        "CHANGED": 0,
+        "PRESET_ONLY_A": 0,
+        "PRESET_ONLY_B": 0,
+        "PRESET_ONLY": 0,
+        "AMBIGUOUS_GROUPS": 0,
+        "AMBIGUOUS_MEMBERS": 0,
+        "UNKNOWN": 0,
+        "ambiguous_detail": []
+      },
+      "STREET_FIXTURES": {
+        "SAME": 0,
+        "SAME_BUT_ATTRS_DIFFER": 0,
+        "differing_fields": {},
+        "MATCHED_BY_KEY_TOTAL": 0,
+        "CHANGED": 0,
+        "PRESET_ONLY_A": 0,
+        "PRESET_ONLY_B": 0,
+        "PRESET_ONLY": 0,
+        "AMBIGUOUS_GROUPS": 0,
+        "AMBIGUOUS_MEMBERS": 0,
+        "UNKNOWN": 0,
+        "ambiguous_detail": []
+      }
+    },
+    "PHONE_LOW__vs__PHONE_MED": {
+      "ROADS": {
+        "SAME": 45,
+        "SAME_BUT_ATTRS_DIFFER": 0,
+        "differing_fields": {},
+        "MATCHED_BY_KEY_TOTAL": 45,
+        "CHANGED": 0,
+        "PRESET_ONLY_A": 0,
+        "PRESET_ONLY_B": 0,
+        "PRESET_ONLY": 0,
+        "AMBIGUOUS_GROUPS": 0,
+        "AMBIGUOUS_MEMBERS": 0,
+        "UNKNOWN": 0,
+        "ambiguous_detail": []
+      },
+      "TERRAIN": {
+        "SAME": 2,
+        "SAME_BUT_ATTRS_DIFFER": 0,
+        "differing_fields": {},
+        "MATCHED_BY_KEY_TOTAL": 2,
+        "CHANGED": 0,
+        "PRESET_ONLY_A": 0,
+        "PRESET_ONLY_B": 0,
+        "PRESET_ONLY": 0,
+        "AMBIGUOUS_GROUPS": 0,
+        "AMBIGUOUS_MEMBERS": 0,
+        "UNKNOWN": 0,
+        "ambiguous_detail": []
+      },
+      "CITY_ORIGINAL": {
+        "SAME": 64,
+        "SAME_BUT_ATTRS_DIFFER": 0,
+        "differing_fields": {},
+        "MATCHED_BY_KEY_TOTAL": 64,
+        "CHANGED": 0,
+        "PRESET_ONLY_A": 0,
+        "PRESET_ONLY_B": 0,
+        "PRESET_ONLY": 0,
+        "AMBIGUOUS_GROUPS": 0,
+        "AMBIGUOUS_MEMBERS": 0,
+        "UNKNOWN": 0,
+        "ambiguous_detail": []
+      },
+      "CITY_INFILL": {
+        "SAME": 776,
+        "SAME_BUT_ATTRS_DIFFER": 0,
+        "differing_fields": {},
+        "MATCHED_BY_KEY_TOTAL": 776,
+        "CHANGED": 0,
+        "PRESET_ONLY_A": 0,
+        "PRESET_ONLY_B": 0,
+        "PRESET_ONLY": 0,
+        "AMBIGUOUS_GROUPS": 0,
+        "AMBIGUOUS_MEMBERS": 0,
+        "UNKNOWN": 0,
+        "ambiguous_detail": []
+      },
+      "SUBURB_HOUSES": {
+        "SAME": 210,
+        "SAME_BUT_ATTRS_DIFFER": 0,
+        "differing_fields": {},
+        "MATCHED_BY_KEY_TOTAL": 210,
+        "CHANGED": 0,
+        "PRESET_ONLY_A": 0,
+        "PRESET_ONLY_B": 0,
+        "PRESET_ONLY": 0,
+        "AMBIGUOUS_GROUPS": 0,
+        "AMBIGUOUS_MEMBERS": 0,
+        "UNKNOWN": 0,
+        "ambiguous_detail": []
+      },
+      "SITE_A": {
+        "SAME": 2,
+        "SAME_BUT_ATTRS_DIFFER": 0,
+        "differing_fields": {},
+        "MATCHED_BY_KEY_TOTAL": 2,
+        "CHANGED": 0,
+        "PRESET_ONLY_A": 0,
+        "PRESET_ONLY_B": 0,
+        "PRESET_ONLY": 0,
+        "AMBIGUOUS_GROUPS": 0,
+        "AMBIGUOUS_MEMBERS": 0,
+        "UNKNOWN": 0,
+        "ambiguous_detail": []
+      },
+      "STATIC_COLLISION": {
+        "SAME": 4000,
+        "SAME_BUT_ATTRS_DIFFER": 0,
+        "differing_fields": {},
+        "MATCHED_BY_KEY_TOTAL": 4000,
+        "CHANGED": 0,
+        "PRESET_ONLY_A": 0,
+        "PRESET_ONLY_B": 0,
+        "PRESET_ONLY": 0,
+        "AMBIGUOUS_GROUPS": 0,
+        "AMBIGUOUS_MEMBERS": 0,
+        "UNKNOWN": 0,
+        "ambiguous_detail": []
+      },
+      "ANCHORS": {
+        "SAME": 12,
+        "SAME_BUT_ATTRS_DIFFER": 0,
+        "differing_fields": {},
+        "MATCHED_BY_KEY_TOTAL": 12,
+        "CHANGED": 0,
+        "PRESET_ONLY_A": 0,
+        "PRESET_ONLY_B": 0,
+        "PRESET_ONLY": 0,
+        "AMBIGUOUS_GROUPS": 0,
+        "AMBIGUOUS_MEMBERS": 0,
+        "UNKNOWN": 0,
+        "ambiguous_detail": []
+      },
+      "TREES": {
+        "SAME": 693,
+        "SAME_BUT_ATTRS_DIFFER": 0,
+        "differing_fields": {},
+        "MATCHED_BY_KEY_TOTAL": 693,
+        "CHANGED": 0,
+        "PRESET_ONLY_A": 0,
+        "PRESET_ONLY_B": 0,
+        "PRESET_ONLY": 0,
+        "AMBIGUOUS_GROUPS": 0,
+        "AMBIGUOUS_MEMBERS": 0,
+        "UNKNOWN": 0,
+        "ambiguous_detail": []
+      },
+      "STREET_FIXTURES": {
+        "SAME": 0,
+        "SAME_BUT_ATTRS_DIFFER": 0,
+        "differing_fields": {},
+        "MATCHED_BY_KEY_TOTAL": 0,
+        "CHANGED": 0,
+        "PRESET_ONLY_A": 0,
+        "PRESET_ONLY_B": 0,
+        "PRESET_ONLY": 0,
+        "AMBIGUOUS_GROUPS": 0,
+        "AMBIGUOUS_MEMBERS": 0,
+        "UNKNOWN": 0,
+        "ambiguous_detail": []
+      }
+    },
+    "TABLET_LOW__vs__TABLET_HIGH": {
+      "ROADS": {
+        "SAME": 45,
+        "SAME_BUT_ATTRS_DIFFER": 0,
+        "differing_fields": {},
+        "MATCHED_BY_KEY_TOTAL": 45,
+        "CHANGED": 0,
+        "PRESET_ONLY_A": 0,
+        "PRESET_ONLY_B": 0,
+        "PRESET_ONLY": 0,
+        "AMBIGUOUS_GROUPS": 0,
+        "AMBIGUOUS_MEMBERS": 0,
+        "UNKNOWN": 0,
+        "ambiguous_detail": []
+      },
+      "TERRAIN": {
+        "SAME": 2,
+        "SAME_BUT_ATTRS_DIFFER": 0,
+        "differing_fields": {},
+        "MATCHED_BY_KEY_TOTAL": 2,
+        "CHANGED": 0,
+        "PRESET_ONLY_A": 0,
+        "PRESET_ONLY_B": 0,
+        "PRESET_ONLY": 0,
+        "AMBIGUOUS_GROUPS": 0,
+        "AMBIGUOUS_MEMBERS": 0,
+        "UNKNOWN": 0,
+        "ambiguous_detail": []
+      },
+      "CITY_ORIGINAL": {
+        "SAME": 64,
+        "SAME_BUT_ATTRS_DIFFER": 0,
+        "differing_fields": {},
+        "MATCHED_BY_KEY_TOTAL": 64,
+        "CHANGED": 0,
+        "PRESET_ONLY_A": 0,
+        "PRESET_ONLY_B": 0,
+        "PRESET_ONLY": 0,
+        "AMBIGUOUS_GROUPS": 0,
+        "AMBIGUOUS_MEMBERS": 0,
+        "UNKNOWN": 0,
+        "ambiguous_detail": []
+      },
+      "CITY_INFILL": {
+        "SAME": 776,
+        "SAME_BUT_ATTRS_DIFFER": 0,
+        "differing_fields": {},
+        "MATCHED_BY_KEY_TOTAL": 776,
+        "CHANGED": 0,
+        "PRESET_ONLY_A": 0,
+        "PRESET_ONLY_B": 0,
+        "PRESET_ONLY": 0,
+        "AMBIGUOUS_GROUPS": 0,
+        "AMBIGUOUS_MEMBERS": 0,
+        "UNKNOWN": 0,
+        "ambiguous_detail": []
+      },
+      "SUBURB_HOUSES": {
+        "SAME": 210,
+        "SAME_BUT_ATTRS_DIFFER": 0,
+        "differing_fields": {},
+        "MATCHED_BY_KEY_TOTAL": 210,
+        "CHANGED": 0,
+        "PRESET_ONLY_A": 0,
+        "PRESET_ONLY_B": 0,
+        "PRESET_ONLY": 0,
+        "AMBIGUOUS_GROUPS": 0,
+        "AMBIGUOUS_MEMBERS": 0,
+        "UNKNOWN": 0,
+        "ambiguous_detail": []
+      },
+      "SITE_A": {
+        "SAME": 2,
+        "SAME_BUT_ATTRS_DIFFER": 0,
+        "differing_fields": {},
+        "MATCHED_BY_KEY_TOTAL": 2,
+        "CHANGED": 0,
+        "PRESET_ONLY_A": 0,
+        "PRESET_ONLY_B": 0,
+        "PRESET_ONLY": 0,
+        "AMBIGUOUS_GROUPS": 0,
+        "AMBIGUOUS_MEMBERS": 0,
+        "UNKNOWN": 0,
+        "ambiguous_detail": []
+      },
+      "STATIC_COLLISION": {
+        "SAME": 4000,
+        "SAME_BUT_ATTRS_DIFFER": 0,
+        "differing_fields": {},
+        "MATCHED_BY_KEY_TOTAL": 4000,
+        "CHANGED": 0,
+        "PRESET_ONLY_A": 0,
+        "PRESET_ONLY_B": 0,
+        "PRESET_ONLY": 0,
+        "AMBIGUOUS_GROUPS": 0,
+        "AMBIGUOUS_MEMBERS": 0,
+        "UNKNOWN": 0,
+        "ambiguous_detail": []
+      },
+      "ANCHORS": {
+        "SAME": 12,
+        "SAME_BUT_ATTRS_DIFFER": 0,
+        "differing_fields": {},
+        "MATCHED_BY_KEY_TOTAL": 12,
+        "CHANGED": 0,
+        "PRESET_ONLY_A": 0,
+        "PRESET_ONLY_B": 0,
+        "PRESET_ONLY": 0,
+        "AMBIGUOUS_GROUPS": 0,
+        "AMBIGUOUS_MEMBERS": 0,
+        "UNKNOWN": 0,
+        "ambiguous_detail": []
+      },
+      "TREES": {
+        "SAME": 693,
+        "SAME_BUT_ATTRS_DIFFER": 0,
+        "differing_fields": {},
+        "MATCHED_BY_KEY_TOTAL": 693,
+        "CHANGED": 0,
+        "PRESET_ONLY_A": 0,
+        "PRESET_ONLY_B": 0,
+        "PRESET_ONLY": 0,
+        "AMBIGUOUS_GROUPS": 0,
+        "AMBIGUOUS_MEMBERS": 0,
+        "UNKNOWN": 0,
+        "ambiguous_detail": []
+      },
+      "STREET_FIXTURES": {
+        "SAME": 0,
+        "SAME_BUT_ATTRS_DIFFER": 0,
+        "differing_fields": {},
+        "MATCHED_BY_KEY_TOTAL": 0,
+        "CHANGED": 0,
+        "PRESET_ONLY_A": 0,
+        "PRESET_ONLY_B": 0,
+        "PRESET_ONLY": 0,
+        "AMBIGUOUS_GROUPS": 0,
+        "AMBIGUOUS_MEMBERS": 0,
+        "UNKNOWN": 0,
+        "ambiguous_detail": []
+      }
+    },
+    "IGPU_LOW__vs__IGPU_MED": {
+      "ROADS": {
+        "SAME": 45,
+        "SAME_BUT_ATTRS_DIFFER": 0,
+        "differing_fields": {},
+        "MATCHED_BY_KEY_TOTAL": 45,
+        "CHANGED": 0,
+        "PRESET_ONLY_A": 0,
+        "PRESET_ONLY_B": 0,
+        "PRESET_ONLY": 0,
+        "AMBIGUOUS_GROUPS": 0,
+        "AMBIGUOUS_MEMBERS": 0,
+        "UNKNOWN": 0,
+        "ambiguous_detail": []
+      },
+      "TERRAIN": {
+        "SAME": 2,
+        "SAME_BUT_ATTRS_DIFFER": 0,
+        "differing_fields": {},
+        "MATCHED_BY_KEY_TOTAL": 2,
+        "CHANGED": 0,
+        "PRESET_ONLY_A": 0,
+        "PRESET_ONLY_B": 0,
+        "PRESET_ONLY": 0,
+        "AMBIGUOUS_GROUPS": 0,
+        "AMBIGUOUS_MEMBERS": 0,
+        "UNKNOWN": 0,
+        "ambiguous_detail": []
+      },
+      "CITY_ORIGINAL": {
+        "SAME": 64,
+        "SAME_BUT_ATTRS_DIFFER": 0,
+        "differing_fields": {},
+        "MATCHED_BY_KEY_TOTAL": 64,
+        "CHANGED": 0,
+        "PRESET_ONLY_A": 0,
+        "PRESET_ONLY_B": 0,
+        "PRESET_ONLY": 0,
+        "AMBIGUOUS_GROUPS": 0,
+        "AMBIGUOUS_MEMBERS": 0,
+        "UNKNOWN": 0,
+        "ambiguous_detail": []
+      },
+      "CITY_INFILL": {
+        "SAME": 776,
+        "SAME_BUT_ATTRS_DIFFER": 0,
+        "differing_fields": {},
+        "MATCHED_BY_KEY_TOTAL": 776,
+        "CHANGED": 0,
+        "PRESET_ONLY_A": 0,
+        "PRESET_ONLY_B": 0,
+        "PRESET_ONLY": 0,
+        "AMBIGUOUS_GROUPS": 0,
+        "AMBIGUOUS_MEMBERS": 0,
+        "UNKNOWN": 0,
+        "ambiguous_detail": []
+      },
+      "SUBURB_HOUSES": {
+        "SAME": 210,
+        "SAME_BUT_ATTRS_DIFFER": 0,
+        "differing_fields": {},
+        "MATCHED_BY_KEY_TOTAL": 210,
+        "CHANGED": 0,
+        "PRESET_ONLY_A": 0,
+        "PRESET_ONLY_B": 0,
+        "PRESET_ONLY": 0,
+        "AMBIGUOUS_GROUPS": 0,
+        "AMBIGUOUS_MEMBERS": 0,
+        "UNKNOWN": 0,
+        "ambiguous_detail": []
+      },
+      "SITE_A": {
+        "SAME": 2,
+        "SAME_BUT_ATTRS_DIFFER": 0,
+        "differing_fields": {},
+        "MATCHED_BY_KEY_TOTAL": 2,
+        "CHANGED": 0,
+        "PRESET_ONLY_A": 0,
+        "PRESET_ONLY_B": 0,
+        "PRESET_ONLY": 0,
+        "AMBIGUOUS_GROUPS": 0,
+        "AMBIGUOUS_MEMBERS": 0,
+        "UNKNOWN": 0,
+        "ambiguous_detail": []
+      },
+      "STATIC_COLLISION": {
+        "SAME": 4000,
+        "SAME_BUT_ATTRS_DIFFER": 0,
+        "differing_fields": {},
+        "MATCHED_BY_KEY_TOTAL": 4000,
+        "CHANGED": 0,
+        "PRESET_ONLY_A": 0,
+        "PRESET_ONLY_B": 0,
+        "PRESET_ONLY": 0,
+        "AMBIGUOUS_GROUPS": 0,
+        "AMBIGUOUS_MEMBERS": 0,
+        "UNKNOWN": 0,
+        "ambiguous_detail": []
+      },
+      "ANCHORS": {
+        "SAME": 12,
+        "SAME_BUT_ATTRS_DIFFER": 0,
+        "differing_fields": {},
+        "MATCHED_BY_KEY_TOTAL": 12,
+        "CHANGED": 0,
+        "PRESET_ONLY_A": 0,
+        "PRESET_ONLY_B": 0,
+        "PRESET_ONLY": 0,
+        "AMBIGUOUS_GROUPS": 0,
+        "AMBIGUOUS_MEMBERS": 0,
+        "UNKNOWN": 0,
+        "ambiguous_detail": []
+      },
+      "TREES": {
+        "SAME": 693,
+        "SAME_BUT_ATTRS_DIFFER": 0,
+        "differing_fields": {},
+        "MATCHED_BY_KEY_TOTAL": 693,
+        "CHANGED": 0,
+        "PRESET_ONLY_A": 0,
+        "PRESET_ONLY_B": 0,
+        "PRESET_ONLY": 0,
+        "AMBIGUOUS_GROUPS": 0,
+        "AMBIGUOUS_MEMBERS": 0,
+        "UNKNOWN": 0,
+        "ambiguous_detail": []
+      },
+      "STREET_FIXTURES": {
+        "SAME": 0,
+        "SAME_BUT_ATTRS_DIFFER": 0,
+        "differing_fields": {},
+        "MATCHED_BY_KEY_TOTAL": 0,
+        "CHANGED": 0,
+        "PRESET_ONLY_A": 0,
+        "PRESET_ONLY_B": 0,
+        "PRESET_ONLY": 0,
+        "AMBIGUOUS_GROUPS": 0,
+        "AMBIGUOUS_MEMBERS": 0,
+        "UNKNOWN": 0,
+        "ambiguous_detail": []
+      }
+    }
+  },
+  "per_preset_reconciliation": {
+    "PHONE_LOW": {
+      "unique_logical_records": 5848,
+      "logical_buildings_total": 1052,
+      "logical_buildings_breakdown": {
+        "CITY_ORIGINAL": 64,
+        "CITY_INFILL": 776,
+        "SUBURB_HOUSES": 210,
+        "SITE_A": 2
+      },
+      "aliases_roofs_not_counted_as_buildings": 840,
+      "raw_static_collider_shapes": 4000,
+      "dynamic_counts_r1": {
+        "dynamicPhysicsBodies": 69,
+        "pedestrians": 8,
+        "policeUnits": 2,
+        "propsBodies": 33,
+        "trafficCars": 0,
+        "vehicles": 27
+      }
+    },
+    "PHONE_MED": {
+      "unique_logical_records": 5848,
+      "logical_buildings_total": 1052,
+      "logical_buildings_breakdown": {
+        "CITY_ORIGINAL": 64,
+        "CITY_INFILL": 776,
+        "SUBURB_HOUSES": 210,
+        "SITE_A": 2
+      },
+      "aliases_roofs_not_counted_as_buildings": 840,
+      "raw_static_collider_shapes": 4000,
+      "dynamic_counts_r1": {
+        "dynamicPhysicsBodies": 96,
+        "pedestrians": 10,
+        "policeUnits": 2,
+        "propsBodies": 50,
+        "trafficCars": 0,
+        "vehicles": 35
+      }
+    },
+    "TABLET_LOW": {
+      "unique_logical_records": 5848,
+      "logical_buildings_total": 1052,
+      "logical_buildings_breakdown": {
+        "CITY_ORIGINAL": 64,
+        "CITY_INFILL": 776,
+        "SUBURB_HOUSES": 210,
+        "SITE_A": 2
+      },
+      "aliases_roofs_not_counted_as_buildings": 840,
+      "raw_static_collider_shapes": 4000,
+      "dynamic_counts_r1": {
+        "dynamicPhysicsBodies": 75,
+        "pedestrians": 8,
+        "policeUnits": 2,
+        "propsBodies": 33,
+        "trafficCars": 0,
+        "vehicles": 33
+      }
+    },
+    "TABLET_MED": {
+      "unique_logical_records": 5848,
+      "logical_buildings_total": 1052,
+      "logical_buildings_breakdown": {
+        "CITY_ORIGINAL": 64,
+        "CITY_INFILL": 776,
+        "SUBURB_HOUSES": 210,
+        "SITE_A": 2
+      },
+      "aliases_roofs_not_counted_as_buildings": 840,
+      "raw_static_collider_shapes": 4000,
+      "dynamic_counts_r1": {
+        "dynamicPhysicsBodies": 100,
+        "pedestrians": 12,
+        "policeUnits": 2,
+        "propsBodies": 50,
+        "trafficCars": 0,
+        "vehicles": 37
+      }
+    },
+    "TABLET_HIGH": {
+      "unique_logical_records": 5848,
+      "logical_buildings_total": 1052,
+      "logical_buildings_breakdown": {
+        "CITY_ORIGINAL": 64,
+        "CITY_INFILL": 776,
+        "SUBURB_HOUSES": 210,
+        "SITE_A": 2
+      },
+      "aliases_roofs_not_counted_as_buildings": 840,
+      "raw_static_collider_shapes": 4000,
+      "dynamic_counts_r1": {
+        "dynamicPhysicsBodies": 132,
+        "pedestrians": 14,
+        "policeUnits": 2,
+        "propsBodies": 66,
+        "trafficCars": 0,
+        "vehicles": 51
+      }
+    },
+    "DESKTOP_MED": {
+      "unique_logical_records": 6445,
+      "logical_buildings_total": 1096,
+      "logical_buildings_breakdown": {
+        "CITY_ORIGINAL": 150,
+        "CITY_INFILL": 554,
+        "SUBURB_HOUSES": 390,
+        "SITE_A": 2
+      },
+      "aliases_roofs_not_counted_as_buildings": 704,
+      "raw_static_collider_shapes": 4030,
+      "dynamic_counts_r1": {
+        "dynamicPhysicsBodies": 128,
+        "pedestrians": 16,
+        "policeUnits": 2,
+        "propsBodies": 66,
+        "trafficCars": 0,
+        "vehicles": 45
+      }
+    },
+    "DESKTOP_HIGH": {
+      "unique_logical_records": 6445,
+      "logical_buildings_total": 1096,
+      "logical_buildings_breakdown": {
+        "CITY_ORIGINAL": 150,
+        "CITY_INFILL": 554,
+        "SUBURB_HOUSES": 390,
+        "SITE_A": 2
+      },
+      "aliases_roofs_not_counted_as_buildings": 704,
+      "raw_static_collider_shapes": 4030,
+      "dynamic_counts_r1": {
+        "dynamicPhysicsBodies": 140,
+        "pedestrians": 16,
+        "policeUnits": 2,
+        "propsBodies": 66,
+        "trafficCars": 0,
+        "vehicles": 57
+      }
+    },
+    "DESKTOP_ULTRA": {
+      "unique_logical_records": 6445,
+      "logical_buildings_total": 1096,
+      "logical_buildings_breakdown": {
+        "CITY_ORIGINAL": 150,
+        "CITY_INFILL": 554,
+        "SUBURB_HOUSES": 390,
+        "SITE_A": 2
+      },
+      "aliases_roofs_not_counted_as_buildings": 704,
+      "raw_static_collider_shapes": 4030,
+      "dynamic_counts_r1": {
+        "dynamicPhysicsBodies": 164,
+        "pedestrians": 24,
+        "policeUnits": 2,
+        "propsBodies": 66,
+        "trafficCars": 0,
+        "vehicles": 73
+      }
+    },
+    "IGPU_LOW": {
+      "unique_logical_records": 5848,
+      "logical_buildings_total": 1052,
+      "logical_buildings_breakdown": {
+        "CITY_ORIGINAL": 64,
+        "CITY_INFILL": 776,
+        "SUBURB_HOUSES": 210,
+        "SITE_A": 2
+      },
+      "aliases_roofs_not_counted_as_buildings": 840,
+      "raw_static_collider_shapes": 4000,
+      "dynamic_counts_r1": {
+        "dynamicPhysicsBodies": 73,
+        "pedestrians": 8,
+        "policeUnits": 2,
+        "propsBodies": 39,
+        "trafficCars": 0,
+        "vehicles": 25
+      }
+    },
+    "IGPU_MED": {
+      "unique_logical_records": 5848,
+      "logical_buildings_total": 1052,
+      "logical_buildings_breakdown": {
+        "CITY_ORIGINAL": 64,
+        "CITY_INFILL": 776,
+        "SUBURB_HOUSES": 210,
+        "SITE_A": 2
+      },
+      "aliases_roofs_not_counted_as_buildings": 840,
+      "raw_static_collider_shapes": 4000,
+      "dynamic_counts_r1": {
+        "dynamicPhysicsBodies": 104,
+        "pedestrians": 12,
+        "policeUnits": 2,
+        "propsBodies": 52,
+        "trafficCars": 0,
+        "vehicles": 39
+      }
+    },
+    "IGPU_HIGH": {
+      "unique_logical_records": 5848,
+      "logical_buildings_total": 1052,
+      "logical_buildings_breakdown": {
+        "CITY_ORIGINAL": 64,
+        "CITY_INFILL": 776,
+        "SUBURB_HOUSES": 210,
+        "SITE_A": 2
+      },
+      "aliases_roofs_not_counted_as_buildings": 840,
+      "raw_static_collider_shapes": 4000,
+      "dynamic_counts_r1": {
+        "dynamicPhysicsBodies": 130,
+        "pedestrians": 14,
+        "policeUnits": 2,
+        "propsBodies": 66,
+        "trafficCars": 0,
+        "vehicles": 49
+      }
+    }
+  }
+}

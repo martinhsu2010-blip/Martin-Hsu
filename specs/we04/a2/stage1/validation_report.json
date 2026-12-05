@@ -1,0 +1,122 @@
+{
+  "schema_version": "we04a2-validation-stage1-1.0",
+  "execution_sha": "2549a5066fee52f8ed8a00b75237844fca501511",
+  "stage": "STAGE_1",
+  "declared_assertions": [
+    "ASSERT_A2_01_BASE_INTEGRITY",
+    "ASSERT_A2_02_PRESET_COVERAGE",
+    "ASSERT_A2_02_PRODUCTION_ISOLATION",
+    "ASSERT_A2_03_WORLD_ACCOUNTING",
+    "ASSERT_A2_04_IDENTITY_CONSERVATION",
+    "ASSERT_A2_04_EVIDENCE_PRECISION"
+  ],
+  "controls_scope": [
+    "CONTROL_UNMODIFIED",
+    "NC-A2-01",
+    "NC-A2-02",
+    "NC-A2-03",
+    "NC-A2-04",
+    "NC-A2-05",
+    "NC-A2-06"
+  ],
+  "all_controls_passed": true,
+  "results": [
+    {
+      "test_id": "CONTROL_UNMODIFIED",
+      "target_file": "preset_loads.json",
+      "original_sha256": "ce816626c2094c3b7105d40549fa044d0568c3fc51696c599ead0df2c4d6c2b2",
+      "mutant_sha256": "ce816626c2094c3b7105d40549fa044d0568c3fc51696c599ead0df2c4d6c2b2",
+      "expected_assertion": null,
+      "actual_assertion": null,
+      "expected_exit": 0,
+      "actual_exit": 0,
+      "status": "PASS",
+      "assertions_passed": [
+        "ASSERT_A2_01_BASE_INTEGRITY",
+        "ASSERT_A2_02_PRESET_COVERAGE",
+        "ASSERT_A2_02_PRODUCTION_ISOLATION",
+        "ASSERT_A2_03_WORLD_ACCOUNTING",
+        "ASSERT_A2_04_IDENTITY_CONSERVATION",
+        "ASSERT_A2_04_EVIDENCE_PRECISION"
+      ]
+    },
+    {
+      "test_id": "NC-A2-01",
+      "target_file": "preset_loads.json",
+      "mutation": "changed last hex digit of execution_sha in load 0",
+      "original_sha256": "ce816626c2094c3b7105d40549fa044d0568c3fc51696c599ead0df2c4d6c2b2",
+      "mutant_sha256": "cbf1f0f65a4353ec1109d684f6b0259c575d57457cf13fd970e34ce69424cf40",
+      "expected_assertion": "ASSERT_A2_01_BASE_INTEGRITY",
+      "actual_assertion": "ASSERT_A2_01_BASE_INTEGRITY",
+      "detail": "LOAD_PHONE_LOW_r1 execution_sha/hash mismatch",
+      "expected_exit": 1,
+      "actual_exit": 1,
+      "status": "PASS"
+    },
+    {
+      "test_id": "NC-A2-02",
+      "target_file": "preset_loads.json",
+      "mutation": "deleted LOAD_IGPU_MED_r2 (32 loads)",
+      "original_sha256": "ce816626c2094c3b7105d40549fa044d0568c3fc51696c599ead0df2c4d6c2b2",
+      "mutant_sha256": "ca33c9786b23726f9a5fe0bf395e03635e693649a2e9ed2f405fe36aa37f54cd",
+      "expected_assertion": "ASSERT_A2_02_PRESET_COVERAGE",
+      "actual_assertion": "ASSERT_A2_02_PRESET_COVERAGE",
+      "detail": "load coverage mismatch got=32 missing=['LOAD_IGPU_MED_r2']",
+      "expected_exit": 1,
+      "actual_exit": 1,
+      "status": "PASS"
+    },
+    {
+      "test_id": "NC-A2-03",
+      "target_file": "world_inventory/LOAD_PHONE_LOW_r1.json",
+      "mutation": "added record with source WE03_SYNTHETIC",
+      "original_sha256": "3cb5654235f04b7f71aef4cf60a795af8ded9d4874dc540f5390924073b55bf5",
+      "mutant_sha256": "c75d74ab44993967a8c2749fef9bdf8e9aedd6906041be53e6f8beaf7887211c",
+      "expected_assertion": "ASSERT_A2_02_PRODUCTION_ISOLATION",
+      "actual_assertion": "ASSERT_A2_02_PRODUCTION_ISOLATION",
+      "detail": "LOAD_PHONE_LOW_r1 synthetic record A2:MIDTOWN_PILOTS:WE03_SYNTHETIC:0",
+      "expected_exit": 1,
+      "actual_exit": 1,
+      "status": "PASS"
+    },
+    {
+      "test_id": "NC-A2-04",
+      "target_file": "world_source_ledger.json",
+      "mutation": "removed SUBURB_HOUSES from DESKTOP_HIGH ledger",
+      "original_sha256": "5a87fce04e7f8f59a8c0472a4db81c4f6daa802d2282f1a89fbbd22e04dd31e7",
+      "mutant_sha256": "4289bfce92372298eacd3f63a3d80d3967933af311063298ba55d8e97b33834f",
+      "expected_assertion": "ASSERT_A2_03_WORLD_ACCOUNTING",
+      "actual_assertion": "ASSERT_A2_03_WORLD_ACCOUNTING",
+      "detail": "family SUBURB_HOUSES missing or zero for DESKTOP_HIGH",
+      "expected_exit": 1,
+      "actual_exit": 1,
+      "status": "PASS"
+    },
+    {
+      "test_id": "NC-A2-05",
+      "target_file": "preset_world_diff.json",
+      "mutation": "merged one AMBIGUOUS group into SAME in STATIC_COLLISION",
+      "original_sha256": "d0a733b3cddc68714621cf2e980e1689df99e482f0644eb97ff9fb834f3097e8",
+      "mutant_sha256": "71708342cfa0c7492813c76270ac353897138b1914eb8c4e21a4cd7acabfbe64",
+      "expected_assertion": "ASSERT_A2_04_IDENTITY_CONSERVATION",
+      "actual_assertion": "ASSERT_A2_04_IDENTITY_CONSERVATION",
+      "detail": "STATIC_COLLISION SAME+ATTR_DIFF mismatch recomputed=3104 got=3105",
+      "expected_exit": 1,
+      "actual_exit": 1,
+      "status": "PASS"
+    },
+    {
+      "test_id": "NC-A2-06",
+      "target_file": "world_inventory/LOAD_PHONE_LOW_r1.json",
+      "mutation": "set SUBURB_HOUSES height_m from null to 12.0 with evidence_class UNKNOWN",
+      "original_sha256": "3cb5654235f04b7f71aef4cf60a795af8ded9d4874dc540f5390924073b55bf5",
+      "mutant_sha256": "ec46fea58f76db6d9ae0f5591f5585bfd56bc48793266d9dc425f525cdea3fef",
+      "expected_assertion": "ASSERT_A2_04_EVIDENCE_PRECISION",
+      "actual_assertion": "ASSERT_A2_04_EVIDENCE_PRECISION",
+      "detail": "PHONE_LOW A2:SUBURB_HOUSES:WORLD.suburbHouses:0 fabricated numeric height_m with UNKNOWN evidence",
+      "expected_exit": 1,
+      "actual_exit": 1,
+      "status": "PASS"
+    }
+  ]
+}

@@ -1,0 +1,2424 @@
+{
+  "schema_version": "we04a2-r04-file-inventory-1.0",
+  "execution_sha": "2549a5066fee52f8ed8a00b75237844fca501511",
+  "scope_dirs": [
+    "models/",
+    "textures/",
+    "libs/",
+    "icons/"
+  ],
+  "extra_precache_local_files": [
+    "fonts/orbitron-latin-600-normal.woff2",
+    "fonts/orbitron-latin-800-normal.woff2",
+    "fonts/orbitron-latin-900-normal.woff2",
+    "fonts/rajdhani-latin-600-normal.woff2",
+    "fonts/rajdhani-latin-700-normal.woff2",
+    "css/app.css",
+    "index.html",
+    "manifest.webmanifest",
+    "manifest.zh-TW.webmanifest"
+  ],
+  "git_vs_disk_mismatches": [],
+  "precache_summary": {
+    "raw_entry_count": 103,
+    "route_aliases": [
+      "./"
+    ],
+    "concrete_file_count": 102,
+    "precache_listed_bytes": 56774544
+  },
+  "totals": {
+    "tracked_file_count": 93,
+    "tracked_file_bytes_total": 55656589,
+    "by_directory": {
+      "icons": 21919,
+      "libs": 2769824,
+      "models": 43195835,
+      "textures": 9669011
+    },
+    "dedup_view_bytes": 55656589,
+    "all_local_dependency_file_count": 102,
+    "all_local_dependency_bytes_total": 56774544,
+    "all_local_by_directory": {
+      "css": 25187,
+      "fonts": 51148,
+      "icons": 21919,
+      "root": 1041620,
+      "libs": 2769824,
+      "models": 43195835,
+      "textures": 9669011
+    },
+    "all_local_dedup_view_bytes": 56774544,
+    "precache_listed_bytes": 56774544
+  },
+  "duplicate_hash_groups": [],
+  "not_source_referenced": [
+    "icons/icon-512.png",
+    "icons/icon-maskable-512.png",
+    "index.html",
+    "libs/three/examples/jsm/geometries/RoundedBoxGeometry.js",
+    "libs/three/examples/jsm/loaders/DRACOLoader.js",
+    "libs/three/examples/jsm/loaders/GLTFLoader.js",
+    "libs/three/examples/jsm/math/SimplexNoise.js",
+    "libs/three/examples/jsm/objects/Sky.js",
+    "libs/three/examples/jsm/objects/Water.js",
+    "libs/three/examples/jsm/postprocessing/EffectComposer.js",
+    "libs/three/examples/jsm/postprocessing/MaskPass.js",
+    "libs/three/examples/jsm/postprocessing/OutputPass.js",
+    "libs/three/examples/jsm/postprocessing/Pass.js",
+    "libs/three/examples/jsm/postprocessing/RenderPass.js",
+    "libs/three/examples/jsm/postprocessing/SMAAPass.js",
+    "libs/three/examples/jsm/postprocessing/SSAOPass.js",
+    "libs/three/examples/jsm/postprocessing/ShaderPass.js",
+    "libs/three/examples/jsm/postprocessing/UnrealBloomPass.js",
+    "libs/three/examples/jsm/shaders/CopyShader.js",
+    "libs/three/examples/jsm/shaders/FXAAShader.js",
+    "libs/three/examples/jsm/shaders/LuminosityHighPassShader.js",
+    "libs/three/examples/jsm/shaders/OutputShader.js",
+    "libs/three/examples/jsm/shaders/SMAAShader.js",
+    "libs/three/examples/jsm/shaders/SSAOShader.js",
+    "libs/three/examples/jsm/utils/BufferGeometryUtils.js",
+    "libs/three/examples/jsm/utils/SkeletonUtils.js",
+    "models/cars/fordgt500cop.glb",
+    "models/cars/kenney_traffic.glb",
+    "models/cars/lexuslc500.glb",
+    "models/cars/porsche911.glb",
+    "textures/polyhaven/aerial_grass_rock/aerial_grass_rock_diff_1k.jpg",
+    "textures/polyhaven/aerial_grass_rock/aerial_grass_rock_nor_gl_1k.jpg",
+    "textures/polyhaven/asphalt_02/asphalt_02_nor_gl_1k.jpg",
+    "textures/polyhaven/asphalt_02/asphalt_02_rough_1k.jpg",
+    "textures/polyhaven/concrete_wall_008/concrete_wall_008_diff_1k.jpg",
+    "textures/polyhaven/concrete_wall_008/concrete_wall_008_nor_gl_1k.jpg",
+    "textures/polyhaven/red_brick_03/red_brick_03_diff_1k.jpg",
+    "textures/polyhaven/red_brick_03/red_brick_03_nor_gl_1k.jpg",
+    "textures/polyhaven/rock_face/rock_face_diff_1k.jpg",
+    "textures/polyhaven/rock_face/rock_face_nor_gl_1k.jpg",
+    "textures/polyhaven/snow_02/snow_02_diff_1k.jpg",
+    "textures/polyhaven/snow_02/snow_02_nor_gl_1k.jpg"
+  ],
+  "precache_only_not_referenced": [
+    "icons/icon-512.png",
+    "icons/icon-maskable-512.png",
+    "index.html",
+    "libs/three/examples/jsm/geometries/RoundedBoxGeometry.js",
+    "libs/three/examples/jsm/loaders/DRACOLoader.js",
+    "libs/three/examples/jsm/loaders/GLTFLoader.js",
+    "libs/three/examples/jsm/math/SimplexNoise.js",
+    "libs/three/examples/jsm/objects/Sky.js",
+    "libs/three/examples/jsm/objects/Water.js",
+    "libs/three/examples/jsm/postprocessing/EffectComposer.js",
+    "libs/three/examples/jsm/postprocessing/MaskPass.js",
+    "libs/three/examples/jsm/postprocessing/OutputPass.js",
+    "libs/three/examples/jsm/postprocessing/Pass.js",
+    "libs/three/examples/jsm/postprocessing/RenderPass.js",
+    "libs/three/examples/jsm/postprocessing/SMAAPass.js",
+    "libs/three/examples/jsm/postprocessing/SSAOPass.js",
+    "libs/three/examples/jsm/postprocessing/ShaderPass.js",
+    "libs/three/examples/jsm/postprocessing/UnrealBloomPass.js",
+    "libs/three/examples/jsm/shaders/CopyShader.js",
+    "libs/three/examples/jsm/shaders/FXAAShader.js",
+    "libs/three/examples/jsm/shaders/LuminosityHighPassShader.js",
+    "libs/three/examples/jsm/shaders/OutputShader.js",
+    "libs/three/examples/jsm/shaders/SMAAShader.js",
+    "libs/three/examples/jsm/shaders/SSAOShader.js",
+    "libs/three/examples/jsm/utils/BufferGeometryUtils.js",
+    "libs/three/examples/jsm/utils/SkeletonUtils.js",
+    "models/cars/fordgt500cop.glb",
+    "models/cars/kenney_traffic.glb",
+    "models/cars/lexuslc500.glb",
+    "models/cars/porsche911.glb",
+    "textures/polyhaven/aerial_grass_rock/aerial_grass_rock_diff_1k.jpg",
+    "textures/polyhaven/aerial_grass_rock/aerial_grass_rock_nor_gl_1k.jpg",
+    "textures/polyhaven/asphalt_02/asphalt_02_nor_gl_1k.jpg",
+    "textures/polyhaven/asphalt_02/asphalt_02_rough_1k.jpg",
+    "textures/polyhaven/concrete_wall_008/concrete_wall_008_diff_1k.jpg",
+    "textures/polyhaven/concrete_wall_008/concrete_wall_008_nor_gl_1k.jpg",
+    "textures/polyhaven/red_brick_03/red_brick_03_diff_1k.jpg",
+    "textures/polyhaven/red_brick_03/red_brick_03_nor_gl_1k.jpg",
+    "textures/polyhaven/rock_face/rock_face_diff_1k.jpg",
+    "textures/polyhaven/rock_face/rock_face_nor_gl_1k.jpg",
+    "textures/polyhaven/snow_02/snow_02_diff_1k.jpg",
+    "textures/polyhaven/snow_02/snow_02_nor_gl_1k.jpg"
+  ],
+  "files": [
+    {
+      "path": "css/app.css",
+      "scope_group": "precache_local_fonts_css_manifests_html",
+      "sha256": "7f955a07e904a34cf8a19cdf46f5bff4980ffc596b2232d91cbcb4d19d2e3df8",
+      "bytes": 25187,
+      "git_bytes": 25187,
+      "type": "css",
+      "container": "css",
+      "version": null,
+      "referenced_by": [
+        "index.html"
+      ],
+      "precache_listed": true,
+      "loader": "Static/Browser",
+      "metadata": {},
+      "evidence_class": "FILE_MEASURED"
+    },
+    {
+      "path": "fonts/orbitron-latin-600-normal.woff2",
+      "scope_group": "precache_local_fonts_css_manifests_html",
+      "sha256": "585062e775d70397653192777533f65f3afb707320fcc2a4bc510470e03762e6",
+      "bytes": 6588,
+      "git_bytes": 6588,
+      "type": "fonts",
+      "container": "font",
+      "version": null,
+      "referenced_by": [
+        "css/app.css"
+      ],
+      "precache_listed": true,
+      "loader": "CSSFontFace",
+      "metadata": {},
+      "evidence_class": "FILE_MEASURED"
+    },
+    {
+      "path": "fonts/orbitron-latin-800-normal.woff2",
+      "scope_group": "precache_local_fonts_css_manifests_html",
+      "sha256": "e2591ec1ac280053b8dc647b0a7d074578a2769a96ff454fb28e4c63257436cc",
+      "bytes": 6740,
+      "git_bytes": 6740,
+      "type": "fonts",
+      "container": "font",
+      "version": null,
+      "referenced_by": [
+        "css/app.css"
+      ],
+      "precache_listed": true,
+      "loader": "CSSFontFace",
+      "metadata": {},
+      "evidence_class": "FILE_MEASURED"
+    },
+    {
+      "path": "fonts/orbitron-latin-900-normal.woff2",
+      "scope_group": "precache_local_fonts_css_manifests_html",
+      "sha256": "ce87e6a1b1955bbc7b1d2d1c30fb5b53af5e34edb5b93a33e28068054892ef74",
+      "bytes": 6400,
+      "git_bytes": 6400,
+      "type": "fonts",
+      "container": "font",
+      "version": null,
+      "referenced_by": [
+        "css/app.css"
+      ],
+      "precache_listed": true,
+      "loader": "CSSFontFace",
+      "metadata": {},
+      "evidence_class": "FILE_MEASURED"
+    },
+    {
+      "path": "fonts/rajdhani-latin-600-normal.woff2",
+      "scope_group": "precache_local_fonts_css_manifests_html",
+      "sha256": "433a7007e4747a02a790167a6efa2625855f013970ba49b9b739a5d3db8b2601",
+      "bytes": 15732,
+      "git_bytes": 15732,
+      "type": "fonts",
+      "container": "font",
+      "version": null,
+      "referenced_by": [
+        "css/app.css"
+      ],
+      "precache_listed": true,
+      "loader": "CSSFontFace",
+      "metadata": {},
+      "evidence_class": "FILE_MEASURED"
+    },
+    {
+      "path": "fonts/rajdhani-latin-700-normal.woff2",
+      "scope_group": "precache_local_fonts_css_manifests_html",
+      "sha256": "5b7e4a6f97163c2636724d4de90304fc895653dcfe64c67a7a22f26331ca5c5f",
+      "bytes": 15688,
+      "git_bytes": 15688,
+      "type": "fonts",
+      "container": "font",
+      "version": null,
+      "referenced_by": [
+        "css/app.css"
+      ],
+      "precache_listed": true,
+      "loader": "CSSFontFace",
+      "metadata": {},
+      "evidence_class": "FILE_MEASURED"
+    },
+    {
+      "path": "icons/apple-touch-icon.png",
+      "scope_group": "asset_dirs_models_textures_libs_icons",
+      "sha256": "22161ffc3d7ab302c111040b7799a4cbca1101781d2d7f2388c20de00ab0ecea",
+      "bytes": 2922,
+      "git_bytes": 2922,
+      "type": "icons",
+      "container": "png",
+      "version": null,
+      "referenced_by": [
+        "index.html"
+      ],
+      "precache_listed": true,
+      "loader": "TextureLoader",
+      "metadata": {
+        "width": 180,
+        "height": 180,
+        "mode": "RGB",
+        "format": "PNG"
+      },
+      "evidence_class": "FILE_MEASURED"
+    },
+    {
+      "path": "icons/icon-192.png",
+      "scope_group": "asset_dirs_models_textures_libs_icons",
+      "sha256": "cb85d6207f70453b6e83398da14627ccfe9c40bda1cdac1caaca3b99716b2e6c",
+      "bytes": 3137,
+      "git_bytes": 3137,
+      "type": "icons",
+      "container": "png",
+      "version": null,
+      "referenced_by": [
+        "index.html"
+      ],
+      "precache_listed": true,
+      "loader": "TextureLoader",
+      "metadata": {
+        "width": 192,
+        "height": 192,
+        "mode": "RGB",
+        "format": "PNG"
+      },
+      "evidence_class": "FILE_MEASURED"
+    },
+    {
+      "path": "icons/icon-512.png",
+      "scope_group": "asset_dirs_models_textures_libs_icons",
+      "sha256": "8977ee423d0e9cca5ea3ee2ae057c9e960ca3856b7f00e565288636db2ac3c40",
+      "bytes": 8040,
+      "git_bytes": 8040,
+      "type": "icons",
+      "container": "png",
+      "version": null,
+      "referenced_by": [],
+      "precache_listed": true,
+      "loader": "TextureLoader",
+      "metadata": {
+        "width": 512,
+        "height": 512,
+        "mode": "RGB",
+        "format": "PNG"
+      },
+      "evidence_class": "FILE_MEASURED"
+    },
+    {
+      "path": "icons/icon-maskable-512.png",
+      "scope_group": "asset_dirs_models_textures_libs_icons",
+      "sha256": "d8df9904fc783e8e0c07c23df9071eb2ef32f5dba03809aad1c86b5b792eb5e4",
+      "bytes": 7820,
+      "git_bytes": 7820,
+      "type": "icons",
+      "container": "png",
+      "version": null,
+      "referenced_by": [],
+      "precache_listed": true,
+      "loader": "TextureLoader",
+      "metadata": {
+        "width": 512,
+        "height": 512,
+        "mode": "RGB",
+        "format": "PNG"
+      },
+      "evidence_class": "FILE_MEASURED"
+    },
+    {
+      "path": "index.html",
+      "scope_group": "precache_local_fonts_css_manifests_html",
+      "sha256": "d1a2f20abdd60f30f13187911d81e565f3a68d96860ace69b06d14b86a14a082",
+      "bytes": 1040152,
+      "git_bytes": 1040152,
+      "type": "root",
+      "container": "html",
+      "version": null,
+      "referenced_by": [],
+      "precache_listed": true,
+      "loader": "Static/Browser",
+      "metadata": {},
+      "evidence_class": "FILE_MEASURED"
+    },
+    {
+      "path": "libs/cannon-es/cannon-es.js",
+      "scope_group": "asset_dirs_models_textures_libs_icons",
+      "sha256": "f0700cbd3a482954949b9d58c1b0f76dcc74767750297647a39d8c40dd63d37c",
+      "bytes": 346256,
+      "git_bytes": 346256,
+      "type": "libs",
+      "container": "js",
+      "version": null,
+      "referenced_by": [
+        "index.html"
+      ],
+      "precache_listed": true,
+      "loader": "ESModule/Script",
+      "metadata": {},
+      "evidence_class": "FILE_MEASURED"
+    },
+    {
+      "path": "libs/draco/draco_decoder.js",
+      "scope_group": "asset_dirs_models_textures_libs_icons",
+      "sha256": "8625489da79a805f4f2a7d511c3e52d8b4085608a9d2a4d5f4f9de5db0aea04f",
+      "bytes": 512465,
+      "git_bytes": 512465,
+      "type": "libs",
+      "container": "js",
+      "version": null,
+      "referenced_by": [
+        "index.html"
+      ],
+      "precache_listed": true,
+      "loader": "ESModule/Script",
+      "metadata": {},
+      "evidence_class": "FILE_MEASURED"
+    },
+    {
+      "path": "libs/draco/draco_decoder.wasm",
+      "scope_group": "asset_dirs_models_textures_libs_icons",
+      "sha256": "a680d927bed9cb864ddbd63521868891af2bfbe755092761b4837487618df8ac",
+      "bytes": 192420,
+      "git_bytes": 192420,
+      "type": "libs",
+      "container": "wasm",
+      "version": null,
+      "referenced_by": [
+        "index.html"
+      ],
+      "precache_listed": true,
+      "loader": "WebAssembly",
+      "metadata": {},
+      "evidence_class": "FILE_MEASURED"
+    },
+    {
+      "path": "libs/draco/draco_wasm_wrapper.js",
+      "scope_group": "asset_dirs_models_textures_libs_icons",
+      "sha256": "8bb2952d2ba7d67e1414f8df819410cb0434a666be53f671fff75f68843d76f6",
+      "bytes": 58456,
+      "git_bytes": 58456,
+      "type": "libs",
+      "container": "js",
+      "version": null,
+      "referenced_by": [
+        "index.html"
+      ],
+      "precache_listed": true,
+      "loader": "ESModule/Script",
+      "metadata": {},
+      "evidence_class": "FILE_MEASURED"
+    },
+    {
+      "path": "libs/meshoptimizer/meshopt_simplifier.js",
+      "scope_group": "asset_dirs_models_textures_libs_icons",
+      "sha256": "c3098ee4cb4fc242b84f064c88898e76e44bf58b0e1f693507f323c08cdbb5ed",
+      "bytes": 67671,
+      "git_bytes": 67671,
+      "type": "libs",
+      "container": "js",
+      "version": null,
+      "referenced_by": [
+        "index.html"
+      ],
+      "precache_listed": true,
+      "loader": "ESModule/Script",
+      "metadata": {},
+      "evidence_class": "FILE_MEASURED"
+    },
+    {
+      "path": "libs/three/build/three.module.js",
+      "scope_group": "asset_dirs_models_textures_libs_icons",
+      "sha256": "76dea8151bc9352aef3528b4262e249b2604f62543828328db978d060d61a495",
+      "bytes": 1272972,
+      "git_bytes": 1272972,
+      "type": "libs",
+      "container": "js",
+      "version": null,
+      "referenced_by": [
+        "index.html"
+      ],
+      "precache_listed": true,
+      "loader": "ESModule/Script",
+      "metadata": {},
+      "evidence_class": "FILE_MEASURED"
+    },
+    {
+      "path": "libs/three/examples/jsm/geometries/RoundedBoxGeometry.js",
+      "scope_group": "asset_dirs_models_textures_libs_icons",
+      "sha256": "d20aeaf7077c459a8d952d215738d7b44fba028440bb862d84b622a34f0c80bb",
+      "bytes": 4625,
+      "git_bytes": 4625,
+      "type": "libs",
+      "container": "js",
+      "version": null,
+      "referenced_by": [],
+      "precache_listed": true,
+      "loader": "ESModule/Script",
+      "metadata": {},
+      "evidence_class": "FILE_MEASURED"
+    },
+    {
+      "path": "libs/three/examples/jsm/loaders/DRACOLoader.js",
+      "scope_group": "asset_dirs_models_textures_libs_icons",
+      "sha256": "65c114ecb7b349cdc59c75b2c92d19cca672a138060dba0f60f64262fa40408c",
+      "bytes": 13628,
+      "git_bytes": 13628,
+      "type": "libs",
+      "container": "js",
+      "version": null,
+      "referenced_by": [],
+      "precache_listed": true,
+      "loader": "ESModule/Script",
+      "metadata": {},
+      "evidence_class": "FILE_MEASURED"
+    },
+    {
+      "path": "libs/three/examples/jsm/loaders/GLTFLoader.js",
+      "scope_group": "asset_dirs_models_textures_libs_icons",
+      "sha256": "d073b438e6a07e1359741dd5d6c76c953420cc0d4fd84eb1bdde94315540e6a3",
+      "bytes": 108522,
+      "git_bytes": 108522,
+      "type": "libs",
+      "container": "js",
+      "version": null,
+      "referenced_by": [],
+      "precache_listed": true,
+      "loader": "ESModule/Script",
+      "metadata": {},
+      "evidence_class": "FILE_MEASURED"
+    },
+    {
+      "path": "libs/three/examples/jsm/math/SimplexNoise.js",
+      "scope_group": "asset_dirs_models_textures_libs_icons",
+      "sha256": "9b8d541b77b0ddc79afaa6a1de8941452c191b8b9006f04e7b8fc422e2b263f7",
+      "bytes": 14351,
+      "git_bytes": 14351,
+      "type": "libs",
+      "container": "js",
+      "version": null,
+      "referenced_by": [],
+      "precache_listed": true,
+      "loader": "ESModule/Script",
+      "metadata": {},
+      "evidence_class": "FILE_MEASURED"
+    },
+    {
+      "path": "libs/three/examples/jsm/objects/Sky.js",
+      "scope_group": "asset_dirs_models_textures_libs_icons",
+      "sha256": "eacd17d5debec3b909d1208304d70024a59c38c58b6533fcd4711f8a6a0b63bc",
+      "bytes": 6819,
+      "git_bytes": 6819,
+      "type": "libs",
+      "container": "js",
+      "version": null,
+      "referenced_by": [],
+      "precache_listed": true,
+      "loader": "ESModule/Script",
+      "metadata": {},
+      "evidence_class": "FILE_MEASURED"
+    },
+    {
+      "path": "libs/three/examples/jsm/objects/Water.js",
+      "scope_group": "asset_dirs_models_textures_libs_icons",
+      "sha256": "57eccb0c10e5d6c86a4e92a99f53a006c7c66a7fdc3102a0e141dfca3c614594",
+      "bytes": 11216,
+      "git_bytes": 11216,
+      "type": "libs",
+      "container": "js",
+      "version": null,
+      "referenced_by": [],
+      "precache_listed": true,
+      "loader": "ESModule/Script",
+      "metadata": {},
+      "evidence_class": "FILE_MEASURED"
+    },
+    {
+      "path": "libs/three/examples/jsm/postprocessing/EffectComposer.js",
+      "scope_group": "asset_dirs_models_textures_libs_icons",
+      "sha256": "d234e578618fa816955ebdc059c049c577e203e650e33cf22bde3f232c29e669",
+      "bytes": 4651,
+      "git_bytes": 4651,
+      "type": "libs",
+      "container": "js",
+      "version": null,
+      "referenced_by": [],
+      "precache_listed": true,
+      "loader": "ESModule/Script",
+      "metadata": {},
+      "evidence_class": "FILE_MEASURED"
+    },
+    {
+      "path": "libs/three/examples/jsm/postprocessing/MaskPass.js",
+      "scope_group": "asset_dirs_models_textures_libs_icons",
+      "sha256": "328cf7db0da5d9be83ffe39d54b01d5ac1fddf108cc98182ddbb056f5c8b537f",
+      "bytes": 2231,
+      "git_bytes": 2231,
+      "type": "libs",
+      "container": "js",
+      "version": null,
+      "referenced_by": [],
+      "precache_listed": true,
+      "loader": "ESModule/Script",
+      "metadata": {},
+      "evidence_class": "FILE_MEASURED"
+    },
+    {
+      "path": "libs/three/examples/jsm/postprocessing/OutputPass.js",
+      "scope_group": "asset_dirs_models_textures_libs_icons",
+      "sha256": "13817fc7a87f662d29d2c5e00f44d3a4588c9afac4a372de0cacb0e44e368ffd",
+      "bytes": 2398,
+      "git_bytes": 2398,
+      "type": "libs",
+      "container": "js",
+      "version": null,
+      "referenced_by": [],
+      "precache_listed": true,
+      "loader": "ESModule/Script",
+      "metadata": {},
+      "evidence_class": "FILE_MEASURED"
+    },
+    {
+      "path": "libs/three/examples/jsm/postprocessing/Pass.js",
+      "scope_group": "asset_dirs_models_textures_libs_icons",
+      "sha256": "b3c6128340eaa37e40a6a2f1b738e894c855239417d50959759b34a2b5e89f92",
+      "bytes": 1706,
+      "git_bytes": 1706,
+      "type": "libs",
+      "container": "js",
+      "version": null,
+      "referenced_by": [],
+      "precache_listed": true,
+      "loader": "ESModule/Script",
+      "metadata": {},
+      "evidence_class": "FILE_MEASURED"
+    },
+    {
+      "path": "libs/three/examples/jsm/postprocessing/RenderPass.js",
+      "scope_group": "asset_dirs_models_textures_libs_icons",
+      "sha256": "1c90c085312871c4bcdccfcf519499c6276dd503363fcf7cb7f703add45cf4a2",
+      "bytes": 1915,
+      "git_bytes": 1915,
+      "type": "libs",
+      "container": "js",
+      "version": null,
+      "referenced_by": [],
+      "precache_listed": true,
+      "loader": "ESModule/Script",
+      "metadata": {},
+      "evidence_class": "FILE_MEASURED"
+    },
+    {
+      "path": "libs/three/examples/jsm/postprocessing/SMAAPass.js",
+      "scope_group": "asset_dirs_models_textures_libs_icons",
+      "sha256": "f3508e3e17f40c1358921b5c7eb3ab60460d97b06fdadf6b0d40b52d3842c44a",
+      "bytes": 49467,
+      "git_bytes": 49467,
+      "type": "libs",
+      "container": "js",
+      "version": null,
+      "referenced_by": [],
+      "precache_listed": true,
+      "loader": "ESModule/Script",
+      "metadata": {},
+      "evidence_class": "FILE_MEASURED"
+    },
+    {
+      "path": "libs/three/examples/jsm/postprocessing/SSAOPass.js",
+      "scope_group": "asset_dirs_models_textures_libs_icons",
+      "sha256": "22ef811aeda777d2ba71d8f70cd332aa843782b9ffc559e6ba0dbfffa003061d",
+      "bytes": 11421,
+      "git_bytes": 11421,
+      "type": "libs",
+      "container": "js",
+      "version": null,
+      "referenced_by": [],
+      "precache_listed": true,
+      "loader": "ESModule/Script",
+      "metadata": {},
+      "evidence_class": "FILE_MEASURED"
+    },
+    {
+      "path": "libs/three/examples/jsm/postprocessing/ShaderPass.js",
+      "scope_group": "asset_dirs_models_textures_libs_icons",
+      "sha256": "3b28a1ee27e0eb96c0eab137a1f442ccf127a926904eced2d51e125ec44af781",
+      "bytes": 1576,
+      "git_bytes": 1576,
+      "type": "libs",
+      "container": "js",
+      "version": null,
+      "referenced_by": [],
+      "precache_listed": true,
+      "loader": "ESModule/Script",
+      "metadata": {},
+      "evidence_class": "FILE_MEASURED"
+    },
+    {
+      "path": "libs/three/examples/jsm/postprocessing/UnrealBloomPass.js",
+      "scope_group": "asset_dirs_models_textures_libs_icons",
+      "sha256": "8f09315c0cec117a0ca2494d3e3586035b3c4323d6dcb037537cc51b04c3cdba",
+      "bytes": 12406,
+      "git_bytes": 12406,
+      "type": "libs",
+      "container": "js",
+      "version": null,
+      "referenced_by": [],
+      "precache_listed": true,
+      "loader": "ESModule/Script",
+      "metadata": {},
+      "evidence_class": "FILE_MEASURED"
+    },
+    {
+      "path": "libs/three/examples/jsm/shaders/CopyShader.js",
+      "scope_group": "asset_dirs_models_textures_libs_icons",
+      "sha256": "4e3346db194db56a596cd074e9bdb39fb5eb52040c333e0d29dc4eb1324d3b1d",
+      "bytes": 571,
+      "git_bytes": 571,
+      "type": "libs",
+      "container": "js",
+      "version": null,
+      "referenced_by": [],
+      "precache_listed": true,
+      "loader": "ESModule/Script",
+      "metadata": {},
+      "evidence_class": "FILE_MEASURED"
+    },
+    {
+      "path": "libs/three/examples/jsm/shaders/FXAAShader.js",
+      "scope_group": "asset_dirs_models_textures_libs_icons",
+      "sha256": "e25c46db03ac2420d9291ff202112464cc9cf5114efc8477cc0a59c65653d4aa",
+      "bytes": 8477,
+      "git_bytes": 8477,
+      "type": "libs",
+      "container": "js",
+      "version": null,
+      "referenced_by": [],
+      "precache_listed": true,
+      "loader": "ESModule/Script",
+      "metadata": {},
+      "evidence_class": "FILE_MEASURED"
+    },
+    {
+      "path": "libs/three/examples/jsm/shaders/LuminosityHighPassShader.js",
+      "scope_group": "asset_dirs_models_textures_libs_icons",
+      "sha256": "3d841cc594a0c1767d1b0185720b32761a0133c5f1b70b56658e28f2fb9b7900",
+      "bytes": 1192,
+      "git_bytes": 1192,
+      "type": "libs",
+      "container": "js",
+      "version": null,
+      "referenced_by": [],
+      "precache_listed": true,
+      "loader": "ESModule/Script",
+      "metadata": {},
+      "evidence_class": "FILE_MEASURED"
+    },
+    {
+      "path": "libs/three/examples/jsm/shaders/OutputShader.js",
+      "scope_group": "asset_dirs_models_textures_libs_icons",
+      "sha256": "53a52e430c27bc36ceaab8ae90a2b4af7b02672d7ee4b29d6ba3c28e09c92c2a",
+      "bytes": 1393,
+      "git_bytes": 1393,
+      "type": "libs",
+      "container": "js",
+      "version": null,
+      "referenced_by": [],
+      "precache_listed": true,
+      "loader": "ESModule/Script",
+      "metadata": {},
+      "evidence_class": "FILE_MEASURED"
+    },
+    {
+      "path": "libs/three/examples/jsm/shaders/SMAAShader.js",
+      "scope_group": "asset_dirs_models_textures_libs_icons",
+      "sha256": "3c7e942a25cb09dd431e395e6e91904715a834b2a6e62ec0b9b77c2f8655c369",
+      "bytes": 14628,
+      "git_bytes": 14628,
+      "type": "libs",
+      "container": "js",
+      "version": null,
+      "referenced_by": [],
+      "precache_listed": true,
+      "loader": "ESModule/Script",
+      "metadata": {},
+      "evidence_class": "FILE_MEASURED"
+    },
+    {
+      "path": "libs/three/examples/jsm/shaders/SSAOShader.js",
+      "scope_group": "asset_dirs_models_textures_libs_icons",
+      "sha256": "bd5cda34d6b52941c1121b77947664848af10dc68febd453dfdc56c59e58ba06",
+      "bytes": 6478,
+      "git_bytes": 6478,
+      "type": "libs",
+      "container": "js",
+      "version": null,
+      "referenced_by": [],
+      "precache_listed": true,
+      "loader": "ESModule/Script",
+      "metadata": {},
+      "evidence_class": "FILE_MEASURED"
+    },
+    {
+      "path": "libs/three/examples/jsm/utils/BufferGeometryUtils.js",
+      "scope_group": "asset_dirs_models_textures_libs_icons",
+      "sha256": "9be041e96308775d00e2695cc607645b9a9b64fd7c0e759dd8f7c00a8d92becb",
+      "bytes": 31906,
+      "git_bytes": 31906,
+      "type": "libs",
+      "container": "js",
+      "version": null,
+      "referenced_by": [],
+      "precache_listed": true,
+      "loader": "ESModule/Script",
+      "metadata": {},
+      "evidence_class": "FILE_MEASURED"
+    },
+    {
+      "path": "libs/three/examples/jsm/utils/SkeletonUtils.js",
+      "scope_group": "asset_dirs_models_textures_libs_icons",
+      "sha256": "83748c5072a5ce96e9d68d8efda908a1f1a06c0b5fd2618edc3e54a361a8fd5b",
+      "bytes": 8007,
+      "git_bytes": 8007,
+      "type": "libs",
+      "container": "js",
+      "version": null,
+      "referenced_by": [],
+      "precache_listed": true,
+      "loader": "ESModule/Script",
+      "metadata": {},
+      "evidence_class": "FILE_MEASURED"
+    },
+    {
+      "path": "manifest.webmanifest",
+      "scope_group": "precache_local_fonts_css_manifests_html",
+      "sha256": "138c04f744aad34e8c7c75977d770db9957349daf0cf3c72f9333cfe8dd7e005",
+      "bytes": 732,
+      "git_bytes": 732,
+      "type": "root",
+      "container": "json",
+      "version": null,
+      "referenced_by": [
+        "index.html"
+      ],
+      "precache_listed": true,
+      "loader": "Static/Browser",
+      "metadata": {
+        "keys": [
+          "background_color",
+          "description",
+          "display",
+          "display_override",
+          "icons",
+          "lang",
+          "name",
+          "orientation",
+          "scope",
+          "short_name",
+          "start_url",
+          "theme_color"
+        ]
+      },
+      "evidence_class": "FILE_MEASURED"
+    },
+    {
+      "path": "manifest.zh-TW.webmanifest",
+      "scope_group": "precache_local_fonts_css_manifests_html",
+      "sha256": "d26616af93ab08d0415a328a1e133602ac302dd7354d0bc15180ed648d11ad9d",
+      "bytes": 736,
+      "git_bytes": 736,
+      "type": "root",
+      "container": "json",
+      "version": null,
+      "referenced_by": [
+        "index.html"
+      ],
+      "precache_listed": true,
+      "loader": "Static/Browser",
+      "metadata": {
+        "keys": [
+          "background_color",
+          "description",
+          "display",
+          "display_override",
+          "icons",
+          "lang",
+          "name",
+          "orientation",
+          "scope",
+          "short_name",
+          "start_url",
+          "theme_color"
+        ]
+      },
+      "evidence_class": "FILE_MEASURED"
+    },
+    {
+      "path": "models/Michelle.glb",
+      "scope_group": "asset_dirs_models_textures_libs_icons",
+      "sha256": "7a87e15a99ccbc5e5877be66e1e4ecae0a581adcafa0cce1a5569f49909e968e",
+      "bytes": 3276888,
+      "git_bytes": 3276888,
+      "type": "models",
+      "container": "GLB",
+      "version": "2.0",
+      "referenced_by": [
+        "index.html"
+      ],
+      "precache_listed": true,
+      "loader": "GLTFLoader",
+      "metadata": {
+        "glb_version": 2,
+        "glb_length": 3276888,
+        "chunks": [
+          {
+            "type": "JSON",
+            "length": 106164
+          },
+          {
+            "type": "BIN\u0000",
+            "length": 3170696
+          }
+        ],
+        "bin_chunk_bytes": 3170696,
+        "gltf_asset_version": "2.0",
+        "buffers": 1,
+        "bufferViews": 403,
+        "accessors": 399,
+        "images": 4,
+        "textures": 4,
+        "meshes": 1,
+        "extensionsUsed": [
+          "KHR_materials_specular",
+          "KHR_materials_ior"
+        ],
+        "extensionsRequired": [],
+        "bufferViews_valid": true,
+        "accessors_valid": true,
+        "interleaved_views": 0,
+        "sparse_accessors": 0,
+        "compressed_geometry": false
+      },
+      "evidence_class": "FILE_MEASURED"
+    },
+    {
+      "path": "models/Soldier.glb",
+      "scope_group": "asset_dirs_models_textures_libs_icons",
+      "sha256": "dfb230fc1f942f259dd00281a1186953ad602fc5d69067ce63e24b2aa439736b",
+      "bytes": 2160468,
+      "git_bytes": 2160468,
+      "type": "models",
+      "container": "GLB",
+      "version": "2.0",
+      "referenced_by": [
+        "index.html"
+      ],
+      "precache_listed": true,
+      "loader": "GLTFLoader",
+      "metadata": {
+        "glb_version": 2,
+        "glb_length": 2160468,
+        "chunks": [
+          {
+            "type": "JSON",
+            "length": 351976
+          },
+          {
+            "type": "BIN\u0000",
+            "length": 1808464
+          }
+        ],
+        "bin_chunk_bytes": 1808464,
+        "gltf_asset_version": "2.0",
+        "buffers": 1,
+        "bufferViews": 654,
+        "accessors": 654,
+        "images": 2,
+        "textures": 2,
+        "meshes": 2,
+        "extensionsUsed": [],
+        "extensionsRequired": [],
+        "bufferViews_valid": true,
+        "accessors_valid": true,
+        "interleaved_views": 650,
+        "sparse_accessors": 0,
+        "compressed_geometry": false
+      },
+      "evidence_class": "FILE_MEASURED"
+    },
+    {
+      "path": "models/Xbot.glb",
+      "scope_group": "asset_dirs_models_textures_libs_icons",
+      "sha256": "002f8d269de68e5dce3d25195caf390d1aa359bbfaae3fcf4c8dc78ec36c3ba5",
+      "bytes": 2930032,
+      "git_bytes": 2930032,
+      "type": "models",
+      "container": "GLB",
+      "version": "2.0",
+      "referenced_by": [
+        "index.html"
+      ],
+      "precache_listed": true,
+      "loader": "GLTFLoader",
+      "metadata": {
+        "glb_version": 2,
+        "glb_length": 2930032,
+        "chunks": [
+          {
+            "type": "JSON",
+            "length": 328164
+          },
+          {
+            "type": "BIN\u0000",
+            "length": 2601840
+          }
+        ],
+        "bin_chunk_bytes": 2601840,
+        "gltf_asset_version": "2.0",
+        "buffers": 1,
+        "bufferViews": 1426,
+        "accessors": 1426,
+        "images": 0,
+        "textures": 0,
+        "meshes": 2,
+        "extensionsUsed": [],
+        "extensionsRequired": [],
+        "bufferViews_valid": true,
+        "accessors_valid": true,
+        "interleaved_views": 0,
+        "sparse_accessors": 0,
+        "compressed_geometry": false
+      },
+      "evidence_class": "FILE_MEASURED"
+    },
+    {
+      "path": "models/cars/fordgt500cop.glb",
+      "scope_group": "asset_dirs_models_textures_libs_icons",
+      "sha256": "ac85fb02d8fab7479bf46b856bd2e3e0ce841a7e79710453ce5653b9fa168df7",
+      "bytes": 2313280,
+      "git_bytes": 2313280,
+      "type": "models",
+      "container": "GLB",
+      "version": "2.0",
+      "referenced_by": [],
+      "precache_listed": true,
+      "loader": "GLTFLoader",
+      "metadata": {
+        "glb_version": 2,
+        "glb_length": 2313280,
+        "chunks": [
+          {
+            "type": "JSON",
+            "length": 30268
+          },
+          {
+            "type": "BIN\u0000",
+            "length": 2282984
+          }
+        ],
+        "bin_chunk_bytes": 2282984,
+        "gltf_asset_version": "2.0",
+        "buffers": 1,
+        "bufferViews": 58,
+        "accessors": 118,
+        "images": 26,
+        "textures": 26,
+        "meshes": 5,
+        "extensionsUsed": [
+          "EXT_texture_webp",
+          "KHR_materials_specular",
+          "KHR_mesh_quantization"
+        ],
+        "extensionsRequired": [
+          "EXT_texture_webp",
+          "KHR_mesh_quantization"
+        ],
+        "bufferViews_valid": true,
+        "accessors_valid": true,
+        "interleaved_views": 31,
+        "sparse_accessors": 0,
+        "compressed_geometry": false
+      },
+      "evidence_class": "FILE_MEASURED"
+    },
+    {
+      "path": "models/cars/kenney_traffic.glb",
+      "scope_group": "asset_dirs_models_textures_libs_icons",
+      "sha256": "e6b8160461f1db5d6616096482ca3c4e43981e35fac10063e226229e2f1c199d",
+      "bytes": 724712,
+      "git_bytes": 724712,
+      "type": "models",
+      "container": "GLB",
+      "version": "2.0",
+      "referenced_by": [],
+      "precache_listed": true,
+      "loader": "GLTFLoader",
+      "metadata": {
+        "glb_version": 2,
+        "glb_length": 724712,
+        "chunks": [
+          {
+            "type": "JSON",
+            "length": 21892
+          },
+          {
+            "type": "BIN\u0000",
+            "length": 702792
+          }
+        ],
+        "bin_chunk_bytes": 702792,
+        "gltf_asset_version": "2.0",
+        "buffers": 1,
+        "bufferViews": 30,
+        "accessors": 90,
+        "images": 1,
+        "textures": 1,
+        "meshes": 28,
+        "extensionsUsed": [
+          "KHR_texture_transform"
+        ],
+        "extensionsRequired": [],
+        "bufferViews_valid": true,
+        "accessors_valid": true,
+        "interleaved_views": 28,
+        "sparse_accessors": 0,
+        "compressed_geometry": false
+      },
+      "evidence_class": "FILE_MEASURED"
+    },
+    {
+      "path": "models/cars/lexuslc500.glb",
+      "scope_group": "asset_dirs_models_textures_libs_icons",
+      "sha256": "add9d714b0a892457f143b5d0d4ad767ac0c578907e3d7e5095cc6d573c6bb2d",
+      "bytes": 2598636,
+      "git_bytes": 2598636,
+      "type": "models",
+      "container": "GLB",
+      "version": "2.0",
+      "referenced_by": [],
+      "precache_listed": true,
+      "loader": "GLTFLoader",
+      "metadata": {
+        "glb_version": 2,
+        "glb_length": 2598636,
+        "chunks": [
+          {
+            "type": "JSON",
+            "length": 34952
+          },
+          {
+            "type": "BIN\u0000",
+            "length": 2563656
+          }
+        ],
+        "bin_chunk_bytes": 2563656,
+        "gltf_asset_version": "2.0",
+        "buffers": 1,
+        "bufferViews": 62,
+        "accessors": 125,
+        "images": 28,
+        "textures": 28,
+        "meshes": 5,
+        "extensionsUsed": [
+          "EXT_texture_webp",
+          "KHR_materials_specular",
+          "KHR_mesh_quantization"
+        ],
+        "extensionsRequired": [
+          "EXT_texture_webp",
+          "KHR_mesh_quantization"
+        ],
+        "bufferViews_valid": true,
+        "accessors_valid": true,
+        "interleaved_views": 33,
+        "sparse_accessors": 0,
+        "compressed_geometry": false
+      },
+      "evidence_class": "FILE_MEASURED"
+    },
+    {
+      "path": "models/cars/porsche911.glb",
+      "scope_group": "asset_dirs_models_textures_libs_icons",
+      "sha256": "a3f417f07f031666affffff11d9a8ba3754c25ae398b8351fe2552aa322818a3",
+      "bytes": 1608848,
+      "git_bytes": 1608848,
+      "type": "models",
+      "container": "GLB",
+      "version": "2.0",
+      "referenced_by": [],
+      "precache_listed": true,
+      "loader": "GLTFLoader",
+      "metadata": {
+        "glb_version": 2,
+        "glb_length": 1608848,
+        "chunks": [
+          {
+            "type": "JSON",
+            "length": 18788
+          },
+          {
+            "type": "BIN\u0000",
+            "length": 1590032
+          }
+        ],
+        "bin_chunk_bytes": 1590032,
+        "gltf_asset_version": "2.0",
+        "buffers": 1,
+        "bufferViews": 34,
+        "accessors": 85,
+        "images": 6,
+        "textures": 6,
+        "meshes": 5,
+        "extensionsUsed": [
+          "EXT_texture_webp",
+          "KHR_mesh_quantization"
+        ],
+        "extensionsRequired": [
+          "EXT_texture_webp",
+          "KHR_mesh_quantization"
+        ],
+        "bufferViews_valid": true,
+        "accessors_valid": true,
+        "interleaved_views": 27,
+        "sparse_accessors": 0,
+        "compressed_geometry": false
+      },
+      "evidence_class": "FILE_MEASURED"
+    },
+    {
+      "path": "models/ferrari.glb",
+      "scope_group": "asset_dirs_models_textures_libs_icons",
+      "sha256": "cafe3f48da6797aa9bde75ca768bc5b57db366575fd233e90df186ae988a876e",
+      "bytes": 1681572,
+      "git_bytes": 1681572,
+      "type": "models",
+      "container": "GLB",
+      "version": "2.0",
+      "referenced_by": [
+        "index.html"
+      ],
+      "precache_listed": true,
+      "loader": "GLTFLoader",
+      "metadata": {
+        "glb_version": 2,
+        "glb_length": 1681572,
+        "chunks": [
+          {
+            "type": "JSON",
+            "length": 54820
+          },
+          {
+            "type": "BIN\u0000",
+            "length": 1626724
+          }
+        ],
+        "bin_chunk_bytes": 1626724,
+        "gltf_asset_version": "2.0",
+        "buffers": 1,
+        "bufferViews": 51,
+        "accessors": 204,
+        "images": 0,
+        "textures": 0,
+        "meshes": 51,
+        "extensionsUsed": [
+          "KHR_draco_mesh_compression"
+        ],
+        "extensionsRequired": [
+          "KHR_draco_mesh_compression"
+        ],
+        "bufferViews_valid": true,
+        "accessors_valid": true,
+        "interleaved_views": 0,
+        "sparse_accessors": 0,
+        "compressed_geometry": true
+      },
+      "evidence_class": "FILE_MEASURED"
+    },
+    {
+      "path": "models/polyhaven/Models/gltf/1k/barrel_03/barrel_03_1k.gltf",
+      "scope_group": "asset_dirs_models_textures_libs_icons",
+      "sha256": "80e2faf48b7423bb522b573e459d99c5656a16763285ec8268e957fc7d41f9b8",
+      "bytes": 2638,
+      "git_bytes": 2638,
+      "type": "models",
+      "container": "glTF",
+      "version": "2.0",
+      "referenced_by": [
+        "index.html"
+      ],
+      "precache_listed": true,
+      "loader": "GLTFLoader",
+      "metadata": {
+        "gltf_asset_version": "2.0",
+        "buffers": 1,
+        "bufferViews": 4,
+        "accessors": 4,
+        "images": 3,
+        "textures": 3,
+        "meshes": 1,
+        "extensionsUsed": [],
+        "extensionsRequired": [],
+        "bufferViews_valid": true,
+        "accessors_valid": true,
+        "interleaved_views": 0,
+        "sparse_accessors": 0,
+        "compressed_geometry": false
+      },
+      "evidence_class": "FILE_MEASURED"
+    },
+    {
+      "path": "models/polyhaven/Models/gltf/1k/covered_car/covered_car_1k.gltf",
+      "scope_group": "asset_dirs_models_textures_libs_icons",
+      "sha256": "80b210b08673833a8085812b9ee71286213b2af92654886e5a1a368977265aa7",
+      "bytes": 9687,
+      "git_bytes": 9687,
+      "type": "models",
+      "container": "glTF",
+      "version": "2.0",
+      "referenced_by": [
+        "index.html"
+      ],
+      "precache_listed": true,
+      "loader": "GLTFLoader",
+      "metadata": {
+        "gltf_asset_version": "2.0",
+        "buffers": 1,
+        "bufferViews": 18,
+        "accessors": 18,
+        "images": 3,
+        "textures": 6,
+        "meshes": 5,
+        "extensionsUsed": [
+          "KHR_materials_specular",
+          "KHR_materials_ior"
+        ],
+        "extensionsRequired": [],
+        "bufferViews_valid": true,
+        "accessors_valid": true,
+        "interleaved_views": 0,
+        "sparse_accessors": 0,
+        "compressed_geometry": false
+      },
+      "evidence_class": "FILE_MEASURED"
+    },
+    {
+      "path": "models/polyhaven/Models/gltf/1k/modular_urban_apartments_facade/modular_urban_apartments_facade_1k.gltf",
+      "scope_group": "asset_dirs_models_textures_libs_icons",
+      "sha256": "1a5a17dffd27fb9e1236dea7e51c4e0393a9d88ed0885a0621e67a37f80b27eb",
+      "bytes": 270799,
+      "git_bytes": 270799,
+      "type": "models",
+      "container": "glTF",
+      "version": "2.0",
+      "referenced_by": [
+        "index.html"
+      ],
+      "precache_listed": true,
+      "loader": "GLTFLoader",
+      "metadata": {
+        "gltf_asset_version": "2.0",
+        "buffers": 1,
+        "bufferViews": 724,
+        "accessors": 724,
+        "images": 12,
+        "textures": 15,
+        "meshes": 147,
+        "extensionsUsed": [],
+        "extensionsRequired": [],
+        "bufferViews_valid": true,
+        "accessors_valid": true,
+        "interleaved_views": 0,
+        "sparse_accessors": 0,
+        "compressed_geometry": false
+      },
+      "evidence_class": "FILE_MEASURED"
+    },
+    {
+      "path": "models/polyhaven/Models/gltf/1k/painted_wooden_bench/painted_wooden_bench_1k.gltf",
+      "scope_group": "asset_dirs_models_textures_libs_icons",
+      "sha256": "2289ab82f3fe3045bf18f7b9541743d2c65b9f071cb34bbe424d2bc998f3e507",
+      "bytes": 2835,
+      "git_bytes": 2835,
+      "type": "models",
+      "container": "glTF",
+      "version": "2.0",
+      "referenced_by": [
+        "index.html"
+      ],
+      "precache_listed": true,
+      "loader": "GLTFLoader",
+      "metadata": {
+        "gltf_asset_version": "2.0",
+        "buffers": 1,
+        "bufferViews": 4,
+        "accessors": 4,
+        "images": 3,
+        "textures": 3,
+        "meshes": 1,
+        "extensionsUsed": [],
+        "extensionsRequired": [],
+        "bufferViews_valid": true,
+        "accessors_valid": true,
+        "interleaved_views": 0,
+        "sparse_accessors": 0,
+        "compressed_geometry": false
+      },
+      "evidence_class": "FILE_MEASURED"
+    },
+    {
+      "path": "models/polyhaven/Models/gltf/1k/street_lamp_01/street_lamp_01_1k.gltf",
+      "scope_group": "asset_dirs_models_textures_libs_icons",
+      "sha256": "5d0358ede168b5e04547780b99d8e6d651cbe644e468e67cb505019047cbd5c8",
+      "bytes": 6419,
+      "git_bytes": 6419,
+      "type": "models",
+      "container": "glTF",
+      "version": "2.0",
+      "referenced_by": [
+        "index.html"
+      ],
+      "precache_listed": true,
+      "loader": "GLTFLoader",
+      "metadata": {
+        "gltf_asset_version": "2.0",
+        "buffers": 1,
+        "bufferViews": 12,
+        "accessors": 12,
+        "images": 4,
+        "textures": 9,
+        "meshes": 1,
+        "extensionsUsed": [],
+        "extensionsRequired": [],
+        "bufferViews_valid": true,
+        "accessors_valid": true,
+        "interleaved_views": 0,
+        "sparse_accessors": 0,
+        "compressed_geometry": false
+      },
+      "evidence_class": "FILE_MEASURED"
+    },
+    {
+      "path": "models/polyhaven/Models/gltf/1k/water_manhole_cover/water_manhole_cover_1k.gltf",
+      "scope_group": "asset_dirs_models_textures_libs_icons",
+      "sha256": "9d692740cb6e70cee977a6ccb54a270271b81250b47468e9ef6387bd58215cf9",
+      "bytes": 4253,
+      "git_bytes": 4253,
+      "type": "models",
+      "container": "glTF",
+      "version": "2.0",
+      "referenced_by": [
+        "index.html"
+      ],
+      "precache_listed": true,
+      "loader": "GLTFLoader",
+      "metadata": {
+        "gltf_asset_version": "2.0",
+        "buffers": 1,
+        "bufferViews": 8,
+        "accessors": 8,
+        "images": 3,
+        "textures": 3,
+        "meshes": 2,
+        "extensionsUsed": [],
+        "extensionsRequired": [],
+        "bufferViews_valid": true,
+        "accessors_valid": true,
+        "interleaved_views": 0,
+        "sparse_accessors": 0,
+        "compressed_geometry": false
+      },
+      "evidence_class": "FILE_MEASURED"
+    },
+    {
+      "path": "models/polyhaven/Models/gltf/4k/barrel_03/barrel_03.bin",
+      "scope_group": "asset_dirs_models_textures_libs_icons",
+      "sha256": "10f3202e9ac9acf8dd896f1562c64db58311ffef89efb402d8433e03ad486427",
+      "bytes": 44872,
+      "git_bytes": 44872,
+      "type": "models",
+      "container": "bin",
+      "version": null,
+      "referenced_by": [
+        "index.html",
+        "models/polyhaven/Models/gltf/1k/barrel_03/barrel_03_1k.gltf"
+      ],
+      "precache_listed": true,
+      "loader": "Static/Browser",
+      "metadata": {},
+      "evidence_class": "FILE_MEASURED"
+    },
+    {
+      "path": "models/polyhaven/Models/gltf/4k/painted_wooden_bench/painted_wooden_bench.bin",
+      "scope_group": "asset_dirs_models_textures_libs_icons",
+      "sha256": "5799bcb20924105cccd6424de8cdb8e67eb57fddc19c395befeac634a7b2e013",
+      "bytes": 25444,
+      "git_bytes": 25444,
+      "type": "models",
+      "container": "bin",
+      "version": null,
+      "referenced_by": [
+        "index.html",
+        "models/polyhaven/Models/gltf/1k/painted_wooden_bench/painted_wooden_bench_1k.gltf"
+      ],
+      "precache_listed": true,
+      "loader": "Static/Browser",
+      "metadata": {},
+      "evidence_class": "FILE_MEASURED"
+    },
+    {
+      "path": "models/polyhaven/Models/gltf/4k/water_manhole_cover/water_manhole_cover.bin",
+      "scope_group": "asset_dirs_models_textures_libs_icons",
+      "sha256": "ada713d1f6f879164d3475e2ee18d69b4c4ecc8f100126e3921b7b3ea42c9267",
+      "bytes": 202320,
+      "git_bytes": 202320,
+      "type": "models",
+      "container": "bin",
+      "version": null,
+      "referenced_by": [
+        "index.html",
+        "models/polyhaven/Models/gltf/1k/water_manhole_cover/water_manhole_cover_1k.gltf"
+      ],
+      "precache_listed": true,
+      "loader": "Static/Browser",
+      "metadata": {},
+      "evidence_class": "FILE_MEASURED"
+    },
+    {
+      "path": "models/polyhaven/Models/gltf/8k/covered_car/covered_car.bin",
+      "scope_group": "asset_dirs_models_textures_libs_icons",
+      "sha256": "dcbd7bf82d415e30d02c3e7056013b44729de7b712868b5ab9bf29f2b3b8bc57",
+      "bytes": 394464,
+      "git_bytes": 394464,
+      "type": "models",
+      "container": "bin",
+      "version": null,
+      "referenced_by": [
+        "index.html",
+        "models/polyhaven/Models/gltf/1k/covered_car/covered_car_1k.gltf"
+      ],
+      "precache_listed": true,
+      "loader": "Static/Browser",
+      "metadata": {},
+      "evidence_class": "FILE_MEASURED"
+    },
+    {
+      "path": "models/polyhaven/Models/gltf/8k/modular_urban_apartments_facade/modular_urban_apartments_facade.bin",
+      "scope_group": "asset_dirs_models_textures_libs_icons",
+      "sha256": "f041e71b6bd31864f20dd64d3a82519454a603c300686161e0349ff44f838bf2",
+      "bytes": 8168772,
+      "git_bytes": 8168772,
+      "type": "models",
+      "container": "bin",
+      "version": null,
+      "referenced_by": [
+        "index.html",
+        "models/polyhaven/Models/gltf/1k/modular_urban_apartments_facade/modular_urban_apartments_facade_1k.gltf"
+      ],
+      "precache_listed": true,
+      "loader": "Static/Browser",
+      "metadata": {},
+      "evidence_class": "FILE_MEASURED"
+    },
+    {
+      "path": "models/polyhaven/Models/gltf/8k/street_lamp_01/street_lamp_01.bin",
+      "scope_group": "asset_dirs_models_textures_libs_icons",
+      "sha256": "c283db9b6d95835d9e8fc1692829acadcb21a0623b2daaa7231cec1440488401",
+      "bytes": 748908,
+      "git_bytes": 748908,
+      "type": "models",
+      "container": "bin",
+      "version": null,
+      "referenced_by": [
+        "index.html",
+        "models/polyhaven/Models/gltf/1k/street_lamp_01/street_lamp_01_1k.gltf"
+      ],
+      "precache_listed": true,
+      "loader": "Static/Browser",
+      "metadata": {},
+      "evidence_class": "FILE_MEASURED"
+    },
+    {
+      "path": "models/polyhaven/Models/jpg/1k/barrel_03/barrel_03_arm_1k.jpg",
+      "scope_group": "asset_dirs_models_textures_libs_icons",
+      "sha256": "2cec2338b36d7322bef55e6a1d0884b223c5ed383cf986a58bfa461478c64c7e",
+      "bytes": 249922,
+      "git_bytes": 249922,
+      "type": "models",
+      "container": "jpg",
+      "version": null,
+      "referenced_by": [
+        "index.html",
+        "models/polyhaven/Models/gltf/1k/barrel_03/barrel_03_1k.gltf"
+      ],
+      "precache_listed": true,
+      "loader": "TextureLoader",
+      "metadata": {
+        "width": 1024,
+        "height": 1024,
+        "mode": "RGB",
+        "format": "JPEG"
+      },
+      "evidence_class": "FILE_MEASURED"
+    },
+    {
+      "path": "models/polyhaven/Models/jpg/1k/barrel_03/barrel_03_diff_1k.jpg",
+      "scope_group": "asset_dirs_models_textures_libs_icons",
+      "sha256": "62feb27dfa9a0daf3f323fdc1ddc2d8e4a5996cf2c72fe50197b55c2b9cba7f3",
+      "bytes": 149997,
+      "git_bytes": 149997,
+      "type": "models",
+      "container": "jpg",
+      "version": null,
+      "referenced_by": [
+        "index.html",
+        "models/polyhaven/Models/gltf/1k/barrel_03/barrel_03_1k.gltf"
+      ],
+      "precache_listed": true,
+      "loader": "TextureLoader",
+      "metadata": {
+        "width": 1024,
+        "height": 1024,
+        "mode": "RGB",
+        "format": "JPEG"
+      },
+      "evidence_class": "FILE_MEASURED"
+    },
+    {
+      "path": "models/polyhaven/Models/jpg/1k/barrel_03/barrel_03_nor_gl_1k.jpg",
+      "scope_group": "asset_dirs_models_textures_libs_icons",
+      "sha256": "ade97c52985047858a4f38226a9b8a888e3a766ba0434700b4618fb25424c4b6",
+      "bytes": 126707,
+      "git_bytes": 126707,
+      "type": "models",
+      "container": "jpg",
+      "version": null,
+      "referenced_by": [
+        "index.html",
+        "models/polyhaven/Models/gltf/1k/barrel_03/barrel_03_1k.gltf"
+      ],
+      "precache_listed": true,
+      "loader": "TextureLoader",
+      "metadata": {
+        "width": 1024,
+        "height": 1024,
+        "mode": "RGB",
+        "format": "JPEG"
+      },
+      "evidence_class": "FILE_MEASURED"
+    },
+    {
+      "path": "models/polyhaven/Models/jpg/1k/covered_car/covered_car_arm_1k.jpg",
+      "scope_group": "asset_dirs_models_textures_libs_icons",
+      "sha256": "e77f73234311701dd8088ec572e61d4ec7838bd28e9ea13ffe5e28f79da8e085",
+      "bytes": 745781,
+      "git_bytes": 745781,
+      "type": "models",
+      "container": "jpg",
+      "version": null,
+      "referenced_by": [
+        "index.html",
+        "models/polyhaven/Models/gltf/1k/covered_car/covered_car_1k.gltf"
+      ],
+      "precache_listed": true,
+      "loader": "TextureLoader",
+      "metadata": {
+        "width": 1024,
+        "height": 1024,
+        "mode": "RGB",
+        "format": "JPEG"
+      },
+      "evidence_class": "FILE_MEASURED"
+    },
+    {
+      "path": "models/polyhaven/Models/jpg/1k/covered_car/covered_car_diff_1k.jpg",
+      "scope_group": "asset_dirs_models_textures_libs_icons",
+      "sha256": "c4616a5c7c1327e4bc127b600e59d9dcb2123f8926f1570a1ca4a068d97f4d34",
+      "bytes": 558004,
+      "git_bytes": 558004,
+      "type": "models",
+      "container": "jpg",
+      "version": null,
+      "referenced_by": [
+        "index.html",
+        "models/polyhaven/Models/gltf/1k/covered_car/covered_car_1k.gltf"
+      ],
+      "precache_listed": true,
+      "loader": "TextureLoader",
+      "metadata": {
+        "width": 1024,
+        "height": 1024,
+        "mode": "RGB",
+        "format": "JPEG"
+      },
+      "evidence_class": "FILE_MEASURED"
+    },
+    {
+      "path": "models/polyhaven/Models/jpg/1k/covered_car/covered_car_nor_gl_1k.jpg",
+      "scope_group": "asset_dirs_models_textures_libs_icons",
+      "sha256": "6769694abe28c53e5c35ad1cefdd462b56416e7d89a6bcf5a9d9f6c922b46d05",
+      "bytes": 641340,
+      "git_bytes": 641340,
+      "type": "models",
+      "container": "jpg",
+      "version": null,
+      "referenced_by": [
+        "index.html",
+        "models/polyhaven/Models/gltf/1k/covered_car/covered_car_1k.gltf"
+      ],
+      "precache_listed": true,
+      "loader": "TextureLoader",
+      "metadata": {
+        "width": 1024,
+        "height": 1024,
+        "mode": "RGB",
+        "format": "JPEG"
+      },
+      "evidence_class": "FILE_MEASURED"
+    },
+    {
+      "path": "models/polyhaven/Models/jpg/1k/modular_urban_apartments_facade/modular_urban_apartments_facade_objects_arm_1k.jpg",
+      "scope_group": "asset_dirs_models_textures_libs_icons",
+      "sha256": "16c23388d22461b5fc8f2a879e5549bc1591d99e0da4f0c057fe2a49c458da38",
+      "bytes": 790231,
+      "git_bytes": 790231,
+      "type": "models",
+      "container": "jpg",
+      "version": null,
+      "referenced_by": [
+        "index.html",
+        "models/polyhaven/Models/gltf/1k/modular_urban_apartments_facade/modular_urban_apartments_facade_1k.gltf"
+      ],
+      "precache_listed": true,
+      "loader": "TextureLoader",
+      "metadata": {
+        "width": 1024,
+        "height": 1024,
+        "mode": "RGB",
+        "format": "JPEG"
+      },
+      "evidence_class": "FILE_MEASURED"
+    },
+    {
+      "path": "models/polyhaven/Models/jpg/1k/modular_urban_apartments_facade/modular_urban_apartments_facade_objects_diff_1k.jpg",
+      "scope_group": "asset_dirs_models_textures_libs_icons",
+      "sha256": "038083f96e63d92e6a30685f1a7f5b5b01a6448118dfecd6ed364d31088db7df",
+      "bytes": 576336,
+      "git_bytes": 576336,
+      "type": "models",
+      "container": "jpg",
+      "version": null,
+      "referenced_by": [
+        "index.html",
+        "models/polyhaven/Models/gltf/1k/modular_urban_apartments_facade/modular_urban_apartments_facade_1k.gltf"
+      ],
+      "precache_listed": true,
+      "loader": "TextureLoader",
+      "metadata": {
+        "width": 1024,
+        "height": 1024,
+        "mode": "RGB",
+        "format": "JPEG"
+      },
+      "evidence_class": "FILE_MEASURED"
+    },
+    {
+      "path": "models/polyhaven/Models/jpg/1k/modular_urban_apartments_facade/modular_urban_apartments_facade_objects_nor_gl_1k.jpg",
+      "scope_group": "asset_dirs_models_textures_libs_icons",
+      "sha256": "e5bac0355cbacb09d4400398f7e5f159624fb0519d5c007b639da75e59137030",
+      "bytes": 544638,
+      "git_bytes": 544638,
+      "type": "models",
+      "container": "jpg",
+      "version": null,
+      "referenced_by": [
+        "index.html",
+        "models/polyhaven/Models/gltf/1k/modular_urban_apartments_facade/modular_urban_apartments_facade_1k.gltf"
+      ],
+      "precache_listed": true,
+      "loader": "TextureLoader",
+      "metadata": {
+        "width": 1024,
+        "height": 1024,
+        "mode": "RGB",
+        "format": "JPEG"
+      },
+      "evidence_class": "FILE_MEASURED"
+    },
+    {
+      "path": "models/polyhaven/Models/jpg/1k/modular_urban_apartments_facade/modular_urban_apartments_facade_plaster_arm_1k.jpg",
+      "scope_group": "asset_dirs_models_textures_libs_icons",
+      "sha256": "71c2ab6cfe97411f0111e99658b88cd22946abc96a3ed67051e06dab8dde5cb8",
+      "bytes": 533411,
+      "git_bytes": 533411,
+      "type": "models",
+      "container": "jpg",
+      "version": null,
+      "referenced_by": [
+        "index.html",
+        "models/polyhaven/Models/gltf/1k/modular_urban_apartments_facade/modular_urban_apartments_facade_1k.gltf"
+      ],
+      "precache_listed": true,
+      "loader": "TextureLoader",
+      "metadata": {
+        "width": 1024,
+        "height": 1024,
+        "mode": "RGB",
+        "format": "JPEG"
+      },
+      "evidence_class": "FILE_MEASURED"
+    },
+    {
+      "path": "models/polyhaven/Models/jpg/1k/modular_urban_apartments_facade/modular_urban_apartments_facade_plaster_diff_1k.jpg",
+      "scope_group": "asset_dirs_models_textures_libs_icons",
+      "sha256": "aac6cb79d9a3f73ad360077a439e1b81b1e919d6ace658a27225b20858bcad3c",
+      "bytes": 519200,
+      "git_bytes": 519200,
+      "type": "models",
+      "container": "jpg",
+      "version": null,
+      "referenced_by": [
+        "index.html",
+        "models/polyhaven/Models/gltf/1k/modular_urban_apartments_facade/modular_urban_apartments_facade_1k.gltf"
+      ],
+      "precache_listed": true,
+      "loader": "TextureLoader",
+      "metadata": {
+        "width": 1024,
+        "height": 1024,
+        "mode": "RGB",
+        "format": "JPEG"
+      },
+      "evidence_class": "FILE_MEASURED"
+    },
+    {
+      "path": "models/polyhaven/Models/jpg/1k/modular_urban_apartments_facade/modular_urban_apartments_facade_plaster_nor_gl_1k.jpg",
+      "scope_group": "asset_dirs_models_textures_libs_icons",
+      "sha256": "79cebca9b98dcb62efc5474a2d236c98a34b7260b58a65db24e501acf60de66c",
+      "bytes": 1003277,
+      "git_bytes": 1003277,
+      "type": "models",
+      "container": "jpg",
+      "version": null,
+      "referenced_by": [
+        "index.html",
+        "models/polyhaven/Models/gltf/1k/modular_urban_apartments_facade/modular_urban_apartments_facade_1k.gltf"
+      ],
+      "precache_listed": true,
+      "loader": "TextureLoader",
+      "metadata": {
+        "width": 1024,
+        "height": 1024,
+        "mode": "RGB",
+        "format": "JPEG"
+      },
+      "evidence_class": "FILE_MEASURED"
+    },
+    {
+      "path": "models/polyhaven/Models/jpg/1k/modular_urban_apartments_facade/modular_urban_apartments_facade_trim_01_arm_1k.jpg",
+      "scope_group": "asset_dirs_models_textures_libs_icons",
+      "sha256": "b3fe0aa9389d827afa4a29e15842209a6d8dadb86eca9a0b462c2c9fe4f58987",
+      "bytes": 651756,
+      "git_bytes": 651756,
+      "type": "models",
+      "container": "jpg",
+      "version": null,
+      "referenced_by": [
+        "index.html",
+        "models/polyhaven/Models/gltf/1k/modular_urban_apartments_facade/modular_urban_apartments_facade_1k.gltf"
+      ],
+      "precache_listed": true,
+      "loader": "TextureLoader",
+      "metadata": {
+        "width": 1024,
+        "height": 1024,
+        "mode": "RGB",
+        "format": "JPEG"
+      },
+      "evidence_class": "FILE_MEASURED"
+    },
+    {
+      "path": "models/polyhaven/Models/jpg/1k/modular_urban_apartments_facade/modular_urban_apartments_facade_trim_01_diff_1k.jpg",
+      "scope_group": "asset_dirs_models_textures_libs_icons",
+      "sha256": "62510c9e167363da1ff101b03d0c7705c74cb0e20bb02fc7bc0596f9da26ac8c",
+      "bytes": 553769,
+      "git_bytes": 553769,
+      "type": "models",
+      "container": "jpg",
+      "version": null,
+      "referenced_by": [
+        "index.html",
+        "models/polyhaven/Models/gltf/1k/modular_urban_apartments_facade/modular_urban_apartments_facade_1k.gltf"
+      ],
+      "precache_listed": true,
+      "loader": "TextureLoader",
+      "metadata": {
+        "width": 1024,
+        "height": 1024,
+        "mode": "RGB",
+        "format": "JPEG"
+      },
+      "evidence_class": "FILE_MEASURED"
+    },
+    {
+      "path": "models/polyhaven/Models/jpg/1k/modular_urban_apartments_facade/modular_urban_apartments_facade_trim_01_nor_gl_1k.jpg",
+      "scope_group": "asset_dirs_models_textures_libs_icons",
+      "sha256": "65cf274a67914590329b67eb6d926377d5aa45fa326afb91caa8781a30c99160",
+      "bytes": 850037,
+      "git_bytes": 850037,
+      "type": "models",
+      "container": "jpg",
+      "version": null,
+      "referenced_by": [
+        "index.html",
+        "models/polyhaven/Models/gltf/1k/modular_urban_apartments_facade/modular_urban_apartments_facade_1k.gltf"
+      ],
+      "precache_listed": true,
+      "loader": "TextureLoader",
+      "metadata": {
+        "width": 1024,
+        "height": 1024,
+        "mode": "RGB",
+        "format": "JPEG"
+      },
+      "evidence_class": "FILE_MEASURED"
+    },
+    {
+      "path": "models/polyhaven/Models/jpg/1k/modular_urban_apartments_facade/modular_urban_apartments_facade_trim_02_arm_1k.jpg",
+      "scope_group": "asset_dirs_models_textures_libs_icons",
+      "sha256": "45a49a17b19b7d579237ec343b56ebee79ce1b06cb9d1179af8609d64ee1c27f",
+      "bytes": 706292,
+      "git_bytes": 706292,
+      "type": "models",
+      "container": "jpg",
+      "version": null,
+      "referenced_by": [
+        "index.html",
+        "models/polyhaven/Models/gltf/1k/modular_urban_apartments_facade/modular_urban_apartments_facade_1k.gltf"
+      ],
+      "precache_listed": true,
+      "loader": "TextureLoader",
+      "metadata": {
+        "width": 1024,
+        "height": 1024,
+        "mode": "RGB",
+        "format": "JPEG"
+      },
+      "evidence_class": "FILE_MEASURED"
+    },
+    {
+      "path": "models/polyhaven/Models/jpg/1k/modular_urban_apartments_facade/modular_urban_apartments_facade_trim_02_diff_1k.jpg",
+      "scope_group": "asset_dirs_models_textures_libs_icons",
+      "sha256": "10097392fa107eb3723fff229f1f9522dedd2f91e4bdc3eaac884325d42ddf8e",
+      "bytes": 499399,
+      "git_bytes": 499399,
+      "type": "models",
+      "container": "jpg",
+      "version": null,
+      "referenced_by": [
+        "index.html",
+        "models/polyhaven/Models/gltf/1k/modular_urban_apartments_facade/modular_urban_apartments_facade_1k.gltf"
+      ],
+      "precache_listed": true,
+      "loader": "TextureLoader",
+      "metadata": {
+        "width": 1024,
+        "height": 1024,
+        "mode": "RGB",
+        "format": "JPEG"
+      },
+      "evidence_class": "FILE_MEASURED"
+    },
+    {
+      "path": "models/polyhaven/Models/jpg/1k/modular_urban_apartments_facade/modular_urban_apartments_facade_trim_02_nor_gl_1k.jpg",
+      "scope_group": "asset_dirs_models_textures_libs_icons",
+      "sha256": "8a87d143725ec32951061b55935ffcef426755b0d11236d93e8b18cf94612498",
+      "bytes": 820776,
+      "git_bytes": 820776,
+      "type": "models",
+      "container": "jpg",
+      "version": null,
+      "referenced_by": [
+        "index.html",
+        "models/polyhaven/Models/gltf/1k/modular_urban_apartments_facade/modular_urban_apartments_facade_1k.gltf"
+      ],
+      "precache_listed": true,
+      "loader": "TextureLoader",
+      "metadata": {
+        "width": 1024,
+        "height": 1024,
+        "mode": "RGB",
+        "format": "JPEG"
+      },
+      "evidence_class": "FILE_MEASURED"
+    },
+    {
+      "path": "models/polyhaven/Models/jpg/1k/painted_wooden_bench/painted_wooden_bench_arm_1k.jpg",
+      "scope_group": "asset_dirs_models_textures_libs_icons",
+      "sha256": "878785565eeff706b8f1e4db7e3d794a544e9cf0e56cee424d9a271ab4ead47e",
+      "bytes": 586040,
+      "git_bytes": 586040,
+      "type": "models",
+      "container": "jpg",
+      "version": null,
+      "referenced_by": [
+        "index.html",
+        "models/polyhaven/Models/gltf/1k/painted_wooden_bench/painted_wooden_bench_1k.gltf"
+      ],
+      "precache_listed": true,
+      "loader": "TextureLoader",
+      "metadata": {
+        "width": 1024,
+        "height": 1024,
+        "mode": "RGB",
+        "format": "JPEG"
+      },
+      "evidence_class": "FILE_MEASURED"
+    },
+    {
+      "path": "models/polyhaven/Models/jpg/1k/painted_wooden_bench/painted_wooden_bench_diff_1k.jpg",
+      "scope_group": "asset_dirs_models_textures_libs_icons",
+      "sha256": "9bc533313091ee71eaca5fa6334b71d27935d9d75311f64df6a53c28a67c435c",
+      "bytes": 545216,
+      "git_bytes": 545216,
+      "type": "models",
+      "container": "jpg",
+      "version": null,
+      "referenced_by": [
+        "index.html",
+        "models/polyhaven/Models/gltf/1k/painted_wooden_bench/painted_wooden_bench_1k.gltf"
+      ],
+      "precache_listed": true,
+      "loader": "TextureLoader",
+      "metadata": {
+        "width": 1024,
+        "height": 1024,
+        "mode": "RGB",
+        "format": "JPEG"
+      },
+      "evidence_class": "FILE_MEASURED"
+    },
+    {
+      "path": "models/polyhaven/Models/jpg/1k/painted_wooden_bench/painted_wooden_bench_nor_gl_1k.jpg",
+      "scope_group": "asset_dirs_models_textures_libs_icons",
+      "sha256": "a0f53740d77fc61aac01de0b7e1ae6109445d1756839f739ae31fdf10c9911f2",
+      "bytes": 830104,
+      "git_bytes": 830104,
+      "type": "models",
+      "container": "jpg",
+      "version": null,
+      "referenced_by": [
+        "index.html",
+        "models/polyhaven/Models/gltf/1k/painted_wooden_bench/painted_wooden_bench_1k.gltf"
+      ],
+      "precache_listed": true,
+      "loader": "TextureLoader",
+      "metadata": {
+        "width": 1024,
+        "height": 1024,
+        "mode": "RGB",
+        "format": "JPEG"
+      },
+      "evidence_class": "FILE_MEASURED"
+    },
+    {
+      "path": "models/polyhaven/Models/jpg/1k/street_lamp_01/street_lamp_01_arm_1k.jpg",
+      "scope_group": "asset_dirs_models_textures_libs_icons",
+      "sha256": "4b5487a6c7ee300c3cf5449629e01c35409e5c7ac1695edb9fe69d4821853c7c",
+      "bytes": 664324,
+      "git_bytes": 664324,
+      "type": "models",
+      "container": "jpg",
+      "version": null,
+      "referenced_by": [
+        "index.html",
+        "models/polyhaven/Models/gltf/1k/street_lamp_01/street_lamp_01_1k.gltf"
+      ],
+      "precache_listed": true,
+      "loader": "TextureLoader",
+      "metadata": {
+        "width": 1024,
+        "height": 1024,
+        "mode": "RGB",
+        "format": "JPEG"
+      },
+      "evidence_class": "FILE_MEASURED"
+    },
+    {
+      "path": "models/polyhaven/Models/jpg/1k/street_lamp_01/street_lamp_01_diff_1k.jpg",
+      "scope_group": "asset_dirs_models_textures_libs_icons",
+      "sha256": "3e9d3471b33eb1f8075ed741c2b1932103598626d057ca12ef38005ea5fcb165",
+      "bytes": 307889,
+      "git_bytes": 307889,
+      "type": "models",
+      "container": "jpg",
+      "version": null,
+      "referenced_by": [
+        "index.html",
+        "models/polyhaven/Models/gltf/1k/street_lamp_01/street_lamp_01_1k.gltf"
+      ],
+      "precache_listed": true,
+      "loader": "TextureLoader",
+      "metadata": {
+        "width": 1024,
+        "height": 1024,
+        "mode": "RGB",
+        "format": "JPEG"
+      },
+      "evidence_class": "FILE_MEASURED"
+    },
+    {
+      "path": "models/polyhaven/Models/jpg/1k/street_lamp_01/street_lamp_01_nor_gl_1k.jpg",
+      "scope_group": "asset_dirs_models_textures_libs_icons",
+      "sha256": "172af0fd7ed4999e9f520b9f56e1f357a6dba87adbd7b8aa87e0a0b95840c63d",
+      "bytes": 438623,
+      "git_bytes": 438623,
+      "type": "models",
+      "container": "jpg",
+      "version": null,
+      "referenced_by": [
+        "index.html",
+        "models/polyhaven/Models/gltf/1k/street_lamp_01/street_lamp_01_1k.gltf"
+      ],
+      "precache_listed": true,
+      "loader": "TextureLoader",
+      "metadata": {
+        "width": 1024,
+        "height": 1024,
+        "mode": "RGB",
+        "format": "JPEG"
+      },
+      "evidence_class": "FILE_MEASURED"
+    },
+    {
+      "path": "models/polyhaven/Models/jpg/1k/water_manhole_cover/water_manhole_cover_arm_1k.jpg",
+      "scope_group": "asset_dirs_models_textures_libs_icons",
+      "sha256": "6d5856a467c9286fc993f2bd80bb5c30464fd8a127c8418fc8fc6c34bc54231d",
+      "bytes": 669586,
+      "git_bytes": 669586,
+      "type": "models",
+      "container": "jpg",
+      "version": null,
+      "referenced_by": [
+        "index.html",
+        "models/polyhaven/Models/gltf/1k/water_manhole_cover/water_manhole_cover_1k.gltf"
+      ],
+      "precache_listed": true,
+      "loader": "TextureLoader",
+      "metadata": {
+        "width": 1024,
+        "height": 1024,
+        "mode": "RGB",
+        "format": "JPEG"
+      },
+      "evidence_class": "FILE_MEASURED"
+    },
+    {
+      "path": "models/polyhaven/Models/jpg/1k/water_manhole_cover/water_manhole_cover_diff_1k.jpg",
+      "scope_group": "asset_dirs_models_textures_libs_icons",
+      "sha256": "cb78919f60c929125317f19f9ecbba9f21089b7c0d6e0428c68f6fa401e6e720",
+      "bytes": 448420,
+      "git_bytes": 448420,
+      "type": "models",
+      "container": "jpg",
+      "version": null,
+      "referenced_by": [
+        "index.html",
+        "models/polyhaven/Models/gltf/1k/water_manhole_cover/water_manhole_cover_1k.gltf"
+      ],
+      "precache_listed": true,
+      "loader": "TextureLoader",
+      "metadata": {
+        "width": 1024,
+        "height": 1024,
+        "mode": "RGB",
+        "format": "JPEG"
+      },
+      "evidence_class": "FILE_MEASURED"
+    },
+    {
+      "path": "models/polyhaven/Models/jpg/1k/water_manhole_cover/water_manhole_cover_nor_gl_1k.jpg",
+      "scope_group": "asset_dirs_models_textures_libs_icons",
+      "sha256": "e2c1eac759b8c7430ffc8c59a45f4db98f890f9a22c3d968605a81e99e92bf43",
+      "bytes": 1008913,
+      "git_bytes": 1008913,
+      "type": "models",
+      "container": "jpg",
+      "version": null,
+      "referenced_by": [
+        "index.html",
+        "models/polyhaven/Models/gltf/1k/water_manhole_cover/water_manhole_cover_1k.gltf"
+      ],
+      "precache_listed": true,
+      "loader": "TextureLoader",
+      "metadata": {
+        "width": 1024,
+        "height": 1024,
+        "mode": "RGB",
+        "format": "JPEG"
+      },
+      "evidence_class": "FILE_MEASURED"
+    },
+    {
+      "path": "textures/polyhaven/aerial_grass_rock/aerial_grass_rock_diff_1k.jpg",
+      "scope_group": "asset_dirs_models_textures_libs_icons",
+      "sha256": "57b8041bfe0d0f01430e4dbaad45e7ddddf0a9fc97317f90dbc51f7b0d9e1b5d",
+      "bytes": 666655,
+      "git_bytes": 666655,
+      "type": "textures",
+      "container": "jpg",
+      "version": null,
+      "referenced_by": [],
+      "precache_listed": true,
+      "loader": "TextureLoader",
+      "metadata": {
+        "width": 1024,
+        "height": 1024,
+        "mode": "RGB",
+        "format": "JPEG"
+      },
+      "evidence_class": "FILE_MEASURED"
+    },
+    {
+      "path": "textures/polyhaven/aerial_grass_rock/aerial_grass_rock_nor_gl_1k.jpg",
+      "scope_group": "asset_dirs_models_textures_libs_icons",
+      "sha256": "1aa3e23bff453f152e089b9f83aa36b4901651e019f7e2ca01d5331a9bbbda78",
+      "bytes": 904956,
+      "git_bytes": 904956,
+      "type": "textures",
+      "container": "jpg",
+      "version": null,
+      "referenced_by": [],
+      "precache_listed": true,
+      "loader": "TextureLoader",
+      "metadata": {
+        "width": 1024,
+        "height": 1024,
+        "mode": "RGB",
+        "format": "JPEG"
+      },
+      "evidence_class": "FILE_MEASURED"
+    },
+    {
+      "path": "textures/polyhaven/asphalt_02/asphalt_02_nor_gl_1k.jpg",
+      "scope_group": "asset_dirs_models_textures_libs_icons",
+      "sha256": "42a1c381b53204e83a982db2864479a30bc127bbdeebb1006f8ee51bff099df3",
+      "bytes": 1240122,
+      "git_bytes": 1240122,
+      "type": "textures",
+      "container": "jpg",
+      "version": null,
+      "referenced_by": [],
+      "precache_listed": true,
+      "loader": "TextureLoader",
+      "metadata": {
+        "width": 1024,
+        "height": 1024,
+        "mode": "RGB",
+        "format": "JPEG"
+      },
+      "evidence_class": "FILE_MEASURED"
+    },
+    {
+      "path": "textures/polyhaven/asphalt_02/asphalt_02_rough_1k.jpg",
+      "scope_group": "asset_dirs_models_textures_libs_icons",
+      "sha256": "70ba3edc65525eb4dc366cf010ca7ae0bd34e0251ff0225c2dad627a873d0712",
+      "bytes": 544032,
+      "git_bytes": 544032,
+      "type": "textures",
+      "container": "jpg",
+      "version": null,
+      "referenced_by": [],
+      "precache_listed": true,
+      "loader": "TextureLoader",
+      "metadata": {
+        "width": 1024,
+        "height": 1024,
+        "mode": "L",
+        "format": "JPEG"
+      },
+      "evidence_class": "FILE_MEASURED"
+    },
+    {
+      "path": "textures/polyhaven/concrete_wall_008/concrete_wall_008_diff_1k.jpg",
+      "scope_group": "asset_dirs_models_textures_libs_icons",
+      "sha256": "a203166d280d3cfc6a91bbc9ffdae406eb9555b4a4f658cd92619063eb17c147",
+      "bytes": 623051,
+      "git_bytes": 623051,
+      "type": "textures",
+      "container": "jpg",
+      "version": null,
+      "referenced_by": [],
+      "precache_listed": true,
+      "loader": "TextureLoader",
+      "metadata": {
+        "width": 1024,
+        "height": 1024,
+        "mode": "RGB",
+        "format": "JPEG"
+      },
+      "evidence_class": "FILE_MEASURED"
+    },
+    {
+      "path": "textures/polyhaven/concrete_wall_008/concrete_wall_008_nor_gl_1k.jpg",
+      "scope_group": "asset_dirs_models_textures_libs_icons",
+      "sha256": "83cd3fa2c7cbf4c81402386065daf8fa6f72e1f1f77e02ccb1eedb28496909ae",
+      "bytes": 511519,
+      "git_bytes": 511519,
+      "type": "textures",
+      "container": "jpg",
+      "version": null,
+      "referenced_by": [],
+      "precache_listed": true,
+      "loader": "TextureLoader",
+      "metadata": {
+        "width": 1024,
+        "height": 1024,
+        "mode": "RGB",
+        "format": "JPEG"
+      },
+      "evidence_class": "FILE_MEASURED"
+    },
+    {
+      "path": "textures/polyhaven/red_brick_03/red_brick_03_diff_1k.jpg",
+      "scope_group": "asset_dirs_models_textures_libs_icons",
+      "sha256": "9c58254c099b2d211478f50a427fcdde622af24249ff2e94da41fb836f8c857f",
+      "bytes": 694500,
+      "git_bytes": 694500,
+      "type": "textures",
+      "container": "jpg",
+      "version": null,
+      "referenced_by": [],
+      "precache_listed": true,
+      "loader": "TextureLoader",
+      "metadata": {
+        "width": 1024,
+        "height": 1024,
+        "mode": "RGB",
+        "format": "JPEG"
+      },
+      "evidence_class": "FILE_MEASURED"
+    },
+    {
+      "path": "textures/polyhaven/red_brick_03/red_brick_03_nor_gl_1k.jpg",
+      "scope_group": "asset_dirs_models_textures_libs_icons",
+      "sha256": "9bfd45e24720d851017c1e1678b70219c72239b2ac6b25e11d57d458bdab8503",
+      "bytes": 955430,
+      "git_bytes": 955430,
+      "type": "textures",
+      "container": "jpg",
+      "version": null,
+      "referenced_by": [],
+      "precache_listed": true,
+      "loader": "TextureLoader",
+      "metadata": {
+        "width": 1024,
+        "height": 1024,
+        "mode": "RGB",
+        "format": "JPEG"
+      },
+      "evidence_class": "FILE_MEASURED"
+    },
+    {
+      "path": "textures/polyhaven/rock_face/rock_face_diff_1k.jpg",
+      "scope_group": "asset_dirs_models_textures_libs_icons",
+      "sha256": "cce4b50517161264bdef196f5e247e328ca3739083cd6044ad3cc54d88cb82e2",
+      "bytes": 732721,
+      "git_bytes": 732721,
+      "type": "textures",
+      "container": "jpg",
+      "version": null,
+      "referenced_by": [],
+      "precache_listed": true,
+      "loader": "TextureLoader",
+      "metadata": {
+        "width": 1024,
+        "height": 1024,
+        "mode": "RGB",
+        "format": "JPEG"
+      },
+      "evidence_class": "FILE_MEASURED"
+    },
+    {
+      "path": "textures/polyhaven/rock_face/rock_face_nor_gl_1k.jpg",
+      "scope_group": "asset_dirs_models_textures_libs_icons",
+      "sha256": "e2682e1286c8b6aca7e01ba7b8fe1726cb6606042b9ee70d097aa67470d410ef",
+      "bytes": 1139857,
+      "git_bytes": 1139857,
+      "type": "textures",
+      "container": "jpg",
+      "version": null,
+      "referenced_by": [],
+      "precache_listed": true,
+      "loader": "TextureLoader",
+      "metadata": {
+        "width": 1024,
+        "height": 1024,
+        "mode": "RGB",
+        "format": "JPEG"
+      },
+      "evidence_class": "FILE_MEASURED"
+    },
+    {
+      "path": "textures/polyhaven/snow_02/snow_02_diff_1k.jpg",
+      "scope_group": "asset_dirs_models_textures_libs_icons",
+      "sha256": "523a4e69c90b96d787dd69b897f29a2b3761a017024405c60aa630d1e8e9009a",
+      "bytes": 325497,
+      "git_bytes": 325497,
+      "type": "textures",
+      "container": "jpg",
+      "version": null,
+      "referenced_by": [],
+      "precache_listed": true,
+      "loader": "TextureLoader",
+      "metadata": {
+        "width": 1024,
+        "height": 1024,
+        "mode": "RGB",
+        "format": "JPEG"
+      },
+      "evidence_class": "FILE_MEASURED"
+    },
+    {
+      "path": "textures/polyhaven/snow_02/snow_02_nor_gl_1k.jpg",
+      "scope_group": "asset_dirs_models_textures_libs_icons",
+      "sha256": "9495ec680616b8340e2cbecbd151bff84c690cfad4209e90cc98d2d0ba81f810",
+      "bytes": 1081858,
+      "git_bytes": 1081858,
+      "type": "textures",
+      "container": "jpg",
+      "version": null,
+      "referenced_by": [],
+      "precache_listed": true,
+      "loader": "TextureLoader",
+      "metadata": {
+        "width": 1024,
+        "height": 1024,
+        "mode": "RGB",
+        "format": "JPEG"
+      },
+      "evidence_class": "FILE_MEASURED"
+    },
+    {
+      "path": "textures/waternormals.jpg",
+      "scope_group": "asset_dirs_models_textures_libs_icons",
+      "sha256": "add9912b158a4fe9c12421745babe68c44c8af75631ac4837236cb2a03bc373f",
+      "bytes": 248813,
+      "git_bytes": 248813,
+      "type": "textures",
+      "container": "jpg",
+      "version": null,
+      "referenced_by": [
+        "index.html"
+      ],
+      "precache_listed": true,
+      "loader": "TextureLoader",
+      "metadata": {
+        "width": 1024,
+        "height": 1024,
+        "mode": "RGB",
+        "format": "JPEG"
+      },
+      "evidence_class": "FILE_MEASURED"
+    }
+  ]
+}

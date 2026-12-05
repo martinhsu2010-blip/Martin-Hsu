@@ -1,0 +1,81 @@
+{
+  "schema_version": "we04a2-canonical-candidates-1.0",
+  "execution_sha": "2549a5066fee52f8ed8a00b75237844fca501511",
+  "disclaimer": "Measurement input for B1 only. Does NOT select mobile, desktop, union or intersection as final layout; does NOT authorize B1/C1.",
+  "shared_stable_across_all_11": {
+    "ROADS": 45,
+    "TERRAIN": 2,
+    "CITY_ORIGINAL": 12,
+    "CITY_INFILL": 226,
+    "SUBURB_HOUSES": 126,
+    "SITE_A": 2,
+    "STATIC_COLLISION": 3104,
+    "ANCHORS": 12,
+    "TREES": 485,
+    "STREET_FIXTURES": 0
+  },
+  "confirmed_union_across_all_11": {
+    "ROADS": 45,
+    "TERRAIN": 2,
+    "CITY_ORIGINAL": 202,
+    "CITY_INFILL": 1104,
+    "SUBURB_HOUSES": 474,
+    "SITE_A": 2,
+    "STATIC_COLLISION": 4926,
+    "ANCHORS": 12,
+    "TREES": 1424,
+    "STREET_FIXTURES": 0
+  },
+  "discrepancies": [
+    {
+      "id": "DISC-01",
+      "family": "CITY_ORIGINAL",
+      "detail": "Non-DESKTOP (PHONE/TABLET/IGPU) has 64 original buildings vs DESKTOP 150 (blockSpecs lite branch index.html:4403).",
+      "blocking_for": "B1",
+      "data_needed": "Canonical layout policy decision (separate task)",
+      "candidate_layer": "L1"
+    },
+    {
+      "id": "DISC-02",
+      "family": "CITY_INFILL",
+      "detail": "Non-DESKTOP has 776 infill buildings vs DESKTOP 554; of 226 normalized key matches, 173 differ in attributes (172 height_m, 5 semantic_type).",
+      "blocking_for": "B1",
+      "data_needed": "Canonical layout & height policy decision",
+      "candidate_layer": "L1"
+    },
+    {
+      "id": "DISC-03",
+      "family": "SUBURB_HOUSES",
+      "detail": "Non-DESKTOP has 210 suburb houses vs DESKTOP 390 (D-019 cap at index.html:5633); parcel height_m unexposed (null).",
+      "blocking_for": "B1",
+      "data_needed": "D-019 cap disposition & house height export",
+      "candidate_layer": "L1/L2"
+    },
+    {
+      "id": "DISC-04",
+      "family": "STATIC_COLLISION",
+      "detail": "Under FREEZE startup all 33 loads are 100% deterministic (37 active pooled trees on non-DESKTOP, 23 on DESKTOP); in live unpaused gameplay TREE_COLLIDERS.active is proximity-driven.",
+      "blocking_for": "B1",
+      "data_needed": "Separate persistent collision definition from runtime residency",
+      "candidate_layer": "L2"
+    },
+    {
+      "id": "DISC-05",
+      "family": "DISTRICTS",
+      "detail": "HUD radar-zone (index.html:9624-9636) and districtName() (index.html:10251-10261) disagree on old_town / vice_circle / midtown fallback.",
+      "blocking_for": "B1",
+      "data_needed": "Single canonical district boundary spec",
+      "candidate_layer": "L1"
+    }
+  ],
+  "protected_zones_preserved": {
+    "site_a": [
+      -561,
+      -831,
+      -441,
+      -753
+    ],
+    "we01_b1_b2_b3": "preserved unchanged from WE-01/WE-02",
+    "a1_roads_ref": "specs/we04/a1/stage1/road_inventory.json (45 roads, 34,158,515 mm)"
+  }
+}

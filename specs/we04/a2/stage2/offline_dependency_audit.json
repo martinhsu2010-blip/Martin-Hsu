@@ -1,0 +1,1759 @@
+{
+  "schema_version": "we04a2-r06-offline-audit-1.0",
+  "execution_sha": "2549a5066fee52f8ed8a00b75237844fca501511",
+  "browser": "Chromium 140.0.7339.16",
+  "attempts": [
+    {
+      "preset": "PHONE_LOW",
+      "sw_controlled": true,
+      "cache_names": [
+        "vh-2026-12-02-02"
+      ],
+      "cache_entry_count": 103,
+      "offline_reload": {
+        "attempted": true,
+        "settled": true,
+        "effective_preset": "PHONE_LOW",
+        "canvas": [
+          800,
+          450
+        ],
+        "controls_ok": true,
+        "failed_requests": [],
+        "page_errors": []
+      },
+      "reconcile_counts": {
+        "CACHED_PRECACHE": 102,
+        "RUNTIME_CACHED": 0,
+        "LAZY_UNOBSERVED": 0,
+        "MISSING_OFFLINE": 0
+      },
+      "reconcile": {
+        "css/app.css": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "fonts/orbitron-latin-600-normal.woff2": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "fonts/orbitron-latin-800-normal.woff2": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "fonts/orbitron-latin-900-normal.woff2": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "fonts/rajdhani-latin-600-normal.woff2": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "fonts/rajdhani-latin-700-normal.woff2": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "icons/apple-touch-icon.png": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "icons/icon-192.png": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "icons/icon-512.png": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "icons/icon-maskable-512.png": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "index.html": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "libs/cannon-es/cannon-es.js": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "libs/draco/draco_decoder.js": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "libs/draco/draco_decoder.wasm": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "libs/draco/draco_wasm_wrapper.js": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "libs/meshoptimizer/meshopt_simplifier.js": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "libs/three/build/three.module.js": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "libs/three/examples/jsm/geometries/RoundedBoxGeometry.js": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "libs/three/examples/jsm/loaders/DRACOLoader.js": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "libs/three/examples/jsm/loaders/GLTFLoader.js": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "libs/three/examples/jsm/math/SimplexNoise.js": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "libs/three/examples/jsm/objects/Sky.js": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "libs/three/examples/jsm/objects/Water.js": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "libs/three/examples/jsm/postprocessing/EffectComposer.js": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "libs/three/examples/jsm/postprocessing/MaskPass.js": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "libs/three/examples/jsm/postprocessing/OutputPass.js": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "libs/three/examples/jsm/postprocessing/Pass.js": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "libs/three/examples/jsm/postprocessing/RenderPass.js": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "libs/three/examples/jsm/postprocessing/SMAAPass.js": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "libs/three/examples/jsm/postprocessing/SSAOPass.js": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "libs/three/examples/jsm/postprocessing/ShaderPass.js": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "libs/three/examples/jsm/postprocessing/UnrealBloomPass.js": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "libs/three/examples/jsm/shaders/CopyShader.js": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "libs/three/examples/jsm/shaders/FXAAShader.js": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "libs/three/examples/jsm/shaders/LuminosityHighPassShader.js": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "libs/three/examples/jsm/shaders/OutputShader.js": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "libs/three/examples/jsm/shaders/SMAAShader.js": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "libs/three/examples/jsm/shaders/SSAOShader.js": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "libs/three/examples/jsm/utils/BufferGeometryUtils.js": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "libs/three/examples/jsm/utils/SkeletonUtils.js": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "manifest.webmanifest": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "manifest.zh-TW.webmanifest": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "models/Michelle.glb": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "models/Soldier.glb": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "models/Xbot.glb": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "models/cars/fordgt500cop.glb": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "models/cars/kenney_traffic.glb": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "models/cars/lexuslc500.glb": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "models/cars/porsche911.glb": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "models/ferrari.glb": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "models/polyhaven/Models/gltf/1k/barrel_03/barrel_03_1k.gltf": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "models/polyhaven/Models/gltf/1k/covered_car/covered_car_1k.gltf": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "models/polyhaven/Models/gltf/1k/modular_urban_apartments_facade/modular_urban_apartments_facade_1k.gltf": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "models/polyhaven/Models/gltf/1k/painted_wooden_bench/painted_wooden_bench_1k.gltf": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "models/polyhaven/Models/gltf/1k/street_lamp_01/street_lamp_01_1k.gltf": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "models/polyhaven/Models/gltf/1k/water_manhole_cover/water_manhole_cover_1k.gltf": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "models/polyhaven/Models/gltf/4k/barrel_03/barrel_03.bin": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "models/polyhaven/Models/gltf/4k/painted_wooden_bench/painted_wooden_bench.bin": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "models/polyhaven/Models/gltf/4k/water_manhole_cover/water_manhole_cover.bin": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "models/polyhaven/Models/gltf/8k/covered_car/covered_car.bin": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "models/polyhaven/Models/gltf/8k/modular_urban_apartments_facade/modular_urban_apartments_facade.bin": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "models/polyhaven/Models/gltf/8k/street_lamp_01/street_lamp_01.bin": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "models/polyhaven/Models/jpg/1k/barrel_03/barrel_03_arm_1k.jpg": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "models/polyhaven/Models/jpg/1k/barrel_03/barrel_03_diff_1k.jpg": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "models/polyhaven/Models/jpg/1k/barrel_03/barrel_03_nor_gl_1k.jpg": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "models/polyhaven/Models/jpg/1k/covered_car/covered_car_arm_1k.jpg": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "models/polyhaven/Models/jpg/1k/covered_car/covered_car_diff_1k.jpg": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "models/polyhaven/Models/jpg/1k/covered_car/covered_car_nor_gl_1k.jpg": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "models/polyhaven/Models/jpg/1k/modular_urban_apartments_facade/modular_urban_apartments_facade_objects_arm_1k.jpg": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "models/polyhaven/Models/jpg/1k/modular_urban_apartments_facade/modular_urban_apartments_facade_objects_diff_1k.jpg": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "models/polyhaven/Models/jpg/1k/modular_urban_apartments_facade/modular_urban_apartments_facade_objects_nor_gl_1k.jpg": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "models/polyhaven/Models/jpg/1k/modular_urban_apartments_facade/modular_urban_apartments_facade_plaster_arm_1k.jpg": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "models/polyhaven/Models/jpg/1k/modular_urban_apartments_facade/modular_urban_apartments_facade_plaster_diff_1k.jpg": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "models/polyhaven/Models/jpg/1k/modular_urban_apartments_facade/modular_urban_apartments_facade_plaster_nor_gl_1k.jpg": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "models/polyhaven/Models/jpg/1k/modular_urban_apartments_facade/modular_urban_apartments_facade_trim_01_arm_1k.jpg": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "models/polyhaven/Models/jpg/1k/modular_urban_apartments_facade/modular_urban_apartments_facade_trim_01_diff_1k.jpg": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "models/polyhaven/Models/jpg/1k/modular_urban_apartments_facade/modular_urban_apartments_facade_trim_01_nor_gl_1k.jpg": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "models/polyhaven/Models/jpg/1k/modular_urban_apartments_facade/modular_urban_apartments_facade_trim_02_arm_1k.jpg": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "models/polyhaven/Models/jpg/1k/modular_urban_apartments_facade/modular_urban_apartments_facade_trim_02_diff_1k.jpg": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "models/polyhaven/Models/jpg/1k/modular_urban_apartments_facade/modular_urban_apartments_facade_trim_02_nor_gl_1k.jpg": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "models/polyhaven/Models/jpg/1k/painted_wooden_bench/painted_wooden_bench_arm_1k.jpg": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "models/polyhaven/Models/jpg/1k/painted_wooden_bench/painted_wooden_bench_diff_1k.jpg": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "models/polyhaven/Models/jpg/1k/painted_wooden_bench/painted_wooden_bench_nor_gl_1k.jpg": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "models/polyhaven/Models/jpg/1k/street_lamp_01/street_lamp_01_arm_1k.jpg": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "models/polyhaven/Models/jpg/1k/street_lamp_01/street_lamp_01_diff_1k.jpg": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "models/polyhaven/Models/jpg/1k/street_lamp_01/street_lamp_01_nor_gl_1k.jpg": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "models/polyhaven/Models/jpg/1k/water_manhole_cover/water_manhole_cover_arm_1k.jpg": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "models/polyhaven/Models/jpg/1k/water_manhole_cover/water_manhole_cover_diff_1k.jpg": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "models/polyhaven/Models/jpg/1k/water_manhole_cover/water_manhole_cover_nor_gl_1k.jpg": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "textures/polyhaven/aerial_grass_rock/aerial_grass_rock_diff_1k.jpg": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "textures/polyhaven/aerial_grass_rock/aerial_grass_rock_nor_gl_1k.jpg": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "textures/polyhaven/asphalt_02/asphalt_02_nor_gl_1k.jpg": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "textures/polyhaven/asphalt_02/asphalt_02_rough_1k.jpg": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "textures/polyhaven/concrete_wall_008/concrete_wall_008_diff_1k.jpg": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "textures/polyhaven/concrete_wall_008/concrete_wall_008_nor_gl_1k.jpg": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "textures/polyhaven/red_brick_03/red_brick_03_diff_1k.jpg": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "textures/polyhaven/red_brick_03/red_brick_03_nor_gl_1k.jpg": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "textures/polyhaven/rock_face/rock_face_diff_1k.jpg": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "textures/polyhaven/rock_face/rock_face_nor_gl_1k.jpg": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "textures/polyhaven/snow_02/snow_02_diff_1k.jpg": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "textures/polyhaven/snow_02/snow_02_nor_gl_1k.jpg": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "textures/waternormals.jpg": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        }
+      },
+      "result": "PASS",
+      "wall_sec": 27.808
+    },
+    {
+      "preset": "PHONE_MED",
+      "sw_controlled": true,
+      "cache_names": [
+        "vh-2026-12-02-02"
+      ],
+      "cache_entry_count": 103,
+      "offline_reload": {
+        "attempted": true,
+        "settled": true,
+        "effective_preset": "PHONE_MED",
+        "canvas": [
+          800,
+          450
+        ],
+        "controls_ok": true,
+        "failed_requests": [],
+        "page_errors": []
+      },
+      "reconcile_counts": {
+        "CACHED_PRECACHE": 102,
+        "RUNTIME_CACHED": 0,
+        "LAZY_UNOBSERVED": 0,
+        "MISSING_OFFLINE": 0
+      },
+      "reconcile": {
+        "css/app.css": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "fonts/orbitron-latin-600-normal.woff2": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "fonts/orbitron-latin-800-normal.woff2": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "fonts/orbitron-latin-900-normal.woff2": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "fonts/rajdhani-latin-600-normal.woff2": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "fonts/rajdhani-latin-700-normal.woff2": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "icons/apple-touch-icon.png": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "icons/icon-192.png": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "icons/icon-512.png": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "icons/icon-maskable-512.png": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "index.html": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "libs/cannon-es/cannon-es.js": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "libs/draco/draco_decoder.js": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "libs/draco/draco_decoder.wasm": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "libs/draco/draco_wasm_wrapper.js": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "libs/meshoptimizer/meshopt_simplifier.js": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "libs/three/build/three.module.js": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "libs/three/examples/jsm/geometries/RoundedBoxGeometry.js": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "libs/three/examples/jsm/loaders/DRACOLoader.js": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "libs/three/examples/jsm/loaders/GLTFLoader.js": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "libs/three/examples/jsm/math/SimplexNoise.js": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "libs/three/examples/jsm/objects/Sky.js": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "libs/three/examples/jsm/objects/Water.js": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "libs/three/examples/jsm/postprocessing/EffectComposer.js": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "libs/three/examples/jsm/postprocessing/MaskPass.js": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "libs/three/examples/jsm/postprocessing/OutputPass.js": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "libs/three/examples/jsm/postprocessing/Pass.js": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "libs/three/examples/jsm/postprocessing/RenderPass.js": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "libs/three/examples/jsm/postprocessing/SMAAPass.js": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "libs/three/examples/jsm/postprocessing/SSAOPass.js": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "libs/three/examples/jsm/postprocessing/ShaderPass.js": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "libs/three/examples/jsm/postprocessing/UnrealBloomPass.js": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "libs/three/examples/jsm/shaders/CopyShader.js": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "libs/three/examples/jsm/shaders/FXAAShader.js": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "libs/three/examples/jsm/shaders/LuminosityHighPassShader.js": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "libs/three/examples/jsm/shaders/OutputShader.js": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "libs/three/examples/jsm/shaders/SMAAShader.js": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "libs/three/examples/jsm/shaders/SSAOShader.js": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "libs/three/examples/jsm/utils/BufferGeometryUtils.js": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "libs/three/examples/jsm/utils/SkeletonUtils.js": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "manifest.webmanifest": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "manifest.zh-TW.webmanifest": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "models/Michelle.glb": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "models/Soldier.glb": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "models/Xbot.glb": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "models/cars/fordgt500cop.glb": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "models/cars/kenney_traffic.glb": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "models/cars/lexuslc500.glb": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "models/cars/porsche911.glb": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "models/ferrari.glb": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "models/polyhaven/Models/gltf/1k/barrel_03/barrel_03_1k.gltf": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "models/polyhaven/Models/gltf/1k/covered_car/covered_car_1k.gltf": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "models/polyhaven/Models/gltf/1k/modular_urban_apartments_facade/modular_urban_apartments_facade_1k.gltf": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "models/polyhaven/Models/gltf/1k/painted_wooden_bench/painted_wooden_bench_1k.gltf": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "models/polyhaven/Models/gltf/1k/street_lamp_01/street_lamp_01_1k.gltf": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "models/polyhaven/Models/gltf/1k/water_manhole_cover/water_manhole_cover_1k.gltf": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "models/polyhaven/Models/gltf/4k/barrel_03/barrel_03.bin": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "models/polyhaven/Models/gltf/4k/painted_wooden_bench/painted_wooden_bench.bin": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "models/polyhaven/Models/gltf/4k/water_manhole_cover/water_manhole_cover.bin": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "models/polyhaven/Models/gltf/8k/covered_car/covered_car.bin": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "models/polyhaven/Models/gltf/8k/modular_urban_apartments_facade/modular_urban_apartments_facade.bin": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "models/polyhaven/Models/gltf/8k/street_lamp_01/street_lamp_01.bin": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "models/polyhaven/Models/jpg/1k/barrel_03/barrel_03_arm_1k.jpg": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "models/polyhaven/Models/jpg/1k/barrel_03/barrel_03_diff_1k.jpg": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "models/polyhaven/Models/jpg/1k/barrel_03/barrel_03_nor_gl_1k.jpg": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "models/polyhaven/Models/jpg/1k/covered_car/covered_car_arm_1k.jpg": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "models/polyhaven/Models/jpg/1k/covered_car/covered_car_diff_1k.jpg": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "models/polyhaven/Models/jpg/1k/covered_car/covered_car_nor_gl_1k.jpg": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "models/polyhaven/Models/jpg/1k/modular_urban_apartments_facade/modular_urban_apartments_facade_objects_arm_1k.jpg": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "models/polyhaven/Models/jpg/1k/modular_urban_apartments_facade/modular_urban_apartments_facade_objects_diff_1k.jpg": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "models/polyhaven/Models/jpg/1k/modular_urban_apartments_facade/modular_urban_apartments_facade_objects_nor_gl_1k.jpg": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "models/polyhaven/Models/jpg/1k/modular_urban_apartments_facade/modular_urban_apartments_facade_plaster_arm_1k.jpg": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "models/polyhaven/Models/jpg/1k/modular_urban_apartments_facade/modular_urban_apartments_facade_plaster_diff_1k.jpg": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "models/polyhaven/Models/jpg/1k/modular_urban_apartments_facade/modular_urban_apartments_facade_plaster_nor_gl_1k.jpg": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "models/polyhaven/Models/jpg/1k/modular_urban_apartments_facade/modular_urban_apartments_facade_trim_01_arm_1k.jpg": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "models/polyhaven/Models/jpg/1k/modular_urban_apartments_facade/modular_urban_apartments_facade_trim_01_diff_1k.jpg": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "models/polyhaven/Models/jpg/1k/modular_urban_apartments_facade/modular_urban_apartments_facade_trim_01_nor_gl_1k.jpg": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "models/polyhaven/Models/jpg/1k/modular_urban_apartments_facade/modular_urban_apartments_facade_trim_02_arm_1k.jpg": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "models/polyhaven/Models/jpg/1k/modular_urban_apartments_facade/modular_urban_apartments_facade_trim_02_diff_1k.jpg": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "models/polyhaven/Models/jpg/1k/modular_urban_apartments_facade/modular_urban_apartments_facade_trim_02_nor_gl_1k.jpg": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "models/polyhaven/Models/jpg/1k/painted_wooden_bench/painted_wooden_bench_arm_1k.jpg": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "models/polyhaven/Models/jpg/1k/painted_wooden_bench/painted_wooden_bench_diff_1k.jpg": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "models/polyhaven/Models/jpg/1k/painted_wooden_bench/painted_wooden_bench_nor_gl_1k.jpg": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "models/polyhaven/Models/jpg/1k/street_lamp_01/street_lamp_01_arm_1k.jpg": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "models/polyhaven/Models/jpg/1k/street_lamp_01/street_lamp_01_diff_1k.jpg": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "models/polyhaven/Models/jpg/1k/street_lamp_01/street_lamp_01_nor_gl_1k.jpg": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "models/polyhaven/Models/jpg/1k/water_manhole_cover/water_manhole_cover_arm_1k.jpg": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "models/polyhaven/Models/jpg/1k/water_manhole_cover/water_manhole_cover_diff_1k.jpg": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "models/polyhaven/Models/jpg/1k/water_manhole_cover/water_manhole_cover_nor_gl_1k.jpg": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "textures/polyhaven/aerial_grass_rock/aerial_grass_rock_diff_1k.jpg": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "textures/polyhaven/aerial_grass_rock/aerial_grass_rock_nor_gl_1k.jpg": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "textures/polyhaven/asphalt_02/asphalt_02_nor_gl_1k.jpg": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "textures/polyhaven/asphalt_02/asphalt_02_rough_1k.jpg": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "textures/polyhaven/concrete_wall_008/concrete_wall_008_diff_1k.jpg": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "textures/polyhaven/concrete_wall_008/concrete_wall_008_nor_gl_1k.jpg": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "textures/polyhaven/red_brick_03/red_brick_03_diff_1k.jpg": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "textures/polyhaven/red_brick_03/red_brick_03_nor_gl_1k.jpg": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "textures/polyhaven/rock_face/rock_face_diff_1k.jpg": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "textures/polyhaven/rock_face/rock_face_nor_gl_1k.jpg": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "textures/polyhaven/snow_02/snow_02_diff_1k.jpg": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "textures/polyhaven/snow_02/snow_02_nor_gl_1k.jpg": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "textures/waternormals.jpg": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        }
+      },
+      "result": "PASS",
+      "wall_sec": 29.189
+    },
+    {
+      "preset": "TABLET_MED",
+      "sw_controlled": true,
+      "cache_names": [
+        "vh-2026-12-02-02"
+      ],
+      "cache_entry_count": 103,
+      "offline_reload": {
+        "attempted": true,
+        "settled": true,
+        "effective_preset": "TABLET_MED",
+        "canvas": [
+          800,
+          450
+        ],
+        "controls_ok": true,
+        "failed_requests": [],
+        "page_errors": []
+      },
+      "reconcile_counts": {
+        "CACHED_PRECACHE": 102,
+        "RUNTIME_CACHED": 0,
+        "LAZY_UNOBSERVED": 0,
+        "MISSING_OFFLINE": 0
+      },
+      "reconcile": {
+        "css/app.css": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "fonts/orbitron-latin-600-normal.woff2": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "fonts/orbitron-latin-800-normal.woff2": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "fonts/orbitron-latin-900-normal.woff2": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "fonts/rajdhani-latin-600-normal.woff2": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "fonts/rajdhani-latin-700-normal.woff2": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "icons/apple-touch-icon.png": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "icons/icon-192.png": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "icons/icon-512.png": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "icons/icon-maskable-512.png": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "index.html": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "libs/cannon-es/cannon-es.js": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "libs/draco/draco_decoder.js": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "libs/draco/draco_decoder.wasm": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "libs/draco/draco_wasm_wrapper.js": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "libs/meshoptimizer/meshopt_simplifier.js": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "libs/three/build/three.module.js": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "libs/three/examples/jsm/geometries/RoundedBoxGeometry.js": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "libs/three/examples/jsm/loaders/DRACOLoader.js": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "libs/three/examples/jsm/loaders/GLTFLoader.js": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "libs/three/examples/jsm/math/SimplexNoise.js": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "libs/three/examples/jsm/objects/Sky.js": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "libs/three/examples/jsm/objects/Water.js": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "libs/three/examples/jsm/postprocessing/EffectComposer.js": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "libs/three/examples/jsm/postprocessing/MaskPass.js": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "libs/three/examples/jsm/postprocessing/OutputPass.js": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "libs/three/examples/jsm/postprocessing/Pass.js": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "libs/three/examples/jsm/postprocessing/RenderPass.js": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "libs/three/examples/jsm/postprocessing/SMAAPass.js": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "libs/three/examples/jsm/postprocessing/SSAOPass.js": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "libs/three/examples/jsm/postprocessing/ShaderPass.js": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "libs/three/examples/jsm/postprocessing/UnrealBloomPass.js": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "libs/three/examples/jsm/shaders/CopyShader.js": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "libs/three/examples/jsm/shaders/FXAAShader.js": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "libs/three/examples/jsm/shaders/LuminosityHighPassShader.js": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "libs/three/examples/jsm/shaders/OutputShader.js": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "libs/three/examples/jsm/shaders/SMAAShader.js": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "libs/three/examples/jsm/shaders/SSAOShader.js": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "libs/three/examples/jsm/utils/BufferGeometryUtils.js": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "libs/three/examples/jsm/utils/SkeletonUtils.js": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "manifest.webmanifest": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "manifest.zh-TW.webmanifest": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "models/Michelle.glb": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "models/Soldier.glb": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "models/Xbot.glb": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "models/cars/fordgt500cop.glb": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "models/cars/kenney_traffic.glb": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "models/cars/lexuslc500.glb": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "models/cars/porsche911.glb": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "models/ferrari.glb": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "models/polyhaven/Models/gltf/1k/barrel_03/barrel_03_1k.gltf": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "models/polyhaven/Models/gltf/1k/covered_car/covered_car_1k.gltf": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "models/polyhaven/Models/gltf/1k/modular_urban_apartments_facade/modular_urban_apartments_facade_1k.gltf": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "models/polyhaven/Models/gltf/1k/painted_wooden_bench/painted_wooden_bench_1k.gltf": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "models/polyhaven/Models/gltf/1k/street_lamp_01/street_lamp_01_1k.gltf": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "models/polyhaven/Models/gltf/1k/water_manhole_cover/water_manhole_cover_1k.gltf": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "models/polyhaven/Models/gltf/4k/barrel_03/barrel_03.bin": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "models/polyhaven/Models/gltf/4k/painted_wooden_bench/painted_wooden_bench.bin": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "models/polyhaven/Models/gltf/4k/water_manhole_cover/water_manhole_cover.bin": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "models/polyhaven/Models/gltf/8k/covered_car/covered_car.bin": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "models/polyhaven/Models/gltf/8k/modular_urban_apartments_facade/modular_urban_apartments_facade.bin": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "models/polyhaven/Models/gltf/8k/street_lamp_01/street_lamp_01.bin": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "models/polyhaven/Models/jpg/1k/barrel_03/barrel_03_arm_1k.jpg": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "models/polyhaven/Models/jpg/1k/barrel_03/barrel_03_diff_1k.jpg": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "models/polyhaven/Models/jpg/1k/barrel_03/barrel_03_nor_gl_1k.jpg": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "models/polyhaven/Models/jpg/1k/covered_car/covered_car_arm_1k.jpg": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "models/polyhaven/Models/jpg/1k/covered_car/covered_car_diff_1k.jpg": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "models/polyhaven/Models/jpg/1k/covered_car/covered_car_nor_gl_1k.jpg": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "models/polyhaven/Models/jpg/1k/modular_urban_apartments_facade/modular_urban_apartments_facade_objects_arm_1k.jpg": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "models/polyhaven/Models/jpg/1k/modular_urban_apartments_facade/modular_urban_apartments_facade_objects_diff_1k.jpg": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "models/polyhaven/Models/jpg/1k/modular_urban_apartments_facade/modular_urban_apartments_facade_objects_nor_gl_1k.jpg": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "models/polyhaven/Models/jpg/1k/modular_urban_apartments_facade/modular_urban_apartments_facade_plaster_arm_1k.jpg": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "models/polyhaven/Models/jpg/1k/modular_urban_apartments_facade/modular_urban_apartments_facade_plaster_diff_1k.jpg": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "models/polyhaven/Models/jpg/1k/modular_urban_apartments_facade/modular_urban_apartments_facade_plaster_nor_gl_1k.jpg": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "models/polyhaven/Models/jpg/1k/modular_urban_apartments_facade/modular_urban_apartments_facade_trim_01_arm_1k.jpg": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "models/polyhaven/Models/jpg/1k/modular_urban_apartments_facade/modular_urban_apartments_facade_trim_01_diff_1k.jpg": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "models/polyhaven/Models/jpg/1k/modular_urban_apartments_facade/modular_urban_apartments_facade_trim_01_nor_gl_1k.jpg": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "models/polyhaven/Models/jpg/1k/modular_urban_apartments_facade/modular_urban_apartments_facade_trim_02_arm_1k.jpg": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "models/polyhaven/Models/jpg/1k/modular_urban_apartments_facade/modular_urban_apartments_facade_trim_02_diff_1k.jpg": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "models/polyhaven/Models/jpg/1k/modular_urban_apartments_facade/modular_urban_apartments_facade_trim_02_nor_gl_1k.jpg": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "models/polyhaven/Models/jpg/1k/painted_wooden_bench/painted_wooden_bench_arm_1k.jpg": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "models/polyhaven/Models/jpg/1k/painted_wooden_bench/painted_wooden_bench_diff_1k.jpg": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "models/polyhaven/Models/jpg/1k/painted_wooden_bench/painted_wooden_bench_nor_gl_1k.jpg": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "models/polyhaven/Models/jpg/1k/street_lamp_01/street_lamp_01_arm_1k.jpg": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "models/polyhaven/Models/jpg/1k/street_lamp_01/street_lamp_01_diff_1k.jpg": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "models/polyhaven/Models/jpg/1k/street_lamp_01/street_lamp_01_nor_gl_1k.jpg": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "models/polyhaven/Models/jpg/1k/water_manhole_cover/water_manhole_cover_arm_1k.jpg": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "models/polyhaven/Models/jpg/1k/water_manhole_cover/water_manhole_cover_diff_1k.jpg": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "models/polyhaven/Models/jpg/1k/water_manhole_cover/water_manhole_cover_nor_gl_1k.jpg": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "textures/polyhaven/aerial_grass_rock/aerial_grass_rock_diff_1k.jpg": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "textures/polyhaven/aerial_grass_rock/aerial_grass_rock_nor_gl_1k.jpg": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "textures/polyhaven/asphalt_02/asphalt_02_nor_gl_1k.jpg": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "textures/polyhaven/asphalt_02/asphalt_02_rough_1k.jpg": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "textures/polyhaven/concrete_wall_008/concrete_wall_008_diff_1k.jpg": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "textures/polyhaven/concrete_wall_008/concrete_wall_008_nor_gl_1k.jpg": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "textures/polyhaven/red_brick_03/red_brick_03_diff_1k.jpg": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "textures/polyhaven/red_brick_03/red_brick_03_nor_gl_1k.jpg": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "textures/polyhaven/rock_face/rock_face_diff_1k.jpg": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "textures/polyhaven/rock_face/rock_face_nor_gl_1k.jpg": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "textures/polyhaven/snow_02/snow_02_diff_1k.jpg": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "textures/polyhaven/snow_02/snow_02_nor_gl_1k.jpg": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "textures/waternormals.jpg": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        }
+      },
+      "result": "PASS",
+      "wall_sec": 32.337
+    },
+    {
+      "preset": "DESKTOP_HIGH",
+      "sw_controlled": true,
+      "cache_names": [
+        "vh-2026-12-02-02"
+      ],
+      "cache_entry_count": 103,
+      "offline_reload": {
+        "attempted": true,
+        "settled": true,
+        "effective_preset": "DESKTOP_HIGH",
+        "canvas": [
+          800,
+          450
+        ],
+        "controls_ok": true,
+        "failed_requests": [],
+        "page_errors": []
+      },
+      "reconcile_counts": {
+        "CACHED_PRECACHE": 102,
+        "RUNTIME_CACHED": 0,
+        "LAZY_UNOBSERVED": 0,
+        "MISSING_OFFLINE": 0
+      },
+      "reconcile": {
+        "css/app.css": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "fonts/orbitron-latin-600-normal.woff2": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "fonts/orbitron-latin-800-normal.woff2": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "fonts/orbitron-latin-900-normal.woff2": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "fonts/rajdhani-latin-600-normal.woff2": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "fonts/rajdhani-latin-700-normal.woff2": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "icons/apple-touch-icon.png": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "icons/icon-192.png": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "icons/icon-512.png": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "icons/icon-maskable-512.png": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "index.html": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "libs/cannon-es/cannon-es.js": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "libs/draco/draco_decoder.js": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "libs/draco/draco_decoder.wasm": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "libs/draco/draco_wasm_wrapper.js": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "libs/meshoptimizer/meshopt_simplifier.js": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "libs/three/build/three.module.js": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "libs/three/examples/jsm/geometries/RoundedBoxGeometry.js": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "libs/three/examples/jsm/loaders/DRACOLoader.js": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "libs/three/examples/jsm/loaders/GLTFLoader.js": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "libs/three/examples/jsm/math/SimplexNoise.js": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "libs/three/examples/jsm/objects/Sky.js": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "libs/three/examples/jsm/objects/Water.js": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "libs/three/examples/jsm/postprocessing/EffectComposer.js": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "libs/three/examples/jsm/postprocessing/MaskPass.js": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "libs/three/examples/jsm/postprocessing/OutputPass.js": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "libs/three/examples/jsm/postprocessing/Pass.js": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "libs/three/examples/jsm/postprocessing/RenderPass.js": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "libs/three/examples/jsm/postprocessing/SMAAPass.js": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "libs/three/examples/jsm/postprocessing/SSAOPass.js": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "libs/three/examples/jsm/postprocessing/ShaderPass.js": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "libs/three/examples/jsm/postprocessing/UnrealBloomPass.js": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "libs/three/examples/jsm/shaders/CopyShader.js": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "libs/three/examples/jsm/shaders/FXAAShader.js": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "libs/three/examples/jsm/shaders/LuminosityHighPassShader.js": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "libs/three/examples/jsm/shaders/OutputShader.js": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "libs/three/examples/jsm/shaders/SMAAShader.js": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "libs/three/examples/jsm/shaders/SSAOShader.js": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "libs/three/examples/jsm/utils/BufferGeometryUtils.js": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "libs/three/examples/jsm/utils/SkeletonUtils.js": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "manifest.webmanifest": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "manifest.zh-TW.webmanifest": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "models/Michelle.glb": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "models/Soldier.glb": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "models/Xbot.glb": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "models/cars/fordgt500cop.glb": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "models/cars/kenney_traffic.glb": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "models/cars/lexuslc500.glb": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "models/cars/porsche911.glb": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "models/ferrari.glb": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "models/polyhaven/Models/gltf/1k/barrel_03/barrel_03_1k.gltf": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "models/polyhaven/Models/gltf/1k/covered_car/covered_car_1k.gltf": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "models/polyhaven/Models/gltf/1k/modular_urban_apartments_facade/modular_urban_apartments_facade_1k.gltf": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "models/polyhaven/Models/gltf/1k/painted_wooden_bench/painted_wooden_bench_1k.gltf": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "models/polyhaven/Models/gltf/1k/street_lamp_01/street_lamp_01_1k.gltf": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "models/polyhaven/Models/gltf/1k/water_manhole_cover/water_manhole_cover_1k.gltf": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "models/polyhaven/Models/gltf/4k/barrel_03/barrel_03.bin": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "models/polyhaven/Models/gltf/4k/painted_wooden_bench/painted_wooden_bench.bin": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "models/polyhaven/Models/gltf/4k/water_manhole_cover/water_manhole_cover.bin": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "models/polyhaven/Models/gltf/8k/covered_car/covered_car.bin": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "models/polyhaven/Models/gltf/8k/modular_urban_apartments_facade/modular_urban_apartments_facade.bin": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "models/polyhaven/Models/gltf/8k/street_lamp_01/street_lamp_01.bin": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "models/polyhaven/Models/jpg/1k/barrel_03/barrel_03_arm_1k.jpg": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "models/polyhaven/Models/jpg/1k/barrel_03/barrel_03_diff_1k.jpg": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "models/polyhaven/Models/jpg/1k/barrel_03/barrel_03_nor_gl_1k.jpg": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "models/polyhaven/Models/jpg/1k/covered_car/covered_car_arm_1k.jpg": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "models/polyhaven/Models/jpg/1k/covered_car/covered_car_diff_1k.jpg": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "models/polyhaven/Models/jpg/1k/covered_car/covered_car_nor_gl_1k.jpg": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "models/polyhaven/Models/jpg/1k/modular_urban_apartments_facade/modular_urban_apartments_facade_objects_arm_1k.jpg": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "models/polyhaven/Models/jpg/1k/modular_urban_apartments_facade/modular_urban_apartments_facade_objects_diff_1k.jpg": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "models/polyhaven/Models/jpg/1k/modular_urban_apartments_facade/modular_urban_apartments_facade_objects_nor_gl_1k.jpg": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "models/polyhaven/Models/jpg/1k/modular_urban_apartments_facade/modular_urban_apartments_facade_plaster_arm_1k.jpg": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "models/polyhaven/Models/jpg/1k/modular_urban_apartments_facade/modular_urban_apartments_facade_plaster_diff_1k.jpg": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "models/polyhaven/Models/jpg/1k/modular_urban_apartments_facade/modular_urban_apartments_facade_plaster_nor_gl_1k.jpg": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "models/polyhaven/Models/jpg/1k/modular_urban_apartments_facade/modular_urban_apartments_facade_trim_01_arm_1k.jpg": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "models/polyhaven/Models/jpg/1k/modular_urban_apartments_facade/modular_urban_apartments_facade_trim_01_diff_1k.jpg": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "models/polyhaven/Models/jpg/1k/modular_urban_apartments_facade/modular_urban_apartments_facade_trim_01_nor_gl_1k.jpg": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "models/polyhaven/Models/jpg/1k/modular_urban_apartments_facade/modular_urban_apartments_facade_trim_02_arm_1k.jpg": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "models/polyhaven/Models/jpg/1k/modular_urban_apartments_facade/modular_urban_apartments_facade_trim_02_diff_1k.jpg": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "models/polyhaven/Models/jpg/1k/modular_urban_apartments_facade/modular_urban_apartments_facade_trim_02_nor_gl_1k.jpg": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "models/polyhaven/Models/jpg/1k/painted_wooden_bench/painted_wooden_bench_arm_1k.jpg": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "models/polyhaven/Models/jpg/1k/painted_wooden_bench/painted_wooden_bench_diff_1k.jpg": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "models/polyhaven/Models/jpg/1k/painted_wooden_bench/painted_wooden_bench_nor_gl_1k.jpg": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "models/polyhaven/Models/jpg/1k/street_lamp_01/street_lamp_01_arm_1k.jpg": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "models/polyhaven/Models/jpg/1k/street_lamp_01/street_lamp_01_diff_1k.jpg": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "models/polyhaven/Models/jpg/1k/street_lamp_01/street_lamp_01_nor_gl_1k.jpg": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "models/polyhaven/Models/jpg/1k/water_manhole_cover/water_manhole_cover_arm_1k.jpg": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "models/polyhaven/Models/jpg/1k/water_manhole_cover/water_manhole_cover_diff_1k.jpg": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "models/polyhaven/Models/jpg/1k/water_manhole_cover/water_manhole_cover_nor_gl_1k.jpg": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "textures/polyhaven/aerial_grass_rock/aerial_grass_rock_diff_1k.jpg": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "textures/polyhaven/aerial_grass_rock/aerial_grass_rock_nor_gl_1k.jpg": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "textures/polyhaven/asphalt_02/asphalt_02_nor_gl_1k.jpg": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "textures/polyhaven/asphalt_02/asphalt_02_rough_1k.jpg": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "textures/polyhaven/concrete_wall_008/concrete_wall_008_diff_1k.jpg": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "textures/polyhaven/concrete_wall_008/concrete_wall_008_nor_gl_1k.jpg": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "textures/polyhaven/red_brick_03/red_brick_03_diff_1k.jpg": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "textures/polyhaven/red_brick_03/red_brick_03_nor_gl_1k.jpg": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "textures/polyhaven/rock_face/rock_face_diff_1k.jpg": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "textures/polyhaven/rock_face/rock_face_nor_gl_1k.jpg": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "textures/polyhaven/snow_02/snow_02_diff_1k.jpg": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "textures/polyhaven/snow_02/snow_02_nor_gl_1k.jpg": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        },
+        "textures/waternormals.jpg": {
+          "status": "CACHED_PRECACHE",
+          "observed_offline": true
+        }
+      },
+      "result": "PASS",
+      "wall_sec": 30.961
+    }
+  ]
+}

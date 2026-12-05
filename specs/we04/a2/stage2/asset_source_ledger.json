@@ -1,0 +1,27 @@
+{
+  "schema_version": "we04a2-r04-source-ledger-1.0",
+  "execution_sha": "2549a5066fee52f8ed8a00b75237844fca501511",
+  "tracked_asset_dir_files": 93,
+  "all_local_dependency_files": 102,
+  "precache_raw_count": 103,
+  "procedural_producers": [
+    {
+      "id": "PROC_SITEA_ATLAS",
+      "kind": "CanvasTexture",
+      "source_locator": "index.html:11223-11290",
+      "note": "Site A 1024x1024 RGBA8 facade atlas + 512x512 R8 night mask (DataTexture)"
+    },
+    {
+      "id": "PROC_ROAD_TEXTURES",
+      "kind": "CanvasTexture",
+      "source_locator": "index.html:3460-3505",
+      "note": "Procedural road/marking/sidewalk CanvasTextures"
+    },
+    {
+      "id": "PROC_CITY_GEOMETRY",
+      "kind": "BufferGeometry",
+      "source_locator": "index.html:4030-4270,4752-5125,5670-6632",
+      "note": "Procedural city/infill/suburb/park/lamp/facade BufferGeometries"
+    }
+  ]
+}

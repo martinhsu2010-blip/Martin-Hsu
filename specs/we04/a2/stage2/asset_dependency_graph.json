@@ -1,0 +1,2062 @@
+{
+  "schema_version": "we04a2-r04-dep-graph-1.0",
+  "execution_sha": "2549a5066fee52f8ed8a00b75237844fca501511",
+  "edge_count": 293,
+  "counts_by_status": {
+    "VERIFIED_LOCAL": 204,
+    "EMBEDDED": 89
+  },
+  "edges": [
+    {
+      "from": "sw.js:PRECACHE",
+      "to": "./",
+      "kind": "precache",
+      "status": "VERIFIED_LOCAL",
+      "resolution_rule": "route_alias_to_index_html"
+    },
+    {
+      "from": "sw.js:PRECACHE",
+      "to": "css/app.css",
+      "kind": "precache",
+      "status": "VERIFIED_LOCAL",
+      "resolution_rule": "relative_exact_case_uridecoded"
+    },
+    {
+      "from": "sw.js:PRECACHE",
+      "to": "fonts/orbitron-latin-600-normal.woff2",
+      "kind": "precache",
+      "status": "VERIFIED_LOCAL",
+      "resolution_rule": "relative_exact_case_uridecoded"
+    },
+    {
+      "from": "sw.js:PRECACHE",
+      "to": "fonts/orbitron-latin-800-normal.woff2",
+      "kind": "precache",
+      "status": "VERIFIED_LOCAL",
+      "resolution_rule": "relative_exact_case_uridecoded"
+    },
+    {
+      "from": "sw.js:PRECACHE",
+      "to": "fonts/orbitron-latin-900-normal.woff2",
+      "kind": "precache",
+      "status": "VERIFIED_LOCAL",
+      "resolution_rule": "relative_exact_case_uridecoded"
+    },
+    {
+      "from": "sw.js:PRECACHE",
+      "to": "fonts/rajdhani-latin-600-normal.woff2",
+      "kind": "precache",
+      "status": "VERIFIED_LOCAL",
+      "resolution_rule": "relative_exact_case_uridecoded"
+    },
+    {
+      "from": "sw.js:PRECACHE",
+      "to": "fonts/rajdhani-latin-700-normal.woff2",
+      "kind": "precache",
+      "status": "VERIFIED_LOCAL",
+      "resolution_rule": "relative_exact_case_uridecoded"
+    },
+    {
+      "from": "sw.js:PRECACHE",
+      "to": "icons/apple-touch-icon.png",
+      "kind": "precache",
+      "status": "VERIFIED_LOCAL",
+      "resolution_rule": "relative_exact_case_uridecoded"
+    },
+    {
+      "from": "sw.js:PRECACHE",
+      "to": "icons/icon-192.png",
+      "kind": "precache",
+      "status": "VERIFIED_LOCAL",
+      "resolution_rule": "relative_exact_case_uridecoded"
+    },
+    {
+      "from": "sw.js:PRECACHE",
+      "to": "icons/icon-512.png",
+      "kind": "precache",
+      "status": "VERIFIED_LOCAL",
+      "resolution_rule": "relative_exact_case_uridecoded"
+    },
+    {
+      "from": "sw.js:PRECACHE",
+      "to": "icons/icon-maskable-512.png",
+      "kind": "precache",
+      "status": "VERIFIED_LOCAL",
+      "resolution_rule": "relative_exact_case_uridecoded"
+    },
+    {
+      "from": "sw.js:PRECACHE",
+      "to": "index.html",
+      "kind": "precache",
+      "status": "VERIFIED_LOCAL",
+      "resolution_rule": "relative_exact_case_uridecoded"
+    },
+    {
+      "from": "sw.js:PRECACHE",
+      "to": "libs/cannon-es/cannon-es.js",
+      "kind": "precache",
+      "status": "VERIFIED_LOCAL",
+      "resolution_rule": "relative_exact_case_uridecoded"
+    },
+    {
+      "from": "sw.js:PRECACHE",
+      "to": "libs/draco/draco_decoder.js",
+      "kind": "precache",
+      "status": "VERIFIED_LOCAL",
+      "resolution_rule": "relative_exact_case_uridecoded"
+    },
+    {
+      "from": "sw.js:PRECACHE",
+      "to": "libs/draco/draco_decoder.wasm",
+      "kind": "precache",
+      "status": "VERIFIED_LOCAL",
+      "resolution_rule": "relative_exact_case_uridecoded"
+    },
+    {
+      "from": "sw.js:PRECACHE",
+      "to": "libs/draco/draco_wasm_wrapper.js",
+      "kind": "precache",
+      "status": "VERIFIED_LOCAL",
+      "resolution_rule": "relative_exact_case_uridecoded"
+    },
+    {
+      "from": "sw.js:PRECACHE",
+      "to": "libs/meshoptimizer/meshopt_simplifier.js",
+      "kind": "precache",
+      "status": "VERIFIED_LOCAL",
+      "resolution_rule": "relative_exact_case_uridecoded"
+    },
+    {
+      "from": "sw.js:PRECACHE",
+      "to": "libs/three/build/three.module.js",
+      "kind": "precache",
+      "status": "VERIFIED_LOCAL",
+      "resolution_rule": "relative_exact_case_uridecoded"
+    },
+    {
+      "from": "sw.js:PRECACHE",
+      "to": "libs/three/examples/jsm/geometries/RoundedBoxGeometry.js",
+      "kind": "precache",
+      "status": "VERIFIED_LOCAL",
+      "resolution_rule": "relative_exact_case_uridecoded"
+    },
+    {
+      "from": "sw.js:PRECACHE",
+      "to": "libs/three/examples/jsm/loaders/DRACOLoader.js",
+      "kind": "precache",
+      "status": "VERIFIED_LOCAL",
+      "resolution_rule": "relative_exact_case_uridecoded"
+    },
+    {
+      "from": "sw.js:PRECACHE",
+      "to": "libs/three/examples/jsm/loaders/GLTFLoader.js",
+      "kind": "precache",
+      "status": "VERIFIED_LOCAL",
+      "resolution_rule": "relative_exact_case_uridecoded"
+    },
+    {
+      "from": "sw.js:PRECACHE",
+      "to": "libs/three/examples/jsm/math/SimplexNoise.js",
+      "kind": "precache",
+      "status": "VERIFIED_LOCAL",
+      "resolution_rule": "relative_exact_case_uridecoded"
+    },
+    {
+      "from": "sw.js:PRECACHE",
+      "to": "libs/three/examples/jsm/objects/Sky.js",
+      "kind": "precache",
+      "status": "VERIFIED_LOCAL",
+      "resolution_rule": "relative_exact_case_uridecoded"
+    },
+    {
+      "from": "sw.js:PRECACHE",
+      "to": "libs/three/examples/jsm/objects/Water.js",
+      "kind": "precache",
+      "status": "VERIFIED_LOCAL",
+      "resolution_rule": "relative_exact_case_uridecoded"
+    },
+    {
+      "from": "sw.js:PRECACHE",
+      "to": "libs/three/examples/jsm/postprocessing/EffectComposer.js",
+      "kind": "precache",
+      "status": "VERIFIED_LOCAL",
+      "resolution_rule": "relative_exact_case_uridecoded"
+    },
+    {
+      "from": "sw.js:PRECACHE",
+      "to": "libs/three/examples/jsm/postprocessing/MaskPass.js",
+      "kind": "precache",
+      "status": "VERIFIED_LOCAL",
+      "resolution_rule": "relative_exact_case_uridecoded"
+    },
+    {
+      "from": "sw.js:PRECACHE",
+      "to": "libs/three/examples/jsm/postprocessing/OutputPass.js",
+      "kind": "precache",
+      "status": "VERIFIED_LOCAL",
+      "resolution_rule": "relative_exact_case_uridecoded"
+    },
+    {
+      "from": "sw.js:PRECACHE",
+      "to": "libs/three/examples/jsm/postprocessing/Pass.js",
+      "kind": "precache",
+      "status": "VERIFIED_LOCAL",
+      "resolution_rule": "relative_exact_case_uridecoded"
+    },
+    {
+      "from": "sw.js:PRECACHE",
+      "to": "libs/three/examples/jsm/postprocessing/RenderPass.js",
+      "kind": "precache",
+      "status": "VERIFIED_LOCAL",
+      "resolution_rule": "relative_exact_case_uridecoded"
+    },
+    {
+      "from": "sw.js:PRECACHE",
+      "to": "libs/three/examples/jsm/postprocessing/SMAAPass.js",
+      "kind": "precache",
+      "status": "VERIFIED_LOCAL",
+      "resolution_rule": "relative_exact_case_uridecoded"
+    },
+    {
+      "from": "sw.js:PRECACHE",
+      "to": "libs/three/examples/jsm/postprocessing/SSAOPass.js",
+      "kind": "precache",
+      "status": "VERIFIED_LOCAL",
+      "resolution_rule": "relative_exact_case_uridecoded"
+    },
+    {
+      "from": "sw.js:PRECACHE",
+      "to": "libs/three/examples/jsm/postprocessing/ShaderPass.js",
+      "kind": "precache",
+      "status": "VERIFIED_LOCAL",
+      "resolution_rule": "relative_exact_case_uridecoded"
+    },
+    {
+      "from": "sw.js:PRECACHE",
+      "to": "libs/three/examples/jsm/postprocessing/UnrealBloomPass.js",
+      "kind": "precache",
+      "status": "VERIFIED_LOCAL",
+      "resolution_rule": "relative_exact_case_uridecoded"
+    },
+    {
+      "from": "sw.js:PRECACHE",
+      "to": "libs/three/examples/jsm/shaders/CopyShader.js",
+      "kind": "precache",
+      "status": "VERIFIED_LOCAL",
+      "resolution_rule": "relative_exact_case_uridecoded"
+    },
+    {
+      "from": "sw.js:PRECACHE",
+      "to": "libs/three/examples/jsm/shaders/FXAAShader.js",
+      "kind": "precache",
+      "status": "VERIFIED_LOCAL",
+      "resolution_rule": "relative_exact_case_uridecoded"
+    },
+    {
+      "from": "sw.js:PRECACHE",
+      "to": "libs/three/examples/jsm/shaders/LuminosityHighPassShader.js",
+      "kind": "precache",
+      "status": "VERIFIED_LOCAL",
+      "resolution_rule": "relative_exact_case_uridecoded"
+    },
+    {
+      "from": "sw.js:PRECACHE",
+      "to": "libs/three/examples/jsm/shaders/OutputShader.js",
+      "kind": "precache",
+      "status": "VERIFIED_LOCAL",
+      "resolution_rule": "relative_exact_case_uridecoded"
+    },
+    {
+      "from": "sw.js:PRECACHE",
+      "to": "libs/three/examples/jsm/shaders/SMAAShader.js",
+      "kind": "precache",
+      "status": "VERIFIED_LOCAL",
+      "resolution_rule": "relative_exact_case_uridecoded"
+    },
+    {
+      "from": "sw.js:PRECACHE",
+      "to": "libs/three/examples/jsm/shaders/SSAOShader.js",
+      "kind": "precache",
+      "status": "VERIFIED_LOCAL",
+      "resolution_rule": "relative_exact_case_uridecoded"
+    },
+    {
+      "from": "sw.js:PRECACHE",
+      "to": "libs/three/examples/jsm/utils/BufferGeometryUtils.js",
+      "kind": "precache",
+      "status": "VERIFIED_LOCAL",
+      "resolution_rule": "relative_exact_case_uridecoded"
+    },
+    {
+      "from": "sw.js:PRECACHE",
+      "to": "libs/three/examples/jsm/utils/SkeletonUtils.js",
+      "kind": "precache",
+      "status": "VERIFIED_LOCAL",
+      "resolution_rule": "relative_exact_case_uridecoded"
+    },
+    {
+      "from": "sw.js:PRECACHE",
+      "to": "manifest.webmanifest",
+      "kind": "precache",
+      "status": "VERIFIED_LOCAL",
+      "resolution_rule": "relative_exact_case_uridecoded"
+    },
+    {
+      "from": "sw.js:PRECACHE",
+      "to": "manifest.zh-TW.webmanifest",
+      "kind": "precache",
+      "status": "VERIFIED_LOCAL",
+      "resolution_rule": "relative_exact_case_uridecoded"
+    },
+    {
+      "from": "sw.js:PRECACHE",
+      "to": "models/Michelle.glb",
+      "kind": "precache",
+      "status": "VERIFIED_LOCAL",
+      "resolution_rule": "relative_exact_case_uridecoded"
+    },
+    {
+      "from": "sw.js:PRECACHE",
+      "to": "models/Soldier.glb",
+      "kind": "precache",
+      "status": "VERIFIED_LOCAL",
+      "resolution_rule": "relative_exact_case_uridecoded"
+    },
+    {
+      "from": "sw.js:PRECACHE",
+      "to": "models/Xbot.glb",
+      "kind": "precache",
+      "status": "VERIFIED_LOCAL",
+      "resolution_rule": "relative_exact_case_uridecoded"
+    },
+    {
+      "from": "sw.js:PRECACHE",
+      "to": "models/cars/fordgt500cop.glb",
+      "kind": "precache",
+      "status": "VERIFIED_LOCAL",
+      "resolution_rule": "relative_exact_case_uridecoded"
+    },
+    {
+      "from": "sw.js:PRECACHE",
+      "to": "models/cars/kenney_traffic.glb",
+      "kind": "precache",
+      "status": "VERIFIED_LOCAL",
+      "resolution_rule": "relative_exact_case_uridecoded"
+    },
+    {
+      "from": "sw.js:PRECACHE",
+      "to": "models/cars/lexuslc500.glb",
+      "kind": "precache",
+      "status": "VERIFIED_LOCAL",
+      "resolution_rule": "relative_exact_case_uridecoded"
+    },
+    {
+      "from": "sw.js:PRECACHE",
+      "to": "models/cars/porsche911.glb",
+      "kind": "precache",
+      "status": "VERIFIED_LOCAL",
+      "resolution_rule": "relative_exact_case_uridecoded"
+    },
+    {
+      "from": "sw.js:PRECACHE",
+      "to": "models/ferrari.glb",
+      "kind": "precache",
+      "status": "VERIFIED_LOCAL",
+      "resolution_rule": "relative_exact_case_uridecoded"
+    },
+    {
+      "from": "sw.js:PRECACHE",
+      "to": "models/polyhaven/Models/gltf/1k/barrel_03/barrel_03_1k.gltf",
+      "kind": "precache",
+      "status": "VERIFIED_LOCAL",
+      "resolution_rule": "relative_exact_case_uridecoded"
+    },
+    {
+      "from": "sw.js:PRECACHE",
+      "to": "models/polyhaven/Models/gltf/1k/covered_car/covered_car_1k.gltf",
+      "kind": "precache",
+      "status": "VERIFIED_LOCAL",
+      "resolution_rule": "relative_exact_case_uridecoded"
+    },
+    {
+      "from": "sw.js:PRECACHE",
+      "to": "models/polyhaven/Models/gltf/1k/modular_urban_apartments_facade/modular_urban_apartments_facade_1k.gltf",
+      "kind": "precache",
+      "status": "VERIFIED_LOCAL",
+      "resolution_rule": "relative_exact_case_uridecoded"
+    },
+    {
+      "from": "sw.js:PRECACHE",
+      "to": "models/polyhaven/Models/gltf/1k/painted_wooden_bench/painted_wooden_bench_1k.gltf",
+      "kind": "precache",
+      "status": "VERIFIED_LOCAL",
+      "resolution_rule": "relative_exact_case_uridecoded"
+    },
+    {
+      "from": "sw.js:PRECACHE",
+      "to": "models/polyhaven/Models/gltf/1k/street_lamp_01/street_lamp_01_1k.gltf",
+      "kind": "precache",
+      "status": "VERIFIED_LOCAL",
+      "resolution_rule": "relative_exact_case_uridecoded"
+    },
+    {
+      "from": "sw.js:PRECACHE",
+      "to": "models/polyhaven/Models/gltf/1k/water_manhole_cover/water_manhole_cover_1k.gltf",
+      "kind": "precache",
+      "status": "VERIFIED_LOCAL",
+      "resolution_rule": "relative_exact_case_uridecoded"
+    },
+    {
+      "from": "sw.js:PRECACHE",
+      "to": "models/polyhaven/Models/gltf/4k/barrel_03/barrel_03.bin",
+      "kind": "precache",
+      "status": "VERIFIED_LOCAL",
+      "resolution_rule": "relative_exact_case_uridecoded"
+    },
+    {
+      "from": "sw.js:PRECACHE",
+      "to": "models/polyhaven/Models/gltf/4k/painted_wooden_bench/painted_wooden_bench.bin",
+      "kind": "precache",
+      "status": "VERIFIED_LOCAL",
+      "resolution_rule": "relative_exact_case_uridecoded"
+    },
+    {
+      "from": "sw.js:PRECACHE",
+      "to": "models/polyhaven/Models/gltf/4k/water_manhole_cover/water_manhole_cover.bin",
+      "kind": "precache",
+      "status": "VERIFIED_LOCAL",
+      "resolution_rule": "relative_exact_case_uridecoded"
+    },
+    {
+      "from": "sw.js:PRECACHE",
+      "to": "models/polyhaven/Models/gltf/8k/covered_car/covered_car.bin",
+      "kind": "precache",
+      "status": "VERIFIED_LOCAL",
+      "resolution_rule": "relative_exact_case_uridecoded"
+    },
+    {
+      "from": "sw.js:PRECACHE",
+      "to": "models/polyhaven/Models/gltf/8k/modular_urban_apartments_facade/modular_urban_apartments_facade.bin",
+      "kind": "precache",
+      "status": "VERIFIED_LOCAL",
+      "resolution_rule": "relative_exact_case_uridecoded"
+    },
+    {
+      "from": "sw.js:PRECACHE",
+      "to": "models/polyhaven/Models/gltf/8k/street_lamp_01/street_lamp_01.bin",
+      "kind": "precache",
+      "status": "VERIFIED_LOCAL",
+      "resolution_rule": "relative_exact_case_uridecoded"
+    },
+    {
+      "from": "sw.js:PRECACHE",
+      "to": "models/polyhaven/Models/jpg/1k/barrel_03/barrel_03_arm_1k.jpg",
+      "kind": "precache",
+      "status": "VERIFIED_LOCAL",
+      "resolution_rule": "relative_exact_case_uridecoded"
+    },
+    {
+      "from": "sw.js:PRECACHE",
+      "to": "models/polyhaven/Models/jpg/1k/barrel_03/barrel_03_diff_1k.jpg",
+      "kind": "precache",
+      "status": "VERIFIED_LOCAL",
+      "resolution_rule": "relative_exact_case_uridecoded"
+    },
+    {
+      "from": "sw.js:PRECACHE",
+      "to": "models/polyhaven/Models/jpg/1k/barrel_03/barrel_03_nor_gl_1k.jpg",
+      "kind": "precache",
+      "status": "VERIFIED_LOCAL",
+      "resolution_rule": "relative_exact_case_uridecoded"
+    },
+    {
+      "from": "sw.js:PRECACHE",
+      "to": "models/polyhaven/Models/jpg/1k/covered_car/covered_car_arm_1k.jpg",
+      "kind": "precache",
+      "status": "VERIFIED_LOCAL",
+      "resolution_rule": "relative_exact_case_uridecoded"
+    },
+    {
+      "from": "sw.js:PRECACHE",
+      "to": "models/polyhaven/Models/jpg/1k/covered_car/covered_car_diff_1k.jpg",
+      "kind": "precache",
+      "status": "VERIFIED_LOCAL",
+      "resolution_rule": "relative_exact_case_uridecoded"
+    },
+    {
+      "from": "sw.js:PRECACHE",
+      "to": "models/polyhaven/Models/jpg/1k/covered_car/covered_car_nor_gl_1k.jpg",
+      "kind": "precache",
+      "status": "VERIFIED_LOCAL",
+      "resolution_rule": "relative_exact_case_uridecoded"
+    },
+    {
+      "from": "sw.js:PRECACHE",
+      "to": "models/polyhaven/Models/jpg/1k/modular_urban_apartments_facade/modular_urban_apartments_facade_objects_arm_1k.jpg",
+      "kind": "precache",
+      "status": "VERIFIED_LOCAL",
+      "resolution_rule": "relative_exact_case_uridecoded"
+    },
+    {
+      "from": "sw.js:PRECACHE",
+      "to": "models/polyhaven/Models/jpg/1k/modular_urban_apartments_facade/modular_urban_apartments_facade_objects_diff_1k.jpg",
+      "kind": "precache",
+      "status": "VERIFIED_LOCAL",
+      "resolution_rule": "relative_exact_case_uridecoded"
+    },
+    {
+      "from": "sw.js:PRECACHE",
+      "to": "models/polyhaven/Models/jpg/1k/modular_urban_apartments_facade/modular_urban_apartments_facade_objects_nor_gl_1k.jpg",
+      "kind": "precache",
+      "status": "VERIFIED_LOCAL",
+      "resolution_rule": "relative_exact_case_uridecoded"
+    },
+    {
+      "from": "sw.js:PRECACHE",
+      "to": "models/polyhaven/Models/jpg/1k/modular_urban_apartments_facade/modular_urban_apartments_facade_plaster_arm_1k.jpg",
+      "kind": "precache",
+      "status": "VERIFIED_LOCAL",
+      "resolution_rule": "relative_exact_case_uridecoded"
+    },
+    {
+      "from": "sw.js:PRECACHE",
+      "to": "models/polyhaven/Models/jpg/1k/modular_urban_apartments_facade/modular_urban_apartments_facade_plaster_diff_1k.jpg",
+      "kind": "precache",
+      "status": "VERIFIED_LOCAL",
+      "resolution_rule": "relative_exact_case_uridecoded"
+    },
+    {
+      "from": "sw.js:PRECACHE",
+      "to": "models/polyhaven/Models/jpg/1k/modular_urban_apartments_facade/modular_urban_apartments_facade_plaster_nor_gl_1k.jpg",
+      "kind": "precache",
+      "status": "VERIFIED_LOCAL",
+      "resolution_rule": "relative_exact_case_uridecoded"
+    },
+    {
+      "from": "sw.js:PRECACHE",
+      "to": "models/polyhaven/Models/jpg/1k/modular_urban_apartments_facade/modular_urban_apartments_facade_trim_01_arm_1k.jpg",
+      "kind": "precache",
+      "status": "VERIFIED_LOCAL",
+      "resolution_rule": "relative_exact_case_uridecoded"
+    },
+    {
+      "from": "sw.js:PRECACHE",
+      "to": "models/polyhaven/Models/jpg/1k/modular_urban_apartments_facade/modular_urban_apartments_facade_trim_01_diff_1k.jpg",
+      "kind": "precache",
+      "status": "VERIFIED_LOCAL",
+      "resolution_rule": "relative_exact_case_uridecoded"
+    },
+    {
+      "from": "sw.js:PRECACHE",
+      "to": "models/polyhaven/Models/jpg/1k/modular_urban_apartments_facade/modular_urban_apartments_facade_trim_01_nor_gl_1k.jpg",
+      "kind": "precache",
+      "status": "VERIFIED_LOCAL",
+      "resolution_rule": "relative_exact_case_uridecoded"
+    },
+    {
+      "from": "sw.js:PRECACHE",
+      "to": "models/polyhaven/Models/jpg/1k/modular_urban_apartments_facade/modular_urban_apartments_facade_trim_02_arm_1k.jpg",
+      "kind": "precache",
+      "status": "VERIFIED_LOCAL",
+      "resolution_rule": "relative_exact_case_uridecoded"
+    },
+    {
+      "from": "sw.js:PRECACHE",
+      "to": "models/polyhaven/Models/jpg/1k/modular_urban_apartments_facade/modular_urban_apartments_facade_trim_02_diff_1k.jpg",
+      "kind": "precache",
+      "status": "VERIFIED_LOCAL",
+      "resolution_rule": "relative_exact_case_uridecoded"
+    },
+    {
+      "from": "sw.js:PRECACHE",
+      "to": "models/polyhaven/Models/jpg/1k/modular_urban_apartments_facade/modular_urban_apartments_facade_trim_02_nor_gl_1k.jpg",
+      "kind": "precache",
+      "status": "VERIFIED_LOCAL",
+      "resolution_rule": "relative_exact_case_uridecoded"
+    },
+    {
+      "from": "sw.js:PRECACHE",
+      "to": "models/polyhaven/Models/jpg/1k/painted_wooden_bench/painted_wooden_bench_arm_1k.jpg",
+      "kind": "precache",
+      "status": "VERIFIED_LOCAL",
+      "resolution_rule": "relative_exact_case_uridecoded"
+    },
+    {
+      "from": "sw.js:PRECACHE",
+      "to": "models/polyhaven/Models/jpg/1k/painted_wooden_bench/painted_wooden_bench_diff_1k.jpg",
+      "kind": "precache",
+      "status": "VERIFIED_LOCAL",
+      "resolution_rule": "relative_exact_case_uridecoded"
+    },
+    {
+      "from": "sw.js:PRECACHE",
+      "to": "models/polyhaven/Models/jpg/1k/painted_wooden_bench/painted_wooden_bench_nor_gl_1k.jpg",
+      "kind": "precache",
+      "status": "VERIFIED_LOCAL",
+      "resolution_rule": "relative_exact_case_uridecoded"
+    },
+    {
+      "from": "sw.js:PRECACHE",
+      "to": "models/polyhaven/Models/jpg/1k/street_lamp_01/street_lamp_01_arm_1k.jpg",
+      "kind": "precache",
+      "status": "VERIFIED_LOCAL",
+      "resolution_rule": "relative_exact_case_uridecoded"
+    },
+    {
+      "from": "sw.js:PRECACHE",
+      "to": "models/polyhaven/Models/jpg/1k/street_lamp_01/street_lamp_01_diff_1k.jpg",
+      "kind": "precache",
+      "status": "VERIFIED_LOCAL",
+      "resolution_rule": "relative_exact_case_uridecoded"
+    },
+    {
+      "from": "sw.js:PRECACHE",
+      "to": "models/polyhaven/Models/jpg/1k/street_lamp_01/street_lamp_01_nor_gl_1k.jpg",
+      "kind": "precache",
+      "status": "VERIFIED_LOCAL",
+      "resolution_rule": "relative_exact_case_uridecoded"
+    },
+    {
+      "from": "sw.js:PRECACHE",
+      "to": "models/polyhaven/Models/jpg/1k/water_manhole_cover/water_manhole_cover_arm_1k.jpg",
+      "kind": "precache",
+      "status": "VERIFIED_LOCAL",
+      "resolution_rule": "relative_exact_case_uridecoded"
+    },
+    {
+      "from": "sw.js:PRECACHE",
+      "to": "models/polyhaven/Models/jpg/1k/water_manhole_cover/water_manhole_cover_diff_1k.jpg",
+      "kind": "precache",
+      "status": "VERIFIED_LOCAL",
+      "resolution_rule": "relative_exact_case_uridecoded"
+    },
+    {
+      "from": "sw.js:PRECACHE",
+      "to": "models/polyhaven/Models/jpg/1k/water_manhole_cover/water_manhole_cover_nor_gl_1k.jpg",
+      "kind": "precache",
+      "status": "VERIFIED_LOCAL",
+      "resolution_rule": "relative_exact_case_uridecoded"
+    },
+    {
+      "from": "sw.js:PRECACHE",
+      "to": "textures/polyhaven/aerial_grass_rock/aerial_grass_rock_diff_1k.jpg",
+      "kind": "precache",
+      "status": "VERIFIED_LOCAL",
+      "resolution_rule": "relative_exact_case_uridecoded"
+    },
+    {
+      "from": "sw.js:PRECACHE",
+      "to": "textures/polyhaven/aerial_grass_rock/aerial_grass_rock_nor_gl_1k.jpg",
+      "kind": "precache",
+      "status": "VERIFIED_LOCAL",
+      "resolution_rule": "relative_exact_case_uridecoded"
+    },
+    {
+      "from": "sw.js:PRECACHE",
+      "to": "textures/polyhaven/asphalt_02/asphalt_02_nor_gl_1k.jpg",
+      "kind": "precache",
+      "status": "VERIFIED_LOCAL",
+      "resolution_rule": "relative_exact_case_uridecoded"
+    },
+    {
+      "from": "sw.js:PRECACHE",
+      "to": "textures/polyhaven/asphalt_02/asphalt_02_rough_1k.jpg",
+      "kind": "precache",
+      "status": "VERIFIED_LOCAL",
+      "resolution_rule": "relative_exact_case_uridecoded"
+    },
+    {
+      "from": "sw.js:PRECACHE",
+      "to": "textures/polyhaven/concrete_wall_008/concrete_wall_008_diff_1k.jpg",
+      "kind": "precache",
+      "status": "VERIFIED_LOCAL",
+      "resolution_rule": "relative_exact_case_uridecoded"
+    },
+    {
+      "from": "sw.js:PRECACHE",
+      "to": "textures/polyhaven/concrete_wall_008/concrete_wall_008_nor_gl_1k.jpg",
+      "kind": "precache",
+      "status": "VERIFIED_LOCAL",
+      "resolution_rule": "relative_exact_case_uridecoded"
+    },
+    {
+      "from": "sw.js:PRECACHE",
+      "to": "textures/polyhaven/red_brick_03/red_brick_03_diff_1k.jpg",
+      "kind": "precache",
+      "status": "VERIFIED_LOCAL",
+      "resolution_rule": "relative_exact_case_uridecoded"
+    },
+    {
+      "from": "sw.js:PRECACHE",
+      "to": "textures/polyhaven/red_brick_03/red_brick_03_nor_gl_1k.jpg",
+      "kind": "precache",
+      "status": "VERIFIED_LOCAL",
+      "resolution_rule": "relative_exact_case_uridecoded"
+    },
+    {
+      "from": "sw.js:PRECACHE",
+      "to": "textures/polyhaven/rock_face/rock_face_diff_1k.jpg",
+      "kind": "precache",
+      "status": "VERIFIED_LOCAL",
+      "resolution_rule": "relative_exact_case_uridecoded"
+    },
+    {
+      "from": "sw.js:PRECACHE",
+      "to": "textures/polyhaven/rock_face/rock_face_nor_gl_1k.jpg",
+      "kind": "precache",
+      "status": "VERIFIED_LOCAL",
+      "resolution_rule": "relative_exact_case_uridecoded"
+    },
+    {
+      "from": "sw.js:PRECACHE",
+      "to": "textures/polyhaven/snow_02/snow_02_diff_1k.jpg",
+      "kind": "precache",
+      "status": "VERIFIED_LOCAL",
+      "resolution_rule": "relative_exact_case_uridecoded"
+    },
+    {
+      "from": "sw.js:PRECACHE",
+      "to": "textures/polyhaven/snow_02/snow_02_nor_gl_1k.jpg",
+      "kind": "precache",
+      "status": "VERIFIED_LOCAL",
+      "resolution_rule": "relative_exact_case_uridecoded"
+    },
+    {
+      "from": "sw.js:PRECACHE",
+      "to": "textures/waternormals.jpg",
+      "kind": "precache",
+      "status": "VERIFIED_LOCAL",
+      "resolution_rule": "relative_exact_case_uridecoded"
+    },
+    {
+      "from": "index.html",
+      "to": "libs/three/build/three.module.js",
+      "kind": "import_map",
+      "status": "VERIFIED_LOCAL",
+      "resolution_rule": "relative_exact_case_uridecoded:importmap:three"
+    },
+    {
+      "from": "index.html",
+      "to": "libs/cannon-es/cannon-es.js",
+      "kind": "import_map",
+      "status": "VERIFIED_LOCAL",
+      "resolution_rule": "relative_exact_case_uridecoded:importmap:cannon-es"
+    },
+    {
+      "from": "index.html",
+      "to": "css/app.css",
+      "kind": "source_literal",
+      "status": "VERIFIED_LOCAL",
+      "resolution_rule": "relative_exact_case_uridecoded:literal_relative_path"
+    },
+    {
+      "from": "index.html",
+      "to": "manifest.webmanifest",
+      "kind": "source_literal",
+      "status": "VERIFIED_LOCAL",
+      "resolution_rule": "relative_exact_case_uridecoded:literal_relative_path"
+    },
+    {
+      "from": "index.html",
+      "to": "icons/icon-192.png",
+      "kind": "source_literal",
+      "status": "VERIFIED_LOCAL",
+      "resolution_rule": "relative_exact_case_uridecoded:literal_relative_path"
+    },
+    {
+      "from": "index.html",
+      "to": "icons/apple-touch-icon.png",
+      "kind": "source_literal",
+      "status": "VERIFIED_LOCAL",
+      "resolution_rule": "relative_exact_case_uridecoded:literal_relative_path"
+    },
+    {
+      "from": "index.html",
+      "to": "manifest.webmanifest",
+      "kind": "source_literal",
+      "status": "VERIFIED_LOCAL",
+      "resolution_rule": "relative_exact_case_uridecoded:literal_relative_path"
+    },
+    {
+      "from": "index.html",
+      "to": "manifest.zh-TW.webmanifest",
+      "kind": "source_literal",
+      "status": "VERIFIED_LOCAL",
+      "resolution_rule": "relative_exact_case_uridecoded:literal_relative_path"
+    },
+    {
+      "from": "index.html",
+      "to": "libs/three/build/three.module.js",
+      "kind": "source_literal",
+      "status": "VERIFIED_LOCAL",
+      "resolution_rule": "relative_exact_case_uridecoded:literal_relative_path"
+    },
+    {
+      "from": "index.html",
+      "to": "libs/cannon-es/cannon-es.js",
+      "kind": "source_literal",
+      "status": "VERIFIED_LOCAL",
+      "resolution_rule": "relative_exact_case_uridecoded:literal_relative_path"
+    },
+    {
+      "from": "index.html",
+      "to": "models/polyhaven/Models/gltf/1k/street_lamp_01/street_lamp_01_1k.gltf",
+      "kind": "source_literal",
+      "status": "VERIFIED_LOCAL",
+      "resolution_rule": "relative_exact_case_uridecoded:literal_relative_path"
+    },
+    {
+      "from": "index.html",
+      "to": "models/polyhaven/Models/jpg/1k/street_lamp_01/street_lamp_01_arm_1k.jpg",
+      "kind": "source_literal",
+      "status": "VERIFIED_LOCAL",
+      "resolution_rule": "relative_exact_case_uridecoded:literal_relative_path"
+    },
+    {
+      "from": "index.html",
+      "to": "models/polyhaven/Models/jpg/1k/street_lamp_01/street_lamp_01_diff_1k.jpg",
+      "kind": "source_literal",
+      "status": "VERIFIED_LOCAL",
+      "resolution_rule": "relative_exact_case_uridecoded:literal_relative_path"
+    },
+    {
+      "from": "index.html",
+      "to": "models/polyhaven/Models/jpg/1k/street_lamp_01/street_lamp_01_nor_gl_1k.jpg",
+      "kind": "source_literal",
+      "status": "VERIFIED_LOCAL",
+      "resolution_rule": "relative_exact_case_uridecoded:literal_relative_path"
+    },
+    {
+      "from": "index.html",
+      "to": "models/polyhaven/Models/gltf/8k/street_lamp_01/street_lamp_01.bin",
+      "kind": "source_literal",
+      "status": "VERIFIED_LOCAL",
+      "resolution_rule": "relative_exact_case_uridecoded:literal_relative_path"
+    },
+    {
+      "from": "index.html",
+      "to": "models/polyhaven/Models/gltf/1k/painted_wooden_bench/painted_wooden_bench_1k.gltf",
+      "kind": "source_literal",
+      "status": "VERIFIED_LOCAL",
+      "resolution_rule": "relative_exact_case_uridecoded:literal_relative_path"
+    },
+    {
+      "from": "index.html",
+      "to": "models/polyhaven/Models/jpg/1k/painted_wooden_bench/painted_wooden_bench_diff_1k.jpg",
+      "kind": "source_literal",
+      "status": "VERIFIED_LOCAL",
+      "resolution_rule": "relative_exact_case_uridecoded:literal_relative_path"
+    },
+    {
+      "from": "index.html",
+      "to": "models/polyhaven/Models/jpg/1k/painted_wooden_bench/painted_wooden_bench_nor_gl_1k.jpg",
+      "kind": "source_literal",
+      "status": "VERIFIED_LOCAL",
+      "resolution_rule": "relative_exact_case_uridecoded:literal_relative_path"
+    },
+    {
+      "from": "index.html",
+      "to": "models/polyhaven/Models/jpg/1k/painted_wooden_bench/painted_wooden_bench_arm_1k.jpg",
+      "kind": "source_literal",
+      "status": "VERIFIED_LOCAL",
+      "resolution_rule": "relative_exact_case_uridecoded:literal_relative_path"
+    },
+    {
+      "from": "index.html",
+      "to": "models/polyhaven/Models/gltf/4k/painted_wooden_bench/painted_wooden_bench.bin",
+      "kind": "source_literal",
+      "status": "VERIFIED_LOCAL",
+      "resolution_rule": "relative_exact_case_uridecoded:literal_relative_path"
+    },
+    {
+      "from": "index.html",
+      "to": "models/polyhaven/Models/gltf/1k/covered_car/covered_car_1k.gltf",
+      "kind": "source_literal",
+      "status": "VERIFIED_LOCAL",
+      "resolution_rule": "relative_exact_case_uridecoded:literal_relative_path"
+    },
+    {
+      "from": "index.html",
+      "to": "models/polyhaven/Models/gltf/8k/covered_car/covered_car.bin",
+      "kind": "source_literal",
+      "status": "VERIFIED_LOCAL",
+      "resolution_rule": "relative_exact_case_uridecoded:literal_relative_path"
+    },
+    {
+      "from": "index.html",
+      "to": "models/polyhaven/Models/jpg/1k/covered_car/covered_car_nor_gl_1k.jpg",
+      "kind": "source_literal",
+      "status": "VERIFIED_LOCAL",
+      "resolution_rule": "relative_exact_case_uridecoded:literal_relative_path"
+    },
+    {
+      "from": "index.html",
+      "to": "models/polyhaven/Models/jpg/1k/covered_car/covered_car_arm_1k.jpg",
+      "kind": "source_literal",
+      "status": "VERIFIED_LOCAL",
+      "resolution_rule": "relative_exact_case_uridecoded:literal_relative_path"
+    },
+    {
+      "from": "index.html",
+      "to": "models/polyhaven/Models/jpg/1k/covered_car/covered_car_diff_1k.jpg",
+      "kind": "source_literal",
+      "status": "VERIFIED_LOCAL",
+      "resolution_rule": "relative_exact_case_uridecoded:literal_relative_path"
+    },
+    {
+      "from": "index.html",
+      "to": "models/polyhaven/Models/gltf/1k/barrel_03/barrel_03_1k.gltf",
+      "kind": "source_literal",
+      "status": "VERIFIED_LOCAL",
+      "resolution_rule": "relative_exact_case_uridecoded:literal_relative_path"
+    },
+    {
+      "from": "index.html",
+      "to": "models/polyhaven/Models/jpg/1k/barrel_03/barrel_03_diff_1k.jpg",
+      "kind": "source_literal",
+      "status": "VERIFIED_LOCAL",
+      "resolution_rule": "relative_exact_case_uridecoded:literal_relative_path"
+    },
+    {
+      "from": "index.html",
+      "to": "models/polyhaven/Models/gltf/4k/barrel_03/barrel_03.bin",
+      "kind": "source_literal",
+      "status": "VERIFIED_LOCAL",
+      "resolution_rule": "relative_exact_case_uridecoded:literal_relative_path"
+    },
+    {
+      "from": "index.html",
+      "to": "models/polyhaven/Models/jpg/1k/barrel_03/barrel_03_nor_gl_1k.jpg",
+      "kind": "source_literal",
+      "status": "VERIFIED_LOCAL",
+      "resolution_rule": "relative_exact_case_uridecoded:literal_relative_path"
+    },
+    {
+      "from": "index.html",
+      "to": "models/polyhaven/Models/jpg/1k/barrel_03/barrel_03_arm_1k.jpg",
+      "kind": "source_literal",
+      "status": "VERIFIED_LOCAL",
+      "resolution_rule": "relative_exact_case_uridecoded:literal_relative_path"
+    },
+    {
+      "from": "index.html",
+      "to": "models/polyhaven/Models/gltf/1k/water_manhole_cover/water_manhole_cover_1k.gltf",
+      "kind": "source_literal",
+      "status": "VERIFIED_LOCAL",
+      "resolution_rule": "relative_exact_case_uridecoded:literal_relative_path"
+    },
+    {
+      "from": "index.html",
+      "to": "models/polyhaven/Models/jpg/1k/water_manhole_cover/water_manhole_cover_arm_1k.jpg",
+      "kind": "source_literal",
+      "status": "VERIFIED_LOCAL",
+      "resolution_rule": "relative_exact_case_uridecoded:literal_relative_path"
+    },
+    {
+      "from": "index.html",
+      "to": "models/polyhaven/Models/jpg/1k/water_manhole_cover/water_manhole_cover_nor_gl_1k.jpg",
+      "kind": "source_literal",
+      "status": "VERIFIED_LOCAL",
+      "resolution_rule": "relative_exact_case_uridecoded:literal_relative_path"
+    },
+    {
+      "from": "index.html",
+      "to": "models/polyhaven/Models/jpg/1k/water_manhole_cover/water_manhole_cover_diff_1k.jpg",
+      "kind": "source_literal",
+      "status": "VERIFIED_LOCAL",
+      "resolution_rule": "relative_exact_case_uridecoded:literal_relative_path"
+    },
+    {
+      "from": "index.html",
+      "to": "models/polyhaven/Models/gltf/4k/water_manhole_cover/water_manhole_cover.bin",
+      "kind": "source_literal",
+      "status": "VERIFIED_LOCAL",
+      "resolution_rule": "relative_exact_case_uridecoded:literal_relative_path"
+    },
+    {
+      "from": "index.html",
+      "to": "models/polyhaven/Models/gltf/1k/modular_urban_apartments_facade/modular_urban_apartments_facade_1k.gltf",
+      "kind": "source_literal",
+      "status": "VERIFIED_LOCAL",
+      "resolution_rule": "relative_exact_case_uridecoded:literal_relative_path"
+    },
+    {
+      "from": "index.html",
+      "to": "models/polyhaven/Models/jpg/1k/modular_urban_apartments_facade/modular_urban_apartments_facade_plaster_arm_1k.jpg",
+      "kind": "source_literal",
+      "status": "VERIFIED_LOCAL",
+      "resolution_rule": "relative_exact_case_uridecoded:literal_relative_path"
+    },
+    {
+      "from": "index.html",
+      "to": "models/polyhaven/Models/jpg/1k/modular_urban_apartments_facade/modular_urban_apartments_facade_plaster_nor_gl_1k.jpg",
+      "kind": "source_literal",
+      "status": "VERIFIED_LOCAL",
+      "resolution_rule": "relative_exact_case_uridecoded:literal_relative_path"
+    },
+    {
+      "from": "index.html",
+      "to": "models/polyhaven/Models/jpg/1k/modular_urban_apartments_facade/modular_urban_apartments_facade_objects_nor_gl_1k.jpg",
+      "kind": "source_literal",
+      "status": "VERIFIED_LOCAL",
+      "resolution_rule": "relative_exact_case_uridecoded:literal_relative_path"
+    },
+    {
+      "from": "index.html",
+      "to": "models/polyhaven/Models/jpg/1k/modular_urban_apartments_facade/modular_urban_apartments_facade_objects_diff_1k.jpg",
+      "kind": "source_literal",
+      "status": "VERIFIED_LOCAL",
+      "resolution_rule": "relative_exact_case_uridecoded:literal_relative_path"
+    },
+    {
+      "from": "index.html",
+      "to": "models/polyhaven/Models/jpg/1k/modular_urban_apartments_facade/modular_urban_apartments_facade_trim_01_diff_1k.jpg",
+      "kind": "source_literal",
+      "status": "VERIFIED_LOCAL",
+      "resolution_rule": "relative_exact_case_uridecoded:literal_relative_path"
+    },
+    {
+      "from": "index.html",
+      "to": "models/polyhaven/Models/jpg/1k/modular_urban_apartments_facade/modular_urban_apartments_facade_trim_01_arm_1k.jpg",
+      "kind": "source_literal",
+      "status": "VERIFIED_LOCAL",
+      "resolution_rule": "relative_exact_case_uridecoded:literal_relative_path"
+    },
+    {
+      "from": "index.html",
+      "to": "models/polyhaven/Models/jpg/1k/modular_urban_apartments_facade/modular_urban_apartments_facade_trim_02_nor_gl_1k.jpg",
+      "kind": "source_literal",
+      "status": "VERIFIED_LOCAL",
+      "resolution_rule": "relative_exact_case_uridecoded:literal_relative_path"
+    },
+    {
+      "from": "index.html",
+      "to": "models/polyhaven/Models/jpg/1k/modular_urban_apartments_facade/modular_urban_apartments_facade_trim_01_nor_gl_1k.jpg",
+      "kind": "source_literal",
+      "status": "VERIFIED_LOCAL",
+      "resolution_rule": "relative_exact_case_uridecoded:literal_relative_path"
+    },
+    {
+      "from": "index.html",
+      "to": "models/polyhaven/Models/jpg/1k/modular_urban_apartments_facade/modular_urban_apartments_facade_objects_arm_1k.jpg",
+      "kind": "source_literal",
+      "status": "VERIFIED_LOCAL",
+      "resolution_rule": "relative_exact_case_uridecoded:literal_relative_path"
+    },
+    {
+      "from": "index.html",
+      "to": "models/polyhaven/Models/jpg/1k/modular_urban_apartments_facade/modular_urban_apartments_facade_trim_02_diff_1k.jpg",
+      "kind": "source_literal",
+      "status": "VERIFIED_LOCAL",
+      "resolution_rule": "relative_exact_case_uridecoded:literal_relative_path"
+    },
+    {
+      "from": "index.html",
+      "to": "models/polyhaven/Models/gltf/8k/modular_urban_apartments_facade/modular_urban_apartments_facade.bin",
+      "kind": "source_literal",
+      "status": "VERIFIED_LOCAL",
+      "resolution_rule": "relative_exact_case_uridecoded:literal_relative_path"
+    },
+    {
+      "from": "index.html",
+      "to": "models/polyhaven/Models/jpg/1k/modular_urban_apartments_facade/modular_urban_apartments_facade_trim_02_arm_1k.jpg",
+      "kind": "source_literal",
+      "status": "VERIFIED_LOCAL",
+      "resolution_rule": "relative_exact_case_uridecoded:literal_relative_path"
+    },
+    {
+      "from": "index.html",
+      "to": "models/polyhaven/Models/jpg/1k/modular_urban_apartments_facade/modular_urban_apartments_facade_plaster_diff_1k.jpg",
+      "kind": "source_literal",
+      "status": "VERIFIED_LOCAL",
+      "resolution_rule": "relative_exact_case_uridecoded:literal_relative_path"
+    },
+    {
+      "from": "index.html",
+      "to": "libs/meshoptimizer/meshopt_simplifier.js",
+      "kind": "source_literal",
+      "status": "VERIFIED_LOCAL",
+      "resolution_rule": "relative_exact_case_uridecoded:literal_relative_path"
+    },
+    {
+      "from": "index.html",
+      "to": "textures/waternormals.jpg",
+      "kind": "source_literal",
+      "status": "VERIFIED_LOCAL",
+      "resolution_rule": "relative_exact_case_uridecoded:literal_relative_path"
+    },
+    {
+      "from": "index.html",
+      "to": "textures/waternormals.jpg",
+      "kind": "source_literal",
+      "status": "VERIFIED_LOCAL",
+      "resolution_rule": "relative_exact_case_uridecoded:literal_relative_path"
+    },
+    {
+      "from": "index.html",
+      "to": "models/Soldier.glb",
+      "kind": "source_literal",
+      "status": "VERIFIED_LOCAL",
+      "resolution_rule": "relative_exact_case_uridecoded:literal_relative_path"
+    },
+    {
+      "from": "index.html",
+      "to": "models/Xbot.glb",
+      "kind": "source_literal",
+      "status": "VERIFIED_LOCAL",
+      "resolution_rule": "relative_exact_case_uridecoded:literal_relative_path"
+    },
+    {
+      "from": "index.html",
+      "to": "models/Michelle.glb",
+      "kind": "source_literal",
+      "status": "VERIFIED_LOCAL",
+      "resolution_rule": "relative_exact_case_uridecoded:literal_relative_path"
+    },
+    {
+      "from": "index.html",
+      "to": "models/ferrari.glb",
+      "kind": "source_literal",
+      "status": "VERIFIED_LOCAL",
+      "resolution_rule": "relative_exact_case_uridecoded:literal_relative_path"
+    },
+    {
+      "from": "index.html",
+      "to": "models/ferrari.glb",
+      "kind": "source_literal",
+      "status": "VERIFIED_LOCAL",
+      "resolution_rule": "relative_exact_case_uridecoded:literal_relative_path"
+    },
+    {
+      "from": "index.html",
+      "to": "libs/meshoptimizer/meshopt_simplifier.js",
+      "kind": "source_literal",
+      "status": "VERIFIED_LOCAL",
+      "resolution_rule": "relative_exact_case_uridecoded:literal_relative_path"
+    },
+    {
+      "from": "index.html",
+      "to": "libs/meshoptimizer/meshopt_simplifier.js",
+      "kind": "source_literal",
+      "status": "VERIFIED_LOCAL",
+      "resolution_rule": "relative_exact_case_uridecoded:literal_relative_path"
+    },
+    {
+      "from": "index.html",
+      "to": "libs/draco/draco_decoder.js",
+      "kind": "source_constructed",
+      "status": "VERIFIED_LOCAL",
+      "resolution_rule": "relative_exact_case_uridecoded:DRACOLoader.setDecoderPath"
+    },
+    {
+      "from": "index.html",
+      "to": "libs/draco/draco_decoder.wasm",
+      "kind": "source_constructed",
+      "status": "VERIFIED_LOCAL",
+      "resolution_rule": "relative_exact_case_uridecoded:DRACOLoader.setDecoderPath"
+    },
+    {
+      "from": "index.html",
+      "to": "libs/draco/draco_wasm_wrapper.js",
+      "kind": "source_constructed",
+      "status": "VERIFIED_LOCAL",
+      "resolution_rule": "relative_exact_case_uridecoded:DRACOLoader.setDecoderPath"
+    },
+    {
+      "from": "css/app.css",
+      "to": "fonts/orbitron-latin-600-normal.woff2",
+      "kind": "source_literal",
+      "status": "VERIFIED_LOCAL",
+      "resolution_rule": "relative_exact_case_uridecoded:css_url"
+    },
+    {
+      "from": "css/app.css",
+      "to": "fonts/orbitron-latin-800-normal.woff2",
+      "kind": "source_literal",
+      "status": "VERIFIED_LOCAL",
+      "resolution_rule": "relative_exact_case_uridecoded:css_url"
+    },
+    {
+      "from": "css/app.css",
+      "to": "fonts/orbitron-latin-900-normal.woff2",
+      "kind": "source_literal",
+      "status": "VERIFIED_LOCAL",
+      "resolution_rule": "relative_exact_case_uridecoded:css_url"
+    },
+    {
+      "from": "css/app.css",
+      "to": "fonts/rajdhani-latin-600-normal.woff2",
+      "kind": "source_literal",
+      "status": "VERIFIED_LOCAL",
+      "resolution_rule": "relative_exact_case_uridecoded:css_url"
+    },
+    {
+      "from": "css/app.css",
+      "to": "fonts/rajdhani-latin-700-normal.woff2",
+      "kind": "source_literal",
+      "status": "VERIFIED_LOCAL",
+      "resolution_rule": "relative_exact_case_uridecoded:css_url"
+    },
+    {
+      "from": "models/Michelle.glb",
+      "to": "models/Michelle.glb#BIN_CHUNK_0",
+      "kind": "gltf_buffer",
+      "status": "EMBEDDED",
+      "resolution_rule": "glb_bin_chunk"
+    },
+    {
+      "from": "models/Michelle.glb",
+      "to": "models/Michelle.glb#IMAGE_BV_6",
+      "kind": "gltf_image",
+      "status": "EMBEDDED",
+      "resolution_rule": "gltf_bufferView_image"
+    },
+    {
+      "from": "models/Michelle.glb",
+      "to": "models/Michelle.glb#IMAGE_BV_7",
+      "kind": "gltf_image",
+      "status": "EMBEDDED",
+      "resolution_rule": "gltf_bufferView_image"
+    },
+    {
+      "from": "models/Michelle.glb",
+      "to": "models/Michelle.glb#IMAGE_BV_8",
+      "kind": "gltf_image",
+      "status": "EMBEDDED",
+      "resolution_rule": "gltf_bufferView_image"
+    },
+    {
+      "from": "models/Michelle.glb",
+      "to": "models/Michelle.glb#IMAGE_BV_9",
+      "kind": "gltf_image",
+      "status": "EMBEDDED",
+      "resolution_rule": "gltf_bufferView_image"
+    },
+    {
+      "from": "models/Michelle.glb",
+      "to": "KHR_materials_specular",
+      "kind": "extension",
+      "status": "EMBEDDED",
+      "resolution_rule": "gltf_extensionsUsed"
+    },
+    {
+      "from": "models/Michelle.glb",
+      "to": "KHR_materials_ior",
+      "kind": "extension",
+      "status": "EMBEDDED",
+      "resolution_rule": "gltf_extensionsUsed"
+    },
+    {
+      "from": "models/Soldier.glb",
+      "to": "models/Soldier.glb#BIN_CHUNK_0",
+      "kind": "gltf_buffer",
+      "status": "EMBEDDED",
+      "resolution_rule": "glb_bin_chunk"
+    },
+    {
+      "from": "models/Soldier.glb",
+      "to": "models/Soldier.glb#IMAGE_BV_652",
+      "kind": "gltf_image",
+      "status": "EMBEDDED",
+      "resolution_rule": "gltf_bufferView_image"
+    },
+    {
+      "from": "models/Soldier.glb",
+      "to": "models/Soldier.glb#IMAGE_BV_653",
+      "kind": "gltf_image",
+      "status": "EMBEDDED",
+      "resolution_rule": "gltf_bufferView_image"
+    },
+    {
+      "from": "models/Xbot.glb",
+      "to": "models/Xbot.glb#BIN_CHUNK_0",
+      "kind": "gltf_buffer",
+      "status": "EMBEDDED",
+      "resolution_rule": "glb_bin_chunk"
+    },
+    {
+      "from": "models/cars/fordgt500cop.glb",
+      "to": "models/cars/fordgt500cop.glb#BIN_CHUNK_0",
+      "kind": "gltf_buffer",
+      "status": "EMBEDDED",
+      "resolution_rule": "glb_bin_chunk"
+    },
+    {
+      "from": "models/cars/fordgt500cop.glb",
+      "to": "models/cars/fordgt500cop.glb#IMAGE_BV_0",
+      "kind": "gltf_image",
+      "status": "EMBEDDED",
+      "resolution_rule": "gltf_bufferView_image"
+    },
+    {
+      "from": "models/cars/fordgt500cop.glb",
+      "to": "models/cars/fordgt500cop.glb#IMAGE_BV_1",
+      "kind": "gltf_image",
+      "status": "EMBEDDED",
+      "resolution_rule": "gltf_bufferView_image"
+    },
+    {
+      "from": "models/cars/fordgt500cop.glb",
+      "to": "models/cars/fordgt500cop.glb#IMAGE_BV_2",
+      "kind": "gltf_image",
+      "status": "EMBEDDED",
+      "resolution_rule": "gltf_bufferView_image"
+    },
+    {
+      "from": "models/cars/fordgt500cop.glb",
+      "to": "models/cars/fordgt500cop.glb#IMAGE_BV_3",
+      "kind": "gltf_image",
+      "status": "EMBEDDED",
+      "resolution_rule": "gltf_bufferView_image"
+    },
+    {
+      "from": "models/cars/fordgt500cop.glb",
+      "to": "models/cars/fordgt500cop.glb#IMAGE_BV_4",
+      "kind": "gltf_image",
+      "status": "EMBEDDED",
+      "resolution_rule": "gltf_bufferView_image"
+    },
+    {
+      "from": "models/cars/fordgt500cop.glb",
+      "to": "models/cars/fordgt500cop.glb#IMAGE_BV_5",
+      "kind": "gltf_image",
+      "status": "EMBEDDED",
+      "resolution_rule": "gltf_bufferView_image"
+    },
+    {
+      "from": "models/cars/fordgt500cop.glb",
+      "to": "models/cars/fordgt500cop.glb#IMAGE_BV_6",
+      "kind": "gltf_image",
+      "status": "EMBEDDED",
+      "resolution_rule": "gltf_bufferView_image"
+    },
+    {
+      "from": "models/cars/fordgt500cop.glb",
+      "to": "models/cars/fordgt500cop.glb#IMAGE_BV_7",
+      "kind": "gltf_image",
+      "status": "EMBEDDED",
+      "resolution_rule": "gltf_bufferView_image"
+    },
+    {
+      "from": "models/cars/fordgt500cop.glb",
+      "to": "models/cars/fordgt500cop.glb#IMAGE_BV_8",
+      "kind": "gltf_image",
+      "status": "EMBEDDED",
+      "resolution_rule": "gltf_bufferView_image"
+    },
+    {
+      "from": "models/cars/fordgt500cop.glb",
+      "to": "models/cars/fordgt500cop.glb#IMAGE_BV_9",
+      "kind": "gltf_image",
+      "status": "EMBEDDED",
+      "resolution_rule": "gltf_bufferView_image"
+    },
+    {
+      "from": "models/cars/fordgt500cop.glb",
+      "to": "models/cars/fordgt500cop.glb#IMAGE_BV_10",
+      "kind": "gltf_image",
+      "status": "EMBEDDED",
+      "resolution_rule": "gltf_bufferView_image"
+    },
+    {
+      "from": "models/cars/fordgt500cop.glb",
+      "to": "models/cars/fordgt500cop.glb#IMAGE_BV_11",
+      "kind": "gltf_image",
+      "status": "EMBEDDED",
+      "resolution_rule": "gltf_bufferView_image"
+    },
+    {
+      "from": "models/cars/fordgt500cop.glb",
+      "to": "models/cars/fordgt500cop.glb#IMAGE_BV_12",
+      "kind": "gltf_image",
+      "status": "EMBEDDED",
+      "resolution_rule": "gltf_bufferView_image"
+    },
+    {
+      "from": "models/cars/fordgt500cop.glb",
+      "to": "models/cars/fordgt500cop.glb#IMAGE_BV_13",
+      "kind": "gltf_image",
+      "status": "EMBEDDED",
+      "resolution_rule": "gltf_bufferView_image"
+    },
+    {
+      "from": "models/cars/fordgt500cop.glb",
+      "to": "models/cars/fordgt500cop.glb#IMAGE_BV_14",
+      "kind": "gltf_image",
+      "status": "EMBEDDED",
+      "resolution_rule": "gltf_bufferView_image"
+    },
+    {
+      "from": "models/cars/fordgt500cop.glb",
+      "to": "models/cars/fordgt500cop.glb#IMAGE_BV_15",
+      "kind": "gltf_image",
+      "status": "EMBEDDED",
+      "resolution_rule": "gltf_bufferView_image"
+    },
+    {
+      "from": "models/cars/fordgt500cop.glb",
+      "to": "models/cars/fordgt500cop.glb#IMAGE_BV_16",
+      "kind": "gltf_image",
+      "status": "EMBEDDED",
+      "resolution_rule": "gltf_bufferView_image"
+    },
+    {
+      "from": "models/cars/fordgt500cop.glb",
+      "to": "models/cars/fordgt500cop.glb#IMAGE_BV_17",
+      "kind": "gltf_image",
+      "status": "EMBEDDED",
+      "resolution_rule": "gltf_bufferView_image"
+    },
+    {
+      "from": "models/cars/fordgt500cop.glb",
+      "to": "models/cars/fordgt500cop.glb#IMAGE_BV_18",
+      "kind": "gltf_image",
+      "status": "EMBEDDED",
+      "resolution_rule": "gltf_bufferView_image"
+    },
+    {
+      "from": "models/cars/fordgt500cop.glb",
+      "to": "models/cars/fordgt500cop.glb#IMAGE_BV_19",
+      "kind": "gltf_image",
+      "status": "EMBEDDED",
+      "resolution_rule": "gltf_bufferView_image"
+    },
+    {
+      "from": "models/cars/fordgt500cop.glb",
+      "to": "models/cars/fordgt500cop.glb#IMAGE_BV_20",
+      "kind": "gltf_image",
+      "status": "EMBEDDED",
+      "resolution_rule": "gltf_bufferView_image"
+    },
+    {
+      "from": "models/cars/fordgt500cop.glb",
+      "to": "models/cars/fordgt500cop.glb#IMAGE_BV_21",
+      "kind": "gltf_image",
+      "status": "EMBEDDED",
+      "resolution_rule": "gltf_bufferView_image"
+    },
+    {
+      "from": "models/cars/fordgt500cop.glb",
+      "to": "models/cars/fordgt500cop.glb#IMAGE_BV_22",
+      "kind": "gltf_image",
+      "status": "EMBEDDED",
+      "resolution_rule": "gltf_bufferView_image"
+    },
+    {
+      "from": "models/cars/fordgt500cop.glb",
+      "to": "models/cars/fordgt500cop.glb#IMAGE_BV_23",
+      "kind": "gltf_image",
+      "status": "EMBEDDED",
+      "resolution_rule": "gltf_bufferView_image"
+    },
+    {
+      "from": "models/cars/fordgt500cop.glb",
+      "to": "models/cars/fordgt500cop.glb#IMAGE_BV_24",
+      "kind": "gltf_image",
+      "status": "EMBEDDED",
+      "resolution_rule": "gltf_bufferView_image"
+    },
+    {
+      "from": "models/cars/fordgt500cop.glb",
+      "to": "models/cars/fordgt500cop.glb#IMAGE_BV_25",
+      "kind": "gltf_image",
+      "status": "EMBEDDED",
+      "resolution_rule": "gltf_bufferView_image"
+    },
+    {
+      "from": "models/cars/fordgt500cop.glb",
+      "to": "EXT_texture_webp",
+      "kind": "extension",
+      "status": "EMBEDDED",
+      "resolution_rule": "gltf_extensionsUsed"
+    },
+    {
+      "from": "models/cars/fordgt500cop.glb",
+      "to": "KHR_materials_specular",
+      "kind": "extension",
+      "status": "EMBEDDED",
+      "resolution_rule": "gltf_extensionsUsed"
+    },
+    {
+      "from": "models/cars/fordgt500cop.glb",
+      "to": "KHR_mesh_quantization",
+      "kind": "extension",
+      "status": "EMBEDDED",
+      "resolution_rule": "gltf_extensionsUsed"
+    },
+    {
+      "from": "models/cars/kenney_traffic.glb",
+      "to": "models/cars/kenney_traffic.glb#BIN_CHUNK_0",
+      "kind": "gltf_buffer",
+      "status": "EMBEDDED",
+      "resolution_rule": "glb_bin_chunk"
+    },
+    {
+      "from": "models/cars/kenney_traffic.glb",
+      "to": "models/cars/kenney_traffic.glb#IMAGE_BV_0",
+      "kind": "gltf_image",
+      "status": "EMBEDDED",
+      "resolution_rule": "gltf_bufferView_image"
+    },
+    {
+      "from": "models/cars/kenney_traffic.glb",
+      "to": "KHR_texture_transform",
+      "kind": "extension",
+      "status": "EMBEDDED",
+      "resolution_rule": "gltf_extensionsUsed"
+    },
+    {
+      "from": "models/cars/lexuslc500.glb",
+      "to": "models/cars/lexuslc500.glb#BIN_CHUNK_0",
+      "kind": "gltf_buffer",
+      "status": "EMBEDDED",
+      "resolution_rule": "glb_bin_chunk"
+    },
+    {
+      "from": "models/cars/lexuslc500.glb",
+      "to": "models/cars/lexuslc500.glb#IMAGE_BV_0",
+      "kind": "gltf_image",
+      "status": "EMBEDDED",
+      "resolution_rule": "gltf_bufferView_image"
+    },
+    {
+      "from": "models/cars/lexuslc500.glb",
+      "to": "models/cars/lexuslc500.glb#IMAGE_BV_1",
+      "kind": "gltf_image",
+      "status": "EMBEDDED",
+      "resolution_rule": "gltf_bufferView_image"
+    },
+    {
+      "from": "models/cars/lexuslc500.glb",
+      "to": "models/cars/lexuslc500.glb#IMAGE_BV_2",
+      "kind": "gltf_image",
+      "status": "EMBEDDED",
+      "resolution_rule": "gltf_bufferView_image"
+    },
+    {
+      "from": "models/cars/lexuslc500.glb",
+      "to": "models/cars/lexuslc500.glb#IMAGE_BV_3",
+      "kind": "gltf_image",
+      "status": "EMBEDDED",
+      "resolution_rule": "gltf_bufferView_image"
+    },
+    {
+      "from": "models/cars/lexuslc500.glb",
+      "to": "models/cars/lexuslc500.glb#IMAGE_BV_4",
+      "kind": "gltf_image",
+      "status": "EMBEDDED",
+      "resolution_rule": "gltf_bufferView_image"
+    },
+    {
+      "from": "models/cars/lexuslc500.glb",
+      "to": "models/cars/lexuslc500.glb#IMAGE_BV_5",
+      "kind": "gltf_image",
+      "status": "EMBEDDED",
+      "resolution_rule": "gltf_bufferView_image"
+    },
+    {
+      "from": "models/cars/lexuslc500.glb",
+      "to": "models/cars/lexuslc500.glb#IMAGE_BV_6",
+      "kind": "gltf_image",
+      "status": "EMBEDDED",
+      "resolution_rule": "gltf_bufferView_image"
+    },
+    {
+      "from": "models/cars/lexuslc500.glb",
+      "to": "models/cars/lexuslc500.glb#IMAGE_BV_7",
+      "kind": "gltf_image",
+      "status": "EMBEDDED",
+      "resolution_rule": "gltf_bufferView_image"
+    },
+    {
+      "from": "models/cars/lexuslc500.glb",
+      "to": "models/cars/lexuslc500.glb#IMAGE_BV_8",
+      "kind": "gltf_image",
+      "status": "EMBEDDED",
+      "resolution_rule": "gltf_bufferView_image"
+    },
+    {
+      "from": "models/cars/lexuslc500.glb",
+      "to": "models/cars/lexuslc500.glb#IMAGE_BV_9",
+      "kind": "gltf_image",
+      "status": "EMBEDDED",
+      "resolution_rule": "gltf_bufferView_image"
+    },
+    {
+      "from": "models/cars/lexuslc500.glb",
+      "to": "models/cars/lexuslc500.glb#IMAGE_BV_10",
+      "kind": "gltf_image",
+      "status": "EMBEDDED",
+      "resolution_rule": "gltf_bufferView_image"
+    },
+    {
+      "from": "models/cars/lexuslc500.glb",
+      "to": "models/cars/lexuslc500.glb#IMAGE_BV_11",
+      "kind": "gltf_image",
+      "status": "EMBEDDED",
+      "resolution_rule": "gltf_bufferView_image"
+    },
+    {
+      "from": "models/cars/lexuslc500.glb",
+      "to": "models/cars/lexuslc500.glb#IMAGE_BV_12",
+      "kind": "gltf_image",
+      "status": "EMBEDDED",
+      "resolution_rule": "gltf_bufferView_image"
+    },
+    {
+      "from": "models/cars/lexuslc500.glb",
+      "to": "models/cars/lexuslc500.glb#IMAGE_BV_13",
+      "kind": "gltf_image",
+      "status": "EMBEDDED",
+      "resolution_rule": "gltf_bufferView_image"
+    },
+    {
+      "from": "models/cars/lexuslc500.glb",
+      "to": "models/cars/lexuslc500.glb#IMAGE_BV_14",
+      "kind": "gltf_image",
+      "status": "EMBEDDED",
+      "resolution_rule": "gltf_bufferView_image"
+    },
+    {
+      "from": "models/cars/lexuslc500.glb",
+      "to": "models/cars/lexuslc500.glb#IMAGE_BV_15",
+      "kind": "gltf_image",
+      "status": "EMBEDDED",
+      "resolution_rule": "gltf_bufferView_image"
+    },
+    {
+      "from": "models/cars/lexuslc500.glb",
+      "to": "models/cars/lexuslc500.glb#IMAGE_BV_16",
+      "kind": "gltf_image",
+      "status": "EMBEDDED",
+      "resolution_rule": "gltf_bufferView_image"
+    },
+    {
+      "from": "models/cars/lexuslc500.glb",
+      "to": "models/cars/lexuslc500.glb#IMAGE_BV_17",
+      "kind": "gltf_image",
+      "status": "EMBEDDED",
+      "resolution_rule": "gltf_bufferView_image"
+    },
+    {
+      "from": "models/cars/lexuslc500.glb",
+      "to": "models/cars/lexuslc500.glb#IMAGE_BV_18",
+      "kind": "gltf_image",
+      "status": "EMBEDDED",
+      "resolution_rule": "gltf_bufferView_image"
+    },
+    {
+      "from": "models/cars/lexuslc500.glb",
+      "to": "models/cars/lexuslc500.glb#IMAGE_BV_19",
+      "kind": "gltf_image",
+      "status": "EMBEDDED",
+      "resolution_rule": "gltf_bufferView_image"
+    },
+    {
+      "from": "models/cars/lexuslc500.glb",
+      "to": "models/cars/lexuslc500.glb#IMAGE_BV_20",
+      "kind": "gltf_image",
+      "status": "EMBEDDED",
+      "resolution_rule": "gltf_bufferView_image"
+    },
+    {
+      "from": "models/cars/lexuslc500.glb",
+      "to": "models/cars/lexuslc500.glb#IMAGE_BV_21",
+      "kind": "gltf_image",
+      "status": "EMBEDDED",
+      "resolution_rule": "gltf_bufferView_image"
+    },
+    {
+      "from": "models/cars/lexuslc500.glb",
+      "to": "models/cars/lexuslc500.glb#IMAGE_BV_22",
+      "kind": "gltf_image",
+      "status": "EMBEDDED",
+      "resolution_rule": "gltf_bufferView_image"
+    },
+    {
+      "from": "models/cars/lexuslc500.glb",
+      "to": "models/cars/lexuslc500.glb#IMAGE_BV_23",
+      "kind": "gltf_image",
+      "status": "EMBEDDED",
+      "resolution_rule": "gltf_bufferView_image"
+    },
+    {
+      "from": "models/cars/lexuslc500.glb",
+      "to": "models/cars/lexuslc500.glb#IMAGE_BV_24",
+      "kind": "gltf_image",
+      "status": "EMBEDDED",
+      "resolution_rule": "gltf_bufferView_image"
+    },
+    {
+      "from": "models/cars/lexuslc500.glb",
+      "to": "models/cars/lexuslc500.glb#IMAGE_BV_25",
+      "kind": "gltf_image",
+      "status": "EMBEDDED",
+      "resolution_rule": "gltf_bufferView_image"
+    },
+    {
+      "from": "models/cars/lexuslc500.glb",
+      "to": "models/cars/lexuslc500.glb#IMAGE_BV_26",
+      "kind": "gltf_image",
+      "status": "EMBEDDED",
+      "resolution_rule": "gltf_bufferView_image"
+    },
+    {
+      "from": "models/cars/lexuslc500.glb",
+      "to": "models/cars/lexuslc500.glb#IMAGE_BV_27",
+      "kind": "gltf_image",
+      "status": "EMBEDDED",
+      "resolution_rule": "gltf_bufferView_image"
+    },
+    {
+      "from": "models/cars/lexuslc500.glb",
+      "to": "EXT_texture_webp",
+      "kind": "extension",
+      "status": "EMBEDDED",
+      "resolution_rule": "gltf_extensionsUsed"
+    },
+    {
+      "from": "models/cars/lexuslc500.glb",
+      "to": "KHR_materials_specular",
+      "kind": "extension",
+      "status": "EMBEDDED",
+      "resolution_rule": "gltf_extensionsUsed"
+    },
+    {
+      "from": "models/cars/lexuslc500.glb",
+      "to": "KHR_mesh_quantization",
+      "kind": "extension",
+      "status": "EMBEDDED",
+      "resolution_rule": "gltf_extensionsUsed"
+    },
+    {
+      "from": "models/cars/porsche911.glb",
+      "to": "models/cars/porsche911.glb#BIN_CHUNK_0",
+      "kind": "gltf_buffer",
+      "status": "EMBEDDED",
+      "resolution_rule": "glb_bin_chunk"
+    },
+    {
+      "from": "models/cars/porsche911.glb",
+      "to": "models/cars/porsche911.glb#IMAGE_BV_0",
+      "kind": "gltf_image",
+      "status": "EMBEDDED",
+      "resolution_rule": "gltf_bufferView_image"
+    },
+    {
+      "from": "models/cars/porsche911.glb",
+      "to": "models/cars/porsche911.glb#IMAGE_BV_1",
+      "kind": "gltf_image",
+      "status": "EMBEDDED",
+      "resolution_rule": "gltf_bufferView_image"
+    },
+    {
+      "from": "models/cars/porsche911.glb",
+      "to": "models/cars/porsche911.glb#IMAGE_BV_2",
+      "kind": "gltf_image",
+      "status": "EMBEDDED",
+      "resolution_rule": "gltf_bufferView_image"
+    },
+    {
+      "from": "models/cars/porsche911.glb",
+      "to": "models/cars/porsche911.glb#IMAGE_BV_3",
+      "kind": "gltf_image",
+      "status": "EMBEDDED",
+      "resolution_rule": "gltf_bufferView_image"
+    },
+    {
+      "from": "models/cars/porsche911.glb",
+      "to": "models/cars/porsche911.glb#IMAGE_BV_4",
+      "kind": "gltf_image",
+      "status": "EMBEDDED",
+      "resolution_rule": "gltf_bufferView_image"
+    },
+    {
+      "from": "models/cars/porsche911.glb",
+      "to": "models/cars/porsche911.glb#IMAGE_BV_5",
+      "kind": "gltf_image",
+      "status": "EMBEDDED",
+      "resolution_rule": "gltf_bufferView_image"
+    },
+    {
+      "from": "models/cars/porsche911.glb",
+      "to": "EXT_texture_webp",
+      "kind": "extension",
+      "status": "EMBEDDED",
+      "resolution_rule": "gltf_extensionsUsed"
+    },
+    {
+      "from": "models/cars/porsche911.glb",
+      "to": "KHR_mesh_quantization",
+      "kind": "extension",
+      "status": "EMBEDDED",
+      "resolution_rule": "gltf_extensionsUsed"
+    },
+    {
+      "from": "models/ferrari.glb",
+      "to": "models/ferrari.glb#BIN_CHUNK_0",
+      "kind": "gltf_buffer",
+      "status": "EMBEDDED",
+      "resolution_rule": "glb_bin_chunk"
+    },
+    {
+      "from": "models/ferrari.glb",
+      "to": "KHR_draco_mesh_compression",
+      "kind": "extension",
+      "status": "EMBEDDED",
+      "resolution_rule": "gltf_extensionsUsed"
+    },
+    {
+      "from": "models/polyhaven/Models/gltf/1k/barrel_03/barrel_03_1k.gltf",
+      "to": "models/polyhaven/Models/gltf/4k/barrel_03/barrel_03.bin",
+      "kind": "gltf_buffer",
+      "status": "VERIFIED_LOCAL",
+      "resolution_rule": "PH_MODELS_remap"
+    },
+    {
+      "from": "models/polyhaven/Models/gltf/1k/barrel_03/barrel_03_1k.gltf",
+      "to": "models/polyhaven/Models/jpg/1k/barrel_03/barrel_03_nor_gl_1k.jpg",
+      "kind": "gltf_image",
+      "status": "VERIFIED_LOCAL",
+      "resolution_rule": "PH_MODELS_remap"
+    },
+    {
+      "from": "models/polyhaven/Models/gltf/1k/barrel_03/barrel_03_1k.gltf",
+      "to": "models/polyhaven/Models/jpg/1k/barrel_03/barrel_03_diff_1k.jpg",
+      "kind": "gltf_image",
+      "status": "VERIFIED_LOCAL",
+      "resolution_rule": "PH_MODELS_remap"
+    },
+    {
+      "from": "models/polyhaven/Models/gltf/1k/barrel_03/barrel_03_1k.gltf",
+      "to": "models/polyhaven/Models/jpg/1k/barrel_03/barrel_03_arm_1k.jpg",
+      "kind": "gltf_image",
+      "status": "VERIFIED_LOCAL",
+      "resolution_rule": "PH_MODELS_remap"
+    },
+    {
+      "from": "models/polyhaven/Models/gltf/1k/covered_car/covered_car_1k.gltf",
+      "to": "models/polyhaven/Models/gltf/8k/covered_car/covered_car.bin",
+      "kind": "gltf_buffer",
+      "status": "VERIFIED_LOCAL",
+      "resolution_rule": "PH_MODELS_remap"
+    },
+    {
+      "from": "models/polyhaven/Models/gltf/1k/covered_car/covered_car_1k.gltf",
+      "to": "models/polyhaven/Models/jpg/1k/covered_car/covered_car_nor_gl_1k.jpg",
+      "kind": "gltf_image",
+      "status": "VERIFIED_LOCAL",
+      "resolution_rule": "PH_MODELS_remap"
+    },
+    {
+      "from": "models/polyhaven/Models/gltf/1k/covered_car/covered_car_1k.gltf",
+      "to": "models/polyhaven/Models/jpg/1k/covered_car/covered_car_diff_1k.jpg",
+      "kind": "gltf_image",
+      "status": "VERIFIED_LOCAL",
+      "resolution_rule": "PH_MODELS_remap"
+    },
+    {
+      "from": "models/polyhaven/Models/gltf/1k/covered_car/covered_car_1k.gltf",
+      "to": "models/polyhaven/Models/jpg/1k/covered_car/covered_car_arm_1k.jpg",
+      "kind": "gltf_image",
+      "status": "VERIFIED_LOCAL",
+      "resolution_rule": "PH_MODELS_remap"
+    },
+    {
+      "from": "models/polyhaven/Models/gltf/1k/covered_car/covered_car_1k.gltf",
+      "to": "KHR_materials_specular",
+      "kind": "extension",
+      "status": "EMBEDDED",
+      "resolution_rule": "gltf_extensionsUsed"
+    },
+    {
+      "from": "models/polyhaven/Models/gltf/1k/covered_car/covered_car_1k.gltf",
+      "to": "KHR_materials_ior",
+      "kind": "extension",
+      "status": "EMBEDDED",
+      "resolution_rule": "gltf_extensionsUsed"
+    },
+    {
+      "from": "models/polyhaven/Models/gltf/1k/modular_urban_apartments_facade/modular_urban_apartments_facade_1k.gltf",
+      "to": "models/polyhaven/Models/gltf/8k/modular_urban_apartments_facade/modular_urban_apartments_facade.bin",
+      "kind": "gltf_buffer",
+      "status": "VERIFIED_LOCAL",
+      "resolution_rule": "PH_MODELS_remap"
+    },
+    {
+      "from": "models/polyhaven/Models/gltf/1k/modular_urban_apartments_facade/modular_urban_apartments_facade_1k.gltf",
+      "to": "models/polyhaven/Models/jpg/1k/modular_urban_apartments_facade/modular_urban_apartments_facade_objects_nor_gl_1k.jpg",
+      "kind": "gltf_image",
+      "status": "VERIFIED_LOCAL",
+      "resolution_rule": "PH_MODELS_remap"
+    },
+    {
+      "from": "models/polyhaven/Models/gltf/1k/modular_urban_apartments_facade/modular_urban_apartments_facade_1k.gltf",
+      "to": "models/polyhaven/Models/jpg/1k/modular_urban_apartments_facade/modular_urban_apartments_facade_objects_diff_1k.jpg",
+      "kind": "gltf_image",
+      "status": "VERIFIED_LOCAL",
+      "resolution_rule": "PH_MODELS_remap"
+    },
+    {
+      "from": "models/polyhaven/Models/gltf/1k/modular_urban_apartments_facade/modular_urban_apartments_facade_1k.gltf",
+      "to": "models/polyhaven/Models/jpg/1k/modular_urban_apartments_facade/modular_urban_apartments_facade_objects_arm_1k.jpg",
+      "kind": "gltf_image",
+      "status": "VERIFIED_LOCAL",
+      "resolution_rule": "PH_MODELS_remap"
+    },
+    {
+      "from": "models/polyhaven/Models/gltf/1k/modular_urban_apartments_facade/modular_urban_apartments_facade_1k.gltf",
+      "to": "models/polyhaven/Models/jpg/1k/modular_urban_apartments_facade/modular_urban_apartments_facade_trim_01_nor_gl_1k.jpg",
+      "kind": "gltf_image",
+      "status": "VERIFIED_LOCAL",
+      "resolution_rule": "PH_MODELS_remap"
+    },
+    {
+      "from": "models/polyhaven/Models/gltf/1k/modular_urban_apartments_facade/modular_urban_apartments_facade_1k.gltf",
+      "to": "models/polyhaven/Models/jpg/1k/modular_urban_apartments_facade/modular_urban_apartments_facade_trim_01_diff_1k.jpg",
+      "kind": "gltf_image",
+      "status": "VERIFIED_LOCAL",
+      "resolution_rule": "PH_MODELS_remap"
+    },
+    {
+      "from": "models/polyhaven/Models/gltf/1k/modular_urban_apartments_facade/modular_urban_apartments_facade_1k.gltf",
+      "to": "models/polyhaven/Models/jpg/1k/modular_urban_apartments_facade/modular_urban_apartments_facade_trim_01_arm_1k.jpg",
+      "kind": "gltf_image",
+      "status": "VERIFIED_LOCAL",
+      "resolution_rule": "PH_MODELS_remap"
+    },
+    {
+      "from": "models/polyhaven/Models/gltf/1k/modular_urban_apartments_facade/modular_urban_apartments_facade_1k.gltf",
+      "to": "models/polyhaven/Models/jpg/1k/modular_urban_apartments_facade/modular_urban_apartments_facade_trim_02_nor_gl_1k.jpg",
+      "kind": "gltf_image",
+      "status": "VERIFIED_LOCAL",
+      "resolution_rule": "PH_MODELS_remap"
+    },
+    {
+      "from": "models/polyhaven/Models/gltf/1k/modular_urban_apartments_facade/modular_urban_apartments_facade_1k.gltf",
+      "to": "models/polyhaven/Models/jpg/1k/modular_urban_apartments_facade/modular_urban_apartments_facade_trim_02_diff_1k.jpg",
+      "kind": "gltf_image",
+      "status": "VERIFIED_LOCAL",
+      "resolution_rule": "PH_MODELS_remap"
+    },
+    {
+      "from": "models/polyhaven/Models/gltf/1k/modular_urban_apartments_facade/modular_urban_apartments_facade_1k.gltf",
+      "to": "models/polyhaven/Models/jpg/1k/modular_urban_apartments_facade/modular_urban_apartments_facade_trim_02_arm_1k.jpg",
+      "kind": "gltf_image",
+      "status": "VERIFIED_LOCAL",
+      "resolution_rule": "PH_MODELS_remap"
+    },
+    {
+      "from": "models/polyhaven/Models/gltf/1k/modular_urban_apartments_facade/modular_urban_apartments_facade_1k.gltf",
+      "to": "models/polyhaven/Models/jpg/1k/modular_urban_apartments_facade/modular_urban_apartments_facade_plaster_nor_gl_1k.jpg",
+      "kind": "gltf_image",
+      "status": "VERIFIED_LOCAL",
+      "resolution_rule": "PH_MODELS_remap"
+    },
+    {
+      "from": "models/polyhaven/Models/gltf/1k/modular_urban_apartments_facade/modular_urban_apartments_facade_1k.gltf",
+      "to": "models/polyhaven/Models/jpg/1k/modular_urban_apartments_facade/modular_urban_apartments_facade_plaster_diff_1k.jpg",
+      "kind": "gltf_image",
+      "status": "VERIFIED_LOCAL",
+      "resolution_rule": "PH_MODELS_remap"
+    },
+    {
+      "from": "models/polyhaven/Models/gltf/1k/modular_urban_apartments_facade/modular_urban_apartments_facade_1k.gltf",
+      "to": "models/polyhaven/Models/jpg/1k/modular_urban_apartments_facade/modular_urban_apartments_facade_plaster_arm_1k.jpg",
+      "kind": "gltf_image",
+      "status": "VERIFIED_LOCAL",
+      "resolution_rule": "PH_MODELS_remap"
+    },
+    {
+      "from": "models/polyhaven/Models/gltf/1k/painted_wooden_bench/painted_wooden_bench_1k.gltf",
+      "to": "models/polyhaven/Models/gltf/4k/painted_wooden_bench/painted_wooden_bench.bin",
+      "kind": "gltf_buffer",
+      "status": "VERIFIED_LOCAL",
+      "resolution_rule": "PH_MODELS_remap"
+    },
+    {
+      "from": "models/polyhaven/Models/gltf/1k/painted_wooden_bench/painted_wooden_bench_1k.gltf",
+      "to": "models/polyhaven/Models/jpg/1k/painted_wooden_bench/painted_wooden_bench_nor_gl_1k.jpg",
+      "kind": "gltf_image",
+      "status": "VERIFIED_LOCAL",
+      "resolution_rule": "PH_MODELS_remap"
+    },
+    {
+      "from": "models/polyhaven/Models/gltf/1k/painted_wooden_bench/painted_wooden_bench_1k.gltf",
+      "to": "models/polyhaven/Models/jpg/1k/painted_wooden_bench/painted_wooden_bench_diff_1k.jpg",
+      "kind": "gltf_image",
+      "status": "VERIFIED_LOCAL",
+      "resolution_rule": "PH_MODELS_remap"
+    },
+    {
+      "from": "models/polyhaven/Models/gltf/1k/painted_wooden_bench/painted_wooden_bench_1k.gltf",
+      "to": "models/polyhaven/Models/jpg/1k/painted_wooden_bench/painted_wooden_bench_arm_1k.jpg",
+      "kind": "gltf_image",
+      "status": "VERIFIED_LOCAL",
+      "resolution_rule": "PH_MODELS_remap"
+    },
+    {
+      "from": "models/polyhaven/Models/gltf/1k/street_lamp_01/street_lamp_01_1k.gltf",
+      "to": "models/polyhaven/Models/gltf/8k/street_lamp_01/street_lamp_01.bin",
+      "kind": "gltf_buffer",
+      "status": "VERIFIED_LOCAL",
+      "resolution_rule": "PH_MODELS_remap"
+    },
+    {
+      "from": "models/polyhaven/Models/gltf/1k/street_lamp_01/street_lamp_01_1k.gltf",
+      "to": "models/polyhaven/Models/jpg/1k/street_lamp_01/street_lamp_01_nor_gl_1k.jpg",
+      "kind": "gltf_image",
+      "status": "VERIFIED_LOCAL",
+      "resolution_rule": "PH_MODELS_remap"
+    },
+    {
+      "from": "models/polyhaven/Models/gltf/1k/street_lamp_01/street_lamp_01_1k.gltf",
+      "to": "models/polyhaven/Models/jpg/1k/street_lamp_01/street_lamp_01_diff_1k.jpg",
+      "kind": "gltf_image",
+      "status": "VERIFIED_LOCAL",
+      "resolution_rule": "PH_MODELS_remap"
+    },
+    {
+      "from": "models/polyhaven/Models/gltf/1k/street_lamp_01/street_lamp_01_1k.gltf",
+      "to": "models/polyhaven/Models/jpg/1k/street_lamp_01/street_lamp_01_arm_1k.jpg",
+      "kind": "gltf_image",
+      "status": "VERIFIED_LOCAL",
+      "resolution_rule": "PH_MODELS_remap"
+    },
+    {
+      "from": "models/polyhaven/Models/gltf/1k/street_lamp_01/street_lamp_01_1k.gltf",
+      "to": "models/polyhaven/Models/jpg/1k/street_lamp_01/street_lamp_01_diff_1k.jpg",
+      "kind": "gltf_image",
+      "status": "VERIFIED_LOCAL",
+      "resolution_rule": "PH_MODELS_remap"
+    },
+    {
+      "from": "models/polyhaven/Models/gltf/1k/water_manhole_cover/water_manhole_cover_1k.gltf",
+      "to": "models/polyhaven/Models/gltf/4k/water_manhole_cover/water_manhole_cover.bin",
+      "kind": "gltf_buffer",
+      "status": "VERIFIED_LOCAL",
+      "resolution_rule": "PH_MODELS_remap"
+    },
+    {
+      "from": "models/polyhaven/Models/gltf/1k/water_manhole_cover/water_manhole_cover_1k.gltf",
+      "to": "models/polyhaven/Models/jpg/1k/water_manhole_cover/water_manhole_cover_nor_gl_1k.jpg",
+      "kind": "gltf_image",
+      "status": "VERIFIED_LOCAL",
+      "resolution_rule": "PH_MODELS_remap"
+    },
+    {
+      "from": "models/polyhaven/Models/gltf/1k/water_manhole_cover/water_manhole_cover_1k.gltf",
+      "to": "models/polyhaven/Models/jpg/1k/water_manhole_cover/water_manhole_cover_diff_1k.jpg",
+      "kind": "gltf_image",
+      "status": "VERIFIED_LOCAL",
+      "resolution_rule": "PH_MODELS_remap"
+    },
+    {
+      "from": "models/polyhaven/Models/gltf/1k/water_manhole_cover/water_manhole_cover_1k.gltf",
+      "to": "models/polyhaven/Models/jpg/1k/water_manhole_cover/water_manhole_cover_arm_1k.jpg",
+      "kind": "gltf_image",
+      "status": "VERIFIED_LOCAL",
+      "resolution_rule": "PH_MODELS_remap"
+    }
+  ]
+}

@@ -1,0 +1,520 @@
+{
+  "schema_version": "we04a2-source-ledger-1.1",
+  "execution_sha": "2549a5066fee52f8ed8a00b75237844fca501511",
+  "a1_road_reconciliation": {
+    "a1_roads": 45,
+    "a1_length_xz_mm": 34158515,
+    "a2_roads_all_33_loads": 45,
+    "match": true
+  },
+  "families": [
+    {
+      "key": "ROADS",
+      "source_locators": [
+        "index.html:2761-3589",
+        "specs/we04/a1/stage1/road_inventory.json"
+      ],
+      "count_method": "45 physical parent roads from ROAD_NET reconciled to A1",
+      "expected_count_rule": "45 across all presets",
+      "captured": true,
+      "aliases": [
+        "ROAD_NET.routes (AI paths, excluded)"
+      ],
+      "exclusions": [
+        "ROAD_NET.routes"
+      ],
+      "gaps": [
+        "Reconciled to A1 in-repo road_inventory.json; A1 raw archives external (A2-C11)"
+      ],
+      "l_candidate_rule": "L1",
+      "counts_by_preset": {
+        "PHONE_LOW": 45,
+        "PHONE_MED": 45,
+        "TABLET_LOW": 45,
+        "TABLET_MED": 45,
+        "TABLET_HIGH": 45,
+        "DESKTOP_MED": 45,
+        "DESKTOP_HIGH": 45,
+        "DESKTOP_ULTRA": 45,
+        "IGPU_LOW": 45,
+        "IGPU_MED": 45,
+        "IGPU_HIGH": 45
+      }
+    },
+    {
+      "key": "TERRAIN",
+      "source_locators": [
+        "index.html:2767,3047,3059-3138,3631-3683"
+      ],
+      "count_method": "ROAD_NET.terrainRegions + Trimesh bodies",
+      "expected_count_rule": "2 terrainRegions (hill, suburb) + flat y=0",
+      "captured": true,
+      "aliases": [],
+      "exclusions": [],
+      "gaps": [
+        "Grid step differs (DESKTOP suburb 8m vs non-DESKTOP 10m)"
+      ],
+      "l_candidate_rule": "L1",
+      "counts_by_preset": {
+        "PHONE_LOW": 2,
+        "PHONE_MED": 2,
+        "TABLET_LOW": 2,
+        "TABLET_MED": 2,
+        "TABLET_HIGH": 2,
+        "DESKTOP_MED": 2,
+        "DESKTOP_HIGH": 2,
+        "DESKTOP_ULTRA": 2,
+        "IGPU_LOW": 2,
+        "IGPU_MED": 2,
+        "IGPU_HIGH": 2
+      }
+    },
+    {
+      "key": "CITY_ORIGINAL",
+      "source_locators": [
+        "index.html:2219,6451-6460"
+      ],
+      "count_method": "WORLD.buildings[0..origN-1] paired 1:1 with non-infill WORLD.roofs",
+      "expected_count_rule": "64 (non-DESKTOP) / 150 (DESKTOP)",
+      "captured": true,
+      "aliases": [
+        "WORLD.roofs[0..origN-1] (companion visual footprint + height, not extra building)"
+      ],
+      "exclusions": [
+        "WORLD.roofs counted as alias only"
+      ],
+      "gaps": [
+        "WORLD.buildings AABB has +1.0m padding; collider box has +0.7m padding"
+      ],
+      "l_candidate_rule": "L1",
+      "counts_by_preset": {
+        "PHONE_LOW": 64,
+        "PHONE_MED": 64,
+        "TABLET_LOW": 64,
+        "TABLET_MED": 64,
+        "TABLET_HIGH": 64,
+        "DESKTOP_MED": 150,
+        "DESKTOP_HIGH": 150,
+        "DESKTOP_ULTRA": 150,
+        "IGPU_LOW": 64,
+        "IGPU_MED": 64,
+        "IGPU_HIGH": 64
+      }
+    },
+    {
+      "key": "CITY_INFILL",
+      "source_locators": [
+        "index.html:4675-4734,5100-5125"
+      ],
+      "count_method": "WORLD.cityInfill parcels (each pushed to WORLD.buildings & WORLD.roofs)",
+      "expected_count_rule": "776 (non-DESKTOP) / 554 (DESKTOP)",
+      "captured": true,
+      "aliases": [
+        "WORLD.buildings[origN..]",
+        "WORLD.roofs[origN..]"
+      ],
+      "exclusions": [
+        "cityInfillMeshes (render-only)"
+      ],
+      "gaps": [
+        "Compound physics bodies (up to 16 shapes/body) via coverageColliders"
+      ],
+      "l_candidate_rule": "L1",
+      "counts_by_preset": {
+        "PHONE_LOW": 776,
+        "PHONE_MED": 776,
+        "TABLET_LOW": 776,
+        "TABLET_MED": 776,
+        "TABLET_HIGH": 776,
+        "DESKTOP_MED": 554,
+        "DESKTOP_HIGH": 554,
+        "DESKTOP_ULTRA": 554,
+        "IGPU_LOW": 776,
+        "IGPU_MED": 776,
+        "IGPU_HIGH": 776
+      }
+    },
+    {
+      "key": "SUBURB_HOUSES",
+      "source_locators": [
+        "index.html:5589-5830"
+      ],
+      "count_method": "WORLD.suburbHouses parcel array",
+      "expected_count_rule": "210 (non-DESKTOP) / 390 (DESKTOP) vs D-019 cap",
+      "captured": true,
+      "aliases": [
+        "WORLD.suburbMeshes (render)",
+        "WORLD.suburbVerge (render)"
+      ],
+      "exclusions": [
+        "suburbBodies counted in STATIC_COLLISION"
+      ],
+      "gaps": [
+        "Height not directly exposed on suburbHouses parcel struct (height_m=null)"
+      ],
+      "l_candidate_rule": "L1/L2",
+      "counts_by_preset": {
+        "PHONE_LOW": 210,
+        "PHONE_MED": 210,
+        "TABLET_LOW": 210,
+        "TABLET_MED": 210,
+        "TABLET_HIGH": 210,
+        "DESKTOP_MED": 390,
+        "DESKTOP_HIGH": 390,
+        "DESKTOP_ULTRA": 390,
+        "IGPU_LOW": 210,
+        "IGPU_MED": 210,
+        "IGPU_HIGH": 210
+      }
+    },
+    {
+      "key": "SITE_A",
+      "source_locators": [
+        "index.html:2240,11200-11260",
+        "tools/fixtures/we01/e_formal/map_geometry.json:site_a"
+      ],
+      "count_method": "WORLD.showcaseSiteA (buildingA, buildingB inside SITEA_PROTECT)",
+      "expected_count_rule": "2 protected buildings when showcaseSiteA present",
+      "captured": true,
+      "aliases": [
+        "SITEA_PROTECT"
+      ],
+      "exclusions": [],
+      "gaps": [
+        "Exact building heights live in builder closure, not exposed on showcaseSiteA"
+      ],
+      "l_candidate_rule": "L1",
+      "counts_by_preset": {
+        "PHONE_LOW": 2,
+        "PHONE_MED": 2,
+        "TABLET_LOW": 2,
+        "TABLET_MED": 2,
+        "TABLET_HIGH": 2,
+        "DESKTOP_MED": 2,
+        "DESKTOP_HIGH": 2,
+        "DESKTOP_ULTRA": 2,
+        "IGPU_LOW": 2,
+        "IGPU_MED": 2,
+        "IGPU_HIGH": 2
+      }
+    },
+    {
+      "key": "LANDMARKS",
+      "source_locators": [
+        "index.html:2225-2232,6829-6920"
+      ],
+      "count_method": "WORLD.ferrisWheel/dropGondola/carousel/radarDish + animated coasterCars/yachts",
+      "expected_count_rule": "4 static landmarks + animated parts",
+      "captured": true,
+      "aliases": [],
+      "exclusions": [
+        "coasterCars/yachts counted as DYNAMIC"
+      ],
+      "gaps": [
+        "Footprint polygons not exposed on scene meshes"
+      ],
+      "l_candidate_rule": "L1/DYNAMIC",
+      "counts_by_preset": {
+        "PHONE_LOW": 4,
+        "PHONE_MED": 4,
+        "TABLET_LOW": 4,
+        "TABLET_MED": 4,
+        "TABLET_HIGH": 4,
+        "DESKTOP_MED": 4,
+        "DESKTOP_HIGH": 4,
+        "DESKTOP_ULTRA": 4,
+        "IGPU_LOW": 4,
+        "IGPU_MED": 4,
+        "IGPU_HIGH": 4
+      }
+    },
+    {
+      "key": "PARKS",
+      "source_locators": [
+        "index.html:2239,4752-4830,7119"
+      ],
+      "count_method": "WORLD.coveragePark, WORLD.midtownCrosswalks",
+      "expected_count_rule": "2 merged visual meshes",
+      "captured": true,
+      "aliases": [],
+      "exclusions": [],
+      "gaps": [
+        "Single merged InstancedMesh; no per-park parcel IDs"
+      ],
+      "l_candidate_rule": "L3",
+      "counts_by_preset": {
+        "PHONE_LOW": 2,
+        "PHONE_MED": 2,
+        "TABLET_LOW": 2,
+        "TABLET_MED": 2,
+        "TABLET_HIGH": 2,
+        "DESKTOP_MED": 2,
+        "DESKTOP_HIGH": 2,
+        "DESKTOP_ULTRA": 2,
+        "IGPU_LOW": 2,
+        "IGPU_MED": 2,
+        "IGPU_HIGH": 2
+      }
+    },
+    {
+      "key": "TREES",
+      "source_locators": [
+        "index.html:5359-5525"
+      ],
+      "count_method": "TREES.list paired with TREE_COLLIDERS.entries",
+      "expected_count_rule": "All TREES.list entries with pooled collider definition",
+      "captured": true,
+      "aliases": [],
+      "exclusions": [],
+      "gaps": [
+        "Active residency in physicsWorld depends on proximity to player/traffic; absent active body != absent definition"
+      ],
+      "l_candidate_rule": "L2 (def present) / L4",
+      "counts_by_preset": {
+        "PHONE_LOW": 693,
+        "PHONE_MED": 693,
+        "TABLET_LOW": 693,
+        "TABLET_MED": 693,
+        "TABLET_HIGH": 693,
+        "DESKTOP_MED": 1216,
+        "DESKTOP_HIGH": 1216,
+        "DESKTOP_ULTRA": 1216,
+        "IGPU_LOW": 693,
+        "IGPU_MED": 693,
+        "IGPU_HIGH": 693
+      }
+    },
+    {
+      "key": "STREET_FIXTURES",
+      "source_locators": [
+        "index.html:4320,6600-6625,7126"
+      ],
+      "count_method": "Scene instanced meshes matching lamp/pole/bulb; billboards absent",
+      "expected_count_rule": "Observed instanced mesh groups (billboards=0)",
+      "captured": false,
+      "aliases": [],
+      "exclusions": [],
+      "gaps": [
+        "Per-instance lamp matrices not expanded to individual logical records in Stage 1"
+      ],
+      "l_candidate_rule": "L3/L4",
+      "counts_by_preset": {
+        "PHONE_LOW": 0,
+        "PHONE_MED": 0,
+        "TABLET_LOW": 0,
+        "TABLET_MED": 0,
+        "TABLET_HIGH": 0,
+        "DESKTOP_MED": 0,
+        "DESKTOP_HIGH": 0,
+        "DESKTOP_ULTRA": 0,
+        "IGPU_LOW": 0,
+        "IGPU_MED": 0,
+        "IGPU_HIGH": 0
+      }
+    },
+    {
+      "key": "STATIC_PROPS",
+      "source_locators": [
+        "index.html:2223,2234-2238,7014-7060"
+      ],
+      "count_method": "WORLD.crate/barrel/cone*InstancedMesh (L3) vs WORLD.props physics bodies (DYNAMIC)",
+      "expected_count_rule": "5 instanced mesh groups; WORLD.props in DYNAMIC",
+      "captured": true,
+      "aliases": [],
+      "exclusions": [
+        "WORLD.props physics bodies counted in DYNAMIC"
+      ],
+      "gaps": [
+        "Instance counts only; individual prop transforms dynamic"
+      ],
+      "l_candidate_rule": "L3 / DYNAMIC",
+      "counts_by_preset": {
+        "PHONE_LOW": 5,
+        "PHONE_MED": 5,
+        "TABLET_LOW": 5,
+        "TABLET_MED": 5,
+        "TABLET_HIGH": 5,
+        "DESKTOP_MED": 5,
+        "DESKTOP_HIGH": 5,
+        "DESKTOP_ULTRA": 5,
+        "IGPU_LOW": 5,
+        "IGPU_MED": 5,
+        "IGPU_HIGH": 5
+      }
+    },
+    {
+      "key": "INTERACTABLES",
+      "source_locators": [
+        "index.html:2224,7066,9220,9775"
+      ],
+      "count_method": "WORLD.crates + DELIVERY.depots + STUNT.jumps",
+      "expected_count_rule": "All crates + 6 depots + 8 stunts",
+      "captured": true,
+      "aliases": [],
+      "exclusions": [],
+      "gaps": [
+        "Crate collision proxy point-based"
+      ],
+      "l_candidate_rule": "L2",
+      "counts_by_preset": {
+        "PHONE_LOW": 28,
+        "PHONE_MED": 28,
+        "TABLET_LOW": 28,
+        "TABLET_MED": 28,
+        "TABLET_HIGH": 28,
+        "DESKTOP_MED": 28,
+        "DESKTOP_HIGH": 28,
+        "DESKTOP_ULTRA": 28,
+        "IGPU_LOW": 28,
+        "IGPU_MED": 28,
+        "IGPU_HIGH": 28
+      }
+    },
+    {
+      "key": "ANCHORS",
+      "source_locators": [
+        "index.html:7581,9314-9319,10212-10250"
+      ],
+      "count_method": "Static parse of FAST_TRAVEL + fixed mission/spawn anchors",
+      "expected_count_rule": "14 FAST_TRAVEL entries",
+      "captured": true,
+      "aliases": [],
+      "exclusions": [],
+      "gaps": [
+        "FAST_TRAVEL is module-scoped const (static parse, no getter patch)"
+      ],
+      "l_candidate_rule": "L2",
+      "counts_by_preset": {
+        "PHONE_LOW": 12,
+        "PHONE_MED": 12,
+        "TABLET_LOW": 12,
+        "TABLET_MED": 12,
+        "TABLET_HIGH": 12,
+        "DESKTOP_MED": 12,
+        "DESKTOP_HIGH": 12,
+        "DESKTOP_ULTRA": 12,
+        "IGPU_LOW": 12,
+        "IGPU_MED": 12,
+        "IGPU_HIGH": 12
+      }
+    },
+    {
+      "key": "STATIC_COLLISION",
+      "source_locators": [
+        "index.html:3506-6460,5438-5525"
+      ],
+      "count_method": "physicsWorld.bodies with mass===0 expanded per shape",
+      "expected_count_rule": "All static shapes (~4000 non-DESKTOP / ~4030 DESKTOP)",
+      "captured": true,
+      "aliases": [
+        "Pooled TREE_COLLIDERS.active bodies reside here when active"
+      ],
+      "exclusions": [
+        "mass>0 bodies counted in DYNAMIC"
+      ],
+      "gaps": [
+        "Compound bodies hold multiple shapes; body count != building count"
+      ],
+      "l_candidate_rule": "L2",
+      "counts_by_preset": {
+        "PHONE_LOW": 4000,
+        "PHONE_MED": 4000,
+        "TABLET_LOW": 4000,
+        "TABLET_MED": 4000,
+        "TABLET_HIGH": 4000,
+        "DESKTOP_MED": 4030,
+        "DESKTOP_HIGH": 4030,
+        "DESKTOP_ULTRA": 4030,
+        "IGPU_LOW": 4000,
+        "IGPU_MED": 4000,
+        "IGPU_HIGH": 4000
+      }
+    },
+    {
+      "key": "DYNAMIC",
+      "source_locators": [
+        "index.html:2220-2223,10040"
+      ],
+      "count_method": "Counts only: vehicles, policeUnits, pedestrians, TRAFFIC.cars, WORLD.props, mass>0 bodies",
+      "expected_count_rule": "Dynamic min/median/max per preset",
+      "captured": true,
+      "aliases": [],
+      "exclusions": [],
+      "gaps": [
+        "Random traffic spawn causes dynamic count and active pooled tree count variation"
+      ],
+      "l_candidate_rule": "DYNAMIC",
+      "counts_by_preset": {
+        "PHONE_LOW": 139,
+        "PHONE_MED": 193,
+        "TABLET_LOW": 151,
+        "TABLET_MED": 201,
+        "TABLET_HIGH": 265,
+        "DESKTOP_MED": 257,
+        "DESKTOP_HIGH": 281,
+        "DESKTOP_ULTRA": 329,
+        "IGPU_LOW": 147,
+        "IGPU_MED": 209,
+        "IGPU_HIGH": 261
+      }
+    },
+    {
+      "key": "RENDER_ONLY",
+      "source_locators": [
+        "index.html:4284,4871,5102,5818,6562"
+      ],
+      "count_method": "cityInfillMeshes, cityCoverageFacades, suburbMeshes, suburbVerge",
+      "expected_count_rule": "Mesh/batch counts only",
+      "captured": true,
+      "aliases": [],
+      "exclusions": [],
+      "gaps": [
+        "Detailed asset/geometry accounting deferred to Stage 2 (R04-R06)"
+      ],
+      "l_candidate_rule": "L3",
+      "counts_by_preset": {
+        "PHONE_LOW": 4,
+        "PHONE_MED": 4,
+        "TABLET_LOW": 4,
+        "TABLET_MED": 4,
+        "TABLET_HIGH": 4,
+        "DESKTOP_MED": 4,
+        "DESKTOP_HIGH": 4,
+        "DESKTOP_ULTRA": 4,
+        "IGPU_LOW": 4,
+        "IGPU_MED": 4,
+        "IGPU_HIGH": 4
+      }
+    },
+    {
+      "key": "MIDTOWN_PILOTS",
+      "source_locators": [
+        "index.html:4874-5098"
+      ],
+      "count_method": "WORLD.midtownFacadePilot, midtownStreetscapePilot, midtownArtPilot",
+      "expected_count_rule": "6 selected facade pilot buildings; production only (we03_c2_fixture=false)",
+      "captured": true,
+      "aliases": [],
+      "exclusions": [
+        "WE-03 synthetic fixtures excluded"
+      ],
+      "gaps": [
+        "Production pilot meshes only; no WE-03 synthetic contamination"
+      ],
+      "l_candidate_rule": "L3",
+      "counts_by_preset": {
+        "PHONE_LOW": 1,
+        "PHONE_MED": 1,
+        "TABLET_LOW": 1,
+        "TABLET_MED": 1,
+        "TABLET_HIGH": 1,
+        "DESKTOP_MED": 1,
+        "DESKTOP_HIGH": 1,
+        "DESKTOP_ULTRA": 1,
+        "IGPU_LOW": 1,
+        "IGPU_MED": 1,
+        "IGPU_HIGH": 1
+      }
+    }
+  ]
+}

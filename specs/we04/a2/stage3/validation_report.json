@@ -1,0 +1,85 @@
+{
+  "schema_version": "we04a2-validation-stage3-1.0",
+  "execution_sha": "2549a5066fee52f8ed8a00b75237844fca501511",
+  "stage": "STAGE_3",
+  "stage_files_of_record": {
+    "stage1": {
+      "filename": "we04a2_stage1_raw_evidence.tar.xz",
+      "bytes": 1012304,
+      "sha256": "74c9e970ae33cb16198fb14004fc6c8293401b808b909ba5965d9ee1c2c18ded"
+    },
+    "stage2": {
+      "filename": "we04a2_stage2_raw_evidence.tar.xz",
+      "bytes": 47216,
+      "sha256": "13d37314b11efae12b0af3d839c8dbeba1dce6f90175c5115c5e932bf80a0e85"
+    }
+  },
+  "sample_commitment_sha256": "b19cfbcf4bbe2c7b0bfa81647f1d7e55712787bb5a86da7a6d932c5828706c41",
+  "declared_assertions": [
+    "ASSERT_A2_08_BASELINE_PROVENANCE",
+    "ASSERT_A2_10_HANDOFF_BOUNDARY"
+  ],
+  "controls_scope": [
+    "CONTROL_UNMODIFIED",
+    "NC-A2-11",
+    "NC-A2-11-VAR29",
+    "NC-A2-12"
+  ],
+  "all_controls_passed": true,
+  "results": [
+    {
+      "test_id": "CONTROL_UNMODIFIED",
+      "target_file": "production_baseline_cases.json",
+      "original_sha256": "05c820c9dac6e794b402bd8a206792afaca99f3f52fa0e4178ac919b07e3e6f6",
+      "mutant_sha256": "05c820c9dac6e794b402bd8a206792afaca99f3f52fa0e4178ac919b07e3e6f6",
+      "expected_assertion": null,
+      "actual_assertion": null,
+      "expected_exit": 0,
+      "actual_exit": 0,
+      "status": "PASS",
+      "assertions_passed": [
+        "ASSERT_A2_08_BASELINE_PROVENANCE",
+        "ASSERT_A2_10_HANDOFF_BOUNDARY"
+      ]
+    },
+    {
+      "test_id": "NC-A2-11",
+      "target_file": "production_baseline_cases.json",
+      "mutation": "deleted 17th cell record by frozen order",
+      "original_sha256": "05c820c9dac6e794b402bd8a206792afaca99f3f52fa0e4178ac919b07e3e6f6",
+      "mutant_sha256": "8d2fee1d06ee0fa5919a49f6ffac5bf9f48140680e2ca8141dc61bfc34b84b18",
+      "expected_assertion": "ASSERT_A2_08_BASELINE_PROVENANCE",
+      "actual_assertion": "ASSERT_A2_08_BASELINE_PROVENANCE",
+      "detail": "cases list mismatch (got 47, expected 48 frozen IDs)",
+      "expected_exit": 1,
+      "actual_exit": 1,
+      "status": "PASS"
+    },
+    {
+      "test_id": "NC-A2-11-VAR29",
+      "target_file": "production_baseline.json",
+      "mutation": "truncated first COMPLETE cell frame array from 30 to 29 frames",
+      "original_sha256": "8ed77f08ac80d0ec4b6f13431ca8d0a7c515d35a1f5820c74a3bae6b22fbc775",
+      "mutant_sha256": "b673f8b87098e5b7d759a7600d7a854ab0c529348b3ae0431feeb8d2391c0fe1",
+      "expected_assertion": "ASSERT_A2_08_BASELINE_PROVENANCE",
+      "actual_assertion": "ASSERT_A2_08_BASELINE_PROVENANCE",
+      "detail": "C3-PHONE_LOW-DOWNTOWN-noon frame count 29 != 30",
+      "expected_exit": 1,
+      "actual_exit": 1,
+      "status": "PASS"
+    },
+    {
+      "test_id": "NC-A2-12",
+      "target_file": "unresolved_register.json",
+      "mutation": "removed first blocking entry from unresolved_register.json",
+      "original_sha256": "605a176acc1127889f448aaf15230ea68519bae96a44b12c9fec2c2f6dc7ce60",
+      "mutant_sha256": "4b911beed9e293a7019969348130cfc801c3f299aeeca0220dc80fa2968a17bd",
+      "expected_assertion": "ASSERT_A2_10_HANDOFF_BOUNDARY",
+      "actual_assertion": "ASSERT_A2_10_HANDOFF_BOUNDARY",
+      "detail": "Stage 2 license blocker missing from unresolved_register: libs/draco/draco_decoder.js",
+      "expected_exit": 1,
+      "actual_exit": 1,
+      "status": "PASS"
+    }
+  ]
+}

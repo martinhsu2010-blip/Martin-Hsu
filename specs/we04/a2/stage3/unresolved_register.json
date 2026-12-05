@@ -1,0 +1,187 @@
+{
+  "schema_version": "we04a2-r08-unresolved-register-1.0",
+  "execution_sha": "2549a5066fee52f8ed8a00b75237844fca501511",
+  "authorization_boundaries": {
+    "a2_authorizes_proposing_b1_only": true,
+    "b1_pr_authorized": false,
+    "canonical_layout_selected": false,
+    "budget_approved": false,
+    "asset_import_authorized": false,
+    "cache_change_authorized": false,
+    "release_authorized": false
+  },
+  "stage_files_of_record": {
+    "stage1_sha256": "74c9e970ae33cb16198fb14004fc6c8293401b808b909ba5965d9ee1c2c18ded",
+    "stage2_sha256": "13d37314b11efae12b0af3d839c8dbeba1dce6f90175c5115c5e932bf80a0e85"
+  },
+  "counts_by_severity": {
+    "blocking_for:C1": 11,
+    "report_only": 5,
+    "blocking_for:B1": 2,
+    "blocking_for:B4_device_gate": 5
+  },
+  "total_entries": 23,
+  "entries": [
+    {
+      "id": "UR-A2-001",
+      "evidence": "stage2/asset_license_register.json:records[path=libs/draco/draco_decoder.js]",
+      "severity": "blocking_for:C1",
+      "responsible_next_task": "T-019C1",
+      "missing_observation": "License provenance UNKNOWN: Bundled decoder binaries under libs/draco/; no LICENSE/NOTICE file in repo and not named in CREDITS.txt (C1 blocker)"
+    },
+    {
+      "id": "UR-A2-002",
+      "evidence": "stage2/asset_license_register.json:records[path=libs/draco/draco_decoder.wasm]",
+      "severity": "blocking_for:C1",
+      "responsible_next_task": "T-019C1",
+      "missing_observation": "License provenance UNKNOWN: Bundled decoder binaries under libs/draco/; no LICENSE/NOTICE file in repo and not named in CREDITS.txt (C1 blocker)"
+    },
+    {
+      "id": "UR-A2-003",
+      "evidence": "stage2/asset_license_register.json:records[path=libs/draco/draco_wasm_wrapper.js]",
+      "severity": "blocking_for:C1",
+      "responsible_next_task": "T-019C1",
+      "missing_observation": "License provenance UNKNOWN: Bundled decoder binaries under libs/draco/; no LICENSE/NOTICE file in repo and not named in CREDITS.txt (C1 blocker)"
+    },
+    {
+      "id": "UR-A2-004",
+      "evidence": "stage2/asset_license_register.json:records[path=models/Michelle.glb]",
+      "severity": "blocking_for:C1",
+      "responsible_next_task": "T-019C1",
+      "missing_observation": "License provenance UNKNOWN: Named in CREDITS.txt as three.js official examples ('\u7248\u6b0a\u8207\u6388\u6b0a\u4f9d\u539f\u4f5c\u8005') without specifying license name or upstream LICENSE file (C1 blocker)"
+    },
+    {
+      "id": "UR-A2-005",
+      "evidence": "stage2/asset_license_register.json:records[path=models/Soldier.glb]",
+      "severity": "blocking_for:C1",
+      "responsible_next_task": "T-019C1",
+      "missing_observation": "License provenance UNKNOWN: Named in CREDITS.txt as three.js official examples ('\u7248\u6b0a\u8207\u6388\u6b0a\u4f9d\u539f\u4f5c\u8005') without specifying license name or upstream LICENSE file (C1 blocker)"
+    },
+    {
+      "id": "UR-A2-006",
+      "evidence": "stage2/asset_license_register.json:records[path=models/Xbot.glb]",
+      "severity": "blocking_for:C1",
+      "responsible_next_task": "T-019C1",
+      "missing_observation": "License provenance UNKNOWN: Named in CREDITS.txt as three.js official examples ('\u7248\u6b0a\u8207\u6388\u6b0a\u4f9d\u539f\u4f5c\u8005') without specifying license name or upstream LICENSE file (C1 blocker)"
+    },
+    {
+      "id": "UR-A2-007",
+      "evidence": "stage2/asset_license_register.json:records[path=models/cars/fordgt500cop.glb]",
+      "severity": "blocking_for:C1",
+      "responsible_next_task": "T-019C1",
+      "missing_observation": "License provenance UNKNOWN: Named in CREDITS.txt as player-provided Sketchfab download ('\u7248\u6b0a\u8207\u6388\u6b0a\u4f9d\u539f\u4f5c\u8005') without specifying license name, URL, or upstream LICENSE file (C1 blocker)"
+    },
+    {
+      "id": "UR-A2-008",
+      "evidence": "stage2/asset_license_register.json:records[path=models/cars/lexuslc500.glb]",
+      "severity": "blocking_for:C1",
+      "responsible_next_task": "T-019C1",
+      "missing_observation": "License provenance UNKNOWN: Named in CREDITS.txt as player-provided Sketchfab download ('\u7248\u6b0a\u8207\u6388\u6b0a\u4f9d\u539f\u4f5c\u8005') without specifying license name, URL, or upstream LICENSE file (C1 blocker)"
+    },
+    {
+      "id": "UR-A2-009",
+      "evidence": "stage2/asset_license_register.json:records[path=models/cars/porsche911.glb]",
+      "severity": "blocking_for:C1",
+      "responsible_next_task": "T-019C1",
+      "missing_observation": "License provenance UNKNOWN: Named in CREDITS.txt as player-provided Sketchfab download ('\u7248\u6b0a\u8207\u6388\u6b0a\u4f9d\u539f\u4f5c\u8005') without specifying license name, URL, or upstream LICENSE file (C1 blocker)"
+    },
+    {
+      "id": "UR-A2-010",
+      "evidence": "stage2/asset_license_register.json:records[path=models/ferrari.glb]",
+      "severity": "blocking_for:C1",
+      "responsible_next_task": "T-019C1",
+      "missing_observation": "License provenance UNKNOWN: Named in CREDITS.txt as three.js official examples ('\u7248\u6b0a\u8207\u6388\u6b0a\u4f9d\u539f\u4f5c\u8005') without specifying license name or upstream LICENSE file (C1 blocker)"
+    },
+    {
+      "id": "UR-A2-011",
+      "evidence": "stage2/asset_license_register.json:records[path=textures/waternormals.jpg]",
+      "severity": "blocking_for:C1",
+      "responsible_next_task": "T-019C1",
+      "missing_observation": "License provenance UNKNOWN: Named in CREDITS.txt as three.js official examples ('\u7248\u6b0a\u8207\u6388\u6b0a\u4f9d\u539f\u4f5c\u8005') without specifying license name or upstream LICENSE file (C1 blocker)"
+    },
+    {
+      "id": "UR-A2-012",
+      "evidence": "stage2/asset_runtime_usage.json:presets.PHONE_LOW.usage_summary",
+      "severity": "report_only",
+      "responsible_next_task": "T-019C1",
+      "missing_observation": "PHONE_LOW skips loadPolyHavenModels() at boot (fetched=79 vs 102 precache concrete files; SCENE_REFERENCED FALSE=53)"
+    },
+    {
+      "id": "UR-A2-013",
+      "evidence": "stage2/asset_runtime_usage.json:presets.TABLET_LOW/IGPU_LOW.usage_summary",
+      "severity": "report_only",
+      "responsible_next_task": "T-019C1",
+      "missing_observation": "TABLET_LOW and IGPU_LOW have SCENE_REFERENCED=FALSE count 14 vs 8 on MED/HIGH/ULTRA (6 Poly Haven asphalt/concrete/brick textures not fetched at LOW)"
+    },
+    {
+      "id": "UR-A2-014",
+      "evidence": "stage2/asset_runtime_usage.json:non_boot_paths_status",
+      "severity": "report_only",
+      "responsible_next_task": "T-019C1",
+      "missing_observation": "Non-boot asset paths (garage cars, character switches, mission variants) are UNOBSERVED on boot; GLB/glTF/bin/embedded textures have SCENE_REFERENCED=UNKNOWN without runtime patching"
+    },
+    {
+      "id": "UR-A2-015",
+      "evidence": "stage1/preset_world_diff.json:pairwise_diffs.PHONE_LOW__vs__DESKTOP_HIGH.CITY_INFILL",
+      "severity": "blocking_for:B1",
+      "responsible_next_task": "T-019B1",
+      "missing_observation": "Cross-preset CITY_INFILL SAME_BUT_ATTRS_DIFFER=173 (height_m/attributes vary by preset) and collider slot-type coupling ('city_infill' vs 'city_infill_coverage')"
+    },
+    {
+      "id": "UR-A2-016",
+      "evidence": "stage1/collision_links.json",
+      "severity": "blocking_for:B1",
+      "responsible_next_task": "T-019B1",
+      "missing_observation": "Static collision bodies/shapes vary across quality presets (dynamic collider pool vs static world); stable building-to-collider IDs not yet defined"
+    },
+    {
+      "id": "UR-A2-017",
+      "evidence": "specs/we04/a1/claude_verification.md (A2-C11)",
+      "severity": "report_only",
+      "responsible_next_task": "T-019B1",
+      "missing_observation": "WE-04A1 raw archive files remain external/SOURCE_UNAVAILABLE in git; only verified Claude summaries under specs/we04/a1/ are tracked"
+    },
+    {
+      "id": "UR-A2-018",
+      "evidence": "stage3/production_baseline.json:unavailable_metrics[gpuTime]",
+      "severity": "blocking_for:B4_device_gate",
+      "responsible_next_task": "T-019B4",
+      "missing_observation": "Metric gpuTime is UNAVAILABLE in headless SwiftShader Chromium; MEASURED_DEVICE and formal budgets remain PENDING_EVIDENCE"
+    },
+    {
+      "id": "UR-A2-019",
+      "evidence": "stage3/production_baseline.json:unavailable_metrics[gcTime]",
+      "severity": "blocking_for:B4_device_gate",
+      "responsible_next_task": "T-019B4",
+      "missing_observation": "Metric gcTime is UNAVAILABLE in headless SwiftShader Chromium; MEASURED_DEVICE and formal budgets remain PENDING_EVIDENCE"
+    },
+    {
+      "id": "UR-A2-020",
+      "evidence": "stage3/production_baseline.json:unavailable_metrics[refreshRate]",
+      "severity": "blocking_for:B4_device_gate",
+      "responsible_next_task": "T-019B4",
+      "missing_observation": "Metric refreshRate is UNAVAILABLE in headless SwiftShader Chromium; MEASURED_DEVICE and formal budgets remain PENDING_EVIDENCE"
+    },
+    {
+      "id": "UR-A2-021",
+      "evidence": "stage3/production_baseline.json:unavailable_metrics[VRAM_measured]",
+      "severity": "blocking_for:B4_device_gate",
+      "responsible_next_task": "T-019B4",
+      "missing_observation": "Metric VRAM_measured is UNAVAILABLE in headless SwiftShader Chromium; MEASURED_DEVICE and formal budgets remain PENDING_EVIDENCE"
+    },
+    {
+      "id": "UR-A2-022",
+      "evidence": "stage3/production_baseline.json:unavailable_metrics[MEASURED_DEVICE_FPS]",
+      "severity": "blocking_for:B4_device_gate",
+      "responsible_next_task": "T-019B4",
+      "missing_observation": "Metric MEASURED_DEVICE_FPS is UNAVAILABLE in headless SwiftShader Chromium; MEASURED_DEVICE and formal budgets remain PENDING_EVIDENCE"
+    },
+    {
+      "id": "UR-A2-023",
+      "evidence": "stage3/production_baseline_cases.json:scope_revision",
+      "severity": "report_only",
+      "responsible_next_task": "T-019B4",
+      "missing_observation": "Headless SwiftShader window revised from 120 to 30 frames (Martin-approved 2026-12-05, reason: 2 vCPU SwiftShader, 3-7 s per frame); not a 120-second device measurement"
+    }
+  ]
+}
