@@ -751,4 +751,4 @@ Depends: T-019A2 accepted (D-125); master D-122 C1-C15; B1 G0 (B1-C1..C10); pre-
 Base commit: exact main SHA in Claude's Codex handoff (after the registration docs PR merges)
 Spec: `specs/WE-04B1-spec-v1.1.md` + `specs/WE-04B1-g0-review-v1.0.md` + `specs/we04/b1/prestart_audit.md`
 Scope: B1-Q -> Martin decision gate -> B1-D -> B1-V; gates B1-01..10, NC-B1-01..20; scratch 600/500/600, total 1,700 physical source lines; mandatory Stage 1 archive (SHA in D-126); evidence under `specs/we04/b1/` by Claude only; B1-specific waiver (D-126).
-Status: REGISTERED, NOT STARTED (needs the merged docs PR, the exact BASE handoff and Martin supplying the archive). Q1/Q2/Q3 OPEN. Not authorized: canonical layout, B2/B3/C1, runtime change, asset import, CACHE, release, budget promotion.
+Status: Stage Q delivered and independently verified (D-127; evidence `specs/we04/b1/`, archive sha a3ec46a6…); line-audit gap recorded and accepted by Martin; Stage Q is NOT a gate PASS. Stage D/V not authorized until Martin decides Q1/Q2. Q1/Q2/Q3 OPEN. Not authorized: canonical layout, B2/B3/C1, runtime change, asset import, CACHE, release, budget promotion.
