@@ -1,0 +1,106 @@
+{
+  "schema_version": "we04a2-validation-stage2-1.0",
+  "execution_sha": "2549a5066fee52f8ed8a00b75237844fca501511",
+  "stage": "STAGE_2",
+  "declared_assertions": [
+    "ASSERT_A2_05_DEPENDENCY_CLOSURE",
+    "ASSERT_A2_05_LICENSE_PROVENANCE",
+    "ASSERT_A2_06_RESOURCE_ACCOUNTING",
+    "ASSERT_A2_07_OFFLINE_EVIDENCE",
+    "ASSERT_A2_04_IDENTITY_CONSERVATION"
+  ],
+  "controls_scope": [
+    "CONTROL_UNMODIFIED",
+    "NC-A2-07",
+    "NC-A2-08",
+    "NC-A2-09",
+    "NC-A2-10",
+    "S2-B-EXTRA"
+  ],
+  "all_controls_passed": true,
+  "results": [
+    {
+      "test_id": "CONTROL_UNMODIFIED",
+      "target_file": "asset_file_inventory.json",
+      "original_sha256": "c688e9cf2f60b585be8310f92d2d0677961826ba165497e0df981169e239825a",
+      "mutant_sha256": "c688e9cf2f60b585be8310f92d2d0677961826ba165497e0df981169e239825a",
+      "expected_assertion": null,
+      "actual_assertion": null,
+      "expected_exit": 0,
+      "actual_exit": 0,
+      "status": "PASS",
+      "assertions_passed": [
+        "ASSERT_A2_05_DEPENDENCY_CLOSURE",
+        "ASSERT_A2_05_LICENSE_PROVENANCE",
+        "ASSERT_A2_06_RESOURCE_ACCOUNTING",
+        "ASSERT_A2_07_OFFLINE_EVIDENCE",
+        "ASSERT_A2_04_IDENTITY_CONSERVATION"
+      ]
+    },
+    {
+      "test_id": "NC-A2-07",
+      "target_file": "asset_dependency_graph.json",
+      "mutation": "deleted first GLB buffer/image edge",
+      "original_sha256": "4e008016b104a00a8d646cc2fa07cb20ed7fb9a4825cf87b0da8ca363bcd69f1",
+      "mutant_sha256": "0929a314b6878176bd91e316e95f72fc9bda46d92221916c7ddb56ee8f3b1776",
+      "expected_assertion": "ASSERT_A2_05_DEPENDENCY_CLOSURE",
+      "actual_assertion": "ASSERT_A2_05_DEPENDENCY_CLOSURE",
+      "detail": "models/Michelle.glb missing buffer/image edge got=4 exp>=5",
+      "expected_exit": 1,
+      "actual_exit": 1,
+      "status": "PASS"
+    },
+    {
+      "test_id": "NC-A2-08",
+      "target_file": "asset_license_register.json",
+      "mutation": "set first UNKNOWN license record to VERIFIED_DOCUMENTED with empty locator/hash",
+      "original_sha256": "0c6e578f45af61b7ca51139b16aa96ec69f98db679b2b72459158e147b2bbd45",
+      "mutant_sha256": "a0bfc617ca4d37c482441831cc5c3a55bb9a507ed9c21f0799aab9ad4080f98a",
+      "expected_assertion": "ASSERT_A2_05_LICENSE_PROVENANCE",
+      "actual_assertion": "ASSERT_A2_05_LICENSE_PROVENANCE",
+      "detail": "libs/draco/draco_decoder.js VERIFIED_DOCUMENTED lacks valid locator/hash",
+      "expected_exit": 1,
+      "actual_exit": 1,
+      "status": "PASS"
+    },
+    {
+      "test_id": "NC-A2-09",
+      "target_file": "asset_storage_accounting.json",
+      "mutation": "doubled shared cpu_geometry_union_bytes for first preset",
+      "original_sha256": "80832c4bab8fa0787f3e7062594bbf594b4034ede1500bfd6603898b1eff6811",
+      "mutant_sha256": "bf51e94175c6ce9464a68aa4acf58f70fe4be800122ee08f82e57814657efff4",
+      "expected_assertion": "ASSERT_A2_06_RESOURCE_ACCOUNTING",
+      "actual_assertion": "ASSERT_A2_06_RESOURCE_ACCOUNTING",
+      "detail": "PHONE_LOW cpu_geometry_union_bytes != runtime snapshot (possible double-count)",
+      "expected_exit": 1,
+      "actual_exit": 1,
+      "status": "PASS"
+    },
+    {
+      "test_id": "NC-A2-10",
+      "target_file": "offline_dependency_audit.json",
+      "mutation": "marked precache file observed_offline=True with offline_reload removed",
+      "original_sha256": "cf92f62d55df95ff775165dd700ae7e5fa9c9f78fcb772051499006378220720",
+      "mutant_sha256": "79ebd3d78df34961065d3660386d45be0d03368c5bf3d3ea9897395fec74375e",
+      "expected_assertion": "ASSERT_A2_07_OFFLINE_EVIDENCE",
+      "actual_assertion": "ASSERT_A2_07_OFFLINE_EVIDENCE",
+      "detail": "PHONE_LOW css/app.css marked observed_offline=True without valid offline_reload",
+      "expected_exit": 1,
+      "actual_exit": 1,
+      "status": "PASS"
+    },
+    {
+      "test_id": "S2-B-EXTRA",
+      "target_file": "s1_preset_world_diff.json",
+      "mutation": "folded SAME_BUT_ATTRS_DIFFER into SAME on Stage 1 CITY_INFILL",
+      "original_sha256": "d0a733b3cddc68714621cf2e980e1689df99e482f0644eb97ff9fb834f3097e8",
+      "mutant_sha256": "e90100b5329ee2277f14cc7bdc623836aec9290c4a98af456393c30fd8104d07",
+      "expected_assertion": "ASSERT_A2_04_IDENTITY_CONSERVATION",
+      "actual_assertion": "ASSERT_A2_04_IDENTITY_CONSERVATION",
+      "detail": "CITY_INFILL SAME/ATTR_DIFF split folded: got (226,0) exp (53,173)",
+      "expected_exit": 1,
+      "actual_exit": 1,
+      "status": "PASS"
+    }
+  ]
+}

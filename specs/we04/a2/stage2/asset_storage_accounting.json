@@ -1,0 +1,119 @@
+{
+  "schema_version": "we04a2-r06-storage-accounting-1.0",
+  "execution_sha": "2549a5066fee52f8ed8a00b75237844fca501511",
+  "disclaimer": "Three separate metrics; no grand total across metrics; GPU residency is an estimate where format/mips known, never measured VRAM; compressed file bytes never equated with decoded/GPU bytes.",
+  "metric_1_tracked_file_bytes": {
+    "tracked_file_count": 93,
+    "tracked_file_bytes_total": 55656589,
+    "by_directory": {
+      "icons": 21919,
+      "libs": 2769824,
+      "models": 43195835,
+      "textures": 9669011
+    },
+    "dedup_view_bytes": 55656589,
+    "all_local_dependency_file_count": 102,
+    "all_local_dependency_bytes_total": 56774544,
+    "all_local_by_directory": {
+      "css": 25187,
+      "fonts": 51148,
+      "icons": 21919,
+      "root": 1041620,
+      "libs": 2769824,
+      "models": 43195835,
+      "textures": 9669011
+    },
+    "all_local_dedup_view_bytes": 56774544,
+    "precache_listed_bytes": 56774544
+  },
+  "metric_2_3_runtime_estimates_by_preset": {
+    "PHONE_LOW": {
+      "cpu_geometry_union_bytes": 37454624,
+      "cpu_instance_alloc_bytes": 1897048,
+      "cpu_texture_decoded_known_bytes": 84222752,
+      "gpu_texture_residency_known_subtotal_bytes": 112296348,
+      "unknown_texture_resource_count": 0,
+      "program_overhead": "UNKNOWN"
+    },
+    "PHONE_MED": {
+      "cpu_geometry_union_bytes": 112976284,
+      "cpu_instance_alloc_bytes": 2625640,
+      "cpu_texture_decoded_known_bytes": 304948000,
+      "gpu_texture_residency_known_subtotal_bytes": 406596616,
+      "unknown_texture_resource_count": 0,
+      "program_overhead": "UNKNOWN"
+    },
+    "TABLET_LOW": {
+      "cpu_geometry_union_bytes": 112373276,
+      "cpu_instance_alloc_bytes": 2623784,
+      "cpu_texture_decoded_known_bytes": 197468960,
+      "gpu_texture_residency_known_subtotal_bytes": 263291256,
+      "unknown_texture_resource_count": 0,
+      "program_overhead": "UNKNOWN"
+    },
+    "TABLET_MED": {
+      "cpu_geometry_union_bytes": 113577436,
+      "cpu_instance_alloc_bytes": 2625640,
+      "cpu_texture_decoded_known_bytes": 304948000,
+      "gpu_texture_residency_known_subtotal_bytes": 406596616,
+      "unknown_texture_resource_count": 0,
+      "program_overhead": "UNKNOWN"
+    },
+    "TABLET_HIGH": {
+      "cpu_geometry_union_bytes": 117760604,
+      "cpu_instance_alloc_bytes": 2627432,
+      "cpu_texture_decoded_known_bytes": 304948000,
+      "gpu_texture_residency_known_subtotal_bytes": 406596616,
+      "unknown_texture_resource_count": 0,
+      "program_overhead": "UNKNOWN"
+    },
+    "DESKTOP_MED": {
+      "cpu_geometry_union_bytes": 289236144,
+      "cpu_instance_alloc_bytes": 3532832,
+      "cpu_texture_decoded_known_bytes": 304948000,
+      "gpu_texture_residency_known_subtotal_bytes": 406596616,
+      "unknown_texture_resource_count": 0,
+      "program_overhead": "UNKNOWN"
+    },
+    "DESKTOP_HIGH": {
+      "cpu_geometry_union_bytes": 292816368,
+      "cpu_instance_alloc_bytes": 3532832,
+      "cpu_texture_decoded_known_bytes": 304948000,
+      "gpu_texture_residency_known_subtotal_bytes": 406596616,
+      "unknown_texture_resource_count": 0,
+      "program_overhead": "UNKNOWN"
+    },
+    "DESKTOP_ULTRA": {
+      "cpu_geometry_union_bytes": 297607792,
+      "cpu_instance_alloc_bytes": 3532832,
+      "cpu_texture_decoded_known_bytes": 304948000,
+      "gpu_texture_residency_known_subtotal_bytes": 406596616,
+      "unknown_texture_resource_count": 0,
+      "program_overhead": "UNKNOWN"
+    },
+    "IGPU_LOW": {
+      "cpu_geometry_union_bytes": 109929044,
+      "cpu_instance_alloc_bytes": 2624424,
+      "cpu_texture_decoded_known_bytes": 197468960,
+      "gpu_texture_residency_known_subtotal_bytes": 263291256,
+      "unknown_texture_resource_count": 0,
+      "program_overhead": "UNKNOWN"
+    },
+    "IGPU_MED": {
+      "cpu_geometry_union_bytes": 114178844,
+      "cpu_instance_alloc_bytes": 2625896,
+      "cpu_texture_decoded_known_bytes": 304948000,
+      "gpu_texture_residency_known_subtotal_bytes": 406596616,
+      "unknown_texture_resource_count": 0,
+      "program_overhead": "UNKNOWN"
+    },
+    "IGPU_HIGH": {
+      "cpu_geometry_union_bytes": 117159452,
+      "cpu_instance_alloc_bytes": 2627432,
+      "cpu_texture_decoded_known_bytes": 304948000,
+      "gpu_texture_residency_known_subtotal_bytes": 406596616,
+      "unknown_texture_resource_count": 0,
+      "program_overhead": "UNKNOWN"
+    }
+  }
+}

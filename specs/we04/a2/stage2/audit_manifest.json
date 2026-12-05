@@ -1,0 +1,122 @@
+{
+  "schema_version": "we04a2-manifest-stage2-1.0",
+  "task": "T-019A2 / WE-04A2 Stage 2 (R04-R06)",
+  "operator": "Gemini Antigravity Stage 3",
+  "execution_sha": "2549a5066fee52f8ed8a00b75237844fca501511",
+  "git_status_porcelain": "",
+  "tracked_files_modified": 0,
+  "timestamp_utc_metadata_only": "2026-12-04T15:13:35Z",
+  "index_html_sha256": "d1a2f20abdd60f30f13187911d81e565f3a68d96860ace69b06d14b86a14a082",
+  "sw_js_sha256": "d974281f1d646dac158fd7deab205b624da9fc1dea5b5056177bcb446af24329",
+  "cache_version": "vh-2026-12-02-02",
+  "we01_inputs_manifest_sha256": "5842c8f1d7d6858e4e5378e0b4885e1fa7e75cc2a533447d9215b3253da7c838",
+  "we01_fixture_hashes": {
+    "capacity_inventory.json": "0efa1a1763b64b91ac3ab671b0d8d7360c939c32c26190d4b16e8a2a5246bc1a",
+    "conditional_parcels.json": "51d8eb8e6ac60b7f36bf0ba86895aa069befe331f37d5d54e04ad1de2ded0124",
+    "feasibility.json": "6131fb4a11ab2e43ed9799307158b18b61c2e469e97f85ed78e202dbd69832b4",
+    "internal_streets.json": "adfd26957555bffbb7e5a3d9e216a4a1ecd47c871be35bb63fc8a57611c2274e",
+    "land_inventory.json": "e15e600e10a03a5d2a5f042c6e9171155b5df32f267faa5b24f1a87217838f9a",
+    "map_geometry.json": "c17cc1ce8080627e4744394e5ffefdec7e7b6d516f7eb8fd25c5f2f605e1460e",
+    "parcel_candidates.json": "e27f457a95cbe04d529563f3bc002425e8e818efc7c5571f1b741b0f3722a586",
+    "road_survey.json": "4afd52d2b51273f1e890aeda3c3ade22927124926c12a1e3aa3cefe30f3eeb27"
+  },
+  "browser_build": "Chromium 140.0.7339.16",
+  "stage2_scratch_line_counts": {
+    "catalog_r04_r06.py": 201,
+    "runtime_r05_r06.py": 315,
+    "validate_a2_s2.py": 212
+  },
+  "stage2_total_scratch_lines": 728,
+  "evidence_files_excluding_self": [
+    {
+      "path": "asset_dependency_graph.json",
+      "bytes": 72070,
+      "sha256": "4e008016b104a00a8d646cc2fa07cb20ed7fb9a4825cf87b0da8ca363bcd69f1"
+    },
+    {
+      "path": "asset_file_inventory.json",
+      "bytes": 76970,
+      "sha256": "c688e9cf2f60b585be8310f92d2d0677961826ba165497e0df981169e239825a"
+    },
+    {
+      "path": "asset_inventory_summary.md",
+      "bytes": 1530,
+      "sha256": "57c99b60ae5031564cf273cc12fce58f5ce33bae7003c72b190976cbbbc94412"
+    },
+    {
+      "path": "asset_license_register.json",
+      "bytes": 43783,
+      "sha256": "0c6e578f45af61b7ca51139b16aa96ec69f98db679b2b72459158e147b2bbd45"
+    },
+    {
+      "path": "asset_reuse_lod_report.md",
+      "bytes": 7797,
+      "sha256": "dbf9605f226a63a351ed39322993f6d821f51f85b3f6691e31095739f9fe3319"
+    },
+    {
+      "path": "asset_runtime_usage.json",
+      "bytes": 973326,
+      "sha256": "4ae8eb445463d6b752f213fa189351864bd15d6406d0dfaa2ba141b8cc7311f8"
+    },
+    {
+      "path": "asset_source_ledger.json",
+      "bytes": 882,
+      "sha256": "2c8cad65465acb190bc2cca699216fdabc986cc04baac7325a4cfdf34df33fe9"
+    },
+    {
+      "path": "asset_storage_accounting.json",
+      "bytes": 4428,
+      "sha256": "80832c4bab8fa0787f3e7062594bbf594b4034ede1500bfd6603898b1eff6811"
+    },
+    {
+      "path": "commands/01_catalog_r04_r06.log",
+      "bytes": 209,
+      "sha256": "0e9af36861b0779227fe9cb0f23be8a995ae2614c71a559850c2850e748f1148"
+    },
+    {
+      "path": "commands/02_runtime_r05.log",
+      "bytes": 2229,
+      "sha256": "69183f016b4054cdec6d471f2acafd3fb81d0e7327faf777a498e7dfa14894bd"
+    },
+    {
+      "path": "commands/03_offline_r06.log",
+      "bytes": 425,
+      "sha256": "341b32712d7d75b734148ac55cffe23e4585e64ab9859c15324fb05f07838b1e"
+    },
+    {
+      "path": "commands/04_validate_a2_s2.log",
+      "bytes": 829,
+      "sha256": "acae14e196c1ded68cbc195f03d11c0013b8a629d3a29e218c38290ceff1ef20"
+    },
+    {
+      "path": "known_gaps.md",
+      "bytes": 904,
+      "sha256": "2e1ef0d1af6538da59d9b26885c8fced581ea46cd7a01ac17b11bbc10ca5c7a4"
+    },
+    {
+      "path": "offline_dependency_audit.json",
+      "bytes": 66841,
+      "sha256": "cf92f62d55df95ff775165dd700ae7e5fa9c9f78fcb772051499006378220720"
+    },
+    {
+      "path": "scratch_sources/catalog_r04_r06.py",
+      "bytes": 19237,
+      "sha256": "c82bcf405150ba3de995052343bd1a6379ec20c6a3fe792aa990a84615fe2a9a"
+    },
+    {
+      "path": "scratch_sources/runtime_r05_r06.py",
+      "bytes": 33200,
+      "sha256": "8839feb1b6bd01c6075e88c412c427a415253add2b3458284abd25d6cb345156"
+    },
+    {
+      "path": "scratch_sources/validate_a2_s2.py",
+      "bytes": 15463,
+      "sha256": "acc3cdc313d8516c38d93ad71e0dd27d59384eb1b56912f9c41a2d67f44aa6ee"
+    },
+    {
+      "path": "validation_report.json",
+      "bytes": 4477,
+      "sha256": "9eba8dcfe6eaae91c3b74b2df82b08619c7f954da1e67611c9be0678b649cf7b"
+    }
+  ]
+}

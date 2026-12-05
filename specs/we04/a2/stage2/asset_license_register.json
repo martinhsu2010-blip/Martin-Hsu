@@ -1,0 +1,1037 @@
+{
+  "schema_version": "we04a2-r06-license-register-1.0",
+  "execution_sha": "2549a5066fee52f8ed8a00b75237844fca501511",
+  "disclaimer": "Provenance evidence only, NOT legal clearance. Missing provenance is a C1 blocker; no import permission assumed.",
+  "credits_file": {
+    "path": "CREDITS.txt",
+    "sha256": "01352f87de46a716196a363daf3db4124ec79a644b69551581b5a24e34570456"
+  },
+  "counts_by_status": {
+    "NOT_APPLICABLE": 8,
+    "VERIFIED_DOCUMENTED": 83,
+    "UNKNOWN": 11
+  },
+  "c1_blocker_count": 11,
+  "records": [
+    {
+      "path": "css/app.css",
+      "source": "Project stylesheet",
+      "terms_evidence": "Project original",
+      "license_locator": null,
+      "locator_sha256": null,
+      "status": "NOT_APPLICABLE",
+      "reason": "First-party application CSS",
+      "c1_blocker": false
+    },
+    {
+      "path": "fonts/orbitron-latin-600-normal.woff2",
+      "source": "Orbitron / Rajdhani (Fontsource)",
+      "terms_evidence": "SIL Open Font License",
+      "license_locator": "CREDITS.txt",
+      "locator_sha256": "01352f87de46a716196a363daf3db4124ec79a644b69551581b5a24e34570456",
+      "status": "VERIFIED_DOCUMENTED",
+      "reason": "Named in CREDITS.txt: '\u5b57\u578b\uff1aOrbitron\u3001Rajdhani (SIL Open Font License) \u2014 Fontsource'",
+      "c1_blocker": false
+    },
+    {
+      "path": "fonts/orbitron-latin-800-normal.woff2",
+      "source": "Orbitron / Rajdhani (Fontsource)",
+      "terms_evidence": "SIL Open Font License",
+      "license_locator": "CREDITS.txt",
+      "locator_sha256": "01352f87de46a716196a363daf3db4124ec79a644b69551581b5a24e34570456",
+      "status": "VERIFIED_DOCUMENTED",
+      "reason": "Named in CREDITS.txt: '\u5b57\u578b\uff1aOrbitron\u3001Rajdhani (SIL Open Font License) \u2014 Fontsource'",
+      "c1_blocker": false
+    },
+    {
+      "path": "fonts/orbitron-latin-900-normal.woff2",
+      "source": "Orbitron / Rajdhani (Fontsource)",
+      "terms_evidence": "SIL Open Font License",
+      "license_locator": "CREDITS.txt",
+      "locator_sha256": "01352f87de46a716196a363daf3db4124ec79a644b69551581b5a24e34570456",
+      "status": "VERIFIED_DOCUMENTED",
+      "reason": "Named in CREDITS.txt: '\u5b57\u578b\uff1aOrbitron\u3001Rajdhani (SIL Open Font License) \u2014 Fontsource'",
+      "c1_blocker": false
+    },
+    {
+      "path": "fonts/rajdhani-latin-600-normal.woff2",
+      "source": "Orbitron / Rajdhani (Fontsource)",
+      "terms_evidence": "SIL Open Font License",
+      "license_locator": "CREDITS.txt",
+      "locator_sha256": "01352f87de46a716196a363daf3db4124ec79a644b69551581b5a24e34570456",
+      "status": "VERIFIED_DOCUMENTED",
+      "reason": "Named in CREDITS.txt: '\u5b57\u578b\uff1aOrbitron\u3001Rajdhani (SIL Open Font License) \u2014 Fontsource'",
+      "c1_blocker": false
+    },
+    {
+      "path": "fonts/rajdhani-latin-700-normal.woff2",
+      "source": "Orbitron / Rajdhani (Fontsource)",
+      "terms_evidence": "SIL Open Font License",
+      "license_locator": "CREDITS.txt",
+      "locator_sha256": "01352f87de46a716196a363daf3db4124ec79a644b69551581b5a24e34570456",
+      "status": "VERIFIED_DOCUMENTED",
+      "reason": "Named in CREDITS.txt: '\u5b57\u578b\uff1aOrbitron\u3001Rajdhani (SIL Open Font License) \u2014 Fontsource'",
+      "c1_blocker": false
+    },
+    {
+      "path": "icons/apple-touch-icon.png",
+      "source": "Project PWA icons",
+      "terms_evidence": "Project original",
+      "license_locator": null,
+      "locator_sha256": null,
+      "status": "NOT_APPLICABLE",
+      "reason": "First-party PWA icons",
+      "c1_blocker": false
+    },
+    {
+      "path": "icons/icon-192.png",
+      "source": "Project PWA icons",
+      "terms_evidence": "Project original",
+      "license_locator": null,
+      "locator_sha256": null,
+      "status": "NOT_APPLICABLE",
+      "reason": "First-party PWA icons",
+      "c1_blocker": false
+    },
+    {
+      "path": "icons/icon-512.png",
+      "source": "Project PWA icons",
+      "terms_evidence": "Project original",
+      "license_locator": null,
+      "locator_sha256": null,
+      "status": "NOT_APPLICABLE",
+      "reason": "First-party PWA icons",
+      "c1_blocker": false
+    },
+    {
+      "path": "icons/icon-maskable-512.png",
+      "source": "Project PWA icons",
+      "terms_evidence": "Project original",
+      "license_locator": null,
+      "locator_sha256": null,
+      "status": "NOT_APPLICABLE",
+      "reason": "First-party PWA icons",
+      "c1_blocker": false
+    },
+    {
+      "path": "index.html",
+      "source": "Project application entry",
+      "terms_evidence": "Project original",
+      "license_locator": null,
+      "locator_sha256": null,
+      "status": "NOT_APPLICABLE",
+      "reason": "First-party application HTML/JS",
+      "c1_blocker": false
+    },
+    {
+      "path": "libs/cannon-es/cannon-es.js",
+      "source": "cannon-es 0.20.0",
+      "terms_evidence": "MIT",
+      "license_locator": "CREDITS.txt",
+      "locator_sha256": "01352f87de46a716196a363daf3db4124ec79a644b69551581b5a24e34570456",
+      "status": "VERIFIED_DOCUMENTED",
+      "reason": "Named in CREDITS.txt: 'cannon-es 0.20.0 (MIT)'",
+      "c1_blocker": false
+    },
+    {
+      "path": "libs/draco/draco_decoder.js",
+      "source": "Google Draco decoder",
+      "terms_evidence": "UNKNOWN",
+      "license_locator": null,
+      "locator_sha256": null,
+      "status": "UNKNOWN",
+      "reason": "Bundled decoder binaries under libs/draco/; no LICENSE/NOTICE file in repo and not named in CREDITS.txt (C1 blocker)",
+      "c1_blocker": true
+    },
+    {
+      "path": "libs/draco/draco_decoder.wasm",
+      "source": "Google Draco decoder",
+      "terms_evidence": "UNKNOWN",
+      "license_locator": null,
+      "locator_sha256": null,
+      "status": "UNKNOWN",
+      "reason": "Bundled decoder binaries under libs/draco/; no LICENSE/NOTICE file in repo and not named in CREDITS.txt (C1 blocker)",
+      "c1_blocker": true
+    },
+    {
+      "path": "libs/draco/draco_wasm_wrapper.js",
+      "source": "Google Draco decoder",
+      "terms_evidence": "UNKNOWN",
+      "license_locator": null,
+      "locator_sha256": null,
+      "status": "UNKNOWN",
+      "reason": "Bundled decoder binaries under libs/draco/; no LICENSE/NOTICE file in repo and not named in CREDITS.txt (C1 blocker)",
+      "c1_blocker": true
+    },
+    {
+      "path": "libs/meshoptimizer/meshopt_simplifier.js",
+      "source": "meshoptimizer",
+      "terms_evidence": "MIT",
+      "license_locator": "CREDITS.txt",
+      "locator_sha256": "01352f87de46a716196a363daf3db4124ec79a644b69551581b5a24e34570456",
+      "status": "VERIFIED_DOCUMENTED",
+      "reason": "Named in CREDITS.txt: 'meshoptimizer (MIT)'",
+      "c1_blocker": false
+    },
+    {
+      "path": "libs/three/build/three.module.js",
+      "source": "three.js r160",
+      "terms_evidence": "MIT",
+      "license_locator": "CREDITS.txt",
+      "locator_sha256": "01352f87de46a716196a363daf3db4124ec79a644b69551581b5a24e34570456",
+      "status": "VERIFIED_DOCUMENTED",
+      "reason": "Named in CREDITS.txt: 'three.js r160 (MIT)'",
+      "c1_blocker": false
+    },
+    {
+      "path": "libs/three/examples/jsm/geometries/RoundedBoxGeometry.js",
+      "source": "three.js r160",
+      "terms_evidence": "MIT",
+      "license_locator": "CREDITS.txt",
+      "locator_sha256": "01352f87de46a716196a363daf3db4124ec79a644b69551581b5a24e34570456",
+      "status": "VERIFIED_DOCUMENTED",
+      "reason": "Named in CREDITS.txt: 'three.js r160 (MIT)'",
+      "c1_blocker": false
+    },
+    {
+      "path": "libs/three/examples/jsm/loaders/DRACOLoader.js",
+      "source": "three.js r160",
+      "terms_evidence": "MIT",
+      "license_locator": "CREDITS.txt",
+      "locator_sha256": "01352f87de46a716196a363daf3db4124ec79a644b69551581b5a24e34570456",
+      "status": "VERIFIED_DOCUMENTED",
+      "reason": "Named in CREDITS.txt: 'three.js r160 (MIT)'",
+      "c1_blocker": false
+    },
+    {
+      "path": "libs/three/examples/jsm/loaders/GLTFLoader.js",
+      "source": "three.js r160",
+      "terms_evidence": "MIT",
+      "license_locator": "CREDITS.txt",
+      "locator_sha256": "01352f87de46a716196a363daf3db4124ec79a644b69551581b5a24e34570456",
+      "status": "VERIFIED_DOCUMENTED",
+      "reason": "Named in CREDITS.txt: 'three.js r160 (MIT)'",
+      "c1_blocker": false
+    },
+    {
+      "path": "libs/three/examples/jsm/math/SimplexNoise.js",
+      "source": "three.js r160",
+      "terms_evidence": "MIT",
+      "license_locator": "CREDITS.txt",
+      "locator_sha256": "01352f87de46a716196a363daf3db4124ec79a644b69551581b5a24e34570456",
+      "status": "VERIFIED_DOCUMENTED",
+      "reason": "Named in CREDITS.txt: 'three.js r160 (MIT)'",
+      "c1_blocker": false
+    },
+    {
+      "path": "libs/three/examples/jsm/objects/Sky.js",
+      "source": "three.js r160",
+      "terms_evidence": "MIT",
+      "license_locator": "CREDITS.txt",
+      "locator_sha256": "01352f87de46a716196a363daf3db4124ec79a644b69551581b5a24e34570456",
+      "status": "VERIFIED_DOCUMENTED",
+      "reason": "Named in CREDITS.txt: 'three.js r160 (MIT)'",
+      "c1_blocker": false
+    },
+    {
+      "path": "libs/three/examples/jsm/objects/Water.js",
+      "source": "three.js r160",
+      "terms_evidence": "MIT",
+      "license_locator": "CREDITS.txt",
+      "locator_sha256": "01352f87de46a716196a363daf3db4124ec79a644b69551581b5a24e34570456",
+      "status": "VERIFIED_DOCUMENTED",
+      "reason": "Named in CREDITS.txt: 'three.js r160 (MIT)'",
+      "c1_blocker": false
+    },
+    {
+      "path": "libs/three/examples/jsm/postprocessing/EffectComposer.js",
+      "source": "three.js r160",
+      "terms_evidence": "MIT",
+      "license_locator": "CREDITS.txt",
+      "locator_sha256": "01352f87de46a716196a363daf3db4124ec79a644b69551581b5a24e34570456",
+      "status": "VERIFIED_DOCUMENTED",
+      "reason": "Named in CREDITS.txt: 'three.js r160 (MIT)'",
+      "c1_blocker": false
+    },
+    {
+      "path": "libs/three/examples/jsm/postprocessing/MaskPass.js",
+      "source": "three.js r160",
+      "terms_evidence": "MIT",
+      "license_locator": "CREDITS.txt",
+      "locator_sha256": "01352f87de46a716196a363daf3db4124ec79a644b69551581b5a24e34570456",
+      "status": "VERIFIED_DOCUMENTED",
+      "reason": "Named in CREDITS.txt: 'three.js r160 (MIT)'",
+      "c1_blocker": false
+    },
+    {
+      "path": "libs/three/examples/jsm/postprocessing/OutputPass.js",
+      "source": "three.js r160",
+      "terms_evidence": "MIT",
+      "license_locator": "CREDITS.txt",
+      "locator_sha256": "01352f87de46a716196a363daf3db4124ec79a644b69551581b5a24e34570456",
+      "status": "VERIFIED_DOCUMENTED",
+      "reason": "Named in CREDITS.txt: 'three.js r160 (MIT)'",
+      "c1_blocker": false
+    },
+    {
+      "path": "libs/three/examples/jsm/postprocessing/Pass.js",
+      "source": "three.js r160",
+      "terms_evidence": "MIT",
+      "license_locator": "CREDITS.txt",
+      "locator_sha256": "01352f87de46a716196a363daf3db4124ec79a644b69551581b5a24e34570456",
+      "status": "VERIFIED_DOCUMENTED",
+      "reason": "Named in CREDITS.txt: 'three.js r160 (MIT)'",
+      "c1_blocker": false
+    },
+    {
+      "path": "libs/three/examples/jsm/postprocessing/RenderPass.js",
+      "source": "three.js r160",
+      "terms_evidence": "MIT",
+      "license_locator": "CREDITS.txt",
+      "locator_sha256": "01352f87de46a716196a363daf3db4124ec79a644b69551581b5a24e34570456",
+      "status": "VERIFIED_DOCUMENTED",
+      "reason": "Named in CREDITS.txt: 'three.js r160 (MIT)'",
+      "c1_blocker": false
+    },
+    {
+      "path": "libs/three/examples/jsm/postprocessing/SMAAPass.js",
+      "source": "three.js r160",
+      "terms_evidence": "MIT",
+      "license_locator": "CREDITS.txt",
+      "locator_sha256": "01352f87de46a716196a363daf3db4124ec79a644b69551581b5a24e34570456",
+      "status": "VERIFIED_DOCUMENTED",
+      "reason": "Named in CREDITS.txt: 'three.js r160 (MIT)'",
+      "c1_blocker": false
+    },
+    {
+      "path": "libs/three/examples/jsm/postprocessing/SSAOPass.js",
+      "source": "three.js r160",
+      "terms_evidence": "MIT",
+      "license_locator": "CREDITS.txt",
+      "locator_sha256": "01352f87de46a716196a363daf3db4124ec79a644b69551581b5a24e34570456",
+      "status": "VERIFIED_DOCUMENTED",
+      "reason": "Named in CREDITS.txt: 'three.js r160 (MIT)'",
+      "c1_blocker": false
+    },
+    {
+      "path": "libs/three/examples/jsm/postprocessing/ShaderPass.js",
+      "source": "three.js r160",
+      "terms_evidence": "MIT",
+      "license_locator": "CREDITS.txt",
+      "locator_sha256": "01352f87de46a716196a363daf3db4124ec79a644b69551581b5a24e34570456",
+      "status": "VERIFIED_DOCUMENTED",
+      "reason": "Named in CREDITS.txt: 'three.js r160 (MIT)'",
+      "c1_blocker": false
+    },
+    {
+      "path": "libs/three/examples/jsm/postprocessing/UnrealBloomPass.js",
+      "source": "three.js r160",
+      "terms_evidence": "MIT",
+      "license_locator": "CREDITS.txt",
+      "locator_sha256": "01352f87de46a716196a363daf3db4124ec79a644b69551581b5a24e34570456",
+      "status": "VERIFIED_DOCUMENTED",
+      "reason": "Named in CREDITS.txt: 'three.js r160 (MIT)'",
+      "c1_blocker": false
+    },
+    {
+      "path": "libs/three/examples/jsm/shaders/CopyShader.js",
+      "source": "three.js r160",
+      "terms_evidence": "MIT",
+      "license_locator": "CREDITS.txt",
+      "locator_sha256": "01352f87de46a716196a363daf3db4124ec79a644b69551581b5a24e34570456",
+      "status": "VERIFIED_DOCUMENTED",
+      "reason": "Named in CREDITS.txt: 'three.js r160 (MIT)'",
+      "c1_blocker": false
+    },
+    {
+      "path": "libs/three/examples/jsm/shaders/FXAAShader.js",
+      "source": "three.js r160",
+      "terms_evidence": "MIT",
+      "license_locator": "CREDITS.txt",
+      "locator_sha256": "01352f87de46a716196a363daf3db4124ec79a644b69551581b5a24e34570456",
+      "status": "VERIFIED_DOCUMENTED",
+      "reason": "Named in CREDITS.txt: 'three.js r160 (MIT)'",
+      "c1_blocker": false
+    },
+    {
+      "path": "libs/three/examples/jsm/shaders/LuminosityHighPassShader.js",
+      "source": "three.js r160",
+      "terms_evidence": "MIT",
+      "license_locator": "CREDITS.txt",
+      "locator_sha256": "01352f87de46a716196a363daf3db4124ec79a644b69551581b5a24e34570456",
+      "status": "VERIFIED_DOCUMENTED",
+      "reason": "Named in CREDITS.txt: 'three.js r160 (MIT)'",
+      "c1_blocker": false
+    },
+    {
+      "path": "libs/three/examples/jsm/shaders/OutputShader.js",
+      "source": "three.js r160",
+      "terms_evidence": "MIT",
+      "license_locator": "CREDITS.txt",
+      "locator_sha256": "01352f87de46a716196a363daf3db4124ec79a644b69551581b5a24e34570456",
+      "status": "VERIFIED_DOCUMENTED",
+      "reason": "Named in CREDITS.txt: 'three.js r160 (MIT)'",
+      "c1_blocker": false
+    },
+    {
+      "path": "libs/three/examples/jsm/shaders/SMAAShader.js",
+      "source": "three.js r160",
+      "terms_evidence": "MIT",
+      "license_locator": "CREDITS.txt",
+      "locator_sha256": "01352f87de46a716196a363daf3db4124ec79a644b69551581b5a24e34570456",
+      "status": "VERIFIED_DOCUMENTED",
+      "reason": "Named in CREDITS.txt: 'three.js r160 (MIT)'",
+      "c1_blocker": false
+    },
+    {
+      "path": "libs/three/examples/jsm/shaders/SSAOShader.js",
+      "source": "three.js r160",
+      "terms_evidence": "MIT",
+      "license_locator": "CREDITS.txt",
+      "locator_sha256": "01352f87de46a716196a363daf3db4124ec79a644b69551581b5a24e34570456",
+      "status": "VERIFIED_DOCUMENTED",
+      "reason": "Named in CREDITS.txt: 'three.js r160 (MIT)'",
+      "c1_blocker": false
+    },
+    {
+      "path": "libs/three/examples/jsm/utils/BufferGeometryUtils.js",
+      "source": "three.js r160",
+      "terms_evidence": "MIT",
+      "license_locator": "CREDITS.txt",
+      "locator_sha256": "01352f87de46a716196a363daf3db4124ec79a644b69551581b5a24e34570456",
+      "status": "VERIFIED_DOCUMENTED",
+      "reason": "Named in CREDITS.txt: 'three.js r160 (MIT)'",
+      "c1_blocker": false
+    },
+    {
+      "path": "libs/three/examples/jsm/utils/SkeletonUtils.js",
+      "source": "three.js r160",
+      "terms_evidence": "MIT",
+      "license_locator": "CREDITS.txt",
+      "locator_sha256": "01352f87de46a716196a363daf3db4124ec79a644b69551581b5a24e34570456",
+      "status": "VERIFIED_DOCUMENTED",
+      "reason": "Named in CREDITS.txt: 'three.js r160 (MIT)'",
+      "c1_blocker": false
+    },
+    {
+      "path": "manifest.webmanifest",
+      "source": "Project PWA webmanifest",
+      "terms_evidence": "Project original",
+      "license_locator": null,
+      "locator_sha256": null,
+      "status": "NOT_APPLICABLE",
+      "reason": "First-party PWA manifest",
+      "c1_blocker": false
+    },
+    {
+      "path": "manifest.zh-TW.webmanifest",
+      "source": "Project PWA webmanifest",
+      "terms_evidence": "Project original",
+      "license_locator": null,
+      "locator_sha256": null,
+      "status": "NOT_APPLICABLE",
+      "reason": "First-party PWA manifest",
+      "c1_blocker": false
+    },
+    {
+      "path": "models/Michelle.glb",
+      "source": "three.js examples",
+      "terms_evidence": "Third-party (deferred per CREDITS.txt)",
+      "license_locator": "CREDITS.txt",
+      "locator_sha256": "01352f87de46a716196a363daf3db4124ec79a644b69551581b5a24e34570456",
+      "status": "UNKNOWN",
+      "reason": "Named in CREDITS.txt as three.js official examples ('\u7248\u6b0a\u8207\u6388\u6b0a\u4f9d\u539f\u4f5c\u8005') without specifying license name or upstream LICENSE file (C1 blocker)",
+      "c1_blocker": true
+    },
+    {
+      "path": "models/Soldier.glb",
+      "source": "three.js examples",
+      "terms_evidence": "Third-party (deferred per CREDITS.txt)",
+      "license_locator": "CREDITS.txt",
+      "locator_sha256": "01352f87de46a716196a363daf3db4124ec79a644b69551581b5a24e34570456",
+      "status": "UNKNOWN",
+      "reason": "Named in CREDITS.txt as three.js official examples ('\u7248\u6b0a\u8207\u6388\u6b0a\u4f9d\u539f\u4f5c\u8005') without specifying license name or upstream LICENSE file (C1 blocker)",
+      "c1_blocker": true
+    },
+    {
+      "path": "models/Xbot.glb",
+      "source": "three.js examples",
+      "terms_evidence": "Third-party (deferred per CREDITS.txt)",
+      "license_locator": "CREDITS.txt",
+      "locator_sha256": "01352f87de46a716196a363daf3db4124ec79a644b69551581b5a24e34570456",
+      "status": "UNKNOWN",
+      "reason": "Named in CREDITS.txt as three.js official examples ('\u7248\u6b0a\u8207\u6388\u6b0a\u4f9d\u539f\u4f5c\u8005') without specifying license name or upstream LICENSE file (C1 blocker)",
+      "c1_blocker": true
+    },
+    {
+      "path": "models/cars/fordgt500cop.glb",
+      "source": "Sketchfab / player-provided car model",
+      "terms_evidence": "Third-party (deferred per CREDITS.txt)",
+      "license_locator": "CREDITS.txt",
+      "locator_sha256": "01352f87de46a716196a363daf3db4124ec79a644b69551581b5a24e34570456",
+      "status": "UNKNOWN",
+      "reason": "Named in CREDITS.txt as player-provided Sketchfab download ('\u7248\u6b0a\u8207\u6388\u6b0a\u4f9d\u539f\u4f5c\u8005') without specifying license name, URL, or upstream LICENSE file (C1 blocker)",
+      "c1_blocker": true
+    },
+    {
+      "path": "models/cars/kenney_traffic.glb",
+      "source": "Kenney Car Kit 3.1",
+      "terms_evidence": "name-mapped (file name + CREDITS.txt 'Kenney Car Kit 3.1 traffic cars'), not embedded provenance",
+      "license_locator": "CREDITS.txt",
+      "locator_sha256": "01352f87de46a716196a363daf3db4124ec79a644b69551581b5a24e34570456",
+      "status": "VERIFIED_DOCUMENTED",
+      "reason": "name-mapped (file name + CREDITS.txt 'Kenney Car Kit 3.1 traffic cars'), not embedded provenance",
+      "c1_blocker": false
+    },
+    {
+      "path": "models/cars/lexuslc500.glb",
+      "source": "Sketchfab / player-provided car model",
+      "terms_evidence": "Third-party (deferred per CREDITS.txt)",
+      "license_locator": "CREDITS.txt",
+      "locator_sha256": "01352f87de46a716196a363daf3db4124ec79a644b69551581b5a24e34570456",
+      "status": "UNKNOWN",
+      "reason": "Named in CREDITS.txt as player-provided Sketchfab download ('\u7248\u6b0a\u8207\u6388\u6b0a\u4f9d\u539f\u4f5c\u8005') without specifying license name, URL, or upstream LICENSE file (C1 blocker)",
+      "c1_blocker": true
+    },
+    {
+      "path": "models/cars/porsche911.glb",
+      "source": "Sketchfab / player-provided car model",
+      "terms_evidence": "Third-party (deferred per CREDITS.txt)",
+      "license_locator": "CREDITS.txt",
+      "locator_sha256": "01352f87de46a716196a363daf3db4124ec79a644b69551581b5a24e34570456",
+      "status": "UNKNOWN",
+      "reason": "Named in CREDITS.txt as player-provided Sketchfab download ('\u7248\u6b0a\u8207\u6388\u6b0a\u4f9d\u539f\u4f5c\u8005') without specifying license name, URL, or upstream LICENSE file (C1 blocker)",
+      "c1_blocker": true
+    },
+    {
+      "path": "models/ferrari.glb",
+      "source": "three.js examples",
+      "terms_evidence": "Third-party (deferred per CREDITS.txt)",
+      "license_locator": "CREDITS.txt",
+      "locator_sha256": "01352f87de46a716196a363daf3db4124ec79a644b69551581b5a24e34570456",
+      "status": "UNKNOWN",
+      "reason": "Named in CREDITS.txt as three.js official examples ('\u7248\u6b0a\u8207\u6388\u6b0a\u4f9d\u539f\u4f5c\u8005') without specifying license name or upstream LICENSE file (C1 blocker)",
+      "c1_blocker": true
+    },
+    {
+      "path": "models/polyhaven/Models/gltf/1k/barrel_03/barrel_03_1k.gltf",
+      "source": "Poly Haven",
+      "terms_evidence": "CC0",
+      "license_locator": "CREDITS.txt",
+      "locator_sha256": "01352f87de46a716196a363daf3db4124ec79a644b69551581b5a24e34570456",
+      "status": "VERIFIED_DOCUMENTED",
+      "reason": "Named in CREDITS.txt: 'Poly Haven (CC0)'",
+      "c1_blocker": false
+    },
+    {
+      "path": "models/polyhaven/Models/gltf/1k/covered_car/covered_car_1k.gltf",
+      "source": "Poly Haven",
+      "terms_evidence": "CC0",
+      "license_locator": "CREDITS.txt",
+      "locator_sha256": "01352f87de46a716196a363daf3db4124ec79a644b69551581b5a24e34570456",
+      "status": "VERIFIED_DOCUMENTED",
+      "reason": "Named in CREDITS.txt: 'Poly Haven (CC0)'",
+      "c1_blocker": false
+    },
+    {
+      "path": "models/polyhaven/Models/gltf/1k/modular_urban_apartments_facade/modular_urban_apartments_facade_1k.gltf",
+      "source": "Poly Haven",
+      "terms_evidence": "CC0",
+      "license_locator": "CREDITS.txt",
+      "locator_sha256": "01352f87de46a716196a363daf3db4124ec79a644b69551581b5a24e34570456",
+      "status": "VERIFIED_DOCUMENTED",
+      "reason": "Named in CREDITS.txt: 'Poly Haven (CC0)'",
+      "c1_blocker": false
+    },
+    {
+      "path": "models/polyhaven/Models/gltf/1k/painted_wooden_bench/painted_wooden_bench_1k.gltf",
+      "source": "Poly Haven",
+      "terms_evidence": "CC0",
+      "license_locator": "CREDITS.txt",
+      "locator_sha256": "01352f87de46a716196a363daf3db4124ec79a644b69551581b5a24e34570456",
+      "status": "VERIFIED_DOCUMENTED",
+      "reason": "Named in CREDITS.txt: 'Poly Haven (CC0)'",
+      "c1_blocker": false
+    },
+    {
+      "path": "models/polyhaven/Models/gltf/1k/street_lamp_01/street_lamp_01_1k.gltf",
+      "source": "Poly Haven",
+      "terms_evidence": "CC0",
+      "license_locator": "CREDITS.txt",
+      "locator_sha256": "01352f87de46a716196a363daf3db4124ec79a644b69551581b5a24e34570456",
+      "status": "VERIFIED_DOCUMENTED",
+      "reason": "Named in CREDITS.txt: 'Poly Haven (CC0)'",
+      "c1_blocker": false
+    },
+    {
+      "path": "models/polyhaven/Models/gltf/1k/water_manhole_cover/water_manhole_cover_1k.gltf",
+      "source": "Poly Haven",
+      "terms_evidence": "CC0",
+      "license_locator": "CREDITS.txt",
+      "locator_sha256": "01352f87de46a716196a363daf3db4124ec79a644b69551581b5a24e34570456",
+      "status": "VERIFIED_DOCUMENTED",
+      "reason": "Named in CREDITS.txt: 'Poly Haven (CC0)'",
+      "c1_blocker": false
+    },
+    {
+      "path": "models/polyhaven/Models/gltf/4k/barrel_03/barrel_03.bin",
+      "source": "Poly Haven",
+      "terms_evidence": "CC0",
+      "license_locator": "CREDITS.txt",
+      "locator_sha256": "01352f87de46a716196a363daf3db4124ec79a644b69551581b5a24e34570456",
+      "status": "VERIFIED_DOCUMENTED",
+      "reason": "Named in CREDITS.txt: 'Poly Haven (CC0)'",
+      "c1_blocker": false
+    },
+    {
+      "path": "models/polyhaven/Models/gltf/4k/painted_wooden_bench/painted_wooden_bench.bin",
+      "source": "Poly Haven",
+      "terms_evidence": "CC0",
+      "license_locator": "CREDITS.txt",
+      "locator_sha256": "01352f87de46a716196a363daf3db4124ec79a644b69551581b5a24e34570456",
+      "status": "VERIFIED_DOCUMENTED",
+      "reason": "Named in CREDITS.txt: 'Poly Haven (CC0)'",
+      "c1_blocker": false
+    },
+    {
+      "path": "models/polyhaven/Models/gltf/4k/water_manhole_cover/water_manhole_cover.bin",
+      "source": "Poly Haven",
+      "terms_evidence": "CC0",
+      "license_locator": "CREDITS.txt",
+      "locator_sha256": "01352f87de46a716196a363daf3db4124ec79a644b69551581b5a24e34570456",
+      "status": "VERIFIED_DOCUMENTED",
+      "reason": "Named in CREDITS.txt: 'Poly Haven (CC0)'",
+      "c1_blocker": false
+    },
+    {
+      "path": "models/polyhaven/Models/gltf/8k/covered_car/covered_car.bin",
+      "source": "Poly Haven",
+      "terms_evidence": "CC0",
+      "license_locator": "CREDITS.txt",
+      "locator_sha256": "01352f87de46a716196a363daf3db4124ec79a644b69551581b5a24e34570456",
+      "status": "VERIFIED_DOCUMENTED",
+      "reason": "Named in CREDITS.txt: 'Poly Haven (CC0)'",
+      "c1_blocker": false
+    },
+    {
+      "path": "models/polyhaven/Models/gltf/8k/modular_urban_apartments_facade/modular_urban_apartments_facade.bin",
+      "source": "Poly Haven",
+      "terms_evidence": "CC0",
+      "license_locator": "CREDITS.txt",
+      "locator_sha256": "01352f87de46a716196a363daf3db4124ec79a644b69551581b5a24e34570456",
+      "status": "VERIFIED_DOCUMENTED",
+      "reason": "Named in CREDITS.txt: 'Poly Haven (CC0)'",
+      "c1_blocker": false
+    },
+    {
+      "path": "models/polyhaven/Models/gltf/8k/street_lamp_01/street_lamp_01.bin",
+      "source": "Poly Haven",
+      "terms_evidence": "CC0",
+      "license_locator": "CREDITS.txt",
+      "locator_sha256": "01352f87de46a716196a363daf3db4124ec79a644b69551581b5a24e34570456",
+      "status": "VERIFIED_DOCUMENTED",
+      "reason": "Named in CREDITS.txt: 'Poly Haven (CC0)'",
+      "c1_blocker": false
+    },
+    {
+      "path": "models/polyhaven/Models/jpg/1k/barrel_03/barrel_03_arm_1k.jpg",
+      "source": "Poly Haven",
+      "terms_evidence": "CC0",
+      "license_locator": "CREDITS.txt",
+      "locator_sha256": "01352f87de46a716196a363daf3db4124ec79a644b69551581b5a24e34570456",
+      "status": "VERIFIED_DOCUMENTED",
+      "reason": "Named in CREDITS.txt: 'Poly Haven (CC0)'",
+      "c1_blocker": false
+    },
+    {
+      "path": "models/polyhaven/Models/jpg/1k/barrel_03/barrel_03_diff_1k.jpg",
+      "source": "Poly Haven",
+      "terms_evidence": "CC0",
+      "license_locator": "CREDITS.txt",
+      "locator_sha256": "01352f87de46a716196a363daf3db4124ec79a644b69551581b5a24e34570456",
+      "status": "VERIFIED_DOCUMENTED",
+      "reason": "Named in CREDITS.txt: 'Poly Haven (CC0)'",
+      "c1_blocker": false
+    },
+    {
+      "path": "models/polyhaven/Models/jpg/1k/barrel_03/barrel_03_nor_gl_1k.jpg",
+      "source": "Poly Haven",
+      "terms_evidence": "CC0",
+      "license_locator": "CREDITS.txt",
+      "locator_sha256": "01352f87de46a716196a363daf3db4124ec79a644b69551581b5a24e34570456",
+      "status": "VERIFIED_DOCUMENTED",
+      "reason": "Named in CREDITS.txt: 'Poly Haven (CC0)'",
+      "c1_blocker": false
+    },
+    {
+      "path": "models/polyhaven/Models/jpg/1k/covered_car/covered_car_arm_1k.jpg",
+      "source": "Poly Haven",
+      "terms_evidence": "CC0",
+      "license_locator": "CREDITS.txt",
+      "locator_sha256": "01352f87de46a716196a363daf3db4124ec79a644b69551581b5a24e34570456",
+      "status": "VERIFIED_DOCUMENTED",
+      "reason": "Named in CREDITS.txt: 'Poly Haven (CC0)'",
+      "c1_blocker": false
+    },
+    {
+      "path": "models/polyhaven/Models/jpg/1k/covered_car/covered_car_diff_1k.jpg",
+      "source": "Poly Haven",
+      "terms_evidence": "CC0",
+      "license_locator": "CREDITS.txt",
+      "locator_sha256": "01352f87de46a716196a363daf3db4124ec79a644b69551581b5a24e34570456",
+      "status": "VERIFIED_DOCUMENTED",
+      "reason": "Named in CREDITS.txt: 'Poly Haven (CC0)'",
+      "c1_blocker": false
+    },
+    {
+      "path": "models/polyhaven/Models/jpg/1k/covered_car/covered_car_nor_gl_1k.jpg",
+      "source": "Poly Haven",
+      "terms_evidence": "CC0",
+      "license_locator": "CREDITS.txt",
+      "locator_sha256": "01352f87de46a716196a363daf3db4124ec79a644b69551581b5a24e34570456",
+      "status": "VERIFIED_DOCUMENTED",
+      "reason": "Named in CREDITS.txt: 'Poly Haven (CC0)'",
+      "c1_blocker": false
+    },
+    {
+      "path": "models/polyhaven/Models/jpg/1k/modular_urban_apartments_facade/modular_urban_apartments_facade_objects_arm_1k.jpg",
+      "source": "Poly Haven",
+      "terms_evidence": "CC0",
+      "license_locator": "CREDITS.txt",
+      "locator_sha256": "01352f87de46a716196a363daf3db4124ec79a644b69551581b5a24e34570456",
+      "status": "VERIFIED_DOCUMENTED",
+      "reason": "Named in CREDITS.txt: 'Poly Haven (CC0)'",
+      "c1_blocker": false
+    },
+    {
+      "path": "models/polyhaven/Models/jpg/1k/modular_urban_apartments_facade/modular_urban_apartments_facade_objects_diff_1k.jpg",
+      "source": "Poly Haven",
+      "terms_evidence": "CC0",
+      "license_locator": "CREDITS.txt",
+      "locator_sha256": "01352f87de46a716196a363daf3db4124ec79a644b69551581b5a24e34570456",
+      "status": "VERIFIED_DOCUMENTED",
+      "reason": "Named in CREDITS.txt: 'Poly Haven (CC0)'",
+      "c1_blocker": false
+    },
+    {
+      "path": "models/polyhaven/Models/jpg/1k/modular_urban_apartments_facade/modular_urban_apartments_facade_objects_nor_gl_1k.jpg",
+      "source": "Poly Haven",
+      "terms_evidence": "CC0",
+      "license_locator": "CREDITS.txt",
+      "locator_sha256": "01352f87de46a716196a363daf3db4124ec79a644b69551581b5a24e34570456",
+      "status": "VERIFIED_DOCUMENTED",
+      "reason": "Named in CREDITS.txt: 'Poly Haven (CC0)'",
+      "c1_blocker": false
+    },
+    {
+      "path": "models/polyhaven/Models/jpg/1k/modular_urban_apartments_facade/modular_urban_apartments_facade_plaster_arm_1k.jpg",
+      "source": "Poly Haven",
+      "terms_evidence": "CC0",
+      "license_locator": "CREDITS.txt",
+      "locator_sha256": "01352f87de46a716196a363daf3db4124ec79a644b69551581b5a24e34570456",
+      "status": "VERIFIED_DOCUMENTED",
+      "reason": "Named in CREDITS.txt: 'Poly Haven (CC0)'",
+      "c1_blocker": false
+    },
+    {
+      "path": "models/polyhaven/Models/jpg/1k/modular_urban_apartments_facade/modular_urban_apartments_facade_plaster_diff_1k.jpg",
+      "source": "Poly Haven",
+      "terms_evidence": "CC0",
+      "license_locator": "CREDITS.txt",
+      "locator_sha256": "01352f87de46a716196a363daf3db4124ec79a644b69551581b5a24e34570456",
+      "status": "VERIFIED_DOCUMENTED",
+      "reason": "Named in CREDITS.txt: 'Poly Haven (CC0)'",
+      "c1_blocker": false
+    },
+    {
+      "path": "models/polyhaven/Models/jpg/1k/modular_urban_apartments_facade/modular_urban_apartments_facade_plaster_nor_gl_1k.jpg",
+      "source": "Poly Haven",
+      "terms_evidence": "CC0",
+      "license_locator": "CREDITS.txt",
+      "locator_sha256": "01352f87de46a716196a363daf3db4124ec79a644b69551581b5a24e34570456",
+      "status": "VERIFIED_DOCUMENTED",
+      "reason": "Named in CREDITS.txt: 'Poly Haven (CC0)'",
+      "c1_blocker": false
+    },
+    {
+      "path": "models/polyhaven/Models/jpg/1k/modular_urban_apartments_facade/modular_urban_apartments_facade_trim_01_arm_1k.jpg",
+      "source": "Poly Haven",
+      "terms_evidence": "CC0",
+      "license_locator": "CREDITS.txt",
+      "locator_sha256": "01352f87de46a716196a363daf3db4124ec79a644b69551581b5a24e34570456",
+      "status": "VERIFIED_DOCUMENTED",
+      "reason": "Named in CREDITS.txt: 'Poly Haven (CC0)'",
+      "c1_blocker": false
+    },
+    {
+      "path": "models/polyhaven/Models/jpg/1k/modular_urban_apartments_facade/modular_urban_apartments_facade_trim_01_diff_1k.jpg",
+      "source": "Poly Haven",
+      "terms_evidence": "CC0",
+      "license_locator": "CREDITS.txt",
+      "locator_sha256": "01352f87de46a716196a363daf3db4124ec79a644b69551581b5a24e34570456",
+      "status": "VERIFIED_DOCUMENTED",
+      "reason": "Named in CREDITS.txt: 'Poly Haven (CC0)'",
+      "c1_blocker": false
+    },
+    {
+      "path": "models/polyhaven/Models/jpg/1k/modular_urban_apartments_facade/modular_urban_apartments_facade_trim_01_nor_gl_1k.jpg",
+      "source": "Poly Haven",
+      "terms_evidence": "CC0",
+      "license_locator": "CREDITS.txt",
+      "locator_sha256": "01352f87de46a716196a363daf3db4124ec79a644b69551581b5a24e34570456",
+      "status": "VERIFIED_DOCUMENTED",
+      "reason": "Named in CREDITS.txt: 'Poly Haven (CC0)'",
+      "c1_blocker": false
+    },
+    {
+      "path": "models/polyhaven/Models/jpg/1k/modular_urban_apartments_facade/modular_urban_apartments_facade_trim_02_arm_1k.jpg",
+      "source": "Poly Haven",
+      "terms_evidence": "CC0",
+      "license_locator": "CREDITS.txt",
+      "locator_sha256": "01352f87de46a716196a363daf3db4124ec79a644b69551581b5a24e34570456",
+      "status": "VERIFIED_DOCUMENTED",
+      "reason": "Named in CREDITS.txt: 'Poly Haven (CC0)'",
+      "c1_blocker": false
+    },
+    {
+      "path": "models/polyhaven/Models/jpg/1k/modular_urban_apartments_facade/modular_urban_apartments_facade_trim_02_diff_1k.jpg",
+      "source": "Poly Haven",
+      "terms_evidence": "CC0",
+      "license_locator": "CREDITS.txt",
+      "locator_sha256": "01352f87de46a716196a363daf3db4124ec79a644b69551581b5a24e34570456",
+      "status": "VERIFIED_DOCUMENTED",
+      "reason": "Named in CREDITS.txt: 'Poly Haven (CC0)'",
+      "c1_blocker": false
+    },
+    {
+      "path": "models/polyhaven/Models/jpg/1k/modular_urban_apartments_facade/modular_urban_apartments_facade_trim_02_nor_gl_1k.jpg",
+      "source": "Poly Haven",
+      "terms_evidence": "CC0",
+      "license_locator": "CREDITS.txt",
+      "locator_sha256": "01352f87de46a716196a363daf3db4124ec79a644b69551581b5a24e34570456",
+      "status": "VERIFIED_DOCUMENTED",
+      "reason": "Named in CREDITS.txt: 'Poly Haven (CC0)'",
+      "c1_blocker": false
+    },
+    {
+      "path": "models/polyhaven/Models/jpg/1k/painted_wooden_bench/painted_wooden_bench_arm_1k.jpg",
+      "source": "Poly Haven",
+      "terms_evidence": "CC0",
+      "license_locator": "CREDITS.txt",
+      "locator_sha256": "01352f87de46a716196a363daf3db4124ec79a644b69551581b5a24e34570456",
+      "status": "VERIFIED_DOCUMENTED",
+      "reason": "Named in CREDITS.txt: 'Poly Haven (CC0)'",
+      "c1_blocker": false
+    },
+    {
+      "path": "models/polyhaven/Models/jpg/1k/painted_wooden_bench/painted_wooden_bench_diff_1k.jpg",
+      "source": "Poly Haven",
+      "terms_evidence": "CC0",
+      "license_locator": "CREDITS.txt",
+      "locator_sha256": "01352f87de46a716196a363daf3db4124ec79a644b69551581b5a24e34570456",
+      "status": "VERIFIED_DOCUMENTED",
+      "reason": "Named in CREDITS.txt: 'Poly Haven (CC0)'",
+      "c1_blocker": false
+    },
+    {
+      "path": "models/polyhaven/Models/jpg/1k/painted_wooden_bench/painted_wooden_bench_nor_gl_1k.jpg",
+      "source": "Poly Haven",
+      "terms_evidence": "CC0",
+      "license_locator": "CREDITS.txt",
+      "locator_sha256": "01352f87de46a716196a363daf3db4124ec79a644b69551581b5a24e34570456",
+      "status": "VERIFIED_DOCUMENTED",
+      "reason": "Named in CREDITS.txt: 'Poly Haven (CC0)'",
+      "c1_blocker": false
+    },
+    {
+      "path": "models/polyhaven/Models/jpg/1k/street_lamp_01/street_lamp_01_arm_1k.jpg",
+      "source": "Poly Haven",
+      "terms_evidence": "CC0",
+      "license_locator": "CREDITS.txt",
+      "locator_sha256": "01352f87de46a716196a363daf3db4124ec79a644b69551581b5a24e34570456",
+      "status": "VERIFIED_DOCUMENTED",
+      "reason": "Named in CREDITS.txt: 'Poly Haven (CC0)'",
+      "c1_blocker": false
+    },
+    {
+      "path": "models/polyhaven/Models/jpg/1k/street_lamp_01/street_lamp_01_diff_1k.jpg",
+      "source": "Poly Haven",
+      "terms_evidence": "CC0",
+      "license_locator": "CREDITS.txt",
+      "locator_sha256": "01352f87de46a716196a363daf3db4124ec79a644b69551581b5a24e34570456",
+      "status": "VERIFIED_DOCUMENTED",
+      "reason": "Named in CREDITS.txt: 'Poly Haven (CC0)'",
+      "c1_blocker": false
+    },
+    {
+      "path": "models/polyhaven/Models/jpg/1k/street_lamp_01/street_lamp_01_nor_gl_1k.jpg",
+      "source": "Poly Haven",
+      "terms_evidence": "CC0",
+      "license_locator": "CREDITS.txt",
+      "locator_sha256": "01352f87de46a716196a363daf3db4124ec79a644b69551581b5a24e34570456",
+      "status": "VERIFIED_DOCUMENTED",
+      "reason": "Named in CREDITS.txt: 'Poly Haven (CC0)'",
+      "c1_blocker": false
+    },
+    {
+      "path": "models/polyhaven/Models/jpg/1k/water_manhole_cover/water_manhole_cover_arm_1k.jpg",
+      "source": "Poly Haven",
+      "terms_evidence": "CC0",
+      "license_locator": "CREDITS.txt",
+      "locator_sha256": "01352f87de46a716196a363daf3db4124ec79a644b69551581b5a24e34570456",
+      "status": "VERIFIED_DOCUMENTED",
+      "reason": "Named in CREDITS.txt: 'Poly Haven (CC0)'",
+      "c1_blocker": false
+    },
+    {
+      "path": "models/polyhaven/Models/jpg/1k/water_manhole_cover/water_manhole_cover_diff_1k.jpg",
+      "source": "Poly Haven",
+      "terms_evidence": "CC0",
+      "license_locator": "CREDITS.txt",
+      "locator_sha256": "01352f87de46a716196a363daf3db4124ec79a644b69551581b5a24e34570456",
+      "status": "VERIFIED_DOCUMENTED",
+      "reason": "Named in CREDITS.txt: 'Poly Haven (CC0)'",
+      "c1_blocker": false
+    },
+    {
+      "path": "models/polyhaven/Models/jpg/1k/water_manhole_cover/water_manhole_cover_nor_gl_1k.jpg",
+      "source": "Poly Haven",
+      "terms_evidence": "CC0",
+      "license_locator": "CREDITS.txt",
+      "locator_sha256": "01352f87de46a716196a363daf3db4124ec79a644b69551581b5a24e34570456",
+      "status": "VERIFIED_DOCUMENTED",
+      "reason": "Named in CREDITS.txt: 'Poly Haven (CC0)'",
+      "c1_blocker": false
+    },
+    {
+      "path": "textures/polyhaven/aerial_grass_rock/aerial_grass_rock_diff_1k.jpg",
+      "source": "Poly Haven",
+      "terms_evidence": "CC0",
+      "license_locator": "CREDITS.txt",
+      "locator_sha256": "01352f87de46a716196a363daf3db4124ec79a644b69551581b5a24e34570456",
+      "status": "VERIFIED_DOCUMENTED",
+      "reason": "Named in CREDITS.txt: 'Poly Haven (CC0)'",
+      "c1_blocker": false
+    },
+    {
+      "path": "textures/polyhaven/aerial_grass_rock/aerial_grass_rock_nor_gl_1k.jpg",
+      "source": "Poly Haven",
+      "terms_evidence": "CC0",
+      "license_locator": "CREDITS.txt",
+      "locator_sha256": "01352f87de46a716196a363daf3db4124ec79a644b69551581b5a24e34570456",
+      "status": "VERIFIED_DOCUMENTED",
+      "reason": "Named in CREDITS.txt: 'Poly Haven (CC0)'",
+      "c1_blocker": false
+    },
+    {
+      "path": "textures/polyhaven/asphalt_02/asphalt_02_nor_gl_1k.jpg",
+      "source": "Poly Haven",
+      "terms_evidence": "CC0",
+      "license_locator": "CREDITS.txt",
+      "locator_sha256": "01352f87de46a716196a363daf3db4124ec79a644b69551581b5a24e34570456",
+      "status": "VERIFIED_DOCUMENTED",
+      "reason": "Named in CREDITS.txt: 'Poly Haven (CC0)'",
+      "c1_blocker": false
+    },
+    {
+      "path": "textures/polyhaven/asphalt_02/asphalt_02_rough_1k.jpg",
+      "source": "Poly Haven",
+      "terms_evidence": "CC0",
+      "license_locator": "CREDITS.txt",
+      "locator_sha256": "01352f87de46a716196a363daf3db4124ec79a644b69551581b5a24e34570456",
+      "status": "VERIFIED_DOCUMENTED",
+      "reason": "Named in CREDITS.txt: 'Poly Haven (CC0)'",
+      "c1_blocker": false
+    },
+    {
+      "path": "textures/polyhaven/concrete_wall_008/concrete_wall_008_diff_1k.jpg",
+      "source": "Poly Haven",
+      "terms_evidence": "CC0",
+      "license_locator": "CREDITS.txt",
+      "locator_sha256": "01352f87de46a716196a363daf3db4124ec79a644b69551581b5a24e34570456",
+      "status": "VERIFIED_DOCUMENTED",
+      "reason": "Named in CREDITS.txt: 'Poly Haven (CC0)'",
+      "c1_blocker": false
+    },
+    {
+      "path": "textures/polyhaven/concrete_wall_008/concrete_wall_008_nor_gl_1k.jpg",
+      "source": "Poly Haven",
+      "terms_evidence": "CC0",
+      "license_locator": "CREDITS.txt",
+      "locator_sha256": "01352f87de46a716196a363daf3db4124ec79a644b69551581b5a24e34570456",
+      "status": "VERIFIED_DOCUMENTED",
+      "reason": "Named in CREDITS.txt: 'Poly Haven (CC0)'",
+      "c1_blocker": false
+    },
+    {
+      "path": "textures/polyhaven/red_brick_03/red_brick_03_diff_1k.jpg",
+      "source": "Poly Haven",
+      "terms_evidence": "CC0",
+      "license_locator": "CREDITS.txt",
+      "locator_sha256": "01352f87de46a716196a363daf3db4124ec79a644b69551581b5a24e34570456",
+      "status": "VERIFIED_DOCUMENTED",
+      "reason": "Named in CREDITS.txt: 'Poly Haven (CC0)'",
+      "c1_blocker": false
+    },
+    {
+      "path": "textures/polyhaven/red_brick_03/red_brick_03_nor_gl_1k.jpg",
+      "source": "Poly Haven",
+      "terms_evidence": "CC0",
+      "license_locator": "CREDITS.txt",
+      "locator_sha256": "01352f87de46a716196a363daf3db4124ec79a644b69551581b5a24e34570456",
+      "status": "VERIFIED_DOCUMENTED",
+      "reason": "Named in CREDITS.txt: 'Poly Haven (CC0)'",
+      "c1_blocker": false
+    },
+    {
+      "path": "textures/polyhaven/rock_face/rock_face_diff_1k.jpg",
+      "source": "Poly Haven",
+      "terms_evidence": "CC0",
+      "license_locator": "CREDITS.txt",
+      "locator_sha256": "01352f87de46a716196a363daf3db4124ec79a644b69551581b5a24e34570456",
+      "status": "VERIFIED_DOCUMENTED",
+      "reason": "Named in CREDITS.txt: 'Poly Haven (CC0)'",
+      "c1_blocker": false
+    },
+    {
+      "path": "textures/polyhaven/rock_face/rock_face_nor_gl_1k.jpg",
+      "source": "Poly Haven",
+      "terms_evidence": "CC0",
+      "license_locator": "CREDITS.txt",
+      "locator_sha256": "01352f87de46a716196a363daf3db4124ec79a644b69551581b5a24e34570456",
+      "status": "VERIFIED_DOCUMENTED",
+      "reason": "Named in CREDITS.txt: 'Poly Haven (CC0)'",
+      "c1_blocker": false
+    },
+    {
+      "path": "textures/polyhaven/snow_02/snow_02_diff_1k.jpg",
+      "source": "Poly Haven",
+      "terms_evidence": "CC0",
+      "license_locator": "CREDITS.txt",
+      "locator_sha256": "01352f87de46a716196a363daf3db4124ec79a644b69551581b5a24e34570456",
+      "status": "VERIFIED_DOCUMENTED",
+      "reason": "Named in CREDITS.txt: 'Poly Haven (CC0)'",
+      "c1_blocker": false
+    },
+    {
+      "path": "textures/polyhaven/snow_02/snow_02_nor_gl_1k.jpg",
+      "source": "Poly Haven",
+      "terms_evidence": "CC0",
+      "license_locator": "CREDITS.txt",
+      "locator_sha256": "01352f87de46a716196a363daf3db4124ec79a644b69551581b5a24e34570456",
+      "status": "VERIFIED_DOCUMENTED",
+      "reason": "Named in CREDITS.txt: 'Poly Haven (CC0)'",
+      "c1_blocker": false
+    },
+    {
+      "path": "textures/waternormals.jpg",
+      "source": "three.js examples",
+      "terms_evidence": "Third-party (deferred per CREDITS.txt)",
+      "license_locator": "CREDITS.txt",
+      "locator_sha256": "01352f87de46a716196a363daf3db4124ec79a644b69551581b5a24e34570456",
+      "status": "UNKNOWN",
+      "reason": "Named in CREDITS.txt as three.js official examples ('\u7248\u6b0a\u8207\u6388\u6b0a\u4f9d\u539f\u4f5c\u8005') without specifying license name or upstream LICENSE file (C1 blocker)",
+      "c1_blocker": true
+    }
+  ]
+}

@@ -1,0 +1,585 @@
+{
+  "schema_version": "we04a2-manifest-stage3-1.0",
+  "task": "T-019A2 / WE-04A2 Stage 3 (R07-R08)",
+  "operator": "Gemini Antigravity Stage 3",
+  "execution_sha": "2549a5066fee52f8ed8a00b75237844fca501511",
+  "git_status_porcelain": "",
+  "tracked_files_modified": 0,
+  "timestamp_utc_metadata_only": "2026-12-05T04:37:10Z",
+  "index_html_sha256": "d1a2f20abdd60f30f13187911d81e565f3a68d96860ace69b06d14b86a14a082",
+  "sw_js_sha256": "d974281f1d646dac158fd7deab205b624da9fc1dea5b5056177bcb446af24329",
+  "cache_version": "vh-2026-12-02-02",
+  "we01_inputs_manifest_sha256": "5842c8f1d7d6858e4e5378e0b4885e1fa7e75cc2a533447d9215b3253da7c838",
+  "we01_fixture_hashes": {
+    "capacity_inventory.json": "0efa1a1763b64b91ac3ab671b0d8d7360c939c32c26190d4b16e8a2a5246bc1a",
+    "conditional_parcels.json": "51d8eb8e6ac60b7f36bf0ba86895aa069befe331f37d5d54e04ad1de2ded0124",
+    "feasibility.json": "6131fb4a11ab2e43ed9799307158b18b61c2e469e97f85ed78e202dbd69832b4",
+    "internal_streets.json": "adfd26957555bffbb7e5a3d9e216a4a1ecd47c871be35bb63fc8a57611c2274e",
+    "land_inventory.json": "e15e600e10a03a5d2a5f042c6e9171155b5df32f267faa5b24f1a87217838f9a",
+    "map_geometry.json": "c17cc1ce8080627e4744394e5ffefdec7e7b6d516f7eb8fd25c5f2f605e1460e",
+    "parcel_candidates.json": "e27f457a95cbe04d529563f3bc002425e8e818efc7c5571f1b741b0f3722a586",
+    "road_survey.json": "4afd52d2b51273f1e890aeda3c3ade22927124926c12a1e3aa3cefe30f3eeb27"
+  },
+  "browser_build": "Chromium 140.0.7339.16",
+  "frozen_spec_window_frames": 120,
+  "executed_window_frames": 30,
+  "scope_revision": "Martin-approved 2026-12-05, reason: 2 vCPU SwiftShader, 3-7 s per frame",
+  "stage3_scratch_line_counts": {
+    "r07_baseline.py": 294,
+    "r08_handoff.py": 105,
+    "validate_a2_s3.py": 168
+  },
+  "stage3_total_scratch_lines": 567,
+  "evidence_files_excluding_self": [
+    {
+      "path": "a2_summary.md",
+      "bytes": 2374,
+      "sha256": "732ec819f1e2d09607e39a76bf0b569adf79f015b5e85b3acdc45c03fe4ca3bd"
+    },
+    {
+      "path": "b1_input_requirements.md",
+      "bytes": 1611,
+      "sha256": "6bc6050f12a7310849c5f6a4c056967c2ea7cbbac8f6f827655d145856b3cc9b"
+    },
+    {
+      "path": "c1_input_requirements.md",
+      "bytes": 1584,
+      "sha256": "110525428e17ac1ab695b747eda0dd9e99bac36da479c5bbb6f4fbcdb46a6cbe"
+    },
+    {
+      "path": "cells/C3-DESKTOP_HIGH-CHILIAD-night.json",
+      "bytes": 33671,
+      "sha256": "bba8c80bbe054854742c579445ae01dc20ce95c00eb34935c7cf538c3baae7e5"
+    },
+    {
+      "path": "cells/C3-DESKTOP_HIGH-CHILIAD-noon.json",
+      "bytes": 33731,
+      "sha256": "829eefe446ba21265c2ad6ef47931f56eaa98bdb90c0209912e33619e92c7a9d"
+    },
+    {
+      "path": "cells/C3-DESKTOP_HIGH-DOWNTOWN-night.json",
+      "bytes": 33672,
+      "sha256": "57027a2fc7ffcfb77ac999a844ec48448563879d9a2283cbb90f93bb201b473b"
+    },
+    {
+      "path": "cells/C3-DESKTOP_HIGH-DOWNTOWN-noon.json",
+      "bytes": 33684,
+      "sha256": "fa0cbddedb9b24c5b48eaa4d8471a546ee875cdc721decf4272184b7ab753d05"
+    },
+    {
+      "path": "cells/C3-DESKTOP_HIGH-MIDTOWN_W-night.json",
+      "bytes": 33759,
+      "sha256": "bf29eec149b922cc94744226e9f95002b993bbb5e9253e628a5602f2c6eb4be6"
+    },
+    {
+      "path": "cells/C3-DESKTOP_HIGH-MIDTOWN_W-noon.json",
+      "bytes": 33741,
+      "sha256": "987d48e19ec5c46db39aa1541fbdac4dc3471b395db077c595609b8999ae4885"
+    },
+    {
+      "path": "cells/C3-DESKTOP_HIGH-OCEAN-night.json",
+      "bytes": 33756,
+      "sha256": "cd8c432b0a0ddc18036b7218cfb5fe5da3a9b22f4e4d1d4a955e75421b96172b"
+    },
+    {
+      "path": "cells/C3-DESKTOP_HIGH-OCEAN-noon.json",
+      "bytes": 33737,
+      "sha256": "c29118c42a2f05846881b4db8f8abfb5cc07eb7af12c96ea616a60b6c78a55ab"
+    },
+    {
+      "path": "cells/C3-DESKTOP_HIGH-OLDTOWN-night.json",
+      "bytes": 33801,
+      "sha256": "0f285e405d29a0f9ae8c7ef3722d9aaf2f249b5a55ad47aed6f3936c41641a44"
+    },
+    {
+      "path": "cells/C3-DESKTOP_HIGH-OLDTOWN-noon.json",
+      "bytes": 33805,
+      "sha256": "6f1e37d6b78448ef04448f30cef4cd17b8eafa5c5a24d9986a20224907e0656f"
+    },
+    {
+      "path": "cells/C3-DESKTOP_HIGH-SUBURBS-night.json",
+      "bytes": 33783,
+      "sha256": "6be2d54fc78cda7f070d6988b1b76c986b606544f2b74c94a01de0b7bf3de1e2"
+    },
+    {
+      "path": "cells/C3-DESKTOP_HIGH-SUBURBS-noon.json",
+      "bytes": 33787,
+      "sha256": "4af80e6d72ead6958c35d0f7e6e265d0b28a5d4f6ac15a461f2da4ff1d3c2561"
+    },
+    {
+      "path": "cells/C3-PHONE_LOW-CHILIAD-night.json",
+      "bytes": 33534,
+      "sha256": "929f889b1aed671a4ee7a3f3947425a40bc44158fb2b2fabba5e669cdf2d6387"
+    },
+    {
+      "path": "cells/C3-PHONE_LOW-CHILIAD-noon.json",
+      "bytes": 50784,
+      "sha256": "54bd0832df95df42acaf9f3bce5ef6bc4147abbebacb7166b92236b72940f923"
+    },
+    {
+      "path": "cells/C3-PHONE_LOW-DOWNTOWN-night.json",
+      "bytes": 50936,
+      "sha256": "605dfedf2a4aaeb39cb6e73bf015d937cd071df946a40dd8973bae61ad691326"
+    },
+    {
+      "path": "cells/C3-PHONE_LOW-DOWNTOWN-noon.json",
+      "bytes": 33592,
+      "sha256": "9ce172cb010989a3a5795303233e7d1086e17dde61ff81f310f25342c9db7443"
+    },
+    {
+      "path": "cells/C3-PHONE_LOW-MIDTOWN_W-night.json",
+      "bytes": 33591,
+      "sha256": "e801c6de7cbc8c0dbc979a93964a421b9434fbad8cf89f6b9bffbfa42f8504c8"
+    },
+    {
+      "path": "cells/C3-PHONE_LOW-MIDTOWN_W-noon.json",
+      "bytes": 51002,
+      "sha256": "b4daf91cd36d886564697211dbda2df6e5f9af1b2dd73e9e84da378f7d9bb13a"
+    },
+    {
+      "path": "cells/C3-PHONE_LOW-OCEAN-night.json",
+      "bytes": 33541,
+      "sha256": "f026da97e45735523b334c316c1435ebd914d0db2a5232e30d3b89b75c18b70a"
+    },
+    {
+      "path": "cells/C3-PHONE_LOW-OCEAN-noon.json",
+      "bytes": 50940,
+      "sha256": "ce4f09a77ed902b96ec2e9cdac519c4ff39255c08c2e1d4a3576046f8976a18c"
+    },
+    {
+      "path": "cells/C3-PHONE_LOW-OLDTOWN-night.json",
+      "bytes": 33651,
+      "sha256": "1fd65b014dd9c04505c4570090e5a3a2111d599b49e9946b22661da5734c0018"
+    },
+    {
+      "path": "cells/C3-PHONE_LOW-OLDTOWN-noon.json",
+      "bytes": 51023,
+      "sha256": "e07bc62b5068a121e8de55df1a0de16f415b5521f916b80d8784ad969cd83346"
+    },
+    {
+      "path": "cells/C3-PHONE_LOW-SUBURBS-night.json",
+      "bytes": 33669,
+      "sha256": "126063f1dbfea60202bdd6a735851cca98ced2114486c0b359c987daf5d3f526"
+    },
+    {
+      "path": "cells/C3-PHONE_LOW-SUBURBS-noon.json",
+      "bytes": 33557,
+      "sha256": "40ff8d23d89f354a643fa923bfb355b91b1572b19068a1b3ad843847404cb06c"
+    },
+    {
+      "path": "cells/C3-PHONE_MED-CHILIAD-night.json",
+      "bytes": 33725,
+      "sha256": "446eed0b1773530e41f6034776d955c246ea2ead983cac781f43ef2b3420e3aa"
+    },
+    {
+      "path": "cells/C3-PHONE_MED-CHILIAD-noon.json",
+      "bytes": 33703,
+      "sha256": "aaf348a9cf3df6571288810ab608518c7efec17c505bb0aacf0151dfdc605b1c"
+    },
+    {
+      "path": "cells/C3-PHONE_MED-DOWNTOWN-night.json",
+      "bytes": 33671,
+      "sha256": "a87c023babb223ca18458403e46d295486ba6720850712359369932e52a53ef1"
+    },
+    {
+      "path": "cells/C3-PHONE_MED-DOWNTOWN-noon.json",
+      "bytes": 33727,
+      "sha256": "8974b529991fa6cef6cc107b4f9ae8ed5d8d07f4f6f1622068db248e99029900"
+    },
+    {
+      "path": "cells/C3-PHONE_MED-MIDTOWN_W-night.json",
+      "bytes": 33743,
+      "sha256": "c92f3af9c4229cd95682a8957477cc4788abeb22a447464ba42c8313d63f5ac9"
+    },
+    {
+      "path": "cells/C3-PHONE_MED-MIDTOWN_W-noon.json",
+      "bytes": 33687,
+      "sha256": "b4dc4f43bc02090fa985acc189c74d82b3b48fff95c59e33fec845ccd5821a25"
+    },
+    {
+      "path": "cells/C3-PHONE_MED-OCEAN-night.json",
+      "bytes": 33681,
+      "sha256": "2942c97c522f41533af5d94c3db687fb92aea96890cc3a35ad29799fabadc941"
+    },
+    {
+      "path": "cells/C3-PHONE_MED-OCEAN-noon.json",
+      "bytes": 33667,
+      "sha256": "f01256c1dad9c9c51f87fb4120f365c23d7b4c829838879274795579101fd0e0"
+    },
+    {
+      "path": "cells/C3-PHONE_MED-OLDTOWN-night.json",
+      "bytes": 33665,
+      "sha256": "506ec78782a38ff83a8e38da08feb60138baa846385ac6997faf3472604ccfe2"
+    },
+    {
+      "path": "cells/C3-PHONE_MED-OLDTOWN-noon.json",
+      "bytes": 33717,
+      "sha256": "0a63000fc51341c76d60a0ed3fa2787eecddcce4ba363c6e15f7d4a97cabc414"
+    },
+    {
+      "path": "cells/C3-PHONE_MED-SUBURBS-night.json",
+      "bytes": 33640,
+      "sha256": "ae767777aaf06ebbff15902376edd96dc047b122815849e64cf129538866de44"
+    },
+    {
+      "path": "cells/C3-PHONE_MED-SUBURBS-noon.json",
+      "bytes": 33681,
+      "sha256": "5ab92c5a7310ce85c27904bed2c61aae7b72ec1d085aa4d1141dcb9275ce5809"
+    },
+    {
+      "path": "cells/C3-TABLET_MED-CHILIAD-night.json",
+      "bytes": 33725,
+      "sha256": "edfaf7bf5252f72149212a4e9469ab4f3d5105cd48f4edad73d06508468319c4"
+    },
+    {
+      "path": "cells/C3-TABLET_MED-CHILIAD-noon.json",
+      "bytes": 33603,
+      "sha256": "c64f4ed1019107904be9a8a5d9f7edd31c4e8edbb344e800a1a40fcf65f089e3"
+    },
+    {
+      "path": "cells/C3-TABLET_MED-DOWNTOWN-night.json",
+      "bytes": 50974,
+      "sha256": "4ac547d7506d4e9f7a315190581c336dc1262ec032b5b697b2c2d0ffa73f0ffc"
+    },
+    {
+      "path": "cells/C3-TABLET_MED-DOWNTOWN-noon.json",
+      "bytes": 33627,
+      "sha256": "15767ce78e91e32abe5524e1015a07d0b32b8e7fab93ba0837d3f2da657f2b11"
+    },
+    {
+      "path": "cells/C3-TABLET_MED-MIDTOWN_W-night.json",
+      "bytes": 51080,
+      "sha256": "5adee2d7dfb27726e0c94b18e38b14e87c1d263ebc1b5753f93b39cc15713635"
+    },
+    {
+      "path": "cells/C3-TABLET_MED-MIDTOWN_W-noon.json",
+      "bytes": 33754,
+      "sha256": "00c683768b1ad3f75777dd2c5d302876ddb17837ea1722a9a4f535bc632e5a03"
+    },
+    {
+      "path": "cells/C3-TABLET_MED-OCEAN-night.json",
+      "bytes": 33607,
+      "sha256": "16f4937d91437bbc8e34300e15b4effc528fdef2707099be40ee2e9c66387ddf"
+    },
+    {
+      "path": "cells/C3-TABLET_MED-OCEAN-noon.json",
+      "bytes": 33691,
+      "sha256": "53079d1eaa1a2d88528cbf2d6b3f3250bb8da9244b5fc6f8a536f3ba2c22ec89"
+    },
+    {
+      "path": "cells/C3-TABLET_MED-OLDTOWN-night.json",
+      "bytes": 33689,
+      "sha256": "083bfff2b0eb81a21353b9229a59fff83b5091c17243b56855e0541d6be05b3a"
+    },
+    {
+      "path": "cells/C3-TABLET_MED-OLDTOWN-noon.json",
+      "bytes": 33744,
+      "sha256": "4812036b326feee59d8175b21adeb34b717d66801ba4f1bed6a57b7784034731"
+    },
+    {
+      "path": "cells/C3-TABLET_MED-SUBURBS-night.json",
+      "bytes": 33749,
+      "sha256": "e1a6e8b25fedc59b3294ae80945d41602abac8ccd2a3d205973b94c19e199f38"
+    },
+    {
+      "path": "cells/C3-TABLET_MED-SUBURBS-noon.json",
+      "bytes": 33725,
+      "sha256": "bed1875b7e94e7fa44d0188244410aabd21151b29af76fea570b85a107ff8f1f"
+    },
+    {
+      "path": "commands/01_r07_baseline.log",
+      "bytes": 8650,
+      "sha256": "e8e6aa1908d788458cde93ab390dea29777b206d995ae84615e7dec34761f5bc"
+    },
+    {
+      "path": "commands/02_r08_handoff.log",
+      "bytes": 134,
+      "sha256": "98ff9bdcb3246f43eb7527e37b8a95c411e78b03dfc5d02864bebafacfff8ff2"
+    },
+    {
+      "path": "commands/03_validate_a2_s3.log",
+      "bytes": 518,
+      "sha256": "e46a56250ff25671a1f584c82db5b66eb42981dc153e652c51875718fc3e155e"
+    },
+    {
+      "path": "production_baseline.json",
+      "bytes": 2012250,
+      "sha256": "8ed77f08ac80d0ec4b6f13431ca8d0a7c515d35a1f5820c74a3bae6b22fbc775"
+    },
+    {
+      "path": "production_baseline_cases.json",
+      "bytes": 23268,
+      "sha256": "05c820c9dac6e794b402bd8a206792afaca99f3f52fa0e4178ac919b07e3e6f6"
+    },
+    {
+      "path": "production_baseline_summary.md",
+      "bytes": 7192,
+      "sha256": "898c26cbeb4c0d63df6b2611e76545c5223b5902328a71a6423cc3a6748f96ea"
+    },
+    {
+      "path": "scratch_sources/r07_baseline.py",
+      "bytes": 23626,
+      "sha256": "c20dd0e03895fa59ca6d575defe6648b1a70869dcb52148b6e4d184eba5c2e98"
+    },
+    {
+      "path": "scratch_sources/r08_handoff.py",
+      "bytes": 12016,
+      "sha256": "351508259b1e81fd1748fa678c43cdab5c0b47bf5d35f5183df5ec94946dc670"
+    },
+    {
+      "path": "scratch_sources/validate_a2_s3.py",
+      "bytes": 12594,
+      "sha256": "1a8147f950e54bb83e8dfb41d8fff54c77430a68deecf9ca83be51fafaa7209f"
+    },
+    {
+      "path": "screenshots/C3-DESKTOP_HIGH-CHILIAD-night.jpg",
+      "bytes": 34335,
+      "sha256": "b0fd37e877197ea3ca606b796ae1f7f9972f1cf7347fd214e0723e2dc4fc3af1"
+    },
+    {
+      "path": "screenshots/C3-DESKTOP_HIGH-CHILIAD-noon.jpg",
+      "bytes": 54109,
+      "sha256": "3190882cb96913eaaebf53d1dc4fec6b76f73d7195f354e3b3ec0191786209ce"
+    },
+    {
+      "path": "screenshots/C3-DESKTOP_HIGH-DOWNTOWN-night.jpg",
+      "bytes": 59732,
+      "sha256": "e6db09639d77a4741dc9a5c39f8026ee62a820134e7301e36464264a83c224ce"
+    },
+    {
+      "path": "screenshots/C3-DESKTOP_HIGH-DOWNTOWN-noon.jpg",
+      "bytes": 60581,
+      "sha256": "559dc80e8dad4262d7c684f03eeb68721aeae9ce5202e81b3dc47fab59c71845"
+    },
+    {
+      "path": "screenshots/C3-DESKTOP_HIGH-MIDTOWN_W-night.jpg",
+      "bytes": 50845,
+      "sha256": "27cb418045dc6fd2538586e3caef4ab43d048c51667fb0f4f782eee9d15e3e65"
+    },
+    {
+      "path": "screenshots/C3-DESKTOP_HIGH-MIDTOWN_W-noon.jpg",
+      "bytes": 68740,
+      "sha256": "6f841a23b0f27eaad92f71772e7b3a568e0e2de54b4d3ac4e0d83925c511b508"
+    },
+    {
+      "path": "screenshots/C3-DESKTOP_HIGH-OCEAN-night.jpg",
+      "bytes": 33679,
+      "sha256": "11f957e91c49dbff62822c887f484a0ea86d6abec21ebea61ad63c86e0f6b603"
+    },
+    {
+      "path": "screenshots/C3-DESKTOP_HIGH-OCEAN-noon.jpg",
+      "bytes": 33465,
+      "sha256": "3b8ac428ca825646e731109ed98df26c21c02c7a8ea17cd324556947ac12b14e"
+    },
+    {
+      "path": "screenshots/C3-DESKTOP_HIGH-OLDTOWN-night.jpg",
+      "bytes": 58951,
+      "sha256": "214279a33e9d680ebcc36f0fc7bee620bbb2063386278bce6c69a774592f59bd"
+    },
+    {
+      "path": "screenshots/C3-DESKTOP_HIGH-OLDTOWN-noon.jpg",
+      "bytes": 65985,
+      "sha256": "549bfbd4c6cb9a8163ac59b1e9d554d40250e1a7c9bc02c4eeb0234f8e32f944"
+    },
+    {
+      "path": "screenshots/C3-DESKTOP_HIGH-SUBURBS-night.jpg",
+      "bytes": 40606,
+      "sha256": "6d6e607f222b9e499923aa8baf788ce64f2ea538cde6da6c9dddae92457e651f"
+    },
+    {
+      "path": "screenshots/C3-DESKTOP_HIGH-SUBURBS-noon.jpg",
+      "bytes": 46218,
+      "sha256": "146c3db41087a56618d53e9797e6ecacecfaa417b79906a0774ac5ea477c28f0"
+    },
+    {
+      "path": "screenshots/C3-PHONE_LOW-CHILIAD-night.jpg",
+      "bytes": 30345,
+      "sha256": "c4bfb2980cf45c8643676d8e273ea943d5bff8def2c4c15a0647d58429008ad0"
+    },
+    {
+      "path": "screenshots/C3-PHONE_LOW-CHILIAD-noon.jpg",
+      "bytes": 50781,
+      "sha256": "2a1f2df9e0bd8bde21c3d029ca8e9d1d21b2e80dcbd87bd138f2bd93ad6533bf"
+    },
+    {
+      "path": "screenshots/C3-PHONE_LOW-DOWNTOWN-night.jpg",
+      "bytes": 51121,
+      "sha256": "93b14100350214e27f4a87e5dbccc49373213846f50ef19178104f6a6b9074f0"
+    },
+    {
+      "path": "screenshots/C3-PHONE_LOW-DOWNTOWN-noon.jpg",
+      "bytes": 57824,
+      "sha256": "99c236f070deddb21acdad8b0e39718d61acc2e7d2b36b3c2de6690da0c98947"
+    },
+    {
+      "path": "screenshots/C3-PHONE_LOW-MIDTOWN_W-night.jpg",
+      "bytes": 46478,
+      "sha256": "e52f061d971a09bb61908b06f8e59126533f16dba74c23cc14763f30ad23e20f"
+    },
+    {
+      "path": "screenshots/C3-PHONE_LOW-MIDTOWN_W-noon.jpg",
+      "bytes": 58363,
+      "sha256": "0c75533bcc37eba8ffa260cc7803fe3a3d30c0f4bbfbaa73b90a535af9d0ee72"
+    },
+    {
+      "path": "screenshots/C3-PHONE_LOW-OCEAN-night.jpg",
+      "bytes": 23798,
+      "sha256": "7f9f0dcb55bf9e10a33c3d549fce14c08ee6e27fa057f7982098be4565777ae7"
+    },
+    {
+      "path": "screenshots/C3-PHONE_LOW-OCEAN-noon.jpg",
+      "bytes": 24072,
+      "sha256": "e5ddc7e32195182c9cbcbbec9bbaa0400fe1b4fe60814f3d48c8f4b57fbd16aa"
+    },
+    {
+      "path": "screenshots/C3-PHONE_LOW-OLDTOWN-night.jpg",
+      "bytes": 44890,
+      "sha256": "47adbd7db6ce5db9fde1ab5b25e4b2d2ca0b94ea2db4911281996461f3800148"
+    },
+    {
+      "path": "screenshots/C3-PHONE_LOW-OLDTOWN-noon.jpg",
+      "bytes": 56100,
+      "sha256": "8ad92a91a482c6538d3fe15d96adad811b79aa4bef11dd100a0da6eaeb90fce0"
+    },
+    {
+      "path": "screenshots/C3-PHONE_LOW-SUBURBS-night.jpg",
+      "bytes": 33162,
+      "sha256": "0484df7f46feafd3da37508b474d9e547409b1f7c6eb88c52f43c500a0bff38d"
+    },
+    {
+      "path": "screenshots/C3-PHONE_LOW-SUBURBS-noon.jpg",
+      "bytes": 50459,
+      "sha256": "d0424d4f51fc01cc0ca97e651c003d26b19f36591cdb54f194d20844b0e3f2d1"
+    },
+    {
+      "path": "screenshots/C3-PHONE_MED-CHILIAD-night.jpg",
+      "bytes": 38693,
+      "sha256": "746b8ae45a4f3643d0bbb8eb4cb1173731e0dd397bd98c80421dd4c5b5312fed"
+    },
+    {
+      "path": "screenshots/C3-PHONE_MED-CHILIAD-noon.jpg",
+      "bytes": 56686,
+      "sha256": "87dec0597057d181e012ffd90a9cbf5446419a1352dbc1955576d255d20de269"
+    },
+    {
+      "path": "screenshots/C3-PHONE_MED-DOWNTOWN-night.jpg",
+      "bytes": 57977,
+      "sha256": "b4aa21e7a85bbb8233215e610ae03bf0d0c93855793bf734147b9398b36f69f7"
+    },
+    {
+      "path": "screenshots/C3-PHONE_MED-DOWNTOWN-noon.jpg",
+      "bytes": 57416,
+      "sha256": "e6d4cefe51d43bdda87574c3ddf8fb8562f86e7db6206e8f5626e2f30119e54b"
+    },
+    {
+      "path": "screenshots/C3-PHONE_MED-MIDTOWN_W-night.jpg",
+      "bytes": 52552,
+      "sha256": "f58d1b135719d14921719d49e75ac8441088175b6dcffbc520968f9147f22119"
+    },
+    {
+      "path": "screenshots/C3-PHONE_MED-MIDTOWN_W-noon.jpg",
+      "bytes": 64538,
+      "sha256": "a8aeb5c715f052b1868c57930ffe596bf71a9b511046d3ccc11f4d8026dfd5b5"
+    },
+    {
+      "path": "screenshots/C3-PHONE_MED-OCEAN-night.jpg",
+      "bytes": 36641,
+      "sha256": "6ee6c17e8e055d058478e30d5a7ef699546395a7dc216bcb8ac29b87f13cf2e2"
+    },
+    {
+      "path": "screenshots/C3-PHONE_MED-OCEAN-noon.jpg",
+      "bytes": 37959,
+      "sha256": "8cc55c4ed00fc4816cf6fe0041408ccf86b68e3d0e94fbc47cc08bbdb067dc59"
+    },
+    {
+      "path": "screenshots/C3-PHONE_MED-OLDTOWN-night.jpg",
+      "bytes": 54209,
+      "sha256": "9a633878961054e9fc9c9f6c69b69f51c599e0e314e3a5150c608a34ca06658c"
+    },
+    {
+      "path": "screenshots/C3-PHONE_MED-OLDTOWN-noon.jpg",
+      "bytes": 62730,
+      "sha256": "3a1d3720224b436fa8fa5c32c1016b606ce5da6aa3f17252ef7be146922bccf0"
+    },
+    {
+      "path": "screenshots/C3-PHONE_MED-SUBURBS-night.jpg",
+      "bytes": 41715,
+      "sha256": "4b23527782a28682c0c7045d95b428522e02c37c0a4cee58724c56f895401563"
+    },
+    {
+      "path": "screenshots/C3-PHONE_MED-SUBURBS-noon.jpg",
+      "bytes": 49161,
+      "sha256": "72e73addbf5086c8a56e2c4982b9c8da8097bb03024c005c455ce08b61b1299a"
+    },
+    {
+      "path": "screenshots/C3-TABLET_MED-CHILIAD-night.jpg",
+      "bytes": 38834,
+      "sha256": "fa2b9be8f2159619967e6f27f7a575dbb82869fdbd7b1bf9eb96e94a1efb7667"
+    },
+    {
+      "path": "screenshots/C3-TABLET_MED-CHILIAD-noon.jpg",
+      "bytes": 56764,
+      "sha256": "02cd0bb849d245647d0d3319a005efae714f7427a4b7b9b48cb0c561eb437c5f"
+    },
+    {
+      "path": "screenshots/C3-TABLET_MED-DOWNTOWN-night.jpg",
+      "bytes": 57763,
+      "sha256": "373795779479f543f74d5276833577e40fd6fd563610d4943b0d6ff5f5a06961"
+    },
+    {
+      "path": "screenshots/C3-TABLET_MED-DOWNTOWN-noon.jpg",
+      "bytes": 57634,
+      "sha256": "d225f16080f1ca02611ec9a9482be719441b6b8bb1f5266a8f519bf410ca6b58"
+    },
+    {
+      "path": "screenshots/C3-TABLET_MED-MIDTOWN_W-night.jpg",
+      "bytes": 52603,
+      "sha256": "8ed124d4fe51a3f16b264cc44f051666fe89af0e2f0ecc2e28c3c2024492491f"
+    },
+    {
+      "path": "screenshots/C3-TABLET_MED-MIDTOWN_W-noon.jpg",
+      "bytes": 64640,
+      "sha256": "64460a1dcf0d3ab6a95a41c71b66864cec3e53f387df4870e73c8613486eb37e"
+    },
+    {
+      "path": "screenshots/C3-TABLET_MED-OCEAN-night.jpg",
+      "bytes": 36421,
+      "sha256": "aff706367a46e49cd69bbd5460a2e1425dba066bdc523458c5661f5acd6cbc6f"
+    },
+    {
+      "path": "screenshots/C3-TABLET_MED-OCEAN-noon.jpg",
+      "bytes": 37866,
+      "sha256": "f0337fb95215667953e42729fb6d4aaea5887f3817c0f5520cc625818f3cfd6e"
+    },
+    {
+      "path": "screenshots/C3-TABLET_MED-OLDTOWN-night.jpg",
+      "bytes": 54483,
+      "sha256": "96c517cdcd8c9032bd6a4b36e389091920b329373dc266f80fdbbfd430ca4343"
+    },
+    {
+      "path": "screenshots/C3-TABLET_MED-OLDTOWN-noon.jpg",
+      "bytes": 62837,
+      "sha256": "2ceea992dc983a29c2ace775a618212b8d051d77a3f024beb221fa1a321e514f"
+    },
+    {
+      "path": "screenshots/C3-TABLET_MED-SUBURBS-night.jpg",
+      "bytes": 41874,
+      "sha256": "0effec0d78586578da7e8770cfc6f006d584499e3f21f02078a43c3f3758e0b6"
+    },
+    {
+      "path": "screenshots/C3-TABLET_MED-SUBURBS-noon.jpg",
+      "bytes": 49184,
+      "sha256": "6d922f404d73b0bd38a88dcf2d9bb43614827c584301a05380add01af84b81cd"
+    },
+    {
+      "path": "unresolved_register.json",
+      "bytes": 10120,
+      "sha256": "605a176acc1127889f448aaf15230ea68519bae96a44b12c9fec2c2f6dc7ce60"
+    },
+    {
+      "path": "validation_report.json",
+      "bytes": 3353,
+      "sha256": "c77cdf9e2a919960c561c5ea772161c433acedbc5f56ff7fa3010ff94e842021"
+    }
+  ]
+}

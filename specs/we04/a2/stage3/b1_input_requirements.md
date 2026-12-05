@@ -1,0 +1,8 @@
+# WE-04A2 -> B1 Input Requirements (Facts & Prerequisite Questions Only)
+
+1. **Measured Cross-Preset Identities & Diffs (Stage 1)**: 11 actual presets (`PHONE_LOW/MED`, `TABLET_LOW/MED/HIGH`, `DESKTOP_MED/HIGH/ULTRA`, `IGPU_LOW/MED/HIGH`) verified across 33 cold loads; static repeat fingerprints 100% deterministic across 3 runs; `CITY_INFILL` exhibits `SAME_BUT_ATTRS_DIFFER` (`height_m` differs between `LOW` and `HIGH` presets) and slot-type naming dependence on collider binding.
+2. **Generator & Static Collision Mapping**: Real world families (`CITY_ORIGINAL`, `CITY_INFILL`, `SUBURB_HOUSES`, `SITE_A`, `STREET_FIXTURES` 98 lamps) and `collision_links.json` body/shape counts differ by preset; stable building-to-collider IDs are absent.
+3. **District & Protection Links**: Inherited WE-04A1 district/protection boundaries and 8 WE-01 fixtures (`tools/fixtures/we01/e_formal/inputs_manifest.json`) verified unchanged on BASE `2549a50`.
+4. **Candidate Stable-ID Inputs**: Normalized `(family, quantized_x, quantized_z, w, d, hash)` independent of collider slot-type.
+5. **Production vs Synthetic Boundaries**: Zero WE-03 synthetic fixtures present in normal startup across all 33 Stage 1, 11 Stage 2, and 48 Stage 3 loads.
+6. **Prerequisite Design Questions for B1 (unanswered here)**: (Q1) Which preset or canonical schema owns building `height_m`? (Q2) How should static collider definitions decouple from preset-dependent visual infill? (Q3) Which district/protection rules govern rebuild candidates? **A2 acceptance authorizes proposing B1 only, not opening a B1 PR or selecting a canonical layout.**
