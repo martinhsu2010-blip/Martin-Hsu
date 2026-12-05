@@ -1,0 +1,2 @@
+NOT_FOR_RUNTIME
+{"stage_result": "BLOCKED", "pairs": 55, "conflicts": 173, "matrix_rows": 3460, "nc_proposals": 20, "retained_source_lines": {"package_q.py": 43, "stage_q.py": 353}}
