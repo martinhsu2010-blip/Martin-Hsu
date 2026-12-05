@@ -1,0 +1,9 @@
+rc=0 0s :: python3 tools/test/syntax_check.py :: RESULT: PASS
+rc=0 1s :: python3 tools/test/i18n_check.py :: RESULT: PASS (332 bilingual keys; no visible CJK outside the table)
+rc=0 0s :: node tools/test/i18n_check.mjs :: RESULT: PASS (new/old/invalid/blocked saves, persistence, live labels/aria/map/banner/mission/delivery; no browser/device claims)
+rc=0 0s :: node tools/test/hud_check.mjs :: RESULT: PASS (Node structural/event checks; browser layout and device testing still required)
+rc=0 0s :: node tools/test/camera_check.mjs 31e559ed4d4b2d4ec659a81d3e223ad303559a90 :: RESULT: PASS (Node camera regression checks; not browser/device testing)
+rc=0 22s :: node tools/test/traffic_check.mjs :: RESULT: PASS (headless source/components; full-city browser, offline and device checks remain separate)
+rc=0 94s :: node tools/test/collision_check.mjs :: RESULT: PASS (headless geometry/physics components, not full-game browser or device testing)
+rc=0 24s :: node tools/test/suburb_check.mjs :: RESULT: PASS (headless placements/geometry; draw-call structural upper bound, not a WebGL measurement)
+rc=0 52s :: node tools/test/urban_check.mjs :: RESULT: PASS (headless components; structural draw count; no device FPS claim)
