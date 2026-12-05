@@ -741,3 +741,14 @@ Base commit: exact main SHA in Claude's Gemini handoff (after the docs PR merges
 Spec: `specs/WE-04A2-spec-v1.0.md` + `specs/WE-04A2-g0-review-v1.0.md` + `specs/we04/a2/prestart_audit.md`
 Scope: R01-R08, gates A2-01..10, NC-A2-01..12; S1 world (33 loads, limit 1,100 lines), S2 assets (limit 800), S3 baseline and handoffs (limit 800), total <= 2,700; evidence under `specs/we04/a2/` by Claude only, raw archives external.
 Status: Stages 1-3 delivered and verified by Claude-review (D-125; evidence `specs/we04/a2/`, files of record in `claude_verification.md`); Stage 3 window 30 frames by Martin's scope revision. ACCEPTED by Martin (驗收, 2026-12-05, D-125); authorizes only proposing B1. Not authorized: B1 or C1 PR, B1, C1 or later nodes, runtime change, canonical layout, road construction, building replacement, asset import, CACHE, release, budget promotion.
+
+### T-019B1 WE-04B1 Canonical World Data Contract & Identity Resolution (offline documentation/verification only, LOW risk, LARGE volume) (Registered 2026-12-05, D-126)
+Owner: Claude-review
+Implementer: Codex (Martin selected A, D-071/D-081); scratch-only, tracked files 0, runtime 0, no PR (delivery exception D-126)
+Reviewer: Claude-review; Martin decides Q1/Q2/Q3 and accepts
+Priority: P1
+Depends: T-019A2 accepted (D-125); master D-122 C1-C15; B1 G0 (B1-C1..C10); pre-start PASS
+Base commit: exact main SHA in Claude's Codex handoff (after the registration docs PR merges)
+Spec: `specs/WE-04B1-spec-v1.1.md` + `specs/WE-04B1-g0-review-v1.0.md` + `specs/we04/b1/prestart_audit.md`
+Scope: B1-Q -> Martin decision gate -> B1-D -> B1-V; gates B1-01..10, NC-B1-01..20; scratch 600/500/600, total 1,700 physical source lines; mandatory Stage 1 archive (SHA in D-126); evidence under `specs/we04/b1/` by Claude only; B1-specific waiver (D-126).
+Status: REGISTERED, NOT STARTED (needs the merged docs PR, the exact BASE handoff and Martin supplying the archive). Q1/Q2/Q3 OPEN. Not authorized: canonical layout, B2/B3/C1, runtime change, asset import, CACHE, release, budget promotion.
