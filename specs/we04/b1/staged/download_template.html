@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="zh-Hant">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>WE-04B1 Stage D — NOT_FOR_RUNTIME</title>
+<h1>Stage D 離線契約證據</h1>
+<p>NOT_FOR_RUNTIME；BLOCKED，等待 Claude 審查。非 production readiness。</p>
+<p>檔名：__NAME__</p>
+<p>Archive 大小：__BYTES__ bytes</p>
+<p style="overflow-wrap:anywhere">Archive SHA-256：__HASH__</p>
+<button id="download">下載原始 archive</button>
+<p>請儲存本 HTML 並使用瀏覽器開啟。內容完全內嵌，無外部依賴。</p>
+<script id="payload" type="application/octet-stream">
+__DATA__
+</script>
+<script>
+document.getElementById('download').onclick = () => {
+  const encoded = document.getElementById('payload').textContent.replace(/\s/g, '');
+  const bytes = Uint8Array.from(atob(encoded), c => c.charCodeAt(0));
+  const url = URL.createObjectURL(new Blob([bytes], {type: 'application/x-xz'}));
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = '__NAME__';
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 60000);
+};
+</script>
+</html>

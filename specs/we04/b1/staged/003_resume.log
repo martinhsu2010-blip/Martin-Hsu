@@ -1,0 +1,5 @@
++ cat 002_formatter.log
++ python3 -m pip install --disable-pip-version-check black==24.10.0
+Defaulting to user installation because normal site-packages is not writeable
++ python3 -m black --version
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3: No module named black

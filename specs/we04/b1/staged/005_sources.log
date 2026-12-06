@@ -1,0 +1,137 @@
++ repo=../review205
++ base=933cecdb950dfd3e497d9d6180bb150915df81bf
++ git -C ../review205 fetch origin
+From https://github.com/martinhsu2010-blip/Martin-Hsu
+ * [new branch]      docs/T-019B1-stageq -> origin/docs/T-019B1-stageq
+   9ca593e..933cecd  main                -> origin/main
++ mkdir -p references original_sources
++ for name in COLLAB.md TASKS.md DECISIONS.md AGENTS.md HANDOFF.md specs/TEMPLATE.md specs/WE-04B1-spec-v1.1.md specs/WE-04B1-spec-v1.2-addendum.md specs/WE-04B1-g0-review-v1.0.md
++ git -C ../review205 show 933cecdb950dfd3e497d9d6180bb150915df81bf:COLLAB.md
+++ basename COLLAB.md
++ for name in COLLAB.md TASKS.md DECISIONS.md AGENTS.md HANDOFF.md specs/TEMPLATE.md specs/WE-04B1-spec-v1.1.md specs/WE-04B1-spec-v1.2-addendum.md specs/WE-04B1-g0-review-v1.0.md
++ git -C ../review205 show 933cecdb950dfd3e497d9d6180bb150915df81bf:TASKS.md
+++ basename TASKS.md
++ for name in COLLAB.md TASKS.md DECISIONS.md AGENTS.md HANDOFF.md specs/TEMPLATE.md specs/WE-04B1-spec-v1.1.md specs/WE-04B1-spec-v1.2-addendum.md specs/WE-04B1-g0-review-v1.0.md
++ git -C ../review205 show 933cecdb950dfd3e497d9d6180bb150915df81bf:DECISIONS.md
+++ basename DECISIONS.md
++ for name in COLLAB.md TASKS.md DECISIONS.md AGENTS.md HANDOFF.md specs/TEMPLATE.md specs/WE-04B1-spec-v1.1.md specs/WE-04B1-spec-v1.2-addendum.md specs/WE-04B1-g0-review-v1.0.md
++ git -C ../review205 show 933cecdb950dfd3e497d9d6180bb150915df81bf:AGENTS.md
+++ basename AGENTS.md
++ for name in COLLAB.md TASKS.md DECISIONS.md AGENTS.md HANDOFF.md specs/TEMPLATE.md specs/WE-04B1-spec-v1.1.md specs/WE-04B1-spec-v1.2-addendum.md specs/WE-04B1-g0-review-v1.0.md
++ git -C ../review205 show 933cecdb950dfd3e497d9d6180bb150915df81bf:HANDOFF.md
+++ basename HANDOFF.md
++ for name in COLLAB.md TASKS.md DECISIONS.md AGENTS.md HANDOFF.md specs/TEMPLATE.md specs/WE-04B1-spec-v1.1.md specs/WE-04B1-spec-v1.2-addendum.md specs/WE-04B1-g0-review-v1.0.md
++ git -C ../review205 show 933cecdb950dfd3e497d9d6180bb150915df81bf:specs/TEMPLATE.md
+++ basename specs/TEMPLATE.md
++ for name in COLLAB.md TASKS.md DECISIONS.md AGENTS.md HANDOFF.md specs/TEMPLATE.md specs/WE-04B1-spec-v1.1.md specs/WE-04B1-spec-v1.2-addendum.md specs/WE-04B1-g0-review-v1.0.md
++ git -C ../review205 show 933cecdb950dfd3e497d9d6180bb150915df81bf:specs/WE-04B1-spec-v1.1.md
+++ basename specs/WE-04B1-spec-v1.1.md
++ for name in COLLAB.md TASKS.md DECISIONS.md AGENTS.md HANDOFF.md specs/TEMPLATE.md specs/WE-04B1-spec-v1.1.md specs/WE-04B1-spec-v1.2-addendum.md specs/WE-04B1-g0-review-v1.0.md
++ git -C ../review205 show 933cecdb950dfd3e497d9d6180bb150915df81bf:specs/WE-04B1-spec-v1.2-addendum.md
+++ basename specs/WE-04B1-spec-v1.2-addendum.md
++ for name in COLLAB.md TASKS.md DECISIONS.md AGENTS.md HANDOFF.md specs/TEMPLATE.md specs/WE-04B1-spec-v1.1.md specs/WE-04B1-spec-v1.2-addendum.md specs/WE-04B1-g0-review-v1.0.md
++ git -C ../review205 show 933cecdb950dfd3e497d9d6180bb150915df81bf:specs/WE-04B1-g0-review-v1.0.md
+++ basename specs/WE-04B1-g0-review-v1.0.md
++ git -C ../review205 show 933cecdb950dfd3e497d9d6180bb150915df81bf:index.html
++ git -C ../review205 show 933cecdb950dfd3e497d9d6180bb150915df81bf:sw.js
++ sha256sum references/index.html references/sw.js
+d1a2f20abdd60f30f13187911d81e565f3a68d96860ace69b06d14b86a14a082  references/index.html
+d974281f1d646dac158fd7deab205b624da9fc1dea5b5056177bcb446af24329  references/sw.js
++ git -C ../review205 diff --name-only 9ca593ee8353a8f91cc04c3a2efbaa2e0609292b 933cecdb950dfd3e497d9d6180bb150915df81bf
+DECISIONS.md
+HANDOFF.md
+LOG.md
+TASKS.md
+specs/WE-04B1-g0-review-v1.0.md
+specs/WE-04B1-spec-v1.2-addendum.md
+specs/we04/b1/claude_verification.md
+specs/we04/b1/stageq/audit_manifest.json
+specs/we04/b1/stageq/audit_summary.md
+specs/we04/b1/stageq/authored/package_q.py
+specs/we04/b1/stageq/authored/stage_q.py
+specs/we04/b1/stageq/authored_source_listing.md
+specs/we04/b1/stageq/b1_decision_questions.md
+specs/we04/b1/stageq/build_stderr.log
+specs/we04/b1/stageq/build_stdout.log
+specs/we04/b1/stageq/claude_recompute_pairs.py
+specs/we04/b1/stageq/collision_definition_options.md
+specs/we04/b1/stageq/input_manifest.json
+specs/we04/b1/stageq/nc_fixture_proposal.json
++ git -C ../review205 status --short
++ cp source_gate.py original_sources/source_gate.py
++ python3 -m black --line-length 120 source_gate.py
+reformatted source_gate.py
+
+All done! ✨ 🍰 ✨
+1 file reformatted.
++ wc -l source_gate.py 001_source_gate.sh 002_formatter.sh 003_resume.sh 004_formatter_retry.sh 005_sources.sh
+  51 source_gate.py
+   5 001_source_gate.sh
+  15 002_formatter.sh
+   5 003_resume.sh
+  10 004_formatter_retry.sh
+  21 005_sources.sh
+ 107 total
++ cat references/WE-04B1-spec-v1.2-addendum.md references/WE-04B1-g0-review-v1.0.md
+# WE-04B1 Spec v1.2 — Contract-freeze clarification addendum
+
+Status: PROPOSED; for Claude-review confirmation and subsequent explicit Martin approval. Not an execution authorization.
+Task: T-019B1. Author: ChatGPT. Date: 2026-12-05 (Asia/Taipei).
+Parent: `specs/WE-04B1-spec-v1.1.md`, D-126 and B1-C1..C10. Main checked: `9ca593ee8353a8f91cc04c3a2efbaa2e0609292b`. D-127/D-128 checked in docs PR #232, HEAD `b856c6a230f89664a1e6bc66beb2e1224a7c3ef8` (unmerged at drafting). Existing execution BASE remains unchanged.
+
+This narrow addendum clarifies only §§3.2, 5 and 6.1, their gate/NC interpretation and the application of D-127 to D/V. All other requirements, including §6.2 independent recomputation and §6.3 NC bindings, remain unchanged. D-128 records policy choices, not engineering resolutions: H-C, C-C, Q3 DEFER. All inherited UR-A2-001..025 and DISC-01..05 remain OPEN, including UR-A2-015/016; A1 open notes remain visible. No authorization is inferred from this proposal.
+
+## A1. Freeze boundary (§§3.2, 5, 6.1)
+
+**Yes, H-C under D-128 is a substantive approved Q1 policy for an offline contract-only freeze, not a height/identity authority for migration.** D-128 also supplies the substantive C-C architecture policy for Q2. This limited interpretation becomes binding only after Claude confirms this addendum and Martin expressly approves it. Q1/Q2 technical blockers stay OPEN. A bare DEFER without substantive policy remains insufficient for a contract freeze under v1.1.
+
+Permitted freeze: the O/I/D separation and schemas in §4.1 (O immutable observations; I identity/mapping records with existing evidence states; D definition candidates, not authoritative production definitions); the reproducible observation-only dataset and provenance; identity/alias/conflict semantics; C-C persistent logical-object ID, persistent collision-definition ID and temporary runtime body/binding ID model, including exclusive lifecycle-owner and explicit shape-membership invariants; declarative future S interfaces only; deterministic serialization, precision/nullability and §4.2 chunk-index rules and offline fixtures. Candidate index entries remain NOT_FOR_RUNTIME. Observed height values may be preserved and hashed as evidence; no canonical height, transform, layout, selected identity/definition roster or active binding may be frozen as production authority. No district/protection mapping contract may be frozen: preserve legacy labels, masks and conflicts only as evidence, with the exclusion explicit. Existing protections remain unchanged and enforceable. No migration-ready object list or production manifest except an explicit empty readiness declaration.
+
+## A2. Empty migration scope (§§5, 6.1)
+
+For this contract revision the authorized migration-ready set is exactly the empty set: `migration_ready_object_ids = []`, count = 0; no object, definition, chunk, district or dependency group is eligible for production handover. All live authority remains LEGACY; `B2_ready`, `B3_ready`, `canonical_layout_selected` and all downstream authorization flags remain false (use equivalent existing schema fields if named differently). Neither the 932 height-consistent keys nor any seemingly conflict-free family is implicitly eligible. H-C preserves all 173 differing pairs (including 172 height conflicts), all variants, unknowns and other identity discrepancies; none is promoted by default.
+
+A nonempty scope requires a separate Claude-reviewed specification/addendum and explicit Martin decision ID naming the exact object/definition set and boundary, verified source identity, geometry/height authority, collision membership and ownership, complete cross-preset mapping, all required dependencies and protection/clearance evidence. Resolve applicable UR/DISC blockers for that scope with independent evidence; retain unrelated open items. No Q3-dependent scope without separately approved district/protection policy. Re-run applicable original gates and NCs against the nonempty scope before claiming readiness. Actual layout selection and B2/B3/C1 implementation each remain separately authorized. An empty-set audit is never proof of migration safety.
+
+## A3. Gate interpretation (§6.1)
+
+Report two distinct outcomes: existing gate result for the offline contract (PASS/FAIL/INCONCLUSIVE/BLOCKED per v1.1), and migration eligibility (BLOCKED, empty scope). PASS below means contract compliance only, not issue closure. Missing mandatory evidence still fails or is INCONCLUSIVE/SOURCE_UNAVAILABLE as applicable; no vacuous pass by deleting eligible records. All independent source, coverage and other gates remain mandatory.
+
+| Gate | Required for contract-only PASS under D-128 |
+|---|---|
+| B1-04 HEIGHT_AUTHORITY | Independently reconcile all 173 differing pairs from the 33 raw loads, including 172 height conflicts and other attributes; retain source values, precision, provenance, identity state and explicit unresolved/legacy dispositions. D-128 must be linked as H-C policy authority only. Zero invented heights, silent defaults, unapproved merges or authoritative height selections. No conflict marked resolved. Verify empty migration set. UR-A2-015 remains OPEN. |
+| B1-05 COLLISION_OWNERSHIP | Verify the C-C three-identity schema, persistent definition retention, explicit shape-to-object membership, exactly one exclusive lifecycle owner per definition in valid fixtures and supported candidate definitions; zero duplicate owners, orphan references or missing required definitions in valid test fixtures and any future eligible scope. Reconcile observed compound/pool/active/inactive records and all required-unlinked groups independently; missing membership or unknown definitions remain explicit blocking records, never omitted or deemed complete. Validate nonempty TEST_FIXTURE cases, including compound membership and inactive pooling, so the empty production set cannot bypass the invariants. Do not claim a verified complete production mapping, live ownership or collision readiness. UR-A2-016 remains OPEN. |
+| B1-06 DISTRICT_PROTECTION | D-128 DEFER explicitly excludes district/protection mapping; preserve both legacy predicates, disagreements, existing source masks/hashes and protected overlaps as observations and blocking constraints. No mapping freeze, clearance, label-based removal of overlap or scope promotion. Verify unchanged protected geometry/source hashes and the original protection-independence fixture. Q3 remains unresolved. |
+
+Final B1 acceptance, if separately given by Martin after all applicable gates, independent recomputation and all 20 NCs pass, is acceptance of the offline contract only. It neither resolves UR-A2-015/016 or Q3 nor establishes B2 design-readiness. No weaker test or gate is introduced for any later migration-ready scope.
+
+## A4. Negative controls (§6.3, bindings unchanged)
+
+All NC-B1-01..20 remain required, with their original primary gates, named assertions and original mutations retained. No skip or substitution based on empty scope. NC-B1-07/08 still test hidden height discrepancy and invented height; NC-B1-10..13 still test persistent definition and membership/ownership/required collision invariants using nonempty valid TEST_FIXTURE controls. NC-B1-14 retains its original protection-independence fixture under Q3 exclusion. Clarify NC-B1-09: D-128 is policy authority only, never resolution authority; in addition to the original missing-ID mutant, a variant marking a conflict RESOLVED using D-128 alone must fail DECISION_AUTHORITY. Clarify NC-B1-18: retain the original Q2 OPEN mutant; additionally set B2 readiness true in an otherwise valid D-128 empty-scope fixture and require AUTHORIZATION to fail. These are additional variants of the same NC IDs, not replacements or new gates. All original controls and both additional variants must pass their expected outcomes; valid unmodified controls pass and mutants fail the named assertion. NC-B1-19/20 continue to protect inherited issues and independent source parity. All other NC meanings unchanged. No execution or PASS is claimed here.
+
+## A5. Stage D/V boundaries and D-127 line audit (§5)
+
+After this addendum is confirmed and expressly approved, only the existing sequential D then V scope may be considered for a separate Claude handoff; this draft itself authorizes neither. D: freeze only the contract described in A1, produce schemas, observations, candidate mappings/index and offline fixtures; V: offline validation, all original and clarified NCs, independent recomputation and truthful reports. No runtime edits, code PR, asset or cache changes, new acquisition/engineering task or performance measurement.
+
+D <= 500 and V <= 600 physical authored source lines; Q <= 600 and total <= 1,700 unique authored physical lines remain unchanged. Per D-127, each source line <= 120 characters, no semicolon chaining, every command (including inline source, failed attempts and helpers) saved and delivered with complete authored sources. Count after Claude's normalization, include comments/blank lines, count shared helpers against each using stage and once in the unique total, no minification or hidden/generated-code workaround. Preserve original and normalized counts, source hashes, commands/logs and normalization method for independent verification. Report at 90%, STOP at cap or if compliance cannot be verified; no retrospective scope relaxation. Stage Q's uncertifiable cap is the recorded D-127 gap, not a PASS or spare line credit. Do not invent its missing early source or certify the aggregate cap from 396 retained lines; report total compliance INCONCLUSIVE where the historical gap prevents certification, and require Claude/Martin's explicit recorded disposition under D-127 before final acceptance. D/V must independently meet their caps; no extra waiver is proposed.
+
+Claude-review: confirm the narrow contract-only interpretation, unchanged migration blockers, nonvacuous gates, NC variants and normalized line accounting. Martin must explicitly approve this addendum before any D/V authorization. No registration, execution, scope selection, B2/B3/C1, runtime change, asset import, CACHE, release or budget promotion is authorized.
+# WE-04B1 G0 review (Claude-review) — spec v1.0 and v1.1 confirmation
+
+Date: 2026-12-05. Reviewer: Claude-review. Spec of record: `specs/WE-04B1-spec-v1.1.md`.
+
+## Verdicts
+- v1.0: APPROVE WITH CONDITIONS (methodology only). Conditions B1-C1..C10: (1) merged main reference after PR #230; (2) mandatory Stage 1 raw archive, SOURCE_UNAVAILABLE and STOP; (3) Codex scratch-only no-PR archive delivery exception recorded in DECISIONS; (4) neutral option metrics for all 173 pairs, no recommendation field, OTHER/DEFER; (5) Q -> Martin decision gate -> D -> V with decision IDs, Q3 OPEN excludes district/protection; (6) frozen gate-to-NC table and degenerate-footprint rule; (7) line-count caps with unit, private committed sample, Claude-held input-hash ledger; (8) all 25 UR, DISC-01..05, A1 notes stay OPEN, A2-C10 only while runtime byte-identical; (9) B1-specific waiver, auto-revoked on runtime hash change, no performance measurement; (10) registration, contract freeze and final acceptance are separate gates.
+- v1.1: APPROVE WITH CONDITIONS (confirmation). All ten conditions incorporated. No stale `a445e3e`/"unmerged" reference. Stage 1 archive name/size/SHA exact (1,012,304 B, 74c9e970ae33cb16198fb14004fc6c8293401b808b909ba5965d9ee1c2c18ded; Stage 2/3 hashes match). Gate/NC table covers 20 NCs (1+2+3+3+4+1+3+1+1+1). Degenerate-footprint examples recomputed correctly; negative parent floor(k/2) correct.
+
+G0 approval does not select any answer; UR-A2-015/016 remain unresolved; Q1/Q2/Q3 OPEN.
+
+## Remaining conditions (handled in pre-start, `specs/we04/b1/prestart_audit.md`)
+A. NC-B1-03 needs an isolated TEST_FIXTURE (production loads contain no WE03_TEST records; `syntheticGroupPresent` false).
+B. NC-B1-04: CITY_ORIGINAL records carry roofs only as visual_refs (150 per DESKTOP load), no separate roof rows; the mutant adds a derived logical record from a roof reference.
+C. NC-B1-11/12/13: membership/ownership exist only in B1's derived output; the exact valid fixture and mutable fields are recorded by Codex at Stage Q and confirmed by Claude before Stage D.
+D. Caps 600/500/600/1,700 physical source lines leave no slack; shared helpers count against each stage.
+E. Martin supplies the verified Stage 1 archive to Codex and to Claude.
+
+## v1.2 addendum confirmation (2026-12-05)
+APPROVE WITH CONDITIONS. Contract-only freeze is distinct from production authority; migration scope is the empty set and cannot bypass validation (B1-05 uses nonempty TEST_FIXTURE cases); B1-04/05/06 stay nonvacuous and close no UR; NC-B1-01..20 bindings unchanged with the NC-B1-09 (D-128 alone cannot resolve) and NC-B1-18 (B2 ready in empty-scope fixture) variants; D/V follow D-127; the Stage Q line gap stays recorded. Conditions: C1 Claude fixes the normalization formatter and parameters (line width 120) in the D/V handoff and Codex self-measures with it; C2 PR #232 merges first and D/V uses the merged main as BASE; C3 Codex verifies both the Stage 1 archive (74c9e970...) and the Stage Q archive (a3ec46a6...) by size and SHA; C4 Claude checks Stage D before Stage V is released. Final B1 acceptance wording must state contract-only acceptance, B2 still BLOCKED, UR-A2-015/016 and Q3 unresolved.

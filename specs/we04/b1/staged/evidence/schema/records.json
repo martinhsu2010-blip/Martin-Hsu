@@ -1,0 +1,266 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:vh:we04b1:offline-contract:1.2",
+  "$comment": "NOT_FOR_RUNTIME. Cross-record invariants are normative in canonical_contract.md.",
+  "title": "Offline contract-only record definitions",
+  "$defs": {
+    "nullable_id": {"type": ["string", "null"], "minLength": 1},
+    "refs": {"type": "array", "items": {"type": "string"}, "uniqueItems": true},
+    "nullable_geometry": {"type": ["object", "array", "null"]},
+    "namespace": {"enum": ["PRODUCTION_OBSERVATIONS", "TEST_FIXTURE", "WE03_TEST"]},
+    "identity_state": {"enum": ["CANDIDATE", "AMBIGUOUS", "UNKNOWN", "CONFIRMED"]},
+    "match_status": {
+      "enum": ["SAME", "SAME_BUT_ATTRS_DIFFER", "CHANGED", "PRESET_ONLY", "AMBIGUOUS", "UNKNOWN"]
+    },
+    "layer": {"enum": ["L1", "L2", "L3", "L4", "DYNAMIC", "UNKNOWN"]},
+    "revision": {"type": ["integer", "null"], "minimum": 0},
+    "hash": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "vec3_mm": {
+      "type": "array", "items": {"type": "integer"}, "minItems": 3, "maxItems": 3
+    },
+    "quaternion": {
+      "type": "array", "items": {"type": "integer"}, "minItems": 4, "maxItems": 4
+    },
+    "transform": {
+      "type": "object", "additionalProperties": false,
+      "required": ["translation_mm", "quaternion_xyzw_1e9"],
+      "properties": {
+        "translation_mm": {"$ref": "#/$defs/vec3_mm"},
+        "quaternion_xyzw_1e9": {"$ref": "#/$defs/quaternion"}
+      }
+    },
+    "provenance": {
+      "type": "object", "additionalProperties": false,
+      "required": ["load_id", "source_hash", "execution_sha", "effective_preset", "profile", "source_member"],
+      "properties": {
+        "load_id": {"type": "string"},
+        "source_hash": {"$ref": "#/$defs/hash"},
+        "execution_sha": {"type": "string", "pattern": "^[0-9a-f]{40}$"},
+        "effective_preset": {"type": "string"},
+        "profile": {"const": "A2_FREEZE"},
+        "source_member": {"type": "string"}
+      }
+    },
+    "observation": {
+      "type": "object", "additionalProperties": false,
+      "required": ["occurrence_ref", "identity_state", "raw"],
+      "properties": {
+        "occurrence_ref": {"type": "string"},
+        "identity_state": {"enum": ["CANDIDATE", "AMBIGUOUS", "UNKNOWN"]},
+        "raw": {
+          "type": "object",
+          "required": ["audit_id", "family", "slot", "transform", "footprint", "height_m", "precision",
+                       "evidence_class", "collision_definition_refs", "runtime_body_refs", "anchor_refs",
+                       "visual_refs", "districts", "unknowns", "match_key"],
+          "properties": {
+            "height_m": {"type": ["number", "null"]},
+            "precision": {"type": "string"},
+            "unknowns": {"type": "array"},
+            "transform": {"type": "object"},
+            "footprint": {"$ref": "#/$defs/nullable_geometry"}
+          }
+        }
+      }
+    },
+    "candidate_mapping": {
+      "type": "object", "additionalProperties": false,
+      "required": ["occurrence_ref", "candidate_key", "object_id", "identity_state", "relation", "live_authority"],
+      "properties": {
+        "occurrence_ref": {"type": "string"},
+        "candidate_key": {"type": "string"},
+        "object_id": {"type": "null"},
+        "identity_state": {"enum": ["CANDIDATE", "AMBIGUOUS", "UNKNOWN"]},
+        "relation": {"const": "unresolved"},
+        "live_authority": {"const": "LEGACY"}
+      }
+    },
+    "logical_identity": {
+      "type": "object", "additionalProperties": false,
+      "required": ["namespace", "object_id", "identity_revision", "family", "reviewed_lineage",
+                   "observation_refs", "match_status", "competing_candidates", "conflict_refs",
+                   "identity_state", "source_provenance"],
+      "properties": {
+        "namespace": {"$ref": "#/$defs/namespace"},
+        "object_id": {"$ref": "#/$defs/nullable_id"},
+        "identity_revision": {"$ref": "#/$defs/revision"},
+        "family": {"type": "string"},
+        "reviewed_lineage": {"type": ["object", "null"]},
+        "observation_refs": {"$ref": "#/$defs/refs"},
+        "match_status": {"$ref": "#/$defs/match_status"},
+        "competing_candidates": {"$ref": "#/$defs/refs"},
+        "conflict_refs": {"$ref": "#/$defs/refs"},
+        "identity_state": {"$ref": "#/$defs/identity_state"},
+        "source_provenance": {"type": "object"}
+      },
+      "allOf": [{"if": {"properties": {"namespace": {"const": "PRODUCTION_OBSERVATIONS"}}},
+                 "then": {"properties": {"object_id": {"type": "null"},
+                           "identity_state": {"enum": ["CANDIDATE", "AMBIGUOUS", "UNKNOWN"]}}}}]
+    },
+    "definition_candidate": {
+      "type": "object", "additionalProperties": false,
+      "required": ["world_revision", "object_id", "category", "layer", "transform", "footprint",
+                   "vertical_origin_m", "height_m", "vertical_interval_m", "district_evidence_refs",
+                   "protection_evidence_refs", "collision_definition_refs", "asset_ref", "asset_version",
+                   "asset_status", "nav_refs", "mission_refs", "anchor_refs", "source_decision_ids", "readiness"],
+      "properties": {
+        "world_revision": {"type": "string"},
+        "object_id": {"$ref": "#/$defs/nullable_id"},
+        "category": {"type": "string"},
+        "layer": {"$ref": "#/$defs/layer"},
+        "transform": {"$ref": "#/$defs/nullable_geometry"},
+        "footprint": {"$ref": "#/$defs/nullable_geometry"},
+        "vertical_origin_m": {"type": ["number", "null"]},
+        "height_m": {"type": ["number", "null"]},
+        "vertical_interval_m": {"type": ["array", "null"], "minItems": 2, "maxItems": 2},
+        "district_evidence_refs": {"$ref": "#/$defs/refs"},
+        "protection_evidence_refs": {"$ref": "#/$defs/refs"},
+        "collision_definition_refs": {"$ref": "#/$defs/refs"},
+        "asset_ref": {"$ref": "#/$defs/nullable_id"},
+        "asset_version": {"$ref": "#/$defs/nullable_id"},
+        "asset_status": {"enum": ["UNKNOWN", "OBSERVED", "TEST_FIXTURE"]},
+        "nav_refs": {"$ref": "#/$defs/refs"},
+        "mission_refs": {"$ref": "#/$defs/refs"},
+        "anchor_refs": {"$ref": "#/$defs/refs"},
+        "source_decision_ids": {"$ref": "#/$defs/refs"},
+        "readiness": {"const": false}
+      }
+    },
+    "shape": {
+      "type": "object", "additionalProperties": false,
+      "required": ["shape_id", "members", "kind", "local_translation_mm", "local_quaternion_xyzw_1e9"],
+      "properties": {
+        "shape_id": {"type": "string", "minLength": 1},
+        "members": {"$ref": "#/$defs/refs"},
+        "kind": {"enum": ["Box", "Sphere", "Cylinder", "ConvexPolyhedron", "Trimesh", "UNKNOWN"]},
+        "local_translation_mm": {"$ref": "#/$defs/vec3_mm"},
+        "local_quaternion_xyzw_1e9": {"$ref": "#/$defs/quaternion"},
+        "half_extents_mm": {"$ref": "#/$defs/vec3_mm"},
+        "geometry_ref": {"$ref": "#/$defs/nullable_id"},
+        "geometry_hash": {"$ref": "#/$defs/hash"}
+      },
+      "anyOf": [{"required": ["half_extents_mm"]}, {"required": ["geometry_ref", "geometry_hash"]}]
+    },
+    "collision_definition": {
+      "type": "object", "additionalProperties": false,
+      "required": ["definition_id", "definition_revision", "lifecycle_owner", "object_membership",
+                   "shared_system_owner", "residency", "temporary_binding_id", "shapes", "world_interval_mm"],
+      "properties": {
+        "definition_id": {"type": "string", "minLength": 1},
+        "definition_revision": {"type": "integer", "minimum": 0},
+        "world_interval_mm": {
+          "type": "array", "items": {"type": "integer"}, "minItems": 2, "maxItems": 2
+        },
+        "lifecycle_owner": {"type": "string", "minLength": 1},
+        "object_membership": {"$ref": "#/$defs/refs"},
+        "shared_system_owner": {"$ref": "#/$defs/nullable_id"},
+        "residency": {"enum": ["ACTIVE", "INACTIVE", "RESIDENT", "UNKNOWN"]},
+        "temporary_binding_id": {"$ref": "#/$defs/nullable_id"},
+        "shapes": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/shape"}}
+      }
+    },
+    "collision_definition_record": {
+      "type": "object", "additionalProperties": false,
+      "required": ["namespace", "definition", "world_transform", "precision", "required_gameplay_role",
+                   "source_refs", "policy_decision", "verification_state"],
+      "properties": {
+        "namespace": {"$ref": "#/$defs/namespace"},
+        "definition": {"$ref": "#/$defs/collision_definition"},
+        "world_transform": {"$ref": "#/$defs/transform"},
+        "precision": {"enum": ["EXACT_TEST_FIXTURE", "EXACT_OUTLINE", "CONSERVATIVE_PROXY", "UNKNOWN"]},
+        "required_gameplay_role": {"enum": ["SOLID", "TERRAIN", "DECORATIVE", "UNKNOWN"]},
+        "source_refs": {"$ref": "#/$defs/refs"},
+        "policy_decision": {"$ref": "#/$defs/nullable_id"},
+        "verification_state": {"enum": ["TEST_FIXTURE_CONTROL", "OBSERVED", "UNRESOLVED", "UNKNOWN"]}
+      }
+    },
+    "legacy_mapping": {
+      "type": "object", "additionalProperties": false,
+      "required": ["preset", "load_id", "producer_occurrence", "audit_id", "object_id", "unresolved_group",
+                   "relation", "observed_attrs", "source_refs", "decision_id", "scope", "status"],
+      "properties": {
+        "preset": {"type": "string"},
+        "load_id": {"type": "string"},
+        "producer_occurrence": {"type": "string"},
+        "audit_id": {"type": "string"},
+        "object_id": {"$ref": "#/$defs/nullable_id"},
+        "unresolved_group": {"$ref": "#/$defs/nullable_id"},
+        "relation": {"enum": ["1:1", "alias", "split_proposal", "merge_proposal", "unresolved"]},
+        "observed_attrs": {"type": "object"},
+        "source_refs": {"$ref": "#/$defs/refs"},
+        "decision_id": {"$ref": "#/$defs/nullable_id"},
+        "scope": {"const": "OFFLINE_CONTRACT_ONLY"},
+        "status": {"enum": ["OPEN", "TEST_FIXTURE"]}
+      }
+    },
+    "future_binding": {
+      "type": "object", "additionalProperties": false,
+      "required": ["logical_owner", "definition_owner", "residency", "intended_runtime_owner", "generation",
+                   "token", "binding_refs", "rollback_condition", "live_authority", "instantiated"],
+      "properties": {
+        "logical_owner": {"$ref": "#/$defs/nullable_id"},
+        "definition_owner": {"$ref": "#/$defs/nullable_id"},
+        "residency": {"enum": ["ACTIVE", "INACTIVE", "RESIDENT", "UNKNOWN"]},
+        "intended_runtime_owner": {"enum": ["LEGACY", "BRIDGE", "NONE"]},
+        "generation": {"$ref": "#/$defs/revision"},
+        "token": {"$ref": "#/$defs/nullable_id"},
+        "binding_refs": {"$ref": "#/$defs/refs"},
+        "rollback_condition": {"type": ["string", "null"]},
+        "live_authority": {"const": "LEGACY"},
+        "instantiated": {"const": false}
+      }
+    },
+    "decision": {
+      "type": "object", "additionalProperties": false,
+      "required": ["issue_id", "scope", "alternatives", "evidence_refs", "impacted_ids", "missing_observations",
+                   "severity", "status", "Claude_verdict", "Martin_decision_id", "policy_authority"],
+      "properties": {
+        "issue_id": {"type": "string"},
+        "scope": {"type": "string"},
+        "alternatives": {"type": "array"},
+        "evidence_refs": {"$ref": "#/$defs/refs"},
+        "impacted_ids": {"$ref": "#/$defs/refs"},
+        "missing_observations": {"type": "array"},
+        "severity": {"type": "string"},
+        "status": {"const": "OPEN"},
+        "Claude_verdict": {"$ref": "#/$defs/nullable_id"},
+        "Martin_decision_id": {"type": "null"},
+        "policy_authority": {"enum": [null, "D-128"]}
+      }
+    },
+    "chunk_candidate": {
+      "type": "object", "additionalProperties": false,
+      "required": ["occurrence_ref", "object_id", "precision", "bounds_xmin_zmin_xmax_zmax_m", "index"],
+      "properties": {
+        "occurrence_ref": {"type": "string"},
+        "object_id": {"type": "null"},
+        "precision": {"type": "string"},
+        "bounds_xmin_zmin_xmax_zmax_m": {"type": ["array", "null"], "minItems": 4, "maxItems": 4},
+        "index": {"oneOf": [
+          {"type": "object", "required": ["status", "reason"],
+           "properties": {"status": {"const": "BLOCKED"}, "reason": {"type": "string"}}},
+          {"type": "object", "required": ["status", "owner", "coverage_ranges", "parent"],
+           "properties": {"status": {"const": "CANDIDATE"},
+                          "owner": {"type": "array", "minItems": 2, "maxItems": 2},
+                          "parent": {"type": "array", "minItems": 2, "maxItems": 2},
+                          "coverage_ranges": {"type": "array", "minItems": 2, "maxItems": 2}}}
+        ]}
+      }
+    },
+    "observation_load": {
+      "type": "object", "additionalProperties": false,
+      "required": ["label", "schema_version", "namespace", "provenance", "O", "I_candidates",
+                   "candidate_index", "D_authoritative"],
+      "properties": {
+        "label": {"const": "NOT_FOR_RUNTIME"},
+        "schema_version": {"const": "we04b1-offline-contract-1.2"},
+        "namespace": {"const": "PRODUCTION_OBSERVATIONS"},
+        "provenance": {"$ref": "#/$defs/provenance"},
+        "O": {"type": "array", "items": {"$ref": "#/$defs/observation"}},
+        "I_candidates": {"type": "array", "items": {"$ref": "#/$defs/candidate_mapping"}},
+        "candidate_index": {"type": "array", "items": {"$ref": "#/$defs/chunk_candidate"}},
+        "D_authoritative": {"type": "array", "maxItems": 0}
+      }
+    }
+  },
+  "$ref": "#/$defs/observation_load"
+}

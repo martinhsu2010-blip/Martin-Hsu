@@ -34,3 +34,4 @@
 2026-12-05: T-019B1 Stage Q verified (D-127); next is Martin's Q1/Q2 decision (Claude prepares a plain-language brief); Stage D/V not authorized.
 2026-12-05: T-019B1 D-128 recorded (Q1=H-C, Q2=C-C, Q3=DEFER). Pending: ChatGPT v1.2 addendum on freeze scope, then Claude confirmation and Martin approval before Stage D.
 2026-12-05: T-019B1 v1.2 addendum approved (D-129). Stage D not started; waits for docs PR merge and Claude's Codex handoff.
+2026-12-06: T-019B1 Stage D confirmed (D-130); Stage V released to Codex; B2/B3/C1 not authorized.

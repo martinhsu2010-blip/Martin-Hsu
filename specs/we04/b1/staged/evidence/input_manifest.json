@@ -1,0 +1,476 @@
+{
+  "BASE": "933cecdb950dfd3e497d9d6180bb150915df81bf",
+  "archives": [
+    {
+      "bytes": 1012304,
+      "path": "/workspace/scratch/5417fcaf09cf/we04b1_source/we04a2_stage1_raw_evidence.tar.xz",
+      "sha256": "74c9e970ae33cb16198fb14004fc6c8293401b808b909ba5965d9ee1c2c18ded"
+    },
+    {
+      "bytes": 4106176,
+      "path": "/workspace/scratch/5417fcaf09cf/we04b1_q/we04b1_stage_q_NOT_FOR_RUNTIME.tar.xz",
+      "sha256": "a3ec46a6c38e8edf56e056e94184c839114fa1302dbdf353454677d8c54aabb8"
+    }
+  ],
+  "gate_result": "NOT_CLAIMED",
+  "label": "NOT_FOR_RUNTIME",
+  "loads": [
+    {
+      "effective_preset": "DESKTOP_HIGH",
+      "execution_sha": "2549a5066fee52f8ed8a00b75237844fca501511",
+      "load_id": "LOAD_DESKTOP_HIGH_r1",
+      "profile": "A2_FREEZE",
+      "source_hash": "93a1a0959eb64639dd1e4db8f1ca1e9c311a286a961932f0c8b48fc737df9c86",
+      "source_member": "world_inventory/LOAD_DESKTOP_HIGH_r1.json"
+    },
+    {
+      "effective_preset": "DESKTOP_HIGH",
+      "execution_sha": "2549a5066fee52f8ed8a00b75237844fca501511",
+      "load_id": "LOAD_DESKTOP_HIGH_r2",
+      "profile": "A2_FREEZE",
+      "source_hash": "4ce64b78d5f4df6fd6f1e07b77f387369882ef6b4555daa6f4e4d9d7345646e0",
+      "source_member": "world_inventory/LOAD_DESKTOP_HIGH_r2.json"
+    },
+    {
+      "effective_preset": "DESKTOP_HIGH",
+      "execution_sha": "2549a5066fee52f8ed8a00b75237844fca501511",
+      "load_id": "LOAD_DESKTOP_HIGH_r3",
+      "profile": "A2_FREEZE",
+      "source_hash": "cbf057e80a7dbc21d24cc8aa02cd2e0747df461515b74c9df37301f60d1537a3",
+      "source_member": "world_inventory/LOAD_DESKTOP_HIGH_r3.json"
+    },
+    {
+      "effective_preset": "DESKTOP_MED",
+      "execution_sha": "2549a5066fee52f8ed8a00b75237844fca501511",
+      "load_id": "LOAD_DESKTOP_MED_r1",
+      "profile": "A2_FREEZE",
+      "source_hash": "20d316885972be50aca315acad0cda3ae0f882b47366944c196e2f573b15956a",
+      "source_member": "world_inventory/LOAD_DESKTOP_MED_r1.json"
+    },
+    {
+      "effective_preset": "DESKTOP_MED",
+      "execution_sha": "2549a5066fee52f8ed8a00b75237844fca501511",
+      "load_id": "LOAD_DESKTOP_MED_r2",
+      "profile": "A2_FREEZE",
+      "source_hash": "ab615e7c7d28d666ea200bc70b68323b0b524cf5ba12a3e71412350ac6eaa0b1",
+      "source_member": "world_inventory/LOAD_DESKTOP_MED_r2.json"
+    },
+    {
+      "effective_preset": "DESKTOP_MED",
+      "execution_sha": "2549a5066fee52f8ed8a00b75237844fca501511",
+      "load_id": "LOAD_DESKTOP_MED_r3",
+      "profile": "A2_FREEZE",
+      "source_hash": "5e3f754d181e7ffb72341cc061385aa5f3826b01d1a1e1e8fea8e27089483cea",
+      "source_member": "world_inventory/LOAD_DESKTOP_MED_r3.json"
+    },
+    {
+      "effective_preset": "DESKTOP_ULTRA",
+      "execution_sha": "2549a5066fee52f8ed8a00b75237844fca501511",
+      "load_id": "LOAD_DESKTOP_ULTRA_r1",
+      "profile": "A2_FREEZE",
+      "source_hash": "898fb786324ebccc697c247db1d704207299db375a3312ff0bc80b8b7b51ac51",
+      "source_member": "world_inventory/LOAD_DESKTOP_ULTRA_r1.json"
+    },
+    {
+      "effective_preset": "DESKTOP_ULTRA",
+      "execution_sha": "2549a5066fee52f8ed8a00b75237844fca501511",
+      "load_id": "LOAD_DESKTOP_ULTRA_r2",
+      "profile": "A2_FREEZE",
+      "source_hash": "2c2dcdde592c5283cfd2bba5f4f1306a87bba74682ab86460ce5224beb771cf6",
+      "source_member": "world_inventory/LOAD_DESKTOP_ULTRA_r2.json"
+    },
+    {
+      "effective_preset": "DESKTOP_ULTRA",
+      "execution_sha": "2549a5066fee52f8ed8a00b75237844fca501511",
+      "load_id": "LOAD_DESKTOP_ULTRA_r3",
+      "profile": "A2_FREEZE",
+      "source_hash": "1b9f972e2002be242c8ebd9cecc84218977a8f9e879f6e276fb75e6ae98545fd",
+      "source_member": "world_inventory/LOAD_DESKTOP_ULTRA_r3.json"
+    },
+    {
+      "effective_preset": "IGPU_HIGH",
+      "execution_sha": "2549a5066fee52f8ed8a00b75237844fca501511",
+      "load_id": "LOAD_IGPU_HIGH_r1",
+      "profile": "A2_FREEZE",
+      "source_hash": "3478ed963b4331110f82e281157a2034a1f766c2fec1c1d419e645ee4cf228b7",
+      "source_member": "world_inventory/LOAD_IGPU_HIGH_r1.json"
+    },
+    {
+      "effective_preset": "IGPU_HIGH",
+      "execution_sha": "2549a5066fee52f8ed8a00b75237844fca501511",
+      "load_id": "LOAD_IGPU_HIGH_r2",
+      "profile": "A2_FREEZE",
+      "source_hash": "352fde75643819212621d05eb79f74a57721312782f48591bb48471486466b84",
+      "source_member": "world_inventory/LOAD_IGPU_HIGH_r2.json"
+    },
+    {
+      "effective_preset": "IGPU_HIGH",
+      "execution_sha": "2549a5066fee52f8ed8a00b75237844fca501511",
+      "load_id": "LOAD_IGPU_HIGH_r3",
+      "profile": "A2_FREEZE",
+      "source_hash": "968a522782445ff8547cc3ceb877b58877563ddf338b17320d089786e144d5f5",
+      "source_member": "world_inventory/LOAD_IGPU_HIGH_r3.json"
+    },
+    {
+      "effective_preset": "IGPU_LOW",
+      "execution_sha": "2549a5066fee52f8ed8a00b75237844fca501511",
+      "load_id": "LOAD_IGPU_LOW_r1",
+      "profile": "A2_FREEZE",
+      "source_hash": "079696f2f1e5424c4c361694c29a62dac9c97ee75c82f79add2f2aafd82b4059",
+      "source_member": "world_inventory/LOAD_IGPU_LOW_r1.json"
+    },
+    {
+      "effective_preset": "IGPU_LOW",
+      "execution_sha": "2549a5066fee52f8ed8a00b75237844fca501511",
+      "load_id": "LOAD_IGPU_LOW_r2",
+      "profile": "A2_FREEZE",
+      "source_hash": "8f4aac9d252bdeccce8ff273ec2991fb1d1713692e9cf34e0a68e0d1e7a1698c",
+      "source_member": "world_inventory/LOAD_IGPU_LOW_r2.json"
+    },
+    {
+      "effective_preset": "IGPU_LOW",
+      "execution_sha": "2549a5066fee52f8ed8a00b75237844fca501511",
+      "load_id": "LOAD_IGPU_LOW_r3",
+      "profile": "A2_FREEZE",
+      "source_hash": "1a7bb1d43f63528c7f0f75076a5e927edf5bd6ede9aff9ee92c9cf453727a237",
+      "source_member": "world_inventory/LOAD_IGPU_LOW_r3.json"
+    },
+    {
+      "effective_preset": "IGPU_MED",
+      "execution_sha": "2549a5066fee52f8ed8a00b75237844fca501511",
+      "load_id": "LOAD_IGPU_MED_r1",
+      "profile": "A2_FREEZE",
+      "source_hash": "1f49a8b6b51ad2e6ba25d59a2b790131acd4927b2be31ce8ea154af016fa379b",
+      "source_member": "world_inventory/LOAD_IGPU_MED_r1.json"
+    },
+    {
+      "effective_preset": "IGPU_MED",
+      "execution_sha": "2549a5066fee52f8ed8a00b75237844fca501511",
+      "load_id": "LOAD_IGPU_MED_r2",
+      "profile": "A2_FREEZE",
+      "source_hash": "0447765274cec9039a5235f88f370243084abfecfbed49f020bfa985d0f39014",
+      "source_member": "world_inventory/LOAD_IGPU_MED_r2.json"
+    },
+    {
+      "effective_preset": "IGPU_MED",
+      "execution_sha": "2549a5066fee52f8ed8a00b75237844fca501511",
+      "load_id": "LOAD_IGPU_MED_r3",
+      "profile": "A2_FREEZE",
+      "source_hash": "4ed529e7a4ff07909d9ab7c6574b73c962d803ddd5f295e8ddf0cc8e2d864fd7",
+      "source_member": "world_inventory/LOAD_IGPU_MED_r3.json"
+    },
+    {
+      "effective_preset": "PHONE_LOW",
+      "execution_sha": "2549a5066fee52f8ed8a00b75237844fca501511",
+      "load_id": "LOAD_PHONE_LOW_r1",
+      "profile": "A2_FREEZE",
+      "source_hash": "3cb5654235f04b7f71aef4cf60a795af8ded9d4874dc540f5390924073b55bf5",
+      "source_member": "world_inventory/LOAD_PHONE_LOW_r1.json"
+    },
+    {
+      "effective_preset": "PHONE_LOW",
+      "execution_sha": "2549a5066fee52f8ed8a00b75237844fca501511",
+      "load_id": "LOAD_PHONE_LOW_r2",
+      "profile": "A2_FREEZE",
+      "source_hash": "beb5b4b633cbbbfb2f87f7830bf8232308b8b9a2830ce223c43da5267faa3641",
+      "source_member": "world_inventory/LOAD_PHONE_LOW_r2.json"
+    },
+    {
+      "effective_preset": "PHONE_LOW",
+      "execution_sha": "2549a5066fee52f8ed8a00b75237844fca501511",
+      "load_id": "LOAD_PHONE_LOW_r3",
+      "profile": "A2_FREEZE",
+      "source_hash": "147d85a4d0b6b147555e14ef5945e6f496d92dfdd8cf08a5f90d003d6b573e89",
+      "source_member": "world_inventory/LOAD_PHONE_LOW_r3.json"
+    },
+    {
+      "effective_preset": "PHONE_MED",
+      "execution_sha": "2549a5066fee52f8ed8a00b75237844fca501511",
+      "load_id": "LOAD_PHONE_MED_r1",
+      "profile": "A2_FREEZE",
+      "source_hash": "b20b32c6b52a0b74cdeee75328c782eee832eb9e3b95615e847a45fc3e3c1c7c",
+      "source_member": "world_inventory/LOAD_PHONE_MED_r1.json"
+    },
+    {
+      "effective_preset": "PHONE_MED",
+      "execution_sha": "2549a5066fee52f8ed8a00b75237844fca501511",
+      "load_id": "LOAD_PHONE_MED_r2",
+      "profile": "A2_FREEZE",
+      "source_hash": "a07852d58cf04f24b46230ce37c6d3b7d1c4a3f7502909af58d0f83bbbd60896",
+      "source_member": "world_inventory/LOAD_PHONE_MED_r2.json"
+    },
+    {
+      "effective_preset": "PHONE_MED",
+      "execution_sha": "2549a5066fee52f8ed8a00b75237844fca501511",
+      "load_id": "LOAD_PHONE_MED_r3",
+      "profile": "A2_FREEZE",
+      "source_hash": "565a500602cfb1d89d887b9c9447d1853110e53079fda551dc6c1f9805e4e471",
+      "source_member": "world_inventory/LOAD_PHONE_MED_r3.json"
+    },
+    {
+      "effective_preset": "TABLET_HIGH",
+      "execution_sha": "2549a5066fee52f8ed8a00b75237844fca501511",
+      "load_id": "LOAD_TABLET_HIGH_r1",
+      "profile": "A2_FREEZE",
+      "source_hash": "58ebf8a0a1ee2539e0fb8b6084d92c3822dba72903044c95b31ff264ec744ae9",
+      "source_member": "world_inventory/LOAD_TABLET_HIGH_r1.json"
+    },
+    {
+      "effective_preset": "TABLET_HIGH",
+      "execution_sha": "2549a5066fee52f8ed8a00b75237844fca501511",
+      "load_id": "LOAD_TABLET_HIGH_r2",
+      "profile": "A2_FREEZE",
+      "source_hash": "21e48c48229796b8dc43d75f58df08467ef42475a8112a0bdc3d21ff2546303e",
+      "source_member": "world_inventory/LOAD_TABLET_HIGH_r2.json"
+    },
+    {
+      "effective_preset": "TABLET_HIGH",
+      "execution_sha": "2549a5066fee52f8ed8a00b75237844fca501511",
+      "load_id": "LOAD_TABLET_HIGH_r3",
+      "profile": "A2_FREEZE",
+      "source_hash": "4d526591e7deee084c64823f5c672c04d71f4bd6e5eacb6335b80c092e257507",
+      "source_member": "world_inventory/LOAD_TABLET_HIGH_r3.json"
+    },
+    {
+      "effective_preset": "TABLET_LOW",
+      "execution_sha": "2549a5066fee52f8ed8a00b75237844fca501511",
+      "load_id": "LOAD_TABLET_LOW_r1",
+      "profile": "A2_FREEZE",
+      "source_hash": "5ee18fe31405ed64faee51b24ff0b8a5e266245c8a61ad8bd1494c0d765a6507",
+      "source_member": "world_inventory/LOAD_TABLET_LOW_r1.json"
+    },
+    {
+      "effective_preset": "TABLET_LOW",
+      "execution_sha": "2549a5066fee52f8ed8a00b75237844fca501511",
+      "load_id": "LOAD_TABLET_LOW_r2",
+      "profile": "A2_FREEZE",
+      "source_hash": "04ad2e6dd16b4fca1333e541cd5ceb5b5acbfa24d4ca9b730dc8a5fb2b2fd30e",
+      "source_member": "world_inventory/LOAD_TABLET_LOW_r2.json"
+    },
+    {
+      "effective_preset": "TABLET_LOW",
+      "execution_sha": "2549a5066fee52f8ed8a00b75237844fca501511",
+      "load_id": "LOAD_TABLET_LOW_r3",
+      "profile": "A2_FREEZE",
+      "source_hash": "96c1adf211628c6a9dc38b0b01398ad7be1add571f141b2faa7badc20af8d0fd",
+      "source_member": "world_inventory/LOAD_TABLET_LOW_r3.json"
+    },
+    {
+      "effective_preset": "TABLET_MED",
+      "execution_sha": "2549a5066fee52f8ed8a00b75237844fca501511",
+      "load_id": "LOAD_TABLET_MED_r1",
+      "profile": "A2_FREEZE",
+      "source_hash": "8d50e3903bb1f5561a8b4495df8c220e6820cf1e26af97653c0b1f92b2b535b8",
+      "source_member": "world_inventory/LOAD_TABLET_MED_r1.json"
+    },
+    {
+      "effective_preset": "TABLET_MED",
+      "execution_sha": "2549a5066fee52f8ed8a00b75237844fca501511",
+      "load_id": "LOAD_TABLET_MED_r2",
+      "profile": "A2_FREEZE",
+      "source_hash": "9f8e2f3d1b6366b15448da2901e9a16bbaddc29654af18137de40d9ea0d6e35e",
+      "source_member": "world_inventory/LOAD_TABLET_MED_r2.json"
+    },
+    {
+      "effective_preset": "TABLET_MED",
+      "execution_sha": "2549a5066fee52f8ed8a00b75237844fca501511",
+      "load_id": "LOAD_TABLET_MED_r3",
+      "profile": "A2_FREEZE",
+      "source_hash": "1f0209e12a638f356bd14f914f6214fd5f03608aa3a24c74f4f493875abad9fc",
+      "source_member": "world_inventory/LOAD_TABLET_MED_r3.json"
+    }
+  ],
+  "runtime_hash_ledger": {
+    "index.html": "d1a2f20abdd60f30f13187911d81e565f3a68d96860ace69b06d14b86a14a082",
+    "sw.js": "d974281f1d646dac158fd7deab205b624da9fc1dea5b5056177bcb446af24329"
+  },
+  "schema_version": "we04b1-offline-contract-1.2",
+  "stage": "D_ONLY",
+  "authored_sources": {
+    "001_source_gate.sh": {
+      "normalized": {
+        "bytes": 149,
+        "sha256": "4659085e208cbad00ec57e8b49e337bde61b597f03e808fb73a8348213f14993",
+        "lines": 5
+      },
+      "original": {
+        "bytes": 149,
+        "sha256": "4659085e208cbad00ec57e8b49e337bde61b597f03e808fb73a8348213f14993",
+        "lines": 5
+      }
+    },
+    "002_formatter.sh": {
+      "normalized": {
+        "bytes": 531,
+        "sha256": "b0a961de7e4a2026b9ed5d360e78e323769a3d3cef023faae84a148310e095a1",
+        "lines": 15
+      },
+      "original": {
+        "bytes": 531,
+        "sha256": "b0a961de7e4a2026b9ed5d360e78e323769a3d3cef023faae84a148310e095a1",
+        "lines": 15
+      }
+    },
+    "003_resume.sh": {
+      "normalized": {
+        "bytes": 134,
+        "sha256": "9b68cca688541adc5785f43adb06c8978c360c2e4ca0c890e2419b42aec1e72f",
+        "lines": 5
+      },
+      "original": {
+        "bytes": 134,
+        "sha256": "9b68cca688541adc5785f43adb06c8978c360c2e4ca0c890e2419b42aec1e72f",
+        "lines": 5
+      }
+    },
+    "004_formatter_retry.sh": {
+      "normalized": {
+        "bytes": 290,
+        "sha256": "f321cc5a028b5e7e5c4c206de72bc4a6e601cb8bbea5e8e2ffa2f91055121669",
+        "lines": 10
+      },
+      "original": {
+        "bytes": 290,
+        "sha256": "f321cc5a028b5e7e5c4c206de72bc4a6e601cb8bbea5e8e2ffa2f91055121669",
+        "lines": 10
+      }
+    },
+    "005_sources.sh": {
+      "normalized": {
+        "bytes": 965,
+        "sha256": "62f718406f7213e3bd963ae48bea77c3eea97b1d273ab3005209253cef0cf631",
+        "lines": 21
+      },
+      "original": {
+        "bytes": 965,
+        "sha256": "62f718406f7213e3bd963ae48bea77c3eea97b1d273ab3005209253cef0cf631",
+        "lines": 21
+      }
+    },
+    "006_read.sh": {
+      "normalized": {
+        "bytes": 237,
+        "sha256": "4bfa31316dc053fe1450ca0f2ce3edcb03cb9e41b7aae3bbfdc0f73beb73ac27",
+        "lines": 5
+      },
+      "original": {
+        "bytes": 237,
+        "sha256": "4bfa31316dc053fe1450ca0f2ce3edcb03cb9e41b7aae3bbfdc0f73beb73ac27",
+        "lines": 5
+      }
+    },
+    "008_format.sh": {
+      "normalized": {
+        "bytes": 243,
+        "sha256": "350217936c2854849b6b3a024ac8c7416634a0ffcefca75822626cb9145cc499",
+        "lines": 8
+      },
+      "original": {
+        "bytes": 243,
+        "sha256": "350217936c2854849b6b3a024ac8c7416634a0ffcefca75822626cb9145cc499",
+        "lines": 8
+      }
+    },
+    "009_prepare.sh": {
+      "normalized": {
+        "bytes": 360,
+        "sha256": "33942c7e59ee00c43577432851aac16ba27f3b85f46b718ec6229aea381fd917",
+        "lines": 9
+      },
+      "original": {
+        "bytes": 360,
+        "sha256": "33942c7e59ee00c43577432851aac16ba27f3b85f46b718ec6229aea381fd917",
+        "lines": 9
+      }
+    },
+    "010_finish.sh": {
+      "normalized": {
+        "bytes": 238,
+        "sha256": "20243c0b1638f63f1e64001ee31384c866421dec434e3c3888a8b08389bc9b3d",
+        "lines": 5
+      },
+      "original": {
+        "bytes": 238,
+        "sha256": "20243c0b1638f63f1e64001ee31384c866421dec434e3c3888a8b08389bc9b3d",
+        "lines": 5
+      }
+    },
+    "apply_receipts.py": {
+      "normalized": {
+        "bytes": 341,
+        "sha256": "eb380040e4cbaa30dd1b4d3dc4c468602f99ceab09b37e867a658d59f4878f66",
+        "lines": 9
+      },
+      "original": {
+        "bytes": 341,
+        "sha256": "eb380040e4cbaa30dd1b4d3dc4c468602f99ceab09b37e867a658d59f4878f66",
+        "lines": 9
+      }
+    },
+    "build_d.py": {
+      "normalized": {
+        "bytes": 10233,
+        "sha256": "c640a928b4eb52b9196af5f47c496e2b6fc311514533a816b956d20fb1499daa",
+        "lines": 261
+      },
+      "original": {
+        "bytes": 9296,
+        "sha256": "1a9362c25d7d74b3115a1602b5f0e9c0891cc62647badcbd83d8ee6f111a6ee2",
+        "lines": 158
+      }
+    },
+    "download_template.html": {
+      "normalized": {
+        "bytes": 1132,
+        "sha256": "ec551c90fd390461e3cb8624db53c9b76f0e5f6a17b8ee0982e241e5c51dfb35",
+        "lines": 28
+      },
+      "original": {
+        "bytes": 1132,
+        "sha256": "ec551c90fd390461e3cb8624db53c9b76f0e5f6a17b8ee0982e241e5c51dfb35",
+        "lines": 28
+      }
+    },
+    "package_d.py": {
+      "normalized": {
+        "bytes": 3544,
+        "sha256": "fd7a4d7bf54f5414946013b62d649e322598a66592d82e5f78fdf291ec20d1d5",
+        "lines": 62
+      },
+      "original": {
+        "bytes": 3510,
+        "sha256": "c7f16ac9b7f22a55cc118c2edb7b101f8d0bdaa29a0bd13261521db1cc26ad36",
+        "lines": 56
+      }
+    },
+    "source_gate.py": {
+      "normalized": {
+        "bytes": 2316,
+        "sha256": "e43545f06957604a68d01086222e0030a9cd172476a7a3fc9b7819bc9c434184",
+        "lines": 51
+      },
+      "original": {
+        "bytes": 2315,
+        "sha256": "b1db4990f07d97662a0ca7eb343d612c3905a8aad4b3c9410346fd1e695002c3",
+        "lines": 50
+      }
+    }
+  },
+  "physical_source_lines": 495,
+  "formatter": "black==24.10.0 --line-length 120",
+  "total_across_stages": "INCONCLUSIVE per D-127",
+  "one_inline_shell_line": "sed -n '56,175p' we04b1_d/references/WE-04B1-spec-v1.1.md | tee we04b1_d/007_read.log",
+  "exact_commands": "NOT_FOR_RUNTIME \u2014 Stage D command ledger, append-only.\nEnvironment wait: ccarenv_b64_Y2NhcmVudl82YWVhZGZhMzdmY2M4MTkxOGRlODNhMDEzZmM4M2RmOA\napply_patch: created source_gate.py, 001_source_gate.sh and this ledger; source retained verbatim.\nexec_command: bash /workspace/scratch/5417fcaf09cf/we04b1_d/001_source_gate.sh\nwrite_stdin: session 17069, poll only; output persisted in 001_source_gate.log.\napply_patch: created 002_formatter.sh and appended this ledger.\nexec_command: bash /workspace/scratch/5417fcaf09cf/we04b1_d/002_formatter.sh\n2026-12-06 resume: environment wait returned ready; previous session no longer available.\napply_patch: created 003_resume.sh and appended this ledger.\nexec_command: bash /workspace/scratch/5417fcaf09cf/we04b1_d/003_resume.sh\n003 result: Black unavailable; prior install log incomplete after environment interruption.\napply_patch: created 004_formatter_retry.sh and appended this ledger.\nexec_command: bash /workspace/scratch/5417fcaf09cf/we04b1_d/004_formatter_retry.sh\nwrite_stdin: session 90201 poll; install stdout/stderr retained in 004_formatter_retry.log.\napply_patch: created 005_sources.sh and appended this ledger.\nexec_command: bash /workspace/scratch/5417fcaf09cf/we04b1_d/005_sources.sh\nwrite_stdin: session 3678 poll; all results retained in 005_sources.log.\napply_patch: created 006_read.sh and appended this ledger.\nexec_command: bash /workspace/scratch/5417fcaf09cf/we04b1_d/006_read.sh\nexec_command: sed -n '56,175p' we04b1_d/references/WE-04B1-spec-v1.1.md | tee we04b1_d/007_read.log\napply_patch: created build_d.py and 008_format.sh; retained original before formatter.\nexec_command: bash /workspace/scratch/5417fcaf09cf/we04b1_d/008_format.sh\napply_patch: authored required evidence artifacts collision_controls.json, canonical_contract.md, schema/records.json.\napply_patch: added world interval fields, legacy/collision schema records and audit_summary.md.\napply_patch: created download_template.html, package_d.py and 009_prepare.sh; sources retained.\nexec_command: bash /workspace/scratch/5417fcaf09cf/we04b1_d/009_prepare.sh\nwrite_stdin: session 91583 poll; build completed, output retained in 009_prepare.log.\n90-percent report: 480 lines including one saved inline command; longest normalized source line 117 characters.\napply_patch: set derived controls schema_version to D version, created 010_finish.sh and appended this ledger.\nexec_command: bash /workspace/scratch/5417fcaf09cf/we04b1_d/010_finish.sh\nwrite_stdin: session 3450 poll; completed package receipt stored in delivery_receipt.json.\napply_patch: created apply_receipts.py (delivery metadata only, included in Stage D source count).\nexec_command: python3 -m black --line-length 120 we04b1_d/apply_receipts.py\nexec_command: python3 we04b1_d/package_d.py\nPlanned post-upload entry point (same saved helper, no inline source): python3 we04b1_d/apply_receipts.py\n",
+  "shell_scripts": {
+    "001_source_gate.sh": "cd /workspace/scratch/5417fcaf09cf/we04b1_d\npython3 source_gate.py > 001_source_gate.log 2>&1\ngate_exit=$?\ncat 001_source_gate.log\nexit \"$gate_exit\"\n",
+    "005_sources.sh": "cd /workspace/scratch/5417fcaf09cf/we04b1_d\nexec > >(tee 005_sources.log) 2>&1\nset -ex\nrepo=../review205\nbase=933cecdb950dfd3e497d9d6180bb150915df81bf\ngit -C \"$repo\" fetch origin\nmkdir -p references original_sources\nfor name in COLLAB.md TASKS.md DECISIONS.md AGENTS.md HANDOFF.md specs/TEMPLATE.md \\\n    specs/WE-04B1-spec-v1.1.md specs/WE-04B1-spec-v1.2-addendum.md specs/WE-04B1-g0-review-v1.0.md\ndo\n    git -C \"$repo\" show \"$base:$name\" > \"references/$(basename \"$name\")\"\ndone\ngit -C \"$repo\" show \"$base:index.html\" > references/index.html\ngit -C \"$repo\" show \"$base:sw.js\" > references/sw.js\nsha256sum references/index.html references/sw.js\ngit -C \"$repo\" diff --name-only 9ca593ee8353a8f91cc04c3a2efbaa2e0609292b \"$base\"\ngit -C \"$repo\" status --short\ncp source_gate.py original_sources/source_gate.py\npython3 -m black --line-length 120 source_gate.py\nwc -l source_gate.py *.sh\ncat references/WE-04B1-spec-v1.2-addendum.md references/WE-04B1-g0-review-v1.0.md\n",
+    "003_resume.sh": "cd /workspace/scratch/5417fcaf09cf/we04b1_d\nexec > >(tee 003_resume.log) 2>&1\nset -x\ncat 002_formatter.log\npython3 -m black --version\n",
+    "002_formatter.sh": "cd /workspace/scratch/5417fcaf09cf/we04b1_d\nexec > >(tee 002_formatter.log) 2>&1\nset -x\npython3 -m pip install --disable-pip-version-check black==24.10.0\ninstall_exit=$?\nif [ \"$install_exit\" -ne 0 ]\nthen\n    exit \"$install_exit\"\nfi\npython3 -m black --version\nmkdir -p original_sources\ncp source_gate.py original_sources/source_gate.py\npython3 -m black --line-length 120 source_gate.py\nwc -l original_sources/source_gate.py source_gate.py 001_source_gate.sh 002_formatter.sh\nsha256sum original_sources/source_gate.py source_gate.py\n",
+    "008_format.sh": "cd /workspace/scratch/5417fcaf09cf/we04b1_d\nexec > >(tee 008_format.log) 2>&1\nset -ex\ncp build_d.py original_sources/build_d.py\npython3 -m black --line-length 120 build_d.py\nwc -l *.py *.sh\nwc -L *.py *.sh\nsha256sum *.py original_sources/*.py\n",
+    "009_prepare.sh": "cd /workspace/scratch/5417fcaf09cf/we04b1_d\nexec > >(tee 009_prepare.log) 2>&1\nset -ex\ncp package_d.py original_sources/package_d.py\npython3 -m black --line-length 120 package_d.py\npython3 -m black --check --line-length 120 source_gate.py build_d.py package_d.py\nwc -l *.py *.sh download_template.html\nwc -L *.py *.sh download_template.html\npython3 build_d.py\n",
+    "004_formatter_retry.sh": "cd /workspace/scratch/5417fcaf09cf/we04b1_d\nexec > >(tee 004_formatter_retry.log) 2>&1\nset -x\npython3 -m pip install --disable-pip-version-check --timeout 15 --retries 0 black==24.10.0\ninstall_exit=$?\nif [ \"$install_exit\" -ne 0 ]\nthen\n    exit \"$install_exit\"\nfi\npython3 -m black --version\n",
+    "010_finish.sh": "cd /workspace/scratch/5417fcaf09cf/we04b1_d\npython3 -m black --check --line-length 120 build_d.py > 010_formatter.log 2>&1\npython3 build_d.py > 010_build.log 2>&1\ngit -C ../review205 status --short > 010_worktree.log\npython3 package_d.py\n",
+    "006_read.sh": "cd /workspace/scratch/5417fcaf09cf/we04b1_d\nexec > >(tee 006_read.log) 2>&1\ncat references/WE-04B1-spec-v1.1.md\nrg -n -A 26 'D-12[6789]|T-019B1' references/DECISIONS.md references/TASKS.md\ncat references/AGENTS.md references/TEMPLATE.md\n"
+  },
+  "stage_result": "BLOCKED; Claude review pending; no gate result claimed"
+}

@@ -1,0 +1,93 @@
+{
+  "label": "NOT_FOR_RUNTIME",
+  "namespace": "TEST_FIXTURE",
+  "mock_decision": "TEST_FIXTURE:reviewed-control-only",
+  "production_authority": false,
+  "objects": [
+    {"object_id": "TEST_FIXTURE:house-A", "required_definitions": ["TEST_FIXTURE:compound"]},
+    {"object_id": "TEST_FIXTURE:house-B", "required_definitions": ["TEST_FIXTURE:compound"]},
+    {"object_id": "TEST_FIXTURE:tree", "required_definitions": ["TEST_FIXTURE:tree-definition"]},
+    {"object_id": "TEST_FIXTURE:terrain", "required_definitions": ["TEST_FIXTURE:shared-terrain"]},
+    {"object_id": "TEST_FIXTURE:decoration", "required_definitions": [], "collision_role": "DECORATIVE"}
+  ],
+  "definitions": [
+    {
+      "definition_id": "TEST_FIXTURE:compound",
+      "definition_revision": 1,
+      "world_interval_mm": [0, 10000],
+      "lifecycle_owner": "TEST_FIXTURE:legacy-owner",
+      "object_membership": ["TEST_FIXTURE:house-A", "TEST_FIXTURE:house-B"],
+      "shared_system_owner": null,
+      "residency": "ACTIVE",
+      "temporary_binding_id": "TEST_FIXTURE:body-compound",
+      "shapes": [
+        {
+          "shape_id": "TEST_FIXTURE:shape-A",
+          "members": ["TEST_FIXTURE:house-A"],
+          "kind": "Box",
+          "local_translation_mm": [-6000, 5000, 0],
+          "local_quaternion_xyzw_1e9": [0, 0, 0, 1000000000],
+          "half_extents_mm": [5000, 5000, 5000]
+        },
+        {
+          "shape_id": "TEST_FIXTURE:shape-B",
+          "members": ["TEST_FIXTURE:house-B"],
+          "kind": "Box",
+          "local_translation_mm": [6000, 5000, 0],
+          "local_quaternion_xyzw_1e9": [0, 0, 0, 1000000000],
+          "half_extents_mm": [5000, 5000, 5000]
+        }
+      ]
+    },
+    {
+      "definition_id": "TEST_FIXTURE:tree-definition",
+      "definition_revision": 1,
+      "world_interval_mm": [0, 6000],
+      "lifecycle_owner": "TEST_FIXTURE:legacy-tree-pool",
+      "object_membership": ["TEST_FIXTURE:tree"],
+      "shared_system_owner": null,
+      "residency": "INACTIVE",
+      "temporary_binding_id": null,
+      "shapes": [
+        {
+          "shape_id": "TEST_FIXTURE:tree-shape",
+          "members": ["TEST_FIXTURE:tree"],
+          "kind": "Box",
+          "local_translation_mm": [0, 3000, 0],
+          "local_quaternion_xyzw_1e9": [0, 0, 0, 1000000000],
+          "half_extents_mm": [300, 3000, 300]
+        }
+      ]
+    },
+    {
+      "definition_id": "TEST_FIXTURE:shared-terrain",
+      "definition_revision": 1,
+      "world_interval_mm": [-1000, 0],
+      "lifecycle_owner": "TEST_FIXTURE:legacy-terrain-system",
+      "object_membership": ["TEST_FIXTURE:terrain"],
+      "shared_system_owner": "TEST_FIXTURE:terrain-system",
+      "residency": "RESIDENT",
+      "temporary_binding_id": "TEST_FIXTURE:terrain-body",
+      "shapes": [
+        {
+          "shape_id": "TEST_FIXTURE:terrain-slab",
+          "members": ["TEST_FIXTURE:terrain"],
+          "kind": "Box",
+          "local_translation_mm": [0, -500, 0],
+          "local_quaternion_xyzw_1e9": [0, 0, 0, 1000000000],
+          "half_extents_mm": [128000, 500, 128000]
+        }
+      ]
+    }
+  ],
+  "definition_world_transform": {
+    "translation_mm": [0, 0, 0],
+    "quaternion_xyzw_1e9": [0, 0, 0, 1000000000]
+  },
+  "precision": "EXACT_TEST_FIXTURE",
+  "source": "synthetic offline controls; no production geometry claim",
+  "expected_memberships": 4,
+  "expected_definitions": 3,
+  "expected_exclusive_lifecycle_owners_per_definition": 1,
+  "execution": "NOT_RUN"
+}
