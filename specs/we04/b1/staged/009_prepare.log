@@ -1,0 +1,39 @@
++ cp package_d.py original_sources/package_d.py
++ python3 -m black --line-length 120 package_d.py
+reformatted package_d.py
+
+All done! ✨ 🍰 ✨
+1 file reformatted.
++ python3 -m black --check --line-length 120 source_gate.py build_d.py package_d.py
+All done! ✨ 🍰 ✨
+3 files would be left unchanged.
++ wc -l build_d.py package_d.py source_gate.py 001_source_gate.sh 002_formatter.sh 003_resume.sh 004_formatter_retry.sh 005_sources.sh 006_read.sh 008_format.sh 009_prepare.sh download_template.html
+  260 build_d.py
+   62 package_d.py
+   51 source_gate.py
+    5 001_source_gate.sh
+   15 002_formatter.sh
+    5 003_resume.sh
+   10 004_formatter_retry.sh
+   21 005_sources.sh
+    5 006_read.sh
+    8 008_format.sh
+    9 009_prepare.sh
+   28 download_template.html
+  479 total
++ wc -L build_d.py package_d.py source_gate.py 001_source_gate.sh 002_formatter.sh 003_resume.sh 004_formatter_retry.sh 005_sources.sh 006_read.sh 008_format.sh 009_prepare.sh download_template.html
+  117 build_d.py
+  117 package_d.py
+  113 source_gate.py
+   49 001_source_gate.sh
+   88 002_formatter.sh
+   43 003_resume.sh
+   90 004_formatter_retry.sh
+   98 005_sources.sh
+   76 006_read.sh
+   45 008_format.sh
+   81 009_prepare.sh
+   84 download_template.html
+  117 total
++ python3 build_d.py
+Built observation-only records and controls. No mutants, validator or independent recompute executed.

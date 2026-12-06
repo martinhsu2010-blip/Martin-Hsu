@@ -36,3 +36,5 @@
 2026-12-05: T-019B1 Stage Q delivered by Codex and verified by Claude-review (55 pairs/173 conflicts recomputed, matrix neutral); line-audit gap accepted as recorded gap (D-127). Q1/Q2/Q3 OPEN; D/V not authorized.
 2026-12-05: T-019B1 Q1/Q2/Q3 decided by Martin (D-128: H-C, C-C, Q3 DEFER); policy only, UR-A2-015/016 unresolved. Next: spec v1.2 addendum on what 'substantive approved Q1 policy' means for freeze scope; Stage D not authorized.
 2026-12-05: T-019B1 spec v1.2 addendum approved by Martin (D-129): contract-only freeze, empty migration scope, UR-A2-015/016 and Q3 unresolved. Next: merge docs PR, then Claude issues the Stage D handoff (BASE, formatter, both archive hashes).
+2026-12-06: T-019B1 Stage D delivered by Codex and verified by Claude-review (D-130); Stage V released by Martin. Contract-only; UR-A2-015/016 and Q3 unresolved; migration scope empty.
+2026-12-06: T-019B1 Stage V attempt 1 FAIL (V-F01 schema dispatch, V-F02 602/600); packaging of existing evidence allowed as recorded breach; Rev 2 path A chosen (D-131).

@@ -1,0 +1,25 @@
++ python3 -m pip install --disable-pip-version-check --timeout 15 --retries 0 black==24.10.0
+Defaulting to user installation because normal site-packages is not writeable
+Collecting black==24.10.0
+  Downloading black-24.10.0-cp312-cp312-manylinux_2_17_x86_64.manylinux2014_x86_64.manylinux_2_28_x86_64.whl.metadata (79 kB)
+Requirement already satisfied: click>=8.0.0 in /opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages (from black==24.10.0) (8.4.2)
+Collecting mypy-extensions>=0.4.3 (from black==24.10.0)
+  Downloading mypy_extensions-1.2.0-py3-none-any.whl.metadata (1.1 kB)
+Requirement already satisfied: packaging>=22.0 in /opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages (from black==24.10.0) (26.4)
+Collecting pathspec>=0.9.0 (from black==24.10.0)
+  Downloading pathspec-1.1.1-py3-none-any.whl.metadata (14 kB)
+Collecting platformdirs>=2 (from black==24.10.0)
+  Downloading platformdirs-4.14.9-py3-none-any.whl.metadata (5.7 kB)
+Downloading black-24.10.0-cp312-cp312-manylinux_2_17_x86_64.manylinux2014_x86_64.manylinux_2_28_x86_64.whl (1.8 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1.8/1.8 MB 19.2 MB/s  0:00:00
+Downloading mypy_extensions-1.2.0-py3-none-any.whl (5.1 kB)
+Downloading pathspec-1.1.1-py3-none-any.whl (57 kB)
+Downloading platformdirs-4.14.9-py3-none-any.whl (94 kB)
+Installing collected packages: platformdirs, pathspec, mypy-extensions, black
+
+Successfully installed black-24.10.0 mypy-extensions-1.2.0 pathspec-1.1.1 platformdirs-4.14.9
++ install_exit=0
++ '[' 0 -ne 0 ']'
++ python3 -m black --version
+python -m black, 24.10.0 (compiled: yes)
+Python (CPython) 3.12.16

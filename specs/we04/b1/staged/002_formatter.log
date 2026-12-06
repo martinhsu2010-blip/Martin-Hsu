@@ -1,0 +1,2 @@
++ python3 -m pip install --disable-pip-version-check black==24.10.0
+Defaulting to user installation because normal site-packages is not writeable

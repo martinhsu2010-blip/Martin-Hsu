@@ -1,0 +1,33 @@
++ cp build_d.py original_sources/build_d.py
++ python3 -m black --line-length 120 build_d.py
+reformatted build_d.py
+
+All done! ✨ 🍰 ✨
+1 file reformatted.
++ wc -l build_d.py source_gate.py 001_source_gate.sh 002_formatter.sh 003_resume.sh 004_formatter_retry.sh 005_sources.sh 006_read.sh 008_format.sh
+  260 build_d.py
+   51 source_gate.py
+    5 001_source_gate.sh
+   15 002_formatter.sh
+    5 003_resume.sh
+   10 004_formatter_retry.sh
+   21 005_sources.sh
+    5 006_read.sh
+    8 008_format.sh
+  380 total
++ wc -L build_d.py source_gate.py 001_source_gate.sh 002_formatter.sh 003_resume.sh 004_formatter_retry.sh 005_sources.sh 006_read.sh 008_format.sh
+  117 build_d.py
+  113 source_gate.py
+   49 001_source_gate.sh
+   88 002_formatter.sh
+   43 003_resume.sh
+   90 004_formatter_retry.sh
+   98 005_sources.sh
+   76 006_read.sh
+   45 008_format.sh
+  117 total
++ sha256sum build_d.py source_gate.py original_sources/build_d.py original_sources/source_gate.py
+fba52b4d7247b47a6dffcfe7bbd5d12a1689ea00269d94e2e605de5483b4df2e  build_d.py
+e43545f06957604a68d01086222e0030a9cd172476a7a3fc9b7819bc9c434184  source_gate.py
+1a9362c25d7d74b3115a1602b5f0e9c0891cc62647badcbd83d8ee6f111a6ee2  original_sources/build_d.py
+b1db4990f07d97662a0ca7eb343d612c3905a8aad4b3c9410346fd1e695002c3  original_sources/source_gate.py
