@@ -51,3 +51,4 @@
 2026-12-07: Martin chose B (D-148): one revised P1 attempt; Claude-review preparing the revision, not released.
 2026-12-07: T-019B1.6 revision v2 for P1 attempt 2 prepared (revision_v2_P1_attempt2.md): same 9 sites with extended payloads (44 lines, first seed resolved on PHONE_LOW and DESKTOP_HIGH), source-defined dynamic exclusion (C/C 8/8, v2 vs control 6/6), line accounting (attempt 2 about 295 new lines, cumulative about 2,140 of 2,400). Awaiting Martin's approval and cap reading (X).
 2026-12-07: Martin approved revision v2 and cap reading X (D-149); P1 attempt 2 released after the exact-BASE handoff.
+2026-12-07: T-019B1.6 P1 attempt 2 reviewed (p1_attempt2_review.md): EARLY_STOP confirmed (R01/R02/R04 PASS, R03 INCONCLUSIVE due to a PHONE_LOW terminal-predicate flaw in the freeze, 7 of 9 trace edges, cumulative 987/2,400). Martin decides: A close negative (D-148 default) or C one more attempt.
