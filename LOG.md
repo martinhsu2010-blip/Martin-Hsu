@@ -47,3 +47,4 @@
 2026-12-07: T-019B1.5 closed with Martin's acceptance of the negative audit result (D-140); TASKS status updated.
 2026-12-07: T-019B1.6 G0 APPROVE WITH CONDITIONS (v1.0, then v1.1), preflight C2-C6 done (9 sites, 11/11 presets reached, Gemini capability PASS); Martin approved the six registration decisions (D-141..D-146); registered, not started, P1-only.
 2026-12-07: T-019B1.6 pre-start freeze done (D-147): 9 observer sites verified (strip recovers BASE), schema/IDs, environment and terminal predicate, calibration commands, line counter, P1 estimate 457/492 of 500; handoffs drafted. Next: merge the freeze PR, fill the BASE commit, Martin releases P1.
+2026-12-07: T-019B1.6 P1 executor archive reviewed by Claude-review (specs/we04/b1_6/p1_review.md): EARLY_STOP confirmed (R01 BLOCKED, R03 INCONCLUSIVE, trace incomplete, cap 575/500); freeze/estimate defects recorded; Gemini review and Martin's decision pending.
