@@ -1,0 +1,60 @@
+[T-019B1.6 CROSS-MODEL REVIEWER CAPABILITY TEST — FINAL PREFLIGHT REPORT (ALL 4 ITEMS PASS; READ-ONLY)]
+
+0. Environment & Tool Versions (exit=0):
+- Repo checkout: martinhsu2010-blip/Martin-Hsu @ 1abbaf107f249b1b1ffad5b5c49329ccd020d7fa (detached HEAD, clean)
+- Versions:
+  git version 2.56.1
+  node v22.23.5
+  Python 3.12.16
+  playwright 1.55.0
+  Chromium 140.0.7339.16
+
+1. Five Archives Verification (5/5 PASS; read-only tarfile inspection outside repo, zero extraction into repo; exit=0):
+(a) we04a2_stage1_raw_evidence.tar.xz — PASS
+  - Size: 1,012,304 B (expected 1,012,304 B)
+  - SHA-256: 74c9e970ae33cb16198fb14004fc6c8293401b808b909ba5965d9ee1c2c18ded
+  - Members: 60 regular files (audit_manifest.json, building_inventory.json, canonical_mapping_candidates.json, canonical_world_gap_report.md, collision_links.json, 13 commands/*.log, known_gaps.md, layout_comparison.md, preset_loads.json, preset_world_diff.json, 3 scratch_sources/*.py, validation_report.json, 33 world_inventory/LOAD_*_r{1,2,3}.json, world_source_ledger.json)
+  - Inner manifest: audit_manifest.json — 59/59 entries verified, 0 mismatches.
+
+(b) we04b1_stage_q_NOT_FOR_RUNTIME.tar.xz — PASS (reassembled from 6 uploaded HTML slices s01of06..s06of06 outside repo)
+  - Size: 4,106,176 B (expected 4,106,176 B)
+  - SHA-256: a3ec46a6c38e8edf56e056e94184c839114fa1302dbdf353454677d8c54aabb8
+  - Members: 19 regular files (audit_manifest.json, 15 evidence/* files, authored/package_q.py, authored/stage_q.py, immutable_input/we04a2_stage1_raw_evidence.tar.xz)
+  - Inner manifest: audit_manifest.json — 18/18 entries verified, 0 mismatches.
+
+(c) we04b1_stage_d_rev2_NOT_FOR_RUNTIME.tar.xz — PASS (reassembled from 21 uploaded HTML slices s01of21..s21of21 outside repo)
+  - Size: 14,641,856 B (expected 14,641,856 B)
+  - SHA-256: 8cc9c0395b632f0521a6ffeb30d6b7ef587285fe99369473034cf4e6e31035ad
+  - Members: 115 regular files (audit_manifest.json, 21 001..010 logs/scripts, apply_receipts.py, build_d.py, collision_controls.json, download_template.html, 33 evidence/LOAD_*_r{1,2,3}.json, 14 evidence/* contract/schema/register files, 3 original_sources/*.py, package_d.py, 11 references/*, 23 rev2/* files, source_gate.py, source_gate_result.json, tool_invocations.txt)
+  - Inner manifest: audit_manifest.json — 114/114 entries verified, 0 mismatches.
+
+(d) we04b1_stage_v_rev2_NOT_FOR_RUNTIME.tar.xz — PASS (decoded from uploaded .tar.html outside repo)
+  - Size: 649,344 B (expected 649,344 B)
+  - SHA-256: fe5335756eaff0b5c50171371b3b1d09dd6505e46c8193b514a279297aa10152
+  - Members: 180 regular files (audit_manifest.json, 32 top-level/logs/scripts/authored files, and 147 results/run{11,29,47}/* control/mutant/report files)
+  - Inner manifest: audit_manifest.json — 179/179 entries verified, 0 mismatches.
+
+(e) we04b15_p1_NOT_FOR_RUNTIME.tar.xz — PASS (decoded from uploaded .tar.html outside repo)
+  - Size: 47,876 B (expected 47,876 B)
+  - SHA-256: 7dc0f58ba67fb343a29cfe797739067d07e796d427161d82d0189a27f13129e3
+  - Members: 158 regular files (MANIFEST.sha256, audit_summary.md, 4 evidence/*.json, 10 inline/i01..i10.py, line_count.txt, 134 logs/001..026.*, 2 snap/*.py, 5 src/*)
+  - Inner manifest: MANIFEST.sha256 — 157/157 entries verified, 0 mismatches.
+
+2. Headless Chromium against Unmodified BASE on Disposable Loopback (PASS; exit=0):
+- Capable: YES (Playwright 1.55.0 + Chromium 140.0.7339.16 with ANGLE/SwiftShader, disposable 127.0.0.1 ephemeral Node HTTP server, 800x450, dsf=1).
+- Stdout:
+  HEADLESS_BROWSER: PASS ready=True wall=54.24s page_errors=0
+  READBACK: {"has_VH": true, "vh_key_count": 70, "profile": "IGPU", "quality": "LOW", "effective_preset": "IGPU_LOW", "resScale": 1, "fpsCap": 60, "webgl_version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)", "renderer_gl": "WebKit WebGL", "unmasked_renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)", "unmasked_vendor": "Google Inc. (Google)", "renderer_info_memory": {"geometries": 144, "textures": 58}, "buildings": 840, "suburbHouses": 210, "physics_bodies": 573}
+
+3. node tools/test/hud_check.mjs on Exact BASE 1abbaf107f249b1b1ffad5b5c49329ccd020d7fa (PASS; exit=0):
+- Command: (cd /home/antigravity/martinhsu2010-blip/Martin-Hsu && node tools/test/hud_check.mjs)
+- Output: all 5 PASS lines + "RESULT: PASS (Node structural/event checks; browser layout and device testing still required)"
+- Exit code: 0
+
+4. Before/After Runtime Hashes & Tracked-File Integrity (PASS; exit=0):
+- HEAD: 1abbaf107f249b1b1ffad5b5c49329ccd020d7fa (before & after)
+- git status --porcelain: (empty; tracked-file changes = 0)
+- index.html SHA-256 (before & after): d1a2f20abdd60f30f13187911d81e565f3a68d96860ace69b06d14b86a14a082
+- sw.js SHA-256 (before & after):      d974281f1d646dac158fd7deab205b624da9fc1dea5b5056177bcb446af24329
+
+Preflight conclusion: ALL 4 CAPABILITY ITEMS PASS (5/5 archives verified with 0 inner manifest mismatches, headless Chromium + window.__VH verified, hud_check.mjs PASS, 0 tracked-file changes). Read-only preflight complete; STOPPED awaiting next instruction.

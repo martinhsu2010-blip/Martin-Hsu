@@ -45,3 +45,4 @@
 2026-12-07: T-019B1.5 P1 archive reviewed by Claude-review (APPROVE WITH CONDITIONS): 65=12+53 reproduced, M06/M04 BLOCKED, 498 lines, breaches recorded; EARLY_STOP/EMPTY accepted as audit result (D-138). Codex archive review pending.
 2026-12-07: COLLAB v3.8 (D-139): Gemini added as selectable cross-model reviewer for Claude-impl tasks; Martin approved.
 2026-12-07: T-019B1.5 closed with Martin's acceptance of the negative audit result (D-140); TASKS status updated.
+2026-12-07: T-019B1.6 G0 APPROVE WITH CONDITIONS (v1.0, then v1.1), preflight C2-C6 done (9 sites, 11/11 presets reached, Gemini capability PASS); Martin approved the six registration decisions (D-141..D-146); registered, not started, P1-only.
