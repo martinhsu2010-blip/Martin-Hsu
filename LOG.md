@@ -39,3 +39,4 @@
 2026-12-06: T-019B1 Stage D delivered by Codex and verified by Claude-review (D-130); Stage V released by Martin. Contract-only; UR-A2-015/016 and Q3 unresolved; migration scope empty.
 2026-12-06: T-019B1 Stage V attempt 1 FAIL (V-F01 schema dispatch, V-F02 602/600); packaging of existing evidence allowed as recorded breach; Rev 2 path A chosen (D-131).
 2026-12-07: T-019B1 Stage D Rev 2 and Stage V Rev 2 verified by Claude-review (D-132); V-F01/V-F02 closed; B1-09 still needs Claude private sample; final acceptance not decided.
+2026-12-07: T-019B1 B1-09 independent sample passed (D-133); all gates PASS at Claude-review level; waiting for Martin acceptance decision.\n
