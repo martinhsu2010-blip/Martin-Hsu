@@ -47,3 +47,4 @@
 2026-12-07: T-019B1.6 P1 reviewed (p1_review.md): negative checkpoint. Open: Martin chooses A (close negative) or B (G0 revision, one more P1); Gemini review not yet run. P2-P4 not released.
 2026-12-07: P1 attempt 2 revision proposed (specs/we04/b1_6/revision_v2_P1_attempt2.md, handoff_P1_attempt2_claude_impl.md with BASE placeholder). Not released: needs Martin's approval of the revision and of cap reading X. Gemini review of attempt 1 not run.
 2026-12-07: P1 attempt 2 reviewed: negative checkpoint. Open: Martin chooses A (close T-019B1.6 negative) or C (override D-148, one more narrow attempt plus cap decision). Gemini review not run. P2-P4 not released.
+2026-12-07: T-019B1.6 CLOSED negative (D-150). No P2-P4. Next direction needs a new Martin decision (and a new G0 if a spec).
