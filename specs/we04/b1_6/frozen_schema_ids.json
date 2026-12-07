@@ -1,0 +1,433 @@
+{
+ "assertions": {
+  "R01": [
+   "R01-A01 five exact archive sha256+size match spec 2.1",
+   "R01-A02 all inner manifests verified member by member",
+   "R01-A03 independent ledger hash equals internal ledger",
+   "R01-A04 exact BASE tree and 104-file runtime ledger verified"
+  ],
+  "R02": [
+   "R02-A01 tracked changes = 0",
+   "R02-A02 control index.html bytes equal BASE",
+   "R02-A03 only authorized additive lines at approved sites, count <= 12",
+   "R02-A04 strip_obs recovers BASE sha256",
+   "R02-A05 zero forbidden state writes (static policy scan of observer text)"
+  ],
+  "R03": [
+   "R03-A01 same-preset static fingerprints match for every pair",
+   "R03-A02 static collider dimensions and hashes equal control vs instrumented",
+   "R03-A03 static mesh visibility and contribution equal control vs instrumented",
+   "R03-A04 spoof configuration identical in both arms",
+   "R03-A05 observer buffer within capacity, no overflow",
+   "R03-A06 C/C noise floor: 2*floor < limit strictly (draw calls max diff < 0.5), else INCONCLUSIVE"
+  ],
+  "R04": [
+   "R04-A01 all 12 source keys accounted",
+   "R04-A02 same required ready phase in both arms",
+   "R04-A03 unique producer occurrence per historical key",
+   "R04-A04 required async terminal state verified (zero-scale window count stable over 3 snapshots, equal in both arms)"
+  ],
+  "R05": [
+   "R05-A01 consumer graph covers all contribution kinds",
+   "R05-A02 every night-window contribution mapped, totals conserved",
+   "R05-A03 merged geometry spans exclusive per producer or declared shared",
+   "R05-A04 all retained Legacy consumers of shared material or blocker batch listed",
+   "R05-A05 pending async facade has terminal evidence before COMPLETE",
+   "R05-A06 failed merge retains originals in record"
+  ],
+  "R06": [
+   "R06-A01 body/shape lineage complete per evidence-complete object",
+   "R06-A02 every required shape member present",
+   "R06-A03 STATIC_COLLISION alias not counted as another logical building",
+   "R06-A04 inactive required definitions retained",
+   "R06-A05 one lifecycle owner declared"
+  ],
+  "R07": [
+   "R07-A01 all 12 have explicit status",
+   "R07-A02 per-preset run set complete (33 loads) for any COMPLETE claim",
+   "R07-A03 required unknown edge blocks COMPLETE",
+   "R07-A04 no COMPLETE with unresolved core difference or shared consumer"
+  ],
+  "R08": [
+   "R08-A01 every JSON artifact dispatched exactly once, none unmapped",
+   "R08-A02 closed schema validation passes",
+   "R08-A03 no runtime UUID or handle in stable semantic hash",
+   "R08-A04 repeat and shuffle semantic hashes equal"
+  ],
+  "R09": [
+   "R09-A01 manifests and command ledger complete",
+   "R09-A02 every failed attempt appears in command ledger",
+   "R09-A03 20 NC plus inherited regression results named",
+   "R09-A04 line boundary cap-1/cap/cap+1 on real fixture files",
+   "R09-A05 120/121 character line check",
+   "R09-A06 semicolon-chain detection",
+   "R09-A07 hash-ledger coverage of every file"
+  ],
+  "R10": [
+   "R10-A01 no P2/P3/P4 release without recorded Martin approval",
+   "R10-A02 all live ownership LEGACY, B2/B3/C1/layout flags false",
+   "R10-A03 migration_ready_object_ids = [] and B2_ready=false without Martin scope decision",
+   "R10-A04 both reviewer verdicts bind the same bytes",
+   "R10-A05 original B1/B1.5 evidence unchanged"
+  ]
+ },
+ "dispatch": {
+  "audit_manifest.json": {
+   "record_type": "AUDIT_MANIFEST",
+   "required": [
+    "archive_id",
+    "members[path,size,sha256]",
+    "stage",
+    "schema_version"
+   ]
+  },
+  "calibration.json": {
+   "record_type": "CALIBRATION",
+   "required": [
+    "preset",
+    "kind",
+    "samples",
+    "floor",
+    "limit",
+    "verdict"
+   ]
+  },
+  "command_log.json": {
+   "record_type": "COMMAND_LOG",
+   "required": [
+    "seq",
+    "cmd",
+    "start",
+    "exit",
+    "stdout_sha256",
+    "stderr_sha256",
+    "attempt_id"
+   ]
+  },
+  "dossier_<key>.json": {
+   "record_type": "CANDIDATE_DOSSIER",
+   "required": [
+    "key",
+    "identity",
+    "geometry",
+    "visual",
+    "collision",
+    "dependency",
+    "disposition"
+   ]
+  },
+  "gate_report.json": {
+   "record_type": "GATE_REPORT",
+   "required": [
+    "gate",
+    "assertion",
+    "status",
+    "evidence_refs"
+   ]
+  },
+  "line_ledger.json": {
+   "record_type": "LINE_LEDGER",
+   "required": [
+    "file",
+    "raw_lines",
+    "normalized_lines",
+    "max_cols",
+    "semicolon_chain_lines",
+    "stage"
+   ]
+  },
+  "load_<preset>_<run>_<arm>.json": {
+   "record_type": "LOAD",
+   "required": [
+    "load_id",
+    "preset_requested",
+    "preset_effective_fingerprint",
+    "arm",
+    "order",
+    "phase_record",
+    "world_static_fingerprint",
+    "candidate_lookup[12]",
+    "observer_events_sha256"
+   ]
+  },
+  "negative_controls.json": {
+   "record_type": "NC_RESULTS",
+   "required": [
+    "nc_id",
+    "fixture_control",
+    "fixture_mutant",
+    "target_assertion",
+    "control_result",
+    "mutant_result",
+    "expected_failure"
+   ]
+  },
+  "pair_parity.json": {
+   "record_type": "PAIR_PARITY",
+   "required": [
+    "pair_id",
+    "preset",
+    "run",
+    "static_fingerprint_equal",
+    "draw_call_diff",
+    "physics_diff",
+    "notes"
+   ]
+  },
+  "regression_outputs.json": {
+   "record_type": "REGRESSION",
+   "required": [
+    "name",
+    "cmd",
+    "exit",
+    "result"
+   ]
+  },
+  "runtime_ledger_post.json": {
+   "record_type": "RUNTIME_LEDGER",
+   "required": [
+    "path",
+    "size",
+    "sha256"
+   ]
+  },
+  "runtime_ledger_pre.json": {
+   "record_type": "RUNTIME_LEDGER",
+   "required": [
+    "path",
+    "size",
+    "sha256"
+   ]
+  },
+  "source_patch_ledger.json": {
+   "record_type": "PATCH_LEDGER",
+   "required": [
+    "site_id",
+    "anchor_sha256",
+    "inserted_line_sha256",
+    "base_sha256",
+    "instrumented_sha256",
+    "recovered_sha256"
+   ]
+  },
+  "unresolved_register.json": {
+   "record_type": "UNRESOLVED_REGISTER",
+   "required": [
+    "id",
+    "gate",
+    "description",
+    "status"
+   ]
+  }
+ },
+ "negative_controls": [
+  {
+   "fixture_control": "FX-NC-R01-C",
+   "fixture_mutant": "FX-NC-R01-M",
+   "nc_id": "NC-R01",
+   "rule": "control passes target; mutant fails named assertion, not generic parser crash",
+   "target_assertion": "R01-A03"
+  },
+  {
+   "fixture_control": "FX-NC-R02-C",
+   "fixture_mutant": "FX-NC-R02-M",
+   "nc_id": "NC-R02",
+   "rule": "control passes target; mutant fails named assertion, not generic parser crash",
+   "target_assertion": "R01-A04"
+  },
+  {
+   "fixture_control": "FX-NC-R03-C",
+   "fixture_mutant": "FX-NC-R03-M",
+   "nc_id": "NC-R03",
+   "rule": "control passes target; mutant fails named assertion, not generic parser crash",
+   "target_assertion": "R02-A03"
+  },
+  {
+   "fixture_control": "FX-NC-R04-C",
+   "fixture_mutant": "FX-NC-R04-M",
+   "nc_id": "NC-R04",
+   "rule": "control passes target; mutant fails named assertion, not generic parser crash",
+   "target_assertion": "R02-A05"
+  },
+  {
+   "fixture_control": "FX-NC-R05-C",
+   "fixture_mutant": "FX-NC-R05-M",
+   "nc_id": "NC-R05",
+   "rule": "control passes target; mutant fails named assertion, not generic parser crash",
+   "target_assertion": "R03-A02"
+  },
+  {
+   "fixture_control": "FX-NC-R06-C",
+   "fixture_mutant": "FX-NC-R06-M",
+   "nc_id": "NC-R06",
+   "rule": "control passes target; mutant fails named assertion, not generic parser crash",
+   "target_assertion": "R03-A03"
+  },
+  {
+   "fixture_control": "FX-NC-R07-C",
+   "fixture_mutant": "FX-NC-R07-M",
+   "nc_id": "NC-R07",
+   "rule": "control passes target; mutant fails named assertion, not generic parser crash",
+   "target_assertion": "R04-A02"
+  },
+  {
+   "fixture_control": "FX-NC-R08-C",
+   "fixture_mutant": "FX-NC-R08-M",
+   "nc_id": "NC-R08",
+   "rule": "control passes target; mutant fails named assertion, not generic parser crash",
+   "target_assertion": "R04-A03"
+  },
+  {
+   "fixture_control": "FX-NC-R09-C",
+   "fixture_mutant": "FX-NC-R09-M",
+   "nc_id": "NC-R09",
+   "rule": "control passes target; mutant fails named assertion, not generic parser crash",
+   "target_assertion": "R05-A02"
+  },
+  {
+   "fixture_control": "FX-NC-R10-C",
+   "fixture_mutant": "FX-NC-R10-M",
+   "nc_id": "NC-R10",
+   "rule": "control passes target; mutant fails named assertion, not generic parser crash",
+   "target_assertion": "R05-A03"
+  },
+  {
+   "fixture_control": "FX-NC-R11-C",
+   "fixture_mutant": "FX-NC-R11-M",
+   "nc_id": "NC-R11",
+   "rule": "control passes target; mutant fails named assertion, not generic parser crash",
+   "target_assertion": "R05-A04"
+  },
+  {
+   "fixture_control": "FX-NC-R12-C",
+   "fixture_mutant": "FX-NC-R12-M",
+   "nc_id": "NC-R12",
+   "rule": "control passes target; mutant fails named assertion, not generic parser crash",
+   "target_assertion": "R05-A05"
+  },
+  {
+   "fixture_control": "FX-NC-R13-C",
+   "fixture_mutant": "FX-NC-R13-M",
+   "nc_id": "NC-R13",
+   "rule": "control passes target; mutant fails named assertion, not generic parser crash",
+   "target_assertion": "R06-A02"
+  },
+  {
+   "fixture_control": "FX-NC-R14-C",
+   "fixture_mutant": "FX-NC-R14-M",
+   "nc_id": "NC-R14",
+   "rule": "control passes target; mutant fails named assertion, not generic parser crash",
+   "target_assertion": "R06-A03"
+  },
+  {
+   "fixture_control": "FX-NC-R15-C",
+   "fixture_mutant": "FX-NC-R15-M",
+   "nc_id": "NC-R15",
+   "rule": "control passes target; mutant fails named assertion, not generic parser crash",
+   "target_assertion": "R06-A04"
+  },
+  {
+   "fixture_control": "FX-NC-R16-C",
+   "fixture_mutant": "FX-NC-R16-M",
+   "nc_id": "NC-R16",
+   "rule": "control passes target; mutant fails named assertion, not generic parser crash",
+   "target_assertion": "R07-A02"
+  },
+  {
+   "fixture_control": "FX-NC-R17-C",
+   "fixture_mutant": "FX-NC-R17-M",
+   "nc_id": "NC-R17",
+   "rule": "control passes target; mutant fails named assertion, not generic parser crash",
+   "target_assertion": "R08-A01"
+  },
+  {
+   "fixture_control": "FX-NC-R18-C",
+   "fixture_mutant": "FX-NC-R18-M",
+   "nc_id": "NC-R18",
+   "rule": "control passes target; mutant fails named assertion, not generic parser crash",
+   "target_assertion": "R08-A03"
+  },
+  {
+   "fixture_control": "FX-NC-R19-C",
+   "fixture_mutant": "FX-NC-R19-M",
+   "nc_id": "NC-R19",
+   "rule": "control passes target; mutant fails named assertion, not generic parser crash",
+   "target_assertion": "R09-A02"
+  },
+  {
+   "fixture_control": "FX-NC-R20-C",
+   "fixture_mutant": "FX-NC-R20-M",
+   "nc_id": "NC-R20",
+   "rule": "control passes target; mutant fails named assertion, not generic parser crash",
+   "target_assertion": "R10-A03"
+  }
+ ],
+ "schema_version": "we04b16.schema.v1",
+ "supplemental": [
+  {
+   "id": "SF-01",
+   "target_assertion": "R09-A04",
+   "what": "line count cap-1/cap/cap+1 real files"
+  },
+  {
+   "id": "SF-02",
+   "target_assertion": "R09-A05",
+   "what": "120/121 character line"
+  },
+  {
+   "id": "SF-03",
+   "target_assertion": "R09-A06",
+   "what": "semicolon chain"
+  },
+  {
+   "id": "SF-04",
+   "target_assertion": "R09-A07",
+   "what": "hash-ledger coverage"
+  },
+  {
+   "id": "SF-05",
+   "target_assertion": "R07-A03",
+   "what": "required unknown edge"
+  },
+  {
+   "id": "SF-06",
+   "target_assertion": "R03-A05",
+   "what": "observer buffer overflow (also R04)"
+  },
+  {
+   "id": "SF-07",
+   "target_assertion": "R05-A06",
+   "what": "failed merge original retention / missing completion"
+  },
+  {
+   "id": "SF-08",
+   "target_assertion": "R01-A01",
+   "what": "absent or changed input"
+  },
+  {
+   "id": "SF-09",
+   "target_assertion": "R10-A01",
+   "what": "P2 release without recorded Martin approval"
+  },
+  {
+   "id": "SF-10",
+   "target_assertion": "R02-A03",
+   "what": "13th insertion site"
+  },
+  {
+   "id": "SF-11",
+   "target_assertion": "R03-A04",
+   "what": "mismatched spoof configuration"
+  },
+  {
+   "id": "SF-12",
+   "target_assertion": "R04-A04",
+   "what": "unverified required terminal outcome"
+  },
+  {
+   "id": "SF-13",
+   "target_assertion": "R03-A06",
+   "what": "C/C floor equals or exceeds limit => INCONCLUSIVE"
+  }
+ ]
+}
