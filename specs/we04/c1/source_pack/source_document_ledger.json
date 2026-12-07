@@ -1,0 +1,441 @@
+[
+ {
+  "id": "doc01",
+  "group": "DRACO",
+  "url": "https://raw.githubusercontent.com/google/draco/master/LICENSE",
+  "file": "draco_LICENSE.txt",
+  "http_status": "200",
+  "content_type": "text/plain; charset=utf-8",
+  "retrieved_utc": "2026-12-07T14:40:40Z",
+  "bytes": 13898,
+  "sha256": "d3709b0fb4b8a94bbb1d02b8a2e484f258b0d9c5c5a01f940391f3fe662cd1a4",
+  "gemini_crosscheck": "MATCH",
+  "retrieval_roles": [
+   "claude-review",
+   "gemini"
+  ]
+ },
+ {
+  "id": "doc02",
+  "group": "DRACO",
+  "url": "https://raw.githubusercontent.com/mrdoob/three.js/r160/examples/jsm/libs/draco/README.md",
+  "file": "three_r160_draco_README.md",
+  "http_status": "200",
+  "content_type": "text/plain; charset=utf-8",
+  "retrieved_utc": "2026-12-07T14:40:40Z",
+  "bytes": 1501,
+  "sha256": "8b0bff6aa9c9115318d4c91206d379d4421c0d112526df6e6da9ab4c480e4645",
+  "gemini_crosscheck": "MATCH",
+  "retrieval_roles": [
+   "claude-review",
+   "gemini"
+  ]
+ },
+ {
+  "id": "doc03",
+  "group": "DRACO",
+  "url": "https://google.github.io/draco/",
+  "file": "draco_project_page.html",
+  "http_status": "200",
+  "content_type": "text/html; charset=utf-8",
+  "retrieved_utc": "2026-12-07T14:40:40Z",
+  "bytes": 8406,
+  "sha256": "3e76c00985a6543768e50648a3f22a51891c724963f742d15b5d71d6cc83dc56",
+  "gemini_crosscheck": "MATCH",
+  "retrieval_roles": [
+   "claude-review",
+   "gemini"
+  ]
+ },
+ {
+  "id": "doc04",
+  "group": "THREEJS",
+  "url": "https://raw.githubusercontent.com/mrdoob/three.js/r160/LICENSE",
+  "file": "three_r160_LICENSE.txt",
+  "http_status": "200",
+  "content_type": "text/plain; charset=utf-8",
+  "retrieved_utc": "2026-12-07T14:40:40Z",
+  "bytes": 1081,
+  "sha256": "852e0e8699169bf9f6fdc6bda3e682d078dcbc738b5d33e74df594721bff271d",
+  "gemini_crosscheck": "MATCH",
+  "retrieval_roles": [
+   "claude-review",
+   "gemini"
+  ]
+ },
+ {
+  "id": "doc05",
+  "group": "THREEJS",
+  "url": "https://raw.githubusercontent.com/mrdoob/three.js/r160/examples/webgl_animation_skinning_blending.html",
+  "file": "ex_soldier_blending.html",
+  "http_status": "200",
+  "content_type": "text/plain; charset=utf-8",
+  "retrieved_utc": "2026-12-07T14:40:40Z",
+  "bytes": 12401,
+  "sha256": "04b1a4e11d64faabc24964c356eb2a96c962e3d997de394244f507e9a2a3bb32",
+  "gemini_crosscheck": "MATCH",
+  "retrieval_roles": [
+   "claude-review",
+   "gemini"
+  ]
+ },
+ {
+  "id": "doc06",
+  "group": "THREEJS",
+  "url": "https://raw.githubusercontent.com/mrdoob/three.js/r160/examples/webgl_animation_skinning_additive_blending.html",
+  "file": "ex_xbot_additive.html",
+  "http_status": "200",
+  "content_type": "text/plain; charset=utf-8",
+  "retrieved_utc": "2026-12-07T14:40:40Z",
+  "bytes": 10020,
+  "sha256": "6cc89d412381d091e554ce9177162241f1eae9c3284c7c3cf617f07e5e6636b6",
+  "gemini_crosscheck": "MATCH",
+  "retrieval_roles": [
+   "claude-review",
+   "gemini"
+  ]
+ },
+ {
+  "id": "doc07",
+  "group": "THREEJS",
+  "url": "https://raw.githubusercontent.com/mrdoob/three.js/r160/examples/webgpu_skinning.html",
+  "file": "ex_michelle_webgpu_skinning.html",
+  "http_status": "200",
+  "content_type": "text/plain; charset=utf-8",
+  "retrieved_utc": "2026-12-07T14:40:41Z",
+  "bytes": 2834,
+  "sha256": "2b0eacfea2a8d09133becb587f1a0288ccd7123b2bd016e36810c2ff917207b1",
+  "gemini_crosscheck": "MATCH",
+  "retrieval_roles": [
+   "claude-review",
+   "gemini"
+  ]
+ },
+ {
+  "id": "doc08",
+  "group": "THREEJS",
+  "url": "https://raw.githubusercontent.com/mrdoob/three.js/r160/examples/webgl_materials_car.html",
+  "file": "ex_ferrari_materials_car.html",
+  "http_status": "200",
+  "content_type": "text/plain; charset=utf-8",
+  "retrieved_utc": "2026-12-07T14:40:41Z",
+  "bytes": 6249,
+  "sha256": "5219f621056c7381f13f19b2b0bc10acb31bc371f8eb1f8375173747844cb655",
+  "gemini_crosscheck": "MATCH",
+  "retrieval_roles": [
+   "claude-review",
+   "gemini"
+  ]
+ },
+ {
+  "id": "doc09",
+  "group": "THREEJS",
+  "url": "https://raw.githubusercontent.com/mrdoob/three.js/r160/examples/webgl_shaders_ocean.html",
+  "file": "ex_waternormals_ocean.html",
+  "http_status": "200",
+  "content_type": "text/plain; charset=utf-8",
+  "retrieved_utc": "2026-12-07T14:40:41Z",
+  "bytes": 5252,
+  "sha256": "91673adc711630d5bb130bb8a11f9e4a298138b660378f2e89d93977a775a641",
+  "gemini_crosscheck": "MATCH",
+  "retrieval_roles": [
+   "claude-review",
+   "gemini"
+  ]
+ },
+ {
+  "id": "doc10",
+  "group": "THREEJS",
+  "url": "https://helpx.adobe.com/creative-cloud/faq/mixamo-faq.html",
+  "file": "mixamo_faq.html",
+  "http_status": "200",
+  "content_type": "text/html; charset=UTF-8",
+  "retrieved_utc": "2026-12-07T14:40:41Z",
+  "bytes": 131388,
+  "sha256": "ff93fadda9bff9f448c9d13cd7c5bc03efaffc173c4221c79a4bc0b01df8f6fa",
+  "gemini_crosscheck": "MATCH",
+  "retrieval_roles": [
+   "claude-review",
+   "gemini"
+  ]
+ },
+ {
+  "id": "doc11",
+  "group": "THREEJS",
+  "url": "https://www.mixamo.com/",
+  "file": "mixamo_home.html",
+  "http_status": "200",
+  "content_type": "text/html; charset=UTF-8",
+  "retrieved_utc": "2026-12-07T14:40:42Z",
+  "bytes": 36699,
+  "sha256": "9daa5a50c3ec9aa249950a9f96c2a7034dbbffa961eba1cd6c21cfefcf4239de",
+  "gemini_crosscheck": "MATCH",
+  "retrieval_roles": [
+   "claude-review",
+   "gemini"
+  ]
+ },
+ {
+  "id": "doc12",
+  "group": "THREEJS",
+  "url": "https://sketchfab.com/3d-models/ferrari-458-italia-57bf6cc56931426e87494f554df1dab6",
+  "file": "sketchfab_ferrari458.html",
+  "http_status": "202",
+  "content_type": "text/html; charset=UTF-8",
+  "retrieved_utc": "2026-12-07T14:40:42Z",
+  "bytes": 0,
+  "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "note": "HTTP 202 empty body (no usable content); superseded by doc24 (404 = model not found by API)",
+  "gemini_crosscheck": "DIFFER",
+  "gemini_note": "Gemini GET 200 generic 60,693 B shell w/o model data; follow-up 202 WAF challenge. Not independently reproducible; use doc24+doc08 instead",
+  "retrieval_roles": [
+   "claude-review",
+   "gemini"
+  ]
+ },
+ {
+  "id": "doc13",
+  "group": "CARS",
+  "url": "https://sketchfab.com/licenses",
+  "file": "sketchfab_licenses.html",
+  "http_status": "200",
+  "content_type": "text/html; charset=utf-8",
+  "retrieved_utc": "2026-12-07T14:40:42Z",
+  "bytes": 91517,
+  "sha256": "e090ed9e9adf55051e90dd4f108f593295cc197148076aa0c74488be06b88d86",
+  "gemini_crosscheck": "DIFFER",
+  "gemini_note": "Gemini blocked 202 0 B WAF challenge after doc12 hit; Claude-review copy is single-role evidence",
+  "retrieval_roles": [
+   "claude-review",
+   "gemini"
+  ]
+ },
+ {
+  "id": "doc14",
+  "group": "CARS",
+  "url": "https://creativecommons.org/licenses/by/4.0/legalcode",
+  "file": "cc_by_4_legalcode.html",
+  "http_status": "200",
+  "content_type": "text/html",
+  "retrieved_utc": "2026-12-07T14:40:44Z",
+  "bytes": 49500,
+  "sha256": "af85d252aa55c8ccc33d2a89f2e16b766a1868e634f1d0ba1d401ab69320eca2",
+  "gemini_crosscheck": "MATCH",
+  "retrieval_roles": [
+   "claude-review",
+   "gemini"
+  ]
+ },
+ {
+  "id": "doc15",
+  "group": "POLYHAVEN",
+  "url": "https://polyhaven.com/license",
+  "file": "polyhaven_license.html",
+  "http_status": "200",
+  "content_type": "text/html; charset=utf-8",
+  "retrieved_utc": "2026-12-07T14:40:44Z",
+  "bytes": 65661,
+  "sha256": "d41a58a5e6cf041cf7a1a770054d7885073a3ebba07e8216aa289c4c4db71c2b",
+  "gemini_crosscheck": "MATCH",
+  "retrieval_roles": [
+   "claude-review",
+   "gemini"
+  ]
+ },
+ {
+  "id": "doc16",
+  "group": "POLYHAVEN",
+  "url": "https://polyhaven.com/a/barrel_03",
+  "file": "polyhaven_barrel_03.html",
+  "http_status": "200",
+  "content_type": "text/html; charset=utf-8",
+  "retrieved_utc": "2026-12-07T14:40:44Z",
+  "bytes": 145611,
+  "sha256": "4cb9af177feaefa5c94e765102618083fddd3853009ded5294ee5bef29509ab4",
+  "gemini_crosscheck": "MATCH",
+  "retrieval_roles": [
+   "claude-review",
+   "gemini"
+  ]
+ },
+ {
+  "id": "doc17",
+  "group": "POLYHAVEN",
+  "url": "https://creativecommons.org/publicdomain/zero/1.0/legalcode",
+  "file": "cc0_legalcode.html",
+  "http_status": "200",
+  "content_type": "text/html",
+  "retrieved_utc": "2026-12-07T14:40:44Z",
+  "bytes": 32981,
+  "sha256": "ead3ed533e9a2e2a9db04dac3ce360d769996092ebe533232026f961fd9fdf55",
+  "gemini_crosscheck": "MATCH",
+  "retrieval_roles": [
+   "claude-review",
+   "gemini"
+  ]
+ },
+ {
+  "id": "doc18",
+  "group": "FONTS",
+  "url": "https://raw.githubusercontent.com/fontsource/font-files/main/fonts/google/orbitron/LICENSE",
+  "file": "orbitron_LICENSE.txt",
+  "http_status": "200",
+  "content_type": "text/plain; charset=utf-8",
+  "retrieved_utc": "2026-12-07T14:40:44Z",
+  "bytes": 4388,
+  "sha256": "075b0137b7a19be521031442001478342ebafc1923f01092b8dc51afc4341041",
+  "gemini_crosscheck": "MATCH",
+  "retrieval_roles": [
+   "claude-review",
+   "gemini"
+  ]
+ },
+ {
+  "id": "doc19",
+  "group": "FONTS",
+  "url": "https://raw.githubusercontent.com/fontsource/font-files/main/fonts/google/rajdhani/LICENSE",
+  "file": "rajdhani_LICENSE.txt",
+  "http_status": "200",
+  "content_type": "text/plain; charset=utf-8",
+  "retrieved_utc": "2026-12-07T14:40:45Z",
+  "bytes": 4727,
+  "sha256": "078e327eb00525214cdce9780cfdf156141f137f1a095bec9798f470703d7d2d",
+  "gemini_crosscheck": "MATCH",
+  "retrieval_roles": [
+   "claude-review",
+   "gemini"
+  ]
+ },
+ {
+  "id": "doc20",
+  "group": "CANNON",
+  "url": "https://raw.githubusercontent.com/pmndrs/cannon-es/master/LICENSE",
+  "file": "cannon_es_LICENSE.txt",
+  "http_status": "200",
+  "content_type": "text/plain; charset=utf-8",
+  "retrieved_utc": "2026-12-07T14:40:45Z",
+  "bytes": 1125,
+  "sha256": "4714d0272f50cb21fe46fe29333c7c600d3c85b5ebd2a80f4db07e8cfccbf5b2",
+  "gemini_crosscheck": "MATCH",
+  "retrieval_roles": [
+   "claude-review",
+   "gemini"
+  ]
+ },
+ {
+  "id": "doc21",
+  "group": "CANNON",
+  "url": "https://raw.githubusercontent.com/pmndrs/cannon-es/master/package.json",
+  "file": "cannon_es_package.json",
+  "http_status": "200",
+  "content_type": "text/plain; charset=utf-8",
+  "retrieved_utc": "2026-12-07T14:40:45Z",
+  "bytes": 2031,
+  "sha256": "82a4915fedad350872f2b5cf8a84ea326c73f4eeea841d941fe267f41ac7e453",
+  "gemini_crosscheck": "MATCH",
+  "retrieval_roles": [
+   "claude-review",
+   "gemini"
+  ]
+ },
+ {
+  "id": "doc22",
+  "group": "MESHOPT",
+  "url": "https://raw.githubusercontent.com/zeux/meshoptimizer/master/LICENSE.md",
+  "file": "meshoptimizer_LICENSE.md",
+  "http_status": "200",
+  "content_type": "text/plain; charset=utf-8",
+  "retrieved_utc": "2026-12-07T14:40:45Z",
+  "bytes": 1079,
+  "sha256": "f03037ca7bad1e3eb7f4a63fa6084a8baabd5ba30d3c239a9a7f35705d873e26",
+  "gemini_crosscheck": "MATCH",
+  "retrieval_roles": [
+   "claude-review",
+   "gemini"
+  ]
+ },
+ {
+  "id": "doc23",
+  "group": "KENNEY",
+  "url": "https://opengameart.org/content/car-kit",
+  "file": "opengameart_car_kit.html",
+  "http_status": "200",
+  "content_type": "text/html; charset=utf-8",
+  "retrieved_utc": "2026-12-07T14:40:45Z",
+  "bytes": 29653,
+  "sha256": "9c7d8338bcb4240a8b784279aba264bb1fa7b8eaa7940c154dbe7592feabeb1e",
+  "gemini_crosscheck": "DIFFER",
+  "gemini_note": "Dynamic Drupal page: same 200 and 29,653 B, hash differs (per-request form_build_id/theme_token)",
+  "retrieval_roles": [
+   "claude-review",
+   "gemini"
+  ]
+ },
+ {
+  "id": "doc24",
+  "group": "THREEJS",
+  "url": "https://api.sketchfab.com/v3/models/57bf6cc56931426e87494f554df1dab6",
+  "file": "sketchfab_ferrari458_api.json",
+  "http_status": "404",
+  "content_type": "application/json",
+  "retrieved_utc": "2026-12-07T14:42:06Z",
+  "bytes": 23,
+  "sha256": "cacf8a32e69eabea7d57711f4ccbeed4d284e1bbd0789137936d388da707b9de",
+  "gemini_crosscheck": "MATCH",
+  "retrieval_roles": [
+   "claude-review",
+   "gemini"
+  ]
+ },
+ {
+  "id": "doc25",
+  "group": "CARS",
+  "url": "https://api.sketchfab.com/v3/models/d01b254483794de3819786d93e0e1ebf",
+  "file": "sketchfab_api_porsche911.json",
+  "http_status": "200",
+  "content_type": "application/json",
+  "retrieved_utc": "2026-12-07T14:56:58Z",
+  "bytes": 5654,
+  "sha256": "f2adc571e7e2f32c3426214dee055d67d1468ada3931b0dbaff07a492e4822a4",
+  "note": "candidate match by Sketchfab slug from original archive folder name; not byte-bound (re-exported GLB)",
+  "gemini_crosscheck": "MATCH",
+  "retrieval_roles": [
+   "claude-review",
+   "gemini"
+  ]
+ },
+ {
+  "id": "doc26",
+  "group": "CARS",
+  "url": "https://api.sketchfab.com/v3/models/dee3a7dae3b347d581dc8b3a1ff7cbfa",
+  "file": "sketchfab_api_lexuslc500conv.json",
+  "http_status": "200",
+  "content_type": "application/json",
+  "retrieved_utc": "2026-12-07T14:57:06Z",
+  "bytes": 5908,
+  "sha256": "0ea2bce89f49ea8b571080856472c9855f87da1a324e0c4a23d001f593113de7",
+  "note": "candidate match by Sketchfab slug from original archive folder name; not byte-bound (re-exported GLB)",
+  "gemini_crosscheck": "MATCH",
+  "retrieval_roles": [
+   "claude-review",
+   "gemini"
+  ]
+ },
+ {
+  "id": "doc27",
+  "group": "CARS",
+  "url": "https://api.sketchfab.com/v3/models/6cef8f01bd924bac8e28903c8d5e7596",
+  "file": "sketchfab_api_fordgt500patrol.json",
+  "http_status": "200",
+  "content_type": "application/json",
+  "retrieved_utc": "2026-12-07T14:57:06Z",
+  "bytes": 6176,
+  "sha256": "4185addb9c51817b298e211dc7ba7795a0ee6e05c79932fa5e746146253f7016",
+  "note": "candidate match by Sketchfab slug from original archive folder name; not byte-bound (re-exported GLB)",
+  "gemini_crosscheck": "MATCH",
+  "retrieval_roles": [
+   "claude-review",
+   "gemini"
+  ]
+ }
+]
