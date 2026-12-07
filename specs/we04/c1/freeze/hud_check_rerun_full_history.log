@@ -1,0 +1,6 @@
+PASS: preserved IDs, single 140x140 radar, all eight actions, unchanged camera optics; save/language compatibility covered by i18n_check.mjs
+PASS: identical radar draw-command trace with all marker types
+PASS: 10 Hz normal / 8 Hz LOW at 30/60/120 render Hz; hidden/menu suppression and resume
+PASS: unchanged binary bindings, simultaneous steering/gas, cancellation/lifecycle cleanup, actions and map entry
+PASS: five Hub tabs, map timer lifecycle, queued draw guard, focus/close flow, delivery fast-travel guards, existing STUNT
+RESULT: PASS (Node structural/event checks; browser layout and device testing still required)

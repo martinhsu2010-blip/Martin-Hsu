@@ -1,0 +1,17 @@
+PASS 400 lines counted as 400, no violation
+PASS 400+1 lines counted as 401 (cap check is lines > cap)
+PASS 650 lines counted as 650, no violation
+PASS 650+1 lines counted as 651 (cap check is lines > cap)
+PASS 300 lines counted as 300, no violation
+PASS 300+1 lines counted as 301 (cap check is lines > cap)
+PASS 500 lines counted as 500, no violation
+PASS 500+1 lines counted as 501 (cap check is lines > cap)
+PASS line over 120 chars flagged
+PASS line of exactly 120 chars not flagged
+PASS python semicolon chain flagged
+PASS semicolon inside a python string not flagged
+PASS CRLF and trailing blank lines normalized to 2 lines
+PASS tab expanded, 2 lines
+PASS js semicolon chain flagged
+PASS comments and blank lines counted (3)
+RESULT: PASS
