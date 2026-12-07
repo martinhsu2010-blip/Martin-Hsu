@@ -41,3 +41,4 @@
 2026-12-07: T-019B1 Stage D Rev 2 and Stage V Rev 2 verified by Claude-review (D-132); V-F01/V-F02 closed; B1-09 still needs Claude private sample; final acceptance not decided.
 2026-12-07: T-019B1 B1-09 independent sample passed (D-133); all gates PASS at Claude-review level; waiting for Martin acceptance decision.
 2026-12-07: T-019B1 accepted by Martin as contract-only (D-134). B2 BLOCKED; B2/B3/C1 not authorized; no runtime change.
+2026-12-07: T-019B1.5 G0 APPROVE WITH CONDITIONS (v1.0, then v1.1 with conditions A-C); Martin approved v1.1 (D-135), Master roadmap amended (D-136), archive-only delivery exception (D-137). Pre-start PASS WITH GATED ITEMS; universe narrowed to 12 CITY_ORIGINAL; registered, not started.
