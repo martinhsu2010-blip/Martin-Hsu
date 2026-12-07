@@ -1,0 +1,57 @@
+{
+ "table_id": "C1A_LICENSE_CONDITIONS_V1",
+ "note": "Planning table for dispatch rule L3 only; not legal advice and not a license finding. Conditions: A=attribution_required, N=notice_required, S=sharealike, C=noncommercial. 'must' lists the booleans that must be true on a record carrying that expression.",
+ "expressions": {
+  "CC0-1.0": {
+   "must": []
+  },
+  "CC-BY-4.0": {
+   "must": [
+    "attribution_required"
+   ]
+  },
+  "CC-BY-SA-4.0": {
+   "must": [
+    "attribution_required",
+    "sharealike"
+   ]
+  },
+  "CC-BY-NC-SA-4.0": {
+   "must": [
+    "attribution_required",
+    "sharealike",
+    "noncommercial"
+   ]
+  },
+  "Apache-2.0": {
+   "must": [
+    "attribution_required",
+    "notice_required"
+   ]
+  },
+  "MIT": {
+   "must": [
+    "notice_required"
+   ]
+  },
+  "BSD-3-Clause": {
+   "must": [
+    "notice_required"
+   ]
+  },
+  "OFL-1.1": {
+   "must": [
+    "notice_required"
+   ]
+  },
+  "ISC": {
+   "must": [
+    "notice_required"
+   ]
+  },
+  "CUSTOM-TERMS": {
+   "must": [],
+   "requires_other_nonempty": true
+  }
+ }
+}

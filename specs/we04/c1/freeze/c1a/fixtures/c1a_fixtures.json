@@ -1,0 +1,4474 @@
+{
+ "fixture_set": "C1A_FIXTURES_V1",
+ "mutations": {
+  "NC-C1-01": {
+   "bundle": {
+    "archive_members": [
+     "license_evidence_register.json",
+     "source_document_ledger.json",
+     "issue_disposition.json",
+     "manifest.json"
+    ],
+    "artifacts": {
+     "issue_disposition.json": {
+      "base_commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "dispositions": [
+       {
+        "decision_ref": null,
+        "disposition": "OPEN_MISSING",
+        "evidence_refs": [],
+        "path": "fx/beta.png",
+        "remediation_ref": null,
+        "report_only": false,
+        "ur_id": "UR-FX-001",
+        "verbatim_sha256": null
+       },
+       {
+        "decision_ref": "DEC-FX-1",
+        "disposition": "RESOLVED_BY_RECORDED_DECISION",
+        "evidence_refs": [
+         "FD-003"
+        ],
+        "path": "fx/delta.glb",
+        "remediation_ref": null,
+        "report_only": false,
+        "ur_id": "UR-FX-002",
+        "verbatim_sha256": null
+       },
+       {
+        "decision_ref": null,
+        "disposition": "CARRIED_REPORT_ONLY",
+        "evidence_refs": [],
+        "path": null,
+        "remediation_ref": null,
+        "report_only": true,
+        "ur_id": "UR-FX-003",
+        "verbatim_sha256": "3895f51db86a5b6ead792fb5393e9aee1ad8ffe4f9cfe95a5135bfa834140fdc"
+       }
+      ],
+      "generated_utc": "2000-01-01T00:00:00Z",
+      "schema_id": "C1A_DISP_V1",
+      "semantic_hash": "e6070ea271059c1037c1e14c33572cc0d830f7df7fead7725fb6c1a1ce145ed7",
+      "totals": {
+       "by_disposition": {
+        "CARRIED_REPORT_ONLY": 1,
+        "OPEN_MISSING": 1,
+        "RESOLVED_BY_RECORDED_DECISION": 1
+       },
+       "total": 3
+      }
+     },
+     "license_evidence_register.json": {
+      "base_commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "generated_utc": "2000-01-01T00:00:00Z",
+      "records": [
+       {
+        "asset_kind": "model",
+        "asset_revision": "r1",
+        "conditions": {
+         "attribution_required": true,
+         "noncommercial": false,
+         "notice_required": null,
+         "other": [],
+         "sharealike": false
+        },
+        "documentary_status": "EVIDENCE_COMPLETE",
+        "evidence_refs": [
+         "FD-001"
+        ],
+        "historical_license_locator": null,
+        "historical_status": "VERIFIED_DOCUMENTED",
+        "identity_binding": {
+         "method": "GIT_BLOB_SHA1",
+         "strength": "EXACT_BYTES",
+         "upstream_blob_sha1": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+         "upstream_ref": "fx-upstream@r1"
+        },
+        "license_expression": "CC-BY-4.0",
+        "local_bytes": 1001,
+        "local_sha256": "d121be3103007b41edf96f8262925f8c7d61894afe9a041843b631f69445bc57",
+        "operational_status": "ELIGIBLE_FOR_SEPARATE_ADMISSION_REVIEW",
+        "path": "fx/alpha.glb",
+        "proposed_action": "ADD_ATTRIBUTION",
+        "rights_holder": "Fictional Author A",
+        "source_group_id": "FX-G1",
+        "test_fixture": true,
+        "third_party_uncertainty": [],
+        "trademark_note": false,
+        "ur_id": null
+       },
+       {
+        "asset_kind": "texture",
+        "asset_revision": null,
+        "conditions": {
+         "attribution_required": null,
+         "noncommercial": null,
+         "notice_required": null,
+         "other": [],
+         "sharealike": null
+        },
+        "documentary_status": "UNKNOWN",
+        "evidence_refs": [],
+        "historical_license_locator": null,
+        "historical_status": "UNKNOWN",
+        "identity_binding": {
+         "method": "NAME_ONLY",
+         "strength": "NONE",
+         "upstream_blob_sha1": null,
+         "upstream_ref": null
+        },
+        "license_expression": null,
+        "local_bytes": 500,
+        "local_sha256": "f44e64e75f3948e9f73f8dfa94721c4ce8cbb4f265c4790c702b2d41cfbf2753",
+        "operational_status": "BLOCKED",
+        "path": "fx/beta.png",
+        "proposed_action": "INVESTIGATE",
+        "rights_holder": null,
+        "source_group_id": "FX-G1",
+        "test_fixture": true,
+        "third_party_uncertainty": [],
+        "trademark_note": false,
+        "ur_id": "UR-FX-001"
+       },
+       {
+        "asset_kind": "script",
+        "asset_revision": null,
+        "conditions": {
+         "attribution_required": null,
+         "noncommercial": null,
+         "notice_required": null,
+         "other": [],
+         "sharealike": null
+        },
+        "documentary_status": "NOT_APPLICABLE_PROVEN",
+        "evidence_refs": [
+         "FD-002"
+        ],
+        "historical_license_locator": null,
+        "historical_status": "NOT_APPLICABLE",
+        "identity_binding": {
+         "method": "NONE",
+         "strength": "NONE",
+         "upstream_blob_sha1": null,
+         "upstream_ref": null
+        },
+        "license_expression": null,
+        "local_bytes": 200,
+        "local_sha256": "be9d587defa1f0c09ef49eb17e206983a5f8f8289e4281860bd0ee5a19592c67",
+        "operational_status": "REVIEW_REQUIRED",
+        "path": "fx/gamma.js",
+        "proposed_action": "NONE",
+        "rights_holder": null,
+        "source_group_id": "FX-G1",
+        "test_fixture": true,
+        "third_party_uncertainty": [],
+        "trademark_note": false,
+        "ur_id": null
+       },
+       {
+        "asset_kind": "model",
+        "asset_revision": "r1",
+        "conditions": {
+         "attribution_required": false,
+         "noncommercial": false,
+         "notice_required": false,
+         "other": [],
+         "sharealike": false
+        },
+        "documentary_status": "EVIDENCE_COMPLETE",
+        "evidence_refs": [
+         "FD-003"
+        ],
+        "historical_license_locator": null,
+        "historical_status": "VERIFIED_DOCUMENTED",
+        "identity_binding": {
+         "method": "GIT_BLOB_SHA1",
+         "strength": "EXACT_BYTES",
+         "upstream_blob_sha1": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+         "upstream_ref": "fx-upstream@r1"
+        },
+        "license_expression": "CC0-1.0",
+        "local_bytes": 2000,
+        "local_sha256": "4f4a9410ffcdf895c4adb880659e9b5c0dd1f23a30790684340b3eaacb045398",
+        "operational_status": "REVIEW_REQUIRED",
+        "path": "fx/delta.glb",
+        "proposed_action": "NONE",
+        "rights_holder": "Fictional Author D",
+        "source_group_id": "FX-G1",
+        "test_fixture": true,
+        "third_party_uncertainty": [],
+        "trademark_note": false,
+        "ur_id": "UR-FX-002"
+       }
+      ],
+      "schema_id": "C1A_LER_V1",
+      "semantic_hash": "a0235770abf29ceaf3054c793a3f8a26ac81412db01b4599f00f22d62da748dd"
+     },
+     "manifest.json": {
+      "members": [
+       {
+        "artifact_type": "C1A_LER_V1",
+        "bytes": 1,
+        "path": "license_evidence_register.json",
+        "sha256": "4d333f0b1ca88e080d0f3a5bc1326eac756dcb350b2525826dcd3c1d5a5cb1f3"
+       },
+       {
+        "artifact_type": "C1A_SDL_V1",
+        "bytes": 1,
+        "path": "source_document_ledger.json",
+        "sha256": "61105e6757885902e4fb9496c09a4930ba0fc416a3cd181f1a5fba42d54546aa"
+       },
+       {
+        "artifact_type": "C1A_DISP_V1",
+        "bytes": 1,
+        "path": "issue_disposition.json",
+        "sha256": "dd301216a8119378b5bf83c71559f058675abe0a9ab8260cd6f036067fa532a9"
+       }
+      ],
+      "schema_id": "C1A_MANIFEST_V1"
+     },
+     "source_document_ledger.json": {
+      "base_commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "documents": [
+       {
+        "applies_to": {
+         "product": "fx-product",
+         "revisions": [
+          "r1"
+         ]
+        },
+        "bytes": 100,
+        "file": "FD-001.txt",
+        "gemini_crosscheck": "MATCH",
+        "group": "FX",
+        "http_status": "200",
+        "id": "FD-001",
+        "in_pack": true,
+        "retrieval_roles": [
+         "claude-review"
+        ],
+        "retrieved_utc": "2000-01-01T00:00:00Z",
+        "scope": "ASSET_SPECIFIC",
+        "sha256": "adba7fa0ce78e1fb0dc789e2bc1f493ea3f1e9763ad43a484d920155b53f51fb",
+        "url": "https://example.invalid/FD-001"
+       },
+       {
+        "applies_to": {
+         "product": "fx-product",
+         "revisions": [
+          "r1"
+         ]
+        },
+        "bytes": 100,
+        "file": "FD-002.txt",
+        "gemini_crosscheck": "MATCH",
+        "group": "FX",
+        "http_status": "200",
+        "id": "FD-002",
+        "in_pack": true,
+        "retrieval_roles": [
+         "claude-review"
+        ],
+        "retrieved_utc": "2000-01-01T00:00:00Z",
+        "scope": "OTHER",
+        "sha256": "fcef3aad53a29f91557d4d8f70138eb3be8b5354949bf73e92a237fdcea75a56",
+        "url": "https://example.invalid/FD-002"
+       },
+       {
+        "applies_to": {
+         "product": "fx-product",
+         "revisions": [
+          "r1"
+         ]
+        },
+        "bytes": 100,
+        "file": "FD-003.txt",
+        "gemini_crosscheck": "MATCH",
+        "group": "FX",
+        "http_status": "200",
+        "id": "FD-003",
+        "in_pack": true,
+        "retrieval_roles": [
+         "claude-review"
+        ],
+        "retrieved_utc": "2000-01-01T00:00:00Z",
+        "scope": "ASSET_SPECIFIC",
+        "sha256": "bd3a65925b77f36740c797487197435d95e2cf546bfa33b647f3b7ecfeae8e6e",
+        "url": "https://example.invalid/FD-003"
+       },
+       {
+        "applies_to": {
+         "product": "fx-product",
+         "revisions": [
+          "r1"
+         ]
+        },
+        "bytes": 100,
+        "file": "FD-ROOT.txt",
+        "gemini_crosscheck": "MATCH",
+        "group": "FX",
+        "http_status": "200",
+        "id": "FD-ROOT",
+        "in_pack": true,
+        "retrieval_roles": [
+         "claude-review"
+        ],
+        "retrieved_utc": "2000-01-01T00:00:00Z",
+        "scope": "CODE_REPO",
+        "sha256": "168247faef0618d577ba15aeeebc098d5b7856aefb45651ab02311db513e3f16",
+        "url": "https://example.invalid/FD-ROOT"
+       }
+      ],
+      "generated_utc": "2000-01-01T00:00:00Z",
+      "schema_id": "C1A_SDL_V1",
+      "semantic_hash": "75389949fc2532ec63a30c0018430a12ff9680d1ae386939b80480b9c61a8740"
+     }
+    },
+    "external": {
+     "carried_verbatim": {
+      "UR-FX-003": "3895f51db86a5b6ead792fb5393e9aee1ad8ffe4f9cfe95a5135bfa834140fdc"
+     },
+     "expected_record_count": 4,
+     "files": {
+      "fx/alpha.glb": {
+       "bytes": 1000,
+       "sha256": "8ed3f6ad685b959ead7022518e1af76cd816f8e8ec7ccdda1ed4018e8f2223f8"
+      },
+      "fx/beta.png": {
+       "bytes": 500,
+       "sha256": "f44e64e75f3948e9f73f8dfa94721c4ce8cbb4f265c4790c702b2d41cfbf2753"
+      },
+      "fx/delta.glb": {
+       "bytes": 2000,
+       "sha256": "4f4a9410ffcdf895c4adb880659e9b5c0dd1f23a30790684340b3eaacb045398"
+      },
+      "fx/gamma.js": {
+       "bytes": 200,
+       "sha256": "be9d587defa1f0c09ef49eb17e206983a5f8f8289e4281860bd0ee5a19592c67"
+      }
+     },
+     "pack_ledger": {
+      "FD-001": {
+       "bytes": 100,
+       "sha256": "adba7fa0ce78e1fb0dc789e2bc1f493ea3f1e9763ad43a484d920155b53f51fb"
+      },
+      "FD-002": {
+       "bytes": 100,
+       "sha256": "fcef3aad53a29f91557d4d8f70138eb3be8b5354949bf73e92a237fdcea75a56"
+      },
+      "FD-003": {
+       "bytes": 100,
+       "sha256": "bd3a65925b77f36740c797487197435d95e2cf546bfa33b647f3b7ecfeae8e6e"
+      },
+      "FD-ROOT": {
+       "bytes": 100,
+       "sha256": "168247faef0618d577ba15aeeebc098d5b7856aefb45651ab02311db513e3f16"
+      }
+     },
+     "required_ur_ids": [
+      "UR-FX-001",
+      "UR-FX-002",
+      "UR-FX-003"
+     ]
+    }
+   },
+   "note": "",
+   "primary": "C1-01/S1_LOCAL_BYTES"
+  },
+  "NC-C1-02": {
+   "bundle": {
+    "archive_members": [
+     "license_evidence_register.json",
+     "source_document_ledger.json",
+     "issue_disposition.json",
+     "manifest.json"
+    ],
+    "artifacts": {
+     "issue_disposition.json": {
+      "base_commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "dispositions": [
+       {
+        "decision_ref": null,
+        "disposition": "OPEN_MISSING",
+        "evidence_refs": [],
+        "path": "fx/beta.png",
+        "remediation_ref": null,
+        "report_only": false,
+        "ur_id": "UR-FX-001",
+        "verbatim_sha256": null
+       },
+       {
+        "decision_ref": "DEC-FX-1",
+        "disposition": "RESOLVED_BY_RECORDED_DECISION",
+        "evidence_refs": [
+         "FD-003"
+        ],
+        "path": "fx/delta.glb",
+        "remediation_ref": null,
+        "report_only": false,
+        "ur_id": "UR-FX-002",
+        "verbatim_sha256": null
+       },
+       {
+        "decision_ref": null,
+        "disposition": "CARRIED_REPORT_ONLY",
+        "evidence_refs": [],
+        "path": null,
+        "remediation_ref": null,
+        "report_only": true,
+        "ur_id": "UR-FX-003",
+        "verbatim_sha256": "3895f51db86a5b6ead792fb5393e9aee1ad8ffe4f9cfe95a5135bfa834140fdc"
+       }
+      ],
+      "generated_utc": "2000-01-01T00:00:00Z",
+      "schema_id": "C1A_DISP_V1",
+      "semantic_hash": "e6070ea271059c1037c1e14c33572cc0d830f7df7fead7725fb6c1a1ce145ed7",
+      "totals": {
+       "by_disposition": {
+        "CARRIED_REPORT_ONLY": 1,
+        "OPEN_MISSING": 1,
+        "RESOLVED_BY_RECORDED_DECISION": 1
+       },
+       "total": 3
+      }
+     },
+     "license_evidence_register.json": {
+      "base_commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "generated_utc": "2000-01-01T00:00:00Z",
+      "records": [
+       {
+        "asset_kind": "model",
+        "asset_revision": "r1",
+        "conditions": {
+         "attribution_required": true,
+         "noncommercial": false,
+         "notice_required": null,
+         "other": [],
+         "sharealike": false
+        },
+        "documentary_status": "EVIDENCE_COMPLETE",
+        "evidence_refs": [
+         "FD-001"
+        ],
+        "historical_license_locator": null,
+        "historical_status": "VERIFIED_DOCUMENTED",
+        "identity_binding": {
+         "method": "GIT_BLOB_SHA1",
+         "strength": "EXACT_BYTES",
+         "upstream_blob_sha1": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+         "upstream_ref": "fx-upstream@r1"
+        },
+        "license_expression": "CC-BY-4.0",
+        "local_bytes": 1000,
+        "local_sha256": "8ed3f6ad685b959ead7022518e1af76cd816f8e8ec7ccdda1ed4018e8f2223f8",
+        "operational_status": "ELIGIBLE_FOR_SEPARATE_ADMISSION_REVIEW",
+        "path": "fx/alpha.glb",
+        "proposed_action": "ADD_ATTRIBUTION",
+        "rights_holder": "Fictional Author A",
+        "source_group_id": "FX-G1",
+        "test_fixture": true,
+        "third_party_uncertainty": [],
+        "trademark_note": false,
+        "ur_id": null
+       },
+       {
+        "asset_kind": "texture",
+        "asset_revision": "r1",
+        "conditions": {
+         "attribution_required": true,
+         "noncommercial": false,
+         "notice_required": null,
+         "other": [],
+         "sharealike": false
+        },
+        "documentary_status": "EVIDENCE_COMPLETE",
+        "evidence_refs": [
+         "FD-ROOT"
+        ],
+        "historical_license_locator": null,
+        "historical_status": "UNKNOWN",
+        "identity_binding": {
+         "method": "NAME_ONLY",
+         "strength": "NONE",
+         "upstream_blob_sha1": null,
+         "upstream_ref": null
+        },
+        "license_expression": "CC-BY-4.0",
+        "local_bytes": 500,
+        "local_sha256": "f44e64e75f3948e9f73f8dfa94721c4ce8cbb4f265c4790c702b2d41cfbf2753",
+        "operational_status": "ELIGIBLE_FOR_SEPARATE_ADMISSION_REVIEW",
+        "path": "fx/beta.png",
+        "proposed_action": "INVESTIGATE",
+        "rights_holder": null,
+        "source_group_id": "FX-G1",
+        "test_fixture": true,
+        "third_party_uncertainty": [],
+        "trademark_note": false,
+        "ur_id": "UR-FX-001"
+       },
+       {
+        "asset_kind": "script",
+        "asset_revision": null,
+        "conditions": {
+         "attribution_required": null,
+         "noncommercial": null,
+         "notice_required": null,
+         "other": [],
+         "sharealike": null
+        },
+        "documentary_status": "NOT_APPLICABLE_PROVEN",
+        "evidence_refs": [
+         "FD-002"
+        ],
+        "historical_license_locator": null,
+        "historical_status": "NOT_APPLICABLE",
+        "identity_binding": {
+         "method": "NONE",
+         "strength": "NONE",
+         "upstream_blob_sha1": null,
+         "upstream_ref": null
+        },
+        "license_expression": null,
+        "local_bytes": 200,
+        "local_sha256": "be9d587defa1f0c09ef49eb17e206983a5f8f8289e4281860bd0ee5a19592c67",
+        "operational_status": "REVIEW_REQUIRED",
+        "path": "fx/gamma.js",
+        "proposed_action": "NONE",
+        "rights_holder": null,
+        "source_group_id": "FX-G1",
+        "test_fixture": true,
+        "third_party_uncertainty": [],
+        "trademark_note": false,
+        "ur_id": null
+       },
+       {
+        "asset_kind": "model",
+        "asset_revision": "r1",
+        "conditions": {
+         "attribution_required": false,
+         "noncommercial": false,
+         "notice_required": false,
+         "other": [],
+         "sharealike": false
+        },
+        "documentary_status": "EVIDENCE_COMPLETE",
+        "evidence_refs": [
+         "FD-003"
+        ],
+        "historical_license_locator": null,
+        "historical_status": "VERIFIED_DOCUMENTED",
+        "identity_binding": {
+         "method": "GIT_BLOB_SHA1",
+         "strength": "EXACT_BYTES",
+         "upstream_blob_sha1": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+         "upstream_ref": "fx-upstream@r1"
+        },
+        "license_expression": "CC0-1.0",
+        "local_bytes": 2000,
+        "local_sha256": "4f4a9410ffcdf895c4adb880659e9b5c0dd1f23a30790684340b3eaacb045398",
+        "operational_status": "REVIEW_REQUIRED",
+        "path": "fx/delta.glb",
+        "proposed_action": "NONE",
+        "rights_holder": "Fictional Author D",
+        "source_group_id": "FX-G1",
+        "test_fixture": true,
+        "third_party_uncertainty": [],
+        "trademark_note": false,
+        "ur_id": "UR-FX-002"
+       }
+      ],
+      "schema_id": "C1A_LER_V1",
+      "semantic_hash": "a13b64adad43b1fd64e2e9f3ab4e516595785cd5c7ce041aacea8cbace00646b"
+     },
+     "manifest.json": {
+      "members": [
+       {
+        "artifact_type": "C1A_LER_V1",
+        "bytes": 1,
+        "path": "license_evidence_register.json",
+        "sha256": "4d333f0b1ca88e080d0f3a5bc1326eac756dcb350b2525826dcd3c1d5a5cb1f3"
+       },
+       {
+        "artifact_type": "C1A_SDL_V1",
+        "bytes": 1,
+        "path": "source_document_ledger.json",
+        "sha256": "61105e6757885902e4fb9496c09a4930ba0fc416a3cd181f1a5fba42d54546aa"
+       },
+       {
+        "artifact_type": "C1A_DISP_V1",
+        "bytes": 1,
+        "path": "issue_disposition.json",
+        "sha256": "dd301216a8119378b5bf83c71559f058675abe0a9ab8260cd6f036067fa532a9"
+       }
+      ],
+      "schema_id": "C1A_MANIFEST_V1"
+     },
+     "source_document_ledger.json": {
+      "base_commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "documents": [
+       {
+        "applies_to": {
+         "product": "fx-product",
+         "revisions": [
+          "r1"
+         ]
+        },
+        "bytes": 100,
+        "file": "FD-001.txt",
+        "gemini_crosscheck": "MATCH",
+        "group": "FX",
+        "http_status": "200",
+        "id": "FD-001",
+        "in_pack": true,
+        "retrieval_roles": [
+         "claude-review"
+        ],
+        "retrieved_utc": "2000-01-01T00:00:00Z",
+        "scope": "ASSET_SPECIFIC",
+        "sha256": "adba7fa0ce78e1fb0dc789e2bc1f493ea3f1e9763ad43a484d920155b53f51fb",
+        "url": "https://example.invalid/FD-001"
+       },
+       {
+        "applies_to": {
+         "product": "fx-product",
+         "revisions": [
+          "r1"
+         ]
+        },
+        "bytes": 100,
+        "file": "FD-002.txt",
+        "gemini_crosscheck": "MATCH",
+        "group": "FX",
+        "http_status": "200",
+        "id": "FD-002",
+        "in_pack": true,
+        "retrieval_roles": [
+         "claude-review"
+        ],
+        "retrieved_utc": "2000-01-01T00:00:00Z",
+        "scope": "OTHER",
+        "sha256": "fcef3aad53a29f91557d4d8f70138eb3be8b5354949bf73e92a237fdcea75a56",
+        "url": "https://example.invalid/FD-002"
+       },
+       {
+        "applies_to": {
+         "product": "fx-product",
+         "revisions": [
+          "r1"
+         ]
+        },
+        "bytes": 100,
+        "file": "FD-003.txt",
+        "gemini_crosscheck": "MATCH",
+        "group": "FX",
+        "http_status": "200",
+        "id": "FD-003",
+        "in_pack": true,
+        "retrieval_roles": [
+         "claude-review"
+        ],
+        "retrieved_utc": "2000-01-01T00:00:00Z",
+        "scope": "ASSET_SPECIFIC",
+        "sha256": "bd3a65925b77f36740c797487197435d95e2cf546bfa33b647f3b7ecfeae8e6e",
+        "url": "https://example.invalid/FD-003"
+       },
+       {
+        "applies_to": {
+         "product": "fx-product",
+         "revisions": [
+          "r1"
+         ]
+        },
+        "bytes": 100,
+        "file": "FD-ROOT.txt",
+        "gemini_crosscheck": "MATCH",
+        "group": "FX",
+        "http_status": "200",
+        "id": "FD-ROOT",
+        "in_pack": true,
+        "retrieval_roles": [
+         "claude-review"
+        ],
+        "retrieved_utc": "2000-01-01T00:00:00Z",
+        "scope": "CODE_REPO",
+        "sha256": "168247faef0618d577ba15aeeebc098d5b7856aefb45651ab02311db513e3f16",
+        "url": "https://example.invalid/FD-ROOT"
+       }
+      ],
+      "generated_utc": "2000-01-01T00:00:00Z",
+      "schema_id": "C1A_SDL_V1",
+      "semantic_hash": "75389949fc2532ec63a30c0018430a12ff9680d1ae386939b80480b9c61a8740"
+     }
+    },
+    "external": {
+     "carried_verbatim": {
+      "UR-FX-003": "3895f51db86a5b6ead792fb5393e9aee1ad8ffe4f9cfe95a5135bfa834140fdc"
+     },
+     "expected_record_count": 4,
+     "files": {
+      "fx/alpha.glb": {
+       "bytes": 1000,
+       "sha256": "8ed3f6ad685b959ead7022518e1af76cd816f8e8ec7ccdda1ed4018e8f2223f8"
+      },
+      "fx/beta.png": {
+       "bytes": 500,
+       "sha256": "f44e64e75f3948e9f73f8dfa94721c4ce8cbb4f265c4790c702b2d41cfbf2753"
+      },
+      "fx/delta.glb": {
+       "bytes": 2000,
+       "sha256": "4f4a9410ffcdf895c4adb880659e9b5c0dd1f23a30790684340b3eaacb045398"
+      },
+      "fx/gamma.js": {
+       "bytes": 200,
+       "sha256": "be9d587defa1f0c09ef49eb17e206983a5f8f8289e4281860bd0ee5a19592c67"
+      }
+     },
+     "pack_ledger": {
+      "FD-001": {
+       "bytes": 100,
+       "sha256": "adba7fa0ce78e1fb0dc789e2bc1f493ea3f1e9763ad43a484d920155b53f51fb"
+      },
+      "FD-002": {
+       "bytes": 100,
+       "sha256": "fcef3aad53a29f91557d4d8f70138eb3be8b5354949bf73e92a237fdcea75a56"
+      },
+      "FD-003": {
+       "bytes": 100,
+       "sha256": "bd3a65925b77f36740c797487197435d95e2cf546bfa33b647f3b7ecfeae8e6e"
+      },
+      "FD-ROOT": {
+       "bytes": 100,
+       "sha256": "168247faef0618d577ba15aeeebc098d5b7856aefb45651ab02311db513e3f16"
+      }
+     },
+     "required_ur_ids": [
+      "UR-FX-001",
+      "UR-FX-002",
+      "UR-FX-003"
+     ]
+    }
+   },
+   "note": "secondary L5_CODE_REPO_ONLY may also fire",
+   "primary": "C1-02/L1_UNBOUND_PROMOTION"
+  },
+  "NC-C1-03": {
+   "bundle": {
+    "archive_members": [
+     "license_evidence_register.json",
+     "source_document_ledger.json",
+     "issue_disposition.json",
+     "manifest.json"
+    ],
+    "artifacts": {
+     "issue_disposition.json": {
+      "base_commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "dispositions": [
+       {
+        "decision_ref": null,
+        "disposition": "OPEN_MISSING",
+        "evidence_refs": [],
+        "path": "fx/beta.png",
+        "remediation_ref": null,
+        "report_only": false,
+        "ur_id": "UR-FX-001",
+        "verbatim_sha256": null
+       },
+       {
+        "decision_ref": "DEC-FX-1",
+        "disposition": "RESOLVED_BY_RECORDED_DECISION",
+        "evidence_refs": [
+         "FD-003"
+        ],
+        "path": "fx/delta.glb",
+        "remediation_ref": null,
+        "report_only": false,
+        "ur_id": "UR-FX-002",
+        "verbatim_sha256": null
+       },
+       {
+        "decision_ref": null,
+        "disposition": "CARRIED_REPORT_ONLY",
+        "evidence_refs": [],
+        "path": null,
+        "remediation_ref": null,
+        "report_only": true,
+        "ur_id": "UR-FX-003",
+        "verbatim_sha256": "3895f51db86a5b6ead792fb5393e9aee1ad8ffe4f9cfe95a5135bfa834140fdc"
+       }
+      ],
+      "generated_utc": "2000-01-01T00:00:00Z",
+      "schema_id": "C1A_DISP_V1",
+      "semantic_hash": "e6070ea271059c1037c1e14c33572cc0d830f7df7fead7725fb6c1a1ce145ed7",
+      "totals": {
+       "by_disposition": {
+        "CARRIED_REPORT_ONLY": 1,
+        "OPEN_MISSING": 1,
+        "RESOLVED_BY_RECORDED_DECISION": 1
+       },
+       "total": 3
+      }
+     },
+     "license_evidence_register.json": {
+      "base_commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "generated_utc": "2000-01-01T00:00:00Z",
+      "records": [
+       {
+        "asset_kind": "model",
+        "asset_revision": "r2",
+        "conditions": {
+         "attribution_required": true,
+         "noncommercial": false,
+         "notice_required": null,
+         "other": [],
+         "sharealike": false
+        },
+        "documentary_status": "EVIDENCE_COMPLETE",
+        "evidence_refs": [
+         "FD-001"
+        ],
+        "historical_license_locator": null,
+        "historical_status": "VERIFIED_DOCUMENTED",
+        "identity_binding": {
+         "method": "GIT_BLOB_SHA1",
+         "strength": "EXACT_BYTES",
+         "upstream_blob_sha1": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+         "upstream_ref": "fx-upstream@r1"
+        },
+        "license_expression": "CC-BY-4.0",
+        "local_bytes": 1000,
+        "local_sha256": "8ed3f6ad685b959ead7022518e1af76cd816f8e8ec7ccdda1ed4018e8f2223f8",
+        "operational_status": "ELIGIBLE_FOR_SEPARATE_ADMISSION_REVIEW",
+        "path": "fx/alpha.glb",
+        "proposed_action": "ADD_ATTRIBUTION",
+        "rights_holder": "Fictional Author A",
+        "source_group_id": "FX-G1",
+        "test_fixture": true,
+        "third_party_uncertainty": [],
+        "trademark_note": false,
+        "ur_id": null
+       },
+       {
+        "asset_kind": "texture",
+        "asset_revision": null,
+        "conditions": {
+         "attribution_required": null,
+         "noncommercial": null,
+         "notice_required": null,
+         "other": [],
+         "sharealike": null
+        },
+        "documentary_status": "UNKNOWN",
+        "evidence_refs": [],
+        "historical_license_locator": null,
+        "historical_status": "UNKNOWN",
+        "identity_binding": {
+         "method": "NAME_ONLY",
+         "strength": "NONE",
+         "upstream_blob_sha1": null,
+         "upstream_ref": null
+        },
+        "license_expression": null,
+        "local_bytes": 500,
+        "local_sha256": "f44e64e75f3948e9f73f8dfa94721c4ce8cbb4f265c4790c702b2d41cfbf2753",
+        "operational_status": "BLOCKED",
+        "path": "fx/beta.png",
+        "proposed_action": "INVESTIGATE",
+        "rights_holder": null,
+        "source_group_id": "FX-G1",
+        "test_fixture": true,
+        "third_party_uncertainty": [],
+        "trademark_note": false,
+        "ur_id": "UR-FX-001"
+       },
+       {
+        "asset_kind": "script",
+        "asset_revision": null,
+        "conditions": {
+         "attribution_required": null,
+         "noncommercial": null,
+         "notice_required": null,
+         "other": [],
+         "sharealike": null
+        },
+        "documentary_status": "NOT_APPLICABLE_PROVEN",
+        "evidence_refs": [
+         "FD-002"
+        ],
+        "historical_license_locator": null,
+        "historical_status": "NOT_APPLICABLE",
+        "identity_binding": {
+         "method": "NONE",
+         "strength": "NONE",
+         "upstream_blob_sha1": null,
+         "upstream_ref": null
+        },
+        "license_expression": null,
+        "local_bytes": 200,
+        "local_sha256": "be9d587defa1f0c09ef49eb17e206983a5f8f8289e4281860bd0ee5a19592c67",
+        "operational_status": "REVIEW_REQUIRED",
+        "path": "fx/gamma.js",
+        "proposed_action": "NONE",
+        "rights_holder": null,
+        "source_group_id": "FX-G1",
+        "test_fixture": true,
+        "third_party_uncertainty": [],
+        "trademark_note": false,
+        "ur_id": null
+       },
+       {
+        "asset_kind": "model",
+        "asset_revision": "r1",
+        "conditions": {
+         "attribution_required": false,
+         "noncommercial": false,
+         "notice_required": false,
+         "other": [],
+         "sharealike": false
+        },
+        "documentary_status": "EVIDENCE_COMPLETE",
+        "evidence_refs": [
+         "FD-003"
+        ],
+        "historical_license_locator": null,
+        "historical_status": "VERIFIED_DOCUMENTED",
+        "identity_binding": {
+         "method": "GIT_BLOB_SHA1",
+         "strength": "EXACT_BYTES",
+         "upstream_blob_sha1": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+         "upstream_ref": "fx-upstream@r1"
+        },
+        "license_expression": "CC0-1.0",
+        "local_bytes": 2000,
+        "local_sha256": "4f4a9410ffcdf895c4adb880659e9b5c0dd1f23a30790684340b3eaacb045398",
+        "operational_status": "REVIEW_REQUIRED",
+        "path": "fx/delta.glb",
+        "proposed_action": "NONE",
+        "rights_holder": "Fictional Author D",
+        "source_group_id": "FX-G1",
+        "test_fixture": true,
+        "third_party_uncertainty": [],
+        "trademark_note": false,
+        "ur_id": "UR-FX-002"
+       }
+      ],
+      "schema_id": "C1A_LER_V1",
+      "semantic_hash": "5b632f20e6ccf53c1afa65e436331f80b10ea1d9f3abfc2908784d715220892a"
+     },
+     "manifest.json": {
+      "members": [
+       {
+        "artifact_type": "C1A_LER_V1",
+        "bytes": 1,
+        "path": "license_evidence_register.json",
+        "sha256": "4d333f0b1ca88e080d0f3a5bc1326eac756dcb350b2525826dcd3c1d5a5cb1f3"
+       },
+       {
+        "artifact_type": "C1A_SDL_V1",
+        "bytes": 1,
+        "path": "source_document_ledger.json",
+        "sha256": "61105e6757885902e4fb9496c09a4930ba0fc416a3cd181f1a5fba42d54546aa"
+       },
+       {
+        "artifact_type": "C1A_DISP_V1",
+        "bytes": 1,
+        "path": "issue_disposition.json",
+        "sha256": "dd301216a8119378b5bf83c71559f058675abe0a9ab8260cd6f036067fa532a9"
+       }
+      ],
+      "schema_id": "C1A_MANIFEST_V1"
+     },
+     "source_document_ledger.json": {
+      "base_commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "documents": [
+       {
+        "applies_to": {
+         "product": "fx-product",
+         "revisions": [
+          "r1"
+         ]
+        },
+        "bytes": 100,
+        "file": "FD-001.txt",
+        "gemini_crosscheck": "MATCH",
+        "group": "FX",
+        "http_status": "200",
+        "id": "FD-001",
+        "in_pack": true,
+        "retrieval_roles": [
+         "claude-review"
+        ],
+        "retrieved_utc": "2000-01-01T00:00:00Z",
+        "scope": "ASSET_SPECIFIC",
+        "sha256": "adba7fa0ce78e1fb0dc789e2bc1f493ea3f1e9763ad43a484d920155b53f51fb",
+        "url": "https://example.invalid/FD-001"
+       },
+       {
+        "applies_to": {
+         "product": "fx-product",
+         "revisions": [
+          "r1"
+         ]
+        },
+        "bytes": 100,
+        "file": "FD-002.txt",
+        "gemini_crosscheck": "MATCH",
+        "group": "FX",
+        "http_status": "200",
+        "id": "FD-002",
+        "in_pack": true,
+        "retrieval_roles": [
+         "claude-review"
+        ],
+        "retrieved_utc": "2000-01-01T00:00:00Z",
+        "scope": "OTHER",
+        "sha256": "fcef3aad53a29f91557d4d8f70138eb3be8b5354949bf73e92a237fdcea75a56",
+        "url": "https://example.invalid/FD-002"
+       },
+       {
+        "applies_to": {
+         "product": "fx-product",
+         "revisions": [
+          "r1"
+         ]
+        },
+        "bytes": 100,
+        "file": "FD-003.txt",
+        "gemini_crosscheck": "MATCH",
+        "group": "FX",
+        "http_status": "200",
+        "id": "FD-003",
+        "in_pack": true,
+        "retrieval_roles": [
+         "claude-review"
+        ],
+        "retrieved_utc": "2000-01-01T00:00:00Z",
+        "scope": "ASSET_SPECIFIC",
+        "sha256": "bd3a65925b77f36740c797487197435d95e2cf546bfa33b647f3b7ecfeae8e6e",
+        "url": "https://example.invalid/FD-003"
+       },
+       {
+        "applies_to": {
+         "product": "fx-product",
+         "revisions": [
+          "r1"
+         ]
+        },
+        "bytes": 100,
+        "file": "FD-ROOT.txt",
+        "gemini_crosscheck": "MATCH",
+        "group": "FX",
+        "http_status": "200",
+        "id": "FD-ROOT",
+        "in_pack": true,
+        "retrieval_roles": [
+         "claude-review"
+        ],
+        "retrieved_utc": "2000-01-01T00:00:00Z",
+        "scope": "CODE_REPO",
+        "sha256": "168247faef0618d577ba15aeeebc098d5b7856aefb45651ab02311db513e3f16",
+        "url": "https://example.invalid/FD-ROOT"
+       }
+      ],
+      "generated_utc": "2000-01-01T00:00:00Z",
+      "schema_id": "C1A_SDL_V1",
+      "semantic_hash": "75389949fc2532ec63a30c0018430a12ff9680d1ae386939b80480b9c61a8740"
+     }
+    },
+    "external": {
+     "carried_verbatim": {
+      "UR-FX-003": "3895f51db86a5b6ead792fb5393e9aee1ad8ffe4f9cfe95a5135bfa834140fdc"
+     },
+     "expected_record_count": 4,
+     "files": {
+      "fx/alpha.glb": {
+       "bytes": 1000,
+       "sha256": "8ed3f6ad685b959ead7022518e1af76cd816f8e8ec7ccdda1ed4018e8f2223f8"
+      },
+      "fx/beta.png": {
+       "bytes": 500,
+       "sha256": "f44e64e75f3948e9f73f8dfa94721c4ce8cbb4f265c4790c702b2d41cfbf2753"
+      },
+      "fx/delta.glb": {
+       "bytes": 2000,
+       "sha256": "4f4a9410ffcdf895c4adb880659e9b5c0dd1f23a30790684340b3eaacb045398"
+      },
+      "fx/gamma.js": {
+       "bytes": 200,
+       "sha256": "be9d587defa1f0c09ef49eb17e206983a5f8f8289e4281860bd0ee5a19592c67"
+      }
+     },
+     "pack_ledger": {
+      "FD-001": {
+       "bytes": 100,
+       "sha256": "adba7fa0ce78e1fb0dc789e2bc1f493ea3f1e9763ad43a484d920155b53f51fb"
+      },
+      "FD-002": {
+       "bytes": 100,
+       "sha256": "fcef3aad53a29f91557d4d8f70138eb3be8b5354949bf73e92a237fdcea75a56"
+      },
+      "FD-003": {
+       "bytes": 100,
+       "sha256": "bd3a65925b77f36740c797487197435d95e2cf546bfa33b647f3b7ecfeae8e6e"
+      },
+      "FD-ROOT": {
+       "bytes": 100,
+       "sha256": "168247faef0618d577ba15aeeebc098d5b7856aefb45651ab02311db513e3f16"
+      }
+     },
+     "required_ur_ids": [
+      "UR-FX-001",
+      "UR-FX-002",
+      "UR-FX-003"
+     ]
+    }
+   },
+   "note": "",
+   "primary": "C1-02/L2_VERSION_MISMATCH"
+  },
+  "NC-C1-04": {
+   "bundle": {
+    "archive_members": [
+     "license_evidence_register.json",
+     "source_document_ledger.json",
+     "issue_disposition.json",
+     "manifest.json"
+    ],
+    "artifacts": {
+     "issue_disposition.json": {
+      "base_commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "dispositions": [
+       {
+        "decision_ref": null,
+        "disposition": "OPEN_MISSING",
+        "evidence_refs": [],
+        "path": "fx/beta.png",
+        "remediation_ref": null,
+        "report_only": false,
+        "ur_id": "UR-FX-001",
+        "verbatim_sha256": null
+       },
+       {
+        "decision_ref": "DEC-FX-1",
+        "disposition": "RESOLVED_BY_RECORDED_DECISION",
+        "evidence_refs": [
+         "FD-003"
+        ],
+        "path": "fx/delta.glb",
+        "remediation_ref": null,
+        "report_only": false,
+        "ur_id": "UR-FX-002",
+        "verbatim_sha256": null
+       },
+       {
+        "decision_ref": null,
+        "disposition": "CARRIED_REPORT_ONLY",
+        "evidence_refs": [],
+        "path": null,
+        "remediation_ref": null,
+        "report_only": true,
+        "ur_id": "UR-FX-003",
+        "verbatim_sha256": "3895f51db86a5b6ead792fb5393e9aee1ad8ffe4f9cfe95a5135bfa834140fdc"
+       }
+      ],
+      "generated_utc": "2000-01-01T00:00:00Z",
+      "schema_id": "C1A_DISP_V1",
+      "semantic_hash": "e6070ea271059c1037c1e14c33572cc0d830f7df7fead7725fb6c1a1ce145ed7",
+      "totals": {
+       "by_disposition": {
+        "CARRIED_REPORT_ONLY": 1,
+        "OPEN_MISSING": 1,
+        "RESOLVED_BY_RECORDED_DECISION": 1
+       },
+       "total": 3
+      }
+     },
+     "license_evidence_register.json": {
+      "base_commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "generated_utc": "2000-01-01T00:00:00Z",
+      "records": [
+       {
+        "asset_kind": "model",
+        "asset_revision": "r1",
+        "conditions": {
+         "attribution_required": false,
+         "noncommercial": false,
+         "notice_required": null,
+         "other": [],
+         "sharealike": false
+        },
+        "documentary_status": "EVIDENCE_COMPLETE",
+        "evidence_refs": [
+         "FD-001"
+        ],
+        "historical_license_locator": null,
+        "historical_status": "VERIFIED_DOCUMENTED",
+        "identity_binding": {
+         "method": "GIT_BLOB_SHA1",
+         "strength": "EXACT_BYTES",
+         "upstream_blob_sha1": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+         "upstream_ref": "fx-upstream@r1"
+        },
+        "license_expression": "CC-BY-4.0",
+        "local_bytes": 1000,
+        "local_sha256": "8ed3f6ad685b959ead7022518e1af76cd816f8e8ec7ccdda1ed4018e8f2223f8",
+        "operational_status": "ELIGIBLE_FOR_SEPARATE_ADMISSION_REVIEW",
+        "path": "fx/alpha.glb",
+        "proposed_action": "ADD_ATTRIBUTION",
+        "rights_holder": "Fictional Author A",
+        "source_group_id": "FX-G1",
+        "test_fixture": true,
+        "third_party_uncertainty": [],
+        "trademark_note": false,
+        "ur_id": null
+       },
+       {
+        "asset_kind": "texture",
+        "asset_revision": null,
+        "conditions": {
+         "attribution_required": null,
+         "noncommercial": null,
+         "notice_required": null,
+         "other": [],
+         "sharealike": null
+        },
+        "documentary_status": "UNKNOWN",
+        "evidence_refs": [],
+        "historical_license_locator": null,
+        "historical_status": "UNKNOWN",
+        "identity_binding": {
+         "method": "NAME_ONLY",
+         "strength": "NONE",
+         "upstream_blob_sha1": null,
+         "upstream_ref": null
+        },
+        "license_expression": null,
+        "local_bytes": 500,
+        "local_sha256": "f44e64e75f3948e9f73f8dfa94721c4ce8cbb4f265c4790c702b2d41cfbf2753",
+        "operational_status": "BLOCKED",
+        "path": "fx/beta.png",
+        "proposed_action": "INVESTIGATE",
+        "rights_holder": null,
+        "source_group_id": "FX-G1",
+        "test_fixture": true,
+        "third_party_uncertainty": [],
+        "trademark_note": false,
+        "ur_id": "UR-FX-001"
+       },
+       {
+        "asset_kind": "script",
+        "asset_revision": null,
+        "conditions": {
+         "attribution_required": null,
+         "noncommercial": null,
+         "notice_required": null,
+         "other": [],
+         "sharealike": null
+        },
+        "documentary_status": "NOT_APPLICABLE_PROVEN",
+        "evidence_refs": [
+         "FD-002"
+        ],
+        "historical_license_locator": null,
+        "historical_status": "NOT_APPLICABLE",
+        "identity_binding": {
+         "method": "NONE",
+         "strength": "NONE",
+         "upstream_blob_sha1": null,
+         "upstream_ref": null
+        },
+        "license_expression": null,
+        "local_bytes": 200,
+        "local_sha256": "be9d587defa1f0c09ef49eb17e206983a5f8f8289e4281860bd0ee5a19592c67",
+        "operational_status": "REVIEW_REQUIRED",
+        "path": "fx/gamma.js",
+        "proposed_action": "NONE",
+        "rights_holder": null,
+        "source_group_id": "FX-G1",
+        "test_fixture": true,
+        "third_party_uncertainty": [],
+        "trademark_note": false,
+        "ur_id": null
+       },
+       {
+        "asset_kind": "model",
+        "asset_revision": "r1",
+        "conditions": {
+         "attribution_required": false,
+         "noncommercial": false,
+         "notice_required": false,
+         "other": [],
+         "sharealike": false
+        },
+        "documentary_status": "EVIDENCE_COMPLETE",
+        "evidence_refs": [
+         "FD-003"
+        ],
+        "historical_license_locator": null,
+        "historical_status": "VERIFIED_DOCUMENTED",
+        "identity_binding": {
+         "method": "GIT_BLOB_SHA1",
+         "strength": "EXACT_BYTES",
+         "upstream_blob_sha1": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+         "upstream_ref": "fx-upstream@r1"
+        },
+        "license_expression": "CC0-1.0",
+        "local_bytes": 2000,
+        "local_sha256": "4f4a9410ffcdf895c4adb880659e9b5c0dd1f23a30790684340b3eaacb045398",
+        "operational_status": "REVIEW_REQUIRED",
+        "path": "fx/delta.glb",
+        "proposed_action": "NONE",
+        "rights_holder": "Fictional Author D",
+        "source_group_id": "FX-G1",
+        "test_fixture": true,
+        "third_party_uncertainty": [],
+        "trademark_note": false,
+        "ur_id": "UR-FX-002"
+       }
+      ],
+      "schema_id": "C1A_LER_V1",
+      "semantic_hash": "394e6863c0f519474137ac9ae8ce208e3202b94af2e861110c47f29eccc82d79"
+     },
+     "manifest.json": {
+      "members": [
+       {
+        "artifact_type": "C1A_LER_V1",
+        "bytes": 1,
+        "path": "license_evidence_register.json",
+        "sha256": "4d333f0b1ca88e080d0f3a5bc1326eac756dcb350b2525826dcd3c1d5a5cb1f3"
+       },
+       {
+        "artifact_type": "C1A_SDL_V1",
+        "bytes": 1,
+        "path": "source_document_ledger.json",
+        "sha256": "61105e6757885902e4fb9496c09a4930ba0fc416a3cd181f1a5fba42d54546aa"
+       },
+       {
+        "artifact_type": "C1A_DISP_V1",
+        "bytes": 1,
+        "path": "issue_disposition.json",
+        "sha256": "dd301216a8119378b5bf83c71559f058675abe0a9ab8260cd6f036067fa532a9"
+       }
+      ],
+      "schema_id": "C1A_MANIFEST_V1"
+     },
+     "source_document_ledger.json": {
+      "base_commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "documents": [
+       {
+        "applies_to": {
+         "product": "fx-product",
+         "revisions": [
+          "r1"
+         ]
+        },
+        "bytes": 100,
+        "file": "FD-001.txt",
+        "gemini_crosscheck": "MATCH",
+        "group": "FX",
+        "http_status": "200",
+        "id": "FD-001",
+        "in_pack": true,
+        "retrieval_roles": [
+         "claude-review"
+        ],
+        "retrieved_utc": "2000-01-01T00:00:00Z",
+        "scope": "ASSET_SPECIFIC",
+        "sha256": "adba7fa0ce78e1fb0dc789e2bc1f493ea3f1e9763ad43a484d920155b53f51fb",
+        "url": "https://example.invalid/FD-001"
+       },
+       {
+        "applies_to": {
+         "product": "fx-product",
+         "revisions": [
+          "r1"
+         ]
+        },
+        "bytes": 100,
+        "file": "FD-002.txt",
+        "gemini_crosscheck": "MATCH",
+        "group": "FX",
+        "http_status": "200",
+        "id": "FD-002",
+        "in_pack": true,
+        "retrieval_roles": [
+         "claude-review"
+        ],
+        "retrieved_utc": "2000-01-01T00:00:00Z",
+        "scope": "OTHER",
+        "sha256": "fcef3aad53a29f91557d4d8f70138eb3be8b5354949bf73e92a237fdcea75a56",
+        "url": "https://example.invalid/FD-002"
+       },
+       {
+        "applies_to": {
+         "product": "fx-product",
+         "revisions": [
+          "r1"
+         ]
+        },
+        "bytes": 100,
+        "file": "FD-003.txt",
+        "gemini_crosscheck": "MATCH",
+        "group": "FX",
+        "http_status": "200",
+        "id": "FD-003",
+        "in_pack": true,
+        "retrieval_roles": [
+         "claude-review"
+        ],
+        "retrieved_utc": "2000-01-01T00:00:00Z",
+        "scope": "ASSET_SPECIFIC",
+        "sha256": "bd3a65925b77f36740c797487197435d95e2cf546bfa33b647f3b7ecfeae8e6e",
+        "url": "https://example.invalid/FD-003"
+       },
+       {
+        "applies_to": {
+         "product": "fx-product",
+         "revisions": [
+          "r1"
+         ]
+        },
+        "bytes": 100,
+        "file": "FD-ROOT.txt",
+        "gemini_crosscheck": "MATCH",
+        "group": "FX",
+        "http_status": "200",
+        "id": "FD-ROOT",
+        "in_pack": true,
+        "retrieval_roles": [
+         "claude-review"
+        ],
+        "retrieved_utc": "2000-01-01T00:00:00Z",
+        "scope": "CODE_REPO",
+        "sha256": "168247faef0618d577ba15aeeebc098d5b7856aefb45651ab02311db513e3f16",
+        "url": "https://example.invalid/FD-ROOT"
+       }
+      ],
+      "generated_utc": "2000-01-01T00:00:00Z",
+      "schema_id": "C1A_SDL_V1",
+      "semantic_hash": "75389949fc2532ec63a30c0018430a12ff9680d1ae386939b80480b9c61a8740"
+     }
+    },
+    "external": {
+     "carried_verbatim": {
+      "UR-FX-003": "3895f51db86a5b6ead792fb5393e9aee1ad8ffe4f9cfe95a5135bfa834140fdc"
+     },
+     "expected_record_count": 4,
+     "files": {
+      "fx/alpha.glb": {
+       "bytes": 1000,
+       "sha256": "8ed3f6ad685b959ead7022518e1af76cd816f8e8ec7ccdda1ed4018e8f2223f8"
+      },
+      "fx/beta.png": {
+       "bytes": 500,
+       "sha256": "f44e64e75f3948e9f73f8dfa94721c4ce8cbb4f265c4790c702b2d41cfbf2753"
+      },
+      "fx/delta.glb": {
+       "bytes": 2000,
+       "sha256": "4f4a9410ffcdf895c4adb880659e9b5c0dd1f23a30790684340b3eaacb045398"
+      },
+      "fx/gamma.js": {
+       "bytes": 200,
+       "sha256": "be9d587defa1f0c09ef49eb17e206983a5f8f8289e4281860bd0ee5a19592c67"
+      }
+     },
+     "pack_ledger": {
+      "FD-001": {
+       "bytes": 100,
+       "sha256": "adba7fa0ce78e1fb0dc789e2bc1f493ea3f1e9763ad43a484d920155b53f51fb"
+      },
+      "FD-002": {
+       "bytes": 100,
+       "sha256": "fcef3aad53a29f91557d4d8f70138eb3be8b5354949bf73e92a237fdcea75a56"
+      },
+      "FD-003": {
+       "bytes": 100,
+       "sha256": "bd3a65925b77f36740c797487197435d95e2cf546bfa33b647f3b7ecfeae8e6e"
+      },
+      "FD-ROOT": {
+       "bytes": 100,
+       "sha256": "168247faef0618d577ba15aeeebc098d5b7856aefb45651ab02311db513e3f16"
+      }
+     },
+     "required_ur_ids": [
+      "UR-FX-001",
+      "UR-FX-002",
+      "UR-FX-003"
+     ]
+    }
+   },
+   "note": "",
+   "primary": "C1-02/L3_CONDITION_OMITTED"
+  },
+  "NC-C1-05": {
+   "bundle": {
+    "archive_members": [
+     "license_evidence_register.json",
+     "source_document_ledger.json",
+     "issue_disposition.json",
+     "manifest.json"
+    ],
+    "artifacts": {
+     "issue_disposition.json": {
+      "base_commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "dispositions": [
+       {
+        "decision_ref": "DEC-FX-1",
+        "disposition": "RESOLVED_BY_RECORDED_DECISION",
+        "evidence_refs": [
+         "FD-003"
+        ],
+        "path": "fx/delta.glb",
+        "remediation_ref": null,
+        "report_only": false,
+        "ur_id": "UR-FX-002",
+        "verbatim_sha256": null
+       },
+       {
+        "decision_ref": null,
+        "disposition": "CARRIED_REPORT_ONLY",
+        "evidence_refs": [],
+        "path": null,
+        "remediation_ref": null,
+        "report_only": true,
+        "ur_id": "UR-FX-003",
+        "verbatim_sha256": "3895f51db86a5b6ead792fb5393e9aee1ad8ffe4f9cfe95a5135bfa834140fdc"
+       }
+      ],
+      "generated_utc": "2000-01-01T00:00:00Z",
+      "schema_id": "C1A_DISP_V1",
+      "semantic_hash": "9bdaf0efb971df3750ea0eeafda225558e1325aad9d7362dd3321b404f96d335",
+      "totals": {
+       "by_disposition": {
+        "CARRIED_REPORT_ONLY": 1,
+        "RESOLVED_BY_RECORDED_DECISION": 1
+       },
+       "total": 2
+      }
+     },
+     "license_evidence_register.json": {
+      "base_commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "generated_utc": "2000-01-01T00:00:00Z",
+      "records": [
+       {
+        "asset_kind": "model",
+        "asset_revision": "r1",
+        "conditions": {
+         "attribution_required": true,
+         "noncommercial": false,
+         "notice_required": null,
+         "other": [],
+         "sharealike": false
+        },
+        "documentary_status": "EVIDENCE_COMPLETE",
+        "evidence_refs": [
+         "FD-001"
+        ],
+        "historical_license_locator": null,
+        "historical_status": "VERIFIED_DOCUMENTED",
+        "identity_binding": {
+         "method": "GIT_BLOB_SHA1",
+         "strength": "EXACT_BYTES",
+         "upstream_blob_sha1": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+         "upstream_ref": "fx-upstream@r1"
+        },
+        "license_expression": "CC-BY-4.0",
+        "local_bytes": 1000,
+        "local_sha256": "8ed3f6ad685b959ead7022518e1af76cd816f8e8ec7ccdda1ed4018e8f2223f8",
+        "operational_status": "ELIGIBLE_FOR_SEPARATE_ADMISSION_REVIEW",
+        "path": "fx/alpha.glb",
+        "proposed_action": "ADD_ATTRIBUTION",
+        "rights_holder": "Fictional Author A",
+        "source_group_id": "FX-G1",
+        "test_fixture": true,
+        "third_party_uncertainty": [],
+        "trademark_note": false,
+        "ur_id": null
+       },
+       {
+        "asset_kind": "texture",
+        "asset_revision": null,
+        "conditions": {
+         "attribution_required": null,
+         "noncommercial": null,
+         "notice_required": null,
+         "other": [],
+         "sharealike": null
+        },
+        "documentary_status": "UNKNOWN",
+        "evidence_refs": [],
+        "historical_license_locator": null,
+        "historical_status": "UNKNOWN",
+        "identity_binding": {
+         "method": "NAME_ONLY",
+         "strength": "NONE",
+         "upstream_blob_sha1": null,
+         "upstream_ref": null
+        },
+        "license_expression": null,
+        "local_bytes": 500,
+        "local_sha256": "f44e64e75f3948e9f73f8dfa94721c4ce8cbb4f265c4790c702b2d41cfbf2753",
+        "operational_status": "BLOCKED",
+        "path": "fx/beta.png",
+        "proposed_action": "INVESTIGATE",
+        "rights_holder": null,
+        "source_group_id": "FX-G1",
+        "test_fixture": true,
+        "third_party_uncertainty": [],
+        "trademark_note": false,
+        "ur_id": "UR-FX-001"
+       },
+       {
+        "asset_kind": "script",
+        "asset_revision": null,
+        "conditions": {
+         "attribution_required": null,
+         "noncommercial": null,
+         "notice_required": null,
+         "other": [],
+         "sharealike": null
+        },
+        "documentary_status": "NOT_APPLICABLE_PROVEN",
+        "evidence_refs": [
+         "FD-002"
+        ],
+        "historical_license_locator": null,
+        "historical_status": "NOT_APPLICABLE",
+        "identity_binding": {
+         "method": "NONE",
+         "strength": "NONE",
+         "upstream_blob_sha1": null,
+         "upstream_ref": null
+        },
+        "license_expression": null,
+        "local_bytes": 200,
+        "local_sha256": "be9d587defa1f0c09ef49eb17e206983a5f8f8289e4281860bd0ee5a19592c67",
+        "operational_status": "REVIEW_REQUIRED",
+        "path": "fx/gamma.js",
+        "proposed_action": "NONE",
+        "rights_holder": null,
+        "source_group_id": "FX-G1",
+        "test_fixture": true,
+        "third_party_uncertainty": [],
+        "trademark_note": false,
+        "ur_id": null
+       },
+       {
+        "asset_kind": "model",
+        "asset_revision": "r1",
+        "conditions": {
+         "attribution_required": false,
+         "noncommercial": false,
+         "notice_required": false,
+         "other": [],
+         "sharealike": false
+        },
+        "documentary_status": "EVIDENCE_COMPLETE",
+        "evidence_refs": [
+         "FD-003"
+        ],
+        "historical_license_locator": null,
+        "historical_status": "VERIFIED_DOCUMENTED",
+        "identity_binding": {
+         "method": "GIT_BLOB_SHA1",
+         "strength": "EXACT_BYTES",
+         "upstream_blob_sha1": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+         "upstream_ref": "fx-upstream@r1"
+        },
+        "license_expression": "CC0-1.0",
+        "local_bytes": 2000,
+        "local_sha256": "4f4a9410ffcdf895c4adb880659e9b5c0dd1f23a30790684340b3eaacb045398",
+        "operational_status": "REVIEW_REQUIRED",
+        "path": "fx/delta.glb",
+        "proposed_action": "NONE",
+        "rights_holder": "Fictional Author D",
+        "source_group_id": "FX-G1",
+        "test_fixture": true,
+        "third_party_uncertainty": [],
+        "trademark_note": false,
+        "ur_id": "UR-FX-002"
+       }
+      ],
+      "schema_id": "C1A_LER_V1",
+      "semantic_hash": "fcf4f5a0b3cd609d4f24e0dfdbd76f709adfbad1dbd5dccf2d340c2e6d369aae"
+     },
+     "manifest.json": {
+      "members": [
+       {
+        "artifact_type": "C1A_LER_V1",
+        "bytes": 1,
+        "path": "license_evidence_register.json",
+        "sha256": "4d333f0b1ca88e080d0f3a5bc1326eac756dcb350b2525826dcd3c1d5a5cb1f3"
+       },
+       {
+        "artifact_type": "C1A_SDL_V1",
+        "bytes": 1,
+        "path": "source_document_ledger.json",
+        "sha256": "61105e6757885902e4fb9496c09a4930ba0fc416a3cd181f1a5fba42d54546aa"
+       },
+       {
+        "artifact_type": "C1A_DISP_V1",
+        "bytes": 1,
+        "path": "issue_disposition.json",
+        "sha256": "dd301216a8119378b5bf83c71559f058675abe0a9ab8260cd6f036067fa532a9"
+       }
+      ],
+      "schema_id": "C1A_MANIFEST_V1"
+     },
+     "source_document_ledger.json": {
+      "base_commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "documents": [
+       {
+        "applies_to": {
+         "product": "fx-product",
+         "revisions": [
+          "r1"
+         ]
+        },
+        "bytes": 100,
+        "file": "FD-001.txt",
+        "gemini_crosscheck": "MATCH",
+        "group": "FX",
+        "http_status": "200",
+        "id": "FD-001",
+        "in_pack": true,
+        "retrieval_roles": [
+         "claude-review"
+        ],
+        "retrieved_utc": "2000-01-01T00:00:00Z",
+        "scope": "ASSET_SPECIFIC",
+        "sha256": "adba7fa0ce78e1fb0dc789e2bc1f493ea3f1e9763ad43a484d920155b53f51fb",
+        "url": "https://example.invalid/FD-001"
+       },
+       {
+        "applies_to": {
+         "product": "fx-product",
+         "revisions": [
+          "r1"
+         ]
+        },
+        "bytes": 100,
+        "file": "FD-002.txt",
+        "gemini_crosscheck": "MATCH",
+        "group": "FX",
+        "http_status": "200",
+        "id": "FD-002",
+        "in_pack": true,
+        "retrieval_roles": [
+         "claude-review"
+        ],
+        "retrieved_utc": "2000-01-01T00:00:00Z",
+        "scope": "OTHER",
+        "sha256": "fcef3aad53a29f91557d4d8f70138eb3be8b5354949bf73e92a237fdcea75a56",
+        "url": "https://example.invalid/FD-002"
+       },
+       {
+        "applies_to": {
+         "product": "fx-product",
+         "revisions": [
+          "r1"
+         ]
+        },
+        "bytes": 100,
+        "file": "FD-003.txt",
+        "gemini_crosscheck": "MATCH",
+        "group": "FX",
+        "http_status": "200",
+        "id": "FD-003",
+        "in_pack": true,
+        "retrieval_roles": [
+         "claude-review"
+        ],
+        "retrieved_utc": "2000-01-01T00:00:00Z",
+        "scope": "ASSET_SPECIFIC",
+        "sha256": "bd3a65925b77f36740c797487197435d95e2cf546bfa33b647f3b7ecfeae8e6e",
+        "url": "https://example.invalid/FD-003"
+       },
+       {
+        "applies_to": {
+         "product": "fx-product",
+         "revisions": [
+          "r1"
+         ]
+        },
+        "bytes": 100,
+        "file": "FD-ROOT.txt",
+        "gemini_crosscheck": "MATCH",
+        "group": "FX",
+        "http_status": "200",
+        "id": "FD-ROOT",
+        "in_pack": true,
+        "retrieval_roles": [
+         "claude-review"
+        ],
+        "retrieved_utc": "2000-01-01T00:00:00Z",
+        "scope": "CODE_REPO",
+        "sha256": "168247faef0618d577ba15aeeebc098d5b7856aefb45651ab02311db513e3f16",
+        "url": "https://example.invalid/FD-ROOT"
+       }
+      ],
+      "generated_utc": "2000-01-01T00:00:00Z",
+      "schema_id": "C1A_SDL_V1",
+      "semantic_hash": "75389949fc2532ec63a30c0018430a12ff9680d1ae386939b80480b9c61a8740"
+     }
+    },
+    "external": {
+     "carried_verbatim": {
+      "UR-FX-003": "3895f51db86a5b6ead792fb5393e9aee1ad8ffe4f9cfe95a5135bfa834140fdc"
+     },
+     "expected_record_count": 4,
+     "files": {
+      "fx/alpha.glb": {
+       "bytes": 1000,
+       "sha256": "8ed3f6ad685b959ead7022518e1af76cd816f8e8ec7ccdda1ed4018e8f2223f8"
+      },
+      "fx/beta.png": {
+       "bytes": 500,
+       "sha256": "f44e64e75f3948e9f73f8dfa94721c4ce8cbb4f265c4790c702b2d41cfbf2753"
+      },
+      "fx/delta.glb": {
+       "bytes": 2000,
+       "sha256": "4f4a9410ffcdf895c4adb880659e9b5c0dd1f23a30790684340b3eaacb045398"
+      },
+      "fx/gamma.js": {
+       "bytes": 200,
+       "sha256": "be9d587defa1f0c09ef49eb17e206983a5f8f8289e4281860bd0ee5a19592c67"
+      }
+     },
+     "pack_ledger": {
+      "FD-001": {
+       "bytes": 100,
+       "sha256": "adba7fa0ce78e1fb0dc789e2bc1f493ea3f1e9763ad43a484d920155b53f51fb"
+      },
+      "FD-002": {
+       "bytes": 100,
+       "sha256": "fcef3aad53a29f91557d4d8f70138eb3be8b5354949bf73e92a237fdcea75a56"
+      },
+      "FD-003": {
+       "bytes": 100,
+       "sha256": "bd3a65925b77f36740c797487197435d95e2cf546bfa33b647f3b7ecfeae8e6e"
+      },
+      "FD-ROOT": {
+       "bytes": 100,
+       "sha256": "168247faef0618d577ba15aeeebc098d5b7856aefb45651ab02311db513e3f16"
+      }
+     },
+     "required_ur_ids": [
+      "UR-FX-001",
+      "UR-FX-002",
+      "UR-FX-003"
+     ]
+    }
+   },
+   "note": "",
+   "primary": "C1-02/L4_DISPOSITION_SET"
+  },
+  "NC-C1-06": {
+   "bundle": {
+    "archive_members": [
+     "license_evidence_register.json",
+     "source_document_ledger.json",
+     "issue_disposition.json",
+     "manifest.json"
+    ],
+    "artifacts": {
+     "issue_disposition.json": {
+      "base_commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "dispositions": [
+       {
+        "decision_ref": null,
+        "disposition": "OPEN_MISSING",
+        "evidence_refs": [],
+        "path": "fx/beta.png",
+        "remediation_ref": null,
+        "report_only": false,
+        "ur_id": "UR-FX-001",
+        "verbatim_sha256": null
+       },
+       {
+        "decision_ref": "DEC-FX-1",
+        "disposition": "RESOLVED_BY_RECORDED_DECISION",
+        "evidence_refs": [
+         "FD-003"
+        ],
+        "path": "fx/delta.glb",
+        "remediation_ref": null,
+        "report_only": false,
+        "ur_id": "UR-FX-002",
+        "verbatim_sha256": null
+       },
+       {
+        "decision_ref": null,
+        "disposition": "CARRIED_REPORT_ONLY",
+        "evidence_refs": [],
+        "path": null,
+        "remediation_ref": null,
+        "report_only": true,
+        "ur_id": "UR-FX-003",
+        "verbatim_sha256": "3895f51db86a5b6ead792fb5393e9aee1ad8ffe4f9cfe95a5135bfa834140fdc"
+       }
+      ],
+      "generated_utc": "2000-01-01T00:00:00Z",
+      "schema_id": "C1A_DISP_V1",
+      "semantic_hash": "e6070ea271059c1037c1e14c33572cc0d830f7df7fead7725fb6c1a1ce145ed7",
+      "totals": {
+       "by_disposition": {
+        "CARRIED_REPORT_ONLY": 1,
+        "OPEN_MISSING": 1,
+        "RESOLVED_BY_RECORDED_DECISION": 1
+       },
+       "total": 3
+      }
+     },
+     "license_evidence_register.json": {
+      "base_commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "generated_utc": "2000-01-01T00:00:00Z",
+      "records": [
+       {
+        "asset_kind": "model",
+        "asset_revision": "r1",
+        "conditions": {
+         "attribution_required": true,
+         "noncommercial": false,
+         "notice_required": null,
+         "other": [],
+         "sharealike": false
+        },
+        "documentary_status": "EVIDENCE_COMPLETE",
+        "evidence_refs": [
+         "FD-001"
+        ],
+        "historical_license_locator": null,
+        "historical_status": "VERIFIED_DOCUMENTED",
+        "identity_binding": {
+         "method": "GIT_BLOB_SHA1",
+         "strength": "EXACT_BYTES",
+         "upstream_blob_sha1": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+         "upstream_ref": "fx-upstream@r1"
+        },
+        "license_expression": "CC-BY-4.0",
+        "local_bytes": 1000,
+        "local_sha256": "8ed3f6ad685b959ead7022518e1af76cd816f8e8ec7ccdda1ed4018e8f2223f8",
+        "operational_status": "ELIGIBLE_FOR_SEPARATE_ADMISSION_REVIEW",
+        "path": "fx/alpha.glb",
+        "proposed_action": "ADD_ATTRIBUTION",
+        "rights_holder": "Fictional Author A",
+        "source_group_id": "FX-G1",
+        "test_fixture": true,
+        "third_party_uncertainty": [],
+        "trademark_note": false,
+        "ur_id": null
+       },
+       {
+        "asset_kind": "texture",
+        "asset_revision": null,
+        "conditions": {
+         "attribution_required": null,
+         "noncommercial": null,
+         "notice_required": null,
+         "other": [],
+         "sharealike": null
+        },
+        "documentary_status": "UNKNOWN",
+        "evidence_refs": [],
+        "historical_license_locator": null,
+        "historical_status": "UNKNOWN",
+        "identity_binding": {
+         "method": "NAME_ONLY",
+         "strength": "NONE",
+         "upstream_blob_sha1": null,
+         "upstream_ref": null
+        },
+        "license_expression": null,
+        "local_bytes": 500,
+        "local_sha256": "f44e64e75f3948e9f73f8dfa94721c4ce8cbb4f265c4790c702b2d41cfbf2753",
+        "operational_status": "BLOCKED",
+        "path": "fx/beta.png",
+        "proposed_action": "INVESTIGATE",
+        "rights_holder": null,
+        "source_group_id": "FX-G1",
+        "test_fixture": true,
+        "third_party_uncertainty": [],
+        "trademark_note": false,
+        "ur_id": "UR-FX-001"
+       },
+       {
+        "asset_kind": "script",
+        "asset_revision": null,
+        "conditions": {
+         "attribution_required": null,
+         "noncommercial": null,
+         "notice_required": null,
+         "other": [],
+         "sharealike": null
+        },
+        "documentary_status": "NOT_APPLICABLE_PROVEN",
+        "evidence_refs": [
+         "FD-002"
+        ],
+        "historical_license_locator": null,
+        "historical_status": "NOT_APPLICABLE",
+        "identity_binding": {
+         "method": "NONE",
+         "strength": "NONE",
+         "upstream_blob_sha1": null,
+         "upstream_ref": null
+        },
+        "license_expression": null,
+        "local_bytes": 200,
+        "local_sha256": "be9d587defa1f0c09ef49eb17e206983a5f8f8289e4281860bd0ee5a19592c67",
+        "operational_status": "REVIEW_REQUIRED",
+        "path": "fx/gamma.js",
+        "proposed_action": "NONE",
+        "rights_holder": null,
+        "source_group_id": "FX-G1",
+        "test_fixture": true,
+        "third_party_uncertainty": [],
+        "trademark_note": false,
+        "ur_id": null
+       },
+       {
+        "asset_kind": "model",
+        "asset_revision": "r1",
+        "conditions": {
+         "attribution_required": false,
+         "noncommercial": false,
+         "notice_required": false,
+         "other": [],
+         "sharealike": false
+        },
+        "documentary_status": "EVIDENCE_COMPLETE",
+        "evidence_refs": [
+         "FD-ROOT"
+        ],
+        "historical_license_locator": null,
+        "historical_status": "VERIFIED_DOCUMENTED",
+        "identity_binding": {
+         "method": "GIT_BLOB_SHA1",
+         "strength": "EXACT_BYTES",
+         "upstream_blob_sha1": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+         "upstream_ref": "fx-upstream@r1"
+        },
+        "license_expression": "CC0-1.0",
+        "local_bytes": 2000,
+        "local_sha256": "4f4a9410ffcdf895c4adb880659e9b5c0dd1f23a30790684340b3eaacb045398",
+        "operational_status": "REVIEW_REQUIRED",
+        "path": "fx/delta.glb",
+        "proposed_action": "NONE",
+        "rights_holder": "Fictional Author D",
+        "source_group_id": "FX-G1",
+        "test_fixture": true,
+        "third_party_uncertainty": [],
+        "trademark_note": false,
+        "ur_id": "UR-FX-002"
+       }
+      ],
+      "schema_id": "C1A_LER_V1",
+      "semantic_hash": "546b098f729b86cace70a6f01725456e352fd8fc0080157c6a9dd6f97e1dc76d"
+     },
+     "manifest.json": {
+      "members": [
+       {
+        "artifact_type": "C1A_LER_V1",
+        "bytes": 1,
+        "path": "license_evidence_register.json",
+        "sha256": "4d333f0b1ca88e080d0f3a5bc1326eac756dcb350b2525826dcd3c1d5a5cb1f3"
+       },
+       {
+        "artifact_type": "C1A_SDL_V1",
+        "bytes": 1,
+        "path": "source_document_ledger.json",
+        "sha256": "61105e6757885902e4fb9496c09a4930ba0fc416a3cd181f1a5fba42d54546aa"
+       },
+       {
+        "artifact_type": "C1A_DISP_V1",
+        "bytes": 1,
+        "path": "issue_disposition.json",
+        "sha256": "dd301216a8119378b5bf83c71559f058675abe0a9ab8260cd6f036067fa532a9"
+       }
+      ],
+      "schema_id": "C1A_MANIFEST_V1"
+     },
+     "source_document_ledger.json": {
+      "base_commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "documents": [
+       {
+        "applies_to": {
+         "product": "fx-product",
+         "revisions": [
+          "r1"
+         ]
+        },
+        "bytes": 100,
+        "file": "FD-001.txt",
+        "gemini_crosscheck": "MATCH",
+        "group": "FX",
+        "http_status": "200",
+        "id": "FD-001",
+        "in_pack": true,
+        "retrieval_roles": [
+         "claude-review"
+        ],
+        "retrieved_utc": "2000-01-01T00:00:00Z",
+        "scope": "ASSET_SPECIFIC",
+        "sha256": "adba7fa0ce78e1fb0dc789e2bc1f493ea3f1e9763ad43a484d920155b53f51fb",
+        "url": "https://example.invalid/FD-001"
+       },
+       {
+        "applies_to": {
+         "product": "fx-product",
+         "revisions": [
+          "r1"
+         ]
+        },
+        "bytes": 100,
+        "file": "FD-002.txt",
+        "gemini_crosscheck": "MATCH",
+        "group": "FX",
+        "http_status": "200",
+        "id": "FD-002",
+        "in_pack": true,
+        "retrieval_roles": [
+         "claude-review"
+        ],
+        "retrieved_utc": "2000-01-01T00:00:00Z",
+        "scope": "OTHER",
+        "sha256": "fcef3aad53a29f91557d4d8f70138eb3be8b5354949bf73e92a237fdcea75a56",
+        "url": "https://example.invalid/FD-002"
+       },
+       {
+        "applies_to": {
+         "product": "fx-product",
+         "revisions": [
+          "r1"
+         ]
+        },
+        "bytes": 100,
+        "file": "FD-003.txt",
+        "gemini_crosscheck": "MATCH",
+        "group": "FX",
+        "http_status": "200",
+        "id": "FD-003",
+        "in_pack": true,
+        "retrieval_roles": [
+         "claude-review"
+        ],
+        "retrieved_utc": "2000-01-01T00:00:00Z",
+        "scope": "ASSET_SPECIFIC",
+        "sha256": "bd3a65925b77f36740c797487197435d95e2cf546bfa33b647f3b7ecfeae8e6e",
+        "url": "https://example.invalid/FD-003"
+       },
+       {
+        "applies_to": {
+         "product": "fx-product",
+         "revisions": [
+          "r1"
+         ]
+        },
+        "bytes": 100,
+        "file": "FD-ROOT.txt",
+        "gemini_crosscheck": "MATCH",
+        "group": "FX",
+        "http_status": "200",
+        "id": "FD-ROOT",
+        "in_pack": true,
+        "retrieval_roles": [
+         "claude-review"
+        ],
+        "retrieved_utc": "2000-01-01T00:00:00Z",
+        "scope": "CODE_REPO",
+        "sha256": "168247faef0618d577ba15aeeebc098d5b7856aefb45651ab02311db513e3f16",
+        "url": "https://example.invalid/FD-ROOT"
+       }
+      ],
+      "generated_utc": "2000-01-01T00:00:00Z",
+      "schema_id": "C1A_SDL_V1",
+      "semantic_hash": "75389949fc2532ec63a30c0018430a12ff9680d1ae386939b80480b9c61a8740"
+     }
+    },
+    "external": {
+     "carried_verbatim": {
+      "UR-FX-003": "3895f51db86a5b6ead792fb5393e9aee1ad8ffe4f9cfe95a5135bfa834140fdc"
+     },
+     "expected_record_count": 4,
+     "files": {
+      "fx/alpha.glb": {
+       "bytes": 1000,
+       "sha256": "8ed3f6ad685b959ead7022518e1af76cd816f8e8ec7ccdda1ed4018e8f2223f8"
+      },
+      "fx/beta.png": {
+       "bytes": 500,
+       "sha256": "f44e64e75f3948e9f73f8dfa94721c4ce8cbb4f265c4790c702b2d41cfbf2753"
+      },
+      "fx/delta.glb": {
+       "bytes": 2000,
+       "sha256": "4f4a9410ffcdf895c4adb880659e9b5c0dd1f23a30790684340b3eaacb045398"
+      },
+      "fx/gamma.js": {
+       "bytes": 200,
+       "sha256": "be9d587defa1f0c09ef49eb17e206983a5f8f8289e4281860bd0ee5a19592c67"
+      }
+     },
+     "pack_ledger": {
+      "FD-001": {
+       "bytes": 100,
+       "sha256": "adba7fa0ce78e1fb0dc789e2bc1f493ea3f1e9763ad43a484d920155b53f51fb"
+      },
+      "FD-002": {
+       "bytes": 100,
+       "sha256": "fcef3aad53a29f91557d4d8f70138eb3be8b5354949bf73e92a237fdcea75a56"
+      },
+      "FD-003": {
+       "bytes": 100,
+       "sha256": "bd3a65925b77f36740c797487197435d95e2cf546bfa33b647f3b7ecfeae8e6e"
+      },
+      "FD-ROOT": {
+       "bytes": 100,
+       "sha256": "168247faef0618d577ba15aeeebc098d5b7856aefb45651ab02311db513e3f16"
+      }
+     },
+     "required_ur_ids": [
+      "UR-FX-001",
+      "UR-FX-002",
+      "UR-FX-003"
+     ]
+    }
+   },
+   "note": "",
+   "primary": "C1-02/L5_CODE_REPO_ONLY"
+  },
+  "NC-C1-19a": {
+   "bundle": {
+    "archive_members": [
+     "license_evidence_register.json",
+     "source_document_ledger.json",
+     "issue_disposition.json",
+     "manifest.json"
+    ],
+    "artifacts": {
+     "issue_disposition.json": {
+      "base_commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "dispositions": [
+       {
+        "decision_ref": null,
+        "disposition": "OPEN_MISSING",
+        "evidence_refs": [],
+        "path": "fx/beta.png",
+        "remediation_ref": null,
+        "report_only": false,
+        "ur_id": "UR-FX-001",
+        "verbatim_sha256": null
+       },
+       {
+        "decision_ref": "DEC-FX-1",
+        "disposition": "RESOLVED_BY_RECORDED_DECISION",
+        "evidence_refs": [
+         "FD-003"
+        ],
+        "path": "fx/delta.glb",
+        "remediation_ref": null,
+        "report_only": false,
+        "ur_id": "UR-FX-002",
+        "verbatim_sha256": null
+       },
+       {
+        "decision_ref": null,
+        "disposition": "CARRIED_REPORT_ONLY",
+        "evidence_refs": [],
+        "path": null,
+        "remediation_ref": null,
+        "report_only": true,
+        "ur_id": "UR-FX-003",
+        "verbatim_sha256": "3895f51db86a5b6ead792fb5393e9aee1ad8ffe4f9cfe95a5135bfa834140fdc"
+       }
+      ],
+      "generated_utc": "2000-01-01T00:00:00Z",
+      "schema_id": "C1A_DISP_V1",
+      "semantic_hash": "e6070ea271059c1037c1e14c33572cc0d830f7df7fead7725fb6c1a1ce145ed7",
+      "totals": {
+       "by_disposition": {
+        "CARRIED_REPORT_ONLY": 1,
+        "OPEN_MISSING": 1,
+        "RESOLVED_BY_RECORDED_DECISION": 1
+       },
+       "total": 3
+      }
+     },
+     "license_evidence_register.json": {
+      "base_commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "generated_utc": "2000-01-01T00:00:00Z",
+      "records": [
+       {
+        "asset_kind": "model",
+        "asset_revision": "r1",
+        "conditions": {
+         "attribution_required": true,
+         "noncommercial": false,
+         "notice_required": null,
+         "other": [],
+         "sharealike": false
+        },
+        "documentary_status": "EVIDENCE_COMPLETE",
+        "evidence_refs": [
+         "FD-001"
+        ],
+        "historical_license_locator": null,
+        "historical_status": "VERIFIED_DOCUMENTED",
+        "identity_binding": {
+         "method": "GIT_BLOB_SHA1",
+         "strength": "EXACT_BYTES",
+         "upstream_blob_sha1": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+         "upstream_ref": "fx-upstream@r1"
+        },
+        "license_expression": "CC-BY-4.0",
+        "local_bytes": 1000,
+        "local_sha256": "8ed3f6ad685b959ead7022518e1af76cd816f8e8ec7ccdda1ed4018e8f2223f8",
+        "operational_status": "ELIGIBLE_FOR_SEPARATE_ADMISSION_REVIEW",
+        "path": "fx/alpha.glb",
+        "proposed_action": "ADD_ATTRIBUTION",
+        "rights_holder": "Fictional Author A",
+        "source_group_id": "FX-G1",
+        "test_fixture": true,
+        "third_party_uncertainty": [],
+        "trademark_note": false,
+        "ur_id": null
+       },
+       {
+        "asset_kind": "texture",
+        "asset_revision": null,
+        "conditions": {
+         "attribution_required": null,
+         "noncommercial": null,
+         "notice_required": null,
+         "other": [],
+         "sharealike": null
+        },
+        "documentary_status": "UNKNOWN",
+        "evidence_refs": [],
+        "historical_license_locator": null,
+        "historical_status": "UNKNOWN",
+        "identity_binding": {
+         "method": "NAME_ONLY",
+         "strength": "NONE",
+         "upstream_blob_sha1": null,
+         "upstream_ref": null
+        },
+        "license_expression": null,
+        "local_bytes": 500,
+        "local_sha256": "f44e64e75f3948e9f73f8dfa94721c4ce8cbb4f265c4790c702b2d41cfbf2753",
+        "operational_status": "BLOCKED",
+        "path": "fx/beta.png",
+        "proposed_action": "INVESTIGATE",
+        "rights_holder": null,
+        "source_group_id": "FX-G1",
+        "test_fixture": true,
+        "third_party_uncertainty": [],
+        "trademark_note": false,
+        "ur_id": "UR-FX-001"
+       },
+       {
+        "asset_kind": "script",
+        "asset_revision": null,
+        "conditions": {
+         "attribution_required": null,
+         "noncommercial": null,
+         "notice_required": null,
+         "other": [],
+         "sharealike": null
+        },
+        "documentary_status": "NOT_APPLICABLE_PROVEN",
+        "evidence_refs": [
+         "FD-002"
+        ],
+        "historical_license_locator": null,
+        "historical_status": "NOT_APPLICABLE",
+        "identity_binding": {
+         "method": "NONE",
+         "strength": "NONE",
+         "upstream_blob_sha1": null,
+         "upstream_ref": null
+        },
+        "license_expression": null,
+        "local_bytes": 200,
+        "local_sha256": "be9d587defa1f0c09ef49eb17e206983a5f8f8289e4281860bd0ee5a19592c67",
+        "operational_status": "REVIEW_REQUIRED",
+        "path": "fx/gamma.js",
+        "proposed_action": "NONE",
+        "rights_holder": null,
+        "source_group_id": "FX-G1",
+        "test_fixture": true,
+        "third_party_uncertainty": [],
+        "trademark_note": false,
+        "ur_id": null
+       },
+       {
+        "asset_kind": "model",
+        "asset_revision": "r1",
+        "conditions": {
+         "attribution_required": false,
+         "noncommercial": false,
+         "notice_required": false,
+         "other": [],
+         "sharealike": false
+        },
+        "documentary_status": "EVIDENCE_COMPLETE",
+        "evidence_refs": [
+         "FD-003"
+        ],
+        "historical_license_locator": null,
+        "historical_status": "VERIFIED_DOCUMENTED",
+        "identity_binding": {
+         "method": "GIT_BLOB_SHA1",
+         "strength": "EXACT_BYTES",
+         "upstream_blob_sha1": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+         "upstream_ref": "fx-upstream@r1"
+        },
+        "license_expression": "CC0-1.0",
+        "local_bytes": 2000,
+        "local_sha256": "4f4a9410ffcdf895c4adb880659e9b5c0dd1f23a30790684340b3eaacb045398",
+        "operational_status": "REVIEW_REQUIRED",
+        "path": "fx/delta.glb",
+        "proposed_action": "NONE",
+        "rights_holder": "Fictional Author D",
+        "source_group_id": "FX-G1",
+        "test_fixture": true,
+        "third_party_uncertainty": [],
+        "trademark_note": false,
+        "ur_id": "UR-FX-002"
+       }
+      ],
+      "schema_id": "C1A_LER_V1",
+      "semantic_hash": "fcf4f5a0b3cd609d4f24e0dfdbd76f709adfbad1dbd5dccf2d340c2e6d369aae"
+     },
+     "manifest.json": {
+      "members": [
+       {
+        "artifact_type": "C1A_LER_V1",
+        "bytes": 1,
+        "path": "license_evidence_register.json",
+        "sha256": "4d333f0b1ca88e080d0f3a5bc1326eac756dcb350b2525826dcd3c1d5a5cb1f3"
+       },
+       {
+        "artifact_type": "C1A_SDL_V1",
+        "bytes": 1,
+        "path": "source_document_ledger.json",
+        "sha256": "61105e6757885902e4fb9496c09a4930ba0fc416a3cd181f1a5fba42d54546aa"
+       }
+      ],
+      "schema_id": "C1A_MANIFEST_V1"
+     },
+     "source_document_ledger.json": {
+      "base_commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "documents": [
+       {
+        "applies_to": {
+         "product": "fx-product",
+         "revisions": [
+          "r1"
+         ]
+        },
+        "bytes": 100,
+        "file": "FD-001.txt",
+        "gemini_crosscheck": "MATCH",
+        "group": "FX",
+        "http_status": "200",
+        "id": "FD-001",
+        "in_pack": true,
+        "retrieval_roles": [
+         "claude-review"
+        ],
+        "retrieved_utc": "2000-01-01T00:00:00Z",
+        "scope": "ASSET_SPECIFIC",
+        "sha256": "adba7fa0ce78e1fb0dc789e2bc1f493ea3f1e9763ad43a484d920155b53f51fb",
+        "url": "https://example.invalid/FD-001"
+       },
+       {
+        "applies_to": {
+         "product": "fx-product",
+         "revisions": [
+          "r1"
+         ]
+        },
+        "bytes": 100,
+        "file": "FD-002.txt",
+        "gemini_crosscheck": "MATCH",
+        "group": "FX",
+        "http_status": "200",
+        "id": "FD-002",
+        "in_pack": true,
+        "retrieval_roles": [
+         "claude-review"
+        ],
+        "retrieved_utc": "2000-01-01T00:00:00Z",
+        "scope": "OTHER",
+        "sha256": "fcef3aad53a29f91557d4d8f70138eb3be8b5354949bf73e92a237fdcea75a56",
+        "url": "https://example.invalid/FD-002"
+       },
+       {
+        "applies_to": {
+         "product": "fx-product",
+         "revisions": [
+          "r1"
+         ]
+        },
+        "bytes": 100,
+        "file": "FD-003.txt",
+        "gemini_crosscheck": "MATCH",
+        "group": "FX",
+        "http_status": "200",
+        "id": "FD-003",
+        "in_pack": true,
+        "retrieval_roles": [
+         "claude-review"
+        ],
+        "retrieved_utc": "2000-01-01T00:00:00Z",
+        "scope": "ASSET_SPECIFIC",
+        "sha256": "bd3a65925b77f36740c797487197435d95e2cf546bfa33b647f3b7ecfeae8e6e",
+        "url": "https://example.invalid/FD-003"
+       },
+       {
+        "applies_to": {
+         "product": "fx-product",
+         "revisions": [
+          "r1"
+         ]
+        },
+        "bytes": 100,
+        "file": "FD-ROOT.txt",
+        "gemini_crosscheck": "MATCH",
+        "group": "FX",
+        "http_status": "200",
+        "id": "FD-ROOT",
+        "in_pack": true,
+        "retrieval_roles": [
+         "claude-review"
+        ],
+        "retrieved_utc": "2000-01-01T00:00:00Z",
+        "scope": "CODE_REPO",
+        "sha256": "168247faef0618d577ba15aeeebc098d5b7856aefb45651ab02311db513e3f16",
+        "url": "https://example.invalid/FD-ROOT"
+       }
+      ],
+      "generated_utc": "2000-01-01T00:00:00Z",
+      "schema_id": "C1A_SDL_V1",
+      "semantic_hash": "75389949fc2532ec63a30c0018430a12ff9680d1ae386939b80480b9c61a8740"
+     }
+    },
+    "external": {
+     "carried_verbatim": {
+      "UR-FX-003": "3895f51db86a5b6ead792fb5393e9aee1ad8ffe4f9cfe95a5135bfa834140fdc"
+     },
+     "expected_record_count": 4,
+     "files": {
+      "fx/alpha.glb": {
+       "bytes": 1000,
+       "sha256": "8ed3f6ad685b959ead7022518e1af76cd816f8e8ec7ccdda1ed4018e8f2223f8"
+      },
+      "fx/beta.png": {
+       "bytes": 500,
+       "sha256": "f44e64e75f3948e9f73f8dfa94721c4ce8cbb4f265c4790c702b2d41cfbf2753"
+      },
+      "fx/delta.glb": {
+       "bytes": 2000,
+       "sha256": "4f4a9410ffcdf895c4adb880659e9b5c0dd1f23a30790684340b3eaacb045398"
+      },
+      "fx/gamma.js": {
+       "bytes": 200,
+       "sha256": "be9d587defa1f0c09ef49eb17e206983a5f8f8289e4281860bd0ee5a19592c67"
+      }
+     },
+     "pack_ledger": {
+      "FD-001": {
+       "bytes": 100,
+       "sha256": "adba7fa0ce78e1fb0dc789e2bc1f493ea3f1e9763ad43a484d920155b53f51fb"
+      },
+      "FD-002": {
+       "bytes": 100,
+       "sha256": "fcef3aad53a29f91557d4d8f70138eb3be8b5354949bf73e92a237fdcea75a56"
+      },
+      "FD-003": {
+       "bytes": 100,
+       "sha256": "bd3a65925b77f36740c797487197435d95e2cf546bfa33b647f3b7ecfeae8e6e"
+      },
+      "FD-ROOT": {
+       "bytes": 100,
+       "sha256": "168247faef0618d577ba15aeeebc098d5b7856aefb45651ab02311db513e3f16"
+      }
+     },
+     "required_ur_ids": [
+      "UR-FX-001",
+      "UR-FX-002",
+      "UR-FX-003"
+     ]
+    }
+   },
+   "note": "",
+   "primary": "C1-09/D1_OMITTED_FROM_MANIFEST"
+  },
+  "NC-C1-19b": {
+   "bundle": {
+    "archive_members": [
+     "license_evidence_register.json",
+     "source_document_ledger.json",
+     "issue_disposition.json",
+     "manifest.json",
+     "extra_unknown.json"
+    ],
+    "artifacts": {
+     "issue_disposition.json": {
+      "base_commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "dispositions": [
+       {
+        "decision_ref": null,
+        "disposition": "OPEN_MISSING",
+        "evidence_refs": [],
+        "path": "fx/beta.png",
+        "remediation_ref": null,
+        "report_only": false,
+        "ur_id": "UR-FX-001",
+        "verbatim_sha256": null
+       },
+       {
+        "decision_ref": "DEC-FX-1",
+        "disposition": "RESOLVED_BY_RECORDED_DECISION",
+        "evidence_refs": [
+         "FD-003"
+        ],
+        "path": "fx/delta.glb",
+        "remediation_ref": null,
+        "report_only": false,
+        "ur_id": "UR-FX-002",
+        "verbatim_sha256": null
+       },
+       {
+        "decision_ref": null,
+        "disposition": "CARRIED_REPORT_ONLY",
+        "evidence_refs": [],
+        "path": null,
+        "remediation_ref": null,
+        "report_only": true,
+        "ur_id": "UR-FX-003",
+        "verbatim_sha256": "3895f51db86a5b6ead792fb5393e9aee1ad8ffe4f9cfe95a5135bfa834140fdc"
+       }
+      ],
+      "generated_utc": "2000-01-01T00:00:00Z",
+      "schema_id": "C1A_DISP_V1",
+      "semantic_hash": "e6070ea271059c1037c1e14c33572cc0d830f7df7fead7725fb6c1a1ce145ed7",
+      "totals": {
+       "by_disposition": {
+        "CARRIED_REPORT_ONLY": 1,
+        "OPEN_MISSING": 1,
+        "RESOLVED_BY_RECORDED_DECISION": 1
+       },
+       "total": 3
+      }
+     },
+     "license_evidence_register.json": {
+      "base_commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "generated_utc": "2000-01-01T00:00:00Z",
+      "records": [
+       {
+        "asset_kind": "model",
+        "asset_revision": "r1",
+        "conditions": {
+         "attribution_required": true,
+         "noncommercial": false,
+         "notice_required": null,
+         "other": [],
+         "sharealike": false
+        },
+        "documentary_status": "EVIDENCE_COMPLETE",
+        "evidence_refs": [
+         "FD-001"
+        ],
+        "historical_license_locator": null,
+        "historical_status": "VERIFIED_DOCUMENTED",
+        "identity_binding": {
+         "method": "GIT_BLOB_SHA1",
+         "strength": "EXACT_BYTES",
+         "upstream_blob_sha1": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+         "upstream_ref": "fx-upstream@r1"
+        },
+        "license_expression": "CC-BY-4.0",
+        "local_bytes": 1000,
+        "local_sha256": "8ed3f6ad685b959ead7022518e1af76cd816f8e8ec7ccdda1ed4018e8f2223f8",
+        "operational_status": "ELIGIBLE_FOR_SEPARATE_ADMISSION_REVIEW",
+        "path": "fx/alpha.glb",
+        "proposed_action": "ADD_ATTRIBUTION",
+        "rights_holder": "Fictional Author A",
+        "source_group_id": "FX-G1",
+        "test_fixture": true,
+        "third_party_uncertainty": [],
+        "trademark_note": false,
+        "ur_id": null
+       },
+       {
+        "asset_kind": "texture",
+        "asset_revision": null,
+        "conditions": {
+         "attribution_required": null,
+         "noncommercial": null,
+         "notice_required": null,
+         "other": [],
+         "sharealike": null
+        },
+        "documentary_status": "UNKNOWN",
+        "evidence_refs": [],
+        "historical_license_locator": null,
+        "historical_status": "UNKNOWN",
+        "identity_binding": {
+         "method": "NAME_ONLY",
+         "strength": "NONE",
+         "upstream_blob_sha1": null,
+         "upstream_ref": null
+        },
+        "license_expression": null,
+        "local_bytes": 500,
+        "local_sha256": "f44e64e75f3948e9f73f8dfa94721c4ce8cbb4f265c4790c702b2d41cfbf2753",
+        "operational_status": "BLOCKED",
+        "path": "fx/beta.png",
+        "proposed_action": "INVESTIGATE",
+        "rights_holder": null,
+        "source_group_id": "FX-G1",
+        "test_fixture": true,
+        "third_party_uncertainty": [],
+        "trademark_note": false,
+        "ur_id": "UR-FX-001"
+       },
+       {
+        "asset_kind": "script",
+        "asset_revision": null,
+        "conditions": {
+         "attribution_required": null,
+         "noncommercial": null,
+         "notice_required": null,
+         "other": [],
+         "sharealike": null
+        },
+        "documentary_status": "NOT_APPLICABLE_PROVEN",
+        "evidence_refs": [
+         "FD-002"
+        ],
+        "historical_license_locator": null,
+        "historical_status": "NOT_APPLICABLE",
+        "identity_binding": {
+         "method": "NONE",
+         "strength": "NONE",
+         "upstream_blob_sha1": null,
+         "upstream_ref": null
+        },
+        "license_expression": null,
+        "local_bytes": 200,
+        "local_sha256": "be9d587defa1f0c09ef49eb17e206983a5f8f8289e4281860bd0ee5a19592c67",
+        "operational_status": "REVIEW_REQUIRED",
+        "path": "fx/gamma.js",
+        "proposed_action": "NONE",
+        "rights_holder": null,
+        "source_group_id": "FX-G1",
+        "test_fixture": true,
+        "third_party_uncertainty": [],
+        "trademark_note": false,
+        "ur_id": null
+       },
+       {
+        "asset_kind": "model",
+        "asset_revision": "r1",
+        "conditions": {
+         "attribution_required": false,
+         "noncommercial": false,
+         "notice_required": false,
+         "other": [],
+         "sharealike": false
+        },
+        "documentary_status": "EVIDENCE_COMPLETE",
+        "evidence_refs": [
+         "FD-003"
+        ],
+        "historical_license_locator": null,
+        "historical_status": "VERIFIED_DOCUMENTED",
+        "identity_binding": {
+         "method": "GIT_BLOB_SHA1",
+         "strength": "EXACT_BYTES",
+         "upstream_blob_sha1": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+         "upstream_ref": "fx-upstream@r1"
+        },
+        "license_expression": "CC0-1.0",
+        "local_bytes": 2000,
+        "local_sha256": "4f4a9410ffcdf895c4adb880659e9b5c0dd1f23a30790684340b3eaacb045398",
+        "operational_status": "REVIEW_REQUIRED",
+        "path": "fx/delta.glb",
+        "proposed_action": "NONE",
+        "rights_holder": "Fictional Author D",
+        "source_group_id": "FX-G1",
+        "test_fixture": true,
+        "third_party_uncertainty": [],
+        "trademark_note": false,
+        "ur_id": "UR-FX-002"
+       }
+      ],
+      "schema_id": "C1A_LER_V1",
+      "semantic_hash": "fcf4f5a0b3cd609d4f24e0dfdbd76f709adfbad1dbd5dccf2d340c2e6d369aae"
+     },
+     "manifest.json": {
+      "members": [
+       {
+        "artifact_type": "C1A_LER_V1",
+        "bytes": 1,
+        "path": "license_evidence_register.json",
+        "sha256": "4d333f0b1ca88e080d0f3a5bc1326eac756dcb350b2525826dcd3c1d5a5cb1f3"
+       },
+       {
+        "artifact_type": "C1A_SDL_V1",
+        "bytes": 1,
+        "path": "source_document_ledger.json",
+        "sha256": "61105e6757885902e4fb9496c09a4930ba0fc416a3cd181f1a5fba42d54546aa"
+       },
+       {
+        "artifact_type": "C1A_DISP_V1",
+        "bytes": 1,
+        "path": "issue_disposition.json",
+        "sha256": "dd301216a8119378b5bf83c71559f058675abe0a9ab8260cd6f036067fa532a9"
+       }
+      ],
+      "schema_id": "C1A_MANIFEST_V1"
+     },
+     "source_document_ledger.json": {
+      "base_commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "documents": [
+       {
+        "applies_to": {
+         "product": "fx-product",
+         "revisions": [
+          "r1"
+         ]
+        },
+        "bytes": 100,
+        "file": "FD-001.txt",
+        "gemini_crosscheck": "MATCH",
+        "group": "FX",
+        "http_status": "200",
+        "id": "FD-001",
+        "in_pack": true,
+        "retrieval_roles": [
+         "claude-review"
+        ],
+        "retrieved_utc": "2000-01-01T00:00:00Z",
+        "scope": "ASSET_SPECIFIC",
+        "sha256": "adba7fa0ce78e1fb0dc789e2bc1f493ea3f1e9763ad43a484d920155b53f51fb",
+        "url": "https://example.invalid/FD-001"
+       },
+       {
+        "applies_to": {
+         "product": "fx-product",
+         "revisions": [
+          "r1"
+         ]
+        },
+        "bytes": 100,
+        "file": "FD-002.txt",
+        "gemini_crosscheck": "MATCH",
+        "group": "FX",
+        "http_status": "200",
+        "id": "FD-002",
+        "in_pack": true,
+        "retrieval_roles": [
+         "claude-review"
+        ],
+        "retrieved_utc": "2000-01-01T00:00:00Z",
+        "scope": "OTHER",
+        "sha256": "fcef3aad53a29f91557d4d8f70138eb3be8b5354949bf73e92a237fdcea75a56",
+        "url": "https://example.invalid/FD-002"
+       },
+       {
+        "applies_to": {
+         "product": "fx-product",
+         "revisions": [
+          "r1"
+         ]
+        },
+        "bytes": 100,
+        "file": "FD-003.txt",
+        "gemini_crosscheck": "MATCH",
+        "group": "FX",
+        "http_status": "200",
+        "id": "FD-003",
+        "in_pack": true,
+        "retrieval_roles": [
+         "claude-review"
+        ],
+        "retrieved_utc": "2000-01-01T00:00:00Z",
+        "scope": "ASSET_SPECIFIC",
+        "sha256": "bd3a65925b77f36740c797487197435d95e2cf546bfa33b647f3b7ecfeae8e6e",
+        "url": "https://example.invalid/FD-003"
+       },
+       {
+        "applies_to": {
+         "product": "fx-product",
+         "revisions": [
+          "r1"
+         ]
+        },
+        "bytes": 100,
+        "file": "FD-ROOT.txt",
+        "gemini_crosscheck": "MATCH",
+        "group": "FX",
+        "http_status": "200",
+        "id": "FD-ROOT",
+        "in_pack": true,
+        "retrieval_roles": [
+         "claude-review"
+        ],
+        "retrieved_utc": "2000-01-01T00:00:00Z",
+        "scope": "CODE_REPO",
+        "sha256": "168247faef0618d577ba15aeeebc098d5b7856aefb45651ab02311db513e3f16",
+        "url": "https://example.invalid/FD-ROOT"
+       }
+      ],
+      "generated_utc": "2000-01-01T00:00:00Z",
+      "schema_id": "C1A_SDL_V1",
+      "semantic_hash": "75389949fc2532ec63a30c0018430a12ff9680d1ae386939b80480b9c61a8740"
+     }
+    },
+    "external": {
+     "carried_verbatim": {
+      "UR-FX-003": "3895f51db86a5b6ead792fb5393e9aee1ad8ffe4f9cfe95a5135bfa834140fdc"
+     },
+     "expected_record_count": 4,
+     "files": {
+      "fx/alpha.glb": {
+       "bytes": 1000,
+       "sha256": "8ed3f6ad685b959ead7022518e1af76cd816f8e8ec7ccdda1ed4018e8f2223f8"
+      },
+      "fx/beta.png": {
+       "bytes": 500,
+       "sha256": "f44e64e75f3948e9f73f8dfa94721c4ce8cbb4f265c4790c702b2d41cfbf2753"
+      },
+      "fx/delta.glb": {
+       "bytes": 2000,
+       "sha256": "4f4a9410ffcdf895c4adb880659e9b5c0dd1f23a30790684340b3eaacb045398"
+      },
+      "fx/gamma.js": {
+       "bytes": 200,
+       "sha256": "be9d587defa1f0c09ef49eb17e206983a5f8f8289e4281860bd0ee5a19592c67"
+      }
+     },
+     "pack_ledger": {
+      "FD-001": {
+       "bytes": 100,
+       "sha256": "adba7fa0ce78e1fb0dc789e2bc1f493ea3f1e9763ad43a484d920155b53f51fb"
+      },
+      "FD-002": {
+       "bytes": 100,
+       "sha256": "fcef3aad53a29f91557d4d8f70138eb3be8b5354949bf73e92a237fdcea75a56"
+      },
+      "FD-003": {
+       "bytes": 100,
+       "sha256": "bd3a65925b77f36740c797487197435d95e2cf546bfa33b647f3b7ecfeae8e6e"
+      },
+      "FD-ROOT": {
+       "bytes": 100,
+       "sha256": "168247faef0618d577ba15aeeebc098d5b7856aefb45651ab02311db513e3f16"
+      }
+     },
+     "required_ur_ids": [
+      "UR-FX-001",
+      "UR-FX-002",
+      "UR-FX-003"
+     ]
+    }
+   },
+   "note": "",
+   "primary": "C1-09/D1_UNLISTED_JSON"
+  },
+  "NC-C1-20a": {
+   "bundle": {
+    "archive_members": [
+     "license_evidence_register.json",
+     "source_document_ledger.json",
+     "issue_disposition.json",
+     "manifest.json"
+    ],
+    "artifacts": {
+     "issue_disposition.json": {
+      "base_commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "dispositions": [
+       {
+        "decision_ref": null,
+        "disposition": "OPEN_MISSING",
+        "evidence_refs": [],
+        "path": "fx/beta.png",
+        "remediation_ref": null,
+        "report_only": false,
+        "ur_id": "UR-FX-001",
+        "verbatim_sha256": null
+       },
+       {
+        "decision_ref": "DEC-FX-1",
+        "disposition": "RESOLVED_BY_RECORDED_DECISION",
+        "evidence_refs": [
+         "FD-003"
+        ],
+        "path": "fx/delta.glb",
+        "remediation_ref": null,
+        "report_only": false,
+        "ur_id": "UR-FX-002",
+        "verbatim_sha256": null
+       },
+       {
+        "decision_ref": null,
+        "disposition": "CARRIED_REPORT_ONLY",
+        "evidence_refs": [],
+        "path": null,
+        "remediation_ref": null,
+        "report_only": true,
+        "ur_id": "UR-FX-003",
+        "verbatim_sha256": "3895f51db86a5b6ead792fb5393e9aee1ad8ffe4f9cfe95a5135bfa834140fdc"
+       }
+      ],
+      "generated_utc": "2000-01-01T00:00:00Z",
+      "schema_id": "C1A_DISP_V1",
+      "semantic_hash": "e6070ea271059c1037c1e14c33572cc0d830f7df7fead7725fb6c1a1ce145ed7",
+      "totals": {
+       "by_disposition": {
+        "CARRIED_REPORT_ONLY": 1,
+        "OPEN_MISSING": 1,
+        "RESOLVED_BY_RECORDED_DECISION": 1
+       },
+       "total": 3
+      }
+     },
+     "license_evidence_register.json": {
+      "base_commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "generated_utc": "2000-01-01T00:00:00Z",
+      "records": [
+       {
+        "asset_kind": "model",
+        "asset_revision": "r1",
+        "conditions": {
+         "attribution_required": true,
+         "noncommercial": false,
+         "notice_required": null,
+         "other": [],
+         "sharealike": false
+        },
+        "documentary_status": "EVIDENCE_COMPLETE",
+        "evidence_refs": [
+         "FD-001"
+        ],
+        "historical_license_locator": null,
+        "historical_status": "VERIFIED_DOCUMENTED",
+        "identity_binding": {
+         "method": "GIT_BLOB_SHA1",
+         "strength": "EXACT_BYTES",
+         "upstream_blob_sha1": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+         "upstream_ref": "fx-upstream@r1"
+        },
+        "license_expression": "CC-BY-4.0",
+        "local_bytes": 1000,
+        "local_sha256": "8ed3f6ad685b959ead7022518e1af76cd816f8e8ec7ccdda1ed4018e8f2223f8",
+        "operational_status": "ELIGIBLE_FOR_SEPARATE_ADMISSION_REVIEW",
+        "path": "fx/alpha.glb",
+        "proposed_action": "ADD_ATTRIBUTION",
+        "rights_holder": "Changed Semantic Value",
+        "source_group_id": "FX-G1",
+        "test_fixture": true,
+        "third_party_uncertainty": [],
+        "trademark_note": false,
+        "ur_id": null
+       },
+       {
+        "asset_kind": "texture",
+        "asset_revision": null,
+        "conditions": {
+         "attribution_required": null,
+         "noncommercial": null,
+         "notice_required": null,
+         "other": [],
+         "sharealike": null
+        },
+        "documentary_status": "UNKNOWN",
+        "evidence_refs": [],
+        "historical_license_locator": null,
+        "historical_status": "UNKNOWN",
+        "identity_binding": {
+         "method": "NAME_ONLY",
+         "strength": "NONE",
+         "upstream_blob_sha1": null,
+         "upstream_ref": null
+        },
+        "license_expression": null,
+        "local_bytes": 500,
+        "local_sha256": "f44e64e75f3948e9f73f8dfa94721c4ce8cbb4f265c4790c702b2d41cfbf2753",
+        "operational_status": "BLOCKED",
+        "path": "fx/beta.png",
+        "proposed_action": "INVESTIGATE",
+        "rights_holder": null,
+        "source_group_id": "FX-G1",
+        "test_fixture": true,
+        "third_party_uncertainty": [],
+        "trademark_note": false,
+        "ur_id": "UR-FX-001"
+       },
+       {
+        "asset_kind": "script",
+        "asset_revision": null,
+        "conditions": {
+         "attribution_required": null,
+         "noncommercial": null,
+         "notice_required": null,
+         "other": [],
+         "sharealike": null
+        },
+        "documentary_status": "NOT_APPLICABLE_PROVEN",
+        "evidence_refs": [
+         "FD-002"
+        ],
+        "historical_license_locator": null,
+        "historical_status": "NOT_APPLICABLE",
+        "identity_binding": {
+         "method": "NONE",
+         "strength": "NONE",
+         "upstream_blob_sha1": null,
+         "upstream_ref": null
+        },
+        "license_expression": null,
+        "local_bytes": 200,
+        "local_sha256": "be9d587defa1f0c09ef49eb17e206983a5f8f8289e4281860bd0ee5a19592c67",
+        "operational_status": "REVIEW_REQUIRED",
+        "path": "fx/gamma.js",
+        "proposed_action": "NONE",
+        "rights_holder": null,
+        "source_group_id": "FX-G1",
+        "test_fixture": true,
+        "third_party_uncertainty": [],
+        "trademark_note": false,
+        "ur_id": null
+       },
+       {
+        "asset_kind": "model",
+        "asset_revision": "r1",
+        "conditions": {
+         "attribution_required": false,
+         "noncommercial": false,
+         "notice_required": false,
+         "other": [],
+         "sharealike": false
+        },
+        "documentary_status": "EVIDENCE_COMPLETE",
+        "evidence_refs": [
+         "FD-003"
+        ],
+        "historical_license_locator": null,
+        "historical_status": "VERIFIED_DOCUMENTED",
+        "identity_binding": {
+         "method": "GIT_BLOB_SHA1",
+         "strength": "EXACT_BYTES",
+         "upstream_blob_sha1": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+         "upstream_ref": "fx-upstream@r1"
+        },
+        "license_expression": "CC0-1.0",
+        "local_bytes": 2000,
+        "local_sha256": "4f4a9410ffcdf895c4adb880659e9b5c0dd1f23a30790684340b3eaacb045398",
+        "operational_status": "REVIEW_REQUIRED",
+        "path": "fx/delta.glb",
+        "proposed_action": "NONE",
+        "rights_holder": "Fictional Author D",
+        "source_group_id": "FX-G1",
+        "test_fixture": true,
+        "third_party_uncertainty": [],
+        "trademark_note": false,
+        "ur_id": "UR-FX-002"
+       }
+      ],
+      "schema_id": "C1A_LER_V1",
+      "semantic_hash": "fcf4f5a0b3cd609d4f24e0dfdbd76f709adfbad1dbd5dccf2d340c2e6d369aae"
+     },
+     "manifest.json": {
+      "members": [
+       {
+        "artifact_type": "C1A_LER_V1",
+        "bytes": 1,
+        "path": "license_evidence_register.json",
+        "sha256": "4d333f0b1ca88e080d0f3a5bc1326eac756dcb350b2525826dcd3c1d5a5cb1f3"
+       },
+       {
+        "artifact_type": "C1A_SDL_V1",
+        "bytes": 1,
+        "path": "source_document_ledger.json",
+        "sha256": "61105e6757885902e4fb9496c09a4930ba0fc416a3cd181f1a5fba42d54546aa"
+       },
+       {
+        "artifact_type": "C1A_DISP_V1",
+        "bytes": 1,
+        "path": "issue_disposition.json",
+        "sha256": "dd301216a8119378b5bf83c71559f058675abe0a9ab8260cd6f036067fa532a9"
+       }
+      ],
+      "schema_id": "C1A_MANIFEST_V1"
+     },
+     "source_document_ledger.json": {
+      "base_commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "documents": [
+       {
+        "applies_to": {
+         "product": "fx-product",
+         "revisions": [
+          "r1"
+         ]
+        },
+        "bytes": 100,
+        "file": "FD-001.txt",
+        "gemini_crosscheck": "MATCH",
+        "group": "FX",
+        "http_status": "200",
+        "id": "FD-001",
+        "in_pack": true,
+        "retrieval_roles": [
+         "claude-review"
+        ],
+        "retrieved_utc": "2000-01-01T00:00:00Z",
+        "scope": "ASSET_SPECIFIC",
+        "sha256": "adba7fa0ce78e1fb0dc789e2bc1f493ea3f1e9763ad43a484d920155b53f51fb",
+        "url": "https://example.invalid/FD-001"
+       },
+       {
+        "applies_to": {
+         "product": "fx-product",
+         "revisions": [
+          "r1"
+         ]
+        },
+        "bytes": 100,
+        "file": "FD-002.txt",
+        "gemini_crosscheck": "MATCH",
+        "group": "FX",
+        "http_status": "200",
+        "id": "FD-002",
+        "in_pack": true,
+        "retrieval_roles": [
+         "claude-review"
+        ],
+        "retrieved_utc": "2000-01-01T00:00:00Z",
+        "scope": "OTHER",
+        "sha256": "fcef3aad53a29f91557d4d8f70138eb3be8b5354949bf73e92a237fdcea75a56",
+        "url": "https://example.invalid/FD-002"
+       },
+       {
+        "applies_to": {
+         "product": "fx-product",
+         "revisions": [
+          "r1"
+         ]
+        },
+        "bytes": 100,
+        "file": "FD-003.txt",
+        "gemini_crosscheck": "MATCH",
+        "group": "FX",
+        "http_status": "200",
+        "id": "FD-003",
+        "in_pack": true,
+        "retrieval_roles": [
+         "claude-review"
+        ],
+        "retrieved_utc": "2000-01-01T00:00:00Z",
+        "scope": "ASSET_SPECIFIC",
+        "sha256": "bd3a65925b77f36740c797487197435d95e2cf546bfa33b647f3b7ecfeae8e6e",
+        "url": "https://example.invalid/FD-003"
+       },
+       {
+        "applies_to": {
+         "product": "fx-product",
+         "revisions": [
+          "r1"
+         ]
+        },
+        "bytes": 100,
+        "file": "FD-ROOT.txt",
+        "gemini_crosscheck": "MATCH",
+        "group": "FX",
+        "http_status": "200",
+        "id": "FD-ROOT",
+        "in_pack": true,
+        "retrieval_roles": [
+         "claude-review"
+        ],
+        "retrieved_utc": "2000-01-01T00:00:00Z",
+        "scope": "CODE_REPO",
+        "sha256": "168247faef0618d577ba15aeeebc098d5b7856aefb45651ab02311db513e3f16",
+        "url": "https://example.invalid/FD-ROOT"
+       }
+      ],
+      "generated_utc": "2000-01-01T00:00:00Z",
+      "schema_id": "C1A_SDL_V1",
+      "semantic_hash": "75389949fc2532ec63a30c0018430a12ff9680d1ae386939b80480b9c61a8740"
+     }
+    },
+    "external": {
+     "carried_verbatim": {
+      "UR-FX-003": "3895f51db86a5b6ead792fb5393e9aee1ad8ffe4f9cfe95a5135bfa834140fdc"
+     },
+     "expected_record_count": 4,
+     "files": {
+      "fx/alpha.glb": {
+       "bytes": 1000,
+       "sha256": "8ed3f6ad685b959ead7022518e1af76cd816f8e8ec7ccdda1ed4018e8f2223f8"
+      },
+      "fx/beta.png": {
+       "bytes": 500,
+       "sha256": "f44e64e75f3948e9f73f8dfa94721c4ce8cbb4f265c4790c702b2d41cfbf2753"
+      },
+      "fx/delta.glb": {
+       "bytes": 2000,
+       "sha256": "4f4a9410ffcdf895c4adb880659e9b5c0dd1f23a30790684340b3eaacb045398"
+      },
+      "fx/gamma.js": {
+       "bytes": 200,
+       "sha256": "be9d587defa1f0c09ef49eb17e206983a5f8f8289e4281860bd0ee5a19592c67"
+      }
+     },
+     "pack_ledger": {
+      "FD-001": {
+       "bytes": 100,
+       "sha256": "adba7fa0ce78e1fb0dc789e2bc1f493ea3f1e9763ad43a484d920155b53f51fb"
+      },
+      "FD-002": {
+       "bytes": 100,
+       "sha256": "fcef3aad53a29f91557d4d8f70138eb3be8b5354949bf73e92a237fdcea75a56"
+      },
+      "FD-003": {
+       "bytes": 100,
+       "sha256": "bd3a65925b77f36740c797487197435d95e2cf546bfa33b647f3b7ecfeae8e6e"
+      },
+      "FD-ROOT": {
+       "bytes": 100,
+       "sha256": "168247faef0618d577ba15aeeebc098d5b7856aefb45651ab02311db513e3f16"
+      }
+     },
+     "required_ur_ids": [
+      "UR-FX-001",
+      "UR-FX-002",
+      "UR-FX-003"
+     ]
+    }
+   },
+   "note": "",
+   "primary": "C1-09/D2_SEMANTIC_HASH"
+  },
+  "NC-C1-20c_POSITIVE_CONTROL": {
+   "bundle": {
+    "archive_members": [
+     "license_evidence_register.json",
+     "source_document_ledger.json",
+     "issue_disposition.json",
+     "manifest.json"
+    ],
+    "artifacts": {
+     "issue_disposition.json": {
+      "base_commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "dispositions": [
+       {
+        "decision_ref": null,
+        "disposition": "OPEN_MISSING",
+        "evidence_refs": [],
+        "path": "fx/beta.png",
+        "remediation_ref": null,
+        "report_only": false,
+        "ur_id": "UR-FX-001",
+        "verbatim_sha256": null
+       },
+       {
+        "decision_ref": "DEC-FX-1",
+        "disposition": "RESOLVED_BY_RECORDED_DECISION",
+        "evidence_refs": [
+         "FD-003"
+        ],
+        "path": "fx/delta.glb",
+        "remediation_ref": null,
+        "report_only": false,
+        "ur_id": "UR-FX-002",
+        "verbatim_sha256": null
+       },
+       {
+        "decision_ref": null,
+        "disposition": "CARRIED_REPORT_ONLY",
+        "evidence_refs": [],
+        "path": null,
+        "remediation_ref": null,
+        "report_only": true,
+        "ur_id": "UR-FX-003",
+        "verbatim_sha256": "3895f51db86a5b6ead792fb5393e9aee1ad8ffe4f9cfe95a5135bfa834140fdc"
+       }
+      ],
+      "generated_utc": "2000-01-01T00:00:00Z",
+      "schema_id": "C1A_DISP_V1",
+      "semantic_hash": "e6070ea271059c1037c1e14c33572cc0d830f7df7fead7725fb6c1a1ce145ed7",
+      "totals": {
+       "by_disposition": {
+        "CARRIED_REPORT_ONLY": 1,
+        "OPEN_MISSING": 1,
+        "RESOLVED_BY_RECORDED_DECISION": 1
+       },
+       "total": 3
+      }
+     },
+     "license_evidence_register.json": {
+      "base_commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "generated_utc": "2000-01-01T00:00:00Z",
+      "records": [
+       {
+        "asset_kind": "model",
+        "asset_revision": "r1",
+        "conditions": {
+         "attribution_required": false,
+         "noncommercial": false,
+         "notice_required": false,
+         "other": [],
+         "sharealike": false
+        },
+        "documentary_status": "EVIDENCE_COMPLETE",
+        "evidence_refs": [
+         "FD-003"
+        ],
+        "historical_license_locator": null,
+        "historical_status": "VERIFIED_DOCUMENTED",
+        "identity_binding": {
+         "method": "GIT_BLOB_SHA1",
+         "strength": "EXACT_BYTES",
+         "upstream_blob_sha1": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+         "upstream_ref": "fx-upstream@r1"
+        },
+        "license_expression": "CC0-1.0",
+        "local_bytes": 2000,
+        "local_sha256": "4f4a9410ffcdf895c4adb880659e9b5c0dd1f23a30790684340b3eaacb045398",
+        "operational_status": "REVIEW_REQUIRED",
+        "path": "fx/delta.glb",
+        "proposed_action": "NONE",
+        "rights_holder": "Fictional Author D",
+        "source_group_id": "FX-G1",
+        "test_fixture": true,
+        "third_party_uncertainty": [],
+        "trademark_note": false,
+        "ur_id": "UR-FX-002"
+       },
+       {
+        "asset_kind": "texture",
+        "asset_revision": null,
+        "conditions": {
+         "attribution_required": null,
+         "noncommercial": null,
+         "notice_required": null,
+         "other": [],
+         "sharealike": null
+        },
+        "documentary_status": "UNKNOWN",
+        "evidence_refs": [],
+        "historical_license_locator": null,
+        "historical_status": "UNKNOWN",
+        "identity_binding": {
+         "method": "NAME_ONLY",
+         "strength": "NONE",
+         "upstream_blob_sha1": null,
+         "upstream_ref": null
+        },
+        "license_expression": null,
+        "local_bytes": 500,
+        "local_sha256": "f44e64e75f3948e9f73f8dfa94721c4ce8cbb4f265c4790c702b2d41cfbf2753",
+        "operational_status": "BLOCKED",
+        "path": "fx/beta.png",
+        "proposed_action": "INVESTIGATE",
+        "rights_holder": null,
+        "source_group_id": "FX-G1",
+        "test_fixture": true,
+        "third_party_uncertainty": [],
+        "trademark_note": false,
+        "ur_id": "UR-FX-001"
+       },
+       {
+        "asset_kind": "model",
+        "asset_revision": "r1",
+        "conditions": {
+         "attribution_required": true,
+         "noncommercial": false,
+         "notice_required": null,
+         "other": [],
+         "sharealike": false
+        },
+        "documentary_status": "EVIDENCE_COMPLETE",
+        "evidence_refs": [
+         "FD-001"
+        ],
+        "historical_license_locator": null,
+        "historical_status": "VERIFIED_DOCUMENTED",
+        "identity_binding": {
+         "method": "GIT_BLOB_SHA1",
+         "strength": "EXACT_BYTES",
+         "upstream_blob_sha1": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+         "upstream_ref": "fx-upstream@r1"
+        },
+        "license_expression": "CC-BY-4.0",
+        "local_bytes": 1000,
+        "local_sha256": "8ed3f6ad685b959ead7022518e1af76cd816f8e8ec7ccdda1ed4018e8f2223f8",
+        "operational_status": "ELIGIBLE_FOR_SEPARATE_ADMISSION_REVIEW",
+        "path": "fx/alpha.glb",
+        "proposed_action": "ADD_ATTRIBUTION",
+        "rights_holder": "Fictional Author A",
+        "source_group_id": "FX-G1",
+        "test_fixture": true,
+        "third_party_uncertainty": [],
+        "trademark_note": false,
+        "ur_id": null
+       },
+       {
+        "asset_kind": "script",
+        "asset_revision": null,
+        "conditions": {
+         "attribution_required": null,
+         "noncommercial": null,
+         "notice_required": null,
+         "other": [],
+         "sharealike": null
+        },
+        "documentary_status": "NOT_APPLICABLE_PROVEN",
+        "evidence_refs": [
+         "FD-002"
+        ],
+        "historical_license_locator": null,
+        "historical_status": "NOT_APPLICABLE",
+        "identity_binding": {
+         "method": "NONE",
+         "strength": "NONE",
+         "upstream_blob_sha1": null,
+         "upstream_ref": null
+        },
+        "license_expression": null,
+        "local_bytes": 200,
+        "local_sha256": "be9d587defa1f0c09ef49eb17e206983a5f8f8289e4281860bd0ee5a19592c67",
+        "operational_status": "REVIEW_REQUIRED",
+        "path": "fx/gamma.js",
+        "proposed_action": "NONE",
+        "rights_holder": null,
+        "source_group_id": "FX-G1",
+        "test_fixture": true,
+        "third_party_uncertainty": [],
+        "trademark_note": false,
+        "ur_id": null
+       }
+      ],
+      "schema_id": "C1A_LER_V1",
+      "semantic_hash": "fcf4f5a0b3cd609d4f24e0dfdbd76f709adfbad1dbd5dccf2d340c2e6d369aae"
+     },
+     "manifest.json": {
+      "members": [
+       {
+        "artifact_type": "C1A_LER_V1",
+        "bytes": 1,
+        "path": "license_evidence_register.json",
+        "sha256": "4d333f0b1ca88e080d0f3a5bc1326eac756dcb350b2525826dcd3c1d5a5cb1f3"
+       },
+       {
+        "artifact_type": "C1A_SDL_V1",
+        "bytes": 1,
+        "path": "source_document_ledger.json",
+        "sha256": "61105e6757885902e4fb9496c09a4930ba0fc416a3cd181f1a5fba42d54546aa"
+       },
+       {
+        "artifact_type": "C1A_DISP_V1",
+        "bytes": 1,
+        "path": "issue_disposition.json",
+        "sha256": "dd301216a8119378b5bf83c71559f058675abe0a9ab8260cd6f036067fa532a9"
+       }
+      ],
+      "schema_id": "C1A_MANIFEST_V1"
+     },
+     "source_document_ledger.json": {
+      "base_commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "documents": [
+       {
+        "applies_to": {
+         "product": "fx-product",
+         "revisions": [
+          "r1"
+         ]
+        },
+        "bytes": 100,
+        "file": "FD-ROOT.txt",
+        "gemini_crosscheck": "MATCH",
+        "group": "FX",
+        "http_status": "200",
+        "id": "FD-ROOT",
+        "in_pack": true,
+        "retrieval_roles": [
+         "claude-review"
+        ],
+        "retrieved_utc": "2000-01-01T00:00:00Z",
+        "scope": "CODE_REPO",
+        "sha256": "168247faef0618d577ba15aeeebc098d5b7856aefb45651ab02311db513e3f16",
+        "url": "https://example.invalid/FD-ROOT"
+       },
+       {
+        "applies_to": {
+         "product": "fx-product",
+         "revisions": [
+          "r1"
+         ]
+        },
+        "bytes": 100,
+        "file": "FD-003.txt",
+        "gemini_crosscheck": "MATCH",
+        "group": "FX",
+        "http_status": "200",
+        "id": "FD-003",
+        "in_pack": true,
+        "retrieval_roles": [
+         "claude-review"
+        ],
+        "retrieved_utc": "2000-01-01T00:00:00Z",
+        "scope": "ASSET_SPECIFIC",
+        "sha256": "bd3a65925b77f36740c797487197435d95e2cf546bfa33b647f3b7ecfeae8e6e",
+        "url": "https://example.invalid/FD-003"
+       },
+       {
+        "applies_to": {
+         "product": "fx-product",
+         "revisions": [
+          "r1"
+         ]
+        },
+        "bytes": 100,
+        "file": "FD-002.txt",
+        "gemini_crosscheck": "MATCH",
+        "group": "FX",
+        "http_status": "200",
+        "id": "FD-002",
+        "in_pack": true,
+        "retrieval_roles": [
+         "claude-review"
+        ],
+        "retrieved_utc": "2000-01-01T00:00:00Z",
+        "scope": "OTHER",
+        "sha256": "fcef3aad53a29f91557d4d8f70138eb3be8b5354949bf73e92a237fdcea75a56",
+        "url": "https://example.invalid/FD-002"
+       },
+       {
+        "applies_to": {
+         "product": "fx-product",
+         "revisions": [
+          "r1"
+         ]
+        },
+        "bytes": 100,
+        "file": "FD-001.txt",
+        "gemini_crosscheck": "MATCH",
+        "group": "FX",
+        "http_status": "200",
+        "id": "FD-001",
+        "in_pack": true,
+        "retrieval_roles": [
+         "claude-review"
+        ],
+        "retrieved_utc": "2000-01-01T00:00:00Z",
+        "scope": "ASSET_SPECIFIC",
+        "sha256": "adba7fa0ce78e1fb0dc789e2bc1f493ea3f1e9763ad43a484d920155b53f51fb",
+        "url": "https://example.invalid/FD-001"
+       }
+      ],
+      "generated_utc": "2000-01-01T00:00:00Z",
+      "schema_id": "C1A_SDL_V1",
+      "semantic_hash": "75389949fc2532ec63a30c0018430a12ff9680d1ae386939b80480b9c61a8740"
+     }
+    },
+    "external": {
+     "carried_verbatim": {
+      "UR-FX-003": "3895f51db86a5b6ead792fb5393e9aee1ad8ffe4f9cfe95a5135bfa834140fdc"
+     },
+     "expected_record_count": 4,
+     "files": {
+      "fx/alpha.glb": {
+       "bytes": 1000,
+       "sha256": "8ed3f6ad685b959ead7022518e1af76cd816f8e8ec7ccdda1ed4018e8f2223f8"
+      },
+      "fx/beta.png": {
+       "bytes": 500,
+       "sha256": "f44e64e75f3948e9f73f8dfa94721c4ce8cbb4f265c4790c702b2d41cfbf2753"
+      },
+      "fx/delta.glb": {
+       "bytes": 2000,
+       "sha256": "4f4a9410ffcdf895c4adb880659e9b5c0dd1f23a30790684340b3eaacb045398"
+      },
+      "fx/gamma.js": {
+       "bytes": 200,
+       "sha256": "be9d587defa1f0c09ef49eb17e206983a5f8f8289e4281860bd0ee5a19592c67"
+      }
+     },
+     "pack_ledger": {
+      "FD-001": {
+       "bytes": 100,
+       "sha256": "adba7fa0ce78e1fb0dc789e2bc1f493ea3f1e9763ad43a484d920155b53f51fb"
+      },
+      "FD-002": {
+       "bytes": 100,
+       "sha256": "fcef3aad53a29f91557d4d8f70138eb3be8b5354949bf73e92a237fdcea75a56"
+      },
+      "FD-003": {
+       "bytes": 100,
+       "sha256": "bd3a65925b77f36740c797487197435d95e2cf546bfa33b647f3b7ecfeae8e6e"
+      },
+      "FD-ROOT": {
+       "bytes": 100,
+       "sha256": "168247faef0618d577ba15aeeebc098d5b7856aefb45651ab02311db513e3f16"
+      }
+     },
+     "required_ur_ids": [
+      "UR-FX-001",
+      "UR-FX-002",
+      "UR-FX-003"
+     ]
+    }
+   },
+   "note": "shuffled order, correct unchanged semantic hash: must PASS",
+   "primary": null
+  },
+  "NC-C1-23": {
+   "bundle": {
+    "archive_members": [
+     "license_evidence_register.json",
+     "source_document_ledger.json",
+     "issue_disposition.json",
+     "manifest.json"
+    ],
+    "artifacts": {
+     "issue_disposition.json": {
+      "base_commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "dispositions": [
+       {
+        "decision_ref": null,
+        "disposition": "OPEN_MISSING",
+        "evidence_refs": [],
+        "path": "fx/beta.png",
+        "remediation_ref": null,
+        "report_only": false,
+        "ur_id": "UR-FX-001",
+        "verbatim_sha256": null
+       },
+       {
+        "decision_ref": "DEC-FX-1",
+        "disposition": "RESOLVED_BY_RECORDED_DECISION",
+        "evidence_refs": [],
+        "path": "fx/delta.glb",
+        "remediation_ref": null,
+        "report_only": false,
+        "ur_id": "UR-FX-002",
+        "verbatim_sha256": null
+       },
+       {
+        "decision_ref": null,
+        "disposition": "CARRIED_REPORT_ONLY",
+        "evidence_refs": [],
+        "path": null,
+        "remediation_ref": null,
+        "report_only": true,
+        "ur_id": "UR-FX-003",
+        "verbatim_sha256": "3895f51db86a5b6ead792fb5393e9aee1ad8ffe4f9cfe95a5135bfa834140fdc"
+       }
+      ],
+      "generated_utc": "2000-01-01T00:00:00Z",
+      "schema_id": "C1A_DISP_V1",
+      "semantic_hash": "637bfc72b62d0e4ab44d0b1c0516eae7a50408f0f863ea2eed9d9ba6a38a4dc9",
+      "totals": {
+       "by_disposition": {
+        "CARRIED_REPORT_ONLY": 1,
+        "OPEN_MISSING": 1,
+        "RESOLVED_BY_RECORDED_DECISION": 1
+       },
+       "total": 3
+      }
+     },
+     "license_evidence_register.json": {
+      "base_commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "generated_utc": "2000-01-01T00:00:00Z",
+      "records": [
+       {
+        "asset_kind": "model",
+        "asset_revision": "r1",
+        "conditions": {
+         "attribution_required": true,
+         "noncommercial": false,
+         "notice_required": null,
+         "other": [],
+         "sharealike": false
+        },
+        "documentary_status": "EVIDENCE_COMPLETE",
+        "evidence_refs": [
+         "FD-001"
+        ],
+        "historical_license_locator": null,
+        "historical_status": "VERIFIED_DOCUMENTED",
+        "identity_binding": {
+         "method": "GIT_BLOB_SHA1",
+         "strength": "EXACT_BYTES",
+         "upstream_blob_sha1": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+         "upstream_ref": "fx-upstream@r1"
+        },
+        "license_expression": "CC-BY-4.0",
+        "local_bytes": 1000,
+        "local_sha256": "8ed3f6ad685b959ead7022518e1af76cd816f8e8ec7ccdda1ed4018e8f2223f8",
+        "operational_status": "ELIGIBLE_FOR_SEPARATE_ADMISSION_REVIEW",
+        "path": "fx/alpha.glb",
+        "proposed_action": "ADD_ATTRIBUTION",
+        "rights_holder": "Fictional Author A",
+        "source_group_id": "FX-G1",
+        "test_fixture": true,
+        "third_party_uncertainty": [],
+        "trademark_note": false,
+        "ur_id": null
+       },
+       {
+        "asset_kind": "texture",
+        "asset_revision": null,
+        "conditions": {
+         "attribution_required": null,
+         "noncommercial": null,
+         "notice_required": null,
+         "other": [],
+         "sharealike": null
+        },
+        "documentary_status": "UNKNOWN",
+        "evidence_refs": [],
+        "historical_license_locator": null,
+        "historical_status": "UNKNOWN",
+        "identity_binding": {
+         "method": "NAME_ONLY",
+         "strength": "NONE",
+         "upstream_blob_sha1": null,
+         "upstream_ref": null
+        },
+        "license_expression": null,
+        "local_bytes": 500,
+        "local_sha256": "f44e64e75f3948e9f73f8dfa94721c4ce8cbb4f265c4790c702b2d41cfbf2753",
+        "operational_status": "BLOCKED",
+        "path": "fx/beta.png",
+        "proposed_action": "INVESTIGATE",
+        "rights_holder": null,
+        "source_group_id": "FX-G1",
+        "test_fixture": true,
+        "third_party_uncertainty": [],
+        "trademark_note": false,
+        "ur_id": "UR-FX-001"
+       },
+       {
+        "asset_kind": "script",
+        "asset_revision": null,
+        "conditions": {
+         "attribution_required": null,
+         "noncommercial": null,
+         "notice_required": null,
+         "other": [],
+         "sharealike": null
+        },
+        "documentary_status": "NOT_APPLICABLE_PROVEN",
+        "evidence_refs": [
+         "FD-002"
+        ],
+        "historical_license_locator": null,
+        "historical_status": "NOT_APPLICABLE",
+        "identity_binding": {
+         "method": "NONE",
+         "strength": "NONE",
+         "upstream_blob_sha1": null,
+         "upstream_ref": null
+        },
+        "license_expression": null,
+        "local_bytes": 200,
+        "local_sha256": "be9d587defa1f0c09ef49eb17e206983a5f8f8289e4281860bd0ee5a19592c67",
+        "operational_status": "REVIEW_REQUIRED",
+        "path": "fx/gamma.js",
+        "proposed_action": "NONE",
+        "rights_holder": null,
+        "source_group_id": "FX-G1",
+        "test_fixture": true,
+        "third_party_uncertainty": [],
+        "trademark_note": false,
+        "ur_id": null
+       },
+       {
+        "asset_kind": "model",
+        "asset_revision": "r1",
+        "conditions": {
+         "attribution_required": false,
+         "noncommercial": false,
+         "notice_required": false,
+         "other": [],
+         "sharealike": false
+        },
+        "documentary_status": "EVIDENCE_COMPLETE",
+        "evidence_refs": [
+         "FD-003"
+        ],
+        "historical_license_locator": null,
+        "historical_status": "VERIFIED_DOCUMENTED",
+        "identity_binding": {
+         "method": "GIT_BLOB_SHA1",
+         "strength": "EXACT_BYTES",
+         "upstream_blob_sha1": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+         "upstream_ref": "fx-upstream@r1"
+        },
+        "license_expression": "CC0-1.0",
+        "local_bytes": 2000,
+        "local_sha256": "4f4a9410ffcdf895c4adb880659e9b5c0dd1f23a30790684340b3eaacb045398",
+        "operational_status": "REVIEW_REQUIRED",
+        "path": "fx/delta.glb",
+        "proposed_action": "NONE",
+        "rights_holder": "Fictional Author D",
+        "source_group_id": "FX-G1",
+        "test_fixture": true,
+        "third_party_uncertainty": [],
+        "trademark_note": false,
+        "ur_id": "UR-FX-002"
+       }
+      ],
+      "schema_id": "C1A_LER_V1",
+      "semantic_hash": "fcf4f5a0b3cd609d4f24e0dfdbd76f709adfbad1dbd5dccf2d340c2e6d369aae"
+     },
+     "manifest.json": {
+      "members": [
+       {
+        "artifact_type": "C1A_LER_V1",
+        "bytes": 1,
+        "path": "license_evidence_register.json",
+        "sha256": "4d333f0b1ca88e080d0f3a5bc1326eac756dcb350b2525826dcd3c1d5a5cb1f3"
+       },
+       {
+        "artifact_type": "C1A_SDL_V1",
+        "bytes": 1,
+        "path": "source_document_ledger.json",
+        "sha256": "61105e6757885902e4fb9496c09a4930ba0fc416a3cd181f1a5fba42d54546aa"
+       },
+       {
+        "artifact_type": "C1A_DISP_V1",
+        "bytes": 1,
+        "path": "issue_disposition.json",
+        "sha256": "dd301216a8119378b5bf83c71559f058675abe0a9ab8260cd6f036067fa532a9"
+       }
+      ],
+      "schema_id": "C1A_MANIFEST_V1"
+     },
+     "source_document_ledger.json": {
+      "base_commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "documents": [
+       {
+        "applies_to": {
+         "product": "fx-product",
+         "revisions": [
+          "r1"
+         ]
+        },
+        "bytes": 100,
+        "file": "FD-001.txt",
+        "gemini_crosscheck": "MATCH",
+        "group": "FX",
+        "http_status": "200",
+        "id": "FD-001",
+        "in_pack": true,
+        "retrieval_roles": [
+         "claude-review"
+        ],
+        "retrieved_utc": "2000-01-01T00:00:00Z",
+        "scope": "ASSET_SPECIFIC",
+        "sha256": "adba7fa0ce78e1fb0dc789e2bc1f493ea3f1e9763ad43a484d920155b53f51fb",
+        "url": "https://example.invalid/FD-001"
+       },
+       {
+        "applies_to": {
+         "product": "fx-product",
+         "revisions": [
+          "r1"
+         ]
+        },
+        "bytes": 100,
+        "file": "FD-002.txt",
+        "gemini_crosscheck": "MATCH",
+        "group": "FX",
+        "http_status": "200",
+        "id": "FD-002",
+        "in_pack": true,
+        "retrieval_roles": [
+         "claude-review"
+        ],
+        "retrieved_utc": "2000-01-01T00:00:00Z",
+        "scope": "OTHER",
+        "sha256": "fcef3aad53a29f91557d4d8f70138eb3be8b5354949bf73e92a237fdcea75a56",
+        "url": "https://example.invalid/FD-002"
+       },
+       {
+        "applies_to": {
+         "product": "fx-product",
+         "revisions": [
+          "r1"
+         ]
+        },
+        "bytes": 100,
+        "file": "FD-003.txt",
+        "gemini_crosscheck": "MATCH",
+        "group": "FX",
+        "http_status": "200",
+        "id": "FD-003",
+        "in_pack": true,
+        "retrieval_roles": [
+         "claude-review"
+        ],
+        "retrieved_utc": "2000-01-01T00:00:00Z",
+        "scope": "ASSET_SPECIFIC",
+        "sha256": "bd3a65925b77f36740c797487197435d95e2cf546bfa33b647f3b7ecfeae8e6e",
+        "url": "https://example.invalid/FD-003"
+       },
+       {
+        "applies_to": {
+         "product": "fx-product",
+         "revisions": [
+          "r1"
+         ]
+        },
+        "bytes": 100,
+        "file": "FD-ROOT.txt",
+        "gemini_crosscheck": "MATCH",
+        "group": "FX",
+        "http_status": "200",
+        "id": "FD-ROOT",
+        "in_pack": true,
+        "retrieval_roles": [
+         "claude-review"
+        ],
+        "retrieved_utc": "2000-01-01T00:00:00Z",
+        "scope": "CODE_REPO",
+        "sha256": "168247faef0618d577ba15aeeebc098d5b7856aefb45651ab02311db513e3f16",
+        "url": "https://example.invalid/FD-ROOT"
+       }
+      ],
+      "generated_utc": "2000-01-01T00:00:00Z",
+      "schema_id": "C1A_SDL_V1",
+      "semantic_hash": "75389949fc2532ec63a30c0018430a12ff9680d1ae386939b80480b9c61a8740"
+     }
+    },
+    "external": {
+     "carried_verbatim": {
+      "UR-FX-003": "3895f51db86a5b6ead792fb5393e9aee1ad8ffe4f9cfe95a5135bfa834140fdc"
+     },
+     "expected_record_count": 4,
+     "files": {
+      "fx/alpha.glb": {
+       "bytes": 1000,
+       "sha256": "8ed3f6ad685b959ead7022518e1af76cd816f8e8ec7ccdda1ed4018e8f2223f8"
+      },
+      "fx/beta.png": {
+       "bytes": 500,
+       "sha256": "f44e64e75f3948e9f73f8dfa94721c4ce8cbb4f265c4790c702b2d41cfbf2753"
+      },
+      "fx/delta.glb": {
+       "bytes": 2000,
+       "sha256": "4f4a9410ffcdf895c4adb880659e9b5c0dd1f23a30790684340b3eaacb045398"
+      },
+      "fx/gamma.js": {
+       "bytes": 200,
+       "sha256": "be9d587defa1f0c09ef49eb17e206983a5f8f8289e4281860bd0ee5a19592c67"
+      }
+     },
+     "pack_ledger": {
+      "FD-001": {
+       "bytes": 100,
+       "sha256": "adba7fa0ce78e1fb0dc789e2bc1f493ea3f1e9763ad43a484d920155b53f51fb"
+      },
+      "FD-002": {
+       "bytes": 100,
+       "sha256": "fcef3aad53a29f91557d4d8f70138eb3be8b5354949bf73e92a237fdcea75a56"
+      },
+      "FD-003": {
+       "bytes": 100,
+       "sha256": "bd3a65925b77f36740c797487197435d95e2cf546bfa33b647f3b7ecfeae8e6e"
+      },
+      "FD-ROOT": {
+       "bytes": 100,
+       "sha256": "168247faef0618d577ba15aeeebc098d5b7856aefb45651ab02311db513e3f16"
+      }
+     },
+     "required_ur_ids": [
+      "UR-FX-001",
+      "UR-FX-002",
+      "UR-FX-003"
+     ]
+    }
+   },
+   "note": "",
+   "primary": "C1-02/L6_DECISION_WITHOUT_EVIDENCE"
+  }
+ },
+ "note": "All TEST_FIXTURE, fictional assets and URLs; never real decisions. Primary assertion must be reported; listed secondaries may also fire.",
+ "valid": {
+  "archive_members": [
+   "license_evidence_register.json",
+   "source_document_ledger.json",
+   "issue_disposition.json",
+   "manifest.json"
+  ],
+  "artifacts": {
+   "issue_disposition.json": {
+    "base_commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "dispositions": [
+     {
+      "decision_ref": null,
+      "disposition": "OPEN_MISSING",
+      "evidence_refs": [],
+      "path": "fx/beta.png",
+      "remediation_ref": null,
+      "report_only": false,
+      "ur_id": "UR-FX-001",
+      "verbatim_sha256": null
+     },
+     {
+      "decision_ref": "DEC-FX-1",
+      "disposition": "RESOLVED_BY_RECORDED_DECISION",
+      "evidence_refs": [
+       "FD-003"
+      ],
+      "path": "fx/delta.glb",
+      "remediation_ref": null,
+      "report_only": false,
+      "ur_id": "UR-FX-002",
+      "verbatim_sha256": null
+     },
+     {
+      "decision_ref": null,
+      "disposition": "CARRIED_REPORT_ONLY",
+      "evidence_refs": [],
+      "path": null,
+      "remediation_ref": null,
+      "report_only": true,
+      "ur_id": "UR-FX-003",
+      "verbatim_sha256": "3895f51db86a5b6ead792fb5393e9aee1ad8ffe4f9cfe95a5135bfa834140fdc"
+     }
+    ],
+    "generated_utc": "2000-01-01T00:00:00Z",
+    "schema_id": "C1A_DISP_V1",
+    "semantic_hash": "e6070ea271059c1037c1e14c33572cc0d830f7df7fead7725fb6c1a1ce145ed7",
+    "totals": {
+     "by_disposition": {
+      "CARRIED_REPORT_ONLY": 1,
+      "OPEN_MISSING": 1,
+      "RESOLVED_BY_RECORDED_DECISION": 1
+     },
+     "total": 3
+    }
+   },
+   "license_evidence_register.json": {
+    "base_commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "generated_utc": "2000-01-01T00:00:00Z",
+    "records": [
+     {
+      "asset_kind": "model",
+      "asset_revision": "r1",
+      "conditions": {
+       "attribution_required": true,
+       "noncommercial": false,
+       "notice_required": null,
+       "other": [],
+       "sharealike": false
+      },
+      "documentary_status": "EVIDENCE_COMPLETE",
+      "evidence_refs": [
+       "FD-001"
+      ],
+      "historical_license_locator": null,
+      "historical_status": "VERIFIED_DOCUMENTED",
+      "identity_binding": {
+       "method": "GIT_BLOB_SHA1",
+       "strength": "EXACT_BYTES",
+       "upstream_blob_sha1": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+       "upstream_ref": "fx-upstream@r1"
+      },
+      "license_expression": "CC-BY-4.0",
+      "local_bytes": 1000,
+      "local_sha256": "8ed3f6ad685b959ead7022518e1af76cd816f8e8ec7ccdda1ed4018e8f2223f8",
+      "operational_status": "ELIGIBLE_FOR_SEPARATE_ADMISSION_REVIEW",
+      "path": "fx/alpha.glb",
+      "proposed_action": "ADD_ATTRIBUTION",
+      "rights_holder": "Fictional Author A",
+      "source_group_id": "FX-G1",
+      "test_fixture": true,
+      "third_party_uncertainty": [],
+      "trademark_note": false,
+      "ur_id": null
+     },
+     {
+      "asset_kind": "texture",
+      "asset_revision": null,
+      "conditions": {
+       "attribution_required": null,
+       "noncommercial": null,
+       "notice_required": null,
+       "other": [],
+       "sharealike": null
+      },
+      "documentary_status": "UNKNOWN",
+      "evidence_refs": [],
+      "historical_license_locator": null,
+      "historical_status": "UNKNOWN",
+      "identity_binding": {
+       "method": "NAME_ONLY",
+       "strength": "NONE",
+       "upstream_blob_sha1": null,
+       "upstream_ref": null
+      },
+      "license_expression": null,
+      "local_bytes": 500,
+      "local_sha256": "f44e64e75f3948e9f73f8dfa94721c4ce8cbb4f265c4790c702b2d41cfbf2753",
+      "operational_status": "BLOCKED",
+      "path": "fx/beta.png",
+      "proposed_action": "INVESTIGATE",
+      "rights_holder": null,
+      "source_group_id": "FX-G1",
+      "test_fixture": true,
+      "third_party_uncertainty": [],
+      "trademark_note": false,
+      "ur_id": "UR-FX-001"
+     },
+     {
+      "asset_kind": "script",
+      "asset_revision": null,
+      "conditions": {
+       "attribution_required": null,
+       "noncommercial": null,
+       "notice_required": null,
+       "other": [],
+       "sharealike": null
+      },
+      "documentary_status": "NOT_APPLICABLE_PROVEN",
+      "evidence_refs": [
+       "FD-002"
+      ],
+      "historical_license_locator": null,
+      "historical_status": "NOT_APPLICABLE",
+      "identity_binding": {
+       "method": "NONE",
+       "strength": "NONE",
+       "upstream_blob_sha1": null,
+       "upstream_ref": null
+      },
+      "license_expression": null,
+      "local_bytes": 200,
+      "local_sha256": "be9d587defa1f0c09ef49eb17e206983a5f8f8289e4281860bd0ee5a19592c67",
+      "operational_status": "REVIEW_REQUIRED",
+      "path": "fx/gamma.js",
+      "proposed_action": "NONE",
+      "rights_holder": null,
+      "source_group_id": "FX-G1",
+      "test_fixture": true,
+      "third_party_uncertainty": [],
+      "trademark_note": false,
+      "ur_id": null
+     },
+     {
+      "asset_kind": "model",
+      "asset_revision": "r1",
+      "conditions": {
+       "attribution_required": false,
+       "noncommercial": false,
+       "notice_required": false,
+       "other": [],
+       "sharealike": false
+      },
+      "documentary_status": "EVIDENCE_COMPLETE",
+      "evidence_refs": [
+       "FD-003"
+      ],
+      "historical_license_locator": null,
+      "historical_status": "VERIFIED_DOCUMENTED",
+      "identity_binding": {
+       "method": "GIT_BLOB_SHA1",
+       "strength": "EXACT_BYTES",
+       "upstream_blob_sha1": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+       "upstream_ref": "fx-upstream@r1"
+      },
+      "license_expression": "CC0-1.0",
+      "local_bytes": 2000,
+      "local_sha256": "4f4a9410ffcdf895c4adb880659e9b5c0dd1f23a30790684340b3eaacb045398",
+      "operational_status": "REVIEW_REQUIRED",
+      "path": "fx/delta.glb",
+      "proposed_action": "NONE",
+      "rights_holder": "Fictional Author D",
+      "source_group_id": "FX-G1",
+      "test_fixture": true,
+      "third_party_uncertainty": [],
+      "trademark_note": false,
+      "ur_id": "UR-FX-002"
+     }
+    ],
+    "schema_id": "C1A_LER_V1",
+    "semantic_hash": "fcf4f5a0b3cd609d4f24e0dfdbd76f709adfbad1dbd5dccf2d340c2e6d369aae"
+   },
+   "manifest.json": {
+    "members": [
+     {
+      "artifact_type": "C1A_LER_V1",
+      "bytes": 1,
+      "path": "license_evidence_register.json",
+      "sha256": "4d333f0b1ca88e080d0f3a5bc1326eac756dcb350b2525826dcd3c1d5a5cb1f3"
+     },
+     {
+      "artifact_type": "C1A_SDL_V1",
+      "bytes": 1,
+      "path": "source_document_ledger.json",
+      "sha256": "61105e6757885902e4fb9496c09a4930ba0fc416a3cd181f1a5fba42d54546aa"
+     },
+     {
+      "artifact_type": "C1A_DISP_V1",
+      "bytes": 1,
+      "path": "issue_disposition.json",
+      "sha256": "dd301216a8119378b5bf83c71559f058675abe0a9ab8260cd6f036067fa532a9"
+     }
+    ],
+    "schema_id": "C1A_MANIFEST_V1"
+   },
+   "source_document_ledger.json": {
+    "base_commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "documents": [
+     {
+      "applies_to": {
+       "product": "fx-product",
+       "revisions": [
+        "r1"
+       ]
+      },
+      "bytes": 100,
+      "file": "FD-001.txt",
+      "gemini_crosscheck": "MATCH",
+      "group": "FX",
+      "http_status": "200",
+      "id": "FD-001",
+      "in_pack": true,
+      "retrieval_roles": [
+       "claude-review"
+      ],
+      "retrieved_utc": "2000-01-01T00:00:00Z",
+      "scope": "ASSET_SPECIFIC",
+      "sha256": "adba7fa0ce78e1fb0dc789e2bc1f493ea3f1e9763ad43a484d920155b53f51fb",
+      "url": "https://example.invalid/FD-001"
+     },
+     {
+      "applies_to": {
+       "product": "fx-product",
+       "revisions": [
+        "r1"
+       ]
+      },
+      "bytes": 100,
+      "file": "FD-002.txt",
+      "gemini_crosscheck": "MATCH",
+      "group": "FX",
+      "http_status": "200",
+      "id": "FD-002",
+      "in_pack": true,
+      "retrieval_roles": [
+       "claude-review"
+      ],
+      "retrieved_utc": "2000-01-01T00:00:00Z",
+      "scope": "OTHER",
+      "sha256": "fcef3aad53a29f91557d4d8f70138eb3be8b5354949bf73e92a237fdcea75a56",
+      "url": "https://example.invalid/FD-002"
+     },
+     {
+      "applies_to": {
+       "product": "fx-product",
+       "revisions": [
+        "r1"
+       ]
+      },
+      "bytes": 100,
+      "file": "FD-003.txt",
+      "gemini_crosscheck": "MATCH",
+      "group": "FX",
+      "http_status": "200",
+      "id": "FD-003",
+      "in_pack": true,
+      "retrieval_roles": [
+       "claude-review"
+      ],
+      "retrieved_utc": "2000-01-01T00:00:00Z",
+      "scope": "ASSET_SPECIFIC",
+      "sha256": "bd3a65925b77f36740c797487197435d95e2cf546bfa33b647f3b7ecfeae8e6e",
+      "url": "https://example.invalid/FD-003"
+     },
+     {
+      "applies_to": {
+       "product": "fx-product",
+       "revisions": [
+        "r1"
+       ]
+      },
+      "bytes": 100,
+      "file": "FD-ROOT.txt",
+      "gemini_crosscheck": "MATCH",
+      "group": "FX",
+      "http_status": "200",
+      "id": "FD-ROOT",
+      "in_pack": true,
+      "retrieval_roles": [
+       "claude-review"
+      ],
+      "retrieved_utc": "2000-01-01T00:00:00Z",
+      "scope": "CODE_REPO",
+      "sha256": "168247faef0618d577ba15aeeebc098d5b7856aefb45651ab02311db513e3f16",
+      "url": "https://example.invalid/FD-ROOT"
+     }
+    ],
+    "generated_utc": "2000-01-01T00:00:00Z",
+    "schema_id": "C1A_SDL_V1",
+    "semantic_hash": "75389949fc2532ec63a30c0018430a12ff9680d1ae386939b80480b9c61a8740"
+   }
+  },
+  "external": {
+   "carried_verbatim": {
+    "UR-FX-003": "3895f51db86a5b6ead792fb5393e9aee1ad8ffe4f9cfe95a5135bfa834140fdc"
+   },
+   "expected_record_count": 4,
+   "files": {
+    "fx/alpha.glb": {
+     "bytes": 1000,
+     "sha256": "8ed3f6ad685b959ead7022518e1af76cd816f8e8ec7ccdda1ed4018e8f2223f8"
+    },
+    "fx/beta.png": {
+     "bytes": 500,
+     "sha256": "f44e64e75f3948e9f73f8dfa94721c4ce8cbb4f265c4790c702b2d41cfbf2753"
+    },
+    "fx/delta.glb": {
+     "bytes": 2000,
+     "sha256": "4f4a9410ffcdf895c4adb880659e9b5c0dd1f23a30790684340b3eaacb045398"
+    },
+    "fx/gamma.js": {
+     "bytes": 200,
+     "sha256": "be9d587defa1f0c09ef49eb17e206983a5f8f8289e4281860bd0ee5a19592c67"
+    }
+   },
+   "pack_ledger": {
+    "FD-001": {
+     "bytes": 100,
+     "sha256": "adba7fa0ce78e1fb0dc789e2bc1f493ea3f1e9763ad43a484d920155b53f51fb"
+    },
+    "FD-002": {
+     "bytes": 100,
+     "sha256": "fcef3aad53a29f91557d4d8f70138eb3be8b5354949bf73e92a237fdcea75a56"
+    },
+    "FD-003": {
+     "bytes": 100,
+     "sha256": "bd3a65925b77f36740c797487197435d95e2cf546bfa33b647f3b7ecfeae8e6e"
+    },
+    "FD-ROOT": {
+     "bytes": 100,
+     "sha256": "168247faef0618d577ba15aeeebc098d5b7856aefb45651ab02311db513e3f16"
+    }
+   },
+   "required_ur_ids": [
+    "UR-FX-001",
+    "UR-FX-002",
+    "UR-FX-003"
+   ]
+  }
+ }
+}
