@@ -1,0 +1,89 @@
+{
+ "body_count_note": "bodies recorded as diagnostic only; +/-2 between identical cold loads observed",
+ "environment_sha256": "155caf2fc8b144fd966477d9a0dc16c5e86f63a23f74dc18001df213c0d247e6",
+ "expected_effective_preset": {
+  "DESKTOP_HIGH": {
+   "pedestrians": 16,
+   "quality": "HIGH",
+   "windows": 14704
+  },
+  "DESKTOP_MED": {
+   "pedestrians": 16,
+   "quality": "MED",
+   "windows": 14704
+  },
+  "DESKTOP_ULTRA": {
+   "pedestrians": 24,
+   "quality": "ULTRA",
+   "windows": 14704
+  },
+  "IGPU_HIGH": {
+   "pedestrians": 14,
+   "quality": "HIGH",
+   "windows": 12138
+  },
+  "IGPU_LOW": {
+   "pedestrians": 8,
+   "quality": "LOW",
+   "windows": 12138
+  },
+  "IGPU_MED": {
+   "pedestrians": 12,
+   "quality": "MED",
+   "windows": 12138
+  },
+  "PHONE_LOW": {
+   "pedestrians": 8,
+   "quality": "LOW",
+   "windows": 12138
+  },
+  "PHONE_MED": {
+   "pedestrians": 10,
+   "quality": "MED",
+   "windows": 12138
+  },
+  "TABLET_HIGH": {
+   "pedestrians": 14,
+   "quality": "HIGH",
+   "windows": 12138
+  },
+  "TABLET_LOW": {
+   "pedestrians": 8,
+   "quality": "LOW",
+   "windows": 12138
+  },
+  "TABLET_MED": {
+   "pedestrians": 12,
+   "quality": "MED",
+   "windows": 12138
+  }
+ },
+ "fingerprint_js": "() => { const v = __VH, g = v.renderer.getContext(), e = g.getExtension('WEBGL_debug_renderer_info'); return { quality: v.STATE.quality, fpsCap: v.STATE.fpsCap, pedestrians: v.WORLD.pedestrians.length, windows: v.WORLD.winInstanced ? v.WORLD.winInstanced.count : 0, bodies: v.physicsWorld.bodies.length, renderer: e ? g.getParameter(e.UNMASKED_RENDERER_WEBGL) : null }; }",
+ "fingerprint_sha256": "b245c92ab88f8e87e8cc21f1a0eb189df19ab787f0bcef068da259559ff1575b",
+ "init_script_template": "localStorage.setItem('vh_settings',JSON.stringify({quality:'%Q%',qualityDevice:'%D%',fpsCap:30}));",
+ "init_sha256": "39556b94c9f89376d8d8ff84dcaa43e32ee01a8a803d6a6fcdb75120e4b603fb",
+ "no_freeze_helper": true,
+ "no_spoof": [
+  "PHONE_LOW",
+  "PHONE_MED",
+  "TABLET_LOW",
+  "TABLET_MED",
+  "TABLET_HIGH",
+  "IGPU_LOW",
+  "IGPU_MED",
+  "IGPU_HIGH"
+ ],
+ "no_vh_save": true,
+ "spoof_applies_to": [
+  "DESKTOP_MED",
+  "DESKTOP_HIGH",
+  "DESKTOP_ULTRA"
+ ],
+ "spoof_script": "for (const api of [window.WebGLRenderingContext, window.WebGL2RenderingContext]) { if (!api) continue; const get = api.prototype.getParameter;\n  api.prototype.getParameter = function (p) { return p === 37446 ? 'Test RTX discrete GPU' : get.call(this, p); }; }",
+ "spoof_sha256": "9b015697e575bcb925863f73b18699fce44fbd2319b57cbe0426e2bbf1c62b1f",
+ "spoof_value": "Test RTX discrete GPU",
+ "terminal_predicate": "normal loader (10 presets): window.__phDone === true AND zero-scale winInstanced count (ZERO) equal over 3 consecutive snapshots 1000 ms apart AND identical in control and instrumented; timeout 120 s from navigation => INCONCLUSIVE. PHONE_LOW (source skips loadPolyHavenModels): __phDone stays false by source; READY + 3 equal snapshots, ZERO == 0.",
+ "terminal_sha256": "f2ed0fd009afdf21d4fd9772b255c0ecbc61e7525081fb600c8704da84a8b4c3",
+ "zero_count_js": "() => { const w = __VH.WORLD.winInstanced, m = new __VH.THREE.Matrix4(), p = new __VH.THREE.Vector3(), q = new __VH.THREE.Quaternion(), s = new __VH.THREE.Vector3(); let z = 0; for (let i = 0; i < w.count; i++) { w.getMatrixAt(i, m); m.decompose(p, q, s); if (s.x === 0) z++; } return z; }",
+ "zero_sha256": "dab09328d2ef3bd522c0170a7680afb3316f3cf1c167fd2710780e5a2d761686"
+}
