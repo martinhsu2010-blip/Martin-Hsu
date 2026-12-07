@@ -1,4 +1,6 @@
-# COLLAB v3.7 — ChatGPT × Codex × Antigravity (Gemini) × Claude protocol (VICE HORIZON VI)
+# COLLAB v3.8 — ChatGPT × Codex × Antigravity (Gemini) × Claude protocol (VICE HORIZON VI)
+
+> **v3.8（D-139）：Martin 於 2026-12-07 13:44 以「批准」核准 §1.1 的審查者修改（依 Claude 於 13:43 列出的四點條文）。只改 §1.1 的第三、四項與已知限制；其餘（含 D-137 對 T-019B1.5 指定 Codex）不變。**
 
 > **狀態：v3.7，已由 Martin 批准（2026-11-30 11:09，「批准」，依 Claude 起草的 `specs/COLLAB-v3.7-draft.md`，PR #165；D-081）。v3.7 只新增 §1.1（Claude Code 為可選第三實作者）及相關訊息／路由條文，其餘沿用 v3.6 原文。**
 >
@@ -43,9 +45,9 @@ Martin 在 ChatGPT、Claude、Codex 與 Antigravity 間傳遞訊息；AI 不共�
 
 - **Claude 實作者（Claude-impl）**：Martin 逐案選定 `Implementer: Claude` 時，由一個專門實作的 Claude Code 對話完成整項任務。範圍與 Codex 相同（不分階段）。分支 `claude-impl/T-xxx-name`，從最新 `main` 開。遵守 `AGENTS.md` 對實作者的全部限制：程式 PR 不得改 `sw.js`、協作文件、`specs/`、`.github/`、既有測試（規格允許者除外），不得合併、不得直推 `main`，受唯一共享程式 PR 鎖約束。
 - **Claude 審查者（Claude-review）**：**另一個全新的 Claude Code 對話**，由 Martin 開啟。只拿 repo、規格、PR 編號與 Codex 審查結果，**不得讀取、引用或接續實作者對話**。負責原本 Claude 在 §3 第 6–7 步、§4.3 的全部工作：獨立量測（D-029 物理、渲染、瀏覽器檢查、PWA、存檔）、對抗測試、審查文件、CI 接線、合併與發布（CACHE、協作文件）。G0 與登記也由審查用的 Claude 對話負責；若 G0 已由後來的實作者對話做過，須在登記時記錄並告知 Martin。
-- **Codex（只在 Claude 實作的任務當審查者）**：唯讀審查 PR diff，跑 AGENTS 檢查與 Node 測試，回報 approve／changes-requested 並附命令與結果；**不得推送到 Claude 的分支或修改任何檔案**。
-- **合併條件**：Codex approve ＋ Claude-review approve ＋ CI 綠燈 ＋ Martin 說「合併」。修正回合最多兩輪（§3 第 6 步）。實作者自報的 PASS 與數據只作參考（§4.3 獨立性）。
-- **已知限制**：審查者與實作者是同一種模型，可能有相同盲點；因此 Codex 審查（不同模型）是必要條件，不可省略。`Implementer: Claude` 不放寬任何閘門。
+- **跨模型審查者（Codex 或 Gemini，v3.8，D-139；只在 Claude 實作的任務當審查者）**：Martin 逐案在 Codex 與 Gemini 之間擇一（不得不審，也不得只由 Claude 審）。唯讀審查 PR diff 或封存檔，跑 AGENTS 檢查與 Node 測試、核對雜湊，回報 approve／changes-requested 並附命令與結果；**不得推送到 Claude 的分支或修改任何檔案**。Gemini 當審查者與其實作階段（v3.5）互不影響，審查失誤不構成降階；首次由 Gemini 審查時，Claude-review 加做一輪抽樣複驗並記錄。已登記任務的審查者以其決策為準，改選須 Martin 另行明示。
+- **合併條件**：所選跨模型審查者（Codex 或 Gemini）approve ＋ Claude-review approve ＋ CI 綠燈 ＋ Martin 說「合併」。修正回合最多兩輪（§3 第 6 步）。實作者自報的 PASS 與數據只作參考（§4.3 獨立性）。
+- **已知限制**：審查者與實作者是同一種模型，可能有相同盲點；因此跨模型審查（Codex 或 Gemini，不同模型）是必要條件，不可省略。`Implementer: Claude` 不放寬任何閘門。
 
 ## 2. Repo 文件與同步
 
