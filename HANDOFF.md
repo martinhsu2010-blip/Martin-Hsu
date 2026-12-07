@@ -36,4 +36,4 @@
 2026-12-05: T-019B1 v1.2 addendum approved (D-129). Stage D not started; waits for docs PR merge and Claude's Codex handoff.
 2026-12-06: T-019B1 Stage D confirmed (D-130); Stage V released to Codex; B2/B3/C1 not authorized.
 2026-12-06: T-019B1 Stage V attempt 1 FAIL (D-131); waiting for Codex partial archive, then Claude issues Stage D Rev 2 and Stage V Rev 2 handoffs.
-2026-12-07: T-019B1 D/V Rev 2 verified (D-132). Remaining: Claude private sample + 132 preset-record checks (B1-09), then Martin decides contract-only acceptance and disposes of recorded cap breaches; B2/B3/C1 not authorized.
+2026-12-07: T-019B1 D/V Rev 2 verified (D-132). B1-09 sample passed (D-133). Remaining: Martin decides contract-only acceptance and disposes of recorded cap breaches; B2/B3/C1 not authorized.
