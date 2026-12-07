@@ -22,3 +22,11 @@ A. The "shares a compound body with non-intersection objects in all 33 loads" se
 B. The breaches above stay on record.
 
 Empty set is a valid audit outcome and is not migration readiness. migration_ready_object_ids stays []. B2/B3/C1, migration scope, canonical layout, runtime change and release remain NOT authorized.
+
+## Codex archive review (D-137), partial: CHANGES REQUESTED, received 2026-12-07 13:41
+Same archive hash. Reproduced 65 = 12 + 53 and 1,749/1,749 (53 x 33) candidate-load combinations with outside-record reference sharing (min 1-31, 26 bodies in DESKTOP_HIGH r1). Consistent with items 2-3 above; Claude-review's solo-body note (24 loads, STATIC_COLLISION record only) refines but does not contradict it, since Codex counts observed references of any record.
+Disposition by Claude-review:
+- Finding 1 (missing schema, dispatch, unresolved_register, gate_report, JSON audit_manifest): accepted as a recorded breach of a partial P1; no revised archive requested because P2/P3 are not started and an EARLY_STOP outcome needs no further deliverable.
+- Finding 2 (semicolons, >120-char lines): recorded breach, same disposition (no retroactive cure).
+- Finding 3 (M06 INCONCLUSIVE, not BLOCKED): both are non-pass evidence-level statuses and the eligibility result is identical (no candidate eligible). Record M06 as "BLOCKED (Claude-review) / INCONCLUSIVE (Codex)"; neither is readiness.
+- Finding 4 (manifest review and BASE regression not done): the archive review is incomplete. Claude-review's own MANIFEST check passed (156/156). D-137 asks for a Codex review of the identical bytes, so completion or an explicit waiver by Martin is needed before the audit is treated as finally accepted.
