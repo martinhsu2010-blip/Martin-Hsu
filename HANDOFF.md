@@ -40,3 +40,4 @@
 2026-12-07: T-019B1 ACCEPTED contract-only (D-134). Next candidates need a new Martin decision: B2 gate prerequisites (UR-A2-015/016, Q3) before any B2 spec; nothing authorized now.
 2026-12-07: T-019B1.5 registered (D-135/136/137), not started; Claude-impl scratch-only, Codex archive review. Next: merge registration PR, Claude issues exact-BASE handoffs (Chinese for Claude-impl, English for Codex), Martin supplies the four archives to both. B2/B3/C1 not authorized.
 2026-12-07: T-019B1.5 P1 reviewed (D-138, specs/we04/b1_5/p1_review.md): EARLY_STOP/EMPTY, nothing migration-ready. Next: Codex archive review of the same bytes; Martin decides whether to open any follow-up evidence task. B2/B3/C1 not authorized.
+2026-12-07: COLLAB v3.8 (D-139): for Implementer: Claude, Martin picks Codex or Gemini as cross-model reviewer per task; T-019B1.5 reviewer stays Codex (D-137).
