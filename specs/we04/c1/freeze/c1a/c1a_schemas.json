@@ -1,0 +1,568 @@
+{
+ "schema_set_id": "C1A_SCHEMAS_V1",
+ "draft": "2020-12",
+ "dispatch": {
+  "license_evidence_register.json": "C1A_LER_V1",
+  "source_document_ledger.json": "C1A_SDL_V1",
+  "issue_disposition.json": "C1A_DISP_V1",
+  "manifest.json": "C1A_MANIFEST_V1"
+ },
+ "volatile_keys": [
+  "generated_utc",
+  "semantic_hash"
+ ],
+ "sort_keys_for_semantic_hash": {
+  "C1A_LER_V1": [
+   "records",
+   "path"
+  ],
+  "C1A_SDL_V1": [
+   "documents",
+   "id"
+  ],
+  "C1A_DISP_V1": [
+   "dispositions",
+   "ur_id"
+  ]
+ },
+ "schemas": {
+  "C1A_LER_V1": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "schema_id",
+    "base_commit",
+    "generated_utc",
+    "semantic_hash",
+    "records"
+   ],
+   "properties": {
+    "schema_id": {
+     "const": "C1A_LER_V1"
+    },
+    "base_commit": {
+     "type": "string",
+     "pattern": "^[0-9a-f]{40}$"
+    },
+    "generated_utc": {
+     "type": "string"
+    },
+    "semantic_hash": {
+     "type": "string",
+     "pattern": "^[0-9a-f]{64}$"
+    },
+    "records": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "path",
+       "asset_kind",
+       "historical_status",
+       "historical_license_locator",
+       "local_bytes",
+       "local_sha256",
+       "source_group_id",
+       "ur_id",
+       "asset_revision",
+       "identity_binding",
+       "documentary_status",
+       "operational_status",
+       "license_expression",
+       "rights_holder",
+       "conditions",
+       "evidence_refs",
+       "third_party_uncertainty",
+       "trademark_note",
+       "proposed_action",
+       "test_fixture"
+      ],
+      "properties": {
+       "path": {
+        "type": "string",
+        "minLength": 1
+       },
+       "asset_kind": {
+        "enum": [
+         "model",
+         "texture",
+         "font",
+         "binary_lib",
+         "script",
+         "style",
+         "data",
+         "other"
+        ]
+       },
+       "historical_status": {
+        "enum": [
+         "VERIFIED_DOCUMENTED",
+         "NOT_APPLICABLE",
+         "UNKNOWN"
+        ]
+       },
+       "historical_license_locator": {
+        "type": [
+         "string",
+         "null"
+        ]
+       },
+       "local_bytes": {
+        "type": "integer",
+        "minimum": 0
+       },
+       "local_sha256": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{64}$"
+       },
+       "source_group_id": {
+        "type": "string"
+       },
+       "ur_id": {
+        "type": [
+         "string",
+         "null"
+        ],
+        "pattern": "^UR-[A-Z0-9]+-[0-9]{3}$"
+       },
+       "asset_revision": {
+        "type": [
+         "string",
+         "null"
+        ]
+       },
+       "identity_binding": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+         "method",
+         "strength",
+         "upstream_ref",
+         "upstream_blob_sha1"
+        ],
+        "properties": {
+         "method": {
+          "enum": [
+           "GIT_BLOB_SHA1",
+           "EXACT_SHA256_MANIFEST",
+           "NAME_SLUG_CANDIDATE",
+           "NAME_ONLY",
+           "NONE"
+          ]
+         },
+         "strength": {
+          "enum": [
+           "EXACT_BYTES",
+           "CANDIDATE",
+           "NONE"
+          ]
+         },
+         "upstream_ref": {
+          "type": [
+           "string",
+           "null"
+          ]
+         },
+         "upstream_blob_sha1": {
+          "type": [
+           "string",
+           "null"
+          ],
+          "pattern": "^[0-9a-f]{40}$"
+         }
+        }
+       },
+       "documentary_status": {
+        "enum": [
+         "EVIDENCE_COMPLETE",
+         "PARTIAL",
+         "UNKNOWN",
+         "CONFLICT",
+         "NOT_APPLICABLE_PROVEN"
+        ]
+       },
+       "operational_status": {
+        "enum": [
+         "REVIEW_REQUIRED",
+         "BLOCKED",
+         "ELIGIBLE_FOR_SEPARATE_ADMISSION_REVIEW"
+        ]
+       },
+       "license_expression": {
+        "type": [
+         "string",
+         "null"
+        ]
+       },
+       "rights_holder": {
+        "type": [
+         "string",
+         "null"
+        ]
+       },
+       "conditions": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+         "attribution_required",
+         "notice_required",
+         "sharealike",
+         "noncommercial",
+         "other"
+        ],
+        "properties": {
+         "attribution_required": {
+          "type": [
+           "boolean",
+           "null"
+          ]
+         },
+         "notice_required": {
+          "type": [
+           "boolean",
+           "null"
+          ]
+         },
+         "sharealike": {
+          "type": [
+           "boolean",
+           "null"
+          ]
+         },
+         "noncommercial": {
+          "type": [
+           "boolean",
+           "null"
+          ]
+         },
+         "other": {
+          "type": "array",
+          "items": {
+           "type": "string"
+          }
+         }
+        }
+       },
+       "evidence_refs": {
+        "type": "array",
+        "items": {
+         "type": "string"
+        }
+       },
+       "third_party_uncertainty": {
+        "type": "array",
+        "items": {
+         "type": "string"
+        }
+       },
+       "trademark_note": {
+        "type": "boolean"
+       },
+       "proposed_action": {
+        "enum": [
+         "NONE",
+         "ADD_ATTRIBUTION",
+         "OBTAIN_PERMISSION",
+         "REPLACE",
+         "REMOVE",
+         "INVESTIGATE"
+        ]
+       },
+       "test_fixture": {
+        "type": "boolean"
+       }
+      }
+     }
+    }
+   }
+  },
+  "C1A_SDL_V1": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "schema_id",
+    "base_commit",
+    "generated_utc",
+    "semantic_hash",
+    "documents"
+   ],
+   "properties": {
+    "schema_id": {
+     "const": "C1A_SDL_V1"
+    },
+    "base_commit": {
+     "type": "string",
+     "pattern": "^[0-9a-f]{40}$"
+    },
+    "generated_utc": {
+     "type": "string"
+    },
+    "semantic_hash": {
+     "type": "string",
+     "pattern": "^[0-9a-f]{64}$"
+    },
+    "documents": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "id",
+       "group",
+       "url",
+       "retrieved_utc",
+       "http_status",
+       "bytes",
+       "sha256",
+       "file",
+       "retrieval_roles",
+       "scope",
+       "applies_to",
+       "in_pack"
+      ],
+      "properties": {
+       "id": {
+        "type": "string"
+       },
+       "group": {
+        "type": "string"
+       },
+       "url": {
+        "type": "string"
+       },
+       "retrieved_utc": {
+        "type": "string"
+       },
+       "http_status": {
+        "type": "string"
+       },
+       "bytes": {
+        "type": "integer",
+        "minimum": 0
+       },
+       "sha256": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{64}$"
+       },
+       "file": {
+        "type": "string"
+       },
+       "retrieval_roles": {
+        "type": "array",
+        "items": {
+         "enum": [
+          "claude-review",
+          "gemini",
+          "claude-impl"
+         ]
+        }
+       },
+       "scope": {
+        "enum": [
+         "CODE_REPO",
+         "ASSET_SPECIFIC",
+         "PLATFORM_TERMS",
+         "LICENSE_TEXT",
+         "FAQ_OR_POLICY",
+         "LISTING_METADATA",
+         "OTHER"
+        ]
+       },
+       "applies_to": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+         "product",
+         "revisions"
+        ],
+        "properties": {
+         "product": {
+          "type": "string"
+         },
+         "revisions": {
+          "type": "array",
+          "items": {
+           "type": "string"
+          }
+         }
+        }
+       },
+       "in_pack": {
+        "type": "boolean"
+       },
+       "gemini_crosscheck": {
+        "enum": [
+         "MATCH",
+         "DIFFER",
+         "NOT_RETRIEVED"
+        ]
+       },
+       "gemini_note": {
+        "type": "string"
+       },
+       "note": {
+        "type": "string"
+       }
+      }
+     }
+    }
+   }
+  },
+  "C1A_DISP_V1": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "schema_id",
+    "base_commit",
+    "generated_utc",
+    "semantic_hash",
+    "dispositions",
+    "totals"
+   ],
+   "properties": {
+    "schema_id": {
+     "const": "C1A_DISP_V1"
+    },
+    "base_commit": {
+     "type": "string",
+     "pattern": "^[0-9a-f]{40}$"
+    },
+    "generated_utc": {
+     "type": "string"
+    },
+    "semantic_hash": {
+     "type": "string",
+     "pattern": "^[0-9a-f]{64}$"
+    },
+    "dispositions": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "ur_id",
+       "path",
+       "disposition",
+       "evidence_refs",
+       "remediation_ref",
+       "decision_ref",
+       "report_only",
+       "verbatim_sha256"
+      ],
+      "properties": {
+       "ur_id": {
+        "type": "string",
+        "pattern": "^UR-[A-Z0-9]+-[0-9]{3}$"
+       },
+       "path": {
+        "type": [
+         "string",
+         "null"
+        ]
+       },
+       "disposition": {
+        "enum": [
+         "PROVEN_PENDING_MARTIN",
+         "OPEN_MISSING",
+         "OPEN_CONFLICT",
+         "REMEDIATION_REQUIRED",
+         "RESOLVED_BY_RECORDED_DECISION",
+         "CARRIED_REPORT_ONLY"
+        ]
+       },
+       "evidence_refs": {
+        "type": "array",
+        "items": {
+         "type": "string"
+        }
+       },
+       "remediation_ref": {
+        "type": [
+         "string",
+         "null"
+        ]
+       },
+       "decision_ref": {
+        "type": [
+         "string",
+         "null"
+        ]
+       },
+       "report_only": {
+        "type": "boolean"
+       },
+       "verbatim_sha256": {
+        "type": [
+         "string",
+         "null"
+        ],
+        "pattern": "^[0-9a-f]{64}$"
+       }
+      }
+     }
+    },
+    "totals": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "total",
+      "by_disposition"
+     ],
+     "properties": {
+      "total": {
+       "type": "integer"
+      },
+      "by_disposition": {
+       "type": "object",
+       "additionalProperties": {
+        "type": "integer"
+       }
+      }
+     }
+    }
+   }
+  },
+  "C1A_MANIFEST_V1": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "schema_id",
+    "members"
+   ],
+   "properties": {
+    "schema_id": {
+     "const": "C1A_MANIFEST_V1"
+    },
+    "members": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "path",
+       "bytes",
+       "sha256",
+       "artifact_type"
+      ],
+      "properties": {
+       "path": {
+        "type": "string"
+       },
+       "bytes": {
+        "type": "integer"
+       },
+       "sha256": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{64}$"
+       },
+       "artifact_type": {
+        "type": "string"
+       }
+      }
+     }
+    }
+   }
+  }
+ }
+}
