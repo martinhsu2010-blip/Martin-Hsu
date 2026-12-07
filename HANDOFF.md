@@ -38,3 +38,4 @@
 2026-12-06: T-019B1 Stage V attempt 1 FAIL (D-131); waiting for Codex partial archive, then Claude issues Stage D Rev 2 and Stage V Rev 2 handoffs.
 2026-12-07: T-019B1 D/V Rev 2 verified (D-132). B1-09 sample passed (D-133). Remaining: Martin decides contract-only acceptance and disposes of recorded cap breaches; B2/B3/C1 not authorized.
 2026-12-07: T-019B1 ACCEPTED contract-only (D-134). Next candidates need a new Martin decision: B2 gate prerequisites (UR-A2-015/016, Q3) before any B2 spec; nothing authorized now.
+2026-12-07: T-019B1.5 registered (D-135/136/137), not started; Claude-impl scratch-only, Codex archive review. Next: merge registration PR, Claude issues exact-BASE handoffs (Chinese for Claude-impl, English for Codex), Martin supplies the four archives to both. B2/B3/C1 not authorized.
