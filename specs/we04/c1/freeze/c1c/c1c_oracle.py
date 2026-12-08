@@ -38,13 +38,18 @@ def check(b):
     if any(f.startswith('C1-09/SCHEMA_') for f in F): return sorted(F)
     for name, sid in disp.items():
         if name in A and name != 'manifest.json' and A[name]['semantic_hash'] != canon_hash(A[name], sid): F.add('C1-09/D2_SEMANTIC_HASH')
+    for name, sid in disp.items():
+        if name in A and (A[name].get('schema_id') != sid or A[name].get('schema_version') != '1.0'): F.add('C1-09/SCHEMA_HEADER')
+    if A['c1c_schema.json']['schemas'] != SCH['schemas'] or A['c1c_dispatch.json']['dispatch'] != SCH['dispatch']: F.add('C1-09/SCHEMA_COPY')
     S, P = A['production_standard.json'], A['prototype_seed_plan.json']
     # C1-06
     rf = {f['field_id']: f for f in REG['fields']}; got = [f['field_id'] for f in S['fields']]
     if len(set(got)) != len(got) or set(got) != set(rf): F.add('C1-06/STD_FIELD_SET')
     for f in S['fields']:
         e = rf.get(f['field_id'])
-        if not f['requirement'].strip() or not f['source_clause'].strip() or (e and f['state'] != e['state']) or (f['state'] == 'UNKNOWN_DOCUMENTED') != bool(f['unknown_reason']) or not f['future_gate'].strip(): F.add('C1-06/STD_FIELD_DEFINITION')
+        ur = f['unknown_reason']
+        if not f['requirement'].strip() or len(f['requirement']) > REG['limits']['requirement_max_chars'] or not f['source_clause'].strip() or (e and (f['state'] != e['state'] or f['group'] != e['group'])) or \
+           (f['state'] == 'UNKNOWN_DOCUMENTED' and not (ur or '').strip()) or (f['state'] == 'DEFINED' and ur is not None) or f['state'] not in ('DEFINED', 'UNKNOWN_DOCUMENTED') or not f['future_gate'].strip(): F.add('C1-06/STD_FIELD_DEFINITION')
     if S['standard_status'] != 'PROPOSAL_ONLY': F.add('C1-06/STD_READY_CLAIM')
     if sorted(S['collision_classes']) != sorted(REG['collision_classes']): F.add('C1-06/STD_COLLISION_CLASSES')
     ai = S['ai_reference']
@@ -73,11 +78,17 @@ def check(b):
         if s['status'] != 'PLANNING_ONLY' or s['assigned_file'] is not None or s['budget'] is not None or s['approved'] or s['asset_id'] is not None: F.add('C1-07/SEED_PLANNING_ONLY')
         if any(v['state'] != 'UNKNOWN' or not (v['unknown_reason'] or '').strip() for v in s['target_inputs'].values()): F.add('C1-07/SEED_TARGET_INPUTS')
         r = s['candidate_route']
-        if r not in REG['routes'] or not set(s['reuse_candidate_ids']) <= set(REG['c1b_asset_ids']) or (r == 'REUSE_CANDIDATE_UNVERIFIED') != bool(s['reuse_candidate_ids']): F.add('C1-07/SEED_REUSE_REF')
+        ri = s['reuse_candidate_ids']
+        if r not in REG['routes'] or not set(ri) <= set(REG['c1b_asset_ids']) or len(set(ri)) != len(ri) or (r == 'REUSE_CANDIDATE_UNVERIFIED') != bool(ri): F.add('C1-07/SEED_REUSE_REF')
+        if sorted((x['asset_id'], x['c1b_status']) for x in s['reuse_status_refs']) != sorted((i, REG['c1b_reuse_status'].get(i)) for i in ri): F.add('C1-07/SEED_REUSE_STATUS')
         if s['collision_class'] not in REG['collision_classes']: F.add('C1-07/SEED_COLLISION_CLASS')
         vr = s['validation_requirements']
-        if not vr or not set(vr) <= set(REG['validation_requirements']) or 'LICENSE' not in vr: F.add('C1-07/SEED_VALIDATION_REQ')
+        if not vr or not set(vr) <= set(REG['validation_requirements']) or 'LICENSE' not in vr or len(set(vr)) != len(vr): F.add('C1-07/SEED_VALIDATION_REQ')
         if not s['intended_use'].strip(): F.add('C1-07/SEED_PLANNING_ONLY')
+    # overclaim scan over JSON free text (policy md may legitimately negate)
+    txt = [f['requirement'] + ' ' + (f['unknown_reason'] or '') + ' ' + f['future_gate'] for f in S['fields']] + [x['description'] for x in S['admission_steps']]
+    for s in sl: txt += [s['intended_use']] + [v['unknown_reason'] or '' for v in s['target_inputs'].values()]
+    if any(p in t.lower() for t in txt for p in REG['overclaim_phrases']): F.add('C1-10/OVERCLAIM_PHRASE')
     return sorted(F)
 
 if __name__ == '__main__': print(json.dumps(check(json.load(open(sys.argv[1]))), indent=1))

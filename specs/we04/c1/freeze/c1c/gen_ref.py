@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Reviewer-side: reference C1c bundle built from the frozen registry (shows the artifact shape; not the executor's content)."""
-import hashlib, json, os, sys
+import copy, hashlib, json, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from c1c_oracle import canon_hash, SCH, REG
 H = lambda s: hashlib.sha256(s).hexdigest()
@@ -8,7 +8,7 @@ GATE = {"pipeline": "rights gate before any acquisition", "geometry": "future C2
         "lod": "future approved per asset/scene", "collision": "future collision ownership decision", "road": "separate road engineering gates", "grade": "future per-asset spec"}
 def wrap(sid, body):
     a = {"schema_id": sid, "schema_version": "1.0", "generated_utc": "2026-12-08T06:00:00Z"}; a.update(body); a["semantic_hash"] = "0" * 64; a["semantic_hash"] = canon_hash(a, sid); return a
-REUSE = {"RAL01-01": "VHAP-PRC-002", "RAL01-02": "VHAP-PRC-003", "RAL02-01": "VHAP-PRP-006", "RAL03-01": "VHAP-PRP-004", "RAL03-02": "VHAP-PRP-001", "RAL04-01": "VHAP-PRP-005"}
+REUSE = {"RAL01-01": ["VHAP-PRC-002", "VHAP-PRC-003"], "RAL01-02": ["VHAP-PRC-003"], "RAL02-01": ["VHAP-PRP-006"], "RAL03-01": ["VHAP-PRP-004"], "RAL03-02": ["VHAP-PRP-001"], "RAL04-01": ["VHAP-PRP-005"]}
 FAM = {"RAL01": "surfaces", "RAL02": "road geometry", "RAL03": "furniture", "RAL04": "lighting/signals", "RAL05": "vegetation", "RAL06": "scenic props"}
 def build():
     fields = [{"field_id": f["field_id"], "group": f["group"], "requirement": "policy proposal: " + f["field_id"], "source_clause": "WE-04C1 spec 3.3", "state": f["state"],
@@ -19,7 +19,7 @@ def build():
        "admission_steps": steps, "flags": {k: False for k in ["production_admitted", "c2_ready", "asset_permission", "acquisition_authorized", "new_dependency_authorized"]}})
     ti = {k: {"state": "UNKNOWN", "unknown_reason": "no geometry or value invented in C1c"} for k in ["dimensions", "pivot", "material", "lod", "collision"]}
     slots = [{"slot_id": s["slot_id"], "family": s["family"], "grade": s["grade"], "intended_use": "planning brief for " + FAM[s["family"]], "candidate_route": "REUSE_CANDIDATE_UNVERIFIED" if s["slot_id"] in REUSE else "NEW_CUSTOM_FUTURE",
-             "reuse_candidate_ids": [REUSE[s["slot_id"]]] if s["slot_id"] in REUSE else [], "target_inputs": ti, "collision_class": "UNKNOWN", "validation_requirements": ["GEOMETRY", "UV", "LICENSE", "SCALE", "PERFORMANCE"],
+             "reuse_candidate_ids": list(REUSE.get(s["slot_id"], [])), "reuse_status_refs": [{"asset_id": i, "c1b_status": REG["c1b_reuse_status"][i]} for i in REUSE.get(s["slot_id"], [])], "target_inputs": copy.deepcopy(ti), "collision_class": "UNKNOWN", "validation_requirements": ["GEOMETRY", "UV", "LICENSE", "SCALE", "PERFORMANCE"],
              "status": "PLANNING_ONLY", "assigned_file": None, "budget": None, "approved": False, "asset_id": None} for s in REG["slots"]]
     seed = wrap("C1C_SEED_V1", {"slots": slots, "family_counts": REG["family_counts"], "grade_counts": REG["grade_counts"], "family_grade_counts": REG["family_grade_counts"]})
     texts = {"vhap_production_standard.md": "# VHAP 製作標準（提案）\n" + "\n".join("- " + f["field_id"] for f in fields), "asset_admission_checklist.md": "# 資產准入檢查表\n" + "\n".join("- " + s for s in REG["admission_steps"]),

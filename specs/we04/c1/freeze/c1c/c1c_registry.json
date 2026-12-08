@@ -16,7 +16,9 @@
   "permitted_use",
   "third_party_marks",
   "author_editor",
-  "transformation_provenance"
+  "transformation_provenance",
+  "anti_scrape_compliance",
+  "brand_replica_check"
  ],
  "c1b_asset_ids": [
   "VHAP-CHR-001",
@@ -37,6 +39,25 @@
   "VHAP-VEH-004",
   "VHAP-VEH-005"
  ],
+ "c1b_reuse_status": {
+  "VHAP-CHR-001": "PARTIAL/BLOCKED",
+  "VHAP-CHR-002": "PARTIAL/BLOCKED",
+  "VHAP-CHR-003": "PARTIAL/BLOCKED",
+  "VHAP-PRC-001": "PARTIAL/REVIEW_REQUIRED",
+  "VHAP-PRC-002": "PARTIAL/REVIEW_REQUIRED",
+  "VHAP-PRC-003": "PARTIAL/REVIEW_REQUIRED",
+  "VHAP-PRP-001": "PARTIAL/REVIEW_REQUIRED",
+  "VHAP-PRP-002": "PARTIAL/REVIEW_REQUIRED",
+  "VHAP-PRP-003": "PARTIAL/REVIEW_REQUIRED",
+  "VHAP-PRP-004": "PARTIAL/REVIEW_REQUIRED",
+  "VHAP-PRP-005": "PARTIAL/REVIEW_REQUIRED",
+  "VHAP-PRP-006": "PARTIAL/REVIEW_REQUIRED",
+  "VHAP-VEH-001": "PARTIAL/BLOCKED",
+  "VHAP-VEH-002": "PARTIAL/REVIEW_REQUIRED",
+  "VHAP-VEH-003": "PARTIAL/BLOCKED",
+  "VHAP-VEH-004": "PARTIAL/BLOCKED",
+  "VHAP-VEH-005": "PARTIAL/BLOCKED"
+ },
  "collision_classes": [
   "NONE_PROVEN_NON_GAMEPLAY",
   "REQUIRED",
@@ -235,7 +256,7 @@
    "state": "DEFINED"
   },
   {
-   "field_id": "NO_NEGATIVE_SCALE_LOD",
+   "field_id": "NO_NEGATIVE_OR_ZERO_SCALE_LOD",
    "group": "lod",
    "state": "DEFINED"
   },
@@ -298,6 +319,41 @@
    "field_id": "DEVICE_BUDGETS_FUTURE",
    "group": "grade",
    "state": "UNKNOWN_DOCUMENTED"
+  },
+  {
+   "field_id": "OFFLINE_CLOSURE",
+   "group": "provenance",
+   "state": "DEFINED"
+  },
+  {
+   "field_id": "TOOL_PROCUREMENT",
+   "group": "provenance",
+   "state": "DEFINED"
+  },
+  {
+   "field_id": "ADAPTER_EXCEPTION",
+   "group": "provenance",
+   "state": "DEFINED"
+  },
+  {
+   "field_id": "INDEPENDENCE_C_BR_ART",
+   "group": "pipeline",
+   "state": "DEFINED"
+  },
+  {
+   "field_id": "REGIONAL_SHARES_PLAN",
+   "group": "pipeline",
+   "state": "UNKNOWN_DOCUMENTED"
+  },
+  {
+   "field_id": "FINAL_BUILDING_DECISION",
+   "group": "pipeline",
+   "state": "UNKNOWN_DOCUMENTED"
+  },
+  {
+   "field_id": "NO_AUTO_QUALITY_RESTORATION",
+   "group": "grade",
+   "state": "DEFINED"
   }
  ],
  "grade_counts": {
@@ -306,6 +362,19 @@
   "S": 32
  },
  "id": "C1C_REGISTRY",
+ "limits": {
+  "requirement_max_chars": 200
+ },
+ "overclaim_phrases": [
+  "production ready",
+  "rights cleared",
+  "cleared for use",
+  "approved for use",
+  "license verified",
+  "safe to use",
+  "fully licensed",
+  "ready for c2"
+ ],
  "routes": [
   "REUSE_CANDIDATE_UNVERIFIED",
   "NEW_CUSTOM_FUTURE",

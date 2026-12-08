@@ -207,6 +207,25 @@
         },
         "type": "array"
        },
+       "reuse_status_refs": {
+        "items": {
+         "additionalProperties": false,
+         "properties": {
+          "asset_id": {
+           "type": "string"
+          },
+          "c1b_status": {
+           "type": "string"
+          }
+         },
+         "required": [
+          "asset_id",
+          "c1b_status"
+         ],
+         "type": "object"
+        },
+        "type": "array"
+       },
        "slot_id": {
         "type": "string"
        },
@@ -339,6 +358,7 @@
        "grade",
        "intended_use",
        "reuse_candidate_ids",
+       "reuse_status_refs",
        "slot_id",
        "status",
        "target_inputs",

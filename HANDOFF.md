@@ -57,4 +57,4 @@
 2026-12-08: T-019C1 C1b freeze authorized (D-164, policy-only), execution not released. Next: Claude-review C1b freeze (schemas, fixtures, oracle, handoffs), then Martin pastes `C1b RELEASED（Martin）` to Claude-impl.
 2026-12-08: T-019C1 C1b freeze recorded (D-165). Next: Claude-review writes exact-BASE handoffs after this PR merges; Step 0 reports; Martin pastes `C1b RELEASED（Martin）` to Claude-impl.
 2026-12-08: T-019C1 C1b accepted (D-167). Next (not authorized yet): C1c needs a fresh cap review, a freeze, and Martin's explicit release; Claude-review must carry c1a_errata.json and C1b deferrals into the C1c inputs.
-2026-12-08: T-019C1 C1c freeze recorded (D-168). Next: Claude-review writes exact-BASE handoffs after this PR merges; Step 0 reports; Martin pastes `C1c RELEASED（Martin）` to Claude-impl.
+2026-12-08: T-019C1 C1c freeze recorded (D-168). Refrozen 2026-12-08 (D-169): new registry/schemas/oracle/ten fixture parts supersede the first freeze; both reviewers re-confirm Step 0 before Martin pastes `C1c RELEASED（Martin）` to Claude-impl.
