@@ -1,0 +1,52 @@
+C1a line ledger (frozen specs/we04/c1/freeze/line_count.py; normalized physical lines)
+Effective hard maximum: 510 = base 400 + reserve draw 80 (decision 1) + 30 (decision 2, final).
+Reserve ledger (shared pool 200): allocated to C1a 110, remaining 90 for C1b-C1d.
+
+A. Source files (counter run seq 80 / C075, output out/cmd/0080_C075_linecount.stdout, sha256 0fe930dd...33b8)
+| file | sha256 | lines | over120 | chains | replaced (difflib) | replaced (upper bound) |
+| src/cl.py (byte-identical B1.6 P1, counted) | 03895ed4...4f73 | 31 | 0 | 0 | 0 | 0 |
+| src/step0.py | 72867f1e...9d63 | 39 | 0 | 0 | 3 | 4 |
+| src/step0b.py | 13908209...a42a | 41 | 0 | 0 | 5 (3 Edit + 2 sed) | 7 |
+| src/fxdiff.py | 277c1c01...610d | 22 | 0 | 0 | 0 | 0 |
+| src/check.py | 47b64867...6dae | 144 | 0 | 0 | 8 | 11 |
+| src/build.py | c6da042e...51f9 | 101 | 0 | 0 | 32 | 45 |
+| src/pack.py | d6b3f560...c5dc | 54 | 0 | 0 | 1 | 1 |
+| subtotal | | 432 | | | 49 | 68 |
+Upper bound = every line of each edit's old text including unchanged context (65 from Edit calls, plus 2 sed
+lines in step0b and 1 heredoc line in pack.py = 68).
+src/adjudication.json (authored data, about 70 lines JSON): not counted per Claude-review decision 1.
+
+B. Inline programs (shell commands with logic) since step 0; full list with text in inline_programs.txt
+| # | what | lines | note |
+| 1 | sed fix step0b (step 0) | 1 | already in A as 2 replaced lines, not added again |
+| 2 | sed adjudication.json (method NONE) | 1 | modifies a deliverable input |
+| 3 | python -c dump of LER/DISP | 14 | numbers used in summary |
+| 4 | python -c sample records | 6 | facts used in summary |
+| 5 | python -c group breakdown | 9 | 83-record breakdown in summary |
+| 6 | sed summary filename fix + python -c doc count | 2 | modifies summary; count 36 reported |
+| 7 | python -c glob over freeze/c1a | 8 | DENIED by the session's guard before running (glob could reach the forbidden oracle json); not executed |
+| 8 | python -c read c1a_schemas.json | 2 | manifest schema for pack.py |
+| 9 | heredoc edit of pack.py | 7 | modifies code |
+| 10 | transcript search for ledger notes | 14 | no result used |
+| 11 | transcript search for the 90% report | 12 | earlier counts cited |
+| 12 | sed files_read path fix | 1 | modifies evidence |
+| 13 | python -c parse of counter output (piped) | 1 | counts reported |
+| 14 | transcript list of Write/Edit calls | 14 | basis of replaced count |
+| 15 | difflib replaced-line count | 18 | 49 / 65 reported |
+| 16 | transcript search for sed/heredoc edits | 12 | +2 sed lines found |
+| 17 | python -c regression summary | 5 | regression results reported |
+| 18 | transcript enumeration of inline programs | 15 | this table |
+| subtotal (2-18) | | 141 | raw command lines incl. cd lines |
+
+C. Totals
+| basis | total | vs 510 |
+| A + difflib 49 + B 141 | 432 + 49 + 141 = 622 | over by 112 |
+| A + upper bound 68 + B 141 | 432 + 68 + 141 = 641 | over by 131 |
+| A + difflib only (no inline) | 481 | within 510 |
+Result: C1a is over its effective hard maximum once inline programs are counted (decision 2, item 2).
+Delivered as partial evidence with explicit gaps. No new code was written after decision 2; only existing
+pack.py and check.py were run, plus logic-free one-line commands.
+
+D. Logic-free read-only commands not run through cl.py (not counted, listed as a gap)
+ls, cat, head, tail, grep, wc, sha256sum, sed -n, cp of the counter output, used for inspection of stage/,
+out/, src/, the freeze directory names and the background regression output file.
