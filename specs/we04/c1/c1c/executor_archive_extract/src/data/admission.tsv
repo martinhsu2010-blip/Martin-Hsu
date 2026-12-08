@@ -1,0 +1,6 @@
+ADM-01	Proposal of the exact asset version and intended use.
+ADM-02	Source, rights and dependency proof with independent review; rights and engineering are separate vetoes.
+ADM-03	Offline compatible file and catalog validation.
+ADM-04	Separate Martin asset permission plus an approved C2/other implementation spec and the B3 prerequisite.
+ADM-05	Implementation with separate engineering, device, art and PWA tests.
+ADM-06	Claude cache/release only after approval.

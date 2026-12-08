@@ -1,0 +1,7 @@
+tar_vs_manifest True members 206 unpacked 344975
+PASS REAL primary=None got=[]
+PASS SELF_19a_omit_from_manifest primary=C1-09/D1_OMITTED_FROM_MANIFEST got=['C1-09/D1_OMITTED_FROM_MANIFEST']
+PASS SELF_19b_unlisted_json primary=C1-09/D1_UNLISTED_JSON got=['C1-09/D1_UNLISTED_JSON']
+PASS SELF_20a_semantic_tamper primary=C1-09/D2_SEMANTIC_HASH got=['C1-09/D2_SEMANTIC_HASH']
+PASS SELF_20c_POSITIVE_CONTROL_shuffle primary=None got=[]
+ALL_PASS 6 of 6

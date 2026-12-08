@@ -1,0 +1,2 @@
+E2 report: {"ws15":{"total":40,"ft":20,"rs":20,"maxMs":2867,"unready":0,"dup":0},"ws16":{"total":20,"commits":0,"allSevenVerified":true},"stress":{"60":{"state":"SUCCEEDED","maxOwnedBodies":28,"softExceeded":false},"120":{"state":"SUCCEEDED","maxOwnedBodies":35,"softExceeded":true}}}
+RESULT: PASS (WE-03E2 E2-G01..G40, WS15 40/40 [20 FT + 20 RS], WS16 20/20 all 7 outcomes, 60/120 stress, V1..V7, NC01..NC30 + G37 + V2 all RED)

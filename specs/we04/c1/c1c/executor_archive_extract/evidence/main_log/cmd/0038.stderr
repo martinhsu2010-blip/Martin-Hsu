@@ -1,0 +1,5 @@
+Traceback (most recent call last):
+  File "/tmp/claude-0/s/095437815672/scratchpad/c1c/src/build.py", line 20, in <module>
+    r = req[x["field_id"]]
+        ~~~^^^^^^^^^^^^^^^
+KeyError: 'NO_NEGATIVE_OR_ZERO_SCALE_LOD'

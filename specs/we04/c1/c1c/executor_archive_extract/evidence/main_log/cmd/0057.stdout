@@ -1,0 +1,23 @@
+0 python3 tools/test/syntax_check.py [cl] seq=45 exit=0
+0 python3 tools/test/i18n_check.py [cl] seq=46 exit=0
+0 node tools/test/i18n_check.mjs [cl] seq=47 exit=0
+0 node tools/test/hud_check.mjs [cl] seq=48 exit=0
+0 node tools/test/camera_check.mjs 62c950ee227835c18f9e6efc3edf8ada45bdd9e2 [cl] seq=49 exit=0
+0 node tools/test/traffic_check.mjs [cl] seq=50 exit=0
+0 node tools/test/collision_check.mjs [cl] seq=51 exit=0
+0 node tools/test/suburb_check.mjs [cl] seq=52 exit=0
+0 node tools/test/urban_check.mjs [cl] seq=53 exit=0
+0 node tools/test/we03_frozen_sections_check.mjs [cl] seq=54 exit=0
+0 node tools/test/we03_a2_diagnostics_check.mjs [cl] seq=55 exit=0
+0 node tools/test/we03_b_chunk_registry_check.mjs [cl] seq=56 exit=0
+0 node tools/test/we03_c1_asset_registry_check.mjs [cl] seq=57 exit=0
+0 node tools/test/we03_c2_fixture_check.mjs [cl] seq=58 exit=0
+0 node tools/test/we03_c2b_replay_check.mjs [cl] seq=59 exit=0
+0 node tools/test/we03_c3_visual_lifecycle_check.mjs [cl] seq=60 exit=0
+0 node tools/test/we03_c4_lod_controller_check.mjs [cl] seq=61 exit=0
+0 node tools/test/we03_d_collision_lifecycle_check.mjs [cl] seq=62 exit=0
+0 node tools/test/we03_e1_predictive_scheduler_check.mjs [cl] seq=63 exit=0
+0 node tools/test/we03_e2_destination_readiness_check.mjs [cl] seq=64 exit=0
+0 node tools/test/we03_f1_stress_check.mjs [cl] seq=65 exit=0
+0 node tools/test/we03_f1_report_check.mjs [cl] seq=66 exit=0
+exit0 22 of 22

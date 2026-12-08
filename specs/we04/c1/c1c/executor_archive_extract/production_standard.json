@@ -1,0 +1,538 @@
+{
+ "standard_status": "PROPOSAL_ONLY",
+ "flags": {
+  "production_admitted": false,
+  "c2_ready": false,
+  "asset_permission": false,
+  "acquisition_authorized": false,
+  "new_dependency_authorized": false
+ },
+ "fields": [
+  {
+   "field_id": "PIPELINE_ORDER",
+   "group": "pipeline",
+   "state": "DEFINED",
+   "requirement": "Master pipeline order: concept, orthographic dimensions, modular/custom source, optimized asset and LOD, catalog, scene assembly, measured validation, Claude cache/release.",
+   "source_clause": "WE-04C1 spec 3.3, master pipeline",
+   "future_gate": "C2+ G0 production spec",
+   "unknown_reason": null
+  },
+  {
+   "field_id": "RIGHTS_GATE_BEFORE_ACQUISITION",
+   "group": "pipeline",
+   "state": "DEFINED",
+   "requirement": "Rights/source gate runs before any acquisition or production use; rights and engineering are separate vetoes.",
+   "source_clause": "WE-04C1 spec 3.3 and 3.4, admission policy",
+   "future_gate": "ADM-02 source/rights proof with independent review",
+   "unknown_reason": null
+  },
+  {
+   "field_id": "REUSE_FIRST",
+   "group": "pipeline",
+   "state": "DEFINED",
+   "requirement": "Assess existing candidates first (Poly Haven facade/prop/material, PROC_SITEA_ATLAS, PROC_CITY_GEOMETRY); A2 candidate wording never implies approval.",
+   "source_clause": "WE-04C1 spec 3.3, reuse first",
+   "future_gate": "per-candidate rights/dependency review (C1d and later)",
+   "unknown_reason": null
+  },
+  {
+   "field_id": "FORMAT_GLTF2_GLB",
+   "group": "geometry",
+   "state": "DEFINED",
+   "requirement": "Future candidate delivery is local glTF 2.0 / GLB; no external asset binary retrieval under C1.",
+   "source_clause": "WE-04C1 spec 3.3, production contract",
+   "future_gate": "C2+ G0 production spec",
+   "unknown_reason": null
+  },
+  {
+   "field_id": "UNIT_METRE",
+   "group": "geometry",
+   "state": "DEFINED",
+   "requirement": "Asset units are metres.",
+   "source_clause": "WE-04C1 spec 3.3, production contract",
+   "future_gate": "ADM-03 offline file/catalog validation",
+   "unknown_reason": null
+  },
+  {
+   "field_id": "AXIS_UP_Y_RIGHT_HANDED",
+   "group": "geometry",
+   "state": "DEFINED",
+   "requirement": "Right-handed asset-local axes with +Y up; existing runtime conventions are not altered.",
+   "source_clause": "WE-04C1 spec 3.3, production contract",
+   "future_gate": "game adapter defined in a later approved spec",
+   "unknown_reason": null
+  },
+  {
+   "field_id": "AXIS_FRONT_Z_DECLARED",
+   "group": "geometry",
+   "state": "DEFINED",
+   "requirement": "+Z is the declared semantic front where meaningful; per-category exceptions are documented, adapter later.",
+   "source_clause": "WE-04C1 spec 3.3, production contract",
+   "future_gate": "per-category exception list in a later spec",
+   "unknown_reason": null
+  },
+  {
+   "field_id": "PIVOT_NAMED_MEASURED",
+   "group": "geometry",
+   "state": "DEFINED",
+   "requirement": "Pivot is named and measured: ground-contact origin for freestanding prop/building, tile/edge anchor for road/material kit; no arbitrary centre offset.",
+   "source_clause": "WE-04C1 spec 3.3, production contract",
+   "future_gate": "ADM-03 offline file/catalog validation",
+   "unknown_reason": null
+  },
+  {
+   "field_id": "AABB_MINMAX",
+   "group": "geometry",
+   "state": "DEFINED",
+   "requirement": "Record the local AABB min/max of each asset.",
+   "source_clause": "WE-04C1 spec 3.3, production contract",
+   "future_gate": "ADM-03 offline file/catalog validation",
+   "unknown_reason": null
+  },
+  {
+   "field_id": "DIMENSIONS_EXACT",
+   "group": "geometry",
+   "state": "DEFINED",
+   "requirement": "Record exact dimensions measured from the file; none are invented in C1c.",
+   "source_clause": "WE-04C1 spec 3.3, production contract",
+   "future_gate": "ADM-03 offline file/catalog validation",
+   "unknown_reason": null
+  },
+  {
+   "field_id": "ORIENTATION_ATTACHMENT_ANCHORS",
+   "group": "geometry",
+   "state": "DEFINED",
+   "requirement": "Declare orientation and attachment anchors.",
+   "source_clause": "WE-04C1 spec 3.3, production contract",
+   "future_gate": "ADM-03 offline file/catalog validation",
+   "unknown_reason": null
+  },
+  {
+   "field_id": "EXTENTS_NONNEGATIVE_FINITE",
+   "group": "geometry",
+   "state": "DEFINED",
+   "requirement": "All extents are nonnegative and finite.",
+   "source_clause": "WE-04C1 spec 3.3, production contract",
+   "future_gate": "ADM-03 offline file/catalog validation",
+   "unknown_reason": null
+  },
+  {
+   "field_id": "BOUND_VS_CLEARANCE",
+   "group": "geometry",
+   "state": "DEFINED",
+   "requirement": "Geometry bound is kept distinct from collision/interaction clearance.",
+   "source_clause": "WE-04C1 spec 3.3, production contract",
+   "future_gate": "collision decision in a later approved spec",
+   "unknown_reason": null
+  },
+  {
+   "field_id": "SOURCE_NATIVE_FILE",
+   "group": "provenance",
+   "state": "DEFINED",
+   "requirement": "Keep the source native file as future admission evidence.",
+   "source_clause": "WE-04C1 spec 3.3, production contract",
+   "future_gate": "ADM-02 source/rights proof",
+   "unknown_reason": null
+  },
+  {
+   "field_id": "EXPORT_SETTINGS_VERSION",
+   "group": "provenance",
+   "state": "DEFINED",
+   "requirement": "Record deterministic export settings and tool version.",
+   "source_clause": "WE-04C1 spec 3.3, production contract",
+   "future_gate": "ADM-02 source/rights proof",
+   "unknown_reason": null
+  },
+  {
+   "field_id": "FILE_HASH",
+   "group": "provenance",
+   "state": "DEFINED",
+   "requirement": "Record the file hash of each delivered file.",
+   "source_clause": "WE-04C1 spec 3.3, production contract",
+   "future_gate": "ADM-03 offline file/catalog validation",
+   "unknown_reason": null
+  },
+  {
+   "field_id": "NO_HIDDEN_EXTERNAL_RESOURCES",
+   "group": "provenance",
+   "state": "DEFINED",
+   "requirement": "No hidden external resources; exact local dependency closure.",
+   "source_clause": "WE-04C1 spec 3.3 and 3.4, offline gate",
+   "future_gate": "future offline gate (warm install and offline reload)",
+   "unknown_reason": null
+  },
+  {
+   "field_id": "EXTENSION_SUPPORT_R160",
+   "group": "provenance",
+   "state": "DEFINED",
+   "requirement": "Verify glTF extension support against the existing r160 loaders/decoders.",
+   "source_clause": "WE-04C1 spec 3.3, production contract",
+   "future_gate": "ADM-03 offline file/catalog validation",
+   "unknown_reason": null
+  },
+  {
+   "field_id": "NO_NEW_DECODER_DEPENDENCY",
+   "group": "provenance",
+   "state": "DEFINED",
+   "requirement": "No new decoder or compression dependency; Draco/meshopt only after separate provenance and compatibility verification.",
+   "source_clause": "WE-04C1 spec 3.3, production contract",
+   "future_gate": "separate dependency decision by Martin",
+   "unknown_reason": null
+  },
+  {
+   "field_id": "UV_NORMALS_TANGENTS",
+   "group": "surface",
+   "state": "DEFINED",
+   "requirement": "Provide UVs, normals and tangents as needed.",
+   "source_clause": "WE-04C1 spec 3.3, production contract",
+   "future_gate": "ADM-03 offline file/catalog validation",
+   "unknown_reason": null
+  },
+  {
+   "field_id": "MATERIAL_SLOTS",
+   "group": "surface",
+   "state": "DEFINED",
+   "requirement": "Declare material slots.",
+   "source_clause": "WE-04C1 spec 3.3, production contract",
+   "future_gate": "ADM-03 offline file/catalog validation",
+   "unknown_reason": null
+  },
+  {
+   "field_id": "ALPHA_MODES",
+   "group": "surface",
+   "state": "DEFINED",
+   "requirement": "Declare alpha modes.",
+   "source_clause": "WE-04C1 spec 3.3, production contract",
+   "future_gate": "ADM-03 offline file/catalog validation",
+   "unknown_reason": null
+  },
+  {
+   "field_id": "TEXTURE_MAP_DECLARATION",
+   "group": "surface",
+   "state": "DEFINED",
+   "requirement": "Declare texture maps, channels and colour spaces.",
+   "source_clause": "WE-04C1 spec 3.3, production contract",
+   "future_gate": "ADM-03 offline file/catalog validation",
+   "unknown_reason": null
+  },
+  {
+   "field_id": "COLORSPACE_BASECOLOR_SRGB",
+   "group": "surface",
+   "state": "DEFINED",
+   "requirement": "Candidate PBR: base colour in sRGB.",
+   "source_clause": "WE-04C1 spec 3.3, production contract",
+   "future_gate": "ADM-03 offline file/catalog validation",
+   "unknown_reason": null
+  },
+  {
+   "field_id": "COLORSPACE_DATA_MAPS_LINEAR",
+   "group": "surface",
+   "state": "DEFINED",
+   "requirement": "Candidate PBR: normal/roughness/metalness/AO data maps linear.",
+   "source_clause": "WE-04C1 spec 3.3, production contract",
+   "future_gate": "ADM-03 offline file/catalog validation",
+   "unknown_reason": null
+  },
+  {
+   "field_id": "NORMAL_CONVENTION",
+   "group": "surface",
+   "state": "DEFINED",
+   "requirement": "Explicitly declare the normal map convention.",
+   "source_clause": "WE-04C1 spec 3.3, production contract",
+   "future_gate": "ADM-03 offline file/catalog validation",
+   "unknown_reason": null
+  },
+  {
+   "field_id": "CHANNEL_PACKING",
+   "group": "surface",
+   "state": "DEFINED",
+   "requirement": "Declare channel packing; glTF ORM convention only where compatible, no arbitrary swizzle.",
+   "source_clause": "WE-04C1 spec 3.3, production contract",
+   "future_gate": "ADM-03 offline file/catalog validation",
+   "unknown_reason": null
+  },
+  {
+   "field_id": "TILING_SCALE_SEAMS",
+   "group": "surface",
+   "state": "DEFINED",
+   "requirement": "Specify tiling scale and seams for surfaces.",
+   "source_clause": "WE-04C1 spec 3.3, production contract",
+   "future_gate": "future per-asset spec",
+   "unknown_reason": null
+  },
+  {
+   "field_id": "ATLAS_PADDING_MIP_BLEED",
+   "group": "surface",
+   "state": "DEFINED",
+   "requirement": "Atlas padding and mip bleed are evaluated in future tests.",
+   "source_clause": "WE-04C1 spec 3.3, production contract",
+   "future_gate": "future measured validation",
+   "unknown_reason": null
+  },
+  {
+   "field_id": "NO_BLANKET_CAP",
+   "group": "surface",
+   "state": "DEFINED",
+   "requirement": "No blanket texture/triangle/draw cap is set here.",
+   "source_clause": "WE-04C1 spec 3.3, production contract",
+   "future_gate": "future per-asset/scene budget decision",
+   "unknown_reason": null
+  },
+  {
+   "field_id": "NO_NEGATIVE_OR_ZERO_SCALE_LOD",
+   "group": "lod",
+   "state": "DEFINED",
+   "requirement": "No negative or zero scale as a hidden production LOD rule; existing runtime behaviour untouched.",
+   "source_clause": "WE-04C1 spec 3.3, LOD contract",
+   "future_gate": "future LOD spec",
+   "unknown_reason": null
+  },
+  {
+   "field_id": "LOD_BOUNDS_PRESERVED",
+   "group": "lod",
+   "state": "DEFINED",
+   "requirement": "LOD variants preserve semantic bounds, attachment points and gameplay silhouette; L1/L2 invariant in approved migrated area.",
+   "source_clause": "WE-04C1 spec 3.3, LOD contract",
+   "future_gate": "future LOD spec",
+   "unknown_reason": null
+  },
+  {
+   "field_id": "LOD_VARIANT_MEASUREMENT",
+   "group": "lod",
+   "state": "DEFINED",
+   "requirement": "Each LOD variant separately measured: triangles, materials, texture dimensions, resource estimates.",
+   "source_clause": "WE-04C1 spec 3.3, LOD contract",
+   "future_gate": "future measured validation",
+   "unknown_reason": null
+  },
+  {
+   "field_id": "LOD_SWITCH_FUTURE",
+   "group": "lod",
+   "state": "UNKNOWN_DOCUMENTED",
+   "requirement": "Switching method, hysteresis and distances are not set here; no invented LOD distance.",
+   "source_clause": "WE-04C1 spec 3.3, LOD contract",
+   "future_gate": "future approved per-asset/scene LOD decision",
+   "unknown_reason": "switching method/hysteresis/distances need a future approved per-asset or per-scene decision; none invented"
+  },
+  {
+   "field_id": "LOD_ALL_11_PRESETS_FUTURE",
+   "group": "lod",
+   "state": "UNKNOWN_DOCUMENTED",
+   "requirement": "All 11 presets need explicit future visual/LOD mapping or approved fail-closed behaviour; no auto-quality restoration.",
+   "source_clause": "WE-04C1 spec 3.3, presets",
+   "future_gate": "future approved per-preset mapping",
+   "unknown_reason": "per-preset LOD mapping for all 11 presets is a future decision; no mapping recorded in C1c"
+  },
+  {
+   "field_id": "COLLISION_CLASSIFICATION",
+   "group": "collision",
+   "state": "DEFINED",
+   "requirement": "Collision proxy requirement class is one of NONE_PROVEN_NON_GAMEPLAY, REQUIRED, SHARED_OR_EXTERNAL, UNKNOWN, with rationale.",
+   "source_clause": "WE-04C1 spec 3.3, collision",
+   "future_gate": "future collision ownership/physics decision",
+   "unknown_reason": null
+  },
+  {
+   "field_id": "COLLISION_NAV_METADATA_PROTECTED",
+   "group": "collision",
+   "state": "DEFINED",
+   "requirement": "Required collision definition and nav/mission/camera metadata cannot be removed for visual optimization.",
+   "source_clause": "WE-04C1 spec 3.3, collision",
+   "future_gate": "future engineering gate",
+   "unknown_reason": null
+  },
+  {
+   "field_id": "ROAD_KIT_ENGINEERING_PRESERVED",
+   "group": "road",
+   "state": "DEFINED",
+   "requirement": "Future road kits keep approved engineering dimensions and terrain/grade/nav constraints; concept widths only for new roads.",
+   "source_clause": "WE-04C1 spec 3.3, road kits",
+   "future_gate": "separate road engineering gate",
+   "unknown_reason": null
+  },
+  {
+   "field_id": "SITE_A_WE0102_PROTECTED",
+   "group": "road",
+   "state": "DEFINED",
+   "requirement": "Site A and WE-01/02 protections unchanged.",
+   "source_clause": "WE-04C1 spec 3.3, protections",
+   "future_gate": "existing WE-01/02 gates",
+   "unknown_reason": null
+  },
+  {
+   "field_id": "GRADE_DEFINITIONS_SPH",
+   "group": "grade",
+   "state": "DEFINED",
+   "requirement": "S = repeatable support, P = selected close-visible, H = limited focal; grade is not LOD, placement tier, engineering class or ART PASS.",
+   "source_clause": "WE-04C1 spec 3.3, grades",
+   "future_gate": "future per-asset spec",
+   "unknown_reason": null
+  },
+  {
+   "field_id": "GRADE_TEXTURE_REFERENCE_POINTS",
+   "group": "grade",
+   "state": "DEFINED",
+   "requirement": "512/1024/2048 px are candidate grade reference points only, not maximums or obligations.",
+   "source_clause": "WE-04C1 spec 3.3, grades",
+   "future_gate": "future per-asset spec",
+   "unknown_reason": null
+  },
+  {
+   "field_id": "GRADE_CANNOT_OVERRIDE_GATES",
+   "group": "grade",
+   "state": "DEFINED",
+   "requirement": "Grade cannot override license, offline, L1/L2 or performance gates; no approval or promotion by grade.",
+   "source_clause": "WE-04C1 spec 3.3, grades",
+   "future_gate": "all gates remain independent",
+   "unknown_reason": null
+  },
+  {
+   "field_id": "DEVICE_BUDGETS_FUTURE",
+   "group": "grade",
+   "state": "UNKNOWN_DOCUMENTED",
+   "requirement": "Device budgets and metrics (S26 Ultra / Tab S11, 30 FPS planning only) are pending; C1 asserts no device performance.",
+   "source_clause": "WE-04C1 spec 3.3, device context",
+   "future_gate": "future measured device budget decision",
+   "unknown_reason": "device budgets and metrics are pending future measurement and decision; C1 asserts no device performance"
+  },
+  {
+   "field_id": "OFFLINE_CLOSURE",
+   "group": "provenance",
+   "state": "DEFINED",
+   "requirement": "Future offline gate: exact local dependency closure, controlled warm install and offline reload under service-worker control, no failed required requests.",
+   "source_clause": "WE-04C1 spec 3.4, offline gate",
+   "future_gate": "future offline gate in a later approved spec",
+   "unknown_reason": null
+  },
+  {
+   "field_id": "TOOL_PROCUREMENT",
+   "group": "provenance",
+   "state": "DEFINED",
+   "requirement": "Blender or other tool names are examples only; no tool procurement or installation is authorized here.",
+   "source_clause": "WE-04C1 spec 3.3, tools",
+   "future_gate": "separate tool decision by Martin",
+   "unknown_reason": null
+  },
+  {
+   "field_id": "ADAPTER_EXCEPTION",
+   "group": "provenance",
+   "state": "DEFINED",
+   "requirement": "Per-category axis/front exceptions and the game adapter are documented later; existing conventions stay unchanged.",
+   "source_clause": "WE-04C1 spec 3.3, production contract",
+   "future_gate": "later approved adapter spec",
+   "unknown_reason": null
+  },
+  {
+   "field_id": "INDEPENDENCE_C_BR_ART",
+   "group": "pipeline",
+   "state": "DEFINED",
+   "requirement": "C+ composition, BR grades and the ART rubric stay independent of S/P/H grades; no new district mapping or layout.",
+   "source_clause": "WE-04C1 spec 3.3, grades",
+   "future_gate": "existing C+/BR/ART gates",
+   "unknown_reason": null
+  },
+  {
+   "field_id": "REGIONAL_SHARES_PLAN",
+   "group": "pipeline",
+   "state": "UNKNOWN_DOCUMENTED",
+   "requirement": "Regional S/P/H shares (CBD, Midtown, Old Town, Suburbs, X01, H02) are reference only, not the current distribution.",
+   "source_clause": "WE-04C1 spec 3.3, grades",
+   "future_gate": "future Martin/G0 planning decision",
+   "unknown_reason": "regional shares are reference planning figures; no regional allocation is decided or recorded in C1c"
+  },
+  {
+   "field_id": "FINAL_BUILDING_DECISION",
+   "group": "pipeline",
+   "state": "UNKNOWN_DOCUMENTED",
+   "requirement": "No final building production A/B/C decision or site placement is made in C1c.",
+   "source_clause": "WE-04C1 spec 3.3, seeds",
+   "future_gate": "future Martin/G0 building decision",
+   "unknown_reason": "the final building production A/B/C decision and site placement are deferred to a later decision"
+  },
+  {
+   "field_id": "NO_AUTO_QUALITY_RESTORATION",
+   "group": "grade",
+   "state": "DEFINED",
+   "requirement": "No automatic quality restoration; presets need explicit mapping or approved fail-closed behaviour.",
+   "source_clause": "WE-04C1 spec 3.3, presets",
+   "future_gate": "future per-preset mapping decision",
+   "unknown_reason": null
+  }
+ ],
+ "collision_classes": [
+  "NONE_PROVEN_NON_GAMEPLAY",
+  "REQUIRED",
+  "SHARED_OR_EXTERNAL",
+  "UNKNOWN"
+ ],
+ "ai_reference": {
+  "not_mesh": true,
+  "not_texture_ready": true,
+  "not_collision_proxy": true,
+  "not_ownership_proof": true,
+  "default_use": "REFERENCE_ONLY",
+  "provenance_fields": [
+   "provider",
+   "generation_date",
+   "applicable_terms",
+   "inputs",
+   "source_rights",
+   "permitted_use",
+   "third_party_marks",
+   "author_editor",
+   "transformation_provenance",
+   "anti_scrape_compliance",
+   "brand_replica_check"
+  ],
+  "grants_asset_permission": false,
+  "grants_rights": false
+ },
+ "admission_steps": [
+  {
+   "step_id": "ADM-01",
+   "order": 1,
+   "requires_prior": null,
+   "grants_permission": false,
+   "description": "Proposal of the exact asset version and intended use."
+  },
+  {
+   "step_id": "ADM-02",
+   "order": 2,
+   "requires_prior": "ADM-01",
+   "grants_permission": false,
+   "description": "Source, rights and dependency proof with independent review; rights and engineering are separate vetoes."
+  },
+  {
+   "step_id": "ADM-03",
+   "order": 3,
+   "requires_prior": "ADM-02",
+   "grants_permission": false,
+   "description": "Offline compatible file and catalog validation."
+  },
+  {
+   "step_id": "ADM-04",
+   "order": 4,
+   "requires_prior": "ADM-03",
+   "grants_permission": false,
+   "description": "Separate Martin asset permission plus an approved C2/other implementation spec and the B3 prerequisite."
+  },
+  {
+   "step_id": "ADM-05",
+   "order": 5,
+   "requires_prior": "ADM-04",
+   "grants_permission": false,
+   "description": "Implementation with separate engineering, device, art and PWA tests."
+  },
+  {
+   "step_id": "ADM-06",
+   "order": 6,
+   "requires_prior": "ADM-05",
+   "grants_permission": false,
+   "description": "Claude cache/release only after approval."
+  }
+ ],
+ "schema_id": "C1C_STD_V1",
+ "schema_version": "1.0",
+ "generated_utc": "2026-12-08T12:00:00Z",
+ "semantic_hash": "e978fd3126a5bb79d136d45951c0f02e2d939ba6be24bb67cc2af1537c4d402a"
+}

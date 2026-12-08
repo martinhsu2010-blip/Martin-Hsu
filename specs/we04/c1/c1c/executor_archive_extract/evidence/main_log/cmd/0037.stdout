@@ -1,0 +1,14 @@
+15c15,16
+< req, briefs, ids = {r[0]: r for r in tsv("requirements.tsv")}, {r[0]: r for r in tsv("briefs.tsv")}, R["admission_steps"]
+---
+> req, briefs = {r[0]: r for r in tsv("requirements.tsv")}, {r[0]: r for r in tsv("briefs.tsv")}
+> ids = R["admission_steps"]
+34,35c35,39
+<     ti = {k: {"state": "UNKNOWN", "unknown_reason": WHY % k} for k in ("dimensions", "pivot", "material", "lod", "collision")}
+<     slots.append(dict(x, intended_use=b[3], candidate_route=b[1], reuse_candidate_ids=[] if b[2] == "-" else b[2].split(","),
+---
+>     keys = ("dimensions", "pivot", "material", "lod", "collision")
+>     ti = {k: {"state": "UNKNOWN", "unknown_reason": WHY % k} for k in keys}
+>     rid = [] if b[2] == "-" else b[2].split(",")
+>     refs = [{"asset_id": i, "c1b_status": R["c1b_reuse_status"][i]} for i in sorted(rid)]
+>     slots.append(dict(x, intended_use=b[3], candidate_route=b[1], reuse_candidate_ids=rid, reuse_status_refs=refs,

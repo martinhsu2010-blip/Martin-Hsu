@@ -1,0 +1,19 @@
+Files read for C1c (read-only, clone at BASE 62c950ee227835c18f9e6efc3edf8ada45bdd9e2; first step 0 at 76bb9ba)
+Every grep/head/sed named a single file; no wildcard covered the reviewer-only files.
+
+Frozen inputs (sha256 in main log seq 23 and 25):
+  specs/WE-04C1-spec-v1.1.md (sections 3.3, 3.4 admission policy, 4, 5 rows C1-06/C1-07/NC-C1-14..16/19/20)
+  specs/we04/c1/freeze/c1c/c1c_freeze.md (old version at 76bb9ba, then refreeze v2)
+  specs/we04/c1/freeze/c1c/c1c_schemas.json, c1c_registry.json (old and v2)
+  specs/we04/c1/freeze/c1c/fixtures/c1c_fixtures_part1..10.json (v2; old part1..5 read at 76bb9ba)
+  specs/we04/c1/freeze/normalize.py, line_count.py, test_counter.py, regression_runner.sh (hash only; line_count.py run)
+  specs/we04/c1/c1b/executor_archive_extract/file_catalog.json, prototype_catalog.json, catalog_report.md
+  specs/we04/c1/c1a/c1a_errata.json
+Reused C1b sources: scratch c1b/src/cl.py, reg.py (byte-identical copies), c1b/src/pack.py (read as a template only).
+Uploaded by Martin: handoff, step-0 decision, reserve decision, refreeze supplement, BASE note, and copies of the
+v2 freeze/registry/schemas/fixtures (hashes identical to the clone, seq 23).
+
+Reviewer-only files: never opened (c1c_oracle.py, gen_ref.py, build_fixtures_c.py, mk_registry.py, mk_schemas.py,
+C1a/C1b oracle/real_external/gen_real/build_fixtures/run_oracle_tests/oracle_test_output).
+Their names appeared in two listings: `ls` of freeze/c1c (names only) and `git diff --stat 76bb9ba..62c950e`
+(main log seq 26: names and +/- line counts only, no content). Claude-review ruled this not a violation.

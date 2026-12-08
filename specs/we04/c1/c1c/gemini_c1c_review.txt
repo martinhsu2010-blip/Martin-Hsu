@@ -1,0 +1,281 @@
+REPORT Gemini -> Claude-review
+Task: T-019C1 / WE-04C1 Stage C1c — Independent Cross-Model Review (D-139, policy-only mode D-164/D-168/D-169)
+Reviewer: Gemini (Antigravity), read-only
+Date (UTC): 2026-12-08
+Fixed BASE: 62c950ee227835c18f9e6efc3edf8ada45bdd9e2 (main, refreeze v2 D-169 / PR #255)
+
+========================================================================
+1. VERDICT
+========================================================================
+VERDICT: APPROVE (conditional on Claude-review verifying the unattached
+c1c_final_log.tar.xz [sha256 875e5b3f35f0f84b3cb20a54554e444ccb4441c8ea995e8ad9b28e8889bc44a4]
+and recording the non-normative prose errata below).
+
+Rationale:
+- 0 CRITICAL, 0 HIGH findings.
+- Every normative deliverable (5 JSON files, 4 section-5 semantic hashes,
+  3 zh policy .md files, manifest.json 278/278, tar archive 279 members /
+  428,906 B, 101/101 fixture cases, 4/4 self-controls, 22/22 BASE
+  regressions, policy-only mode, and 367/370 line accounting) PASSED
+  independent verification.
+- The 2 factual discrepancies are confined to non-normative prose in
+  c1c_report.md §3 (plus 1 stale line-total typo in evidence/anomalies.txt
+  L5); neither affects any JSON artifact, policy file, or blocker safety
+  (the index.html discrepancy conservatively over-reports blockers rather
+  than hiding any). No legal conclusions are made in this review.
+
+========================================================================
+2. SEVERITY-RANKED FINDINGS
+========================================================================
+CRITICAL: None.
+HIGH: None.
+
+MEDIUM-1 [Factual inaccuracy in c1c_report.md §3 L34 & L44 vs C1b data]:
+- Claim: c1c_report.md L34 lists models/cars/fordgt500cop, lexuslc500,
+  porsche911 (BLOCKED, E-06) under index.html's direct local_dep_ids, and
+  L44 claims "index.html 把所有執行期檔案列為本機相依" (index.html lists
+  all runtime files as local dependencies).
+- Verified C1b truth (specs/we04/c1/c1b/executor_archive_extract/
+  file_catalog.json & dependency_graph.json):
+  * index.html.local_dep_ids contains 55 files (not all 104 runtime files):
+    3 UNKNOWN/BLOCKED (css/app.css, icons/apple-touch-icon.png,
+    icons/icon-192.png), 5 PARTIAL/BLOCKED (models/Michelle.glb,
+    Soldier.glb, Xbot.glb, ferrari.glb, textures/waternormals.jpg), and
+    47 PARTIAL/REVIEW_REQUIRED (including the 3 libs/draco/* files).
+  * models/cars/fordgt500cop.glb, models/cars/lexuslc500.glb, and
+    models/cars/porsche911.glb are NOT in index.html.local_dep_ids; their
+    only incoming edge in dependency_graph.json is ('sw.js:PRECACHE',
+    'precache') (same as icons/icon-512.png, icons/icon-maskable-512.png,
+    and FXAAShader.js).
+- Correlated cause: evidence/files_read.txt shows the executor read
+  file_catalog.json and prototype_catalog.json (main_log seq 25) but did
+  not read dependency_graph.json (acknowledged in L44).
+- Impact: Non-normative prose only; conservative over-reporting of blockers
+  (does not mask any blocker or alter any JSON/policy file). Recommended:
+  record in C1c acceptance errata (no archive rebuild required unless
+  Claude-review/Martin requires clean prose).
+
+MEDIUM-2 [Factual inaccuracy in c1c_report.md §3 L38 vs C1b data]:
+- Claim: c1c_report.md L38 describes VHAP-PRP-003
+  (modular_urban_apartments_facade_1k) direct files as
+  ".gltf、8k .bin、9 張 1k jpg".
+- Verified C1b truth (prototype_catalog.json): VHAP-PRP-003 has 14
+  file_refs = 1 .gltf + 1 8k .bin + 12 1k jpg (4 material sets: objects,
+  plaster, trim_01, trim_02 x 3 maps arm/diff/nor_gl = 12, not 9).
+- Impact: Non-normative prose only; prototype_seed_plan.json is unaffected.
+  Recommended: record in C1c acceptance errata.
+
+MEDIUM-3 [Disclosed executor process violations: A-01, A-02, A-10]:
+- A-01: Exceeded original 300-line cap (307 > 300) without stopping at the
+  260/270 checkpoint; conditionally remediated by Claude-review's approved
+  70-line reserve draw (cap 370, remaining reserve 20, final 367/370).
+- A-02: src/build.py v1 had 3 lines >120 chars (L15=121c, L34=126c,
+  L35=125c, confirmed in evidence/versions/build_v1.py.txt & main_log seq
+  17) and src/pack.py v1 had 1 line >120 chars (L10, confirmed in main_log
+  seq 40); both were caught by frozen line_count.py and fixed before use.
+- A-10: First final-packaging attempt included 6 lines of unlogged shell
+  logic (4 command substitutions + 2 stray no-op commands including
+  forbidden inline `python3 -c 0` and an empty `for` loop). That attempt
+  was discarded and rebuilt, and all 6 lines were conservatively charged to
+  the line ledger (361 + 6 = 367 <= 370).
+- Assessment: All violations are transparently disclosed in anomalies.txt,
+  line_ledger.txt, and c1c_report.md §10, and the final artifact was cleanly
+  produced within the approved 370 cap.
+
+LOW-1 [Stale total in evidence/anomalies.txt L5 (A-01)]:
+- evidence/anomalies.txt L5 states "Final total 361." instead of 367
+  (stale after A-10 added +6 unlogged shell lines; evidence/line_ledger.txt
+  and c1c_report.md §10 correctly state 367).
+
+========================================================================
+3. WHAT WAS RUN & VERIFIED RESULTS
+========================================================================
+
+3.1 Handoff, Archive, Wrapper & Manifest Integrity (Item 1)
+- Handoff file: HANDOFF_ClaudeReview_to_Gemini_C1c_review_en.md
+  * 2,977 B, sha256 d237c88984cb8d7c59b882c62665a8f8db7bbb310aff3882d0b4666aae7a06c
+- Phone wrapper HTML: Download_we04c1_c_NOT_FOR_RUNTIME.html
+  * 66,864 B, sha256 b34876e68328cd7551c48e4cf2f2491ced8d610a23e1f3f78c89634ad12d10fb (MATCH)
+- Decoded tar archive: we04c1_c_NOT_FOR_RUNTIME.tar.xz
+  * 49,748 B, sha256 a7df93285e1f194ae6fd8a6fd0b259476c9187cf6fc2e501c2ea71fc0a60fb0d (MATCH)
+- Final log archive: c1c_final_log.tar.xz
+  * Expected sha256 875e5b3f35f0f84b3cb20a54554e444ccb4441c8ea995e8ad9b28e8889bc44a4
+  * NOT ATTACHED in Gemini upload bundle — NOT VERIFIED (see Section 5).
+- Tar member audit:
+  * 279 regular members, 0 symlinks/hardlinks/non-regular, 0 unsafe paths,
+    0 duplicate paths, 428,906 B unpacked (EXACT MATCH).
+  * Exact 5 .json members: c1c_dispatch.json, c1c_schema.json,
+    manifest.json, production_standard.json, prototype_seed_plan.json.
+- manifest.json audit:
+  * 278 entries = exact set of all non-self members (0 missing, 0 extra).
+  * 278/278 recomputed byte lengths and SHA-256 hashes MATCH.
+
+3.2 Schema Validation, Frozen Copies & Section-5 Semantic Hashes (Item 2)
+- Independent verifier: gemini_c1c_review_verifier.py
+  * 21,057 B, 446 lines
+  * sha256 bb62a9e804e225b68595777f0efd839df2ea15530fcdb54b091fda6c829e4add
+  * Output log: review_verifier_output.txt (2,415 B, 25 lines,
+    sha256 d7750548ad30bb53aa37c42a7a259dea8f3dae958446a957a8575745f8a801c1)
+- All 5 JSONs pass independent schema validation against frozen
+  c1c_schemas.json (0 errors).
+- All 5 JSONs carry generated_utc = "2026-12-08T12:00:00Z".
+- Section-5 semantic hashes (4/4 MATCH; c1c_dispatch.json & c1c_schema.json
+  equal frozen copies):
+  * c1c_dispatch.json       : 38c23f0155af4565a5f9715bccbebba47ee75fd776b34d0cf900e340ad9b2bbb (MATCH frozen)
+  * c1c_schema.json         : 276c3bda61f2b7dc3e2e2d93efe28ddf298338d1e06bad351aa0de482f5d5b97 (MATCH frozen)
+  * production_standard.json: e978fd3126a5bb79d136d45951c0f02e2d939ba6be24bb67cc2af1537c4d402a (MATCH)
+  * prototype_seed_plan.json: b0dde11966aeadde12c9427cc74ea1a77cb4eee32db67521f48923fe69f5bff1 (MATCH)
+
+3.3 Content Verification vs Frozen c1c_registry.json (Item 3)
+- 50 production_standard fields: exact ID set, state, group, requirement
+  <= 200 chars, unknown_reason non-empty iff UNKNOWN_DOCUMENTED else null.
+- 11 AI provenance required field names: exact match.
+- 6 admission steps (ADM-01..ADM-06): exact match.
+- 54 prototype_seed_plan slots:
+  * Family counts: RAL01=8, RAL02=12, RAL03=10, RAL04=8, RAL05=10, RAL06=6.
+  * Grade counts: S=32, P=19, H=3; every per-slot family & grade matches.
+  * target_inputs: all 5 sub-fields (dimensions, pivot, material, lod,
+    collision) = UNKNOWN with non-empty unknown_reason across all 54 slots.
+  * Planning-only fields verified; all 54 slots have collision_class =
+    UNKNOWN and all 8 validation_requirements including LICENSE.
+  * Candidate routes: 17 REUSE_CANDIDATE_UNVERIFIED (referencing 8 C1b
+    prototype IDs: VHAP-PRC-001/002/003, VHAP-PRP-002/003/004/005/006),
+    33 NEW_CUSTOM_FUTURE, 4 UNKNOWN. All reuse_status_refs match
+    c1b_reuse_status.
+  * All 5 flags = false (production_admitted, c2_ready, asset_permission,
+    acquisition_authorized, new_dependency_authorized).
+  * Overclaim phrase scan: 0 hits in JSON/TSV; positive controls verified
+    active (EN overclaim triggers C1-08/OVERCLAIM_PHRASE; ZH+EN positive
+    control hit ['已核准', 'rights cleared']).
+
+3.4 Three ZH Policy .md Files & c1c_report.md Spot-Checks (Item 4)
+- Manual full read of all 3 zh policy files:
+  * vhap_production_standard.md (72 lines), asset_admission_checklist.md
+    (19 lines), art_reference_policy.md (22 lines).
+  * Every required token present (all 50 field IDs, 6 admission steps,
+    11 AI provenance names).
+  * Zero approval, clearance, or commercial-readiness claims (every
+    occurrence of 核准/清除 is an explicit negation or future-gate boundary).
+- Spot-checks of c1c_report.md against accepted C1b file_catalog.json,
+  dependency_graph.json, prototype_catalog.json, and c1a_errata.json:
+  * PASS: All 8 reused C1b prototype IDs & slot references match
+    prototype_seed_plan.json and C1b prototype_catalog.json.
+  * PASS: VHAP-PRP-002/004/005/006 file counts (5 files each: 1 .gltf,
+    1 .bin, 3 .jpg) match C1b prototype_catalog.json.
+  * PASS: Poly Haven non-prototype textures (12 files across 6 sets, all
+    PARTIAL/REVIEW_REQUIRED; asphalt_02 lacks diff; slots RAL01-04/05/08
+    & RAL06-02 set to UNKNOWN) match C1b file_catalog.json.
+  * PASS: FXAAShader.js (E-02) absent from index.html.local_dep_ids;
+    VHAP-PRP-001 (E-05) and CHR/VEH unused.
+  * DISCREPANCY (MEDIUM-1): L34/L44 index.html.local_dep_ids overstated
+    (55 actual, excludes 3 sw.js:PRECACHE-only car .glb files).
+  * DISCREPANCY (MEDIUM-2): L38 VHAP-PRP-003 jpg count stated as 9
+    (actual 12 in C1b prototype_catalog.json).
+
+3.5 Fixtures & Self-Controls (Item 5)
+- Independent Gemini verifier on all 10 frozen fixture parts:
+  * 101/101 STRICT PASS (0 mismatches).
+- Independent Gemini self-controls on real extracted archive:
+  * 19a (omit from manifest): ['C1-09/D1_OMITTED_FROM_MANIFEST'] — PASS
+  * 19b (unlisted .json): ['C1-09/D1_UNLISTED_JSON'] — PASS
+  * 20a (tampered semantic_hash): ['C1-09/D2_SEMANTIC_HASH'] — PASS
+  * 20c (reordered JSON keys/arrays positive control): [] — PASS
+- Independent execution of executor's extract/src/check.py (python3 -I):
+  * fixtures (parts 1..10): identical_valid_bundles True cases 101;
+    ALL_PASS 102 of 102 (exit 0).
+  * real (extract + tar.xz): tar_vs_manifest True members 279 unpacked
+    428906; REAL + SELF_19a/19b/20a/20c; ALL_PASS 6 of 6 (exit 0).
+
+3.6 Logs, Line Accounting & 22/22 Regression (Item 6)
+- evidence/main_log/command_log.jsonl:
+  * 61 entries, seq 1..61 continuous, 0 hash mismatches.
+  * All 7 non-zero exits (seq 13, 17, 24, 34, 37, 38, 40) preserved and
+    verified against anomalies.txt (including A-02 over-120 at seq 17/40,
+    A-04 reg.py relative path at seq 13, A-05 refreeze v2 fixture failure
+    at seq 24, A-06 requirements.tsv key rename at seq 38; seq 34/37 are
+    expected diff exit 1).
+  * seq 26 (`git diff --stat 76bb9ba..62c950ee`) lists forbidden filenames
+    and line counts only (disclosed as A-08); zero forbidden file content
+    reads across all 61 commands. Note: seq 38/39 invoked `python3 -E -s`
+    (instead of `-I`) so src/build.py could import sibling src/check.py.
+- src/data/*.tsv (admission.tsv 6L, briefs.tsv 54L, requirements.tsv 50L):
+  * Verified pure data (no disguised code, 0 overclaim hits).
+- Frozen line_count.py (sha256 dbaa0718...) run independently on src/*.py:
+  * build.py=51, check.py=223, cl.py=31, pack.py=25, reg.py=20 -> total 350
+    lines, 0 over-120, 0 semicolon chains, exit 0.
+  * Byte-identical reuse confirmed: src/cl.py (03895ed4...4f73) == C1b
+    cl.py; src/reg.py (5711fef7...31c) == C1b reg.py.
+  * Replaced-line diffs independently verified: build_v1 (47L) -> build
+    (51L) = 3 replaced; check_v2_r01 (206L) -> check (223L) = 4 replaced
+    (R-03) + 2 replaced (R-01) = 6; pack (24L -> 25L) = 1 replaced; total
+    replaced = 10.
+  * Ledger arithmetic verified: 350 (current) + 1 (setup) + 10 (replaced)
+    + 6 (A-10 unlogged shell) = 367 <= 370 (300 + approved 70 reserve draw).
+- evidence/reg_log/command_log.jsonl:
+  * 66 entries, seq 1..66 continuous, 66/66 exit 0, 0 hash mismatches
+    (22 PRE at 76bb9ba + 22 PRE2 at 62c950ee + 22 POST at 62c950ee).
+- Independent Gemini baseline regression at BASE 62c950ee:
+  * 22/22 commands exit 0 (9/9 AGENTS checks PASS: syntax, i18n_py,
+    i18n_mjs, hud, camera at 62c950ee, traffic, collision, suburb, urban;
+    13/13 WE-03 checks exit 0: 11 PASS + expected RESULT: INCONCLUSIVE
+    exit 0 on we03_f1_stress_check.mjs and we03_f1_report_check.mjs).
+  * Post-run check: git rev-parse HEAD == 62c950ee227835c18f9e6efc3edf8ada45bdd9e2,
+    git rev-parse --is-shallow-repository == false,
+    git status --porcelain == '' (strictly read-only).
+
+3.7 Policy-Only Mode & Repository Boundary (Item 7)
+- Policy-only mode upheld: nothing cleared, no asset action taken,
+  production_admitted = false (all 5 flags false), no C1d/CREDITS/runtime/
+  sw.js CACHE changes.
+- git diff --name-only 368fdbbf..62c950ee: 53 files changed, 0 runtime
+  files (docs/specs only).
+
+3.8 GitHub main Branch Protection & Rulesets Re-check
+- gh api repos/martinhsu2010-blip/Martin-Hsu/branches/main/protection:
+  * required_pull_request_reviews: enabled (required_approving_review_count=0,
+    dismiss_stale_reviews=false, require_code_owner_reviews=false,
+    require_last_push_approval=false)
+  * enforce_admins: enabled (true)
+  * allow_force_pushes: false
+  * allow_deletions: false
+  * required_signatures: false
+  * required_linear_history: false
+  * lock_branch: false
+- gh api repos/martinhsu2010-blip/Martin-Hsu/rulesets:
+  * [] (empty)
+
+========================================================================
+4. FORBIDDEN-FILE ATTESTATION
+========================================================================
+I attest that I did NOT open, read, parse, grep, or inspect any of the 16
+reviewer-only / oracle files in the repository during this review or prior
+C1a/C1b/C1c sessions:
+- C1c (0/5 opened): specs/we04/c1/freeze/c1c/{c1c_oracle.py, gen_ref.py,
+  build_fixtures_c.py, mk_registry.py, mk_schemas.py}
+- C1b (0/6 opened): specs/we04/c1/freeze/c1b/{c1b_oracle.py,
+  c1b_real_external_oracle.json, gen_real.py, build_fixtures_b.py,
+  run_oracle_tests_b.py, oracle_test_output_b.txt}
+- C1a (0/5 opened): specs/we04/c1/freeze/c1a/{c1a_oracle.py,
+  c1a_real_external_oracle.json, build_fixtures.py, run_oracle_tests.py,
+  oracle_test_output.txt}
+(An automated string scan was run ONLY inside the extracted executor
+archive to verify the executor did not leak oracle filenames; the only
+occurrences inside the archive are in evidence/files_read.txt [executor's
+own unread attestation] and evidence/main_log/cmd/0026.stdout [`git diff
+--stat`, disclosed as A-08].)
+
+========================================================================
+5. BLIND SPOTS & UNVERIFIED ITEMS
+========================================================================
+1. c1c_final_log.tar.xz (handoff expected sha256
+   875e5b3f35f0f84b3cb20a54554e444ccb4441c8ea995e8ad9b28e8889bc44a4) was
+   NOT attached in the upload directory provided to Gemini. Consequently,
+   Gemini could not verify its SHA-256 or inspect the final packaging
+   command log entries after main_log seq 61 (including the exact commands
+   and recovery sequence for A-10). Claude-review must verify
+   c1c_final_log.tar.xz independently before final acceptance.
+2. All 22 baseline regression checks were executed in headless Linux
+   Node/Python; no real mobile browser, WebGL, offline PWA, or device FPS
+   measurements were performed (policy-only stage, no runtime changes).
+3. No legal review or rights determination was performed; all rights and
+   license fields remain unverified/policy-only as specified.
