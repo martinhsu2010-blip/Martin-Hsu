@@ -1,0 +1,61 @@
+{
+ "meta": {
+  "task": "T-020A2-S0b",
+  "index_sha256": "d1a2f20abdd60f30f13187911d81e565f3a68d96860ace69b06d14b86a14a082",
+  "cache": "vh-2026-12-02-02",
+  "node": "v22.23.5",
+  "headless": true,
+  "seeds": [
+   1,
+   2,
+   3
+  ],
+  "traces": true,
+  "class": {
+   "recW": 0.05,
+   "recLat": 2,
+   "lockW": 0.15
+  },
+  "started": "2026-12-08T15:05:27.008Z",
+  "label": "variants DIAGNOSTIC, never BASE",
+  "runtime_s": 215.291
+ },
+ "files": [
+  "q0_gate",
+  "q1_p1_1",
+  "q1_p1_2",
+  "q1_p2_1",
+  "q1_p2_2",
+  "q1_p2_3",
+  "q1_p2_4",
+  "q1_p2_5",
+  "q1_p2_6",
+  "q1_p2_7",
+  "q1_p3a_1",
+  "q1_p3a_2",
+  "q1_p3a_3",
+  "q1_p3a_4",
+  "q1_p3a_5",
+  "q1_p3a_6",
+  "q1_p3a_7",
+  "q1_p3b",
+  "q2_slope",
+  "q3_coast_1",
+  "q3_coast_2",
+  "q3_coast_3",
+  "q5_orient_1",
+  "q5_orient_2",
+  "q4_corner"
+ ],
+ "log": [
+  "Q0 {\"anchors\":75,\"anchors_reproduced\":true,\"rows\":399,\"digest_equal\":398,\"class_equal\":399}",
+  "q1_p1 rows 1596 t=9.874s",
+  "q1_p2 rows 7776 t=42.311s",
+  "q1_p3a rows 7776 t=189.721s",
+  "q1_p3b rows 648 t=196.694s",
+  "q2_slope rows 540 t=202.564s",
+  "q3_coast rows 288 t=212.124s",
+  "q5_orient rows 198 t=213.415s",
+  "q4_corner rows 432 t=215.291s"
+ ]
+}
