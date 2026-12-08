@@ -68,3 +68,4 @@
 2026-12-08: T-020 Driving & Living World Renaissance registered as a series umbrella (D-171/D-172, `specs/T-020-spec-v1.1.md`, G0 review and confirmation with G1/G2); no child authorized; C1d paused.
 2026-12-08: T-020A1 registered (D-173, `specs/T-020A1-spec-v1.0.md` with G0 conditions A1-C1..C7); nothing authorized; S0 awaits method addendum and Martin authorization.
 2026-12-08: T-020A1-S0 authorized (D-174) with Claude-impl as implementer under the S0 method addendum; nothing else authorized.
+2026-12-08: T-020A1-S0 accepted (D-175): NO_CHANGE for steering law, G05 accepted as existing, top-speed yaw finding noted for T-020A2; S1 not opened.
