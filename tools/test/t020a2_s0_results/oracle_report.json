@@ -1,0 +1,68 @@
+{
+ "base": "d1a2f20abdd60f30f13187911d81e565f3a68d96860ace69b06d14b86a14a082",
+ "rows_expected_per_process": 5259,
+ "traced_rows_rechecked": 1609,
+ "controls": {
+  "truncated_0p8_as_2p2": true,
+  "wrong_time_origin": true,
+  "dropped_adverse_row": true,
+  "sign_error": true,
+  "unit_error_lat_ms": true,
+  "wrapped_heading": true,
+  "zero_steer_class_while_command_nonzero": true,
+  "speed_masked_recovery": true,
+  "mismatched_substeps_marked_ok": true
+ },
+ "positive": {
+  "SUPER_digL_top_RECOVERED": true,
+  "MONSTER_digL_top_LOCKED": true
+ },
+ "noise_N_per_part": {
+  "P1": {
+   "w08": 0.00001,
+   "w22": 0.00001,
+   "win_meanW": 0.00001,
+   "win_maxLat": 0.001,
+   "kmh08": 0.001,
+   "yaw_release": 0.00001
+  },
+  "P2": {
+   "w08": 0.00001,
+   "w22": 0.00001,
+   "win_meanW": 0.00001,
+   "win_maxLat": 0.001,
+   "kmh08": 0.001,
+   "yaw_release": 0.00001
+  },
+  "P3": {
+   "w08": 0.00001,
+   "w22": 0.00001,
+   "win_meanW": 0.00001,
+   "win_maxLat": 0.001,
+   "kmh08": 0.001,
+   "yaw_release": 0.00001
+  },
+  "P4": {
+   "w08": 0.00001,
+   "w22": 0.00001,
+   "win_meanW": 0.00001,
+   "win_maxLat": 0.001,
+   "kmh08": 0.001,
+   "yaw_release": 0.00001
+  },
+  "P5": {
+   "w08": 0.00001,
+   "w22": 0.00001,
+   "win_meanW": 0.00001,
+   "win_maxLat": 0.001,
+   "kmh08": 0.001,
+   "yaw_release": 0.00001
+  }
+ },
+ "class_flip_groups": [],
+ "step_mismatch_runs": [
+  "P1|MUSCLE|0.03333|top|reversal|neutral|imposed|3|proc1"
+ ],
+ "driven_recovered_speed_masked": 306,
+ "fails": []
+}
