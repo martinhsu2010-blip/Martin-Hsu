@@ -1,0 +1,24 @@
+Files read by Claude-impl for C1b (BASE 368fdbbf, scratch clone; inputs under c1b/in)
+Never opened (names seen only in `ls` listings): freeze/c1b/c1b_oracle.py, c1b_real_external_oracle.json, gen_real.py,
+build_fixtures_b.py, run_oracle_tests_b.py, oracle_test_output_b.txt; freeze/c1a/c1a_oracle.py,
+c1a_real_external_oracle.json, build_fixtures.py, run_oracle_tests.py, oracle_test_output.txt.
+No wildcard or search covered those files (every grep named one file).
+
+Spec and decisions
+- specs/WE-04C1-spec-v1.1.md section 3.2 (sections 4 and 5 read in C1a; sha256 f0bc0329...7f79 re-verified, seq 7)
+- specs/we04/c1/freeze/c1b/c1b_freeze.md (whole), c1b_schemas.json (whole), c1b_asset_id_registry.json (whole)
+- specs/we04/c1/freeze/c1b/fixtures/c1b_fixtures.json (structure via grep/head; run by check.py)
+- c1b_fixtures_supp2.json (Martin upload, sha256 9aaec7cc...8494; structure via grep/head; run by check.py)
+- Claude-review decisions: C1b supplement 1 (26 answers, assertion catalog), supplement 2
+- specs/we04/c1/c1a/README.md, c1a_errata.json, gemini_c1a_review.txt (whole)
+- specs/we04/c1/c1a/executor_archive_extract/license_evidence_register.json (read by derive.py)
+- specs/we04/a2/stage3/unresolved_register.json (UR-A2-012/013 by grep; all entries read by derive.py via git show)
+- specs/we04/c1/freeze/runtime_ledger_BASE_29b06306.tsv (via git blob), regression_runner.sh (command list),
+  line_count.py / normalize.py / test_counter.py (hashed, seq 14; line_count run only)
+
+Inputs
+- Rev 3 archive (decoded twice from Martin's two uploads, byte-identical): asset_file_inventory.json,
+  asset_dependency_graph.json, asset_runtime_usage.json, asset_storage_accounting.json, asset_source_ledger.json
+  (structure by grep/head; content by derive.py)
+- Git blobs of the 104 runtime paths at BASE (git cat-file --batch inside derive.py); no asset binary downloaded
+- C1a fxdiff.py (reused byte-identical to view fixture differences)

@@ -1,0 +1,16 @@
+{
+ "dispatch": {
+  "catalog_schema.json": "C1B_SCHEMA_V1",
+  "dependency_graph.json": "C1B_DEP_V1",
+  "file_catalog.json": "C1B_FILE_V1",
+  "manifest.json": "C1B_MANIFEST_V1",
+  "prototype_catalog.json": "C1B_PROTO_V1",
+  "schema_dispatch.json": "C1B_DISPATCH_V1",
+  "storage_accounting.json": "C1B_STO_V1",
+  "usage_crosswalk.json": "C1B_USE_V1"
+ },
+ "generated_utc": "2026-12-08T06:00:00Z",
+ "schema_id": "C1B_DISPATCH_V1",
+ "schema_version": "1.0",
+ "semantic_hash": "167ec469597ea5aed38072032bc623067c6b7d2697d84a303cd9bc35bf8b9644"
+}

@@ -1,0 +1,36 @@
+C1b replaced source lines (old text kept verbatim; each counts toward the cap)
+
+R-01 src/reg.py line 1 (over 120 chars, found by seq 15), replaced before first run:
+"""C1b regression: the 22 frozen commands (regression_runner.sh list), each through a logger. Usage: CL CLONE BASE ID."""
+
+R-02 src/build.py (1 line, length found by hand before first run):
+                 "render_evidence_ref": None, "a2_locator": "asset_runtime_usage.json#presets/%s/per_asset/%s" % (pr, p)})
+
+R-03 src/build.py summary print (10 lines, length, before first run):
+kinds = collections.Counter(e["kind"] for e in edges)
+print(json.dumps({"files": len(recs), "edges": len(edges), "by_status": dict(collections.Counter(e["status"] for e in edges)),
+                  "by_kind": dict(kinds), "repeat_rows": sum(1 for k in E if not k.endswith("|1")),
+                  "ext_required_true": sum(ex["ext_required"].values()), "rows": len(rows), "protos": len(protos),
+                  "local_dep_sum": sum(len(r["local_dep_ids"]) for r in recs),
+                  "embedded_sum": sum(len(r["embedded_ids"]) for r in recs),
+                  "precache_ref_sum": sum(len(r["precache_entry_refs"]) for r in recs),
+                  "rights": dict(collections.Counter((r["rights_documentary_status"], r["rights_operational_status"])
+                                                     for r in recs).most_common()).__repr__(),
+                  "metric_a": ex["storage"]["metric_a"]}, indent=1))
+
+R-04 src/derive.py (1 line, length, before first run):
+        st = ERRATA.get(p) or ((r["documentary_status"], r["operational_status"]) if r else ("NOT_IN_C1A_SCOPE",) * 2)
+
+R-05 src/check.py line 1 (usage text wrong), before first run:
+"""C1b checks (supplements 1 and 2). Usage: fixtures FILE | real DIR CLONE BASE REV3 C1A_LER FREEZE_C1B."""
+
+R-06 src/check.py SELF_19a mutation (3 lines, needlessly convoluted), before first run:
+             lambda m: m["artifacts"]["manifest.json"]["members"].remove({"path": "usage_crosswalk.json", **{
+                 k: v for k, v in next(x for x in rows if x["path"] == "usage_crosswalk.json").items()
+                 if k != "path"}})),
+
+R-08 src/check.py CAT_REVISION_BYTES (1 line; after seq 25: must not judge when a ref is not in file_catalog):
+        add(p["revision_hash"] != derive.sha("\n".join(cur).encode()), "C1-03/CAT_REVISION_BYTES")
+
+R-07 src/check.py CAT_EDGE_FIELDS (1 line; must ignore inner order for the shuffle control), before first run:
+            got = [r["local_dep_ids"], r["embedded_ids"], r["precache_entry_refs"]]
