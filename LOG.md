@@ -72,3 +72,4 @@
 2026-12-08: T-020A2 registered (D-176, spec v1.0 with G0 conditions A2-C1..C8, Gemini cross-model reviewer); nothing authorized; S0 awaits method addendum and Martin authorization.
 2026-12-08: T-020A2-S0 authorized (D-177) under the S0 method addendum; nothing else authorized.
 2026-12-08: T-020A2-S0 accepted (D-178): READY_FOR_SCOPE_REVIEW for the player neutral-brake candidate only; S1 not opened; S0b not yet decided.
+2026-12-08: T-020A2-S0b authorized (D-179) under the S0b method addendum (extra 500-line test-only envelope); nothing else authorized.
