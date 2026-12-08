@@ -1,0 +1,597 @@
+{
+ "admission_steps": [
+  "ADM-01",
+  "ADM-02",
+  "ADM-03",
+  "ADM-04",
+  "ADM-05",
+  "ADM-06"
+ ],
+ "ai_provenance_fields": [
+  "provider",
+  "generation_date",
+  "applicable_terms",
+  "inputs",
+  "source_rights",
+  "permitted_use",
+  "third_party_marks",
+  "author_editor",
+  "transformation_provenance"
+ ],
+ "c1b_asset_ids": [
+  "VHAP-CHR-001",
+  "VHAP-CHR-002",
+  "VHAP-CHR-003",
+  "VHAP-PRC-001",
+  "VHAP-PRC-002",
+  "VHAP-PRC-003",
+  "VHAP-PRP-001",
+  "VHAP-PRP-002",
+  "VHAP-PRP-003",
+  "VHAP-PRP-004",
+  "VHAP-PRP-005",
+  "VHAP-PRP-006",
+  "VHAP-VEH-001",
+  "VHAP-VEH-002",
+  "VHAP-VEH-003",
+  "VHAP-VEH-004",
+  "VHAP-VEH-005"
+ ],
+ "collision_classes": [
+  "NONE_PROVEN_NON_GAMEPLAY",
+  "REQUIRED",
+  "SHARED_OR_EXTERNAL",
+  "UNKNOWN"
+ ],
+ "family_counts": {
+  "RAL01": 8,
+  "RAL02": 12,
+  "RAL03": 10,
+  "RAL04": 8,
+  "RAL05": 10,
+  "RAL06": 6
+ },
+ "family_grade_counts": {
+  "RAL01": {
+   "H": 0,
+   "P": 3,
+   "S": 5
+  },
+  "RAL02": {
+   "H": 1,
+   "P": 4,
+   "S": 7
+  },
+  "RAL03": {
+   "H": 0,
+   "P": 4,
+   "S": 6
+  },
+  "RAL04": {
+   "H": 0,
+   "P": 3,
+   "S": 5
+  },
+  "RAL05": {
+   "H": 1,
+   "P": 3,
+   "S": 6
+  },
+  "RAL06": {
+   "H": 1,
+   "P": 2,
+   "S": 3
+  }
+ },
+ "fields": [
+  {
+   "field_id": "PIPELINE_ORDER",
+   "group": "pipeline",
+   "state": "DEFINED"
+  },
+  {
+   "field_id": "RIGHTS_GATE_BEFORE_ACQUISITION",
+   "group": "pipeline",
+   "state": "DEFINED"
+  },
+  {
+   "field_id": "REUSE_FIRST",
+   "group": "pipeline",
+   "state": "DEFINED"
+  },
+  {
+   "field_id": "FORMAT_GLTF2_GLB",
+   "group": "geometry",
+   "state": "DEFINED"
+  },
+  {
+   "field_id": "UNIT_METRE",
+   "group": "geometry",
+   "state": "DEFINED"
+  },
+  {
+   "field_id": "AXIS_UP_Y_RIGHT_HANDED",
+   "group": "geometry",
+   "state": "DEFINED"
+  },
+  {
+   "field_id": "AXIS_FRONT_Z_DECLARED",
+   "group": "geometry",
+   "state": "DEFINED"
+  },
+  {
+   "field_id": "PIVOT_NAMED_MEASURED",
+   "group": "geometry",
+   "state": "DEFINED"
+  },
+  {
+   "field_id": "AABB_MINMAX",
+   "group": "geometry",
+   "state": "DEFINED"
+  },
+  {
+   "field_id": "DIMENSIONS_EXACT",
+   "group": "geometry",
+   "state": "DEFINED"
+  },
+  {
+   "field_id": "ORIENTATION_ATTACHMENT_ANCHORS",
+   "group": "geometry",
+   "state": "DEFINED"
+  },
+  {
+   "field_id": "EXTENTS_NONNEGATIVE_FINITE",
+   "group": "geometry",
+   "state": "DEFINED"
+  },
+  {
+   "field_id": "BOUND_VS_CLEARANCE",
+   "group": "geometry",
+   "state": "DEFINED"
+  },
+  {
+   "field_id": "SOURCE_NATIVE_FILE",
+   "group": "provenance",
+   "state": "DEFINED"
+  },
+  {
+   "field_id": "EXPORT_SETTINGS_VERSION",
+   "group": "provenance",
+   "state": "DEFINED"
+  },
+  {
+   "field_id": "FILE_HASH",
+   "group": "provenance",
+   "state": "DEFINED"
+  },
+  {
+   "field_id": "NO_HIDDEN_EXTERNAL_RESOURCES",
+   "group": "provenance",
+   "state": "DEFINED"
+  },
+  {
+   "field_id": "EXTENSION_SUPPORT_R160",
+   "group": "provenance",
+   "state": "DEFINED"
+  },
+  {
+   "field_id": "NO_NEW_DECODER_DEPENDENCY",
+   "group": "provenance",
+   "state": "DEFINED"
+  },
+  {
+   "field_id": "UV_NORMALS_TANGENTS",
+   "group": "surface",
+   "state": "DEFINED"
+  },
+  {
+   "field_id": "MATERIAL_SLOTS",
+   "group": "surface",
+   "state": "DEFINED"
+  },
+  {
+   "field_id": "ALPHA_MODES",
+   "group": "surface",
+   "state": "DEFINED"
+  },
+  {
+   "field_id": "TEXTURE_MAP_DECLARATION",
+   "group": "surface",
+   "state": "DEFINED"
+  },
+  {
+   "field_id": "COLORSPACE_BASECOLOR_SRGB",
+   "group": "surface",
+   "state": "DEFINED"
+  },
+  {
+   "field_id": "COLORSPACE_DATA_MAPS_LINEAR",
+   "group": "surface",
+   "state": "DEFINED"
+  },
+  {
+   "field_id": "NORMAL_CONVENTION",
+   "group": "surface",
+   "state": "DEFINED"
+  },
+  {
+   "field_id": "CHANNEL_PACKING",
+   "group": "surface",
+   "state": "DEFINED"
+  },
+  {
+   "field_id": "TILING_SCALE_SEAMS",
+   "group": "surface",
+   "state": "DEFINED"
+  },
+  {
+   "field_id": "ATLAS_PADDING_MIP_BLEED",
+   "group": "surface",
+   "state": "DEFINED"
+  },
+  {
+   "field_id": "NO_BLANKET_CAP",
+   "group": "surface",
+   "state": "DEFINED"
+  },
+  {
+   "field_id": "NO_NEGATIVE_SCALE_LOD",
+   "group": "lod",
+   "state": "DEFINED"
+  },
+  {
+   "field_id": "LOD_BOUNDS_PRESERVED",
+   "group": "lod",
+   "state": "DEFINED"
+  },
+  {
+   "field_id": "LOD_VARIANT_MEASUREMENT",
+   "group": "lod",
+   "state": "DEFINED"
+  },
+  {
+   "field_id": "LOD_SWITCH_FUTURE",
+   "group": "lod",
+   "state": "UNKNOWN_DOCUMENTED"
+  },
+  {
+   "field_id": "LOD_ALL_11_PRESETS_FUTURE",
+   "group": "lod",
+   "state": "UNKNOWN_DOCUMENTED"
+  },
+  {
+   "field_id": "COLLISION_CLASSIFICATION",
+   "group": "collision",
+   "state": "DEFINED"
+  },
+  {
+   "field_id": "COLLISION_NAV_METADATA_PROTECTED",
+   "group": "collision",
+   "state": "DEFINED"
+  },
+  {
+   "field_id": "ROAD_KIT_ENGINEERING_PRESERVED",
+   "group": "road",
+   "state": "DEFINED"
+  },
+  {
+   "field_id": "SITE_A_WE0102_PROTECTED",
+   "group": "road",
+   "state": "DEFINED"
+  },
+  {
+   "field_id": "GRADE_DEFINITIONS_SPH",
+   "group": "grade",
+   "state": "DEFINED"
+  },
+  {
+   "field_id": "GRADE_TEXTURE_REFERENCE_POINTS",
+   "group": "grade",
+   "state": "DEFINED"
+  },
+  {
+   "field_id": "GRADE_CANNOT_OVERRIDE_GATES",
+   "group": "grade",
+   "state": "DEFINED"
+  },
+  {
+   "field_id": "DEVICE_BUDGETS_FUTURE",
+   "group": "grade",
+   "state": "UNKNOWN_DOCUMENTED"
+  }
+ ],
+ "grade_counts": {
+  "H": 3,
+  "P": 19,
+  "S": 32
+ },
+ "id": "C1C_REGISTRY",
+ "routes": [
+  "REUSE_CANDIDATE_UNVERIFIED",
+  "NEW_CUSTOM_FUTURE",
+  "UNKNOWN"
+ ],
+ "rule": "reviewer-frozen C1c planning registry; slot grades follow the spec 3.3 family table",
+ "slots": [
+  {
+   "family": "RAL01",
+   "grade": "S",
+   "slot_id": "RAL01-01"
+  },
+  {
+   "family": "RAL01",
+   "grade": "S",
+   "slot_id": "RAL01-02"
+  },
+  {
+   "family": "RAL01",
+   "grade": "S",
+   "slot_id": "RAL01-03"
+  },
+  {
+   "family": "RAL01",
+   "grade": "S",
+   "slot_id": "RAL01-04"
+  },
+  {
+   "family": "RAL01",
+   "grade": "S",
+   "slot_id": "RAL01-05"
+  },
+  {
+   "family": "RAL01",
+   "grade": "P",
+   "slot_id": "RAL01-06"
+  },
+  {
+   "family": "RAL01",
+   "grade": "P",
+   "slot_id": "RAL01-07"
+  },
+  {
+   "family": "RAL01",
+   "grade": "P",
+   "slot_id": "RAL01-08"
+  },
+  {
+   "family": "RAL02",
+   "grade": "S",
+   "slot_id": "RAL02-01"
+  },
+  {
+   "family": "RAL02",
+   "grade": "S",
+   "slot_id": "RAL02-02"
+  },
+  {
+   "family": "RAL02",
+   "grade": "S",
+   "slot_id": "RAL02-03"
+  },
+  {
+   "family": "RAL02",
+   "grade": "S",
+   "slot_id": "RAL02-04"
+  },
+  {
+   "family": "RAL02",
+   "grade": "S",
+   "slot_id": "RAL02-05"
+  },
+  {
+   "family": "RAL02",
+   "grade": "S",
+   "slot_id": "RAL02-06"
+  },
+  {
+   "family": "RAL02",
+   "grade": "S",
+   "slot_id": "RAL02-07"
+  },
+  {
+   "family": "RAL02",
+   "grade": "P",
+   "slot_id": "RAL02-08"
+  },
+  {
+   "family": "RAL02",
+   "grade": "P",
+   "slot_id": "RAL02-09"
+  },
+  {
+   "family": "RAL02",
+   "grade": "P",
+   "slot_id": "RAL02-10"
+  },
+  {
+   "family": "RAL02",
+   "grade": "P",
+   "slot_id": "RAL02-11"
+  },
+  {
+   "family": "RAL02",
+   "grade": "H",
+   "slot_id": "RAL02-12"
+  },
+  {
+   "family": "RAL03",
+   "grade": "S",
+   "slot_id": "RAL03-01"
+  },
+  {
+   "family": "RAL03",
+   "grade": "S",
+   "slot_id": "RAL03-02"
+  },
+  {
+   "family": "RAL03",
+   "grade": "S",
+   "slot_id": "RAL03-03"
+  },
+  {
+   "family": "RAL03",
+   "grade": "S",
+   "slot_id": "RAL03-04"
+  },
+  {
+   "family": "RAL03",
+   "grade": "S",
+   "slot_id": "RAL03-05"
+  },
+  {
+   "family": "RAL03",
+   "grade": "S",
+   "slot_id": "RAL03-06"
+  },
+  {
+   "family": "RAL03",
+   "grade": "P",
+   "slot_id": "RAL03-07"
+  },
+  {
+   "family": "RAL03",
+   "grade": "P",
+   "slot_id": "RAL03-08"
+  },
+  {
+   "family": "RAL03",
+   "grade": "P",
+   "slot_id": "RAL03-09"
+  },
+  {
+   "family": "RAL03",
+   "grade": "P",
+   "slot_id": "RAL03-10"
+  },
+  {
+   "family": "RAL04",
+   "grade": "S",
+   "slot_id": "RAL04-01"
+  },
+  {
+   "family": "RAL04",
+   "grade": "S",
+   "slot_id": "RAL04-02"
+  },
+  {
+   "family": "RAL04",
+   "grade": "S",
+   "slot_id": "RAL04-03"
+  },
+  {
+   "family": "RAL04",
+   "grade": "S",
+   "slot_id": "RAL04-04"
+  },
+  {
+   "family": "RAL04",
+   "grade": "S",
+   "slot_id": "RAL04-05"
+  },
+  {
+   "family": "RAL04",
+   "grade": "P",
+   "slot_id": "RAL04-06"
+  },
+  {
+   "family": "RAL04",
+   "grade": "P",
+   "slot_id": "RAL04-07"
+  },
+  {
+   "family": "RAL04",
+   "grade": "P",
+   "slot_id": "RAL04-08"
+  },
+  {
+   "family": "RAL05",
+   "grade": "S",
+   "slot_id": "RAL05-01"
+  },
+  {
+   "family": "RAL05",
+   "grade": "S",
+   "slot_id": "RAL05-02"
+  },
+  {
+   "family": "RAL05",
+   "grade": "S",
+   "slot_id": "RAL05-03"
+  },
+  {
+   "family": "RAL05",
+   "grade": "S",
+   "slot_id": "RAL05-04"
+  },
+  {
+   "family": "RAL05",
+   "grade": "S",
+   "slot_id": "RAL05-05"
+  },
+  {
+   "family": "RAL05",
+   "grade": "S",
+   "slot_id": "RAL05-06"
+  },
+  {
+   "family": "RAL05",
+   "grade": "P",
+   "slot_id": "RAL05-07"
+  },
+  {
+   "family": "RAL05",
+   "grade": "P",
+   "slot_id": "RAL05-08"
+  },
+  {
+   "family": "RAL05",
+   "grade": "P",
+   "slot_id": "RAL05-09"
+  },
+  {
+   "family": "RAL05",
+   "grade": "H",
+   "slot_id": "RAL05-10"
+  },
+  {
+   "family": "RAL06",
+   "grade": "S",
+   "slot_id": "RAL06-01"
+  },
+  {
+   "family": "RAL06",
+   "grade": "S",
+   "slot_id": "RAL06-02"
+  },
+  {
+   "family": "RAL06",
+   "grade": "S",
+   "slot_id": "RAL06-03"
+  },
+  {
+   "family": "RAL06",
+   "grade": "P",
+   "slot_id": "RAL06-04"
+  },
+  {
+   "family": "RAL06",
+   "grade": "P",
+   "slot_id": "RAL06-05"
+  },
+  {
+   "family": "RAL06",
+   "grade": "H",
+   "slot_id": "RAL06-06"
+  }
+ ],
+ "validation_requirements": [
+  "GEOMETRY",
+  "UV",
+  "LICENSE",
+  "SCALE",
+  "PERFORMANCE",
+  "LOD",
+  "COLLISION",
+  "OFFLINE"
+ ]
+}
