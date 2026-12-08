@@ -798,3 +798,13 @@ Spec: `specs/T-020A1-spec-v1.0.md` (sha256 1238e8824f8b1f8b07a7258bc49a79af77a47
 Status: S0 ACCEPTED (D-175, PR #260, `specs/T-020A1-s0-acceptance-v1.0.md`); result NO_CHANGE for the steering law; G05 accepted as existing behaviour; top-speed post-release yaw finding recorded for T-020A2. S1/S2 not opened. T-020A2 and later NOT authorized.
 Not authorized beyond the S0 addendum: S1/S2, runtime change, release, assets, CREDITS.txt, sw.js, CACHE, T-020A2 or later children.
 
+
+### T-020A2 Suspension, Traction, Braking & Vehicle Stability (HIGH risk, SMALL per isolated boundary; staged S0 baseline, conditional S1 per boundary, S2 verification) (Registered 2026-12-08, D-176)
+Owner: Claude-review. Design owner: ChatGPT. Implementer: Claude-impl (Martin-selected). Cross-model reviewer: Gemini (Martin-selected). Independent reviewer: fresh Claude-review. Device acceptance: Martin.
+Priority: P1
+Depends: T-020 umbrella (D-171/D-172); T-020A1-S0 accepted (D-175); S0 method addendum by Claude-review and Martin's separate S0 authorization; both device baselines (S26 Ultra PHONE_MED, Tab S11 TABLET_MED, `?fps=1`) before any S1 release.
+Base commit: Design BASE `f24acd2f1a5f67d74462fba928127523e7bc78a3`; execution BASE recorded in each stage handoff.
+Spec: `specs/T-020A2-spec-v1.0.md` (sha256 c8acb989ec8d910f5c516b1c0f8da5fcbd0383fd5acaeabe49bc5230ac7829b3) + `specs/T-020A2-g0-review-v1.0.md` (binding conditions A2-C1..A2-C8: throttle-held and brake-on-release rows, digital vs synthetic reachability classification, driven-approach and initial-condition sensitivity for the bistable yaw outcome, counterfactual method with rear frictionSlip overwrite, hypothesis inputs only, helper-copy tooling within caps, provenance of Gemini 2.2 s evidence, governance).
+Scope: high-speed post-release yaw anomaly from T-020A1 first (symptom, cause unverified); other boundaries (suspension, braking, chassis) only on evidence; no steering-law change; G05 stays accepted existing behaviour. Proposed caps (pending S0 addendum): S0 0 runtime + 500 tests; each approved S1 unit 120 + 350; S2 0; reserve 0.
+Status: Registered; NOT authorized. S0 needs Claude-review's method addendum and Martin's separate authorization; S1 needs frozen evidence-supported scope and Martin's release, otherwise NO_CHANGE with an explicit disposition of the inherited finding.
+Not authorized: any execution, harness code, counterfactual, runtime change, release, assets, CREDITS.txt, sw.js, CACHE, T-020A3 or later children.
