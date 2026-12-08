@@ -64,3 +64,4 @@
 2026-12-08: T-020A1-S0 authorized (D-174), implementer Claude-impl, Gemini + fresh Claude-review. Next: Martin hands the S0 brief to Claude-impl; Martin captures device baselines (PHONE_MED, TABLET_MED, ?fps=1) before any S1 release.
 2026-12-08: T-020A1 closed at S0 (D-175, NO_CHANGE; no runtime change, CACHE vh-2026-12-02-02). Next: T-020A2 spec request to ChatGPT only on Martin's instruction (carry the top-speed post-release yaw finding); nothing else authorized.
 2026-12-08: T-020A2 registered (D-176). Next: Claude-review writes the S0 method addendum (throttle-held rows, reachability, bistability, counterfactual method, caps 0+500); Martin authorizes S0 separately; device baselines before any S1.
+2026-12-08: T-020A2-S0 authorized (D-177), implementer Claude-impl, Gemini + fresh Claude-review. Next: Martin hands the S0 brief to Claude-impl; device baselines (PHONE_MED, TABLET_MED, ?fps=1) only before any S1 release.

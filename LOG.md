@@ -70,3 +70,4 @@
 2026-12-08: T-020A1-S0 authorized (D-174) with Claude-impl as implementer under the S0 method addendum; nothing else authorized.
 2026-12-08: T-020A1-S0 accepted (D-175): NO_CHANGE for steering law, G05 accepted as existing, top-speed yaw finding noted for T-020A2; S1 not opened.
 2026-12-08: T-020A2 registered (D-176, spec v1.0 with G0 conditions A2-C1..C8, Gemini cross-model reviewer); nothing authorized; S0 awaits method addendum and Martin authorization.
+2026-12-08: T-020A2-S0 authorized (D-177) under the S0 method addendum; nothing else authorized.
