@@ -66,3 +66,4 @@
 2026-12-08: T-019C1 C1c refrozen before release (D-169, `specs/we04/c1/freeze/c1c/c1c_freeze.md` section 11): 50-field registry, reuse status binding, new assertions, 92 fixtures in ten files pass the oracle. Next: supplement for Claude-impl and Gemini, re-run Step 0 confirmations, Martin release.
 2026-12-08: T-019C1 C1c delivered, reviewed by Claude-review and Gemini and accepted by Martin (D-170, `specs/we04/c1/c1c/`): policy proposal with 50 fields and 54 planning slots, nothing cleared; 367 of 370 lines (70-line reserve draw, 20 left). C1d not authorized.
 2026-12-08: T-020 Driving & Living World Renaissance registered as a series umbrella (D-171/D-172, `specs/T-020-spec-v1.1.md`, G0 review and confirmation with G1/G2); no child authorized; C1d paused.
+2026-12-08: T-020A1 registered (D-173, `specs/T-020A1-spec-v1.0.md` with G0 conditions A1-C1..C7); nothing authorized; S0 awaits method addendum and Martin authorization.
