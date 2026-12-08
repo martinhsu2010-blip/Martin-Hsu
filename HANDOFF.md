@@ -59,3 +59,4 @@
 2026-12-08: T-019C1 C1b accepted (D-167). Next (not authorized yet): C1c needs a fresh cap review, a freeze, and Martin's explicit release; Claude-review must carry c1a_errata.json and C1b deferrals into the C1c inputs.
 2026-12-08: T-019C1 C1c freeze recorded (D-168). Refrozen 2026-12-08 (D-169): new registry/schemas/oracle/ten fixture parts supersede the first freeze; both reviewers re-confirm Step 0 before Martin pastes `C1c RELEASED（Martin）` to Claude-impl.
 2026-12-08: T-019C1 C1c accepted (D-170, `specs/we04/c1/c1c/`); read c1c_report.md section 3 with its errata. C1d not authorized: needs prior evidence, cap review, freeze and Martin release; shared reserve 20 left.
+2026-12-08: T-020 umbrella registered (D-171/D-172). Next: ChatGPT drafts T-020A1 Spec v1.0 (full child IDs only, G1); Martin captures S26 Ultra and Tab S11 ?fps=1 baselines before any A1 implementation release; Living City waits for the Driving acceptance gate. C1d paused.
