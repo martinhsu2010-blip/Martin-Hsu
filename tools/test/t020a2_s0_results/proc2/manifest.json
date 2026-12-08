@@ -1,0 +1,45 @@
+{
+ "meta": {
+  "task": "T-020A2-S0",
+  "index_sha256": "d1a2f20abdd60f30f13187911d81e565f3a68d96860ace69b06d14b86a14a082",
+  "cache": "vh-2026-12-02-02",
+  "node": "v22.23.5",
+  "harness": "tools/test/traffic_harness.mjs (unchanged)",
+  "headless": true,
+  "seeds": [
+   1,
+   2,
+   3
+  ],
+  "traces": false,
+  "class": {
+   "recW": 0.05,
+   "recLat": 2,
+   "lockW": 0.15
+  },
+  "started": "2026-12-08T14:02:09.227Z",
+  "runtime_s": 98.948
+ },
+ "files": [
+  "p0_replication",
+  "p1",
+  "p2_1",
+  "p2_2",
+  "p2_3",
+  "p3_1",
+  "p3_2",
+  "p3_3",
+  "p4",
+  "p5",
+  "p6"
+ ],
+ "log": [
+  "P0 rows 882 outside_tol 1 affected a1=25 new=25 reproduced=true dt_BASE=PASS dt_ignored=FAIL",
+  "P1 rows 399 2.49s",
+  "P2 rows 1944 7.418s",
+  "P3 rows 2106 34.101s",
+  "P4 rows 108 39.654s",
+  "P5 rows 270 2.3s",
+  "P6 rows 432 3.655s"
+ ]
+}

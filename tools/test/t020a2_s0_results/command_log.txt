@@ -1,0 +1,25 @@
+# T-020A2-S0 command log (Claude-impl, 2026-12-08), branch claude-impl/T-020A2-S0 from origin/main 594d83df558348daf3dfaa3d045687d958575754
+$ git checkout -B claude-impl/T-020A2-S0 origin/main
+$ sha256sum index.html ; grep -n "const CACHE" sw.js
+d1a2f20abdd60f30f13187911d81e565f3a68d96860ace69b06d14b86a14a082  index.html
+3:const CACHE = 'vh-2026-12-02-02';
+# node v22.23.5, headless component run (traffic_harness.mjs, unchanged). Three fresh processes, run sequentially:
+$ node tools/test/t020a2_dynamics_baseline.mjs tools/test/t020a2_s0_results/proc1 --traces   # 2026-12-08T14:00:29Z
+$ node tools/test/t020a2_dynamics_baseline.mjs tools/test/t020a2_s0_results/proc2            # 2026-12-08T14:02:09Z
+$ node tools/test/t020a2_dynamics_baseline.mjs tools/test/t020a2_s0_results/proc3            # 2026-12-08T14:03:48Z
+(each process) P0 rows 882 outside_tol 1 affected a1=25 new=25 reproduced=true dt_BASE=PASS dt_ignored=FAIL
+(each process) RESULT: DONE (P0 reproduced; parts written)   runtime 99.5 / 98.9 / 95.9 s
+$ node tools/test/t020a2_baseline_check.mjs tools/test/t020a2_s0_results tools/test/t020a2_s0_results/oracle_report.json
+CONTROLS {"truncated_0p8_as_2p2":true,"wrong_time_origin":true,"dropped_adverse_row":true,"sign_error":true,"unit_error_lat_ms":true,"wrapped_heading":true,"zero_steer_class_while_command_nonzero":true,"speed_masked_recovery":true,"mismatched_substeps_marked_ok":true}
+POSITIVE {"SUPER_digL_top_RECOVERED":true,"MONSTER_digL_top_LOCKED":true}
+NOISE {"P1":{"w08":0.00001,"w22":0.00001,"win_meanW":0.00001,"win_maxLat":0.001,"kmh08":0.001,"yaw_release":0.00001},"P2":{"w08":0.00001,"w22":0.00001,"win_meanW":0.00001,"win_maxLat":0.001,"kmh08":0.001,"yaw_release":0.00001},"P3":{"w08":0.00001,"w22":0.00001,"win_meanW":0.00001,"win_maxLat":0.001,"kmh08":0.001,"yaw_release":0.00001},"P4":{"w08":0.00001,"w22":0.00001,"win_meanW":0.00001,"win_maxLat":0.001,"kmh08":0.001,"yaw_release":0.00001},"P5":{"w08":0.00001,"w22":0.00001,"win_meanW":0.00001,"win_maxLat":0.001,"kmh08":0.001,"yaw_release":0.00001}}
+FLIPS 0 STEP_MISMATCH 1 TRACED 1609
+RESULT: PASS
+exit 0
+# regression reference (index.html unchanged)
+$ python3 tools/test/syntax_check.py      -> RESULT: PASS
+$ node tools/test/traffic_check.mjs       -> RESULT: PASS
+$ wc -l tools/test/t020a2_dynamics_baseline.mjs tools/test/t020a2_baseline_check.mjs
+  346 tools/test/t020a2_dynamics_baseline.mjs
+  135 tools/test/t020a2_baseline_check.mjs
+  481 total
