@@ -1,0 +1,391 @@
+{
+ "base": {
+  "cache": "vh-2026-12-02-02"
+ },
+ "checks": [
+  {
+   "id": "UI",
+   "name": "joystick hidden in CAR mode, steer buttons shown",
+   "verdict": "PASS",
+   "data": {
+    "foot": {
+     "joy": true,
+     "steer": false
+    },
+    "car": {
+     "mode": "CAR",
+     "joy": false,
+     "steer": true,
+     "name": "Custom SUPER"
+    }
+   }
+  },
+  {
+   "id": "LC-02",
+   "name": "digital key/button release clears input; return time at 6/s",
+   "verdict": "PASS",
+   "data": {
+    "kDown": {
+     "left": true,
+     "ss": 1
+    },
+    "kUp": {
+     "left": false,
+     "t_return": 0.1667
+    },
+    "btn": {
+     "pointerdown>pointerup": {
+      "on": true,
+      "off": true
+     },
+     "pointerdown>pointercancel": {
+      "on": true,
+      "off": true
+     },
+     "pointerdown>pointerleave": {
+      "on": true,
+      "off": true
+     },
+     "touchstart>touchend": {
+      "on": true,
+      "off": true
+     },
+     "touchstart>touchcancel": {
+      "on": true,
+      "off": true
+     }
+    }
+   }
+  },
+  {
+   "id": "LC-01",
+   "name": "joystick carry-over into CAR, deadzone (rate 20) and release (rate 6) and touchcancel reset",
+   "verdict": "PASS",
+   "data": {
+    "joyCar": {
+     "mode": "CAR",
+     "joyActive": true,
+     "joyX": 1,
+     "joyShown": false,
+     "ss_after_0p1s": -1
+    },
+    "deadzone": {
+     "joyActive": true,
+     "joyX": "NaN",
+     "t_return": 0.0667
+    },
+    "release": {
+     "joyActive": false,
+     "joyX": 0,
+     "t_return": 0.1667
+    },
+    "touchcancel": {
+     "joyActive": false,
+     "joyX": 0
+    }
+   }
+  },
+  {
+   "id": "LC-03",
+   "name": "joystick dominates outside deadzone; deadzone+key uses rate 20; after release key uses rate 4",
+   "verdict": "PASS",
+   "data": {
+    "joystick_and_key": {
+     "joyActive": true,
+     "left": true,
+     "ss": -1
+    },
+    "deadzone_and_key": {
+     "t_to_left": 0.1
+    },
+    "pointerup_side_effect": {
+     "left_after_pointerup": false
+    },
+    "released_and_key": {
+     "joyActive": false,
+     "left": true,
+     "t_to_left": 0.5
+    }
+   }
+  },
+  {
+   "id": "LC-04",
+   "name": "blur, hidden, orientationchange and resize clear held steering inputs",
+   "verdict": "PASS",
+   "data": {
+    "blur": {
+     "before": {
+      "left": true,
+      "joyActive": true
+     },
+     "after": {
+      "left": false,
+      "right": false,
+      "joyActive": false,
+      "joyX": 0
+     },
+     "ss_at_event": -1,
+     "t_return": 0.1667
+    },
+    "visibilitychange": {
+     "before": {
+      "left": true,
+      "joyActive": true
+     },
+     "after": {
+      "left": false,
+      "right": false,
+      "joyActive": false,
+      "joyX": 0
+     },
+     "ss_at_event": -1,
+     "t_return": 0.1667
+    },
+    "orientationchange": {
+     "before": {
+      "left": true,
+      "joyActive": true
+     },
+     "after": {
+      "left": false,
+      "right": false,
+      "joyActive": false,
+      "joyX": 0
+     },
+     "ss_at_event": -1,
+     "t_return": 0.1667
+    },
+    "resize": {
+     "before": {
+      "left": true,
+      "joyActive": true
+     },
+     "after": {
+      "left": false,
+      "right": false,
+      "joyActive": false,
+      "joyX": 0
+     },
+     "ss_at_event": -1,
+     "t_return": 0.1667
+    }
+   }
+  },
+  {
+   "id": "LC-05",
+   "name": "real exit/re-entry: steerSmooth is kept while parked and decays only after re-entry (G05 evidence)",
+   "verdict": "PASS",
+   "data": {
+    "atExit": 1,
+    "parked_after_1s": {
+     "steerSmooth": 1,
+     "wheel_steering": 0.49993
+    },
+    "reentered_same_car": true,
+    "reentry_t_return_neutral": 0.1667
+   }
+  },
+  {
+   "id": "MODELS",
+   "name": "GLB wheel layouts read after real applyCustomModel",
+   "verdict": "PASS",
+   "data": {
+    "fordcop": {
+     "applied": true,
+     "radius": 0.33365,
+     "points": [
+      [
+       0.74289,
+       0.01365,
+       1.30687
+      ],
+      [
+       -0.74289,
+       0.01365,
+       1.30687
+      ],
+      [
+       0.74289,
+       0.01365,
+       -1.30687
+      ],
+      [
+       -0.74289,
+       0.01365,
+       -1.30687
+      ]
+     ],
+     "halfExtents": [
+      0.8998,
+      0.36,
+      2.2466
+     ]
+    },
+    "porsche911": {
+     "applied": true,
+     "radius": 0.33989,
+     "points": [
+      [
+       0.77111,
+       0.01989,
+       1.25981
+      ],
+      [
+       -0.77111,
+       0.01989,
+       1.25981
+      ],
+      [
+       0.77111,
+       0.01989,
+       -1.25841
+      ],
+      [
+       -0.77111,
+       0.01989,
+       -1.25841
+      ]
+     ],
+     "halfExtents": [
+      0.94015,
+      0.36,
+      2.12429
+     ]
+    },
+    "lexuslc500": {
+     "applied": true,
+     "radius": 0.3669,
+     "points": [
+      [
+       0.82461,
+       0.0469,
+       1.43714
+      ],
+      [
+       -0.82461,
+       0.0469,
+       1.43714
+      ],
+      [
+       0.82461,
+       0.0469,
+       -1.43714
+      ],
+      [
+       -0.82461,
+       0.0469,
+       -1.43714
+      ]
+     ],
+     "halfExtents": [
+      1.01236,
+      0.36,
+      2.24205
+     ]
+    }
+   }
+  },
+  {
+   "id": "ERR",
+   "name": "no page errors",
+   "verdict": "PASS",
+   "data": []
+  }
+ ],
+ "layouts": {
+  "fordcop": {
+   "applied": true,
+   "radius": 0.33365,
+   "points": [
+    [
+     0.74289,
+     0.01365,
+     1.30687
+    ],
+    [
+     -0.74289,
+     0.01365,
+     1.30687
+    ],
+    [
+     0.74289,
+     0.01365,
+     -1.30687
+    ],
+    [
+     -0.74289,
+     0.01365,
+     -1.30687
+    ]
+   ],
+   "halfExtents": [
+    0.8998,
+    0.36,
+    2.2466
+   ]
+  },
+  "porsche911": {
+   "applied": true,
+   "radius": 0.33989,
+   "points": [
+    [
+     0.77111,
+     0.01989,
+     1.25981
+    ],
+    [
+     -0.77111,
+     0.01989,
+     1.25981
+    ],
+    [
+     0.77111,
+     0.01989,
+     -1.25841
+    ],
+    [
+     -0.77111,
+     0.01989,
+     -1.25841
+    ]
+   ],
+   "halfExtents": [
+    0.94015,
+    0.36,
+    2.12429
+   ]
+  },
+  "lexuslc500": {
+   "applied": true,
+   "radius": 0.3669,
+   "points": [
+    [
+     0.82461,
+     0.0469,
+     1.43714
+    ],
+    [
+     -0.82461,
+     0.0469,
+     1.43714
+    ],
+    [
+     0.82461,
+     0.0469,
+     -1.43714
+    ],
+    [
+     -0.82461,
+     0.0469,
+     -1.43714
+    ]
+   ],
+   "halfExtents": [
+    1.01236,
+    0.36,
+    2.24205
+   ]
+  }
+ },
+ "page_errors": []
+}
