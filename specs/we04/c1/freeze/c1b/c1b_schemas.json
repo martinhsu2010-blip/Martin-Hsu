@@ -1,0 +1,969 @@
+{
+ "dispatch": {
+  "catalog_schema.json": "C1B_SCHEMA_V1",
+  "dependency_graph.json": "C1B_DEP_V1",
+  "file_catalog.json": "C1B_FILE_V1",
+  "manifest.json": "C1B_MANIFEST_V1",
+  "prototype_catalog.json": "C1B_PROTO_V1",
+  "schema_dispatch.json": "C1B_DISPATCH_V1",
+  "storage_accounting.json": "C1B_STO_V1",
+  "usage_crosswalk.json": "C1B_USE_V1"
+ },
+ "draft": "2020-12",
+ "extra_sort_for_semantic_hash": {
+  "C1B_PROTO_V1": [
+   [
+    "file_refs",
+    "path"
+   ]
+  ],
+  "C1B_STO_V1": [
+   [
+    "per_preset",
+    "preset"
+   ],
+   [
+    "resources",
+    "resource_id"
+   ]
+  ],
+  "C1B_USE_V1": [
+   [
+    "carried_records",
+    "ur_id"
+   ]
+  ]
+ },
+ "id": "C1B_SCHEMAS",
+ "schemas": {
+  "C1B_DEP_V1": {
+   "additionalProperties": false,
+   "properties": {
+    "counts_by_origin": {
+     "additionalProperties": {
+      "minimum": 0,
+      "type": "integer"
+     },
+     "type": "object"
+    },
+    "counts_by_status": {
+     "additionalProperties": {
+      "minimum": 0,
+      "type": "integer"
+     },
+     "type": "object"
+    },
+    "delta_ledger": {
+     "items": {
+      "type": "string"
+     },
+     "type": "array"
+    },
+    "edges": {
+     "items": {
+      "additionalProperties": false,
+      "properties": {
+       "delta_note": {
+        "type": [
+         "string",
+         "null"
+        ]
+       },
+       "edge_id": {
+        "type": "string"
+       },
+       "from": {
+        "type": "string"
+       },
+       "kind": {
+        "type": "string"
+       },
+       "origin": {
+        "enum": [
+         "HISTORICAL_A2",
+         "NEW_C1B"
+        ]
+       },
+       "required": {
+        "type": [
+         "boolean",
+         "null"
+        ]
+       },
+       "required_evidence": {
+        "type": "string"
+       },
+       "resolution_rule": {
+        "type": "string"
+       },
+       "status": {
+        "enum": [
+         "VERIFIED_LOCAL",
+         "EMBEDDED",
+         "MISSING",
+         "EXTERNAL_EXISTING",
+         "UNKNOWN"
+        ]
+       },
+       "to": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "delta_note",
+       "edge_id",
+       "from",
+       "kind",
+       "origin",
+       "required",
+       "required_evidence",
+       "resolution_rule",
+       "status",
+       "to"
+      ],
+      "type": "object"
+     },
+     "type": "array"
+    },
+    "generated_utc": {
+     "type": "string"
+    },
+    "schema_id": {
+     "type": "string"
+    },
+    "schema_version": {
+     "type": "string"
+    },
+    "semantic_hash": {
+     "pattern": "^[0-9a-f]{64}$",
+     "type": "string"
+    }
+   },
+   "required": [
+    "counts_by_origin",
+    "counts_by_status",
+    "delta_ledger",
+    "edges",
+    "generated_utc",
+    "schema_id",
+    "schema_version",
+    "semantic_hash"
+   ],
+   "type": "object"
+  },
+  "C1B_DISPATCH_V1": {
+   "additionalProperties": false,
+   "properties": {
+    "dispatch": {
+     "additionalProperties": {
+      "type": "string"
+     },
+     "type": "object"
+    },
+    "generated_utc": {
+     "type": "string"
+    },
+    "schema_id": {
+     "type": "string"
+    },
+    "schema_version": {
+     "type": "string"
+    },
+    "semantic_hash": {
+     "pattern": "^[0-9a-f]{64}$",
+     "type": "string"
+    }
+   },
+   "required": [
+    "dispatch",
+    "schema_id",
+    "schema_version",
+    "semantic_hash"
+   ],
+   "type": "object"
+  },
+  "C1B_FILE_V1": {
+   "additionalProperties": false,
+   "properties": {
+    "generated_utc": {
+     "type": "string"
+    },
+    "records": {
+     "items": {
+      "additionalProperties": false,
+      "properties": {
+       "bytes": {
+        "minimum": 0,
+        "type": "integer"
+       },
+       "container": {
+        "type": "string"
+       },
+       "embedded_ids": {
+        "items": {
+         "type": "string"
+        },
+        "type": "array"
+       },
+       "evidence_class": {
+        "type": "string"
+       },
+       "historical_locators": {
+        "items": {
+         "type": "string"
+        },
+        "type": "array"
+       },
+       "local_dep_ids": {
+        "items": {
+         "type": "string"
+        },
+        "type": "array"
+       },
+       "media_type": {
+        "type": "string"
+       },
+       "path": {
+        "type": "string"
+       },
+       "precache_entry_refs": {
+        "items": {
+         "type": "string"
+        },
+        "type": "array"
+       },
+       "rights_documentary_status": {
+        "enum": [
+         "EVIDENCE_COMPLETE",
+         "PARTIAL",
+         "UNKNOWN",
+         "CONFLICT",
+         "NOT_APPLICABLE_PROVEN",
+         "NOT_IN_C1A_SCOPE"
+        ]
+       },
+       "rights_operational_status": {
+        "enum": [
+         "REVIEW_REQUIRED",
+         "BLOCKED",
+         "ELIGIBLE_FOR_SEPARATE_ADMISSION_REVIEW",
+         "NOT_IN_C1A_SCOPE"
+        ]
+       },
+       "rights_ref": {
+        "type": [
+         "string",
+         "null"
+        ]
+       },
+       "role": {
+        "enum": [
+         "asset",
+         "component",
+         "runtime-support"
+        ]
+       },
+       "sha256": {
+        "pattern": "^[0-9a-f]{64}$",
+        "type": "string"
+       },
+       "unknown_reason": {
+        "type": [
+         "string",
+         "null"
+        ]
+       },
+       "version": {
+        "type": [
+         "string",
+         "null"
+        ]
+       }
+      },
+      "required": [
+       "bytes",
+       "container",
+       "embedded_ids",
+       "evidence_class",
+       "historical_locators",
+       "local_dep_ids",
+       "media_type",
+       "path",
+       "precache_entry_refs",
+       "rights_documentary_status",
+       "rights_operational_status",
+       "rights_ref",
+       "role",
+       "sha256",
+       "unknown_reason",
+       "version"
+      ],
+      "type": "object"
+     },
+     "type": "array"
+    },
+    "schema_id": {
+     "type": "string"
+    },
+    "schema_version": {
+     "type": "string"
+    },
+    "semantic_hash": {
+     "pattern": "^[0-9a-f]{64}$",
+     "type": "string"
+    }
+   },
+   "required": [
+    "generated_utc",
+    "records",
+    "schema_id",
+    "schema_version",
+    "semantic_hash"
+   ],
+   "type": "object"
+  },
+  "C1B_MANIFEST_V1": {
+   "additionalProperties": false,
+   "properties": {
+    "generated_utc": {
+     "type": "string"
+    },
+    "members": {
+     "items": {
+      "additionalProperties": false,
+      "properties": {
+       "bytes": {
+        "minimum": 0,
+        "type": "integer"
+       },
+       "path": {
+        "type": "string"
+       },
+       "sha256": {
+        "pattern": "^[0-9a-f]{64}$",
+        "type": "string"
+       }
+      },
+      "required": [
+       "bytes",
+       "path",
+       "sha256"
+      ],
+      "type": "object"
+     },
+     "type": "array"
+    },
+    "schema_id": {
+     "type": "string"
+    },
+    "schema_version": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "members",
+    "schema_id",
+    "schema_version"
+   ],
+   "type": "object"
+  },
+  "C1B_PROTO_V1": {
+   "additionalProperties": false,
+   "properties": {
+    "generated_utc": {
+     "type": "string"
+    },
+    "prototypes": {
+     "items": {
+      "additionalProperties": false,
+      "properties": {
+       "asset_id": {
+        "pattern": "^VHAP-(CHR|VEH|PRP|PRC)-[0-9]{3}$",
+        "type": "string"
+       },
+       "candidate_state": {
+        "enum": [
+         "OBSERVED_EXISTING",
+         "PROPOSED_SEED",
+         "UNVERIFIED",
+         "BLOCKED",
+         "REVIEW_REQUIRED"
+        ]
+       },
+       "category": {
+        "type": "string"
+       },
+       "file_refs": {
+        "items": {
+         "additionalProperties": false,
+         "properties": {
+          "path": {
+           "type": "string"
+          },
+          "sha256": {
+           "pattern": "^[0-9a-f]{64}$",
+           "type": "string"
+          }
+         },
+         "required": [
+          "path",
+          "sha256"
+         ],
+         "type": "object"
+        },
+        "type": "array"
+       },
+       "grade": {
+        "type": [
+         "string",
+         "null"
+        ]
+       },
+       "kind": {
+        "enum": [
+         "FILE_MODEL",
+         "PROCEDURAL"
+        ]
+       },
+       "lineage": {
+        "items": {
+         "type": "string"
+        },
+        "type": "array"
+       },
+       "name": {
+        "type": "string"
+       },
+       "planning_slot_refs": {
+        "items": {
+         "type": "string"
+        },
+        "type": "array"
+       },
+       "production_admitted": {
+        "type": "boolean"
+       },
+       "revision": {
+        "minimum": 1,
+        "type": "integer"
+       },
+       "revision_hash": {
+        "pattern": "^[0-9a-f]{64}$",
+        "type": "string"
+       },
+       "rights_refs": {
+        "items": {
+         "type": "string"
+        },
+        "type": "array"
+       },
+       "source_locator": {
+        "type": [
+         "string",
+         "null"
+        ]
+       },
+       "unknowns": {
+        "additionalProperties": {
+         "type": "string"
+        },
+        "type": "object"
+       }
+      },
+      "required": [
+       "asset_id",
+       "candidate_state",
+       "category",
+       "file_refs",
+       "grade",
+       "kind",
+       "lineage",
+       "name",
+       "planning_slot_refs",
+       "production_admitted",
+       "revision",
+       "revision_hash",
+       "rights_refs",
+       "source_locator",
+       "unknowns"
+      ],
+      "type": "object"
+     },
+     "type": "array"
+    },
+    "registry_note": {
+     "type": "string"
+    },
+    "schema_id": {
+     "type": "string"
+    },
+    "schema_version": {
+     "type": "string"
+    },
+    "semantic_hash": {
+     "pattern": "^[0-9a-f]{64}$",
+     "type": "string"
+    }
+   },
+   "required": [
+    "generated_utc",
+    "prototypes",
+    "registry_note",
+    "schema_id",
+    "schema_version",
+    "semantic_hash"
+   ],
+   "type": "object"
+  },
+  "C1B_SCHEMA_V1": {
+   "additionalProperties": false,
+   "properties": {
+    "generated_utc": {
+     "type": "string"
+    },
+    "schema_id": {
+     "type": "string"
+    },
+    "schema_version": {
+     "type": "string"
+    },
+    "schemas": {
+     "type": "object"
+    },
+    "semantic_hash": {
+     "pattern": "^[0-9a-f]{64}$",
+     "type": "string"
+    }
+   },
+   "required": [
+    "schema_id",
+    "schema_version",
+    "schemas",
+    "semantic_hash"
+   ],
+   "type": "object"
+  },
+  "C1B_STO_V1": {
+   "additionalProperties": false,
+   "properties": {
+    "generated_utc": {
+     "type": "string"
+    },
+    "grand_total_across_measures": {},
+    "measured_vram_claimed": {
+     "type": "boolean"
+    },
+    "metric_a_file_bytes": {
+     "additionalProperties": false,
+     "properties": {
+      "all_local_bytes": {
+       "minimum": 0,
+       "type": "integer"
+      },
+      "all_local_file_count": {
+       "minimum": 0,
+       "type": "integer"
+      },
+      "asset_dir_bytes": {
+       "minimum": 0,
+       "type": "integer"
+      },
+      "asset_dir_file_count": {
+       "minimum": 0,
+       "type": "integer"
+      },
+      "dedup_view_bytes": {
+       "minimum": 0,
+       "type": "integer"
+      },
+      "runtime_ledger_bytes": {
+       "minimum": 0,
+       "type": "integer"
+      },
+      "runtime_ledger_file_count": {
+       "minimum": 0,
+       "type": "integer"
+      }
+     },
+     "required": [
+      "all_local_bytes",
+      "all_local_file_count",
+      "asset_dir_bytes",
+      "asset_dir_file_count",
+      "dedup_view_bytes",
+      "runtime_ledger_bytes",
+      "runtime_ledger_file_count"
+     ],
+     "type": "object"
+    },
+    "per_preset": {
+     "items": {
+      "additionalProperties": false,
+      "properties": {
+       "cpu_geometry_union_bytes": {
+        "minimum": 0,
+        "type": "integer"
+       },
+       "cpu_instance_alloc_bytes": {
+        "minimum": 0,
+        "type": "integer"
+       },
+       "cpu_texture_decoded_known_bytes": {
+        "minimum": 0,
+        "type": "integer"
+       },
+       "gpu_basis": {
+        "type": "string"
+       },
+       "gpu_texture_residency_known_subtotal_bytes": {
+        "minimum": 0,
+        "type": "integer"
+       },
+       "preset": {
+        "enum": [
+         "PHONE_LOW",
+         "PHONE_MED",
+         "TABLET_LOW",
+         "TABLET_MED",
+         "TABLET_HIGH",
+         "DESKTOP_MED",
+         "DESKTOP_HIGH",
+         "DESKTOP_ULTRA",
+         "IGPU_LOW",
+         "IGPU_MED",
+         "IGPU_HIGH"
+        ]
+       },
+       "program_overhead": {
+        "type": "string"
+       },
+       "unknown_texture_resource_count": {
+        "minimum": 0,
+        "type": "integer"
+       }
+      },
+      "required": [
+       "cpu_geometry_union_bytes",
+       "cpu_instance_alloc_bytes",
+       "cpu_texture_decoded_known_bytes",
+       "gpu_basis",
+       "gpu_texture_residency_known_subtotal_bytes",
+       "preset",
+       "program_overhead",
+       "unknown_texture_resource_count"
+      ],
+      "type": "object"
+     },
+     "type": "array"
+    },
+    "resource_totals": {
+     "additionalProperties": {
+      "minimum": 0,
+      "type": "integer"
+     },
+     "type": "object"
+    },
+    "resources": {
+     "items": {
+      "additionalProperties": false,
+      "properties": {
+       "bytes": {
+        "minimum": 0,
+        "type": "integer"
+       },
+       "measure": {
+        "enum": [
+         "A_FILE",
+         "B_CPU",
+         "C_GPU_ESTIMATE"
+        ]
+       },
+       "resource_id": {
+        "type": "string"
+       },
+       "share_key": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "bytes",
+       "measure",
+       "resource_id",
+       "share_key"
+      ],
+      "type": "object"
+     },
+     "type": "array"
+    },
+    "schema_id": {
+     "type": "string"
+    },
+    "schema_version": {
+     "type": "string"
+    },
+    "semantic_hash": {
+     "pattern": "^[0-9a-f]{64}$",
+     "type": "string"
+    }
+   },
+   "required": [
+    "grand_total_across_measures",
+    "measured_vram_claimed",
+    "metric_a_file_bytes",
+    "per_preset",
+    "resource_totals",
+    "resources",
+    "schema_id",
+    "schema_version",
+    "semantic_hash"
+   ],
+   "type": "object"
+  },
+  "C1B_USE_V1": {
+   "additionalProperties": false,
+   "properties": {
+    "aggregates": {
+     "additionalProperties": {
+      "additionalProperties": {
+       "minimum": 0,
+       "type": "integer"
+      },
+      "type": "object"
+     },
+     "type": "object"
+    },
+    "carried_records": {
+     "items": {
+      "additionalProperties": false,
+      "properties": {
+       "evidence_locator": {
+        "type": "string"
+       },
+       "missing_observation": {
+        "type": "string"
+       },
+       "responsible_next_task": {
+        "type": "string"
+       },
+       "severity": {
+        "type": "string"
+       },
+       "ur_id": {
+        "type": "string"
+       },
+       "verbatim_sha256": {
+        "pattern": "^[0-9a-f]{64}$",
+        "type": "string"
+       }
+      },
+      "required": [
+       "evidence_locator",
+       "missing_observation",
+       "responsible_next_task",
+       "severity",
+       "ur_id",
+       "verbatim_sha256"
+      ],
+      "type": "object"
+     },
+     "type": "array"
+    },
+    "generated_utc": {
+     "type": "string"
+    },
+    "rows": {
+     "items": {
+      "additionalProperties": false,
+      "properties": {
+       "a2_locator": {
+        "type": "string"
+       },
+       "interpretation": {
+        "type": "string"
+       },
+       "path": {
+        "type": "string"
+       },
+       "preset": {
+        "enum": [
+         "PHONE_LOW",
+         "PHONE_MED",
+         "TABLET_LOW",
+         "TABLET_MED",
+         "TABLET_HIGH",
+         "DESKTOP_MED",
+         "DESKTOP_HIGH",
+         "DESKTOP_ULTRA",
+         "IGPU_LOW",
+         "IGPU_MED",
+         "IGPU_HIGH"
+        ]
+       },
+       "render_evidence_ref": {
+        "type": [
+         "string",
+         "null"
+        ]
+       },
+       "row_id": {
+        "type": "string"
+       },
+       "states": {
+        "additionalProperties": false,
+        "properties": {
+         "DECODED_LOADED": {
+          "enum": [
+           "TRUE",
+           "FALSE",
+           "UNKNOWN",
+           "NOT_APPLICABLE",
+           "UNOBSERVED"
+          ]
+         },
+         "FAILED": {
+          "enum": [
+           "TRUE",
+           "FALSE",
+           "UNKNOWN",
+           "NOT_APPLICABLE",
+           "UNOBSERVED"
+          ]
+         },
+         "FETCHED": {
+          "enum": [
+           "TRUE",
+           "FALSE",
+           "UNKNOWN",
+           "NOT_APPLICABLE",
+           "UNOBSERVED"
+          ]
+         },
+         "FILE_PRESENT": {
+          "enum": [
+           "TRUE",
+           "FALSE",
+           "UNKNOWN",
+           "NOT_APPLICABLE",
+           "UNOBSERVED"
+          ]
+         },
+         "PRECACHE_LISTED": {
+          "enum": [
+           "TRUE",
+           "FALSE",
+           "UNKNOWN",
+           "NOT_APPLICABLE",
+           "UNOBSERVED"
+          ]
+         },
+         "RENDER_OBSERVED": {
+          "enum": [
+           "TRUE",
+           "FALSE",
+           "UNKNOWN",
+           "NOT_APPLICABLE",
+           "UNOBSERVED"
+          ]
+         },
+         "SCENE_REFERENCED": {
+          "enum": [
+           "TRUE",
+           "FALSE",
+           "UNKNOWN",
+           "NOT_APPLICABLE",
+           "UNOBSERVED"
+          ]
+         },
+         "SOURCE_REFERENCED": {
+          "enum": [
+           "TRUE",
+           "FALSE",
+           "UNKNOWN",
+           "NOT_APPLICABLE",
+           "UNOBSERVED"
+          ]
+         },
+         "UNKNOWN": {
+          "enum": [
+           "TRUE",
+           "FALSE",
+           "UNKNOWN",
+           "NOT_APPLICABLE",
+           "UNOBSERVED"
+          ]
+         }
+        },
+        "required": [
+         "DECODED_LOADED",
+         "FAILED",
+         "FETCHED",
+         "FILE_PRESENT",
+         "PRECACHE_LISTED",
+         "RENDER_OBSERVED",
+         "SCENE_REFERENCED",
+         "SOURCE_REFERENCED",
+         "UNKNOWN"
+        ],
+        "type": "object"
+       }
+      },
+      "required": [
+       "a2_locator",
+       "interpretation",
+       "path",
+       "preset",
+       "render_evidence_ref",
+       "row_id",
+       "states"
+      ],
+      "type": "object"
+     },
+     "type": "array"
+    },
+    "schema_id": {
+     "type": "string"
+    },
+    "schema_version": {
+     "type": "string"
+    },
+    "semantic_hash": {
+     "pattern": "^[0-9a-f]{64}$",
+     "type": "string"
+    }
+   },
+   "required": [
+    "aggregates",
+    "carried_records",
+    "generated_utc",
+    "rows",
+    "schema_id",
+    "schema_version",
+    "semantic_hash"
+   ],
+   "type": "object"
+  }
+ },
+ "sort_keys_for_semantic_hash": {
+  "C1B_DEP_V1": [
+   "edges",
+   "edge_id"
+  ],
+  "C1B_FILE_V1": [
+   "records",
+   "path"
+  ],
+  "C1B_PROTO_V1": [
+   "prototypes",
+   "asset_id"
+  ],
+  "C1B_USE_V1": [
+   "rows",
+   "row_id"
+  ]
+ },
+ "version": "1.0",
+ "volatile_keys": [
+  "generated_utc",
+  "semantic_hash"
+ ]
+}

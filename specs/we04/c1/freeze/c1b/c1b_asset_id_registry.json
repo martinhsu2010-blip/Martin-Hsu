@@ -1,0 +1,22 @@
+{
+ "rule": "asset_id registry (reviewer-frozen, no reuse after retirement)",
+ "registry": {
+  "PROC_CITY_GEOMETRY": "VHAP-PRC-001",
+  "PROC_ROAD_TEXTURES": "VHAP-PRC-002",
+  "PROC_SITEA_ATLAS": "VHAP-PRC-003",
+  "models/Michelle.glb": "VHAP-CHR-001",
+  "models/Soldier.glb": "VHAP-CHR-002",
+  "models/Xbot.glb": "VHAP-CHR-003",
+  "models/cars/fordgt500cop.glb": "VHAP-VEH-001",
+  "models/cars/kenney_traffic.glb": "VHAP-VEH-002",
+  "models/cars/lexuslc500.glb": "VHAP-VEH-003",
+  "models/cars/porsche911.glb": "VHAP-VEH-004",
+  "models/ferrari.glb": "VHAP-VEH-005",
+  "models/polyhaven/Models/gltf/1k/barrel_03/barrel_03_1k.gltf": "VHAP-PRP-001",
+  "models/polyhaven/Models/gltf/1k/covered_car/covered_car_1k.gltf": "VHAP-PRP-002",
+  "models/polyhaven/Models/gltf/1k/modular_urban_apartments_facade/modular_urban_apartments_facade_1k.gltf": "VHAP-PRP-003",
+  "models/polyhaven/Models/gltf/1k/painted_wooden_bench/painted_wooden_bench_1k.gltf": "VHAP-PRP-004",
+  "models/polyhaven/Models/gltf/1k/street_lamp_01/street_lamp_01_1k.gltf": "VHAP-PRP-005",
+  "models/polyhaven/Models/gltf/1k/water_manhole_cover/water_manhole_cover_1k.gltf": "VHAP-PRP-006"
+ }
+}
