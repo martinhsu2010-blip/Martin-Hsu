@@ -1,0 +1,560 @@
+{
+ "schemas": {
+  "C1C_DISPATCH_V1": {
+   "additionalProperties": false,
+   "properties": {
+    "dispatch": {
+     "additionalProperties": {
+      "type": "string"
+     },
+     "type": "object"
+    },
+    "generated_utc": {
+     "type": "string"
+    },
+    "schema_id": {
+     "type": "string"
+    },
+    "schema_version": {
+     "type": "string"
+    },
+    "semantic_hash": {
+     "pattern": "^[0-9a-f]{64}$",
+     "type": "string"
+    }
+   },
+   "required": [
+    "dispatch",
+    "schema_id",
+    "schema_version",
+    "semantic_hash"
+   ],
+   "type": "object"
+  },
+  "C1C_MANIFEST_V1": {
+   "additionalProperties": false,
+   "properties": {
+    "generated_utc": {
+     "type": "string"
+    },
+    "members": {
+     "items": {
+      "additionalProperties": false,
+      "properties": {
+       "bytes": {
+        "minimum": 0,
+        "type": "integer"
+       },
+       "path": {
+        "type": "string"
+       },
+       "sha256": {
+        "pattern": "^[0-9a-f]{64}$",
+        "type": "string"
+       }
+      },
+      "required": [
+       "bytes",
+       "path",
+       "sha256"
+      ],
+      "type": "object"
+     },
+     "type": "array"
+    },
+    "schema_id": {
+     "type": "string"
+    },
+    "schema_version": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "members",
+    "schema_id",
+    "schema_version"
+   ],
+   "type": "object"
+  },
+  "C1C_SCHEMA_V1": {
+   "additionalProperties": false,
+   "properties": {
+    "generated_utc": {
+     "type": "string"
+    },
+    "schema_id": {
+     "type": "string"
+    },
+    "schema_version": {
+     "type": "string"
+    },
+    "schemas": {
+     "type": "object"
+    },
+    "semantic_hash": {
+     "pattern": "^[0-9a-f]{64}$",
+     "type": "string"
+    }
+   },
+   "required": [
+    "schema_id",
+    "schema_version",
+    "schemas",
+    "semantic_hash"
+   ],
+   "type": "object"
+  },
+  "C1C_SEED_V1": {
+   "additionalProperties": false,
+   "properties": {
+    "family_counts": {
+     "additionalProperties": {
+      "minimum": 0,
+      "type": "integer"
+     },
+     "type": "object"
+    },
+    "family_grade_counts": {
+     "additionalProperties": {
+      "additionalProperties": {
+       "minimum": 0,
+       "type": "integer"
+      },
+      "type": "object"
+     },
+     "type": "object"
+    },
+    "generated_utc": {
+     "type": "string"
+    },
+    "grade_counts": {
+     "additionalProperties": {
+      "minimum": 0,
+      "type": "integer"
+     },
+     "type": "object"
+    },
+    "schema_id": {
+     "type": "string"
+    },
+    "schema_version": {
+     "type": "string"
+    },
+    "semantic_hash": {
+     "pattern": "^[0-9a-f]{64}$",
+     "type": "string"
+    },
+    "slots": {
+     "items": {
+      "additionalProperties": false,
+      "properties": {
+       "approved": {
+        "type": "boolean"
+       },
+       "asset_id": {
+        "type": [
+         "string",
+         "null"
+        ]
+       },
+       "assigned_file": {
+        "type": [
+         "string",
+         "null"
+        ]
+       },
+       "budget": {
+        "type": [
+         "string",
+         "null"
+        ]
+       },
+       "candidate_route": {
+        "type": "string"
+       },
+       "collision_class": {
+        "type": "string"
+       },
+       "family": {
+        "type": "string"
+       },
+       "grade": {
+        "type": "string"
+       },
+       "intended_use": {
+        "type": "string"
+       },
+       "reuse_candidate_ids": {
+        "items": {
+         "type": "string"
+        },
+        "type": "array"
+       },
+       "reuse_status_refs": {
+        "items": {
+         "additionalProperties": false,
+         "properties": {
+          "asset_id": {
+           "type": "string"
+          },
+          "c1b_status": {
+           "type": "string"
+          }
+         },
+         "required": [
+          "asset_id",
+          "c1b_status"
+         ],
+         "type": "object"
+        },
+        "type": "array"
+       },
+       "slot_id": {
+        "type": "string"
+       },
+       "status": {
+        "type": "string"
+       },
+       "target_inputs": {
+        "additionalProperties": false,
+        "properties": {
+         "collision": {
+          "additionalProperties": false,
+          "properties": {
+           "state": {
+            "type": "string"
+           },
+           "unknown_reason": {
+            "type": [
+             "string",
+             "null"
+            ]
+           }
+          },
+          "required": [
+           "state",
+           "unknown_reason"
+          ],
+          "type": "object"
+         },
+         "dimensions": {
+          "additionalProperties": false,
+          "properties": {
+           "state": {
+            "type": "string"
+           },
+           "unknown_reason": {
+            "type": [
+             "string",
+             "null"
+            ]
+           }
+          },
+          "required": [
+           "state",
+           "unknown_reason"
+          ],
+          "type": "object"
+         },
+         "lod": {
+          "additionalProperties": false,
+          "properties": {
+           "state": {
+            "type": "string"
+           },
+           "unknown_reason": {
+            "type": [
+             "string",
+             "null"
+            ]
+           }
+          },
+          "required": [
+           "state",
+           "unknown_reason"
+          ],
+          "type": "object"
+         },
+         "material": {
+          "additionalProperties": false,
+          "properties": {
+           "state": {
+            "type": "string"
+           },
+           "unknown_reason": {
+            "type": [
+             "string",
+             "null"
+            ]
+           }
+          },
+          "required": [
+           "state",
+           "unknown_reason"
+          ],
+          "type": "object"
+         },
+         "pivot": {
+          "additionalProperties": false,
+          "properties": {
+           "state": {
+            "type": "string"
+           },
+           "unknown_reason": {
+            "type": [
+             "string",
+             "null"
+            ]
+           }
+          },
+          "required": [
+           "state",
+           "unknown_reason"
+          ],
+          "type": "object"
+         }
+        },
+        "required": [
+         "collision",
+         "dimensions",
+         "lod",
+         "material",
+         "pivot"
+        ],
+        "type": "object"
+       },
+       "validation_requirements": {
+        "items": {
+         "type": "string"
+        },
+        "type": "array"
+       }
+      },
+      "required": [
+       "approved",
+       "asset_id",
+       "assigned_file",
+       "budget",
+       "candidate_route",
+       "collision_class",
+       "family",
+       "grade",
+       "intended_use",
+       "reuse_candidate_ids",
+       "reuse_status_refs",
+       "slot_id",
+       "status",
+       "target_inputs",
+       "validation_requirements"
+      ],
+      "type": "object"
+     },
+     "type": "array"
+    }
+   },
+   "required": [
+    "family_counts",
+    "family_grade_counts",
+    "generated_utc",
+    "grade_counts",
+    "schema_id",
+    "schema_version",
+    "semantic_hash",
+    "slots"
+   ],
+   "type": "object"
+  },
+  "C1C_STD_V1": {
+   "additionalProperties": false,
+   "properties": {
+    "admission_steps": {
+     "items": {
+      "additionalProperties": false,
+      "properties": {
+       "description": {
+        "type": "string"
+       },
+       "grants_permission": {
+        "type": "boolean"
+       },
+       "order": {
+        "minimum": 0,
+        "type": "integer"
+       },
+       "requires_prior": {
+        "type": [
+         "string",
+         "null"
+        ]
+       },
+       "step_id": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "description",
+       "grants_permission",
+       "order",
+       "requires_prior",
+       "step_id"
+      ],
+      "type": "object"
+     },
+     "type": "array"
+    },
+    "ai_reference": {
+     "additionalProperties": false,
+     "properties": {
+      "default_use": {
+       "type": "string"
+      },
+      "grants_asset_permission": {
+       "type": "boolean"
+      },
+      "grants_rights": {
+       "type": "boolean"
+      },
+      "not_collision_proxy": {
+       "type": "boolean"
+      },
+      "not_mesh": {
+       "type": "boolean"
+      },
+      "not_ownership_proof": {
+       "type": "boolean"
+      },
+      "not_texture_ready": {
+       "type": "boolean"
+      },
+      "provenance_fields": {
+       "items": {
+        "type": "string"
+       },
+       "type": "array"
+      }
+     },
+     "required": [
+      "default_use",
+      "grants_asset_permission",
+      "grants_rights",
+      "not_collision_proxy",
+      "not_mesh",
+      "not_ownership_proof",
+      "not_texture_ready",
+      "provenance_fields"
+     ],
+     "type": "object"
+    },
+    "collision_classes": {
+     "items": {
+      "type": "string"
+     },
+     "type": "array"
+    },
+    "fields": {
+     "items": {
+      "additionalProperties": false,
+      "properties": {
+       "field_id": {
+        "type": "string"
+       },
+       "future_gate": {
+        "type": "string"
+       },
+       "group": {
+        "type": "string"
+       },
+       "requirement": {
+        "type": "string"
+       },
+       "source_clause": {
+        "type": "string"
+       },
+       "state": {
+        "type": "string"
+       },
+       "unknown_reason": {
+        "type": [
+         "string",
+         "null"
+        ]
+       }
+      },
+      "required": [
+       "field_id",
+       "future_gate",
+       "group",
+       "requirement",
+       "source_clause",
+       "state",
+       "unknown_reason"
+      ],
+      "type": "object"
+     },
+     "type": "array"
+    },
+    "flags": {
+     "additionalProperties": false,
+     "properties": {
+      "acquisition_authorized": {
+       "type": "boolean"
+      },
+      "asset_permission": {
+       "type": "boolean"
+      },
+      "c2_ready": {
+       "type": "boolean"
+      },
+      "new_dependency_authorized": {
+       "type": "boolean"
+      },
+      "production_admitted": {
+       "type": "boolean"
+      }
+     },
+     "required": [
+      "acquisition_authorized",
+      "asset_permission",
+      "c2_ready",
+      "new_dependency_authorized",
+      "production_admitted"
+     ],
+     "type": "object"
+    },
+    "generated_utc": {
+     "type": "string"
+    },
+    "schema_id": {
+     "type": "string"
+    },
+    "schema_version": {
+     "type": "string"
+    },
+    "semantic_hash": {
+     "pattern": "^[0-9a-f]{64}$",
+     "type": "string"
+    },
+    "standard_status": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "admission_steps",
+    "ai_reference",
+    "collision_classes",
+    "fields",
+    "flags",
+    "generated_utc",
+    "schema_id",
+    "schema_version",
+    "semantic_hash",
+    "standard_status"
+   ],
+   "type": "object"
+  }
+ },
+ "schema_id": "C1C_SCHEMA_V1",
+ "schema_version": "1.0",
+ "generated_utc": "2026-12-08T12:00:00Z",
+ "semantic_hash": "276c3bda61f2b7dc3e2e2d93efe28ddf298338d1e06bad351aa0de482f5d5b97"
+}

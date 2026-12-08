@@ -1,0 +1,19 @@
+NC01 rejected: nearest rank
+NC02 rejected: strict thresholds
+NC03 rejected: stall retained
+NC04 rejected: unclamped interval
+NC05 rejected: rendered callbacks only
+NC06 rejected: cold isolated
+NC07 rejected: default off
+NC08 rejected: Cannon counters
+NC09 rejected: all render passes
+NC10 rejected: GPU unavailable
+NC11 rejected: valid window overflow
+NC12 rejected: preceding CPU
+NC13 rejected: diagnostic autoReset
+NC14 rejected: viewport interruption
+NC15 rejected: update pass included
+NC16 rejected: interrupted final statistics
+Headless test harness, 10,000 simulated callbacks, mean ms including fixture and statistics: 0.0143
+Headless diagnostic self-time ms/frame 0.0026 1 Hz update ms 2.6420 sorted samples 9750
+RESULT: PASS (synthetic rendered intervals, negative controls, 11 presets; device evidence pending)

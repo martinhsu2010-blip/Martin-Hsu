@@ -1,0 +1,5 @@
+script 0 (.js, 33178 chars): ok
+script 1: importmap JSON ok
+script 2 (.js, 3555 chars): ok
+script 3 (.mjs, 916256 chars): ok
+RESULT: PASS

@@ -1,0 +1,9 @@
+PASS: foot/near/far defaults and 60/68/72 FOV limits
+PASS: recenter delay, held gestures, manual foot orbit, zoom, enter/exit presets
+PASS: immediate pull-in, steady wall contact, monotonic recovery and close blockers
+PASS: identical one-second collision recovery at 30/60/120 Hz
+PASS: sloped/deck obstruction rays with manual pitch
+PASS: close-wall subject visibility, bird-to-chase easing and teleport anchor reset
+BEFORE/AFTER: {"before":{"foot":{"distance":4.2,"pitch":12.000000000000002},"near":{"distance":7.19999999387748,"pitch":10,"fov":60},"far":{"distance":10.499999993198196,"pitch":14},"speedFov":67.95122602747594,"nitroFov":71.95029182574876},"after":{"foot":{"distance":4.2,"pitch":12.000000000000002},"near":{"distance":7.19999999387748,"pitch":10,"fov":60},"far":{"distance":10.499999993198196,"pitch":14},"speedFov":67.95122602747594,"nitroFov":71.95029182574876}}
+PASS: hood/bird position, orientation and FOV match baseline while moving/turning/nitro
+RESULT: PASS (Node camera regression checks; not browser/device testing)

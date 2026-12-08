@@ -1,0 +1,34 @@
+62,63c62,65
+<         reason = bool((x["unknown_reason"] or "").strip()) != (x["state"] == "UNKNOWN_DOCUMENTED")
+<         if empty or reason or (x["state"], x["group"]) != (r["state"], r["group"]):
+---
+>         u, unk = x["unknown_reason"], x["state"] == "UNKNOWN_DOCUMENTED"
+>         reason = not (u or "").strip() if unk else u is not None
+>         big = len(x["requirement"]) > R["limits"]["requirement_max_chars"] or not unk and x["state"] != "DEFINED"
+>         if empty or reason or big or (x["state"], x["group"]) != (r["state"], r["group"]):
+109c111,112
+<         if x["candidate_route"] not in R["routes"] or set(ids) - set(R["c1b_asset_ids"]) or reuse != bool(ids):
+---
+>         bad_ids = set(ids) - set(R["c1b_asset_ids"]) or len(set(ids)) != len(ids)
+>         if x["candidate_route"] not in R["routes"] or bad_ids or reuse != bool(ids):
+110a114,116
+>         refs = sorted((r["asset_id"], r["c1b_status"]) for r in x["reuse_status_refs"])
+>         if refs != sorted((i, R["c1b_reuse_status"].get(i)) for i in ids):
+>             f.add("C1-07/SEED_REUSE_STATUS")
+132c138
+<         if a is not None and not (ok(a, S["schemas"][sid]) and (a["schema_id"], a["schema_version"]) == (sid, "1.0")):
+---
+>         if a is not None and not ok(a, S["schemas"][sid]):
+135a142,146
+>     if any((A[n]["schema_id"], A[n]["schema_version"]) != (sid, "1.0") for n, sid in D.items() if n in A):
+>         f.add("C1-09/SCHEMA_HEADER")
+>     sch, dis = A.get("c1c_schema.json", {}), A.get("c1c_dispatch.json", {})
+>     if sch.get("schemas", S["schemas"]) != S["schemas"] or dis.get("dispatch", D) != D:
+>         f.add("C1-09/SCHEMA_COPY")
+144a156,161
+>     free = [t for x in (std or {}).get("fields", []) for t in (x["requirement"], x["unknown_reason"], x["future_gate"])]
+>     free += [x["description"] for x in (std or {}).get("admission_steps", [])]
+>     for x in (seed or {}).get("slots", []):
+>         free += [x["intended_use"]] + [t["unknown_reason"] for t in x["target_inputs"].values()]
+>     if any(p in (t or "").lower() for t in free for p in R["overclaim_phrases"]):
+>         f.add("C1-10/OVERCLAIM_PHRASE")

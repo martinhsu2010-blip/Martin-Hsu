@@ -1,0 +1,13 @@
+{
+ "dispatch": {
+  "c1c_dispatch.json": "C1C_DISPATCH_V1",
+  "c1c_schema.json": "C1C_SCHEMA_V1",
+  "manifest.json": "C1C_MANIFEST_V1",
+  "production_standard.json": "C1C_STD_V1",
+  "prototype_seed_plan.json": "C1C_SEED_V1"
+ },
+ "schema_id": "C1C_DISPATCH_V1",
+ "schema_version": "1.0",
+ "generated_utc": "2026-12-08T12:00:00Z",
+ "semantic_hash": "38c23f0155af4565a5f9715bccbebba47ee75fd776b34d0cf900e340ad9b2bbb"
+}

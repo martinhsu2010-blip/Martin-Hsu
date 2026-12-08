@@ -1,0 +1,22 @@
+ DECISIONS.md                                       |  1 +
+ HANDOFF.md                                         |  2 +-
+ LOG.md                                             |  1 +
+ specs/we04/c1/freeze/c1c/build_fixtures_c.py       | 54 +++++++++++++++-
+ specs/we04/c1/freeze/c1c/c1c_freeze.md             | 28 ++++++---
+ specs/we04/c1/freeze/c1c/c1c_oracle.py             | 17 ++++-
+ specs/we04/c1/freeze/c1c/c1c_registry.json         | 73 +++++++++++++++++++++-
+ specs/we04/c1/freeze/c1c/c1c_schemas.json          | 20 ++++++
+ .../c1/freeze/c1c/fixtures/c1c_fixtures_part1.json |  2 +-
+ .../freeze/c1c/fixtures/c1c_fixtures_part10.json   |  1 +
+ .../c1/freeze/c1c/fixtures/c1c_fixtures_part2.json |  2 +-
+ .../c1/freeze/c1c/fixtures/c1c_fixtures_part3.json |  2 +-
+ .../c1/freeze/c1c/fixtures/c1c_fixtures_part4.json |  2 +-
+ .../c1/freeze/c1c/fixtures/c1c_fixtures_part5.json |  2 +-
+ .../c1/freeze/c1c/fixtures/c1c_fixtures_part6.json |  1 +
+ .../c1/freeze/c1c/fixtures/c1c_fixtures_part7.json |  1 +
+ .../c1/freeze/c1c/fixtures/c1c_fixtures_part8.json |  1 +
+ .../c1/freeze/c1c/fixtures/c1c_fixtures_part9.json |  1 +
+ specs/we04/c1/freeze/c1c/gen_ref.py                |  6 +-
+ specs/we04/c1/freeze/c1c/mk_registry.py            | 12 ++--
+ specs/we04/c1/freeze/c1c/mk_schemas.py             |  2 +-
+ 21 files changed, 199 insertions(+), 32 deletions(-)

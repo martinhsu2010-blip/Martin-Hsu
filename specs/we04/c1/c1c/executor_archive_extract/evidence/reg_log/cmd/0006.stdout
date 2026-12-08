@@ -1,0 +1,9 @@
+PASS: exact 11 pools; 55 fresh + 55 recycled component loads (5+5 per preset), 2945 safe insertions, 0 AI Ferrari; parked cars and Ford police preserved
+PASS: rejected/missing assets retain geometric fallback; missing or incorrect ordinary-AI model config cannot select Ferrari
+PASS: 100 freeze/wake cycles keep one callback; hysteresis, 90 m/s approach, teleport, captured car, force/wheel/AABB/interpolation reset
+PASS: on-screen traffic stays active beyond 200 units; off-screen cars freeze after a 2 s grace and wake when seen
+PASS: nearby upside-down recovery and distant visible vehicles never teleport
+PASS: sustained off-route detection, gated recovery, illegal initial and recycle slot rejection
+PASS: Ferrari GT enter/exit and garage Muscle summon
+PASS: reactivated traffic chassis generates real Cannon contacts with finite bounded motion
+RESULT: PASS (headless source/components; full-city browser, offline and device checks remain separate)

@@ -1,0 +1,43 @@
+PIPELINE_ORDER	Master pipeline order: concept, orthographic dimensions, modular/custom source, optimized asset and LOD, catalog, scene assembly, measured validation, Claude cache/release.	WE-04C1 spec 3.3, master pipeline	C2+ G0 production spec	-
+RIGHTS_GATE_BEFORE_ACQUISITION	Rights/source gate runs before any acquisition or production use; rights and engineering are separate vetoes.	WE-04C1 spec 3.3 and 3.4, admission policy	ADM-02 source/rights proof with independent review	-
+REUSE_FIRST	Assess existing candidates first (Poly Haven facade/prop/material, PROC_SITEA_ATLAS, PROC_CITY_GEOMETRY); A2 candidate wording never implies approval.	WE-04C1 spec 3.3, reuse first	per-candidate rights/dependency review (C1d and later)	-
+FORMAT_GLTF2_GLB	Future candidate delivery is local glTF 2.0 / GLB; no external asset binary retrieval under C1.	WE-04C1 spec 3.3, production contract	C2+ G0 production spec	-
+UNIT_METRE	Asset units are metres.	WE-04C1 spec 3.3, production contract	ADM-03 offline file/catalog validation	-
+AXIS_UP_Y_RIGHT_HANDED	Right-handed asset-local axes with +Y up; existing runtime conventions are not altered.	WE-04C1 spec 3.3, production contract	game adapter defined in a later approved spec	-
+AXIS_FRONT_Z_DECLARED	+Z is the declared semantic front where meaningful; per-category exceptions are documented, adapter later.	WE-04C1 spec 3.3, production contract	per-category exception list in a later spec	-
+PIVOT_NAMED_MEASURED	Pivot is named and measured: ground-contact origin for freestanding prop/building, tile/edge anchor for road/material kit; no arbitrary centre offset.	WE-04C1 spec 3.3, production contract	ADM-03 offline file/catalog validation	-
+AABB_MINMAX	Record the local AABB min/max of each asset.	WE-04C1 spec 3.3, production contract	ADM-03 offline file/catalog validation	-
+DIMENSIONS_EXACT	Record exact dimensions measured from the file; none are invented in C1c.	WE-04C1 spec 3.3, production contract	ADM-03 offline file/catalog validation	-
+ORIENTATION_ATTACHMENT_ANCHORS	Declare orientation and attachment anchors.	WE-04C1 spec 3.3, production contract	ADM-03 offline file/catalog validation	-
+EXTENTS_NONNEGATIVE_FINITE	All extents are nonnegative and finite.	WE-04C1 spec 3.3, production contract	ADM-03 offline file/catalog validation	-
+BOUND_VS_CLEARANCE	Geometry bound is kept distinct from collision/interaction clearance.	WE-04C1 spec 3.3, production contract	collision decision in a later approved spec	-
+SOURCE_NATIVE_FILE	Keep the source native file as future admission evidence.	WE-04C1 spec 3.3, production contract	ADM-02 source/rights proof	-
+EXPORT_SETTINGS_VERSION	Record deterministic export settings and tool version.	WE-04C1 spec 3.3, production contract	ADM-02 source/rights proof	-
+FILE_HASH	Record the file hash of each delivered file.	WE-04C1 spec 3.3, production contract	ADM-03 offline file/catalog validation	-
+NO_HIDDEN_EXTERNAL_RESOURCES	No hidden external resources; exact local dependency closure.	WE-04C1 spec 3.3 and 3.4, offline gate	future offline gate (warm install and offline reload)	-
+EXTENSION_SUPPORT_R160	Verify glTF extension support against the existing r160 loaders/decoders.	WE-04C1 spec 3.3, production contract	ADM-03 offline file/catalog validation	-
+NO_NEW_DECODER_DEPENDENCY	No new decoder or compression dependency; Draco/meshopt only after separate provenance and compatibility verification.	WE-04C1 spec 3.3, production contract	separate dependency decision by Martin	-
+UV_NORMALS_TANGENTS	Provide UVs, normals and tangents as needed.	WE-04C1 spec 3.3, production contract	ADM-03 offline file/catalog validation	-
+MATERIAL_SLOTS	Declare material slots.	WE-04C1 spec 3.3, production contract	ADM-03 offline file/catalog validation	-
+ALPHA_MODES	Declare alpha modes.	WE-04C1 spec 3.3, production contract	ADM-03 offline file/catalog validation	-
+TEXTURE_MAP_DECLARATION	Declare texture maps, channels and colour spaces.	WE-04C1 spec 3.3, production contract	ADM-03 offline file/catalog validation	-
+COLORSPACE_BASECOLOR_SRGB	Candidate PBR: base colour in sRGB.	WE-04C1 spec 3.3, production contract	ADM-03 offline file/catalog validation	-
+COLORSPACE_DATA_MAPS_LINEAR	Candidate PBR: normal/roughness/metalness/AO data maps linear.	WE-04C1 spec 3.3, production contract	ADM-03 offline file/catalog validation	-
+NORMAL_CONVENTION	Explicitly declare the normal map convention.	WE-04C1 spec 3.3, production contract	ADM-03 offline file/catalog validation	-
+CHANNEL_PACKING	Declare channel packing; glTF ORM convention only where compatible, no arbitrary swizzle.	WE-04C1 spec 3.3, production contract	ADM-03 offline file/catalog validation	-
+TILING_SCALE_SEAMS	Specify tiling scale and seams for surfaces.	WE-04C1 spec 3.3, production contract	future per-asset spec	-
+ATLAS_PADDING_MIP_BLEED	Atlas padding and mip bleed are evaluated in future tests.	WE-04C1 spec 3.3, production contract	future measured validation	-
+NO_BLANKET_CAP	No blanket texture/triangle/draw cap is set here.	WE-04C1 spec 3.3, production contract	future per-asset/scene budget decision	-
+NO_NEGATIVE_SCALE_LOD	No negative or zero scale as a hidden production LOD rule; existing runtime behaviour untouched.	WE-04C1 spec 3.3, LOD contract	future LOD spec	-
+LOD_BOUNDS_PRESERVED	LOD variants preserve semantic bounds, attachment points and gameplay silhouette; L1/L2 invariant in approved migrated area.	WE-04C1 spec 3.3, LOD contract	future LOD spec	-
+LOD_VARIANT_MEASUREMENT	Each LOD variant separately measured: triangles, materials, texture dimensions, resource estimates.	WE-04C1 spec 3.3, LOD contract	future measured validation	-
+LOD_SWITCH_FUTURE	Switching method, hysteresis and distances are not set here; no invented LOD distance.	WE-04C1 spec 3.3, LOD contract	future approved per-asset/scene LOD decision	switching method/hysteresis/distances need a future approved per-asset or per-scene decision; none invented
+LOD_ALL_11_PRESETS_FUTURE	All 11 presets need explicit future visual/LOD mapping or approved fail-closed behaviour; no auto-quality restoration.	WE-04C1 spec 3.3, presets	future approved per-preset mapping	per-preset LOD mapping for all 11 presets is a future decision; no mapping recorded in C1c
+COLLISION_CLASSIFICATION	Collision proxy requirement class is one of NONE_PROVEN_NON_GAMEPLAY, REQUIRED, SHARED_OR_EXTERNAL, UNKNOWN, with rationale.	WE-04C1 spec 3.3, collision	future collision ownership/physics decision	-
+COLLISION_NAV_METADATA_PROTECTED	Required collision definition and nav/mission/camera metadata cannot be removed for visual optimization.	WE-04C1 spec 3.3, collision	future engineering gate	-
+ROAD_KIT_ENGINEERING_PRESERVED	Future road kits keep approved engineering dimensions and terrain/grade/nav constraints; concept widths only for new roads.	WE-04C1 spec 3.3, road kits	separate road engineering gate	-
+SITE_A_WE0102_PROTECTED	Site A and WE-01/02 protections unchanged.	WE-04C1 spec 3.3, protections	existing WE-01/02 gates	-
+GRADE_DEFINITIONS_SPH	S = repeatable support, P = selected close-visible, H = limited focal; grade is not LOD, placement tier, engineering class or ART PASS.	WE-04C1 spec 3.3, grades	future per-asset spec	-
+GRADE_TEXTURE_REFERENCE_POINTS	512/1024/2048 px are candidate grade reference points only, not maximums or obligations.	WE-04C1 spec 3.3, grades	future per-asset spec	-
+GRADE_CANNOT_OVERRIDE_GATES	Grade cannot override license, offline, L1/L2 or performance gates; no approval or promotion by grade.	WE-04C1 spec 3.3, grades	all gates remain independent	-
+DEVICE_BUDGETS_FUTURE	Device budgets and metrics (S26 Ultra / Tab S11, 30 FPS planning only) are pending; C1 asserts no device performance.	WE-04C1 spec 3.3, device context	future measured device budget decision	device budgets and metrics are pending future measurement and decision; C1 asserts no device performance

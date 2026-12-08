@@ -1,0 +1,7 @@
+8ab6bec23fd2b6d1a4fc74a88343b9d117407fc9ca51c11401ad81652c281891  ../c1clone/specs/we04/c1/freeze/normalize.py
+dbaa0718928c366b017b9e651690ff94de1c249db2260fc590364f085cb27a6f  ../c1clone/specs/we04/c1/freeze/line_count.py
+433494e320aada8e8e8a8930cfb9fb72a61120bef372a51cd3c225fde8118794  ../c1clone/specs/we04/c1/freeze/test_counter.py
+1fb92cb82f2ceedc8417004088760fe17f0fd117cc8c1ac2d265189689e9f9e1  ../c1clone/specs/we04/c1/freeze/regression_runner.sh
+2b5b344937bbe437f75b1fd42c26d2fb880928dc84a82a86279a0124531d2014  ../c1clone/specs/we04/c1/c1a/c1a_errata.json
+bee3dccb7e5edd51d8315536f0b52580c4417a1ca60b3ca99b82152861dfd06e  ../c1clone/specs/we04/c1/c1b/executor_archive_extract/file_catalog.json
+28fd8265f204ec45fc15625c072566d521958142638308c8b6781303d7d2aaed  ../c1clone/specs/we04/c1/c1b/executor_archive_extract/prototype_catalog.json

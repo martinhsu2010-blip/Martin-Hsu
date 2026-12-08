@@ -1,0 +1,2 @@
+REPORT_VALIDATOR: {"ok":true,"profile":"f1a","verdict":"INCONCLUSIVE","summary":{"total":122,"pass":104,"fail":0,"inconclusive":0,"notRun":18},"workloadTotals":{"boundarySweep":96,"boundaryCrossings":1600,"reversals":1152,"lifecycleCycles":192,"staleEvents":556,"hysteresisOscillations":192}}
+RESULT: INCONCLUSIVE (report valid for profile=f1a, 104 PASS / 18 NOT_RUN, NC29/NC30 + 5 self-controls RED)

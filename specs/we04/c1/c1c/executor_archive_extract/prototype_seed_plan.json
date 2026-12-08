@@ -1,0 +1,2710 @@
+{
+ "family_counts": {
+  "RAL01": 8,
+  "RAL02": 12,
+  "RAL03": 10,
+  "RAL04": 8,
+  "RAL05": 10,
+  "RAL06": 6
+ },
+ "grade_counts": {
+  "H": 3,
+  "P": 19,
+  "S": 32
+ },
+ "family_grade_counts": {
+  "RAL01": {
+   "H": 0,
+   "P": 3,
+   "S": 5
+  },
+  "RAL02": {
+   "H": 1,
+   "P": 4,
+   "S": 7
+  },
+  "RAL03": {
+   "H": 0,
+   "P": 4,
+   "S": 6
+  },
+  "RAL04": {
+   "H": 0,
+   "P": 3,
+   "S": 5
+  },
+  "RAL05": {
+   "H": 1,
+   "P": 3,
+   "S": 6
+  },
+  "RAL06": {
+   "H": 1,
+   "P": 2,
+   "S": 3
+  }
+ },
+ "slots": [
+  {
+   "family": "RAL01",
+   "grade": "S",
+   "slot_id": "RAL01-01",
+   "intended_use": "一般車道柏油表面（可重複使用的支援表面）",
+   "candidate_route": "REUSE_CANDIDATE_UNVERIFIED",
+   "reuse_candidate_ids": [
+    "VHAP-PRC-002"
+   ],
+   "reuse_status_refs": [
+    {
+     "asset_id": "VHAP-PRC-002",
+     "c1b_status": "PARTIAL/REVIEW_REQUIRED"
+    }
+   ],
+   "collision_class": "UNKNOWN",
+   "validation_requirements": [
+    "GEOMETRY",
+    "UV",
+    "LICENSE",
+    "SCALE",
+    "PERFORMANCE",
+    "LOD",
+    "COLLISION",
+    "OFFLINE"
+   ],
+   "target_inputs": {
+    "dimensions": {
+     "state": "UNKNOWN",
+     "unknown_reason": "dimensions: not measured, chosen or invented in C1c; a future per-asset spec and G0 decide it"
+    },
+    "pivot": {
+     "state": "UNKNOWN",
+     "unknown_reason": "pivot: not measured, chosen or invented in C1c; a future per-asset spec and G0 decide it"
+    },
+    "material": {
+     "state": "UNKNOWN",
+     "unknown_reason": "material: not measured, chosen or invented in C1c; a future per-asset spec and G0 decide it"
+    },
+    "lod": {
+     "state": "UNKNOWN",
+     "unknown_reason": "lod: not measured, chosen or invented in C1c; a future per-asset spec and G0 decide it"
+    },
+    "collision": {
+     "state": "UNKNOWN",
+     "unknown_reason": "collision: not measured, chosen or invented in C1c; a future per-asset spec and G0 decide it"
+    }
+   },
+   "status": "PLANNING_ONLY",
+   "assigned_file": null,
+   "budget": null,
+   "asset_id": null,
+   "approved": false
+  },
+  {
+   "family": "RAL01",
+   "grade": "S",
+   "slot_id": "RAL01-02",
+   "intended_use": "補丁／修補過的路面表面",
+   "candidate_route": "REUSE_CANDIDATE_UNVERIFIED",
+   "reuse_candidate_ids": [
+    "VHAP-PRC-002"
+   ],
+   "reuse_status_refs": [
+    {
+     "asset_id": "VHAP-PRC-002",
+     "c1b_status": "PARTIAL/REVIEW_REQUIRED"
+    }
+   ],
+   "collision_class": "UNKNOWN",
+   "validation_requirements": [
+    "GEOMETRY",
+    "UV",
+    "LICENSE",
+    "SCALE",
+    "PERFORMANCE",
+    "LOD",
+    "COLLISION",
+    "OFFLINE"
+   ],
+   "target_inputs": {
+    "dimensions": {
+     "state": "UNKNOWN",
+     "unknown_reason": "dimensions: not measured, chosen or invented in C1c; a future per-asset spec and G0 decide it"
+    },
+    "pivot": {
+     "state": "UNKNOWN",
+     "unknown_reason": "pivot: not measured, chosen or invented in C1c; a future per-asset spec and G0 decide it"
+    },
+    "material": {
+     "state": "UNKNOWN",
+     "unknown_reason": "material: not measured, chosen or invented in C1c; a future per-asset spec and G0 decide it"
+    },
+    "lod": {
+     "state": "UNKNOWN",
+     "unknown_reason": "lod: not measured, chosen or invented in C1c; a future per-asset spec and G0 decide it"
+    },
+    "collision": {
+     "state": "UNKNOWN",
+     "unknown_reason": "collision: not measured, chosen or invented in C1c; a future per-asset spec and G0 decide it"
+    }
+   },
+   "status": "PLANNING_ONLY",
+   "assigned_file": null,
+   "budget": null,
+   "asset_id": null,
+   "approved": false
+  },
+  {
+   "family": "RAL01",
+   "grade": "S",
+   "slot_id": "RAL01-03",
+   "intended_use": "人行道與路緣頂面表面",
+   "candidate_route": "REUSE_CANDIDATE_UNVERIFIED",
+   "reuse_candidate_ids": [
+    "VHAP-PRC-002"
+   ],
+   "reuse_status_refs": [
+    {
+     "asset_id": "VHAP-PRC-002",
+     "c1b_status": "PARTIAL/REVIEW_REQUIRED"
+    }
+   ],
+   "collision_class": "UNKNOWN",
+   "validation_requirements": [
+    "GEOMETRY",
+    "UV",
+    "LICENSE",
+    "SCALE",
+    "PERFORMANCE",
+    "LOD",
+    "COLLISION",
+    "OFFLINE"
+   ],
+   "target_inputs": {
+    "dimensions": {
+     "state": "UNKNOWN",
+     "unknown_reason": "dimensions: not measured, chosen or invented in C1c; a future per-asset spec and G0 decide it"
+    },
+    "pivot": {
+     "state": "UNKNOWN",
+     "unknown_reason": "pivot: not measured, chosen or invented in C1c; a future per-asset spec and G0 decide it"
+    },
+    "material": {
+     "state": "UNKNOWN",
+     "unknown_reason": "material: not measured, chosen or invented in C1c; a future per-asset spec and G0 decide it"
+    },
+    "lod": {
+     "state": "UNKNOWN",
+     "unknown_reason": "lod: not measured, chosen or invented in C1c; a future per-asset spec and G0 decide it"
+    },
+    "collision": {
+     "state": "UNKNOWN",
+     "unknown_reason": "collision: not measured, chosen or invented in C1c; a future per-asset spec and G0 decide it"
+    }
+   },
+   "status": "PLANNING_ONLY",
+   "assigned_file": null,
+   "budget": null,
+   "asset_id": null,
+   "approved": false
+  },
+  {
+   "family": "RAL01",
+   "grade": "S",
+   "slot_id": "RAL01-04",
+   "intended_use": "混凝土表面（Poly Haven 貼圖僅為 C1b 觀察紀錄，不可引用；來源待定）",
+   "candidate_route": "UNKNOWN",
+   "reuse_candidate_ids": [],
+   "reuse_status_refs": [],
+   "collision_class": "UNKNOWN",
+   "validation_requirements": [
+    "GEOMETRY",
+    "UV",
+    "LICENSE",
+    "SCALE",
+    "PERFORMANCE",
+    "LOD",
+    "COLLISION",
+    "OFFLINE"
+   ],
+   "target_inputs": {
+    "dimensions": {
+     "state": "UNKNOWN",
+     "unknown_reason": "dimensions: not measured, chosen or invented in C1c; a future per-asset spec and G0 decide it"
+    },
+    "pivot": {
+     "state": "UNKNOWN",
+     "unknown_reason": "pivot: not measured, chosen or invented in C1c; a future per-asset spec and G0 decide it"
+    },
+    "material": {
+     "state": "UNKNOWN",
+     "unknown_reason": "material: not measured, chosen or invented in C1c; a future per-asset spec and G0 decide it"
+    },
+    "lod": {
+     "state": "UNKNOWN",
+     "unknown_reason": "lod: not measured, chosen or invented in C1c; a future per-asset spec and G0 decide it"
+    },
+    "collision": {
+     "state": "UNKNOWN",
+     "unknown_reason": "collision: not measured, chosen or invented in C1c; a future per-asset spec and G0 decide it"
+    }
+   },
+   "status": "PLANNING_ONLY",
+   "assigned_file": null,
+   "budget": null,
+   "asset_id": null,
+   "approved": false
+  },
+  {
+   "family": "RAL01",
+   "grade": "S",
+   "slot_id": "RAL01-05",
+   "intended_use": "磚面表面（Poly Haven 貼圖僅為 C1b 觀察紀錄，不可引用；來源待定）",
+   "candidate_route": "UNKNOWN",
+   "reuse_candidate_ids": [],
+   "reuse_status_refs": [],
+   "collision_class": "UNKNOWN",
+   "validation_requirements": [
+    "GEOMETRY",
+    "UV",
+    "LICENSE",
+    "SCALE",
+    "PERFORMANCE",
+    "LOD",
+    "COLLISION",
+    "OFFLINE"
+   ],
+   "target_inputs": {
+    "dimensions": {
+     "state": "UNKNOWN",
+     "unknown_reason": "dimensions: not measured, chosen or invented in C1c; a future per-asset spec and G0 decide it"
+    },
+    "pivot": {
+     "state": "UNKNOWN",
+     "unknown_reason": "pivot: not measured, chosen or invented in C1c; a future per-asset spec and G0 decide it"
+    },
+    "material": {
+     "state": "UNKNOWN",
+     "unknown_reason": "material: not measured, chosen or invented in C1c; a future per-asset spec and G0 decide it"
+    },
+    "lod": {
+     "state": "UNKNOWN",
+     "unknown_reason": "lod: not measured, chosen or invented in C1c; a future per-asset spec and G0 decide it"
+    },
+    "collision": {
+     "state": "UNKNOWN",
+     "unknown_reason": "collision: not measured, chosen or invented in C1c; a future per-asset spec and G0 decide it"
+    }
+   },
+   "status": "PLANNING_ONLY",
+   "assigned_file": null,
+   "budget": null,
+   "asset_id": null,
+   "approved": false
+  },
+  {
+   "family": "RAL01",
+   "grade": "P",
+   "slot_id": "RAL01-06",
+   "intended_use": "近距離可見的高品質柏油／標線細節表面",
+   "candidate_route": "REUSE_CANDIDATE_UNVERIFIED",
+   "reuse_candidate_ids": [
+    "VHAP-PRC-002"
+   ],
+   "reuse_status_refs": [
+    {
+     "asset_id": "VHAP-PRC-002",
+     "c1b_status": "PARTIAL/REVIEW_REQUIRED"
+    }
+   ],
+   "collision_class": "UNKNOWN",
+   "validation_requirements": [
+    "GEOMETRY",
+    "UV",
+    "LICENSE",
+    "SCALE",
+    "PERFORMANCE",
+    "LOD",
+    "COLLISION",
+    "OFFLINE"
+   ],
+   "target_inputs": {
+    "dimensions": {
+     "state": "UNKNOWN",
+     "unknown_reason": "dimensions: not measured, chosen or invented in C1c; a future per-asset spec and G0 decide it"
+    },
+    "pivot": {
+     "state": "UNKNOWN",
+     "unknown_reason": "pivot: not measured, chosen or invented in C1c; a future per-asset spec and G0 decide it"
+    },
+    "material": {
+     "state": "UNKNOWN",
+     "unknown_reason": "material: not measured, chosen or invented in C1c; a future per-asset spec and G0 decide it"
+    },
+    "lod": {
+     "state": "UNKNOWN",
+     "unknown_reason": "lod: not measured, chosen or invented in C1c; a future per-asset spec and G0 decide it"
+    },
+    "collision": {
+     "state": "UNKNOWN",
+     "unknown_reason": "collision: not measured, chosen or invented in C1c; a future per-asset spec and G0 decide it"
+    }
+   },
+   "status": "PLANNING_ONLY",
+   "assigned_file": null,
+   "budget": null,
+   "asset_id": null,
+   "approved": false
+  },
+  {
+   "family": "RAL01",
+   "grade": "P",
+   "slot_id": "RAL01-07",
+   "intended_use": "Site A 範圍的表面圖集（只作候選，不改 Site A 保護）",
+   "candidate_route": "REUSE_CANDIDATE_UNVERIFIED",
+   "reuse_candidate_ids": [
+    "VHAP-PRC-003"
+   ],
+   "reuse_status_refs": [
+    {
+     "asset_id": "VHAP-PRC-003",
+     "c1b_status": "PARTIAL/REVIEW_REQUIRED"
+    }
+   ],
+   "collision_class": "UNKNOWN",
+   "validation_requirements": [
+    "GEOMETRY",
+    "UV",
+    "LICENSE",
+    "SCALE",
+    "PERFORMANCE",
+    "LOD",
+    "COLLISION",
+    "OFFLINE"
+   ],
+   "target_inputs": {
+    "dimensions": {
+     "state": "UNKNOWN",
+     "unknown_reason": "dimensions: not measured, chosen or invented in C1c; a future per-asset spec and G0 decide it"
+    },
+    "pivot": {
+     "state": "UNKNOWN",
+     "unknown_reason": "pivot: not measured, chosen or invented in C1c; a future per-asset spec and G0 decide it"
+    },
+    "material": {
+     "state": "UNKNOWN",
+     "unknown_reason": "material: not measured, chosen or invented in C1c; a future per-asset spec and G0 decide it"
+    },
+    "lod": {
+     "state": "UNKNOWN",
+     "unknown_reason": "lod: not measured, chosen or invented in C1c; a future per-asset spec and G0 decide it"
+    },
+    "collision": {
+     "state": "UNKNOWN",
+     "unknown_reason": "collision: not measured, chosen or invented in C1c; a future per-asset spec and G0 decide it"
+    }
+   },
+   "status": "PLANNING_ONLY",
+   "assigned_file": null,
+   "budget": null,
+   "asset_id": null,
+   "approved": false
+  },
+  {
+   "family": "RAL01",
+   "grade": "P",
+   "slot_id": "RAL01-08",
+   "intended_use": "海岸／山景景觀表面（岩面、草地等；來源待定）",
+   "candidate_route": "UNKNOWN",
+   "reuse_candidate_ids": [],
+   "reuse_status_refs": [],
+   "collision_class": "UNKNOWN",
+   "validation_requirements": [
+    "GEOMETRY",
+    "UV",
+    "LICENSE",
+    "SCALE",
+    "PERFORMANCE",
+    "LOD",
+    "COLLISION",
+    "OFFLINE"
+   ],
+   "target_inputs": {
+    "dimensions": {
+     "state": "UNKNOWN",
+     "unknown_reason": "dimensions: not measured, chosen or invented in C1c; a future per-asset spec and G0 decide it"
+    },
+    "pivot": {
+     "state": "UNKNOWN",
+     "unknown_reason": "pivot: not measured, chosen or invented in C1c; a future per-asset spec and G0 decide it"
+    },
+    "material": {
+     "state": "UNKNOWN",
+     "unknown_reason": "material: not measured, chosen or invented in C1c; a future per-asset spec and G0 decide it"
+    },
+    "lod": {
+     "state": "UNKNOWN",
+     "unknown_reason": "lod: not measured, chosen or invented in C1c; a future per-asset spec and G0 decide it"
+    },
+    "collision": {
+     "state": "UNKNOWN",
+     "unknown_reason": "collision: not measured, chosen or invented in C1c; a future per-asset spec and G0 decide it"
+    }
+   },
+   "status": "PLANNING_ONLY",
+   "assigned_file": null,
+   "budget": null,
+   "asset_id": null,
+   "approved": false
+  },
+  {
+   "family": "RAL02",
+   "grade": "S",
+   "slot_id": "RAL02-01",
+   "intended_use": "直線路段模組幾何需求（工程尺寸另由道路工程閘門決定）",
+   "candidate_route": "REUSE_CANDIDATE_UNVERIFIED",
+   "reuse_candidate_ids": [
+    "VHAP-PRC-001"
+   ],
+   "reuse_status_refs": [
+    {
+     "asset_id": "VHAP-PRC-001",
+     "c1b_status": "PARTIAL/REVIEW_REQUIRED"
+    }
+   ],
+   "collision_class": "UNKNOWN",
+   "validation_requirements": [
+    "GEOMETRY",
+    "UV",
+    "LICENSE",
+    "SCALE",
+    "PERFORMANCE",
+    "LOD",
+    "COLLISION",
+    "OFFLINE"
+   ],
+   "target_inputs": {
+    "dimensions": {
+     "state": "UNKNOWN",
+     "unknown_reason": "dimensions: not measured, chosen or invented in C1c; a future per-asset spec and G0 decide it"
+    },
+    "pivot": {
+     "state": "UNKNOWN",
+     "unknown_reason": "pivot: not measured, chosen or invented in C1c; a future per-asset spec and G0 decide it"
+    },
+    "material": {
+     "state": "UNKNOWN",
+     "unknown_reason": "material: not measured, chosen or invented in C1c; a future per-asset spec and G0 decide it"
+    },
+    "lod": {
+     "state": "UNKNOWN",
+     "unknown_reason": "lod: not measured, chosen or invented in C1c; a future per-asset spec and G0 decide it"
+    },
+    "collision": {
+     "state": "UNKNOWN",
+     "unknown_reason": "collision: not measured, chosen or invented in C1c; a future per-asset spec and G0 decide it"
+    }
+   },
+   "status": "PLANNING_ONLY",
+   "assigned_file": null,
+   "budget": null,
+   "asset_id": null,
+   "approved": false
+  },
+  {
+   "family": "RAL02",
+   "grade": "S",
+   "slot_id": "RAL02-02",
+   "intended_use": "彎道路段模組幾何需求",
+   "candidate_route": "REUSE_CANDIDATE_UNVERIFIED",
+   "reuse_candidate_ids": [
+    "VHAP-PRC-001"
+   ],
+   "reuse_status_refs": [
+    {
+     "asset_id": "VHAP-PRC-001",
+     "c1b_status": "PARTIAL/REVIEW_REQUIRED"
+    }
+   ],
+   "collision_class": "UNKNOWN",
+   "validation_requirements": [
+    "GEOMETRY",
+    "UV",
+    "LICENSE",
+    "SCALE",
+    "PERFORMANCE",
+    "LOD",
+    "COLLISION",
+    "OFFLINE"
+   ],
+   "target_inputs": {
+    "dimensions": {
+     "state": "UNKNOWN",
+     "unknown_reason": "dimensions: not measured, chosen or invented in C1c; a future per-asset spec and G0 decide it"
+    },
+    "pivot": {
+     "state": "UNKNOWN",
+     "unknown_reason": "pivot: not measured, chosen or invented in C1c; a future per-asset spec and G0 decide it"
+    },
+    "material": {
+     "state": "UNKNOWN",
+     "unknown_reason": "material: not measured, chosen or invented in C1c; a future per-asset spec and G0 decide it"
+    },
+    "lod": {
+     "state": "UNKNOWN",
+     "unknown_reason": "lod: not measured, chosen or invented in C1c; a future per-asset spec and G0 decide it"
+    },
+    "collision": {
+     "state": "UNKNOWN",
+     "unknown_reason": "collision: not measured, chosen or invented in C1c; a future per-asset spec and G0 decide it"
+    }
+   },
+   "status": "PLANNING_ONLY",
+   "assigned_file": null,
+   "budget": null,
+   "asset_id": null,
+   "approved": false
+  },
+  {
+   "family": "RAL02",
+   "grade": "S",
+   "slot_id": "RAL02-03",
+   "intended_use": "T 字路口模組幾何需求",
+   "candidate_route": "REUSE_CANDIDATE_UNVERIFIED",
+   "reuse_candidate_ids": [
+    "VHAP-PRC-001"
+   ],
+   "reuse_status_refs": [
+    {
+     "asset_id": "VHAP-PRC-001",
+     "c1b_status": "PARTIAL/REVIEW_REQUIRED"
+    }
+   ],
+   "collision_class": "UNKNOWN",
+   "validation_requirements": [
+    "GEOMETRY",
+    "UV",
+    "LICENSE",
+    "SCALE",
+    "PERFORMANCE",
+    "LOD",
+    "COLLISION",
+    "OFFLINE"
+   ],
+   "target_inputs": {
+    "dimensions": {
+     "state": "UNKNOWN",
+     "unknown_reason": "dimensions: not measured, chosen or invented in C1c; a future per-asset spec and G0 decide it"
+    },
+    "pivot": {
+     "state": "UNKNOWN",
+     "unknown_reason": "pivot: not measured, chosen or invented in C1c; a future per-asset spec and G0 decide it"
+    },
+    "material": {
+     "state": "UNKNOWN",
+     "unknown_reason": "material: not measured, chosen or invented in C1c; a future per-asset spec and G0 decide it"
+    },
+    "lod": {
+     "state": "UNKNOWN",
+     "unknown_reason": "lod: not measured, chosen or invented in C1c; a future per-asset spec and G0 decide it"
+    },
+    "collision": {
+     "state": "UNKNOWN",
+     "unknown_reason": "collision: not measured, chosen or invented in C1c; a future per-asset spec and G0 decide it"
+    }
+   },
+   "status": "PLANNING_ONLY",
+   "assigned_file": null,
+   "budget": null,
+   "asset_id": null,
+   "approved": false
+  },
+  {
+   "family": "RAL02",
+   "grade": "S",
+   "slot_id": "RAL02-04",
+   "intended_use": "十字路口模組幾何需求",
+   "candidate_route": "REUSE_CANDIDATE_UNVERIFIED",
+   "reuse_candidate_ids": [
+    "VHAP-PRC-001"
+   ],
+   "reuse_status_refs": [
+    {
+     "asset_id": "VHAP-PRC-001",
+     "c1b_status": "PARTIAL/REVIEW_REQUIRED"
+    }
+   ],
+   "collision_class": "UNKNOWN",
+   "validation_requirements": [
+    "GEOMETRY",
+    "UV",
+    "LICENSE",
+    "SCALE",
+    "PERFORMANCE",
+    "LOD",
+    "COLLISION",
+    "OFFLINE"
+   ],
+   "target_inputs": {
+    "dimensions": {
+     "state": "UNKNOWN",
+     "unknown_reason": "dimensions: not measured, chosen or invented in C1c; a future per-asset spec and G0 decide it"
+    },
+    "pivot": {
+     "state": "UNKNOWN",
+     "unknown_reason": "pivot: not measured, chosen or invented in C1c; a future per-asset spec and G0 decide it"
+    },
+    "material": {
+     "state": "UNKNOWN",
+     "unknown_reason": "material: not measured, chosen or invented in C1c; a future per-asset spec and G0 decide it"
+    },
+    "lod": {
+     "state": "UNKNOWN",
+     "unknown_reason": "lod: not measured, chosen or invented in C1c; a future per-asset spec and G0 decide it"
+    },
+    "collision": {
+     "state": "UNKNOWN",
+     "unknown_reason": "collision: not measured, chosen or invented in C1c; a future per-asset spec and G0 decide it"
+    }
+   },
+   "status": "PLANNING_ONLY",
+   "assigned_file": null,
+   "budget": null,
+   "asset_id": null,
+   "approved": false
+  },
+  {
+   "family": "RAL02",
+   "grade": "S",
+   "slot_id": "RAL02-05",
+   "intended_use": "車道數轉換段模組幾何需求",
+   "candidate_route": "NEW_CUSTOM_FUTURE",
+   "reuse_candidate_ids": [],
+   "reuse_status_refs": [],
+   "collision_class": "UNKNOWN",
+   "validation_requirements": [
+    "GEOMETRY",
+    "UV",
+    "LICENSE",
+    "SCALE",
+    "PERFORMANCE",
+    "LOD",
+    "COLLISION",
+    "OFFLINE"
+   ],
+   "target_inputs": {
+    "dimensions": {
+     "state": "UNKNOWN",
+     "unknown_reason": "dimensions: not measured, chosen or invented in C1c; a future per-asset spec and G0 decide it"
+    },
+    "pivot": {
+     "state": "UNKNOWN",
+     "unknown_reason": "pivot: not measured, chosen or invented in C1c; a future per-asset spec and G0 decide it"
+    },
+    "material": {
+     "state": "UNKNOWN",
+     "unknown_reason": "material: not measured, chosen or invented in C1c; a future per-asset spec and G0 decide it"
+    },
+    "lod": {
+     "state": "UNKNOWN",
+     "unknown_reason": "lod: not measured, chosen or invented in C1c; a future per-asset spec and G0 decide it"
+    },
+    "collision": {
+     "state": "UNKNOWN",
+     "unknown_reason": "collision: not measured, chosen or invented in C1c; a future per-asset spec and G0 decide it"
+    }
+   },
+   "status": "PLANNING_ONLY",
+   "assigned_file": null,
+   "budget": null,
+   "asset_id": null,
+   "approved": false
+  },
+  {
+   "family": "RAL02",
+   "grade": "S",
+   "slot_id": "RAL02-06",
+   "intended_use": "路緣／路肩邊緣模組幾何需求",
+   "candidate_route": "NEW_CUSTOM_FUTURE",
+   "reuse_candidate_ids": [],
+   "reuse_status_refs": [],
+   "collision_class": "UNKNOWN",
+   "validation_requirements": [
+    "GEOMETRY",
+    "UV",
+    "LICENSE",
+    "SCALE",
+    "PERFORMANCE",
+    "LOD",
+    "COLLISION",
+    "OFFLINE"
+   ],
+   "target_inputs": {
+    "dimensions": {
+     "state": "UNKNOWN",
+     "unknown_reason": "dimensions: not measured, chosen or invented in C1c; a future per-asset spec and G0 decide it"
+    },
+    "pivot": {
+     "state": "UNKNOWN",
+     "unknown_reason": "pivot: not measured, chosen or invented in C1c; a future per-asset spec and G0 decide it"
+    },
+    "material": {
+     "state": "UNKNOWN",
+     "unknown_reason": "material: not measured, chosen or invented in C1c; a future per-asset spec and G0 decide it"
+    },
+    "lod": {
+     "state": "UNKNOWN",
+     "unknown_reason": "lod: not measured, chosen or invented in C1c; a future per-asset spec and G0 decide it"
+    },
+    "collision": {
+     "state": "UNKNOWN",
+     "unknown_reason": "collision: not measured, chosen or invented in C1c; a future per-asset spec and G0 decide it"
+    }
+   },
+   "status": "PLANNING_ONLY",
+   "assigned_file": null,
+   "budget": null,
+   "asset_id": null,
+   "approved": false
+  },
+  {
+   "family": "RAL02",
+   "grade": "S",
+   "slot_id": "RAL02-07",
+   "intended_use": "人行道斜坡／無障礙坡道模組幾何需求",
+   "candidate_route": "NEW_CUSTOM_FUTURE",
+   "reuse_candidate_ids": [],
+   "reuse_status_refs": [],
+   "collision_class": "UNKNOWN",
+   "validation_requirements": [
+    "GEOMETRY",
+    "UV",
+    "LICENSE",
+    "SCALE",
+    "PERFORMANCE",
+    "LOD",
+    "COLLISION",
+    "OFFLINE"
+   ],
+   "target_inputs": {
+    "dimensions": {
+     "state": "UNKNOWN",
+     "unknown_reason": "dimensions: not measured, chosen or invented in C1c; a future per-asset spec and G0 decide it"
+    },
+    "pivot": {
+     "state": "UNKNOWN",
+     "unknown_reason": "pivot: not measured, chosen or invented in C1c; a future per-asset spec and G0 decide it"
+    },
+    "material": {
+     "state": "UNKNOWN",
+     "unknown_reason": "material: not measured, chosen or invented in C1c; a future per-asset spec and G0 decide it"
+    },
+    "lod": {
+     "state": "UNKNOWN",
+     "unknown_reason": "lod: not measured, chosen or invented in C1c; a future per-asset spec and G0 decide it"
+    },
+    "collision": {
+     "state": "UNKNOWN",
+     "unknown_reason": "collision: not measured, chosen or invented in C1c; a future per-asset spec and G0 decide it"
+    }
+   },
+   "status": "PLANNING_ONLY",
+   "assigned_file": null,
+   "budget": null,
+   "asset_id": null,
+   "approved": false
+  },
+  {
+   "family": "RAL02",
+   "grade": "P",
+   "slot_id": "RAL02-08",
+   "intended_use": "近距離可見的斑馬線與路口細節幾何",
+   "candidate_route": "NEW_CUSTOM_FUTURE",
+   "reuse_candidate_ids": [],
+   "reuse_status_refs": [],
+   "collision_class": "UNKNOWN",
+   "validation_requirements": [
+    "GEOMETRY",
+    "UV",
+    "LICENSE",
+    "SCALE",
+    "PERFORMANCE",
+    "LOD",
+    "COLLISION",
+    "OFFLINE"
+   ],
+   "target_inputs": {
+    "dimensions": {
+     "state": "UNKNOWN",
+     "unknown_reason": "dimensions: not measured, chosen or invented in C1c; a future per-asset spec and G0 decide it"
+    },
+    "pivot": {
+     "state": "UNKNOWN",
+     "unknown_reason": "pivot: not measured, chosen or invented in C1c; a future per-asset spec and G0 decide it"
+    },
+    "material": {
+     "state": "UNKNOWN",
+     "unknown_reason": "material: not measured, chosen or invented in C1c; a future per-asset spec and G0 decide it"
+    },
+    "lod": {
+     "state": "UNKNOWN",
+     "unknown_reason": "lod: not measured, chosen or invented in C1c; a future per-asset spec and G0 decide it"
+    },
+    "collision": {
+     "state": "UNKNOWN",
+     "unknown_reason": "collision: not measured, chosen or invented in C1c; a future per-asset spec and G0 decide it"
+    }
+   },
+   "status": "PLANNING_ONLY",
+   "assigned_file": null,
+   "budget": null,
+   "asset_id": null,
+   "approved": false
+  },
+  {
+   "family": "RAL02",
+   "grade": "P",
+   "slot_id": "RAL02-09",
+   "intended_use": "中央分隔島模組幾何",
+   "candidate_route": "NEW_CUSTOM_FUTURE",
+   "reuse_candidate_ids": [],
+   "reuse_status_refs": [],
+   "collision_class": "UNKNOWN",
+   "validation_requirements": [
+    "GEOMETRY",
+    "UV",
+    "LICENSE",
+    "SCALE",
+    "PERFORMANCE",
+    "LOD",
+    "COLLISION",
+    "OFFLINE"
+   ],
+   "target_inputs": {
+    "dimensions": {
+     "state": "UNKNOWN",
+     "unknown_reason": "dimensions: not measured, chosen or invented in C1c; a future per-asset spec and G0 decide it"
+    },
+    "pivot": {
+     "state": "UNKNOWN",
+     "unknown_reason": "pivot: not measured, chosen or invented in C1c; a future per-asset spec and G0 decide it"
+    },
+    "material": {
+     "state": "UNKNOWN",
+     "unknown_reason": "material: not measured, chosen or invented in C1c; a future per-asset spec and G0 decide it"
+    },
+    "lod": {
+     "state": "UNKNOWN",
+     "unknown_reason": "lod: not measured, chosen or invented in C1c; a future per-asset spec and G0 decide it"
+    },
+    "collision": {
+     "state": "UNKNOWN",
+     "unknown_reason": "collision: not measured, chosen or invented in C1c; a future per-asset spec and G0 decide it"
+    }
+   },
+   "status": "PLANNING_ONLY",
+   "assigned_file": null,
+   "budget": null,
+   "asset_id": null,
+   "approved": false
+  },
+  {
+   "family": "RAL02",
+   "grade": "P",
+   "slot_id": "RAL02-10",
+   "intended_use": "近距離可見的彎道護欄與邊緣細節",
+   "candidate_route": "NEW_CUSTOM_FUTURE",
+   "reuse_candidate_ids": [],
+   "reuse_status_refs": [],
+   "collision_class": "UNKNOWN",
+   "validation_requirements": [
+    "GEOMETRY",
+    "UV",
+    "LICENSE",
+    "SCALE",
+    "PERFORMANCE",
+    "LOD",
+    "COLLISION",
+    "OFFLINE"
+   ],
+   "target_inputs": {
+    "dimensions": {
+     "state": "UNKNOWN",
+     "unknown_reason": "dimensions: not measured, chosen or invented in C1c; a future per-asset spec and G0 decide it"
+    },
+    "pivot": {
+     "state": "UNKNOWN",
+     "unknown_reason": "pivot: not measured, chosen or invented in C1c; a future per-asset spec and G0 decide it"
+    },
+    "material": {
+     "state": "UNKNOWN",
+     "unknown_reason": "material: not measured, chosen or invented in C1c; a future per-asset spec and G0 decide it"
+    },
+    "lod": {
+     "state": "UNKNOWN",
+     "unknown_reason": "lod: not measured, chosen or invented in C1c; a future per-asset spec and G0 decide it"
+    },
+    "collision": {
+     "state": "UNKNOWN",
+     "unknown_reason": "collision: not measured, chosen or invented in C1c; a future per-asset spec and G0 decide it"
+    }
+   },
+   "status": "PLANNING_ONLY",
+   "assigned_file": null,
+   "budget": null,
+   "asset_id": null,
+   "approved": false
+  },
+  {
+   "family": "RAL02",
+   "grade": "P",
+   "slot_id": "RAL02-11",
+   "intended_use": "近距離可見的路口轉換段細節",
+   "candidate_route": "NEW_CUSTOM_FUTURE",
+   "reuse_candidate_ids": [],
+   "reuse_status_refs": [],
+   "collision_class": "UNKNOWN",
+   "validation_requirements": [
+    "GEOMETRY",
+    "UV",
+    "LICENSE",
+    "SCALE",
+    "PERFORMANCE",
+    "LOD",
+    "COLLISION",
+    "OFFLINE"
+   ],
+   "target_inputs": {
+    "dimensions": {
+     "state": "UNKNOWN",
+     "unknown_reason": "dimensions: not measured, chosen or invented in C1c; a future per-asset spec and G0 decide it"
+    },
+    "pivot": {
+     "state": "UNKNOWN",
+     "unknown_reason": "pivot: not measured, chosen or invented in C1c; a future per-asset spec and G0 decide it"
+    },
+    "material": {
+     "state": "UNKNOWN",
+     "unknown_reason": "material: not measured, chosen or invented in C1c; a future per-asset spec and G0 decide it"
+    },
+    "lod": {
+     "state": "UNKNOWN",
+     "unknown_reason": "lod: not measured, chosen or invented in C1c; a future per-asset spec and G0 decide it"
+    },
+    "collision": {
+     "state": "UNKNOWN",
+     "unknown_reason": "collision: not measured, chosen or invented in C1c; a future per-asset spec and G0 decide it"
+    }
+   },
+   "status": "PLANNING_ONLY",
+   "assigned_file": null,
+   "budget": null,
+   "asset_id": null,
+   "approved": false
+  },
+  {
+   "family": "RAL02",
+   "grade": "H",
+   "slot_id": "RAL02-12",
+   "intended_use": "景觀焦點路段（例如海岸道路段）的概念需求；不套用到現有道路",
+   "candidate_route": "NEW_CUSTOM_FUTURE",
+   "reuse_candidate_ids": [],
+   "reuse_status_refs": [],
+   "collision_class": "UNKNOWN",
+   "validation_requirements": [
+    "GEOMETRY",
+    "UV",
+    "LICENSE",
+    "SCALE",
+    "PERFORMANCE",
+    "LOD",
+    "COLLISION",
+    "OFFLINE"
+   ],
+   "target_inputs": {
+    "dimensions": {
+     "state": "UNKNOWN",
+     "unknown_reason": "dimensions: not measured, chosen or invented in C1c; a future per-asset spec and G0 decide it"
+    },
+    "pivot": {
+     "state": "UNKNOWN",
+     "unknown_reason": "pivot: not measured, chosen or invented in C1c; a future per-asset spec and G0 decide it"
+    },
+    "material": {
+     "state": "UNKNOWN",
+     "unknown_reason": "material: not measured, chosen or invented in C1c; a future per-asset spec and G0 decide it"
+    },
+    "lod": {
+     "state": "UNKNOWN",
+     "unknown_reason": "lod: not measured, chosen or invented in C1c; a future per-asset spec and G0 decide it"
+    },
+    "collision": {
+     "state": "UNKNOWN",
+     "unknown_reason": "collision: not measured, chosen or invented in C1c; a future per-asset spec and G0 decide it"
+    }
+   },
+   "status": "PLANNING_ONLY",
+   "assigned_file": null,
+   "budget": null,
+   "asset_id": null,
+   "approved": false
+  },
+  {
+   "family": "RAL03",
+   "grade": "S",
+   "slot_id": "RAL03-01",
+   "intended_use": "街道長椅",
+   "candidate_route": "REUSE_CANDIDATE_UNVERIFIED",
+   "reuse_candidate_ids": [
+    "VHAP-PRP-004"
+   ],
+   "reuse_status_refs": [
+    {
+     "asset_id": "VHAP-PRP-004",
+     "c1b_status": "PARTIAL/REVIEW_REQUIRED"
+    }
+   ],
+   "collision_class": "UNKNOWN",
+   "validation_requirements": [
+    "GEOMETRY",
+    "UV",
+    "LICENSE",
+    "SCALE",
+    "PERFORMANCE",
+    "LOD",
+    "COLLISION",
+    "OFFLINE"
+   ],
+   "target_inputs": {
+    "dimensions": {
+     "state": "UNKNOWN",
+     "unknown_reason": "dimensions: not measured, chosen or invented in C1c; a future per-asset spec and G0 decide it"
+    },
+    "pivot": {
+     "state": "UNKNOWN",
+     "unknown_reason": "pivot: not measured, chosen or invented in C1c; a future per-asset spec and G0 decide it"
+    },
+    "material": {
+     "state": "UNKNOWN",
+     "unknown_reason": "material: not measured, chosen or invented in C1c; a future per-asset spec and G0 decide it"
+    },
+    "lod": {
+     "state": "UNKNOWN",
+     "unknown_reason": "lod: not measured, chosen or invented in C1c; a future per-asset spec and G0 decide it"
+    },
+    "collision": {
+     "state": "UNKNOWN",
+     "unknown_reason": "collision: not measured, chosen or invented in C1c; a future per-asset spec and G0 decide it"
+    }
+   },
+   "status": "PLANNING_ONLY",
+   "assigned_file": null,
+   "budget": null,
+   "asset_id": null,
+   "approved": false
+  },
+  {
+   "family": "RAL03",
+   "grade": "S",
+   "slot_id": "RAL03-02",
+   "intended_use": "花台",
+   "candidate_route": "NEW_CUSTOM_FUTURE",
+   "reuse_candidate_ids": [],
+   "reuse_status_refs": [],
+   "collision_class": "UNKNOWN",
+   "validation_requirements": [
+    "GEOMETRY",
+    "UV",
+    "LICENSE",
+    "SCALE",
+    "PERFORMANCE",
+    "LOD",
+    "COLLISION",
+    "OFFLINE"
+   ],
+   "target_inputs": {
+    "dimensions": {
+     "state": "UNKNOWN",
+     "unknown_reason": "dimensions: not measured, chosen or invented in C1c; a future per-asset spec and G0 decide it"
+    },
+    "pivot": {
+     "state": "UNKNOWN",
+     "unknown_reason": "pivot: not measured, chosen or invented in C1c; a future per-asset spec and G0 decide it"
+    },
+    "material": {
+     "state": "UNKNOWN",
+     "unknown_reason": "material: not measured, chosen or invented in C1c; a future per-asset spec and G0 decide it"
+    },
+    "lod": {
+     "state": "UNKNOWN",
+     "unknown_reason": "lod: not measured, chosen or invented in C1c; a future per-asset spec and G0 decide it"
+    },
+    "collision": {
+     "state": "UNKNOWN",
+     "unknown_reason": "collision: not measured, chosen or invented in C1c; a future per-asset spec and G0 decide it"
+    }
+   },
+   "status": "PLANNING_ONLY",
+   "assigned_file": null,
+   "budget": null,
+   "asset_id": null,
+   "approved": false
+  },
+  {
+   "family": "RAL03",
+   "grade": "S",
+   "slot_id": "RAL03-03",
+   "intended_use": "車阻／護柱",
+   "candidate_route": "NEW_CUSTOM_FUTURE",
+   "reuse_candidate_ids": [],
+   "reuse_status_refs": [],
+   "collision_class": "UNKNOWN",
+   "validation_requirements": [
+    "GEOMETRY",
+    "UV",
+    "LICENSE",
+    "SCALE",
+    "PERFORMANCE",
+    "LOD",
+    "COLLISION",
+    "OFFLINE"
+   ],
+   "target_inputs": {
+    "dimensions": {
+     "state": "UNKNOWN",
+     "unknown_reason": "dimensions: not measured, chosen or invented in C1c; a future per-asset spec and G0 decide it"
+    },
+    "pivot": {
+     "state": "UNKNOWN",
+     "unknown_reason": "pivot: not measured, chosen or invented in C1c; a future per-asset spec and G0 decide it"
+    },
+    "material": {
+     "state": "UNKNOWN",
+     "unknown_reason": "material: not measured, chosen or invented in C1c; a future per-asset spec and G0 decide it"
+    },
+    "lod": {
+     "state": "UNKNOWN",
+     "unknown_reason": "lod: not measured, chosen or invented in C1c; a future per-asset spec and G0 decide it"
+    },
+    "collision": {
+     "state": "UNKNOWN",
+     "unknown_reason": "collision: not measured, chosen or invented in C1c; a future per-asset spec and G0 decide it"
+    }
+   },
+   "status": "PLANNING_ONLY",
+   "assigned_file": null,
+   "budget": null,
+   "asset_id": null,
+   "approved": false
+  },
+  {
+   "family": "RAL03",
+   "grade": "S",
+   "slot_id": "RAL03-04",
+   "intended_use": "垃圾桶",
+   "candidate_route": "NEW_CUSTOM_FUTURE",
+   "reuse_candidate_ids": [],
+   "reuse_status_refs": [],
+   "collision_class": "UNKNOWN",
+   "validation_requirements": [
+    "GEOMETRY",
+    "UV",
+    "LICENSE",
+    "SCALE",
+    "PERFORMANCE",
+    "LOD",
+    "COLLISION",
+    "OFFLINE"
+   ],
+   "target_inputs": {
+    "dimensions": {
+     "state": "UNKNOWN",
+     "unknown_reason": "dimensions: not measured, chosen or invented in C1c; a future per-asset spec and G0 decide it"
+    },
+    "pivot": {
+     "state": "UNKNOWN",
+     "unknown_reason": "pivot: not measured, chosen or invented in C1c; a future per-asset spec and G0 decide it"
+    },
+    "material": {
+     "state": "UNKNOWN",
+     "unknown_reason": "material: not measured, chosen or invented in C1c; a future per-asset spec and G0 decide it"
+    },
+    "lod": {
+     "state": "UNKNOWN",
+     "unknown_reason": "lod: not measured, chosen or invented in C1c; a future per-asset spec and G0 decide it"
+    },
+    "collision": {
+     "state": "UNKNOWN",
+     "unknown_reason": "collision: not measured, chosen or invented in C1c; a future per-asset spec and G0 decide it"
+    }
+   },
+   "status": "PLANNING_ONLY",
+   "assigned_file": null,
+   "budget": null,
+   "asset_id": null,
+   "approved": false
+  },
+  {
+   "family": "RAL03",
+   "grade": "S",
+   "slot_id": "RAL03-05",
+   "intended_use": "自行車架",
+   "candidate_route": "NEW_CUSTOM_FUTURE",
+   "reuse_candidate_ids": [],
+   "reuse_status_refs": [],
+   "collision_class": "UNKNOWN",
+   "validation_requirements": [
+    "GEOMETRY",
+    "UV",
+    "LICENSE",
+    "SCALE",
+    "PERFORMANCE",
+    "LOD",
+    "COLLISION",
+    "OFFLINE"
+   ],
+   "target_inputs": {
+    "dimensions": {
+     "state": "UNKNOWN",
+     "unknown_reason": "dimensions: not measured, chosen or invented in C1c; a future per-asset spec and G0 decide it"
+    },
+    "pivot": {
+     "state": "UNKNOWN",
+     "unknown_reason": "pivot: not measured, chosen or invented in C1c; a future per-asset spec and G0 decide it"
+    },
+    "material": {
+     "state": "UNKNOWN",
+     "unknown_reason": "material: not measured, chosen or invented in C1c; a future per-asset spec and G0 decide it"
+    },
+    "lod": {
+     "state": "UNKNOWN",
+     "unknown_reason": "lod: not measured, chosen or invented in C1c; a future per-asset spec and G0 decide it"
+    },
+    "collision": {
+     "state": "UNKNOWN",
+     "unknown_reason": "collision: not measured, chosen or invented in C1c; a future per-asset spec and G0 decide it"
+    }
+   },
+   "status": "PLANNING_ONLY",
+   "assigned_file": null,
+   "budget": null,
+   "asset_id": null,
+   "approved": false
+  },
+  {
+   "family": "RAL03",
+   "grade": "S",
+   "slot_id": "RAL03-06",
+   "intended_use": "一般街道標誌牌",
+   "candidate_route": "NEW_CUSTOM_FUTURE",
+   "reuse_candidate_ids": [],
+   "reuse_status_refs": [],
+   "collision_class": "UNKNOWN",
+   "validation_requirements": [
+    "GEOMETRY",
+    "UV",
+    "LICENSE",
+    "SCALE",
+    "PERFORMANCE",
+    "LOD",
+    "COLLISION",
+    "OFFLINE"
+   ],
+   "target_inputs": {
+    "dimensions": {
+     "state": "UNKNOWN",
+     "unknown_reason": "dimensions: not measured, chosen or invented in C1c; a future per-asset spec and G0 decide it"
+    },
+    "pivot": {
+     "state": "UNKNOWN",
+     "unknown_reason": "pivot: not measured, chosen or invented in C1c; a future per-asset spec and G0 decide it"
+    },
+    "material": {
+     "state": "UNKNOWN",
+     "unknown_reason": "material: not measured, chosen or invented in C1c; a future per-asset spec and G0 decide it"
+    },
+    "lod": {
+     "state": "UNKNOWN",
+     "unknown_reason": "lod: not measured, chosen or invented in C1c; a future per-asset spec and G0 decide it"
+    },
+    "collision": {
+     "state": "UNKNOWN",
+     "unknown_reason": "collision: not measured, chosen or invented in C1c; a future per-asset spec and G0 decide it"
+    }
+   },
+   "status": "PLANNING_ONLY",
+   "assigned_file": null,
+   "budget": null,
+   "asset_id": null,
+   "approved": false
+  },
+  {
+   "family": "RAL03",
+   "grade": "P",
+   "slot_id": "RAL03-07",
+   "intended_use": "近距離可見的高品質長椅",
+   "candidate_route": "REUSE_CANDIDATE_UNVERIFIED",
+   "reuse_candidate_ids": [
+    "VHAP-PRP-004"
+   ],
+   "reuse_status_refs": [
+    {
+     "asset_id": "VHAP-PRP-004",
+     "c1b_status": "PARTIAL/REVIEW_REQUIRED"
+    }
+   ],
+   "collision_class": "UNKNOWN",
+   "validation_requirements": [
+    "GEOMETRY",
+    "UV",
+    "LICENSE",
+    "SCALE",
+    "PERFORMANCE",
+    "LOD",
+    "COLLISION",
+    "OFFLINE"
+   ],
+   "target_inputs": {
+    "dimensions": {
+     "state": "UNKNOWN",
+     "unknown_reason": "dimensions: not measured, chosen or invented in C1c; a future per-asset spec and G0 decide it"
+    },
+    "pivot": {
+     "state": "UNKNOWN",
+     "unknown_reason": "pivot: not measured, chosen or invented in C1c; a future per-asset spec and G0 decide it"
+    },
+    "material": {
+     "state": "UNKNOWN",
+     "unknown_reason": "material: not measured, chosen or invented in C1c; a future per-asset spec and G0 decide it"
+    },
+    "lod": {
+     "state": "UNKNOWN",
+     "unknown_reason": "lod: not measured, chosen or invented in C1c; a future per-asset spec and G0 decide it"
+    },
+    "collision": {
+     "state": "UNKNOWN",
+     "unknown_reason": "collision: not measured, chosen or invented in C1c; a future per-asset spec and G0 decide it"
+    }
+   },
+   "status": "PLANNING_ONLY",
+   "assigned_file": null,
+   "budget": null,
+   "asset_id": null,
+   "approved": false
+  },
+  {
+   "family": "RAL03",
+   "grade": "P",
+   "slot_id": "RAL03-08",
+   "intended_use": "人孔蓋等地面設施細節",
+   "candidate_route": "REUSE_CANDIDATE_UNVERIFIED",
+   "reuse_candidate_ids": [
+    "VHAP-PRP-006"
+   ],
+   "reuse_status_refs": [
+    {
+     "asset_id": "VHAP-PRP-006",
+     "c1b_status": "PARTIAL/REVIEW_REQUIRED"
+    }
+   ],
+   "collision_class": "UNKNOWN",
+   "validation_requirements": [
+    "GEOMETRY",
+    "UV",
+    "LICENSE",
+    "SCALE",
+    "PERFORMANCE",
+    "LOD",
+    "COLLISION",
+    "OFFLINE"
+   ],
+   "target_inputs": {
+    "dimensions": {
+     "state": "UNKNOWN",
+     "unknown_reason": "dimensions: not measured, chosen or invented in C1c; a future per-asset spec and G0 decide it"
+    },
+    "pivot": {
+     "state": "UNKNOWN",
+     "unknown_reason": "pivot: not measured, chosen or invented in C1c; a future per-asset spec and G0 decide it"
+    },
+    "material": {
+     "state": "UNKNOWN",
+     "unknown_reason": "material: not measured, chosen or invented in C1c; a future per-asset spec and G0 decide it"
+    },
+    "lod": {
+     "state": "UNKNOWN",
+     "unknown_reason": "lod: not measured, chosen or invented in C1c; a future per-asset spec and G0 decide it"
+    },
+    "collision": {
+     "state": "UNKNOWN",
+     "unknown_reason": "collision: not measured, chosen or invented in C1c; a future per-asset spec and G0 decide it"
+    }
+   },
+   "status": "PLANNING_ONLY",
+   "assigned_file": null,
+   "budget": null,
+   "asset_id": null,
+   "approved": false
+  },
+  {
+   "family": "RAL03",
+   "grade": "P",
+   "slot_id": "RAL03-09",
+   "intended_use": "選定的店面立面細節（遮雨棚、飾條等）",
+   "candidate_route": "REUSE_CANDIDATE_UNVERIFIED",
+   "reuse_candidate_ids": [
+    "VHAP-PRP-003"
+   ],
+   "reuse_status_refs": [
+    {
+     "asset_id": "VHAP-PRP-003",
+     "c1b_status": "PARTIAL/REVIEW_REQUIRED"
+    }
+   ],
+   "collision_class": "UNKNOWN",
+   "validation_requirements": [
+    "GEOMETRY",
+    "UV",
+    "LICENSE",
+    "SCALE",
+    "PERFORMANCE",
+    "LOD",
+    "COLLISION",
+    "OFFLINE"
+   ],
+   "target_inputs": {
+    "dimensions": {
+     "state": "UNKNOWN",
+     "unknown_reason": "dimensions: not measured, chosen or invented in C1c; a future per-asset spec and G0 decide it"
+    },
+    "pivot": {
+     "state": "UNKNOWN",
+     "unknown_reason": "pivot: not measured, chosen or invented in C1c; a future per-asset spec and G0 decide it"
+    },
+    "material": {
+     "state": "UNKNOWN",
+     "unknown_reason": "material: not measured, chosen or invented in C1c; a future per-asset spec and G0 decide it"
+    },
+    "lod": {
+     "state": "UNKNOWN",
+     "unknown_reason": "lod: not measured, chosen or invented in C1c; a future per-asset spec and G0 decide it"
+    },
+    "collision": {
+     "state": "UNKNOWN",
+     "unknown_reason": "collision: not measured, chosen or invented in C1c; a future per-asset spec and G0 decide it"
+    }
+   },
+   "status": "PLANNING_ONLY",
+   "assigned_file": null,
+   "budget": null,
+   "asset_id": null,
+   "approved": false
+  },
+  {
+   "family": "RAL03",
+   "grade": "P",
+   "slot_id": "RAL03-10",
+   "intended_use": "近距離可見的高品質花台",
+   "candidate_route": "NEW_CUSTOM_FUTURE",
+   "reuse_candidate_ids": [],
+   "reuse_status_refs": [],
+   "collision_class": "UNKNOWN",
+   "validation_requirements": [
+    "GEOMETRY",
+    "UV",
+    "LICENSE",
+    "SCALE",
+    "PERFORMANCE",
+    "LOD",
+    "COLLISION",
+    "OFFLINE"
+   ],
+   "target_inputs": {
+    "dimensions": {
+     "state": "UNKNOWN",
+     "unknown_reason": "dimensions: not measured, chosen or invented in C1c; a future per-asset spec and G0 decide it"
+    },
+    "pivot": {
+     "state": "UNKNOWN",
+     "unknown_reason": "pivot: not measured, chosen or invented in C1c; a future per-asset spec and G0 decide it"
+    },
+    "material": {
+     "state": "UNKNOWN",
+     "unknown_reason": "material: not measured, chosen or invented in C1c; a future per-asset spec and G0 decide it"
+    },
+    "lod": {
+     "state": "UNKNOWN",
+     "unknown_reason": "lod: not measured, chosen or invented in C1c; a future per-asset spec and G0 decide it"
+    },
+    "collision": {
+     "state": "UNKNOWN",
+     "unknown_reason": "collision: not measured, chosen or invented in C1c; a future per-asset spec and G0 decide it"
+    }
+   },
+   "status": "PLANNING_ONLY",
+   "assigned_file": null,
+   "budget": null,
+   "asset_id": null,
+   "approved": false
+  },
+  {
+   "family": "RAL04",
+   "grade": "S",
+   "slot_id": "RAL04-01",
+   "intended_use": "一般路燈",
+   "candidate_route": "REUSE_CANDIDATE_UNVERIFIED",
+   "reuse_candidate_ids": [
+    "VHAP-PRP-005"
+   ],
+   "reuse_status_refs": [
+    {
+     "asset_id": "VHAP-PRP-005",
+     "c1b_status": "PARTIAL/REVIEW_REQUIRED"
+    }
+   ],
+   "collision_class": "UNKNOWN",
+   "validation_requirements": [
+    "GEOMETRY",
+    "UV",
+    "LICENSE",
+    "SCALE",
+    "PERFORMANCE",
+    "LOD",
+    "COLLISION",
+    "OFFLINE"
+   ],
+   "target_inputs": {
+    "dimensions": {
+     "state": "UNKNOWN",
+     "unknown_reason": "dimensions: not measured, chosen or invented in C1c; a future per-asset spec and G0 decide it"
+    },
+    "pivot": {
+     "state": "UNKNOWN",
+     "unknown_reason": "pivot: not measured, chosen or invented in C1c; a future per-asset spec and G0 decide it"
+    },
+    "material": {
+     "state": "UNKNOWN",
+     "unknown_reason": "material: not measured, chosen or invented in C1c; a future per-asset spec and G0 decide it"
+    },
+    "lod": {
+     "state": "UNKNOWN",
+     "unknown_reason": "lod: not measured, chosen or invented in C1c; a future per-asset spec and G0 decide it"
+    },
+    "collision": {
+     "state": "UNKNOWN",
+     "unknown_reason": "collision: not measured, chosen or invented in C1c; a future per-asset spec and G0 decide it"
+    }
+   },
+   "status": "PLANNING_ONLY",
+   "assigned_file": null,
+   "budget": null,
+   "asset_id": null,
+   "approved": false
+  },
+  {
+   "family": "RAL04",
+   "grade": "S",
+   "slot_id": "RAL04-02",
+   "intended_use": "人行道照明燈",
+   "candidate_route": "REUSE_CANDIDATE_UNVERIFIED",
+   "reuse_candidate_ids": [
+    "VHAP-PRP-005"
+   ],
+   "reuse_status_refs": [
+    {
+     "asset_id": "VHAP-PRP-005",
+     "c1b_status": "PARTIAL/REVIEW_REQUIRED"
+    }
+   ],
+   "collision_class": "UNKNOWN",
+   "validation_requirements": [
+    "GEOMETRY",
+    "UV",
+    "LICENSE",
+    "SCALE",
+    "PERFORMANCE",
+    "LOD",
+    "COLLISION",
+    "OFFLINE"
+   ],
+   "target_inputs": {
+    "dimensions": {
+     "state": "UNKNOWN",
+     "unknown_reason": "dimensions: not measured, chosen or invented in C1c; a future per-asset spec and G0 decide it"
+    },
+    "pivot": {
+     "state": "UNKNOWN",
+     "unknown_reason": "pivot: not measured, chosen or invented in C1c; a future per-asset spec and G0 decide it"
+    },
+    "material": {
+     "state": "UNKNOWN",
+     "unknown_reason": "material: not measured, chosen or invented in C1c; a future per-asset spec and G0 decide it"
+    },
+    "lod": {
+     "state": "UNKNOWN",
+     "unknown_reason": "lod: not measured, chosen or invented in C1c; a future per-asset spec and G0 decide it"
+    },
+    "collision": {
+     "state": "UNKNOWN",
+     "unknown_reason": "collision: not measured, chosen or invented in C1c; a future per-asset spec and G0 decide it"
+    }
+   },
+   "status": "PLANNING_ONLY",
+   "assigned_file": null,
+   "budget": null,
+   "asset_id": null,
+   "approved": false
+  },
+  {
+   "family": "RAL04",
+   "grade": "S",
+   "slot_id": "RAL04-03",
+   "intended_use": "交通號誌燈頭（純視覺，不改交通行為）",
+   "candidate_route": "NEW_CUSTOM_FUTURE",
+   "reuse_candidate_ids": [],
+   "reuse_status_refs": [],
+   "collision_class": "UNKNOWN",
+   "validation_requirements": [
+    "GEOMETRY",
+    "UV",
+    "LICENSE",
+    "SCALE",
+    "PERFORMANCE",
+    "LOD",
+    "COLLISION",
+    "OFFLINE"
+   ],
+   "target_inputs": {
+    "dimensions": {
+     "state": "UNKNOWN",
+     "unknown_reason": "dimensions: not measured, chosen or invented in C1c; a future per-asset spec and G0 decide it"
+    },
+    "pivot": {
+     "state": "UNKNOWN",
+     "unknown_reason": "pivot: not measured, chosen or invented in C1c; a future per-asset spec and G0 decide it"
+    },
+    "material": {
+     "state": "UNKNOWN",
+     "unknown_reason": "material: not measured, chosen or invented in C1c; a future per-asset spec and G0 decide it"
+    },
+    "lod": {
+     "state": "UNKNOWN",
+     "unknown_reason": "lod: not measured, chosen or invented in C1c; a future per-asset spec and G0 decide it"
+    },
+    "collision": {
+     "state": "UNKNOWN",
+     "unknown_reason": "collision: not measured, chosen or invented in C1c; a future per-asset spec and G0 decide it"
+    }
+   },
+   "status": "PLANNING_ONLY",
+   "assigned_file": null,
+   "budget": null,
+   "asset_id": null,
+   "approved": false
+  },
+  {
+   "family": "RAL04",
+   "grade": "S",
+   "slot_id": "RAL04-04",
+   "intended_use": "行人號誌燈（純視覺）",
+   "candidate_route": "NEW_CUSTOM_FUTURE",
+   "reuse_candidate_ids": [],
+   "reuse_status_refs": [],
+   "collision_class": "UNKNOWN",
+   "validation_requirements": [
+    "GEOMETRY",
+    "UV",
+    "LICENSE",
+    "SCALE",
+    "PERFORMANCE",
+    "LOD",
+    "COLLISION",
+    "OFFLINE"
+   ],
+   "target_inputs": {
+    "dimensions": {
+     "state": "UNKNOWN",
+     "unknown_reason": "dimensions: not measured, chosen or invented in C1c; a future per-asset spec and G0 decide it"
+    },
+    "pivot": {
+     "state": "UNKNOWN",
+     "unknown_reason": "pivot: not measured, chosen or invented in C1c; a future per-asset spec and G0 decide it"
+    },
+    "material": {
+     "state": "UNKNOWN",
+     "unknown_reason": "material: not measured, chosen or invented in C1c; a future per-asset spec and G0 decide it"
+    },
+    "lod": {
+     "state": "UNKNOWN",
+     "unknown_reason": "lod: not measured, chosen or invented in C1c; a future per-asset spec and G0 decide it"
+    },
+    "collision": {
+     "state": "UNKNOWN",
+     "unknown_reason": "collision: not measured, chosen or invented in C1c; a future per-asset spec and G0 decide it"
+    }
+   },
+   "status": "PLANNING_ONLY",
+   "assigned_file": null,
+   "budget": null,
+   "asset_id": null,
+   "approved": false
+  },
+  {
+   "family": "RAL04",
+   "grade": "S",
+   "slot_id": "RAL04-05",
+   "intended_use": "號誌桿（純視覺）",
+   "candidate_route": "NEW_CUSTOM_FUTURE",
+   "reuse_candidate_ids": [],
+   "reuse_status_refs": [],
+   "collision_class": "UNKNOWN",
+   "validation_requirements": [
+    "GEOMETRY",
+    "UV",
+    "LICENSE",
+    "SCALE",
+    "PERFORMANCE",
+    "LOD",
+    "COLLISION",
+    "OFFLINE"
+   ],
+   "target_inputs": {
+    "dimensions": {
+     "state": "UNKNOWN",
+     "unknown_reason": "dimensions: not measured, chosen or invented in C1c; a future per-asset spec and G0 decide it"
+    },
+    "pivot": {
+     "state": "UNKNOWN",
+     "unknown_reason": "pivot: not measured, chosen or invented in C1c; a future per-asset spec and G0 decide it"
+    },
+    "material": {
+     "state": "UNKNOWN",
+     "unknown_reason": "material: not measured, chosen or invented in C1c; a future per-asset spec and G0 decide it"
+    },
+    "lod": {
+     "state": "UNKNOWN",
+     "unknown_reason": "lod: not measured, chosen or invented in C1c; a future per-asset spec and G0 decide it"
+    },
+    "collision": {
+     "state": "UNKNOWN",
+     "unknown_reason": "collision: not measured, chosen or invented in C1c; a future per-asset spec and G0 decide it"
+    }
+   },
+   "status": "PLANNING_ONLY",
+   "assigned_file": null,
+   "budget": null,
+   "asset_id": null,
+   "approved": false
+  },
+  {
+   "family": "RAL04",
+   "grade": "P",
+   "slot_id": "RAL04-06",
+   "intended_use": "近距離可見的裝飾路燈",
+   "candidate_route": "REUSE_CANDIDATE_UNVERIFIED",
+   "reuse_candidate_ids": [
+    "VHAP-PRP-005"
+   ],
+   "reuse_status_refs": [
+    {
+     "asset_id": "VHAP-PRP-005",
+     "c1b_status": "PARTIAL/REVIEW_REQUIRED"
+    }
+   ],
+   "collision_class": "UNKNOWN",
+   "validation_requirements": [
+    "GEOMETRY",
+    "UV",
+    "LICENSE",
+    "SCALE",
+    "PERFORMANCE",
+    "LOD",
+    "COLLISION",
+    "OFFLINE"
+   ],
+   "target_inputs": {
+    "dimensions": {
+     "state": "UNKNOWN",
+     "unknown_reason": "dimensions: not measured, chosen or invented in C1c; a future per-asset spec and G0 decide it"
+    },
+    "pivot": {
+     "state": "UNKNOWN",
+     "unknown_reason": "pivot: not measured, chosen or invented in C1c; a future per-asset spec and G0 decide it"
+    },
+    "material": {
+     "state": "UNKNOWN",
+     "unknown_reason": "material: not measured, chosen or invented in C1c; a future per-asset spec and G0 decide it"
+    },
+    "lod": {
+     "state": "UNKNOWN",
+     "unknown_reason": "lod: not measured, chosen or invented in C1c; a future per-asset spec and G0 decide it"
+    },
+    "collision": {
+     "state": "UNKNOWN",
+     "unknown_reason": "collision: not measured, chosen or invented in C1c; a future per-asset spec and G0 decide it"
+    }
+   },
+   "status": "PLANNING_ONLY",
+   "assigned_file": null,
+   "budget": null,
+   "asset_id": null,
+   "approved": false
+  },
+  {
+   "family": "RAL04",
+   "grade": "P",
+   "slot_id": "RAL04-07",
+   "intended_use": "近距離可見的號誌懸臂（純視覺）",
+   "candidate_route": "NEW_CUSTOM_FUTURE",
+   "reuse_candidate_ids": [],
+   "reuse_status_refs": [],
+   "collision_class": "UNKNOWN",
+   "validation_requirements": [
+    "GEOMETRY",
+    "UV",
+    "LICENSE",
+    "SCALE",
+    "PERFORMANCE",
+    "LOD",
+    "COLLISION",
+    "OFFLINE"
+   ],
+   "target_inputs": {
+    "dimensions": {
+     "state": "UNKNOWN",
+     "unknown_reason": "dimensions: not measured, chosen or invented in C1c; a future per-asset spec and G0 decide it"
+    },
+    "pivot": {
+     "state": "UNKNOWN",
+     "unknown_reason": "pivot: not measured, chosen or invented in C1c; a future per-asset spec and G0 decide it"
+    },
+    "material": {
+     "state": "UNKNOWN",
+     "unknown_reason": "material: not measured, chosen or invented in C1c; a future per-asset spec and G0 decide it"
+    },
+    "lod": {
+     "state": "UNKNOWN",
+     "unknown_reason": "lod: not measured, chosen or invented in C1c; a future per-asset spec and G0 decide it"
+    },
+    "collision": {
+     "state": "UNKNOWN",
+     "unknown_reason": "collision: not measured, chosen or invented in C1c; a future per-asset spec and G0 decide it"
+    }
+   },
+   "status": "PLANNING_ONLY",
+   "assigned_file": null,
+   "budget": null,
+   "asset_id": null,
+   "approved": false
+  },
+  {
+   "family": "RAL04",
+   "grade": "P",
+   "slot_id": "RAL04-08",
+   "intended_use": "近距離可見的發光招牌（純視覺）",
+   "candidate_route": "NEW_CUSTOM_FUTURE",
+   "reuse_candidate_ids": [],
+   "reuse_status_refs": [],
+   "collision_class": "UNKNOWN",
+   "validation_requirements": [
+    "GEOMETRY",
+    "UV",
+    "LICENSE",
+    "SCALE",
+    "PERFORMANCE",
+    "LOD",
+    "COLLISION",
+    "OFFLINE"
+   ],
+   "target_inputs": {
+    "dimensions": {
+     "state": "UNKNOWN",
+     "unknown_reason": "dimensions: not measured, chosen or invented in C1c; a future per-asset spec and G0 decide it"
+    },
+    "pivot": {
+     "state": "UNKNOWN",
+     "unknown_reason": "pivot: not measured, chosen or invented in C1c; a future per-asset spec and G0 decide it"
+    },
+    "material": {
+     "state": "UNKNOWN",
+     "unknown_reason": "material: not measured, chosen or invented in C1c; a future per-asset spec and G0 decide it"
+    },
+    "lod": {
+     "state": "UNKNOWN",
+     "unknown_reason": "lod: not measured, chosen or invented in C1c; a future per-asset spec and G0 decide it"
+    },
+    "collision": {
+     "state": "UNKNOWN",
+     "unknown_reason": "collision: not measured, chosen or invented in C1c; a future per-asset spec and G0 decide it"
+    }
+   },
+   "status": "PLANNING_ONLY",
+   "assigned_file": null,
+   "budget": null,
+   "asset_id": null,
+   "approved": false
+  },
+  {
+   "family": "RAL05",
+   "grade": "S",
+   "slot_id": "RAL05-01",
+   "intended_use": "棕櫚樹",
+   "candidate_route": "NEW_CUSTOM_FUTURE",
+   "reuse_candidate_ids": [],
+   "reuse_status_refs": [],
+   "collision_class": "UNKNOWN",
+   "validation_requirements": [
+    "GEOMETRY",
+    "UV",
+    "LICENSE",
+    "SCALE",
+    "PERFORMANCE",
+    "LOD",
+    "COLLISION",
+    "OFFLINE"
+   ],
+   "target_inputs": {
+    "dimensions": {
+     "state": "UNKNOWN",
+     "unknown_reason": "dimensions: not measured, chosen or invented in C1c; a future per-asset spec and G0 decide it"
+    },
+    "pivot": {
+     "state": "UNKNOWN",
+     "unknown_reason": "pivot: not measured, chosen or invented in C1c; a future per-asset spec and G0 decide it"
+    },
+    "material": {
+     "state": "UNKNOWN",
+     "unknown_reason": "material: not measured, chosen or invented in C1c; a future per-asset spec and G0 decide it"
+    },
+    "lod": {
+     "state": "UNKNOWN",
+     "unknown_reason": "lod: not measured, chosen or invented in C1c; a future per-asset spec and G0 decide it"
+    },
+    "collision": {
+     "state": "UNKNOWN",
+     "unknown_reason": "collision: not measured, chosen or invented in C1c; a future per-asset spec and G0 decide it"
+    }
+   },
+   "status": "PLANNING_ONLY",
+   "assigned_file": null,
+   "budget": null,
+   "asset_id": null,
+   "approved": false
+  },
+  {
+   "family": "RAL05",
+   "grade": "S",
+   "slot_id": "RAL05-02",
+   "intended_use": "一般行道樹",
+   "candidate_route": "NEW_CUSTOM_FUTURE",
+   "reuse_candidate_ids": [],
+   "reuse_status_refs": [],
+   "collision_class": "UNKNOWN",
+   "validation_requirements": [
+    "GEOMETRY",
+    "UV",
+    "LICENSE",
+    "SCALE",
+    "PERFORMANCE",
+    "LOD",
+    "COLLISION",
+    "OFFLINE"
+   ],
+   "target_inputs": {
+    "dimensions": {
+     "state": "UNKNOWN",
+     "unknown_reason": "dimensions: not measured, chosen or invented in C1c; a future per-asset spec and G0 decide it"
+    },
+    "pivot": {
+     "state": "UNKNOWN",
+     "unknown_reason": "pivot: not measured, chosen or invented in C1c; a future per-asset spec and G0 decide it"
+    },
+    "material": {
+     "state": "UNKNOWN",
+     "unknown_reason": "material: not measured, chosen or invented in C1c; a future per-asset spec and G0 decide it"
+    },
+    "lod": {
+     "state": "UNKNOWN",
+     "unknown_reason": "lod: not measured, chosen or invented in C1c; a future per-asset spec and G0 decide it"
+    },
+    "collision": {
+     "state": "UNKNOWN",
+     "unknown_reason": "collision: not measured, chosen or invented in C1c; a future per-asset spec and G0 decide it"
+    }
+   },
+   "status": "PLANNING_ONLY",
+   "assigned_file": null,
+   "budget": null,
+   "asset_id": null,
+   "approved": false
+  },
+  {
+   "family": "RAL05",
+   "grade": "S",
+   "slot_id": "RAL05-03",
+   "intended_use": "灌木",
+   "candidate_route": "NEW_CUSTOM_FUTURE",
+   "reuse_candidate_ids": [],
+   "reuse_status_refs": [],
+   "collision_class": "UNKNOWN",
+   "validation_requirements": [
+    "GEOMETRY",
+    "UV",
+    "LICENSE",
+    "SCALE",
+    "PERFORMANCE",
+    "LOD",
+    "COLLISION",
+    "OFFLINE"
+   ],
+   "target_inputs": {
+    "dimensions": {
+     "state": "UNKNOWN",
+     "unknown_reason": "dimensions: not measured, chosen or invented in C1c; a future per-asset spec and G0 decide it"
+    },
+    "pivot": {
+     "state": "UNKNOWN",
+     "unknown_reason": "pivot: not measured, chosen or invented in C1c; a future per-asset spec and G0 decide it"
+    },
+    "material": {
+     "state": "UNKNOWN",
+     "unknown_reason": "material: not measured, chosen or invented in C1c; a future per-asset spec and G0 decide it"
+    },
+    "lod": {
+     "state": "UNKNOWN",
+     "unknown_reason": "lod: not measured, chosen or invented in C1c; a future per-asset spec and G0 decide it"
+    },
+    "collision": {
+     "state": "UNKNOWN",
+     "unknown_reason": "collision: not measured, chosen or invented in C1c; a future per-asset spec and G0 decide it"
+    }
+   },
+   "status": "PLANNING_ONLY",
+   "assigned_file": null,
+   "budget": null,
+   "asset_id": null,
+   "approved": false
+  },
+  {
+   "family": "RAL05",
+   "grade": "S",
+   "slot_id": "RAL05-04",
+   "intended_use": "地被植物",
+   "candidate_route": "NEW_CUSTOM_FUTURE",
+   "reuse_candidate_ids": [],
+   "reuse_status_refs": [],
+   "collision_class": "UNKNOWN",
+   "validation_requirements": [
+    "GEOMETRY",
+    "UV",
+    "LICENSE",
+    "SCALE",
+    "PERFORMANCE",
+    "LOD",
+    "COLLISION",
+    "OFFLINE"
+   ],
+   "target_inputs": {
+    "dimensions": {
+     "state": "UNKNOWN",
+     "unknown_reason": "dimensions: not measured, chosen or invented in C1c; a future per-asset spec and G0 decide it"
+    },
+    "pivot": {
+     "state": "UNKNOWN",
+     "unknown_reason": "pivot: not measured, chosen or invented in C1c; a future per-asset spec and G0 decide it"
+    },
+    "material": {
+     "state": "UNKNOWN",
+     "unknown_reason": "material: not measured, chosen or invented in C1c; a future per-asset spec and G0 decide it"
+    },
+    "lod": {
+     "state": "UNKNOWN",
+     "unknown_reason": "lod: not measured, chosen or invented in C1c; a future per-asset spec and G0 decide it"
+    },
+    "collision": {
+     "state": "UNKNOWN",
+     "unknown_reason": "collision: not measured, chosen or invented in C1c; a future per-asset spec and G0 decide it"
+    }
+   },
+   "status": "PLANNING_ONLY",
+   "assigned_file": null,
+   "budget": null,
+   "asset_id": null,
+   "approved": false
+  },
+  {
+   "family": "RAL05",
+   "grade": "S",
+   "slot_id": "RAL05-05",
+   "intended_use": "草叢",
+   "candidate_route": "NEW_CUSTOM_FUTURE",
+   "reuse_candidate_ids": [],
+   "reuse_status_refs": [],
+   "collision_class": "UNKNOWN",
+   "validation_requirements": [
+    "GEOMETRY",
+    "UV",
+    "LICENSE",
+    "SCALE",
+    "PERFORMANCE",
+    "LOD",
+    "COLLISION",
+    "OFFLINE"
+   ],
+   "target_inputs": {
+    "dimensions": {
+     "state": "UNKNOWN",
+     "unknown_reason": "dimensions: not measured, chosen or invented in C1c; a future per-asset spec and G0 decide it"
+    },
+    "pivot": {
+     "state": "UNKNOWN",
+     "unknown_reason": "pivot: not measured, chosen or invented in C1c; a future per-asset spec and G0 decide it"
+    },
+    "material": {
+     "state": "UNKNOWN",
+     "unknown_reason": "material: not measured, chosen or invented in C1c; a future per-asset spec and G0 decide it"
+    },
+    "lod": {
+     "state": "UNKNOWN",
+     "unknown_reason": "lod: not measured, chosen or invented in C1c; a future per-asset spec and G0 decide it"
+    },
+    "collision": {
+     "state": "UNKNOWN",
+     "unknown_reason": "collision: not measured, chosen or invented in C1c; a future per-asset spec and G0 decide it"
+    }
+   },
+   "status": "PLANNING_ONLY",
+   "assigned_file": null,
+   "budget": null,
+   "asset_id": null,
+   "approved": false
+  },
+  {
+   "family": "RAL05",
+   "grade": "S",
+   "slot_id": "RAL05-06",
+   "intended_use": "小型景觀植栽組合",
+   "candidate_route": "NEW_CUSTOM_FUTURE",
+   "reuse_candidate_ids": [],
+   "reuse_status_refs": [],
+   "collision_class": "UNKNOWN",
+   "validation_requirements": [
+    "GEOMETRY",
+    "UV",
+    "LICENSE",
+    "SCALE",
+    "PERFORMANCE",
+    "LOD",
+    "COLLISION",
+    "OFFLINE"
+   ],
+   "target_inputs": {
+    "dimensions": {
+     "state": "UNKNOWN",
+     "unknown_reason": "dimensions: not measured, chosen or invented in C1c; a future per-asset spec and G0 decide it"
+    },
+    "pivot": {
+     "state": "UNKNOWN",
+     "unknown_reason": "pivot: not measured, chosen or invented in C1c; a future per-asset spec and G0 decide it"
+    },
+    "material": {
+     "state": "UNKNOWN",
+     "unknown_reason": "material: not measured, chosen or invented in C1c; a future per-asset spec and G0 decide it"
+    },
+    "lod": {
+     "state": "UNKNOWN",
+     "unknown_reason": "lod: not measured, chosen or invented in C1c; a future per-asset spec and G0 decide it"
+    },
+    "collision": {
+     "state": "UNKNOWN",
+     "unknown_reason": "collision: not measured, chosen or invented in C1c; a future per-asset spec and G0 decide it"
+    }
+   },
+   "status": "PLANNING_ONLY",
+   "assigned_file": null,
+   "budget": null,
+   "asset_id": null,
+   "approved": false
+  },
+  {
+   "family": "RAL05",
+   "grade": "P",
+   "slot_id": "RAL05-07",
+   "intended_use": "近距離可見的高品質棕櫚樹",
+   "candidate_route": "NEW_CUSTOM_FUTURE",
+   "reuse_candidate_ids": [],
+   "reuse_status_refs": [],
+   "collision_class": "UNKNOWN",
+   "validation_requirements": [
+    "GEOMETRY",
+    "UV",
+    "LICENSE",
+    "SCALE",
+    "PERFORMANCE",
+    "LOD",
+    "COLLISION",
+    "OFFLINE"
+   ],
+   "target_inputs": {
+    "dimensions": {
+     "state": "UNKNOWN",
+     "unknown_reason": "dimensions: not measured, chosen or invented in C1c; a future per-asset spec and G0 decide it"
+    },
+    "pivot": {
+     "state": "UNKNOWN",
+     "unknown_reason": "pivot: not measured, chosen or invented in C1c; a future per-asset spec and G0 decide it"
+    },
+    "material": {
+     "state": "UNKNOWN",
+     "unknown_reason": "material: not measured, chosen or invented in C1c; a future per-asset spec and G0 decide it"
+    },
+    "lod": {
+     "state": "UNKNOWN",
+     "unknown_reason": "lod: not measured, chosen or invented in C1c; a future per-asset spec and G0 decide it"
+    },
+    "collision": {
+     "state": "UNKNOWN",
+     "unknown_reason": "collision: not measured, chosen or invented in C1c; a future per-asset spec and G0 decide it"
+    }
+   },
+   "status": "PLANNING_ONLY",
+   "assigned_file": null,
+   "budget": null,
+   "asset_id": null,
+   "approved": false
+  },
+  {
+   "family": "RAL05",
+   "grade": "P",
+   "slot_id": "RAL05-08",
+   "intended_use": "近距離可見的高品質行道樹",
+   "candidate_route": "NEW_CUSTOM_FUTURE",
+   "reuse_candidate_ids": [],
+   "reuse_status_refs": [],
+   "collision_class": "UNKNOWN",
+   "validation_requirements": [
+    "GEOMETRY",
+    "UV",
+    "LICENSE",
+    "SCALE",
+    "PERFORMANCE",
+    "LOD",
+    "COLLISION",
+    "OFFLINE"
+   ],
+   "target_inputs": {
+    "dimensions": {
+     "state": "UNKNOWN",
+     "unknown_reason": "dimensions: not measured, chosen or invented in C1c; a future per-asset spec and G0 decide it"
+    },
+    "pivot": {
+     "state": "UNKNOWN",
+     "unknown_reason": "pivot: not measured, chosen or invented in C1c; a future per-asset spec and G0 decide it"
+    },
+    "material": {
+     "state": "UNKNOWN",
+     "unknown_reason": "material: not measured, chosen or invented in C1c; a future per-asset spec and G0 decide it"
+    },
+    "lod": {
+     "state": "UNKNOWN",
+     "unknown_reason": "lod: not measured, chosen or invented in C1c; a future per-asset spec and G0 decide it"
+    },
+    "collision": {
+     "state": "UNKNOWN",
+     "unknown_reason": "collision: not measured, chosen or invented in C1c; a future per-asset spec and G0 decide it"
+    }
+   },
+   "status": "PLANNING_ONLY",
+   "assigned_file": null,
+   "budget": null,
+   "asset_id": null,
+   "approved": false
+  },
+  {
+   "family": "RAL05",
+   "grade": "P",
+   "slot_id": "RAL05-09",
+   "intended_use": "近距離可見的花台植栽",
+   "candidate_route": "NEW_CUSTOM_FUTURE",
+   "reuse_candidate_ids": [],
+   "reuse_status_refs": [],
+   "collision_class": "UNKNOWN",
+   "validation_requirements": [
+    "GEOMETRY",
+    "UV",
+    "LICENSE",
+    "SCALE",
+    "PERFORMANCE",
+    "LOD",
+    "COLLISION",
+    "OFFLINE"
+   ],
+   "target_inputs": {
+    "dimensions": {
+     "state": "UNKNOWN",
+     "unknown_reason": "dimensions: not measured, chosen or invented in C1c; a future per-asset spec and G0 decide it"
+    },
+    "pivot": {
+     "state": "UNKNOWN",
+     "unknown_reason": "pivot: not measured, chosen or invented in C1c; a future per-asset spec and G0 decide it"
+    },
+    "material": {
+     "state": "UNKNOWN",
+     "unknown_reason": "material: not measured, chosen or invented in C1c; a future per-asset spec and G0 decide it"
+    },
+    "lod": {
+     "state": "UNKNOWN",
+     "unknown_reason": "lod: not measured, chosen or invented in C1c; a future per-asset spec and G0 decide it"
+    },
+    "collision": {
+     "state": "UNKNOWN",
+     "unknown_reason": "collision: not measured, chosen or invented in C1c; a future per-asset spec and G0 decide it"
+    }
+   },
+   "status": "PLANNING_ONLY",
+   "assigned_file": null,
+   "budget": null,
+   "asset_id": null,
+   "approved": false
+  },
+  {
+   "family": "RAL05",
+   "grade": "H",
+   "slot_id": "RAL05-10",
+   "intended_use": "景觀焦點植栽群（碰撞角色另行決定）",
+   "candidate_route": "NEW_CUSTOM_FUTURE",
+   "reuse_candidate_ids": [],
+   "reuse_status_refs": [],
+   "collision_class": "UNKNOWN",
+   "validation_requirements": [
+    "GEOMETRY",
+    "UV",
+    "LICENSE",
+    "SCALE",
+    "PERFORMANCE",
+    "LOD",
+    "COLLISION",
+    "OFFLINE"
+   ],
+   "target_inputs": {
+    "dimensions": {
+     "state": "UNKNOWN",
+     "unknown_reason": "dimensions: not measured, chosen or invented in C1c; a future per-asset spec and G0 decide it"
+    },
+    "pivot": {
+     "state": "UNKNOWN",
+     "unknown_reason": "pivot: not measured, chosen or invented in C1c; a future per-asset spec and G0 decide it"
+    },
+    "material": {
+     "state": "UNKNOWN",
+     "unknown_reason": "material: not measured, chosen or invented in C1c; a future per-asset spec and G0 decide it"
+    },
+    "lod": {
+     "state": "UNKNOWN",
+     "unknown_reason": "lod: not measured, chosen or invented in C1c; a future per-asset spec and G0 decide it"
+    },
+    "collision": {
+     "state": "UNKNOWN",
+     "unknown_reason": "collision: not measured, chosen or invented in C1c; a future per-asset spec and G0 decide it"
+    }
+   },
+   "status": "PLANNING_ONLY",
+   "assigned_file": null,
+   "budget": null,
+   "asset_id": null,
+   "approved": false
+  },
+  {
+   "family": "RAL06",
+   "grade": "S",
+   "slot_id": "RAL06-01",
+   "intended_use": "海岸護欄等景觀細節（不新增互動）",
+   "candidate_route": "NEW_CUSTOM_FUTURE",
+   "reuse_candidate_ids": [],
+   "reuse_status_refs": [],
+   "collision_class": "UNKNOWN",
+   "validation_requirements": [
+    "GEOMETRY",
+    "UV",
+    "LICENSE",
+    "SCALE",
+    "PERFORMANCE",
+    "LOD",
+    "COLLISION",
+    "OFFLINE"
+   ],
+   "target_inputs": {
+    "dimensions": {
+     "state": "UNKNOWN",
+     "unknown_reason": "dimensions: not measured, chosen or invented in C1c; a future per-asset spec and G0 decide it"
+    },
+    "pivot": {
+     "state": "UNKNOWN",
+     "unknown_reason": "pivot: not measured, chosen or invented in C1c; a future per-asset spec and G0 decide it"
+    },
+    "material": {
+     "state": "UNKNOWN",
+     "unknown_reason": "material: not measured, chosen or invented in C1c; a future per-asset spec and G0 decide it"
+    },
+    "lod": {
+     "state": "UNKNOWN",
+     "unknown_reason": "lod: not measured, chosen or invented in C1c; a future per-asset spec and G0 decide it"
+    },
+    "collision": {
+     "state": "UNKNOWN",
+     "unknown_reason": "collision: not measured, chosen or invented in C1c; a future per-asset spec and G0 decide it"
+    }
+   },
+   "status": "PLANNING_ONLY",
+   "assigned_file": null,
+   "budget": null,
+   "asset_id": null,
+   "approved": false
+  },
+  {
+   "family": "RAL06",
+   "grade": "S",
+   "slot_id": "RAL06-02",
+   "intended_use": "山景岩石細節（來源待定）",
+   "candidate_route": "UNKNOWN",
+   "reuse_candidate_ids": [],
+   "reuse_status_refs": [],
+   "collision_class": "UNKNOWN",
+   "validation_requirements": [
+    "GEOMETRY",
+    "UV",
+    "LICENSE",
+    "SCALE",
+    "PERFORMANCE",
+    "LOD",
+    "COLLISION",
+    "OFFLINE"
+   ],
+   "target_inputs": {
+    "dimensions": {
+     "state": "UNKNOWN",
+     "unknown_reason": "dimensions: not measured, chosen or invented in C1c; a future per-asset spec and G0 decide it"
+    },
+    "pivot": {
+     "state": "UNKNOWN",
+     "unknown_reason": "pivot: not measured, chosen or invented in C1c; a future per-asset spec and G0 decide it"
+    },
+    "material": {
+     "state": "UNKNOWN",
+     "unknown_reason": "material: not measured, chosen or invented in C1c; a future per-asset spec and G0 decide it"
+    },
+    "lod": {
+     "state": "UNKNOWN",
+     "unknown_reason": "lod: not measured, chosen or invented in C1c; a future per-asset spec and G0 decide it"
+    },
+    "collision": {
+     "state": "UNKNOWN",
+     "unknown_reason": "collision: not measured, chosen or invented in C1c; a future per-asset spec and G0 decide it"
+    }
+   },
+   "status": "PLANNING_ONLY",
+   "assigned_file": null,
+   "budget": null,
+   "asset_id": null,
+   "approved": false
+  },
+  {
+   "family": "RAL06",
+   "grade": "S",
+   "slot_id": "RAL06-03",
+   "intended_use": "導覽／指示牌",
+   "candidate_route": "NEW_CUSTOM_FUTURE",
+   "reuse_candidate_ids": [],
+   "reuse_status_refs": [],
+   "collision_class": "UNKNOWN",
+   "validation_requirements": [
+    "GEOMETRY",
+    "UV",
+    "LICENSE",
+    "SCALE",
+    "PERFORMANCE",
+    "LOD",
+    "COLLISION",
+    "OFFLINE"
+   ],
+   "target_inputs": {
+    "dimensions": {
+     "state": "UNKNOWN",
+     "unknown_reason": "dimensions: not measured, chosen or invented in C1c; a future per-asset spec and G0 decide it"
+    },
+    "pivot": {
+     "state": "UNKNOWN",
+     "unknown_reason": "pivot: not measured, chosen or invented in C1c; a future per-asset spec and G0 decide it"
+    },
+    "material": {
+     "state": "UNKNOWN",
+     "unknown_reason": "material: not measured, chosen or invented in C1c; a future per-asset spec and G0 decide it"
+    },
+    "lod": {
+     "state": "UNKNOWN",
+     "unknown_reason": "lod: not measured, chosen or invented in C1c; a future per-asset spec and G0 decide it"
+    },
+    "collision": {
+     "state": "UNKNOWN",
+     "unknown_reason": "collision: not measured, chosen or invented in C1c; a future per-asset spec and G0 decide it"
+    }
+   },
+   "status": "PLANNING_ONLY",
+   "assigned_file": null,
+   "budget": null,
+   "asset_id": null,
+   "approved": false
+  },
+  {
+   "family": "RAL06",
+   "grade": "P",
+   "slot_id": "RAL06-04",
+   "intended_use": "近距離可見的觀景點設施",
+   "candidate_route": "NEW_CUSTOM_FUTURE",
+   "reuse_candidate_ids": [],
+   "reuse_status_refs": [],
+   "collision_class": "UNKNOWN",
+   "validation_requirements": [
+    "GEOMETRY",
+    "UV",
+    "LICENSE",
+    "SCALE",
+    "PERFORMANCE",
+    "LOD",
+    "COLLISION",
+    "OFFLINE"
+   ],
+   "target_inputs": {
+    "dimensions": {
+     "state": "UNKNOWN",
+     "unknown_reason": "dimensions: not measured, chosen or invented in C1c; a future per-asset spec and G0 decide it"
+    },
+    "pivot": {
+     "state": "UNKNOWN",
+     "unknown_reason": "pivot: not measured, chosen or invented in C1c; a future per-asset spec and G0 decide it"
+    },
+    "material": {
+     "state": "UNKNOWN",
+     "unknown_reason": "material: not measured, chosen or invented in C1c; a future per-asset spec and G0 decide it"
+    },
+    "lod": {
+     "state": "UNKNOWN",
+     "unknown_reason": "lod: not measured, chosen or invented in C1c; a future per-asset spec and G0 decide it"
+    },
+    "collision": {
+     "state": "UNKNOWN",
+     "unknown_reason": "collision: not measured, chosen or invented in C1c; a future per-asset spec and G0 decide it"
+    }
+   },
+   "status": "PLANNING_ONLY",
+   "assigned_file": null,
+   "budget": null,
+   "asset_id": null,
+   "approved": false
+  },
+  {
+   "family": "RAL06",
+   "grade": "P",
+   "slot_id": "RAL06-05",
+   "intended_use": "停放的覆蓋車輛景觀道具（不新增互動）",
+   "candidate_route": "REUSE_CANDIDATE_UNVERIFIED",
+   "reuse_candidate_ids": [
+    "VHAP-PRP-002"
+   ],
+   "reuse_status_refs": [
+    {
+     "asset_id": "VHAP-PRP-002",
+     "c1b_status": "PARTIAL/REVIEW_REQUIRED"
+    }
+   ],
+   "collision_class": "UNKNOWN",
+   "validation_requirements": [
+    "GEOMETRY",
+    "UV",
+    "LICENSE",
+    "SCALE",
+    "PERFORMANCE",
+    "LOD",
+    "COLLISION",
+    "OFFLINE"
+   ],
+   "target_inputs": {
+    "dimensions": {
+     "state": "UNKNOWN",
+     "unknown_reason": "dimensions: not measured, chosen or invented in C1c; a future per-asset spec and G0 decide it"
+    },
+    "pivot": {
+     "state": "UNKNOWN",
+     "unknown_reason": "pivot: not measured, chosen or invented in C1c; a future per-asset spec and G0 decide it"
+    },
+    "material": {
+     "state": "UNKNOWN",
+     "unknown_reason": "material: not measured, chosen or invented in C1c; a future per-asset spec and G0 decide it"
+    },
+    "lod": {
+     "state": "UNKNOWN",
+     "unknown_reason": "lod: not measured, chosen or invented in C1c; a future per-asset spec and G0 decide it"
+    },
+    "collision": {
+     "state": "UNKNOWN",
+     "unknown_reason": "collision: not measured, chosen or invented in C1c; a future per-asset spec and G0 decide it"
+    }
+   },
+   "status": "PLANNING_ONLY",
+   "assigned_file": null,
+   "budget": null,
+   "asset_id": null,
+   "approved": false
+  },
+  {
+   "family": "RAL06",
+   "grade": "H",
+   "slot_id": "RAL06-06",
+   "intended_use": "景觀焦點道具（地標型；不新增互動）",
+   "candidate_route": "NEW_CUSTOM_FUTURE",
+   "reuse_candidate_ids": [],
+   "reuse_status_refs": [],
+   "collision_class": "UNKNOWN",
+   "validation_requirements": [
+    "GEOMETRY",
+    "UV",
+    "LICENSE",
+    "SCALE",
+    "PERFORMANCE",
+    "LOD",
+    "COLLISION",
+    "OFFLINE"
+   ],
+   "target_inputs": {
+    "dimensions": {
+     "state": "UNKNOWN",
+     "unknown_reason": "dimensions: not measured, chosen or invented in C1c; a future per-asset spec and G0 decide it"
+    },
+    "pivot": {
+     "state": "UNKNOWN",
+     "unknown_reason": "pivot: not measured, chosen or invented in C1c; a future per-asset spec and G0 decide it"
+    },
+    "material": {
+     "state": "UNKNOWN",
+     "unknown_reason": "material: not measured, chosen or invented in C1c; a future per-asset spec and G0 decide it"
+    },
+    "lod": {
+     "state": "UNKNOWN",
+     "unknown_reason": "lod: not measured, chosen or invented in C1c; a future per-asset spec and G0 decide it"
+    },
+    "collision": {
+     "state": "UNKNOWN",
+     "unknown_reason": "collision: not measured, chosen or invented in C1c; a future per-asset spec and G0 decide it"
+    }
+   },
+   "status": "PLANNING_ONLY",
+   "assigned_file": null,
+   "budget": null,
+   "asset_id": null,
+   "approved": false
+  }
+ ],
+ "schema_id": "C1C_SEED_V1",
+ "schema_version": "1.0",
+ "generated_utc": "2026-12-08T12:00:00Z",
+ "semantic_hash": "b0dde11966aeadde12c9427cc74ea1a77cb4eee32db67521f48923fe69f5bff1"
+}
