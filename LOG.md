@@ -73,3 +73,4 @@
 2026-12-08: T-020A2-S0 authorized (D-177) under the S0 method addendum; nothing else authorized.
 2026-12-08: T-020A2-S0 accepted (D-178): READY_FOR_SCOPE_REVIEW for the player neutral-brake candidate only; S1 not opened; S0b not yet decided.
 2026-12-08: T-020A2-S0b authorized (D-179) under the S0b method addendum (extra 500-line test-only envelope); nothing else authorized.
+2026-12-09: T-020A2-S0b accepted (D-180): SCOPE_NEEDS_DESIGN; neutral brake refuted, rear grip x1.25 effective with cornering cost; MONSTER brake pitch-over separate; no S1 scope.

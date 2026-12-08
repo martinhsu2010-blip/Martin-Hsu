@@ -67,3 +67,4 @@
 2026-12-08: T-020A2-S0 authorized (D-177), implementer Claude-impl, Gemini + fresh Claude-review. Next: Martin hands the S0 brief to Claude-impl; device baselines (PHONE_MED, TABLET_MED, ?fps=1) only before any S1 release.
 2026-12-08: T-020A2-S0 accepted (D-178). Next: Martin chooses S0b (test-only measurement extension, Claude-review writes the method addendum) or another path; nothing authorized; device baselines before any S1.
 2026-12-08: T-020A2-S0b authorized (D-179), implementer Claude-impl, Gemini + fresh Claude-review. Next: Martin hands the S0b brief to Claude-impl; device baselines only before any S1 release.
+2026-12-09: T-020A2-S0b accepted (D-180). Next: Martin decides whether to ask ChatGPT for a T-020A2 design revision (Spec v1.1) from S0/S0b evidence; nothing authorized; device baselines before any S1.
