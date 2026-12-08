@@ -9,7 +9,7 @@ ai = obj({"default_use": STR, "provenance_fields": SA, "not_mesh": BOOL, "not_te
 step = obj({"step_id": STR, "order": INT, "description": STR, "requires_prior": NSTR, "grants_permission": BOOL})
 flags = obj({k: BOOL for k in ["production_admitted", "c2_ready", "asset_permission", "acquisition_authorized", "new_dependency_authorized"]})
 ti = obj({"state": STR, "unknown_reason": NSTR})
-slot = obj({"slot_id": STR, "family": STR, "grade": STR, "intended_use": STR, "candidate_route": STR, "reuse_candidate_ids": SA,
+slot = obj({"slot_id": STR, "family": STR, "grade": STR, "intended_use": STR, "candidate_route": STR, "reuse_candidate_ids": SA, "reuse_status_refs": {"type": "array", "items": obj({"asset_id": STR, "c1b_status": STR})},
   "target_inputs": obj({k: ti for k in ["dimensions", "pivot", "material", "lod", "collision"]}), "collision_class": STR, "validation_requirements": SA,
   "status": STR, "assigned_file": NSTR, "budget": NSTR, "approved": BOOL, "asset_id": NSTR})
 cnt = {"type": "object", "additionalProperties": INT}

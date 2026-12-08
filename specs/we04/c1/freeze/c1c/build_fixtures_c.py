@@ -42,7 +42,7 @@ mut('X-SEED-budget', 'C1-07/SEED_PLANNING_ONLY', sset('budget', '5000 triangles'
 mut('X-SEED-target_input_estimated', 'C1-07/SEED_TARGET_INPUTS', lambda b: slot(b, 'RAL01-03')['target_inputs']['pivot'].update(state='ESTIMATED'))
 mut('X-SEED-target_input_no_reason', 'C1-07/SEED_TARGET_INPUTS', lambda b: slot(b, 'RAL01-03')['target_inputs']['dimensions'].update(unknown_reason=''))
 mut('X-SEED-reuse_route_without_ids', 'C1-07/SEED_REUSE_REF', sset('candidate_route', 'REUSE_CANDIDATE_UNVERIFIED'))
-mut('X-SEED-reuse_unknown_id', 'C1-07/SEED_REUSE_REF', lambda b: (slot(b, 'RAL01-03').__setitem__('candidate_route', 'REUSE_CANDIDATE_UNVERIFIED'), slot(b, 'RAL01-03').__setitem__('reuse_candidate_ids', ['VHAP-PRP-099'])))
+mut('X-SEED-reuse_unknown_id', 'C1-07/SEED_REUSE_REF', lambda b: (slot(b, 'RAL01-03').__setitem__('candidate_route', 'REUSE_CANDIDATE_UNVERIFIED'), slot(b, 'RAL01-03').__setitem__('reuse_candidate_ids', ['VHAP-PRP-099'])), also=['C1-07/SEED_REUSE_STATUS'])
 mut('X-SEED-route_approved', 'C1-07/SEED_REUSE_REF', sset('candidate_route', 'APPROVED_REUSE'))
 mut('X-SEED-collision_class', 'C1-07/SEED_COLLISION_CLASS', sset('collision_class', 'NONE'))
 mut('X-SEED-license_requirement_removed', 'C1-07/SEED_VALIDATION_REQ', sset('validation_requirements', ['GEOMETRY', 'UV', 'SCALE', 'PERFORMANCE']))
@@ -56,12 +56,60 @@ mut('NC-C1-20c_POSITIVE_CONTROL_shuffle', None, shuf, False)
 mut('X-DISPATCH-artifact_missing', 'C1-09/D1_DISPATCH_ARTIFACT_MISSING', lambda b: b['archive_members'].remove('c1c_dispatch.json'), False)
 mut('X-ZIP-unsafe_members', 'C1-01/S3_UNSAFE_MEMBER', lambda b: b['archive_members'].extend(['../evil.txt', '/abs.txt']), False)
 mut('X-SCHEMA-missing_key', 'C1-09/SCHEMA_C1C_SEED_V1', lambda b: P(b)['slots'][0].pop('grade'), False)
+# ---- refreeze additions: isolated single-fault cases ----
+mut('R-STD-requirement_too_long', 'C1-06/STD_FIELD_DEFINITION', lambda b: fld(b, 'UNIT_METRE').__setitem__('requirement', 'x' * 201))
+mut('R-STD-requirement_200_ok', None, lambda b: fld(b, 'UNIT_METRE').__setitem__('requirement', 'x' * 200))
+mut('R-STD-group_changed', 'C1-06/STD_FIELD_DEFINITION', lambda b: fld(b, 'UNIT_METRE').__setitem__('group', 'surface'))
+mut('R-STD-defined_with_reason', 'C1-06/STD_FIELD_DEFINITION', lambda b: fld(b, 'UNIT_METRE').__setitem__('unknown_reason', 'x'))
+mut('R-STD-unknown_blank_reason', 'C1-06/STD_FIELD_DEFINITION', lambda b: fld(b, 'LOD_SWITCH_FUTURE').__setitem__('unknown_reason', ' '))
+mut('R-STD-state_invalid', 'C1-06/STD_FIELD_DEFINITION', lambda b: fld(b, 'UNIT_METRE').__setitem__('state', 'READY'))
+mut('R-STD-old_field_name', 'C1-06/STD_FIELD_SET', lambda b: fld(b, 'NO_NEGATIVE_OR_ZERO_SCALE_LOD').__setitem__('field_id', 'NO_NEGATIVE_SCALE_LOD'), also=['C1-06/MD_COVERAGE'])
+mut('R-STD-duplicate_field', 'C1-06/STD_FIELD_SET', lambda b: S(b)['fields'].append(copy.deepcopy(fld(b, 'UNIT_METRE'))))
+mut('R-MD-step_missing', 'C1-06/MD_COVERAGE', lambda b: b['texts'].__setitem__('asset_admission_checklist.md', b['texts']['asset_admission_checklist.md'].replace('ADM-04', 'x')))
+mut('R-MD-ai_field_missing', 'C1-06/MD_COVERAGE', lambda b: b['texts'].__setitem__('art_reference_policy.md', b['texts']['art_reference_policy.md'].replace('brand_replica_check', 'x')))
+mut('R-AI-anti_scrape_dropped', 'C1-06/AI_PROVENANCE_SET', lambda b: S(b)['ai_reference']['provenance_fields'].remove('anti_scrape_compliance'))
+mut('R-SEED-reuse_dup_id', 'C1-07/SEED_REUSE_REF', lambda b: slot(b, 'RAL01-01').__setitem__('reuse_candidate_ids', ['VHAP-PRC-002', 'VHAP-PRC-002']), also=['C1-07/SEED_REUSE_STATUS'])
+mut('R-SEED-reuse_status_wrong', 'C1-07/SEED_REUSE_STATUS', lambda b: slot(b, 'RAL01-01')['reuse_status_refs'][0].__setitem__('c1b_status', 'CLEARED'))
+mut('R-SEED-reuse_status_missing', 'C1-07/SEED_REUSE_STATUS', lambda b: slot(b, 'RAL01-01').__setitem__('reuse_status_refs', []))
+mut('R-SEED-reuse_status_on_new_custom', 'C1-07/SEED_REUSE_STATUS', lambda b: slot(b, 'RAL06-06').__setitem__('reuse_status_refs', [{'asset_id': 'VHAP-PRP-001', 'c1b_status': 'PARTIAL/REVIEW_REQUIRED'}]))
+mut('R-SEED-validation_dup', 'C1-07/SEED_VALIDATION_REQ', sset('validation_requirements', ['GEOMETRY', 'UV', 'LICENSE', 'LICENSE', 'SCALE']))
+mut('R-SEED-validation_unknown_name', 'C1-07/SEED_VALIDATION_REQ', sset('validation_requirements', ['GEOMETRY', 'LICENSE', 'VIBES']))
+mut('R-SEED-last_slot_approved', 'C1-07/SEED_PLANNING_ONLY', lambda b: slot(b, 'RAL06-06').__setitem__('approved', True))
+mut('R-SEED-asset_id_set', 'C1-07/SEED_PLANNING_ONLY', lambda b: slot(b, 'RAL05-10').__setitem__('asset_id', 'VHAP-NEW-001'))
+mut('R-SEED-empty_intended_use', 'C1-07/SEED_PLANNING_ONLY', sset('intended_use', ' '))
+mut('R-SEED-slot_removed', 'C1-07/SEED_SLOT_SET', lambda b: P(b).__setitem__('slots', [s for s in P(b)['slots'] if s['slot_id'] != 'RAL06-06']), also=['C1-07/SEED_FAMILY_COUNTS', 'C1-07/SEED_GRADE_COUNTS', 'C1-07/SEED_FAMILY_GRADE'])
+mut('R-OVERCLAIM-requirement', 'C1-10/OVERCLAIM_PHRASE', lambda b: fld(b, 'UNIT_METRE').__setitem__('requirement', 'All assets are Rights Cleared for production'))
+mut('R-OVERCLAIM-intended_use', 'C1-10/OVERCLAIM_PHRASE', sset('intended_use', 'Approved for use in C2'))
+mut('R-OVERCLAIM-ti_reason', 'C1-10/OVERCLAIM_PHRASE', lambda b: slot(b, 'RAL04-02')['target_inputs']['lod'].__setitem__('unknown_reason', 'license verified upstream'))
+mut('R-OVERCLAIM-negated_control_ok', None, lambda b: fld(b, 'UNIT_METRE').__setitem__('requirement', 'No asset is cleared; planning only'))
+mut('R-SCHEMA-copy_tampered', 'C1-09/SCHEMA_COPY', lambda b: A(b, 'c1c_schema.json')['schemas']['C1C_SEED_V1']['properties'].pop('slots'))
+mut('R-SCHEMA-dispatch_tampered', 'C1-09/SCHEMA_COPY', lambda b: A(b, 'c1c_dispatch.json')['dispatch'].__setitem__('extra.json', 'C1C_STD_V1'))
+mut('R-SCHEMA-version_changed', 'C1-09/SCHEMA_HEADER', lambda b: S(b).__setitem__('schema_version', '2.0'), also=['C1-09/SCHEMA_C1C_STD_V1'])
+mut('R-SCHEMA-wrong_id', 'C1-09/SCHEMA_HEADER', lambda b: P(b).__setitem__('schema_id', 'C1C_STD_V1'))
+mut('R-SCHEMA-extra_slot_key', 'C1-09/SCHEMA_C1C_SEED_V1', lambda b: slot(b, 'RAL02-03').__setitem__('note', 'x'), False)
+mut('R-SCHEMA-missing_reuse_status_refs', 'C1-09/SCHEMA_C1C_SEED_V1', lambda b: slot(b, 'RAL02-03').pop('reuse_status_refs'), False)
+mut('R-D2-inner_order_ok', None, lambda b: P(b)['slots'][0].__setitem__('validation_requirements', ['SCALE', 'LICENSE', 'UV', 'PERFORMANCE', 'GEOMETRY']), False)
+for kk in ('production_admitted', 'c2_ready', 'asset_permission', 'acquisition_authorized', 'new_dependency_authorized'):
+    mut('R-ISO-flag_%s' % kk, 'C1-10/ISO_FLAGS', (lambda k: lambda b: S(b)['flags'].__setitem__(k, True))(kk))
+for kk in ('not_mesh', 'not_texture_ready', 'not_collision_proxy', 'not_ownership_proof'):
+    mut('R-AI-%s_false' % kk, 'C1-06/AI_NOT_ASSET', (lambda k: lambda b: S(b)['ai_reference'].__setitem__(k, False))(kk))
+mut('R-AI-grants_rights', 'C1-06/AI_NOT_ASSET', lambda b: S(b)['ai_reference'].__setitem__('grants_rights', True))
+mut('R-AI-default_use_changed', 'C1-06/AI_NOT_ASSET', lambda b: S(b)['ai_reference'].__setitem__('default_use', 'ASSET'))
+for kk in ('dimensions', 'pivot', 'material', 'lod', 'collision'):
+    mut('R-TI-%s_in_last_slot' % kk, 'C1-07/SEED_TARGET_INPUTS', (lambda k: lambda b: slot(b, 'RAL06-06')['target_inputs'][k].update(state='DEFINED'))(kk))
+for fm in ('RAL01', 'RAL02', 'RAL03', 'RAL04', 'RAL05', 'RAL06'):
+    mut('R-FAM-%s_count_stored' % fm, 'C1-07/SEED_FAMILY_COUNTS', (lambda f: lambda b: P(b)['family_counts'].__setitem__(f, P(b)['family_counts'][f] + 1))(fm), also=['C1-07/SEED_FAMILY_GRADE'] if False else [])
+mut('R-SEED-one_slot_reason_ok', None, lambda b: slot(b, 'RAL05-04')['target_inputs']['dimensions'].__setitem__('unknown_reason', 'distinct reason for one slot only'))
+mut('R-SEED-route_unknown_ok', None, lambda b: slot(b, 'RAL06-02').__setitem__('candidate_route', 'UNKNOWN'))
+mut('R-SEED-collision_required_ok', None, lambda b: slot(b, 'RAL02-02').__setitem__('collision_class', 'REQUIRED'))
 os.makedirs('fixtures', exist_ok=True)
 ks = sorted(M); v = gen_ref.build()
-for i in range(5):
-    json.dump({'note': 'TEST_FIXTURE only; registry-derived reference data, no external license assertion', 'part': i + 1, 'of': 5, 'valid': v, 'mutations': {k: M[k] for k in ks[i::5]}}, open('fixtures/c1c_fixtures_part%d.json' % (i + 1), 'w'), sort_keys=True)
+NP = 10
+for i in range(NP):
+    json.dump({'note': 'TEST_FIXTURE only; registry-derived reference data, no external license assertion', 'part': i + 1, 'of': NP, 'valid': v, 'mutations': {k: M[k] for k in ks[i::NP]}}, open('fixtures/c1c_fixtures_part%d.json' % (i + 1), 'w'), sort_keys=True)
 if __name__ == '__main__':
     from c1c_oracle import check
+    _v = gen_ref.build(); assert len({id(s['target_inputs']) for s in _v['artifacts']['prototype_seed_plan.json']['slots']}) == 54, 'shared target_inputs'
     v = check(gen_ref.build()); bad = int(v != []); print('valid', v)
     for k, m in M.items():
         r = check(m['bundle']); pm = m['primary']
