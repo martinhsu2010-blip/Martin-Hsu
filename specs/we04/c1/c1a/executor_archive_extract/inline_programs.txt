@@ -1,0 +1,158 @@
+### #1 idx=1139 lines=1
+cd /tmp/claude-0/s/095437815672/scratchpad/c1a && sed -i -e 's|    b = files.get(pre + p) if p else None|    b = files.get(pre + "docs/" + p) if p else None|' -e 's|listed = {pre + (r.get|listed = {pre + "docs/" + (r.get|' src/step0b.py && grep -n 'docs/' src/step0b.py && python3 -I src/step0b.py /root/.claude/uploads/1ed34e65-9f45-5353-8891-af75dbf054b4/a2c89a37-Download_C1_source_pack_v1.html /tmp/claude-0/s/095437815672/scratchpad/c1clone/specs/we04/c1/source_pack/source_document_ledger.json 2>&1 | tee out/step0_pack_c.txt; echo "exit=${PIPESTATUS[0]}"
+### #2 idx=1417 lines=1
+cd /tmp/claude-0/s/095437815672/scratchpad/c1a && sed -i 's/{"gid": "G-PROJECT", "status": "UNKNOWN"}/{"gid": "G-PROJECT", "status": "UNKNOWN", "method": "NONE"}/' src/adjudication.json && grep -c '"method": "NONE"' src/adjudication.json
+### #3 idx=1688 lines=14
+cd /tmp/claude-0/s/095437815672/scratchpad/c1a/stage && python3 -I -c "
+import json
+d=json.load(open('license_evidence_register.json'))
+print([k for k in d if k!='records'])
+print(json.dumps(d['records'][0],indent=0)[:1500])
+for r in d['records']:
+  if r['documentary_status']!='PARTIAL' or r['path'].startswith(('models/','textures/water','libs/draco')) and 'cars' in r['path'] or r['path'] in ('index.html','css/app.css'):
+    print(r['path'],r['documentary_status'],r['operational_status'],r.get('license_expression'),r.get('issue_ids'))
+"; python3 -I -c "
+import json
+d=json.load(open('issue_disposition.json'))
+for x in d['dispositions']: print(x['ur_id'],x.get('disposition'),str(x)[:200])
+print({k:v for k,v in d.items() if k!='dispositions'})
+"
+### #4 idx=1697 lines=6
+cd /tmp/claude-0/s/095437815672/scratchpad/c1a/stage && python3 -I -c "
+import json
+d=json.load(open('license_evidence_register.json'))
+for r in d['records']:
+  if r['path'] in ('icons/icon-192.png','models/cars/lexuslc500.glb','libs/draco/draco_wasm_wrapper.js','models/Soldier.glb'): print(json.dumps(r))
+"; grep -n "UR-C1A" ../src/build.py | head
+### #5 idx=1712 lines=9
+cd /tmp/claude-0/s/095437815672/scratchpad/c1a/stage && python3 -I -c "
+import json,collections
+d=json.load(open('license_evidence_register.json'))
+c=collections.Counter()
+for r in d['records']:
+  if r['source_group_id'] in('G-PROJECT','G-KENNEY'): print(r['path'],r['historical_status'],r['license_expression'],r['identity_binding']['method'])
+  c[(r['source_group_id'],r['historical_status'],r['documentary_status'],r['license_expression'])]+=1
+for k,v in sorted(c.items()): print(k,v)
+"
+### #6 idx=1717 lines=2
+cd /tmp/claude-0/s/095437815672/scratchpad/c1a && sed -i 's/`manifest.json`, `manifest.webmanifest`/`manifest.webmanifest`, `manifest.zh-TW.webmanifest`/' stage/license_audit_summary.md && grep -n webmanifest stage/license_audit_summary.md && python3 -I -c "
+import json;d=json.load(open('stage/source_document_ledger.json'));print(len(d['documents']),[x['id'] for x in d['documents']][-10:])" && ls out/cmd | wc -l && sed -n 1,60p /tmp/claude-0/s/095437815672/scratchpad/c1clone/specs/we04/c1/freeze/regression_runner.sh
+### #7 idx=1734 lines=8
+cd /tmp/claude-0/s/095437815672/scratchpad/c1clone/specs/we04/c1/freeze/c1a && ls && python3 -I -c "
+import json,glob
+for f in glob.glob('*.json'):
+  d=json.load(open(f))
+  s=json.dumps(d)
+  if 'MANIFEST' in s: 
+    i=s.find('C1A_MANIFEST_V1'); print(f, s[max(0,i-200):i+1800])
+" | head -40; grep -n "manifest\|SELF_" /tmp/claude-0/s/095437815672/scratchpad/c1a/src/check.py | head -30
+### #8 idx=1743 lines=2
+cd /tmp/claude-0/s/095437815672/scratchpad/c1clone/specs/we04/c1/freeze/c1a && python3 -I -c "
+import json;d=json.load(open('c1a_schemas.json'));print(list(d));print(d['dispatch']);print(json.dumps(d['schemas']['C1A_MANIFEST_V1']))"; sed -n 105,118p /tmp/claude-0/s/095437815672/scratchpad/c1a/src/check.py
+### #9 idx=1756 lines=7
+cd /tmp/claude-0/s/095437815672/scratchpad/c1a && python3 - <<'EOF'
+p='src/pack.py'
+s=open(p).read()
+s=s.replace('"members", len(members(d)))','"members", len(members(d)),\n          "unpacked", sum(os.path.getsize(os.path.join(d, m)) for m in members(d)))')
+open(p,'w').write(s)
+EOF
+python3 -I /tmp/claude-0/s/095437815672/scratchpad/c1clone/specs/we04/c1/freeze/line_count.py src/pack.py; tail -3 /tmp/claude-0/-home-user-Martin-Hsu/1ed34e65-9f45-5353-8891-af75dbf054b4/tasks/bcirbx28d.output
+### #10 idx=1771 lines=14
+cd /root/.claude/projects/-home-user-Martin-Hsu/ && python3 -I - <<'EOF'
+import json,re
+L=[json.loads(l) for l in open('1ed34e65-9f45-5353-8891-af75dbf054b4.jsonl')]
+hits=[]
+for i,e in enumerate(L):
+    m=e.get('message',{})
+    c=m.get('content') if isinstance(m,dict) else None
+    if isinstance(c,list):
+        for x in c:
+            t=x.get('text') or x.get('thinking') or ''
+            if x.get('type') in('text','thinking') and re.search(r'(replaced|ledger).{0,80}(lines|行)',t):
+                hits.append((i,x['type'],t[:1500]))
+for h in hits[-6:]: print(h,'\n----')
+EOF
+### #11 idx=1777 lines=12
+cd /root/.claude/projects/-home-user-Martin-Hsu/ && python3 -I - <<'EOF'
+import json,re
+L=[json.loads(l) for l in open('1ed34e65-9f45-5353-8891-af75dbf054b4.jsonl')]
+for i,e in enumerate(L):
+    m=e.get('message',{})
+    c=m.get('content') if isinstance(m,dict) else None
+    if isinstance(c,list):
+        for x in c:
+            t=x.get('text') or ''
+            if x.get('type')=='text' and ('90%' in t or '360' in t) and ('行' in t):
+                print(i, t[:3500]); print('=====')
+EOF
+### #12 idx=1797 lines=1
+cd /tmp/claude-0/s/095437815672/scratchpad/c1a && sed -i 's#a2/stage2/unresolved_register.json#a2/stage3/unresolved_register.json#' stage/evidence/files_read.txt && ls /tmp/claude-0/s/095437815672/scratchpad/c1clone/specs/we04/c1/freeze/c1a/fixtures; grep -c . stage/evidence/files_read.txt; grep '^\[cl\]' /tmp/claude-0/-home-user-Martin-Hsu/1ed34e65-9f45-5353-8891-af75dbf054b4/tasks/bcirbx28d.output | tail -2
+### #13 idx=1816 lines=1
+cd /tmp/claude-0/s/095437815672/scratchpad/c1a && python3 -I src/cl.py C075 -- python3 -I /tmp/claude-0/s/095437815672/scratchpad/c1clone/specs/we04/c1/freeze/line_count.py src/cl.py src/step0.py src/step0b.py src/fxdiff.py src/check.py src/build.py src/pack.py | python3 -I -c "import sys,json;t=sys.stdin.read();print(t[t.rfind('[cl]'):]);j=json.loads(t[:t.rfind('[cl]')]);[print(f['file'],f['lines'],f['over120'],f['semicolon_chains']) for f in j['files']];print(j['total'])"; sha256sum src/*.py src/adjudication.json
+### #14 idx=1833 lines=14
+cd /root/.claude/projects/-home-user-Martin-Hsu/ && python3 -I - <<'EOF'
+import json
+L=[json.loads(l) for l in open('1ed34e65-9f45-5353-8891-af75dbf054b4.jsonl')]
+for e in L:
+    m=e.get('message',{})
+    c=m.get('content') if isinstance(m,dict) else None
+    if isinstance(c,list):
+        for x in c:
+            if x.get('type')=='tool_use' and x['name'] in('Write','Edit'):
+                p=x['input'].get('file_path','')
+                if '/c1a/src/' in p:
+                    i=x['input']
+                    print(x['name'],p.split('/')[-1], len(i.get('content','').splitlines()) if 'content' in i else (len(i['old_string'].splitlines()),len(i['new_string'].splitlines())))
+EOF
+### #15 idx=1837 lines=18
+cd /root/.claude/projects/-home-user-Martin-Hsu/ && python3 -I - <<'EOF'
+import json,difflib,collections
+L=[json.loads(l) for l in open('1ed34e65-9f45-5353-8891-af75dbf054b4.jsonl')]
+rep=collections.Counter(); up=collections.Counter()
+for e in L:
+    m=e.get('message',{})
+    c=m.get('content') if isinstance(m,dict) else None
+    if isinstance(c,list):
+        for x in c:
+            if x.get('type')=='tool_use' and x['name']=='Edit' and '/c1a/src/' in x['input'].get('file_path','') and x['input']['file_path'].endswith('.py'):
+                f=x['input']['file_path'].split('/')[-1]
+                a=x['input']['old_string'].splitlines(); b=x['input']['new_string'].splitlines()
+                sm=difflib.SequenceMatcher(None,a,b)
+                rep[f]+=sum(i2-i1 for t,i1,i2,j1,j2 in sm.get_opcodes() if t in('replace','delete'))
+                up[f]+=len(a)
+print('changed-old-lines',dic
+### #16 idx=1843 lines=12
+cd /root/.claude/projects/-home-user-Martin-Hsu/ && python3 -I - <<'EOF'
+import json,re
+L=[json.loads(l) for l in open('1ed34e65-9f45-5353-8891-af75dbf054b4.jsonl')]
+for e in L:
+    m=e.get('message',{})
+    c=m.get('content') if isinstance(m,dict) else None
+    if isinstance(c,list):
+        for x in c:
+            if x.get('type')=='tool_use' and x['name']=='Bash':
+                s=x['input']['command']
+                if re.search(r"(sed -i|open\(p,'w'\)|>\s*src/|tee ).*",s) and 'src/' in s: print(s[:400],'\n---')
+EOF
+### #17 idx=1859 lines=5
+cd /tmp/claude-0/s/095437815672/scratchpad/c1a && grep '^\[cl\]' /tmp/claude-0/-home-user-Martin-Hsu/1ed34e65-9f45-5353-8891-af75dbf054b4/tasks/bcirbx28d.output; tail -1 /tmp/claude-0/-home-user-Martin-Hsu/1ed34e65-9f45-5353-8891-af75dbf054b4/tasks/bcirbx28d.output; python3 -I -c "
+import json
+for l in open('out/command_log.jsonl'):
+  r=json.loads(l)
+  if r['attempt_id']=='REG-POST' or r['seq']>=80: print(r['seq'],r['exit'],r['attempt_id'],' '.join(r['cmd'][-2:])[-60:])"; grep -h "medianRatio\|ratio" out/cmd/008[0-9].stdout | head -5; git -C ../c1clone status --porcelain | wc -l; git -C ../c1clone rev-parse HEAD
+### #18 idx=1887 lines=15
+cd /root/.claude/projects/-home-user-Martin-Hsu/ && python3 -I - <<'EOF' > /tmp/claude-0/s/095437815672/scratchpad/inline_enum.txt
+import json, re
+L = [json.loads(l) for l in open('1ed34e65-9f45-5353-8891-af75dbf054b4.jsonl')]
+start = next(i for i, e in enumerate(L) if 'C1a RELEASED' in json.dumps(e.get('message', {}))[:20000] and e.get('type') == 'user')
+n = 0
+for i, e in enumerate(L[start:], start):
+    for x in (e.get('message', {}).get('content') or []) if isinstance(e.get('message', {}).get('content'), list) else []:
+        if x.get('type') == 'tool_use' and x['name'] == 'Bash':
+            s = x['input']['command']
+            if re.search(r"python3( -I)? (-c|- <<)|sed -i|node -e", s):
+                n += 1
+                print('### #%d idx=%d lines=%d' % (n, i, len(s.splitlines())))
+                print(s[:900])
+EOF
+grep -c '^###' /tmp/claude-0/s/095437815672/scratchpad/inline

@@ -1,0 +1,821 @@
+{
+ "base_commit": "7d1681e20db4fed0fd726ff860f136b19ef38814",
+ "documents": [
+  {
+   "applies_to": {
+    "product": "google/draco repository LICENSE",
+    "revisions": [
+     "master"
+    ]
+   },
+   "bytes": 13898,
+   "file": "draco_LICENSE.txt",
+   "gemini_crosscheck": "MATCH",
+   "group": "DRACO",
+   "http_status": "200",
+   "id": "doc01",
+   "in_pack": true,
+   "note": "Apache-2.0 main text plus separate notices for docs/assets files; retrieved at master, not at the build revision",
+   "retrieval_roles": [
+    "claude-review",
+    "gemini"
+   ],
+   "retrieved_utc": "2026-12-07T14:40:40Z",
+   "scope": "LICENSE_TEXT",
+   "sha256": "d3709b0fb4b8a94bbb1d02b8a2e484f258b0d9c5c5a01f940391f3fe662cd1a4",
+   "url": "https://raw.githubusercontent.com/google/draco/master/LICENSE"
+  },
+  {
+   "applies_to": {
+    "product": "three.js examples/jsm/libs/draco",
+    "revisions": [
+     "r160"
+    ]
+   },
+   "bytes": 1501,
+   "file": "three_r160_draco_README.md",
+   "gemini_crosscheck": "MATCH",
+   "group": "DRACO",
+   "http_status": "200",
+   "id": "doc02",
+   "in_pack": true,
+   "note": "r160 README: three decoder files, default builds track Draco master; License: Apache License 2.0 (link)",
+   "retrieval_roles": [
+    "claude-review",
+    "gemini"
+   ],
+   "retrieved_utc": "2026-12-07T14:40:40Z",
+   "scope": "CODE_REPO",
+   "sha256": "8b0bff6aa9c9115318d4c91206d379d4421c0d112526df6e6da9ab4c480e4645",
+   "url": "https://raw.githubusercontent.com/mrdoob/three.js/r160/examples/jsm/libs/draco/README.md"
+  },
+  {
+   "applies_to": {
+    "product": "google/draco project page",
+    "revisions": []
+   },
+   "bytes": 8406,
+   "file": "draco_project_page.html",
+   "gemini_crosscheck": "MATCH",
+   "group": "DRACO",
+   "http_status": "200",
+   "id": "doc03",
+   "in_pack": true,
+   "note": "project page; no per-file license statement used",
+   "retrieval_roles": [
+    "claude-review",
+    "gemini"
+   ],
+   "retrieved_utc": "2026-12-07T14:40:40Z",
+   "scope": "OTHER",
+   "sha256": "3e76c00985a6543768e50648a3f22a51891c724963f742d15b5d71d6cc83dc56",
+   "url": "https://google.github.io/draco/"
+  },
+  {
+   "applies_to": {
+    "product": "three.js repository LICENSE",
+    "revisions": [
+     "r160"
+    ]
+   },
+   "bytes": 1081,
+   "file": "three_r160_LICENSE.txt",
+   "gemini_crosscheck": "MATCH",
+   "group": "THREEJS",
+   "http_status": "200",
+   "id": "doc04",
+   "in_pack": true,
+   "note": "MIT, Copyright 2010-2023 three.js authors",
+   "retrieval_roles": [
+    "claude-review",
+    "gemini"
+   ],
+   "retrieved_utc": "2026-12-07T14:40:40Z",
+   "scope": "CODE_REPO",
+   "sha256": "852e0e8699169bf9f6fdc6bda3e682d078dcbc738b5d33e74df594721bff271d",
+   "url": "https://raw.githubusercontent.com/mrdoob/three.js/r160/LICENSE"
+  },
+  {
+   "applies_to": {
+    "product": "three.js example webgl_animation_skinning_blending",
+    "revisions": [
+     "r160"
+    ]
+   },
+   "bytes": 12401,
+   "file": "ex_soldier_blending.html",
+   "gemini_crosscheck": "MATCH",
+   "group": "THREEJS",
+   "http_status": "200",
+   "id": "doc05",
+   "in_pack": true,
+   "note": "credits Soldier model to mixamo.com; no license name",
+   "retrieval_roles": [
+    "claude-review",
+    "gemini"
+   ],
+   "retrieved_utc": "2026-12-07T14:40:40Z",
+   "scope": "CODE_REPO",
+   "sha256": "04b1a4e11d64faabc24964c356eb2a96c962e3d997de394244f507e9a2a3bb32",
+   "url": "https://raw.githubusercontent.com/mrdoob/three.js/r160/examples/webgl_animation_skinning_blending.html"
+  },
+  {
+   "applies_to": {
+    "product": "three.js example webgl_animation_skinning_additive_blending",
+    "revisions": [
+     "r160"
+    ]
+   },
+   "bytes": 10020,
+   "file": "ex_xbot_additive.html",
+   "gemini_crosscheck": "MATCH",
+   "group": "THREEJS",
+   "http_status": "200",
+   "id": "doc06",
+   "in_pack": true,
+   "note": "credits Xbot model to mixamo.com; no license name",
+   "retrieval_roles": [
+    "claude-review",
+    "gemini"
+   ],
+   "retrieved_utc": "2026-12-07T14:40:40Z",
+   "scope": "CODE_REPO",
+   "sha256": "6cc89d412381d091e554ce9177162241f1eae9c3284c7c3cf617f07e5e6636b6",
+   "url": "https://raw.githubusercontent.com/mrdoob/three.js/r160/examples/webgl_animation_skinning_additive_blending.html"
+  },
+  {
+   "applies_to": {
+    "product": "three.js example webgpu_skinning",
+    "revisions": [
+     "r160"
+    ]
+   },
+   "bytes": 2834,
+   "file": "ex_michelle_webgpu_skinning.html",
+   "gemini_crosscheck": "MATCH",
+   "group": "THREEJS",
+   "http_status": "200",
+   "id": "doc07",
+   "in_pack": true,
+   "note": "uses Michelle.glb; no credit or license text found",
+   "retrieval_roles": [
+    "claude-review",
+    "gemini"
+   ],
+   "retrieved_utc": "2026-12-07T14:40:41Z",
+   "scope": "CODE_REPO",
+   "sha256": "2b0eacfea2a8d09133becb587f1a0288ccd7123b2bd016e36810c2ff917207b1",
+   "url": "https://raw.githubusercontent.com/mrdoob/three.js/r160/examples/webgpu_skinning.html"
+  },
+  {
+   "applies_to": {
+    "product": "three.js example webgl_materials_car",
+    "revisions": [
+     "r160"
+    ]
+   },
+   "bytes": 6249,
+   "file": "ex_ferrari_materials_car.html",
+   "gemini_crosscheck": "MATCH",
+   "group": "THREEJS",
+   "http_status": "200",
+   "id": "doc08",
+   "in_pack": true,
+   "note": "credits ferrari model to vicent091036 (Sketchfab 57bf6cc5...); no license name",
+   "retrieval_roles": [
+    "claude-review",
+    "gemini"
+   ],
+   "retrieved_utc": "2026-12-07T14:40:41Z",
+   "scope": "CODE_REPO",
+   "sha256": "5219f621056c7381f13f19b2b0bc10acb31bc371f8eb1f8375173747844cb655",
+   "url": "https://raw.githubusercontent.com/mrdoob/three.js/r160/examples/webgl_materials_car.html"
+  },
+  {
+   "applies_to": {
+    "product": "three.js example webgl_shaders_ocean",
+    "revisions": [
+     "r160"
+    ]
+   },
+   "bytes": 5252,
+   "file": "ex_waternormals_ocean.html",
+   "gemini_crosscheck": "MATCH",
+   "group": "THREEJS",
+   "http_status": "200",
+   "id": "doc09",
+   "in_pack": true,
+   "note": "uses waternormals.jpg; no credit or license text found",
+   "retrieval_roles": [
+    "claude-review",
+    "gemini"
+   ],
+   "retrieved_utc": "2026-12-07T14:40:41Z",
+   "scope": "CODE_REPO",
+   "sha256": "91673adc711630d5bb130bb8a11f9e4a298138b660378f2e89d93977a775a641",
+   "url": "https://raw.githubusercontent.com/mrdoob/three.js/r160/examples/webgl_shaders_ocean.html"
+  },
+  {
+   "applies_to": {
+    "product": "Adobe Mixamo FAQ",
+    "revisions": []
+   },
+   "bytes": 131388,
+   "file": "mixamo_faq.html",
+   "gemini_crosscheck": "MATCH",
+   "group": "THREEJS",
+   "http_status": "200",
+   "id": "doc10",
+   "in_pack": true,
+   "note": "royalty free use of characters and animations in personal, commercial and non-profit projects (illustration, 3D print, films, video games); redistribution of the files themselves not addressed",
+   "retrieval_roles": [
+    "claude-review",
+    "gemini"
+   ],
+   "retrieved_utc": "2026-12-07T14:40:41Z",
+   "scope": "FAQ_OR_POLICY",
+   "sha256": "ff93fadda9bff9f448c9d13cd7c5bc03efaffc173c4221c79a4bc0b01df8f6fa",
+   "url": "https://helpx.adobe.com/creative-cloud/faq/mixamo-faq.html"
+  },
+  {
+   "applies_to": {
+    "product": "Mixamo home page",
+    "revisions": []
+   },
+   "bytes": 36699,
+   "file": "mixamo_home.html",
+   "gemini_crosscheck": "MATCH",
+   "group": "THREEJS",
+   "http_status": "200",
+   "id": "doc11",
+   "in_pack": true,
+   "note": "corroboration of the Mixamo service only",
+   "retrieval_roles": [
+    "claude-review",
+    "gemini"
+   ],
+   "retrieved_utc": "2026-12-07T14:40:42Z",
+   "scope": "OTHER",
+   "sha256": "9daa5a50c3ec9aa249950a9f96c2a7034dbbffa961eba1cd6c21cfefcf4239de",
+   "url": "https://www.mixamo.com/"
+  },
+  {
+   "applies_to": {
+    "product": "Sketchfab ferrari-458-italia listing",
+    "revisions": []
+   },
+   "bytes": 0,
+   "file": "sketchfab_ferrari458.html",
+   "gemini_crosscheck": "DIFFER",
+   "group": "THREEJS",
+   "http_status": "202",
+   "id": "doc12",
+   "in_pack": true,
+   "note": "0 B capture (HTTP 202, WAF challenge); no content; dynamic, Gemini DIFFER",
+   "retrieval_roles": [
+    "claude-review",
+    "gemini"
+   ],
+   "retrieved_utc": "2026-12-07T14:40:42Z",
+   "scope": "LISTING_METADATA",
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "url": "https://sketchfab.com/3d-models/ferrari-458-italia-57bf6cc56931426e87494f554df1dab6"
+  },
+  {
+   "applies_to": {
+    "product": "Sketchfab licenses page",
+    "revisions": []
+   },
+   "bytes": 91517,
+   "file": "sketchfab_licenses.html",
+   "gemini_crosscheck": "DIFFER",
+   "group": "CARS",
+   "http_status": "200",
+   "id": "doc13",
+   "in_pack": true,
+   "note": "dynamic page, Gemini DIFFER (WAF); single-role evidence",
+   "retrieval_roles": [
+    "claude-review",
+    "gemini"
+   ],
+   "retrieved_utc": "2026-12-07T14:40:42Z",
+   "scope": "PLATFORM_TERMS",
+   "sha256": "e090ed9e9adf55051e90dd4f108f593295cc197148076aa0c74488be06b88d86",
+   "url": "https://sketchfab.com/licenses"
+  },
+  {
+   "applies_to": {
+    "product": "CC BY 4.0 legal code",
+    "revisions": [
+     "4.0"
+    ]
+   },
+   "bytes": 49500,
+   "file": "cc_by_4_legalcode.html",
+   "gemini_crosscheck": "MATCH",
+   "group": "CARS",
+   "http_status": "200",
+   "id": "doc14",
+   "in_pack": true,
+   "note": "BY 4.0 text only; BY-SA and BY-NC-SA legal code not in pack",
+   "retrieval_roles": [
+    "claude-review",
+    "gemini"
+   ],
+   "retrieved_utc": "2026-12-07T14:40:44Z",
+   "scope": "LICENSE_TEXT",
+   "sha256": "af85d252aa55c8ccc33d2a89f2e16b766a1868e634f1d0ba1d401ab69320eca2",
+   "url": "https://creativecommons.org/licenses/by/4.0/legalcode"
+  },
+  {
+   "applies_to": {
+    "product": "Poly Haven license page",
+    "revisions": []
+   },
+   "bytes": 65661,
+   "file": "polyhaven_license.html",
+   "gemini_crosscheck": "MATCH",
+   "group": "POLYHAVEN",
+   "http_status": "200",
+   "id": "doc15",
+   "in_pack": true,
+   "note": "states all assets CC0; Terms of Service exclude the CC0 assets from site IP",
+   "retrieval_roles": [
+    "claude-review",
+    "gemini"
+   ],
+   "retrieved_utc": "2026-12-07T14:40:44Z",
+   "scope": "PLATFORM_TERMS",
+   "sha256": "d41a58a5e6cf041cf7a1a770054d7885073a3ebba07e8216aa289c4c4db71c2b",
+   "url": "https://polyhaven.com/license"
+  },
+  {
+   "applies_to": {
+    "product": "Poly Haven barrel_03 listing",
+    "revisions": []
+   },
+   "bytes": 145611,
+   "file": "polyhaven_barrel_03.html",
+   "gemini_crosscheck": "MATCH",
+   "group": "POLYHAVEN",
+   "http_status": "200",
+   "id": "doc16",
+   "in_pack": true,
+   "note": "Barrel 03, CC0 1.0, creator Serhii Khromov, published 2021-09-22",
+   "retrieval_roles": [
+    "claude-review",
+    "gemini"
+   ],
+   "retrieved_utc": "2026-12-07T14:40:44Z",
+   "scope": "ASSET_SPECIFIC",
+   "sha256": "4cb9af177feaefa5c94e765102618083fddd3853009ded5294ee5bef29509ab4",
+   "url": "https://polyhaven.com/a/barrel_03"
+  },
+  {
+   "applies_to": {
+    "product": "CC0 1.0 legal code",
+    "revisions": [
+     "1.0"
+    ]
+   },
+   "bytes": 32981,
+   "file": "cc0_legalcode.html",
+   "gemini_crosscheck": "MATCH",
+   "group": "POLYHAVEN",
+   "http_status": "200",
+   "id": "doc17",
+   "in_pack": true,
+   "note": "CC0 1.0 text",
+   "retrieval_roles": [
+    "claude-review",
+    "gemini"
+   ],
+   "retrieved_utc": "2026-12-07T14:40:44Z",
+   "scope": "LICENSE_TEXT",
+   "sha256": "ead3ed533e9a2e2a9db04dac3ce360d769996092ebe533232026f961fd9fdf55",
+   "url": "https://creativecommons.org/publicdomain/zero/1.0/legalcode"
+  },
+  {
+   "applies_to": {
+    "product": "Fontsource orbitron LICENSE",
+    "revisions": [
+     "main"
+    ]
+   },
+   "bytes": 4388,
+   "file": "orbitron_LICENSE.txt",
+   "gemini_crosscheck": "MATCH",
+   "group": "FONTS",
+   "http_status": "200",
+   "id": "doc18",
+   "in_pack": true,
+   "note": "OFL 1.1, Copyright 2018 The Orbitron Project Authors",
+   "retrieval_roles": [
+    "claude-review",
+    "gemini"
+   ],
+   "retrieved_utc": "2026-12-07T14:40:44Z",
+   "scope": "LICENSE_TEXT",
+   "sha256": "075b0137b7a19be521031442001478342ebafc1923f01092b8dc51afc4341041",
+   "url": "https://raw.githubusercontent.com/fontsource/font-files/main/fonts/google/orbitron/LICENSE"
+  },
+  {
+   "applies_to": {
+    "product": "Fontsource rajdhani LICENSE",
+    "revisions": [
+     "main"
+    ]
+   },
+   "bytes": 4727,
+   "file": "rajdhani_LICENSE.txt",
+   "gemini_crosscheck": "MATCH",
+   "group": "FONTS",
+   "http_status": "200",
+   "id": "doc19",
+   "in_pack": true,
+   "note": "OFL 1.1, Copyright (c) 2014 Indian Type Foundry",
+   "retrieval_roles": [
+    "claude-review",
+    "gemini"
+   ],
+   "retrieved_utc": "2026-12-07T14:40:45Z",
+   "scope": "LICENSE_TEXT",
+   "sha256": "078e327eb00525214cdce9780cfdf156141f137f1a095bec9798f470703d7d2d",
+   "url": "https://raw.githubusercontent.com/fontsource/font-files/main/fonts/google/rajdhani/LICENSE"
+  },
+  {
+   "applies_to": {
+    "product": "pmndrs/cannon-es LICENSE",
+    "revisions": [
+     "master"
+    ]
+   },
+   "bytes": 1125,
+   "file": "cannon_es_LICENSE.txt",
+   "gemini_crosscheck": "MATCH",
+   "group": "CANNON",
+   "http_status": "200",
+   "id": "doc20",
+   "in_pack": true,
+   "note": "MIT, Copyright (c) 2015 cannon.js Authors",
+   "retrieval_roles": [
+    "claude-review",
+    "gemini"
+   ],
+   "retrieved_utc": "2026-12-07T14:40:45Z",
+   "scope": "CODE_REPO",
+   "sha256": "4714d0272f50cb21fe46fe29333c7c600d3c85b5ebd2a80f4db07e8cfccbf5b2",
+   "url": "https://raw.githubusercontent.com/pmndrs/cannon-es/master/LICENSE"
+  },
+  {
+   "applies_to": {
+    "product": "pmndrs/cannon-es package.json",
+    "revisions": [
+     "master"
+    ]
+   },
+   "bytes": 2031,
+   "file": "cannon_es_package.json",
+   "gemini_crosscheck": "MATCH",
+   "group": "CANNON",
+   "http_status": "200",
+   "id": "doc21",
+   "in_pack": true,
+   "note": "version 0.20.0, license MIT at master on retrieval date",
+   "retrieval_roles": [
+    "claude-review",
+    "gemini"
+   ],
+   "retrieved_utc": "2026-12-07T14:40:45Z",
+   "scope": "CODE_REPO",
+   "sha256": "82a4915fedad350872f2b5cf8a84ea326c73f4eeea841d941fe267f41ac7e453",
+   "url": "https://raw.githubusercontent.com/pmndrs/cannon-es/master/package.json"
+  },
+  {
+   "applies_to": {
+    "product": "zeux/meshoptimizer LICENSE",
+    "revisions": [
+     "master"
+    ]
+   },
+   "bytes": 1079,
+   "file": "meshoptimizer_LICENSE.md",
+   "gemini_crosscheck": "MATCH",
+   "group": "MESHOPT",
+   "http_status": "200",
+   "id": "doc22",
+   "in_pack": true,
+   "note": "MIT, Copyright (c) 2016-2026 Arseny Kapoulkine",
+   "retrieval_roles": [
+    "claude-review",
+    "gemini"
+   ],
+   "retrieved_utc": "2026-12-07T14:40:45Z",
+   "scope": "CODE_REPO",
+   "sha256": "f03037ca7bad1e3eb7f4a63fa6084a8baabd5ba30d3c239a9a7f35705d873e26",
+   "url": "https://raw.githubusercontent.com/zeux/meshoptimizer/master/LICENSE.md"
+  },
+  {
+   "applies_to": {
+    "product": "OpenGameArt car-kit listing",
+    "revisions": []
+   },
+   "bytes": 29653,
+   "file": "opengameart_car_kit.html",
+   "gemini_crosscheck": "DIFFER",
+   "group": "KENNEY",
+   "http_status": "200",
+   "id": "doc23",
+   "in_pack": true,
+   "note": "shows CC0, uploader Kenney collection; corroboration only (kenney.nl unreachable); dynamic, Gemini DIFFER",
+   "retrieval_roles": [
+    "claude-review",
+    "gemini"
+   ],
+   "retrieved_utc": "2026-12-07T14:40:45Z",
+   "scope": "LISTING_METADATA",
+   "sha256": "9c7d8338bcb4240a8b784279aba264bb1fa7b8eaa7940c154dbe7592feabeb1e",
+   "url": "https://opengameart.org/content/car-kit"
+  },
+  {
+   "applies_to": {
+    "product": "Sketchfab API model 57bf6cc5 (ferrari)",
+    "revisions": []
+   },
+   "bytes": 23,
+   "file": "sketchfab_ferrari458_api.json",
+   "gemini_crosscheck": "MATCH",
+   "group": "THREEJS",
+   "http_status": "404",
+   "id": "doc24",
+   "in_pack": true,
+   "note": "HTTP 404, 23 B; listing does not resolve",
+   "retrieval_roles": [
+    "claude-review",
+    "gemini"
+   ],
+   "retrieved_utc": "2026-12-07T14:42:06Z",
+   "scope": "LISTING_METADATA",
+   "sha256": "cacf8a32e69eabea7d57711f4ccbeed4d284e1bbd0789137936d388da707b9de",
+   "url": "https://api.sketchfab.com/v3/models/57bf6cc56931426e87494f554df1dab6"
+  },
+  {
+   "applies_to": {
+    "product": "Sketchfab API (FREE) Porsche 911 Carrera 4S",
+    "revisions": []
+   },
+   "bytes": 5654,
+   "file": "sketchfab_api_porsche911.json",
+   "gemini_crosscheck": "MATCH",
+   "group": "CARS",
+   "http_status": "200",
+   "id": "doc25",
+   "in_pack": true,
+   "note": "lionsharp (Lionsharp Studios), CC BY-SA 4.0, published 2013-08-02",
+   "retrieval_roles": [
+    "claude-review",
+    "gemini"
+   ],
+   "retrieved_utc": "2026-12-07T14:56:58Z",
+   "scope": "LISTING_METADATA",
+   "sha256": "f2adc571e7e2f32c3426214dee055d67d1468ada3931b0dbaff07a492e4822a4",
+   "url": "https://api.sketchfab.com/v3/models/d01b254483794de3819786d93e0e1ebf"
+  },
+  {
+   "applies_to": {
+    "product": "Sketchfab API 2021 Lexus LC 500 Convertible",
+    "revisions": []
+   },
+   "bytes": 5908,
+   "file": "sketchfab_api_lexuslc500conv.json",
+   "gemini_crosscheck": "MATCH",
+   "group": "CARS",
+   "http_status": "200",
+   "id": "doc26",
+   "in_pack": true,
+   "note": "ddiaz-design, CC BY-NC-SA 4.0, published 2026-11-07, description: Based on a CSR2 3d model",
+   "retrieval_roles": [
+    "claude-review",
+    "gemini"
+   ],
+   "retrieved_utc": "2026-12-07T14:57:06Z",
+   "scope": "LISTING_METADATA",
+   "sha256": "0ea2bce89f49ea8b571080856472c9855f87da1a324e0c4a23d001f593113de7",
+   "url": "https://api.sketchfab.com/v3/models/dee3a7dae3b347d581dc8b3a1ff7cbfa"
+  },
+  {
+   "applies_to": {
+    "product": "Sketchfab API 2013 Ford Shelby GT500 - Patrol",
+    "revisions": []
+   },
+   "bytes": 6176,
+   "file": "sketchfab_api_fordgt500patrol.json",
+   "gemini_crosscheck": "MATCH",
+   "group": "CARS",
+   "http_status": "200",
+   "id": "doc27",
+   "in_pack": true,
+   "note": "ddiaz-design, CC BY-NC-SA 4.0, published 2026-10-11, description: Based on a Need For Speed Rivals 3d model",
+   "retrieval_roles": [
+    "claude-review",
+    "gemini"
+   ],
+   "retrieved_utc": "2026-12-07T14:57:06Z",
+   "scope": "LISTING_METADATA",
+   "sha256": "4185addb9c51817b298e211dc7ba7795a0ee6e05c79932fa5e746146253f7016",
+   "url": "https://api.sketchfab.com/v3/models/6cef8f01bd924bac8e28903c8d5e7596"
+  },
+  {
+   "applies_to": {
+    "product": "repo-history",
+    "revisions": []
+   },
+   "bytes": 914,
+   "file": "gh/GH-001.txt",
+   "gemini_crosscheck": "NOT_RETRIEVED",
+   "group": "REPO_HISTORY",
+   "http_status": "N/A",
+   "id": "GH-001",
+   "in_pack": false,
+   "note": "local git history of the BASE clone (no network); author names only, no e-mail",
+   "retrieval_roles": [
+    "claude-impl"
+   ],
+   "retrieved_utc": "2026-12-07T23:13:18Z",
+   "scope": "OTHER",
+   "sha256": "ad738776e17055193ee15761782f5b1ca7de77936068ae5f660e2ce85488de22",
+   "url": "git:7d1681e20db4fed0fd726ff860f136b19ef38814:log:css/app.css"
+  },
+  {
+   "applies_to": {
+    "product": "repo-history",
+    "revisions": []
+   },
+   "bytes": 125,
+   "file": "gh/GH-002.txt",
+   "gemini_crosscheck": "NOT_RETRIEVED",
+   "group": "REPO_HISTORY",
+   "http_status": "N/A",
+   "id": "GH-002",
+   "in_pack": false,
+   "note": "local git history of the BASE clone (no network); author names only, no e-mail",
+   "retrieval_roles": [
+    "claude-impl"
+   ],
+   "retrieved_utc": "2026-12-07T23:13:20Z",
+   "scope": "OTHER",
+   "sha256": "52b2563f8f344965bc6cd2912390b7e9b495a435f280671dcf84f78bd9949aec",
+   "url": "git:7d1681e20db4fed0fd726ff860f136b19ef38814:log:icons/apple-touch-icon.png"
+  },
+  {
+   "applies_to": {
+    "product": "repo-history",
+    "revisions": []
+   },
+   "bytes": 125,
+   "file": "gh/GH-003.txt",
+   "gemini_crosscheck": "NOT_RETRIEVED",
+   "group": "REPO_HISTORY",
+   "http_status": "N/A",
+   "id": "GH-003",
+   "in_pack": false,
+   "note": "local git history of the BASE clone (no network); author names only, no e-mail",
+   "retrieval_roles": [
+    "claude-impl"
+   ],
+   "retrieved_utc": "2026-12-07T23:13:20Z",
+   "scope": "OTHER",
+   "sha256": "52b2563f8f344965bc6cd2912390b7e9b495a435f280671dcf84f78bd9949aec",
+   "url": "git:7d1681e20db4fed0fd726ff860f136b19ef38814:log:icons/icon-192.png"
+  },
+  {
+   "applies_to": {
+    "product": "repo-history",
+    "revisions": []
+   },
+   "bytes": 125,
+   "file": "gh/GH-004.txt",
+   "gemini_crosscheck": "NOT_RETRIEVED",
+   "group": "REPO_HISTORY",
+   "http_status": "N/A",
+   "id": "GH-004",
+   "in_pack": false,
+   "note": "local git history of the BASE clone (no network); author names only, no e-mail",
+   "retrieval_roles": [
+    "claude-impl"
+   ],
+   "retrieved_utc": "2026-12-07T23:13:21Z",
+   "scope": "OTHER",
+   "sha256": "52b2563f8f344965bc6cd2912390b7e9b495a435f280671dcf84f78bd9949aec",
+   "url": "git:7d1681e20db4fed0fd726ff860f136b19ef38814:log:icons/icon-512.png"
+  },
+  {
+   "applies_to": {
+    "product": "repo-history",
+    "revisions": []
+   },
+   "bytes": 125,
+   "file": "gh/GH-005.txt",
+   "gemini_crosscheck": "NOT_RETRIEVED",
+   "group": "REPO_HISTORY",
+   "http_status": "N/A",
+   "id": "GH-005",
+   "in_pack": false,
+   "note": "local git history of the BASE clone (no network); author names only, no e-mail",
+   "retrieval_roles": [
+    "claude-impl"
+   ],
+   "retrieved_utc": "2026-12-07T23:13:21Z",
+   "scope": "OTHER",
+   "sha256": "52b2563f8f344965bc6cd2912390b7e9b495a435f280671dcf84f78bd9949aec",
+   "url": "git:7d1681e20db4fed0fd726ff860f136b19ef38814:log:icons/icon-maskable-512.png"
+  },
+  {
+   "applies_to": {
+    "product": "repo-history",
+    "revisions": []
+   },
+   "bytes": 6697,
+   "file": "gh/GH-006.txt",
+   "gemini_crosscheck": "NOT_RETRIEVED",
+   "group": "REPO_HISTORY",
+   "http_status": "N/A",
+   "id": "GH-006",
+   "in_pack": false,
+   "note": "local git history of the BASE clone (no network); author names only, no e-mail",
+   "retrieval_roles": [
+    "claude-impl"
+   ],
+   "retrieved_utc": "2026-12-07T23:13:21Z",
+   "scope": "OTHER",
+   "sha256": "a75804a03de61bccc069fbc505b3415259d825b3f1c1db4d052e48a2d174e888",
+   "url": "git:7d1681e20db4fed0fd726ff860f136b19ef38814:log:index.html"
+  },
+  {
+   "applies_to": {
+    "product": "repo-history",
+    "revisions": []
+   },
+   "bytes": 274,
+   "file": "gh/GH-007.txt",
+   "gemini_crosscheck": "NOT_RETRIEVED",
+   "group": "REPO_HISTORY",
+   "http_status": "N/A",
+   "id": "GH-007",
+   "in_pack": false,
+   "note": "local git history of the BASE clone (no network); author names only, no e-mail",
+   "retrieval_roles": [
+    "claude-impl"
+   ],
+   "retrieved_utc": "2026-12-07T23:13:21Z",
+   "scope": "OTHER",
+   "sha256": "789aae6a719b26f512d478c943d22a7697c8e4ba5378edff17e3ce4eba18b48a",
+   "url": "git:7d1681e20db4fed0fd726ff860f136b19ef38814:log:manifest.webmanifest"
+  },
+  {
+   "applies_to": {
+    "product": "repo-history",
+    "revisions": []
+   },
+   "bytes": 274,
+   "file": "gh/GH-008.txt",
+   "gemini_crosscheck": "NOT_RETRIEVED",
+   "group": "REPO_HISTORY",
+   "http_status": "N/A",
+   "id": "GH-008",
+   "in_pack": false,
+   "note": "local git history of the BASE clone (no network); author names only, no e-mail",
+   "retrieval_roles": [
+    "claude-impl"
+   ],
+   "retrieved_utc": "2026-12-07T23:13:21Z",
+   "scope": "OTHER",
+   "sha256": "789aae6a719b26f512d478c943d22a7697c8e4ba5378edff17e3ce4eba18b48a",
+   "url": "git:7d1681e20db4fed0fd726ff860f136b19ef38814:log:manifest.zh-TW.webmanifest"
+  },
+  {
+   "applies_to": {
+    "product": "repo-history",
+    "revisions": []
+   },
+   "bytes": 7048,
+   "file": "gh/GH-009.txt",
+   "gemini_crosscheck": "NOT_RETRIEVED",
+   "group": "REPO_HISTORY",
+   "http_status": "N/A",
+   "id": "GH-009",
+   "in_pack": false,
+   "note": "local git history of the BASE clone (no network); author names only, no e-mail",
+   "retrieval_roles": [
+    "claude-impl"
+   ],
+   "retrieved_utc": "2026-12-07T23:13:31Z",
+   "scope": "OTHER",
+   "sha256": "8e2361f63fbcc69389d7cfbb8578c9ad2c7a582319abfc4d860b7280cba0cbb2",
+   "url": "git:7d1681e20db4fed0fd726ff860f136b19ef38814:show-stat:563967b12ca15efd3cf15445d4feb6d06e784361"
+  }
+ ],
+ "generated_utc": "2026-12-07T23:17:17Z",
+ "schema_id": "C1A_SDL_V1",
+ "semantic_hash": "245a91e358ddc6f1a26c8732ae05d02067d1e0cedfe134d14fa0b9df45b1d561"
+}

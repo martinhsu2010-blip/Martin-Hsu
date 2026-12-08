@@ -1,0 +1,3882 @@
+{
+ "base_commit": "7d1681e20db4fed0fd726ff860f136b19ef38814",
+ "generated_utc": "2026-12-07T23:17:17Z",
+ "records": [
+  {
+   "asset_kind": "style",
+   "asset_revision": null,
+   "conditions": {
+    "attribution_required": null,
+    "noncommercial": null,
+    "notice_required": null,
+    "other": [],
+    "sharealike": null
+   },
+   "documentary_status": "PARTIAL",
+   "evidence_refs": [
+    "GH-001",
+    "GH-009"
+   ],
+   "historical_license_locator": null,
+   "historical_status": "NOT_APPLICABLE",
+   "identity_binding": {
+    "method": "NONE",
+    "strength": "NONE",
+    "upstream_blob_sha1": null,
+    "upstream_ref": null
+   },
+   "license_expression": null,
+   "local_bytes": 25187,
+   "local_sha256": "7f955a07e904a34cf8a19cdf46f5bff4980ffc596b2232d91cbcb4d19d2e3df8",
+   "operational_status": "REVIEW_REQUIRED",
+   "path": "css/app.css",
+   "proposed_action": "NONE",
+   "rights_holder": null,
+   "source_group_id": "G-PROJECT",
+   "test_fixture": false,
+   "third_party_uncertainty": [
+    "git history shows who committed the file and later project edits, not copyright ownership; first added in bulk commit 563967b that also imported third-party assets (GH-009); no third-party marker (copyright/license/SPDX) found in the file content"
+   ],
+   "trademark_note": false,
+   "ur_id": null
+  },
+  {
+   "asset_kind": "font",
+   "asset_revision": null,
+   "conditions": {
+    "attribution_required": false,
+    "noncommercial": false,
+    "notice_required": true,
+    "other": [],
+    "sharealike": false
+   },
+   "documentary_status": "PARTIAL",
+   "evidence_refs": [
+    "doc18"
+   ],
+   "historical_license_locator": "CREDITS.txt",
+   "historical_status": "VERIFIED_DOCUMENTED",
+   "identity_binding": {
+    "method": "NAME_ONLY",
+    "strength": "CANDIDATE",
+    "upstream_blob_sha1": null,
+    "upstream_ref": null
+   },
+   "license_expression": "OFL-1.1",
+   "local_bytes": 6588,
+   "local_sha256": "585062e775d70397653192777533f65f3afb707320fcc2a4bc510470e03762e6",
+   "operational_status": "REVIEW_REQUIRED",
+   "path": "fonts/orbitron-latin-600-normal.woff2",
+   "proposed_action": "ADD_ATTRIBUTION",
+   "rights_holder": "The Orbitron Project Authors",
+   "source_group_id": "G-FONTS",
+   "test_fixture": false,
+   "third_party_uncertainty": [
+    "historical VERIFIED_DOCUMENTED rests on CREDITS.txt; exact-byte binding unavailable in documentary-only scope (recorded gap)"
+   ],
+   "trademark_note": false,
+   "ur_id": null
+  },
+  {
+   "asset_kind": "font",
+   "asset_revision": null,
+   "conditions": {
+    "attribution_required": false,
+    "noncommercial": false,
+    "notice_required": true,
+    "other": [],
+    "sharealike": false
+   },
+   "documentary_status": "PARTIAL",
+   "evidence_refs": [
+    "doc18"
+   ],
+   "historical_license_locator": "CREDITS.txt",
+   "historical_status": "VERIFIED_DOCUMENTED",
+   "identity_binding": {
+    "method": "NAME_ONLY",
+    "strength": "CANDIDATE",
+    "upstream_blob_sha1": null,
+    "upstream_ref": null
+   },
+   "license_expression": "OFL-1.1",
+   "local_bytes": 6740,
+   "local_sha256": "e2591ec1ac280053b8dc647b0a7d074578a2769a96ff454fb28e4c63257436cc",
+   "operational_status": "REVIEW_REQUIRED",
+   "path": "fonts/orbitron-latin-800-normal.woff2",
+   "proposed_action": "ADD_ATTRIBUTION",
+   "rights_holder": "The Orbitron Project Authors",
+   "source_group_id": "G-FONTS",
+   "test_fixture": false,
+   "third_party_uncertainty": [
+    "historical VERIFIED_DOCUMENTED rests on CREDITS.txt; exact-byte binding unavailable in documentary-only scope (recorded gap)"
+   ],
+   "trademark_note": false,
+   "ur_id": null
+  },
+  {
+   "asset_kind": "font",
+   "asset_revision": null,
+   "conditions": {
+    "attribution_required": false,
+    "noncommercial": false,
+    "notice_required": true,
+    "other": [],
+    "sharealike": false
+   },
+   "documentary_status": "PARTIAL",
+   "evidence_refs": [
+    "doc18"
+   ],
+   "historical_license_locator": "CREDITS.txt",
+   "historical_status": "VERIFIED_DOCUMENTED",
+   "identity_binding": {
+    "method": "NAME_ONLY",
+    "strength": "CANDIDATE",
+    "upstream_blob_sha1": null,
+    "upstream_ref": null
+   },
+   "license_expression": "OFL-1.1",
+   "local_bytes": 6400,
+   "local_sha256": "ce87e6a1b1955bbc7b1d2d1c30fb5b53af5e34edb5b93a33e28068054892ef74",
+   "operational_status": "REVIEW_REQUIRED",
+   "path": "fonts/orbitron-latin-900-normal.woff2",
+   "proposed_action": "ADD_ATTRIBUTION",
+   "rights_holder": "The Orbitron Project Authors",
+   "source_group_id": "G-FONTS",
+   "test_fixture": false,
+   "third_party_uncertainty": [
+    "historical VERIFIED_DOCUMENTED rests on CREDITS.txt; exact-byte binding unavailable in documentary-only scope (recorded gap)"
+   ],
+   "trademark_note": false,
+   "ur_id": null
+  },
+  {
+   "asset_kind": "font",
+   "asset_revision": null,
+   "conditions": {
+    "attribution_required": false,
+    "noncommercial": false,
+    "notice_required": true,
+    "other": [],
+    "sharealike": false
+   },
+   "documentary_status": "PARTIAL",
+   "evidence_refs": [
+    "doc19"
+   ],
+   "historical_license_locator": "CREDITS.txt",
+   "historical_status": "VERIFIED_DOCUMENTED",
+   "identity_binding": {
+    "method": "NAME_ONLY",
+    "strength": "CANDIDATE",
+    "upstream_blob_sha1": null,
+    "upstream_ref": null
+   },
+   "license_expression": "OFL-1.1",
+   "local_bytes": 15732,
+   "local_sha256": "433a7007e4747a02a790167a6efa2625855f013970ba49b9b739a5d3db8b2601",
+   "operational_status": "REVIEW_REQUIRED",
+   "path": "fonts/rajdhani-latin-600-normal.woff2",
+   "proposed_action": "ADD_ATTRIBUTION",
+   "rights_holder": "Indian Type Foundry",
+   "source_group_id": "G-FONTS",
+   "test_fixture": false,
+   "third_party_uncertainty": [
+    "historical VERIFIED_DOCUMENTED rests on CREDITS.txt; exact-byte binding unavailable in documentary-only scope (recorded gap)"
+   ],
+   "trademark_note": false,
+   "ur_id": null
+  },
+  {
+   "asset_kind": "font",
+   "asset_revision": null,
+   "conditions": {
+    "attribution_required": false,
+    "noncommercial": false,
+    "notice_required": true,
+    "other": [],
+    "sharealike": false
+   },
+   "documentary_status": "PARTIAL",
+   "evidence_refs": [
+    "doc19"
+   ],
+   "historical_license_locator": "CREDITS.txt",
+   "historical_status": "VERIFIED_DOCUMENTED",
+   "identity_binding": {
+    "method": "NAME_ONLY",
+    "strength": "CANDIDATE",
+    "upstream_blob_sha1": null,
+    "upstream_ref": null
+   },
+   "license_expression": "OFL-1.1",
+   "local_bytes": 15688,
+   "local_sha256": "5b7e4a6f97163c2636724d4de90304fc895653dcfe64c67a7a22f26331ca5c5f",
+   "operational_status": "REVIEW_REQUIRED",
+   "path": "fonts/rajdhani-latin-700-normal.woff2",
+   "proposed_action": "ADD_ATTRIBUTION",
+   "rights_holder": "Indian Type Foundry",
+   "source_group_id": "G-FONTS",
+   "test_fixture": false,
+   "third_party_uncertainty": [
+    "historical VERIFIED_DOCUMENTED rests on CREDITS.txt; exact-byte binding unavailable in documentary-only scope (recorded gap)"
+   ],
+   "trademark_note": false,
+   "ur_id": null
+  },
+  {
+   "asset_kind": "texture",
+   "asset_revision": null,
+   "conditions": {
+    "attribution_required": null,
+    "noncommercial": null,
+    "notice_required": null,
+    "other": [],
+    "sharealike": null
+   },
+   "documentary_status": "UNKNOWN",
+   "evidence_refs": [
+    "GH-002",
+    "GH-009"
+   ],
+   "historical_license_locator": null,
+   "historical_status": "NOT_APPLICABLE",
+   "identity_binding": {
+    "method": "NONE",
+    "strength": "NONE",
+    "upstream_blob_sha1": null,
+    "upstream_ref": null
+   },
+   "license_expression": null,
+   "local_bytes": 2922,
+   "local_sha256": "22161ffc3d7ab302c111040b7799a4cbca1101781d2d7f2388c20de00ab0ecea",
+   "operational_status": "BLOCKED",
+   "path": "icons/apple-touch-icon.png",
+   "proposed_action": "INVESTIGATE",
+   "rights_holder": null,
+   "source_group_id": "G-PROJECT",
+   "test_fixture": false,
+   "third_party_uncertainty": [
+    "only history: added once in bulk commit 563967b, which also imported third-party assets (GH-009), never modified; binary PNG with no text metadata; no authorship basis beyond inclusion in that commit"
+   ],
+   "trademark_note": false,
+   "ur_id": "UR-C1A-001"
+  },
+  {
+   "asset_kind": "texture",
+   "asset_revision": null,
+   "conditions": {
+    "attribution_required": null,
+    "noncommercial": null,
+    "notice_required": null,
+    "other": [],
+    "sharealike": null
+   },
+   "documentary_status": "UNKNOWN",
+   "evidence_refs": [
+    "GH-003",
+    "GH-009"
+   ],
+   "historical_license_locator": null,
+   "historical_status": "NOT_APPLICABLE",
+   "identity_binding": {
+    "method": "NONE",
+    "strength": "NONE",
+    "upstream_blob_sha1": null,
+    "upstream_ref": null
+   },
+   "license_expression": null,
+   "local_bytes": 3137,
+   "local_sha256": "cb85d6207f70453b6e83398da14627ccfe9c40bda1cdac1caaca3b99716b2e6c",
+   "operational_status": "BLOCKED",
+   "path": "icons/icon-192.png",
+   "proposed_action": "INVESTIGATE",
+   "rights_holder": null,
+   "source_group_id": "G-PROJECT",
+   "test_fixture": false,
+   "third_party_uncertainty": [
+    "only history: added once in bulk commit 563967b, which also imported third-party assets (GH-009), never modified; binary PNG with no text metadata; no authorship basis beyond inclusion in that commit"
+   ],
+   "trademark_note": false,
+   "ur_id": "UR-C1A-002"
+  },
+  {
+   "asset_kind": "texture",
+   "asset_revision": null,
+   "conditions": {
+    "attribution_required": null,
+    "noncommercial": null,
+    "notice_required": null,
+    "other": [],
+    "sharealike": null
+   },
+   "documentary_status": "UNKNOWN",
+   "evidence_refs": [
+    "GH-004",
+    "GH-009"
+   ],
+   "historical_license_locator": null,
+   "historical_status": "NOT_APPLICABLE",
+   "identity_binding": {
+    "method": "NONE",
+    "strength": "NONE",
+    "upstream_blob_sha1": null,
+    "upstream_ref": null
+   },
+   "license_expression": null,
+   "local_bytes": 8040,
+   "local_sha256": "8977ee423d0e9cca5ea3ee2ae057c9e960ca3856b7f00e565288636db2ac3c40",
+   "operational_status": "BLOCKED",
+   "path": "icons/icon-512.png",
+   "proposed_action": "INVESTIGATE",
+   "rights_holder": null,
+   "source_group_id": "G-PROJECT",
+   "test_fixture": false,
+   "third_party_uncertainty": [
+    "only history: added once in bulk commit 563967b, which also imported third-party assets (GH-009), never modified; binary PNG with no text metadata; no authorship basis beyond inclusion in that commit"
+   ],
+   "trademark_note": false,
+   "ur_id": "UR-C1A-003"
+  },
+  {
+   "asset_kind": "texture",
+   "asset_revision": null,
+   "conditions": {
+    "attribution_required": null,
+    "noncommercial": null,
+    "notice_required": null,
+    "other": [],
+    "sharealike": null
+   },
+   "documentary_status": "UNKNOWN",
+   "evidence_refs": [
+    "GH-005",
+    "GH-009"
+   ],
+   "historical_license_locator": null,
+   "historical_status": "NOT_APPLICABLE",
+   "identity_binding": {
+    "method": "NONE",
+    "strength": "NONE",
+    "upstream_blob_sha1": null,
+    "upstream_ref": null
+   },
+   "license_expression": null,
+   "local_bytes": 7820,
+   "local_sha256": "d8df9904fc783e8e0c07c23df9071eb2ef32f5dba03809aad1c86b5b792eb5e4",
+   "operational_status": "BLOCKED",
+   "path": "icons/icon-maskable-512.png",
+   "proposed_action": "INVESTIGATE",
+   "rights_holder": null,
+   "source_group_id": "G-PROJECT",
+   "test_fixture": false,
+   "third_party_uncertainty": [
+    "only history: added once in bulk commit 563967b, which also imported third-party assets (GH-009), never modified; binary PNG with no text metadata; no authorship basis beyond inclusion in that commit"
+   ],
+   "trademark_note": false,
+   "ur_id": "UR-C1A-004"
+  },
+  {
+   "asset_kind": "other",
+   "asset_revision": null,
+   "conditions": {
+    "attribution_required": null,
+    "noncommercial": null,
+    "notice_required": null,
+    "other": [],
+    "sharealike": null
+   },
+   "documentary_status": "PARTIAL",
+   "evidence_refs": [
+    "GH-006",
+    "GH-009"
+   ],
+   "historical_license_locator": null,
+   "historical_status": "NOT_APPLICABLE",
+   "identity_binding": {
+    "method": "NONE",
+    "strength": "NONE",
+    "upstream_blob_sha1": null,
+    "upstream_ref": null
+   },
+   "license_expression": null,
+   "local_bytes": 1040152,
+   "local_sha256": "d1a2f20abdd60f30f13187911d81e565f3a68d96860ace69b06d14b86a14a082",
+   "operational_status": "REVIEW_REQUIRED",
+   "path": "index.html",
+   "proposed_action": "NONE",
+   "rights_holder": null,
+   "source_group_id": "G-PROJECT",
+   "test_fixture": false,
+   "third_party_uncertainty": [
+    "git history shows who committed the file and 41 project commits including numbered task PRs, not copyright ownership; first added in bulk commit 563967b that also imported third-party assets (GH-009); no third-party marker (copyright/license/SPDX) found in the file content"
+   ],
+   "trademark_note": false,
+   "ur_id": null
+  },
+  {
+   "asset_kind": "script",
+   "asset_revision": null,
+   "conditions": {
+    "attribution_required": false,
+    "noncommercial": false,
+    "notice_required": true,
+    "other": [],
+    "sharealike": false
+   },
+   "documentary_status": "PARTIAL",
+   "evidence_refs": [
+    "doc20",
+    "doc21"
+   ],
+   "historical_license_locator": "CREDITS.txt",
+   "historical_status": "VERIFIED_DOCUMENTED",
+   "identity_binding": {
+    "method": "NAME_ONLY",
+    "strength": "CANDIDATE",
+    "upstream_blob_sha1": null,
+    "upstream_ref": null
+   },
+   "license_expression": "MIT",
+   "local_bytes": 346256,
+   "local_sha256": "f0700cbd3a482954949b9d58c1b0f76dcc74767750297647a39d8c40dd63d37c",
+   "operational_status": "REVIEW_REQUIRED",
+   "path": "libs/cannon-es/cannon-es.js",
+   "proposed_action": "ADD_ATTRIBUTION",
+   "rights_holder": "cannon.js Authors",
+   "source_group_id": "G-CANNON",
+   "test_fixture": false,
+   "third_party_uncertainty": [
+    "historical VERIFIED_DOCUMENTED rests on CREDITS.txt; exact-byte binding unavailable in documentary-only scope (recorded gap)"
+   ],
+   "trademark_note": false,
+   "ur_id": null
+  },
+  {
+   "asset_kind": "script",
+   "asset_revision": null,
+   "conditions": {
+    "attribution_required": true,
+    "noncommercial": false,
+    "notice_required": true,
+    "other": [
+     "Apache-2.0 redistribution: give recipients a copy of the license and retain notices",
+     "Emscripten toolchain runtime notices inside the compiled artifact: not evidenced either way",
+     "license text retrieved at google/draco master on 2026-12-07; the r160 README states Apache License 2.0 for these files",
+     "local bytes equal the r160 glTF variant (examples/jsm/libs/draco/gltf/), which the r160 README says tracks the Draco gltf_2.0_draco_extension branch; the retrieved LICENSE is from master"
+    ],
+    "sharealike": false
+   },
+   "documentary_status": "EVIDENCE_COMPLETE",
+   "evidence_refs": [
+    "doc01",
+    "doc02",
+    "doc03"
+   ],
+   "historical_license_locator": null,
+   "historical_status": "UNKNOWN",
+   "identity_binding": {
+    "method": "GIT_BLOB_SHA1",
+    "strength": "EXACT_BYTES",
+    "upstream_blob_sha1": "7c84b0be2aa46407df9f3f3371d574dc165b55f8",
+    "upstream_ref": "mrdoob/three.js@r160:examples/jsm/libs/draco/gltf/draco_decoder.js"
+   },
+   "license_expression": "Apache-2.0",
+   "local_bytes": 512465,
+   "local_sha256": "8625489da79a805f4f2a7d511c3e52d8b4085608a9d2a4d5f4f9de5db0aea04f",
+   "operational_status": "REVIEW_REQUIRED",
+   "path": "libs/draco/draco_decoder.js",
+   "proposed_action": "ADD_ATTRIBUTION",
+   "rights_holder": "Google (google/draco authors)",
+   "source_group_id": "G-DRACO",
+   "test_fixture": false,
+   "third_party_uncertainty": [],
+   "trademark_note": false,
+   "ur_id": "UR-A2-001"
+  },
+  {
+   "asset_kind": "binary_lib",
+   "asset_revision": null,
+   "conditions": {
+    "attribution_required": true,
+    "noncommercial": false,
+    "notice_required": true,
+    "other": [
+     "Apache-2.0 redistribution: give recipients a copy of the license and retain notices",
+     "Emscripten toolchain runtime notices inside the compiled artifact: not evidenced either way",
+     "license text retrieved at google/draco master on 2026-12-07; the r160 README states Apache License 2.0 for these files",
+     "local bytes equal the r160 glTF variant (examples/jsm/libs/draco/gltf/), which the r160 README says tracks the Draco gltf_2.0_draco_extension branch; the retrieved LICENSE is from master"
+    ],
+    "sharealike": false
+   },
+   "documentary_status": "EVIDENCE_COMPLETE",
+   "evidence_refs": [
+    "doc01",
+    "doc02",
+    "doc03"
+   ],
+   "historical_license_locator": null,
+   "historical_status": "UNKNOWN",
+   "identity_binding": {
+    "method": "GIT_BLOB_SHA1",
+    "strength": "EXACT_BYTES",
+    "upstream_blob_sha1": "469904ebcb7b83523db73913a19c349528105ff8",
+    "upstream_ref": "mrdoob/three.js@r160:examples/jsm/libs/draco/gltf/draco_decoder.wasm"
+   },
+   "license_expression": "Apache-2.0",
+   "local_bytes": 192420,
+   "local_sha256": "a680d927bed9cb864ddbd63521868891af2bfbe755092761b4837487618df8ac",
+   "operational_status": "REVIEW_REQUIRED",
+   "path": "libs/draco/draco_decoder.wasm",
+   "proposed_action": "ADD_ATTRIBUTION",
+   "rights_holder": "Google (google/draco authors)",
+   "source_group_id": "G-DRACO",
+   "test_fixture": false,
+   "third_party_uncertainty": [],
+   "trademark_note": false,
+   "ur_id": "UR-A2-002"
+  },
+  {
+   "asset_kind": "script",
+   "asset_revision": null,
+   "conditions": {
+    "attribution_required": true,
+    "noncommercial": false,
+    "notice_required": true,
+    "other": [
+     "Apache-2.0 redistribution: give recipients a copy of the license and retain notices",
+     "Emscripten toolchain runtime notices inside the compiled artifact: not evidenced either way",
+     "license text retrieved at google/draco master on 2026-12-07; the r160 README states Apache License 2.0 for these files",
+     "local bytes equal the r160 glTF variant (examples/jsm/libs/draco/gltf/), which the r160 README says tracks the Draco gltf_2.0_draco_extension branch; the retrieved LICENSE is from master"
+    ],
+    "sharealike": false
+   },
+   "documentary_status": "EVIDENCE_COMPLETE",
+   "evidence_refs": [
+    "doc01",
+    "doc02",
+    "doc03"
+   ],
+   "historical_license_locator": null,
+   "historical_status": "UNKNOWN",
+   "identity_binding": {
+    "method": "GIT_BLOB_SHA1",
+    "strength": "EXACT_BYTES",
+    "upstream_blob_sha1": "43f15568384c84f9506cd86fc4a8736e1ba2ec1f",
+    "upstream_ref": "mrdoob/three.js@r160:examples/jsm/libs/draco/gltf/draco_wasm_wrapper.js"
+   },
+   "license_expression": "Apache-2.0",
+   "local_bytes": 58456,
+   "local_sha256": "8bb2952d2ba7d67e1414f8df819410cb0434a666be53f671fff75f68843d76f6",
+   "operational_status": "REVIEW_REQUIRED",
+   "path": "libs/draco/draco_wasm_wrapper.js",
+   "proposed_action": "ADD_ATTRIBUTION",
+   "rights_holder": "Google (google/draco authors)",
+   "source_group_id": "G-DRACO",
+   "test_fixture": false,
+   "third_party_uncertainty": [
+    "whether the wrapper carries the same license text as the decoder is not evidenced; the r160 README states Apache License 2.0 at folder level for all three files"
+   ],
+   "trademark_note": false,
+   "ur_id": "UR-A2-003"
+  },
+  {
+   "asset_kind": "script",
+   "asset_revision": null,
+   "conditions": {
+    "attribution_required": false,
+    "noncommercial": false,
+    "notice_required": true,
+    "other": [],
+    "sharealike": false
+   },
+   "documentary_status": "PARTIAL",
+   "evidence_refs": [
+    "doc22"
+   ],
+   "historical_license_locator": "CREDITS.txt",
+   "historical_status": "VERIFIED_DOCUMENTED",
+   "identity_binding": {
+    "method": "NAME_ONLY",
+    "strength": "CANDIDATE",
+    "upstream_blob_sha1": null,
+    "upstream_ref": null
+   },
+   "license_expression": "MIT",
+   "local_bytes": 67671,
+   "local_sha256": "c3098ee4cb4fc242b84f064c88898e76e44bf58b0e1f693507f323c08cdbb5ed",
+   "operational_status": "REVIEW_REQUIRED",
+   "path": "libs/meshoptimizer/meshopt_simplifier.js",
+   "proposed_action": "ADD_ATTRIBUTION",
+   "rights_holder": "Arseny Kapoulkine",
+   "source_group_id": "G-MESHOPT",
+   "test_fixture": false,
+   "third_party_uncertainty": [
+    "historical VERIFIED_DOCUMENTED rests on CREDITS.txt; exact-byte binding unavailable in documentary-only scope (recorded gap)"
+   ],
+   "trademark_note": false,
+   "ur_id": null
+  },
+  {
+   "asset_kind": "script",
+   "asset_revision": "r160",
+   "conditions": {
+    "attribution_required": false,
+    "noncommercial": false,
+    "notice_required": true,
+    "other": [],
+    "sharealike": false
+   },
+   "documentary_status": "PARTIAL",
+   "evidence_refs": [
+    "doc04"
+   ],
+   "historical_license_locator": "CREDITS.txt",
+   "historical_status": "VERIFIED_DOCUMENTED",
+   "identity_binding": {
+    "method": "NAME_ONLY",
+    "strength": "CANDIDATE",
+    "upstream_blob_sha1": null,
+    "upstream_ref": null
+   },
+   "license_expression": "MIT",
+   "local_bytes": 1272972,
+   "local_sha256": "76dea8151bc9352aef3528b4262e249b2604f62543828328db978d060d61a495",
+   "operational_status": "REVIEW_REQUIRED",
+   "path": "libs/three/build/three.module.js",
+   "proposed_action": "ADD_ATTRIBUTION",
+   "rights_holder": "three.js authors",
+   "source_group_id": "G-THREE-R160",
+   "test_fixture": false,
+   "third_party_uncertainty": [
+    "historical VERIFIED_DOCUMENTED rests on CREDITS.txt; exact-byte binding unavailable in documentary-only scope (recorded gap)"
+   ],
+   "trademark_note": false,
+   "ur_id": null
+  },
+  {
+   "asset_kind": "script",
+   "asset_revision": "r160",
+   "conditions": {
+    "attribution_required": false,
+    "noncommercial": false,
+    "notice_required": true,
+    "other": [],
+    "sharealike": false
+   },
+   "documentary_status": "PARTIAL",
+   "evidence_refs": [
+    "doc04"
+   ],
+   "historical_license_locator": "CREDITS.txt",
+   "historical_status": "VERIFIED_DOCUMENTED",
+   "identity_binding": {
+    "method": "NAME_ONLY",
+    "strength": "CANDIDATE",
+    "upstream_blob_sha1": null,
+    "upstream_ref": null
+   },
+   "license_expression": "MIT",
+   "local_bytes": 4625,
+   "local_sha256": "d20aeaf7077c459a8d952d215738d7b44fba028440bb862d84b622a34f0c80bb",
+   "operational_status": "REVIEW_REQUIRED",
+   "path": "libs/three/examples/jsm/geometries/RoundedBoxGeometry.js",
+   "proposed_action": "ADD_ATTRIBUTION",
+   "rights_holder": "three.js authors",
+   "source_group_id": "G-THREE-R160",
+   "test_fixture": false,
+   "third_party_uncertainty": [
+    "historical VERIFIED_DOCUMENTED rests on CREDITS.txt; exact-byte binding unavailable in documentary-only scope (recorded gap)"
+   ],
+   "trademark_note": false,
+   "ur_id": null
+  },
+  {
+   "asset_kind": "script",
+   "asset_revision": "r160",
+   "conditions": {
+    "attribution_required": false,
+    "noncommercial": false,
+    "notice_required": true,
+    "other": [],
+    "sharealike": false
+   },
+   "documentary_status": "PARTIAL",
+   "evidence_refs": [
+    "doc04"
+   ],
+   "historical_license_locator": "CREDITS.txt",
+   "historical_status": "VERIFIED_DOCUMENTED",
+   "identity_binding": {
+    "method": "NAME_ONLY",
+    "strength": "CANDIDATE",
+    "upstream_blob_sha1": null,
+    "upstream_ref": null
+   },
+   "license_expression": "MIT",
+   "local_bytes": 13628,
+   "local_sha256": "65c114ecb7b349cdc59c75b2c92d19cca672a138060dba0f60f64262fa40408c",
+   "operational_status": "REVIEW_REQUIRED",
+   "path": "libs/three/examples/jsm/loaders/DRACOLoader.js",
+   "proposed_action": "ADD_ATTRIBUTION",
+   "rights_holder": "three.js authors",
+   "source_group_id": "G-THREE-R160",
+   "test_fixture": false,
+   "third_party_uncertainty": [
+    "historical VERIFIED_DOCUMENTED rests on CREDITS.txt; exact-byte binding unavailable in documentary-only scope (recorded gap)"
+   ],
+   "trademark_note": false,
+   "ur_id": null
+  },
+  {
+   "asset_kind": "script",
+   "asset_revision": "r160",
+   "conditions": {
+    "attribution_required": false,
+    "noncommercial": false,
+    "notice_required": true,
+    "other": [],
+    "sharealike": false
+   },
+   "documentary_status": "PARTIAL",
+   "evidence_refs": [
+    "doc04"
+   ],
+   "historical_license_locator": "CREDITS.txt",
+   "historical_status": "VERIFIED_DOCUMENTED",
+   "identity_binding": {
+    "method": "NAME_ONLY",
+    "strength": "CANDIDATE",
+    "upstream_blob_sha1": null,
+    "upstream_ref": null
+   },
+   "license_expression": "MIT",
+   "local_bytes": 108522,
+   "local_sha256": "d073b438e6a07e1359741dd5d6c76c953420cc0d4fd84eb1bdde94315540e6a3",
+   "operational_status": "REVIEW_REQUIRED",
+   "path": "libs/three/examples/jsm/loaders/GLTFLoader.js",
+   "proposed_action": "ADD_ATTRIBUTION",
+   "rights_holder": "three.js authors",
+   "source_group_id": "G-THREE-R160",
+   "test_fixture": false,
+   "third_party_uncertainty": [
+    "historical VERIFIED_DOCUMENTED rests on CREDITS.txt; exact-byte binding unavailable in documentary-only scope (recorded gap)"
+   ],
+   "trademark_note": false,
+   "ur_id": null
+  },
+  {
+   "asset_kind": "script",
+   "asset_revision": "r160",
+   "conditions": {
+    "attribution_required": false,
+    "noncommercial": false,
+    "notice_required": true,
+    "other": [],
+    "sharealike": false
+   },
+   "documentary_status": "PARTIAL",
+   "evidence_refs": [
+    "doc04"
+   ],
+   "historical_license_locator": "CREDITS.txt",
+   "historical_status": "VERIFIED_DOCUMENTED",
+   "identity_binding": {
+    "method": "NAME_ONLY",
+    "strength": "CANDIDATE",
+    "upstream_blob_sha1": null,
+    "upstream_ref": null
+   },
+   "license_expression": "MIT",
+   "local_bytes": 14351,
+   "local_sha256": "9b8d541b77b0ddc79afaa6a1de8941452c191b8b9006f04e7b8fc422e2b263f7",
+   "operational_status": "REVIEW_REQUIRED",
+   "path": "libs/three/examples/jsm/math/SimplexNoise.js",
+   "proposed_action": "ADD_ATTRIBUTION",
+   "rights_holder": "three.js authors",
+   "source_group_id": "G-THREE-R160",
+   "test_fixture": false,
+   "third_party_uncertainty": [
+    "historical VERIFIED_DOCUMENTED rests on CREDITS.txt; exact-byte binding unavailable in documentary-only scope (recorded gap)"
+   ],
+   "trademark_note": false,
+   "ur_id": null
+  },
+  {
+   "asset_kind": "script",
+   "asset_revision": "r160",
+   "conditions": {
+    "attribution_required": false,
+    "noncommercial": false,
+    "notice_required": true,
+    "other": [],
+    "sharealike": false
+   },
+   "documentary_status": "PARTIAL",
+   "evidence_refs": [
+    "doc04"
+   ],
+   "historical_license_locator": "CREDITS.txt",
+   "historical_status": "VERIFIED_DOCUMENTED",
+   "identity_binding": {
+    "method": "NAME_ONLY",
+    "strength": "CANDIDATE",
+    "upstream_blob_sha1": null,
+    "upstream_ref": null
+   },
+   "license_expression": "MIT",
+   "local_bytes": 6819,
+   "local_sha256": "eacd17d5debec3b909d1208304d70024a59c38c58b6533fcd4711f8a6a0b63bc",
+   "operational_status": "REVIEW_REQUIRED",
+   "path": "libs/three/examples/jsm/objects/Sky.js",
+   "proposed_action": "ADD_ATTRIBUTION",
+   "rights_holder": "three.js authors",
+   "source_group_id": "G-THREE-R160",
+   "test_fixture": false,
+   "third_party_uncertainty": [
+    "historical VERIFIED_DOCUMENTED rests on CREDITS.txt; exact-byte binding unavailable in documentary-only scope (recorded gap)"
+   ],
+   "trademark_note": false,
+   "ur_id": null
+  },
+  {
+   "asset_kind": "script",
+   "asset_revision": "r160",
+   "conditions": {
+    "attribution_required": false,
+    "noncommercial": false,
+    "notice_required": true,
+    "other": [],
+    "sharealike": false
+   },
+   "documentary_status": "PARTIAL",
+   "evidence_refs": [
+    "doc04"
+   ],
+   "historical_license_locator": "CREDITS.txt",
+   "historical_status": "VERIFIED_DOCUMENTED",
+   "identity_binding": {
+    "method": "NAME_ONLY",
+    "strength": "CANDIDATE",
+    "upstream_blob_sha1": null,
+    "upstream_ref": null
+   },
+   "license_expression": "MIT",
+   "local_bytes": 11216,
+   "local_sha256": "57eccb0c10e5d6c86a4e92a99f53a006c7c66a7fdc3102a0e141dfca3c614594",
+   "operational_status": "REVIEW_REQUIRED",
+   "path": "libs/three/examples/jsm/objects/Water.js",
+   "proposed_action": "ADD_ATTRIBUTION",
+   "rights_holder": "three.js authors",
+   "source_group_id": "G-THREE-R160",
+   "test_fixture": false,
+   "third_party_uncertainty": [
+    "historical VERIFIED_DOCUMENTED rests on CREDITS.txt; exact-byte binding unavailable in documentary-only scope (recorded gap)"
+   ],
+   "trademark_note": false,
+   "ur_id": null
+  },
+  {
+   "asset_kind": "script",
+   "asset_revision": "r160",
+   "conditions": {
+    "attribution_required": false,
+    "noncommercial": false,
+    "notice_required": true,
+    "other": [],
+    "sharealike": false
+   },
+   "documentary_status": "PARTIAL",
+   "evidence_refs": [
+    "doc04"
+   ],
+   "historical_license_locator": "CREDITS.txt",
+   "historical_status": "VERIFIED_DOCUMENTED",
+   "identity_binding": {
+    "method": "NAME_ONLY",
+    "strength": "CANDIDATE",
+    "upstream_blob_sha1": null,
+    "upstream_ref": null
+   },
+   "license_expression": "MIT",
+   "local_bytes": 4651,
+   "local_sha256": "d234e578618fa816955ebdc059c049c577e203e650e33cf22bde3f232c29e669",
+   "operational_status": "REVIEW_REQUIRED",
+   "path": "libs/three/examples/jsm/postprocessing/EffectComposer.js",
+   "proposed_action": "ADD_ATTRIBUTION",
+   "rights_holder": "three.js authors",
+   "source_group_id": "G-THREE-R160",
+   "test_fixture": false,
+   "third_party_uncertainty": [
+    "historical VERIFIED_DOCUMENTED rests on CREDITS.txt; exact-byte binding unavailable in documentary-only scope (recorded gap)"
+   ],
+   "trademark_note": false,
+   "ur_id": null
+  },
+  {
+   "asset_kind": "script",
+   "asset_revision": "r160",
+   "conditions": {
+    "attribution_required": false,
+    "noncommercial": false,
+    "notice_required": true,
+    "other": [],
+    "sharealike": false
+   },
+   "documentary_status": "PARTIAL",
+   "evidence_refs": [
+    "doc04"
+   ],
+   "historical_license_locator": "CREDITS.txt",
+   "historical_status": "VERIFIED_DOCUMENTED",
+   "identity_binding": {
+    "method": "NAME_ONLY",
+    "strength": "CANDIDATE",
+    "upstream_blob_sha1": null,
+    "upstream_ref": null
+   },
+   "license_expression": "MIT",
+   "local_bytes": 2231,
+   "local_sha256": "328cf7db0da5d9be83ffe39d54b01d5ac1fddf108cc98182ddbb056f5c8b537f",
+   "operational_status": "REVIEW_REQUIRED",
+   "path": "libs/three/examples/jsm/postprocessing/MaskPass.js",
+   "proposed_action": "ADD_ATTRIBUTION",
+   "rights_holder": "three.js authors",
+   "source_group_id": "G-THREE-R160",
+   "test_fixture": false,
+   "third_party_uncertainty": [
+    "historical VERIFIED_DOCUMENTED rests on CREDITS.txt; exact-byte binding unavailable in documentary-only scope (recorded gap)"
+   ],
+   "trademark_note": false,
+   "ur_id": null
+  },
+  {
+   "asset_kind": "script",
+   "asset_revision": "r160",
+   "conditions": {
+    "attribution_required": false,
+    "noncommercial": false,
+    "notice_required": true,
+    "other": [],
+    "sharealike": false
+   },
+   "documentary_status": "PARTIAL",
+   "evidence_refs": [
+    "doc04"
+   ],
+   "historical_license_locator": "CREDITS.txt",
+   "historical_status": "VERIFIED_DOCUMENTED",
+   "identity_binding": {
+    "method": "NAME_ONLY",
+    "strength": "CANDIDATE",
+    "upstream_blob_sha1": null,
+    "upstream_ref": null
+   },
+   "license_expression": "MIT",
+   "local_bytes": 2398,
+   "local_sha256": "13817fc7a87f662d29d2c5e00f44d3a4588c9afac4a372de0cacb0e44e368ffd",
+   "operational_status": "REVIEW_REQUIRED",
+   "path": "libs/three/examples/jsm/postprocessing/OutputPass.js",
+   "proposed_action": "ADD_ATTRIBUTION",
+   "rights_holder": "three.js authors",
+   "source_group_id": "G-THREE-R160",
+   "test_fixture": false,
+   "third_party_uncertainty": [
+    "historical VERIFIED_DOCUMENTED rests on CREDITS.txt; exact-byte binding unavailable in documentary-only scope (recorded gap)"
+   ],
+   "trademark_note": false,
+   "ur_id": null
+  },
+  {
+   "asset_kind": "script",
+   "asset_revision": "r160",
+   "conditions": {
+    "attribution_required": false,
+    "noncommercial": false,
+    "notice_required": true,
+    "other": [],
+    "sharealike": false
+   },
+   "documentary_status": "PARTIAL",
+   "evidence_refs": [
+    "doc04"
+   ],
+   "historical_license_locator": "CREDITS.txt",
+   "historical_status": "VERIFIED_DOCUMENTED",
+   "identity_binding": {
+    "method": "NAME_ONLY",
+    "strength": "CANDIDATE",
+    "upstream_blob_sha1": null,
+    "upstream_ref": null
+   },
+   "license_expression": "MIT",
+   "local_bytes": 1706,
+   "local_sha256": "b3c6128340eaa37e40a6a2f1b738e894c855239417d50959759b34a2b5e89f92",
+   "operational_status": "REVIEW_REQUIRED",
+   "path": "libs/three/examples/jsm/postprocessing/Pass.js",
+   "proposed_action": "ADD_ATTRIBUTION",
+   "rights_holder": "three.js authors",
+   "source_group_id": "G-THREE-R160",
+   "test_fixture": false,
+   "third_party_uncertainty": [
+    "historical VERIFIED_DOCUMENTED rests on CREDITS.txt; exact-byte binding unavailable in documentary-only scope (recorded gap)"
+   ],
+   "trademark_note": false,
+   "ur_id": null
+  },
+  {
+   "asset_kind": "script",
+   "asset_revision": "r160",
+   "conditions": {
+    "attribution_required": false,
+    "noncommercial": false,
+    "notice_required": true,
+    "other": [],
+    "sharealike": false
+   },
+   "documentary_status": "PARTIAL",
+   "evidence_refs": [
+    "doc04"
+   ],
+   "historical_license_locator": "CREDITS.txt",
+   "historical_status": "VERIFIED_DOCUMENTED",
+   "identity_binding": {
+    "method": "NAME_ONLY",
+    "strength": "CANDIDATE",
+    "upstream_blob_sha1": null,
+    "upstream_ref": null
+   },
+   "license_expression": "MIT",
+   "local_bytes": 1915,
+   "local_sha256": "1c90c085312871c4bcdccfcf519499c6276dd503363fcf7cb7f703add45cf4a2",
+   "operational_status": "REVIEW_REQUIRED",
+   "path": "libs/three/examples/jsm/postprocessing/RenderPass.js",
+   "proposed_action": "ADD_ATTRIBUTION",
+   "rights_holder": "three.js authors",
+   "source_group_id": "G-THREE-R160",
+   "test_fixture": false,
+   "third_party_uncertainty": [
+    "historical VERIFIED_DOCUMENTED rests on CREDITS.txt; exact-byte binding unavailable in documentary-only scope (recorded gap)"
+   ],
+   "trademark_note": false,
+   "ur_id": null
+  },
+  {
+   "asset_kind": "script",
+   "asset_revision": "r160",
+   "conditions": {
+    "attribution_required": false,
+    "noncommercial": false,
+    "notice_required": true,
+    "other": [],
+    "sharealike": false
+   },
+   "documentary_status": "PARTIAL",
+   "evidence_refs": [
+    "doc04"
+   ],
+   "historical_license_locator": "CREDITS.txt",
+   "historical_status": "VERIFIED_DOCUMENTED",
+   "identity_binding": {
+    "method": "NAME_ONLY",
+    "strength": "CANDIDATE",
+    "upstream_blob_sha1": null,
+    "upstream_ref": null
+   },
+   "license_expression": "MIT",
+   "local_bytes": 49467,
+   "local_sha256": "f3508e3e17f40c1358921b5c7eb3ab60460d97b06fdadf6b0d40b52d3842c44a",
+   "operational_status": "REVIEW_REQUIRED",
+   "path": "libs/three/examples/jsm/postprocessing/SMAAPass.js",
+   "proposed_action": "ADD_ATTRIBUTION",
+   "rights_holder": "three.js authors",
+   "source_group_id": "G-THREE-R160",
+   "test_fixture": false,
+   "third_party_uncertainty": [
+    "historical VERIFIED_DOCUMENTED rests on CREDITS.txt; exact-byte binding unavailable in documentary-only scope (recorded gap)"
+   ],
+   "trademark_note": false,
+   "ur_id": null
+  },
+  {
+   "asset_kind": "script",
+   "asset_revision": "r160",
+   "conditions": {
+    "attribution_required": false,
+    "noncommercial": false,
+    "notice_required": true,
+    "other": [],
+    "sharealike": false
+   },
+   "documentary_status": "PARTIAL",
+   "evidence_refs": [
+    "doc04"
+   ],
+   "historical_license_locator": "CREDITS.txt",
+   "historical_status": "VERIFIED_DOCUMENTED",
+   "identity_binding": {
+    "method": "NAME_ONLY",
+    "strength": "CANDIDATE",
+    "upstream_blob_sha1": null,
+    "upstream_ref": null
+   },
+   "license_expression": "MIT",
+   "local_bytes": 11421,
+   "local_sha256": "22ef811aeda777d2ba71d8f70cd332aa843782b9ffc559e6ba0dbfffa003061d",
+   "operational_status": "REVIEW_REQUIRED",
+   "path": "libs/three/examples/jsm/postprocessing/SSAOPass.js",
+   "proposed_action": "ADD_ATTRIBUTION",
+   "rights_holder": "three.js authors",
+   "source_group_id": "G-THREE-R160",
+   "test_fixture": false,
+   "third_party_uncertainty": [
+    "historical VERIFIED_DOCUMENTED rests on CREDITS.txt; exact-byte binding unavailable in documentary-only scope (recorded gap)"
+   ],
+   "trademark_note": false,
+   "ur_id": null
+  },
+  {
+   "asset_kind": "script",
+   "asset_revision": "r160",
+   "conditions": {
+    "attribution_required": false,
+    "noncommercial": false,
+    "notice_required": true,
+    "other": [],
+    "sharealike": false
+   },
+   "documentary_status": "PARTIAL",
+   "evidence_refs": [
+    "doc04"
+   ],
+   "historical_license_locator": "CREDITS.txt",
+   "historical_status": "VERIFIED_DOCUMENTED",
+   "identity_binding": {
+    "method": "NAME_ONLY",
+    "strength": "CANDIDATE",
+    "upstream_blob_sha1": null,
+    "upstream_ref": null
+   },
+   "license_expression": "MIT",
+   "local_bytes": 1576,
+   "local_sha256": "3b28a1ee27e0eb96c0eab137a1f442ccf127a926904eced2d51e125ec44af781",
+   "operational_status": "REVIEW_REQUIRED",
+   "path": "libs/three/examples/jsm/postprocessing/ShaderPass.js",
+   "proposed_action": "ADD_ATTRIBUTION",
+   "rights_holder": "three.js authors",
+   "source_group_id": "G-THREE-R160",
+   "test_fixture": false,
+   "third_party_uncertainty": [
+    "historical VERIFIED_DOCUMENTED rests on CREDITS.txt; exact-byte binding unavailable in documentary-only scope (recorded gap)"
+   ],
+   "trademark_note": false,
+   "ur_id": null
+  },
+  {
+   "asset_kind": "script",
+   "asset_revision": "r160",
+   "conditions": {
+    "attribution_required": false,
+    "noncommercial": false,
+    "notice_required": true,
+    "other": [],
+    "sharealike": false
+   },
+   "documentary_status": "PARTIAL",
+   "evidence_refs": [
+    "doc04"
+   ],
+   "historical_license_locator": "CREDITS.txt",
+   "historical_status": "VERIFIED_DOCUMENTED",
+   "identity_binding": {
+    "method": "NAME_ONLY",
+    "strength": "CANDIDATE",
+    "upstream_blob_sha1": null,
+    "upstream_ref": null
+   },
+   "license_expression": "MIT",
+   "local_bytes": 12406,
+   "local_sha256": "8f09315c0cec117a0ca2494d3e3586035b3c4323d6dcb037537cc51b04c3cdba",
+   "operational_status": "REVIEW_REQUIRED",
+   "path": "libs/three/examples/jsm/postprocessing/UnrealBloomPass.js",
+   "proposed_action": "ADD_ATTRIBUTION",
+   "rights_holder": "three.js authors",
+   "source_group_id": "G-THREE-R160",
+   "test_fixture": false,
+   "third_party_uncertainty": [
+    "historical VERIFIED_DOCUMENTED rests on CREDITS.txt; exact-byte binding unavailable in documentary-only scope (recorded gap)"
+   ],
+   "trademark_note": false,
+   "ur_id": null
+  },
+  {
+   "asset_kind": "script",
+   "asset_revision": "r160",
+   "conditions": {
+    "attribution_required": false,
+    "noncommercial": false,
+    "notice_required": true,
+    "other": [],
+    "sharealike": false
+   },
+   "documentary_status": "PARTIAL",
+   "evidence_refs": [
+    "doc04"
+   ],
+   "historical_license_locator": "CREDITS.txt",
+   "historical_status": "VERIFIED_DOCUMENTED",
+   "identity_binding": {
+    "method": "NAME_ONLY",
+    "strength": "CANDIDATE",
+    "upstream_blob_sha1": null,
+    "upstream_ref": null
+   },
+   "license_expression": "MIT",
+   "local_bytes": 571,
+   "local_sha256": "4e3346db194db56a596cd074e9bdb39fb5eb52040c333e0d29dc4eb1324d3b1d",
+   "operational_status": "REVIEW_REQUIRED",
+   "path": "libs/three/examples/jsm/shaders/CopyShader.js",
+   "proposed_action": "ADD_ATTRIBUTION",
+   "rights_holder": "three.js authors",
+   "source_group_id": "G-THREE-R160",
+   "test_fixture": false,
+   "third_party_uncertainty": [
+    "historical VERIFIED_DOCUMENTED rests on CREDITS.txt; exact-byte binding unavailable in documentary-only scope (recorded gap)"
+   ],
+   "trademark_note": false,
+   "ur_id": null
+  },
+  {
+   "asset_kind": "script",
+   "asset_revision": "r160",
+   "conditions": {
+    "attribution_required": false,
+    "noncommercial": false,
+    "notice_required": true,
+    "other": [],
+    "sharealike": false
+   },
+   "documentary_status": "PARTIAL",
+   "evidence_refs": [
+    "doc04"
+   ],
+   "historical_license_locator": "CREDITS.txt",
+   "historical_status": "VERIFIED_DOCUMENTED",
+   "identity_binding": {
+    "method": "NAME_ONLY",
+    "strength": "CANDIDATE",
+    "upstream_blob_sha1": null,
+    "upstream_ref": null
+   },
+   "license_expression": "MIT",
+   "local_bytes": 8477,
+   "local_sha256": "e25c46db03ac2420d9291ff202112464cc9cf5114efc8477cc0a59c65653d4aa",
+   "operational_status": "REVIEW_REQUIRED",
+   "path": "libs/three/examples/jsm/shaders/FXAAShader.js",
+   "proposed_action": "ADD_ATTRIBUTION",
+   "rights_holder": "three.js authors",
+   "source_group_id": "G-THREE-R160",
+   "test_fixture": false,
+   "third_party_uncertainty": [
+    "historical VERIFIED_DOCUMENTED rests on CREDITS.txt; exact-byte binding unavailable in documentary-only scope (recorded gap)"
+   ],
+   "trademark_note": false,
+   "ur_id": null
+  },
+  {
+   "asset_kind": "script",
+   "asset_revision": "r160",
+   "conditions": {
+    "attribution_required": false,
+    "noncommercial": false,
+    "notice_required": true,
+    "other": [],
+    "sharealike": false
+   },
+   "documentary_status": "PARTIAL",
+   "evidence_refs": [
+    "doc04"
+   ],
+   "historical_license_locator": "CREDITS.txt",
+   "historical_status": "VERIFIED_DOCUMENTED",
+   "identity_binding": {
+    "method": "NAME_ONLY",
+    "strength": "CANDIDATE",
+    "upstream_blob_sha1": null,
+    "upstream_ref": null
+   },
+   "license_expression": "MIT",
+   "local_bytes": 1192,
+   "local_sha256": "3d841cc594a0c1767d1b0185720b32761a0133c5f1b70b56658e28f2fb9b7900",
+   "operational_status": "REVIEW_REQUIRED",
+   "path": "libs/three/examples/jsm/shaders/LuminosityHighPassShader.js",
+   "proposed_action": "ADD_ATTRIBUTION",
+   "rights_holder": "three.js authors",
+   "source_group_id": "G-THREE-R160",
+   "test_fixture": false,
+   "third_party_uncertainty": [
+    "historical VERIFIED_DOCUMENTED rests on CREDITS.txt; exact-byte binding unavailable in documentary-only scope (recorded gap)"
+   ],
+   "trademark_note": false,
+   "ur_id": null
+  },
+  {
+   "asset_kind": "script",
+   "asset_revision": "r160",
+   "conditions": {
+    "attribution_required": false,
+    "noncommercial": false,
+    "notice_required": true,
+    "other": [],
+    "sharealike": false
+   },
+   "documentary_status": "PARTIAL",
+   "evidence_refs": [
+    "doc04"
+   ],
+   "historical_license_locator": "CREDITS.txt",
+   "historical_status": "VERIFIED_DOCUMENTED",
+   "identity_binding": {
+    "method": "NAME_ONLY",
+    "strength": "CANDIDATE",
+    "upstream_blob_sha1": null,
+    "upstream_ref": null
+   },
+   "license_expression": "MIT",
+   "local_bytes": 1393,
+   "local_sha256": "53a52e430c27bc36ceaab8ae90a2b4af7b02672d7ee4b29d6ba3c28e09c92c2a",
+   "operational_status": "REVIEW_REQUIRED",
+   "path": "libs/three/examples/jsm/shaders/OutputShader.js",
+   "proposed_action": "ADD_ATTRIBUTION",
+   "rights_holder": "three.js authors",
+   "source_group_id": "G-THREE-R160",
+   "test_fixture": false,
+   "third_party_uncertainty": [
+    "historical VERIFIED_DOCUMENTED rests on CREDITS.txt; exact-byte binding unavailable in documentary-only scope (recorded gap)"
+   ],
+   "trademark_note": false,
+   "ur_id": null
+  },
+  {
+   "asset_kind": "script",
+   "asset_revision": "r160",
+   "conditions": {
+    "attribution_required": false,
+    "noncommercial": false,
+    "notice_required": true,
+    "other": [],
+    "sharealike": false
+   },
+   "documentary_status": "PARTIAL",
+   "evidence_refs": [
+    "doc04"
+   ],
+   "historical_license_locator": "CREDITS.txt",
+   "historical_status": "VERIFIED_DOCUMENTED",
+   "identity_binding": {
+    "method": "NAME_ONLY",
+    "strength": "CANDIDATE",
+    "upstream_blob_sha1": null,
+    "upstream_ref": null
+   },
+   "license_expression": "MIT",
+   "local_bytes": 14628,
+   "local_sha256": "3c7e942a25cb09dd431e395e6e91904715a834b2a6e62ec0b9b77c2f8655c369",
+   "operational_status": "REVIEW_REQUIRED",
+   "path": "libs/three/examples/jsm/shaders/SMAAShader.js",
+   "proposed_action": "ADD_ATTRIBUTION",
+   "rights_holder": "three.js authors",
+   "source_group_id": "G-THREE-R160",
+   "test_fixture": false,
+   "third_party_uncertainty": [
+    "historical VERIFIED_DOCUMENTED rests on CREDITS.txt; exact-byte binding unavailable in documentary-only scope (recorded gap)"
+   ],
+   "trademark_note": false,
+   "ur_id": null
+  },
+  {
+   "asset_kind": "script",
+   "asset_revision": "r160",
+   "conditions": {
+    "attribution_required": false,
+    "noncommercial": false,
+    "notice_required": true,
+    "other": [],
+    "sharealike": false
+   },
+   "documentary_status": "PARTIAL",
+   "evidence_refs": [
+    "doc04"
+   ],
+   "historical_license_locator": "CREDITS.txt",
+   "historical_status": "VERIFIED_DOCUMENTED",
+   "identity_binding": {
+    "method": "NAME_ONLY",
+    "strength": "CANDIDATE",
+    "upstream_blob_sha1": null,
+    "upstream_ref": null
+   },
+   "license_expression": "MIT",
+   "local_bytes": 6478,
+   "local_sha256": "bd5cda34d6b52941c1121b77947664848af10dc68febd453dfdc56c59e58ba06",
+   "operational_status": "REVIEW_REQUIRED",
+   "path": "libs/three/examples/jsm/shaders/SSAOShader.js",
+   "proposed_action": "ADD_ATTRIBUTION",
+   "rights_holder": "three.js authors",
+   "source_group_id": "G-THREE-R160",
+   "test_fixture": false,
+   "third_party_uncertainty": [
+    "historical VERIFIED_DOCUMENTED rests on CREDITS.txt; exact-byte binding unavailable in documentary-only scope (recorded gap)"
+   ],
+   "trademark_note": false,
+   "ur_id": null
+  },
+  {
+   "asset_kind": "script",
+   "asset_revision": "r160",
+   "conditions": {
+    "attribution_required": false,
+    "noncommercial": false,
+    "notice_required": true,
+    "other": [],
+    "sharealike": false
+   },
+   "documentary_status": "PARTIAL",
+   "evidence_refs": [
+    "doc04"
+   ],
+   "historical_license_locator": "CREDITS.txt",
+   "historical_status": "VERIFIED_DOCUMENTED",
+   "identity_binding": {
+    "method": "NAME_ONLY",
+    "strength": "CANDIDATE",
+    "upstream_blob_sha1": null,
+    "upstream_ref": null
+   },
+   "license_expression": "MIT",
+   "local_bytes": 31906,
+   "local_sha256": "9be041e96308775d00e2695cc607645b9a9b64fd7c0e759dd8f7c00a8d92becb",
+   "operational_status": "REVIEW_REQUIRED",
+   "path": "libs/three/examples/jsm/utils/BufferGeometryUtils.js",
+   "proposed_action": "ADD_ATTRIBUTION",
+   "rights_holder": "three.js authors",
+   "source_group_id": "G-THREE-R160",
+   "test_fixture": false,
+   "third_party_uncertainty": [
+    "historical VERIFIED_DOCUMENTED rests on CREDITS.txt; exact-byte binding unavailable in documentary-only scope (recorded gap)"
+   ],
+   "trademark_note": false,
+   "ur_id": null
+  },
+  {
+   "asset_kind": "script",
+   "asset_revision": "r160",
+   "conditions": {
+    "attribution_required": false,
+    "noncommercial": false,
+    "notice_required": true,
+    "other": [],
+    "sharealike": false
+   },
+   "documentary_status": "PARTIAL",
+   "evidence_refs": [
+    "doc04"
+   ],
+   "historical_license_locator": "CREDITS.txt",
+   "historical_status": "VERIFIED_DOCUMENTED",
+   "identity_binding": {
+    "method": "NAME_ONLY",
+    "strength": "CANDIDATE",
+    "upstream_blob_sha1": null,
+    "upstream_ref": null
+   },
+   "license_expression": "MIT",
+   "local_bytes": 8007,
+   "local_sha256": "83748c5072a5ce96e9d68d8efda908a1f1a06c0b5fd2618edc3e54a361a8fd5b",
+   "operational_status": "REVIEW_REQUIRED",
+   "path": "libs/three/examples/jsm/utils/SkeletonUtils.js",
+   "proposed_action": "ADD_ATTRIBUTION",
+   "rights_holder": "three.js authors",
+   "source_group_id": "G-THREE-R160",
+   "test_fixture": false,
+   "third_party_uncertainty": [
+    "historical VERIFIED_DOCUMENTED rests on CREDITS.txt; exact-byte binding unavailable in documentary-only scope (recorded gap)"
+   ],
+   "trademark_note": false,
+   "ur_id": null
+  },
+  {
+   "asset_kind": "data",
+   "asset_revision": null,
+   "conditions": {
+    "attribution_required": null,
+    "noncommercial": null,
+    "notice_required": null,
+    "other": [],
+    "sharealike": null
+   },
+   "documentary_status": "PARTIAL",
+   "evidence_refs": [
+    "GH-007",
+    "GH-009"
+   ],
+   "historical_license_locator": null,
+   "historical_status": "NOT_APPLICABLE",
+   "identity_binding": {
+    "method": "NONE",
+    "strength": "NONE",
+    "upstream_blob_sha1": null,
+    "upstream_ref": null
+   },
+   "license_expression": null,
+   "local_bytes": 732,
+   "local_sha256": "138c04f744aad34e8c7c75977d770db9957349daf0cf3c72f9333cfe8dd7e005",
+   "operational_status": "REVIEW_REQUIRED",
+   "path": "manifest.webmanifest",
+   "proposed_action": "NONE",
+   "rights_holder": null,
+   "source_group_id": "G-PROJECT",
+   "test_fixture": false,
+   "third_party_uncertainty": [
+    "git history shows who committed the file and a later project edit (T-003E PR #20), not copyright ownership; first added in bulk commit 563967b that also imported third-party assets (GH-009); no third-party marker found in the file content"
+   ],
+   "trademark_note": false,
+   "ur_id": null
+  },
+  {
+   "asset_kind": "data",
+   "asset_revision": null,
+   "conditions": {
+    "attribution_required": null,
+    "noncommercial": null,
+    "notice_required": null,
+    "other": [],
+    "sharealike": null
+   },
+   "documentary_status": "PARTIAL",
+   "evidence_refs": [
+    "GH-008",
+    "GH-009"
+   ],
+   "historical_license_locator": null,
+   "historical_status": "NOT_APPLICABLE",
+   "identity_binding": {
+    "method": "NONE",
+    "strength": "NONE",
+    "upstream_blob_sha1": null,
+    "upstream_ref": null
+   },
+   "license_expression": null,
+   "local_bytes": 736,
+   "local_sha256": "d26616af93ab08d0415a328a1e133602ac302dd7354d0bc15180ed648d11ad9d",
+   "operational_status": "REVIEW_REQUIRED",
+   "path": "manifest.zh-TW.webmanifest",
+   "proposed_action": "NONE",
+   "rights_holder": null,
+   "source_group_id": "G-PROJECT",
+   "test_fixture": false,
+   "third_party_uncertainty": [
+    "git history shows who committed the file and a later project edit (T-003E PR #20), not copyright ownership; first added in bulk commit 563967b that also imported third-party assets (GH-009); no third-party marker found in the file content"
+   ],
+   "trademark_note": false,
+   "ur_id": null
+  },
+  {
+   "asset_kind": "model",
+   "asset_revision": null,
+   "conditions": {
+    "attribution_required": null,
+    "noncommercial": null,
+    "notice_required": null,
+    "other": [],
+    "sharealike": null
+   },
+   "documentary_status": "PARTIAL",
+   "evidence_refs": [
+    "doc07"
+   ],
+   "historical_license_locator": "CREDITS.txt",
+   "historical_status": "UNKNOWN",
+   "identity_binding": {
+    "method": "GIT_BLOB_SHA1",
+    "strength": "EXACT_BYTES",
+    "upstream_blob_sha1": "d5ff31b73e59aa33505e14922f93bbbbb045a1a2",
+    "upstream_ref": "mrdoob/three.js@r160:examples/models/gltf/Michelle.glb"
+   },
+   "license_expression": null,
+   "local_bytes": 3276888,
+   "local_sha256": "7a87e15a99ccbc5e5877be66e1e4ecae0a581adcafa0cce1a5569f49909e968e",
+   "operational_status": "BLOCKED",
+   "path": "models/Michelle.glb",
+   "proposed_action": "INVESTIGATE",
+   "rights_holder": null,
+   "source_group_id": "G-THREE-EXAMPLES",
+   "test_fixture": false,
+   "third_party_uncertainty": [
+    "no credit or license text found in the r160 example, tree or repo; author and terms unknown"
+   ],
+   "trademark_note": false,
+   "ur_id": "UR-A2-004"
+  },
+  {
+   "asset_kind": "model",
+   "asset_revision": null,
+   "conditions": {
+    "attribution_required": null,
+    "noncommercial": null,
+    "notice_required": null,
+    "other": [],
+    "sharealike": null
+   },
+   "documentary_status": "PARTIAL",
+   "evidence_refs": [
+    "doc05",
+    "doc10",
+    "doc11"
+   ],
+   "historical_license_locator": "CREDITS.txt",
+   "historical_status": "UNKNOWN",
+   "identity_binding": {
+    "method": "GIT_BLOB_SHA1",
+    "strength": "EXACT_BYTES",
+    "upstream_blob_sha1": "1788f122d03bec6c3c634e7625e6cdfa960eef49",
+    "upstream_ref": "mrdoob/three.js@r160:examples/models/gltf/Soldier.glb"
+   },
+   "license_expression": null,
+   "local_bytes": 2160468,
+   "local_sha256": "dfb230fc1f942f259dd00281a1186953ad602fc5d69067ce63e24b2aa439736b",
+   "operational_status": "BLOCKED",
+   "path": "models/Soldier.glb",
+   "proposed_action": "INVESTIGATE",
+   "rights_holder": "Adobe Mixamo (credited by the r160 example page)",
+   "source_group_id": "G-THREE-EXAMPLES",
+   "test_fixture": false,
+   "third_party_uncertainty": [
+    "Mixamo FAQ covers royalty free use in projects; redistribution of this exact file is not shown (ceiling PARTIAL)"
+   ],
+   "trademark_note": false,
+   "ur_id": "UR-A2-005"
+  },
+  {
+   "asset_kind": "model",
+   "asset_revision": null,
+   "conditions": {
+    "attribution_required": null,
+    "noncommercial": null,
+    "notice_required": null,
+    "other": [],
+    "sharealike": null
+   },
+   "documentary_status": "PARTIAL",
+   "evidence_refs": [
+    "doc06",
+    "doc10",
+    "doc11"
+   ],
+   "historical_license_locator": "CREDITS.txt",
+   "historical_status": "UNKNOWN",
+   "identity_binding": {
+    "method": "GIT_BLOB_SHA1",
+    "strength": "EXACT_BYTES",
+    "upstream_blob_sha1": "3805d73e7c9cecef16f69dd0b0f1ce649f69c653",
+    "upstream_ref": "mrdoob/three.js@r160:examples/models/gltf/Xbot.glb"
+   },
+   "license_expression": null,
+   "local_bytes": 2930032,
+   "local_sha256": "002f8d269de68e5dce3d25195caf390d1aa359bbfaae3fcf4c8dc78ec36c3ba5",
+   "operational_status": "BLOCKED",
+   "path": "models/Xbot.glb",
+   "proposed_action": "INVESTIGATE",
+   "rights_holder": "Adobe Mixamo (credited by the r160 example page)",
+   "source_group_id": "G-THREE-EXAMPLES",
+   "test_fixture": false,
+   "third_party_uncertainty": [
+    "Mixamo FAQ covers royalty free use in projects; redistribution of this exact file is not shown (ceiling PARTIAL)"
+   ],
+   "trademark_note": false,
+   "ur_id": "UR-A2-006"
+  },
+  {
+   "asset_kind": "model",
+   "asset_revision": null,
+   "conditions": {
+    "attribution_required": true,
+    "noncommercial": true,
+    "notice_required": false,
+    "other": [],
+    "sharealike": true
+   },
+   "documentary_status": "PARTIAL",
+   "evidence_refs": [
+    "doc13",
+    "doc14",
+    "doc27"
+   ],
+   "historical_license_locator": "CREDITS.txt",
+   "historical_status": "UNKNOWN",
+   "identity_binding": {
+    "method": "NAME_SLUG_CANDIDATE",
+    "strength": "CANDIDATE",
+    "upstream_blob_sha1": null,
+    "upstream_ref": "sketchfab:6cef8f01bd924bac8e28903c8d5e7596"
+   },
+   "license_expression": "CC-BY-NC-SA-4.0",
+   "local_bytes": 2313280,
+   "local_sha256": "ac85fb02d8fab7479bf46b856bd2e3e0ce841a7e79710453ce5653b9fa168df7",
+   "operational_status": "BLOCKED",
+   "path": "models/cars/fordgt500cop.glb",
+   "proposed_action": "INVESTIGATE",
+   "rights_holder": "ddiaz-design (Ddiaz Design) - candidate",
+   "source_group_id": "G-CARS",
+   "test_fixture": false,
+   "third_party_uncertainty": [
+    "NonCommercial condition; CREDITS.txt does not name the author",
+    "candidate by slug, re-exported with glTF-Transform v4.5.1, not byte-bound",
+    "depicts a Ford Shelby GT500 police livery: brand/trademark question (documentary, not a finding)",
+    "upstream listing describes a game-derived model ('Based on a Need For Speed Rivals 3d model'); a Sketchfab CC label does not by itself show the game publisher's or manufacturer's rights"
+   ],
+   "trademark_note": true,
+   "ur_id": "UR-A2-007"
+  },
+  {
+   "asset_kind": "model",
+   "asset_revision": null,
+   "conditions": {
+    "attribution_required": false,
+    "noncommercial": false,
+    "notice_required": false,
+    "other": [],
+    "sharealike": false
+   },
+   "documentary_status": "PARTIAL",
+   "evidence_refs": [
+    "doc17",
+    "doc23"
+   ],
+   "historical_license_locator": "CREDITS.txt",
+   "historical_status": "VERIFIED_DOCUMENTED",
+   "identity_binding": {
+    "method": "NAME_ONLY",
+    "strength": "CANDIDATE",
+    "upstream_blob_sha1": null,
+    "upstream_ref": null
+   },
+   "license_expression": "CC0-1.0",
+   "local_bytes": 724712,
+   "local_sha256": "e6b8160461f1db5d6616096482ca3c4e43981e35fac10063e226229e2f1c199d",
+   "operational_status": "REVIEW_REQUIRED",
+   "path": "models/cars/kenney_traffic.glb",
+   "proposed_action": "INVESTIGATE",
+   "rights_holder": "Kenney (per CREDITS.txt and OpenGameArt listing)",
+   "source_group_id": "G-KENNEY",
+   "test_fixture": false,
+   "third_party_uncertainty": [
+    "historical VERIFIED_DOCUMENTED rests on CREDITS.txt; exact-byte binding unavailable in documentary-only scope (recorded gap)",
+    "name-mapped only (file name + CREDITS.txt); kenney.nl unreachable for Claude-review and Gemini; OpenGameArt listing is corroboration only and dynamic"
+   ],
+   "trademark_note": false,
+   "ur_id": null
+  },
+  {
+   "asset_kind": "model",
+   "asset_revision": null,
+   "conditions": {
+    "attribution_required": true,
+    "noncommercial": true,
+    "notice_required": false,
+    "other": [],
+    "sharealike": true
+   },
+   "documentary_status": "PARTIAL",
+   "evidence_refs": [
+    "doc13",
+    "doc14",
+    "doc26"
+   ],
+   "historical_license_locator": "CREDITS.txt",
+   "historical_status": "UNKNOWN",
+   "identity_binding": {
+    "method": "NAME_SLUG_CANDIDATE",
+    "strength": "CANDIDATE",
+    "upstream_blob_sha1": null,
+    "upstream_ref": "sketchfab:dee3a7dae3b347d581dc8b3a1ff7cbfa"
+   },
+   "license_expression": "CC-BY-NC-SA-4.0",
+   "local_bytes": 2598636,
+   "local_sha256": "add9d714b0a892457f143b5d0d4ad767ac0c578907e3d7e5095cc6d573c6bb2d",
+   "operational_status": "BLOCKED",
+   "path": "models/cars/lexuslc500.glb",
+   "proposed_action": "INVESTIGATE",
+   "rights_holder": "ddiaz-design (Ddiaz Design) - candidate",
+   "source_group_id": "G-CARS",
+   "test_fixture": false,
+   "third_party_uncertainty": [
+    "NonCommercial condition; CREDITS.txt does not name the author",
+    "candidate by slug, re-exported with glTF-Transform v4.5.1, not byte-bound",
+    "depicts a Lexus LC 500: brand/trademark question (documentary, not a finding)",
+    "upstream listing describes a game-derived model ('Based on a CSR2 3d model'); a Sketchfab CC label does not by itself show the game publisher's or manufacturer's rights"
+   ],
+   "trademark_note": true,
+   "ur_id": "UR-A2-008"
+  },
+  {
+   "asset_kind": "model",
+   "asset_revision": null,
+   "conditions": {
+    "attribution_required": true,
+    "noncommercial": false,
+    "notice_required": false,
+    "other": [],
+    "sharealike": true
+   },
+   "documentary_status": "PARTIAL",
+   "evidence_refs": [
+    "doc13",
+    "doc14",
+    "doc25"
+   ],
+   "historical_license_locator": "CREDITS.txt",
+   "historical_status": "UNKNOWN",
+   "identity_binding": {
+    "method": "NAME_SLUG_CANDIDATE",
+    "strength": "CANDIDATE",
+    "upstream_blob_sha1": null,
+    "upstream_ref": "sketchfab:d01b254483794de3819786d93e0e1ebf"
+   },
+   "license_expression": "CC-BY-SA-4.0",
+   "local_bytes": 1608848,
+   "local_sha256": "a3f417f07f031666affffff11d9a8ba3754c25ae398b8351fe2552aa322818a3",
+   "operational_status": "BLOCKED",
+   "path": "models/cars/porsche911.glb",
+   "proposed_action": "INVESTIGATE",
+   "rights_holder": "lionsharp (Lionsharp Studios) - candidate",
+   "source_group_id": "G-CARS",
+   "test_fixture": false,
+   "third_party_uncertainty": [
+    "CREDITS.txt does not name the author; BY-SA legal code not in pack",
+    "candidate by Sketchfab slug of the original archive folder name; GLB re-exported with glTF-Transform v4.5.1 without metadata, not byte-bound",
+    "depicts a Porsche 911: brand/trademark question (documentary, not a finding)"
+   ],
+   "trademark_note": true,
+   "ur_id": "UR-A2-009"
+  },
+  {
+   "asset_kind": "model",
+   "asset_revision": null,
+   "conditions": {
+    "attribution_required": null,
+    "noncommercial": null,
+    "notice_required": null,
+    "other": [],
+    "sharealike": null
+   },
+   "documentary_status": "PARTIAL",
+   "evidence_refs": [
+    "doc08",
+    "doc12",
+    "doc24"
+   ],
+   "historical_license_locator": "CREDITS.txt",
+   "historical_status": "UNKNOWN",
+   "identity_binding": {
+    "method": "GIT_BLOB_SHA1",
+    "strength": "EXACT_BYTES",
+    "upstream_blob_sha1": "435197c5f9b56e08c114505ee019dedbc3d033a3",
+    "upstream_ref": "mrdoob/three.js@r160:examples/models/gltf/ferrari.glb"
+   },
+   "license_expression": null,
+   "local_bytes": 1681572,
+   "local_sha256": "cafe3f48da6797aa9bde75ca768bc5b57db366575fd233e90df186ae988a876e",
+   "operational_status": "BLOCKED",
+   "path": "models/ferrari.glb",
+   "proposed_action": "INVESTIGATE",
+   "rights_holder": "vicent091036 (credited by the r160 example page)",
+   "source_group_id": "G-THREE-EXAMPLES",
+   "test_fixture": false,
+   "third_party_uncertainty": [
+    "Sketchfab listing 57bf6cc5 does not resolve (page 0 B WAF, API 404); license unknown",
+    "depicts a Ferrari 458 Italia: brand/trademark question (documentary, not a finding)"
+   ],
+   "trademark_note": true,
+   "ur_id": "UR-A2-010"
+  },
+  {
+   "asset_kind": "model",
+   "asset_revision": null,
+   "conditions": {
+    "attribution_required": false,
+    "noncommercial": false,
+    "notice_required": false,
+    "other": [],
+    "sharealike": false
+   },
+   "documentary_status": "PARTIAL",
+   "evidence_refs": [
+    "doc15",
+    "doc17"
+   ],
+   "historical_license_locator": "CREDITS.txt",
+   "historical_status": "VERIFIED_DOCUMENTED",
+   "identity_binding": {
+    "method": "NAME_ONLY",
+    "strength": "CANDIDATE",
+    "upstream_blob_sha1": null,
+    "upstream_ref": null
+   },
+   "license_expression": "CC0-1.0",
+   "local_bytes": 2638,
+   "local_sha256": "80e2faf48b7423bb522b573e459d99c5656a16763285ec8268e957fc7d41f9b8",
+   "operational_status": "REVIEW_REQUIRED",
+   "path": "models/polyhaven/Models/gltf/1k/barrel_03/barrel_03_1k.gltf",
+   "proposed_action": "NONE",
+   "rights_holder": "Poly Haven (platform; per-asset creators not captured except barrel_03)",
+   "source_group_id": "G-POLYHAVEN",
+   "test_fixture": false,
+   "third_party_uncertainty": [
+    "historical VERIFIED_DOCUMENTED rests on CREDITS.txt; exact-byte binding unavailable in documentary-only scope (recorded gap)"
+   ],
+   "trademark_note": false,
+   "ur_id": null
+  },
+  {
+   "asset_kind": "model",
+   "asset_revision": null,
+   "conditions": {
+    "attribution_required": false,
+    "noncommercial": false,
+    "notice_required": false,
+    "other": [],
+    "sharealike": false
+   },
+   "documentary_status": "PARTIAL",
+   "evidence_refs": [
+    "doc15",
+    "doc17"
+   ],
+   "historical_license_locator": "CREDITS.txt",
+   "historical_status": "VERIFIED_DOCUMENTED",
+   "identity_binding": {
+    "method": "NAME_ONLY",
+    "strength": "CANDIDATE",
+    "upstream_blob_sha1": null,
+    "upstream_ref": null
+   },
+   "license_expression": "CC0-1.0",
+   "local_bytes": 9687,
+   "local_sha256": "80b210b08673833a8085812b9ee71286213b2af92654886e5a1a368977265aa7",
+   "operational_status": "REVIEW_REQUIRED",
+   "path": "models/polyhaven/Models/gltf/1k/covered_car/covered_car_1k.gltf",
+   "proposed_action": "NONE",
+   "rights_holder": "Poly Haven (platform; per-asset creators not captured except barrel_03)",
+   "source_group_id": "G-POLYHAVEN",
+   "test_fixture": false,
+   "third_party_uncertainty": [
+    "historical VERIFIED_DOCUMENTED rests on CREDITS.txt; exact-byte binding unavailable in documentary-only scope (recorded gap)"
+   ],
+   "trademark_note": false,
+   "ur_id": null
+  },
+  {
+   "asset_kind": "model",
+   "asset_revision": null,
+   "conditions": {
+    "attribution_required": false,
+    "noncommercial": false,
+    "notice_required": false,
+    "other": [],
+    "sharealike": false
+   },
+   "documentary_status": "PARTIAL",
+   "evidence_refs": [
+    "doc15",
+    "doc17"
+   ],
+   "historical_license_locator": "CREDITS.txt",
+   "historical_status": "VERIFIED_DOCUMENTED",
+   "identity_binding": {
+    "method": "NAME_ONLY",
+    "strength": "CANDIDATE",
+    "upstream_blob_sha1": null,
+    "upstream_ref": null
+   },
+   "license_expression": "CC0-1.0",
+   "local_bytes": 270799,
+   "local_sha256": "1a5a17dffd27fb9e1236dea7e51c4e0393a9d88ed0885a0621e67a37f80b27eb",
+   "operational_status": "REVIEW_REQUIRED",
+   "path": "models/polyhaven/Models/gltf/1k/modular_urban_apartments_facade/modular_urban_apartments_facade_1k.gltf",
+   "proposed_action": "NONE",
+   "rights_holder": "Poly Haven (platform; per-asset creators not captured except barrel_03)",
+   "source_group_id": "G-POLYHAVEN",
+   "test_fixture": false,
+   "third_party_uncertainty": [
+    "historical VERIFIED_DOCUMENTED rests on CREDITS.txt; exact-byte binding unavailable in documentary-only scope (recorded gap)"
+   ],
+   "trademark_note": false,
+   "ur_id": null
+  },
+  {
+   "asset_kind": "model",
+   "asset_revision": null,
+   "conditions": {
+    "attribution_required": false,
+    "noncommercial": false,
+    "notice_required": false,
+    "other": [],
+    "sharealike": false
+   },
+   "documentary_status": "PARTIAL",
+   "evidence_refs": [
+    "doc15",
+    "doc17"
+   ],
+   "historical_license_locator": "CREDITS.txt",
+   "historical_status": "VERIFIED_DOCUMENTED",
+   "identity_binding": {
+    "method": "NAME_ONLY",
+    "strength": "CANDIDATE",
+    "upstream_blob_sha1": null,
+    "upstream_ref": null
+   },
+   "license_expression": "CC0-1.0",
+   "local_bytes": 2835,
+   "local_sha256": "2289ab82f3fe3045bf18f7b9541743d2c65b9f071cb34bbe424d2bc998f3e507",
+   "operational_status": "REVIEW_REQUIRED",
+   "path": "models/polyhaven/Models/gltf/1k/painted_wooden_bench/painted_wooden_bench_1k.gltf",
+   "proposed_action": "NONE",
+   "rights_holder": "Poly Haven (platform; per-asset creators not captured except barrel_03)",
+   "source_group_id": "G-POLYHAVEN",
+   "test_fixture": false,
+   "third_party_uncertainty": [
+    "historical VERIFIED_DOCUMENTED rests on CREDITS.txt; exact-byte binding unavailable in documentary-only scope (recorded gap)"
+   ],
+   "trademark_note": false,
+   "ur_id": null
+  },
+  {
+   "asset_kind": "model",
+   "asset_revision": null,
+   "conditions": {
+    "attribution_required": false,
+    "noncommercial": false,
+    "notice_required": false,
+    "other": [],
+    "sharealike": false
+   },
+   "documentary_status": "PARTIAL",
+   "evidence_refs": [
+    "doc15",
+    "doc17"
+   ],
+   "historical_license_locator": "CREDITS.txt",
+   "historical_status": "VERIFIED_DOCUMENTED",
+   "identity_binding": {
+    "method": "NAME_ONLY",
+    "strength": "CANDIDATE",
+    "upstream_blob_sha1": null,
+    "upstream_ref": null
+   },
+   "license_expression": "CC0-1.0",
+   "local_bytes": 6419,
+   "local_sha256": "5d0358ede168b5e04547780b99d8e6d651cbe644e468e67cb505019047cbd5c8",
+   "operational_status": "REVIEW_REQUIRED",
+   "path": "models/polyhaven/Models/gltf/1k/street_lamp_01/street_lamp_01_1k.gltf",
+   "proposed_action": "NONE",
+   "rights_holder": "Poly Haven (platform; per-asset creators not captured except barrel_03)",
+   "source_group_id": "G-POLYHAVEN",
+   "test_fixture": false,
+   "third_party_uncertainty": [
+    "historical VERIFIED_DOCUMENTED rests on CREDITS.txt; exact-byte binding unavailable in documentary-only scope (recorded gap)"
+   ],
+   "trademark_note": false,
+   "ur_id": null
+  },
+  {
+   "asset_kind": "model",
+   "asset_revision": null,
+   "conditions": {
+    "attribution_required": false,
+    "noncommercial": false,
+    "notice_required": false,
+    "other": [],
+    "sharealike": false
+   },
+   "documentary_status": "PARTIAL",
+   "evidence_refs": [
+    "doc15",
+    "doc17"
+   ],
+   "historical_license_locator": "CREDITS.txt",
+   "historical_status": "VERIFIED_DOCUMENTED",
+   "identity_binding": {
+    "method": "NAME_ONLY",
+    "strength": "CANDIDATE",
+    "upstream_blob_sha1": null,
+    "upstream_ref": null
+   },
+   "license_expression": "CC0-1.0",
+   "local_bytes": 4253,
+   "local_sha256": "9d692740cb6e70cee977a6ccb54a270271b81250b47468e9ef6387bd58215cf9",
+   "operational_status": "REVIEW_REQUIRED",
+   "path": "models/polyhaven/Models/gltf/1k/water_manhole_cover/water_manhole_cover_1k.gltf",
+   "proposed_action": "NONE",
+   "rights_holder": "Poly Haven (platform; per-asset creators not captured except barrel_03)",
+   "source_group_id": "G-POLYHAVEN",
+   "test_fixture": false,
+   "third_party_uncertainty": [
+    "historical VERIFIED_DOCUMENTED rests on CREDITS.txt; exact-byte binding unavailable in documentary-only scope (recorded gap)"
+   ],
+   "trademark_note": false,
+   "ur_id": null
+  },
+  {
+   "asset_kind": "model",
+   "asset_revision": null,
+   "conditions": {
+    "attribution_required": false,
+    "noncommercial": false,
+    "notice_required": false,
+    "other": [],
+    "sharealike": false
+   },
+   "documentary_status": "PARTIAL",
+   "evidence_refs": [
+    "doc15",
+    "doc17"
+   ],
+   "historical_license_locator": "CREDITS.txt",
+   "historical_status": "VERIFIED_DOCUMENTED",
+   "identity_binding": {
+    "method": "NAME_ONLY",
+    "strength": "CANDIDATE",
+    "upstream_blob_sha1": null,
+    "upstream_ref": null
+   },
+   "license_expression": "CC0-1.0",
+   "local_bytes": 44872,
+   "local_sha256": "10f3202e9ac9acf8dd896f1562c64db58311ffef89efb402d8433e03ad486427",
+   "operational_status": "REVIEW_REQUIRED",
+   "path": "models/polyhaven/Models/gltf/4k/barrel_03/barrel_03.bin",
+   "proposed_action": "NONE",
+   "rights_holder": "Poly Haven (platform; per-asset creators not captured except barrel_03)",
+   "source_group_id": "G-POLYHAVEN",
+   "test_fixture": false,
+   "third_party_uncertainty": [
+    "historical VERIFIED_DOCUMENTED rests on CREDITS.txt; exact-byte binding unavailable in documentary-only scope (recorded gap)"
+   ],
+   "trademark_note": false,
+   "ur_id": null
+  },
+  {
+   "asset_kind": "model",
+   "asset_revision": null,
+   "conditions": {
+    "attribution_required": false,
+    "noncommercial": false,
+    "notice_required": false,
+    "other": [],
+    "sharealike": false
+   },
+   "documentary_status": "PARTIAL",
+   "evidence_refs": [
+    "doc15",
+    "doc17"
+   ],
+   "historical_license_locator": "CREDITS.txt",
+   "historical_status": "VERIFIED_DOCUMENTED",
+   "identity_binding": {
+    "method": "NAME_ONLY",
+    "strength": "CANDIDATE",
+    "upstream_blob_sha1": null,
+    "upstream_ref": null
+   },
+   "license_expression": "CC0-1.0",
+   "local_bytes": 25444,
+   "local_sha256": "5799bcb20924105cccd6424de8cdb8e67eb57fddc19c395befeac634a7b2e013",
+   "operational_status": "REVIEW_REQUIRED",
+   "path": "models/polyhaven/Models/gltf/4k/painted_wooden_bench/painted_wooden_bench.bin",
+   "proposed_action": "NONE",
+   "rights_holder": "Poly Haven (platform; per-asset creators not captured except barrel_03)",
+   "source_group_id": "G-POLYHAVEN",
+   "test_fixture": false,
+   "third_party_uncertainty": [
+    "historical VERIFIED_DOCUMENTED rests on CREDITS.txt; exact-byte binding unavailable in documentary-only scope (recorded gap)"
+   ],
+   "trademark_note": false,
+   "ur_id": null
+  },
+  {
+   "asset_kind": "model",
+   "asset_revision": null,
+   "conditions": {
+    "attribution_required": false,
+    "noncommercial": false,
+    "notice_required": false,
+    "other": [],
+    "sharealike": false
+   },
+   "documentary_status": "PARTIAL",
+   "evidence_refs": [
+    "doc15",
+    "doc17"
+   ],
+   "historical_license_locator": "CREDITS.txt",
+   "historical_status": "VERIFIED_DOCUMENTED",
+   "identity_binding": {
+    "method": "NAME_ONLY",
+    "strength": "CANDIDATE",
+    "upstream_blob_sha1": null,
+    "upstream_ref": null
+   },
+   "license_expression": "CC0-1.0",
+   "local_bytes": 202320,
+   "local_sha256": "ada713d1f6f879164d3475e2ee18d69b4c4ecc8f100126e3921b7b3ea42c9267",
+   "operational_status": "REVIEW_REQUIRED",
+   "path": "models/polyhaven/Models/gltf/4k/water_manhole_cover/water_manhole_cover.bin",
+   "proposed_action": "NONE",
+   "rights_holder": "Poly Haven (platform; per-asset creators not captured except barrel_03)",
+   "source_group_id": "G-POLYHAVEN",
+   "test_fixture": false,
+   "third_party_uncertainty": [
+    "historical VERIFIED_DOCUMENTED rests on CREDITS.txt; exact-byte binding unavailable in documentary-only scope (recorded gap)"
+   ],
+   "trademark_note": false,
+   "ur_id": null
+  },
+  {
+   "asset_kind": "model",
+   "asset_revision": null,
+   "conditions": {
+    "attribution_required": false,
+    "noncommercial": false,
+    "notice_required": false,
+    "other": [],
+    "sharealike": false
+   },
+   "documentary_status": "PARTIAL",
+   "evidence_refs": [
+    "doc15",
+    "doc17"
+   ],
+   "historical_license_locator": "CREDITS.txt",
+   "historical_status": "VERIFIED_DOCUMENTED",
+   "identity_binding": {
+    "method": "NAME_ONLY",
+    "strength": "CANDIDATE",
+    "upstream_blob_sha1": null,
+    "upstream_ref": null
+   },
+   "license_expression": "CC0-1.0",
+   "local_bytes": 394464,
+   "local_sha256": "dcbd7bf82d415e30d02c3e7056013b44729de7b712868b5ab9bf29f2b3b8bc57",
+   "operational_status": "REVIEW_REQUIRED",
+   "path": "models/polyhaven/Models/gltf/8k/covered_car/covered_car.bin",
+   "proposed_action": "NONE",
+   "rights_holder": "Poly Haven (platform; per-asset creators not captured except barrel_03)",
+   "source_group_id": "G-POLYHAVEN",
+   "test_fixture": false,
+   "third_party_uncertainty": [
+    "historical VERIFIED_DOCUMENTED rests on CREDITS.txt; exact-byte binding unavailable in documentary-only scope (recorded gap)"
+   ],
+   "trademark_note": false,
+   "ur_id": null
+  },
+  {
+   "asset_kind": "model",
+   "asset_revision": null,
+   "conditions": {
+    "attribution_required": false,
+    "noncommercial": false,
+    "notice_required": false,
+    "other": [],
+    "sharealike": false
+   },
+   "documentary_status": "PARTIAL",
+   "evidence_refs": [
+    "doc15",
+    "doc17"
+   ],
+   "historical_license_locator": "CREDITS.txt",
+   "historical_status": "VERIFIED_DOCUMENTED",
+   "identity_binding": {
+    "method": "NAME_ONLY",
+    "strength": "CANDIDATE",
+    "upstream_blob_sha1": null,
+    "upstream_ref": null
+   },
+   "license_expression": "CC0-1.0",
+   "local_bytes": 8168772,
+   "local_sha256": "f041e71b6bd31864f20dd64d3a82519454a603c300686161e0349ff44f838bf2",
+   "operational_status": "REVIEW_REQUIRED",
+   "path": "models/polyhaven/Models/gltf/8k/modular_urban_apartments_facade/modular_urban_apartments_facade.bin",
+   "proposed_action": "NONE",
+   "rights_holder": "Poly Haven (platform; per-asset creators not captured except barrel_03)",
+   "source_group_id": "G-POLYHAVEN",
+   "test_fixture": false,
+   "third_party_uncertainty": [
+    "historical VERIFIED_DOCUMENTED rests on CREDITS.txt; exact-byte binding unavailable in documentary-only scope (recorded gap)"
+   ],
+   "trademark_note": false,
+   "ur_id": null
+  },
+  {
+   "asset_kind": "model",
+   "asset_revision": null,
+   "conditions": {
+    "attribution_required": false,
+    "noncommercial": false,
+    "notice_required": false,
+    "other": [],
+    "sharealike": false
+   },
+   "documentary_status": "PARTIAL",
+   "evidence_refs": [
+    "doc15",
+    "doc17"
+   ],
+   "historical_license_locator": "CREDITS.txt",
+   "historical_status": "VERIFIED_DOCUMENTED",
+   "identity_binding": {
+    "method": "NAME_ONLY",
+    "strength": "CANDIDATE",
+    "upstream_blob_sha1": null,
+    "upstream_ref": null
+   },
+   "license_expression": "CC0-1.0",
+   "local_bytes": 748908,
+   "local_sha256": "c283db9b6d95835d9e8fc1692829acadcb21a0623b2daaa7231cec1440488401",
+   "operational_status": "REVIEW_REQUIRED",
+   "path": "models/polyhaven/Models/gltf/8k/street_lamp_01/street_lamp_01.bin",
+   "proposed_action": "NONE",
+   "rights_holder": "Poly Haven (platform; per-asset creators not captured except barrel_03)",
+   "source_group_id": "G-POLYHAVEN",
+   "test_fixture": false,
+   "third_party_uncertainty": [
+    "historical VERIFIED_DOCUMENTED rests on CREDITS.txt; exact-byte binding unavailable in documentary-only scope (recorded gap)"
+   ],
+   "trademark_note": false,
+   "ur_id": null
+  },
+  {
+   "asset_kind": "texture",
+   "asset_revision": null,
+   "conditions": {
+    "attribution_required": false,
+    "noncommercial": false,
+    "notice_required": false,
+    "other": [],
+    "sharealike": false
+   },
+   "documentary_status": "PARTIAL",
+   "evidence_refs": [
+    "doc15",
+    "doc17"
+   ],
+   "historical_license_locator": "CREDITS.txt",
+   "historical_status": "VERIFIED_DOCUMENTED",
+   "identity_binding": {
+    "method": "NAME_ONLY",
+    "strength": "CANDIDATE",
+    "upstream_blob_sha1": null,
+    "upstream_ref": null
+   },
+   "license_expression": "CC0-1.0",
+   "local_bytes": 249922,
+   "local_sha256": "2cec2338b36d7322bef55e6a1d0884b223c5ed383cf986a58bfa461478c64c7e",
+   "operational_status": "REVIEW_REQUIRED",
+   "path": "models/polyhaven/Models/jpg/1k/barrel_03/barrel_03_arm_1k.jpg",
+   "proposed_action": "NONE",
+   "rights_holder": "Poly Haven (platform; per-asset creators not captured except barrel_03)",
+   "source_group_id": "G-POLYHAVEN",
+   "test_fixture": false,
+   "third_party_uncertainty": [
+    "historical VERIFIED_DOCUMENTED rests on CREDITS.txt; exact-byte binding unavailable in documentary-only scope (recorded gap)"
+   ],
+   "trademark_note": false,
+   "ur_id": null
+  },
+  {
+   "asset_kind": "texture",
+   "asset_revision": null,
+   "conditions": {
+    "attribution_required": false,
+    "noncommercial": false,
+    "notice_required": false,
+    "other": [],
+    "sharealike": false
+   },
+   "documentary_status": "PARTIAL",
+   "evidence_refs": [
+    "doc15",
+    "doc17"
+   ],
+   "historical_license_locator": "CREDITS.txt",
+   "historical_status": "VERIFIED_DOCUMENTED",
+   "identity_binding": {
+    "method": "NAME_ONLY",
+    "strength": "CANDIDATE",
+    "upstream_blob_sha1": null,
+    "upstream_ref": null
+   },
+   "license_expression": "CC0-1.0",
+   "local_bytes": 149997,
+   "local_sha256": "62feb27dfa9a0daf3f323fdc1ddc2d8e4a5996cf2c72fe50197b55c2b9cba7f3",
+   "operational_status": "REVIEW_REQUIRED",
+   "path": "models/polyhaven/Models/jpg/1k/barrel_03/barrel_03_diff_1k.jpg",
+   "proposed_action": "NONE",
+   "rights_holder": "Poly Haven (platform; per-asset creators not captured except barrel_03)",
+   "source_group_id": "G-POLYHAVEN",
+   "test_fixture": false,
+   "third_party_uncertainty": [
+    "historical VERIFIED_DOCUMENTED rests on CREDITS.txt; exact-byte binding unavailable in documentary-only scope (recorded gap)"
+   ],
+   "trademark_note": false,
+   "ur_id": null
+  },
+  {
+   "asset_kind": "texture",
+   "asset_revision": null,
+   "conditions": {
+    "attribution_required": false,
+    "noncommercial": false,
+    "notice_required": false,
+    "other": [],
+    "sharealike": false
+   },
+   "documentary_status": "PARTIAL",
+   "evidence_refs": [
+    "doc15",
+    "doc17"
+   ],
+   "historical_license_locator": "CREDITS.txt",
+   "historical_status": "VERIFIED_DOCUMENTED",
+   "identity_binding": {
+    "method": "NAME_ONLY",
+    "strength": "CANDIDATE",
+    "upstream_blob_sha1": null,
+    "upstream_ref": null
+   },
+   "license_expression": "CC0-1.0",
+   "local_bytes": 126707,
+   "local_sha256": "ade97c52985047858a4f38226a9b8a888e3a766ba0434700b4618fb25424c4b6",
+   "operational_status": "REVIEW_REQUIRED",
+   "path": "models/polyhaven/Models/jpg/1k/barrel_03/barrel_03_nor_gl_1k.jpg",
+   "proposed_action": "NONE",
+   "rights_holder": "Poly Haven (platform; per-asset creators not captured except barrel_03)",
+   "source_group_id": "G-POLYHAVEN",
+   "test_fixture": false,
+   "third_party_uncertainty": [
+    "historical VERIFIED_DOCUMENTED rests on CREDITS.txt; exact-byte binding unavailable in documentary-only scope (recorded gap)"
+   ],
+   "trademark_note": false,
+   "ur_id": null
+  },
+  {
+   "asset_kind": "texture",
+   "asset_revision": null,
+   "conditions": {
+    "attribution_required": false,
+    "noncommercial": false,
+    "notice_required": false,
+    "other": [],
+    "sharealike": false
+   },
+   "documentary_status": "PARTIAL",
+   "evidence_refs": [
+    "doc15",
+    "doc17"
+   ],
+   "historical_license_locator": "CREDITS.txt",
+   "historical_status": "VERIFIED_DOCUMENTED",
+   "identity_binding": {
+    "method": "NAME_ONLY",
+    "strength": "CANDIDATE",
+    "upstream_blob_sha1": null,
+    "upstream_ref": null
+   },
+   "license_expression": "CC0-1.0",
+   "local_bytes": 745781,
+   "local_sha256": "e77f73234311701dd8088ec572e61d4ec7838bd28e9ea13ffe5e28f79da8e085",
+   "operational_status": "REVIEW_REQUIRED",
+   "path": "models/polyhaven/Models/jpg/1k/covered_car/covered_car_arm_1k.jpg",
+   "proposed_action": "NONE",
+   "rights_holder": "Poly Haven (platform; per-asset creators not captured except barrel_03)",
+   "source_group_id": "G-POLYHAVEN",
+   "test_fixture": false,
+   "third_party_uncertainty": [
+    "historical VERIFIED_DOCUMENTED rests on CREDITS.txt; exact-byte binding unavailable in documentary-only scope (recorded gap)"
+   ],
+   "trademark_note": false,
+   "ur_id": null
+  },
+  {
+   "asset_kind": "texture",
+   "asset_revision": null,
+   "conditions": {
+    "attribution_required": false,
+    "noncommercial": false,
+    "notice_required": false,
+    "other": [],
+    "sharealike": false
+   },
+   "documentary_status": "PARTIAL",
+   "evidence_refs": [
+    "doc15",
+    "doc17"
+   ],
+   "historical_license_locator": "CREDITS.txt",
+   "historical_status": "VERIFIED_DOCUMENTED",
+   "identity_binding": {
+    "method": "NAME_ONLY",
+    "strength": "CANDIDATE",
+    "upstream_blob_sha1": null,
+    "upstream_ref": null
+   },
+   "license_expression": "CC0-1.0",
+   "local_bytes": 558004,
+   "local_sha256": "c4616a5c7c1327e4bc127b600e59d9dcb2123f8926f1570a1ca4a068d97f4d34",
+   "operational_status": "REVIEW_REQUIRED",
+   "path": "models/polyhaven/Models/jpg/1k/covered_car/covered_car_diff_1k.jpg",
+   "proposed_action": "NONE",
+   "rights_holder": "Poly Haven (platform; per-asset creators not captured except barrel_03)",
+   "source_group_id": "G-POLYHAVEN",
+   "test_fixture": false,
+   "third_party_uncertainty": [
+    "historical VERIFIED_DOCUMENTED rests on CREDITS.txt; exact-byte binding unavailable in documentary-only scope (recorded gap)"
+   ],
+   "trademark_note": false,
+   "ur_id": null
+  },
+  {
+   "asset_kind": "texture",
+   "asset_revision": null,
+   "conditions": {
+    "attribution_required": false,
+    "noncommercial": false,
+    "notice_required": false,
+    "other": [],
+    "sharealike": false
+   },
+   "documentary_status": "PARTIAL",
+   "evidence_refs": [
+    "doc15",
+    "doc17"
+   ],
+   "historical_license_locator": "CREDITS.txt",
+   "historical_status": "VERIFIED_DOCUMENTED",
+   "identity_binding": {
+    "method": "NAME_ONLY",
+    "strength": "CANDIDATE",
+    "upstream_blob_sha1": null,
+    "upstream_ref": null
+   },
+   "license_expression": "CC0-1.0",
+   "local_bytes": 641340,
+   "local_sha256": "6769694abe28c53e5c35ad1cefdd462b56416e7d89a6bcf5a9d9f6c922b46d05",
+   "operational_status": "REVIEW_REQUIRED",
+   "path": "models/polyhaven/Models/jpg/1k/covered_car/covered_car_nor_gl_1k.jpg",
+   "proposed_action": "NONE",
+   "rights_holder": "Poly Haven (platform; per-asset creators not captured except barrel_03)",
+   "source_group_id": "G-POLYHAVEN",
+   "test_fixture": false,
+   "third_party_uncertainty": [
+    "historical VERIFIED_DOCUMENTED rests on CREDITS.txt; exact-byte binding unavailable in documentary-only scope (recorded gap)"
+   ],
+   "trademark_note": false,
+   "ur_id": null
+  },
+  {
+   "asset_kind": "texture",
+   "asset_revision": null,
+   "conditions": {
+    "attribution_required": false,
+    "noncommercial": false,
+    "notice_required": false,
+    "other": [],
+    "sharealike": false
+   },
+   "documentary_status": "PARTIAL",
+   "evidence_refs": [
+    "doc15",
+    "doc17"
+   ],
+   "historical_license_locator": "CREDITS.txt",
+   "historical_status": "VERIFIED_DOCUMENTED",
+   "identity_binding": {
+    "method": "NAME_ONLY",
+    "strength": "CANDIDATE",
+    "upstream_blob_sha1": null,
+    "upstream_ref": null
+   },
+   "license_expression": "CC0-1.0",
+   "local_bytes": 790231,
+   "local_sha256": "16c23388d22461b5fc8f2a879e5549bc1591d99e0da4f0c057fe2a49c458da38",
+   "operational_status": "REVIEW_REQUIRED",
+   "path": "models/polyhaven/Models/jpg/1k/modular_urban_apartments_facade/modular_urban_apartments_facade_objects_arm_1k.jpg",
+   "proposed_action": "NONE",
+   "rights_holder": "Poly Haven (platform; per-asset creators not captured except barrel_03)",
+   "source_group_id": "G-POLYHAVEN",
+   "test_fixture": false,
+   "third_party_uncertainty": [
+    "historical VERIFIED_DOCUMENTED rests on CREDITS.txt; exact-byte binding unavailable in documentary-only scope (recorded gap)"
+   ],
+   "trademark_note": false,
+   "ur_id": null
+  },
+  {
+   "asset_kind": "texture",
+   "asset_revision": null,
+   "conditions": {
+    "attribution_required": false,
+    "noncommercial": false,
+    "notice_required": false,
+    "other": [],
+    "sharealike": false
+   },
+   "documentary_status": "PARTIAL",
+   "evidence_refs": [
+    "doc15",
+    "doc17"
+   ],
+   "historical_license_locator": "CREDITS.txt",
+   "historical_status": "VERIFIED_DOCUMENTED",
+   "identity_binding": {
+    "method": "NAME_ONLY",
+    "strength": "CANDIDATE",
+    "upstream_blob_sha1": null,
+    "upstream_ref": null
+   },
+   "license_expression": "CC0-1.0",
+   "local_bytes": 576336,
+   "local_sha256": "038083f96e63d92e6a30685f1a7f5b5b01a6448118dfecd6ed364d31088db7df",
+   "operational_status": "REVIEW_REQUIRED",
+   "path": "models/polyhaven/Models/jpg/1k/modular_urban_apartments_facade/modular_urban_apartments_facade_objects_diff_1k.jpg",
+   "proposed_action": "NONE",
+   "rights_holder": "Poly Haven (platform; per-asset creators not captured except barrel_03)",
+   "source_group_id": "G-POLYHAVEN",
+   "test_fixture": false,
+   "third_party_uncertainty": [
+    "historical VERIFIED_DOCUMENTED rests on CREDITS.txt; exact-byte binding unavailable in documentary-only scope (recorded gap)"
+   ],
+   "trademark_note": false,
+   "ur_id": null
+  },
+  {
+   "asset_kind": "texture",
+   "asset_revision": null,
+   "conditions": {
+    "attribution_required": false,
+    "noncommercial": false,
+    "notice_required": false,
+    "other": [],
+    "sharealike": false
+   },
+   "documentary_status": "PARTIAL",
+   "evidence_refs": [
+    "doc15",
+    "doc17"
+   ],
+   "historical_license_locator": "CREDITS.txt",
+   "historical_status": "VERIFIED_DOCUMENTED",
+   "identity_binding": {
+    "method": "NAME_ONLY",
+    "strength": "CANDIDATE",
+    "upstream_blob_sha1": null,
+    "upstream_ref": null
+   },
+   "license_expression": "CC0-1.0",
+   "local_bytes": 544638,
+   "local_sha256": "e5bac0355cbacb09d4400398f7e5f159624fb0519d5c007b639da75e59137030",
+   "operational_status": "REVIEW_REQUIRED",
+   "path": "models/polyhaven/Models/jpg/1k/modular_urban_apartments_facade/modular_urban_apartments_facade_objects_nor_gl_1k.jpg",
+   "proposed_action": "NONE",
+   "rights_holder": "Poly Haven (platform; per-asset creators not captured except barrel_03)",
+   "source_group_id": "G-POLYHAVEN",
+   "test_fixture": false,
+   "third_party_uncertainty": [
+    "historical VERIFIED_DOCUMENTED rests on CREDITS.txt; exact-byte binding unavailable in documentary-only scope (recorded gap)"
+   ],
+   "trademark_note": false,
+   "ur_id": null
+  },
+  {
+   "asset_kind": "texture",
+   "asset_revision": null,
+   "conditions": {
+    "attribution_required": false,
+    "noncommercial": false,
+    "notice_required": false,
+    "other": [],
+    "sharealike": false
+   },
+   "documentary_status": "PARTIAL",
+   "evidence_refs": [
+    "doc15",
+    "doc17"
+   ],
+   "historical_license_locator": "CREDITS.txt",
+   "historical_status": "VERIFIED_DOCUMENTED",
+   "identity_binding": {
+    "method": "NAME_ONLY",
+    "strength": "CANDIDATE",
+    "upstream_blob_sha1": null,
+    "upstream_ref": null
+   },
+   "license_expression": "CC0-1.0",
+   "local_bytes": 533411,
+   "local_sha256": "71c2ab6cfe97411f0111e99658b88cd22946abc96a3ed67051e06dab8dde5cb8",
+   "operational_status": "REVIEW_REQUIRED",
+   "path": "models/polyhaven/Models/jpg/1k/modular_urban_apartments_facade/modular_urban_apartments_facade_plaster_arm_1k.jpg",
+   "proposed_action": "NONE",
+   "rights_holder": "Poly Haven (platform; per-asset creators not captured except barrel_03)",
+   "source_group_id": "G-POLYHAVEN",
+   "test_fixture": false,
+   "third_party_uncertainty": [
+    "historical VERIFIED_DOCUMENTED rests on CREDITS.txt; exact-byte binding unavailable in documentary-only scope (recorded gap)"
+   ],
+   "trademark_note": false,
+   "ur_id": null
+  },
+  {
+   "asset_kind": "texture",
+   "asset_revision": null,
+   "conditions": {
+    "attribution_required": false,
+    "noncommercial": false,
+    "notice_required": false,
+    "other": [],
+    "sharealike": false
+   },
+   "documentary_status": "PARTIAL",
+   "evidence_refs": [
+    "doc15",
+    "doc17"
+   ],
+   "historical_license_locator": "CREDITS.txt",
+   "historical_status": "VERIFIED_DOCUMENTED",
+   "identity_binding": {
+    "method": "NAME_ONLY",
+    "strength": "CANDIDATE",
+    "upstream_blob_sha1": null,
+    "upstream_ref": null
+   },
+   "license_expression": "CC0-1.0",
+   "local_bytes": 519200,
+   "local_sha256": "aac6cb79d9a3f73ad360077a439e1b81b1e919d6ace658a27225b20858bcad3c",
+   "operational_status": "REVIEW_REQUIRED",
+   "path": "models/polyhaven/Models/jpg/1k/modular_urban_apartments_facade/modular_urban_apartments_facade_plaster_diff_1k.jpg",
+   "proposed_action": "NONE",
+   "rights_holder": "Poly Haven (platform; per-asset creators not captured except barrel_03)",
+   "source_group_id": "G-POLYHAVEN",
+   "test_fixture": false,
+   "third_party_uncertainty": [
+    "historical VERIFIED_DOCUMENTED rests on CREDITS.txt; exact-byte binding unavailable in documentary-only scope (recorded gap)"
+   ],
+   "trademark_note": false,
+   "ur_id": null
+  },
+  {
+   "asset_kind": "texture",
+   "asset_revision": null,
+   "conditions": {
+    "attribution_required": false,
+    "noncommercial": false,
+    "notice_required": false,
+    "other": [],
+    "sharealike": false
+   },
+   "documentary_status": "PARTIAL",
+   "evidence_refs": [
+    "doc15",
+    "doc17"
+   ],
+   "historical_license_locator": "CREDITS.txt",
+   "historical_status": "VERIFIED_DOCUMENTED",
+   "identity_binding": {
+    "method": "NAME_ONLY",
+    "strength": "CANDIDATE",
+    "upstream_blob_sha1": null,
+    "upstream_ref": null
+   },
+   "license_expression": "CC0-1.0",
+   "local_bytes": 1003277,
+   "local_sha256": "79cebca9b98dcb62efc5474a2d236c98a34b7260b58a65db24e501acf60de66c",
+   "operational_status": "REVIEW_REQUIRED",
+   "path": "models/polyhaven/Models/jpg/1k/modular_urban_apartments_facade/modular_urban_apartments_facade_plaster_nor_gl_1k.jpg",
+   "proposed_action": "NONE",
+   "rights_holder": "Poly Haven (platform; per-asset creators not captured except barrel_03)",
+   "source_group_id": "G-POLYHAVEN",
+   "test_fixture": false,
+   "third_party_uncertainty": [
+    "historical VERIFIED_DOCUMENTED rests on CREDITS.txt; exact-byte binding unavailable in documentary-only scope (recorded gap)"
+   ],
+   "trademark_note": false,
+   "ur_id": null
+  },
+  {
+   "asset_kind": "texture",
+   "asset_revision": null,
+   "conditions": {
+    "attribution_required": false,
+    "noncommercial": false,
+    "notice_required": false,
+    "other": [],
+    "sharealike": false
+   },
+   "documentary_status": "PARTIAL",
+   "evidence_refs": [
+    "doc15",
+    "doc17"
+   ],
+   "historical_license_locator": "CREDITS.txt",
+   "historical_status": "VERIFIED_DOCUMENTED",
+   "identity_binding": {
+    "method": "NAME_ONLY",
+    "strength": "CANDIDATE",
+    "upstream_blob_sha1": null,
+    "upstream_ref": null
+   },
+   "license_expression": "CC0-1.0",
+   "local_bytes": 651756,
+   "local_sha256": "b3fe0aa9389d827afa4a29e15842209a6d8dadb86eca9a0b462c2c9fe4f58987",
+   "operational_status": "REVIEW_REQUIRED",
+   "path": "models/polyhaven/Models/jpg/1k/modular_urban_apartments_facade/modular_urban_apartments_facade_trim_01_arm_1k.jpg",
+   "proposed_action": "NONE",
+   "rights_holder": "Poly Haven (platform; per-asset creators not captured except barrel_03)",
+   "source_group_id": "G-POLYHAVEN",
+   "test_fixture": false,
+   "third_party_uncertainty": [
+    "historical VERIFIED_DOCUMENTED rests on CREDITS.txt; exact-byte binding unavailable in documentary-only scope (recorded gap)"
+   ],
+   "trademark_note": false,
+   "ur_id": null
+  },
+  {
+   "asset_kind": "texture",
+   "asset_revision": null,
+   "conditions": {
+    "attribution_required": false,
+    "noncommercial": false,
+    "notice_required": false,
+    "other": [],
+    "sharealike": false
+   },
+   "documentary_status": "PARTIAL",
+   "evidence_refs": [
+    "doc15",
+    "doc17"
+   ],
+   "historical_license_locator": "CREDITS.txt",
+   "historical_status": "VERIFIED_DOCUMENTED",
+   "identity_binding": {
+    "method": "NAME_ONLY",
+    "strength": "CANDIDATE",
+    "upstream_blob_sha1": null,
+    "upstream_ref": null
+   },
+   "license_expression": "CC0-1.0",
+   "local_bytes": 553769,
+   "local_sha256": "62510c9e167363da1ff101b03d0c7705c74cb0e20bb02fc7bc0596f9da26ac8c",
+   "operational_status": "REVIEW_REQUIRED",
+   "path": "models/polyhaven/Models/jpg/1k/modular_urban_apartments_facade/modular_urban_apartments_facade_trim_01_diff_1k.jpg",
+   "proposed_action": "NONE",
+   "rights_holder": "Poly Haven (platform; per-asset creators not captured except barrel_03)",
+   "source_group_id": "G-POLYHAVEN",
+   "test_fixture": false,
+   "third_party_uncertainty": [
+    "historical VERIFIED_DOCUMENTED rests on CREDITS.txt; exact-byte binding unavailable in documentary-only scope (recorded gap)"
+   ],
+   "trademark_note": false,
+   "ur_id": null
+  },
+  {
+   "asset_kind": "texture",
+   "asset_revision": null,
+   "conditions": {
+    "attribution_required": false,
+    "noncommercial": false,
+    "notice_required": false,
+    "other": [],
+    "sharealike": false
+   },
+   "documentary_status": "PARTIAL",
+   "evidence_refs": [
+    "doc15",
+    "doc17"
+   ],
+   "historical_license_locator": "CREDITS.txt",
+   "historical_status": "VERIFIED_DOCUMENTED",
+   "identity_binding": {
+    "method": "NAME_ONLY",
+    "strength": "CANDIDATE",
+    "upstream_blob_sha1": null,
+    "upstream_ref": null
+   },
+   "license_expression": "CC0-1.0",
+   "local_bytes": 850037,
+   "local_sha256": "65cf274a67914590329b67eb6d926377d5aa45fa326afb91caa8781a30c99160",
+   "operational_status": "REVIEW_REQUIRED",
+   "path": "models/polyhaven/Models/jpg/1k/modular_urban_apartments_facade/modular_urban_apartments_facade_trim_01_nor_gl_1k.jpg",
+   "proposed_action": "NONE",
+   "rights_holder": "Poly Haven (platform; per-asset creators not captured except barrel_03)",
+   "source_group_id": "G-POLYHAVEN",
+   "test_fixture": false,
+   "third_party_uncertainty": [
+    "historical VERIFIED_DOCUMENTED rests on CREDITS.txt; exact-byte binding unavailable in documentary-only scope (recorded gap)"
+   ],
+   "trademark_note": false,
+   "ur_id": null
+  },
+  {
+   "asset_kind": "texture",
+   "asset_revision": null,
+   "conditions": {
+    "attribution_required": false,
+    "noncommercial": false,
+    "notice_required": false,
+    "other": [],
+    "sharealike": false
+   },
+   "documentary_status": "PARTIAL",
+   "evidence_refs": [
+    "doc15",
+    "doc17"
+   ],
+   "historical_license_locator": "CREDITS.txt",
+   "historical_status": "VERIFIED_DOCUMENTED",
+   "identity_binding": {
+    "method": "NAME_ONLY",
+    "strength": "CANDIDATE",
+    "upstream_blob_sha1": null,
+    "upstream_ref": null
+   },
+   "license_expression": "CC0-1.0",
+   "local_bytes": 706292,
+   "local_sha256": "45a49a17b19b7d579237ec343b56ebee79ce1b06cb9d1179af8609d64ee1c27f",
+   "operational_status": "REVIEW_REQUIRED",
+   "path": "models/polyhaven/Models/jpg/1k/modular_urban_apartments_facade/modular_urban_apartments_facade_trim_02_arm_1k.jpg",
+   "proposed_action": "NONE",
+   "rights_holder": "Poly Haven (platform; per-asset creators not captured except barrel_03)",
+   "source_group_id": "G-POLYHAVEN",
+   "test_fixture": false,
+   "third_party_uncertainty": [
+    "historical VERIFIED_DOCUMENTED rests on CREDITS.txt; exact-byte binding unavailable in documentary-only scope (recorded gap)"
+   ],
+   "trademark_note": false,
+   "ur_id": null
+  },
+  {
+   "asset_kind": "texture",
+   "asset_revision": null,
+   "conditions": {
+    "attribution_required": false,
+    "noncommercial": false,
+    "notice_required": false,
+    "other": [],
+    "sharealike": false
+   },
+   "documentary_status": "PARTIAL",
+   "evidence_refs": [
+    "doc15",
+    "doc17"
+   ],
+   "historical_license_locator": "CREDITS.txt",
+   "historical_status": "VERIFIED_DOCUMENTED",
+   "identity_binding": {
+    "method": "NAME_ONLY",
+    "strength": "CANDIDATE",
+    "upstream_blob_sha1": null,
+    "upstream_ref": null
+   },
+   "license_expression": "CC0-1.0",
+   "local_bytes": 499399,
+   "local_sha256": "10097392fa107eb3723fff229f1f9522dedd2f91e4bdc3eaac884325d42ddf8e",
+   "operational_status": "REVIEW_REQUIRED",
+   "path": "models/polyhaven/Models/jpg/1k/modular_urban_apartments_facade/modular_urban_apartments_facade_trim_02_diff_1k.jpg",
+   "proposed_action": "NONE",
+   "rights_holder": "Poly Haven (platform; per-asset creators not captured except barrel_03)",
+   "source_group_id": "G-POLYHAVEN",
+   "test_fixture": false,
+   "third_party_uncertainty": [
+    "historical VERIFIED_DOCUMENTED rests on CREDITS.txt; exact-byte binding unavailable in documentary-only scope (recorded gap)"
+   ],
+   "trademark_note": false,
+   "ur_id": null
+  },
+  {
+   "asset_kind": "texture",
+   "asset_revision": null,
+   "conditions": {
+    "attribution_required": false,
+    "noncommercial": false,
+    "notice_required": false,
+    "other": [],
+    "sharealike": false
+   },
+   "documentary_status": "PARTIAL",
+   "evidence_refs": [
+    "doc15",
+    "doc17"
+   ],
+   "historical_license_locator": "CREDITS.txt",
+   "historical_status": "VERIFIED_DOCUMENTED",
+   "identity_binding": {
+    "method": "NAME_ONLY",
+    "strength": "CANDIDATE",
+    "upstream_blob_sha1": null,
+    "upstream_ref": null
+   },
+   "license_expression": "CC0-1.0",
+   "local_bytes": 820776,
+   "local_sha256": "8a87d143725ec32951061b55935ffcef426755b0d11236d93e8b18cf94612498",
+   "operational_status": "REVIEW_REQUIRED",
+   "path": "models/polyhaven/Models/jpg/1k/modular_urban_apartments_facade/modular_urban_apartments_facade_trim_02_nor_gl_1k.jpg",
+   "proposed_action": "NONE",
+   "rights_holder": "Poly Haven (platform; per-asset creators not captured except barrel_03)",
+   "source_group_id": "G-POLYHAVEN",
+   "test_fixture": false,
+   "third_party_uncertainty": [
+    "historical VERIFIED_DOCUMENTED rests on CREDITS.txt; exact-byte binding unavailable in documentary-only scope (recorded gap)"
+   ],
+   "trademark_note": false,
+   "ur_id": null
+  },
+  {
+   "asset_kind": "texture",
+   "asset_revision": null,
+   "conditions": {
+    "attribution_required": false,
+    "noncommercial": false,
+    "notice_required": false,
+    "other": [],
+    "sharealike": false
+   },
+   "documentary_status": "PARTIAL",
+   "evidence_refs": [
+    "doc15",
+    "doc17"
+   ],
+   "historical_license_locator": "CREDITS.txt",
+   "historical_status": "VERIFIED_DOCUMENTED",
+   "identity_binding": {
+    "method": "NAME_ONLY",
+    "strength": "CANDIDATE",
+    "upstream_blob_sha1": null,
+    "upstream_ref": null
+   },
+   "license_expression": "CC0-1.0",
+   "local_bytes": 586040,
+   "local_sha256": "878785565eeff706b8f1e4db7e3d794a544e9cf0e56cee424d9a271ab4ead47e",
+   "operational_status": "REVIEW_REQUIRED",
+   "path": "models/polyhaven/Models/jpg/1k/painted_wooden_bench/painted_wooden_bench_arm_1k.jpg",
+   "proposed_action": "NONE",
+   "rights_holder": "Poly Haven (platform; per-asset creators not captured except barrel_03)",
+   "source_group_id": "G-POLYHAVEN",
+   "test_fixture": false,
+   "third_party_uncertainty": [
+    "historical VERIFIED_DOCUMENTED rests on CREDITS.txt; exact-byte binding unavailable in documentary-only scope (recorded gap)"
+   ],
+   "trademark_note": false,
+   "ur_id": null
+  },
+  {
+   "asset_kind": "texture",
+   "asset_revision": null,
+   "conditions": {
+    "attribution_required": false,
+    "noncommercial": false,
+    "notice_required": false,
+    "other": [],
+    "sharealike": false
+   },
+   "documentary_status": "PARTIAL",
+   "evidence_refs": [
+    "doc15",
+    "doc17"
+   ],
+   "historical_license_locator": "CREDITS.txt",
+   "historical_status": "VERIFIED_DOCUMENTED",
+   "identity_binding": {
+    "method": "NAME_ONLY",
+    "strength": "CANDIDATE",
+    "upstream_blob_sha1": null,
+    "upstream_ref": null
+   },
+   "license_expression": "CC0-1.0",
+   "local_bytes": 545216,
+   "local_sha256": "9bc533313091ee71eaca5fa6334b71d27935d9d75311f64df6a53c28a67c435c",
+   "operational_status": "REVIEW_REQUIRED",
+   "path": "models/polyhaven/Models/jpg/1k/painted_wooden_bench/painted_wooden_bench_diff_1k.jpg",
+   "proposed_action": "NONE",
+   "rights_holder": "Poly Haven (platform; per-asset creators not captured except barrel_03)",
+   "source_group_id": "G-POLYHAVEN",
+   "test_fixture": false,
+   "third_party_uncertainty": [
+    "historical VERIFIED_DOCUMENTED rests on CREDITS.txt; exact-byte binding unavailable in documentary-only scope (recorded gap)"
+   ],
+   "trademark_note": false,
+   "ur_id": null
+  },
+  {
+   "asset_kind": "texture",
+   "asset_revision": null,
+   "conditions": {
+    "attribution_required": false,
+    "noncommercial": false,
+    "notice_required": false,
+    "other": [],
+    "sharealike": false
+   },
+   "documentary_status": "PARTIAL",
+   "evidence_refs": [
+    "doc15",
+    "doc17"
+   ],
+   "historical_license_locator": "CREDITS.txt",
+   "historical_status": "VERIFIED_DOCUMENTED",
+   "identity_binding": {
+    "method": "NAME_ONLY",
+    "strength": "CANDIDATE",
+    "upstream_blob_sha1": null,
+    "upstream_ref": null
+   },
+   "license_expression": "CC0-1.0",
+   "local_bytes": 830104,
+   "local_sha256": "a0f53740d77fc61aac01de0b7e1ae6109445d1756839f739ae31fdf10c9911f2",
+   "operational_status": "REVIEW_REQUIRED",
+   "path": "models/polyhaven/Models/jpg/1k/painted_wooden_bench/painted_wooden_bench_nor_gl_1k.jpg",
+   "proposed_action": "NONE",
+   "rights_holder": "Poly Haven (platform; per-asset creators not captured except barrel_03)",
+   "source_group_id": "G-POLYHAVEN",
+   "test_fixture": false,
+   "third_party_uncertainty": [
+    "historical VERIFIED_DOCUMENTED rests on CREDITS.txt; exact-byte binding unavailable in documentary-only scope (recorded gap)"
+   ],
+   "trademark_note": false,
+   "ur_id": null
+  },
+  {
+   "asset_kind": "texture",
+   "asset_revision": null,
+   "conditions": {
+    "attribution_required": false,
+    "noncommercial": false,
+    "notice_required": false,
+    "other": [],
+    "sharealike": false
+   },
+   "documentary_status": "PARTIAL",
+   "evidence_refs": [
+    "doc15",
+    "doc17"
+   ],
+   "historical_license_locator": "CREDITS.txt",
+   "historical_status": "VERIFIED_DOCUMENTED",
+   "identity_binding": {
+    "method": "NAME_ONLY",
+    "strength": "CANDIDATE",
+    "upstream_blob_sha1": null,
+    "upstream_ref": null
+   },
+   "license_expression": "CC0-1.0",
+   "local_bytes": 664324,
+   "local_sha256": "4b5487a6c7ee300c3cf5449629e01c35409e5c7ac1695edb9fe69d4821853c7c",
+   "operational_status": "REVIEW_REQUIRED",
+   "path": "models/polyhaven/Models/jpg/1k/street_lamp_01/street_lamp_01_arm_1k.jpg",
+   "proposed_action": "NONE",
+   "rights_holder": "Poly Haven (platform; per-asset creators not captured except barrel_03)",
+   "source_group_id": "G-POLYHAVEN",
+   "test_fixture": false,
+   "third_party_uncertainty": [
+    "historical VERIFIED_DOCUMENTED rests on CREDITS.txt; exact-byte binding unavailable in documentary-only scope (recorded gap)"
+   ],
+   "trademark_note": false,
+   "ur_id": null
+  },
+  {
+   "asset_kind": "texture",
+   "asset_revision": null,
+   "conditions": {
+    "attribution_required": false,
+    "noncommercial": false,
+    "notice_required": false,
+    "other": [],
+    "sharealike": false
+   },
+   "documentary_status": "PARTIAL",
+   "evidence_refs": [
+    "doc15",
+    "doc17"
+   ],
+   "historical_license_locator": "CREDITS.txt",
+   "historical_status": "VERIFIED_DOCUMENTED",
+   "identity_binding": {
+    "method": "NAME_ONLY",
+    "strength": "CANDIDATE",
+    "upstream_blob_sha1": null,
+    "upstream_ref": null
+   },
+   "license_expression": "CC0-1.0",
+   "local_bytes": 307889,
+   "local_sha256": "3e9d3471b33eb1f8075ed741c2b1932103598626d057ca12ef38005ea5fcb165",
+   "operational_status": "REVIEW_REQUIRED",
+   "path": "models/polyhaven/Models/jpg/1k/street_lamp_01/street_lamp_01_diff_1k.jpg",
+   "proposed_action": "NONE",
+   "rights_holder": "Poly Haven (platform; per-asset creators not captured except barrel_03)",
+   "source_group_id": "G-POLYHAVEN",
+   "test_fixture": false,
+   "third_party_uncertainty": [
+    "historical VERIFIED_DOCUMENTED rests on CREDITS.txt; exact-byte binding unavailable in documentary-only scope (recorded gap)"
+   ],
+   "trademark_note": false,
+   "ur_id": null
+  },
+  {
+   "asset_kind": "texture",
+   "asset_revision": null,
+   "conditions": {
+    "attribution_required": false,
+    "noncommercial": false,
+    "notice_required": false,
+    "other": [],
+    "sharealike": false
+   },
+   "documentary_status": "PARTIAL",
+   "evidence_refs": [
+    "doc15",
+    "doc17"
+   ],
+   "historical_license_locator": "CREDITS.txt",
+   "historical_status": "VERIFIED_DOCUMENTED",
+   "identity_binding": {
+    "method": "NAME_ONLY",
+    "strength": "CANDIDATE",
+    "upstream_blob_sha1": null,
+    "upstream_ref": null
+   },
+   "license_expression": "CC0-1.0",
+   "local_bytes": 438623,
+   "local_sha256": "172af0fd7ed4999e9f520b9f56e1f357a6dba87adbd7b8aa87e0a0b95840c63d",
+   "operational_status": "REVIEW_REQUIRED",
+   "path": "models/polyhaven/Models/jpg/1k/street_lamp_01/street_lamp_01_nor_gl_1k.jpg",
+   "proposed_action": "NONE",
+   "rights_holder": "Poly Haven (platform; per-asset creators not captured except barrel_03)",
+   "source_group_id": "G-POLYHAVEN",
+   "test_fixture": false,
+   "third_party_uncertainty": [
+    "historical VERIFIED_DOCUMENTED rests on CREDITS.txt; exact-byte binding unavailable in documentary-only scope (recorded gap)"
+   ],
+   "trademark_note": false,
+   "ur_id": null
+  },
+  {
+   "asset_kind": "texture",
+   "asset_revision": null,
+   "conditions": {
+    "attribution_required": false,
+    "noncommercial": false,
+    "notice_required": false,
+    "other": [],
+    "sharealike": false
+   },
+   "documentary_status": "PARTIAL",
+   "evidence_refs": [
+    "doc15",
+    "doc17"
+   ],
+   "historical_license_locator": "CREDITS.txt",
+   "historical_status": "VERIFIED_DOCUMENTED",
+   "identity_binding": {
+    "method": "NAME_ONLY",
+    "strength": "CANDIDATE",
+    "upstream_blob_sha1": null,
+    "upstream_ref": null
+   },
+   "license_expression": "CC0-1.0",
+   "local_bytes": 669586,
+   "local_sha256": "6d5856a467c9286fc993f2bd80bb5c30464fd8a127c8418fc8fc6c34bc54231d",
+   "operational_status": "REVIEW_REQUIRED",
+   "path": "models/polyhaven/Models/jpg/1k/water_manhole_cover/water_manhole_cover_arm_1k.jpg",
+   "proposed_action": "NONE",
+   "rights_holder": "Poly Haven (platform; per-asset creators not captured except barrel_03)",
+   "source_group_id": "G-POLYHAVEN",
+   "test_fixture": false,
+   "third_party_uncertainty": [
+    "historical VERIFIED_DOCUMENTED rests on CREDITS.txt; exact-byte binding unavailable in documentary-only scope (recorded gap)"
+   ],
+   "trademark_note": false,
+   "ur_id": null
+  },
+  {
+   "asset_kind": "texture",
+   "asset_revision": null,
+   "conditions": {
+    "attribution_required": false,
+    "noncommercial": false,
+    "notice_required": false,
+    "other": [],
+    "sharealike": false
+   },
+   "documentary_status": "PARTIAL",
+   "evidence_refs": [
+    "doc15",
+    "doc17"
+   ],
+   "historical_license_locator": "CREDITS.txt",
+   "historical_status": "VERIFIED_DOCUMENTED",
+   "identity_binding": {
+    "method": "NAME_ONLY",
+    "strength": "CANDIDATE",
+    "upstream_blob_sha1": null,
+    "upstream_ref": null
+   },
+   "license_expression": "CC0-1.0",
+   "local_bytes": 448420,
+   "local_sha256": "cb78919f60c929125317f19f9ecbba9f21089b7c0d6e0428c68f6fa401e6e720",
+   "operational_status": "REVIEW_REQUIRED",
+   "path": "models/polyhaven/Models/jpg/1k/water_manhole_cover/water_manhole_cover_diff_1k.jpg",
+   "proposed_action": "NONE",
+   "rights_holder": "Poly Haven (platform; per-asset creators not captured except barrel_03)",
+   "source_group_id": "G-POLYHAVEN",
+   "test_fixture": false,
+   "third_party_uncertainty": [
+    "historical VERIFIED_DOCUMENTED rests on CREDITS.txt; exact-byte binding unavailable in documentary-only scope (recorded gap)"
+   ],
+   "trademark_note": false,
+   "ur_id": null
+  },
+  {
+   "asset_kind": "texture",
+   "asset_revision": null,
+   "conditions": {
+    "attribution_required": false,
+    "noncommercial": false,
+    "notice_required": false,
+    "other": [],
+    "sharealike": false
+   },
+   "documentary_status": "PARTIAL",
+   "evidence_refs": [
+    "doc15",
+    "doc17"
+   ],
+   "historical_license_locator": "CREDITS.txt",
+   "historical_status": "VERIFIED_DOCUMENTED",
+   "identity_binding": {
+    "method": "NAME_ONLY",
+    "strength": "CANDIDATE",
+    "upstream_blob_sha1": null,
+    "upstream_ref": null
+   },
+   "license_expression": "CC0-1.0",
+   "local_bytes": 1008913,
+   "local_sha256": "e2c1eac759b8c7430ffc8c59a45f4db98f890f9a22c3d968605a81e99e92bf43",
+   "operational_status": "REVIEW_REQUIRED",
+   "path": "models/polyhaven/Models/jpg/1k/water_manhole_cover/water_manhole_cover_nor_gl_1k.jpg",
+   "proposed_action": "NONE",
+   "rights_holder": "Poly Haven (platform; per-asset creators not captured except barrel_03)",
+   "source_group_id": "G-POLYHAVEN",
+   "test_fixture": false,
+   "third_party_uncertainty": [
+    "historical VERIFIED_DOCUMENTED rests on CREDITS.txt; exact-byte binding unavailable in documentary-only scope (recorded gap)"
+   ],
+   "trademark_note": false,
+   "ur_id": null
+  },
+  {
+   "asset_kind": "texture",
+   "asset_revision": null,
+   "conditions": {
+    "attribution_required": false,
+    "noncommercial": false,
+    "notice_required": false,
+    "other": [],
+    "sharealike": false
+   },
+   "documentary_status": "PARTIAL",
+   "evidence_refs": [
+    "doc15",
+    "doc17"
+   ],
+   "historical_license_locator": "CREDITS.txt",
+   "historical_status": "VERIFIED_DOCUMENTED",
+   "identity_binding": {
+    "method": "NAME_ONLY",
+    "strength": "CANDIDATE",
+    "upstream_blob_sha1": null,
+    "upstream_ref": null
+   },
+   "license_expression": "CC0-1.0",
+   "local_bytes": 666655,
+   "local_sha256": "57b8041bfe0d0f01430e4dbaad45e7ddddf0a9fc97317f90dbc51f7b0d9e1b5d",
+   "operational_status": "REVIEW_REQUIRED",
+   "path": "textures/polyhaven/aerial_grass_rock/aerial_grass_rock_diff_1k.jpg",
+   "proposed_action": "NONE",
+   "rights_holder": "Poly Haven (platform; per-asset creators not captured except barrel_03)",
+   "source_group_id": "G-POLYHAVEN",
+   "test_fixture": false,
+   "third_party_uncertainty": [
+    "historical VERIFIED_DOCUMENTED rests on CREDITS.txt; exact-byte binding unavailable in documentary-only scope (recorded gap)"
+   ],
+   "trademark_note": false,
+   "ur_id": null
+  },
+  {
+   "asset_kind": "texture",
+   "asset_revision": null,
+   "conditions": {
+    "attribution_required": false,
+    "noncommercial": false,
+    "notice_required": false,
+    "other": [],
+    "sharealike": false
+   },
+   "documentary_status": "PARTIAL",
+   "evidence_refs": [
+    "doc15",
+    "doc17"
+   ],
+   "historical_license_locator": "CREDITS.txt",
+   "historical_status": "VERIFIED_DOCUMENTED",
+   "identity_binding": {
+    "method": "NAME_ONLY",
+    "strength": "CANDIDATE",
+    "upstream_blob_sha1": null,
+    "upstream_ref": null
+   },
+   "license_expression": "CC0-1.0",
+   "local_bytes": 904956,
+   "local_sha256": "1aa3e23bff453f152e089b9f83aa36b4901651e019f7e2ca01d5331a9bbbda78",
+   "operational_status": "REVIEW_REQUIRED",
+   "path": "textures/polyhaven/aerial_grass_rock/aerial_grass_rock_nor_gl_1k.jpg",
+   "proposed_action": "NONE",
+   "rights_holder": "Poly Haven (platform; per-asset creators not captured except barrel_03)",
+   "source_group_id": "G-POLYHAVEN",
+   "test_fixture": false,
+   "third_party_uncertainty": [
+    "historical VERIFIED_DOCUMENTED rests on CREDITS.txt; exact-byte binding unavailable in documentary-only scope (recorded gap)"
+   ],
+   "trademark_note": false,
+   "ur_id": null
+  },
+  {
+   "asset_kind": "texture",
+   "asset_revision": null,
+   "conditions": {
+    "attribution_required": false,
+    "noncommercial": false,
+    "notice_required": false,
+    "other": [],
+    "sharealike": false
+   },
+   "documentary_status": "PARTIAL",
+   "evidence_refs": [
+    "doc15",
+    "doc17"
+   ],
+   "historical_license_locator": "CREDITS.txt",
+   "historical_status": "VERIFIED_DOCUMENTED",
+   "identity_binding": {
+    "method": "NAME_ONLY",
+    "strength": "CANDIDATE",
+    "upstream_blob_sha1": null,
+    "upstream_ref": null
+   },
+   "license_expression": "CC0-1.0",
+   "local_bytes": 1240122,
+   "local_sha256": "42a1c381b53204e83a982db2864479a30bc127bbdeebb1006f8ee51bff099df3",
+   "operational_status": "REVIEW_REQUIRED",
+   "path": "textures/polyhaven/asphalt_02/asphalt_02_nor_gl_1k.jpg",
+   "proposed_action": "NONE",
+   "rights_holder": "Poly Haven (platform; per-asset creators not captured except barrel_03)",
+   "source_group_id": "G-POLYHAVEN",
+   "test_fixture": false,
+   "third_party_uncertainty": [
+    "historical VERIFIED_DOCUMENTED rests on CREDITS.txt; exact-byte binding unavailable in documentary-only scope (recorded gap)"
+   ],
+   "trademark_note": false,
+   "ur_id": null
+  },
+  {
+   "asset_kind": "texture",
+   "asset_revision": null,
+   "conditions": {
+    "attribution_required": false,
+    "noncommercial": false,
+    "notice_required": false,
+    "other": [],
+    "sharealike": false
+   },
+   "documentary_status": "PARTIAL",
+   "evidence_refs": [
+    "doc15",
+    "doc17"
+   ],
+   "historical_license_locator": "CREDITS.txt",
+   "historical_status": "VERIFIED_DOCUMENTED",
+   "identity_binding": {
+    "method": "NAME_ONLY",
+    "strength": "CANDIDATE",
+    "upstream_blob_sha1": null,
+    "upstream_ref": null
+   },
+   "license_expression": "CC0-1.0",
+   "local_bytes": 544032,
+   "local_sha256": "70ba3edc65525eb4dc366cf010ca7ae0bd34e0251ff0225c2dad627a873d0712",
+   "operational_status": "REVIEW_REQUIRED",
+   "path": "textures/polyhaven/asphalt_02/asphalt_02_rough_1k.jpg",
+   "proposed_action": "NONE",
+   "rights_holder": "Poly Haven (platform; per-asset creators not captured except barrel_03)",
+   "source_group_id": "G-POLYHAVEN",
+   "test_fixture": false,
+   "third_party_uncertainty": [
+    "historical VERIFIED_DOCUMENTED rests on CREDITS.txt; exact-byte binding unavailable in documentary-only scope (recorded gap)"
+   ],
+   "trademark_note": false,
+   "ur_id": null
+  },
+  {
+   "asset_kind": "texture",
+   "asset_revision": null,
+   "conditions": {
+    "attribution_required": false,
+    "noncommercial": false,
+    "notice_required": false,
+    "other": [],
+    "sharealike": false
+   },
+   "documentary_status": "PARTIAL",
+   "evidence_refs": [
+    "doc15",
+    "doc17"
+   ],
+   "historical_license_locator": "CREDITS.txt",
+   "historical_status": "VERIFIED_DOCUMENTED",
+   "identity_binding": {
+    "method": "NAME_ONLY",
+    "strength": "CANDIDATE",
+    "upstream_blob_sha1": null,
+    "upstream_ref": null
+   },
+   "license_expression": "CC0-1.0",
+   "local_bytes": 623051,
+   "local_sha256": "a203166d280d3cfc6a91bbc9ffdae406eb9555b4a4f658cd92619063eb17c147",
+   "operational_status": "REVIEW_REQUIRED",
+   "path": "textures/polyhaven/concrete_wall_008/concrete_wall_008_diff_1k.jpg",
+   "proposed_action": "NONE",
+   "rights_holder": "Poly Haven (platform; per-asset creators not captured except barrel_03)",
+   "source_group_id": "G-POLYHAVEN",
+   "test_fixture": false,
+   "third_party_uncertainty": [
+    "historical VERIFIED_DOCUMENTED rests on CREDITS.txt; exact-byte binding unavailable in documentary-only scope (recorded gap)"
+   ],
+   "trademark_note": false,
+   "ur_id": null
+  },
+  {
+   "asset_kind": "texture",
+   "asset_revision": null,
+   "conditions": {
+    "attribution_required": false,
+    "noncommercial": false,
+    "notice_required": false,
+    "other": [],
+    "sharealike": false
+   },
+   "documentary_status": "PARTIAL",
+   "evidence_refs": [
+    "doc15",
+    "doc17"
+   ],
+   "historical_license_locator": "CREDITS.txt",
+   "historical_status": "VERIFIED_DOCUMENTED",
+   "identity_binding": {
+    "method": "NAME_ONLY",
+    "strength": "CANDIDATE",
+    "upstream_blob_sha1": null,
+    "upstream_ref": null
+   },
+   "license_expression": "CC0-1.0",
+   "local_bytes": 511519,
+   "local_sha256": "83cd3fa2c7cbf4c81402386065daf8fa6f72e1f1f77e02ccb1eedb28496909ae",
+   "operational_status": "REVIEW_REQUIRED",
+   "path": "textures/polyhaven/concrete_wall_008/concrete_wall_008_nor_gl_1k.jpg",
+   "proposed_action": "NONE",
+   "rights_holder": "Poly Haven (platform; per-asset creators not captured except barrel_03)",
+   "source_group_id": "G-POLYHAVEN",
+   "test_fixture": false,
+   "third_party_uncertainty": [
+    "historical VERIFIED_DOCUMENTED rests on CREDITS.txt; exact-byte binding unavailable in documentary-only scope (recorded gap)"
+   ],
+   "trademark_note": false,
+   "ur_id": null
+  },
+  {
+   "asset_kind": "texture",
+   "asset_revision": null,
+   "conditions": {
+    "attribution_required": false,
+    "noncommercial": false,
+    "notice_required": false,
+    "other": [],
+    "sharealike": false
+   },
+   "documentary_status": "PARTIAL",
+   "evidence_refs": [
+    "doc15",
+    "doc17"
+   ],
+   "historical_license_locator": "CREDITS.txt",
+   "historical_status": "VERIFIED_DOCUMENTED",
+   "identity_binding": {
+    "method": "NAME_ONLY",
+    "strength": "CANDIDATE",
+    "upstream_blob_sha1": null,
+    "upstream_ref": null
+   },
+   "license_expression": "CC0-1.0",
+   "local_bytes": 694500,
+   "local_sha256": "9c58254c099b2d211478f50a427fcdde622af24249ff2e94da41fb836f8c857f",
+   "operational_status": "REVIEW_REQUIRED",
+   "path": "textures/polyhaven/red_brick_03/red_brick_03_diff_1k.jpg",
+   "proposed_action": "NONE",
+   "rights_holder": "Poly Haven (platform; per-asset creators not captured except barrel_03)",
+   "source_group_id": "G-POLYHAVEN",
+   "test_fixture": false,
+   "third_party_uncertainty": [
+    "historical VERIFIED_DOCUMENTED rests on CREDITS.txt; exact-byte binding unavailable in documentary-only scope (recorded gap)"
+   ],
+   "trademark_note": false,
+   "ur_id": null
+  },
+  {
+   "asset_kind": "texture",
+   "asset_revision": null,
+   "conditions": {
+    "attribution_required": false,
+    "noncommercial": false,
+    "notice_required": false,
+    "other": [],
+    "sharealike": false
+   },
+   "documentary_status": "PARTIAL",
+   "evidence_refs": [
+    "doc15",
+    "doc17"
+   ],
+   "historical_license_locator": "CREDITS.txt",
+   "historical_status": "VERIFIED_DOCUMENTED",
+   "identity_binding": {
+    "method": "NAME_ONLY",
+    "strength": "CANDIDATE",
+    "upstream_blob_sha1": null,
+    "upstream_ref": null
+   },
+   "license_expression": "CC0-1.0",
+   "local_bytes": 955430,
+   "local_sha256": "9bfd45e24720d851017c1e1678b70219c72239b2ac6b25e11d57d458bdab8503",
+   "operational_status": "REVIEW_REQUIRED",
+   "path": "textures/polyhaven/red_brick_03/red_brick_03_nor_gl_1k.jpg",
+   "proposed_action": "NONE",
+   "rights_holder": "Poly Haven (platform; per-asset creators not captured except barrel_03)",
+   "source_group_id": "G-POLYHAVEN",
+   "test_fixture": false,
+   "third_party_uncertainty": [
+    "historical VERIFIED_DOCUMENTED rests on CREDITS.txt; exact-byte binding unavailable in documentary-only scope (recorded gap)"
+   ],
+   "trademark_note": false,
+   "ur_id": null
+  },
+  {
+   "asset_kind": "texture",
+   "asset_revision": null,
+   "conditions": {
+    "attribution_required": false,
+    "noncommercial": false,
+    "notice_required": false,
+    "other": [],
+    "sharealike": false
+   },
+   "documentary_status": "PARTIAL",
+   "evidence_refs": [
+    "doc15",
+    "doc17"
+   ],
+   "historical_license_locator": "CREDITS.txt",
+   "historical_status": "VERIFIED_DOCUMENTED",
+   "identity_binding": {
+    "method": "NAME_ONLY",
+    "strength": "CANDIDATE",
+    "upstream_blob_sha1": null,
+    "upstream_ref": null
+   },
+   "license_expression": "CC0-1.0",
+   "local_bytes": 732721,
+   "local_sha256": "cce4b50517161264bdef196f5e247e328ca3739083cd6044ad3cc54d88cb82e2",
+   "operational_status": "REVIEW_REQUIRED",
+   "path": "textures/polyhaven/rock_face/rock_face_diff_1k.jpg",
+   "proposed_action": "NONE",
+   "rights_holder": "Poly Haven (platform; per-asset creators not captured except barrel_03)",
+   "source_group_id": "G-POLYHAVEN",
+   "test_fixture": false,
+   "third_party_uncertainty": [
+    "historical VERIFIED_DOCUMENTED rests on CREDITS.txt; exact-byte binding unavailable in documentary-only scope (recorded gap)"
+   ],
+   "trademark_note": false,
+   "ur_id": null
+  },
+  {
+   "asset_kind": "texture",
+   "asset_revision": null,
+   "conditions": {
+    "attribution_required": false,
+    "noncommercial": false,
+    "notice_required": false,
+    "other": [],
+    "sharealike": false
+   },
+   "documentary_status": "PARTIAL",
+   "evidence_refs": [
+    "doc15",
+    "doc17"
+   ],
+   "historical_license_locator": "CREDITS.txt",
+   "historical_status": "VERIFIED_DOCUMENTED",
+   "identity_binding": {
+    "method": "NAME_ONLY",
+    "strength": "CANDIDATE",
+    "upstream_blob_sha1": null,
+    "upstream_ref": null
+   },
+   "license_expression": "CC0-1.0",
+   "local_bytes": 1139857,
+   "local_sha256": "e2682e1286c8b6aca7e01ba7b8fe1726cb6606042b9ee70d097aa67470d410ef",
+   "operational_status": "REVIEW_REQUIRED",
+   "path": "textures/polyhaven/rock_face/rock_face_nor_gl_1k.jpg",
+   "proposed_action": "NONE",
+   "rights_holder": "Poly Haven (platform; per-asset creators not captured except barrel_03)",
+   "source_group_id": "G-POLYHAVEN",
+   "test_fixture": false,
+   "third_party_uncertainty": [
+    "historical VERIFIED_DOCUMENTED rests on CREDITS.txt; exact-byte binding unavailable in documentary-only scope (recorded gap)"
+   ],
+   "trademark_note": false,
+   "ur_id": null
+  },
+  {
+   "asset_kind": "texture",
+   "asset_revision": null,
+   "conditions": {
+    "attribution_required": false,
+    "noncommercial": false,
+    "notice_required": false,
+    "other": [],
+    "sharealike": false
+   },
+   "documentary_status": "PARTIAL",
+   "evidence_refs": [
+    "doc15",
+    "doc17"
+   ],
+   "historical_license_locator": "CREDITS.txt",
+   "historical_status": "VERIFIED_DOCUMENTED",
+   "identity_binding": {
+    "method": "NAME_ONLY",
+    "strength": "CANDIDATE",
+    "upstream_blob_sha1": null,
+    "upstream_ref": null
+   },
+   "license_expression": "CC0-1.0",
+   "local_bytes": 325497,
+   "local_sha256": "523a4e69c90b96d787dd69b897f29a2b3761a017024405c60aa630d1e8e9009a",
+   "operational_status": "REVIEW_REQUIRED",
+   "path": "textures/polyhaven/snow_02/snow_02_diff_1k.jpg",
+   "proposed_action": "NONE",
+   "rights_holder": "Poly Haven (platform; per-asset creators not captured except barrel_03)",
+   "source_group_id": "G-POLYHAVEN",
+   "test_fixture": false,
+   "third_party_uncertainty": [
+    "historical VERIFIED_DOCUMENTED rests on CREDITS.txt; exact-byte binding unavailable in documentary-only scope (recorded gap)"
+   ],
+   "trademark_note": false,
+   "ur_id": null
+  },
+  {
+   "asset_kind": "texture",
+   "asset_revision": null,
+   "conditions": {
+    "attribution_required": false,
+    "noncommercial": false,
+    "notice_required": false,
+    "other": [],
+    "sharealike": false
+   },
+   "documentary_status": "PARTIAL",
+   "evidence_refs": [
+    "doc15",
+    "doc17"
+   ],
+   "historical_license_locator": "CREDITS.txt",
+   "historical_status": "VERIFIED_DOCUMENTED",
+   "identity_binding": {
+    "method": "NAME_ONLY",
+    "strength": "CANDIDATE",
+    "upstream_blob_sha1": null,
+    "upstream_ref": null
+   },
+   "license_expression": "CC0-1.0",
+   "local_bytes": 1081858,
+   "local_sha256": "9495ec680616b8340e2cbecbd151bff84c690cfad4209e90cc98d2d0ba81f810",
+   "operational_status": "REVIEW_REQUIRED",
+   "path": "textures/polyhaven/snow_02/snow_02_nor_gl_1k.jpg",
+   "proposed_action": "NONE",
+   "rights_holder": "Poly Haven (platform; per-asset creators not captured except barrel_03)",
+   "source_group_id": "G-POLYHAVEN",
+   "test_fixture": false,
+   "third_party_uncertainty": [
+    "historical VERIFIED_DOCUMENTED rests on CREDITS.txt; exact-byte binding unavailable in documentary-only scope (recorded gap)"
+   ],
+   "trademark_note": false,
+   "ur_id": null
+  },
+  {
+   "asset_kind": "texture",
+   "asset_revision": null,
+   "conditions": {
+    "attribution_required": null,
+    "noncommercial": null,
+    "notice_required": null,
+    "other": [],
+    "sharealike": null
+   },
+   "documentary_status": "PARTIAL",
+   "evidence_refs": [
+    "doc09"
+   ],
+   "historical_license_locator": "CREDITS.txt",
+   "historical_status": "UNKNOWN",
+   "identity_binding": {
+    "method": "GIT_BLOB_SHA1",
+    "strength": "EXACT_BYTES",
+    "upstream_blob_sha1": "9dfe03ce483a02fff31c35421094c53a333097bc",
+    "upstream_ref": "mrdoob/three.js@r160:examples/textures/waternormals.jpg"
+   },
+   "license_expression": null,
+   "local_bytes": 248813,
+   "local_sha256": "add9912b158a4fe9c12421745babe68c44c8af75631ac4837236cb2a03bc373f",
+   "operational_status": "BLOCKED",
+   "path": "textures/waternormals.jpg",
+   "proposed_action": "INVESTIGATE",
+   "rights_holder": null,
+   "source_group_id": "G-THREE-EXAMPLES",
+   "test_fixture": false,
+   "third_party_uncertainty": [
+    "no credit or license text found in the r160 ocean example; author and terms unknown"
+   ],
+   "trademark_note": false,
+   "ur_id": "UR-A2-011"
+  }
+ ],
+ "schema_id": "C1A_LER_V1",
+ "semantic_hash": "4f3d376b35a345ef0afb7d0294305108d0a5d282abaff158b95389b7dbc9b66b"
+}

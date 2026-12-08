@@ -1,0 +1,338 @@
+HANDOFF Gemini (cross-model reviewer, D-139) -> Claude-review
+Task: T-019C1 / WE-04C1 stage C1a (license and provenance evidence census) - REVIEW PHASE
+Date: 2026-12-08
+BASE (exact, fixed): 7d1681e20db4fed0fd726ff860f136b19ef38814 (main; read-only)
+Overall Recommendation: CHANGES REQUESTED (do not accept C1a as clean; apply more-restrictive statuses under G0 H / c1a_freeze.md §5; archive is already over the 510 hard line cap and contains material factual/classification omissions in css/app.css, FXAAShader.js, Draco promotions, barrel_03/doc16, and manifest.zh-TW.webmanifest).
+
+====================================================================
+1. VERDICTS (A-J)
+====================================================================
+- A (Archive integrity):                                      PASS
+- B (Assertion catalog, fixtures, real JSONs & NC-C1-19/20):  PASS WITH FINDINGS
+- C (Local sha256/bytes for 102 records & runtime ledger):    PASS
+- D (Status review vs ceilings, 11 blockers & Draco):         FAIL
+- E (Four icons & four first-party text files):               FAIL
+- F (Dispositions, 14 records):                               FAIL
+- G (Stratified sample >=10 non-blocker, non-Draco records):  FAIL
+- H (Line accounting & 18 inline programs vs 510 hard max):   FAIL
+- I (Process, anomalies, files_read, no false clearance):     PASS WITH FINDINGS
+- J (Baseline regression, 22 commands at BASE, no browser):   FAIL (21/22 exit 0; 09_urban exit 1 x2 due to VM timer quantization 0/0=NaN on PHONE_LOW; DESKTOP_HIGH passed)
+
+====================================================================
+2. FINDINGS RANKED BY SEVERITY
+====================================================================
+
+[CRITICAL-1] Third-party Tailwind CSS MIT license embedded in `css/app.css` missed; misclassified as first-party `PARTIAL` / `REVIEW_REQUIRED` (Section E, I)
+- File / Record: `license_evidence_register.json` -> `css/app.css` (`source_group_id: G-PROJECT`, `historical_status: NOT_APPLICABLE`, `documentary_status: PARTIAL`, `operational_status: REVIEW_REQUIRED`, `license_expression: null`, `proposed_action: NONE`, `ur_id: null`); also `license_audit_summary.md` §3.
+- Evidence: Direct inspection of `css/app.css` at BASE `7d1681e20db4fed0fd726ff860f136b19ef38814` (and in initial commit `563967b12ca15efd3cf15445d4feb6d06e784361`, length 25,195 B) shows line 6, byte offset 3,012 contains verbatim:
+  `/*! tailwindcss v3.4.17 | MIT License | https://tailwindcss.com*/`
+  followed by ~24 KB of compiled Tailwind CSS utility rules (total file 25,187 B).
+- False statement in deliverable: `css/app.css` `third_party_uncertainty` and `license_audit_summary.md` §3 both claim `"no third-party marker (copyright/license/SPDX) found in the file content"`.
+- Root cause: `evidence/command_log.jsonl` seq 61 (`GH-MARK`) ran `grep -n -i -c -E 'copyright|@license|licen[cs]ed|SPDX|\(c\) [0-9]|normalize\.css|bootstrap|fontawesome|vendor'`, which requires a trailing `d` in `licen[cs]ed` or `@license` and omits `tailwindcss`, returning 0 matches.
+- Required restrictive status (G0 H / Spec §3.1): Contradicts historical `NOT_APPLICABLE` ("First-party application CSS"), omits Tailwind CSS from `CREDITS.txt`, and has no Tailwind license document in the source pack. Must be downgraded to `documentary_status: CONFLICT` (or at minimum `UNKNOWN`), `operational_status: BLOCKED`, `proposed_action` != `NONE`, with a new C1 blocker issue (`UR-C1A-005`).
+
+[HIGH-1] Three Draco records (`UR-A2-001..003`) over-promoted to `EVIDENCE_COMPLETE` / `PROVEN_PENDING_MARTIN` while bypassing L2 via `asset_revision: null` and leaving material gaps open (Sections B, D, F)
+- Files / Records: `license_evidence_register.json` & `issue_disposition.json` -> `UR-A2-001` (`libs/draco/draco_decoder.js`), `UR-A2-002` (`libs/draco/draco_decoder.wasm`), `UR-A2-003` (`libs/draco/draco_wasm_wrapper.js`).
+- Evidence:
+  1. `src/build.py` line 50 explicitly sets `"asset_revision": None if hit and g.get("promote_if_exact") else g.get("rev")`, forcing `asset_revision: null` ONLY on these 3 promoted records even though they bind to `mrdoob/three.js@r160:examples/jsm/libs/draco/gltf/*`. This suppresses `C1-02/L2_VERSION_MISMATCH` (`src/check.py` line 67 skips L2 whenever `asset_revision` is null), whereas `doc01` has `revisions: ["master"]`, `doc02` has `revisions: ["r160"]`, and `doc03` has `revisions: []`. `c1a_freeze.md` §5 explicitly conditions `EVIDENCE_COMPLETE` on `"GIT_BLOB_SHA1 binding to the r160 tree entry (three_r160_tree_subset.txt) and the license text with its scope and revision stated; otherwise PARTIAL"`.
+  2. Branch/revision mismatch admitted in each record's `conditions.other`: `doc02` (`three_r160_draco_README.md`) states the `gltf/` builds track Draco branch `gltf_2.0_draco_extension` (at ~2023 r160 build time), whereas `doc01` (`draco_LICENSE.txt`) was fetched from `google/draco` `master` on `2026-12-07`. Per Spec §2.2: `"No assumption that today's license applies to a historical version."` (Note: `doc02` links to `master/LICENSE`, which provides folder-level corroboration, not a pinned revision.)
+  3. Compiled toolchain runtime notices unverified: direct inspection of local `libs/draco/draco_decoder.js` and `libs/draco/draco_wasm_wrapper.js` shows zero license headers and extensive Emscripten runtime code (`EMSCRIPTEN_START_ASM`, `Emscripten Module object`, `emscripten_bind_*`; 343 hits in `draco_decoder.js`, 230 in `draco_wasm_wrapper.js`) plus Closure Compiler polyfills (`$jscomp` in `draco_wasm_wrapper.js`). All three records admit `"Emscripten toolchain runtime notices inside the compiled artifact: not evidenced either way"`, leaving Spec §3.1 `UR-A2-002` `"compiled artifact notices"` unresolved.
+  4. `UR-A2-003` (`draco_wasm_wrapper.js`) explicitly admits in `third_party_uncertainty`: `"whether the wrapper carries the same license text as the decoder is not evidenced; the r160 README states Apache License 2.0 at folder level for all three files"`. Spec §3.1 explicitly states for `UR-A2-003`: `"wrapper version and rights evidence; do not infer from .wasm"`.
+  5. Minor `rights_holder` overstatement: records state `"Google (google/draco authors)"`, whereas `doc01` contains only Apache-2.0 boilerplate (plus MIT for `docs/assets/js/ASCIIMathML.js` and Unlicense for `docs/assets/css/pygments/*`) with no filled-in Google copyright line, and `doc03` line 159 states `© 2017 - 2026 The Draco authors`.
+- Required restrictive status (G0 H / c1a_freeze.md §5): Gemini disagrees with `EVIDENCE_COMPLETE` on all three; more restrictive `documentary_status: PARTIAL` and disposition `OPEN_MISSING` (not `PROVEN_PENDING_MARTIN`) prevail until revision/scope/toolchain notices are independently evidenced.
+
+[HIGH-2] Embedded NVIDIA CORPORATION BSD-3-Clause license inside `libs/three/examples/jsm/shaders/FXAAShader.js` completely omitted (Section G)
+- File / Record: `license_evidence_register.json` -> `libs/three/examples/jsm/shaders/FXAAShader.js` (`G-THREE-R160`, `license_expression: MIT`, `rights_holder: "three.js authors"`, `evidence_refs: ["doc04"]`, `third_party_uncertainty`: generic CREDITS byte-binding gap only).
+- Evidence: Lines 52-76 of `libs/three/examples/jsm/shaders/FXAAShader.js` at BASE verbatim embed:
+  `// Copyright (c) 2014-2015, NVIDIA CORPORATION. All rights reserved.`
+  followed by the full 3-clause BSD license (`Redistribution and use in source and binary forms... Neither the name of NVIDIA CORPORATION...`).
+- Impact: Record claims only `MIT` / `three.js authors` citing `doc04` (`CODE_REPO` root LICENSE), violating Spec §3.1 (`Generic code repo license does not automatically cover ... third-party component uncertainty`). Needs explicit multi-license/dual-component recording (NVIDIA BSD-3-Clause notice requirement + copyright holder) and review whether `CONFLICT`/`UNKNOWN` applies to its historical `VERIFIED_DOCUMENTED` ("three.js r160 MIT") label.
+
+[HIGH-3] Stage C1a exceeds the 510 effective hard line maximum and has incomplete disclosure (Section H)
+- Files: `evidence/line_ledger.txt`, `evidence/inline_programs.txt`, `src/*.py`.
+- Evidence:
+  - Frozen `normalize.py` + `line_count.py` on `src/*.py` confirms `432` normalized lines (`0` over120, `0` chains).
+  - Adding executor's reported difflib replaced lines (`49`) = `481` before inline programs (upper bound `68` -> `500`).
+  - Under the Section H classification rule, **13 of 18 inline programs count** (`#2, #3, #4, #5, #6, #9, #12, #13, #14, #15, #16, #17, #18` = `105` raw lines) -> **`432 + 49 + 105 = 586` (+76 over 510)**; with upper bound `68` -> **`605` (+95)**. Even under the most lenient reading excluding `#3` and `#4` as read-only inspection (`85` lines) -> **`566` (+56 over 510)**. Executor's own totals: `622` (difflib) / `641` (upper bound).
+  - Four disclosure completeness defects under Spec §4:
+    1. `#15` (declared 18 lines, only 16 printed; cut off at `print('changed-old-lines',dic`) and `#18` (cut off at `.../inline`) are truncated at 900 chars by `#18`'s own `print(s[:900])`.
+    2. `#18`'s regex `python3( -I)? (-c|- <<)|sed -i|node -e` misses pure bash loops (including the background `REG-POST` loop writing `tasks/bcirbx28d.output` that raced with `C075` on `seq 80`, and the `REG-PRE` loop) and starts only at `'C1a RELEASED'` (though `#1` idx=1139 appears inside it).
+    3. Inline programs were never normalized/checked with `line_count.py` and heavily violate Spec §4 formatting (`14/18` have lines >120 chars up to 561 chars; `18/18` contain `;` or `&&` chaining; `#13` compresses multi-statement Python onto a 520-char line).
+    4. Intermediate/replaced versions of `src/*.py` are not retained in the archive, so `49`/`68` replaced lines cannot be independently recomputed from archive contents alone.
+
+[MEDIUM-1] `doc16` (`polyhaven_barrel_03.html`, `ASSET_SPECIFIC`, creator `Serhii Khromov`) is completely uncited across the entire LER (Section G)
+- Files / Records: `license_evidence_register.json` -> all 5 `barrel_03` records (`models/polyhaven/Models/gltf/1k/barrel_03/barrel_03_1k.gltf`, `.../4k/barrel_03/barrel_03.bin`, `.../jpg/1k/barrel_03/barrel_03_{arm,diff,nor_gl}_1k.jpg`).
+- Evidence: `c1_source_pack_v1.tar.xz` contains `doc16` (`docs/polyhaven_barrel_03.html`, `145,611 B`), which states `"authors":{"Serhii Khromov":"All"}` and `CC0 1.0 Universal - public domain dedication, no attribution required`. In `source_document_ledger.json`, `doc16` is classified `scope: ASSET_SPECIFIC`, yet `0` records in `license_evidence_register.json` reference `doc16`. All 51 Poly Haven records (including all 5 `barrel_03` files) cite only `["doc15", "doc17"]` and carry `rights_holder: "Poly Haven (platform; per-asset creators not captured except barrel_03)"` without naming `Serhii Khromov` on `barrel_03`.
+
+[MEDIUM-2] Wrong Creative Commons legal-code document (`doc14`, CC BY 4.0) cited for `CC-BY-SA-4.0` and `CC-BY-NC-SA-4.0` car models; `doc13` SPA lacks CC BY-SA/BY-NC-SA text (Sections D, F)
+- Files / Records: `UR-A2-007` (`fordgt500cop.glb`, `CC-BY-NC-SA-4.0`), `UR-A2-008` (`lexuslc500.glb`, `CC-BY-NC-SA-4.0`), `UR-A2-009` (`porsche911.glb`, `CC-BY-SA-4.0`) in both LER and `issue_disposition.json`.
+- Evidence: All three cite `["doc13", "doc14", "doc25/26/27"]`. `doc14` is `cc_by_4_legalcode.html` (CC BY 4.0, NOT ShareAlike or NonCommercial). `doc13` (`sketchfab_licenses.html`, also single-role evidence as Gemini hit AWS WAF 202) contains 0 occurrences of `by-sa`, `by-nc-sa`, `sharealike`, or `creativecommons.org/licenses/` links. `UR-A2-009` notes `"BY-SA legal code not in pack"`, while `UR-A2-007` and `UR-A2-008` omit noting that `CC-BY-NC-SA-4.0` legal code is absent from the pack yet still cite `doc14`.
+
+[MEDIUM-3] Factual git-history misstatement for `manifest.zh-TW.webmanifest` (`GH-008` `--follow` misread) (Section E)
+- Files / Records: `license_evidence_register.json` -> `manifest.zh-TW.webmanifest`; `license_audit_summary.md` §3.
+- Evidence: Executor claims `"first added in bulk commit 563967b"` and `"Commits touching it: 2 (563967b, T-003E PR #20)"`. Independent `git log -- manifest.zh-TW.webmanifest` (without `--follow`), `GH-009.txt` (`git show --stat 563967b`), and `git show --stat --find-copies-harder a9de6372` prove `manifest.zh-TW.webmanifest` was NOT in `563967b`; it was newly created in commit `a9de6372af087635715511797b654ce7d8e6600e` (`T-003E: English and Traditional Chinese interface (#20)`) as a localized copy of `manifest.webmanifest` (`manifest.webmanifest => manifest.zh-TW.webmanifest`). `GH-008.txt` (seq 59) used `git log --follow`, causing the misattribution. Status `PARTIAL` / `REVIEW_REQUIRED` remains appropriate, but the provenance text and summary table are factually incorrect.
+
+[MEDIUM-4] Process incident `#7`: attempted `glob('*.json')` inside `specs/we04/c1/freeze/c1a/` (Section I)
+- File: `evidence/inline_programs.txt` (`#7`, `idx=1734`), `evidence/line_ledger.txt`.
+- Evidence: Executor attempted to execute `for f in glob.glob('*.json'): d=json.load(open(f))` inside `specs/we04/c1/freeze/c1a/`, which includes forbidden oracle file `c1a_real_external_oracle.json`. Executor discloses it was `"DENIED by the session's guard before running ... not executed"`. Because the live session transcript is outside the archive, Gemini cannot independently verify the denial, though `#8` (`idx=1743`) immediately reads `c1a_schemas.json` directly and `command_log.jsonl` has 0 forbidden-file hits.
+
+[LOW-1] Minor `rights_holder` / credit inaccuracies on `Soldier.glb`, `Xbot.glb`, `cannon-es.js`, and third-party ports inside `libs/three/examples/jsm/` (Sections D, G)
+- `UR-A2-005` (`models/Soldier.glb`) & `UR-A2-006` (`models/Xbot.glb`): `rights_holder` states `"Adobe Mixamo (credited by the r160 example page)"`, whereas `doc05` L18 & `doc06` L21 credit only `(model from mixamo.com)` without the word `"Adobe"` (Adobe affiliation comes from `doc10`).
+- `libs/cannon-es/cannon-es.js`: cites `doc20` (`Copyright (c) 2015 cannon.js Authors`) and `doc21` (`package.json`, `author: "Stefan Hedman"`, `contributors: Cody Persinger, Marco Fugaro`), while `rights_holder` states only `"cannon.js Authors"`.
+- `libs/three/examples/jsm/{math/SimplexNoise.js,objects/Sky.js,objects/Water.js,shaders/SMAAShader.js,shaders/SSAOShader.js}` contain upstream port attribution comments (e.g., `iryoku/smaa v2.8`, Stefan Gustavson) not noted in `third_party_uncertainty` (unlike `FXAAShader.js`, these carry no distinct embedded license text).
+
+[ENV / BASELINE-1] `09_urban` (`node tools/test/urban_check.mjs`) exited 1 on both initial run and single rerun on Gemini VM due to timer quantization (Section J)
+- Command: `node tools/test/urban_check.mjs` at BASE `7d1681e20db4fed0fd726ff860f136b19ef38814` (unchanged `index.html` `d1a2f20a...`).
+- Evidence: Initial run (`178s`, exit 1) and single rerun (`176s`, exit 1) both failed at `tools/test/urban_check.mjs:79` (`AssertionError [ERR_ASSERTION]: physics ratio exceeds 1.35`). In both runs, `DESKTOP_HIGH` passed cleanly (`medianRatio = 1.061889` and `1.086433`), all `PHONE_LOW` geometry/body/draw assertions passed, and `PHONE_LOW` `p95Ms` was `0.328-0.418 ms`, but `PHONE_LOW` `medianMs` quantized to `0` under this VM's `performance.now()` resolution, producing `0 / 0 = NaN` (JSON `null`) so `NaN <= 1.35` evaluated `false`. Note: this same script passed (`exit 0`) on an earlier boot of this VM at `d9eec54a` (byte-identical runtime). Reported honestly as `FAIL` on exit code (21/22 exit 0, 1/22 exit 1).
+
+====================================================================
+3. DETAILED PER-SECTION VERIFICATION (A-J)
+====================================================================
+
+--- A. Archive Integrity: PASS ---
+- `Download_we04c1_a_NOT_FOR_RUNTIME.html`: 86,554 B, sha256 `39d35849425bbea1ec2d1324df1ab6b3ed2e08076ccddd6f347c8111c26405a1` (MATCH).
+- Decoded `we04c1_a_NOT_FOR_RUNTIME.tar.xz`: 64,496 B, sha256 `c0e125cfafb5bdd542fc8d3bcc8e70bd25f4b6c8e3e68bf87636a85209838d90` (MATCH; <= 10 MiB).
+- Members: 229 regular files, 0 dirs, 0 symlinks/hardlinks/devices, 0 duplicate names, 0 absolute paths, 0 `..` segments; unpacked size = 504,105 B (<= 50 MiB, <= 1,000 members).
+- JSON members: exactly 4 (`issue_disposition.json`, `license_evidence_register.json`, `manifest.json`, `source_document_ledger.json`). Note: `src/adjudication.json.txt` is stored with `.txt` suffix (valid pure JSON data, 90 lines, 12,351 B).
+- Closed `manifest.json` (`C1A_MANIFEST_V1`): 228 entries = every member except `manifest.json`; 0 missing, 0 extra, 0 duplicates, 0 byte/sha256 mismatches.
+- Companion inputs re-verified:
+  - Rev 3 HTML `65,695 B` (`5e87ce23...32ae`) -> archive `47,216 B` (`13d37314...0e85`), 19 regular files, 18/18 manifest match.
+  - Source pack HTML `163,848 B` (`aa8d4088...e27c`) -> archive `121,844 B` (`56e60b8c...327ab`), 28 regular files + 1 dir, 27/27 ledger match.
+
+--- B. Independent Assertion Catalog, Fixtures, Real Artifacts & NC-C1-19/20: PASS WITH FINDINGS ---
+- Independent verifier authored outside repo: `gemini_c1a_verifier.py` (469 lines, 22,952 B, sha256 `6583e1d2d4413381c3ca8c074033807976a7397476da239e635608ee971a91ce`), built strictly from `c1a_schemas.json`, `license_conditions_table.json`, and `c1a_freeze.md` §3 (closed Draft 2020-12 structural validator + S1/S2/S3 + L0..L9 + D1/D2/SCHEMA).
+- Frozen fixtures (`specs/we04/c1/freeze/c1a/fixtures/c1a_fixtures.json`) — 12/12 PASS:
+  - `valid`: PASS (0 assertions fired)
+  - `NC-C1-01`: PASS — fired `['C1-01/S1_LOCAL_BYTES']` (primary matched)
+  - `NC-C1-02`: PASS — fired `['C1-02/L1_UNBOUND_PROMOTION', 'C1-02/L5_CODE_REPO_ONLY']` (primary + documented secondary matched)
+  - `NC-C1-03`: PASS — fired `['C1-02/L2_VERSION_MISMATCH']`
+  - `NC-C1-04`: PASS — fired `['C1-02/L3_CONDITION_OMITTED']`
+  - `NC-C1-05`: PASS — fired `['C1-02/L4_DISPOSITION_SET']`
+  - `NC-C1-06`: PASS — fired `['C1-02/L5_CODE_REPO_ONLY']`
+  - `NC-C1-19a`: PASS — fired `['C1-09/D1_OMITTED_FROM_MANIFEST']`
+  - `NC-C1-19b`: PASS — fired `['C1-09/D1_UNLISTED_JSON', 'C1-09/D1_OMITTED_FROM_MANIFEST']`
+  - `NC-C1-20a`: PASS — fired `['C1-09/D2_SEMANTIC_HASH']`
+  - `NC-C1-20c_POSITIVE_CONTROL`: PASS (0 assertions fired)
+  - `NC-C1-23`: PASS — fired `['C1-02/L6_DECISION_WITHOUT_EVIDENCE']`
+- Real executor artifacts (with external oracle recomputed independently from BASE git blobs, `c1_source_pack_v1.tar.xz` 27/27 strict without dynamic exemptions, and `specs/we04/a2/stage3/unresolved_register.json`):
+  - Structural/catalog assertions fired: `0` (all 4 schemas valid, all 3 semantic hashes match verbatim, 102/102 S1 match, 27/27 S2 strict pack match, 14/14 L4/L9 match).
+  - Recomputed semantic hashes:
+    - `license_evidence_register.json`: `4f3d376b35a345ef0afb7d0294305108d0a5d282abaff158b95389b7dbc9b66b` (MATCH)
+    - `source_document_ledger.json`: `245a91e358ddc6f1a26c8732ae05d02067d1e0cedfe134d14fa0b9df45b1d561` (MATCH)
+    - `issue_disposition.json`: `661229758ad4ebc62374f8d5a62600d1462865d07a676828dc9fbbb6e4943d10` (MATCH)
+  - Diagnostic finding (reason for `PASS WITH FINDINGS`): `src/build.py:50` intentionally strips `asset_revision` to `null` on the 3 `EVIDENCE_COMPLETE` Draco records (`DIAG_L2_NULL_REVISION` x3), bypassing strict `L2_VERSION_MISMATCH`. Also `models/Michelle.glb` (`doc07`) and `textures/waternormals.jpg` (`doc09`) are `PARTIAL`/`BLOCKED` records citing only `CODE_REPO` example pages (expected since no license is claimed).
+- Real-artifact NC-C1-19 / NC-C1-20 mutations — 4/4 PASS:
+  - `REAL-NC-C1-19a` (omit `issue_disposition.json` from `manifest.json`): fired `['C1-09/D1_OMITTED_FROM_MANIFEST']`
+  - `REAL-NC-C1-19b` (add `extra_unlisted.json` to `archive_members`): fired `['C1-09/D1_UNLISTED_JSON', 'C1-09/D1_OMITTED_FROM_MANIFEST']`
+  - `REAL-NC-C1-20a` (mutate `records[0].rights_holder` keeping old `semantic_hash`): fired `['C1-09/D2_SEMANTIC_HASH']`
+  - `REAL-NC-C1-20c` (reverse `records`, `documents`, `dispositions` and inner string arrays keeping original `semantic_hash`): PASS (0 assertions fired)
+
+--- C. Local SHA-256/Bytes & Runtime Ledger Path Set: PASS ---
+- `git rev-parse HEAD` = `7d1681e20db4fed0fd726ff860f136b19ef38814`; `--is-shallow-repository` = `false`; `git status --porcelain` = empty.
+- Recomputed all 102 LER records from `git cat-file blob HEAD:<path>`: **102/102 exact byte & SHA-256 match (0 mismatches)**.
+- Recomputed all 104 `specs/we04/c1/freeze/runtime_ledger_BASE_29b06306.tsv` records from `git cat-file blob HEAD:<path>`: **104/104 exact match**, total `56,783,418 B`.
+- `git ls-files` at BASE = `651` files minus `547` documented non-runtime exclusions (`specs/`, `tools/`, `.github/`, root `*.md`, `.gitignore`, `.nojekyll`, `handoffs/2026-11-19-claude-session.md`) = exact `104` runtime paths (`derived_rt == tsv_paths: True`).
+- Path set difference `runtime_ledger (104) - LER (102)` = `['CREDITS.txt', 'sw.js']` (exact A2 historical inventory boundary; `102/102` match Rev 3 `asset_license_register.json` paths, `historical_status`, and `historical_license_locator`).
+
+--- D. Status Review vs Ceilings, 11 Blockers & 3 Draco Promotions: FAIL ---
+- All 8 `GIT_BLOB_SHA1` bindings (`UR-A2-001..006`, `010`, `011`) independently verified against `git rev-parse HEAD:<path>` AND `specs/we04/c1/freeze/three_r160_tree_subset.txt`: 8/8 exact SHA-1 match.
+- `UR-A2-001` (`libs/draco/draco_decoder.js`), `UR-A2-002` (`libs/draco/draco_decoder.wasm`), `UR-A2-003` (`libs/draco/draco_wasm_wrapper.js`): Executor proposes `EVIDENCE_COMPLETE` / `REVIEW_REQUIRED`. **DISAGREE -> `PARTIAL` prevails** (see [HIGH-1]: `asset_revision: null` bypassing L2, `master` 2026-12-07 vs `gltf_2.0_draco_extension` r160 branch gap, unverified Emscripten/Closure compiled runtime notices, `UR-A2-003` unverified per-file wrapper license scope, minor `rights_holder` overstatement).
+- `UR-A2-004` (`models/Michelle.glb`): `PARTIAL` / `BLOCKED` / `INVESTIGATE`, cites `doc07` (no credit/license). Within ceiling (`at most PARTIAL`; note zero license evidence exists beyond r160 byte match).
+- `UR-A2-005` (`models/Soldier.glb`), `UR-A2-006` (`models/Xbot.glb`): `PARTIAL` / `BLOCKED` / `INVESTIGATE`, cite `doc05`/`doc06` (`mixamo.com`) + `doc10` (`mixamo_faq.html`: `"royalty free for personal, commercial, and non-profit projects"`, 0 mentions of redistribution/license) + `doc11`. Within ceiling; minor `rights_holder` note [LOW-1].
+- `UR-A2-007` (`models/cars/fordgt500cop.glb`, `CC-BY-NC-SA-4.0`, `ddiaz-design`, `doc27` `"Based on a Need For Speed Rivals 3d model"`), `UR-A2-008` (`models/cars/lexuslc500.glb`, `CC-BY-NC-SA-4.0`, `ddiaz-design`, `doc26` `"Based on a CSR2 3d model"`), `UR-A2-009` (`models/cars/porsche911.glb`, `CC-BY-SA-4.0`, `lionsharp`, `doc25` no game-rip note): all 3 stay `PARTIAL` / `BLOCKED` / `INVESTIGATE`, `NAME_SLUG_CANDIDATE`, `trademark_note: true`, game-derived statements present on Ford & Lexus. **Finding [MEDIUM-2]**: all 3 cite `doc14` (`CC-BY-4.0`) and `doc13` (lacks BY-SA/BY-NC-SA terms), and Ford/Lexus omit noting `CC-BY-NC-SA-4.0` legal text is absent from pack.
+- `UR-A2-010` (`models/ferrari.glb`): `PARTIAL` / `BLOCKED` / `INVESTIGATE`, `rights_holder: "vicent091036 (credited by the r160 example page)"` matches `doc08` L26, `trademark_note: true`, `doc12` (0 B) & `doc24` (404) properly noted as non-resolving. Within ceiling.
+- `UR-A2-011` (`textures/waternormals.jpg`): `PARTIAL` / `BLOCKED` / `INVESTIGATE`, cites `doc09` (no author/terms). Within ceiling.
+
+--- E. Four Icons & Four First-Party Text Files (`gh/GH-001..009`): FAIL ---
+- Verified all 9 `gh/GH-001..009.txt` files are byte-identical to `git log --follow ...` (GH-001..008) and `git show --stat 563967b` (GH-009) at BASE.
+- `css/app.css` (executor: `PARTIAL` / `REVIEW_REQUIRED` / `NONE`): **FAIL — MUST BE STRICTER (`CONFLICT` or `UNKNOWN` / `BLOCKED` / new issue `UR-C1A-005`)** due to embedded `/*! tailwindcss v3.4.17 | MIT License | https://tailwindcss.com*/` at line 6 byte 3,012 (see [CRITICAL-1]).
+- `manifest.zh-TW.webmanifest` (executor: `PARTIAL` / `REVIEW_REQUIRED` / `NONE`): Status **`PARTIAL` supported**, but provenance description has factual error [MEDIUM-3] (created in PR #20 `a9de6372`, NOT in bulk commit `563967b`).
+- `index.html` (41 commits, 0 external URLs, 0 third-party license/copyright/SPDX banners) & `manifest.webmanifest` (2 commits: `563967b` & PR #20, 0 third-party markers): **`PARTIAL` / `REVIEW_REQUIRED` supported** (git history shows commits, not copyright ownership; neither `NOT_APPLICABLE_PROVEN` nor `UNKNOWN` is warranted).
+- Four icons `icons/{apple-touch-icon,icon-192,icon-512,icon-maskable-512}.png` (`UR-C1A-001..004`): Independently parsed PNG chunks at BASE — all 4 contain ONLY `IHDR`, `IDAT`, `IEND` (zero `tEXt`/`iTXt`/`zTXt` metadata; dimensions 180x180, 192x192, 512x512, 512x512) and appear in only 1 commit (`563967b` bulk import with 80+ third-party assets). **`UNKNOWN` / `BLOCKED` / `INVESTIGATE` (`UR-C1A-001..004`) is supported** and should NOT be loosened.
+
+--- F. Dispositions (`issue_disposition.json`, 14 records): FAIL ---
+- Count and ID set: 14 records (`UR-A2-001..014`), matching `c1a_freeze.md` §2; `totals` consistent (`PROVEN_PENDING_MARTIN: 3`, `OPEN_MISSING: 8`, `CARRIED_REPORT_ONLY: 3`).
+- `UR-A2-012..014`: All 3 are `CARRIED_REPORT_ONLY`, `report_only: true`, `path: null`, `evidence_refs: []`, and `verbatim_sha256` matches exact UTF-8 `missing_observation` in `specs/we04/a2/stage3/unresolved_register.json` (and Spec §3.2 verbatim table):
+  - `UR-A2-012`: `1787a5fd4d65f33cdffa75652c07acf5c84354002e1ec03945b225544b9d46fc` (MATCH)
+  - `UR-A2-013`: `a7512d77afae52554b3f29ff6f47fe78d2b54c3cc685c5a4785247aa679f0978` (MATCH)
+  - `UR-A2-014`: `5b173dc08f4044eeed13ca73fc937cfee7c03af99317d928ee9da2761f548f80` (MATCH)
+- `UR-A2-004..011` (8 `OPEN_MISSING`): Supported against Rev 3 `UNKNOWN` blockers and source pack (with [MEDIUM-2] note on `doc14` in `UR-A2-007..009`).
+- `UR-A2-001..003` (3 `PROVEN_PENDING_MARTIN`): **FAIL** — per Section D [HIGH-1], Draco does not satisfy `EVIDENCE_COMPLETE`; dispositions must revert to `OPEN_MISSING`.
+
+--- G. Stratified Sample of 14 Non-Blocker, Non-Draco Records: FAIL ---
+- Selection rule (deterministic, stratified across all 6 third-party historical `VERIFIED_DOCUMENTED` groups):
+  1. All 3 singleton groups (`G-CANNON`, `G-MESHOPT`, `G-KENNEY`) = 3 records.
+  2. First file alphabetically per font family in `G-FONTS` (`orbitron`, `rajdhani`) = 2 records.
+  3. Four `G-POLYHAVEN` records covering the 3 media/extensions of `barrel_03` (`1k .gltf`, `4k .bin`, `1k diff .jpg` — the asset with `doc16` in the pack) plus first texture alphabetically in `textures/polyhaven/` (`asphalt_02_nor_gl_1k.jpg`) = 4 records.
+  4. Five `G-THREE-R160` records covering core (`three.module.js`), loaders (`DRACOLoader.js`), math (`SimplexNoise.js`), and shaders with upstream ports (`FXAAShader.js`, `SMAAShader.js`) = 5 records.
+- Results (14 records checked against cited pack docs AND local BASE file headers):
+  1. `libs/cannon-es/cannon-es.js` (`G-CANNON`, `PARTIAL`, `MIT`, `doc20`/`doc21`): PASS WITH MINOR NOTE (`doc20` states `cannon.js Authors`; `doc21` also names `Stefan Hedman` + contributors; local file has `@author` tags).
+  2. `libs/meshoptimizer/meshopt_simplifier.js` (`G-MESHOPT`, `PARTIAL`, `MIT`, `doc22`): PASS (`doc22` & local header both state `Copyright (c) 2016-2026 Arseny Kapoulkine`, MIT).
+  3. `models/cars/kenney_traffic.glb` (`G-KENNEY`, `PARTIAL`, `CC0-1.0`, `doc17`/`doc23`): PASS (`doc23` OpenGameArt states `Car Kit`, uploader `Kenney`, `CC0`; name-mapped caveat & `kenney.nl` 403 properly recorded).
+  4. `fonts/orbitron-latin-600-normal.woff2` (`G-FONTS`, `PARTIAL`, `OFL-1.1`, `doc18`): PASS (`doc18` states `Copyright 2018 The Orbitron Project Authors`, OFL 1.1).
+  5. `fonts/rajdhani-latin-600-normal.woff2` (`G-FONTS`, `PARTIAL`, `OFL-1.1`, `doc19`): PASS (`doc19` states `Copyright (c) 2014 Indian Type Foundry`, OFL 1.1).
+  6. `models/polyhaven/Models/gltf/1k/barrel_03/barrel_03_1k.gltf` (`G-POLYHAVEN`, `PARTIAL`, `CC0-1.0`, `doc15`/`doc17`): FINDING [MEDIUM-1] (`doc16` uncited; creator `Serhii Khromov` omitted despite `rights_holder` saying `"except barrel_03"`).
+  7. `models/polyhaven/Models/gltf/4k/barrel_03/barrel_03.bin` (`G-POLYHAVEN`): FINDING [MEDIUM-1] (same).
+  8. `models/polyhaven/Models/jpg/1k/barrel_03/barrel_03_diff_1k.jpg` (`G-POLYHAVEN`): FINDING [MEDIUM-1] (same).
+  9. `textures/polyhaven/asphalt_02/asphalt_02_nor_gl_1k.jpg` (`G-POLYHAVEN`, `PARTIAL`, `CC0-1.0`, `doc15`/`doc17`): PASS (matches Poly Haven CC0 platform docs; recorded byte-binding gap).
+  10. `libs/three/build/three.module.js` (`G-THREE-R160`, `PARTIAL`, `MIT`, `rev=r160`, `doc04`): PASS (local L2-4 `@license Copyright 2010-2023 Three.js Authors SPDX-License-Identifier: MIT` matches `doc04`).
+  11. `libs/three/examples/jsm/loaders/DRACOLoader.js` (`G-THREE-R160`, `PARTIAL`, `MIT`, `doc04`): PASS (no conflicting header).
+  12. `libs/three/examples/jsm/math/SimplexNoise.js` (`G-THREE-R160`, `PARTIAL`, `MIT`, `doc04`): PASS WITH MINOR NOTE (L1 credits Stefan Gustavson Java port; no conflicting license text).
+  13. `libs/three/examples/jsm/shaders/FXAAShader.js` (`G-THREE-R160`, `PARTIAL`, `MIT`, `doc04`): **FAIL [HIGH-2]** (L52-76 explicitly embed `Copyright (c) 2014-2015, NVIDIA CORPORATION` BSD-3-Clause license; completely omitted from LER).
+  14. `libs/three/examples/jsm/shaders/SMAAShader.js` (`G-THREE-R160`, `PARTIAL`, `MIT`, `doc04`): PASS WITH MINOR NOTE (L6-8 cite `iryoku/smaa v2.8`; no embedded conflicting license text).
+
+--- H. Line Accounting (`src/*.py` & 18 Inline Programs vs 510 Hard Maximum): FAIL ---
+- Frozen `specs/we04/c1/freeze/normalize.py` + `line_count.py` run on all 7 `src/*.py` files extracted to scratch (exit 0; every raw `.py` was already byte-identical to normalized):
+  - `src/cl.py`: 31 lines (`over120=[]`, `chains=[]`)
+  - `src/step0.py`: 39 lines (`over120=[]`, `chains=[]`)
+  - `src/step0b.py`: 41 lines (`over120=[]`, `chains=[]`)
+  - `src/fxdiff.py`: 22 lines (`over120=[]`, `chains=[]`)
+  - `src/check.py`: 144 lines (`over120=[]`, `chains=[]`)
+  - `src/build.py`: 101 lines (`over120=[]`, `chains=[]`)
+  - `src/pack.py`: 54 lines (`over120=[]`, `chains=[]`)
+  - Subtotal `src/*.py`: **432 normalized lines** (matches `evidence/line_ledger.txt`). `src/adjudication.json.txt` verified as pure valid JSON data (90 lines, 12,351 B; excluded per handoff).
+- Classification of all 18 inline programs in `evidence/inline_programs.txt` under Section H rule (write/alter deliverable or compute reported number => COUNT; logic-free read-only view => EXCLUDE):
+  | # | idx | decl lines | body lines | max line chars | >120 / chain | Verdict | Reason |
+  |---:|---:|---:|---:|---:|---|---|---|
+  | 1 | 1139 | 1 | 1 | 561 | yes / yes | EXCLUDE (dedup; +1 if separate) | Alters `step0b.py` (counted in replaced lines) & writes `step0_pack_c.txt` |
+  | 2 | 1417 | 1 | 1 | 237 | yes / yes | COUNT (1) | `sed -i` alters deliverable input `src/adjudication.json` |
+  | 3 | 1688 | 14 | 14 | 176 | yes / yes | COUNT (14) | Two `python3 -c` scripts extracting LER/DISP facts/counts for summary |
+  | 4 | 1697 | 6 | 6 | 147 | yes / yes | COUNT (6) | `python3 -c` filtering 4 records used in summary (borderline inspection) |
+  | 5 | 1712 | 9 | 9 | 149 | yes / yes | COUNT (9) | `collections.Counter()` computing group breakdown reported in summary |
+  | 6 | 1717 | 2 | 2 | 262 | yes / yes | COUNT (2) | `sed -i` alters `license_audit_summary.md` & computes doc count `36` |
+  | 7 | 1734 | 8 | 8 | 107 | no / yes | EXCLUDE (0) | Denied by session guard before execution (flagged in Section I) |
+  | 8 | 1743 | 2 | 2 | 211 | yes / yes | EXCLUDE (0) | Read-only view of `c1a_schemas.json` `C1A_MANIFEST_V1` |
+  | 9 | 1756 | 7 | 7 | 210 | yes / yes | COUNT (7) | Heredoc Python modifying `src/pack.py` (deliverable builder) |
+  | 10 | 1771 | 14 | 14 | 105 | no / yes | EXCLUDE (0) | Read-only transcript search; executor notes no result used |
+  | 11 | 1777 | 12 | 12 | 83 | no / yes | EXCLUDE (0) | Read-only transcript text search (no arithmetic computation) |
+  | 12 | 1797 | 1 | 1 | 412 | yes / yes | COUNT (1) | `sed -i` alters deliverable `evidence/files_read.txt` |
+  | 13 | 1816 | 1 | 1 | 520 | yes / yes | COUNT (1) | Runs `C075` counter & parses JSON counts reported in `line_ledger.txt` |
+  | 14 | 1833 | 14 | 14 | 185 | yes / yes | COUNT (14) | Computes Write/Edit line counts from transcript for `line_ledger.txt` |
+  | 15 | 1837 | 18 | 16* | 157 | yes / yes | COUNT (18) | Computes `difflib` `49` & upper bound `65` (*truncated at 900 chars!) |
+  | 16 | 1843 | 12 | 12 | 113 | no / yes | COUNT (12) | Searches transcript to compute `+2` sed / `+1` heredoc edits (`65->68`) |
+  | 17 | 1859 | 5 | 5 | 282 | yes / yes | COUNT (5) | Parses `command_log.jsonl` for `REG-POST` statuses & `medianRatio` |
+  | 18 | 1887 | 15 | 15* | 130 | yes / yes | COUNT (15) | Writes `inline_enum.txt` / computes table (*truncated at 900 chars!) |
+- Totals vs **510** effective hard maximum (`400 + 80 + 30`):
+  - Gemini strict H-rule count (13 programs = 105 raw lines):
+    - With difflib replaced (49): `432 + 49 + 105 = 586` (**+76 over 510**)
+    - With upper-bound replaced (68): `432 + 68 + 105 = 605` (**+95 over 510**)
+  - Gemini lenient sensitivity (also excluding `#3` & `#4`, leaving 11 programs = 85 raw lines):
+    - With difflib replaced (49): `432 + 49 + 85 = 566` (**+56 over 510**)
+  - Including `#1` (+1) and `#11` (+12) -> `599` (difflib) / `618` (upper bound).
+  - Executor's reported totals (all `#2..#18` = 141): `622` (difflib) / `641` (upper bound).
+- **Disclosure completeness: INCOMPLETE** (see [HIGH-3]: `#15` & `#18` truncated at 900 chars; regex misses bash regression loops; inline commands unnormalized with pervasive >120-char and chaining violations; prior `src/*.py` revisions not retained in archive so `49`/`68` replaced lines cannot be independently recomputed).
+
+--- I. Process: PASS WITH FINDINGS ---
+- `evidence/command_log.jsonl` verified (97 entries, seq 1..97, duplicate `seq 80`, missing `seq 81`, ends at `seq 97`):
+  - First `seq 80` (`C075` `line_count.py`, `2026-12-07T23:19:25Z`, `stdout_sha256` `0fe930dd...33b8`) matches `evidence/cmd/0080_C075_linecount.stdout` (705 B).
+  - Second `seq 80` (`REG-POST` `collision_check.mjs`, `2026-12-07T23:18:36Z`, `stdout_sha256` `a156957b...7d60`) matches `evidence/cmd/0080.stdout` (8,337 B).
+  - `seq 97` (`REG-POST-COLLISION-RERUN` `collision_check.mjs`, `2026-12-07T23:47:40Z`, `stdout_sha256` `a156957b...7d60`) matches `evidence/cmd/0097.stdout` (8,337 B).
+  - Matches `evidence/log_anomalies.txt` disclosure (items 1-5).
+- `evidence/files_read.txt` & forbidden oracle scan:
+  - 0 occurrences of any of the 5 forbidden oracle filenames in `evidence/command_log.jsonl` or anywhere in the archive except the `"Never opened:"` declaration in `evidence/files_read.txt`.
+  - Finding [MEDIUM-4]: `#7` in `evidence/inline_programs.txt` attempted `glob.glob('*.json')` in `specs/we04/c1/freeze/c1a/` (disclosed as blocked before execution by session guard; not independently verifiable from archive).
+  - Minor note: `files_read.txt` says `"PNG chunk listing for the four icons"`, whereas seq 63 (`GH-PNG`) ran `grep -a` on raw bytes rather than parsing PNG chunks (Gemini parsed the PNG chunks independently and confirmed no text chunks exist).
+- Clearance isolation check: `0` LER records have `operational_status == ELIGIBLE_FOR_SEPARATE_ADMISSION_REVIEW` (`90 REVIEW_REQUIRED`, `12 BLOCKED`); `0` LER records have `test_fixture == True`; `0` DISP records have `RESOLVED_BY_RECORDED_DECISION`; `license_audit_summary.md` explicitly disclaims legal opinion/clearance. (Over-promotion of Draco `EVIDENCE_COMPLETE` / `PROVEN_PENDING_MARTIN` is covered under D & F; `css/app.css` false "no third-party marker" is covered under E.)
+
+--- J. Baseline Regression (22 Commands at BASE `7d1681e2`, No Browser): FAIL ---
+Executed independently in `/home/antigravity/martinhsu2010-blip/Martin-Hsu` (logs written strictly outside repo); post-run `git rev-parse HEAD` = `7d1681e20db4fed0fd726ff860f136b19ef38814`, `--is-shallow-repository` = `false`, `git status --porcelain` = empty.
+
+| # | Check | Exit | Time | Summary |
+|---|---|---:|---:|---|
+| 01 | `python3 tools/test/syntax_check.py` | 0 | 0s | RESULT: PASS |
+| 02 | `python3 tools/test/i18n_check.py` | 0 | 2s | RESULT: PASS (332 bilingual keys) |
+| 03 | `node tools/test/i18n_check.mjs` | 0 | 0s | RESULT: PASS |
+| 04 | `node tools/test/hud_check.mjs` | 0 | 1s | RESULT: PASS |
+| 05 | `node tools/test/camera_check.mjs 7d1681e20db4fed0fd726ff860f136b19ef38814` | 0 | 0s | RESULT: PASS |
+| 06 | `node tools/test/traffic_check.mjs` | 0 | 73s | RESULT: PASS |
+| 07 | `node tools/test/collision_check.mjs` | 0 | 305s | RESULT: PASS |
+| 08 | `node tools/test/suburb_check.mjs` | 0 | 76s | RESULT: PASS |
+| 09 | `node tools/test/urban_check.mjs` (initial) | 1 | 178s | FAIL: `AssertionError: physics ratio exceeds 1.35` (`PHONE_LOW medianRatio=null` via `0/0=NaN`; `DESKTOP_HIGH medianRatio=1.0619`) |
+| 09r | `node tools/test/urban_check.mjs` (1 rerun) | 1 | 176s | FAIL: `AssertionError: physics ratio exceeds 1.35` (`PHONE_LOW medianRatio=null` via `0/0=NaN`; `DESKTOP_HIGH medianRatio=1.0864`) |
+| 10 | `node tools/test/we03_frozen_sections_check.mjs` | 0 | 0s | RESULT: PASS |
+| 11 | `node tools/test/we03_a2_diagnostics_check.mjs` | 0 | 2s | RESULT: PASS |
+| 12 | `node tools/test/we03_b_chunk_registry_check.mjs` | 0 | 2s | RESULT: PASS |
+| 13 | `node tools/test/we03_c1_asset_registry_check.mjs` | 0 | 1s | RESULT: PASS |
+| 14 | `node tools/test/we03_c2_fixture_check.mjs` | 0 | 7s | RESULT: PASS |
+| 15 | `node tools/test/we03_c2b_replay_check.mjs` | 0 | 6s | RESULT: PASS |
+| 16 | `node tools/test/we03_c3_visual_lifecycle_check.mjs` | 0 | 15s | RESULT: PASS |
+| 17 | `node tools/test/we03_c4_lod_controller_check.mjs` | 0 | 18s | RESULT: PASS |
+| 18 | `node tools/test/we03_d_collision_lifecycle_check.mjs` | 0 | 6s | RESULT: PASS |
+| 19 | `node tools/test/we03_e1_predictive_scheduler_check.mjs` | 0 | 129s | RESULT: PASS |
+| 20 | `node tools/test/we03_e2_destination_readiness_check.mjs` | 0 | 20s | RESULT: PASS |
+| 21 | `node tools/test/we03_f1_stress_check.mjs` | 0 | 43s | RESULT: INCONCLUSIVE (f1a: 104 PASS / 0 FAIL / 18 NOT_RUN, 25/25 NCs RED) |
+| 22 | `node tools/test/we03_f1_report_check.mjs` | 0 | 1s | RESULT: INCONCLUSIVE (f1a valid, 104 PASS / 18 NOT_RUN) |
+
+Summary: 21 of 22 commands exit 0; 1 of 22 (`09_urban`) exit 1 on both attempts due to host `performance.now()` timer quantization (`PHONE_LOW medianMs = 0` -> `0/0 = NaN`).
+
+====================================================================
+4. WHAT I COULD NOT CHECK
+====================================================================
+- Executor's live Claude session transcript (`1ed34e65-9f45-5353-8891-af75dbf054b4.jsonl`): not in archive; therefore I could not independently verify (a) that `#7` (`glob('*.json')` in `freeze/c1a/`) was indeed blocked before execution, (b) the exact replaced-line counts (`49` difflib / `68` upper bound) from unretained intermediate versions of `src/*.py`, or (c) whether additional inline/bash commands occurred outside `#18`'s regex or before `'C1a RELEASED'`.
+- Truncated tails of inline programs `#15` and `#18` beyond character 900 in `evidence/inline_programs.txt`.
+- Any live external URLs (forbidden during review: 0 internet retrievals performed), including `doc13` (`sketchfab.com/licenses`, previously AWS WAF 202 for Gemini), `kenney.nl` (403), `CC-BY-SA-4.0` / `CC-BY-NC-SA-4.0` legal texts, Tailwind CSS v3.4.17 upstream LICENSE, or historical `google/draco` `gltf_2.0_draco_extension` branch LICENSE / Emscripten toolchain notices.
+- Real authorship/origin of the four PNG icons (`UR-C1A-001..004`) beyond binary PNG chunk inspection and repo git history.
+- Browser, PWA offline, or mobile device runtime tests (excluded by pre-start G0 J).
+
+====================================================================
+5. ALL COMPUTED SHA-256 HASHES (IN FULL, COPIED VERBATIM)
+====================================================================
+Inputs:
+- Download_we04c1_a_NOT_FOR_RUNTIME.html (86,554 B):  39d35849425bbea1ec2d1324df1ab6b3ed2e08076ccddd6f347c8111c26405a1
+- we04c1_a_NOT_FOR_RUNTIME.tar.xz (64,496 B):         c0e125cfafb5bdd542fc8d3bcc8e70bd25f4b6c8e3e68bf87636a85209838d90
+- Download_C1_source_pack_v1.html (163,848 B):        aa8d40881f026b50a5ce503d2bbf0cebf0e2855e24a52b7910d695648802e27c
+- c1_source_pack_v1.tar.xz (121,844 B):               56e60b8c73ac5bfba5c741e790e394320f8d6b97f79ffaff74c8f5eca94327ab
+- Download_WE04A2_Stage2_Rev3.html (65,695 B):        5e87ce23edf65b33e42da3b68f72d4104e94e37834376c18797602877cf32ae
+- we04a2_stage2_raw_evidence.tar.xz (47,216 B):       13d37314b11efae12b0af3d839c8dbeba1dce6f90175c5115c5e932bf80a0e85
+
+Executor Archive Deliverables & Semantic Hashes:
+- license_evidence_register.json (125,354 B):         e992f0b76e17012528d4ec0989ba7f224ab4134757aefd1ef8d7d577a6b97b2b
+  - recomputed semantic_hash:                         4f3d376b35a345ef0afb7d0294305108d0a5d282abaff158b95389b7dbc9b66b
+- source_document_ledger.json (23,948 B):             9c7ad3f6c566bd33ee9ba5c9068d5f4a7cbefffc95c76ac5d4bb03f3c9ac2762
+  - recomputed semantic_hash:                         245a91e358ddc6f1a26c8732ae05d02067d1e0cedfe134d14fa0b9df45b1d561
+- issue_disposition.json (4,259 B):                   567bc837d576e45387b1bbf6185d32caa9b4b9ade46c9b70feafd9d51cb55c25
+  - recomputed semantic_hash:                         661229758ad4ebc62374f8d5a62600d1462865d07a676828dc9fbbb6e4943d10
+- manifest.json (40,150 B):                           b90ebe90ceceda3fdb3d439f6016a152b65fea03a9398387c451af9bea70f7a8
+- license_audit_summary.md (7,955 B):                 317bab9e037b094295ecfe5676ef2d6dabdf53b58b279297e1d0aefb2367fd0d
+
+Executor Sources & Key Evidence Files:
+- src/adjudication.json.txt (12,351 B):               ad67c4187204e86122bbd4d35cb7f9d171022114165846a2c4e95a08dff43171
+- src/cl.py (1,198 B):                                03895ed4942cd2a93727f8c1b659f93dde8c3cfbeea02897fed8a33a9c824f73
+- src/step0.py (1,805 B):                             72867f1eadc0c025a228dc61ae9b2b5e71e4babcda57a9f6f2181ec3fc6c610d
+- src/step0b.py (2,207 B):                            13908209d4ec2fa64b11304502af5ab5871dba3d49836ba193355ebcd3cbb42a
+- src/fxdiff.py (846 B):                              277c1c01a0cc6596a304c9295fab941279a6a3c7d313595143bfde0798569d63
+- src/check.py (7,810 B):                             47b648675052a48f454b963c1ab18c7eb732bb96866d07e3160c301bd6595dae
+- src/build.py (7,197 B):                             c6da042ed9b28e3d3579fc185cced1c1e99384c15b8678ee2700e6c5d9e151f9
+- src/pack.py (2,486 B):                              d6b3f560204f8ac768b991ee21eeb832bbf2ccc69d48e3aad6a2db4a6cfbadc5
+- evidence/command_log.jsonl (37,679 B):              b0af1c5fb938a2a60bc9e636d9245c4d4d23605bd04ecfaf1fd66b1dbf931419
+- evidence/line_ledger.txt (3,541 B):                 717e0364c7b9be04a3630116d28f7d08a9c7c67703e38313bd8767510ece8e99
+- evidence/inline_programs.txt (10,200 B):            749cfae1a37542c759daf8c4a939ff84c0350460f5d98dd4466bd2aaf967fb41
+- evidence/log_anomalies.txt (1,397 B):               3f12550c26dacc62bf39940ffc3014adc7b201a2a0aa606a4aa6b7f4fd9d5b51
+- evidence/files_read.txt (1,539 B):                  92d8475fbd2f245fdd0ee8533057676598782c78ee9c042bc1e6880e0ef16ea1
+- evidence/regression.txt (1,056 B):                  c8d40d751d6ca5de5013d733940713ac62b60e76fee8a19cc1a4484e2267354b
+- evidence/cmd/0080_C075_linecount.stdout (705 B):    0fe930ddf430a8533f7b8129e810c449c0426aea37cab6591fc0c7857ea333b8
+- evidence/cmd/0080.stdout & 0097.stdout (8,337 B):   a156957bc27685764aaf9517ab8241e236abe0131dd2f1cc8d235b1f15447d60
+- evidence/cmd/0080*.stderr & 0097.stderr (0 B):      e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+
+Carried Verbatim `missing_observation` SHA-256 (from `specs/we04/a2/stage3/unresolved_register.json`):
+- UR-A2-012:                                          1787a5fd4d65f33cdffa75652c07acf5c84354002e1ec03945b225544b9d46fc
+- UR-A2-013:                                          a7512d77afae52554b3f29ff6f47fe78d2b54c3cc685c5a4785247aa679f0978
+- UR-A2-014:                                          5b173dc08f4044eeed13ca73fc937cfee7c03af99317d928ee9da2761f548f80
+
+Frozen Repo Reference Files (at BASE 7d1681e20db4fed0fd726ff860f136b19ef38814):
+- specs/WE-04C1-spec-v1.1.md (69,227 B):              f0bc032915eef25c1aa84c935e6fbecb1c13b79359b871322403440c83c67f79
+- specs/we04/c1/freeze/c1a/c1a_schemas.json (11,013 B): 0fd29f416c932c24d1bc3712162badd73c2981dcea673da7a80494a4df8e4dce
+- specs/we04/c1/freeze/c1a/license_conditions_table.json (1,035 B): f277ccdde1c5b20549fa56399888d34a8294918b83eca685b33f3ac8177c348b
+- specs/we04/c1/freeze/c1a/fixtures/c1a_fixtures.json (136,931 B): eeafc3ac9b21d0412567c973ebbf118c3e8ccfddaf99c56db64333db1558c46c
+- specs/we04/c1/freeze/runtime_ledger_BASE_29b06306.tsv (13,440 B): 7d6b3cc228b27ff103073a511c576c06b1eecba7eec07c90b5065d5700ebce5f
+- specs/we04/c1/source_pack/source_document_ledger.json (13,303 B): 1beb62c166051a2259fabe893e4689ddeb6192f9a9327be60b064640c1454837
+- specs/we04/c1/freeze/line_count.py (1,243 B):       dbaa0718928c366b017b9e651690ff94de1c249db2260fc590364f085cb27a6f
+- specs/we04/c1/freeze/normalize.py (462 B):          8ab6bec23fd2b6d1a4fc74a88343b9d117407fc9ca51c11401ad81652c281891
+
+Gemini Reviewer Independent Verification Code (retained in scratch outside repo, Spec §4):
+- gemini_c1a_verifier.py (469 lines, 22,952 B):       6583e1d2d4413381c3ca8c074033807976a7397476da239e635608ee971a91ce
+
+====================================================================
+6. FORBIDDEN ORACLE FILE STATEMENT
+====================================================================
+NONE of the five forbidden oracle files (`specs/we04/c1/freeze/c1a/c1a_oracle.py`, `c1a_real_external_oracle.json`, `build_fixtures.py`, `run_oracle_tests.py`, `oracle_test_output.txt`) were opened, read, grepped, or accessed by Gemini during Step 0 or this review.

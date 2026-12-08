@@ -1,0 +1,26 @@
+Files read by Claude-impl for C1a (BASE 7d1681e2, scratch clone c1clone; inputs in c1a/in)
+Never opened: freeze/c1a/c1a_oracle.py, c1a_real_external_oracle.json, build_fixtures.py, run_oracle_tests.py,
+oracle_test_output.txt.
+
+Spec and governance
+- specs/WE-04C1-spec-v1.1.md (sections 3, 3.1, 4, 5.1, 5.2, 5.3)
+- specs/we04/c1/prestart_audit.md (whole file)
+- specs/we04/c1/freeze/c1a/c1a_freeze.md
+- specs/we04/c1/freeze/c1a/c1a_schemas.json
+- specs/we04/c1/freeze/c1a/license_conditions_table.json
+- specs/we04/c1/freeze/c1a/fixtures/ (fixture inputs and expected results)
+- specs/we04/c1/freeze/three_r160_tree_subset.txt
+- specs/we04/c1/freeze/runtime_ledger_BASE_29b06306.tsv
+- specs/we04/c1/freeze/regression_runner.sh, regression_summary_BASE_29b06306.tsv
+- specs/we04/c1/freeze/line_count.py, normalize.py, test_counter.py (run only)
+- specs/we04/a2/stage3/unresolved_register.json (via git show at BASE)
+- specs/we04/c1/source_pack/source_document_ledger.json
+- Claude-review checkpoint decision (C1a 90%), C1a handoff and release text from Martin
+
+Inputs
+- Rev 3 archive members (in/rev3), including asset_license_register.json and audit_manifest.json
+- Source pack documents doc01..doc27 (in/pack/docs) and its ledger
+- CREDITS.txt at BASE
+- Local runtime files: bytes hashed (SHA-256 and git blob SHA-1); text grep only on css/app.css, index.html and
+  the two webmanifests; PNG chunk listing for the four icons (no asset binary was downloaded)
+- git log / git show --stat at BASE for the eight project files (GH-001..GH-009)

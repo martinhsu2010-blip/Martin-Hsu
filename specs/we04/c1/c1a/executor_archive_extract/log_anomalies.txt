@@ -1,0 +1,17 @@
+Command log anomalies and gaps (C1a, Claude-impl)
+
+1. Duplicate seq 80, missing seq 81.
+   The background REG-POST loop and the line counter (attempt C075) ran at the same time. src/cl.py takes
+   seq = number of log lines + 1, so both got seq 80; the next entry was 82.
+   - C075 line_count: log entry seq 80, stdout sha256 0fe930ddf430a8533f7b8129e810c449c0426aea37cab6591fc0c7857ea333b8.
+     Its stdout/stderr were copied to cmd/0080_C075_linecount.stdout/.stderr before being overwritten;
+     the copy's hash equals the log entry.
+   - REG-POST collision_check: log entry seq 80 (second line with that number). Its outputs overwrote
+     cmd/0080.stdout/.stderr, so cmd/0080.* now hold the collision_check output and the first C075 copy is
+     only in the _C075_linecount files. Rerun as seq 97 per Claude-review decision 2; both kept.
+2. Unlogged commands before release (step 0) and the earlier list: accepted as a gap by Claude-review.
+3. Commands after decision 1 not run through cl.py: the inline programs in line_ledger.txt part B and the
+   logic-free read-only commands in part D.
+4. The commands that build this archive (pack.py manifest, check.py real, pack.py tar) run after this log copy
+   was taken; their entries are in the live log and in the delivery report, not in this archive.
+5. GH-001..GH-009 copies come from cmd/0052-0060.stdout (git log / git show --stat at BASE).

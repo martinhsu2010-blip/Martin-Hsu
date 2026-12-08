@@ -1,0 +1,196 @@
+{
+ "base_commit": "7d1681e20db4fed0fd726ff860f136b19ef38814",
+ "dispositions": [
+  {
+   "decision_ref": null,
+   "disposition": "PROVEN_PENDING_MARTIN",
+   "evidence_refs": [
+    "doc01",
+    "doc02",
+    "doc03"
+   ],
+   "path": "libs/draco/draco_decoder.js",
+   "remediation_ref": null,
+   "report_only": false,
+   "ur_id": "UR-A2-001",
+   "verbatim_sha256": null
+  },
+  {
+   "decision_ref": null,
+   "disposition": "PROVEN_PENDING_MARTIN",
+   "evidence_refs": [
+    "doc01",
+    "doc02",
+    "doc03"
+   ],
+   "path": "libs/draco/draco_decoder.wasm",
+   "remediation_ref": null,
+   "report_only": false,
+   "ur_id": "UR-A2-002",
+   "verbatim_sha256": null
+  },
+  {
+   "decision_ref": null,
+   "disposition": "PROVEN_PENDING_MARTIN",
+   "evidence_refs": [
+    "doc01",
+    "doc02",
+    "doc03"
+   ],
+   "path": "libs/draco/draco_wasm_wrapper.js",
+   "remediation_ref": null,
+   "report_only": false,
+   "ur_id": "UR-A2-003",
+   "verbatim_sha256": null
+  },
+  {
+   "decision_ref": null,
+   "disposition": "OPEN_MISSING",
+   "evidence_refs": [
+    "doc07"
+   ],
+   "path": "models/Michelle.glb",
+   "remediation_ref": null,
+   "report_only": false,
+   "ur_id": "UR-A2-004",
+   "verbatim_sha256": null
+  },
+  {
+   "decision_ref": null,
+   "disposition": "OPEN_MISSING",
+   "evidence_refs": [
+    "doc05",
+    "doc10",
+    "doc11"
+   ],
+   "path": "models/Soldier.glb",
+   "remediation_ref": null,
+   "report_only": false,
+   "ur_id": "UR-A2-005",
+   "verbatim_sha256": null
+  },
+  {
+   "decision_ref": null,
+   "disposition": "OPEN_MISSING",
+   "evidence_refs": [
+    "doc06",
+    "doc10",
+    "doc11"
+   ],
+   "path": "models/Xbot.glb",
+   "remediation_ref": null,
+   "report_only": false,
+   "ur_id": "UR-A2-006",
+   "verbatim_sha256": null
+  },
+  {
+   "decision_ref": null,
+   "disposition": "OPEN_MISSING",
+   "evidence_refs": [
+    "doc13",
+    "doc14",
+    "doc27"
+   ],
+   "path": "models/cars/fordgt500cop.glb",
+   "remediation_ref": null,
+   "report_only": false,
+   "ur_id": "UR-A2-007",
+   "verbatim_sha256": null
+  },
+  {
+   "decision_ref": null,
+   "disposition": "OPEN_MISSING",
+   "evidence_refs": [
+    "doc13",
+    "doc14",
+    "doc26"
+   ],
+   "path": "models/cars/lexuslc500.glb",
+   "remediation_ref": null,
+   "report_only": false,
+   "ur_id": "UR-A2-008",
+   "verbatim_sha256": null
+  },
+  {
+   "decision_ref": null,
+   "disposition": "OPEN_MISSING",
+   "evidence_refs": [
+    "doc13",
+    "doc14",
+    "doc25"
+   ],
+   "path": "models/cars/porsche911.glb",
+   "remediation_ref": null,
+   "report_only": false,
+   "ur_id": "UR-A2-009",
+   "verbatim_sha256": null
+  },
+  {
+   "decision_ref": null,
+   "disposition": "OPEN_MISSING",
+   "evidence_refs": [
+    "doc08",
+    "doc12",
+    "doc24"
+   ],
+   "path": "models/ferrari.glb",
+   "remediation_ref": null,
+   "report_only": false,
+   "ur_id": "UR-A2-010",
+   "verbatim_sha256": null
+  },
+  {
+   "decision_ref": null,
+   "disposition": "OPEN_MISSING",
+   "evidence_refs": [
+    "doc09"
+   ],
+   "path": "textures/waternormals.jpg",
+   "remediation_ref": null,
+   "report_only": false,
+   "ur_id": "UR-A2-011",
+   "verbatim_sha256": null
+  },
+  {
+   "decision_ref": null,
+   "disposition": "CARRIED_REPORT_ONLY",
+   "evidence_refs": [],
+   "path": null,
+   "remediation_ref": null,
+   "report_only": true,
+   "ur_id": "UR-A2-012",
+   "verbatim_sha256": "1787a5fd4d65f33cdffa75652c07acf5c84354002e1ec03945b225544b9d46fc"
+  },
+  {
+   "decision_ref": null,
+   "disposition": "CARRIED_REPORT_ONLY",
+   "evidence_refs": [],
+   "path": null,
+   "remediation_ref": null,
+   "report_only": true,
+   "ur_id": "UR-A2-013",
+   "verbatim_sha256": "a7512d77afae52554b3f29ff6f47fe78d2b54c3cc685c5a4785247aa679f0978"
+  },
+  {
+   "decision_ref": null,
+   "disposition": "CARRIED_REPORT_ONLY",
+   "evidence_refs": [],
+   "path": null,
+   "remediation_ref": null,
+   "report_only": true,
+   "ur_id": "UR-A2-014",
+   "verbatim_sha256": "5b173dc08f4044eeed13ca73fc937cfee7c03af99317d928ee9da2761f548f80"
+  }
+ ],
+ "generated_utc": "2026-12-07T23:17:17Z",
+ "schema_id": "C1A_DISP_V1",
+ "semantic_hash": "661229758ad4ebc62374f8d5a62600d1462865d07a676828dc9fbbb6e4943d10",
+ "totals": {
+  "by_disposition": {
+   "CARRIED_REPORT_ONLY": 3,
+   "OPEN_MISSING": 8,
+   "PROVEN_PENDING_MARTIN": 3
+  },
+  "total": 14
+ }
+}
