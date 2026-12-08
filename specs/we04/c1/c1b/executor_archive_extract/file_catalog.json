@@ -1,0 +1,2477 @@
+{
+ "generated_utc": "2026-12-08T06:00:00Z",
+ "records": [
+  {
+   "bytes": 1026,
+   "container": "text",
+   "embedded_ids": [],
+   "evidence_class": "FILE_MEASURED",
+   "historical_locators": [
+    "specs/we04/c1/freeze/runtime_ledger_BASE_29b06306.tsv"
+   ],
+   "local_dep_ids": [],
+   "media_type": "text/plain",
+   "path": "CREDITS.txt",
+   "precache_entry_refs": [],
+   "rights_documentary_status": "NOT_IN_C1A_SCOPE",
+   "rights_operational_status": "NOT_IN_C1A_SCOPE",
+   "rights_ref": null,
+   "role": "runtime-support",
+   "sha256": "01352f87de46a716196a363daf3db4124ec79a644b69551581b5a24e34570456",
+   "unknown_reason": "outside the A2 inventory (102 files); measured from git at BASE",
+   "version": null
+  },
+  {
+   "bytes": 25187,
+   "container": "css",
+   "embedded_ids": [],
+   "evidence_class": "FILE_MEASURED",
+   "historical_locators": [
+    "asset_file_inventory.json#files/css/app.css"
+   ],
+   "local_dep_ids": [
+    "fonts/orbitron-latin-600-normal.woff2",
+    "fonts/orbitron-latin-800-normal.woff2",
+    "fonts/orbitron-latin-900-normal.woff2",
+    "fonts/rajdhani-latin-600-normal.woff2",
+    "fonts/rajdhani-latin-700-normal.woff2"
+   ],
+   "media_type": "css",
+   "path": "css/app.css",
+   "precache_entry_refs": [
+    "css/app.css"
+   ],
+   "rights_documentary_status": "UNKNOWN",
+   "rights_operational_status": "BLOCKED",
+   "rights_ref": "css/app.css",
+   "role": "runtime-support",
+   "sha256": "7f955a07e904a34cf8a19cdf46f5bff4980ffc596b2232d91cbcb4d19d2e3df8",
+   "unknown_reason": null,
+   "version": null
+  },
+  {
+   "bytes": 6588,
+   "container": "font",
+   "embedded_ids": [],
+   "evidence_class": "FILE_MEASURED",
+   "historical_locators": [
+    "asset_file_inventory.json#files/fonts/orbitron-latin-600-normal.woff2"
+   ],
+   "local_dep_ids": [],
+   "media_type": "font",
+   "path": "fonts/orbitron-latin-600-normal.woff2",
+   "precache_entry_refs": [
+    "fonts/orbitron-latin-600-normal.woff2"
+   ],
+   "rights_documentary_status": "PARTIAL",
+   "rights_operational_status": "REVIEW_REQUIRED",
+   "rights_ref": "fonts/orbitron-latin-600-normal.woff2",
+   "role": "asset",
+   "sha256": "585062e775d70397653192777533f65f3afb707320fcc2a4bc510470e03762e6",
+   "unknown_reason": null,
+   "version": null
+  },
+  {
+   "bytes": 6740,
+   "container": "font",
+   "embedded_ids": [],
+   "evidence_class": "FILE_MEASURED",
+   "historical_locators": [
+    "asset_file_inventory.json#files/fonts/orbitron-latin-800-normal.woff2"
+   ],
+   "local_dep_ids": [],
+   "media_type": "font",
+   "path": "fonts/orbitron-latin-800-normal.woff2",
+   "precache_entry_refs": [
+    "fonts/orbitron-latin-800-normal.woff2"
+   ],
+   "rights_documentary_status": "PARTIAL",
+   "rights_operational_status": "REVIEW_REQUIRED",
+   "rights_ref": "fonts/orbitron-latin-800-normal.woff2",
+   "role": "asset",
+   "sha256": "e2591ec1ac280053b8dc647b0a7d074578a2769a96ff454fb28e4c63257436cc",
+   "unknown_reason": null,
+   "version": null
+  },
+  {
+   "bytes": 6400,
+   "container": "font",
+   "embedded_ids": [],
+   "evidence_class": "FILE_MEASURED",
+   "historical_locators": [
+    "asset_file_inventory.json#files/fonts/orbitron-latin-900-normal.woff2"
+   ],
+   "local_dep_ids": [],
+   "media_type": "font",
+   "path": "fonts/orbitron-latin-900-normal.woff2",
+   "precache_entry_refs": [
+    "fonts/orbitron-latin-900-normal.woff2"
+   ],
+   "rights_documentary_status": "PARTIAL",
+   "rights_operational_status": "REVIEW_REQUIRED",
+   "rights_ref": "fonts/orbitron-latin-900-normal.woff2",
+   "role": "asset",
+   "sha256": "ce87e6a1b1955bbc7b1d2d1c30fb5b53af5e34edb5b93a33e28068054892ef74",
+   "unknown_reason": null,
+   "version": null
+  },
+  {
+   "bytes": 15732,
+   "container": "font",
+   "embedded_ids": [],
+   "evidence_class": "FILE_MEASURED",
+   "historical_locators": [
+    "asset_file_inventory.json#files/fonts/rajdhani-latin-600-normal.woff2"
+   ],
+   "local_dep_ids": [],
+   "media_type": "font",
+   "path": "fonts/rajdhani-latin-600-normal.woff2",
+   "precache_entry_refs": [
+    "fonts/rajdhani-latin-600-normal.woff2"
+   ],
+   "rights_documentary_status": "PARTIAL",
+   "rights_operational_status": "REVIEW_REQUIRED",
+   "rights_ref": "fonts/rajdhani-latin-600-normal.woff2",
+   "role": "asset",
+   "sha256": "433a7007e4747a02a790167a6efa2625855f013970ba49b9b739a5d3db8b2601",
+   "unknown_reason": null,
+   "version": null
+  },
+  {
+   "bytes": 15688,
+   "container": "font",
+   "embedded_ids": [],
+   "evidence_class": "FILE_MEASURED",
+   "historical_locators": [
+    "asset_file_inventory.json#files/fonts/rajdhani-latin-700-normal.woff2"
+   ],
+   "local_dep_ids": [],
+   "media_type": "font",
+   "path": "fonts/rajdhani-latin-700-normal.woff2",
+   "precache_entry_refs": [
+    "fonts/rajdhani-latin-700-normal.woff2"
+   ],
+   "rights_documentary_status": "PARTIAL",
+   "rights_operational_status": "REVIEW_REQUIRED",
+   "rights_ref": "fonts/rajdhani-latin-700-normal.woff2",
+   "role": "asset",
+   "sha256": "5b7e4a6f97163c2636724d4de90304fc895653dcfe64c67a7a22f26331ca5c5f",
+   "unknown_reason": null,
+   "version": null
+  },
+  {
+   "bytes": 2922,
+   "container": "png",
+   "embedded_ids": [],
+   "evidence_class": "FILE_MEASURED",
+   "historical_locators": [
+    "asset_file_inventory.json#files/icons/apple-touch-icon.png"
+   ],
+   "local_dep_ids": [],
+   "media_type": "png",
+   "path": "icons/apple-touch-icon.png",
+   "precache_entry_refs": [
+    "icons/apple-touch-icon.png"
+   ],
+   "rights_documentary_status": "UNKNOWN",
+   "rights_operational_status": "BLOCKED",
+   "rights_ref": "icons/apple-touch-icon.png",
+   "role": "asset",
+   "sha256": "22161ffc3d7ab302c111040b7799a4cbca1101781d2d7f2388c20de00ab0ecea",
+   "unknown_reason": null,
+   "version": null
+  },
+  {
+   "bytes": 3137,
+   "container": "png",
+   "embedded_ids": [],
+   "evidence_class": "FILE_MEASURED",
+   "historical_locators": [
+    "asset_file_inventory.json#files/icons/icon-192.png"
+   ],
+   "local_dep_ids": [],
+   "media_type": "png",
+   "path": "icons/icon-192.png",
+   "precache_entry_refs": [
+    "icons/icon-192.png"
+   ],
+   "rights_documentary_status": "UNKNOWN",
+   "rights_operational_status": "BLOCKED",
+   "rights_ref": "icons/icon-192.png",
+   "role": "asset",
+   "sha256": "cb85d6207f70453b6e83398da14627ccfe9c40bda1cdac1caaca3b99716b2e6c",
+   "unknown_reason": null,
+   "version": null
+  },
+  {
+   "bytes": 8040,
+   "container": "png",
+   "embedded_ids": [],
+   "evidence_class": "FILE_MEASURED",
+   "historical_locators": [
+    "asset_file_inventory.json#files/icons/icon-512.png"
+   ],
+   "local_dep_ids": [],
+   "media_type": "png",
+   "path": "icons/icon-512.png",
+   "precache_entry_refs": [
+    "icons/icon-512.png"
+   ],
+   "rights_documentary_status": "UNKNOWN",
+   "rights_operational_status": "BLOCKED",
+   "rights_ref": "icons/icon-512.png",
+   "role": "asset",
+   "sha256": "8977ee423d0e9cca5ea3ee2ae057c9e960ca3856b7f00e565288636db2ac3c40",
+   "unknown_reason": null,
+   "version": null
+  },
+  {
+   "bytes": 7820,
+   "container": "png",
+   "embedded_ids": [],
+   "evidence_class": "FILE_MEASURED",
+   "historical_locators": [
+    "asset_file_inventory.json#files/icons/icon-maskable-512.png"
+   ],
+   "local_dep_ids": [],
+   "media_type": "png",
+   "path": "icons/icon-maskable-512.png",
+   "precache_entry_refs": [
+    "icons/icon-maskable-512.png"
+   ],
+   "rights_documentary_status": "UNKNOWN",
+   "rights_operational_status": "BLOCKED",
+   "rights_ref": "icons/icon-maskable-512.png",
+   "role": "asset",
+   "sha256": "d8df9904fc783e8e0c07c23df9071eb2ef32f5dba03809aad1c86b5b792eb5e4",
+   "unknown_reason": null,
+   "version": null
+  },
+  {
+   "bytes": 1040152,
+   "container": "html",
+   "embedded_ids": [],
+   "evidence_class": "FILE_MEASURED",
+   "historical_locators": [
+    "asset_file_inventory.json#files/index.html"
+   ],
+   "local_dep_ids": [
+    "css/app.css",
+    "icons/apple-touch-icon.png",
+    "icons/icon-192.png",
+    "libs/cannon-es/cannon-es.js",
+    "libs/draco/draco_decoder.js",
+    "libs/draco/draco_decoder.wasm",
+    "libs/draco/draco_wasm_wrapper.js",
+    "libs/meshoptimizer/meshopt_simplifier.js",
+    "libs/three/build/three.module.js",
+    "manifest.webmanifest",
+    "manifest.zh-TW.webmanifest",
+    "models/Michelle.glb",
+    "models/Soldier.glb",
+    "models/Xbot.glb",
+    "models/ferrari.glb",
+    "models/polyhaven/Models/gltf/1k/barrel_03/barrel_03_1k.gltf",
+    "models/polyhaven/Models/gltf/1k/covered_car/covered_car_1k.gltf",
+    "models/polyhaven/Models/gltf/1k/modular_urban_apartments_facade/modular_urban_apartments_facade_1k.gltf",
+    "models/polyhaven/Models/gltf/1k/painted_wooden_bench/painted_wooden_bench_1k.gltf",
+    "models/polyhaven/Models/gltf/1k/street_lamp_01/street_lamp_01_1k.gltf",
+    "models/polyhaven/Models/gltf/1k/water_manhole_cover/water_manhole_cover_1k.gltf",
+    "models/polyhaven/Models/gltf/4k/barrel_03/barrel_03.bin",
+    "models/polyhaven/Models/gltf/4k/painted_wooden_bench/painted_wooden_bench.bin",
+    "models/polyhaven/Models/gltf/4k/water_manhole_cover/water_manhole_cover.bin",
+    "models/polyhaven/Models/gltf/8k/covered_car/covered_car.bin",
+    "models/polyhaven/Models/gltf/8k/modular_urban_apartments_facade/modular_urban_apartments_facade.bin",
+    "models/polyhaven/Models/gltf/8k/street_lamp_01/street_lamp_01.bin",
+    "models/polyhaven/Models/jpg/1k/barrel_03/barrel_03_arm_1k.jpg",
+    "models/polyhaven/Models/jpg/1k/barrel_03/barrel_03_diff_1k.jpg",
+    "models/polyhaven/Models/jpg/1k/barrel_03/barrel_03_nor_gl_1k.jpg",
+    "models/polyhaven/Models/jpg/1k/covered_car/covered_car_arm_1k.jpg",
+    "models/polyhaven/Models/jpg/1k/covered_car/covered_car_diff_1k.jpg",
+    "models/polyhaven/Models/jpg/1k/covered_car/covered_car_nor_gl_1k.jpg",
+    "models/polyhaven/Models/jpg/1k/modular_urban_apartments_facade/modular_urban_apartments_facade_objects_arm_1k.jpg",
+    "models/polyhaven/Models/jpg/1k/modular_urban_apartments_facade/modular_urban_apartments_facade_objects_diff_1k.jpg",
+    "models/polyhaven/Models/jpg/1k/modular_urban_apartments_facade/modular_urban_apartments_facade_objects_nor_gl_1k.jpg",
+    "models/polyhaven/Models/jpg/1k/modular_urban_apartments_facade/modular_urban_apartments_facade_plaster_arm_1k.jpg",
+    "models/polyhaven/Models/jpg/1k/modular_urban_apartments_facade/modular_urban_apartments_facade_plaster_diff_1k.jpg",
+    "models/polyhaven/Models/jpg/1k/modular_urban_apartments_facade/modular_urban_apartments_facade_plaster_nor_gl_1k.jpg",
+    "models/polyhaven/Models/jpg/1k/modular_urban_apartments_facade/modular_urban_apartments_facade_trim_01_arm_1k.jpg",
+    "models/polyhaven/Models/jpg/1k/modular_urban_apartments_facade/modular_urban_apartments_facade_trim_01_diff_1k.jpg",
+    "models/polyhaven/Models/jpg/1k/modular_urban_apartments_facade/modular_urban_apartments_facade_trim_01_nor_gl_1k.jpg",
+    "models/polyhaven/Models/jpg/1k/modular_urban_apartments_facade/modular_urban_apartments_facade_trim_02_arm_1k.jpg",
+    "models/polyhaven/Models/jpg/1k/modular_urban_apartments_facade/modular_urban_apartments_facade_trim_02_diff_1k.jpg",
+    "models/polyhaven/Models/jpg/1k/modular_urban_apartments_facade/modular_urban_apartments_facade_trim_02_nor_gl_1k.jpg",
+    "models/polyhaven/Models/jpg/1k/painted_wooden_bench/painted_wooden_bench_arm_1k.jpg",
+    "models/polyhaven/Models/jpg/1k/painted_wooden_bench/painted_wooden_bench_diff_1k.jpg",
+    "models/polyhaven/Models/jpg/1k/painted_wooden_bench/painted_wooden_bench_nor_gl_1k.jpg",
+    "models/polyhaven/Models/jpg/1k/street_lamp_01/street_lamp_01_arm_1k.jpg",
+    "models/polyhaven/Models/jpg/1k/street_lamp_01/street_lamp_01_diff_1k.jpg",
+    "models/polyhaven/Models/jpg/1k/street_lamp_01/street_lamp_01_nor_gl_1k.jpg",
+    "models/polyhaven/Models/jpg/1k/water_manhole_cover/water_manhole_cover_arm_1k.jpg",
+    "models/polyhaven/Models/jpg/1k/water_manhole_cover/water_manhole_cover_diff_1k.jpg",
+    "models/polyhaven/Models/jpg/1k/water_manhole_cover/water_manhole_cover_nor_gl_1k.jpg",
+    "textures/waternormals.jpg"
+   ],
+   "media_type": "html",
+   "path": "index.html",
+   "precache_entry_refs": [
+    "./",
+    "index.html"
+   ],
+   "rights_documentary_status": "PARTIAL",
+   "rights_operational_status": "REVIEW_REQUIRED",
+   "rights_ref": "index.html",
+   "role": "runtime-support",
+   "sha256": "d1a2f20abdd60f30f13187911d81e565f3a68d96860ace69b06d14b86a14a082",
+   "unknown_reason": null,
+   "version": null
+  },
+  {
+   "bytes": 346256,
+   "container": "js",
+   "embedded_ids": [],
+   "evidence_class": "FILE_MEASURED",
+   "historical_locators": [
+    "asset_file_inventory.json#files/libs/cannon-es/cannon-es.js"
+   ],
+   "local_dep_ids": [],
+   "media_type": "js",
+   "path": "libs/cannon-es/cannon-es.js",
+   "precache_entry_refs": [
+    "libs/cannon-es/cannon-es.js"
+   ],
+   "rights_documentary_status": "PARTIAL",
+   "rights_operational_status": "REVIEW_REQUIRED",
+   "rights_ref": "libs/cannon-es/cannon-es.js",
+   "role": "component",
+   "sha256": "f0700cbd3a482954949b9d58c1b0f76dcc74767750297647a39d8c40dd63d37c",
+   "unknown_reason": null,
+   "version": null
+  },
+  {
+   "bytes": 512465,
+   "container": "js",
+   "embedded_ids": [],
+   "evidence_class": "FILE_MEASURED",
+   "historical_locators": [
+    "asset_file_inventory.json#files/libs/draco/draco_decoder.js"
+   ],
+   "local_dep_ids": [],
+   "media_type": "js",
+   "path": "libs/draco/draco_decoder.js",
+   "precache_entry_refs": [
+    "libs/draco/draco_decoder.js"
+   ],
+   "rights_documentary_status": "PARTIAL",
+   "rights_operational_status": "REVIEW_REQUIRED",
+   "rights_ref": "libs/draco/draco_decoder.js",
+   "role": "component",
+   "sha256": "8625489da79a805f4f2a7d511c3e52d8b4085608a9d2a4d5f4f9de5db0aea04f",
+   "unknown_reason": null,
+   "version": null
+  },
+  {
+   "bytes": 192420,
+   "container": "wasm",
+   "embedded_ids": [],
+   "evidence_class": "FILE_MEASURED",
+   "historical_locators": [
+    "asset_file_inventory.json#files/libs/draco/draco_decoder.wasm"
+   ],
+   "local_dep_ids": [],
+   "media_type": "wasm",
+   "path": "libs/draco/draco_decoder.wasm",
+   "precache_entry_refs": [
+    "libs/draco/draco_decoder.wasm"
+   ],
+   "rights_documentary_status": "PARTIAL",
+   "rights_operational_status": "REVIEW_REQUIRED",
+   "rights_ref": "libs/draco/draco_decoder.wasm",
+   "role": "component",
+   "sha256": "a680d927bed9cb864ddbd63521868891af2bfbe755092761b4837487618df8ac",
+   "unknown_reason": null,
+   "version": null
+  },
+  {
+   "bytes": 58456,
+   "container": "js",
+   "embedded_ids": [],
+   "evidence_class": "FILE_MEASURED",
+   "historical_locators": [
+    "asset_file_inventory.json#files/libs/draco/draco_wasm_wrapper.js"
+   ],
+   "local_dep_ids": [],
+   "media_type": "js",
+   "path": "libs/draco/draco_wasm_wrapper.js",
+   "precache_entry_refs": [
+    "libs/draco/draco_wasm_wrapper.js"
+   ],
+   "rights_documentary_status": "PARTIAL",
+   "rights_operational_status": "REVIEW_REQUIRED",
+   "rights_ref": "libs/draco/draco_wasm_wrapper.js",
+   "role": "component",
+   "sha256": "8bb2952d2ba7d67e1414f8df819410cb0434a666be53f671fff75f68843d76f6",
+   "unknown_reason": null,
+   "version": null
+  },
+  {
+   "bytes": 67671,
+   "container": "js",
+   "embedded_ids": [],
+   "evidence_class": "FILE_MEASURED",
+   "historical_locators": [
+    "asset_file_inventory.json#files/libs/meshoptimizer/meshopt_simplifier.js"
+   ],
+   "local_dep_ids": [],
+   "media_type": "js",
+   "path": "libs/meshoptimizer/meshopt_simplifier.js",
+   "precache_entry_refs": [
+    "libs/meshoptimizer/meshopt_simplifier.js"
+   ],
+   "rights_documentary_status": "PARTIAL",
+   "rights_operational_status": "REVIEW_REQUIRED",
+   "rights_ref": "libs/meshoptimizer/meshopt_simplifier.js",
+   "role": "component",
+   "sha256": "c3098ee4cb4fc242b84f064c88898e76e44bf58b0e1f693507f323c08cdbb5ed",
+   "unknown_reason": null,
+   "version": null
+  },
+  {
+   "bytes": 1272972,
+   "container": "js",
+   "embedded_ids": [],
+   "evidence_class": "FILE_MEASURED",
+   "historical_locators": [
+    "asset_file_inventory.json#files/libs/three/build/three.module.js"
+   ],
+   "local_dep_ids": [],
+   "media_type": "js",
+   "path": "libs/three/build/three.module.js",
+   "precache_entry_refs": [
+    "libs/three/build/three.module.js"
+   ],
+   "rights_documentary_status": "PARTIAL",
+   "rights_operational_status": "REVIEW_REQUIRED",
+   "rights_ref": "libs/three/build/three.module.js",
+   "role": "component",
+   "sha256": "76dea8151bc9352aef3528b4262e249b2604f62543828328db978d060d61a495",
+   "unknown_reason": null,
+   "version": null
+  },
+  {
+   "bytes": 4625,
+   "container": "js",
+   "embedded_ids": [],
+   "evidence_class": "FILE_MEASURED",
+   "historical_locators": [
+    "asset_file_inventory.json#files/libs/three/examples/jsm/geometries/RoundedBoxGeometry.js"
+   ],
+   "local_dep_ids": [],
+   "media_type": "js",
+   "path": "libs/three/examples/jsm/geometries/RoundedBoxGeometry.js",
+   "precache_entry_refs": [
+    "libs/three/examples/jsm/geometries/RoundedBoxGeometry.js"
+   ],
+   "rights_documentary_status": "PARTIAL",
+   "rights_operational_status": "REVIEW_REQUIRED",
+   "rights_ref": "libs/three/examples/jsm/geometries/RoundedBoxGeometry.js",
+   "role": "component",
+   "sha256": "d20aeaf7077c459a8d952d215738d7b44fba028440bb862d84b622a34f0c80bb",
+   "unknown_reason": null,
+   "version": null
+  },
+  {
+   "bytes": 13628,
+   "container": "js",
+   "embedded_ids": [],
+   "evidence_class": "FILE_MEASURED",
+   "historical_locators": [
+    "asset_file_inventory.json#files/libs/three/examples/jsm/loaders/DRACOLoader.js"
+   ],
+   "local_dep_ids": [],
+   "media_type": "js",
+   "path": "libs/three/examples/jsm/loaders/DRACOLoader.js",
+   "precache_entry_refs": [
+    "libs/three/examples/jsm/loaders/DRACOLoader.js"
+   ],
+   "rights_documentary_status": "PARTIAL",
+   "rights_operational_status": "REVIEW_REQUIRED",
+   "rights_ref": "libs/three/examples/jsm/loaders/DRACOLoader.js",
+   "role": "component",
+   "sha256": "65c114ecb7b349cdc59c75b2c92d19cca672a138060dba0f60f64262fa40408c",
+   "unknown_reason": null,
+   "version": null
+  },
+  {
+   "bytes": 108522,
+   "container": "js",
+   "embedded_ids": [],
+   "evidence_class": "FILE_MEASURED",
+   "historical_locators": [
+    "asset_file_inventory.json#files/libs/three/examples/jsm/loaders/GLTFLoader.js"
+   ],
+   "local_dep_ids": [],
+   "media_type": "js",
+   "path": "libs/three/examples/jsm/loaders/GLTFLoader.js",
+   "precache_entry_refs": [
+    "libs/three/examples/jsm/loaders/GLTFLoader.js"
+   ],
+   "rights_documentary_status": "PARTIAL",
+   "rights_operational_status": "REVIEW_REQUIRED",
+   "rights_ref": "libs/three/examples/jsm/loaders/GLTFLoader.js",
+   "role": "component",
+   "sha256": "d073b438e6a07e1359741dd5d6c76c953420cc0d4fd84eb1bdde94315540e6a3",
+   "unknown_reason": null,
+   "version": null
+  },
+  {
+   "bytes": 14351,
+   "container": "js",
+   "embedded_ids": [],
+   "evidence_class": "FILE_MEASURED",
+   "historical_locators": [
+    "asset_file_inventory.json#files/libs/three/examples/jsm/math/SimplexNoise.js"
+   ],
+   "local_dep_ids": [],
+   "media_type": "js",
+   "path": "libs/three/examples/jsm/math/SimplexNoise.js",
+   "precache_entry_refs": [
+    "libs/three/examples/jsm/math/SimplexNoise.js"
+   ],
+   "rights_documentary_status": "PARTIAL",
+   "rights_operational_status": "REVIEW_REQUIRED",
+   "rights_ref": "libs/three/examples/jsm/math/SimplexNoise.js",
+   "role": "component",
+   "sha256": "9b8d541b77b0ddc79afaa6a1de8941452c191b8b9006f04e7b8fc422e2b263f7",
+   "unknown_reason": null,
+   "version": null
+  },
+  {
+   "bytes": 6819,
+   "container": "js",
+   "embedded_ids": [],
+   "evidence_class": "FILE_MEASURED",
+   "historical_locators": [
+    "asset_file_inventory.json#files/libs/three/examples/jsm/objects/Sky.js"
+   ],
+   "local_dep_ids": [],
+   "media_type": "js",
+   "path": "libs/three/examples/jsm/objects/Sky.js",
+   "precache_entry_refs": [
+    "libs/three/examples/jsm/objects/Sky.js"
+   ],
+   "rights_documentary_status": "PARTIAL",
+   "rights_operational_status": "REVIEW_REQUIRED",
+   "rights_ref": "libs/three/examples/jsm/objects/Sky.js",
+   "role": "component",
+   "sha256": "eacd17d5debec3b909d1208304d70024a59c38c58b6533fcd4711f8a6a0b63bc",
+   "unknown_reason": null,
+   "version": null
+  },
+  {
+   "bytes": 11216,
+   "container": "js",
+   "embedded_ids": [],
+   "evidence_class": "FILE_MEASURED",
+   "historical_locators": [
+    "asset_file_inventory.json#files/libs/three/examples/jsm/objects/Water.js"
+   ],
+   "local_dep_ids": [],
+   "media_type": "js",
+   "path": "libs/three/examples/jsm/objects/Water.js",
+   "precache_entry_refs": [
+    "libs/three/examples/jsm/objects/Water.js"
+   ],
+   "rights_documentary_status": "PARTIAL",
+   "rights_operational_status": "REVIEW_REQUIRED",
+   "rights_ref": "libs/three/examples/jsm/objects/Water.js",
+   "role": "component",
+   "sha256": "57eccb0c10e5d6c86a4e92a99f53a006c7c66a7fdc3102a0e141dfca3c614594",
+   "unknown_reason": null,
+   "version": null
+  },
+  {
+   "bytes": 4651,
+   "container": "js",
+   "embedded_ids": [],
+   "evidence_class": "FILE_MEASURED",
+   "historical_locators": [
+    "asset_file_inventory.json#files/libs/three/examples/jsm/postprocessing/EffectComposer.js"
+   ],
+   "local_dep_ids": [],
+   "media_type": "js",
+   "path": "libs/three/examples/jsm/postprocessing/EffectComposer.js",
+   "precache_entry_refs": [
+    "libs/three/examples/jsm/postprocessing/EffectComposer.js"
+   ],
+   "rights_documentary_status": "PARTIAL",
+   "rights_operational_status": "REVIEW_REQUIRED",
+   "rights_ref": "libs/three/examples/jsm/postprocessing/EffectComposer.js",
+   "role": "component",
+   "sha256": "d234e578618fa816955ebdc059c049c577e203e650e33cf22bde3f232c29e669",
+   "unknown_reason": null,
+   "version": null
+  },
+  {
+   "bytes": 2231,
+   "container": "js",
+   "embedded_ids": [],
+   "evidence_class": "FILE_MEASURED",
+   "historical_locators": [
+    "asset_file_inventory.json#files/libs/three/examples/jsm/postprocessing/MaskPass.js"
+   ],
+   "local_dep_ids": [],
+   "media_type": "js",
+   "path": "libs/three/examples/jsm/postprocessing/MaskPass.js",
+   "precache_entry_refs": [
+    "libs/three/examples/jsm/postprocessing/MaskPass.js"
+   ],
+   "rights_documentary_status": "PARTIAL",
+   "rights_operational_status": "REVIEW_REQUIRED",
+   "rights_ref": "libs/three/examples/jsm/postprocessing/MaskPass.js",
+   "role": "component",
+   "sha256": "328cf7db0da5d9be83ffe39d54b01d5ac1fddf108cc98182ddbb056f5c8b537f",
+   "unknown_reason": null,
+   "version": null
+  },
+  {
+   "bytes": 2398,
+   "container": "js",
+   "embedded_ids": [],
+   "evidence_class": "FILE_MEASURED",
+   "historical_locators": [
+    "asset_file_inventory.json#files/libs/three/examples/jsm/postprocessing/OutputPass.js"
+   ],
+   "local_dep_ids": [],
+   "media_type": "js",
+   "path": "libs/three/examples/jsm/postprocessing/OutputPass.js",
+   "precache_entry_refs": [
+    "libs/three/examples/jsm/postprocessing/OutputPass.js"
+   ],
+   "rights_documentary_status": "PARTIAL",
+   "rights_operational_status": "REVIEW_REQUIRED",
+   "rights_ref": "libs/three/examples/jsm/postprocessing/OutputPass.js",
+   "role": "component",
+   "sha256": "13817fc7a87f662d29d2c5e00f44d3a4588c9afac4a372de0cacb0e44e368ffd",
+   "unknown_reason": null,
+   "version": null
+  },
+  {
+   "bytes": 1706,
+   "container": "js",
+   "embedded_ids": [],
+   "evidence_class": "FILE_MEASURED",
+   "historical_locators": [
+    "asset_file_inventory.json#files/libs/three/examples/jsm/postprocessing/Pass.js"
+   ],
+   "local_dep_ids": [],
+   "media_type": "js",
+   "path": "libs/three/examples/jsm/postprocessing/Pass.js",
+   "precache_entry_refs": [
+    "libs/three/examples/jsm/postprocessing/Pass.js"
+   ],
+   "rights_documentary_status": "PARTIAL",
+   "rights_operational_status": "REVIEW_REQUIRED",
+   "rights_ref": "libs/three/examples/jsm/postprocessing/Pass.js",
+   "role": "component",
+   "sha256": "b3c6128340eaa37e40a6a2f1b738e894c855239417d50959759b34a2b5e89f92",
+   "unknown_reason": null,
+   "version": null
+  },
+  {
+   "bytes": 1915,
+   "container": "js",
+   "embedded_ids": [],
+   "evidence_class": "FILE_MEASURED",
+   "historical_locators": [
+    "asset_file_inventory.json#files/libs/three/examples/jsm/postprocessing/RenderPass.js"
+   ],
+   "local_dep_ids": [],
+   "media_type": "js",
+   "path": "libs/three/examples/jsm/postprocessing/RenderPass.js",
+   "precache_entry_refs": [
+    "libs/three/examples/jsm/postprocessing/RenderPass.js"
+   ],
+   "rights_documentary_status": "PARTIAL",
+   "rights_operational_status": "REVIEW_REQUIRED",
+   "rights_ref": "libs/three/examples/jsm/postprocessing/RenderPass.js",
+   "role": "component",
+   "sha256": "1c90c085312871c4bcdccfcf519499c6276dd503363fcf7cb7f703add45cf4a2",
+   "unknown_reason": null,
+   "version": null
+  },
+  {
+   "bytes": 49467,
+   "container": "js",
+   "embedded_ids": [],
+   "evidence_class": "FILE_MEASURED",
+   "historical_locators": [
+    "asset_file_inventory.json#files/libs/three/examples/jsm/postprocessing/SMAAPass.js"
+   ],
+   "local_dep_ids": [],
+   "media_type": "js",
+   "path": "libs/three/examples/jsm/postprocessing/SMAAPass.js",
+   "precache_entry_refs": [
+    "libs/three/examples/jsm/postprocessing/SMAAPass.js"
+   ],
+   "rights_documentary_status": "PARTIAL",
+   "rights_operational_status": "REVIEW_REQUIRED",
+   "rights_ref": "libs/three/examples/jsm/postprocessing/SMAAPass.js",
+   "role": "component",
+   "sha256": "f3508e3e17f40c1358921b5c7eb3ab60460d97b06fdadf6b0d40b52d3842c44a",
+   "unknown_reason": null,
+   "version": null
+  },
+  {
+   "bytes": 11421,
+   "container": "js",
+   "embedded_ids": [],
+   "evidence_class": "FILE_MEASURED",
+   "historical_locators": [
+    "asset_file_inventory.json#files/libs/three/examples/jsm/postprocessing/SSAOPass.js"
+   ],
+   "local_dep_ids": [],
+   "media_type": "js",
+   "path": "libs/three/examples/jsm/postprocessing/SSAOPass.js",
+   "precache_entry_refs": [
+    "libs/three/examples/jsm/postprocessing/SSAOPass.js"
+   ],
+   "rights_documentary_status": "PARTIAL",
+   "rights_operational_status": "REVIEW_REQUIRED",
+   "rights_ref": "libs/three/examples/jsm/postprocessing/SSAOPass.js",
+   "role": "component",
+   "sha256": "22ef811aeda777d2ba71d8f70cd332aa843782b9ffc559e6ba0dbfffa003061d",
+   "unknown_reason": null,
+   "version": null
+  },
+  {
+   "bytes": 1576,
+   "container": "js",
+   "embedded_ids": [],
+   "evidence_class": "FILE_MEASURED",
+   "historical_locators": [
+    "asset_file_inventory.json#files/libs/three/examples/jsm/postprocessing/ShaderPass.js"
+   ],
+   "local_dep_ids": [],
+   "media_type": "js",
+   "path": "libs/three/examples/jsm/postprocessing/ShaderPass.js",
+   "precache_entry_refs": [
+    "libs/three/examples/jsm/postprocessing/ShaderPass.js"
+   ],
+   "rights_documentary_status": "PARTIAL",
+   "rights_operational_status": "REVIEW_REQUIRED",
+   "rights_ref": "libs/three/examples/jsm/postprocessing/ShaderPass.js",
+   "role": "component",
+   "sha256": "3b28a1ee27e0eb96c0eab137a1f442ccf127a926904eced2d51e125ec44af781",
+   "unknown_reason": null,
+   "version": null
+  },
+  {
+   "bytes": 12406,
+   "container": "js",
+   "embedded_ids": [],
+   "evidence_class": "FILE_MEASURED",
+   "historical_locators": [
+    "asset_file_inventory.json#files/libs/three/examples/jsm/postprocessing/UnrealBloomPass.js"
+   ],
+   "local_dep_ids": [],
+   "media_type": "js",
+   "path": "libs/three/examples/jsm/postprocessing/UnrealBloomPass.js",
+   "precache_entry_refs": [
+    "libs/three/examples/jsm/postprocessing/UnrealBloomPass.js"
+   ],
+   "rights_documentary_status": "PARTIAL",
+   "rights_operational_status": "REVIEW_REQUIRED",
+   "rights_ref": "libs/three/examples/jsm/postprocessing/UnrealBloomPass.js",
+   "role": "component",
+   "sha256": "8f09315c0cec117a0ca2494d3e3586035b3c4323d6dcb037537cc51b04c3cdba",
+   "unknown_reason": null,
+   "version": null
+  },
+  {
+   "bytes": 571,
+   "container": "js",
+   "embedded_ids": [],
+   "evidence_class": "FILE_MEASURED",
+   "historical_locators": [
+    "asset_file_inventory.json#files/libs/three/examples/jsm/shaders/CopyShader.js"
+   ],
+   "local_dep_ids": [],
+   "media_type": "js",
+   "path": "libs/three/examples/jsm/shaders/CopyShader.js",
+   "precache_entry_refs": [
+    "libs/three/examples/jsm/shaders/CopyShader.js"
+   ],
+   "rights_documentary_status": "PARTIAL",
+   "rights_operational_status": "REVIEW_REQUIRED",
+   "rights_ref": "libs/three/examples/jsm/shaders/CopyShader.js",
+   "role": "component",
+   "sha256": "4e3346db194db56a596cd074e9bdb39fb5eb52040c333e0d29dc4eb1324d3b1d",
+   "unknown_reason": null,
+   "version": null
+  },
+  {
+   "bytes": 8477,
+   "container": "js",
+   "embedded_ids": [],
+   "evidence_class": "FILE_MEASURED",
+   "historical_locators": [
+    "asset_file_inventory.json#files/libs/three/examples/jsm/shaders/FXAAShader.js"
+   ],
+   "local_dep_ids": [],
+   "media_type": "js",
+   "path": "libs/three/examples/jsm/shaders/FXAAShader.js",
+   "precache_entry_refs": [
+    "libs/three/examples/jsm/shaders/FXAAShader.js"
+   ],
+   "rights_documentary_status": "PARTIAL",
+   "rights_operational_status": "REVIEW_REQUIRED",
+   "rights_ref": "libs/three/examples/jsm/shaders/FXAAShader.js",
+   "role": "component",
+   "sha256": "e25c46db03ac2420d9291ff202112464cc9cf5114efc8477cc0a59c65653d4aa",
+   "unknown_reason": null,
+   "version": null
+  },
+  {
+   "bytes": 1192,
+   "container": "js",
+   "embedded_ids": [],
+   "evidence_class": "FILE_MEASURED",
+   "historical_locators": [
+    "asset_file_inventory.json#files/libs/three/examples/jsm/shaders/LuminosityHighPassShader.js"
+   ],
+   "local_dep_ids": [],
+   "media_type": "js",
+   "path": "libs/three/examples/jsm/shaders/LuminosityHighPassShader.js",
+   "precache_entry_refs": [
+    "libs/three/examples/jsm/shaders/LuminosityHighPassShader.js"
+   ],
+   "rights_documentary_status": "PARTIAL",
+   "rights_operational_status": "REVIEW_REQUIRED",
+   "rights_ref": "libs/three/examples/jsm/shaders/LuminosityHighPassShader.js",
+   "role": "component",
+   "sha256": "3d841cc594a0c1767d1b0185720b32761a0133c5f1b70b56658e28f2fb9b7900",
+   "unknown_reason": null,
+   "version": null
+  },
+  {
+   "bytes": 1393,
+   "container": "js",
+   "embedded_ids": [],
+   "evidence_class": "FILE_MEASURED",
+   "historical_locators": [
+    "asset_file_inventory.json#files/libs/three/examples/jsm/shaders/OutputShader.js"
+   ],
+   "local_dep_ids": [],
+   "media_type": "js",
+   "path": "libs/three/examples/jsm/shaders/OutputShader.js",
+   "precache_entry_refs": [
+    "libs/three/examples/jsm/shaders/OutputShader.js"
+   ],
+   "rights_documentary_status": "PARTIAL",
+   "rights_operational_status": "REVIEW_REQUIRED",
+   "rights_ref": "libs/three/examples/jsm/shaders/OutputShader.js",
+   "role": "component",
+   "sha256": "53a52e430c27bc36ceaab8ae90a2b4af7b02672d7ee4b29d6ba3c28e09c92c2a",
+   "unknown_reason": null,
+   "version": null
+  },
+  {
+   "bytes": 14628,
+   "container": "js",
+   "embedded_ids": [],
+   "evidence_class": "FILE_MEASURED",
+   "historical_locators": [
+    "asset_file_inventory.json#files/libs/three/examples/jsm/shaders/SMAAShader.js"
+   ],
+   "local_dep_ids": [],
+   "media_type": "js",
+   "path": "libs/three/examples/jsm/shaders/SMAAShader.js",
+   "precache_entry_refs": [
+    "libs/three/examples/jsm/shaders/SMAAShader.js"
+   ],
+   "rights_documentary_status": "PARTIAL",
+   "rights_operational_status": "REVIEW_REQUIRED",
+   "rights_ref": "libs/three/examples/jsm/shaders/SMAAShader.js",
+   "role": "component",
+   "sha256": "3c7e942a25cb09dd431e395e6e91904715a834b2a6e62ec0b9b77c2f8655c369",
+   "unknown_reason": null,
+   "version": null
+  },
+  {
+   "bytes": 6478,
+   "container": "js",
+   "embedded_ids": [],
+   "evidence_class": "FILE_MEASURED",
+   "historical_locators": [
+    "asset_file_inventory.json#files/libs/three/examples/jsm/shaders/SSAOShader.js"
+   ],
+   "local_dep_ids": [],
+   "media_type": "js",
+   "path": "libs/three/examples/jsm/shaders/SSAOShader.js",
+   "precache_entry_refs": [
+    "libs/three/examples/jsm/shaders/SSAOShader.js"
+   ],
+   "rights_documentary_status": "PARTIAL",
+   "rights_operational_status": "REVIEW_REQUIRED",
+   "rights_ref": "libs/three/examples/jsm/shaders/SSAOShader.js",
+   "role": "component",
+   "sha256": "bd5cda34d6b52941c1121b77947664848af10dc68febd453dfdc56c59e58ba06",
+   "unknown_reason": null,
+   "version": null
+  },
+  {
+   "bytes": 31906,
+   "container": "js",
+   "embedded_ids": [],
+   "evidence_class": "FILE_MEASURED",
+   "historical_locators": [
+    "asset_file_inventory.json#files/libs/three/examples/jsm/utils/BufferGeometryUtils.js"
+   ],
+   "local_dep_ids": [],
+   "media_type": "js",
+   "path": "libs/three/examples/jsm/utils/BufferGeometryUtils.js",
+   "precache_entry_refs": [
+    "libs/three/examples/jsm/utils/BufferGeometryUtils.js"
+   ],
+   "rights_documentary_status": "PARTIAL",
+   "rights_operational_status": "REVIEW_REQUIRED",
+   "rights_ref": "libs/three/examples/jsm/utils/BufferGeometryUtils.js",
+   "role": "component",
+   "sha256": "9be041e96308775d00e2695cc607645b9a9b64fd7c0e759dd8f7c00a8d92becb",
+   "unknown_reason": null,
+   "version": null
+  },
+  {
+   "bytes": 8007,
+   "container": "js",
+   "embedded_ids": [],
+   "evidence_class": "FILE_MEASURED",
+   "historical_locators": [
+    "asset_file_inventory.json#files/libs/three/examples/jsm/utils/SkeletonUtils.js"
+   ],
+   "local_dep_ids": [],
+   "media_type": "js",
+   "path": "libs/three/examples/jsm/utils/SkeletonUtils.js",
+   "precache_entry_refs": [
+    "libs/three/examples/jsm/utils/SkeletonUtils.js"
+   ],
+   "rights_documentary_status": "PARTIAL",
+   "rights_operational_status": "REVIEW_REQUIRED",
+   "rights_ref": "libs/three/examples/jsm/utils/SkeletonUtils.js",
+   "role": "component",
+   "sha256": "83748c5072a5ce96e9d68d8efda908a1f1a06c0b5fd2618edc3e54a361a8fd5b",
+   "unknown_reason": null,
+   "version": null
+  },
+  {
+   "bytes": 732,
+   "container": "json",
+   "embedded_ids": [],
+   "evidence_class": "FILE_MEASURED",
+   "historical_locators": [
+    "asset_file_inventory.json#files/manifest.webmanifest"
+   ],
+   "local_dep_ids": [],
+   "media_type": "json",
+   "path": "manifest.webmanifest",
+   "precache_entry_refs": [
+    "manifest.webmanifest"
+   ],
+   "rights_documentary_status": "PARTIAL",
+   "rights_operational_status": "REVIEW_REQUIRED",
+   "rights_ref": "manifest.webmanifest",
+   "role": "runtime-support",
+   "sha256": "138c04f744aad34e8c7c75977d770db9957349daf0cf3c72f9333cfe8dd7e005",
+   "unknown_reason": null,
+   "version": null
+  },
+  {
+   "bytes": 736,
+   "container": "json",
+   "embedded_ids": [],
+   "evidence_class": "FILE_MEASURED",
+   "historical_locators": [
+    "asset_file_inventory.json#files/manifest.zh-TW.webmanifest"
+   ],
+   "local_dep_ids": [],
+   "media_type": "json",
+   "path": "manifest.zh-TW.webmanifest",
+   "precache_entry_refs": [
+    "manifest.zh-TW.webmanifest"
+   ],
+   "rights_documentary_status": "PARTIAL",
+   "rights_operational_status": "REVIEW_REQUIRED",
+   "rights_ref": "manifest.zh-TW.webmanifest",
+   "role": "runtime-support",
+   "sha256": "d26616af93ab08d0415a328a1e133602ac302dd7354d0bc15180ed648d11ad9d",
+   "unknown_reason": null,
+   "version": null
+  },
+  {
+   "bytes": 3276888,
+   "container": "GLB",
+   "embedded_ids": [
+    "models/Michelle.glb#BIN_CHUNK_0",
+    "models/Michelle.glb#IMAGE_BV_6",
+    "models/Michelle.glb#IMAGE_BV_7",
+    "models/Michelle.glb#IMAGE_BV_8",
+    "models/Michelle.glb#IMAGE_BV_9"
+   ],
+   "evidence_class": "FILE_MEASURED",
+   "historical_locators": [
+    "asset_file_inventory.json#files/models/Michelle.glb"
+   ],
+   "local_dep_ids": [],
+   "media_type": "GLB",
+   "path": "models/Michelle.glb",
+   "precache_entry_refs": [
+    "models/Michelle.glb"
+   ],
+   "rights_documentary_status": "PARTIAL",
+   "rights_operational_status": "BLOCKED",
+   "rights_ref": "models/Michelle.glb",
+   "role": "asset",
+   "sha256": "7a87e15a99ccbc5e5877be66e1e4ecae0a581adcafa0cce1a5569f49909e968e",
+   "unknown_reason": null,
+   "version": "2.0"
+  },
+  {
+   "bytes": 2160468,
+   "container": "GLB",
+   "embedded_ids": [
+    "models/Soldier.glb#BIN_CHUNK_0",
+    "models/Soldier.glb#IMAGE_BV_652",
+    "models/Soldier.glb#IMAGE_BV_653"
+   ],
+   "evidence_class": "FILE_MEASURED",
+   "historical_locators": [
+    "asset_file_inventory.json#files/models/Soldier.glb"
+   ],
+   "local_dep_ids": [],
+   "media_type": "GLB",
+   "path": "models/Soldier.glb",
+   "precache_entry_refs": [
+    "models/Soldier.glb"
+   ],
+   "rights_documentary_status": "PARTIAL",
+   "rights_operational_status": "BLOCKED",
+   "rights_ref": "models/Soldier.glb",
+   "role": "asset",
+   "sha256": "dfb230fc1f942f259dd00281a1186953ad602fc5d69067ce63e24b2aa439736b",
+   "unknown_reason": null,
+   "version": "2.0"
+  },
+  {
+   "bytes": 2930032,
+   "container": "GLB",
+   "embedded_ids": [
+    "models/Xbot.glb#BIN_CHUNK_0"
+   ],
+   "evidence_class": "FILE_MEASURED",
+   "historical_locators": [
+    "asset_file_inventory.json#files/models/Xbot.glb"
+   ],
+   "local_dep_ids": [],
+   "media_type": "GLB",
+   "path": "models/Xbot.glb",
+   "precache_entry_refs": [
+    "models/Xbot.glb"
+   ],
+   "rights_documentary_status": "PARTIAL",
+   "rights_operational_status": "BLOCKED",
+   "rights_ref": "models/Xbot.glb",
+   "role": "asset",
+   "sha256": "002f8d269de68e5dce3d25195caf390d1aa359bbfaae3fcf4c8dc78ec36c3ba5",
+   "unknown_reason": null,
+   "version": "2.0"
+  },
+  {
+   "bytes": 2313280,
+   "container": "GLB",
+   "embedded_ids": [
+    "models/cars/fordgt500cop.glb#BIN_CHUNK_0",
+    "models/cars/fordgt500cop.glb#IMAGE_BV_0",
+    "models/cars/fordgt500cop.glb#IMAGE_BV_1",
+    "models/cars/fordgt500cop.glb#IMAGE_BV_10",
+    "models/cars/fordgt500cop.glb#IMAGE_BV_11",
+    "models/cars/fordgt500cop.glb#IMAGE_BV_12",
+    "models/cars/fordgt500cop.glb#IMAGE_BV_13",
+    "models/cars/fordgt500cop.glb#IMAGE_BV_14",
+    "models/cars/fordgt500cop.glb#IMAGE_BV_15",
+    "models/cars/fordgt500cop.glb#IMAGE_BV_16",
+    "models/cars/fordgt500cop.glb#IMAGE_BV_17",
+    "models/cars/fordgt500cop.glb#IMAGE_BV_18",
+    "models/cars/fordgt500cop.glb#IMAGE_BV_19",
+    "models/cars/fordgt500cop.glb#IMAGE_BV_2",
+    "models/cars/fordgt500cop.glb#IMAGE_BV_20",
+    "models/cars/fordgt500cop.glb#IMAGE_BV_21",
+    "models/cars/fordgt500cop.glb#IMAGE_BV_22",
+    "models/cars/fordgt500cop.glb#IMAGE_BV_23",
+    "models/cars/fordgt500cop.glb#IMAGE_BV_24",
+    "models/cars/fordgt500cop.glb#IMAGE_BV_25",
+    "models/cars/fordgt500cop.glb#IMAGE_BV_3",
+    "models/cars/fordgt500cop.glb#IMAGE_BV_4",
+    "models/cars/fordgt500cop.glb#IMAGE_BV_5",
+    "models/cars/fordgt500cop.glb#IMAGE_BV_6",
+    "models/cars/fordgt500cop.glb#IMAGE_BV_7",
+    "models/cars/fordgt500cop.glb#IMAGE_BV_8",
+    "models/cars/fordgt500cop.glb#IMAGE_BV_9"
+   ],
+   "evidence_class": "FILE_MEASURED",
+   "historical_locators": [
+    "asset_file_inventory.json#files/models/cars/fordgt500cop.glb"
+   ],
+   "local_dep_ids": [],
+   "media_type": "GLB",
+   "path": "models/cars/fordgt500cop.glb",
+   "precache_entry_refs": [
+    "models/cars/fordgt500cop.glb"
+   ],
+   "rights_documentary_status": "PARTIAL",
+   "rights_operational_status": "BLOCKED",
+   "rights_ref": "models/cars/fordgt500cop.glb",
+   "role": "asset",
+   "sha256": "ac85fb02d8fab7479bf46b856bd2e3e0ce841a7e79710453ce5653b9fa168df7",
+   "unknown_reason": null,
+   "version": "2.0"
+  },
+  {
+   "bytes": 724712,
+   "container": "GLB",
+   "embedded_ids": [
+    "models/cars/kenney_traffic.glb#BIN_CHUNK_0",
+    "models/cars/kenney_traffic.glb#IMAGE_BV_0"
+   ],
+   "evidence_class": "FILE_MEASURED",
+   "historical_locators": [
+    "asset_file_inventory.json#files/models/cars/kenney_traffic.glb"
+   ],
+   "local_dep_ids": [],
+   "media_type": "GLB",
+   "path": "models/cars/kenney_traffic.glb",
+   "precache_entry_refs": [
+    "models/cars/kenney_traffic.glb"
+   ],
+   "rights_documentary_status": "PARTIAL",
+   "rights_operational_status": "REVIEW_REQUIRED",
+   "rights_ref": "models/cars/kenney_traffic.glb",
+   "role": "asset",
+   "sha256": "e6b8160461f1db5d6616096482ca3c4e43981e35fac10063e226229e2f1c199d",
+   "unknown_reason": null,
+   "version": "2.0"
+  },
+  {
+   "bytes": 2598636,
+   "container": "GLB",
+   "embedded_ids": [
+    "models/cars/lexuslc500.glb#BIN_CHUNK_0",
+    "models/cars/lexuslc500.glb#IMAGE_BV_0",
+    "models/cars/lexuslc500.glb#IMAGE_BV_1",
+    "models/cars/lexuslc500.glb#IMAGE_BV_10",
+    "models/cars/lexuslc500.glb#IMAGE_BV_11",
+    "models/cars/lexuslc500.glb#IMAGE_BV_12",
+    "models/cars/lexuslc500.glb#IMAGE_BV_13",
+    "models/cars/lexuslc500.glb#IMAGE_BV_14",
+    "models/cars/lexuslc500.glb#IMAGE_BV_15",
+    "models/cars/lexuslc500.glb#IMAGE_BV_16",
+    "models/cars/lexuslc500.glb#IMAGE_BV_17",
+    "models/cars/lexuslc500.glb#IMAGE_BV_18",
+    "models/cars/lexuslc500.glb#IMAGE_BV_19",
+    "models/cars/lexuslc500.glb#IMAGE_BV_2",
+    "models/cars/lexuslc500.glb#IMAGE_BV_20",
+    "models/cars/lexuslc500.glb#IMAGE_BV_21",
+    "models/cars/lexuslc500.glb#IMAGE_BV_22",
+    "models/cars/lexuslc500.glb#IMAGE_BV_23",
+    "models/cars/lexuslc500.glb#IMAGE_BV_24",
+    "models/cars/lexuslc500.glb#IMAGE_BV_25",
+    "models/cars/lexuslc500.glb#IMAGE_BV_26",
+    "models/cars/lexuslc500.glb#IMAGE_BV_27",
+    "models/cars/lexuslc500.glb#IMAGE_BV_3",
+    "models/cars/lexuslc500.glb#IMAGE_BV_4",
+    "models/cars/lexuslc500.glb#IMAGE_BV_5",
+    "models/cars/lexuslc500.glb#IMAGE_BV_6",
+    "models/cars/lexuslc500.glb#IMAGE_BV_7",
+    "models/cars/lexuslc500.glb#IMAGE_BV_8",
+    "models/cars/lexuslc500.glb#IMAGE_BV_9"
+   ],
+   "evidence_class": "FILE_MEASURED",
+   "historical_locators": [
+    "asset_file_inventory.json#files/models/cars/lexuslc500.glb"
+   ],
+   "local_dep_ids": [],
+   "media_type": "GLB",
+   "path": "models/cars/lexuslc500.glb",
+   "precache_entry_refs": [
+    "models/cars/lexuslc500.glb"
+   ],
+   "rights_documentary_status": "PARTIAL",
+   "rights_operational_status": "BLOCKED",
+   "rights_ref": "models/cars/lexuslc500.glb",
+   "role": "asset",
+   "sha256": "add9d714b0a892457f143b5d0d4ad767ac0c578907e3d7e5095cc6d573c6bb2d",
+   "unknown_reason": null,
+   "version": "2.0"
+  },
+  {
+   "bytes": 1608848,
+   "container": "GLB",
+   "embedded_ids": [
+    "models/cars/porsche911.glb#BIN_CHUNK_0",
+    "models/cars/porsche911.glb#IMAGE_BV_0",
+    "models/cars/porsche911.glb#IMAGE_BV_1",
+    "models/cars/porsche911.glb#IMAGE_BV_2",
+    "models/cars/porsche911.glb#IMAGE_BV_3",
+    "models/cars/porsche911.glb#IMAGE_BV_4",
+    "models/cars/porsche911.glb#IMAGE_BV_5"
+   ],
+   "evidence_class": "FILE_MEASURED",
+   "historical_locators": [
+    "asset_file_inventory.json#files/models/cars/porsche911.glb"
+   ],
+   "local_dep_ids": [],
+   "media_type": "GLB",
+   "path": "models/cars/porsche911.glb",
+   "precache_entry_refs": [
+    "models/cars/porsche911.glb"
+   ],
+   "rights_documentary_status": "PARTIAL",
+   "rights_operational_status": "BLOCKED",
+   "rights_ref": "models/cars/porsche911.glb",
+   "role": "asset",
+   "sha256": "a3f417f07f031666affffff11d9a8ba3754c25ae398b8351fe2552aa322818a3",
+   "unknown_reason": null,
+   "version": "2.0"
+  },
+  {
+   "bytes": 1681572,
+   "container": "GLB",
+   "embedded_ids": [
+    "models/ferrari.glb#BIN_CHUNK_0"
+   ],
+   "evidence_class": "FILE_MEASURED",
+   "historical_locators": [
+    "asset_file_inventory.json#files/models/ferrari.glb"
+   ],
+   "local_dep_ids": [],
+   "media_type": "GLB",
+   "path": "models/ferrari.glb",
+   "precache_entry_refs": [
+    "models/ferrari.glb"
+   ],
+   "rights_documentary_status": "PARTIAL",
+   "rights_operational_status": "BLOCKED",
+   "rights_ref": "models/ferrari.glb",
+   "role": "asset",
+   "sha256": "cafe3f48da6797aa9bde75ca768bc5b57db366575fd233e90df186ae988a876e",
+   "unknown_reason": null,
+   "version": "2.0"
+  },
+  {
+   "bytes": 2638,
+   "container": "glTF",
+   "embedded_ids": [],
+   "evidence_class": "FILE_MEASURED",
+   "historical_locators": [
+    "asset_file_inventory.json#files/models/polyhaven/Models/gltf/1k/barrel_03/barrel_03_1k.gltf"
+   ],
+   "local_dep_ids": [
+    "models/polyhaven/Models/gltf/4k/barrel_03/barrel_03.bin",
+    "models/polyhaven/Models/jpg/1k/barrel_03/barrel_03_arm_1k.jpg",
+    "models/polyhaven/Models/jpg/1k/barrel_03/barrel_03_diff_1k.jpg",
+    "models/polyhaven/Models/jpg/1k/barrel_03/barrel_03_nor_gl_1k.jpg"
+   ],
+   "media_type": "glTF",
+   "path": "models/polyhaven/Models/gltf/1k/barrel_03/barrel_03_1k.gltf",
+   "precache_entry_refs": [
+    "models/polyhaven/Models/gltf/1k/barrel_03/barrel_03_1k.gltf"
+   ],
+   "rights_documentary_status": "PARTIAL",
+   "rights_operational_status": "REVIEW_REQUIRED",
+   "rights_ref": "models/polyhaven/Models/gltf/1k/barrel_03/barrel_03_1k.gltf",
+   "role": "asset",
+   "sha256": "80e2faf48b7423bb522b573e459d99c5656a16763285ec8268e957fc7d41f9b8",
+   "unknown_reason": null,
+   "version": "2.0"
+  },
+  {
+   "bytes": 9687,
+   "container": "glTF",
+   "embedded_ids": [],
+   "evidence_class": "FILE_MEASURED",
+   "historical_locators": [
+    "asset_file_inventory.json#files/models/polyhaven/Models/gltf/1k/covered_car/covered_car_1k.gltf"
+   ],
+   "local_dep_ids": [
+    "models/polyhaven/Models/gltf/8k/covered_car/covered_car.bin",
+    "models/polyhaven/Models/jpg/1k/covered_car/covered_car_arm_1k.jpg",
+    "models/polyhaven/Models/jpg/1k/covered_car/covered_car_diff_1k.jpg",
+    "models/polyhaven/Models/jpg/1k/covered_car/covered_car_nor_gl_1k.jpg"
+   ],
+   "media_type": "glTF",
+   "path": "models/polyhaven/Models/gltf/1k/covered_car/covered_car_1k.gltf",
+   "precache_entry_refs": [
+    "models/polyhaven/Models/gltf/1k/covered_car/covered_car_1k.gltf"
+   ],
+   "rights_documentary_status": "PARTIAL",
+   "rights_operational_status": "REVIEW_REQUIRED",
+   "rights_ref": "models/polyhaven/Models/gltf/1k/covered_car/covered_car_1k.gltf",
+   "role": "asset",
+   "sha256": "80b210b08673833a8085812b9ee71286213b2af92654886e5a1a368977265aa7",
+   "unknown_reason": null,
+   "version": "2.0"
+  },
+  {
+   "bytes": 270799,
+   "container": "glTF",
+   "embedded_ids": [],
+   "evidence_class": "FILE_MEASURED",
+   "historical_locators": [
+    "asset_file_inventory.json#files/models/polyhaven/Models/gltf/1k/modular_urban_apartments_facade/modular_urban_apartments_facade_1k.gltf"
+   ],
+   "local_dep_ids": [
+    "models/polyhaven/Models/gltf/8k/modular_urban_apartments_facade/modular_urban_apartments_facade.bin",
+    "models/polyhaven/Models/jpg/1k/modular_urban_apartments_facade/modular_urban_apartments_facade_objects_arm_1k.jpg",
+    "models/polyhaven/Models/jpg/1k/modular_urban_apartments_facade/modular_urban_apartments_facade_objects_diff_1k.jpg",
+    "models/polyhaven/Models/jpg/1k/modular_urban_apartments_facade/modular_urban_apartments_facade_objects_nor_gl_1k.jpg",
+    "models/polyhaven/Models/jpg/1k/modular_urban_apartments_facade/modular_urban_apartments_facade_plaster_arm_1k.jpg",
+    "models/polyhaven/Models/jpg/1k/modular_urban_apartments_facade/modular_urban_apartments_facade_plaster_diff_1k.jpg",
+    "models/polyhaven/Models/jpg/1k/modular_urban_apartments_facade/modular_urban_apartments_facade_plaster_nor_gl_1k.jpg",
+    "models/polyhaven/Models/jpg/1k/modular_urban_apartments_facade/modular_urban_apartments_facade_trim_01_arm_1k.jpg",
+    "models/polyhaven/Models/jpg/1k/modular_urban_apartments_facade/modular_urban_apartments_facade_trim_01_diff_1k.jpg",
+    "models/polyhaven/Models/jpg/1k/modular_urban_apartments_facade/modular_urban_apartments_facade_trim_01_nor_gl_1k.jpg",
+    "models/polyhaven/Models/jpg/1k/modular_urban_apartments_facade/modular_urban_apartments_facade_trim_02_arm_1k.jpg",
+    "models/polyhaven/Models/jpg/1k/modular_urban_apartments_facade/modular_urban_apartments_facade_trim_02_diff_1k.jpg",
+    "models/polyhaven/Models/jpg/1k/modular_urban_apartments_facade/modular_urban_apartments_facade_trim_02_nor_gl_1k.jpg"
+   ],
+   "media_type": "glTF",
+   "path": "models/polyhaven/Models/gltf/1k/modular_urban_apartments_facade/modular_urban_apartments_facade_1k.gltf",
+   "precache_entry_refs": [
+    "models/polyhaven/Models/gltf/1k/modular_urban_apartments_facade/modular_urban_apartments_facade_1k.gltf"
+   ],
+   "rights_documentary_status": "PARTIAL",
+   "rights_operational_status": "REVIEW_REQUIRED",
+   "rights_ref": "models/polyhaven/Models/gltf/1k/modular_urban_apartments_facade/modular_urban_apartments_facade_1k.gltf",
+   "role": "asset",
+   "sha256": "1a5a17dffd27fb9e1236dea7e51c4e0393a9d88ed0885a0621e67a37f80b27eb",
+   "unknown_reason": null,
+   "version": "2.0"
+  },
+  {
+   "bytes": 2835,
+   "container": "glTF",
+   "embedded_ids": [],
+   "evidence_class": "FILE_MEASURED",
+   "historical_locators": [
+    "asset_file_inventory.json#files/models/polyhaven/Models/gltf/1k/painted_wooden_bench/painted_wooden_bench_1k.gltf"
+   ],
+   "local_dep_ids": [
+    "models/polyhaven/Models/gltf/4k/painted_wooden_bench/painted_wooden_bench.bin",
+    "models/polyhaven/Models/jpg/1k/painted_wooden_bench/painted_wooden_bench_arm_1k.jpg",
+    "models/polyhaven/Models/jpg/1k/painted_wooden_bench/painted_wooden_bench_diff_1k.jpg",
+    "models/polyhaven/Models/jpg/1k/painted_wooden_bench/painted_wooden_bench_nor_gl_1k.jpg"
+   ],
+   "media_type": "glTF",
+   "path": "models/polyhaven/Models/gltf/1k/painted_wooden_bench/painted_wooden_bench_1k.gltf",
+   "precache_entry_refs": [
+    "models/polyhaven/Models/gltf/1k/painted_wooden_bench/painted_wooden_bench_1k.gltf"
+   ],
+   "rights_documentary_status": "PARTIAL",
+   "rights_operational_status": "REVIEW_REQUIRED",
+   "rights_ref": "models/polyhaven/Models/gltf/1k/painted_wooden_bench/painted_wooden_bench_1k.gltf",
+   "role": "asset",
+   "sha256": "2289ab82f3fe3045bf18f7b9541743d2c65b9f071cb34bbe424d2bc998f3e507",
+   "unknown_reason": null,
+   "version": "2.0"
+  },
+  {
+   "bytes": 6419,
+   "container": "glTF",
+   "embedded_ids": [],
+   "evidence_class": "FILE_MEASURED",
+   "historical_locators": [
+    "asset_file_inventory.json#files/models/polyhaven/Models/gltf/1k/street_lamp_01/street_lamp_01_1k.gltf"
+   ],
+   "local_dep_ids": [
+    "models/polyhaven/Models/gltf/8k/street_lamp_01/street_lamp_01.bin",
+    "models/polyhaven/Models/jpg/1k/street_lamp_01/street_lamp_01_arm_1k.jpg",
+    "models/polyhaven/Models/jpg/1k/street_lamp_01/street_lamp_01_diff_1k.jpg",
+    "models/polyhaven/Models/jpg/1k/street_lamp_01/street_lamp_01_nor_gl_1k.jpg"
+   ],
+   "media_type": "glTF",
+   "path": "models/polyhaven/Models/gltf/1k/street_lamp_01/street_lamp_01_1k.gltf",
+   "precache_entry_refs": [
+    "models/polyhaven/Models/gltf/1k/street_lamp_01/street_lamp_01_1k.gltf"
+   ],
+   "rights_documentary_status": "PARTIAL",
+   "rights_operational_status": "REVIEW_REQUIRED",
+   "rights_ref": "models/polyhaven/Models/gltf/1k/street_lamp_01/street_lamp_01_1k.gltf",
+   "role": "asset",
+   "sha256": "5d0358ede168b5e04547780b99d8e6d651cbe644e468e67cb505019047cbd5c8",
+   "unknown_reason": null,
+   "version": "2.0"
+  },
+  {
+   "bytes": 4253,
+   "container": "glTF",
+   "embedded_ids": [],
+   "evidence_class": "FILE_MEASURED",
+   "historical_locators": [
+    "asset_file_inventory.json#files/models/polyhaven/Models/gltf/1k/water_manhole_cover/water_manhole_cover_1k.gltf"
+   ],
+   "local_dep_ids": [
+    "models/polyhaven/Models/gltf/4k/water_manhole_cover/water_manhole_cover.bin",
+    "models/polyhaven/Models/jpg/1k/water_manhole_cover/water_manhole_cover_arm_1k.jpg",
+    "models/polyhaven/Models/jpg/1k/water_manhole_cover/water_manhole_cover_diff_1k.jpg",
+    "models/polyhaven/Models/jpg/1k/water_manhole_cover/water_manhole_cover_nor_gl_1k.jpg"
+   ],
+   "media_type": "glTF",
+   "path": "models/polyhaven/Models/gltf/1k/water_manhole_cover/water_manhole_cover_1k.gltf",
+   "precache_entry_refs": [
+    "models/polyhaven/Models/gltf/1k/water_manhole_cover/water_manhole_cover_1k.gltf"
+   ],
+   "rights_documentary_status": "PARTIAL",
+   "rights_operational_status": "REVIEW_REQUIRED",
+   "rights_ref": "models/polyhaven/Models/gltf/1k/water_manhole_cover/water_manhole_cover_1k.gltf",
+   "role": "asset",
+   "sha256": "9d692740cb6e70cee977a6ccb54a270271b81250b47468e9ef6387bd58215cf9",
+   "unknown_reason": null,
+   "version": "2.0"
+  },
+  {
+   "bytes": 44872,
+   "container": "bin",
+   "embedded_ids": [],
+   "evidence_class": "FILE_MEASURED",
+   "historical_locators": [
+    "asset_file_inventory.json#files/models/polyhaven/Models/gltf/4k/barrel_03/barrel_03.bin"
+   ],
+   "local_dep_ids": [],
+   "media_type": "bin",
+   "path": "models/polyhaven/Models/gltf/4k/barrel_03/barrel_03.bin",
+   "precache_entry_refs": [
+    "models/polyhaven/Models/gltf/4k/barrel_03/barrel_03.bin"
+   ],
+   "rights_documentary_status": "PARTIAL",
+   "rights_operational_status": "REVIEW_REQUIRED",
+   "rights_ref": "models/polyhaven/Models/gltf/4k/barrel_03/barrel_03.bin",
+   "role": "asset",
+   "sha256": "10f3202e9ac9acf8dd896f1562c64db58311ffef89efb402d8433e03ad486427",
+   "unknown_reason": null,
+   "version": null
+  },
+  {
+   "bytes": 25444,
+   "container": "bin",
+   "embedded_ids": [],
+   "evidence_class": "FILE_MEASURED",
+   "historical_locators": [
+    "asset_file_inventory.json#files/models/polyhaven/Models/gltf/4k/painted_wooden_bench/painted_wooden_bench.bin"
+   ],
+   "local_dep_ids": [],
+   "media_type": "bin",
+   "path": "models/polyhaven/Models/gltf/4k/painted_wooden_bench/painted_wooden_bench.bin",
+   "precache_entry_refs": [
+    "models/polyhaven/Models/gltf/4k/painted_wooden_bench/painted_wooden_bench.bin"
+   ],
+   "rights_documentary_status": "PARTIAL",
+   "rights_operational_status": "REVIEW_REQUIRED",
+   "rights_ref": "models/polyhaven/Models/gltf/4k/painted_wooden_bench/painted_wooden_bench.bin",
+   "role": "asset",
+   "sha256": "5799bcb20924105cccd6424de8cdb8e67eb57fddc19c395befeac634a7b2e013",
+   "unknown_reason": null,
+   "version": null
+  },
+  {
+   "bytes": 202320,
+   "container": "bin",
+   "embedded_ids": [],
+   "evidence_class": "FILE_MEASURED",
+   "historical_locators": [
+    "asset_file_inventory.json#files/models/polyhaven/Models/gltf/4k/water_manhole_cover/water_manhole_cover.bin"
+   ],
+   "local_dep_ids": [],
+   "media_type": "bin",
+   "path": "models/polyhaven/Models/gltf/4k/water_manhole_cover/water_manhole_cover.bin",
+   "precache_entry_refs": [
+    "models/polyhaven/Models/gltf/4k/water_manhole_cover/water_manhole_cover.bin"
+   ],
+   "rights_documentary_status": "PARTIAL",
+   "rights_operational_status": "REVIEW_REQUIRED",
+   "rights_ref": "models/polyhaven/Models/gltf/4k/water_manhole_cover/water_manhole_cover.bin",
+   "role": "asset",
+   "sha256": "ada713d1f6f879164d3475e2ee18d69b4c4ecc8f100126e3921b7b3ea42c9267",
+   "unknown_reason": null,
+   "version": null
+  },
+  {
+   "bytes": 394464,
+   "container": "bin",
+   "embedded_ids": [],
+   "evidence_class": "FILE_MEASURED",
+   "historical_locators": [
+    "asset_file_inventory.json#files/models/polyhaven/Models/gltf/8k/covered_car/covered_car.bin"
+   ],
+   "local_dep_ids": [],
+   "media_type": "bin",
+   "path": "models/polyhaven/Models/gltf/8k/covered_car/covered_car.bin",
+   "precache_entry_refs": [
+    "models/polyhaven/Models/gltf/8k/covered_car/covered_car.bin"
+   ],
+   "rights_documentary_status": "PARTIAL",
+   "rights_operational_status": "REVIEW_REQUIRED",
+   "rights_ref": "models/polyhaven/Models/gltf/8k/covered_car/covered_car.bin",
+   "role": "asset",
+   "sha256": "dcbd7bf82d415e30d02c3e7056013b44729de7b712868b5ab9bf29f2b3b8bc57",
+   "unknown_reason": null,
+   "version": null
+  },
+  {
+   "bytes": 8168772,
+   "container": "bin",
+   "embedded_ids": [],
+   "evidence_class": "FILE_MEASURED",
+   "historical_locators": [
+    "asset_file_inventory.json#files/models/polyhaven/Models/gltf/8k/modular_urban_apartments_facade/modular_urban_apartments_facade.bin"
+   ],
+   "local_dep_ids": [],
+   "media_type": "bin",
+   "path": "models/polyhaven/Models/gltf/8k/modular_urban_apartments_facade/modular_urban_apartments_facade.bin",
+   "precache_entry_refs": [
+    "models/polyhaven/Models/gltf/8k/modular_urban_apartments_facade/modular_urban_apartments_facade.bin"
+   ],
+   "rights_documentary_status": "PARTIAL",
+   "rights_operational_status": "REVIEW_REQUIRED",
+   "rights_ref": "models/polyhaven/Models/gltf/8k/modular_urban_apartments_facade/modular_urban_apartments_facade.bin",
+   "role": "asset",
+   "sha256": "f041e71b6bd31864f20dd64d3a82519454a603c300686161e0349ff44f838bf2",
+   "unknown_reason": null,
+   "version": null
+  },
+  {
+   "bytes": 748908,
+   "container": "bin",
+   "embedded_ids": [],
+   "evidence_class": "FILE_MEASURED",
+   "historical_locators": [
+    "asset_file_inventory.json#files/models/polyhaven/Models/gltf/8k/street_lamp_01/street_lamp_01.bin"
+   ],
+   "local_dep_ids": [],
+   "media_type": "bin",
+   "path": "models/polyhaven/Models/gltf/8k/street_lamp_01/street_lamp_01.bin",
+   "precache_entry_refs": [
+    "models/polyhaven/Models/gltf/8k/street_lamp_01/street_lamp_01.bin"
+   ],
+   "rights_documentary_status": "PARTIAL",
+   "rights_operational_status": "REVIEW_REQUIRED",
+   "rights_ref": "models/polyhaven/Models/gltf/8k/street_lamp_01/street_lamp_01.bin",
+   "role": "asset",
+   "sha256": "c283db9b6d95835d9e8fc1692829acadcb21a0623b2daaa7231cec1440488401",
+   "unknown_reason": null,
+   "version": null
+  },
+  {
+   "bytes": 249922,
+   "container": "jpg",
+   "embedded_ids": [],
+   "evidence_class": "FILE_MEASURED",
+   "historical_locators": [
+    "asset_file_inventory.json#files/models/polyhaven/Models/jpg/1k/barrel_03/barrel_03_arm_1k.jpg"
+   ],
+   "local_dep_ids": [],
+   "media_type": "jpg",
+   "path": "models/polyhaven/Models/jpg/1k/barrel_03/barrel_03_arm_1k.jpg",
+   "precache_entry_refs": [
+    "models/polyhaven/Models/jpg/1k/barrel_03/barrel_03_arm_1k.jpg"
+   ],
+   "rights_documentary_status": "PARTIAL",
+   "rights_operational_status": "REVIEW_REQUIRED",
+   "rights_ref": "models/polyhaven/Models/jpg/1k/barrel_03/barrel_03_arm_1k.jpg",
+   "role": "asset",
+   "sha256": "2cec2338b36d7322bef55e6a1d0884b223c5ed383cf986a58bfa461478c64c7e",
+   "unknown_reason": null,
+   "version": null
+  },
+  {
+   "bytes": 149997,
+   "container": "jpg",
+   "embedded_ids": [],
+   "evidence_class": "FILE_MEASURED",
+   "historical_locators": [
+    "asset_file_inventory.json#files/models/polyhaven/Models/jpg/1k/barrel_03/barrel_03_diff_1k.jpg"
+   ],
+   "local_dep_ids": [],
+   "media_type": "jpg",
+   "path": "models/polyhaven/Models/jpg/1k/barrel_03/barrel_03_diff_1k.jpg",
+   "precache_entry_refs": [
+    "models/polyhaven/Models/jpg/1k/barrel_03/barrel_03_diff_1k.jpg"
+   ],
+   "rights_documentary_status": "PARTIAL",
+   "rights_operational_status": "REVIEW_REQUIRED",
+   "rights_ref": "models/polyhaven/Models/jpg/1k/barrel_03/barrel_03_diff_1k.jpg",
+   "role": "asset",
+   "sha256": "62feb27dfa9a0daf3f323fdc1ddc2d8e4a5996cf2c72fe50197b55c2b9cba7f3",
+   "unknown_reason": null,
+   "version": null
+  },
+  {
+   "bytes": 126707,
+   "container": "jpg",
+   "embedded_ids": [],
+   "evidence_class": "FILE_MEASURED",
+   "historical_locators": [
+    "asset_file_inventory.json#files/models/polyhaven/Models/jpg/1k/barrel_03/barrel_03_nor_gl_1k.jpg"
+   ],
+   "local_dep_ids": [],
+   "media_type": "jpg",
+   "path": "models/polyhaven/Models/jpg/1k/barrel_03/barrel_03_nor_gl_1k.jpg",
+   "precache_entry_refs": [
+    "models/polyhaven/Models/jpg/1k/barrel_03/barrel_03_nor_gl_1k.jpg"
+   ],
+   "rights_documentary_status": "PARTIAL",
+   "rights_operational_status": "REVIEW_REQUIRED",
+   "rights_ref": "models/polyhaven/Models/jpg/1k/barrel_03/barrel_03_nor_gl_1k.jpg",
+   "role": "asset",
+   "sha256": "ade97c52985047858a4f38226a9b8a888e3a766ba0434700b4618fb25424c4b6",
+   "unknown_reason": null,
+   "version": null
+  },
+  {
+   "bytes": 745781,
+   "container": "jpg",
+   "embedded_ids": [],
+   "evidence_class": "FILE_MEASURED",
+   "historical_locators": [
+    "asset_file_inventory.json#files/models/polyhaven/Models/jpg/1k/covered_car/covered_car_arm_1k.jpg"
+   ],
+   "local_dep_ids": [],
+   "media_type": "jpg",
+   "path": "models/polyhaven/Models/jpg/1k/covered_car/covered_car_arm_1k.jpg",
+   "precache_entry_refs": [
+    "models/polyhaven/Models/jpg/1k/covered_car/covered_car_arm_1k.jpg"
+   ],
+   "rights_documentary_status": "PARTIAL",
+   "rights_operational_status": "REVIEW_REQUIRED",
+   "rights_ref": "models/polyhaven/Models/jpg/1k/covered_car/covered_car_arm_1k.jpg",
+   "role": "asset",
+   "sha256": "e77f73234311701dd8088ec572e61d4ec7838bd28e9ea13ffe5e28f79da8e085",
+   "unknown_reason": null,
+   "version": null
+  },
+  {
+   "bytes": 558004,
+   "container": "jpg",
+   "embedded_ids": [],
+   "evidence_class": "FILE_MEASURED",
+   "historical_locators": [
+    "asset_file_inventory.json#files/models/polyhaven/Models/jpg/1k/covered_car/covered_car_diff_1k.jpg"
+   ],
+   "local_dep_ids": [],
+   "media_type": "jpg",
+   "path": "models/polyhaven/Models/jpg/1k/covered_car/covered_car_diff_1k.jpg",
+   "precache_entry_refs": [
+    "models/polyhaven/Models/jpg/1k/covered_car/covered_car_diff_1k.jpg"
+   ],
+   "rights_documentary_status": "PARTIAL",
+   "rights_operational_status": "REVIEW_REQUIRED",
+   "rights_ref": "models/polyhaven/Models/jpg/1k/covered_car/covered_car_diff_1k.jpg",
+   "role": "asset",
+   "sha256": "c4616a5c7c1327e4bc127b600e59d9dcb2123f8926f1570a1ca4a068d97f4d34",
+   "unknown_reason": null,
+   "version": null
+  },
+  {
+   "bytes": 641340,
+   "container": "jpg",
+   "embedded_ids": [],
+   "evidence_class": "FILE_MEASURED",
+   "historical_locators": [
+    "asset_file_inventory.json#files/models/polyhaven/Models/jpg/1k/covered_car/covered_car_nor_gl_1k.jpg"
+   ],
+   "local_dep_ids": [],
+   "media_type": "jpg",
+   "path": "models/polyhaven/Models/jpg/1k/covered_car/covered_car_nor_gl_1k.jpg",
+   "precache_entry_refs": [
+    "models/polyhaven/Models/jpg/1k/covered_car/covered_car_nor_gl_1k.jpg"
+   ],
+   "rights_documentary_status": "PARTIAL",
+   "rights_operational_status": "REVIEW_REQUIRED",
+   "rights_ref": "models/polyhaven/Models/jpg/1k/covered_car/covered_car_nor_gl_1k.jpg",
+   "role": "asset",
+   "sha256": "6769694abe28c53e5c35ad1cefdd462b56416e7d89a6bcf5a9d9f6c922b46d05",
+   "unknown_reason": null,
+   "version": null
+  },
+  {
+   "bytes": 790231,
+   "container": "jpg",
+   "embedded_ids": [],
+   "evidence_class": "FILE_MEASURED",
+   "historical_locators": [
+    "asset_file_inventory.json#files/models/polyhaven/Models/jpg/1k/modular_urban_apartments_facade/modular_urban_apartments_facade_objects_arm_1k.jpg"
+   ],
+   "local_dep_ids": [],
+   "media_type": "jpg",
+   "path": "models/polyhaven/Models/jpg/1k/modular_urban_apartments_facade/modular_urban_apartments_facade_objects_arm_1k.jpg",
+   "precache_entry_refs": [
+    "models/polyhaven/Models/jpg/1k/modular_urban_apartments_facade/modular_urban_apartments_facade_objects_arm_1k.jpg"
+   ],
+   "rights_documentary_status": "PARTIAL",
+   "rights_operational_status": "REVIEW_REQUIRED",
+   "rights_ref": "models/polyhaven/Models/jpg/1k/modular_urban_apartments_facade/modular_urban_apartments_facade_objects_arm_1k.jpg",
+   "role": "asset",
+   "sha256": "16c23388d22461b5fc8f2a879e5549bc1591d99e0da4f0c057fe2a49c458da38",
+   "unknown_reason": null,
+   "version": null
+  },
+  {
+   "bytes": 576336,
+   "container": "jpg",
+   "embedded_ids": [],
+   "evidence_class": "FILE_MEASURED",
+   "historical_locators": [
+    "asset_file_inventory.json#files/models/polyhaven/Models/jpg/1k/modular_urban_apartments_facade/modular_urban_apartments_facade_objects_diff_1k.jpg"
+   ],
+   "local_dep_ids": [],
+   "media_type": "jpg",
+   "path": "models/polyhaven/Models/jpg/1k/modular_urban_apartments_facade/modular_urban_apartments_facade_objects_diff_1k.jpg",
+   "precache_entry_refs": [
+    "models/polyhaven/Models/jpg/1k/modular_urban_apartments_facade/modular_urban_apartments_facade_objects_diff_1k.jpg"
+   ],
+   "rights_documentary_status": "PARTIAL",
+   "rights_operational_status": "REVIEW_REQUIRED",
+   "rights_ref": "models/polyhaven/Models/jpg/1k/modular_urban_apartments_facade/modular_urban_apartments_facade_objects_diff_1k.jpg",
+   "role": "asset",
+   "sha256": "038083f96e63d92e6a30685f1a7f5b5b01a6448118dfecd6ed364d31088db7df",
+   "unknown_reason": null,
+   "version": null
+  },
+  {
+   "bytes": 544638,
+   "container": "jpg",
+   "embedded_ids": [],
+   "evidence_class": "FILE_MEASURED",
+   "historical_locators": [
+    "asset_file_inventory.json#files/models/polyhaven/Models/jpg/1k/modular_urban_apartments_facade/modular_urban_apartments_facade_objects_nor_gl_1k.jpg"
+   ],
+   "local_dep_ids": [],
+   "media_type": "jpg",
+   "path": "models/polyhaven/Models/jpg/1k/modular_urban_apartments_facade/modular_urban_apartments_facade_objects_nor_gl_1k.jpg",
+   "precache_entry_refs": [
+    "models/polyhaven/Models/jpg/1k/modular_urban_apartments_facade/modular_urban_apartments_facade_objects_nor_gl_1k.jpg"
+   ],
+   "rights_documentary_status": "PARTIAL",
+   "rights_operational_status": "REVIEW_REQUIRED",
+   "rights_ref": "models/polyhaven/Models/jpg/1k/modular_urban_apartments_facade/modular_urban_apartments_facade_objects_nor_gl_1k.jpg",
+   "role": "asset",
+   "sha256": "e5bac0355cbacb09d4400398f7e5f159624fb0519d5c007b639da75e59137030",
+   "unknown_reason": null,
+   "version": null
+  },
+  {
+   "bytes": 533411,
+   "container": "jpg",
+   "embedded_ids": [],
+   "evidence_class": "FILE_MEASURED",
+   "historical_locators": [
+    "asset_file_inventory.json#files/models/polyhaven/Models/jpg/1k/modular_urban_apartments_facade/modular_urban_apartments_facade_plaster_arm_1k.jpg"
+   ],
+   "local_dep_ids": [],
+   "media_type": "jpg",
+   "path": "models/polyhaven/Models/jpg/1k/modular_urban_apartments_facade/modular_urban_apartments_facade_plaster_arm_1k.jpg",
+   "precache_entry_refs": [
+    "models/polyhaven/Models/jpg/1k/modular_urban_apartments_facade/modular_urban_apartments_facade_plaster_arm_1k.jpg"
+   ],
+   "rights_documentary_status": "PARTIAL",
+   "rights_operational_status": "REVIEW_REQUIRED",
+   "rights_ref": "models/polyhaven/Models/jpg/1k/modular_urban_apartments_facade/modular_urban_apartments_facade_plaster_arm_1k.jpg",
+   "role": "asset",
+   "sha256": "71c2ab6cfe97411f0111e99658b88cd22946abc96a3ed67051e06dab8dde5cb8",
+   "unknown_reason": null,
+   "version": null
+  },
+  {
+   "bytes": 519200,
+   "container": "jpg",
+   "embedded_ids": [],
+   "evidence_class": "FILE_MEASURED",
+   "historical_locators": [
+    "asset_file_inventory.json#files/models/polyhaven/Models/jpg/1k/modular_urban_apartments_facade/modular_urban_apartments_facade_plaster_diff_1k.jpg"
+   ],
+   "local_dep_ids": [],
+   "media_type": "jpg",
+   "path": "models/polyhaven/Models/jpg/1k/modular_urban_apartments_facade/modular_urban_apartments_facade_plaster_diff_1k.jpg",
+   "precache_entry_refs": [
+    "models/polyhaven/Models/jpg/1k/modular_urban_apartments_facade/modular_urban_apartments_facade_plaster_diff_1k.jpg"
+   ],
+   "rights_documentary_status": "PARTIAL",
+   "rights_operational_status": "REVIEW_REQUIRED",
+   "rights_ref": "models/polyhaven/Models/jpg/1k/modular_urban_apartments_facade/modular_urban_apartments_facade_plaster_diff_1k.jpg",
+   "role": "asset",
+   "sha256": "aac6cb79d9a3f73ad360077a439e1b81b1e919d6ace658a27225b20858bcad3c",
+   "unknown_reason": null,
+   "version": null
+  },
+  {
+   "bytes": 1003277,
+   "container": "jpg",
+   "embedded_ids": [],
+   "evidence_class": "FILE_MEASURED",
+   "historical_locators": [
+    "asset_file_inventory.json#files/models/polyhaven/Models/jpg/1k/modular_urban_apartments_facade/modular_urban_apartments_facade_plaster_nor_gl_1k.jpg"
+   ],
+   "local_dep_ids": [],
+   "media_type": "jpg",
+   "path": "models/polyhaven/Models/jpg/1k/modular_urban_apartments_facade/modular_urban_apartments_facade_plaster_nor_gl_1k.jpg",
+   "precache_entry_refs": [
+    "models/polyhaven/Models/jpg/1k/modular_urban_apartments_facade/modular_urban_apartments_facade_plaster_nor_gl_1k.jpg"
+   ],
+   "rights_documentary_status": "PARTIAL",
+   "rights_operational_status": "REVIEW_REQUIRED",
+   "rights_ref": "models/polyhaven/Models/jpg/1k/modular_urban_apartments_facade/modular_urban_apartments_facade_plaster_nor_gl_1k.jpg",
+   "role": "asset",
+   "sha256": "79cebca9b98dcb62efc5474a2d236c98a34b7260b58a65db24e501acf60de66c",
+   "unknown_reason": null,
+   "version": null
+  },
+  {
+   "bytes": 651756,
+   "container": "jpg",
+   "embedded_ids": [],
+   "evidence_class": "FILE_MEASURED",
+   "historical_locators": [
+    "asset_file_inventory.json#files/models/polyhaven/Models/jpg/1k/modular_urban_apartments_facade/modular_urban_apartments_facade_trim_01_arm_1k.jpg"
+   ],
+   "local_dep_ids": [],
+   "media_type": "jpg",
+   "path": "models/polyhaven/Models/jpg/1k/modular_urban_apartments_facade/modular_urban_apartments_facade_trim_01_arm_1k.jpg",
+   "precache_entry_refs": [
+    "models/polyhaven/Models/jpg/1k/modular_urban_apartments_facade/modular_urban_apartments_facade_trim_01_arm_1k.jpg"
+   ],
+   "rights_documentary_status": "PARTIAL",
+   "rights_operational_status": "REVIEW_REQUIRED",
+   "rights_ref": "models/polyhaven/Models/jpg/1k/modular_urban_apartments_facade/modular_urban_apartments_facade_trim_01_arm_1k.jpg",
+   "role": "asset",
+   "sha256": "b3fe0aa9389d827afa4a29e15842209a6d8dadb86eca9a0b462c2c9fe4f58987",
+   "unknown_reason": null,
+   "version": null
+  },
+  {
+   "bytes": 553769,
+   "container": "jpg",
+   "embedded_ids": [],
+   "evidence_class": "FILE_MEASURED",
+   "historical_locators": [
+    "asset_file_inventory.json#files/models/polyhaven/Models/jpg/1k/modular_urban_apartments_facade/modular_urban_apartments_facade_trim_01_diff_1k.jpg"
+   ],
+   "local_dep_ids": [],
+   "media_type": "jpg",
+   "path": "models/polyhaven/Models/jpg/1k/modular_urban_apartments_facade/modular_urban_apartments_facade_trim_01_diff_1k.jpg",
+   "precache_entry_refs": [
+    "models/polyhaven/Models/jpg/1k/modular_urban_apartments_facade/modular_urban_apartments_facade_trim_01_diff_1k.jpg"
+   ],
+   "rights_documentary_status": "PARTIAL",
+   "rights_operational_status": "REVIEW_REQUIRED",
+   "rights_ref": "models/polyhaven/Models/jpg/1k/modular_urban_apartments_facade/modular_urban_apartments_facade_trim_01_diff_1k.jpg",
+   "role": "asset",
+   "sha256": "62510c9e167363da1ff101b03d0c7705c74cb0e20bb02fc7bc0596f9da26ac8c",
+   "unknown_reason": null,
+   "version": null
+  },
+  {
+   "bytes": 850037,
+   "container": "jpg",
+   "embedded_ids": [],
+   "evidence_class": "FILE_MEASURED",
+   "historical_locators": [
+    "asset_file_inventory.json#files/models/polyhaven/Models/jpg/1k/modular_urban_apartments_facade/modular_urban_apartments_facade_trim_01_nor_gl_1k.jpg"
+   ],
+   "local_dep_ids": [],
+   "media_type": "jpg",
+   "path": "models/polyhaven/Models/jpg/1k/modular_urban_apartments_facade/modular_urban_apartments_facade_trim_01_nor_gl_1k.jpg",
+   "precache_entry_refs": [
+    "models/polyhaven/Models/jpg/1k/modular_urban_apartments_facade/modular_urban_apartments_facade_trim_01_nor_gl_1k.jpg"
+   ],
+   "rights_documentary_status": "PARTIAL",
+   "rights_operational_status": "REVIEW_REQUIRED",
+   "rights_ref": "models/polyhaven/Models/jpg/1k/modular_urban_apartments_facade/modular_urban_apartments_facade_trim_01_nor_gl_1k.jpg",
+   "role": "asset",
+   "sha256": "65cf274a67914590329b67eb6d926377d5aa45fa326afb91caa8781a30c99160",
+   "unknown_reason": null,
+   "version": null
+  },
+  {
+   "bytes": 706292,
+   "container": "jpg",
+   "embedded_ids": [],
+   "evidence_class": "FILE_MEASURED",
+   "historical_locators": [
+    "asset_file_inventory.json#files/models/polyhaven/Models/jpg/1k/modular_urban_apartments_facade/modular_urban_apartments_facade_trim_02_arm_1k.jpg"
+   ],
+   "local_dep_ids": [],
+   "media_type": "jpg",
+   "path": "models/polyhaven/Models/jpg/1k/modular_urban_apartments_facade/modular_urban_apartments_facade_trim_02_arm_1k.jpg",
+   "precache_entry_refs": [
+    "models/polyhaven/Models/jpg/1k/modular_urban_apartments_facade/modular_urban_apartments_facade_trim_02_arm_1k.jpg"
+   ],
+   "rights_documentary_status": "PARTIAL",
+   "rights_operational_status": "REVIEW_REQUIRED",
+   "rights_ref": "models/polyhaven/Models/jpg/1k/modular_urban_apartments_facade/modular_urban_apartments_facade_trim_02_arm_1k.jpg",
+   "role": "asset",
+   "sha256": "45a49a17b19b7d579237ec343b56ebee79ce1b06cb9d1179af8609d64ee1c27f",
+   "unknown_reason": null,
+   "version": null
+  },
+  {
+   "bytes": 499399,
+   "container": "jpg",
+   "embedded_ids": [],
+   "evidence_class": "FILE_MEASURED",
+   "historical_locators": [
+    "asset_file_inventory.json#files/models/polyhaven/Models/jpg/1k/modular_urban_apartments_facade/modular_urban_apartments_facade_trim_02_diff_1k.jpg"
+   ],
+   "local_dep_ids": [],
+   "media_type": "jpg",
+   "path": "models/polyhaven/Models/jpg/1k/modular_urban_apartments_facade/modular_urban_apartments_facade_trim_02_diff_1k.jpg",
+   "precache_entry_refs": [
+    "models/polyhaven/Models/jpg/1k/modular_urban_apartments_facade/modular_urban_apartments_facade_trim_02_diff_1k.jpg"
+   ],
+   "rights_documentary_status": "PARTIAL",
+   "rights_operational_status": "REVIEW_REQUIRED",
+   "rights_ref": "models/polyhaven/Models/jpg/1k/modular_urban_apartments_facade/modular_urban_apartments_facade_trim_02_diff_1k.jpg",
+   "role": "asset",
+   "sha256": "10097392fa107eb3723fff229f1f9522dedd2f91e4bdc3eaac884325d42ddf8e",
+   "unknown_reason": null,
+   "version": null
+  },
+  {
+   "bytes": 820776,
+   "container": "jpg",
+   "embedded_ids": [],
+   "evidence_class": "FILE_MEASURED",
+   "historical_locators": [
+    "asset_file_inventory.json#files/models/polyhaven/Models/jpg/1k/modular_urban_apartments_facade/modular_urban_apartments_facade_trim_02_nor_gl_1k.jpg"
+   ],
+   "local_dep_ids": [],
+   "media_type": "jpg",
+   "path": "models/polyhaven/Models/jpg/1k/modular_urban_apartments_facade/modular_urban_apartments_facade_trim_02_nor_gl_1k.jpg",
+   "precache_entry_refs": [
+    "models/polyhaven/Models/jpg/1k/modular_urban_apartments_facade/modular_urban_apartments_facade_trim_02_nor_gl_1k.jpg"
+   ],
+   "rights_documentary_status": "PARTIAL",
+   "rights_operational_status": "REVIEW_REQUIRED",
+   "rights_ref": "models/polyhaven/Models/jpg/1k/modular_urban_apartments_facade/modular_urban_apartments_facade_trim_02_nor_gl_1k.jpg",
+   "role": "asset",
+   "sha256": "8a87d143725ec32951061b55935ffcef426755b0d11236d93e8b18cf94612498",
+   "unknown_reason": null,
+   "version": null
+  },
+  {
+   "bytes": 586040,
+   "container": "jpg",
+   "embedded_ids": [],
+   "evidence_class": "FILE_MEASURED",
+   "historical_locators": [
+    "asset_file_inventory.json#files/models/polyhaven/Models/jpg/1k/painted_wooden_bench/painted_wooden_bench_arm_1k.jpg"
+   ],
+   "local_dep_ids": [],
+   "media_type": "jpg",
+   "path": "models/polyhaven/Models/jpg/1k/painted_wooden_bench/painted_wooden_bench_arm_1k.jpg",
+   "precache_entry_refs": [
+    "models/polyhaven/Models/jpg/1k/painted_wooden_bench/painted_wooden_bench_arm_1k.jpg"
+   ],
+   "rights_documentary_status": "PARTIAL",
+   "rights_operational_status": "REVIEW_REQUIRED",
+   "rights_ref": "models/polyhaven/Models/jpg/1k/painted_wooden_bench/painted_wooden_bench_arm_1k.jpg",
+   "role": "asset",
+   "sha256": "878785565eeff706b8f1e4db7e3d794a544e9cf0e56cee424d9a271ab4ead47e",
+   "unknown_reason": null,
+   "version": null
+  },
+  {
+   "bytes": 545216,
+   "container": "jpg",
+   "embedded_ids": [],
+   "evidence_class": "FILE_MEASURED",
+   "historical_locators": [
+    "asset_file_inventory.json#files/models/polyhaven/Models/jpg/1k/painted_wooden_bench/painted_wooden_bench_diff_1k.jpg"
+   ],
+   "local_dep_ids": [],
+   "media_type": "jpg",
+   "path": "models/polyhaven/Models/jpg/1k/painted_wooden_bench/painted_wooden_bench_diff_1k.jpg",
+   "precache_entry_refs": [
+    "models/polyhaven/Models/jpg/1k/painted_wooden_bench/painted_wooden_bench_diff_1k.jpg"
+   ],
+   "rights_documentary_status": "PARTIAL",
+   "rights_operational_status": "REVIEW_REQUIRED",
+   "rights_ref": "models/polyhaven/Models/jpg/1k/painted_wooden_bench/painted_wooden_bench_diff_1k.jpg",
+   "role": "asset",
+   "sha256": "9bc533313091ee71eaca5fa6334b71d27935d9d75311f64df6a53c28a67c435c",
+   "unknown_reason": null,
+   "version": null
+  },
+  {
+   "bytes": 830104,
+   "container": "jpg",
+   "embedded_ids": [],
+   "evidence_class": "FILE_MEASURED",
+   "historical_locators": [
+    "asset_file_inventory.json#files/models/polyhaven/Models/jpg/1k/painted_wooden_bench/painted_wooden_bench_nor_gl_1k.jpg"
+   ],
+   "local_dep_ids": [],
+   "media_type": "jpg",
+   "path": "models/polyhaven/Models/jpg/1k/painted_wooden_bench/painted_wooden_bench_nor_gl_1k.jpg",
+   "precache_entry_refs": [
+    "models/polyhaven/Models/jpg/1k/painted_wooden_bench/painted_wooden_bench_nor_gl_1k.jpg"
+   ],
+   "rights_documentary_status": "PARTIAL",
+   "rights_operational_status": "REVIEW_REQUIRED",
+   "rights_ref": "models/polyhaven/Models/jpg/1k/painted_wooden_bench/painted_wooden_bench_nor_gl_1k.jpg",
+   "role": "asset",
+   "sha256": "a0f53740d77fc61aac01de0b7e1ae6109445d1756839f739ae31fdf10c9911f2",
+   "unknown_reason": null,
+   "version": null
+  },
+  {
+   "bytes": 664324,
+   "container": "jpg",
+   "embedded_ids": [],
+   "evidence_class": "FILE_MEASURED",
+   "historical_locators": [
+    "asset_file_inventory.json#files/models/polyhaven/Models/jpg/1k/street_lamp_01/street_lamp_01_arm_1k.jpg"
+   ],
+   "local_dep_ids": [],
+   "media_type": "jpg",
+   "path": "models/polyhaven/Models/jpg/1k/street_lamp_01/street_lamp_01_arm_1k.jpg",
+   "precache_entry_refs": [
+    "models/polyhaven/Models/jpg/1k/street_lamp_01/street_lamp_01_arm_1k.jpg"
+   ],
+   "rights_documentary_status": "PARTIAL",
+   "rights_operational_status": "REVIEW_REQUIRED",
+   "rights_ref": "models/polyhaven/Models/jpg/1k/street_lamp_01/street_lamp_01_arm_1k.jpg",
+   "role": "asset",
+   "sha256": "4b5487a6c7ee300c3cf5449629e01c35409e5c7ac1695edb9fe69d4821853c7c",
+   "unknown_reason": null,
+   "version": null
+  },
+  {
+   "bytes": 307889,
+   "container": "jpg",
+   "embedded_ids": [],
+   "evidence_class": "FILE_MEASURED",
+   "historical_locators": [
+    "asset_file_inventory.json#files/models/polyhaven/Models/jpg/1k/street_lamp_01/street_lamp_01_diff_1k.jpg"
+   ],
+   "local_dep_ids": [],
+   "media_type": "jpg",
+   "path": "models/polyhaven/Models/jpg/1k/street_lamp_01/street_lamp_01_diff_1k.jpg",
+   "precache_entry_refs": [
+    "models/polyhaven/Models/jpg/1k/street_lamp_01/street_lamp_01_diff_1k.jpg"
+   ],
+   "rights_documentary_status": "PARTIAL",
+   "rights_operational_status": "REVIEW_REQUIRED",
+   "rights_ref": "models/polyhaven/Models/jpg/1k/street_lamp_01/street_lamp_01_diff_1k.jpg",
+   "role": "asset",
+   "sha256": "3e9d3471b33eb1f8075ed741c2b1932103598626d057ca12ef38005ea5fcb165",
+   "unknown_reason": null,
+   "version": null
+  },
+  {
+   "bytes": 438623,
+   "container": "jpg",
+   "embedded_ids": [],
+   "evidence_class": "FILE_MEASURED",
+   "historical_locators": [
+    "asset_file_inventory.json#files/models/polyhaven/Models/jpg/1k/street_lamp_01/street_lamp_01_nor_gl_1k.jpg"
+   ],
+   "local_dep_ids": [],
+   "media_type": "jpg",
+   "path": "models/polyhaven/Models/jpg/1k/street_lamp_01/street_lamp_01_nor_gl_1k.jpg",
+   "precache_entry_refs": [
+    "models/polyhaven/Models/jpg/1k/street_lamp_01/street_lamp_01_nor_gl_1k.jpg"
+   ],
+   "rights_documentary_status": "PARTIAL",
+   "rights_operational_status": "REVIEW_REQUIRED",
+   "rights_ref": "models/polyhaven/Models/jpg/1k/street_lamp_01/street_lamp_01_nor_gl_1k.jpg",
+   "role": "asset",
+   "sha256": "172af0fd7ed4999e9f520b9f56e1f357a6dba87adbd7b8aa87e0a0b95840c63d",
+   "unknown_reason": null,
+   "version": null
+  },
+  {
+   "bytes": 669586,
+   "container": "jpg",
+   "embedded_ids": [],
+   "evidence_class": "FILE_MEASURED",
+   "historical_locators": [
+    "asset_file_inventory.json#files/models/polyhaven/Models/jpg/1k/water_manhole_cover/water_manhole_cover_arm_1k.jpg"
+   ],
+   "local_dep_ids": [],
+   "media_type": "jpg",
+   "path": "models/polyhaven/Models/jpg/1k/water_manhole_cover/water_manhole_cover_arm_1k.jpg",
+   "precache_entry_refs": [
+    "models/polyhaven/Models/jpg/1k/water_manhole_cover/water_manhole_cover_arm_1k.jpg"
+   ],
+   "rights_documentary_status": "PARTIAL",
+   "rights_operational_status": "REVIEW_REQUIRED",
+   "rights_ref": "models/polyhaven/Models/jpg/1k/water_manhole_cover/water_manhole_cover_arm_1k.jpg",
+   "role": "asset",
+   "sha256": "6d5856a467c9286fc993f2bd80bb5c30464fd8a127c8418fc8fc6c34bc54231d",
+   "unknown_reason": null,
+   "version": null
+  },
+  {
+   "bytes": 448420,
+   "container": "jpg",
+   "embedded_ids": [],
+   "evidence_class": "FILE_MEASURED",
+   "historical_locators": [
+    "asset_file_inventory.json#files/models/polyhaven/Models/jpg/1k/water_manhole_cover/water_manhole_cover_diff_1k.jpg"
+   ],
+   "local_dep_ids": [],
+   "media_type": "jpg",
+   "path": "models/polyhaven/Models/jpg/1k/water_manhole_cover/water_manhole_cover_diff_1k.jpg",
+   "precache_entry_refs": [
+    "models/polyhaven/Models/jpg/1k/water_manhole_cover/water_manhole_cover_diff_1k.jpg"
+   ],
+   "rights_documentary_status": "PARTIAL",
+   "rights_operational_status": "REVIEW_REQUIRED",
+   "rights_ref": "models/polyhaven/Models/jpg/1k/water_manhole_cover/water_manhole_cover_diff_1k.jpg",
+   "role": "asset",
+   "sha256": "cb78919f60c929125317f19f9ecbba9f21089b7c0d6e0428c68f6fa401e6e720",
+   "unknown_reason": null,
+   "version": null
+  },
+  {
+   "bytes": 1008913,
+   "container": "jpg",
+   "embedded_ids": [],
+   "evidence_class": "FILE_MEASURED",
+   "historical_locators": [
+    "asset_file_inventory.json#files/models/polyhaven/Models/jpg/1k/water_manhole_cover/water_manhole_cover_nor_gl_1k.jpg"
+   ],
+   "local_dep_ids": [],
+   "media_type": "jpg",
+   "path": "models/polyhaven/Models/jpg/1k/water_manhole_cover/water_manhole_cover_nor_gl_1k.jpg",
+   "precache_entry_refs": [
+    "models/polyhaven/Models/jpg/1k/water_manhole_cover/water_manhole_cover_nor_gl_1k.jpg"
+   ],
+   "rights_documentary_status": "PARTIAL",
+   "rights_operational_status": "REVIEW_REQUIRED",
+   "rights_ref": "models/polyhaven/Models/jpg/1k/water_manhole_cover/water_manhole_cover_nor_gl_1k.jpg",
+   "role": "asset",
+   "sha256": "e2c1eac759b8c7430ffc8c59a45f4db98f890f9a22c3d968605a81e99e92bf43",
+   "unknown_reason": null,
+   "version": null
+  },
+  {
+   "bytes": 7848,
+   "container": "text",
+   "embedded_ids": [],
+   "evidence_class": "FILE_MEASURED",
+   "historical_locators": [
+    "specs/we04/c1/freeze/runtime_ledger_BASE_29b06306.tsv"
+   ],
+   "local_dep_ids": [],
+   "media_type": "text/javascript",
+   "path": "sw.js",
+   "precache_entry_refs": [],
+   "rights_documentary_status": "NOT_IN_C1A_SCOPE",
+   "rights_operational_status": "NOT_IN_C1A_SCOPE",
+   "rights_ref": null,
+   "role": "runtime-support",
+   "sha256": "d974281f1d646dac158fd7deab205b624da9fc1dea5b5056177bcb446af24329",
+   "unknown_reason": "outside the A2 inventory (102 files); measured from git at BASE",
+   "version": null
+  },
+  {
+   "bytes": 666655,
+   "container": "jpg",
+   "embedded_ids": [],
+   "evidence_class": "FILE_MEASURED",
+   "historical_locators": [
+    "asset_file_inventory.json#files/textures/polyhaven/aerial_grass_rock/aerial_grass_rock_diff_1k.jpg"
+   ],
+   "local_dep_ids": [],
+   "media_type": "jpg",
+   "path": "textures/polyhaven/aerial_grass_rock/aerial_grass_rock_diff_1k.jpg",
+   "precache_entry_refs": [
+    "textures/polyhaven/aerial_grass_rock/aerial_grass_rock_diff_1k.jpg"
+   ],
+   "rights_documentary_status": "PARTIAL",
+   "rights_operational_status": "REVIEW_REQUIRED",
+   "rights_ref": "textures/polyhaven/aerial_grass_rock/aerial_grass_rock_diff_1k.jpg",
+   "role": "asset",
+   "sha256": "57b8041bfe0d0f01430e4dbaad45e7ddddf0a9fc97317f90dbc51f7b0d9e1b5d",
+   "unknown_reason": null,
+   "version": null
+  },
+  {
+   "bytes": 904956,
+   "container": "jpg",
+   "embedded_ids": [],
+   "evidence_class": "FILE_MEASURED",
+   "historical_locators": [
+    "asset_file_inventory.json#files/textures/polyhaven/aerial_grass_rock/aerial_grass_rock_nor_gl_1k.jpg"
+   ],
+   "local_dep_ids": [],
+   "media_type": "jpg",
+   "path": "textures/polyhaven/aerial_grass_rock/aerial_grass_rock_nor_gl_1k.jpg",
+   "precache_entry_refs": [
+    "textures/polyhaven/aerial_grass_rock/aerial_grass_rock_nor_gl_1k.jpg"
+   ],
+   "rights_documentary_status": "PARTIAL",
+   "rights_operational_status": "REVIEW_REQUIRED",
+   "rights_ref": "textures/polyhaven/aerial_grass_rock/aerial_grass_rock_nor_gl_1k.jpg",
+   "role": "asset",
+   "sha256": "1aa3e23bff453f152e089b9f83aa36b4901651e019f7e2ca01d5331a9bbbda78",
+   "unknown_reason": null,
+   "version": null
+  },
+  {
+   "bytes": 1240122,
+   "container": "jpg",
+   "embedded_ids": [],
+   "evidence_class": "FILE_MEASURED",
+   "historical_locators": [
+    "asset_file_inventory.json#files/textures/polyhaven/asphalt_02/asphalt_02_nor_gl_1k.jpg"
+   ],
+   "local_dep_ids": [],
+   "media_type": "jpg",
+   "path": "textures/polyhaven/asphalt_02/asphalt_02_nor_gl_1k.jpg",
+   "precache_entry_refs": [
+    "textures/polyhaven/asphalt_02/asphalt_02_nor_gl_1k.jpg"
+   ],
+   "rights_documentary_status": "PARTIAL",
+   "rights_operational_status": "REVIEW_REQUIRED",
+   "rights_ref": "textures/polyhaven/asphalt_02/asphalt_02_nor_gl_1k.jpg",
+   "role": "asset",
+   "sha256": "42a1c381b53204e83a982db2864479a30bc127bbdeebb1006f8ee51bff099df3",
+   "unknown_reason": null,
+   "version": null
+  },
+  {
+   "bytes": 544032,
+   "container": "jpg",
+   "embedded_ids": [],
+   "evidence_class": "FILE_MEASURED",
+   "historical_locators": [
+    "asset_file_inventory.json#files/textures/polyhaven/asphalt_02/asphalt_02_rough_1k.jpg"
+   ],
+   "local_dep_ids": [],
+   "media_type": "jpg",
+   "path": "textures/polyhaven/asphalt_02/asphalt_02_rough_1k.jpg",
+   "precache_entry_refs": [
+    "textures/polyhaven/asphalt_02/asphalt_02_rough_1k.jpg"
+   ],
+   "rights_documentary_status": "PARTIAL",
+   "rights_operational_status": "REVIEW_REQUIRED",
+   "rights_ref": "textures/polyhaven/asphalt_02/asphalt_02_rough_1k.jpg",
+   "role": "asset",
+   "sha256": "70ba3edc65525eb4dc366cf010ca7ae0bd34e0251ff0225c2dad627a873d0712",
+   "unknown_reason": null,
+   "version": null
+  },
+  {
+   "bytes": 623051,
+   "container": "jpg",
+   "embedded_ids": [],
+   "evidence_class": "FILE_MEASURED",
+   "historical_locators": [
+    "asset_file_inventory.json#files/textures/polyhaven/concrete_wall_008/concrete_wall_008_diff_1k.jpg"
+   ],
+   "local_dep_ids": [],
+   "media_type": "jpg",
+   "path": "textures/polyhaven/concrete_wall_008/concrete_wall_008_diff_1k.jpg",
+   "precache_entry_refs": [
+    "textures/polyhaven/concrete_wall_008/concrete_wall_008_diff_1k.jpg"
+   ],
+   "rights_documentary_status": "PARTIAL",
+   "rights_operational_status": "REVIEW_REQUIRED",
+   "rights_ref": "textures/polyhaven/concrete_wall_008/concrete_wall_008_diff_1k.jpg",
+   "role": "asset",
+   "sha256": "a203166d280d3cfc6a91bbc9ffdae406eb9555b4a4f658cd92619063eb17c147",
+   "unknown_reason": null,
+   "version": null
+  },
+  {
+   "bytes": 511519,
+   "container": "jpg",
+   "embedded_ids": [],
+   "evidence_class": "FILE_MEASURED",
+   "historical_locators": [
+    "asset_file_inventory.json#files/textures/polyhaven/concrete_wall_008/concrete_wall_008_nor_gl_1k.jpg"
+   ],
+   "local_dep_ids": [],
+   "media_type": "jpg",
+   "path": "textures/polyhaven/concrete_wall_008/concrete_wall_008_nor_gl_1k.jpg",
+   "precache_entry_refs": [
+    "textures/polyhaven/concrete_wall_008/concrete_wall_008_nor_gl_1k.jpg"
+   ],
+   "rights_documentary_status": "PARTIAL",
+   "rights_operational_status": "REVIEW_REQUIRED",
+   "rights_ref": "textures/polyhaven/concrete_wall_008/concrete_wall_008_nor_gl_1k.jpg",
+   "role": "asset",
+   "sha256": "83cd3fa2c7cbf4c81402386065daf8fa6f72e1f1f77e02ccb1eedb28496909ae",
+   "unknown_reason": null,
+   "version": null
+  },
+  {
+   "bytes": 694500,
+   "container": "jpg",
+   "embedded_ids": [],
+   "evidence_class": "FILE_MEASURED",
+   "historical_locators": [
+    "asset_file_inventory.json#files/textures/polyhaven/red_brick_03/red_brick_03_diff_1k.jpg"
+   ],
+   "local_dep_ids": [],
+   "media_type": "jpg",
+   "path": "textures/polyhaven/red_brick_03/red_brick_03_diff_1k.jpg",
+   "precache_entry_refs": [
+    "textures/polyhaven/red_brick_03/red_brick_03_diff_1k.jpg"
+   ],
+   "rights_documentary_status": "PARTIAL",
+   "rights_operational_status": "REVIEW_REQUIRED",
+   "rights_ref": "textures/polyhaven/red_brick_03/red_brick_03_diff_1k.jpg",
+   "role": "asset",
+   "sha256": "9c58254c099b2d211478f50a427fcdde622af24249ff2e94da41fb836f8c857f",
+   "unknown_reason": null,
+   "version": null
+  },
+  {
+   "bytes": 955430,
+   "container": "jpg",
+   "embedded_ids": [],
+   "evidence_class": "FILE_MEASURED",
+   "historical_locators": [
+    "asset_file_inventory.json#files/textures/polyhaven/red_brick_03/red_brick_03_nor_gl_1k.jpg"
+   ],
+   "local_dep_ids": [],
+   "media_type": "jpg",
+   "path": "textures/polyhaven/red_brick_03/red_brick_03_nor_gl_1k.jpg",
+   "precache_entry_refs": [
+    "textures/polyhaven/red_brick_03/red_brick_03_nor_gl_1k.jpg"
+   ],
+   "rights_documentary_status": "PARTIAL",
+   "rights_operational_status": "REVIEW_REQUIRED",
+   "rights_ref": "textures/polyhaven/red_brick_03/red_brick_03_nor_gl_1k.jpg",
+   "role": "asset",
+   "sha256": "9bfd45e24720d851017c1e1678b70219c72239b2ac6b25e11d57d458bdab8503",
+   "unknown_reason": null,
+   "version": null
+  },
+  {
+   "bytes": 732721,
+   "container": "jpg",
+   "embedded_ids": [],
+   "evidence_class": "FILE_MEASURED",
+   "historical_locators": [
+    "asset_file_inventory.json#files/textures/polyhaven/rock_face/rock_face_diff_1k.jpg"
+   ],
+   "local_dep_ids": [],
+   "media_type": "jpg",
+   "path": "textures/polyhaven/rock_face/rock_face_diff_1k.jpg",
+   "precache_entry_refs": [
+    "textures/polyhaven/rock_face/rock_face_diff_1k.jpg"
+   ],
+   "rights_documentary_status": "PARTIAL",
+   "rights_operational_status": "REVIEW_REQUIRED",
+   "rights_ref": "textures/polyhaven/rock_face/rock_face_diff_1k.jpg",
+   "role": "asset",
+   "sha256": "cce4b50517161264bdef196f5e247e328ca3739083cd6044ad3cc54d88cb82e2",
+   "unknown_reason": null,
+   "version": null
+  },
+  {
+   "bytes": 1139857,
+   "container": "jpg",
+   "embedded_ids": [],
+   "evidence_class": "FILE_MEASURED",
+   "historical_locators": [
+    "asset_file_inventory.json#files/textures/polyhaven/rock_face/rock_face_nor_gl_1k.jpg"
+   ],
+   "local_dep_ids": [],
+   "media_type": "jpg",
+   "path": "textures/polyhaven/rock_face/rock_face_nor_gl_1k.jpg",
+   "precache_entry_refs": [
+    "textures/polyhaven/rock_face/rock_face_nor_gl_1k.jpg"
+   ],
+   "rights_documentary_status": "PARTIAL",
+   "rights_operational_status": "REVIEW_REQUIRED",
+   "rights_ref": "textures/polyhaven/rock_face/rock_face_nor_gl_1k.jpg",
+   "role": "asset",
+   "sha256": "e2682e1286c8b6aca7e01ba7b8fe1726cb6606042b9ee70d097aa67470d410ef",
+   "unknown_reason": null,
+   "version": null
+  },
+  {
+   "bytes": 325497,
+   "container": "jpg",
+   "embedded_ids": [],
+   "evidence_class": "FILE_MEASURED",
+   "historical_locators": [
+    "asset_file_inventory.json#files/textures/polyhaven/snow_02/snow_02_diff_1k.jpg"
+   ],
+   "local_dep_ids": [],
+   "media_type": "jpg",
+   "path": "textures/polyhaven/snow_02/snow_02_diff_1k.jpg",
+   "precache_entry_refs": [
+    "textures/polyhaven/snow_02/snow_02_diff_1k.jpg"
+   ],
+   "rights_documentary_status": "PARTIAL",
+   "rights_operational_status": "REVIEW_REQUIRED",
+   "rights_ref": "textures/polyhaven/snow_02/snow_02_diff_1k.jpg",
+   "role": "asset",
+   "sha256": "523a4e69c90b96d787dd69b897f29a2b3761a017024405c60aa630d1e8e9009a",
+   "unknown_reason": null,
+   "version": null
+  },
+  {
+   "bytes": 1081858,
+   "container": "jpg",
+   "embedded_ids": [],
+   "evidence_class": "FILE_MEASURED",
+   "historical_locators": [
+    "asset_file_inventory.json#files/textures/polyhaven/snow_02/snow_02_nor_gl_1k.jpg"
+   ],
+   "local_dep_ids": [],
+   "media_type": "jpg",
+   "path": "textures/polyhaven/snow_02/snow_02_nor_gl_1k.jpg",
+   "precache_entry_refs": [
+    "textures/polyhaven/snow_02/snow_02_nor_gl_1k.jpg"
+   ],
+   "rights_documentary_status": "PARTIAL",
+   "rights_operational_status": "REVIEW_REQUIRED",
+   "rights_ref": "textures/polyhaven/snow_02/snow_02_nor_gl_1k.jpg",
+   "role": "asset",
+   "sha256": "9495ec680616b8340e2cbecbd151bff84c690cfad4209e90cc98d2d0ba81f810",
+   "unknown_reason": null,
+   "version": null
+  },
+  {
+   "bytes": 248813,
+   "container": "jpg",
+   "embedded_ids": [],
+   "evidence_class": "FILE_MEASURED",
+   "historical_locators": [
+    "asset_file_inventory.json#files/textures/waternormals.jpg"
+   ],
+   "local_dep_ids": [],
+   "media_type": "jpg",
+   "path": "textures/waternormals.jpg",
+   "precache_entry_refs": [
+    "textures/waternormals.jpg"
+   ],
+   "rights_documentary_status": "PARTIAL",
+   "rights_operational_status": "BLOCKED",
+   "rights_ref": "textures/waternormals.jpg",
+   "role": "asset",
+   "sha256": "add9912b158a4fe9c12421745babe68c44c8af75631ac4837236cb2a03bc373f",
+   "unknown_reason": null,
+   "version": null
+  }
+ ],
+ "schema_id": "C1B_FILE_V1",
+ "schema_version": "1.0",
+ "semantic_hash": "9ec82c61c9a0272a99f6302cdb320d1bfd35c02857b5e55771b7db2a996821cc"
+}

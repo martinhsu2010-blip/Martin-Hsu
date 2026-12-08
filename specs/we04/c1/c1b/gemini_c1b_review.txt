@@ -1,0 +1,178 @@
+REPORT Gemini -> Claude-review
+Task: T-019C1 / WE-04C1 Stage C1b — Independent Cross-Model Review (policy-only mode, D-164)
+Date: 2026-12-08
+BASE: 368fdbbf6a2ec4a625f1a73f2fb251833e861882 (main; read-only; full history)
+Archive reviewed:
+  - Download_we04c1_b_NOT_FOR_RUNTIME.html: 90,510 B | sha256 957731c7912291712c45f8c10157c72f48916b68779ed6cdb67358edda56f403
+  - we04c1_b_NOT_FOR_RUNTIME.tar.xz:      67,464 B | sha256 f85f6b8f79ac74ae555153a0db363ed5976876e613f1832f57054ba769ed5cb1
+Retained independent verifier (outside repo):
+  - scratch/c1b_review/gemini_c1b_verifier.py: 41,759 B | 918 lines | sha256 4f2cbd029dad22633097538a4e8d6898d4244b02489cf10068cd4eb029d16b49
+  - scratch/c1b_review/verifier_output.txt:     6,343 B |  67 lines | sha256 fd4d06f0edf385621b8f6bde373d05e9f4c54b3bc551caf31d20d315593e906b
+
+====================================================================
+SECTION A — ARCHIVE AND MANIFEST INTEGRITY: PASS
+====================================================================
+- HTML size/sha256: 90,510 B / 957731c7912291712c45f8c10157c72f48916b68779ed6cdb67358edda56f403 (EXACT MATCH).
+- Decoded tar.xz size/sha256: 67,464 B / f85f6b8f79ac74ae555153a0db363ed5976876e613f1832f57054ba769ed5cb1 (EXACT MATCH, bit-identical).
+- Archive members (extracted into clean new directory scratch/c1b_review/extract/, run via python3 -I):
+  - 201 regular files, 0 non-regular (0 symlinks/hardlinks/devices/dirs), 0 unsafe paths (0 leading '/', 0 '..' segments), 0 duplicates.
+  - Exactly 8 .json members matching c1b_schemas.json["dispatch"].
+- manifest.json: lists exactly 200 non-self members (0 missing, 0 extra), 200/200 bytes and sha256 exact match on disk. (Note minor LOW finding on src/check.py:151 regarding missing-member check; does not affect delivered archive since missing=[]).
+
+====================================================================
+SECTION B — FULL INDEPENDENT RECOMPUTE: PASS
+====================================================================
+Derived independently from raw Rev 3 archive (we04a2_stage2_raw_evidence.tar.xz, 47,216 B, sha256 13d37314b11efae12b0af3d839c8dbeba1dce6f90175c5115c5e932bf80a0e85), BASE 368fdbbf git blobs (git cat-file --batch), runtime_ledger_BASE_29b06306.tsv, C1a license_evidence_register.json + c1a_errata.json, A2 unresolved_register.json, c1b_asset_id_registry.json, and c1b_schemas.json — ZERO reuse of executor src/derive.py or src/check.py:
+- file_catalog.json: 104 records matching runtime ledger and git blobs at BASE 104/104 (0 mismatches).
+  - Roles: {'asset': 69, 'component': 29, 'runtime-support': 6}.
+  - Effective rights: {('PARTIAL', 'REVIEW_REQUIRED'): 89, ('PARTIAL', 'BLOCKED'): 8, ('UNKNOWN', 'BLOCKED'): 5, ('NOT_IN_C1A_SCOPE', 'NOT_IN_C1A_SCOPE'): 2} -> BLOCKED=13, UNKNOWN=5, EVIDENCE_COMPLETE=0.
+  - rights_ref: 102 non-null (matching path), 2 null (CREDITS.txt, sw.js); version='2.0' on 14 GLB/glTF, null on 90; unknown_reason non-null only on CREDITS.txt & sw.js; historical_locators match 102 A2 locators + 2 ledger locators; local_dep_ids/embedded_ids/precache_entry_refs sorted, deduplicated, and exact vs Rev 3 edges 104/104 (CAT_EDGE_FIELDS).
+- prototype_catalog.json: exact 17 prototypes matching c1b_asset_id_registry.json; revision=1, candidate_state=OBSERVED_EXISTING, production_admitted=False 17/17, grade=None, planning_slot_refs=[], lineage=[], category per Supplement 1 Q11, required 5 unknowns keys populated with reasons; VHAP-PRP-005 (street_lamp_01_1k.gltf) has exactly 5 deduplicated file_refs with revision_hash = 5d126183bbac360476c754cc968f6ef717a5f711d1e83cd56b67845abf8b02e1; all 17 revision_hashes match.
+- dependency_graph.json: exact 293 edges (204 VERIFIED_LOCAL + 89 EMBEDDED), origin=HISTORICAL_A2 293/293, delta_ledger=[], kinds={'precache': 103, 'source_literal': 62, 'gltf_image': 95, 'gltf_buffer': 14, 'extension': 14, 'source_constructed': 3, 'import_map': 2}, edge_id multiplicity n distribution={1: 287, 2: 5, 3: 1} (meshopt_simplifier triple reaches n=3), required rules exact including extension required={True: 7, False: 7} against Rev 3 metadata.extensionsRequired.
+- usage_crosswalk.json: exact 1,122 rows (102 x 11 presets), states exact 1,122/1,122, RENDER_OBSERVED=UNOBSERVED & render_evidence_ref=null 1,122/1,122, interpretation={'NOT_SCENE_ASSET': 462, 'UNKNOWN_NO_PATCHING': 456, 'UNOBSERVED_AT_BOOT': 145, 'OBSERVED_AT_BOOT': 59}, aggregates 11/11 presets exact, carried_records UR-A2-012/013/014 verbatim + sha256 + evidence_locator + severity=report_only + responsible_next_task=T-019C1.
+- storage_accounting.json: metric_a_file_bytes exact (asset_dir: 93 files / 55,656,589 B; all_local: 102 files / 56,774,544 B; dedup_view_bytes: 56,774,544 B; runtime_ledger: 104 files / 56,783,418 B), all 11 per_preset entries verbatim vs Rev 3, gpu_basis=ESTIMATE_KNOWN_FORMAT_SUBSET, program_overhead=UNKNOWN, measured_vram_claimed=False, grand_total_across_measures=None, resources=[], resource_totals={}.
+- catalog_schema.json & schema_dispatch.json: exact copies of c1b_schemas.json["schemas"] and ["dispatch"]; all 8 JSONs carry schema_version="1.0" and generated_utc="2026-12-08T06:00:00Z".
+- Total independent verification failures on real archive: [] (0 failures).
+
+====================================================================
+SECTION C — SEMANTIC HASHES & REAL-ARTIFACT CONTROLS: PASS
+====================================================================
+All 7 hashed real artifacts match Supplement 2 §1 semantic hash rule 7/7:
+  - catalog_schema.json     : 6a8a97f147437529cd107f4ab47c9a0074e0c07e7a7d4569ed65a859a8345380 (EXACT MATCH to frozen value)
+  - dependency_graph.json   : 75f4c8184a8a1946ad556674ec0a896bf3c7c7ee79dbd529712468763896f825 (MATCH)
+  - file_catalog.json       : 9ec82c61c9a0272a99f6302cdb320d1bfd35c02857b5e55771b7db2a996821cc (MATCH)
+  - prototype_catalog.json  : 1bbac9f403892529b30f2282bf586cc26821b831fcefabcbc500431ad6a7bfb3 (MATCH)
+  - schema_dispatch.json    : 167ec469597ea5aed38072032bc623067c6b7d2697d84a303cd9bc35bf8b9644 (MATCH)
+  - storage_accounting.json : f35e35c79fca72aab02213bdbd3d2f1455b8b2a2261a216e0e0aa6d8d069e9d1 (MATCH)
+  - usage_crosswalk.json    : f0a0f0e42590b53925699afc28b883bcc0799036394fe60391389e9446d171bc (MATCH)
+Real-artifact NC-C1-19/20 self-controls executed by Gemini verifier on real outputs:
+  - NC-C1-19a (omit usage_crosswalk.json from manifest) -> ['C1-09/D1_OMITTED_FROM_MANIFEST'] (PASS)
+  - NC-C1-19b (unlisted extra.json in members)           -> ['C1-09/D1_UNLISTED_JSON'] (PASS)
+  - NC-C1-20a (tamper semantic field keeping hash)       -> ['C1-09/D2_SEMANTIC_HASH'] (PASS)
+  - NC-C1-20c (reverse main arrays + inner arrays)       -> [] (PASS)
+
+====================================================================
+SECTION D — FIXTURES & EXECUTOR CHECKER PARITY: PASS
+====================================================================
+- Original frozen fixtures (c1b_fixtures.json, sha256 6af7610c...): Gemini verifier 16/16 PASS (valid=[], 15/15 mutations hit primary).
+- Merged Supplement 2 fixtures (parts 1, 2, fixed 3 [786d106e...], 4; 2,116,600 B, sha256 1c14151602c821362070bcecffedc29a7341b658c3ed4b26bd396718689b9254): Gemini verifier 33/33 STRICT PASS (valid=[], all 32 mutations hit primary with failures subset of {primary} | allowed_also, S2-32=[]).
+- Executor checker comparison (evidence/cmd/0028.stdout & 0040.stdout):
+  - Original fixtures: 16/16 EXACT assertion-list parity between Gemini verifier and executor src/check.py.
+  - Fixed Supplement 2 fixtures: 33/33 EXACT assertion-list parity between Gemini verifier and executor src/check.py (diffs={}).
+- Executor real outputs verified by Gemini verifier: 0 failures.
+- Executor src/check.py source inspection confirms faithful implementation of Supplement 1/2/3 assertions (165 code lines using Draft202012Validator + semantic checks); shared derive.py with build.py is already disclosed in catalog_report.md §6 and mitigated by independent recompute above.
+
+====================================================================
+SECTION E — POSITIVE CONTROLS & GAP PROPAGATION AUDIT: PASS
+====================================================================
+- Emptiness / absence reconciliations independently verified across all 104 file_catalog records:
+  - local_dep_ids: total 93 unique entries across 8 non-empty files (96 empty); equals 204 VERIFIED_LOCAL - 103 precache = 101 raw edges minus 8 duplicate-target edges (7 on index.html + 1 on street_lamp_01_1k.gltf).
+  - embedded_ids: total 75 unique entries across 8 non-empty files (96 empty); equals 89 EMBEDDED - 14 extension edges.
+  - precache_entry_refs: total 103 entries across 102 non-empty files (2 empty: CREDITS.txt, sw.js); index.html carries both './' and 'index.html'.
+- C1a gap-propagation check: verified that E-01 (css/app.css UNKNOWN/BLOCKED) and E-03 (Draco OPEN_MISSING noted in prose; PARTIAL/REVIEW_REQUIRED status in JSON) are accurately reflected per frozen rules, and E-02/E-05/E-06/E-07 are explicitly surfaced in catalog_report.md §3.5 with explicit requirement that C1c/C1d read c1a_errata.json in addition to file_catalog.json. No silent erasure or promotion found.
+
+====================================================================
+SECTION F — catalog_report.md AUDIT (TRADITIONAL CHINESE): PASS
+====================================================================
+- All 7 deferred gaps from Supplement 2 §6 present and accurate: (1) embedded IDs without hash/byte range, (2) procedural line locators without symbol/slice hash (citing createRoundaboutRingTexture at index.html:3445 vs 3460-3505), (3) prototype transitive rights closure omitted beyond model path (noting VHAP-VEH-005 libs/draco/* & companion .bin/.jpg), (4) Draco UR-A2-001..003 OPEN_MISSING under E-03 vs BLOCKED=13, (5) C1a errata E-02, E-05, E-06, E-07 + explicit mandate that C1c/C1d must read c1a_errata.json, (6) UR-A2-012 fetched=79 vs PHONE_LOW FETCHED:TRUE=45 explained (34 localhost blob URLs), (7) mixed media_type convention noted.
+- Overclaim scan: ZERO overclaiming phrases found. All mentions of admission/clearance/EVIDENCE_COMPLETE are explicit negations ("本階段沒有清除任何授權，也沒有核准任何資產可以使用", "production_admitted 都是 false", "EVIDENCE_COMPLETE 0", "不代表沒用到，也不代表可以安全移除"). Two minor LOW precision nits noted below.
+
+====================================================================
+SECTION G — LINE ACCOUNTING & COMMAND LOGS: PASS (ARCHIVE SEQ 1-46) / INCONCLUSIVE (UNARCHIVED SEQ 47-52)
+====================================================================
+- Frozen specs/we04/c1/freeze/line_count.py run directly on extracted src/*.py:
+  - Total = 556 lines, over120 = [], semicolon_chains = [], exit 0:
+    cl.py=31, step0.py=39, fxdiff.py=22, reg.py=20, derive.py=113, build.py=104, check.py=176, pack.py=51.
+  - Reused files from C1a verified by exact sha256 prefixes in C1a line_ledger.txt: cl.py (03895ed4...4f73), step0.py (72867f1e...610d), fxdiff.py (277c1c01...9d63).
+- Replaced lines (evidence/replaced_lines.txt): R-01..R-08 sum verified as 1+1+10+1+1+3+1+1 = 19 lines.
+- Disclosed unlogged commands: 14 (9 Step 0 + 5 Step 1, including 1 data heredoc `cat >>` appending R-05..R-07); 556 + 19 + 14 = 589 <= 650 (90% checkpoint 585 respected with DECISION3; 90-line shared reserve untouched).
+- Command logs:
+  - evidence/command_log.jsonl: 46 entries, seq 1..46 unique, 0 duplicate seq, 45/45 stored stdout/stderr sha256 exact match (seq 46 absent as expected because seq 46 is `cp -r out/cmd/. stage/evidence/cmd/`).
+  - Non-zero main entries (seq 15 line_count R-01, seq 22 python3 -I ModuleNotFoundError, seq 25 & 29 initial supp2 fixture fails) match disclosed history; 0 undisclosed python -c or code heredocs in seq 1..46.
+  - Post-copy packaging/final check commands (seq 47..52) ran after seq 46 copied logs into stage/ (disclosed in DECISION3 & evidence/regression_and_results.txt); direct log inspection for seq 47..52 is INCONCLUSIVE (chat delivery report not pasted here), while the resulting packed archive's outputs and manifest are 100% verified.
+
+====================================================================
+SECTION H — REGRESSION & READ-ONLY CHECKS: PASS
+====================================================================
+- Executor regression log (evidence/reg/command_log.jsonl): 44/44 entries exit=0 (PRE seq 1..22 and POST seq 23..44), identical command lists before/after, 44/44 stdout/stderr sha256 exact match, 0 empty outputs, camera_check.mjs invoked with exact BASE 368fdbbf6a2ec4a625f1a73f2fb251833e861882 at seq 5 and seq 27.
+- Gemini independent 22-command BASE regression (at HEAD 368fdbbf6a2ec4a625f1a73f2fb251833e861882, logs in scratch/c1b_review/reg_gemini/summary.tsv):
+  - 22/22 exit 0 (20/22 RESULT: PASS; we03_f1_stress and we03_f1_report exit 0 with expected RESULT: INCONCLUSIVE on profile=f1a, matching frozen regression_summary_BASE_29b06306.tsv and executor logs).
+- Repository & source isolation:
+  - git status --porcelain empty before and after all checks; git rev-parse HEAD = 368fdbbf6a2ec4a625f1a73f2fb251833e861882.
+  - 0 network imports/calls (urllib/requests/http.client/curl/wget/socket) in src/*.py; 0 repo write claims.
+
+====================================================================
+SECTION I — SCOPE & PROCESS DEVIATIONS: PASS
+====================================================================
+- Strictly offline policy-only C1b scope; 0 changes to assets, CREDITS.txt, runtime, B2/B3, C1c/C1d, or CACHE.
+- Disclosed process deviations verified in archive/DECISION3: (1) one data heredoc (`cat >>`), (2) `python3 -I` -> `-E -s` for sibling module import, (3) separate main & reg logs (`out/` vs `reg/out/`), (4) shared `derive.py` between `build.py` and `check.py`, (5) archive log copied at seq 46 before post-copy seq 47–52.
+
+====================================================================
+SECTION J — INDEPENDENT SEEDED SPOT CHECK (seed=20261208): PASS
+====================================================================
+- 10/10 File records verified against git blobs, ledger, Rev 3 inventory, C1a+errata, and Rev 3 edges:
+  models/polyhaven/Models/jpg/1k/barrel_03/barrel_03_nor_gl_1k.jpg (OK)
+  libs/three/examples/jsm/math/SimplexNoise.js (OK)
+  models/polyhaven/Models/jpg/1k/street_lamp_01/street_lamp_01_nor_gl_1k.jpg (OK)
+  fonts/orbitron-latin-900-normal.woff2 (OK)
+  models/polyhaven/Models/jpg/1k/covered_car/covered_car_nor_gl_1k.jpg (OK)
+  models/cars/fordgt500cop.glb (OK)
+  libs/three/examples/jsm/utils/SkeletonUtils.js (OK)
+  libs/draco/draco_wasm_wrapper.js (OK)
+  models/polyhaven/Models/jpg/1k/modular_urban_apartments_facade/modular_urban_apartments_facade_trim_02_arm_1k.jpg (OK)
+  models/polyhaven/Models/gltf/4k/barrel_03/barrel_03.bin (OK)
+- 10/10 Dependency edges verified against Rev 3 edges and inventory extensionsRequired:
+  models/cars/lexuslc500.glb|models/cars/lexuslc500.glb#IMAGE_BV_13|gltf_image|1 (OK)
+  sw.js:PRECACHE|models/polyhaven/Models/jpg/1k/modular_urban_apartments_facade/modular_urban_apartments_facade_trim_01_arm_1k.jpg|precache|1 (OK)
+  sw.js:PRECACHE|models/polyhaven/Models/jpg/1k/modular_urban_apartments_facade/modular_urban_apartments_facade_trim_02_nor_gl_1k.jpg|precache|1 (OK)
+  models/cars/lexuslc500.glb|models/cars/lexuslc500.glb#IMAGE_BV_2|gltf_image|1 (OK)
+  sw.js:PRECACHE|textures/waternormals.jpg|precache|1 (OK)
+  sw.js:PRECACHE|libs/three/examples/jsm/shaders/FXAAShader.js|precache|1 (OK)
+  sw.js:PRECACHE|icons/icon-maskable-512.png|precache|1 (OK)
+  models/polyhaven/Models/gltf/1k/water_manhole_cover/water_manhole_cover_1k.gltf|models/polyhaven/Models/jpg/1k/water_manhole_cover/water_manhole_cover_nor_gl_1k.jpg|gltf_image|1 (OK)
+  index.html|models/polyhaven/Models/gltf/4k/water_manhole_cover/water_manhole_cover.bin|source_literal|1 (OK)
+  index.html|models/polyhaven/Models/gltf/1k/painted_wooden_bench/painted_wooden_bench_1k.gltf|source_literal|1 (OK)
+- 10/10 Usage rows verified against Rev 3 per_asset observations:
+  textures/polyhaven/red_brick_03/red_brick_03_nor_gl_1k.jpg|IGPU_LOW (OK)
+  libs/three/examples/jsm/utils/BufferGeometryUtils.js|IGPU_LOW (OK)
+  models/polyhaven/Models/jpg/1k/water_manhole_cover/water_manhole_cover_nor_gl_1k.jpg|TABLET_MED (OK)
+  libs/three/examples/jsm/postprocessing/EffectComposer.js|TABLET_MED (OK)
+  models/polyhaven/Models/gltf/8k/street_lamp_01/street_lamp_01.bin|IGPU_LOW (OK)
+  libs/three/examples/jsm/geometries/RoundedBoxGeometry.js|DESKTOP_HIGH (OK)
+  libs/draco/draco_decoder.wasm|DESKTOP_HIGH (OK)
+  models/polyhaven/Models/jpg/1k/street_lamp_01/street_lamp_01_arm_1k.jpg|DESKTOP_MED (OK)
+  models/polyhaven/Models/gltf/8k/covered_car/covered_car.bin|DESKTOP_MED (OK)
+  libs/three/examples/jsm/postprocessing/SMAAPass.js|TABLET_MED (OK)
+
+====================================================================
+RANKED FINDINGS
+====================================================================
+- CRITICAL: None.
+- HIGH: None.
+- MEDIUM: None (executor's src/check.py shares src/derive.py with src/build.py, making executor's `check.py real` non-independent of its own expectation generator; explicitly disclosed in catalog_report.md §6, evidence/regression_and_results.txt, and DECISION3, and fully mitigated by Gemini's independent recompute in Section B).
+- LOW:
+  1. src/check.py:148-151 (`real()`): computes `missing = sorted(set(mem) - {x["path"] for x in rows} - {"manifest.json"})` and prints it on line 150, but omits `not missing` from `ok` on line 151 (so omitting a non-JSON member like `catalog_report.md` from manifest.json would pass `real()` even though JSON omissions fail `D1_OMITTED_FROM_MANIFEST`). Delivered archive has 0 missing members (200/200 verified independently).
+  2. evidence/files_read.txt: lists the initial supp2 fixture (9aaec7cc...) and Supplements 1-2, omitting fixed supp2 (1c141516...9254) and DECISION3 (both are documented in catalog_report.md §6, evidence/regression_and_results.txt, and command_log.jsonl seq 37-40).
+  3. evidence/cmd/0031.stdout: archived `check.py real` stdout reflects the pre-copy 7-row manifest (`manifest rows 7 members 8`) prior to seq 46; post-copy final manifest & `check.py real` (seq 47-52) were excluded by the log-copy order (disclosed). Final 201-member archive independently verified 200/200 and 0 failures.
+  4. catalog_report.md §3 item 6: mentions `TABLET_LOW` (14) and `MED` (8) when summarizing UR-A2-013, omitting `IGPU_LOW` (also 14) and `HIGH`/`ULTRA` (also 8); usage_crosswalk.json carries the full verbatim UR-A2-013 string and exact per-preset aggregates.
+  5. catalog_report.md §1 table: states `多出 6 列（edge_id 的 n 到 2 或 3）` without explicitly stating `5` distinct repeating triples (accurate count, minor precision nit vs Supplement 2 §3).
+  6. src/check.py:18,74: uses substring `".." in m` / `".." in t` instead of path-segment checks (no false triggers on current paths).
+
+====================================================================
+BLIND SPOTS & INCONCLUSIVE ITEMS
+====================================================================
+- Blind spots:
+  - Claude-impl's chat delivery report was not attached/pasted in this session, so post-copy live command log entries (seq 47-52) could not be inspected directly; `evidence/cmd/0046.{stdout,stderr}` is also absent inside the archive because seq 46 is the copy command (`cp -r out/cmd/. stage/evidence/cmd/`).
+  - No browser run or runtime probing was performed under the C1 zero-runtime-change / no-browser-smoke disposition; the 34 localhost blob URLs in Rev 3 `PHONE_LOW.fetched_paths` were verified in Step 0 from Rev 3 JSON rather than re-observed live.
+  - No legal conclusions are offered.
+- Explicit INCONCLUSIVE statement: Direct log verification of the unarchived post-copy commands (seq 47-52, live log outside the archive) is INCONCLUSIVE; all final deliverables inside the 201-member archive (`f85f6b8f...cb1`), including the final 200-entry manifest.json and all 8 JSONs, were independently verified with 0 failures (`PASS`).
+
+====================================================================
+FORBIDDEN-FILE ATTESTATION
+====================================================================
+- C1b reviewer-only files opened/read/queried by Gemini: 0 of 6
+  (c1b_oracle.py, c1b_real_external_oracle.json, gen_real.py, build_fixtures_b.py, run_oracle_tests_b.py, oracle_test_output_b.txt — NONE touched; scanned extract/src & extract/evidence and confirmed only evidence/files_read.txt's "Never opened:" list mentions these names).
+- C1a reviewer-only files opened/read/queried by Gemini: 0 of 5
+  (c1a_oracle.py, c1a_real_external_oracle.json, build_fixtures.py, run_oracle_tests.py, oracle_test_output.txt — NONE touched).
+
+No acceptance recommendation is made; Claude-review and Martin decide.

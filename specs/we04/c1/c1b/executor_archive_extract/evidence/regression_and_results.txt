@@ -1,0 +1,29 @@
+C1b results (Claude-impl). Main log: evidence/command_log.jsonl (+ evidence/cmd/). Regression log: evidence/reg/.
+
+Regression, 22 frozen commands at BASE 368fdbbf, no browser, each via reg/src/cl.py (byte-identical cl.py):
+- REG-PRE  (reg seq 1-22):  22 of 22 exit 0 (09_urban seq 9 exit 0). Launched by main seq 20.
+- REG-POST (reg seq 23-44): 22 of 22 exit 0 (09_urban seq 31 exit 0). Launched by main seq 35.
+- Clone git status --porcelain empty after both runs; HEAD = BASE.
+
+Build: main seq 22 failed (python -I: ModuleNotFoundError derive; no code change), seq 23 OK.
+- 104 runtime files vs git at BASE: 0 mismatch (build stops on any mismatch).
+- 293 edges (VERIFIED_LOCAL 204, EMBEDDED 89), 6 repeat rows, extension required true 7 / false 7.
+- 1,122 usage rows, 17 prototypes. Rights: PARTIAL/REVIEW_REQUIRED 89, PARTIAL/BLOCKED 8, UNKNOWN/BLOCKED 5,
+  NOT_IN_C1A_SCOPE 2. Positive control for empty sets: distinct local 93, embedded 75, precache refs 103.
+- Repeat build (seq 33) into stage_rep: diff -r (seq 34) exit 0. catalog_schema semantic hash 6a8a97f1...5380
+  equals the frozen fixture value.
+
+Fixtures:
+- c1b_fixtures.json (6af7610c...): seq 24 and 28, 16 of 16 OK.
+- c1b_fixtures_supp2.json first file (9aaec7cc..., 2,116,603 B): seq 25 two FAIL; S2-27 was a checker bug (R-08);
+  seq 29: 32 of 33, S2-21 not detectable (fixture defect: external.rows shared the mutated dict; Claude-review DECISION3).
+- c1b_fixtures_supp2.json fixed full file (1c141516...9254, 2,116,600 B, Martin upload): seq 40, 33 of 33 OK.
+- New part3 (786d106e...8ae9, 512,841 B) hashed (seq 37) but not run: it has no valid bundle; replaced by the full file.
+
+Real outputs (seq 31, rerun before packing): REAL_OUTPUTS no failure; SELF_19a D1_OMITTED_FROM_MANIFEST,
+SELF_19b D1_UNLISTED_JSON, SELF_20a D2_SEMANTIC_HASH, SELF_20c shuffle no failure.
+
+Process notes: two logs (main out/ and regression reg/out/) to avoid concurrent sequence collisions; each log has
+unique seq numbers. The log copy in this archive is taken before the packaging commands, so the last entries
+(copy, manifest, final real check, tar) are only in the live log and the delivery report.
+check.py and build.py share derive.py, so the checker's expectation is not independent (stated in catalog_report.md).

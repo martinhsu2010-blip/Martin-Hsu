@@ -1,0 +1,645 @@
+{
+ "generated_utc": "2026-12-08T06:00:00Z",
+ "prototypes": [
+  {
+   "asset_id": "VHAP-CHR-001",
+   "candidate_state": "OBSERVED_EXISTING",
+   "category": "character",
+   "file_refs": [
+    {
+     "path": "models/Michelle.glb",
+     "sha256": "7a87e15a99ccbc5e5877be66e1e4ecae0a581adcafa0cce1a5569f49909e968e"
+    }
+   ],
+   "grade": null,
+   "kind": "FILE_MODEL",
+   "lineage": [],
+   "name": "Michelle",
+   "planning_slot_refs": [],
+   "production_admitted": false,
+   "revision": 1,
+   "revision_hash": "d0f9dde188215367fbf0d379bffad693409c5bdeba8f2adca8f61f50caad7fbf",
+   "rights_refs": [
+    "models/Michelle.glb"
+   ],
+   "source_locator": null,
+   "unknowns": {
+    "axis_pivot_bounds": "not recorded in A2",
+    "collision_proxy": "no collision proxy declaration in A2",
+    "lod_variants": "no LOD variant evidence in A2",
+    "triangle_count": "per-file triangle count not in A2 (only per-preset scene totals)",
+    "units": "not recorded in A2; no new decoding in C1b"
+   }
+  },
+  {
+   "asset_id": "VHAP-CHR-002",
+   "candidate_state": "OBSERVED_EXISTING",
+   "category": "character",
+   "file_refs": [
+    {
+     "path": "models/Soldier.glb",
+     "sha256": "dfb230fc1f942f259dd00281a1186953ad602fc5d69067ce63e24b2aa439736b"
+    }
+   ],
+   "grade": null,
+   "kind": "FILE_MODEL",
+   "lineage": [],
+   "name": "Soldier",
+   "planning_slot_refs": [],
+   "production_admitted": false,
+   "revision": 1,
+   "revision_hash": "ceb44c9880a3f07cb031a5b48929230986b3c1b799d0579088e263dc103a657d",
+   "rights_refs": [
+    "models/Soldier.glb"
+   ],
+   "source_locator": null,
+   "unknowns": {
+    "axis_pivot_bounds": "not recorded in A2",
+    "collision_proxy": "no collision proxy declaration in A2",
+    "lod_variants": "no LOD variant evidence in A2",
+    "triangle_count": "per-file triangle count not in A2 (only per-preset scene totals)",
+    "units": "not recorded in A2; no new decoding in C1b"
+   }
+  },
+  {
+   "asset_id": "VHAP-CHR-003",
+   "candidate_state": "OBSERVED_EXISTING",
+   "category": "character",
+   "file_refs": [
+    {
+     "path": "models/Xbot.glb",
+     "sha256": "002f8d269de68e5dce3d25195caf390d1aa359bbfaae3fcf4c8dc78ec36c3ba5"
+    }
+   ],
+   "grade": null,
+   "kind": "FILE_MODEL",
+   "lineage": [],
+   "name": "Xbot",
+   "planning_slot_refs": [],
+   "production_admitted": false,
+   "revision": 1,
+   "revision_hash": "34e5aec99063367d69d65d6fe2be6fe197e3b5c7777124572df1baab6ff99722",
+   "rights_refs": [
+    "models/Xbot.glb"
+   ],
+   "source_locator": null,
+   "unknowns": {
+    "axis_pivot_bounds": "not recorded in A2",
+    "collision_proxy": "no collision proxy declaration in A2",
+    "lod_variants": "no LOD variant evidence in A2",
+    "triangle_count": "per-file triangle count not in A2 (only per-preset scene totals)",
+    "units": "not recorded in A2; no new decoding in C1b"
+   }
+  },
+  {
+   "asset_id": "VHAP-PRC-001",
+   "candidate_state": "OBSERVED_EXISTING",
+   "category": "procedural",
+   "file_refs": [
+    {
+     "path": "index.html",
+     "sha256": "d1a2f20abdd60f30f13187911d81e565f3a68d96860ace69b06d14b86a14a082"
+    }
+   ],
+   "grade": null,
+   "kind": "PROCEDURAL",
+   "lineage": [],
+   "name": "PROC_CITY_GEOMETRY",
+   "planning_slot_refs": [],
+   "production_admitted": false,
+   "revision": 1,
+   "revision_hash": "8dbeb7f2037e6f69183e680b747d0530c290d8cc0c509648ca15c2c01b51f96a",
+   "rights_refs": [],
+   "source_locator": "index.html:4030-4270,4752-5125,5670-6632",
+   "unknowns": {
+    "axis_pivot_bounds": "not recorded in A2",
+    "collision_proxy": "no collision proxy declaration in A2",
+    "lod_variants": "no LOD variant evidence in A2",
+    "triangle_count": "per-file triangle count not in A2 (only per-preset scene totals)",
+    "units": "not recorded in A2; no new decoding in C1b"
+   }
+  },
+  {
+   "asset_id": "VHAP-PRC-002",
+   "candidate_state": "OBSERVED_EXISTING",
+   "category": "procedural",
+   "file_refs": [
+    {
+     "path": "index.html",
+     "sha256": "d1a2f20abdd60f30f13187911d81e565f3a68d96860ace69b06d14b86a14a082"
+    }
+   ],
+   "grade": null,
+   "kind": "PROCEDURAL",
+   "lineage": [],
+   "name": "PROC_ROAD_TEXTURES",
+   "planning_slot_refs": [],
+   "production_admitted": false,
+   "revision": 1,
+   "revision_hash": "8dbeb7f2037e6f69183e680b747d0530c290d8cc0c509648ca15c2c01b51f96a",
+   "rights_refs": [],
+   "source_locator": "index.html:3460-3505",
+   "unknowns": {
+    "axis_pivot_bounds": "not recorded in A2",
+    "collision_proxy": "no collision proxy declaration in A2",
+    "lod_variants": "no LOD variant evidence in A2",
+    "triangle_count": "per-file triangle count not in A2 (only per-preset scene totals)",
+    "units": "not recorded in A2; no new decoding in C1b"
+   }
+  },
+  {
+   "asset_id": "VHAP-PRC-003",
+   "candidate_state": "OBSERVED_EXISTING",
+   "category": "procedural",
+   "file_refs": [
+    {
+     "path": "index.html",
+     "sha256": "d1a2f20abdd60f30f13187911d81e565f3a68d96860ace69b06d14b86a14a082"
+    }
+   ],
+   "grade": null,
+   "kind": "PROCEDURAL",
+   "lineage": [],
+   "name": "PROC_SITEA_ATLAS",
+   "planning_slot_refs": [],
+   "production_admitted": false,
+   "revision": 1,
+   "revision_hash": "8dbeb7f2037e6f69183e680b747d0530c290d8cc0c509648ca15c2c01b51f96a",
+   "rights_refs": [],
+   "source_locator": "index.html:11223-11290",
+   "unknowns": {
+    "axis_pivot_bounds": "not recorded in A2",
+    "collision_proxy": "no collision proxy declaration in A2",
+    "lod_variants": "no LOD variant evidence in A2",
+    "triangle_count": "per-file triangle count not in A2 (only per-preset scene totals)",
+    "units": "not recorded in A2; no new decoding in C1b"
+   }
+  },
+  {
+   "asset_id": "VHAP-PRP-001",
+   "candidate_state": "OBSERVED_EXISTING",
+   "category": "prop",
+   "file_refs": [
+    {
+     "path": "models/polyhaven/Models/gltf/1k/barrel_03/barrel_03_1k.gltf",
+     "sha256": "80e2faf48b7423bb522b573e459d99c5656a16763285ec8268e957fc7d41f9b8"
+    },
+    {
+     "path": "models/polyhaven/Models/gltf/4k/barrel_03/barrel_03.bin",
+     "sha256": "10f3202e9ac9acf8dd896f1562c64db58311ffef89efb402d8433e03ad486427"
+    },
+    {
+     "path": "models/polyhaven/Models/jpg/1k/barrel_03/barrel_03_arm_1k.jpg",
+     "sha256": "2cec2338b36d7322bef55e6a1d0884b223c5ed383cf986a58bfa461478c64c7e"
+    },
+    {
+     "path": "models/polyhaven/Models/jpg/1k/barrel_03/barrel_03_diff_1k.jpg",
+     "sha256": "62feb27dfa9a0daf3f323fdc1ddc2d8e4a5996cf2c72fe50197b55c2b9cba7f3"
+    },
+    {
+     "path": "models/polyhaven/Models/jpg/1k/barrel_03/barrel_03_nor_gl_1k.jpg",
+     "sha256": "ade97c52985047858a4f38226a9b8a888e3a766ba0434700b4618fb25424c4b6"
+    }
+   ],
+   "grade": null,
+   "kind": "FILE_MODEL",
+   "lineage": [],
+   "name": "barrel_03_1k",
+   "planning_slot_refs": [],
+   "production_admitted": false,
+   "revision": 1,
+   "revision_hash": "3efdb426aca37f732b2edd819ee6f877e7ea0729de70f459d6ebe4db09e6f121",
+   "rights_refs": [
+    "models/polyhaven/Models/gltf/1k/barrel_03/barrel_03_1k.gltf"
+   ],
+   "source_locator": null,
+   "unknowns": {
+    "axis_pivot_bounds": "not recorded in A2",
+    "collision_proxy": "no collision proxy declaration in A2",
+    "lod_variants": "no LOD variant evidence in A2",
+    "triangle_count": "per-file triangle count not in A2 (only per-preset scene totals)",
+    "units": "not recorded in A2; no new decoding in C1b"
+   }
+  },
+  {
+   "asset_id": "VHAP-PRP-002",
+   "candidate_state": "OBSERVED_EXISTING",
+   "category": "prop",
+   "file_refs": [
+    {
+     "path": "models/polyhaven/Models/gltf/1k/covered_car/covered_car_1k.gltf",
+     "sha256": "80b210b08673833a8085812b9ee71286213b2af92654886e5a1a368977265aa7"
+    },
+    {
+     "path": "models/polyhaven/Models/gltf/8k/covered_car/covered_car.bin",
+     "sha256": "dcbd7bf82d415e30d02c3e7056013b44729de7b712868b5ab9bf29f2b3b8bc57"
+    },
+    {
+     "path": "models/polyhaven/Models/jpg/1k/covered_car/covered_car_arm_1k.jpg",
+     "sha256": "e77f73234311701dd8088ec572e61d4ec7838bd28e9ea13ffe5e28f79da8e085"
+    },
+    {
+     "path": "models/polyhaven/Models/jpg/1k/covered_car/covered_car_diff_1k.jpg",
+     "sha256": "c4616a5c7c1327e4bc127b600e59d9dcb2123f8926f1570a1ca4a068d97f4d34"
+    },
+    {
+     "path": "models/polyhaven/Models/jpg/1k/covered_car/covered_car_nor_gl_1k.jpg",
+     "sha256": "6769694abe28c53e5c35ad1cefdd462b56416e7d89a6bcf5a9d9f6c922b46d05"
+    }
+   ],
+   "grade": null,
+   "kind": "FILE_MODEL",
+   "lineage": [],
+   "name": "covered_car_1k",
+   "planning_slot_refs": [],
+   "production_admitted": false,
+   "revision": 1,
+   "revision_hash": "1ff3f0131fdccc2e587940af186e99710d5479bd750c7868e87afe6e21796d53",
+   "rights_refs": [
+    "models/polyhaven/Models/gltf/1k/covered_car/covered_car_1k.gltf"
+   ],
+   "source_locator": null,
+   "unknowns": {
+    "axis_pivot_bounds": "not recorded in A2",
+    "collision_proxy": "no collision proxy declaration in A2",
+    "lod_variants": "no LOD variant evidence in A2",
+    "triangle_count": "per-file triangle count not in A2 (only per-preset scene totals)",
+    "units": "not recorded in A2; no new decoding in C1b"
+   }
+  },
+  {
+   "asset_id": "VHAP-PRP-003",
+   "candidate_state": "OBSERVED_EXISTING",
+   "category": "prop",
+   "file_refs": [
+    {
+     "path": "models/polyhaven/Models/gltf/1k/modular_urban_apartments_facade/modular_urban_apartments_facade_1k.gltf",
+     "sha256": "1a5a17dffd27fb9e1236dea7e51c4e0393a9d88ed0885a0621e67a37f80b27eb"
+    },
+    {
+     "path": "models/polyhaven/Models/gltf/8k/modular_urban_apartments_facade/modular_urban_apartments_facade.bin",
+     "sha256": "f041e71b6bd31864f20dd64d3a82519454a603c300686161e0349ff44f838bf2"
+    },
+    {
+     "path": "models/polyhaven/Models/jpg/1k/modular_urban_apartments_facade/modular_urban_apartments_facade_objects_arm_1k.jpg",
+     "sha256": "16c23388d22461b5fc8f2a879e5549bc1591d99e0da4f0c057fe2a49c458da38"
+    },
+    {
+     "path": "models/polyhaven/Models/jpg/1k/modular_urban_apartments_facade/modular_urban_apartments_facade_objects_diff_1k.jpg",
+     "sha256": "038083f96e63d92e6a30685f1a7f5b5b01a6448118dfecd6ed364d31088db7df"
+    },
+    {
+     "path": "models/polyhaven/Models/jpg/1k/modular_urban_apartments_facade/modular_urban_apartments_facade_objects_nor_gl_1k.jpg",
+     "sha256": "e5bac0355cbacb09d4400398f7e5f159624fb0519d5c007b639da75e59137030"
+    },
+    {
+     "path": "models/polyhaven/Models/jpg/1k/modular_urban_apartments_facade/modular_urban_apartments_facade_plaster_arm_1k.jpg",
+     "sha256": "71c2ab6cfe97411f0111e99658b88cd22946abc96a3ed67051e06dab8dde5cb8"
+    },
+    {
+     "path": "models/polyhaven/Models/jpg/1k/modular_urban_apartments_facade/modular_urban_apartments_facade_plaster_diff_1k.jpg",
+     "sha256": "aac6cb79d9a3f73ad360077a439e1b81b1e919d6ace658a27225b20858bcad3c"
+    },
+    {
+     "path": "models/polyhaven/Models/jpg/1k/modular_urban_apartments_facade/modular_urban_apartments_facade_plaster_nor_gl_1k.jpg",
+     "sha256": "79cebca9b98dcb62efc5474a2d236c98a34b7260b58a65db24e501acf60de66c"
+    },
+    {
+     "path": "models/polyhaven/Models/jpg/1k/modular_urban_apartments_facade/modular_urban_apartments_facade_trim_01_arm_1k.jpg",
+     "sha256": "b3fe0aa9389d827afa4a29e15842209a6d8dadb86eca9a0b462c2c9fe4f58987"
+    },
+    {
+     "path": "models/polyhaven/Models/jpg/1k/modular_urban_apartments_facade/modular_urban_apartments_facade_trim_01_diff_1k.jpg",
+     "sha256": "62510c9e167363da1ff101b03d0c7705c74cb0e20bb02fc7bc0596f9da26ac8c"
+    },
+    {
+     "path": "models/polyhaven/Models/jpg/1k/modular_urban_apartments_facade/modular_urban_apartments_facade_trim_01_nor_gl_1k.jpg",
+     "sha256": "65cf274a67914590329b67eb6d926377d5aa45fa326afb91caa8781a30c99160"
+    },
+    {
+     "path": "models/polyhaven/Models/jpg/1k/modular_urban_apartments_facade/modular_urban_apartments_facade_trim_02_arm_1k.jpg",
+     "sha256": "45a49a17b19b7d579237ec343b56ebee79ce1b06cb9d1179af8609d64ee1c27f"
+    },
+    {
+     "path": "models/polyhaven/Models/jpg/1k/modular_urban_apartments_facade/modular_urban_apartments_facade_trim_02_diff_1k.jpg",
+     "sha256": "10097392fa107eb3723fff229f1f9522dedd2f91e4bdc3eaac884325d42ddf8e"
+    },
+    {
+     "path": "models/polyhaven/Models/jpg/1k/modular_urban_apartments_facade/modular_urban_apartments_facade_trim_02_nor_gl_1k.jpg",
+     "sha256": "8a87d143725ec32951061b55935ffcef426755b0d11236d93e8b18cf94612498"
+    }
+   ],
+   "grade": null,
+   "kind": "FILE_MODEL",
+   "lineage": [],
+   "name": "modular_urban_apartments_facade_1k",
+   "planning_slot_refs": [],
+   "production_admitted": false,
+   "revision": 1,
+   "revision_hash": "76009ce388c3628d4b2cdca162ff7e0bcfb54408b569070476ae202810885f77",
+   "rights_refs": [
+    "models/polyhaven/Models/gltf/1k/modular_urban_apartments_facade/modular_urban_apartments_facade_1k.gltf"
+   ],
+   "source_locator": null,
+   "unknowns": {
+    "axis_pivot_bounds": "not recorded in A2",
+    "collision_proxy": "no collision proxy declaration in A2",
+    "lod_variants": "no LOD variant evidence in A2",
+    "triangle_count": "per-file triangle count not in A2 (only per-preset scene totals)",
+    "units": "not recorded in A2; no new decoding in C1b"
+   }
+  },
+  {
+   "asset_id": "VHAP-PRP-004",
+   "candidate_state": "OBSERVED_EXISTING",
+   "category": "prop",
+   "file_refs": [
+    {
+     "path": "models/polyhaven/Models/gltf/1k/painted_wooden_bench/painted_wooden_bench_1k.gltf",
+     "sha256": "2289ab82f3fe3045bf18f7b9541743d2c65b9f071cb34bbe424d2bc998f3e507"
+    },
+    {
+     "path": "models/polyhaven/Models/gltf/4k/painted_wooden_bench/painted_wooden_bench.bin",
+     "sha256": "5799bcb20924105cccd6424de8cdb8e67eb57fddc19c395befeac634a7b2e013"
+    },
+    {
+     "path": "models/polyhaven/Models/jpg/1k/painted_wooden_bench/painted_wooden_bench_arm_1k.jpg",
+     "sha256": "878785565eeff706b8f1e4db7e3d794a544e9cf0e56cee424d9a271ab4ead47e"
+    },
+    {
+     "path": "models/polyhaven/Models/jpg/1k/painted_wooden_bench/painted_wooden_bench_diff_1k.jpg",
+     "sha256": "9bc533313091ee71eaca5fa6334b71d27935d9d75311f64df6a53c28a67c435c"
+    },
+    {
+     "path": "models/polyhaven/Models/jpg/1k/painted_wooden_bench/painted_wooden_bench_nor_gl_1k.jpg",
+     "sha256": "a0f53740d77fc61aac01de0b7e1ae6109445d1756839f739ae31fdf10c9911f2"
+    }
+   ],
+   "grade": null,
+   "kind": "FILE_MODEL",
+   "lineage": [],
+   "name": "painted_wooden_bench_1k",
+   "planning_slot_refs": [],
+   "production_admitted": false,
+   "revision": 1,
+   "revision_hash": "8109b3c4e3ec668ce7bc84576e8411786b1512f6b94aa819522d225924924edb",
+   "rights_refs": [
+    "models/polyhaven/Models/gltf/1k/painted_wooden_bench/painted_wooden_bench_1k.gltf"
+   ],
+   "source_locator": null,
+   "unknowns": {
+    "axis_pivot_bounds": "not recorded in A2",
+    "collision_proxy": "no collision proxy declaration in A2",
+    "lod_variants": "no LOD variant evidence in A2",
+    "triangle_count": "per-file triangle count not in A2 (only per-preset scene totals)",
+    "units": "not recorded in A2; no new decoding in C1b"
+   }
+  },
+  {
+   "asset_id": "VHAP-PRP-005",
+   "candidate_state": "OBSERVED_EXISTING",
+   "category": "prop",
+   "file_refs": [
+    {
+     "path": "models/polyhaven/Models/gltf/1k/street_lamp_01/street_lamp_01_1k.gltf",
+     "sha256": "5d0358ede168b5e04547780b99d8e6d651cbe644e468e67cb505019047cbd5c8"
+    },
+    {
+     "path": "models/polyhaven/Models/gltf/8k/street_lamp_01/street_lamp_01.bin",
+     "sha256": "c283db9b6d95835d9e8fc1692829acadcb21a0623b2daaa7231cec1440488401"
+    },
+    {
+     "path": "models/polyhaven/Models/jpg/1k/street_lamp_01/street_lamp_01_arm_1k.jpg",
+     "sha256": "4b5487a6c7ee300c3cf5449629e01c35409e5c7ac1695edb9fe69d4821853c7c"
+    },
+    {
+     "path": "models/polyhaven/Models/jpg/1k/street_lamp_01/street_lamp_01_diff_1k.jpg",
+     "sha256": "3e9d3471b33eb1f8075ed741c2b1932103598626d057ca12ef38005ea5fcb165"
+    },
+    {
+     "path": "models/polyhaven/Models/jpg/1k/street_lamp_01/street_lamp_01_nor_gl_1k.jpg",
+     "sha256": "172af0fd7ed4999e9f520b9f56e1f357a6dba87adbd7b8aa87e0a0b95840c63d"
+    }
+   ],
+   "grade": null,
+   "kind": "FILE_MODEL",
+   "lineage": [],
+   "name": "street_lamp_01_1k",
+   "planning_slot_refs": [],
+   "production_admitted": false,
+   "revision": 1,
+   "revision_hash": "5d126183bbac360476c754cc968f6ef717a5f711d1e83cd56b67845abf8b02e1",
+   "rights_refs": [
+    "models/polyhaven/Models/gltf/1k/street_lamp_01/street_lamp_01_1k.gltf"
+   ],
+   "source_locator": null,
+   "unknowns": {
+    "axis_pivot_bounds": "not recorded in A2",
+    "collision_proxy": "no collision proxy declaration in A2",
+    "lod_variants": "no LOD variant evidence in A2",
+    "triangle_count": "per-file triangle count not in A2 (only per-preset scene totals)",
+    "units": "not recorded in A2; no new decoding in C1b"
+   }
+  },
+  {
+   "asset_id": "VHAP-PRP-006",
+   "candidate_state": "OBSERVED_EXISTING",
+   "category": "prop",
+   "file_refs": [
+    {
+     "path": "models/polyhaven/Models/gltf/1k/water_manhole_cover/water_manhole_cover_1k.gltf",
+     "sha256": "9d692740cb6e70cee977a6ccb54a270271b81250b47468e9ef6387bd58215cf9"
+    },
+    {
+     "path": "models/polyhaven/Models/gltf/4k/water_manhole_cover/water_manhole_cover.bin",
+     "sha256": "ada713d1f6f879164d3475e2ee18d69b4c4ecc8f100126e3921b7b3ea42c9267"
+    },
+    {
+     "path": "models/polyhaven/Models/jpg/1k/water_manhole_cover/water_manhole_cover_arm_1k.jpg",
+     "sha256": "6d5856a467c9286fc993f2bd80bb5c30464fd8a127c8418fc8fc6c34bc54231d"
+    },
+    {
+     "path": "models/polyhaven/Models/jpg/1k/water_manhole_cover/water_manhole_cover_diff_1k.jpg",
+     "sha256": "cb78919f60c929125317f19f9ecbba9f21089b7c0d6e0428c68f6fa401e6e720"
+    },
+    {
+     "path": "models/polyhaven/Models/jpg/1k/water_manhole_cover/water_manhole_cover_nor_gl_1k.jpg",
+     "sha256": "e2c1eac759b8c7430ffc8c59a45f4db98f890f9a22c3d968605a81e99e92bf43"
+    }
+   ],
+   "grade": null,
+   "kind": "FILE_MODEL",
+   "lineage": [],
+   "name": "water_manhole_cover_1k",
+   "planning_slot_refs": [],
+   "production_admitted": false,
+   "revision": 1,
+   "revision_hash": "4b9ddb063787b38d4f3d8b327e1a4ad7a21ddaa620a492a9e253e0ed3166d3b7",
+   "rights_refs": [
+    "models/polyhaven/Models/gltf/1k/water_manhole_cover/water_manhole_cover_1k.gltf"
+   ],
+   "source_locator": null,
+   "unknowns": {
+    "axis_pivot_bounds": "not recorded in A2",
+    "collision_proxy": "no collision proxy declaration in A2",
+    "lod_variants": "no LOD variant evidence in A2",
+    "triangle_count": "per-file triangle count not in A2 (only per-preset scene totals)",
+    "units": "not recorded in A2; no new decoding in C1b"
+   }
+  },
+  {
+   "asset_id": "VHAP-VEH-001",
+   "candidate_state": "OBSERVED_EXISTING",
+   "category": "vehicle",
+   "file_refs": [
+    {
+     "path": "models/cars/fordgt500cop.glb",
+     "sha256": "ac85fb02d8fab7479bf46b856bd2e3e0ce841a7e79710453ce5653b9fa168df7"
+    }
+   ],
+   "grade": null,
+   "kind": "FILE_MODEL",
+   "lineage": [],
+   "name": "fordgt500cop",
+   "planning_slot_refs": [],
+   "production_admitted": false,
+   "revision": 1,
+   "revision_hash": "c153e2e7d1470e544e13938c163a31eb10a803bd2707c3be4b758e0822229885",
+   "rights_refs": [
+    "models/cars/fordgt500cop.glb"
+   ],
+   "source_locator": null,
+   "unknowns": {
+    "axis_pivot_bounds": "not recorded in A2",
+    "collision_proxy": "no collision proxy declaration in A2",
+    "lod_variants": "no LOD variant evidence in A2",
+    "triangle_count": "per-file triangle count not in A2 (only per-preset scene totals)",
+    "units": "not recorded in A2; no new decoding in C1b"
+   }
+  },
+  {
+   "asset_id": "VHAP-VEH-002",
+   "candidate_state": "OBSERVED_EXISTING",
+   "category": "vehicle",
+   "file_refs": [
+    {
+     "path": "models/cars/kenney_traffic.glb",
+     "sha256": "e6b8160461f1db5d6616096482ca3c4e43981e35fac10063e226229e2f1c199d"
+    }
+   ],
+   "grade": null,
+   "kind": "FILE_MODEL",
+   "lineage": [],
+   "name": "kenney_traffic",
+   "planning_slot_refs": [],
+   "production_admitted": false,
+   "revision": 1,
+   "revision_hash": "b195199f38310019537514af9b18e038dd9b92fd17d4adcd3b52758e77411ceb",
+   "rights_refs": [
+    "models/cars/kenney_traffic.glb"
+   ],
+   "source_locator": null,
+   "unknowns": {
+    "axis_pivot_bounds": "not recorded in A2",
+    "collision_proxy": "no collision proxy declaration in A2",
+    "lod_variants": "no LOD variant evidence in A2",
+    "triangle_count": "per-file triangle count not in A2 (only per-preset scene totals)",
+    "units": "not recorded in A2; no new decoding in C1b"
+   }
+  },
+  {
+   "asset_id": "VHAP-VEH-003",
+   "candidate_state": "OBSERVED_EXISTING",
+   "category": "vehicle",
+   "file_refs": [
+    {
+     "path": "models/cars/lexuslc500.glb",
+     "sha256": "add9d714b0a892457f143b5d0d4ad767ac0c578907e3d7e5095cc6d573c6bb2d"
+    }
+   ],
+   "grade": null,
+   "kind": "FILE_MODEL",
+   "lineage": [],
+   "name": "lexuslc500",
+   "planning_slot_refs": [],
+   "production_admitted": false,
+   "revision": 1,
+   "revision_hash": "54a839021bc08dcb3f3b0e35908669c0d6609fbd5b072097898bd71fa9a153aa",
+   "rights_refs": [
+    "models/cars/lexuslc500.glb"
+   ],
+   "source_locator": null,
+   "unknowns": {
+    "axis_pivot_bounds": "not recorded in A2",
+    "collision_proxy": "no collision proxy declaration in A2",
+    "lod_variants": "no LOD variant evidence in A2",
+    "triangle_count": "per-file triangle count not in A2 (only per-preset scene totals)",
+    "units": "not recorded in A2; no new decoding in C1b"
+   }
+  },
+  {
+   "asset_id": "VHAP-VEH-004",
+   "candidate_state": "OBSERVED_EXISTING",
+   "category": "vehicle",
+   "file_refs": [
+    {
+     "path": "models/cars/porsche911.glb",
+     "sha256": "a3f417f07f031666affffff11d9a8ba3754c25ae398b8351fe2552aa322818a3"
+    }
+   ],
+   "grade": null,
+   "kind": "FILE_MODEL",
+   "lineage": [],
+   "name": "porsche911",
+   "planning_slot_refs": [],
+   "production_admitted": false,
+   "revision": 1,
+   "revision_hash": "709cea11e82854a17764a14b4286c6c4b61f407ee9150e158c160a61e0ed0e1a",
+   "rights_refs": [
+    "models/cars/porsche911.glb"
+   ],
+   "source_locator": null,
+   "unknowns": {
+    "axis_pivot_bounds": "not recorded in A2",
+    "collision_proxy": "no collision proxy declaration in A2",
+    "lod_variants": "no LOD variant evidence in A2",
+    "triangle_count": "per-file triangle count not in A2 (only per-preset scene totals)",
+    "units": "not recorded in A2; no new decoding in C1b"
+   }
+  },
+  {
+   "asset_id": "VHAP-VEH-005",
+   "candidate_state": "OBSERVED_EXISTING",
+   "category": "vehicle",
+   "file_refs": [
+    {
+     "path": "models/ferrari.glb",
+     "sha256": "cafe3f48da6797aa9bde75ca768bc5b57db366575fd233e90df186ae988a876e"
+    }
+   ],
+   "grade": null,
+   "kind": "FILE_MODEL",
+   "lineage": [],
+   "name": "ferrari",
+   "planning_slot_refs": [],
+   "production_admitted": false,
+   "revision": 1,
+   "revision_hash": "7cc617ec90278e2d92b15941d61f7161de1cfc8fe9e2c71e1e021cb6ef6cb486",
+   "rights_refs": [
+    "models/ferrari.glb"
+   ],
+   "source_locator": null,
+   "unknowns": {
+    "axis_pivot_bounds": "not recorded in A2",
+    "collision_proxy": "no collision proxy declaration in A2",
+    "lod_variants": "no LOD variant evidence in A2",
+    "triangle_count": "per-file triangle count not in A2 (only per-preset scene totals)",
+    "units": "not recorded in A2; no new decoding in C1b"
+   }
+  }
+ ],
+ "registry_note": "reviewer-frozen registry c1b_asset_id_registry.json",
+ "schema_id": "C1B_PROTO_V1",
+ "schema_version": "1.0",
+ "semantic_hash": "1bbac9f403892529b30f2282bf586cc26821b831fcefabcbc500431ad6a7bfb3"
+}
