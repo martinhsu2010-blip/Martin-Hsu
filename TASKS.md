@@ -790,11 +790,11 @@ Status: Registered; no child is authorized. Next: ChatGPT prepares T-020A1 Spec 
 Not authorized: any child implementation, runtime/asset/CREDITS.txt/sw.js/CACHE change, deployment, budget promotion, production migration, C1d, C2/C3, B2/B3 (WE-04 gates unchanged), new vh_save keys.
 
 ### T-020A1 Player Input Response & Speed-Sensitive Steering (HIGH risk, SMALL volume; staged S0 baseline, conditional S1 implementation, S2 verification) (Registered 2026-12-08, D-173)
-Owner: Claude-review. Design owner: ChatGPT. Implementer: Codex (conditional S1 only). Reviewer: Claude-review. Device acceptance: Martin.
+Owner: Claude-review. Design owner: ChatGPT. Implementer: Claude-impl for S0 (D-174; S1 implementer re-confirmed at release). Reviewer: Gemini cross-model + fresh Claude-review. Device acceptance: Martin.
 Priority: P1
 Depends: T-020 umbrella (D-171/D-172); both device baselines (S26 Ultra PHONE_MED, Tab S11 TABLET_MED, `?fps=1`, CACHE `vh-2026-12-02-02` shown, no resolution-scale change) accepted before any implementation release.
 Base commit: Design BASE `a46cf011546841752cd91e2dacb3101a543b0554`; execution BASE recorded in each stage handoff.
 Spec: `specs/T-020A1-spec-v1.0.md` (sha256 1238e8824f8b1f8b07a7258bc49a79af77a47e99d72697dfc4cac2fd77c17f12) + `specs/T-020A1-g0-review-v1.0.md` (binding conditions A1-C1..A1-C7: release-rate semantics by `joyActive`, dt schedules 1/60, 1/30 and the 0.05 clamp with a controlled-dt harness, speed matrix to 100/140 km/h and top speed, constructor-derived archetype inventory, minimal tooling via `traffic_harness.mjs` with a proposed 580-line allowance frozen after S0, device baseline method and segment-interruption rules, noise rule and extra negative controls)
-Status: Registered; NOT authorized. S0 (read-only baseline) needs Claude-review's method addendum and Martin's separate authorization; S1 needs an evidence-supported revision or addendum and Martin's explicit release, otherwise NO_CHANGE with Martin's disposition.
-Not authorized: any baseline execution, harness code, runtime change, release, assets, CREDITS.txt, sw.js, CACHE, T-020A2 or later children.
+Status: Registered; S0 AUTHORIZED (D-174) under `specs/T-020A1-s0-method-addendum-v1.0.md`, implementer Claude-impl, branch `claude-impl/T-020A1-S0`. Remaining stages NOT authorized: S1 needs an evidence-supported revision or addendum and Martin's explicit release, otherwise NO_CHANGE with Martin's disposition.
+Not authorized beyond the S0 addendum: S1/S2, runtime change, release, assets, CREDITS.txt, sw.js, CACHE, T-020A2 or later children.
 
