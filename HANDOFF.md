@@ -66,3 +66,4 @@
 2026-12-08: T-020A2 registered (D-176). Next: Claude-review writes the S0 method addendum (throttle-held rows, reachability, bistability, counterfactual method, caps 0+500); Martin authorizes S0 separately; device baselines before any S1.
 2026-12-08: T-020A2-S0 authorized (D-177), implementer Claude-impl, Gemini + fresh Claude-review. Next: Martin hands the S0 brief to Claude-impl; device baselines (PHONE_MED, TABLET_MED, ?fps=1) only before any S1 release.
 2026-12-08: T-020A2-S0 accepted (D-178). Next: Martin chooses S0b (test-only measurement extension, Claude-review writes the method addendum) or another path; nothing authorized; device baselines before any S1.
+2026-12-08: T-020A2-S0b authorized (D-179), implementer Claude-impl, Gemini + fresh Claude-review. Next: Martin hands the S0b brief to Claude-impl; device baselines only before any S1 release.
