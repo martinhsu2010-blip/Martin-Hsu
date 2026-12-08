@@ -1,0 +1,70 @@
+# T-020A1-S0 command log (Claude-impl, 2026-12-08), branch claude-impl/T-020A1-S0 from origin/main 50cdee5a9d5ccd66007e4360c127748d23d964aa
+$ git diff --stat 9206fe19 origin/main -- index.html sw.js   # empty = BASE
+$ grep -n "const CACHE" sw.js
+3:const CACHE = 'vh-2026-12-02-02';
+$ sha256sum index.html
+d1a2f20abdd60f30f13187911d81e565f3a68d96860ace69b06d14b86a14a082  index.html
+# 2026-12-08T11:01:13Z node v22.23.5 HEAD 50cdee5a9d5ccd66007e4360c127748d23d964aa
+$ node tools/test/t020a1_lc_check.mjs tools/test/t020a1_s0_results/lc_check.json
+PASS UI joystick hidden in CAR mode, steer buttons shown
+PASS LC-02 digital key/button release clears input; return time at 6/s
+PASS LC-01 joystick carry-over into CAR, deadzone (rate 20) and release (rate 6) and touchcancel reset
+PASS LC-03 joystick dominates outside deadzone; deadzone+key uses rate 20; after release key uses rate 4
+PASS LC-04 blur, hidden, orientationchange and resize clear held steering inputs
+PASS LC-05 real exit/re-entry: steerSmooth is kept while parked and decays only after re-entry (G05 evidence)
+PASS MODELS GLB wheel layouts read after real applyCustomModel
+PASS ERR no page errors
+RESULT: PASS
+exit 0
+$ node tools/test/t020a1_steer_baseline.mjs tools/test/t020a1_s0_results/steer_baseline.json tools/test/t020a1_s0_results/lc_check.json
+STEP0 FEASIBLE
+TOP SUPER_ferrari_default/upg1=245.03 SUPER_ferrari_default/upg5+N=362.9 MUSCLE/upg1=245.03 MUSCLE/upg5+N=362.85 MONSTER/upg1=245.03 MONSTER/upg5+N=362.88 POLICE_fordcop_player/upg1=265.04 POLICE_fordcop_player/upg5+N=392.51 SUPER_porsche911/upg1=295.03 SUPER_porsche911/upg5+N=436.89 SUPER_lexuslc500/upg1=270 SUPER_lexuslc500/upg5+N=399.84
+ROWS 882 MAX_RUN_SPREAD 0.06 CONTROLS {"predicate_BASE":"PASS","predicate_notIsAI_control":"FAIL","dt_BASE":"PASS","dt_ignored_control":"FAIL"}
+RESULT: PASS (checker behaves as required; baseline recorded)
+exit 0
+
+# reproducibility: 2 more full process runs of the baseline (written to scratch), cross-process spread over 3 processes
+$ node tools/test/t020a1_steer_baseline.mjs <scratch>/rerun.json  tools/test/t020a1_s0_results/lc_check.json ; ... rerun2.json
+{"processes":3,"rows_total":882,"rows_with_any_cross_process_diff":2,"max_spread":{"overshoot":0,"peak_applied":0.00029,"peak_yaw_rate":0.00012,"yaw_disp_rad":0.02197,"kmh_at_release":0.16,"t10":0,"t50":0,"t90":0,"t_return5":0}}
+
+# regression reference on BASE (unchanged checks)
+$ python3 tools/test/syntax_check.py
+script 3 (.mjs, 916256 chars): ok
+RESULT: PASS
+exit 0
+$ node tools/test/traffic_check.mjs
+PASS: reactivated traffic chassis generates real Cannon contacts with finite bounded motion
+RESULT: PASS (headless source/components; full-city browser, offline and device checks remain separate)
+exit 0
+$ node tools/test/collision_check.mjs
+exit 1
+$ node tools/test/camera_check.mjs 50cdee5a9d5ccd66007e4360c127748d23d964aa
+PASS: hood/bird position, orientation and FOV match baseline while moving/turning/nitro
+RESULT: PASS (Node camera regression checks; not browser/device testing)
+exit 0
+$ node tools/test/hud_check.mjs
+exit 1
+$ node tools/test/we03_frozen_sections_check.mjs
+RESULT: PASS (WE-03 accepted sections WE03A2-DIAG, WE03B-CHUNK-REGISTRY, WE03C1-ASSET-REGISTRY, WE03C2-FIXTURE, WE03C2B-REPLAY, WE03C3-VISUAL-LIFECYCLE, WE03C4-LOD-CONTROLLER, WE03D-COLLISION-LIFECYCLE, WE03E1-PREDICTIVE-SCHEDULER, WE03E2-DESTINATION-READINESS unchanged since ae16590; bounded ; 10 self-controls)
+exit 0
+$ python3 tools/test/runtest.py
+exit 1
+$ node tools/test/collision_check.mjs
+RESULT: PASS (headless geometry/physics components, not full-game browser or device testing)
+exit 0
+$ node tools/test/hud_check.mjs
+PASS: five Hub tabs, map timer lifecycle, queued draw guard, focus/close flow, delivery fast-travel guards, existing STUNT
+RESULT: PASS (Node structural/event checks; browser layout and device testing still required)
+exit 0
+(collision_check/hud_check first failed on the shallow clone; re-run after git fetch --unshallow: both PASS above. runtest.py: NOT RUN, python playwright module not installed in this container)
+
+$ wc -l tools/test/t020a1_steer_baseline.mjs tools/test/t020a1_lc_check.mjs
+  209 tools/test/t020a1_steer_baseline.mjs
+  148 tools/test/t020a1_lc_check.mjs
+  357 total
+
+# xspread.cjs (scratch analysis used above, not a repo file):
+const fs=require('fs');const F=process.argv.slice(2).map(f=>JSON.parse(fs.readFileSync(f)));
+const K=['t10','t50','t90','t_return5','overshoot','peak_applied','peak_yaw_rate','yaw_disp_rad','kmh_at_release'];const mx={},rows=new Set();
+F[0].matrix.forEach((r,i)=>r.runs.forEach((m,j)=>K.forEach(k=>{const v=F.map(f=>f.matrix[i].runs[j][k]);if(v.some(x=>x==null))return;const d=Math.max(...v)-Math.min(...v);if(d>0)rows.add(i);mx[k]=Math.max(mx[k]||0,+d.toFixed(6));})));
+console.log(JSON.stringify({processes:F.length,rows_total:F[0].matrix.length,rows_with_any_cross_process_diff:rows.size,max_spread:mx}));
