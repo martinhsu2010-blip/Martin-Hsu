@@ -93,3 +93,4 @@
 2026-12-09: T-020B1 closed ACCEPT_EXISTING (D-205). Nothing in progress or authorized.
 2026-12-09: T-020B2 G0 done (D-206). Next: Martin merges #296 and says whether he has met real input problems; separate authorization for Codex S0.
 2026-12-09: T-020B2 closed ACCEPT_EXISTING (D-207). No open authorizations. Next task awaits ChatGPT/Martin.
+2026-12-09: T-020C1 G0 done (D-208). Next: Martin merges #298 and this PR, approves S0 and separately authorizes Claude-impl S0.
