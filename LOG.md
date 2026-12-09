@@ -82,3 +82,4 @@
 2026-12-09: T-020A2-S0d authorized (D-186), implementer Gemini, 300-line test-only envelope; nothing else authorized.
 2026-12-09: T-020A2-S0d accepted (D-187): READY_FOR_SCOPE_REVIEW; path not decided; nothing authorized.
 2026-12-09: Path C chosen (D-188); combined T-020A2a+b scope drafted for ChatGPT G0; nothing authorized.
+2026-12-09: D-189: ChatGPT writes the T-020A2a+b spec (v1.2) from Claude-review's brief; my scope file is an evidence digest; nothing authorized.

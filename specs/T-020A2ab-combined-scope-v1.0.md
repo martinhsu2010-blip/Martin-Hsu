@@ -1,4 +1,6 @@
-# T-020A2a + T-020A2b Combined Scope v1.0 (Claude-review) — DRAFT FOR CHATGPT DESIGN/G0 REVIEW, NOT AUTHORIZED
+# T-020A2a + T-020A2b Evidence and Candidate Digest v1.0 (Claude-review) — INPUT TO CHATGPT'S SPEC, NOT A SPEC, NOT AUTHORIZED
+
+D-189: design belongs to ChatGPT. This file is Claude-review's evidence digest and candidate list; every value below (1.10, 75, gates, envelope, interaction rule) is a proposal ChatGPT may adopt, change or reject in its own spec (Spec v1.2). Claude-review does not G0 its own draft.
 
 Supersedes `specs/T-020A2a-scope-proposal-v1.0.md` (which stays as history). Decisions: D-184 (direction A, V_B1_1.10), D-187 (S0d accepted), D-188 (path C, implementer Gemini, exit-restore approval as read from "批准").
 BASE: index.html sha256 d1a2f20abdd60f30f13187911d81e565f3a68d96860ace69b06d14b86a14a082, CACHE `vh-2026-12-02-02`. Evidence: S0c and S0d acceptance notes. HIGH risk; implementation needs ChatGPT design confirmation, a G0 check by Claude-review and Martin's separate "授權".
