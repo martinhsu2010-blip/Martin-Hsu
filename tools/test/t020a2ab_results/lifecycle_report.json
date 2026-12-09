@@ -1,0 +1,1606 @@
+{
+ "base_sha": "ad9467d80e57b4a9e8231bbf2a56a29a30c8e190",
+ "B": {
+  "aNeuIn": {
+   "owned": false,
+   "hasOwned": false,
+   "rampT": null,
+   "hasRamp": false,
+   "slip": [
+    3.1,
+    3.1
+   ],
+   "brakes": [
+    6,
+    6,
+    6,
+    6
+   ],
+   "mode": "CAR",
+   "isCur": true,
+   "pVis": false,
+   "uz": 0
+  },
+  "aNeuPre": {
+   "owned": false,
+   "hasOwned": false,
+   "rampT": null,
+   "hasRamp": false,
+   "slip": [
+    3.1,
+    3.1
+   ],
+   "brakes": [
+    6,
+    6,
+    6,
+    6
+   ],
+   "mode": "FOOT",
+   "isCur": false,
+   "pVis": true,
+   "uz": 0
+  },
+  "aNeu1": {
+   "owned": false,
+   "hasOwned": false,
+   "rampT": null,
+   "hasRamp": false,
+   "slip": [
+    3.1,
+    3.1
+   ],
+   "brakes": [
+    35,
+    35,
+    35,
+    35
+   ],
+   "mode": "FOOT",
+   "isCur": false,
+   "pVis": true,
+   "uz": 0
+  },
+  "aNeu3": {
+   "owned": false,
+   "hasOwned": false,
+   "rampT": null,
+   "hasRamp": false,
+   "slip": [
+    3.1,
+    3.1
+   ],
+   "brakes": [
+    35,
+    35,
+    35,
+    35
+   ],
+   "mode": "FOOT",
+   "isCur": false,
+   "pVis": true,
+   "uz": 0
+  },
+  "aNeu60": {
+   "owned": false,
+   "hasOwned": false,
+   "rampT": null,
+   "hasRamp": false,
+   "slip": [
+    3.1,
+    3.1
+   ],
+   "brakes": [
+    35,
+    35,
+    35,
+    35
+   ],
+   "mode": "FOOT",
+   "isCur": false,
+   "pVis": true,
+   "uz": 0.0468
+  },
+  "aBrkIn": {
+   "owned": false,
+   "hasOwned": false,
+   "rampT": null,
+   "hasRamp": false,
+   "slip": [
+    3.1,
+    3.1
+   ],
+   "brakes": [
+    100,
+    100,
+    100,
+    100
+   ],
+   "mode": "CAR",
+   "isCur": true,
+   "pVis": false,
+   "uz": 7.8027
+  },
+  "aBrkPre": {
+   "owned": false,
+   "hasOwned": false,
+   "rampT": null,
+   "hasRamp": false,
+   "slip": [
+    3.1,
+    3.1
+   ],
+   "brakes": [
+    100,
+    100,
+    100,
+    100
+   ],
+   "mode": "FOOT",
+   "isCur": false,
+   "pVis": true,
+   "uz": 7.8027
+  },
+  "aBrk1": {
+   "owned": false,
+   "hasOwned": false,
+   "rampT": null,
+   "hasRamp": false,
+   "slip": [
+    3.1,
+    3.1
+   ],
+   "brakes": [
+    35,
+    35,
+    35,
+    35
+   ],
+   "mode": "FOOT",
+   "isCur": false,
+   "pVis": true,
+   "uz": 7.463
+  },
+  "aHbIn": {
+   "owned": false,
+   "hasOwned": false,
+   "rampT": null,
+   "hasRamp": false,
+   "slip": [
+    0.85,
+    0.85
+   ],
+   "brakes": [
+    0,
+    0,
+    65,
+    65
+   ],
+   "mode": "CAR",
+   "isCur": true,
+   "pVis": false,
+   "uz": 7.7764
+  },
+  "aHbPre": {
+   "owned": false,
+   "hasOwned": false,
+   "rampT": null,
+   "hasRamp": false,
+   "slip": [
+    0.85,
+    0.85
+   ],
+   "brakes": [
+    0,
+    0,
+    65,
+    65
+   ],
+   "mode": "FOOT",
+   "isCur": false,
+   "pVis": true,
+   "uz": 7.7764
+  },
+  "dScore": 24.000000000001748,
+  "aGasIn": {
+   "owned": false,
+   "hasOwned": false,
+   "rampT": null,
+   "hasRamp": false,
+   "slip": [
+    3.1,
+    3.1
+   ],
+   "brakes": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "mode": "CAR",
+   "isCur": true,
+   "pVis": false,
+   "uz": 0
+  },
+  "aGasPre": {
+   "owned": false,
+   "hasOwned": false,
+   "rampT": null,
+   "hasRamp": false,
+   "slip": [
+    3.1,
+    3.1
+   ],
+   "brakes": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "mode": "FOOT",
+   "isCur": false,
+   "pVis": true,
+   "uz": 0
+  },
+  "bMidIn": {
+   "owned": false,
+   "hasOwned": false,
+   "rampT": null,
+   "hasRamp": false,
+   "slip": [
+    3.1,
+    3.1
+   ],
+   "brakes": [
+    100,
+    100,
+    100,
+    100
+   ],
+   "mode": "CAR",
+   "isCur": true,
+   "pVis": false,
+   "uz": 10.4413
+  },
+  "bMidPre": {
+   "owned": false,
+   "hasOwned": false,
+   "rampT": null,
+   "hasRamp": false,
+   "slip": [
+    3.1,
+    3.1
+   ],
+   "brakes": [
+    100,
+    100,
+    100,
+    100
+   ],
+   "mode": "FOOT",
+   "isCur": false,
+   "pVis": true,
+   "uz": 10.4413
+  },
+  "bMid1": {
+   "owned": false,
+   "hasOwned": false,
+   "rampT": null,
+   "hasRamp": false,
+   "slip": [
+    3.1,
+    3.1
+   ],
+   "brakes": [
+    35,
+    35,
+    35,
+    35
+   ],
+   "mode": "FOOT",
+   "isCur": false,
+   "pVis": true,
+   "uz": 10.0985
+  },
+  "bMid3": {
+   "owned": false,
+   "hasOwned": false,
+   "rampT": null,
+   "hasRamp": false,
+   "slip": [
+    3.1,
+    3.1
+   ],
+   "brakes": [
+    35,
+    35,
+    35,
+    35
+   ],
+   "mode": "FOOT",
+   "isCur": false,
+   "pVis": true,
+   "uz": 9.8456
+  },
+  "bMid60": {
+   "owned": false,
+   "hasOwned": false,
+   "rampT": null,
+   "hasRamp": false,
+   "slip": [
+    3.1,
+    3.1
+   ],
+   "brakes": [
+    35,
+    35,
+    35,
+    35
+   ],
+   "mode": "FOOT",
+   "isCur": false,
+   "pVis": true,
+   "uz": 3.1091
+  },
+  "bReBeforePhysics": {
+   "owned": false,
+   "hasOwned": false,
+   "rampT": null,
+   "hasRamp": false,
+   "slip": [
+    3.1,
+    3.1
+   ],
+   "brakes": [
+    100,
+    100,
+    100,
+    100
+   ],
+   "mode": "CAR",
+   "isCur": true,
+   "pVis": false,
+   "uz": 9.7414
+  },
+  "bReAfterPhysics": {
+   "owned": false,
+   "hasOwned": false,
+   "rampT": null,
+   "hasRamp": false,
+   "slip": [
+    3.1,
+    3.1
+   ],
+   "brakes": [
+    100,
+    100,
+    100,
+    100
+   ],
+   "mode": "CAR",
+   "isCur": true,
+   "pVis": false,
+   "uz": 9.6147
+  },
+  "bSatIn": {
+   "owned": false,
+   "hasOwned": false,
+   "rampT": null,
+   "hasRamp": false,
+   "slip": [
+    3.1,
+    3.1
+   ],
+   "brakes": [
+    100,
+    100,
+    100,
+    100
+   ],
+   "mode": "CAR",
+   "isCur": true,
+   "pVis": false,
+   "uz": 5.5173
+  },
+  "bSatPre": {
+   "owned": false,
+   "hasOwned": false,
+   "rampT": null,
+   "hasRamp": false,
+   "slip": [
+    3.1,
+    3.1
+   ],
+   "brakes": [
+    100,
+    100,
+    100,
+    100
+   ],
+   "mode": "FOOT",
+   "isCur": false,
+   "pVis": true,
+   "uz": 5.5173
+  },
+  "bSat1": {
+   "owned": false,
+   "hasOwned": false,
+   "rampT": null,
+   "hasRamp": false,
+   "slip": [
+    3.1,
+    3.1
+   ],
+   "brakes": [
+    35,
+    35,
+    35,
+    35
+   ],
+   "mode": "FOOT",
+   "isCur": false,
+   "pVis": true,
+   "uz": 5.3448
+  },
+  "inact": {
+   "hb": [
+    {
+     "owned": false,
+     "hasOwned": false,
+     "rampT": null,
+     "hasRamp": false,
+     "slip": [
+      0.85,
+      0.85
+     ],
+     "brakes": [
+      0,
+      0,
+      65,
+      65
+     ],
+     "mode": "CAR",
+     "isCur": true,
+     "pVis": false,
+     "uz": 2.6059
+    },
+    {
+     "owned": false,
+     "hasOwned": false,
+     "rampT": null,
+     "hasRamp": false,
+     "slip": [
+      0.85,
+      0.85
+     ],
+     "brakes": [
+      0,
+      0,
+      65,
+      65
+     ],
+     "mode": "FOOT",
+     "isCur": false,
+     "pVis": true,
+     "uz": 2.6059
+    }
+   ],
+   "gas": [
+    {
+     "owned": false,
+     "hasOwned": false,
+     "rampT": null,
+     "hasRamp": false,
+     "slip": [
+      3.1,
+      3.1
+     ],
+     "brakes": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "mode": "CAR",
+     "isCur": true,
+     "pVis": false,
+     "uz": 2.851
+    },
+    {
+     "owned": false,
+     "hasOwned": false,
+     "rampT": null,
+     "hasRamp": false,
+     "slip": [
+      3.1,
+      3.1
+     ],
+     "brakes": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "mode": "FOOT",
+     "isCur": false,
+     "pVis": true,
+     "uz": 2.851
+    }
+   ],
+   "rev": [
+    {
+     "owned": false,
+     "hasOwned": false,
+     "rampT": null,
+     "hasRamp": false,
+     "slip": [
+      3.1,
+      3.1
+     ],
+     "brakes": [
+      90,
+      90,
+      90,
+      90
+     ],
+     "mode": "CAR",
+     "isCur": true,
+     "pVis": false,
+     "uz": -4.2535
+    },
+    {
+     "owned": false,
+     "hasOwned": false,
+     "rampT": null,
+     "hasRamp": false,
+     "slip": [
+      3.1,
+      3.1
+     ],
+     "brakes": [
+      90,
+      90,
+      90,
+      90
+     ],
+     "mode": "FOOT",
+     "isCur": false,
+     "pVis": true,
+     "uz": -4.2535
+    }
+   ],
+   "neu": [
+    {
+     "owned": false,
+     "hasOwned": false,
+     "rampT": null,
+     "hasRamp": false,
+     "slip": [
+      3.1,
+      3.1
+     ],
+     "brakes": [
+      6,
+      6,
+      6,
+      6
+     ],
+     "mode": "CAR",
+     "isCur": true,
+     "pVis": false,
+     "uz": 0.0102
+    },
+    {
+     "owned": false,
+     "hasOwned": false,
+     "rampT": null,
+     "hasRamp": false,
+     "slip": [
+      3.1,
+      3.1
+     ],
+     "brakes": [
+      6,
+      6,
+      6,
+      6
+     ],
+     "mode": "FOOT",
+     "isCur": false,
+     "pVis": true,
+     "uz": 0.0102
+    }
+   ]
+  },
+  "m2In": {
+   "owned": false,
+   "hasOwned": false,
+   "rampT": null,
+   "hasRamp": false,
+   "slip": [
+    3.1,
+    3.1
+   ],
+   "brakes": [
+    100,
+    100,
+    100,
+    100
+   ],
+   "mode": "CAR",
+   "isCur": true,
+   "pVis": false,
+   "uz": 10.7838
+  },
+  "m2Pre": {
+   "owned": false,
+   "hasOwned": false,
+   "rampT": null,
+   "hasRamp": false,
+   "slip": [
+    3.1,
+    3.1
+   ],
+   "brakes": [
+    100,
+    100,
+    100,
+    100
+   ],
+   "mode": "FOOT",
+   "isCur": false,
+   "pVis": true,
+   "uz": 10.7838
+  },
+  "m1AfterM2": {
+   "owned": false,
+   "hasOwned": false,
+   "rampT": null,
+   "hasRamp": false,
+   "slip": [
+    3.1,
+    3.1
+   ],
+   "brakes": [
+    35,
+    35,
+    35,
+    35
+   ],
+   "mode": "FOOT",
+   "isCur": false,
+   "pVis": true,
+   "uz": -0.0685
+  },
+  "ai": [
+   {
+    "owned": false,
+    "hasOwned": false,
+    "rampT": null,
+    "hasRamp": false,
+    "slip": [
+     3.1,
+     3.1
+    ],
+    "brakes": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "mode": "FOOT",
+    "isCur": false,
+    "pVis": true,
+    "uz": 0
+   },
+   {
+    "owned": false,
+    "hasOwned": false,
+    "rampT": null,
+    "hasRamp": false,
+    "slip": [
+     3.1,
+     3.1
+    ],
+    "brakes": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "mode": "FOOT",
+    "isCur": false,
+    "pVis": true,
+    "uz": 0
+   }
+  ],
+  "polAi": [
+   {
+    "owned": false,
+    "hasOwned": false,
+    "rampT": null,
+    "hasRamp": false,
+    "slip": [
+     3.1,
+     3.1
+    ],
+    "brakes": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "mode": "FOOT",
+    "isCur": false,
+    "pVis": true,
+    "uz": -0.0
+   },
+   {
+    "owned": false,
+    "hasOwned": false,
+    "rampT": null,
+    "hasRamp": false,
+    "slip": [
+     3.1,
+     3.1
+    ],
+    "brakes": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "mode": "FOOT",
+    "isCur": false,
+    "pVis": true,
+    "uz": -0.0
+   }
+  ],
+  "polIn": {
+   "owned": false,
+   "hasOwned": false,
+   "rampT": null,
+   "hasRamp": false,
+   "slip": [
+    3.1,
+    3.1
+   ],
+   "brakes": [
+    100,
+    100,
+    100,
+    100
+   ],
+   "mode": "CAR",
+   "isCur": true,
+   "pVis": false,
+   "uz": 9.8507
+  },
+  "polPre": {
+   "owned": false,
+   "hasOwned": false,
+   "rampT": null,
+   "hasRamp": false,
+   "slip": [
+    3.1,
+    3.1
+   ],
+   "brakes": [
+    100,
+    100,
+    100,
+    100
+   ],
+   "mode": "FOOT",
+   "isCur": false,
+   "pVis": true,
+   "uz": 9.8507
+  },
+  "exCnt": 14
+ },
+ "H": {
+  "aNeuIn": {
+   "owned": true,
+   "hasOwned": true,
+   "rampT": null,
+   "hasRamp": false,
+   "slip": [
+    3.4100000000000006,
+    3.4100000000000006
+   ],
+   "brakes": [
+    6,
+    6,
+    6,
+    6
+   ],
+   "mode": "CAR",
+   "isCur": true,
+   "pVis": false,
+   "uz": 0
+  },
+  "aNeuPre": {
+   "owned": false,
+   "hasOwned": true,
+   "rampT": null,
+   "hasRamp": false,
+   "slip": [
+    3.1,
+    3.1
+   ],
+   "brakes": [
+    6,
+    6,
+    6,
+    6
+   ],
+   "mode": "FOOT",
+   "isCur": false,
+   "pVis": true,
+   "uz": 0
+  },
+  "aNeu1": {
+   "owned": false,
+   "hasOwned": true,
+   "rampT": null,
+   "hasRamp": false,
+   "slip": [
+    3.1,
+    3.1
+   ],
+   "brakes": [
+    35,
+    35,
+    35,
+    35
+   ],
+   "mode": "FOOT",
+   "isCur": false,
+   "pVis": true,
+   "uz": 0
+  },
+  "aNeu3": {
+   "owned": false,
+   "hasOwned": true,
+   "rampT": null,
+   "hasRamp": false,
+   "slip": [
+    3.1,
+    3.1
+   ],
+   "brakes": [
+    35,
+    35,
+    35,
+    35
+   ],
+   "mode": "FOOT",
+   "isCur": false,
+   "pVis": true,
+   "uz": 0
+  },
+  "aNeu60": {
+   "owned": false,
+   "hasOwned": true,
+   "rampT": null,
+   "hasRamp": false,
+   "slip": [
+    3.1,
+    3.1
+   ],
+   "brakes": [
+    35,
+    35,
+    35,
+    35
+   ],
+   "mode": "FOOT",
+   "isCur": false,
+   "pVis": true,
+   "uz": -0.0699
+  },
+  "aBrkIn": {
+   "owned": true,
+   "hasOwned": true,
+   "rampT": null,
+   "hasRamp": false,
+   "slip": [
+    3.4100000000000006,
+    3.4100000000000006
+   ],
+   "brakes": [
+    100,
+    100,
+    100,
+    100
+   ],
+   "mode": "CAR",
+   "isCur": true,
+   "pVis": false,
+   "uz": 7.8027
+  },
+  "aBrkPre": {
+   "owned": false,
+   "hasOwned": true,
+   "rampT": null,
+   "hasRamp": false,
+   "slip": [
+    3.1,
+    3.1
+   ],
+   "brakes": [
+    100,
+    100,
+    100,
+    100
+   ],
+   "mode": "FOOT",
+   "isCur": false,
+   "pVis": true,
+   "uz": 7.8027
+  },
+  "aBrk1": {
+   "owned": false,
+   "hasOwned": true,
+   "rampT": null,
+   "hasRamp": false,
+   "slip": [
+    3.1,
+    3.1
+   ],
+   "brakes": [
+    35,
+    35,
+    35,
+    35
+   ],
+   "mode": "FOOT",
+   "isCur": false,
+   "pVis": true,
+   "uz": 7.463
+  },
+  "aHbIn": {
+   "owned": false,
+   "hasOwned": true,
+   "rampT": null,
+   "hasRamp": false,
+   "slip": [
+    0.85,
+    0.85
+   ],
+   "brakes": [
+    0,
+    0,
+    65,
+    65
+   ],
+   "mode": "CAR",
+   "isCur": true,
+   "pVis": false,
+   "uz": 7.7764
+  },
+  "aHbPre": {
+   "owned": false,
+   "hasOwned": true,
+   "rampT": null,
+   "hasRamp": false,
+   "slip": [
+    0.85,
+    0.85
+   ],
+   "brakes": [
+    0,
+    0,
+    65,
+    65
+   ],
+   "mode": "FOOT",
+   "isCur": false,
+   "pVis": true,
+   "uz": 7.7764
+  },
+  "dScore": 23.999999999999126,
+  "aGasIn": {
+   "owned": false,
+   "hasOwned": true,
+   "rampT": null,
+   "hasRamp": false,
+   "slip": [
+    3.1,
+    3.1
+   ],
+   "brakes": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "mode": "CAR",
+   "isCur": true,
+   "pVis": false,
+   "uz": 0
+  },
+  "aGasPre": {
+   "owned": false,
+   "hasOwned": true,
+   "rampT": null,
+   "hasRamp": false,
+   "slip": [
+    3.1,
+    3.1
+   ],
+   "brakes": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "mode": "FOOT",
+   "isCur": false,
+   "pVis": true,
+   "uz": 0
+  },
+  "bMidIn": {
+   "owned": true,
+   "hasOwned": true,
+   "rampT": 0.04999999999999818,
+   "hasRamp": true,
+   "slip": [
+    3.4100000000000006,
+    3.4100000000000006
+   ],
+   "brakes": [
+    16.66666666666606,
+    16.66666666666606,
+    16.66666666666606,
+    16.66666666666606
+   ],
+   "mode": "CAR",
+   "isCur": true,
+   "pVis": false,
+   "uz": 11.052
+  },
+  "bMidPre": {
+   "owned": false,
+   "hasOwned": true,
+   "rampT": 0,
+   "hasRamp": true,
+   "slip": [
+    3.1,
+    3.1
+   ],
+   "brakes": [
+    100,
+    100,
+    100,
+    100
+   ],
+   "mode": "FOOT",
+   "isCur": false,
+   "pVis": true,
+   "uz": 11.052
+  },
+  "bMid1": {
+   "owned": false,
+   "hasOwned": true,
+   "rampT": 0,
+   "hasRamp": true,
+   "slip": [
+    3.1,
+    3.1
+   ],
+   "brakes": [
+    35,
+    35,
+    35,
+    35
+   ],
+   "mode": "FOOT",
+   "isCur": false,
+   "pVis": true,
+   "uz": 10.7094
+  },
+  "bMid3": {
+   "owned": false,
+   "hasOwned": true,
+   "rampT": 0,
+   "hasRamp": true,
+   "slip": [
+    3.1,
+    3.1
+   ],
+   "brakes": [
+    35,
+    35,
+    35,
+    35
+   ],
+   "mode": "FOOT",
+   "isCur": false,
+   "pVis": true,
+   "uz": 10.4574
+  },
+  "bMid60": {
+   "owned": false,
+   "hasOwned": true,
+   "rampT": 0,
+   "hasRamp": true,
+   "slip": [
+    3.1,
+    3.1
+   ],
+   "brakes": [
+    35,
+    35,
+    35,
+    35
+   ],
+   "mode": "FOOT",
+   "isCur": false,
+   "pVis": true,
+   "uz": 3.4658
+  },
+  "bReBeforePhysics": {
+   "owned": true,
+   "hasOwned": true,
+   "rampT": 0.01666666666666606,
+   "hasRamp": true,
+   "slip": [
+    3.4100000000000006,
+    3.4100000000000006
+   ],
+   "brakes": [
+    5.555555555555354,
+    5.555555555555354,
+    5.555555555555354,
+    5.555555555555354
+   ],
+   "mode": "CAR",
+   "isCur": true,
+   "pVis": false,
+   "uz": 10.3527
+  },
+  "bReAfterPhysics": {
+   "owned": true,
+   "hasOwned": true,
+   "rampT": 0.01666666666666606,
+   "hasRamp": true,
+   "slip": [
+    3.4100000000000006,
+    3.4100000000000006
+   ],
+   "brakes": [
+    5.555555555555354,
+    5.555555555555354,
+    5.555555555555354,
+    5.555555555555354
+   ],
+   "mode": "CAR",
+   "isCur": true,
+   "pVis": false,
+   "uz": 10.2269
+  },
+  "bSatIn": {
+   "owned": true,
+   "hasOwned": true,
+   "rampT": 0.416666666666666,
+   "hasRamp": true,
+   "slip": [
+    3.4100000000000006,
+    3.4100000000000006
+   ],
+   "brakes": [
+    100,
+    100,
+    100,
+    100
+   ],
+   "mode": "CAR",
+   "isCur": true,
+   "pVis": false,
+   "uz": 7.0148
+  },
+  "bSatPre": {
+   "owned": false,
+   "hasOwned": true,
+   "rampT": 0,
+   "hasRamp": true,
+   "slip": [
+    3.1,
+    3.1
+   ],
+   "brakes": [
+    100,
+    100,
+    100,
+    100
+   ],
+   "mode": "FOOT",
+   "isCur": false,
+   "pVis": true,
+   "uz": 7.0148
+  },
+  "bSat1": {
+   "owned": false,
+   "hasOwned": true,
+   "rampT": 0,
+   "hasRamp": true,
+   "slip": [
+    3.1,
+    3.1
+   ],
+   "brakes": [
+    35,
+    35,
+    35,
+    35
+   ],
+   "mode": "FOOT",
+   "isCur": false,
+   "pVis": true,
+   "uz": 6.843
+  },
+  "inact": {
+   "hb": [
+    {
+     "owned": false,
+     "hasOwned": true,
+     "rampT": 0,
+     "hasRamp": true,
+     "slip": [
+      0.85,
+      0.85
+     ],
+     "brakes": [
+      0,
+      0,
+      65,
+      65
+     ],
+     "mode": "CAR",
+     "isCur": true,
+     "pVis": false,
+     "uz": 2.6059
+    },
+    {
+     "owned": false,
+     "hasOwned": true,
+     "rampT": 0,
+     "hasRamp": true,
+     "slip": [
+      0.85,
+      0.85
+     ],
+     "brakes": [
+      0,
+      0,
+      65,
+      65
+     ],
+     "mode": "FOOT",
+     "isCur": false,
+     "pVis": true,
+     "uz": 2.6059
+    }
+   ],
+   "gas": [
+    {
+     "owned": false,
+     "hasOwned": true,
+     "rampT": 0,
+     "hasRamp": true,
+     "slip": [
+      3.1,
+      3.1
+     ],
+     "brakes": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "mode": "CAR",
+     "isCur": true,
+     "pVis": false,
+     "uz": 2.851
+    },
+    {
+     "owned": false,
+     "hasOwned": true,
+     "rampT": 0,
+     "hasRamp": true,
+     "slip": [
+      3.1,
+      3.1
+     ],
+     "brakes": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "mode": "FOOT",
+     "isCur": false,
+     "pVis": true,
+     "uz": 2.851
+    }
+   ],
+   "rev": [
+    {
+     "owned": false,
+     "hasOwned": true,
+     "rampT": 0,
+     "hasRamp": true,
+     "slip": [
+      3.1,
+      3.1
+     ],
+     "brakes": [
+      90,
+      90,
+      90,
+      90
+     ],
+     "mode": "CAR",
+     "isCur": true,
+     "pVis": false,
+     "uz": -4.2535
+    },
+    {
+     "owned": false,
+     "hasOwned": true,
+     "rampT": 0,
+     "hasRamp": true,
+     "slip": [
+      3.1,
+      3.1
+     ],
+     "brakes": [
+      90,
+      90,
+      90,
+      90
+     ],
+     "mode": "FOOT",
+     "isCur": false,
+     "pVis": true,
+     "uz": -4.2535
+    }
+   ],
+   "neu": [
+    {
+     "owned": true,
+     "hasOwned": true,
+     "rampT": 0,
+     "hasRamp": true,
+     "slip": [
+      3.4100000000000006,
+      3.4100000000000006
+     ],
+     "brakes": [
+      6,
+      6,
+      6,
+      6
+     ],
+     "mode": "CAR",
+     "isCur": true,
+     "pVis": false,
+     "uz": 0.0102
+    },
+    {
+     "owned": false,
+     "hasOwned": true,
+     "rampT": 0,
+     "hasRamp": true,
+     "slip": [
+      3.1,
+      3.1
+     ],
+     "brakes": [
+      6,
+      6,
+      6,
+      6
+     ],
+     "mode": "FOOT",
+     "isCur": false,
+     "pVis": true,
+     "uz": 0.0102
+    }
+   ]
+  },
+  "m2In": {
+   "owned": true,
+   "hasOwned": true,
+   "rampT": 0.03333333333333212,
+   "hasRamp": true,
+   "slip": [
+    3.4100000000000006,
+    3.4100000000000006
+   ],
+   "brakes": [
+    11.111111111110707,
+    11.111111111110707,
+    11.111111111110707,
+    11.111111111110707
+   ],
+   "mode": "CAR",
+   "isCur": true,
+   "pVis": false,
+   "uz": 11.0984
+  },
+  "m2Pre": {
+   "owned": false,
+   "hasOwned": true,
+   "rampT": 0,
+   "hasRamp": true,
+   "slip": [
+    3.1,
+    3.1
+   ],
+   "brakes": [
+    100,
+    100,
+    100,
+    100
+   ],
+   "mode": "FOOT",
+   "isCur": false,
+   "pVis": true,
+   "uz": 11.0984
+  },
+  "m1AfterM2": {
+   "owned": false,
+   "hasOwned": true,
+   "rampT": 0,
+   "hasRamp": true,
+   "slip": [
+    3.1,
+    3.1
+   ],
+   "brakes": [
+    35,
+    35,
+    35,
+    35
+   ],
+   "mode": "FOOT",
+   "isCur": false,
+   "pVis": true,
+   "uz": -0.0685
+  },
+  "ai": [
+   {
+    "owned": false,
+    "hasOwned": false,
+    "rampT": null,
+    "hasRamp": false,
+    "slip": [
+     3.1,
+     3.1
+    ],
+    "brakes": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "mode": "FOOT",
+    "isCur": false,
+    "pVis": true,
+    "uz": 0
+   },
+   {
+    "owned": false,
+    "hasOwned": false,
+    "rampT": null,
+    "hasRamp": false,
+    "slip": [
+     3.1,
+     3.1
+    ],
+    "brakes": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "mode": "FOOT",
+    "isCur": false,
+    "pVis": true,
+    "uz": 0
+   }
+  ],
+  "polAi": [
+   {
+    "owned": false,
+    "hasOwned": false,
+    "rampT": null,
+    "hasRamp": false,
+    "slip": [
+     3.1,
+     3.1
+    ],
+    "brakes": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "mode": "FOOT",
+    "isCur": false,
+    "pVis": true,
+    "uz": 0
+   },
+   {
+    "owned": false,
+    "hasOwned": false,
+    "rampT": null,
+    "hasRamp": false,
+    "slip": [
+     3.1,
+     3.1
+    ],
+    "brakes": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "mode": "FOOT",
+    "isCur": false,
+    "pVis": true,
+    "uz": 0
+   }
+  ],
+  "polIn": {
+   "owned": true,
+   "hasOwned": true,
+   "rampT": null,
+   "hasRamp": false,
+   "slip": [
+    3.4100000000000006,
+    3.4100000000000006
+   ],
+   "brakes": [
+    100,
+    100,
+    100,
+    100
+   ],
+   "mode": "CAR",
+   "isCur": true,
+   "pVis": false,
+   "uz": 9.8507
+  },
+  "polPre": {
+   "owned": false,
+   "hasOwned": true,
+   "rampT": null,
+   "hasRamp": false,
+   "slip": [
+    3.1,
+    3.1
+   ],
+   "brakes": [
+    100,
+    100,
+    100,
+    100
+   ],
+   "mode": "FOOT",
+   "isCur": false,
+   "pVis": true,
+   "uz": 9.8507
+  },
+  "exCnt": 14
+ },
+ "neg": {
+  "stale_A_after_exit": true,
+  "stale_B_after_exit": true,
+  "changed_nonplayer_residual_brake": true,
+  "fake_lifecycle": true
+ },
+ "errs": []
+}

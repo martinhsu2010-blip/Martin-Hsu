@@ -1,0 +1,84 @@
+{
+ "presets": {
+  "PHONE_LOW": {
+   "base": {
+    "preset": "PHONE_LOW",
+    "calls": 441,
+    "triangles": 971940,
+    "geometries": 224,
+    "textures": 40,
+    "meshes": 939,
+    "content": "d211fcb39da538ce971d28e719c9d0621012fa43aa14765a98aac0126be56316"
+   },
+   "head": {
+    "preset": "PHONE_LOW",
+    "calls": 441,
+    "triangles": 971940,
+    "geometries": 224,
+    "textures": 40,
+    "meshes": 939,
+    "content": "d211fcb39da538ce971d28e719c9d0621012fa43aa14765a98aac0126be56316"
+   }
+  },
+  "DESKTOP_HIGH": {
+   "base": {
+    "preset": "DESKTOP_HIGH",
+    "calls": 1110,
+    "triangles": 6670973,
+    "geometries": 266,
+    "textures": 94,
+    "meshes": 1593,
+    "content": "a94dd565beea78782957d6feac32082c6dd109515f5aa55107fa30016339f647"
+   },
+   "head": {
+    "preset": "DESKTOP_HIGH",
+    "calls": 1110,
+    "triangles": 6670973,
+    "geometries": 266,
+    "textures": 94,
+    "meshes": 1593,
+    "content": "a94dd565beea78782957d6feac32082c6dd109515f5aa55107fa30016339f647"
+   }
+  },
+  "PHONE_MED": {
+   "base": {
+    "preset": "PHONE_MED",
+    "calls": 523,
+    "triangles": 2350333,
+    "geometries": 264,
+    "textures": 82,
+    "meshes": 1194,
+    "content": "a85909f414ef56637c6d252fd55c9c6e9b0ecbd8a6f10718cf47ec007e6bf7ea"
+   },
+   "head": {
+    "preset": "PHONE_MED",
+    "calls": 523,
+    "triangles": 2350333,
+    "geometries": 264,
+    "textures": 82,
+    "meshes": 1194,
+    "content": "a85909f414ef56637c6d252fd55c9c6e9b0ecbd8a6f10718cf47ec007e6bf7ea"
+   }
+  },
+  "TABLET_MED": {
+   "base": {
+    "preset": "TABLET_MED",
+    "calls": 375,
+    "triangles": 2120315,
+    "geometries": 188,
+    "textures": 81,
+    "meshes": 1233,
+    "content": "380f61b1106222abf95c0edc475bead3b910b7912f04b4b54ef5f0a7371c4a40"
+   },
+   "head": {
+    "preset": "TABLET_MED",
+    "calls": 375,
+    "triangles": 2120315,
+    "geometries": 188,
+    "textures": 81,
+    "meshes": 1233,
+    "content": "380f61b1106222abf95c0edc475bead3b910b7912f04b4b54ef5f0a7371c4a40"
+   }
+  }
+ }
+}

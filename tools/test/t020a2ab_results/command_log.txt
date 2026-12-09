@@ -1,0 +1,66 @@
+# T-020A2a + T-020A2b (D-198, Spec v1.4, Manifest v1.1) Command Log
+# Branch: gemini/T-020A2ab
+# Execution BASE: ad9467d80e57b4a9e8231bbf2a56a29a30c8e190 (origin/main)
+# BASE index.html sha256: d1a2f20abdd60f30f13187911d81e565f3a68d96860ace69b06d14b86a14a082
+# sw.js CACHE: vh-2026-12-02-02 (unchanged)
+# Open PRs before start: 0
+
+## 1. File Ledger, Line Counts vs Caps (90% STOP), and SHA-256
+index.html (diff):                30 lines (+26 / -4) [cap 150, 90% 135; A<=17, B<=11, shared<=2]
+tools/test/t020a2ab_profiles.mjs: 292 lines [cap 480, 90% 432]
+tools/test/t020a2ab_check.mjs:    160 lines [cap 190, 90% 171]
+tools/test/t020a2ab_lifecycle.py:  97 lines [cap 120, 90% 108]
+tools/test/t020a2ab_perf.mjs:      51 lines [cap 60,  90% 54]
+Tests total:                      600 lines [cap 850, 90% 765]
+Combined total:                   630 lines [cap 1000, 90% 900]
+
+sha256sum:
+8efb83af35b47b07e2f5d5e8c33822a57b0e969531f07db3ae89e92bcf551660  index.html
+5eb018be2cda0f418b462963995a8c9a17d0b96d732e3eaf2a4b1d641008ea99  tools/test/t020a2ab_profiles.mjs
+9259a748f2a44b20e5ee0d53f915ff86d898158cdc9aec5911f6f5f249d64b96  tools/test/t020a2ab_check.mjs
+3ee852ec9f9bbb4e48155a8182dcc1168b845757d37654ad12c2cdf50591c0d8  tools/test/t020a2ab_lifecycle.py
+ecc52e70e4bdaba7ab98c0b58e42343bf4148e51d32da8359ecb12ff3fce1158  tools/test/t020a2ab_perf.mjs
+
+Size check (`find tools/test/t020a2ab_results -type f -size +900k`): empty (all artifacts and gzipped JSONs < 900 KB)
+
+## 2. Sequential Headless Physics Matrix Runs (3 HEAD + 3 BASE fresh processes)
+- `node tools/test/t020a2ab_profiles.mjs tools/test/t020a2ab_results/proc1 --traces`
+  start=2026-12-09T05:03:48Z runtime_s=117.568 files=12 mm=0 RESULT: DONE
+- `node tools/test/t020a2ab_profiles.mjs tools/test/t020a2ab_results/proc2`
+  start=2026-12-09T05:06:48Z end=2026-12-09T05:08:43Z runtime_s=113.768 files=12 mm=0 RESULT: DONE
+- `node tools/test/t020a2ab_profiles.mjs tools/test/t020a2ab_results/proc3`
+  start=2026-12-09T05:09:38Z end=2026-12-09T05:11:37Z runtime_s=119.526 files=12 mm=0 RESULT: DONE
+- `node tools/test/t020a2ab_profiles.mjs tools/test/t020a2ab_results/base1 --base ad9467d80e57b4a9e8231bbf2a56a29a30c8e190 --traces`
+  start=2026-12-09T05:11:48Z end=2026-12-09T05:13:49Z runtime_s=120.585 files=10 mm=0 RESULT: DONE
+- [Contaminated attempt — replaced] `base2` first run (start=2026-12-09T05:13:59Z runtime_s=117.153): hit 1 `mm=1` row on `q1_p3a|SUPER_lexuslc500|0.03333|p90|reversal|brake|driven|3` while a concurrent `node -e` inspection ran; re-run cleanly without concurrency per plan.
+- `node tools/test/t020a2ab_profiles.mjs tools/test/t020a2ab_results/base2 --base ad9467d80e57b4a9e8231bbf2a56a29a30c8e190`
+  start=2026-12-09T05:20:31Z end=2026-12-09T05:22:31Z runtime_s=119.061 files=10 mm=0 RESULT: DONE
+- `node tools/test/t020a2ab_profiles.mjs tools/test/t020a2ab_results/base3 --base ad9467d80e57b4a9e8231bbf2a56a29a30c8e190`
+  start=2026-12-09T05:16:32Z end=2026-12-09T05:18:34Z runtime_s=121.762 files=10 mm=0 RESULT: DONE
+
+## 3. Oracle, Browser Lifecycle, Draw-Calls, and Paired Performance Runs
+- `node tools/test/t020a2ab_check.mjs tools/test/t020a2ab_results tools/test/t020a2ab_results/oracle_report.json`
+  NEG_CTRL 18/18 POS_CTRL 5/5 | fails=0 | instH=0 instB=0 | S0D 180 36 | MOV betterCls=42 betterBin=114 worse=0 | RESULT: PASS
+- `python3 tools/test/t020a2ab_lifecycle.py --base ad9467d80e57b4a9e8231bbf2a56a29a30c8e190 --out tools/test/t020a2ab_results/lifecycle_report.json`
+  Real Chromium headless + SwiftShader (PHONE_LOW); exCnt=14; NEG_CTRL 4/4 | FAILS [] | RESULT: PASS
+- `python3 tools/test/t020a2ab_lifecycle.py --drawcalls --base ad9467d80e57b4a9e8231bbf2a56a29a30c8e190 --out tools/test/t020a2ab_results/drawcalls_report.json`
+  DRAWCALLS_OK 4 (BASE==HEAD calls/triangles/geometries/textures/meshes/content-sha256 for PHONE_LOW, DESKTOP_HIGH, PHONE_MED, TABLET_MED)
+- `node tools/test/t020a2ab_perf.mjs ad9467d80e57b4a9e8231bbf2a56a29a30c8e190 tools/test/t020a2ab_results/perf_report.json tools/test/t020a2ab_results/drawcalls_report.json`
+  (Note: earlier single-command 600+1800 run exited -1 at 592s inside TABLET_MED; split `--drawcalls` and used 5 pairs x 200 warmup + 1000 timed steps per preset)
+  PHONE_LOW medianRatio=0.9701 (441 calls) | DESKTOP_HIGH medianRatio=1.0000 (1110 calls) | PHONE_MED medianRatio=0.9840 (523 calls) | TABLET_MED medianRatio=0.9948 (375 calls) | NEG_CTRL 3/3 | RESULT: PASS
+
+## 4. Mandatory AGENTS.md + WE-03 Regression Checks
+- `python3 tools/test/syntax_check.py` -> RESULT: PASS
+- `python3 tools/test/i18n_check.py` -> RESULT: PASS (332 bilingual keys; no visible CJK outside the table)
+- `node tools/test/i18n_check.mjs` -> RESULT: PASS
+- `node tools/test/hud_check.mjs` -> RESULT: PASS
+- `node tools/test/camera_check.mjs ad9467d80e57b4a9e8231bbf2a56a29a30c8e190` -> RESULT: PASS
+- `node tools/test/we03_frozen_sections_check.mjs` -> RESULT: PASS
+- `node tools/test/traffic_check.mjs` -> RESULT: PASS
+- `node tools/test/collision_check.mjs` -> RESULT: PASS
+- `node tools/test/suburb_check.mjs` -> RESULT: PASS
+- `node tools/test/urban_check.mjs` -> RESULT: PASS
+
+## 5. NOT Run Here
+- Physical Android device `?fps=1` baseline / candidate FPS runs (Galaxy S26 Ultra PHONE_MED, Galaxy Tab S11 TABLET_MED — Martin parallel D-193/D-195).
+- sw.js CACHE bump, docs updates, PR merge, or release (reserved for Martin / Claude-review integration).

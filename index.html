@@ -8593,8 +8593,11 @@
                     const baseWheelForce = 1650 * (0.55 + gearRatio * 0.32) * upgMultiplier * nitroBoost * this.power;
                     const shiftCut = this.shiftTimer > 0 ? 0.35 : 1.0;
 
+                    const handbrake = INPUT.space;
                     let engineForce = 0;
                     let brakeForce = 0;
+                    let boostRearGrip = false;
+                    const monsterRamp = !handbrake && !gas && brk && forwardSpeed > 2.0 && this.archetype === 'MONSTER';
 
                     if (gas) {
                         if (forwardSpeed < -1.5) {
@@ -8604,19 +8607,27 @@
                         }
                     } else if (brk) {
                         if (forwardSpeed > 2.0) {
-                            brakeForce = 100;
+                            if (monsterRamp) {
+                                this._rampT = (this._rampT || 0) + dt;
+                                brakeForce = 100 * Math.min(1, this._rampT / 0.30);
+                            } else {
+                                brakeForce = 100;
+                            }
+                            boostRearGrip = true;
                         } else if (forwardSpeed > -22) {
                             engineForce = 1950;
                         }
                     } else {
                         brakeForce = 6;
+                        boostRearGrip = true;
                     }
+                    if (!monsterRamp && this._rampT) this._rampT = 0;
 
                     // 手煞車甩尾
-                    const handbrake = INPUT.space;
                     if (handbrake) {
                         this.vehicle.wheelInfos[2].frictionSlip = 0.85;
                         this.vehicle.wheelInfos[3].frictionSlip = 0.85;
+                        this._a2RearGripOwned = false;
                         this.vehicle.setBrake(65, 2);
                         this.vehicle.setBrake(65, 3);
                         this.vehicle.setBrake(0, 0);
@@ -8625,8 +8636,10 @@
                             MISSION.score += dt * 360;
                         }
                     } else {
-                        this.vehicle.wheelInfos[2].frictionSlip = 3.1;
-                        this.vehicle.wheelInfos[3].frictionSlip = 3.1;
+                        const rearGrip = boostRearGrip ? 3.1 * 1.10 : 3.1;
+                        this.vehicle.wheelInfos[2].frictionSlip = rearGrip;
+                        this.vehicle.wheelInfos[3].frictionSlip = rearGrip;
+                        this._a2RearGripOwned = boostRearGrip;
                         for (let i = 0; i < 4; i++) {
                             this.vehicle.setBrake(brakeForce, i);
                         }
@@ -9163,6 +9176,15 @@
                 showBanner(() => (tr('driving') + car.name.toUpperCase()), () => (tr('0_100_km_h_in_4_0_s_6_speed_automatic')));
             } else {
                 const car = STATE.currentVehicle;
+                if (car._a2RearGripOwned) {
+                    car.vehicle.wheelInfos[2].frictionSlip = 3.1;
+                    car.vehicle.wheelInfos[3].frictionSlip = 3.1;
+                    car._a2RearGripOwned = false;
+                }
+                if (car._rampT > 0) {
+                    for (let i = 0; i < 4; i++) car.vehicle.setBrake(100, i);
+                    car._rampT = 0;
+                }
                 STATE.mode = 'FOOT';
                 const cPos = car.chassisBody.position;
                 PLAYER.body.position.set(cPos.x - 3.2, cPos.y + 0.6, cPos.z);
