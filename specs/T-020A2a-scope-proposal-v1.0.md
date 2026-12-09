@@ -31,3 +31,6 @@ Remove the post-release spin-lock of the player car in neutral and forward servi
 
 ## 6. Release gate
 Both device baselines first (S26 Ultra PHONE_MED, Tab S11 TABLET_MED, `https://martinhsu2010-blip.github.io/Martin-Hsu/?fps=1`, CACHE `vh-2026-12-02-02`), captured by Martin and verified by Claude-review; S2 device verification and Martin acceptance before any CACHE bump.
+
+## 7. Update D-185
+S0d is done first as its own test-only task (`specs/T-020A2-s0d-method-addendum-v1.0.md`, implementer Gemini); this S1 proposal stays unfrozen until S0d is accepted. S1 implementer and exit-restore approval remain open.
