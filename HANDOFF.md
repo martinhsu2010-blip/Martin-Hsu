@@ -96,3 +96,4 @@
 2026-12-09: T-020C1 G0 done (D-208). Next: Martin merges #298 and this PR, approves S0 and separately authorizes Claude-impl S0.
 2026-12-09: T-020C1 S0 approved (D-209), awaiting Martin's separate authorization; then Claude-review issues the Claude-impl S0 handoff with the C1-C1..C10 addendum.
 2026-12-09: T-020C1 S0 authorized (D-210) for Claude-impl under the addendum; awaiting the S0 report for Claude-review.
+2026-12-09: T-020C1 S0 reviewed (D-211). Next: Claude-impl package to Claude-review (S0-V1); Martin decides S1 vs ACCEPT_EXISTING.
