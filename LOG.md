@@ -104,3 +104,4 @@
 2026-12-09: T-020C1 S0 authorized (D-210); handoff to Claude-impl issued.
 2026-12-09: T-020C1 S0 report reviewed (D-211): conditional accept; ring-only G05 candidate; nothing authorized.
 2026-12-09: T-020C1 S0 accepted (D-212) after independent trace recomputation; ring-only G05 candidate; nothing authorized.
+2026-12-09: Martin chose to fix the ring AI lane problem (D-213); ChatGPT to write the S1 spec; nothing authorized.
