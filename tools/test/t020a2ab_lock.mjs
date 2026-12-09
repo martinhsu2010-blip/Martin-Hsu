@@ -18,9 +18,16 @@ export const A2AB_HUNKS = [
   "            } else {\n                const car = STATE.currentVehicle;\n                if (car._a2RearGripOwned) {\n                    car.vehicle.wheelInfos[2].frictionSlip = 3.1;\n                    car.vehicle.wheelInfos[3].frictionSlip = 3.1;\n                    car._a2RearGripOwned = false;\n                }\n                if (car._rampT > 0) {\n                    for (let i = 0; i < 4; i++) car.vehicle.setBrake(100, i);\n                    car._rampT = 0;\n                }\n                STATE.mode = 'FOOT';\n                const cPos = car.chassisBody.position;"
  ]
 ];
+// T-020C1 S1 (D-219/D-221): ring-only ordinary lookahead; forward-maps the pre-section BASE by the exact accepted hunk, keyed on its unique marker line.
+export const C1_MARKER = "if (route.surface === 'ring' && !tightTurn) {";
+export const C1_HUNK = [
+  "                const tgt = route[(best + lookAhead) % n];\n",
+  "                let tgt = route[(best + lookAhead) % n];\n                if (route.surface === 'ring' && !tightTurn) {\n                    const want = 7 + speed * 0.55; let c = 0, k = 0;\n                    for (; k < 16; k++) {\n                        const a = route[(best + k) % n], b = route[(best + k + 1) % n], sg = Math.sqrt((b.x - a.x) * (b.x - a.x) + (b.z - a.z) * (b.z - a.z));\n                        if (want < c + sg * 0.5) break;\n                        c += sg;\n                    }\n                    if (k < 16) tgt = route[(best + k) % n];\n                }\n"
+];
 export function fwdA2ab(s) {
     const cur = fs.readFileSync(new URL('../../index.html', import.meta.url), 'utf8');
     if (!cur.includes('const monsterRamp = ')) return s;
     for (const [o, n] of A2AB_HUNKS) { if (s.split(o).length - 1 !== 1) throw new Error('A2AB lock: pre-section BASE lacks the expected unchanged hunk'); s = s.replace(o, () => n); }
+    if (cur.includes(C1_MARKER)) { if (s.split(C1_HUNK[0]).length - 1 !== 1) throw new Error('C1 lock: pre-section BASE lacks the expected unchanged line'); s = s.replace(C1_HUNK[0], () => C1_HUNK[1]); }
     return s;
 }
