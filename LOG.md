@@ -79,3 +79,4 @@
 2026-12-09: T-020A2-S0c accepted (D-183): READY_FOR_SCOPE_REVIEW, survivors V_B1_1.10-1.25; direction and S0d order not decided; no S1 scope.
 2026-12-09: Direction A (V_B1_1.10) chosen (D-184); T-020A2a scope proposal drafted, not frozen; nothing authorized.
 2026-12-09: S0d to be done first with Gemini (D-185); S0d method addendum drafted; awaiting Martin's authorization; nothing authorized.
+2026-12-09: T-020A2-S0d authorized (D-186), implementer Gemini, 300-line test-only envelope; nothing else authorized.

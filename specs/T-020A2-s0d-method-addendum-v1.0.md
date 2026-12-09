@@ -1,6 +1,6 @@
 # T-020A2-S0d Method Addendum v1.0 (Claude-review)
 
-Status: DRAFT for Martin's authorization (nothing runs until he authorizes it). Implementer Gemini (Martin, D-185). Test-only diagnosis of the MONSTER straight service-brake pitch-over (S0b Q5; S0c: bit-identical to BASE under every rear-grip variant, so independent of rear grip). Runtime allowance 0. Does not touch the T-020A2a rear-grip scope; S0d runs first, S1 is decided afterwards.
+Status: AUTHORIZED by Martin 2026-12-09 (D-186). Implementer Gemini (Martin, D-185). Test-only diagnosis of the MONSTER straight service-brake pitch-over (S0b Q5; S0c: bit-identical to BASE under every rear-grip variant, so independent of rear grip). Runtime allowance 0. Does not touch the T-020A2a rear-grip scope; S0d runs first, S1 is decided afterwards.
 BASE: origin/main, index.html sha256 d1a2f20abdd60f30f13187911d81e565f3a68d96860ace69b06d14b86a14a082, CACHE `vh-2026-12-02-02`.
 Envelope: 0 production + 300 test lines (profiles <=210, oracle <=90; 90% = 270 combined: STOP, finish the edit, report). Results gzip files each <900 KB, not counted. Read-only: index.html, sw.js, assets, docs, all merged S0/S0b/S0c files (copy helpers).
 
