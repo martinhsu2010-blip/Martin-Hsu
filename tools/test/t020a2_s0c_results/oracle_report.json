@@ -1,0 +1,1022 @@
+{
+ "r0": {
+  "anchors": 75,
+  "base_cls_eq": 399,
+  "base_dg_eq": 398,
+  "f1a_p1_dg_eq": 399,
+  "f1a_q4_dg_eq": 108,
+  "ok": true
+ },
+ "identity": {
+  "gasDiff": 0,
+  "b0b1NeutDiff": 0,
+  "q4GasDiff": 0,
+  "q4HbDiff": 0,
+  "q5B0StraightDiff": 0
+ },
+ "q2Mono": true,
+ "q4SymMax": 0,
+ "a2v11_baseNorm_w08_gt015": 68,
+ "noise": {
+  "q1_groups": 12857,
+  "q1_multi_digest": 7,
+  "q1_class_flips": [],
+  "q1_max_dw22": 0,
+  "q1_max_dkmh08": 0,
+  "q1_base_N": {
+   "w08": 0.00001,
+   "w22": 0.00001,
+   "maxW": 0.00001,
+   "meanW": 0.00001,
+   "maxLat": 0.001,
+   "kmh08": 0.001
+  },
+  "step_mismatch": 7,
+  "q2_q6_mm": {
+   "q2_slope": 0,
+   "q3_coast": 1,
+   "q4_corner": 0,
+   "q5_orient": 0,
+   "q6_trans": 1
+  },
+  "q2_slope_flips": 0,
+  "q2_slope_base_N": {
+   "disp_m": 0,
+   "speed_ms": 0
+  },
+  "q3_coast_flips": 0,
+  "q3_coast_base_N": {
+   "d_40": 0,
+   "kmh_40": 0
+  },
+  "q4_corner_flips": 0,
+  "q4_corner_base_N": {
+   "yaw_rate": 0,
+   "speed_loss_kmh": 0
+  },
+  "q5_orient_flips": 0,
+  "q5_orient_base_N": {
+   "up_min": 0,
+   "max_pitch": 0
+  },
+  "q6_trans_flips": 0,
+  "q6_trans_base_N": {
+   "peak_w": 0,
+   "rms_w": 0
+  }
+ },
+ "q1Trans": {
+  "P1|neutral|V_B0_1.05|RECOVERED->RECOVERED": 108,
+  "P1|neutral|V_B0_1.05|LOCKED->RECOVERED": 25,
+  "P1|neutral|V_B0_1.10|RECOVERED->RECOVERED": 108,
+  "P1|neutral|V_B0_1.10|LOCKED->RECOVERED": 25,
+  "P1|neutral|V_B0_1.15|RECOVERED->RECOVERED": 108,
+  "P1|neutral|V_B0_1.15|LOCKED->RECOVERED": 25,
+  "P1|neutral|V_B0_1.20|RECOVERED->RECOVERED": 108,
+  "P1|neutral|V_B0_1.20|LOCKED->RECOVERED": 25,
+  "P1|neutral|V_B0_1.25|RECOVERED->RECOVERED": 108,
+  "P1|neutral|V_B0_1.25|LOCKED->RECOVERED": 25,
+  "P1|neutral|V_B1_1.05|RECOVERED->RECOVERED": 108,
+  "P1|neutral|V_B1_1.05|LOCKED->RECOVERED": 25,
+  "P1|neutral|V_B1_1.10|RECOVERED->RECOVERED": 108,
+  "P1|neutral|V_B1_1.10|LOCKED->RECOVERED": 25,
+  "P1|neutral|V_B1_1.15|RECOVERED->RECOVERED": 108,
+  "P1|neutral|V_B1_1.15|LOCKED->RECOVERED": 25,
+  "P1|neutral|V_B1_1.20|RECOVERED->RECOVERED": 108,
+  "P1|neutral|V_B1_1.20|LOCKED->RECOVERED": 25,
+  "P1|neutral|V_B1_1.25|RECOVERED->RECOVERED": 108,
+  "P1|neutral|V_B1_1.25|LOCKED->RECOVERED": 25,
+  "P2|neutral|V_B0_1.05|RECOVERED->RECOVERED": 185,
+  "P2|brake|V_B0_1.05|RECOVERED->RECOVERED": 29,
+  "P2|brake|V_B0_1.05|MARGINAL->MARGINAL": 18,
+  "P2|brake|V_B0_1.05|LOCKED->LOCKED": 144,
+  "P2|neutral|V_B0_1.05|LOCKED->RECOVERED": 31,
+  "P2|brake|V_B0_1.05|LOCKED->RECOVERED_SPEED_MASKED": 20,
+  "P2|brake|V_B0_1.05|LOCKED->MARGINAL": 3,
+  "P2|brake|V_B0_1.05|RECOVERED->LOCKED": 1,
+  "P2|brake|V_B0_1.05|LOCKED->RECOVERED": 1,
+  "P2|neutral|V_B0_1.10|RECOVERED->RECOVERED": 185,
+  "P2|brake|V_B0_1.10|RECOVERED->RECOVERED": 29,
+  "P2|brake|V_B0_1.10|MARGINAL->MARGINAL": 18,
+  "P2|brake|V_B0_1.10|LOCKED->LOCKED": 144,
+  "P2|neutral|V_B0_1.10|LOCKED->RECOVERED": 31,
+  "P2|brake|V_B0_1.10|LOCKED->RECOVERED_SPEED_MASKED": 20,
+  "P2|brake|V_B0_1.10|LOCKED->MARGINAL": 3,
+  "P2|brake|V_B0_1.10|RECOVERED->LOCKED": 1,
+  "P2|brake|V_B0_1.10|LOCKED->RECOVERED": 1,
+  "P2|neutral|V_B0_1.15|RECOVERED->RECOVERED": 185,
+  "P2|brake|V_B0_1.15|RECOVERED->RECOVERED": 29,
+  "P2|brake|V_B0_1.15|MARGINAL->MARGINAL": 16,
+  "P2|brake|V_B0_1.15|LOCKED->LOCKED": 144,
+  "P2|neutral|V_B0_1.15|LOCKED->RECOVERED": 31,
+  "P2|brake|V_B0_1.15|LOCKED->RECOVERED_SPEED_MASKED": 20,
+  "P2|brake|V_B0_1.15|LOCKED->MARGINAL": 3,
+  "P2|brake|V_B0_1.15|MARGINAL->RECOVERED": 2,
+  "P2|brake|V_B0_1.15|RECOVERED->LOCKED": 1,
+  "P2|brake|V_B0_1.15|LOCKED->RECOVERED": 1,
+  "P2|neutral|V_B0_1.20|RECOVERED->RECOVERED": 185,
+  "P2|brake|V_B0_1.20|RECOVERED->RECOVERED": 29,
+  "P2|brake|V_B0_1.20|MARGINAL->MARGINAL": 16,
+  "P2|brake|V_B0_1.20|LOCKED->LOCKED": 144,
+  "P2|neutral|V_B0_1.20|LOCKED->RECOVERED": 31,
+  "P2|brake|V_B0_1.20|LOCKED->RECOVERED_SPEED_MASKED": 20,
+  "P2|brake|V_B0_1.20|LOCKED->MARGINAL": 3,
+  "P2|brake|V_B0_1.20|MARGINAL->RECOVERED": 2,
+  "P2|brake|V_B0_1.20|RECOVERED->LOCKED": 1,
+  "P2|brake|V_B0_1.20|LOCKED->RECOVERED": 1,
+  "P2|neutral|V_B0_1.25|RECOVERED->RECOVERED": 185,
+  "P2|gas|V_B0_1.25|RECOVERED->RECOVERED": 216,
+  "P2|brake|V_B0_1.25|RECOVERED->RECOVERED": 29,
+  "P2|brake|V_B0_1.25|MARGINAL->MARGINAL": 14,
+  "P2|brake|V_B0_1.25|LOCKED->LOCKED": 142,
+  "P2|neutral|V_B0_1.25|LOCKED->RECOVERED": 31,
+  "P2|brake|V_B0_1.25|LOCKED->RECOVERED_SPEED_MASKED": 20,
+  "P2|brake|V_B0_1.25|LOCKED->MARGINAL": 5,
+  "P2|brake|V_B0_1.25|MARGINAL->RECOVERED": 4,
+  "P2|brake|V_B0_1.25|RECOVERED->LOCKED": 1,
+  "P2|brake|V_B0_1.25|LOCKED->RECOVERED": 1,
+  "P2|neutral|V_B1_1.05|RECOVERED->RECOVERED": 185,
+  "P2|brake|V_B1_1.05|RECOVERED->LOCKED": 6,
+  "P2|brake|V_B1_1.05|MARGINAL->LOCKED": 18,
+  "P2|brake|V_B1_1.05|LOCKED->LOCKED": 152,
+  "P2|neutral|V_B1_1.05|LOCKED->RECOVERED": 31,
+  "P2|brake|V_B1_1.05|LOCKED->RECOVERED": 7,
+  "P2|brake|V_B1_1.05|RECOVERED->RECOVERED": 24,
+  "P2|brake|V_B1_1.05|LOCKED->RECOVERED_SPEED_MASKED": 5,
+  "P2|brake|V_B1_1.05|LOCKED->MARGINAL": 4,
+  "P2|neutral|V_B1_1.10|RECOVERED->RECOVERED": 185,
+  "P2|brake|V_B1_1.10|RECOVERED->LOCKED": 6,
+  "P2|brake|V_B1_1.10|MARGINAL->LOCKED": 18,
+  "P2|brake|V_B1_1.10|LOCKED->LOCKED": 123,
+  "P2|neutral|V_B1_1.10|LOCKED->RECOVERED": 31,
+  "P2|brake|V_B1_1.10|LOCKED->RECOVERED": 16,
+  "P2|brake|V_B1_1.10|RECOVERED->RECOVERED": 24,
+  "P2|brake|V_B1_1.10|LOCKED->MARGINAL": 29,
+  "P2|neutral|V_B1_1.15|RECOVERED->RECOVERED": 185,
+  "P2|brake|V_B1_1.15|RECOVERED->LOCKED": 9,
+  "P2|brake|V_B1_1.15|MARGINAL->LOCKED": 18,
+  "P2|brake|V_B1_1.15|LOCKED->RECOVERED": 71,
+  "P2|brake|V_B1_1.15|LOCKED->MARGINAL": 56,
+  "P2|brake|V_B1_1.15|LOCKED->LOCKED": 41,
+  "P2|neutral|V_B1_1.15|LOCKED->RECOVERED": 31,
+  "P2|brake|V_B1_1.15|RECOVERED->RECOVERED": 17,
+  "P2|brake|V_B1_1.15|RECOVERED->MARGINAL": 4,
+  "P2|neutral|V_B1_1.20|RECOVERED->RECOVERED": 185,
+  "P2|brake|V_B1_1.20|RECOVERED->LOCKED": 18,
+  "P2|brake|V_B1_1.20|MARGINAL->LOCKED": 16,
+  "P2|brake|V_B1_1.20|LOCKED->RECOVERED": 126,
+  "P2|brake|V_B1_1.20|LOCKED->LOCKED": 24,
+  "P2|neutral|V_B1_1.20|LOCKED->RECOVERED": 31,
+  "P2|brake|V_B1_1.20|RECOVERED->RECOVERED": 12,
+  "P2|brake|V_B1_1.20|LOCKED->RECOVERED_SPEED_MASKED": 4,
+  "P2|brake|V_B1_1.20|LOCKED->MARGINAL": 14,
+  "P2|brake|V_B1_1.20|MARGINAL->RECOVERED": 2,
+  "P2|neutral|V_B1_1.25|RECOVERED->RECOVERED": 185,
+  "P2|gas|V_B1_1.25|RECOVERED->RECOVERED": 216,
+  "P2|brake|V_B1_1.25|RECOVERED->LOCKED": 18,
+  "P2|brake|V_B1_1.25|MARGINAL->LOCKED": 14,
+  "P2|brake|V_B1_1.25|LOCKED->RECOVERED": 134,
+  "P2|brake|V_B1_1.25|LOCKED->LOCKED": 33,
+  "P2|neutral|V_B1_1.25|LOCKED->RECOVERED": 31,
+  "P2|brake|V_B1_1.25|RECOVERED->RECOVERED": 12,
+  "P2|brake|V_B1_1.25|MARGINAL->RECOVERED": 4,
+  "P2|brake|V_B1_1.25|LOCKED->RECOVERED_SPEED_MASKED": 1,
+  "P3a|neutral|V_B0_1.05|RECOVERED->RECOVERED": 163,
+  "P3a|brake|V_B0_1.05|RECOVERED->RECOVERED": 26,
+  "P3a|brake|V_B0_1.05|MARGINAL->MARGINAL": 16,
+  "P3a|brake|V_B0_1.05|LOCKED->LOCKED": 147,
+  "P3a|neutral|V_B0_1.05|LOCKED->RECOVERED": 46,
+  "P3a|brake|V_B0_1.05|LOCKED->RECOVERED": 8,
+  "P3a|neutral|V_B0_1.05|MARGINAL->RECOVERED": 7,
+  "P3a|brake|V_B0_1.05|LOCKED->RECOVERED_SPEED_MASKED": 9,
+  "P3a|brake|V_B0_1.05|RECOVERED->LOCKED": 6,
+  "P3a|brake|V_B0_1.05|RECOVERED->MARGINAL": 2,
+  "P3a|brake|V_B0_1.05|MARGINAL->LOCKED": 2,
+  "P3a|neutral|V_B0_1.10|RECOVERED->RECOVERED": 163,
+  "P3a|brake|V_B0_1.10|RECOVERED->RECOVERED": 32,
+  "P3a|brake|V_B0_1.10|MARGINAL->MARGINAL": 16,
+  "P3a|brake|V_B0_1.10|LOCKED->LOCKED": 143,
+  "P3a|neutral|V_B0_1.10|LOCKED->RECOVERED": 46,
+  "P3a|brake|V_B0_1.10|LOCKED->RECOVERED": 4,
+  "P3a|neutral|V_B0_1.10|MARGINAL->RECOVERED": 7,
+  "P3a|brake|V_B0_1.10|LOCKED->RECOVERED_SPEED_MASKED": 16,
+  "P3a|brake|V_B0_1.10|LOCKED->MARGINAL": 1,
+  "P3a|brake|V_B0_1.10|RECOVERED->MARGINAL": 2,
+  "P3a|brake|V_B0_1.10|MARGINAL->LOCKED": 2,
+  "P3a|neutral|V_B0_1.15|RECOVERED->RECOVERED": 163,
+  "P3a|brake|V_B0_1.15|RECOVERED->RECOVERED": 32,
+  "P3a|brake|V_B0_1.15|MARGINAL->MARGINAL": 14,
+  "P3a|brake|V_B0_1.15|LOCKED->LOCKED": 143,
+  "P3a|neutral|V_B0_1.15|LOCKED->RECOVERED": 46,
+  "P3a|brake|V_B0_1.15|LOCKED->RECOVERED": 4,
+  "P3a|neutral|V_B0_1.15|MARGINAL->RECOVERED": 7,
+  "P3a|brake|V_B0_1.15|LOCKED->RECOVERED_SPEED_MASKED": 14,
+  "P3a|brake|V_B0_1.15|LOCKED->MARGINAL": 3,
+  "P3a|brake|V_B0_1.15|MARGINAL->RECOVERED": 2,
+  "P3a|brake|V_B0_1.15|RECOVERED->MARGINAL": 2,
+  "P3a|brake|V_B0_1.15|MARGINAL->LOCKED": 2,
+  "P3a|neutral|V_B0_1.20|RECOVERED->RECOVERED": 163,
+  "P3a|brake|V_B0_1.20|RECOVERED->RECOVERED": 32,
+  "P3a|brake|V_B0_1.20|MARGINAL->MARGINAL": 14,
+  "P3a|brake|V_B0_1.20|LOCKED->LOCKED": 143,
+  "P3a|neutral|V_B0_1.20|LOCKED->RECOVERED": 46,
+  "P3a|brake|V_B0_1.20|LOCKED->RECOVERED": 4,
+  "P3a|neutral|V_B0_1.20|MARGINAL->RECOVERED": 7,
+  "P3a|brake|V_B0_1.20|LOCKED->RECOVERED_SPEED_MASKED": 14,
+  "P3a|brake|V_B0_1.20|LOCKED->MARGINAL": 3,
+  "P3a|brake|V_B0_1.20|MARGINAL->RECOVERED": 2,
+  "P3a|brake|V_B0_1.20|RECOVERED->MARGINAL": 2,
+  "P3a|brake|V_B0_1.20|MARGINAL->LOCKED": 2,
+  "P3a|neutral|V_B0_1.25|RECOVERED->RECOVERED": 163,
+  "P3a|gas|V_B0_1.25|RECOVERED->RECOVERED": 216,
+  "P3a|brake|V_B0_1.25|RECOVERED->RECOVERED": 34,
+  "P3a|brake|V_B0_1.25|MARGINAL->MARGINAL": 16,
+  "P3a|brake|V_B0_1.25|LOCKED->LOCKED": 143,
+  "P3a|neutral|V_B0_1.25|LOCKED->RECOVERED": 46,
+  "P3a|brake|V_B0_1.25|LOCKED->RECOVERED": 4,
+  "P3a|neutral|V_B0_1.25|MARGINAL->RECOVERED": 7,
+  "P3a|brake|V_B0_1.25|LOCKED->RECOVERED_SPEED_MASKED": 14,
+  "P3a|brake|V_B0_1.25|LOCKED->MARGINAL": 3,
+  "P3a|brake|V_B0_1.25|MARGINAL->RECOVERED": 2,
+  "P3a|neutral|V_B1_1.05|RECOVERED->RECOVERED": 163,
+  "P3a|brake|V_B1_1.05|RECOVERED->LOCKED": 14,
+  "P3a|brake|V_B1_1.05|MARGINAL->LOCKED": 18,
+  "P3a|brake|V_B1_1.05|LOCKED->LOCKED": 145,
+  "P3a|neutral|V_B1_1.05|LOCKED->RECOVERED": 46,
+  "P3a|brake|V_B1_1.05|LOCKED->RECOVERED": 16,
+  "P3a|brake|V_B1_1.05|RECOVERED->RECOVERED": 20,
+  "P3a|neutral|V_B1_1.05|MARGINAL->RECOVERED": 7,
+  "P3a|brake|V_B1_1.05|LOCKED->MARGINAL": 3,
+  "P3a|neutral|V_B1_1.10|RECOVERED->RECOVERED": 163,
+  "P3a|brake|V_B1_1.10|RECOVERED->LOCKED": 14,
+  "P3a|brake|V_B1_1.10|MARGINAL->LOCKED": 18,
+  "P3a|brake|V_B1_1.10|LOCKED->LOCKED": 114,
+  "P3a|neutral|V_B1_1.10|LOCKED->RECOVERED": 46,
+  "P3a|brake|V_B1_1.10|LOCKED->RECOVERED": 21,
+  "P3a|brake|V_B1_1.10|RECOVERED->RECOVERED": 20,
+  "P3a|neutral|V_B1_1.10|MARGINAL->RECOVERED": 7,
+  "P3a|brake|V_B1_1.10|LOCKED->MARGINAL": 29,
+  "P3a|neutral|V_B1_1.15|RECOVERED->RECOVERED": 163,
+  "P3a|brake|V_B1_1.15|RECOVERED->LOCKED": 14,
+  "P3a|brake|V_B1_1.15|MARGINAL->LOCKED": 18,
+  "P3a|brake|V_B1_1.15|LOCKED->RECOVERED": 76,
+  "P3a|brake|V_B1_1.15|LOCKED->MARGINAL": 51,
+  "P3a|neutral|V_B1_1.15|LOCKED->RECOVERED": 46,
+  "P3a|brake|V_B1_1.15|LOCKED->LOCKED": 37,
+  "P3a|brake|V_B1_1.15|RECOVERED->RECOVERED": 14,
+  "P3a|neutral|V_B1_1.15|MARGINAL->RECOVERED": 7,
+  "P3a|brake|V_B1_1.15|RECOVERED->MARGINAL": 6,
+  "P3a|neutral|V_B1_1.20|RECOVERED->RECOVERED": 163,
+  "P3a|brake|V_B1_1.20|RECOVERED->LOCKED": 20,
+  "P3a|brake|V_B1_1.20|MARGINAL->LOCKED": 16,
+  "P3a|brake|V_B1_1.20|LOCKED->RECOVERED": 130,
+  "P3a|neutral|V_B1_1.20|LOCKED->RECOVERED": 46,
+  "P3a|brake|V_B1_1.20|LOCKED->LOCKED": 22,
+  "P3a|brake|V_B1_1.20|RECOVERED->RECOVERED": 8,
+  "P3a|neutral|V_B1_1.20|MARGINAL->RECOVERED": 7,
+  "P3a|brake|V_B1_1.20|LOCKED->RECOVERED_SPEED_MASKED": 4,
+  "P3a|brake|V_B1_1.20|RECOVERED->MARGINAL": 6,
+  "P3a|brake|V_B1_1.20|LOCKED->MARGINAL": 8,
+  "P3a|brake|V_B1_1.20|MARGINAL->RECOVERED": 2,
+  "P3a|neutral|V_B1_1.25|RECOVERED->RECOVERED": 163,
+  "P3a|gas|V_B1_1.25|RECOVERED->RECOVERED": 216,
+  "P3a|brake|V_B1_1.25|RECOVERED->LOCKED": 26,
+  "P3a|brake|V_B1_1.25|MARGINAL->LOCKED": 16,
+  "P3a|brake|V_B1_1.25|LOCKED->RECOVERED": 138,
+  "P3a|neutral|V_B1_1.25|LOCKED->RECOVERED": 46,
+  "P3a|brake|V_B1_1.25|LOCKED->LOCKED": 25,
+  "P3a|brake|V_B1_1.25|RECOVERED->RECOVERED": 8,
+  "P3a|neutral|V_B1_1.25|MARGINAL->RECOVERED": 7,
+  "P3a|brake|V_B1_1.25|MARGINAL->RECOVERED": 2,
+  "P3a|brake|V_B1_1.25|LOCKED->RECOVERED_SPEED_MASKED": 1,
+  "P3b|neutral|V_B0_1.05|LOCKED->RECOVERED": 44,
+  "P3b|neutral|V_B0_1.05|RECOVERED->RECOVERED": 10,
+  "P3b|neutral|V_B0_1.10|LOCKED->RECOVERED": 44,
+  "P3b|neutral|V_B0_1.10|RECOVERED->RECOVERED": 10,
+  "P3b|neutral|V_B0_1.15|LOCKED->RECOVERED": 44,
+  "P3b|neutral|V_B0_1.15|RECOVERED->RECOVERED": 10,
+  "P3b|neutral|V_B0_1.20|LOCKED->RECOVERED": 44,
+  "P3b|neutral|V_B0_1.20|RECOVERED->RECOVERED": 10,
+  "P3b|neutral|V_B0_1.25|LOCKED->RECOVERED": 44,
+  "P3b|neutral|V_B0_1.25|RECOVERED->RECOVERED": 10,
+  "P3b|neutral|V_B1_1.05|LOCKED->RECOVERED": 44,
+  "P3b|neutral|V_B1_1.05|RECOVERED->RECOVERED": 10,
+  "P3b|neutral|V_B1_1.10|LOCKED->RECOVERED": 44,
+  "P3b|neutral|V_B1_1.10|RECOVERED->RECOVERED": 10,
+  "P3b|neutral|V_B1_1.15|LOCKED->RECOVERED": 44,
+  "P3b|neutral|V_B1_1.15|RECOVERED->RECOVERED": 10,
+  "P3b|neutral|V_B1_1.20|LOCKED->RECOVERED": 44,
+  "P3b|neutral|V_B1_1.20|RECOVERED->RECOVERED": 10,
+  "P3b|neutral|V_B1_1.25|LOCKED->RECOVERED": 44,
+  "P3b|neutral|V_B1_1.25|RECOVERED->RECOVERED": 10
+ },
+ "r4_exit": [
+  {
+   "part": "R4",
+   "mode": "neutral",
+   "V": "V_BASE",
+   "before_front_rl_rr": [
+    3.1,
+    3.1,
+    3.1
+   ],
+   "f1": [
+    3.1,
+    3.1
+   ],
+   "f3": [
+    3.1,
+    3.1
+   ],
+   "f60": [
+    3.1,
+    3.1
+   ]
+  },
+  {
+   "part": "R4",
+   "mode": "neutral",
+   "V": "V_B0_1.25",
+   "before_front_rl_rr": [
+    3.1,
+    3.875,
+    3.875
+   ],
+   "f1": [
+    3.875,
+    3.875
+   ],
+   "f3": [
+    3.875,
+    3.875
+   ],
+   "f60": [
+    3.875,
+    3.875
+   ]
+  },
+  {
+   "part": "R4",
+   "mode": "handbrake",
+   "V": "V_BASE",
+   "before_front_rl_rr": [
+    3.1,
+    0.85,
+    0.85
+   ],
+   "f1": [
+    0.85,
+    0.85
+   ],
+   "f3": [
+    0.85,
+    0.85
+   ],
+   "f60": [
+    0.85,
+    0.85
+   ]
+  },
+  {
+   "part": "R4",
+   "mode": "handbrake",
+   "V": "V_B0_1.25",
+   "before_front_rl_rr": [
+    3.1,
+    0.85,
+    0.85
+   ],
+   "f1": [
+    0.85,
+    0.85
+   ],
+   "f3": [
+    0.85,
+    0.85
+   ],
+   "f60": [
+    0.85,
+    0.85
+   ]
+  }
+ ],
+ "varSummary": {
+  "V_B0_1.05": {
+   "y1_rec153": 153,
+   "y1_rec111": 111,
+   "rem153_cnt": 0,
+   "rem153": [],
+   "newLM": 0,
+   "neutMasked": 0,
+   "brkMasked": 261,
+   "maxLossPct": 0,
+   "y2_w08_L": 143,
+   "y2_w08_M": 7,
+   "y2_red50_L": 146,
+   "y2_red50_M": 7,
+   "br_prot20": 19,
+   "br_new_prespun": 32,
+   "br_cured_LR": 9,
+   "br_cured_tot": 9,
+   "br_res": 404,
+   "br_res_reach": {
+    "DIGITAL": 322,
+    "JOYSTICK_CARRYOVER": 0,
+    "SYNTHETIC": 82
+   },
+   "q4_neut_w_pct": 0.087,
+   "q4_neut_r_pct": 0.242,
+   "q4_neut_loss_pct": 0.14,
+   "q4_inv_rad": 108,
+   "q2_min_hold": 5,
+   "q3_d40_pct": 0,
+   "q5_new_flip": 0,
+   "q5_new_pitch_straight": 0,
+   "q5_new_pitch_brk": 16,
+   "q5_stop_pct": 0,
+   "q6_new_flip": 0,
+   "q6_low_up": 0,
+   "q6Seq": {
+    "a": {
+     "d_peak": 0,
+     "d_rms": 0
+    },
+    "b": {
+     "d_peak": 0.00761,
+     "d_rms": 0.00197
+    },
+    "c": {
+     "d_peak": 0,
+     "d_rms": 0
+    },
+    "d": {
+     "d_peak": 0,
+     "d_rms": 0
+    },
+    "e": {
+     "d_peak": 0,
+     "d_rms": 0
+    }
+   },
+   "pass": false
+  },
+  "V_B0_1.10": {
+   "y1_rec153": 153,
+   "y1_rec111": 111,
+   "rem153_cnt": 0,
+   "rem153": [],
+   "newLM": 0,
+   "neutMasked": 0,
+   "brkMasked": 324,
+   "maxLossPct": 0,
+   "y2_w08_L": 146,
+   "y2_w08_M": 7,
+   "y2_red50_L": 146,
+   "y2_red50_M": 7,
+   "br_prot20": 19,
+   "br_new_prespun": 35,
+   "br_cured_LR": 5,
+   "br_cured_tot": 5,
+   "br_res": 408,
+   "br_res_reach": {
+    "DIGITAL": 322,
+    "JOYSTICK_CARRYOVER": 0,
+    "SYNTHETIC": 86
+   },
+   "q4_neut_w_pct": 0.172,
+   "q4_neut_r_pct": 0.364,
+   "q4_neut_loss_pct": 0.277,
+   "q4_inv_rad": 108,
+   "q2_min_hold": 5,
+   "q3_d40_pct": 0,
+   "q5_new_flip": 0,
+   "q5_new_pitch_straight": 0,
+   "q5_new_pitch_brk": 16,
+   "q5_stop_pct": 0,
+   "q6_new_flip": 0,
+   "q6_low_up": 0,
+   "q6Seq": {
+    "a": {
+     "d_peak": 0,
+     "d_rms": 0
+    },
+    "b": {
+     "d_peak": 0.00852,
+     "d_rms": 0.00205
+    },
+    "c": {
+     "d_peak": 0,
+     "d_rms": 0
+    },
+    "d": {
+     "d_peak": 0,
+     "d_rms": 0
+    },
+    "e": {
+     "d_peak": 0,
+     "d_rms": 0
+    }
+   },
+   "pass": false
+  },
+  "V_B0_1.15": {
+   "y1_rec153": 153,
+   "y1_rec111": 111,
+   "rem153_cnt": 0,
+   "rem153": [],
+   "newLM": 0,
+   "neutMasked": 0,
+   "brkMasked": 306,
+   "maxLossPct": 0,
+   "y2_w08_L": 146,
+   "y2_w08_M": 7,
+   "y2_red50_L": 146,
+   "y2_red50_M": 7,
+   "br_prot20": 19,
+   "br_new_prespun": 35,
+   "br_cured_LR": 5,
+   "br_cured_tot": 5,
+   "br_res": 408,
+   "br_res_reach": {
+    "DIGITAL": 322,
+    "JOYSTICK_CARRYOVER": 0,
+    "SYNTHETIC": 86
+   },
+   "q4_neut_w_pct": 0.255,
+   "q4_neut_r_pct": 0.485,
+   "q4_neut_loss_pct": 0.413,
+   "q4_inv_rad": 108,
+   "q2_min_hold": 5,
+   "q3_d40_pct": 0,
+   "q5_new_flip": 0,
+   "q5_new_pitch_straight": 0,
+   "q5_new_pitch_brk": 16,
+   "q5_stop_pct": 0,
+   "q6_new_flip": 0,
+   "q6_low_up": 0,
+   "q6Seq": {
+    "a": {
+     "d_peak": 0,
+     "d_rms": 0
+    },
+    "b": {
+     "d_peak": 0.00973,
+     "d_rms": 0.00215
+    },
+    "c": {
+     "d_peak": 0,
+     "d_rms": 0
+    },
+    "d": {
+     "d_peak": 0,
+     "d_rms": 0
+    },
+    "e": {
+     "d_peak": 0,
+     "d_rms": 0
+    }
+   },
+   "pass": false
+  },
+  "V_B0_1.20": {
+   "y1_rec153": 153,
+   "y1_rec111": 111,
+   "rem153_cnt": 0,
+   "rem153": [],
+   "newLM": 0,
+   "neutMasked": 0,
+   "brkMasked": 306,
+   "maxLossPct": 0,
+   "y2_w08_L": 146,
+   "y2_w08_M": 7,
+   "y2_red50_L": 146,
+   "y2_red50_M": 7,
+   "br_prot20": 19,
+   "br_new_prespun": 35,
+   "br_cured_LR": 5,
+   "br_cured_tot": 5,
+   "br_res": 408,
+   "br_res_reach": {
+    "DIGITAL": 322,
+    "JOYSTICK_CARRYOVER": 0,
+    "SYNTHETIC": 86
+   },
+   "q4_neut_w_pct": 0.334,
+   "q4_neut_r_pct": 0.669,
+   "q4_neut_loss_pct": 0.545,
+   "q4_inv_rad": 108,
+   "q2_min_hold": 5,
+   "q3_d40_pct": 0,
+   "q5_new_flip": 0,
+   "q5_new_pitch_straight": 0,
+   "q5_new_pitch_brk": 16,
+   "q5_stop_pct": 0,
+   "q6_new_flip": 0,
+   "q6_low_up": 0,
+   "q6Seq": {
+    "a": {
+     "d_peak": 0,
+     "d_rms": 0
+    },
+    "b": {
+     "d_peak": 0.01094,
+     "d_rms": 0.00225
+    },
+    "c": {
+     "d_peak": 0,
+     "d_rms": 0
+    },
+    "d": {
+     "d_peak": 0,
+     "d_rms": 0
+    },
+    "e": {
+     "d_peak": 0,
+     "d_rms": 0
+    }
+   },
+   "pass": false
+  },
+  "V_B0_1.25": {
+   "y1_rec153": 153,
+   "y1_rec111": 111,
+   "rem153_cnt": 0,
+   "rem153": [],
+   "newLM": 0,
+   "neutMasked": 0,
+   "brkMasked": 306,
+   "maxLossPct": 0,
+   "y2_w08_L": 146,
+   "y2_w08_M": 7,
+   "y2_red50_L": 146,
+   "y2_red50_M": 7,
+   "br_prot20": 19,
+   "br_new_prespun": 35,
+   "br_cured_LR": 5,
+   "br_cured_tot": 5,
+   "br_res": 408,
+   "br_res_reach": {
+    "DIGITAL": 322,
+    "JOYSTICK_CARRYOVER": 0,
+    "SYNTHETIC": 86
+   },
+   "q4_neut_w_pct": 0.41,
+   "q4_neut_r_pct": 0.847,
+   "q4_neut_loss_pct": 0.674,
+   "q4_inv_rad": 108,
+   "q2_min_hold": 5,
+   "q3_d40_pct": 0,
+   "q5_new_flip": 0,
+   "q5_new_pitch_straight": 0,
+   "q5_new_pitch_brk": 16,
+   "q5_stop_pct": 0,
+   "q6_new_flip": 0,
+   "q6_low_up": 0,
+   "q6Seq": {
+    "a": {
+     "d_peak": 0,
+     "d_rms": 0
+    },
+    "b": {
+     "d_peak": 0.01215,
+     "d_rms": 0.00236
+    },
+    "c": {
+     "d_peak": 0,
+     "d_rms": 0
+    },
+    "d": {
+     "d_peak": 0,
+     "d_rms": 0
+    },
+    "e": {
+     "d_peak": 0,
+     "d_rms": 0
+    }
+   },
+   "pass": false
+  },
+  "V_B1_1.05": {
+   "y1_rec153": 153,
+   "y1_rec111": 111,
+   "rem153_cnt": 0,
+   "rem153": [],
+   "newLM": 0,
+   "neutMasked": 0,
+   "brkMasked": 45,
+   "maxLossPct": 0,
+   "y2_w08_L": 143,
+   "y2_w08_M": 7,
+   "y2_red50_L": 146,
+   "y2_red50_M": 7,
+   "br_prot20": 20,
+   "br_new_prespun": 3,
+   "br_cured_LR": 23,
+   "br_cured_tot": 23,
+   "br_res": 389,
+   "br_res_reach": {
+    "DIGITAL": 320,
+    "JOYSTICK_CARRYOVER": 0,
+    "SYNTHETIC": 69
+   },
+   "q4_neut_w_pct": 0.087,
+   "q4_neut_r_pct": 0.242,
+   "q4_neut_loss_pct": 0.14,
+   "q4_inv_rad": 108,
+   "q2_min_hold": 5,
+   "q3_d40_pct": 0,
+   "q5_new_flip": 0,
+   "q5_new_pitch_straight": 0,
+   "q5_new_pitch_brk": 22,
+   "q5_stop_pct": 0,
+   "q6_new_flip": 0,
+   "q6_low_up": 0,
+   "q6Seq": {
+    "a": {
+     "d_peak": 0,
+     "d_rms": 0
+    },
+    "b": {
+     "d_peak": 0.00761,
+     "d_rms": 0.00197
+    },
+    "c": {
+     "d_peak": 0,
+     "d_rms": 0
+    },
+    "d": {
+     "d_peak": 0,
+     "d_rms": 0
+    },
+    "e": {
+     "d_peak": 0,
+     "d_rms": 0
+    }
+   },
+   "pass": false
+  },
+  "V_B1_1.10": {
+   "y1_rec153": 153,
+   "y1_rec111": 111,
+   "rem153_cnt": 0,
+   "rem153": [],
+   "newLM": 0,
+   "neutMasked": 0,
+   "brkMasked": 0,
+   "maxLossPct": 0,
+   "y2_w08_L": 146,
+   "y2_w08_M": 7,
+   "y2_red50_L": 146,
+   "y2_red50_M": 7,
+   "br_prot20": 20,
+   "br_new_prespun": 0,
+   "br_cured_LR": 37,
+   "br_cured_tot": 57,
+   "br_res": 355,
+   "br_res_reach": {
+    "DIGITAL": 294,
+    "JOYSTICK_CARRYOVER": 0,
+    "SYNTHETIC": 61
+   },
+   "q4_neut_w_pct": 0.172,
+   "q4_neut_r_pct": 0.364,
+   "q4_neut_loss_pct": 0.277,
+   "q4_inv_rad": 108,
+   "q2_min_hold": 5,
+   "q3_d40_pct": 0,
+   "q5_new_flip": 0,
+   "q5_new_pitch_straight": 0,
+   "q5_new_pitch_brk": 26,
+   "q5_stop_pct": 0,
+   "q6_new_flip": 0,
+   "q6_low_up": 0,
+   "q6Seq": {
+    "a": {
+     "d_peak": 0,
+     "d_rms": 0
+    },
+    "b": {
+     "d_peak": 0.00852,
+     "d_rms": 0.00205
+    },
+    "c": {
+     "d_peak": 0,
+     "d_rms": 0
+    },
+    "d": {
+     "d_peak": 0,
+     "d_rms": 0
+    },
+    "e": {
+     "d_peak": 0,
+     "d_rms": 0
+    }
+   },
+   "pass": true
+  },
+  "V_B1_1.15": {
+   "y1_rec153": 153,
+   "y1_rec111": 111,
+   "rem153_cnt": 0,
+   "rem153": [],
+   "newLM": 0,
+   "neutMasked": 0,
+   "brkMasked": 0,
+   "maxLossPct": 0,
+   "y2_w08_L": 146,
+   "y2_w08_M": 7,
+   "y2_red50_L": 146,
+   "y2_red50_M": 7,
+   "br_prot20": 20,
+   "br_new_prespun": 0,
+   "br_cured_LR": 147,
+   "br_cured_tot": 147,
+   "br_res": 265,
+   "br_res_reach": {
+    "DIGITAL": 219,
+    "JOYSTICK_CARRYOVER": 0,
+    "SYNTHETIC": 46
+   },
+   "q4_neut_w_pct": 0.255,
+   "q4_neut_r_pct": 0.485,
+   "q4_neut_loss_pct": 0.413,
+   "q4_inv_rad": 108,
+   "q2_min_hold": 5,
+   "q3_d40_pct": 0,
+   "q5_new_flip": 0,
+   "q5_new_pitch_straight": 0,
+   "q5_new_pitch_brk": 34,
+   "q5_stop_pct": 0,
+   "q6_new_flip": 0,
+   "q6_low_up": 0,
+   "q6Seq": {
+    "a": {
+     "d_peak": 0,
+     "d_rms": 0
+    },
+    "b": {
+     "d_peak": 0.00973,
+     "d_rms": 0.00215
+    },
+    "c": {
+     "d_peak": 0,
+     "d_rms": 0
+    },
+    "d": {
+     "d_peak": 0,
+     "d_rms": 0
+    },
+    "e": {
+     "d_peak": 0,
+     "d_rms": 0
+    }
+   },
+   "pass": true
+  },
+  "V_B1_1.20": {
+   "y1_rec153": 153,
+   "y1_rec111": 111,
+   "rem153_cnt": 0,
+   "rem153": [],
+   "newLM": 0,
+   "neutMasked": 0,
+   "brkMasked": 72,
+   "maxLossPct": 0,
+   "y2_w08_L": 146,
+   "y2_w08_M": 7,
+   "y2_red50_L": 146,
+   "y2_red50_M": 7,
+   "br_prot20": 20,
+   "br_new_prespun": 0,
+   "br_cured_LR": 264,
+   "br_cured_tot": 268,
+   "br_res": 144,
+   "br_res_reach": {
+    "DIGITAL": 110,
+    "JOYSTICK_CARRYOVER": 0,
+    "SYNTHETIC": 34
+   },
+   "q4_neut_w_pct": 0.334,
+   "q4_neut_r_pct": 0.669,
+   "q4_neut_loss_pct": 0.545,
+   "q4_inv_rad": 108,
+   "q2_min_hold": 5,
+   "q3_d40_pct": 0,
+   "q5_new_flip": 0,
+   "q5_new_pitch_straight": 0,
+   "q5_new_pitch_brk": 34,
+   "q5_stop_pct": 0,
+   "q6_new_flip": 0,
+   "q6_low_up": 0,
+   "q6Seq": {
+    "a": {
+     "d_peak": 0,
+     "d_rms": 0
+    },
+    "b": {
+     "d_peak": 0.01094,
+     "d_rms": 0.00225
+    },
+    "c": {
+     "d_peak": 0,
+     "d_rms": 0
+    },
+    "d": {
+     "d_peak": 0,
+     "d_rms": 0
+    },
+    "e": {
+     "d_peak": 0,
+     "d_rms": 0
+    }
+   },
+   "pass": true
+  },
+  "V_B1_1.25": {
+   "y1_rec153": 153,
+   "y1_rec111": 111,
+   "rem153_cnt": 0,
+   "rem153": [],
+   "newLM": 0,
+   "neutMasked": 0,
+   "brkMasked": 18,
+   "maxLossPct": 0,
+   "y2_w08_L": 146,
+   "y2_w08_M": 7,
+   "y2_red50_L": 146,
+   "y2_red50_M": 7,
+   "br_prot20": 20,
+   "br_new_prespun": 0,
+   "br_cured_LR": 274,
+   "br_cured_tot": 280,
+   "br_res": 132,
+   "br_res_reach": {
+    "DIGITAL": 108,
+    "JOYSTICK_CARRYOVER": 0,
+    "SYNTHETIC": 24
+   },
+   "q4_neut_w_pct": 0.41,
+   "q4_neut_r_pct": 0.847,
+   "q4_neut_loss_pct": 0.674,
+   "q4_inv_rad": 108,
+   "q2_min_hold": 5,
+   "q3_d40_pct": 0,
+   "q5_new_flip": 0,
+   "q5_new_pitch_straight": 0,
+   "q5_new_pitch_brk": 34,
+   "q5_stop_pct": 0,
+   "q6_new_flip": 0,
+   "q6_low_up": 0,
+   "q6Seq": {
+    "a": {
+     "d_peak": 0,
+     "d_rms": 0
+    },
+    "b": {
+     "d_peak": 0.01215,
+     "d_rms": 0.00236
+    },
+    "c": {
+     "d_peak": 0,
+     "d_rms": 0
+    },
+    "d": {
+     "d_peak": 0,
+     "d_rms": 0
+    },
+    "e": {
+     "d_peak": 0,
+     "d_rms": 0
+    }
+   },
+   "pass": true
+  }
+ },
+ "neg": {
+  "truncated_trace": true,
+  "wrong_time_origin": true,
+  "sign_error": true,
+  "unit_error_kmh": true,
+  "dropped_adverse_row": true,
+  "speed_masked_recovery": true,
+  "mismatched_substeps_marked_ok": true,
+  "slope_sign_swapped": true,
+  "uphill_downhill_swapped": true,
+  "variant_label_swapped": true,
+  "boost_on_gas_row": true,
+  "boost_on_handbrake_frame": true,
+  "b1_acting_on_reverse": true,
+  "near_zero_radius_denom": true,
+  "mirrored_sign_q4": true,
+  "truncated_q6_trace": true
+ },
+ "pos": {
+  "MONSTER_digL_top_BASE_LOCKED": true,
+  "MONSTER_digL_top_F1a_RECOVERED": true,
+  "MONSTER_digL_top_B0_125_RECOVERED": true,
+  "BASE_prespun_brake_labelled": true,
+  "protected20_exact": true,
+  "reachability_25_anchors": true
+ },
+ "fails": []
+}

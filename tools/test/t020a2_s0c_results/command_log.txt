@@ -1,0 +1,90 @@
+# T-020A2-S0c command log (Gemini Stage 3, 2026-12-09), branch gemini/T-020A2-S0c from origin/main 968f38e07313be0ba76dcb5d2f5036d0fc9d4d72
+$ sha256sum index.html ; grep -n "const CACHE" sw.js
+d1a2f20abdd60f30f13187911d81e565f3a68d96860ace69b06d14b86a14a082  index.html
+3:const CACHE = 'vh-2026-12-02-02';
+# node v22.23.5; three fresh processes run sequentially (never in parallel; each run uninterrupted in a detached tmux session to avoid the 600 s tool timeout)
+$ node tools/test/t020a2_s0c_profiles.mjs tools/test/t020a2_s0c_results/proc1 --traces
+START 2026-12-09T00:05:53Z
+R0 {"anchors":75,"base_cls_eq":399,"base_dg_eq":398,"f1a_p1_dg_eq":399,"f1a_q4_dg_eq":108,"ok":true}
+q1_p1 rows 4389 t=71.623s
+q1_p2 rows 16200 t=223.094s
+q1_p3a rows 16200 t=856.605s
+q1_p3b rows 1782 t=900.527s
+q2_slope rows 1980 t=936.564s
+q3_coast rows 792 t=982.555s
+q4_corner rows 3564 t=1006.107s
+q5_orient rows 2178 t=1023.461s
+q6_trans rows 1485 t=1046.358s
+r4_exit rows 4 t=1047.344s
+FILES 18 RUNTIME_S 1047.345
+RESULT: DONE (R0 reproduced; Q1-Q6 + R4 written)
+END 2026-12-09T00:23:21Z
+exit 0
+$ node tools/test/t020a2_s0c_profiles.mjs tools/test/t020a2_s0c_results/proc2
+START 2026-12-09T00:23:33Z
+R0 {"anchors":75,"base_cls_eq":399,"base_dg_eq":398,"f1a_p1_dg_eq":399,"f1a_q4_dg_eq":108,"ok":true}
+q1_p1 rows 4389 t=69.748s
+q1_p2 rows 16200 t=213.181s
+q1_p3a rows 16200 t=834.887s
+q1_p3b rows 1782 t=879.04s
+q2_slope rows 1980 t=914.889s
+q3_coast rows 792 t=960.11s
+q4_corner rows 3564 t=983.802s
+q5_orient rows 2178 t=999.355s
+q6_trans rows 1485 t=1020.668s
+r4_exit rows 4 t=1021.618s
+FILES 11 RUNTIME_S 1021.618
+RESULT: DONE (R0 reproduced; Q1-Q6 + R4 written)
+END 2026-12-09T00:40:35Z
+exit 0
+$ node tools/test/t020a2_s0c_profiles.mjs tools/test/t020a2_s0c_results/proc3
+START 2026-12-09T00:40:42Z
+R0 {"anchors":75,"base_cls_eq":399,"base_dg_eq":398,"f1a_p1_dg_eq":399,"f1a_q4_dg_eq":108,"ok":true}
+q1_p1 rows 4389 t=69.131s
+q1_p2 rows 16200 t=215.96s
+q1_p3a rows 16200 t=849.621s
+q1_p3b rows 1782 t=897.368s
+q2_slope rows 1980 t=936.447s
+q3_coast rows 792 t=985.765s
+q4_corner rows 3564 t=1011.055s
+q5_orient rows 2178 t=1027.616s
+q6_trans rows 1485 t=1050.693s
+r4_exit rows 4 t=1051.676s
+FILES 11 RUNTIME_S 1051.676
+RESULT: DONE (R0 reproduced; Q1-Q6 + R4 written)
+END 2026-12-09T00:58:15Z
+exit 0
+$ node tools/test/t020a2_s0c_check.mjs tools/test/t020a2_s0c_results tools/test/t020a2_s0c_results/oracle_report.json
+NEG_CTRL 16/16 POS_CTRL 6/6
+NOISE {"q1_groups":12857,"q1_multi_digest":7,"q1_class_flips":0,"q1_max_dw22":0,"q1_max_dkmh08":0,"q1_base_N":{"w08":0.00001,"w22":0.00001,"maxW":0.00001,"meanW":0.00001,"maxLat":0.001,"kmh08":0.001},"step_mismatch":7,"q2_q6_mm":{"q2_slope":0,"q3_coast":1,"q4_corner":0,"q5_orient":0,"q6_trans":1},"q2_slope_flips":0,"q2_slope_base_N":{"disp_m":0,"speed_ms":0},"q3_coast_flips":0,"q3_coast_base_N":{"d_40":0,"kmh_40":0},"q4_corner_flips":0,"q4_corner_base_N":{"yaw_rate":0,"speed_loss_kmh":0},"q5_orient_flips":0,"q5_orient_base_N":{"up_min":0,"max_pitch":0},"q6_trans_flips":0,"q6_trans_base_N":{"peak_w":0,"rms_w":0}}
+V_B0_1.05 rec153=153/153 rec111=111/111 newLM=0 neutMsk=0 brkMsk=261 prot20=19 br_cured=9 q4w=0.087% pass=false
+V_B0_1.10 rec153=153/153 rec111=111/111 newLM=0 neutMsk=0 brkMsk=324 prot20=19 br_cured=5 q4w=0.172% pass=false
+V_B0_1.15 rec153=153/153 rec111=111/111 newLM=0 neutMsk=0 brkMsk=306 prot20=19 br_cured=5 q4w=0.255% pass=false
+V_B0_1.20 rec153=153/153 rec111=111/111 newLM=0 neutMsk=0 brkMsk=306 prot20=19 br_cured=5 q4w=0.334% pass=false
+V_B0_1.25 rec153=153/153 rec111=111/111 newLM=0 neutMsk=0 brkMsk=306 prot20=19 br_cured=5 q4w=0.41% pass=false
+V_B1_1.05 rec153=153/153 rec111=111/111 newLM=0 neutMsk=0 brkMsk=45 prot20=20 br_cured=23 q4w=0.087% pass=false
+V_B1_1.10 rec153=153/153 rec111=111/111 newLM=0 neutMsk=0 brkMsk=0 prot20=20 br_cured=57 q4w=0.172% pass=true
+V_B1_1.15 rec153=153/153 rec111=111/111 newLM=0 neutMsk=0 brkMsk=0 prot20=20 br_cured=147 q4w=0.255% pass=true
+V_B1_1.20 rec153=153/153 rec111=111/111 newLM=0 neutMsk=0 brkMsk=72 prot20=20 br_cured=268 q4w=0.334% pass=true
+V_B1_1.25 rec153=153/153 rec111=111/111 newLM=0 neutMsk=0 brkMsk=18 prot20=20 br_cured=280 q4w=0.41% pass=true
+RESULT: PASS
+exit 0
+# oracle-only fixes before final PASS (0 changes to raw result data or t020a2_s0c_profiles.mjs):
+#   - q4err sign check scoped to forward valid domain (rv === true); handbrake runs rebound slightly backward (u < 0)
+#   - varSummary speed-masked split into neutral/gas (neutMasked) vs brake-on-release (brkMasked)
+#   - negative controls: q4err/q6err return counts (compared > 0), slope_sign_swapped / mirrored_sign_q4 use non-HOLD / radius_valid rows
+# AGENTS.md regression checks (after git fetch --unshallow origin):
+$ python3 tools/test/syntax_check.py       -> RESULT: PASS
+$ python3 tools/test/i18n_check.py         -> RESULT: PASS
+$ node tools/test/i18n_check.mjs           -> RESULT: PASS (332 bilingual keys; no visible CJK outside the table)
+$ node tools/test/hud_check.mjs            -> RESULT: PASS (Node structural/event checks; browser layout and device testing still required)
+$ node tools/test/camera_check.mjs 968f38e07313be0ba76dcb5d2f5036d0fc9d4d72 -> RESULT: PASS (Node camera regression checks; not browser/device testing)
+$ node tools/test/traffic_check.mjs        -> RESULT: PASS (headless source/components; full-city browser, offline and device checks remain separate)
+$ node tools/test/collision_check.mjs      -> RESULT: PASS (headless geometry/physics components, not full-game browser or device testing)
+$ node tools/test/suburb_check.mjs         -> RESULT: PASS (headless placements/geometry; draw-call structural upper bound, not a WebGL measurement)
+$ node tools/test/urban_check.mjs          -> RESULT: PASS (headless components; structural draw count; no device FPS claim)
+$ wc -l tools/test/t020a2_s0c_profiles.mjs tools/test/t020a2_s0c_check.mjs
+  295 tools/test/t020a2_s0c_profiles.mjs
+  134 tools/test/t020a2_s0c_check.mjs
+  429 total
+$ find tools/test/t020a2_s0c_results -type f -size +900k   -> (empty; largest gzip file 534 KB)
