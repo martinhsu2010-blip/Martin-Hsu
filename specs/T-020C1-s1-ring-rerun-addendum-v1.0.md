@@ -1,0 +1,17 @@
+# T-020C1 S1 Ring-only Rerun Addendum v1.0 (Claude-review, 2026-12-09)
+
+Applies to `specs/T-020C1-S1-spec-v1.1.md` under `specs/T-020C1-S1-g0-review-v1.1.md` (S1r-C1..C11). Wins over the spec where they differ. Scratch and test copies only; repository edits 0; no PR, branch, release, CACHE or docs by the implementer. Requires Martin's separate "授權"; this addendum authorizes nothing by itself.
+
+## Inputs
+Execution BASE = main at authorization (re-pinned; `index.html` sha256 8efb83af35b47b07e2f5d5e8c33822a57b0e969531f07db3ae89e92bcf551660 must still hold). Martin supplies `T-020C1_S0_evidence.zip` (144 files) and `T-020C1_S1_preflight_scratch.zip` (248 files plus summary.json); both manifests re-verified. Tools are the archived scratch scripts with provenance; every change is listed and counted under S1r-C7.
+
+## Stages (stop and report after any failed stage)
+- **R-A oracle and tag proof:** add the heading-aware signed footprint clearance to the oracle (R5 and R6, both sides, from the same ring geometry); show that on the archived BASE R5:0 trace it goes below zero at the known contact onset (about t=11.4 s) and stays above +0.10 m on the archived general-CF trace, before reading any ring-gated result; rerun the 15 controls plus the new ones (wrong tag/accidental non-ring gate, tight branch mutation, routeIdx overwritten with target, 15-sample window mutation, guard/tie/seam, altered hook mask, hidden contact/stall/recovery). Static proof that the tagged set is exactly {R5, R6}. Freeze a manifest hash (fixture keys, windows, caps, masks, M and clearance definitions).
+- **R-B ring-gated counterfactual copy:** test copy of BASE with only the ring-gated lookahead (non-throwing guard with BASE fallback); byte-diff audit; restoration check (restored copy byte-identical to BASE and reproduces the R5:0 failure); exhaustive same-state parity per S1r-C6.
+- **R-C harness matrix:** BASE (re-run in the same session) and CF: 8 ring corners at dt 1/60 x two fresh processes; R5:0 and R6:723 at dt 1/30 and 0.05; fallback model R5:0/R6:723 at 1/60 seeds 1-3; the 7 PASS + 2 hook-tail rows at three dt x two processes (expect bit-identical to BASE); all S1r-C3 gates evaluated by the independent oracle on raw traces.
+- **R-D browser:** real Chromium via `window.__VH`, ring-gated CF on R5:0 and R6:723 with the production collision world, same placement method as the preflight; BASE browser traces from the preflight are the hash-verified reference (rerun BASE only if the browser build differs). No natural-rAF replay claim.
+- **R-E cost and draw control:** batched same-state controller cost per S1r-C8 (node), and one real draw-call equality control per preset if the A2 method is valid in the environment; device FPS is not measured.
+- **R-F report:** per-row table (BASE vs CF), gate verdicts, raw traces with manifest hashes, command log, untested list, line ledger against S1r-C7; recommendation: one frozen hunk (exact lines, guard, marker) or FAIL / INCONCLUSIVE / SCOPE_NEEDS_DESIGN / ACCEPT_EXISTING. No production value is frozen by the rerun.
+
+## Caps and STOP
+Cumulative test lines <= 500 (STOP 450) including the 381 spent; per-file caps per S1r-C7; any cap checkpoint stops for a written review. STOP: input/hash drift, missing package, oracle fails to reproduce BASE onset, control failure, any non-ring same-state mismatch, any ring gate failure, protected-row mismatch, a change needed outside the ordinary ring lookahead, request to edit the repository or release.
