@@ -1,5 +1,6 @@
 // WE-03C4 (T-018C4) dynamic LOD controller checks: C4-G01..G36 (G13 removed, D-095), WS05/WS06/WS07/WS11 at Node level, NC01-NC26 (NC25 removed).
 // Real three.js r160 objects (no WebGL); accepted B/C1/C2a/C2b sections, the C3 section and the C4 section run together; injected clock and delays.
+import { fwdA2ab } from './t020a2ab_lock.mjs';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { html, root, THREE } from './traffic_harness.mjs';
@@ -97,7 +98,7 @@ function probe(E, s0) {
 
 // ---------- static / normal / parser ----------
 function outsideCheck(h = html) {
-    const before = execFileSync('git', ['show', BASE + ':index.html'], { cwd: root, encoding: 'utf8', maxBuffer: 4e6 });
+    const before = fwdA2ab(execFileSync('git', ['show', BASE + ':index.html'], { cwd: root, encoding: 'utf8', maxBuffer: 4e6 }));
     const strip = (t, name) => { const re = new RegExp('^[^\\n]*' + name + ' BEGIN[^\\n]*\\n[\\s\\S]*?^[^\\n]*' + name + ' END[^\\n]*\\n', 'gm'); assert.ok((t.match(re) || []).length <= 1, 'C4_G35 ' + name + ' at most once'); return t.replace(re, ''); };
     assert.equal(strip(strip(strip(strip(strip(h, 'WE03E2-DESTINATION-READINESS'), 'WE03E1-PREDICTIVE-SCHEDULER'), 'WE03D-COLLISION-LIFECYCLE'), 'WE03C4-LOD-CONTROLLER'), 'WE03C3-VISUAL-LIFECYCLE'), // later registered section D (Claude, D-098)
          strip(before, 'WE03C3-VISUAL-LIFECYCLE'), 'C4_G35_OUTSIDE only the C3 and C4 sections may differ from BASE');

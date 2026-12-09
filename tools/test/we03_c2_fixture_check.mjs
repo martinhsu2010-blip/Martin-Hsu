@@ -1,4 +1,5 @@
 // WE-03C2a (T-018C2a) deterministic fixture & loader checks: C2-G01..G17, G21..G26, 100 cycles, NC01-NC18 & NC21-NC28.
+import { fwdA2ab } from './t020a2ab_lock.mjs';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { html, root, section } from './collision_harness.mjs';
@@ -83,7 +84,7 @@ function checkStaticAndNormal(c2Src = block) {
     assert.equal(html.split(BEGIN).length - 1, 1, 'WE03C2 BEGIN must appear once');
     assert.equal(html.split(END).length - 1, 1, 'WE03C2 END must appear once');
     assert.equal(html.indexOf(BEGIN), html.indexOf(C1_END) + C1_END.length + 1, 'WE03C2 must follow WE03C1 END');
-    const before = execFileSync('git', ['show', BASE + ':index.html'], { cwd: root, encoding: 'utf8', maxBuffer: 4e6 });
+    const before = fwdA2ab(execFileSync('git', ['show', BASE + ':index.html'], { cwd: root, encoding: 'utf8', maxBuffer: 4e6 }));
     const AUTHORIZED = ['WE03C2B-REPLAY', 'WE03C3-VISUAL-LIFECYCLE', 'WE03C4-LOD-CONTROLLER', 'WE03D-COLLISION-LIFECYCLE', 'WE03E1-PREDICTIVE-SCHEDULER', 'WE03E2-DESTINATION-READINESS'];
     const strip = (t, name) => {
         const re = new RegExp('^[^\\n]*' + name + ' BEGIN[^\\n]*\\n[\\s\\S]*?^[^\\n]*' + name + ' END[^\\n]*\\n', 'gm');

@@ -1,5 +1,6 @@
 // WE-03C3 (T-018C3) visual lifecycle checks: C3-G01..G28, WS05 (>=100 stale completions), WS11/G20 (100 load/unload cycles), NC01-NC27.
 // Real three.js r160 objects (no WebGL); accepted B/C1/C2a/C2b sections run unchanged next to the C3 section; injected clock and completion delays.
+import { fwdA2ab } from './t020a2ab_lock.mjs';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { html, root, THREE } from './traffic_harness.mjs';
@@ -91,7 +92,7 @@ function outsideCheck(h = html) {
     assert.equal(h.split(BEGIN).length - 1, 1, 'C3_NC24_OUTSIDE BEGIN once');
     assert.equal(h.split(END).length - 1, 1, 'C3_NC24_OUTSIDE END once');
     assert.equal(h.indexOf(BEGIN), h.indexOf(C2B_END) + C2B_END.length + 1, 'C3_NC24_OUTSIDE section directly after C2b END');
-    const before = execFileSync('git', ['show', BASE + ':index.html'], { cwd: root, encoding: 'utf8', maxBuffer: 4e6 }), AUTHORIZED = ['WE03C4-LOD-CONTROLLER', 'WE03D-COLLISION-LIFECYCLE', 'WE03E1-PREDICTIVE-SCHEDULER', 'WE03E2-DESTINATION-READINESS']; // later registered section (Claude, D-095)
+    const before = fwdA2ab(execFileSync('git', ['show', BASE + ':index.html'], { cwd: root, encoding: 'utf8', maxBuffer: 4e6 })), AUTHORIZED = ['WE03C4-LOD-CONTROLLER', 'WE03D-COLLISION-LIFECYCLE', 'WE03E1-PREDICTIVE-SCHEDULER', 'WE03E2-DESTINATION-READINESS']; // later registered section (Claude, D-095)
     const strip = (t, name) => { const re = new RegExp('^[^\\n]*' + name + ' BEGIN[^\\n]*\\n[\\s\\S]*?^[^\\n]*' + name + ' END[^\\n]*\\n', 'gm'); assert.ok((t.match(re) || []).length <= 1, name + ' at most once'); return t.replace(re, ''); };
     const outsideWith = (t, auth) => auth.reduce(strip, strip(t, 'WE03C3-VISUAL-LIFECYCLE'));
     assert.equal(outsideWith(h, AUTHORIZED), before, 'C3_NC24_OUTSIDE only WE03C3-VISUAL-LIFECYCLE may differ from BASE');

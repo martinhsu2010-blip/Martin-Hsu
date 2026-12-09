@@ -1,6 +1,7 @@
 // WE-03E2 (T-018E2) destination readiness checks: E2-G01..G40, WS15 (40 cases: 20 FT + 20 RS), WS16 (20 timeout cases), NC01..NC30 + V1..V7.
 // Runs accepted B/C1/C2a/C2b/C4, bounded C3/D/E1, and E2 sections with real Three.js r160 objects and real cannon-es 0.20 (libs/).
 // Independent canonical oracle reads specs/we03/fixture_plan.json directly (never E2's required lists). Node timings are not device FPS.
+import { fwdA2ab } from './t020a2ab_lock.mjs';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
@@ -10,7 +11,7 @@ const BASE = '0304b69997dd3f070e6d1992374b06b8e1d0c8eb', AUDIT_SHA = '12ee42e';
 const sec = (src, name) => { const b = src.indexOf(`        // === ${name} BEGIN ===`), e = src.indexOf(`        // === ${name} END ===`, b); assert.ok(b >= 0 && e > b, `${name} present`); return src.slice(b, e + `        // === ${name} END ===`.length); };
 const [bB, c1B, c2B, c2bB, c4B] = ['WE03B-CHUNK-REGISTRY', 'WE03C1-ASSET-REGISTRY', 'WE03C2-FIXTURE', 'WE03C2B-REPLAY', 'WE03C4-LOD-CONTROLLER'].map((n) => sec(html, n));
 const C3 = sec(html, 'WE03C3-VISUAL-LIFECYCLE'), DB = sec(html, 'WE03D-COLLISION-LIFECYCLE'), E1 = sec(html, 'WE03E1-PREDICTIVE-SCHEDULER'), E2 = sec(html, 'WE03E2-DESTINATION-READINESS');
-const BASE_HTML = execFileSync('git', ['show', BASE + ':index.html'], { cwd: root, encoding: 'utf8', maxBuffer: 4e6 });
+const BASE_HTML = fwdA2ab(execFileSync('git', ['show', BASE + ':index.html'], { cwd: root, encoding: 'utf8', maxBuffer: 4e6 }));
 const AUDIT_HTML = execFileSync('git', ['show', AUDIT_SHA + ':index.html'], { cwd: root, encoding: 'utf8', maxBuffer: 4e6 });
 const PLAN = JSON.parse(fs.readFileSync(new URL('specs/we03/fixture_plan.json', root), 'utf8'));
 const PLAN_BY_ID = new Map(PLAN.objects.map((o) => [o.id, o]));
