@@ -77,3 +77,5 @@
 2026-12-09: S0d accepted (D-187). Next: Martin chooses path (a MONSTER brake boundary / b S1 first / c both, ChatGPT G0), S1 implementer, exit-restore approval; device baselines before any release; nothing authorized.
 2026-12-09: D-188 path C, Gemini, exit-restore approved. Next: ChatGPT design confirmation of the combined scope, Claude-review G0, Martin authorization; device baselines before release; nothing authorized.
 2026-12-09: D-189. Next: Martin gives ChatGPT the direction brief; ChatGPT writes Spec v1.2; Claude-review G0; Martin authorization; device baselines before release; nothing authorized.
+2026-12-09: Spec v1.2 G0 (D-190). Next: Martin decides envelope (C1), delivery (C6), baseline timing (C7); ChatGPT confirms C2-C4; then registration and Martin authorization; nothing authorized.
+2026-12-09: D-191. Next: ChatGPT confirms C2-C4; Martin approves reviewed spec and says 授權; Martin captures device baselines (S26 Ultra PHONE_MED, Tab S11 TABLET_MED, ?fps=1); nothing authorized.

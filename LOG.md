@@ -83,3 +83,5 @@
 2026-12-09: T-020A2-S0d accepted (D-187): READY_FOR_SCOPE_REVIEW; path not decided; nothing authorized.
 2026-12-09: Path C chosen (D-188); combined T-020A2a+b scope drafted for ChatGPT G0; nothing authorized.
 2026-12-09: D-189: ChatGPT writes the T-020A2a+b spec (v1.2) from Claude-review's brief; my scope file is an evidence digest; nothing authorized.
+2026-12-09: T-020A2 Spec v1.2 G0 done (D-190): APPROVE WITH CONDITIONS A2v12-C1..C8; nothing authorized.
+2026-12-09: D-191: Spec v1.2 envelope about 750 test lines, release-based candidate delivery, baselines before release; C2-C4 and authorization pending.
