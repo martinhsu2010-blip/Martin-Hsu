@@ -2,6 +2,7 @@
 // Real cannon-es 0.20 (libs/) isolated worlds with SAPBroadphase and instrumented step/addBody/removeBody; the accepted B/C1/C2a/C2b/C3/C4
 // sections and the D section run together. Probes: box 2 x 1.5 x 4.5 m, 1,500 kg, group 64 / mask 64, 1/60 s, up to 3 substeps.
 // Camera or replay poses are never used as collision evidence. Node timings are not device FPS.
+import { fwdA2ab } from './t020a2ab_lock.mjs';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { html, root, THREE, CANNON } from './traffic_harness.mjs';
@@ -102,7 +103,7 @@ function staticCheck(d = dBlock) {
 staticCheck();
 
 function outsideCheck(h = html) { // D-G41: nothing outside the D section changes; D directly after C4 END; A2..C4 frozen
-    const before = execFileSync('git', ['show', BASE + ':index.html'], { cwd: root, encoding: 'utf8', maxBuffer: 4e6 });
+    const before = fwdA2ab(execFileSync('git', ['show', BASE + ':index.html'], { cwd: root, encoding: 'utf8', maxBuffer: 4e6 }));
     const strip = (t, name) => { const re = new RegExp('^[^\\n]*' + name + ' BEGIN[^\\n]*\\n[\\s\\S]*?^[^\\n]*' + name + ' END[^\\n]*\\n', 'gm'); assert.ok((t.match(re) || []).length <= 1, 'D_G41 ' + name + ' at most once'); return t.replace(re, ''); };
     assert.equal(strip(strip(strip(strip(h, 'WE03E2-DESTINATION-READINESS'), 'WE03E1-PREDICTIVE-SCHEDULER'), 'WE03D-COLLISION-LIFECYCLE'), 'WE03C3-VISUAL-LIFECYCLE'), strip(before, 'WE03C3-VISUAL-LIFECYCLE'), 'D_G41_OUTSIDE only the D section may differ from BASE'); // later: E1 section and bounded C3 edits (Claude, D-102)
     const c4End = '        // === WE03C4-LOD-CONTROLLER END ===\n';

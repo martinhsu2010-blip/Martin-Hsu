@@ -1,4 +1,5 @@
 // WE-03C2b (T-018C2b) deterministic replay & observation checks: C2B-G01..G24, 1/60s oracle, FPS 15/30/60/120+irregular, 100 cycles, NC01-NC23.
+import { fwdA2ab } from './t020a2ab_lock.mjs';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { html, root, section } from './collision_harness.mjs';
@@ -71,7 +72,7 @@ function checkStaticAndNormal(c2bSrc = block) {
     assert.equal(html.split(BEGIN).length - 1, 1, 'WE03C2B BEGIN once');
     assert.equal(html.split(END).length - 1, 1, 'WE03C2B END once');
     assert.equal(html.indexOf(BEGIN), html.indexOf(C2A_END) + C2A_END.length + 1, 'WE03C2B must follow WE03C2 END');
-    const before = execFileSync('git', ['show', BASE + ':index.html'], { cwd: root, encoding: 'utf8', maxBuffer: 4e6 }), AUTHORIZED = ['WE03C3-VISUAL-LIFECYCLE', 'WE03C4-LOD-CONTROLLER', 'WE03D-COLLISION-LIFECYCLE', 'WE03E1-PREDICTIVE-SCHEDULER', 'WE03E2-DESTINATION-READINESS'];
+    const before = fwdA2ab(execFileSync('git', ['show', BASE + ':index.html'], { cwd: root, encoding: 'utf8', maxBuffer: 4e6 })), AUTHORIZED = ['WE03C3-VISUAL-LIFECYCLE', 'WE03C4-LOD-CONTROLLER', 'WE03D-COLLISION-LIFECYCLE', 'WE03E1-PREDICTIVE-SCHEDULER', 'WE03E2-DESTINATION-READINESS'];
     const strip = (t, name) => { const re = new RegExp('^[^\\n]*' + name + ' BEGIN[^\\n]*\\n[\\s\\S]*?^[^\\n]*' + name + ' END[^\\n]*\\n', 'gm'); assert.ok((t.match(re) || []).length <= 1, name + ' at most once'); return t.replace(re, ''); };
     const outsideWith = (h, auth) => auth.reduce(strip, strip(h, 'WE03C2B-REPLAY'));
     assert.equal(outsideWith(html, AUTHORIZED), before, 'Only WE03C2B-REPLAY may differ from BASE');

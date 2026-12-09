@@ -84,3 +84,4 @@
 2026-12-09: T-020A2ab authorized (D-194). Next: Martin hands the brief to Gemini; Claude-review independent re-run; Martin captures device baselines; release only after PASS and acceptance.
 2026-12-09: D-195 baseline method: three fixed parked spots, 60 s wait, readout with draw calls; Martin captures BASE on both devices before release.
 2026-12-09: T-020A2ab re-authorized under Spec v1.4 (D-198). Next: Martin hands the brief to Gemini; Claude-review independent re-run; Martin captures device baselines; release only after PASS and acceptance.
+2026-12-09: T-020A2ab PR #289 code PASS (D-199). Next: Martin merges the lock PR, CI re-run on #289, Martin merges #289; device baselines (S26 Ultra, Tab S11, D-195) accepted; Claude CACHE bump release; Martin tests both devices.

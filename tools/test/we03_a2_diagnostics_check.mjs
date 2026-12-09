@@ -1,4 +1,5 @@
 // Deterministic rendered-callback fixture. Only the clocks, game systems and GPU are simulated.
+import { fwdA2ab } from './t020a2ab_lock.mjs';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
 import {execFileSync} from 'node:child_process';
@@ -6,7 +7,7 @@ import {performance} from 'node:perf_hooks';
 import {html,root,section} from './collision_harness.mjs';
 
 const BASE='a08531a4e72887c02b6f3977a13428d77930aedc';
-const before=execFileSync('git',['show',BASE+':index.html'],{cwd:root,encoding:'utf8',maxBuffer:4e6});
+const before=fwdA2ab(execFileSync('git',['show',BASE+':index.html'],{cwd:root,encoding:'utf8',maxBuffer:4e6}));
 const begin='        // === WE03A2-DIAG BEGIN ===', end='        // === WE03A2-DIAG END ===';
 const block=section(html,begin,end);
 const core=s=>section(s,'        function createFpsReadout()', '        let lastFrameAt');

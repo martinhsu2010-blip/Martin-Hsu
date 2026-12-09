@@ -3,6 +3,7 @@
 // three.js r160 objects (no WebGL) and real cannon-es 0.20 (libs/). E1 drives the real C3 and D controllers; the trace is deterministic
 // (seeded LCG, injected wall clock, 1/60 s steps). The WS14 oracle is computed from canonical fixture data and the probe trace, never from
 // E1's lists. Node timings are not device FPS.
+import { fwdA2ab } from './t020a2ab_lock.mjs';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { html, root, THREE, CANNON } from './traffic_harness.mjs';
@@ -11,7 +12,7 @@ const BASE = 'ab224eb0fbacbe0cbbfee3b215512424b33b1a4a';
 const sec = (src, name) => { const b = src.indexOf(`        // === ${name} BEGIN ===`), e = src.indexOf(`        // === ${name} END ===`, b); assert.ok(b >= 0 && e > b, `${name} present`); return src.slice(b, e + `        // === ${name} END ===`.length); };
 const [bB, c1B, c2B, c2bB, c4B] = ['WE03B-CHUNK-REGISTRY', 'WE03C1-ASSET-REGISTRY', 'WE03C2-FIXTURE', 'WE03C2B-REPLAY', 'WE03C4-LOD-CONTROLLER'].map((n) => sec(html, n));
 const C3 = sec(html, 'WE03C3-VISUAL-LIFECYCLE'), DB = sec(html, 'WE03D-COLLISION-LIFECYCLE'), E1 = sec(html, 'WE03E1-PREDICTIVE-SCHEDULER');
-const BASE_HTML = execFileSync('git', ['show', BASE + ':index.html'], { cwd: root, encoding: 'utf8', maxBuffer: 4e6 });
+const BASE_HTML = fwdA2ab(execFileSync('git', ['show', BASE + ':index.html'], { cwd: root, encoding: 'utf8', maxBuffer: 4e6 }));
 const PRESETS = ['PHONE_LOW', 'PHONE_MED', 'TABLET_MED', 'DESKTOP_HIGH'], UNSUPPORTED = ['TABLET_LOW', 'TABLET_HIGH', 'IGPU_LOW', 'IGPU_MED', 'IGPU_HIGH', 'DESKTOP_MED', 'DESKTOP_ULTRA'];
 const D12 = { PHONE_LOW: 250, PHONE_MED: 300, TABLET_MED: 350, DESKTOP_HIGH: 500 }; // independent copy of the approved C4 rows (C-E10)
 const HE = { R01: [15, 7.2, 14], R02: [22, 9.2, 19], R05: [9.3, 4.7, 9], R08: [10.5, 8.5, 10] };

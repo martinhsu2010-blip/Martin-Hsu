@@ -1,4 +1,5 @@
 // WE-03C1 (T-018C1) deterministic Asset Registry checks: WS08-WS11, C1-G01..G17, NC01-NC21.
+import { fwdA2ab } from './t020a2ab_lock.mjs';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { html, root, section } from './collision_harness.mjs';
@@ -95,7 +96,7 @@ function checkStaticIsolation() {
     assert.equal(html.split(BEGIN).length - 1, 1, 'WE03C1 BEGIN must appear once');
     assert.equal(html.split(END).length - 1, 1, 'WE03C1 END must appear once');
     assert.equal(html.indexOf(BEGIN), html.indexOf(B_END) + B_END.length + 1, 'WE03C1 must follow WE03B END');
-    const before = execFileSync('git', ['show', BASE + ':index.html'], { cwd: root, encoding: 'utf8', maxBuffer: 4e6 });
+    const before = fwdA2ab(execFileSync('git', ['show', BASE + ':index.html'], { cwd: root, encoding: 'utf8', maxBuffer: 4e6 }));
     const AUTHORIZED = ['WE03C2-FIXTURE', 'WE03C2B-REPLAY', 'WE03C3-VISUAL-LIFECYCLE', 'WE03C4-LOD-CONTROLLER', 'WE03D-COLLISION-LIFECYCLE', 'WE03E1-PREDICTIVE-SCHEDULER', 'WE03E2-DESTINATION-READINESS']; // later registered sections (Claude, D-082)
     const strip = (t, name) => {
         const re = new RegExp('^[^\\n]*' + name + ' BEGIN[^\\n]*\\n[\\s\\S]*?^[^\\n]*' + name + ' END[^\\n]*\\n', 'gm');

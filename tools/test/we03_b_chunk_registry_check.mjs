@@ -1,4 +1,5 @@
 // WE-03B (T-018B) deterministic Chunk Registry checks: WS01-05, WS25, 57-parcel fixture, NC01-NC15.
+import { fwdA2ab } from './t020a2ab_lock.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { execFileSync } from 'node:child_process';
@@ -49,7 +50,7 @@ const districtParcels = JSON.parse(districtRawBefore).parcels;
 function checkStaticIsolation() {
     assert.equal(html.split(BEGIN).length - 1, 1, 'WE03B BEGIN marker must appear once');
     assert.equal(html.split(END).length - 1, 1, 'WE03B END marker must appear once');
-    const before = execFileSync('git', ['show', BASE + ':index.html'], { cwd: root, encoding: 'utf8', maxBuffer: 4e6 });
+    const before = fwdA2ab(execFileSync('git', ['show', BASE + ':index.html'], { cwd: root, encoding: 'utf8', maxBuffer: 4e6 }));
     // Sections added by LATER registered tasks (Claude extends this list at registration; D-076/D-078). BASE pin stays pre-B.
     const AUTHORIZED = ['WE03C1-ASSET-REGISTRY', 'WE03C2-FIXTURE', 'WE03C2B-REPLAY', 'WE03C3-VISUAL-LIFECYCLE', 'WE03C4-LOD-CONTROLLER', 'WE03D-COLLISION-LIFECYCLE', 'WE03E1-PREDICTIVE-SCHEDULER', 'WE03E2-DESTINATION-READINESS'];
     const strip = (t, name) => {
