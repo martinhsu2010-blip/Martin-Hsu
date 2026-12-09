@@ -88,3 +88,4 @@
 2026-12-09: Spec v1.3 G0 confirmed with conditions A2v13-C1..C4 and execution manifest (D-192); nothing authorized.
 2026-12-09: Spec v1.3 registered (D-193), delivery Y; awaiting Martin's 授權; nothing authorized.
 2026-12-09: T-020A2 combined task authorized (D-194), implementer Gemini; nothing else authorized.
+2026-12-09: Device baseline method amended to three fixed parked spots (D-195).
