@@ -82,3 +82,4 @@
 2026-12-09: Spec v1.3 G0 (D-192). Next: Martin approves spec + manifest, confirms delivery option Y/X, says 授權; device baselines captured by Martin; nothing authorized.
 2026-12-09: Spec v1.3 registered (D-193). Next: Martin says 授權, Claude-review writes the Gemini brief; Martin captures device baselines; nothing authorized yet.
 2026-12-09: T-020A2ab authorized (D-194). Next: Martin hands the brief to Gemini; Claude-review independent re-run; Martin captures device baselines; release only after PASS and acceptance.
+2026-12-09: D-195 baseline method: three fixed parked spots, 60 s wait, readout with draw calls; Martin captures BASE on both devices before release.
