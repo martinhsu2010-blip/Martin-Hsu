@@ -101,3 +101,4 @@
 2026-12-09: T-020B2 closed ACCEPT_EXISTING (D-207); #296/#297 merged; nothing authorized.
 2026-12-09: T-020C1 Spec v1.0 G0 reviewed (D-208): approve with conditions; nothing authorized.
 2026-12-09: Martin approved T-020C1 S0 plan (D-209); not authorized.
+2026-12-09: T-020C1 S0 authorized (D-210); handoff to Claude-impl issued.
