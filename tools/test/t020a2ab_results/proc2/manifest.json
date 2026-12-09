@@ -1,0 +1,51 @@
+{
+ "meta": {
+  "task": "T-020A2ab",
+  "mode": "HEAD",
+  "index_sha256": "8efb83af35b47b07e2f5d5e8c33822a57b0e969531f07db3ae89e92bcf551660",
+  "cache": "vh-2026-12-02-02",
+  "node": "v22.23.5",
+  "headless": true,
+  "seeds": [
+   1,
+   2,
+   3
+  ],
+  "traces": false,
+  "class": {
+   "recW": 0.05,
+   "recLat": 2,
+   "lockW": 0.15
+  },
+  "started": "2026-12-09T05:06:49.267Z",
+  "runtime_s": 113.768
+ },
+ "files": [
+  "q1_p1.json.gz",
+  "q1_p2.json.gz",
+  "q1_p3a.json.gz",
+  "q1_p3b.json.gz",
+  "q2_slope.json.gz",
+  "q3_coast.json.gz",
+  "q4_corner.json.gz",
+  "q5_orient.json.gz",
+  "q6_trans.json.gz",
+  "s0d_driven.json.gz",
+  "cmd_trace.json.gz",
+  "neg_scale075.json.gz"
+ ],
+ "log": [
+  "q1_p1 rows 399 t=7.001s",
+  "q1_p2 rows 1944 t=22.425s",
+  "q1_p3a rows 1944 t=93.411s",
+  "q1_p3b rows 162 t=94.63s",
+  "q2_slope rows 180 t=108.149s",
+  "q3_coast rows 72 t=108.15s",
+  "q4_corner rows 324 t=108.153s",
+  "q5_orient rows 198 t=108.156s",
+  "q6_trans rows 135 t=108.158s",
+  "s0d_driven rows 216 t=113.644s",
+  "cmd_trace rows 27 t=113.755s",
+  "neg_scale075 rows 1 t=113.768s"
+ ]
+}

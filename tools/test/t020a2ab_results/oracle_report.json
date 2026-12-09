@@ -1,0 +1,201 @@
+{
+ "par": {
+  "q1_p1": {
+   "nmEq": 291,
+   "nmClean": 291,
+   "nmAccMm": 0,
+   "monStatEq": 108,
+   "monMov": 0
+  },
+  "q1_p2": {
+   "nmEq": 1620,
+   "nmClean": 1620,
+   "nmAccMm": 0,
+   "monStatEq": 216,
+   "monMov": 108
+  },
+  "q1_p3a": {
+   "nmEq": 1618,
+   "nmClean": 1618,
+   "nmAccMm": 2,
+   "monStatEq": 216,
+   "monMov": 108
+  },
+  "q1_p3b": {
+   "nmEq": 108,
+   "nmClean": 108,
+   "nmAccMm": 0,
+   "monStatEq": 54,
+   "monMov": 0
+  },
+  "q2_slope": {
+   "nmEq": 150,
+   "nmClean": 150,
+   "nmAccMm": 0,
+   "monStatEq": 30,
+   "monMov": 0
+  },
+  "q3_coast": {
+   "nmEq": 60,
+   "nmClean": 60,
+   "nmAccMm": 0,
+   "monStatEq": 12,
+   "monMov": 0
+  },
+  "q4_corner": {
+   "nmEq": 270,
+   "nmClean": 270,
+   "nmAccMm": 0,
+   "monStatEq": 54,
+   "monMov": 0
+  },
+  "q5_orient": {
+   "nmEq": 165,
+   "nmClean": 165,
+   "nmAccMm": 0,
+   "monStatEq": 0,
+   "monMov": 33
+  },
+  "q6_trans": {
+   "nmEq": 90,
+   "nmClean": 90,
+   "nmAccMm": 0,
+   "monStatEq": 36,
+   "monMov": 9
+  }
+ },
+ "s0dNmEq": 180,
+ "s0dMonEq": 36,
+ "s0dBaseEq": 216,
+ "neut153": 153,
+ "neut111": 111,
+ "protOk": 20,
+ "movP23": {
+  "n": 216,
+  "betterCls": 42,
+  "betterBin": 114,
+  "err": 0
+ },
+ "agg432": {
+  "base": [
+   20,
+   0,
+   412
+  ],
+  "aOnly": [
+   57,
+   0,
+   375
+  ],
+  "head": [
+   95,
+   0,
+   337
+  ]
+ },
+ "byArch432": {
+  "SUPER_ferrari_default": [
+   4,
+   0,
+   68
+  ],
+  "MUSCLE": [
+   10,
+   0,
+   62
+  ],
+  "MONSTER": [
+   38,
+   0,
+   34
+  ],
+  "POLICE_fordcop_player": [
+   12,
+   0,
+   60
+  ],
+  "SUPER_porsche911": [
+   7,
+   0,
+   65
+  ],
+  "SUPER_lexuslc500": [
+   24,
+   0,
+   48
+  ]
+ },
+ "q5_flips": [
+  6,
+  0
+ ],
+ "q6_flips": [
+  3,
+  0
+ ],
+ "s0d_mon": {
+  "flips": [
+   15,
+   0
+  ],
+  "minUpM": 0.9982,
+  "bySpd": {
+   "60": {
+    "n": 9,
+    "mean": 6.78,
+    "max": 8.08
+   },
+   "100": {
+    "n": 9,
+    "mean": 2.33,
+    "max": 7.86
+   },
+   "140": {
+    "n": 3,
+    "mean": -1.59,
+    "max": -1.59
+   },
+   "top": {
+    "n": 0
+   }
+  },
+  "maxPctAll": 8.08
+ },
+ "slipSum": {
+  "brk432_any": 432,
+  "s0d_mon_any": 36,
+  "s0d_min_skid": 0
+ },
+ "neg_scale075": {
+  "cls": "LOCKED",
+  "yaw_rel": 3.32598
+ },
+ "neg": {
+  "wrong_ramp_gate": true,
+  "wrong_archetype": true,
+  "changed_reverse_brake": true,
+  "lost_handbrake_override": true,
+  "incorrect_first_frame_order": true,
+  "wrong_030_duration": true,
+  "fixed_dt_overcount": true,
+  "per_wheel_or_substep_overcount": true,
+  "gate_by_100_or_31": true,
+  "missing_reset_neutral": true,
+  "missing_reset_gas": true,
+  "missing_reset_hb": true,
+  "missing_reset_speed_le2": true,
+  "shared_state_between_vehicles": true,
+  "flip_or_mask_suppression": true,
+  "missing_row": true,
+  "class_bin_prespun_suppression": true,
+  "rejected_scale075_regression": true
+ },
+ "pos": {
+  "neut153": true,
+  "prot20": true,
+  "s0d_base_flip": true,
+  "q5_base_flip": true,
+  "q6_base_flip": true
+ },
+ "fails": []
+}

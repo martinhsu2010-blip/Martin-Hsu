@@ -1,0 +1,335 @@
+{
+ "base_sha": "ad9467d80e57b4a9e8231bbf2a56a29a30c8e190",
+ "report": [
+  {
+   "preset": "PHONE_LOW",
+   "pairs": [
+    {
+     "base": {
+      "medianMs": 5.5559,
+      "p95Ms": 7.145
+     },
+     "head": {
+      "medianMs": 5.2871,
+      "p95Ms": 6.2054
+     },
+     "ratio": 0.9516
+    },
+    {
+     "head": {
+      "medianMs": 5.1592,
+      "p95Ms": 5.9263
+     },
+     "base": {
+      "medianMs": 5.4504,
+      "p95Ms": 6.8447
+     },
+     "ratio": 0.9466
+    },
+    {
+     "base": {
+      "medianMs": 5.4808,
+      "p95Ms": 6.4187
+     },
+     "head": {
+      "medianMs": 5.3168,
+      "p95Ms": 6.2771
+     },
+     "ratio": 0.9701
+    },
+    {
+     "head": {
+      "medianMs": 5.3187,
+      "p95Ms": 6.3039
+     },
+     "base": {
+      "medianMs": 5.4346,
+      "p95Ms": 6.428
+     },
+     "ratio": 0.9787
+    },
+    {
+     "base": {
+      "medianMs": 5.5009,
+      "p95Ms": 6.4635
+     },
+     "head": {
+      "medianMs": 5.3399,
+      "p95Ms": 6.3956
+     },
+     "ratio": 0.9707
+    }
+   ],
+   "medianRatio": 0.9701,
+   "drawCalls": {
+    "base": {
+     "preset": "PHONE_LOW",
+     "calls": 441,
+     "triangles": 971940,
+     "geometries": 224,
+     "textures": 40,
+     "meshes": 939,
+     "content": "d211fcb39da538ce971d28e719c9d0621012fa43aa14765a98aac0126be56316"
+    },
+    "head": {
+     "preset": "PHONE_LOW",
+     "calls": 441,
+     "triangles": 971940,
+     "geometries": 224,
+     "textures": 40,
+     "meshes": 939,
+     "content": "d211fcb39da538ce971d28e719c9d0621012fa43aa14765a98aac0126be56316"
+    }
+   }
+  },
+  {
+   "preset": "DESKTOP_HIGH",
+   "pairs": [
+    {
+     "base": {
+      "medianMs": 11.2493,
+      "p95Ms": 13.3377
+     },
+     "head": {
+      "medianMs": 11.2488,
+      "p95Ms": 13.2453
+     },
+     "ratio": 1
+    },
+    {
+     "head": {
+      "medianMs": 11.3749,
+      "p95Ms": 13.6212
+     },
+     "base": {
+      "medianMs": 11.2224,
+      "p95Ms": 13.2914
+     },
+     "ratio": 1.0136
+    },
+    {
+     "base": {
+      "medianMs": 11.4207,
+      "p95Ms": 13.4452
+     },
+     "head": {
+      "medianMs": 11.2302,
+      "p95Ms": 13.1602
+     },
+     "ratio": 0.9833
+    },
+    {
+     "head": {
+      "medianMs": 11.2665,
+      "p95Ms": 13.5393
+     },
+     "base": {
+      "medianMs": 11.1095,
+      "p95Ms": 12.761
+     },
+     "ratio": 1.0141
+    },
+    {
+     "base": {
+      "medianMs": 10.9869,
+      "p95Ms": 12.1128
+     },
+     "head": {
+      "medianMs": 10.8846,
+      "p95Ms": 12.3694
+     },
+     "ratio": 0.9907
+    }
+   ],
+   "medianRatio": 1,
+   "drawCalls": {
+    "base": {
+     "preset": "DESKTOP_HIGH",
+     "calls": 1110,
+     "triangles": 6670973,
+     "geometries": 266,
+     "textures": 94,
+     "meshes": 1593,
+     "content": "a94dd565beea78782957d6feac32082c6dd109515f5aa55107fa30016339f647"
+    },
+    "head": {
+     "preset": "DESKTOP_HIGH",
+     "calls": 1110,
+     "triangles": 6670973,
+     "geometries": 266,
+     "textures": 94,
+     "meshes": 1593,
+     "content": "a94dd565beea78782957d6feac32082c6dd109515f5aa55107fa30016339f647"
+    }
+   }
+  },
+  {
+   "preset": "PHONE_MED",
+   "pairs": [
+    {
+     "base": {
+      "medianMs": 6.2972,
+      "p95Ms": 7.7568
+     },
+     "head": {
+      "medianMs": 6.1549,
+      "p95Ms": 7.3465
+     },
+     "ratio": 0.9774
+    },
+    {
+     "head": {
+      "medianMs": 6.2126,
+      "p95Ms": 7.4739
+     },
+     "base": {
+      "medianMs": 6.2995,
+      "p95Ms": 8.5832
+     },
+     "ratio": 0.9862
+    },
+    {
+     "base": {
+      "medianMs": 6.259,
+      "p95Ms": 7.5296
+     },
+     "head": {
+      "medianMs": 6.2205,
+      "p95Ms": 7.664
+     },
+     "ratio": 0.9938
+    },
+    {
+     "head": {
+      "medianMs": 6.1862,
+      "p95Ms": 7.4277
+     },
+     "base": {
+      "medianMs": 6.2867,
+      "p95Ms": 7.6425
+     },
+     "ratio": 0.984
+    },
+    {
+     "base": {
+      "medianMs": 6.6421,
+      "p95Ms": 8.0657
+     },
+     "head": {
+      "medianMs": 6.3862,
+      "p95Ms": 7.9676
+     },
+     "ratio": 0.9615
+    }
+   ],
+   "medianRatio": 0.984,
+   "drawCalls": {
+    "base": {
+     "preset": "PHONE_MED",
+     "calls": 523,
+     "triangles": 2350333,
+     "geometries": 264,
+     "textures": 82,
+     "meshes": 1194,
+     "content": "a85909f414ef56637c6d252fd55c9c6e9b0ecbd8a6f10718cf47ec007e6bf7ea"
+    },
+    "head": {
+     "preset": "PHONE_MED",
+     "calls": 523,
+     "triangles": 2350333,
+     "geometries": 264,
+     "textures": 82,
+     "meshes": 1194,
+     "content": "a85909f414ef56637c6d252fd55c9c6e9b0ecbd8a6f10718cf47ec007e6bf7ea"
+    }
+   }
+  },
+  {
+   "preset": "TABLET_MED",
+   "pairs": [
+    {
+     "base": {
+      "medianMs": 6.7208,
+      "p95Ms": 7.9533
+     },
+     "head": {
+      "medianMs": 6.6004,
+      "p95Ms": 7.584
+     },
+     "ratio": 0.9821
+    },
+    {
+     "head": {
+      "medianMs": 6.5953,
+      "p95Ms": 7.5894
+     },
+     "base": {
+      "medianMs": 6.4593,
+      "p95Ms": 7.4873
+     },
+     "ratio": 1.0211
+    },
+    {
+     "base": {
+      "medianMs": 6.6171,
+      "p95Ms": 7.5815
+     },
+     "head": {
+      "medianMs": 6.6429,
+      "p95Ms": 7.5775
+     },
+     "ratio": 1.0039
+    },
+    {
+     "head": {
+      "medianMs": 6.5876,
+      "p95Ms": 7.5295
+     },
+     "base": {
+      "medianMs": 6.6646,
+      "p95Ms": 7.6579
+     },
+     "ratio": 0.9884
+    },
+    {
+     "base": {
+      "medianMs": 6.6651,
+      "p95Ms": 7.6219
+     },
+     "head": {
+      "medianMs": 6.6306,
+      "p95Ms": 7.5408
+     },
+     "ratio": 0.9948
+    }
+   ],
+   "medianRatio": 0.9948,
+   "drawCalls": {
+    "base": {
+     "preset": "TABLET_MED",
+     "calls": 375,
+     "triangles": 2120315,
+     "geometries": 188,
+     "textures": 81,
+     "meshes": 1233,
+     "content": "380f61b1106222abf95c0edc475bead3b910b7912f04b4b54ef5f0a7371c4a40"
+    },
+    "head": {
+     "preset": "TABLET_MED",
+     "calls": 375,
+     "triangles": 2120315,
+     "geometries": 188,
+     "textures": 81,
+     "meshes": 1233,
+     "content": "380f61b1106222abf95c0edc475bead3b910b7912f04b4b54ef5f0a7371c4a40"
+    }
+   }
+  }
+ ],
+ "neg": {
+  "unmatched_inventory": true,
+  "ratio_gt_110": true,
+  "extra_draw_call": true
+ },
+ "errs": []
+}
