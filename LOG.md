@@ -81,3 +81,4 @@
 2026-12-09: S0d to be done first with Gemini (D-185); S0d method addendum drafted; awaiting Martin's authorization; nothing authorized.
 2026-12-09: T-020A2-S0d authorized (D-186), implementer Gemini, 300-line test-only envelope; nothing else authorized.
 2026-12-09: T-020A2-S0d accepted (D-187): READY_FOR_SCOPE_REVIEW; path not decided; nothing authorized.
+2026-12-09: Path C chosen (D-188); combined T-020A2a+b scope drafted for ChatGPT G0; nothing authorized.
