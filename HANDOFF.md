@@ -72,4 +72,4 @@
 2026-12-09: T-020A2-S0c authorized (D-182), implementer Gemini (branch gemini/T-020A2-S0c), Claude-review independent re-run. Next: Martin hands the S0c brief to Gemini after the docs PR merges; device baselines only before any S1 release.
 2026-12-09: T-020A2-S0c accepted (D-183). Next: Martin chooses direction (A V_B1_1.10 / B 1.20-1.25 / C accept existing) and whether S0d goes first; device baselines before any S1; nothing authorized.
 2026-12-09: T-020A2 direction A chosen (D-184). Next: Martin and ChatGPT review `specs/T-020A2a-scope-proposal-v1.0.md`; Martin decides S0d order, S1 implementer, exit-restore approval; device baselines before any S1 release; nothing authorized.
-2026-12-09: D-185 combined S0d+S1, Gemini. Next: ChatGPT G0 on combined scope; Martin approves exit-restore at freeze; device baselines before release; nothing authorized.
+2026-12-09: D-185 S0d first, Gemini. Next: Martin authorizes the S0d addendum, hands the brief to Gemini; S1 unfrozen until S0d accepted; nothing authorized.
