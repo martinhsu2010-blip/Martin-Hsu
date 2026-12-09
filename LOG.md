@@ -111,3 +111,4 @@
 2026-12-09: Martin chose the ring-only repair (D-217); ChatGPT to write the ring-only spec; nothing authorized.
 2026-12-09: T-020C1 ring-only S1 spec G0 reviewed (D-218): approve with conditions; rerun addendum written; nothing authorized.
 2026-12-09: ring rerun reviewed (D-219): PASS, hunk frozen; WE-03 outside-section locks need forward mapping before the code PR.
+2026-12-09: D-220 device baseline waiver for T-020C1 S1 only.

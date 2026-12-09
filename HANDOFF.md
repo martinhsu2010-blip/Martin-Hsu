@@ -105,3 +105,4 @@
 2026-12-09: T-020C1 ring-only spec requested from ChatGPT (D-217). Next: G0 of that spec.
 2026-12-09: T-020C1 ring-only G0 done (D-218). Next: Martin approves and separately authorizes the scratch rerun (new Claude-impl session, both ZIPs).
 2026-12-09: ring rerun PASS (D-219). Frozen hunk in the review file. Next: Martin waiver decision + "授權"; lock mapping PR by Claude-review before Claude-impl's S1 PR.
+2026-12-09: D-220 waiver recorded. Next: Martin "授權" for S1; Claude-review lock-mapping PR first, then Claude-impl PR.
