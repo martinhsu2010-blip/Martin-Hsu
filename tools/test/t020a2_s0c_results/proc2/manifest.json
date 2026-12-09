@@ -1,0 +1,49 @@
+{
+ "meta": {
+  "task": "T-020A2-S0c",
+  "index_sha256": "d1a2f20abdd60f30f13187911d81e565f3a68d96860ace69b06d14b86a14a082",
+  "cache": "vh-2026-12-02-02",
+  "node": "v22.23.5",
+  "headless": true,
+  "seeds": [
+   1,
+   2,
+   3
+  ],
+  "traces": false,
+  "class": {
+   "recW": 0.05,
+   "recLat": 2,
+   "lockW": 0.15
+  },
+  "started": "2026-12-09T00:23:33.994Z",
+  "label": "variants DIAGNOSTIC, never BASE",
+  "runtime_s": 1021.618
+ },
+ "files": [
+  "r0_gate.json.gz",
+  "q1_p1.json.gz",
+  "q1_p2.json.gz",
+  "q1_p3a.json.gz",
+  "q1_p3b.json.gz",
+  "q2_slope.json.gz",
+  "q3_coast.json.gz",
+  "q4_corner.json.gz",
+  "q5_orient.json.gz",
+  "q6_trans.json.gz",
+  "r4_exit.json.gz"
+ ],
+ "log": [
+  "R0 {\"anchors\":75,\"base_cls_eq\":399,\"base_dg_eq\":398,\"f1a_p1_dg_eq\":399,\"f1a_q4_dg_eq\":108,\"ok\":true}",
+  "q1_p1 rows 4389 t=69.748s",
+  "q1_p2 rows 16200 t=213.181s",
+  "q1_p3a rows 16200 t=834.887s",
+  "q1_p3b rows 1782 t=879.04s",
+  "q2_slope rows 1980 t=914.889s",
+  "q3_coast rows 792 t=960.11s",
+  "q4_corner rows 3564 t=983.802s",
+  "q5_orient rows 2178 t=999.355s",
+  "q6_trans rows 1485 t=1020.668s",
+  "r4_exit rows 4 t=1021.618s"
+ ]
+}
