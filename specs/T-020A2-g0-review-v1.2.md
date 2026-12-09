@@ -23,3 +23,6 @@ Spec: `specs/T-020A2-spec-v1.2.md` (ChatGPT, sha256 b899b5184d96e169c98e044070b4
 
 ## Needed from Martin
 (1) Approve the reviewed spec with C1-C8. (2) Choose the test envelope (C1) and candidate delivery method (C6) and baseline timing (C7). (3) ChatGPT confirms C2, C3 and C4. After that, registration (D-190) and a separate "授權" are required; the S1 brief for Gemini is written only then.
+
+## Martin decisions (D-191, 2026-12-09)
+C1: about 750 test lines approved in principle (profiles <=450, oracle <=160, lifecycle <=80, perf <=60). C6: normal release with revert as rollback. C7: baselines now in parallel, required before release and device acceptance. C2-C4 await ChatGPT; authorization still separate.
