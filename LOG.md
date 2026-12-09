@@ -93,3 +93,4 @@
 2026-12-09: T-020A2ab PR #289 independently reviewed: code PASS (D-199); WE-03 locks maintained; not merged, not released.
 2026-12-09: T-020A2a+T-020A2b released as CACHE vh-2026-12-09-01 (D-200), device FPS baseline waived for this task; awaiting Martin's hand-feel acceptance on S26 Ultra and Tab S11.
 2026-12-09: T-020A2a+T-020A2b ACCEPTED by Martin (D-201); T-020A2 Done.
+2026-12-09: T-020A3 Spec v1.0 G0 reviewed (D-202): approve with conditions; nothing authorized.
