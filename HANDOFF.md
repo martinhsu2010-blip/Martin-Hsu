@@ -74,3 +74,4 @@
 2026-12-09: T-020A2 direction A chosen (D-184). Next: Martin and ChatGPT review `specs/T-020A2a-scope-proposal-v1.0.md`; Martin decides S0d order, S1 implementer, exit-restore approval; device baselines before any S1 release; nothing authorized.
 2026-12-09: D-185 S0d first, Gemini. Next: Martin authorizes the S0d addendum, hands the brief to Gemini; S1 unfrozen until S0d accepted; nothing authorized.
 2026-12-09: T-020A2-S0d authorized (D-186). Next: Martin hands the S0d brief to Gemini; Claude-review re-runs; S1 unfrozen until S0d accepted; device baselines before any S1 release.
+2026-12-09: S0d accepted (D-187). Next: Martin chooses path (a MONSTER brake boundary / b S1 first / c both, ChatGPT G0), S1 implementer, exit-restore approval; device baselines before any release; nothing authorized.
