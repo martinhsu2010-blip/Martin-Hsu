@@ -86,3 +86,4 @@
 2026-12-09: T-020A2 Spec v1.2 G0 done (D-190): APPROVE WITH CONDITIONS A2v12-C1..C8; nothing authorized.
 2026-12-09: D-191: Spec v1.2 envelope about 750 test lines, release-based candidate delivery, baselines before release; C2-C4 and authorization pending.
 2026-12-09: Spec v1.3 G0 confirmed with conditions A2v13-C1..C4 and execution manifest (D-192); nothing authorized.
+2026-12-09: Spec v1.3 registered (D-193), delivery Y; awaiting Martin's 授權; nothing authorized.
