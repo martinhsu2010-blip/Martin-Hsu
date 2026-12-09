@@ -1,0 +1,85 @@
+# T-020A2-S0d command log (Gemini Stage 3, 2026-12-09), branch gemini/T-020A2-S0d from origin/main 8b53111353335f74eb3d1b71de15ace8d97c3af5
+$ git checkout -B gemini/T-020A2-S0d origin/main && git rev-parse HEAD && sha256sum index.html && grep -n "const CACHE" sw.js
+8b53111353335f74eb3d1b71de15ace8d97c3af5
+d1a2f20abdd60f30f13187911d81e565f3a68d96860ace69b06d14b86a14a082  index.html
+3:const CACHE = 'vh-2026-12-02-02';
+# node v22.23.5; three fresh processes run sequentially (never in parallel; wall-clock sub-step break)
+$ node tools/test/t020a2_s0d_profiles.mjs tools/test/t020a2_s0d_results/proc1 --traces
+START 2026-12-09T02:42:13Z
+R0 {"rows":9,"s0c_dg_eq":9,"s0b_dg_eq":9,"cls_eq":9,"ok":true}
+r1_base rows 216 t=10.66s
+r2_variants rows 756 t=33.332s
+FILES 3 RUNTIME_S 33.332
+RESULT: DONE (R0 reproduced; R1-R2 written)
+END 2026-12-09T02:42:46Z
+exit 0
+$ node tools/test/t020a2_s0d_profiles.mjs tools/test/t020a2_s0d_results/proc2
+START 2026-12-09T02:42:56Z
+R0 {"rows":9,"s0c_dg_eq":9,"s0b_dg_eq":9,"cls_eq":9,"ok":true}
+r1_base rows 216 t=10.204s
+r2_variants rows 756 t=31.413s
+FILES 3 RUNTIME_S 31.413
+RESULT: DONE (R0 reproduced; R1-R2 written)
+END 2026-12-09T02:43:28Z
+exit 0
+$ node tools/test/t020a2_s0d_profiles.mjs tools/test/t020a2_s0d_results/proc3
+START 2026-12-09T02:43:36Z
+R0 {"rows":9,"s0c_dg_eq":9,"s0b_dg_eq":9,"cls_eq":9,"ok":true}
+r1_base rows 216 t=10.538s
+r2_variants rows 756 t=31.185s
+FILES 3 RUNTIME_S 31.185
+RESULT: DONE (R0 reproduced; R1-R2 written)
+END 2026-12-09T02:44:07Z
+exit 0
+$ wc -l tools/test/t020a2_s0d_profiles.mjs tools/test/t020a2_s0d_check.mjs
+  144 tools/test/t020a2_s0d_profiles.mjs
+   80 tools/test/t020a2_s0d_check.mjs
+  224 total
+$ sha256sum index.html tools/test/t020a2_s0d_profiles.mjs tools/test/t020a2_s0d_check.mjs
+d1a2f20abdd60f30f13187911d81e565f3a68d96860ace69b06d14b86a14a082  index.html
+08a8eca30127bc1ae487a0085d2e68789849910901f65418af46f858c4609829  tools/test/t020a2_s0d_profiles.mjs
+895cca8efc3d47c2085f5d643131ea63060ab7a6155e03ec37d3820f2049a7db  tools/test/t020a2_s0d_check.mjs
+$ find tools/test/t020a2_s0d_results -type f -size +900k
+(empty; largest gzip file proc1/r2_variants.json.gz = 322777 bytes)
+$ node tools/test/t020a2_s0d_check.mjs tools/test/t020a2_s0d_results tools/test/t020a2_s0d_results/oracle_report.json
+NEG_CTRL 6/6 POS_CTRL 3/3
+NOISE {"r1_groups":72,"r1_multi_dg":0,"r1_flips":0,"r1_mm":0,"r2_groups":252,"r2_multi_dg":0,"r2_flips":0,"r2_mm":0,"r2_max_stop_d_spread":0,"r2_max_up_spread":0}
+R1 SUPER_ferrari_default {"rows":108,"F":0,"P":108,"S":0,"unreach":0,"min_up":0.9983,"max_pitch":0.0576,"min_contact":2}
+R1 MUSCLE {"rows":108,"F":0,"P":108,"S":0,"unreach":0,"min_up":0.9986,"max_pitch":0.0526,"min_contact":2}
+R1 MONSTER {"rows":108,"F":45,"P":63,"S":0,"unreach":0,"min_up":-0.9999,"max_pitch":1.5663,"min_contact":0}
+R1 POLICE_fordcop_player {"rows":108,"F":0,"P":108,"S":0,"unreach":0,"min_up":0.9986,"max_pitch":0.0533,"min_contact":2}
+R1 SUPER_porsche911 {"rows":108,"F":0,"P":108,"S":0,"unreach":0,"min_up":0.9983,"max_pitch":0.0589,"min_contact":2}
+R1 SUPER_lexuslc500 {"rows":108,"F":0,"P":108,"S":0,"unreach":0,"min_up":0.9991,"max_pitch":0.0418,"min_contact":2}
+R2 MONSTER|V_BASE F=45 P=63 S=0 minUp=-0.9999 maxP=1.5663 maxStopΔ(all/nf)=0%/0% cost20(all/nf)=0/0
+R2 MONSTER|V_SCALE_050 F=0 P=99 S=9 minUp=0.9992 maxP=0.0402 maxStopΔ(all/nf)=107.8%/18.03% cost20(all/nf)=45/0
+R2 MONSTER|V_SCALE_075 F=0 P=108 S=0 minUp=0.9978 maxP=0.0667 maxStopΔ(all/nf)=85.11%/5.82% cost20(all/nf)=36/0
+R2 MONSTER|V_FRONT_ONLY F=81 P=27 S=0 minUp=-0.9997 maxP=1.5492 maxStopΔ(all/nf)=-42.92%/-42.92% cost20(all/nf)=0/0
+R2 MONSTER|V_REAR_ONLY F=0 P=108 S=0 minUp=0.9982 maxP=0.0597 maxStopΔ(all/nf)=97.01%/14.42% cost20(all/nf)=45/0
+R2 MONSTER|V_RAMP_015 F=18 P=90 S=0 minUp=-0.9987 maxP=1.5164 maxStopΔ(all/nf)=85.88%/9.32% cost20(all/nf)=45/0
+R2 MONSTER|V_RAMP_030 F=0 P=108 S=0 minUp=0.9982 maxP=0.0607 maxStopΔ(all/nf)=83.76%/8.08% cost20(all/nf)=36/0
+R2 SUPER_ferrari_default|V_BASE F=0 P=108 S=0 minUp=0.9983 maxP=0.0576 maxStopΔ(all/nf)=0%/0% cost20(all/nf)=0/0
+R2 SUPER_ferrari_default|V_SCALE_050 F=0 P=0 S=108 minUp=0.9995 maxP=0.0315 maxStopΔ(all/nf)=53.39%/53.39% cost20(all/nf)=108/108
+R2 SUPER_ferrari_default|V_SCALE_075 F=0 P=108 S=0 minUp=0.9991 maxP=0.0434 maxStopΔ(all/nf)=11.19%/11.19% cost20(all/nf)=0/0
+R2 SUPER_ferrari_default|V_FRONT_ONLY F=54 P=54 S=0 minUp=-1 maxP=1.5697 maxStopΔ(all/nf)=-17.67%/-17.67% cost20(all/nf)=0/0
+R2 SUPER_ferrari_default|V_REAR_ONLY F=0 P=108 S=0 minUp=0.9988 maxP=0.0485 maxStopΔ(all/nf)=7.18%/7.18% cost20(all/nf)=0/0
+R2 SUPER_ferrari_default|V_RAMP_015 F=0 P=108 S=0 minUp=0.9985 maxP=0.0555 maxStopΔ(all/nf)=8.67%/8.67% cost20(all/nf)=0/0
+R2 SUPER_ferrari_default|V_RAMP_030 F=0 P=108 S=0 minUp=0.9988 maxP=0.0482 maxStopΔ(all/nf)=15.51%/15.51% cost20(all/nf)=0/0
+R2 MUSCLE|V_BASE F=0 P=108 S=0 minUp=0.9986 maxP=0.0526 maxStopΔ(all/nf)=0%/0% cost20(all/nf)=0/0
+R2 MUSCLE|V_SCALE_050 F=0 P=0 S=108 minUp=0.9996 maxP=0.0289 maxStopΔ(all/nf)=61.42%/61.42% cost20(all/nf)=108/108
+R2 MUSCLE|V_SCALE_075 F=0 P=90 S=18 minUp=0.9992 maxP=0.0408 maxStopΔ(all/nf)=14.74%/14.74% cost20(all/nf)=0/0
+R2 MUSCLE|V_FRONT_ONLY F=27 P=81 S=0 minUp=-0.9999 maxP=1.5528 maxStopΔ(all/nf)=-15.09%/-15.09% cost20(all/nf)=0/0
+R2 MUSCLE|V_REAR_ONLY F=0 P=108 S=0 minUp=0.999 maxP=0.0447 maxStopΔ(all/nf)=5.95%/5.95% cost20(all/nf)=0/0
+R2 MUSCLE|V_RAMP_015 F=0 P=108 S=0 minUp=0.9987 maxP=0.051 maxStopΔ(all/nf)=7.99%/7.99% cost20(all/nf)=0/0
+R2 MUSCLE|V_RAMP_030 F=0 P=108 S=0 minUp=0.999 maxP=0.0445 maxStopΔ(all/nf)=15.31%/15.31% cost20(all/nf)=0/0
+RESULT: PASS
+exit 0
+# AGENTS.md mandatory checks:
+$ python3 tools/test/syntax_check.py       -> RESULT: PASS
+$ python3 tools/test/i18n_check.py         -> RESULT: PASS
+$ node tools/test/i18n_check.mjs           -> RESULT: PASS (332 bilingual keys; no visible CJK outside the table)
+$ node tools/test/hud_check.mjs            -> RESULT: PASS (Node structural/event checks; browser layout and device testing still required)
+$ node tools/test/camera_check.mjs 8b53111353335f74eb3d1b71de15ace8d97c3af5 -> RESULT: PASS (Node camera regression checks; not browser/device testing)
+$ node tools/test/traffic_check.mjs        -> RESULT: PASS (headless source/components; full-city browser, offline and device checks remain separate)
+$ node tools/test/collision_check.mjs      -> RESULT: PASS (headless geometry/physics components, not full-game browser or device testing)
+$ node tools/test/suburb_check.mjs         -> RESULT: PASS (headless placements/geometry; draw-call structural upper bound, not a WebGL measurement)
+$ node tools/test/urban_check.mjs          -> RESULT: PASS (headless components; structural draw count; no device FPS claim)

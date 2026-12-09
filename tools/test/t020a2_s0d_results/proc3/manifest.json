@@ -1,0 +1,34 @@
+{
+ "meta": {
+  "task": "T-020A2-S0d",
+  "index_sha256": "d1a2f20abdd60f30f13187911d81e565f3a68d96860ace69b06d14b86a14a082",
+  "cache": "vh-2026-12-02-02",
+  "node": "v22.23.5",
+  "headless": true,
+  "seeds": [
+   1,
+   2,
+   3
+  ],
+  "traces": false,
+  "pitch_up_rad": 0.1,
+  "started": "2026-12-09T02:43:36.449Z",
+  "label": "variants DIAGNOSTIC, never BASE",
+  "runtime_s": 31.185
+ },
+ "files": [
+  "r0_gate.json.gz",
+  "r1_base.json.gz",
+  "r2_variants.json.gz"
+ ],
+ "log": [
+  "R0 {\"rows\":9,\"s0c_dg_eq\":9,\"s0b_dg_eq\":9,\"cls_eq\":9,\"ok\":true}",
+  "r1_base rows 216 t=10.538s",
+  "r2_variants rows 756 t=31.185s"
+ ],
+ "r2_archetypes": [
+  "MONSTER",
+  "SUPER_ferrari_default",
+  "MUSCLE"
+ ]
+}

@@ -1,0 +1,1364 @@
+{
+ "r0": {
+  "rows": 9,
+  "s0c_dg_eq": 9,
+  "s0b_dg_eq": 9,
+  "cls_eq": 9,
+  "ok": true
+ },
+ "r2_archetypes": [
+  "MONSTER",
+  "SUPER_ferrari_default",
+  "MUSCLE"
+ ],
+ "noise": {
+  "r1_groups": 72,
+  "r1_multi_dg": 0,
+  "r1_flips": 0,
+  "r1_mm": 0,
+  "r2_groups": 252,
+  "r2_multi_dg": 0,
+  "r2_flips": 0,
+  "r2_mm": 0,
+  "r2_max_stop_d_spread": 0,
+  "r2_max_up_spread": 0
+ },
+ "r1Summary": {
+  "SUPER_ferrari_default": {
+   "rows": 108,
+   "F": 0,
+   "P": 108,
+   "S": 0,
+   "unreach": 0,
+   "min_up": 0.9983,
+   "max_pitch": 0.0576,
+   "min_contact": 2
+  },
+  "MUSCLE": {
+   "rows": 108,
+   "F": 0,
+   "P": 108,
+   "S": 0,
+   "unreach": 0,
+   "min_up": 0.9986,
+   "max_pitch": 0.0526,
+   "min_contact": 2
+  },
+  "MONSTER": {
+   "rows": 108,
+   "F": 45,
+   "P": 63,
+   "S": 0,
+   "unreach": 0,
+   "min_up": -0.9999,
+   "max_pitch": 1.5663,
+   "min_contact": 0
+  },
+  "POLICE_fordcop_player": {
+   "rows": 108,
+   "F": 0,
+   "P": 108,
+   "S": 0,
+   "unreach": 0,
+   "min_up": 0.9986,
+   "max_pitch": 0.0533,
+   "min_contact": 2
+  },
+  "SUPER_porsche911": {
+   "rows": 108,
+   "F": 0,
+   "P": 108,
+   "S": 0,
+   "unreach": 0,
+   "min_up": 0.9983,
+   "max_pitch": 0.0589,
+   "min_contact": 2
+  },
+  "SUPER_lexuslc500": {
+   "rows": 108,
+   "F": 0,
+   "P": 108,
+   "S": 0,
+   "unreach": 0,
+   "min_up": 0.9991,
+   "max_pitch": 0.0418,
+   "min_contact": 2
+  }
+ },
+ "r2Summary": {
+  "MONSTER|V_BASE": {
+   "rows": 108,
+   "F": 45,
+   "P": 63,
+   "S": 0,
+   "unreach": 0,
+   "min_up": -0.9999,
+   "max_pitch": 1.5663,
+   "min_contact": 0,
+   "max_stop_d_pct_all": 0,
+   "max_stop_d_pct_nonflip": 0,
+   "cost_gt20_all": 0,
+   "cost_gt20_nonflip": 0,
+   "bySpd": {
+    "60": {
+     "rows": 27,
+     "F": 0,
+     "P": 27,
+     "S": 0,
+     "unreach": 0,
+     "min_up": 0.7079,
+     "max_pitch": 0.7843,
+     "min_contact": 0,
+     "mean_stop_d": 12.6
+    },
+    "100": {
+     "rows": 27,
+     "F": 0,
+     "P": 27,
+     "S": 0,
+     "unreach": 0,
+     "min_up": 0.2543,
+     "max_pitch": 1.3137,
+     "min_contact": 0,
+     "mean_stop_d": 32.76
+    },
+    "140": {
+     "rows": 27,
+     "F": 18,
+     "P": 9,
+     "S": 0,
+     "unreach": 0,
+     "min_up": -0.9054,
+     "max_pitch": 1.5566,
+     "min_contact": 0,
+     "mean_stop_d": 54.38
+    },
+    "top": {
+     "rows": 27,
+     "F": 27,
+     "P": 0,
+     "S": 0,
+     "unreach": 0,
+     "min_up": -0.9999,
+     "max_pitch": 1.5663,
+     "min_contact": 0,
+     "mean_stop_d": 93.99
+    }
+   }
+  },
+  "MONSTER|V_SCALE_050": {
+   "rows": 108,
+   "F": 0,
+   "P": 99,
+   "S": 9,
+   "unreach": 0,
+   "min_up": 0.9992,
+   "max_pitch": 0.0402,
+   "min_contact": 2,
+   "max_stop_d_pct_all": 107.8,
+   "max_stop_d_pct_nonflip": 18.03,
+   "cost_gt20_all": 45,
+   "cost_gt20_nonflip": 0,
+   "bySpd": {
+    "60": {
+     "rows": 27,
+     "F": 0,
+     "P": 27,
+     "S": 0,
+     "unreach": 0,
+     "min_up": 0.9992,
+     "max_pitch": 0.0393,
+     "min_contact": 2,
+     "mean_stop_d": 14.16
+    },
+    "100": {
+     "rows": 27,
+     "F": 0,
+     "P": 27,
+     "S": 0,
+     "unreach": 0,
+     "min_up": 0.9992,
+     "max_pitch": 0.0389,
+     "min_contact": 2,
+     "mean_stop_d": 36.55
+    },
+    "140": {
+     "rows": 27,
+     "F": 0,
+     "P": 18,
+     "S": 9,
+     "unreach": 0,
+     "min_up": 0.9992,
+     "max_pitch": 0.0396,
+     "min_contact": 2,
+     "mean_stop_d": 68.21
+    },
+    "top": {
+     "rows": 27,
+     "F": 0,
+     "P": 27,
+     "S": 0,
+     "unreach": 0,
+     "min_up": 0.9992,
+     "max_pitch": 0.0402,
+     "min_contact": 2,
+     "mean_stop_d": 192.27
+    }
+   }
+  },
+  "MONSTER|V_SCALE_075": {
+   "rows": 108,
+   "F": 0,
+   "P": 108,
+   "S": 0,
+   "unreach": 0,
+   "min_up": 0.9978,
+   "max_pitch": 0.0667,
+   "min_contact": 2,
+   "max_stop_d_pct_all": 85.11,
+   "max_stop_d_pct_nonflip": 5.82,
+   "cost_gt20_all": 36,
+   "cost_gt20_nonflip": 0,
+   "bySpd": {
+    "60": {
+     "rows": 27,
+     "F": 0,
+     "P": 27,
+     "S": 0,
+     "unreach": 0,
+     "min_up": 0.9982,
+     "max_pitch": 0.0608,
+     "min_contact": 2,
+     "mean_stop_d": 12.78
+    },
+    "100": {
+     "rows": 27,
+     "F": 0,
+     "P": 27,
+     "S": 0,
+     "unreach": 0,
+     "min_up": 0.9981,
+     "max_pitch": 0.0617,
+     "min_contact": 2,
+     "mean_stop_d": 32.68
+    },
+    "140": {
+     "rows": 27,
+     "F": 0,
+     "P": 27,
+     "S": 0,
+     "unreach": 0,
+     "min_up": 0.9981,
+     "max_pitch": 0.0614,
+     "min_contact": 2,
+     "mean_stop_d": 60.63
+    },
+    "top": {
+     "rows": 27,
+     "F": 0,
+     "P": 27,
+     "S": 0,
+     "unreach": 0,
+     "min_up": 0.9978,
+     "max_pitch": 0.0667,
+     "min_contact": 2,
+     "mean_stop_d": 171.29
+    }
+   }
+  },
+  "MONSTER|V_FRONT_ONLY": {
+   "rows": 108,
+   "F": 81,
+   "P": 27,
+   "S": 0,
+   "unreach": 0,
+   "min_up": -0.9997,
+   "max_pitch": 1.5492,
+   "min_contact": 0,
+   "max_stop_d_pct_all": -42.92,
+   "max_stop_d_pct_nonflip": -42.92,
+   "cost_gt20_all": 0,
+   "cost_gt20_nonflip": 0,
+   "bySpd": {
+    "60": {
+     "rows": 27,
+     "F": 0,
+     "P": 27,
+     "S": 0,
+     "unreach": 0,
+     "min_up": 0.2577,
+     "max_pitch": 1.3101,
+     "min_contact": 0,
+     "mean_stop_d": 6.97
+    },
+    "100": {
+     "rows": 27,
+     "F": 27,
+     "P": 0,
+     "S": 0,
+     "unreach": 0,
+     "min_up": -0.8925,
+     "max_pitch": 1.5492,
+     "min_contact": 0,
+     "mean_stop_d": 13.95
+    },
+    "140": {
+     "rows": 27,
+     "F": 27,
+     "P": 0,
+     "S": 0,
+     "unreach": 0,
+     "min_up": -0.9997,
+     "max_pitch": 1.5351,
+     "min_contact": 0,
+     "mean_stop_d": 21.04
+    },
+    "top": {
+     "rows": 27,
+     "F": 27,
+     "P": 0,
+     "S": 0,
+     "unreach": 0,
+     "min_up": -0.9964,
+     "max_pitch": 1.5335,
+     "min_contact": 0,
+     "mean_stop_d": 40.45
+    }
+   }
+  },
+  "MONSTER|V_REAR_ONLY": {
+   "rows": 108,
+   "F": 0,
+   "P": 108,
+   "S": 0,
+   "unreach": 0,
+   "min_up": 0.9982,
+   "max_pitch": 0.0597,
+   "min_contact": 2,
+   "max_stop_d_pct_all": 97.01,
+   "max_stop_d_pct_nonflip": 14.42,
+   "cost_gt20_all": 45,
+   "cost_gt20_nonflip": 0,
+   "bySpd": {
+    "60": {
+     "rows": 27,
+     "F": 0,
+     "P": 27,
+     "S": 0,
+     "unreach": 0,
+     "min_up": 0.9982,
+     "max_pitch": 0.0597,
+     "min_contact": 2,
+     "mean_stop_d": 13.77
+    },
+    "100": {
+     "rows": 27,
+     "F": 0,
+     "P": 27,
+     "S": 0,
+     "unreach": 0,
+     "min_up": 0.9986,
+     "max_pitch": 0.0538,
+     "min_contact": 2,
+     "mean_stop_d": 34.95
+    },
+    "140": {
+     "rows": 27,
+     "F": 0,
+     "P": 27,
+     "S": 0,
+     "unreach": 0,
+     "min_up": 0.9986,
+     "max_pitch": 0.0537,
+     "min_contact": 2,
+     "mean_stop_d": 65.07
+    },
+    "top": {
+     "rows": 27,
+     "F": 0,
+     "P": 27,
+     "S": 0,
+     "unreach": 0,
+     "min_up": 0.9986,
+     "max_pitch": 0.0536,
+     "min_contact": 2,
+     "mean_stop_d": 181.25
+    }
+   }
+  },
+  "MONSTER|V_RAMP_015": {
+   "rows": 108,
+   "F": 18,
+   "P": 90,
+   "S": 0,
+   "unreach": 0,
+   "min_up": -0.9987,
+   "max_pitch": 1.5164,
+   "min_contact": 0,
+   "max_stop_d_pct_all": 85.88,
+   "max_stop_d_pct_nonflip": 9.32,
+   "cost_gt20_all": 45,
+   "cost_gt20_nonflip": 0,
+   "bySpd": {
+    "60": {
+     "rows": 27,
+     "F": 0,
+     "P": 27,
+     "S": 0,
+     "unreach": 0,
+     "min_up": 0.9913,
+     "max_pitch": 0.1323,
+     "min_contact": 2,
+     "mean_stop_d": 13.32
+    },
+    "100": {
+     "rows": 27,
+     "F": 0,
+     "P": 27,
+     "S": 0,
+     "unreach": 0,
+     "min_up": 0.9923,
+     "max_pitch": 0.124,
+     "min_contact": 2,
+     "mean_stop_d": 33.88
+    },
+    "140": {
+     "rows": 27,
+     "F": 0,
+     "P": 27,
+     "S": 0,
+     "unreach": 0,
+     "min_up": 0.992,
+     "max_pitch": 0.1264,
+     "min_contact": 2,
+     "mean_stop_d": 62.38
+    },
+    "top": {
+     "rows": 27,
+     "F": 18,
+     "P": 9,
+     "S": 0,
+     "unreach": 0,
+     "min_up": -0.9987,
+     "max_pitch": 1.5164,
+     "min_contact": 0,
+     "mean_stop_d": 141.91
+    }
+   }
+  },
+  "MONSTER|V_RAMP_030": {
+   "rows": 108,
+   "F": 0,
+   "P": 108,
+   "S": 0,
+   "unreach": 0,
+   "min_up": 0.9982,
+   "max_pitch": 0.0607,
+   "min_contact": 2,
+   "max_stop_d_pct_all": 83.76,
+   "max_stop_d_pct_nonflip": 8.08,
+   "cost_gt20_all": 36,
+   "cost_gt20_nonflip": 0,
+   "bySpd": {
+    "60": {
+     "rows": 27,
+     "F": 0,
+     "P": 27,
+     "S": 0,
+     "unreach": 0,
+     "min_up": 0.9984,
+     "max_pitch": 0.0573,
+     "min_contact": 2,
+     "mean_stop_d": 13.46
+    },
+    "100": {
+     "rows": 27,
+     "F": 0,
+     "P": 27,
+     "S": 0,
+     "unreach": 0,
+     "min_up": 0.9982,
+     "max_pitch": 0.0603,
+     "min_contact": 2,
+     "mean_stop_d": 33.46
+    },
+    "140": {
+     "rows": 27,
+     "F": 0,
+     "P": 27,
+     "S": 0,
+     "unreach": 0,
+     "min_up": 0.9985,
+     "max_pitch": 0.0556,
+     "min_contact": 2,
+     "mean_stop_d": 61.01
+    },
+    "top": {
+     "rows": 27,
+     "F": 0,
+     "P": 27,
+     "S": 0,
+     "unreach": 0,
+     "min_up": 0.9982,
+     "max_pitch": 0.0607,
+     "min_contact": 2,
+     "mean_stop_d": 169.52
+    }
+   }
+  },
+  "SUPER_ferrari_default|V_BASE": {
+   "rows": 108,
+   "F": 0,
+   "P": 108,
+   "S": 0,
+   "unreach": 0,
+   "min_up": 0.9983,
+   "max_pitch": 0.0576,
+   "min_contact": 2,
+   "max_stop_d_pct_all": 0,
+   "max_stop_d_pct_nonflip": 0,
+   "cost_gt20_all": 0,
+   "cost_gt20_nonflip": 0,
+   "bySpd": {
+    "60": {
+     "rows": 27,
+     "F": 0,
+     "P": 27,
+     "S": 0,
+     "unreach": 0,
+     "min_up": 0.9983,
+     "max_pitch": 0.0576,
+     "min_contact": 2,
+     "mean_stop_d": 9.46
+    },
+    "100": {
+     "rows": 27,
+     "F": 0,
+     "P": 27,
+     "S": 0,
+     "unreach": 0,
+     "min_up": 0.9984,
+     "max_pitch": 0.0568,
+     "min_contact": 2,
+     "mean_stop_d": 23.83
+    },
+    "140": {
+     "rows": 27,
+     "F": 0,
+     "P": 27,
+     "S": 0,
+     "unreach": 0,
+     "min_up": 0.9984,
+     "max_pitch": 0.0567,
+     "min_contact": 2,
+     "mean_stop_d": 44.42
+    },
+    "top": {
+     "rows": 27,
+     "F": 0,
+     "P": 27,
+     "S": 0,
+     "unreach": 0,
+     "min_up": 0.9984,
+     "max_pitch": 0.0572,
+     "min_contact": 2,
+     "mean_stop_d": 124.78
+    }
+   }
+  },
+  "SUPER_ferrari_default|V_SCALE_050": {
+   "rows": 108,
+   "F": 0,
+   "P": 0,
+   "S": 108,
+   "unreach": 0,
+   "min_up": 0.9995,
+   "max_pitch": 0.0315,
+   "min_contact": 4,
+   "max_stop_d_pct_all": 53.39,
+   "max_stop_d_pct_nonflip": 53.39,
+   "cost_gt20_all": 108,
+   "cost_gt20_nonflip": 108,
+   "bySpd": {
+    "60": {
+     "rows": 27,
+     "F": 0,
+     "P": 0,
+     "S": 27,
+     "unreach": 0,
+     "min_up": 0.9995,
+     "max_pitch": 0.031,
+     "min_contact": 4,
+     "mean_stop_d": 13.91
+    },
+    "100": {
+     "rows": 27,
+     "F": 0,
+     "P": 0,
+     "S": 27,
+     "unreach": 0,
+     "min_up": 0.9995,
+     "max_pitch": 0.031,
+     "min_contact": 4,
+     "mean_stop_d": 36.11
+    },
+    "140": {
+     "rows": 27,
+     "F": 0,
+     "P": 0,
+     "S": 27,
+     "unreach": 0,
+     "min_up": 0.9995,
+     "max_pitch": 0.031,
+     "min_contact": 4,
+     "mean_stop_d": 67.79
+    },
+    "top": {
+     "rows": 27,
+     "F": 0,
+     "P": 0,
+     "S": 27,
+     "unreach": 0,
+     "min_up": 0.9995,
+     "max_pitch": 0.0315,
+     "min_contact": 4,
+     "mean_stop_d": 190.23
+    }
+   }
+  },
+  "SUPER_ferrari_default|V_SCALE_075": {
+   "rows": 108,
+   "F": 0,
+   "P": 108,
+   "S": 0,
+   "unreach": 0,
+   "min_up": 0.9991,
+   "max_pitch": 0.0434,
+   "min_contact": 2,
+   "max_stop_d_pct_all": 11.19,
+   "max_stop_d_pct_nonflip": 11.19,
+   "cost_gt20_all": 0,
+   "cost_gt20_nonflip": 0,
+   "bySpd": {
+    "60": {
+     "rows": 27,
+     "F": 0,
+     "P": 27,
+     "S": 0,
+     "unreach": 0,
+     "min_up": 0.9991,
+     "max_pitch": 0.0431,
+     "min_contact": 2,
+     "mean_stop_d": 10.17
+    },
+    "100": {
+     "rows": 27,
+     "F": 0,
+     "P": 27,
+     "S": 0,
+     "unreach": 0,
+     "min_up": 0.9991,
+     "max_pitch": 0.0433,
+     "min_contact": 2,
+     "mean_stop_d": 25.92
+    },
+    "140": {
+     "rows": 27,
+     "F": 0,
+     "P": 27,
+     "S": 0,
+     "unreach": 0,
+     "min_up": 0.9991,
+     "max_pitch": 0.0434,
+     "min_contact": 2,
+     "mean_stop_d": 48.66
+    },
+    "top": {
+     "rows": 27,
+     "F": 0,
+     "P": 27,
+     "S": 0,
+     "unreach": 0,
+     "min_up": 0.9991,
+     "max_pitch": 0.0434,
+     "min_contact": 2,
+     "mean_stop_d": 138.36
+    }
+   }
+  },
+  "SUPER_ferrari_default|V_FRONT_ONLY": {
+   "rows": 108,
+   "F": 54,
+   "P": 54,
+   "S": 0,
+   "unreach": 0,
+   "min_up": -1,
+   "max_pitch": 1.5697,
+   "min_contact": 0,
+   "max_stop_d_pct_all": -17.67,
+   "max_stop_d_pct_nonflip": -17.67,
+   "cost_gt20_all": 0,
+   "cost_gt20_nonflip": 0,
+   "bySpd": {
+    "60": {
+     "rows": 27,
+     "F": 0,
+     "P": 27,
+     "S": 0,
+     "unreach": 0,
+     "min_up": 0.8649,
+     "max_pitch": 0.5259,
+     "min_contact": 0,
+     "mean_stop_d": 7.61
+    },
+    "100": {
+     "rows": 27,
+     "F": 0,
+     "P": 27,
+     "S": 0,
+     "unreach": 0,
+     "min_up": 0.2728,
+     "max_pitch": 1.2945,
+     "min_contact": 0,
+     "mean_stop_d": 16.51
+    },
+    "140": {
+     "rows": 27,
+     "F": 27,
+     "P": 0,
+     "S": 0,
+     "unreach": 0,
+     "min_up": -0.5902,
+     "max_pitch": 1.5686,
+     "min_contact": 0,
+     "mean_stop_d": 25.83
+    },
+    "top": {
+     "rows": 27,
+     "F": 27,
+     "P": 0,
+     "S": 0,
+     "unreach": 0,
+     "min_up": -1,
+     "max_pitch": 1.5697,
+     "min_contact": 0,
+     "mean_stop_d": 50.72
+    }
+   }
+  },
+  "SUPER_ferrari_default|V_REAR_ONLY": {
+   "rows": 108,
+   "F": 0,
+   "P": 108,
+   "S": 0,
+   "unreach": 0,
+   "min_up": 0.9988,
+   "max_pitch": 0.0485,
+   "min_contact": 2,
+   "max_stop_d_pct_all": 7.18,
+   "max_stop_d_pct_nonflip": 7.18,
+   "cost_gt20_all": 0,
+   "cost_gt20_nonflip": 0,
+   "bySpd": {
+    "60": {
+     "rows": 27,
+     "F": 0,
+     "P": 27,
+     "S": 0,
+     "unreach": 0,
+     "min_up": 0.9988,
+     "max_pitch": 0.0484,
+     "min_contact": 2,
+     "mean_stop_d": 9.97
+    },
+    "100": {
+     "rows": 27,
+     "F": 0,
+     "P": 27,
+     "S": 0,
+     "unreach": 0,
+     "min_up": 0.9988,
+     "max_pitch": 0.0485,
+     "min_contact": 2,
+     "mean_stop_d": 24.48
+    },
+    "140": {
+     "rows": 27,
+     "F": 0,
+     "P": 27,
+     "S": 0,
+     "unreach": 0,
+     "min_up": 0.9989,
+     "max_pitch": 0.0461,
+     "min_contact": 2,
+     "mean_stop_d": 45.57
+    },
+    "top": {
+     "rows": 27,
+     "F": 0,
+     "P": 27,
+     "S": 0,
+     "unreach": 0,
+     "min_up": 0.999,
+     "max_pitch": 0.0458,
+     "min_contact": 2,
+     "mean_stop_d": 126.7
+    }
+   }
+  },
+  "SUPER_ferrari_default|V_RAMP_015": {
+   "rows": 108,
+   "F": 0,
+   "P": 108,
+   "S": 0,
+   "unreach": 0,
+   "min_up": 0.9985,
+   "max_pitch": 0.0555,
+   "min_contact": 2,
+   "max_stop_d_pct_all": 8.67,
+   "max_stop_d_pct_nonflip": 8.67,
+   "cost_gt20_all": 0,
+   "cost_gt20_nonflip": 0,
+   "bySpd": {
+    "60": {
+     "rows": 27,
+     "F": 0,
+     "P": 27,
+     "S": 0,
+     "unreach": 0,
+     "min_up": 0.9985,
+     "max_pitch": 0.0555,
+     "min_contact": 2,
+     "mean_stop_d": 10.15
+    },
+    "100": {
+     "rows": 27,
+     "F": 0,
+     "P": 27,
+     "S": 0,
+     "unreach": 0,
+     "min_up": 0.9986,
+     "max_pitch": 0.0531,
+     "min_contact": 2,
+     "mean_stop_d": 25.05
+    },
+    "140": {
+     "rows": 27,
+     "F": 0,
+     "P": 27,
+     "S": 0,
+     "unreach": 0,
+     "min_up": 0.9985,
+     "max_pitch": 0.0544,
+     "min_contact": 2,
+     "mean_stop_d": 45.7
+    },
+    "top": {
+     "rows": 27,
+     "F": 0,
+     "P": 27,
+     "S": 0,
+     "unreach": 0,
+     "min_up": 0.9985,
+     "max_pitch": 0.0539,
+     "min_contact": 2,
+     "mean_stop_d": 126.77
+    }
+   }
+  },
+  "SUPER_ferrari_default|V_RAMP_030": {
+   "rows": 108,
+   "F": 0,
+   "P": 108,
+   "S": 0,
+   "unreach": 0,
+   "min_up": 0.9988,
+   "max_pitch": 0.0482,
+   "min_contact": 2,
+   "max_stop_d_pct_all": 15.51,
+   "max_stop_d_pct_nonflip": 15.51,
+   "cost_gt20_all": 0,
+   "cost_gt20_nonflip": 0,
+   "bySpd": {
+    "60": {
+     "rows": 27,
+     "F": 0,
+     "P": 27,
+     "S": 0,
+     "unreach": 0,
+     "min_up": 0.9988,
+     "max_pitch": 0.0482,
+     "min_contact": 2,
+     "mean_stop_d": 10.81
+    },
+    "100": {
+     "rows": 27,
+     "F": 0,
+     "P": 27,
+     "S": 0,
+     "unreach": 0,
+     "min_up": 0.9989,
+     "max_pitch": 0.0467,
+     "min_contact": 2,
+     "mean_stop_d": 25.6
+    },
+    "140": {
+     "rows": 27,
+     "F": 0,
+     "P": 27,
+     "S": 0,
+     "unreach": 0,
+     "min_up": 0.9989,
+     "max_pitch": 0.0469,
+     "min_contact": 2,
+     "mean_stop_d": 46.57
+    },
+    "top": {
+     "rows": 27,
+     "F": 0,
+     "P": 27,
+     "S": 0,
+     "unreach": 0,
+     "min_up": 0.9989,
+     "max_pitch": 0.0479,
+     "min_contact": 2,
+     "mean_stop_d": 128.37
+    }
+   }
+  },
+  "MUSCLE|V_BASE": {
+   "rows": 108,
+   "F": 0,
+   "P": 108,
+   "S": 0,
+   "unreach": 0,
+   "min_up": 0.9986,
+   "max_pitch": 0.0526,
+   "min_contact": 2,
+   "max_stop_d_pct_all": 0,
+   "max_stop_d_pct_nonflip": 0,
+   "cost_gt20_all": 0,
+   "cost_gt20_nonflip": 0,
+   "bySpd": {
+    "60": {
+     "rows": 27,
+     "F": 0,
+     "P": 27,
+     "S": 0,
+     "unreach": 0,
+     "min_up": 0.9986,
+     "max_pitch": 0.0526,
+     "min_contact": 2,
+     "mean_stop_d": 9.17
+    },
+    "100": {
+     "rows": 27,
+     "F": 0,
+     "P": 27,
+     "S": 0,
+     "unreach": 0,
+     "min_up": 0.9987,
+     "max_pitch": 0.0516,
+     "min_contact": 2,
+     "mean_stop_d": 22.89
+    },
+    "140": {
+     "rows": 27,
+     "F": 0,
+     "P": 27,
+     "S": 0,
+     "unreach": 0,
+     "min_up": 0.9987,
+     "max_pitch": 0.0501,
+     "min_contact": 2,
+     "mean_stop_d": 42.05
+    },
+    "top": {
+     "rows": 27,
+     "F": 0,
+     "P": 27,
+     "S": 0,
+     "unreach": 0,
+     "min_up": 0.9987,
+     "max_pitch": 0.0512,
+     "min_contact": 2,
+     "mean_stop_d": 120.62
+    }
+   }
+  },
+  "MUSCLE|V_SCALE_050": {
+   "rows": 108,
+   "F": 0,
+   "P": 0,
+   "S": 108,
+   "unreach": 0,
+   "min_up": 0.9996,
+   "max_pitch": 0.0289,
+   "min_contact": 4,
+   "max_stop_d_pct_all": 61.42,
+   "max_stop_d_pct_nonflip": 61.42,
+   "cost_gt20_all": 108,
+   "cost_gt20_nonflip": 108,
+   "bySpd": {
+    "60": {
+     "rows": 27,
+     "F": 0,
+     "P": 0,
+     "S": 27,
+     "unreach": 0,
+     "min_up": 0.9996,
+     "max_pitch": 0.0285,
+     "min_contact": 4,
+     "mean_stop_d": 13.9
+    },
+    "100": {
+     "rows": 27,
+     "F": 0,
+     "P": 0,
+     "S": 27,
+     "unreach": 0,
+     "min_up": 0.9996,
+     "max_pitch": 0.0283,
+     "min_contact": 4,
+     "mean_stop_d": 36.05
+    },
+    "140": {
+     "rows": 27,
+     "F": 0,
+     "P": 0,
+     "S": 27,
+     "unreach": 0,
+     "min_up": 0.9996,
+     "max_pitch": 0.0285,
+     "min_contact": 4,
+     "mean_stop_d": 67.47
+    },
+    "top": {
+     "rows": 27,
+     "F": 0,
+     "P": 0,
+     "S": 27,
+     "unreach": 0,
+     "min_up": 0.9996,
+     "max_pitch": 0.0289,
+     "min_contact": 4,
+     "mean_stop_d": 190.3
+    }
+   }
+  },
+  "MUSCLE|V_SCALE_075": {
+   "rows": 108,
+   "F": 0,
+   "P": 90,
+   "S": 18,
+   "unreach": 0,
+   "min_up": 0.9992,
+   "max_pitch": 0.0408,
+   "min_contact": 2,
+   "max_stop_d_pct_all": 14.74,
+   "max_stop_d_pct_nonflip": 14.74,
+   "cost_gt20_all": 0,
+   "cost_gt20_nonflip": 0,
+   "bySpd": {
+    "60": {
+     "rows": 27,
+     "F": 0,
+     "P": 18,
+     "S": 9,
+     "unreach": 0,
+     "min_up": 0.9992,
+     "max_pitch": 0.0401,
+     "min_contact": 2,
+     "mean_stop_d": 9.88
+    },
+    "100": {
+     "rows": 27,
+     "F": 0,
+     "P": 18,
+     "S": 9,
+     "unreach": 0,
+     "min_up": 0.9992,
+     "max_pitch": 0.0399,
+     "min_contact": 2,
+     "mean_stop_d": 25.28
+    },
+    "140": {
+     "rows": 27,
+     "F": 0,
+     "P": 27,
+     "S": 0,
+     "unreach": 0,
+     "min_up": 0.9992,
+     "max_pitch": 0.0402,
+     "min_contact": 2,
+     "mean_stop_d": 47.76
+    },
+    "top": {
+     "rows": 27,
+     "F": 0,
+     "P": 27,
+     "S": 0,
+     "unreach": 0,
+     "min_up": 0.9992,
+     "max_pitch": 0.0408,
+     "min_contact": 2,
+     "mean_stop_d": 137.66
+    }
+   }
+  },
+  "MUSCLE|V_FRONT_ONLY": {
+   "rows": 108,
+   "F": 27,
+   "P": 81,
+   "S": 0,
+   "unreach": 0,
+   "min_up": -0.9999,
+   "max_pitch": 1.5528,
+   "min_contact": 0,
+   "max_stop_d_pct_all": -15.09,
+   "max_stop_d_pct_nonflip": -15.09,
+   "cost_gt20_all": 0,
+   "cost_gt20_nonflip": 0,
+   "bySpd": {
+    "60": {
+     "rows": 27,
+     "F": 0,
+     "P": 27,
+     "S": 0,
+     "unreach": 0,
+     "min_up": 0.9124,
+     "max_pitch": 0.4216,
+     "min_contact": 2,
+     "mean_stop_d": 7.7
+    },
+    "100": {
+     "rows": 27,
+     "F": 0,
+     "P": 27,
+     "S": 0,
+     "unreach": 0,
+     "min_up": 0.4172,
+     "max_pitch": 1.1404,
+     "min_contact": 0,
+     "mean_stop_d": 17.42
+    },
+    "140": {
+     "rows": 27,
+     "F": 0,
+     "P": 27,
+     "S": 0,
+     "unreach": 0,
+     "min_up": 0.2537,
+     "max_pitch": 1.3143,
+     "min_contact": 0,
+     "mean_stop_d": 27.5
+    },
+    "top": {
+     "rows": 27,
+     "F": 27,
+     "P": 0,
+     "S": 0,
+     "unreach": 0,
+     "min_up": -0.9999,
+     "max_pitch": 1.5528,
+     "min_contact": 0,
+     "mean_stop_d": 54.59
+    }
+   }
+  },
+  "MUSCLE|V_REAR_ONLY": {
+   "rows": 108,
+   "F": 0,
+   "P": 108,
+   "S": 0,
+   "unreach": 0,
+   "min_up": 0.999,
+   "max_pitch": 0.0447,
+   "min_contact": 2,
+   "max_stop_d_pct_all": 5.95,
+   "max_stop_d_pct_nonflip": 5.95,
+   "cost_gt20_all": 0,
+   "cost_gt20_nonflip": 0,
+   "bySpd": {
+    "60": {
+     "rows": 27,
+     "F": 0,
+     "P": 27,
+     "S": 0,
+     "unreach": 0,
+     "min_up": 0.999,
+     "max_pitch": 0.0445,
+     "min_contact": 2,
+     "mean_stop_d": 9.49
+    },
+    "100": {
+     "rows": 27,
+     "F": 0,
+     "P": 27,
+     "S": 0,
+     "unreach": 0,
+     "min_up": 0.999,
+     "max_pitch": 0.0447,
+     "min_contact": 2,
+     "mean_stop_d": 23.29
+    },
+    "140": {
+     "rows": 27,
+     "F": 0,
+     "P": 27,
+     "S": 0,
+     "unreach": 0,
+     "min_up": 0.999,
+     "max_pitch": 0.0438,
+     "min_contact": 2,
+     "mean_stop_d": 43.67
+    },
+    "top": {
+     "rows": 27,
+     "F": 0,
+     "P": 27,
+     "S": 0,
+     "unreach": 0,
+     "min_up": 0.999,
+     "max_pitch": 0.0441,
+     "min_contact": 2,
+     "mean_stop_d": 122.56
+    }
+   }
+  },
+  "MUSCLE|V_RAMP_015": {
+   "rows": 108,
+   "F": 0,
+   "P": 108,
+   "S": 0,
+   "unreach": 0,
+   "min_up": 0.9987,
+   "max_pitch": 0.051,
+   "min_contact": 2,
+   "max_stop_d_pct_all": 7.99,
+   "max_stop_d_pct_nonflip": 7.99,
+   "cost_gt20_all": 0,
+   "cost_gt20_nonflip": 0,
+   "bySpd": {
+    "60": {
+     "rows": 27,
+     "F": 0,
+     "P": 27,
+     "S": 0,
+     "unreach": 0,
+     "min_up": 0.9988,
+     "max_pitch": 0.0498,
+     "min_contact": 2,
+     "mean_stop_d": 9.83
+    },
+    "100": {
+     "rows": 27,
+     "F": 0,
+     "P": 27,
+     "S": 0,
+     "unreach": 0,
+     "min_up": 0.9988,
+     "max_pitch": 0.0493,
+     "min_contact": 2,
+     "mean_stop_d": 23.95
+    },
+    "140": {
+     "rows": 27,
+     "F": 0,
+     "P": 27,
+     "S": 0,
+     "unreach": 0,
+     "min_up": 0.9988,
+     "max_pitch": 0.0484,
+     "min_contact": 2,
+     "mean_stop_d": 43.6
+    },
+    "top": {
+     "rows": 27,
+     "F": 0,
+     "P": 27,
+     "S": 0,
+     "unreach": 0,
+     "min_up": 0.9987,
+     "max_pitch": 0.051,
+     "min_contact": 2,
+     "mean_stop_d": 122.52
+    }
+   }
+  },
+  "MUSCLE|V_RAMP_030": {
+   "rows": 108,
+   "F": 0,
+   "P": 108,
+   "S": 0,
+   "unreach": 0,
+   "min_up": 0.999,
+   "max_pitch": 0.0445,
+   "min_contact": 2,
+   "max_stop_d_pct_all": 15.31,
+   "max_stop_d_pct_nonflip": 15.31,
+   "cost_gt20_all": 0,
+   "cost_gt20_nonflip": 0,
+   "bySpd": {
+    "60": {
+     "rows": 27,
+     "F": 0,
+     "P": 27,
+     "S": 0,
+     "unreach": 0,
+     "min_up": 0.999,
+     "max_pitch": 0.0444,
+     "min_contact": 2,
+     "mean_stop_d": 10.37
+    },
+    "100": {
+     "rows": 27,
+     "F": 0,
+     "P": 27,
+     "S": 0,
+     "unreach": 0,
+     "min_up": 0.999,
+     "max_pitch": 0.0445,
+     "min_contact": 2,
+     "mean_stop_d": 24.89
+    },
+    "140": {
+     "rows": 27,
+     "F": 0,
+     "P": 27,
+     "S": 0,
+     "unreach": 0,
+     "min_up": 0.999,
+     "max_pitch": 0.0444,
+     "min_contact": 2,
+     "mean_stop_d": 44.73
+    },
+    "top": {
+     "rows": 27,
+     "F": 0,
+     "P": 27,
+     "S": 0,
+     "unreach": 0,
+     "min_up": 0.999,
+     "max_pitch": 0.0444,
+     "min_contact": 2,
+     "mean_stop_d": 122.97
+    }
+   }
+  }
+ },
+ "neg": {
+  "mislabelled_variant": true,
+  "flipped_class": true,
+  "missing_row": true,
+  "truncated_trace": true,
+  "wrong_stop_d": true,
+  "step_mismatch_marked_ok": true
+ },
+ "pos": {
+  "r0_monster_140_top_flip": true,
+  "r1_monster_driven_flip": true,
+  "r2_monster_front_only_flip": true
+ },
+ "fails": []
+}
