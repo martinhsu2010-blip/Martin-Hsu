@@ -16,3 +16,6 @@ Reference: main c3a570f2, BASE index.html sha256 d1a2f20a…a082, CACHE `vh-2026
 - **A2v14-C4 (caps):** accept 150 production (A 80 / B 60 / shared 10) and 850 tests, combined 1000; 90% STOP lines as in §5. Ledger: Gemini's report shows 0 lines authored, no branch, no PR (verified: no gemini/T-020A2ab ref). Planned cumulative 4240 + 900 (old v1.3) was 5140; replacing the unspent v1.3 envelope with 1000 gives 5240. Attribution counted cumulatively, including copied helpers and failed attempts.
 - **A2v14-C5 (delivery):** D-193 Y unchanged; D-195 device baseline method (PR #285) applies; release only after independent PASS, CI, both baselines, Martin acceptance; CACHE bump by Claude-review only.
 - **A2v14-C6 (process):** Claude-review does not edit the design; any gate failure STOPs back to ChatGPT/Martin. Gemini starts only on a fresh separate "授權" after C3 passes and manifest v1.1 is frozen (D-196 registers the spec; D-194 not reused).
+
+## Addendum — pre-start reference gate result (2026-12-09)
+A2v14-C3 executed after Martin's approval; PASS, see `specs/T-020A2-s1-manifest-v1.1.md` (manifest v1.1 frozen). C1 (B exit restore) and C4 (caps 150 + 850, combined 1000) approved by Martin as read from a bare "批准".
