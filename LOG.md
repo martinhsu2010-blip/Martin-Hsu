@@ -97,3 +97,4 @@
 2026-12-09: T-020A3 closed ACCEPT_EXISTING by Martin (D-203); no S0, no runtime change.
 2026-12-09: T-020B1 Spec v1.0 G0 reviewed (D-204): approve with conditions; nothing authorized.
 2026-12-09: T-020B1 closed ACCEPT_EXISTING by Martin (D-205); no S0, no runtime change.
+2026-12-09: T-020B2 Spec v1.0 G0 reviewed (D-206): approve with conditions; nothing authorized.
