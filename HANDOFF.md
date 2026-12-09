@@ -90,3 +90,4 @@
 2026-12-09: T-020A3 G0 done (D-202). Next: Martin approves/changes conditions and decides whether to run reduced S0; separate authorization for Codex S0.
 2026-12-09: T-020A3 closed ACCEPT_EXISTING (D-203). Nothing in progress or authorized.
 2026-12-09: T-020B1 G0 done (D-204). Next: Martin merges #294 (A3 closure) and decides whether to run S0; separate authorization for Codex S0.
+2026-12-09: T-020B1 closed ACCEPT_EXISTING (D-205). Nothing in progress or authorized.
