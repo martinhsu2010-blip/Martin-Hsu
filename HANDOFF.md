@@ -86,3 +86,4 @@
 2026-12-09: T-020A2ab re-authorized under Spec v1.4 (D-198). Next: Martin hands the brief to Gemini; Claude-review independent re-run; Martin captures device baselines; release only after PASS and acceptance.
 2026-12-09: T-020A2ab PR #289 code PASS (D-199). Next: Martin merges the lock PR, CI re-run on #289, Martin merges #289; device baselines (S26 Ultra, Tab S11, D-195) accepted; Claude CACHE bump release; Martin tests both devices.
 2026-12-09: T-020A2ab released (CACHE vh-2026-12-09-01, D-200). Next: Martin hand-feel test on both devices; rollback = revert + new CACHE bump. Nothing else authorized.
+2026-12-09: T-020A2 combined task Done and accepted (D-201). Nothing in progress; next task needs Martin's choice and a fresh authorization.
