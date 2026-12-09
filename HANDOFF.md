@@ -100,3 +100,4 @@
 2026-12-09: T-020C1 S0 accepted (D-212). Next: Martin decides S1 vs ACCEPT_EXISTING; if S1, ChatGPT writes the S1 spec (G05 ring), then G0.
 2026-12-09: T-020C1 S1 spec requested from ChatGPT (D-213). Next: G0 of the S1 spec.
 2026-12-09: T-020C1 S1 G0 done (D-214). Next: Martin approves and separately authorizes the preflight; then Claude-impl preflight with the S0 ZIP.
+2026-12-09: T-020C1 S1 preflight authorized (D-215) for a new Claude-impl session; awaiting its report for Claude-review.
