@@ -88,3 +88,4 @@
 2026-12-09: T-020A2ab released (CACHE vh-2026-12-09-01, D-200). Next: Martin hand-feel test on both devices; rollback = revert + new CACHE bump. Nothing else authorized.
 2026-12-09: T-020A2 combined task Done and accepted (D-201). Nothing in progress; next task needs Martin's choice and a fresh authorization.
 2026-12-09: T-020A3 G0 done (D-202). Next: Martin approves/changes conditions and decides whether to run reduced S0; separate authorization for Codex S0.
+2026-12-09: T-020A3 closed ACCEPT_EXISTING (D-203). Nothing in progress or authorized.
