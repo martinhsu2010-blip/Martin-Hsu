@@ -76,3 +76,4 @@
 2026-12-09: T-020A2-S0b accepted (D-180): SCOPE_NEEDS_DESIGN; neutral brake refuted, rear grip x1.25 effective with cornering cost; MONSTER brake pitch-over separate; no S1 scope.
 2026-12-09: T-020A2 Spec v1.1 registered (D-181) with G0 conditions A2v11-C1..C6; S0c method addendum next; nothing authorized.
 2026-12-09: T-020A2-S0c authorized (D-182), implementer Gemini, 500-line test-only envelope; nothing else authorized.
+2026-12-09: T-020A2-S0c accepted (D-183): READY_FOR_SCOPE_REVIEW, survivors V_B1_1.10-1.25; direction and S0d order not decided; no S1 scope.
