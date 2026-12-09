@@ -73,3 +73,4 @@
 2026-12-09: T-020A2-S0c accepted (D-183). Next: Martin chooses direction (A V_B1_1.10 / B 1.20-1.25 / C accept existing) and whether S0d goes first; device baselines before any S1; nothing authorized.
 2026-12-09: T-020A2 direction A chosen (D-184). Next: Martin and ChatGPT review `specs/T-020A2a-scope-proposal-v1.0.md`; Martin decides S0d order, S1 implementer, exit-restore approval; device baselines before any S1 release; nothing authorized.
 2026-12-09: D-185 S0d first, Gemini. Next: Martin authorizes the S0d addendum, hands the brief to Gemini; S1 unfrozen until S0d accepted; nothing authorized.
+2026-12-09: T-020A2-S0d authorized (D-186). Next: Martin hands the S0d brief to Gemini; Claude-review re-runs; S1 unfrozen until S0d accepted; device baselines before any S1 release.
