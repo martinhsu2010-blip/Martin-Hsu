@@ -134,3 +134,4 @@
 2026-12-10: D-244 env amendment PROPOSED. Next: Martin 合併, then OK to apply the temporary settings, then separate 授權 for CAP-C. Two auto-created Codex conversations may be deleted.
 2026-12-10: D-245 CAP-C Stage 1 accepted INCONCLUSIVE-for-network; Stage 2 (offline Blender 4.3.2, no network) proposed. Next: Martin 批准 refreeze, then 授權 Stage 2; remember to restore Codex network settings afterwards.
 2026-12-10: CAP-C PASS with caveats (D-246). Next: Martin restores Codex network settings, then decides Probe A registration (MPFB delivery route + reviewer) or PARK. Nothing authorized.
+2026-12-10: D-247 N1 network probe PROPOSED. Next: Martin 合併 then 授權; then decide route 2/3 from the result.
