@@ -113,3 +113,4 @@
 2026-12-10: T-020C2 registered PROPOSED (D-225). Next: Martin "授權" for S0; then Claude-impl session; S0 stops at the C2-C1 checkpoint.
 2026-12-10: T-020C2 S0 accepted (D-226). Next: Gemini verifies evidence; ChatGPT designs S1 scope (narrowest gate); Martin decides.
 2026-12-10: T-020C2 S1 spec G0 (D-227). Next: Martin merges, then separate "授權" for Stage P (Codex scratch, stops at the P1 checkpoint).
+2026-12-10: T-020C2 S1 Stage P1 FAIL (D-228). Next: Martin chooses ACCEPT_EXISTING or a ChatGPT redesign (range + brake release); nothing authorized.
