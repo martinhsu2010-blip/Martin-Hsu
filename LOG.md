@@ -116,3 +116,4 @@
 2026-12-10: PR #312 merged (D-222); CI wiring for t020c1_ring_check added; release pending Martin's authorization.
 2026-12-10: T-020C1 S1 released, CACHE vh-2026-12-10-01 (D-223); revert branch prepared.
 2026-12-10: T-020C1 S1 device check normal; closed (D-224).
+2026-12-10: T-020C2 spec G0 reviewed (D-225): approve with conditions, S0 only; nothing authorized.
