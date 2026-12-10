@@ -150,3 +150,4 @@
 2026-12-10: A1-0b accepted (D-253): GitHub route closed; extensions.blender.org allowed in Claude Code web env Default by Martin's approval; A1-0c PROPOSED.
 2026-12-10: A1-0c accepted (D-254): MPFB 2.0.18 on extensions.blender.org; pin approved; A1-1 PROPOSED.
 2026-12-10: A1-1 INCONCLUSIVE accepted (D-255): acquisition and hashes OK, enable step failed on wrong operator name; A1-2 (offline) PROPOSED.
+2026-12-10: A1-2 INVALID, A1 CLOSED INCONCLUSIVE (D-256); licence sweep to be done by Claude-review on Martin's zip copy.
