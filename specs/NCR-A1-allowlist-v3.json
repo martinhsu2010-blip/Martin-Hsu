@@ -1,0 +1,17 @@
+{
+  "id": "NCR-A1-allowlist",
+  "version": 3,
+  "supersedes": 2,
+  "status": "FROZEN-PROPOSED (D-252); stage A1-0b only; stage A1-1 hosts need a reviewed refreeze",
+  "reason": "extensions.blender.org is blocked by the implementer session's network settings (403 at the agent proxy); GitHub route reserved in v2 is activated for READ-ONLY listing only",
+  "stage_A1_0b": {
+    "max_requests": 3, "timeout_s": 15, "authentication": "none; no token or credential variable may be used",
+    "hosts": [
+      {"url": "https://api.github.com/repos/makehumancommunity/mpfb2/releases?per_page=5", "method": "GET", "max_body_kib": 256},
+      {"url": "browser_download_url of the single MPFB add-on zip found by the previous request", "method": "HEAD", "max_redirs": 0, "note": "record status and Location host, do not follow"},
+      {"url": "https://api.github.com/repos/makehumancommunity/mpfb2/license", "method": "GET", "max_body_kib": 64}
+    ]
+  },
+  "stage_A1_1_install": {"frozen_after_A1_0b": true, "candidate_hosts_only": ["files.pythonhosted.org (the approved bpy wheel)", "the exact GitHub asset host named by the Location header seen in A1-0b"], "caps": {"acquisitions": 2, "download_gib_total": 1, "scratch_gib": 3, "attempts_each": 1}},
+  "excluded": ["extensions.blender.org unless Martin changes the session network settings and Claude-review refreezes", "download.blender.org", "the MakeHuman system-assets pack", "any AI/3D generation service", "any login, account, API key, POST or credential variable"]
+}
