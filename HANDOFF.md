@@ -107,3 +107,4 @@
 2026-12-09: ring rerun PASS (D-219). Frozen hunk in the review file. Next: Martin waiver decision + "授權"; lock mapping PR by Claude-review before Claude-impl's S1 PR.
 2026-12-09: D-220 waiver recorded. Next: Martin "授權" for S1; Claude-review lock-mapping PR first, then Claude-impl PR.
 2026-12-09: D-221. Lock mapping merged -> send Claude-impl the S1 implementation block; Claude-review wires the new check into CI after the file exists, reviews identical HEAD, releases with revert + CACHE.
+2026-12-10: T-020C1 S1 code on main (11d2c601), not released. Next: Martin authorizes release; Claude-review bumps CACHE (revert prepared), Martin tests two devices on the elevated ring.
