@@ -1,0 +1,16 @@
+{
+  "id": "NCR-CAP-C-allowlist",
+  "version": "1.0",
+  "status": "FROZEN-PROPOSED (registration D-243; not authorized)",
+  "route": "official bpy wheel via PyPI (one route only; Blender CLI download host NOT included)",
+  "limits": {"max_exact_hosts": 8, "max_requests_total": 16, "timeout_s": 15, "auto_retry": false, "off_list_redirect": "STOP", "method": "HEAD (GET only if HEAD returns 405), no body download, at most 4 KiB non-binary metadata per host"},
+  "phase": "task (agent) phase only; no setup script, no install command",
+  "hosts": [
+    {"id": "H1", "url": "https://pypi.org/simple/bpy/", "purpose": "bpy package index reachability and version list headers", "expect": "200, no redirect off-list"},
+    {"id": "H2", "url": "https://files.pythonhosted.org/", "purpose": "PyPI file host reachability (exact wheel URL fixed only at install checkpoint)", "expect": "200/403/404/405 = connected; artifact availability NOT established"},
+    {"id": "H3", "url": "https://extensions.blender.org/add-ons/mpfb/", "purpose": "future MPFB host reachability only; no download", "expect": "200 or redirect within extensions.blender.org"},
+    {"id": "H4", "url": "https://github.com/makehumancommunity/mpfb2", "purpose": "future MPFB release host reachability only; no download", "expect": "200; release-asset redirect host recorded from Location header, NOT followed"}
+  ],
+  "reserved_unfrozen": ["GitHub release-asset host named by H4 Location header (needs reviewed refreeze)", "exact bpy wheel URL + SHA-256 (needs C0 Python/ABI facts and Martin approval)"],
+  "excluded": ["download.blender.org (second route)", "any vendor terms host", "any AI/3D generation service", "any login/credential/POST endpoint"]
+}
