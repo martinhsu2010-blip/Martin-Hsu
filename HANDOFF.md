@@ -131,3 +131,4 @@
 2026-12-10: S0b registered (D-240/D-241); extra reviewer omitted for CAP-C only. Next: Martin 授權 for the 6 frozen S0b retrievals.
 2026-12-10: S0b accepted (D-242), readiness BLOCKED; 2 follow-up retrievals left. Next: Martin chooses CAP-C registration path (needs Codex environment facts), refreeze for rig/Codex terms, or PARK.
 2026-12-10: CAP-C registered PROPOSED (D-243). Next: Martin 批准合併, then isolated Codex environment (preset OFF + 4 frozen domains) and separate 授權.
+2026-12-10: D-244 env amendment PROPOSED. Next: Martin 合併, then OK to apply the temporary settings, then separate 授權 for CAP-C. Two auto-created Codex conversations may be deleted.

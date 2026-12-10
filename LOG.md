@@ -138,3 +138,4 @@
 2026-12-10: Martin approved S0b v1.1 registration and omitted the extra reviewer for CAP-C (D-241); retrieval awaits 授權.
 2026-12-10: T-021A S0b executed (D-242): 5 retrievals, readiness BLOCKED (valid); D1 core assets CC0; gaps rig licence, Codex terms, operational proof; Martin disposition pending.
 2026-12-10: NCR-CAP-C registered PROPOSED (D-243); allowlist frozen (4 hosts); Codex Cloud settings read (internet off, preset on); awaits Martin settings action + 授權.
+2026-12-10: CAP-C environment amendment (D-244): isolated env impossible (one env per repo); temporary edit of Martin-Hsu with restore approved; nothing saved or changed yet.
