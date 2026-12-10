@@ -108,3 +108,4 @@
 2026-12-09: D-220 waiver recorded. Next: Martin "授權" for S1; Claude-review lock-mapping PR first, then Claude-impl PR.
 2026-12-09: D-221. Lock mapping merged -> send Claude-impl the S1 implementation block; Claude-review wires the new check into CI after the file exists, reviews identical HEAD, releases with revert + CACHE.
 2026-12-10: T-020C1 S1 code on main (11d2c601), not released. Next: Martin authorizes release; Claude-review bumps CACHE (revert prepared), Martin tests two devices on the elevated ring.
+2026-12-10: released T-020C1 S1 (CACHE vh-2026-12-10-01). Revert ready on branch revert/t020c1-s1 (CACHE -02). Next: Martin's two-device ring lap.
