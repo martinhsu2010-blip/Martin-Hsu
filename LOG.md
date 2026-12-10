@@ -114,3 +114,4 @@
 2026-12-09: D-220 device baseline waiver for T-020C1 S1 only.
 2026-12-09: D-221 S1 authorized; WE-03 lock mapping for the C1 hunk prepared and verified.
 2026-12-10: PR #312 merged (D-222); CI wiring for t020c1_ring_check added; release pending Martin's authorization.
+2026-12-10: T-020C1 S1 released, CACHE vh-2026-12-10-01 (D-223); revert branch prepared.
