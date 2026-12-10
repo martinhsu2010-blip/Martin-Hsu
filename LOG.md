@@ -132,3 +132,4 @@
 2026-12-10: NCR v1.1 G0 re-review (D-236): approve; awaiting Martin approval of both texts.
 2026-12-10: Martin deferred T-020D1 (kept, not closed); approved NCR v1.1 texts (decision D-237 at adoption).
 2026-12-10: NCR G-B amendment v1.1 adopted (D-237); T-021 umbrella registered; NCR-0 text approved but not registered.
+2026-12-10: NCR-0 registered as T-021A (D-238), PROPOSED, not authorized.
