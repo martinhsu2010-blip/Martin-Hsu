@@ -855,3 +855,4 @@ NCR A1 2026-12-10 (D-254): A1-0c accepted; pin approved; A1-1 PROPOSED (install 
 NCR A1 2026-12-10 (D-255): A1-1 INCONCLUSIVE; A1-2 PROPOSED (offline retry, licence sweep); nothing authorized.
 NCR A1 2026-12-10 (D-256): A1 closed INCONCLUSIVE; next: Claude-review licence sweep on Martin-supplied MPFB 2.0.18 zip; env Default domain revert pending.
 NCR 2026-12-11 (D-257): MPFB licence sweep done; G1 open; env Default domain revert pending Martin.
+NCR-MPFB-ENABLE 2026-12-11 (D-258): PROPOSED, spec specs/NCR-MPFB-ENABLE-spec-v1.0.md + G0 review (conditions E1..E12 win); one offline local enable attempt; not authorized.
