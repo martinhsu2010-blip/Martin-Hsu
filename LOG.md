@@ -143,3 +143,4 @@
 2026-12-10: NCR-CAP-C Stage 2 executed and accepted (D-246): PASS with caveats; fixture bytes transferred and independently reopened; Probe A still unregistered.
 2026-12-10: Codex network settings restored; MPFB delivery route 1 chosen (network probe N1 registered PROPOSED, D-247).
 2026-12-10: N1 done (no task network); route 3 chosen (D-248): separate Claude-impl + mandatory Gemini review for MPFB A1; nothing authorized.
+2026-12-10: G1/G3 follow-up URL list v3 frozen PROPOSED (D-249); retrieval awaits 授權.
