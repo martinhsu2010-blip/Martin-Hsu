@@ -1,0 +1,16 @@
+{
+  "id": "NCR-A1-allowlist",
+  "version": 5,
+  "supersedes": 4,
+  "status": "FROZEN-PROPOSED (D-254); stage A1-1 only; any change needs a reviewed refreeze",
+  "stage_A1_1_install": {
+    "hosts": [
+      {"host": "files.pythonhosted.org", "use": "pinned bpy wheel bpy-4.2.23-cp311-cp311-manylinux_2_28_x86_64.whl and its dependency wheels", "sha256_bpy": "9670c0c10b0307e518d4a6b015365a7d7adbfddf99f28889634fe12623ec95ff"},
+      {"host": "pypi.org", "use": "pip index for dependency resolution, binary wheels only (--only-binary=:all:)"},
+      {"host": "extensions.blender.org", "use": "pinned MPFB 2.0.18 zip, one same-host redirect hop", "url": "https://extensions.blender.org/download/sha256:c075b3e9b94b8e5556a5f03f4653602d02ea306de08126e8f55ed6dee28a2dad/add-on-mpfb-v2.0.18.zip?repository=%2Fapi%2Fv1%2Fextensions%2F&blender_version_min=4.2.0", "sha256_zip": "c075b3e9b94b8e5556a5f03f4653602d02ea306de08126e8f55ed6dee28a2dad"}
+    ],
+    "caps": {"acquisitions": 2, "download_gib_total": 1, "scratch_gib": 3, "attempts_each": 1, "authored_lines_cumulative_stop": 36, "lines_used_before": 13},
+    "authentication": "none; no token or credential variable may be used"
+  },
+  "excluded": ["api.github.com and github.com", "download.blender.org", "the MakeHuman system-assets pack", "any AI/3D generation service", "any login, account, API key, POST or credential variable"]
+}

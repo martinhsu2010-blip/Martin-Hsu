@@ -148,3 +148,4 @@
 2026-12-10: A1 (route 3) registered PROPOSED (D-251); A1-0 read-only first, refreeze before A1-1; nothing authorized.
 2026-12-10: A1-0 accepted (D-252): extensions host blocked, GitHub route proposed for read-only listing (A1-0b); first attempt invalid (ran in Codex).
 2026-12-10: A1-0b accepted (D-253): GitHub route closed; extensions.blender.org allowed in Claude Code web env Default by Martin's approval; A1-0c PROPOSED.
+2026-12-10: A1-0c accepted (D-254): MPFB 2.0.18 on extensions.blender.org; pin approved; A1-1 PROPOSED.
