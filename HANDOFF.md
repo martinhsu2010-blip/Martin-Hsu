@@ -123,3 +123,4 @@
 2026-12-10: T-020C4 PARKED by Martin; no active task.
 2026-12-10: T-020D1 G0 done (D-234). Next: Martin chooses park / S0a / larger design; nothing authorized.
 2026-12-10: NCR G0 done (D-235). Next: ChatGPT v1.1 per conditions, then Martin approval, registration PR, separate 授權.
+2026-12-10: NCR v1.1 approved at G0 (D-236). Next: Martin approval, merge 325/326, G-POL adoption PR, NCR-0 registration PR, freeze, 授權.
