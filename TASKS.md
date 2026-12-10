@@ -845,3 +845,4 @@ Owner: Claude-review (G0, verifier). Operator: Codex (conditional). Design: Chat
 NCR-CAP-C status 2026-12-10 (D-245): Stage 1 executed, BASE equivalent, tooling PASS (Blender 4.3.2), network BLOCKED; allowlist v1.1 (no hosts) proposed; Stage 2 not authorized.
 NCR-CAP-C 2026-12-10 (D-246): PASS with caveats; Probe A A1 may be considered for registration, not authorized.
 NCR-CAP-C N1 network probe 2026-12-10 (D-247): PROPOSED, 2 requests, read-only, not authorized.
+NCR-PROBE route 3 2026-12-10 (D-248): PROPOSED; A1 by a separate Claude-impl with mandatory Gemini review; gates in specs/NCR-PROBE-route3-amendment-v1.0.md; nothing authorized.
