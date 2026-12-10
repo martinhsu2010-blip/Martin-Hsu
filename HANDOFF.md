@@ -141,3 +141,4 @@
 2026-12-10: D-251 A1 registered PROPOSED. Next: Martin 合併, 授權 A1-0, open the implementer conversation with the brief; Gemini scope before A1-1.
 2026-12-10: D-252 A1-0 accepted, A1-0b PROPOSED. Next: Martin 合併 + 授權 A1-0b, give the brief to the same Claude implementer chat; then Claude-review pins and refreezes for A1-1.
 2026-12-10: D-253 A1-0b accepted, A1-0c PROPOSED. Next: Martin 合併 + 授權 A1-0c in the same Claude implementer chat (or a fresh one if the network change is not picked up); then Claude-review pins and refreezes for A1-1.
+2026-12-10: D-254 A1-0c accepted, A1-1 PROPOSED. Next: Martin 合併, Gemini scope decision, separate 授權, then brief to the same Claude implementer chat.
