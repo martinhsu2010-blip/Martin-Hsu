@@ -128,3 +128,4 @@
 2026-12-10: T-020C4 S0a accepted (D-233): no defect confirmed; PARK recommended.
 2026-12-10: Martin chose PARK for T-020C4 (D-233).
 2026-12-10: T-020D1 spec G0-reviewed (D-234): source-only; no defect worth a change; Martin to decide.
+2026-12-10: NCR-0 + G-B amendment G0-reviewed (D-235): approve with conditions; v1.1 needed; nothing registered.
