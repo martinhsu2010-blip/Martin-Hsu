@@ -129,3 +129,4 @@
 2026-12-10: T-021A S0a accepted (D-239), readiness BLOCKED. Next: Martin chooses PARK or a new documentary round (needs refreeze); NCR-1 not authorized.
 2026-12-10: T-021A S0b registered (D-240), URL list frozen (7 slots left). Next: Martin 授權 for S0b retrieval; NCR-PROBE stays unregistered until S0b accepted.
 2026-12-10: S0b registered (D-240/D-241); extra reviewer omitted for CAP-C only. Next: Martin 授權 for the 6 frozen S0b retrievals.
+2026-12-10: S0b accepted (D-242), readiness BLOCKED; 2 follow-up retrievals left. Next: Martin chooses CAP-C registration path (needs Codex environment facts), refreeze for rig/Codex terms, or PARK.
