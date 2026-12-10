@@ -117,3 +117,4 @@
 2026-12-10: T-020C1 S1 released, CACHE vh-2026-12-10-01 (D-223); revert branch prepared.
 2026-12-10: T-020C1 S1 device check normal; closed (D-224).
 2026-12-10: T-020C2 spec G0 reviewed (D-225): approve with conditions, S0 only; nothing authorized.
+2026-12-10: T-020C2 S0 (Codex scratch) independently verified and accepted (D-226).
