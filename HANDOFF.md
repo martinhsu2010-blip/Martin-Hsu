@@ -145,3 +145,4 @@
 2026-12-10: D-255 A1-1 INCONCLUSIVE, A1-2 PROPOSED (offline). Next: Martin 合併 + 授權 A1-2, brief and authorization line to the same Claude implementer chat; then Claude-review closes A1 and decides G1/G3.
 2026-12-10: D-256 A1 CLOSED INCONCLUSIVE. Next: Martin attaches the official MPFB 2.0.18 zip; Claude-review verifies sha256 and sweeps licences offline (no execution); then revert env Default domain on Martin's approval.
 2026-12-11: D-257 MPFB licence sweep recorded. Next: Martin decides NCR direction (G1 upstream statement, next probe or stop); revert env Default domain on his approval.
+2026-12-11: D-258 NCR-MPFB-ENABLE registered PROPOSED. Next: Martin approvals (E1, E6, E8, E9), Claude-review writes the frozen script and dry-runs on a dummy extension, Gemini reviews the script, implementer acknowledges, Martin 授權 quoting script sha256.
