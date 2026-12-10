@@ -111,3 +111,4 @@
 2026-12-10: released T-020C1 S1 (CACHE vh-2026-12-10-01). Revert ready on branch revert/t020c1-s1 (CACHE -02). Next: Martin's two-device ring lap.
 2026-12-10: T-020C1 closed (D-224). Next: ChatGPT decides whether to spec C2+ or other T-020 work; nothing authorized.
 2026-12-10: T-020C2 registered PROPOSED (D-225). Next: Martin "授權" for S0; then Claude-impl session; S0 stops at the C2-C1 checkpoint.
+2026-12-10: T-020C2 S0 accepted (D-226). Next: Gemini verifies evidence; ChatGPT designs S1 scope (narrowest gate); Martin decides.
