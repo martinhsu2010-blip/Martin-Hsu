@@ -135,3 +135,4 @@
 2026-12-10: NCR-0 registered as T-021A (D-238), PROPOSED, not authorized.
 2026-12-10: T-021A S0a executed and accepted (D-239): readiness BLOCKED (valid); inventory verified; Martin disposition pending.
 2026-12-10: NCR-0 S0b v1.1 and NCR-PROBE v1.1 (Codex conditional operator, CAP-C) G0-reviewed (D-240): approve with conditions; S0b registered PROPOSED; URL list v2 frozen; retrieval awaits 授權.
+2026-12-10: Martin approved S0b v1.1 registration and omitted the extra reviewer for CAP-C (D-241); retrieval awaits 授權.
