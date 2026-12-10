@@ -852,3 +852,4 @@ NCR Probe A A1 2026-12-10 (D-251): PROPOSED (route 3, separate Claude-impl, Gemi
 NCR A1 2026-12-10 (D-252): A1-0 accepted; A1-0b PROPOSED (read-only GitHub listing); nothing authorized.
 NCR A1 2026-12-10 (D-253): A1-0b accepted; A1-0c PROPOSED (read-only extensions.blender.org listing); nothing authorized.
 NCR A1 2026-12-10 (D-254): A1-0c accepted; pin approved; A1-1 PROPOSED (install in scratch venv); nothing authorized.
+NCR A1 2026-12-10 (D-255): A1-1 INCONCLUSIVE; A1-2 PROPOSED (offline retry, licence sweep); nothing authorized.
