@@ -127,3 +127,4 @@
 2026-12-10: T-020C4 spec G0-reviewed and registered PROPOSED (D-232): S0a static inventory only; implementer Codex.
 2026-12-10: T-020C4 S0a accepted (D-233): no defect confirmed; PARK recommended.
 2026-12-10: Martin chose PARK for T-020C4 (D-233).
+2026-12-10: T-020D1 spec G0-reviewed (D-234): source-only; no defect worth a change; Martin to decide.
