@@ -1,0 +1,8 @@
+{
+  "id": "NCR-A1-allowlist",
+  "version": 6,
+  "supersedes": 5,
+  "status": "FROZEN-PROPOSED (D-255); stage A1-2 only, OFFLINE",
+  "stage_A1_2_offline": {"hosts": [], "max_requests": 0, "note": "any network request is a violation; bpy online access stays False; existing scratch /tmp/ncr_a1 only", "caps": {"authored_lines_this_stage": 10, "lines_used_before": 36, "cumulative_stop": 46, "cumulative_hard": 50}},
+  "excluded": ["every host", "any login, account, API key, POST or credential variable", "git, gh, aws, add_repo"]
+}
