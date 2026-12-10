@@ -118,3 +118,4 @@
 2026-12-10: T-020C1 S1 device check normal; closed (D-224).
 2026-12-10: T-020C2 spec G0 reviewed (D-225): approve with conditions, S0 only; nothing authorized.
 2026-12-10: T-020C2 S0 (Codex scratch) independently verified and accepted (D-226).
+2026-12-10: T-020C2 S1 spec G0 reviewed (D-227): approve with conditions, scratch Stage P only; Gemini evidence check VERIFIED WITH NOTES; nothing authorized.
