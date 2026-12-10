@@ -122,3 +122,5 @@
 2026-12-10: T-020C2 S1 Stage P1 (Codex scratch) FAIL (D-228): range-only repair cannot pass; brake deadband coupling found; Martin to decide ACCEPT_EXISTING or redesign.
 2026-12-10: Martin chose ACCEPT_EXISTING for T-020C2 (D-229); T-020C2 closed.
 2026-12-10: T-020C3 spec G0 reviewed (D-230): approve with conditions, S0a static inventory only; nothing authorized.
+2026-12-10: T-020C3 S0a accepted (D-231): SCOPE_NEEDS_DESIGN; lights are visual only, no stop line/binding, brake coasting blocks a hold at red; Martin to decide.
+2026-12-10: Martin chose to PARK T-020C3 (keep for later, not closed).
