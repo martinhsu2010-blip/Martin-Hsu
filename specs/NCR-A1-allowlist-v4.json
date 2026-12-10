@@ -1,0 +1,17 @@
+{
+  "id": "NCR-A1-allowlist",
+  "version": 4,
+  "supersedes": 3,
+  "status": "FROZEN-PROPOSED (D-253); stage A1-0c only; stage A1-1 hosts need a reviewed refreeze",
+  "reason": "GitHub route closed by session repo scoping (A1-0b); Martin allowed extensions.blender.org in the Claude Code web environment 'Default' (D-253)",
+  "stage_A1_0c": {
+    "max_requests": 3, "timeout_s": 15, "authentication": "none; no token or credential variable may be used",
+    "hosts": [
+      {"url": "https://extensions.blender.org/add-ons/mpfb/", "method": "GET", "max_body_kib": 1024},
+      {"url": "the single MPFB add-on zip download link found in that page", "method": "HEAD", "max_redirs": 0, "note": "record status, Content-Length and Location host, do not follow"},
+      {"url": "spare: retry of one of the two above after a transient network failure only", "method": "same"}
+    ]
+  },
+  "stage_A1_1_install": {"frozen_after_A1_0c": true, "candidate_hosts_only": ["files.pythonhosted.org (the approved bpy wheel)", "the exact MPFB asset host named by the Location header seen in A1-0c, only after a reviewed refreeze and Martin's approval"], "caps": {"acquisitions": 2, "download_gib_total": 1, "scratch_gib": 3, "attempts_each": 1}},
+  "excluded": ["api.github.com and github.com (closed by session repo scoping)", "download.blender.org", "the MakeHuman system-assets pack", "any AI/3D generation service", "any login, account, API key, POST or credential variable"]
+}
