@@ -8421,16 +8421,7 @@
                 const speed = Math.abs(forwardSpeed);
                 const tightTurn = route[best].tightTurn;
                 const lookAhead = tightTurn ? 2 : Math.round((7 + speed * 0.55) / 2);
-                let tgt = route[(best + lookAhead) % n];
-                if (route.surface === 'ring' && !tightTurn) {
-                    const want = 7 + speed * 0.55; let c = 0, k = 0;
-                    for (; k < 16; k++) {
-                        const a = route[(best + k) % n], b = route[(best + k + 1) % n], sg = Math.sqrt((b.x - a.x) * (b.x - a.x) + (b.z - a.z) * (b.z - a.z));
-                        if (want < c + sg * 0.5) break;
-                        c += sg;
-                    }
-                    if (k < 16) tgt = route[(best + k) % n];
-                }
+                const tgt = route[(best + lookAhead) % n];
                 const curH = this.getForwardHeading();
                 let diff = Math.atan2(tgt.x - p.x, tgt.z - p.z) - curH;
                 while (diff > Math.PI) diff -= Math.PI * 2;
