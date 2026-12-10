@@ -119,3 +119,4 @@
 2026-12-10: T-020C2 spec G0 reviewed (D-225): approve with conditions, S0 only; nothing authorized.
 2026-12-10: T-020C2 S0 (Codex scratch) independently verified and accepted (D-226).
 2026-12-10: T-020C2 S1 spec G0 reviewed (D-227): approve with conditions, scratch Stage P only; Gemini evidence check VERIFIED WITH NOTES; nothing authorized.
+2026-12-10: T-020C2 S1 Stage P1 (Codex scratch) FAIL (D-228): range-only repair cannot pass; brake deadband coupling found; Martin to decide ACCEPT_EXISTING or redesign.
