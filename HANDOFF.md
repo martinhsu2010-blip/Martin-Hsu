@@ -114,3 +114,4 @@
 2026-12-10: T-020C2 S0 accepted (D-226). Next: Gemini verifies evidence; ChatGPT designs S1 scope (narrowest gate); Martin decides.
 2026-12-10: T-020C2 S1 spec G0 (D-227). Next: Martin merges, then separate "授權" for Stage P (Codex scratch, stops at the P1 checkpoint).
 2026-12-10: T-020C2 S1 Stage P1 FAIL (D-228). Next: Martin chooses ACCEPT_EXISTING or a ChatGPT redesign (range + brake release); nothing authorized.
+2026-12-10: T-020C2 CLOSED, ACCEPT_EXISTING (D-229). Known defect: AI follower can rear-end a stopped ordinary car (brake deadband at target 0 + 11 m detection). T-020C3/C4 unspecified.
