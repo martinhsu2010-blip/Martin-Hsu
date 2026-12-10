@@ -1,0 +1,20 @@
+{
+  "id": "NCR-A1-allowlist",
+  "version": 2,
+  "status": "FROZEN-PROPOSED (D-251); Stage A1-0 only; Stage A1-1 hosts/URLs need a reviewed refreeze after the A1-0 report",
+  "operator": "separate fresh Claude-impl conversation (scratch only, never the repository)",
+  "stage_A1_0_read_only": {
+    "max_requests": 8, "timeout_s": 15, "method": "HEAD or GET of an index/page only, no archive/binary download, no redirect following beyond one recorded hop, no retry",
+    "hosts": [
+      {"url": "https://pypi.org/simple/bpy/", "purpose": "list available bpy wheels, Python tags and sizes (read only)"},
+      {"url": "https://files.pythonhosted.org/", "purpose": "reachability headers only (no wheel download in A1-0)"},
+      {"url": "https://extensions.blender.org/add-ons/mpfb/", "purpose": "MPFB add-on page headers and the exact official download link text (no download)"}
+    ]
+  },
+  "stage_A1_1_install": {
+    "frozen_after_A1_0": true,
+    "candidate_hosts_only": ["files.pythonhosted.org (bpy wheel, exact filename and sha256 from the index)", "extensions.blender.org and the exact download/CDN host named by the page (single route, one MPFB package)"],
+    "caps": {"acquisitions": 2, "download_gib_total": 1, "scratch_gib": 3, "attempts_each": 1}
+  },
+  "excluded": ["github.com and any GitHub release host (single route policy; reserve only if extensions route is unavailable, by refreeze)", "download.blender.org", "the MakeHuman system-assets pack", "any AI/3D generation service", "any login, account, API key, POST"]
+}
