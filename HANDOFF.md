@@ -139,3 +139,4 @@
 2026-12-10: D-249 list v3 (2 retrievals: MPFB extensions page, LICENSE.ASSETS.md). Next: Martin 合併 then 授權 for the 2 retrievals.
 2026-12-10: D-250 G1/G3 results; no retrievals left. Next: Martin decides: accept rig/pack gaps for an A1-only technical check (register A1 + implementer brief + Gemini access), or PARK.
 2026-12-10: D-251 A1 registered PROPOSED. Next: Martin 合併, 授權 A1-0, open the implementer conversation with the brief; Gemini scope before A1-1.
+2026-12-10: D-252 A1-0 accepted, A1-0b PROPOSED. Next: Martin 合併 + 授權 A1-0b, give the brief to the same Claude implementer chat; then Claude-review pins and refreezes for A1-1.
