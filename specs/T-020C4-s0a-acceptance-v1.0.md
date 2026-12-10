@@ -17,3 +17,6 @@ Evidence: Codex plain-text bundle `T-020C4-S0a-bundle.txt` (318,578 bytes, sha25
 S0b, S0c, P, S1, perf and device work remain unauthorized; remaining planning envelope 285 scratch lines (350 minus 65), unallocated.
 - **A. PARK (recommended):** accept S0a, keep T-020C4 on file as PARKED with this evidence (no natural path to the wrong deck shown; G02 likely benign); reopen only through a revised ChatGPT S0b spec (new fixture rule), new G0 and a new "授權".
 - **B. Continue:** ask ChatGPT for a revised S0b spec, then new G0, "合併" and "授權"; the diagnostic will probably end NO_CHANGE or INCONCLUSIVE.
+
+## Martin's decision (2026-12-10 14:59)
+Option A: PARKED (kept for the future, not closed). Nothing authorized.
