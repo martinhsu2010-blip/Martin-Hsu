@@ -119,3 +119,5 @@
 2026-12-10: T-020C3 S0a accepted (D-231). Next: Martin chooses ACCEPT_EXISTING or new design; nothing authorized.
 2026-12-10: T-020C3 PARKED by Martin; no active task.
 2026-12-10: T-020C4 registered (D-232). Next: Martin "授權" for S0a (Codex, static inventory, <=65 lines).
+2026-12-10: T-020C4 S0a accepted (D-233). Next: Martin chooses PARK or revised S0b spec; nothing authorized.
+2026-12-10: T-020C4 PARKED by Martin; no active task.
