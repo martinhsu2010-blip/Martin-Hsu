@@ -139,3 +139,4 @@
 2026-12-10: T-021A S0b executed (D-242): 5 retrievals, readiness BLOCKED (valid); D1 core assets CC0; gaps rig licence, Codex terms, operational proof; Martin disposition pending.
 2026-12-10: NCR-CAP-C registered PROPOSED (D-243); allowlist frozen (4 hosts); Codex Cloud settings read (internet off, preset on); awaits Martin settings action + 授權.
 2026-12-10: CAP-C environment amendment (D-244): isolated env impossible (one env per repo); temporary edit of Martin-Hsu with restore approved; nothing saved or changed yet.
+2026-12-10: CAP-C Stage 1 executed, accepted INCONCLUSIVE (D-245): BASE equivalent, Blender 4.3.2 preinstalled, network BLOCKED; allowlist v1.1 refrozen (no hosts); Stage 2 awaits 批准 and 授權.

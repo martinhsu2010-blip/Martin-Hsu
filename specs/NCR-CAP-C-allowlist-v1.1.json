@@ -1,0 +1,16 @@
+{
+  "id": "NCR-CAP-C-allowlist",
+  "version": "1.1",
+  "supersedes": "1.0",
+  "status": "REFROZEN-PROPOSED (D-245; not authorized for Stage 2 until Martin 授權)",
+  "route": "preinstalled Blender 4.3.2 at /usr/bin/blender (observed Stage 1); no install, no bpy wheel, no download",
+  "required_hosts_for_CAP_C": [],
+  "informational_hosts_not_required": [
+    {"id": "H3", "url": "https://extensions.blender.org/add-ons/mpfb/", "note": "future MPFB acquisition only; Stage 1 result BLOCKED (proxy 127.0.0.1:8080 refused), reachability UNPROVEN"},
+    {"id": "H4", "url": "https://github.com/makehumancommunity/mpfb2", "note": "future MPFB acquisition only; Stage 1 result BLOCKED (same), UNPROVEN"}
+  ],
+  "dropped": [{"id": "H1", "url": "https://pypi.org/simple/bpy/"}, {"id": "H2", "url": "https://files.pythonhosted.org/"}],
+  "dropped_reason": "bpy wheel route unnecessary because a preinstalled Blender exists (spec C1: remove by approved refreeze)",
+  "stage2_network": "none; any network request in Stage 2 is a violation",
+  "limits": {"stage2_script_lines": 36, "note": "Stage 1 used an unreported number of lines; counted conservatively as 36 of cap 80/STOP72"}
+}
