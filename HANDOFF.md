@@ -137,3 +137,4 @@
 2026-12-10: D-247 N1 network probe PROPOSED. Next: Martin 合併 then 授權; then decide route 2/3 from the result.
 2026-12-10: D-248 route-3 amendment PROPOSED. Next: Martin 合併; then G0 refreeze + 授權 for the 2 rights retrievals (G1/G3); implementer is a separate Claude conversation.
 2026-12-10: D-249 list v3 (2 retrievals: MPFB extensions page, LICENSE.ASSETS.md). Next: Martin 合併 then 授權 for the 2 retrievals.
+2026-12-10: D-250 G1/G3 results; no retrievals left. Next: Martin decides: accept rig/pack gaps for an A1-only technical check (register A1 + implementer brief + Gemini access), or PARK.
