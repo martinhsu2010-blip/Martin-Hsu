@@ -17,3 +17,6 @@ D-228: below 1.5 m/s at target zero the brake releases and the car coasts at 1.2
 ## Options for Martin (nothing authorized)
 - **A. ACCEPT_EXISTING (recommended):** AI cars keep ignoring the lights (visual only); T-020C3 closes. The lamp-orientation inconsistency could be a separate tiny visual task later if wanted.
 - **B. New spec by ChatGPT** covering semantics, stop lines and brake release as a multi-child programme; each child needs its own G0, approval and authorization.
+
+## Martin's decision (2026-12-10)
+PARKED: kept for the future, not closed and not rejected. Nothing authorized.

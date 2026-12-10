@@ -117,3 +117,4 @@
 2026-12-10: T-020C2 CLOSED, ACCEPT_EXISTING (D-229). Known defect: AI follower can rear-end a stopped ordinary car (brake deadband at target 0 + 11 m detection). T-020C3/C4 unspecified.
 2026-12-10: T-020C3 registered PROPOSED (D-230). Next: Martin "授權" for S0a (Codex static inventory, <=60 lines); S0b held pending feasibility note.
 2026-12-10: T-020C3 S0a accepted (D-231). Next: Martin chooses ACCEPT_EXISTING or new design; nothing authorized.
+2026-12-10: T-020C3 PARKED by Martin; no active task.
