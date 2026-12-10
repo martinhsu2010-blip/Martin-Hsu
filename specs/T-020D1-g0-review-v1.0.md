@@ -27,3 +27,6 @@ Not recommended. If chosen: single scratch file <= 100 lines (STOP 90), static o
 - **A. ACCEPT_EXISTING / PARK D1 (recommended).** Existing behaviour stays; evidence above is kept. A real pedestrian project would start from a new ChatGPT design (crossings, avoidance, activity).
 - **B. Approve S0a anyway** (repeats my static check).
 - **C. Ask ChatGPT for a larger pedestrian design** (crossings/avoidance) as a new multi-stage task.
+
+## Martin's decision (2026-12-10 19:14)
+D1 DEFERRED (保留), not closed, nothing authorized.
