@@ -134,3 +134,4 @@
 2026-12-10: NCR G-B amendment v1.1 adopted (D-237); T-021 umbrella registered; NCR-0 text approved but not registered.
 2026-12-10: NCR-0 registered as T-021A (D-238), PROPOSED, not authorized.
 2026-12-10: T-021A S0a executed and accepted (D-239): readiness BLOCKED (valid); inventory verified; Martin disposition pending.
+2026-12-10: Martin merged #329 and chose route 3 (AI image-to-3D), not PARK (D-240); round-2 URL list v2 frozen; retrieval awaits 授權.

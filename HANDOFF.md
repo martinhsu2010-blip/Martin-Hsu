@@ -127,3 +127,4 @@
 2026-12-10: NCR amendment adopted (D-237). Next: separate NCR-0 registration docs PR (T-021A), then pre-start freeze, then Martin 授權.
 2026-12-10: T-021A registered (D-238). Next: Claude-review pre-start freeze, then Martin 授權.
 2026-12-10: T-021A S0a accepted (D-239), readiness BLOCKED. Next: Martin chooses PARK or a new documentary round (needs refreeze); NCR-1 not authorized.
+2026-12-10: T-021A round 2 (route 3) frozen (D-240). Next: Martin merges the list PR and gives 授權; Claude-review retrieves 7 remaining slots, then updates readiness.

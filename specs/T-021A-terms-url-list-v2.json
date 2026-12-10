@@ -1,0 +1,83 @@
+{
+  "version": 2,
+  "task": "T-021A",
+  "round": "R2 (route 3: AI image-to-3D)",
+  "base_main": "839e9006",
+  "caps": {
+    "initial_total": 12,
+    "followup_total": 4,
+    "hard_total": 16
+  },
+  "used_before_round": {
+    "initial": 8,
+    "followup": 1,
+    "note": "slots 1-7 (+1 blocked retry) and slot 13 (Higgsfield terms tail) from round 1; frozen v1 list sha256 e24c33c7...0bb5b"
+  },
+  "remaining": {
+    "initial": 4,
+    "followup": 3
+  },
+  "rules": "Only these URLs. Any redirect outside this list or any new URL needs a reviewed refreeze. No login, no paywall, no account action, no generation. Failed attempts count.",
+  "urls": [
+    {
+      "slot": 9,
+      "bucket": "initial",
+      "url": "https://www.meshy.ai/terms-of-use",
+      "host": "www.meshy.ai",
+      "question": "Meshy ToS: output ownership/licence by plan, redistribution inside a downloadable game file, offline copies, attribution, input and training restrictions",
+      "priority": "high"
+    },
+    {
+      "slot": 10,
+      "bucket": "initial",
+      "url": "https://www.tripo3d.ai/terms",
+      "host": "www.tripo3d.ai",
+      "question": "Tripo ToS: same questions; free-tier output rights, paid-tier rights, private/public model condition",
+      "priority": "high"
+    },
+    {
+      "slot": 11,
+      "bucket": "initial",
+      "url": "https://higgsfield.ai/pricing.md",
+      "host": "higgsfield.ai",
+      "question": "Higgsfield plans, credits, watermark by plan, whether 3D generation exists and on which plan",
+      "priority": "high"
+    },
+    {
+      "slot": 12,
+      "bucket": "initial",
+      "url": "https://www.meshy.ai/pricing",
+      "host": "www.meshy.ai",
+      "question": "Meshy plans, credits, price, licence per tier, export formats (GLB, rig, animation)",
+      "priority": "medium"
+    },
+    {
+      "slot": 14,
+      "bucket": "follow-up",
+      "url": "https://help.meshy.ai/en/articles/16102098-can-i-use-meshy-assets-commercially",
+      "host": "help.meshy.ai",
+      "question": "Meshy help: plain-language rights by plan, public-publish condition, attribution",
+      "priority": "medium"
+    },
+    {
+      "slot": 15,
+      "bucket": "follow-up",
+      "url": "https://www.tripo3d.ai/help/privacy-policy/how-to-use-tripo-models-commercially",
+      "host": "www.tripo3d.ai",
+      "question": "Tripo help: commercial use by plan",
+      "priority": "medium"
+    },
+    {
+      "slot": 16,
+      "bucket": "follow-up",
+      "url": "https://www.tripo3d.ai/product-doc/studio/getting-started/pricing-credits",
+      "host": "www.tripo3d.ai",
+      "question": "Tripo pricing/credits and per-plan licence table",
+      "priority": "medium"
+    }
+  ],
+  "dropped_for_cap": [
+    "docs.blender.org manual license page (round 1 robots_disallowed)",
+    "Higgsfield 3D/supplemental terms (exact URL not yet discovered; may need refreeze)"
+  ]
+}
