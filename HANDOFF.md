@@ -132,3 +132,4 @@
 2026-12-10: S0b accepted (D-242), readiness BLOCKED; 2 follow-up retrievals left. Next: Martin chooses CAP-C registration path (needs Codex environment facts), refreeze for rig/Codex terms, or PARK.
 2026-12-10: CAP-C registered PROPOSED (D-243). Next: Martin 批准合併, then isolated Codex environment (preset OFF + 4 frozen domains) and separate 授權.
 2026-12-10: D-244 env amendment PROPOSED. Next: Martin 合併, then OK to apply the temporary settings, then separate 授權 for CAP-C. Two auto-created Codex conversations may be deleted.
+2026-12-10: D-245 CAP-C Stage 1 accepted INCONCLUSIVE-for-network; Stage 2 (offline Blender 4.3.2, no network) proposed. Next: Martin 批准 refreeze, then 授權 Stage 2; remember to restore Codex network settings afterwards.
