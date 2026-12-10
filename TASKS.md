@@ -821,3 +821,4 @@ T-020C1 S1 v1.1 (ring-only): D-216 reviewed the preflight (general rule FAIL, ri
 T-020C1 S1 ring rerun (D-219): PASS, hunk frozen in `specs/T-020C1-S1-ring-rerun-review-v1.0.md`; cumulative test lines 432/500. Next: Martin decides device baselines vs C1-only waiver, then separate "授權" for the S1 PR; Claude-review lock mapping first.
 T-020C1 S1: merged (#312, D-222), CI-wired; release + two-device ring check pending.
 T-020C1 S1: released (D-223); awaiting two-device elevated-ring check.
+T-020C1: CLOSED (S1 released, device check normal, D-224). C2-C4 unspecified.
