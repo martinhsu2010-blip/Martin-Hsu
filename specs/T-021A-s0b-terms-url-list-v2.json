@@ -1,0 +1,77 @@
+{
+  "task": "T-021A NCR-0 S0b",
+  "version": 2,
+  "supersedes": "URL list v1 (sha256 d38cc939310d8937d632da76ca7e1c6ca80c365a4d7d7ab1e35e1257b7c023fb, never merged)",
+  "base_main": "839e9006",
+  "cap": {
+    "initial_remaining": 4,
+    "followup_remaining": 3,
+    "total_remaining": 7,
+    "round1_used": "initial 8/12, follow-up 1/4"
+  },
+  "change_log": [
+    "R06 Anthropic consumer terms removed (Codex is the selected operator; Anthropic terms are not applicable by default)",
+    "R06 left reserved and UNFROZEN: use only if R04 does not establish Codex applicability; needs a reviewed refreeze with an exact Codex-specific URL (no discovery allowance left)",
+    "R04 question widened to cover Codex-authored parameters/scripts"
+  ],
+  "discovery_accounting": "Metadata-only discovery allowance for S0b is spent: 2 of 2 (official-domain queries run at the v1 freeze). No new discovery. Earlier exploratory web searches in this conversation predate the addendum, are not retrievals and are not rights evidence.",
+  "evidence_note": "WebFetch returns processed page text, not raw page bytes. For each retrieval the ledger records the exact URL, retrieval time (if shown) and a SHA-256 of the text exactly as received by Claude-review; this binds the evidence to what was read, not to the page's own bytes.",
+  "rules": "Only these URLs, one retrieval per slot, failed attempts count in their bucket, no redirect outside list without reviewed refreeze, no login, no download, no D2 or image service, no spending all seven merely to exhaust the cap.",
+  "urls": [
+    {
+      "slot": "R01",
+      "bucket": "initial",
+      "url": "https://static.makehumancommunity.org/about/license.html",
+      "host": "static.makehumancommunity.org",
+      "question": "MakeHuman/MPFB licence split: software vs core assets vs output; attribution; bare-mesh restrictions",
+      "method": "WebFetch (public page, single retrieval)"
+    },
+    {
+      "slot": "R02",
+      "bucket": "initial",
+      "url": "https://static.makehumancommunity.org/assets/assetpacks/makehuman_system_assets.html",
+      "host": "static.makehumancommunity.org",
+      "question": "Per-asset licence rows for system assets; any CC-BY item needing attribution; pack version and size; no optional-pack clearance",
+      "method": "WebFetch (public page, single retrieval)"
+    },
+    {
+      "slot": "R03",
+      "bucket": "initial",
+      "url": "https://github.com/makehumancommunity/makehuman/blob/master/LICENSE.md",
+      "host": "github.com",
+      "question": "Primary licence text: bundled assets and output sections, exception conditions; record retrieval time and any commit shown",
+      "method": "WebFetch (public page, single retrieval)"
+    },
+    {
+      "slot": "R04",
+      "bucket": "initial",
+      "url": "https://openai.com/policies/terms-of-use/",
+      "host": "openai.com",
+      "question": "TEXT route: output ownership/use terms for the ChatGPT-authored brief; establish whether the same terms govern Codex-authored parameters/scripts or a different document applies",
+      "method": "WebFetch (public page, single retrieval)"
+    },
+    {
+      "slot": "R05",
+      "bucket": "follow-up",
+      "url": "https://github.com/KhronosGroup/glTF-Blender-IO/blob/main/LICENSE.txt",
+      "host": "github.com",
+      "question": "Blender glTF exporter licence vs output obligations; exact exporter version only known after authorized install",
+      "method": "WebFetch (public page, single retrieval)"
+    },
+    {
+      "slot": "R07",
+      "bucket": "follow-up",
+      "url": "https://extensions.blender.org/add-ons/mpfb/",
+      "host": "extensions.blender.org",
+      "question": "MPFB add-on version, licence, requested permissions, package size; only if R01-R05 leave a mandatory gap",
+      "method": "WebFetch (public page, single retrieval)"
+    }
+  ],
+  "reserved_unfrozen": [
+    {
+      "slot": "R06",
+      "bucket": "follow-up",
+      "note": "exact applicable Codex terms URL; requires reviewed refreeze before any fetch"
+    }
+  ]
+}

@@ -40,3 +40,27 @@ No retrieval, installation, generation, account action, binary, transfer, code o
 
 ## Disposition of the ten route conditions
 All ten are incorporated by ChatGPT's drafts; this review adjudicates them independently as above.
+
+---
+# Addendum: G0 re-review of v1.1 (operator change to Codex)
+
+Date: 2026-12-10. Martin chose to try Codex first as conditional operator. Texts reviewed unchanged:
+- `specs/NCR-0-S0b-documentary-follow-up-addendum-v1.1.md` (sha256 9237dc944bf37031a3a107caaa5fe8a55ee4233b39db1f977714810705b46216, 19,125 B, verified).
+- `specs/NCR-PROBE-capability-verification-spec-v1.1.md` (sha256 c36bfce64c893cf141511d114199a22d7b3d8aa6096a5a67167e351e102a6a37, 34,444 B, verified).
+The v1.0 texts and the verdicts above stay on file as history. v1.1 supersedes them for registration.
+
+## Verdict
+- S0b addendum v1.1: **APPROVE WITH CONDITIONS** (B1-B7 retained, B8-B9 added).
+- NCR-PROBE v1.1 including NCR-CAP-C: **APPROVE WITH CONDITIONS as unregistered proposal text** (P1-P6 retained as amended, C1-C5 added). CAP-C is not registered and not authorized.
+
+## Added conditions
+- B8 Mutable URLs. WebFetch returns processed text, not raw page bytes. "Bind to retrieved version/hash" therefore means: record exact URL, retrieval time (if shown, any commit shown) and a SHA-256 of the text as received by Claude-review. This is evidence of what was read, not of the page's own bytes. The ledger must say so.
+- B9 R06. The Anthropic slot is removed. R06 stays reserved and unfrozen; any use needs a reviewed refreeze with an exact Codex-specific URL, and no discovery allowance remains (2 of 2 spent). The frozen list is `specs/T-021A-s0b-terms-url-list-v2.json` (replaces the never-merged v1 list). 4 initial + 3 follow-up remain; 9 of 16 used.
+- C1 Network presets. If the Codex environment settings offer only broad or preset internet access rather than exact hosts, the "exact hosts only, no unrestricted internet" rule cannot be met: STOP and return to Martin. Do not accept a broader preset as equivalent.
+- C2 Reviewer-side tools. C3 requires fresh Claude-review to reopen the editable .blend. That needs Blender or the official Python module in the reviewer environment, which is a package download and a possible script-execution surface (untrusted .blend). It must have its own permission, auto-execution of embedded scripts disabled, and fit the reviewer allowance (40 lines in CAP-C). If it cannot be done, the .blend "independent reopen" check is INCONCLUSIVE and goes to Martin; the GLB check (header, JSON, accessors, counts) is feasible with built-in tools, as shown in S0a.
+- C3 Additional reviewer. Recommendation for Martin: omit the extra cross-model reviewer for CAP-C only (harmless primitive, scratch, no rights or game impact), because fresh Claude-review already verifies bytes and metrics; decide Gemini or omission for Probe A at its own registration. This is Martin's decision, not inferred.
+- C4 Stale checkout. CAP-C needs no repository content beyond identity; the identity and governance-access check must not become a reason to modify the checkout. Keep STOP-on-unverifiable as written.
+- C5 Order. S0b registration, then S0b acceptance, then CAP-C registration with its own G0 on the actual environment settings Martin reports (C0), then CAP-C authorization, then A-stage review. No step releases the next.
+
+## Cross-checks
+D-239 preserved. PR #330 closed unmerged. D2 deferred. TEXT route. NT$0. No public candidate files. Original quality targets unchanged. No authorization from this review.
