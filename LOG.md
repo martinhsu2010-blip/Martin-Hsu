@@ -155,3 +155,4 @@
 2026-12-11: NCR-MPFB-ENABLE spec G0 APPROVE WITH CONDITIONS and registered PROPOSED (D-258); D-242 arithmetic corrected.
 2026-12-11: NCR-MPFB-ENABLE run plan frozen (D-259): dry-run on dummy extension passed, Gemini no blocker.
 2026-12-11: NCR-MPFB-ENABLE run reported and reviewed (D-260): enable evidence positive, exit 139, verdict INCONCLUSIVE; Gemini concurs; no retry.
+2026-12-11: Martin chose A after D-260; NCR-MIN-HUMAN G0 APPROVE WITH CONDITIONS, Stage R PROPOSED, Stage H conditional (D-261).

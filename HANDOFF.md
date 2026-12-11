@@ -148,3 +148,4 @@
 2026-12-11: D-258 NCR-MPFB-ENABLE registered PROPOSED. Next: Martin approvals (E1, E6, E8, E9), Claude-review writes the frozen script and dry-runs on a dummy extension, Gemini reviews the script, implementer acknowledges, Martin 授權 quoting script sha256.
 2026-12-11: D-259 NCR-MPFB-ENABLE frozen. Next: Martin 合併, says domain removed, pastes brief to the earlier Claude implementer chat; ack check; Martin 授权 with script sha256; report to Gemini + fresh Claude-review.
 2026-12-11: D-260 NCR-MPFB-ENABLE INCONCLUSIVE (exit 139 after successful enable). Next: Martin chooses option A (accept with caveat, scope review) or B (ChatGPT diagnostic probe spec, new dir name, new G0 and authorization). No rerun in enable_v1_resources.
+2026-12-11: D-261 NCR-MIN-HUMAN G0 done. Next: Martin approves text, re-attaches zip, says 授权; Claude-review runs Stage R static review, returns findings to ChatGPT for Stage H refreeze.
