@@ -4,6 +4,7 @@ Date: 2026-12-11. Reviewer: Claude-review. Spec: ChatGPT NCR-MIN-HUMAN Spec v1.0
 
 ## Recorded
 - Martin chose option A after D-260 (accept enable evidence with the exit-139 caveat; no diagnostic rerun), and the scope route "Stage R first, Stage H conditional" (Option C). D-260 INCONCLUSIVE is not rewritten.
+- Operator routing (ChatGPT handoff, Martin's explicit selection): Stage R executor Claude-review; conditional Stage H operator Claude-impl; recommended cross-model reviewer Gemini and independent fresh Claude-review, both still awaiting Martin's separate reviewer confirmation (COLLAB §1.1). Routing only; Stage R findings go back to ChatGPT before Stage H is frozen; no execution authorized.
 - Main protection re-checked at review: [true,true,false,false], rulesets 0.
 
 ## Stage R conditions
@@ -20,11 +21,12 @@ Date: 2026-12-11. Reviewer: Claude-review. Spec: ChatGPT NCR-MIN-HUMAN Spec v1.0
 - H3 A fresh resource scope has no MPFB installed, so the install-and-enable prerequisite must be part of the frozen script and counted. The 40/STOP 36/reserve 0 envelope must be re-justified against that; the ENABLE run needed 26 physical non-blank lines for enable only. Same physical non-blank line convention, frozen before authorization.
 - H4 "In memory only" is defined as: no model file (.blend, GLB, autosave), core dumps disabled; MPFB's own log/config text files inside the scratch tree are allowed and listed in the scratch diff.
 - H5 Evidence must include sha256 of the executed script and of both pinned inputs, and a before/after file listing of the scratch tree (the gaps Gemini named in D-260 review).
-- H6 Gemini pre-release review of the script (two rounds as before), Claude-review dry-run on a dummy where feasible, authorization quoting the script sha256, implementer acknowledgement first. Operator route (Claude-impl vs other) is Martin's choice.
+- H6 Gemini pre-release review of the script (two rounds as before), Claude-review dry-run on a dummy where feasible, authorization quoting the script sha256, implementer acknowledgement first. Operator is Claude-impl per Martin's selection; reviewer confirmation (Gemini, fresh Claude-review) is still needed from Martin before Stage H registration.
 - H7 Exit 139 stays INCONCLUSIVE for process stability even if the mesh checks pass; no suppression or forced exit status.
 
 ## Martin must
 1. Approve the reviewed text (with these conditions) so Stage R is registered PROPOSED.
 2. Re-attach the zip.
 3. Separately say 授權 before Stage R reading starts.
+4. Later, before Stage H registration: confirm Gemini and fresh Claude-review as reviewers (COLLAB §1.1). Not needed for Stage R.
 Nothing is authorized by this review. Production BLOCKED; production_admitted=false.
