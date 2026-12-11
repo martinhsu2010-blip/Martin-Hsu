@@ -858,3 +858,4 @@ NCR 2026-12-11 (D-257): MPFB licence sweep done; G1 open; env Default domain rev
 NCR-MPFB-ENABLE 2026-12-11 (D-258): PROPOSED, spec specs/NCR-MPFB-ENABLE-spec-v1.0.md + G0 review (conditions E1..E12 win); one offline local enable attempt; not authorized.
 NCR-MPFB-ENABLE 2026-12-11 (D-259): run plan FROZEN-PROPOSED (26-line script, sha256 3d2dd8e3); gates: merge, domain removed, brief ack, 授权 quoting sha; not authorized.
 NCR-MPFB-ENABLE 2026-12-11 (D-260): ran once under authorization; INCONCLUSIVE (functional enable OK, exit 139); no retry; awaiting Martin: accept with caveat vs separate diagnostic probe spec.
+NCR-MIN-HUMAN 2026-12-11 (D-261): Stage R PROPOSED (offline dependency-rights review, needs Martin approval of text, zip re-attach, separate 授权); Stage H conditional/unregistered; not authorized.
