@@ -156,3 +156,4 @@
 2026-12-11: NCR-MPFB-ENABLE run plan frozen (D-259): dry-run on dummy extension passed, Gemini no blocker.
 2026-12-11: NCR-MPFB-ENABLE run reported and reviewed (D-260): enable evidence positive, exit 139, verdict INCONCLUSIVE; Gemini concurs; no retry.
 2026-12-11: Martin chose A after D-260; NCR-MIN-HUMAN G0 APPROVE WITH CONDITIONS, Stage R PROPOSED, Stage H conditional (D-261).
+2026-12-11: NCR-MIN-HUMAN Stage R complete (D-262): create_human dependencies mostly unlabelled; Stage H BLOCKED as specified.
