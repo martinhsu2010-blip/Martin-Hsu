@@ -153,3 +153,4 @@
 2026-12-10: A1-2 INVALID, A1 CLOSED INCONCLUSIVE (D-256); licence sweep to be done by Claude-review on Martin's zip copy.
 2026-12-11: MPFB 2.0.18 licence sweep recorded (D-257): base mesh and rig weights CC0 in-package; targets, skeleton definitions, textures, icons unlabelled; G1 open.
 2026-12-11: NCR-MPFB-ENABLE spec G0 APPROVE WITH CONDITIONS and registered PROPOSED (D-258); D-242 arithmetic corrected.
+2026-12-11: NCR-MPFB-ENABLE run plan frozen (D-259): dry-run on dummy extension passed, Gemini no blocker.

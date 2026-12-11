@@ -1,0 +1,26 @@
+R=/tmp/ncr_a1/enable_v1_resources; O=/tmp/ncr_a1/enable_v1
+test ! -e $R && mkdir -p $R/t $R/h && cd $R || { echo STOP_EXISTS; exit 1; }
+unset BLENDER_USER_CONFIG BLENDER_USER_SCRIPTS BLENDER_USER_DATAFILES BLENDER_USER_EXTENSIONS; export BLENDER_USER_RESOURCES=$R TMPDIR=$R/t HOME=$R/h XDG_CACHE_HOME=$R/h XDG_CONFIG_HOME=$R/h XDG_DATA_HOME=$R/h
+cat > $O.py <<'PYEOF'
+import hashlib, os, sys, socket, traceback
+def die(m): print('STOP', m); sys.exit(2)
+def nonet(*a, **k): print('NETWORK ATTEMPT'); raise RuntimeError('net blocked')
+socket.socket.connect = socket.socket.connect_ex = socket.getaddrinfo = nonet
+PINS = {'/tmp/ncr_a1/whl/bpy-4.2.23-cp311-cp311-manylinux_2_28_x86_64.whl': (350224540, '9670c0c10b0307e518d4a6b015365a7d7adbfddf99f28889634fe12623ec95ff'), '/tmp/ncr_a1/pkg/mpfb.zip': (45956992, 'c075b3e9b94b8e5556a5f03f4653602d02ea306de08126e8f55ed6dee28a2dad')}
+for p, (n, x) in PINS.items():
+    if not os.path.isfile(p) or os.path.getsize(p) != n or hashlib.sha256(open(p, 'rb').read()).hexdigest() != x: die('input ' + p)
+import bpy
+R = os.environ['BLENDER_USER_RESOURCES']; U = bpy.utils.resource_path('USER')
+print('bpy', bpy.app.version_string, bpy.__file__, 'online', bpy.app.online_access, 'user', U)
+if not bpy.app.version_string.startswith('4.2.23') or not bpy.__file__.startswith('/tmp/ncr_a1/venv/') or bpy.app.online_access or os.path.realpath(U) != os.path.realpath(R): die('isolation')
+repos = {r.module: r.directory for r in bpy.context.preferences.extensions.repos}; print('repos', repos)
+if not repos.get('user_default', '').startswith(R + '/') or 'bl_ext.user_default.mpfb' in bpy.context.preferences.addons: die('repo or preexisting')
+op = bpy.ops.extensions.package_install_files; props = op.get_rna_type().properties.keys(); print('rna', props)
+if not {'filepath', 'repo', 'enable_on_install'} <= set(props): die('rna schema')
+n0 = len(bpy.data.objects)
+try: r = op(filepath='/tmp/ncr_a1/pkg/mpfb.zip', repo='user_default', enable_on_install=True); print('RESULT', r); assert r == {'FINISHED'}
+except BaseException: traceback.print_exc(); die('install raised or not FINISHED')
+m = sys.modules.get('bl_ext.user_default.mpfb'); print('enabled', 'bl_ext.user_default.mpfb' in bpy.context.preferences.addons, 'version', getattr(m, 'VERSION', None), 'file', getattr(m, '__file__', None))
+print('sentinel', hasattr(bpy.types, 'MPFB_PT_Model_Panel'), 'mpfb_types', sum(k.startswith('MPFB_') for k in dir(bpy.types)), 'objects', n0, len(bpy.data.objects))
+PYEOF
+timeout 120 /tmp/ncr_a1/venv/bin/python -u $O.py > $O.out 2> $O.err; echo exit=$?; wc -c $O.out $O.err; cat $O.out; cat $O.err
