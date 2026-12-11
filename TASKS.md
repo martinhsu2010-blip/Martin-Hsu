@@ -857,3 +857,4 @@ NCR A1 2026-12-10 (D-256): A1 closed INCONCLUSIVE; next: Claude-review licence s
 NCR 2026-12-11 (D-257): MPFB licence sweep done; G1 open; env Default domain revert pending Martin.
 NCR-MPFB-ENABLE 2026-12-11 (D-258): PROPOSED, spec specs/NCR-MPFB-ENABLE-spec-v1.0.md + G0 review (conditions E1..E12 win); one offline local enable attempt; not authorized.
 NCR-MPFB-ENABLE 2026-12-11 (D-259): run plan FROZEN-PROPOSED (26-line script, sha256 3d2dd8e3); gates: merge, domain removed, brief ack, 授权 quoting sha; not authorized.
+NCR-MPFB-ENABLE 2026-12-11 (D-260): ran once under authorization; INCONCLUSIVE (functional enable OK, exit 139); no retry; awaiting Martin: accept with caveat vs separate diagnostic probe spec.
