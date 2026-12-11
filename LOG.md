@@ -154,3 +154,4 @@
 2026-12-11: MPFB 2.0.18 licence sweep recorded (D-257): base mesh and rig weights CC0 in-package; targets, skeleton definitions, textures, icons unlabelled; G1 open.
 2026-12-11: NCR-MPFB-ENABLE spec G0 APPROVE WITH CONDITIONS and registered PROPOSED (D-258); D-242 arithmetic corrected.
 2026-12-11: NCR-MPFB-ENABLE run plan frozen (D-259): dry-run on dummy extension passed, Gemini no blocker.
+2026-12-11: NCR-MPFB-ENABLE run reported and reviewed (D-260): enable evidence positive, exit 139, verdict INCONCLUSIVE; Gemini concurs; no retry.
