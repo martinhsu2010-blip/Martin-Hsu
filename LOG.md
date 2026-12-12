@@ -163,3 +163,4 @@
 2026-12-12: NCR-RIGHTS-RESOLVE v1.1 G0 APPROVE WITH CONDITIONS, stored not adopted (D-266).
 2026-12-12: NCR-RIGHTS-RESOLVE v1.1 adopted (D-267); next FREEZE-0, no retrieval.
 2026-12-12: NCR-RIGHTS-RESOLVE FREEZE-0 list a frozen (D-268); no retrieval; awaiting Gemini review/waiver and Martin approval.
+2026-12-12: Gemini reviewed list a; list a2 frozen with its two clarifications (D-269); no retrieval.

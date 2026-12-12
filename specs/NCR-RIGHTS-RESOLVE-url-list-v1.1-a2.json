@@ -1,0 +1,57 @@
+{
+  "list_id": "NCR-RIGHTS-RESOLVE-url-list-v1.1-a2",
+  "task": "T-021A NCR-RIGHTS-RESOLVE (spec v1.1, adopted D-267)",
+  "status": "FROZEN PROPOSED; not authorized",
+  "execution_base_note": "main after the PR that stores this file; record the merge commit in the authorization",
+  "old_ledger": "NCR-0 16/16 spent, immutable",
+  "new_ledger": "0/4 before this list; this list covers attempt 1 only",
+  "slot": {
+    "attempt": 1,
+    "bucket": "initial",
+    "id": "VB01",
+    "url": "https://api.github.com/repos/makehumancommunity/mpfb2/releases?per_page=5",
+    "host": "api.github.com",
+    "method": "GET",
+    "redirects": "none followed (max-redirs 0); a redirect response counts as the attempt and ends the task BLOCKED",
+    "auth": "anonymous, no token, no gh, no netrc, curl -q ignores curlrc",
+    "purpose": "version binding only; no rights conclusion from any text in the response",
+    "counting": "any request that reaches the egress proxy or origin counts: proxy refusal, TLS/DNS failure, non-200, truncated or oversized body",
+    "body_limit_bytes": 262144,
+    "network_route": "session egress proxy as configured; no environment change (C10); body bytes are as delivered through that proxy (C16)"
+  },
+  "unfrozen_slots": {
+    "attempts_2_3": "UNFROZEN, not callable; one joint reviewed refreeze (list b) only after VB01 passes",
+    "attempt_4": "RESERVED, not callable; one reviewed refreeze (list c) only if needed"
+  },
+  "invocation_single_shell_block": [
+    "test ! -e /tmp/ncr_rr_vb01 && mkdir /tmp/ncr_rr_vb01 && cd /tmp/ncr_rr_vb01 || { echo STOP_EXISTS; exit 1; }",
+    "curl -q -sS --max-redirs 0 --connect-timeout 15 --max-time 30 --max-filesize 262144 -D hdr.txt -o body.json -w 'http=%{http_code} size=%{size_download} redirects=%{num_redirects}\\n' 'https://api.github.com/repos/makehumancommunity/mpfb2/releases?per_page=5'; echo curl_exit=$?",
+    "date -u +%Y-%m-%dT%H:%M:%SZ; wc -c hdr.txt body.json; sha256sum hdr.txt body.json"
+  ],
+  "local_read_only_commands_after_fetch": [
+    "cat hdr.txt",
+    "jq -e 'type==\"array\"' body.json",
+    "jq -r '.[] | [.id,.tag_name,.name,.draft,.prerelease,.target_commitish,.published_at] | @tsv' body.json",
+    "jq -r '.[] | .tag_name as $t | .assets[]? | [$t,.name,.size,.digest] | @tsv' body.json"
+  ],
+  "success_predicate": {
+    "V1": "exactly one release entry whose tag_name matches the exact whole-string rule ^v?2\\.0\\.18$ (so mpfb-2.0.18, v2.0.18-final, 2.0.18+build, V2.0.18, 2.0.180 do not match); the reading is by eye or by a jq test on the saved file, recorded verbatim",
+    "V2": "that entry has draft=false AND prerelease=false (a prerelease fails V2 and closes BLOCKED)",
+    "V3": "tag_name recorded verbatim",
+    "V4": "target_commitish recorded verbatim; used as a commit only if 40 hex characters; never treated as the tag commit",
+    "V5": "asset names, sizes, digests recorded; GitHub digest has the form sha256:<64-hex> or null (null is normal); compare the hex part after the sha256: prefix with c075b3e9b94b8e5556a5f03f4653602d02ea306de08126e8f55ed6dee28a2dad; a match is identity evidence only (C12); a missing digest does not fail V5",
+    "V6": "HTTP 200, curl_exit=0, complete body of at most 262144 bytes, valid JSON array (checked by jq -e 'type==\"array\"' body.json exit 0); --max-filesize is not a hard cutoff for unknown-length bodies, so the wc -c post-check decides"
+  },
+  "on_failure": "any of V1..V6 fails: STOP, close BLOCKED, attempts 2-4 expire, no retry, no other endpoint, no discovery",
+  "on_success": "only permits preparing refreeze #1; no rights PASS; tag-level binding without a resolved commit is accepted for that gate only (C11)",
+  "excluded": "pagination or Link headers, tag/ref/commit lookups, asset download, release-text rights use (C17), any second network command",
+  "review_gate": "Gemini read-only review in English or Martin's written waiver for this list (C7); Martin method and freeze approval; separate authorization quoting this file's SHA-256 for VB01 only",
+  "governance": "G1 OPEN, G3 PARTIAL, G2/G8 not waived; Stage H BLOCKED/unregistered; production BLOCKED; production_admitted=false; NT$0",
+  "supersedes": {
+    "list_id": "NCR-RIGHTS-RESOLVE-url-list-v1.1-a",
+    "sha256": "bfa1f3a42f0999fce4ee4d8a2cbce8577a6029038090a4398d23da6383871dbb",
+    "reason": "Gemini read-only review: two predicate clarifications (prerelease, exact tag rule) plus optional items; list a was never authorized or used; 0/4 slots spent"
+  },
+  "base_refs": "design BASE d3a439fe; spec v1.1 adopted D-267; C1..C18 binding; main at freeze = the merge commit of the PR that stores this file (record it in the authorization)",
+  "execution_note": "Commands are stored as JSON strings; before running, decode them (for example with jq -r) so the -w format keeps a real \\n escape for curl; do not paste raw JSON backslashes. If curl fails before writing files, the later wc and sha256sum lines may print No such file; the attempt still counts and fails V6."
+}

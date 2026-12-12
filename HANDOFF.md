@@ -156,3 +156,4 @@
 2026-12-12: D-266 NCR-RIGHTS-RESOLVE v1.1 G0 done. Next: Martin approves v1.1 + confirms 3+1; adoption PR; FREEZE-0 list a (VB01), Gemini review or waiver, method approval, hash-bound authorization.
 2026-12-12: D-267 NCR-RIGHTS-RESOLVE v1.1 adopted. Next: FREEZE-0 list a (VB01), Gemini review or written waiver, Martin method/freeze approval, then hash-bound 授权 for VB01 only.
 2026-12-12: D-268 FREEZE-0 list a frozen. Next: Gemini read-only review (or Martin's written waiver), Martin approves method+freeze, then 授权 quoting list a sha256 for VB01 only.
+2026-12-12: D-269 list a2 frozen after Gemini review. Next: Martin approves method/freeze + waives or sends Gemini a2 check, then 授权 quoting a2 sha256 for VB01 only.
