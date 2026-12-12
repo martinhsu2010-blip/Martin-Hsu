@@ -161,3 +161,4 @@
 2026-12-12: NCR-RIGHTS-RESOLVE registered PROPOSED after Martin's approval of text and 3+1 allowance (D-264); not authorized.
 2026-12-12: NCR-RIGHTS-RESOLVE freeze incomplete (D-265): no version binding for MPFB 2.0.18 in retained evidence; options A/B/C to Martin.
 2026-12-12: NCR-RIGHTS-RESOLVE v1.1 G0 APPROVE WITH CONDITIONS, stored not adopted (D-266).
+2026-12-12: NCR-RIGHTS-RESOLVE v1.1 adopted (D-267); next FREEZE-0, no retrieval.
