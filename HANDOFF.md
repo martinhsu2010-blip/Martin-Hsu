@@ -157,3 +157,4 @@
 2026-12-12: D-267 NCR-RIGHTS-RESOLVE v1.1 adopted. Next: FREEZE-0 list a (VB01), Gemini review or written waiver, Martin method/freeze approval, then hash-bound 授权 for VB01 only.
 2026-12-12: D-268 FREEZE-0 list a frozen. Next: Gemini read-only review (or Martin's written waiver), Martin approves method+freeze, then 授权 quoting list a sha256 for VB01 only.
 2026-12-12: D-269 list a2 frozen after Gemini review. Next: Martin approves method/freeze + waives or sends Gemini a2 check, then 授权 quoting a2 sha256 for VB01 only.
+2026-12-12: D-270 NCR-RIGHTS-RESOLVE closed BLOCKED (VB01 got 403 from the session proxy). Next: Martin decides PARK or asks ChatGPT for a separate alternative (e.g. base-mesh-only fixture, independent Blender workflow) with its own G0.
