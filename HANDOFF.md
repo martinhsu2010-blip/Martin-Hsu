@@ -151,3 +151,4 @@
 2026-12-11: D-261 NCR-MIN-HUMAN G0 done. Next: Martin approves text, re-attaches zip, says 授权; Claude-review runs Stage R static review, returns findings to ChatGPT for Stage H refreeze.
 2026-12-11: D-262 NCR-MIN-HUMAN Stage R done: BLOCKED (macro targets/vertex-group JSON no licence evidence; only base.obj CC0). Next: Martin relays report to ChatGPT; ChatGPT decides Stage H refreeze or stop.
 2026-12-12: D-263 NCR-RIGHTS-RESOLVE G0 done. Next: Martin approves text + 3+1 allowance; then REG PR, FREEZE (URL list/method, Gemini read-only review), separate 授权 with list hash, zip re-attachment.
+2026-12-12: D-264 NCR-RIGHTS-RESOLVE registered PROPOSED. Next: Claude-review FREEZE (URL list from retained evidence or stop), Gemini read-only review, Martin approves method + zip re-attachment, separate 授权 with list hash.
