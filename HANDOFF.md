@@ -150,3 +150,4 @@
 2026-12-11: D-260 NCR-MPFB-ENABLE INCONCLUSIVE (exit 139 after successful enable). Next: Martin chooses option A (accept with caveat, scope review) or B (ChatGPT diagnostic probe spec, new dir name, new G0 and authorization). No rerun in enable_v1_resources.
 2026-12-11: D-261 NCR-MIN-HUMAN G0 done. Next: Martin approves text, re-attaches zip, says 授权; Claude-review runs Stage R static review, returns findings to ChatGPT for Stage H refreeze.
 2026-12-11: D-262 NCR-MIN-HUMAN Stage R done: BLOCKED (macro targets/vertex-group JSON no licence evidence; only base.obj CC0). Next: Martin relays report to ChatGPT; ChatGPT decides Stage H refreeze or stop.
+2026-12-12: D-263 NCR-RIGHTS-RESOLVE G0 done. Next: Martin approves text + 3+1 allowance; then REG PR, FREEZE (URL list/method, Gemini read-only review), separate 授权 with list hash, zip re-attachment.

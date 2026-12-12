@@ -860,3 +860,4 @@ NCR-MPFB-ENABLE 2026-12-11 (D-259): run plan FROZEN-PROPOSED (26-line script, sh
 NCR-MPFB-ENABLE 2026-12-11 (D-260): ran once under authorization; INCONCLUSIVE (functional enable OK, exit 139); no retry; awaiting Martin: accept with caveat vs separate diagnostic probe spec.
 NCR-MIN-HUMAN 2026-12-11 (D-261): Stage R PROPOSED (offline dependency-rights review, needs Martin approval of text, zip re-attach, separate 授权); Stage H conditional/unregistered; not authorized.
 NCR-MIN-HUMAN 2026-12-11 (D-262): Stage R DONE, BLOCKED for Stage H; findings to ChatGPT; Stage H unregistered, not authorized.
+NCR-RIGHTS-RESOLVE 2026-12-12 (D-263): spec G0 done, conditions C1..C10; NOT registered until Martin approves text and new 3+1 allowance; no retrieval authorized.
