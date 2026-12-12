@@ -867,3 +867,4 @@ NCR-RIGHTS-RESOLVE 2026-12-12 (D-265): FREEZE INCOMPLETE/STOP (no tag/commit bin
 NCR-RIGHTS-RESOLVE 2026-12-12 (D-266): v1.1 stored, G0 conditions C11..C18; not adopted until Martin approves v1.1 and confirms 3+1 (0/4); no retrieval authorized.
 NCR-RIGHTS-RESOLVE 2026-12-12 (D-267): v1.1 ADOPTED (conditions C1..C18); 0/4 slots used; next FREEZE-0 (VB01 list a); no retrieval authorized.
 NCR-RIGHTS-RESOLVE 2026-12-12 (D-268): list a (VB01) FROZEN PROPOSED, sha256 bfa1f3a4...1dbb; not authorized; gates: Gemini review or waiver, Martin method/freeze approval, hash-bound 授权.
+NCR-RIGHTS-RESOLVE 2026-12-12 (D-269): list a2 FROZEN PROPOSED (sha256 57b87828...598d) supersedes list a; 0/4; gates: Martin method/freeze approval, Gemini a2 confirmation or waiver, hash-bound 授权 for VB01.
