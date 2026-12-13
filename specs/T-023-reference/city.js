@@ -18,16 +18,21 @@ export const TYPES = {
     B5: { name: '磚造公寓／倉庫 loft', use: '住宅／工作室' },
 };
 
-const SHOPS = ['SUNRISE DINER', 'CORAL CAFE', 'BAYSIDE DELI', 'LIME & SALT', 'OCEAN PHARMACY', 'PIXEL RECORDS', 'NORTHSTAR BANK', 'VERDE FLOWERS',
+const SHOPS = ['SUNRISE DINER', 'CORAL CAFE', 'BAYSIDE DELI', 'LIME & SALT', 'OCEAN PHARMACY', 'PIXEL RECORDS', 'SEAGULL SAVINGS', 'VERDE FLOWERS',
     'BLUE HERON BOOKS', 'MARISOL BAKERY', 'THE BARBER CO.', 'PALM LAUNDRY', 'CUBANO GRILL', 'NEON NOODLE', 'SURF & SKATE', 'VICE TAILORS',
     'LUCKY 7 MARKET', 'HARBOR HARDWARE', 'GELATO MIA', 'TACO PLAYA', 'DOWNTOWN DENTAL', 'CITY CLINIC', 'METRO OPTICS', 'MANGO JUICE',
-    'BISCAYNE PIZZA', 'ART DECO GALLERY', 'SEA BREEZE HOTEL', 'THE FLAMINGO', 'ORCHID PLAZA', 'VANTAGE CAPITAL'];
+    'BISCAYNE PIZZA', 'ART DECO GALLERY', 'SEA BREEZE HOTEL', 'THE FLAMINGO', 'ORCHID PLAZA', 'HORIZON TRUST'];
 
 export function installCity(V, assignType) {
     const { WORLD, scene } = V;
+    // Needs WebGL2 and highp fragment precision (WebGL2 guarantees it); otherwise refuse before touching
+    // anything, so the caller keeps the base city.
+    { const cap = V.renderer.capabilities; if (!cap.isWebGL2 || cap.precision !== 'highp') throw new Error('T-023 needs WebGL2 with highp'); }
     const q = new URLSearchParams(location.search).get('citylite');
     const lite = q ? q === '1' : !!(V.PROFILE ? V.PROFILE !== 'DESKTOP' : innerWidth < 900);
     const parcels = [...WORLD.cityParcels.map(b => ({ ...b, infill: false })), ...WORLD.cityInfill.map(b => ({ x: b.x, z: b.z, w: b.w, d: b.d, h: b.h, district: b.district, infill: true }))];
+    // The 4 parcels that carry the game's rooftop billboards get no roof equipment (spec s3).
+    for (const r of (WORLD.roofs || []).filter(r => !r.penthouse).sort((a, b) => b.h - a.h).slice(0, 4)) for (const b of parcels) if (!b.infill && Math.abs(b.x - r.x) < 0.5 && Math.abs(b.z - r.z) < 0.5) b.noRoof = true;
     for (const b of parcels) b.t = assignType(b);
 
     const group = new THREE.Group();
@@ -86,6 +91,7 @@ export function installCity(V, assignType) {
     // Every mode consumes rand() identically, so all passes over one building agree.
     const skipGeo = () => K.mode === 'facade' || K.mode === 'boxes', skipBox = () => K.mode === 'facade' || K.mode === 'geo';
     function boxOut(x, y, z, sx, sy, sz, ry, glowing, tilt = 0) {
+        if (y - sy / 2 >= K.roofCut - 0.05) return; // billboard parcel: no roof equipment
         if (K.mode === 'boxes') K.sink.push(x, y, z, sx, sy, sz, ry, tilt, col.r, col.g, col.b, glowing ? 1 : 0);
         else emitBox(x, y, z, sx, sy, sz, ry, col.r, col.g, col.b, glowing, tilt);
     }
@@ -96,6 +102,7 @@ export function installCity(V, assignType) {
         { const uv = g.attributes.uv, cx = glowing ? 0.875 + 0.0625 : 0.625 + 0.0625; for (let i = 0; i < uv.count; i++) uv.setXY(i, cx, 0.0625); }
         if (glowing || bucket === 'sign') bucket = 'wall';
         col.setHex(hex).multiplyScalar(1 + (rand() - 0.5) * jitter);
+        if (K.roofCut < 1e9) { g.computeBoundingBox(); if (g.boundingBox.min.y >= K.roofCut - 0.05) { g.dispose(); return; } }
         if (bucket === 'wall') { emitGeo(g, col.r, col.g, col.b, glowing); g.dispose(); return; }
         const p = g.attributes.position, c = new Float32Array(p.count * 3);
         for (let i = 0; i < p.count; i++) {
@@ -140,7 +147,7 @@ export function installCity(V, assignType) {
         col.setHex(wallHex);
         const A = (k, arr) => g.setAttribute(k, new THREE.BufferAttribute(new Float32Array(Array.from({ length: n }, () => arr).flat()), arr.length));
         A('size', [w, h]); A('cell', [cellW, cellH]); A('win', [winW, winH]);
-        A('kind', [kind * 1000 + Math.floor(rand() * 900)]);
+        A('kind', [kind, Math.floor(rand() * 900)]); // (kind, per-quad seed): both whole numbers < 2048
         A('wallc', [col.r, col.g, col.b]);
         K.glass.push(g);
     }
@@ -339,9 +346,9 @@ export function installCity(V, assignType) {
                 }
             });
             // Entrance canopy: modest, white with a thin accent fascia.
-            box('wall', 0xf5f1e8, 0, G - 0.55, d / 2 + 2.6, Math.min(w * 0.28, 9), 0.35, 5);
-            box('wall', accent, 0, G - 0.55, d / 2 + 5.1, Math.min(w * 0.28, 9) + 0.1, 0.42, 0.12);
-            for (const x of [-1, 1]) cyl('wall', 0xf5f1e8, x * Math.min(w * 0.12, 3.8), (G - 0.75) / 2, d / 2 + 4.7, 0.18, G - 0.75, 10);
+            box('wall', 0xf5f1e8, 0, G - 0.55, d / 2 + 1.6, Math.min(w * 0.28, 9), 0.35, 3);
+            box('wall', accent, 0, G - 0.55, d / 2 + 3.1, Math.min(w * 0.28, 9) + 0.1, 0.42, 0.12);
+            for (const x of [-1, 1]) cyl('wall', 0xf5f1e8, x * Math.min(w * 0.12, 3.8), (G - 0.75) / 2, d / 2 + 2.8, 0.18, G - 0.75, 10);
             const top = h - 1.5;
             parapet(E, top, wall, accent, 1.2);
             put('glow', new THREE.PlaneGeometry(w * 0.4, d * 0.3).rotateX(-Math.PI / 2).translate(-w * 0.15, top + 0.12, 0), 0x2fb8d8, 0);
@@ -424,7 +431,7 @@ export function installCity(V, assignType) {
     facadeMat.onBeforeCompile = (sh) => {
         sh.uniforms.uNight = facadeU.uNight; sh.uniforms.uNoise = { value: noiseTex };
         sh.vertexShader = sh.vertexShader
-            .replace('#include <common>', '#include <common>\nattribute vec2 size, cell, win; attribute float kind; attribute vec3 wallc;\nvarying vec2 fUv, fSize, fCell, fWin; varying float fKind, fInst; varying vec3 fView, fN, fWall;')
+            .replace('#include <common>', '#include <common>\nattribute vec2 size, cell, win, kind; attribute vec3 wallc;\nvarying vec2 fUv, fSize, fCell, fWin, fKind; varying float fInst; varying vec3 fView, fN, fWall;')
             .replace('#include <begin_vertex>', `#include <begin_vertex>
                 fUv = uv; fSize = size; fCell = cell; fWin = win; fKind = kind; fWall = wallc;
                 mat4 fm = modelMatrix;
@@ -438,23 +445,24 @@ export function installCity(V, assignType) {
                 #endif
                 fView = (fm * vec4(position, 1.0)).xyz - cameraPosition; fN = normalize(mat3(fm) * normal);`);
         sh.fragmentShader = sh.fragmentShader
-            .replace('#include <common>', '#include <common>\nuniform float uNight; uniform sampler2D uNoise;\nvarying vec2 fUv, fSize, fCell, fWin; varying float fKind, fInst; varying vec3 fView, fN, fWall;\n// mediump-safe hash: a 64x64 noise texture, keys are small whole numbers (< 2048, exact in fp16).\nfloat fh(float n) { n = mod(floor(n), 2048.0); return texture2D(uNoise, (vec2(mod(n, 64.0), floor(n / 64.0)) + 0.5) / 64.0).r; }\nvec3 gGlow; float gGlass;')
+            .replace('#include <common>', '#include <common>\nuniform float uNight; uniform sampler2D uNoise;\nvarying vec2 fUv, fSize, fCell, fWin, fKind; varying float fInst; varying vec3 fView, fN, fWall;\n// mediump-safe hash: a 64x64 noise texture, keys are small whole numbers (< 2048, exact in fp16).\nfloat fh(float n) { n = mod(floor(n), 2048.0); return texture2D(uNoise, (vec2(mod(n, 64.0), floor(n / 64.0)) + 0.5) / 64.0).r; }\nvec3 gGlow; float gGlass;')
             .replace('#include <color_fragment>', `
                 {
-                float kind = floor((fKind + 0.5) / 1000.0), base = fKind - kind * 1000.0;
+                float kind = floor(fKind.x + 0.5), base = floor(fKind.y + 0.5), inst = floor(fInst + 0.5);
                 vec2 m = fUv * fSize;
                 vec2 cells = max(vec2(1.0), floor(fSize / fCell + 0.5));
                 vec2 cs = fSize / cells, ci = min(floor(m / cs), cells - 1.0), f = (m - ci * cs) / cs;
-                float id = mod(mod(base, 397.0) + mod(ci.x, 41.0) * 7.0 + mod(ci.y, 12.0) * 83.0 + mod(fInst, 31.0) * 13.0, 2000.0);
+                float id = mod(mod(base, 397.0) + mod(ci.x, 41.0) * 7.0 + mod(ci.y, 12.0) * 83.0 + mod(inst, 31.0) * 13.0, 2000.0);
                 vec2 hw = fWin * 0.5;
                 vec2 dw = abs(f - vec2(0.5, 0.52)) - hw;
                 float glassy = (kind > 0.5 && kind < 2.5) || kind > 3.5 ? 1.0 : 0.0;
                 float inWin = max(glassy, step(max(dw.x, dw.y), 0.0));
                 vec3 wall = fWall;
                 if (kind > 2.5 && kind < 3.5) { // brick, faded to its average colour when smaller than a few pixels
-                    vec2 b = vec2(m.x / 0.24, m.y / 0.075); b.x += step(1.0, mod(b.y, 2.0)) * 0.5;
+                    // local brick coordinates: 20 bricks x 40 courses per tile, so values stay small (fp16-safe) and tiles join seamlessly
+                    vec2 b = vec2(mod(m.x, 4.8) / 0.24, mod(m.y, 3.0) / 0.075); b.x += step(1.0, mod(b.y, 2.0)) * 0.5;
                     vec2 bf = fract(b);
-                    float px = max(length(fwidth(b)), 0.0);
+                    float px = length(fwidth(m) / vec2(0.24, 0.075));
                     float mortar = min(step(bf.x, 0.06) + step(bf.y, 0.14), 1.0);
                     float detail = 1.0 - smoothstep(0.18, 0.45, px);
                     vec3 brick = fWall * (0.88 + 0.24 * fh(mod(floor(b.x), 31.0) + mod(floor(b.y), 61.0) * 31.0));
@@ -489,8 +497,8 @@ export function installCity(V, assignType) {
                             if (q.y < 0.35 && abs(fract(q.x * 2.0) - 0.5) < 0.32 && fh(id + floor(q.x * 2.0)) > 0.35) c = 0.25 + 0.6 * vec3(fh(id + 1.0), fh(id + 2.0), fh(id + 3.0));
                         } else if (shop > 0.5) {
                             vec2 g = vec2(p.x * 2.6, p.y * 1.6), gc = floor(g), gf = fract(g);
-                            float pick = fh(mod(gc.x, 23.0) + mod(gc.y, 7.0) * 23.0 + mod(id, 1800.0));
-                            if (p.y > 0.6 && p.y < 2.4 && gf.y > 0.1 && abs(gf.x - 0.5) < 0.18 + 0.2 * fh(pick + 1.0) && gf.y < 0.35 + 0.5 * fh(pick + 2.0) && pick > 0.2) c = 0.22 + 0.65 * vec3(fh(pick + 3.0), fh(pick + 4.0), fh(pick + 5.0));
+                            float pk = mod(gc.x, 23.0) + mod(gc.y, 7.0) * 23.0 + mod(id, 1800.0), pick = fh(pk);
+                            if (p.y > 0.6 && p.y < 2.4 && gf.y > 0.1 && abs(gf.x - 0.5) < 0.18 + 0.2 * fh(pk + 1.0) && gf.y < 0.35 + 0.5 * fh(pk + 2.0) && pick > 0.2) c = 0.22 + 0.65 * vec3(fh(pk + 3.0), fh(pk + 4.0), fh(pk + 5.0));
                             if (p.y < 0.6) c = vec3(0.32, 0.2, 0.13);
                         } else if (home > 0.5) {
                             if (q.y < 0.4 && abs(q.x - fh(id + 2.0)) < 0.28) c = tint * 0.4;
@@ -551,8 +559,8 @@ export function installCity(V, assignType) {
 
     // ---------- build ----------
     const shadow = !lite;
-    function buildKit(t, w, d, h, s, mode = 'full') {
-        K = newKit(); K.glass_rail = []; K.mode = mode; K.sink = []; rnd = 1 + (s * 9973) % 2147483646;
+    function buildKit(t, w, d, h, s, mode = 'full', roofCut = Infinity) {
+        K = newKit(); K.glass_rail = []; K.mode = mode; K.sink = []; K.roofCut = roofCut; rnd = 1 + (s * 9973) % 2147483646;
         gen[t](w, d, h, s);
         finishKit();
         return K;
@@ -611,7 +619,7 @@ export function installCity(V, assignType) {
     const bigFacades = [], bigNear = [];
     const kitFor = (b, mode) => {
         const ry = frontOf(b), swap = Math.abs(Math.sin(ry)) > 0.5;
-        const kit = buildKit(b.t, swap ? b.d : b.w, swap ? b.w : b.d, b.h, seedOf(b), mode);
+        const kit = buildKit(b.t, swap ? b.d : b.w, swap ? b.w : b.d, b.h, seedOf(b), mode, b.noRoof ? b.h : Infinity);
         for (const k of ['wall', 'glass', 'glass_rail']) for (const g of kit[k]) { g.rotateY(ry); g.translate(b.x, 0, b.z); }
         kit.ry = ry;
         return kit;
@@ -761,6 +769,10 @@ export function installCity(V, assignType) {
     const box3 = new THREE.Box3(), v3 = new THREE.Vector3(), sz3 = new THREE.Vector3(), mtx = new THREE.Matrix4(), zero = new THREE.Matrix4().makeScale(0, 0, 0);
     const P = new THREE.Vector3(), Q = new THREE.Quaternion(), S = new THREE.Vector3();
     let showing = true;
+    // The game's 4 rooftop billboards (buildCityDetails: the 4 tallest non-penthouse roofs) stay: board,
+    // back and legs are separate meshes standing on the roof, so anything wholly above one of those roofs is kept.
+    const boardRoofs = (V.WORLD.roofs || []).filter(r => !r.penthouse).sort((a, b) => b.h - a.h).slice(0, 4);
+    const onBillboardRoof = (bx) => boardRoofs.some(r => bx.min.y >= r.h - 0.5 && Math.abs((bx.min.x + bx.max.x) / 2 - r.x) <= r.w / 2 && Math.abs((bx.min.z + bx.max.z) / 2 - r.z) <= r.d / 2);
     function hideOld() {
         if (!showing) return;
         scene.traverse(o => {
@@ -788,7 +800,7 @@ export function installCity(V, assignType) {
                 seen.set(o, o.instanceMatrix.version + ':' + o.count);
             } else if (o.visible) {
                 box3.setFromObject(o); box3.getCenter(v3); box3.getSize(sz3);
-                if (sz3.x < 300 && inside(v3.x, v3.z, sz3.x, sz3.z)) { hidden.add(o); o.visible = false; }
+                if (sz3.x < 300 && inside(v3.x, v3.z, sz3.x, sz3.z) && !onBillboardRoof(box3)) { hidden.add(o); o.visible = false; }
             }
         });
     }
@@ -798,6 +810,8 @@ export function installCity(V, assignType) {
     const api = {
         group, parcels, lite, drawCalls: meshes.calls, tris: Math.round(meshes.tris), get hidden() { return hidden.size; }, get zeroed() { let n = 0; for (const l of zeroed.values()) n += l.size; return n; }, combos: combos.size,
         updateLod, frontOf, roadNear, detailStats,
+        // debug: how far the detail of parcel b sticks out of its footprint (m), and at what height
+        overhang(b) { const k = kitFor(b, 'full'); let best = [0, 0]; for (const g of [...k.wall, ...k.glass, ...k.glass_rail]) { const p = g.attributes.position; for (let i = 0; i < p.count; i++) { const o = Math.max(Math.abs(p.getX(i) - b.x) - b.w / 2, Math.abs(p.getZ(i) - b.z) - b.d / 2); if (o > best[0]) best = [o, p.getY(i)]; } g.dispose(); } return best; },
         kitCost(b) { const t0 = performance.now(); const k = kitFor(b, 'geo'); const ms = performance.now() - t0; let v = 0; for (const g of [...k.wall, ...k.glass_rail]) { v += g.attributes.position.count; g.dispose(); } return [ms, v]; },
         show(on) {
             group.visible = on; showing = on;
@@ -813,8 +827,18 @@ export function installCity(V, assignType) {
     };
     let lodT = 0;
     let hideT = 0;
-    const tick = (t) => { api.beforeRender(); if (!(t - lodT < 250)) { lodT = t; updateLod(); } if (!(t - hideT < 2000)) { hideT = t; hideOld(); } requestAnimationFrame(tick); };
+    // Per-frame work rides on the game's own render: scene.onBeforeRender is chained (the previous
+    // handler always runs first) and only the main camera's render counts, so the sea reflection and
+    // post passes never trigger it. No own requestAnimationFrame loop.
+    const prevBefore = scene.onBeforeRender;
+    scene.onBeforeRender = function (renderer, sc, cam, ...rest) {
+        prevBefore.call(this, renderer, sc, cam, ...rest);
+        if (cam !== V.camera) return;
+        const t = performance.now();
+        api.beforeRender();
+        if (!(t - lodT < 250)) { lodT = t; updateLod(); }
+        if (!(t - hideT < 2000)) { hideT = t; hideOld(); }
+    };
     updateLod(true);
-    tick();
     return api;
 }
