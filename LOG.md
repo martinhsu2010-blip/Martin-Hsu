@@ -175,3 +175,4 @@
 2026-12-13: T-023 spec v1.1 after Antigravity G0 REVISE on v1.0 (D-278); prototype reworked (desktop buffers 122 -> 10 MiB); for re-review.
 2026-12-13: T-023 spec v1.2 after Antigravity G0 REVISE on v1.1 (D-279); install-after design, blockers unchanged; for re-review.
 2026-12-13: T-023 spec v1.3 after Antigravity G0 REVISE on v1.2 (D-280); per-triangle hiding with remnants, districts from game data; for re-review.
+2026-12-13: T-023 spec v1.4 final after Antigravity G0 APPROVE WITH CONDITIONS on v1.3 (D-281); conditions folded in; awaiting Martin approval.

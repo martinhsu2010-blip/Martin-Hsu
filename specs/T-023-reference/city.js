@@ -774,18 +774,23 @@ export function installCity(V, assignType) {
     // shares its vertex buffers and draws only the outside part takes its place.
     const HIDE_LAYER = 31, cellSize = 32, grid = new Map();
     for (const b of parcels) {
-        for (let gx = Math.floor((b.x - b.w / 2 - 1) / cellSize); gx <= Math.floor((b.x + b.w / 2 + 1) / cellSize); gx++)
-            for (let gz = Math.floor((b.z - b.d / 2 - 1) / cellSize); gz <= Math.floor((b.z + b.d / 2 + 1) / cellSize); gz++) {
+        for (let gx = Math.floor((b.x - b.w / 2 - 2) / cellSize); gx <= Math.floor((b.x + b.w / 2 + 2) / cellSize); gx++)
+            for (let gz = Math.floor((b.z - b.d / 2 - 2) / cellSize); gz <= Math.floor((b.z + b.d / 2 + 2) / cellSize); gz++) {
                 const k = (gx + 2048) * 4096 + gz + 2048; if (!grid.has(k)) grid.set(k, []); grid.get(k).push(b);
             }
     }
-    const inFoot = (x, z) => { const l = grid.get((Math.floor(x / cellSize) + 2048) * 4096 + Math.floor(z / cellSize) + 2048); if (!l) return false; for (const b of l) if (Math.abs(x - b.x) <= b.w / 2 + 0.3 && Math.abs(z - b.z) <= b.d / 2 + 0.3) return true; return false; };
+    // Margins: 0.3 m everywhere, except triangles of non-instanced meshes around main buildings: 1.9 m,
+    // because the old main buildings have parts outside their footprint (cornice +0.75 m, doors +0.4 m,
+    // awnings +1.8 m, PolyHaven facade objects +0.5..1 m). Instanced street props (trees, lamps, benches)
+    // keep the 0.3 m margin.
+    const MAIN_MARGIN = 1.9, BASE_MARGIN = 0.3;
+    const inFoot = (x, z, wide) => { const l = grid.get((Math.floor(x / cellSize) + 2048) * 4096 + Math.floor(z / cellSize) + 2048); if (!l) return false; for (const b of l) { const m = wide && !b.infill ? MAIN_MARGIN : BASE_MARGIN; if (Math.abs(x - b.x) <= b.w / 2 + m && Math.abs(z - b.z) <= b.d / 2 + m) return true; } return false; };
     // The game's 4 rooftop billboards (buildCityDetails: board at roof + 4.2 m, back 0.2 m behind, two legs)
     // stay: anything above the roof inside each board's own box is kept.
     const boardRoofs = (WORLD.roofs || []).filter(r => !r.penthouse).sort((a, b) => b.h - a.h).slice(0, 4);
     const boardBoxes = boardRoofs.map(r => { const bw = Math.min(r.w - 4, 18); return { x0: r.x - bw / 2 - 0.6, x1: r.x + bw / 2 + 0.6, z0: r.z + r.d / 2 - 3, z1: r.z + r.d / 2 - 1, y0: r.h - 0.5 }; });
     const onBoard = (x, y, z) => boardBoxes.some(b => x >= b.x0 && x <= b.x1 && z >= b.z0 && z <= b.z1 && y >= b.y0);
-    const isOld = (x, y, z) => y > 0.35 && y < 400 && inFoot(x, z) && !onBoard(x, y, z);
+    const isOld = (x, y, z) => y > 0.35 && y < 400 && inFoot(x, z, false) && !onBoard(x, y, z);
     const remnants = new THREE.Group(); remnants.name = 'T023-remnants'; scene.add(remnants);
     const state = new Map();           // original mesh -> { blocker, vis, mask, remnant }
     const scanned = new WeakMap();     // original mesh -> key of the data it was last scanned with
@@ -822,7 +827,7 @@ export function installCity(V, assignType) {
             const a = I ? I[t] : t, b = I ? I[t + 1] : t + 1, c = I ? I[t + 2] : t + 2;
             const x = (A[a * 3] + A[b * 3] + A[c * 3]) / 3, y = (A[a * 3 + 1] + A[b * 3 + 1] + A[c * 3 + 1]) / 3, z = (A[a * 3 + 2] + A[b * 3 + 2] + A[c * 3 + 2]) / 3;
             const wx = e[0] * x + e[4] * y + e[8] * z + e[12], wy = e[1] * x + e[5] * y + e[9] * z + e[13], wz = e[2] * x + e[6] * y + e[10] * z + e[14];
-            if (wy > 0.35 && wy < 400 && inFoot(wx, wz) && !onBoard(wx, wy, wz)) { old++; flag[t / 3] = 1; }
+            if (wy > 0.35 && wy < 400 && inFoot(wx, wz, true) && !onBoard(wx, wy, wz)) { old++; flag[t / 3] = 1; }
         }
         if (!old) { restoreMesh(o); return; }
         const st = hideMesh(o); dropRemnant(st);
@@ -879,7 +884,7 @@ export function installCity(V, assignType) {
 
     const api = {
         group, parcels, lite, drawCalls: meshes.calls, tris: Math.round(meshes.tris), get hidden() { return state.size; }, get remnants() { return remnants.children.length; }, combos: combos.size,
-        updateLod, frontOf, roadNear, detailStats,
+        updateLod, frontOf, roadNear, detailStats, hideOld,
         // debug: how far the detail of parcel b sticks out of its footprint (m), and at what height
         overhang(b) { const k = kitFor(b, 'full'); let best = [0, 0]; for (const g of [...k.wall, ...k.glass, ...k.glass_rail]) { const p = g.attributes.position; for (let i = 0; i < p.count; i++) { const o = Math.max(Math.abs(p.getX(i) - b.x) - b.w / 2, Math.abs(p.getZ(i) - b.z) - b.d / 2); if (o > best[0]) best = [o, p.getY(i)]; } g.dispose(); } return best; },
         kitCost(b) { const t0 = performance.now(); const k = kitFor(b, 'geo'); const ms = performance.now() - t0; let v = 0; for (const g of [...k.wall, ...k.glass_rail]) { v += g.attributes.position.count; g.dispose(); } return [ms, v]; },
@@ -895,7 +900,7 @@ export function installCity(V, assignType) {
         },
     };
     let lodT = 0;
-    let hideT = 0;
+    let hideT = 0, phSeen = !!window.__phDone;
     // Per-frame work rides on the game's own render: scene.onBeforeRender is chained (the previous
     // handler always runs first) and only the main camera's render counts, so the sea reflection and
     // post passes never trigger it. No own requestAnimationFrame loop.
@@ -907,6 +912,8 @@ export function installCity(V, assignType) {
         api.beforeRender();
         syncRemnants();
         if (!(t - lodT < 250)) { lodT = t; updateLod(); }
+        // the PolyHaven facade pass adds old facade meshes after load: re-hide at once when it finishes
+        if (!phSeen && window.__phDone) { phSeen = true; hideT = t; hideOld(); }
         if (!(t - hideT < 2000)) { hideT = t; hideOld(); }
     };
     updateLod(true);
