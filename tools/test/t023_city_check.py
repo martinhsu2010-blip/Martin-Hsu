@@ -75,19 +75,22 @@ def load(browser, preset, query='', html=HTML, js=JS, fixture=False, expected='r
     html = html.replace("WORLD.cityV2State = 'loading';", "WORLD.cityV2State = 'loading'; window.t0=performance.now();")
     html = html.replace("WORLD.cityV2State = 'ready';", "window.ms = performance.now()-window.installStart; WORLD.cityV2State = 'ready';")
     # Snapshot in the import continuation so asynchronous car/character loads cannot
-    # change the original-mesh list between the two fingerprints.
-    html = html.replace('WORLD.cityV2 = ', """(""" + ORACLE + """)();
+    # change the original-mesh list between the two fingerprints. Exclude only
+    # our synchronous hashing overhead from the 10 s clock, never import or install.
+    html = html.replace('WORLD.cityV2 = ', """const probeStart=performance.now();
+                (""" + ORACLE + """)();
                 window.oldData=test.originals();
 
                 window.oldPhysics=test.invariants();
                 window.installStart=performance.now();
+                window.probeCost=window.installStart-probeStart;
                 WORLD.cityV2 = """)
     html = html.replace("WORLD.cityV2State = 'ready';", """WORLD.cityV2State = 'ready';
-                window.readyTime=performance.now()-t0;
+                window.readyTime=performance.now()-t0-(window.probeCost||0);
                 (""" + ORACLE + """)();
                 window.afterData=test.originals();
                 window.afterPhysics=test.invariants();""")
-    html = html.replace("console.warn('[T-023]", '''window.readyTime=performance.now()-t0;
+    html = html.replace("console.warn('[T-023]", '''window.readyTime=performance.now()-t0-(window.probeCost||0);
                 window.restored=[...initialVisibility].every(([o,[vis,mask]])=>o.visible===vis&&o.layers.mask===mask);
                 console.warn('[T-023]''')
     def route(r):
@@ -658,7 +661,7 @@ MUTATE = """()=>{
     reject('roof sign','roof',test.roofTest);
     c.group.remove(sign);sign.geometry.dispose();sign.material.dispose();
     const original=rem.children.find(r=>r.visible&&!r.isInstancedMesh&&r.layers.test(camera.layers)
-        &&r.userData.t023Remnant.layers.mask===(1<<31)).userData.t023Remnant;
+        &&r.userData.t023Remnant.layers.isEnabled(31)).userData.t023Remnant;
     edit(original.layers,'mask',1,'old mesh visible','leftovers',()=>test.leftovers(true));
     const data=test.originals(),position=original.geometry.attributes.position;
     edit(position.array,0,position.array[0]+1,'original edited','original',()=>{

@@ -580,7 +580,7 @@ export async function installCity({
                         c = rd.y > 0.0 ? vec3(0.74, 0.72, 0.68) : vec3(0.24, 0.18, 0.13);
                     }
                     c *= 1.0 - 0.45 * p.z / room.z;
-                    float lit = max(max(shop, park), step(0.6 - 0.22 * office - 0.12 * home, fh(id + 9.0)));
+                    float lit = max(max(shop, park), step(0.6 - 0.22 * office - 0.03 * home, fh(id + 9.0)));
                     float curtain = home * step(0.5, fh(id + 3.0)) * step(0.5 - 0.25 * fh(id + 4.0), abs(wf.x - 0.5));
                     c = mix(c, vec3(0.84, 0.77, 0.66) * (0.62 + 0.14 * sin(wf.x * 80.0)), curtain);
                     float blind = office * step(1.0 - 0.6 * fh(id + 6.0), wf.y) * step(0.45, fh(id + 7.0));
@@ -745,18 +745,26 @@ export async function installCity({
         group.add(m); meshes.calls++;
         return m;
     });
+    // A city-wide InstancedMesh cannot be culled by Three per building. Keep
+    // distance selection independent of the camera direction. Only omit detail
+    // batches whose conservative envelope lies wholly outside the main view.
+    const view = new THREE.Frustum(), projectionView = new THREE.Matrix4();
+    const boundsOf = new Map();
+    for (const b of parcels) {
+        // Includes the 3.2 m entrance canopy, rooftop equipment and signs.
+        const x = b.w / 2 + 6, z = b.d / 2 + 6;
+        boundsOf.set(b, new THREE.Box3(
+            new THREE.Vector3(b.x - x, -2, b.z - z),
+            new THREE.Vector3(b.x + x, b.h + 16, b.z + z)));
+    }
     const fill = [0, 0], byDistance = (a, b) => a.distance - b.distance;
     function bigDetails(c, now) {
         let budget = BUILD_PER_TICK, rank = 0;
         for (const B of bigNear) B.distance = Math.hypot(B.b.x - c.x, B.b.z - c.z) - B.r;
         bigNear.sort(byDistance);
-        fill.fill(0);
         for (const B of bigNear) {
             const on = B.distance < NEAR_BIG && rank++ < LIVE_MAX; // only the nearest LIVE_MAX large buildings show details
-            if (on) for (const g of [0, 1]) {
-                const M = boxMeshes[g];
-                M.instanceMatrix.array.set(B.mats[g], fill[g] * 16); M.instanceColor.array.set(B.cols[g], fill[g] * 3); fill[g] += B.cnt[g];
-            }
+            B.live = on;
             if (on && !B.parts && budget > 0) {
                 budget--;
                 const kit = kitFor(B.b, 'geo');
@@ -765,8 +773,6 @@ export async function installCity({
             }
             if (B.parts) { for (const m of B.parts) m.visible = on; if (on) B.used = now; }
         }
-        for (const g of [0, 1]) { const M = boxMeshes[g]; M.count = fill[g]; M.instanceMatrix.needsUpdate = true; M.instanceColor.needsUpdate = true; }
-        detailStats.boxes = fill[0] + fill[1];
         if (detailStats.live > CACHE_MAX) {
             const old = bigNear.filter(B => B.parts && !B.parts[0]?.visible).sort((p, q) => p.used - q.used);
             for (const B of old.slice(0, detailStats.live - CACHE_MAX)) {
@@ -805,7 +811,7 @@ export async function installCity({
             infillFacades.push({ b, quads: kit.glass, G, sy, tint });
         });
         for (const m of near) m.geometry.setAttribute('iStretch', new THREE.InstancedBufferAttribute(new Float32Array(list.length * 2), 2));
-        lods.push({ list, near, mats, tints, stretch });
+        lods.push({ list, near, mats, tints, stretch, live: new Uint8Array(list.length) });
     }
     addFacades(infillFacades); // every infill facade in one draw call
     const last = new THREE.Vector3(1e9, 0, 0);
@@ -813,18 +819,76 @@ export async function installCity({
         const c = camera.position;
         if (!force && c.distanceToSquared(last) < 64 && !bigNear.some(B => !B.parts && Math.hypot(B.b.x - c.x, B.b.z - c.z) - B.r < NEAR_BIG)) return;
         last.copy(c);
-        const n2 = NEAR * NEAR;
         for (const L of lods) {
-            let j = 0;
             for (let i = 0; i < L.list.length; i++) {
                 const b = L.list[i], dx = b.x - c.x, dz = b.z - c.z;
-                if (dx * dx + dz * dz > n2) continue;
-                for (const m of L.near) { m.setMatrixAt(j, L.mats[i]); m.setColorAt(j, L.tints[i]); m.geometry.attributes.iStretch.setXY(j, L.stretch[i][0], L.stretch[i][1]); }
-                j++;
+                L.live[i] = dx * dx + dz * dz <= NEAR * NEAR;
             }
-            for (const m of L.near) { m.count = j; m.visible = j > 0; m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true; m.geometry.attributes.iStretch.needsUpdate = true; }
         }
         bigDetails(c, performance.now());
+        camera.updateWorldMatrix(true, false);
+        packVisible(true);
+    }
+
+    // Turning in place changes visibility without a LOD update. Repack only
+    // when the set changes, using the same matrices, colours and stretch data.
+    const nextView = new THREE.Matrix4();
+    function packVisible(force) {
+        nextView.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
+        if (!force && nextView.equals(projectionView)) return;
+        projectionView.copy(nextView);
+        view.setFromProjectionMatrix(projectionView);
+        let changed = force;
+        for (const B of bigNear) {
+            const visible = B.live && view.intersectsBox(boundsOf.get(B.b));
+            if (B.packed !== visible) changed = true;
+            B.packed = visible;
+        }
+        if (changed) {
+            fill.fill(0);
+            for (const B of bigNear) {
+                if (!B.packed) continue;
+                for (let g = 0; g < 2; g++) {
+                    const m = boxMeshes[g];
+                    m.instanceMatrix.array.set(B.mats[g], fill[g] * 16);
+                    m.instanceColor.array.set(B.cols[g], fill[g] * 3);
+                    fill[g] += B.cnt[g];
+                }
+            }
+            for (let g = 0; g < 2; g++) {
+                const m = boxMeshes[g];
+                m.count = fill[g];
+                m.instanceMatrix.needsUpdate = m.instanceColor.needsUpdate = true;
+            }
+            detailStats.boxes = fill[0] + fill[1];
+        }
+        for (const L of lods) {
+            let dirty = force;
+            for (let i = 0; i < L.list.length; i++) {
+                if (!L.live[i]) continue;
+                const visible = view.intersectsBox(boundsOf.get(L.list[i])) ? 2 : 1;
+                if (L.live[i] !== visible) dirty = true;
+                L.live[i] = visible;
+            }
+            if (!dirty) continue;
+            let j = 0;
+            for (let i = 0; i < L.list.length; i++) {
+                if (L.live[i] !== 2) continue;
+                for (const m of L.near) {
+                    m.setMatrixAt(j, L.mats[i]);
+                    m.setColorAt(j, L.tints[i]);
+                    m.geometry.attributes.iStretch.setXY(j, L.stretch[i][0], L.stretch[i][1]);
+                }
+                j++;
+            }
+            for (const m of L.near) {
+                m.count = j;
+                m.visible = j > 0;
+                m.instanceMatrix.needsUpdate = true;
+                if (m.instanceColor) m.instanceColor.needsUpdate = true;
+                m.geometry.attributes.iStretch.needsUpdate = true;
+            }
+        }
     }
 
     if (shadow) {
@@ -871,7 +935,7 @@ export async function installCity({
     const isOld = (x, y, z) => y > 0.35 && y < 400 && inFoot(x, z, false) && !onBoard(x, y, z);
     const remnants = new THREE.Group(); remnants.name = 'T023-remnants';
     const state = new Map();           // original mesh -> { blocker, vis, mask, remnant }
-    const scanned = new WeakMap();     // original mesh -> key of the data it was last scanned with
+    let scanned = new WeakMap();     // original mesh -> key of the data it was last scanned with
     function unchanged(o) {
         const prev = scanned.get(o), g = o.geometry;
         if (prev && prev.g === g && prev.index === g.index && prev.version === g.index?.version &&
@@ -977,6 +1041,7 @@ export async function installCity({
         group.visible = showing = on;
         if (!on) {
             for (const o of state.keys()) restoreMesh(o);
+            scanned = new WeakMap();
         } else {
             hideOld();
             syncRemnants();
@@ -1007,6 +1072,7 @@ export async function installCity({
             facadeU.uNight.value = night;
             wallMat.emissiveIntensity = boxMat.emissiveIntensity = 0.12 + night * 1.1;
             if (t - lodT >= 250) { lodT = t; updateLod(); }
+            packVisible(false);
             if ((!phSeen && window.__phDone) || t - hideT >= 2000) {
                 phSeen ||= !!window.__phDone;
                 hideT = t;
