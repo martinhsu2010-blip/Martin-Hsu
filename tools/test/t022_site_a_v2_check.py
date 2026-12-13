@@ -117,7 +117,17 @@ BUDGET = """async () => {
 
 FRAME = """([view,sky,shot]) => {
     const {renderer:r,scene,camera,STATE,composer,WORLD,applySkyPreset,updateShowcaseSiteALOD} = __VH;
-    if (sky!==null) { applySkyPreset(sky); __VH.updateCameraAndLights(0); }
+    if (sky!==null) {
+        // animate is paused. Mirror the normal transform sync before aiming the shadow camera.
+        const {PLAYER} = __VH, car = STATE.currentVehicle;
+        if (STATE.mode==='CAR' && car) car.chassisGroup.position.copy(car.chassisBody.position);
+        else {
+            PLAYER.group.position.copy(PLAYER.body.position);
+            PLAYER.group.position.y -= 0.9;
+        }
+        applySkyPreset(sky);
+        __VH.updateCameraAndLights(0);
+    }
     camera.position.set(...view[0]);
     camera.lookAt(...view[1]);
     camera.updateMatrixWorld();
