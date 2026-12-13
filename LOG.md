@@ -172,3 +172,4 @@
 2026-12-13: T-022 spec v1.3 (D-275) after Codex stop report on PR #365; Codex may resume.
 2026-12-13: T-022 released behind ?house=1 (D-276): PR #365 (Codex) merged after Claude-review ACCEPT; CACHE vh-2026-12-13-01; T-022 test wired into CI.
 2026-12-13: T-023 city buildings v2 spec v1.0 stored for Antigravity G0 review (D-277); not registered.
+2026-12-13: T-023 spec v1.1 after Antigravity G0 REVISE on v1.0 (D-278); prototype reworked (desktop buffers 122 -> 10 MiB); for re-review.

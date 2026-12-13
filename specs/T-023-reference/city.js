@@ -39,13 +39,64 @@ export function installCity(V, assignType) {
     let K, rnd = 1;
     const rand = () => (rnd = (rnd * 16807) % 2147483647) / 2147483647;
     const col = new THREE.Color();
-    const newKit = () => ({ wall: [], glass: [], glow: [], sign: [] });
+    const newKit = () => ({ wall: [], glass: [], glow: [], sign: [], buf: SCR.reset() });
+    // Shared scratch buffers (grown on demand) for one kit's detail vertices.
+    const SCR = { cap: 0, n: 0, pos: null, nor: null, col: null, uv: null,
+        reset() { this.n = 0; return this; },
+        need(k) { if (this.n + k <= this.cap) return; const c = Math.max(65536, (this.n + k) * 2), g = (a, w) => { const b = new Float32Array(c * w); if (a) b.set(a.subarray(0, this.n * w)); return b; }; this.pos = g(this.pos, 3); this.nor = g(this.nor, 3); this.col = g(this.col, 3); this.uv = g(this.uv, 2); this.cap = c; },
+        v(px, py, pz, nx, ny, nz, r, gg, b, u) { const i = this.n++, j = i * 3; this.pos[j] = px; this.pos[j + 1] = py; this.pos[j + 2] = pz; this.nor[j] = nx; this.nor[j + 1] = ny; this.nor[j + 2] = nz; this.col[j] = r; this.col[j + 1] = gg; this.col[j + 2] = b; this.uv[i * 2] = u; this.uv[i * 2 + 1] = 0.0625; } };
+    // Detail geometry is written straight into flat arrays (one per kit); finishKit turns them into a
+    // single BufferGeometry. Much faster than one three.js geometry per box.
+    function emitGeo(g, cr, cg, cb, glowing) {
+        const B = K.buf, p = g.attributes.position, n = g.attributes.normal, u = glowing ? 0.9375 : 0.6875;
+        B.need(p.count);
+        for (let i = 0; i < p.count; i++) {
+            const y = p.getY(i), ao = glowing ? 1 : 0.72 + 0.28 * Math.min(1, Math.max(0, y / 2.5));
+            B.v(p.getX(i), y, p.getZ(i), n.getX(i), n.getY(i), n.getZ(i), cr * ao, cg * ao, cb * ao, u);
+        }
+    }
+    // Unit box (36 vertices, three.js winding) used for every detail box; tilt = rotation about x first.
+    const UB = new THREE.BoxGeometry(1, 1, 1).toNonIndexed(), UP = UB.attributes.position.array, UN = UB.attributes.normal.array;
+    function emitBox(x, y, z, sx, sy, sz, ry, cr, cg, cb, glowing, tilt = 0) {
+        const B = K.buf, c = Math.cos(ry), sn = Math.sin(ry), ct = Math.cos(tilt), st = Math.sin(tilt), u = glowing ? 0.9375 : 0.6875;
+        B.need(36);
+        for (let i = 0; i < 108; i += 3) {
+            let lx = UP[i] * sx, ly = UP[i + 1] * sy, lz = UP[i + 2] * sz, nx = UN[i], ny = UN[i + 1], nz = UN[i + 2];
+            if (tilt) { const y1 = ly * ct - lz * st, z1 = ly * st + lz * ct; ly = y1; lz = z1; const n1 = ny * ct - nz * st, n2 = ny * st + nz * ct; ny = n1; nz = n2; }
+            const wy = y + ly, ao = glowing ? 1 : 0.72 + 0.28 * Math.min(1, Math.max(0, wy / 2.5));
+            B.v(x + c * lx + sn * lz, wy, z - sn * lx + c * lz, c * nx + sn * nz, ny, -sn * nx + c * nz, cr * ao, cg * ao, cb * ao, u);
+        }
+    }
+    function finishKit() {
+        const B = K.buf;
+        if (B.n) {
+            const g = new THREE.BufferGeometry(), n = B.n;
+            g.setAttribute('position', new THREE.BufferAttribute(B.pos.slice(0, n * 3), 3));
+            g.setAttribute('normal', new THREE.BufferAttribute(B.nor.slice(0, n * 3), 3));
+            g.setAttribute('color', new THREE.BufferAttribute(B.col.slice(0, n * 3), 3));
+            g.setAttribute('uv', new THREE.BufferAttribute(B.uv.slice(0, n * 2), 2));
+            K.wall.push(g);
+        }
+        K.buf = null;
+    }
+    // facadeOnly kits skip every 3D detail but consume rand() the same way, so a later full
+    // build of the same building produces identical facades and matching details.
+    // Kit modes: 'full' everything as geometry (infill); 'facade' facades only; 'boxes' facades + detail
+    // boxes as instance records (large buildings, at load); 'geo' only the non-box detail geometry.
+    // Every mode consumes rand() identically, so all passes over one building agree.
+    const skipGeo = () => K.mode === 'facade' || K.mode === 'boxes', skipBox = () => K.mode === 'facade' || K.mode === 'geo';
+    function boxOut(x, y, z, sx, sy, sz, ry, glowing, tilt = 0) {
+        if (K.mode === 'boxes') K.sink.push(x, y, z, sx, sy, sz, ry, tilt, col.r, col.g, col.b, glowing ? 1 : 0);
+        else emitBox(x, y, z, sx, sy, sz, ry, col.r, col.g, col.b, glowing, tilt);
+    }
     function put(bucket, g, hex, jitter = 0.04) {
+        if (skipGeo()) { rand(); return; }
         g = g.index ? g.toNonIndexed() : g;
         const glowing = bucket === 'glow';
         { const uv = g.attributes.uv, cx = glowing ? 0.875 + 0.0625 : 0.625 + 0.0625; for (let i = 0; i < uv.count; i++) uv.setXY(i, cx, 0.0625); }
         if (glowing || bucket === 'sign') bucket = 'wall';
         col.setHex(hex).multiplyScalar(1 + (rand() - 0.5) * jitter);
+        if (bucket === 'wall') { emitGeo(g, col.r, col.g, col.b, glowing); g.dispose(); return; }
         const p = g.attributes.position, c = new Float32Array(p.count * 3);
         for (let i = 0; i < p.count; i++) {
             const ao = glowing ? 1 : 0.72 + 0.28 * Math.min(1, Math.max(0, p.getY(i) / 2.5));
@@ -55,11 +106,19 @@ export function installCity(V, assignType) {
         K[bucket].push(g);
     }
     function box(bucket, hex, x, y, z, sx, sy, sz, ry = 0, jitter) {
+        if (skipBox() && (bucket === 'wall' || bucket === 'glow' || bucket === 'sign')) { rand(); return; }
+        if (K.mode === 'facade') { rand(); return; }
+        if (bucket === 'wall' || bucket === 'glow' || bucket === 'sign') {
+            const glowing = bucket === 'glow';
+            col.setHex(hex).multiplyScalar(1 + (rand() - 0.5) * (jitter === undefined ? 0.04 : jitter));
+            boxOut(x, y, z, sx, sy, sz, ry || 0, glowing);
+            return;
+        }
         const g = new THREE.BoxGeometry(sx, sy, sz);
         if (ry) g.rotateY(ry);
         put(bucket, g.translate(x, y, z), hex, jitter);
     }
-    const cyl = (bucket, hex, x, y, z, r, h, seg = 10, top = r) => put(bucket, new THREE.CylinderGeometry(top, r, h, seg).translate(x, y, z), hex);
+    const cyl = (bucket, hex, x, y, z, r, h, seg = 10, top = r) => skipGeo() ? void rand() : put(bucket, new THREE.CylinderGeometry(top, r, h, seg).translate(x, y, z), hex);
     // Rectangle edges, front (+z) first.
     function rectEdges(w, d, cx = 0, cz = 0) {
         return [
@@ -87,6 +146,7 @@ export function installCity(V, assignType) {
     }
     const SIGN_COLS = 4, SIGN_ROWS = 8; // last cell is plain white for glowing parts
     function sign(e, u, y, out, w, idx) {
+        if (skipGeo()) return;
         const h = w / 5.2, g = new THREE.PlaneGeometry(w, h).toNonIndexed(), uv = g.attributes.uv;
         idx = idx % 30; const c = idx % SIGN_COLS, r = Math.floor(idx / SIGN_COLS);
         for (let i = 0; i < uv.count; i++) uv.setXY(i, (c + uv.getX(i)) / SIGN_COLS, 1 - (r + 1 - uv.getY(i)) / SIGN_ROWS);
@@ -100,8 +160,8 @@ export function installCity(V, assignType) {
         for (let k = 0; k < stripes; k++) {
             const su = u - w / 2 + (k + 0.5) * w / stripes, c = lite || k % 2 ? hex : 0xf3ece0;
             const [x, z] = at(e, su, 0.6);
-            const g = new THREE.BoxGeometry(w / stripes, 0.05, 1.3).rotateX(0.32).rotateY(e.ry).translate(x, y, z);
-            put('wall', g, c, 0);
+            if (skipBox()) { rand(); continue; }
+            col.setHex(c).multiplyScalar(1 + (rand() - 0.5) * 0); boxOut(x, y, z, w / stripes, 0.05, 1.3, e.ry, false, 0.32);
         }
         face('wall', hex, e, u, y - 0.32, 1.22, w, 0.26, 0.03, 0);
     }
@@ -344,21 +404,27 @@ export function installCity(V, assignType) {
         sx.textAlign = 'center'; sx.textBaseline = 'middle';
         sx.fillText(name, x + 256, y + 68, 470);
     });
-    const stex = new THREE.CanvasTexture(sc);
-    stex.colorSpace = THREE.SRGBColorSpace; stex.anisotropy = 4;
     sx.fillStyle = '#ffffff'; sx.fillRect(1024, 1024 - 128, 1024, 128);
+    // Lite profiles upload the atlas at half size (1024x512): ~5 MiB instead of ~21 MiB with mipmaps.
+    const half = (c) => { if (!lite) return c; const h = document.createElement('canvas'); h.width = c.width / 2; h.height = c.height / 2; h.getContext('2d').drawImage(c, 0, 0, h.width, h.height); return h; };
+    const stex = new THREE.CanvasTexture(half(sc));
+    stex.colorSpace = THREE.SRGBColorSpace; stex.anisotropy = 4;
     const ec = document.createElement('canvas'); ec.width = 2048; ec.height = 1024;
     const ex = ec.getContext('2d'); ex.globalAlpha = 0.55; ex.drawImage(sc, 0, 0); ex.globalAlpha = 1; ex.fillStyle = '#000'; ex.fillRect(1024, 896, 512, 128); ex.fillStyle = '#fff'; ex.fillRect(1536, 896, 512, 128);
-    const etex = new THREE.CanvasTexture(ec); etex.colorSpace = THREE.SRGBColorSpace;
+    const etex = new THREE.CanvasTexture(half(ec)); etex.colorSpace = THREE.SRGBColorSpace;
 
     // Facade: a lit MeshStandardMaterial (sun, shadows, fog) whose colour is drawn per window cell.
     // Walls get their albedo here; window glass gets a dark albedo plus an emissive "room behind the glass".
+    const noiseData = new Uint8Array(64 * 64 * 4);
+    { let q = 1234567; for (let i = 0; i < noiseData.length; i++) { q = Math.imul(q ^ (q >>> 15), 2246822507) + 0x9e3779b9 | 0; noiseData[i] = (q >>> 24) & 255; } }
+    const noiseTex = new THREE.DataTexture(noiseData, 64, 64);
+    noiseTex.magFilter = noiseTex.minFilter = THREE.NearestFilter; noiseTex.generateMipmaps = false; noiseTex.needsUpdate = true;
     const facadeMat = new THREE.MeshStandardMaterial({ roughness: 0.85, metalness: 0.0, envMapIntensity: 0.5 });
     const facadeU = { uNight: { value: 0 } };
     facadeMat.onBeforeCompile = (sh) => {
-        sh.uniforms.uNight = facadeU.uNight;
+        sh.uniforms.uNight = facadeU.uNight; sh.uniforms.uNoise = { value: noiseTex };
         sh.vertexShader = sh.vertexShader
-            .replace('#include <common>', '#include <common>\nattribute vec2 size, cell, win; attribute float kind; attribute vec3 wallc;\nvarying vec2 fUv, fSize, fCell, fWin; varying float fKind, fInst; varying vec3 fPos, fN, fWall;')
+            .replace('#include <common>', '#include <common>\nattribute vec2 size, cell, win; attribute float kind; attribute vec3 wallc;\nvarying vec2 fUv, fSize, fCell, fWin; varying float fKind, fInst; varying vec3 fView, fN, fWall;')
             .replace('#include <begin_vertex>', `#include <begin_vertex>
                 fUv = uv; fSize = size; fCell = cell; fWin = win; fKind = kind; fWall = wallc;
                 mat4 fm = modelMatrix;
@@ -370,16 +436,16 @@ export function installCity(V, assignType) {
                 #else
                     fInst = 0.0;
                 #endif
-                fPos = (fm * vec4(position, 1.0)).xyz; fN = normalize(mat3(fm) * normal);`);
+                fView = (fm * vec4(position, 1.0)).xyz - cameraPosition; fN = normalize(mat3(fm) * normal);`);
         sh.fragmentShader = sh.fragmentShader
-            .replace('#include <common>', '#include <common>\nuniform float uNight;\nvarying vec2 fUv, fSize, fCell, fWin; varying float fKind, fInst; varying vec3 fPos, fN, fWall;\nfloat fh(float n) { return fract(sin(n * 91.7 + 0.13) * 43758.5); }\nvec3 gGlow; float gGlass;')
+            .replace('#include <common>', '#include <common>\nuniform float uNight; uniform sampler2D uNoise;\nvarying vec2 fUv, fSize, fCell, fWin; varying float fKind, fInst; varying vec3 fView, fN, fWall;\n// mediump-safe hash: a 64x64 noise texture, keys are small whole numbers (< 2048, exact in fp16).\nfloat fh(float n) { n = mod(floor(n), 2048.0); return texture2D(uNoise, (vec2(mod(n, 64.0), floor(n / 64.0)) + 0.5) / 64.0).r; }\nvec3 gGlow; float gGlass;')
             .replace('#include <color_fragment>', `
                 {
                 float kind = floor((fKind + 0.5) / 1000.0), base = fKind - kind * 1000.0;
                 vec2 m = fUv * fSize;
                 vec2 cells = max(vec2(1.0), floor(fSize / fCell + 0.5));
                 vec2 cs = fSize / cells, ci = min(floor(m / cs), cells - 1.0), f = (m - ci * cs) / cs;
-                float id = base + ci.x * 7.0 + ci.y * 131.0 + fInst * 17.0 + floor(fPos.x * 0.37) * 3.0 + floor(fPos.z * 0.41) * 5.0;
+                float id = mod(mod(base, 397.0) + mod(ci.x, 41.0) * 7.0 + mod(ci.y, 12.0) * 83.0 + mod(fInst, 31.0) * 13.0, 2000.0);
                 vec2 hw = fWin * 0.5;
                 vec2 dw = abs(f - vec2(0.5, 0.52)) - hw;
                 float glassy = (kind > 0.5 && kind < 2.5) || kind > 3.5 ? 1.0 : 0.0;
@@ -391,16 +457,16 @@ export function installCity(V, assignType) {
                     float px = max(length(fwidth(b)), 0.0);
                     float mortar = min(step(bf.x, 0.06) + step(bf.y, 0.14), 1.0);
                     float detail = 1.0 - smoothstep(0.18, 0.45, px);
-                    vec3 brick = fWall * (0.88 + 0.24 * fh(floor(b.x) + floor(b.y) * 57.0));
+                    vec3 brick = fWall * (0.88 + 0.24 * fh(mod(floor(b.x), 31.0) + mod(floor(b.y), 61.0) * 31.0));
                     wall = mix(mix(fWall * 0.97, vec3(0.7, 0.66, 0.6), 0.16), mix(brick, vec3(0.7, 0.66, 0.6), mortar), detail);
                 } else {
-                    wall *= 0.95 + 0.05 * fh(floor(m.y / 0.4) + base);
+                    wall *= 0.95 + 0.05 * fh(mod(floor(m.y / 0.4), 997.0) + mod(base, 997.0));
                 }
                 vec3 glow = vec3(0.0);
                 vec3 alb = wall;
                 if (inWin > 0.5) {
                     vec3 n = normalize(fN), t = normalize(cross(vec3(0.0, 1.0, 0.0), n));
-                    vec3 view = normalize(fPos - cameraPosition);
+                    vec3 view = normalize(fView);
                     vec2 wsz = glassy > 0.5 ? cs : cs * fWin;
                     vec2 wf = glassy > 0.5 ? f : (f - vec2(0.5, 0.52) + hw) / fWin;
                     float depth = kind > 1.5 && kind < 2.5 ? 5.0 : (kind > 3.5 ? 6.0 : 3.6);
@@ -423,7 +489,7 @@ export function installCity(V, assignType) {
                             if (q.y < 0.35 && abs(fract(q.x * 2.0) - 0.5) < 0.32 && fh(id + floor(q.x * 2.0)) > 0.35) c = 0.25 + 0.6 * vec3(fh(id + 1.0), fh(id + 2.0), fh(id + 3.0));
                         } else if (shop > 0.5) {
                             vec2 g = vec2(p.x * 2.6, p.y * 1.6), gc = floor(g), gf = fract(g);
-                            float pick = fh(gc.x + gc.y * 17.0 + id);
+                            float pick = fh(mod(gc.x, 23.0) + mod(gc.y, 7.0) * 23.0 + mod(id, 1800.0));
                             if (p.y > 0.6 && p.y < 2.4 && gf.y > 0.1 && abs(gf.x - 0.5) < 0.18 + 0.2 * fh(pick + 1.0) && gf.y < 0.35 + 0.5 * fh(pick + 2.0) && pick > 0.2) c = 0.22 + 0.65 * vec3(fh(pick + 3.0), fh(pick + 4.0), fh(pick + 5.0));
                             if (p.y < 0.6) c = vec3(0.32, 0.2, 0.13);
                         } else if (home > 0.5) {
@@ -445,7 +511,7 @@ export function installCity(V, assignType) {
                     // Sky / skyline reflection (day only, Fresnel weighted).
                     vec3 r = reflect(view, n);
                     float az = atan(r.z, abs(r.x) < 1e-4 ? 1e-4 : r.x);
-                    float skyline = 0.04 + 0.16 * fh(floor(az * 14.0)) * fh(floor(az * 14.0) + 3.0);
+                    float skyline = 0.04 + 0.16 * fh(floor(az * 14.0) + 50.0) * fh(floor(az * 14.0) + 90.0);
                     vec3 skyc = mix(vec3(0.66, 0.68, 0.68), vec3(0.2, 0.38, 0.66), smoothstep(0.0, 0.45, r.y));
                     vec3 refl = r.y < skyline ? vec3(0.2, 0.22, 0.25) : skyc;
                     float fres = pow(1.0 - clamp(dot(-view, n), 0.0, 1.0), 3.0);
@@ -472,6 +538,10 @@ export function installCity(V, assignType) {
     };
     // Walls, signs and glowing parts share one material: the atlas has a plain cell for walls and an emissive map.
     const wallMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.82, envMapIntensity: 0.4, map: stex, emissive: 0xffffff, emissiveMap: etex, emissiveIntensity: 0.4 });
+    const boxMat = wallMat.clone();
+    boxMat.onBeforeCompile = (sh) => {
+        sh.vertexShader = sh.vertexShader.replace('#include <color_vertex>', '#include <color_vertex>\n#ifdef USE_INSTANCING\nvColor.rgb *= 0.72 + 0.28 * clamp((modelMatrix * instanceMatrix * vec4(position, 1.0)).y / 2.5, 0.0, 1.0);\n#endif');
+    };
     wallMat.onBeforeCompile = (sh) => {
         sh.vertexShader = sh.vertexShader
             .replace('#include <common>', '#include <common>\n#ifdef USE_INSTANCING\nattribute vec2 iStretch;\n#endif')
@@ -481,12 +551,16 @@ export function installCity(V, assignType) {
 
     // ---------- build ----------
     const shadow = !lite;
-    function buildKit(t, w, d, h, s) {
-        K = newKit(); K.glass_rail = []; rnd = 1 + (s * 9973) % 2147483646;
+    function buildKit(t, w, d, h, s, mode = 'full') {
+        K = newKit(); K.glass_rail = []; K.mode = mode; K.sink = []; rnd = 1 + (s * 9973) % 2147483646;
         gen[t](w, d, h, s);
+        finishKit();
         return K;
     }
     const meshes = { calls: 0, tris: 0 };
+    // Layer 1 = the game's DETAIL_LAYER (main camera and shadows only, not the sea reflection);
+    // layer 2 = sun shadow camera only.
+    const DETAIL_LAYER = 1, PROXY_LAYER = 2;
     function addMesh(geos, mat, { inst, count, shadowOn } = {}) {
         if (!geos.length) return null;
         const g = mergeGeometries(geos.map(x => { for (const k of Object.keys(x.attributes)) if (!['position', 'normal', 'color', 'uv', 'size', 'cell', 'win', 'kind', 'wallc'].includes(k)) x.deleteAttribute(k); return x; }));
@@ -494,6 +568,7 @@ export function installCity(V, assignType) {
         const m = inst ? new THREE.InstancedMesh(g, mat, count) : new THREE.Mesh(g, mat);
         m.castShadow = !!shadowOn; m.receiveShadow = true;
         m.userData.noBatch = true; m.frustumCulled = !inst;
+        if (mat !== facadeMat) m.layers.set(DETAIL_LAYER);
         group.add(m);
         meshes.calls++;
         meshes.tris += (g.attributes.position.count / 3) * (inst ? count : 1);
@@ -529,16 +604,75 @@ export function installCity(V, assignType) {
     const seedOf = (b) => Math.abs(Math.round(b.x * 7 + b.z * 13 + b.h * 3)) % 997;
 
     // Large buildings: facades merged into one mesh; details one mesh per building (shown when near).
+    // Large buildings. At load: facades (merged, always drawn) and every detail box as an instance
+    // record (one shared InstancedMesh pair, re-packed with the nearest LIVE_MAX buildings). The few
+    // non-box details (signs, tanks, rails, awning fronts) are built on demand, BUILD_PER_TICK per
+    // LOD update, and released when far and the cache is full.
     const bigFacades = [], bigNear = [];
-    for (const b of parcels.filter(p => !p.infill)) {
+    const kitFor = (b, mode) => {
         const ry = frontOf(b), swap = Math.abs(Math.sin(ry)) > 0.5;
-        const kit = buildKit(b.t, swap ? b.d : b.w, swap ? b.w : b.d, b.h, seedOf(b));
-        for (const list of Object.values(kit)) for (const g of list) { g.rotateY(ry); g.translate(b.x, 0, b.z); }
+        const kit = buildKit(b.t, swap ? b.d : b.w, swap ? b.w : b.d, b.h, seedOf(b), mode);
+        for (const k of ['wall', 'glass', 'glass_rail']) for (const g of kit[k]) { g.rotateY(ry); g.translate(b.x, 0, b.z); }
+        kit.ry = ry;
+        return kit;
+    };
+    const qa = new THREE.Quaternion(), qb = new THREE.Quaternion(), va = new THREE.Vector3(), vs = new THREE.Vector3(), mm = new THREE.Matrix4(), YA = new THREE.Vector3(0, 1, 0), XA = new THREE.Vector3(1, 0, 0);
+    for (const b of parcels.filter(p => !p.infill)) {
+        const kit = kitFor(b, 'boxes'), S = kit.sink, n = S.length / 12, c = Math.cos(kit.ry), sn = Math.sin(kit.ry);
         bigFacades.push(...kit.glass);
-        const parts = [addMesh(kit.wall, wallMat), addMesh(kit.glass_rail, railMat)].filter(Boolean);
-        bigNear.push({ b, parts, r: Math.hypot(b.w, b.d) / 2 });
+        const mats = [new Float32Array(n * 16), new Float32Array(n * 16)], cols = [new Float32Array(n * 3), new Float32Array(n * 3)], cnt = [0, 0];
+        for (let i = 0; i < S.length; i += 12) {
+            const g = S[i + 11], j = cnt[g]++;
+            va.set(b.x + c * S[i] + sn * S[i + 2], S[i + 1], b.z - sn * S[i] + c * S[i + 2]);
+            qa.setFromAxisAngle(YA, kit.ry + S[i + 6]).multiply(qb.setFromAxisAngle(XA, S[i + 7]));
+            mm.compose(va, qa, vs.set(S[i + 3], S[i + 4], S[i + 5])).toArray(mats[g], j * 16);
+            cols[g].set([S[i + 8], S[i + 9], S[i + 10]], j * 3);
+        }
+        bigNear.push({ b, parts: null, r: Math.hypot(b.w, b.d) / 2, used: 0, mats: mats.map((m, g) => m.subarray(0, cnt[g] * 16)), cols: cols.map((m, g) => m.subarray(0, cnt[g] * 3)), cnt });
     }
     addMesh(bigFacades, facadeMat);
+    const BUILD_PER_TICK = 1, LIVE_MAX = lite ? 12 : 24, CACHE_MAX = lite ? 16 : 32, detailStats = { built: 0, freed: 0, live: 0, maxLive: 0, boxes: 0 };
+    // Shared instanced unit boxes: [0] wall cell, [1] glow cell of the atlas.
+    const boxMeshes = [0, 1].map(g => {
+        const geo = new THREE.BoxGeometry(1, 1, 1);
+        geo.setAttribute('color', new THREE.BufferAttribute(new Float32Array(geo.attributes.position.count * 3).fill(1), 3));
+        const uv = geo.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, g ? 0.9375 : 0.6875, 0.0625);
+        const cap = [...bigNear].map(B => B.cnt[g]).sort((p, q) => q - p).slice(0, LIVE_MAX).reduce((p, q) => p + q, 0) || 1;
+        const m = new THREE.InstancedMesh(geo, boxMat, cap);
+        m.instanceMatrix.setUsage(THREE.DynamicDrawUsage); m.setColorAt(0, new THREE.Color(1, 1, 1));
+        m.count = 0; m.frustumCulled = false; m.castShadow = false; m.receiveShadow = true; m.userData.noBatch = true; m.layers.set(DETAIL_LAYER);
+        group.add(m); meshes.calls++;
+        return m;
+    });
+    function bigDetails(c, now) {
+        let budget = BUILD_PER_TICK, rank = 0;
+        const want = bigNear.map(B => [B, Math.hypot(B.b.x - c.x, B.b.z - c.z) - B.r]).sort((p, q) => p[1] - q[1]);
+        const fill = [0, 0];
+        for (const [B, dist] of want) {
+            const on = dist < NEAR_BIG && rank++ < LIVE_MAX; // only the nearest LIVE_MAX large buildings show details
+            if (on) for (const g of [0, 1]) {
+                const M = boxMeshes[g];
+                M.instanceMatrix.array.set(B.mats[g], fill[g] * 16); M.instanceColor.array.set(B.cols[g], fill[g] * 3); fill[g] += B.cnt[g];
+            }
+            if (on && !B.parts && budget > 0) {
+                budget--;
+                const kit = kitFor(B.b, 'geo');
+                B.parts = [addMesh(kit.wall, wallMat), addMesh(kit.glass_rail, railMat)].filter(Boolean);
+                detailStats.built++; detailStats.live++;
+            }
+            if (B.parts) { for (const m of B.parts) m.visible = on; if (on) B.used = now; }
+        }
+        for (const g of [0, 1]) { const M = boxMeshes[g]; M.count = fill[g]; M.instanceMatrix.needsUpdate = true; M.instanceColor.needsUpdate = true; }
+        detailStats.boxes = fill[0] + fill[1];
+        if (detailStats.live > CACHE_MAX) {
+            const old = bigNear.filter(B => B.parts && !B.parts[0]?.visible).sort((p, q) => p.used - q.used);
+            for (const B of old.slice(0, detailStats.live - CACHE_MAX)) {
+                for (const m of B.parts) { group.remove(m); m.geometry.dispose(); meshes.calls--; meshes.tris -= m.geometry.attributes.position.count / 3; }
+                B.parts = null; detailStats.live--; detailStats.freed++;
+            }
+        }
+        detailStats.maxLive = Math.max(detailStats.maxLive, detailStats.live);
+    }
 
     // Infill: instanced per (type, height bucket, variant); y scale fits the exact height.
     // Infill groups: (type, floor count, variant). The ground floor keeps its real height; only the
@@ -589,7 +723,7 @@ export function installCity(V, assignType) {
     const last = new THREE.Vector3(1e9, 0, 0);
     function updateLod(force) {
         const c = V.camera.position;
-        if (!force && c.distanceToSquared(last) < 64) return;
+        if (!force && c.distanceToSquared(last) < 64 && !bigNear.some(B => !B.parts && Math.hypot(B.b.x - c.x, B.b.z - c.z) - B.r < NEAR_BIG)) return;
         last.copy(c);
         const n2 = NEAR * NEAR;
         for (const L of lods) {
@@ -602,14 +736,14 @@ export function installCity(V, assignType) {
             }
             for (const m of L.near) { m.count = j; m.visible = j > 0; m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true; m.geometry.attributes.iStretch.needsUpdate = true; }
         }
-        for (const B of bigNear) { const on = Math.hypot(B.b.x - c.x, B.b.z - c.z) - B.r < NEAR_BIG; for (const m of B.parts) m.visible = on; }
+        bigDetails(c, performance.now());
     }
 
     if (shadow) {
         const proxyMat = new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false });
         const proxy = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), proxyMat, parcels.length);
         parcels.forEach((b, i) => { dm.position.set(b.x, b.h / 2, b.z); dm.rotation.set(0, 0, 0); dm.scale.set(b.w, b.h, b.d); dm.updateMatrix(); proxy.setMatrixAt(i, dm.matrix); });
-        proxy.castShadow = true; proxy.frustumCulled = false; group.add(proxy); meshes.calls++;
+        proxy.castShadow = true; proxy.frustumCulled = false; proxy.layers.set(PROXY_LAYER); V.sunLight.shadow.camera.layers.enable(PROXY_LAYER); group.add(proxy);
     }
 
     // ---------- hide the old city buildings (visual only) ----------
@@ -663,7 +797,8 @@ export function installCity(V, assignType) {
 
     const api = {
         group, parcels, lite, drawCalls: meshes.calls, tris: Math.round(meshes.tris), get hidden() { return hidden.size; }, get zeroed() { let n = 0; for (const l of zeroed.values()) n += l.size; return n; }, combos: combos.size,
-        updateLod, frontOf, roadNear,
+        updateLod, frontOf, roadNear, detailStats,
+        kitCost(b) { const t0 = performance.now(); const k = kitFor(b, 'geo'); const ms = performance.now() - t0; let v = 0; for (const g of [...k.wall, ...k.glass_rail]) { v += g.attributes.position.count; g.dispose(); } return [ms, v]; },
         show(on) {
             group.visible = on; showing = on;
             for (const o of hidden) o.visible = !on;
@@ -673,7 +808,7 @@ export function installCity(V, assignType) {
         beforeRender() {
             const night = V.STATE.night || 0;
             facadeU.uNight.value = night;
-            wallMat.emissiveIntensity = 0.12 + night * 1.1;
+            wallMat.emissiveIntensity = boxMat.emissiveIntensity = 0.12 + night * 1.1;
         },
     };
     let lodT = 0;
