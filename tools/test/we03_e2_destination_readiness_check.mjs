@@ -132,7 +132,7 @@ function checkStaticAndFrozen(h = html, e2src = E2) {
     const banned = /\b(requestAnimationFrame|setInterval|setTimeout|fetch|localStorage|sessionStorage|indexedDB|Math\.random|Date\.now|addEventListener|addBody|removeBody|teleportTo|fastTravelTo|DELIVERY|SAVE|document)\b|scene\.add|travel-fade/.exec(body);
     assert.equal(banned, null, `E2_G01_STATIC banned ${banned && banned[0]}`);
     const strip = (t, name) => { const re = new RegExp('^[^\\n]*' + name + ' BEGIN[^\\n]*\\n[\\s\\S]*?^[^\\n]*' + name + ' END[^\\n]*\\n', 'gm'); assert.ok((t.match(re) || []).length <= 1, name + ' once'); return t.replace(re, ''); };
-    const S = (t) => strip(strip(strip(strip(strip(t, 'T022-SITE-A-V2') /* T-022 (D-274) */, 'WE03E2-DESTINATION-READINESS'), 'WE03E1-PREDICTIVE-SCHEDULER'), 'WE03D-COLLISION-LIFECYCLE'), 'WE03C3-VISUAL-LIFECYCLE');
+    const S = (t) => strip(strip(strip(strip(strip(strip(t, 'T023-CITY-INSTALL') /* T-023 (D-282) */, 'T022-SITE-A-V2') /* T-022 (D-274) */, 'WE03E2-DESTINATION-READINESS'), 'WE03E1-PREDICTIVE-SCHEDULER'), 'WE03D-COLLISION-LIFECYCLE'), 'WE03C3-VISUAL-LIFECYCLE');
     assert.equal(S(h), S(BASE_HTML), 'E2_G40_FROZEN outside E2 + bounded C3/D/E1 unchanged');
     const e1End = '        // === WE03E1-PREDICTIVE-SCHEDULER END ===\n';
     assert.equal(h.indexOf('        // === WE03E2-DESTINATION-READINESS BEGIN ==='), h.indexOf(e1End) + e1End.length, 'E2_G40_FROZEN E2 directly after E1 END');
@@ -141,7 +141,7 @@ function checkStaticAndFrozen(h = html, e2src = E2) {
     for (const [needle, len] of [['function teleportTo(', 1800], ['function fastTravelTo(', 1500], ['const FAST_TRAVEL', 900], ['const DELIVERY', 900]]) {
         assert.equal(sliceBlock(h, needle, len), sliceBlock(AUDIT_HTML, needle, len), `E2_G40_RESET_FROZEN ${needle}`);
     }
-    const stripE2 = (t) => strip(strip(t, 'T022-SITE-A-V2'), 'WE03E2-DESTINATION-READINESS'); // T-022 (D-274)
+    const stripE2 = (t) => strip(strip(strip(t, 'T023-CITY-INSTALL') /* T-023 (D-282) */, 'T022-SITE-A-V2'), 'WE03E2-DESTINATION-READINESS'); // T-022 (D-274)
     assert.equal((stripE2(h).match(/SHOWCASE_SITE_A/g) || []).length, (stripE2(AUDIT_HTML).match(/SHOWCASE_SITE_A/g) || []).length, 'E2_G26_SITE_A_UNCHANGED');
 }
 checkStaticAndFrozen();

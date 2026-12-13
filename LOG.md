@@ -171,3 +171,9 @@
 2026-12-13: T-022 registered and authorized (D-274), implementer Codex; WE-03 outside locks allow the T022-SITE-A-V2 block.
 2026-12-13: T-022 spec v1.3 (D-275) after Codex stop report on PR #365; Codex may resume.
 2026-12-13: T-022 released behind ?house=1 (D-276): PR #365 (Codex) merged after Claude-review ACCEPT; CACHE vh-2026-12-13-01; T-022 test wired into CI.
+2026-12-13: T-023 city buildings v2 spec v1.0 stored for Antigravity G0 review (D-277); not registered.
+2026-12-13: T-023 spec v1.1 after Antigravity G0 REVISE on v1.0 (D-278); prototype reworked (desktop buffers 122 -> 10 MiB); for re-review.
+2026-12-13: T-023 spec v1.2 after Antigravity G0 REVISE on v1.1 (D-279); install-after design, blockers unchanged; for re-review.
+2026-12-13: T-023 spec v1.3 after Antigravity G0 REVISE on v1.2 (D-280); per-triangle hiding with remnants, districts from game data; for re-review.
+2026-12-13: T-023 spec v1.4 final after Antigravity G0 APPROVE WITH CONDITIONS on v1.3 (D-281); conditions folded in; awaiting Martin approval.
+2026-12-13: T-023 approved and registered (D-282), implementer Codex on `codex/T-023-city-v2`; WE-03 locks allow the `T023-CITY-INSTALL` block.
