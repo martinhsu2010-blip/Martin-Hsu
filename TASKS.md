@@ -870,3 +870,4 @@ NCR-RIGHTS-RESOLVE 2026-12-12 (D-268): list a (VB01) FROZEN PROPOSED, sha256 bfa
 NCR-RIGHTS-RESOLVE 2026-12-12 (D-269): list a2 FROZEN PROPOSED (sha256 57b87828...598d) supersedes list a; 0/4; gates: Martin method/freeze approval, Gemini a2 confirmation or waiver, hash-bound 授权 for VB01.
 NCR-RIGHTS-RESOLVE 2026-12-12 (D-270): CLOSED BLOCKED (VB01 403 via egress proxy; 1/4 used, 3 expired); gaps unchanged; return to Martin: PARK or separate alternative.
 NCR licence 2026-12-13 (D-272): MPFB 2.0.18 data is CC0 per the official licence; D-262 data gap closed; production still BLOCKED (G2/G8, no production spec); nothing authorized.
+NCR licence 2026-12-13 (D-273): licence block lifted for MPFB 2.0.18 characters produced with Claude; no production spec yet; no code, asset import, CACHE or release authorized.

@@ -160,3 +160,4 @@
 2026-12-12: D-270 NCR-RIGHTS-RESOLVE closed BLOCKED (VB01 got 403 from the session proxy). Next: Martin decides PARK or asks ChatGPT for a separate alternative (e.g. base-mesh-only fixture, independent Blender workflow) with its own G0.
 2026-12-13: D-271 COLLAB v3.9. Earlier "Next: ChatGPT ..." notes now go to a Claude Code design conversation; high-risk specs are reviewed by Codex or Antigravity. This changes no open authorization.
 2026-12-13: D-272 MPFB data licence evidenced (CC0). Next: Martin decides G2/G8 (retrieve AI-tool output terms or waive), then a Claude design conversation writes the character production spec (high risk: performance), reviewed by Codex or Antigravity; nothing authorized.
+2026-12-13: D-273 lifts the licence block (see conditions). Next: a Claude design conversation writes the character production spec (high risk), reviewed by Codex or Antigravity, then Martin approval, registration and 授權.
