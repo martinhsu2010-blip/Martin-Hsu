@@ -1,0 +1,685 @@
+// City-wide building prototype (?artlab=1&city=1). Visual only: colliders, saves and traffic are untouched.
+// 10 building types; windows are drawn by one facade shader (interior mapping per cell), so geometry
+// is only spent on things that stick out (sills, balconies, awnings, fire escapes, roofs).
+// Infill (all ~10x10 m) is instanced per (type, height); the 64 large buildings are merged into one mesh per material.
+import * as THREE from 'three';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+
+export const TYPES = {
+    A1: { name: 'CBD 玻璃辦公塔', use: '辦公' },
+    A2: { name: '海濱渡假飯店', use: '飯店' },
+    A3: { name: '裝飾藝術住宅大樓', use: '住宅' },
+    A4: { name: '辦公＋停車裙樓', use: '辦公／停車' },
+    A5: { name: '老城磚造店屋', use: '商業＋住宅' },
+    B1: { name: '街角商店／餐館', use: '商業' },
+    B2: { name: '小型辦公／診所', use: '辦公／醫療' },
+    B3: { name: '停車大樓', use: '停車' },
+    B4: { name: '粉彩連棟公寓', use: '住宅' },
+    B5: { name: '磚造公寓／倉庫 loft', use: '住宅／工作室' },
+};
+
+const SHOPS = ['SUNRISE DINER', 'CORAL CAFE', 'BAYSIDE DELI', 'LIME & SALT', 'OCEAN PHARMACY', 'PIXEL RECORDS', 'NORTHSTAR BANK', 'VERDE FLOWERS',
+    'BLUE HERON BOOKS', 'MARISOL BAKERY', 'THE BARBER CO.', 'PALM LAUNDRY', 'CUBANO GRILL', 'NEON NOODLE', 'SURF & SKATE', 'VICE TAILORS',
+    'LUCKY 7 MARKET', 'HARBOR HARDWARE', 'GELATO MIA', 'TACO PLAYA', 'DOWNTOWN DENTAL', 'CITY CLINIC', 'METRO OPTICS', 'MANGO JUICE',
+    'BISCAYNE PIZZA', 'ART DECO GALLERY', 'SEA BREEZE HOTEL', 'THE FLAMINGO', 'ORCHID PLAZA', 'VANTAGE CAPITAL'];
+
+export function installCity(V, assignType) {
+    const { WORLD, scene } = V;
+    const q = new URLSearchParams(location.search).get('citylite');
+    const lite = q ? q === '1' : !!(V.PROFILE ? V.PROFILE !== 'DESKTOP' : innerWidth < 900);
+    const parcels = [...WORLD.cityParcels.map(b => ({ ...b, infill: false })), ...WORLD.cityInfill.map(b => ({ x: b.x, z: b.z, w: b.w, d: b.d, h: b.h, district: b.district, infill: true }))];
+    for (const b of parcels) b.t = assignType(b);
+
+    const group = new THREE.Group();
+    group.name = 'artlab_city';
+    group.userData.noBatch = true;
+    scene.add(group);
+
+    // ---------- geometry kit (local frame: footprint centred at origin, y = 0 at ground) ----------
+    let K, rnd = 1;
+    const rand = () => (rnd = (rnd * 16807) % 2147483647) / 2147483647;
+    const col = new THREE.Color();
+    const newKit = () => ({ wall: [], glass: [], glow: [], sign: [] });
+    function put(bucket, g, hex, jitter = 0.04) {
+        g = g.index ? g.toNonIndexed() : g;
+        const glowing = bucket === 'glow';
+        { const uv = g.attributes.uv, cx = glowing ? 0.875 + 0.0625 : 0.625 + 0.0625; for (let i = 0; i < uv.count; i++) uv.setXY(i, cx, 0.0625); }
+        if (glowing || bucket === 'sign') bucket = 'wall';
+        col.setHex(hex).multiplyScalar(1 + (rand() - 0.5) * jitter);
+        const p = g.attributes.position, c = new Float32Array(p.count * 3);
+        for (let i = 0; i < p.count; i++) {
+            const ao = glowing ? 1 : 0.72 + 0.28 * Math.min(1, Math.max(0, p.getY(i) / 2.5));
+            c[i * 3] = col.r * ao; c[i * 3 + 1] = col.g * ao; c[i * 3 + 2] = col.b * ao;
+        }
+        g.setAttribute('color', new THREE.BufferAttribute(c, 3));
+        K[bucket].push(g);
+    }
+    function box(bucket, hex, x, y, z, sx, sy, sz, ry = 0, jitter) {
+        const g = new THREE.BoxGeometry(sx, sy, sz);
+        if (ry) g.rotateY(ry);
+        put(bucket, g.translate(x, y, z), hex, jitter);
+    }
+    const cyl = (bucket, hex, x, y, z, r, h, seg = 10, top = r) => put(bucket, new THREE.CylinderGeometry(top, r, h, seg).translate(x, y, z), hex);
+    // Rectangle edges, front (+z) first.
+    function rectEdges(w, d, cx = 0, cz = 0) {
+        return [
+            { len: w, n: [0, 1], t: [1, 0], mid: [cx, cz + d / 2], ry: 0 },
+            { len: d, n: [1, 0], t: [0, -1], mid: [cx + w / 2, cz], ry: Math.PI / 2 },
+            { len: w, n: [0, -1], t: [-1, 0], mid: [cx, cz - d / 2], ry: Math.PI },
+            { len: d, n: [-1, 0], t: [0, 1], mid: [cx - w / 2, cz], ry: -Math.PI / 2 },
+        ];
+    }
+    const at = (e, u, out) => [e.mid[0] + e.t[0] * u + e.n[0] * out, e.mid[1] + e.t[1] * u + e.n[1] * out];
+    function face(bucket, hex, e, u, y, out, w, h, d, jitter) { const [x, z] = at(e, u, out); box(bucket, hex, x, y, z, w, h, d, e.ry, jitter); }
+    const band = (bucket, hex, E, y, h, out, depth = 0.4) => E.forEach(e => face(bucket, hex, e, 0, y, out - depth / 2, e.len + out * 2, h, depth, 0));
+    // Facade quad drawn by the shader. kind: 0 punched windows, 1 curtain wall, 2 shopfront, 3 brick, 4 parking deck.
+    function facade(e, u, y0, w, h, out, kind, cellW, cellH, wallHex, winW = 0.55, winH = 0.6, flat = false) {
+        const g = new THREE.PlaneGeometry(w, h).toNonIndexed();
+        const [x, z] = at(e, u, out);
+        if (flat) g.rotateX(-Math.PI / 2).translate(x, y0, z); else { g.rotateY(e.ry); g.translate(x, y0 + h / 2, z); }
+        const n = g.attributes.position.count;
+        col.setHex(wallHex);
+        const A = (k, arr) => g.setAttribute(k, new THREE.BufferAttribute(new Float32Array(Array.from({ length: n }, () => arr).flat()), arr.length));
+        A('size', [w, h]); A('cell', [cellW, cellH]); A('win', [winW, winH]);
+        A('kind', [kind * 1000 + Math.floor(rand() * 900)]);
+        A('wallc', [col.r, col.g, col.b]);
+        K.glass.push(g);
+    }
+    const SIGN_COLS = 4, SIGN_ROWS = 8; // last cell is plain white for glowing parts
+    function sign(e, u, y, out, w, idx) {
+        const h = w / 5.2, g = new THREE.PlaneGeometry(w, h).toNonIndexed(), uv = g.attributes.uv;
+        idx = idx % 30; const c = idx % SIGN_COLS, r = Math.floor(idx / SIGN_COLS);
+        for (let i = 0; i < uv.count; i++) uv.setXY(i, (c + uv.getX(i)) / SIGN_COLS, 1 - (r + 1 - uv.getY(i)) / SIGN_ROWS);
+        const [x, z] = at(e, u, out);
+        g.rotateY(e.ry); g.translate(x, y, z);
+        g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(g.attributes.position.count * 3).fill(1), 3));
+        K.wall.push(g);
+    }
+    function awning(e, u, y, w, hex) {
+        const stripes = lite ? 1 : Math.max(3, Math.round(w / 0.5));
+        for (let k = 0; k < stripes; k++) {
+            const su = u - w / 2 + (k + 0.5) * w / stripes, c = lite || k % 2 ? hex : 0xf3ece0;
+            const [x, z] = at(e, su, 0.6);
+            const g = new THREE.BoxGeometry(w / stripes, 0.05, 1.3).rotateX(0.32).rotateY(e.ry).translate(x, y, z);
+            put('wall', g, c, 0);
+        }
+        face('wall', hex, e, u, y - 0.32, 1.22, w, 0.26, 0.03, 0);
+    }
+    function acUnits(x0, y, z0, n) { for (let i = 0; i < n; i++) { box('wall', 0xaeb4b8, x0 + i * 1.8, y + 0.45, z0, 1.4, 0.9, 1.1); if (!lite) box('wall', 0x3c4247, x0 + i * 1.8, y + 0.92, z0, 0.8, 0.06, 0.8); } }
+    function waterTank(x, y, z) {
+        for (const [dx, dz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) box('wall', 0x24282c, x + dx, y + 0.9, z + dz, 0.14, 1.8, 0.14);
+        cyl('wall', 0x8a6244, x, y + 3.0, z, 1.5, 2.4, lite ? 8 : 14);
+        cyl('wall', 0x5d4433, x, y + 4.6, z, 1.65, 0.8, lite ? 8 : 14, 0.1);
+    }
+    function parapet(E, top, hex, capHex, h = 1.0) {
+        band('wall', hex, E, top + h / 2, h, 0.02, 0.3);
+        band('wall', capHex, E, top + h + 0.06, 0.12, 0.1, 0.5);
+        const [w, d] = [E[0].len, E[1].len];
+        const roof = { len: w, n: [0, 0], t: [1, 0], mid: [E[3].mid[0] + w / 2, E[2].mid[1] + d / 2], ry: 0 };
+        facade(roof, 0, top + 0.05, w, d, 0, 0, w, d, 0x6a6660, 0, 0, true);
+    }
+    // Shopfront row along one edge (ground floor).
+    function shopRow(e, G, frameHex, awnHex, signBase, every = 1) {
+        const bays = Math.max(1, Math.round(e.len / 4.2)), bw = e.len / bays;
+        facade(e, 0, 0.5, e.len - 0.3, G - 1.5, 0.04, 2, bw, G - 1.5, frameHex, 0.92, 0.95);
+        for (let b = 0; b <= bays; b++) face('wall', frameHex, e, -e.len / 2 + b * bw, G / 2, 0.1, 0.45, G, 0.3);
+        face('wall', frameHex, e, 0, 0.25, 0.12, e.len, 0.5, 0.3, 0);
+        face('wall', frameHex, e, 0, G - 0.5, 0.12, e.len, 1.0, 0.3, 0);
+        for (let b = 0; b < bays; b++) {
+            const u = -e.len / 2 + (b + 0.5) * bw;
+            if (b % every === 0) { sign(e, u, G - 0.5, 0.3, Math.min(bw - 0.6, 3.6), signBase + b); awning(e, u, G - 1.25, bw - 0.5, awnHex); }
+        }
+    }
+    // Punched-window floors with sills (and optional eyebrow ledges for Art Deco).
+    function windowFloors(E, y0, floors, F, wallHex, cellW, opts = {}) {
+        E.forEach((e, ei) => {
+            facade(e, 0, y0, e.len, floors * F, 0.02, opts.kind ?? 0, cellW, F, wallHex, opts.winW ?? 0.55, opts.winH ?? 0.58);
+            if (lite && !opts.always) return;
+            const cells = Math.max(1, Math.round(e.len / cellW)), cw = e.len / cells;
+            for (let f = 0; f < floors; f++) {
+                const y = y0 + f * F;
+                if (opts.sills !== false) for (let c = 0; c < cells; c++) face('wall', opts.sillHex ?? 0xf1ebdf, e, -e.len / 2 + (c + 0.5) * cw, y + F * (0.5 - (opts.winH ?? 0.58) / 2) - 0.06, 0.1, cw * (opts.winW ?? 0.55) + 0.25, 0.1, 0.22, 0);
+                if (opts.eyebrow) face('wall', opts.eyebrow, e, 0, y + F * 0.86, 0.45, e.len + 0.6, 0.12, 0.9, 0);
+                if (opts.floorBand) face('wall', opts.floorBand, e, 0, y + 0.08, 0.05, e.len + 0.1, 0.16, 0.12, 0);
+            }
+        });
+    }
+
+    // ---------- the ten types; each fills K for one building of footprint w x d, height h ----------
+    const PASTEL = [0xf2c6c2, 0xbfe3dc, 0xf6e2b3, 0xc9d7f0, 0xe9d3ec, 0xf7d2b0];
+    const BRICK = [0x9b4f3a, 0x8a5a44, 0xa8644a, 0x7d4a3a];
+    const gen = {
+        // Corner shop or diner: 1-2 storeys, shopfronts on the two street faces, sign, awnings, rooftop sign.
+        B1(w, d, h, s) {
+            const E = rectEdges(w, d), G = 4.4, wall = PASTEL[s % 6], frame = [0x2f3b45, 0xf1ebdf, 0x1f3a5f][s % 3];
+            const awn = [0x1f6f73, 0x9c3d33, 0x2f4a7a, 0xd28a2f, 0x4a6b3a][s % 5];
+            shopRow(E[0], G, frame, awn, s * 3, 1);
+            shopRow(E[1], G, frame, awn, s * 3 + 2, 2);
+            for (const e of [E[2], E[3]]) facade(e, 0, 0, e.len, G, 0.02, 0, 3, G, wall, 0.2, 0.3);
+            const top = Math.max(h - 1, G + 0.5);
+            if (top - G > 2.5) windowFloors(E, G, 1, top - G, wall, 3.3, { eyebrow: lite ? 0 : 0xffffff });
+            else E.forEach(e => facade(e, 0, G, e.len, top - G, 0.02, 0, 3, top - G, wall, 0.01, 0.01));
+            parapet(E, top, wall, 0xffffff, 1.0);
+            if (s % 3 === 0) { // rooftop pole sign (diner)
+                box('wall', 0x2b2f33, w * 0.25, top + 2.2, d * 0.2, 0.25, 4.4, 0.25);
+                box('glow', [0xff4f7b, 0x4fd6ff, 0xffd24f][s % 3 === 0 ? (s >> 2) % 3 : 0], w * 0.25, top + 4.6, d * 0.2, 3.2, 1.2, 0.3);
+            } else acUnits(-w * 0.25, top, -d * 0.2, 2);
+        },
+        // Small office or clinic: lobby, ribbon windows, vertical fins, roof plant.
+        B2(w, d, h, s) {
+            const E = rectEdges(w, d), G = 4.6, floors = Math.max(1, Math.round((h - G - 1) / 3.6)), F = (h - G - 1) / floors;
+            const clinic = s % 4 === 0, wall = [0xd9d6cf, 0xc3ccd3, 0xe7e1d6, 0x9aa5ad][s % 4];
+            facade(E[0], 0, 0.3, w - 1, G - 0.9, 0.03, 2, 2.5, G - 0.9, 0x2a3138, 0.95, 0.95);
+            for (const e of E.slice(1)) facade(e, 0, 0, e.len, G, 0.02, 1, 1.6, G, wall, 0.9, 0.7);
+            box('wall', 0x30363c, 0, G - 0.3, d / 2 + 1.2, w * 0.55, 0.25, 2.4);
+            if (!lite) for (const x of [-w * 0.25, w * 0.25]) box('wall', 0x7b858c, x, (G - 0.4) / 2, d / 2 + 2.2, 0.15, G - 0.4, 0.15);
+            E.forEach(e => {
+                facade(e, 0, G, e.len, floors * F, 0.02, 1, 1.6, F, wall, 0.92, 0.62);
+                if (!lite) for (let k = 0; k <= 4; k++) face('wall', s % 2 ? 0xb08a52 : 0x5c6670, e, -e.len / 2 + 0.3 + k * (e.len - 0.6) / 4, G + floors * F / 2, 0.25, 0.14, floors * F, 0.5, 0);
+            });
+            parapet(E, h - 1, wall, 0x5c6670, 1.0);
+            if (clinic) { const [x, z] = at(E[0], -w * 0.3, 0.3); box('glow', 0x3fe08a, x, G + 1.4, z, 1.6, 0.5, 0.15); box('glow', 0x3fe08a, x, G + 1.4, z, 0.5, 1.6, 0.15); sign(E[0], w * 0.15, G - 0.6, 1.35, 3.6, 21 + (s % 3)); }
+            else sign(E[0], 0, G - 0.6, 1.35, 4, 6 + (s % 4) * 5);
+            acUnits(-w * 0.3, h - 1, -d * 0.1, lite ? 1 : 3);
+            if (!lite) box('wall', 0x9aa0a4, w * 0.3, h + 2, d * 0.25, 0.1, 6, 0.1);
+        },
+        // Parking garage: open decks, stair tower, blue P sign, light poles on the roof.
+        B3(w, d, h, s) {
+            const E = rectEdges(w, d), floors = Math.max(2, Math.round(h / 3.1)), F = h / floors;
+            E.forEach(e => {
+                facade(e, 0, 0, e.len, h, 0.0, 4, 3.2, F, 0xc7c3ba, 0.95, 0.62);
+                for (let f = 0; f <= floors; f++) face('wall', 0xc9c5bc, e, 0, f * F + 0.1, 0.12, e.len + 0.2, f === 0 ? 0.2 : 0.95, 0.3, 0);
+            });
+            box('wall', 0xb9b4aa, w / 2 - 1.4, h / 2 + 0.8, -d / 2 + 1.4, 2.8, h + 1.6, 2.8);
+            facade(rectEdges(2.8, 2.8, w / 2 - 1.4, -d / 2 + 1.4)[1], 0, 1, 0.9, h - 1, 0.01, 1, 0.9, 3, 0xb9b4aa, 0.9, 0.95);
+            const [x, z] = at(E[0], -w * 0.3, 0.3);
+            box('glow', 0x2f7dff, x, 3.2, z, 1.4, 1.4, 0.2); box('glow', 0xffffff, x, 3.2, z + 0.06, 0.5, 0.9, 0.12);
+            if (!lite) for (const [px, pz] of [[-w * 0.3, -d * 0.3], [w * 0.1, d * 0.3]]) { box('wall', 0x5c6266, px, h + 2.6, pz, 0.15, 5, 0.15); box('glow', 0xfff1c9, px, h + 5.1, pz, 0.8, 0.15, 0.35); }
+        },
+        // Pastel Art Deco walk-up: eyebrow ledges, centre fin with name, stepped parapet, porch.
+        B4(w, d, h, s) {
+            const E = rectEdges(w, d), G = 4.0, floors = Math.max(1, Math.round((h - G - 1.5) / 3.3)), F = (h - G - 1.5) / floors, wall = PASTEL[s % 6], trim = 0xfbf7ef;
+            const shop = s % 3 === 0;
+            if (shop) shopRow(E[0], G, trim, [0x1f6f73, 0xd28a2f, 0x9c3d33][s % 3], s * 5 + 1, 1);
+            else { facade(E[0], 0, 0, w, G, 0.02, 0, 3.3, G, wall, 0.5, 0.55); box('wall', trim, 0, 0.3, d / 2 + 1.2, 3, 0.6, 1.6); box('wall', trim, 0, G - 0.4, d / 2 + 1, 3.6, 0.2, 2); }
+            for (const e of E.slice(1)) facade(e, 0, 0, e.len, G, 0.02, 0, 3.3, G, wall, 0.5, 0.55);
+            windowFloors(E, G, floors, F, wall, 3.3, { eyebrow: trim, sillHex: trim, winW: 0.62 });
+            const top = h - 1.5;
+            band('wall', trim, E, G - 0.1, 0.25, 0.08);
+            parapet(E, top, wall, trim, 1.2);
+            // centre fin and stepped crown on the front
+            const [fx, fz] = at(E[0], 0, 0.4);
+            box('wall', trim, fx, (G + top) / 2 + 1.5, fz, 1.1, top - G + 3, 0.8);
+            box('wall', wall, fx, top + 2.2, fz - 0.6, 3.4, 1.6, 0.6);
+            if (!lite) for (let k = 0; k < 3; k++) box('wall', [0x2bb3a3, 0xf28aa0, 0xf6c15b][s % 3], fx, G + 1.5 + k * 1.6, fz + 0.45, 0.6, 0.9, 0.12);
+            acUnits(-w * 0.25, top, -d * 0.25, 1);
+        },
+        // Brick walk-up with front fire escape and water tank; every fourth one is a loft with big windows.
+        B5(w, d, h, s) {
+            const E = rectEdges(w, d), G = 4.2, floors = Math.max(1, Math.round((h - G - 1.2) / 3.2)), F = (h - G - 1.2) / floors;
+            const brick = BRICK[s % 4], loft = s % 4 === 3, stone = 0xd8c8a8;
+            if (s % 2 === 0) shopRow(E[0], G, 0x2b2f33, [0x2f4a3a, 0x7a3b2e, 0x1f3a5f][s % 3], s * 7 + 2, 1);
+            else { facade(E[0], 0, 0, w, G, 0.02, 3, 3.2, G, brick, 0.45, 0.6); box('wall', stone, 0, 0.45, d / 2 + 1, 2.4, 0.9, 2); }
+            for (const e of E.slice(1)) facade(e, 0, 0, e.len, G, 0.02, 3, 3.2, G, brick, 0.45, 0.6);
+            windowFloors(E, G, floors, F, brick, loft ? 4.8 : 2.5, { kind: 3, sillHex: stone, winW: loft ? 0.8 : 0.5, winH: loft ? 0.7 : 0.62 });
+            const top = h - 1.2;
+            band('wall', stone, E, G, 0.3, 0.1);
+            band('wall', stone, E, top + 0.2, 0.5, 0.35, 0.7);
+            band('wall', brick, E, top + 0.8, 0.8, 0.0, 0.3);
+            if (!loft && !lite) { // fire escape on the front
+                const e = E[0], fw = w * 0.5;
+                for (let f = 0; f < floors; f++) {
+                    const y = G + f * F + 0.1;
+                    face('wall', 0x22262a, e, 0, y, 0.75, fw, 0.06, 1.2, 0);
+                    face('wall', 0x22262a, e, 0, y + 0.95, 1.33, fw, 0.05, 0.05, 0);
+                    for (let k = 0; k <= 6; k++) face('wall', 0x22262a, e, -fw / 2 + k * fw / 6, y + 0.48, 1.33, 0.04, 0.9, 0.04, 0);
+                    const [lx, lz] = at(e, fw * 0.3, 0.9);
+                    const g = new THREE.BoxGeometry(0.5, F * 1.1, 0.05).rotateX(-0.5).rotateY(e.ry).translate(lx, y + F / 2, lz);
+                    put('wall', g, 0x22262a, 0);
+                }
+            }
+            if (loft) { const [x, z] = at(E[0], w * 0.25, 0.05); box('wall', 0x55606a, x, 1.8, z, 3, 3.6, 0.1); sign(E[0], -w * 0.15, G - 0.5, 0.25, 3.6, 25); }
+            if (s % 3 !== 2) waterTank(w * 0.2, top + 0.1, -d * 0.2); else acUnits(-w * 0.3, top, 0, 2);
+        },
+        // CBD tower: podium, curtain wall with fins, setback, lit crown and mast.
+        A1(w, d, h, s) {
+            const E = rectEdges(w, d), G = 8, podium = 14, wall = [0x2c3a48, 0x1f4a4a, 0x4a3a28, 0x2a3346][s % 4];
+            E.forEach(e => facade(e, 0, 0.4, e.len - 1, G - 0.8, 0.5, 2, 3.5, G - 0.8, 0x1a1f24, 0.96, 0.97));
+            box('wall', 0x3a4148, 0, G + 0.4, 0, w + 1.6, 0.8, d + 1.6);
+            E.forEach(e => facade(e, 0, G + 0.8, e.len, podium - G - 0.8, 0.02, 1, 1.5, 3.6, 0xb8bec4, 0.92, 0.7));
+            const sw = w * 0.82, sd = d * 0.82, mid = podium + (h - podium) * 0.68;
+            const T1 = rectEdges(sw, sd);
+            box('wall', 0x3a4148, 0, podium + 0.2, 0, w, 0.4, d);
+            T1.forEach(e => {
+                facade(e, 0, podium + 0.4, e.len, mid - podium - 0.4, 0.02, 1, 1.5, 3.8, wall, 0.94, 0.78);
+                if (!lite) for (let k = 0; k <= Math.round(e.len / 3); k++) face('wall', 0x9aa5ad, e, -e.len / 2 + k * e.len / Math.round(e.len / 3), (podium + mid) / 2, 0.18, 0.12, mid - podium, 0.35, 0);
+            });
+            const T2 = rectEdges(sw * 0.78, sd * 0.78);
+            box('wall', 0xc9ced1, 0, mid + 0.3, 0, sw + 0.4, 0.6, sd + 0.4);
+            T2.forEach(e => facade(e, 0, mid + 0.6, e.len, h - mid - 0.6, 0.02, 1, 1.5, 3.8, wall, 0.94, 0.78));
+            box('glow', [0xbfe8ff, 0xffe6b0, 0xc9ffd9, 0xffc9e6][s % 4], 0, h + 0.6, 0, sw * 0.78 + 0.3, 1.2, sd * 0.78 + 0.3);
+            box('wall', 0x2c3236, 0, h + 2, 0, sw * 0.6, 2.4, sd * 0.6);
+            if (s % 2 === 0) { cyl('wall', 0xc9ced1, 0, h + 12, 0, 0.35, 18, 8, 0.08); box('glow', 0xff3b3b, 0, h + 21.2, 0, 0.5, 0.5, 0.5); }
+            sign(E[0], 0, podium - 2.2, 0.6, Math.min(w * 0.5, 14), 28 + (s % 2));
+        },
+        // Resort hotel: white slab, balconies on every bay, porte-cochere, rooftop name sign, pool deck.
+        A2(w, d, h, s) {
+            const E = rectEdges(w, d), G = 6, floors = Math.max(3, Math.round((h - G - 1.5) / 3.2)), F = (h - G - 1.5) / floors;
+            const wall = [0xf5f1e8, 0xf2e6d8, 0xe8f0ef][s % 3], accent = [0x2bb3a3, 0xf28aa0, 0x3b7bd8][s % 3];
+            E.forEach(e => facade(e, 0, 0.3, e.len - 1, G - 0.6, 0.3, 2, 3.6, G - 0.6, 0x1c2a30, 0.96, 0.96));
+            E.forEach((e, ei) => {
+                facade(e, 0, G, e.len, floors * F, 0.02, 0, 3.6, F, wall, 0.62, 0.72);
+                if (lite && ei > 1) return;
+                const bays = Math.max(1, Math.round(e.len / 3.6)), bw = e.len / bays;
+                for (let f = 0; f < floors; f++) {
+                    const y = G + f * F;
+                    face('wall', wall, e, 0, y + 0.1, 0.7, e.len, 0.2, 1.4, 0);
+                    if (!lite) face('glass_rail', 0, e, 0, y + 0.7, 1.38, e.len, 0.9, 0.04, 0);
+                    if (!lite) for (let b = 0; b <= bays; b++) face('wall', wall, e, -e.len / 2 + b * bw, y + F / 2, 0.7, 0.18, F, 1.4, 0);
+                }
+            });
+            // Entrance canopy: modest, white with a thin accent fascia.
+            box('wall', 0xf5f1e8, 0, G - 0.55, d / 2 + 2.6, Math.min(w * 0.28, 9), 0.35, 5);
+            box('wall', accent, 0, G - 0.55, d / 2 + 5.1, Math.min(w * 0.28, 9) + 0.1, 0.42, 0.12);
+            for (const x of [-1, 1]) cyl('wall', 0xf5f1e8, x * Math.min(w * 0.12, 3.8), (G - 0.75) / 2, d / 2 + 4.7, 0.18, G - 0.75, 10);
+            const top = h - 1.5;
+            parapet(E, top, wall, accent, 1.2);
+            put('glow', new THREE.PlaneGeometry(w * 0.4, d * 0.3).rotateX(-Math.PI / 2).translate(-w * 0.15, top + 0.12, 0), 0x2fb8d8, 0);
+            box('wall', 0x2b2f33, w * 0.2, top + 2.5, -d * 0.3, w * 0.45, 0.2, 0.2);
+            sign(E[0], 0, top + 2.6, 0.2, w * 0.55, 26 + (s % 3));
+        },
+        // Art Deco residential mid-rise: banded pastel facade, corner balconies, stepped central tower.
+        A3(w, d, h, s) {
+            const E = rectEdges(w, d), G = 5, top = h - 2, floors = Math.max(3, Math.round((top - G) / 3.3)), F = (top - G) / floors;
+            const wall = PASTEL[(s + 2) % 6], trim = 0xfbf7ef;
+            E.forEach((e, ei) => ei === 0 ? shopRow(e, G, trim, [0x1f6f73, 0xd28a2f][s % 2], s * 4 + 9, 2) : facade(e, 0, 0, e.len, G, 0.02, 2, 3.6, G, 0x1c2a30, 0.9, 0.7));
+            windowFloors(E, G, floors, F, wall, 3.4, { eyebrow: trim, sillHex: trim, winW: 0.6 });
+            if (!lite) E.forEach(e => { for (let f = 1; f < floors; f += 2) face('wall', trim, e, e.len / 2 - 2, G + f * F + 0.1, 0.9, 4, 1.0, 1.8, 0); });
+            parapet(E, top, wall, trim, 1.4);
+            for (let k = 0; k < 3; k++) box('wall', k % 2 ? trim : wall, 0, top + 1.6 + k * 2.2, 0, w * (0.42 - k * 0.1), 2.2, d * (0.42 - k * 0.1));
+            box('glow', [0x4fd6ff, 0xff7bd5][s % 2], 0, top + 8.3, 0, w * 0.12, 0.4, d * 0.12);
+        },
+        // Office slab over a parking podium, corporate sign on top.
+        A4(w, d, h, s) {
+            const E = rectEdges(w, d), podium = 13, wall = [0x9aa5ad, 0xc3ccd3][s % 2];
+            E.forEach(e => facade(e, 0, 0, e.len, podium, 0.02, 4, 3.4, podium / 4, 0xc7c3ba, 0.95, 0.6));
+            E.forEach(e => { for (let f = 0; f <= 4; f++) face('wall', 0xc9c5bc, e, 0, f * podium / 4 + 0.1, 0.12, e.len + 0.2, f === 0 ? 0.2 : 0.9, 0.3, 0); });
+            const T = rectEdges(w * 0.9, d * 0.6, 0, -d * 0.15), top = h - 1;
+            box('wall', 0x5c6670, 0, podium + 0.3, -d * 0.15, w * 0.9 + 0.4, 0.6, d * 0.6 + 0.4);
+            T.forEach(e => {
+                facade(e, 0, podium + 0.6, e.len, top - podium - 0.6, 0.02, 1, 1.6, 3.7, wall, 0.9, 0.6);
+                if (!lite) for (let y = podium + 4; y < top; y += 3.7) face('wall', 0xdfe3e6, e, 0, y, 0.35, e.len, 0.15, 0.7, 0);
+            });
+            parapet(T, top, wall, 0x5c6670, 1.0);
+            sign(T[0], 0, top + 2.4, 0.1, w * 0.45, 28 + (s % 2));
+            box('glow', 0x2f7dff, -w * 0.35, 3.4, d / 2 + 0.3, 1.4, 1.4, 0.2);
+        },
+        // Old-town shophouse block: shops all round, stone and brick upper floors, balconies, cornice, tank.
+        A5(w, d, h, s) {
+            const E = rectEdges(w, d), G = 4.4, top = h - 1.4, floors = Math.max(2, Math.round((top - G) / 3.25)), F = (top - G) / floors;
+            const stone = [0xe4d3b4, 0xd9c2a0, 0xcfb79a][s % 3], brick = BRICK[s % 4], wall = s % 2 ? brick : stone, trim = 0xf6efe0;
+            E.forEach((e, ei) => shopRow(e, G, ei % 2 ? 0x2f3b45 : trim, [0x1f6f73, 0x9c3d33, 0x2f4a7a, 0x4a6b3a][(s + ei) % 4], s * 11 + ei * 3, ei % 2 + 1));
+            windowFloors(E, G, floors, F, wall, 3.4, { kind: s % 2 ? 3 : 0, sillHex: trim, winW: 0.52, winH: 0.6 });
+            if (!lite) E.forEach(e => { const bays = Math.round(e.len / 3.4), bw = e.len / bays; for (let f = 1; f < floors; f += 2) for (let b = 1; b < bays; b += 2) { const u = -e.len / 2 + (b + 0.5) * bw; face('wall', trim, e, u, G + f * F + 0.15, 0.5, bw * 0.8, 0.14, 1.0, 0); face('wall', 0x24282c, e, u, G + f * F + 1.0, 0.95, bw * 0.8, 0.06, 0.06, 0); for (let k = 0; k <= 6; k++) face('wall', 0x24282c, e, u - bw * 0.4 + k * bw * 0.8 / 6, G + f * F + 0.6, 0.95, 0.035, 0.85, 0.035, 0); } });
+            band('wall', trim, E, G + 0.1, 0.24, 0.2);
+            band('wall', trim, E, top + 0.4, 0.4, 0.5, 0.8);
+            parapet(E, top + 0.6, wall, trim, 0.8);
+            waterTank(-w * 0.25, top + 0.7, -d * 0.2);
+            acUnits(w * 0.1, top + 0.7, d * 0.2, 2);
+        },
+    };
+
+    // ---------- materials ----------
+    
+    
+    const sc = document.createElement('canvas');
+    sc.width = 2048; sc.height = 1024;
+    const sx = sc.getContext('2d'), boards = ['#7a3b2e', '#1f3a5f', '#2f4a3a', '#e9dfc8', '#22272b', '#47603a', '#3b2a55', '#8a6a2f', '#0f5f66', '#b23a48'];
+    SHOPS.forEach((name, i) => {
+        const x = (i % SIGN_COLS) * 512, y = Math.floor(i / SIGN_COLS) * 128;
+        sx.fillStyle = boards[i % boards.length]; sx.fillRect(x, y, 512, 128);
+        sx.strokeStyle = 'rgba(255,235,190,.75)'; sx.lineWidth = 4; sx.strokeRect(x + 8, y + 8, 496, 112);
+        sx.fillStyle = i % boards.length === 3 ? '#27323a' : '#fbf1da';
+        sx.font = `700 ${i % 3 ? 50 : 56}px ${i % 2 ? 'Georgia, serif' : 'Arial Black, sans-serif'}`;
+        sx.textAlign = 'center'; sx.textBaseline = 'middle';
+        sx.fillText(name, x + 256, y + 68, 470);
+    });
+    const stex = new THREE.CanvasTexture(sc);
+    stex.colorSpace = THREE.SRGBColorSpace; stex.anisotropy = 4;
+    sx.fillStyle = '#ffffff'; sx.fillRect(1024, 1024 - 128, 1024, 128);
+    const ec = document.createElement('canvas'); ec.width = 2048; ec.height = 1024;
+    const ex = ec.getContext('2d'); ex.globalAlpha = 0.55; ex.drawImage(sc, 0, 0); ex.globalAlpha = 1; ex.fillStyle = '#000'; ex.fillRect(1024, 896, 512, 128); ex.fillStyle = '#fff'; ex.fillRect(1536, 896, 512, 128);
+    const etex = new THREE.CanvasTexture(ec); etex.colorSpace = THREE.SRGBColorSpace;
+
+    // Facade: a lit MeshStandardMaterial (sun, shadows, fog) whose colour is drawn per window cell.
+    // Walls get their albedo here; window glass gets a dark albedo plus an emissive "room behind the glass".
+    const facadeMat = new THREE.MeshStandardMaterial({ roughness: 0.85, metalness: 0.0, envMapIntensity: 0.5 });
+    const facadeU = { uNight: { value: 0 } };
+    facadeMat.onBeforeCompile = (sh) => {
+        sh.uniforms.uNight = facadeU.uNight;
+        sh.vertexShader = sh.vertexShader
+            .replace('#include <common>', '#include <common>\nattribute vec2 size, cell, win; attribute float kind; attribute vec3 wallc;\nvarying vec2 fUv, fSize, fCell, fWin; varying float fKind, fInst; varying vec3 fPos, fN, fWall;')
+            .replace('#include <begin_vertex>', `#include <begin_vertex>
+                fUv = uv; fSize = size; fCell = cell; fWin = win; fKind = kind; fWall = wallc;
+                mat4 fm = modelMatrix;
+                #ifdef USE_INSTANCING
+                    fm = modelMatrix * instanceMatrix; fInst = float(gl_InstanceID);
+                    #ifdef USE_INSTANCING_COLOR
+                        fWall *= instanceColor;
+                    #endif
+                #else
+                    fInst = 0.0;
+                #endif
+                fPos = (fm * vec4(position, 1.0)).xyz; fN = normalize(mat3(fm) * normal);`);
+        sh.fragmentShader = sh.fragmentShader
+            .replace('#include <common>', '#include <common>\nuniform float uNight;\nvarying vec2 fUv, fSize, fCell, fWin; varying float fKind, fInst; varying vec3 fPos, fN, fWall;\nfloat fh(float n) { return fract(sin(n * 91.7 + 0.13) * 43758.5); }\nvec3 gGlow; float gGlass;')
+            .replace('#include <color_fragment>', `
+                {
+                float kind = floor((fKind + 0.5) / 1000.0), base = fKind - kind * 1000.0;
+                vec2 m = fUv * fSize;
+                vec2 cells = max(vec2(1.0), floor(fSize / fCell + 0.5));
+                vec2 cs = fSize / cells, ci = min(floor(m / cs), cells - 1.0), f = (m - ci * cs) / cs;
+                float id = base + ci.x * 7.0 + ci.y * 131.0 + fInst * 17.0 + floor(fPos.x * 0.37) * 3.0 + floor(fPos.z * 0.41) * 5.0;
+                vec2 hw = fWin * 0.5;
+                vec2 dw = abs(f - vec2(0.5, 0.52)) - hw;
+                float glassy = (kind > 0.5 && kind < 2.5) || kind > 3.5 ? 1.0 : 0.0;
+                float inWin = max(glassy, step(max(dw.x, dw.y), 0.0));
+                vec3 wall = fWall;
+                if (kind > 2.5 && kind < 3.5) { // brick, faded to its average colour when smaller than a few pixels
+                    vec2 b = vec2(m.x / 0.24, m.y / 0.075); b.x += step(1.0, mod(b.y, 2.0)) * 0.5;
+                    vec2 bf = fract(b);
+                    float px = max(length(fwidth(b)), 0.0);
+                    float mortar = min(step(bf.x, 0.06) + step(bf.y, 0.14), 1.0);
+                    float detail = 1.0 - smoothstep(0.18, 0.45, px);
+                    vec3 brick = fWall * (0.88 + 0.24 * fh(floor(b.x) + floor(b.y) * 57.0));
+                    wall = mix(mix(fWall * 0.97, vec3(0.7, 0.66, 0.6), 0.16), mix(brick, vec3(0.7, 0.66, 0.6), mortar), detail);
+                } else {
+                    wall *= 0.95 + 0.05 * fh(floor(m.y / 0.4) + base);
+                }
+                vec3 glow = vec3(0.0);
+                vec3 alb = wall;
+                if (inWin > 0.5) {
+                    vec3 n = normalize(fN), t = normalize(cross(vec3(0.0, 1.0, 0.0), n));
+                    vec3 view = normalize(fPos - cameraPosition);
+                    vec2 wsz = glassy > 0.5 ? cs : cs * fWin;
+                    vec2 wf = glassy > 0.5 ? f : (f - vec2(0.5, 0.52) + hw) / fWin;
+                    float depth = kind > 1.5 && kind < 2.5 ? 5.0 : (kind > 3.5 ? 6.0 : 3.6);
+                    vec3 rd = vec3(dot(view, t), view.y, max(-dot(view, n), 0.001));
+                    rd.x = abs(rd.x) < 0.001 ? 0.001 : rd.x; rd.y = abs(rd.y) < 0.001 ? 0.001 : rd.y;
+                    vec3 room = vec3(wsz, depth), ro = vec3(wf * wsz, 0.0);
+                    vec3 k = (step(vec3(0.0), rd) * room - ro) / rd;
+                    float dd = min(min(k.x, k.y), k.z);
+                    vec3 p = ro + rd * dd;
+                    float home = (kind < 0.5 || (kind > 2.5 && kind < 3.5)) ? 1.0 : 0.0;
+                    float shop = (kind > 1.5 && kind < 2.5) ? 1.0 : 0.0;
+                    float office = (kind > 0.5 && kind < 1.5) ? 1.0 : 0.0;
+                    float park = kind > 3.5 ? 1.0 : 0.0;
+                    vec3 tint = park > 0.5 ? vec3(0.3) : home > 0.5 ? mix(vec3(0.62, 0.48, 0.36), vec3(0.42, 0.5, 0.52), fh(id)) : shop > 0.5 ? mix(vec3(0.86, 0.7, 0.48), vec3(0.55, 0.7, 0.68), fh(id)) : vec3(0.3, 0.36, 0.42);
+                    vec3 c = tint * 0.65;
+                    if (dd == k.z) {
+                        c = tint;
+                        vec2 q = p.xy / room.xy;
+                        if (park > 0.5) {
+                            if (q.y < 0.35 && abs(fract(q.x * 2.0) - 0.5) < 0.32 && fh(id + floor(q.x * 2.0)) > 0.35) c = 0.25 + 0.6 * vec3(fh(id + 1.0), fh(id + 2.0), fh(id + 3.0));
+                        } else if (shop > 0.5) {
+                            vec2 g = vec2(p.x * 2.6, p.y * 1.6), gc = floor(g), gf = fract(g);
+                            float pick = fh(gc.x + gc.y * 17.0 + id);
+                            if (p.y > 0.6 && p.y < 2.4 && gf.y > 0.1 && abs(gf.x - 0.5) < 0.18 + 0.2 * fh(pick + 1.0) && gf.y < 0.35 + 0.5 * fh(pick + 2.0) && pick > 0.2) c = 0.22 + 0.65 * vec3(fh(pick + 3.0), fh(pick + 4.0), fh(pick + 5.0));
+                            if (p.y < 0.6) c = vec3(0.32, 0.2, 0.13);
+                        } else if (home > 0.5) {
+                            if (q.y < 0.4 && abs(q.x - fh(id + 2.0)) < 0.28) c = tint * 0.4;
+                            if (q.y > 0.5 && q.y < 0.76 && abs(q.x - fh(id + 5.0)) < 0.11) c = vec3(0.8, 0.7, 0.5);
+                        }
+                    } else if (dd == k.y) {
+                        c = rd.y > 0.0 ? vec3(0.74, 0.72, 0.68) : vec3(0.24, 0.18, 0.13);
+                    }
+                    c *= 1.0 - 0.45 * p.z / room.z;
+                    float lit = max(max(shop, park), step(0.6 - 0.22 * office - 0.12 * home, fh(id + 9.0)));
+                    float curtain = home * step(0.5, fh(id + 3.0)) * step(0.5 - 0.25 * fh(id + 4.0), abs(wf.x - 0.5));
+                    c = mix(c, vec3(0.84, 0.77, 0.66) * (0.62 + 0.14 * sin(wf.x * 80.0)), curtain);
+                    float blind = office * step(1.0 - 0.6 * fh(id + 6.0), wf.y) * step(0.45, fh(id + 7.0));
+                    c = mix(c, vec3(0.74, 0.76, 0.76) * (0.75 + 0.2 * step(0.5, fract(wf.y * 22.0))), blind);
+                    // Day: the room is seen through glass (dimmer); night: lit rooms glow warm, the rest go dark.
+                    float day = 1.0 - uNight;
+                    glow = c * (day * mix(0.32, 0.5, shop) + uNight * lit * mix(1.25, 1.5, shop)) + vec3(0.22, 0.12, 0.04) * uNight * lit * home;
+                    // Sky / skyline reflection (day only, Fresnel weighted).
+                    vec3 r = reflect(view, n);
+                    float az = atan(r.z, abs(r.x) < 1e-4 ? 1e-4 : r.x);
+                    float skyline = 0.04 + 0.16 * fh(floor(az * 14.0)) * fh(floor(az * 14.0) + 3.0);
+                    vec3 skyc = mix(vec3(0.66, 0.68, 0.68), vec3(0.2, 0.38, 0.66), smoothstep(0.0, 0.45, r.y));
+                    vec3 refl = r.y < skyline ? vec3(0.2, 0.22, 0.25) : skyc;
+                    float fres = pow(1.0 - clamp(dot(-view, n), 0.0, 1.0), 3.0);
+                    float amount = (mix(mix(0.18, 0.42, office), 0.08, shop) + mix(0.5, 0.35, shop) * fres) * (1.0 - park);
+                    glow = mix(glow, refl * mix(vec3(1.0), vec3(0.6, 0.78, 0.92), office) * 0.75, amount * day);
+                    alb = vec3(0.03);
+                    // Frames, mullions, spandrels and transoms are wall-coloured and lit.
+                    float fr = 0.0;
+                    if (office > 0.5) fr = max(step(0.47, abs(f.x - 0.5)), step(f.y, (1.0 - fWin.y) * 0.9));
+                    else if (shop > 0.5) fr = min(step(0.48, abs(f.x - 0.5)) + step(abs(f.y - 0.78), 0.015), 1.0);
+                    else if (park > 0.5) fr = step(0.47, abs(f.x - 0.5)) + step(f.y, 0.06);
+                    else fr = 1.0 - step(max(dw.x, dw.y), -0.035);
+                    fr = min(fr, 1.0);
+                    alb = mix(alb, (home > 0.5 ? fWall * 0.35 : fWall), fr);
+                    glow *= 1.0 - fr;
+                    gGlass = (1.0 - fr);
+                } else gGlass = 0.0;
+                diffuseColor.rgb = alb;
+                gGlow = glow;
+                }
+            `)
+            .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = mix(roughnessFactor, 0.12, gGlass);')
+            .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += gGlow;');
+    };
+    // Walls, signs and glowing parts share one material: the atlas has a plain cell for walls and an emissive map.
+    const wallMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.82, envMapIntensity: 0.4, map: stex, emissive: 0xffffff, emissiveMap: etex, emissiveIntensity: 0.4 });
+    wallMat.onBeforeCompile = (sh) => {
+        sh.vertexShader = sh.vertexShader
+            .replace('#include <common>', '#include <common>\n#ifdef USE_INSTANCING\nattribute vec2 iStretch;\n#endif')
+            .replace('#include <begin_vertex>', '#include <begin_vertex>\n#ifdef USE_INSTANCING\nif (iStretch.y > 0.0 && transformed.y > iStretch.x + 0.01) transformed.y = iStretch.x + (transformed.y - iStretch.x) * iStretch.y;\n#endif');
+    };
+    const railMat = new THREE.MeshStandardMaterial({ color: 0x9fc6d0, transparent: true, opacity: 0.35, roughness: 0.1, metalness: 0.3, depthWrite: false });
+
+    // ---------- build ----------
+    const shadow = !lite;
+    function buildKit(t, w, d, h, s) {
+        K = newKit(); K.glass_rail = []; rnd = 1 + (s * 9973) % 2147483646;
+        gen[t](w, d, h, s);
+        return K;
+    }
+    const meshes = { calls: 0, tris: 0 };
+    function addMesh(geos, mat, { inst, count, shadowOn } = {}) {
+        if (!geos.length) return null;
+        const g = mergeGeometries(geos.map(x => { for (const k of Object.keys(x.attributes)) if (!['position', 'normal', 'color', 'uv', 'size', 'cell', 'win', 'kind', 'wallc'].includes(k)) x.deleteAttribute(k); return x; }));
+        if (!g) return null;
+        const m = inst ? new THREE.InstancedMesh(g, mat, count) : new THREE.Mesh(g, mat);
+        m.castShadow = !!shadowOn; m.receiveShadow = true;
+        m.userData.noBatch = true; m.frustumCulled = !inst;
+        group.add(m);
+        meshes.calls++;
+        meshes.tris += (g.attributes.position.count / 3) * (inst ? count : 1);
+        return m;
+    }
+
+    // LOD: facades (shader quads, a few triangles per face) are always drawn; the 3D details
+    // (wall bucket, signs, railings) only within NEAR metres of the camera, re-packed every 0.25 s.
+    const NEAR = lite ? 130 : 230, NEAR_BIG = lite ? 200 : 340;
+    // Front faces the nearest real road (game ROAD_NET): N-S avenues, E-W cross streets, and the
+    // three ribbon roads (coastal highway and the two diagonals) as polylines.
+    const RN = V.ROAD_NET;
+    const roadNear = (x, z) => {
+        let best = 1e9, dx = 0, dz = 1;
+        const take = (d, vx, vz) => { if (d < best) { best = d; dx = vx; dz = vz; } };
+        for (const ax of RN.avenuesX) take(Math.abs(ax - x) - RN.avenueHalf, ax - x, 0);
+        if (x >= RN.crossX0 - 20 && x <= RN.crossX1 + 20) for (const cz of RN.crossZ) take(Math.abs(cz - z) - RN.crossHalf, 0, cz - z);
+        for (const r of RN.ribbons) {
+            const p = r.pts;
+            for (let i = 0; i < p.length - 1; i++) {
+                const ax = p[i].x, az = p[i].z, bx = p[i + 1].x - ax, bz = p[i + 1].z - az, L = bx * bx + bz * bz || 1;
+                const t = Math.max(0, Math.min(1, ((x - ax) * bx + (z - az) * bz) / L)), qx = ax + bx * t, qz = az + bz * t;
+                take(Math.hypot(qx - x, qz - z) - r.half, qx - x, qz - z);
+            }
+        }
+        return { d: best, dx, dz };
+    };
+    const frontOf = (b) => {
+        if (b.ry !== undefined) return b.ry;
+        const r = roadNear(b.x, b.z);
+        return (b.ry = Math.abs(r.dx) > Math.abs(r.dz) ? (r.dx > 0 ? Math.PI / 2 : -Math.PI / 2) : (r.dz > 0 ? 0 : Math.PI));
+    };
+    const seedOf = (b) => Math.abs(Math.round(b.x * 7 + b.z * 13 + b.h * 3)) % 997;
+
+    // Large buildings: facades merged into one mesh; details one mesh per building (shown when near).
+    const bigFacades = [], bigNear = [];
+    for (const b of parcels.filter(p => !p.infill)) {
+        const ry = frontOf(b), swap = Math.abs(Math.sin(ry)) > 0.5;
+        const kit = buildKit(b.t, swap ? b.d : b.w, swap ? b.w : b.d, b.h, seedOf(b));
+        for (const list of Object.values(kit)) for (const g of list) { g.rotateY(ry); g.translate(b.x, 0, b.z); }
+        bigFacades.push(...kit.glass);
+        const parts = [addMesh(kit.wall, wallMat), addMesh(kit.glass_rail, railMat)].filter(Boolean);
+        bigNear.push({ b, parts, r: Math.hypot(b.w, b.d) / 2 });
+    }
+    addMesh(bigFacades, facadeMat);
+
+    // Infill: instanced per (type, height bucket, variant); y scale fits the exact height.
+    // Infill groups: (type, floor count, variant). The ground floor keeps its real height; only the
+    // part above it is stretched (<= ~10%) to the exact building height, windows and sills together.
+    const VARIANTS = 2, GROUND = { B1: 4.4, B2: 4.6, B3: 0, B4: 4.0, B5: 4.2 };
+    const floorsOf = (b) => Math.max(1, Math.round((b.h - GROUND[b.t] - 1.2) / 3.3));
+    const combos = new Map();
+    for (const b of parcels.filter(p => p.infill)) {
+        const v = seedOf(b) % VARIANTS, key = `${b.t}|${floorsOf(b)}|${v}`;
+        if (!combos.has(key)) combos.set(key, []);
+        combos.get(key).push(b);
+    }
+    function stretchFacades(g, G, sy) {
+        const p = g.attributes.position, sz = g.attributes.size, ce = g.attributes.cell;
+        for (let q = 0; q < p.count; q += 6) {
+            let y0 = 1e9, y1 = -1e9, n0 = 1e9, n1 = -1e9;
+            for (let k = q; k < q + 6; k++) {
+                const y = p.getY(k); y0 = Math.min(y0, y); y1 = Math.max(y1, y);
+                const ny = y > G + 0.01 ? G + (y - G) * sy : y; p.setY(k, ny); n0 = Math.min(n0, ny); n1 = Math.max(n1, ny);
+            }
+            if (y1 - y0 < 0.01) continue; // roof
+            const f = (n1 - n0) / (y1 - y0);
+            for (let k = q; k < q + 6; k++) { sz.setY(k, sz.getY(k) * f); ce.setY(k, ce.getY(k) * f); }
+        }
+    }
+    const dm = new THREE.Object3D(), lods = [], infillFacades = [];
+    for (const [key, list] of combos) {
+        const [t, , v] = key.split('|');
+        const hs = list.map(b => b.h).sort((p, q) => p - q), h = hs[hs.length >> 1], G = GROUND[t];
+        const kit = buildKit(t, 10, 10, h, +v * 37 + 5);
+        const farGeo = mergeGeometries(kit.glass);
+        const near = [addMesh(kit.wall, wallMat, { inst: true, count: list.length }), addMesh(kit.glass_rail, railMat, { inst: true, count: list.length })].filter(Boolean);
+        const mats = [], tints = [], stretch = [];
+        list.forEach((b, i) => {
+            const sy = (b.h - G) / (h - G);
+            dm.position.set(b.x, 0, b.z); dm.rotation.set(0, frontOf(b), 0); dm.scale.set(b.w / 10, 1, b.d / 10); dm.updateMatrix();
+            stretch.push([G, sy]);
+            const sh = seedOf(b), tint = new THREE.Color(0.86 + 0.14 * ((sh * 7) % 10) / 9, 0.86 + 0.14 * ((sh * 3) % 10) / 9, 0.86 + 0.14 * ((sh * 11) % 10) / 9);
+            mats.push(dm.matrix.clone()); tints.push(tint);
+            const g = farGeo.clone(); stretchFacades(g, G, sy); g.applyMatrix4(dm.matrix); const wc = g.attributes.wallc;
+            for (let k = 0; k < wc.count; k++) wc.setXYZ(k, wc.getX(k) * tint.r, wc.getY(k) * tint.g, wc.getZ(k) * tint.b);
+            infillFacades.push(g);
+        });
+        for (const m of near) m.geometry.setAttribute('iStretch', new THREE.InstancedBufferAttribute(new Float32Array(list.length * 2), 2));
+        lods.push({ list, near, mats, tints, stretch });
+    }
+    addMesh(infillFacades, facadeMat); // every infill facade in one draw call
+    const last = new THREE.Vector3(1e9, 0, 0);
+    function updateLod(force) {
+        const c = V.camera.position;
+        if (!force && c.distanceToSquared(last) < 64) return;
+        last.copy(c);
+        const n2 = NEAR * NEAR;
+        for (const L of lods) {
+            let j = 0;
+            for (let i = 0; i < L.list.length; i++) {
+                const b = L.list[i], dx = b.x - c.x, dz = b.z - c.z;
+                if (dx * dx + dz * dz > n2) continue;
+                for (const m of L.near) { m.setMatrixAt(j, L.mats[i]); m.setColorAt(j, L.tints[i]); m.geometry.attributes.iStretch.setXY(j, L.stretch[i][0], L.stretch[i][1]); }
+                j++;
+            }
+            for (const m of L.near) { m.count = j; m.visible = j > 0; m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true; m.geometry.attributes.iStretch.needsUpdate = true; }
+        }
+        for (const B of bigNear) { const on = Math.hypot(B.b.x - c.x, B.b.z - c.z) - B.r < NEAR_BIG; for (const m of B.parts) m.visible = on; }
+    }
+
+    if (shadow) {
+        const proxyMat = new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false });
+        const proxy = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), proxyMat, parcels.length);
+        parcels.forEach((b, i) => { dm.position.set(b.x, b.h / 2, b.z); dm.rotation.set(0, 0, 0); dm.scale.set(b.w, b.h, b.d); dm.updateMatrix(); proxy.setMatrixAt(i, dm.matrix); });
+        proxy.castShadow = true; proxy.frustumCulled = false; group.add(proxy); meshes.calls++;
+    }
+
+    // ---------- hide the old city buildings (visual only) ----------
+    const cellSize = 32, grid = new Map();
+    for (const b of parcels) {
+        for (let gx = Math.floor((b.x - b.w / 2 - 2) / cellSize); gx <= Math.floor((b.x + b.w / 2 + 2) / cellSize); gx++)
+            for (let gz = Math.floor((b.z - b.d / 2 - 2) / cellSize); gz <= Math.floor((b.z + b.d / 2 + 2) / cellSize); gz++) {
+                const k = gx + ',' + gz; if (!grid.has(k)) grid.set(k, []); grid.get(k).push(b);
+            }
+    }
+    const inside = (x, z, sx, sz) => (grid.get(Math.floor(x / cellSize) + ',' + Math.floor(z / cellSize)) || []).some(b => Math.abs(x - b.x) <= b.w / 2 + 1.5 && Math.abs(z - b.z) <= b.d / 2 + 1.5 && sx <= b.w + 4 && sz <= b.d + 4);
+    // The game rebuilds some city meshes after load (world streaming, window lists), so the
+    // old buildings are re-checked every 2 s: a mesh is re-scanned only when its matrices changed.
+    const hidden = new Set(), zeroed = new Map(), seen = new WeakMap();
+    const box3 = new THREE.Box3(), v3 = new THREE.Vector3(), sz3 = new THREE.Vector3(), mtx = new THREE.Matrix4(), zero = new THREE.Matrix4().makeScale(0, 0, 0);
+    const P = new THREE.Vector3(), Q = new THREE.Quaternion(), S = new THREE.Vector3();
+    let showing = true;
+    function hideOld() {
+        if (!showing) return;
+        scene.traverse(o => {
+            if (!o.isMesh || o.isSkinnedMesh || o.parent === group || hidden.has(o)) return;
+            if (o.isInstancedMesh) {
+                if (seen.get(o) === o.instanceMatrix.version + ':' + o.count) return;
+                o.updateMatrixWorld();
+                if (!o.geometry.boundingBox) o.geometry.computeBoundingBox();
+                const gs = o.geometry.boundingBox.getSize(new THREE.Vector3());
+                let list = zeroed.get(o), changed = false;
+                for (let i = 0; i < o.count; i++) {
+                    o.getMatrixAt(i, mtx);
+                    if (mtx.elements[0] === 0 && mtx.elements[5] === 0 && mtx.elements[10] === 0) continue;
+                    const local = mtx.clone();
+                    mtx.premultiply(o.matrixWorld); mtx.decompose(P, Q, S);
+                    if (P.y > 400) continue;
+                    const sx = Math.abs(gs.x * S.x), sz = Math.abs(gs.z * S.z);
+                    if (sx + sz > 0 && inside(P.x, P.z, sx, sz)) {
+                        if (!list) zeroed.set(o, list = new Map());
+                        list.set(i, local); o.setMatrixAt(i, zero); changed = true;
+                    }
+                }
+                if (changed) o.instanceMatrix.needsUpdate = true;
+                if (list && list.size === o.count) { hidden.add(o); o.visible = false; }
+                seen.set(o, o.instanceMatrix.version + ':' + o.count);
+            } else if (o.visible) {
+                box3.setFromObject(o); box3.getCenter(v3); box3.getSize(sz3);
+                if (sz3.x < 300 && inside(v3.x, v3.z, sz3.x, sz3.z)) { hidden.add(o); o.visible = false; }
+            }
+        });
+    }
+    scene.updateMatrixWorld(true);
+    hideOld();
+
+    const api = {
+        group, parcels, lite, drawCalls: meshes.calls, tris: Math.round(meshes.tris), get hidden() { return hidden.size; }, get zeroed() { let n = 0; for (const l of zeroed.values()) n += l.size; return n; }, combos: combos.size,
+        updateLod, frontOf, roadNear,
+        show(on) {
+            group.visible = on; showing = on;
+            for (const o of hidden) o.visible = !on;
+            for (const [o, list] of zeroed) { for (const [i, m] of list) o.setMatrixAt(i, on ? zero : m); o.instanceMatrix.needsUpdate = true; seen.delete(o); }
+            if (on) hideOld();
+        },
+        beforeRender() {
+            const night = V.STATE.night || 0;
+            facadeU.uNight.value = night;
+            wallMat.emissiveIntensity = 0.12 + night * 1.1;
+        },
+    };
+    let lodT = 0;
+    let hideT = 0;
+    const tick = (t) => { api.beforeRender(); if (!(t - lodT < 250)) { lodT = t; updateLod(); } if (!(t - hideT < 2000)) { hideT = t; hideOld(); } requestAnimationFrame(tick); };
+    updateLod(true);
+    tick();
+    return api;
+}
