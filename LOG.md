@@ -167,3 +167,4 @@
 2026-12-12: NCR-RIGHTS-RESOLVE VB01 run: 403 from egress proxy; task closed BLOCKED (D-270).
 2026-12-13: COLLAB v3.9 approved and registered (D-271): chat interfaces out; spec review only for high-risk tasks.
 2026-12-13: MPFB 2.0.18 official licence checked (D-272): bundled data CC0; installed files match the tag; production still BLOCKED.
+2026-12-13: character licence block lifted (D-273) for MPFB characters produced with Claude; production still needs a spec and authorization.
