@@ -165,3 +165,4 @@
 2026-12-12: NCR-RIGHTS-RESOLVE FREEZE-0 list a frozen (D-268); no retrieval; awaiting Gemini review/waiver and Martin approval.
 2026-12-12: Gemini reviewed list a; list a2 frozen with its two clarifications (D-269); no retrieval.
 2026-12-12: NCR-RIGHTS-RESOLVE VB01 run: 403 from egress proxy; task closed BLOCKED (D-270).
+2026-12-13: COLLAB v3.9 approved and registered (D-271): chat interfaces out; spec review only for high-risk tasks.
