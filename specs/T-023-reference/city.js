@@ -27,10 +27,18 @@ export function installCity(V, assignType) {
     const { WORLD, scene } = V;
     // Needs WebGL2 and highp fragment precision (WebGL2 guarantees it); otherwise refuse before touching
     // anything, so the caller keeps the base city.
-    { const cap = V.renderer.capabilities; if (!cap.isWebGL2 || cap.precision !== 'highp') throw new Error('T-023 needs WebGL2 with highp'); }
+    { const cap = V.renderer.capabilities; if (!cap.isWebGL2 || cap.precision !== 'highp') throw Object.assign(new Error('T-023 needs WebGL2 with highp'), { t023Refused: true }); }
     const q = new URLSearchParams(location.search).get('citylite');
     const lite = q ? q === '1' : !!(V.PROFILE ? V.PROFILE !== 'DESKTOP' : innerWidth < 900);
-    const parcels = [...WORLD.cityParcels.map(b => ({ ...b, infill: false })), ...WORLD.cityInfill.map(b => ({ x: b.x, z: b.z, w: b.w, d: b.d, h: b.h, district: b.district, infill: true }))];
+    // Parcels = WORLD.roofs (one entry per city building; main buildings first, then infill). WORLD.roofs
+    // has no district: infill takes it from WORLD.cityInfill (same x, z), a main building from its block
+    // centre (the blockX/blockZ grid of the main-building loop), exactly as the game assigned it.
+    const BLOCK_X = [-510, -330, -180, -60, 55, 165], BLOCK_Z = [-660, -540, -420, -300, -180, -60, 60, 180, 300, 420, 540, 660];
+    const snap = (v, a) => a.reduce((b, x) => Math.abs(x - v) < Math.abs(b - v) ? x : b, a[0]);
+    const infillAt = new Map((WORLD.cityInfill || []).map(b => [b.x + ',' + b.z, b]));
+    const parcels = WORLD.roofs.map(r => r.infill
+        ? { x: r.x, z: r.z, w: r.w, d: r.d, h: r.h, district: infillAt.get(r.x + ',' + r.z).district, infill: true }
+        : { x: r.x, z: r.z, w: r.w, d: r.d, h: r.h, district: V.cityDistrict(snap(r.x, BLOCK_X), snap(r.z, BLOCK_Z)), infill: false });
     // The 4 parcels that carry the game's rooftop billboards get no roof equipment (spec s3).
     for (const r of (WORLD.roofs || []).filter(r => !r.penthouse).sort((a, b) => b.h - a.h).slice(0, 4)) for (const b of parcels) if (!b.infill && Math.abs(b.x - r.x) < 0.5 && Math.abs(b.z - r.z) < 0.5) b.noRoof = true;
     for (const b of parcels) b.t = assignType(b);
@@ -91,7 +99,7 @@ export function installCity(V, assignType) {
     // Every mode consumes rand() identically, so all passes over one building agree.
     const skipGeo = () => K.mode === 'facade' || K.mode === 'boxes', skipBox = () => K.mode === 'facade' || K.mode === 'geo';
     function boxOut(x, y, z, sx, sy, sz, ry, glowing, tilt = 0) {
-        if (y - sy / 2 >= K.roofCut - 0.05) return; // billboard parcel: no roof equipment
+        if (y + sy / 2 > K.roofCut + 1.2) return; // billboard parcel: nothing rises > 1.2 m above the roof
         if (K.mode === 'boxes') K.sink.push(x, y, z, sx, sy, sz, ry, tilt, col.r, col.g, col.b, glowing ? 1 : 0);
         else emitBox(x, y, z, sx, sy, sz, ry, col.r, col.g, col.b, glowing, tilt);
     }
@@ -102,7 +110,7 @@ export function installCity(V, assignType) {
         { const uv = g.attributes.uv, cx = glowing ? 0.875 + 0.0625 : 0.625 + 0.0625; for (let i = 0; i < uv.count; i++) uv.setXY(i, cx, 0.0625); }
         if (glowing || bucket === 'sign') bucket = 'wall';
         col.setHex(hex).multiplyScalar(1 + (rand() - 0.5) * jitter);
-        if (K.roofCut < 1e9) { g.computeBoundingBox(); if (g.boundingBox.min.y >= K.roofCut - 0.05) { g.dispose(); return; } }
+        if (K.roofCut < 1e9) { g.computeBoundingBox(); if (g.boundingBox.max.y > K.roofCut + 1.2) { g.dispose(); return; } }
         if (bucket === 'wall') { emitGeo(g, col.r, col.g, col.b, glowing); g.dispose(); return; }
         const p = g.attributes.position, c = new Float32Array(p.count * 3);
         for (let i = 0; i < p.count; i++) {
@@ -154,7 +162,9 @@ export function installCity(V, assignType) {
     const SIGN_COLS = 4, SIGN_ROWS = 8; // last cell is plain white for glowing parts
     function sign(e, u, y, out, w, idx) {
         if (skipGeo()) return;
-        const h = w / 5.2, g = new THREE.PlaneGeometry(w, h).toNonIndexed(), uv = g.attributes.uv;
+        const h = w / 5.2;
+        if (y + h / 2 > K.roofCut + 1.2) return; // billboard parcel: no roof sign
+        const g = new THREE.PlaneGeometry(w, h).toNonIndexed(), uv = g.attributes.uv;
         idx = idx % 30; const c = idx % SIGN_COLS, r = Math.floor(idx / SIGN_COLS);
         for (let i = 0; i < uv.count; i++) uv.setXY(i, (c + uv.getX(i)) / SIGN_COLS, 1 - (r + 1 - uv.getY(i)) / SIGN_ROWS);
         const [x, z] = at(e, u, out);
@@ -754,70 +764,129 @@ export function installCity(V, assignType) {
         proxy.castShadow = true; proxy.frustumCulled = false; proxy.layers.set(PROXY_LAYER); V.sunLight.shadow.camera.layers.enable(PROXY_LAYER); group.add(proxy);
     }
 
-    // ---------- hide the old city buildings (visual only) ----------
-    const cellSize = 32, grid = new Map();
+    // ---------- hide the old city (visual only), triangle by triangle and instance by instance ----------
+    // batchStaticMeshes has already merged the old buildings into city-wide meshes (some shared with
+    // things outside the city, e.g. the airport tower glass), so ownership is decided per triangle
+    // (non-instanced) or per instance (instanced), never per mesh bounding box.
+    // An original mesh is never edited: it is hidden (camera blockers: visible = false, which raycasts
+    // ignore; everything else: moved to HIDE_LAYER, which no camera renders, so the game's own
+    // visible toggles keep working) and, if part of it lies outside the parcels, a "remnant" mesh that
+    // shares its vertex buffers and draws only the outside part takes its place.
+    const HIDE_LAYER = 31, cellSize = 32, grid = new Map();
     for (const b of parcels) {
-        for (let gx = Math.floor((b.x - b.w / 2 - 2) / cellSize); gx <= Math.floor((b.x + b.w / 2 + 2) / cellSize); gx++)
-            for (let gz = Math.floor((b.z - b.d / 2 - 2) / cellSize); gz <= Math.floor((b.z + b.d / 2 + 2) / cellSize); gz++) {
-                const k = gx + ',' + gz; if (!grid.has(k)) grid.set(k, []); grid.get(k).push(b);
+        for (let gx = Math.floor((b.x - b.w / 2 - 1) / cellSize); gx <= Math.floor((b.x + b.w / 2 + 1) / cellSize); gx++)
+            for (let gz = Math.floor((b.z - b.d / 2 - 1) / cellSize); gz <= Math.floor((b.z + b.d / 2 + 1) / cellSize); gz++) {
+                const k = (gx + 2048) * 4096 + gz + 2048; if (!grid.has(k)) grid.set(k, []); grid.get(k).push(b);
             }
     }
-    const inside = (x, z, sx, sz) => (grid.get(Math.floor(x / cellSize) + ',' + Math.floor(z / cellSize)) || []).some(b => Math.abs(x - b.x) <= b.w / 2 + 1.5 && Math.abs(z - b.z) <= b.d / 2 + 1.5 && sx <= b.w + 4 && sz <= b.d + 4);
-    // The game rebuilds some city meshes after load (world streaming, window lists), so the
-    // old buildings are re-checked every 2 s: a mesh is re-scanned only when its matrices changed.
-    const hidden = new Set(), zeroed = new Map(), seen = new WeakMap();
-    const box3 = new THREE.Box3(), v3 = new THREE.Vector3(), sz3 = new THREE.Vector3(), mtx = new THREE.Matrix4(), zero = new THREE.Matrix4().makeScale(0, 0, 0);
-    const P = new THREE.Vector3(), Q = new THREE.Quaternion(), S = new THREE.Vector3();
+    const inFoot = (x, z) => { const l = grid.get((Math.floor(x / cellSize) + 2048) * 4096 + Math.floor(z / cellSize) + 2048); if (!l) return false; for (const b of l) if (Math.abs(x - b.x) <= b.w / 2 + 0.3 && Math.abs(z - b.z) <= b.d / 2 + 0.3) return true; return false; };
+    // The game's 4 rooftop billboards (buildCityDetails: board at roof + 4.2 m, back 0.2 m behind, two legs)
+    // stay: anything above the roof inside each board's own box is kept.
+    const boardRoofs = (WORLD.roofs || []).filter(r => !r.penthouse).sort((a, b) => b.h - a.h).slice(0, 4);
+    const boardBoxes = boardRoofs.map(r => { const bw = Math.min(r.w - 4, 18); return { x0: r.x - bw / 2 - 0.6, x1: r.x + bw / 2 + 0.6, z0: r.z + r.d / 2 - 3, z1: r.z + r.d / 2 - 1, y0: r.h - 0.5 }; });
+    const onBoard = (x, y, z) => boardBoxes.some(b => x >= b.x0 && x <= b.x1 && z >= b.z0 && z <= b.z1 && y >= b.y0);
+    const isOld = (x, y, z) => y > 0.35 && y < 400 && inFoot(x, z) && !onBoard(x, y, z);
+    const remnants = new THREE.Group(); remnants.name = 'T023-remnants'; scene.add(remnants);
+    const state = new Map();           // original mesh -> { blocker, vis, mask, remnant }
+    const scanned = new WeakMap();     // original mesh -> key of the data it was last scanned with
+    const keyOf = (o) => o.isInstancedMesh ? o.instanceMatrix.version + ':' + o.count : o.geometry.uuid + ':' + (o.geometry.index ? o.geometry.index.version : 0);
+    const P = new THREE.Vector3(), C3 = new THREE.Vector3(), mtx = new THREE.Matrix4();
     let showing = true;
-    // The game's 4 rooftop billboards (buildCityDetails: the 4 tallest non-penthouse roofs) stay: board,
-    // back and legs are separate meshes standing on the roof, so anything wholly above one of those roofs is kept.
-    const boardRoofs = (V.WORLD.roofs || []).filter(r => !r.penthouse).sort((a, b) => b.h - a.h).slice(0, 4);
-    const onBillboardRoof = (bx) => boardRoofs.some(r => bx.min.y >= r.h - 0.5 && Math.abs((bx.min.x + bx.max.x) / 2 - r.x) <= r.w / 2 && Math.abs((bx.min.z + bx.max.z) / 2 - r.z) <= r.d / 2);
+    function hideMesh(o) {
+        let st = state.get(o);
+        if (st) return st;
+        const blocker = WORLD.cameraBlockers.includes(o);
+        st = { blocker, vis: o.visible, mask: o.layers.mask, remnant: null };
+        if (blocker) o.visible = false; else o.layers.set(HIDE_LAYER);
+        state.set(o, st);
+        return st;
+    }
+    function dropRemnant(st) { if (st.remnant) { remnants.remove(st.remnant); if (!st.remnant.isInstancedMesh) st.remnant.geometry.dispose(); else st.remnant.dispose(); st.remnant = null; } }
+    function restoreMesh(o) {
+        const st = state.get(o); if (!st) return;
+        if (st.blocker) o.visible = st.vis; else o.layers.mask = st.mask;
+        dropRemnant(st); state.delete(o);
+    }
+    function remnantBase(o, r, st) {
+        r.matrixAutoUpdate = false; r.matrix.copy(o.matrixWorld); r.matrixWorld.copy(o.matrixWorld);
+        r.castShadow = o.castShadow; r.receiveShadow = o.receiveShadow; r.layers.mask = st.mask; r.renderOrder = o.renderOrder;
+        r.frustumCulled = o.frustumCulled; r.userData.noBatch = true; r.userData.t023Remnant = o;
+        remnants.add(r); st.remnant = r;
+    }
+    function scanPlain(o) {
+        const g = o.geometry, pos = g.attributes.position, idx = g.index, e = o.matrixWorld.elements;
+        if (pos.isInterleavedBufferAttribute || pos.itemSize !== 3) return; // not used by the old city
+        const n = idx ? idx.count : pos.count, A = pos.array, I = idx ? idx.array : null, flag = new Uint8Array(n / 3);
+        let old = 0;
+        for (let t = 0; t < n; t += 3) {
+            const a = I ? I[t] : t, b = I ? I[t + 1] : t + 1, c = I ? I[t + 2] : t + 2;
+            const x = (A[a * 3] + A[b * 3] + A[c * 3]) / 3, y = (A[a * 3 + 1] + A[b * 3 + 1] + A[c * 3 + 1]) / 3, z = (A[a * 3 + 2] + A[b * 3 + 2] + A[c * 3 + 2]) / 3;
+            const wx = e[0] * x + e[4] * y + e[8] * z + e[12], wy = e[1] * x + e[5] * y + e[9] * z + e[13], wz = e[2] * x + e[6] * y + e[10] * z + e[14];
+            if (wy > 0.35 && wy < 400 && inFoot(wx, wz) && !onBoard(wx, wy, wz)) { old++; flag[t / 3] = 1; }
+        }
+        if (!old) { restoreMesh(o); return; }
+        const st = hideMesh(o); dropRemnant(st);
+        if (old === n / 3) return;
+        const keep = new (pos.count > 65535 ? Uint32Array : Uint16Array)(n - old * 3);
+        for (let t = 0, j = 0; t < n; t += 3) if (!flag[t / 3]) { keep[j++] = I ? I[t] : t; keep[j++] = I ? I[t + 1] : t + 1; keep[j++] = I ? I[t + 2] : t + 2; }
+        const rg = new THREE.BufferGeometry();
+        for (const [k, a] of Object.entries(g.attributes)) rg.setAttribute(k, a);
+        rg.setIndex(new THREE.BufferAttribute(keep, 1));
+        remnantBase(o, new THREE.Mesh(rg, o.material), st);
+    }
+    function scanInstanced(o) {
+        if (!o.geometry.boundingBox) o.geometry.computeBoundingBox();
+        o.geometry.boundingBox.getCenter(C3);
+        const keep = [];
+        let old = 0;
+        for (let i = 0; i < o.count; i++) {
+            o.getMatrixAt(i, mtx);
+            const el = mtx.elements;
+            if (el[0] === 0 && el[5] === 0 && el[10] === 0) { keep.push(i); continue; }
+            P.copy(C3).applyMatrix4(mtx).applyMatrix4(o.matrixWorld);
+            if (isOld(P.x, P.y, P.z)) old++; else keep.push(i);
+        }
+        if (!old) { restoreMesh(o); return; }
+        const st = hideMesh(o); dropRemnant(st);
+        if (!keep.length) return;
+        const r = new THREE.InstancedMesh(o.geometry, o.material, keep.length);
+        keep.forEach((i, j) => { o.getMatrixAt(i, mtx); r.setMatrixAt(j, mtx); });
+        if (o.instanceColor) { const cl = new THREE.Color(); keep.forEach((i, j) => { o.getColorAt(i, cl); r.setColorAt(j, cl); }); }
+        remnantBase(o, r, st);
+    }
+    // Scans new meshes and meshes whose data changed since their last scan (the game rebuilds some
+    // instanced meshes after load: PolyHaven facade pass, window lists). Runs at install and every 2 s.
     function hideOld() {
         if (!showing) return;
         scene.traverse(o => {
-            if (!o.isMesh || o.isSkinnedMesh || o.parent === group || hidden.has(o)) return;
-            if (o.isInstancedMesh) {
-                if (seen.get(o) === o.instanceMatrix.version + ':' + o.count) return;
-                o.updateMatrixWorld();
-                if (!o.geometry.boundingBox) o.geometry.computeBoundingBox();
-                const gs = o.geometry.boundingBox.getSize(new THREE.Vector3());
-                let list = zeroed.get(o), changed = false;
-                for (let i = 0; i < o.count; i++) {
-                    o.getMatrixAt(i, mtx);
-                    if (mtx.elements[0] === 0 && mtx.elements[5] === 0 && mtx.elements[10] === 0) continue;
-                    const local = mtx.clone();
-                    mtx.premultiply(o.matrixWorld); mtx.decompose(P, Q, S);
-                    if (P.y > 400) continue;
-                    const sx = Math.abs(gs.x * S.x), sz = Math.abs(gs.z * S.z);
-                    if (sx + sz > 0 && inside(P.x, P.z, sx, sz)) {
-                        if (!list) zeroed.set(o, list = new Map());
-                        list.set(i, local); o.setMatrixAt(i, zero); changed = true;
-                    }
-                }
-                if (changed) o.instanceMatrix.needsUpdate = true;
-                if (list && list.size === o.count) { hidden.add(o); o.visible = false; }
-                seen.set(o, o.instanceMatrix.version + ':' + o.count);
-            } else if (o.visible) {
-                box3.setFromObject(o); box3.getCenter(v3); box3.getSize(sz3);
-                if (sz3.x < 300 && inside(v3.x, v3.z, sz3.x, sz3.z) && !onBillboardRoof(box3)) { hidden.add(o); o.visible = false; }
-            }
+            if (!o.isMesh || o.isSkinnedMesh || o.userData.t023Remnant) return;
+            for (let p = o.parent; p; p = p.parent) if (p === group || p === remnants) return;
+            const key = keyOf(o);
+            if (scanned.get(o) === key) return;
+            o.updateMatrixWorld();
+            if (o.isInstancedMesh) scanInstanced(o); else scanPlain(o);
+            scanned.set(o, key);
         });
     }
+    // Remnants of non-blocker meshes follow the game's visible flag of their original every frame.
+    function syncRemnants() {
+        for (const [o, st] of state) if (st.remnant && !st.blocker) { let v = true; for (let p = o; p; p = p.parent) if (!p.visible) { v = false; break; } st.remnant.visible = v; }
+    }
+    const tHide = performance.now();
     scene.updateMatrixWorld(true);
     hideOld();
+    window.__t023HideMs = performance.now() - tHide; // art-lab debug only: share of the install time spent hiding
 
     const api = {
-        group, parcels, lite, drawCalls: meshes.calls, tris: Math.round(meshes.tris), get hidden() { return hidden.size; }, get zeroed() { let n = 0; for (const l of zeroed.values()) n += l.size; return n; }, combos: combos.size,
+        group, parcels, lite, drawCalls: meshes.calls, tris: Math.round(meshes.tris), get hidden() { return state.size; }, get remnants() { return remnants.children.length; }, combos: combos.size,
         updateLod, frontOf, roadNear, detailStats,
         // debug: how far the detail of parcel b sticks out of its footprint (m), and at what height
         overhang(b) { const k = kitFor(b, 'full'); let best = [0, 0]; for (const g of [...k.wall, ...k.glass, ...k.glass_rail]) { const p = g.attributes.position; for (let i = 0; i < p.count; i++) { const o = Math.max(Math.abs(p.getX(i) - b.x) - b.w / 2, Math.abs(p.getZ(i) - b.z) - b.d / 2); if (o > best[0]) best = [o, p.getY(i)]; } g.dispose(); } return best; },
         kitCost(b) { const t0 = performance.now(); const k = kitFor(b, 'geo'); const ms = performance.now() - t0; let v = 0; for (const g of [...k.wall, ...k.glass_rail]) { v += g.attributes.position.count; g.dispose(); } return [ms, v]; },
         show(on) {
             group.visible = on; showing = on;
-            for (const o of hidden) o.visible = !on;
-            for (const [o, list] of zeroed) { for (const [i, m] of list) o.setMatrixAt(i, on ? zero : m); o.instanceMatrix.needsUpdate = true; seen.delete(o); }
-            if (on) hideOld();
+            if (!on) { for (const o of [...state.keys()]) restoreMesh(o); for (const o of [...state.keys()]) scanned.delete(o); }
+            if (on) { scene.traverse(o => scanned.delete(o)); hideOld(); }
         },
         beforeRender() {
             const night = V.STATE.night || 0;
@@ -836,6 +905,7 @@ export function installCity(V, assignType) {
         if (cam !== V.camera) return;
         const t = performance.now();
         api.beforeRender();
+        syncRemnants();
         if (!(t - lodT < 250)) { lodT = t; updateLod(); }
         if (!(t - hideT < 2000)) { hideT = t; hideOld(); }
     };
