@@ -15674,6 +15674,21 @@
             }
         }
         // === T022-SITE-A-V2 END ===
+        // === T023-CITY-INSTALL BEGIN ===
+        if (new URLSearchParams(location.search).get('city') === '1') {
+            WORLD.cityV2State = 'loading';
+            (async () => {
+                try {
+                    const { installCity } = await import('./js/city/index.js');
+                    WORLD.cityV2 = await installCity({ WORLD, scene, camera, renderer, ROAD_NET, STATE, PROFILE, DETAIL_LAYER, sunLight, cityDistrict, showcaseFacadeAnisotropy, siteA: WORLD.showcaseSiteA });
+                    WORLD.cityV2State = 'ready';
+                } catch (error) {
+                    WORLD.cityV2State = error && error.t023Refused ? 'refused' : 'failed';
+                    console.warn('[T-023] city upgrade unavailable', error);
+                }
+            })();
+        }
+        // === T023-CITY-INSTALL END ===
     </script>
 </body>
 </html>
