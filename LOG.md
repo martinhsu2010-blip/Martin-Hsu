@@ -169,3 +169,4 @@
 2026-12-13: MPFB 2.0.18 official licence checked (D-272): bundled data CC0; installed files match the tag; production still BLOCKED.
 2026-12-13: character licence block lifted (D-273) for MPFB characters produced with Claude; production still needs a spec and authorization.
 2026-12-13: T-022 registered and authorized (D-274), implementer Codex; WE-03 outside locks allow the T022-SITE-A-V2 block.
+2026-12-13: T-022 spec v1.3 (D-275) after Codex stop report on PR #365; Codex may resume.
