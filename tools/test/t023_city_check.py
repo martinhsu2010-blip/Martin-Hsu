@@ -452,21 +452,29 @@ DIFF = """pose=>{
         gl.readPixels(0,0,1024,768,gl.RGBA,gl.UNSIGNED_BYTE,bytes);
         return bytes;
     }
-    // Ask Three for matching shader interfaces. Replacing only the fragment
-    // prefix breaks the shared viewMatrix uniform at link time on ANGLE.
-    const precision=mat.precision;
+    // Material.precision leaks to later programs in the bundled Three.js.
+    // Force only the facade fragment shader. Shared uniforms must still
+    // match their declarations in the highp vertex shader for linking.
     let forced=0;
     const a=image();
     gl.shaderSource=function(shader,code){
-        if(code.includes('float fh(')&&gl.getShaderParameter(shader,gl.SHADER_TYPE)===gl.FRAGMENT_SHADER
-            &&code.includes('precision mediump float;'))forced++;
+        if(code.includes('float fh(')&&gl.getShaderParameter(shader,gl.SHADER_TYPE)===gl.FRAGMENT_SHADER){
+            code=code.replace('precision highp float;', 'precision mediump float;')
+                .replace('#define HIGH_PRECISION','#define MEDIUM_PRECISION')
+                .replace('uniform mat4 viewMatrix;', 'uniform highp mat4 viewMatrix;')
+                .replace('uniform vec3 cameraPosition;', 'uniform highp vec3 cameraPosition;')
+                .replace(/struct DirectionalLightShadow [^}]+}/g,
+                    block=>block.replace(/(vec2|float) shadow/g,'highp $1 shadow'));
+            if(code.includes('precision mediump float;'))forced++;
+        }
         src.call(gl,shader,code);
     };
-    mat.precision='mediump';
     mat.customProgramCacheKey=()=> 'force-mediump'+pose.p.join();
     mat.needsUpdate=true;
-    const b=image();
-    gl.shaderSource=src;mat.precision=precision;mat.customProgramCacheKey=old;mat.needsUpdate=true;
+    let b;
+    try{b=image()}finally{
+        gl.shaderSource=src;mat.customProgramCacheKey=old;mat.needsUpdate=true;
+    }
     if(!forced||!a.some((x,i)=>i%4!==3&&x)||!b.some((x,i)=>i%4!==3&&x))throw Error('precision render');
     let diff=0;
     for(let i=0;i<a.length;i+=4)if(Math.max(Math.abs(a[i]-b[i]),Math.abs(a[i+1]-b[i+1]),Math.abs(a[i+2]-b[i+2]))>8)diff++;
