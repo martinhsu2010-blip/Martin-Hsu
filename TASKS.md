@@ -871,3 +871,6 @@ NCR-RIGHTS-RESOLVE 2026-12-12 (D-269): list a2 FROZEN PROPOSED (sha256 57b87828.
 NCR-RIGHTS-RESOLVE 2026-12-12 (D-270): CLOSED BLOCKED (VB01 403 via egress proxy; 1/4 used, 3 expired); gaps unchanged; return to Martin: PARK or separate alternative.
 NCR licence 2026-12-13 (D-272): MPFB 2.0.18 data is CC0 per the official licence; D-262 data gap closed; production still BLOCKED (G2/G8, no production spec); nothing authorized.
 NCR licence 2026-12-13 (D-273): licence block lifted for MPFB 2.0.18 characters produced with Claude; no production spec yet; no code, asset import, CACHE or release authorized.
+
+### T-022 Site A building upgrade behind off-by-default `?house=1` (HIGH risk, SMALL) (Registered 2026-12-13, D-274)
+Owner: Claude-review. Design: Claude. Implementer: Codex. Spec review: Antigravity (v1.0 REVISE, v1.1 APPROVE WITH CONDITIONS, conditions folded into v1.2). Spec: `specs/T-022-spec-v1.2.md` (v1.0/v1.1 kept as history) + visual reference `specs/T-022-reference-house.js` (sha256 41cdfb7d...27aa1). Branch: `codex/T-022-site-a-v2`. Allowed: new `js/site-a-v2.js`, the `T022-SITE-A-V2` block after `WE03E2-DESTINATION-READINESS END` in `index.html`, new `tools/test/t022_site_a_v2_check.py`. Status: AUTHORIZED, not started.
