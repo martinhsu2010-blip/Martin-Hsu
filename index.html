@@ -15659,6 +15659,21 @@
         })();
         if (typeof window !== 'undefined' && window.__VH) window.__VH.we03e2 = WE03E2_API;
         // === WE03E2-DESTINATION-READINESS END ===
+        // === T022-SITE-A-V2 BEGIN ===
+        {
+            const params = new URLSearchParams(location.search);
+            if (params.get('house') === '1' && params.get('showcase') !== '0') {
+                const site = WORLD.showcaseSiteA;
+                site.v2State = 'loading';
+                import('./js/site-a-v2.js').then(({ installHouses }) => {
+                    installHouses({ site, scene, STATE, PROFILE, DETAIL_LAYER, showcaseFacadeAnisotropy });
+                }).catch(error => {
+                    site.v2State = 'failed';
+                    console.warn('[T-022] Site A upgrade unavailable', error);
+                });
+            }
+        }
+        // === T022-SITE-A-V2 END ===
     </script>
 </body>
 </html>
