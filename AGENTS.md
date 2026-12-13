@@ -1,6 +1,8 @@
 # AGENTS.md — rules for Codex, Antigravity/Gemini and Claude-impl (and any coding agent) working on VICE HORIZON VI
 
-Read `COLLAB.md` (v3.7) first; this file is the short version for the coding agent. Your spec is the file named in your task message under `specs/` plus the task entry in `TASKS.md`; if either is missing or contradicts the other, stop and say so in the PR description.
+> **COLLAB v3.9（D-271）：** specs come from a Claude Code design conversation; only high-risk tasks get a read-only spec review by Codex or Antigravity (Gemini). A spec reviewer changes no files.
+
+Read `COLLAB.md` (v3.9) first; this file is the short version for the coding agent. Your spec is the file named in your task message under `specs/` plus the task entry in `TASKS.md`; if either is missing or contradicts the other, stop and say so in the PR description.
 
 ## Project
 Open-world driving browser game: Three.js r160 + cannon-es 0.20, one file `index.html` (~9,900 lines, search for `// ====` banners; function/section map in `HANDOFF.md`), PWA served by GitHub Pages from `main`. Architecture and current systems: `HANDOFF.md`. Task you are working on: `TASKS.md`. Decisions you must respect: `DECISIONS.md`.

@@ -1,4 +1,6 @@
-# COLLAB v3.8 — ChatGPT × Codex × Antigravity (Gemini) × Claude protocol (VICE HORIZON VI)
+# COLLAB v3.9 — Claude Code × Codex × Antigravity (Gemini) protocol (VICE HORIZON VI)
+
+> **v3.9（D-271）：Martin 於 2026-12-13 以「批准」核准（`specs/COLLAB-v3.9-draft.md`）。ChatGPT 與 Claude 的聊天介面退出製作；設計改由 Claude Code 設計對話擔任；規格審查只限高風險任務（§1.2）。本文件較早段落及沿革中提到的 ChatGPT 僅為歷史紀錄。**
 
 > **v3.8（D-139）：Martin 於 2026-12-07 13:44 以「批准」核准 §1.1 的審查者修改（依 Claude 於 13:43 列出的四點條文）。只改 §1.1 的第三、四項與已知限制；其餘（含 D-137 對 T-019B1.5 指定 Codex）不變。**
 
@@ -29,11 +31,11 @@ v3.5（D-021）建立可審計的三階段能力升級制度，使 Gemini 在通
 5. **更新訊息模板**（§7）與批准用語（§7.4、§4.4）為 v3.6；§11 ChatGPT 專案設定文字更新為現況。
 6. **未改動（逐字保留語意）**：唯一共享程式 PR 鎖、一任務一實作者、只有 Martin 明示才可升降階、階段 2→3 門檻（連續 2 項不同範疇、零違規、實機驗收）、§4.3 階段 3 測試閘門與 Claude 獨立量測、D-013 `main` 保護逐 PR 重驗、`sw.js`／協作文件／CI 接線僅限 Claude。
 
-Martin 在 ChatGPT、Claude、Codex 與 Antigravity 間傳遞訊息；AI 不共享其他 AI 的私人對話。**GitHub repo `martinhsu2010-blip/Martin-Hsu` 是唯一共同事實來源**。當 repo 規則與未批准草案衝突時，repo 現行規則優先。
+Martin 在 Claude Code、Codex 與 Antigravity 間傳遞訊息；AI 不共享其他 AI 的私人對話。**GitHub repo `martinhsu2010-blip/Martin-Hsu` 是唯一共同事實來源**。當 repo 規則與未批准草案衝突時，repo 現行規則優先。
 
 ## 1. 角色與永久權限
 
-- **ChatGPT（設計／分析）**：提出功能設計、數值、規格、效能預算、bug 分析及設計審查；不直接撰寫遊戲程式碼。所有程式任務在規格及 `TASKS.md` 均標註 `Implementer: Codex|Gemini` 與選擇理由。
+- **Claude 設計對話（設計／分析，v3.9）**：提出功能設計、數值、規格、效能預算、bug 分析、任務路由建議及大任務分段；不撰寫遊戲程式碼，不審查或合併自己設計的任務。所有程式任務在規格及 `TASKS.md` 均標註 `Implementer: Codex|Gemini` 與選擇理由。
 - **Codex（實作者）**：預設實作人，依已批准規格完成一整項任務、執行檢查、從最新 `main` 開 `codex/T-xxx-name` 分支並提交 PR；不得合併、直推 `main`、修改 `sw.js` 或協作文件。
 - **Antigravity／Gemini（分階段授權實作者）**：於 `antigravity.google.com` 的 Remote Agents 執行整項任務，分支 `gemini/T-xxx-name`（工具改名須如實記錄）；其**可觸及的系統依 §4 與 `TASKS.md` 中 Martin 批准的現行階段**，其餘 PR、CI、誠實報告與禁止修改檔案規則與 Codex 相同。階段以 `TASKS.md` 的 `Gemini qualification` 為準；沒有該紀錄就視為階段 1。
 - **Claude（獨立審查／整合／發布）**：從 GitHub 讀取 PR 及規格，獨立跑測試、對照 baseline、檢查差異與效能、提出 review，經適當核准後 squash merge／發布。**只有 Claude 修改 `sw.js` CACHE 及協作文件**（`COLLAB.md`、`AGENTS.md`、`HANDOFF.md`、`TASKS.md`、`DECISIONS.md`、`LOG.md`、`specs/` 等）；Claude 自身修改仍須走 branch → PR → merge。小缺陷修復須公開說明；較大修復退回原實作者。
@@ -44,10 +46,19 @@ Martin 在 ChatGPT、Claude、Codex 與 Antigravity 間傳遞訊息；AI 不共�
 ### 1.1 Claude Code 為可選第三實作者（v3.7，D-081）
 
 - **Claude 實作者（Claude-impl）**：Martin 逐案選定 `Implementer: Claude` 時，由一個專門實作的 Claude Code 對話完成整項任務。範圍與 Codex 相同（不分階段）。分支 `claude-impl/T-xxx-name`，從最新 `main` 開。遵守 `AGENTS.md` 對實作者的全部限制：程式 PR 不得改 `sw.js`、協作文件、`specs/`、`.github/`、既有測試（規格允許者除外），不得合併、不得直推 `main`，受唯一共享程式 PR 鎖約束。
-- **Claude 審查者（Claude-review）**：**另一個全新的 Claude Code 對話**，由 Martin 開啟。只拿 repo、規格、PR 編號與 Codex 審查結果，**不得讀取、引用或接續實作者對話**。負責原本 Claude 在 §3 第 6–7 步、§4.3 的全部工作：獨立量測（D-029 物理、渲染、瀏覽器檢查、PWA、存檔）、對抗測試、審查文件、CI 接線、合併與發布（CACHE、協作文件）。G0 與登記也由審查用的 Claude 對話負責；若 G0 已由後來的實作者對話做過，須在登記時記錄並告知 Martin。
+- **Claude 審查者（Claude-review）**：**另一個全新的 Claude Code 對話**，由 Martin 開啟。只拿 repo、規格、PR 編號與 Codex 審查結果，**不得讀取、引用或接續實作者對話**。負責原本 Claude 在 §3 第 6–7 步、§4.3 的全部工作：獨立量測（D-029 物理、渲染、瀏覽器檢查、PWA、存檔）、對抗測試、審查文件、CI 接線、合併與發布（CACHE、協作文件）。登記由審查用的 Claude 對話負責；規格審查（G0）依 §1.2。
 - **跨模型審查者（Codex 或 Gemini，v3.8，D-139；只在 Claude 實作的任務當審查者）**：Martin 逐案在 Codex 與 Gemini 之間擇一（不得不審，也不得只由 Claude 審）。唯讀審查 PR diff 或封存檔，跑 AGENTS 檢查與 Node 測試、核對雜湊，回報 approve／changes-requested 並附命令與結果；**不得推送到 Claude 的分支或修改任何檔案**。Gemini 當審查者與其實作階段（v3.5）互不影響，審查失誤不構成降階；首次由 Gemini 審查時，Claude-review 加做一輪抽樣複驗並記錄。已登記任務的審查者以其決策為準，改選須 Martin 另行明示。
 - **合併條件**：所選跨模型審查者（Codex 或 Gemini）approve ＋ Claude-review approve ＋ CI 綠燈 ＋ Martin 說「合併」。修正回合最多兩輪（§3 第 6 步）。實作者自報的 PASS 與數據只作參考（§4.3 獨立性）。
 - **已知限制**：審查者與實作者是同一種模型，可能有相同盲點；因此跨模型審查（Codex 或 Gemini，不同模型）是必要條件，不可省略。`Implementer: Claude` 不放寬任何閘門。
+
+### 1.2 獨立性與規格審查（v3.9，D-271）
+
+1. 同一任務的**設計、實作、審查是不同的對話**，只透過 repo 交接，不讀對方對話。
+2. **只有高風險任務做規格審查（G0）**，由非 Claude 模型（Codex 或 Antigravity）唯讀進行；低風險任務跳過，由 Martin 批准規格後直接登錄。
+3. 高風險沿用 §5.1 第 4 點：物理、碰撞、車輛、世界生成／地形／道路、交通／警察 AI、renderer／draw calls／效能關鍵路徑、存檔／`vh_save` schema。
+4. 風險由設計對話在規格標註、Martin 批准；分不清就算高風險。實作中發現碰到高風險系統，停下改標高風險並補審。
+5. 實作者是 Claude 時，程式審查仍一定要加 Codex 或 Antigravity（§1.1）。規格審查者與實作者可為同一工具，但須是不同對話。
+6. Martin 批准規格、程式審查、自動測試、實機驗收照舊。已登記、由 ChatGPT 起草的規格仍有效。
 
 ## 2. Repo 文件與同步
 
@@ -62,13 +73,13 @@ Repo root 是唯一正式位置；忽略舊 `records/` 路徑。
 
 開始每一項任務前，讀取 GitHub 上的 `COLLAB.md`、`TASKS.md`、`DECISIONS.md`、`AGENTS.md` 及相關 spec；Pages 可能有部署延遲，不能用未刷新頁面代替 GitHub 最新檔案。
 
-## 3. 固定流程（每個功能都必經，不得跳級）
+## 3. 固定流程（每個功能都必經，不得跳級；唯一例外：低風險任務跳過階段 3，§1.2）
 
 | 階段 | Owner | 成果與下一關閘門 |
 |---|---|---|
 | 1. Idea | Martin／提案人 | `TASKS.md` Inbox；Martin 同意進入設計 |
-| 2. Design/spec | ChatGPT | 一份完整獨立的 `T-xxx-spec-vN.md`，含 `Implementer`、當前 Gemini 階段、回歸測試、風險與硬限制 |
-| 3. Spec review | Claude | 審查可行性、手機成本、存檔相容性、任務範圍與測試可行性；Martin 明確說「批准 T-xxx vN」才進下一步 |
+| 2. Design/spec | Claude 設計對話 | 一份完整獨立的 `T-xxx-spec-vN.md`，含 `Implementer`、當前 Gemini 階段、回歸測試、風險與硬限制 |
+| 3. Spec review（只限高風險） | Codex 或 Antigravity | 審查可行性、手機成本、存檔相容性、任務範圍與測試可行性；Martin 明確說「批准 T-xxx vN」才進下一步 |
 | 4. Register | Claude | docs-only PR 將完整核准規格原文寫入 `specs/`，同步 `TASKS`／`DECISIONS`；合併後報告 main SHA |
 | 5. Implement | 指定 Codex、Gemini 或 Claude-impl（§1.1） | 單一實作者執行整個 task，在獨立分支開**唯一**程式 PR、跑 CI 及規格測試 |
 | 6. Review | Claude（實作者是 Claude 時：Codex ＋ Claude-review，§1.1） | 獨立 review、執行指定驗證及效能比較，回報 approve／changes-requested／reject；修正回合最多兩輪後交由 Martin 決定 |
@@ -149,19 +160,19 @@ Repo root 是唯一正式位置；忽略舊 `records/` 路徑。
 
 ### 5.1 任務路由規則（v3.6 新增；Gemini 已達階段 3 為前提）
 
-每份 spec 與 `TASKS.md` 條目都必須標明 `Implementer`、**Risk（high／low）**、**Volume（large／small）**與一行選擇理由，由 ChatGPT 提出、Claude 審查、Martin 批准。預設規則：
+每份 spec 與 `TASKS.md` 條目都必須標明 `Implementer`、**Risk（high／low）**、**Volume（large／small）**與一行選擇理由，由 Claude 設計對話提出、Martin 批准（高風險另經 §1.2 規格審查）。預設規則：
 
 1. **量大、低風險、規格明確、可自動測試 → Gemini。** 例：大量內容／資料表、批次 i18n、有測試覆蓋的機械式重構、測試撰寫、整個 UI／HUD 系統。
 2. **量小、高風險、靠判斷力 → Codex（預設）。** 例：物理手感、碰撞、交通／警察 AI 調校、存檔格式變更。Gemini 僅在已達階段 3 **且**滿足 §4.3 全部前置條件與 Claude 獨立量測時才可承擔，且須在 spec 的選擇理由中說明為何不給 Codex。
-3. **量大且高風險 → 不整包派發。** 由 ChatGPT 依 §5.2 拆成分階段小任務，每個小任務各自套用規則 1 或 2。
+3. **量大且高風險 → 不整包派發。** 由 Claude 設計對話依 §5.2 拆成分階段小任務，每個小任務各自套用規則 1 或 2。
 4. **風險優先於量。** 任務只要觸及任一高風險系統（物理、碰撞、車輛、世界生成／地形／道路、交通／警察 AI、renderer／draw calls／效能關鍵路徑、存檔／`vh_save` schema），即屬高風險，適用規則 2／3 與 §4.3；不得把高風險部分藏在大型低風險任務內，或拆成同時進行的 PR 迴避。
 5. **預設不是永久排他。** Martin 可逐項改派；改派不放寬閘門。分類爭議由 Claude 在 spec review 提出，Martin 裁決。
 
-**（D-071 新增，D-081 擴充）** 新實作任務在 ChatGPT 定案 `Implementer` 前，須先向 Martin 列出 Codex／Gemini／Claude 可選方案、取捨與建議，由 Martin 選定；不追溯改變已登記任務（例如 T-018A2 = Codex）。選 Claude 時，選擇理由須寫明代價：Claude 額度同時負擔審查，一個任務需兩個 Claude 對話加 Codex 審查。
+**（D-071 新增，D-081 擴充）** 新實作任務在 Claude 設計對話定案 `Implementer` 前，須先向 Martin 列出 Codex／Gemini／Claude 可選方案、取捨與建議，由 Martin 選定；不追溯改變已登記任務（例如 T-018A2 = Codex）。選 Claude 時，選擇理由須寫明代價：Claude 額度同時負擔審查，一個任務需兩個 Claude 對話加 Codex 審查。
 
 ### 5.2 分段任務規則（v3.6 新增；Claude 審查是瓶頸）
 
-1. **大型任務必須由 ChatGPT 拆成分階段任務**（`T-xxx-P1`、`P2`…或獨立任務編號），每一段是**一個任務、一個實作者、一個程式 PR**，依序經 §3 全流程（spec 批准、登錄、實作、Claude 審查、發布、Martin 驗收），並仍受唯一程式 PR 鎖約束；各段**不得並行**。
+1. **大型任務必須由 Claude 設計對話拆成分階段任務**（`T-xxx-P1`、`P2`…或獨立任務編號），每一段是**一個任務、一個實作者、一個程式 PR**，依序經 §3 全流程（spec 批准、登錄、實作、Claude 審查、發布、Martin 驗收），並仍受唯一程式 PR 鎖約束；各段**不得並行**。
 2. **每段必須可獨立驗收與發布，且遊戲在每段之後都處於可玩狀態。** 不接受「第 3 段完成前功能不能用」的拆法，除非該段的未完成部分在遊戲內不可見。
 3. **每段各有自己的回歸測試**（可辨識的失敗斷言，由 Claude 接入 CI），並重跑 AGENTS 全套檢查；不能把測試延到最後一段。
 4. **建議的初始大小上限（建議值，Martin 批准後可調整；超過須在 spec 說明理由並經 Claude 同意）：**
@@ -180,12 +191,12 @@ Repo root 是唯一正式位置；忽略舊 `records/` 路徑。
 | 上述系統中**量大、可測試、機械式**的子工作（如大量資料表、測試撰寫） | 依 §5.2 拆出後給 Gemini | 須有結構性測試與 Claude 獨立量測；高風險部分仍歸 Codex |
 | UI 字串、翻譯、HUD／選單／Game Hub／設定／任務面板／一般遊戲新功能 | Gemini | 變更隔離、可回歸；整項任務一旦碰高風險禁區，依規則 4 改派 |
 | 引擎整合、渲染效能、存檔 schema | Codex（預設） | 需固定種子測試、paired 物理與實際 draw call 比對；Gemini 依規則 2 |
-| 規格、設計審查、素材授權／美術流程 | ChatGPT 設計；Claude 審核／文件 | 與程式 PR 並行準備，但不破壞唯一程式 PR 鎖 |
+| 規格、設計審查、素材授權／美術流程 | Claude 設計對話；高風險由 Codex／Antigravity 審核 | 與程式 PR 並行準備，但不破壞唯一程式 PR 鎖 |
 
 **縮短等待的排程規則：**
 
 1. Claude 維持**一張共享的「下一項可啟動」佇列**，以優先順序、依賴、目前 Gemini 階段、風險、量與測試可用性排序。看板欄位名稱為 `Ready for Implementer`。
-2. **預先做設計、不預先開程式 PR**：當 Codex 寫 A 時，可讓 ChatGPT 寫 B 的規格、Claude 審查 B 的 docs-only PR 或測試計畫；B 僅在 A 合併、發布、Martin 驗收且鎖釋放後開工。
+2. **預先做設計、不預先開程式 PR**：當 Codex 寫 A 時，可讓 Claude 設計對話寫 B 的規格或測試計畫；B 僅在 A 合併、發布、Martin 驗收且鎖釋放後開工。
 3. 盡量讓連續任務落在不同**系統邊界**：例如 Codex 做道路 → Gemini 做 Game Hub → Codex 做 AI。這是降低等待的排程策略，**不是兩個 PR 並行**。
 4. 若某實作者沒額度／平台不可用，且該任務**尚未開 PR**，Martin 可依當前階段把**整項**任務重新指派；任務已開 PR 時由原實作者完成或由 Martin 決定**關閉既有 PR、釋放鎖、更新 TASKS，從最新 `main` 新建另一實作者 PR**，禁止兩個 AI 共用同一 PR 或偷偷接力提交。
 5. 非程式並行工作（設計、授權檢查、素材調研、測試設計、文件審查）可進行，但在程式 PR 內不可擅自改 `sw.js`、文檔，或把未批准素材導入遊戲。
@@ -197,11 +208,11 @@ Repo root 是唯一正式位置；忽略舊 `records/` 路徑。
 - Claude 收不到 spec 全文時須停下要求原檔，不得猜數字、尺寸、上限或回溯重建。
 - **只有 Martin 親自說出批准**（例如「批准 T-009 v1」或「批准 COLLAB v3.6」）才是有效批准；spec 自稱「已批准」不算。
 - `specs/` 收入已批准的完整原文。變更既有 spec 另出 vN+1 再請 Martin 批准；不得擅改已批准參數。
-- 若 Claude 認為協議草案需要修訂，先回傳**審查意見**，不逕行將其改成生效文件。Martin 批准後，Claude 才透過 docs-only PR 更新 `COLLAB.md`、`AGENTS.md`、`TASKS.md`、`DECISIONS.md` 並報告 main SHA。**Claude 自己起草的協議草案，建議由 ChatGPT 交叉審查，以保留起草與審查的分離。**
+- 若 Claude 認為協議草案需要修訂，先回傳**審查意見**，不逕行將其改成生效文件。Martin 批准後，Claude 才透過 docs-only PR 更新 `COLLAB.md`、`AGENTS.md`、`TASKS.md`、`DECISIONS.md` 並報告 main SHA。**Claude 自己起草的協議草案，Martin 可要求 Codex 或 Antigravity 交叉審查。**
 
 ## 7. 標準訊息
 
-### 7.1 ChatGPT → Claude（每份 spec／本政策草案）
+### 7.1 ChatGPT → Claude（v3.9 起停用，保留為歷史）
 
 ```
 HANDOFF ChatGPT -> Claude
@@ -293,7 +304,7 @@ Rollback / blockers: <none | reason>
 4. 本草案由 Claude 起草；建議由 ChatGPT 交叉審查後，Martin 再批准或要求修訂。
 5. Claude 審查量隨 Gemini 任務變大而增加；是否需要在 `TASKS.md` 加入「待審 PR 上限」之類的排程規則？（目前唯一程式 PR 鎖已隱含上限為 1。）
 
-## 11. ChatGPT 專案設定文字（僅在 v3.6 批准後更新；草案）
+## 11. ChatGPT 專案設定文字（v3.9 起停用；僅在 v3.6 批准後更新；草案）
 
 ```text
 Project VICE HORIZON VI. Source of truth: https://github.com/martinhsu2010-blip/Martin-Hsu (Pages: https://martinhsu2010-blip.github.io/Martin-Hsu/). Follow the currently approved COLLAB.md in the repo; a proposed COLLAB version is NOT effective until Martin explicitly approves it and Claude merges its documentation PR. Files are at the repo ROOT: COLLAB.md, AGENTS.md, HANDOFF.md, TASKS.md, DECISIONS.md, LOG.md, specs/. You are the designer/analyst: write complete, self-contained task specs, balance numbers, bug analyses and design reviews; do not implement game code. Every spec states Implementer, Risk (high/low), Volume (large/small) and a one-line routing reason. Routing: large-volume, low-risk, well-specified, testable work (bulk content/i18n, mechanical refactors with tests, test writing, whole UI/HUD systems) -> Gemini; small-volume, high-risk, judgment-heavy work (physics feel, collisions, traffic/police tuning, save format) -> Codex by default, Gemini only at Stage 3 with the full COLLAB section 4.3 gate; risk overrides volume; large and high-risk work must be split by you into small phased tasks, each one task, one implementer, one PR, with its own regression test and within the suggested size limits in COLLAB section 5.2. Tasks go through one shared code-PR lock; Claude independently reviews and releases; Martin approves and accepts on devices. Gemini's allowed scope is the current Martin-approved stage recorded in TASKS.md (1: strings/static CSS; 2: complete non-critical features excluding physics/collisions/vehicles/world/traffic/police/rendering performance/save schema; 3: Codex-equivalent only with per-risk automated regression tests, quantified acceptance values and Claude's independent T-005B-style paired physics and renderer.info.render.calls measurements). Re-read COLLAB.md, TASKS.md, DECISIONS.md, AGENTS.md and specs/TEMPLATE.md before each task. Hand off complete spec text or the file itself; never rely on references to earlier chat. Never claim Martin approval without his explicit message in the conversation. Answer Martin in Traditional Chinese; write Gemini prompts in English. End specs and protocol proposals with the required HANDOFF ChatGPT -> Claude block.
