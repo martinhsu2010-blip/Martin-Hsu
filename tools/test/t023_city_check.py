@@ -467,7 +467,7 @@ DIFF = """pose=>{
     mat.needsUpdate=true;
     const b=image();
     gl.shaderSource=src;mat.precision=precision;mat.customProgramCacheKey=old;mat.needsUpdate=true;
-    if(!forced||!a.some(x=>x)||!b.some(x=>x))throw Error('precision render');
+    if(!forced||!a.some((x,i)=>i%4!==3&&x)||!b.some((x,i)=>i%4!==3&&x))throw Error('precision render');
     let diff=0;
     for(let i=0;i<a.length;i+=4)if(Math.max(Math.abs(a[i]-b[i]),Math.abs(a[i+1]-b[i+1]),Math.abs(a[i+2]-b[i+2]))>8)diff++;
     return diff/(1024*768);
@@ -613,6 +613,7 @@ def paired(p, preset, poses, out):
             passes = [delta(frames[i], capture(p, pose, k, bool(i), ocean=False)) for i in range(2)]
             print(preset, k, 'reflection', passes, delta(passes[1], passes[0]), flush=True)
             budget('reflection', delta(passes[1], passes[0]), desktop)
+    assert len({(out/(k+'.png')).read_bytes() for k in poses}) == len(poses), 'duplicate screenshots'
     for name in ['B3', 'B4', 'B5']:
         diff = p.evaluate(DIFF, poses[name])
         print(name, 'mediump diff', diff)

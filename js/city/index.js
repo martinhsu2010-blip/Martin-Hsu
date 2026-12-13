@@ -619,10 +619,26 @@ export async function installCity({
     // Walls, signs and glowing parts share one material: the atlas has a plain cell for walls and an emissive map.
     const wallMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.82, envMapIntensity: 0.4, map: stex, emissive: 0xffffff, emissiveMap: etex, emissiveIntensity: 0.4 });
     const boxMat = wallMat.clone();
+    // Solid atlas cells have constant UVs. Some anisotropic samplers return
+    // NaNs for their zero gradients, which bloom spreads across the frame.
+    // Use their exact colours directly. Signs retain normal atlas filtering.
+    function solidCells(sh) {
+        for (const [chunk, map, uv, solid] of [
+            ['map_fragment', 'map', 'vMapUv', 'vec4(1.0)'],
+            ['emissivemap_fragment', 'emissiveMap', 'vEmissiveMapUv', 'vec4(vec3(step(0.75, vEmissiveMapUv.x)), 1.0)']
+        ]) {
+            const sample = `texture2D( ${map}, ${uv} )`;
+            const color = `(${uv}.y < 0.125 && ${uv}.x > 0.5 ? ${solid} : ${sample})`;
+            sh.fragmentShader = sh.fragmentShader.replace(`#include <${chunk}>`,
+                THREE.ShaderChunk[chunk].replace(sample, color));
+        }
+    }
     boxMat.onBeforeCompile = (sh) => {
+        solidCells(sh);
         sh.vertexShader = sh.vertexShader.replace('#include <color_vertex>', '#include <color_vertex>\n#ifdef USE_INSTANCING\nvColor.rgb *= 0.72 + 0.28 * clamp((modelMatrix * instanceMatrix * vec4(position, 1.0)).y / 2.5, 0.0, 1.0);\n#endif');
     };
     wallMat.onBeforeCompile = (sh) => {
+        solidCells(sh);
         sh.vertexShader = sh.vertexShader
             .replace('#include <common>', '#include <common>\n#ifdef USE_INSTANCING\nattribute vec2 iStretch;\n#endif')
             .replace('#include <begin_vertex>', '#include <begin_vertex>\n#ifdef USE_INSTANCING\nif (iStretch.y > 0.0 && transformed.y > iStretch.x + 0.01) transformed.y = iStretch.x + (transformed.y - iStretch.x) * iStretch.y;\n#endif');
