@@ -163,3 +163,4 @@
 2026-12-13: D-273 lifts the licence block (see conditions). Next: a Claude design conversation writes the character production spec (high risk), reviewed by Codex or Antigravity, then Martin approval, registration and 授權.
 2026-12-13: T-022 (D-274) authorized for Codex on `codex/T-022-site-a-v2`; then Claude-review measures spec v1.2 s6 and runs s7; Claude does sw.js CACHE/PRECACHE and CI wiring at release.
 2026-12-13: T-022 contract is now spec v1.3 (D-275); Codex resumes on codex/T-022-site-a-v2 / Draft PR #365.
+2026-12-13: T-022 released (D-276), off by default. Next: Martin opens `?house=1&fps=1` on phone and tablet (s8: FPS drop <=10%). Draw calls are at the +18 cap: future Site A v2 work must save draw calls first. Four review nits wait for a follow-up task.

@@ -1,0 +1,37 @@
+name: Site A v2 houses (T-022)
+on:
+  pull_request:
+    paths:
+      - 'index.html'
+      - 'js/site-a-v2.js'
+      - 'tools/test/t022_site_a_v2_check.py'
+      - '.github/workflows/t022-site-a-v2.yml'
+permissions:
+  contents: read
+jobs:
+  houses:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - run: python3 -m pip install playwright==1.55.0
+      - name: Chromium on PATH (the test launches 'chromium')
+        run: command -v chromium || sudo ln -s "$(command -v google-chrome)" /usr/local/bin/chromium
+      - name: BASE = this tree without the T022-SITE-A-V2 block (CI-only commit, not pushed)
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path('index.html'); h = p.read_text(encoding='utf-8')
+          s = h.index('        // === T022-SITE-A-V2 BEGIN ===')
+          e = h.index('\n', h.index('// === T022-SITE-A-V2 END ===')) + 1
+          p.write_text(h[:s] + h[e:], encoding='utf-8')
+          PY
+          git -c user.name=ci -c user.email=ci@localhost commit -q -am 'T-022 CI base'
+          echo "T022_BASE=$(git rev-parse HEAD)" >> "$GITHUB_ENV"
+          git reset -q --hard HEAD~1
+      - name: Budgets, BASE parity (draw calls, physics, saves), screenshots and mutations (spec v1.3 s6, s7)
+        run: python3 tools/test/t022_site_a_v2_check.py --base "$T022_BASE" --artifacts "$RUNNER_TEMP/t022"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: t022-artifacts, path: '${{ runner.temp }}/t022', if-no-files-found: ignore }

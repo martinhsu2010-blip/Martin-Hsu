@@ -170,3 +170,4 @@
 2026-12-13: character licence block lifted (D-273) for MPFB characters produced with Claude; production still needs a spec and authorization.
 2026-12-13: T-022 registered and authorized (D-274), implementer Codex; WE-03 outside locks allow the T022-SITE-A-V2 block.
 2026-12-13: T-022 spec v1.3 (D-275) after Codex stop report on PR #365; Codex may resume.
+2026-12-13: T-022 released behind ?house=1 (D-276): PR #365 (Codex) merged after Claude-review ACCEPT; CACHE vh-2026-12-13-01; T-022 test wired into CI.
