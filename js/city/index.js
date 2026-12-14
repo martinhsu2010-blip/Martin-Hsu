@@ -614,6 +614,106 @@ export async function installCity({
         const r = roadNear(b.x, b.z);
         return (b.ry = Math.abs(r.dx) > Math.abs(r.dz) ? (r.dx > 0 ? Math.PI / 2 : -Math.PI / 2) : (r.dz > 0 ? 0 : Math.PI));
     };
+    // Street paint. Sample only asphalt under 1 m, excluding bridges. Use a
+    // projected triangle containment test for corners so each intersection
+    // needs only one centre ray and two rays per candidate approach.
+    function streetPaint() {
+        const roads = [], asphalt = new Set(WORLD.roadMaterials);
+        scene.traverse(m => {
+            if (m.isMesh && asphalt.has(m.material)) {
+                m.updateWorldMatrix(true,false);
+                roads.push(m);
+            }
+        });
+        const local = [], hit = new THREE.Vector3();
+        const ray = new THREE.Ray(new THREE.Vector3(), new THREE.Vector3(0,-1,0));
+        function height(x,z) {
+            ray.origin.set(x,1,z);
+            let top;
+            for(const t of local) {
+                if(ray.intersectTriangle(t.a,t.b,t.c,true,hit) && hit.y<1 && (top===undefined||hit.y>top)) top=hit.y;
+            }
+            return top;
+        }
+        const triangles = [];
+        for(const mesh of roads) {
+            const {index,attributes:{position}}=mesh.geometry;
+            const point=i=>new THREE.Vector3().fromBufferAttribute(position,index?index.getX(i):i).applyMatrix4(mesh.matrixWorld);
+            for(let i=0;i<(index?.count??position.count);i+=3) {
+                const a=point(i), b=point(i+1), c=point(i+2);
+                if(Math.min(a.y,b.y,c.y)>=1)continue;
+                const normal=new THREE.Vector3().crossVectors(b.clone().sub(a),c.clone().sub(a));
+                if(normal.y<=0)continue;
+                triangles.push({a,b,c,normal,minX:Math.min(a.x,b.x,c.x),maxX:Math.max(a.x,b.x,c.x),
+                    minZ:Math.min(a.z,b.z,c.z),maxZ:Math.max(a.z,b.z,c.z)});
+            }
+        }
+        const edge=(a,b,x,z)=>(b.z-a.z)*(x-a.x)-(b.x-a.x)*(z-a.z);
+        function pavement(x,z) {
+            let top=-Infinity;
+            for(const t of local) {
+                if(x<t.minX||x>t.maxX||z<t.minZ||z>t.maxZ)continue;
+                const {a,b,c,normal:n}=t;
+                if(edge(a,b,x,z)<-1e-7||edge(b,c,x,z)<-1e-7||edge(c,a,x,z)<-1e-7)continue;
+                const h=a.y-((x-a.x)*n.x+(z-a.z)*n.z)/n.y;
+                if(h<1)top=Math.max(top,h);
+            }
+            return top;
+        }
+        const positions=[],colors=[],junctions=[];
+        const vertex=(p,c)=>{positions.push(...p);colors.push(c,c,c)};
+        for(const x of [-240,-120,0,110])for(const z of RN.crossZ) {
+            if((x===-120&&Math.abs(z)<150)||(z===-360&&(x===-120||x===0))||
+                RN.roundabouts.some(r=>Math.hypot(x-r.x,z-r.z)<40))continue;
+            // Every corner is within 18 m of the centre on both axes.
+            local.length=0;
+            for(const t of triangles) if(t.minX<=x+18 && t.maxX>=x-18 && t.minZ<=z+18 && t.maxZ>=z-18) local.push(t);
+            const h=height(x,z);
+            if(h===undefined)throw Error('Missing road at '+x+','+z);
+            const center=[x,h+.01,z], approaches=[];
+            junctions.push({x,z,approaches});
+            for(let j=0;j<16;j++){
+                const rim=k=>[x+.37*Math.cos(k*Math.PI/8),h+.01,z-.37*Math.sin(k*Math.PI/8)];
+                vertex(center,.07); vertex(rim(j),.13); vertex(rim(j+1),.13);
+            }
+            for(const [dx,dz] of [[0,1],[0,-1],[1,0],[-1,0]]) {
+                // Right-hand traffic. Right of the inbound direction (-dx,-dz).
+                const xy=(u,v)=>[x+dx*v+dz*u,z+dz*v-dx*u];
+                const half=dx?RN.crossHalf:RN.avenueHalf;
+                const cross=height(...xy(0,14)), stop=height(...xy(half/2,17));
+                if(cross===undefined||stop===undefined)continue;
+                const paint=[];
+                function band(u,v,width,length,y){
+                    const corner=(a,b)=>{
+                        const [px,pz]=xy(u+a*width/2,v+b*length/2);
+                        // At a ribbon seam the centre and the corner may land
+                        // on different pieces of asphalt. Follow both surfaces.
+                        const surface=pavement(px,pz);
+                        return [px,(Math.abs(surface-y)<1e-6?y:surface)+.01,pz];
+                    };
+                    const a=corner(-1,-1),b=corner(-1,1),c=corner(1,1),d=corner(1,-1);
+                    paint.push(a,b,c,a,c,d);
+                }
+                for(let k=0;k<8;k++)band((k-3.5)*2.6,14,1.6,2.8,cross);
+                band(half/2,17,half-1,.44,stop);
+                if(!paint.every(p=>Number.isFinite(p[1])))continue;
+                for(const p of paint)vertex(p,.85);
+                approaches.push([dx,dz]);
+            }
+        }
+        const g=new THREE.BufferGeometry();
+        g.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));
+        g.setAttribute('color',new THREE.Float32BufferAttribute(colors,3));
+        g.computeVertexNormals();
+        const material=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.9,
+            polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-4});
+        const mesh=addMesh([g],material);
+        mesh.name='T024-paint';
+        mesh.userData.junctions=junctions;
+        return material;
+    }
+    const paintMat=streetPaint();
+
     const seedOf = (b) => Math.abs(Math.round(b.x * 7 + b.z * 13 + b.h * 3)) % 997;
 
     // Large buildings: facades merged into one mesh; details one mesh per building (shown when near).
@@ -1072,7 +1172,7 @@ export async function installCity({
             if (m.isInstancedMesh) m.dispose();
             if (m.castShadow) m.material.dispose();
         }
-        for (const resource of [facadeMat, wallMat, boxMat, railMat, stex, etex, noiseTex]) resource?.dispose();
+        for (const resource of [paintMat, facadeMat, wallMat, boxMat, railMat, stex, etex, noiseTex]) resource?.dispose();
         WORLD.cityV2State = 'failed';
         console.warn('[T-023] reverted city', error);
     }

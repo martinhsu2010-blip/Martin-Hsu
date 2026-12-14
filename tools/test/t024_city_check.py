@@ -1,5 +1,6 @@
 """City v3. Reuse the T-023 oracles, fixture server, and paired capture protocol."""
 import argparse
+import base64
 import json
 import os
 import shutil
@@ -108,6 +109,20 @@ DEFECTS = r"""()=>{
  }
  const decks=C.parcels.filter(b=>['A4','B3'].includes(b.t));
  decks.forEach(parking);
+ const camera=__VH.camera,matrix=new T.Matrix4(),save=camera.position.clone();
+ for(const b of decks){
+    camera.position.set(b.x,1.7,b.z);C.updateLod(true);
+    const live=C.parcels.filter(p=>p.near);
+    check(live.length<=(C.lite?8:16)&&live.every(p=>p.distance<=(C.lite?40:60)**2),'near cap');
+    const active=decks.filter(p=>p.near);
+    check(b.near&&core.visible&&core.count===active.length,'core instances');
+    for(const [i,p] of active.entries()){
+        core.getMatrixAt(i,matrix);
+        const shape=new T.Box3(new T.Vector3(-.5,-.5,-.5),new T.Vector3(.5,.5,.5)).applyMatrix4(matrix);
+        check(shape.min.distanceTo(p.core.min)<.001&&shape.max.distanceTo(p.core.max)<.001,'core dimensions');
+    }
+ }
+ camera.position.copy(save);C.updateLod(true);
  reject('core',()=>parking({...decks[0],core:null}));
  return [templates.size,decks.length,rejected];
 }"""
@@ -387,6 +402,154 @@ NIGHT = r"""poses=>{
 }"""
 
 
+
+STREET = r"""()=>{
+ const {THREE:T,scene,WORLD:W,ROAD_NET:N,DETAIL_LAYER,physicsWorld}=__VH,C=W.cityV2;
+ const m=C.group.getObjectByName('T024-paint'),junctions=m.userData.junctions;
+ const pos=m.geometry.attributes.position, roads=[];
+ scene.traverse(o=>{if(o.isMesh&&W.roadMaterials.includes(o.material))roads.push(o)});
+ const check=(ok,reason)=>{if(!ok)throw Error(reason)};
+ const ray=new T.Raycaster();ray.layers.enableAll();ray.ray.direction.set(0,-1,0);
+ function height(x,z){
+    ray.ray.origin.set(x,1,z);
+    return ray.intersectObjects(roads,false).find(h=>h.point.y<1)?.point.y;
+ }
+ const expected=[];
+ for(const x of [-240,-120,0,110])for(const z of N.crossZ){
+    if(x===-120&&Math.abs(z)<150||N.roundabouts.some(r=>Math.hypot(x-r.x,z-r.z)<40))continue;
+    if(z===-360&&[-120,0].includes(x))continue;
+    const approaches=[];
+    for(const [dx,dz] of [[0,1],[0,-1],[1,0],[-1,0]]){
+        const half=dx?N.crossHalf:N.avenueHalf;
+        const probe=(u,v)=>height(x+dx*v+dz*u,z+dz*v-dx*u);
+        function valid(u,v,w,h){
+            const y=probe(u,v);
+            if(y===undefined)return false;
+            for(const a of w)for(const b of [-h,h]){
+                if(probe(u+a,v+b)===undefined)return false;
+            }
+            return true;
+        }
+        const stripes=[];
+        for(let i=0;i<8;i++)stripes.push(2.6*(i-3.5)-.8,2.6*(i-3.5)+.8);
+        if(valid(0,14,stripes,1.4)&&valid(half/2,17,[-half/2+.5,half/2-.5],.22))
+            approaches.push([dx,dz]);
+    }
+    expected.push({x,z,approaches});
+ }
+ check(JSON.stringify(expected)===JSON.stringify(junctions),'approaches '+JSON.stringify(expected.filter((a,i)=>JSON.stringify(a)!==JSON.stringify(junctions[i])).slice(0,3)));
+ const n=expected.reduce((s,b)=>s+b.approaches.length,0);
+ check(m.parent===C.group&&m.layers.mask===1<<DETAIL_LAYER&&!m.castShadow&&m.material.polygonOffset&&!W.cameraBlockers.includes(m),'street mesh');
+ check(pos.count===48*expected.length+54*n,'street vertex count');
+ function vertex(i){
+    const dy=pos.getY(i)-height(pos.getX(i),pos.getZ(i));
+    check(dy>=0&&dy<=.03,'height '+[i,pos.getX(i),pos.getZ(i),dy]);
+ }
+ for(let i=0;i<pos.count;i++)vertex(i);
+ C.show(false);check(!m.parent.visible,'street show');C.show(true);
+ const material=C.group.children.find(o=>o.geometry.attributes.kind).material;
+ const shader={vertexShader:'',fragmentShader:'#include <common>\n#include <color_fragment>',uniforms:{}};
+ material.onBeforeCompile(shader);
+ const source=shader.fragmentShader;
+ const opaque=s=>check(!/\bdiscard\b/.test(s),'discard');
+ opaque(source);
+ const count=physicsWorld.bodies.length;
+ const noCollider=()=>check(physicsWorld.bodies.length===count&&!physicsWorld.bodies.some(o=>o.mesh===m),'street body');
+ noCollider();
+ const rejected=[];
+ function reject(name,fn){
+    try{fn()}catch(e){if(!e.message.startsWith(name))throw e;rejected.push(name);return}
+    throw Error('survived '+name)
+ }
+ reject('discard',()=>opaque(source+'\ndiscard;'));
+ const y=pos.getY(0);pos.setY(0,y+2);reject('height',()=>vertex(0));pos.setY(0,y);
+ const x=pos.getX(48);pos.setX(48,5000);reject('height',()=>vertex(48));pos.setX(48,x);
+ physicsWorld.bodies.push({mesh:m});
+ try{reject('street body',noCollider)}finally{physicsWorld.bodies.pop()}
+ const views={};
+ const candidates=expected.filter(b=>b.approaches.length&&Math.abs(b.z)<700);
+ for(let i=0;i<3;i++){
+    const {x,z,approaches}=candidates[Math.floor((i+.5)*candidates.length/3)];
+    const [dx,dz]=approaches[0];
+    views['cross'+i]={p:[x+dx*25,3,z+dz*25],l:[x+dx*12,0,z+dz*12]};
+ }
+ return [expected.length,n,rejected,views];
+}"""
+
+
+def site_mutation(browser):
+    # Inject into the input to the actual production filter. Keep WORLD.roofs intact.
+    synthetic = """[...WORLD.roofs,{x:(sites[0].minX+sites[0].maxX)/2,
+        z:(sites[0].minZ+sites[0].maxZ)/2,w:8,d:8,h:14}].filter(outsideSite)"""
+    js = replace(JS, 'WORLD.roofs.filter(outsideSite)', synthetic)
+    for broken in (False,True):
+        source = replace(js,'.filter(outsideSite)', '.filter(()=>true)') if broken else js
+        with load(browser, 'DESKTOP_HIGH','?house=1&city=1',js=source) as p:
+            try:
+                site_check(p)
+            except AssertionError as error:
+                assert broken and str(error)=='Site A'
+                print('REJECT synthetic Site A overlap')
+            else:
+                assert not broken, 'Site A mutation survived'
+
+
+# Keep both day frames during the budget captures. Additional views are along
+# the nearest-road normal on a different variant of the same type.
+SHEET = r"""async poses=>{
+ const {WORLD:{cityV2:C},STATE,renderer,composer}=__VH;
+ const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');
+ const rows=[];
+ for(const [key,pose] of Object.entries(poses)){
+    if(!/^[AB][1-5]$/.test(key))continue;
+    const b=C.parcels.find(b=>b.x===pose.parcel[0]&&b.z===pose.parcel[1]);
+    const other=C.parcels.filter(p=>p.t===key&&!p.landmark&&p.variant!==b.variant)
+        .sort((a,b)=>Math.abs(a.h-24)-Math.abs(b.h-24))[0];
+    const len=(Math.abs(Math.sin(other.ry))>.5?other.w:other.d)/2+(other.infill?14:24);
+    rows.push([key+' · v'+b.variant,key,pose],[key+' · v'+other.variant,null,
+        {p:[other.x+len*Math.sin(other.ry),1.7,other.z+len*Math.cos(other.ry)],l:[other.x,other.h*.39,other.z]}]);
+ }
+ for(const [key,pose] of Object.entries(poses))if(!/^[AB][1-5]$/.test(key))rows.push([key,key,pose]);
+ if(rows.length!==32)throw Error('sheet rows');
+ canvas.width=1440;canvas.height=64+rows.length*250;
+ ctx.fillStyle='#101923';ctx.fillRect(0,0,canvas.width,canvas.height);
+ ctx.font='bold 18px sans-serif';ctx.fillStyle='#82ddd3';
+ ['Day  /  off','Day  /  on','Night  /  off','Night  /  on'].forEach((s,i)=>ctx.fillText(s,126+i*328,40));
+ renderer.setSize(512,384);composer.setSize(512,384);
+ for(const [i,[label,key,pose]] of rows.entries()){
+    const y=60+i*250;
+    ctx.fillText(label,10,y+124);
+    for(let j=0;j<4;j++){
+        const shot=key&&j<2?test.days[key][j]:
+            test.capture(pose,j<2?16.5:23,Boolean(j%2),true,true,j<2?0:1).image;
+        const img=new Image();img.src=shot;await img.decode();
+        ctx.drawImage(img,120+j*328,y,320,240);
+    }
+ }
+ return canvas.toDataURL('image/jpeg',.91).split(',')[1];
+}"""
+
+
+def captures(p, preset, views, out):
+    p.evaluate("""()=>{
+        const cap=test.capture;
+        test.days={};
+        test.capture=(...args)=>{
+            const name=test.labels[JSON.stringify(args[0])];
+            const save=name&&args[4]===true&&args[1]>15&&args[1]<17;
+            if(save)args[3]=true;
+            const shot=cap(...args);
+            if(save)(test.days[name]??=[])[+args[2]]=shot.image;
+            return shot;
+        };
+    }""")
+    p.evaluate("""poses=>{test.labels=Object.fromEntries(Object.entries(poses).map(([k,v])=>[JSON.stringify(v),k]))}""",views)
+    base.paired(p,preset,views,out)
+    data=p.evaluate(SHEET,views)
+    (out/'contact.jpg').write_bytes(base64.b64decode(data))
+    print('§10.10 contact sheet',preset,len(data))
+
+
 def suite(browser, preset, out):
     desktop = preset == 'DESKTOP_HIGH'
     out.mkdir(parents=True, exist_ok=True)
@@ -444,7 +607,10 @@ def suite(browser, preset, out):
         prepare(p)
         marks, groups = p.evaluate(IDENTITY)
         print('§10.3 tallest eligible and nearest district mean, next tallest on tie', marks, groups)
-        views = {**poses, **marks}
+        intersections, approaches, rejected, crossings = p.evaluate(STREET)
+        print('§10.8 intersections / approaches',intersections,approaches,rejected)
+        views = {**poses, **marks, **crossings}
+        (out/'views.json').write_text(json.dumps(views,indent=2))
         print('§10.3/5',p.evaluate(VARIANTS))
         print('§10.4', p.evaluate(DEFECTS))
         print('§10.4 rays', p.evaluate(RAYS, views))
@@ -454,7 +620,7 @@ def suite(browser, preset, out):
         prepare(p)
         poly(p, preset)
         assert p.evaluate('test.invariants()') == base_inv
-        base.paired(p, preset, views, out)
+        captures(p, preset, views, out)
     with load(browser, preset, '?house=1&city=1') as p:
         site_check(p)
         print('§8.9 Site A PASS')
@@ -484,15 +650,20 @@ def main():
     parser.add_argument('--preset', choices=PRESETS)
     parser.add_argument('--mutations', action='store_true')
     args = parser.parse_args()
-    base.MEASURE = replace(base.MEASURE, 'textures.size===3', 'textures.size===(C.lite?2:3)')
+    base.MEASURE = replace(base.MEASURE, 'textures.size===3', '''textures.size===(C.lite?2:3)
+        && [...textures].filter(t=>t.image.width===2048&&t.image.height===1024).length===(C.lite?1:2)
+        && [...textures].some(t=>t.image.width===64&&t.image.height===64)
+        && (!C.lite||C.group.children.every(m=>!m.material.emissiveMap))''')
     base.budget = budget
     size = sum(path.stat().st_size for path in Path('js/city').glob('*.js'))
-    print('JS bytes', size)
+
     assert size <= 400*1024
     out = args.artifacts.resolve()
     assert not out.is_relative_to(ROOT), 'artifacts must be outside the checkout'
     out.mkdir(parents=True, exist_ok=True)
     sys.stdout = base.Log((out/'report.txt').open('w'))
+    print('JS bytes', size)
+    assert not any(token in JS for token in ('https://','http://'))
     assert subprocess.check_output(['git', 'show', args.base+':index.html']) in (HTML.encode(),STRIPPED.encode())
     assert HTML.index(base.START) == HTML.index('// === T022-SITE-A-V2 END ===\n')+len('// === T022-SITE-A-V2 END ===\n')
     assert base.grid(JS, 'BLOCK_X') == base.X and base.grid(JS, 'BLOCK_Z') == base.Z
@@ -508,6 +679,7 @@ def main():
             suite(browser, preset, out/preset)
         if args.mutations:
             base.mutations(browser)
+            site_mutation(browser)
         browser.close()
     print('RESULT: PASS (headless)')
 
