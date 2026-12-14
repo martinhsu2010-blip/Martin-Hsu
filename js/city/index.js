@@ -15,7 +15,8 @@ function assignType(b) {
 const SHOPS = ['SUNRISE DINER', 'CORAL CAFE', 'BAYSIDE DELI', 'LIME & SALT', 'OCEAN PHARMACY', 'PIXEL RECORDS', 'SEAGULL SAVINGS', 'VERDE FLOWERS',
     'BLUE HERON BOOKS', 'MARISOL BAKERY', 'THE BARBER CO.', 'PALM LAUNDRY', 'CUBANO GRILL', 'NEON NOODLE', 'SURF & SKATE', 'VICE TAILORS',
     'LUCKY 7 MARKET', 'HARBOR HARDWARE', 'GELATO MIA', 'TACO PLAYA', 'DOWNTOWN DENTAL', 'CITY CLINIC', 'METRO OPTICS', 'MANGO JUICE',
-    'BISCAYNE PIZZA', 'ART DECO GALLERY', 'SEA BREEZE HOTEL', 'THE FLAMINGO', 'ORCHID PLAZA', 'HORIZON TRUST'];
+    'BISCAYNE PIZZA', 'ART DECO GALLERY', 'SEA BREEZE HOTEL', 'THE FLAMINGO', 'ORCHID PLAZA', 'HORIZON TRUST',
+    'THE PALMA THEATRE', 'CORAL MARKET HALL', 'BAYFRONT ARCADE', 'OCEAN DRIVE HOTEL'];
 
 export async function installCity({
     WORLD, scene, camera, renderer, ROAD_NET, STATE, PROFILE, DETAIL_LAYER, sunLight,
@@ -141,6 +142,7 @@ export async function installCity({
         const position = attribute('position', 3), normal = attribute('normal', 3), uv = attribute('uv', 2);
         const size = attribute('size', 2), cell = attribute('cell', 2), win = attribute('win', 2);
         const depth = attribute('roomDepth', 1), kind = attribute('kind', 2), wall = attribute('wallc', 3);
+        const districtColors = { CBD:[.79,.92,1.06], HOTEL:[1.12,.94,.91], OLD:[1.06,.84,.69], MID:[1,1,.96] };
         const corners = [[0, 1], [0, 0], [1, 1], [0, 0], [1, 0], [1, 1]];
         let i = 0;
         for (const { b, quads, G = 0, sy = 1, tint } of records) {
@@ -167,8 +169,9 @@ export async function installCity({
                     cell.setXY(i, q.cellW, q.cellH * height / q.h);
                     win.setXY(i, q.winW, q.winH);
                     kind.setXY(i, q.kind, (q.seed+seedOf(b))%900);
+                    const districtTint = districtColors[b.district];
                     const shade=.82+.18*((b.palette*37)%211)/210;
-                    wall.setXYZ(i, q.r*shade*(tint?.r??1), q.g*(tint?.g??1), q.b*(tint?.b??1));
+                    wall.setXYZ(i, q.r*districtTint[0]*shade*(tint?.r??1), q.g*districtTint[1]*(tint?.g??1), q.b*districtTint[2]*(tint?.b??1));
                     i++;
                 }
             }
@@ -176,13 +179,13 @@ export async function installCity({
         addMesh([geometry], facadeMat);
         records.length = 0;
     }
-    const SIGN_COLS = 4, SIGN_ROWS = 8; // last cell is plain white for glowing parts
+    const SIGN_COLS = 4, SIGN_ROWS = 9; // last cell is plain white for glowing parts
     function sign(e, u, y, out, w, idx) {
         if (skipGeo()) return;
         const h = w / 5.2;
         if (y + h / 2 > K.roofCut + 1.2) return; // billboard parcel: no roof sign
         const g = new THREE.PlaneGeometry(w, h).toNonIndexed(), uv = g.attributes.uv;
-        idx = idx % 30; const c = idx % SIGN_COLS, r = Math.floor(idx / SIGN_COLS);
+        idx = idx % SHOPS.length; const c = idx % SIGN_COLS, r = Math.floor(idx / SIGN_COLS);
         for (let i = 0; i < uv.count; i++) uv.setXY(i, (c + uv.getX(i)) / SIGN_COLS, 1 - (r + 1 - uv.getY(i)) / SIGN_ROWS);
         const [x, z] = at(e, u, out);
         g.rotateY(e.ry); g.translate(x, y, z);
@@ -219,14 +222,39 @@ export async function installCity({
         const hotel=t==='A2', garage=t==='B3', tower=t==='A1';
         const deck=garage?h:t==='A4'?G:0;
         const limited=Number.isFinite(K.roofCut);
-        const cap=limited?.7:[.65,2.4,.85,2.9][v];
+        const mark=K.parcel?.landmark;
+        const cap=limited?.7:K.parcel?(K.parcel.high?3.2:.78)+v*.045:[.65,2.4,.85,2.9][v];
         K.cap=cap;
         // Roof profiles, trim, grid and ornament set all change with the variant.
-        roof(tower?'plant screen':hotel?'pool':t==='B5'?'tank base':'plant',0,0,
+        if (mark) {
+            // A separate stepped profile per landmark. Dimensions are fractions
+            // of the actual parcel. These closed tiers share the main facade draw.
+            const crowns = [
+                [[.48,.44,4],[.32,.3,4],[.065,.07,9]],
+                [[.56,.32,6],[.24,.24,5],[.1,.1,5]],
+                [[.52,.26,2],[.44,.22,3],[.27,.18,3],[.16,.14,2]],
+                [[.27,.45,7],[.24,.32,1],[.16,.2,5]],
+                [[.5,.5,3],[.24,.24,4],[.07,.07,3]],
+                [[.58,.26,3],[.48,.18,2],[.38,.12,2]],
+                [[.48,.35,1],[.32,.32,2],[.25,.25,2],[.11,.11,6]],
+                [[.55,.23,5],[.17,.17,4]]
+            ];
+            let y=h;
+            for(const [a,b,rise] of crowns[mark-1]){
+                const edges=rectEdges(a*w,b*d);
+                for(const e of edges)facade(e,0,y,e.len,rise,0,4+mark,2,rise,trim);
+                y+=rise;
+                facade({mid:[0,0],n:[0,0],t:[1,0],ry:0},0,y,a*w,b*d,0,0,a*w,b*d,dark,0,0,true);
+            }
+            K.cap=y-h;
+            K.tags.add(tower?'plant screen':hotel?'pool':t==='A3'?'stepped crown':'plant');
+            K.tags.add('crown');
+        } else roof(tower?'plant screen':hotel?'pool':t==='B5'?'tank base':'plant',0,0,
             w*(.26+.04*v),d*(.35+.05*v),cap,hotel?0x58cccc:color);
-        if(tower)roof('crown',0,0,w*.45,d*.6,.18,0xb4fbff,cap,true);
+        if(tower&&!mark)roof('crown',0,0,w*.45,d*.6,.18,0xb4fbff,cap,true);
+        if(hotel&&mark)roof('pool',0,d*.34,w*.3,d*.14,.12,0x58cccc);
         if(hotel)for(const side of [-1,1])roof('lounger',w*side*.34,0,.8,1.9,.32,trim);
-        if(t==='A3')roof('stepped crown',0,0,w*.18,d*.22,.36,trim,cap);
+        if(t==='A3'&&!mark)roof('stepped crown',0,0,w*.18,d*.22,.36,trim,cap);
         if(t==='A4'||t==='B1'){
             for(const side of [-1,1])roof('sign frame',side*1.6,d*.39,.14,.16,.8);
             roof('sign frame',0,d*.39,3.4,.16,.15,trim,.8);
@@ -244,7 +272,7 @@ export async function installCity({
         if(base===2){
             part(t==='B1'?'awning':'canopy',front,0,G-1.2,width,.18,hotel?2.8:.84,0x266776);
             K.tags.add('sign');
-            sign(front,0,G-1.11+3.8/10.4,.4,3.8,s%30);
+            sign(front,0,G-1.11+3.8/10.4,.4,3.8,mark?30+(mark-1)%4:s%30);
             for(const side of [-1,1])part('shop frame',front,side*width*.45,(G-1.29)/2,.14,G-1.29,.16);
             part('door',front,0,1.24,1.55,2.48,.075,dark);
         }
@@ -302,7 +330,7 @@ export async function installCity({
         }
         if(['A2','A3','B2','B4'].includes(t)){
             const x=t==='B4'?0:d*.28;
-            part('fin',E[1],x,h*.53,.34,h*.78,.6,trim);
+            part('fin',E[1],x,h*.53,.34,h*.78,.6,trim,0,hotel);
             if(t==='A2'||t==='B4'){
                 K.tags.add('name');
                 sign(E[1],x,h*.92+2/10.4,.4,2,s%30);
@@ -323,7 +351,7 @@ export async function installCity({
     const scale = 1;
     sc.width = 2048 * scale; sc.height = 1024 * scale;
     const sx = sc.getContext('2d'), boards = ['#7a3b2e', '#1f3a5f', '#2f4a3a', '#e9dfc8', '#22272b', '#47603a', '#3b2a55', '#8a6a2f', '#0f5f66', '#b23a48'];
-    sx.scale(scale, scale);
+    sx.scale(scale, scale * 8/9);
     SHOPS.forEach((name, i) => {
         const x = (i % SIGN_COLS) * 512, y = Math.floor(i / SIGN_COLS) * 128;
         sx.fillStyle = boards[i % boards.length]; sx.fillRect(x, y, 512, 128);
@@ -333,7 +361,7 @@ export async function installCity({
         sx.textAlign = 'center'; sx.textBaseline = 'middle';
         sx.fillText(name, x + 256, y + 68, 470);
     });
-    sx.fillStyle = '#ffffff'; sx.fillRect(1024, 1024 - 128, 1024, 128);
+    sx.fillStyle = '#ffffff'; sx.fillRect(1024, 1024, 1024, 128);
     const stex = new THREE.CanvasTexture(sc);
     stex.colorSpace = THREE.SRGBColorSpace; stex.anisotropy = showcaseFacadeAnisotropy();
     let etex = null;
@@ -342,9 +370,9 @@ export async function installCity({
         ec.width = sc.width; ec.height = sc.height;
         const ex = ec.getContext('2d');
         ex.globalAlpha = 0.55; ex.drawImage(sc, 0, 0); ex.globalAlpha = 1;
-        ex.scale(scale, scale);
-        ex.fillStyle = '#000'; ex.fillRect(1024, 896, 512, 128);
-        ex.fillStyle = '#fff'; ex.fillRect(1536, 896, 512, 128);
+        ex.scale(scale, scale * 8/9);
+        ex.fillStyle = '#000'; ex.fillRect(1024, 1024, 512, 128);
+        ex.fillStyle = '#fff'; ex.fillRect(1536, 1024, 512, 128);
         etex = new THREE.CanvasTexture(ec);
         etex.colorSpace = THREE.SRGBColorSpace; etex.anisotropy = stex.anisotropy;
     }
@@ -404,7 +432,12 @@ export async function installCity({
                 float joint = max(step(f.y,.055),step(abs(f.x-.5),.5)*step(f.x,.045));
                 vec3 alb = wall * mix(.91+.14*fh(id),1.16,joint);
                 if(m.y>fSize.y-.18)alb*=1.18;
-                if (inWin > 0.5) {
+                if(kind>4.5) {
+                    float rim=max(step(.78,f.y),step(.42,abs(f.x-.5)));
+                    alb=fWall*(.35+.55*rim);
+                    glow=uNight*mix(vec3(.45,.88,1.),vec3(1.,.51,.26),step(6.5,kind))*(.92+rim);
+                    gGlass=0.;
+                } else if (inWin > 0.5) {
                     vec3 n = normalize(fN), t = normalize(cross(vec3(0.0, 1.0, 0.0), n));
                     vec3 view = normalize(fView);
                     vec2 wsz = glassy > 0.5 ? cs : cs * fWin;
@@ -493,7 +526,7 @@ export async function installCity({
             // The last atlas row reserves two solid cells. UV is constant over
             // each box. Signs use the rest of the atlas at reduced emission.
             sh.fragmentShader = sh.fragmentShader.replace('#include <emissivemap_fragment>', `
-                float mask = vMapUv.y < 0.125 && vMapUv.x > 0.5 ? step(.75, vMapUv.x) : .55;
+                float mask = vMapUv.y < 0.111111 && vMapUv.x > 0.5 ? step(.75, vMapUv.x) : .55;
                 totalEmissiveRadiance *= mask * diffuseColor.rgb;`);
         }
         for (const [chunk, map, uv, solid] of [
@@ -501,7 +534,7 @@ export async function installCity({
             ['emissivemap_fragment', 'emissiveMap', 'vEmissiveMapUv', 'vec4(vec3(step(0.75, vEmissiveMapUv.x)), 1.0)']
         ]) {
             const sample = `texture2D( ${map}, ${uv} )`;
-            const color = `(${uv}.y < 0.125 && ${uv}.x > 0.5 ? ${solid} : ${sample})`;
+            const color = `(${uv}.y < 0.111111 && ${uv}.x > 0.5 ? ${solid} : ${sample})`;
             sh.fragmentShader = sh.fragmentShader.replace(`#include <${chunk}>`,
                 THREE.ShaderChunk[chunk].replace(sample, color));
         }
@@ -513,15 +546,15 @@ export async function installCity({
     wallMat.onBeforeCompile = (sh) => {
         solidCells(sh);
         sh.vertexShader = sh.vertexShader
-            .replace('#include <common>', '#include <common>\n#ifdef USE_INSTANCING\nattribute vec2 iStretch;\n#endif')
-            .replace('#include <begin_vertex>', '#include <begin_vertex>\n#ifdef USE_INSTANCING\nif (iStretch.y > 0.0 && transformed.y > iStretch.x + 0.01) transformed.y = iStretch.x + (transformed.y - iStretch.x) * iStretch.y;\n#endif');
+            .replace('#include <common>', '#include <common>\n#ifdef USE_INSTANCING\nattribute vec4 iStretch;\n#endif')
+            .replace('#include <begin_vertex>', '#include <begin_vertex>\n#ifdef USE_INSTANCING\nif(transformed.y > iStretch.z) transformed.y=iStretch.x+(iStretch.z-iStretch.x)*iStretch.y+(transformed.y-iStretch.z)*iStretch.w; else if (iStretch.y > 0.0 && transformed.y > iStretch.x + 0.01) transformed.y = iStretch.x + (transformed.y - iStretch.x) * iStretch.y;\n#endif');
     };
     const railMat = new THREE.MeshStandardMaterial({ color: 0x9fc6d0, transparent: true, opacity: 0.35, roughness: 0.1, metalness: 0.3, depthWrite: false });
 
     // ---------- build ----------
     const shadow = !lite;
-    function buildKit(t, w, d, h, s, mode = 'full', roofCut = Infinity, variant = 0) {
-        K = newKit(); K.tags=new Set(); K.variant=variant; K.glass_rail = []; K.mode = mode; K.sink = []; K.roofCut = roofCut; rnd = 1 + (s * 9973) % 2147483646;
+    function buildKit(t, w, d, h, s, mode = 'full', roofCut = Infinity, variant = 0, parcel = null) {
+        K = newKit(); K.tags=new Set(); K.variant=variant; K.parcel=parcel; K.glass_rail = []; K.mode = mode; K.sink = []; K.roofCut = roofCut; rnd = 1 + (s * 9973) % 2147483646;
         shell(t, w, d, h, s);
         finishKit();
         return K;
@@ -560,10 +593,10 @@ export async function installCity({
     // three ribbon roads (coastal highway and the two diagonals) as polylines.
     const RN = ROAD_NET;
     const roadNear = (x, z) => {
-        let best = 1e9, dx = 0, dz = 1;
-        const take = (d, vx, vz) => { if (d < best) { best = d; dx = vx; dz = vz; } };
-        for (const ax of RN.avenuesX) take(Math.abs(ax - x) - RN.avenueHalf, ax - x, 0);
-        if (x >= RN.crossX0 && x <= RN.crossX1) for (const cz of RN.crossZ) take(Math.abs(cz - z) - RN.crossHalf, 0, cz - z);
+        let best = 1e9, dx = 0, dz = 1, street, along;
+        const take = (d, vx, vz, id, u) => { if (d < best) { street=id; along=u; best = d; dx = vx; dz = vz; } };
+        for (const ax of RN.avenuesX) take(Math.abs(ax - x) - RN.avenueHalf, ax - x, 0, 'x'+ax, z);
+        if (x >= RN.crossX0 && x <= RN.crossX1) for (const cz of RN.crossZ) take(Math.abs(cz - z) - RN.crossHalf, 0, cz - z, 'z'+cz, x);
         for (const r of RN.ribbons) {
             const p = r.pts;
             for (let i = 0; i < p.length - 1; i++) {
@@ -571,10 +604,10 @@ export async function installCity({
                 const range = best + r.half;
                 if (Math.abs(x - ax) > Math.abs(bx) + range || Math.abs(z - az) > Math.abs(bz) + range) continue;
                 const t = Math.max(0, Math.min(1, ((x - ax) * bx + (z - az) * bz) / L)), qx = ax + bx * t, qz = az + bz * t;
-                take(Math.hypot(qx - x, qz - z) - r.half, qx - x, qz - z);
+                take(Math.hypot(qx - x, qz - z) - r.half, qx - x, qz - z, 'r'+RN.ribbons.indexOf(r), i+t);
             }
         }
-        return { d: best, dx, dz };
+        return { d: best, dx, dz, street, along };
     };
     const frontOf = (b) => {
         if (b.ry !== undefined) return b.ry;
@@ -588,22 +621,53 @@ export async function installCity({
     // record (one shared InstancedMesh pair, re-packed with the nearest LIVE_MAX buildings). The few
     // non-box details (signs, tanks, rails, awning fronts) are built on demand, BUILD_PER_TICK per
     // LOD update, and released when far and the cache is full.
+    // Stable ties follow the original parcel order. The centroid includes infill.
+    const districts = ['CBD', 'HOTEL', 'OLD', 'MID'];
+    for (const [index, district] of districts.entries()) {
+        const all = parcels.filter(b => b.district === district);
+        const mean = key => all.reduce((sum, b) => sum + b[key], 0) / all.length;
+        const x = mean('x'), z = mean('z');
+        const distance = b => (b.x-x)**2 + (b.z-z)**2;
+        const eligible = all.filter(b => !b.infill && !b.noRoof);
+        const nearest = eligible.reduce((a,b) => distance(b)<distance(a) ? b : a);
+        eligible.sort((a,b) => b.h-a.h);
+        eligible[0].landmark = 2*index+1;
+        (nearest===eligible[0] ? eligible[1] : nearest).landmark = 2*index+2;
+    }
+
+    const fronts = new Map();
+    for (const b of parcels) {
+        const road = roadNear(b.x,b.z);
+        b.street = road.street + '/' + frontOf(b);
+        b.along = road.along;
+        if (!fronts.has(b.street)) fronts.set(b.street, []);
+        fronts.get(b.street).push(b);
+    }
+    for (const row of fronts.values()) {
+        row.sort((a,b) => a.along-b.along);
+        let high = false;
+        for (const b of row) {
+            b.high = !!b.landmark || (high && !b.noRoof);
+            high = !b.high;
+        }
+    }
     // Distribute the four variants independently within each type. Give
     // nearby repeats different facade tints, including across district borders.
     const sequence = new Map();
     for (const b of parcels) {
-        const n=sequence.get(b.t)||0;
-        sequence.set(b.t,n+1);
+        const key=b.landmark?'landmarks':b.t;
+        const n=sequence.get(key)||0;
+        sequence.set(key,n+1);
         b.variant=n%4;
-        b.palette=n;
+        b.palette=n+(b.landmark?190:0);
         frontOf(b);
     }
     const bigFacades = [], bigNear = [];
     const kitFor = (b, mode) => {
         const ry = frontOf(b), swap = Math.abs(Math.sin(ry)) > 0.5;
-        const kit = buildKit(b.t, swap ? b.d : b.w, swap ? b.w : b.d, b.h, seedOf(b), mode, b.noRoof ? b.h : Infinity, b.variant);
+        const kit = buildKit(b.t, swap ? b.d : b.w, swap ? b.w : b.d, b.h, seedOf(b), mode, b.noRoof ? b.h : Infinity, b.variant, b);
         for (const k of ['wall', 'glass_rail']) for (const g of kit[k]) { g.rotateY(ry); g.translate(b.x, 0, b.z); }
-        b.elements=kit.tags; b.top=kit.cap;
+        b.elements=kit.tags; b.top=b.landmark?kit.cap:Math.max(b.t==='A4'?.95:0,kit.cap+(b.t==='A1'?.18:b.t==='A3'?.36:0));
         kit.ry = ry;
         return kit;
     };
@@ -721,13 +785,15 @@ export async function installCity({
             const sy = (b.h - G) / (h - G);
             dm.position.set(b.x, 0, b.z); dm.rotation.set(0, frontOf(b), 0); const swap = Math.abs(Math.sin(b.ry)) > 0.5;
             dm.scale.set((swap ? b.d : b.w) / 10, 1, (swap ? b.w : b.d) / 10); dm.updateMatrix();
-            stretch.push([G, sy]);
-            b.elements=kit.tags; b.top=kit.cap*sy;
+            const top=Math.max(kit.cap+(t==='B5'?1.8:0),t==='B1'?.95:0);
+            b.top=(b.high?3.6:1.1)+b.variant*.08;
+            stretch.push([G,sy,h,b.top/top]);
+            b.elements=kit.tags;
             const sh = seedOf(b), tint = new THREE.Color(0.86 + 0.14 * ((sh * 7) % 10) / 9, 0.86 + 0.14 * ((sh * 3) % 10) / 9, 0.86 + 0.14 * ((sh * 11) % 10) / 9);
             mats.push(dm.matrix.clone()); tints.push(tint);
             infillFacades.push({ b, quads: kit.glass, G, sy, tint });
         });
-        for (const m of near) m.geometry.setAttribute('iStretch', new THREE.InstancedBufferAttribute(new Float32Array(list.length * 2), 2));
+        for (const m of near) m.geometry.setAttribute('iStretch', new THREE.InstancedBufferAttribute(new Float32Array(list.length * 4), 4));
         lods.push({ list, near, mats, tints, stretch, live: new Uint8Array(list.length) });
     }
     addFacades(infillFacades); // every infill facade in one draw call
@@ -824,7 +890,7 @@ export async function installCity({
                 for (const m of L.near) {
                     m.setMatrixAt(j, L.mats[i]);
                     m.setColorAt(j, L.tints[i]);
-                    m.geometry.attributes.iStretch.setXY(j, L.stretch[i][0], L.stretch[i][1]);
+                    m.geometry.attributes.iStretch.setXYZW(j, L.stretch[i][0], L.stretch[i][1], L.stretch[i][2], L.stretch[i][3]);
                 }
                 j++;
             }

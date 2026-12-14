@@ -33,8 +33,8 @@ def instrument(js):
     return base.replace(js, 'finishKit();', '''finishKit();
         if(mode!=='geo'){
             window.templates ||= new Map();
-            const key=[t,w,d,h,s].join('/');
-            templates.set(key,{key,t,w,d,h,glass:K.glass,blocks:K.blocks});
+            const key=[t,w,d,h,s,variant,parcel?.landmark].join('/');
+            templates.set(key,{key,t,w,d,h,mark:parcel?.landmark,glass:K.glass,blocks:K.blocks});
         }''')
 
 
@@ -52,7 +52,7 @@ DEFECTS = r"""()=>{
     for(let side=0;side<4;side++){
         let y=0;
         const alongX=side%2===0, sign=side<2?1:-1;
-        for(const q of glass.filter(q=>!q.flat&&(4+Math.round(q.ry*2/Math.PI))%4===side)){
+        for(const q of glass.filter(q=>!q.flat&&q.kind<5&&(4+Math.round(q.ry*2/Math.PI))%4===side)){
             check(Math.abs(q.w-(alongX?w:d))<=.01&&Math.abs(alongX?q.x:q.z)<.01&&
               Math.abs((alongX?q.z:q.x)-sign*(alongX?d:w)/2)<.01,'corner '+key);
             check(Math.abs(q.y0-y)<=.01&&q.h>0,'vertical '+key);
@@ -137,6 +137,12 @@ RAYS = r"""poses=>{
         const bounds=new T.Box3(new T.Vector3(b.x-b.w/2,0,b.z-b.d/2),new T.Vector3(b.x+b.w/2,b.h,b.z+b.d/2));
         boxes.push({b,bounds,faces});
         i+=6;
+        while(i<attr.position.count && attr.kind.getX(i)>=5){
+            if(attr.kind.getX(i)!==4+b.landmark)throw Error('crown kind');
+            i+=24;
+            if(attr.normal.getY(i)!==1)throw Error('open crown');
+            i+=6;
+        }
     }
  }
  function validate({b,faces}){
@@ -259,6 +265,128 @@ VARIANTS = r"""()=>{
 }"""
 
 
+
+IDENTITY = r"""()=>{
+ const C=__VH.WORLD.cityV2;
+ const all=C.parcels;
+ function verify(list){
+    if(list.filter(b=>b.landmark).length!==8)throw Error('landmark count');
+    if(list.some(b=>b.noRoof&&b.landmark))throw Error('billboard');
+    const out={};
+    for(const [i,d] of ['CBD','HOTEL','OLD','MID'].entries()){
+        const ps=list.filter(b=>b.district===d);
+        const cx=ps.reduce((n,b)=>n+b.x,0)/ps.length,cz=ps.reduce((n,b)=>n+b.z,0)/ps.length;
+        const main=ps.filter(b=>!b.infill&&!b.noRoof);
+        const tallest=[...main].sort((a,b)=>b.h-a.h);
+        const dist=b=>Math.hypot(b.x-cx,b.z-cz);
+        const nearest=main.sort((a,b)=>dist(a)-dist(b))[0];
+        for(const [j,b] of [tallest[0],nearest===tallest[0]?tallest[1]:nearest].entries()){
+            if(b.landmark!==2*i+j+1)throw Error('landmark selection '+d);
+            const length=Math.max(b.w,b.d)+18;
+            const pos=[b.x+Math.sin(b.ry)*length,1.7,b.z+Math.cos(b.ry)*length];
+            out[d+j]={p:pos,l:[b.x,Math.min(b.h*.56,length*.6),b.z],parcel:[b.x,b.z]};
+        }
+    }
+    return out;
+ }
+ const out=verify(all);
+ const clone=all.map(b=>({...b}));
+ const mark=clone.find(b=>b.landmark);
+ mark.noRoof=true;
+ let rejected=0;
+ try{verify(clone)}catch(e){if(e.message!=='billboard')throw e;rejected++}
+ delete mark.landmark;
+ try{verify(clone)}catch(e){if(e.message!=='landmark count')throw e;rejected++}
+ if(rejected!==2)throw Error('landmark mutations');
+ const fronts=new Map();
+ for(const b of all){
+    if(!(b.top>0)||b.noRoof&&b.top>1.2)throw Error('height');
+    if(!fronts.has(b.street))fronts.set(b.street,[]);
+    fronts.get(b.street).push(b);
+ }
+ let sets=0;
+ for(const row of fronts.values()){
+    row.sort((a,b)=>a.along-b.along);
+    for(let i=4;i<row.length;i++){
+        const h=row.slice(i-4,i+1).map(b=>b.top);
+        if(Math.max(...h)-Math.min(...h)<=1)throw Error('skyline');
+        sets++;
+    }
+ }
+ if(!sets)throw Error('empty skyline');
+ return [out,sets];
+}"""
+
+# Render the actual facade emission at night on a small target. Use normal
+# views of each selected wall to sample cell centres without occluders.
+NIGHT = r"""poses=>{
+ const V=__VH,{WORLD:{cityV2:C},renderer:r,THREE:T,STATE}=V;
+ const meshes=C.group.children.filter(m=>m.geometry.attributes.kind);
+ const mat=meshes[0].material,compile=mat.onBeforeCompile,cache=mat.customProgramCacheKey;
+ const target=new T.WebGLRenderTarget(256,256),pixels=new Uint8Array(256*256*4);
+ STATE.night=1; V.scene.onBeforeRender(r,V.scene,V.camera);
+ mat.onBeforeCompile=sh=>{
+    compile(sh);
+    sh.fragmentShader=sh.fragmentShader.replace(/}\s*$/,'gl_FragColor=vec4(gGlow.r,0.,gGlass,1.); }');
+ };
+ mat.customProgramCacheKey=()=> 't024-emission';mat.needsUpdate=true;
+ const scene=new T.Scene(),out={};
+ for(const [key,pose] of Object.entries(poses)){
+    if(!pose.parcel)continue;
+    const b=C.parcels.find(b=>b.x===pose.parcel[0]&&b.z===pose.parcel[1]);
+    if(!b.landmark&&!['HOTEL','CBD'].includes(b.district))continue;
+    const source=meshes[+b.infill],a=source.geometry.attributes;
+    const g=new T.BufferGeometry();
+    for(const [k,v] of Object.entries(a))g.setAttribute(k,v);
+    const mesh=new T.Mesh(g,mat);mesh.frustumCulled=false;scene.add(mesh);
+    let cells=0,lit=0,crown=0,best=-Infinity,wall;
+    const view=new T.Vector3(...pose.p).sub(new T.Vector3(b.x,0,b.z)).normalize();
+    const point=i=>new T.Vector3().fromBufferAttribute(a.position,i);
+    function render(i){
+        const w=a.size.getX(i),h=a.size.getY(i),center=point(i).lerp(point(i+4),.5);
+        const camera=new T.OrthographicCamera(-w/2,w/2,h/2,-h/2,.01,30);
+        camera.position.copy(center).addScaledVector(new T.Vector3().fromBufferAttribute(a.normal,i),12);
+        camera.lookAt(center);
+        g.setDrawRange(i,6);
+        r.setRenderTarget(target);r.render(scene,camera);r.setRenderTarget(null);
+        r.readRenderTargetPixels(target,0,0,256,256,pixels);
+    }
+    for(let i=0;i<a.position.count;i+=6){
+        if(a.normal.getY(i))continue;
+        const p=point(i).lerp(point(i+4),.5);
+        if(Math.abs(p.x-b.x)>b.w/2+.01||Math.abs(p.z-b.z)>b.d/2+.01)continue;
+        const kind=a.kind.getX(i);
+        if(kind>=5&&kind===4+b.landmark&&!crown){
+            render(i); crown=pixels[4*(128*256+128)];
+        }
+        if(kind!==0&&kind!==1&&kind!==3)continue;
+        const score=view.dot(new T.Vector3().fromBufferAttribute(a.normal,i))+.00001*p.y;
+        if(score>best){best=score;wall=i}
+    }
+    if(wall===undefined){
+        // Parking-only parcels have lit cells too.
+        for(let i=0;i<a.position.count;i+=6)if(a.kind.getX(i)===4){
+            const p=point(i).lerp(point(i+4),.5);
+            if(Math.abs(p.x-b.x)<=b.w/2+.01&&Math.abs(p.z-b.z)<=b.d/2+.01){wall=i;break}
+        }
+    }
+    render(wall);
+    const nx=Math.max(1,Math.round(a.size.getX(wall)/a.cell.getX(wall)));
+    const ny=Math.max(1,Math.round(a.size.getY(wall)/a.cell.getY(wall)));
+    for(let x=0;x<nx;x++)for(let y=0;y<ny;y++){
+        const j=4*(Math.floor((x+.5)*256/nx)+256*Math.floor((y+.52)*256/ny));
+        if(pixels[j+2]===255){cells++;if(pixels[j]>=80)lit++}
+    }
+    if(b.landmark&&crown<80)throw Error('unlit crown '+key+' '+crown);
+    if(['CBD','HOTEL'].includes(b.district)&&(!cells||4*lit<cells))throw Error('dark street '+key+' '+lit+'/'+cells);
+    out[key]=[lit,cells,crown];
+    scene.remove(mesh);
+ }
+ mat.onBeforeCompile=compile;mat.customProgramCacheKey=cache;mat.needsUpdate=true;target.dispose();
+ return out;
+}"""
+
+
 def suite(browser, preset, out):
     desktop = preset == 'DESKTOP_HIGH'
     out.mkdir(parents=True, exist_ok=True)
@@ -280,7 +408,7 @@ def suite(browser, preset, out):
                 print('§8.4 at install', p.evaluate('test.leftovers(true)'))
                 print('§8.8 instances', p.evaluate('test.ground()'))
                 p.evaluate('test.roofTest()')
-                print('§8.10 fp16 combinations', p.evaluate(PRECISION))
+                print('§8.10 fp16 combinations', p.evaluate(replace(PRECISION,'kind<10','kind<13')))
             elif i == 1:
                 stability(p)
                 assert p.evaluate('JSON.parse(localStorage.vh_save).cash') == FIXTURE['cash']
@@ -314,15 +442,19 @@ def suite(browser, preset, out):
     print('§8.1 gate off', frames)
     with load(browser, preset, '?city=1', js=instrument(JS)) as p:
         prepare(p)
+        marks, groups = p.evaluate(IDENTITY)
+        print('§10.3 tallest eligible and nearest district mean, next tallest on tie', marks, groups)
+        views = {**poses, **marks}
         print('§10.3/5',p.evaluate(VARIANTS))
         print('§10.4', p.evaluate(DEFECTS))
-        print('§10.4 rays', p.evaluate(RAYS, poses))
+        print('§10.4 rays', p.evaluate(RAYS, views))
         assert p.evaluate(PIXELS) == 3
+        print('§10.7 lit, total, crown',p.evaluate(NIGHT, views))
     with load(browser, preset, '?city=1') as p:
         prepare(p)
         poly(p, preset)
         assert p.evaluate('test.invariants()') == base_inv
-        base.paired(p, preset, poses, out)
+        base.paired(p, preset, views, out)
     with load(browser, preset, '?house=1&city=1') as p:
         site_check(p)
         print('§8.9 Site A PASS')
