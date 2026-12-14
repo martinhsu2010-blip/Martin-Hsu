@@ -166,3 +166,4 @@
 2026-12-13: T-022 contract is now spec v1.3 (D-275); Codex resumes on codex/T-022-site-a-v2 / Draft PR #365.
 2026-12-13: T-022 released (D-276), off by default. Next: Martin opens `?house=1&fps=1` on phone and tablet (s8: FPS drop <=10%). Draw calls are at the +18 cap: future Site A v2 work must save draw calls first. Four review nits wait for a follow-up task.
 2026-12-14: moving to cloud Claude Code. Start from `specs/CLOUD-HANDOFF-2026-12-14.md` (T-023 review state, the two-step plan, future directions).
+2026-12-14: T-023 released off by default (D-284, PR #369 merged, CACHE vh-2026-12-14-01). Next: Martin tests `?city=1` on phone 5 min (`&fps=1` optional); then T-023B (default-on, combined with T-022B, spec draft `specs/T-023B-spec-v1.0-draft.md` on branch claude/T-023B-spec, not pushed). Note: city install reads `house` to carve out Site A footprints, so default-on must change that line (draft s2.2).
