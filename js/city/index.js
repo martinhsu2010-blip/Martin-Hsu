@@ -613,7 +613,7 @@ export async function installCity({
                 gGlow = glow;
                 }
             `)
-            .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = mix(roughnessFactor, 0.12, gGlass);')
+            .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = mix(roughnessFactor, 0.34, gGlass);')
             .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += gGlow;');
     };
     // Walls, signs and glowing parts share one material: the atlas has a plain cell for walls and an emissive map.
