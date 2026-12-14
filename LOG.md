@@ -177,3 +177,4 @@
 2026-12-13: T-023 spec v1.3 after Antigravity G0 REVISE on v1.2 (D-280); per-triangle hiding with remnants, districts from game data; for re-review.
 2026-12-13: T-023 spec v1.4 final after Antigravity G0 APPROVE WITH CONDITIONS on v1.3 (D-281); conditions folded in; awaiting Martin approval.
 2026-12-13: T-023 approved and registered (D-282), implementer Codex on `codex/T-023-city-v2`; WE-03 locks allow the `T023-CITY-INSTALL` block.
+2026-12-13: T-023 Codex stop (PR #369, T-022 timing on a slow runner) resolved (D-283): timing budgets judged on GitHub CI (T-022 reference median 82 ms); T-023 CI workflow added; Codex resumes on PR #369.

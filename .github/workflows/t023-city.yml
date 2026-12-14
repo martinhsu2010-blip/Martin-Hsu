@@ -1,0 +1,53 @@
+name: City buildings v2 (T-023)
+on:
+  pull_request:
+    paths:
+      - 'index.html'
+      - 'js/city/**'
+      - 'tools/test/t023_city_check.py'
+      - '.github/workflows/t023-city.yml'
+permissions:
+  contents: read
+jobs:
+  city:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - name: Applies only when the T023-CITY-INSTALL block is present (D-283)
+        id: gate
+        run: |
+          if grep -q '// === T023-CITY-INSTALL BEGIN ===' index.html; then
+            test -f tools/test/t023_city_check.py || { echo 'T023 block present but tools/test/t023_city_check.py missing'; exit 1; }
+            echo "run=1" >> "$GITHUB_OUTPUT"
+          else
+            echo 'No T023-CITY-INSTALL block: nothing to check.'
+          fi
+      - if: steps.gate.outputs.run == '1'
+        run: python3 -m pip install playwright==1.55.0
+      - if: steps.gate.outputs.run == '1'
+        name: Chromium on PATH
+        run: command -v chromium || sudo ln -s "$(command -v google-chrome)" /usr/local/bin/chromium
+      - if: steps.gate.outputs.run == '1'
+        name: BASE = this tree without the T023-CITY-INSTALL block (CI-only commit, not pushed)
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path('index.html'); h = p.read_text(encoding='utf-8')
+          s = h.index('        // === T023-CITY-INSTALL BEGIN ===')
+          e = h.index('\n', h.index('// === T023-CITY-INSTALL END ===')) + 1
+          p.write_text(h[:s] + h[e:], encoding='utf-8')
+          PY
+          git -c user.name=ci -c user.email=ci@localhost commit -q -am 'T-023 CI base'
+          echo "T023_BASE=$(git rev-parse HEAD)" >> "$GITHUB_ENV"
+          git reset -q --hard HEAD~1
+      - if: steps.gate.outputs.run == '1'
+        name: node --check js/city/*.js
+        run: for f in js/city/*.js; do node --check "$f"; done
+      - if: steps.gate.outputs.run == '1'
+        name: Spec v1.4 s8 (budgets s6.3 timed on this runner, D-283)
+        run: python3 tools/test/t023_city_check.py --base "$T023_BASE" --artifacts "$RUNNER_TEMP/t023"
+      - uses: actions/upload-artifact@v4
+        if: always() && steps.gate.outputs.run == '1'
+        with: { name: t023-artifacts, path: '${{ runner.temp }}/t023', if-no-files-found: ignore }
