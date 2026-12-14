@@ -1,6 +1,7 @@
 """City v3. Reuse the T-023 oracles, fixture server, and paired capture protocol."""
 import argparse
 import json
+import os
 import shutil
 import statistics
 import subprocess
@@ -45,7 +46,7 @@ DEFECTS = r"""()=>{
     try{fn()}catch(e){if(!e.message.startsWith(label))throw e; rejected.push(label);return}
     throw Error('survived '+label)
  }
- function inspect({key,w,h,d,glass,blocks}){
+ function inspect({key,t,w,h,d,glass,blocks}){
     const deck=glass.find(q=>q.flat);
     check(deck && Math.abs(deck.y0-h)<.05 && deck.w===w && deck.h===d,'deck '+key);
     for(let side=0;side<4;side++){
@@ -74,7 +75,8 @@ DEFECTS = r"""()=>{
     for(const a of boxes){
         check(axes.some(k=>extent(a,shell,k)<=1e-6),'interior '+key);
         const out=Math.max(a[1][0]-w/2,-a[0][0]-w/2,a[1][2]-d/2,-a[0][2]-d/2);
-        check(out<=1.30001&&Math.max(out,a[1][1]-h)>=.039999,'envelope '+key);
+        const limit=t==='A2'&&a[0][1]>=4.4?3.2:['B4','B5'].includes(t)&&a[1][1]<1?2:1.3;
+        check(out<=limit+.00001&&Math.max(out,a[1][1]-h)>=.039999,'envelope '+key);
         for(const k of axes)for(let side=0;side<2;side++){
             const list=planes[2*k+side];
             for(const b of list){
@@ -94,7 +96,7 @@ DEFECTS = r"""()=>{
  mutate('corner',k=>k.glass[0].w-=.2);
  mutate('vertical',k=>k.glass[0].y0+=.2);
  mutate('deck',k=>k.glass.find(q=>q.flat).y0--);
- mutate('floating',k=>k.blocks[0][2]+=2);
+ mutate('floating',k=>k.blocks.find(a=>a[5]===.84)[2]+=2);
  mutate('coplanar',k=>k.blocks.push(k.blocks[0]));
  const core=C.group.getObjectByName('T024-core');
  check(core.layers.mask===1<<DETAIL_LAYER&&!core.material.transparent,'core layer');
@@ -210,6 +212,53 @@ PIXELS = r"""()=>{
 }"""
 
 
+
+VARIANTS = r"""()=>{
+ const C=__VH.WORLD.cityV2;
+ const required={
+    A1:'mullion|spandrel|canopy|door|crown|plant screen',
+    A2:'balcony|rail|canopy|pool|lounger|fin|name',
+    A3:'eyebrow|fin|stepped crown|balcony|neon',
+    A4:'beam|column|core|ribbon frame|canopy|sign frame',
+    A5:'shop frame|balcony|rail|cornice|pilaster|shutter',
+    B1:'shop frame|awning|sign|AC|side door',
+    B2:'canopy|ribbon frame|fin|plant',
+    B3:'beam|column|core|ramp|stair tower|P sign',
+    B4:'eyebrow|fin|name|steps|frame',
+    B5:'fire escape|tank|sill|lintel|frame'
+ };
+ const ps=C.parcels;
+ function variants(ps){
+    const result={};
+    for(const t in required){
+        const list=ps.filter(b=>b.t===t&&!b.landmark);
+        const count=new Set(list.map(b=>b.variant)).size;
+        if(count<(C.lite?Math.min(list.length,4):4))throw Error('variant '+t);
+        result[t]=count;
+    }
+    return result;
+ }
+ function neighbours(ps){
+    let pairs=0,same=0;
+    for(let i=0;i<ps.length;i++)for(let j=0;j<i;j++){
+        const a=ps[i],b=ps[j];
+        if(a.ry!==b.ry||Math.hypot(a.x-b.x,a.z-b.z)>40)continue;
+        pairs++;
+        if(a.t===b.t&&a.variant===b.variant&&a.palette===b.palette)same++;
+    }
+    if(!pairs||same/pairs>.03)throw Error('neighbours');
+    return [same,pairs];
+ }
+ for(const b of ps)for(const tag of required[b.t].split('|'))
+    if(!b.elements.has(tag))throw Error('missing '+b.t+' '+tag);
+ let rejected=0;
+ try{variants(ps.map(b=>({...b,variant:0})))}catch(e){if(!e.message.startsWith('variant'))throw e;rejected++}
+ try{neighbours(ps.map(b=>({...b,t:'B2',variant:0,palette:0})))}catch(e){if(e.message!=='neighbours')throw e;rejected++}
+ if(rejected!==2)throw Error('variant mutations');
+ return [variants(ps),neighbours(ps)];
+}"""
+
+
 def suite(browser, preset, out):
     desktop = preset == 'DESKTOP_HIGH'
     out.mkdir(parents=True, exist_ok=True)
@@ -265,6 +314,7 @@ def suite(browser, preset, out):
     print('§8.1 gate off', frames)
     with load(browser, preset, '?city=1', js=instrument(JS)) as p:
         prepare(p)
+        print('§10.3/5',p.evaluate(VARIANTS))
         print('§10.4', p.evaluate(DEFECTS))
         print('§10.4 rays', p.evaluate(RAYS, poses))
         assert p.evaluate(PIXELS) == 3
@@ -316,7 +366,7 @@ def main():
     assert base.grid(JS, 'BLOCK_X') == base.X and base.grid(JS, 'BLOCK_Z') == base.Z
     for path in Path('js/city').glob('*.js'):
         subprocess.run(['node', '--check', str(path)], check=True)
-    with sync_playwright() as pw:
+    with base.sync_playwright() as pw:
         flags = ['--enable-unsafe-swiftshader', '--disable-dev-shm-usage']
         if os.environ.get('EGL_PLATFORM') == 'surfaceless':
             flags.extend(['--use-gl=angle', '--use-angle=gles-egl', '--ignore-gpu-blocklist'])

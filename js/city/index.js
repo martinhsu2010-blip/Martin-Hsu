@@ -166,9 +166,9 @@ export async function installCity({
                     depth.setX(i, Math.min(q.kind===4 ? 6 : q.kind===2 ? 5 : 3.6, (across ? b.w : b.d)-.5));
                     cell.setXY(i, q.cellW, q.cellH * height / q.h);
                     win.setXY(i, q.winW, q.winH);
-                    kind.setXY(i, q.kind, q.seed);
-                    if (tint) wall.setXYZ(i, q.r*tint.r, q.g*tint.g, q.b*tint.b);
-                    else wall.setXYZ(i, q.r, q.g, q.b);
+                    kind.setXY(i, q.kind, (q.seed+seedOf(b))%900);
+                    const shade=.82+.18*((b.palette*37)%211)/210;
+                    wall.setXYZ(i, q.r*shade*(tint?.r??1), q.g*(tint?.g??1), q.b*(tint?.b??1));
                     i++;
                 }
             }
@@ -198,22 +198,123 @@ export async function installCity({
         B4: [4, 0, 0, 0xc4e2d6], B5: [4.2, 3, 3, 0x99503b]
     };
     function shell(t, w, d, h, s) {
-        const [G, base, upper, color] = traits[t], E = rectEdges(w, d);
+        const v=K.variant, grid=[2.4,3.1,3.9,4.5][v];
+        const [G, base, upper, paint] = traits[t], E = rectEdges(w, d);
+        const color = new THREE.Color(paint).lerp(new THREE.Color([0xffffff,0xeeb095,0x79c9cf,0x524d79][v]),.32).getHex();
         const rows = Math.max(1, Math.round((h-G)/3.3)), floor = (h-G)/rows;
         for (const e of E) {
             if (G) facade(e, 0, 0, e.len, G, 0, base, 3.5, base===4 ? G/4 : G, color);
-            facade(e, 0, G, e.len, h-G, 0, upper, 3.3, floor, color);
+            facade(e, 0, G, e.len, h-G, 0, upper, grid, floor, color);
         }
         facade({mid:[0,0], n:[0,0], t:[1,0], ry:0}, 0, h, w, d, 0, 0, w, d, 0x696562, 0, 0, true);
-        const front = E[0], trim = 0xffedcd;
-        // Rear faces touch the shell. Visible fronts stand proud of it.
-        if (base===2) {
-            const width = Math.min(w*.75, 6);
-            face('wall', 0x266776, front, 0, G-1.2, .42, width, .18, .84);
-            sign(front, 0, G-1.11+3.8/10.4, .4, 3.8, s%30);
+        const front=E[0], trim=[0xffedcd,0xf5fffe,0xdba77b,0xe6f1f6][v], dark=0x33424b;
+        const part=(tag,e,x,y,width,height,depth,hex=trim,out=0,lit=false)=>{
+            K.tags.add(tag);
+            face(lit?'glow':'wall',hex,e,x,y,out+depth/2,width,height,depth,0);
+        };
+        const roof=(tag,x,z,a,b,height,hex=dark,y=0,lit=false)=>{
+            K.tags.add(tag);
+            box(lit?'glow':'wall',hex,x,h+y+height/2,z,a,height,b);
+        };
+        const hotel=t==='A2', garage=t==='B3', tower=t==='A1';
+        const deck=garage?h:t==='A4'?G:0;
+        const limited=Number.isFinite(K.roofCut);
+        const cap=limited?.7:[.65,2.4,.85,2.9][v];
+        K.cap=cap;
+        // Roof profiles, trim, grid and ornament set all change with the variant.
+        roof(tower?'plant screen':hotel?'pool':t==='B5'?'tank base':'plant',0,0,
+            w*(.26+.04*v),d*(.35+.05*v),cap,hotel?0x58cccc:color);
+        if(tower)roof('crown',0,0,w*.45,d*.6,.18,0xb4fbff,cap,true);
+        if(hotel)for(const side of [-1,1])roof('lounger',w*side*.34,0,.8,1.9,.32,trim);
+        if(t==='A3')roof('stepped crown',0,0,w*.18,d*.22,.36,trim,cap);
+        if(t==='A4'||t==='B1'){
+            for(const side of [-1,1])roof('sign frame',side*1.6,d*.39,.14,.16,.8);
+            roof('sign frame',0,d*.39,3.4,.16,.15,trim,.8);
         }
-        face('wall', trim, front, 0, h-.12, .13, w, .24, .26);
-        box('wall', color, 0, h+.3, 0, w*.5, .6, d*.5);
+        if(t==='B5'){
+            const shape=new THREE.CylinderGeometry(1.05,1.05,1.8,lite?8:16);
+            K.tags.add('tank');
+            shape.translate(0,h+cap+.9,0);
+            const tank=shape.toNonIndexed();shape.dispose();
+            tank.setAttribute('color',new THREE.BufferAttribute(new Float32Array(tank.attributes.position.count*3).fill(.35),3));
+            for(let i=0;i<tank.attributes.uv.count;i++)tank.attributes.uv.setXY(i,.6875,.0625);
+            K.wall.push(tank);
+        }
+        const width=Math.min(w*.72,6);
+        if(base===2){
+            part(t==='B1'?'awning':'canopy',front,0,G-1.2,width,.18,hotel?2.8:.84,0x266776);
+            K.tags.add('sign');
+            sign(front,0,G-1.11+3.8/10.4,.4,3.8,s%30);
+            for(const side of [-1,1])part('shop frame',front,side*width*.45,(G-1.29)/2,.14,G-1.29,.16);
+            part('door',front,0,1.24,1.55,2.48,.075,dark);
+        }
+        if(t==='B1')part('side door',E[1],0,1.2,1.4,2.4,.09,dark);
+        if(t==='B4'||t==='B5'){
+            part('steps',front,0,.13,2.8,.26,1.38);
+            part('steps',front,0,.39,2.5,.26,.85);
+            part('door',front,0,1.78,1.45,2.52,.12,dark);
+        }
+        if(t==='A4')part('canopy',front,0,4.9,5,.24,1.15);
+        if(deck){
+            K.tags.add('core');
+            const levels=garage?rows:4;
+            for(const e of E)for(let i=0;i<levels;i++){
+                const step=deck/levels;
+                part('beam',e,0,i*step+.16,e.len-.08,.32,.26);
+                for(const side of [-1,1])part('column',e,side*e.len*.39,i*step+step/2+.16,.32,step-.32,.22);
+            }
+            if(garage){
+                part('stair tower',E[2],0,h/2,2.2,h,1,trim,.26);
+                for(let k=0;k<10;k++)part('ramp',front,0,.025*(k+1),2,.05*(k+1),.085,dark,.26+.085*(9-k));
+                part('P sign',front,0,1.47,1.3,1.45,.13,0x1d5194);
+                for(const [x,y,a,b] of [[-.24,1.47,.12,1],[.05,1.91,.46,.12],[.05,1.48,.46,.12],[.22,1.695,.12,.31]])
+                    part('P',front,x,y,a,b,.06,trim,.13,true);
+            }
+        }
+        if(!garage){
+            const bays=Math.max(2,Math.round(w/grid)), pitch=w/bays;
+            for(let j=0;j<rows;j++){
+                const y=G+j*floor;
+                if(tower||upper===1){
+                    part(tower?'spandrel':'ribbon frame',front,0,y+.18,w-.2,.36,.1,dark);
+                    for(let k=1;k<bays;k++)part('mullion',front,-w/2+k*pitch,y+floor/2+.18,.08,floor-.36,.085);
+                }
+                if(hotel||t==='A5'||t==='A3'||t==='B5'){
+                    const n=hotel?bays:t==='A3'?2:1;
+                    for(let k=0;k<n;k++){
+                        const x=hotel?(k+.5)*pitch-w/2:t==='A3'?(k?1:-1)*(w/2-1.6):0;
+                        const length=hotel?pitch-.12:t==='A3'?3:3.8;
+                        const reach=t==='B5'?.9:1.2;
+                        part(t==='B5'?'fire escape':'balcony',front,x,y+.09,length,.18,reach);
+                        part('rail',front,x,y+.66,length-.08,.96,.055,dark,reach-.08);
+                        if(t==='B5')for(const dx of [1.55,1.78])part('ladder',front,dx,y+floor/2+.09,.055,floor-.18,.06,dark,.6);
+                    }
+                }
+                if(t==='B4'||t==='B5'){
+                    for(const x of [-w*.31,w*.31]){
+                        for(const side of [-1,1])part('frame',front,x+side*.81,y+floor*.52,.09,floor*.54,.08,dark);
+                        for(const side of [-1,1])part(side>0?'lintel':'sill',front,x,y+floor*(.52+side*.27)+side*.06,1.85,.12,.11);
+                    }
+                }
+                if(t==='B4'||t==='A3')part('eyebrow',front,0,y+floor-.16,w-.16,.13,.38);
+                if(t==='A5')for(const side of [-1,1])part('shutter',front,side*2.5,y+floor*.56,.5,floor*.46,.1,dark);
+            }
+        }
+        if(['A2','A3','B2','B4'].includes(t)){
+            const x=t==='B4'?0:d*.28;
+            part('fin',E[1],x,h*.53,.34,h*.78,.6,trim);
+            if(t==='A2'||t==='B4'){
+                K.tags.add('name');
+                sign(E[1],x,h*.92+2/10.4,.4,2,s%30);
+            }
+            if(t==='A3')part('neon',E[1],x,h*.53,.16,h*.72,.08,0xff91b8,.6,true);
+        }
+        if(t==='A5')for(const side of [-1,1])part('pilaster',front,side*(w/2-.4),h/2-.15,.35,h-.3,.19);
+        if(!garage)part('cornice',E[2],0,h-.14,w-.1,.28,.15);
+        // Distinct rear ornaments, kept off the parking stair tower.
+        const e=deck?E[3]:E[2];
+        for(let k=0;k<=v;k++)part('pipe',e,-e.len*.34+k*.24,h*.45,.09,h*.9,.14,dark,deck?.26:0);
+        roof('AC',-w*.37,-d*.32,.8,.65,.52);
     }
 
     // ---------- materials ----------
@@ -299,7 +400,10 @@ export async function installCity({
                     wall *= 0.95 + 0.05 * fh(mod(floor(m.y / 0.4), 997.0) + mod(base, 997.0));
                 }
                 vec3 glow = vec3(0.0);
-                vec3 alb = wall;
+                // Floor seams and pilasters stay visible at middle distances.
+                float joint = max(step(f.y,.055),step(abs(f.x-.5),.5)*step(f.x,.045));
+                vec3 alb = wall * mix(.91+.14*fh(id),1.16,joint);
+                if(m.y>fSize.y-.18)alb*=1.18;
                 if (inWin > 0.5) {
                     vec3 n = normalize(fN), t = normalize(cross(vec3(0.0, 1.0, 0.0), n));
                     vec3 view = normalize(fView);
@@ -310,6 +414,8 @@ export async function installCity({
                     rd.x = abs(rd.x) < 0.001 ? 0.001 : rd.x; rd.y = abs(rd.y) < 0.001 ? 0.001 : rd.y;
                     vec3 room = vec3(wsz, depth), ro = vec3(wf * wsz, 0.0);
                     vec3 k = (step(vec3(0.0), rd) * room - ro) / rd;
+                    vec2 reveal = wf + rd.xy / rd.z * .21 / wsz;
+                    float jamb = step(.5,max(abs(reveal.x-.5),abs(reveal.y-.5)));
                     float dd = min(min(k.x, k.y), k.z);
                     vec3 p = ro + rd * dd;
                     float home = (kind < 0.5 || (kind > 2.5 && kind < 3.5)) ? 1.0 : 0.0;
@@ -327,7 +433,9 @@ export async function installCity({
                             vec2 g = vec2(p.x * 2.6, p.y * 1.6), gc = floor(g), gf = fract(g);
                             float pk = mod(gc.x, 23.0) + mod(gc.y, 7.0) * 23.0 + mod(id, 1800.0), pick = fh(pk);
                             if (p.y > 0.6 && p.y < 2.4 && gf.y > 0.1 && abs(gf.x - 0.5) < 0.18 + 0.2 * fh(pk + 1.0) && gf.y < 0.35 + 0.5 * fh(pk + 2.0) && pick > 0.2) c = 0.22 + 0.65 * vec3(fh(pk + 3.0), fh(pk + 4.0), fh(pk + 5.0));
-                            if (p.y < 0.6) c = vec3(0.32, 0.2, 0.13);
+                            if (p.y < 0.95) c = vec3(.28,.13,.075);
+                            if (p.y>.86 && p.y<1.0) c=vec3(.9,.78,.56);
+                            if (gf.y<.12 && p.y>1.0) c=vec3(.18,.12,.08);
                         } else if (home > 0.5) {
                             if (q.y < 0.4 && abs(q.x - fh(id + 2.0)) < 0.28) c = tint * 0.4;
                             if (q.y > 0.5 && q.y < 0.76 && abs(q.x - fh(id + 5.0)) < 0.11) c = vec3(0.8, 0.7, 0.5);
@@ -360,7 +468,9 @@ export async function installCity({
                     else if (shop > 0.5) fr = min(step(0.48, abs(f.x - 0.5)) + step(abs(f.y - 0.78), 0.015), 1.0);
                     else if (park > 0.5) fr = step(0.47, abs(f.x - 0.5)) + step(f.y, 0.06);
                     else fr = 1.0 - step(max(dw.x, dw.y), -0.035);
-                    fr = min(fr, 1.0);
+                    float ledge=step(reveal.y,.0);
+                    fr = clamp(max(fr,jamb*.95),0.0,1.0);
+                    alb*=mix(1.,.52+.75*ledge,jamb);
                     alb = mix(alb, (home > 0.5 ? fWall * 0.35 : fWall), fr);
                     glow *= 1.0 - fr;
                     gGlass = (1.0 - fr);
@@ -410,8 +520,8 @@ export async function installCity({
 
     // ---------- build ----------
     const shadow = !lite;
-    function buildKit(t, w, d, h, s, mode = 'full', roofCut = Infinity) {
-        K = newKit(); K.glass_rail = []; K.mode = mode; K.sink = []; K.roofCut = roofCut; rnd = 1 + (s * 9973) % 2147483646;
+    function buildKit(t, w, d, h, s, mode = 'full', roofCut = Infinity, variant = 0) {
+        K = newKit(); K.tags=new Set(); K.variant=variant; K.glass_rail = []; K.mode = mode; K.sink = []; K.roofCut = roofCut; rnd = 1 + (s * 9973) % 2147483646;
         shell(t, w, d, h, s);
         finishKit();
         return K;
@@ -445,7 +555,7 @@ export async function installCity({
 
     // LOD: facades (shader quads, a few triangles per face) are always drawn; the 3D details
     // (wall bucket, signs, railings) only within NEAR metres of the camera, re-packed every 0.25 s.
-    const NEAR = lite ? 130 : 230, NEAR_BIG = lite ? 200 : 340;
+    const NEAR = lite ? 40 : 60;
     // Front faces the nearest real road (game ROAD_NET): N-S avenues, E-W cross streets, and the
     // three ribbon roads (coastal highway and the two diagonals) as polylines.
     const RN = ROAD_NET;
@@ -478,11 +588,22 @@ export async function installCity({
     // record (one shared InstancedMesh pair, re-packed with the nearest LIVE_MAX buildings). The few
     // non-box details (signs, tanks, rails, awning fronts) are built on demand, BUILD_PER_TICK per
     // LOD update, and released when far and the cache is full.
+    // Distribute the four variants independently within each type. Give
+    // nearby repeats different facade tints, including across district borders.
+    const sequence = new Map();
+    for (const b of parcels) {
+        const n=sequence.get(b.t)||0;
+        sequence.set(b.t,n+1);
+        b.variant=n%4;
+        b.palette=n;
+        frontOf(b);
+    }
     const bigFacades = [], bigNear = [];
     const kitFor = (b, mode) => {
         const ry = frontOf(b), swap = Math.abs(Math.sin(ry)) > 0.5;
-        const kit = buildKit(b.t, swap ? b.d : b.w, swap ? b.w : b.d, b.h, seedOf(b), mode, b.noRoof ? b.h : Infinity);
+        const kit = buildKit(b.t, swap ? b.d : b.w, swap ? b.w : b.d, b.h, seedOf(b), mode, b.noRoof ? b.h : Infinity, b.variant);
         for (const k of ['wall', 'glass_rail']) for (const g of kit[k]) { g.rotateY(ry); g.translate(b.x, 0, b.z); }
+        b.elements=kit.tags; b.top=kit.cap;
         kit.ry = ry;
         return kit;
     };
@@ -511,7 +632,7 @@ export async function installCity({
         bigNear.push({ b, parts: null, r: Math.hypot(b.w, b.d) / 2, used: 0, mats, cols, cnt });
     }
     addFacades(bigFacades);
-    const BUILD_PER_TICK = 1, LIVE_MAX = lite ? 12 : 24, CACHE_MAX = lite ? 16 : 32, detailStats = { built: 0, freed: 0, live: 0, maxLive: 0, boxes: 0 };
+    const BUILD_PER_TICK = 1, LIVE_MAX = lite ? 8 : 16, CACHE_MAX = lite ? 16 : 32, detailStats = { built: 0, freed: 0, live: 0, maxLive: 0, boxes: 0 };
     // Shared instanced unit boxes: [0] wall cell, [1] glow cell of the atlas.
     const boxMeshes = [0, 1].map(g => {
         const geo = new THREE.BoxGeometry(1, 1, 1);
@@ -536,14 +657,30 @@ export async function installCity({
             new THREE.Vector3(b.x - x, -2, b.z - z),
             new THREE.Vector3(b.x + x, b.h + 16, b.z + z)));
     }
-    const fill = [0, 0], byDistance = (a, b) => a.distance - b.distance;
-    function bigDetails(c, now) {
-        let budget = BUILD_PER_TICK, rank = 0;
-        for (const B of bigNear) B.distance = Math.hypot(B.b.x - c.x, B.b.z - c.z) - B.r;
-        bigNear.sort(byDistance);
+    const fill = [0, 0], nearest = new Array(LIVE_MAX);
+    function selectNear(c) {
+        let count=0;
+        for(const b of parcels){
+            b.near=false;
+            const x=Math.max(0,Math.abs(c.x-b.x)-b.w/2);
+            const z=Math.max(0,Math.abs(c.z-b.z)-b.d/2);
+            const y=Math.max(0,c.y-b.h);
+            b.distance=x*x+y*y+z*z;
+            if (b.distance>NEAR*NEAR)continue;
+            let k=count;
+            while(k>0&&nearest[k-1].distance>b.distance){
+                if(k<LIVE_MAX)nearest[k]=nearest[k-1];
+                k--;
+            }
+            if(k<LIVE_MAX)nearest[k]=b;
+            if(count<LIVE_MAX)count++;
+        }
+        for(let k=0;k<count;k++)nearest[k].near=true;
+    }
+    function bigDetails(now) {
+        let budget = BUILD_PER_TICK;
         for (const B of bigNear) {
-            const on = B.distance < NEAR_BIG && rank++ < LIVE_MAX; // only the nearest LIVE_MAX large buildings show details
-            B.b.near = B.live = on;
+            const on = B.live = B.b.near;
             if (on && !B.parts && budget > 0) {
                 budget--;
                 const kit = kitFor(B.b, 'geo');
@@ -565,11 +702,11 @@ export async function installCity({
     // Infill: instanced per (type, height bucket, variant); y scale fits the exact height.
     // Infill groups: (type, floor count, variant). The ground floor keeps its real height; only the
     // part above it is stretched (<= ~10%) to the exact building height, windows and sills together.
-    const VARIANTS = 2, GROUND = { B1: 4.4, B2: 4.6, B3: 0, B4: 4.0, B5: 4.2 };
+    const GROUND = { B1: 4.4, B2: 4.6, B3: 0, B4: 4.0, B5: 4.2 };
     const floorsOf = (b) => Math.max(1, Math.round((b.h - GROUND[b.t] - 1.2) / 3.3));
     const combos = new Map();
     for (const b of parcels.filter(p => p.infill)) {
-        const v = seedOf(b) % VARIANTS, key = `${b.t}|${floorsOf(b)}|${v}`;
+        const v = b.variant, key = `${b.t}|${floorsOf(b)}|${v}`;
         if (!combos.has(key)) combos.set(key, []);
         combos.get(key).push(b);
     }
@@ -577,7 +714,7 @@ export async function installCity({
     for (const [key, list] of combos) {
         const [t, , v] = key.split('|');
         const hs = list.map(b => b.h).sort((p, q) => p - q), h = hs[hs.length >> 1], G = GROUND[t];
-        const kit = buildKit(t, 10, 10, h, +v * 37 + 5);
+        const kit = buildKit(t, 10, 10, h, +v * 37 + 5, 'full', Infinity, +v);
         const near = [addMesh(kit.wall, wallMat, { inst: true, count: list.length }), addMesh(kit.glass_rail, railMat, { inst: true, count: list.length })].filter(Boolean);
         const mats = [], tints = [], stretch = [];
         list.forEach((b, i) => {
@@ -585,6 +722,7 @@ export async function installCity({
             dm.position.set(b.x, 0, b.z); dm.rotation.set(0, frontOf(b), 0); const swap = Math.abs(Math.sin(b.ry)) > 0.5;
             dm.scale.set((swap ? b.d : b.w) / 10, 1, (swap ? b.w : b.d) / 10); dm.updateMatrix();
             stretch.push([G, sy]);
+            b.elements=kit.tags; b.top=kit.cap*sy;
             const sh = seedOf(b), tint = new THREE.Color(0.86 + 0.14 * ((sh * 7) % 10) / 9, 0.86 + 0.14 * ((sh * 3) % 10) / 9, 0.86 + 0.14 * ((sh * 11) % 10) / 9);
             mats.push(dm.matrix.clone()); tints.push(tint);
             infillFacades.push({ b, quads: kit.glass, G, sy, tint });
@@ -629,15 +767,12 @@ export async function installCity({
     const last = new THREE.Vector3(1e9, 0, 0);
     function updateLod(force) {
         const c = camera.position;
-        if (!force && c.distanceToSquared(last) < 64 && !bigNear.some(B => !B.parts && Math.hypot(B.b.x - c.x, B.b.z - c.z) - B.r < NEAR_BIG)) return;
+        if (!force && c.equals(last) && !bigNear.some(B => B.live && !B.parts)) return;
         last.copy(c);
-        for (const L of lods) {
-            for (let i = 0; i < L.list.length; i++) {
-                const b = L.list[i], dx = b.x - c.x, dz = b.z - c.z;
-                b.near = L.live[i] = dx * dx + dz * dz <= NEAR * NEAR;
-            }
-        }
-        bigDetails(c, performance.now()); updateCores();
+        selectNear(c);
+        for (const L of lods) for(let i=0;i<L.list.length;i++)L.live[i]=+L.list[i].near;
+        bigDetails(performance.now());
+        updateCores();
         camera.updateWorldMatrix(true, false);
         packVisible(true);
     }
