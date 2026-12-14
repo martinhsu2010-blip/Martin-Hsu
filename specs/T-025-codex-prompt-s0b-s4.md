@@ -1,0 +1,6 @@
+# Codex prompt — T-025 S0b-S4 (Blender kit). Start only after Martin's approval is recorded in DECISIONS.
+
+Repo martinhsu2010-blip/Martin-Hsu, latest main. Read `AGENTS.md`, `specs/T-025-spec-v1.2.md` (s9 overrides the rest), `specs/WORLD-PLAN-v1.0.md` s4, `js/city/index.js`, `tools/test/t023_city_check.py`, `tools/blender/S0-REPORT.md`. Branch `codex/T-025-kit`, ONE PR, stages S0b -> S1 -> S2 -> S3 -> S4 with the spec's stop rules. D-286 waives binary GLB assets under `assets/kit/` for this task only.
+Rules: `index.html` unchanged; follow the Allowed/Forbidden list in spec s7; judge budgets on GitHub CI (D-283); run `we03_c3_browser_check.py` and `we03_c4_browser_check.py` locally if the diff could affect them and record results.
+Order: (1) S0b: one category end to end + loader + swap on a few parcels; measure all s3 budgets incl. sea reflection and PHONE_LOW; if any hard budget is missed by > 25 %, **stop, push only the S0b report, open the PR as Draft, and say so**. (2) Only then S1-S4. PR description: CI numbers per profile, structural manifest summary, contact sheets (far, mid, close-range storefront and tower base, day and night), `?fps=1` instructions for Martin.
+Never invent numbers; list what you could not measure.
