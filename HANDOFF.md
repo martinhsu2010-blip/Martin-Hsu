@@ -165,3 +165,4 @@
 2026-12-13: T-023 (D-282) authorized for Codex on `codex/T-023-city-v2` (spec v1.4, prompt `specs/T-023-codex-prompt.md`); then Claude-review measures spec v1.4 §6 and runs §8 locally; Claude adds `js/city/*.js` to sw.js PRECACHE, bumps CACHE and wires CI at release.
 2026-12-13: T-022 contract is now spec v1.3 (D-275); Codex resumes on codex/T-022-site-a-v2 / Draft PR #365.
 2026-12-13: T-022 released (D-276), off by default. Next: Martin opens `?house=1&fps=1` on phone and tablet (s8: FPS drop <=10%). Draw calls are at the +18 cap: future Site A v2 work must save draw calls first. Four review nits wait for a follow-up task.
+2026-12-14: moving to cloud Claude Code. Start from `specs/CLOUD-HANDOFF-2026-12-14.md` (T-023 review state, the two-step plan, future directions).
