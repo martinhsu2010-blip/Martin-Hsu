@@ -6,7 +6,7 @@ You are the implementer of **T-024 City v3** (HIGH risk, LARGE; registered only 
 
 **Starting point:** the shipped T-023 module `js/city/index.js` and test `tools/test/t023_city_check.py`. Extend them; do not rebuild the hiding, LOD or hook logic unless a T-024 rule needs it.
 
-**Branch:** `codex/T-024-city-v3` from current `main`. **One PR**, one commit per stage S1–S5 S0–S4 (spec §12; S0 is a budget spike). Stop rule: if a stage fails a rule or budget, stop after the previous stage, Draft PR + report; never loosen a rule.
+**Branch:** `codex/T-024-city-v3` from current `main`. **One PR**, one commit per stage S0–S4 (spec §12; S0 is a budget spike). Stop rule: if a stage fails a rule or budget, stop after the previous stage, Draft PR + report; never loosen a rule.
 
 **Allowed / forbidden files:** spec §11. No `index.html` change at all; no road, collider, physics, traffic or save change; no standing street prop; no binary files; no `sw.js`, docs, or other workflow. Default-on is NOT part of this task (T-024B).
 
