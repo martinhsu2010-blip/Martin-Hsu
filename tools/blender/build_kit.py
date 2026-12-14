@@ -13,7 +13,7 @@ OUT = Path('assets/kit')
 cream = (.94, .81, .62)
 peach = (.85, .42, .29)
 teal = (.03, .26, .27)
-glass = (.045, .17, .23)
+glass = (.018, .073, .105)
 
 
 def piece(name, faces):
@@ -47,7 +47,10 @@ def bay(name, height, width, sill, head, wall):
     piece(name+'Wall', surround)
     piece(name+'Frame', [panel(x,x+.08,sill,head,-.12,teal) for x in (-w,-.04,w-.08)] +
           [panel(-w,w,y,y+.08,-.12,teal) for y in (sill,head-.08)])
-    piece(name+'Glass', [panel(-w+.08,w-.08,sill+.08,head-.08,-.145,glass)])
+    piece(name+'Glass', [panel(a,b,sill+.08,head-.08,-.13,glass)
+                         for a,b in [(-w+.08,-.04),(.04,w-.08)]])
+    if name.startswith('Bay'):
+        piece(name+'Sill', block(-w-.09,w+.09,sill-.09,sill,-.03,.12,cream))
 
 
 def block(x, right, y, top, z, front, color):
@@ -119,6 +122,9 @@ def build():
             y = offset[0] if offset else 0
             faces += block(x-w/2,x+w/2,y,y+h,-2,2,teal if y==0 else cream)
         piece('Crown'+str(i),faces)
+    # Deep transom and fluted entrance jambs.
+    piece('Portal',block(-.72,-.55,0,2.75,-.12,.08,cream)
+          +block(.55,.72,0,2.75,-.12,.08,cream)+block(-.55,.55,2.58,2.75,-.12,.08,cream))
     piece('Door', [panel(-.55,.55,.09,2.58,-.1,teal),panel(-.44,.44,.27,2.47,-.085,glass),
                    panel(.32,.37,.95,1.4,-.069,cream)])
     piece('Porch',block(-1.2,1.2,0,.09,-.15,.58,cream))

@@ -1128,7 +1128,7 @@ export async function installCity({
             const startKit = performance.now();
             try {
                 const { attach } = await import('../kit/index.js');
-                swap = await attach({ ...cityApi, ranges, DETAIL_LAYER, lite: PROFILE !== 'DESKTOP' || lite });
+                swap = await attach({ ...cityApi, ranges, roadNear, sites, DETAIL_LAYER, lite: PROFILE !== 'DESKTOP' || lite });
                 updateLod(true);
                 if (swap) kit.state = 'ready';
             } catch (error) { failKit(error); }
