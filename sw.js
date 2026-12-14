@@ -1,6 +1,6 @@
 // VICE HORIZON VI Service Worker：快取優先，第一次載入後可離線遊玩
 // 更新遊戲時，把 CACHE 的版本號改掉，玩家下次開啟就會下載新版本
-const CACHE = 'vh-2026-12-13-01';
+const CACHE = 'vh-2026-12-14-01';
 const PRECACHE = [
   "./",
   "./css/app.css",
@@ -14,6 +14,7 @@ const PRECACHE = [
   "./icons/icon-512.png",
   "./icons/icon-maskable-512.png",
   "./index.html",
+  "./js/city/index.js",
   "./js/site-a-v2.js",
   "./libs/cannon-es/cannon-es.js",
   "./libs/draco/draco_decoder.js",
