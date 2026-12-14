@@ -1,8 +1,11 @@
-# Codex prompt — T-025 S0 only (safe to start before approval: no repo asset changes)
+# Codex prompt — T-025 S0 only (Blender feasibility probe; no repo asset changes)
 
-Repo martinhsu2010-blip/Martin-Hsu. Read `AGENTS.md` and `specs/T-025-spec-v1.0-draft.md`. Do **S0 only**, on a branch `codex/T-025-s0-blender-probe`, one PR, no changes to `index.html`, `sw.js`, docs, or any binary asset in the repo.
-1. In your sandbox try, in order: `pip install bpy`; else download Blender portable from the official site; else report blocked. Record versions.
-2. Write `tools/blender/probe.py`: build a building bay (box wall with a recessed window, frame, sill, vertex colours), export `bpy.ops.export_scene.gltf` GLB to a temp dir (not committed).
-3. Install `@gltf-transform/cli` and `gltf-validator`; run optimize + validate; print sizes, triangle counts, and elapsed time.
-4. PR contains only `tools/blender/probe.py` and `tools/blender/S0-REPORT.md` (commands run, versions, results, what failed, whether S1 is feasible in your sandbox and how long a full kit build takes).
-Stop after S0. If anything is blocked, say so in the report; do not invent results.
+Repo martinhsu2010-blip/Martin-Hsu. Read `AGENTS.md` and `specs/T-025-spec-v1.0-draft.md`. Task T-025 is registered in `TASKS.md` (status: S0 probe authorized only). **Exceptions recorded by Martin's decision (D-287):** (1) this probe PR may be open while PR #374 (T-024) is open, because it changes no game file; (2) this prompt overrides draft s5 "one PR": S0 is its own PR; (3) `tools/blender/S0-REPORT.md` is an allowed output.
+Branch `codex/T-025-s0-blender-probe`, one PR. Allowed files: `tools/blender/probe.py`, `tools/blender/S0-REPORT.md` only. No `index.html`, `sw.js`, docs, `specs/`, `.github/`, binary assets, `node_modules`, `package*.json`, downloaded Blender, or temp GLB committed.
+1. First check network, `blender`, `python3`, `node` versions. If the sandbox is offline, write the report as `BLOCKED (offline sandbox)` and stop. Else try `pip install --only-binary=:all: bpy`; else the official portable Blender; else BLOCKED. Record versions.
+2. `tools/blender/probe.py`: `bpy.ops.wm.read_factory_settings(use_empty=True)`, build one building bay (wall box with recessed window, frame, sill, vertex colours), export GLB with `bpy.ops.export_scene.gltf` to a temp dir. Verify `COLOR_0` is present in the GLB and report triangle count (no default cube/camera/light).
+3. `npm i` (temp dir) `@gltf-transform/cli`. Run `gltf-transform optimize` with `--compress draco` and again with `--compress false`. **Do not use meshopt**: the repo vendors only `libs/draco` and `DRACOLoader` (`index.html` ~7600); there is no meshopt decoder. Check `extensionsRequired` of every output contains only extensions the repo loaders support.
+4. Validate with the npm `gltf-validator` package through Node (`validateBytes()`; it is a library, not a CLI) or the official Khronos validator binary; state which.
+5. If possible load the optimized GLB with the repo's three `GLTFLoader` + `DRACOLoader` in headless Chromium (as `tools/test/` does) and report success.
+6. `S0-REPORT.md`: commands, versions, sizes, triangles, validator output, load result, failures, and the estimated full-kit build time split into start-up cost and per-piece cost (about 40 pieces), plus a verdict: S1 feasible in Codex's sandbox yes/no.
+Stop after S0. Report blocked items honestly; never invent results.
