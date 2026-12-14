@@ -895,3 +895,5 @@ Owner: Claude-review. Implementer: Codex. Prompt `specs/T-026-codex-prompt.md`, 
 T-025 spec v1.1 written (`specs/T-025-spec-v1.1.md`, folds Antigravity G0 REVISE); awaits G0 re-check and Martin's approval. S0 done (PR #377).
 T-025 spec v1.2 (`specs/T-025-spec-v1.2.md`, Antigravity G0 APPROVE WITH CONDITIONS folded; no further G0 round); awaits Martin's approval. Codex prompt: `specs/T-025-codex-prompt-s0b-s4.md`.
 T-025 status: AUTHORIZED (D-289), Codex S0b-S4 not started.
+
+Art direction v0.1 accepted (D-290). Queue: road/ground + camera spec (Claude, after weekly limit resets), visual benchmark pack (Codex, no spec needed beyond its prompt), then light/grade, wet/night, vehicles, props.
