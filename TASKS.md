@@ -891,3 +891,5 @@ Owner: Claude-review. Design: Claude. Implementer: Codex. Spec: `specs/T-025-spe
 
 ### T-026 World atlas, read-only tooling (LOW) (Registered 2026-12-14, D-287)
 Owner: Claude-review. Implementer: Codex. Prompt `specs/T-026-codex-prompt.md`, branch `codex/T-026-world-atlas`, outputs only under `tools/world_atlas/`. Feeds T-027 world layout spec.
+
+T-025 spec v1.1 written (`specs/T-025-spec-v1.1.md`, folds Antigravity G0 REVISE); awaits G0 re-check and Martin's approval. S0 done (PR #377).
