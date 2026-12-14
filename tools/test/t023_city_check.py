@@ -558,6 +558,9 @@ def prepare(p):
 
 
 def poly(p, preset):
+    # applyCustomModel resizes chassis colliders asynchronously. Compare all
+    # bodies only after the same vehicle loads on the base and trial pages.
+    p.wait_for_function("__VH.WORLD.vehicles.every(v=>!v.modelKey||v.customApplied)", polling=50)
     p.evaluate('async()=>{startPH();await ph}')
     assert p.evaluate('!!window.__phDone') == (preset != 'PHONE_LOW')
 
