@@ -26,6 +26,15 @@ export async function installCity({
     { const cap = renderer.capabilities; if (!cap.isWebGL2 || cap.precision !== 'highp') throw Object.assign(new Error('T-023 needs WebGL2 with highp'), { t023Refused: true }); }
     const q = new URLSearchParams(location.search).get('citylite');
     const lite = q === '1' || (q !== '0' && PROFILE !== 'DESKTOP');
+    const ranges = new URLSearchParams(location.search).get('kit') === '1' ? new Map() : null;
+    const kit = { state: ranges ? 'loading' : 'refused', counts: {} };
+    let swap;
+    function failKit(error) {
+        swap?.dispose();
+        swap = null;
+        kit.state = 'failed';
+        console.warn('[T-025] restored city', error);
+    }
     const house = new URLSearchParams(location.search).get('house') === '1';
     const start = performance.now();
     while (house && siteA?.v2State === 'loading') {
@@ -176,6 +185,7 @@ export async function installCity({
         const corners = [[0, 1], [0, 0], [1, 1], [0, 0], [1, 0], [1, 1]];
         let i = 0;
         for (const { b, quads, G = 0, sy = 1, tint } of records) {
+            if (ranges) ranges.set(b, { position, start: i * 3, length: quads.length * 18 });
             const c = Math.cos(b.ry), sn = Math.sin(b.ry);
             const swap = Math.abs(sn) > 0.5;
             const sx = b.infill ? (swap ? b.d : b.w) / 10 : 1;
@@ -779,7 +789,7 @@ export async function installCity({
         for (const B of bigNear) B.distance = Math.hypot(B.b.x - c.x, B.b.z - c.z) - B.r;
         bigNear.sort(byDistance);
         for (const B of bigNear) {
-            const on = B.distance < NEAR_BIG && rank++ < LIVE_MAX; // only the nearest LIVE_MAX large buildings show details
+            const on = B.distance < NEAR_BIG && rank++ < LIVE_MAX && !B.b.kitNear; // only the nearest LIVE_MAX large buildings show details
             B.live = on;
             if (on && !B.parts && budget > 0) {
                 budget--;
@@ -835,10 +845,13 @@ export async function installCity({
         const c = camera.position;
         if (!force && c.distanceToSquared(last) < 64 && !bigNear.some(B => !B.parts && Math.hypot(B.b.x - c.x, B.b.z - c.z) - B.r < NEAR_BIG)) return;
         last.copy(c);
+        if (swap) {
+            try { swap.update(c); } catch (error) { failKit(error); }
+        }
         for (const L of lods) {
             for (let i = 0; i < L.list.length; i++) {
                 const b = L.list[i], dx = b.x - c.x, dz = b.z - c.z;
-                L.live[i] = dx * dx + dz * dz <= NEAR * NEAR;
+                L.live[i] = !b.kitNear && dx * dx + dz * dz <= NEAR * NEAR;
             }
         }
         bigDetails(c, performance.now());
@@ -1066,6 +1079,7 @@ export async function installCity({
     const previous = scene.onBeforeRender;
     const layers = sunLight.shadow.camera.layers, originalMask = layers.mask;
     function rollback(error) {
+        if (swap) failKit(error);
         scene.onBeforeRender = previous;
         layers.mask = originalMask;
         show(false);
@@ -1086,6 +1100,7 @@ export async function installCity({
         try {
             const t = performance.now(), night = STATE.night || 0;
             facadeU.uNight.value = night;
+            if (swap) swap.light.emissiveIntensity = 0.12 + night * 1.1;
             wallMat.emissiveIntensity = boxMat.emissiveIntensity = 0.12 + night * 1.1;
             if (t - lodT >= 250) { lodT = t; updateLod(); }
             packVisible(false);
@@ -1105,10 +1120,21 @@ export async function installCity({
         if (shadow) layers.enable(PROXY_LAYER);
         scene.add(group, remnants);
         scene.onBeforeRender = beforeRender;
-        return {
-            parcels, group, lite, updateLod, show, hideOld,
+        const cityApi = {
+            parcels, group, lite, updateLod, show, hideOld, kit,
             stats: () => ({ ...meshes, ...detailStats, hidden: state.size, remnants: remnants.children.length })
         };
+        if (ranges) {
+            const startKit = performance.now();
+            try {
+                const { attach } = await import('../kit/index.js');
+                swap = await attach({ ...cityApi, ranges, DETAIL_LAYER, lite: PROFILE !== 'DESKTOP' || lite });
+                updateLod(true);
+                if (swap) kit.state = 'ready';
+            } catch (error) { failKit(error); }
+            kit.installMs = performance.now() - startKit;
+        }
+        return cityApi;
     } catch (error) {
         rollback(error);
         throw error;

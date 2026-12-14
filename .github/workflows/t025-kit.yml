@@ -1,0 +1,47 @@
+name: T-025 kit
+on:
+  pull_request:
+    paths:
+      - 'js/city/**'
+      - 'js/kit/**'
+      - 'assets/kit/**'
+      - 'tools/blender/**'
+      - 'tools/test/t025_kit_check.py'
+      - '.github/workflows/t025-kit.yml'
+permissions:
+  contents: read
+jobs:
+  spike:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        preset: [DESKTOP_HIGH, TABLET_MED, PHONE_LOW]
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - run: |
+          python3 -m pip install playwright==1.55.0
+          command -v chromium || sudo ln -s "$(command -v google-chrome)" /usr/local/bin/chromium
+          npm install --prefix "$RUNNER_TEMP" gltf-validator@2.0.0-dev.3.10
+      - name: Check Draco envelope
+        run: |
+          NODE_PATH="$RUNNER_TEMP/node_modules" node <<'JS'
+          const data = require('fs').readFileSync('assets/kit/kit-near.glb');
+          const doc = JSON.parse(data.subarray(20,20+data.readUInt32LE(12)));
+          require('assert').deepStrictEqual(doc.extensionsRequired,['KHR_draco_mesh_compression']);
+          require('gltf-validator').validateBytes(data).then(({issues})=>{
+            console.log(issues);
+            if (issues.numErrors || issues.numWarnings || issues.messages.some(
+              m=>!['UNSUPPORTED_EXTENSION','UNUSED_OBJECT'].includes(m.code))) process.exit(1);
+          });
+          JS
+      - name: S0b paired measurements
+        run: python3 -u tools/test/t025_kit_check.py --preset ${{ matrix.preset }} --base ${{ github.event.pull_request.base.sha }} --artifacts "$RUNNER_TEMP/t025"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: t025-${{ matrix.preset }}
+          path: ${{ runner.temp }}/t025
+          if-no-files-found: ignore
