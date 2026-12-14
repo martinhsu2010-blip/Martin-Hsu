@@ -1,0 +1,1154 @@
+{
+  "DESKTOP_HIGH": {
+    "poses": {
+      "A1": {
+        "p": [
+          -210.8,
+          1.7,
+          -248
+        ],
+        "l": [
+          -188.8,
+          45,
+          -268.1
+        ],
+        "parcel": [
+          -188.8,
+          -268.08
+        ]
+      },
+      "A2": {
+        "p": [
+          228.5,
+          1.7,
+          -638
+        ],
+        "l": [
+          165,
+          18.2,
+          -660
+        ],
+        "parcel": [
+          165,
+          -660
+        ]
+      },
+      "A3": {
+        "p": [
+          -488,
+          1.7,
+          -350.5
+        ],
+        "l": [
+          -510,
+          45,
+          -321
+        ],
+        "parcel": [
+          -510,
+          -321
+        ]
+      },
+      "A4": {
+        "p": [
+          -109.5,
+          1.7,
+          562
+        ],
+        "l": [
+          -60,
+          45,
+          540
+        ],
+        "parcel": [
+          -60,
+          540
+        ]
+      },
+      "A5": {
+        "p": [
+          -517,
+          1.7,
+          -710
+        ],
+        "l": [
+          -539,
+          16.5,
+          -681
+        ],
+        "parcel": [
+          -539,
+          -681
+        ]
+      },
+      "B1": {
+        "p": [
+          -432,
+          1.7,
+          -450
+        ],
+        "l": [
+          -460,
+          7,
+          -440
+        ],
+        "parcel": [
+          -460,
+          -440
+        ]
+      },
+      "B2": {
+        "p": [
+          -568,
+          1.7,
+          -356
+        ],
+        "l": [
+          -578,
+          6.8,
+          -342
+        ],
+        "parcel": [
+          -578,
+          -342
+        ]
+      },
+      "B3": {
+        "p": [
+          -466,
+          1.7,
+          -251
+        ],
+        "l": [
+          -476,
+          7,
+          -314
+        ],
+        "parcel": [
+          -476,
+          -314
+        ]
+      },
+      "B4": {
+        "p": [
+          -590,
+          1.7,
+          -324
+        ],
+        "l": [
+          -576,
+          7,
+          -314
+        ],
+        "parcel": [
+          -576,
+          -314
+        ]
+      },
+      "B5": {
+        "p": [
+          -595,
+          1.7,
+          -562
+        ],
+        "l": [
+          -581,
+          6,
+          -552
+        ],
+        "parcel": [
+          -581,
+          -552
+        ]
+      },
+      "aerial": {
+        "p": [
+          260,
+          180,
+          -40
+        ],
+        "l": [
+          -120,
+          0,
+          -120
+        ]
+      },
+      "WE02_B1": {
+        "p": [
+          240.0,
+          90,
+          830
+        ],
+        "l": [
+          240.0,
+          0,
+          1080.0
+        ]
+      },
+      "WE02_B2": {
+        "p": [
+          -700.0,
+          90,
+          720
+        ],
+        "l": [
+          -700.0,
+          0,
+          945.0
+        ]
+      },
+      "WE02_B3": {
+        "p": [
+          -490.0,
+          90,
+          -910
+        ],
+        "l": [
+          -490.0,
+          0,
+          -710.0
+        ]
+      }
+    },
+    "base": {
+      "A1": {
+        "calls": 402,
+        "triangles": 5225001,
+        "geometries": 108,
+        "textures": 71
+      },
+      "A2": {
+        "calls": 913,
+        "triangles": 4834805,
+        "geometries": 182,
+        "textures": 76
+      },
+      "A3": {
+        "calls": 380,
+        "triangles": 4939625,
+        "geometries": 190,
+        "textures": 77
+      },
+      "A4": {
+        "calls": 424,
+        "triangles": 4687173,
+        "geometries": 222,
+        "textures": 82
+      },
+      "A5": {
+        "calls": 559,
+        "triangles": 4380193,
+        "geometries": 237,
+        "textures": 83
+      },
+      "B1": {
+        "calls": 672,
+        "triangles": 4921841,
+        "geometries": 237,
+        "textures": 83
+      },
+      "B2": {
+        "calls": 457,
+        "triangles": 4710813,
+        "geometries": 237,
+        "textures": 83
+      },
+      "B3": {
+        "calls": 628,
+        "triangles": 5107277,
+        "geometries": 237,
+        "textures": 83
+      },
+      "B4": {
+        "calls": 2281,
+        "triangles": 8938242,
+        "geometries": 478,
+        "textures": 160
+      },
+      "B5": {
+        "calls": 2375,
+        "triangles": 8927462,
+        "geometries": 482,
+        "textures": 160
+      },
+      "aerial": {
+        "calls": 2209,
+        "triangles": 8607202,
+        "geometries": 484,
+        "textures": 160
+      },
+      "WE02_B1": {
+        "calls": 111,
+        "triangles": 1500515,
+        "geometries": 484,
+        "textures": 160
+      },
+      "WE02_B2": {
+        "calls": 91,
+        "triangles": 1759285,
+        "geometries": 484,
+        "textures": 160
+      },
+      "WE02_B3": {
+        "calls": 2679,
+        "triangles": 8827022,
+        "geometries": 484,
+        "textures": 160
+      }
+    },
+    "?city=1&house=1": {
+      "A1": {
+        "calls": 344,
+        "triangles": 4530013,
+        "geometries": 102,
+        "textures": 74
+      },
+      "A2": {
+        "calls": 913,
+        "triangles": 4491989,
+        "geometries": 191,
+        "textures": 80
+      },
+      "A3": {
+        "calls": 350,
+        "triangles": 4707557,
+        "geometries": 203,
+        "textures": 81
+      },
+      "A4": {
+        "calls": 402,
+        "triangles": 4343149,
+        "geometries": 231,
+        "textures": 86
+      },
+      "A5": {
+        "calls": 569,
+        "triangles": 4361333,
+        "geometries": 262,
+        "textures": 87
+      },
+      "B1": {
+        "calls": 674,
+        "triangles": 4822685,
+        "geometries": 263,
+        "textures": 87
+      },
+      "B2": {
+        "calls": 437,
+        "triangles": 4406981,
+        "geometries": 261,
+        "textures": 87
+      },
+      "B3": {
+        "calls": 652,
+        "triangles": 5068213,
+        "geometries": 265,
+        "textures": 87
+      },
+      "B4": {
+        "calls": 2217,
+        "triangles": 7124022,
+        "geometries": 502,
+        "textures": 164
+      },
+      "B5": {
+        "calls": 2313,
+        "triangles": 6921798,
+        "geometries": 508,
+        "textures": 164
+      },
+      "aerial": {
+        "calls": 2173,
+        "triangles": 7028970,
+        "geometries": 518,
+        "textures": 164
+      },
+      "WE02_B1": {
+        "calls": 101,
+        "triangles": 1447347,
+        "geometries": 514,
+        "textures": 164
+      },
+      "WE02_B2": {
+        "calls": 89,
+        "triangles": 1684805,
+        "geometries": 514,
+        "textures": 164
+      },
+      "WE02_B3": {
+        "calls": 2615,
+        "triangles": 7135314,
+        "geometries": 519,
+        "textures": 164
+      }
+    }
+  },
+  "TABLET_MED": {
+    "poses": {
+      "A1": {
+        "p": [
+          -202,
+          1.7,
+          -110
+        ],
+        "l": [
+          -180,
+          45,
+          -60
+        ],
+        "parcel": [
+          -180,
+          -60
+        ]
+      },
+      "A2": {
+        "p": [
+          228.5,
+          1.7,
+          -638
+        ],
+        "l": [
+          165,
+          18.2,
+          -660
+        ],
+        "parcel": [
+          165,
+          -660
+        ]
+      },
+      "A3": {
+        "p": [
+          -488,
+          1.7,
+          -349.5
+        ],
+        "l": [
+          -510,
+          45,
+          -300
+        ],
+        "parcel": [
+          -510,
+          -300
+        ]
+      },
+      "A4": {
+        "p": [
+          -109.5,
+          1.7,
+          518
+        ],
+        "l": [
+          -60,
+          45,
+          540
+        ],
+        "parcel": [
+          -60,
+          540
+        ]
+      },
+      "A5": {
+        "p": [
+          -554,
+          1.7,
+          -709
+        ],
+        "l": [
+          -532,
+          16.5,
+          -660
+        ],
+        "parcel": [
+          -532,
+          -660
+        ]
+      },
+      "B1": {
+        "p": [
+          -589,
+          1.7,
+          -444
+        ],
+        "l": [
+          -572,
+          6,
+          -434
+        ],
+        "parcel": [
+          -572,
+          -434
+        ]
+      },
+      "B2": {
+        "p": [
+          -568,
+          1.7,
+          -356
+        ],
+        "l": [
+          -578,
+          7,
+          -342
+        ],
+        "parcel": [
+          -578,
+          -342
+        ]
+      },
+      "B3": {
+        "p": [
+          -524,
+          1.7,
+          -251
+        ],
+        "l": [
+          -514,
+          7,
+          -268
+        ],
+        "parcel": [
+          -514,
+          -268
+        ]
+      },
+      "B4": {
+        "p": [
+          -574,
+          1.7,
+          -251
+        ],
+        "l": [
+          -564,
+          7,
+          -268
+        ],
+        "parcel": [
+          -564,
+          -268
+        ]
+      },
+      "B5": {
+        "p": [
+          -589,
+          1.7,
+          -702
+        ],
+        "l": [
+          -572,
+          6,
+          -692
+        ],
+        "parcel": [
+          -572,
+          -692
+        ]
+      },
+      "aerial": {
+        "p": [
+          260,
+          180,
+          -40
+        ],
+        "l": [
+          -120,
+          0,
+          -120
+        ]
+      },
+      "WE02_B1": {
+        "p": [
+          240.0,
+          90,
+          830
+        ],
+        "l": [
+          240.0,
+          0,
+          1080.0
+        ]
+      },
+      "WE02_B2": {
+        "p": [
+          -700.0,
+          90,
+          720
+        ],
+        "l": [
+          -700.0,
+          0,
+          945.0
+        ]
+      },
+      "WE02_B3": {
+        "p": [
+          -490.0,
+          90,
+          -910
+        ],
+        "l": [
+          -490.0,
+          0,
+          -710.0
+        ]
+      }
+    },
+    "base": {
+      "A1": {
+        "calls": 227,
+        "triangles": 1794303,
+        "geometries": 118,
+        "textures": 69
+      },
+      "A2": {
+        "calls": 363,
+        "triangles": 1628789,
+        "geometries": 185,
+        "textures": 74
+      },
+      "A3": {
+        "calls": 182,
+        "triangles": 1851083,
+        "geometries": 196,
+        "textures": 75
+      },
+      "A4": {
+        "calls": 140,
+        "triangles": 1456707,
+        "geometries": 204,
+        "textures": 76
+      },
+      "A5": {
+        "calls": 1053,
+        "triangles": 2846538,
+        "geometries": 434,
+        "textures": 148
+      },
+      "B1": {
+        "calls": 939,
+        "triangles": 2882886,
+        "geometries": 434,
+        "textures": 148
+      },
+      "B2": {
+        "calls": 186,
+        "triangles": 1638427,
+        "geometries": 438,
+        "textures": 149
+      },
+      "B3": {
+        "calls": 347,
+        "triangles": 1884087,
+        "geometries": 438,
+        "textures": 149
+      },
+      "B4": {
+        "calls": 366,
+        "triangles": 1901685,
+        "geometries": 438,
+        "textures": 149
+      },
+      "B5": {
+        "calls": 955,
+        "triangles": 2773568,
+        "geometries": 438,
+        "textures": 149
+      },
+      "aerial": {
+        "calls": 890,
+        "triangles": 2875090,
+        "geometries": 438,
+        "textures": 149
+      },
+      "WE02_B1": {
+        "calls": 55,
+        "triangles": 441900,
+        "geometries": 438,
+        "textures": 149
+      },
+      "WE02_B2": {
+        "calls": 40,
+        "triangles": 359157,
+        "geometries": 438,
+        "textures": 149
+      },
+      "WE02_B3": {
+        "calls": 1033,
+        "triangles": 2780978,
+        "geometries": 438,
+        "textures": 149
+      }
+    },
+    "?city=1&house=1": {
+      "A1": {
+        "calls": 208,
+        "triangles": 1630411,
+        "geometries": 116,
+        "textures": 71
+      },
+      "A2": {
+        "calls": 350,
+        "triangles": 1566867,
+        "geometries": 186,
+        "textures": 77
+      },
+      "A3": {
+        "calls": 176,
+        "triangles": 1770837,
+        "geometries": 210,
+        "textures": 78
+      },
+      "A4": {
+        "calls": 136,
+        "triangles": 1357395,
+        "geometries": 216,
+        "textures": 79
+      },
+      "A5": {
+        "calls": 1017,
+        "triangles": 2507392,
+        "geometries": 450,
+        "textures": 152
+      },
+      "B1": {
+        "calls": 908,
+        "triangles": 2532752,
+        "geometries": 454,
+        "textures": 152
+      },
+      "B2": {
+        "calls": 178,
+        "triangles": 1542011,
+        "geometries": 459,
+        "textures": 153
+      },
+      "B3": {
+        "calls": 343,
+        "triangles": 1791019,
+        "geometries": 460,
+        "textures": 153
+      },
+      "B4": {
+        "calls": 364,
+        "triangles": 1809331,
+        "geometries": 460,
+        "textures": 153
+      },
+      "B5": {
+        "calls": 916,
+        "triangles": 2424944,
+        "geometries": 460,
+        "textures": 153
+      },
+      "aerial": {
+        "calls": 853,
+        "triangles": 2698900,
+        "geometries": 462,
+        "textures": 153
+      },
+      "WE02_B1": {
+        "calls": 50,
+        "triangles": 431084,
+        "geometries": 461,
+        "textures": 153
+      },
+      "WE02_B2": {
+        "calls": 39,
+        "triangles": 315813,
+        "geometries": 461,
+        "textures": 153
+      },
+      "WE02_B3": {
+        "calls": 987,
+        "triangles": 2530572,
+        "geometries": 461,
+        "textures": 153
+      }
+    }
+  },
+  "PHONE_LOW": {
+    "poses": {
+      "A1": {
+        "p": [
+          -202,
+          1.7,
+          -110
+        ],
+        "l": [
+          -180,
+          45,
+          -60
+        ],
+        "parcel": [
+          -180,
+          -60
+        ]
+      },
+      "A2": {
+        "p": [
+          121.5,
+          1.7,
+          -682
+        ],
+        "l": [
+          165,
+          18.2,
+          -660
+        ],
+        "parcel": [
+          165,
+          -660
+        ]
+      },
+      "A3": {
+        "p": [
+          -488,
+          1.7,
+          -349.5
+        ],
+        "l": [
+          -510,
+          45,
+          -300
+        ],
+        "parcel": [
+          -510,
+          -300
+        ]
+      },
+      "A4": {
+        "p": [
+          -109.5,
+          1.7,
+          518
+        ],
+        "l": [
+          -60,
+          45,
+          540
+        ],
+        "parcel": [
+          -60,
+          540
+        ]
+      },
+      "A5": {
+        "p": [
+          -554,
+          1.7,
+          -709
+        ],
+        "l": [
+          -532,
+          16.5,
+          -660
+        ],
+        "parcel": [
+          -532,
+          -660
+        ]
+      },
+      "B1": {
+        "p": [
+          -589,
+          1.7,
+          -444
+        ],
+        "l": [
+          -572,
+          6,
+          -434
+        ],
+        "parcel": [
+          -572,
+          -434
+        ]
+      },
+      "B2": {
+        "p": [
+          -568,
+          1.7,
+          -356
+        ],
+        "l": [
+          -578,
+          7,
+          -342
+        ],
+        "parcel": [
+          -578,
+          -342
+        ]
+      },
+      "B3": {
+        "p": [
+          -524,
+          1.7,
+          -251
+        ],
+        "l": [
+          -514,
+          7,
+          -268
+        ],
+        "parcel": [
+          -514,
+          -268
+        ]
+      },
+      "B4": {
+        "p": [
+          -574,
+          1.7,
+          -251
+        ],
+        "l": [
+          -564,
+          7,
+          -268
+        ],
+        "parcel": [
+          -564,
+          -268
+        ]
+      },
+      "B5": {
+        "p": [
+          -589,
+          1.7,
+          -702
+        ],
+        "l": [
+          -572,
+          6,
+          -692
+        ],
+        "parcel": [
+          -572,
+          -692
+        ]
+      },
+      "aerial": {
+        "p": [
+          260,
+          180,
+          -40
+        ],
+        "l": [
+          -120,
+          0,
+          -120
+        ]
+      },
+      "WE02_B1": {
+        "p": [
+          240.0,
+          90,
+          830
+        ],
+        "l": [
+          240.0,
+          0,
+          1080.0
+        ]
+      },
+      "WE02_B2": {
+        "p": [
+          -700.0,
+          90,
+          720
+        ],
+        "l": [
+          -700.0,
+          0,
+          945.0
+        ]
+      },
+      "WE02_B3": {
+        "p": [
+          -490.0,
+          90,
+          -910
+        ],
+        "l": [
+          -490.0,
+          0,
+          -710.0
+        ]
+      }
+    },
+    "base": {
+      "A1": {
+        "calls": 183,
+        "triangles": 646508,
+        "geometries": 93,
+        "textures": 35
+      },
+      "A2": {
+        "calls": 93,
+        "triangles": 435248,
+        "geometries": 96,
+        "textures": 35
+      },
+      "A3": {
+        "calls": 158,
+        "triangles": 783184,
+        "geometries": 118,
+        "textures": 36
+      },
+      "A4": {
+        "calls": 103,
+        "triangles": 479328,
+        "geometries": 122,
+        "textures": 37
+      },
+      "A5": {
+        "calls": 823,
+        "triangles": 1380853,
+        "geometries": 333,
+        "textures": 99
+      },
+      "B1": {
+        "calls": 725,
+        "triangles": 1365633,
+        "geometries": 333,
+        "textures": 99
+      },
+      "B2": {
+        "calls": 151,
+        "triangles": 651300,
+        "geometries": 338,
+        "textures": 100
+      },
+      "B3": {
+        "calls": 241,
+        "triangles": 702256,
+        "geometries": 359,
+        "textures": 104
+      },
+      "B4": {
+        "calls": 269,
+        "triangles": 757974,
+        "geometries": 360,
+        "textures": 104
+      },
+      "B5": {
+        "calls": 749,
+        "triangles": 1305159,
+        "geometries": 360,
+        "textures": 104
+      },
+      "aerial": {
+        "calls": 702,
+        "triangles": 1420229,
+        "geometries": 364,
+        "textures": 104
+      },
+      "WE02_B1": {
+        "calls": 37,
+        "triangles": 61840,
+        "geometries": 364,
+        "textures": 104
+      },
+      "WE02_B2": {
+        "calls": 23,
+        "triangles": 302720,
+        "geometries": 364,
+        "textures": 104
+      },
+      "WE02_B3": {
+        "calls": 802,
+        "triangles": 1332347,
+        "geometries": 364,
+        "textures": 104
+      }
+    },
+    "?city=1&house=1": {
+      "A1": {
+        "calls": 169,
+        "triangles": 565618,
+        "geometries": 96,
+        "textures": 37
+      },
+      "A2": {
+        "calls": 79,
+        "triangles": 356636,
+        "geometries": 99,
+        "textures": 37
+      },
+      "A3": {
+        "calls": 152,
+        "triangles": 705980,
+        "geometries": 133,
+        "textures": 38
+      },
+      "A4": {
+        "calls": 101,
+        "triangles": 405648,
+        "geometries": 140,
+        "textures": 39
+      },
+      "A5": {
+        "calls": 795,
+        "triangles": 1304139,
+        "geometries": 360,
+        "textures": 101
+      },
+      "B1": {
+        "calls": 703,
+        "triangles": 1286133,
+        "geometries": 364,
+        "textures": 101
+      },
+      "B2": {
+        "calls": 143,
+        "triangles": 557956,
+        "geometries": 370,
+        "textures": 102
+      },
+      "B3": {
+        "calls": 241,
+        "triangles": 712902,
+        "geometries": 395,
+        "textures": 107
+      },
+      "B4": {
+        "calls": 271,
+        "triangles": 769334,
+        "geometries": 396,
+        "textures": 107
+      },
+      "B5": {
+        "calls": 719,
+        "triangles": 1227129,
+        "geometries": 396,
+        "textures": 107
+      },
+      "aerial": {
+        "calls": 667,
+        "triangles": 1416533,
+        "geometries": 402,
+        "textures": 107
+      },
+      "WE02_B1": {
+        "calls": 32,
+        "triangles": 51024,
+        "geometries": 401,
+        "textures": 107
+      },
+      "WE02_B2": {
+        "calls": 21,
+        "triangles": 236396,
+        "geometries": 401,
+        "textures": 107
+      },
+      "WE02_B3": {
+        "calls": 763,
+        "triangles": 1327353,
+        "geometries": 401,
+        "textures": 107
+      }
+    }
+  }
+}
