@@ -583,11 +583,9 @@ def baseline(browser, preset, html, poses=None, fixture=False, **opts):
         inv = p.evaluate('test.invariants()')
         rays = p.evaluate('test.rays()')
         print('old triangles and instances', p.evaluate('test.leftovers(false)'))
-        visibility = p.evaluate('''()=>{
-            const out=[];
-            __VH.scene.traverse(o=>{if(o.isMesh&&initialVisibility.has(o))out.push([o.id,o.visible,o.layers.mask])});
-            return out;
-        }''')
+        # Compare the same startup instant on both pages. Later asynchronous
+        # model swaps can remove initial meshes even with animation paused.
+        visibility = p.evaluate('Array.from(initialVisibility, ([o,[vis,mask]])=>[o.id,vis,mask])')
         frames = {k: capture(p, pose, k) for k, pose in poses.items()}
         stability(p)
         return poses, frames, inv, rays, visibility
@@ -834,7 +832,10 @@ def suite(browser, preset, out):
     assert base_inv == inv, ('§8.3', base_inv, inv)
     compare_rays(base_rays, rays)
     off = baseline(browser, preset, HTML, poses)
-    assert off[1:] == (frames, base_inv, base_rays, visual), ('§8.1', frames, off[1])
+    assert off[1] == frames, ('§8.1 frames', frames, off[1])
+    assert off[2] == base_inv, ('§8.1 invariants', base_inv, off[2])
+    assert off[3] == base_rays, '§8.1 rays'
+    assert off[4] == visual, '§8.1 initial visibility'
     print('§8.1 gate off', frames)
     with load(browser, preset, '?city=1') as p:
         prepare(p)
