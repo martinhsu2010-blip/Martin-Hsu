@@ -1,0 +1,53 @@
+# VICE HORIZON VI — World plan v1.0 (city layout, new districts, mountain): master plan, not a task spec
+
+Date 2026-12-14. Designer: Claude. Status: **plan for Martin's decision**; nothing here is registered or authorized. Every task below still gets its own spec (HIGH risk: G0 review by Codex or Antigravity, then Martin's approval).
+Sources: Martin's world file (2026-12-14, historical summary of Gateway/Foothill, WE-02, WE-04), `specs/we02/*`, `specs/T-023-spec-v1.4.md`, `index.html` `ROAD_NET`, Martin's phone screenshots of T-024 (#374).
+
+## 1. What Martin asked (2026-12-14)
+A clearer city layout redone from today's city; the future districts and the mountain designed in the same plan; rebuild buildings with a better method (Blender kit); big work packages for Codex so Claude's review load stays small (Martin's Claude quota resets Wednesday morning, 15 % left).
+
+## 2. Facts that bound the design
+- **Frozen / gated**: WE-03 frozen sections and tests (D-105); WE-04 B2/B3 BLOCKED, C2/C3 BLOCKED, formal world migration candidate set empty (D-140, D-150); WE-02 districts are planning only, no construction authority; Site A protection X[-561,-441] Z[-831,-753]. The proven way to change the world without touching these is the **post-install module** pattern of T-022/T-023 (added after the base build, behind a flag, originals hidden, never edited, colliders and saves unchanged). New *drivable* areas need ground and traffic support that a visual module cannot give; whether the base ground already supports roads in B1/B2/B3 must be measured first (T-026), not assumed.
+- Existing skeleton: avenues x ∈ {−600, −420, −240, −120, 0, 110} (half 12), cross streets every 120 m from z −880 to 880 (half 11), roundabout (−240, 0), elevated ring (x −600…110, z −600…240, deck 10 m, half 9 = narrow), 4 ramps, hill (cx −620, cz 560, 280×240, 115 m), suburbs ≈ (−1060, −238), Site A ≈ (−500, −790). District rule today: OLD (z ≤ −420, x ≤ 55), HOTEL (x = 165), CBD (x −180…55, |z| ≤ 300), MID (rest).
+- WE-02 (accepted planning, D-064): B1 Oceanfront Heights X[−10, 490] Z[830, 1330]; B2 Vista Hills X[−1000, −400] Z[720, 1170] (R05 proxy, H02 road, slope constraints); B3 Palmwood Quarter X[−740, −240] Z[−910, −510] (next to Old Town, Site A inside its protected pocket); roads X01 (→ AVE_−240), H02 (→ AVE_−240), ST_0305; 40 buildings phase 1, 57–60 phase 2. Gateway/Foothill (Nov 2026 idea): positions never recovered; treat as an **idea to re-measure**, not data.
+
+## 3. Principles for a clearer world
+1. **Read at a glance**: one identity per district (§4), one road hierarchy (§5), landmarks at district edges, one sea / one mountain / one city silhouette.
+2. **Additive**: new content as modules with flags (`?city=`, later `?world=`), originals untouched until a task explicitly authorizes migration.
+3. **Measured, not guessed**: layout decisions use the atlas of T-026 (roads, parcels, slopes, free land), not hand estimates.
+4. **Phone first**: every module has a draw-call / triangle / texture / install budget at spec time and a measure-first stage (S0) with a stop rule.
+5. **Big packages for Codex, small reviews for Claude**: each package ends with CI numbers plus a contact sheet; Martin judges looks on the phone.
+
+## 4. District identity (proposal, to be fixed in the layout spec)
+| Zone | Where | Identity |
+|---|---|---|
+| Downtown CBD | x −180…55, |z| ≤ 300 | glass and steel, plazas, crown lighting |
+| Ocean Drive (HOTEL) | x ≈ 165 strip | Art Deco pastel, neon, palms, beach promenade |
+| Old Town | z ≤ −420, x ≤ 55 | brick and stone shophouses, arcades |
+| Midtown | rest of the city grid | mixed walk-ups, garages, diners |
+| Palmwood Quarter (B3) | WE-02 B3 | tree-lined residential blocks, small parks, between Old Town and the suburbs |
+| Oceanfront Heights (B1) | WE-02 B1 | curved luxury towers, coastal promenade |
+| Vista Hills (B2) | WE-02 B2 | terraced villas on the slope, view decks |
+| Suburbs | existing | unchanged until Phase C |
+| Mount Chiliad | existing hill | scenic roads, lookout, forest; Foothill link to Vista Hills and suburbs |
+
+## 5. Road hierarchy (proposal; numbers come from the atlas)
+- **Backbone**: elevated Ring Expressway, redesigned (wider deck, no overlapping interchange ramps, proper merge lengths): own high-risk task with Martin's complaints as acceptance criteria (too narrow to drive; overlapping interchanges).
+- **Avenues** (current grid): keep positions; visual hierarchy by width and street layer (crosswalks, lane paint, sidewalks) per district.
+- **Links**: X01 and H02 as in WE-02 (re-measured), plus the Westside Gateway / Foothill idea only if the atlas finds a drivable corridor (slope, obstructions, protected zones).
+- **Mountain**: one scenic loop from the suburbs to Chiliad with a lookout; keep the existing hill road unless the atlas shows it unusable.
+
+## 6. Roadmap (what runs when; "Codex" = implementer, Claude = design/review)
+| Step | Task | Who | Risk | Needs Claude later |
+|---|---|---|---|---|
+| A | **T-025** Blender modular building kit + loader, behind `?kit=1` | Codex | HIGH (assets, perf) | review of CI and sheets |
+| B | **T-026** World atlas (read-only tooling: roads, parcels, terrain, free land, overlap list, corridor candidates) | Codex | LOW | read report |
+| C | **T-027** World layout v2 spec (uses T-026) → split into packages | Claude design, G0 by Codex/Antigravity | HIGH | design only |
+| D | Packages from T-027, each a large Codex PR: (1) elevated ring and interchange redesign, (2) Palmwood Quarter, (3) Oceanfront Heights + X01, (4) Vista Hills + H02, (5) mountain loop and Gateway/Foothill, (6) camera and road-surface feel | Codex | HIGH each | review + release |
+| E | Default-on for city, houses and world modules (T-024B and successors) | Codex | HIGH | review |
+Order logic: A and B need no layout decisions and can run in parallel in Codex now; C waits for B; D waits for C. T-024 (#374) stays open; its close-range glass defects are dropped in favour of the kit (A), Martin's decision.
+
+## 7. Risks
+- New drivable roads and buildings in B1/B2/B3 need ground, colliders, traffic and saves handled; if the base cannot support them as modules, a migration task must clear WE-03 / WE-04 gates first (own decision by Martin).
+- Binary assets (GLB, atlas PNG) are forbidden for Codex by `AGENTS.md`; T-025 needs Martin's written waiver and the D-273 terms check (G2) for Codex output.
+- Phone budgets: more geometry and textures on top of the 10 GB-class budget already used by T-023/T-024; each package re-measures.
