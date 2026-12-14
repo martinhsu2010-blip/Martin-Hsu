@@ -885,3 +885,9 @@ T-023 2026-12-14 (D-284): implemented by Codex (PR #369), Claude-review APPROVE,
 ### T-024 City v3: building defects and detail, variants, landmarks, night, crosswalks, behind `?city=1` (HIGH risk, LARGE) (Registered 2026-12-14, D-285)
 Owner: Claude-review. Design: Claude. Implementer: Codex. Spec review: Antigravity (v1.0 REVISE, v1.1 APPROVE WITH CONDITIONS folded into v1.2). Spec: `specs/T-024-spec-v1.2.md` (sha256 39c3736a...0fe5; v1.0/v1.1 history), prompt `specs/T-024-codex-prompt.md`. Branch: `codex/T-024-city-v3`, one PR, stages S0-S4 (S0 budget spike, stop rule). Allowed: `js/city/*.js`, new `tools/test/t024_city_check.py`, `.github/workflows/t023-city.yml` only as spec s9. Not allowed: `index.html`, `sw.js`, docs, other tests/workflows, binary files. Status: AUTHORIZED, not started.
 Next after T-024: T-024B (default-on for city and Site A houses, `?city=0`/`?house=0`), then camera/road-surface immersion and elevated highway redesign (specs not written).
+
+### T-025 Blender modular building kit (HIGH, LARGE) (Registered 2026-12-14, D-286/D-287)
+Owner: Claude-review. Design: Claude. Implementer: Codex. Spec: `specs/T-025-spec-v1.0-draft.md` (G0 pending). Only S0 probe authorized (`specs/T-025-codex-prompt.md`, branch `codex/T-025-s0-blender-probe`); S1-S4 wait for approval.
+
+### T-026 World atlas, read-only tooling (LOW) (Registered 2026-12-14, D-287)
+Owner: Claude-review. Implementer: Codex. Prompt `specs/T-026-codex-prompt.md`, branch `codex/T-026-world-atlas`, outputs only under `tools/world_atlas/`. Feeds T-027 world layout spec.
