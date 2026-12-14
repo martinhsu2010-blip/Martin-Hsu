@@ -1,6 +1,7 @@
-"""S0b. Run from repo root with --preset and the released --base SHA."""
+"""Kit acceptance. Run from repo root with --preset and the released --base SHA."""
 import argparse
 import json
+import os
 from pathlib import Path
 import shutil
 from statistics import median
@@ -11,6 +12,7 @@ import t023_city_check as city
 
 POSES = {
     'street': dict(p=[120, 1.7, 70], l=[165, 7, 60]),
+    'downtown': dict(p=[-120, 1.7, -60], l=[-180, 12, -60]),
     'coast': dict(p=[222, 9, -30], l=[165, 7, -60]),
     'aerial': dict(p=[260, 180, -40], l=[-120, 0, -120]),
 }
@@ -67,24 +69,96 @@ def measure(p, preset):
     return stats, frames
 
 
-def run(browser, args):
+# Inspect every parcel in its own near set, including the return to mid.
+WALK = """()=>{
+    const {WORLD:w,camera,THREE:T}=__VH,C=w.cityV2,k=C.kit;
+    const check=(ok,msg)=>{if(!ok)throw Error(msg)};
+    const meshes=C.group.children.filter(m=>m.userData.t025);
+    const [wall,glass,light,prop,card]=meshes;
+    const facades=C.group.children.filter(m=>m.geometry.attributes.kind);
+    const original=()=>facades.map(m=>m.geometry.attributes.position.array.slice());
+    const far=()=>{camera.position.set(2000,400,2000);C.updateLod(true)};
+    far();
+    const checked=new Set(),initial=original(),variants={},crowns=new Set(),ray=new T.Raycaster();
+    const hit=[],pos=new T.Vector3(),normal=new T.Vector3();
+    let panes=0,peak=0;
+    for(let index=0; index<C.parcels.length; index++){
+        const b=C.parcels[index], layout=k.layout[index];
+        (variants[b.t]??=new Set()).add(layout.variant);
+        if(layout.crown!==undefined)crowns.add(layout.crown);
+        camera.position.set(b.x,2,b.z);
+        C.updateLod(true);
+        check(b.kitNear && k.state==='ready' && k.active<=(C.lite?8:16),'near '+index);
+        peak=Math.max(peak,k.active);
+        check(layout.faces.every(f=>Math.abs(f.step/f.bayW-1)<=.15),'fit');
+        const g=wall.geometry,a=g.attributes.position;
+        let deck=false,top=0;
+        for(let i=0;i<g.drawRange.count;i++){
+            const j=g.index.getX(i),x=a.getX(j),y=a.getY(j),z=a.getZ(j);
+            if(Math.abs(x-b.x)>b.w/2+.04||Math.abs(z-b.z)>b.d/2+.04)continue;
+            top=Math.max(top,y);
+            if(Math.abs(y-b.h)<.05 && g.attributes.normal.getY(j)>.99)deck=true;
+        }
+        check(deck && (!b.noRoof||top<=b.h+1.2),'roof '+index);
+        // Probe one pane on each face for each variant of each type.
+        if(!checked.has(b.t+layout.variant)){
+            checked.add(b.t+layout.variant);
+            const geo=glass.geometry, p=geo.attributes.position, n=geo.attributes.normal;
+            const sides=new Set();
+            wall.geometry.computeBoundingSphere();
+            for(let i=0;i<geo.drawRange.count && sides.size<4;i+=3){
+                const j=geo.index.getX(i);
+                normal.fromBufferAttribute(n,j);
+                const side=normal.x+2*normal.z;
+                if(sides.has(side))continue;
+                pos.set(0,0,0);
+                for(let t=0;t<3;t++)pos.add(ray.ray.origin.fromBufferAttribute(p,geo.index.getX(i+t)));
+                pos.divideScalar(3);
+                if(Math.abs(pos.x-b.x)>b.w/2+.01||Math.abs(pos.z-b.z)>b.d/2+.01)continue;
+                sides.add(side);
+                ray.ray.origin.copy(pos).addScaledVector(normal,.22);
+                ray.ray.direction.copy(normal).negate();
+                ray.far=.219;
+                hit.length=0;
+                ray.intersectObjects([wall,...facades],false,hit);
+                check(!hit.length,'blocked glass '+index);
+                panes++;
+            }
+            check(sides.size===4,'four faces');
+        }
+    }
+    far();
+    check(!k.active && meshes.every(m=>!m.visible),'far');
+    check(original().every((a,j)=>a.every((x,i)=>x===initial[j][i])),'restore');
+    check(Object.keys(variants).length===10 && Object.values(variants).every(v=>v.size>=4),'variants');
+    check(crowns.size===Math.min(8,C.parcels.filter(b=>b.t==='A1'&&!b.noRoof).length),'crowns');
+    return {parcels:C.parcels.length,peak,panes,crowns:crowns.size};
+}"""
+
+
+def validate(p, preset):
+    city.main_render(p)
+    p.evaluate('__VH.WORLD.cityV2.hideOld()')
+    assert p.evaluate('test.leftovers(true)') == [0,0]
+    print('all parcels',p.evaluate(WALK),flush=True)
+    diff = p.evaluate(city.DIFF, POSES['street'])
+    print('mediump',diff,flush=True)
+    assert diff <= .02
+
+
+def failures(browser,preset):
+    with city.load(browser,preset,'?kit=1') as p:
+        assert p.evaluate('__VH.WORLD.cityV2===undefined')
+    fault = city.JS.replace("import('../kit/index.js')","Promise.reject(Error('import fault'))")
+    with city.load(browser,preset,'?city=1&kit=1&house=1',js=fault) as p:
+        assert p.evaluate("__VH.WORLD.cityV2.kit.state==='failed'")
+        city.site_check(p)
+
+
+def budget(args, baseline, reference, stats, trial, samples):
     preset = args.preset
-    base = subprocess.check_output(['git','show',args.base+':js/city/index.js'], text=True)
-    manifest = json.loads(Path('assets/kit/manifest.json').read_text())
-    expected = {k: [v['vertices'],v['triangles']] for k,v in manifest.items()}
-    with city.load(browser,preset,'?city=1',js=base) as p:
-        baseline, reference = measure(p, preset)
-    samples = []
-    for i in range(5):
-        with city.load(browser,preset,'?city=1&kit=1') as p:
-            kit = p.evaluate('__VH.WORLD.cityV2.kit')
-            assert kit['state'] == 'ready' and kit['counts'] == expected, kit
-            samples.append(kit['installMs'])
-            print('install',samples,flush=True)
-            if i == 4:
-                stats, trial = measure(p, preset)
     diff = {k:[x-y for x,y in zip(trial[k],reference[k])] for k in trial}
-    street = [diff[k] for k in ('street','coast')]
+    street = [diff[k] for k in ('street','coast','downtown')]
     stats.update(streetCalls=max(d[0] for d in street), aerialCalls=diff['aerial'][0],
                  streetTriangles=max(d[1] for d in street), seaCalls=max(d[2] for d in diff.values()),
                  seaTriangles=max(d[3] for d in diff.values()), install=median(samples))
@@ -94,11 +168,40 @@ def run(browser, args):
     stop = [k for k in limits if stats[k] > 1.25*limits[k]]
     report = dict(preset=preset,baseStats=baseline,base=reference,kit=trial,delta=diff,
                   samples=samples,stats=stats,limits=limits,stop=stop)
-    print('S0b',json.dumps(report),flush=True)
+    print('S3',json.dumps(report),flush=True)
     args.artifacts.mkdir(parents=True,exist_ok=True)
     (args.artifacts/'report.json').write_text(json.dumps(report,indent=2))
-    assert not stop, stop
-    assert all(stats[k] <= limits[k] for k in limits), stats
+    binding = set(limits)
+    if not os.getenv('GITHUB_ACTIONS'):
+        binding -= {'max','p95','install'}
+    assert not binding.intersection(stop), stop
+    assert all(stats[k] <= limits[k] for k in binding), stats
+
+
+def run(browser, args):
+    preset = args.preset
+    base = subprocess.check_output(['git','show',args.base+':js/city/index.js'], text=True)
+    manifest = json.loads(Path('assets/kit/manifest.json').read_text())
+    expected = {k: [v['vertices'],v['triangles']] for k,v in manifest.items()}
+    with city.load(browser,preset,'?city=1',js=base) as p:
+        baseline, reference = measure(p, preset)
+        rays = p.evaluate('test.rays()')
+        before = p.evaluate('test.invariants()')
+    samples = []
+    for i in range(5):
+        with city.load(browser,preset,'?city=1&kit=1') as p:
+            kit = p.evaluate('()=>{const {state,counts,installMs}=__VH.WORLD.cityV2.kit;return {state,counts,installMs}}')
+            assert kit['state'] == 'ready' and kit['counts'] == expected, kit
+            samples.append(kit['installMs'])
+            print('install',samples,flush=True)
+            if i == 4:
+                stats, trial = measure(p, preset)
+                budget(args,baseline,reference,stats,trial,samples)
+                city.compare_rays(rays,p.evaluate('test.rays()'))
+                after = p.evaluate('test.invariants()')
+                assert before[:3]==after[:3] and before[4]==after[4]
+                validate(p,preset)
+    failures(browser,preset)
 
 
 if __name__ == '__main__':

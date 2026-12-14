@@ -11,7 +11,7 @@ on:
 permissions:
   contents: read
 jobs:
-  spike:
+  kit:
     runs-on: ubuntu-latest
     timeout-minutes: 35
     strategy:
@@ -37,7 +37,7 @@ jobs:
               m=>!['UNSUPPORTED_EXTENSION','UNUSED_OBJECT'].includes(m.code))) process.exit(1);
           });
           JS
-      - name: S0b paired measurements
+      - name: Kit paired measurements and invariants
         run: python3 -u tools/test/t025_kit_check.py --preset ${{ matrix.preset }} --base ${{ github.event.pull_request.base.sha }} --artifacts "$RUNNER_TEMP/t025"
       - uses: actions/upload-artifact@v4
         if: always()
