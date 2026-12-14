@@ -83,11 +83,13 @@ WALK = """()=>{
     const hit=[],pos=new T.Vector3(),normal=new T.Vector3();
     let panes=0,peak=0;
     for(let index=0; index<C.parcels.length; index++){
-        const b=C.parcels[index], layout=k.layout[index];
-        (variants[b.t]??=new Set()).add(layout.variant);
-        if(layout.crown!==undefined)crowns.add(layout.crown);
+        const b=C.parcels[index];
         camera.position.set(b.x,2,b.z);
         C.updateLod(true);
+        const layout=k.layout[index];
+        check(layout,'missing near layout '+index);
+        (variants[b.t]??=new Set()).add(layout.variant);
+        if(layout.crown!==undefined)crowns.add(layout.crown);
         check(b.kitNear && k.state==='ready' && k.active<=(C.lite?8:16),'near '+index);
         peak=Math.max(peak,k.active);
         check(layout.faces.every(f=>Math.abs(f.step/f.bayW-1)<=.15),'fit');
@@ -155,10 +157,24 @@ def failures(browser,preset):
         city.site_check(p)
 
 
-def budget(args, baseline, reference, stats, trial, samples, stages):
+# Exercise the deferred work on each cold page, before the normal walk.
+COLD = """()=>{
+    const c=__VH.WORLD.cityV2,k=c.kit;
+    if(k.active || k.layout.length || k.firstNear)throw Error('eager assembly');
+    const t=performance.now();
+    c.updateLod(false);
+    const ms=performance.now()-t;
+    if(k.state!=='ready'||!k.active||k.layout.filter(Boolean).length!==k.active)
+        throw Error('first near update');
+    return {...k.firstNear,ms};
+}"""
+
+
+def budget(args, baseline, reference, stats, trial, samples, stages, cold):
     preset = args.preset
     diff = {k:[x-y for x,y in zip(trial[k],reference[k])] for k in trial}
     street = [diff[k] for k in ('street','coast','downtown')]
+    stats['max'] = max(stats['max'], *(s['ms'] for s in cold))
     stats.update(streetCalls=max(d[0] for d in street), aerialCalls=diff['aerial'][0],
                  streetTriangles=max(d[1] for d in street), seaCalls=max(d[2] for d in diff.values()),
                  seaTriangles=max(d[3] for d in diff.values()), install=median(samples))
@@ -167,7 +183,7 @@ def budget(args, baseline, reference, stats, trial, samples, stages):
                       (40,10,700000,5,60000,12,600,4,25) if desktop else (25,6,250000,3,30000,6,400,6,25)))
     stop = [k for k in limits if stats[k] > 1.25*limits[k]]
     report = dict(preset=preset,baseStats=baseline,base=reference,kit=trial,delta=diff,
-                  samples=samples,stages=stages,stats=stats,limits=limits,stop=stop)
+                  samples=samples,stages=stages,cold=cold,stats=stats,limits=limits,stop=stop)
     print('S3',json.dumps(report),flush=True)
     args.artifacts.mkdir(parents=True,exist_ok=True)
     (args.artifacts/'report.json').write_text(json.dumps(report,indent=2))
@@ -187,20 +203,21 @@ def run(browser, args):
         baseline, reference = measure(p, preset)
         rays = p.evaluate('test.rays()')
         before = p.evaluate('test.invariants()')
-    samples, stages = [], []
+    samples, stages, cold = [], [], []
     for i in range(5):
         with city.load(browser,preset,'?city=1&kit=1') as p:
             kit = p.evaluate('()=>{const {state,counts,installMs,timing}=__VH.WORLD.cityV2.kit;return {state,counts,installMs,timing}}')
             assert kit['state'] == 'ready' and kit['counts'] == expected, kit
             samples.append(kit['installMs'])
             stages.append(kit['timing'])
+            cold.append(p.evaluate(COLD))
+            print('First near',json.dumps(cold[-1]),flush=True)
             print('install', samples[-1], 'ms', json.dumps(stages[-1]), flush=True)
             if i == 4:
                 summary = {k: round(median(s[k] for s in stages), 3) for k in stages[0]}
                 print('Breakdown', json.dumps(dict(summary,total=median(samples))), flush=True)
-            if i == 4:
                 stats, trial = measure(p, preset)
-                budget(args,baseline,reference,stats,trial,samples,stages)
+                budget(args,baseline,reference,stats,trial,samples,stages,cold)
                 city.compare_rays(rays,p.evaluate('test.rays()'))
                 after = p.evaluate('test.invariants()')
                 assert before[:3]==after[:3] and before[4]==after[4]

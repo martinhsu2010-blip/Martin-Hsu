@@ -1126,15 +1126,24 @@ export async function installCity({
         };
         if (ranges) {
             const startKit = performance.now();
-            const timing = kit.timing = { assembly: 0 };
+            const timing = kit.timing = {};
             try {
-                const { attach } = await import('../kit/index.js');
-                timing.module = performance.now() - startKit;
-                swap = await attach({ ...cityApi, ranges, roadNear, sites, DETAIL_LAYER, lite: PROFILE !== 'DESKTOP' || lite });
-                const first = performance.now();
-                updateLod(true);
-                timing.firstLod = performance.now() - first;
-                if (swap) kit.state = 'ready';
+                // Both transfers count towards the same wall-clock install.
+                const timed = (key, promise) => promise.then(value => {
+                    timing[key] = performance.now() - startKit;
+                    return value;
+                });
+                const [{ attach }, bytes] = await Promise.all([
+                    timed('module', import('../kit/index.js')),
+                    timed('download', new THREE.FileLoader().setResponseType('arraybuffer')
+                        .loadAsync('./assets/kit/kit-near.glb'))
+                ]);
+                swap = await attach({ ...cityApi, ranges, roadNear, sites, DETAIL_LAYER,
+                    lite: PROFILE !== 'DESKTOP' || lite }, bytes);
+                // Keep T-023 visible until the next main-camera update, even at rest.
+                last.setScalar(Infinity);
+                lodT = -Infinity;
+                kit.state = 'ready';
             } catch (error) { failKit(error); }
             kit.installMs = performance.now() - startKit;
         }

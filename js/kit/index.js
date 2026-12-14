@@ -152,7 +152,7 @@ function assemble(row, parts, pools) {
     }
 }
 
-async function load(kit) {
+async function load(kit, bytes) {
     const timing = kit.timing;
     // Concurrent requests share a wall-clock interval. Include worker startup
     // and queued work once, without summing overlapping task durations.
@@ -168,10 +168,7 @@ async function load(kit) {
     const decoder = new TimedDecoder().setDecoderPath('./libs/draco/').setWorkerLimit(2);
     const parts = {};
     try {
-        const start = performance.now();
-        const bytes = await new THREE.FileLoader().setResponseType('arraybuffer').loadAsync('./assets/kit/kit-near.glb');
-        const fetched = performance.now();
-        timing.download = fetched - start;
+        const parseStart = performance.now();
         const { scene } = await new GLTFLoader().setDRACOLoader(decoder).parseAsync(bytes,'./assets/kit/');
         scene.traverse(m=>{
             if (!m.isMesh) return;
@@ -187,26 +184,38 @@ async function load(kit) {
             m.material.dispose();
             m.geometry.dispose();
         });
-        timing.parse = performance.now() - fetched - timing.draco;
+        timing.parse = performance.now() - parseStart - timing.draco;
         return parts;
     } finally { decoder.dispose(); }
 }
 
-export async function attach(api) {
+export async function attach(api, bytes) {
     const { parcels, group, lite, ranges, kit, DETAIL_LAYER } = api;
-    const parts = await load(kit), counts = {};
-    const timing = kit.timing, start = performance.now();
-    const rows = parcels.map(b=>{
-        const v = counts[b.t] || 0;
-        counts[b.t] = v+1;
-        const row = layout(b,v%4,api), r = ranges.get(b);
-        row.r = r;
-        row.saved = r.position.array.slice(r.start,r.start+r.length);
-        return row;
-    });
-    rows.filter(r=>r.b.t==='A1' && !r.b.noRoof).sort((a,b)=>b.b.h-a.b.h)
-        .slice(0,8).forEach((r,i)=>r.crown=i);
-    timing.layout = performance.now() - start;
+    const parts = await load(kit, bytes);
+    const timing = kit.timing;
+    kit.active = 0;
+    kit.layout = [];
+    // Only the first LOD needs this index. Preserve the released parcel order
+    // for variants and the global height ranking for landmark crowns.
+    let rows;
+    function indexParcels() {
+        const counts = {};
+        rows = parcels.map((b,index)=>{
+            const v = counts[b.t] || 0;
+            counts[b.t] = v+1;
+            return { b, index, variant:v%4, distance:Infinity, selected:false };
+        });
+        rows.filter(r=>r.b.t==='A1' && !r.b.noRoof).sort((a,b)=>b.b.h-a.b.h)
+            .slice(0,8).forEach((r,i)=>r.crown=i);
+    }
+    function prepare(row) {
+        const { b, variant, crown, index } = row;
+        const r = ranges.get(b);
+        const { faces, front, clear, tint, style } = layout(b,variant,api);
+        const saved = r.position.array.slice(r.start,r.start+r.length);
+        Object.assign(row,{r,saved,faces,front,clear,tint,style});
+        kit.layout[index] = { variant,crown,faces,clear,front };
+    }
     const scale = lite ? 1 : 2;
     function create(name, Material, options, layer, capacity) {
         const t = performance.now();
@@ -232,6 +241,9 @@ export async function attach(api) {
     const candidates = [], byDistance = (a,b)=>a.distance-b.distance;
     const radius = lite ? 80 : 110, limit = lite ? 8 : 16;
     function update(c) {
+        const cold = !rows;
+        const start = cold ? performance.now() : 0;
+        if (cold) indexParcels();
         candidates.length = 0;
         for (const row of rows) {
             const b = row.b, x = b.x-c.x, z = b.z-c.z, y = Math.max(0,c.y-b.h);
@@ -241,27 +253,31 @@ export async function attach(api) {
         }
         candidates.sort(byDistance);
         const active = Math.min(candidates.length,limit);
-        for (let i=0;i<active;i++) candidates[i].selected = true;
+        for (let i=0;i<active;i++) {
+            const row = candidates[i];
+            if (!row.r) prepare(row);
+            row.selected = true;
+        }
+        const prepared = cold ? performance.now() : 0;
         let changed = false;
         for (const row of rows) if (row.selected!==!!row.b.kitNear) {
             toggle(row,row.selected);
             changed = true;
         }
         kit.active = active;
-        if (!changed) return;
-        const t = performance.now();
-        for (let i=0;i<active;i++) assemble(candidates[i],parts,pools);
-        for (const p of pools) p.flush();
-        if (kit.state==='loading') timing.assembly = performance.now() - t;
+        if (changed) {
+            for (let i=0;i<active;i++) assemble(candidates[i],parts,pools);
+            for (const p of pools) p.flush();
+        }
+        if (cold) kit.firstNear = { layout:prepared-start, assembly:performance.now()-prepared, active };
     }
     function dispose() {
-        for (const row of rows) if (row.b.kitNear) toggle(row,false);
+        if (rows) for (const row of rows) if (row.b.kitNear) toggle(row,false);
         for (const {mesh} of pools) {
             group.remove(mesh);
             mesh.geometry.dispose();
             mesh.material.dispose();
         }
     }
-    kit.layout = rows.map(({variant,crown,faces,clear,front})=>({variant,crown,faces,clear,front}));
     return {update,dispose,light};
 }
