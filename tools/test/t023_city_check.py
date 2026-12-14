@@ -560,7 +560,11 @@ def prepare(p):
 def poly(p, preset):
     # applyCustomModel resizes chassis colliders asynchronously. Compare all
     # bodies only after the same vehicle loads on the base and trial pages.
-    p.wait_for_function("__VH.WORLD.vehicles.every(v=>!v.modelKey||v.customApplied)", polling=50)
+    # Characters and parked cars also replace their startup meshes. The
+    # first pose and a fallback capture must see the same completed swaps.
+    p.wait_for_function("""()=>!!(__VH.STATE.ferrariLOD && __VH.PLAYER.mixer &&
+        __VH.WORLD.pedestrians.every(n=>n.mixer) &&
+        __VH.WORLD.vehicles.every(v=>!v.modelKey||v.customApplied))""", polling=50, timeout=90000)
     p.evaluate('async()=>{startPH();await ph}')
     assert p.evaluate('!!window.__phDone') == (preset != 'PHONE_LOW')
 
@@ -861,7 +865,8 @@ def suite(browser, preset, out):
             assert p.evaluate('window.restored'), label
             assert p.evaluate('test.invariants()') == base_inv
             for k in ('B5','aerial'):
-                assert capture(p, poses[k], k) == frames[k], (label, k)
+                frame = capture(p, poses[k], k)
+                assert frame == frames[k], (label, k, frame, frames[k])
             print('§8.10/11', label, status)
     print('PASS', preset, flush=True)
 
