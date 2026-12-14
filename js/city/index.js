@@ -1126,10 +1126,14 @@ export async function installCity({
         };
         if (ranges) {
             const startKit = performance.now();
+            const timing = kit.timing = { assembly: 0 };
             try {
                 const { attach } = await import('../kit/index.js');
+                timing.module = performance.now() - startKit;
                 swap = await attach({ ...cityApi, ranges, roadNear, sites, DETAIL_LAYER, lite: PROFILE !== 'DESKTOP' || lite });
+                const first = performance.now();
                 updateLod(true);
+                timing.firstLod = performance.now() - first;
                 if (swap) kit.state = 'ready';
             } catch (error) { failKit(error); }
             kit.installMs = performance.now() - startKit;

@@ -155,7 +155,7 @@ def failures(browser,preset):
         city.site_check(p)
 
 
-def budget(args, baseline, reference, stats, trial, samples):
+def budget(args, baseline, reference, stats, trial, samples, stages):
     preset = args.preset
     diff = {k:[x-y for x,y in zip(trial[k],reference[k])] for k in trial}
     street = [diff[k] for k in ('street','coast','downtown')]
@@ -167,7 +167,7 @@ def budget(args, baseline, reference, stats, trial, samples):
                       (40,10,700000,5,60000,12,600,4,25) if desktop else (25,6,250000,3,30000,6,400,6,25)))
     stop = [k for k in limits if stats[k] > 1.25*limits[k]]
     report = dict(preset=preset,baseStats=baseline,base=reference,kit=trial,delta=diff,
-                  samples=samples,stats=stats,limits=limits,stop=stop)
+                  samples=samples,stages=stages,stats=stats,limits=limits,stop=stop)
     print('S3',json.dumps(report),flush=True)
     args.artifacts.mkdir(parents=True,exist_ok=True)
     (args.artifacts/'report.json').write_text(json.dumps(report,indent=2))
@@ -187,16 +187,20 @@ def run(browser, args):
         baseline, reference = measure(p, preset)
         rays = p.evaluate('test.rays()')
         before = p.evaluate('test.invariants()')
-    samples = []
+    samples, stages = [], []
     for i in range(5):
         with city.load(browser,preset,'?city=1&kit=1') as p:
-            kit = p.evaluate('()=>{const {state,counts,installMs}=__VH.WORLD.cityV2.kit;return {state,counts,installMs}}')
+            kit = p.evaluate('()=>{const {state,counts,installMs,timing}=__VH.WORLD.cityV2.kit;return {state,counts,installMs,timing}}')
             assert kit['state'] == 'ready' and kit['counts'] == expected, kit
             samples.append(kit['installMs'])
-            print('install',samples,flush=True)
+            stages.append(kit['timing'])
+            print('install', samples[-1], 'ms', json.dumps(stages[-1]), flush=True)
+            if i == 4:
+                summary = {k: round(median(s[k] for s in stages), 3) for k in stages[0]}
+                print('Breakdown', json.dumps(dict(summary,total=median(samples))), flush=True)
             if i == 4:
                 stats, trial = measure(p, preset)
-                budget(args,baseline,reference,stats,trial,samples)
+                budget(args,baseline,reference,stats,trial,samples,stages)
                 city.compare_rays(rays,p.evaluate('test.rays()'))
                 after = p.evaluate('test.invariants()')
                 assert before[:3]==after[:3] and before[4]==after[4]

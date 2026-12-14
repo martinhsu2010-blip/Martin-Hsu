@@ -153,10 +153,26 @@ function assemble(row, parts, pools) {
 }
 
 async function load(kit) {
-    const decoder = new DRACOLoader().setDecoderPath('./libs/draco/').setWorkerLimit(2);
+    const timing = kit.timing;
+    // Concurrent requests share a wall-clock interval. Include worker startup
+    // and queued work once, without summing overlapping task durations.
+    let firstDecode;
+    class TimedDecoder extends DRACOLoader {
+        async decodeGeometry(...args) {
+            firstDecode ??= performance.now();
+            const geometry = await super.decodeGeometry(...args);
+            timing.draco = performance.now() - firstDecode;
+            return geometry;
+        }
+    }
+    const decoder = new TimedDecoder().setDecoderPath('./libs/draco/').setWorkerLimit(2);
     const parts = {};
     try {
-        const { scene } = await new GLTFLoader().setDRACOLoader(decoder).loadAsync('./assets/kit/kit-near.glb');
+        const start = performance.now();
+        const bytes = await new THREE.FileLoader().setResponseType('arraybuffer').loadAsync('./assets/kit/kit-near.glb');
+        const fetched = performance.now();
+        timing.download = fetched - start;
+        const { scene } = await new GLTFLoader().setDRACOLoader(decoder).parseAsync(bytes,'./assets/kit/');
         scene.traverse(m=>{
             if (!m.isMesh) return;
             const {position:p,normal:n,color} = m.geometry.attributes;
@@ -171,6 +187,7 @@ async function load(kit) {
             m.material.dispose();
             m.geometry.dispose();
         });
+        timing.parse = performance.now() - fetched - timing.draco;
         return parts;
     } finally { decoder.dispose(); }
 }
@@ -178,6 +195,7 @@ async function load(kit) {
 export async function attach(api) {
     const { parcels, group, lite, ranges, kit, DETAIL_LAYER } = api;
     const parts = await load(kit), counts = {};
+    const timing = kit.timing, start = performance.now();
     const rows = parcels.map(b=>{
         const v = counts[b.t] || 0;
         counts[b.t] = v+1;
@@ -188,15 +206,22 @@ export async function attach(api) {
     });
     rows.filter(r=>r.b.t==='A1' && !r.b.noRoof).sort((a,b)=>b.b.h-a.b.h)
         .slice(0,8).forEach((r,i)=>r.crown=i);
-    const light = new THREE.MeshStandardMaterial({vertexColors:true,emissive:0xffbd77});
+    timing.layout = performance.now() - start;
     const scale = lite ? 1 : 2;
+    function create(name, Material, options, layer, capacity) {
+        const t = performance.now();
+        const result = pool(new Material({vertexColors:true,...options}),layer,capacity*scale);
+        timing[name] = performance.now() - t;
+        return result;
+    }
     const pools = [
-        pool(new THREE.MeshStandardMaterial({vertexColors:true}),0,100000*scale),
-        pool(new THREE.MeshStandardMaterial({vertexColors:true,roughness:.22,metalness:.25}),DETAIL_LAYER,65000*scale),
-        pool(light,DETAIL_LAYER,30000*scale),
-        pool(new THREE.MeshStandardMaterial({vertexColors:true,side:THREE.DoubleSide}),DETAIL_LAYER,24000*scale),
-        pool(new THREE.MeshBasicMaterial({vertexColors:true}),DETAIL_LAYER,400*scale)
+        create('wall',THREE.MeshStandardMaterial,{},0,100000),
+        create('glass',THREE.MeshStandardMaterial,{roughness:.22,metalness:.25},DETAIL_LAYER,65000),
+        create('light',THREE.MeshStandardMaterial,{emissive:0xffbd77},DETAIL_LAYER,30000),
+        create('prop',THREE.MeshStandardMaterial,{side:THREE.DoubleSide},DETAIL_LAYER,24000),
+        create('card',THREE.MeshBasicMaterial,{},DETAIL_LAYER,400)
     ];
+    const light = pools[2].mesh.material;
     for (const p of pools) group.add(p.mesh);
     function toggle({b,r,saved},on) {
         if (on) r.position.array.fill(0,r.start,r.start+r.length);
@@ -224,8 +249,10 @@ export async function attach(api) {
         }
         kit.active = active;
         if (!changed) return;
+        const t = performance.now();
         for (let i=0;i<active;i++) assemble(candidates[i],parts,pools);
         for (const p of pools) p.flush();
+        if (kit.state==='loading') timing.assembly = performance.now() - t;
     }
     function dispose() {
         for (const row of rows) if (row.b.kitNear) toggle(row,false);
