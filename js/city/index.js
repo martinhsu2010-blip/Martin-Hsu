@@ -1108,6 +1108,9 @@ export async function installCity({
                 phSeen ||= !!window.__phDone;
                 hideT = t;
                 hideOld();
+                if (swap) {
+                    try { swap.sync(); } catch (error) { failKit(error); updateLod(true); }
+                }
             }
             syncRemnants();
         } catch (error) { rollback(error); }
@@ -1139,6 +1142,9 @@ export async function installCity({
                         .loadAsync('./assets/kit/kit-near.glb'))
                 ]);
                 swap = await attach({ ...cityApi, ranges, roadNear, sites, DETAIL_LAYER,
+                    remnants, windowMaterial: WORLD.windowShaderMat,
+                    cellsAt: (x,z) => grid.get((Math.floor(x/cellSize)+2048)*4096+Math.floor(z/cellSize)+2048),
+                    margin: b => b.infill ? BASE_MARGIN : MAIN_MARGIN,
                     lite: PROFILE !== 'DESKTOP' || lite }, bytes);
                 // Keep T-023 visible until the next main-camera update, even at rest.
                 last.setScalar(Infinity);

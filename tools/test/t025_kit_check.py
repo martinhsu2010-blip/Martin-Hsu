@@ -55,6 +55,8 @@ PROFILE = """()=>{
 def measure(p, preset):
     city.prepare(p)
     city.poly(p, preset)
+    # Include the first post-load facade swap in the timed walk.
+    p.evaluate('__VH.WORLD.cityV2.hideOld()')
     stats = p.evaluate(PROFILE)
     frames = {}
     for name, pose in POSES.items():
@@ -138,10 +140,44 @@ WALK = """()=>{
 }"""
 
 
+# Exercise both the offset legacy windows and plinths below the old ground
+# cutoff. Check the real ancillary layer, including its far/near restoration.
+OVERLAY = """()=>{
+    const {WORLD:w,THREE:T,scene,camera}=__VH, c=w.cityV2;
+    const meshes=scene.getObjectByName('T023-remnants').children.filter(m=>
+        m.material===w.windowShaderMat || m.material.name?.startsWith('modular_urban_apartments_facade_'));
+    const ray=new T.Raycaster();
+    ray.layers.mask=camera.layers.mask;
+    ray.ray.direction.set(1,0,0);
+    ray.far=1.5;
+    function sample(near){
+        camera.position.set(near?140:2000,1.75,-658);
+        c.updateLod(true);
+        let windows=0,base=0;
+        for(const y of [.15,.3,1.75,6])for(const z of [-658,-660,-662]){
+            ray.ray.origin.set(144,y,z);
+            for(const hit of ray.intersectObjects(meshes,false)){
+                if(hit.object.material===w.windowShaderMat)windows++;
+                else base++;
+            }
+        }
+        return [windows,base];
+    }
+    const far=sample(false), near=sample(true), again=sample(false);
+    if(near.some(Boolean)||far.some((n,i)=>n!==again[i])||c.kit.state!=='ready')
+        throw Error('legacy facade swap '+JSON.stringify({far,near,again}));
+    return {far,near,again};
+}"""
+
+
 def validate(p, preset):
     city.main_render(p)
     p.evaluate('__VH.WORLD.cityV2.hideOld()')
     assert p.evaluate('test.leftovers(true)') == [0,0]
+    overlay = p.evaluate(OVERLAY)
+    print('legacy facade hits',overlay,flush=True)
+    if preset == 'DESKTOP_HIGH':
+        assert all(overlay['far']), overlay
     print('all parcels',p.evaluate(WALK),flush=True)
     diff = p.evaluate(city.DIFF, POSES['street'])
     print('mediump',diff,flush=True)

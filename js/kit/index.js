@@ -189,9 +189,102 @@ async function load(kit, bytes) {
     } finally { decoder.dispose(); }
 }
 
+// Poly Haven loads after city installation. Its shop panes project ~0.6 m
+// from the wall, and low plinth triangles survive the city ground cutoff.
+// Mask only the near parcel's draw entries. The source meshes, shared vertex
+// attributes, T-023 ownership tests and non-facade street props stay intact.
+function facadeSwap({ remnants, cellsAt, margin, windowMaterial, kit }, candidates) {
+    const cache = new WeakMap();
+    function collect(mesh) {
+        const instances = mesh.isInstancedMesh;
+        const g = mesh.geometry;
+        if (instances ? mesh.material !== windowMaterial :
+            !mesh.material.name?.startsWith('modular_urban_apartments_facade_')) return null;
+        // These batches are baked in world coordinates by buildKitFacades.
+        const attribute = instances ? mesh.instanceMatrix : g.index;
+        const source = attribute.array.slice(), position = g.attributes.position.array;
+        const stride = instances ? 16 : 3, groups = [];
+        // buildKitFacades writes consecutive runs per building. Keep ranges,
+        // and consult the grid only when leaving the previous footprint.
+        let run, x0=Infinity, x1=-Infinity, z0=Infinity, z1=-Infinity;
+        for (let i=0;i<source.length;i+=stride) {
+            let x,z;
+            if (instances) {
+                x = source[i+12];
+                z = source[i+14];
+            } else {
+                const a=3*source[i], b=3*source[i+1], c=3*source[i+2];
+                x = (position[a]+position[b]+position[c])/3;
+                z = (position[a+2]+position[b+2]+position[c+2])/3;
+            }
+            if (x>=x0 && x<=x1 && z>=z0 && z<=z1) {
+                run.end = i+stride;
+                continue;
+            }
+            x0 = Infinity;
+            const list = cellsAt(x,z);
+            if (!list) continue;
+            let owner, best = Infinity;
+            for (const b of list) {
+                const distance = Math.max(Math.abs(x-b.x)-b.w/2, Math.abs(z-b.z)-b.d/2);
+                if (distance < best && distance <= margin(b)) {
+                    best = distance;
+                    owner = b;
+                }
+            }
+            if (!owner) continue;
+            const pad = margin(owner);
+            x0 = owner.x-owner.w/2-pad;
+            x1 = owner.x+owner.w/2+pad;
+            z0 = owner.z-owner.d/2-pad;
+            z1 = owner.z+owner.d/2+pad;
+            run = { b:owner, hidden:false, start:i, end:i+stride };
+            groups.push(run);
+        }
+        return {attribute,source,stride,groups};
+    }
+    // facadeBake already computed world-space bounds for each source chunk.
+    // Defer its index scan and backup until a selected parcel overlaps it.
+    function overlaps(mesh) {
+        if (!kit.active) return false;
+        const sphere = mesh.userData.t023Remnant.geometry.boundingSphere;
+        if (mesh.isInstancedMesh || !sphere) return true;
+        for (let i=0;i<kit.active;i++) {
+            const b = candidates[i].b, pad = sphere.radius + margin(b);
+            if (Math.abs(b.x-sphere.center.x)<=b.w/2+pad &&
+                Math.abs(b.z-sphere.center.z)<=b.d/2+pad) return true;
+        }
+        return false;
+    }
+    function sync(restore=false) {
+        for (const mesh of remnants.children) {
+            if (!cache.has(mesh) && !restore && overlaps(mesh)) cache.set(mesh,collect(mesh));
+            const entry = cache.get(mesh);
+            if (!entry) continue;
+            const {attribute,source,stride,groups} = entry;
+            const target = attribute.array;
+            let dirty = false;
+            for (const group of groups) {
+                const hide = !restore && !!group.b.kitNear;
+                if (hide===group.hidden) continue;
+                group.hidden = hide;
+                dirty = true;
+                const {start,end} = group;
+                if (!hide) target.set(source.subarray(start,end),start);
+                else if (stride===3) target.fill(0,start,end);
+                else for (let i=start;i<end;i+=16) target.fill(0,i,i+12);
+            }
+            if (dirty) attribute.needsUpdate = true;
+        }
+    }
+    return sync;
+}
+
 export async function attach(api, bytes) {
     const { parcels, group, lite, ranges, kit, DETAIL_LAYER } = api;
     const parts = await load(kit, bytes);
+    const candidates = [];
+    const sync = facadeSwap(api,candidates);
     const timing = kit.timing;
     kit.active = 0;
     kit.layout = [];
@@ -238,7 +331,7 @@ export async function attach(api, bytes) {
         r.position.needsUpdate = true;
         b.kitNear = on;
     }
-    const candidates = [], byDistance = (a,b)=>a.distance-b.distance;
+    const byDistance = (a,b)=>a.distance-b.distance;
     const radius = lite ? 80 : 110, limit = lite ? 8 : 16;
     function update(c) {
         const cold = !rows;
@@ -269,9 +362,11 @@ export async function attach(api, bytes) {
             for (let i=0;i<active;i++) assemble(candidates[i],parts,pools);
             for (const p of pools) p.flush();
         }
+        if (changed || cold) sync();
         if (cold) kit.firstNear = { layout:prepared-start, assembly:performance.now()-prepared, active };
     }
     function dispose() {
+        sync(true);
         if (rows) for (const row of rows) if (row.b.kitNear) toggle(row,false);
         for (const {mesh} of pools) {
             group.remove(mesh);
@@ -279,5 +374,5 @@ export async function attach(api, bytes) {
             mesh.material.dispose();
         }
     }
-    return {update,dispose,light};
+    return {update,dispose,light,sync};
 }
