@@ -64,14 +64,6 @@ export async function installCity({
         v(px, py, pz, nx, ny, nz, r, gg, b, u) { const i = this.n++, j = i * 3; this.pos[j] = px; this.pos[j + 1] = py; this.pos[j + 2] = pz; this.nor[j] = nx; this.nor[j + 1] = ny; this.nor[j + 2] = nz; this.col[j] = r; this.col[j + 1] = gg; this.col[j + 2] = b; this.uv[i * 2] = u; this.uv[i * 2 + 1] = 0.0625; } };
     // Detail geometry is written straight into flat arrays (one per kit); finishKit turns them into a
     // single BufferGeometry. Much faster than one three.js geometry per box.
-    function emitGeo(g, cr, cg, cb, glowing) {
-        const B = K.buf, p = g.attributes.position, n = g.attributes.normal, u = glowing ? 0.9375 : 0.6875;
-        B.need(p.count);
-        for (let i = 0; i < p.count; i++) {
-            const y = p.getY(i), ao = glowing ? 1 : 0.72 + 0.28 * Math.min(1, Math.max(0, y / 2.5));
-            B.v(p.getX(i), y, p.getZ(i), n.getX(i), n.getY(i), n.getZ(i), cr * ao, cg * ao, cb * ao, u);
-        }
-    }
     // Unit box (36 vertices, three.js winding) used for every detail box; tilt = rotation about x first.
     const UB = new THREE.BoxGeometry(1, 1, 1).toNonIndexed(), UP = UB.attributes.position.array, UN = UB.attributes.normal.array;
     function emitBox(x, y, z, sx, sy, sz, ry, cr, cg, cb, glowing, tilt = 0) {
@@ -107,23 +99,6 @@ export async function installCity({
         if (K.mode === 'boxes') K.sink.push(x, y, z, sx, sy, sz, ry, tilt, col.r, col.g, col.b, glowing ? 1 : 0);
         else emitBox(x, y, z, sx, sy, sz, ry, col.r, col.g, col.b, glowing, tilt);
     }
-    function put(bucket, g, hex, jitter = 0.04) {
-        if (skipGeo()) { g.dispose(); rand(); return; }
-        if (g.index) { const src = g; g = src.toNonIndexed(); src.dispose(); }
-        const glowing = bucket === 'glow';
-        { const uv = g.attributes.uv, cx = glowing ? 0.875 + 0.0625 : 0.625 + 0.0625; for (let i = 0; i < uv.count; i++) uv.setXY(i, cx, 0.0625); }
-        if (glowing || bucket === 'sign') bucket = 'wall';
-        col.setHex(hex).multiplyScalar(1 + (rand() - 0.5) * jitter);
-        if (K.roofCut < 1e9) { g.computeBoundingBox(); if (g.boundingBox.max.y > K.roofCut + 1.2) { g.dispose(); return; } }
-        if (bucket === 'wall') { emitGeo(g, col.r, col.g, col.b, glowing); g.dispose(); return; }
-        const p = g.attributes.position, c = new Float32Array(p.count * 3);
-        for (let i = 0; i < p.count; i++) {
-            const ao = glowing ? 1 : 0.72 + 0.28 * Math.min(1, Math.max(0, p.getY(i) / 2.5));
-            c[i * 3] = col.r * ao; c[i * 3 + 1] = col.g * ao; c[i * 3 + 2] = col.b * ao;
-        }
-        g.setAttribute('color', new THREE.BufferAttribute(c, 3));
-        K[bucket].push(g);
-    }
     function box(bucket, hex, x, y, z, sx, sy, sz, ry = 0, jitter) {
         if (skipBox() && (bucket === 'wall' || bucket === 'glow' || bucket === 'sign')) { rand(); return; }
         if (K.mode === 'facade') { rand(); return; }
@@ -133,13 +108,7 @@ export async function installCity({
             boxOut(x, y, z, sx, sy, sz, ry || 0, glowing);
             return;
         }
-        if (skipGeo()) { rand(); return; }
-        const g = new THREE.BoxGeometry(sx, sy, sz);
-        if (ry) g.rotateY(ry);
-        put(bucket, g.translate(x, y, z), hex, jitter);
     }
-    const cyl = (bucket, hex, x, y, z, r, h, seg = 10, top = r) => skipGeo() ? void rand() : put(bucket, new THREE.CylinderGeometry(top, r, h, seg).translate(x, y, z), hex);
-    // Rectangle edges, front (+z) first.
     function rectEdges(w, d, cx = 0, cz = 0) {
         return [
             { len: w, n: [0, 1], t: [1, 0], mid: [cx, cz + d / 2], ry: 0 },
@@ -150,7 +119,6 @@ export async function installCity({
     }
     const at = (e, u, out) => [e.mid[0] + e.t[0] * u + e.n[0] * out, e.mid[1] + e.t[1] * u + e.n[1] * out];
     function face(bucket, hex, e, u, y, out, w, h, d, jitter) { const [x, z] = at(e, u, out); box(bucket, hex, x, y, z, w, h, d, e.ry, jitter); }
-    const band = (bucket, hex, E, y, h, out, depth = 0.4) => E.forEach(e => face(bucket, hex, e, 0, y, out - depth / 2, e.len + out * 2, h, depth, 0));
     // Facade quad drawn by the shader. kind: 0 punched windows, 1 curtain wall, 2 shopfront, 3 brick, 4 parking deck.
     function facade(e, u, y0, w, h, out, kind, cellW, cellH, wallHex, winW = 0.55, winH = 0.6, flat = false) {
         if (K.mode === 'geo') { rand(); return; }
@@ -172,7 +140,7 @@ export async function installCity({
         };
         const position = attribute('position', 3), normal = attribute('normal', 3), uv = attribute('uv', 2);
         const size = attribute('size', 2), cell = attribute('cell', 2), win = attribute('win', 2);
-        const kind = attribute('kind', 2), wall = attribute('wallc', 3);
+        const depth = attribute('roomDepth', 1), kind = attribute('kind', 2), wall = attribute('wallc', 3);
         const corners = [[0, 1], [0, 0], [1, 1], [0, 0], [1, 0], [1, 1]];
         let i = 0;
         for (const { b, quads, G = 0, sy = 1, tint } of records) {
@@ -192,7 +160,10 @@ export async function installCity({
                     if (q.flat) normal.setXYZ(i, 0, 1, 0);
                     else normal.setXYZ(i, c*sa + sn*ca, 0, c*ca - sn*sa);
                     uv.setXY(i, u, v);
-                    size.setXY(i, q.w, height);
+                    const across = Math.abs(c*sa + sn*ca) > .5;
+                    const span = across ? b.d : b.w;
+                    size.setXY(i, q.flat ? q.w : span, height);
+                    depth.setX(i, Math.min(q.kind===4 ? 6 : q.kind===2 ? 5 : 3.6, (across ? b.w : b.d)-.5));
                     cell.setXY(i, q.cellW, q.cellH * height / q.h);
                     win.setXY(i, q.winW, q.winH);
                     kind.setXY(i, q.kind, q.seed);
@@ -218,255 +189,37 @@ export async function installCity({
         g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(g.attributes.position.count * 3).fill(1), 3));
         K.wall.push(g);
     }
-    function awning(e, u, y, w, hex) {
-        const stripes = lite ? 1 : Math.max(3, Math.round(w / 0.5));
-        for (let k = 0; k < stripes; k++) {
-            const su = u - w / 2 + (k + 0.5) * w / stripes, c = lite || k % 2 ? hex : 0xf3ece0;
-            const [x, z] = at(e, su, 0.6);
-            if (skipBox()) { rand(); continue; }
-            col.setHex(c).multiplyScalar(1 + (rand() - 0.5) * 0); boxOut(x, y, z, w / stripes, 0.05, 1.3, e.ry, false, 0.32);
-        }
-        face('wall', hex, e, u, y - 0.32, 1.22, w, 0.26, 0.03, 0);
-    }
-    function acUnits(x0, y, z0, n) { for (let i = 0; i < n; i++) { box('wall', 0xaeb4b8, x0 + i * 1.8, y + 0.45, z0, 1.4, 0.9, 1.1); if (!lite) box('wall', 0x3c4247, x0 + i * 1.8, y + 0.92, z0, 0.8, 0.06, 0.8); } }
-    function waterTank(x, y, z) {
-        for (const [dx, dz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) box('wall', 0x24282c, x + dx, y + 0.9, z + dz, 0.14, 1.8, 0.14);
-        cyl('wall', 0x8a6244, x, y + 3.0, z, 1.5, 2.4, lite ? 8 : 14);
-        cyl('wall', 0x5d4433, x, y + 4.6, z, 1.65, 0.8, lite ? 8 : 14, 0.1);
-    }
-    function parapet(E, top, hex, capHex, h = 1.0) {
-        band('wall', hex, E, top + h / 2, h, 0.02, 0.3);
-        band('wall', capHex, E, top + h + 0.06, 0.12, 0.1, 0.5);
-        const [w, d] = [E[0].len, E[1].len];
-        const roof = { len: w, n: [0, 0], t: [1, 0], mid: [E[3].mid[0] + w / 2, E[2].mid[1] + d / 2], ry: 0 };
-        facade(roof, 0, top + 0.05, w, d, 0, 0, w, d, 0x6a6660, 0, 0, true);
-    }
-    // Shopfront row along one edge (ground floor).
-    function shopRow(e, G, frameHex, awnHex, signBase, every = 1) {
-        const bays = Math.max(1, Math.round(e.len / 4.2)), bw = e.len / bays;
-        facade(e, 0, 0.5, e.len - 0.3, G - 1.5, 0.04, 2, bw, G - 1.5, frameHex, 0.92, 0.95);
-        for (let b = 0; b <= bays; b++) face('wall', frameHex, e, -e.len / 2 + b * bw, G / 2, 0.1, 0.45, G, 0.3);
-        face('wall', frameHex, e, 0, 0.25, 0.12, e.len, 0.5, 0.3, 0);
-        face('wall', frameHex, e, 0, G - 0.5, 0.12, e.len, 1.0, 0.3, 0);
-        for (let b = 0; b < bays; b++) {
-            const u = -e.len / 2 + (b + 0.5) * bw;
-            if (b % every === 0) { sign(e, u, G - 0.5, 0.3, Math.min(bw - 0.6, 3.6), signBase + b); awning(e, u, G - 1.25, bw - 0.5, awnHex); }
-        }
-    }
-    // Punched-window floors with sills (and optional eyebrow ledges for Art Deco).
-    function windowFloors(E, y0, floors, F, wallHex, cellW, opts = {}) {
-        E.forEach((e, ei) => {
-            facade(e, 0, y0, e.len, floors * F, 0.02, opts.kind ?? 0, cellW, F, wallHex, opts.winW ?? 0.55, opts.winH ?? 0.58);
-            if (lite && !opts.always) return;
-            const cells = Math.max(1, Math.round(e.len / cellW)), cw = e.len / cells;
-            for (let f = 0; f < floors; f++) {
-                const y = y0 + f * F;
-                if (opts.sills !== false) for (let c = 0; c < cells; c++) face('wall', opts.sillHex ?? 0xf1ebdf, e, -e.len / 2 + (c + 0.5) * cw, y + F * (0.5 - (opts.winH ?? 0.58) / 2) - 0.06, 0.1, cw * (opts.winW ?? 0.55) + 0.25, 0.1, 0.22, 0);
-                if (opts.eyebrow) face('wall', opts.eyebrow, e, 0, y + F * 0.86, 0.45, e.len + 0.6, 0.12, 0.9, 0);
-                if (opts.floorBand) face('wall', opts.floorBand, e, 0, y + 0.08, 0.05, e.len + 0.1, 0.16, 0.12, 0);
-            }
-        });
-    }
-
-    // ---------- the ten types; each fills K for one building of footprint w x d, height h ----------
-    const PASTEL = [0xf2c6c2, 0xbfe3dc, 0xf6e2b3, 0xc9d7f0, 0xe9d3ec, 0xf7d2b0];
-    const BRICK = [0x9b4f3a, 0x8a5a44, 0xa8644a, 0x7d4a3a];
-    const helpers = { rectEdges, at, box, put, cyl, face, facade, band, sign, shopRow, acUnits, waterTank, windowFloors, parapet, lite, THREE };
-    const gen = {
-        // Corner shop or diner: 1-2 storeys, shopfronts on the two street faces, sign, awnings, rooftop sign.
-        B1(kit, w, d, h, s) {
-            const { rectEdges, box, facade, sign, shopRow, acUnits, windowFloors, parapet, lite } = kit;
-            const E = rectEdges(w, d), G = 4.4, wall = PASTEL[s % 6], frame = [0x2f3b45, 0xf1ebdf, 0x1f3a5f][s % 3];
-            const awn = [0x1f6f73, 0x9c3d33, 0x2f4a7a, 0xd28a2f, 0x4a6b3a][s % 5];
-            shopRow(E[0], G, frame, awn, s * 3, 1);
-            shopRow(E[1], G, frame, awn, s * 3 + 2, 2);
-            for (const e of [E[2], E[3]]) facade(e, 0, 0, e.len, G, 0.02, 0, 3, G, wall, 0.2, 0.3);
-            const top = Math.max(h - 1, G + 0.5);
-            if (top - G > 2.5) windowFloors(E, G, 1, top - G, wall, 3.3, { eyebrow: lite ? 0 : 0xffffff });
-            else E.forEach(e => facade(e, 0, G, e.len, top - G, 0.02, 0, 3, top - G, wall, 0.01, 0.01));
-            parapet(E, top, wall, 0xffffff, 1.0);
-            if (s % 3 === 0) { // rooftop pole sign (diner)
-                box('wall', 0x2b2f33, w * 0.25, top + 2.2, d * 0.2, 0.25, 4.4, 0.25);
-                box('glow', [0xff4f7b, 0x4fd6ff, 0xffd24f][s % 3 === 0 ? (s >> 2) % 3 : 0], w * 0.25, top + 4.6, d * 0.2, 3.2, 1.2, 0.3);
-            } else acUnits(-w * 0.25, top, -d * 0.2, 2);
-        },
-        // Small office or clinic: lobby, ribbon windows, vertical fins, roof plant.
-        B2(kit, w, d, h, s) {
-            const { rectEdges, at, box, face, facade, sign, acUnits, parapet, lite } = kit;
-            const E = rectEdges(w, d), G = 4.6, floors = Math.max(1, Math.round((h - G - 1) / 3.6)), F = (h - G - 1) / floors;
-            const clinic = s % 4 === 0, wall = [0xd9d6cf, 0xc3ccd3, 0xe7e1d6, 0x9aa5ad][s % 4];
-            facade(E[0], 0, 0.3, w - 1, G - 0.9, 0.03, 2, 2.5, G - 0.9, 0x2a3138, 0.95, 0.95);
-            for (const e of E.slice(1)) facade(e, 0, 0, e.len, G, 0.02, 1, 1.6, G, wall, 0.9, 0.7);
-            box('wall', 0x30363c, 0, G - 0.3, d / 2 + 1.2, w * 0.55, 0.25, 2.4);
-            if (!lite) for (const x of [-w * 0.25, w * 0.25]) box('wall', 0x7b858c, x, (G - 0.4) / 2, d / 2 + 2.2, 0.15, G - 0.4, 0.15);
-            E.forEach(e => {
-                facade(e, 0, G, e.len, floors * F, 0.02, 1, 1.6, F, wall, 0.92, 0.62);
-                if (!lite) for (let k = 0; k <= 4; k++) face('wall', s % 2 ? 0xb08a52 : 0x5c6670, e, -e.len / 2 + 0.3 + k * (e.len - 0.6) / 4, G + floors * F / 2, 0.25, 0.14, floors * F, 0.5, 0);
-            });
-            parapet(E, h - 1, wall, 0x5c6670, 1.0);
-            if (clinic) { const [x, z] = at(E[0], -w * 0.3, 0.3); box('glow', 0x3fe08a, x, G + 1.4, z, 1.6, 0.5, 0.15); box('glow', 0x3fe08a, x, G + 1.4, z, 0.5, 1.6, 0.15); sign(E[0], w * 0.15, G - 0.6, 1.35, 3.6, 21 + (s % 3)); }
-            else sign(E[0], 0, G - 0.6, 1.35, 4, 6 + (s % 4) * 5);
-            acUnits(-w * 0.3, h - 1, -d * 0.1, lite ? 1 : 3);
-            if (!lite) box('wall', 0x9aa0a4, w * 0.3, h + 2, d * 0.25, 0.1, 6, 0.1);
-        },
-        // Parking garage: open decks, stair tower, blue P sign, light poles on the roof.
-        B3(kit, w, d, h, s) {
-            const { rectEdges, at, box, face, facade, lite } = kit;
-            const E = rectEdges(w, d), floors = Math.max(2, Math.round(h / 3.1)), F = h / floors;
-            E.forEach(e => {
-                facade(e, 0, 0, e.len, h, 0.0, 4, 3.2, F, 0xc7c3ba, 0.95, 0.62);
-                for (let f = 0; f <= floors; f++) face('wall', 0xc9c5bc, e, 0, f * F + 0.1, 0.12, e.len + 0.2, f === 0 ? 0.2 : 0.95, 0.3, 0);
-            });
-            box('wall', 0xb9b4aa, w / 2 - 1.4, h / 2 + 0.8, -d / 2 + 1.4, 2.8, h + 1.6, 2.8);
-            facade(rectEdges(2.8, 2.8, w / 2 - 1.4, -d / 2 + 1.4)[1], 0, 1, 0.9, h - 1, 0.01, 1, 0.9, 3, 0xb9b4aa, 0.9, 0.95);
-            const [x, z] = at(E[0], -w * 0.3, 0.3);
-            box('glow', 0x2f7dff, x, 3.2, z, 1.4, 1.4, 0.2); box('glow', 0xffffff, x, 3.2, z + 0.06, 0.5, 0.9, 0.12);
-            if (!lite) for (const [px, pz] of [[-w * 0.3, -d * 0.3], [w * 0.1, d * 0.3]]) { box('wall', 0x5c6266, px, h + 2.6, pz, 0.15, 5, 0.15); box('glow', 0xfff1c9, px, h + 5.1, pz, 0.8, 0.15, 0.35); }
-        },
-        // Pastel Art Deco walk-up: eyebrow ledges, centre fin with name, stepped parapet, porch.
-        B4(kit, w, d, h, s) {
-            const { rectEdges, at, box, facade, band, shopRow, acUnits, windowFloors, parapet, lite } = kit;
-            const E = rectEdges(w, d), G = 4.0, floors = Math.max(1, Math.round((h - G - 1.5) / 3.3)), F = (h - G - 1.5) / floors, wall = PASTEL[s % 6], trim = 0xfbf7ef;
-            const shop = s % 3 === 0;
-            if (shop) shopRow(E[0], G, trim, [0x1f6f73, 0xd28a2f, 0x9c3d33][s % 3], s * 5 + 1, 1);
-            else { facade(E[0], 0, 0, w, G, 0.02, 0, 3.3, G, wall, 0.5, 0.55); box('wall', trim, 0, 0.3, d / 2 + 1.2, 3, 0.6, 1.6); box('wall', trim, 0, G - 0.4, d / 2 + 1, 3.6, 0.2, 2); }
-            for (const e of E.slice(1)) facade(e, 0, 0, e.len, G, 0.02, 0, 3.3, G, wall, 0.5, 0.55);
-            windowFloors(E, G, floors, F, wall, 3.3, { eyebrow: trim, sillHex: trim, winW: 0.62 });
-            const top = h - 1.5;
-            band('wall', trim, E, G - 0.1, 0.25, 0.08);
-            parapet(E, top, wall, trim, 1.2);
-            // centre fin and stepped crown on the front
-            const [fx, fz] = at(E[0], 0, 0.4);
-            box('wall', trim, fx, (G + top) / 2 + 1.5, fz, 1.1, top - G + 3, 0.8);
-            box('wall', wall, fx, top + 2.2, fz - 0.6, 3.4, 1.6, 0.6);
-            if (!lite) for (let k = 0; k < 3; k++) box('wall', [0x2bb3a3, 0xf28aa0, 0xf6c15b][s % 3], fx, G + 1.5 + k * 1.6, fz + 0.45, 0.6, 0.9, 0.12);
-            acUnits(-w * 0.25, top, -d * 0.25, 1);
-        },
-        // Brick walk-up with front fire escape and water tank; every fourth one is a loft with big windows.
-        B5(kit, w, d, h, s) {
-            const { rectEdges, at, box, put, face, facade, band, sign, shopRow, acUnits, waterTank, windowFloors, lite, THREE } = kit;
-            const E = rectEdges(w, d), G = 4.2, floors = Math.max(1, Math.round((h - G - 1.2) / 3.2)), F = (h - G - 1.2) / floors;
-            const brick = BRICK[s % 4], loft = s % 4 === 3, stone = 0xd8c8a8;
-            if (s % 2 === 0) shopRow(E[0], G, 0x2b2f33, [0x2f4a3a, 0x7a3b2e, 0x1f3a5f][s % 3], s * 7 + 2, 1);
-            else { facade(E[0], 0, 0, w, G, 0.02, 3, 3.2, G, brick, 0.45, 0.6); box('wall', stone, 0, 0.45, d / 2 + 1, 2.4, 0.9, 2); }
-            for (const e of E.slice(1)) facade(e, 0, 0, e.len, G, 0.02, 3, 3.2, G, brick, 0.45, 0.6);
-            windowFloors(E, G, floors, F, brick, loft ? 4.8 : 2.5, { kind: 3, sillHex: stone, winW: loft ? 0.8 : 0.5, winH: loft ? 0.7 : 0.62 });
-            const top = h - 1.2;
-            band('wall', stone, E, G, 0.3, 0.1);
-            band('wall', stone, E, top + 0.2, 0.5, 0.35, 0.7);
-            band('wall', brick, E, top + 0.8, 0.8, 0.0, 0.3);
-            if (!loft && !lite) { // fire escape on the front
-                const e = E[0], fw = w * 0.5;
-                for (let f = 0; f < floors; f++) {
-                    const y = G + f * F + 0.1;
-                    face('wall', 0x22262a, e, 0, y, 0.75, fw, 0.06, 1.2, 0);
-                    face('wall', 0x22262a, e, 0, y + 0.95, 1.33, fw, 0.05, 0.05, 0);
-                    for (let k = 0; k <= 6; k++) face('wall', 0x22262a, e, -fw / 2 + k * fw / 6, y + 0.48, 1.33, 0.04, 0.9, 0.04, 0);
-                    const [lx, lz] = at(e, fw * 0.3, 0.9);
-                    const g = new THREE.BoxGeometry(0.5, F * 1.1, 0.05).rotateX(-0.5).rotateY(e.ry).translate(lx, y + F / 2, lz);
-                    put('wall', g, 0x22262a, 0);
-                }
-            }
-            if (loft) { const [x, z] = at(E[0], w * 0.25, 0.05); box('wall', 0x55606a, x, 1.8, z, 3, 3.6, 0.1); sign(E[0], -w * 0.15, G - 0.5, 0.25, 3.6, 25); }
-            if (s % 3 !== 2) waterTank(w * 0.2, top + 0.1, -d * 0.2); else acUnits(-w * 0.3, top, 0, 2);
-        },
-        // CBD tower: podium, curtain wall with fins, setback, lit crown and mast.
-        A1(kit, w, d, h, s) {
-            const { rectEdges, box, cyl, face, facade, sign, lite } = kit;
-            const E = rectEdges(w, d), G = 8, podium = 14, wall = [0x2c3a48, 0x1f4a4a, 0x4a3a28, 0x2a3346][s % 4];
-            E.forEach(e => facade(e, 0, 0.4, e.len - 1, G - 0.8, 0.5, 2, 3.5, G - 0.8, 0x1a1f24, 0.96, 0.97));
-            box('wall', 0x3a4148, 0, G + 0.4, 0, w + 1.6, 0.8, d + 1.6);
-            E.forEach(e => facade(e, 0, G + 0.8, e.len, podium - G - 0.8, 0.02, 1, 1.5, 3.6, 0xb8bec4, 0.92, 0.7));
-            const sw = w * 0.82, sd = d * 0.82, mid = podium + (h - podium) * 0.68;
-            const T1 = rectEdges(sw, sd);
-            box('wall', 0x3a4148, 0, podium + 0.2, 0, w, 0.4, d);
-            T1.forEach(e => {
-                facade(e, 0, podium + 0.4, e.len, mid - podium - 0.4, 0.02, 1, 1.5, 3.8, wall, 0.94, 0.78);
-                if (!lite) for (let k = 0; k <= Math.round(e.len / 3); k++) face('wall', 0x9aa5ad, e, -e.len / 2 + k * e.len / Math.round(e.len / 3), (podium + mid) / 2, 0.18, 0.12, mid - podium, 0.35, 0);
-            });
-            const T2 = rectEdges(sw * 0.78, sd * 0.78);
-            box('wall', 0xc9ced1, 0, mid + 0.3, 0, sw + 0.4, 0.6, sd + 0.4);
-            T2.forEach(e => facade(e, 0, mid + 0.6, e.len, h - mid - 0.6, 0.02, 1, 1.5, 3.8, wall, 0.94, 0.78));
-            box('glow', [0xbfe8ff, 0xffe6b0, 0xc9ffd9, 0xffc9e6][s % 4], 0, h + 0.6, 0, sw * 0.78 + 0.3, 1.2, sd * 0.78 + 0.3);
-            box('wall', 0x2c3236, 0, h + 2, 0, sw * 0.6, 2.4, sd * 0.6);
-            if (s % 2 === 0) { cyl('wall', 0xc9ced1, 0, h + 12, 0, 0.35, 18, 8, 0.08); box('glow', 0xff3b3b, 0, h + 21.2, 0, 0.5, 0.5, 0.5); }
-            sign(E[0], 0, podium - 2.2, 0.6, Math.min(w * 0.5, 14), 28 + (s % 2));
-        },
-        // Resort hotel: white slab, balconies on every bay, porte-cochere, rooftop name sign, pool deck.
-        A2(kit, w, d, h, s) {
-            const { rectEdges, box, put, cyl, face, facade, sign, parapet, lite, THREE } = kit;
-            const E = rectEdges(w, d), G = 6, floors = Math.max(3, Math.round((h - G - 1.5) / 3.2)), F = (h - G - 1.5) / floors;
-            const wall = [0xf5f1e8, 0xf2e6d8, 0xe8f0ef][s % 3], accent = [0x2bb3a3, 0xf28aa0, 0x3b7bd8][s % 3];
-            E.forEach(e => facade(e, 0, 0.3, e.len - 1, G - 0.6, 0.3, 2, 3.6, G - 0.6, 0x1c2a30, 0.96, 0.96));
-            E.forEach((e, ei) => {
-                facade(e, 0, G, e.len, floors * F, 0.02, 0, 3.6, F, wall, 0.62, 0.72);
-                if (lite && ei > 1) return;
-                const bays = Math.max(1, Math.round(e.len / 3.6)), bw = e.len / bays;
-                for (let f = 0; f < floors; f++) {
-                    const y = G + f * F;
-                    face('wall', wall, e, 0, y + 0.1, 0.7, e.len, 0.2, 1.4, 0);
-                    if (!lite) face('glass_rail', 0, e, 0, y + 0.7, 1.38, e.len, 0.9, 0.04, 0);
-                    if (!lite) for (let b = 0; b <= bays; b++) face('wall', wall, e, -e.len / 2 + b * bw, y + F / 2, 0.7, 0.18, F, 1.4, 0);
-                }
-            });
-            // Entrance canopy: modest, white with a thin accent fascia.
-            box('wall', 0xf5f1e8, 0, G - 0.55, d / 2 + 1.6, Math.min(w * 0.28, 9), 0.35, 3);
-            box('wall', accent, 0, G - 0.55, d / 2 + 3.1, Math.min(w * 0.28, 9) + 0.1, 0.42, 0.12);
-            for (const x of [-1, 1]) cyl('wall', 0xf5f1e8, x * Math.min(w * 0.12, 3.8), (G - 0.75) / 2, d / 2 + 2.8, 0.18, G - 0.75, 10);
-            const top = h - 1.5;
-            parapet(E, top, wall, accent, 1.2);
-            put('glow', new THREE.PlaneGeometry(w * 0.4, d * 0.3).rotateX(-Math.PI / 2).translate(-w * 0.15, top + 0.12, 0), 0x2fb8d8, 0);
-            box('wall', 0x2b2f33, w * 0.2, top + 2.5, -d * 0.3, w * 0.45, 0.2, 0.2);
-            sign(E[0], 0, top + 2.6, 0.2, w * 0.55, 26 + (s % 3));
-        },
-        // Art Deco residential mid-rise: banded pastel facade, corner balconies, stepped central tower.
-        A3(kit, w, d, h, s) {
-            const { rectEdges, box, face, facade, shopRow, windowFloors, parapet, lite } = kit;
-            const E = rectEdges(w, d), G = 5, top = h - 2, floors = Math.max(3, Math.round((top - G) / 3.3)), F = (top - G) / floors;
-            const wall = PASTEL[(s + 2) % 6], trim = 0xfbf7ef;
-            E.forEach((e, ei) => ei === 0 ? shopRow(e, G, trim, [0x1f6f73, 0xd28a2f][s % 2], s * 4 + 9, 2) : facade(e, 0, 0, e.len, G, 0.02, 2, 3.6, G, 0x1c2a30, 0.9, 0.7));
-            windowFloors(E, G, floors, F, wall, 3.4, { eyebrow: trim, sillHex: trim, winW: 0.6 });
-            if (!lite) E.forEach(e => { for (let f = 1; f < floors; f += 2) face('wall', trim, e, e.len / 2 - 2, G + f * F + 0.1, 0.9, 4, 1.0, 1.8, 0); });
-            parapet(E, top, wall, trim, 1.4);
-            for (let k = 0; k < 3; k++) box('wall', k % 2 ? trim : wall, 0, top + 1.6 + k * 2.2, 0, w * (0.42 - k * 0.1), 2.2, d * (0.42 - k * 0.1));
-            box('glow', [0x4fd6ff, 0xff7bd5][s % 2], 0, top + 8.3, 0, w * 0.12, 0.4, d * 0.12);
-        },
-        // Office slab over a parking podium, corporate sign on top.
-        A4(kit, w, d, h, s) {
-            const { rectEdges, box, face, facade, sign, parapet, lite } = kit;
-            const E = rectEdges(w, d), podium = 13, wall = [0x9aa5ad, 0xc3ccd3][s % 2];
-            E.forEach(e => facade(e, 0, 0, e.len, podium, 0.02, 4, 3.4, podium / 4, 0xc7c3ba, 0.95, 0.6));
-            E.forEach(e => { for (let f = 0; f <= 4; f++) face('wall', 0xc9c5bc, e, 0, f * podium / 4 + 0.1, 0.12, e.len + 0.2, f === 0 ? 0.2 : 0.9, 0.3, 0); });
-            const T = rectEdges(w * 0.9, d * 0.6, 0, -d * 0.15), top = h - 1;
-            box('wall', 0x5c6670, 0, podium + 0.3, -d * 0.15, w * 0.9 + 0.4, 0.6, d * 0.6 + 0.4);
-            T.forEach(e => {
-                facade(e, 0, podium + 0.6, e.len, top - podium - 0.6, 0.02, 1, 1.6, 3.7, wall, 0.9, 0.6);
-                if (!lite) for (let y = podium + 4; y < top; y += 3.7) face('wall', 0xdfe3e6, e, 0, y, 0.35, e.len, 0.15, 0.7, 0);
-            });
-            parapet(T, top, wall, 0x5c6670, 1.0);
-            sign(T[0], 0, top + 2.4, 0.1, w * 0.45, 28 + (s % 2));
-            box('glow', 0x2f7dff, -w * 0.35, 3.4, d / 2 + 0.3, 1.4, 1.4, 0.2);
-        },
-        // Old-town shophouse block: shops all round, stone and brick upper floors, balconies, cornice, tank.
-        A5(kit, w, d, h, s) {
-            const { rectEdges, face, band, shopRow, acUnits, waterTank, windowFloors, parapet, lite } = kit;
-            const E = rectEdges(w, d), G = 4.4, top = h - 1.4, floors = Math.max(2, Math.round((top - G) / 3.25)), F = (top - G) / floors;
-            const stone = [0xe4d3b4, 0xd9c2a0, 0xcfb79a][s % 3], brick = BRICK[s % 4], wall = s % 2 ? brick : stone, trim = 0xf6efe0;
-            E.forEach((e, ei) => shopRow(e, G, ei % 2 ? 0x2f3b45 : trim, [0x1f6f73, 0x9c3d33, 0x2f4a7a, 0x4a6b3a][(s + ei) % 4], s * 11 + ei * 3, ei % 2 + 1));
-            windowFloors(E, G, floors, F, wall, 3.4, { kind: s % 2 ? 3 : 0, sillHex: trim, winW: 0.52, winH: 0.6 });
-            if (!lite) E.forEach(e => { const bays = Math.round(e.len / 3.4), bw = e.len / bays; for (let f = 1; f < floors; f += 2) for (let b = 1; b < bays; b += 2) { const u = -e.len / 2 + (b + 0.5) * bw; face('wall', trim, e, u, G + f * F + 0.15, 0.5, bw * 0.8, 0.14, 1.0, 0); face('wall', 0x24282c, e, u, G + f * F + 1.0, 0.95, bw * 0.8, 0.06, 0.06, 0); for (let k = 0; k <= 6; k++) face('wall', 0x24282c, e, u - bw * 0.4 + k * bw * 0.8 / 6, G + f * F + 0.6, 0.95, 0.035, 0.85, 0.035, 0); } });
-            band('wall', trim, E, G + 0.1, 0.24, 0.2);
-            band('wall', trim, E, top + 0.4, 0.4, 0.5, 0.8);
-            parapet(E, top + 0.6, wall, trim, 0.8);
-            waterTank(-w * 0.25, top + 0.7, -d * 0.2);
-            acUnits(w * 0.1, top + 0.7, d * 0.2, 2);
-        },
+    // A continuous shell per parcel. Keep the ground line exact under iStretch.
+    const traits = {
+        A1: [6, 2, 1, 0x91acbb], A2: [6, 2, 0, 0xffeadb],
+        A3: [5, 2, 0, 0xf2c6c2], A4: [13, 4, 1, 0xabbaba],
+        A5: [4.4, 2, 3, 0xb76649], B1: [4.4, 2, 0, 0xffdead],
+        B2: [4.6, 2, 1, 0xb2cdd4], B3: [0, 4, 4, 0xbdb7ac],
+        B4: [4, 0, 0, 0xc4e2d6], B5: [4.2, 3, 3, 0x99503b]
     };
+    function shell(t, w, d, h, s) {
+        const [G, base, upper, color] = traits[t], E = rectEdges(w, d);
+        const rows = Math.max(1, Math.round((h-G)/3.3)), floor = (h-G)/rows;
+        for (const e of E) {
+            if (G) facade(e, 0, 0, e.len, G, 0, base, 3.5, base===4 ? G/4 : G, color);
+            facade(e, 0, G, e.len, h-G, 0, upper, 3.3, floor, color);
+        }
+        facade({mid:[0,0], n:[0,0], t:[1,0], ry:0}, 0, h, w, d, 0, 0, w, d, 0x696562, 0, 0, true);
+        const front = E[0], trim = 0xffedcd;
+        // Rear faces touch the shell. Visible fronts stand proud of it.
+        if (base===2) {
+            const width = Math.min(w*.75, 6);
+            face('wall', 0x266776, front, 0, G-1.2, .42, width, .18, .84);
+            sign(front, 0, G-1.11+3.8/10.4, .4, 3.8, s%30);
+        }
+        face('wall', trim, front, 0, h-.12, .13, w, .24, .26);
+        box('wall', color, 0, h+.3, 0, w*.5, .6, d*.5);
+    }
 
     // ---------- materials ----------
 
     const sc = document.createElement('canvas');
-    const scale = lite ? 0.5 : 1;
+    const scale = 1;
     sc.width = 2048 * scale; sc.height = 1024 * scale;
     const sx = sc.getContext('2d'), boards = ['#7a3b2e', '#1f3a5f', '#2f4a3a', '#e9dfc8', '#22272b', '#47603a', '#3b2a55', '#8a6a2f', '#0f5f66', '#b23a48'];
     sx.scale(scale, scale);
@@ -482,15 +235,18 @@ export async function installCity({
     sx.fillStyle = '#ffffff'; sx.fillRect(1024, 1024 - 128, 1024, 128);
     const stex = new THREE.CanvasTexture(sc);
     stex.colorSpace = THREE.SRGBColorSpace; stex.anisotropy = showcaseFacadeAnisotropy();
-    const ec = document.createElement('canvas');
-    ec.width = sc.width; ec.height = sc.height;
-    const ex = ec.getContext('2d');
-    ex.globalAlpha = 0.55; ex.drawImage(sc, 0, 0); ex.globalAlpha = 1;
-    ex.scale(scale, scale);
-    ex.fillStyle = '#000'; ex.fillRect(1024, 896, 512, 128);
-    ex.fillStyle = '#fff'; ex.fillRect(1536, 896, 512, 128);
-    const etex = new THREE.CanvasTexture(ec);
-    etex.colorSpace = THREE.SRGBColorSpace; etex.anisotropy = stex.anisotropy;
+    let etex = null;
+    if (!lite) {
+        const ec = document.createElement('canvas');
+        ec.width = sc.width; ec.height = sc.height;
+        const ex = ec.getContext('2d');
+        ex.globalAlpha = 0.55; ex.drawImage(sc, 0, 0); ex.globalAlpha = 1;
+        ex.scale(scale, scale);
+        ex.fillStyle = '#000'; ex.fillRect(1024, 896, 512, 128);
+        ex.fillStyle = '#fff'; ex.fillRect(1536, 896, 512, 128);
+        etex = new THREE.CanvasTexture(ec);
+        etex.colorSpace = THREE.SRGBColorSpace; etex.anisotropy = stex.anisotropy;
+    }
 
     // Facade: a lit MeshStandardMaterial (sun, shadows, fog) whose colour is drawn per window cell.
     // Walls get their albedo here; window glass gets a dark albedo plus an emissive "room behind the glass".
@@ -503,9 +259,9 @@ export async function installCity({
     facadeMat.onBeforeCompile = (sh) => {
         sh.uniforms.uNight = facadeU.uNight; sh.uniforms.uNoise = { value: noiseTex };
         sh.vertexShader = sh.vertexShader
-            .replace('#include <common>', '#include <common>\nattribute vec2 size, cell, win, kind; attribute vec3 wallc;\nvarying vec2 fUv, fSize, fCell, fWin, fKind; varying float fInst; varying vec3 fView, fN, fWall;')
+            .replace('#include <common>', '#include <common>\nattribute float roomDepth; attribute vec2 size, cell, win, kind; attribute vec3 wallc;\nvarying vec2 fUv, fSize, fCell, fWin, fKind; varying float fInst, fDepth; varying vec3 fView, fN, fWall;')
             .replace('#include <begin_vertex>', `#include <begin_vertex>
-                fUv = uv; fSize = size; fCell = cell; fWin = win; fKind = kind; fWall = wallc;
+                fDepth = roomDepth; fUv = uv; fSize = size; fCell = cell; fWin = win; fKind = kind; fWall = wallc;
                 mat4 fm = modelMatrix;
                 #ifdef USE_INSTANCING
                     fm = modelMatrix * instanceMatrix; fInst = float(gl_InstanceID);
@@ -517,7 +273,7 @@ export async function installCity({
                 #endif
                 fView = (fm * vec4(position, 1.0)).xyz - cameraPosition; fN = normalize(mat3(fm) * normal);`);
         sh.fragmentShader = sh.fragmentShader
-            .replace('#include <common>', '#include <common>\nuniform float uNight; uniform sampler2D uNoise;\nvarying vec2 fUv, fSize, fCell, fWin, fKind; varying float fInst; varying vec3 fView, fN, fWall;\n// mediump-safe hash: a 64x64 noise texture, keys are small whole numbers (< 2048, exact in fp16).\nfloat fh(float n) { n = mod(floor(n), 2048.0); return texture2D(uNoise, (vec2(mod(n, 64.0), floor(n / 64.0)) + 0.5) / 64.0).r; }\nvec3 gGlow; float gGlass;')
+            .replace('#include <common>', '#include <common>\nuniform float uNight; uniform sampler2D uNoise;\nvarying vec2 fUv, fSize, fCell, fWin, fKind; varying float fInst, fDepth; varying vec3 fView, fN, fWall;\n// mediump-safe hash: a 64x64 noise texture, keys are small whole numbers (< 2048, exact in fp16).\nfloat fh(float n) { n = mod(floor(n), 2048.0); return texture2D(uNoise, (vec2(mod(n, 64.0), floor(n / 64.0)) + 0.5) / 64.0).r; }\nvec3 gGlow; float gGlass;')
             .replace('#include <color_fragment>', `
                 {
                 float kind = floor(fKind.x + 0.5), base = floor(fKind.y + 0.5), inst = floor(fInst + 0.5);
@@ -549,7 +305,7 @@ export async function installCity({
                     vec3 view = normalize(fView);
                     vec2 wsz = glassy > 0.5 ? cs : cs * fWin;
                     vec2 wf = glassy > 0.5 ? f : (f - vec2(0.5, 0.52) + hw) / fWin;
-                    float depth = kind > 1.5 && kind < 2.5 ? 5.0 : (kind > 3.5 ? 6.0 : 3.6);
+                    float depth = fDepth;
                     vec3 rd = vec3(dot(view, t), view.y, max(-dot(view, n), 0.001));
                     rd.x = abs(rd.x) < 0.001 ? 0.001 : rd.x; rd.y = abs(rd.y) < 0.001 ? 0.001 : rd.y;
                     vec3 room = vec3(wsz, depth), ro = vec3(wf * wsz, 0.0);
@@ -623,6 +379,13 @@ export async function installCity({
     // NaNs for their zero gradients, which bloom spreads across the frame.
     // Use their exact colours directly. Signs retain normal atlas filtering.
     function solidCells(sh) {
+        if (lite) {
+            // The last atlas row reserves two solid cells. UV is constant over
+            // each box. Signs use the rest of the atlas at reduced emission.
+            sh.fragmentShader = sh.fragmentShader.replace('#include <emissivemap_fragment>', `
+                float mask = vMapUv.y < 0.125 && vMapUv.x > 0.5 ? step(.75, vMapUv.x) : .55;
+                totalEmissiveRadiance *= mask * diffuseColor.rgb;`);
+        }
         for (const [chunk, map, uv, solid] of [
             ['map_fragment', 'map', 'vMapUv', 'vec4(1.0)'],
             ['emissivemap_fragment', 'emissiveMap', 'vEmissiveMapUv', 'vec4(vec3(step(0.75, vEmissiveMapUv.x)), 1.0)']
@@ -649,7 +412,7 @@ export async function installCity({
     const shadow = !lite;
     function buildKit(t, w, d, h, s, mode = 'full', roofCut = Infinity) {
         K = newKit(); K.glass_rail = []; K.mode = mode; K.sink = []; K.roofCut = roofCut; rnd = 1 + (s * 9973) % 2147483646;
-        gen[t](helpers, w, d, h, s);
+        shell(t, w, d, h, s);
         finishKit();
         return K;
     }
@@ -780,7 +543,7 @@ export async function installCity({
         bigNear.sort(byDistance);
         for (const B of bigNear) {
             const on = B.distance < NEAR_BIG && rank++ < LIVE_MAX; // only the nearest LIVE_MAX large buildings show details
-            B.live = on;
+            B.b.near = B.live = on;
             if (on && !B.parts && budget > 0) {
                 budget--;
                 const kit = kitFor(B.b, 'geo');
@@ -830,6 +593,39 @@ export async function installCity({
         lods.push({ list, near, mats, tints, stretch, live: new Uint8Array(list.length) });
     }
     addFacades(infillFacades); // every infill facade in one draw call
+    // A4/B3 exception to the outward-only rule. Use world dimensions, independent
+    // of the infill stretch. The box sits on grade and ends at the deck roof.
+    const decks = parcels.filter(b => b.t === 'B3' || b.t === 'A4');
+    const coreGeo = new THREE.BoxGeometry();
+    coreGeo.setAttribute('color', new THREE.BufferAttribute(new Float32Array(72).fill(.28), 3));
+    for (let i=0; i<24; i++) coreGeo.attributes.uv.setXY(i, .6875, .0625);
+    const cores = new THREE.InstancedMesh(coreGeo, boxMat, decks.length);
+    cores.layers.set(DETAIL_LAYER);
+    cores.frustumCulled = false;
+    cores.userData.noBatch = true;
+    cores.name = 'T024-core';
+    group.add(cores);
+    const coreMatrix = new THREE.Matrix4();
+    for (const b of decks) {
+        const alongX = b.w >= b.d;
+        const height = b.t === 'B3' ? b.h : 13;
+        b.core = new THREE.Box3().setFromCenterAndSize(
+            new THREE.Vector3(b.x, height/2, b.z),
+            new THREE.Vector3(alongX ? b.w-.602 : .4, height, alongX ? .4 : b.d-.602));
+    }
+    function updateCores() {
+        let count = 0;
+        for (const b of decks) {
+            if (!b.near) continue;
+            const {min, max} = b.core;
+            coreMatrix.makeScale(max.x-min.x, max.y, max.z-min.z);
+            coreMatrix.setPosition(b.x, max.y/2, b.z);
+            cores.setMatrixAt(count++, coreMatrix);
+        }
+        cores.count = count;
+        cores.visible = count > 0;
+        cores.instanceMatrix.needsUpdate = true;
+    }
     const last = new THREE.Vector3(1e9, 0, 0);
     function updateLod(force) {
         const c = camera.position;
@@ -838,10 +634,10 @@ export async function installCity({
         for (const L of lods) {
             for (let i = 0; i < L.list.length; i++) {
                 const b = L.list[i], dx = b.x - c.x, dz = b.z - c.z;
-                L.live[i] = dx * dx + dz * dz <= NEAR * NEAR;
+                b.near = L.live[i] = dx * dx + dz * dz <= NEAR * NEAR;
             }
         }
-        bigDetails(c, performance.now());
+        bigDetails(c, performance.now()); updateCores();
         camera.updateWorldMatrix(true, false);
         packVisible(true);
     }
@@ -1075,7 +871,7 @@ export async function installCity({
             if (m.isInstancedMesh) m.dispose();
             if (m.castShadow) m.material.dispose();
         }
-        for (const resource of [facadeMat, wallMat, boxMat, railMat, stex, etex, noiseTex]) resource.dispose();
+        for (const resource of [facadeMat, wallMat, boxMat, railMat, stex, etex, noiseTex]) resource?.dispose();
         WORLD.cityV2State = 'failed';
         console.warn('[T-023] reverted city', error);
     }

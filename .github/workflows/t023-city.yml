@@ -50,8 +50,8 @@ jobs:
         name: node --check js/city/*.js
         run: for f in js/city/*.js; do node --check "$f"; done
       - if: steps.gate.outputs.run == '1'
-        name: T-024 S0 budgets (timings on this runner, D-283)
-        run: python3 tools/test/t024_city_check.py --base "$T023_BASE" --preset "${{ matrix.preset }}" --artifacts "$RUNNER_TEMP/t024"
+        name: T-024 §10 checks (timings on this runner, D-283)
+        run: python3 tools/test/t024_city_check.py --base "$T023_BASE" --preset "${{ matrix.preset }}" --artifacts "$RUNNER_TEMP/t024" ${{ matrix.preset == 'DESKTOP_HIGH' && '--mutations' || '' }}
       - uses: actions/upload-artifact@v4
         if: always() && steps.gate.outputs.run == '1'
         with: { name: 't024-${{ matrix.preset }}', path: '${{ runner.temp }}/t024', if-no-files-found: ignore }
