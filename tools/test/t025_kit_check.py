@@ -194,6 +194,58 @@ def budget(args, baseline, reference, stats, trial, samples, stages, cold):
     assert all(stats[k] <= limits[k] for k in binding), stats
 
 
+# Compose each pair at native resolution. Both views use the same WebGL
+# capture code as the paired frame tests and the game's real sky/night hook.
+SHEET = """({preset,views})=>{
+    const {WORLD:{cityV2:city},STATE}=__VH;
+    const sheet=document.createElement('canvas'), ctx=sheet.getContext('2d');
+    sheet.width=2084;
+    sheet.height=12+views.length*826;
+    ctx.fillStyle='#111c29';
+    ctx.fillRect(0,0,sheet.width,sheet.height);
+    for(const [row,[name,pose]] of views.entries()){
+        for(const [col,hour] of [14,23].entries()){
+            const x=12+col*1036, y=12+row*826;
+            test.capture(pose,hour,true);
+            const active=city.kit.active;
+            if(city.kit.state!=='ready'||(name.includes('Close') && !active))
+                throw Error('missing near geometry');
+            if(col===0 && STATE.night>.1 || col===1 && STATE.night<.9)
+                throw Error('wrong sky '+STATE.night);
+            ctx.fillStyle='#f5f8fa';
+            ctx.font='bold 20px sans-serif';
+            ctx.fillText(name,x+3,y+29);
+            ctx.font='16px monospace';
+            ctx.fillStyle='#93dece';
+            ctx.textAlign='right';
+            ctx.fillText(preset+'   /   '+hour+':00   /   '+active+' near',x+1020,y+29);
+            ctx.textAlign='left';
+            ctx.drawImage(__VH.renderer.domElement,x,y+46);
+        }
+    }
+    return sheet.toDataURL('image/png').split(',')[1];
+}"""
+
+
+def sheets(p,preset,out):
+    import base64
+    # Main tower at the western CBD edge faces south on desktop, west on lite.
+    tower = (dict(p=[-176,2,-127],l=[-180,5,-136]) if preset=='DESKTOP_HIGH'
+             else dict(p=[-205,2,-176],l=[-196,5,-180]))
+    groups = {
+        'far': [('Far / skyline',POSES['aerial'])],
+        'mid': [('Mid / Ocean Drive',dict(p=[288,31,-520],l=[165,12,-540]))],
+        'close': [('Close / storefront',dict(p=[140,1.75,-658],l=[145.5,2.25,-660])),
+                  ('Close / tower base',tower)]
+    }
+    out.mkdir(parents=True,exist_ok=True)
+    (out/'poses.json').write_text(json.dumps(groups,indent=2))
+    for name,views in groups.items():
+        data = p.evaluate(SHEET,dict(preset=preset,views=views))
+        (out/(name+'.png')).write_bytes(base64.b64decode(data))
+        print('Sheet',preset,name,flush=True)
+
+
 def run(browser, args):
     preset = args.preset
     base = subprocess.check_output(['git','show',args.base+':js/city/index.js'], text=True)
@@ -222,6 +274,7 @@ def run(browser, args):
                 after = p.evaluate('test.invariants()')
                 assert before[:3]==after[:3] and before[4]==after[4]
                 validate(p,preset)
+                sheets(p,preset,args.artifacts)
     failures(browser,preset)
 
 
