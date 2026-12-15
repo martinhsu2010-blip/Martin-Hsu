@@ -282,6 +282,36 @@ def run(browser, preset, base):
     validate(d,desktop,low)
 
 
+def sheet(path):
+    """Reproduction notes belong with the generated images, outside the checkout."""
+    from PIL import Image, ImageStat
+    data=json.loads((path/'report.json').read_text())
+    manifest=data['manifest']
+    lines=['# T-031 contact sheet', '',
+           'Columns follow 07:00, 14:00, 18:30 and 23:00. Rows use city then kit.',
+           'Seed 5019, 480 × 270, vertical FOV 62°. Each label identifies the full-size PNG.',
+           '', 'Pose | Camera | Target', '--- | --- | ---']
+    for name,pose in manifest['poses'].items():
+        lines.append(f"{name} | {pose['position']} | {pose['target']}")
+    # Report-only display-space warmth proxy. A positive change means
+    # a greater red-blue separation of highlights from shadows.
+    values=[]
+    for frame in data['frames']:
+        with Image.open(path/frame['file']) as image:
+            rgb=image.convert('RGB')
+        luma=rgb.convert('L')
+        key=ImageStat.Stat(rgb,luma.point(lambda v:255 if v>=160 else 0))
+        fill=ImageStat.Stat(rgb,luma.point(lambda v:255 if v<96 else 0))
+        if key.count[0] and fill.count[0]:
+            values.append((key.mean[0]-key.mean[2])-(fill.mean[0]-fill.mean[2]))
+    assert values
+    lines.extend(['',f'Mean (R−B) difference between highlights (Y ≥ 160) and shadows (Y < 96) '
+                  f'is {sum(values)/len(values):.3f} display levels across {len(values)} frames with both bands. '
+                  'This proxy is informational.'])
+    print(lines[-1])
+    (path/'README.md').write_text('\n'.join(lines)+'\n')
+
+
 def exposure(root):
     def collect(side):
         frames = {}
@@ -320,10 +350,14 @@ def exposure(root):
 
 if __name__=='__main__':
     ap=argparse.ArgumentParser()
+    ap.add_argument('--sheet',type=Path)
     ap.add_argument('--reports',type=Path)
     ap.add_argument('--preset')
     ap.add_argument('--base')
     args=ap.parse_args()
+    if args.sheet:
+        sheet(args.sheet)
+        raise SystemExit
     if args.reports:
         exposure(args.reports)
         raise SystemExit

@@ -31,6 +31,8 @@ jobs:
         run: |
           python3 tools/visual_bench/capture.py --flags city kit --presets ${{ matrix.preset }} --out "$RUNNER_TEMP/t031/base"
           python3 tools/visual_bench/capture.py --flags city kit --light --presets ${{ matrix.preset }} --out "$RUNNER_TEMP/t031/light"
+          python3 tools/test/t031_light_check.py --sheet "$RUNNER_TEMP/t031/base"
+          python3 tools/test/t031_light_check.py --sheet "$RUNNER_TEMP/t031/light"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
