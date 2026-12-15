@@ -1,3 +1,4 @@
+import { installLamps } from './lamps.js';
 // T-031. The game interpolates DAY_KEYS and also applies fixed weather directly.
 const noon = { exposure: .36, sunIntensity: 3.1, fogColor: 0x91b5cb };
 const sunset = { exposure: .77 };
@@ -8,12 +9,14 @@ const storm = { exposure: .83 };
 const weather = [sunset, noon, dusk, night, storm];
 const cycle = [night, night, dusk, dusk, sunset, noon, noon, sunset, dusk, night, night];
 
-export function installLight({ lightHooks: h, STATE, scene, camera, WORLD, renderer }) {
+export function installLight(ctx) {
+    const { lightHooks: h, STATE, scene, camera, WORLD, renderer } = ctx;
     const previous = scene.onBeforeRender;
     const saved = [];
     const api = { state: 'loading', dispose };
     const roads = WORLD.roadMaterials.map(m => [m, m.emissive.clone(), m.emissiveIntensity]);
-    const ambient = h.hemiLight.intensity, density = scene.fog.density;
+    const ambient = h.hemiLight.intensity;
+    let density = scene.fog.density, lastFog = density;
     let fx;
 
     function set(params, changes) {
@@ -39,7 +42,8 @@ export function installLight({ lightHooks: h, STATE, scene, camera, WORLD, rende
         const fill = Math.max(0, (.8 - renderer.toneMappingExposure) / .44);
         const moon = Math.max(0, (STATE.night - .85) / .15);
         h.hemiLight.intensity = ambient + .95 * moon;
-        scene.fog.density = density * (1 + .32 * moon);
+        if (lastFog !== scene.fog.density) density = scene.fog.density;
+        lastFog = scene.fog.density = density * (1 + .32 * moon);
         for (let i = 0; i < roads.length; i++) roads[i][0].emissiveIntensity = .46 * fill + .032 * moon;
         if (fx && (!STATE.usePostFX || fx.grade !== h.gradePass)) restoreFX();
         if (!STATE.usePostFX) return;
@@ -67,11 +71,16 @@ export function installLight({ lightHooks: h, STATE, scene, camera, WORLD, rende
     }
     function beforeRender(renderer, root, cam) {
         previous.apply(this, arguments);
-        if (cam === camera) sync();
+        if (cam === camera) {
+            sync();
+            api.lamps.sync();
+        }
     }
     function dispose() {
         if (api.state === 'disposed') return;
         if (scene.onBeforeRender === beforeRender) scene.onBeforeRender = previous;
+        api.lamps?.dispose();
+        api.lamps = null;
         restoreFX();
         h.hemiLight.intensity = ambient;
         scene.fog.density = density;
@@ -89,6 +98,7 @@ export function installLight({ lightHooks: h, STATE, scene, camera, WORLD, rende
         h.DAY_KEYS.forEach(({ p }, i) => set(p, cycle[i]));
         apply();
         sync();
+        api.lamps = installLamps(ctx);
         scene.onBeforeRender = beforeRender;
         api.state = 'ready';
         return api;
