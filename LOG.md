@@ -185,3 +185,4 @@
 2026-12-15: World layout v0.2 + 3D preview (#398), Vista Hills roads (#399), connected streets/varied blocks (#400) merged after Martin's preview reviews. Martin chose flag-first for World 2 (D-297); T-032 contract draft + S0 prompt written; T-031 spec C5/C6 added.
 2026-12-15: T-031 reviewed (CI 11/11, local C3/C4 PASS, own day/night captures) and merged (#401); awaiting Martin's phone check before release.
 2026-12-15: T-031 released (CACHE vh-2026-12-15-01, D-298) after Martin's phone night-drive videos; two known issues deferred to World 2.
+2026-12-15: T-032 S0 reviewed and merged (#404); Claude's own collider check; spec v1.0 written.
