@@ -133,7 +133,7 @@ def measure(path):
                 darkPct=100*dark/pixels)
 
 
-def capture(browser, url, out, preset, flag, times=TIMES, poses=POSES):
+def capture(browser, url, out, preset, flag, times=TIMES, poses=POSES, light=False):
     device, quality = preset.split('_')
     ua = {'PHONE': 'Mozilla/5.0 (Linux; Android 14; Mobile) Chrome/130.0 Mobile Safari/537.36',
           'TABLET': 'Mozilla/5.0 (iPad; CPU OS 17_0 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148'}
@@ -147,11 +147,16 @@ def capture(browser, url, out, preset, flag, times=TIMES, poses=POSES):
         page.route('**/index.html*', expose)
         params = dict(device=device, quality=quality, seed=MANIFEST['seed'])
         page.add_init_script(f'({INIT})({json.dumps(params)})')
-        page.goto(url + FLAGS[flag], timeout=120000)
+        query = FLAGS[flag]
+        if light:
+            query += ("&" if query else "?") + "light=1"
+        page.goto(url + query, timeout=120000)
         page.wait_for_function(READY, timeout=120000)
         actual = page.evaluate("__VH.PROFILE + '_' + __VH.STATE.quality")
         if actual != preset:
             raise RuntimeError(f'Expected {preset}, got {actual}')
+        if light and flag != 'base' and not page.evaluate("__VH.WORLD.cityV2?.light?.state === 'ready'"):
+            raise RuntimeError('light unavailable')
         frames = []
         for clock in times:
             hour = TIMES[clock]
@@ -170,8 +175,10 @@ def capture(browser, url, out, preset, flag, times=TIMES, poses=POSES):
         return frames
 
 
-def save(out, frames):
+def save(out, frames, light=False):
     report = dict(manifest=MANIFEST, flags=FLAGS, frames=frames)
+    if light:
+        report['light'] = True
     (out / 'report.json').write_text(json.dumps(report, indent=2) + '\n')
     # One row per preset/flag/pose, one column per time.
     rows = {}
@@ -193,6 +200,7 @@ def save(out, frames):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--light', action='store_true')
     parser.add_argument('--out', type=Path, required=True)
     for key, choices in [('presets', PRESETS), ('flags', FLAGS), ('times', TIMES), ('poses', POSES)]:
         parser.add_argument('--' + key, nargs='+', choices=list(choices), default=list(choices))
@@ -207,11 +215,11 @@ def main():
         try:
             for preset in args.presets:
                 for flag in args.flags:
-                    frames.extend(capture(browser, url, args.out, preset, flag, args.times, args.poses))
+                    frames.extend(capture(browser, url, args.out, preset, flag, args.times, args.poses, args.light))
         finally:
             browser.close()
             server.shutdown()
-    save(args.out, frames)
+    save(args.out, frames, args.light)
 
 
 if __name__ == '__main__':
