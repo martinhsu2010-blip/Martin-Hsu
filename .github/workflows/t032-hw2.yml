@@ -1,0 +1,35 @@
+name: T-032 H-W2
+on:
+  pull_request:
+    paths:
+      - 'index.html'
+      - 'js/world2/**'
+      - 'tools/world2/**'
+      - 'tools/test/hw2_*'
+      - '.github/workflows/t032-hw2.yml'
+permissions:
+  contents: read
+jobs:
+  lock:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 0}
+      - uses: actions/setup-node@v4
+        with: {node-version: 24}
+      - run: node tools/test/hw2_lock_check.mjs
+  world2:
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: [PHONE_LOW, PHONE_MED, TABLET_MED, DESKTOP_HIGH]
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 0}
+      - uses: actions/setup-node@v4
+        with: {node-version: 24}
+      - run: python3 -m pip install playwright==1.55.0
+      - run: python3 tools/world2/hw2_check.py ${{ matrix.profile }}
