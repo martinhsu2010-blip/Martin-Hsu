@@ -695,11 +695,10 @@
     const WORLD2_ACTIVE = globalThis.__VH_W2_ACTIVE = world2Requested &&
         ![...world2Params.keys()].some(k => k.startsWith('we03') || k === 'fixture' || k.startsWith('scriptedPose'));
     if (world2Requested && !globalThis.__VH_W2_ACTIVE) console.warn('World 2 disabled for synthetic fixtures');
-    function saveKey() { return globalThis.__VH_W2_ACTIVE ? 'vh_save_w2' : 'vh_save'; }
     const VH_I18N = (() => {
         let raw = null, saved = {};
         try {
-            raw = localStorage.getItem(saveKey());
+            raw = localStorage.getItem(globalThis.__VH_W2_ACTIVE ? 'vh_save_w2' : 'vh_save');
             if (globalThis.__VH_W2_ACTIVE && raw === null) {
                 const legacy = localStorage.getItem('vh_save');
                 if (legacy !== null) {
@@ -1688,6 +1687,7 @@
             persistSave();
             return amount;
         }
+        function saveKey() { return globalThis.__VH_W2_ACTIVE ? 'vh_save_w2' : 'vh_save'; }
         function persistSave() {
             SAVE.cash = STATE.cash; SAVE.upgrade = STATE.upgradeLevel;
             try { localStorage.setItem(saveKey(), JSON.stringify(SAVE)); } catch (e) {}

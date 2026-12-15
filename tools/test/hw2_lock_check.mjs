@@ -4,12 +4,12 @@ import fs from 'node:fs';
 import { applyHw2, bytes, digest, hunks } from './hw2_lock.mjs';
 
 const PRE_HW2_SHA = '496583bd55cfe38129514f5b771630eb0aba894d';
-const HASH = '5a32d1069dba8ff8bed1b349392c7fa838b0c7d89058979d494b737c12545d45';
+const HASH = 'e7a1cd2a3333567e3239012beabded02df90f8e713a57d7016f3cbe192b25c03';
 const root = new URL('../../', import.meta.url);
 const git = (...args) => execFileSync('git', args, {cwd:root, encoding:'utf8', maxBuffer:4e6});
 const base = git('show', PRE_HW2_SHA + ':index.html');
 const html = fs.readFileSync(new URL('index.html', root), 'utf8');
-const ids = 'F1 F1 A1 E1 E2 G1 G14 G14 G2 G12 G3 G3 G13 G4 G5 G6 B3b G7 C3 B4 G8 C4 C3 C3 D3 C8 C6 D1 D1 C9 C9 C9 B1 D2 D2 D4 D1 D3 D3 G9 G9 A1 A1'.split(' ');
+const ids = 'F1 F1 A1 E1 E2 E2 G1 G14 G14 G2 G12 G3 G3 G13 G4 G5 G6 B3b G7 C3 B4 G8 C4 C3 C3 D3 C8 C6 D1 D1 C9 C9 C9 B1 D2 D2 D4 D1 D3 D3 G9 G9 A1 A1'.split(' ');
 const gates = new Set([...ids.filter(id => id.startsWith('G')), 'G10', 'G11']);
 const features = new Set([...ids.filter(id => !id.startsWith('G')), 'A2','B2','C1','C2','C5','C10','D5','D6']);
 assert.ok(gates.size <= 15 && features.size <= 30);

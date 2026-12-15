@@ -9,11 +9,15 @@
   ],
   [
     "    const VH_I18N = (() => {\n",
-    "    const world2Params = globalThis.location && new URLSearchParams(location.search);\n    const world2Requested = world2Params?.get('world') === '2';\n    const WORLD2_ACTIVE = globalThis.__VH_W2_ACTIVE = world2Requested &&\n        ![...world2Params.keys()].some(k => k.startsWith('we03') || k === 'fixture' || k.startsWith('scriptedPose'));\n    if (world2Requested && !globalThis.__VH_W2_ACTIVE) console.warn('World 2 disabled for synthetic fixtures');\n    function saveKey() { return globalThis.__VH_W2_ACTIVE ? 'vh_save_w2' : 'vh_save'; }\n    const VH_I18N = (() => {\n"
+    "    const world2Params = globalThis.location && new URLSearchParams(location.search);\n    const world2Requested = world2Params?.get('world') === '2';\n    const WORLD2_ACTIVE = globalThis.__VH_W2_ACTIVE = world2Requested &&\n        ![...world2Params.keys()].some(k => k.startsWith('we03') || k === 'fixture' || k.startsWith('scriptedPose'));\n    if (world2Requested && !globalThis.__VH_W2_ACTIVE) console.warn('World 2 disabled for synthetic fixtures');\n    const VH_I18N = (() => {\n"
   ],
   [
     "            raw = localStorage.getItem('vh_save');\n",
-    "            raw = localStorage.getItem(saveKey());\n            if (globalThis.__VH_W2_ACTIVE && raw === null) {\n                const legacy = localStorage.getItem('vh_save');\n                if (legacy !== null) {\n                    const { cash, upgrade, owned, language } = JSON.parse(legacy) || {};\n                    raw = JSON.stringify({ cash, upgrade, owned, language });\n                }\n            }\n"
+    "            raw = localStorage.getItem(globalThis.__VH_W2_ACTIVE ? 'vh_save_w2' : 'vh_save');\n            if (globalThis.__VH_W2_ACTIVE && raw === null) {\n                const legacy = localStorage.getItem('vh_save');\n                if (legacy !== null) {\n                    const { cash, upgrade, owned, language } = JSON.parse(legacy) || {};\n                    raw = JSON.stringify({ cash, upgrade, owned, language });\n                }\n            }\n"
+  ],
+  [
+    "        function persistSave() {\n",
+    "        function saveKey() { return globalThis.__VH_W2_ACTIVE ? 'vh_save_w2' : 'vh_save'; }\n        function persistSave() {\n"
   ],
   [
     "            try { localStorage.setItem('vh_save', JSON.stringify(SAVE)); } catch (e) {}\n",

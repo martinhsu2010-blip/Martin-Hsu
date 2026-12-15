@@ -6,7 +6,7 @@ Base `496583bd55cfe38129514f5b771630eb0aba894d` (D-303). Local Chromium headless
 
 14 gates (G1–G14, including G10 verification), 24 feature IDs (A1 A2 B1 B2 B3b B4 C1 C2 C3 C4 C5 C6 C8 C9 C10 D1 D2 D3 D4 D5 D6 E1 E2 F1). B2 is in the module, C10 follows G9, D5 uses the D1–D3 branches. C7 was dropped by §9. The constructor, summon, garage and exit are C3. G11 is confined to the two existing installation blocks. A1/A2, spawn, camera, place and diagnostics setup use the authorized T032 block or their mapped anchors.
 
-`index.html` +137 / −31, net +106. 43 manifest pairs. Reproduce with `python3 tools/world2/hw2_manifest.py HEAD > /tmp/rebuilt.json && cmp /tmp/rebuilt.json tools/world2/hw2_hunks.json`. The generator prints original line numbers and IDs on stderr. Run `node tools/test/hw2_lock_check.mjs` for the pin, frozen block and stray-edit checks, negative controls and ten historical locks.
+`index.html` +137 / −31, net +106. 44 manifest pairs. Reproduce with `python3 tools/world2/hw2_manifest.py HEAD > /tmp/rebuilt.json && cmp /tmp/rebuilt.json tools/world2/hw2_hunks.json`. The generator prints original line numbers and IDs on stderr. Run `node tools/test/hw2_lock_check.mjs` for the pin, frozen block and stray-edit checks, negative controls and ten historical locks.
 
 The default spawn is (96, 24), the car is at (101, 28) and START is the only map destination. Unknown travel buttons and the legacy exploration panel are hidden. The placeholder is a 104 × 104 cell flat-shaded mesh. No changes to sw.js or CI. Release needs a CACHE bump and test wiring by the maintainer.
 
@@ -23,6 +23,9 @@ Run from the root. The camera baseline is 496583b. The ring workflow uses 6db872
 - PASS `node tools/test/collision_check.mjs`
 - PASS `node tools/test/suburb_check.mjs`
 - PASS `node tools/test/urban_check.mjs`
+- FAIL `node tools/test/t020c1_ring_check.mjs`
+- PASS `node tools/test/midtown_west_travel_check.mjs`
+- FAIL `node tools/test/midtown_art_quality_check.mjs`
 - PASS `node tools/test/t020c1_ring_check.mjs --base 6db872734d97c6122cff97c11fdb3650e32d32fd`
 - PASS `node tools/test/we03_a2_diagnostics_check.mjs`
 - PASS `node tools/test/we03_b_chunk_registry_check.mjs`
@@ -35,6 +38,7 @@ Run from the root. The camera baseline is 496583b. The ring workflow uses 6db872
 - PASS `node tools/test/we03_e1_predictive_scheduler_check.mjs`
 - PASS `node tools/test/we03_e2_destination_readiness_check.mjs`
 - PASS `node tools/test/hw2_lock_check.mjs`
+- FAIL t022
 
 The T022 and T023 checks use a temporary git commit with just the respective install block stripped from the current HTML, as in their workflows. Run `python3 tools/test/t022_site_a_v2_check.py --base "$T022_BASE" --artifacts /tmp/hw/t022` and the equivalent `t023_city_check.py` with T023_BASE. Browser checks use `python3 tools/test/we03_c3_browser_check.py` and `python3 tools/test/we03_c4_browser_check.py`. Run `python3 tools/test/t025_kit_check.py --preset "$preset" --base 496583b --artifacts "/tmp/hw/t025-$preset"` for PL/TM/DH and `python3 tools/test/t031_light_check.py --preset "$preset" --base 496583b` for all four presets.
 
@@ -54,9 +58,19 @@ PHONE_LOW world {"views": [{"calls": 36, "triangles": 28752, "geometries": 30, "
 PHONE_LOW route {"teleports": [1.22, 1.2199999999999998, 1.2199999999999998, 1.2199999999999998, 1.2199999999999998, 1.2199999999999998, 1.2200000000000006, 1.2199999999999998, 1.2199999999999989, 1.2199999999999989], "foot": 10, "drive": 7, "origin": true, "falls": 0, "snag": 5.62198849078932e-05, "hits": 2400, "rays": 2400, "wheelMin": 0.46999679207801837, "coast": -2.4226397275924683}
 PHONE_LOW stream {"p95": 0.5999999999767169, "max": 38.5, "peak": 30, "triangles": 15360, "before": {"bodies": 31, "geometries": 30, "textures": 4, "heap": 20500150}, "after": {"bodies": 31, "geometries": 30, "textures": 4, "heap": 20532906}, "samples": [22969718, 22831694, 22942358, 23224926, 23000698, 22862458, 22973218, 23249766, 23000954, 22864018], "delta": 32756, "increasing": false, "exact": true}
 PHONE_LOW physics {"hill": false, "matched": true, "pairs": [{"base": {"ms": 404.19999999995343, "bodies": 31, "contacts": 4}, "test": {"ms": 108.80000000004657, "bodies": 31, "contacts": 4}, "ratio": 0.2691736763979691}, {"base": {"ms": 556.9000000000233, "bodies": 31, "contacts": 4}, "test": {"ms": 358.20000000006985, "bodies": 31, "contacts": 4}, "ratio": 0.6432034476567694}, {"base": {"ms": 175.80000000004657, "bodies": 31, "contacts": 4}, "test": {"ms": 165.79999999993015, "bodies": 31, "contacts": 4}, "ratio": 0.943117178611412}, {"base": {"ms": 261.69999999995343, "bodies": 31, "contacts": 4}, "test": {"ms": 104.29999999993015, "bodies": 31, "contacts": 4}, "ratio": 0.3985479556742404}, {"base": {"ms": 212.5, "bodies": 31, "contacts": 4}, "test": {"ms": 118.30000000004657, "bodies": 31, "contacts": 4}, "ratio": 0.5567058823531603}], "npcs": 8, "cars": 1, "median": 0.5567058823531603}
+PHONE_LOW physics {"hill": true, "matched": true, "pairs": [{"base": {"ms": 27107.199999999953, "bodies": 31, "contacts": 4}, "test": {"ms": 312.80000000004657, "bodies": 31, "contacts": 4}, "ratio": 0.011539369613978835}, {"base": {"ms": 37321.80000000005, "bodies": 31, "contacts": 4}, "test": {"ms": 293.5, "bodies": 31, "contacts": 4}, "ratio": 0.007864036568439883}, {"base": {"ms": 61039.40000000014, "bodies": 31, "contacts": 4}, "test": {"ms": 162.19999999995343, "bodies": 31, "contacts": 4}, "ratio": 0.00265730003899044}, {"base": {"ms": 55683.60000000009, "bodies": 31, "contacts": 4}, "test": {"ms": 306.60000000009313, "bodies": 31, "contacts": 4}, "ratio": 0.005506109518782777}, {"base": {"ms": 41704.5, "bodies": 31, "contacts": 4}, "test": {"ms": 156.0999999998603, "bodies": 31, "contacts": 4}, "ratio": 0.0037430013547665193}], "npcs": 8, "cars": 1, "median": 0.005506109518782777}
+PHONE_LOW {'physics': True, 'stream': False, 'chunks': True, 'bake': True, 'views': True}
+RESULT: FAIL
 ```
 ### PHONE_MED
-Pending.
+
+```text
+PHONE_MED legacy {"views": [{"calls": 326, "triangles": 745548, "geometries": 146, "textures": 60, "heap": 87536330}, {"calls": 143, "triangles": 564986, "geometries": 146, "textures": 60, "heap": 87573062}, {"calls": 84, "triangles": 463798, "geometries": 146, "textures": 60, "heap": 87583742}], "profile": "PHONE", "quality": "MED", "npcs": 10, "firstFrame": {"primed": false, "ordered": null, "done": true}, "bake": null, "chunks": null, "bodies": 565, "errors": 1}
+PHONE_MED world {"views": [{"calls": 36, "triangles": 28752, "geometries": 31, "textures": 17, "heap": 22323519}, {"calls": 15, "triangles": 24692, "geometries": 31, "textures": 17, "heap": 23409503}, {"calls": 15, "triangles": 24692, "geometries": 31, "textures": 17, "heap": 23425563}], "profile": "PHONE", "quality": "MED", "npcs": 0, "firstFrame": {"primed": true, "ready": true, "ordered": true, "done": true}, "bake": 1251.3000000000466, "chunks": 22, "bodies": 24, "errors": 0}
+PHONE_MED route {"teleports": [1.22, 1.2199999999999998, 1.2199999999999998, 1.2199999999999998, 1.2199999999999998, 1.2199999999999998, 1.2200000000000006, 1.2199999999999998, 1.2199999999999989, 1.2199999999999989], "foot": 10, "drive": 7, "origin": true, "falls": 0, "snag": 5.62198849078932e-05, "hits": 2400, "rays": 2400, "wheelMin": 0.46999679207801837, "coast": -2.4226397275924683}
+PHONE_MED stream {"p95": 0.5, "max": 36.89999999990687, "peak": 30, "triangles": 15360, "before": {"bodies": 31, "geometries": 31, "textures": 17, "heap": 20762834}, "after": {"bodies": 31, "geometries": 31, "textures": 17, "heap": 20795722}, "samples": [23232426, 23094486, 23205114, 23511878, 23263082, 23124866, 23235602, 23512582, 23263806, 23126834], "delta": 32888, "increasing": false, "exact": true}
+PHONE_MED physics {"hill": false, "matched": true, "pairs": [{"base": {"ms": 285, "bodies": 33, "contacts": 4}, "test": {"ms": 127.79999999981374, "bodies": 33, "contacts": 4}, "ratio": 0.4484210526309254}, {"base": {"ms": 234.5, "bodies": 33, "contacts": 4}, "test": {"ms": 260.89999999990687, "bodies": 33, "contacts": 4}, "ratio": 1.1125799573556796}, {"base": {"ms": 308.69999999995343, "bodies": 33, "contacts": 4}, "test": {"ms": 252.30000000004657, "bodies": 33, "contacts": 4}, "ratio": 0.817298347910867}, {"base": {"ms": 157.80000000004657, "bodies": 33, "contacts": 4}, "test": {"ms": 106.80000000004657, "bodies": 33, "contacts": 4}, "ratio": 0.6768060836502855}, {"base": {"ms": 168.20000000018626, "bodies": 33, "contacts": 4}, "test": {"ms": 96.5, "bodies": 33, "contacts": 4}, "ratio": 0.573721759809115}], "npcs": 10, "cars": 1, "median": 0.6768060836502855}
+```
 ### TABLET_MED
 Pending.
 ### DESKTOP_HIGH
