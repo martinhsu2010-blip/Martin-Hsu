@@ -85,18 +85,59 @@ const box = (x, z, w, d, h, y = null, ry = 0) => [x, z, w, d, h, y ?? (Math.min(
 { const f = new THREE.Mesh(new THREE.PlaneGeometry(28, 20), new THREE.MeshBasicMaterial({ color: 0xe8f6ff, side: THREE.DoubleSide })); f.position.set(-880, 36, 364); f.rotation.y = Math.PI / 2; scene.add(f); }
 const marina = []; for (let x = 290; x <= 430; x += 35) { marina.push(box(x, 500, 5, 34, 1.2, 1)); marina.push(box(x + 12, 492, 6, 14, 3, 0.4)); } instBoxes(marina, 0xf4f1ea);
 
-// ---- city grid on the new terrain (bridges where streets cross the river) ----
-const ROAD = 0x555a63;
-for (const x of AVX) { const z1 = x < -340 ? 300 : 892; ribbon(sample([x, -880], [x, z1], 15), 20, ROAD, { lift: 0.8 }); }
-for (const z of CZ) { const pts = sample([z >= 360 ? -340 : -640, z], [232, z], 15); let seg = [];
-  for (const p of pts) { if (river(p[0], p[1]).d < river(p[0], p[1]).W + 4 && !AVX.some(a => Math.abs(a - p[0]) < 12)) { ribbon(seg, 14, ROAD, { lift: 0.8 }); seg = []; } else seg.push(p); } ribbon(seg, 14, ROAD, { lift: 0.8 }); }
-// bridge girders + landmark cable-stayed bridge on Avenue 0 + footbridge
-const girders = [];
-for (const x of [-240, -120, 0, 110, -330]) { let zb = 0, db = 1e9; for (let z = 300; z < 600; z += 2) { const r = river(x, z); if (r.d < db) { db = r.d; zb = z; } } const r = river(x, zb);
-  girders.push(box(x, zb, x === -330 ? 6 : 22, r.W * 2 + 24, 3, r.water + 4.6)); if (x === -330) ribbon(sample([x, zb - r.W - 30], [x, zb + r.W + 30], 6), 5, 0x47c6d9, { lift: 0.4 });
-  if (x === 0) { const top = r.water + 70; for (const s of [-1, 1]) { girders.push(box(x + 14 * s, zb, 4, 4, 70, r.water)); }
-    const lp = []; for (const s of [-1, 1]) for (let k = 1; k <= 5; k++) for (const e of [-1, 1]) lp.push(x + 14 * s, top - k * 6, zb, x + 11 * s, r.water + 8, zb + e * k * 11);
-    const lg = new THREE.BufferGeometry(); lg.setAttribute('position', new THREE.Float32BufferAttribute(lp, 3)); scene.add(new THREE.LineSegments(lg, new THREE.LineBasicMaterial({ color: 0xffffff }))); } }
+// ---- city streets on the new terrain: one connected network, varied blocks (curved old town, diagonal, roundabout, superblock, river boulevards, stadium ring) ----
+const ROAD = 0x555a63, OX = -1700, OZ = -1600, RES = 4, NX = 650, NZ = 800, OCC = new Uint8Array(NX * NZ), ANG = new Float32Array(NX * NZ).fill(NaN), girders = [];
+function stamp(x, z, r, th, occ) { const i0 = Math.floor((x - r - OX) / RES), i1 = Math.ceil((x + r - OX) / RES), j0 = Math.floor((z - r - OZ) / RES), j1 = Math.ceil((z + r - OZ) / RES);
+  for (let i = Math.max(0, i0); i <= Math.min(NX - 1, i1); i++) for (let j = Math.max(0, j0); j <= Math.min(NZ - 1, j1); j++) { const cx = OX + i * RES, cz = OZ + j * RES; if ((cx - x) ** 2 + (cz - z) ** 2 > r * r) continue; const k = j * NX + i; if (occ) OCC[k] = 1; else if (isNaN(ANG[k])) ANG[k] = th; } }
+const cell = (x, z) => { const i = Math.round((x - OX) / RES), j = Math.round((z - OZ) / RES); return i < 0 || j < 0 || i >= NX || j >= NZ ? -1 : j * NX + i; };
+const occAt = (x, z) => { const k = cell(x, z); return k >= 0 && OCC[k] === 1; }, angAt = (x, z) => { const k = cell(x, z); return k >= 0 && !isNaN(ANG[k]) ? ANG[k] : 0; };
+// road(): draws, marks occupancy, splits at the river unless bridge, adds a girder under each river crossing
+function road(pts, w, { bridge = false, color = ROAD, parent = scene, lift = 0.8 } = {}) {
+  let seg = [], inR = null; const flush = () => { if (seg.length > 1) ribbon(seg, w, color, { lift, parent }); seg = []; };
+  pts.forEach((p, i) => { const r = river(p[0], p[1]), wet = r.d < r.W + 3;
+    if (wet && !bridge) { flush(); return; }
+    if (wet && !inR) inR = p; if (!wet && inR) { const dx = p[0] - inR[0], dz = p[1] - inR[1], th = Math.atan2(dz, dx); girders.push(box((p[0] + inR[0]) / 2, (p[1] + inR[1]) / 2, Math.hypot(dx, dz) + 26, w + 2, 3, r.water + 4.6, -th)); inR = null; }
+    seg.push(p); });
+  flush();
+  for (let i = 0; i < pts.length - 1; i++) { const [ax, az] = pts[i], [bx, bz] = pts[i + 1], th = Math.atan2(bz - az, bx - ax), n = Math.max(1, Math.ceil(Math.hypot(bx - ax, bz - az) / 3));
+    for (let k = 0; k <= n; k++) { const x = ax + (bx - ax) * k / n, z = az + (bz - az) * k / n; stamp(x, z, w / 2 + 3, th, true); if (k % 4 === 0) stamp(x, z, w / 2 + 36, th, false); } } }
+const oldW = z => 1 - sstep(-520, -400, z);                                   // old town weight (curved streets)
+const STAD = { x: -100, z: 760, a: 125, b: 95 }, inStad = (x, z, k = 1) => ((x - STAD.x) / (STAD.a * k)) ** 2 + ((z - STAD.z) / (STAD.b * k)) ** 2 < 1;
+const cut = (pts, f) => { const out = [[]]; pts.forEach(p => f(p) ? (out[out.length - 1].length && out.push([])) : out[out.length - 1].push(p)); return out.filter(s => s.length > 1); };
+// avenues (curved in the old town, extended to the South Boulevard, cut by the stadium ring)
+for (const x of AVX) { const z1 = x < -340 ? 300 : 930; const pts = []; for (let z = -880; z <= z1; z += 12) pts.push([x + 22 * Math.sin(z / 140 + x) * oldW(z), z]);
+  cut(pts, p => inStad(p[0], p[1], 0.92)).forEach(s => road(s, 20, { bridge: true })); }
+road(path([[-420, 300], [-430, 500], [-470, 600]], 12), 16, { bridge: true });                  // Hill Park bridge
+// cross streets (curved in the old town; west ends reach the suburbs; superblock and stadium cuts)
+const SUPER = { z: -280, x0: -420, x1: -240 };
+for (const z of CZ) { const x0 = z >= 360 ? -340 : (z <= 200 ? -800 : -640); const pts = [];
+  for (let x = x0; x <= 232; x += 12) pts.push([x, z + 26 * Math.sin((x + 600) / 170 + z / 300) * oldW(z)]);
+  cut(pts, p => inStad(p[0], p[1], 0.92) || (z === SUPER.z && p[0] > SUPER.x0 + 12 && p[0] < SUPER.x1 - 12)).forEach(s => road(s, 14)); }
+road(sample([-640, 320], [-742, 300], 12), 14);                                                  // to I4 / gorge road
+// mid-block lanes (smaller blocks): x -330 north of the river, CBD alleys
+road(sample([-330, -880], [-330, 380], 12), 9); for (const z of [-340, 20, 140]) road(sample([-180, z], [55, z], 12), 8);
+// Palm Diagonal: Palmwood lookout -> City Hall roundabout -> pier, and the roundabout itself
+road(path([[-430, -740], [-104, -134]], 12), 18); road(path([[-16, -66], [232, 120]], 12), 18);
+{ const c = []; for (let a = 0; a <= Math.PI * 2 + 0.01; a += 0.1) c.push([-60 + Math.cos(a) * 48, -100 + Math.sin(a) * 48]); road(c, 14); }
+// stadium ring
+{ const c = []; for (let a = 0; a <= Math.PI * 2 + 0.01; a += 0.06) c.push([STAD.x + Math.cos(a) * STAD.a, STAD.z + Math.sin(a) * STAD.b]); road(c, 14); }
+// river boulevards on both banks
+for (const s of [-1, 1]) { const pts = []; const P = path(RIVER, 12).filter(p => p[0] > -560 && p[0] < 232);
+  P.forEach((p, i) => { const a = P[Math.max(0, i - 1)], b = P[Math.min(P.length - 1, i + 1)]; let dx = b[0] - a[0], dz = b[1] - a[1]; const L = Math.hypot(dx, dz); const r = river(p[0], p[1]); pts.push([p[0] - dz / L * (r.W + 40) * s, p[1] + dx / L * (r.W + 40) * s]); });
+  road(pts, 14); }
+// Ocean Drive (coast road, north old town -> marina bridge -> Heights), South Boulevard, Heights loop, old town -> north overlook
+road(path([[180, -900], [180, 880], [190, 930], [230, 1000]], 12), 18, { bridge: true });
+road(path([[-625, 965], [-600, 930], [232, 930]], 12), 18);
+{ const c = []; for (let a = 0; a <= Math.PI * 2 + 0.01; a += 0.08) c.push([230 + Math.cos(a) * 190, 1090 + Math.sin(a) * 100]); road(c, 12); }
+road(path([[-420, -880], [-470, -1000], [-560, -1120], [-640, -1180]], 12), 12);
+// Hill Park road: South Town -> cable-car station -> I5
+road(path([[-340, 560], [-470, 600], [-560, 640], [-680, 690], [-735, 700]], 12), 14);
+// bridge girders + landmark cable-stayed bridge on Avenue 0 + footbridge on x -330
+for (const x of [0, -330]) { let zb = 0, db = 1e9; for (let z = 300; z < 600; z += 2) { const r = river(x, z); if (r.d < db) { db = r.d; zb = z; } } const r = river(x, zb);
+  if (x === -330) { ribbon(sample([x, zb - r.W - 30], [x, zb + r.W + 30], 6), 5, 0x47c6d9, { lift: 0.4 }); girders.push(box(x, zb, 6, r.W * 2 + 24, 3, r.water + 4.6)); continue; }
+  for (const s of [-1, 1]) girders.push(box(x + 14 * s, zb, 4, 4, 70, r.water)); const top = r.water + 70;
+  const lp = []; for (const s of [-1, 1]) for (let k = 1; k <= 5; k++) for (const e of [-1, 1]) lp.push(x + 14 * s, top - k * 6, zb, x + 11 * s, r.water + 8, zb + e * k * 11);
+  const lg = new THREE.BufferGeometry(); lg.setAttribute('position', new THREE.Float32BufferAttribute(lp, 3)); scene.add(new THREE.LineSegments(lg, new THREE.LineBasicMaterial({ color: 0xffffff }))); }
 instBoxes(girders, 0x6c6f76);
 
 // ---- mixed land use (each block has a lead use, parcels mix in others; avenue frontage gets shops) ----
@@ -108,32 +149,38 @@ const HGT = { off: { cbd: [60, 210], mid: [25, 70], south: [20, 50], old: [14, 2
 const district = (x, z) => (z <= -420 && x <= 55) ? 'old' : (x > 120) ? 'ocean' : (x > -180 && x < 55 && z <= 300) ? 'cbd' : (z > 470) ? 'south' : 'mid';
 const pick = w => { let t = rnd() * Object.values(w).reduce((a, b) => a + b, 0); for (const k in w) if ((t -= w[k]) <= 0) return k; return Object.keys(w)[0]; };
 const blockUse = {}, parcels = {}; for (const k in USE) parcels[k] = []; const parkTrees = [], parkPads = [];
-const SPECIAL = [[-100, 760, 100], [-60, -100, 46], [HILLPARK.x, HILLPARK.z, 150], [PALMWOOD.x, PALMWOOD.z, 70]];
-for (let x = -620; x <= 230; x += 40) for (let z = -880; z <= 880; z += 40) {
-  if (AVX.some(a => Math.abs(x - a) < 22) || CZ.some(cz => Math.abs(z - cz) < 20)) continue;
-  if (x < -340 && z > 300) continue;
-  if (x > 232) continue; const r = river(x, z); if (r.d < r.W + 30) { if (r.d > r.W + 8 && rnd() < 0.6) parkTrees.push([x, z]); continue; }
-  if (SPECIAL.some(s => Math.hypot(x - s[0], z - s[1]) < s[2])) { if (rnd() < 0.5) parkTrees.push([x + rnd() * 20, z + rnd() * 20]); continue; }
-  const d = district(x, z), bk = `${Math.floor((x + 640) / 120)},${Math.floor((z + 900) / 120)}`;
+const SPECIAL = [[HILLPARK.x, HILLPARK.z, 150], [PALMWOOD.x, PALMWOOD.z, 60]];
+// superblock: mall + plaza; city hall inside the roundabout
+parcels.ret.push(box(-330, -280, 120, 70, 16)); parkPads.push(box(-330, -225, 120, 26, 0.6, height(-330, -225) + 0.2));
+parcels.civ.push(box(-60, -100, 32, 32, 24)); for (const [x, z] of [[-60, -100]]) stamp(x, z, 40, 0, true);
+stamp(-330, -275, 70, 0, true); for (let a = 0; a < 6.28; a += 0.3) stamp(STAD.x + Math.cos(a) * 60, STAD.z + Math.sin(a) * 45, 50, 0, true);
+for (let x = -620; x <= 230; x += 28) for (let z = -880; z <= 1000; z += 28) {
+  const jx = x + (rnd() - .5) * 8, jz = z + (rnd() - .5) * 8;
+  if (x < -340 && z > 300) continue; if (z > 905) continue;
+  const r = river(jx, jz); if (r.d < r.W + 30) { if (r.d > r.W + 8 && rnd() < 0.5 && !occAt(jx, jz)) parkTrees.push([jx, jz]); continue; }
+  if (SPECIAL.some(s => Math.hypot(jx - s[0], jz - s[1]) < s[2])) { if (rnd() < 0.5) parkTrees.push([jx, jz]); continue; }
+  const d = district(jx, jz), bk = `${Math.floor((jx + 640) / 120)},${Math.floor((jz + 900) / 120)}`;
   if (!blockUse[bk]) blockUse[bk] = pick(MIXW[d]);
   let u = rnd() < 0.7 ? blockUse[bk] : pick(MIXW[d]);
-  if (u === 'res' && AVX.some(a => Math.abs(x - a) < 45) && d !== 'cbd') u = 'mix';
-  if (u === 'park') { parkPads.push(box(x, z, 38, 38, 0.6, height(x, z) + 0.2)); for (let k = 0; k < 3; k++) parkTrees.push([x + (rnd() - .5) * 30, z + (rnd() - .5) * 30]); continue; }
+  if (u === 'res' && AVX.some(a => Math.abs(jx - a) < 40) && d !== 'cbd') u = 'mix';
+  const fp = u === 'park' ? 28 : u === 'ret' || u === 'civ' || u === 'ind' ? 26 + rnd() * 4 : u === 'off' && d === 'cbd' ? 22 + rnd() * 6 : 15 + rnd() * 9;
+  const h2 = fp * 0.4; if ([[0, 0], [h2, h2], [-h2, h2], [h2, -h2], [-h2, -h2]].some(([a, b]) => occAt(jx + a, jz + b))) continue;
+  const ry = -angAt(jx, jz);
+  if (u === 'park') { parkPads.push(box(jx, jz, 30, 30, 0.6, height(jx, jz) + 0.2, ry)); for (let k = 0; k < 2; k++) parkTrees.push([jx + (rnd() - .5) * 22, jz + (rnd() - .5) * 22]); stamp(jx, jz, 13, 0, true); continue; }
   const hr = Array.isArray(HGT[u]) ? HGT[u] : (HGT[u][d] || [12, 30]); const hh = lerp(hr[0], hr[1], rnd() * rnd());
-  const fp = u === 'ret' || u === 'civ' || u === 'ind' ? 30 + rnd() * 6 : u === 'off' && d === 'cbd' ? 26 + rnd() * 8 : 18 + rnd() * 12;
-  parcels[u].push(box(x + (rnd() - .5) * 5, z + (rnd() - .5) * 5, fp, u === 'ind' ? fp * 0.8 : fp * (0.8 + rnd() * 0.3), hh));
+  parcels[u].push(box(jx, jz, fp, u === 'ind' ? fp * 0.8 : fp * (0.8 + rnd() * 0.3), hh, null, ry)); stamp(jx, jz, fp * 0.42, 0, true);
 }
-// landmarks: stadium (south), city hall plaza (CBD)
-{ const y = height(-100, 760); const st = new THREE.Mesh(new THREE.CylinderGeometry(78, 70, 24, 32, 1, true), new THREE.MeshLambertMaterial({ color: 0xf2f2f2, side: THREE.DoubleSide })); st.position.set(-100, y + 12, 760); st.scale.z = 0.72; scene.add(st);
-  const pf = new THREE.Mesh(new THREE.CylinderGeometry(60, 60, 0.6, 32), mat(0x58a84a)); pf.position.set(-100, y + 0.5, 760); pf.scale.z = 0.72; scene.add(pf); }
-parcels.civ.push(box(-60, -100, 44, 30, 22)); parkPads.push(box(-60, -60, 60, 26, 0.6, height(-60, -60) + 0.2));
+// stadium
+{ const y = height(STAD.x, STAD.z); const st = new THREE.Mesh(new THREE.CylinderGeometry(78, 70, 24, 32, 1, true), new THREE.MeshLambertMaterial({ color: 0xf2f2f2, side: THREE.DoubleSide })); st.position.set(STAD.x, y + 12, STAD.z); st.scale.z = 0.72; scene.add(st);
+  const pf = new THREE.Mesh(new THREE.CylinderGeometry(60, 60, 0.6, 32), mat(0x58a84a)); pf.position.set(STAD.x, y + 0.5, STAD.z); pf.scale.z = 0.72; scene.add(pf); }
 
 // ---- suburbs redesigned: curved streets, neighbourhood centre, school + park ----
 const SUBC = [[-1080, -480, 'ret'], [-1250, -20, 'civ'], [-930, 80, 'ret']];
 for (let k = 0; k < 10; k++) { if (k === 6) continue; const z0 = -940 + k * 115; const pts = []; for (let x = -1360; x <= -800; x += 20) pts.push([x, z0 + 22 * Math.sin(x / 150 + k * 1.3)]);
   ribbon(pts, 10, 0x6a6e75, { lift: 0.5 });
   for (let i = 0; i < pts.length; i += 2) for (const s of [-1, 1]) { const [x, z] = pts[i], zz = z + 20 * s; if (rnd() < 0.15 || height(x, zz) > 30 || SUBC.some(c => Math.hypot(x - c[0], zz - c[1]) < 70)) continue; parcels.res.push(box(x + (rnd() - .5) * 6, zz, 14 + rnd() * 5, 11 + rnd() * 4, 6 + rnd() * 3)); } }
-for (const x of [-1300, -1050, -850]) ribbon(sample([x, -950], [x, 150], 20), 12, 0x6a6e75, { lift: 0.5 });
+for (const x of [-1300, -1050, -850]) ribbon(sample([x, -950], [x, x === -1050 ? 345 : 150], 20), 12, 0x6a6e75, { lift: 0.5 }); // -1050 reaches the gorge road
+ribbon(sample([-1360, -600], [-1405, -600], 10), 12, 0x6a6e75, { lift: 0.5 }); ribbon(sample([-850, -880], [-800, -880], 10), 12, 0x6a6e75, { lift: 0.5 }); // to ridge road / old town streets
 for (const [x, z, u] of SUBC) { for (let k = 0; k < 4; k++) parcels[u].push(box(x + (k % 2) * 40 - 20, z + (k >> 1) * 40 - 20, 30, 26, u === 'civ' ? 12 : 8)); parkPads.push(box(x + 70, z, 50, 70, 0.6, height(x + 70, z) + 0.2)); }
 for (const u in USE) instBoxes(parcels[u], USE[u]); instBoxes(parkPads, 0x58a84a);
 { const m = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(5, 0), mat(0x3f8f3c), parkTrees.length); parkTrees.forEach((p, i) => { bm.position.set(p[0], height(p[0], p[1]) + 6, p[1]); bm.rotation.set(0, 0, 0); bm.scale.set(1, 1.2, 1); bm.updateMatrix(); m.setMatrixAt(i, bm.matrix); }); scene.add(m); }
@@ -193,6 +240,7 @@ for (let i = 0; i < 9; i++) { const h = 40 + rnd() * 60, x = 40 + i * 45, z = 96
   const m0 = (A0 + 0.0), m1 = A1; link(P(600, m0), P(575, m0 - 0.07), P(520, m0)); link(P(520, m1), P(490, m1 + 0.06), P(450, m1));
   link([-625, 965], [-650, 1050], P(600, A0)); // Vista Drive entrance from I11
   link(P(450, A0), P(420, A0 - 0.05), P(400, A0 + 0.05)); // up to the summit road
+  ribbon(path([P(600, A1), [-1250, 1060], [-1320, 960], [-1430, 830], [-1500, 720]], 12), 10, LANE, { lift: 0.6, parent: gN }); // west end -> campground -> ridge road
   instBoxes(v, 0xf0e6d2); instBoxes(pools, 0x39c0e8);
   const look = P(450, A0 + 0.1); instBoxes([box(look[0], look[1], 30, 20, 0.6, height(look[0], look[1]) + 0.3)], 0x58a84a); label('山景別墅觀景台', look[0], height(look[0], look[1]) + 40, look[1], 0.6); }
 { const tr = new THREE.InstancedMesh(new THREE.ConeGeometry(6, 18, 6), mat(0x2f6b33), 2600); let ti = 0, guard = 0;
@@ -203,7 +251,7 @@ for (const [x, z, r] of [[900, -700, 90], [1100, 300, 140], [800, 1000, 70]]) { 
 
 // ---- labels ----
 [['山頂：天文台・纜車・觀景', MOUNT.x, 300, MOUNT.z], ['環山公路', -1300, 170, 420, .8], ['山脊公路', -1450, 130, -400, .8], ['瀑布・峽谷步道', -900, 110, 330, .8], ['露營地', -1320, 90, 960, .8], ['下坡越野步道', -950, 120, 1060, .8],
- ['棕櫚木高地（舊城，上坡街道）', PALMWOOD.x, 110, PALMWOOD.z], ['中央商務區', -60, 240, -60], ['市政廣場', -60, 60, -100, .7], ['棕櫚河', -330, 40, 395], ['地標斜張橋', 0, 100, 470, .8], ['山丘公園・纜車站', HILLPARK.x, 120, HILLPARK.z, .8],
+ ['棕櫚木高地（舊城，上坡街道）', PALMWOOD.x, 110, PALMWOOD.z], ['中央商務區', -60, 240, -60], ['市政圓環', -60, 60, -100, .7], ['購物中心（超級街區）', -330, 60, -280, .7], ['棕櫚斜向大道', -260, 60, -430, .7], ['沿河大道', -150, 50, 380, .7], ['南岸大道', -300, 50, 930, .7], ['海濱大道', 180, 60, 700, .7], ['山丘公園路', -560, 60, 640, .7], ['棕櫚河', -330, 40, 395], ['地標斜張橋', 0, 100, 470, .8], ['山丘公園・纜車站', HILLPARK.x, 120, HILLPARK.z, .8],
  ['河口遊艇港', 380, 40, 530, .8], ['海濱大道（飯店＋餐廳）', 175, 100, -320], ['度假海灘', 330, 40, -120], ['碼頭・摩天輪', 600, 100, 120], ['南城（住宅＋商店＋學校）', -380, 70, 700], ['體育場', -100, 70, 760, .8],
  ['濱海高地 B1', 260, 130, 1080], ['山景別墅 B2', -720, 130, 1020], ['郊區：曲線街道＋社區中心', -1080, 80, -560], ['北嶺觀景台', -640, 150, -1220, .8], ['外島', 1000, 80, -300, .8],
  ['環城高架', -600, 70, -120, .8], ['西部快速道路 F2', -760, 80, -700, .8], ['橫貫快速道路 F3', -1180, 80, -260, .8], ['南北快速道路 F4', -255, 80, 640, .8]
