@@ -134,7 +134,10 @@
       "kitActive": 0,
       "meanLuminance": 141.64979574382716,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 0.13657407407407407,
+      "nearWhitePct": 1.0092592592592593,
+      "darkPct": 0.0
     },
     {
       "preset": "DESKTOP_HIGH",
@@ -149,7 +152,10 @@
       "kitActive": 0,
       "meanLuminance": 91.43190293672839,
       "whitePct": 0.0,
-      "blackPct": 0.0038580246913580245
+      "blackPct": 0.0038580246913580245,
+      "brightPct": 0.0015432098765432098,
+      "nearWhitePct": 0.0015432098765432098,
+      "darkPct": 1.695216049382716
     },
     {
       "preset": "DESKTOP_HIGH",
@@ -164,7 +170,10 @@
       "kitActive": 0,
       "meanLuminance": 94.85497166666667,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 0.012345679012345678,
+      "nearWhitePct": 0.0,
+      "darkPct": 3.300925925925926
     },
     {
       "preset": "DESKTOP_HIGH",
@@ -179,7 +188,10 @@
       "kitActive": 0,
       "meanLuminance": 127.2801143117284,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 0.0,
+      "nearWhitePct": 0.0,
+      "darkPct": 0.6481481481481481
     },
     {
       "preset": "DESKTOP_HIGH",
@@ -194,7 +206,10 @@
       "kitActive": 0,
       "meanLuminance": 95.07961781481481,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 0.0007716049382716049,
+      "nearWhitePct": 0.021604938271604937,
+      "darkPct": 0.6419753086419753
     },
     {
       "preset": "DESKTOP_HIGH",
@@ -209,7 +224,10 @@
       "kitActive": 0,
       "meanLuminance": 177.1032434552469,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 0.0,
+      "nearWhitePct": 0.11342592592592593,
+      "darkPct": 0.0
     },
     {
       "preset": "DESKTOP_HIGH",
@@ -224,7 +242,10 @@
       "kitActive": 0,
       "meanLuminance": 104.64237134876542,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 8.823302469135802,
+      "nearWhitePct": 6.8503086419753085,
+      "darkPct": 0.0
     },
     {
       "preset": "DESKTOP_HIGH",
@@ -239,7 +260,10 @@
       "kitActive": 0,
       "meanLuminance": 109.72427547067902,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 0.07407407407407407,
+      "nearWhitePct": 1.4143518518518519,
+      "darkPct": 0.24845679012345678
     },
     {
       "preset": "DESKTOP_HIGH",
@@ -254,7 +278,10 @@
       "kitActive": 0,
       "meanLuminance": 109.30180899999999,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 0.0,
+      "nearWhitePct": 0.06790123456790123,
+      "darkPct": 0.30169753086419754
     },
     {
       "preset": "DESKTOP_HIGH",
@@ -269,7 +296,10 @@
       "kitActive": 0,
       "meanLuminance": 213.87193377623456,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 22.10185185185185,
+      "nearWhitePct": 12.572530864197532,
+      "darkPct": 0.0
     },
     {
       "preset": "DESKTOP_HIGH",
@@ -284,7 +314,10 @@
       "kitActive": 0,
       "meanLuminance": 181.44229506481483,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 11.338734567901234,
+      "nearWhitePct": 7.06712962962963,
+      "darkPct": 0.0
     },
     {
       "preset": "DESKTOP_HIGH",
@@ -299,7 +332,10 @@
       "kitActive": 0,
       "meanLuminance": 194.81491715123457,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 12.689043209876543,
+      "nearWhitePct": 6.902006172839506,
+      "darkPct": 0.0
     },
     {
       "preset": "DESKTOP_HIGH",
@@ -314,7 +350,10 @@
       "kitActive": 0,
       "meanLuminance": 225.24641083641976,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 40.09413580246913,
+      "nearWhitePct": 34.848765432098766,
+      "darkPct": 0.0
     },
     {
       "preset": "DESKTOP_HIGH",
@@ -329,7 +368,10 @@
       "kitActive": 0,
       "meanLuminance": 174.7550879861111,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 5.486111111111111,
+      "nearWhitePct": 2.1867283950617282,
+      "darkPct": 0.0
     },
     {
       "preset": "DESKTOP_HIGH",
@@ -344,7 +386,10 @@
       "kitActive": 0,
       "meanLuminance": 232.73742294753083,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 55.48533950617284,
+      "nearWhitePct": 45.26929012345679,
+      "darkPct": 0.0
     },
     {
       "preset": "DESKTOP_HIGH",
@@ -359,7 +404,10 @@
       "kitActive": 0,
       "meanLuminance": 145.29722374691357,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 9.228395061728396,
+      "nearWhitePct": 3.2121913580246915,
+      "darkPct": 0.0
     },
     {
       "preset": "DESKTOP_HIGH",
@@ -374,7 +422,10 @@
       "kitActive": 0,
       "meanLuminance": 199.45648428549381,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 23.70138888888889,
+      "nearWhitePct": 15.964506172839506,
+      "darkPct": 0.0
     },
     {
       "preset": "DESKTOP_HIGH",
@@ -389,7 +440,10 @@
       "kitActive": 0,
       "meanLuminance": 187.33210701388887,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 6.136574074074074,
+      "nearWhitePct": 2.9089506172839505,
+      "darkPct": 0.0
     },
     {
       "preset": "DESKTOP_HIGH",
@@ -404,7 +458,10 @@
       "kitActive": 0,
       "meanLuminance": 185.45319251234568,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 12.934413580246913,
+      "nearWhitePct": 9.319444444444445,
+      "darkPct": 0.0
     },
     {
       "preset": "DESKTOP_HIGH",
@@ -419,7 +476,10 @@
       "kitActive": 0,
       "meanLuminance": 109.68774058333334,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 0.0015432098765432098,
+      "nearWhitePct": 0.0030864197530864196,
+      "darkPct": 0.10493827160493827
     },
     {
       "preset": "DESKTOP_HIGH",
@@ -434,7 +494,10 @@
       "kitActive": 0,
       "meanLuminance": 150.8700701604938,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 7.2746913580246915,
+      "nearWhitePct": 4.317901234567901,
+      "darkPct": 0.0
     },
     {
       "preset": "DESKTOP_HIGH",
@@ -449,7 +512,10 @@
       "kitActive": 0,
       "meanLuminance": 209.2526940493827,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 32.40277777777778,
+      "nearWhitePct": 32.254629629629626,
+      "darkPct": 0.0
     },
     {
       "preset": "DESKTOP_HIGH",
@@ -464,7 +530,10 @@
       "kitActive": 0,
       "meanLuminance": 101.04284510648148,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 0.0023148148148148147,
+      "nearWhitePct": 0.004629629629629629,
+      "darkPct": 0.23996913580246915
     },
     {
       "preset": "DESKTOP_HIGH",
@@ -479,7 +548,10 @@
       "kitActive": 0,
       "meanLuminance": 178.6021603148148,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 0.09645061728395062,
+      "nearWhitePct": 0.13348765432098766,
+      "darkPct": 0.0015432098765432098
     },
     {
       "preset": "DESKTOP_HIGH",
@@ -494,7 +566,10 @@
       "kitActive": 0,
       "meanLuminance": 72.79630645061727,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 0.0038580246913580245,
+      "nearWhitePct": 0.4783950617283951,
+      "darkPct": 0.017746913580246913
     },
     {
       "preset": "DESKTOP_HIGH",
@@ -509,7 +584,10 @@
       "kitActive": 0,
       "meanLuminance": 168.35890763580247,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 15.675925925925926,
+      "nearWhitePct": 12.92361111111111,
+      "darkPct": 0.0
     },
     {
       "preset": "DESKTOP_HIGH",
@@ -524,7 +602,10 @@
       "kitActive": 0,
       "meanLuminance": 136.45814525771604,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 3.189043209876543,
+      "nearWhitePct": 2.742283950617284,
+      "darkPct": 0.0
     },
     {
       "preset": "DESKTOP_HIGH",
@@ -539,7 +620,10 @@
       "kitActive": 0,
       "meanLuminance": 62.91952817746913,
       "whitePct": 0.0,
-      "blackPct": 0.3888888888888889
+      "blackPct": 0.3888888888888889,
+      "brightPct": 0.0023148148148148147,
+      "nearWhitePct": 0.0030864197530864196,
+      "darkPct": 16.99537037037037
     },
     {
       "preset": "DESKTOP_HIGH",
@@ -554,7 +638,10 @@
       "kitActive": 0,
       "meanLuminance": 50.65320218518518,
       "whitePct": 0.0,
-      "blackPct": 0.16126543209876543
+      "blackPct": 0.16126543209876543,
+      "brightPct": 0.0015432098765432098,
+      "nearWhitePct": 0.0015432098765432098,
+      "darkPct": 44.07253086419753
     },
     {
       "preset": "DESKTOP_HIGH",
@@ -569,7 +656,10 @@
       "kitActive": 0,
       "meanLuminance": 26.89387714814815,
       "whitePct": 0.0,
-      "blackPct": 3.7037037037037037
+      "blackPct": 3.7037037037037037,
+      "brightPct": 0.0,
+      "nearWhitePct": 0.0,
+      "darkPct": 55.46913580246913
     },
     {
       "preset": "DESKTOP_HIGH",
@@ -584,7 +674,10 @@
       "kitActive": 0,
       "meanLuminance": 40.21720313117284,
       "whitePct": 0.0,
-      "blackPct": 3.6597222222222223
+      "blackPct": 3.6597222222222223,
+      "brightPct": 0.0,
+      "nearWhitePct": 0.0,
+      "darkPct": 34.708333333333336
     },
     {
       "preset": "DESKTOP_HIGH",
@@ -599,7 +692,10 @@
       "kitActive": 0,
       "meanLuminance": 44.6631894691358,
       "whitePct": 0.0,
-      "blackPct": 0.06790123456790123
+      "blackPct": 0.06790123456790123,
+      "brightPct": 0.0023148148148148147,
+      "nearWhitePct": 0.004629629629629629,
+      "darkPct": 40.40586419753087
     },
     {
       "preset": "DESKTOP_HIGH",
@@ -614,7 +710,10 @@
       "kitActive": 0,
       "meanLuminance": 57.008904180555554,
       "whitePct": 0.0,
-      "blackPct": 0.06944444444444445
+      "blackPct": 0.06944444444444445,
+      "brightPct": 0.0,
+      "nearWhitePct": 0.0,
+      "darkPct": 4.539351851851852
     },
     {
       "preset": "DESKTOP_HIGH",
@@ -629,7 +728,10 @@
       "kitActive": 0,
       "meanLuminance": 15.066323060185185,
       "whitePct": 0.0,
-      "blackPct": 0.22530864197530864
+      "blackPct": 0.22530864197530864,
+      "brightPct": 0.0,
+      "nearWhitePct": 0.0,
+      "darkPct": 83.74691358024691
     },
     {
       "preset": "DESKTOP_HIGH",
@@ -644,7 +746,10 @@
       "kitActive": 0,
       "meanLuminance": 34.04165590123456,
       "whitePct": 0.0,
-      "blackPct": 0.5856481481481481
+      "blackPct": 0.5856481481481481,
+      "brightPct": 0.0,
+      "nearWhitePct": 0.0,
+      "darkPct": 46.21296296296296
     },
     {
       "preset": "DESKTOP_HIGH",
@@ -659,7 +764,10 @@
       "kitActive": 0,
       "meanLuminance": 61.80936533179012,
       "whitePct": 0.0,
-      "blackPct": 0.5995370370370371
+      "blackPct": 0.5995370370370371,
+      "brightPct": 0.0,
+      "nearWhitePct": 0.0030864197530864196,
+      "darkPct": 48.12191358024691
     },
     {
       "preset": "DESKTOP_HIGH",
@@ -674,7 +782,10 @@
       "kitActive": 0,
       "meanLuminance": 138.63334195370368,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 0.0007716049382716049,
+      "nearWhitePct": 0.4861111111111111,
+      "darkPct": 0.005401234567901234
     },
     {
       "preset": "DESKTOP_HIGH",
@@ -689,7 +800,10 @@
       "kitActive": 0,
       "meanLuminance": 89.95198733796295,
       "whitePct": 0.0,
-      "blackPct": 0.022376543209876542
+      "blackPct": 0.022376543209876542,
+      "brightPct": 0.0007716049382716049,
+      "nearWhitePct": 0.02854938271604938,
+      "darkPct": 5.809413580246914
     },
     {
       "preset": "DESKTOP_HIGH",
@@ -704,7 +818,10 @@
       "kitActive": 0,
       "meanLuminance": 121.79937244444444,
       "whitePct": 0.0,
-      "blackPct": 0.0007716049382716049
+      "blackPct": 0.0007716049382716049,
+      "brightPct": 0.09799382716049383,
+      "nearWhitePct": 0.10493827160493827,
+      "darkPct": 0.9691358024691358
     },
     {
       "preset": "DESKTOP_HIGH",
@@ -719,7 +836,10 @@
       "kitActive": 0,
       "meanLuminance": 145.42980599074073,
       "whitePct": 0.0,
-      "blackPct": 0.13425925925925927
+      "blackPct": 0.13425925925925927,
+      "brightPct": 0.0,
+      "nearWhitePct": 0.0,
+      "darkPct": 6.952160493827161
     },
     {
       "preset": "DESKTOP_HIGH",
@@ -734,7 +854,10 @@
       "kitActive": 0,
       "meanLuminance": 95.16631066666666,
       "whitePct": 0.0,
-      "blackPct": 0.0015432098765432098
+      "blackPct": 0.0015432098765432098,
+      "brightPct": 0.0,
+      "nearWhitePct": 0.007716049382716049,
+      "darkPct": 2.1041666666666665
     },
     {
       "preset": "DESKTOP_HIGH",
@@ -749,7 +872,10 @@
       "kitActive": 0,
       "meanLuminance": 178.39490045370368,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 0.0,
+      "nearWhitePct": 0.11188271604938271,
+      "darkPct": 0.004629629629629629
     },
     {
       "preset": "DESKTOP_HIGH",
@@ -764,7 +890,10 @@
       "kitActive": 0,
       "meanLuminance": 104.64237134876542,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 8.823302469135802,
+      "nearWhitePct": 6.8503086419753085,
+      "darkPct": 0.0
     },
     {
       "preset": "DESKTOP_HIGH",
@@ -779,7 +908,10 @@
       "kitActive": 0,
       "meanLuminance": 109.72427547067902,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 0.07407407407407407,
+      "nearWhitePct": 1.4143518518518519,
+      "darkPct": 0.24845679012345678
     },
     {
       "preset": "DESKTOP_HIGH",
@@ -794,7 +926,10 @@
       "kitActive": 0,
       "meanLuminance": 99.85903540123456,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 0.008487654320987654,
+      "nearWhitePct": 0.08256172839506173,
+      "darkPct": 1.4112654320987654
     },
     {
       "preset": "DESKTOP_HIGH",
@@ -809,7 +944,10 @@
       "kitActive": 0,
       "meanLuminance": 216.5872270200617,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 25.824074074074073,
+      "nearWhitePct": 16.287037037037038,
+      "darkPct": 0.0
     },
     {
       "preset": "DESKTOP_HIGH",
@@ -824,7 +962,10 @@
       "kitActive": 0,
       "meanLuminance": 176.03859699691355,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 10.893518518518519,
+      "nearWhitePct": 7.645061728395062,
+      "darkPct": 0.0
     },
     {
       "preset": "DESKTOP_HIGH",
@@ -839,7 +980,10 @@
       "kitActive": 0,
       "meanLuminance": 192.85541707098764,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 3.574074074074074,
+      "nearWhitePct": 0.35725308641975306,
+      "darkPct": 0.0
     },
     {
       "preset": "DESKTOP_HIGH",
@@ -854,7 +998,10 @@
       "kitActive": 0,
       "meanLuminance": 147.17239558487654,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 0.0,
+      "nearWhitePct": 0.0,
+      "darkPct": 0.0
     },
     {
       "preset": "DESKTOP_HIGH",
@@ -869,7 +1016,10 @@
       "kitActive": 0,
       "meanLuminance": 177.44414138580245,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 6.405864197530864,
+      "nearWhitePct": 2.619598765432099,
+      "darkPct": 0.0
     },
     {
       "preset": "DESKTOP_HIGH",
@@ -884,7 +1034,10 @@
       "kitActive": 0,
       "meanLuminance": 233.20151930092592,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 55.838734567901234,
+      "nearWhitePct": 45.46141975308642,
+      "darkPct": 0.0
     },
     {
       "preset": "DESKTOP_HIGH",
@@ -899,7 +1052,10 @@
       "kitActive": 0,
       "meanLuminance": 145.29722374691357,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 9.228395061728396,
+      "nearWhitePct": 3.2121913580246915,
+      "darkPct": 0.0
     },
     {
       "preset": "DESKTOP_HIGH",
@@ -914,7 +1070,10 @@
       "kitActive": 0,
       "meanLuminance": 199.45648428549381,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 23.70138888888889,
+      "nearWhitePct": 15.964506172839506,
+      "darkPct": 0.0
     },
     {
       "preset": "DESKTOP_HIGH",
@@ -929,7 +1088,10 @@
       "kitActive": 0,
       "meanLuminance": 188.51889024228396,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 8.017746913580247,
+      "nearWhitePct": 4.530864197530864,
+      "darkPct": 0.0
     },
     {
       "preset": "DESKTOP_HIGH",
@@ -944,7 +1106,10 @@
       "kitActive": 0,
       "meanLuminance": 192.5902452654321,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 16.671296296296298,
+      "nearWhitePct": 12.476851851851851,
+      "darkPct": 0.0
     },
     {
       "preset": "DESKTOP_HIGH",
@@ -959,7 +1124,10 @@
       "kitActive": 0,
       "meanLuminance": 105.62550638580245,
       "whitePct": 0.0,
-      "blackPct": 0.0007716049382716049
+      "blackPct": 0.0007716049382716049,
+      "brightPct": 0.0015432098765432098,
+      "nearWhitePct": 0.034722222222222224,
+      "darkPct": 1.2438271604938271
     },
     {
       "preset": "DESKTOP_HIGH",
@@ -974,7 +1142,10 @@
       "kitActive": 0,
       "meanLuminance": 153.017181279321,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 0.49074074074074076,
+      "nearWhitePct": 2.6574074074074074,
+      "darkPct": 0.0007716049382716049
     },
     {
       "preset": "DESKTOP_HIGH",
@@ -989,7 +1160,10 @@
       "kitActive": 0,
       "meanLuminance": 157.53526400617284,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 0.0,
+      "nearWhitePct": 0.0,
+      "darkPct": 2.9367283950617282
     },
     {
       "preset": "DESKTOP_HIGH",
@@ -1004,7 +1178,10 @@
       "kitActive": 0,
       "meanLuminance": 107.64851110956789,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 0.0015432098765432098,
+      "nearWhitePct": 0.004629629629629629,
+      "darkPct": 0.5115740740740741
     },
     {
       "preset": "DESKTOP_HIGH",
@@ -1019,7 +1196,10 @@
       "kitActive": 0,
       "meanLuminance": 180.12806729629628,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 0.09645061728395062,
+      "nearWhitePct": 0.13271604938271606,
+      "darkPct": 0.006172839506172839
     },
     {
       "preset": "DESKTOP_HIGH",
@@ -1034,7 +1214,10 @@
       "kitActive": 0,
       "meanLuminance": 72.79630645061727,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 0.0038580246913580245,
+      "nearWhitePct": 0.4783950617283951,
+      "darkPct": 0.017746913580246913
     },
     {
       "preset": "DESKTOP_HIGH",
@@ -1049,7 +1232,10 @@
       "kitActive": 0,
       "meanLuminance": 168.35890763580247,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 15.675925925925926,
+      "nearWhitePct": 12.92361111111111,
+      "darkPct": 0.0
     },
     {
       "preset": "DESKTOP_HIGH",
@@ -1064,7 +1250,10 @@
       "kitActive": 0,
       "meanLuminance": 142.6172713734568,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 5.58179012345679,
+      "nearWhitePct": 5.14429012345679,
+      "darkPct": 0.0
     },
     {
       "preset": "DESKTOP_HIGH",
@@ -1079,7 +1268,10 @@
       "kitActive": 0,
       "meanLuminance": 57.30486133641975,
       "whitePct": 0.0,
-      "blackPct": 3.007716049382716
+      "blackPct": 3.007716049382716,
+      "brightPct": 0.0023148148148148147,
+      "nearWhitePct": 0.0023148148148148147,
+      "darkPct": 17.871913580246915
     },
     {
       "preset": "DESKTOP_HIGH",
@@ -1094,7 +1286,10 @@
       "kitActive": 0,
       "meanLuminance": 41.69379584259259,
       "whitePct": 0.0,
-      "blackPct": 1.3348765432098766
+      "blackPct": 1.3348765432098766,
+      "brightPct": 0.0015432098765432098,
+      "nearWhitePct": 0.0015432098765432098,
+      "darkPct": 55.13348765432099
     },
     {
       "preset": "DESKTOP_HIGH",
@@ -1109,7 +1304,10 @@
       "kitActive": 0,
       "meanLuminance": 58.84461829166666,
       "whitePct": 0.0,
-      "blackPct": 0.08256172839506173
+      "blackPct": 0.08256172839506173,
+      "brightPct": 0.0,
+      "nearWhitePct": 0.0,
+      "darkPct": 25.03780864197531
     },
     {
       "preset": "DESKTOP_HIGH",
@@ -1124,7 +1322,10 @@
       "kitActive": 0,
       "meanLuminance": 159.15353744290124,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 0.10802469135802469,
+      "nearWhitePct": 0.0,
+      "darkPct": 8.849537037037036
     },
     {
       "preset": "DESKTOP_HIGH",
@@ -1139,7 +1340,10 @@
       "kitActive": 0,
       "meanLuminance": 38.70514191666666,
       "whitePct": 0.0,
-      "blackPct": 5.064814814814815
+      "blackPct": 5.064814814814815,
+      "brightPct": 0.0023148148148148147,
+      "nearWhitePct": 0.004629629629629629,
+      "darkPct": 50.77546296296296
     },
     {
       "preset": "DESKTOP_HIGH",
@@ -1154,7 +1358,10 @@
       "kitActive": 0,
       "meanLuminance": 56.605413969135796,
       "whitePct": 0.0,
-      "blackPct": 0.44907407407407407
+      "blackPct": 0.44907407407407407,
+      "brightPct": 0.0,
+      "nearWhitePct": 0.0,
+      "darkPct": 3.8171296296296298
     },
     {
       "preset": "DESKTOP_HIGH",
@@ -1169,7 +1376,10 @@
       "kitActive": 0,
       "meanLuminance": 15.066323060185185,
       "whitePct": 0.0,
-      "blackPct": 0.22530864197530864
+      "blackPct": 0.22530864197530864,
+      "brightPct": 0.0,
+      "nearWhitePct": 0.0,
+      "darkPct": 83.74691358024691
     },
     {
       "preset": "DESKTOP_HIGH",
@@ -1184,7 +1394,10 @@
       "kitActive": 0,
       "meanLuminance": 34.04165590123456,
       "whitePct": 0.0,
-      "blackPct": 0.5856481481481481
+      "blackPct": 0.5856481481481481,
+      "brightPct": 0.0,
+      "nearWhitePct": 0.0,
+      "darkPct": 46.21296296296296
     },
     {
       "preset": "DESKTOP_HIGH",
@@ -1199,7 +1412,10 @@
       "kitActive": 0,
       "meanLuminance": 50.21516610185185,
       "whitePct": 0.0,
-      "blackPct": 3.378858024691358
+      "blackPct": 3.378858024691358,
+      "brightPct": 0.013117283950617283,
+      "nearWhitePct": 0.0,
+      "darkPct": 41.98688271604938
     },
     {
       "preset": "DESKTOP_HIGH",
@@ -1214,7 +1430,10 @@
       "kitActive": 0,
       "meanLuminance": 138.63334195370368,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 0.0007716049382716049,
+      "nearWhitePct": 0.4861111111111111,
+      "darkPct": 0.005401234567901234
     },
     {
       "preset": "DESKTOP_HIGH",
@@ -1229,7 +1448,10 @@
       "kitActive": 16,
       "meanLuminance": 89.93052077314815,
       "whitePct": 0.0,
-      "blackPct": 0.0023148148148148147
+      "blackPct": 0.0023148148148148147,
+      "brightPct": 0.0015432098765432098,
+      "nearWhitePct": 0.031635802469135804,
+      "darkPct": 3.109567901234568
     },
     {
       "preset": "DESKTOP_HIGH",
@@ -1244,7 +1466,10 @@
       "kitActive": 16,
       "meanLuminance": 107.50314125,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 0.14814814814814814,
+      "nearWhitePct": 0.12422839506172839,
+      "darkPct": 0.22762345679012347
     },
     {
       "preset": "DESKTOP_HIGH",
@@ -1259,7 +1484,10 @@
       "kitActive": 16,
       "meanLuminance": 66.5798403765432,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 0.0,
+      "nearWhitePct": 0.02546296296296296,
+      "darkPct": 0.2191358024691358
     },
     {
       "preset": "DESKTOP_HIGH",
@@ -1274,7 +1502,10 @@
       "kitActive": 16,
       "meanLuminance": 95.45675870061729,
       "whitePct": 0.0,
-      "blackPct": 0.0015432098765432098
+      "blackPct": 0.0015432098765432098,
+      "brightPct": 0.0,
+      "nearWhitePct": 0.007716049382716049,
+      "darkPct": 2.0941358024691357
     },
     {
       "preset": "DESKTOP_HIGH",
@@ -1289,7 +1520,10 @@
       "kitActive": 0,
       "meanLuminance": 178.39490045370368,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 0.0,
+      "nearWhitePct": 0.11188271604938271,
+      "darkPct": 0.004629629629629629
     },
     {
       "preset": "DESKTOP_HIGH",
@@ -1304,7 +1538,10 @@
       "kitActive": 0,
       "meanLuminance": 104.64237134876542,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 8.823302469135802,
+      "nearWhitePct": 6.8503086419753085,
+      "darkPct": 0.0
     },
     {
       "preset": "DESKTOP_HIGH",
@@ -1319,7 +1556,10 @@
       "kitActive": 0,
       "meanLuminance": 109.72427547067902,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 0.07407407407407407,
+      "nearWhitePct": 1.4143518518518519,
+      "darkPct": 0.24845679012345678
     },
     {
       "preset": "DESKTOP_HIGH",
@@ -1334,7 +1574,10 @@
       "kitActive": 0,
       "meanLuminance": 99.85903540123456,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 0.008487654320987654,
+      "nearWhitePct": 0.08256172839506173,
+      "darkPct": 1.4112654320987654
     },
     {
       "preset": "DESKTOP_HIGH",
@@ -1349,7 +1592,10 @@
       "kitActive": 0,
       "meanLuminance": 216.5872270200617,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 25.824074074074073,
+      "nearWhitePct": 16.287037037037038,
+      "darkPct": 0.0
     },
     {
       "preset": "DESKTOP_HIGH",
@@ -1364,7 +1610,10 @@
       "kitActive": 16,
       "meanLuminance": 183.68900585185185,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 12.564043209876543,
+      "nearWhitePct": 8.054012345679013,
+      "darkPct": 0.0
     },
     {
       "preset": "DESKTOP_HIGH",
@@ -1379,7 +1628,10 @@
       "kitActive": 16,
       "meanLuminance": 200.47032631790123,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 10.873456790123457,
+      "nearWhitePct": 10.862654320987655,
+      "darkPct": 0.0
     },
     {
       "preset": "DESKTOP_HIGH",
@@ -1394,7 +1646,10 @@
       "kitActive": 16,
       "meanLuminance": 176.80245211574072,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 1.7546296296296295,
+      "nearWhitePct": 1.4583333333333333,
+      "darkPct": 0.0
     },
     {
       "preset": "DESKTOP_HIGH",
@@ -1409,7 +1664,10 @@
       "kitActive": 16,
       "meanLuminance": 179.22258016203705,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 7.3734567901234565,
+      "nearWhitePct": 2.724537037037037,
+      "darkPct": 0.0
     },
     {
       "preset": "DESKTOP_HIGH",
@@ -1424,7 +1682,10 @@
       "kitActive": 0,
       "meanLuminance": 233.20151930092592,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 55.838734567901234,
+      "nearWhitePct": 45.46141975308642,
+      "darkPct": 0.0
     },
     {
       "preset": "DESKTOP_HIGH",
@@ -1439,7 +1700,10 @@
       "kitActive": 0,
       "meanLuminance": 145.29722374691357,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 9.228395061728396,
+      "nearWhitePct": 3.2121913580246915,
+      "darkPct": 0.0
     },
     {
       "preset": "DESKTOP_HIGH",
@@ -1454,7 +1718,10 @@
       "kitActive": 0,
       "meanLuminance": 199.45648428549381,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 23.70138888888889,
+      "nearWhitePct": 15.964506172839506,
+      "darkPct": 0.0
     },
     {
       "preset": "DESKTOP_HIGH",
@@ -1469,7 +1736,10 @@
       "kitActive": 0,
       "meanLuminance": 188.51889024228396,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 8.017746913580247,
+      "nearWhitePct": 4.530864197530864,
+      "darkPct": 0.0
     },
     {
       "preset": "DESKTOP_HIGH",
@@ -1484,7 +1754,10 @@
       "kitActive": 0,
       "meanLuminance": 192.5902452654321,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 16.671296296296298,
+      "nearWhitePct": 12.476851851851851,
+      "darkPct": 0.0
     },
     {
       "preset": "DESKTOP_HIGH",
@@ -1499,7 +1772,10 @@
       "kitActive": 16,
       "meanLuminance": 109.66145159567901,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 0.04243827160493827,
+      "nearWhitePct": 0.21450617283950618,
+      "darkPct": 0.17515432098765432
     },
     {
       "preset": "DESKTOP_HIGH",
@@ -1514,7 +1790,10 @@
       "kitActive": 16,
       "meanLuminance": 166.16482097376544,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 2.502314814814815,
+      "nearWhitePct": 11.416666666666666,
+      "darkPct": 0.0
     },
     {
       "preset": "DESKTOP_HIGH",
@@ -1529,7 +1808,10 @@
       "kitActive": 16,
       "meanLuminance": 142.8095782083333,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 1.0794753086419753,
+      "nearWhitePct": 2.0231481481481484,
+      "darkPct": 0.020061728395061727
     },
     {
       "preset": "DESKTOP_HIGH",
@@ -1544,7 +1826,10 @@
       "kitActive": 16,
       "meanLuminance": 108.0162221743827,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 0.0015432098765432098,
+      "nearWhitePct": 0.021604938271604937,
+      "darkPct": 0.46219135802469136
     },
     {
       "preset": "DESKTOP_HIGH",
@@ -1559,7 +1844,10 @@
       "kitActive": 0,
       "meanLuminance": 180.12806729629628,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 0.09645061728395062,
+      "nearWhitePct": 0.13271604938271606,
+      "darkPct": 0.006172839506172839
     },
     {
       "preset": "DESKTOP_HIGH",
@@ -1574,7 +1862,10 @@
       "kitActive": 0,
       "meanLuminance": 72.79630645061727,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 0.0038580246913580245,
+      "nearWhitePct": 0.4783950617283951,
+      "darkPct": 0.017746913580246913
     },
     {
       "preset": "DESKTOP_HIGH",
@@ -1589,7 +1880,10 @@
       "kitActive": 0,
       "meanLuminance": 168.35890763580247,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 15.675925925925926,
+      "nearWhitePct": 12.92361111111111,
+      "darkPct": 0.0
     },
     {
       "preset": "DESKTOP_HIGH",
@@ -1604,7 +1898,10 @@
       "kitActive": 0,
       "meanLuminance": 142.6172713734568,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 5.58179012345679,
+      "nearWhitePct": 5.14429012345679,
+      "darkPct": 0.0
     },
     {
       "preset": "DESKTOP_HIGH",
@@ -1619,7 +1916,10 @@
       "kitActive": 0,
       "meanLuminance": 57.30486133641975,
       "whitePct": 0.0,
-      "blackPct": 3.007716049382716
+      "blackPct": 3.007716049382716,
+      "brightPct": 0.0023148148148148147,
+      "nearWhitePct": 0.0023148148148148147,
+      "darkPct": 17.871913580246915
     },
     {
       "preset": "DESKTOP_HIGH",
@@ -1634,7 +1934,10 @@
       "kitActive": 16,
       "meanLuminance": 37.86598160339506,
       "whitePct": 0.0,
-      "blackPct": 1.3287037037037037
+      "blackPct": 1.3287037037037037,
+      "brightPct": 0.0015432098765432098,
+      "nearWhitePct": 0.029320987654320986,
+      "darkPct": 57.08410493827161
     },
     {
       "preset": "DESKTOP_HIGH",
@@ -1649,7 +1952,10 @@
       "kitActive": 16,
       "meanLuminance": 40.99420977623456,
       "whitePct": 0.0,
-      "blackPct": 0.037037037037037035
+      "blackPct": 0.037037037037037035,
+      "brightPct": 0.0,
+      "nearWhitePct": 0.1566358024691358,
+      "darkPct": 40.18518518518518
     },
     {
       "preset": "DESKTOP_HIGH",
@@ -1664,7 +1970,10 @@
       "kitActive": 16,
       "meanLuminance": 33.304447180555556,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 0.0,
+      "nearWhitePct": 0.7492283950617284,
+      "darkPct": 35.114197530864196
     },
     {
       "preset": "DESKTOP_HIGH",
@@ -1679,7 +1988,10 @@
       "kitActive": 16,
       "meanLuminance": 38.23594200154321,
       "whitePct": 0.0,
-      "blackPct": 4.923611111111111
+      "blackPct": 4.923611111111111,
+      "brightPct": 0.0023148148148148147,
+      "nearWhitePct": 0.004629629629629629,
+      "darkPct": 50.557870370370374
     },
     {
       "preset": "DESKTOP_HIGH",
@@ -1694,7 +2006,10 @@
       "kitActive": 0,
       "meanLuminance": 56.605413969135796,
       "whitePct": 0.0,
-      "blackPct": 0.44907407407407407
+      "blackPct": 0.44907407407407407,
+      "brightPct": 0.0,
+      "nearWhitePct": 0.0,
+      "darkPct": 3.8171296296296298
     },
     {
       "preset": "DESKTOP_HIGH",
@@ -1709,7 +2024,10 @@
       "kitActive": 0,
       "meanLuminance": 15.066323060185185,
       "whitePct": 0.0,
-      "blackPct": 0.22530864197530864
+      "blackPct": 0.22530864197530864,
+      "brightPct": 0.0,
+      "nearWhitePct": 0.0,
+      "darkPct": 83.74691358024691
     },
     {
       "preset": "DESKTOP_HIGH",
@@ -1724,7 +2042,10 @@
       "kitActive": 0,
       "meanLuminance": 34.04165590123456,
       "whitePct": 0.0,
-      "blackPct": 0.5856481481481481
+      "blackPct": 0.5856481481481481,
+      "brightPct": 0.0,
+      "nearWhitePct": 0.0,
+      "darkPct": 46.21296296296296
     },
     {
       "preset": "DESKTOP_HIGH",
@@ -1739,7 +2060,10 @@
       "kitActive": 0,
       "meanLuminance": 50.21516610185185,
       "whitePct": 0.0,
-      "blackPct": 3.378858024691358
+      "blackPct": 3.378858024691358,
+      "brightPct": 0.013117283950617283,
+      "nearWhitePct": 0.0,
+      "darkPct": 41.98688271604938
     },
     {
       "preset": "TABLET_MED",
@@ -1754,7 +2078,10 @@
       "kitActive": 0,
       "meanLuminance": 144.03235421604938,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 0.0,
+      "nearWhitePct": 0.32175925925925924,
+      "darkPct": 0.0
     },
     {
       "preset": "TABLET_MED",
@@ -1769,7 +2096,10 @@
       "kitActive": 0,
       "meanLuminance": 91.7344951558642,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 0.0,
+      "nearWhitePct": 0.0,
+      "darkPct": 0.7970679012345679
     },
     {
       "preset": "TABLET_MED",
@@ -1784,7 +2114,10 @@
       "kitActive": 0,
       "meanLuminance": 131.6086926712963,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 1.9236111111111112,
+      "nearWhitePct": 1.1180555555555556,
+      "darkPct": 0.05169753086419753
     },
     {
       "preset": "TABLET_MED",
@@ -1799,7 +2132,10 @@
       "kitActive": 0,
       "meanLuminance": 123.14296784722222,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 0.0,
+      "nearWhitePct": 0.0,
+      "darkPct": 0.30478395061728397
     },
     {
       "preset": "TABLET_MED",
@@ -1814,7 +2150,10 @@
       "kitActive": 0,
       "meanLuminance": 105.79553644753086,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 0.0,
+      "nearWhitePct": 0.0,
+      "darkPct": 0.3271604938271605
     },
     {
       "preset": "TABLET_MED",
@@ -1829,7 +2168,10 @@
       "kitActive": 0,
       "meanLuminance": 177.82416585339504,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 0.0,
+      "nearWhitePct": 0.06481481481481481,
+      "darkPct": 0.0
     },
     {
       "preset": "TABLET_MED",
@@ -1844,7 +2186,10 @@
       "kitActive": 0,
       "meanLuminance": 104.7664202052469,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 8.82175925925926,
+      "nearWhitePct": 6.869598765432099,
+      "darkPct": 0.0
     },
     {
       "preset": "TABLET_MED",
@@ -1859,7 +2204,10 @@
       "kitActive": 0,
       "meanLuminance": 111.17535049691357,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 0.39274691358024694,
+      "nearWhitePct": 2.3055555555555554,
+      "darkPct": 0.6064814814814815
     },
     {
       "preset": "TABLET_MED",
@@ -1874,7 +2222,10 @@
       "kitActive": 0,
       "meanLuminance": 105.35230111265432,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 0.0,
+      "nearWhitePct": 0.0023148148148148147,
+      "darkPct": 0.006172839506172839
     },
     {
       "preset": "TABLET_MED",
@@ -1889,7 +2240,10 @@
       "kitActive": 0,
       "meanLuminance": 220.23309119598767,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 30.378858024691358,
+      "nearWhitePct": 19.655864197530864,
+      "darkPct": 0.0
     },
     {
       "preset": "TABLET_MED",
@@ -1904,7 +2258,10 @@
       "kitActive": 0,
       "meanLuminance": 178.55208356944442,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 12.669753086419753,
+      "nearWhitePct": 8.010802469135802,
+      "darkPct": 0.0
     },
     {
       "preset": "TABLET_MED",
@@ -1919,7 +2276,10 @@
       "kitActive": 0,
       "meanLuminance": 211.14701783641974,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 16.005401234567902,
+      "nearWhitePct": 9.866512345679013,
+      "darkPct": 0.0
     },
     {
       "preset": "TABLET_MED",
@@ -1934,7 +2294,10 @@
       "kitActive": 0,
       "meanLuminance": 219.25786990123456,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 36.46682098765432,
+      "nearWhitePct": 26.728395061728396,
+      "darkPct": 0.0
     },
     {
       "preset": "TABLET_MED",
@@ -1949,7 +2312,10 @@
       "kitActive": 0,
       "meanLuminance": 193.29515296450617,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 8.909722222222221,
+      "nearWhitePct": 3.685956790123457,
+      "darkPct": 0.0
     },
     {
       "preset": "TABLET_MED",
@@ -1964,7 +2330,10 @@
       "kitActive": 0,
       "meanLuminance": 233.3516301898148,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 56.04320987654321,
+      "nearWhitePct": 45.67746913580247,
+      "darkPct": 0.0
     },
     {
       "preset": "TABLET_MED",
@@ -1979,7 +2348,10 @@
       "kitActive": 0,
       "meanLuminance": 145.51549212191358,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 9.145061728395062,
+      "nearWhitePct": 3.2021604938271606,
+      "darkPct": 0.0
     },
     {
       "preset": "TABLET_MED",
@@ -1994,7 +2366,10 @@
       "kitActive": 0,
       "meanLuminance": 200.29713575771603,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 24.559413580246915,
+      "nearWhitePct": 17.676697530864196,
+      "darkPct": 0.0
     },
     {
       "preset": "TABLET_MED",
@@ -2009,7 +2384,10 @@
       "kitActive": 0,
       "meanLuminance": 202.83688016975307,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 9.847222222222221,
+      "nearWhitePct": 5.263888888888889,
+      "darkPct": 0.0
     },
     {
       "preset": "TABLET_MED",
@@ -2024,7 +2402,10 @@
       "kitActive": 0,
       "meanLuminance": 197.96493139969135,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 19.309413580246915,
+      "nearWhitePct": 15.32175925925926,
+      "darkPct": 0.0
     },
     {
       "preset": "TABLET_MED",
@@ -2039,7 +2420,10 @@
       "kitActive": 0,
       "meanLuminance": 107.45137310493827,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 0.0,
+      "nearWhitePct": 0.0,
+      "darkPct": 0.07253086419753087
     },
     {
       "preset": "TABLET_MED",
@@ -2054,7 +2438,10 @@
       "kitActive": 0,
       "meanLuminance": 159.5469420941358,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 8.267746913580247,
+      "nearWhitePct": 5.128086419753086,
+      "darkPct": 0.0
     },
     {
       "preset": "TABLET_MED",
@@ -2069,7 +2456,10 @@
       "kitActive": 0,
       "meanLuminance": 193.78202094290123,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 22.83101851851852,
+      "nearWhitePct": 7.977623456790123,
+      "darkPct": 0.0
     },
     {
       "preset": "TABLET_MED",
@@ -2084,7 +2474,10 @@
       "kitActive": 0,
       "meanLuminance": 121.36783344598766,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 0.0,
+      "nearWhitePct": 0.004629629629629629,
+      "darkPct": 0.0038580246913580245
     },
     {
       "preset": "TABLET_MED",
@@ -2099,7 +2492,10 @@
       "kitActive": 0,
       "meanLuminance": 180.28676586728395,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 0.09799382716049383,
+      "nearWhitePct": 0.11265432098765432,
+      "darkPct": 0.0
     },
     {
       "preset": "TABLET_MED",
@@ -2114,7 +2510,10 @@
       "kitActive": 0,
       "meanLuminance": 72.99257532561728,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 0.0,
+      "nearWhitePct": 0.46064814814814814,
+      "darkPct": 0.016975308641975308
     },
     {
       "preset": "TABLET_MED",
@@ -2129,7 +2528,10 @@
       "kitActive": 0,
       "meanLuminance": 171.03106577623456,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 17.109567901234566,
+      "nearWhitePct": 13.833333333333334,
+      "darkPct": 0.0
     },
     {
       "preset": "TABLET_MED",
@@ -2144,7 +2546,10 @@
       "kitActive": 0,
       "meanLuminance": 150.85262657870368,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 6.487654320987654,
+      "nearWhitePct": 6.359567901234568,
+      "darkPct": 0.0
     },
     {
       "preset": "TABLET_MED",
@@ -2159,7 +2564,10 @@
       "kitActive": 0,
       "meanLuminance": 57.282370745370365,
       "whitePct": 0.0,
-      "blackPct": 0.3148148148148148
+      "blackPct": 0.3148148148148148,
+      "brightPct": 0.0,
+      "nearWhitePct": 0.0,
+      "darkPct": 13.783950617283951
     },
     {
       "preset": "TABLET_MED",
@@ -2174,7 +2582,10 @@
       "kitActive": 0,
       "meanLuminance": 44.8588264845679,
       "whitePct": 0.0,
-      "blackPct": 0.17669753086419754
+      "blackPct": 0.17669753086419754,
+      "brightPct": 0.0,
+      "nearWhitePct": 0.0,
+      "darkPct": 42.08024691358025
     },
     {
       "preset": "TABLET_MED",
@@ -2189,7 +2600,10 @@
       "kitActive": 0,
       "meanLuminance": 36.88785756018518,
       "whitePct": 0.0,
-      "blackPct": 0.3055555555555556
+      "blackPct": 0.3055555555555556,
+      "brightPct": 0.0,
+      "nearWhitePct": 0.0030864197530864196,
+      "darkPct": 39.08719135802469
     },
     {
       "preset": "TABLET_MED",
@@ -2204,7 +2618,10 @@
       "kitActive": 0,
       "meanLuminance": 41.43960751388889,
       "whitePct": 0.0,
-      "blackPct": 2.8742283950617282
+      "blackPct": 2.8742283950617282,
+      "brightPct": 0.0,
+      "nearWhitePct": 0.0,
+      "darkPct": 34.47453703703704
     },
     {
       "preset": "TABLET_MED",
@@ -2219,7 +2636,10 @@
       "kitActive": 0,
       "meanLuminance": 38.704232353395064,
       "whitePct": 0.0,
-      "blackPct": 0.2021604938271605
+      "blackPct": 0.2021604938271605,
+      "brightPct": 0.0,
+      "nearWhitePct": 0.0,
+      "darkPct": 40.40972222222222
     },
     {
       "preset": "TABLET_MED",
@@ -2234,7 +2654,10 @@
       "kitActive": 0,
       "meanLuminance": 56.71830955092592,
       "whitePct": 0.0,
-      "blackPct": 0.037037037037037035
+      "blackPct": 0.037037037037037035,
+      "brightPct": 0.0,
+      "nearWhitePct": 0.0,
+      "darkPct": 3.361111111111111
     },
     {
       "preset": "TABLET_MED",
@@ -2249,7 +2672,10 @@
       "kitActive": 0,
       "meanLuminance": 15.14939746450617,
       "whitePct": 0.0,
-      "blackPct": 0.2037037037037037
+      "blackPct": 0.2037037037037037,
+      "brightPct": 0.0,
+      "nearWhitePct": 0.0,
+      "darkPct": 83.1875
     },
     {
       "preset": "TABLET_MED",
@@ -2264,7 +2690,10 @@
       "kitActive": 0,
       "meanLuminance": 34.555192279320984,
       "whitePct": 0.0,
-      "blackPct": 0.26774691358024694
+      "blackPct": 0.26774691358024694,
+      "brightPct": 0.0,
+      "nearWhitePct": 0.0,
+      "darkPct": 43.41280864197531
     },
     {
       "preset": "TABLET_MED",
@@ -2279,7 +2708,10 @@
       "kitActive": 0,
       "meanLuminance": 37.1590909845679,
       "whitePct": 0.0,
-      "blackPct": 0.7044753086419753
+      "blackPct": 0.7044753086419753,
+      "brightPct": 0.0,
+      "nearWhitePct": 0.0,
+      "darkPct": 53.67901234567901
     },
     {
       "preset": "TABLET_MED",
@@ -2294,7 +2726,10 @@
       "kitActive": 0,
       "meanLuminance": 144.41490401543209,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 0.0,
+      "nearWhitePct": 0.27546296296296297,
+      "darkPct": 0.0
     },
     {
       "preset": "TABLET_MED",
@@ -2309,7 +2744,10 @@
       "kitActive": 0,
       "meanLuminance": 100.96983505864196,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 0.0,
+      "nearWhitePct": 0.16126543209876543,
+      "darkPct": 1.9791666666666667
     },
     {
       "preset": "TABLET_MED",
@@ -2324,7 +2762,10 @@
       "kitActive": 0,
       "meanLuminance": 148.66362320833332,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 2.260030864197531,
+      "nearWhitePct": 1.4475308641975309,
+      "darkPct": 0.047839506172839504
     },
     {
       "preset": "TABLET_MED",
@@ -2339,7 +2780,10 @@
       "kitActive": 0,
       "meanLuminance": 142.3032496990741,
       "whitePct": 0.0,
-      "blackPct": 0.13194444444444445
+      "blackPct": 0.13194444444444445,
+      "brightPct": 0.0,
+      "nearWhitePct": 0.0,
+      "darkPct": 5.966820987654321
     },
     {
       "preset": "TABLET_MED",
@@ -2354,7 +2798,10 @@
       "kitActive": 0,
       "meanLuminance": 110.55971785493826,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 0.0,
+      "nearWhitePct": 0.0007716049382716049,
+      "darkPct": 0.3958333333333333
     },
     {
       "preset": "TABLET_MED",
@@ -2369,7 +2816,10 @@
       "kitActive": 0,
       "meanLuminance": 179.22114027314814,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 0.0,
+      "nearWhitePct": 0.06944444444444445,
+      "darkPct": 0.0
     },
     {
       "preset": "TABLET_MED",
@@ -2384,7 +2834,10 @@
       "kitActive": 0,
       "meanLuminance": 104.7664202052469,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 8.82175925925926,
+      "nearWhitePct": 6.869598765432099,
+      "darkPct": 0.0
     },
     {
       "preset": "TABLET_MED",
@@ -2399,7 +2852,10 @@
       "kitActive": 0,
       "meanLuminance": 111.17535049691357,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 0.39274691358024694,
+      "nearWhitePct": 2.3055555555555554,
+      "darkPct": 0.6064814814814815
     },
     {
       "preset": "TABLET_MED",
@@ -2414,7 +2870,10 @@
       "kitActive": 0,
       "meanLuminance": 105.21667043364197,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 0.0,
+      "nearWhitePct": 0.006172839506172839,
+      "darkPct": 0.012345679012345678
     },
     {
       "preset": "TABLET_MED",
@@ -2429,7 +2888,10 @@
       "kitActive": 0,
       "meanLuminance": 221.16466294135802,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 32.18132716049383,
+      "nearWhitePct": 21.496913580246915,
+      "darkPct": 0.0
     },
     {
       "preset": "TABLET_MED",
@@ -2444,7 +2906,10 @@
       "kitActive": 0,
       "meanLuminance": 187.68970463425924,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 13.852623456790123,
+      "nearWhitePct": 9.018518518518519,
+      "darkPct": 0.0
     },
     {
       "preset": "TABLET_MED",
@@ -2459,7 +2924,10 @@
       "kitActive": 0,
       "meanLuminance": 210.47076800617282,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 11.482253086419753,
+      "nearWhitePct": 3.309413580246914,
+      "darkPct": 0.0
     },
     {
       "preset": "TABLET_MED",
@@ -2474,7 +2942,10 @@
       "kitActive": 0,
       "meanLuminance": 161.1698795200617,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 0.8595679012345679,
+      "nearWhitePct": 0.36574074074074076,
+      "darkPct": 0.0
     },
     {
       "preset": "TABLET_MED",
@@ -2489,7 +2960,10 @@
       "kitActive": 0,
       "meanLuminance": 197.178516529321,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 11.746141975308642,
+      "nearWhitePct": 5.084876543209877,
+      "darkPct": 0.0
     },
     {
       "preset": "TABLET_MED",
@@ -2504,7 +2978,10 @@
       "kitActive": 0,
       "meanLuminance": 233.74845289043208,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 56.43132716049383,
+      "nearWhitePct": 45.90817901234568,
+      "darkPct": 0.0
     },
     {
       "preset": "TABLET_MED",
@@ -2519,7 +2996,10 @@
       "kitActive": 0,
       "meanLuminance": 145.51549212191358,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 9.145061728395062,
+      "nearWhitePct": 3.2021604938271606,
+      "darkPct": 0.0
     },
     {
       "preset": "TABLET_MED",
@@ -2534,7 +3014,10 @@
       "kitActive": 0,
       "meanLuminance": 200.29713575771603,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 24.559413580246915,
+      "nearWhitePct": 17.676697530864196,
+      "darkPct": 0.0
     },
     {
       "preset": "TABLET_MED",
@@ -2549,7 +3032,10 @@
       "kitActive": 0,
       "meanLuminance": 203.93475429012346,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 11.789351851851851,
+      "nearWhitePct": 6.324074074074074,
+      "darkPct": 0.0
     },
     {
       "preset": "TABLET_MED",
@@ -2564,7 +3050,10 @@
       "kitActive": 0,
       "meanLuminance": 200.873551779321,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 20.9375,
+      "nearWhitePct": 16.78858024691358,
+      "darkPct": 0.0
     },
     {
       "preset": "TABLET_MED",
@@ -2579,7 +3068,10 @@
       "kitActive": 0,
       "meanLuminance": 115.44065263271604,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 0.0,
+      "nearWhitePct": 0.6620370370370371,
+      "darkPct": 1.0108024691358024
     },
     {
       "preset": "TABLET_MED",
@@ -2594,7 +3086,10 @@
       "kitActive": 0,
       "meanLuminance": 158.59131819135803,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 0.0,
+      "nearWhitePct": 4.359567901234568,
+      "darkPct": 0.0
     },
     {
       "preset": "TABLET_MED",
@@ -2609,7 +3104,10 @@
       "kitActive": 0,
       "meanLuminance": 154.84195568981482,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 0.0,
+      "nearWhitePct": 0.0,
+      "darkPct": 2.54320987654321
     },
     {
       "preset": "TABLET_MED",
@@ -2624,7 +3122,10 @@
       "kitActive": 0,
       "meanLuminance": 130.14118682716048,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 0.0,
+      "nearWhitePct": 0.0625,
+      "darkPct": 0.023919753086419752
     },
     {
       "preset": "TABLET_MED",
@@ -2639,7 +3140,10 @@
       "kitActive": 0,
       "meanLuminance": 181.6416225632716,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 0.09799382716049383,
+      "nearWhitePct": 0.11265432098765432,
+      "darkPct": 0.0
     },
     {
       "preset": "TABLET_MED",
@@ -2654,7 +3158,10 @@
       "kitActive": 0,
       "meanLuminance": 72.99257532561728,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 0.0,
+      "nearWhitePct": 0.46064814814814814,
+      "darkPct": 0.016975308641975308
     },
     {
       "preset": "TABLET_MED",
@@ -2669,7 +3176,10 @@
       "kitActive": 0,
       "meanLuminance": 171.03106577623456,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 17.109567901234566,
+      "nearWhitePct": 13.833333333333334,
+      "darkPct": 0.0
     },
     {
       "preset": "TABLET_MED",
@@ -2684,7 +3194,10 @@
       "kitActive": 0,
       "meanLuminance": 154.81045052932097,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 7.046296296296297,
+      "nearWhitePct": 6.973765432098766,
+      "darkPct": 0.0
     },
     {
       "preset": "TABLET_MED",
@@ -2699,7 +3212,10 @@
       "kitActive": 0,
       "meanLuminance": 56.128723492283946,
       "whitePct": 0.0,
-      "blackPct": 0.5594135802469136
+      "blackPct": 0.5594135802469136,
+      "brightPct": 0.0,
+      "nearWhitePct": 0.0,
+      "darkPct": 11.893518518518519
     },
     {
       "preset": "TABLET_MED",
@@ -2714,7 +3230,10 @@
       "kitActive": 0,
       "meanLuminance": 44.988876618827156,
       "whitePct": 0.0,
-      "blackPct": 0.45987654320987653
+      "blackPct": 0.45987654320987653,
+      "brightPct": 0.0,
+      "nearWhitePct": 0.0,
+      "darkPct": 45.6712962962963
     },
     {
       "preset": "TABLET_MED",
@@ -2729,7 +3248,10 @@
       "kitActive": 0,
       "meanLuminance": 53.385375290123456,
       "whitePct": 0.0,
-      "blackPct": 0.0015432098765432098
+      "blackPct": 0.0015432098765432098,
+      "brightPct": 0.0,
+      "nearWhitePct": 0.0030864197530864196,
+      "darkPct": 23.381944444444443
     },
     {
       "preset": "TABLET_MED",
@@ -2744,7 +3266,10 @@
       "kitActive": 0,
       "meanLuminance": 142.37743160493827,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 0.6712962962962963,
+      "nearWhitePct": 0.033950617283950615,
+      "darkPct": 6.854938271604938
     },
     {
       "preset": "TABLET_MED",
@@ -2759,7 +3284,10 @@
       "kitActive": 0,
       "meanLuminance": 38.98629309259259,
       "whitePct": 0.0,
-      "blackPct": 0.8973765432098766
+      "blackPct": 0.8973765432098766,
+      "brightPct": 0.0,
+      "nearWhitePct": 0.0,
+      "darkPct": 37.33796296296296
     },
     {
       "preset": "TABLET_MED",
@@ -2774,7 +3302,10 @@
       "kitActive": 0,
       "meanLuminance": 56.52402715432099,
       "whitePct": 0.0,
-      "blackPct": 0.04938271604938271
+      "blackPct": 0.04938271604938271,
+      "brightPct": 0.0,
+      "nearWhitePct": 0.0,
+      "darkPct": 2.5378086419753085
     },
     {
       "preset": "TABLET_MED",
@@ -2789,7 +3320,10 @@
       "kitActive": 0,
       "meanLuminance": 15.14939746450617,
       "whitePct": 0.0,
-      "blackPct": 0.2037037037037037
+      "blackPct": 0.2037037037037037,
+      "brightPct": 0.0,
+      "nearWhitePct": 0.0,
+      "darkPct": 83.1875
     },
     {
       "preset": "TABLET_MED",
@@ -2804,7 +3338,10 @@
       "kitActive": 0,
       "meanLuminance": 34.555192279320984,
       "whitePct": 0.0,
-      "blackPct": 0.26774691358024694
+      "blackPct": 0.26774691358024694,
+      "brightPct": 0.0,
+      "nearWhitePct": 0.0,
+      "darkPct": 43.41280864197531
     },
     {
       "preset": "TABLET_MED",
@@ -2819,7 +3356,10 @@
       "kitActive": 0,
       "meanLuminance": 36.43905429938272,
       "whitePct": 0.0,
-      "blackPct": 1.2137345679012346
+      "blackPct": 1.2137345679012346,
+      "brightPct": 0.0,
+      "nearWhitePct": 0.0,
+      "darkPct": 43.30401234567901
     },
     {
       "preset": "TABLET_MED",
@@ -2834,7 +3374,10 @@
       "kitActive": 0,
       "meanLuminance": 144.41490401543209,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 0.0,
+      "nearWhitePct": 0.27546296296296297,
+      "darkPct": 0.0
     },
     {
       "preset": "TABLET_MED",
@@ -2849,7 +3392,10 @@
       "kitActive": 8,
       "meanLuminance": 100.44912506481481,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 0.0,
+      "nearWhitePct": 0.16280864197530864,
+      "darkPct": 1.459104938271605
     },
     {
       "preset": "TABLET_MED",
@@ -2864,7 +3410,10 @@
       "kitActive": 7,
       "meanLuminance": 141.82151640277777,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 2.488425925925926,
+      "nearWhitePct": 1.617283950617284,
+      "darkPct": 0.0
     },
     {
       "preset": "TABLET_MED",
@@ -2879,7 +3428,10 @@
       "kitActive": 8,
       "meanLuminance": 106.71634075617284,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 0.0,
+      "nearWhitePct": 0.0015432098765432098,
+      "darkPct": 0.0030864197530864196
     },
     {
       "preset": "TABLET_MED",
@@ -2894,7 +3446,10 @@
       "kitActive": 8,
       "meanLuminance": 110.55971785493826,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 0.0,
+      "nearWhitePct": 0.0007716049382716049,
+      "darkPct": 0.3958333333333333
     },
     {
       "preset": "TABLET_MED",
@@ -2909,7 +3464,10 @@
       "kitActive": 0,
       "meanLuminance": 179.22114027314814,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 0.0,
+      "nearWhitePct": 0.06944444444444445,
+      "darkPct": 0.0
     },
     {
       "preset": "TABLET_MED",
@@ -2924,7 +3482,10 @@
       "kitActive": 0,
       "meanLuminance": 104.7664202052469,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 8.82175925925926,
+      "nearWhitePct": 6.869598765432099,
+      "darkPct": 0.0
     },
     {
       "preset": "TABLET_MED",
@@ -2939,7 +3500,10 @@
       "kitActive": 0,
       "meanLuminance": 111.17535049691357,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 0.39274691358024694,
+      "nearWhitePct": 2.3055555555555554,
+      "darkPct": 0.6064814814814815
     },
     {
       "preset": "TABLET_MED",
@@ -2954,7 +3518,10 @@
       "kitActive": 0,
       "meanLuminance": 105.21667043364197,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 0.0,
+      "nearWhitePct": 0.006172839506172839,
+      "darkPct": 0.012345679012345678
     },
     {
       "preset": "TABLET_MED",
@@ -2969,7 +3536,10 @@
       "kitActive": 0,
       "meanLuminance": 221.16466294135802,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 32.18132716049383,
+      "nearWhitePct": 21.496913580246915,
+      "darkPct": 0.0
     },
     {
       "preset": "TABLET_MED",
@@ -2984,7 +3554,10 @@
       "kitActive": 8,
       "meanLuminance": 192.9088437160494,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 16.27314814814815,
+      "nearWhitePct": 9.758487654320987,
+      "darkPct": 0.0
     },
     {
       "preset": "TABLET_MED",
@@ -2999,7 +3572,10 @@
       "kitActive": 7,
       "meanLuminance": 214.30552483950615,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 15.99074074074074,
+      "nearWhitePct": 13.36033950617284,
+      "darkPct": 0.0
     },
     {
       "preset": "TABLET_MED",
@@ -3014,7 +3590,10 @@
       "kitActive": 8,
       "meanLuminance": 216.30806676697532,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 27.111882716049383,
+      "nearWhitePct": 6.746141975308642,
+      "darkPct": 0.0
     },
     {
       "preset": "TABLET_MED",
@@ -3029,7 +3608,10 @@
       "kitActive": 8,
       "meanLuminance": 197.178516529321,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 11.746141975308642,
+      "nearWhitePct": 5.084876543209877,
+      "darkPct": 0.0
     },
     {
       "preset": "TABLET_MED",
@@ -3044,7 +3626,10 @@
       "kitActive": 0,
       "meanLuminance": 233.74845289043208,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 56.43132716049383,
+      "nearWhitePct": 45.90817901234568,
+      "darkPct": 0.0
     },
     {
       "preset": "TABLET_MED",
@@ -3059,7 +3644,10 @@
       "kitActive": 0,
       "meanLuminance": 145.51549212191358,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 9.145061728395062,
+      "nearWhitePct": 3.2021604938271606,
+      "darkPct": 0.0
     },
     {
       "preset": "TABLET_MED",
@@ -3074,7 +3662,10 @@
       "kitActive": 0,
       "meanLuminance": 200.29713575771603,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 24.559413580246915,
+      "nearWhitePct": 17.676697530864196,
+      "darkPct": 0.0
     },
     {
       "preset": "TABLET_MED",
@@ -3089,7 +3680,10 @@
       "kitActive": 0,
       "meanLuminance": 203.93475429012346,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 11.789351851851851,
+      "nearWhitePct": 6.324074074074074,
+      "darkPct": 0.0
     },
     {
       "preset": "TABLET_MED",
@@ -3104,7 +3698,10 @@
       "kitActive": 0,
       "meanLuminance": 200.873551779321,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 20.9375,
+      "nearWhitePct": 16.78858024691358,
+      "darkPct": 0.0
     },
     {
       "preset": "TABLET_MED",
@@ -3119,7 +3716,10 @@
       "kitActive": 8,
       "meanLuminance": 117.23064205864196,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 0.08796296296296297,
+      "nearWhitePct": 0.18981481481481483,
+      "darkPct": 0.1396604938271605
     },
     {
       "preset": "TABLET_MED",
@@ -3134,7 +3734,10 @@
       "kitActive": 7,
       "meanLuminance": 166.2073244089506,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 1.6458333333333333,
+      "nearWhitePct": 11.543981481481481,
+      "darkPct": 0.0
     },
     {
       "preset": "TABLET_MED",
@@ -3149,7 +3752,10 @@
       "kitActive": 8,
       "meanLuminance": 181.6266056388889,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 6.2484567901234565,
+      "nearWhitePct": 1.7924382716049383,
+      "darkPct": 0.0
     },
     {
       "preset": "TABLET_MED",
@@ -3164,7 +3770,10 @@
       "kitActive": 8,
       "meanLuminance": 130.14118682716048,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 0.0,
+      "nearWhitePct": 0.0625,
+      "darkPct": 0.023919753086419752
     },
     {
       "preset": "TABLET_MED",
@@ -3179,7 +3788,10 @@
       "kitActive": 0,
       "meanLuminance": 181.6416225632716,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 0.09799382716049383,
+      "nearWhitePct": 0.11265432098765432,
+      "darkPct": 0.0
     },
     {
       "preset": "TABLET_MED",
@@ -3194,7 +3806,10 @@
       "kitActive": 0,
       "meanLuminance": 72.99257532561728,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 0.0,
+      "nearWhitePct": 0.46064814814814814,
+      "darkPct": 0.016975308641975308
     },
     {
       "preset": "TABLET_MED",
@@ -3209,7 +3824,10 @@
       "kitActive": 0,
       "meanLuminance": 171.03106577623456,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 17.109567901234566,
+      "nearWhitePct": 13.833333333333334,
+      "darkPct": 0.0
     },
     {
       "preset": "TABLET_MED",
@@ -3224,7 +3842,10 @@
       "kitActive": 0,
       "meanLuminance": 154.81045052932097,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 7.046296296296297,
+      "nearWhitePct": 6.973765432098766,
+      "darkPct": 0.0
     },
     {
       "preset": "TABLET_MED",
@@ -3239,7 +3860,10 @@
       "kitActive": 0,
       "meanLuminance": 56.128723492283946,
       "whitePct": 0.0,
-      "blackPct": 0.5594135802469136
+      "blackPct": 0.5594135802469136,
+      "brightPct": 0.0,
+      "nearWhitePct": 0.0,
+      "darkPct": 11.893518518518519
     },
     {
       "preset": "TABLET_MED",
@@ -3254,7 +3878,10 @@
       "kitActive": 8,
       "meanLuminance": 41.049785785493825,
       "whitePct": 0.0,
-      "blackPct": 0.6743827160493827
+      "blackPct": 0.6743827160493827,
+      "brightPct": 0.0,
+      "nearWhitePct": 0.030864197530864196,
+      "darkPct": 48.20524691358025
     },
     {
       "preset": "TABLET_MED",
@@ -3269,7 +3896,10 @@
       "kitActive": 7,
       "meanLuminance": 42.3920013595679,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 0.0,
+      "nearWhitePct": 0.1396604938271605,
+      "darkPct": 30.550925925925927
     },
     {
       "preset": "TABLET_MED",
@@ -3284,7 +3914,10 @@
       "kitActive": 8,
       "meanLuminance": 46.06019460185185,
       "whitePct": 0.0,
-      "blackPct": 0.17746913580246915
+      "blackPct": 0.17746913580246915,
+      "brightPct": 0.0,
+      "nearWhitePct": 0.07330246913580248,
+      "darkPct": 33.39506172839506
     },
     {
       "preset": "TABLET_MED",
@@ -3299,7 +3932,10 @@
       "kitActive": 8,
       "meanLuminance": 38.98629309259259,
       "whitePct": 0.0,
-      "blackPct": 0.8973765432098766
+      "blackPct": 0.8973765432098766,
+      "brightPct": 0.0,
+      "nearWhitePct": 0.0,
+      "darkPct": 37.33796296296296
     },
     {
       "preset": "TABLET_MED",
@@ -3314,7 +3950,10 @@
       "kitActive": 0,
       "meanLuminance": 56.52402715432099,
       "whitePct": 0.0,
-      "blackPct": 0.04938271604938271
+      "blackPct": 0.04938271604938271,
+      "brightPct": 0.0,
+      "nearWhitePct": 0.0,
+      "darkPct": 2.5378086419753085
     },
     {
       "preset": "TABLET_MED",
@@ -3329,7 +3968,10 @@
       "kitActive": 0,
       "meanLuminance": 15.14939746450617,
       "whitePct": 0.0,
-      "blackPct": 0.2037037037037037
+      "blackPct": 0.2037037037037037,
+      "brightPct": 0.0,
+      "nearWhitePct": 0.0,
+      "darkPct": 83.1875
     },
     {
       "preset": "TABLET_MED",
@@ -3344,7 +3986,10 @@
       "kitActive": 0,
       "meanLuminance": 34.555192279320984,
       "whitePct": 0.0,
-      "blackPct": 0.26774691358024694
+      "blackPct": 0.26774691358024694,
+      "brightPct": 0.0,
+      "nearWhitePct": 0.0,
+      "darkPct": 43.41280864197531
     },
     {
       "preset": "TABLET_MED",
@@ -3359,7 +4004,10 @@
       "kitActive": 0,
       "meanLuminance": 36.43905429938272,
       "whitePct": 0.0,
-      "blackPct": 1.2137345679012346
+      "blackPct": 1.2137345679012346,
+      "brightPct": 0.0,
+      "nearWhitePct": 0.0,
+      "darkPct": 43.30401234567901
     },
     {
       "preset": "PHONE_LOW",
@@ -3374,7 +4022,10 @@
       "kitActive": 0,
       "meanLuminance": 146.9060039197531,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 0.0,
+      "nearWhitePct": 0.0,
+      "darkPct": 0.0
     },
     {
       "preset": "PHONE_LOW",
@@ -3389,7 +4040,10 @@
       "kitActive": 0,
       "meanLuminance": 103.53869992746912,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 0.0,
+      "nearWhitePct": 0.0,
+      "darkPct": 0.06944444444444445
     },
     {
       "preset": "PHONE_LOW",
@@ -3404,7 +4058,10 @@
       "kitActive": 0,
       "meanLuminance": 120.33931144290122,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 0.3395061728395062,
+      "nearWhitePct": 0.0,
+      "darkPct": 0.010802469135802469
     },
     {
       "preset": "PHONE_LOW",
@@ -3419,7 +4076,10 @@
       "kitActive": 0,
       "meanLuminance": 72.87986407253086,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 0.0,
+      "nearWhitePct": 0.0,
+      "darkPct": 1.3101851851851851
     },
     {
       "preset": "PHONE_LOW",
@@ -3434,7 +4094,10 @@
       "kitActive": 0,
       "meanLuminance": 114.4442010787037,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 0.0,
+      "nearWhitePct": 0.0,
+      "darkPct": 0.036265432098765434
     },
     {
       "preset": "PHONE_LOW",
@@ -3449,7 +4112,10 @@
       "kitActive": 0,
       "meanLuminance": 178.73920916820987,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 0.0,
+      "nearWhitePct": 0.0,
+      "darkPct": 0.0
     },
     {
       "preset": "PHONE_LOW",
@@ -3464,7 +4130,10 @@
       "kitActive": 0,
       "meanLuminance": 76.43423389969136,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 4.385030864197531,
+      "nearWhitePct": 0.9891975308641975,
+      "darkPct": 0.012345679012345678
     },
     {
       "preset": "PHONE_LOW",
@@ -3479,7 +4148,10 @@
       "kitActive": 0,
       "meanLuminance": 109.22666516358025,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 0.0,
+      "nearWhitePct": 0.0,
+      "darkPct": 0.13040123456790123
     },
     {
       "preset": "PHONE_LOW",
@@ -3494,7 +4166,10 @@
       "kitActive": 0,
       "meanLuminance": 114.76286067901233,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 0.0,
+      "nearWhitePct": 0.0,
+      "darkPct": 0.0
     },
     {
       "preset": "PHONE_LOW",
@@ -3509,7 +4184,10 @@
       "kitActive": 0,
       "meanLuminance": 212.86238492129627,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 27.448302469135804,
+      "nearWhitePct": 0.0,
+      "darkPct": 0.0
     },
     {
       "preset": "PHONE_LOW",
@@ -3524,7 +4202,10 @@
       "kitActive": 0,
       "meanLuminance": 159.68475136882716,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 19.738425925925927,
+      "nearWhitePct": 0.0,
+      "darkPct": 0.0
     },
     {
       "preset": "PHONE_LOW",
@@ -3539,7 +4220,10 @@
       "kitActive": 0,
       "meanLuminance": 192.9378169398148,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 7.449845679012346,
+      "nearWhitePct": 0.0,
+      "darkPct": 0.0
     },
     {
       "preset": "PHONE_LOW",
@@ -3554,7 +4238,10 @@
       "kitActive": 0,
       "meanLuminance": 127.92832508641973,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 0.0,
+      "nearWhitePct": 0.0,
+      "darkPct": 0.0
     },
     {
       "preset": "PHONE_LOW",
@@ -3569,7 +4256,10 @@
       "kitActive": 0,
       "meanLuminance": 179.69654969290124,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 5.186728395061729,
+      "nearWhitePct": 0.005401234567901234,
+      "darkPct": 0.0
     },
     {
       "preset": "PHONE_LOW",
@@ -3584,7 +4274,10 @@
       "kitActive": 0,
       "meanLuminance": 229.89376088734568,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 31.713734567901234,
+      "nearWhitePct": 0.0,
+      "darkPct": 0.0
     },
     {
       "preset": "PHONE_LOW",
@@ -3599,7 +4292,10 @@
       "kitActive": 0,
       "meanLuminance": 129.2097724552469,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 0.8888888888888888,
+      "nearWhitePct": 0.0,
+      "darkPct": 0.0
     },
     {
       "preset": "PHONE_LOW",
@@ -3614,7 +4310,10 @@
       "kitActive": 0,
       "meanLuminance": 169.37550463425924,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 26.95138888888889,
+      "nearWhitePct": 0.0,
+      "darkPct": 0.0
     },
     {
       "preset": "PHONE_LOW",
@@ -3629,7 +4328,10 @@
       "kitActive": 0,
       "meanLuminance": 196.85707527314813,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 16.752314814814813,
+      "nearWhitePct": 0.0,
+      "darkPct": 0.0
     },
     {
       "preset": "PHONE_LOW",
@@ -3644,7 +4346,10 @@
       "kitActive": 0,
       "meanLuminance": 179.9368786743827,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 11.862654320987655,
+      "nearWhitePct": 2.521604938271605,
+      "darkPct": 0.0
     },
     {
       "preset": "PHONE_LOW",
@@ -3659,7 +4364,10 @@
       "kitActive": 0,
       "meanLuminance": 116.09631846913581,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 0.0,
+      "nearWhitePct": 0.0,
+      "darkPct": 0.03780864197530864
     },
     {
       "preset": "PHONE_LOW",
@@ -3674,7 +4382,10 @@
       "kitActive": 0,
       "meanLuminance": 149.35308982253085,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 0.0,
+      "nearWhitePct": 0.0,
+      "darkPct": 0.0
     },
     {
       "preset": "PHONE_LOW",
@@ -3689,7 +4400,10 @@
       "kitActive": 0,
       "meanLuminance": 105.84675973765431,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 0.0,
+      "nearWhitePct": 0.0,
+      "darkPct": 0.0
     },
     {
       "preset": "PHONE_LOW",
@@ -3704,7 +4418,10 @@
       "kitActive": 0,
       "meanLuminance": 123.77593751543208,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 0.0,
+      "nearWhitePct": 0.0,
+      "darkPct": 0.023148148148148147
     },
     {
       "preset": "PHONE_LOW",
@@ -3719,7 +4436,10 @@
       "kitActive": 0,
       "meanLuminance": 184.4932378950617,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 0.0,
+      "nearWhitePct": 0.0,
+      "darkPct": 0.0
     },
     {
       "preset": "PHONE_LOW",
@@ -3734,7 +4454,10 @@
       "kitActive": 0,
       "meanLuminance": 77.36115339660493,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 0.0015432098765432098,
+      "nearWhitePct": 0.0,
+      "darkPct": 0.0
     },
     {
       "preset": "PHONE_LOW",
@@ -3749,7 +4472,10 @@
       "kitActive": 0,
       "meanLuminance": 138.22794202160492,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 12.221450617283951,
+      "nearWhitePct": 2.2608024691358026,
+      "darkPct": 0.0
     },
     {
       "preset": "PHONE_LOW",
@@ -3764,7 +4490,10 @@
       "kitActive": 0,
       "meanLuminance": 132.90762750462963,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 5.813271604938271,
+      "nearWhitePct": 1.9575617283950617,
+      "darkPct": 0.0
     },
     {
       "preset": "PHONE_LOW",
@@ -3779,7 +4508,10 @@
       "kitActive": 0,
       "meanLuminance": 59.57846708179012,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 0.0,
+      "nearWhitePct": 0.0,
+      "darkPct": 11.940586419753087
     },
     {
       "preset": "PHONE_LOW",
@@ -3794,7 +4526,10 @@
       "kitActive": 0,
       "meanLuminance": 43.45944833179012,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 0.0,
+      "nearWhitePct": 0.0,
+      "darkPct": 43.4429012345679
     },
     {
       "preset": "PHONE_LOW",
@@ -3809,7 +4544,10 @@
       "kitActive": 0,
       "meanLuminance": 37.263361890432094,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 0.0,
+      "nearWhitePct": 0.0,
+      "darkPct": 26.07253086419753
     },
     {
       "preset": "PHONE_LOW",
@@ -3824,7 +4562,10 @@
       "kitActive": 0,
       "meanLuminance": 32.36930779320988,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 0.0,
+      "nearWhitePct": 0.0,
+      "darkPct": 65.75154320987654
     },
     {
       "preset": "PHONE_LOW",
@@ -3839,7 +4580,10 @@
       "kitActive": 0,
       "meanLuminance": 40.926120515432096,
       "whitePct": 0.0,
-      "blackPct": 0.017746913580246913
+      "blackPct": 0.017746913580246913,
+      "brightPct": 0.0,
+      "nearWhitePct": 0.0,
+      "darkPct": 22.59645061728395
     },
     {
       "preset": "PHONE_LOW",
@@ -3854,7 +4598,10 @@
       "kitActive": 0,
       "meanLuminance": 61.84355483024691,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 0.0,
+      "nearWhitePct": 0.0,
+      "darkPct": 3.131172839506173
     },
     {
       "preset": "PHONE_LOW",
@@ -3869,7 +4616,10 @@
       "kitActive": 0,
       "meanLuminance": 17.09365109104938,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 0.0,
+      "nearWhitePct": 0.0,
+      "darkPct": 82.31018518518519
     },
     {
       "preset": "PHONE_LOW",
@@ -3884,7 +4634,10 @@
       "kitActive": 0,
       "meanLuminance": 38.17546900925926,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 0.0,
+      "nearWhitePct": 0.0,
+      "darkPct": 40.96527777777778
     },
     {
       "preset": "PHONE_LOW",
@@ -3899,7 +4652,10 @@
       "kitActive": 0,
       "meanLuminance": 39.26810293055555,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 0.0,
+      "nearWhitePct": 0.0,
+      "darkPct": 38.754629629629626
     },
     {
       "preset": "PHONE_LOW",
@@ -3914,7 +4670,10 @@
       "kitActive": 0,
       "meanLuminance": 148.28852754783952,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 0.0,
+      "nearWhitePct": 0.0,
+      "darkPct": 0.0
     },
     {
       "preset": "PHONE_LOW",
@@ -3929,7 +4688,10 @@
       "kitActive": 0,
       "meanLuminance": 104.05775332253086,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 0.0,
+      "nearWhitePct": 0.0,
+      "darkPct": 1.1489197530864197
     },
     {
       "preset": "PHONE_LOW",
@@ -3944,7 +4706,10 @@
       "kitActive": 0,
       "meanLuminance": 146.7638137824074,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 0.37808641975308643,
+      "nearWhitePct": 0.08024691358024691,
+      "darkPct": 0.5725308641975309
     },
     {
       "preset": "PHONE_LOW",
@@ -3959,7 +4724,10 @@
       "kitActive": 0,
       "meanLuminance": 152.7691704830247,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 0.0,
+      "nearWhitePct": 0.0,
+      "darkPct": 9.569444444444445
     },
     {
       "preset": "PHONE_LOW",
@@ -3974,7 +4742,10 @@
       "kitActive": 0,
       "meanLuminance": 116.22591221296297,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 0.0,
+      "nearWhitePct": 0.0,
+      "darkPct": 0.11188271604938271
     },
     {
       "preset": "PHONE_LOW",
@@ -3989,7 +4760,10 @@
       "kitActive": 0,
       "meanLuminance": 180.07852991820988,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 0.0,
+      "nearWhitePct": 0.0,
+      "darkPct": 0.0
     },
     {
       "preset": "PHONE_LOW",
@@ -4004,7 +4778,10 @@
       "kitActive": 0,
       "meanLuminance": 76.43423389969136,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 4.385030864197531,
+      "nearWhitePct": 0.9891975308641975,
+      "darkPct": 0.012345679012345678
     },
     {
       "preset": "PHONE_LOW",
@@ -4019,7 +4796,10 @@
       "kitActive": 0,
       "meanLuminance": 109.22666516358025,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 0.0,
+      "nearWhitePct": 0.0,
+      "darkPct": 0.13040123456790123
     },
     {
       "preset": "PHONE_LOW",
@@ -4034,7 +4814,10 @@
       "kitActive": 0,
       "meanLuminance": 111.533943029321,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 0.0,
+      "nearWhitePct": 0.0,
+      "darkPct": 0.0
     },
     {
       "preset": "PHONE_LOW",
@@ -4049,7 +4832,10 @@
       "kitActive": 0,
       "meanLuminance": 213.356747066358,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 30.14814814814815,
+      "nearWhitePct": 0.0,
+      "darkPct": 0.0
     },
     {
       "preset": "PHONE_LOW",
@@ -4064,7 +4850,10 @@
       "kitActive": 0,
       "meanLuminance": 157.9801724691358,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 21.45601851851852,
+      "nearWhitePct": 0.0,
+      "darkPct": 0.0
     },
     {
       "preset": "PHONE_LOW",
@@ -4079,7 +4868,10 @@
       "kitActive": 0,
       "meanLuminance": 201.73275245061728,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 7.630401234567901,
+      "nearWhitePct": 0.004629629629629629,
+      "darkPct": 0.0
     },
     {
       "preset": "PHONE_LOW",
@@ -4094,7 +4886,10 @@
       "kitActive": 0,
       "meanLuminance": 159.14033691820987,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 0.0,
+      "nearWhitePct": 0.0,
+      "darkPct": 0.0
     },
     {
       "preset": "PHONE_LOW",
@@ -4109,7 +4904,10 @@
       "kitActive": 0,
       "meanLuminance": 178.70160355555555,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 6.011574074074074,
+      "nearWhitePct": 0.005401234567901234,
+      "darkPct": 0.0
     },
     {
       "preset": "PHONE_LOW",
@@ -4124,7 +4922,10 @@
       "kitActive": 0,
       "meanLuminance": 230.44062633641974,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 32.98456790123457,
+      "nearWhitePct": 0.0,
+      "darkPct": 0.0
     },
     {
       "preset": "PHONE_LOW",
@@ -4139,7 +4940,10 @@
       "kitActive": 0,
       "meanLuminance": 129.2097724552469,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 0.8888888888888888,
+      "nearWhitePct": 0.0,
+      "darkPct": 0.0
     },
     {
       "preset": "PHONE_LOW",
@@ -4154,7 +4958,10 @@
       "kitActive": 0,
       "meanLuminance": 169.37550463425924,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 26.95138888888889,
+      "nearWhitePct": 0.0,
+      "darkPct": 0.0
     },
     {
       "preset": "PHONE_LOW",
@@ -4169,7 +4976,10 @@
       "kitActive": 0,
       "meanLuminance": 191.43096716049382,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 20.521604938271604,
+      "nearWhitePct": 0.0,
+      "darkPct": 0.0
     },
     {
       "preset": "PHONE_LOW",
@@ -4184,7 +4994,10 @@
       "kitActive": 0,
       "meanLuminance": 183.73120643209876,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 12.893518518518519,
+      "nearWhitePct": 2.8395061728395063,
+      "darkPct": 0.0
     },
     {
       "preset": "PHONE_LOW",
@@ -4199,7 +5012,10 @@
       "kitActive": 0,
       "meanLuminance": 115.9230649691358,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 0.0,
+      "nearWhitePct": 0.0,
+      "darkPct": 0.470679012345679
     },
     {
       "preset": "PHONE_LOW",
@@ -4214,7 +5030,10 @@
       "kitActive": 0,
       "meanLuminance": 159.40426669444446,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 0.0,
+      "nearWhitePct": 0.004629629629629629,
+      "darkPct": 0.0
     },
     {
       "preset": "PHONE_LOW",
@@ -4229,7 +5048,10 @@
       "kitActive": 0,
       "meanLuminance": 167.03161132098765,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 0.0,
+      "nearWhitePct": 0.0,
+      "darkPct": 2.682098765432099
     },
     {
       "preset": "PHONE_LOW",
@@ -4244,7 +5066,10 @@
       "kitActive": 0,
       "meanLuminance": 128.84445314814815,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 0.0,
+      "nearWhitePct": 0.0,
+      "darkPct": 0.07330246913580248
     },
     {
       "preset": "PHONE_LOW",
@@ -4259,7 +5084,10 @@
       "kitActive": 0,
       "meanLuminance": 185.8610400817901,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 0.0,
+      "nearWhitePct": 0.0,
+      "darkPct": 0.0
     },
     {
       "preset": "PHONE_LOW",
@@ -4274,7 +5102,10 @@
       "kitActive": 0,
       "meanLuminance": 77.36115339660493,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 0.0015432098765432098,
+      "nearWhitePct": 0.0,
+      "darkPct": 0.0
     },
     {
       "preset": "PHONE_LOW",
@@ -4289,7 +5120,10 @@
       "kitActive": 0,
       "meanLuminance": 138.22794202160492,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 12.221450617283951,
+      "nearWhitePct": 2.2608024691358026,
+      "darkPct": 0.0
     },
     {
       "preset": "PHONE_LOW",
@@ -4304,7 +5138,10 @@
       "kitActive": 0,
       "meanLuminance": 132.45284075462962,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 6.292438271604938,
+      "nearWhitePct": 2.1026234567901234,
+      "darkPct": 0.0
     },
     {
       "preset": "PHONE_LOW",
@@ -4319,7 +5156,10 @@
       "kitActive": 0,
       "meanLuminance": 60.04632320061728,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 0.0,
+      "nearWhitePct": 0.0,
+      "darkPct": 12.434413580246913
     },
     {
       "preset": "PHONE_LOW",
@@ -4334,7 +5174,10 @@
       "kitActive": 0,
       "meanLuminance": 47.602860614197525,
       "whitePct": 0.0,
-      "blackPct": 0.0015432098765432098
+      "blackPct": 0.0015432098765432098,
+      "brightPct": 0.0,
+      "nearWhitePct": 0.0,
+      "darkPct": 46.73765432098765
     },
     {
       "preset": "PHONE_LOW",
@@ -4349,7 +5192,10 @@
       "kitActive": 0,
       "meanLuminance": 57.95463946450617,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 0.0,
+      "nearWhitePct": 0.0,
+      "darkPct": 21.611882716049383
     },
     {
       "preset": "PHONE_LOW",
@@ -4364,7 +5210,10 @@
       "kitActive": 0,
       "meanLuminance": 150.42058875154322,
       "whitePct": 0.0,
-      "blackPct": 3.1496913580246915
+      "blackPct": 3.1496913580246915,
+      "brightPct": 0.0,
+      "nearWhitePct": 0.0,
+      "darkPct": 12.010030864197532
     },
     {
       "preset": "PHONE_LOW",
@@ -4379,7 +5228,10 @@
       "kitActive": 0,
       "meanLuminance": 42.02870149691358,
       "whitePct": 0.0,
-      "blackPct": 0.017746913580246913
+      "blackPct": 0.017746913580246913,
+      "brightPct": 0.0,
+      "nearWhitePct": 0.0,
+      "darkPct": 23.564043209876544
     },
     {
       "preset": "PHONE_LOW",
@@ -4394,7 +5246,10 @@
       "kitActive": 0,
       "meanLuminance": 62.32651449228395,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 0.0,
+      "nearWhitePct": 0.0,
+      "darkPct": 2.826388888888889
     },
     {
       "preset": "PHONE_LOW",
@@ -4409,7 +5264,10 @@
       "kitActive": 0,
       "meanLuminance": 17.09365109104938,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 0.0,
+      "nearWhitePct": 0.0,
+      "darkPct": 82.31018518518519
     },
     {
       "preset": "PHONE_LOW",
@@ -4424,7 +5282,10 @@
       "kitActive": 0,
       "meanLuminance": 38.17546900925926,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 0.0,
+      "nearWhitePct": 0.0,
+      "darkPct": 40.96527777777778
     },
     {
       "preset": "PHONE_LOW",
@@ -4439,7 +5300,10 @@
       "kitActive": 0,
       "meanLuminance": 36.14784156790123,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 0.0,
+      "nearWhitePct": 0.0,
+      "darkPct": 45.844907407407405
     },
     {
       "preset": "PHONE_LOW",
@@ -4454,7 +5318,10 @@
       "kitActive": 0,
       "meanLuminance": 148.28852754783952,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 0.0,
+      "nearWhitePct": 0.0,
+      "darkPct": 0.0
     },
     {
       "preset": "PHONE_LOW",
@@ -4469,7 +5336,10 @@
       "kitActive": 8,
       "meanLuminance": 103.20782524537036,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 0.0,
+      "nearWhitePct": 0.0,
+      "darkPct": 0.7037037037037037
     },
     {
       "preset": "PHONE_LOW",
@@ -4484,7 +5354,10 @@
       "kitActive": 7,
       "meanLuminance": 136.96535422530863,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 0.3325617283950617,
+      "nearWhitePct": 0.0,
+      "darkPct": 0.010802469135802469
     },
     {
       "preset": "PHONE_LOW",
@@ -4499,7 +5372,10 @@
       "kitActive": 8,
       "meanLuminance": 112.55466138117283,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 0.0,
+      "nearWhitePct": 0.0,
+      "darkPct": 0.0
     },
     {
       "preset": "PHONE_LOW",
@@ -4514,7 +5390,10 @@
       "kitActive": 8,
       "meanLuminance": 116.22591221296297,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 0.0,
+      "nearWhitePct": 0.0,
+      "darkPct": 0.11188271604938271
     },
     {
       "preset": "PHONE_LOW",
@@ -4529,7 +5408,10 @@
       "kitActive": 0,
       "meanLuminance": 180.07852991820988,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 0.0,
+      "nearWhitePct": 0.0,
+      "darkPct": 0.0
     },
     {
       "preset": "PHONE_LOW",
@@ -4544,7 +5426,10 @@
       "kitActive": 0,
       "meanLuminance": 76.43423389969136,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 4.385030864197531,
+      "nearWhitePct": 0.9891975308641975,
+      "darkPct": 0.012345679012345678
     },
     {
       "preset": "PHONE_LOW",
@@ -4559,7 +5444,10 @@
       "kitActive": 0,
       "meanLuminance": 109.22666516358025,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 0.0,
+      "nearWhitePct": 0.0,
+      "darkPct": 0.13040123456790123
     },
     {
       "preset": "PHONE_LOW",
@@ -4574,7 +5462,10 @@
       "kitActive": 0,
       "meanLuminance": 111.533943029321,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 0.0,
+      "nearWhitePct": 0.0,
+      "darkPct": 0.0
     },
     {
       "preset": "PHONE_LOW",
@@ -4589,7 +5480,10 @@
       "kitActive": 0,
       "meanLuminance": 213.356747066358,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 30.14814814814815,
+      "nearWhitePct": 0.0,
+      "darkPct": 0.0
     },
     {
       "preset": "PHONE_LOW",
@@ -4604,7 +5498,10 @@
       "kitActive": 8,
       "meanLuminance": 159.2215086882716,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 22.19675925925926,
+      "nearWhitePct": 0.0,
+      "darkPct": 0.0
     },
     {
       "preset": "PHONE_LOW",
@@ -4619,7 +5516,10 @@
       "kitActive": 7,
       "meanLuminance": 198.7827775015432,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 8.100308641975309,
+      "nearWhitePct": 0.0,
+      "darkPct": 0.0
     },
     {
       "preset": "PHONE_LOW",
@@ -4634,7 +5534,10 @@
       "kitActive": 8,
       "meanLuminance": 192.76349209104936,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 9.800154320987655,
+      "nearWhitePct": 0.0,
+      "darkPct": 0.0
     },
     {
       "preset": "PHONE_LOW",
@@ -4649,7 +5552,10 @@
       "kitActive": 8,
       "meanLuminance": 178.70160355555555,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 6.011574074074074,
+      "nearWhitePct": 0.005401234567901234,
+      "darkPct": 0.0
     },
     {
       "preset": "PHONE_LOW",
@@ -4664,7 +5570,10 @@
       "kitActive": 0,
       "meanLuminance": 230.44062633641974,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 32.98456790123457,
+      "nearWhitePct": 0.0,
+      "darkPct": 0.0
     },
     {
       "preset": "PHONE_LOW",
@@ -4679,7 +5588,10 @@
       "kitActive": 0,
       "meanLuminance": 129.2097724552469,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 0.8888888888888888,
+      "nearWhitePct": 0.0,
+      "darkPct": 0.0
     },
     {
       "preset": "PHONE_LOW",
@@ -4694,7 +5606,10 @@
       "kitActive": 0,
       "meanLuminance": 169.37550463425924,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 26.95138888888889,
+      "nearWhitePct": 0.0,
+      "darkPct": 0.0
     },
     {
       "preset": "PHONE_LOW",
@@ -4709,7 +5624,10 @@
       "kitActive": 0,
       "meanLuminance": 191.43096716049382,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 20.521604938271604,
+      "nearWhitePct": 0.0,
+      "darkPct": 0.0
     },
     {
       "preset": "PHONE_LOW",
@@ -4724,7 +5642,10 @@
       "kitActive": 0,
       "meanLuminance": 183.73120643209876,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 12.893518518518519,
+      "nearWhitePct": 2.8395061728395063,
+      "darkPct": 0.0
     },
     {
       "preset": "PHONE_LOW",
@@ -4739,7 +5660,10 @@
       "kitActive": 8,
       "meanLuminance": 115.04030816975308,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 0.0,
+      "nearWhitePct": 0.0,
+      "darkPct": 0.1574074074074074
     },
     {
       "preset": "PHONE_LOW",
@@ -4754,7 +5678,10 @@
       "kitActive": 7,
       "meanLuminance": 158.16402782561727,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 0.032407407407407406,
+      "nearWhitePct": 0.3680555555555556,
+      "darkPct": 0.0
     },
     {
       "preset": "PHONE_LOW",
@@ -4769,7 +5696,10 @@
       "kitActive": 8,
       "meanLuminance": 165.87001958641974,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 0.0,
+      "nearWhitePct": 0.0,
+      "darkPct": 0.0
     },
     {
       "preset": "PHONE_LOW",
@@ -4784,7 +5714,10 @@
       "kitActive": 8,
       "meanLuminance": 128.84445314814815,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 0.0,
+      "nearWhitePct": 0.0,
+      "darkPct": 0.07330246913580248
     },
     {
       "preset": "PHONE_LOW",
@@ -4799,7 +5732,10 @@
       "kitActive": 0,
       "meanLuminance": 185.8610400817901,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 0.0,
+      "nearWhitePct": 0.0,
+      "darkPct": 0.0
     },
     {
       "preset": "PHONE_LOW",
@@ -4814,7 +5750,10 @@
       "kitActive": 0,
       "meanLuminance": 77.36115339660493,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 0.0015432098765432098,
+      "nearWhitePct": 0.0,
+      "darkPct": 0.0
     },
     {
       "preset": "PHONE_LOW",
@@ -4829,7 +5768,10 @@
       "kitActive": 0,
       "meanLuminance": 138.22794202160492,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 12.221450617283951,
+      "nearWhitePct": 2.2608024691358026,
+      "darkPct": 0.0
     },
     {
       "preset": "PHONE_LOW",
@@ -4844,7 +5786,10 @@
       "kitActive": 0,
       "meanLuminance": 132.45284075462962,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 6.292438271604938,
+      "nearWhitePct": 2.1026234567901234,
+      "darkPct": 0.0
     },
     {
       "preset": "PHONE_LOW",
@@ -4859,7 +5804,10 @@
       "kitActive": 0,
       "meanLuminance": 60.04632320061728,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 0.0,
+      "nearWhitePct": 0.0,
+      "darkPct": 12.434413580246913
     },
     {
       "preset": "PHONE_LOW",
@@ -4874,7 +5822,10 @@
       "kitActive": 8,
       "meanLuminance": 44.17124010030864,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 0.0,
+      "nearWhitePct": 0.0,
+      "darkPct": 48.6304012345679
     },
     {
       "preset": "PHONE_LOW",
@@ -4889,7 +5840,10 @@
       "kitActive": 7,
       "meanLuminance": 47.35426703858025,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 0.0,
+      "nearWhitePct": 0.0,
+      "darkPct": 27.59567901234568
     },
     {
       "preset": "PHONE_LOW",
@@ -4904,7 +5858,10 @@
       "kitActive": 8,
       "meanLuminance": 49.81105230401234,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 0.0,
+      "nearWhitePct": 0.0,
+      "darkPct": 32.0162037037037
     },
     {
       "preset": "PHONE_LOW",
@@ -4919,7 +5876,10 @@
       "kitActive": 8,
       "meanLuminance": 42.02870149691358,
       "whitePct": 0.0,
-      "blackPct": 0.017746913580246913
+      "blackPct": 0.017746913580246913,
+      "brightPct": 0.0,
+      "nearWhitePct": 0.0,
+      "darkPct": 23.564043209876544
     },
     {
       "preset": "PHONE_LOW",
@@ -4934,7 +5894,10 @@
       "kitActive": 0,
       "meanLuminance": 62.32651449228395,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 0.0,
+      "nearWhitePct": 0.0,
+      "darkPct": 2.826388888888889
     },
     {
       "preset": "PHONE_LOW",
@@ -4949,7 +5912,10 @@
       "kitActive": 0,
       "meanLuminance": 17.09365109104938,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 0.0,
+      "nearWhitePct": 0.0,
+      "darkPct": 82.31018518518519
     },
     {
       "preset": "PHONE_LOW",
@@ -4964,7 +5930,10 @@
       "kitActive": 0,
       "meanLuminance": 38.17546900925926,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 0.0,
+      "nearWhitePct": 0.0,
+      "darkPct": 40.96527777777778
     },
     {
       "preset": "PHONE_LOW",
@@ -4979,7 +5948,10 @@
       "kitActive": 0,
       "meanLuminance": 36.14784156790123,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 0.0,
+      "nearWhitePct": 0.0,
+      "darkPct": 45.844907407407405
     },
     {
       "preset": "PHONE_MED",
@@ -4994,7 +5966,10 @@
       "kitActive": 0,
       "meanLuminance": 143.37760012037037,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 0.0,
+      "nearWhitePct": 0.3055555555555556,
+      "darkPct": 0.0
     },
     {
       "preset": "PHONE_MED",
@@ -5009,7 +5984,10 @@
       "kitActive": 0,
       "meanLuminance": 91.75485510185186,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 0.0,
+      "nearWhitePct": 0.0,
+      "darkPct": 0.7893518518518519
     },
     {
       "preset": "PHONE_MED",
@@ -5024,7 +6002,10 @@
       "kitActive": 0,
       "meanLuminance": 131.5956605925926,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 1.9212962962962963,
+      "nearWhitePct": 1.1134259259259258,
+      "darkPct": 0.05092592592592592
     },
     {
       "preset": "PHONE_MED",
@@ -5039,7 +6020,10 @@
       "kitActive": 0,
       "meanLuminance": 123.14373418672838,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 0.0,
+      "nearWhitePct": 0.0,
+      "darkPct": 0.30478395061728397
     },
     {
       "preset": "PHONE_MED",
@@ -5054,7 +6038,10 @@
       "kitActive": 0,
       "meanLuminance": 105.77931894753085,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 0.0,
+      "nearWhitePct": 0.0,
+      "darkPct": 0.32407407407407407
     },
     {
       "preset": "PHONE_MED",
@@ -5069,7 +6056,10 @@
       "kitActive": 0,
       "meanLuminance": 177.69029807716046,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 0.0,
+      "nearWhitePct": 0.06327160493827161,
+      "darkPct": 0.0
     },
     {
       "preset": "PHONE_MED",
@@ -5084,7 +6074,10 @@
       "kitActive": 0,
       "meanLuminance": 104.77042819135804,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 8.82175925925926,
+      "nearWhitePct": 6.869598765432099,
+      "darkPct": 0.0
     },
     {
       "preset": "PHONE_MED",
@@ -5099,7 +6092,10 @@
       "kitActive": 0,
       "meanLuminance": 111.17312699537035,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 0.3881172839506173,
+      "nearWhitePct": 2.3078703703703702,
+      "darkPct": 0.6064814814814815
     },
     {
       "preset": "PHONE_MED",
@@ -5114,7 +6110,10 @@
       "kitActive": 0,
       "meanLuminance": 105.41244863888889,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 0.0,
+      "nearWhitePct": 0.0023148148148148147,
+      "darkPct": 0.0007716049382716049
     },
     {
       "preset": "PHONE_MED",
@@ -5129,7 +6128,10 @@
       "kitActive": 0,
       "meanLuminance": 220.56767793055553,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 30.761574074074073,
+      "nearWhitePct": 19.556327160493826,
+      "darkPct": 0.0
     },
     {
       "preset": "PHONE_MED",
@@ -5144,7 +6146,10 @@
       "kitActive": 0,
       "meanLuminance": 178.69497405555555,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 12.671296296296296,
+      "nearWhitePct": 8.003086419753087,
+      "darkPct": 0.0
     },
     {
       "preset": "PHONE_MED",
@@ -5159,7 +6164,10 @@
       "kitActive": 0,
       "meanLuminance": 211.15732110339505,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 16.003858024691358,
+      "nearWhitePct": 9.851851851851851,
+      "darkPct": 0.0
     },
     {
       "preset": "PHONE_MED",
@@ -5174,7 +6182,10 @@
       "kitActive": 0,
       "meanLuminance": 219.24765644444443,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 36.483024691358025,
+      "nearWhitePct": 26.690586419753085,
+      "darkPct": 0.0
     },
     {
       "preset": "PHONE_MED",
@@ -5189,7 +6200,10 @@
       "kitActive": 0,
       "meanLuminance": 193.4762521743827,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 8.92361111111111,
+      "nearWhitePct": 3.6882716049382718,
+      "darkPct": 0.0
     },
     {
       "preset": "PHONE_MED",
@@ -5204,7 +6218,10 @@
       "kitActive": 0,
       "meanLuminance": 233.39990136419752,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 56.07716049382716,
+      "nearWhitePct": 45.67901234567901,
+      "darkPct": 0.0
     },
     {
       "preset": "PHONE_MED",
@@ -5219,7 +6236,10 @@
       "kitActive": 0,
       "meanLuminance": 145.54570412191356,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 9.145061728395062,
+      "nearWhitePct": 3.2021604938271606,
+      "darkPct": 0.0
     },
     {
       "preset": "PHONE_MED",
@@ -5234,7 +6254,10 @@
       "kitActive": 0,
       "meanLuminance": 200.30817670524692,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 24.564814814814813,
+      "nearWhitePct": 17.675154320987655,
+      "darkPct": 0.0
     },
     {
       "preset": "PHONE_MED",
@@ -5249,7 +6272,10 @@
       "kitActive": 0,
       "meanLuminance": 204.19863519753085,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 10.030864197530864,
+      "nearWhitePct": 5.246913580246914,
+      "darkPct": 0.0
     },
     {
       "preset": "PHONE_MED",
@@ -5264,7 +6290,10 @@
       "kitActive": 0,
       "meanLuminance": 198.05703525308638,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 19.26003086419753,
+      "nearWhitePct": 15.38888888888889,
+      "darkPct": 0.0
     },
     {
       "preset": "PHONE_MED",
@@ -5279,7 +6308,10 @@
       "kitActive": 0,
       "meanLuminance": 107.56578795061728,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 0.0,
+      "nearWhitePct": 0.0,
+      "darkPct": 0.06635802469135803
     },
     {
       "preset": "PHONE_MED",
@@ -5294,7 +6326,10 @@
       "kitActive": 0,
       "meanLuminance": 159.54356391358024,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 8.260802469135802,
+      "nearWhitePct": 5.111111111111111,
+      "darkPct": 0.0
     },
     {
       "preset": "PHONE_MED",
@@ -5309,7 +6344,10 @@
       "kitActive": 0,
       "meanLuminance": 194.10340647376543,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 23.060185185185187,
+      "nearWhitePct": 8.305555555555555,
+      "darkPct": 0.0
     },
     {
       "preset": "PHONE_MED",
@@ -5324,7 +6362,10 @@
       "kitActive": 0,
       "meanLuminance": 121.51934771450615,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 0.0,
+      "nearWhitePct": 0.004629629629629629,
+      "darkPct": 0.0038580246913580245
     },
     {
       "preset": "PHONE_MED",
@@ -5339,7 +6380,10 @@
       "kitActive": 0,
       "meanLuminance": 180.30148992129628,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 0.09799382716049383,
+      "nearWhitePct": 0.11188271604938271,
+      "darkPct": 0.0
     },
     {
       "preset": "PHONE_MED",
@@ -5354,7 +6398,10 @@
       "kitActive": 0,
       "meanLuminance": 73.00724575308642,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 0.0,
+      "nearWhitePct": 0.46064814814814814,
+      "darkPct": 0.016975308641975308
     },
     {
       "preset": "PHONE_MED",
@@ -5369,7 +6416,10 @@
       "kitActive": 0,
       "meanLuminance": 171.03390950462963,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 17.108796296296298,
+      "nearWhitePct": 13.83641975308642,
+      "darkPct": 0.0
     },
     {
       "preset": "PHONE_MED",
@@ -5384,7 +6434,10 @@
       "kitActive": 0,
       "meanLuminance": 151.78542312037035,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 6.4830246913580245,
+      "nearWhitePct": 6.465277777777778,
+      "darkPct": 0.0
     },
     {
       "preset": "PHONE_MED",
@@ -5399,7 +6452,10 @@
       "kitActive": 0,
       "meanLuminance": 56.2155786558642,
       "whitePct": 0.0,
-      "blackPct": 0.37808641975308643
+      "blackPct": 0.37808641975308643,
+      "brightPct": 0.0,
+      "nearWhitePct": 0.0,
+      "darkPct": 14.145833333333334
     },
     {
       "preset": "PHONE_MED",
@@ -5414,7 +6470,10 @@
       "kitActive": 0,
       "meanLuminance": 44.66335778858024,
       "whitePct": 0.0,
-      "blackPct": 0.1566358024691358
+      "blackPct": 0.1566358024691358,
+      "brightPct": 0.0,
+      "nearWhitePct": 0.0,
+      "darkPct": 42.3125
     },
     {
       "preset": "PHONE_MED",
@@ -5429,7 +6488,10 @@
       "kitActive": 0,
       "meanLuminance": 36.87118742129629,
       "whitePct": 0.0,
-      "blackPct": 0.3055555555555556
+      "blackPct": 0.3055555555555556,
+      "brightPct": 0.0,
+      "nearWhitePct": 0.0,
+      "darkPct": 39.12577160493827
     },
     {
       "preset": "PHONE_MED",
@@ -5444,7 +6506,10 @@
       "kitActive": 0,
       "meanLuminance": 41.43910427469135,
       "whitePct": 0.0,
-      "blackPct": 2.8742283950617282
+      "blackPct": 2.8742283950617282,
+      "brightPct": 0.0,
+      "nearWhitePct": 0.0,
+      "darkPct": 34.47453703703704
     },
     {
       "preset": "PHONE_MED",
@@ -5459,7 +6524,10 @@
       "kitActive": 0,
       "meanLuminance": 38.40278102777778,
       "whitePct": 0.0,
-      "blackPct": 0.21296296296296297
+      "blackPct": 0.21296296296296297,
+      "brightPct": 0.0,
+      "nearWhitePct": 0.0,
+      "darkPct": 40.54783950617284
     },
     {
       "preset": "PHONE_MED",
@@ -5474,7 +6542,10 @@
       "kitActive": 0,
       "meanLuminance": 56.35871842129629,
       "whitePct": 0.0,
-      "blackPct": 0.05709876543209876
+      "blackPct": 0.05709876543209876,
+      "brightPct": 0.0,
+      "nearWhitePct": 0.0,
+      "darkPct": 3.4104938271604937
     },
     {
       "preset": "PHONE_MED",
@@ -5489,7 +6560,10 @@
       "kitActive": 0,
       "meanLuminance": 15.145929186728395,
       "whitePct": 0.0,
-      "blackPct": 0.2006172839506173
+      "blackPct": 0.2006172839506173,
+      "brightPct": 0.0,
+      "nearWhitePct": 0.0,
+      "darkPct": 83.18981481481481
     },
     {
       "preset": "PHONE_MED",
@@ -5504,7 +6578,10 @@
       "kitActive": 0,
       "meanLuminance": 34.54482653703704,
       "whitePct": 0.0,
-      "blackPct": 0.26697530864197533
+      "blackPct": 0.26697530864197533,
+      "brightPct": 0.0,
+      "nearWhitePct": 0.0,
+      "darkPct": 43.439043209876544
     },
     {
       "preset": "PHONE_MED",
@@ -5519,7 +6596,10 @@
       "kitActive": 0,
       "meanLuminance": 36.16623048302469,
       "whitePct": 0.0,
-      "blackPct": 1.0509259259259258
+      "blackPct": 1.0509259259259258,
+      "brightPct": 0.0,
+      "nearWhitePct": 0.0,
+      "darkPct": 55.21682098765432
     },
     {
       "preset": "PHONE_MED",
@@ -5534,7 +6614,10 @@
       "kitActive": 0,
       "meanLuminance": 144.1331928425926,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 0.0,
+      "nearWhitePct": 0.2638888888888889,
+      "darkPct": 0.0
     },
     {
       "preset": "PHONE_MED",
@@ -5549,7 +6632,10 @@
       "kitActive": 0,
       "meanLuminance": 100.99452560648147,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 0.0,
+      "nearWhitePct": 0.16049382716049382,
+      "darkPct": 1.9351851851851851
     },
     {
       "preset": "PHONE_MED",
@@ -5564,7 +6650,10 @@
       "kitActive": 0,
       "meanLuminance": 148.64079847222223,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 2.259259259259259,
+      "nearWhitePct": 1.441358024691358,
+      "darkPct": 0.047839506172839504
     },
     {
       "preset": "PHONE_MED",
@@ -5579,7 +6668,10 @@
       "kitActive": 0,
       "meanLuminance": 142.30273649228394,
       "whitePct": 0.0,
-      "blackPct": 0.13194444444444445
+      "blackPct": 0.13194444444444445,
+      "brightPct": 0.0,
+      "nearWhitePct": 0.0,
+      "darkPct": 5.966820987654321
     },
     {
       "preset": "PHONE_MED",
@@ -5594,7 +6686,10 @@
       "kitActive": 0,
       "meanLuminance": 110.57166138425924,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 0.0,
+      "nearWhitePct": 0.0,
+      "darkPct": 0.3873456790123457
     },
     {
       "preset": "PHONE_MED",
@@ -5609,7 +6704,10 @@
       "kitActive": 0,
       "meanLuminance": 179.08902738271604,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 0.0,
+      "nearWhitePct": 0.06481481481481481,
+      "darkPct": 0.0
     },
     {
       "preset": "PHONE_MED",
@@ -5624,7 +6722,10 @@
       "kitActive": 0,
       "meanLuminance": 104.77042819135804,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 8.82175925925926,
+      "nearWhitePct": 6.869598765432099,
+      "darkPct": 0.0
     },
     {
       "preset": "PHONE_MED",
@@ -5639,7 +6740,10 @@
       "kitActive": 0,
       "meanLuminance": 111.17312699537035,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 0.3881172839506173,
+      "nearWhitePct": 2.3078703703703702,
+      "darkPct": 0.6064814814814815
     },
     {
       "preset": "PHONE_MED",
@@ -5654,7 +6758,10 @@
       "kitActive": 0,
       "meanLuminance": 105.37934449691357,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 0.0,
+      "nearWhitePct": 0.004629629629629629,
+      "darkPct": 0.0023148148148148147
     },
     {
       "preset": "PHONE_MED",
@@ -5669,7 +6776,10 @@
       "kitActive": 0,
       "meanLuminance": 221.4642639228395,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 32.52854938271605,
+      "nearWhitePct": 21.445216049382715,
+      "darkPct": 0.0
     },
     {
       "preset": "PHONE_MED",
@@ -5684,7 +6794,10 @@
       "kitActive": 0,
       "meanLuminance": 187.79788883179012,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 13.863425925925926,
+      "nearWhitePct": 9.018518518518519,
+      "darkPct": 0.0
     },
     {
       "preset": "PHONE_MED",
@@ -5699,7 +6812,10 @@
       "kitActive": 0,
       "meanLuminance": 210.4804726095679,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 11.481481481481481,
+      "nearWhitePct": 3.303240740740741,
+      "darkPct": 0.0
     },
     {
       "preset": "PHONE_MED",
@@ -5714,7 +6830,10 @@
       "kitActive": 0,
       "meanLuminance": 161.17198589506174,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 0.8595679012345679,
+      "nearWhitePct": 0.36574074074074076,
+      "darkPct": 0.0
     },
     {
       "preset": "PHONE_MED",
@@ -5729,7 +6848,10 @@
       "kitActive": 0,
       "meanLuminance": 197.31564009413577,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 11.774691358024691,
+      "nearWhitePct": 5.08179012345679,
+      "darkPct": 0.0
     },
     {
       "preset": "PHONE_MED",
@@ -5744,7 +6866,10 @@
       "kitActive": 0,
       "meanLuminance": 233.7749951929012,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 56.4537037037037,
+      "nearWhitePct": 45.90586419753087,
+      "darkPct": 0.0
     },
     {
       "preset": "PHONE_MED",
@@ -5759,7 +6884,10 @@
       "kitActive": 0,
       "meanLuminance": 145.54570412191356,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 9.145061728395062,
+      "nearWhitePct": 3.2021604938271606,
+      "darkPct": 0.0
     },
     {
       "preset": "PHONE_MED",
@@ -5774,7 +6902,10 @@
       "kitActive": 0,
       "meanLuminance": 200.30817670524692,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 24.564814814814813,
+      "nearWhitePct": 17.675154320987655,
+      "darkPct": 0.0
     },
     {
       "preset": "PHONE_MED",
@@ -5789,7 +6920,10 @@
       "kitActive": 0,
       "meanLuminance": 205.39191939969137,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 12.055555555555555,
+      "nearWhitePct": 6.310185185185185,
+      "darkPct": 0.0
     },
     {
       "preset": "PHONE_MED",
@@ -5804,7 +6938,10 @@
       "kitActive": 0,
       "meanLuminance": 200.9385199552469,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 20.9375,
+      "nearWhitePct": 16.88503086419753,
+      "darkPct": 0.0
     },
     {
       "preset": "PHONE_MED",
@@ -5819,7 +6956,10 @@
       "kitActive": 0,
       "meanLuminance": 115.55017954320986,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 0.0,
+      "nearWhitePct": 0.6604938271604939,
+      "darkPct": 0.9621913580246914
     },
     {
       "preset": "PHONE_MED",
@@ -5834,7 +6974,10 @@
       "kitActive": 0,
       "meanLuminance": 158.5900148950617,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 0.0,
+      "nearWhitePct": 4.354938271604938,
+      "darkPct": 0.0
     },
     {
       "preset": "PHONE_MED",
@@ -5849,7 +6992,10 @@
       "kitActive": 0,
       "meanLuminance": 154.84209863117283,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 0.0,
+      "nearWhitePct": 0.0,
+      "darkPct": 2.54320987654321
     },
     {
       "preset": "PHONE_MED",
@@ -5864,7 +7010,10 @@
       "kitActive": 0,
       "meanLuminance": 130.28672630864196,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 0.0,
+      "nearWhitePct": 0.0625,
+      "darkPct": 0.020833333333333332
     },
     {
       "preset": "PHONE_MED",
@@ -5879,7 +7028,10 @@
       "kitActive": 0,
       "meanLuminance": 181.63968987037038,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 0.09799382716049383,
+      "nearWhitePct": 0.11188271604938271,
+      "darkPct": 0.0
     },
     {
       "preset": "PHONE_MED",
@@ -5894,7 +7046,10 @@
       "kitActive": 0,
       "meanLuminance": 73.00724575308642,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 0.0,
+      "nearWhitePct": 0.46064814814814814,
+      "darkPct": 0.016975308641975308
     },
     {
       "preset": "PHONE_MED",
@@ -5909,7 +7064,10 @@
       "kitActive": 0,
       "meanLuminance": 171.03390950462963,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 17.108796296296298,
+      "nearWhitePct": 13.83641975308642,
+      "darkPct": 0.0
     },
     {
       "preset": "PHONE_MED",
@@ -5924,7 +7082,10 @@
       "kitActive": 0,
       "meanLuminance": 155.70654398302466,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 7.043981481481482,
+      "nearWhitePct": 7.1265432098765435,
+      "darkPct": 0.0
     },
     {
       "preset": "PHONE_MED",
@@ -5939,7 +7100,10 @@
       "kitActive": 0,
       "meanLuminance": 55.36931636728395,
       "whitePct": 0.0,
-      "blackPct": 0.6080246913580247
+      "blackPct": 0.6080246913580247,
+      "brightPct": 0.0,
+      "nearWhitePct": 0.0,
+      "darkPct": 12.572530864197532
     },
     {
       "preset": "PHONE_MED",
@@ -5954,7 +7118,10 @@
       "kitActive": 0,
       "meanLuminance": 44.855483685185185,
       "whitePct": 0.0,
-      "blackPct": 0.47608024691358025
+      "blackPct": 0.47608024691358025,
+      "brightPct": 0.0,
+      "nearWhitePct": 0.0,
+      "darkPct": 45.757716049382715
     },
     {
       "preset": "PHONE_MED",
@@ -5969,7 +7136,10 @@
       "kitActive": 0,
       "meanLuminance": 53.39320176080246,
       "whitePct": 0.0,
-      "blackPct": 0.0015432098765432098
+      "blackPct": 0.0015432098765432098,
+      "brightPct": 0.0,
+      "nearWhitePct": 0.0,
+      "darkPct": 23.420524691358025
     },
     {
       "preset": "PHONE_MED",
@@ -5984,7 +7154,10 @@
       "kitActive": 0,
       "meanLuminance": 142.3666437623457,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 0.6712962962962963,
+      "nearWhitePct": 0.033950617283950615,
+      "darkPct": 6.8657407407407405
     },
     {
       "preset": "PHONE_MED",
@@ -5999,7 +7172,10 @@
       "kitActive": 0,
       "meanLuminance": 38.826649783950614,
       "whitePct": 0.0,
-      "blackPct": 0.8904320987654321
+      "blackPct": 0.8904320987654321,
+      "brightPct": 0.0,
+      "nearWhitePct": 0.0,
+      "darkPct": 37.46527777777778
     },
     {
       "preset": "PHONE_MED",
@@ -6014,7 +7190,10 @@
       "kitActive": 0,
       "meanLuminance": 56.2466391882716,
       "whitePct": 0.0,
-      "blackPct": 0.06095679012345679
+      "blackPct": 0.06095679012345679,
+      "brightPct": 0.0,
+      "nearWhitePct": 0.0,
+      "darkPct": 2.7137345679012346
     },
     {
       "preset": "PHONE_MED",
@@ -6029,7 +7208,10 @@
       "kitActive": 0,
       "meanLuminance": 15.145929186728395,
       "whitePct": 0.0,
-      "blackPct": 0.2006172839506173
+      "blackPct": 0.2006172839506173,
+      "brightPct": 0.0,
+      "nearWhitePct": 0.0,
+      "darkPct": 83.18981481481481
     },
     {
       "preset": "PHONE_MED",
@@ -6044,7 +7226,10 @@
       "kitActive": 0,
       "meanLuminance": 34.54482653703704,
       "whitePct": 0.0,
-      "blackPct": 0.26697530864197533
+      "blackPct": 0.26697530864197533,
+      "brightPct": 0.0,
+      "nearWhitePct": 0.0,
+      "darkPct": 43.439043209876544
     },
     {
       "preset": "PHONE_MED",
@@ -6059,7 +7244,10 @@
       "kitActive": 0,
       "meanLuminance": 35.45823727623457,
       "whitePct": 0.0,
-      "blackPct": 1.4660493827160495
+      "blackPct": 1.4660493827160495,
+      "brightPct": 0.0,
+      "nearWhitePct": 0.0,
+      "darkPct": 45.25385802469136
     },
     {
       "preset": "PHONE_MED",
@@ -6074,7 +7262,10 @@
       "kitActive": 0,
       "meanLuminance": 144.1331928425926,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 0.0,
+      "nearWhitePct": 0.2638888888888889,
+      "darkPct": 0.0
     },
     {
       "preset": "PHONE_MED",
@@ -6089,7 +7280,10 @@
       "kitActive": 8,
       "meanLuminance": 100.47524608641974,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 0.0,
+      "nearWhitePct": 0.16203703703703703,
+      "darkPct": 1.4182098765432098
     },
     {
       "preset": "PHONE_MED",
@@ -6104,7 +7298,10 @@
       "kitActive": 7,
       "meanLuminance": 141.7989716697531,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 2.486111111111111,
+      "nearWhitePct": 1.6111111111111112,
+      "darkPct": 0.0
     },
     {
       "preset": "PHONE_MED",
@@ -6119,7 +7316,10 @@
       "kitActive": 8,
       "meanLuminance": 106.71681675617283,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 0.0,
+      "nearWhitePct": 0.0015432098765432098,
+      "darkPct": 0.0030864197530864196
     },
     {
       "preset": "PHONE_MED",
@@ -6134,7 +7334,10 @@
       "kitActive": 8,
       "meanLuminance": 110.57166138425924,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 0.0,
+      "nearWhitePct": 0.0,
+      "darkPct": 0.3873456790123457
     },
     {
       "preset": "PHONE_MED",
@@ -6149,7 +7352,10 @@
       "kitActive": 0,
       "meanLuminance": 179.08902738271604,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 0.0,
+      "nearWhitePct": 0.06481481481481481,
+      "darkPct": 0.0
     },
     {
       "preset": "PHONE_MED",
@@ -6164,7 +7370,10 @@
       "kitActive": 0,
       "meanLuminance": 104.77042819135804,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 8.82175925925926,
+      "nearWhitePct": 6.869598765432099,
+      "darkPct": 0.0
     },
     {
       "preset": "PHONE_MED",
@@ -6179,7 +7388,10 @@
       "kitActive": 0,
       "meanLuminance": 111.17312699537035,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 0.3881172839506173,
+      "nearWhitePct": 2.3078703703703702,
+      "darkPct": 0.6064814814814815
     },
     {
       "preset": "PHONE_MED",
@@ -6194,7 +7406,10 @@
       "kitActive": 0,
       "meanLuminance": 105.37934449691357,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 0.0,
+      "nearWhitePct": 0.004629629629629629,
+      "darkPct": 0.0023148148148148147
     },
     {
       "preset": "PHONE_MED",
@@ -6209,7 +7424,10 @@
       "kitActive": 0,
       "meanLuminance": 221.4642639228395,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 32.52854938271605,
+      "nearWhitePct": 21.445216049382715,
+      "darkPct": 0.0
     },
     {
       "preset": "PHONE_MED",
@@ -6224,7 +7442,10 @@
       "kitActive": 8,
       "meanLuminance": 193.00141967592594,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 16.28395061728395,
+      "nearWhitePct": 9.760802469135802,
+      "darkPct": 0.0
     },
     {
       "preset": "PHONE_MED",
@@ -6239,7 +7460,10 @@
       "kitActive": 7,
       "meanLuminance": 214.31148700617285,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 15.991512345679013,
+      "nearWhitePct": 13.344135802469136,
+      "darkPct": 0.0
     },
     {
       "preset": "PHONE_MED",
@@ -6254,7 +7478,10 @@
       "kitActive": 8,
       "meanLuminance": 216.30823796450616,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 27.11111111111111,
+      "nearWhitePct": 6.746141975308642,
+      "darkPct": 0.0
     },
     {
       "preset": "PHONE_MED",
@@ -6269,7 +7496,10 @@
       "kitActive": 8,
       "meanLuminance": 197.31564009413577,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 11.774691358024691,
+      "nearWhitePct": 5.08179012345679,
+      "darkPct": 0.0
     },
     {
       "preset": "PHONE_MED",
@@ -6284,7 +7514,10 @@
       "kitActive": 0,
       "meanLuminance": 233.7749951929012,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 56.4537037037037,
+      "nearWhitePct": 45.90586419753087,
+      "darkPct": 0.0
     },
     {
       "preset": "PHONE_MED",
@@ -6299,7 +7532,10 @@
       "kitActive": 0,
       "meanLuminance": 145.54570412191356,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 9.145061728395062,
+      "nearWhitePct": 3.2021604938271606,
+      "darkPct": 0.0
     },
     {
       "preset": "PHONE_MED",
@@ -6314,7 +7550,10 @@
       "kitActive": 0,
       "meanLuminance": 200.30817670524692,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 24.564814814814813,
+      "nearWhitePct": 17.675154320987655,
+      "darkPct": 0.0
     },
     {
       "preset": "PHONE_MED",
@@ -6329,7 +7568,10 @@
       "kitActive": 0,
       "meanLuminance": 205.39191939969137,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 12.055555555555555,
+      "nearWhitePct": 6.310185185185185,
+      "darkPct": 0.0
     },
     {
       "preset": "PHONE_MED",
@@ -6344,7 +7586,10 @@
       "kitActive": 0,
       "meanLuminance": 200.9385199552469,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 20.9375,
+      "nearWhitePct": 16.88503086419753,
+      "darkPct": 0.0
     },
     {
       "preset": "PHONE_MED",
@@ -6359,7 +7604,10 @@
       "kitActive": 8,
       "meanLuminance": 117.3350144228395,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 0.08719135802469136,
+      "nearWhitePct": 0.18981481481481483,
+      "darkPct": 0.1087962962962963
     },
     {
       "preset": "PHONE_MED",
@@ -6374,7 +7622,10 @@
       "kitActive": 7,
       "meanLuminance": 166.19759563734567,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 1.6257716049382716,
+      "nearWhitePct": 11.559413580246913,
+      "darkPct": 0.0
     },
     {
       "preset": "PHONE_MED",
@@ -6389,7 +7640,10 @@
       "kitActive": 8,
       "meanLuminance": 181.62622641512345,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 6.2484567901234565,
+      "nearWhitePct": 1.7924382716049383,
+      "darkPct": 0.0
     },
     {
       "preset": "PHONE_MED",
@@ -6404,7 +7658,10 @@
       "kitActive": 8,
       "meanLuminance": 130.28672630864196,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 0.0,
+      "nearWhitePct": 0.0625,
+      "darkPct": 0.020833333333333332
     },
     {
       "preset": "PHONE_MED",
@@ -6419,7 +7676,10 @@
       "kitActive": 0,
       "meanLuminance": 181.63968987037038,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 0.09799382716049383,
+      "nearWhitePct": 0.11188271604938271,
+      "darkPct": 0.0
     },
     {
       "preset": "PHONE_MED",
@@ -6434,7 +7694,10 @@
       "kitActive": 0,
       "meanLuminance": 73.00724575308642,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 0.0,
+      "nearWhitePct": 0.46064814814814814,
+      "darkPct": 0.016975308641975308
     },
     {
       "preset": "PHONE_MED",
@@ -6449,7 +7712,10 @@
       "kitActive": 0,
       "meanLuminance": 171.03390950462963,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 17.108796296296298,
+      "nearWhitePct": 13.83641975308642,
+      "darkPct": 0.0
     },
     {
       "preset": "PHONE_MED",
@@ -6464,7 +7730,10 @@
       "kitActive": 0,
       "meanLuminance": 155.70654398302466,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 7.043981481481482,
+      "nearWhitePct": 7.1265432098765435,
+      "darkPct": 0.0
     },
     {
       "preset": "PHONE_MED",
@@ -6479,7 +7748,10 @@
       "kitActive": 0,
       "meanLuminance": 55.36931636728395,
       "whitePct": 0.0,
-      "blackPct": 0.6080246913580247
+      "blackPct": 0.6080246913580247,
+      "brightPct": 0.0,
+      "nearWhitePct": 0.0,
+      "darkPct": 12.572530864197532
     },
     {
       "preset": "PHONE_MED",
@@ -6494,7 +7766,10 @@
       "kitActive": 8,
       "meanLuminance": 40.9289808595679,
       "whitePct": 0.0,
-      "blackPct": 0.6952160493827161
+      "blackPct": 0.6952160493827161,
+      "brightPct": 0.0,
+      "nearWhitePct": 0.029320987654320986,
+      "darkPct": 48.28317901234568
     },
     {
       "preset": "PHONE_MED",
@@ -6509,7 +7784,10 @@
       "kitActive": 7,
       "meanLuminance": 42.40789047222222,
       "whitePct": 0.0,
-      "blackPct": 0.0
+      "blackPct": 0.0,
+      "brightPct": 0.0,
+      "nearWhitePct": 0.13657407407407407,
+      "darkPct": 30.60648148148148
     },
     {
       "preset": "PHONE_MED",
@@ -6524,7 +7802,10 @@
       "kitActive": 8,
       "meanLuminance": 46.05957749228395,
       "whitePct": 0.0,
-      "blackPct": 0.17746913580246915
+      "blackPct": 0.17746913580246915,
+      "brightPct": 0.0,
+      "nearWhitePct": 0.07330246913580248,
+      "darkPct": 33.39506172839506
     },
     {
       "preset": "PHONE_MED",
@@ -6539,7 +7820,10 @@
       "kitActive": 8,
       "meanLuminance": 38.826649783950614,
       "whitePct": 0.0,
-      "blackPct": 0.8904320987654321
+      "blackPct": 0.8904320987654321,
+      "brightPct": 0.0,
+      "nearWhitePct": 0.0,
+      "darkPct": 37.46527777777778
     },
     {
       "preset": "PHONE_MED",
@@ -6554,7 +7838,10 @@
       "kitActive": 0,
       "meanLuminance": 56.2466391882716,
       "whitePct": 0.0,
-      "blackPct": 0.06095679012345679
+      "blackPct": 0.06095679012345679,
+      "brightPct": 0.0,
+      "nearWhitePct": 0.0,
+      "darkPct": 2.7137345679012346
     },
     {
       "preset": "PHONE_MED",
@@ -6569,7 +7856,10 @@
       "kitActive": 0,
       "meanLuminance": 15.145929186728395,
       "whitePct": 0.0,
-      "blackPct": 0.2006172839506173
+      "blackPct": 0.2006172839506173,
+      "brightPct": 0.0,
+      "nearWhitePct": 0.0,
+      "darkPct": 83.18981481481481
     },
     {
       "preset": "PHONE_MED",
@@ -6584,7 +7874,10 @@
       "kitActive": 0,
       "meanLuminance": 34.54482653703704,
       "whitePct": 0.0,
-      "blackPct": 0.26697530864197533
+      "blackPct": 0.26697530864197533,
+      "brightPct": 0.0,
+      "nearWhitePct": 0.0,
+      "darkPct": 43.439043209876544
     },
     {
       "preset": "PHONE_MED",
@@ -6599,7 +7892,10 @@
       "kitActive": 0,
       "meanLuminance": 35.45823727623457,
       "whitePct": 0.0,
-      "blackPct": 1.4660493827160495
+      "blackPct": 1.4660493827160495,
+      "brightPct": 0.0,
+      "nearWhitePct": 0.0,
+      "darkPct": 45.25385802469136
     }
   ]
 }

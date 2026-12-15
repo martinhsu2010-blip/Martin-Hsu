@@ -1,10 +1,11 @@
-"""Tabulate matched frames. Deltas are right minus left, in percentage points for clipping."""
+"""Tabulate matched frames. Deltas are right minus left, in percentage points for pixel percentages."""
 import argparse
 import json
 from pathlib import Path
 from statistics import mean
 
 METRICS = ('calls', 'triangles', 'geometries', 'textures', 'meanLuminance', 'whitePct', 'blackPct')
+EXPOSURE = ('brightPct', 'nearWhitePct', 'darkPct')
 
 
 def index(report, flag):
@@ -38,20 +39,24 @@ def main():
     if left.keys() != right.keys():
         parser.error(f'Unmatched frames: {left.keys() ^ right.keys()}')
 
+    # Reports from before T-028c only have the original metrics.
+    metrics = METRICS + tuple(m for m in EXPOSURE
+                              if all(m in frame for rows in (left, right) for frame in rows.values()))
+
     def values(label, first, second):
         cells = []
-        for metric in METRICS:
+        for metric in metrics:
             x, y = first[metric], second[metric]
             cells.append(f'{x:.4f} → {y:.4f} ({y-x:+.4f})' if isinstance(x, float)
                          else f'{x} → {y} ({y-x:+})')
         print('|', label, '|', ' | '.join(cells), '|')
 
     print(f'{args.left} ({left_flag or "all"}) → {args.right} ({right_flag or "all"})')
-    print('\n| Frame | ' + ' | '.join(METRICS) + ' |')
-    print('|---|' + '---:|' * len(METRICS))
+    print('\n| Frame | ' + ' | '.join(metrics) + ' |')
+    print('|---|' + '---:|' * len(metrics))
     for key in left:
         values(' '.join(key), left[key], right[key])
-    values('Mean', *({m: mean(row[m] for row in rows.values()) for m in METRICS}
+    values('Mean', *({m: mean(row[m] for row in rows.values()) for m in metrics}
                      for rows in (left, right)))
 
 

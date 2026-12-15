@@ -117,8 +117,20 @@ def measure(path):
     luminance = sum(c*w for c, w in zip(means, (.2126, .7152, .0722)))
     pixels = rgb.width * rgb.height
     counts = dict((color, n) for n, color in rgb.getcolors(pixels))
+    bright = near_white = dark = 0
+    for (r, g, b), count in counts.items():
+        # Scale the same display luma by 10,000 for exact inclusive thresholds.
+        luma = 2126*r + 7152*g + 722*b
+        if luma >= 235 * 10_000:
+            bright += count
+        if luma <= 20 * 10_000:
+            dark += count
+        if max(r, g, b) >= 250:
+            near_white += count
     return dict(meanLuminance=luminance, whitePct=100*counts.get((255,)*3, 0)/pixels,
-                blackPct=100*counts.get((0,)*3, 0)/pixels)
+                blackPct=100*counts.get((0,)*3, 0)/pixels,
+                brightPct=100*bright/pixels, nearWhitePct=100*near_white/pixels,
+                darkPct=100*dark/pixels)
 
 
 def capture(browser, url, out, preset, flag, times=TIMES, poses=POSES):
