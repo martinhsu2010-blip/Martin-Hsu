@@ -19,7 +19,7 @@ const SHOPS = ['SUNRISE DINER', 'CORAL CAFE', 'BAYSIDE DELI', 'LIME & SALT', 'OC
 
 export async function installCity({
     WORLD, scene, camera, renderer, ROAD_NET, STATE, PROFILE, DETAIL_LAYER, sunLight,
-    cityDistrict, showcaseFacadeAnisotropy, siteA
+    cityDistrict, showcaseFacadeAnisotropy, siteA, lightHooks
 }) {
     // Needs WebGL2 and highp fragment precision (WebGL2 guarantees it); otherwise refuse before touching
     // anything, so the caller keeps the base city.
@@ -1152,6 +1152,16 @@ export async function installCity({
                 kit.state = 'ready';
             } catch (error) { failKit(error); }
             kit.installMs = performance.now() - startKit;
+        }
+        if (new URLSearchParams(location.search).get('light') === '1') {
+            try {
+                const { installLight } = await import('../light/index.js');
+                cityApi.light = installLight({ lightHooks, scene, renderer, camera, STATE, WORLD,
+                    ROAD_NET, PROFILE, DETAIL_LAYER, cityDistrict, lite, parcels, hideOld });
+            } catch (error) {
+                cityApi.light = { state: 'failed' };
+                console.warn('[T-031] lighting unavailable', error);
+            }
         }
         return cityApi;
     } catch (error) {
