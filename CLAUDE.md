@@ -11,6 +11,7 @@ The handoff at the start of a conversation states the role. A **design** convers
 3. **Reuse, don't rediscover.** Keep probe scripts and the headless browser setup in one scratch script per task and reuse it across profiles instead of rewriting it; take only the screenshots that answer a question (one view per profile, same camera pose as the base build).
 4. **Batch docs.** One docs PR per event (TASKS + LOG + DECISIONS + HANDOFF together), edited with a small script or targeted replace instead of re-reading whole docs already in context; commit, push, open the PR, check CI and merge in as few commands as practical.
 5. **Short replies to Martin.** Traditional Chinese, conclusion first, what he must do next, no recap of steps. Longer detail goes in the PR/doc, not the chat.
+   Every time Martin is handed a task (prompts for Codex, Gemini or Antigravity, a phone test, an approval), say in one line **what the task is for** and **roughly how long it takes** (his wait, and Claude's review time). He asked for this on 2026-12-15.
 6. **No fixed budgets.** If a review needs a deep dive (it found the T-004E z-fighting and the T-004C collider offsets that way), do it. Efficiency never overrides a required audit, test or acceptance check.
 
 ## Known environment facts (saves re-discovery)
