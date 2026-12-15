@@ -1,0 +1,3 @@
+# Antigravity G0 re-check — T-032 H-W2 spec v0.2 (read-only)
+
+Re-review `specs/T-032-HW2-spec-v0.2.md` (s9 overrides s1-s8) against your REVISE findings B1-B6 and N1-N4 on v0.1. For each say RESOLVED / PARTLY / NOT RESOLVED with one line; list NEW blocking findings only (no re-opening of points folded in s9 unless the folding is wrong); give APPROVE / APPROVE WITH CONDITIONS / REVISE. Pay special attention to: the rAF one-shot wrapper vs `WE03A2-DIAG` byte-exactness, the pinned-SHA forward-apply lock (B3) against all 10 WE-03 BASE files, and `globalThis.__VH_W2_ACTIVE` in every vm-slice harness. Do not edit files. Re-check `main` protection and record it.
