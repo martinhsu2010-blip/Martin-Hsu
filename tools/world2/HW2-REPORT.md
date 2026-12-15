@@ -2,9 +2,101 @@
 
 Base `496583bd55cfe38129514f5b771630eb0aba894d` (D-303). Local Chromium headless on a shared two-CPU host. The four device names denote emulated presets. No physical phone FPS, tablet review or independent reviewer sign-off.
 
-## STOP — C4 heap check failed on 0624805
+## D-304 C4 verification
 
-Keep this PR in draft. On the latest test revision, `python3 tools/world2/hw2_check.py` passed the offline reload and reached the PHONE_LOW 200-crossing check. The counters returned exactly to 31 bodies, 30 geometries and 4 textures. The post-GC delta was +35,192 bytes (limit 2 MiB). All ten intermediate heap samples increased strictly, which fails the separate C4 trend requirement. This is a failed leak gate. The measurements alone do not establish the cause. No further tuning or retries after this result. The remaining three profiles were not reached on this revision.
+**PASS** for both full invocations, including offline reload. The two local headless Chromium invocations ran sequentially with no concurrent test suite. The single-preset command ran first.
+
+```sh
+python3 -u tools/world2/hw2_check.py offline PHONE_LOW
+python3 -u tools/world2/hw2_check.py
+```
+
+Each measured cycle crosses 20 boundaries. The test records usedJSHeapSize after GC for 60 cycles (1,200 crossings). Body, geometry and texture counts must return exactly to baseline. The overall post-GC increase must be ≤2,097,152 bytes and sample 60 minus sample 30 must be ≤65,536 bytes. The original before/after snapshots are separate from the 60 cycle samples. D-304 removes the monotonicity test. All other checks, budgets and game hooks are unchanged.
+
+|Run|Preset|Bodies/geo/textures before and after|Before B|After B|Overall Δ B|Cycle 30 B|Cycle 60 B|30→60 Δ B|C4|
+|---|---|---|---:|---:|---:|---:|---:|---:|---|
+|First|PHONE_LOW|31/30/4|17,392,463|17,440,395|+47,932|20,232,435|20,241,523|+9,088|PASS|
+|Matrix|PHONE_LOW|31/30/4|17,395,803|17,444,639|+48,836|20,236,247|20,245,767|+9,520|PASS|
+|Matrix|PHONE_MED|31/31/17|17,647,794|17,698,738|+50,944|20,490,430|20,499,866|+9,436|PASS|
+|Matrix|TABLET_MED|31/31/17|17,651,607|17,700,283|+48,676|20,491,975|20,501,411|+9,436|PASS|
+|Matrix|DESKTOP_HIGH|37/31/22|17,875,482|17,927,990|+52,508|21,218,602|21,228,162|+9,560|PASS|
+
+|Run|Preset|Bake ms|Stream p95 / max ms|Peak chunks / triangles|Falls|Wheel hits|Median city / hill ratio|Full profile|
+|---|---|---:|---|---|---:|---|---|---|
+|First|PHONE_LOW|199.2|0.40 / 1.50|30 / 15360|0|2400/2400|0.75732 / 0.00978|PASS|
+|Matrix|PHONE_LOW|181.6|0.40 / 5.40|30 / 15360|0|2400/2400|0.82337 / 0.00946|PASS|
+|Matrix|PHONE_MED|193.3|0.40 / 1.50|30 / 15360|0|2400/2400|0.74289 / 0.00914|PASS|
+|Matrix|TABLET_MED|181.0|0.40 / 6.70|30 / 15360|0|2400/2400|0.69450 / 0.00933|PASS|
+|Matrix|DESKTOP_HIGH|194.0|0.40 / 1.10|41 / 20992|0|2400/2400|0.62054 / 0.00869|PASS|
+
+The preceding PR head [6ecbef9](https://github.com/martinhsu2010-blip/Martin-Hsu/commit/6ecbef9) had 15 successful workflows after the [houses rerun](https://github.com/martinhsu2010-blip/Martin-Hsu/actions/runs/49613542256/job/152985862629) (58 ms median). H-W2 checks are local and separate from the existing workflows.
+
+### Post-GC heap samples
+
+Bytes in cycle order. The first column gives the inclusive cycle range.
+
+### First · PHONE_LOW
+
+```text
+01–10  19843467 19843731 20194203 20224727 20224763 20224787 20224931 20224999 20225055 20226491
+11–20  20226323 20226323 20226755 20226755 20227403 20227403 20227835 20227835 20227939 20227939
+21–30  20227939 20227939 20227939 20227939 20227939 20232239 20232671 20232671 20232671 20232435
+31–40  20232435 20232435 20232435 20232435 20232435 20232435 20241471 20241471 20241471 20241471
+41–50  20241471 20241471 20241471 20241471 20242275 20242275 20242275 20242275 20242275 20241523
+51–60  20241523 20241523 20241523 20241523 20241523 20241523 20241523 20241523 20241523 20241523
+```
+
+### Matrix · PHONE_LOW
+
+```text
+01–10  20197123 20197379 20197571 20228035 20228107 20228131 20228887 20228955 20229011 20230447
+11–20  20230279 20230279 20230567 20230567 20230999 20230999 20230999 20230999 20231103 20231535
+21–30  20232183 20232183 20232183 20232183 20232183 20234999 20236483 20236483 20236483 20236247
+31–40  20236247 20236247 20236247 20236247 20236247 20236247 20245283 20245283 20245283 20245283
+41–50  20245283 20245283 20245283 20245283 20245439 20245439 20245871 20245871 20245871 20245767
+51–60  20245767 20245767 20245767 20245767 20245767 20245767 20245767 20990367 20245767 20245767
+```
+
+### Matrix · PHONE_MED
+
+```text
+01–10  20449162 20449378 20449534 20482254 20482290 20482314 20483106 20483174 20483230 20484666
+11–20  20484498 20484498 20484786 20485218 20485218 20485218 20485218 20485218 20485322 20485322
+21–30  20485754 20486402 20486402 20486402 20486402 20490666 20490666 20490666 20490666 20490430
+31–40  20490430 20490430 20490430 20490430 20490430 20490430 20490430 20499382 20499382 20499382
+41–50  20499382 20499382 20499382 20499382 20499538 20499538 20499970 20499970 20499970 20499866
+51–60  20499866 20499866 20499866 20499866 20499866 20499866 20499866 20499866 20499866 20499866
+```
+
+### Matrix · TABLET_MED
+
+```text
+01–10  20452987 20453167 20453359 20483799 20483835 20483859 20484003 20484719 20486207 20486211
+11–20  20486043 20486331 20486331 20486763 20486763 20486763 20486763 20487411 20487515 20487515
+21–30  20487515 20487947 20487947 20487947 20487947 20492211 20492211 20492211 20492211 20491975
+31–40  20491975 20491975 20491975 20491975 20491975 20491975 20500927 20500927 20500927 20500927
+41–50  20500927 20500927 21245527 20500927 20501083 20501515 20501515 20501515 20501515 20500763
+51–60  20500763 20500763 20501411 20501411 20501411 20501411 20501411 20501411 20501411 20501411
+```
+
+### Matrix · DESKTOP_HIGH
+
+```text
+01–10  20281642 20307290 20307410 20309034 20287458 20287290 20287470 20309438 20309458 20309462
+11–20  20309894 20309894 20310542 20311758 20311758 20311758 20311758 20312190 20312058 20313638
+21–30  20291738 20313638 20313638 20313638 20313638 20315086 20293186 21218602 21218602 21218602
+31–40  21218602 21218602 21218602 21218602 21218602 21218602 21217850 21218282 21218282 21218282
+41–50  21218282 21218282 21218282 21218282 21228186 21228186 21228186 21228186 21228186 21228186
+51–60  21228186 21228186 21228186 21228186 21228186 21228162 21228162 21228162 21228162 21228162
+```
+
+## Historical results before D-304
+
+The following sections preserve the earlier thresholds and measurements. The D-304 results above supersede the original C4 verdict.
+
+### Original C4 failure on 0624805
+
+On 0624805, `python3 tools/world2/hw2_check.py` passed the offline reload and reached the PHONE_LOW 200-crossing check. The counters returned exactly to 31 bodies, 30 geometries and 4 textures. The post-GC delta was +35,192 bytes (limit 2 MiB). All ten intermediate heap samples increased strictly, which fails the separate C4 trend requirement. This is a failed leak gate. The measurements alone do not establish the cause. No further tuning or retries after this result. The remaining three profiles were not reached on this revision.
 
 The previous standalone run at 5bd5c6c passed all stream and paired physics budgets. PHONE_MED failed the heap comparison at all three views (city 96,545,171 B vs 88,962,647 B legacy). To separate page lifetimes, 0624805 closes each page before opening the next in the same browser context and seeds storage only once. No game or threshold change. The shared-host and standalone four-profile tables below precede this harness-only revision.
 
@@ -27,7 +119,7 @@ The default spawn is (96, 24), the car is at (101, 28) and START is the only map
 
 ## Test revisions
 
-Initial local run on the tree committed as 9ab03cf, save-helper fix at 5bd5c6c. The long local matrix spanned those revisions. The tests of the affected writer, the full lock, the single-suite World 2 run and GitHub Actions use 5bd5c6c. The final test change is 0624805. The subsequent commit updates this report only.
+Initial local run on the tree committed as 9ab03cf, save-helper fix at 5bd5c6c. The long local matrix spanned those revisions. The tests of the affected writer, the full lock, the single-suite World 2 run and GitHub Actions use 5bd5c6c. The original fresh-page change was 0624805. Commit 6ecbef9 updated the report only.
 
 GitHub Actions passed 15/15 workflows on 5bd5c6c. [T022](https://github.com/martinhsu2010-blip/Martin-Hsu/actions/runs/49591187725) installed in 83.6 ms median. [T023](https://github.com/martinhsu2010-blip/Martin-Hsu/actions/runs/49591187908) medians were 209.6, 118.7 and 110.3 ms. CI excludes the new H-W2 checks pending maintainer wiring.
 
@@ -124,7 +216,7 @@ RESULTS TABLET_MED {"left": 0, "legacy": 6, "lights": 2, "passes": 0, "buffers":
 ```text
 t031-PHONE_LOW 1
 H-W2 1
-H-W2 fresh pages 1 (see STOP above)
+H-W2 fresh pages 1 (see original C4 failure above)
 Offline PASS
 PHONE_LOW legacy {"views": [{"calls": 289, "triangles": 683488, "geometries": 129, "textures": 39, "heap": 79122399}, {"calls": 134, "triangles": 513046, "geometries": 129, "textures": 39, "heap": 79199003}, {"calls": 75, "triangles": 411858, "geometries": 129, "textures": 39, "heap": 79212391}], "profile": "PHONE", "quality": "LOW", "npcs": 8, "firstFrame": {"primed": false, "ordered": null, "done": true}, "bake": null, "chunks": null, "bodies": 544, "errors": 1}
 PHONE_LOW world {"views": [{"calls": 36, "triangles": 28752, "geometries": 30, "textures": 4, "heap": 22003374}, {"calls": 15, "triangles": 24692, "geometries": 30, "textures": 4, "heap": 23101226}, {"calls": 15, "triangles": 24692, "geometries": 30, "textures": 4, "heap": 23124410}], "profile": "PHONE", "quality": "LOW", "npcs": 0, "firstFrame": {"primed": true, "ready": true, "ordered": true, "done": true}, "bake": 210.59999999962747, "chunks": 22, "bodies": 24, "errors": 0}
