@@ -19,6 +19,7 @@
     // I18N_TABLE_START
     const STRINGS = {
     "en": {
+        "world2_start": "World 2", "world2_loading": "Loading terrain…", "world2_unavailable": "Unavailable in World 2",
         "update_downloaded_reloading": "Update downloaded. Reloading…",
         "reward_on_cooldown": "Reward on cooldown",
         "s_until_the_next_reward": " s until the next reward",
@@ -353,6 +354,7 @@
         "zone_arrival_label": "NOW ENTERING"
     },
     "zh-TW": {
+        "world2_start": "世界 2", "world2_loading": "地形載入中…", "world2_unavailable": "世界 2 暫不開放",
         "update_downloaded_reloading": "已下載新版本，重新載入中…",
         "reward_on_cooldown": "獎金冷卻中",
         "s_until_the_next_reward": " 秒後可再次獲得獎金",
@@ -688,10 +690,23 @@
     }
 };
     // I18N_TABLE_END
+    const world2Params = globalThis.location && new URLSearchParams(location.search);
+    const world2Requested = world2Params?.get('world') === '2';
+    const WORLD2_ACTIVE = globalThis.__VH_W2_ACTIVE = world2Requested &&
+        ![...world2Params.keys()].some(k => k.startsWith('we03') || k === 'fixture' || k.startsWith('scriptedPose'));
+    if (world2Requested && !globalThis.__VH_W2_ACTIVE) console.warn('World 2 disabled for synthetic fixtures');
+    function saveKey() { return globalThis.__VH_W2_ACTIVE ? 'vh_save_w2' : 'vh_save'; }
     const VH_I18N = (() => {
         let raw = null, saved = {};
         try {
-            raw = localStorage.getItem('vh_save');
+            raw = localStorage.getItem(saveKey());
+            if (globalThis.__VH_W2_ACTIVE && raw === null) {
+                const legacy = localStorage.getItem('vh_save');
+                if (legacy !== null) {
+                    const { cash, upgrade, owned, language } = JSON.parse(legacy) || {};
+                    raw = JSON.stringify({ cash, upgrade, owned, language });
+                }
+            }
             const parsed = JSON.parse(raw || '{}');
             if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) saved = parsed;
         } catch (e) {}
@@ -1675,7 +1690,7 @@
         }
         function persistSave() {
             SAVE.cash = STATE.cash; SAVE.upgrade = STATE.upgradeLevel;
-            try { localStorage.setItem('vh_save', JSON.stringify(SAVE)); } catch (e) {}
+            try { localStorage.setItem(saveKey(), JSON.stringify(SAVE)); } catch (e) {}
         }
         function saveGame() {
             clearTimeout(saveGame.t);
@@ -2028,7 +2043,7 @@
             shape: new CANNON.Box(new CANNON.Vec3(2400, 0.5, 2400)),
             position: new CANNON.Vec3(0, -0.5, 0)
         });
-        physicsWorld.addBody(groundBody);
+        if (!globalThis.__VH_W2_ACTIVE) physicsWorld.addBody(groundBody);
 
         // ==================== 4. THREE.JS 寫實渲染器、Physical Sky、PMREM 環境與後製管線 ====================
         const canvas = document.getElementById('game-canvas');
@@ -2898,13 +2913,14 @@
                 ctrl: [[-240, 480], [-180, 360], [-120, 240], [-59, 183], [0, 120], [55, 60], [110, 0]]
             }
         ];
-        RIBBON_DEFS.forEach(def => {
+        if (!globalThis.__VH_W2_ACTIVE) RIBBON_DEFS.forEach(def => {
             const pts = sampleCurve(def.ctrl, 3);
             ROAD_NET.ribbons.push({ name: def.name, half: def.half, lanes: def.lanes, pts, bbox: polyBBox(pts) });
         });
 
         // 2) 奇利亞德山之字形盤山公路 (Mount Chiliad Switchback Road)：從平地 [-350, 360] 蜿蜒爬升至山頂高原 [-615, 560]
         (function buildHillRoadData() {
+            if (globalThis.__VH_W2_ACTIVE) return;
             const ctrl = [
                 [-345, 360], [-420, 372], [-540, 388], [-680, 405],
                 [-785, 445], [-775, 505], [-660, 528], [-515, 545],
@@ -2991,6 +3007,7 @@
             return sampleCurve(poly, 2, true);
         }
         (function buildRoutes() {
+            if (globalThis.__VH_W2_ACTIVE) return;
             const coastal = ROAD_NET.ribbons[0].pts.map(p => [p.x, p.z]);
             const broadway = ROAD_NET.ribbons[1].pts.filter(p => p.x >= -240 && p.x <= 0).map(p => [p.x, p.z]);
             const sunset = ROAD_NET.ribbons[2].pts.filter(p => p.x >= -240 && p.x <= 0).map(p => [p.x, p.z]);
@@ -3061,6 +3078,7 @@
             { name: 'suburb', x0: ROAD_NET.suburb.x0, x1: ROAD_NET.suburb.x1, z0: ROAD_NET.suburb.z0, z1: ROAD_NET.suburb.z1 }
         ];
         function inTerrainRegion(x, z, m = 0) {
+            if (globalThis.__VH_W2_ACTIVE) return false;
             for (const r of ROAD_NET.terrainRegions) if (x > r.x0 - m && x < r.x1 + m && z > r.z0 - m && z < r.z1 + m) return true;
             return false;
         }
@@ -3087,6 +3105,10 @@
             ROAD_NET.terrainRoads.push(road);
             return road;
         }
+        if (globalThis.__VH_W2_ACTIVE) {
+            ROAD_NET.terrainRoads = [];
+            ROAD_NET.suburbRoads = [];
+        } else {
         ROAD_NET.terrainRoads = [ROAD_NET.hillRoad];
         ROAD_NET.suburbRoads = [
             buildTerrainRoad(tr('road_suburb_main'), [[-642, -240], [-720, -241], [-800, -244], [-880, -250], [-1000, -232], [-1120, -262], [-1250, -240], [-1400, -221]], 6.5, { startH: 0 }),
@@ -3097,6 +3119,7 @@
         // 第 -420、-600 大道北端原本是死路：接到奇利亞德盤山公路
         buildTerrainRoad(tr('road_chiliad_link_a'), [[-420, 290], [-421, 330], [-420, 368]], 6.5, { startH: 0 });
         buildTerrainRoad(tr('road_chiliad_link_b'), [[-600, 290], [-601, 340], [-600, 392]], 6.5, { startH: 0 });
+        }
 
         function roadHeightOn(tr, x, z) {
             const nr = nearestOnPolyline(x, z, tr.pts);
@@ -3119,6 +3142,7 @@
         }
         // 地形最終高度：山體 + 郊區丘陵 + 地形道路路基挖填 (視覺網格與物理 Trimesh 共用)
         function terrainHeight(x, z) {
+            if (globalThis.__VH_W2_ACTIVE) return W2.heightAt(x, z);
             const base = baseTerrain(x, z);
             if (!inTerrainRegion(x, z, 20)) return base;
             let best = null, bestGap = Infinity;
@@ -3140,6 +3164,7 @@
         // 環狀高架快速道路：架在第 110、-600 大道與 z 240、-600 橫街上方，高 10 m；4 條匝道通往海岸、郊區、北區、老城區
         ROAD_NET.elevH = 10;
         (function buildElevatedData() {
+            if (globalThis.__VH_W2_ACTIVE) return;
             const H = ROAD_NET.elevH;
             // 圓角矩形 (直線段密集取樣 + 真正的圓弧轉角，避免曲線外凸)
             const rr = (x0, x1, z0, z1, r) => {
@@ -3226,6 +3251,7 @@
 
         // 高架與郊區的 AI 車流路線 (路線點帶高度 y，AI 車直接放在高架上)
         (function buildExtraRoutes() {
+            if (globalThis.__VH_W2_ACTIVE) return;
             const ringLane = (pts, offset) => {
                 const route = pts.map(p => ({ x: p.x - p.tz * offset, z: p.z + p.tx * offset, tx: p.tx, tz: p.tz, y: p.y }));
                 route.surface = 'ring';
@@ -3404,6 +3430,7 @@
         }
 
         (function markTrafficSlots() {
+            if (globalThis.__VH_W2_ACTIVE) return;
             // Largest origin-relative Kenney visual/collision extents, rounded up, plus 1 unit.
             const surface = trafficSurfaceIndex(ROAD_NET);
             for (const route of ROAD_NET.routes) {
@@ -7532,8 +7559,8 @@
                 this.body.velocity.z = Math.cos(this.heading) * moveSpeed;
 
                 const tH = terrainHeight(this.body.position.x, this.body.position.z);
-                const groundBase = tH > 0.05 ? tH : 0;
-                if (tH > 0.05 && this.body.position.y < tH + 1.22) {
+                const groundBase = globalThis.__VH_W2_ACTIVE || tH > 0.05 ? tH : 0;
+                if ((globalThis.__VH_W2_ACTIVE || tH > 0.05) && this.body.position.y < tH + 1.22) {
                     this.body.position.y = tH + 1.22;
                     if (this.body.velocity.y < 0) this.body.velocity.y = 0;
                 }
@@ -7595,7 +7622,7 @@
                 WORLD.pedestrians.push(npc);
             }
         }
-        spawnNPCPedestrians();
+        if (!globalThis.__VH_W2_ACTIVE) spawnNPCPedestrians();
 
         // 配置 GLTFLoader 與 DRACOLoader
         const dracoLoader = new DRACOLoader();
@@ -7868,7 +7895,8 @@
                     new CANNON.Box(new CANNON.Vec3(1.05, 0.36, 2.28)),
                     new CANNON.Vec3(0, 0.32, 0)
                 );
-                this.chassisBody.position.set(cfg.x || 103, 1.15, cfg.z || 26);
+                if (globalThis.__VH_W2_ACTIVE) this.chassisBody.position.set(cfg.x, cfg.y ?? 1.15, cfg.z);
+                else this.chassisBody.position.set(cfg.x || 103, 1.15, cfg.z || 26);
                 if (cfg.heading) {
                     this.chassisBody.quaternion.setFromAxisAngle(new CANNON.Vec3(0, 1, 0), cfg.heading);
                 }
@@ -8488,7 +8516,7 @@
             // 山區地形支撐：車頭、車身中心、車尾三個點都不能低於地形 (避免衝進山坡後整台掉到山體下面)
             supportOnTerrain() {
                 const b = this.chassisBody, p = b.position;
-                if (!inTerrainRegion(p.x, p.z, 5)) return;
+                if (!globalThis.__VH_W2_ACTIVE && !inTerrainRegion(p.x, p.z, 5)) return;
                 let lift = 0;
                 const tmp = this.terrainProbe;
                 for (let i = 0; i < 3; i++) {
@@ -9001,11 +9029,11 @@
                     WORLD.coneStripeInstancedMesh.setMatrixAt(p.index, tempMatrix);
                 }
             });
-            WORLD.crateInstancedMesh.instanceMatrix.needsUpdate = true;
-            WORLD.barrelInstancedMesh.instanceMatrix.needsUpdate = true;
-            WORLD.coneBaseInstancedMesh.instanceMatrix.needsUpdate = true;
-            WORLD.coneBodyInstancedMesh.instanceMatrix.needsUpdate = true;
-            WORLD.coneStripeInstancedMesh.instanceMatrix.needsUpdate = true;
+            if (!globalThis.__VH_W2_ACTIVE || WORLD.crateInstancedMesh) WORLD.crateInstancedMesh.instanceMatrix.needsUpdate = true;
+            if (!globalThis.__VH_W2_ACTIVE || WORLD.barrelInstancedMesh) WORLD.barrelInstancedMesh.instanceMatrix.needsUpdate = true;
+            if (!globalThis.__VH_W2_ACTIVE || WORLD.coneBaseInstancedMesh) WORLD.coneBaseInstancedMesh.instanceMatrix.needsUpdate = true;
+            if (!globalThis.__VH_W2_ACTIVE || WORLD.coneBodyInstancedMesh) WORLD.coneBodyInstancedMesh.instanceMatrix.needsUpdate = true;
+            if (!globalThis.__VH_W2_ACTIVE || WORLD.coneStripeInstancedMesh) WORLD.coneStripeInstancedMesh.instanceMatrix.needsUpdate = true;
 
             const activePos = getActivePosition();
             const activeSpd = getActiveSpeed();
@@ -9101,6 +9129,7 @@
         }
 
         function togglePoliceChase(forceClear) {
+            if (globalThis.__VH_W2_ACTIVE) return showBanner(() => tr('world2_unavailable'), () => '');
             if (forceClear === true || STATE.wantedStars >= 3) {
                 STATE.wantedStars = 0;
                 STATE.bustedProgress = 0;
@@ -9170,6 +9199,7 @@
                         color: STATE.selectedPaint,
                         x: pos.x + 3.5,
                         z: pos.z + 3.5,
+                        y: globalThis.__VH_W2_ACTIVE ? terrainHeight(pos.x + 3.5, pos.z + 3.5) + 1.15 : undefined,
                         heading: PLAYER.heading
                     });
                     WORLD.vehicles.push(car);
@@ -9197,6 +9227,7 @@
                 STATE.mode = 'FOOT';
                 const cPos = car.chassisBody.position;
                 PLAYER.body.position.set(cPos.x - 3.2, cPos.y + 0.6, cPos.z);
+                if (globalThis.__VH_W2_ACTIVE) PLAYER.body.position.y = Math.max(PLAYER.body.position.y, terrainHeight(cPos.x - 3.2, cPos.z) + 1.22);
                 PLAYER.body.velocity.set(0, 0, 0);
                 PLAYER.body.wakeUp();
                 PLAYER.heading = car.getForwardHeading();
@@ -9303,6 +9334,12 @@
             if (panel === 'world-map') {
                 const pos = getActivePosition();
                 WMAP.cx = pos.x; WMAP.cz = pos.z; WMAP.open = true;
+                if (globalThis.__VH_W2_ACTIVE) {
+                    WMAP.cx = W2.PLACES.spawn.x;
+                    WMAP.cz = W2.PLACES.spawn.z;
+                    const cv = document.getElementById('wm-canvas');
+                    WMAP.scale = Math.min(cv.clientWidth, cv.clientHeight) / (2.1 * W2.extent);
+                }
                 requestAnimationFrame(() => { if (WMAP.open) wmSelect(null); });
                 WMAP.timer = setInterval(() => { if (WMAP.open) drawWorldMap(); }, 500);
             }
@@ -9315,6 +9352,7 @@
         }
 
         function startMission(mode) {
+            if (globalThis.__VH_W2_ACTIVE) return showBanner(() => tr('world2_unavailable'), () => '');
             if (mode === 'DELIVERY') { goToNearestDepot(); return; }
             closeModals();
             if (DELIVERY.job) endDeliveryJob(null);
@@ -9410,6 +9448,7 @@
         function teleportTo(x, z, heading = 0, y = null) {
             if (typeof recordFps!=="undefined" && recordFps) recordFps.interrupt("teleport");
             closeModals();
+            if (globalThis.__VH_W2_ACTIVE) W2.prime(x, z);
             const groundY = (y !== null && y !== undefined) ? y - 1.8 : terrainHeight(x, z);
             if (STATE.mode === 'CAR' && STATE.currentVehicle) {
                 const car = STATE.currentVehicle;
@@ -9653,6 +9692,8 @@
             }
 
             let zoneKey = 'midtown';
+            if (globalThis.__VH_W2_ACTIVE) zoneKey = W2.districtAt(pos.x, pos.z);
+            else {
             const hlz = ROAD_NET.hill, sbz = ROAD_NET.suburb;
             const onElev = pos.y > 6 && [ROAD_NET.ring, ...ROAD_NET.spurs].some(r => nearestOnPolyline(pos.x, pos.z, r.pts).d < r.half + 2);
             if (onElev) zoneKey = 'ring_expressway';
@@ -9665,6 +9706,7 @@
             else if (pos.x > 235) zoneKey = 'santa_cruz_boardwalk';
             else if (pos.x > 80) zoneKey = 'ocean_drive';
             else if (pos.x < -360 && Math.abs(pos.z) < 260) zoneKey = 'stunt_airport';
+            }
             const zone = tr(zoneKey);
             document.getElementById('radar-zone').textContent = zone;
             updateZoneArrival(zoneKey, zone);
@@ -9839,6 +9881,7 @@
             return null;
         }
         function startDeliveryJob(depot) {
+            if (globalThis.__VH_W2_ACTIVE) return;
             const dest = pickDeliveryDestination(depot);
             if (!dest) return;
             if (MISSION.active) { MISSION.active = false; if (MISSION.marker) MISSION.marker.visible = false; }
@@ -9862,6 +9905,7 @@
             if (msg) showBanner(() => (msg[0]), () => (msg[1]));
         }
         function goToNearestDepot() {
+            if (globalThis.__VH_W2_ACTIVE) return;
             const pos = getActivePosition();
             const d = nearestDepot(pos.x, pos.z);
             closeModals();
@@ -9870,6 +9914,7 @@
             showBanner(() => (tr('go_to') + d.name + tr('to_collect_a_job')), () => (tr('drive_into_a_yellow_circle_to_accept_a_job_on_the_map')));
         }
         function updateDelivery(dt) {
+            if (globalThis.__VH_W2_ACTIVE) return;
             const t = STATE.time;
             DELIVERY.depots.forEach(d => { if (d.ring) { d.ring.material.opacity = 0.25 + Math.sin(t * 3) * 0.1; d.sprite.position.y = d.y + 7 + Math.sin(t * 2) * 0.4; } });
             DELIVERY.cooldown = Math.max(0, DELIVERY.cooldown - dt);
@@ -9970,6 +10015,12 @@
             }
         }
         function updateTrafficPhysics() {
+            if (globalThis.__VH_W2_ACTIVE) {
+                const focus = trafficPlayerPosition();
+                W2.update(focus.x, focus.z, STATE.time - world2Time);
+                world2Time = STATE.time;
+                return;
+            }
             const pos = trafficPlayerPosition(), now = STATE.time;
             updateTrafficFrustum();
             for (const car of WORLD.vehicles) {
@@ -10132,6 +10183,8 @@
             ctx.translate(cx, cy);
             ctx.rotate(heading);
 
+            if (globalThis.__VH_W2_ACTIVE) W2.drawLand(ctx, pos.x, pos.z, scale);
+            else {
             ctx.fillStyle = '#c2a36b';
             ctx.fillRect((235 - pos.x) * scale, (-950 - pos.z) * scale, 130 * scale, 1900 * scale);
             ctx.fillStyle = '#0369a1';
@@ -10194,6 +10247,7 @@
                 ctx.beginPath();
                 ctx.arc((rb.x - pos.x) * scale, (rb.z - pos.z) * scale, (rb.rIn + rb.rOut) / 2 * scale, 0, Math.PI * 2);
                 ctx.stroke();
+            }
             }
 
             for (const v of WORLD.vehicles) {
@@ -10259,6 +10313,7 @@
 
         // 地圖點選位置 → 貼到最近的道路 (避免傳送進大樓裡)；回傳 { x, z, y, h, name }
         function snapToRoad(x, z) {
+            if (globalThis.__VH_W2_ACTIVE) return { x, z, h: 0, name: tr('waypoint_set') };
             let best = null, bd = Infinity;
             const consider = (px, pz, tx, tz, y, name) => {
                 const d = (px - x) * (px - x) + (pz - z) * (pz - z);
@@ -10280,6 +10335,7 @@
             return best && bd < 260 * 260 ? best : null;
         }
         function districtName(x, z) {
+            if (globalThis.__VH_W2_ACTIVE) return tr(W2.districtAt(x, z));
             const S = ROAD_NET.suburb, hl = ROAD_NET.hill;
             if (x > hl.x0 && x < hl.x1 && z > hl.z0 && z < hl.z1) return tr('mount_chiliad');
             if (x > S.x0 && x < S.x1 && z > S.z0 && z < S.z1) return tr('suburbs');
@@ -10314,6 +10370,10 @@
             };
             // 底色：陸地、海、沙灘
             g.fillStyle = '#1b2433'; g.fillRect(0, 0, W, H);
+            if (globalThis.__VH_W2_ACTIVE) {
+                W2.drawLand(g, WMAP.cx - W / (2 * s), WMAP.cz - H / (2 * s), s);
+                g.textAlign = 'center'; g.textBaseline = 'middle';
+            } else {
             rect(-1700, -1200, 365, 1200, '#2a3342');
             rect(235, -1200, 365, 1200, '#b99a62');
             rect(365, -1200, 2000, 1200, '#0b4f7a');
@@ -10347,6 +10407,7 @@
                 g.fillStyle = 'rgba(255,255,255,0.55)';
                 g.fillText(t, a, b);
             });
+            }
             // AI 車
             WORLD.vehicles.forEach(v => {
                 if (!v.chassisGroup.visible || v === STATE.currentVehicle) return;
@@ -12428,23 +12489,23 @@
         MISSION.marker.visible = false;
         scene.add(MISSION.marker);
 
-        buildRealisticWorld();
-        buildMidtownCrosswalks();
-        buildTrees();
-        buildDeliveryDepots();
-        buildCityDetails();
-        batchStaticMeshes();
-        buildShowcaseSiteA();
-        applyShowcaseFacades();
-        if (new URLSearchParams(location.search).get('showcase') === '0') setShowcaseSiteAVisible(false);
+        if (!globalThis.__VH_W2_ACTIVE) buildRealisticWorld();
+        if (!globalThis.__VH_W2_ACTIVE) buildMidtownCrosswalks();
+        if (!globalThis.__VH_W2_ACTIVE) buildTrees();
+        if (!globalThis.__VH_W2_ACTIVE) buildDeliveryDepots();
+        if (!globalThis.__VH_W2_ACTIVE) buildCityDetails();
+        if (!globalThis.__VH_W2_ACTIVE) batchStaticMeshes();
+        if (!globalThis.__VH_W2_ACTIVE) buildShowcaseSiteA();
+        if (!globalThis.__VH_W2_ACTIVE) applyShowcaseFacades();
+        if (!globalThis.__VH_W2_ACTIVE) if (new URLSearchParams(location.search).get('showcase') === '0') setShowcaseSiteAVisible(false);
         // 所有 InstancedMesh (窗戶、棕櫚樹、道具、紅綠燈…) 都不進海面倒影
-        scene.traverse(o => { if (o.isInstancedMesh) o.layers.set(DETAIL_LAYER); });
-        loadPolyHavenModels();
-        loadPolyHavenTextures();
-        spawnVehicles();
+        if (!globalThis.__VH_W2_ACTIVE) scene.traverse(o => { if (o.isInstancedMesh) o.layers.set(DETAIL_LAYER); });
+        if (!globalThis.__VH_W2_ACTIVE) loadPolyHavenModels();
+        if (!globalThis.__VH_W2_ACTIVE) loadPolyHavenTextures();
+        if (!globalThis.__VH_W2_ACTIVE) spawnVehicles();
         initTreeColliders();
-        setupControlsAndEvents();
-        setupWorldMap();
+        if (!globalThis.__VH_W2_ACTIVE) setupControlsAndEvents();
+        if (!globalThis.__VH_W2_ACTIVE) setupWorldMap();
 
         // 依裝置顯示觸控按鈕或鍵盤提示；電腦使用者一碰螢幕就改顯示觸控按鈕
         function applyDeviceControls(showTouch) {
@@ -12460,6 +12521,16 @@
 
         const FIXED_TIME_STEP = 1 / 60;
         let lastTime = performance.now();
+        let W2, world2Time = 0, startWorld2;
+        if (globalThis.__VH_W2_ACTIVE) {
+            showBanner(() => tr('world2_start'), () => tr('world2_loading'));
+            const raf = window.requestAnimationFrame;
+            window.requestAnimationFrame = function (callback) {
+                if (callback !== animate) return raf.call(window, callback);
+                window.requestAnimationFrame = raf;
+                startWorld2 = () => raf.call(window, callback);
+            };
+        }
 
         // === WE03A2-DIAG BEGIN ===
         function createFpsReadout() {
@@ -15660,7 +15731,7 @@
         if (typeof window !== 'undefined' && window.__VH) window.__VH.we03e2 = WE03E2_API;
         // === WE03E2-DESTINATION-READINESS END ===
         // === T022-SITE-A-V2 BEGIN ===
-        {
+        if (!globalThis.__VH_W2_ACTIVE) {
             const params = new URLSearchParams(location.search);
             if (params.get('house') === '1' && params.get('showcase') !== '0') {
                 const site = WORLD.showcaseSiteA;
@@ -15675,7 +15746,7 @@
         }
         // === T022-SITE-A-V2 END ===
         // === T023-CITY-INSTALL BEGIN ===
-        if (new URLSearchParams(location.search).get('city') === '1') {
+        if (!globalThis.__VH_W2_ACTIVE) if (new URLSearchParams(location.search).get('city') === '1') {
             WORLD.cityV2State = 'loading';
             (async () => {
                 try {
@@ -15694,6 +15765,41 @@
             })();
         }
         // === T023-CITY-INSTALL END ===
+        // === T032-WORLD2-INSTALL BEGIN ===
+        if (globalThis.__VH_W2_ACTIVE) {
+            import('./js/world2/index.js').then(({ installWorld2 }) => {
+                const world = installWorld2({ THREE, CANNON, scene, physicsWorld, material: MAT_GROUND,
+                    profile: PROFILE + '_' + STATE.quality, player: PLAYER.body, state: STATE });
+                return world.ready.then(() => {
+                    W2 = world;
+                    const { x, z } = W2.PLACES.spawn;
+                    const y = W2.heightAt(x, z);
+                    PLAYER.body.position.set(x, y + 1.22, z);
+                    PLAYER.body.aabbNeedsUpdate = true;
+                    PLAYER.group.position.copy(PLAYER.body.position);
+                    camera.position.set(x, y + 6, z - 10);
+                    WORLD.vehicles.push(new RealisticRaycastVehicle({
+                        name: 'Ferrari GT', archetype: 'SUPER', color: 0xdc2626,
+                        x: x + 5, z: z + 4, y: W2.heightAt(x + 5, z + 4) + 1.15
+                    }));
+                    FAST_TRAVEL.length = DELIVERY.depots.length = 0;
+                    for (const place of W2.PLACES.teleports) {
+                        FAST_TRAVEL.push({ ...place, get name() { return tr('world2_start'); } });
+                    }
+                    for (const button of document.querySelectorAll('[data-tp]')) {
+                        if (!FAST_TRAVEL.some(t => t.id === button.dataset.tp)) button.classList.add('hidden');
+                    }
+                    document.getElementById('explore-picks').classList.add('hidden');
+                    setupControlsAndEvents();
+                    setupWorldMap();
+                    persistSave();
+                    window.__VH.world2 = W2;
+                    lastTime = performance.now();
+                    startWorld2();
+                });
+            });
+        }
+        // === T032-WORLD2-INSTALL END ===
     </script>
 </body>
 </html>

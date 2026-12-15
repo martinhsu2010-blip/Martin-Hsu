@@ -78,3 +78,4 @@ export function bakeTerrain({roads=[],junctions=[]}={}) {
   }
   return {grid,heightAt,support};
 }
+export { LAND };

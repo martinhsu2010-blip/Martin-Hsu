@@ -92,7 +92,7 @@ function outsideCheck(h = html) {
     assert.equal(h.split(BEGIN).length - 1, 1, 'C3_NC24_OUTSIDE BEGIN once');
     assert.equal(h.split(END).length - 1, 1, 'C3_NC24_OUTSIDE END once');
     assert.equal(h.indexOf(BEGIN), h.indexOf(C2B_END) + C2B_END.length + 1, 'C3_NC24_OUTSIDE section directly after C2b END');
-    const before = fwdA2ab(execFileSync('git', ['show', BASE + ':index.html'], { cwd: root, encoding: 'utf8', maxBuffer: 4e6 })), AUTHORIZED = ['WE03C4-LOD-CONTROLLER', 'WE03D-COLLISION-LIFECYCLE', 'WE03E1-PREDICTIVE-SCHEDULER', 'WE03E2-DESTINATION-READINESS', 'T022-SITE-A-V2', 'T023-CITY-INSTALL'] /* T-023 (D-282) */ /* T-022 (D-274) */; // later registered section (Claude, D-095)
+    const before = fwdA2ab(execFileSync('git', ['show', BASE + ':index.html'], { cwd: root, encoding: 'utf8', maxBuffer: 4e6 })), AUTHORIZED = ['WE03C4-LOD-CONTROLLER', 'WE03D-COLLISION-LIFECYCLE', 'WE03E1-PREDICTIVE-SCHEDULER', 'WE03E2-DESTINATION-READINESS', 'T022-SITE-A-V2', 'T023-CITY-INSTALL', 'T032-WORLD2-INSTALL'] /* T-023 (D-282) */ /* T-022 (D-274) */; // later registered section (Claude, D-095)
     const strip = (t, name) => { const re = new RegExp('^[^\\n]*' + name + ' BEGIN[^\\n]*\\n[\\s\\S]*?^[^\\n]*' + name + ' END[^\\n]*\\n', 'gm'); assert.ok((t.match(re) || []).length <= 1, name + ' at most once'); return t.replace(re, ''); };
     const outsideWith = (t, auth) => auth.reduce(strip, strip(t, 'WE03C3-VISUAL-LIFECYCLE'));
     assert.equal(outsideWith(h, AUTHORIZED), before, 'C3_NC24_OUTSIDE only WE03C3-VISUAL-LIFECYCLE may differ from BASE');

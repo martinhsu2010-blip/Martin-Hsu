@@ -1,0 +1,174 @@
+[
+  [
+    "        \"update_downloaded_reloading\": \"Update downloaded. Reloading…\",\n",
+    "        \"world2_start\": \"World 2\", \"world2_loading\": \"Loading terrain…\", \"world2_unavailable\": \"Unavailable in World 2\",\n        \"update_downloaded_reloading\": \"Update downloaded. Reloading…\",\n"
+  ],
+  [
+    "        \"update_downloaded_reloading\": \"已下載新版本，重新載入中…\",\n",
+    "        \"world2_start\": \"世界 2\", \"world2_loading\": \"地形載入中…\", \"world2_unavailable\": \"世界 2 暫不開放\",\n        \"update_downloaded_reloading\": \"已下載新版本，重新載入中…\",\n"
+  ],
+  [
+    "    const VH_I18N = (() => {\n",
+    "    const world2Params = globalThis.location && new URLSearchParams(location.search);\n    const world2Requested = world2Params?.get('world') === '2';\n    const WORLD2_ACTIVE = globalThis.__VH_W2_ACTIVE = world2Requested &&\n        ![...world2Params.keys()].some(k => k.startsWith('we03') || k === 'fixture' || k.startsWith('scriptedPose'));\n    if (world2Requested && !globalThis.__VH_W2_ACTIVE) console.warn('World 2 disabled for synthetic fixtures');\n    function saveKey() { return globalThis.__VH_W2_ACTIVE ? 'vh_save_w2' : 'vh_save'; }\n    const VH_I18N = (() => {\n"
+  ],
+  [
+    "            raw = localStorage.getItem('vh_save');\n",
+    "            raw = localStorage.getItem(saveKey());\n            if (globalThis.__VH_W2_ACTIVE && raw === null) {\n                const legacy = localStorage.getItem('vh_save');\n                if (legacy !== null) {\n                    const { cash, upgrade, owned, language } = JSON.parse(legacy) || {};\n                    raw = JSON.stringify({ cash, upgrade, owned, language });\n                }\n            }\n"
+  ],
+  [
+    "            try { localStorage.setItem('vh_save', JSON.stringify(SAVE)); } catch (e) {}\n",
+    "            try { localStorage.setItem(saveKey(), JSON.stringify(SAVE)); } catch (e) {}\n"
+  ],
+  [
+    "        physicsWorld.addBody(groundBody);\n",
+    "        if (!globalThis.__VH_W2_ACTIVE) physicsWorld.addBody(groundBody);\n"
+  ],
+  [
+    "        RIBBON_DEFS.forEach(def => {\n",
+    "        if (!globalThis.__VH_W2_ACTIVE) RIBBON_DEFS.forEach(def => {\n"
+  ],
+  [
+    "            const ctrl = [\n",
+    "            if (globalThis.__VH_W2_ACTIVE) return;\n            const ctrl = [\n"
+  ],
+  [
+    "            const coastal = ROAD_NET.ribbons[0].pts.map(p => [p.x, p.z]);\n",
+    "            if (globalThis.__VH_W2_ACTIVE) return;\n            const coastal = ROAD_NET.ribbons[0].pts.map(p => [p.x, p.z]);\n"
+  ],
+  [
+    "            for (const r of ROAD_NET.terrainRegions) if (x > r.x0 - m && x < r.x1 + m && z > r.z0 - m && z < r.z1 + m) return true;\n",
+    "            if (globalThis.__VH_W2_ACTIVE) return false;\n            for (const r of ROAD_NET.terrainRegions) if (x > r.x0 - m && x < r.x1 + m && z > r.z0 - m && z < r.z1 + m) return true;\n"
+  ],
+  [
+    "        ROAD_NET.terrainRoads = [ROAD_NET.hillRoad];\n",
+    "        if (globalThis.__VH_W2_ACTIVE) {\n            ROAD_NET.terrainRoads = [];\n            ROAD_NET.suburbRoads = [];\n        } else {\n        ROAD_NET.terrainRoads = [ROAD_NET.hillRoad];\n"
+  ],
+  [
+    "        buildTerrainRoad(tr('road_chiliad_link_b'), [[-600, 290], [-601, 340], [-600, 392]], 6.5, { startH: 0 });\n",
+    "        buildTerrainRoad(tr('road_chiliad_link_b'), [[-600, 290], [-601, 340], [-600, 392]], 6.5, { startH: 0 });\n        }\n"
+  ],
+  [
+    "            const base = baseTerrain(x, z);\n",
+    "            if (globalThis.__VH_W2_ACTIVE) return W2.heightAt(x, z);\n            const base = baseTerrain(x, z);\n"
+  ],
+  [
+    "        (function buildElevatedData() {\n",
+    "        (function buildElevatedData() {\n            if (globalThis.__VH_W2_ACTIVE) return;\n"
+  ],
+  [
+    "            const ringLane = (pts, offset) => {\n",
+    "            if (globalThis.__VH_W2_ACTIVE) return;\n            const ringLane = (pts, offset) => {\n"
+  ],
+  [
+    "            // Largest origin-relative Kenney visual/collision extents, rounded up, plus 1 unit.\n",
+    "            if (globalThis.__VH_W2_ACTIVE) return;\n            // Largest origin-relative Kenney visual/collision extents, rounded up, plus 1 unit.\n"
+  ],
+  [
+    "                const groundBase = tH > 0.05 ? tH : 0;\n                if (tH > 0.05 && this.body.position.y < tH + 1.22) {\n",
+    "                const groundBase = globalThis.__VH_W2_ACTIVE || tH > 0.05 ? tH : 0;\n                if ((globalThis.__VH_W2_ACTIVE || tH > 0.05) && this.body.position.y < tH + 1.22) {\n"
+  ],
+  [
+    "        spawnNPCPedestrians();\n",
+    "        if (!globalThis.__VH_W2_ACTIVE) spawnNPCPedestrians();\n"
+  ],
+  [
+    "                this.chassisBody.position.set(cfg.x || 103, 1.15, cfg.z || 26);\n",
+    "                if (globalThis.__VH_W2_ACTIVE) this.chassisBody.position.set(cfg.x, cfg.y ?? 1.15, cfg.z);\n                else this.chassisBody.position.set(cfg.x || 103, 1.15, cfg.z || 26);\n"
+  ],
+  [
+    "                if (!inTerrainRegion(p.x, p.z, 5)) return;\n",
+    "                if (!globalThis.__VH_W2_ACTIVE && !inTerrainRegion(p.x, p.z, 5)) return;\n"
+  ],
+  [
+    "            WORLD.crateInstancedMesh.instanceMatrix.needsUpdate = true;\n            WORLD.barrelInstancedMesh.instanceMatrix.needsUpdate = true;\n            WORLD.coneBaseInstancedMesh.instanceMatrix.needsUpdate = true;\n            WORLD.coneBodyInstancedMesh.instanceMatrix.needsUpdate = true;\n            WORLD.coneStripeInstancedMesh.instanceMatrix.needsUpdate = true;\n",
+    "            if (!globalThis.__VH_W2_ACTIVE || WORLD.crateInstancedMesh) WORLD.crateInstancedMesh.instanceMatrix.needsUpdate = true;\n            if (!globalThis.__VH_W2_ACTIVE || WORLD.barrelInstancedMesh) WORLD.barrelInstancedMesh.instanceMatrix.needsUpdate = true;\n            if (!globalThis.__VH_W2_ACTIVE || WORLD.coneBaseInstancedMesh) WORLD.coneBaseInstancedMesh.instanceMatrix.needsUpdate = true;\n            if (!globalThis.__VH_W2_ACTIVE || WORLD.coneBodyInstancedMesh) WORLD.coneBodyInstancedMesh.instanceMatrix.needsUpdate = true;\n            if (!globalThis.__VH_W2_ACTIVE || WORLD.coneStripeInstancedMesh) WORLD.coneStripeInstancedMesh.instanceMatrix.needsUpdate = true;\n"
+  ],
+  [
+    "            if (forceClear === true || STATE.wantedStars >= 3) {\n",
+    "            if (globalThis.__VH_W2_ACTIVE) return showBanner(() => tr('world2_unavailable'), () => '');\n            if (forceClear === true || STATE.wantedStars >= 3) {\n"
+  ],
+  [
+    "                        heading: PLAYER.heading\n",
+    "                        y: globalThis.__VH_W2_ACTIVE ? terrainHeight(pos.x + 3.5, pos.z + 3.5) + 1.15 : undefined,\n                        heading: PLAYER.heading\n"
+  ],
+  [
+    "                PLAYER.body.position.set(cPos.x - 3.2, cPos.y + 0.6, cPos.z);\n",
+    "                PLAYER.body.position.set(cPos.x - 3.2, cPos.y + 0.6, cPos.z);\n                if (globalThis.__VH_W2_ACTIVE) PLAYER.body.position.y = Math.max(PLAYER.body.position.y, terrainHeight(cPos.x - 3.2, cPos.z) + 1.22);\n"
+  ],
+  [
+    "                requestAnimationFrame(() => { if (WMAP.open) wmSelect(null); });\n",
+    "                if (globalThis.__VH_W2_ACTIVE) {\n                    WMAP.cx = W2.PLACES.spawn.x;\n                    WMAP.cz = W2.PLACES.spawn.z;\n                    const cv = document.getElementById('wm-canvas');\n                    WMAP.scale = Math.min(cv.clientWidth, cv.clientHeight) / (2.1 * W2.extent);\n                }\n                requestAnimationFrame(() => { if (WMAP.open) wmSelect(null); });\n"
+  ],
+  [
+    "            if (mode === 'DELIVERY') { goToNearestDepot(); return; }\n",
+    "            if (globalThis.__VH_W2_ACTIVE) return showBanner(() => tr('world2_unavailable'), () => '');\n            if (mode === 'DELIVERY') { goToNearestDepot(); return; }\n"
+  ],
+  [
+    "            closeModals();\n            const groundY = (y !== null && y !== undefined) ? y - 1.8 : terrainHeight(x, z);\n",
+    "            closeModals();\n            if (globalThis.__VH_W2_ACTIVE) W2.prime(x, z);\n            const groundY = (y !== null && y !== undefined) ? y - 1.8 : terrainHeight(x, z);\n"
+  ],
+  [
+    "            const hlz = ROAD_NET.hill, sbz = ROAD_NET.suburb;\n",
+    "            if (globalThis.__VH_W2_ACTIVE) zoneKey = W2.districtAt(pos.x, pos.z);\n            else {\n            const hlz = ROAD_NET.hill, sbz = ROAD_NET.suburb;\n"
+  ],
+  [
+    "            const zone = tr(zoneKey);\n",
+    "            }\n            const zone = tr(zoneKey);\n"
+  ],
+  [
+    "            const dest = pickDeliveryDestination(depot);\n",
+    "            if (globalThis.__VH_W2_ACTIVE) return;\n            const dest = pickDeliveryDestination(depot);\n"
+  ],
+  [
+    "        function goToNearestDepot() {\n",
+    "        function goToNearestDepot() {\n            if (globalThis.__VH_W2_ACTIVE) return;\n"
+  ],
+  [
+    "            const t = STATE.time;\n",
+    "            if (globalThis.__VH_W2_ACTIVE) return;\n            const t = STATE.time;\n"
+  ],
+  [
+    "            const pos = trafficPlayerPosition(), now = STATE.time;\n",
+    "            if (globalThis.__VH_W2_ACTIVE) {\n                const focus = trafficPlayerPosition();\n                W2.update(focus.x, focus.z, STATE.time - world2Time);\n                world2Time = STATE.time;\n                return;\n            }\n            const pos = trafficPlayerPosition(), now = STATE.time;\n"
+  ],
+  [
+    "            ctx.fillStyle = '#c2a36b';\n",
+    "            if (globalThis.__VH_W2_ACTIVE) W2.drawLand(ctx, pos.x, pos.z, scale);\n            else {\n            ctx.fillStyle = '#c2a36b';\n"
+  ],
+  [
+    "\n            for (const v of WORLD.vehicles) {\n                if (v === STATE.currentVehicle || !v.chassisGroup.visible) continue;\n",
+    "            }\n\n            for (const v of WORLD.vehicles) {\n                if (v === STATE.currentVehicle || !v.chassisGroup.visible) continue;\n"
+  ],
+  [
+    "        function snapToRoad(x, z) {\n",
+    "        function snapToRoad(x, z) {\n            if (globalThis.__VH_W2_ACTIVE) return { x, z, h: 0, name: tr('waypoint_set') };\n"
+  ],
+  [
+    "            const S = ROAD_NET.suburb, hl = ROAD_NET.hill;\n",
+    "            if (globalThis.__VH_W2_ACTIVE) return tr(W2.districtAt(x, z));\n            const S = ROAD_NET.suburb, hl = ROAD_NET.hill;\n"
+  ],
+  [
+    "            rect(-1700, -1200, 365, 1200, '#2a3342');\n",
+    "            if (globalThis.__VH_W2_ACTIVE) {\n                W2.drawLand(g, WMAP.cx - W / (2 * s), WMAP.cz - H / (2 * s), s);\n                g.textAlign = 'center'; g.textBaseline = 'middle';\n            } else {\n            rect(-1700, -1200, 365, 1200, '#2a3342');\n"
+  ],
+  [
+    "            // AI 車\n",
+    "            }\n            // AI 車\n"
+  ],
+  [
+    "        buildRealisticWorld();\n        buildMidtownCrosswalks();\n        buildTrees();\n        buildDeliveryDepots();\n        buildCityDetails();\n        batchStaticMeshes();\n        buildShowcaseSiteA();\n        applyShowcaseFacades();\n        if (new URLSearchParams(location.search).get('showcase') === '0') setShowcaseSiteAVisible(false);\n",
+    "        if (!globalThis.__VH_W2_ACTIVE) buildRealisticWorld();\n        if (!globalThis.__VH_W2_ACTIVE) buildMidtownCrosswalks();\n        if (!globalThis.__VH_W2_ACTIVE) buildTrees();\n        if (!globalThis.__VH_W2_ACTIVE) buildDeliveryDepots();\n        if (!globalThis.__VH_W2_ACTIVE) buildCityDetails();\n        if (!globalThis.__VH_W2_ACTIVE) batchStaticMeshes();\n        if (!globalThis.__VH_W2_ACTIVE) buildShowcaseSiteA();\n        if (!globalThis.__VH_W2_ACTIVE) applyShowcaseFacades();\n        if (!globalThis.__VH_W2_ACTIVE) if (new URLSearchParams(location.search).get('showcase') === '0') setShowcaseSiteAVisible(false);\n"
+  ],
+  [
+    "        scene.traverse(o => { if (o.isInstancedMesh) o.layers.set(DETAIL_LAYER); });\n        loadPolyHavenModels();\n        loadPolyHavenTextures();\n        spawnVehicles();\n",
+    "        if (!globalThis.__VH_W2_ACTIVE) scene.traverse(o => { if (o.isInstancedMesh) o.layers.set(DETAIL_LAYER); });\n        if (!globalThis.__VH_W2_ACTIVE) loadPolyHavenModels();\n        if (!globalThis.__VH_W2_ACTIVE) loadPolyHavenTextures();\n        if (!globalThis.__VH_W2_ACTIVE) spawnVehicles();\n"
+  ],
+  [
+    "        setupControlsAndEvents();\n        setupWorldMap();\n",
+    "        if (!globalThis.__VH_W2_ACTIVE) setupControlsAndEvents();\n        if (!globalThis.__VH_W2_ACTIVE) setupWorldMap();\n"
+  ],
+  [
+    "        const FIXED_TIME_STEP = 1 / 60;\n        let lastTime = performance.now();\n",
+    "        const FIXED_TIME_STEP = 1 / 60;\n        let lastTime = performance.now();\n        let W2, world2Time = 0, startWorld2;\n        if (globalThis.__VH_W2_ACTIVE) {\n            showBanner(() => tr('world2_start'), () => tr('world2_loading'));\n            const raf = window.requestAnimationFrame;\n            window.requestAnimationFrame = function (callback) {\n                if (callback !== animate) return raf.call(window, callback);\n                window.requestAnimationFrame = raf;\n                startWorld2 = () => raf.call(window, callback);\n            };\n        }\n"
+  ]
+]

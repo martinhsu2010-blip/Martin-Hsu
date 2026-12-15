@@ -12,7 +12,7 @@ const sec = (src, name) => { const b = src.indexOf(`        // === ${name} BEGIN
 const [bB, c1B, c2B, c2bB, c4B] = ['WE03B-CHUNK-REGISTRY', 'WE03C1-ASSET-REGISTRY', 'WE03C2-FIXTURE', 'WE03C2B-REPLAY', 'WE03C4-LOD-CONTROLLER'].map((n) => sec(html, n));
 const C3 = sec(html, 'WE03C3-VISUAL-LIFECYCLE'), DB = sec(html, 'WE03D-COLLISION-LIFECYCLE'), E1 = sec(html, 'WE03E1-PREDICTIVE-SCHEDULER'), E2 = sec(html, 'WE03E2-DESTINATION-READINESS');
 const BASE_HTML = fwdA2ab(execFileSync('git', ['show', BASE + ':index.html'], { cwd: root, encoding: 'utf8', maxBuffer: 4e6 }));
-const AUDIT_HTML = execFileSync('git', ['show', AUDIT_SHA + ':index.html'], { cwd: root, encoding: 'utf8', maxBuffer: 4e6 });
+const AUDIT_HTML = fwdA2ab(execFileSync('git', ['show', AUDIT_SHA + ':index.html'], { cwd: root, encoding: 'utf8', maxBuffer: 4e6 }));
 const PLAN = JSON.parse(fs.readFileSync(new URL('specs/we03/fixture_plan.json', root), 'utf8'));
 const PLAN_BY_ID = new Map(PLAN.objects.map((o) => [o.id, o]));
 const PRESETS = ['PHONE_LOW', 'PHONE_MED', 'TABLET_MED', 'DESKTOP_HIGH'];
@@ -132,7 +132,7 @@ function checkStaticAndFrozen(h = html, e2src = E2) {
     const banned = /\b(requestAnimationFrame|setInterval|setTimeout|fetch|localStorage|sessionStorage|indexedDB|Math\.random|Date\.now|addEventListener|addBody|removeBody|teleportTo|fastTravelTo|DELIVERY|SAVE|document)\b|scene\.add|travel-fade/.exec(body);
     assert.equal(banned, null, `E2_G01_STATIC banned ${banned && banned[0]}`);
     const strip = (t, name) => { const re = new RegExp('^[^\\n]*' + name + ' BEGIN[^\\n]*\\n[\\s\\S]*?^[^\\n]*' + name + ' END[^\\n]*\\n', 'gm'); assert.ok((t.match(re) || []).length <= 1, name + ' once'); return t.replace(re, ''); };
-    const S = (t) => strip(strip(strip(strip(strip(strip(t, 'T023-CITY-INSTALL') /* T-023 (D-282) */, 'T022-SITE-A-V2') /* T-022 (D-274) */, 'WE03E2-DESTINATION-READINESS'), 'WE03E1-PREDICTIVE-SCHEDULER'), 'WE03D-COLLISION-LIFECYCLE'), 'WE03C3-VISUAL-LIFECYCLE');
+    const S = (t) => strip(strip(strip(strip(strip(strip(strip(t, 'T032-WORLD2-INSTALL'), 'T023-CITY-INSTALL') /* T-023 (D-282) */, 'T022-SITE-A-V2') /* T-022 (D-274) */, 'WE03E2-DESTINATION-READINESS'), 'WE03E1-PREDICTIVE-SCHEDULER'), 'WE03D-COLLISION-LIFECYCLE'), 'WE03C3-VISUAL-LIFECYCLE');
     assert.equal(S(h), S(BASE_HTML), 'E2_G40_FROZEN outside E2 + bounded C3/D/E1 unchanged');
     const e1End = '        // === WE03E1-PREDICTIVE-SCHEDULER END ===\n';
     assert.equal(h.indexOf('        // === WE03E2-DESTINATION-READINESS BEGIN ==='), h.indexOf(e1End) + e1End.length, 'E2_G40_FROZEN E2 directly after E1 END');
