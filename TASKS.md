@@ -914,3 +914,4 @@ T-032 S0 DONE (PR #404, D-299). Spec v1.0 written (`specs/T-032-world2-spec-v1.0
 T-032 spec v1.1 written (D-300), awaits Antigravity re-check then Martin's approval; first code step L1 S1 (no index.html edits).
 T-032 spec v1.2 written (G0 APPROVE WITH CONDITIONS C1-C4 folded, no further G0 round); awaits Martin's approval; L1 S1 prompt ready (`specs/T-032-L1S1-codex-prompt.md`).
 T-032 spec v1.2 APPROVED (D-301). Authorized: L1 S1 (Codex). Next after S1 passes: H-W2 spec.
+T-032 L1 S1 DONE (PR #409, D-302). Next: H-W2 spec (Claude, in progress) -> Antigravity G0 -> Martin approval of spec and lock-maintenance mechanism -> Codex H-W2.
