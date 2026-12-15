@@ -189,3 +189,4 @@
 2026-12-15: Antigravity G0 REVISE on T-032 v1.0 (main protection PASS 21:18 Taipei); spec v1.1 written folding B1-B10.
 2026-12-15: Antigravity re-check on T-032 v1.1: APPROVE WITH CONDITIONS (main protection PASS 21:45 Taipei); spec v1.2 folds C1-C4.
 2026-12-15: Martin approved T-032 spec v1.2 (D-301); L1 S1 prompt handed to Codex.
+2026-12-15: T-032 L1 S1 reviewed with independent ray/chunk checks and merged (#409); H-W2 implementer set to Codex; H-W2 spec started.
