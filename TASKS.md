@@ -906,3 +906,5 @@ T-031 Light, grade and street lamps (`?light=1`): spec v1.0 drafted (`specs/T-03
 T-031 spec v1.1 written (`specs/T-031-spec-v1.1.md`, Antigravity G0 REVISE folded; H0 hook PR by Claude inside T023-CITY-INSTALL); needs G0 re-check and Martin's approval.
 T-031 spec v1.2 (`specs/T-031-spec-v1.2.md`, G0 APPROVE WITH CONDITIONS folded, no further G0 round); awaits Martin's approval. Then Claude H0 hook PR, then Codex.
 T-031 status: AUTHORIZED (D-296); H0 hook PR by Claude first, then Codex S1-S5.
+
+T-032 World 2 (`?world=2`, D-297): contract draft `specs/T-032-world2-spec-v0.1.md`. Step S0 feasibility spike (Codex, report-only, `specs/T-032-S0-codex-prompt.md`, branch `codex/T-032-S0`, PR only `tools/world2_s0/`); then spec v1.0 -> Antigravity G0 -> Martin approval -> Claude H-W2 hooks -> lanes L1-L5. Layout `specs/WORLD-LAYOUT-v0.2.md` + preview `tools/world_preview/` (merged #398-#400).

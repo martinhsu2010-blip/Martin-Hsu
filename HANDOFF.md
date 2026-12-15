@@ -171,3 +171,6 @@
 
 ## 2026-12-14 update
 Released: T-025 kit (`?city=1&kit=1`, off by default, CACHE vh-2026-12-14-02). Specs on main: WORLD-PLAN-v1.0, ART-DIRECTION-v0.1, T-025 v1.2. Next: Martin phone check of kit; Claude specs in order: road/ground + camera, then T-027 world layout, light/grade, wet/night, vehicles, props; visual benchmark pack (Codex); T-024B default-on later. Known: T-026 atlas flagged 3 unreliable numbers (Foothill start anchors, X01/H02 grade 0, B2 free area 246,000) to re-measure.
+
+## 2026-12-15 update
+World layout v0.2 (`specs/WORLD-LAYOUT-v0.2.md`, preview `tools/world_preview/`, GitHub Pages). World 2 = `?world=2` module, flag first then promote (D-297); contract `specs/T-032-world2-spec-v0.1.md`; next Codex T-032 S0 spike (`specs/T-032-S0-codex-prompt.md`). T-031 with Codex (spec s7 now C1-C6).

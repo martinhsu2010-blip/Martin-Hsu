@@ -182,3 +182,4 @@
 2026-12-14: Martin phone-tested `?city=1` (smooth enough; buildings too rough). T-024 City v3 spec v1.0-v1.2 (Antigravity G0 REVISE, then APPROVE WITH CONDITIONS); approved and registered (D-285), implementer Codex.
 2026-12-14: cloud handoff written (`specs/CLOUD-HANDOFF-2026-12-14.md`); PR #369 review and release move to a cloud session.
 2026-12-14: T-025 Blender kit S0-S4 done by Codex (PR #381), Claude-review ACCEPT, merged bd5536f, released CACHE vh-2026-12-14-02 (D-291). Also this session: world plan, T-026 atlas (#378), art direction v0.1 (D-290), T-024 closed (D-288).
+2026-12-15: World layout v0.2 + 3D preview (#398), Vista Hills roads (#399), connected streets/varied blocks (#400) merged after Martin's preview reviews. Martin chose flag-first for World 2 (D-297); T-032 contract draft + S0 prompt written; T-031 spec C5/C6 added.
