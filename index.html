@@ -15680,7 +15680,12 @@
             (async () => {
                 try {
                     const { installCity } = await import('./js/city/index.js');
-                    WORLD.cityV2 = await installCity({ WORLD, scene, camera, renderer, ROAD_NET, STATE, PROFILE, DETAIL_LAYER, sunLight, cityDistrict, showcaseFacadeAnisotropy, siteA: WORLD.showcaseSiteA });
+                    WORLD.cityV2 = await installCity({ WORLD, scene, camera, renderer, ROAD_NET, STATE, PROFILE, DETAIL_LAYER, sunLight, cityDistrict, showcaseFacadeAnisotropy, siteA: WORLD.showcaseSiteA,
+                        // T-031 H0: read-only hooks for js/light (getters, because the post-FX objects are rebuilt on quality change)
+                        lightHooks: Object.freeze({
+                            get composer() { return composer; }, get bloomPass() { return bloomPass; }, get gradePass() { return gradePass; },
+                            hemiLight, sunLight, SKY_PRESETS, DAY_KEYS, applySkyParams, skyAtHour, terrainHeight, TREES
+                        }) });
                     WORLD.cityV2State = 'ready';
                 } catch (error) {
                     WORLD.cityV2State = error && error.t023Refused ? 'refused' : 'failed';
