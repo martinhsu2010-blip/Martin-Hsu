@@ -1,0 +1,211 @@
+import * as THREE from 'three';
+import { Orbit } from './orbit.js';
+// VICE HORIZON VI — world layout v0.2 preview (specs/WORLD-LAYOUT-v0.2.md). Art blockout only, not game code.
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), lerp = (a, b, t) => a + (b - a) * t;
+const sstep = (a, b, v) => { const t = clamp((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+const bump = (x, z, cx, cz, r, k = 1.6) => { const d = Math.hypot(x - cx, z - cz) / r; return Math.exp(-d * d * k); };
+let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+
+// ---- proposal data ----
+const LAND = [[-1450,-1000],[-1300,-1300],[-900,-1450],[-400,-1380],[100,-1450],[260,-1250],[330,-1000],[300,-600],[380,-300],[420,200],[395,620],[400,900],[560,1150],[520,1400],[300,1500],[0,1450],[-300,1500],[-700,1420],[-1100,1300],[-1400,1000],[-1500,500],[-1550,0],[-1520,-500]];
+const MOUNT = { x: -1120, z: 720, r: 420, h: 230 };          // Mount Cresta (summit)
+const HILLPARK = { x: -620, z: 560, r: 170, h: 45 };         // old hill -> Hill Park + cable car base
+const PALMWOOD = { x: -470, z: -780, r: 340, h: 32 };        // Palmwood Heights (old town on a hill)
+const RIVER = [[-1080,380],[-990,350],[-900,360],[-820,368],[-740,375],[-660,400],[-560,450],[-440,455],[-330,410],[-210,415],[-90,460],[30,470],[150,440],[260,455],[360,470],[480,482]];
+const AVX = [-600, -420, -240, -120, 0, 110], CZ = []; for (let z = -880; z <= 880; z += 120) CZ.push(z);
+
+function inPoly(x, z, P) { let c = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) { const [xi, zi] = P[i], [xj, zj] = P[j]; if ((zi > z) !== (zj > z) && x < (xj - xi) * (z - zi) / (zj - zi) + xi) c = !c; } return c; }
+function segNear(x, z, P, closed) { let best = { d: 1e9, px: 0, pz: 0 }; const n = closed ? P.length : P.length - 1;
+  for (let i = 0; i < n; i++) { const [ax, az] = P[i], [bx, bz] = P[(i + 1) % P.length]; const dx = bx - ax, dz = bz - az; const t = clamp(((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz), 0, 1); const px = ax + t * dx, pz = az + t * dz, d = Math.hypot(x - px, z - pz); if (d < best.d) best = { d, px, pz }; } return best; }
+// river: bed falls 52 -> 44 m, 18 m waterfall at x -880, then 26 -> 4 m at the city edge, then to -2.5 at the mouth
+function river(x, z) { const n = segNear(x, z, RIVER, false), px = n.px;
+  const bed = px < -880 ? lerp(52, 44, (px + 1080) / 200) : px < -700 ? lerp(26, 4, (px + 880) / 180) : lerp(4, -2.5, (px + 700) / 1180);
+  const W = px < -700 ? 12 : lerp(26, 40, clamp((px - 200) / 280, 0, 1)); return { d: n.d, px, bed, water: bed + 2, W, valley: px < -700 ? 45 : 95 }; }
+const cityMask = (x, z) => sstep(-820, -700, x) * (1 - sstep(262, 330, x)) * sstep(-1060, -940, z) * (1 - sstep(900, 1020, z));
+function cityH(x, z) { return 3 + clamp((260 - x) / 960, 0, 1) * 9 + PALMWOOD.h * bump(x, z, PALMWOOD.x, PALMWOOD.z, PALMWOOD.r) + HILLPARK.h * bump(x, z, HILLPARK.x, HILLPARK.z, HILLPARK.r) + 10 * bump(x, z, -250, 780, 260) + 6 * bump(x, z, -300, -150, 350); }
+function natH(x, z) { const d = segNear(x, z, LAND, true).d; let h = Math.min(d, 60) / 60 * 2.2;
+  const ma = Math.atan2(z - MOUNT.z, x - MOUNT.x), mb = bump(x, z, MOUNT.x, MOUNT.z, MOUNT.r, 2.2); h += MOUNT.h * mb * (1 + 0.14 * Math.sin(ma * 5 + 0.7) * (1 - mb)) + 40 * bump(x, z, -1330, 980, 240) + 30 * bump(x, z, -900, 1060, 200);
+  h += 70 * Math.max(0, 1 - Math.abs(z + 1300) / 220) * (x > -1400 && x < 200 ? 1 : 0);
+  h += 60 * Math.max(0, 1 - Math.abs(x + 1480) / 160) * (z > -600 && z < 1000 ? 1 : 0);
+  if (x > -20 && x < 560 && z > 830 && z < 1330) h += 16 * Math.min(1, (z - 830) / 120);
+  return h; }
+function height(x, z) {
+  if (!inPoly(x, z, LAND)) return -Math.min(segNear(x, z, LAND, true).d, 220) * 0.12 - 3;
+  const m = cityMask(x, z); let h = m > 0 ? lerp(natH(x, z), cityH(x, z), m) : natH(x, z);
+  const r = river(x, z); if (r.d < r.W) h = r.bed; else if (r.d < r.W + r.valley) h = Math.min(h, lerp(r.bed + 3, h, sstep(r.W, r.W + r.valley, r.d)));
+  return h; }
+// road surface: follows terrain, lifts onto a bridge deck over the river
+function roadH(x, z) { const h = height(x, z), r = river(x, z); if (r.d > r.W + 110) return h; return Math.max(h, lerp(r.water + 7, h, sstep(r.W + 5, r.W + 100, r.d))); }
+
+// ---- scene ----
+const renderer = new THREE.WebGLRenderer({ antialias: true }); renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); renderer.setSize(innerWidth, innerHeight); document.body.appendChild(renderer.domElement);
+const scene = new THREE.Scene(); scene.background = new THREE.Color(0x9fd3ea); scene.fog = new THREE.Fog(0x9fd3ea, 2500, 7000);
+const camera = new THREE.PerspectiveCamera(50, innerWidth / innerHeight, 5, 20000);
+const controls = new Orbit(camera, renderer.domElement);
+const hemi = new THREE.HemisphereLight(0xffffff, 0x445566, 0.9); scene.add(hemi);
+const sun = new THREE.DirectionalLight(0xfff1d0, 1.8); sun.position.set(-800, 1200, 600); scene.add(sun);
+const groups = { lab: new THREE.Group(), neu: new THREE.Group() }; scene.add(groups.lab, groups.neu);
+const mat = c => new THREE.MeshLambertMaterial({ color: c });
+// terrain
+const N = 320, S = 3800; const geo = new THREE.PlaneGeometry(S, S, N, N); geo.rotateX(-Math.PI / 2);
+const pos = geo.attributes.position, col = new Float32Array(pos.count * 3), c = new THREE.Color();
+for (let i = 0; i < pos.count; i++) {
+  const x = pos.getX(i), z = pos.getZ(i), h = height(x, z); pos.setY(i, h);
+  if (h < -0.5) c.set(0x2b86b9); else if (h < 1.6) c.set(0xf0dca0); else if (h > 150) c.set(0xd7d2c8); else if (h > 90) c.set(0x8f8a78); else if (h > 30) c.set(0x6d8f4a); else c.set(0xa7c47a);
+  if (h >= 1.6 && cityMask(x, z) > 0.6) { const r = river(x, z); c.set(r.d < r.W + 45 || (x < -340 && z > 300) ? 0x8fbf6a : 0xb9bdb0); }
+  col.set([c.r, c.g, c.b], i * 3);
+}
+geo.setAttribute('color', new THREE.BufferAttribute(col, 3)); geo.computeVertexNormals();
+scene.add(new THREE.Mesh(geo, new THREE.MeshLambertMaterial({ vertexColors: true })));
+const water = new THREE.Mesh(new THREE.PlaneGeometry(S * 1.6, S * 1.6).rotateX(-Math.PI / 2), new THREE.MeshLambertMaterial({ color: 0x3aa0d6, transparent: true, opacity: 0.78 })); water.position.y = 0.2; scene.add(water);
+// helpers
+function ribbon(pts, w, color, { lift = 0.6, parent = scene, hf = roadH } = {}) { if (pts.length < 2) return; const v = [], idx = [];
+  for (let i = 0; i < pts.length; i++) { const a = pts[Math.max(0, i - 1)], b = pts[Math.min(pts.length - 1, i + 1)]; let dx = b[0] - a[0], dz = b[1] - a[1]; const L = Math.hypot(dx, dz) || 1; dx /= L; dz /= L;
+    for (const s of [-1, 1]) { const x = pts[i][0] - dz * w / 2 * s, z = pts[i][1] + dx * w / 2 * s; v.push(x, (pts[i].length > 2 ? pts[i][2] : hf(x, z)) + lift, z); } }
+  for (let i = 0; i < pts.length - 1; i++) { const k = i * 2; idx.push(k, k + 1, k + 2, k + 1, k + 3, k + 2); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(v, 3)); g.setIndex(idx); g.computeVertexNormals();
+  const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color, side: THREE.DoubleSide })); parent.add(m); return m; }
+function sample(a, b, step = 20) { const L = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.max(1, Math.ceil(L / step)); return Array.from({ length: n + 1 }, (_, i) => [a[0] + (b[0] - a[0]) * i / n, a[1] + (b[1] - a[1]) * i / n]); }
+const path = (P, step = 20) => P.flatMap((p, i) => i ? sample(P[i - 1], p, step).slice(i > 1 ? 1 : 0) : []);
+function label(text, x, y, z, size = 1) { const cv = document.createElement('canvas'); cv.width = 640; cv.height = 128; const g = cv.getContext('2d'); g.font = 'bold 50px sans-serif'; const w = Math.min(620, g.measureText(text).width + 40);
+  g.fillStyle = '#000a'; g.fillRect(320 - w / 2, 22, w, 84); g.fillStyle = '#fff'; g.textAlign = 'center'; g.fillText(text, 320, 80);
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(cv), depthTest: false, sizeAttenuation: false })); const k = 0.04 * size; s.scale.set(k * 5, k, 1); s.position.set(x, y, z); groups.lab.add(s); }
+const bm = new THREE.Object3D();
+function instBoxes(list, color) { if (!list.length) return; const m = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), mat(color), list.length);
+  list.forEach((b, i) => { bm.position.set(b[0], b[5] + b[4] / 2, b[1]); bm.rotation.set(0, b[6] || 0, 0); bm.scale.set(b[2], b[4], b[3]); bm.updateMatrix(); m.setMatrixAt(i, bm.matrix); }); scene.add(m); return m; }
+const box = (x, z, w, d, h, y = null, ry = 0) => [x, z, w, d, h, y ?? (Math.min(height(x - w / 2, z - d / 2), height(x + w / 2, z + d / 2), height(x, z)) - 1.5), ry];
+
+// ---- river, waterfall, marina ----
+{ const pts = path(RIVER, 12); const v = [], idx = [];
+  pts.forEach((p, i) => { const r = river(p[0], p[1]); const a = pts[Math.max(0, i - 1)], b = pts[Math.min(pts.length - 1, i + 1)]; let dx = b[0] - a[0], dz = b[1] - a[1]; const L = Math.hypot(dx, dz); dx /= L; dz /= L;
+    for (const s of [-1, 1]) v.push(p[0] - dz * (r.W + 4) * s, r.water, p[1] + dx * (r.W + 4) * s); });
+  for (let i = 0; i < pts.length - 1; i++) { const k = i * 2; idx.push(k, k + 1, k + 2, k + 1, k + 3, k + 2); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(v, 3)); g.setIndex(idx); g.computeVertexNormals();
+  scene.add(new THREE.Mesh(g, new THREE.MeshLambertMaterial({ color: 0x3f9fd8, side: THREE.DoubleSide }))); }
+{ const f = new THREE.Mesh(new THREE.PlaneGeometry(28, 20), new THREE.MeshBasicMaterial({ color: 0xe8f6ff, side: THREE.DoubleSide })); f.position.set(-880, 36, 364); f.rotation.y = Math.PI / 2; scene.add(f); }
+const marina = []; for (let x = 290; x <= 430; x += 35) { marina.push(box(x, 500, 5, 34, 1.2, 1)); marina.push(box(x + 12, 492, 6, 14, 3, 0.4)); } instBoxes(marina, 0xf4f1ea);
+
+// ---- city grid on the new terrain (bridges where streets cross the river) ----
+const ROAD = 0x555a63;
+for (const x of AVX) { const z1 = x < -340 ? 300 : 892; ribbon(sample([x, -880], [x, z1], 15), 20, ROAD, { lift: 0.8 }); }
+for (const z of CZ) { const pts = sample([z >= 360 ? -340 : -640, z], [232, z], 15); let seg = [];
+  for (const p of pts) { if (river(p[0], p[1]).d < river(p[0], p[1]).W + 4 && !AVX.some(a => Math.abs(a - p[0]) < 12)) { ribbon(seg, 14, ROAD, { lift: 0.8 }); seg = []; } else seg.push(p); } ribbon(seg, 14, ROAD, { lift: 0.8 }); }
+// bridge girders + landmark cable-stayed bridge on Avenue 0 + footbridge
+const girders = [];
+for (const x of [-240, -120, 0, 110, -330]) { let zb = 0, db = 1e9; for (let z = 300; z < 600; z += 2) { const r = river(x, z); if (r.d < db) { db = r.d; zb = z; } } const r = river(x, zb);
+  girders.push(box(x, zb, x === -330 ? 6 : 22, r.W * 2 + 24, 3, r.water + 4.6)); if (x === -330) ribbon(sample([x, zb - r.W - 30], [x, zb + r.W + 30], 6), 5, 0x47c6d9, { lift: 0.4 });
+  if (x === 0) { const top = r.water + 70; for (const s of [-1, 1]) { girders.push(box(x + 14 * s, zb, 4, 4, 70, r.water)); }
+    const lp = []; for (const s of [-1, 1]) for (let k = 1; k <= 5; k++) for (const e of [-1, 1]) lp.push(x + 14 * s, top - k * 6, zb, x + 11 * s, r.water + 8, zb + e * k * 11);
+    const lg = new THREE.BufferGeometry(); lg.setAttribute('position', new THREE.Float32BufferAttribute(lp, 3)); scene.add(new THREE.LineSegments(lg, new THREE.LineBasicMaterial({ color: 0xffffff }))); } }
+instBoxes(girders, 0x6c6f76);
+
+// ---- mixed land use (each block has a lead use, parcels mix in others; avenue frontage gets shops) ----
+const USE = { res: 0xe9cfa6, mix: 0xd49a5c, ret: 0xe07a5f, off: 0x6f9fc8, hot: 0xf2b6c8, civ: 0xf7f7f0, ind: 0x8f8f86 };
+const MIXW = { old: { res: 40, mix: 25, ret: 8, off: 5, civ: 7, park: 15 }, cbd: { off: 48, res: 14, hot: 8, ret: 14, civ: 6, park: 10 },
+  mid: { res: 34, mix: 18, ret: 10, off: 14, ind: 8, civ: 4, park: 12 }, ocean: { hot: 45, ret: 22, res: 20, mix: 5, park: 8 }, south: { res: 38, mix: 16, ret: 12, off: 6, ind: 6, civ: 8, park: 14 } };
+const HGT = { off: { cbd: [60, 210], mid: [25, 70], south: [20, 50], old: [14, 24], ocean: [20, 40] }, res: { cbd: [40, 130], mid: [12, 36], old: [8, 18], south: [10, 30], ocean: [15, 40] },
+  mix: [12, 28], ret: [6, 12], hot: { cbd: [40, 100], ocean: [25, 70], mid: [20, 45], south: [20, 40], old: [14, 22] }, civ: [12, 22], ind: [8, 14] };
+const district = (x, z) => (z <= -420 && x <= 55) ? 'old' : (x > 120) ? 'ocean' : (x > -180 && x < 55 && z <= 300) ? 'cbd' : (z > 470) ? 'south' : 'mid';
+const pick = w => { let t = rnd() * Object.values(w).reduce((a, b) => a + b, 0); for (const k in w) if ((t -= w[k]) <= 0) return k; return Object.keys(w)[0]; };
+const blockUse = {}, parcels = {}; for (const k in USE) parcels[k] = []; const parkTrees = [], parkPads = [];
+const SPECIAL = [[-100, 760, 100], [-60, -100, 46], [HILLPARK.x, HILLPARK.z, 150], [PALMWOOD.x, PALMWOOD.z, 70]];
+for (let x = -620; x <= 230; x += 40) for (let z = -880; z <= 880; z += 40) {
+  if (AVX.some(a => Math.abs(x - a) < 22) || CZ.some(cz => Math.abs(z - cz) < 20)) continue;
+  if (x < -340 && z > 300) continue;
+  if (x > 232) continue; const r = river(x, z); if (r.d < r.W + 30) { if (r.d > r.W + 8 && rnd() < 0.6) parkTrees.push([x, z]); continue; }
+  if (SPECIAL.some(s => Math.hypot(x - s[0], z - s[1]) < s[2])) { if (rnd() < 0.5) parkTrees.push([x + rnd() * 20, z + rnd() * 20]); continue; }
+  const d = district(x, z), bk = `${Math.floor((x + 640) / 120)},${Math.floor((z + 900) / 120)}`;
+  if (!blockUse[bk]) blockUse[bk] = pick(MIXW[d]);
+  let u = rnd() < 0.7 ? blockUse[bk] : pick(MIXW[d]);
+  if (u === 'res' && AVX.some(a => Math.abs(x - a) < 45) && d !== 'cbd') u = 'mix';
+  if (u === 'park') { parkPads.push(box(x, z, 38, 38, 0.6, height(x, z) + 0.2)); for (let k = 0; k < 3; k++) parkTrees.push([x + (rnd() - .5) * 30, z + (rnd() - .5) * 30]); continue; }
+  const hr = Array.isArray(HGT[u]) ? HGT[u] : (HGT[u][d] || [12, 30]); const hh = lerp(hr[0], hr[1], rnd() * rnd());
+  const fp = u === 'ret' || u === 'civ' || u === 'ind' ? 30 + rnd() * 6 : u === 'off' && d === 'cbd' ? 26 + rnd() * 8 : 18 + rnd() * 12;
+  parcels[u].push(box(x + (rnd() - .5) * 5, z + (rnd() - .5) * 5, fp, u === 'ind' ? fp * 0.8 : fp * (0.8 + rnd() * 0.3), hh));
+}
+// landmarks: stadium (south), city hall plaza (CBD)
+{ const y = height(-100, 760); const st = new THREE.Mesh(new THREE.CylinderGeometry(78, 70, 24, 32, 1, true), new THREE.MeshLambertMaterial({ color: 0xf2f2f2, side: THREE.DoubleSide })); st.position.set(-100, y + 12, 760); st.scale.z = 0.72; scene.add(st);
+  const pf = new THREE.Mesh(new THREE.CylinderGeometry(60, 60, 0.6, 32), mat(0x58a84a)); pf.position.set(-100, y + 0.5, 760); pf.scale.z = 0.72; scene.add(pf); }
+parcels.civ.push(box(-60, -100, 44, 30, 22)); parkPads.push(box(-60, -60, 60, 26, 0.6, height(-60, -60) + 0.2));
+
+// ---- suburbs redesigned: curved streets, neighbourhood centre, school + park ----
+const SUBC = [[-1080, -480, 'ret'], [-1250, -20, 'civ'], [-930, 80, 'ret']];
+for (let k = 0; k < 10; k++) { if (k === 6) continue; const z0 = -940 + k * 115; const pts = []; for (let x = -1360; x <= -800; x += 20) pts.push([x, z0 + 22 * Math.sin(x / 150 + k * 1.3)]);
+  ribbon(pts, 10, 0x6a6e75, { lift: 0.5 });
+  for (let i = 0; i < pts.length; i += 2) for (const s of [-1, 1]) { const [x, z] = pts[i], zz = z + 20 * s; if (rnd() < 0.15 || height(x, zz) > 30 || SUBC.some(c => Math.hypot(x - c[0], zz - c[1]) < 70)) continue; parcels.res.push(box(x + (rnd() - .5) * 6, zz, 14 + rnd() * 5, 11 + rnd() * 4, 6 + rnd() * 3)); } }
+for (const x of [-1300, -1050, -850]) ribbon(sample([x, -950], [x, 150], 20), 12, 0x6a6e75, { lift: 0.5 });
+for (const [x, z, u] of SUBC) { for (let k = 0; k < 4; k++) parcels[u].push(box(x + (k % 2) * 40 - 20, z + (k >> 1) * 40 - 20, 30, 26, u === 'civ' ? 12 : 8)); parkPads.push(box(x + 70, z, 50, 70, 0.6, height(x + 70, z) + 0.2)); }
+for (const u in USE) instBoxes(parcels[u], USE[u]); instBoxes(parkPads, 0x58a84a);
+{ const m = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(5, 0), mat(0x3f8f3c), parkTrees.length); parkTrees.forEach((p, i) => { bm.position.set(p[0], height(p[0], p[1]) + 6, p[1]); bm.rotation.set(0, 0, 0); bm.scale.set(1, 1.2, 1); bm.updateMatrix(); m.setMatrixAt(i, bm.matrix); }); scene.add(m); }
+
+// ---- freeway network: rebuilt ring + western N-S freeway + cross-island freeway + south spine + beach spur ----
+const gN = groups.neu, FWY = 0xa0307c;
+function freeway(P, w = 28, step = 25) { const pts = path(P, step); let y = pts.map(p => { const r = river(p[0], p[1]); return Math.max(height(p[0], p[1]) + 11, r.d < r.W + 40 ? r.water + 14 : -99); });
+  for (let it = 0; it < 8; it++) y = y.map((v, i) => i && i < y.length - 1 ? (y[i - 1] + 2 * v + y[i + 1]) / 4 : v);
+  y = y.map((v, i) => Math.max(v, height(pts[i][0], pts[i][1]) + 7));
+  ribbon(pts.map((p, i) => [p[0], p[1], y[i]]), w, FWY, { lift: 0, parent: gN });
+  const pil = []; pts.forEach((p, i) => { if (i % 3) return; const g = height(p[0], p[1]); pil.push([p[0], p[1], 3, 3, y[i] - g, g]); }); const m = instBoxes(pil, 0x8a8a90); scene.remove(m); gN.add(m); }
+const R = 60, rx0 = -600, rx1 = 110, rz0 = -600, rz1 = 240;
+const arc = (cx, cz, a0, a1) => Array.from({ length: 9 }, (_, i) => { const a = a0 + (a1 - a0) * i / 8; return [cx + Math.cos(a) * R, cz + Math.sin(a) * R]; });
+const RING = [...arc(rx1 - R, rz0 + R, -Math.PI / 2, 0), ...arc(rx1 - R, rz1 - R, 0, Math.PI / 2), ...arc(rx0 + R, rz1 - R, Math.PI / 2, Math.PI), ...arc(rx0 + R, rz0 + R, Math.PI, Math.PI * 1.5)]; RING.push(RING[0]);
+freeway(RING);
+freeway([[-640,-1180],[-700,-900],[-725,-600],[-732,-300],[-738,0],[-742,300],[-748,500],[-735,700],[-690,900],[-560,1020],[-300,1065],[-50,1065],[200,1000]]); // F2 western
+freeway([[-1420,-200],[-1250,-230],[-1050,-262],[-880,-292],[-735,-300],[-600,-300]]); // F3 cross-island
+freeway([[-245,240],[-250,420],[-255,600],[-262,820],[-285,1060]]); // F4 south spine
+freeway([[110,-200],[170,-200],[225,-190]], 22); // E spur to Ocean Drive / beach
+const IC = [[-600,-300,'I1'],[-735,-300,'I2'],[-700,-900,'I3'],[-742,300,'I4'],[-735,700,'I5'],[-285,1060,'I6'],[-245,240,'I7'],[110,-200,'I8'],[-1420,-200,'I9'],[-245,-600,'I10']];
+{ const m = new THREE.InstancedMesh(new THREE.CylinderGeometry(16, 16, 3, 16), mat(0xffc400), IC.length); IC.forEach((p, i) => { bm.position.set(p[0], height(p[0], p[1]) + 16, p[1]); bm.rotation.set(0, 0, 0); bm.scale.set(1, 1, 1); bm.updateMatrix(); m.setMatrixAt(i, bm.matrix); }); gN.add(m); }
+
+// ---- Mount Cresta: summit road (spiral, about 7 % grade), ridge road loop, gorge road, downhill trail ----
+const MR = 0x8a5a2b, spiral = [];
+for (let t = 0; t <= 1; t += 0.004) { const a = -0.05 + t * Math.PI * 2 * 2.2, r = lerp(400, 70, t); spiral.push([MOUNT.x + Math.cos(a) * r, MOUNT.z + Math.sin(a) * r]); }
+ribbon([[-735, 700], ...sample([-735, 700], spiral[0], 20).slice(1), ...spiral], 12, MR, { lift: 1, parent: gN });
+ribbon(path([[-1420,-200],[-1440,100],[-1450,400],[-1480,640],[-1500,720]], 20), 12, MR, { lift: 1, parent: gN });
+ribbon(path([[-1420,-200],[-1380,-700],[-1150,-1150],[-900,-1260],[-640,-1180]], 20), 12, MR, { lift: 1, parent: gN });
+ribbon(path([[-742,300],[-800,345],[-860,330],[-960,320],[-1040,350]], 15), 9, MR, { lift: 1, parent: gN });
+ribbon(path([[MOUNT.x, MOUNT.z + 60],[-1040,900],[-980,1020],[-900,1120],[-820,1160]], 15), 5, 0xc08a4a, { lift: 1.2, parent: gN });
+// summit: observatory, radio mast, lookout parking; cable car from Hill Park
+{ const sy = height(MOUNT.x, MOUNT.z); const dome = new THREE.Mesh(new THREE.SphereGeometry(16, 20, 10, 0, Math.PI * 2, 0, Math.PI / 2), mat(0xffffff)); dome.position.set(MOUNT.x, sy + 8, MOUNT.z); scene.add(dome);
+  const base = new THREE.Mesh(new THREE.CylinderGeometry(17, 17, 9, 20), mat(0xe6e2da)); base.position.set(MOUNT.x, sy + 3.5, MOUNT.z); scene.add(base);
+  const mast = new THREE.Mesh(new THREE.BoxGeometry(2.5, 70, 2.5), mat(0xd0d0d0)); mast.position.set(MOUNT.x + 45, height(MOUNT.x + 45, MOUNT.z - 30) + 35, MOUNT.z - 30); scene.add(mast);
+  const tip = new THREE.Mesh(new THREE.SphereGeometry(3, 8, 6), new THREE.MeshBasicMaterial({ color: 0xff2020 })); tip.position.set(MOUNT.x + 45, mast.position.y + 36, MOUNT.z - 30); scene.add(tip);
+  instBoxes([box(MOUNT.x + 40, MOUNT.z + 40, 50, 30, 0.8, height(MOUNT.x + 40, MOUNT.z + 40) + 0.2), box(MOUNT.x + 70, MOUNT.z + 10, 14, 10, 6)], 0x9a9a9a);
+  const A = new THREE.Vector3(HILLPARK.x, height(HILLPARK.x, HILLPARK.z) + 14, HILLPARK.z), B = new THREE.Vector3(MOUNT.x + 30, sy + 14, MOUNT.z - 10);
+  const lg = new THREE.BufferGeometry().setFromPoints([A, B]); scene.add(new THREE.Line(lg, new THREE.LineBasicMaterial({ color: 0x222222 })));
+  const tw = [], cab = []; for (let k = 0; k <= 4; k++) { const p = A.clone().lerp(B, k / 4); tw.push([p.x, p.z, 3, 3, p.y - height(p.x, p.z), height(p.x, p.z)]); if (k < 4) { const q = A.clone().lerp(B, (k + 0.5) / 4); cab.push([q.x, q.z, 5, 4, 4, q.y - 5]); } }
+  instBoxes(tw, 0x555555); instBoxes(cab, 0xd83b3b); }
+// campground tents
+{ const m = new THREE.InstancedMesh(new THREE.ConeGeometry(4, 5, 4), mat(0xf08a24), 14); for (let i = 0; i < 14; i++) { const x = -1320 + (rnd() - .5) * 90, z = 960 + (rnd() - .5) * 70; bm.position.set(x, height(x, z) + 2.5, z); bm.updateMatrix(); m.setMatrixAt(i, bm.matrix); } scene.add(m); }
+
+// ---- coast: resort beach, pier + Ferris wheel, Heights towers, Vista villas, islands, forest ----
+const pier = new THREE.Mesh(new THREE.BoxGeometry(420, 1.2, 14), mat(0x8b5a2b)); pier.position.set(440, 3, 120); scene.add(pier);
+const wheel = new THREE.Mesh(new THREE.TorusGeometry(34, 1.6, 6, 28), mat(0xe74c3c)); wheel.position.set(610, 40, 120); wheel.rotation.y = Math.PI / 2; scene.add(wheel);
+const stand = new THREE.Mesh(new THREE.BoxGeometry(2, 40, 24), mat(0x777777)); stand.position.set(610, 20, 120); scene.add(stand);
+{ const m = new THREE.InstancedMesh(new THREE.CylinderGeometry(2.5, 2.5, 1.4, 6), mat(0xffffff), 60); for (let i = 0; i < 60; i++) { bm.position.set(290 + rnd() * 80, 3.5, -300 + rnd() * 640); bm.updateMatrix(); m.setMatrixAt(i, bm.matrix); } scene.add(m); }
+for (let i = 0; i < 9; i++) { const h = 40 + rnd() * 60, x = 40 + i * 45, z = 960 + Math.sin(i) * 40; const t = new THREE.Mesh(new THREE.CylinderGeometry(14, 18, h, 12), mat(0xf5e3c8)); t.position.set(x, h / 2 + height(x, z), z); scene.add(t); }
+{ const v = []; for (let i = 0; i < 30; i++) { const x = -980 + rnd() * 520, z = 880 + rnd() * 280; if (height(x, z) < 60) v.push(box(x, z, 22, 18, 9)); } instBoxes(v, 0xf0e6d2); }
+{ const tr = new THREE.InstancedMesh(new THREE.ConeGeometry(6, 18, 6), mat(0x2f6b33), 2600); let ti = 0, guard = 0;
+  while (ti < 2600 && guard++ < 60000) { const x = -1580 + rnd() * 1150, z = -1400 + rnd() * 2800, h = height(x, z); const r = river(x, z);
+    if (h > 4 && h < 175 && inPoly(x, z, LAND) && cityMask(x, z) < 0.2 && r.d > r.W + 6 && !(x > -1380 && x < -780 && z > -980 && z < 160)) { bm.position.set(x, h + 8, z); bm.scale.set(1, 0.8 + rnd() * .8, 1); bm.updateMatrix(); tr.setMatrixAt(ti++, bm.matrix); } }
+  tr.count = ti; scene.add(tr); }
+for (const [x, z, r] of [[900, -700, 90], [1100, 300, 140], [800, 1000, 70]]) { const m = new THREE.Mesh(new THREE.ConeGeometry(r, 34, 20), mat(0x7ba05a)); m.position.set(x, 15, z); scene.add(m); }
+
+// ---- labels ----
+[['山頂：天文台・纜車・觀景', MOUNT.x, 300, MOUNT.z], ['環山公路', -1300, 170, 420, .8], ['山脊公路', -1450, 130, -400, .8], ['瀑布・峽谷步道', -900, 110, 330, .8], ['露營地', -1320, 90, 960, .8], ['下坡越野步道', -950, 120, 1060, .8],
+ ['棕櫚木高地（舊城，上坡街道）', PALMWOOD.x, 110, PALMWOOD.z], ['中央商務區', -60, 240, -60], ['市政廣場', -60, 60, -100, .7], ['棕櫚河', -330, 40, 395], ['地標斜張橋', 0, 100, 470, .8], ['山丘公園・纜車站', HILLPARK.x, 120, HILLPARK.z, .8],
+ ['河口遊艇港', 380, 40, 530, .8], ['海濱大道（飯店＋餐廳）', 175, 100, -320], ['度假海灘', 330, 40, -120], ['碼頭・摩天輪', 600, 100, 120], ['南城（住宅＋商店＋學校）', -380, 70, 700], ['體育場', -100, 70, 760, .8],
+ ['濱海高地 B1', 260, 130, 1080], ['山景別墅 B2', -720, 130, 1020], ['郊區：曲線街道＋社區中心', -1080, 80, -560], ['北嶺觀景台', -640, 150, -1220, .8], ['外島', 1000, 80, -300, .8],
+ ['環城高架', -600, 70, -120, .8], ['西部快速道路 F2', -760, 80, -700, .8], ['橫貫快速道路 F3', -1180, 80, -260, .8], ['南北快速道路 F4', -255, 80, 640, .8]
+].forEach(a => label(a[0], a[1], a[2], a[3], a[4] || 1));
+IC.forEach(p => label(p[2], p[0], height(p[0], p[1]) + 45, p[1], 0.55));
+
+// ---- views / ui ----
+const V = { top: [[0, 3600, 2000], [0, 0, 0]], river: [[520, 150, 700], [-300, 0, 420]], city: [[-1000, 320, -1250], [-250, 20, -350]], mount: [[-450, 420, 1350], [-1120, 120, 720]], coast: [[900, 260, 700], [380, 0, 120]], south: [[-300, 300, 1900], [260, 20, 1100]] };
+function go(k) { controls.lookFrom(new THREE.Vector3(...V[k][0]), new THREE.Vector3(...V[k][1])); }
+document.querySelectorAll('[data-v]').forEach(b => b.onclick = () => go(b.dataset.v)); go('top');
+document.getElementById('lab').onchange = e => groups.lab.visible = e.target.checked;
+document.getElementById('new').onchange = e => groups.neu.visible = e.target.checked;
+document.getElementById('night').onchange = e => { const d = e.target.checked; scene.background.set(d ? 0xf3a86a : 0x9fd3ea); scene.fog.color.copy(scene.background); sun.color.set(d ? 0xff8f4a : 0xfff1d0); sun.intensity = d ? 1.2 : 1.8; sun.position.set(d ? 1500 : -800, d ? 220 : 1200, d ? -300 : 600); hemi.intensity = d ? 0.6 : 0.9; };
+addEventListener('resize', () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); });
+renderer.setAnimationLoop(() => renderer.render(scene, camera));
+window.__preview = { go, ready: true };

@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VICE HORIZON VI — World layout v0.2 preview (proposal)</title>
+<style>
+html,body{margin:0;height:100%;background:#9fd3ea;font-family:sans-serif;overflow:hidden}
+#ui{position:fixed;left:8px;top:8px;display:flex;flex-wrap:wrap;gap:6px;max-width:96vw;z-index:2}
+#ui button,#ui label{background:#0b1220cc;color:#fff;border:1px solid #fff4;border-radius:8px;padding:8px 10px;font-size:14px}
+#legend{position:fixed;right:8px;bottom:8px;background:#0b1220cc;color:#fff;padding:6px 10px;border-radius:8px;font-size:11px;line-height:1.7;max-width:60vw}
+#legend i{display:inline-block;width:10px;height:10px;margin:0 3px 0 6px;border:1px solid #fff6}
+#note{position:fixed;left:8px;bottom:8px;background:#0b1220cc;color:#fff;padding:6px 10px;border-radius:8px;font-size:12px;max-width:36vw}
+</style></head><body>
+<div id="ui">
+<button data-v="top">空拍</button><button data-v="river">河流與橋</button><button data-v="city">舊城高地與市區</button><button data-v="mount">山頂與山路</button><button data-v="coast">海岸與碼頭</button><button data-v="south">南岸</button>
+<label><input type="checkbox" id="lab" checked> 名稱</label><label><input type="checkbox" id="new" checked> 新路線</label><label><input type="checkbox" id="night"> 黃昏</label>
+</div>
+<div id="legend"><b>建築用途</b> <i style="background:#e9cfa6"></i>住宅 <i style="background:#d49a5c"></i>店住混合 <i style="background:#e07a5f"></i>商店 <i style="background:#6f9fc8"></i>辦公 <i style="background:#f2b6c8"></i>飯店 <i style="background:#f7f7f0"></i>公共 <i style="background:#8f8f86"></i>工業 <i style="background:#58a84a"></i>公園<br><i style="background:#a0307c"></i>高架快速道路 <i style="background:#ffc400"></i>交流道 <i style="background:#8a5a2b"></i>山路 <i style="background:#3f9fd8"></i>河流</div>
+<div id="note">提案示意（藝術用，不是遊戲本體）。單指旋轉，雙指縮放／平移。座標：公尺，+z 向南。</div>
+<script type="importmap">{"imports":{"three":"../../libs/three/build/three.module.js","three/addons/":"../../libs/three/examples/jsm/"}}</script>
+<script type="module" src="./main.js"></script>
+</body></html>
