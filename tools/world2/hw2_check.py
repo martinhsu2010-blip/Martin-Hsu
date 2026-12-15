@@ -18,7 +18,7 @@ INIT = """
 ({profile, save}) => {
     const [device,quality] = profile.split('_');
     localStorage.setItem('vh_settings',JSON.stringify({quality,qualityDevice:device}));
-    if (!localStorage.getItem('vh_save')) localStorage.setItem('vh_save',save);
+    if (save !== null) localStorage.setItem('vh_save',save);
     const set = Storage.prototype.setItem;
     window.writes = [];
     Storage.prototype.setItem = function(k,v) { writes.push(k); return set.call(this,k,v); };
@@ -186,22 +186,25 @@ def measure(browser, url, profile):
     device, quality = profile.split('_')
     ctx = browser.new_context(viewport={'width':480,'height':270}, service_workers='block',
         user_agent={'PHONE':'Android Mobile','TABLET':'iPad','DESKTOP':'Desktop'}[device])
-    page = ctx.new_page()
-    page.set_default_timeout(180000)
     errors, warnings = [], []
-    page.on('pageerror',lambda e: errors.append(e.stack))
-    page.on('console',lambda m: (errors if m.type=='error' else warnings).append(m.text)
-            if m.type in ('error','warning') else None)
-    page.add_init_script('('+INIT+')('+json.dumps(dict(profile=profile, save=SAVE))+')')
-    def visit(query):
+    def visit(query, seed=None):
+        # Each view gets its own page heap. The context keeps the same origin storage.
+        page = ctx.new_page()
+        page.set_default_timeout(180000)
+        page.on('pageerror',lambda e: errors.append(e.stack))
+        page.on('console',lambda m: (errors if m.type=='error' else warnings).append(m.text)
+                if m.type in ('error','warning') else None)
+        page.add_init_script('('+INIT+')('+json.dumps(dict(profile=profile, save=seed))+')')
         page.goto(url+query, wait_until='domcontentloaded')
         page.wait_for_function('window.firstFrame?.done')
         assert not errors, errors
         assert page.evaluate('localStorage.vh_save') == SAVE, page.evaluate('localStorage.vh_save')
-    visit('?fps=1')
+        return page
+    page = visit('?fps=1', SAVE)
     legacy = page.evaluate(VIEW)
     print(profile,'legacy',json.dumps(legacy),flush=True)
-    visit('?world=2&fps=1&city=1&house=1&kit=1&light=1')
+    page.close()
+    page = visit('?world=2&fps=1&city=1&house=1&kit=1&light=1')
     world = page.evaluate(VIEW)
     print(profile,'world',json.dumps(world),flush=True)
     assert world['firstFrame']['ordered'] and world['quality']==legacy['quality']==quality
@@ -224,7 +227,8 @@ def measure(browser, url, profile):
     assert stream['exact'] and stream['delta']<=2097152 and not stream['increasing']
     assert page.evaluate("!writes.includes('vh_save') && writes.includes('vh_save_w2')")
     assert not errors, errors
-    visit('?world=2&we03test=0')
+    page.close()
+    page = visit('?world=2&we03test=0')
     assert page.evaluate('!globalThis.__VH_W2_ACTIVE && !__VH.world2')
     assert sum('World 2 disabled' in w for w in warnings)==1
     ratios=[]
