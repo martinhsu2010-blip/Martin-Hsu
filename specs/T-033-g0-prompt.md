@@ -1,0 +1,3 @@
+# Antigravity G0 prompt — T-033 streetscape depth spec v0.1 (read-only)
+
+Review `specs/T-033-streetscape-depth-spec-v0.1.md` against `specs/T-032-world2-spec-v1.2.md`, `specs/T-032-HW2-spec-v1.0.md`, `js/light/*`, `js/kit/index.js` and the camera/fog/shadow code in `index.html`. Do not edit files. Check: (1) are S1-S5 buildable inside World 2 lanes (L2 roads, L3-R renderers) without touching frozen/locked blocks; (2) per-step budgets realistic for PHONE_LOW (draw calls, heap, shadow cost), anything missing; (3) acceptance measurable on CI vs on Martin's device; (4) risk tags and order; (5) licence/asset rules (D-290). Give APPROVE / APPROVE WITH CONDITIONS / REVISE with numbered findings (blocking vs non-blocking). Re-check `main` protection and record it.
