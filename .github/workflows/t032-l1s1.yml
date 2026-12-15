@@ -1,0 +1,36 @@
+name: T-032 L1 S1
+on:
+  pull_request:
+    paths:
+      - 'js/world2/**'
+      - 'tools/world2/**'
+      - '.github/workflows/t032-l1s1.yml'
+permissions:
+  contents: read
+jobs:
+  terrain:
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: [PHONE_LOW, PHONE_MED, TABLET_MED, DESKTOP_HIGH]
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 0}
+      - uses: actions/setup-node@v4
+        with: {node-version: 24}
+      - run: python3 -m pip install playwright==1.55.0
+      - run: |
+          node tools/world2/accuracy.mjs > /tmp/accuracy.json
+          cat /tmp/accuracy.json
+      - run: python3 tools/world2/run.py ${{ matrix.profile }}
+      - run: python3 tools/world2/report.py ${{ matrix.profile }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: terrain-${{ matrix.profile }}
+          path: |
+            /tmp/accuracy.json
+            /tmp/*-s1.json
+            /tmp/*-legacy.json
