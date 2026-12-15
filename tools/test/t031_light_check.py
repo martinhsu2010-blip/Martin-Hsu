@@ -13,10 +13,13 @@ import t023_city_check as city
 # Instrument the import boundary in intercepted responses only. Keep asynchronous
 # model replacement under the existing T-023 harness's control.
 PROBE = city.JS.replace('cityApi.light = installLight({', '''window.original = {
-    material: lightHooks.gradePass.material, passes: lightHooks.composer.passes.length,
+    masks: new Map(), material: lightHooks.gradePass.material, passes: lightHooks.composer.passes.length,
     threshold: lightHooks.bloomPass.threshold, hook: scene.onBeforeRender,
     exposure: lightHooks.skyAtHour(14).exposure
 };
+scene.traverse(o=>{
+    if(o.isInstancedMesh)original.masks.set(o,o.layers.mask);
+});
 const start = performance.now();
 cityApi.light = installLight(window.context031 = {''').replace(
     'DETAIL_LAYER, cityDistrict, lite, parcels });',
@@ -32,16 +35,18 @@ function legacy(){
     const list=[];
     scene.traverse(o=>{
         if(!o.isInstancedMesh)return;
-        const data=o.instanceMatrix.array;
-        if(w.oldLampMeshes.includes(o)||o.material===w.lightPoolMat||
-           (o.count===w.lampPositions.length&&w.lampPositions.every(({x,z},i)=>
+        const source=o.userData.t023Remnant||o;
+        const data=source.instanceMatrix.array;
+        if(w.oldLampMeshes.includes(source)||source.material===w.lightPoolMat||
+           (source.count===w.lampPositions.length&&w.lampPositions.every(({x,z},i)=>
             Math.hypot(x-data[16*i+12],data[16*i+13],z-data[16*i+14])<.001)))list.push(o);
     });
     return list;
 }
 function inspect(){
-    sync();
     const objects=legacy(), points=[];
+    for(const o of objects)if(!old.masks.has(o))old.masks.set(o,o.layers.mask);
+    sync();
     scene.traverse(o=>{if(o.isPointLight && o.parent===poles.parent)points.push(o)});
     return {left:objects.filter(o=>o.visible||o.layers.mask!==0x80000000).length,legacy:objects.length,
         lights:points.length,passes:h.composer.passes.length-old.passes,
@@ -131,8 +136,8 @@ function rollback(){
     api.dispose();api.dispose();
     return {state:api.state, exposure:r.toneMappingExposure===old.exposure, hook:scene.onBeforeRender===old.hook,
         material:h.gradePass.material===old.material&&h.bloomPass.threshold===old.threshold,
-        freed,removed:!poles.parent.parent, restored:objects.every(o=>o.layers.mask!==0x80000000&&
-            o.visible===(!ph||!w.oldLampMeshes.includes(o)))};
+        freed,removed:!poles.parent.parent, restored:objects.every(o=>o.layers.mask===old.masks.get(o)&&
+            o.visible===(!ph||!w.oldLampMeshes.includes(o.userData.t023Remnant||o)))};
 }
 Object.assign(test,{inspect,weather,bench,rollback,all});
 return all.map(({id,x,y,z,corner,slope,pool})=>[id,x,y,z,corner,slope,pool.elements[5]]);

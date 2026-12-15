@@ -5,12 +5,16 @@ import { catalog } from './catalog.js';
 function oldLamps({ WORLD: w, scene }) {
     const hidden = new Map();
     let complete = false;
+    const original = o => w.oldLampMeshes.includes(o.userData.t023Remnant || o);
     function match(o) {
         if (!o.isInstancedMesh) return;
-        if (o.material !== w.lightPoolMat && !w.oldLampMeshes.includes(o)) {
-            if (o.count !== w.lampPositions.length) return;
-            const a = o.instanceMatrix.array;
-            for (let i = 0; i < o.count; i++) {
+        // T-023 can split a batch before light installs. Its retained instances
+        // inherit visibility from the source on the next city render.
+        const source = o.userData.t023Remnant || o;
+        if (source.material !== w.lightPoolMat && !original(o)) {
+            if (source.count !== w.lampPositions.length) return;
+            const a = source.instanceMatrix.array;
+            for (let i = 0; i < source.count; i++) {
                 const p = w.lampPositions[i], j = i*16+12;
                 if (Math.abs(a[j]-p.x) > .001 || a[j+1] !== 0 || Math.abs(a[j+2]-p.z) > .001) return;
             }
@@ -27,10 +31,10 @@ function oldLamps({ WORLD: w, scene }) {
     return {
         sync() { if (!complete && window.__phDone) scan(); },
         restore() {
-            const replaced = [...hidden.keys()].some(o => o.material !== w.lightPoolMat && !w.oldLampMeshes.includes(o));
+            const replaced = [...hidden.keys()].some(o => o.material !== w.lightPoolMat && !original(o));
             for (const [o,[visible,mask]] of hidden) {
                 o.layers.mask = mask;
-                o.visible = w.oldLampMeshes.includes(o) ? !(replaced || window.__phDone) : visible;
+                o.visible = visible && !(original(o) && (replaced || window.__phDone));
             }
             hidden.clear();
         }
