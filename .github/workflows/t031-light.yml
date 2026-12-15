@@ -1,0 +1,51 @@
+name: T-031 lighting
+on:
+  pull_request:
+    paths:
+      - 'js/city/**'
+      - 'js/light/**'
+      - 'tools/visual_bench/capture.py'
+      - 'tools/test/t031_light_check.py'
+      - '.github/workflows/t031-light.yml'
+permissions:
+  contents: read
+jobs:
+  light:
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    strategy:
+      fail-fast: false
+      matrix:
+        preset: [DESKTOP_HIGH, TABLET_MED, PHONE_LOW, PHONE_MED]
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - run: |
+          python3 -m pip install playwright==1.55.0 pillow
+          command -v chromium || sudo ln -s "$(command -v google-chrome)" /usr/local/bin/chromium
+      - name: Invariants, mutations and budgets
+        id: checks
+        run: python3 -u tools/test/t031_light_check.py --preset ${{ matrix.preset }} --base ${{ github.event.pull_request.base.sha }}
+      - name: Paired exposure and contact sheets
+        if: always() && steps.checks.outcome != 'skipped'
+        run: |
+          python3 tools/visual_bench/capture.py --flags city kit --presets ${{ matrix.preset }} --out "$RUNNER_TEMP/t031/base"
+          python3 tools/visual_bench/capture.py --flags city kit --light --presets ${{ matrix.preset }} --out "$RUNNER_TEMP/t031/light"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: t031-${{ matrix.preset }}
+          path: ${{ runner.temp }}/t031
+  exposure:
+    needs: light
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: t031-*
+          path: results
+      - run: |
+          python3 -m pip install playwright==1.55.0 pillow
+          python3 tools/test/t031_light_check.py --reports results

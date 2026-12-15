@@ -29,6 +29,14 @@ function obstacles({ WORLD, scene, parcels, lightHooks }) {
             body.quaternion.vmult(body.shapeOffsets[i], pos);
             pos.vadd(body.position, pos);
             body.quaternion.mult(body.shapeOrientations[i], q);
+            // Most static shapes are yaw-only boxes. Project their two axes
+            // directly instead of transforming eight vertices per building.
+            if (s.halfExtents && !q.x && !q.z) {
+                const { x,y,z } = s.halfExtents;
+                const c = Math.abs(1-2*q.y*q.y), t = Math.abs(2*q.y*q.w);
+                add(pos.x,pos.z,c*x+t*z,t*x+c*z,pos.y-y,pos.y+y);
+                continue;
+            }
             s.calculateWorldAABB(pos, q, lo, hi);
             add((lo.x+hi.x)/2, (lo.z+hi.z)/2, (hi.x-lo.x)/2, (hi.z-lo.z)/2, lo.y, hi.y);
         }
@@ -87,19 +95,27 @@ export function catalog(ctx) {
         }
         return true;
     }
+    const occupied = new Map();
     function place(id, x, z, dx, dz, slope = false, corner = false) {
         if (!clear(x,z)) return false;
         const y = slope ? h.terrainHeight(x,z) : .18;
         if (blocked(x,z,y)) return false;
-        for (let i = 0; i < lamps.length; i++) {
-            const p = lamps[i];
-            const min = p.corner && !corner ? 12 : 3;
-            if ((x-p.x)**2+(z-p.z)**2 < min*min) return false;
+        const cell = Math.floor(x/16)*4096+Math.floor(z/16);
+        for (let u = -1; u <= 1; u++) for (let v = -1; v <= 1; v++) {
+            const nearby = occupied.get(cell+u*4096+v);
+            if (!nearby) continue;
+            for (const p of nearby) {
+                const min = p.corner && !corner ? 12 : 3;
+                if ((x-p.x)**2+(z-p.z)**2 < min*min) return false;
+            }
         }
         const district = cityDistrict(x,z);
         const color = slope ? 0xffe8cb : x >= 110 ? 0xffc48a :
             district === 'OLD' ? 0xffa644 : district === 'CBD' ? 0xb6deff : 0xffe0be;
-        lamps.push({ id, x, y, z, dx, dz, color, slope, corner, distance: Infinity });
+        const lamp = { id, x, y, z, dx, dz, color, slope, corner, cell, distance: Infinity };
+        lamps.push(lamp);
+        if (!occupied.has(cell)) occupied.set(cell,[]);
+        occupied.get(cell).push(lamp);
         return true;
     }
     for (const a of r.avenuesX) for (const c of r.crossZ) {
@@ -118,7 +134,7 @@ export function catalog(ctx) {
     const corners = lamps.length;
     let scale = 1;
     do {
-        lamps.length = corners;
+        while (lamps.length > corners) occupied.get(lamps.pop().cell).pop();
         for (const i of sides) {
             for (const a of r.avenuesX) {
                 let n = 0;
