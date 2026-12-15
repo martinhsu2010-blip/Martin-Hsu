@@ -69,3 +69,80 @@ def audit(data, roads, tiles):
     for row in data['grades']:
         row['length'] = sh.LineString(row['path']).length
     return areas, free
+
+
+def b2_steps(roads, lots, tiles):
+    features = obstacles(roads, lots)
+    remaining = sh.box(*REGIONS['B2'])
+    steps = []
+    for label in ['grade', 'roads', 'parcels', 'protectedAreas', 'houses', 'Site A', 'beach/sea']:
+        before = remaining.area
+        if label == 'grade':
+            remaining = remaining.intersection(tiles)
+        else:
+            group = ([r.area for r in roads] if label == 'roads' else
+                     [g for k, g in features.items() if k.split('[')[0] == label])
+            remaining = remaining.difference(sh.union_all(group))
+        steps.append(dict(test=label, before=before, removed=before-remaining.area,
+                          after=remaining.area))
+    return steps
+
+
+def reach(world, props, steep):
+    """Flood four-neighbour ground cells, preserving holes in the polygon."""
+    from collections import deque
+
+    planes = world['planes']
+    ground = sh.box(*planes['ground']).intersection(sh.box(*planes['physics']))
+    water = sh.box(*planes['water'])
+    dry = ground.difference(water)
+    step = 4
+    x0, z0, x1, z1 = ground.bounds
+    x = np.arange(x0+2, x1, step)
+    z = np.arange(z0+2, z1, step)
+    # Use the chassis half diagonal to allow any heading at a sample.
+    radius = np.hypot(1.05, 2.28)
+    allowed = sh.contains_xy(dry.buffer(-radius), x[None, :], z[:, None])
+    for px, pz in steep:
+        if x0 < px < x1 and z0 < pz < z1:
+            allowed[int((pz-z0)//step), int((px-x0)//step)] = False
+    blockers = [sh.box(*b) for b in props['boxes']] + [rotated(**t) for t in props['tree']]
+    blockers.extend(sh.Point(rb['x'], rb['z']).buffer(rb['island']) for rb in world['roundabouts'])
+    for obstacle in blockers:
+        a, b, c, d = obstacle.bounds
+        i, u = np.searchsorted(x, [a-radius, c+radius], side='left')
+        j, v = np.searchsorted(z, [b-radius, d+radius], side='left')
+        allowed[j:v, i:u] &= ~sh.intersects_xy(obstacle.buffer(radius), x[None, i:u], z[j:v, None])
+
+    i, j = np.searchsorted(x, 0), np.searchsorted(z, 0)
+    seed = [x[i], z[j]]
+    assert allowed[j, i] and any(
+        sh.LineString([(p[0], p[2]) for p in a['xyz']]).distance(sh.Point(seed)) < a['half']
+        for a in world['avenues'])
+    seen = np.zeros_like(allowed)
+    seen[j, i] = True
+    queue = deque([(j, i)])
+    assert not (allowed[[0, -1]].any() or allowed[:, [0, -1]].any())
+    while queue:
+        j, i = queue.popleft()
+        for v, u in ((j-1, i), (j+1, i), (j, i-1), (j, i+1)):
+            if allowed[v, u] and not seen[v, u]:
+                seen[v, u] = True
+                queue.append((v, u))
+
+    # Merge horizontal runs before polygonization.
+    rows, cols = np.where(np.diff(seen, axis=1))
+    left, right = x[cols[::2]]+2, x[cols[1::2]]+2
+    top = z[rows[::2]]-2
+    area = sh.union_all(sh.box(left, top, right, top+step)).simplify(0)
+    assert area.is_valid and area.area == int(seen.sum())*step**2
+    j, i = np.where(seen)
+    points = np.column_stack((x[i], z[j]))
+    distances = np.linalg.norm(points-seed, axis=1)
+    extremes = [points[f(points[:, axis])].tolist() for axis in (0, 1) for f in (np.argmin, np.argmax)]
+    coast = ground.intersection(water.boundary)
+    return dict(planes=planes, coast=list(coast.coords), playable=list(dry.exterior.coords),
+                seed=seed, cell=step, radius=radius, areaM2=area.area,
+                reachable=[list(r.coords) for r in [area.exterior, *area.interiors]],
+                farthest=points[distances == distances.max()].tolist(), distance=distances.max(),
+                extremes=extremes), area

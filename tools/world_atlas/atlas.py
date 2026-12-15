@@ -1,11 +1,13 @@
-"""T-026. Run from the repository root."""
+"""T-026 and T-026B. Run from the repository root."""
+import argparse
 from collections import Counter
 import json
 from pathlib import Path
 from xml.etree import ElementTree
 
 from capture import capture, PLAN, REGIONS
-from land import terrain, audit, COAST, X, Z
+from graphs import blockers, graph, svg, extent_svg, profiles_svg
+from land import terrain, audit, b2_steps, reach, COAST, X, Z
 from maps import draw
 from roads import inventory, conflicts
 
@@ -85,13 +87,14 @@ Billboard is the runtime noRoof flag. Indices are zero-based."""
     yield """
 ## Corridors
 
-[Profiles](corridors.json) use WE-01C build_centerline including fillets. Grades are
+[Profiles](corridors.json) ([SVG](corridors.svg)) use WE-01C build_centerline including fillets. Grades are
 absolute height changes per horizontal distance at ≤1 m steps. Contacts use the
 WE-01C corridor half-width and round caps against the same exclusions as land.
 They include endpoint connections and rotated tree trunk proxies from TREE_COLLIDERS
 (lot dumps retain only trunks reaching the corridor latitude range or farther along +z).
-Other props, collision response and traffic were not audited. Foothill rows measure straight lines to (−620, 560) only. Both
-avenues end at z=300, short of the specified z=560 anchors.
+Foothill probes run radially from live road ends to the hillBump ellipse.
+They measure terrain only. See [graph methods](../GRAPH-SCHEMA.md) for assumptions,
+[B2 arithmetic](b2.json), [reach](extents.svg), [walks](pedestrian.svg) and [lanes](vehicle.svg).
 
 | Path | Length m | Peak grade % | Contacts |
 |---|---:|---:|---|"""
@@ -135,6 +138,11 @@ are unmeasured. Design intent cannot be inferred for remaining junctions.
 |---|---:|---:|"""
     for r in roads:
         yield f'| {r.name} | {2*r.half:g} | {r.length:.2f} |'
+    if not data['render']['DESKTOP_HIGH']:
+        marker = '## Headless rendering'
+        previous = (OUT/'report.md').read_text().split(marker, 1)[1]
+        yield '\n'+marker+previous
+        return
     yield f"""
 ## Headless rendering
 
@@ -154,11 +162,32 @@ def generate(data):
     findings = conflicts(roads)
     slope, grades, tiles = terrain(world)
     assert data['lots']['PHONE_LOW'] == data['lots']['TABLET_MED']
+    assert data['props']['PHONE_LOW'] == data['props']['TABLET_MED']
     areas, free = audit(data, roads, tiles)
     for entry in PLAN['phases']['1']['engineering']['items']:
         if entry['id'] in ('X01', 'H02'):
             row = next(r for r in data['grades'] if r['name'] == entry['id'])
             assert round(row['length'], 3) == entry['length_m']
+    profiles = {}
+    steps = {}
+    for preset in areas:
+        lots = data['lots'][preset]
+        steps[preset] = b2_steps(roads, lots, tiles)
+        assert abs(steps[preset][-1]['after']-areas[preset]['B2']) < 1e-6
+        profiles[preset] = blockers(lots, data['props'][preset])
+    save('b2.json', steps)
+    save('corridors.svg', '\n'.join(profiles_svg(data['grades'], steps['DESKTOP_HIGH'])))
+    extents, area = reach(world, data['props']['DESKTOP_HIGH'], data['steep'])
+    save('extents.json', extents)
+    save('extents.svg', '\n'.join(extent_svg(extents, area)))
+    vehicle, foot = graph(roads, world['roundabouts'][0], profiles, findings)
+    for name, network in [('pedestrian', foot), ('vehicle', vehicle)]:
+        save(name+'.json', network)
+        save(name+'.svg', '\n'.join(svg(network, name == 'pedestrian')))
+    save('corridors.json', data['grades'])
+    if not data['render']['DESKTOP_HIGH']:
+        save('report.md', '\n'.join(report(data, roads, findings, areas, slope)))
+        return
     assert set(data['render']) == set(data['lots'])
     for frames in data['render'].values():
         for mode in ('base', '?city=1&house=1'):
@@ -167,7 +196,6 @@ def generate(data):
     save('render.json', data['render'])
     save('roads.json', dict(roads=[r.row() for r in roads], roundabouts=world['roundabouts']))
     save('conflicts.json', findings)
-    save('corridors.json', data['grades'])
     save('terrain.json', dict(x=X.tolist(), z=Z.tolist(), hill=world['hill'], waterX=world['waterX'],
                               heights=world['heights'], slopePct=slope.tolist(), tileMaxPct=grades.tolist(),
                               regions=REGIONS, site=PLAN['site_a_protection'], freeM2=areas))
@@ -179,4 +207,6 @@ def generate(data):
 
 
 if __name__ == '__main__':
-    generate(capture())
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--graphs', action='store_true', help='reuse the existing T-026 render report')
+    generate(capture(parser.parse_args().graphs))

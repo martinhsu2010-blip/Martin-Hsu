@@ -47,21 +47,30 @@ Billboard is the runtime noRoof flag. Indices are zero-based.
 
 ## Corridors
 
-[Profiles](corridors.json) use WE-01C build_centerline including fillets. Grades are
+[Profiles](corridors.json) ([SVG](corridors.svg)) use WE-01C build_centerline including fillets. Grades are
 absolute height changes per horizontal distance at ≤1 m steps. Contacts use the
 WE-01C corridor half-width and round caps against the same exclusions as land.
 They include endpoint connections and rotated tree trunk proxies from TREE_COLLIDERS
 (lot dumps retain only trunks reaching the corridor latitude range or farther along +z).
-Other props, collision response and traffic were not audited. Foothill rows measure straight lines to (−620, 560) only. Both
-avenues end at z=300, short of the specified z=560 anchors.
+Foothill probes run radially from live road ends to the hillBump ellipse.
+They measure terrain only. See [graph methods](../GRAPH-SCHEMA.md) for assumptions,
+[B2 arithmetic](b2.json), [reach](extents.svg), [walks](pedestrian.svg) and [lanes](vehicle.svg).
 
 | Path | Length m | Peak grade % | Contacts |
 |---|---:|---:|---|
 | X01 | 362.908 | 0.000 | AVE -240, Cross 880 |
 | H02 | 597.306 | 0.000 | AVE -240, Cross 880 |
-| Foothill -600,560 | 20.000 | 337.360 | unmeasured |
-| Foothill -420,560 | 200.000 | 338.955 | unmeasured |
-| Foothill -700,720 | 178.885 | 240.166 | unmeasured |
+| Foothill hillRoad start | 76.041 | 0.000 | unmeasured |
+| Foothill SUBURB MAIN start | 560.278 | 0.000 | unmeasured |
+| Foothill SUBURB MAIN end | 846.119 | 266.868 | unmeasured |
+| Foothill MAPLE AVE start | 800.218 | 0.000 | unmeasured |
+| Foothill MAPLE AVE end | 717.291 | 54.729 | unmeasured |
+| Foothill HILLCREST LOOP start | 637.747 | 39.205 | unmeasured |
+| Foothill HILLCREST LOOP end | 846.852 | 265.141 | unmeasured |
+| Foothill VALLEY LOOP start | 769.934 | 86.849 | unmeasured |
+| Foothill VALLEY LOOP end | 815.710 | 156.396 | unmeasured |
+| Foothill AVE -600 end | 20.581 | 8.988 | unmeasured |
+| Foothill AVE -420 end | 75.235 | 14.708 | unmeasured |
 
 ## Roads
 

@@ -1,0 +1,13 @@
+{"DESKTOP_HIGH":[{"test":"grade","before":270000.0,"removed":24000.0,"after":246000.0},
+{"test":"roads","before":246000.0,"removed":0.0,"after":246000.0},
+{"test":"parcels","before":246000.0,"removed":0.0,"after":246000.0},
+{"test":"protectedAreas","before":246000.0,"removed":0.0,"after":246000.0},
+{"test":"houses","before":246000.0,"removed":0.0,"after":246000.0},
+{"test":"Site A","before":246000.0,"removed":0.0,"after":246000.0},
+{"test":"beach/sea","before":246000.0,"removed":0.0,"after":246000.0}],"TABLET_MED":[{"test":"grade","before":270000.0,"removed":24000.0,"after":246000.0},
+{"test":"roads","before":246000.0,"removed":0.0,"after":246000.0},
+{"test":"parcels","before":246000.0,"removed":0.0,"after":246000.0},
+{"test":"protectedAreas","before":246000.0,"removed":0.0,"after":246000.0},
+{"test":"houses","before":246000.0,"removed":0.0,"after":246000.0},
+{"test":"Site A","before":246000.0,"removed":0.0,"after":246000.0},
+{"test":"beach/sea","before":246000.0,"removed":0.0,"after":246000.0}]}
