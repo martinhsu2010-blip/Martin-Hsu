@@ -901,3 +901,5 @@ Art direction v0.1 accepted (D-290). Queue: road/ground + camera spec (Claude, a
 T-025 status: RELEASED off by default (`?city=1&kit=1`), D-291, CACHE vh-2026-12-14-02. Pending: Martin's phone check (`&fps=1`).
 
 T-026B atlas re-measure + graphs, T-028 visual benchmark pack, T-029 glass/storefront/material prototype, T-030 road/light/ground prototype: registered (D-295), prompts in `specs/CODEX-BATCH-2026-12-15.md`, LOW risk tooling only, not started.
+
+T-031 Light, grade and street lamps (`?light=1`): spec v1.0 drafted (`specs/T-031-spec-v1.0.md`), awaits G0 and Martin's approval.
