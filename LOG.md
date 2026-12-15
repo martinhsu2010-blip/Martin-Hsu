@@ -186,3 +186,4 @@
 2026-12-15: T-031 reviewed (CI 11/11, local C3/C4 PASS, own day/night captures) and merged (#401); awaiting Martin's phone check before release.
 2026-12-15: T-031 released (CACHE vh-2026-12-15-01, D-298) after Martin's phone night-drive videos; two known issues deferred to World 2.
 2026-12-15: T-032 S0 reviewed and merged (#404); Claude's own collider check; spec v1.0 written.
+2026-12-15: Antigravity G0 REVISE on T-032 v1.0 (main protection PASS 21:18 Taipei); spec v1.1 written folding B1-B10.

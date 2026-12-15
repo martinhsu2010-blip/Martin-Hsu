@@ -6,7 +6,7 @@ Date 2026-12-15. Designer: Claude. Replaces v0.1 (never merged). Inputs: WORLD-P
 1. Districts were single-use (all housing or all commerce). v0.2 adds **mixed land use** rules (s4).
 2. The city was flat. v0.2 gives the city **terrain**: an old-town hill, a city-park hill, a river valley and a gentle rise from the beach (s5).
 3. A **river through the city** with bridges (s6).
-4. The elevated road was only a ring. v0.2 has a **freeway network** with 10 interchanges that reach every district (s7).
+4. The elevated road was only a ring. v0.2 has a **freeway network** with 11 interchanges that reach every district (s7).
 5. **Mountain roads and the summit** are redesigned: spiral summit road, ridge road loop, gorge road, observatory, cable car (s8).
 6. Names copied from other games are removed: the mountain is **Mount Cresta**, the river is the **Palma River**.
 
