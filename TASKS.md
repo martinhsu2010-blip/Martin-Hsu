@@ -908,3 +908,4 @@ T-031 spec v1.2 (`specs/T-031-spec-v1.2.md`, G0 APPROVE WITH CONDITIONS folded, 
 T-031 status: AUTHORIZED (D-296); H0 hook PR by Claude first, then Codex S1-S5.
 
 T-032 World 2 (`?world=2`, D-297): contract draft `specs/T-032-world2-spec-v0.1.md`. Step S0 feasibility spike (Codex, report-only, `specs/T-032-S0-codex-prompt.md`, branch `codex/T-032-S0`, PR only `tools/world2_s0/`); then spec v1.0 -> Antigravity G0 -> Martin approval -> Claude H-W2 hooks -> lanes L1-L5. Layout `specs/WORLD-LAYOUT-v0.2.md` + preview `tools/world_preview/` (merged #398-#400).
+T-031 Claude-review ACCEPT (PR #401, head 020c8be): CI 11/11, local WE-03 C3/C4 PASS, index.html untouched, read-only use of static physics shapes for lamp placement; day 14:00 looks grey-blue (warmth proxy fell) -> Martin phone check before release (CACHE bump + PRECACHE js/light).
