@@ -57,13 +57,14 @@ Heights by use: CBD offices 60-210 m, CBD residential towers 40-130 m, mid-rise 
 | F4 South Spine (N-S) | Ring south (-245,240) -> high bridge over the river -> South Town -> F2 (-285,1060) | South Town, stadium, Heights |
 | East spur | Ring east (110,-200) -> Ocean Drive at grade | beach, pier, hotels |
 
-Interchanges (yellow discs in the preview): I1 Ring/F3 west; I2 F2/F3 (suburbs); I3 F2 north (old town); I4 F2 river (gorge road, Hill Park); I5 F2 mountain (summit road); I6 F2/F4 (South Town, Heights); I7 Ring/F4; I8 Ring/east spur (beach); I9 F3 west end (ridge road); I10 Ring north (old town). Every district has an exit within about 500 m. All new roads carry the T-026B lane/sidewalk graph schema and pass the clear-width and overlap checks.
+Interchanges (yellow discs in the preview): I1 Ring/F3 west; I2 F2/F3 (suburbs); I3 F2 north (old town); I4 F2 river (gorge road, Hill Park); I5 F2 mountain (summit road); I6 F2/F4 (South Town, Heights); I7 Ring/F4; I8 Ring/east spur (beach); I9 F3 west end (ridge road); I10 Ring north (old town); I11 F2 Vista Hills (Vista Drive). Every district has an exit within about 500 m. All new roads carry the T-026B lane/sidewalk graph schema and pass the clear-width and overlap checks.
 
 ## 8. Mountain (Mount Cresta, summit about 230 m)
 - **Summit Road**: from I5, a spiral of about 2.2 turns climbing round the mountain, average grade about 7 %, 2 lanes, guard rails, lookout pull-outs every about 600 m, one bridge over the gorge.
 - **Ridge Road**: scenic loop F3 west end -> west ridge -> summit road; and north from I9 along the west ridge -> quarry -> north-ridge overlook -> F2. Fast sweeping curves (time-trial route).
 - **Gorge Road**: I4 west along the river to the waterfall car park and gorge trail.
 - **Summit**: observatory dome (lit at night, skyline landmark from the city), radio mast with red beacon, viewing deck and car park facing the city and sea, cafe, **cable car** from Hill Park (4 towers, red cabins).
+- **Vista Hills (B2) roads**: entrance Vista Drive from a new F2 interchange **I11** (-625,965); three terraced contour lanes round the mountain at radius 600/520/450 m from the summit (about 10 m wide, gentle grade), joined by two switchback links; villas (with pools) on both sides facing the view; lookout park at the top lane; a link from the top lane up to the Summit Road. NPC/traffic graphs follow the T-026B schema like every other road.
 - Downhill dirt trail summit -> Vista Hills (future off-road / bike), campground on the south-west shoulder, forest everywhere above the suburbs.
 
 ## 9. Sample journeys (design tests)

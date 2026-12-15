@@ -153,7 +153,7 @@ freeway([[-640,-1180],[-700,-900],[-725,-600],[-732,-300],[-738,0],[-742,300],[-
 freeway([[-1420,-200],[-1250,-230],[-1050,-262],[-880,-292],[-735,-300],[-600,-300]]); // F3 cross-island
 freeway([[-245,240],[-250,420],[-255,600],[-262,820],[-285,1060]]); // F4 south spine
 freeway([[110,-200],[170,-200],[225,-190]], 22); // E spur to Ocean Drive / beach
-const IC = [[-600,-300,'I1'],[-735,-300,'I2'],[-700,-900,'I3'],[-742,300,'I4'],[-735,700,'I5'],[-285,1060,'I6'],[-245,240,'I7'],[110,-200,'I8'],[-1420,-200,'I9'],[-245,-600,'I10']];
+const IC = [[-600,-300,'I1'],[-735,-300,'I2'],[-700,-900,'I3'],[-742,300,'I4'],[-735,700,'I5'],[-285,1060,'I6'],[-245,240,'I7'],[110,-200,'I8'],[-1420,-200,'I9'],[-245,-600,'I10'],[-625,965,'I11']];
 { const m = new THREE.InstancedMesh(new THREE.CylinderGeometry(16, 16, 3, 16), mat(0xffc400), IC.length); IC.forEach((p, i) => { bm.position.set(p[0], height(p[0], p[1]) + 16, p[1]); bm.rotation.set(0, 0, 0); bm.scale.set(1, 1, 1); bm.updateMatrix(); m.setMatrixAt(i, bm.matrix); }); gN.add(m); }
 
 // ---- Mount Cresta: summit road (spiral, about 7 % grade), ridge road loop, gorge road, downhill trail ----
@@ -183,10 +183,21 @@ const wheel = new THREE.Mesh(new THREE.TorusGeometry(34, 1.6, 6, 28), mat(0xe74c
 const stand = new THREE.Mesh(new THREE.BoxGeometry(2, 40, 24), mat(0x777777)); stand.position.set(610, 20, 120); scene.add(stand);
 { const m = new THREE.InstancedMesh(new THREE.CylinderGeometry(2.5, 2.5, 1.4, 6), mat(0xffffff), 60); for (let i = 0; i < 60; i++) { bm.position.set(290 + rnd() * 80, 3.5, -300 + rnd() * 640); bm.updateMatrix(); m.setMatrixAt(i, bm.matrix); } scene.add(m); }
 for (let i = 0; i < 9; i++) { const h = 40 + rnd() * 60, x = 40 + i * 45, z = 960 + Math.sin(i) * 40; const t = new THREE.Mesh(new THREE.CylinderGeometry(14, 18, h, 12), mat(0xf5e3c8)); t.position.set(x, h / 2 + height(x, z), z); scene.add(t); }
-{ const v = []; for (let i = 0; i < 30; i++) { const x = -980 + rnd() * 520, z = 880 + rnd() * 280; if (height(x, z) < 60) v.push(box(x, z, 22, 18, 9)); } instBoxes(v, 0xf0e6d2); }
+// Vista Hills (B2): terraced contour lanes round the mountain, switchback links, entrance from F2 (I11), link up to the summit road
+{ const LANE = 0x6a6e75, v = [], pools = [], arcPts = (r, a0, a1) => { const o = []; for (let a = a0; a <= a1 + 1e-6; a += 0.02) o.push([MOUNT.x + Math.cos(a) * r, MOUNT.z + Math.sin(a) * r]); return o; };
+  const RS = [600, 520, 450], A0 = 0.75, A1 = 1.35, P = (r, a) => [MOUNT.x + Math.cos(a) * r, MOUNT.z + Math.sin(a) * r];
+  RS.forEach((r, k) => { const pts = arcPts(r, A0, A1); ribbon(pts, 10, LANE, { lift: 0.6, parent: gN });
+    pts.forEach((p, i) => { if (i % 2 || i < 2) return; const a = A0 + i * 0.02; for (const s of [-1, 1]) { if (rnd() < 0.2) continue; const rr = r + s * 24, x = MOUNT.x + Math.cos(a) * rr, z = MOUNT.z + Math.sin(a) * rr; if (height(x, z) > 95 || height(x, z) < 3) continue;
+      v.push(box(x, z, 20, 16, 8 + rnd() * 3, null, -a)); if (rnd() < 0.5) { const r2 = rr + s * 14; pools.push(box(MOUNT.x + Math.cos(a) * r2, MOUNT.z + Math.sin(a) * r2, 10, 5, 0.4, height(MOUNT.x + Math.cos(a) * r2, MOUNT.z + Math.sin(a) * r2) + 0.3, -a)); } } }); });
+  const link = (a, b, c) => ribbon(path([a, b, c], 10), 10, LANE, { lift: 0.6, parent: gN });
+  const m0 = (A0 + 0.0), m1 = A1; link(P(600, m0), P(575, m0 - 0.07), P(520, m0)); link(P(520, m1), P(490, m1 + 0.06), P(450, m1));
+  link([-625, 965], [-650, 1050], P(600, A0)); // Vista Drive entrance from I11
+  link(P(450, A0), P(420, A0 - 0.05), P(400, A0 + 0.05)); // up to the summit road
+  instBoxes(v, 0xf0e6d2); instBoxes(pools, 0x39c0e8);
+  const look = P(450, A0 + 0.1); instBoxes([box(look[0], look[1], 30, 20, 0.6, height(look[0], look[1]) + 0.3)], 0x58a84a); label('山景別墅觀景台', look[0], height(look[0], look[1]) + 40, look[1], 0.6); }
 { const tr = new THREE.InstancedMesh(new THREE.ConeGeometry(6, 18, 6), mat(0x2f6b33), 2600); let ti = 0, guard = 0;
   while (ti < 2600 && guard++ < 60000) { const x = -1580 + rnd() * 1150, z = -1400 + rnd() * 2800, h = height(x, z); const r = river(x, z);
-    if (h > 4 && h < 175 && inPoly(x, z, LAND) && cityMask(x, z) < 0.2 && r.d > r.W + 6 && !(x > -1380 && x < -780 && z > -980 && z < 160)) { bm.position.set(x, h + 8, z); bm.scale.set(1, 0.8 + rnd() * .8, 1); bm.updateMatrix(); tr.setMatrixAt(ti++, bm.matrix); } }
+    if (h > 4 && h < 175 && inPoly(x, z, LAND) && cityMask(x, z) < 0.2 && r.d > r.W + 6 && !((() => { const dd = Math.hypot(x - MOUNT.x, z - MOUNT.z), aa = Math.atan2(z - MOUNT.z, x - MOUNT.x); return dd > 425 && dd < 630 && aa > 0.7 && aa < 1.4 && rnd() > 0.15; })()) && !(x > -1380 && x < -780 && z > -980 && z < 160)) { bm.position.set(x, h + 8, z); bm.scale.set(1, 0.8 + rnd() * .8, 1); bm.updateMatrix(); tr.setMatrixAt(ti++, bm.matrix); } }
   tr.count = ti; scene.add(tr); }
 for (const [x, z, r] of [[900, -700, 90], [1100, 300, 140], [800, 1000, 70]]) { const m = new THREE.Mesh(new THREE.ConeGeometry(r, 34, 20), mat(0x7ba05a)); m.position.set(x, 15, z); scene.add(m); }
 
@@ -200,7 +211,7 @@ for (const [x, z, r] of [[900, -700, 90], [1100, 300, 140], [800, 1000, 70]]) { 
 IC.forEach(p => label(p[2], p[0], height(p[0], p[1]) + 45, p[1], 0.55));
 
 // ---- views / ui ----
-const V = { top: [[0, 3600, 2000], [0, 0, 0]], river: [[520, 150, 700], [-300, 0, 420]], city: [[-1000, 320, -1250], [-250, 20, -350]], mount: [[-450, 420, 1350], [-1120, 120, 720]], coast: [[900, 260, 700], [380, 0, 120]], south: [[-300, 300, 1900], [260, 20, 1100]] };
+const V = { top: [[0, 3600, 2000], [0, 0, 0]], river: [[520, 150, 700], [-300, 0, 420]], city: [[-1000, 320, -1250], [-250, 20, -350]], mount: [[-450, 420, 1350], [-1120, 120, 720]], coast: [[900, 260, 700], [380, 0, 120]], south: [[-300, 300, 1900], [260, 20, 1100]], vista: [[-480, 230, 1420], [-860, 60, 1080]] };
 function go(k) { controls.lookFrom(new THREE.Vector3(...V[k][0]), new THREE.Vector3(...V[k][1])); }
 document.querySelectorAll('[data-v]').forEach(b => b.onclick = () => go(b.dataset.v)); go('top');
 document.getElementById('lab').onchange = e => groups.lab.visible = e.target.checked;
