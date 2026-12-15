@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>T-030 · Road and light study</title>
+<link rel="icon" href="data:,">
+<style>
+body{margin:0;background:#101724;color:#e1edf7;font:14px system-ui}
+form{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:12px}
+strong{color:#ffc787;letter-spacing:.1em}
+select,button{background:#213046;color:inherit;border:1px solid #50647a;border-radius:5px;padding:6px}
+canvas{display:block;width:100%;height:auto;max-height:85vh;object-fit:contain}
+output{display:block;padding:12px;font-variant-numeric:tabular-nums}
+</style>
+<form>
+<strong>T-030</strong>
+<select name="mode" aria-label="Variant">
+<option value="base">A · Baseline</option>
+<option value="road">Road only</option>
+<option value="wet">Road + wet night</option>
+<option value="lamps">Lamps only</option>
+<option value="edge">Edge only</option>
+<option value="full" selected>B · Combined</option>
+<option value="dynamic">B + nearby lights</option>
+</select>
+<select name="pose" aria-label="Camera"><option>drive</option><option>detail</option><option>coast</option><option>ridge</option></select>
+<select name="time" aria-label="Time"><option>night</option><option>day</option></select>
+<select name="tone" aria-label="District"><option>warm</option><option>cool</option></select>
+<select name="tier" aria-label="Preset"><option>PHONE_LOW</option><option selected>PHONE_MED</option><option>TABLET_MED</option><option>DESKTOP_HIGH</option></select>
+</form>
+<canvas></canvas>
+<output>Preparing scene…</output>
+<script type="module" src="./main.js"></script>
+</html>
