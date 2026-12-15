@@ -2,7 +2,7 @@ import * as T from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { catalog } from './catalog.js';
 
-function oldLamps({ WORLD: w, scene }) {
+function oldLamps({ WORLD: w, scene, hideOld }) {
     const hidden = new Map();
     let complete = false;
     const original = o => w.oldLampMeshes.includes(o.userData.t023Remnant || o);
@@ -12,7 +12,7 @@ function oldLamps({ WORLD: w, scene }) {
         // inherit visibility from the source on the next city render.
         const source = o.userData.t023Remnant || o;
         if (source.material !== w.lightPoolMat && !original(o)) {
-            if (source.count !== w.lampPositions.length) return;
+            if (!complete || source.count !== w.lampPositions.length) return;
             const a = source.instanceMatrix.array;
             for (let i = 0; i < source.count; i++) {
                 const p = w.lampPositions[i], j = i*16+12;
@@ -27,6 +27,9 @@ function oldLamps({ WORLD: w, scene }) {
         complete = !!window.__phDone;
         scene.traverse(match);
     }
+    // A slow kit import can finish after PolyHaven. Let the city assign
+    // the source and remnant layers before we snapshot the completed swap.
+    if (window.__phDone) hideOld();
     scan();
     return {
         sync() { if (!complete && window.__phDone) scan(); },

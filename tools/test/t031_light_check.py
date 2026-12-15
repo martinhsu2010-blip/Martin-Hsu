@@ -22,8 +22,8 @@ scene.traverse(o=>{
 });
 const start = performance.now();
 cityApi.light = installLight(window.context031 = {''').replace(
-    'DETAIL_LAYER, cityDistrict, lite, parcels });',
-    'DETAIL_LAYER, cityDistrict, lite, parcels }); window.installTime = performance.now()-start;'
+    'DETAIL_LAYER, cityDistrict, lite, parcels, hideOld });',
+    'DETAIL_LAYER, cityDistrict, lite, parcels, hideOld }); window.installTime = performance.now()-start;'
 ).replace("console.warn('[T-031]", "window.lightError = error.stack; console.warn('[T-031]")
 
 PROBE_JS = r"""()=>{
@@ -44,6 +44,9 @@ function legacy(){
     return list;
 }
 function inspect(){
+    // Run the city hook first, exactly as the production render chain does.
+    // It may split newly arrived PolyHaven batches on desktop.
+    old.hook.call(scene,r,scene,camera);
     const objects=legacy(), points=[];
     for(const o of objects)if(!old.masks.has(o))old.masks.set(o,o.layers.mask);
     sync();

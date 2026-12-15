@@ -1157,7 +1157,7 @@ export async function installCity({
             try {
                 const { installLight } = await import('../light/index.js');
                 cityApi.light = installLight({ lightHooks, scene, renderer, camera, STATE, WORLD,
-                    ROAD_NET, PROFILE, DETAIL_LAYER, cityDistrict, lite, parcels });
+                    ROAD_NET, PROFILE, DETAIL_LAYER, cityDistrict, lite, parcels, hideOld });
             } catch (error) {
                 cityApi.light = { state: 'failed' };
                 console.warn('[T-031] lighting unavailable', error);
