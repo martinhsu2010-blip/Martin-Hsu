@@ -1,5 +1,5 @@
 from pathlib import Path
-import json, os
+import json, os, sys
 
 rows=[]
 def check(name,value,ok):
@@ -10,7 +10,7 @@ check('S0 legacy gates (11 + 2), cap 15',13,13<=15)
 check('Corridor lookup / collider m, limits 0.10 / 0.15',f"{acc['lookup']:.8f} / {acc['collider']:.8f}",acc['pass'])
 print('S0 hypothesis, over / coast / inland',acc['s0'])
 print('Terrain bytes',sum(f.stat().st_size for f in Path('js/world2').glob('*.js')))
-for profile in ['PHONE_LOW','PHONE_MED','TABLET_MED','DESKTOP_HIGH']:
+for profile in sys.argv[1:] or ['PHONE_LOW','PHONE_MED','TABLET_MED','DESKTOP_HIGH']:
     s,base=[json.loads(Path(f'/tmp/{profile}-{m}.json').read_text()) for m in ('s1','legacy')]
     b=s['bench']
     check(profile+' bake ms ≤1000 / median µs ≤0.5',f"{b['bake']:.3f} / {b['us']:.6f}",b['bake']<=1000 and b['us']<=.5)
@@ -32,7 +32,12 @@ for profile in ['PHONE_LOW','PHONE_MED','TABLET_MED','DESKTOP_HIGH']:
         for p in base[v]:
             print(profile,v,p)
             if v=='Trimesh':
-                check(profile+(' hill' if p['hill'] else ' city')+' median step ratio ≤1.25',p['median'],len(p['pairs'])>=5 and p['median']<=1.25)
+                label=profile+(' hill' if p['hill'] else ' city')+(' matched' if p['matched'] else ' original')
+                pairs=p['pairs']
+                valid=all(pair['base']['contacts']==pair['test']['contacts']==4 for pair in pairs)
+                if p['matched']:
+                    valid &= all(pair['base']['bodies']==pair['test']['bodies'] for pair in pairs)
+                check(label+' median step ratio ≤1.25',p['median'],valid and len(pairs)>=5 and p['median']<=1.25)
 report='\n'.join(['Trimesh. Device frame time, phone bake, FPS and offline unmeasured.',
     '','| Rule | Measured | Result |','|---|---|---|',*rows])
 print(report)

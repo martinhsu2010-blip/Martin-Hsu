@@ -64,7 +64,8 @@ def measure(browser,profile,s1):
     data['views']=ev('test.views()')
     if not s1:
         for v in variants:
-            data[v]=[ev('args=>test.paired(...args)',[v,h]) for h in (False,True)]
+            data[v]=[ev('args=>test.paired(...args)',[v,h,matched])
+                     for matched in (True,False) for h in (False,True)]
             print(profile,v,[a['median'] for a in data[v]],flush=True)
     page.context.close()
     return data

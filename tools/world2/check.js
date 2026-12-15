@@ -72,6 +72,9 @@ export function setup({C,profile,Broadphase,renderer,scene,camera,render,legacyH
     }
     s.prime(-735,31);
     cycle();
+    // Collect discarded warm-up worlds and their typed-array backing stores.
+    gc();
+    gc();
     const before=counts(w),samples=[];
     for(let i=0;i<10;i++) {cycle();samples.push(heap())}
     const after=counts(w);
@@ -119,16 +122,31 @@ export function setup({C,profile,Broadphase,renderer,scene,camera,render,legacyH
     return {hits,ms:now()-t};
   }
   // Alternate order within pairs. Reuse the game's actual static terrain shapes.
-  function paired(variant,hill) {
+  function paired(variant,hill,matched) {
     const {heightAt:h}=bakeTerrain();
     const x=hill?-620:110,z=hill?560:26;
     function run(next) {
       const w=world();
-      if(next) stream(C,w,h,profile,variant).prime(x,z);
-      else {
-        w.addBody(new C.Body({shape:ground.shapes[0],position:ground.position}));
+      const chunks=stream(C,w,h,profile,variant);
+      if(next || matched) chunks.prime(x,z);
+      const surfaces=[];
+      if(!next) {
+        const legacy=[ground];
         if(hill) for(const b of legacyWorld.bodies)
-          if(b.shapes[0] instanceof C.Trimesh) w.addBody(new C.Body({shape:b.shapes[0],position:b.position}));
+          if(b.shapes[0] instanceof C.Trimesh) legacy.push(b);
+        if(hill && legacy.length!==3) throw Error('Legacy hill/suburb mesh count');
+        // The control keeps the same surrounding colliders in both worlds.
+        // Replace only the nearest N chunks with the N original ground bodies.
+        if(matched) {
+          const distance=c=>(c.x+32-x)**2+(c.z+32-z)**2;
+          const nearest=[...chunks.active.values()].sort((a,b)=>distance(a)-distance(b));
+          for(let i=0;i<legacy.length;i++) w.removeBody(nearest[i].body);
+        }
+        for(const b of legacy) {
+          const body=new C.Body({shape:b.shapes[0],position:b.position});
+          w.addBody(body);
+          surfaces.push(body);
+        }
       }
       const y=next?h(x,z):legacyHeight(x,z);
       const v=car(w,x,y,z);
@@ -138,14 +156,16 @@ export function setup({C,profile,Broadphase,renderer,scene,camera,render,legacyH
       const t=now();
       for(let i=0;i<1200;i++) w.step(1/60);
       const ms=now()-t;
-      return {ms,bodies:w.bodies.length,contacts:v.wheelInfos.filter(a=>a.raycastResult.hasHit).length};
+      const contacts=v.wheelInfos.filter(({raycastResult:r})=>r.hasHit &&
+        (next || surfaces.includes(r.body))).length;
+      return {ms,bodies:w.bodies.length,contacts};
     }
     const pairs=[];
     for(let i=0;i<5;i++) {
       const [base,test]=i%2?[run(true),run(false)].reverse():[run(false),run(true)];
       pairs.push({base,test,ratio:test.ms/base.ms});
     }
-    return {hill,pairs,npcs,cars:1,median:median(pairs.map(p=>p.ratio))};
+    return {hill,matched,pairs,npcs,cars:1,median:median(pairs.map(p=>p.ratio))};
   }
   return {views,bench,route,leak,drive,rays,paired,variants};
 }
