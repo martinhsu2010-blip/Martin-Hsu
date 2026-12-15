@@ -65,3 +65,11 @@ Candidate places (all original designs and names; real places are only inspirati
 - **Mountain**: scenic loop road with switchbacks, lookouts with benches, a cable-car or radio-tower landmark at the summit, trails.
 - **City life**: a plaza or park in CBD, a market street in Old Town, a rooftop-view building, a harbour or boardwalk edge.
 Integration rules: every place connects to the road hierarchy and to the pedestrian graph (s8); landmarks are visible from the main routes; each district has one signature place; places supply spawn zones and activity hooks for future NPCs, missions and mini-games; water features need the terrain and collision cost measured in T-026 style atlas first; each place has a budget and a phone fallback.
+
+## 10. World edge must not be a square (Martin, 2026-12-15)
+Today the ground is one 3200 x 3200 m plane (`index.html` ~6105) with a 1600 x 2800 m water plane and a beach strip x 225..465, z -1100..1100, so the playable area reads as a rectangle with straight edges. T-027 must replace that with a **natural, irregular boundary** that also hides the real limit:
+- West/south/north: coastline bays and headlands plus mountain ridges and dense forest walls that rise above the horizon; the real play limit follows these features, not a straight line; vary the boundary shape with inlets, islands, a river mouth and cliffs.
+- East: open sea with a long irregular shoreline, offshore islands and a far horizon, shallow-to-deep colour fade; swimmable/boat zone limits follow depth, not a rectangle.
+- Beyond the edge: low-cost horizon ring (distant ridge silhouettes, haze layers, a sea-to-sky blend) so no ground-plane edge is ever visible, at any camera pitch.
+- Gameplay: invisible limit uses soft-turn-back rules (road ends in a closed checkpoint, cliff, water depth, dense trees) rather than a hard wall in open view; the shape is part of the paper layout and the atlas (T-026) must measure the present ground/water/beach extents and where a car can actually reach.
+- Budget: terrain edge uses the existing terrain/water planes reshaped (displacement or masked meshes) plus a few merged horizon meshes; no new full-screen passes.
