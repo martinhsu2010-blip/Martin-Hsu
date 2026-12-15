@@ -913,3 +913,4 @@ T-031 RELEASED (D-298, CACHE vh-2026-12-15-01). Deferred to World 2: facade wind
 T-032 S0 DONE (PR #404, D-299). Spec v1.0 written (`specs/T-032-world2-spec-v1.0.md`), awaits Antigravity G0 then Martin's approval; then Claude H-W2 hooks, Codex L1 S1.
 T-032 spec v1.1 written (D-300), awaits Antigravity re-check then Martin's approval; first code step L1 S1 (no index.html edits).
 T-032 spec v1.2 written (G0 APPROVE WITH CONDITIONS C1-C4 folded, no further G0 round); awaits Martin's approval; L1 S1 prompt ready (`specs/T-032-L1S1-codex-prompt.md`).
+T-032 spec v1.2 APPROVED (D-301). Authorized: L1 S1 (Codex). Next after S1 passes: H-W2 spec.
