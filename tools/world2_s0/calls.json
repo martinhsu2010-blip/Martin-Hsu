@@ -1,0 +1,421 @@
+{
+  "lines": 69,
+  "tokens": 81,
+  "direct": 51,
+  "rows": [
+    {
+      "line": 3121,
+      "phase": "declaration",
+      "tokens": 1,
+      "direct": 0
+    },
+    {
+      "line": 3271,
+      "phase": "build",
+      "tokens": 1,
+      "direct": 1
+    },
+    {
+      "line": 3412,
+      "phase": "build",
+      "tokens": 1,
+      "direct": 1
+    },
+    {
+      "line": 3413,
+      "phase": "build",
+      "tokens": 1,
+      "direct": 1
+    },
+    {
+      "line": 3639,
+      "phase": "build",
+      "tokens": 1,
+      "direct": 1
+    },
+    {
+      "line": 3709,
+      "phase": "build",
+      "tokens": 1,
+      "direct": 1
+    },
+    {
+      "line": 3728,
+      "phase": "build",
+      "tokens": 1,
+      "direct": 1
+    },
+    {
+      "line": 3730,
+      "phase": "build",
+      "tokens": 2,
+      "direct": 2
+    },
+    {
+      "line": 3759,
+      "phase": "build",
+      "tokens": 1,
+      "direct": 1
+    },
+    {
+      "line": 5204,
+      "phase": "build",
+      "tokens": 1,
+      "direct": 1
+    },
+    {
+      "line": 5208,
+      "phase": "build",
+      "tokens": 1,
+      "direct": 1
+    },
+    {
+      "line": 5610,
+      "phase": "build",
+      "tokens": 1,
+      "direct": 1
+    },
+    {
+      "line": 5738,
+      "phase": "build",
+      "tokens": 1,
+      "direct": 1
+    },
+    {
+      "line": 5838,
+      "phase": "build",
+      "tokens": 1,
+      "direct": 1
+    },
+    {
+      "line": 5839,
+      "phase": "build",
+      "tokens": 4,
+      "direct": 4
+    },
+    {
+      "line": 5856,
+      "phase": "build",
+      "tokens": 1,
+      "direct": 1
+    },
+    {
+      "line": 7534,
+      "phase": "footFrame",
+      "tokens": 1,
+      "direct": 1
+    },
+    {
+      "line": 8395,
+      "phase": "trafficPlacement",
+      "tokens": 1,
+      "direct": 1
+    },
+    {
+      "line": 8497,
+      "phase": "vehicleFrame",
+      "tokens": 1,
+      "direct": 1
+    },
+    {
+      "line": 9413,
+      "phase": "event",
+      "tokens": 1,
+      "direct": 1
+    },
+    {
+      "line": 9809,
+      "phase": "build",
+      "tokens": 1,
+      "direct": 1
+    },
+    {
+      "line": 9837,
+      "phase": "event",
+      "tokens": 1,
+      "direct": 1
+    },
+    {
+      "line": 10076,
+      "phase": "trafficPlacement",
+      "tokens": 1,
+      "direct": 1
+    },
+    {
+      "line": 10250,
+      "phase": "event",
+      "tokens": 1,
+      "direct": 1
+    },
+    {
+      "line": 10443,
+      "phase": "event",
+      "tokens": 1,
+      "direct": 1
+    },
+    {
+      "line": 11136,
+      "phase": "build",
+      "tokens": 1,
+      "direct": 1
+    },
+    {
+      "line": 11137,
+      "phase": "build",
+      "tokens": 1,
+      "direct": 1
+    },
+    {
+      "line": 11138,
+      "phase": "build",
+      "tokens": 1,
+      "direct": 1
+    },
+    {
+      "line": 11139,
+      "phase": "build",
+      "tokens": 1,
+      "direct": 1
+    },
+    {
+      "line": 11150,
+      "phase": "build",
+      "tokens": 2,
+      "direct": 2
+    },
+    {
+      "line": 11151,
+      "phase": "build",
+      "tokens": 2,
+      "direct": 2
+    },
+    {
+      "line": 11160,
+      "phase": "build",
+      "tokens": 2,
+      "direct": 2
+    },
+    {
+      "line": 11161,
+      "phase": "build",
+      "tokens": 2,
+      "direct": 2
+    },
+    {
+      "line": 11162,
+      "phase": "build",
+      "tokens": 2,
+      "direct": 2
+    },
+    {
+      "line": 11163,
+      "phase": "build",
+      "tokens": 2,
+      "direct": 2
+    },
+    {
+      "line": 11170,
+      "phase": "build",
+      "tokens": 1,
+      "direct": 1
+    },
+    {
+      "line": 11188,
+      "phase": "build",
+      "tokens": 1,
+      "direct": 1
+    },
+    {
+      "line": 12778,
+      "phase": "bindingOrForwarding",
+      "tokens": 1,
+      "direct": 0
+    },
+    {
+      "line": 13796,
+      "phase": "bindingOrForwarding",
+      "tokens": 1,
+      "direct": 0
+    },
+    {
+      "line": 13886,
+      "phase": "fixtureOrDestination",
+      "tokens": 1,
+      "direct": 1
+    },
+    {
+      "line": 13916,
+      "phase": "bindingOrForwarding",
+      "tokens": 1,
+      "direct": 0
+    },
+    {
+      "line": 14021,
+      "phase": "bindingOrForwarding",
+      "tokens": 1,
+      "direct": 0
+    },
+    {
+      "line": 14049,
+      "phase": "bindingOrForwarding",
+      "tokens": 1,
+      "direct": 0
+    },
+    {
+      "line": 14060,
+      "phase": "bindingOrForwarding",
+      "tokens": 1,
+      "direct": 0
+    },
+    {
+      "line": 14089,
+      "phase": "bindingOrForwarding",
+      "tokens": 1,
+      "direct": 0
+    },
+    {
+      "line": 14111,
+      "phase": "bindingOrForwarding",
+      "tokens": 1,
+      "direct": 0
+    },
+    {
+      "line": 14117,
+      "phase": "bindingOrForwarding",
+      "tokens": 1,
+      "direct": 0
+    },
+    {
+      "line": 14182,
+      "phase": "bindingOrForwarding",
+      "tokens": 1,
+      "direct": 0
+    },
+    {
+      "line": 14281,
+      "phase": "fixtureOrDestination",
+      "tokens": 1,
+      "direct": 1
+    },
+    {
+      "line": 14288,
+      "phase": "bindingOrForwarding",
+      "tokens": 1,
+      "direct": 0
+    },
+    {
+      "line": 14634,
+      "phase": "bindingOrForwarding",
+      "tokens": 1,
+      "direct": 0
+    },
+    {
+      "line": 14772,
+      "phase": "comment",
+      "tokens": 1,
+      "direct": 0
+    },
+    {
+      "line": 14773,
+      "phase": "bindingOrForwarding",
+      "tokens": 1,
+      "direct": 0
+    },
+    {
+      "line": 14775,
+      "phase": "fixtureOrDestination",
+      "tokens": 1,
+      "direct": 1
+    },
+    {
+      "line": 14785,
+      "phase": "bindingOrForwarding",
+      "tokens": 1,
+      "direct": 0
+    },
+    {
+      "line": 14804,
+      "phase": "bindingOrForwarding",
+      "tokens": 1,
+      "direct": 0
+    },
+    {
+      "line": 15138,
+      "phase": "bindingOrForwarding",
+      "tokens": 1,
+      "direct": 0
+    },
+    {
+      "line": 15347,
+      "phase": "bindingOrForwarding",
+      "tokens": 1,
+      "direct": 0
+    },
+    {
+      "line": 15348,
+      "phase": "bindingOrForwarding",
+      "tokens": 1,
+      "direct": 0
+    },
+    {
+      "line": 15397,
+      "phase": "bindingOrForwarding",
+      "tokens": 1,
+      "direct": 0
+    },
+    {
+      "line": 15405,
+      "phase": "fixtureOrDestination",
+      "tokens": 2,
+      "direct": 1
+    },
+    {
+      "line": 15411,
+      "phase": "bindingOrForwarding",
+      "tokens": 1,
+      "direct": 0
+    },
+    {
+      "line": 15412,
+      "phase": "fixtureOrDestination",
+      "tokens": 2,
+      "direct": 1
+    },
+    {
+      "line": 15456,
+      "phase": "bindingOrForwarding",
+      "tokens": 1,
+      "direct": 0
+    },
+    {
+      "line": 15532,
+      "phase": "bindingOrForwarding",
+      "tokens": 1,
+      "direct": 0
+    },
+    {
+      "line": 15558,
+      "phase": "bindingOrForwarding",
+      "tokens": 1,
+      "direct": 0
+    },
+    {
+      "line": 15577,
+      "phase": "bindingOrForwarding",
+      "tokens": 1,
+      "direct": 0
+    },
+    {
+      "line": 15648,
+      "phase": "bindingOrForwarding",
+      "tokens": 1,
+      "direct": 0
+    },
+    {
+      "line": 15687,
+      "phase": "bindingOrForwarding",
+      "tokens": 1,
+      "direct": 0
+    }
+  ]
+}
