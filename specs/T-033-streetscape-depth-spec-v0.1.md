@@ -22,7 +22,7 @@ Martin compared the game with Forza Horizon 6 and a GTA-style clip (2026-12-15):
 - Per-step acceptance: (a) the same 4 poses x 4 presets as the base, screenshots next to Martin's reference frames; (b) draw calls, triangles, heap <= budget in the lane spec; (c) 30 fps floor on Martin's phone (his review); (d) Martin's yes/no on "does it feel grounded" per step. Steps ship separately so any one can be reverted.
 - Order: S1 -> S2 -> S3 -> S4 -> S5. Each is a separate small PR (Codex or Gemini; Gemini suits S3/S5 content data), HIGH if it touches `index.html`, otherwise LOW with the usual CI.
 
-## 4. Open questions for Martin (answer with the G0 approval)
-1. Keep the warm hazy "Miami" colour grade, or move toward the clearer Forza look (cool distance, high contrast)?
-2. Camera: closer and lower (GTA) or higher and further (Forza)?
-3. Is a 30 fps floor on phone acceptable while adding S1-S4 (they are static/instanced, so expected cost is small)?
+## 4. Decisions (Martin delegated these to Claude, 2026-12-15)
+1. Colour: keep the warm sunset key light, but make **distance cooler and lighter** (aerial perspective) and raise near contrast: a hybrid, not a full Forza grade.
+2. Camera: keep the current distances; S5 A/B tests 3 variants (current, 10 % lower pitch, +6 deg FOV kick at speed) and Martin picks by screenshot.
+3. Phone floor stays 30 fps; S1-S4 are static or instanced, and any step that costs more than 1 ms CPU or +10 % draw calls on PHONE_LOW is cut or made desktop/tablet-only.
