@@ -21,7 +21,9 @@ jobs:
       - uses: actions/setup-node@v4
         with: {node-version: 24}
       - run: python3 -m pip install playwright==1.55.0
-      - run: node tools/world2/accuracy.mjs | tee /tmp/accuracy.json
+      - run: |
+          node tools/world2/accuracy.mjs > /tmp/accuracy.json
+          cat /tmp/accuracy.json
       - run: python3 tools/world2/run.py ${{ matrix.profile }}
       - run: python3 tools/world2/report.py ${{ matrix.profile }}
       - uses: actions/upload-artifact@v4

@@ -5,6 +5,24 @@ for(let j=0;j<16;j++) for(let i=0;i<16;i++) {
   indices.push(a,a+17,a+18,a,a+18,a+1);
 }
 
+// Cannon stores plane normals in Float32 and uses strict barycentric tests.
+// Extend each face in its own plane by a few micrometres across shared edges
+// so rounding cannot put a wheel ray outside both faces on a diagonal.
+const faceIndices=Int16Array.from(indices,(_,i)=>i);
+function overlap(points) {
+  const vertices=new Float32Array(indices.length*3);
+  for(let k=0;k<indices.length;k+=3) {
+    for(let d=0;d<3;d++) {
+      const a=points[3*indices[k]+d], b=points[3*indices[k+1]+d], c=points[3*indices[k+2]+d];
+      const center=(a+b+c)/3;
+      vertices[3*k+d]=a+(a-center)/65536;
+      vertices[3*k+d+3]=b+(b-center)/65536;
+      vertices[3*k+d+6]=c+(c-center)/65536;
+    }
+  }
+  return vertices;
+}
+
 // Static, unscaled, axis-aligned grid. Query only intersected cell ranges
 // instead of constructing an octree for 512 regularly spaced triangles.
 function query(x0,z0,x1,z1,out) {
@@ -38,7 +56,7 @@ function gridMesh(C,points) {
     });
   }
   const Mesh=classes.get(C);
-  return new Mesh(points,indices);
+  return new Mesh(overlap(points),faceIndices);
 }
 
 export function chunk(C,heightAt,x,z,variant,material) {
