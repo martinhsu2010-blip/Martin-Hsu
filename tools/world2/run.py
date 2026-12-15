@@ -8,14 +8,18 @@ variants=['Trimesh','Heightfield']
 html=Path('index.html').read_text()
 def inject(profile,s1):
     source=html.splitlines()
+    def line(suffix):
+        index, = (i for i, text in enumerate(source) if text.endswith(suffix))
+        return index
     device,level=profile.split('_')
-    source[1636]=f"const PROFILE='{device}';"
-    source[1638]=f"let initialQuality='{level}';"
+    source[line("const PROFILE = (DEVICE === 'DESKTOP' && isIntegratedGPU) ? 'IGPU' : DEVICE;")]=f"const PROFILE='{device}';"
+    source[line('let initialQuality = QUALITY_CONFIG.devices[PROFILE].defaultLevel;')]=f"let initialQuality='{level}';"
     if s1:
-        source[2030]=''
-        source[7597]=''
-        source[12430:12444]=['']*14
-    source[12444]="""
+        source[line('physicsWorld.addBody(groundBody);')]=''
+        source[line('spawnNPCPedestrians();')]=''
+        first,last=line('buildRealisticWorld();'),line('spawnVehicles();')
+        source[first:last+1]=['']*(last-first+1)
+    source[line('initTreeColliders();')]="""
         import {setup} from './tools/world2/check.js';
         window.test=setup({C:CANNON,profile:PROFILE+'_'+initialQuality,Broadphase:CitySweepBroadphase,
           scene,camera,renderer,render:()=>STATE.usePostFX && composer?composer.render():renderer.render(scene,camera),

@@ -1,3 +1,4 @@
+import { fwdHw2 } from './hw2_lock.mjs';
 // T-020A2ab lock maintenance (D-199): maps the PRE-section BASE index.html text forward by the exact accepted T-020A2a/b runtime hunks, so the WE-03 outside-section locks stay byte-exact for everything else. Applied only when the repo index.html contains the accepted change; any other player-branch edit still fails the locks.
 import fs from 'node:fs';
 export const A2AB_HUNKS = [
@@ -29,5 +30,5 @@ export function fwdA2ab(s) {
     if (!cur.includes('const monsterRamp = ')) return s;
     for (const [o, n] of A2AB_HUNKS) { if (s.split(o).length - 1 !== 1) throw new Error('A2AB lock: pre-section BASE lacks the expected unchanged hunk'); s = s.replace(o, () => n); }
     if (cur.includes(C1_MARKER)) { if (s.split(C1_HUNK[0]).length - 1 !== 1) throw new Error('C1 lock: pre-section BASE lacks the expected unchanged line'); s = s.replace(C1_HUNK[0], () => C1_HUNK[1]); }
-    return s;
+    return fwdHw2(s);
 }
