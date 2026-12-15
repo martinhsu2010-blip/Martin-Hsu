@@ -2,7 +2,8 @@
 const noon = { exposure: .36, sunIntensity: 3.1, fogColor: 0x91b5cb };
 const sunset = { exposure: .77 };
 const dusk = { exposure: .88 };
-const night = {};
+const night = { exposure: 1.14, hemiSky: 0x819ad4, hemiGround: 0x435176,
+    fogColor: 0x263858, sunIntensity: 1.12, nightWindows: 1 };
 const storm = { exposure: .83 };
 const weather = [sunset, noon, dusk, night, storm];
 const cycle = [night, night, dusk, dusk, sunset, noon, noon, sunset, dusk, night, night];
@@ -12,6 +13,7 @@ export function installLight({ lightHooks: h, STATE, scene, camera, WORLD, rende
     const saved = [];
     const api = { state: 'loading', dispose };
     const roads = WORLD.roadMaterials.map(m => [m, m.emissive.clone(), m.emissiveIntensity]);
+    const ambient = h.hemiLight.intensity, density = scene.fog.density;
     let fx;
 
     function set(params, changes) {
@@ -35,7 +37,10 @@ export function installLight({ lightHooks: h, STATE, scene, camera, WORLD, rende
         // Cool diffuse fill for asphalt under compressed daylight. Fade it out
         // using the interpolated exposure, including direct sky applications.
         const fill = Math.max(0, (.8 - renderer.toneMappingExposure) / .44);
-        for (let i = 0; i < roads.length; i++) roads[i][0].emissiveIntensity = .46 * fill;
+        const moon = Math.max(0, (STATE.night - .85) / .15);
+        h.hemiLight.intensity = ambient + .95 * moon;
+        scene.fog.density = density * (1 + .32 * moon);
+        for (let i = 0; i < roads.length; i++) roads[i][0].emissiveIntensity = .46 * fill + .032 * moon;
         if (fx && (!STATE.usePostFX || fx.grade !== h.gradePass)) restoreFX();
         if (!STATE.usePostFX) return;
         if (fx) {
@@ -68,6 +73,8 @@ export function installLight({ lightHooks: h, STATE, scene, camera, WORLD, rende
         if (api.state === 'disposed') return;
         if (scene.onBeforeRender === beforeRender) scene.onBeforeRender = previous;
         restoreFX();
+        h.hemiLight.intensity = ambient;
+        scene.fog.density = density;
         for (const [m, color, intensity] of roads) {
             m.emissive.copy(color);
             m.emissiveIntensity = intensity;
