@@ -897,3 +897,5 @@ T-025 spec v1.2 (`specs/T-025-spec-v1.2.md`, Antigravity G0 APPROVE WITH CONDITI
 T-025 status: AUTHORIZED (D-289), Codex S0b-S4 not started.
 
 Art direction v0.1 accepted (D-290). Queue: road/ground + camera spec (Claude, after weekly limit resets), visual benchmark pack (Codex, no spec needed beyond its prompt), then light/grade, wet/night, vehicles, props.
+
+T-025 status: RELEASED off by default (`?city=1&kit=1`), D-291, CACHE vh-2026-12-14-02. Pending: Martin's phone check (`&fps=1`).

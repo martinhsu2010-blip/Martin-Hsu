@@ -181,3 +181,4 @@
 2026-12-14: T-023 reviewed (local t023 check, we03 c3/c4 PASS) and merged (#369, c26db00); released off by default, CACHE vh-2026-12-14-01 (D-284).
 2026-12-14: Martin phone-tested `?city=1` (smooth enough; buildings too rough). T-024 City v3 spec v1.0-v1.2 (Antigravity G0 REVISE, then APPROVE WITH CONDITIONS); approved and registered (D-285), implementer Codex.
 2026-12-14: cloud handoff written (`specs/CLOUD-HANDOFF-2026-12-14.md`); PR #369 review and release move to a cloud session.
+2026-12-14: T-025 Blender kit S0-S4 done by Codex (PR #381), Claude-review ACCEPT, merged bd5536f, released CACHE vh-2026-12-14-02 (D-291). Also this session: world plan, T-026 atlas (#378), art direction v0.1 (D-290), T-024 closed (D-288).
