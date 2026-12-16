@@ -174,3 +174,6 @@ Released: T-025 kit (`?city=1&kit=1`, off by default, CACHE vh-2026-12-14-02). S
 
 ## 2026-12-15 update
 World layout v0.2 (`specs/WORLD-LAYOUT-v0.2.md`, preview `tools/world_preview/`, GitHub Pages). World 2 = `?world=2` module, flag first then promote (D-297); contract `specs/T-032-world2-spec-v0.1.md`; next Codex T-032 S0 spike (`specs/T-032-S0-codex-prompt.md`). T-031 with Codex (spec s7 now C1-C6).
+
+## 2026-12-16 update
+Mount Cresta S2a-1 released (vh-2026-12-16-02, D-315/D-316): summit (-1365,985) 256 m, baked deltas `js/world2/cresta-data.js` (Catmull-Rom in `terrain.js`), `base.js` holds the S1 formula plus Palma amendment, gates in `tools/world2/mountain_check.mjs` (CI), prototype `tools/world2/cresta_proto.mjs` + `tools/world2/cresta/`. Next: phone test, S2b clipmap, WORLD-LAYOUT s8 update (west-ridge road dropped).
