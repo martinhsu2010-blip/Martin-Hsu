@@ -933,3 +933,4 @@ T-032 L1 S2a-0g reviewed (stations consistent, road gates pass; reach and smooth
 T-032 L1 S2a-1: Claude prototype passes all gates (spec s9.2, summit at (-1365,985)); Codex port prompt `specs/T-032-L1S2a1-codex-prompt.md` ready, awaiting Martin (D-315).
 T-032 L1 S2a-1 merged (#438) and released (vh-2026-12-16-02, D-316). Next: Martin phone test of Mount Cresta, then S2b clipmap.
 T-032 L1 S2a-1 DONE: Martin's phone test of Mount Cresta passed (FPS normal, no fall-through; D-317). Next: S2b clipmap visual terrain (Codex prompt by Claude).
+T-032 L1 S2b clipmap visual terrain: Codex prompt `specs/T-032-L1S2b-codex-prompt.md` written; start awaits Martin.

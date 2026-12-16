@@ -205,3 +205,4 @@
 2026-12-16: Mount Cresta prototype finished by Claude (all gates pass); spec s9.2 and S2a-1 Codex prompt written (D-315).
 2026-12-16: S2a-1 (#438) reviewed, fix verified, merged; released vh-2026-12-16-02 (D-316).
 2026-12-16: Martin phone-tested Mount Cresta (vh-2026-12-16-02): FPS normal, no fall-through (D-317).
+2026-12-16: S2b Codex prompt written (clipmap rings, material, sun/camera callback, minimap coast).
