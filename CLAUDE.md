@@ -12,6 +12,7 @@ The handoff at the start of a conversation states the role. A **design** convers
 4. **Batch docs.** One docs PR per event (TASKS + LOG + DECISIONS + HANDOFF together), edited with a small script or targeted replace instead of re-reading whole docs already in context; commit, push, open the PR, check CI and merge in as few commands as practical.
 5. **Short replies to Martin.** Traditional Chinese, conclusion first, what he must do next, no recap of steps. Longer detail goes in the PR/doc, not the chat.
    Every time Martin is handed a task (prompts for Codex, Gemini or Antigravity, a phone test, an approval), say in one line **what the task is for** and **roughly how long it takes** (his wait, and Claude's review time). He asked for this on 2026-12-15.
+   Every phone or browser test he is handed includes the **complete URL** with all query parameters (e.g. `https://martinhsu2010-blip.github.io/Martin-Hsu/?world=2&fps=1`). He asked for this on 2026-12-16.
 6. **No fixed budgets.** If a review needs a deep dive (it found the T-004E z-fighting and the T-004C collider offsets that way), do it. Efficiency never overrides a required audit, test or acceptance check.
 
 ## Known environment facts (saves re-discovery)
