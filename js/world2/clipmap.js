@@ -74,7 +74,7 @@ export function clipmap(T, scene, {grid, heightAt}) {
         const h = heightAt(x,z);
         if (h <= 0) return 'water';
         if (normalAt(x,z).y < .9025) return 'rock';
-        if (h < 3) return 'sand';
+        if (h < 2.5) return 'sand';
         return h > 105 ? 'forest' : h > 30 ? 'dryGrass' : 'grass';
     }
 
@@ -88,7 +88,7 @@ export function clipmap(T, scene, {grid, heightAt}) {
                 a[p+3] = n.x; a[p+4] = n.y; a[p+5] = n.z;
                 // Linear RGB. Steep slopes override the elevation bands at cliffs.
                 const rock = unit((1-n.y-.035)*8);
-                const sand = unit((4-h)*.5)*(1-rock);
+                const sand = unit((2.5-h)/1.5)*(1-rock);
                 const forest = unit((h-65)/80)*(1-rock-sand);
                 const dry = unit((h-10)/40)*(1-rock-sand-forest);
                 const grass = 1-rock-sand-forest-dry;

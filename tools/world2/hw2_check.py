@@ -219,7 +219,7 @@ def measure(browser, url, profile):
             for path in ('index.html','js/world2/index.js'):
                 source=subprocess.check_output(['git','show','5d7db1d925e7a43bd756a5357ec1ab0710d64719:'+path])
                 mime='text/html' if path.endswith('html') else 'text/javascript'
-                page.route('**/'+path+'*',lambda route,*,body=source,kind=mime: route.fulfill(body=body,content_type=kind))
+                page.route('**/'+path+'*',lambda route, request=None, *, body=source, kind=mime: route.fulfill(body=body,content_type=kind))
         page.goto(url+query, wait_until='domcontentloaded')
         page.wait_for_function('window.firstFrame?.done')
         # Compare the same loaded player model on both sides. Otherwise one
