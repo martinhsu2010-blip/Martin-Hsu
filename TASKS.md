@@ -917,3 +917,4 @@ T-032 spec v1.2 APPROVED (D-301). Authorized: L1 S1 (Codex). Next after S1 passe
 T-032 L1 S1 DONE (PR #409, D-302). Next: H-W2 spec (Claude, in progress) -> Antigravity G0 -> Martin approval of spec and lock-maintenance mechanism -> Codex H-W2.
 T-032 H-W2 spec v1.0 APPROVED (D-303). Authorized: Codex H-W2 (`specs/T-032-HW2-codex-prompt.md`). Next after merge+release: L1 S2.
 T-032 H-W2 DONE (PR #414, D-304), released. Next: Martin's phone review of ?world=2; then L1 S2 spec.
+T-033 v1.0 master plan APPROVED (D-306). T-032 L1 S2 spec v0.1 written; G0 next.
