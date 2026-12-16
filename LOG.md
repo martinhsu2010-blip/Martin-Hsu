@@ -197,3 +197,4 @@
 2026-12-16: S2a-0 mountain prototypes all fail gates; flank-first S2a-0b authorized (D-308).
 2026-12-16: implementer split plan for World 2 / T-033 recorded in TASKS (Codex about 16 h, Gemini about 30 h, Claude Code about 8.5 h).
 2026-12-16: S2a-0b failed gates, stepped-block look; Martin approved 12 % mountain grade; spec v1.0 s9 amendment and S2a-0c prompt written (D-309).
+2026-12-16: S2a-0c (#426) failed gates; diagnosis checked on its polyline (deck 30-60 m below cone, uneven radial progress); S2a-0d prompt written (D-310).
