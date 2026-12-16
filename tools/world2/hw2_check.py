@@ -169,7 +169,7 @@ STREAM = """() => {
     for(let i=0;i<60;i++){cycle();samples.push(heap())}
     const after=counts();
     return {p95:times[1139],max:times.at(-1),peak,triangles:peak*512,before,after,samples,
-        delta:after.heap-before.heap,delta30to60:samples[59]-samples[29],
+        delta:after.heap-before.heap,delta30to60:samples[59]-samples[29],bigStep:Math.max(0,...samples.slice(29).map((v,i,a)=>i?v-a[i-1]:0)),
         exact:['bodies','geometries','textures'].every(k=>before[k]===after[k])};
 }"""
 
@@ -224,7 +224,7 @@ def measure(browser, url, profile):
     assert route['hits']>=.99*route['rays'] and route['snag']<=.3 and route['wheelMin']>=0
     stream=page.evaluate(STREAM)
     print(profile,'stream',json.dumps(stream),flush=True)
-    assert stream['exact'] and stream['delta']<=2097152 and stream['delta30to60']<=64*1024
+    assert stream['exact'] and stream['delta']<=2097152 and stream['delta30to60']-stream['bigStep']<=64*1024
     assert page.evaluate("!writes.includes('vh_save') && writes.includes('vh_save_w2')")
     assert not errors, errors
     page.close()

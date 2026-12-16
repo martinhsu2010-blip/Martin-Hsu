@@ -191,3 +191,4 @@
 2026-12-15: Martin approved T-032 spec v1.2 (D-301); L1 S1 prompt handed to Codex.
 2026-12-15: T-032 L1 S1 reviewed with independent ray/chunk checks and merged (#409); H-W2 implementer set to Codex; H-W2 spec started.
 2026-12-15: Antigravity G0 on H-W2 spec: v0.1 REVISE (B1-B6), v0.2 APPROVE WITH CONDITIONS; spec v1.0 folds C1-C2; Martin approved spec and lock mechanism (D-303); Codex prompt ready.
+2026-12-15: H-W2 accepted (C4 criterion amended, two lock exceptions), merged #414, workflow t032-hw2.yml wired, CACHE vh-2026-12-16-01.
