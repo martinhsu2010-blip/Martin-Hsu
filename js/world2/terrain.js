@@ -10,13 +10,25 @@ const delta=new Int16Array(nx*nz);
     delta[i]=bytes.charCodeAt(2*i)|(bytes.charCodeAt(2*i+1)<<8);
 }
 
+// Catmull-Rom preserves node values and keeps slopes continuous across grid lines.
+function cr(p0,p1,p2,p3,t) {
+  return p1+.5*t*(p2-p0+t*(2*p0-5*p1+4*p2-p3+t*(3*(p1-p2)+p3-p0)));
+}
+function node(i,j) {
+  return delta[Math.min(nz-1,Math.max(0,j))*nx+Math.min(nx-1,Math.max(0,i))];
+}
+function row(i,j,u) {
+  return cr(node(i-1,j),node(i,j),node(i+1,j),node(i+2,j),u);
+}
+
 export function heightFn(x,z) {
   const base=baseHeightFn(x,z);
   const a=(x-x0)/4,b=(z-z0)/4;
   if(a<0||b<0||a>nx-1||b>nz-1) return base;
-  const i=Math.min(nx-2,a|0),j=Math.min(nz-2,b|0),k=j*nx+i;
+  const i=Math.min(nx-2,a|0),j=Math.min(nz-2,b|0);
   const u=a-i,v=b-j;
-  return base+((1-v)*((1-u)*delta[k]+u*delta[k+1])+v*((1-u)*delta[k+nx]+u*delta[k+nx+1]))/100;
+  const cm=cr(row(i,j-1,u),row(i,j,u),row(i,j+1,u),row(i,j+2,u),v);
+  return Math.min(256,base+cm/100);
 }
 
 export function bakeTerrain({roads=[],junctions=[]}={}) {

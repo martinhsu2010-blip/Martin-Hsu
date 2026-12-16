@@ -36,8 +36,11 @@ function audit(step) {
 }
 const s0=[audit(4),audit(8)];
 if(samples.length!==594215 || s0[0].over!==739 || s0[1].over!==2300) throw Error('S0 fixture drift');
-// Preserve the S0 audit, then replace only the obsolete spiral (preview line 209).
-({samples,land,ribbon,cells,lines}=rasterize(source.replace('lines(207,212)','lines(207,208),lines(210,212)')));
+// D-315 replaces the spiral and drops the west ridge road and Vista Drive west link.
+// Keep the original S0 audit above intact.
+({samples,land,ribbon,cells,lines}=rasterize(source
+  .replace('lines(207,212)','lines(207,208),lines(211,212)')
+  .replace('lines(234,245)','lines(234,242),lines(244,245)')));
 cells.clear();
 runInNewContext(lines(68,69)+'\n'+lines(195,197)+'\nribbon(path(RING,25),28)',{ribbon,Math});
 const ring=cells.size;
