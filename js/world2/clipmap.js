@@ -74,7 +74,7 @@ export function clipmap(T, scene, {grid, heightAt}) {
         const h = heightAt(x,z);
         if (h <= 0) return 'water';
         if (normalAt(x,z).y < .9025) return 'rock';
-        if (h < 2.5) return 'sand';
+        if (h < 1.75) return 'sand'; // sand weight >= 0.5, matches the vertex colour
         return h > 105 ? 'forest' : h > 30 ? 'dryGrass' : 'grass';
     }
 
