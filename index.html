@@ -15769,6 +15769,7 @@
         if (globalThis.__VH_W2_ACTIVE) {
             import('./js/world2/index.js').then(({ installWorld2 }) => {
                 const world = installWorld2({ THREE, CANNON, scene, physicsWorld, material: MAT_GROUND,
+                    camera, sunVector, sunLight, DETAIL_LAYER, showBanner, getQuality: currentPreset,
                     profile: PROFILE + '_' + STATE.quality, player: PLAYER.body, state: STATE });
                 return world.ready.then(() => {
                     W2 = world;
