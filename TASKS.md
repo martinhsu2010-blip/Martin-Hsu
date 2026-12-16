@@ -926,3 +926,4 @@ Implementer split plan for T-032 World 2 and T-033 (Martin approved 2026-12-16, 
 - Claude Code implementer (about 8.5 h, may slip to later or move to Gemini if Martin's weekly quota is tight): L3-R renderer extension, T-033 S4 colour/fog, S5a camera, S5b facade materials.
 T-032 L1 S2a-0b reviewed (fail); Martin chose 12 % grade (D-309); S2a-0c horseshoe report authorized (Codex).
 T-032 L1 S2a-0c reviewed (fail, brief error); S2a-0d (surface-following deck, feasibility first) authorized (D-310, Codex).
+T-032 L1 S2a-0d reviewed (feasibility ok, gates fail at entry and elsewhere); S2a-0e (entry rule, failure map) authorized (D-311, Codex).
