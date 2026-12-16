@@ -53,7 +53,7 @@ export function installWorld2({ THREE, CANNON, scene, physicsWorld, material, pr
     const sw = navigator.serviceWorker;
     if (sw && !sw.controller) {
         sw.addEventListener('controllerchange', () => {
-            for (const file of ['index.js', 'terrain.js', 'chunks.js']) {
+            for (const file of ['index.js', 'terrain.js', 'base.js', 'cresta-data.js', 'chunks.js']) {
                 fetch(new URL(file, import.meta.url)).catch(() => {});
             }
         }, { once: true });

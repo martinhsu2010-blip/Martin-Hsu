@@ -12,7 +12,7 @@ from playwright.sync_api import sync_playwright
 
 PROFILES = ['PHONE_LOW', 'PHONE_MED', 'TABLET_MED', 'DESKTOP_HIGH']
 POINTS = [[404,470],[360,-320],[110,26],[0,0],[-310,-175],[-470,-780],
-          [-620,560],[-440,520],[-980,690],[-1240,860]]
+          [-620,560],[-440,520],[-980,690],[-1240,860],[-1365,985]]
 SAVE = '{"owned":["SUPER"],"jumps":{"DT":1},"deliveries":8,"collectedCrates":[4],"rewardCooldowns":{},"cash":5213,"upgrade":3,"language":"zh-TW"}'
 INIT = """
 ({profile, save}) => {
@@ -58,8 +58,19 @@ VIEW = """() => {
         views.push({calls:info.render.calls,triangles:info.render.triangles,...info.memory,
             heap:performance.memory.usedJSHeapSize});
     }
+    let summitEast;
+    if(w) {
+        const x=-1365,z=985,y=h(x,z);
+        w.prime(x,z);
+        camera.position.set(x,y+5,z);
+        camera.lookAt(x+30,y+1,z);
+        if(![...camera.position,...camera.quaternion].every(Number.isFinite)) throw Error('summit east');
+        info.reset();
+        renderer.render(scene,camera);
+        summitEast={calls:info.render.calls,y};
+    }
     info.autoReset=true;
-    return {views,profile:STATE.profile,quality:STATE.quality,npcs:WORLD.pedestrians.length,firstFrame,
+    return {views,summitEast,profile:STATE.profile,quality:STATE.quality,npcs:WORLD.pedestrians.length,firstFrame,
         bake:w?.bakeMs,chunks:w?.chunks,bodies:pw.bodies.length,errors:writes.filter(k=>k==='vh_save').length};
 }"""
 ROUTE = """points => {
@@ -82,11 +93,12 @@ ROUTE = """points => {
     const clearance=body=>body.position.y-h(body.position.x,body.position.z);
     let falls=0, foot=0, drive=0, snag=0, rays=0, hits=0;
     function monitor(body) {
+        check(Number.isFinite(clearance(body)),'non-finite clearance');
         if(clearance(body)<-.2) falls++;
     }
     const teleports=[];
     for(const [x,z] of points) {
-        tp(x,z); step();
+        tp(x,z); step(); monitor(p.body);
         teleports.push(clearance(p.body));
         check(Math.abs(clearance(p.body)-1.22)<.05,'teleport '+x);
     }
@@ -257,7 +269,7 @@ def offline(browser,url):
     page.wait_for_function('window.__VH?.world2?.chunks>0')
     page.evaluate('navigator.serviceWorker.ready.then(()=>true)')
     page.wait_for_function('!!navigator.serviceWorker.controller')
-    page.wait_for_function('''async () => (await Promise.all(['index','terrain','chunks'].map(
+    page.wait_for_function('''async () => (await Promise.all(['index','terrain','base','cresta-data','chunks'].map(
         f=>caches.match('./js/world2/'+f+'.js')))).every(Boolean)''')
     ctx.set_offline(True)
     page.reload(wait_until='domcontentloaded')
