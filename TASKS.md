@@ -920,3 +920,7 @@ T-032 H-W2 DONE (PR #414, D-304), released. Next: Martin's phone review of ?worl
 T-033 v1.0 master plan APPROVED (D-306). T-032 L1 S2 spec v0.1 written; G0 next.
 T-032 L1 S2 spec v1.0 APPROVED (D-307). Authorized: S2a-0 prototype report (Codex). Next: G0 + Martin shape choice, then S2a-1.
 T-032 L1 S2a-0 reviewed (no pass, PR #421 open); S2a-0b authorized (D-308). Next: report, G0 if needed, Martin shape choice, S2a-1.
+Implementer split plan for T-032 World 2 and T-033 (Martin approved 2026-12-16, to cut Codex load; each item still needs its own approved spec, G0 and Martin's go before start; one game code PR at a time; Gemini HIGH items need COLLAB 4.3 gates and Claude's independent measurements; an implementer never reviews its own spec/PR):
+- Codex (about 16 h): S2a-0b mountain report (in progress), S2a-1 terrain formula, S2b clipmap visual terrain, L2 road network, L5 traffic and pedestrians.
+- Gemini (about 30 h): S2c sea/river/waterfall, S2d boundary, L3a-L3f six area data modules, L4 lights, L6 water gameplay, T-033 S1 grounding, S2 road surface, S3 street furniture.
+- Claude Code implementer (about 8.5 h, may slip to later or move to Gemini if Martin's weekly quota is tight): L3-R renderer extension, T-033 S4 colour/fog, S5a camera, S5b facade materials.
