@@ -7,9 +7,12 @@ import {bakeTerrain,heightFn} from '../../js/world2/terrain.js';
 
 // Reuse the exact S0 rasterizer and ground-only filter before adding F1.
 const source=readFileSync('tools/world2_s0/grid.mjs','utf8');
-const {samples,land,ribbon,cells,lines}=runInNewContext(
+function rasterize(source) {
+  return runInNewContext(
   source.slice(source.indexOf('const src'),source.indexOf('function measure'))+
   '({samples,land,ribbon,cells,lines})',{readFileSync,runInNewContext,Math});
+}
+let {samples,land,ribbon,cells,lines}=rasterize(source);
 function audit(step) {
   let over=0, coast=0;
   const old=runInNewContext(lines(4,38)+';height',{Math});
@@ -33,8 +36,13 @@ function audit(step) {
 }
 const s0=[audit(4),audit(8)];
 if(samples.length!==594215 || s0[0].over!==739 || s0[1].over!==2300) throw Error('S0 fixture drift');
+// Preserve the S0 audit, then replace only the obsolete spiral (preview line 209).
+({samples,land,ribbon,cells,lines}=rasterize(source.replace('lines(207,212)','lines(207,208),lines(210,212)')));
 cells.clear();
 runInNewContext(lines(68,69)+'\n'+lines(195,197)+'\nribbon(path(RING,25),28)',{ribbon,Math});
+const ring=cells.size;
+const summit=JSON.parse(readFileSync(new URL('./summit.json',import.meta.url)));
+ribbon(summit.map(([s,x,z])=>[x,z]),15);
 for(const key of cells) samples.push([Math.floor(key/3240)-1619.5,key%3240-1619.5]);
 const {heightAt,support:bakeSupport}=bakeTerrain();
 // Check the real Cannon intersection, including vertex rounding, winding and cell selection.
@@ -79,4 +87,4 @@ for(const variant of ['Trimesh','Heightfield']) {
   s.update(-1000,650);
   assert.equal(b.sleepState,C.Body.SLEEPING);
 }
-console.log(JSON.stringify({s0,n:samples.length,ring:cells.size,lookup,collider,worst,pass:lookup<=.1&&collider<=.15}));
+console.log(JSON.stringify({s0,n:samples.length,ring,lookup,collider,worst,pass:lookup<=.1&&collider<=.15}));

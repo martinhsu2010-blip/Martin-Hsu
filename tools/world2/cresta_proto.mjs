@@ -3,7 +3,11 @@ import {readFileSync,writeFileSync} from 'node:fs';
 import {crc32,deflateSync} from 'node:zlib';
 import * as C from '../../libs/cannon-es/cannon-es.js';
 import {chunk} from '../../js/world2/chunks.js';
-import {baseHeightFn,bakeTerrain} from '../../js/world2/terrain.js';
+import {originalHeightFn as baseHeightFn,baseHeightFn as ledge,offshore,ease} from '../../js/world2/base.js';
+const cli=import.meta.main;
+const env=cli?process.env:{TLAM:'0.35',RAMP:'16',PADBOX:'115',FLAGR:'24',FREED:'60',TAUT:'2000',SIG:'8',
+    BENCH:'-1045,750,158;-1250,1050,245',ZE:'900',OX:'-1365',OZ:'985',ENTRY:'[0,-40,0]',
+    TURTLE:readFileSync(new URL('./cresta/turtle.json',import.meta.url),'utf8')};
 const variant=process.argv[2]??'H1';
 const trial=process.argv.includes('--trial');
 const {abs,min,max,hypot,cos,sin,atan2,PI}=Math;
@@ -12,10 +16,10 @@ const configs={H1:[4,12,132],H2:[6,16,166],H3:[8,20,200]};
 if(!Object.hasOwn(configs,variant)) throw Error('Use H1, H2 or H3');
 const [w,inner,outer]=configs[variant];
 const k=trial ? .50 : .48,D1=trial?24:inner,D2=trial?84:outer;
-const OX=+(process.env.OX??-1350),OZ=+(process.env.OZ??875);
-const PL=(process.env.PLAN??'.004,260,45,.245,388,.16,200,85,36').split(',').map(Number);
+const OX=+(env.OX??-1350),OZ=+(env.OZ??875);
+const PL=(env.PLAN??'.004,260,45,.245,388,.16,200,85,36').split(',').map(Number);
 const [initialRate,hold,ramp,fast,northR,slow,southR,topR,endR,r3=.15,r4=.15]=PL;
-const PADY=(process.env.PADY??'').split(',').filter(Boolean).map(Number);
+const PADY=(env.PADY??'').split(',').filter(Boolean).map(Number);
 const transition=80;
 const radial=(x,z)=>hypot(x-OX,z-OZ);
 // Deck interval reference only. The target cone below is independent.
@@ -70,7 +74,7 @@ function pin(p) {
 }
 // Turtle planner (Claude prototype): entry arc around O, then commands.
 let TX=-735,TZ=700,TA=-1.8478;
-const TCMD=JSON.parse(process.env.TURTLE??'[]');
+const TCMD=JSON.parse(env.TURTLE??'[]');
 let spanFirst=0;
 function tstep(ds,R,hair){
   const am=TA+ds/(2*R);TX+=ds*cos(am);TZ+=ds*sin(am);TA+=ds/R;
@@ -79,8 +83,8 @@ function tstep(ds,R,hair){
 station(TX,TZ,TA,639,false);
 function tarc(len,R,hair=false){const n=Math.ceil(len/(hair?.5:1));for(let i=0;i<n;i++)tstep(len/n,R,hair);}
 // entry: follow the circle of radius |OI5| until x<=-905
-if(process.env.ENTRY==='circle'){while(TX>-905)tstep(1,-639.4,false);}
-else if(process.env.ENTRY){const [L0,Ra,turnDeg]=JSON.parse(process.env.ENTRY);tarc(L0,1e7);tarc(abs(Ra)*turnDeg/deg,Ra);}
+if(env.ENTRY==='circle'){while(TX>-905)tstep(1,-639.4,false);}
+else if(env.ENTRY){const [L0,Ra,turnDeg]=JSON.parse(env.ENTRY);tarc(L0,1e7);tarc(abs(Ra)*turnDeg/deg,Ra);}
 else {const R0=-radial(-735,700);while(TX>-905)tstep(1,R0,false);}
 const rampEnd=P.length-1;
 for(const c of TCMD){
@@ -99,8 +103,8 @@ for(const c of TCMD){
   }
 }
 spans.push({first:spanFirst,last:P.length-1,kind:'leg'});
-for(const q of (process.env.BENCH??'').split(';').filter(Boolean)){const [x,z,y]=q.split(',').map(Number);pads.push([x,z,30,y]);}
-if(process.env.PDUMP)writeFileSync(process.env.PDUMP,JSON.stringify({P:P.map(p=>[p.x,p.z,NaN,0,0]),pads}));
+for(const q of (env.BENCH??'').split(';').filter(Boolean)){const [x,z,y]=q.split(',').map(Number);pads.push([x,z,30,y]);}
+if(env.PDUMP)writeFileSync(env.PDUMP,JSON.stringify({P:P.map(p=>[p.x,p.z,NaN,0,0]),pads}));
 
 // Project feasible intervals in both directions before the candidate
 // surface is constructed. Both edges always use the same horizontal deck.
@@ -124,7 +128,7 @@ function inR(x,z){return x>=-1450&&x<=-905&&z>=400&&z<=1282&&!inVista(x,z);}
 const BS=[];
 {const add=(x,z)=>{if(x<-1380)return;BS.push({x,z,y:baseHeightFn(x,z),boundary:true});};
  for(let x=-1380;x<=-905;x+=4)add(x,400);
- const ZE=+(process.env.ZE??950);
+ const ZE=+(env.ZE??950);
  for(let z=404;z<=ZE;z+=4)if(!inVista(-905,z))add(-905,z);
 }
 // keep boundary stations away from the entry crossing (deck follows ground there)
@@ -295,9 +299,9 @@ function solve(line,start,end) {
   const conflict=line.reduce((p,q)=>q.lo-q.hi>p.lo-p.hi?q:p);
   if(conflict.lo>conflict.hi+1e-8) throw Error(JSON.stringify(conflict));
   if(line===P) tighten(line);
-  for(const p of line) p.y=p.lo+(+(process.env.LAMBDA??.5))*(p.hi-p.lo);
-  if(line===P&&process.env.TAUT){ // taut profile inside the closed intervals
-    const lastE=line.findIndex(p=>p.x<=-905);for(let it=0;it<+(process.env.TAUT);it++)for(let i=1;i<lastE;i++){const p=line[i];
+  for(const p of line) p.y=p.lo+(+(env.LAMBDA??.5))*(p.hi-p.lo);
+  if(line===P&&env.TAUT){ // taut profile inside the closed intervals
+    const lastE=line.findIndex(p=>p.x<=-905);for(let it=0;it<+(env.TAUT);it++)for(let i=1;i<lastE;i++){const p=line[i];
       const a=line[i-1],b=line[i+1],u=(p.s-a.s)/(b.s-a.s);p.y=min(p.hi,max(p.lo,a.y+u*(b.y-a.y)));}
   }
 }
@@ -345,10 +349,10 @@ const intervalGap=max(0,conflict.lo-conflict.hi);
 const feasible=turnPlacement && northEntry.pass && entry.pass && intervalGap<=1e-8 && length>=2000 && length<=3200 &&
   grade<=12+1e-8 && mean<=10;
 const bbox=[min(...P.map(p=>p.x)),max(...P.map(p=>p.z)),min(...P.map(p=>p.z))];
-if(process.env.PDUMP)writeFileSync(process.env.PDUMP,JSON.stringify({P:P.map(p=>[p.x,p.z,p.y,p.lo,p.hi]),pads}));
-console.log(JSON.stringify({bbox,variant,feasible,turnPlacement,entry,intervalGap,at:conflict.s,northEntry,length,grade,mean,deviation,legs,benches,pads,pins:turns.map(i=>P[i])}));
-console.log(JSON.stringify({route:'summit',original:rows}));
-console.log(JSON.stringify({route:'north',original:northRows}));
+if(env.PDUMP)writeFileSync(env.PDUMP,JSON.stringify({P:P.map(p=>[p.x,p.z,p.y,p.lo,p.hi]),pads}));
+if(cli||!feasible) console.log(JSON.stringify({bbox,variant,feasible,turnPlacement,entry,intervalGap,at:conflict.s,northEntry,length,grade,mean,deviation,legs,benches,pads,pins:turns.map(i=>P[i])}));
+if(cli) console.log(JSON.stringify({route:'summit',original:rows}));
+if(cli) console.log(JSON.stringify({route:'north',original:northRows}));
 if(!feasible) process.exitCode=1;
 if(!feasible||process.argv.includes('--plan')) {
   await new Promise(resolve=>process.stdout.write('',resolve));
@@ -422,18 +426,12 @@ const contacts=pads.filter(q=>q[3]!==null).map(([x,z,r,y])=>{
 });
 const cert=reportPairs();
 cert.contacts=contacts;
-console.log(JSON.stringify({variant,k,w,D1,D2,cert}));
+if(cli||!cert.nonempty||cert.physical>.48) console.log(JSON.stringify({variant,k,w,D1,D2,cert}));
 if(!(cert.physical<=.48&&cert.nonempty)) process.exitCode=1;
 if(process.exitCode||process.argv.includes('--pairs')) {
   await new Promise(resolve=>process.stdout.write('',resolve));
   process.exit(process.exitCode??0);
 }
-// Load the identical S1 module with only the local Palma bed amendment.
-const src=readFileSync(new URL('../../js/world2/terrain.js',import.meta.url),'utf8')
-  .replace('const bed=', 'let bed=')
-  .replace('return bed+',`bed+=(44-18*ease(-886,-874,x)-bed)*ease(-946,-886,x)*ease(-814,-874,x)*ease(72,12,d);
-  return bed+`)+'\nexport {offshore,ease};';
-const {offshore,ease,baseHeightFn:ledge}=await import('data:text/javascript,'+encodeURIComponent(src));
 // A range is contiguous in station index or along one grid row. Detail
 // records retain every measured coordinate, even for isolated violations.
 const failures=new Map();
@@ -487,6 +485,11 @@ function emitMap() {
 function vistaDistance(x,z) {
   const angle=atan2(z-720,x+1120), r=hypot(x+1120,z-720);
   return max(410-r,r-640,(.66-angle)*450,(angle-1.44)*450);
+}
+export function curvatureAt(h,x,z,y=h(x,z)) {
+  const xx=h(x-1,z)+h(x+1,z)-2*y,zz=h(x,z-1)+h(x,z+1)-2*y;
+  const xz=(h(x+1,z+1)+h(x-1,z-1)-h(x-1,z+1)-h(x+1,z-1))/4;
+  return (abs(xx+zz)+hypot(xx-zz,2*xz))/2;
 }
 function survey(h,pads) {
   const slopes=[],protectedMap={};
@@ -548,7 +551,7 @@ function survey(h,pads) {
     }
   }
   const surface=h;
-  if(process.env.DUMP){const out=[];for(let z=-1300;z<=1350;z+=8){const row=[];for(let x=-1520;x<=-560;x+=8)row.push(+surface(x,z).toFixed(1));out.push(row)}writeFileSync(process.env.DUMP,JSON.stringify(out));}
+  if(env.DUMP){const out=[];for(let z=-1300;z<=1350;z+=8){const row=[];for(let x=-1520;x<=-560;x+=8)row.push(+surface(x,z).toFixed(1));out.push(row)}writeFileSync(env.DUMP,JSON.stringify(out));}
   const ranges=pads.map(([a,b,r])=>{
     const cache=new Map();
     function h(x,z) {
@@ -561,9 +564,7 @@ function survey(h,pads) {
       const x=a+i,z=b+j,y=h(x,z);
       if(max(abs(i),abs(j))<=r) { lo=min(lo,y); hi=max(hi,y); }
       else {
-        const xx=h(x-1,z)+h(x+1,z)-2*y,zz=h(x,z-1)+h(x,z+1)-2*y;
-        const xz=(h(x+1,z+1)+h(x-1,z-1)-h(x-1,z+1)-h(x+1,z-1))/4;
-        const curvature=(abs(xx+zz)+hypot(xx-zz,2*xz))/2;
+        const curvature=curvatureAt(h,x,z,y);
         if(curvature>.05) cellFailure('terrain','curvature',P,x,z,curvature,.05,1);
         if(curvature>curve) { curve=curvature; worstCurve=[x,z]; }
       }
@@ -802,12 +803,12 @@ const band=envelope(roads,k,pads);
 // Laplace; B band: ledge clamped into the k-band of roads + pads + protected
 // boundary stations. d=F-ledge is Gaussian smoothed (sigma SIG) and evaluated
 // as a uniform cubic B-spline on the 4 m lattice; P cells return ledge exactly.
-const RF=+(process.env.RF??40),SIG=+(process.env.SIG??5),RAMP=+(process.env.RAMP??12),ZEs=+(process.env.ZE??950);
+const RF=+(env.RF??40),SIG=+(env.SIG??5),RAMP=+(env.RAMP??12),ZEs=+(env.ZE??950);
 function zoneOf(x,z){
   if(vistaDistance(x,z)<=0||hypot(x+620,z-560)<=170||z<=400||x>-905) return 'P';
   if(vistaDistance(x,z)<=RF||(x>-905-RF&&z>ZEs)) return 'F';
-  const farPad=pads.every(([px,pz,pr])=>max(abs(x-px),abs(z-pz))>pr+(+process.env.PADBOX||105)),farRoad=band(x,z).distance>(+process.env.FREED||40);
-  if(offshore(x,z)&&farPad&&farRoad) return process.env.SEALAP?'F':'S';
+  const farPad=pads.every(([px,pz,pr])=>max(abs(x-px),abs(z-pz))>pr+(+env.PADBOX||105)),farRoad=band(x,z).distance>(+env.FREED||40);
+  if(offshore(x,z)&&farPad&&farRoad) return env.SEALAP?'F':'S';
   if(x<-1450&&farPad&&farRoad) return 'F';
   return 'B';
 }
@@ -821,12 +822,12 @@ const PL3=(()=>{const A=[[0,0,0],[0,0,0],[0,0,0]],B=[0,0,0];
   const M=A.map((r,i)=>[...r,B[i]]);for(let i=0;i<3;i++){let q=i;for(let r=i+1;r<3;r++)if(abs(M[r][i])>abs(M[q][i]))q=r;[M[i],M[q]]=[M[q],M[i]];
    for(let r=0;r<3;r++)if(r!==i){const f=M[r][i]/M[i][i];for(let c=i;c<4;c++)M[r][c]-=f*M[i][c];}}
   return M.map((r,i)=>r[3]/r[i]);})();
-if(process.env.DBG)console.error('plane',PL3);
+if(env.DBG)console.error('plane',PL3);
 const Zc=new Array(NX*NZ),Fv=new Float64Array(NX*NZ),Lg=new Float64Array(NX*NZ);
 for(let j=0;j<NZ;j++)for(let i=0;i<NX;i++){
   const x=GX0+GN*i,z=GZ0+GN*j,id=j*NX+i,zn=zoneOf(x,z),L=ledge(x,z);
   Zc[id]=zn;Lg[id]=L;
-  if(zn==='B'){const b=bandS(x,z);const T=process.env.TLAM?b.lower+(+process.env.TLAM)*(b.upper-b.lower):process.env.TLEDGE?L:process.env.TW?(()=>{const [d0,d1]=process.env.TW.split(',').map(Number);const dd=band(x,z).distance,t=min(1,max(0,(dd-d0)/(d1-d0)));return b.lower+(b.upper-b.lower)*0.5*(1-t*t*(3-2*t));})():process.env.TLOW?b.lower:process.env.TMID?(b.upper+b.lower)/2:PL3[0]+PL3[1]*x+PL3[2]*z;Fv[id]=max(min(T,b.upper),b.lower);} else Fv[id]=L;
+  if(zn==='B'){const b=bandS(x,z);const T=env.TLAM?b.lower+(+env.TLAM)*(b.upper-b.lower):env.TLEDGE?L:env.TW?(()=>{const [d0,d1]=env.TW.split(',').map(Number);const dd=band(x,z).distance,t=min(1,max(0,(dd-d0)/(d1-d0)));return b.lower+(b.upper-b.lower)*0.5*(1-t*t*(3-2*t));})():env.TLOW?b.lower:env.TMID?(b.upper+b.lower)/2:PL3[0]+PL3[1]*x+PL3[2]*z;Fv[id]=max(min(T,b.upper),b.lower);} else Fv[id]=L;
 }
 // Laplace fill of F cells (SOR); border cells fixed at ledge.
 for(let it=0;it<1500;it++){let ch=0;
@@ -850,8 +851,8 @@ const tmp=new Float64Array(NX*NZ),dS=new Float64Array(NX*NZ);
 for(let j=0;j<NZ;j++)for(let i=0;i<NX;i++){let a=0;for(let t=-kr;t<=kr;t++){const ii=min(NX-1,max(0,i+t));a+=kw[t+kr]*dRaw[j*NX+ii];}tmp[j*NX+i]=a/ksum;}
 for(let j=0;j<NZ;j++)for(let i=0;i<NX;i++){let a=0;for(let t=-kr;t<=kr;t++){const jj=min(NZ-1,max(0,j+t));a+=kw[t+kr]*tmp[jj*NX+i];}dS[j*NX+i]=a/ksum;}
 const rampS=t=>{t=min(1,max(0,t));return t*t*(3-2*t);};
-if(!process.env.OLDD){ // far from P smooth F itself (no ledge texture re-added)
-  const BL=+(process.env.BLEND||30);
+if(!env.OLDD){ // far from P smooth F itself (no ledge texture re-added)
+  const BL=+(env.BLEND||30);
   const g1=new Float64Array(NX*NZ),g2=new Float64Array(NX*NZ);
   for(let j=0;j<NZ;j++)for(let i=0;i<NX;i++){let a=0;for(let t=-kr;t<=kr;t++){const ii=min(NX-1,max(0,i+t));a+=kw[t+kr]*Fv[j*NX+ii];}g1[j*NX+i]=a/ksum;}
   for(let j=0;j<NZ;j++)for(let i=0;i<NX;i++){let a=0;for(let t=-kr;t<=kr;t++){const jj=min(NZ-1,max(0,j+t));a+=kw[t+kr]*g1[jj*NX+i];}g2[j*NX+i]=a/ksum;}
@@ -860,7 +861,7 @@ if(!process.env.OLDD){ // far from P smooth F itself (no ledge texture re-added)
 if(RAMP>0)for(let id=0;id<NX*NZ;id++)dS[id]*=rampS(dP[id]/RAMP);
 const WP=Float64Array.from(dP,v=>1-rampS(v/max(RAMP,4)));
 {let nanF=0,nanS=0,ex=null;for(let id=0;id<NX*NZ;id++){if(!isFinite(Fv[id])){nanF++;ex=ex??[GX0+GN*(id%NX),GZ0+GN*Math.floor(id/NX),Zc[id]];}if(!isFinite(dS[id]))nanS++;}
- if(process.env.DBG)console.error('NaN F',nanF,'S',nanS,ex);}
+ if(env.DBG)console.error('NaN F',nanF,'S',nanS,ex);}
 const isP=(x,z)=>zoneOf(x,z)==='P';
 const zoneCache=new Map();
 function h(x,z){
@@ -869,14 +870,14 @@ function h(x,z){
   const u=(x-GX0)/GN,v=(z-GZ0)/GN,i=Math.floor(u),j=Math.floor(v);
   const wx=weights(u-i),wz=weights(v-j);let y=0,sl=0,wp=0;
   for(let m=0;m<4;m++)for(let n=0;n<4;n++){const id=(j+m-1)*NX+i+n-1,w_=wx[n]*wz[m];y+=dS[id]*w_;sl+=Lg[id]*w_;wp+=WP[id]*w_;}
-  if(!process.env.OLDH){const Lx=ledge(x,z),H=sl+y+wp*(Lx-sl);if(abs(H-Lx)<0.05)return Lx;const inPad=abs(x-OX)<=45&&abs(z-OZ)<=45;return min(H,inPad?256:255.99);}
-  if(abs(y)<(+process.env.SNAP||0.05)) return ledge(x,z);
+  if(!env.OLDH){const Lx=ledge(x,z),H=sl+y+wp*(Lx-sl);if(abs(H-Lx)<0.05)return Lx;const inPad=abs(x-OX)<=45&&abs(z-OZ)<=45;return min(H,inPad?256:255.99);}
+  if(abs(y)<(+env.SNAP||0.05)) return ledge(x,z);
   const inPad=abs(x-OX)<=45&&abs(z-OZ)<=45;
   return min(ledge(x,z)+y,inPad?256:255.99);
 }
 function cliffFlag(x,z){
   if(x<=-1370) return true;
-  const R=+(process.env.FLAGR||16);for(let a=-R;a<=R;a+=4)for(let b=-R;b<=R;b+=4) if(a*a+b*b<=R*R){const q=zoneOf(x+a,z+b);if(q==='F'||q==='S') return true;}
+  const R=+(env.FLAGR||16);for(let a=-R;a<=R;a+=4)for(let b=-R;b<=R;b+=4) if(a*a+b*b<=R*R){const q=zoneOf(x+a,z+b);if(q==='F'||q==='S') return true;}
   return false;
 }
 // Verify that every station collapses both bounds to its elevation and
@@ -1127,8 +1128,12 @@ if(process.argv.includes('--probe')) {
   await new Promise(resolve=>process.stdout.write('',resolve));
   process.exit(0);
 }
-if(process.env.HPROBE){const [px,pz,st]=process.env.HPROBE.split(',').map(Number);for(let j=-4;j<=4;j++){let r='';for(let i=-4;i<=4;i++)r+=h(px+i*st,pz+j*st).toFixed(2).padStart(8)+zoneOf(px+i*st,pz+j*st);console.log(r);}process.exit(0);}
-const ring=process.env.RING?ringCheck():{final:{step:0,slope:0},note:'skipped (proto v2)'};
+if(env.HPROBE){const [px,pz,st]=env.HPROBE.split(',').map(Number);for(let j=-4;j<=4;j++){let r='';for(let i=-4;i<=4;i++)r+=h(px+i*st,pz+j*st).toFixed(2).padStart(8)+zoneOf(px+i*st,pz+j*st);console.log(r);}process.exit(0);}
+const ring=env.RING?ringCheck():{final:{step:0,slope:0},note:'skipped (proto v2)'};
+const corridor=resample(P).map(({s,x,z,y})=>[s,x,z,y]);
+export {h,ledge,GX0,GZ0,NX,NZ,GN,corridor,routes,edges,measure,survey,pads,gates,accuracy,cert,feasible,length,mean};
+if(cli) {
+const {bakeTerrain}=await import('../../js/world2/terrain.js');
 const edgeSummary={},beforeMask={};
 for(const [name,{P:line}] of Object.entries(routes)) {
   beforeMask[name]=edges(line,h);
@@ -1182,7 +1187,15 @@ function sections(indices) {
   png('horseshoe-sections.png',W,H,raw);
 }
 
-function accuracy(points,name) {
+for(const [name,r] of Object.entries(routes)) {
+  console.log(JSON.stringify({name,accuracy:accuracy(r.P,name,h,heightAt)}));
+  console.log(JSON.stringify({name,polyline:r.P.map(p=>[p.x,p.y,p.z,p.width])}));
+}
+emitMap();
+console.log(JSON.stringify({protectedMap}));
+}
+
+function accuracy(points,name,h,heightAt) {
   const cells=new Set(),regions=new Map();
   for(const {x,z,width} of points) {
     const r=width/2;
@@ -1217,9 +1230,3 @@ function accuracy(points,name) {
   }
   return {n:cells.size,lookup,collider,miss,worstLookup,worstHit,pass:!miss&&lookup<=.1&&collider<=.15};
 }
-for(const [name,r] of Object.entries(routes)) {
-  console.log(JSON.stringify({name,accuracy:accuracy(r.P,name)}));
-  console.log(JSON.stringify({name,polyline:r.P.map(p=>[p.x,p.y,p.z,p.width])}));
-}
-emitMap();
-console.log(JSON.stringify({protectedMap}));

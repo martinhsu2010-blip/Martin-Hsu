@@ -20,6 +20,8 @@ jobs:
         with: {fetch-depth: 0}
       - uses: actions/setup-node@v4
         with: {node-version: 24}
+      - run: node tools/world2/mountain_check.mjs
+        if: matrix.profile == 'TABLET_MED'
       - run: python3 -m pip install playwright==1.55.0
       - run: |
           node tools/world2/accuracy.mjs > /tmp/accuracy.json
