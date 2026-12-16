@@ -17,7 +17,7 @@ A uses the existing shoulder. Its single tuning pass leaned the legs west, narro
 
 B is the better road starting point. At the last mountain return the outside fill at the sampled section falls from 11.37 to 0.40 m. The limiting summit edge moves to the **I5 approach** at (−796.35, 977.61), chainage 287.31 m, east of the hard mask. Regrade inside the mountain alone cannot change the ground there. First test a local realignment of the entry arc following the existing contour before crossing x = −845. At the upper end, lengthen the summit blend toward the last leg to address the lookup and cross-slope peaks. Keep I5 and the city fixed.
 
-For the ridge, retain the shared climb. Move the south connector away from the gorge lip near (−987, 438), and sweep the northern approach to F2 across the contour near (−825, −1109). The north leg follows the fall direction for 120.79 m too long under the angular test. These are localized hypotheses. No minimum sufficient layout change is established. The area and slope failures still need a broader, smoother shoulder inside the envelope or a separate layout decision. Do not port either candidate as approved terrain.
+For the ridge, retain the shared climb. Move the south connector away from the gorge lip along (−987, 438) to (−948, 512), and sweep the northern approach to F2 across the contour near (−825, −1109). The north leg follows the fall direction for 120.79 m too long under the angular test. These are localized hypotheses. No minimum sufficient layout change is established. The area and slope failures still need a broader, smoother shoulder inside the envelope or a separate layout decision. Do not port either candidate as approved terrain.
 
 ## Terrain gates
 
@@ -48,7 +48,7 @@ A and B miss area by 0.148816 and 0.123984 km², curvature by 1.0000 and 0.6910 
 
 |Measure|Gate|A summit|B summit|A south|B south|North both|
 |---|---:|---:|---:|---:|---:|---:|
-|Length m|3500–5500 summit|3866.49|3866.49|4241.07|4241.07|1430.78|
+|Length m|3500–5500 summit|3866.42|3866.42|4241.01|4241.01|1430.77|
 |Sinuosity|≥2.2 summit|6.140|6.140|—|—|—|
 |Min heading range / 120 m|≥12° summit|15.99°|15.99°|—|—|—|
 |Returns ≥120°|≥8 summit|9|9|7|7|0|
@@ -59,8 +59,8 @@ A and B miss area by 0.148816 and 0.123984 km², curvature by 1.0000 and 0.6910 
 |Ordinary L / R|≤4 each|**13.54 / 11.10**|**7.41 / 7.47**|**16.42 / 16.42**|**15.55 / 15.55**|**6.53 / 4.16**|
 |Turn L / R|≤5 each|**14.54 / 12.10**|**8.91 / 9.03**|**14.54 / 12.10**|**8.24 / 8.32**|—|
 |Peak transverse slope within 25 m|≤0.50|**2.537**|**0.781**|**2.537**|**0.888**|0.397|
-|Wall %|≤15|**17.908**|11.397|**19.015**|**15.062**|0|
-|Longest fall-line run|≤60|14.95|8.97|6.90|6.90|**180.79**|
+|Wall %|≤15|**17.908**|11.398|**19.015**|**15.062**|0|
+|Longest fall-line run|≤60|14.94|8.97|6.90|6.90|**180.79**|
 |Route|all applicable|**FAIL**|**FAIL**|**FAIL**|**FAIL**|**FAIL**|
 
 Worst ordinary / return excesses are 9.54 / 9.54 m (A summit), 3.47 / 4.03 m (B summit), 12.42 / 9.54 m (A south), 11.55 / 3.32 m (B south) and 2.53 m ordinary (north). Wall excesses are 2.908, 4.015 and 0.062 percentage points for A summit, A south and B south. Transverse slope excesses are 2.037 on both A climbs, 0.281 on B summit and 0.388 on B south.
@@ -97,14 +97,14 @@ rho,theta = polar coordinates of (x+1120,z-720)
 - Follow S2 §8 then §7. On the ±1664 m S1 lattice, compare V ≤ 0, Hill Park radius 170 about (−620,560), suburbs z ≤ 220, mountain change at z ≤ 400 excluding the required ledge, and east of −845 from z = 460. Sample the exact −845 transect every 4 m, source (−1080,380), ledge x −886 to −874 at z = 362.
 - Count 16 m² per land node inside x −1450…−845 and z 460…1282. Test four cardinal steps including low ground. Centred slopes and cliff share use terrain above 20 m. At 1 m spacing include pad edges in ranges and measure maximum absolute Hessian eigenvalue with 1 m differences in the surrounding ease bands.
 - South ridge controls from F3/I9 are (−1420,−200), (−1420,100), (−1410,355), (−1320,420), (−975,435), (−948,510), (−948,620), with 45 m fillets. North from I9 goes through (−1365,−450), (−1330,−600), (−1290,−910), proposed quarry (−1170,−1000), overlook approach (−900,−1080), F2 (−640,−1180), with 40 m fillets. Intermediate controls are design choices for §8. The ridge shares grade, curvature, edge and wall tests. Only Summit Road has length and winding minima.
-- At each station form the allowed horizontal deck interval from the two ground edges ±4 m (±5 on returns). Propagate lower and upper bounds in both directions at 9%. Find the smallest common excess needed for intersection with the fixed endpoint cones. Plot the midpoint of the expanded intersection, retaining the original thresholds for scoring. Pin the south connector to the fitted summit deck at the join. Left/right use positive/negative offsets along (−sin heading, cos heading). Mean grade accumulates absolute elevation changes. Numerical comparison allows 1e−8 percentage points for rounding.
+- At each station form the allowed horizontal deck interval from the two ground edges ±4 m (±5 on returns). After generating terrain, recompute chainage along the exported chords so grade holds even on the shorter straight segments. Propagate lower and upper bounds in both directions at 9%. Find the smallest common excess needed for intersection with the fixed endpoint cones. Plot the midpoint of the expanded intersection, retaining the original thresholds for scoring. Pin the south connector to the fitted summit deck at the join. Left/right use positive/negative offsets along (−sin heading, cos heading). Mean grade accumulates absolute elevation changes. Numerical comparison allows 1e−8 percentage points for rounding.
 - Flag a wall if gradient magnitude exceeds 0.55 anywhere sampled at 1 m offsets through ±20 m. Measure transverse components out to ±25 m using 4 m centred differences. As in #421, count fall runs within 12° of either gradient direction, and use the unwrapped heading range in each station-started 120 m window. These are sampled tests. They do not certify continuous extrema, multi-road clearances, junctions or game performance.
 
 ## Contours and sections
 
 North up. Left is the network and right is the mountain. Gold shows Summit Road including the shared climb, cyan the ridge, white squares the pads and the dashed line x = −845. Bars span 300 m and contour intervals are 20 m.
 
-The sections under each map show mountain returns 1, 4 and 8 at chainages 790.87, 1939.08 and 3470.02 m. Each panel spans ±25 m horizontally and vertically around the deck, 5 m grid, positive offset to the right. White is terrain, gold the 18 m deck, blue fill and red cut. These are mid-bend samples. The table uses worst edges over the entire alignment.
+The sections under each map show mountain returns 1, 4 and 8 at chainages 790.87, 1939.05 and 3469.96 m. Each panel spans ±25 m horizontally and vertically around the deck, 5 m grid, positive offset to the right. White is terrain, gold the 18 m deck, blue fill and red cut. These are mid-bend samples. The table uses worst edges over the entire alignment.
 
 ### A
 

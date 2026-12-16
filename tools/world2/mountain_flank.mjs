@@ -374,6 +374,14 @@ const offset=south.at(-1).s-t.s;
 for(const q of P.slice(tie+1)) south.push({...q,s:offset+q.s});
 const north=ridge([I9,[-1365,-450],[-1330,-600],[-1290,-910],[-1170,-1000],[-900,-1080],[-640,-1180]],40);
 const routes={south:{P:south},north:{P:north},summit:{P}};
+// Fit and score on the exported polyline. Circular arc lengths are slightly
+// longer than the chords and could allow >9% between successive vertices.
+for(const {P:line} of Object.values(routes)) {
+  for(let i=1;i<line.length;i++) {
+    const p=line[i],q=line[i-1];
+    p.s=q.s+hypot(p.x-q.x,p.z-q.z);
+  }
+}
 profile(P,h);
 profile(north,h);
 const approach=south.slice(0,south.length-P.length+tie+1);
