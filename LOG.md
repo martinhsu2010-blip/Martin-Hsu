@@ -196,3 +196,4 @@
 2026-12-16: Antigravity re-check on L1 S2 v0.2: APPROVE WITH CONDITIONS (protection PASS 09:04); v1.0 folds C1-C3; Martin approved (D-307); S2a-0 prompt ready.
 2026-12-16: S2a-0 mountain prototypes all fail gates; flank-first S2a-0b authorized (D-308).
 2026-12-16: implementer split plan for World 2 / T-033 recorded in TASKS (Codex about 16 h, Gemini about 30 h, Claude Code about 8.5 h).
+2026-12-16: S2a-0b failed gates, stepped-block look; Martin approved 12 % mountain grade; spec v1.0 s9 amendment and S2a-0c prompt written (D-309).
