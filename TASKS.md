@@ -919,3 +919,4 @@ T-032 H-W2 spec v1.0 APPROVED (D-303). Authorized: Codex H-W2 (`specs/T-032-HW2-
 T-032 H-W2 DONE (PR #414, D-304), released. Next: Martin's phone review of ?world=2; then L1 S2 spec.
 T-033 v1.0 master plan APPROVED (D-306). T-032 L1 S2 spec v0.1 written; G0 next.
 T-032 L1 S2 spec v1.0 APPROVED (D-307). Authorized: S2a-0 prototype report (Codex). Next: G0 + Martin shape choice, then S2a-1.
+T-032 L1 S2a-0 reviewed (no pass, PR #421 open); S2a-0b authorized (D-308). Next: report, G0 if needed, Martin shape choice, S2a-1.
