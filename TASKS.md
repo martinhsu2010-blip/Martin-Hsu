@@ -928,3 +928,4 @@ T-032 L1 S2a-0b reviewed (fail); Martin chose 12 % grade (D-309); S2a-0c horsesh
 T-032 L1 S2a-0c reviewed (fail, brief error); S2a-0d (surface-following deck, feasibility first) authorized (D-310, Codex).
 T-032 L1 S2a-0d reviewed (feasibility ok, gates fail at entry and elsewhere); S2a-0e (entry rule, failure map) authorized (D-311, Codex).
 T-032 L1 S2a-0e reviewed (fails along route); S2a-0f (band construction from the road, s9.1) authorized (D-312, Codex).
+T-032 L1 S2a-0f reviewed (band works per route; station set inconsistent); S2a-0g (certificate first) proposed, awaiting Martin (D-313).
