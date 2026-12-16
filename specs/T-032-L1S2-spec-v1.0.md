@@ -72,3 +72,57 @@ Why: S2a-0b (PR #424) produced a rectangular stepped mountain with nine parallel
 
 1. **Construction method (replaces "formula + fitted residual").** The surface is built from the road, not fitted to it. Let the stations `p_i` carry the final deck heights `y_i` (every metre on all routes, plus a grid of stations inside each pad). With a slope constant `k` (0.46-0.50) put `U(p) = min_i (y_i + k |p - p_i|)` and `Lw(p) = max_i (y_i - k |p - p_i|)`. The surface is `h = smoothMax(smoothMin(T, U, w), Lw, w)` with `smoothMax/Min(a,b,w) = 0.5 (a + b +/- hypot(a - b, w))`, `w` 1-3 m, and `T` the target surface (cone with smooth blends to the existing ground, masks >= 60 m). By construction `|h - y_i| <= k d_i` near every station, so cut/fill at a 7.5 m half-width is about `7.5 k` and cross slope about `k`. The band must not be empty: report the smallest `k` for which `Lw <= U` everywhere (conflicts mean two stations are too close for their height difference).
 2. **Step gate with an unmodified exemption.** The original ground already has a 2.751 m step at (-900,732)-(-896,732), inside terrain that must stay. The "unflagged 4 m step <= 2.4 m" gate therefore applies to cells where the new surface differs from the original by more than 0.05 m; cells where it is identical to the original are measured against the original's own step (no worse than the original).
+
+## 9.2 Amendment (2026-12-16, D-315): Mount Cresta S2a-1 layout and surface (Claude prototype, all gates pass)
+
+Why: S2a-0h (#436) still failed protected deltas and smoothness. Martin chose that Claude runs the prototype until every gate passes and Codex then ports a verified formula (S2a-1). Martin's choices, in his words: the west-ridge road is dropped (the I9 -> F2 north branch stays and links the network), "選 1，做岩壁，山頂西移維持 256 m", "照這版繼續" (summit moved to the south-west coast with sea cliffs), "同意豁免" (item 6). The reference is `tools/world2/cresta_proto.mjs` with `tools/world2/cresta/` (`run.sh` reproduces the run in about 20 s). **Where this text and the prototype differ, the prototype is the spec.**
+
+1. **Layout (amends s9 design brief).**
+   - Summit pad 90 x 90 m at **(-1365, 985), y 256** (was about (-1230, 850)).
+   - Benches 60 x 60 m at (-1045, 750) y 158 and (-1250, 1050) y 245.
+   - Route from I5 at (-735, 700): S-curved entry arcs (mean radius 639.4 m, +-16 deg) to x <= -905, then a north-face zigzag of 6 hairpins (150 deg, R 15 m, deck 18 m) between west pins near x -1412 and east pins, legs with S-bends (+-12.9 deg), last leg west into the pad.
+   - Route data: `cresta/turtle.json`. Pins: (-1412,546,106), (-1111,639,145), (-1412,731,184), (-1208,809,212), (-1412,887,239), (-1208,964,242).
+   - The north route and the I9 -> F2 branch are unchanged.
+2. **Stations and band (amends s9.1 item 1).**
+   - The band is `U = min(y_i + k d)`, `L = max(y_i - k d)` with k 0.48 (certificate 0.47991). It runs over road stations, pad stations and **boundary stations** on the protected edges:
+     - z = 400 for x -1380..-905;
+     - x = -905 for z 404..900.
+   - Boundary stations within 40 m of entry stations are dropped.
+   - Profile `y = lo + 0.5 (hi - lo)`. Then 2000 smoothing passes on the entry stations only (before the first x <= -905).
+3. **Zones (replaces the reach mask of S2a-0h).** Every 4 m node over x -1660..-852, z 352..1432 belongs to one zone:
+   - **P (protected):** h = original exactly. Covers the Vista sector, Hill Park r 170 at (-620, 560), z <= 400 and x > -905.
+   - **F (Laplace fill):** within 40 m of Vista, or x > -945 with z > 900; also x < -1450 away from pads and roads.
+   - **S (sea):** h = original. Offshore cells more than pad half-size + 115 m (max norm) from every pad and more than 60 m from the road band.
+   - **B (band):** h = clamp(L + 0.35 (U - L), L, U).
+4. **Smoothing and evaluation.**
+   - SOR Laplace over F.
+   - Gaussian sigma 8 m: on the surface itself far from P, and on the difference from the original within 30 m of P.
+   - Ramp to 0 over 16 m at P.
+   - Uniform cubic B-spline evaluation; snap |h - original| < 0.05 to the original; cap 256 in the pad and 255.99 outside.
+   - "Original" is `baseHeightFn` with the Palma bed amendment (the replacement in `cresta_proto.mjs`).
+5. **Cliff flags (amends the cliff share gate input).** A cell is flagged when x <= -1370 (west rock face toward the sea) or any F/S cell lies within 24 m. The cliff share stays <= 20 % (19.89 %).
+6. **Cross-slope exemption (Martin: "同意豁免", same principle as s9.1 item 2).**
+   - Cross slope (<= 0.50) is measured only where the ground was modified: a sample is exempt when its four gradient points equal the original within 0.05 m.
+   - The exempt maximum is 0.646 at entry s 319-328, offset 23-25 m, on the Palma terrace near (-877, 419). It is reported, not gated.
+   - The modified-ground maximum is 0.474.
+7. **ringCheck replaced.** The global survey checks every protected area (Vista, park, suburbs, north, bleed: delta 0) and the 4 m step gate over the whole area, so the separate ring check is dropped.
+8. **Verified results (run.sh, 2026-12-16):**
+
+   | Area | Result |
+   |---|---|
+   | Gates | all PASS |
+   | Road | length 2426.6 m; mean 9.85 %; max 12.0 % |
+   | Certificate | 0.47991 |
+   | Peak and area | peak 256 at (-1388, 960); area > 100 m 0.318 km2 |
+   | Pads | plateau 0.56; benches 0.48 / 0.76 |
+   | Terrain | curvature 0.029; unflagged steps 0 (worst 1.92 m); cliff 19.89 % |
+   | Protected areas | all deltas 0 |
+   | Cut/fill | 4.01 / 4.00 m; pads 4.37 / 4.75 m |
+   | Road shape | walls 2.14 %; fall line 49 m; heading 12.9; 6 bends of 150.0 deg; sinuosity 3.27 |
+   | Accuracy | lookup 0.094, collider 0.115 m |
+
+9. **Disclosed (accepted by Martin with the layout).**
+   - Thin margins: cliff 19.89/20, mean 9.85/10, certificate 0.47991/0.48, bends exactly 150, cross 0.474/0.50.
+   - Land extends about 100 m into the sea south-west of the old coast; the minimap coastline must follow the baked heights.
+   - Visible creases are possible along x = -905 and along the diagonal of the south sea cliff (judge in S2b screenshots).
+   - The old summit area around (-1230, 850) is lower than in S1.
