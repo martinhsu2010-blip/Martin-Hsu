@@ -59,11 +59,31 @@ function ring(T, level, map) {
     return {mesh, cell, edge, data, staging: new Float32Array(data.array.length)};
 }
 
+let activeGrid = null;
+
+export function meshHeightAt(gridOrX, xOrZ, maybeZ) {
+    const g = typeof gridOrX === 'number' ? activeGrid : gridOrX;
+    const x = typeof gridOrX === 'number' ? gridOrX : xOrZ;
+    const z = typeof gridOrX === 'number' ? xOrZ : maybeZ;
+    const gx = Math.floor(x / 8), gz = Math.floor(z / 8);
+    const u = (x - gx * 8) * 0.125, v = (z - gz * 8) * 0.125;
+    let i0 = gx * 2 + 416, i1 = i0 + 2, j0 = gz * 2 + 416, j1 = j0 + 2;
+    if (i0 < 0) i0 = 0; else if (i0 > N - 1) i0 = N - 1;
+    if (i1 < 0) i1 = 0; else if (i1 > N - 1) i1 = N - 1;
+    if (j0 < 0) j0 = 0; else if (j0 > N - 1) j0 = N - 1;
+    if (j1 < 0) j1 = 0; else if (j1 > N - 1) j1 = N - 1;
+    const h00 = g[j0 * N + i0], h10 = g[j0 * N + i1], h01 = g[j1 * N + i0], h11 = g[j1 * N + i1];
+    return u + v <= 1 ? h00 + u * (h10 - h00) + v * (h01 - h00)
+        : (1 - u) * h01 + (1 - v) * h10 + (u + v - 1) * h11;
+}
+
 export function clipmap(T, scene, {grid, heightAt}) {
+    activeGrid = grid;
     const map = detail(T);
     const rings = [0,1,2,3].map(level => ring(T, level, map));
     const tints = [];
     const normal = new T.Vector3();
+    const ringHeightAt = (x,z) => meshHeightAt(grid,x,z);
     function normalAt(x,z) {
         const i = node(x), j = node(z), k = j*N+i;
         return normal.set((grid[i ? k-1 : k] - grid[i<N-1 ? k+1 : k]) / 8, 1,
@@ -72,9 +92,9 @@ export function clipmap(T, scene, {grid, heightAt}) {
 
     function surfaceAt(x,z) {
         const h = heightAt(x,z);
-        if (h <= 0) return 'water';
+        if (h < 0) return 'water';
         if (normalAt(x,z).y < .9025) return 'rock';
-        if (h < 1.75) return 'sand'; // sand weight >= 0.5, matches the vertex colour
+        if (h < 1.75) return 'sand'; // sand weight >= 0.5 (incl. wet-sand shore), matches the vertex colour
         return h > 105 ? 'forest' : h > 30 ? 'dryGrass' : 'grass';
     }
 
@@ -95,6 +115,18 @@ export function clipmap(T, scene, {grid, heightAt}) {
                 let r = .17*grass+.39*dry+.32*rock+.73*sand+.12*forest;
                 let g = .32*grass+.38*dry+.29*rock+.59*sand+.19*forest;
                 let b = .09*grass+.13*dry+.26*rock+.34*sand+.075*forest;
+                if (h >= -.8 && h <= .3) {
+                    const wet = (1 - ((h - .08) / .22) ** 2);
+                    if (wet > 0) {
+                        const w = wet * .65 * (1 - rock);
+                        r += (.38 - r) * w; g += (.30 - g) * w; b += (.17 - b) * w;
+                    }
+                    const surf = 1 - ((h + .24) / .56) ** 2;
+                    if (surf > 0) {
+                        const f = surf * .72 * (1 - .4 * rock);
+                        r += (.88 - r) * f; g += (.92 - g) * f; b += (.93 - b) * f;
+                    }
+                }
                 for (let t = 0; t < tints.length; t++) {
                     const m = tints[t], d = (x-m.x)**2+(z-m.z)**2;
                     if (d >= m.r2) continue;
@@ -149,5 +181,5 @@ export function clipmap(T, scene, {grid, heightAt}) {
         next = 0;
     }
     for (const r of rings) scene.add(r.mesh);
-    return {prime, update, stats, surfaceAt, normalAt, setTint};
+    return {prime, update, stats, surfaceAt, normalAt, setTint, meshHeightAt: ringHeightAt};
 }

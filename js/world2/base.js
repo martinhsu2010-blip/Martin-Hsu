@@ -60,4 +60,4 @@ function terrain(x,z,palma) {
 // The frozen station solver and protected-area comparisons use the S1 bed.
 export const originalHeightFn=(x,z)=>terrain(x,z,false);
 export const baseHeightFn=(x,z)=>terrain(x,z,true);
-export { LAND, offshore, ease };
+export { LAND, RIVER, offshore, ease };

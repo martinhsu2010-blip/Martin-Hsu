@@ -1,0 +1,501 @@
+import { RIVER, ease } from './base.js';
+import { meshHeightAt } from './clipmap.js';
+
+const unit = t => Math.min(1, Math.max(0, t));
+const snap64 = v => Math.round(v / 64) * 64;
+
+export function riverCenter(x) {
+    let i = 1;
+    while (i < RIVER.length - 1 && RIVER[i][0] < x) i++;
+    const a = RIVER[i - 1], b = RIVER[i];
+    const p = RIVER[Math.max(0, i - 2)], q = RIVER[Math.min(i + 1, RIVER.length - 1)];
+    const dx = b[0] - a[0], t = unit((x - a[0]) / dx);
+    return a[1] + (b[1] - a[1]) * t * t * (3 - 2 * t) + dx * t * (1 - t) *
+        ((1 - t) * (b[1] - p[1]) / (b[0] - p[0]) - t * (q[1] - a[1]) / (q[0] - a[0]));
+}
+
+export const riverWidth = x => 12 + 14 * ease(-800, -600, x) + 14 * ease(200, 480, x);
+
+function findRiverEndX(heightAt) {
+    let x = -1080;
+    while (x <= 480 && heightAt(x, riverCenter(x)) >= 0.05) x += 0.5;
+    return x;
+}
+
+export function createWaterData({ grid, heightAt }) {
+    const riverEndX = findRiverEndX(heightAt);
+    const shared = { level: 0.1, depth: 0.1, flow: [0.1, 0.1], kind: 'sea' };
+
+    function waterAt(x, z, out) {
+        const h = heightAt(x, z);
+        if (h < 0) {
+            const r = out === undefined ? shared : out;
+            let f = r.flow;
+            if (!f) f = r.flow = [0.0, 0.0];
+            r.level = 0.0;
+            r.depth = -h;
+            f[0] = 0.0;
+            f[1] = 0.0;
+            r.kind = 'sea';
+            return r;
+        }
+        if (x >= -1080 && x <= riverEndX) {
+            const zc = riverCenter(x), hw = riverWidth(x);
+            if (Math.abs(z - zc) <= hw) {
+                const r = out === undefined ? shared : out;
+                let f = r.flow;
+                if (!f) f = r.flow = [0.0, 0.0];
+                const x0 = Math.max(-1080, x - 0.5), x1 = Math.min(480, x + 0.5);
+                const dx = x1 - x0, dz = riverCenter(x1) - riverCenter(x0);
+                const inv = 1 / Math.sqrt(dx * dx + dz * dz);
+                f[0] = dx * inv;
+                f[1] = dz * inv;
+                if (x >= -890 && x <= -870) {
+                    r.level = meshHeightAt(grid, x, z) + 0.25;
+                    r.depth = 0.5;
+                    r.kind = 'fall';
+                } else {
+                    r.level = heightAt(x, zc) + 0.25;
+                    r.depth = 0.5;
+                    r.kind = 'river';
+                }
+                return r;
+            }
+        }
+        return null;
+    }
+
+    return { waterAt, riverCenter, riverWidth, riverEndX };
+}
+
+function buildSeaGeometry(T) {
+    const cells = 44, step = 128, half = (cells * step) / 2;
+    const side = cells + 1;
+    const pos = new Float32Array(side * side * 3);
+    const indices = [];
+    let p = 0;
+    for (let j = 0; j < side; j++) {
+        const z = -half + j * step;
+        for (let i = 0; i < side; i++, p += 3) {
+            pos[p] = -half + i * step;
+            pos[p + 1] = 0;
+            pos[p + 2] = z;
+            if (i < cells && j < cells) {
+                const a = j * side + i;
+                indices.push(a, a + side, a + 1, a + 1, a + side, a + side + 1);
+            }
+        }
+    }
+    const geo = new T.BufferGeometry();
+    geo.setAttribute('position', new T.BufferAttribute(pos, 3));
+    geo.setIndex(indices);
+    return geo;
+}
+
+function appendStripSection(xs, heightSample, endFadeX, state) {
+    const startRow = state.rows;
+    const isFall = endFadeX === null;
+    for (let k = 0; k < xs.length; k++) {
+        const x = xs[k], zc = riverCenter(x), hw = riverWidth(x);
+        if (k > 0) {
+            const px = xs[k - 1], pzc = riverCenter(px);
+            state.arc += Math.hypot(x - px, zc - pzc);
+        }
+        const alpha = isFall ? 1 : unit((endFadeX - x) / 20);
+        const rapid = isFall
+            ? (x < -884 ? 0.3 + 0.7 * ease(-890, -884, x) : 1 - 0.35 * ease(-874, -870, x))
+            : (x <= -890 ? 0.3 * ease(-906, -890, x) : 0.65 * (1 - ease(-870, -844, x)));
+        const xL = Math.max(-1080, x - 1), xR = Math.min(480, x + 1);
+        const slopeX = (heightSample(xL, riverCenter(xL)) - heightSample(xR, riverCenter(xR))) / (xR - xL);
+        const nLen = Math.hypot(slopeX, 1);
+        const nx = slopeX / nLen, ny = 1 / nLen;
+        for (const s of [-1, 0, 1]) {
+            const z = zc + s * hw;
+            const y = heightSample(x, z) + 0.25;
+            state.pos.push(x, y, z);
+            state.norm.push(nx, ny, 0);
+            state.uv.push(state.arc, s);
+            state.alpha.push(alpha);
+            state.rapid.push(rapid);
+        }
+        state.rows++;
+    }
+    for (let r = startRow; r < state.rows - 1; r++) {
+        const a = r * 3;
+        state.idx.push(a, a + 1, a + 3, a + 1, a + 4, a + 3);
+        state.idx.push(a + 1, a + 2, a + 4, a + 2, a + 5, a + 4);
+    }
+}
+
+function makeStripGeometry(T, state) {
+    const geo = new T.BufferGeometry();
+    geo.setAttribute('position', new T.Float32BufferAttribute(state.pos, 3));
+    geo.setAttribute('normal', new T.Float32BufferAttribute(state.norm, 3));
+    geo.setAttribute('uv', new T.Float32BufferAttribute(state.uv, 2));
+    geo.setAttribute('alpha', new T.Float32BufferAttribute(state.alpha, 1));
+    geo.setAttribute('rapid', new T.Float32BufferAttribute(state.rapid, 1));
+    geo.setIndex(state.idx);
+    geo.computeBoundingSphere();
+    return geo;
+}
+
+function buildRiverAndFallGeometries(T, grid, heightAt, riverEndX) {
+    const riverState = { pos: [], norm: [], uv: [], alpha: [], rapid: [], idx: [], rows: 0, arc: 0 };
+    const upperXs = [];
+    for (let x = -1080; x < -890; x += 8) upperXs.push(x);
+    upperXs.push(-890);
+    appendStripSection(upperXs, heightAt, riverEndX, riverState);
+
+    const fallState = { pos: [], norm: [], uv: [], alpha: [], rapid: [], idx: [], rows: 0, arc: riverState.arc };
+    const fallXs = [];
+    for (let x = -890; x <= -870; x += 2) fallXs.push(x);
+    appendStripSection(fallXs, (x, z) => meshHeightAt(grid, x, z), null, fallState);
+
+    // Keep flow UV arc-length continuous across both waterfall seams (-890 and -870).
+    riverState.arc = fallState.arc;
+    const lowerXs = [];
+    for (let x = -870; x < riverEndX - 0.25; x += 8) lowerXs.push(x);
+    lowerXs.push(riverEndX);
+    appendStripSection(lowerXs, heightAt, riverEndX, riverState);
+
+    return {
+        riverGeo: makeStripGeometry(T, riverState),
+        fallGeo: makeStripGeometry(T, fallState),
+    };
+}
+
+const SEA_VERT = `
+#include <common>
+#include <fog_pars_vertex>
+varying vec3 vWorldPos;
+void main() {
+    vec4 wp = modelMatrix * vec4(position, 1.0);
+    vWorldPos = wp.xyz;
+    vec4 mvPosition = viewMatrix * wp;
+    gl_Position = projectionMatrix * mvPosition;
+    #include <fog_vertex>
+}
+`;
+
+const SEA_FRAG = `
+#include <common>
+#include <fog_pars_fragment>
+uniform float uTime;
+uniform vec3 uSunDir;
+uniform vec3 uSunColor;
+uniform vec3 uSkyColor;
+varying vec3 vWorldPos;
+
+void main() {
+    vec2 p = vWorldPos.xz;
+    float t = uTime;
+    float w1 = sin(dot(p, vec2(0.083, 0.049)) + t * 1.25);
+    float w2 = sin(dot(p, vec2(-0.041, 0.097)) - t * 1.05);
+    float w3 = sin(dot(p, vec2(0.165, -0.118)) + t * 1.85) * 0.55;
+    float w4 = cos(dot(p, vec2(-0.23, -0.19)) - t * 1.45) * 0.45;
+    vec3 toEye = cameraPosition - vWorldPos;
+    float dist = length(toEye);
+    vec3 V = toEye / max(dist, 0.001);
+    float atten = 1.0 / (1.0 + dist * 0.0055);
+    vec3 N = normalize(vec3((w1 * 0.028 + w3 * 0.022 - w4 * 0.018) * atten, 1.0, (w2 * 0.028 - w3 * 0.020 + w4 * 0.018) * atten));
+
+    float fresnel = pow(1.0 - clamp(dot(N, V), 0.0, 1.0), 4.2);
+    vec3 deepCol = vec3(0.012, 0.088, 0.152);
+    vec3 shallowCol = vec3(0.024, 0.175, 0.245);
+    float swell = clamp(0.5 + 0.16 * w1 + 0.16 * w2 + 0.10 * w3 + 0.08 * w4, 0.0, 1.0);
+    vec3 baseWater = mix(deepCol, shallowCol, swell * 0.38) * (0.36 + 0.84 * max(uSunDir.y, 0.08));
+    vec3 reflCol = mix(uSkyColor * 0.54, uSkyColor * 0.94 + uSunColor * 0.14, fresnel);
+    vec3 col = mix(baseWater, reflCol, clamp(0.14 + 0.78 * fresnel, 0.0, 0.94));
+
+    vec3 H = normalize(uSunDir + V);
+    float spec = pow(max(dot(N, H), 0.0), 180.0) * max(uSunDir.y + 0.12, 0.0);
+    col += uSunColor * spec * 1.65;
+
+    gl_FragColor = vec4(col, 1.0);
+    #include <tonemapping_fragment>
+    #include <colorspace_fragment>
+    #include <fog_fragment>
+}
+`;
+
+const FLOW_VERT = `
+#include <common>
+#include <fog_pars_vertex>
+attribute float alpha;
+attribute float rapid;
+varying vec3 vWorldPos;
+varying vec3 vNorm;
+varying vec2 vFlowUv;
+varying float vAlpha;
+varying float vRapid;
+
+void main() {
+    vec4 wp = modelMatrix * vec4(position, 1.0);
+    vWorldPos = wp.xyz;
+    vNorm = normalize(mat3(modelMatrix) * normal);
+    vFlowUv = uv;
+    vAlpha = alpha;
+    vRapid = rapid;
+    vec4 mvPosition = viewMatrix * wp;
+    gl_Position = projectionMatrix * mvPosition;
+    #include <fog_vertex>
+}
+`;
+
+const FLOW_FRAG = `
+#include <common>
+#include <fog_pars_fragment>
+uniform float uTime;
+uniform vec3 uSunDir;
+uniform vec3 uSunColor;
+uniform vec3 uSkyColor;
+varying vec3 vWorldPos;
+varying vec3 vNorm;
+varying vec2 vFlowUv;
+varying float vAlpha;
+varying float vRapid;
+
+float hash21(vec2 p) {
+    p = fract(p * vec2(123.34, 345.45));
+    p += dot(p, p + 34.345);
+    return fract(p.x * p.y);
+}
+
+float vnoise(vec2 p) {
+    vec2 i = floor(p);
+    vec2 f = fract(p);
+    f = f * f * (3.0 - 2.0 * f);
+    float a = hash21(i);
+    float b = hash21(i + vec2(1.0, 0.0));
+    float c = hash21(i + vec2(0.0, 1.0));
+    float d = hash21(i + vec2(1.0, 1.0));
+    return mix(mix(a, b, f.x), mix(c, d, f.x), f.y);
+}
+
+void main() {
+    if (vAlpha <= 0.002) discard;
+    float scroll = vFlowUv.x * 0.18 - uTime * mix(2.2, 7.2, vRapid);
+    float cross = vFlowUv.y;
+
+    float n1 = vnoise(vec2(scroll * 0.65, cross * 9.0));
+    float n2 = vnoise(vec2(scroll * 1.9 + 3.7, cross * 5.0));
+    float streak = n1 * 0.58 + n2 * 0.42;
+
+    vec3 V = normalize(cameraPosition - vWorldPos);
+    vec3 N = normalize(vNorm + vec3((n1 - 0.5) * 0.14, 0.0, (n2 - 0.5) * 0.14));
+    float fresnel = pow(1.0 - clamp(dot(N, V), 0.0, 1.0), 3.4);
+
+    float light = 0.34 + 0.80 * max(uSunDir.y, 0.08);
+    vec3 riverDeep = vec3(0.012, 0.115, 0.175) * light;
+    vec3 riverMid = vec3(0.036, 0.220, 0.285) * light;
+    vec3 col = mix(riverDeep, riverMid, streak);
+    col = mix(col, uSkyColor * 0.78, clamp(0.14 + 0.56 * fresnel, 0.0, 0.76));
+
+    float bankEdge = smoothstep(0.76, 0.99, abs(cross));
+    float steep = clamp((1.0 - vNorm.y) * 3.0, 0.0, 1.0);
+    float cascadeFoam = vRapid * clamp(0.16 + 0.34 * steep + 0.56 * smoothstep(0.28, 0.82, streak), 0.0, 0.88);
+    float foam = clamp(bankEdge * (0.24 + 0.32 * streak) + cascadeFoam, 0.0, 0.92);
+    vec3 foamCol = (vec3(0.84, 0.91, 0.95) * 0.65 + uSkyColor * 0.35) * clamp(light + 0.22, 0.3, 1.22);
+    col = mix(col, foamCol, foam * 0.78);
+
+    vec3 H = normalize(uSunDir + V);
+    float spec = pow(max(dot(N, H), 0.0), 110.0) * max(uSunDir.y + 0.1, 0.0) * (1.0 - 0.6 * foam);
+    col += uSunColor * spec * 1.15;
+
+    float edgeSoft = 1.0 - smoothstep(0.90, 1.0, abs(cross)) * (1.0 - vRapid * 0.35);
+    gl_FragColor = vec4(col, vAlpha * edgeSoft);
+    #include <tonemapping_fragment>
+    #include <colorspace_fragment>
+    #include <fog_fragment>
+}
+`;
+
+const MIST_VERT = `
+#include <common>
+#include <fog_pars_vertex>
+attribute vec4 aMist;
+uniform float uTime;
+varying vec2 vQuad;
+varying float vFade;
+
+void main() {
+    vQuad = position.xy * 2.0;
+    float life = fract(aMist.x + uTime * aMist.y);
+    vec3 base = vec3(instanceMatrix[3][0], instanceMatrix[3][1], instanceMatrix[3][2]);
+    base.y += life * aMist.z;
+    base.x += life * 4.5;
+    base.z += sin(uTime * 1.4 + aMist.x * 6.2831) * 1.6;
+    float scale = aMist.w * (0.65 + life * 0.85);
+    vec3 right = vec3(viewMatrix[0][0], viewMatrix[1][0], viewMatrix[2][0]);
+    vec3 up = vec3(viewMatrix[0][1], viewMatrix[1][1], viewMatrix[2][1]);
+    vec4 wp = vec4(base + (right * position.x + up * position.y) * scale, 1.0);
+    vFade = sin(life * 3.14159265) * 0.42;
+    vec4 mvPosition = viewMatrix * wp;
+    gl_Position = projectionMatrix * mvPosition;
+    #include <fog_vertex>
+}
+`;
+
+const MIST_FRAG = `
+#include <common>
+#include <fog_pars_fragment>
+uniform vec3 uSkyColor;
+uniform vec3 uSunColor;
+uniform vec3 uSunDir;
+varying vec2 vQuad;
+varying float vFade;
+
+void main() {
+    float r2 = dot(vQuad, vQuad);
+    if (r2 >= 1.0) discard;
+    float puff = (1.0 - r2) * (1.0 - r2);
+    float light = clamp(0.45 + 0.75 * max(uSunDir.y, 0.05), 0.35, 1.2);
+    vec3 col = (vec3(0.86, 0.91, 0.95) * 0.7 + uSkyColor * 0.2 + uSunColor * 0.1) * light;
+    gl_FragColor = vec4(col, puff * vFade);
+    #include <tonemapping_fragment>
+    #include <colorspace_fragment>
+    #include <fog_fragment>
+}
+`;
+
+function buildMistMesh(T, grid, sharedUniforms, detailLayer) {
+    const count = 40;
+    const quad = new T.PlaneGeometry(1, 1);
+    const meta = new Float32Array(count * 4);
+    let seed = 4032;
+    const rnd = () => {
+        seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+        return seed / 4294967296;
+    };
+    const mat = new T.ShaderMaterial({
+        uniforms: sharedUniforms,
+        vertexShader: MIST_VERT,
+        fragmentShader: MIST_FRAG,
+        transparent: true,
+        depthWrite: false,
+        fog: true,
+    });
+    const mist = new T.InstancedMesh(quad, mat, count);
+    mist.name = 'W2 water mist';
+    mist.layers.set(detailLayer);
+    mist.castShadow = false;
+    mist.receiveShadow = false;
+    mist.renderOrder = 2;
+
+    const zBase = riverCenter(-872), hw = riverWidth(-872);
+    const m4 = new T.Matrix4();
+    for (let i = 0; i < count; i++) {
+        const x = -875 + rnd() * 7.5;
+        const z = zBase + (rnd() * 2 - 1) * (hw * 0.92);
+        const y = meshHeightAt(grid, x, z) + 0.9 + rnd() * 1.8;
+        m4.makeTranslation(x, y, z);
+        mist.setMatrixAt(i, m4);
+        meta[i * 4] = i / count;
+        meta[i * 4 + 1] = 0.22 + rnd() * 0.24;
+        meta[i * 4 + 2] = 4.5 + rnd() * 5.5;
+        meta[i * 4 + 3] = 4.2 + rnd() * 4.0;
+    }
+    quad.setAttribute('aMist', new T.InstancedBufferAttribute(meta, 4));
+    mist.instanceMatrix.needsUpdate = true;
+    mist.computeBoundingSphere();
+    if (mist.boundingSphere) mist.boundingSphere.radius += 16;
+    return mist;
+}
+
+export function installWater(T, scene, terrain, hooks = {}) {
+    const { grid, heightAt } = terrain;
+    const data = createWaterData(terrain);
+    const detailLayer = typeof hooks.detailLayer === 'number' ? hooks.detailLayer : 1;
+    const sunLight = hooks.sunLight || scene.children?.find(c => c.isDirectionalLight) || null;
+    const hemiLight = scene.children?.find(c => c.isHemisphereLight) || null;
+    const sunVector = hooks.sunVector || null;
+
+    const uTime = { value: 0 };
+    const uSunDir = { value: new T.Vector3(0.35, 0.82, 0.45).normalize() };
+    const uSunColor = { value: new T.Color(0xfff1e6) };
+    const uSkyColor = { value: new T.Color(0xbae6fd) };
+
+    const makeUniforms = () => {
+        const u = T.UniformsUtils.clone(T.UniformsLib.fog);
+        u.uTime = uTime;
+        u.uSunDir = uSunDir;
+        u.uSunColor = uSunColor;
+        u.uSkyColor = uSkyColor;
+        return u;
+    };
+
+    const seaMat = new T.ShaderMaterial({
+        uniforms: makeUniforms(),
+        vertexShader: SEA_VERT,
+        fragmentShader: SEA_FRAG,
+        polygonOffset: true,
+        polygonOffsetFactor: 1,
+        polygonOffsetUnits: 4,
+        fog: true,
+    });
+    const sea = new T.Mesh(buildSeaGeometry(T), seaMat);
+    sea.name = 'W2 water sea';
+    sea.frustumCulled = false;
+    sea.castShadow = false;
+    sea.receiveShadow = false;
+
+    const flowMat = new T.ShaderMaterial({
+        uniforms: makeUniforms(),
+        vertexShader: FLOW_VERT,
+        fragmentShader: FLOW_FRAG,
+        polygonOffset: true,
+        polygonOffsetFactor: -4,
+        polygonOffsetUnits: -4,
+        transparent: true,
+        depthWrite: false,
+        fog: true,
+    });
+    const { riverGeo, fallGeo } = buildRiverAndFallGeometries(T, grid, heightAt, data.riverEndX);
+    const river = new T.Mesh(riverGeo, flowMat);
+    river.name = 'W2 water river';
+    river.castShadow = false;
+    river.receiveShadow = false;
+    river.renderOrder = 1;
+
+    const fall = new T.Mesh(fallGeo, flowMat);
+    fall.name = 'W2 water fall';
+    fall.castShadow = false;
+    fall.receiveShadow = false;
+    fall.renderOrder = 1;
+
+    const mist = buildMistMesh(T, grid, makeUniforms(), detailLayer);
+
+    scene.add(sea, river, fall, mist);
+
+    function syncLighting() {
+        if (sunVector && (sunVector.x || sunVector.y || sunVector.z)) {
+            uSunDir.value.copy(sunVector).normalize();
+        } else if (sunLight) {
+            uSunDir.value.copy(sunLight.position).normalize();
+        }
+        if (sunLight && sunLight.color) uSunColor.value.copy(sunLight.color);
+        if (hemiLight && hemiLight.color) uSkyColor.value.copy(hemiLight.color);
+        else if (scene.fog && scene.fog.color) uSkyColor.value.copy(scene.fog.color);
+    }
+
+    function prime(x, z) {
+        sea.position.set(snap64(x), 0, snap64(z));
+        syncLighting();
+    }
+
+    function update(x, z, dt = 1 / 60) {
+        uTime.value += dt;
+        const sx = snap64(x), sz = snap64(z);
+        if (sea.position.x !== sx || sea.position.z !== sz) sea.position.set(sx, 0, sz);
+        syncLighting();
+    }
+
+    syncLighting();
+    return {
+        waterAt: data.waterAt,
+        riverEndX: data.riverEndX,
+        prime,
+        update,
+        meshes: { sea, river, fall, mist },
+    };
+}
