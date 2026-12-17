@@ -93,6 +93,8 @@ LEAK = """async () => {
         }
     }
     async function sample() {
+        const end=points.at(-1);
+        w.prime(end[0],end[1]); // settle chunk streaming: on slow CI runners the loads lag the route (31 vs 30 bodies)
         renderer.getContext().finish();
         await new Promise(requestAnimationFrame);
         gc(); gc();
