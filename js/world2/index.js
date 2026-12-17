@@ -1,5 +1,6 @@
 import { clipmap } from './clipmap.js';
 import { LAND, bakeTerrain } from './terrain.js';
+import { GRID } from './grid.js';
 import { stream } from './chunks.js';
 import { installWater } from './water.js';
 
@@ -30,20 +31,24 @@ function limit(body, heightAt, clearance) {
     body.aabbNeedsUpdate = true;
 }
 
-// Bake the coastline once. Both map scales then need just one canvas blit.
+// Bake the coastline once at 8 m per pixel. Both map scales then need just one canvas blit.
 function landMask(grid) {
+    const { x0, z0, step, nx, nz } = GRID, k = 2, px = step * k;
     const image = document.createElement('canvas');
-    const n = image.width = image.height = Math.sqrt(grid.length);
-    const ctx = image.getContext('2d'), pixels = ctx.createImageData(n,n);
-    for (let i = 0; i < grid.length; i++) {
-        if (grid[i] <= 0) continue;
-        pixels.data[4*i] = 80;
-        pixels.data[4*i+1] = 116;
-        pixels.data[4*i+2] = 85;
-        pixels.data[4*i+3] = 255;
+    const w = image.width = Math.ceil(nx / k), h = image.height = Math.ceil(nz / k);
+    const ctx = image.getContext('2d'), pixels = ctx.createImageData(w, h);
+    for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
+        if (grid[j * k * nx + i * k] <= 0) continue;
+        const p = 4 * (j * w + i);
+        pixels.data[p] = 80;
+        pixels.data[p+1] = 116;
+        pixels.data[p+2] = 85;
+        pixels.data[p+3] = 255;
     }
     ctx.putImageData(pixels,0,0);
-    return (g,x,z,scale) => g.drawImage(image,(-1666-x)*scale,(-1666-z)*scale,n*4*scale,n*4*scale);
+    // Pixel (i,j) is centred on node (2i,2j).
+    const left = x0 - px / 2, top = z0 - px / 2;
+    return (g,x,z,scale) => g.drawImage(image,(left-x)*scale,(top-z)*scale,w*px*scale,h*px*scale);
 }
 
 export function installWorld2({ THREE, CANNON, scene, physicsWorld, material, profile, player, state,
@@ -53,7 +58,7 @@ export function installWorld2({ THREE, CANNON, scene, physicsWorld, material, pr
     const sw = navigator.serviceWorker;
     if (sw && !sw.controller) {
         sw.addEventListener('controllerchange', () => {
-            for (const file of ['index.js', 'terrain.js', 'base.js', 'cresta-data.js', 'chunks.js', 'clipmap.js', 'water.js']) {
+            for (const file of ['index.js', 'terrain.js', 'base.js', 'cresta-data.js', 'chunks.js', 'clipmap.js', 'water.js', 'grid.js']) {
                 fetch(new URL(file, import.meta.url)).catch(() => {});
             }
         }, { once: true });

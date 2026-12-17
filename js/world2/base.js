@@ -1,4 +1,4 @@
-const LAND = [[-1450,-1000],[-1300,-1300],[-900,-1450],[-400,-1380],[100,-1450],[260,-1250],[330,-1000],[300,-600],[380,-300],[420,200],[395,620],[400,900],[560,1150],[520,1400],[300,1500],[0,1450],[-300,1500],[-700,1420],[-1100,1300],[-1400,1000],[-1500,500],[-1550,0],[-1520,-500]];
+const LAND = [[-1450,-1000],[-1300,-1300],[-900,-1450],[-1000,-2050],[-500,-2450],[300,-2650],[1100,-2500],[1900,-2200],[2400,-1600],[2650,-800],[2550,100],[2650,900],[2400,1700],[2600,2400],[2200,3000],[1400,3250],[500,3150],[-300,2900],[-800,2300],[-1100,1300],[-1400,1000],[-1500,500],[-1550,0],[-1520,-500]];
 const RIVER = [[-1080,380],[-990,350],[-900,360],[-820,368],[-740,375],[-660,400],[-560,450],[-440,455],[-330,410],[-210,415],[-90,460],[30,470],[150,440],[260,455],[360,470],[480,482]];
 
 const unit = t => Math.min(1, Math.max(0,t));
@@ -11,16 +11,24 @@ function bump(x,z,a,b,r,k=1.6) {
 }
 
 // Zero inside the polygon. The outside blend has zero derivative on the edge.
+// Result is min(distance, 160) outside; the box and inside tests only skip work.
+const BOX = LAND.reduce((b,[x,z]) => [Math.min(b[0],x-160),Math.min(b[1],z-160),Math.max(b[2],x+160),Math.max(b[3],z+160)],
+  [Infinity,Infinity,-Infinity,-Infinity]);
 function offshore(x,z) {
+  if(x<=BOX[0]||z<=BOX[1]||x>=BOX[2]||z>=BOX[3]) return 160;
   let inside=false, best=160*160;
+  for(let i=0,j=LAND.length-1;i<LAND.length;j=i++) {
+    const a=LAND[j], b=LAND[i];
+    if((a[1]>z)!==(b[1]>z) && x-a[0]<(b[0]-a[0])*(z-a[1])/(b[1]-a[1])) inside=!inside;
+  }
+  if(inside) return 0;
   for(let i=0,j=LAND.length-1;i<LAND.length;j=i++) {
     const a=LAND[j], b=LAND[i], dx=b[0]-a[0], dz=b[1]-a[1];
     const u=x-a[0], v=z-a[1];
-    if((a[1]>z)!==(b[1]>z) && u<dx*v/dz) inside=!inside;
     const t=unit((u*dx+v*dz)/(dx*dx+dz*dz));
     best=Math.min(best,(u-t*dx)**2+(v-t*dz)**2);
   }
-  return inside?0:Math.sqrt(best);
+  return Math.sqrt(best);
 }
 
 // Interpolate the monotone-x Palma centreline with shared endpoint tangents.

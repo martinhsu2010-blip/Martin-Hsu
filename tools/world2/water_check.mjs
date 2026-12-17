@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import inspector from 'node:inspector';
 import v8 from 'node:v8';
 import * as THREE from '../../libs/three/build/three.module.js';
-import { LAND, bakeTerrain } from '../../js/world2/terrain.js';
+import { LAND, GRID, bakeTerrain } from '../../js/world2/terrain.js';
 import * as BaseMod from '../../js/world2/base.js';
 import * as ClipmapMod from '../../js/world2/clipmap.js';
 
@@ -63,11 +63,11 @@ await check('1_sea_below_zero', async () => {
     const out = { level: 0, depth: 0, flow: [0, 0], kind: '' };
 
     let inlandBelow = 0, inlandSea = 0, seaSamples = 0, nonSeaChecked = 0;
-    for (let j = 0; j < 833; j++) {
-        const z = j * 4 - 1664;
-        for (let i = 0; i < 833; i++) {
-            const x = i * 4 - 1664;
-            const h = grid[j * 833 + i];
+    for (let j = 0; j < GRID.nz; j++) {
+        const z = GRID.z0 + j * GRID.step;
+        for (let i = 0; i < GRID.nx; i++) {
+            const x = GRID.x0 + i * GRID.step;
+            const h = grid[j * GRID.nx + i];
             const inside = inPoly(x, z, LAND);
             if (inside && h < 0) {
                 inlandBelow++;
