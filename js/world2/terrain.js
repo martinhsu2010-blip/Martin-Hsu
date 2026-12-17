@@ -1,6 +1,8 @@
 import {baseHeightFn} from './base.js';
 import {x0,z0,nx,nz,data} from './cresta-data.js';
+import {GRID} from './grid.js';
 export {LAND,baseHeightFn} from './base.js';
+export {GRID} from './grid.js';
 
 const delta=new Int16Array(nx*nz);
 {
@@ -33,14 +35,15 @@ export function heightFn(x,z) {
 
 export function bakeTerrain({roads=[],junctions=[]}={}) {
   if(roads.length || junctions.length) throw new Error('S1 accepts empty road data only');
-  const n=833, grid=new Float32Array(n*n);
-  for(let j=0;j<n;j++) for(let i=0;i<n;i++)
-    grid[j*n+i]=heightFn(i*4-1664,j*4-1664);
+  const {x0:gx,z0:gz,step,nx:w,nz:h}=GRID, grid=new Float32Array(w*h);
+  for(let j=0;j<h;j++) for(let i=0;i<w;i++)
+    grid[j*w+i]=heightFn(gx+i*step,gz+j*step);
+  const r=1/step, ox=-gx*r, oz=-gz*r;
   function heightAt(x,z) {
-    const a=Math.min(n-1,Math.max(0,x*.25+416)), b=Math.min(n-1,Math.max(0,z*.25+416));
-    const i=Math.min(n-2,a|0), j=Math.min(n-2,b|0), k=j*n+i;
+    const a=Math.min(w-1,Math.max(0,x*r+ox)), b=Math.min(h-1,Math.max(0,z*r+oz));
+    const i=Math.min(w-2,a|0), j=Math.min(h-2,b|0), k=j*w+i;
     const u=a-i,v=b-j;
-    return (1-v)*((1-u)*grid[k]+u*grid[k+1])+v*((1-u)*grid[k+n]+u*grid[k+n+1]);
+    return (1-v)*((1-u)*grid[k]+u*grid[k+1])+v*((1-u)*grid[k+w]+u*grid[k+w+1]);
   }
   function support(body,clearance) {
     const p=body.position, floor=heightAt(p.x,p.z)+clearance;
@@ -50,5 +53,5 @@ export function bakeTerrain({roads=[],junctions=[]}={}) {
       body.aabbNeedsUpdate=true;
     }
   }
-  return {grid,heightAt,support};
+  return {grid,heightAt,support,GRID};
 }

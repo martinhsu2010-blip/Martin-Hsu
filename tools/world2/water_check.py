@@ -237,7 +237,7 @@ def check_old_index(browser, url):
             if (waters.length < 3) throw Error('water meshes missing under old index.html');
             w.update(96, 24, 1 / 60);
             renderer.render(scene, camera);
-            return { waterMeshes: waters.length, seaAtMouth: w.waterAt(480, 482)?.kind };
+            return { waterMeshes: waters.length, seaAtMouth: w.waterAt(420, 470)?.kind };
         }""")
         assert state['seaAtMouth'] == 'sea', f'{label} unexpected waterAt: {state}'
         assert not errors, f'{label} post-render errors: {errors}'

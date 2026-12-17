@@ -1,7 +1,11 @@
+import { GRID } from './grid.js';
+
 // World 2 visual grid. Coordinates are exact multiples of the 4 m bake spacing.
-const N = 833, SIDE = 65, TOP = SIDE * SIDE, COUNT = TOP + 256;
+const NX = GRID.nx, NZ = GRID.nz, SIDE = 65, TOP = SIDE * SIDE, COUNT = TOP + 256;
+const OX = -GRID.x0 / GRID.step, OZ = -GRID.z0 / GRID.step;
 const unit = x => Math.min(1, Math.max(0, x));
-const node = x => Math.min(N - 1, Math.max(0, Math.round(x / 4) + 416));
+const nodeX = x => Math.min(NX - 1, Math.max(0, Math.round(x / GRID.step) + OX));
+const nodeZ = z => Math.min(NZ - 1, Math.max(0, Math.round(z / GRID.step) + OZ));
 
 function detail(T) {
     const pixels = new Uint8Array(256 * 256 * 4);
@@ -67,12 +71,12 @@ export function meshHeightAt(gridOrX, xOrZ, maybeZ) {
     const z = typeof gridOrX === 'number' ? xOrZ : maybeZ;
     const gx = Math.floor(x / 8), gz = Math.floor(z / 8);
     const u = (x - gx * 8) * 0.125, v = (z - gz * 8) * 0.125;
-    let i0 = gx * 2 + 416, i1 = i0 + 2, j0 = gz * 2 + 416, j1 = j0 + 2;
-    if (i0 < 0) i0 = 0; else if (i0 > N - 1) i0 = N - 1;
-    if (i1 < 0) i1 = 0; else if (i1 > N - 1) i1 = N - 1;
-    if (j0 < 0) j0 = 0; else if (j0 > N - 1) j0 = N - 1;
-    if (j1 < 0) j1 = 0; else if (j1 > N - 1) j1 = N - 1;
-    const h00 = g[j0 * N + i0], h10 = g[j0 * N + i1], h01 = g[j1 * N + i0], h11 = g[j1 * N + i1];
+    let i0 = gx * 2 + OX, i1 = i0 + 2, j0 = gz * 2 + OZ, j1 = j0 + 2;
+    if (i0 < 0) i0 = 0; else if (i0 > NX - 1) i0 = NX - 1;
+    if (i1 < 0) i1 = 0; else if (i1 > NX - 1) i1 = NX - 1;
+    if (j0 < 0) j0 = 0; else if (j0 > NZ - 1) j0 = NZ - 1;
+    if (j1 < 0) j1 = 0; else if (j1 > NZ - 1) j1 = NZ - 1;
+    const h00 = g[j0 * NX + i0], h10 = g[j0 * NX + i1], h01 = g[j1 * NX + i0], h11 = g[j1 * NX + i1];
     return u + v <= 1 ? h00 + u * (h10 - h00) + v * (h01 - h00)
         : (1 - u) * h01 + (1 - v) * h10 + (u + v - 1) * h11;
 }
@@ -85,9 +89,9 @@ export function clipmap(T, scene, {grid, heightAt}) {
     const normal = new T.Vector3();
     const ringHeightAt = (x,z) => meshHeightAt(grid,x,z);
     function normalAt(x,z) {
-        const i = node(x), j = node(z), k = j*N+i;
-        return normal.set((grid[i ? k-1 : k] - grid[i<N-1 ? k+1 : k]) / 8, 1,
-            (grid[j ? k-N : k] - grid[j<N-1 ? k+N : k]) / 8).normalize();
+        const i = nodeX(x), j = nodeZ(z), k = j*NX+i;
+        return normal.set((grid[i ? k-1 : k] - grid[i<NX-1 ? k+1 : k]) / 8, 1,
+            (grid[j ? k-NX : k] - grid[j<NZ-1 ? k+NX : k]) / 8).normalize();
     }
 
     function surfaceAt(x,z) {
@@ -102,7 +106,7 @@ export function clipmap(T, scene, {grid, heightAt}) {
         for (let j = 0, p = 0; j < SIDE; j++) {
             const z = cz + (j-32)*cell;
             for (let i = 0; i < SIDE; i++, p += 9) {
-                const x = cx + (i-32)*cell, h = grid[node(z)*N+node(x)];
+                const x = cx + (i-32)*cell, h = grid[nodeZ(z)*NX+nodeX(x)];
                 const n = normalAt(x,z);
                 a[p] = x; a[p+1] = h; a[p+2] = z;
                 a[p+3] = n.x; a[p+4] = n.y; a[p+5] = n.z;

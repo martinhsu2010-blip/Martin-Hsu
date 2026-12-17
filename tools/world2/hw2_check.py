@@ -149,9 +149,10 @@ ROUTE = """points => {
         return q.y-wheel.suspensionRestLength-wheel.radius-h(q.x,q.z);
     }));
     toggle();
-    tp(700,200);p.body.velocity.x=2;update();
-    check(p.body.position.x<=460.01 && p.body.velocity.x<=.001 && clearance(p.body)>=1.21 &&
-        (p.body.aabbNeedsUpdate || Math.abs(p.body.aabb.upperBound.x-460.42)<.001),'limit');
+    tp(2800,100);p.body.velocity.x=2;const px0=p.body.position.x,pz0=p.body.position.z;update();
+    const outward=p.body.velocity.x*(px0-p.body.position.x)+p.body.velocity.z*(pz0-p.body.position.z);
+    check(p.body.position.x<=2593.55 && outward<=.001 && clearance(p.body)>=1.21 &&
+        (p.body.aabbNeedsUpdate || Math.abs(p.body.aabb.upperBound.x-p.body.position.x-.42)<.001),'limit');
     return {teleports,foot,drive,origin,falls,snag,hits,rays,wheelMin,coast:h(...points[0])};
 }"""
 STREAM = """() => {
