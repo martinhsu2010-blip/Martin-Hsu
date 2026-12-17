@@ -1,3 +1,4 @@
+import { clipmap } from './clipmap.js';
 import { LAND, bakeTerrain } from './terrain.js';
 import { stream } from './chunks.js';
 
@@ -28,40 +29,58 @@ function limit(body, heightAt, clearance) {
     body.aabbNeedsUpdate = true;
 }
 
-function placeholder(THREE, heightAt) {
-    const geometry = new THREE.PlaneGeometry(3328, 3328, 104, 104);
-    geometry.rotateX(-Math.PI / 2);
-    const p = geometry.attributes.position;
-    for (let i = 0; i < p.count; i++) p.setY(i, heightAt(p.getX(i), p.getZ(i)));
-    return new THREE.Mesh(geometry, new THREE.MeshStandardMaterial({ color: 0x79905a, flatShading: true }));
-}
-
-function drawLand(ctx, x, z, scale) {
-    ctx.fillStyle = '#507455';
-    ctx.beginPath();
-    for (let i = 0; i < LAND.length; i++) {
-        const px = (LAND[i][0] - x) * scale, py = (LAND[i][1] - z) * scale;
-        if (i) ctx.lineTo(px, py); else ctx.moveTo(px, py);
+// Bake the coastline once. Both map scales then need just one canvas blit.
+function landMask(grid) {
+    const image = document.createElement('canvas');
+    const n = image.width = image.height = Math.sqrt(grid.length);
+    const ctx = image.getContext('2d'), pixels = ctx.createImageData(n,n);
+    for (let i = 0; i < grid.length; i++) {
+        if (grid[i] <= 0) continue;
+        pixels.data[4*i] = 80;
+        pixels.data[4*i+1] = 116;
+        pixels.data[4*i+2] = 85;
+        pixels.data[4*i+3] = 255;
     }
-    ctx.closePath();
-    ctx.fill();
+    ctx.putImageData(pixels,0,0);
+    return (g,x,z,scale) => g.drawImage(image,(-1666-x)*scale,(-1666-z)*scale,n*4*scale,n*4*scale);
 }
 
-export function installWorld2({ THREE, CANNON, scene, physicsWorld, material, profile, player, state }) {
+export function installWorld2({ THREE, CANNON, scene, physicsWorld, material, profile, player, state,
+    camera, sunVector, sunLight }) {
     // On a first visit the dynamic imports can precede service worker activation.
     // Replay those same-origin reads once under the worker for its runtime cache.
     const sw = navigator.serviceWorker;
     if (sw && !sw.controller) {
         sw.addEventListener('controllerchange', () => {
-            for (const file of ['index.js', 'terrain.js', 'base.js', 'cresta-data.js', 'chunks.js']) {
+            for (const file of ['index.js', 'terrain.js', 'base.js', 'cresta-data.js', 'chunks.js', 'clipmap.js']) {
                 fetch(new URL(file, import.meta.url)).catch(() => {});
             }
         }, { once: true });
     }
     const start = performance.now();
-    const { heightAt } = bakeTerrain();
+    const terrain = bakeTerrain();
+    const { heightAt } = terrain;
     const bakeMs = performance.now() - start;
     const chunks = stream(CANNON, physicsWorld, heightAt, profile, 'Trimesh', material);
+    const visual = clipmap(THREE, scene, terrain);
+    const drawLand = landMask(terrain.grid);
+    const before = scene.onBeforeRender;
+    scene.onBeforeRender = function(renderer, scene, view, target) {
+        before.call(this, renderer, scene, view, target);
+        if (view !== camera) return;
+        const driving = state.mode === 'CAR';
+        const focus = driving ? state.currentVehicle.chassisBody.position : player.position;
+        const y = heightAt(focus.x, focus.z);
+        sunLight.target.position.y = y;
+        sunLight.position.y = y + 175 * Math.max(.35, sunVector.y);
+        sunLight.updateMatrixWorld();
+        sunLight.target.updateMatrixWorld();
+        if (!driving || state.cameraMode < 2) {
+            const p = camera.position;
+            p.y = Math.max(p.y, heightAt(p.x,p.z) + .6);
+            camera.updateMatrixWorld(true);
+        }
+    };
     const sleeping = new Set();
     const radius2 = chunks.load ** 2;
     let updateMs = 0;
@@ -81,15 +100,20 @@ export function installWorld2({ THREE, CANNON, scene, physicsWorld, material, pr
                 if (body.sleepState !== CANNON.Body.SLEEPING) sleeping.add(body);
             } else if (sleeping.delete(body)) body.wakeUp();
         }
-        chunks.update(x, z);
+        if (chunks.update(x, z)) visual.update(camera.position.x, camera.position.z, t);
+        else { visual.stats.level = -1; visual.stats.ms = 0; }
         updateMs = performance.now() - t;
     }
+    function prime(x,z) {
+        chunks.prime(x,z);
+        visual.prime(x,z);
+    }
     const ready = Promise.resolve().then(() => {
-        chunks.prime(spawn.x, spawn.z);
-        scene.add(placeholder(THREE, heightAt));
+        prime(spawn.x, spawn.z);
     });
     const extent = Math.max(...LAND.map(([x, z]) => Math.max(Math.abs(x - spawn.x), Math.abs(z - spawn.z))));
-    return { ready, PLACES, heightAt, prime: chunks.prime, update, districtAt, drawLand, extent, bakeMs,
+    return { ready, PLACES, heightAt, prime, update, districtAt, drawLand, extent, bakeMs,
+        surfaceAt: visual.surfaceAt, normalAt: visual.normalAt, setTint: visual.setTint, rebuild: visual.stats,
         get chunks() { return chunks.active.size; },
         get tris() { return chunks.active.size * 512; },
         get updateMs() { return updateMs; } };

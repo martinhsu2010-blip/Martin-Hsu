@@ -5,6 +5,7 @@ from pathlib import Path
 import re
 import shutil
 import statistics
+import subprocess
 import sys
 import threading
 
@@ -46,28 +47,28 @@ VIEW = """() => {
     const {info}=renderer;
     info.autoReset=false;
     gc(); gc();
-    const views=[];
-    for (const [x,z] of [[110,26],[0,468],[-720,700]]) {
+    const views=[], rings=scene.children.filter(m=>m.name.startsWith('W2 terrain '));
+    let calls=0, triangles=0;
+    for(const m of rings) {
+        if(!m.receiveShadow || m.castShadow || m.layers.mask!==1) throw Error('terrain flags');
+        m.onAfterRender=()=>{calls++; triangles+=m.geometry.index.count/3};
+    }
+    let summitEast;
+    for (const [x,z] of [[110,26],[0,468],[-720,700],[-1365,985]]) {
         if (w) w.prime(x,z);
-        const y=h(x,z);
-        camera.position.set(x,y+5,z-10);
-        camera.lookAt(x,y+1,z+20);
+        const y=h(x,z), east=x===-1365;
+        camera.position.set(x,y+5,z-(east?0:10));
+        camera.lookAt(x+(east?30:0),y+1,z+(east?0:20));
+        if(![...camera.position,...camera.quaternion].every(Number.isFinite)) throw Error('pose');
+        calls=triangles=0;
         info.reset();
         renderer.render(scene,camera);
         gc();
         views.push({calls:info.render.calls,triangles:info.render.triangles,...info.memory,
-            heap:performance.memory.usedJSHeapSize});
-    }
-    let summitEast;
-    if(w) {
-        const x=-1365,z=985,y=h(x,z);
-        w.prime(x,z);
-        camera.position.set(x,y+5,z);
-        camera.lookAt(x+30,y+1,z);
-        if(![...camera.position,...camera.quaternion].every(Number.isFinite)) throw Error('summit east');
-        info.reset();
-        renderer.render(scene,camera);
-        summitEast={calls:info.render.calls,y};
+            heap:performance.memory.usedJSHeapSize,terrain:{calls,triangles,
+                geometries:new Set(rings.map(m=>m.geometry)).size,
+                textures:new Set(rings.map(m=>m.material.map)).size}});
+        if(east) summitEast={calls:info.render.calls,y};
     }
     info.autoReset=true;
     return {views,summitEast,profile:STATE.profile,quality:STATE.quality,npcs:WORLD.pedestrians.length,firstFrame,
@@ -158,16 +159,22 @@ STREAM = """() => {
     const move=(x,z,prime)=>{
         p.body.position.set(x,w.heightAt(x,z)+1.22,z);
         p.body.aabbNeedsUpdate=true;
+        __VH.camera.position.set(x,p.body.position.y+5,z-10);
         if(prime) w.prime(x,z);
         else w.update(x,z,1/60);
     };
-    const times=[];
+    const times=[], rebuild=[0,0,0,0];
     let peak=0;
     for(let pass=0;pass<3;pass++) {
         move(-1200,-780,true);
         for(let i=1;i<=1200;i++) {
             move(-1200+i*1.2,-780+i*1.4,false);
-            if(pass===2) {times.push(w.updateMs);peak=Math.max(peak,w.chunks)}
+            if(pass===2) {
+                times.push(w.updateMs);
+                peak=Math.max(peak,w.chunks);
+                const {level,ms}=w.rebuild;
+                if(level>=0) rebuild[level]=Math.max(rebuild[level],ms);
+            }
         }
     }
     times.sort((a,b)=>a-b);
@@ -180,7 +187,7 @@ STREAM = """() => {
     const before=counts(),samples=[];
     for(let i=0;i<60;i++){cycle();samples.push(heap())}
     const after=counts();
-    return {p95:times[1139],max:times.at(-1),peak,triangles:peak*512,before,after,samples,
+    return {rebuild,p95:times[1139],max:times.at(-1),peak,triangles:peak*512,before,after,samples,
         delta:after.heap-before.heap,delta30to60:samples[59]-samples[29],bigStep:Math.max(0,...samples.slice(29).map((v,i,a)=>i?v-a[i-1]:0)),
         exact:['bodies','geometries','textures'].every(k=>before[k]===after[k])};
 }"""
@@ -199,7 +206,7 @@ def measure(browser, url, profile):
     ctx = browser.new_context(viewport={'width':480,'height':270}, service_workers='block',
         user_agent={'PHONE':'Android Mobile','TABLET':'iPad','DESKTOP':'Desktop'}[device])
     errors, warnings = [], []
-    def visit(query, seed=None):
+    def visit(query, seed=None, baseline=False):
         # Each view gets its own page heap. The context keeps the same origin storage.
         page = ctx.new_page()
         page.set_default_timeout(180000)
@@ -207,8 +214,19 @@ def measure(browser, url, profile):
         page.on('console',lambda m: (errors if m.type=='error' else warnings).append(m.text)
                 if m.type in ('error','warning') else None)
         page.add_init_script('('+INIT+')('+json.dumps(dict(profile=profile, save=seed))+')')
+        if baseline:
+            # Last released placeholder, before clipmaps. Same browser and camera path.
+            for path in ('index.html','js/world2/index.js'):
+                source=subprocess.check_output(['git','show','5d7db1d925e7a43bd756a5357ec1ab0710d64719:'+path])
+                mime='text/html' if path.endswith('html') else 'text/javascript'
+                page.route('**/'+path+'*',lambda route, request=None, *, body=source, kind=mime: route.fulfill(body=body,content_type=kind))
         page.goto(url+query, wait_until='domcontentloaded')
         page.wait_for_function('window.firstFrame?.done')
+        # Compare the same loaded player model on both sides. Otherwise one
+        # page can still hold the GLB decode buffers and the fallback meshes.
+        page.wait_for_load_state('networkidle')
+        page.wait_for_function('!!__VH.PLAYER.mixer')
+        page.evaluate('new Promise(requestAnimationFrame)')
         assert not errors, errors
         assert page.evaluate('localStorage.vh_save') == SAVE, page.evaluate('localStorage.vh_save')
         return page
@@ -216,9 +234,20 @@ def measure(browser, url, profile):
     legacy = page.evaluate(VIEW)
     print(profile,'legacy',json.dumps(legacy),flush=True)
     page.close()
-    page = visit('?world=2&fps=1&city=1&house=1&kit=1&light=1')
+    query='?world=2&fps=1&city=1&house=1&kit=1&light=1'
+    page = visit(query, baseline=True)
+    baseline=page.evaluate(VIEW)
+    print(profile,'baseline',json.dumps(baseline),flush=True)
+    page.close()
+    page = visit(query)
     world = page.evaluate(VIEW)
     print(profile,'world',json.dumps(world),flush=True)
+    for view,base in zip(world['views'],baseline['views']):
+        t=view['terrain']
+        assert not base['terrain']['calls'] and 4<=t['calls']<=(12 if device=='DESKTOP' else 8)
+        assert 0<t['triangles']<=(40000 if device=='DESKTOP' else 30000)
+        assert t['geometries']==4 and 1<=t['textures']<=2
+        assert view['heap']-base['heap']<=4*1024**2, (view,base)
     assert world['firstFrame']['ordered'] and world['quality']==legacy['quality']==quality
     assert legacy['profile']==world['profile']==device
     assert world['bodies']==world['chunks']+2 and page.evaluate('!!__VH.diag')
@@ -254,7 +283,7 @@ def measure(browser, url, profile):
     assert not errors,errors
     ctx.close()
     cap,tri=(45,23000) if device=='DESKTOP' else (34,17500)
-    return dict(physics=max(ratios)<=1.25,stream=stream['p95']<=4 and stream['max']<=8,
+    return dict(physics=max(ratios)<=1.25,stream=max(stream['rebuild'])<=1.5 and stream['p95']<=4 and stream['max']<=8,
         chunks=stream['peak']<=cap and stream['triangles']<=tri,bake=world['bake']<=1000,
         views=all(a[k]<=b[k] for a,b in zip(world['views'],legacy['views'])
             for k in ('calls','triangles','heap','textures','geometries')))
@@ -269,7 +298,7 @@ def offline(browser,url):
     page.wait_for_function('window.__VH?.world2?.chunks>0')
     page.evaluate('navigator.serviceWorker.ready.then(()=>true)')
     page.wait_for_function('!!navigator.serviceWorker.controller')
-    page.wait_for_function('''async () => (await Promise.all(['index','terrain','base','cresta-data','chunks'].map(
+    page.wait_for_function('''async () => (await Promise.all(['index','terrain','base','cresta-data','chunks','clipmap'].map(
         f=>caches.match('./js/world2/'+f+'.js')))).every(Boolean)''')
     ctx.set_offline(True)
     page.reload(wait_until='domcontentloaded')
