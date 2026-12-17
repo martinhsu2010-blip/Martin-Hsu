@@ -937,3 +937,4 @@ T-032 L1 S2b clipmap visual terrain: Codex prompt `specs/T-032-L1S2b-codex-promp
 T-032 L1 S2b merged (#442) and released (vh-2026-12-16-03, D-319). Next: Martin phone look (FPS, mountain size, sea cliffs), then S2c water or S2a-2 cliff revision.
 World 2 blank screen after S2b update fixed (old cached index.html + new module, D-320); released vh-2026-12-17-01. Next: Martin phone look of S2b.
 T-032 L1 S2b DONE: phone test passed (D-321). Next: Martin decides the sea-cliff look (S2a-2 or keep), then S2c water.
+T-032 L1 S2c water: Martin kept the sea cliffs and chose S2c first ("好，保留海崖，先做 S2c 海水"); Codex prompt `specs/T-032-L1S2c-codex-prompt.md` written (sea masked to outside LAND, river edges follow the terrain, lagoon over 5,203 below-zero inland cells).
