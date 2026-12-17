@@ -180,3 +180,5 @@ Mount Cresta S2a-1 released (vh-2026-12-16-02, D-315/D-316): summit (-1365,985) 
 S2b released (vh-2026-12-16-03, D-319): `js/world2/clipmap.js` 4 rings from the baked grid, API `surfaceAt/normalAt/setTint` on the world object; budget check `tools/world2/clipmap_check.py`. Open: sea-cliff look (S2a-2?), S2c water next.
 
 T-032 S2c merged (#447) and released vh-2026-12-17-02: js/world2/water.js (sea, draped river ribbon, waterfall, mist), tests tools/world2/water_check.*, CI job `water`. Next: S2d boundary (Gemini), L2/L5 (Codex).
+
+T-032 S2e-1 merged (#451): `js/world2/grid.js` exports GRID (x0 -1664, z0 -2820, 4 m, 1122x1561); LAND polygon enlarged (20.18 km2); Palma valley fades out at x 420-470; minimap mask 8 m/px. Tests `tools/world2/expand_check.*` in CI job `water`.

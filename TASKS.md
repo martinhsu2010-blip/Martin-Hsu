@@ -940,3 +940,4 @@ T-032 L1 S2b DONE: phone test passed (D-321). Next: Martin decides the sea-cliff
 T-032 L1 S2c water: Martin kept the sea cliffs and chose S2c first; implementer Gemini Stage 3 (D-322, "好，改交給 Gemini"); prompt `specs/T-032-L1S2c-gemini-prompt.md`; start awaits Martin.
 T-032 L1 S2c DONE: merged (#447, D-324) and released vh-2026-12-17-02. Next: Martin phone test (`?world=2&fps=1`), then S2d boundary (Gemini), L2 roads and L5 traffic (Codex); sea-cliff look and base.js city mask pending Martin.
 T-032 L1 S2e-1 enlarge island: implementer Claude-impl (D-325), prompt written; start awaits Martin. Then S2e-2 relief, S2e-3 water (Gemini), S2d, L2.
+T-032 L1 S2e-1 DONE: merged (#451, D-326), released vh-2026-12-17-03. Next: Martin phone test (`?world=2&fps=1`), S2e-2 relief (Claude prototype), S2e-3 water (Gemini), S2d, L2.

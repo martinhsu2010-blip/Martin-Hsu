@@ -44,3 +44,5 @@ jobs:
       - run: python3 -m pip install playwright==1.55.0
       - run: node tools/world2/water_check.mjs
       - run: python3 tools/world2/water_check.py
+      - run: node tools/world2/expand_check.mjs
+      - run: python3 tools/world2/expand_check.py
