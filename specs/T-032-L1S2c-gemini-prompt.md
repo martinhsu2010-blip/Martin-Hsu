@@ -26,7 +26,7 @@ Task: one draft PR `gemini/T-032-S2c`.
 
 1. **`js/world2/water.js`**
    - **`waterAt(x, z, out)`:** returns `{level, depth, flow:[x,z], kind}` or `null` on dry land, with no allocations (s8 C3 b).
-   - **Kinds:** `'sea'` outside `LAND`; `'river'` inside the river surface of item 3; `'fall'` on the cascade.
+   - **Kinds:** `'sea'` wherever `heightAt < 0`; `'river'` on the item 3 ribbon; `'fall'` on the item 4 cascade.
    - Export `RIVER` from `base.js` if needed (an export only, no formula change).
 2. **Sea (ruling D-323: no land mask)**
    - One camera-following mesh in 64 m steps at y = 0, `polygonOffset`. Do not mask by `LAND`: the terrain depth-tests the plane away wherever the ground is above 0 m, so the 5,203 below-zero inland cells (the lower river valley) simply fill as a lagoon of about 0.12 km2, and the Cresta land outside `LAND` stays dry. No water texture and no mask texture: the water texture count on PHONE_LOW is 0.
