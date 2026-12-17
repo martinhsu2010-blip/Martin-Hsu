@@ -126,3 +126,8 @@ Why: S2a-0h (#436) still failed protected deltas and smoothness. Martin chose th
    - Land extends about 100 m into the sea south-west of the old coast; the minimap coastline must follow the baked heights.
    - Visible creases are possible along x = -905 and along the diagonal of the south sea cliff (judge in S2b screenshots).
    - The old summit area around (-1230, 850) is lower than in S1.
+
+## 9.3 Amendment (2026-12-17, D-322): S2c implementer (amends s7 B5 (c))
+
+Martin's implementer split of 2026-12-16 assigns S2c (sea, river, waterfall) to Gemini; on 2026-12-17 he confirmed it ("好，改交給 Gemini"). S2c is therefore implemented by **Gemini at Stage 3** under COLLAB s4.3: baseline SHA, tests written first, quantified budgets (s2 s3, s7 B3, the S2c prompt), Claude's independent paired draw-call / triangle / `updateMs` measurements, and Claude wiring the new tests into CI. S2a, S2b and the rest of s7 B5 are unchanged. S2d (boundary) stays with Gemini by the same split; L2 and L5 stay with Codex.
+
