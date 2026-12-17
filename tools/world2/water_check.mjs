@@ -1,5 +1,6 @@
 // T-032 L1 S2c Node geometry, contract and zero-allocation regression checks.
 import assert from 'node:assert/strict';
+import inspector from 'node:inspector';
 import v8 from 'node:v8';
 import * as THREE from '../../libs/three/build/three.module.js';
 import { LAND, bakeTerrain } from '../../js/world2/terrain.js';
@@ -225,7 +226,7 @@ await check('3_water_at_contract_and_zero_alloc', async () => {
     assert(Array.isArray(BaseMod.RIVER), 'RIVER not exported from base.js');
     const WaterMod = await loadWaterMod();
     const { waterAt, riverEndX } = WaterMod.createWaterData(terrain);
-    const out = { level: 0, depth: 0, flow: [0, 0], kind: '' };
+    const out = { level: 0.1, depth: 0.1, flow: [0.1, 0.1], kind: 'sea' };
 
     // Dry land points -> null
     for (const [x, z] of [[110, 26], [0, 0], [-620, 560], [-1365, 985], [-500, 300], [-330, 450]]) {
@@ -271,51 +272,99 @@ await check('3_water_at_contract_and_zero_alloc', async () => {
         assert.equal(waterAt(x, z + hw + 1.0, out), null);
     }
 
-    // Zero allocations over 10,000 calls (reference identity + heap check)
+    // Zero allocations over 10,000 calls (reference identity + HeapProfiler + retained heap check)
     const reused = { level: 0.1, depth: 0.1, flow: [0.1, 0.1], kind: 'sea' };
     const reusedFlow = reused.flow;
-    const sharedSample = waterAt(480, 482);
-    const sharedFlow = sharedSample.flow;
 
     const ptsX = new Float64Array(250), ptsZ = new Float64Array(250);
     for (let i = 0; i < 250; i++) {
-        ptsX[i] = -1200 + i * 7.2;
-        ptsZ[i] = 350 + (i % 17) * 10;
-    }
-    for (let i = 0; i < 2000; i++) {
-        const k = i % 250;
-        waterAt(ptsX[k], ptsZ[k], (i & 1) ? reused : undefined);
-    }
-    if (global.gc) { global.gc(); global.gc(); }
-    const h0 = v8.getHeapStatistics().used_heap_size;
-    const h1 = v8.getHeapStatistics().used_heap_size;
-    const statOverhead = h1 - h0;
-
-    const beforeHeap = v8.getHeapStatistics().used_heap_size;
-    let wetHits = 0;
-    for (let i = 0; i < 10000; i++) {
-        const k = i % 250;
-        const useOut = (i & 1) === 0;
-        const r = useOut ? waterAt(ptsX[k], ptsZ[k], reused) : waterAt(ptsX[k], ptsZ[k]);
-        if (r !== null) {
-            wetHits++;
-            if (useOut) {
-                if (r !== reused || r.flow !== reusedFlow) throw Error('Allocated new result/flow with out');
-            } else {
-                if (r !== sharedSample || r.flow !== sharedFlow) throw Error('Allocated new result/flow without out');
-            }
+        if (i < 30) {
+            ptsX[i] = -890 + (i % 21);
+            ptsZ[i] = 361;
+        } else {
+            ptsX[i] = -1200 + i * 7.2;
+            ptsZ[i] = 350 + (i % 17) * 10;
         }
     }
-    const afterLoopHeap = v8.getHeapStatistics().used_heap_size;
+
+    function runOutBatch(count) {
+        let seaHits = 0, riverHits = 0, fallHits = 0, dryHits = 0;
+        for (let i = 0; i < count; i++) {
+            const k = i % 250;
+            const r = waterAt(ptsX[k], ptsZ[k], reused);
+            if (r === null) {
+                dryHits++;
+            } else {
+                if (r !== reused || r.flow !== reusedFlow) throw Error('Allocated new result/flow with out');
+                if (r.kind === 'sea') seaHits++;
+                else if (r.kind === 'river') riverHits++;
+                else if (r.kind === 'fall') fallHits++;
+                else throw Error(`Unexpected waterAt kind: ${r.kind}`);
+            }
+        }
+        return { seaHits, riverHits, fallHits, dryHits };
+    }
+
+    runOutBatch(50000);
+    await new Promise(r => setTimeout(r, 25));
+
+    const session = new inspector.Session();
+    session.connect();
+    const post = (method, params = {}) => new Promise((res, rej) =>
+        session.post(method, params, (err, resObj) => err ? rej(err) : res(resObj)));
+    await post('HeapProfiler.enable');
+    await post('HeapProfiler.startSampling', {
+        samplingInterval: 1024,
+        includeObjectsCollectedByMajorGC: true,
+        includeObjectsCollectedByMinorGC: true,
+    });
+    const profStats = runOutBatch(10000);
+    const { profile } = await post('HeapProfiler.stopSampling');
+
+    let waterAtSelfBytes = 0;
+    function scanProfile(node) {
+        if (node.selfSize > 0 && node.callFrame?.url?.endsWith('/water.js') && node.callFrame.functionName === 'waterAt') {
+            waterAtSelfBytes += node.selfSize;
+        }
+        for (const child of node.children || []) scanProfile(child);
+    }
+    scanProfile(profile.head);
+    // V8 HeapNumber float-argument boxing (0..95 KB when standalone) vs real object/array allocation (~860 KB; also caught by identity checks above).
+    assert(waterAtSelfBytes < 200000, `Unexpected waterAt allocations: ${waterAtSelfBytes} B over 10,000 calls`);
+
+    const sharedSample = waterAt(480, 482);
+    const sharedFlow = sharedSample.flow;
+    function runSharedBatch(count) {
+        let hits = 0;
+        for (let i = 0; i < count; i++) {
+            const k = i % 250;
+            const r = waterAt(ptsX[k], ptsZ[k]);
+            if (r !== null) {
+                if (r !== sharedSample || r.flow !== sharedFlow) throw Error('Allocated new result/flow without out');
+                hits++;
+            }
+        }
+        return hits;
+    }
+
+    runSharedBatch(10000);
+    await post('HeapProfiler.collectGarbage');
+    if (global.gc) { global.gc(); global.gc(); }
+    const beforeHeap = v8.getHeapStatistics().used_heap_size;
+    runOutBatch(5000);
+    const sharedHits = runSharedBatch(5000);
+    await post('HeapProfiler.collectGarbage');
     if (global.gc) { global.gc(); global.gc(); }
     const afterGcHeap = v8.getHeapStatistics().used_heap_size;
-    const nurseryBytes = Math.max(0, (afterLoopHeap - beforeHeap) - statOverhead);
+    session.disconnect();
     const retainedBytes = Math.max(0, afterGcHeap - beforeHeap);
-    assert(wetHits > 2000, `Expected >2000 wet calls in 10k mix, got ${wetHits}`);
-    assert(nurseryBytes < wetHits * 32, `Unexpected per-call nursery allocations: ${nurseryBytes} B over ${wetHits} wet calls`);
+
+    const { seaHits, riverHits, fallHits, dryHits } = profStats;
+    assert(seaHits > 1000 && riverHits > 500 && fallHits > 500 && dryHits > 1000 && sharedHits > 2000,
+        `Insufficient coverage in 10k batch: sea=${seaHits} river=${riverHits} fall=${fallHits} dry=${dryHits} shared=${sharedHits}`);
     assert(retainedBytes <= 8192, `Retained heap grew by ${retainedBytes} B after 10,000 calls`);
 
-    return { riverEndX, maxStationErr: +maxStationErr.toFixed(4), wetHits, nurseryBytes, retainedBytes };
+    return { riverEndX, maxStationErr: +maxStationErr.toFixed(4), seaHits, riverHits, fallHits, dryHits, waterAtSelfBytes, retainedBytes };
 });
 
 if (failures > 0) {

@@ -324,17 +324,21 @@ def capture_screenshots(browser, url, out_dir):
             if not pose['shot']:
                 continue
             page.evaluate("""pose => {
-                const { camera, renderer, scene, composer, world2: w, applySkyPreset } = __VH;
+                const { camera, renderer, scene, composer, world2: w, applySkyPreset, PLAYER } = __VH;
                 if (typeof applySkyPreset === 'function') applySkyPreset(1); // Sunny Noon for clear coast/water check
-                w.prime(pose.x, pose.z);
                 const y = w.heightAt(pose.x, pose.z);
                 const cy = pose.cam[1] === 'y+5' ? y + 5 : pose.cam[1] === 'y+7' ? y + 7 :
                     pose.cam[1] === 'y+16' ? y + 16 : pose.cam[1];
                 const ly = pose.look[1] === 'y+1' ? y + 1 : pose.look[1];
+                if (PLAYER?.body) {
+                    PLAYER.body.position.set(pose.x, Math.max(y, 0) + 1.22, pose.z);
+                    PLAYER.body.aabbNeedsUpdate = true;
+                }
+                w.prime(pose.cam[0], pose.cam[2]);
                 camera.position.set(pose.cam[0], cy, pose.cam[2]);
                 camera.lookAt(pose.look[0], ly, pose.look[2]);
                 camera.updateMatrixWorld(true);
-                w.update(pose.x, pose.z, 0.5);
+                w.update(pose.cam[0], pose.cam[2], 0.5);
                 if (composer) composer.render();
                 else renderer.render(scene, camera);
             }""", pose)

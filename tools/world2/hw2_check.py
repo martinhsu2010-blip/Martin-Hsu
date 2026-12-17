@@ -298,7 +298,7 @@ def offline(browser,url):
     page.wait_for_function('window.__VH?.world2?.chunks>0')
     page.evaluate('navigator.serviceWorker.ready.then(()=>true)')
     page.wait_for_function('!!navigator.serviceWorker.controller')
-    page.wait_for_function('''async () => (await Promise.all(['index','terrain','base','cresta-data','chunks','clipmap'].map(
+    page.wait_for_function('''async () => (await Promise.all(['index','terrain','base','cresta-data','chunks','clipmap','water'].map(
         f=>caches.match('./js/world2/'+f+'.js')))).every(Boolean)''')
     ctx.set_offline(True)
     page.reload(wait_until='domcontentloaded')
