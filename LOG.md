@@ -206,3 +206,5 @@
 2026-12-16: S2a-1 (#438) reviewed, fix verified, merged; released vh-2026-12-16-02 (D-316).
 2026-12-16: Martin phone-tested Mount Cresta (vh-2026-12-16-02): FPS normal, no fall-through (D-317).
 2026-12-16: S2b Codex prompt written (clipmap rings, material, sun/camera callback, minimap coast).
+2026-12-16: D-318: Claude makes small review fixes directly (Codex quota).
+2026-12-16: S2b (#442) reviewed (2 rounds), D-318 fix applied, merged; released vh-2026-12-16-03 (D-319).

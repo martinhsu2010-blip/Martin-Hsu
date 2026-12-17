@@ -15,6 +15,9 @@ The handoff at the start of a conversation states the role. A **design** convers
    Every phone or browser test he is handed includes the **complete URL** with all query parameters (e.g. `https://martinhsu2010-blip.github.io/Martin-Hsu/?world=2&fps=1`). He asked for this on 2026-12-16.
 6. **No fixed budgets.** If a review needs a deep dive (it found the T-004E z-fighting and the T-004C collider offsets that way), do it. Efficiency never overrides a required audit, test or acceptance check.
 
+## Small review fixes (D-318, Martin 2026-12-16: "好，小問題你直接修")
+Fixes found in review that take <= 20 lines (thresholds, test-harness bugs, one-line logic) are made by Claude as a separate commit on the implementer's PR branch, verified (tests + CI) and reported in the review; no extra Codex round. Larger work still goes back to the implementer. Every Codex prompt says: use the CI tool versions (Playwright 1.55.0), wait for all GitHub CI jobs to be green before reporting, and list each CI job result.
+
 ## Known environment facts (saves re-discovery)
 - GraphQL is blocked: use `gh api` REST for PRs, merges and check-runs (`gh pr checks` fails).
 - Local `main` may diverge: branch with `git checkout -B <branch> origin/main`; never `pull --ff-only`.
