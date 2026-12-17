@@ -1,0 +1,31 @@
+# Gemini (Antigravity, Stage 3) prompt — T-032 L1 S2c-2: realistic, visibly flowing river (HIGH; start only after Martin's go)
+
+What this is for: Martin's phone test of S2c: the Palma river is a dark blue-teal and does not look like it flows. S2c-2 changes only how the river ribbon is shaded, so it looks like a natural river and visibly moves downstream. Expected time: about 1.5-2 h Gemini, Claude's review about 45 min. Phone test URL after release: `https://martinhsu2010-blip.github.io/Martin-Hsu/?world=2&fps=1`.
+
+**Role and gates (COLLAB v3.9 s4.3, AGENTS.md Gemini section).** Implementer Gemini Stage 3, `js/world2/` is high risk.
+- **Baseline:** latest `main` (`c218179e2f40868d6702064360e4dea4809057ad`, release vh-2026-12-17-03). Branch `gemini/T-032-S2c2` from it; if `main` has moved, rebase and say so.
+- **Files you may touch:** `js/world2/water.js` (the **river** part of `FLOW_FRAG`/`FLOW_VERT`, the flow material and its uniforms only) and one new test pair `tools/world2/river_look_check.mjs` / `.py`. **Never edit:** the sea shader, mist, waterfall geometry, `clipmap.js`, `terrain.js`, `index.html`, `sw.js`, docs, `specs/`, `.github/`, any existing test or threshold (Claude wires the new test into CI and releases). The sea and the lagoon keep their current look.
+- **Tests first:** write `river_look_check.*` first and show that it fails on the baseline for the right reason (speed and colour numbers below). Do not relax, delete or reorder any existing test.
+- Use the CI tool versions (Playwright 1.55.0). Report only after every GitHub CI job on your final head is green, and list each job with its result. Your new test is not in CI until Claude wires it: run it yourself and attach the output.
+
+## What is wrong (Claude measured it in the shader)
+1. **Flow looks like flicker, not flow.** `scroll = uv.x*0.18 - uTime*mix(2.2,7.2,rapid)`; `uv.x` is arc length in metres, so the pattern moves at `2.2/0.18 = 12.2 m/s` on the calm reach and `7.2/0.18 = 40 m/s` on the rapids, over noise cells about 8.5 m long. A real lowland river moves at 0.5-2 m/s and rapids at 3-6 m/s, with ripples 0.5-3 m long. At 12-40 m/s the eye sees only shimmer.
+2. **Colour is a dark blue-teal.** `riverDeep (0.012,0.115,0.175)`, `riverMid (0.036,0.22,0.285)`, times `light`; roughly sRGB (54,127,145). A natural river under a golden-hour sky reads olive-green to grey-green near the banks, darker green-brown in the middle, with sky reflection at grazing angles.
+
+## Required look and motion (what to build)
+- **Flow speed in metres per second, in world units:** use `arc` (metres) directly. Calm reach (`vRapid` 0): **1.0-1.6 m/s**; fully rapid (`vRapid` 0.65 on the existing ribbon): **3.5-5 m/s**; speed varies smoothly with `vRapid` and slightly with the cross position (faster in the middle: `1 - 0.35*cross^2`).
+- **Two-layer flow, not one scrolling noise:** two ripple layers at different scales (about 1.5 m and 4 m along the flow, stretched 3-4x along the flow compared with across), each advected at the speed above with the two-phase cross-fade trick (phase = fract(t/T), T about 2-3 s, blend by triangle weight) so the pattern never visibly resets and never stretches. Add a few slow elongated darker/lighter streaks (current lines) and keep the bank foam and the cascade foam, retuned to the new speed.
+- **Colour:** shallow/bank tint olive-green-grey, centre deeper green-brown, then the sky reflection by Fresnel (`uSkyColor`) as now, sun glints along the ripples. The river is slightly transparent: alpha about 0.55 at the banks rising to about 0.92 in the middle (times the existing end fade `vAlpha` and `edgeSoft`), so the ground shows at the edges. Keep fog and tone mapping chunks.
+- **Cost on phones:** no textures (0 water textures on PHONE_LOW stays), at most **4 `vnoise` calls (or equivalent)** in the river fragment (the baseline has 2), no loops, no `discard` other than the existing one. One `uniform` addition at most.
+- **Time wrap:** `uTime` must not lose precision after hours of play: pass `uTime` wrapped (for example modulo 4096 s) only if the pattern stays continuous (use periods that divide it) or keep the phase maths in fract() form; state which you chose.
+
+## Acceptance (measured by `river_look_check`, all four profiles, headless; the GPU is SwiftShader, so run the same camera for baseline and head)
+1. **Speed:** top-down camera (like the `bridge` pose of `water_check.py`, directly above the river at x = -300 and at x = -870) renders two frames with `uTime` advanced 0.25 s (use the shared `uTime`/`water.update(...,dt)`), takes a 6 m wide strip along the centre line and finds the along-flow pixel shift by 1-D cross-correlation of the luminance. Required: calm reach speed **0.8-2.0 m/s**, rapids at x = -870 **3.0-6.0 m/s**; shift direction downstream (+x). Show baseline 12 m/s and 40 m/s failing.
+2. **Colour:** mean sRGB of the river pixels (mask = pixels inside the ribbon, central 50 % of the width), noon sun and the game's golden-hour sun both reported; at the default game sun the mean must have **G >= B >= R - 10, hue 70-170 degrees, saturation 0.10-0.40, luminance 0.28-0.55**. Show the baseline (blue, B > G) failing.
+3. **Texture contrast:** standard deviation of luminance inside the mask **0.015-0.10** (visible ripples, not noise).
+4. **Budgets unchanged vs baseline (paired, PHONE_LOW and DESKTOP_HIGH):** draw calls, triangles, geometries, textures identical; `W2.updateMs` p95 <= 4 ms and max <= 8 ms; `water_check.mjs/.py`, `expand_check`, `clipmap_check` B5, `hw2_check` four profiles all still PASS unchanged.
+5. **Screenshots** (same camera for baseline and head): top-down at x = -300, an eye-level view from the bank, a view of the rapids at x = -870, and the existing `bridge`/`lagoon` poses; plus two frames 0.5 s apart of the same view so Martin can see motion.
+
+**Stop rule:** a gate not met after two tuning attempts, or any regression: stop and report the gate, the place, the margin and the smallest change. Do not change terrain, gates or other water parts.
+
+Report back: baseline and head SHA; the three test results before/after; paired budget table; screenshots; CI job list; which time-wrap option you chose.
