@@ -935,3 +935,4 @@ T-032 L1 S2a-1 merged (#438) and released (vh-2026-12-16-02, D-316). Next: Marti
 T-032 L1 S2a-1 DONE: Martin's phone test of Mount Cresta passed (FPS normal, no fall-through; D-317). Next: S2b clipmap visual terrain (Codex prompt by Claude).
 T-032 L1 S2b clipmap visual terrain: Codex prompt `specs/T-032-L1S2b-codex-prompt.md` written; start awaits Martin.
 T-032 L1 S2b merged (#442) and released (vh-2026-12-16-03, D-319). Next: Martin phone look (FPS, mountain size, sea cliffs), then S2c water or S2a-2 cliff revision.
+World 2 blank screen after S2b update fixed (old cached index.html + new module, D-320); released vh-2026-12-17-01. Next: Martin phone look of S2b.

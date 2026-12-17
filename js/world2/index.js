@@ -100,7 +100,9 @@ export function installWorld2({ THREE, CANNON, scene, physicsWorld, material, pr
                 if (body.sleepState !== CANNON.Body.SLEEPING) sleeping.add(body);
             } else if (sleeping.delete(body)) body.wakeUp();
         }
-        if (chunks.update(x, z)) visual.update(camera.position.x, camera.position.z, t);
+        // An index.html cached before S2b passes no camera; follow the focus instead (D-320).
+        const eye = camera ? camera.position : focus.position;
+        if (chunks.update(x, z)) visual.update(eye.x, eye.z, t);
         else { visual.stats.level = -1; visual.stats.ms = 0; }
         updateMs = performance.now() - t;
     }

@@ -208,3 +208,4 @@
 2026-12-16: S2b Codex prompt written (clipmap rings, material, sun/camera callback, minimap coast).
 2026-12-16: D-318: Claude makes small review fixes directly (Codex quota).
 2026-12-16: S2b (#442) reviewed (2 rounds), D-318 fix applied, merged; released vh-2026-12-16-03 (D-319).
+2026-12-17: blank World 2 on phone after vh-2026-12-16-03 reproduced and fixed (D-320); vh-2026-12-17-01.
