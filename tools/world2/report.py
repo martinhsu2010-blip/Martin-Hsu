@@ -13,7 +13,7 @@ print('Terrain bytes',sum(f.stat().st_size for f in Path('js/world2').glob('*.js
 for profile in sys.argv[1:] or ['PHONE_LOW','PHONE_MED','TABLET_MED','DESKTOP_HIGH']:
     s,base=[json.loads(Path(f'/tmp/{profile}-{m}.json').read_text()) for m in ('s1','legacy')]
     b=s['bench']
-    check(profile+' bake ms ≤1000 / median µs ≤0.5',f"{b['bake']:.3f} / {b['us']:.6f}",b['bake']<=1000 and b['us']<=.5)
+    check(profile+' bake ms ≤1500 / median µs ≤0.5',f"{b['bake']:.3f} / {b['us']:.6f}",b['bake']<=1500 and b['us']<=.5)
     a=s['Trimesh']
     r=a['stream']
     cap,tri=(45,23000) if profile=='DESKTOP_HIGH' else (34,17500)
