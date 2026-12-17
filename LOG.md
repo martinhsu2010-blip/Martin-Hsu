@@ -209,3 +209,6 @@
 2026-12-16: D-318: Claude makes small review fixes directly (Codex quota).
 2026-12-16: S2b (#442) reviewed (2 rounds), D-318 fix applied, merged; released vh-2026-12-16-03 (D-319).
 2026-12-17: blank World 2 on phone after vh-2026-12-16-03 reproduced and fixed (D-320); vh-2026-12-17-01.
+2026-12-17: Martin phone-tested S2b: display and FPS normal (D-321).
+2026-12-17: S2c Codex prompt written; river and below-sea-level facts measured on the released terrain.
+2026-12-17: S2c prompt re-targeted from Codex to Gemini (D-322), s9.3 added.
