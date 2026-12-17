@@ -213,3 +213,4 @@
 2026-12-17: S2c Codex prompt written; river and below-sea-level facts measured on the released terrain.
 2026-12-17: S2c prompt re-targeted from Codex to Gemini (D-322), s9.3 added.
 2026-12-17: Gemini S2c audit verified; river redesigned as draped ribbons, sea unmasked (D-323); city-mask inversion in base.js recorded, not fixed.
+2026-12-17: Gemini S2c (#447) reviewed, merged and released vh-2026-12-17-02 (D-324); water tests wired into t032-hw2.yml.

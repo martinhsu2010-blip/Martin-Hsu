@@ -33,3 +33,14 @@ jobs:
         with: {node-version: 24}
       - run: python3 -m pip install playwright==1.55.0
       - run: python3 tools/world2/hw2_check.py ${{ matrix.profile }}
+  water:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 0}
+      - uses: actions/setup-node@v4
+        with: {node-version: 24}
+      - run: python3 -m pip install playwright==1.55.0
+      - run: node tools/world2/water_check.mjs
+      - run: python3 tools/world2/water_check.py
