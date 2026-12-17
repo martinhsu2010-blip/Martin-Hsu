@@ -216,3 +216,4 @@
 2026-12-17: Gemini S2c (#447) reviewed, merged and released vh-2026-12-17-02 (D-324); water tests wired into t032-hw2.yml.
 2026-12-17: S2c phone-tested OK; Martin asked for a bigger map; S2e design (#449) and Claude-impl S2e-1 prompt written (D-325).
 2026-12-17: S2e-1 enlarge island (#451) reviewed, fixed (D-326), merged and released vh-2026-12-17-03.
+2026-12-17: S2e-1 phone-tested OK; Martin asked for a more realistic, flowing river; S2c-2 prompt written for Claude-impl.
