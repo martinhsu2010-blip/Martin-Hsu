@@ -178,3 +178,5 @@ World layout v0.2 (`specs/WORLD-LAYOUT-v0.2.md`, preview `tools/world_preview/`,
 ## 2026-12-16 update
 Mount Cresta S2a-1 released (vh-2026-12-16-02, D-315/D-316): summit (-1365,985) 256 m, baked deltas `js/world2/cresta-data.js` (Catmull-Rom in `terrain.js`), `base.js` holds the S1 formula plus Palma amendment, gates in `tools/world2/mountain_check.mjs` (CI), prototype `tools/world2/cresta_proto.mjs` + `tools/world2/cresta/`. Next: phone test, S2b clipmap, WORLD-LAYOUT s8 update (west-ridge road dropped).
 S2b released (vh-2026-12-16-03, D-319): `js/world2/clipmap.js` 4 rings from the baked grid, API `surfaceAt/normalAt/setTint` on the world object; budget check `tools/world2/clipmap_check.py`. Open: sea-cliff look (S2a-2?), S2c water next.
+
+T-032 S2c merged (#447) and released vh-2026-12-17-02: js/world2/water.js (sea, draped river ribbon, waterfall, mist), tests tools/world2/water_check.*, CI job `water`. Next: S2d boundary (Gemini), L2/L5 (Codex).
