@@ -42,6 +42,5 @@ jobs:
       - uses: actions/setup-node@v4
         with: {node-version: 24}
       - run: python3 -m pip install playwright==1.55.0
-      - run: python3 -m playwright install --with-deps chromium
       - run: node tools/world2/water_check.mjs
       - run: python3 tools/world2/water_check.py
