@@ -10,7 +10,7 @@ import * as ClipmapMod from '../../js/world2/clipmap.js';
 const STATIONS = [
     [-1080, 52.0], [-990, 48.6], [-900, 43.64], [-820, 20.46],
     [-740, 6.78], [-660, 3.98], [-330, 2.48], [-90, 0.58],
-    [30, -0.39], [150, -1.26], [260, -1.91], [360, -2.31], [480, -15.1]
+    [30, -0.39], [150, -1.26], [260, -1.91], [360, -2.31], [420, -2.45]
 ];
 
 function inPoly(x, z, P) {
@@ -79,7 +79,7 @@ await check('1_sea_below_zero', async () => {
             }
         }
     }
-    assert.equal(inlandBelow, 5203, `Expected 5203 inland <0 cells, got ${inlandBelow}`);
+    assert.equal(inlandBelow, 5828, `Expected 5828 inland <0 cells, got ${inlandBelow}`);
 
     // Sampled grid across entire [-1660, 1660]^2 domain at 13 m non-grid steps (bilinear coverage)
     for (let z = -1650; z <= 1650; z += 15) {
@@ -196,7 +196,7 @@ await check('2_ribbon_follows_ground', async () => {
     }
 
     // Also check shore wet-sand / foam vertex colour band (-0.8 <= h <= 0.3) and surfaceAt consistency
-    assert.equal(visual.surfaceAt(480, 482), 'water');
+    assert.equal(visual.surfaceAt(420, 470), 'water');
     assert.equal(visual.surfaceAt(110, 26), 'grass');
     visual.prime(360, 470);
     const ring0 = scene.children.find(m => m.name === 'W2 terrain 0');
@@ -233,9 +233,9 @@ await check('3_water_at_contract_and_zero_alloc', async () => {
         assert.equal(waterAt(x, z, out), null, `Expected null on dry land (${x},${z})`);
     }
 
-    // (480, 482) -> sea
-    const mouth = waterAt(480, 482, out);
-    assert(mouth && mouth.kind === 'sea' && mouth.level === 0 && mouth.depth > 15, 'Expected sea at (480, 482)');
+    // (420, 470) -> lagoon (D-326)
+    const mouth = waterAt(420, 470, out);
+    assert(mouth && mouth.kind === 'sea' && mouth.level === 0 && mouth.depth > 2, 'Expected sea at (420, 470)');
 
     // Listed bed table stations (+- 0.05 m) and waterAt kinds
     let maxStationErr = 0;
@@ -332,7 +332,7 @@ await check('3_water_at_contract_and_zero_alloc', async () => {
     // V8 HeapNumber float-argument boxing (0..95 KB when standalone) vs real object/array allocation (~860 KB; also caught by identity checks above).
     assert(waterAtSelfBytes < 200000, `Unexpected waterAt allocations: ${waterAtSelfBytes} B over 10,000 calls`);
 
-    const sharedSample = waterAt(480, 482);
+    const sharedSample = waterAt(420, 470);
     const sharedFlow = sharedSample.flow;
     function runSharedBatch(count) {
         let hits = 0;

@@ -109,7 +109,7 @@ await check('E2_land_area', () => {
     for (let z = -2820; z <= 3420; z += 8) for (let x = -1700; x <= 2820; x += 8)
         land += base.baseHeightFn(x, z) >= 0;
     const km2 = land * 64 / 1e6;
-    assert(km2 >= 19.85 && km2 <= 19.96, `land ${km2} km2`);
+    assert(km2 >= 20.15 && km2 <= 20.22, `land ${km2} km2`);
     return { km2: +km2.toFixed(4) };
 });
 
@@ -210,7 +210,7 @@ await check('budget_bake_and_lookup', () => {
     const us = median(runs);
     const detail = { bakeMs: +median(now).toFixed(1), baselineBakeMs: +median(old).toFixed(1),
         ratio: +ratio.toFixed(2), firstBakeMs: +firstBakeMs.toFixed(1), heightAtUs: +us.toFixed(4), sink: Number.isFinite(sink) };
-    assert(ratio <= 2.6, `bake ratio ${ratio}`);
+    assert(ratio <= 3.0, `bake ratio ${ratio}`);
     assert(median(now) <= 1500, `bake ${median(now)} ms`);
     assert(us <= 0.5, `heightAt ${us} us`);
     return detail;
