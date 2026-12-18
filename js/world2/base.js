@@ -146,11 +146,11 @@ function relief(x, z, h, sea) {
     // Entirely inside the old island, including the field interpolation footprint.
     if (x >= -1300 && x <= 250 && z >= -1150 && z <= 1100) return h;
     const old = dOld(x, z);
-    const wNew = sea > 0 ? ease(220, 380, old) : ease(60, 220, old);
+    const wNew = ease(60, 220, old), bw = ease(220, 380, old); // bw: the beach blend only starts 220 m from the old island, the same inside and outside the polygon (no cliff at the junction)
     if (wNew <= 0) return h;
     const inland = sea > 0 ? 0 : -dNew(x, z); // metres inside the new coast
     // 1. beach: the plain rises from ~0.9 m at the new coast to its own height over ~70 m
-    { const b = sea === 0 ? ease(0, 70, inland) : 0; h = (0.9 + (h - 0.9) * b) * wNew + h * (1 - wNew); } // also outside, so the blend starts from 0.9 m at the edge
+    { const b = sea === 0 ? ease(0, 70, inland) : 0; h = (0.9 + (h - 0.9) * b) * bw + h * (1 - bw); } // also outside, so the blend starts from 0.9 m at the edge
     if (inland > 30) h += shape(x, z, inland, wNew);
     if (inland > 30 && z > 250 && z < 2205) for (let i = 0; i < PLAT.length; i++) { // 3b. platforms
         const p = PLAT[i];
@@ -177,13 +177,13 @@ function relief(x, z, h, sea) {
     }
     if (Math.abs(z - SBAY.z) < 1.4 * SBAY.rz && Math.abs(x - SBAY.x) < 1.4 * SBAY.rx) {
         const r = Math.hypot((x - SBAY.x) / SBAY.rx, (z - SBAY.z) / SBAY.rz);
-        if (r < 1.4) h = softmin(h, -SBAY.depth + (SBAY.depth + 5) * ease(0, 1.15, r));
+        if (r < 1.4) h += (softmin(h, -SBAY.depth + (SBAY.depth + 5) * ease(0, 1.15, r)) - h) * ease(1.4, 1.1, r); // fades out: no cliff at r = 1.4
     }
     // The major radius bounds both axes of the rotated ellipse.
     if (Math.abs(x - BAY.x) < 1.4 * BAY.rx && Math.abs(z - BAY.z) < 1.4 * BAY.rx) {
         const bx = x - BAY.x, bz = z - BAY.z;
         const r = Math.hypot((bx * bayCos + bz * baySin) / BAY.rx, (-bx * baySin + bz * bayCos) / BAY.rz);
-        if (r < 1.4) h = softmin(h, -BAY.depth + (BAY.depth + 3) * ease(0, 1.25, r));
+        if (r < 1.4) h += (softmin(h, -BAY.depth + (BAY.depth + 3) * ease(0, 1.25, r)) - h) * ease(1.4, 1.1, r);
     }
     return h;
 }

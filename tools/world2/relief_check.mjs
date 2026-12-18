@@ -143,6 +143,14 @@ for(let k=0;k<285*395;k++){
     const h=i<0 || i>=GRID.nx || j<0 || j>=GRID.nz ? heightFn(x,z) : heightAt(x,z);
     maxError=Math.max(maxError,Math.abs(h-bin.readInt16LE(2*k)/10));
 }
+// R12 (review fix): no cliffs. 2 m central-difference slope on the new land and at the south-west junction, bays included.
+{ let m=0, at=null;
+  const scan=(xa,xb,za,zb)=>{ for(let x=xa;x<=xb;x+=4) for(let z=za;z<=zb;z+=4){
+      if(heightFn(x,z)<-0.5 && heightFn(x+2,z)<-0.5 && heightFn(x,z+2)<-0.5) continue; // open sea floor
+      const g=Math.hypot(heightFn(x+2,z)-heightFn(x-2,z),heightFn(x,z+2)-heightFn(x,z-2))/4;
+      if(g>m){ m=g; at=[x,z]; } } };
+  scan(450,2200,-2100,2500); scan(-760,-560,1450,1850);
+  gate('R12',m<=1.5,{maxSlope:+m.toFixed(3),at}); }
 gate('R10',bin.length===285*395*2 && maxError<=.15,{maxError});
 function run(fn){
     let sum=0;

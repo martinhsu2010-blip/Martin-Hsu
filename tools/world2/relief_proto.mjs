@@ -101,11 +101,11 @@ function beds() {
 
 function relief(x, z, h, sea) {
     if (sea >= 160) return h;
-    const wNew = sea > 0 ? ease(220, 380, dOld(x, z)) : ease(60, 220, dOld(x, z));
+    const wNew = ease(60, 220, dOld(x, z)), bw = ease(220, 380, dOld(x, z)); // beach weight: same inside and outside the polygon
     if (wNew <= 0) return h;
     const inland = sea > 0 ? 0 : -dNew(x, z); // metres inside the new coast
     // 1. beach: the plain rises from ~0.9 m at the new coast to its own height over ~70 m
-    { const b = sea === 0 ? ease(0, 70, inland) : 0; h = (0.9 + (h - 0.9) * b) * wNew + h * (1 - wNew); } // also outside, so the blend starts from 0.9 m at the edge
+    { const b = sea === 0 ? ease(0, 70, inland) : 0; h = (0.9 + (h - 0.9) * b) * bw + h * (1 - bw); } // also outside, so the blend starts from 0.9 m at the edge
     h += shape(x, z, inland, wNew);
     for (const p of PLAT) { // 3b. platforms
         const dx = Math.max(Math.abs(x - p.cx) - p.hx, 0), dz = Math.max(Math.abs(z - p.cz) - p.hz, 0), w = ease(p.fade, 0, Math.hypot(dx, dz)) * wNew * ease(30, 150, inland);
@@ -118,10 +118,10 @@ function relief(x, z, h, sea) {
         if (h > bed) h = h + (bed + (h - bed) * ease(wd, wd + 70, dist) - h) * src;
     }
     { const bx = x - SBAY.x, bz = z - SBAY.z, r = Math.hypot(bx / SBAY.rx, bz / SBAY.rz);
-      if (r < 1.4) h = softmin(h, -SBAY.depth + (SBAY.depth + 5) * ease(0, 1.15, r)); }
+      if (r < 1.4) h += (softmin(h, -SBAY.depth + (SBAY.depth + 5) * ease(0, 1.15, r)) - h) * ease(1.4, 1.1, r); // fades out: no cliff at r = 1.4 }
     // 5. east bay: an elliptical depression open to the sea
     { const bx = x - BAY.x, bz = z - BAY.z, c = Math.cos(BAY.rot), s = Math.sin(BAY.rot), r = Math.hypot((bx * c + bz * s) / BAY.rx, (-bx * s + bz * c) / BAY.rz);
-      if (r < 1.4) h = softmin(h, -BAY.depth + (BAY.depth + 3) * ease(0, 1.25, r)); }
+      if (r < 1.4) h += (softmin(h, -BAY.depth + (BAY.depth + 3) * ease(0, 1.25, r)) - h) * ease(1.4, 1.1, r); }
     return h;
 }
 
