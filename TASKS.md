@@ -945,3 +945,4 @@ T-032 L1 S2c-2 river look/flow: implementer Claude-impl (Martin 2026-12-17), pro
 T-032 L1 S2c-2 DONE: merged (#454, D-327), released vh-2026-12-18-01. Next: Martin phone test, S2e-2 relief, S2e-3 water (Gemini), S2d, L2.
 T-032 L1 S2c-3 (lagoon flow, depth look, full river on minimap): implementer Claude-impl, prompt specs/T-032-L1S2c3-claude-impl-prompt.md; start awaits Martin. S2c-4 (sinking physics) pending Martin's go.
 T-032 L1 S2c-3 DONE: merged (#457, D-328), released vh-2026-12-18-02. Next: Martin phone test, S2c-4 sinking physics, S2e-2 relief.
+T-032 L1 S2c-3 phone test OK. S2c-4 (water depth physics, splash, underwater tint, realistic sea colour): implementer Claude-impl, prompt specs/T-032-L1S2c4-claude-impl-prompt.md; start awaits Martin.
