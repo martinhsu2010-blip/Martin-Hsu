@@ -20,5 +20,11 @@ Districts, freeways F1-F4 / ring, interchanges I1-I11, Mount Cresta, river, Palm
 ## Roads added
 East Expressway (26 m, extends the F-network east spur from (225,-190) via I12 (1000,-40) to I15 (2250,300)); South-East Link (24 m, old island (330,1000) to airport terminal, I13 (1160,1340)); Airport Road (16 m, terminal to I14 (900,2540) at the city); airport north entrance; coastal highway; Mount Sol lanes; farm and wild tracks. Interchange numbers continue from I11.
 
+## Revision 2 (Martin: connect regions by freeway, no empty land, small towns, country lanes)
+- **Freeway loop around the island (pink, 26 m):** F5 East Coast Highway (lighthouse I16 to I15 over river 2), F6 North Link (old island I10 to lighthouse), F7 South-East Loop (I15 to the city's east end I17), F8 South-West Link (city west end I18 to F4/I6), plus the East Expressway, Airport Road (now a freeway), the Sol Village spur. Every region touches one.
+- **13 small towns** (main street, two parallel streets, three cross streets, centre of 2-storey shops, houses outside, church and green): Northgate, Knoll, Capeside (fishing village by the lighthouse), Ridgeview, Sol Village, Midvale, Riverside, Eastfield, Downside, Southgate, West Rise, Airport Town, Lowfield. Fields are kept out of the towns.
+- **Country lanes (tan, 7 m):** every town and place is joined to its two nearest neighbours by a curved lane, cut where it would touch water.
+- Size: the island stays 19.7 km² for now; if it still feels empty in the game, shrink it by moving the polygon edges inward (a base.js change, new S2e task), not by deleting the new content.
+
 ## Not done / to confirm with Martin
 Cargo harbour, industrial zone and race track were not chosen (the airport carries the cargo sheds). Roads here are art only; L2 builds the real road graph. Buildings are blockouts, not game assets.
