@@ -1,7 +1,6 @@
 // T-032 L1 S2c-4: water depth physics for the player and the player's car. W2.update calls update() before
 // physicsWorld.step; updatePlayer and vehicle.update rewrite the player's horizontal velocity and every
 // wheel's engineForce after the step, so every rule below scales this frame's value and never accumulates.
-import { lagoonCurrent } from './water.js';
 import { installSplash } from './splash.js';
 
 export const RULES = Object.freeze({
@@ -14,7 +13,7 @@ export const RULES = Object.freeze({
     lagoonDrift: 0.5, riverDrift: 0.5 * 1.15, riverDepth: 0.4,
     carK0: 0.4, carK1: 2.2, carKFrom: 0.2, carKTo: 1.0,
     engineFrom: 0.35, engineTo: 0.9,
-    carSinkDepth: 0.6, carSinkDrag: 5, carRest: 0.62, carHalf: 0.45,
+    carSinkDepth: 0.6, carSinkDrag: 5, carRest: 0.62,
     deep: 1.2, wait: 5, retry: 2,
     searchStep: 4, searchReach: 160, searchDirs: 16, shoreH: 0.6, slope: 0.25, lift: 1.15,
     splashDepth: 0.25, splashGap: 0.25, splashSpeed: 1.5, dropSpeed: 3,
@@ -26,8 +25,9 @@ export const carDamping = d => R.carK0 + R.carK1 * ss(R.carKFrom, R.carKTo, d);
 export const engineFactor = d => 1 - ss(R.engineFrom, R.engineTo, d);
 export const swimTarget = (bed, level) => Math.max(bed + R.stand, level - R.float);
 
+// lagoonCurrent(x, z, dir) is water.js's helper (passed in, so a harness that serves an older water.js still links).
 export function installSwim({ THREE, CANNON, scene, physicsWorld, heightAt, waterAt, inLand, state, player,
-    showBanner, onRecover }) {
+    showBanner, onRecover, lagoonCurrent = () => 0 }) {
     const fx = installSplash(THREE, scene);
     const gravity = physicsWorld.gravity;
     const out = { level: 0, depth: 0, flow: [0, 0], kind: '' };
@@ -155,7 +155,7 @@ export function installSwim({ THREE, CANNON, scene, physicsWorld, heightAt, wate
             return;
         }
         const d = r.depth, level = r.level, bed = level - d, v = b.velocity, t = track(b);
-        if (p.y - R.carHalf < level) {
+        if (p.y - R.carRest < level) { // wheels in the water (not flying over it)
             const k = Math.exp(-carDamping(d) * dt);
             v.x *= k;
             v.z *= k;
@@ -196,7 +196,8 @@ export function installSwim({ THREE, CANNON, scene, physicsWorld, heightAt, wate
         overlay = document.createElement('div');
         overlay.dataset.w2 = 'underwater';
         overlay.style.cssText = 'position:fixed;inset:0;z-index:30;pointer-events:none;background:rgb(10,70,85);opacity:0';
-        document.body.appendChild(overlay);
+        // First in the body: the touch controls (also z-index 30, later in the DOM) stay above the tint.
+        document.body.prepend(overlay);
     }
     function underwater(position, cockpit) {
         if (!overlay) return;

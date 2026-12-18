@@ -2,8 +2,11 @@ import { clipmap } from './clipmap.js';
 import { LAND, bakeTerrain } from './terrain.js';
 import { GRID } from './grid.js';
 import { stream } from './chunks.js';
-import { installWater, riverCenter, riverWidth } from './water.js';
+import * as waterModule from './water.js';
 import { installSwim } from './swim.js';
+
+// A namespace import: lagoonCurrent is new in S2c-4 and a test harness may serve an older water.js.
+const { installWater, riverCenter, riverWidth } = waterModule;
 
 const spawn = { x: 96, z: 24 };
 export const PLACES = { spawn, teleports: [{ id: 'START', ...spawn, h: 0, icon: '📍' }] };
@@ -104,7 +107,7 @@ export function installWorld2({ THREE, CANNON, scene, physicsWorld, material, pr
     const water = installWater(THREE, scene, terrain, { sunVector, sunLight, detailLayer: DETAIL_LAYER });
     const drawLand = landMask(terrain.grid);
     const swim = installSwim({ THREE, CANNON, scene, physicsWorld, heightAt, waterAt: water.waterAt, inLand, state,
-        player, showBanner, onRecover: (x, z) => chunks.prime(x, z) });
+        player, showBanner, onRecover: (x, z) => chunks.prime(x, z), lagoonCurrent: waterModule.lagoonCurrent });
     const before = scene.onBeforeRender;
     scene.onBeforeRender = function(renderer, scene, view, target) {
         before.call(this, renderer, scene, view, target);
