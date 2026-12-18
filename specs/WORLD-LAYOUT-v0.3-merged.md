@@ -31,3 +31,6 @@ Cargo harbour, industrial zone and race track were not chosen (the airport carri
 
 ## Revision 3 (Martin: too much empty land, shrink the island)
 The island shrinks from 19.7 to 13.9 km² (new land 14 to 8.1 km²; polygon `NEWPOLY` in `tools/world2/relief_proto.mjs`; the old island stays identical). All new areas moved inward and were resized: airport runway 1100 m at x 1050, South Bay city on a 600 x 400 m bay at (900,2500), Mount Sol (1236,-420) 68 m, east bay (2090,300), lighthouse (1740,-1560); hills lowered about 20 % to keep slopes drivable. Towns: 15 (added Plainview, Farmgate, Foothill; Lowfield removed). Preview reads the same `island_s2e2.bin`.
+
+## Future fill (Martin 2026-12-18)
+The land that is still open after revision 3 (central plain, parts of the north and the strip between the old island and the airport) stays empty for now and is filled in later passes (more towns, parks, industry) once the terrain is in the game.
