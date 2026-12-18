@@ -329,10 +329,6 @@ for (const [x, z, id] of [[900,-40,'I12'],[800,1050,'I13'],[880,1830,'I14'],[195
   for (let a = A0 + 0.1; a < A1 - 0.1; a += 0.11) { const [x, z] = P_(C.x, C.z, C.rx * 0.82, C.rz * 0.82, a); if (height(x, z) > 1.2) hot.push(box(x, z, 16, 16, 26, null, -a + Math.PI / 2)); } instBoxes(hot, 0xf2b6c8);
   // marina canals (blue strips) + piers
   for (const dx of [-380, -120, 140, 400]) { const x = C.x + dx, z = C.z - C.rz * 0.80 * Math.sqrt(Math.max(0, 1 - (dx / (C.rx * 0.8)) ** 2)); const pier = box(x, z + 70, 12, 150, 1.2, 2.2); instBoxes([pier], 0xb8895a); }
-  // iconic sail hotel on an artificial island joined by a causeway
-  const sx = C.x, sz = C.z - 130; const isl = new THREE.Mesh(new THREE.CylinderGeometry(70, 76, 3.6, 28), mat(0xf0dca0)); isl.position.set(sx, 1.6, sz); gA.add(isl);
-  const sail = new THREE.Mesh(new THREE.ConeGeometry(34, 230, 3), mat(0xffffff)); sail.position.set(sx, 3 + 115, sz); sail.rotation.y = 0.6; gA.add(sail);
-  ribbon(sample([sx, sz - 70], [sx, C.z - C.rz * 0.80 + 8], 12).map(p => [p[0], p[1], 3.4]), 16, 0xf2ead0, { lift: 0, parent: gA });
   // second artificial island: "Crescent Pearl" resort chain to the east and west of the sail
   for (const dx of [-300, 300]) { const ix = C.x + dx, iz = C.z - 90; const d = new THREE.Mesh(new THREE.CylinderGeometry(48, 52, 3.4, 24), mat(0xf0dca0)); d.position.set(ix, 1.5, iz); gA.add(d);
     instBoxes([box(ix - 12, iz, 20, 20, 30, 3.2), box(ix + 14, iz + 4, 18, 18, 22, 3.2)], 0xf5e3c8); ribbon(sample([ix, iz - 48], [ix, C.z - C.rz * 0.80 * Math.sqrt(Math.max(0, 1 - ((dx) / (C.rx * 0.8)) ** 2)) + 8], 12).map(p => [p[0], p[1], 3.3]), 12, 0xf2ead0, { lift: 0, parent: gA }); }
@@ -416,7 +412,7 @@ instBoxes(townBlds.res, 0xe9cfa6); instBoxes(townBlds.mix, 0xd49a5c); instBoxes(
     for (let t = 0; t <= 1.0001; t += Math.min(0.5, 24 / L)) { const w = Math.sin(Math.PI * t) * amp, x = a[0] + (b[0] - a[0]) * t + nx * w, z = a[1] + (b[1] - a[1]) * t + nz * w; const h = height(x, z); if (h < 1.8 || oldIn(x, z) || h > 70) flush(); else run.push([x, z]); } flush(); } }
 
 // ---- new-area labels ----
-[['機場（跑道 1100 m・航廈・塔台）', AIR.x, 160, 1050], ['南灣濱海城（天際線＋人工島）', 900, 300, 1950], ['帆船飯店', 900, 270, 2370], ['新月珍珠島', 600, 120, 2410], ['新月珍珠島', 1200, 120, 2410],
+[['機場（跑道 1100 m・航廈・塔台）', AIR.x, 160, 1050], ['南灣濱海城（天際線＋人工島）', 900, 300, 1950], ['新月珍珠島', 600, 120, 2410], ['新月珍珠島', 1200, 120, 2410],
  ['海灣度假村 Bayside', 1950, 120, 520], ['燈塔・海岸公路', CAPE.x, 110, CAPE.z], ['Mount Sol 別墅區', SOL.x, 190, SOL.z], ['第二條河', 1646, 60, -160], ['東灣', 2090, 40, 300], ['南灣', 900, 40, 2650],
  ['北部原野（森林・步道）', 300, 190, -1950], ['東部快速道路', 1250, 90, 70], ['機場連絡道', 830, 90, 1400, .8], ['葡萄園丘陵', 1640, 130, 1654, .8], ['環島高速公路 F5–F8', 2000, 90, 1500, .8], ['北線高速 F6', 700, 90, -1700, .8]].forEach(a => label(a[0], a[1], a[2], a[3], a[4] || 1));
 
