@@ -20,7 +20,7 @@ with a stub body at real sea positions just past the buffer. "e2e" runs drive th
 STATE.time += dt, updateTrafficPhysics() (which calls W2.update), physicsWorld.step(1/60, dt, 3),
 PLAYER.updatePlayer(dt), every vehicle.update(dt), with INPUT.forward and CAM.yaw as the input.
 
-Sites (found at run time, printed): east coast transects at z = 200 and z = -350 (depth grows with x);
+Sites (found at run time, printed): east coast transects at z = -1000 and z = -350 (depth grows with x);
 lagoon centreline riverCenter(x); river centre at x = -500.
   1 wading:  east coast contour points at d 0.1/0.5/0.9/1.3, 4.2 m/s along the contour each frame: 1 s
              displacement / 4.2 m >= 0.97, 0.86-0.92, 0.50-0.56, 0.36-0.42 (w2).
@@ -106,9 +106,11 @@ COMMON = r"""
         const d = Math.sqrt(best);
         return { d: inside ? -d : d, inside };
     }
+    // S2e-2 moved the shore west of x=2500 and put a bay at z=200.
+    const coastZ = -1000;
     // First x along an east-coast transect where the depth reaches `target`.
     function eastX(z, target) {
-        let x = 2500;
+        let x = 1950;
         while (x < 2800 && -H(x, z) < target) x += 0.05;
         return r3(x);
     }
@@ -181,7 +183,7 @@ PHYS = r"""async () => {
     // --- 1 wading
     res.wading = [];
     for (const d of [0.1, 0.5, 0.9, 1.3]) {
-        const x = eastX(200, d), z = 200, dir = contour(x, z), P = w2Player();
+        const x = eastX(coastZ, d), z = coastZ, dir = contour(x, z), P = w2Player();
         w.prime(x, z);
         place(P.body, x, H(x, z) + 1.22, z, dir[0] * 4.2, 0, dir[1] * 4.2);
         for (let i = 0; i < 60; i++) playerFrame(P.body, P.step, dir, 4.2, false);
@@ -206,17 +208,17 @@ PHYS = r"""async () => {
         return { x, z, d: r3(r.depth), vmax: r3(vmax), settleErr: r3(settleErr), jumpRise: r3(ymax) };
     }
     {
-        const x3 = eastX(200, 3.0);
-        res.swimStub = swim(stubPlayer(), x3, 200);
-        // 38 m outside the polygon on the z = 200 transect.
-        let xb = 2550; while (poly(xb, 200).d < 38) xb += 0.25;
-        w.prime(xb, 200);
-        res.swimW2 = swim(w2Player(), xb, 200);
-        res.swimW2.poly = r3(poly(xb, 200).d);
+        const x3 = eastX(coastZ, 3.0);
+        res.swimStub = swim(stubPlayer(), x3, coastZ);
+        // 38 m outside the polygon on the east coast transect.
+        let xb = 1950; while (poly(xb, coastZ).d < 38) xb += 0.25;
+        w.prime(xb, coastZ);
+        res.swimW2 = swim(w2Player(), xb, coastZ);
+        res.swimW2.poly = r3(poly(xb, coastZ).d);
     }
     // --- 3 falling in
     {
-        const x5 = eastX(200, 5.0), z = 200, P = stubPlayer(), level = 0;
+        const x5 = eastX(coastZ, 5.0), z = coastZ, P = stubPlayer(), level = 0;
         place(P.body, x5, level + 6, z);
         let ymin = Infinity, tBack = null, entered = null;
         for (let i = 0; i < 600; i++) {
@@ -228,7 +230,7 @@ PHYS = r"""async () => {
             if (tBack !== null && Math.abs(y - (level - 0.55)) > 0.15) tBack = null;
         }
         res.fall5 = { x: x5, d: r3(depth(x5, z)), ymin: r3(ymin - level), tBack: tBack === null ? null : r3(tBack) };
-        const x1 = eastX(200, 1.0), Q = w2Player();
+        const x1 = eastX(coastZ, 1.0), Q = w2Player();
         w.prime(x1, z);
         const r = wat(x1, z), bed = H(x1, z);
         place(Q.body, x1, r.level + 6, z);
@@ -315,7 +317,7 @@ PHYS = r"""async () => {
         const flush = () => new Promise(r => setTimeout(r, 0));
         footMode();
         const inner = stubCar();
-        const x3 = eastX(200, 3.0), z = 200, level = 0, bed = H(x3, z);
+        const x3 = eastX(coastZ, 3.0), z = coastZ, level = 0, bed = H(x3, z);
         place(cb, x3, level + 4, z); setYaw(cb, -Math.PI / 2);
         let entryI = null, bedI = null, vyMaxAfter1 = 0, recovered = null, frameI = 0;
         const start = [x3, z];
@@ -471,7 +473,7 @@ FX = r"""async () => {
     footMode();
     // Overlay: camera above, 0.1 m and 1.5 m under the sea at the east coast d = 8 point.
     {
-        const x = eastX(200, 8), z = 200;
+        const x = eastX(coastZ, 8), z = coastZ;
         w.prime(x, z);
         const el = [...document.querySelectorAll('div')].find(e => e.dataset && e.dataset.w2 === 'underwater') || null;
         const probe = y => {
@@ -586,7 +588,7 @@ COLOUR = r"""async () => {
     for (const target of [0.8, 2.5, 8, 15]) {
         let acc = [0, 0, 0];
         const pts = [];
-        for (const z of [200, -350]) {
+        for (const z of [coastZ, -350]) {
             const x = eastX(z, target), c = patch(x, z);
             pts.push([x, z, r3(-H(x, z))]);
             acc = acc.map((v, i) => v + c[i] / 2);
@@ -605,14 +607,14 @@ SHOT = r"""async ({name, phase}) => {
     PLAYER.group.visible = false;
     const show = (x, y, z, yaw) => { PLAYER.group.position.set(x, y - 0.9, z); PLAYER.group.rotation.y = yaw; PLAYER.group.visible = true; };
     let cam, look, rot = null;
-    const xe = d => eastX(200, d);
-    if (name === 'sea_drive') { const x = xe(0.05) - 8; cam = [x, H(x, 200) + 3, 200]; look = [x + 100, 0, 215]; }
-    else if (name.startsWith('top_')) { const d = +name.slice(4); const x = xe(d); cam = [x, 10, 200]; rot = [-Math.PI / 2, 0, 0]; }
-    else if (name === 'wading') { const x = xe(0.9); show(x, H(x, 200) + 1.22, 200, Math.PI); cam = [x - 6, H(x, 200) + 3.5, 196]; look = [x, H(x, 200) + 1, 200]; }
-    else if (name === 'swimming') { const x = xe(2.4); show(x, -0.55, 200, Math.PI / 2); cam = [x - 6, 2.2, 197]; look = [x, -0.3, 200]; }
+    const xe = d => eastX(coastZ, d);
+    if (name === 'sea_drive') { const x = xe(0.05) - 8; cam = [x, H(x, coastZ) + 3, coastZ]; look = [x + 100, 0, coastZ + 15]; }
+    else if (name.startsWith('top_')) { const d = +name.slice(4); const x = xe(d); cam = [x, 10, coastZ]; rot = [-Math.PI / 2, 0, 0]; }
+    else if (name === 'wading') { const x = xe(0.9); show(x, H(x, coastZ) + 1.22, coastZ, Math.PI); cam = [x - 6, H(x, coastZ) + 3.5, coastZ - 4]; look = [x, H(x, coastZ) + 1, coastZ]; }
+    else if (name === 'swimming') { const x = xe(2.4); show(x, -0.55, coastZ, Math.PI / 2); cam = [x - 6, 2.2, coastZ - 3]; look = [x, -0.3, coastZ]; }
     else if (name === 'splash') {
-        const x = xe(2.4); cam = [x - 8, 3, 192]; look = [x, 0, 200];
-        if (phase === 0 && S && S.fx) { for (let k = 0; k < 3; k++) S.fx.ring(x + k * 0.6, 0, 200); S.fx.drops(x, 0, 200, 9); }
+        const x = xe(2.4); cam = [x - 8, 3, coastZ - 8]; look = [x, 0, coastZ];
+        if (phase === 0 && S && S.fx) { for (let k = 0; k < 3; k++) S.fx.ring(x + k * 0.6, 0, coastZ); S.fx.drops(x, 0, coastZ, 9); }
     } else if (name === 'car_stall') {
         let x = 0; while (depth(x, WM.riverCenter(x)) < 0.85) x += 0.25;
         const z = WM.riverCenter(x), car = WORLD.vehicles[0];
@@ -620,11 +622,11 @@ SHOT = r"""async ({name, phase}) => {
         car.chassisGroup.position.copy(car.chassisBody.position); car.chassisGroup.quaternion.copy(car.chassisBody.quaternion); car.chassisGroup.updateMatrixWorld(true);
         cam = [x - 9, 2.6, z - 5]; look = [x, 0, z];
     } else if (name === 'under_03' || name === 'under_15') {
-        const x = xe(8); cam = [x, name === 'under_03' ? -0.3 : -1.5, 200]; look = [x + 20, -1, 200];
+        const x = xe(8); cam = [x, name === 'under_03' ? -0.3 : -1.5, coastZ]; look = [x + 20, -1, coastZ];
     } else if (name === 'recovered') {
         const car = WORLD.vehicles[0], cbx = car.chassisBody;
         const x3 = xe(3.0);
-        cbx.position.set(x3, H(x3, 200) + 0.62, 200); cbx.velocity.set(0, 0, 0);
+        cbx.position.set(x3, H(x3, coastZ) + 0.62, coastZ); cbx.velocity.set(0, 0, 0);
         if (S) { for (let i = 0; i < 330; i++) { cbx.wakeUp(); S.stepCar(car, DT); } }
         const p = cbx.position;
         car.chassisGroup.position.copy(p); car.chassisGroup.quaternion.copy(cbx.quaternion); car.chassisGroup.updateMatrixWorld(true);
