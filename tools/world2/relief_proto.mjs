@@ -39,15 +39,15 @@ const dOld = field(OLD), dNew = field(LAND);
 
 // ---- features (the design): hills, north ridge, second river, east bay, beach ----
 const HILLS = [ // name, x, z, height m, radius m
-    ['Mount Sol', 1450, -420, 56, 360, .4],
-    ['South-east Down', 1980, 1780, 44, 320, 2.1],
-    ['Southern Rise', 850, 2450, 36, 280, 4.0],
-    ['North Knoll', -250, -2080, 40, 300, 1.3],
-    ['Ridge End', 1750, -1700, 30, 260, 5.2],
+    ['Mount Sol', 1450, -420, 85, 300, .4],
+    ['South-east Down', 1980, 1780, 70, 280, 2.1],
+    ['Southern Rise', 850, 2450, 55, 250, 4.0],
+    ['North Knoll', -250, -2080, 68, 260, 1.3],
+    ['Ridge End', 1750, -1700, 50, 230, 5.2],
 ];
-const RIDGE = { a: [-650, -2020], b: [1450, -2300], h: 20, w: 170 }; // low ridge along the north
-const BAY = { x: 2440, z: 260, rx: 360, rz: 200, depth: 6, rot: -.45 };
-const R2 = [[1650,-380,14],[1820,-300,11],[1990,-160,8.2],[2150,-20,5.4],[2300,120,2.8],[2430,230,0.4]]; // x, z, bed
+const RIDGE = { a: [150, -2090], b: [1450, -2300], h: 35, w: 150 }; // low ridge along the north
+const BAY = { x: 2540, z: 300, rx: 380, rz: 200, depth: 6, rot: -.45 };
+const R2 = [[1650,-380,26],[1820,-300,19],[1990,-160,13],[2150,-20,8],[2300,120,3.5],[2430,230,0.4]]; // x, z, bed
 // Catmull-Rom sampling of the river centreline every ~12 m: [x, z, bed, width]
 const RS = (() => {
     const out = [], P = [R2[0], ...R2, R2[R2.length - 1]];
@@ -62,28 +62,48 @@ const RS = (() => {
 })();
 const softmin = (a, b, k = 1.2) => -k * Math.log(Math.exp(-a / k) + Math.exp(-b / k));
 
+function shape(x, z, inland, wNew) {
+    const land = ease(60, 220, inland) * wNew;
+    let d = 0;
+    // 2. gentle rolling terrain (+-1.9 m, wavelength 250-600 m), none on the beach
+    d += (9 * (.5 + .5 * Math.sin(x / 520 + 1.3) * Math.sin(z / 460 + .4)) + 3.5 * (.5 + .5 * Math.sin(x / 190 + z / 230 + 2))) * ease(30, 150, inland) * wNew;
+    // 3. five hills and a low ridge in the north
+    for (const [, hx, hz, hh, hr, ph] of HILLS) { const b = bump(x, z, hx, hz, hr); d += hh * b * (1 + .24 * Math.sin(3 * Math.atan2(z - hz, x - hx) + ph) * (1 - b)) * land; }
+    { const [ax, az] = RIDGE.a, [bx, bz] = RIDGE.b, ex = bx - ax, ez = bz - az, t = unit(((x - ax) * ex + (z - az) * ez) / (ex * ex + ez * ez));
+      const dd = (x - ax - t * ex) ** 2 + (z - az - t * ez) ** 2;
+      d += RIDGE.h * Math.exp(-1.6 * dd / (RIDGE.w * RIDGE.w)) * ease(0, .08, t) * ease(1, .92, t) * land; }
+    return d;
+}
+
+// bed of the second river: the design profile, kept 0.8 m under the terrain it crosses and never rising downstream
+let BEDS = null;
+function beds() {
+    if (BEDS) return BEDS;
+    const prof = RS.map(p => p[2]);
+    BEDS = new Float64Array(RS.length);
+    let run = Infinity;
+    for (let i = 0; i < RS.length; i++) {
+        const x = RS[i][0], z = RS[i][1], w = ease(60, 220, dOld(x, z)), inl = -dNew(x, z);
+        run = Math.min(run, prof[i], 2.2 + shape(x, z, inl, w) - 0.8);
+        BEDS[i] = run;
+    }
+    for (let i = 0; i < RS.length; i++) BEDS[i] = Math.max(0.4, BEDS[i]);
+    return BEDS;
+}
+
 function relief(x, z, h, sea) {
     if (sea >= 160) return h;
     const wNew = ease(60, 220, dOld(x, z));
     if (wNew <= 0) return h;
     const inland = sea > 0 ? 0 : -dNew(x, z); // metres inside the new coast
     // 1. beach: the plain rises from ~0.9 m at the new coast to its own height over ~70 m
-    if (sea === 0) { const b = ease(0, 70, inland); h = (0.9 + (h - 0.9) * b) * wNew + h * (1 - wNew); }
-    const land = ease(60, 220, inland) * wNew;
-    let d = 0;
-    // 2. gentle rolling terrain (+-1.9 m, wavelength 250-600 m), none on the beach
-    d += 4.2 * (.5 + .5 * (.65 * Math.sin(x / 310 + 1.3) * Math.sin(z / 270 + .4) + .35 * Math.sin(x / 130 + z / 170 + 2))) * ease(30, 150, inland) * wNew;
-    // 3. five hills and a low ridge in the north
-    for (const [, hx, hz, hh, hr, ph] of HILLS) { const b = bump(x, z, hx, hz, hr); d += hh * b * (1 + .24 * Math.sin(3 * Math.atan2(z - hz, x - hx) + ph) * (1 - b)) * land; }
-    { const [ax, az] = RIDGE.a, [bx, bz] = RIDGE.b, ex = bx - ax, ez = bz - az, t = unit(((x - ax) * ex + (z - az) * ez) / (ex * ex + ez * ez));
-      const dd = (x - ax - t * ex) ** 2 + (z - az - t * ez) ** 2;
-      d += RIDGE.h * Math.exp(-1.6 * dd / (RIDGE.w * RIDGE.w)) * ease(0, .08, t) * ease(1, .92, t) * land; }
-    h += d;
+    { const b = sea === 0 ? ease(0, 70, inland) : 0; h = (0.9 + (h - 0.9) * b) * wNew + h * (1 - wNew); } // also outside, so the blend starts from 0.9 m at the edge
+    h += shape(x, z, inland, wNew);
     // 4. second river valley (nearest sample of the centreline)
     if (x > 1450 && x < 2560 && z > -520 && z < 340) {
         let best = Infinity, k = 0;
         for (let i = 0; i < RS.length; i++) { const e = (x - RS[i][0]) ** 2 + (z - RS[i][1]) ** 2; if (e < best) { best = e; k = i; } }
-        const [, , bed, wd] = RS[k], dist = Math.sqrt(best), src = ease(0, .16, k / (RS.length - 1)); // the carve fades in from the spring
+        const bed = beds()[k], wd = RS[k][3], dist = Math.sqrt(best), src = ease(0, .16, k / (RS.length - 1)); // the carve fades in from the spring
         if (h > bed) h = h + (bed + (h - bed) * ease(wd, wd + 70, dist) - h) * src;
     }
     // 5. east bay: an elliptical depression open to the sea
@@ -143,19 +163,29 @@ for (let s = 0; s < W * H; s++) {
     if (!touches) lakes.push({ cells: n, at: [Math.round(X0 + sx / n * S), Math.round(Z0 + sz / n * S)] });
 }
 // river bed monotone and the bed under the carve
-let mono = true; for (let i = 1; i < RS.length; i++) if (RS[i][2] > RS[i - 1][2] + 1e-9) mono = false;
+let mono = true; for (let i = 1; i < RS.length; i++) if (beds()[i] > beds()[i - 1] + 1e-9) mono = false;
 // bay water area
 let bay = 0; for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) { const x = X0 + i * S, z = Z0 + j * S;
     if (hn[j * W + i] < 0 && Math.hypot((x - BAY.x) / BAY.rx, (z - BAY.z) / BAY.rz) < 1.6 && dNew(x, z) < 0) bay++; }
 let landOld = 0, landNew = 0; for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) { const x = X0 + i * S, z = Z0 + j * S; if (currentHeight(x, z) >= 0) landOld++; if (hn[j * W + i] >= 0) landNew++; }
 const f = (v, n = 3) => +v.toFixed(n);
+const peak = ([, hx, hz]) => { let m = -1e9, at = [0, 0]; for (let dz = -120; dz <= 120; dz += 8) for (let dx = -120; dx <= 120; dx += 8) { const h = newHeight(hx + dx, hz + dz); if (h > m) { m = h; at = [hx + dx, hz + dz]; } } return { peakM: f(m, 1), at }; };
+const beach = (x, z, dx, dz) => { // walk inland from the waterline along (dx, dz): distance from h=0 to h=1.75 (sand) and to h=2.0
+    let s0 = null, s1 = null, s2 = null; for (let t = -120; t <= 300; t += 1) { const h = newHeight(x + dx * t, z + dz * t); if (s0 === null && h >= 0) s0 = t; if (s1 === null && h >= 1.75) s1 = t; if (s2 === null && h >= 2.0) s2 = t; }
+    return { waterlineAt: s0, sandWidthM: s1 === null ? null : s1 - s0, to2mM: s2 === null ? null : s2 - s0 }; };
+const extras = {
+    hillPeaks: Object.fromEntries(HILLS.map(h => [h[0], peak(h)])),
+    riverBedCheck: [0, 15, 30, 45, 60, 75, 90, 105, 125].map(i => ({ x: Math.round(RS[i][0]), z: Math.round(RS[i][1]), bed: f(beds()[i], 2), heightAt: f(newHeight(RS[i][0], RS[i][1]), 2) })),
+    beach: { east: beach(2600, -800, -1, 0), north: beach(300, -2650, 0, 1), south: beach(500, 3150, 0, -1) },
+};
 console.log(JSON.stringify({
+    ...extras,
     gridMs: f(ms, 0), lattice: `${W}x${H} @ ${S} m`,
     nothingMoves: { pointsChecked: oldPts, moved, maxMoveM: maxMove },
     newLand: { km2: f(area * S * S / 1e6, 2), maxHeightM: f(hi, 1), maxAt: hiAt.map(Math.round), slopeLe035: f(slopeOk / slopeN), slopeP90: f(slopes[(slopes.length * .9) | 0]), slopeP99: f(slopes[(slopes.length * .99) | 0]) },
     landKm2: { before: f(landOld * S * S / 1e6, 3), after: f(landNew * S * S / 1e6, 3) },
     hills: HILLS.map(h => `${h[0]} ${h[3]} m`),
-    river2: { samples: RS.length, bedMonotone: mono, bedTop: RS[0][2], bedMouth: RS.at(-1)[2], lengthM: Math.round(RS.reduce((s, p, i) => i ? s + Math.hypot(p[0] - RS[i - 1][0], p[1] - RS[i - 1][1]) : 0, 0)) },
+    river2: { samples: RS.length, bedMonotone: mono, bedTop: f(beds()[0], 1), bedMouth: f(beds().at(-1), 1), lengthM: Math.round(RS.reduce((s, p, i) => i ? s + Math.hypot(p[0] - RS[i - 1][0], p[1] - RS[i - 1][1]) : 0, 0)) },
     bay: { km2: f(bay * S * S / 1e6, 3) },
     closedWater: lakes.map(l => ({ km2: f(l.cells * S * S / 1e6, 3), at: l.at })),
 }, null, 1));
