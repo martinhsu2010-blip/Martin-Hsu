@@ -329,7 +329,7 @@ for (const [x, z, id] of [[900,-40,'I12'],[800,1050,'I13'],[880,1830,'I14'],[195
   for (let a = A0 + 0.1; a < A1 - 0.1; a += 0.11) { const [x, z] = P_(C.x, C.z, C.rx * 0.82, C.rz * 0.82, a); if (height(x, z) > 1.2) hot.push(box(x, z, 16, 16, 26, null, -a + Math.PI / 2)); } instBoxes(hot, 0xf2b6c8);
   // marina canals (blue strips) + piers
   for (const dx of [-380, -120, 140, 400]) { const x = C.x + dx, z = C.z - C.rz * 0.80 * Math.sqrt(Math.max(0, 1 - (dx / (C.rx * 0.8)) ** 2)); const pier = box(x, z + 70, 12, 150, 1.2, 2.2); instBoxes([pier], 0xb8895a); }
-  // second artificial island: "Crescent Pearl" resort chain to the east and west of the sail
+  // second artificial island: "Crescent Pearl" resort chain to the east and west
   for (const dx of [-300, 300]) { const ix = C.x + dx, iz = C.z - 90; const d = new THREE.Mesh(new THREE.CylinderGeometry(48, 52, 3.4, 24), mat(0xf0dca0)); d.position.set(ix, 1.5, iz); gA.add(d);
     instBoxes([box(ix - 12, iz, 20, 20, 30, 3.2), box(ix + 14, iz + 4, 18, 18, 22, 3.2)], 0xf5e3c8); ribbon(sample([ix, iz - 48], [ix, C.z - C.rz * 0.80 * Math.sqrt(Math.max(0, 1 - ((dx) / (C.rx * 0.8)) ** 2)) + 8], 12).map(p => [p[0], p[1], 3.3]), 12, 0xf2ead0, { lift: 0, parent: gA }); }
   // park and stadium gardens behind the avenues
