@@ -173,7 +173,19 @@ const peak = ([, hx, hz]) => { let m = -1e9, at = [0, 0]; for (let dz = -120; dz
 const beach = (x, z, dx, dz) => { // walk inland from the waterline along (dx, dz): distance from h=0 to h=1.75 (sand) and to h=2.0
     let s0 = null, s1 = null, s2 = null; for (let t = -120; t <= 300; t += 1) { const h = newHeight(x + dx * t, z + dz * t); if (s0 === null && h >= 0) s0 = t; if (s1 === null && h >= 1.75) s1 = t; if (s2 === null && h >= 2.0) s2 = t; }
     return { waterlineAt: s0, sandWidthM: s1 === null ? null : s1 - s0, to2mM: s2 === null ? null : s2 - s0 }; };
+const diffs = RS.map((p, i) => newHeight(p[0], p[1]) - beds()[i]);
+let sandFar = 0, sandAt = null; // new-land cells with 0 <= h < 1.75 and no h < 0 cell within 96 m
+for (let j = 12; j < H - 12; j++) for (let i = 12; i < W - 12; i++) {
+    const h = hn[j * W + i]; if (h < 0 || h >= 1.75 || !newLand(i, j)) continue;
+    let near = false; for (let b = -12; b <= 12 && !near; b++) for (let a = -12; a <= 12; a++) if (hn[(j + b) * W + i + a] < 0) { near = true; break; }
+    if (!near) { sandFar++; sandAt ??= [Math.round(X0 + i * S), Math.round(Z0 + j * S)]; } }
+const maxima = []; for (let j = 4; j < H - 4; j++) for (let i = 4; i < W - 4; i++) { const h = hn[j * W + i]; if (h < 40 || !newLand(i, j)) continue;
+    let top = true; for (let b = -4; b <= 4 && top; b++) for (let a = -4; a <= 4; a++) if ((a || b) && hn[(j + b) * W + i + a] > h) { top = false; break; }
+    if (top) maxima.push([Math.round(X0 + i * S), Math.round(Z0 + j * S), f(h, 1)]); }
 const extras = {
+    riverDiff: { minAll: f(Math.min(...diffs), 2), maxAbs30to90: f(Math.max(...diffs.slice(30, 91).map(Math.abs)), 3) },
+    inlandSandCells: { n: sandFar, first: sandAt }, localMaxima: maxima,
+
     hillPeaks: Object.fromEntries(HILLS.map(h => [h[0], peak(h)])),
     riverBedCheck: [0, 15, 30, 45, 60, 75, 90, 105, 125].map(i => ({ x: Math.round(RS[i][0]), z: Math.round(RS[i][1]), bed: f(beds()[i], 2), heightAt: f(newHeight(RS[i][0], RS[i][1]), 2) })),
     beach: { east: beach(2600, -800, -1, 0), north: beach(300, -2650, 0, 1), south: beach(500, 3150, 0, -1) },
