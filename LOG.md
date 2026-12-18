@@ -218,3 +218,4 @@
 2026-12-17: S2e-1 enlarge island (#451) reviewed, fixed (D-326), merged and released vh-2026-12-17-03.
 2026-12-17: S2e-1 phone-tested OK; Martin asked for a more realistic, flowing river; S2c-2 prompt written for Claude-impl.
 2026-12-18: S2c-2 river look and flow (#454) reviewed, merged and released vh-2026-12-18-01 (D-327).
+2026-12-18: S2c-2 phone-tested: first half good; lagoon has no flow, minimap shows only a small part of the river, Martin wants water depth/sinking. S2c-3 prompt written.
