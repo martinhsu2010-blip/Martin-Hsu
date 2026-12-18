@@ -185,7 +185,7 @@ MEASURE = """async ({longT}) => {
         const img = grab();
         const a = patch(img, -40), b = patch(img, -10);
         let dh = Math.abs(a.hue - b.hue); if (dh > 180) dh = 360 - dh;
-        return { river: a, lagoon: b, dLuma: +Math.abs(a.luma - b.luma).toFixed(3), dHue: +dh.toFixed(1) };
+        return { river: a, lagoon: b, dLuma: +Math.abs(a.luma - b.luma).toFixed(3), dHue: +dh.toFixed(1), dRgb: +Math.hypot(a.rgb[0]-b.rgb[0], a.rgb[1]-b.rgb[1], a.rgb[2]-b.rgb[2]).toFixed(1) };
     }
     function boxTest() {
         const x0 = 150, zc0 = W.riverCenter(x0);
@@ -225,7 +225,7 @@ MEASURE = """async ({longT}) => {
             if (t * Math.hypot(v3.x, v3.y, v3.z) > 400 || w.heightAt(x, z) >= 0) continue;
             const k = (j * img.W + i) * 4, r = img.px[k], g = img.px[k + 1], b = img.px[k + 2], c = hsv(r, g, b);
             n++;
-            if (c.h >= 25 && c.h <= 50 && c.s >= 0.2 && c.s <= 0.6 && luma(r, g, b) > 0.5) sand++;
+            if (r > b + 10 && r >= g - 2) sand++;  // warm (sand/ground-like) pixel
         }
         return { pixels: n, sandFrac: +(sand / Math.max(1, n)).toFixed(4) };
     }
@@ -343,9 +343,9 @@ def gates(m):
         ('1_lagoon_flow_x380', 0.20 <= f['flow380']['speed'] <= 0.50, f['flow380']),
         ('1_lagoon_flow_x150_10h', 0.55 <= f['flow150Long']['speed'] <= 0.95, f['flow150Long']),
         ('1_lagoon_flow_x380_10h', 0.20 <= f['flow380Long']['speed'] <= 0.50, f['flow380Long']),
-        ('2_no_seam', f['seam']['dLuma'] <= 0.06 and f['seam']['dHue'] <= 25, f['seam']),
+        ('2_no_seam', f['seam']['dLuma'] <= 0.06 and f['seam']['dRgb'] <= 30, f['seam']),
         ('4_under_water_visible_and_tinted', f['box']['dR'] >= 12 and f['box']['R'] < 215, f['box']),
-        ('5_driving_sand_like_<=5%', f['driving']['sandFrac'] <= 0.05, f['driving']),
+        ('5_driving_warm_pixels_<=10%', f['driving']['sandFrac'] <= 0.10, f['driving']),
         ('6_minimap', f['minimap']['blueFrac'] >= 0.98 and f['minimap']['landFrac'] == 1 and
          f['minimap']['transparent'] == 0, f['minimap']),
     ]

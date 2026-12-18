@@ -415,7 +415,7 @@ void main() {
         lag *= 0.64 + 0.72 * ripple;
         lag *= 0.93 + 0.14 * current;
         // Sky reflection kept but capped at 0.55 so the lagoon never reads as sand from a car.
-        lag = mix(lag, uSkyColor * 0.80, clamp(0.08 + 0.60 * fr, 0.0, 0.55));
+        lag = mix(lag, mix(uSkyColor, vec3(0.42, 0.58, 0.66), 0.6) * 0.80, clamp(0.06 + 0.45 * fr, 0.0, 0.28));
         vec3 Hr = normalize(uSunDir + V);
         lag += uSunColor * pow(max(dot(Nr, Hr), 0.0), 90.0) * max(uSunDir.y + 0.1, 0.0) * 1.15;
         col = mix(col, lag, corr);
