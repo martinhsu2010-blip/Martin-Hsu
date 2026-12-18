@@ -1,4 +1,4 @@
-import { RIVER, ease } from './base.js';
+import { RIVER, RIVER2, ease } from './base.js';
 import { meshHeightAt } from './clipmap.js';
 
 const unit = t => Math.min(1, Math.max(0, t));
@@ -15,6 +15,28 @@ export function riverCenter(x) {
 }
 
 export const riverWidth = x => 12 + 14 * ease(-800, -600, x) + 14 * ease(200, 480, x);
+
+export const river2StartX = RIVER2[18][0];
+
+// Index metre buckets once. Each bucket crosses at most one sample boundary.
+const start2 = RIVER2[0][0], last2 = RIVER2.length - 1;
+const buckets2 = new Uint16Array(Math.ceil(RIVER2[last2][0] - start2) + 1);
+for (let m = 0, i = 0; m < buckets2.length; m++) {
+    while (i < last2 - 1 && RIVER2[i + 1][0] <= start2 + m) i++;
+    buckets2[m] = i;
+}
+function segment2(x) {
+    const i = buckets2[Math.max(0, Math.min(buckets2.length - 1, Math.floor(x - start2)))];
+    return i < last2 - 1 && x >= RIVER2[i + 1][0] ? i + 1 : i;
+}
+
+function interpolate2(x, column, i) {
+    const a = RIVER2[i], b = RIVER2[i + 1];
+    return a[column] + (b[column] - a[column]) * unit((x - a[0]) / (b[0] - a[0]));
+}
+
+export const river2Center = x => interpolate2(x, 1, segment2(x));
+export const river2Width = x => interpolate2(x, 3, segment2(x));
 
 // S2c-4: the lagoon current, shared by the sea shader (ripple speed) and swim.js (0.5x of it drifts swimmers).
 // Surface speed mix(v0, v1, (x - x0) / len) m/s inside the corridor around the riverCenter(x) polynomial fit
@@ -44,6 +66,9 @@ function findRiverEndX(heightAt) {
 
 export function createWaterData({ grid, heightAt }) {
     const riverEndX = findRiverEndX(heightAt);
+    let river2EndX = river2StartX;
+    while (river2EndX < RIVER2[RIVER2.length - 1][0] && heightAt(river2EndX, river2Center(river2EndX)) >= 0.05)
+        river2EndX += 0.5;
     const shared = { level: 0.1, depth: 0.1, flow: [0.1, 0.1], kind: 'sea' };
 
     function waterAt(x, z, out) {
@@ -82,10 +107,26 @@ export function createWaterData({ grid, heightAt }) {
                 return r;
             }
         }
+        if (x >= river2StartX && x <= river2EndX) {
+            const i = segment2(x), a = RIVER2[i], b = RIVER2[i + 1];
+            const dx = b[0] - a[0], dz = b[1] - a[1], t = (x - a[0]) / dx;
+            const zc = a[1] + t * dz;
+            if (Math.abs(z - zc) <= a[3] + t * (b[3] - a[3])) {
+                const inv = 1 / Math.sqrt(dx * dx + dz * dz);
+                const r = out === undefined ? shared : out;
+                const f = r.flow || (r.flow = [0.0, 0.0]);
+                f[0] = dx * inv;
+                f[1] = dz * inv;
+                r.level = heightAt(x, zc) + 0.25;
+                r.depth = 0.5;
+                r.kind = 'river';
+                return r;
+            }
+        }
         return null;
     }
 
-    return { waterAt, riverCenter, riverWidth, riverEndX };
+    return { waterAt, riverCenter, riverWidth, riverEndX, river2Center, river2Width, river2EndX };
 }
 
 // S2c-3: same 45 x 45 vertices / 3,872 triangles as before, but the 22 rings of cells grow
@@ -134,21 +175,23 @@ function buildSeaGeometry(T) {
     return geo;
 }
 
-function appendStripSection(xs, heightSample, endFadeX, state) {
+function appendStripSection(xs, heightSample, endFadeX, state, second = false) {
     const startRow = state.rows;
     const isFall = endFadeX === null;
+    const center = second ? river2Center : riverCenter, width = second ? river2Width : riverWidth;
     for (let k = 0; k < xs.length; k++) {
-        const x = xs[k], zc = riverCenter(x), hw = riverWidth(x);
+        const x = xs[k], zc = center(x), hw = width(x);
         if (k > 0) {
-            const px = xs[k - 1], pzc = riverCenter(px);
+            const px = xs[k - 1], pzc = center(px);
             state.arc += Math.hypot(x - px, zc - pzc);
         }
-        const alpha = isFall ? 1 : unit((endFadeX - x) / 20);
-        const rapid = isFall
+        const xL = second ? x - 8 : Math.max(-1080, x - 1), xR = second ? x + 8 : Math.min(480, x + 1);
+        const slopeX = (heightSample(xL, center(xL)) - heightSample(xR, center(xR))) / (xR - xL);
+        const fade = second ? unit((x - river2StartX) / 20) : 1;
+        const alpha = isFall ? 1 : fade * unit((endFadeX - x) / 20);
+        const rapid = second ? 0.65 * smooth(0.02, 0.08, slopeX) : isFall
             ? (x < -884 ? 0.3 + 0.7 * ease(-890, -884, x) : 1 - 0.35 * ease(-874, -870, x))
             : (x <= -890 ? 0.3 * ease(-906, -890, x) : 0.65 * (1 - ease(-870, -844, x)));
-        const xL = Math.max(-1080, x - 1), xR = Math.min(480, x + 1);
-        const slopeX = (heightSample(xL, riverCenter(xL)) - heightSample(xR, riverCenter(xR))) / (xR - xL);
         const nLen = Math.hypot(slopeX, 1);
         const nx = slopeX / nLen, ny = 1 / nLen;
         for (const s of [-1, 0, 1]) {
@@ -181,7 +224,7 @@ function makeStripGeometry(T, state) {
     return geo;
 }
 
-function buildRiverAndFallGeometries(T, grid, heightAt, riverEndX) {
+function buildRiverAndFallGeometries(T, grid, heightAt, riverEndX, river2EndX) {
     const riverState = { pos: [], norm: [], uv: [], alpha: [], rapid: [], idx: [], rows: 0, arc: 0 };
     const upperXs = [];
     for (let x = -1080; x < -890; x += 8) upperXs.push(x);
@@ -200,7 +243,16 @@ function buildRiverAndFallGeometries(T, grid, heightAt, riverEndX) {
     lowerXs.push(riverEndX);
     appendStripSection(lowerXs, heightAt, riverEndX, riverState);
 
+    const firstCount = riverState.idx.length;
+    const firstPos = new T.BufferAttribute(new Float32Array(riverState.pos), 3);
+    // Continue the UV distance, but start a separate index range.
+    const secondXs = [];
+    for (let x = river2StartX; x < river2EndX; x += 8) secondXs.push(x);
+    secondXs.push(river2EndX);
+    appendStripSection(secondXs, heightAt, river2EndX, riverState, true);
+
     return {
+        firstCount, firstPos,
         riverGeo: makeStripGeometry(T, riverState),
         fallGeo: makeStripGeometry(T, fallState),
     };
@@ -596,7 +648,20 @@ export function installWater(T, scene, terrain, hooks = {}) {
         depthWrite: false,
         fog: true,
     });
-    const { riverGeo, fallGeo } = buildRiverAndFallGeometries(T, grid, heightAt, data.riverEndX);
+    const { riverGeo, fallGeo, firstCount, firstPos } = buildRiverAndFallGeometries(T, grid, heightAt, data.riverEndX, data.river2EndX);
+    // A single sphere spanning both valleys defeats culling even when looking away
+    // from the first river. Keep its original range and sphere beyond 1.3 km from river 2.
+    const bothBounds = riverGeo.boundingSphere;
+    const firstBounds = new T.Sphere();
+    new T.Box3().setFromBufferAttribute(firstPos).getCenter(firstBounds.center);
+    const point = new T.Vector3();
+    for (let i = 0; i < firstPos.count; i++)
+        firstBounds.radius = Math.max(firstBounds.radius, point.fromBufferAttribute(firstPos, i).distanceTo(firstBounds.center));
+    function riverRange(x) {
+        const distant = x < river2StartX - 1300;
+        riverGeo.boundingSphere = distant ? firstBounds : bothBounds;
+        riverGeo.setDrawRange(0, distant ? firstCount : riverGeo.index.count);
+    }
     const river = new T.Mesh(riverGeo, flowMat);
     river.name = 'W2 water river';
     river.castShadow = false;
@@ -637,11 +702,13 @@ export function installWater(T, scene, terrain, hooks = {}) {
     placeSea(0, 0);
 
     function prime(x, z) {
+        riverRange(x);
         placeSea(snap64(x), snap64(z));
         syncLighting();
     }
 
     function update(x, z, dt = 1 / 60) {
+        riverRange(x);
         uTime.value += dt;
         const sx = snap64(x), sz = snap64(z);
         if (sea.position.x !== sx || sea.position.z !== sz) placeSea(sx, sz);
@@ -652,6 +719,7 @@ export function installWater(T, scene, terrain, hooks = {}) {
     return {
         waterAt: data.waterAt,
         riverEndX: data.riverEndX,
+        river2EndX: data.river2EndX,
         prime,
         update,
         meshes: { sea, river, fall, mist },

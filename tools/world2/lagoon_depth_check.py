@@ -242,6 +242,15 @@ MEASURE = """async ({longT}) => {
             const p = at(x, W.riverCenter(x)); pts++;
             if (p[2] >= p[0] + 40 && p[3] === 255) blue++; else misses.push([x, p]);
         }
+        // S2e-3 adds a second ribbon on positive terrain. Keep the first 77 probes separate.
+        let end2 = W.river2StartX, blue2 = 0;
+        if (W.river2Center) {
+            while (end2 < 1981 && w.heightAt(end2, W.river2Center(end2)) >= .05) end2 += .5;
+            for (let x = W.river2StartX + 12; x < end2; x += 20) {
+                const p = at(x, W.river2Center(x));
+                if (p[2] >= p[0] + 40 && p[3] === 255) blue2++;
+            }
+        }
         let landN = 0, landOk = 0, transparent = 0;
         for (let j = 0; j < ch; j++) for (let i = 0; i < cw; i++) {
             const k = (j * cw + i) * 4;
@@ -250,10 +259,12 @@ MEASURE = """async ({longT}) => {
             const x = left + (i + 0.5) * 8, z = top + (j + 0.5) * 8;
             if (w.heightAt(x, z) <= 0.5) continue;
             if (x > -1120 && x < 500 && Math.abs(z - W.riverCenter(x)) < W.riverWidth(x) + 24) continue;
+            if (x >= W.river2StartX - 4 && x <= end2 + 24 + 4 &&
+                Math.abs(z - W.river2Center(x)) < W.river2Width(x) + 24) continue;
             landN++;
             if (d[k] === 80 && d[k + 1] === 116 && d[k + 2] === 85) landOk++;
         }
-        return { pts, blue, blueFrac: +(blue / pts).toFixed(4), misses: misses.slice(0, 6), landN, landFrac: +(landOk / landN).toFixed(4), transparent };
+        return { pts, blue, blue2, blueFrac: +(blue / pts).toFixed(4), misses: misses.slice(0, 6), landN, landFrac: +(landOk / landN).toFixed(4), transparent };
     }
     const saved = [camera.position.clone(), camera.quaternion.clone()];
     const res = {};
@@ -346,7 +357,7 @@ def gates(m):
         ('2_no_seam', f['seam']['dLuma'] <= 0.06 and f['seam']['dRgb'] <= 30, f['seam']),
         ('4_under_water_visible_and_tinted', f['box']['dR'] >= 12 and f['box']['R'] < 215, f['box']),
         ('5_driving_warm_pixels_<=10%', f['driving']['sandFrac'] <= 0.10, f['driving']),
-        ('6_minimap', f['minimap']['blueFrac'] >= 0.98 and f['minimap']['landFrac'] == 1 and
+        ('6_minimap', f['minimap']['blueFrac'] >= 0.98 and f['minimap']['blue2'] == 24 and f['minimap']['landFrac'] == 1 and
          f['minimap']['transparent'] == 0, f['minimap']),
     ]
 

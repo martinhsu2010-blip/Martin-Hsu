@@ -47,7 +47,7 @@ function limit(body, heightAt, clearance) {
 // Bake the coastline once at 8 m per pixel. Both map scales then need just one canvas blit.
 // S2c-3: water (sea and lagoon, grid <= 0) dark blue, land green, then the whole river as a blue ribbon
 // (2 * riverWidth wide, waterfall strip included) from x = -1080 into the lagoon.
-function landMask(grid) {
+function landMask(grid, river2EndX) {
     const { x0, z0, step, nx, nz } = GRID, k = 2, px = step * k;
     const image = document.createElement('canvas');
     const w = image.width = Math.ceil(nx / k), h = image.height = Math.ceil(nz / k);
@@ -68,21 +68,26 @@ function landMask(grid) {
     let end = -1080;
     while (end < 480 && !below(end)) end += 2;
     end = Math.min(480, end + 24);
-    const bank = [];
-    for (let x = -1080; ; x += 4) {
-        const xc = Math.min(x, end), zc = riverCenter(xc), half = Math.max(riverWidth(xc), px);
-        bank.push([xc, zc - half]);
-        if (xc === end) break;
+    function ribbon(start, end, center, width, minHalf) {
+        const bank = [];
+        for (let x = start; ; x += 4) {
+            const xc = Math.min(x, end), zc = center(xc), half = Math.max(width(xc), minHalf);
+            bank.push([xc, zc - half]);
+            if (xc === end) break;
+        }
+        ctx.fillStyle = 'rgb(70,130,165)';
+        ctx.beginPath();
+        bank.forEach(([x, z], i) => i ? ctx.lineTo((x - left) / px, (z - top) / px) : ctx.moveTo((x - left) / px, (z - top) / px));
+        for (let i = bank.length - 1; i >= 0; i--) {
+            const x = bank[i][0], zc = center(x), half = Math.max(width(x), minHalf);
+            ctx.lineTo((x - left) / px, (zc + half - top) / px);
+        }
+        ctx.closePath();
+        ctx.fill();
     }
-    ctx.fillStyle = 'rgb(70,130,165)';
-    ctx.beginPath();
-    bank.forEach(([x, z], i) => i ? ctx.lineTo((x - left) / px, (z - top) / px) : ctx.moveTo((x - left) / px, (z - top) / px));
-    for (let i = bank.length - 1; i >= 0; i--) {
-        const x = bank[i][0], zc = riverCenter(x), half = Math.max(riverWidth(x), px);
-        ctx.lineTo((x - left) / px, (zc + half - top) / px);
-    }
-    ctx.closePath();
-    ctx.fill();
+    ribbon(-1080, end, riverCenter, riverWidth, px);
+    if (river2EndX !== undefined)
+        ribbon(waterModule.river2StartX, river2EndX + 24, waterModule.river2Center, waterModule.river2Width, px / 2);
     return (g,x,z,scale) => g.drawImage(image,(left-x)*scale,(top-z)*scale,w*px*scale,h*px*scale);
 }
 
@@ -105,7 +110,7 @@ export function installWorld2({ THREE, CANNON, scene, physicsWorld, material, pr
     const chunks = stream(CANNON, physicsWorld, heightAt, profile, 'Trimesh', material);
     const visual = clipmap(THREE, scene, terrain);
     const water = installWater(THREE, scene, terrain, { sunVector, sunLight, detailLayer: DETAIL_LAYER });
-    const drawLand = landMask(terrain.grid);
+    const drawLand = landMask(terrain.grid, water.river2EndX);
     const swim = installSwim({ THREE, CANNON, scene, physicsWorld, heightAt, waterAt: water.waterAt, inLand, state,
         player, showBanner, onRecover: (x, z) => chunks.prime(x, z), lagoonCurrent: waterModule.lagoonCurrent });
     const before = scene.onBeforeRender;

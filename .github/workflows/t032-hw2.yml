@@ -76,6 +76,9 @@ jobs:
       - run: node tools/world2/river_look_check.mjs
         if: matrix.profile == 'PHONE_LOW'
       - run: python3 tools/world2/river_look_check.py ${{ matrix.profile }}
+      - run: node tools/world2/river2_check.mjs
+        if: matrix.profile == 'PHONE_LOW'
+      - run: python3 tools/world2/river2_check.py ${{ matrix.profile }}
   lagoon:
     strategy:
       fail-fast: false
