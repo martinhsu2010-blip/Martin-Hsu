@@ -220,3 +220,4 @@
 2026-12-18: S2c-2 river look and flow (#454) reviewed, merged and released vh-2026-12-18-01 (D-327).
 2026-12-18: S2c-2 phone-tested: first half good; lagoon has no flow, minimap shows only a small part of the river, Martin wants water depth/sinking. S2c-3 prompt written.
 2026-12-18: S2c-3 lagoon flow/depth look (#457) reviewed with sand-look fix, merged and released vh-2026-12-18-02 (D-328).
+2026-12-18: S2c-3 phone-tested OK (lagoon reads as water). S2c-4 water depth physics and colour prompt written (D-329).
