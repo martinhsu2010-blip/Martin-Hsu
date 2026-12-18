@@ -228,3 +228,4 @@
 2026-12-18: island shrunk to 13.9 km2 (D-335), world.html rearranged, S2e-2 prompt updated.
 2026-12-18: S2e-2 handed to Codex (D-336); prompt specs/T-032-L1S2e2-codex-prompt.md.
 2026-12-18: S2e-2 relief + smaller island (#465) reviewed with cliff fix, merged and released vh-2026-12-18-04 (D-337).
+2026-12-18: S2e-2 released and phone-tested (terrain and FPS fine; Martin asked why bays/river mouth show water: they are sea). S2e-3 river 2 water prompt written (D-338).
