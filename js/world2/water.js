@@ -396,7 +396,7 @@ void main() {
     float swell = clamp(0.5 + 0.16 * w1 + 0.16 * w2 + 0.10 * w3 + 0.08 * w4, 0.0, 1.0);
     vec3 baseWater = waterCol * (0.88 + 0.24 * swell) * (0.36 + 0.84 * max(uSunDir.y, 0.08));
     vec3 reflCol = mix(uSkyColor * 0.54, uSkyColor * 0.94 + uSunColor * 0.14, fresnel);
-    vec3 col = mix(baseWater, reflCol, clamp(0.14 + 0.78 * fresnel, 0.0, 0.94));
+    vec3 col = mix(baseWater, reflCol, clamp(0.04 + 0.78 * fresnel, 0.0, 0.94));
 
     vec3 H = normalize(uSunDir + V);
     float spec = pow(max(dot(N, H), 0.0), 180.0) * max(uSunDir.y + 0.12, 0.0);
