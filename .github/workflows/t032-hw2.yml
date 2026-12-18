@@ -92,3 +92,19 @@ jobs:
       - run: node tools/world2/lagoon_depth_check.mjs
         if: matrix.profile == 'PHONE_LOW'
       - run: python3 tools/world2/lagoon_depth_check.py ${{ matrix.profile }}
+  swim:
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: [PHONE_LOW, PHONE_MED, TABLET_MED, DESKTOP_HIGH]
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 0}
+      - uses: actions/setup-node@v4
+        with: {node-version: 24}
+      - run: python3 -m pip install playwright==1.55.0
+      - run: node --expose-gc tools/world2/swim_check.mjs
+        if: matrix.profile == 'PHONE_LOW'
+      - run: python3 tools/world2/swim_check.py ${{ matrix.profile }}
