@@ -600,10 +600,13 @@ COLOUR = r"""async () => {
 SHOT = r"""async ({name, phase}) => {
 """ + COMMON + r"""
     footMode();
+    // The player waits on dry ground, hidden, unless the shot is about it.
+    place(PLAYER.body, 96, H(96, 24) + 1.22, 24);
+    PLAYER.group.visible = false;
     const show = (x, y, z, yaw) => { PLAYER.group.position.set(x, y - 0.9, z); PLAYER.group.rotation.y = yaw; PLAYER.group.visible = true; };
     let cam, look, rot = null;
     const xe = d => eastX(200, d);
-    if (name === 'sea_drive') { const x = xe(0.05) - 30; cam = [x, H(x, 200) + 3, 200]; look = [x + 100, 0, 215]; }
+    if (name === 'sea_drive') { const x = xe(0.05) - 8; cam = [x, H(x, 200) + 3, 200]; look = [x + 100, 0, 215]; }
     else if (name.startsWith('top_')) { const d = +name.slice(4); const x = xe(d); cam = [x, 10, 200]; rot = [-Math.PI / 2, 0, 0]; }
     else if (name === 'wading') { const x = xe(0.9); show(x, H(x, 200) + 1.22, 200, Math.PI); cam = [x - 6, H(x, 200) + 3.5, 196]; look = [x, H(x, 200) + 1, 200]; }
     else if (name === 'swimming') { const x = xe(2.4); show(x, -0.55, 200, Math.PI / 2); cam = [x - 6, 2.2, 197]; look = [x, -0.3, 200]; }
@@ -622,7 +625,7 @@ SHOT = r"""async ({name, phase}) => {
         const car = WORLD.vehicles[0], cbx = car.chassisBody;
         const x3 = xe(3.0);
         cbx.position.set(x3, H(x3, 200) + 0.62, 200); cbx.velocity.set(0, 0, 0);
-        if (S) { for (let i = 0; i < 330; i++) S.stepCar(car, DT); }
+        if (S) { for (let i = 0; i < 330; i++) { cbx.wakeUp(); S.stepCar(car, DT); } }
         const p = cbx.position;
         car.chassisGroup.position.copy(p); car.chassisGroup.quaternion.copy(cbx.quaternion); car.chassisGroup.updateMatrixWorld(true);
         const f = fwdOf(cbx);
