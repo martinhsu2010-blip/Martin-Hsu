@@ -10,6 +10,8 @@ import { crc32, deflateSync } from 'node:zlib';
 import { LAND, baseHeightFn as realBase, ease } from '../../js/world2/base.js';
 import { heightFn as currentHeight } from '../../js/world2/terrain.js';
 
+// v0.4: the island shrinks to what the plan fills (Martin 2026-12-18 "太多留白"): new polygon, 20 km2 -> about 13 km2
+export const NEWPOLY = [[-1450,-1000],[-1300,-1300],[-900,-1450],[-958,-1800],[-550,-2000],[300,-2100],[1000,-2000],[1600,-1750],[1950,-1300],[2100,-700],[2050,-100],[2150,500],[2000,1200],[2150,1800],[1850,2250],[1300,2450],[600,2400],[-100,2250],[-645,1900],[-700,1420],[-1100,1300],[-1400,1000],[-1500,500],[-1550,0],[-1520,-500]];
 const OLD = [[-1450,-1000],[-1300,-1300],[-900,-1450],[-400,-1380],[100,-1450],[260,-1250],[330,-1000],[300,-600],[380,-300],[420,200],[395,620],[400,900],[560,1150],[520,1400],[300,1500],[0,1450],[-300,1500],[-700,1420],[-1100,1300],[-1400,1000],[-1500,500],[-1550,0],[-1520,-500]];
 const unit = t => Math.min(1, Math.max(0, t));
 const bump = (x, z, a, b, r, k = 1.6) => Math.exp(-k * ((x - a) ** 2 + (z - b) ** 2) / (r * r));
@@ -35,25 +37,25 @@ function field(poly) {
         return (1 - v) * ((1 - u) * f[k] + u * f[k + 1]) + v * ((1 - u) * f[k + CN] + u * f[k + CN + 1]);
     };
 }
-const dOld = field(OLD), dNew = field(LAND);
+export const dOld = field(OLD); const dNew = field(NEWPOLY);
 
 // ---- features (the design): hills, north ridge, second river, east bay, beach ----
 const HILLS = [ // name, x, z, height m, radius m
-    ['Mount Sol', 1450, -420, 85, 300, .4],
-    ['South-east Down', 1980, 1780, 70, 280, 2.1],
-    ['Southern Rise', -120, 2450, 55, 250, 4.0],
-    ['Lighthouse Cape', 2290, -1540, 26, 110, 0.7],
-    ['North Knoll', -250, -2080, 68, 260, 1.3],
-    ['Ridge End', 1750, -1700, 50, 230, 5.2],
+    ['Mount Sol', 1236, -420, 68, 250, .4],
+    ['South-east Down', 1640, 1654, 56, 230, 2.1],
+    ['Southern Rise', -150, 1950, 45, 200, 4.0],
+    ['Lighthouse Cape', 1740, -1560, 22, 100, 0.7],
+    ['North Knoll', -300, -1760, 55, 200, 1.3],
+    ['Ridge End', 1450, -1560, 42, 200, 5.2],
 ];
-const RIDGE = { a: [150, -2090], b: [1450, -2300], h: 35, w: 150 }; // low ridge along the north
-const BAY = { x: 2540, z: 300, rx: 380, rz: 200, depth: 6, rot: -.45 };
-const SBAY = { x: 900, z: 3200, rx: 700, rz: 440, depth: 7, rot: 0 }; // south bay (the Dubai-style waterfront city sits on its north shore)
+const RIDGE = { a: [200, -1850], b: [900, -1900], h: 35, w: 110 }; // low ridge along the north
+const BAY = { x: 2090, z: 300, rx: 300, rz: 160, depth: 6, rot: -.45 };
+const SBAY = { x: 900, z: 2500, rx: 600, rz: 400, depth: 7, rot: 0 }; // south bay (the Dubai-style waterfront city sits on its north shore)
 const PLAT = [ // flat building platforms: centre, half size, height m, fade distance m
-    { name: 'airport', cx: 1300, cz: 1350, hx: 170, hz: 830, h: 7, fade: 170 },
-    { name: 'southCity', cx: 900, cz: 2670, hx: 640, hz: 150, h: 4.5, fade: 150 },
+    { name: 'airport', cx: 1050, cz: 1050, hx: 170, hz: 630, h: 7, fade: 170 },
+    { name: 'southCity', cx: 900, cz: 1940, hx: 580, hz: 115, h: 4.5, fade: 150 },
 ];
-const R2 = [[1650,-380,26],[1820,-300,19],[1990,-160,13],[2150,-20,8],[2300,120,3.5],[2430,230,0.4]]; // x, z, bed
+const R2 = [[1388,-380,26],[1517,-300,19],[1646,-160,13],[1768,-20,8],[1882,120,3.5],[1981,230,0.4]]; // x, z, bed
 // Catmull-Rom sampling of the river centreline every ~12 m: [x, z, bed, width]
 const RS = (() => {
     const out = [], P = [R2[0], ...R2, R2[R2.length - 1]];
@@ -109,7 +111,7 @@ function relief(x, z, h, sea) {
         const dx = Math.max(Math.abs(x - p.cx) - p.hx, 0), dz = Math.max(Math.abs(z - p.cz) - p.hz, 0), w = ease(p.fade, 0, Math.hypot(dx, dz)) * wNew * ease(30, 150, inland);
         h += (p.h - h) * w; }
     // 4. second river valley (nearest sample of the centreline)
-    if (x > 1450 && x < 2560 && z > -520 && z < 340) {
+    if (x > 1250 && x < 2150 && z > -520 && z < 340) {
         let best = Infinity, k = 0;
         for (let i = 0; i < RS.length; i++) { const e = (x - RS[i][0]) ** 2 + (z - RS[i][1]) ** 2; if (e < best) { best = e; k = i; } }
         const bed = beds()[k], wd = RS[k][3], dist = Math.sqrt(best), src = ease(0, .16, k / (RS.length - 1)); // the carve fades in from the spring
@@ -128,7 +130,7 @@ const src = readFileSync(new URL('../../js/world2/base.js', import.meta.url), 'u
 const hook = 'return h+(-29.4-h)*ease(0,160,sea);';
 if (!src.includes(hook)) throw Error('base.js changed: update the hook');
 const tmp = mkdtempSync(path.join(tmpdir(), 'relief-'));
-writeFileSync(path.join(tmp, 'base.mjs'), src.replace(hook, 'h=globalThis.__RELIEF(x,z,h,sea); ' + hook));
+writeFileSync(path.join(tmp, 'base.mjs'), src.replace(hook, 'h=globalThis.__RELIEF(x,z,h,sea); ' + hook).replace(/^const LAND = .*$/m, 'const LAND = ' + JSON.stringify(NEWPOLY) + ';'));
 globalThis.__RELIEF = relief;
 const patched = await import(pathToFileURL(path.join(tmp, 'base.mjs')).href);
 const baseNew = patched.baseHeightFn;
@@ -199,7 +201,7 @@ const extras = {
 
     hillPeaks: Object.fromEntries(HILLS.map(h => [h[0], peak(h)])),
     riverBedCheck: [0, 15, 30, 45, 60, 75, 90, 105, 125].map(i => ({ x: Math.round(RS[i][0]), z: Math.round(RS[i][1]), bed: f(beds()[i], 2), heightAt: f(newHeight(RS[i][0], RS[i][1]), 2) })),
-    beach: { east: beach(2600, -800, -1, 0), north: beach(300, -2650, 0, 1), south: beach(900, 3000, 0, -1) },
+    beach: { east: beach(2300, -700, -1, 0), north: beach(300, -2300, 0, 1), south: beach(900, 2420, 0, -1) },
 };
 console.log(JSON.stringify({
     ...extras,

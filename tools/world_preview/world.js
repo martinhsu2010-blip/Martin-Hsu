@@ -256,9 +256,9 @@ for (const [x, z, r] of [[900, -700, 90], [1100, 300, 140], [800, 1000, 70]]) { 
 // NEW LAND (S2e-2 relief): merged layout v0.3 — airport, South Bay waterfront city, Bayside resort,
 // lighthouse + coastal highway, Mount Sol estates, farmland, northern wilds.   (art blockout only)
 // ======================================================================================
-const NEWLAND = [[-1450,-1000],[-1300,-1300],[-900,-1450],[-1000,-2050],[-500,-2450],[300,-2650],[1100,-2500],[1900,-2200],[2400,-1600],[2650,-800],[2550,100],[2650,900],[2400,1700],[2600,2400],[2200,3000],[1400,3250],[500,3150],[-300,2900],[-600,2300],[-700,1420],[-1100,1300],[-1400,1000],[-1500,500],[-1550,0],[-1520,-500]];
-const SOL = { x: 1450, z: -420 }, SBAYC = { x: 900, z: 3200, rx: 700, rz: 440 }, EBAY = { x: 2540, z: 300 }, CAPE = { x: 2290, z: -1540 };
-const AIR = { x: 1300, z0: 600, z1: 2100 };
+const NEWLAND = [[-1450,-1000],[-1300,-1300],[-900,-1450],[-958,-1800],[-550,-2000],[300,-2100],[1000,-2000],[1600,-1750],[1950,-1300],[2100,-700],[2050,-100],[2150,500],[2000,1200],[2150,1800],[1850,2250],[1300,2450],[600,2400],[-100,2250],[-645,1900],[-700,1420],[-1100,1300],[-1400,1000],[-1500,500],[-1550,0],[-1520,-500]];
+const SOL = { x: 1236, z: -420 }, SBAYC = { x: 900, z: 2500, rx: 600, rz: 400 }, EBAY = { x: 2090, z: 300 }, CAPE = { x: 1740, z: -1560 };
+const AIR = { x: 1050, z0: 500, z1: 1600 };
 const oldIn = (x, z) => inPoly(x, z, LAND);
 const NEWC = 0xd9a441, gA = groups.neu;
 const roadN = (P, w = 12, col = 0x6a6e75, step = 25) => ribbon(path(P, step), w, col, { lift: 0.5, parent: gA });
@@ -267,9 +267,10 @@ const P_ = (cx, cz, rx, rz, a) => [cx + Math.cos(a) * rx, cz + Math.sin(a) * rz]
 const arcE = (cx, cz, rx, rz, a0, a1, st = 0.04) => { const o = []; for (let a = a0; a <= a1 + 1e-9; a += st) o.push(P_(cx, cz, rx, rz, a)); return o; };
 const hard = [], runways = [], water_ = [];
 const TOWNS = [ // name, x, z, radius, rotation
-  ['北門鎮 Northgate', 700, -1950, 170, 0.1], ['原野村 Knoll', -120, -1780, 120, 0.4], ['岬角漁村 Capeside', 2290, -1220, 120, 1.2], ['嶺東鎮 Ridgeview', 1500, -1800, 140, -0.2],
-  ['太陽村 Sol Village', 1130, -520, 110, 0.5], ['中谷鎮 Midvale', 850, 330, 170, 0.0], ['河畔村 Riverside', 1880, -60, 110, 0.3], ['東野鎮 Eastfield', 2030, 1120, 160, 0.2],
-  ['坡下鎮 Downside', 1760, 1950, 150, 0.6], ['南門鎮 Southgate', 2000, 2650, 150, -0.3], ['西嶺村 West Rise', -250, 2050, 130, 0.2], ['機場城 Airport Town', 800, 1550, 140, 0.0], ['南谷村 Lowfield', 350, 2150, 110, 0.5]];
+  ['北門鎮 Northgate', 560, -1900, 130, 0.1], ['原野村 Knoll', -560, -1650, 100, 0.4], ['岬角漁村 Capeside', 1650, -1280, 100, 1.0], ['嶺東鎮 Ridgeview', 1150, -1500, 110, -0.2],
+  ['太陽村 Sol Village', 880, -620, 100, 0.5], ['中谷鎮 Midvale', 700, 300, 140, 0.0], ['河畔村 Riverside', 1560, -110, 95, 0.3], ['東野鎮 Eastfield', 1700, 900, 140, 0.2],
+  ['坡下鎮 Downside', 1500, 1350, 110, 0.6], ['南門鎮 Southgate', 1650, 2000, 100, -0.3], ['西嶺村 West Rise', -350, 1700, 90, 0.2], ['機場城 Airport Town', 700, 1650, 120, 0.0],
+  ['平野鎮 Plainview', 750, -1150, 110, 0.2], ['農門村 Farmgate', 1500, 520, 95, 0.1], ['丘腳村 Foothill', 1250, -950, 90, 0.4]];
 const nearTown = (x, z, pad = 0) => TOWNS.some(t => Math.hypot(x - t[1], z - t[2]) < t[3] + pad);
 
 // ---- coastal highway: the whole new coast, 130 m inland (miter offset), gaps where the old island or the South Bay is ----
@@ -288,25 +289,24 @@ const nearTown = (x, z, pad = 0) => TOWNS.some(t => Math.hypot(x - t[1], z - t[2
   flush(); }
 
 // ---- East Expressway (extends F-network east from the Ocean Drive spur) + branches ----
-freeway([[330,1000],[700,1140],[1000,1260],[1160,1340]], 24);               // South-East Link -> airport terminal
-roadN([[1000,-40],[1180,300],[1230,560]], 12);                               // airport north entrance
-for (const [x, z, id] of [[1000,-40,'I12'],[1160,1340,'I13'],[900,2540,'I14'],[2250,300,'I15']]) { const m = new THREE.Mesh(new THREE.CylinderGeometry(14, 14, 3, 16), mat(0xffc400)); m.position.set(x, height(x, z) + 14, z); gA.add(m); label(id, x, height(x, z) + 40, z, 0.55); }
+freeway([[330,1000],[600,1040],[760,1050],[800,1050]], 24);               // South-East Link -> airport terminal
+roadN([[900,-40],[950,250],[990,440]], 12);                               // airport north entrance
+for (const [x, z, id] of [[900,-40,'I12'],[800,1050,'I13'],[880,1830,'I14'],[1950,300,'I15']]) { const m = new THREE.Mesh(new THREE.CylinderGeometry(14, 14, 3, 16), mat(0xffc400)); m.position.set(x, height(x, z) + 14, z); gA.add(m); label(id, x, height(x, z) + 40, z, 0.55); }
 
-// ---- AIRPORT (flat 7 m platform): runway 1500 m, parallel taxiway, terminal, tower, hangars, apron, parking ----
-{ const y = 7.06, rw = box(AIR.x, (AIR.z0 + AIR.z1) / 2, 50, AIR.z1 - AIR.z0, 0.3, y); runways.push(rw);
-  const tx = box(AIR.x - 95, (AIR.z0 + AIR.z1) / 2, 22, AIR.z1 - AIR.z0 - 60, 0.3, y); runways.push(tx);
+// ---- AIRPORT (flat 7 m platform): runway 1100 m, parallel taxiway, terminal, tower, hangars, apron, parking ----
+{ const y = 7.06, zm = (AIR.z0 + AIR.z1) / 2, rw = box(AIR.x, zm, 50, AIR.z1 - AIR.z0, 0.3, y); runways.push(rw);
+  runways.push(box(AIR.x - 95, zm, 22, AIR.z1 - AIR.z0 - 60, 0.3, y));
   for (let z = AIR.z0 + 60; z < AIR.z1 - 40; z += 50) hard.push(box(AIR.x, z, 2, 22, 0.2, y + 0.3));
-  for (const z of [650, 1050, 1650, 2050]) runways.push(box(AIR.x - 47, z, 50, 22, 0.3, y)); // links runway <-> taxiway (stub pads)
+  for (const z of [AIR.z0 + 60, zm, AIR.z1 - 60]) runways.push(box(AIR.x - 47, z, 50, 22, 0.3, y));
   instBoxes(runways, 0x3a3d42); instBoxes(hard, 0xffffff);
-  const term = [box(AIR.x - 190, 1350, 60, 260, 16, 7), box(AIR.x - 190, 1350, 36, 340, 11, 7), box(AIR.x - 150, 1200, 18, 18, 38, 7)]; instBoxes(term, 0xe6e8ec);
-  instBoxes([box(AIR.x - 130, 1350, 40, 380, 0.3, 7, 0)], 0x55585e); // apron
-  instBoxes([box(AIR.x - 130, 1180, 4, 4, 6, 7.2), box(AIR.x - 130, 1520, 4, 4, 6, 7.2)], 0xf2f2f2);
-  const tw = new THREE.Mesh(new THREE.CylinderGeometry(7, 9, 52, 12), mat(0xf4f1ea)); tw.position.set(AIR.x - 150, 7 + 26, 1090); gA.add(tw);
-  const cab = new THREE.Mesh(new THREE.CylinderGeometry(13, 8, 9, 12), new THREE.MeshLambertMaterial({ color: 0x7bd0e8 })); cab.position.set(AIR.x - 150, 7 + 56, 1090); gA.add(cab);
-  const hg = []; for (let k = 0; k < 5; k++) hg.push(box(AIR.x - 190, 700 + k * 62, 56, 46, 14, 7)); for (let k = 0; k < 4; k++) hg.push(box(AIR.x - 190, 1740 + k * 70, 56, 52, 18, 7)); instBoxes(hg, 0x9a9fa8);
-  instBoxes([box(AIR.x - 255, 1350, 70, 330, 0.4, 7), box(AIR.x - 250, 1000, 30, 150, 0.4, 7), box(AIR.x - 250, 1700, 30, 150, 0.4, 7)], 0x4a4d52); // car parks
-  const jets = []; for (let k = 0; k < 6; k++) jets.push(box(AIR.x - 135, 1220 + k * 52, 32, 7, 6, 7.3, 1.5708)); instBoxes(jets, 0xf4f4f4);
-  const cargo = [box(AIR.x - 255, 2080, 120, 70, 14, 7), box(AIR.x - 255, 600, 100, 60, 12, 7)]; instBoxes(cargo, 0x8f8f86);
+  instBoxes([box(AIR.x - 190, zm, 60, 220, 16, 7), box(AIR.x - 190, zm, 36, 290, 11, 7), box(AIR.x - 150, zm - 120, 18, 18, 38, 7)], 0xe6e8ec);
+  instBoxes([box(AIR.x - 130, zm, 40, 330, 0.3, 7, 0)], 0x55585e);
+  const tw = new THREE.Mesh(new THREE.CylinderGeometry(7, 9, 52, 12), mat(0xf4f1ea)); tw.position.set(AIR.x - 150, 7 + 26, zm - 120); gA.add(tw);
+  const cab = new THREE.Mesh(new THREE.CylinderGeometry(13, 8, 9, 12), new THREE.MeshLambertMaterial({ color: 0x7bd0e8 })); cab.position.set(AIR.x - 150, 7 + 56, zm - 120); gA.add(cab);
+  const hg = []; for (let k = 0; k < 4; k++) hg.push(box(AIR.x - 190, AIR.z0 + 40 + k * 60, 56, 46, 14, 7)); for (let k = 0; k < 3; k++) hg.push(box(AIR.x - 190, zm + 170 + k * 70, 56, 52, 18, 7)); instBoxes(hg, 0x9a9fa8);
+  instBoxes([box(AIR.x - 255, zm, 70, 280, 0.4, 7)], 0x4a4d52);
+  const jets = []; for (let k = 0; k < 5; k++) jets.push(box(AIR.x - 135, zm - 100 + k * 50, 32, 7, 6, 7.3, 1.5708)); instBoxes(jets, 0xf4f4f4);
+  instBoxes([box(AIR.x - 255, AIR.z1 - 30, 100, 60, 14, 7)], 0x8f8f86);
   for (const z of [AIR.z0 - 20, AIR.z1 + 20]) { const l = new THREE.Mesh(new THREE.BoxGeometry(60, 1.2, 3), new THREE.MeshBasicMaterial({ color: 0x66ff88 })); l.position.set(AIR.x, 8, z); gA.add(l); } }
 
 // ---- SOUTH BAY: Dubai-style crescent waterfront city on the north shore of the bay ----
@@ -328,71 +328,71 @@ for (const [x, z, id] of [[1000,-40,'I12'],[1160,1340,'I13'],[900,2540,'I14'],[2
   // beachfront hotels + palm-lined promenade bumps
   for (let a = A0 + 0.1; a < A1 - 0.1; a += 0.11) { const [x, z] = P_(C.x, C.z, C.rx * 0.82, C.rz * 0.82, a); if (height(x, z) > 1.2) hot.push(box(x, z, 16, 16, 26, null, -a + Math.PI / 2)); } instBoxes(hot, 0xf2b6c8);
   // marina canals (blue strips) + piers
-  for (const dx of [-420, -130, 150, 430]) { const x = C.x + dx, z = C.z - C.rz * 0.80 * Math.sqrt(Math.max(0, 1 - (dx / (C.rx * 0.8)) ** 2)); const pier = box(x, z + 70, 12, 150, 1.2, 2.2); instBoxes([pier], 0xb8895a); }
+  for (const dx of [-380, -120, 140, 400]) { const x = C.x + dx, z = C.z - C.rz * 0.80 * Math.sqrt(Math.max(0, 1 - (dx / (C.rx * 0.8)) ** 2)); const pier = box(x, z + 70, 12, 150, 1.2, 2.2); instBoxes([pier], 0xb8895a); }
   // iconic sail hotel on an artificial island joined by a causeway
-  const sx = C.x, sz = C.z - 190; const isl = new THREE.Mesh(new THREE.CylinderGeometry(70, 76, 3.6, 28), mat(0xf0dca0)); isl.position.set(sx, 1.6, sz); gA.add(isl);
+  const sx = C.x, sz = C.z - 130; const isl = new THREE.Mesh(new THREE.CylinderGeometry(70, 76, 3.6, 28), mat(0xf0dca0)); isl.position.set(sx, 1.6, sz); gA.add(isl);
   const sail = new THREE.Mesh(new THREE.ConeGeometry(34, 230, 3), mat(0xffffff)); sail.position.set(sx, 3 + 115, sz); sail.rotation.y = 0.6; gA.add(sail);
   ribbon(sample([sx, sz - 70], [sx, C.z - C.rz * 0.80 + 8], 12).map(p => [p[0], p[1], 3.4]), 16, 0xf2ead0, { lift: 0, parent: gA });
   // second artificial island: "Crescent Pearl" resort chain to the east and west of the sail
-  for (const dx of [-330, 330]) { const ix = C.x + dx, iz = C.z - 120; const d = new THREE.Mesh(new THREE.CylinderGeometry(48, 52, 3.4, 24), mat(0xf0dca0)); d.position.set(ix, 1.5, iz); gA.add(d);
+  for (const dx of [-300, 300]) { const ix = C.x + dx, iz = C.z - 90; const d = new THREE.Mesh(new THREE.CylinderGeometry(48, 52, 3.4, 24), mat(0xf0dca0)); d.position.set(ix, 1.5, iz); gA.add(d);
     instBoxes([box(ix - 12, iz, 20, 20, 30, 3.2), box(ix + 14, iz + 4, 18, 18, 22, 3.2)], 0xf5e3c8); ribbon(sample([ix, iz - 48], [ix, C.z - C.rz * 0.80 * Math.sqrt(Math.max(0, 1 - ((dx) / (C.rx * 0.8)) ** 2)) + 8], 12).map(p => [p[0], p[1], 3.3]), 12, 0xf2ead0, { lift: 0, parent: gA }); }
   // park and stadium gardens behind the avenues
-  for (const dx of [-520, 540]) park.push(box(C.x + dx, 2620, 140, 90, 0.6, null)); instBoxes(park, 0x58a84a); }
+  for (const dx of [-500, 500]) park.push(box(C.x + dx, 1900, 120, 70, 0.6, null)); instBoxes(park, 0x58a84a); }
 
 // ---- BAYSIDE: resort town on the south and west shores of the east bay ----
-{ const hot = [], res = [], ret = [], pools = []; roadN(smooth(arcE(EBAY.x, EBAY.z, 560, 400, 0.55, 3.0, 0.08).filter(p => height(p[0], p[1]) > 1.8), 2), 14);
-  for (let a = 0.6; a < 3.0; a += 0.045) for (const f of [0.78, 0.95, 1.12]) { const [x, z] = P_(EBAY.x, EBAY.z, 560 * f, 400 * f, a + (rnd() - .5) * 0.02); const h = height(x, z);
+{ const hot = [], res = [], ret = [], pools = []; roadN(smooth(arcE(EBAY.x, EBAY.z, 380, 260, 0.55, 3.0, 0.08).filter(p => height(p[0], p[1]) > 1.8), 2), 14);
+  for (let a = 0.6; a < 3.0; a += 0.045) for (const f of [0.78, 0.95, 1.12]) { const [x, z] = P_(EBAY.x, EBAY.z, 380 * f, 260 * f, a + (rnd() - .5) * 0.02); const h = height(x, z);
     if (h < 2.4 || h > 14 || !inPoly(x, z, NEWLAND) || rnd() < 0.2) continue; const b = box(x, z, 18 + rnd() * 8, 18 + rnd() * 8, f < 0.85 ? 18 + rnd() * 34 : 6 + rnd() * 10, null, -a); (f < 0.85 ? hot : f < 1 ? ret : res).push(b); if (f > 1 && rnd() < 0.5) pools.push(box(x + 12, z + 8, 7, 4, 0.4, height(x, z) + 0.2)); }
   instBoxes(hot, 0xf2b6c8); instBoxes(ret, 0xe07a5f); instBoxes(res, 0xe9cfa6); instBoxes(pools, 0x39c0e8);
-  const pier = new THREE.Mesh(new THREE.BoxGeometry(14, 1.2, 200), mat(0x8b5a2b)); pier.position.set(EBAY.x - 160, 3, EBAY.z + 330); gA.add(pier); }
+  const pier = new THREE.Mesh(new THREE.BoxGeometry(14, 1.2, 200), mat(0x8b5a2b)); pier.position.set(EBAY.x - 100, 3, EBAY.z + 230); gA.add(pier); }
 
 // ---- LIGHTHOUSE on the north-east cape + coast road spur ----
 { const y = height(CAPE.x, CAPE.z); const t = new THREE.Mesh(new THREE.CylinderGeometry(5, 8, 42, 14), mat(0xffffff)); t.position.set(CAPE.x, y + 21, CAPE.z); gA.add(t);
   const band = new THREE.Mesh(new THREE.CylinderGeometry(6.2, 6.9, 8, 14), mat(0xd83b3b)); band.position.set(CAPE.x, y + 20, CAPE.z); gA.add(band);
   const lamp = new THREE.Mesh(new THREE.SphereGeometry(5, 12, 8), new THREE.MeshBasicMaterial({ color: 0xffe066 })); lamp.position.set(CAPE.x, y + 46, CAPE.z); gA.add(lamp);
-  instBoxes([box(CAPE.x + 28, CAPE.z + 14, 22, 14, 7)], 0xf4f1ea); roadN([[CAPE.x - 500, CAPE.z + 120], [CAPE.x - 220, CAPE.z + 40], [CAPE.x + 28, CAPE.z + 30]], 10); }
+  instBoxes([box(CAPE.x + 28, CAPE.z + 14, 22, 14, 7)], 0xf4f1ea); roadN([[CAPE.x - 250, CAPE.z + 90], [CAPE.x - 100, CAPE.z + 40], [CAPE.x + 28, CAPE.z + 30]], 10); }
 
 // ---- MOUNT SOL: hillside villa lanes (south face) + summit road ----
-{ const v = [], pools = [], A0s = 0.35, A1s = 2.2; [250, 205, 160].forEach((r, k) => { const pts = arcE(SOL.x, SOL.z, r * 1.2, r * 1.2, A0s, A1s, 0.04); roadN(pts, 8, 0x6a6e75);
-    pts.forEach((p, i) => { if (i % 2) return; for (const s of [-1, 1]) { if (rnd() < 0.25) continue; const a = A0s + i * 0.04, rr = r * 1.2 + s * 18; const x = SOL.x + Math.cos(a) * rr, z = SOL.z + Math.sin(a) * rr; v.push(box(x, z, 16, 13, 7 + rnd() * 3, null, -a)); if (rnd() < 0.5) pools.push(box(x + s * 10, z, 8, 4, 0.4, height(x, z) + 0.2)); } }); });
-  instBoxes(v, 0xf0e6d2); instBoxes(pools, 0x39c0e8); roadN([[1000,-40],[1130,-100],[1230,-250],[SOL.x - 200, SOL.z + 120]], 10);
+{ const v = [], pools = [], A0s = 0.35, A1s = 2.2; [250, 205, 160].forEach((r, k) => { const pts = arcE(SOL.x, SOL.z, r * 0.9, r * 0.9, A0s, A1s, 0.04); roadN(pts, 8, 0x6a6e75);
+    pts.forEach((p, i) => { if (i % 2) return; for (const s of [-1, 1]) { if (rnd() < 0.25) continue; const a = A0s + i * 0.04, rr = r * 0.9 + s * 18; const x = SOL.x + Math.cos(a) * rr, z = SOL.z + Math.sin(a) * rr; v.push(box(x, z, 16, 13, 7 + rnd() * 3, null, -a)); if (rnd() < 0.5) pools.push(box(x + s * 10, z, 8, 4, 0.4, height(x, z) + 0.2)); } }); });
+  instBoxes(v, 0xf0e6d2); instBoxes(pools, 0x39c0e8); roadN([[900,-40],[1000,-120],[1060,-260],[SOL.x - 200, SOL.z + 110]], 10);
   const sy = height(SOL.x, SOL.z); const chap = new THREE.Mesh(new THREE.BoxGeometry(14, 10, 14), mat(0xf4f1ea)); chap.position.set(SOL.x, sy + 4, SOL.z); gA.add(chap); }
 
 // ---- COUNTRYSIDE: farmland, farms, silos on the east plain; vineyards on South-east Down ----
 { const fields = [[], [], []], farms = [], silos = [];
-  for (let k = 0; k < 380; k++) { const x = 1480 + rnd() * 900, z = 520 + rnd() * 1500, h = height(x, z); if (h < 3 || h > 22 || nearTown(x, z, 70) || Math.abs(x - AIR.x) < 330 && z > 480 && z < 2220 || Math.hypot(x - 1980, z - 1780) < 150 || Math.hypot(x - EBAY.x, z - EBAY.z) < 520) continue;
+  for (let k = 0; k < 380; k++) { const x = 1250 + rnd() * 800, z = 450 + rnd() * 1100, h = height(x, z); if (h < 3 || h > 22 || nearTown(x, z, 70) || Math.abs(x - AIR.x) < 280 && z > 400 && z < 1700 || Math.hypot(x - 1640, z - 1654) < 120 || Math.hypot(x - EBAY.x, z - EBAY.z) < 380) continue;
     const w = 70 + rnd() * 90, d = 60 + rnd() * 80, hs = [height(x - w / 2, z - d / 2), height(x + w / 2, z + d / 2), height(x - w / 2, z + d / 2), height(x + w / 2, z - d / 2)]; if (Math.max(...hs) - Math.min(...hs) > 3.2 || hs.some(q => q < 2.5)) continue;
     fields[(rnd() * 3) | 0].push(box(x, z, w, d, 1.2, Math.min(...hs) - 0.35, 0.18)); if (rnd() < 0.08) { farms.push(box(x + w / 2 + 14, z, 22, 14, 8, null, 0.18)); silos.push([x + w / 2 + 30, z + 8, 8, 8, 18, height(x + w / 2 + 30, z + 8) - 1]); } }
   instBoxes(fields[0], 0xc9c36a); instBoxes(fields[1], 0x7fae4a); instBoxes(fields[2], 0xb08a52); instBoxes(farms, 0xb04a3a); instBoxes(silos, 0xd7d7d2);
-  roadN([[1470,1100],[1800,1200],[2150,1250],[2400,1160]], 9, 0x8a6a45); roadN([[1900,190],[1960,700],[1980,1200],[1980,1520]], 9, 0x8a6a45);
-  roadN([[1350,2150],[1700,2250],[2100,2400],[2300,2300]], 9, 0x8a6a45); label('農田與農場', 1950, 60, 1000, 0.9);
-  const vy = []; for (let k = 0; k < 40; k++) { const a = rnd() * 6.28, r = 60 + rnd() * 200, x = 1980 + Math.cos(a) * r, z = 1780 + Math.sin(a) * r; vy.push(box(x, z, 90, 5, 1.4, null, a)); } instBoxes(vy, 0x4c7a3a); }
+  roadN([[1250,1000],[1550,1100],[1850,1150],[2000,1100]], 9, 0x8a6a45); roadN([[1650,190],[1700,700],[1720,1150],[1700,1500]], 9, 0x8a6a45);
+  label('農田與農場', 1650, 60, 850, 0.9);
+  const vy = []; for (let k = 0; k < 40; k++) { const a = rnd() * 6.28, r = 40 + rnd() * 150, x = 1640 + Math.cos(a) * r, z = 1654 + Math.sin(a) * r; vy.push(box(x, z, 90, 5, 1.4, null, a)); } instBoxes(vy, 0x4c7a3a); }
 
 // ---- NORTHERN WILDS: forest, trails, lookout (no roads except a loop track) ----
 { const tr = new THREE.InstancedMesh(new THREE.ConeGeometry(6, 18, 6), mat(0x2f6b33), 3200); let ti = 0, guard = 0;
-  while (ti < 3200 && guard++ < 90000) { const x = -1000 + rnd() * 3400, z = -2600 + rnd() * 1250, h = height(x, z); if (h < 5 || !inPoly(x, z, NEWLAND) || oldIn(x, z)) continue; if (Math.hypot(x - CAPE.x, z - CAPE.z) < 160) continue;
+  while (ti < 3200 && guard++ < 90000) { const x = -900 + rnd() * 2800, z = -2050 + rnd() * 600, h = height(x, z); if (h < 5 || !inPoly(x, z, NEWLAND) || oldIn(x, z)) continue; if (Math.hypot(x - CAPE.x, z - CAPE.z) < 160) continue;
     bm.position.set(x, h + 8, z); bm.rotation.set(0, 0, 0); bm.scale.set(1 + rnd() * .6, 1 + rnd() * .7, 1 + rnd() * .6); bm.updateMatrix(); tr.setMatrixAt(ti++, bm.matrix); }
-  tr.count = ti; scene.add(tr); roadN(smooth([[-300,-1500],[-260,-1900],[-120,-2100],[200,-2150],[600,-2200],[1000,-2250],[1450,-2250],[1750,-2050],[2000,-1900],[2290,-1620]], 2), 8, 0x8a6a45);
-  roadN([[-300,-1500],[-600,-1400],[-900,-1450]], 8, 0x8a6a45); instBoxes([box(-250, -2090, 24, 18, 6), box(1750, -1700, 18, 14, 5)], 0x9a9a9a); }
+  tr.count = ti; scene.add(tr); roadN(smooth([[-300,-1450],[-300,-1600],[-100,-1750],[300,-1800],[700,-1850],[1100,-1800],[1450,-1700],[1650,-1590],[1740,-1560]], 2), 8, 0x8a6a45);
+  instBoxes([box(-300, -1650, 24, 18, 6), box(1450, -1500, 18, 14, 5)], 0x9a9a9a); }
 // general woodland on the new hills
 { const tr = new THREE.InstancedMesh(new THREE.ConeGeometry(6, 16, 6), mat(0x3a7a38), 2600); let ti = 0, guard = 0;
-  while (ti < 2600 && guard++ < 90000) { const x = 600 + rnd() * 2000, z = -1300 + rnd() * 3800, h = height(x, z); if (h < 14 || !inPoly(x, z, NEWLAND) || oldIn(x, z)) continue;
+  while (ti < 2600 && guard++ < 90000) { const x = 400 + rnd() * 1800, z = -1300 + rnd() * 3600, h = height(x, z); if (h < 14 || !inPoly(x, z, NEWLAND) || oldIn(x, z)) continue;
     bm.position.set(x, h + 7, z); bm.rotation.set(0, 0, 0); bm.scale.set(1, 0.9 + rnd() * .6, 1); bm.updateMatrix(); tr.setMatrixAt(ti++, bm.matrix); } tr.count = ti; scene.add(tr); }
 
 // ---- second river (blue ribbon) ----
-{ const R2 = [[1650,-380],[1820,-300],[1990,-160],[2150,-20],[2300,120],[2430,230]], c = new THREE.CatmullRomCurve3(R2.map(p => new THREE.Vector3(p[0], 0, p[1]))), pts = c.getPoints(70).map(p => [p.x, p.z]);
+{ const R2 = [[1388,-380],[1517,-300],[1646,-160],[1768,-20],[1882,120],[1981,230]], c = new THREE.CatmullRomCurve3(R2.map(p => new THREE.Vector3(p[0], 0, p[1]))), pts = c.getPoints(70).map(p => [p.x, p.z]);
   ribbon(pts.map(p => [p[0], p[1], Math.max(0.6, height(p[0], p[1]) + 0.9)]), 14, 0x3f9fd8, { lift: 0, parent: gA }); }
 
 
 // ---- HIGHWAY LOOP: every region joined by freeway (island ring road F5 + north link F6 + south loop F7) ----
-freeway([[225,-190],[600,-150],[1000,-40],[1450,70],[1900,190],[2250,300]], 26, 25);  // East Expressway
-freeway([[-245,-600],[-200,-1100],[0,-1450],[300,-1800],[900,-1950],[1500,-1900],[2000,-1700],[2290,-1560]], 26);          // F6 North Link
-freeway([[2290,-1560],[2420,-1000],[2340,-600],[2330,-100],[2250,300]], 26);                                                  // F5 East Coast Highway (river 2 crossed by a viaduct)
-freeway([[2250,300],[2420,900],[2330,1500],[2300,2200],[2000,2750],[1540,2700]], 26);                                          // F7 South-East Loop
-freeway([[260,2620],[-80,2380],[-330,1900],[-330,1450],[-285,1060]], 26);                                                     // F8 South-West Link to F4
-freeway([[1160,1340],[1180,2100],[1100,2380],[900,2540]], 24);                                                                 // Airport Road upgraded
-freeway([[1000,-40],[1130,-250],[1250,-300]], 20);                                                                              // Sol Village spur
-for (const [x, z, id] of [[-245,-600,'I10'],[2290,-1560,'I16'],[1540,2700,'I17'],[260,2620,'I18'],[-285,1060,'I6'],[2250,300,'I15']]) { const m = new THREE.Mesh(new THREE.CylinderGeometry(14, 14, 3, 16), mat(0xffc400)); m.position.set(x, height(x, z) + 14, z); gA.add(m); }
+freeway([[225,-190],[600,-150],[900,-40],[1250,70],[1650,190],[1950,300]], 26, 25);  // East Expressway
+freeway([[-245,-600],[-200,-1100],[-100,-1450],[200,-1650],[700,-1700],[1200,-1650],[1550,-1600],[1740,-1560]], 26);          // F6 North Link
+freeway([[1740,-1560],[1900,-1200],[1990,-700],[1960,-200],[1950,300]], 26);                                                  // F5 East Coast Highway (river 2 crossed by a viaduct)
+freeway([[1950,300],[2020,800],[1900,1250],[2000,1750],[1750,2100],[1480,2200]], 26);                                          // F7 South-East Loop
+freeway([[340,1990],[100,1950],[-250,1800],[-330,1450],[-285,1060]], 26);                                                     // F8 South-West Link to F4
+freeway([[800,1050],[830,1400],[860,1650],[880,1830]], 24);                                                                 // Airport Road upgraded
+freeway([[900,-40],[1000,-250],[1100,-330]], 20);                                                                              // Sol Village spur
+for (const [x, z, id] of [[-245,-600,'I10'],[1740,-1560,'I16'],[1480,2200,'I17'],[340,1990,'I18'],[-285,1060,'I6']]) { const m = new THREE.Mesh(new THREE.CylinderGeometry(14, 14, 3, 16), mat(0xffc400)); m.position.set(x, height(x, z) + 14, z); gA.add(m); }
 // ---- SMALL TOWNS ----
 const townBlds = { res: [], mix: [], ret: [] }, townPark = [], steeples = [];
 function town(name, cx, cz, R, rot) { const c = Math.cos(rot), s = Math.sin(rot), T = (u, v) => [cx + u * c - v * s, cz + u * s + v * c];
@@ -409,16 +409,16 @@ function town(name, cx, cz, R, rot) { const c = Math.cos(rot), s = Math.sin(rot)
 TOWNS.forEach(t => town(...t));
 instBoxes(townBlds.res, 0xe9cfa6); instBoxes(townBlds.mix, 0xd49a5c); instBoxes(townBlds.ret, 0xe07a5f); instBoxes(townBlds.civ, 0xf7f7f0); instBoxes(townPark, 0x58a84a);
 // ---- RURAL ROADS: every town to its two nearest neighbours / places, curved, split where they would touch water ----
-{ const NODES = [...TOWNS.map(t => [t[1], t[2]]), [1160,1340], [2400,560], [CAPE.x - 100, CAPE.z + 40], [1250,-250], [1000,-40], [2250,300], [900,2540], [1540,2700], [260,2620], [2290,-1560], [1230,560], [680,1140], [-285,1060], [-245,-600]];
+{ const NODES = [...TOWNS.map(t => [t[1], t[2]]), [800,1050], [1900,560], [CAPE.x - 100, CAPE.z + 40], [1000,-330], [900,-40], [1950,300], [880,1830], [1480,2200], [340,1990], [1740,-1560], [990,440], [600,1040], [-285,1060], [-245,-600]];
   const edges = new Set(); NODES.forEach((a, i) => { NODES.map((b, j) => [Math.hypot(a[0] - b[0], a[1] - b[1]), j]).filter(q => q[1] !== i).sort((p, q) => p[0] - q[0]).slice(0, 2).forEach(q => edges.add(i < q[1] ? i + ',' + q[1] : q[1] + ',' + i)); });
   for (const e of edges) { const [i, j] = e.split(',').map(Number), a = NODES[i], b = NODES[j], L = Math.hypot(b[0] - a[0], b[1] - a[1]); if (L > 1500) continue; const nx = -(b[1] - a[1]) / L, nz = (b[0] - a[0]) / L, amp = L * 0.07 * (((i * 7 + j * 3) % 5) - 2) / 2;
     let run = []; const flush = () => { if (run.length > 3) ribbon(run, 7, 0x9a8f78, { lift: 0.45, parent: gA }); run = []; };
     for (let t = 0; t <= 1.0001; t += Math.min(0.5, 24 / L)) { const w = Math.sin(Math.PI * t) * amp, x = a[0] + (b[0] - a[0]) * t + nx * w, z = a[1] + (b[1] - a[1]) * t + nz * w; const h = height(x, z); if (h < 1.8 || oldIn(x, z) || h > 70) flush(); else run.push([x, z]); } flush(); } }
 
 // ---- new-area labels ----
-[['機場（跑道 1500 m・航廈・塔台）', AIR.x, 160, 1350], ['南灣濱海城（天際線＋人工島）', 900, 300, 2700], ['帆船飯店', 900, 270, 3010], ['新月珍珠島', 570, 120, 3080], ['新月珍珠島', 1230, 120, 3080],
- ['海灣度假村 Bayside', 2400, 120, 620], ['燈塔・海岸公路', CAPE.x, 110, CAPE.z], ['Mount Sol 別墅區', SOL.x, 190, SOL.z], ['第二條河', 2000, 60, -160], ['東灣', 2540, 40, 300], ['南灣', 900, 40, 3300],
- ['北部原野（森林・步道）', 500, 190, -2150], ['東部快速道路', 1450, 90, 70], ['機場連絡道', 850, 90, 1180], ['環島海岸公路', 2560, 90, 600, .8], ['葡萄園丘陵', 1980, 130, 1780, .8], ['環島高速公路 F5–F8', 2330, 90, 1500, .8], ['北線高速 F6', 1000, 90, -1950, .8]].forEach(a => label(a[0], a[1], a[2], a[3], a[4] || 1));
+[['機場（跑道 1100 m・航廈・塔台）', AIR.x, 160, 1050], ['南灣濱海城（天際線＋人工島）', 900, 300, 1950], ['帆船飯店', 900, 270, 2370], ['新月珍珠島', 600, 120, 2410], ['新月珍珠島', 1200, 120, 2410],
+ ['海灣度假村 Bayside', 1950, 120, 520], ['燈塔・海岸公路', CAPE.x, 110, CAPE.z], ['Mount Sol 別墅區', SOL.x, 190, SOL.z], ['第二條河', 1646, 60, -160], ['東灣', 2090, 40, 300], ['南灣', 900, 40, 2650],
+ ['北部原野（森林・步道）', 300, 190, -1950], ['東部快速道路', 1250, 90, 70], ['機場連絡道', 830, 90, 1400, .8], ['葡萄園丘陵', 1640, 130, 1654, .8], ['環島高速公路 F5–F8', 2000, 90, 1500, .8], ['北線高速 F6', 700, 90, -1700, .8]].forEach(a => label(a[0], a[1], a[2], a[3], a[4] || 1));
 
 // ---- labels ----
 [['山頂：天文台・纜車・觀景', MOUNT.x, 300, MOUNT.z], ['環山公路', -1300, 170, 420, .8], ['山脊公路', -1450, 130, -400, .8], ['瀑布・峽谷步道', -900, 110, 330, .8], ['露營地', -1320, 90, 960, .8], ['下坡越野步道', -950, 120, 1060, .8],
@@ -430,8 +430,8 @@ instBoxes(townBlds.res, 0xe9cfa6); instBoxes(townBlds.mix, 0xd49a5c); instBoxes(
 IC.forEach(p => label(p[2], p[0], height(p[0], p[1]) + 45, p[1], 0.55));
 
 // ---- views / ui ----
-const V = { top: [[-300, 5000, 4700], [450, 0, 300]], river: [[520, 150, 700], [-300, 0, 420]], city: [[-1000, 320, -1250], [-250, 20, -350]], mount: [[-450, 420, 1350], [-1120, 120, 720]], coast: [[900, 260, 700], [380, 0, 120]], south: [[-300, 300, 1900], [260, 20, 1100]], vista: [[-480, 230, 1420], [-860, 60, 1080]],
-  air: [[760, 240, 1850], [1260, 0, 1350]], sbay: [[900, 420, 3900], [900, 60, 2800]], sbay2: [[300, 220, 3550], [1000, 100, 2900]], bayside: [[2150, 240, 900], [2500, 10, 380]], light: [[1950, 120, -1250], [2290, 30, -1540]], sol: [[1450, 250, 120], [1450, 50, -420]], farm: [[1150, 420, 300], [1950, 0, 1250]], wild: [[500, 700, -1200], [500, 30, -2150]], town: [[560, 260, 700], [850, 10, 330]], east: [[1000, 1500, 2600], [1900, 0, 700]] };
+const V = { top: [[-250, 4300, 4000], [350, 0, 150]], river: [[520, 150, 700], [-300, 0, 420]], city: [[-1000, 320, -1250], [-250, 20, -350]], mount: [[-450, 420, 1350], [-1120, 120, 720]], coast: [[900, 260, 700], [380, 0, 120]], south: [[-300, 300, 1900], [260, 20, 1100]], vista: [[-480, 230, 1420], [-860, 60, 1080]],
+  air: [[500, 240, 1500], [1050, 0, 1050]], sbay: [[900, 380, 3300], [900, 60, 2100]], sbay2: [[250, 220, 2800], [900, 100, 2050]], bayside: [[1650, 220, 800], [2000, 10, 400]], light: [[1400, 120, -1100], [1740, 30, -1560]], sol: [[1236, 230, 150], [1236, 40, -420]], farm: [[900, 400, 200], [1650, 0, 950]], wild: [[300, 600, -1100], [300, 30, -1850]], town: [[500, 240, 650], [700, 10, 300]], east: [[800, 1300, 2300], [1600, 0, 600]] };
 function go(k) { controls.lookFrom(new THREE.Vector3(...V[k][0]), new THREE.Vector3(...V[k][1])); }
 document.querySelectorAll('[data-v]').forEach(b => b.onclick = () => go(b.dataset.v)); go('top');
 document.getElementById('lab').onchange = e => groups.lab.visible = e.target.checked;
