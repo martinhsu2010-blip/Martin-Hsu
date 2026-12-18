@@ -239,3 +239,15 @@ if (out) {
     writeFileSync(out, Buffer.concat([Buffer.from([137,80,78,71,13,10,26,10]), chunk('IHDR', ihdr), chunk('IDAT', deflateSync(px)), chunk('IEND', Buffer.alloc(0))]));
     console.log('wrote', out, `${PW}x${PH}`);
 }
+
+// ---- heightmaps for the 3D preview page: BIN=tools/world_preview node tools/world2/relief_proto.mjs ----
+if (process.env.BIN) {
+    const nx = Math.ceil(W / 2), nz = Math.ceil(H / 2), a = new Int16Array(nx * nz), b = new Int16Array(nx * nz);
+    for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) {
+        a[j * nx + i] = Math.round(currentHeight(X0 + i * 2 * S, Z0 + j * 2 * S) * 10);
+        b[j * nx + i] = Math.round(hn[Math.min(H - 1, 2 * j) * W + Math.min(W - 1, 2 * i)] * 10);
+    }
+    writeFileSync(path.join(process.env.BIN, 'island_now.bin'), Buffer.from(a.buffer));
+    writeFileSync(path.join(process.env.BIN, 'island_s2e2.bin'), Buffer.from(b.buffer));
+    console.log('bins', nx, nz, 'x0', X0, 'z0', Z0, 'step', 2 * S);
+}

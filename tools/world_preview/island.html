@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VICE HORIZON VI — World 2 island: current vs S2e-2 relief (preview)</title>
+<style>
+html,body{margin:0;height:100%;background:#9fd3ea;font-family:sans-serif;overflow:hidden}
+#ui{position:fixed;left:8px;top:8px;display:flex;flex-wrap:wrap;gap:6px;max-width:96vw;z-index:2}
+#ui button,#ui label{background:#0b1220cc;color:#fff;border:1px solid #fff4;border-radius:8px;padding:8px 10px;font-size:14px}
+#ui button.on{background:#1d6fb8}
+#note{position:fixed;left:8px;bottom:8px;background:#0b1220cc;color:#fff;padding:6px 10px;border-radius:8px;font-size:12px;max-width:70vw;line-height:1.6}
+</style></head><body>
+<div id="ui">
+<button data-m="now">現況（平地）</button><button data-m="s2e2" class="on">S2e-2 新地形</button>
+<button data-v="top">全島</button><button data-v="sol">Mount Sol</button><button data-v="river">第二條河</button><button data-v="bay">東灣</button><button data-v="ridge">北山脊</button><button data-v="beach">沙灘</button>
+<label><input type="checkbox" id="lab" checked> 名稱</label><label><input type="checkbox" id="ex" checked> 高度放大 ×2.5</label>
+</div>
+<div id="note">S2e-2 地形設計預覽（藝術用，不是遊戲本體）。單指旋轉，雙指縮放／平移。座標：公尺，+z 向南。白線 = 舊島範圍（舊島不變），藍線 = 第二條河（只有地形，水面之後做）。<br>資料：tools/world2/relief_proto.mjs 產生；16 m 取樣。</div>
+<script type="importmap">{"imports":{"three":"../../libs/three/build/three.module.js","three/addons/":"../../libs/three/examples/jsm/"}}</script>
+<script type="module" src="./island.js"></script>
+</body></html>
