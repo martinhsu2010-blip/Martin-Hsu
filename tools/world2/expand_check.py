@@ -21,9 +21,9 @@ from playwright.sync_api import sync_playwright
 from hw2_check import INIT, PROFILES, Quiet, SAVE, STREAM
 
 BASE_SHA = '4fbcaa95bcdc9ee8f85c2fce5a97dfb0e5faba8b'
-COAST = [('east', 2500, 0), ('north', 0, 3000), ('south', -300, -2400)]
+COAST = [('east', 2020, 0), ('north', 0, 2140), ('south', -300, -1900)]
 # Screenshot poses: (name, x, z, look dx, look dz). (400,0) is the old east shore, now inland.
-SHOTS = [('east', 2500, 0, 1, 0), ('north', 0, 3000, 0, 1), ('south', -300, -2400, 0, -1), ('old-shore', 400, 0, 1, 0)]
+SHOTS = [('east', 2020, 0, 1, 0), ('north', 0, 2140, 0, 1), ('south', -300, -1900, 0, -1), ('old-shore', 400, 0, 1, 0)]
 # The hw2 poses exist in both builds, so they pair head and baseline.
 PAIRED = [[110, 26], [0, 468], [-720, 700], [-1365, 985]]
 QUERY = '?world=2&fps=1&city=1&house=1&kit=1&light=1'
