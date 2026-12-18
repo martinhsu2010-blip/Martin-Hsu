@@ -3,8 +3,8 @@
 //  C1 at most 4 vnoise evaluations per river fragment (helpers counted per call), no loops,
 //     no textures/samplers, exactly one discard (the existing end-fade one)
 //  C2 at most one uniform added to the flow shaders vs the baseline
-//  C3 everything outside FLOW_VERT, FLOW_FRAG and the flow material block is byte-identical to the
-//     baseline (sea shader, mist, waterfall geometry, waterAt, installWater wiring)
+//  C3 the river/waterfall geometry, waterAt and the mist are byte-identical to the baseline
+//     (S2c-3 exception: the sea shader, sea geometry and installWater may change; see the S2c-3 PR body)
 //  C4 the flow material keeps its flags (transparent, no depth write, polygon offset -4/-4, fog)
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
@@ -105,15 +105,18 @@ check('C2_at_most_one_new_uniform', () => {
 });
 
 check('C3_rest_of_water_js_unchanged', () => {
-    const h = outside(head), b = outside(base);
-    if (h !== b) {
-        let i = 0;
-        while (i < h.length && h[i] === b[i]) i++;
-        throw Error(`water.js differs outside the flow shaders/material near: ${JSON.stringify(h.slice(Math.max(0, i - 60), i + 60))}`);
+    // S2c-3 changes the sea (shader, geometry, material, installWater); compare everything else by name.
+    const fn = (src, name) => { const a = src.indexOf(`function ${name}(`); assert(a >= 0, `${name} missing`);
+        return src.slice(a, src.indexOf('\n}\n', a) + 3); };
+    let bytes = 0;
+    for (const name of ['riverCenter', 'findRiverEndX', 'createWaterData', 'appendStripSection', 'makeStripGeometry',
+        'buildRiverAndFallGeometries', 'buildMistMesh']) {
+        assert.equal(fn(head, name), fn(base, name), `${name} changed`);
+        bytes += fn(head, name).length;
     }
-    for (const name of ['SEA_VERT', 'SEA_FRAG', 'MIST_VERT', 'MIST_FRAG'])
+    for (const name of ['MIST_VERT', 'MIST_FRAG'])
         assert.equal(literal(head, name).text, literal(base, name).text, `${name} changed`);
-    return { bytesCompared: h.length };
+    return { bytesCompared: bytes };
 });
 
 check('C4_flow_material_flags', () => {

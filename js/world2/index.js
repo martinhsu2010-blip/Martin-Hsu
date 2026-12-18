@@ -2,7 +2,7 @@ import { clipmap } from './clipmap.js';
 import { LAND, bakeTerrain } from './terrain.js';
 import { GRID } from './grid.js';
 import { stream } from './chunks.js';
-import { installWater } from './water.js';
+import { installWater, riverCenter, riverWidth } from './water.js';
 
 const spawn = { x: 96, z: 24 };
 export const PLACES = { spawn, teleports: [{ id: 'START', ...spawn, h: 0, icon: '📍' }] };
@@ -32,22 +32,44 @@ function limit(body, heightAt, clearance) {
 }
 
 // Bake the coastline once at 8 m per pixel. Both map scales then need just one canvas blit.
+// S2c-3: water (sea and lagoon, grid <= 0) dark blue, land green, then the whole river as a blue ribbon
+// (2 * riverWidth wide, waterfall strip included) from x = -1080 into the lagoon.
 function landMask(grid) {
     const { x0, z0, step, nx, nz } = GRID, k = 2, px = step * k;
     const image = document.createElement('canvas');
     const w = image.width = Math.ceil(nx / k), h = image.height = Math.ceil(nz / k);
     const ctx = image.getContext('2d'), pixels = ctx.createImageData(w, h);
     for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
-        if (grid[j * k * nx + i * k] <= 0) continue;
+        const land = grid[Math.min(nz - 1, j * k) * nx + Math.min(nx - 1, i * k)] > 0;
         const p = 4 * (j * w + i);
-        pixels.data[p] = 80;
-        pixels.data[p+1] = 116;
-        pixels.data[p+2] = 85;
+        pixels.data[p] = land ? 80 : 24;
+        pixels.data[p+1] = land ? 116 : 62;
+        pixels.data[p+2] = land ? 85 : 92;
         pixels.data[p+3] = 255;
     }
     ctx.putImageData(pixels,0,0);
     // Pixel (i,j) is centred on node (2i,2j).
     const left = x0 - px / 2, top = z0 - px / 2;
+    // The river ends where its centreline first reaches the sea (grid <= 0); overlap the lagoon by 24 m.
+    const below = x => grid[Math.round((riverCenter(x) - z0) / step) * nx + Math.round((x - x0) / step)] <= 0;
+    let end = -1080;
+    while (end < 480 && !below(end)) end += 2;
+    end = Math.min(480, end + 24);
+    const bank = [];
+    for (let x = -1080; ; x += 4) {
+        const xc = Math.min(x, end), zc = riverCenter(xc), half = Math.max(riverWidth(xc), px);
+        bank.push([xc, zc - half]);
+        if (xc === end) break;
+    }
+    ctx.fillStyle = 'rgb(70,130,165)';
+    ctx.beginPath();
+    bank.forEach(([x, z], i) => i ? ctx.lineTo((x - left) / px, (z - top) / px) : ctx.moveTo((x - left) / px, (z - top) / px));
+    for (let i = bank.length - 1; i >= 0; i--) {
+        const x = bank[i][0], zc = riverCenter(x), half = Math.max(riverWidth(x), px);
+        ctx.lineTo((x - left) / px, (zc + half - top) / px);
+    }
+    ctx.closePath();
+    ctx.fill();
     return (g,x,z,scale) => g.drawImage(image,(left-x)*scale,(top-z)*scale,w*px*scale,h*px*scale);
 }
 
