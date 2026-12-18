@@ -221,5 +221,9 @@
 2026-12-18: S2c-2 phone-tested: first half good; lagoon has no flow, minimap shows only a small part of the river, Martin wants water depth/sinking. S2c-3 prompt written.
 2026-12-18: S2c-3 lagoon flow/depth look (#457) reviewed with sand-look fix, merged and released vh-2026-12-18-02 (D-328).
 2026-12-18: S2c-3 phone-tested OK (lagoon reads as water). S2c-4 water depth physics and colour prompt written (D-329).
+<<<<<<< HEAD
 2026-12-18: S2c-4 phone-tested OK. S2e-2 relief prototype built and checked in the real game; Claude-impl prompt written (D-331).
 2026-12-18: S2e-2 relief preview page tools/world_preview/island.html (current vs new terrain, 16 m heightmaps from relief_proto.mjs).
+=======
+2026-12-18: S2c-4 water depth physics and realistic sea colour (#460) reviewed with colour fix, merged and released vh-2026-12-18-03 (D-330).
+>>>>>>> origin/main
