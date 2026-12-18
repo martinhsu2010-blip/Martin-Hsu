@@ -16,6 +16,26 @@ export function riverCenter(x) {
 
 export const riverWidth = x => 12 + 14 * ease(-800, -600, x) + 14 * ease(200, 480, x);
 
+// S2c-4: the lagoon current, shared by the sea shader (ripple speed) and swim.js (0.5x of it drifts swimmers).
+// Surface speed mix(v0, v1, (x - x0) / len) m/s inside the corridor around the riverCenter(x) polynomial fit
+// LZ (u = (x - 220) / 280, within 5.2 m for x -45..470).
+export const LAGOON = Object.freeze({ x0: -24.5, len: 464.5, v0: 1.0, v1: 0.25 });
+const LZ = [445.9309, 37.1390, 88.0987, -106.5967, -73.9400, 81.9124, 13.0698];
+const glsl = v => (Number.isInteger(v) ? v.toFixed(1) : String(v));
+const smooth = (a, b, x) => { const t = unit((x - a) / (b - a)); return t * t * (3 - 2 * t); };
+export function lagoonCurrent(x, z, dir) {
+    if (x <= -45 || x >= 470) return 0;
+    const u = (x - 220) / 280;
+    let zc = 0, dz = 0;
+    for (let k = LZ.length - 1; k >= 0; k--) { dz = dz * u + zc; zc = zc * u + LZ[k]; }
+    const corr = smooth(-45, -30, x) * (1 - smooth(440, 470, x)) * (1 - smooth(110, 170, Math.abs(z - zc)));
+    if (corr <= 0) return 0;
+    const slope = dz / 280, inv = 1 / Math.sqrt(1 + slope * slope);
+    dir[0] = inv;
+    dir[1] = slope * inv;
+    return (LAGOON.v0 + (LAGOON.v1 - LAGOON.v0) * unit((x - LAGOON.x0) / LAGOON.len)) * corr;
+}
+
 function findRiverEndX(heightAt) {
     let x = -1080;
     while (x <= 480 && heightAt(x, riverCenter(x)) >= 0.05) x += 0.5;
@@ -346,13 +366,11 @@ varying vec3 vWorldPos;
 varying float vDepth;
 ${FLOW_RIPPLE}
 // riverCenter(x) for x -45..470: least-squares polynomial in u = (x - 220) / 280, within 5.2 m.
-const float LZ0 = 445.9309;
-const float LZ1 = 37.1390;
-const float LZ2 = 88.0987;
-const float LZ3 = -106.5967;
-const float LZ4 = -73.9400;
-const float LZ5 = 81.9124;
-const float LZ6 = 13.0698;
+${LZ.map((c, k) => `const float LZ${k} = ${c.toFixed(4)};`).join('\n')}
+const float LAGOON_X0 = ${glsl(LAGOON.x0)};
+const float LAGOON_LEN = ${glsl(LAGOON.len)};
+const float LAGOON_V0 = ${glsl(LAGOON.v0)};
+const float LAGOON_V1 = ${glsl(LAGOON.v1)};
 const float LAGOON_T = 12.0; // the lagoon speed field is almost uniform, so a long cycle cannot stretch
 
 void main() {
@@ -369,12 +387,16 @@ void main() {
     vec3 N = normalize(vec3((w1 * 0.028 + w3 * 0.022 - w4 * 0.018) * atten, 1.0, (w2 * 0.028 - w3 * 0.020 + w4 * 0.018) * atten));
 
     float fresnel = pow(1.0 - clamp(dot(N, V), 0.0, 1.0), 4.2);
-    vec3 deepCol = vec3(0.012, 0.088, 0.152);
-    vec3 shallowCol = vec3(0.024, 0.175, 0.245);
+    // S2c-4: clear turquoise over the shallow bed, absorbed to deep blue with depth.
+    vec3 shoreCol = vec3(0.048, 0.34, 0.33);
+    vec3 midCol = vec3(0.02, 0.19, 0.28);
+    vec3 deepCol = vec3(0.0064, 0.060, 0.180);
+    vec3 waterCol = mix(shoreCol, midCol, 1.0 - exp(-vDepth / 2.5));
+    waterCol = mix(waterCol, deepCol, 1.0 - exp(-vDepth / 9.0));
     float swell = clamp(0.5 + 0.16 * w1 + 0.16 * w2 + 0.10 * w3 + 0.08 * w4, 0.0, 1.0);
-    vec3 baseWater = mix(deepCol, shallowCol, swell * 0.38) * (0.36 + 0.84 * max(uSunDir.y, 0.08));
+    vec3 baseWater = waterCol * (0.88 + 0.24 * swell) * (0.36 + 0.84 * max(uSunDir.y, 0.08));
     vec3 reflCol = mix(uSkyColor * 0.54, uSkyColor * 0.94 + uSunColor * 0.14, fresnel);
-    vec3 col = mix(baseWater, reflCol, clamp(0.14 + 0.78 * fresnel, 0.0, 0.94));
+    vec3 col = mix(baseWater, reflCol, clamp(0.04 + 0.78 * fresnel, 0.0, 0.94));
 
     vec3 H = normalize(uSunDir + V);
     float spec = pow(max(dot(N, H), 0.0), 180.0) * max(uSunDir.y + 0.12, 0.0);
@@ -388,7 +410,7 @@ void main() {
     float corr = smoothstep(-45.0, -30.0, x) * (1.0 - smoothstep(440.0, 470.0, x)) *
         (1.0 - smoothstep(110.0, 170.0, abs(p.y - zc)));
     if (corr > 0.001) {
-        float speed = mix(1.0, 0.25, clamp((x + 24.5) / 464.5, 0.0, 1.0));
+        float speed = mix(LAGOON_V0, LAGOON_V1, clamp((x - LAGOON_X0) / LAGOON_LEN, 0.0, 1.0));
         float cyc = uTime / LAGOON_T;
         float ph0 = fract(cyc), ph1 = fract(cyc + 0.5);
         float w0 = 1.0 - abs(1.0 - 2.0 * ph0);
