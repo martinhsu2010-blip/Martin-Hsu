@@ -272,38 +272,72 @@ float vnoise(vec2 p) {
     return mix(mix(a, b, f.x), mix(c, d, f.x), f.y);
 }
 
+// S2c-2: speeds in metres per second along the arc length (vFlowUv.x, metres). Two ripple layers
+// (about 1.5 m and 4 m along the flow, 3.5x longer than wide), each advected with the two-phase cross-fade
+// (phase = fract(t / T), triangle weights) so the pattern never resets or stretches visibly. The time maths
+// stays in fract()/floor() form on the shared uTime (no wrap): displacement is bounded by speed * T.
+const float FLOW_T = 2.4;
+
+float flowLayer(vec2 p0, vec2 p1, float w0) {
+    float a = vnoise(p0), b = vnoise(p1);
+    // Keep the contrast constant through the cross-fade (two blended noises lose variance at w = 0.5).
+    return 0.5 + ((a - 0.5) * w0 + (b - 0.5) * (1.0 - w0)) * inversesqrt(w0 * w0 + (1.0 - w0) * (1.0 - w0));
+}
+
 void main() {
     if (vAlpha <= 0.002) discard;
-    float scroll = vFlowUv.x * 0.18 - uTime * mix(2.2, 7.2, vRapid);
+    float arc = vFlowUv.x;
     float cross = vFlowUv.y;
+    float cross2 = cross * cross;
+    float speed = (1.3 + 3.4 * smoothstep(0.0, 0.65, vRapid)) * (1.0 - 0.35 * cross2);
 
-    float n1 = vnoise(vec2(scroll * 0.65, cross * 9.0));
-    float n2 = vnoise(vec2(scroll * 1.9 + 3.7, cross * 5.0));
-    float streak = n1 * 0.58 + n2 * 0.42;
+    float cyc = uTime / FLOW_T;
+    float ph0 = fract(cyc), ph1 = fract(cyc + 0.5);
+    float w0 = 1.0 - abs(1.0 - 2.0 * ph0);
+    vec2 j0 = fract(floor(cyc) * vec2(0.6180340, 0.3819660)) * vec2(37.0, 23.0);
+    vec2 j1 = fract(floor(cyc + 0.5) * vec2(0.6180340, 0.3819660)) * vec2(37.0, 23.0) + vec2(11.3, 5.7);
+    float d0 = arc - speed * FLOW_T * ph0;
+    float d1 = arc - speed * FLOW_T * ph1;
+    // Across coordinate in metres (the river runs along +x); the along axis is sheared by it to hide the
+    // value-noise grid. The shear never moves the pattern sideways: time only enters the along axis.
+    float sA = vWorldPos.z / 0.43, sB = vWorldPos.z / 1.15;
+    float rA = flowLayer(vec2(d0 / 1.5 + 0.37 * sA, sA) + j0, vec2(d1 / 1.5 + 0.37 * sA, sA) + j1, w0);
+    float rB = flowLayer(vec2(d0 / 4.0 - 0.29 * sB, sB) + j1.yx, vec2(d1 / 4.0 - 0.29 * sB, sB) + j0.yx, w0);
 
-    vec3 V = normalize(cameraPosition - vWorldPos);
-    vec3 N = normalize(vNorm + vec3((n1 - 0.5) * 0.14, 0.0, (n2 - 0.5) * 0.14));
+    vec3 toEye = cameraPosition - vWorldPos;
+    float dist = length(toEye);
+    vec3 V = toEye / max(dist, 0.001);
+    float amp = mix(1.0, 0.3, smoothstep(40.0, 240.0, dist));
+    float ripple = 0.5 + ((rA - 0.5) * 0.55 + (rB - 0.5) * 0.45) * amp;
+    // Slow, elongated current lines that follow the banks (no noise call).
+    float current = 0.5 + 0.5 * sin(cross * 7.0 + 1.3 * sin(arc * 0.06) + 2.0 * sin(arc * 0.017 + cross * 2.0));
+
+    vec3 N = normalize(vNorm + vec3((rA - 0.5) * 0.20 * amp, 0.0, (rB - 0.5) * 0.20 * amp));
     float fresnel = pow(1.0 - clamp(dot(N, V), 0.0, 1.0), 3.4);
 
     float light = 0.34 + 0.80 * max(uSunDir.y, 0.08);
-    vec3 riverDeep = vec3(0.012, 0.115, 0.175) * light;
-    vec3 riverMid = vec3(0.036, 0.220, 0.285) * light;
-    vec3 col = mix(riverDeep, riverMid, streak);
-    col = mix(col, uSkyColor * 0.78, clamp(0.14 + 0.56 * fresnel, 0.0, 0.76));
+    float depthK = smoothstep(0.05, 0.85, 1.0 - cross2);
+    vec3 bankCol = vec3(0.270, 0.340, 0.300);
+    vec3 deepCol = vec3(0.120, 0.230, 0.200);
+    vec3 col = mix(bankCol, deepCol, depthK) * light;
+    col *= 0.64 + 0.72 * ripple;
+    col *= 0.93 + 0.14 * current;
+    col = mix(col, uSkyColor * 0.80, clamp(0.08 + 0.60 * fresnel, 0.0, 0.78));
 
     float bankEdge = smoothstep(0.76, 0.99, abs(cross));
     float steep = clamp((1.0 - vNorm.y) * 3.0, 0.0, 1.0);
-    float cascadeFoam = vRapid * clamp(0.16 + 0.34 * steep + 0.56 * smoothstep(0.28, 0.82, streak), 0.0, 0.88);
-    float foam = clamp(bankEdge * (0.24 + 0.32 * streak) + cascadeFoam, 0.0, 0.92);
+    float cascadeFoam = vRapid * clamp(0.12 + 0.16 * steep + 0.72 * smoothstep(0.38, 0.72, ripple), 0.0, 0.84);
+    float foam = clamp(bankEdge * (0.24 + 0.32 * ripple) + cascadeFoam, 0.0, 0.92);
     vec3 foamCol = (vec3(0.84, 0.91, 0.95) * 0.65 + uSkyColor * 0.35) * clamp(light + 0.22, 0.3, 1.22);
     col = mix(col, foamCol, foam * 0.78);
 
     vec3 H = normalize(uSunDir + V);
-    float spec = pow(max(dot(N, H), 0.0), 110.0) * max(uSunDir.y + 0.1, 0.0) * (1.0 - 0.6 * foam);
+    float spec = pow(max(dot(N, H), 0.0), 90.0) * max(uSunDir.y + 0.1, 0.0) * (1.0 - 0.6 * foam);
     col += uSunColor * spec * 1.15;
 
+    float body = 0.55 + 0.37 * (1.0 - cross2);
     float edgeSoft = 1.0 - smoothstep(0.90, 1.0, abs(cross)) * (1.0 - vRapid * 0.35);
-    gl_FragColor = vec4(col, vAlpha * edgeSoft);
+    gl_FragColor = vec4(col, max(body, foam) * vAlpha * edgeSoft);
     #include <tonemapping_fragment>
     #include <colorspace_fragment>
     #include <fog_fragment>
