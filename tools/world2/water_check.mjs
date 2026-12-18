@@ -79,7 +79,19 @@ await check('1_sea_below_zero', async () => {
             }
         }
     }
-    assert.equal(inlandBelow, 5828, `Expected 5828 inland <0 cells, got ${inlandBelow}`);
+    // The two open bays now also have submerged cells inside LAND.
+    let palmaBelow = 0;
+    for (let j = 0; j < GRID.nz; j++) {
+        const z = GRID.z0 + j * GRID.step;
+        if (z >= 1600) break;
+        for (let i = 0; i < GRID.nx; i++) {
+            const x = GRID.x0 + i * GRID.step;
+            if (x >= 1000) break;
+            if (grid[j * GRID.nx + i] < 0 && inPoly(x, z, LAND)) palmaBelow++;
+        }
+    }
+    assert.equal(palmaBelow, 5828, `Expected 5828 Palma cells, got ${palmaBelow}`);
+    assert(Math.abs(inlandBelow - 15218) <= 15218 * .02, `Expected 15218 ±2% inland <0 cells, got ${inlandBelow}`);
 
     // Sampled grid across entire [-1660, 1660]^2 domain at 13 m non-grid steps (bilinear coverage)
     for (let z = -1650; z <= 1650; z += 15) {

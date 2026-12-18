@@ -109,7 +109,7 @@ await check('E2_land_area', () => {
     for (let z = -2820; z <= 3420; z += 8) for (let x = -1700; x <= 2820; x += 8)
         land += base.baseHeightFn(x, z) >= 0;
     const km2 = land * 64 / 1e6;
-    assert(km2 >= 20.15 && km2 <= 20.22, `land ${km2} km2`);
+    assert(km2 >= 13.85 && km2 <= 14.01, `land ${km2} km2`);
     return { km2: +km2.toFixed(4) };
 });
 

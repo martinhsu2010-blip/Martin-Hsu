@@ -101,7 +101,7 @@ function beds() {
 
 function relief(x, z, h, sea) {
     if (sea >= 160) return h;
-    const wNew = ease(60, 220, dOld(x, z));
+    const wNew = sea > 0 ? ease(220, 380, dOld(x, z)) : ease(60, 220, dOld(x, z));
     if (wNew <= 0) return h;
     const inland = sea > 0 ? 0 : -dNew(x, z); // metres inside the new coast
     // 1. beach: the plain rises from ~0.9 m at the new coast to its own height over ~70 m
@@ -130,7 +130,7 @@ const src = readFileSync(new URL('../../js/world2/base.js', import.meta.url), 'u
 const hook = 'return h+(-29.4-h)*ease(0,160,sea);';
 if (!src.includes(hook)) throw Error('base.js changed: update the hook');
 const tmp = mkdtempSync(path.join(tmpdir(), 'relief-'));
-writeFileSync(path.join(tmp, 'base.mjs'), src.replace(hook, 'h=globalThis.__RELIEF(x,z,h,sea); ' + hook).replace(/^const LAND = .*$/m, 'const LAND = ' + JSON.stringify(NEWPOLY) + ';'));
+writeFileSync(path.join(tmp, 'base.mjs'), src.replace('h = relief(x,z,h,sea);', '').replace(hook, 'h=globalThis.__RELIEF(x,z,h,sea); ' + hook).replace(/^const LAND = .*$/m, 'const LAND = ' + JSON.stringify(NEWPOLY) + ';'));
 globalThis.__RELIEF = relief;
 const patched = await import(pathToFileURL(path.join(tmp, 'base.mjs')).href);
 const baseNew = patched.baseHeightFn;
