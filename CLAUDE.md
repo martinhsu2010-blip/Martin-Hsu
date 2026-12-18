@@ -27,3 +27,6 @@ Fixes found in review that take <= 20 lines (thresholds, test-harness bugs, one-
 - Release = bump `CACHE` in `sw.js` (Claude only); Codex never edits it or the docs.
 - GitHub runners stall frames > 1 s, so the C3/C4 live real-time replay steps can report INCONCLUSIVE in CI (D-101): run `we03_c3_browser_check.py` / `we03_c4_browser_check.py` locally on every reviewed head that changes `index.html` and record the live result.
 - Every Gemini PR review: also re-check `main` protection with `gh api repos/martinhsu2010-blip/Martin-Hsu/branches/main/protection` (required PR, `enforce_admins=true`, no force push/deletion) and `.../rulesets` (empty), and record the result in the review (COLLAB v3.5 §9).
+
+## World preview page (Martin 2026-12-18: "以後地圖加了什麼東西都加入網頁中")
+Every map change (terrain, rivers, bays, roads, districts, landmarks, new areas) is also added to `tools/world_preview/island.html` (the whole-island 3D preview, current vs new, from `tools/world2/relief_proto.mjs` heightmaps) in the same PR or the next docs PR: new features get a label, a camera button and, when they change heights, a regenerated heightmap (`BIN=tools/world_preview node tools/world2/relief_proto.mjs`). Every Claude-impl/Codex/Gemini prompt for map content says so; the review checks it.
