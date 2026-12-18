@@ -41,12 +41,18 @@ const dOld = field(OLD), dNew = field(LAND);
 const HILLS = [ // name, x, z, height m, radius m
     ['Mount Sol', 1450, -420, 85, 300, .4],
     ['South-east Down', 1980, 1780, 70, 280, 2.1],
-    ['Southern Rise', 850, 2450, 55, 250, 4.0],
+    ['Southern Rise', -120, 2450, 55, 250, 4.0],
+    ['Lighthouse Cape', 2290, -1540, 26, 110, 0.7],
     ['North Knoll', -250, -2080, 68, 260, 1.3],
     ['Ridge End', 1750, -1700, 50, 230, 5.2],
 ];
 const RIDGE = { a: [150, -2090], b: [1450, -2300], h: 35, w: 150 }; // low ridge along the north
 const BAY = { x: 2540, z: 300, rx: 380, rz: 200, depth: 6, rot: -.45 };
+const SBAY = { x: 900, z: 3200, rx: 700, rz: 440, depth: 7, rot: 0 }; // south bay (the Dubai-style waterfront city sits on its north shore)
+const PLAT = [ // flat building platforms: centre, half size, height m, fade distance m
+    { name: 'airport', cx: 1300, cz: 1350, hx: 170, hz: 830, h: 7, fade: 170 },
+    { name: 'southCity', cx: 900, cz: 2670, hx: 640, hz: 150, h: 4.5, fade: 150 },
+];
 const R2 = [[1650,-380,26],[1820,-300,19],[1990,-160,13],[2150,-20,8],[2300,120,3.5],[2430,230,0.4]]; // x, z, bed
 // Catmull-Rom sampling of the river centreline every ~12 m: [x, z, bed, width]
 const RS = (() => {
@@ -99,6 +105,9 @@ function relief(x, z, h, sea) {
     // 1. beach: the plain rises from ~0.9 m at the new coast to its own height over ~70 m
     { const b = sea === 0 ? ease(0, 70, inland) : 0; h = (0.9 + (h - 0.9) * b) * wNew + h * (1 - wNew); } // also outside, so the blend starts from 0.9 m at the edge
     h += shape(x, z, inland, wNew);
+    for (const p of PLAT) { // 3b. platforms
+        const dx = Math.max(Math.abs(x - p.cx) - p.hx, 0), dz = Math.max(Math.abs(z - p.cz) - p.hz, 0), w = ease(p.fade, 0, Math.hypot(dx, dz)) * wNew * ease(30, 150, inland);
+        h += (p.h - h) * w; }
     // 4. second river valley (nearest sample of the centreline)
     if (x > 1450 && x < 2560 && z > -520 && z < 340) {
         let best = Infinity, k = 0;
@@ -106,6 +115,8 @@ function relief(x, z, h, sea) {
         const bed = beds()[k], wd = RS[k][3], dist = Math.sqrt(best), src = ease(0, .16, k / (RS.length - 1)); // the carve fades in from the spring
         if (h > bed) h = h + (bed + (h - bed) * ease(wd, wd + 70, dist) - h) * src;
     }
+    { const bx = x - SBAY.x, bz = z - SBAY.z, r = Math.hypot(bx / SBAY.rx, bz / SBAY.rz);
+      if (r < 1.4) h = softmin(h, -SBAY.depth + (SBAY.depth + 5) * ease(0, 1.15, r)); }
     // 5. east bay: an elliptical depression open to the sea
     { const bx = x - BAY.x, bz = z - BAY.z, c = Math.cos(BAY.rot), s = Math.sin(BAY.rot), r = Math.hypot((bx * c + bz * s) / BAY.rx, (-bx * s + bz * c) / BAY.rz);
       if (r < 1.4) h = softmin(h, -BAY.depth + (BAY.depth + 3) * ease(0, 1.25, r)); }
@@ -170,7 +181,7 @@ let bay = 0; for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) { const x =
 let landOld = 0, landNew = 0; for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) { const x = X0 + i * S, z = Z0 + j * S; if (currentHeight(x, z) >= 0) landOld++; if (hn[j * W + i] >= 0) landNew++; }
 const f = (v, n = 3) => +v.toFixed(n);
 const peak = ([, hx, hz]) => { let m = -1e9, at = [0, 0]; for (let dz = -120; dz <= 120; dz += 8) for (let dx = -120; dx <= 120; dx += 8) { const h = newHeight(hx + dx, hz + dz); if (h > m) { m = h; at = [hx + dx, hz + dz]; } } return { peakM: f(m, 1), at }; };
-const beach = (x, z, dx, dz) => { // walk inland from the waterline along (dx, dz): distance from h=0 to h=1.75 (sand) and to h=2.0
+const beach = (x, z, dx, dz) => { // (south probe walks +z from the city: sign handled below) // walk inland from the waterline along (dx, dz): distance from h=0 to h=1.75 (sand) and to h=2.0
     let s0 = null, s1 = null, s2 = null; for (let t = -120; t <= 300; t += 1) { const h = newHeight(x + dx * t, z + dz * t); if (s0 === null && h >= 0) s0 = t; if (s1 === null && h >= 1.75) s1 = t; if (s2 === null && h >= 2.0) s2 = t; }
     return { waterlineAt: s0, sandWidthM: s1 === null ? null : s1 - s0, to2mM: s2 === null ? null : s2 - s0 }; };
 const diffs = RS.map((p, i) => newHeight(p[0], p[1]) - beds()[i]);
@@ -188,7 +199,7 @@ const extras = {
 
     hillPeaks: Object.fromEntries(HILLS.map(h => [h[0], peak(h)])),
     riverBedCheck: [0, 15, 30, 45, 60, 75, 90, 105, 125].map(i => ({ x: Math.round(RS[i][0]), z: Math.round(RS[i][1]), bed: f(beds()[i], 2), heightAt: f(newHeight(RS[i][0], RS[i][1]), 2) })),
-    beach: { east: beach(2600, -800, -1, 0), north: beach(300, -2650, 0, 1), south: beach(500, 3150, 0, -1) },
+    beach: { east: beach(2600, -800, -1, 0), north: beach(300, -2650, 0, 1), south: beach(900, 3000, 0, -1) },
 };
 console.log(JSON.stringify({
     ...extras,

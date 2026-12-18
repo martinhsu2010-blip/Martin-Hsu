@@ -4,7 +4,7 @@ import { Orbit } from './orbit.js';
 const G = { x0: -1760, z0: -2900, step: 16, nx: 285, nz: 395 };
 const OLD = [[-1450,-1000],[-1300,-1300],[-900,-1450],[-400,-1380],[100,-1450],[260,-1250],[330,-1000],[300,-600],[380,-300],[420,200],[395,620],[400,900],[560,1150],[520,1400],[300,1500],[0,1450],[-300,1500],[-700,1420],[-1100,1300],[-1400,1000],[-1500,500],[-1550,0],[-1520,-500]];
 const RIVER2 = [[1650,-380],[1820,-300],[1990,-160],[2150,-20],[2300,120],[2430,230]];
-const HILLS = [['Mount Sol 97 m',1450,-420,97],['South-east Down 84 m',1980,1780,84],['Southern Rise 61 m',850,2450,61],['North Knoll 78 m',-250,-2080,78],['Ridge End 57 m',1750,-1700,57],['North Ridge 48 m',408,-2132,48]];
+const HILLS = [['Mount Sol 97 m',1450,-420,97],['South-east Down 84 m',1980,1780,84],['Southern Rise 65 m',-120,2458,65],['Lighthouse Cape 26 m',2250,-1516,26],['南灣',900,3100,0],['North Knoll 78 m',-250,-2080,78],['Ridge End 57 m',1750,-1700,57],['North Ridge 48 m',408,-2132,48]];
 const renderer = new THREE.WebGLRenderer({ antialias: true }); renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); renderer.setSize(innerWidth, innerHeight); document.body.appendChild(renderer.domElement);
 const scene = new THREE.Scene(); scene.background = new THREE.Color(0x9fd3ea); scene.fog = new THREE.Fog(0x9fd3ea, 6000, 16000);
 const camera = new THREE.PerspectiveCamera(50, innerWidth / innerHeight, 5, 30000);

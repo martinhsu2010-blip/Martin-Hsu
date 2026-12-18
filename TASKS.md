@@ -948,3 +948,4 @@ T-032 L1 S2c-3 DONE: merged (#457, D-328), released vh-2026-12-18-02. Next: Mart
 T-032 L1 S2c-3 phone test OK. S2c-4 (water depth physics, splash, underwater tint, realistic sea colour): implementer Claude-impl, prompt specs/T-032-L1S2c4-claude-impl-prompt.md; start awaits Martin.
 T-032 L1 S2c-4 DONE: merged (#460, D-330), released vh-2026-12-18-03. Next: Martin phone test, S2e-2 relief.
 T-032 L1 S2c-4 phone test OK. S2e-2 relief: design done (D-331), implementer Claude-impl, prompt specs/T-032-L1S2e2-claude-impl-prompt.md; start awaits Martin.
+T-032 L1 S2e-2: layout v0.3 merged (D-333); prompt updated; start awaits Martin's OK of `tools/world_preview/world.html`.
