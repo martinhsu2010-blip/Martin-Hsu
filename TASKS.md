@@ -942,3 +942,4 @@ T-032 L1 S2c DONE: merged (#447, D-324) and released vh-2026-12-17-02. Next: Mar
 T-032 L1 S2e-1 enlarge island: implementer Claude-impl (D-325), prompt written; start awaits Martin. Then S2e-2 relief, S2e-3 water (Gemini), S2d, L2.
 T-032 L1 S2e-1 DONE: merged (#451, D-326), released vh-2026-12-17-03. Next: Martin phone test (`?world=2&fps=1`), S2e-2 relief (Claude prototype), S2e-3 water (Gemini), S2d, L2.
 T-032 L1 S2c-2 river look/flow: implementer Claude-impl (Martin 2026-12-17), prompt specs/T-032-L1S2c2-claude-impl-prompt.md; start awaits Martin.
+T-032 L1 S2c-2 DONE: merged (#454, D-327), released vh-2026-12-18-01. Next: Martin phone test, S2e-2 relief, S2e-3 water (Gemini), S2d, L2.
