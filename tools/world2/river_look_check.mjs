@@ -109,8 +109,12 @@ check('C3_rest_of_water_js_unchanged', () => {
     const fn = (src, name) => { const a = src.indexOf(`function ${name}(`); assert(a >= 0, `${name} missing`);
         return src.slice(a, src.indexOf('\n}\n', a) + 3); };
     let bytes = 0;
-    for (const name of ['riverCenter', 'findRiverEndX', 'createWaterData', 'appendStripSection', 'makeStripGeometry',
-        'buildRiverAndFallGeometries', 'buildMistMesh']) {
+    // S2e-3 appends a branch after the original sea, river and fall code.
+    const query = src => fn(src, 'createWaterData').split('    function waterAt')[1]
+        .split(/        (?:if \(x >= river2StartX|return null;)/)[0];
+    assert.equal(query(head), query(base));
+    // Compare the shared strip builder and query outputs below.
+    for (const name of ['riverCenter', 'findRiverEndX', 'makeStripGeometry', 'buildMistMesh']) {
         assert.equal(fn(head, name), fn(base, name), `${name} changed`);
         bytes += fn(head, name).length;
     }
@@ -128,6 +132,9 @@ check('C4_flow_material_flags', () => {
     return null;
 });
 
+// W3 checks all original attributes and indices, the fall and 20,000 old queries.
+await import('./river2_check.mjs');
+if (process.exitCode) failures++;
 if (failures) {
     console.error(`RESULT: FAIL (${failures} check(s) failed)`);
     process.exit(1);

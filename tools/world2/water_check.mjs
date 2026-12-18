@@ -142,12 +142,15 @@ await check('2_ribbon_follows_ground', async () => {
     assert(rPos && rPos.count >= 300, 'River position attribute too small');
     assert(rAlpha, 'River alpha attribute missing for 20 m mouth fade');
 
+    // The first 396 vertices are the original strip (the second section is checked by W4).
+    const firstCount = 396;
+    assert(rPos.count > firstCount);
     let maxRiverYDev = 0, maxRiverWidthDev = 0;
     let minRiverX = Infinity, maxRiverX = -Infinity;
     for (let i = 0; i < rPos.count; i++) {
         const x = rPos.getX(i), y = rPos.getY(i), z = rPos.getZ(i);
-        minRiverX = Math.min(minRiverX, x);
-        maxRiverX = Math.max(maxRiverX, x);
+        if (i < firstCount) minRiverX = Math.min(minRiverX, x);
+        if (i < firstCount) maxRiverX = Math.max(maxRiverX, x);
         const dev = Math.abs(y - (heightAt(x, z) + 0.25));
         maxRiverYDev = Math.max(maxRiverYDev, dev);
         assert(dev <= 0.02, `River vertex ${i} at (${x},${z}) y=${y} deviates by ${dev} > 0.02`);
@@ -157,7 +160,7 @@ await check('2_ribbon_follows_ground', async () => {
     assert(heightAt(maxRiverX, refCenter(BaseMod.RIVER, maxRiverX)) < 0.05, 'River end centreline heightAt not < 0.05');
 
     // Check 3 vertices across per row: left (-w), center (0), right (+w), and 20 m alpha fade
-    for (let row = 0; row < rPos.count / 3; row++) {
+    for (let row = 0; row < firstCount / 3; row++) {
         const i0 = row * 3, i1 = row * 3 + 1, i2 = row * 3 + 2;
         const x = rPos.getX(i1), z0 = rPos.getZ(i0), zc = rPos.getZ(i1), z2 = rPos.getZ(i2);
         const w = valleyWidth(x);

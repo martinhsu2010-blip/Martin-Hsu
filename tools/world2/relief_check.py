@@ -12,7 +12,7 @@ from hw2_check import PROFILES, Quiet
 from water_check import BUDGET_EVAL, POSES
 
 lagoon.BASE_SHA = '19c773a95301bdb810a40a133ebbaed8bbd89ad4'
-lagoon.BASE_FILES = ('js/world2/base.js',)
+lagoon.BASE_FILES = ('js/world2/base.js', 'js/world2/water.js')
 KEYS = ('totalCalls', 'totalTris', 'textures', 'geometries')
 VIEWS = {
     'sol': (850, -420, 6, 1236, -420),

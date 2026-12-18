@@ -166,7 +166,7 @@ await check('E4_no_stray_constants', () => {
 
 await check('E5_water_follows', async () => {
     const { createWaterData } = await import('../../js/world2/water.js');
-    const { waterAt } = createWaterData(terrain);
+    const { waterAt, river2EndX } = createWaterData(terrain);
     const { heightAt } = terrain, { x0, z0, step, nx, nz } = GRID;
     const r = rng(5005), out = { level: 0, depth: 0, flow: [0, 0], kind: '' };
     let sea = 0, dry = 0, tries = 0;
@@ -178,6 +178,15 @@ await check('E5_water_follows', async () => {
             assert(w && w.kind === 'sea' && w.level === 0 && Math.abs(w.depth + h) < 1e-5, `sea at ${x},${z} h=${h} got ${w?.kind}`);
             sea++;
         } else if (h >= 0 && dry < 5000) {
+            // Independently interpolate the new wet corridor. Still require 5000 dry points.
+            if (x >= base.RIVER2[18][0] && x <= river2EndX) {
+                const i = base.RIVER2.findIndex(p => p[0] >= x);
+                const a = base.RIVER2[i - 1], b = base.RIVER2[i], t = (x - a[0]) / (b[0] - a[0]);
+                if (Math.abs(z - (a[1] + t * (b[1] - a[1]))) <= a[3] + t * (b[3] - a[3])) {
+                    assert.equal(w?.kind, 'river');
+                    continue;
+                }
+            }
             assert.equal(w, null, `dry ${x},${z} h=${h} got ${w?.kind}`);
             dry++;
         }

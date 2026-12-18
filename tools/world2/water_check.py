@@ -104,7 +104,9 @@ BUDGET_EVAL = """poses => {
         m.onAfterRender = () => {
             wCalls++;
             const idx = m.geometry.index ? m.geometry.index.count / 3 : m.geometry.attributes.position.count / 3;
-            wTris += m.isInstancedMesh ? idx * m.count : idx;
+            // Count submitted triangles, including distance-limited river draw ranges.
+            const drawn = Math.min(idx, m.geometry.drawRange.count / 3);
+            wTris += m.isInstancedMesh ? drawn * m.count : drawn;
         };
     }
 
