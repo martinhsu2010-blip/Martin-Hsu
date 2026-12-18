@@ -3,10 +3,20 @@ import { LAND, bakeTerrain } from './terrain.js';
 import { GRID } from './grid.js';
 import { stream } from './chunks.js';
 import { installWater, riverCenter, riverWidth } from './water.js';
+import { installSwim } from './swim.js';
 
 const spawn = { x: 96, z: 24 };
 export const PLACES = { spawn, teleports: [{ id: 'START', ...spawn, h: 0, icon: '📍' }] };
 export const districtAt = () => 'world2_start';
+
+function inLand(x, z) {
+    let inside = false;
+    for (let i = 0, j = LAND.length - 1; i < LAND.length; j = i++) {
+        const a = LAND[j], b = LAND[i];
+        if ((a[1] > z) !== (b[1] > z) && x - a[0] < (b[0] - a[0]) * (z - a[1]) / (b[1] - a[1])) inside = !inside;
+    }
+    return inside;
+}
 
 // Until L1 S2, keep a 40 m buffer on the seaward side of the coast.
 function limit(body, heightAt, clearance) {
@@ -74,13 +84,13 @@ function landMask(grid) {
 }
 
 export function installWorld2({ THREE, CANNON, scene, physicsWorld, material, profile, player, state,
-    camera, sunVector, sunLight, DETAIL_LAYER }) {
+    camera, sunVector, sunLight, DETAIL_LAYER, showBanner }) {
     // On a first visit the dynamic imports can precede service worker activation.
     // Replay those same-origin reads once under the worker for its runtime cache.
     const sw = navigator.serviceWorker;
     if (sw && !sw.controller) {
         sw.addEventListener('controllerchange', () => {
-            for (const file of ['index.js', 'terrain.js', 'base.js', 'cresta-data.js', 'chunks.js', 'clipmap.js', 'water.js', 'grid.js']) {
+            for (const file of ['swim.js', 'splash.js', 'index.js', 'terrain.js', 'base.js', 'cresta-data.js', 'chunks.js', 'clipmap.js', 'water.js', 'grid.js']) {
                 fetch(new URL(file, import.meta.url)).catch(() => {});
             }
         }, { once: true });
@@ -93,6 +103,8 @@ export function installWorld2({ THREE, CANNON, scene, physicsWorld, material, pr
     const visual = clipmap(THREE, scene, terrain);
     const water = installWater(THREE, scene, terrain, { sunVector, sunLight, detailLayer: DETAIL_LAYER });
     const drawLand = landMask(terrain.grid);
+    const swim = installSwim({ THREE, CANNON, scene, physicsWorld, heightAt, waterAt: water.waterAt, inLand, state,
+        player, showBanner, onRecover: (x, z) => chunks.prime(x, z) });
     const before = scene.onBeforeRender;
     scene.onBeforeRender = function(renderer, scene, view, target) {
         before.call(this, renderer, scene, view, target);
@@ -106,11 +118,13 @@ export function installWorld2({ THREE, CANNON, scene, physicsWorld, material, pr
             sunLight.updateMatrixWorld();
             sunLight.target.updateMatrixWorld();
         }
-        if (!driving || state.cameraMode < 2) {
+        const cockpit = driving && state.cameraMode >= 2;
+        if (!cockpit) {
             const p = camera.position;
             p.y = Math.max(p.y, heightAt(p.x,p.z) + .6);
             camera.updateMatrixWorld(true);
         }
+        swim.underwater(camera.position, cockpit);
     };
     const sleeping = new Set();
     const radius2 = chunks.load ** 2;
@@ -120,6 +134,8 @@ export function installWorld2({ THREE, CANNON, scene, physicsWorld, material, pr
         const driving = state.mode === 'CAR';
         const focus = driving ? state.currentVehicle.chassisBody : player;
         limit(focus, heightAt, driving ? 0.17 : 1.22);
+        // S2c-4: water depth rules on the focus body before the step (may move a recovered car).
+        swim.update(dt, driving);
         x = focus.position.x;
         z = focus.position.z;
         // Record ownership before S1 sleeps distant bodies. Never unpark the driver.
@@ -142,6 +158,7 @@ export function installWorld2({ THREE, CANNON, scene, physicsWorld, material, pr
         chunks.prime(x,z);
         visual.prime(x,z);
         water.prime(x,z);
+        swim.prime();
     }
     const ready = Promise.resolve().then(() => {
         prime(spawn.x, spawn.z);
@@ -149,7 +166,7 @@ export function installWorld2({ THREE, CANNON, scene, physicsWorld, material, pr
     const extent = Math.max(...LAND.map(([x, z]) => Math.max(Math.abs(x - spawn.x), Math.abs(z - spawn.z))));
     return { ready, PLACES, heightAt, waterAt: water.waterAt, meshHeightAt: visual.meshHeightAt,
         prime, update, districtAt, drawLand, extent, bakeMs,
-        surfaceAt: visual.surfaceAt, normalAt: visual.normalAt, setTint: visual.setTint, rebuild: visual.stats,
+        swim, surfaceAt: visual.surfaceAt, normalAt: visual.normalAt, setTint: visual.setTint, rebuild: visual.stats,
         get chunks() { return chunks.active.size; },
         get tris() { return chunks.active.size * 512; },
         get updateMs() { return updateMs; } };

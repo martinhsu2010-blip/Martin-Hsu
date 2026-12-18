@@ -132,9 +132,11 @@ export function clipmap(T, scene, {grid, heightAt}) {
                     }
                 }
                 if (h < 0) {
-                    // S2c-3: under the translucent sea the bed darkens toward a blue-green water tint with depth.
-                    const k = 1 - Math.exp(h / 1.6);
-                    r += (0.0 - r) * k; g += (.075 - g) * k; b += (.19 - b) * k;
+                    // S2c-4: under the translucent sea the bed reads clear turquoise when shallow and is absorbed
+                    // to dark blue with depth (luminance falls and blue dominates as h goes down).
+                    const k = 1 - Math.exp(h / .3), deep = 1 - Math.exp(h / 2.5);
+                    const tg = .26 + (.075 - .26) * deep, tb = .27 + (.19 - .27) * deep;
+                    r -= r * k; g += (tg - g) * k; b += (tb - b) * k;
                 }
                 for (let t = 0; t < tints.length; t++) {
                     const m = tints[t], d = (x-m.x)**2+(z-m.z)**2;
