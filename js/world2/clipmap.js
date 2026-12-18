@@ -131,6 +131,11 @@ export function clipmap(T, scene, {grid, heightAt}) {
                         r += (.88 - r) * f; g += (.92 - g) * f; b += (.93 - b) * f;
                     }
                 }
+                if (h < 0) {
+                    // S2c-3: under the translucent sea the bed darkens toward a blue-green water tint with depth.
+                    const k = 1 - Math.exp(h / 1.6);
+                    r += (0.0 - r) * k; g += (.075 - g) * k; b += (.19 - b) * k;
+                }
                 for (let t = 0; t < tints.length; t++) {
                     const m = tints[t], d = (x-m.x)**2+(z-m.z)**2;
                     if (d >= m.r2) continue;

@@ -68,16 +68,35 @@ export function createWaterData({ grid, heightAt }) {
     return { waterAt, riverCenter, riverWidth, riverEndX };
 }
 
+// S2c-3: same 45 x 45 vertices / 3,872 triangles as before, but the 22 rings of cells grow
+// geometrically from 16 m at the centre (the camera, snapped to 64 m) to the old 2,816 m half-size, so the
+// per-vertex water depth (the translucent sea's alpha source) is fine where the player looks.
+const SEA_CELLS = 44, SEA_HALF = 2816, SEA_FIRST = 16;
+function seaOffsets() {
+    const n = SEA_CELLS / 2;
+    let lo = 1.0001, hi = 2;
+    for (let i = 0; i < 60; i++) {
+        const r = (lo + hi) / 2;
+        if (SEA_FIRST * (r ** n - 1) / (r - 1) > SEA_HALF) hi = r; else lo = r;
+    }
+    const r = (lo + hi) / 2, off = new Float64Array(SEA_CELLS + 1);
+    for (let k = 0; k <= SEA_CELLS; k++) {
+        const m = Math.abs(k - n);
+        off[k] = Math.sign(k - n) * (m === n ? SEA_HALF : SEA_FIRST * (r ** m - 1) / (r - 1));
+    }
+    return off;
+}
+
 function buildSeaGeometry(T) {
-    const cells = 44, step = 128, half = (cells * step) / 2;
+    const cells = SEA_CELLS, off = seaOffsets();
     const side = cells + 1;
     const pos = new Float32Array(side * side * 3);
     const indices = [];
     let p = 0;
     for (let j = 0; j < side; j++) {
-        const z = -half + j * step;
+        const z = off[j];
         for (let i = 0; i < side; i++, p += 3) {
-            pos[p] = -half + i * step;
+            pos[p] = off[i];
             pos[p + 1] = 0;
             pos[p + 2] = z;
             if (i < cells && j < cells) {
@@ -88,6 +107,9 @@ function buildSeaGeometry(T) {
     }
     const geo = new T.BufferGeometry();
     geo.setAttribute('position', new T.BufferAttribute(pos, 3));
+    const depth = new T.BufferAttribute(new Float32Array(side * side), 1);
+    depth.setUsage(T.DynamicDrawUsage);
+    geo.setAttribute('depth', depth);
     geo.setIndex(indices);
     return geo;
 }
@@ -167,54 +189,16 @@ function buildRiverAndFallGeometries(T, grid, heightAt, riverEndX) {
 const SEA_VERT = `
 #include <common>
 #include <fog_pars_vertex>
+attribute float depth;
 varying vec3 vWorldPos;
+varying float vDepth;
 void main() {
     vec4 wp = modelMatrix * vec4(position, 1.0);
     vWorldPos = wp.xyz;
+    vDepth = depth;
     vec4 mvPosition = viewMatrix * wp;
     gl_Position = projectionMatrix * mvPosition;
     #include <fog_vertex>
-}
-`;
-
-const SEA_FRAG = `
-#include <common>
-#include <fog_pars_fragment>
-uniform float uTime;
-uniform vec3 uSunDir;
-uniform vec3 uSunColor;
-uniform vec3 uSkyColor;
-varying vec3 vWorldPos;
-
-void main() {
-    vec2 p = vWorldPos.xz;
-    float t = uTime;
-    float w1 = sin(dot(p, vec2(0.083, 0.049)) + t * 1.25);
-    float w2 = sin(dot(p, vec2(-0.041, 0.097)) - t * 1.05);
-    float w3 = sin(dot(p, vec2(0.165, -0.118)) + t * 1.85) * 0.55;
-    float w4 = cos(dot(p, vec2(-0.23, -0.19)) - t * 1.45) * 0.45;
-    vec3 toEye = cameraPosition - vWorldPos;
-    float dist = length(toEye);
-    vec3 V = toEye / max(dist, 0.001);
-    float atten = 1.0 / (1.0 + dist * 0.0055);
-    vec3 N = normalize(vec3((w1 * 0.028 + w3 * 0.022 - w4 * 0.018) * atten, 1.0, (w2 * 0.028 - w3 * 0.020 + w4 * 0.018) * atten));
-
-    float fresnel = pow(1.0 - clamp(dot(N, V), 0.0, 1.0), 4.2);
-    vec3 deepCol = vec3(0.012, 0.088, 0.152);
-    vec3 shallowCol = vec3(0.024, 0.175, 0.245);
-    float swell = clamp(0.5 + 0.16 * w1 + 0.16 * w2 + 0.10 * w3 + 0.08 * w4, 0.0, 1.0);
-    vec3 baseWater = mix(deepCol, shallowCol, swell * 0.38) * (0.36 + 0.84 * max(uSunDir.y, 0.08));
-    vec3 reflCol = mix(uSkyColor * 0.54, uSkyColor * 0.94 + uSunColor * 0.14, fresnel);
-    vec3 col = mix(baseWater, reflCol, clamp(0.14 + 0.78 * fresnel, 0.0, 0.94));
-
-    vec3 H = normalize(uSunDir + V);
-    float spec = pow(max(dot(N, H), 0.0), 180.0) * max(uSunDir.y + 0.12, 0.0);
-    col += uSunColor * spec * 1.65;
-
-    gl_FragColor = vec4(col, 1.0);
-    #include <tonemapping_fragment>
-    #include <colorspace_fragment>
-    #include <fog_fragment>
 }
 `;
 
@@ -344,6 +328,109 @@ void main() {
 }
 `;
 
+// S2c-3: the river ripple functions (hash21, vnoise, FLOW_T, flowLayer), shared by the river and the sea.
+// Taken from FLOW_FRAG so the two can never drift apart (the river shader itself is unchanged).
+const FLOW_RIPPLE = FLOW_FRAG.slice(FLOW_FRAG.indexOf('float hash21('), FLOW_FRAG.indexOf('void main()'));
+
+// S2c-3 sea: translucent by depth (per-vertex attribute), and inside the river-mouth corridor (the lagoon,
+// x -45..470, within 110-170 m of the river centreline) the river's ripples and colours, advected
+// downstream (+x) at 1.0 m/s at the river end (x = -24.5) falling linearly to 0.25 m/s at x = 440.
+const SEA_FRAG = `
+#include <common>
+#include <fog_pars_fragment>
+uniform float uTime;
+uniform vec3 uSunDir;
+uniform vec3 uSunColor;
+uniform vec3 uSkyColor;
+varying vec3 vWorldPos;
+varying float vDepth;
+${FLOW_RIPPLE}
+// riverCenter(x) for x -45..470: least-squares polynomial in u = (x - 220) / 280, within 5.2 m.
+const float LZ0 = 445.9309;
+const float LZ1 = 37.1390;
+const float LZ2 = 88.0987;
+const float LZ3 = -106.5967;
+const float LZ4 = -73.9400;
+const float LZ5 = 81.9124;
+const float LZ6 = 13.0698;
+const float LAGOON_T = 12.0; // the lagoon speed field is almost uniform, so a long cycle cannot stretch
+
+void main() {
+    vec2 p = vWorldPos.xz;
+    float t = uTime;
+    float w1 = sin(dot(p, vec2(0.083, 0.049)) + t * 1.25);
+    float w2 = sin(dot(p, vec2(-0.041, 0.097)) - t * 1.05);
+    float w3 = sin(dot(p, vec2(0.165, -0.118)) + t * 1.85) * 0.55;
+    float w4 = cos(dot(p, vec2(-0.23, -0.19)) - t * 1.45) * 0.45;
+    vec3 toEye = cameraPosition - vWorldPos;
+    float dist = length(toEye);
+    vec3 V = toEye / max(dist, 0.001);
+    float atten = 1.0 / (1.0 + dist * 0.0055);
+    vec3 N = normalize(vec3((w1 * 0.028 + w3 * 0.022 - w4 * 0.018) * atten, 1.0, (w2 * 0.028 - w3 * 0.020 + w4 * 0.018) * atten));
+
+    float fresnel = pow(1.0 - clamp(dot(N, V), 0.0, 1.0), 4.2);
+    vec3 deepCol = vec3(0.012, 0.088, 0.152);
+    vec3 shallowCol = vec3(0.024, 0.175, 0.245);
+    float swell = clamp(0.5 + 0.16 * w1 + 0.16 * w2 + 0.10 * w3 + 0.08 * w4, 0.0, 1.0);
+    vec3 baseWater = mix(deepCol, shallowCol, swell * 0.38) * (0.36 + 0.84 * max(uSunDir.y, 0.08));
+    vec3 reflCol = mix(uSkyColor * 0.54, uSkyColor * 0.94 + uSunColor * 0.14, fresnel);
+    vec3 col = mix(baseWater, reflCol, clamp(0.14 + 0.78 * fresnel, 0.0, 0.94));
+
+    vec3 H = normalize(uSunDir + V);
+    float spec = pow(max(dot(N, H), 0.0), 180.0) * max(uSunDir.y + 0.12, 0.0);
+    col += uSunColor * spec * 1.65;
+
+    float alpha = mix(0.62, 0.94, smoothstep(0.0, 8.0, vDepth));
+
+    float x = p.x;
+    float u = (x - 220.0) / 280.0;
+    float zc = LZ0 + u * (LZ1 + u * (LZ2 + u * (LZ3 + u * (LZ4 + u * (LZ5 + u * LZ6)))));
+    float corr = smoothstep(-45.0, -30.0, x) * (1.0 - smoothstep(440.0, 470.0, x)) *
+        (1.0 - smoothstep(110.0, 170.0, abs(p.y - zc)));
+    if (corr > 0.001) {
+        float speed = mix(1.0, 0.25, clamp((x + 24.5) / 464.5, 0.0, 1.0));
+        float cyc = uTime / LAGOON_T;
+        float ph0 = fract(cyc), ph1 = fract(cyc + 0.5);
+        float w0 = 1.0 - abs(1.0 - 2.0 * ph0);
+        vec2 j0 = fract(floor(cyc) * vec2(0.6180340, 0.3819660)) * vec2(37.0, 23.0);
+        vec2 j1 = fract(floor(cyc + 0.5) * vec2(0.6180340, 0.3819660)) * vec2(37.0, 23.0) + vec2(11.3, 5.7);
+        float d0 = x - speed * LAGOON_T * ph0;
+        float d1 = x - speed * LAGOON_T * ph1;
+        float sA = p.y / 0.43, sB = p.y / 1.15;
+        float rA = flowLayer(vec2(d0 / 1.5 + 0.37 * sA, sA) + j0, vec2(d1 / 1.5 + 0.37 * sA, sA) + j1, w0);
+        float rB = flowLayer(vec2(d0 / 4.0 - 0.29 * sB, sB) + j1.yx, vec2(d1 / 4.0 - 0.29 * sB, sB) + j0.yx, w0);
+        float amp = mix(1.0, 0.3, smoothstep(40.0, 240.0, dist));
+        float ripple = 0.5 + ((rA - 0.5) * 0.55 + (rB - 0.5) * 0.45) * amp;
+        float cross = clamp((p.y - zc) / 26.0, -1.0, 1.0);
+        float cross2 = cross * cross;
+        float current = 0.5 + 0.5 * sin(cross * 7.0 + 1.3 * sin(x * 0.06) + 2.0 * sin(x * 0.017 + cross * 2.0));
+        vec3 Nr = normalize(vec3((rA - 0.5) * 0.20 * amp, 1.0, (rB - 0.5) * 0.20 * amp));
+        float fr = pow(1.0 - clamp(dot(Nr, V), 0.0, 1.0), 3.4);
+        float light = 0.34 + 0.80 * max(uSunDir.y, 0.08);
+        float depthK = smoothstep(0.05, 0.85, 1.0 - cross2);
+        // Toward the mouth the lagoon body colour shades into the sea; the ripples keep moving to the end.
+        float toSea = smoothstep(330.0, 470.0, x);
+        vec3 lag = mix(vec3(0.270, 0.340, 0.300), vec3(0.120, 0.230, 0.200), depthK) * light;
+        lag = mix(lag, baseWater, toSea);
+        lag *= 0.64 + 0.72 * ripple;
+        lag *= 0.93 + 0.14 * current;
+        // Sky reflection kept but capped at 0.55 so the lagoon never reads as sand from a car.
+        lag = mix(lag, mix(uSkyColor, vec3(0.42, 0.58, 0.66), 0.6) * 0.80, clamp(0.06 + 0.45 * fr, 0.0, 0.28));
+        vec3 Hr = normalize(uSunDir + V);
+        lag += uSunColor * pow(max(dot(Nr, Hr), 0.0), 90.0) * max(uSunDir.y + 0.1, 0.0) * 1.15;
+        col = mix(col, lag, corr);
+        // The river's body alpha, starting at its end-fade value (about 0.75) at the seam.
+        float body = (0.55 + 0.37 * (1.0 - cross2)) * mix(0.75, 1.0, smoothstep(-24.5, 60.0, x));
+        alpha = mix(alpha, max(alpha, body), corr * (1.0 - toSea));
+    }
+
+    gl_FragColor = vec4(col, alpha);
+    #include <tonemapping_fragment>
+    #include <colorspace_fragment>
+    #include <fog_fragment>
+}
+`;
+
 const MIST_VERT = `
 #include <common>
 #include <fog_pars_vertex>
@@ -465,6 +552,9 @@ export function installWater(T, scene, terrain, hooks = {}) {
         polygonOffset: true,
         polygonOffsetFactor: 1,
         polygonOffsetUnits: 4,
+        // S2c-3: translucent; drawn first among the transparent water (renderOrder 0 < river/fall 1 < mist 2).
+        transparent: true,
+        depthWrite: false,
         fog: true,
     });
     const sea = new T.Mesh(buildSeaGeometry(T), seaMat);
@@ -512,15 +602,27 @@ export function installWater(T, scene, terrain, hooks = {}) {
         else if (scene.fog && scene.fog.color) uSkyColor.value.copy(scene.fog.color);
     }
 
+    const seaPos = sea.geometry.getAttribute('position'), seaDepth = sea.geometry.getAttribute('depth');
+    function placeSea(sx, sz) {
+        sea.position.set(sx, 0, sz);
+        const d = seaDepth.array, p = seaPos.array;
+        for (let i = 0, k = 0; i < d.length; i++, k += 3) {
+            const h = heightAt(sx + p[k], sz + p[k + 2]);
+            d[i] = h < 0 ? -h : 0;
+        }
+        seaDepth.needsUpdate = true;
+    }
+    placeSea(0, 0);
+
     function prime(x, z) {
-        sea.position.set(snap64(x), 0, snap64(z));
+        placeSea(snap64(x), snap64(z));
         syncLighting();
     }
 
     function update(x, z, dt = 1 / 60) {
         uTime.value += dt;
         const sx = snap64(x), sz = snap64(z);
-        if (sea.position.x !== sx || sea.position.z !== sz) sea.position.set(sx, 0, sz);
+        if (sea.position.x !== sx || sea.position.z !== sz) placeSea(sx, sz);
         syncLighting();
     }
 
