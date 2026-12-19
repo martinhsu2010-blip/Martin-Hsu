@@ -271,6 +271,9 @@ const TOWNS = [ // name, x, z, radius, rotation
   ['太陽村 Sol Village', 880, -620, 100, 0.5], ['中谷鎮 Midvale', 700, 300, 140, 0.0], ['河畔村 Riverside', 1560, -110, 95, 0.3], ['東野鎮 Eastfield', 1700, 900, 140, 0.2],
   ['坡下鎮 Downside', 1500, 1350, 110, 0.6], ['南門鎮 Southgate', 1650, 2000, 100, -0.3], ['西嶺村 West Rise', -350, 1700, 90, 0.2], ['機場城 Airport Town', 700, 1650, 120, 0.0],
   ['平野鎮 Plainview', 750, -1150, 110, 0.2], ['農門村 Farmgate', 1500, 520, 95, 0.1], ['丘腳村 Foothill', 1250, -950, 90, 0.4]];
+const FILL = [['高爾夫鄉村俱樂部 Hillcrest', 460, 980, 330], ['東城新區・大學 East Gate', 500, -260, 340], ['東郊工業區 Eastside Works', 1860, -760, 230], ['海岸樂園 Vice Land', 2020, 1580, 260], ['風車嶺 Windridge', 140, -1420, 360],
+  ['賽車場 Vice Speedway', -180, 2010, 330], ['太陽能田 Solar Fields', 1180, 220, 280], ['機場物流區 Cargo Park', 220, 1700, 230], ['北田新市鎮 Northfield', 500, -860, 300], ['果園 Orchards', 1060, -1180, 200]];
+const inFill = (x, z) => FILL.some(f => Math.hypot(x - f[1], z - f[2]) < f[3]);
 const nearTown = (x, z, pad = 0) => TOWNS.some(t => Math.hypot(x - t[1], z - t[2]) < t[3] + pad);
 
 // ---- coastal highway: the whole new coast, 130 m inland (miter offset), gaps where the old island or the South Bay is ----
@@ -366,13 +369,13 @@ for (const [x, z, id] of [[900,-40,'I12'],[800,1050,'I13'],[880,1830,'I14'],[195
 
 // ---- NORTHERN WILDS: forest, trails, lookout (no roads except a loop track) ----
 { const tr = new THREE.InstancedMesh(new THREE.ConeGeometry(6, 18, 6), mat(0x2f6b33), 3200); let ti = 0, guard = 0;
-  while (ti < 3200 && guard++ < 90000) { const x = -900 + rnd() * 2800, z = -2050 + rnd() * 600, h = height(x, z); if (h < 5 || !inPoly(x, z, NEWLAND) || oldIn(x, z)) continue; if (Math.hypot(x - CAPE.x, z - CAPE.z) < 160) continue;
+  while (ti < 3200 && guard++ < 90000) { const x = -900 + rnd() * 2800, z = -2050 + rnd() * 600, h = height(x, z); if (h < 5 || !inPoly(x, z, NEWLAND) || oldIn(x, z) || inFill(x, z)) continue; if (Math.hypot(x - CAPE.x, z - CAPE.z) < 160) continue;
     bm.position.set(x, h + 8, z); bm.rotation.set(0, 0, 0); bm.scale.set(1 + rnd() * .6, 1 + rnd() * .7, 1 + rnd() * .6); bm.updateMatrix(); tr.setMatrixAt(ti++, bm.matrix); }
   tr.count = ti; scene.add(tr); roadN(smooth([[-300,-1450],[-300,-1600],[-100,-1750],[300,-1800],[700,-1850],[1100,-1800],[1450,-1700],[1650,-1590],[1740,-1560]], 2), 8, 0x8a6a45);
   instBoxes([box(-300, -1650, 24, 18, 6), box(1450, -1500, 18, 14, 5)], 0x9a9a9a); }
 // general woodland on the new hills
 { const tr = new THREE.InstancedMesh(new THREE.ConeGeometry(6, 16, 6), mat(0x3a7a38), 2600); let ti = 0, guard = 0;
-  while (ti < 2600 && guard++ < 90000) { const x = 400 + rnd() * 1800, z = -1300 + rnd() * 3600, h = height(x, z); if (h < 14 || !inPoly(x, z, NEWLAND) || oldIn(x, z)) continue;
+  while (ti < 2600 && guard++ < 90000) { const x = 400 + rnd() * 1800, z = -1300 + rnd() * 3600, h = height(x, z); if (h < 14 || !inPoly(x, z, NEWLAND) || oldIn(x, z) || inFill(x, z)) continue;
     bm.position.set(x, h + 7, z); bm.rotation.set(0, 0, 0); bm.scale.set(1, 0.9 + rnd() * .6, 1); bm.updateMatrix(); tr.setMatrixAt(ti++, bm.matrix); } tr.count = ti; scene.add(tr); }
 
 // ---- second river (blue ribbon) ----
@@ -404,8 +407,58 @@ function town(name, cx, cz, R, rot) { const c = Math.cos(rot), s = Math.sin(rot)
   label(name, cx, height(cx, cz) + 50, cz, 0.7); }
 TOWNS.forEach(t => town(...t));
 instBoxes(townBlds.res, 0xe9cfa6); instBoxes(townBlds.mix, 0xd49a5c); instBoxes(townBlds.ret, 0xe07a5f); instBoxes(townBlds.civ, 0xf7f7f0); instBoxes(townPark, 0x58a84a);
+// ---- FILL DISTRICTS (plan for S2e-4): nine themed districts in the biggest empty gaps, each joined by a lane to the road network ----
+
+const tanks = [], wheels = [], turbines = [];
+{ const g = {}; const add = (k, b) => (g[k] = g[k] || []).push(b);
+  const ok = (x, z, lo = 2.5, hi = 40) => { const h = height(x, z); return h > lo && h < hi && inPoly(x, z, NEWLAND) && !oldIn(x, z); };
+  const ring = (cx, cz, rx, rz, w = 9, a0 = 0, a1 = 6.2832) => roadN(smooth(arcE(cx, cz, rx, rz, a0, a1, 0.1).filter(p => ok(p[0], p[1], 1.8)), 1), w);
+  const tag = (n, x, z) => label(n, x, height(x, z) + 55, z, 0.7);
+  // 1 Hillcrest golf: fairways (long light-green strips), greens, club house, villa ring
+  { const [cx, cz] = [460, 980]; ring(cx, cz, 300, 250, 8);
+    for (let k = 0; k < 12; k++) { const a = k * 0.5236 + 0.2, r = 150, x = cx + Math.cos(a) * r, z = cz + Math.sin(a) * r * 0.85; if (ok(x, z, 3)) add('fair', box(x, z, 30, 170, 0.5, height(x, z) + 0.15, Math.PI / 2 - a)); }
+    add('club', box(cx - 20, cz + 160, 46, 30, 12)); for (let a = 0; a < 6.28; a += 0.12) for (const f of [1.08, 1.2]) { const x = cx + Math.cos(a) * 300 * f, z = cz + Math.sin(a) * 250 * f; if (ok(x, z, 3) && rnd() > 0.2) add('vil', box(x, z, 18, 14, 7, null, a)); }
+    tag('Hillcrest 高爾夫', cx, cz); }
+  // 2 East Gate: grid blocks + university campus (courtyard buildings + central lawn) + stadium
+  { const [cx, cz] = [500, -260]; for (let u = -300; u <= 300; u += 120) roadN([[cx + u, cz - 280], [cx + u, cz + 280]], 9); for (let v = -240; v <= 240; v += 120) roadN([[cx - 320, cz + v], [cx + 320, cz + v]], 9);
+    for (let u = -300; u < 300; u += 120) for (let v = -240; v < 240; v += 120) for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) { const x = cx + u + 22 + i * 30, z = cz + v + 22 + j * 30; if (!ok(x, z, 2.2)) continue; if (u >= 0 && v < 0) { if (i === 1 && j === 1) add('lawn', box(x, z, 80, 80, 0.5, height(x, z) + 0.2)); else if (i !== 1 || j !== 1) add('uni', box(x, z, 24, 24, 12 + rnd() * 10)); } else if (rnd() > 0.15) add(rnd() < 0.3 ? 'mix' : 'res', box(x, z, 22, 22, 9 + rnd() * 12)); }
+    tag('東城新區・Vice University', cx, cz); }
+  // 3 Eastport: container yard, warehouses, tank farm, cranes
+  { const [cx, cz] = [1860, -760]; roadN([[cx - 380, cz], [cx + 60, cz]], 14); roadN([[cx - 240, cz - 300], [cx - 240, cz + 300]], 12);
+    for (let u = -170; u < 70; u += 22) for (let v = -250; v < 250; v += 14) { const x = cx + u, z = cz + v; if (!ok(x, z, 2.4) || Math.abs(v) < 14) continue; add('cont' + ((Math.round(u / 22) + Math.round(v / 14) & 3)), box(x, z, 18, 11, 5, null)); }
+    for (let v = -280; v < 280; v += 60) { const x = cx - 330, z = cz + v; if (ok(x, z, 2.4)) add('wh', box(x, z, 90, 44, 13)); }
+    for (let k = 0; k < 6; k++) { const x = cx - 130 + (k % 3) * 55, z = cz + 330 + Math.floor(k / 3) * 55; if (ok(x, z, 2.4)) tanks.push([x, z]); }
+    for (const z of [-120, 60, 200]) { const x = cx + 85; if (ok(x, cz + z, 2.2)) add('crane', box(x, cz + z, 8, 70, 38, null)); } tag('東郊工業區', cx, cz); }
+  // 4 Vice Land theme park: ferris wheel, coaster loops, plaza, big car park
+  { const [cx, cz] = [2020, 1580]; ring(cx - 40, cz, 230, 190, 10); add('park', box(cx + 160, cz + 150, 260, 120, 0.4, height(cx + 160, cz + 150) + 0.15));
+    for (let k = 0; k < 26; k++) { const a = k * 0.55, r = 60 + (k % 5) * 28, x = cx - 40 + Math.cos(a) * r, z = cz + Math.sin(a) * r * 0.8; if (ok(x, z, 2.4)) add(['ride', 'tent', 'plaza'][k % 3], box(x, z, 20, 20, 8 + (k % 4) * 6, null, a)); }
+    wheels.push([cx - 40, cz - 20]); tag('海岸樂園 Vice Land', cx, cz); }
+  // 5 Windridge: turbines along the north ridge
+  { const [cx, cz] = [140, -1420]; for (let k = 0; k < 11; k++) { const x = cx - 420 + k * 85 + Math.sin(k) * 25, z = cz + Math.sin(k * 0.9) * 90; if (ok(x, z, 8, 90)) turbines.push([x, z]); }
+    roadN(smooth(turbines.map(t => [t[0] + 14, t[1] + 20]), 1), 7, 0x8a6a45); tag('風車嶺 Windridge', cx, cz); }
+  // 6 Vice Speedway: closed circuit + grandstand + paddock
+  { const [cx, cz] = [-180, 2010]; const c = [[-200, -100], [110, -110], [220, -30], [170, 70], [40, 30], [-60, 100], [-220, 90], [-260, 0]]; const sm = smooth([...c, c[0], c[1]].map(p => [cx + p[0], cz + p[1]]), 3);
+    ribbon(path(sm, 12).map(p => [p[0], p[1]]), 20, 0x2c2e33, { lift: 0.7, parent: gA }); add('stand', box(cx, cz - 140, 160, 22, 14)); add('pit', box(cx - 20, cz - 125, 150, 16, 6));
+    add('park', box(cx + 40, cz + 170, 240, 70, 0.4, height(cx + 40, cz + 170) + 0.15)); tag('Vice Speedway', cx, cz); }
+  // 7 Solar fields: tilted panel rows
+  { const [cx, cz] = [1180, 220]; for (let u = -220; u <= 220; u += 22) for (let v = -160; v <= 160; v += 14) { const x = cx + u, z = cz + v; if (ok(x, z, 3.5) && ((u / 240) ** 2 + (v / 180) ** 2 < 1) && Math.hypot(x - 1380, z + 380) > 70) add('solar', box(x, z, 16, 8, 1.6, height(x, z) + 0.4)); } add('sub', box(cx + 250, cz, 24, 24, 8)); tag('太陽能田 Solar', cx, cz); }
+  // 8 Cargo park: big sheds on a rail/road spine
+  { const [cx, cz] = [220, 1700]; roadN([[cx - 250, cz], [cx + 250, cz]], 14); for (let u = -240; u < 240; u += 80) for (const s of [-1, 1]) { const x = cx + u, z = cz + s * 52; if (ok(x, z, 2.4)) add('wh', box(x, z, 66, 56, 12)); } ribbon(path([[cx - 260, cz + 130], [cx + 260, cz + 130]], 20), 5, 0x555555, { lift: 0.6, parent: gA }); tag('機場物流區', cx, cz); }
+  // 9 Northfield: suburban cul-de-sacs
+  { const [cx, cz] = [500, -860]; for (let k = 0; k < 4; k++) { const ox = cx - 150 + k * 100; roadN([[ox, cz - 200], [ox, cz + 200]], 8); for (let v = -190; v <= 190; v += 28) for (const s of [-1, 1]) { const x = ox + s * 17, z = cz + v; if (ok(x, z, 2.4) && rnd() > 0.1) add('res', box(x, z, 15, 17, 6 + rnd() * 3)); } } roadN([[cx - 160, cz - 200], [cx + 160, cz - 200]], 10); tag('Northfield 新市鎮', cx, cz); }
+  // 10 Orchards: tree rows
+  { const [cx, cz] = [1060, -1180]; for (let u = -150; u <= 150; u += 18) for (let v = -110; v <= 110; v += 16) { const x = cx + u, z = cz + v; if (ok(x, z, 3) && ((u / 160) ** 2 + (v / 120) ** 2 < 1)) add('tree', box(x, z, 6, 6, 7, null)); } tag('果園', cx, cz); }
+  const C = { fair: 0x7ccf5a, lawn: 0x58a84a, club: 0xf4f1ea, vil: 0xf0e6d2, uni: 0xc87a5a, mix: 0xd49a5c, res: 0xe9cfa6, wh: 0x9aa0a6, crane: 0xd84a2a, park: 0x6a6e75, ride: 0xe84a8a, tent: 0xf2c94c, plaza: 0xdad3c0, stand: 0xbfc3c8, pit: 0x888d94, solar: 0x24395e, sub: 0xb8b8b0, tree: 0x4c8a3a, cont0: 0xd84a3a, cont1: 0x3a6ad8, cont2: 0xe8b83a, cont3: 0x5aa05a };
+  for (const k in g) instBoxes(g[k], C[k] || 0xcccccc); }
+
+for (const [x, z] of tanks) { const m = new THREE.Mesh(new THREE.CylinderGeometry(20, 20, 16, 18), mat(0xe8e8e2)); m.position.set(x, height(x, z) + 6, z); gA.add(m); }
+for (const [x, z] of wheels) { const y = height(x, z); const m = new THREE.Mesh(new THREE.TorusGeometry(42, 2.2, 8, 36), mat(0xf2f2f2)); m.position.set(x, y + 46, z); gA.add(m); const hub = new THREE.Mesh(new THREE.CylinderGeometry(3, 3, 6, 8), mat(0xcccccc)); hub.rotation.x = Math.PI / 2; hub.position.set(x, y + 46, z); gA.add(hub); const leg = new THREE.Mesh(new THREE.BoxGeometry(4, 48, 4), mat(0xd84a2a)); leg.position.set(x, y + 22, z); gA.add(leg);
+  const car = []; for (let a = 0; a < 6.28; a += 0.5) car.push(box(x + Math.cos(a) * 42, z, 6, 6, 6, y + 43 + Math.sin(a) * 42)); instBoxes(car, 0xf2c94c); }
+for (const [x, z] of turbines) { const y = height(x, z); const t = new THREE.Mesh(new THREE.CylinderGeometry(1.6, 2.6, 62, 8), mat(0xf4f4f0)); t.position.set(x, y + 31, z); gA.add(t); for (let k = 0; k < 3; k++) { const b = new THREE.Mesh(new THREE.BoxGeometry(1.4, 34, 0.6), mat(0xf4f4f0)); const a = k * 2.094 + 0.4; b.position.set(x + 2, y + 62 + Math.cos(a) * 17, z + Math.sin(a) * 17); b.rotation.x = a; gA.add(b); } }
+
+
 // ---- RURAL ROADS: every town to its two nearest neighbours / places, curved, split where they would touch water ----
-{ const NODES = [...TOWNS.map(t => [t[1], t[2]]), [800,1050], [1900,560], [CAPE.x - 100, CAPE.z + 40], [1000,-330], [900,-40], [1950,300], [880,1830], [1480,2200], [340,1990], [1740,-1560], [990,440], [600,1040], [-285,1060], [-245,-600]];
+{ const NODES = [...TOWNS.map(t => [t[1], t[2]]), ...FILL.map(t => [t[1], t[2]]), [800,1050], [1900,560], [CAPE.x - 100, CAPE.z + 40], [1000,-330], [900,-40], [1950,300], [880,1830], [1480,2200], [340,1990], [1740,-1560], [990,440], [600,1040], [-285,1060], [-245,-600]];
   const edges = new Set(); NODES.forEach((a, i) => { NODES.map((b, j) => [Math.hypot(a[0] - b[0], a[1] - b[1]), j]).filter(q => q[1] !== i).sort((p, q) => p[0] - q[0]).slice(0, 2).forEach(q => edges.add(i < q[1] ? i + ',' + q[1] : q[1] + ',' + i)); });
   for (const e of edges) { const [i, j] = e.split(',').map(Number), a = NODES[i], b = NODES[j], L = Math.hypot(b[0] - a[0], b[1] - a[1]); if (L > 1500) continue; const nx = -(b[1] - a[1]) / L, nz = (b[0] - a[0]) / L, amp = L * 0.07 * (((i * 7 + j * 3) % 5) - 2) / 2;
     let run = []; const flush = () => { if (run.length > 3) ribbon(run, 7, 0x9a8f78, { lift: 0.45, parent: gA }); run = []; };
@@ -435,4 +488,4 @@ document.getElementById('new').onchange = e => groups.neu.visible = e.target.che
 document.getElementById('night').onchange = e => { const d = e.target.checked; scene.background.set(d ? 0xf3a86a : 0x9fd3ea); scene.fog.color.copy(scene.background); sun.color.set(d ? 0xff8f4a : 0xfff1d0); sun.intensity = d ? 1.2 : 1.8; sun.position.set(d ? 1500 : -800, d ? 220 : 1200, d ? -300 : 600); hemi.intensity = d ? 0.6 : 0.9; };
 addEventListener('resize', () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); });
 renderer.setAnimationLoop(() => renderer.render(scene, camera));
-window.__preview = { go, ready: true };
+window.__preview = { go, ready: true, cam: (a, b, c, d, e, f) => controls.lookFrom(new THREE.Vector3(a, b, c), new THREE.Vector3(d, e, f)) };
