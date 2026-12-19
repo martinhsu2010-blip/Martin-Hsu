@@ -232,3 +232,4 @@
 2026-12-19: S2e-3 river 2 + bay water (#468) reviewed, CI job added, merged and released vh-2026-12-19-01 (D-339).
 2026-12-19: S2e-3 phone-tested; fill plan in the preview (#470); L2a spec (#471) and L2a-1 Codex prompt (#472); Codex stopped on missing TASKS entry and old-island endpoints, amendment 1 written (D-340).
 2026-12-19: L2a-1 roads (#474) reviewed, CI job roads added, merged and released vh-2026-12-19-02 (D-341).
+2026-12-19: vh-2026-12-19-02 phone-tested (roads, FPS fine); Martin wants wider, realistic roads; L2a-2 part A prompt written (D-342).
