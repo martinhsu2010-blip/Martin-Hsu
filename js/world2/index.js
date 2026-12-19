@@ -1,3 +1,5 @@
+import { ROADS2, JUNCTIONS } from './roads.js';
+import { installRoads } from './roadmesh.js';
 import { clipmap } from './clipmap.js';
 import { LAND, bakeTerrain } from './terrain.js';
 import { GRID } from './grid.js';
@@ -93,21 +95,24 @@ function landMask(grid, river2EndX) {
 
 export function installWorld2({ THREE, CANNON, scene, physicsWorld, material, profile, player, state,
     camera, sunVector, sunLight, DETAIL_LAYER, showBanner }) {
+    const installStart = performance.now();
     // On a first visit the dynamic imports can precede service worker activation.
     // Replay those same-origin reads once under the worker for its runtime cache.
     const sw = navigator.serviceWorker;
     if (sw && !sw.controller) {
         sw.addEventListener('controllerchange', () => {
-            for (const file of ['swim.js', 'splash.js', 'index.js', 'terrain.js', 'base.js', 'cresta-data.js', 'chunks.js', 'clipmap.js', 'water.js', 'grid.js']) {
+            for (const file of ['swim.js', 'splash.js', 'index.js', 'terrain.js', 'roads.js', 'roadmesh.js', 'base.js', 'cresta-data.js', 'chunks.js', 'clipmap.js', 'water.js', 'grid.js']) {
                 fetch(new URL(file, import.meta.url)).catch(() => {});
             }
         }, { once: true });
     }
     const start = performance.now();
-    const terrain = bakeTerrain();
+    const terrain = bakeTerrain({roads: ROADS2, junctions: JUNCTIONS});
     const { heightAt } = terrain;
     const bakeMs = performance.now() - start;
     const chunks = stream(CANNON, physicsWorld, heightAt, profile, 'Trimesh', material);
+    const roads = installRoads(THREE, scene, ROADS2, terrain.profiles, JUNCTIONS);
+    terrain.roadAt = roads.roadAt;
     const visual = clipmap(THREE, scene, terrain);
     const water = installWater(THREE, scene, terrain, { sunVector, sunLight, detailLayer: DETAIL_LAYER });
     const drawLand = landMask(terrain.grid, water.river2EndX);
@@ -116,6 +121,7 @@ export function installWorld2({ THREE, CANNON, scene, physicsWorld, material, pr
     const before = scene.onBeforeRender;
     scene.onBeforeRender = function(renderer, scene, view, target) {
         before.call(this, renderer, scene, view, target);
+        roads.update(view.position.x, view.position.z);
         if (!camera || view !== camera) return;
         const driving = state.mode === 'CAR';
         const focus = driving ? state.currentVehicle.chassisBody.position : player.position;
@@ -168,12 +174,14 @@ export function installWorld2({ THREE, CANNON, scene, physicsWorld, material, pr
         water.prime(x,z);
         swim.prime();
     }
+    let installMs;
     const ready = Promise.resolve().then(() => {
         prime(spawn.x, spawn.z);
+        installMs = performance.now() - installStart;
     });
     const extent = Math.max(...LAND.map(([x, z]) => Math.max(Math.abs(x - spawn.x), Math.abs(z - spawn.z))));
     return { ready, PLACES, heightAt, waterAt: water.waterAt, meshHeightAt: visual.meshHeightAt,
-        prime, update, districtAt, drawLand, extent, bakeMs,
+        prime, update, districtAt, drawLand, extent, bakeMs, get installMs() { return installMs; },
         swim, surfaceAt: visual.surfaceAt, normalAt: visual.normalAt, setTint: visual.setTint, rebuild: visual.stats,
         get chunks() { return chunks.active.size; },
         get tris() { return chunks.active.size * 512; },

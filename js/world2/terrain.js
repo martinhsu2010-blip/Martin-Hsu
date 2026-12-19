@@ -33,8 +33,129 @@ export function heightFn(x,z) {
   return Math.min(256,base+cm/100);
 }
 
+const OLD=[[-1450,-1000],[-1300,-1300],[-900,-1450],[-400,-1380],[100,-1450],[260,-1250],[330,-1000],[300,-600],[380,-300],[420,200],[395,620],[400,900],[560,1150],[520,1400],[300,1500],[0,1450],[-300,1500],[-700,1420],[-1100,1300],[-1400,1000],[-1500,500],[-1550,0],[-1520,-500]];
+function protectedLand(x,z) {
+  if(x>560 || z< -1450 || z>1500) return false;
+  let inside=false;
+  for(let i=0;i<OLD.length;i++) {
+    const [a,b]=OLD[i],[c,d]=OLD[(i+1)%OLD.length];
+    if((b>z)!==(d>z)&&x<a+(z-b)*(c-a)/(d-b)) inside=!inside;
+  }
+  return inside;
+}
+const beds={freeway:[20,40,.049],coast:[12,25,.079],lane:[10,15,.119],mountain:[12,15,.087]};
+function profile(road,heightAt,hubs) {
+  const {pts,cls,turn}=road,[,window,limit]=beds[cls],last=pts.length-1;
+  const S=[0],Y=pts.map(([x,z])=>heightAt(x,z));
+  for(let i=1;i<=last;i++) S.push(S[i-1]+Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]));
+  const bend=pts.map(([x,z],i)=>!i||i===last?0:1-
+    ((x-pts[i-1][0])*(pts[i+1][0]-x)+(z-pts[i-1][1])*(pts[i+1][1]-z))/((S[i]-S[i-1])*(S[i+1]-S[i])));
+  const caps=S.map((s,i)=>i===0?0:(s-S[i-1])*Math.min(i===last||i===1&&cls==='lane'?.045:limit,
+    limit/(1+turn*Math.max(bend[i-1],bend[i]))));
+  const ys=Y.map((y,i)=>{
+    if(!i||i===last) return y;
+    let total=0,count=0;
+    for(let j=Math.max(0,i-6);j<=Math.min(last,i+6);j++)
+      if(Math.abs(S[j]-S[i])<=window) {total+=Y[j];count++;}
+    return total/count;
+  });
+  const anchored=[0];
+  for(let i=1;i<last;i++) {
+    const [x,z]=pts[i];
+    const hub=hubs.get(S[i]<S[last]/2?road.from:road.to);
+    if(!hub||Math.hypot(x-hub.x,z-hub.z)>hub.radius+4) continue;
+    ys[i]=hub.y;
+    anchored.push(i);
+  }
+  anchored.push(last);
+  // A smooth onset where a constant platform joins the centreline.
+  for(const k of anchored) {
+    if(k>0&&k<last) {
+      caps[k]=Math.min(caps[k],.04*(S[k]-S[k-1]));
+      caps[k+1]=Math.min(caps[k+1],.04*(S[k+1]-S[k]));
+      if (cls==="lane") {
+        if(k>1) caps[k-1]=Math.min(caps[k-1],.088*(S[k-1]-S[k-2]));
+        if(k+2<=last) caps[k+2]=Math.min(caps[k+2],.088*(S[k+2]-S[k+1]));
+      }
+    }
+  }
+  for(let j=1;j<anchored.length;j++) {
+    const a=anchored[j-1],b=anchored[j];
+    if(b-a>1) {
+      const left=a+1,right=b-1;
+      if(a>0) ys[left]=ys[a]+(ys[left]-ys[a])*.4;
+      if(b<last) ys[right]=ys[b]+(ys[right]-ys[b])*.4;
+    }
+    for(let i=a+1;i<b;i++) ys[i]=Math.max(ys[i-1]-caps[i],Math.min(ys[i-1]+caps[i],ys[i]));
+    for(let i=b-1;i>a;i--) ys[i]=Math.max(ys[i+1]-caps[i+1],Math.min(ys[i+1]+caps[i+1],ys[i]));
+  }
+  // Limit the change of grade at lane bends, preserving all anchors.
+  if(cls==='lane') for(let pass=0;pass<5;pass++) for(let j=1;j<anchored.length;j++) {
+    for(let i=anchored[j-1]+1;i<anchored[j];i++) {
+      const a=ys[i-1],b=ys[i+1],t=(S[i]-S[i-1])/(S[i+1]-S[i-1]);
+      const mid=a+(b-a)*t;
+      const lo=Math.max(a-caps[i],b-caps[i+1]),hi=Math.min(a+caps[i],b+caps[i+1]);
+      if(lo<=hi) ys[i]=Math.max(lo,Math.min(hi,mid+.3*(ys[i]-mid)));
+    }
+  }
+  return ys;
+}
+// Rasterise to a sparse list; defer writes until all profiles have read the
+// same unmodified terrain. Stronger influence wins, then nearer centreline.
+function carve(grid,heightAt,roads,junctions,profiles) {
+  const {x0,z0,nx}=GRID;
+  const hubs=new Map(),byId=new Map(roads.map(r=>[r.id,r]));
+  for(const j of junctions) {
+    if(j.kind==='merge') continue; // OLD stubs have no platform.
+    const links=j.roads.map(id=>byId.get(id));
+    if(j.id==='I15'||j.id==='I16') {
+      if(!links.every(r=>r.needsDeck)) throw Error(j.id+' has a surface approach');
+      continue;
+    }
+    const radius=2*Math.max(...links.map(r=>r.half))+8;
+    hubs.set(j.id,{x:j.x,z:j.z,y:heightAt(j.x,j.z),radius,blend:Math.max(...links.map(r=>beds[r.cls][0]))});
+  }
+  // Typed arrays avoid per-node objects, hash lookups and GC during baking.
+  const weights=new Float32Array(grid.length),values=new Float32Array(grid.length);
+  const assign=(X,Z,k,score,w,y)=>{
+    if(score<=weights[k]||grid[k]<.5) return;
+    if(!weights[k] && protectedLand(X,Z)) {weights[k]=Infinity;return;}
+    weights[k]=score;
+    values[k]=grid[k]+(y-grid[k])*w;
+  };
+  for(const r of roads) {
+    if(r.needsDeck) continue;
+    const {pts,half}=r,[blend]=beds[r.cls],R=half+blend;
+    const ys=profile(r,heightAt,hubs);
+    profiles.set(r.id,ys);
+    for(let i=1;i<pts.length;i++) {
+      const [x,z]=pts[i-1],[u,v]=pts[i],a=u-x,b=v-z,denom=a*a+b*b;
+      for(let Z=Math.ceil((Math.min(z,v)-R)/4)*4;Z<=Math.max(z,v)+R;Z+=4)
+        for(let X=Math.ceil((Math.min(x,u)-R)/4)*4;X<=Math.max(x,u)+R;X+=4) {
+          const t=Math.min(1,Math.max(0,((X-x)*a+(Z-z)*b)/denom));
+          const d2=(X-x-t*a)**2+(Z-z-t*b)**2;
+          if(d2>=R*R) continue;
+          const k=((Z-z0)*nx+X-x0)/4;
+          if(grid[k]<.5) continue;
+          const d=Math.sqrt(d2),f=Math.max(0,(d-half)/blend),w=1-f*f*(3-2*f);
+          const score=Math.fround(d<=half?2-d/16:w);
+          assign(X,Z,k,score,w,ys[i-1]+t*(ys[i]-ys[i-1]));
+        }
+    }
+  }
+  for(const {x,z,y,radius,blend} of hubs.values()) {
+    const R=radius+blend;
+    for(let Z=Math.ceil((z-R)/4)*4;Z<=z+R;Z+=4) for(let X=Math.ceil((x-R)/4)*4;X<=x+R;X+=4) {
+      const k=((Z-z0)*nx+X-x0)/4,d=Math.sqrt((X-x)**2+(Z-z)**2);
+      if(d>=R) continue;
+      const t=Math.max(0,(d-radius)/blend),w=1-t*t*(3-2*t);
+      assign(X,Z,k,d<=radius?3:w,w,y);
+    }
+  }
+  for(let k=0;k<weights.length;k++) if(weights[k]>0&&weights[k]!==Infinity) grid[k]=values[k];
+}
+
 export function bakeTerrain({roads=[],junctions=[]}={}) {
-  if(roads.length || junctions.length) throw new Error('S1 accepts empty road data only');
   const {x0:gx,z0:gz,step,nx:w,nz:h}=GRID, grid=new Float32Array(w*h);
   for(let j=0;j<h;j++) for(let i=0;i<w;i++)
     grid[j*w+i]=heightFn(gx+i*step,gz+j*step);
@@ -53,5 +174,64 @@ export function bakeTerrain({roads=[],junctions=[]}={}) {
       body.aabbNeedsUpdate=true;
     }
   }
-  return {grid,heightAt,support,GRID};
+  const profiles=new Map();
+  if(roads.length) carve(grid,heightAt,roads,junctions,profiles);
+  for(const road of roads) {
+    const j=junctions.find(n=>n.kind==='merge'&&n.id===road.from);
+    if(!j || road.needsDeck) continue;
+    const {x,z}=j,[X,Z]=road.pts[1],l=Math.hypot(X-x,Z-z);
+    const ys=profiles.get(road.id);
+    solveStub(x,z,(X-x)/l,(Z-z)/l,ys[0],(ys[1]-ys[0])/l);
+  }
+  return {grid,heightAt,support,GRID,profiles};
+  // Feasibility pass for the first bilinear cell only. Adjacent nodes have
+  // zero weight here. These four stubs have at most two free corners.
+  function solveStub(x,z,dx,dz,y,grade) {
+    const i=Math.floor((x-gx)/step),j=Math.floor((z-gz)/step);
+    const a=gx+i*step,b=gz+j*step;
+    const end=Math.min(((dx>0?a+step:a)-x)/dx,((dz>0?b+step:b)-z)/dz);
+    const nodes=[];
+    for(let v=0;v<=1;v++) for(let u=0;u<=1;u++) {
+      const X=a+u*step,Z=b+v*step,k=(j+v)*w+i+u;
+      if(protectedLand(X,Z) || grid[k]<.5 || Math.hypot(X-x,Z-z)>24) continue;
+      nodes.push({X,Z,k,before:grid[k]});
+    }
+    if(!nodes.length) return;
+    if(nodes.length!==2) throw Error('Unexpected stub cell at '+[x,z]);
+    const rows=[];
+    for(let n=0;n<=256;n++) {
+      const s=end*n/256,X=x+dx*s,Z=z+dz*s;
+      const [p,q]=nodes.map(t=>(1-Math.abs(X-t.X)/step)*(1-Math.abs(Z-t.Z)/step));
+      rows.push([p,q,y+grade*s-heightAt(X,Z)]);
+    }
+    // Directly intersect the two linear inequalities for each sample with
+    // the admissible cut/fill square. Bisect the maximum absolute residual.
+    function feasible(e) {
+      let poly=[[-6,-6],[6,-6],[6,6],[-6,6]];
+      for(const [p,q,target] of rows) for(const sign of [-1,1]) {
+        const out=[];
+        let prev=poly.at(-1),d=sign*(p*prev[0]+q*prev[1]-target)-e;
+        for(const cur of poly) {
+          const f=sign*(p*cur[0]+q*cur[1]-target)-e;
+          if((d>0)!==(f>0)) {
+            const t=d/(d-f);
+            out.push([prev[0]+t*(cur[0]-prev[0]),prev[1]+t*(cur[1]-prev[1])]);
+          }
+          if(f<=0) out.push(cur);
+          prev=cur; d=f;
+        }
+        if(!out.length) return null;
+        poly=out;
+      }
+      return poly[0];
+    }
+    let lo=0,hi=Math.max(...rows.map(r=>Math.abs(r[2]))),solution=[0,0];
+    if(hi<=.05) return;
+    for(let n=0;n<40 && hi>0;n++) {
+      const mid=(lo+hi)/2,point=feasible(mid);
+      if(point) { hi=mid; solution=point; }
+      else lo=mid;
+    }
+    nodes.forEach((t,n)=>{ grid[t.k]=t.before+solution[n]; });
+  }
 }
