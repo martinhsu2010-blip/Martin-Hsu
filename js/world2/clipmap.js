@@ -81,7 +81,7 @@ export function meshHeightAt(gridOrX, xOrZ, maybeZ) {
         : (1 - u) * h01 + (1 - v) * h10 + (u + v - 1) * h11;
 }
 
-export function clipmap(T, scene, {grid, heightAt}) {
+export function clipmap(T, scene, {grid, heightAt, roadAt}) {
     activeGrid = grid;
     const map = detail(T);
     const rings = [0,1,2,3].map(level => ring(T, level, map));
@@ -95,6 +95,7 @@ export function clipmap(T, scene, {grid, heightAt}) {
     }
 
     function surfaceAt(x,z) {
+        if (roadAt && roadAt(x,z)) return "road";
         const h = heightAt(x,z);
         if (h < 0) return 'water';
         if (normalAt(x,z).y < .9025) return 'rock';
