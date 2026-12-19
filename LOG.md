@@ -230,3 +230,4 @@
 2026-12-18: S2e-2 relief + smaller island (#465) reviewed with cliff fix, merged and released vh-2026-12-18-04 (D-337).
 2026-12-18: S2e-2 released and phone-tested (terrain and FPS fine; Martin asked why bays/river mouth show water: they are sea). S2e-3 river 2 water prompt written (D-338).
 2026-12-19: S2e-3 river 2 + bay water (#468) reviewed, CI job added, merged and released vh-2026-12-19-01 (D-339).
+2026-12-19: S2e-3 phone-tested; fill plan in the preview (#470); L2a spec (#471) and L2a-1 Codex prompt (#472); Codex stopped on missing TASKS entry and old-island endpoints, amendment 1 written (D-340).

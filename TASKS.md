@@ -952,3 +952,4 @@ T-032 L1 S2e-2: layout v0.3 merged (D-333); prompt updated; start awaits Martin'
 T-032 L1 S2e-2 relief + smaller island: implementer Codex (D-336), prompt written; awaiting Codex PR.
 T-032 L1 S2e-2 DONE: merged (#465, D-337), released vh-2026-12-18-04. Next: Martin phone test, S2e-3 water (Gemini), S2d, L2.
 T-032 L1 S2e-3 DONE: merged (#468, D-339), released vh-2026-12-19-01. Next: Martin phone test (`?world=2&fps=1`), S2d, L2, fill remaining land.
+T-032 L2a-1 road network data, beds, surface: implementer Codex (D-340), prompt `specs/T-032-L2a1-codex-prompt.md` (#472), branch `codex/T-032-L2a1-roads`; slices L2a-2 decks/junctions, L2a-3 minimap/graphs after it. Awaiting Codex PR.
