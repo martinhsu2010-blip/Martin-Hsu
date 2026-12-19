@@ -10,7 +10,7 @@ import {createWaterData} from '../../js/world2/water.js';
 const old=JSON.parse(readFileSync('tools/world_preview/world.js','utf8').match(/const LAND = (\[.*?\]);/)[1]);
 const stubs=[['East',391.1,-172.3,8],['F6',318.0,-840.4,6],
   ['F8',-319.5,1495.8,16],['SE',478.4,1022,11]];
-const limits={freeway:[13,.05,20,6],coast:[8,.08,12,4],lane:[3.5,.12,10,3],mountain:[6,.09,12,4]};
+const limits={freeway:[17,.05,24,8],coast:[10,.08,14,5.5],lane:[5,.12,12,4],mountain:[7,.09,14,5.5]};
 const required=[...stubs.map(s=>s.slice(1,3)),[900,-40],[1950,300],[1740,-1560],[1480,2200],
   [340,1990],[800,1050],[830,1400],[860,1650],[880,1830]];
 const dist=([x,z],[u,v])=>Math.hypot(x-u,z-v);
@@ -23,7 +23,8 @@ for(const [name,x,z,i] of stubs) {
   console.log(name,'stub',point(0),h(x,z),'out',point(12),h(...point(12)),'grade %',100*rise/12);
 }
 const path='js/world2/roads.js';
-const {ROADS2:roads=[],JUNCTIONS:junctions=[]}=existsSync(path)?await import('../../js/world2/roads.js'):{};
+const {ROADS2:roads=[],JUNCTIONS:junctions=[],CROSS:cross=null}=existsSync(path)?await import('../../js/world2/roads.js'):{};
+const {planRoadFeatures}=existsSync('js/world2/roadmesh.js')?await import('../../js/world2/roadmesh.js'):{};
 function gate(id,fn) {
   try { fn(); console.log(id,'PASS'); }
   catch(e) { console.error(id,'FAIL',e.message); process.exitCode=1; }
@@ -67,12 +68,34 @@ gate('A1',()=>{
       assert(Math.abs(d-8)<=.5,r.id+' spacing '+i);
     }
   }
+  assert(cross && typeof cross==='object','missing CROSS export');
+  const laneCounts={freeway:3,coast:2,mountain:1,lane:1};
+  const validKinds=new Set(['lane','shoulder','median','verge']);
+  for(const cls of ['freeway','coast','mountain','lane']) {
+    const bands=cross[cls];
+    assert(Array.isArray(bands)&&bands.length,cls+' CROSS missing');
+    let sum=0,pos=-limits[cls][0],left=0,right=0;
+    for(const b of bands) {
+      assert(b && b.w>0 && validKinds.has(b.kind),cls+' bad band '+JSON.stringify(b));
+      sum+=b.w;
+      if(b.kind==='lane') {
+        assert(b.w>=3.5&&b.w<=3.75,cls+' lane width '+b.w);
+        const c=pos+b.w/2;
+        assert(c<0?b.dir===-1:b.dir===1,cls+' lane dir at '+c);
+        if(c<0) left++; else right++;
+      }
+      pos+=b.w;
+    }
+    assert(Math.abs(sum-2*limits[cls][0])<1e-9,cls+' CROSS sum '+sum);
+    assert.equal(left,laneCounts[cls],cls+' left lanes');
+    assert.equal(right,laneCounts[cls],cls+' right lanes');
+  }
   console.log('A1 counts',roads.length,junctions.length,'spacing',min,max);
   assert(readFileSync(path).equals(execFileSync(process.execPath,['tools/world2/road_route.mjs'],{stdio:['ignore','pipe','pipe']})),'generator drift');
 });
 let baked;
 gate('A2',()=>{
-  baked=bakeTerrain({roads:roads.length?roads:[{id:'stub',cls:'freeway',half:13,pts:[[800,1050],[800,1058]]}],junctions});
+  baked=bakeTerrain({roads:roads.length?roads:[{id:'stub',cls:'freeway',half:17,pts:[[800,1050],[800,1058]]}],junctions});
 
   assert(roads.length,'no profiles');
   const maxima={};
@@ -130,7 +153,7 @@ gate('A2 platforms',()=>{
   assert(!failed.length,JSON.stringify(failed));
 });
 gate('A3',()=>{
-  const ratios={},links=new Map();
+  const ratios={},links=new Map(),deckSummary={};
   const totals={freeway:0,coast:0,lane:0,mountain:0};
   for(const r of roads) {
     const l=r.pts.slice(1).reduce((n,p,i)=>n+dist(p,r.pts[i]),0);
@@ -139,7 +162,12 @@ gate('A3',()=>{
     link.end=r.pts.at(-1);link.length+=l;
     links.set(r.link,link);
     ratios[r.cls]=Math.max(ratios[r.cls]||0,l/dist(r.pts[0],r.pts.at(-1)));
-    if(r.needsDeck) console.log('needsDeck',r.id,l,r.reason);
+    if(r.needsDeck) {
+      console.log('needsDeck',r.id,l,r.reason);
+      const dk=r.cls+'/'+r.reason;
+      const entry=deckSummary[dk]??={count:0,length:0};
+      entry.count++; entry.length+=l;
+    }
     assert(l<=(r.cls==='mountain'?1.6:r.cls==='lane'?1.5:1.35)*dist(r.pts[0],r.pts.at(-1)),r.id+' detour');
   }
   for(const [id,{cls,start,end,length}] of links) {
@@ -147,18 +175,19 @@ gate('A3',()=>{
     assert(ratio<=(cls==='mountain'?1.6:cls==='lane'?1.5:1.35),id+' link detour');
     ratios[cls]=Math.max(ratios[cls],ratio);
   }
+  console.log('needsDeckSummary',JSON.stringify(deckSummary));
   console.log('lengths',JSON.stringify(totals),'ratios',JSON.stringify(ratios));
   assert(totals.freeway>=11700&&totals.freeway<=15800&&totals.coast&&totals.lane&&totals.mountain,'network length');
 });
 const surfaced=roads.filter(r=>!r.needsDeck);
 gate('A4',()=>{
   assert(surfaced.length && baked,'no road beds to compare');
-  const {nx,nz,x0,z0,step}=GRID,mask=new Uint8Array(nx*nz);
+  const {nx,nz,x0,z0,step}=GRID,mask=new Float32Array(nx*nz);
   const scores=new Float32Array(mask.length),owner=[],depths={};
   function claim(k,d,radius,blend,cls,platform=false) {
     const t=Math.max(0,(d-radius)/blend);
     if(t>=1)return;
-    const score=Math.fround(t===0?(platform?3:2-d/16):1-t*t*(3-2*t));
+    const score=Math.fround(t===0?(platform?3:2-d/32):1-t*t*(3-2*t));
     if(score>scores[k]) {
       scores[k]=score; owner[k]=cls; mask[k]=limits[cls][3];
     }
@@ -266,4 +295,77 @@ gate('A7',()=>{
   console.log({empty,installed,bakeRatio:installed/empty,before,after,heightRatio:after/before});
   assert(installed<=1.30*empty && after<=1.1*before);
 });
-gate('A8',()=>assert(readFileSync('tools/world_preview/world.js','utf8').includes('遊戲道路資料'),'missing preview layer'));
+gate('A8',()=>{
+  const previewSrc=readFileSync('tools/world_preview/world.js','utf8');
+  assert(previewSrc.includes('遊戲道路資料'),'missing preview layer');
+  assert(previewSrc.includes('CROSS'),'preview does not read CROSS');
+  assert(typeof planRoadFeatures==='function','missing planRoadFeatures');
+  assert(baked && baked.fills,'missing baked.fills');
+  const byId=new Map(roads.map(r=>[r.id,r]));
+  const platR=new Map();
+  for(const j of junctions) if(j.kind!=='merge')
+    platR.set(j.id,2*Math.max(...j.roads.map(id=>byId.get(id).half))+8);
+  const feat=planRoadFeatures(roads,baked.profiles,junctions,baked.fills,cross);
+  let expMedCount=0,expMedLen=0,expRailCount=0,expRailLen=0,expPosts=0;
+  const expRailCls={freeway:0,coast:0,mountain:0};
+  for(const r of surfaced) {
+    const ys=baked.profiles.get(r.id),pts=r.pts,last=pts.length-1;
+    const S=[0];
+    for(let i=1;i<=last;i++) S.push(S[i-1]+dist(pts[i-1],pts[i]));
+    const L=S[last],pF=platR.get(r.from)||0,pT=platR.get(r.to)||0;
+    const outside=i=>{const mid=(S[i-1]+S[i])/2; return mid>=pF && L-mid>=pT;};
+    if(r.cls==='freeway') {
+      let run=0;
+      for(let i=1;i<=last;i++) {
+        if(outside(i)) run+=S[i]-S[i-1];
+        else if(run>0) { expMedCount++; expMedLen+=run; run=0; }
+      }
+      if(run>0) { expMedCount++; expMedLen+=run; }
+    }
+    if(r.cls!=='lane') {
+      const fL=[],fR=[];
+      for(let i=0;i<=last;i++) {
+        const [x,z]=pts[i],[a,b]=pts[i?i-1:i],[u,v]=pts[i<last?i+1:i];
+        const inv=r.half/Math.hypot(u-a,v-b),rx=-(v-b)*inv,rz=(u-a)*inv;
+        fL.push(ys[i]-h(x-rx,z-rz));
+        fR.push(ys[i]-h(x+rx,z+rz));
+      }
+      for(const fills of [fL,fR]) {
+        let run=0;
+        for(let i=1;i<=last;i++) {
+          if(outside(i) && (fills[i-1]+fills[i])/2>1.5) run+=S[i]-S[i-1];
+          else if(run>0) { expRailCount++; expRailCls[r.cls]++; expRailLen+=run; expPosts+=Math.floor(run/4)+1; run=0; }
+        }
+        if(run>0) { expRailCount++; expRailCls[r.cls]++; expRailLen+=run; expPosts+=Math.floor(run/4)+1; }
+      }
+    }
+  }
+  const medLen=feat.median.reduce((s,m)=>s+m.length,0);
+  assert(expMedCount>0 && feat.median.length===expMedCount && Math.abs(medLen-expMedLen)<1e-3,
+    `median mismatch got ${feat.median.length}/${medLen.toFixed(2)} exp ${expMedCount}/${expMedLen.toFixed(2)}`);
+  assert(feat.median.every(m=>byId.get(m.roadId)?.cls==='freeway'),'median on non-freeway');
+  const railLen=feat.rails.reduce((s,m)=>s+m.length,0);
+  const railPosts=feat.rails.reduce((s,m)=>s+m.posts,0);
+  const railCls={freeway:0,coast:0,mountain:0};
+  for(const m of feat.rails) {
+    assert(m.cls!=='lane','rail on lane');
+    railCls[m.cls]=(railCls[m.cls]||0)+1;
+    const [fl,fr]=baked.fills.get(m.roadId),arr=m.side<0?fl:fr;
+    for(let i=m.startIdx;i<=m.endIdx;i++) assert((arr[i-1]+arr[i])/2>1.5,'rail where fill<=1.5 '+m.roadId+'#'+i);
+  }
+  assert(expRailCount>0 && feat.rails.length===expRailCount && Math.abs(railLen-expRailLen)<1e-3 && railPosts===expPosts,
+    `rail mismatch got ${feat.rails.length}/${railLen.toFixed(2)}/${railPosts} exp ${expRailCount}/${expRailLen.toFixed(2)}/${expPosts}`);
+  assert.deepEqual(railCls,expRailCls);
+  const expCross=junctions.filter(j=>j.kind==='cross'&&j.roads.every(id=>['coast','lane','mountain'].includes(byId.get(id)?.cls)));
+  assert.equal(feat.decals.length,expCross.length,'decal junction count');
+  const decalById=new Map(feat.decals.map(d=>[d.id,d]));
+  for(const j of expCross) {
+    const d=decalById.get(j.id);
+    assert(d && d.apronR>0,j.id+' missing decal apron');
+    const links=j.roads.map(id=>byId.get(id)).filter(r=>!r.needsDeck);
+    const hasLC=links.some(r=>r.cls==='lane'||r.cls==='coast');
+    if(hasLC) assert.equal(d.zebras.length,links.length,j.id+' zebra count');
+    if(links.length) assert(d.stopLines.length>=1,j.id+' missing stop line');
+  }
+  console.log('RA8',JSON.stringify({median:[feat.median.length,+medLen.toFixed(1)],rails:[feat.rails.length,+railLen.toFixed(1),railPosts,railCls],decals:feat.decals.length}));
+});

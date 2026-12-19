@@ -1,4 +1,4 @@
-import { ROADS2, JUNCTIONS } from './roads.js';
+import { ROADS2, JUNCTIONS, CROSS } from './roads.js';
 import { installRoads } from './roadmesh.js';
 import { clipmap } from './clipmap.js';
 import { LAND, bakeTerrain } from './terrain.js';
@@ -111,7 +111,7 @@ export function installWorld2({ THREE, CANNON, scene, physicsWorld, material, pr
     const { heightAt } = terrain;
     const bakeMs = performance.now() - start;
     const chunks = stream(CANNON, physicsWorld, heightAt, profile, 'Trimesh', material);
-    const roads = installRoads(THREE, scene, ROADS2, terrain.profiles, JUNCTIONS);
+    const roads = installRoads(THREE, scene, ROADS2, terrain.profiles, JUNCTIONS, terrain.fills, CROSS, terrain.heightAt);
     terrain.roadAt = roads.roadAt;
     const visual = clipmap(THREE, scene, terrain);
     const water = installWater(THREE, scene, terrain, { sunVector, sunLight, detailLayer: DETAIL_LAYER });

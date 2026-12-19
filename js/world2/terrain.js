@@ -43,7 +43,7 @@ function protectedLand(x,z) {
   }
   return inside;
 }
-const beds={freeway:[20,40,.049],coast:[12,25,.079],lane:[10,15,.119],mountain:[12,15,.087]};
+const beds={freeway:[24,40,.049],coast:[14,25,.079],lane:[12,15,.119],mountain:[14,15,.087]};
 function profile(road,heightAt,hubs) {
   const {pts,cls,turn}=road,[,window,limit]=beds[cls],last=pts.length-1;
   const S=[0],Y=pts.map(([x,z])=>heightAt(x,z));
@@ -59,15 +59,23 @@ function profile(road,heightAt,hubs) {
       if(Math.abs(S[j]-S[i])<=window) {total+=Y[j];count++;}
     return total/count;
   });
-  const anchored=[0];
-  for(let i=1;i<last;i++) {
+  const anchored=[];
+  for(let i=0;i<=last;i++) {
     const [x,z]=pts[i];
-    const hub=hubs.get(S[i]<S[last]/2?road.from:road.to);
-    if(!hub||Math.hypot(x-hub.x,z-hub.z)>hub.radius+4) continue;
-    ys[i]=hub.y;
-    anchored.push(i);
+    if(!i||i===last) {
+      for(const hub of hubs.values()) {
+        if(Math.hypot(x-hub.x,z-hub.z)<=hub.radius) { ys[i]=hub.y; break; }
+      }
+      anchored.push(i);
+      continue;
+    }
+    for(const hub of hubs.values()) {
+      if(Math.hypot(x-hub.x,z-hub.z)>hub.radius+8) continue;
+      ys[i]=hub.y;
+      anchored.push(i);
+      break;
+    }
   }
-  anchored.push(last);
   // A smooth onset where a constant platform joins the centreline.
   for(const k of anchored) {
     if(k>0&&k<last) {
@@ -102,7 +110,7 @@ function profile(road,heightAt,hubs) {
 }
 // Rasterise to a sparse list; defer writes until all profiles have read the
 // same unmodified terrain. Stronger influence wins, then nearer centreline.
-function carve(grid,heightAt,roads,junctions,profiles) {
+function carve(grid,heightAt,roads,junctions,profiles,fills) {
   const {x0,z0,nx}=GRID;
   const hubs=new Map(),byId=new Map(roads.map(r=>[r.id,r]));
   for(const j of junctions) {
@@ -128,6 +136,16 @@ function carve(grid,heightAt,roads,junctions,profiles) {
     const {pts,half}=r,[blend]=beds[r.cls],R=half+blend;
     const ys=profile(r,heightAt,hubs);
     profiles.set(r.id,ys);
+    if(r.cls!=='lane') {
+      const last=pts.length-1,left=new Float32Array(pts.length),right=new Float32Array(pts.length);
+      for(let i=0;i<=last;i++) {
+        const [x,z]=pts[i],[a,b]=pts[i?i-1:i],[u,v]=pts[i<last?i+1:i];
+        const inv=half/Math.hypot(u-a,v-b),rx=-(v-b)*inv,rz=(u-a)*inv;
+        left[i]=ys[i]-heightAt(x-rx,z-rz);
+        right[i]=ys[i]-heightAt(x+rx,z+rz);
+      }
+      fills.set(r.id,[left,right]);
+    }
     for(let i=1;i<pts.length;i++) {
       const [x,z]=pts[i-1],[u,v]=pts[i],a=u-x,b=v-z,denom=a*a+b*b;
       for(let Z=Math.ceil((Math.min(z,v)-R)/4)*4;Z<=Math.max(z,v)+R;Z+=4)
@@ -138,7 +156,7 @@ function carve(grid,heightAt,roads,junctions,profiles) {
           const k=((Z-z0)*nx+X-x0)/4;
           if(grid[k]<.5) continue;
           const d=Math.sqrt(d2),f=Math.max(0,(d-half)/blend),w=1-f*f*(3-2*f);
-          const score=Math.fround(d<=half?2-d/16:w);
+          const score=Math.fround(d<=half?2-d/32:w);
           assign(X,Z,k,score,w,ys[i-1]+t*(ys[i]-ys[i-1]));
         }
     }
@@ -174,8 +192,8 @@ export function bakeTerrain({roads=[],junctions=[]}={}) {
       body.aabbNeedsUpdate=true;
     }
   }
-  const profiles=new Map();
-  if(roads.length) carve(grid,heightAt,roads,junctions,profiles);
+  const profiles=new Map(),fills=new Map();
+  if(roads.length) carve(grid,heightAt,roads,junctions,profiles,fills);
   for(const road of roads) {
     const j=junctions.find(n=>n.kind==='merge'&&n.id===road.from);
     if(!j || road.needsDeck) continue;
@@ -183,7 +201,7 @@ export function bakeTerrain({roads=[],junctions=[]}={}) {
     const ys=profiles.get(road.id);
     solveStub(x,z,(X-x)/l,(Z-z)/l,ys[0],(ys[1]-ys[0])/l);
   }
-  return {grid,heightAt,support,GRID,profiles};
+  return {grid,heightAt,support,GRID,profiles,fills};
   // Feasibility pass for the first bilinear cell only. Adjacent nodes have
   // zero weight here. These four stubs have at most two free corners.
   function solveStub(x,z,dx,dz,y,grade) {
@@ -194,7 +212,7 @@ export function bakeTerrain({roads=[],junctions=[]}={}) {
     for(let v=0;v<=1;v++) for(let u=0;u<=1;u++) {
       const X=a+u*step,Z=b+v*step,k=(j+v)*w+i+u;
       if(protectedLand(X,Z) || grid[k]<.5 || Math.hypot(X-x,Z-z)>24) continue;
-      nodes.push({X,Z,k,before:grid[k]});
+      nodes.push({X,Z,k,before:grid[k],base:heightFn(X,Z)});
     }
     if(!nodes.length) return;
     if(nodes.length!==2) throw Error('Unexpected stub cell at '+[x,z]);
@@ -206,8 +224,10 @@ export function bakeTerrain({roads=[],junctions=[]}={}) {
     }
     // Directly intersect the two linear inequalities for each sample with
     // the admissible cut/fill square. Bisect the maximum absolute residual.
+    const lo0=nodes[0].base-8-nodes[0].before,hi0=nodes[0].base+8-nodes[0].before;
+    const lo1=nodes[1].base-8-nodes[1].before,hi1=nodes[1].base+8-nodes[1].before;
     function feasible(e) {
-      let poly=[[-6,-6],[6,-6],[6,6],[-6,6]];
+      let poly=[[lo0,lo1],[hi0,lo1],[hi0,hi1],[lo0,hi1]];
       for(const [p,q,target] of rows) for(const sign of [-1,1]) {
         const out=[];
         let prev=poly.at(-1),d=sign*(p*prev[0]+q*prev[1]-target)-e;
