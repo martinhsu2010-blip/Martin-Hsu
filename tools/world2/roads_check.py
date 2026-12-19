@@ -18,7 +18,14 @@ BASE = '596950e719a5561defb02a18d380520e4d021c5f'
 FILES = ['js/world2/index.js', 'js/world2/terrain.js', 'js/world2/clipmap.js',
          'tools/world_preview/world.js']
 MEASURE = """() => {
-  const {scene,world2:w}=__VH;
+  const {scene,world2:w,camera,renderer}=__VH;
+  // Exercise the four class buffers before counting triangles and retained heap.
+  for (const [x,z] of [[900,-40],[1660,-1588],[1584,674]]) {
+    w.prime(x,z);
+    camera.position.set(x,w.heightAt(x,z)+8,z);
+    camera.lookAt(x+20,w.heightAt(x,z),z);
+    renderer.render(scene,camera);
+  }
   const roads=scene.children.filter(obj=>obj.name.startsWith('W2 road '));
   const maps=[...new Set(roads.map(obj=>obj.material.map))];
   if(roads.length && (w.surfaceAt(900,-40)!=='road' || w.surfaceAt(1950,300)==='road'))
@@ -125,9 +132,10 @@ def main():
                     import base64
                     page, errors = open_world_page(ctx, url+'/index.html', BUDGET_QUERY, profile)
                     mem = heap(page, ctx.new_cdp_session(page))['total']
-                    stats = page.evaluate(MEASURE)
                     rows = page.evaluate(BUDGET_EVAL, POSES)
-                    results.append(dict(stats, heap=mem, calls=[r['totalCalls'] for r in rows]))
+                    stats = page.evaluate(MEASURE)
+                    loaded = heap(page, ctx.new_cdp_session(page))['total']
+                    results.append(dict(stats, heap=mem, loaded=loaded, calls=[r['totalCalls'] for r in rows]))
                     if shots:
                         for name, pose in CAMERAS.items():
                             data = page.evaluate(SHOT, pose)
@@ -140,6 +148,7 @@ def main():
                 assert h['install'] <= (1500 if profile == 'DESKTOP_HIGH' else 3000)
                 assert all(x<=y+4 for x,y in zip(h['calls'],b['calls']))
                 assert h['heap'] <= b['heap']+6*1024**2
+                assert h['loaded'] <= b['loaded']+6*1024**2
                 assert len(h['classes']) == 4 and 0 < h['triangles'] <= 30000
                 assert len(h['maps']) == 1 and max(h['maps'][0]) <= 256
         browser.close()
