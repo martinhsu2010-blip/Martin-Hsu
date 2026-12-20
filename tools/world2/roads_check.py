@@ -305,9 +305,9 @@ def check_decks(browser, url, profile, directory):
 
 
 def check_access(browser, url, profile, directory):
-    poses = dict(sea=(1815,-1650,1740,-1560,45,True),
-                 freeway=(1665,-1505,1740,-1560,22,True),
-                 town=(1590,1890,1650,2000,105,True),
+    poses = dict(sea=(1815,-1650,1740,-1560,70,True),
+                 freeway=(1680,-1510,1740,-1560,28,True),
+                 town=(1775,1985,1727,2077,95,True),
                  I14=(1000,1880,880,1830,60,True), ramp=DECK_POSES['ramp'])
     results, pages = [], []
     for side in ('main', 'head'):
