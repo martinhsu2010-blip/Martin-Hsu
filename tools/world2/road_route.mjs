@@ -1001,7 +1001,7 @@ for(const [i,r] of roads.entries())if(r.deck)for(const reverse of [false,true]){
  const k=j=>reverse?r.y.length-1-j:j;
  const grade=(r.y[k(1)]-r.y[k(0)])/dist(r.pts[k(1)],r.pts[k(0)]);
  const rise=r.link==='C21–C22'?.03:r.over?
-   (land.pts.length===4?(reverse?.43:.41):r.link==='Downside–Vice Land'&&!reverse?.80:
+   (land.pts.length===4?(reverse?.43:.41):r.link==='Downside–Vice Land'&&!reverse?.74:
      r.link==='Airport Town–Cargo Park'&&reverse?.72:.62):
    Math.max(0,Math.min(.38,grade*8+.08));
  const L=Math.min(land.pts.length===4?25:32,length(r.pts)-48*(r.from==='I16'||r.to==='I16'));

@@ -696,6 +696,7 @@ gate('RC6',()=>{
     assert(base.grid[i]>=.5);
   }
   console.log('RC6',cells,max);
+  assert(max<=Math.min(...Object.values(limits).map(v=>v[3])),'change vs main exceeds tightest A4 cap');
 });
 gate('RC5',()=>{
   const at=meshModule.deckIndex(DECKS);
