@@ -1,5 +1,5 @@
-import { ROADS2, JUNCTIONS, CROSS } from './roads.js';
-import { installRoads } from './roadmesh.js';
+import { ROADS2, JUNCTIONS, CROSS, DECKS } from './roads.js';
+import { installRoads, deckIndex } from './roadmesh.js';
 import { clipmap } from './clipmap.js';
 import { LAND, bakeTerrain } from './terrain.js';
 import { GRID } from './grid.js';
@@ -111,7 +111,7 @@ export function installWorld2({ THREE, CANNON, scene, physicsWorld, material, pr
     const { heightAt } = terrain;
     const bakeMs = performance.now() - start;
     const chunks = stream(CANNON, physicsWorld, heightAt, profile, 'Trimesh', material);
-    const roads = installRoads(THREE, scene, ROADS2, terrain.profiles, JUNCTIONS, terrain.fills, CROSS, terrain.heightAt);
+    const roads = installRoads(THREE, scene, ROADS2, terrain.profiles, JUNCTIONS, terrain.fills, CROSS, terrain.heightAt, DECKS);
     terrain.roadAt = roads.roadAt;
     const visual = clipmap(THREE, scene, terrain);
     const water = installWater(THREE, scene, terrain, { sunVector, sunLight, detailLayer: DETAIL_LAYER });
@@ -180,7 +180,7 @@ export function installWorld2({ THREE, CANNON, scene, physicsWorld, material, pr
         installMs = performance.now() - installStart;
     });
     const extent = Math.max(...LAND.map(([x, z]) => Math.max(Math.abs(x - spawn.x), Math.abs(z - spawn.z))));
-    return { ready, PLACES, heightAt, waterAt: water.waterAt, meshHeightAt: visual.meshHeightAt,
+    return { ready, PLACES, deckHeightAt: deckIndex(DECKS), heightAt, waterAt: water.waterAt, meshHeightAt: visual.meshHeightAt,
         prime, update, districtAt, drawLand, extent, bakeMs, get installMs() { return installMs; },
         swim, surfaceAt: visual.surfaceAt, normalAt: visual.normalAt, setTint: visual.setTint, rebuild: visual.stats,
         get chunks() { return chunks.active.size; },

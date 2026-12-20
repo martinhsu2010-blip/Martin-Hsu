@@ -369,3 +369,211 @@ gate('A8',()=>{
   }
   console.log('RA8',JSON.stringify({median:[feat.median.length,+medLen.toFixed(1)],rails:[feat.rails.length,+railLen.toFixed(1),railPosts,railCls],decals:feat.decals.length}));
 });
+
+// Part B. Recover the Part A network independently of the route generator.
+const partA=await import('data:text/javascript;base64,'+execFileSync('git',
+  ['show','9805351458b71a41342fbc385b70895619cd4cc9:js/world2/roads.js']).toString('base64'));
+const {DECKS=[]}=await import('../../js/world2/roads.js');
+const through=r=>r.reason==='cross'&&!r.from&&!r.to&&!r.id.startsWith('East Gate–');
+const lengthOf=pts=>pts.slice(1).reduce((s,p,i)=>s+dist(p,pts[i]),0);
+// Amendment 12. Record infeasible approaches explicitly, never infer exceptions from head.
+const deferred=new Set(['Hillcrest–I13#10']);
+const gaps=partA.ROADS2.filter(r=>r.needsDeck);
+const structures=new Map(DECKS.map(d=>[d.id,d]));
+gate('RB1',()=>{
+  const access=[];
+  for(const g of gaps){
+    const r=roads.find(a=>a.id===g.id),d=structures.get(g.id);
+    assert(r?.needsDeck,g.id+' missing gap');
+    if(g.reason==='water'||through(g)&&!deferred.has(g.id)){
+      assert(r.deck&&d,g.id+' missing deck');
+      assert(through(g)?d.kind==='overpass':['bridge','causeway'].includes(d.kind),g.id);
+      assert.deepEqual(r.y,d.y);
+      assert.deepEqual(r.pts,d.pts);
+      for(const i of [0,-1]){
+        const node=i===0?r.from:r.to;
+        const neighbour=roads.find(a=>a!==r&&a.cls===r.cls&&(a.link===r.link||
+          node&&node!=='I15'&&node===(i===0?a.to:a.from))&&dist(a.pts.at(~i),r.pts.at(i))<=.01);
+        if(node==='I15')assert.equal(r.y.at(i),4);
+        assert(neighbour||junctions.some(j=>j.id===node&&dist([j.x,j.z],r.pts.at(i))<=.01),r.id+' disconnected');
+        if(neighbour)assert(Math.abs((neighbour.y??baked.profiles.get(neighbour.id)).at(~i)-r.y.at(i))<=.01,r.id+' seam');
+      }
+    }else{
+      assert(!d&&!r.deck&&r.reason==='access',r.id+' expected access');
+      assert.deepEqual(r.pts,g.pts);
+      access.push([r.id,lengthOf(r.pts)]);
+    }
+  }
+  for(const a of partA.ROADS2){
+    if(roads.some(r=>r.id===a.id))continue;
+    const chain=roads.filter(r=>r.link===a.link&&r.deck);
+    assert(chain.length>=2&&a.pts.every(p=>chain.some(r=>r.pts.some(q=>dist(p,q)<.01))),a.id+' lost');
+  }
+  const farm=structures.get('Farmgate–I15#46'),river=structures.get('Farmgate–I15#60');
+  assert.equal(river.kind,'bridge');
+  assert.deepEqual(farm.pts.at(-1),river.pts[0]);
+  assert.equal(farm.y.at(-1),river.y[0]);
+  console.log('access',access);
+  assert.equal(access.length,22+deferred.size);
+  assert.equal(DECKS.length,27-deferred.size);
+  assert.equal(DECKS.filter(d=>d.kind==='platform').length,1);
+});
+function freewayAt(p){
+  let best=Infinity,hit;
+  for(const f of surfaced.filter(a=>a.cls==='freeway')){
+    const y=baked.profiles.get(f.id);
+    for(let k=1;k<f.pts.length;k++){
+      const [x,z]=f.pts[k-1],dx=f.pts[k][0]-x,dz=f.pts[k][1]-z;
+      const u=Math.max(0,Math.min(1,((p[0]-x)*dx+(p[1]-z)*dz)/(dx*dx+dz*dz)));
+      const d=dist(p,[x+u*dx,z+u*dz]);
+      if(d<best){best=d;hit={id:f.id,d,y:y[k-1]+u*(y[k]-y[k-1])};}
+    }
+  }
+  return hit;
+}
+gate('RB2',()=>{
+  for(const g of gaps.filter(g=>through(g)&&!deferred.has(g.id))){
+    const r=roads.find(a=>a.id===g.id);
+    assert(r.deck&&r.y?.length===r.pts.length,g.id+' missing overpass profile');
+    let clearance=Infinity;
+    const normals=r.pts.map((p,i)=>{
+      const a=r.pts[i-1]||p,b=r.pts[i+1]||p;
+      return [(a[1]-b[1])/dist(a,b),(b[0]-a[0])/dist(a,b)];
+    });
+    for(let i=1;i<r.pts.length;i++)for(let k=0;k<=100;k++)for(const w of [-5.8,0,5.8]){
+      const t=k/100;
+      const p=r.pts[i-1].map((v,j)=>v+t*(r.pts[i][j]-v)+w*(normals[i-1][j]*(1-t)+normals[i][j]*t));
+      const f=freewayAt(p);
+      if(f.d<=20){
+        assert.equal(f.id,r.over);
+        clearance=Math.min(clearance,r.y[i-1]+t*(r.y[i]-r.y[i-1])-.9-f.y);
+      }
+    }
+    assert(Number.isFinite(clearance)&&clearance>=5.2,r.id+' clearance '+clearance);
+    console.log('overpass',r.id,'extension',lengthOf(r.pts)-lengthOf(g.pts),'clearance',clearance);
+  }
+  const maxGrade={};
+  let minBoard=Infinity,maxStep=0;
+  for(const r of DECKS){
+    if(r.kind==='platform'){assert.equal(r.half,42);assert(r.y.every(v=>v===4));continue;}
+    let prev;
+    for(let i=1;i<r.pts.length;i++){
+      const [x,z]=r.pts[i];
+      for(let k=0;k<32;k++)if(water(x+12*Math.sin(k*Math.PI/16),z+12*Math.cos(k*Math.PI/16))||water(x,z)){
+        minBoard=Math.min(minBoard,r.y[i]);
+        assert(r.y[i]>=3,r.id+' freeboard '+i);
+      }
+      if(lengthOf(r.pts.slice(0,i+1))>8&&lengthOf(r.pts.slice(i))>8)
+        assert(r.y[i]>=baked.heightAt(x,z)+.3-1e-7,r.id+' terrain '+i);
+      const grade=(r.y[i]-r.y[i-1])/dist(r.pts[i],r.pts[i-1]);
+      assert(Math.abs(grade)<=limits[r.cls][1]+1e-10,r.id+' grade '+i);
+      maxGrade[r.cls]=Math.max(maxGrade[r.cls]||0,Math.abs(grade));
+      if(i>1)maxStep=Math.max(maxStep,Math.abs(grade-prev));
+      prev=grade;
+    }
+  }
+  console.log({minBoard,maxGrade,maxStep});
+  assert(maxStep<=.0150000001);
+});
+const meshModule=await import('../../js/world2/roadmesh.js');
+const spans=DECKS.filter(d=>d.kind!=='platform');
+const beforeDecks=bakeTerrain({roads:partA.ROADS2,junctions:partA.JUNCTIONS});
+gate('RB3',()=>{
+  const {nx,x0,z0,step}=GRID;
+  const extensions=spans.filter(d=>d.kind==='overpass').flatMap(d=>{
+    const g=gaps.find(a=>a.id===d.id);
+    const i=d.pts.findIndex(p=>dist(p,g.pts[0])<.01);
+    return [d.pts.slice(0,i+1),d.pts.slice(d.pts.findIndex(p=>dist(p,g.pts.at(-1))<.01))];
+  });
+  assert(extensions.length,'no extended runs to audit');
+  let cells=0,max=0;
+  for(let k=0;k<baked.grid.length;k++){
+    const delta=Math.abs(baked.grid[k]-beforeDecks.grid[k]);
+    if(!delta)continue;
+    const x=x0+(k%nx)*step,z=z0+Math.floor(k/nx)*step;
+    cells++;max=Math.max(max,delta);
+    assert(delta<=1&&base.grid[k]>=.5&&extensions.some(pts=>pts.some(([u,v],i)=>{
+      if(!i)return false;
+      const dx=pts[i-1][0]-u,dz=pts[i-1][1]-v;
+      const t=Math.max(0,Math.min(1,((x-u)*dx+(z-v)*dz)/(dx*dx+dz*dz)));
+      return Math.hypot(x-u-dx*t,z-v-dz*t)<=17.00001;
+    })),JSON.stringify({x,z,delta}));
+  }
+  console.log('RB3 cells',cells,max);
+  const oldWater=createWaterData(beforeDecks).waterAt,newWater=createWaterData(baked).waterAt;
+  let seed=481;
+  const rand=()=> (seed=seed*16807%2147483647)/2147483647;
+  for(let i=0;i<20000;i++){
+    const x=x0+rand()*step*(nx-1),z=z0+rand()*step*(GRID.nz-1);
+    assert.deepEqual(oldWater(x,z),newWater(x,z));
+  }
+  assert.equal(execFileSync('git',['show','9805351:js/world2/chunks.js'],{encoding:'utf8'}),readFileSync('js/world2/chunks.js','utf8'));
+});
+const supports=meshModule.planStructures?.(DECKS,baked.heightAt,roads);
+gate('RB4',()=>{
+  assert(supports?.length,'missing supports');
+  for(const s of supports){
+    for(const b of s.bents)for(const [x,y,z] of b.feet){
+      assert(Math.abs(y-baked.heightAt(x,z)+.3)<1e-6,s.id+' floating');
+      if(structures.get(s.id).over)assert(freewayAt([x,z]).d>=19,s.id+' pier in roadway');
+    }
+  }
+  for(const d of spans.filter(d=>d.over))for(const p of [d.pts[0],d.pts.at(-1)])
+    assert(freewayAt(p).d>=19+d.half+.8,d.id+' abutment in verge');
+  console.log('bents',supports.reduce((n,s)=>n+s.bents.length,0));
+});
+gate('RB5',()=>{
+  assert(meshModule.deckIndex,'missing deck index');
+  const at=meshModule.deckIndex(DECKS);
+  let seed=32;
+  const rand=()=> (seed=seed*16807%2147483647)/2147483647;
+  const examples=[];
+  for(let n=0;n<2000;n++){
+    const d=spans[Math.floor(rand()*spans.length)],i=Math.floor(rand()*(d.pts.length-1)),t=rand();
+    const [x,z]=d.pts[i].map((v,k)=>v+(d.pts[i+1][k]-v)*t),y=d.y[i]+(d.y[i+1]-d.y[i])*t;
+    const value=at(x,z);
+    assert(value!==null&&Math.abs(value-y)<=.01,d.id+' '+[x,z,value,y]);
+    assert.equal(at(-1300+rand()*600,-1000+rand()*2000),null);
+    examples.push([x,z]);
+  }
+  assert.equal(at(1950,300,NaN),4);
+  assert.equal(at(1950,300,0),null);
+  for(const d of spans.filter(d=>d.over)){
+    const [i,f]=d.pts.map((p,i)=>[i,freewayAt(p)]).sort((a,b)=>a[1].d-b[1].d)[0];
+    assert.equal(at(...d.pts[i],f.y),null,d.id+' under');
+    assert(Math.abs(at(...d.pts[i],d.y[i])-d.y[i])<=.01,d.id);
+  }
+  function run(n){
+    let sum=0;
+    for(let i=0;i<n;i++){const p=examples[i%2000];sum+=at(p[0],p[1]);}
+    return sum;
+  }
+  for(let j=0;j<500;j++)run(1000);
+  const m=process.memoryUsage().heapUsed,t=performance.now();
+  const sum=run(1e6),ms=performance.now()-t,bytes=process.memoryUsage().heapUsed-m;
+  console.log('RB5',ms,bytes,sum);
+  assert(ms<1500&&bytes<524288);
+});
+gate('RB7',()=>{
+  assert(supports?.length,'missing structure plan');
+  const totals={};
+  for(const d of spans){
+    const s=supports.find(s=>s.id===d.id),L=lengthOf(d.pts);
+    const row=totals[d.kind]??={count:0,m:0};
+    row.count++;row.m+=L;
+    assert(Math.abs(s.length-L)<1e-6);
+    const start=d.from==='I15'?42:0,end=L-(d.to==='I15'?42:0);
+    assert(Math.abs(s.parapet-2*(end-start))<1e-6,d.id);
+    const count=Math.ceil((end-start)/(d.cls==='freeway'?30:24));
+    let expected=0;
+    for(let k=1;k<count;k++){
+      let u=start+k*(end-start)/count,i=1;
+      while(u>dist(d.pts[i-1],d.pts[i])){u-=dist(d.pts[i-1],d.pts[i]);i++;}
+      const t=u/dist(d.pts[i-1],d.pts[i]);
+      const [x,z,y]=[...d.pts[i-1],d.y[i-1]].map((v,j)=>v+t*([...d.pts[i],d.y[i]][j]-v));
+      if(y-.9>baked.heightAt(x,z)+2&&(!d.over||freewayAt([x,z]).d>=20+d.half))expected++;
+    }
+    assert.equal(s.bents.length,expected,d.id);
+  }
+  console.log('RB7',totals);
+});

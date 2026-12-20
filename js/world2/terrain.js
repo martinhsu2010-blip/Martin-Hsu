@@ -134,7 +134,7 @@ function carve(grid,heightAt,roads,junctions,profiles,fills) {
   for(const r of roads) {
     if(r.needsDeck) continue;
     const {pts,half}=r,[blend]=beds[r.cls],R=half+blend;
-    const ys=profile(r,heightAt,hubs);
+    const ys=r.context?profile({...r,pts:r.context},heightAt,hubs).slice(r.offset,r.offset+pts.length):profile(r,heightAt,hubs);
     profiles.set(r.id,ys);
     if(r.cls!=='lane') {
       const last=pts.length-1,left=new Float32Array(pts.length),right=new Float32Array(pts.length);
