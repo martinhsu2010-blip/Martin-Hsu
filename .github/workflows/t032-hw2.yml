@@ -111,6 +111,19 @@ jobs:
       - run: node tools/world2/roads_check.mjs
         if: matrix.profile == 'PHONE_LOW'
       - run: python3 tools/world2/roads_check.py --shots shots ${{ matrix.profile }}
+  deckdrive:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 0}
+      - uses: actions/setup-node@v4
+        with: {node-version: 24}
+      - run: npm install --no-save playwright@1.55.0
+      - run: |
+          python3 -m http.server 8080 &
+          sleep 2
+          CHROMIUM=$(which google-chrome) node tools/world2/deck_drive_check.mjs http://127.0.0.1:8080/
   swim:
     strategy:
       fail-fast: false

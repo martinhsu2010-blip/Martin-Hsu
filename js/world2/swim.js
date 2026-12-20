@@ -164,7 +164,9 @@ export function installSwim({ THREE, CANNON, scene, physicsWorld, heightAt, wate
             if (d >= R.carSinkDepth && p.y > bed + R.carRest + 0.02) v.y *= Math.exp(-R.carSinkDrag * dt);
             splash(t, p, v, level, d >= R.splashDepth);
         } else t.wet = false;
-        if (d >= R.deep) {
+        // Deep water below a dry deck must not start the five-second tow timer.
+        const onDeck = p.y - R.carRest >= level && car.deckHeightAt && car.deckHeightAt(p.x, p.z, p.y) !== null;
+        if (d >= R.deep && !onDeck) {
             t.timer += dt;
             if (t.timer >= R.wait) t.timer = recover(car) ? 0 : R.wait - R.retry;
         } else t.timer = 0;

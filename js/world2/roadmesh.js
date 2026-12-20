@@ -645,7 +645,11 @@ export function deckIndex(decks) {
         for (let k=start+1;k<=end;k++) {
             const i=refs[k];
             const u=x-a[i],v=z-a[i+1],dx=a[i+2],dz=a[i+3];
-            const along=(u*dx+v*dz)*a[i+4],t=along<0?0:along>1?1:along;
+            // A zero inverse length denotes the I15 disc. Other spans end
+            // at their section planes, without a semicircular extension.
+            const dot=u*dx+v*dz;
+            if (dot<0 || dot>dx*dx+dz*dz) continue;
+            const t=dot*a[i+4];
             const d=(u-t*dx)**2+(v-t*dz)**2;
             if (d>=best || d>a[i+5]) continue;
             const y=a[i+6]+a[i+7]*t;

@@ -3161,6 +3161,17 @@
             return best.h * (1 - s) + base * s;
         }
 
+        function groundHeight(x, z, yRef) {
+            if (globalThis.__VH_W2_ACTIVE && W2?.deckHeightAt) {
+                return W2.deckHeightAt(x, z, yRef) ?? terrainHeight(x, z);
+            }
+            return terrainHeight(x, z);
+        }
+
+        function playerGroundHeight(x, z) {
+            return groundHeight(x, z, PLAYER.body.position.y);
+        }
+
         // 環狀高架快速道路：架在第 110、-600 大道與 z 240、-600 橫街上方，高 10 m；4 條匝道通往海岸、郊區、北區、老城區
         ROAD_NET.elevH = 10;
         (function buildElevatedData() {
@@ -7531,6 +7542,8 @@
             updatePlayer(dt) {
                 if (STATE.mode !== 'FOOT') return;
 
+                // Bind the existing H-W2 foot clamp to the player's support surface.
+                const terrainHeight = playerGroundHeight;
                 const isRunning = INPUT.shift;
                 const maxSpeed = isRunning ? 8.8 : 4.2;
                 let moveSpeed = 0;
@@ -7940,6 +7953,50 @@
                     this.vehicle.addWheel(wheelOptions);
                 });
 
+                if (globalThis.__VH_W2_ACTIVE && W2?.deckHeightAt) {
+                    // Cannon needs a ground body for tire friction. This stationary
+                    // reference has no shapes and is never added to the world.
+                    this.deckHeightAt = W2.deckHeightAt;
+                    const deck = new CANNON.Body({ mass: 0 });
+                    const cast = this.vehicle.castRay;
+                    this.vehicle.castRay = function (wheel) {
+                        // updateVehicle refreshed the wheel transforms before the ray pass.
+                        const p = wheel.chassisConnectionPointWorld, dir = wheel.directionWorld;
+                        let y = W2.deckHeightAt(p.x, p.z, p.y);
+                        if (y === null || dir.y >= -0.1) return cast.call(this, wheel);
+                        // Where adjacent decks overlap, keep both axles on the
+                        // chassis surface if a wheel would jump across a step
+                        // steeper than the maximum road grade (12 percent).
+                        const center = this.chassisBody.position;
+                        const top = W2.deckHeightAt(center.x, center.z, center.y);
+                        const dx = p.x - center.x, dz = p.z - center.z;
+                        if (top !== null && Math.abs(y - top) > 0.12 * Math.sqrt(dx * dx + dz * dz) + 0.005) y = top;
+                        const hit = wheel.raycastResult;
+                        hit.reset();
+                        const distance = (y - p.y) / dir.y;
+                        const rest = wheel.suspensionRestLength;
+                        if (distance > rest + wheel.radius) {
+                            wheel.suspensionLength = rest;
+                            wheel.suspensionRelativeVelocity = 0;
+                            wheel.clippedInvContactDotSuspension = 1;
+                            dir.scale(-1, hit.hitNormalWorld);
+                            return -1;
+                        }
+                        hit.body = deck;
+                        hit.hasHit = wheel.isInContact = true;
+                        hit.distance = distance;
+                        hit.hitPointWorld.set(p.x + distance * dir.x, y, p.z + distance * dir.z);
+                        hit.hitNormalWorld.set(0, 1, 0);
+                        wheel.suspensionLength = Math.max(rest - wheel.maxSuspensionTravel, distance - wheel.radius);
+                        // Vertical component of v + omega x r, without a scratch allocation.
+                        const b = this.chassisBody, omega = b.angularVelocity;
+                        const vy = b.velocity.y + omega.z * (hit.hitPointWorld.x - b.position.x)
+                            - omega.x * (hit.hitPointWorld.z - b.position.z);
+                        wheel.clippedInvContactDotSuspension = -1 / dir.y;
+                        wheel.suspensionRelativeVelocity = vy * wheel.clippedInvContactDotSuspension;
+                        return distance;
+                    };
+                }
                 this.vehicle.addToWorld(physicsWorld);
 
                 // 3. 建立車身群組與預設圓角車體 (當 ferrari.glb 載入完成後自動無縫替換)
@@ -8420,7 +8477,7 @@
                 this.nextRouteCheck = 0;
                 this.offRouteSince = null;
                 this.routeIdx = ((idx % n) + n) % n;
-                const gy = p.y !== undefined ? p.y : terrainHeight(p.x, p.z);
+                const gy = p.y !== undefined ? p.y : groundHeight(p.x, p.z, this.chassisBody.position.y);
                 this.chassisBody.position.set(p.x, gy + 1.0, p.z);
                 this.chassisBody.velocity.set(0, 0, 0);
                 this.chassisBody.angularVelocity.set(0, 0, 0);
@@ -8522,7 +8579,7 @@
                 for (let i = 0; i < 3; i++) {
                     const lz = i === 0 ? 0 : i === 1 ? 1.9 : -1.9;
                     b.pointToWorldFrame(this.terrainLocal.set(0, -0.12, lz), tmp);
-                    const tH = terrainHeight(tmp.x, tmp.z);
+                    const tH = groundHeight(tmp.x, tmp.z, tmp.y);
                     lift = Math.max(lift, tH + 0.05 - tmp.y);
                 }
                 if (lift > 0) {
@@ -9199,7 +9256,7 @@
                         color: STATE.selectedPaint,
                         x: pos.x + 3.5,
                         z: pos.z + 3.5,
-                        y: globalThis.__VH_W2_ACTIVE ? terrainHeight(pos.x + 3.5, pos.z + 3.5) + 1.15 : undefined,
+                        y: globalThis.__VH_W2_ACTIVE ? groundHeight(pos.x + 3.5, pos.z + 3.5, PLAYER.body.position.y) + 1.15 : undefined,
                         heading: PLAYER.heading
                     });
                     WORLD.vehicles.push(car);
@@ -9227,7 +9284,7 @@
                 STATE.mode = 'FOOT';
                 const cPos = car.chassisBody.position;
                 PLAYER.body.position.set(cPos.x - 3.2, cPos.y + 0.6, cPos.z);
-                if (globalThis.__VH_W2_ACTIVE) PLAYER.body.position.y = Math.max(PLAYER.body.position.y, terrainHeight(cPos.x - 3.2, cPos.z) + 1.22);
+                if (globalThis.__VH_W2_ACTIVE) PLAYER.body.position.y = Math.max(PLAYER.body.position.y, groundHeight(cPos.x - 3.2, cPos.z, cPos.y) + 1.22);
                 PLAYER.body.velocity.set(0, 0, 0);
                 PLAYER.body.wakeUp();
                 PLAYER.heading = car.getForwardHeading();
@@ -9447,6 +9504,10 @@
 
         function teleportTo(x, z, heading = 0, y = null) {
             if (typeof recordFps!=="undefined" && recordFps) recordFps.interrupt("teleport");
+            if (globalThis.__VH_W2_ACTIVE && y == null) {
+                const body = STATE.mode === 'CAR' && STATE.currentVehicle ? STATE.currentVehicle.chassisBody : PLAYER.body;
+                y = groundHeight(x, z, body.position.y) + 1.8;
+            }
             closeModals();
             if (globalThis.__VH_W2_ACTIVE) W2.prime(x, z);
             const groundY = (y !== null && y !== undefined) ? y - 1.8 : terrainHeight(x, z);
@@ -15774,14 +15835,14 @@
                 return world.ready.then(() => {
                     W2 = world;
                     const { x, z } = W2.PLACES.spawn;
-                    const y = W2.heightAt(x, z);
+                    const y = groundHeight(x, z, PLAYER.body.position.y);
                     PLAYER.body.position.set(x, y + 1.22, z);
                     PLAYER.body.aabbNeedsUpdate = true;
                     PLAYER.group.position.copy(PLAYER.body.position);
                     camera.position.set(x, y + 6, z - 10);
                     WORLD.vehicles.push(new RealisticRaycastVehicle({
                         name: 'Ferrari GT', archetype: 'SUPER', color: 0xdc2626,
-                        x: x + 5, z: z + 4, y: W2.heightAt(x + 5, z + 4) + 1.15
+                        x: x + 5, z: z + 4, y: groundHeight(x + 5, z + 4, PLAYER.body.position.y) + 1.15
                     }));
                     FAST_TRAVEL.length = DELIVERY.depots.length = 0;
                     for (const place of W2.PLACES.teleports) {
