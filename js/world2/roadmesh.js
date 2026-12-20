@@ -248,7 +248,15 @@ export function planRoadFeatures(roads, profiles, junctions, fills, cross) {
         }
         const hasLC = legs.some(g => g.cls === 'lane' || g.cls === 'coast');
         const zebras = hasLC ? legs.map(g => ({ roadId: g.roadId, fromJ: g.fromJ, s0: apronR + 4.8, s1: apronR + 7.3, half: g.half, dx: g.dx, dz: g.dz })) : [];
+        for (const z of zebras) {
+            const near=legs.some(g=>g.roadId!==z.roadId && g.dx*z.dx+g.dz*z.dz>Math.cos(50*Math.PI/180));
+            if (near) { z.s0+=10; z.s1+=10; }
+        }
         const stopLines = [...minorSet].map(g => ({ roadId: g.roadId, fromJ: g.fromJ, s0: apronR + 8.0, s1: apronR + 8.6, half: g.half, dx: g.dx, dz: g.dz }));
+        for (const line of stopLines) {
+            const z=zebras.find(mark=>mark.roadId===line.roadId);
+            if (z) { line.s0=z.s1+.7; line.s1=line.s0+.6; }
+        }
         decals.push({ id: j.id, x: j.x, z: j.z, platR, apronR, zebras, stopLines });
     }
     return { platforms, median, rails, decals };
@@ -309,7 +317,7 @@ function finalizeGeometry(T, geometry, out) {
 
 const tileKey = (x, z) => Math.floor(x / 64) * 4096 + Math.floor(z / 64);
 
-export function installRoads(T, scene, roads, profiles, junctions, fills, cross, heightAt) {
+export function installRoads(T, scene, roads, profiles, junctions, fills, cross, heightAt, decks) {
     const feat = planRoadFeatures(roads, profiles, junctions, fills, cross);
     const byId = new Map(roads.map(r => [r.id, r]));
     const lifts = { freeway: 0.045, coast: 0.043, lane: 0.039, mountain: 0.041 };
@@ -333,10 +341,10 @@ export function installRoads(T, scene, roads, profiles, junctions, fills, cross,
         const bit = 1 << layers.length;
         for (let index = 0; index < roads.length; index++) {
             const { pts, half, cls: type, needsDeck } = roads[index];
-            if (type !== cls || needsDeck) continue;
+            if (type !== cls || needsDeck && !roads[index].deck) continue;
             for (let i = 1; i < pts.length; i++) {
                 const [x, z] = pts[i - 1], [u, v] = pts[i];
-                markBox(Math.min(x, u) - half, Math.min(z, v) - half, Math.max(x, u) + half, Math.max(z, v) + half, bit, index * 65536 + i);
+                markBox(Math.min(x, u) - half, Math.min(z, v) - half, Math.max(x, u) + half, Math.max(z, v) + half, bit | (needsDeck ? 64 : 0), needsDeck ? undefined : index * 65536 + i);
             }
         }
         const mesh = new T.Mesh(new T.BufferGeometry(), new T.MeshLambertMaterial({
@@ -373,6 +381,22 @@ export function installRoads(T, scene, roads, profiles, junctions, fills, cross,
     scene.add(decalMesh);
     layers.push({ mesh: decalMesh, bit: decalBit, cls: 'decals' });
 
+    const structure=new T.Mesh(new T.BufferGeometry(),new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide}));
+    structure.name='W2 structures';
+    structure.visible=false;
+    scene.add(structure);
+    layers.push({mesh:structure,bit:64,cls:'structures'});
+
+    // A single normal at shared stations keeps the cut edges coincident.
+    function joinFrame(r,first) {
+        const p=r.pts.at(first?0:-1);
+        const other=roads.find(o=>o.id!==r.id && o.cls===r.cls && (r.deck||o.deck) &&
+            o.pts.at(first?-1:0)[0]===p[0] && o.pts.at(first?-1:0)[1]===p[1]);
+        if (!other) return null;
+        const a=(first?other:r).pts.at(-2),b=(first?r:other).pts[1];
+        const l=Math.hypot(b[0]-a[0],b[1]-a[1]);
+        return [(a[1]-b[1])/l,(b[0]-a[0])/l];
+    }
     function populateRoad(cls, mesh) {
         mesh.material.map = getSurfaceMap();
         mesh.material.needsUpdate = true;
@@ -384,15 +408,18 @@ export function installRoads(T, scene, roads, profiles, junctions, fills, cross,
         const offsets = [-half];
         for (const b of bands) offsets.push(offsets.at(-1) + b.w);
         for (const r of roads) {
-            if (r.cls !== cls || r.needsDeck) continue;
-            const ys = profiles.get(r.id), S = stationsOf(r.pts), L = S.at(-1);
-            const count = Math.ceil(L / 11.9), rows = [];
+            if (r.cls !== cls || r.needsDeck && !r.deck) continue;
+            const ys = r.y || profiles.get(r.id), S = stationsOf(r.pts), L = S.at(-1);
+            const from=joinFrame(r,true),to=joinFrame(r,false);
+            const count = r.deck ? S.length-1 : Math.ceil(L / 11.9), rows = [];
             for (let i = 0, j = 1; i <= count; i++) {
-                const s = i * L / count;
+                let s = r.deck ? S[i] : i * L / count;
+                if (r.deck && r.from==='I15') s=Math.max(s,42);
+                if (r.deck && r.to==='I15') s=Math.min(s,L-42);
                 while (j < r.pts.length - 1 && S[j] < s) j++;
                 const t = (s - S[j - 1]) / (S[j] - S[j - 1] || 1);
                 const [x, z] = r.pts[j - 1], [u, v] = r.pts[j];
-                rows.push([x + (u - x) * t, z + (v - z) * t, ys[j - 1] + (ys[j] - ys[j - 1]) * t + lift, s]);
+                rows.push([x + (u - x) * t, z + (v - z) * t, ys[j - 1] + (ys[j] - ys[j - 1]) * t + (r.deck || !i&&from || i===count&&to ? 0 : lift), s]);
             }
             const pF = feat.platforms.get(r.from) || 0, pT = feat.platforms.get(r.to) || 0;
             const emitSeg = (r0, r1, plain) => {
@@ -402,7 +429,8 @@ export function installRoads(T, scene, roads, profiles, junctions, fills, cross,
                     const l = Math.hypot(u - a, v - b) || 1, tx = (u - a) / l, tz = (v - b) / l;
                     const slope = (yb - ya) / (rows[idx < count ? idx + 1 : idx][3] - rows[idx ? idx - 1 : idx][3] || 1);
                     const nl = Math.hypot(slope, 1);
-                    return [x, y, z, -tz, tx, s, -tx * slope / nl, 1 / nl, -tz * slope / nl];
+                    const edge=idx===0?from:idx===count?to:null;
+                    return [x, y, z, edge?edge[0]:-tz, edge?edge[1]:tx, s, -tx * slope / nl, 1 / nl, -tz * slope / nl];
                 };
                 const f0 = getFrame(r0), f1 = getFrame(r1);
                 const v0 = f0[5] / 12, v1 = f1[5] / 12;
@@ -424,7 +452,7 @@ export function installRoads(T, scene, roads, profiles, junctions, fills, cross,
             };
             for (let i = 1; i <= count; i++) {
                 const mid = (rows[i - 1][3] + rows[i][3]) / 2;
-                emitSeg(i - 1, i, mid < pF || L - mid < pT);
+                if (rows[i][3]>rows[i-1][3]) emitSeg(i - 1, i, mid < pF || L - mid < pT);
             }
         }
         if (cls === 'freeway') {
@@ -525,15 +553,6 @@ export function installRoads(T, scene, roads, profiles, junctions, fills, cross,
             idx.push(base, base + 1, base + 2, base + 2, base + 1, base + 3);
         };
         for (const d of feat.decals) {
-            const y = heightAt(d.x, d.z) + 0.055, segs = 16, cBase = pos.length / 3;
-            pos.push(d.x, y, d.z); nrm.push(0, 1, 0); col.push(1, 1, 1); uv.push(0.25, 0.75);
-            for (let i = 0; i < segs; i++) {
-                const ang = i * Math.PI * 2 / segs, ca = Math.cos(ang), sa = Math.sin(ang);
-                pos.push(d.x + ca * d.apronR, y, d.z + sa * d.apronR);
-                nrm.push(0, 1, 0); col.push(1, 1, 1);
-                uv.push(0.25 + ca * 0.24, 0.75 - sa * 0.24);
-                idx.push(cBase, cBase + 1 + (i + 1) % segs, cBase + 1 + i);
-            }
             for (const z of d.zebras) { emitStrip(z, -z.half, z.half, 0.062, 0.52, 0.98, 0.54, 0.96); zebras++; }
             for (const s of d.stopLines) { emitStrip(s, -s.half, 0, 0.064, 0.02, 0.48, 0.17, 0.33); stopLines++; }
         }
@@ -570,6 +589,7 @@ export function installRoads(T, scene, roads, profiles, junctions, fills, cross,
             if (mesh.visible && !mesh.geometry.index) {
                 if (cls === 'rails') populateRails(mesh);
                 else if (cls === 'decals') populateDecals(mesh);
+                else if (cls === 'structures') buildStructures(T,mesh.geometry,planStructures(decks,heightAt,roads),heightAt,joinFrame);
                 else populateRoad(cls, mesh);
             }
         }
@@ -588,4 +608,181 @@ export function installRoads(T, scene, roads, profiles, junctions, fills, cross,
         return false;
     }
     return { update, roadAt };
+}
+
+// 32 m cells. Return the closest centre line among the vertically eligible
+// spans, so the two levels of a crossing never compete for a wheel contact.
+export function deckIndex(decks) {
+    const cells = new Map();
+    for (const d of decks) for (let i = d.kind==="platform"?0:1; i < d.pts.length; i++) {
+        const j=i?i-1:0, [x,z] = d.pts[j], [u,v] = d.pts[i], r = d.half + (i?.5:0);
+        const e = [x,z,u-x,v-z,i?1/((u-x)**2+(v-z)**2):0,r*r,d.y[j],d.y[i]-d.y[j]];
+        for (let a=Math.floor((Math.min(x,u)-r)/32); a*32<=Math.max(x,u)+r; a++)
+            for (let b=Math.floor((Math.min(z,v)-r)/32); b*32<=Math.max(z,v)+r; b++) {
+                const k=a*4096+b;
+                if (!cells.has(k)) cells.set(k,[]);
+                cells.get(k).push(...e);
+            }
+    }
+    for (const [k,a] of cells) cells.set(k,new Float64Array(a));
+    // A nullable number return otherwise boxes a new double on each hit in
+    // V8. Share millimetre values (at most 0.5 mm interpolation error).
+    const top=Math.ceil(1000*Math.max(...decks.flatMap(d=>d.y)));
+    const heights=Array(top+1).fill(null);
+    for (let mm=0;mm<=top;mm++) heights[mm]=mm/1000;
+    return function deckHeightAt(x,z,yRef=NaN) {
+        const a=cells.get(Math.floor(x/32)*4096+Math.floor(z/32));
+        if (!a) return null;
+        let best=Infinity, value=NaN;
+        for (let i=0;i<a.length;i+=8) {
+            const u=x-a[i],v=z-a[i+1],dx=a[i+2],dz=a[i+3];
+            const t=Math.max(0,Math.min(1,(u*dx+v*dz)*a[i+4]));
+            const d=(u-t*dx)**2+(v-t*dz)**2;
+            if (d>=best || d>a[i+5]) continue;
+            const y=a[i+6]+a[i+7]*t;
+            if (Math.abs(yRef-y)>3) continue;
+            best=d; value=y;
+        }
+        if (best===Infinity) return null;
+        return heights[(value*1000+.5)|0];
+    };
+}
+
+function section(d,S,s) {
+    let i=1;
+    while (i<S.length-1 && S[i]<s) i++;
+    const [x,z]=d.pts[i-1],[u,v]=d.pts[i],l=S[i]-S[i-1],t=(s-S[i-1])/l;
+    return {x:x+t*(u-x),z:z+t*(v-z),y:d.y[i-1]+t*(d.y[i]-d.y[i-1]),nx:(z-v)/l,nz:(u-x)/l};
+}
+const sidePoint=(p,w,h=0)=>[p.x+p.nx*w,p.y+h,p.z+p.nz*w];
+function roadDistance(x,z,f) {
+    let best=Infinity;
+    for (let i=1;i<f.pts.length;i++) {
+        const [a,b]=f.pts[i-1],dx=f.pts[i][0]-a,dz=f.pts[i][1]-b;
+        const t=Math.max(0,Math.min(1,((x-a)*dx+(z-b)*dz)/(dx*dx+dz*dz)));
+        best=Math.min(best,(x-a-t*dx)**2+(z-b-t*dz)**2);
+    }
+    return Math.sqrt(best);
+}
+export function planStructures(decks,H,roads) {
+    return decks.map(d=>{
+        const bents=[],S=stationsOf(d.pts),length=S.at(-1);
+        const start=d.from==='I15'?42:0,end=length-(d.to==='I15'?42:0);
+        function bent(p,w) {
+            const feet=[-w,w].map(offset=>{
+                const [x,,z]=sidePoint(p,offset);
+                return [x,H(x,z)-.3,z];
+            });
+            bents.push({p,w,feet});
+        }
+        if (d.kind==='platform') {
+            for (const x of [-24,-8,8,24]) for (const z of [-15,15]) bent({x:1950+x,z:300+z,nx:0,nz:1,y:4},7);
+        } else {
+            const count=Math.ceil((end-start)/(d.cls==='freeway'?30:24)),f=roads.find(r=>r.id===d.over);
+            for (let k=1;k<count;k++) {
+                const p=section(d,S,start+k*(end-start)/count);
+                if (p.y-.9>H(p.x,p.z)+2 && (!f||roadDistance(p.x,p.z,f)>=f.half+3+d.half)) bent(p,d.half*.62);
+            }
+        }
+        return {id:d.id,d,S,start,end,length,parapet:2*Math.max(0,end-start),bents};
+    });
+}
+
+// One indexed draw. Generate only when a deck first enters the view tiles.
+function buildStructures(T,geometry,plans,H,joinFrame) {
+    const pos=[],idx=[],col=[];
+    function quad(a,b,c,d,shade=.45) {
+        const i=pos.length/3;
+        pos.push(...a,...b,...c,...d);
+        for (let k=0;k<4;k++) col.push(shade,shade*.98,shade*.93);
+        idx.push(i,i+1,i+2,i+2,i+1,i+3);
+    }
+    function beam(p,q,l,r,lo,hi,shade,closed=false) {
+        const face=(a,b,c,d)=>quad(sidePoint(p,a,b),sidePoint(p,c,d),sidePoint(q,a,b),sidePoint(q,c,d),shade);
+        face(l,lo,l,hi);face(l,hi,r,hi);face(r,hi,r,lo);
+        if (closed) {
+            face(r,lo,l,lo);
+            for (const f of [p,q]) quad(sidePoint(f,l,lo),sidePoint(f,r,lo),sidePoint(f,l,hi),sidePoint(f,r,hi),shade);
+        }
+    }
+    const tau=Math.PI*2;
+    for (const {d,S,start,end,bents} of plans) {
+        for (const {p,w,feet} of bents) {
+            for (const [x,y,z] of feet) {
+                const point=(k,h)=>[x+.62*Math.cos(tau*k/8),h,z+.62*Math.sin(tau*k/8)];
+                for (let k=0;k<8;k++) quad(point(k,y),point(k+1,y),point(k,p.y-1.3),point(k+1,p.y-1.3),.34);
+            }
+            const shift=t=>({...p,x:p.x+t*p.nz,z:p.z-t*p.nx});
+            beam(shift(-.7),shift(.7),-w-1,w+1,-1.6,-.9,.41,true);
+        }
+        if (d.kind==='platform') {
+            const rim=k=>{
+                const nx=Math.cos(tau*k/96),nz=Math.sin(tau*k/96);
+                return {x:1950+42*nx,z:300+42*nz,nx,nz,y:4};
+            };
+            for (let k=0;k<96;k++) {
+                const a=rim(k),b=rim(k+1),m=rim(k+.5);
+                for (const h of [0,-.9]) {
+                    const i=pos.length/3,c=h?.32:.113;
+                    pos.push(1950,4+h,300,...sidePoint(a,0,h),...sidePoint(b,0,h));
+                    col.push(c,c,c,c,c,c,c,c,c);idx.push(i,i+2,i+1);
+                }
+                quad(sidePoint(a,0),sidePoint(b,0),sidePoint(a,0,-.9),sidePoint(b,0,-.9));
+                if (!plans.some(s=>s.d!==d&&roadDistance(m.x,m.z,s.d)<s.d.half+2)) beam(a,b,-.5,0,0,1,.56);
+            }
+            continue;
+        }
+        const W=d.half+.8;
+        const rows=[start,...S.filter(s=>s>start&&s<end),end].map(s=>section(d,S,s));
+        for (let i=1;i<rows.length-1;i++) {
+            const a=rows[i-1],b=rows[i+1],l=Math.hypot(b.x-a.x,b.z-a.z);
+            rows[i].nx=(a.z-b.z)/l;rows[i].nz=(b.x-a.x)/l;
+        }
+        for (const first of [true,false]) {
+            const p=rows.at(first?0:-1);
+            if (first?start>0:end<S.at(-1)) {
+                // Fill the crescent between the tangent end of a road and
+                // the round platform. No asphalt faces overlap the disc.
+                const edge=w=>sidePoint(p,w);
+                const arc=w=>{
+                    const [x,y,z]=edge(w),scale=42/Math.hypot(x-1950,z-300);
+                    return [1950+(x-1950)*scale,y,300+(z-300)*scale];
+                };
+                for(let k=-8;k<8;k++) {
+                    const a=k*W/8,b=(k+1)*W/8;
+                    quad(edge(a),edge(b),arc(a),arc(b),.113);
+                }
+            } else {
+                const n=joinFrame(d,first);
+                if (n) [p.nx,p.nz]=n;
+            }
+        }
+        for (let i=1;i<rows.length;i++) {
+            const p=rows[i-1],q=rows[i];
+            quad(sidePoint(p,-W,-.9),sidePoint(p,W,-.9),sidePoint(q,-W,-.9),sidePoint(q,W,-.9),.3);
+            for (const sign of [-1,1]) {
+                const w=W*sign;
+                quad(sidePoint(p,w),sidePoint(p,w,-.9),sidePoint(q,w),sidePoint(q,w,-.9));
+                quad(sidePoint(p,w),sidePoint(p,w-sign*.85),sidePoint(q,w),sidePoint(q,w-sign*.85));
+                beam(p,q,w-sign*.58,w,0,1,.55);
+                if (d.kind==='causeway') {
+                    const toe=f=>{
+                        const [x,,z]=sidePoint(f,w+sign*3);
+                        return [x,H(x,z)-.3,z];
+                    };
+                    quad(sidePoint(p,w,-.1),toe(p),sidePoint(q,w,-.1),toe(q),.22);
+                }
+            }
+            if (d.cls==='freeway') beam(p,q,-.3,.3,0,.9,.52);
+        }
+        for (const p of [rows[0],rows.at(-1)]) {
+            if (plans.some(s=>s.d!==d && roadDistance(p.x,p.z,s.d)<.1)||Math.hypot(p.x-1950,p.z-300)<42.1) continue;
+            const bottom=w=>{const [x,,z]=sidePoint(p,w);return [x,H(x,z)-.3,z];};
+            quad(sidePoint(p,-W),sidePoint(p,W),bottom(-W),bottom(W),.38);
+        }
+    }
+    geometry.setAttribute('position',new T.Float32BufferAttribute(pos,3));
+    geometry.setAttribute('color',new T.Uint8BufferAttribute(col.map(v=>Math.round(255*v)),3,true));
+    geometry.setIndex(idx);
+    geometry.computeVertexNormals();
 }

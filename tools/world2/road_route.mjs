@@ -686,6 +686,194 @@ const junctions=nodes.map(({id,x,z,kind,origin,moved,searchRadius})=>({
  id,x,z,origin,moved,searchRadius,kind:kind==='stub'?'merge':kind,
  roads:roads.filter(r=>r.from===id||r.to===id).map(r=>r.id)
 })).filter(n=>n.kind!=='via'&&n.kind!=='terminal');
+// Part B. Keep the original approach profiles as smoothing context when a
+// ramp takes the last few stations. Only the surviving points get a bed.
+const ground=bakeTerrain({roads,junctions});
+const decks=[],freeways=roads.filter(r=>r.cls==='freeway'&&!r.needsDeck);
+function crossing(p,local=false){
+ let d=Infinity,y,id;
+ for(const f of freeways) for(let i=1;i<f.pts.length;i++){
+  if(local&&(Math.abs(f.pts[i][0]-p[0])>30||Math.abs(f.pts[i][1]-p[1])>30))continue;
+  const a=f.pts[i-1],b=f.pts[i],u=b[0]-a[0],v=b[1]-a[1];
+  const t=Math.max(0,Math.min(1,((p[0]-a[0])*u+(p[1]-a[1])*v)/(u*u+v*v)));
+  const l=dist(p,mix(a,b,t));
+  if(l<d){
+   const Y=ground.profiles.get(f.id);
+   d=l;y=Y[i-1]+t*(Y[i]-Y[i-1]);id=f.id;
+  }
+ }
+ return {d,y,id};
+}
+function nearWater([x,z]){
+ if(waterAt(x,z))return true;
+ for(let i=0;i<48;i++)if(waterAt(x+12*Math.cos(i*Math.PI/24),z+12*Math.sin(i*Math.PI/24)))return true;
+ return false;
+}
+// The greatest feasible profile has saturated slopes with a rounded crest.
+// Shoot for the far end, then minimise peak grade by bisection.
+function roof(P,A,B,floors,cap,step,checks,flatStart,flatEnd){
+ const ds=P.slice(1).map((p,i)=>dist(p,P[i]));
+ function valid(Y){
+  return Y.every((y,i)=>y>=floors[i]-1e-9)&&checks.every(([i,t,y])=>Y[i]+t*(Y[i+1]-Y[i])>=y);
+ }
+ function shoot(g){
+  let lo=-10,hi=ds.length+10;
+  const Y=[A];
+  for(let iter=0;iter<48;iter++){
+   const c=(lo+hi)/2;
+   for(let i=0;i<ds.length;i++)Y[i+1]=Y[i]+ds[i]*Math.max(-Math.min(g,flatEnd?(ds.length-i)*step:g),Math.min(g,flatStart?(i+1)*step:g,(c-i)*step));
+   if(Y.at(-1)<B)lo=c;else hi=c;
+  }
+  return Math.abs(Y.at(-1)-B)<1e-7&&valid(Y)?Y:null;
+ }
+ let best=shoot(cap),low=0;
+ if(!best)return null;
+ for(let n=0;n<24;n++){
+  const m=(low+cap)/2,y=shoot(m);
+  if(y){best=y;cap=m;}else low=m;
+ }
+ // Round the crest into a plateau without changing either abutment.
+ let top=Math.max(...best),bottom=Math.max(A,B,...floors),result=best;
+ for(let k=0;k<14;k++){
+  const level=(top+bottom)/2,Y=best.map(v=>Math.min(v,level));
+  for(let n=0;n<180;n++)for(let i=1;i<ds.length;i++){
+   const a=ds[i-1],b=ds[i];
+   Y[i]=Math.min(Y[i],(b*Y[i-1]+a*Y[i+1]+step*a*b)/(a+b));
+  }
+  if(valid(Y)){result=Y;top=level;}else bottom=level;
+ }
+ return result;
+}
+const runs=roads.filter(r=>r.needsDeck);
+// The two lane gaps originally followed the same polyline. Fan the five
+// approaches out before the rim, keeping both endpoints and all land fixed.
+const angles={'I12–I15':195,'I16–I15':280,'I15–I17':142,'Farmgate–I15':229,'Riverside–I15':246};
+for(const r of runs){
+ if(r.from==='I15'||r.to==='I15'){
+  const a=angles[r.link]*Math.PI/180,at=s=>[1950+s*Math.cos(a),300+s*Math.sin(a)];
+  const p=r.from==='I15'?r.pts.at(-1):r.pts[0];
+  const approach=smooth([p,at(58),at(42),[1950,300]]);
+  r.pts=r.from==='I15'?approach.reverse():approach;
+ }
+ if(r.reason==='water')r.kind=r.pts.some(nearWater)?'bridge':'causeway';
+ // Hillcrest's nearest point misses the carriageway + 3 m. The
+ // approach cut there changes the Part A grid by 2.714 m (RB3).
+ else if(r.from||r.to||r.link==='East Gate–I12'||r.id==='Hillcrest–I13#10')r.reason='access';
+ else {r.kind='overpass';r.over=crossing(r.pts[r.pts.length>>1]).id;}
+}
+function solve(group,probe=false){
+ const first=group[0],last=group.at(-1),lane=first.kind==='overpass';
+ const prev=roads[roads.indexOf(first)-1],next=roads[roads.indexOf(last)+1];
+ const left=first.from?null:prev,right=last.to?null:next;
+ const path=[...first.pts],cuts=[];
+ for(const [i,r] of group.entries())if(i){
+  const mid=roads[roads.indexOf(r)-1];
+  if(!mid.needsDeck){
+   const j=Math.floor(mid.pts.length/2);
+   cuts.push(path.length-1+(r.reason==='water'?mid.pts.length-1:j));
+   path.push(...mid.pts.slice(1));mid.absorbed=true;
+  }else cuts.push(path.length-1);
+  path.push(...r.pts.slice(1));
+ }
+ const start=first.from==='I15'?6:0,end=last.to==='I15'?6:0;
+ const L=lane&&left?left.pts.length-2:0,R=lane&&right?right.pts.length-2:0;
+ const cache=new Map();
+ function floor(p){
+  if(cache.has(p))return cache.get(p);
+  let y=ground.heightAt(...p)+.315;
+  if(nearWater(p))y=Math.max(3.01,y);
+  if(lane){
+   const f=crossing(p);
+   if(f.d<=20.5)y=Math.max(y,f.y+6.22);
+  }
+  cache.set(p,y);return y;
+ }
+ const tests=new Map();
+ // Check both outside edges of the 0.9 m slab. Oblique crossings
+ // occupy more of the approach than a centreline test would suggest.
+ function samples(P,i){
+  const p=P[i],q=P[i+1];
+  if(!tests.has(p)){
+   const line=[];
+   for(let k=0;k<=64;k++){
+    const t=k/64,mid=mix(p,q,t);
+    let height=-Infinity;
+    for(const offset of [-5.8,0,5.8]){
+     const a=P[i-1]||p,b=P[i+2]||q;
+     const [x,z]=mix([(a[1]-q[1])/dist(a,q),(q[0]-a[0])/dist(a,q)],
+       [(p[1]-b[1])/dist(p,b),(b[0]-p[0])/dist(p,b)],t);
+     const f=crossing([mid[0]+x*offset,mid[1]+z*offset],true);
+     if(f.d<=20.1)height=Math.max(height,f.y+6.19);
+    }
+    if(Number.isFinite(height))line.push([t,height]);
+   }
+   tests.set(p,line);
+  }
+  return tests.get(p);
+ }
+ const limits=lane?[[.1,.015],[.12,.015],[.12,.03]]:[[first.cls==='freeway'?.05:first.cls==='lane'?.12:.08,.015]];
+ for(const [cap,step] of limits)for(let n=0;n<=L+R;n++)for(let a=Math.max(0,n-R);a<=Math.min(n,L);a++){
+  const b=n-a;
+  if(a&&left.from&&length(left.pts.slice(0,-a))<18||b&&right.to&&length(right.pts.slice(b))<18)continue;
+  const P=[...a?left.pts.slice(-1-a,-1):[],...path,...b?right.pts.slice(1,b+1):[]];
+  const A=left?ground.profiles.get(left.id).at(-1-a):4,B=right?ground.profiles.get(right.id)[b]:4;
+  const part=P.slice(start,P.length-end);
+  const floors=part.map((p,i)=>!i||i===part.length-1?-Infinity:floor(p));
+  const checks=lane?part.slice(1).flatMap((q,i)=>samples(part,i).map(([t,y])=>[i,t,y])):[];
+  const ys=roof(part,A,B,floors,cap,step,checks,start,end);
+  if(!ys)continue;
+  if(probe)return {a,b};
+  const Y=[...Array(start).fill(4),...ys,...Array(end).fill(4)];
+  for(const [r,k,m] of [[left,0,a],[right,b,b]])if(m){
+   r.context=r.pts;r.offset=k;r.pts=r.pts.slice(k,r.pts.length-m+k);
+  }
+  const split=[0,...cuts.map(k=>k+a),P.length-1];
+  group.forEach((r,i)=>{
+   r.deck=true;r.pts=P.slice(split[i],split[i+1]+1);r.y=Y.slice(split[i],split[i+1]+1);
+   const {id,kind,cls,half,pts,y,over,from,to}=r;
+   decks.push({id,kind,cls,half,pts,y,over,from,to});
+  });
+  console.error('SPAN',first.id,a,b,cap,step,length(P),Math.max(...Y));
+  return;
+ }
+ if(probe)return null;
+ if(group.length!==1||!lane)throw Error('unreachable '+first.id);
+ console.error('DEFER',first.id,L,R);
+ first.reason='access';delete first.kind;delete first.over;
+}
+// If an abutment is pinned, try a small lateral correction inside the
+// original gap before deferring. Preserve every land point and both seams.
+for(const r of runs)if(r.kind==='overpass'&&['Plainview–Orchards','Solar Fields–I12'].includes(r.link)){
+ const original=r.pts,[x,z]=original[0],[u,v]=original.at(-1),L=length(original);
+ for(const shift of [0,2,-2,4,-4,6,-6,8,-8,10,-10,12,-12,14,-14,16,-16,18,-18,20,-20]){
+  r.pts=!shift?original:smooth(original.map(([a,b],i)=>{
+   const t=shift*Math.sin(i*Math.PI/(original.length-1))**2/L;
+   return [a+t*(z-v),b+t*(u-x)];
+  }));
+  if(solve([r],true)){console.error('OFFSET',r.id,shift);break;}
+  r.pts=original;
+ }
+}
+for(const r of runs)if(r.kind&&!r.deck){
+ const group=[r];
+ while(true){
+  const last=group.at(-1),i=roads.indexOf(last);
+  const n=last.to?roads.find(q=>q.from===last.to&&q.cls===last.cls&&q.kind&&!q.deck):roads[i+2];
+  if(!n||last.to==='I15'||!n.kind||(!last.to&&last.link!==n.link))break;
+  if(!last.to){
+   const groundRun=roads[i+1].pts;
+   if(length(groundRun)>=60){
+    if(last.kind!=='overpass'||n.kind!=='overpass')break;
+    const l=solve([last],true),r=solve([n],true);
+    if(l&&r&&length(groundRun.slice(l.b,groundRun.length-r.a))>=60)break;
+   }
+  }
+  group.push(n);
+ }
+ solve(group);
+}
+for(let i=roads.length-1;i>=0;i--)if(roads[i].absorbed)roads.splice(i,1);
+decks.push({id:'I15',kind:'platform',cls:'freeway',half:42,pts:[[1950,300]],y:[4],from:'I15',to:'I15'});
 console.error('ROAD COUNT',roads.length,'deck',roads.filter(r=>r.needsDeck).length);
 // Emit metric coordinates as decimals, including exact lattice positions.
 // Keep integer indices and metadata distinct from distances in metres.
@@ -695,4 +883,4 @@ function coordinate(key,value) {
 }
 // Keep the large source one-byte while preserving the Unicode link IDs.
 const output=(key,rows)=>'export const '+key+' = [\n'+rows.map(o=>'  '+JSON.stringify(o,coordinate).replaceAll('–','\\u2013')).join(',\n')+'\n];\n';
-process.stdout.write('// Generated by tools/world2/road_route.mjs\nexport const CROSS = '+JSON.stringify(CROSS)+';\n'+output('ROADS2',roads)+output('JUNCTIONS',junctions));
+process.stdout.write('// Generated by tools/world2/road_route.mjs\nexport const CROSS = '+JSON.stringify(CROSS)+';\n'+output('ROADS2',roads)+output('JUNCTIONS',junctions)+output('DECKS',decks));

@@ -223,7 +223,84 @@ def main():
                 assert h['userData']['rails']['stretches'] > 0 and h['userData']['rails']['posts'] > 0
                 assert h['userData']['rails']['laneStretches'] == 0
                 assert h['userData']['decals']['junctions'] == 25
+            if not args.preview_only:
+                check_decks(browser, url, profile, args.shots)
         browser.close()
+
+
+PART_A = '9805351458b71a41342fbc385b70895619cd4cc9'
+DECK_POSES = {
+    'I15': (1989, 392, 1950, 300, 36, True),
+    'C20': (950, 2283, 915, 2272, 7.3, True),
+    'I17': (1845, 393, 1850, 337, 16, True),
+    'under': (1094, -1375, 1117, -1369, 2, True),
+    'ramp': (1131, -1431, 1120, -1385, 16, True),
+    'Plainview': (938, -1248, 880, -1240, 24, True),
+    'Farmgate': (1560, 391, 1607, 425, 21, True),
+    'C13': (2090, 270, 2015, 275, 25, True),
+    'junction_fix': CAMERAS['cross_junction'],
+    'airport_fix': (699, 1618, 700, 1650, 42, True),
+}
+
+
+DECK_SHOT = """([name,x,z,u,v,dy])=>{
+  const {camera,renderer,scene,world2:w,STATE,skyAtHour,applySkyParams}=__VH;
+  STATE.timeOfDay=12; applySkyParams(skyAtHour(12));
+  w.prime(x,z);
+  const fixed={I15:[36,4],C20:[dy,6.6],I17:[16,4],ramp:[16,18.5],C13:[25,4]};
+  const [y,target]=fixed[name]||[w.heightAt(x,z)+dy,w.heightAt(u,v)+2];
+  camera.position.set(x,y,z);camera.lookAt(u,target,v);
+  w.update(x,z,1/60);
+  renderer.render(scene,camera);
+  return renderer.domElement.toDataURL('image/png').split(',')[1];
+}"""
+
+
+def check_decks(browser, url, profile, directory):
+    # Install both sides before drawing or encoding any screenshots.
+    results, pages = [], []
+    for side in ('base', 'head'):
+        ctx = context(browser, profile, side == 'base', PART_A)
+        page, errors = open_world_page(ctx, url+'/index.html', BUDGET_QUERY, profile)
+        mem = heap(page, ctx.new_cdp_session(page))['total']
+        pages.append((side, ctx, page, errors, mem))
+    for side, ctx, page, errors, mem in pages:
+        prefix = directory / f'{profile}-{side}-RB'
+        calls = [r['totalCalls'] for r in page.evaluate(BUDGET_EVAL, POSES)]
+        road = page.evaluate(CHECK_ROAD_POSES, ROAD_POSES)
+        stats = page.evaluate(MEASURE)
+        if profile in ('PHONE_LOW', 'DESKTOP_HIGH'):
+            for name, pose in DECK_POSES.items():
+                data = page.evaluate(DECK_SHOT, [name,*pose])
+                Path(f'{prefix}-{name}.png').write_bytes(base64.b64decode(data))
+        extra = page.evaluate("""() => __VH.scene.children.filter(o=>o.name==='W2 structures')
+            .reduce((n,o)=>n+o.geometry.index.count/3,0)""")
+        results.append(dict(stats, heap=mem, calls=calls+road['calls'], extra=extra))
+        assert not errors, errors
+        if side == 'head':
+            assert page.evaluate("typeof __VH.world2.deckHeightAt==='function'"), 'RB8 missing deck surface'
+            assert all(road['stable'])
+            if profile in ('PHONE_LOW', 'DESKTOP_HIGH'):
+                page.goto(url+'/tools/world_preview/world.html')
+                page.wait_for_function('window.__preview?.ready', timeout=120000)
+                page.get_by_label('遊戲道路資料').check()
+                assert page.get_by_text('待接路 (part C)', exact=False).count()
+                for name in ('I15', 'C20-C21#0', 'Ridgeview-Orchards#12'):
+                    page.get_by_role('button', name=name, exact=True).click()
+                    page.wait_for_function('window.__preview.deckView === "'+name+'"')
+                    page.screenshot(path=f'{prefix}-{name}-preview.png')
+                print('RB9 PASS', profile, flush=True)
+        ctx.close()
+    b, h = results
+    print('RB6', profile, json.dumps(results), flush=True)
+    assert 0 < h['extra'] and h['triangles']+h['extra'] <= min(105000, b['triangles']+45000)
+    assert h['maps'] == b['maps'] and h['lights'] == b['lights']
+    assert h['heap'] <= b['heap'] + 4*1024**2
+    assert all(x <= y+2 for x, y in zip(h['calls'], b['calls']))
+    assert h['install'] <= (1500 if profile == 'DESKTOP_HIGH' else 3000)
+    if profile == 'PHONE_LOW':
+        assert h['install'] <= b['install']+300
+    print('RB6 RB8 PASS', profile, flush=True)
 
 
 if __name__ == '__main__':
