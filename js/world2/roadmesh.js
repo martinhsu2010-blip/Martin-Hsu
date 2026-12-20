@@ -373,6 +373,10 @@ export function installRoads(T, scene, roads, profiles, junctions, fills, cross,
 
     const decalBit = 1 << layers.length;
     for (const d of feat.decals) markBox(d.x - d.platR, d.z - d.platR, d.x + d.platR, d.z + d.platR, decalBit);
+    for(const d of decks)if(d.kind==='platform'){
+        const [[x,z]]=d.pts;
+        markBox(x-d.half,z-d.half,x+d.half,z+d.half,decalBit);
+    }
     const decalMesh = new T.Mesh(new T.BufferGeometry(), new T.MeshLambertMaterial({
         vertexColors: true, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -8, polygonOffsetUnits: -4
     }));
@@ -556,6 +560,14 @@ export function installRoads(T, scene, roads, profiles, junctions, fills, cross,
         for (const d of feat.decals) {
             for (const z of d.zebras) { emitStrip(z, -z.half, z.half, 0.062, 0.52, 0.98, 0.54, 0.96); zebras++; }
             for (const s of d.stopLines) { emitStrip(s, -s.half, 0, 0.064, 0.02, 0.48, 0.17, 0.33); stopLines++; }
+        }
+        // Reuse the apron quadrant of the junction atlas for the central patch.
+        for(const d of decks)if(d.kind==='platform'){
+            const [[x,z]]=d.pts,y=d.y[0]+.025,r=d.half*.64,i=pos.length/3;
+            pos.push(x-r,y,z-r,x-r,y,z+r,x+r,y,z-r,x+r,y,z+r);
+            for(let k=0;k<4;k++){nrm.push(0,1,0);col.push(1,1,1);}
+            uv.push(.01,.99,.01,.51,.49,.99,.49,.51);
+            idx.push(i,i+1,i+2,i+2,i+1,i+3);
         }
         mesh.userData = { junctions: feat.decals.length, zebras, stopLines };
         finalizeGeometry(T, mesh.geometry, out);
@@ -744,6 +756,8 @@ function buildStructures(T,geometry,plans,H,joinFrame) {
                 }
                 quad(sidePoint(a,0),sidePoint(b,0),sidePoint(a,0,-.9),sidePoint(b,0,-.9));
                 if (!plans.some(s=>s.d!==d&&roadDistance(m.x,m.z,s.d)<s.d.half+2)) {
+                    quad(sidePoint(a,-1.05,.02),sidePoint(b,-1.05,.02),
+                        sidePoint(a,-.72,.02),sidePoint(b,-.72,.02),.93);
                     beam(a,b,-.5,0,0,1,.56);
                     if(top-H(m.x,m.z)<=2)quad(sidePoint(a,0,-.9),sidePoint(b,0,-.9),
                         [a.x,H(a.x,a.z)-.3,a.z],[b.x,H(b.x,b.z)-.3,b.z]);
