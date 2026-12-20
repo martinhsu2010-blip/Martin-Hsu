@@ -690,8 +690,11 @@ gate('RC4',()=>{
 });
 gate('RC6',()=>{
   const main=bakeTerrain({roads:baseline.ROADS2,junctions:baseline.JUNCTIONS});
+  const oldWater=createWaterData(main).waterAt,newWater=createWaterData(baked).waterAt;
   let cells=0,max=0;
   for(let i=0;i<main.grid.length;i++)if(main.grid[i]!==baked.grid[i]){
+    const x=GRID.x0+i%GRID.nx*GRID.step,z=GRID.z0+Math.floor(i/GRID.nx)*GRID.step;
+    assert(!oldWater(x,z)&&!newWater(x,z),'water bed changed '+[x,z]);
     cells++;max=Math.max(max,Math.abs(main.grid[i]-baked.grid[i]));
     assert(base.grid[i]>=.5);
   }

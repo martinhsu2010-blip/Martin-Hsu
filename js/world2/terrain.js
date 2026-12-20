@@ -169,7 +169,14 @@ function carve(grid,heightAt,roads,junctions,profiles,fills) {
           const seam=i===1&&t===0&&!r.entryInset&&r.entry||i===pts.length-1&&t===1&&!r.exitInset&&r.exit;
           const along=seam?((X-x)*a+(Z-z)*b)/denom:t;
           const taper=seam?Math.max(0,1-Math.max(0,Math.abs(along-t)*Math.sqrt(denom)-3)/10):1;
-          assign(X,Z,k,score,w*taper,ys[i-1]+along*(ys[i]-ys[i-1]));
+          // The freeway apron reaches into the river bank. Fade the
+          // vertical curve back to the original bed before the outer verge.
+          if(seam&&r.cls==='freeway'&&f>.5){
+            const original=t===1?ys[i]-r.exit:ys[i-1]-r.entry;
+            const mix=Math.min(1,(f-.5)*4);
+            const y=ys[i-1]+along*(ys[i]-ys[i-1]);
+            assign(X,Z,k,score,w,original*mix+(grid[k]+taper*(y-grid[k]))*(1-mix));
+          }else assign(X,Z,k,score,w*taper,ys[i-1]+along*(ys[i]-ys[i-1]));
         }
     }
   }
