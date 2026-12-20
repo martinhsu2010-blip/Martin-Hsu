@@ -287,7 +287,9 @@ try {
     assert.deepEqual(results.ends.map(r=>[r.id,r.end,r.offset]),expectedEnds);
     assert.deepEqual(results.seams.map(r=>[r.id,r.end,r.road]),expectedSeams);
     assert(results.seams.every(r=>!r.known&&r.pass));
-    for(const leg of DECKS.filter(d=>d.from==='I16'&&d.cls==='freeway'||d.to==='I15'&&d.id.startsWith('I16–')))
+    const legs=ROADS2.filter(r=>r.link==='I16–I15'&&r.deck&&(r.from==='I16'||r.to==='I15'));
+    assert.equal(legs.length,2);
+    for(const leg of legs)
         for(const reverse of [false,true])assert(results.drives.some(r=>r.id===leg.id&&r.reverse===reverse&&r.pass));
     await page.reload();
     await page.waitForFunction(()=>window.__VH?.world2?.chunks>0);

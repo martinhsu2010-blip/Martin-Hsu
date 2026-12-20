@@ -373,10 +373,14 @@ export function installRoads(T, scene, roads, profiles, junctions, fills, cross,
 
     const decalBit = 1 << layers.length;
     for (const d of feat.decals) markBox(d.x - d.platR, d.z - d.platR, d.x + d.platR, d.z + d.platR, decalBit);
-    for(const d of decks)if(d.kind==='platform'){
-        const [[x,z]]=d.pts;
-        markBox(x-d.half,z-d.half,x+d.half,z+d.half,decalBit);
-    }
+    // Isolate the two apron quads in the same batch. When no ground
+    // junction is nearby, cull just the local quad against the camera.
+    const aprons=decks.filter(d=>d.kind==='platform').map((d,i)=>{
+        const [[x,z]]=d.pts,mask=128<<i;
+        markBox(x-d.half,z-d.half,x+d.half,z+d.half,mask);
+        return {mask,sphere:new T.Sphere(new T.Vector3(x,d.y[0],z),d.half)};
+    });
+    let decalBounds;
     const decalMesh = new T.Mesh(new T.BufferGeometry(), new T.MeshLambertMaterial({
         vertexColors: true, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -8, polygonOffsetUnits: -4
     }));
@@ -597,13 +601,22 @@ export function installRoads(T, scene, roads, profiles, junctions, fills, cross,
             const offset = offsets.get(tile + a * 4096 + b);
             if (offset !== undefined) nearby |= data[offset];
         }
+        let apron=-1;
+        if(!(nearby&decalBit))for(let i=0;i<aprons.length;i++)if(nearby&aprons[i].mask)apron=i;
         for (const { mesh, bit, cls } of layers) {
-            mesh.visible = !!(nearby & bit);
+            mesh.visible = !!(nearby & bit)||cls==='decals'&&apron>=0;
             if (mesh.visible && !mesh.geometry.index) {
                 if (cls === 'rails') populateRails(mesh);
                 else if (cls === 'decals') populateDecals(mesh);
                 else if (cls === 'structures') buildStructures(T,mesh.geometry,planStructures(decks,heightAt,roads),heightAt,joinFrame);
                 else populateRoad(cls, mesh);
+            }
+            if(cls==='decals'&&mesh.visible){
+                const g=mesh.geometry;
+                if(!decalBounds){g.computeBoundingSphere();decalBounds=g.boundingSphere;}
+                g.boundingSphere=apron<0?decalBounds:aprons[apron].sphere;
+                if(apron<0)g.setDrawRange(0,g.index.count);
+                else g.setDrawRange(g.index.count-6*(aprons.length-apron),6);
             }
         }
     }
