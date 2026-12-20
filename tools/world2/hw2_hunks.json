@@ -56,6 +56,10 @@
     "            if (globalThis.__VH_W2_ACTIVE) return W2.heightAt(x, z);\n            const base = baseTerrain(x, z);\n"
   ],
   [
+    "        // 環狀高架快速道路：架在第 110、-600 大道與 z 240、-600 橫街上方，高 10 m；4 條匝道通往海岸、郊區、北區、老城區\n",
+    "        function groundHeight(x, z, yRef) {\n            if (globalThis.__VH_W2_ACTIVE && W2?.deckHeightAt) {\n                return W2.deckHeightAt(x, z, yRef) ?? terrainHeight(x, z);\n            }\n            return terrainHeight(x, z);\n        }\n\n        function playerGroundHeight(x, z) {\n            return groundHeight(x, z, PLAYER.body.position.y);\n        }\n\n        // 環狀高架快速道路：架在第 110、-600 大道與 z 240、-600 橫街上方，高 10 m；4 條匝道通往海岸、郊區、北區、老城區\n"
+  ],
+  [
     "        (function buildElevatedData() {\n",
     "        (function buildElevatedData() {\n            if (globalThis.__VH_W2_ACTIVE) return;\n"
   ],
@@ -66,6 +70,10 @@
   [
     "            // Largest origin-relative Kenney visual/collision extents, rounded up, plus 1 unit.\n",
     "            if (globalThis.__VH_W2_ACTIVE) return;\n            // Largest origin-relative Kenney visual/collision extents, rounded up, plus 1 unit.\n"
+  ],
+  [
+    "                const isRunning = INPUT.shift;\n",
+    "                // Bind the existing H-W2 foot clamp to the player's support surface.\n                const terrainHeight = playerGroundHeight;\n                const isRunning = INPUT.shift;\n"
   ],
   [
     "                const groundBase = tH > 0.05 ? tH : 0;\n                if (tH > 0.05 && this.body.position.y < tH + 1.22) {\n",
@@ -80,8 +88,20 @@
     "                if (globalThis.__VH_W2_ACTIVE) this.chassisBody.position.set(cfg.x, cfg.y ?? 1.15, cfg.z);\n                else this.chassisBody.position.set(cfg.x || 103, 1.15, cfg.z || 26);\n"
   ],
   [
+    "                this.vehicle.addToWorld(physicsWorld);\n",
+    "                if (globalThis.__VH_W2_ACTIVE && W2?.deckHeightAt) {\n                    // Cannon needs a ground body for tire friction. This stationary\n                    // reference has no shapes and is never added to the world.\n                    this.deckHeightAt = W2.deckHeightAt;\n                    const deck = new CANNON.Body({ mass: 0 });\n                    const cast = this.vehicle.castRay;\n                    this.vehicle.castRay = function (wheel) {\n                        // updateVehicle refreshed the wheel transforms before the ray pass.\n                        const p = wheel.chassisConnectionPointWorld, dir = wheel.directionWorld;\n                        let y = W2.deckHeightAt(p.x, p.z, p.y);\n                        if (y === null || dir.y >= -0.1) return cast.call(this, wheel);\n                        // Where adjacent decks overlap, keep both axles on the\n                        // chassis surface if a wheel would jump across a step\n                        // steeper than the maximum road grade (12 percent).\n                        const center = this.chassisBody.position;\n                        const top = W2.deckHeightAt(center.x, center.z, center.y);\n                        const dx = p.x - center.x, dz = p.z - center.z;\n                        if (top !== null && Math.abs(y - top) > 0.12 * Math.sqrt(dx * dx + dz * dz) + 0.005) y = top;\n                        const hit = wheel.raycastResult;\n                        hit.reset();\n                        const distance = (y - p.y) / dir.y;\n                        const rest = wheel.suspensionRestLength;\n                        if (distance > rest + wheel.radius) {\n                            wheel.suspensionLength = rest;\n                            wheel.suspensionRelativeVelocity = 0;\n                            wheel.clippedInvContactDotSuspension = 1;\n                            dir.scale(-1, hit.hitNormalWorld);\n                            return -1;\n                        }\n                        hit.body = deck;\n                        hit.hasHit = wheel.isInContact = true;\n                        hit.distance = distance;\n                        hit.hitPointWorld.set(p.x + distance * dir.x, y, p.z + distance * dir.z);\n                        hit.hitNormalWorld.set(0, 1, 0);\n                        wheel.suspensionLength = Math.max(rest - wheel.maxSuspensionTravel, distance - wheel.radius);\n                        // Vertical component of v + omega x r, without a scratch allocation.\n                        const b = this.chassisBody, omega = b.angularVelocity;\n                        const vy = b.velocity.y + omega.z * (hit.hitPointWorld.x - b.position.x)\n                            - omega.x * (hit.hitPointWorld.z - b.position.z);\n                        wheel.clippedInvContactDotSuspension = -1 / dir.y;\n                        wheel.suspensionRelativeVelocity = vy * wheel.clippedInvContactDotSuspension;\n                        return distance;\n                    };\n                }\n                this.vehicle.addToWorld(physicsWorld);\n"
+  ],
+  [
+    "                const gy = p.y !== undefined ? p.y : terrainHeight(p.x, p.z);\n",
+    "                const gy = p.y !== undefined ? p.y : groundHeight(p.x, p.z, this.chassisBody.position.y);\n"
+  ],
+  [
     "                if (!inTerrainRegion(p.x, p.z, 5)) return;\n",
     "                if (!globalThis.__VH_W2_ACTIVE && !inTerrainRegion(p.x, p.z, 5)) return;\n"
+  ],
+  [
+    "                    const tH = terrainHeight(tmp.x, tmp.z);\n",
+    "                    const tH = groundHeight(tmp.x, tmp.z, tmp.y);\n"
   ],
   [
     "            WORLD.crateInstancedMesh.instanceMatrix.needsUpdate = true;\n            WORLD.barrelInstancedMesh.instanceMatrix.needsUpdate = true;\n            WORLD.coneBaseInstancedMesh.instanceMatrix.needsUpdate = true;\n            WORLD.coneBodyInstancedMesh.instanceMatrix.needsUpdate = true;\n            WORLD.coneStripeInstancedMesh.instanceMatrix.needsUpdate = true;\n",
@@ -93,11 +113,11 @@
   ],
   [
     "                        heading: PLAYER.heading\n",
-    "                        y: globalThis.__VH_W2_ACTIVE ? terrainHeight(pos.x + 3.5, pos.z + 3.5) + 1.15 : undefined,\n                        heading: PLAYER.heading\n"
+    "                        y: globalThis.__VH_W2_ACTIVE ? groundHeight(pos.x + 3.5, pos.z + 3.5, PLAYER.body.position.y) + 1.15 : undefined,\n                        heading: PLAYER.heading\n"
   ],
   [
     "                PLAYER.body.position.set(cPos.x - 3.2, cPos.y + 0.6, cPos.z);\n",
-    "                PLAYER.body.position.set(cPos.x - 3.2, cPos.y + 0.6, cPos.z);\n                if (globalThis.__VH_W2_ACTIVE) PLAYER.body.position.y = Math.max(PLAYER.body.position.y, terrainHeight(cPos.x - 3.2, cPos.z) + 1.22);\n"
+    "                PLAYER.body.position.set(cPos.x - 3.2, cPos.y + 0.6, cPos.z);\n                if (globalThis.__VH_W2_ACTIVE) PLAYER.body.position.y = Math.max(PLAYER.body.position.y, groundHeight(cPos.x - 3.2, cPos.z, cPos.y) + 1.22);\n"
   ],
   [
     "                requestAnimationFrame(() => { if (WMAP.open) wmSelect(null); });\n",
@@ -106,6 +126,10 @@
   [
     "            if (mode === 'DELIVERY') { goToNearestDepot(); return; }\n",
     "            if (globalThis.__VH_W2_ACTIVE) return showBanner(() => tr('world2_unavailable'), () => '');\n            if (mode === 'DELIVERY') { goToNearestDepot(); return; }\n"
+  ],
+  [
+    "            closeModals();\n            const groundY = (y !== null && y !== undefined) ? y - 1.8 : terrainHeight(x, z);\n",
+    "            if (globalThis.__VH_W2_ACTIVE && y == null) {\n                const body = STATE.mode === 'CAR' && STATE.currentVehicle ? STATE.currentVehicle.chassisBody : PLAYER.body;\n                y = groundHeight(x, z, body.position.y) + 1.8;\n            }\n            closeModals();\n            const groundY = (y !== null && y !== undefined) ? y - 1.8 : terrainHeight(x, z);\n"
   ],
   [
     "            closeModals();\n            const groundY = (y !== null && y !== undefined) ? y - 1.8 : terrainHeight(x, z);\n",
