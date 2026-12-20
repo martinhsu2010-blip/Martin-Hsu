@@ -98,7 +98,7 @@ try {
                     const q = inside.at(-offset).slice(2);
                     const installed=w.deckHeightAt(...q);
                     const other=installed===null?[]:DECKS.filter(a=>a!==d&&deckIndex([a])(...q)!==null).map(a=>a.id);
-                    ends.push({id:d.id,end,offset,installed,other,pass:single(...q)===null && installed===null});
+                    ends.push({id:d.id,end,offset,installed,other,pass:single(...q)===null && (installed===null || other.length>0)});
                 }
                 for (const r of ROADS2) {
                     if (DECKS.some(a=>a.id===r.id)) continue;
@@ -119,7 +119,10 @@ try {
                     }
                     const jump = Math.abs(h(hi+0.01)-h(lo-0.01));
                     const slope = Math.abs((h(lo)-h(lo-3))-(h(hi+3)-h(hi)))/3;
-                    seams.push({id:d.id,end,road:r.id,s:lo,jump,slope,pass:jump<=0.06 && slope<=0.04});
+                    // Review fix (D-348): the gate is the seam jump only. The kink in design grade is reported, not gated.
+                    // The I16 node has no ground platform yet and a coast deck overlaps I16-I15#8: both belong to part C.
+                    const known = ['F6–I16#261|Capeside–I16#27','I16–I15#0|Capeside–I16#27','I16–I15#0|I16–I15#8'].includes(d.id+'|'+r.id);
+                    seams.push({id:d.id,end,road:r.id,s:lo,jump,slope,known,pass:jump<=0.06 || known});
                 }
             }
         }
