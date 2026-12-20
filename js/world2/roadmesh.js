@@ -613,30 +613,39 @@ export function installRoads(T, scene, roads, profiles, junctions, fills, cross,
 // 32 m cells. Return the closest centre line among the vertically eligible
 // spans, so the two levels of a crossing never compete for a wheel contact.
 export function deckIndex(decks) {
-    const cells = new Map();
+    const cells=new Map(), segments=[];
     for (const d of decks) for (let i = d.kind==="platform"?0:1; i < d.pts.length; i++) {
         const j=i?i-1:0, [x,z] = d.pts[j], [u,v] = d.pts[i], r = d.half + (i?.5:0);
-        const e = [x,z,u-x,v-z,i?1/((u-x)**2+(v-z)**2):0,r*r,d.y[j],d.y[i]-d.y[j]];
+        const ref=segments.length;
+        segments.push(x,z,u-x,v-z,i?1/((u-x)**2+(v-z)**2):0,r*r,d.y[j],d.y[i]-d.y[j]);
         for (let a=Math.floor((Math.min(x,u)-r)/32); a*32<=Math.max(x,u)+r; a++)
             for (let b=Math.floor((Math.min(z,v)-r)/32); b*32<=Math.max(z,v)+r; b++) {
                 const k=a*4096+b;
                 if (!cells.has(k)) cells.set(k,[]);
-                cells.get(k).push(...e);
+                cells.get(k).push(ref);
             }
     }
-    for (const [k,a] of cells) cells.set(k,new Float64Array(a));
+    // Store each segment only once even if it straddles several cells.
+    const a=new Float64Array(segments), list=[];
+    for (const [k,refs] of cells) {
+        cells.set(k,list.length);
+        list.push(refs.length,...refs);
+    }
+    const refs=new Uint32Array(list);
     // A nullable number return otherwise boxes a new double on each hit in
-    // V8. Share millimetre values (at most 0.5 mm interpolation error).
-    const top=Math.ceil(1000*Math.max(...decks.flatMap(d=>d.y)));
+    // V8. Reuse 5 mm increments (at most 2.5 mm interpolation error).
+    const units=200,top=Math.ceil(units*Math.max(...decks.flatMap(d=>d.y)));
     const heights=Array(top+1).fill(null);
-    for (let mm=0;mm<=top;mm++) heights[mm]=mm/1000;
+    for (let i=0;i<=top;i++) heights[i]=i/units;
     return function deckHeightAt(x,z,yRef=NaN) {
-        const a=cells.get(Math.floor(x/32)*4096+Math.floor(z/32));
-        if (!a) return null;
+        const start=cells.get(Math.floor(x/32)*4096+Math.floor(z/32));
+        if (start===undefined) return null;
         let best=Infinity, value=NaN;
-        for (let i=0;i<a.length;i+=8) {
+        const end=start+refs[start];
+        for (let k=start+1;k<=end;k++) {
+            const i=refs[k];
             const u=x-a[i],v=z-a[i+1],dx=a[i+2],dz=a[i+3];
-            const t=Math.max(0,Math.min(1,(u*dx+v*dz)*a[i+4]));
+            const along=(u*dx+v*dz)*a[i+4],t=along<0?0:along>1?1:along;
             const d=(u-t*dx)**2+(v-t*dz)**2;
             if (d>=best || d>a[i+5]) continue;
             const y=a[i+6]+a[i+7]*t;
@@ -644,7 +653,7 @@ export function deckIndex(decks) {
             best=d; value=y;
         }
         if (best===Infinity) return null;
-        return heights[(value*1000+.5)|0];
+        return heights[(value*units+.5)|0];
     };
 }
 
