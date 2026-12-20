@@ -697,3 +697,23 @@ gate('RC6',()=>{
   }
   console.log('RC6',cells,max);
 });
+gate('RC5',()=>{
+  const at=meshModule.deckIndex(DECKS);
+  let seams=0,jump=0,slope=0;
+  for(const d of spans)for(const end of [0,-1]){
+    const p=d.pts.at(end),inside=d.pts.at(end?-2:1);
+    for(const r of surfaced){
+      const next=dist(p,r.pts[0])<1e-5?r.pts[1]:dist(p,r.pts.at(-1))<1e-5?r.pts.at(-2):null;
+      if(!next)continue;
+      const sample=(q,s)=>{
+        const [x,z]=p.map((v,k)=>v+(q[k]-v)*s/dist(p,q));
+        return at(x,z,d.y.at(end))??baked.heightAt(x,z);
+      };
+      jump=Math.max(jump,Math.abs(sample(inside,.01)-sample(next,.01)));
+      slope=Math.max(slope,Math.abs(sample(inside,3)-d.y.at(end)+sample(next,3)-baked.heightAt(...p))/3);
+      seams++;
+    }
+  }
+  console.log('RC5',{seams,jump,slope});
+  assert(seams&&jump<=.06&&slope<=.04);
+});

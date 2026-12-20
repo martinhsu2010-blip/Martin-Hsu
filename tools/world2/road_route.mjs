@@ -720,11 +720,12 @@ const south=routes.find(r=>r.a.id==='C17');
 south.pts=smooth([point(south.a),[2048,1800],[1890,1980],point(south.b)]);
 const approaches={
  'Farmgate–I15':[null,81,[1790,475],[1920,424]],
+ 'Plainview–Orchards':[null,null,[800,-1140]],
  'Midvale–I12':[null,117], 'East Gate–I12':[null,229,[730,-202]],
  'Solar Fields–I12':[null,98,[1000,190]],
  'Airport Town–I14':[null,193], 'I14–I18':[165,340],
  'I14–I17':[22,210], 'Southgate–I17':[null,356],
- 'Hillcrest–I13':[null,212,[590,912]], 'Airport Town–I13':[null,90],
+ 'Hillcrest–I13':[null,212,[439,899],[590,912]], 'Airport Town–I13':[null,90],
  'Cargo Park–I18':[null,147,[160,1900]], 'Vice Speedway–I18':[null,125,[-35,1815],[52,1870],[104,2016]],
  'Capeside–I16':[null,109,[1586,-1168],[1649,-1240],[1690,-1320]],
  'Ridgeview–I16':[null,212,[1380,-1360],[1580,-1370],[1625,-1490],[1635,-1570]],
@@ -807,10 +808,7 @@ const junctions=nodes.map(({id,x,z,kind,origin,moved,searchRadius})=>({
 })).filter(n=>n.kind!=='via'&&n.kind!=='terminal');
 // Part B. Keep the original approach profiles as smoothing context when a
 // ramp takes the last few stations. Only the surviving points get a bed.
-if(process.argv.includes("--beds")){
- process.stdout.write(JSON.stringify({roads,junctions}));
- process.exitCode=0;
-} else {
+const design=process.argv.includes('--beds')?structuredClone({roads,junctions}):null;
 const ground=bakeTerrain({roads,junctions});
 const freeways=roads.filter(r=>r.cls==='freeway'&&!r.needsDeck);
 function crossing(p,local=false){
@@ -995,6 +993,35 @@ for(const r of runs)if(r.kind&&!r.deck){
  solve(group);
 }
 for(let i=roads.length-1;i>=0;i--)if(roads[i].absorbed)roads.splice(i,1);
+// Add a quadratic ordinate measured from the tangent point. Its derivative
+// reaches zero there, so the rest of the crest and the clearance survive.
+for(const [i,r] of roads.entries())if(r.deck)for(const reverse of [false,true]){
+ const land=roads[i+(reverse?1:-1)];
+ if(!land||land.link!==r.link||land.needsDeck)continue;
+ const k=j=>reverse?r.y.length-1-j:j;
+ const grade=(r.y[k(1)]-r.y[k(0)])/dist(r.pts[k(1)],r.pts[k(0)]);
+ const rise=r.link==='C21–C22'?.03:r.over?
+   (land.pts.length===4?(reverse?.43:.41):r.link==='Downside–Vice Land'&&!reverse?.80:
+     r.link==='Airport Town–Cargo Park'&&reverse?.72:.62):
+   Math.max(0,Math.min(.38,grade*8+.08));
+ const L=Math.min(land.pts.length===4?25:32,length(r.pts)-48*(r.from==='I16'||r.to==='I16'));
+ if(L>0)for(let j=0,d=0;j<r.y.length&&d<L;j++){
+   if(j)d+=dist(r.pts[k(j-1)],r.pts[k(j)]);
+   r.y[k(j)]+=rise*Math.max(0,1-d/L)**2;
+ }
+ const side=reverse?'entry':'exit';
+ land[side]=rise;
+ // Grade the same approach in the pre-extension survey. Keep every
+ // original station, including those replaced by the elevated ramp.
+ if(design){
+   const before=design.roads.find(a=>a.id===land.id);
+   before[side]=rise;
+   before[side+'Inset']=before.pts.length-land.pts.length;
+ }
+}
+if(design){
+ process.stdout.write(JSON.stringify(design));
+}else{
 const platforms=['I15','I16'].map(id=>({id,kind:'platform',cls:'freeway',half:42,
  pts:[point(byId.get(id))],y:[id==='I15'?4:3.2],from:id,to:id,needsDeck:true,deck:true}));
 console.error('ROAD COUNT',roads.length,'deck',roads.filter(r=>r.needsDeck).length);
