@@ -309,11 +309,13 @@ def check_access(browser, url, profile, directory):
                  freeway=(1665,-1505,1740,-1560,22,True),
                  town=(1590,1890,1650,2000,105,True),
                  I14=(1000,1880,880,1830,60,True), ramp=DECK_POSES['ramp'])
-    results = []
+    results, pages = [], []
     for side in ('main', 'head'):
         ctx = context(browser, profile, side == 'main', 'e0b8d56')
         page, errors = open_world_page(ctx, url+'/index.html', BUDGET_QUERY, profile)
         mem = heap(page, ctx.new_cdp_session(page))['total']
+        pages.append((side, ctx, page, errors, mem))
+    for side, ctx, page, errors, mem in pages:
         calls = page.evaluate(CHECK_ROAD_POSES, list(DECK_POSES.values()))['calls']
         stats = page.evaluate(MEASURE)
         extra = page.evaluate("""() => __VH.scene.children.filter(o=>o.name==='W2 structures')

@@ -510,24 +510,26 @@ for (const road of ROADS2) {
     gameRoads.add(groups.lab.children.at(-1));
   }
 }
-label('I15 平台',1950,36,300,.7);
+for(const {id,x,z} of JUNCTIONS.filter(n=>['I15','I16'].includes(n.id))){
+label(id+' 平台',x,36,z,.7);
 gameRoads.add(groups.lab.children.at(-1));
 const platform=new THREE.Mesh(new THREE.CircleGeometry(42,48),new THREE.MeshBasicMaterial({color:0xce54ff,depthTest:false}));
 platform.rotation.x=-Math.PI/2;
-platform.position.set(1950,4,300);
+platform.position.set(x,id==='I15'?4:3.2,z);
 platform.renderOrder=21;
 gameRoads.add(platform);
+}
 gameRoads.visible = false;
 scene.add(gameRoads);
 const roadToggle = document.createElement('label');
 const roadInput = document.createElement('input');
 roadInput.type = 'checkbox';
 roadInput.onchange = () => { gameRoads.visible = roadInput.checked; };
-roadToggle.append(roadInput, ' 遊戲道路資料 · 橋 / 高架 / I15 平台 · 待接路 (part C)');
+roadToggle.append(roadInput, ' 遊戲道路資料 · 橋 / 高架 / I15 / I16 平台 · 待接路 (part C)');
 document.getElementById('ui').append(roadToggle);
 const V = { top: [[-250, 4300, 4000], [350, 0, 150]], river: [[520, 150, 700], [-300, 0, 420]], city: [[-1000, 320, -1250], [-250, 20, -350]], mount: [[-450, 420, 1350], [-1120, 120, 720]], coast: [[900, 260, 700], [380, 0, 120]], south: [[-300, 300, 1900], [260, 20, 1100]], vista: [[-480, 230, 1420], [-860, 60, 1080]],
   air: [[500, 240, 1500], [1050, 0, 1050]], sbay: [[900, 380, 3300], [900, 60, 2100]], sbay2: [[250, 220, 2800], [900, 100, 2050]], bayside: [[1650, 220, 800], [2000, 10, 400]], light: [[1400, 120, -1100], [1740, 30, -1560]], sol: [[1236, 230, 150], [1236, 40, -420]], farm: [[900, 400, 200], [1650, 0, 950]], wild: [[300, 600, -1100], [300, 30, -1850]], town: [[500, 240, 650], [700, 10, 300]], east: [[800, 1300, 2300], [1600, 0, 600]] };
-for(const [name,x,z] of [['I15',1950,300],['C20-C21#0',952,2280],['Ridgeview-Orchards#12',1116,-1370]]){
+for(const [name,x,z] of [['I16',1740,-1560],['I15',1950,300],['C20-C21#0',952,2280],['Ridgeview-Orchards#12',1116,-1370]]){
   const button=document.createElement('button');
   button.textContent=name;
   button.onclick=()=>{

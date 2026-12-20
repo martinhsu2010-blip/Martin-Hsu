@@ -59,6 +59,7 @@ function profile(road,heightAt,hubs) {
       if(Math.abs(S[j]-S[i])<=window) {total+=Y[j];count++;}
     return total/count;
   });
+  if(road.rim)ys[last]=road.rim;
   const anchored=[];
   for(let i=0;i<=last;i++) {
     const [x,z]=pts[i];
@@ -157,7 +158,8 @@ function carve(grid,heightAt,roads,junctions,profiles,fills) {
           if(grid[k]<.5) continue;
           const d=Math.sqrt(d2),f=Math.max(0,(d-half)/blend),w=1-f*f*(3-2*f);
           const score=Math.fround(d<=half?2-d/32:w);
-          assign(X,Z,k,score,w,ys[i-1]+t*(ys[i]-ys[i-1]));
+          const taper=r.rim&&i===pts.length-1&&t===1?Math.max(0,1-d/14):1;
+          assign(X,Z,k,score,w*taper,ys[i-1]+t*(ys[i]-ys[i-1]));
         }
     }
   }

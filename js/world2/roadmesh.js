@@ -317,6 +317,7 @@ function finalizeGeometry(T, geometry, out) {
 
 const tileKey = (x, z) => Math.floor(x / 64) * 4096 + Math.floor(z / 64);
 
+const elevatedHub=id=>id==='I15'||id==='I16';
 export function installRoads(T, scene, roads, profiles, junctions, fills, cross, heightAt, decks) {
     const feat = planRoadFeatures(roads, profiles, junctions, fills, cross);
     const byId = new Map(roads.map(r => [r.id, r]));
@@ -414,8 +415,8 @@ export function installRoads(T, scene, roads, profiles, junctions, fills, cross,
             const count = r.deck ? S.length-1 : Math.ceil(L / 11.9), rows = [];
             for (let i = 0, j = 1; i <= count; i++) {
                 let s = r.deck ? S[i] : i * L / count;
-                if (r.deck && r.from==='I15') s=Math.max(s,42);
-                if (r.deck && r.to==='I15') s=Math.min(s,L-42);
+                if (r.deck && elevatedHub(r.from)) s=Math.max(s,42);
+                if (r.deck && elevatedHub(r.to)) s=Math.min(s,L-42);
                 while (j < r.pts.length - 1 && S[j] < s) j++;
                 const t = (s - S[j - 1]) / (S[j] - S[j - 1] || 1);
                 const [x, z] = r.pts[j - 1], [u, v] = r.pts[j];
@@ -645,7 +646,7 @@ export function deckIndex(decks) {
         for (let k=start+1;k<=end;k++) {
             const i=refs[k];
             const u=x-a[i],v=z-a[i+1],dx=a[i+2],dz=a[i+3];
-            // A zero inverse length denotes the I15 disc. Other spans end
+            // A zero inverse length denotes a platform disc. Other spans end
             // at their section planes, without a semicircular extension.
             const dot=u*dx+v*dz;
             if (dot<0 || dot>dx*dx+dz*dz) continue;
@@ -680,7 +681,7 @@ function roadDistance(x,z,f) {
 export function planStructures(decks,H,roads) {
     return decks.map(d=>{
         const bents=[],S=stationsOf(d.pts),length=S.at(-1);
-        const start=d.from==='I15'?42:0,end=length-(d.to==='I15'?42:0);
+        const start=elevatedHub(d.from)?42:0,end=length-(elevatedHub(d.to)?42:0);
         function bent(p,w) {
             const feet=[-w,w].map(offset=>{
                 const [x,,z]=sidePoint(p,offset);
@@ -689,7 +690,7 @@ export function planStructures(decks,H,roads) {
             bents.push({p,w,feet});
         }
         if (d.kind==='platform') {
-            for (const x of [-24,-8,8,24]) for (const z of [-15,15]) bent({x:1950+x,z:300+z,nx:0,nz:1,y:4},7);
+            for (const x of [-24,-8,8,24]) for (const z of [-15,15]) bent({x:d.pts[0][0]+x,z:d.pts[0][1]+z,nx:0,nz:1,y:d.y[0]},7);
         } else {
             const count=Math.ceil((end-start)/(d.cls==='freeway'?30:24)),f=roads.find(r=>r.id===d.over);
             for (let k=1;k<count;k++) {
@@ -729,19 +730,24 @@ function buildStructures(T,geometry,plans,H,joinFrame) {
             beam(shift(-.7),shift(.7),-w-1,w+1,-1.6,-.9,.41,true);
         }
         if (d.kind==='platform') {
+            const [[cx,cz]]=d.pts,top=d.y[0];
             const rim=k=>{
                 const nx=Math.cos(tau*k/96),nz=Math.sin(tau*k/96);
-                return {x:1950+42*nx,z:300+42*nz,nx,nz,y:4};
+                return {x:cx+d.half*nx,z:cz+d.half*nz,nx,nz,y:top};
             };
             for (let k=0;k<96;k++) {
                 const a=rim(k),b=rim(k+1),m=rim(k+.5);
                 for (const h of [0,-.9]) {
                     const i=pos.length/3,c=h?.32:.113;
-                    pos.push(1950,4+h,300,...sidePoint(a,0,h),...sidePoint(b,0,h));
+                    pos.push(cx,top+h,cz,...sidePoint(a,0,h),...sidePoint(b,0,h));
                     col.push(c,c,c,c,c,c,c,c,c);idx.push(i,i+2,i+1);
                 }
                 quad(sidePoint(a,0),sidePoint(b,0),sidePoint(a,0,-.9),sidePoint(b,0,-.9));
-                if (!plans.some(s=>s.d!==d&&roadDistance(m.x,m.z,s.d)<s.d.half+2)) beam(a,b,-.5,0,0,1,.56);
+                if (!plans.some(s=>s.d!==d&&roadDistance(m.x,m.z,s.d)<s.d.half+2)) {
+                    beam(a,b,-.5,0,0,1,.56);
+                    if(top-H(m.x,m.z)<=2)quad(sidePoint(a,0,-.9),sidePoint(b,0,-.9),
+                        [a.x,H(a.x,a.z)-.3,a.z],[b.x,H(b.x,b.z)-.3,b.z]);
+                }
             }
             continue;
         }
@@ -758,8 +764,9 @@ function buildStructures(T,geometry,plans,H,joinFrame) {
                 // the round platform. No asphalt faces overlap the disc.
                 const edge=w=>sidePoint(p,w);
                 const arc=w=>{
-                    const [x,y,z]=edge(w),scale=42/Math.hypot(x-1950,z-300);
-                    return [1950+(x-1950)*scale,y,300+(z-300)*scale];
+                    const [cx,cz]=d.pts.at(first?0:-1);
+                    const [x,y,z]=edge(w),scale=42/Math.hypot(x-cx,z-cz);
+                    return [cx+(x-cx)*scale,y,cz+(z-cz)*scale];
                 };
                 for(let k=-8;k<8;k++) {
                     const a=k*W/8,b=(k+1)*W/8;
@@ -789,7 +796,7 @@ function buildStructures(T,geometry,plans,H,joinFrame) {
             if (d.cls==='freeway') beam(p,q,-.3,.3,0,.9,.52);
         }
         for (const p of [rows[0],rows.at(-1)]) {
-            if (plans.some(s=>s.d!==d && roadDistance(p.x,p.z,s.d)<.1)||Math.hypot(p.x-1950,p.z-300)<42.1) continue;
+            if (plans.some(s=>s.d!==d && roadDistance(p.x,p.z,s.d)<.1)||plans.some(s=>s.d.kind==='platform'&&Math.hypot(p.x-s.d.pts[0][0],p.z-s.d.pts[0][1])<42.1)) continue;
             const bottom=w=>{const [x,,z]=sidePoint(p,w);return [x,H(x,z)-.3,z];};
             quad(sidePoint(p,-W),sidePoint(p,W),bottom(-W),bottom(W),.38);
         }

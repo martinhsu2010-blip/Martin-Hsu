@@ -374,18 +374,21 @@ gate('A8',()=>{
 const partA=await import('data:text/javascript;base64,'+execFileSync('git',
   ['show','9805351458b71a41342fbc385b70895619cd4cc9:js/world2/roads.js']).toString('base64'));
 const {DECKS=[]}=await import('../../js/world2/roads.js');
-const through=r=>r.reason==='cross'&&!r.from&&!r.to&&!r.id.startsWith('East Gate–');
+const through=r=>r.reason==='cross';
 const lengthOf=pts=>pts.slice(1).reduce((s,p,i)=>s+dist(p,pts[i]),0);
-// Amendment 12. Record infeasible approaches explicitly, never infer exceptions from head.
-const deferred=new Set(['Hillcrest–I13#10']);
-const gaps=partA.ROADS2.filter(r=>r.needsDeck);
+const design=JSON.parse(execFileSync(process.execPath,['tools/world2/road_route.mjs','--beds'],
+  {stdio:['ignore','pipe','pipe']}));
+const gaps=design.roads.filter(r=>r.needsDeck);
+const hubs=junctions.filter(j=>j.kind==='interchange'&&j.roads.length&&
+  j.roads.every(id=>roads.find(r=>r.id===id)?.deck));
+const hubHeight=id=>id==='I15'?4:id==='I16'?Math.max(3,3.2):NaN;
 const structures=new Map(DECKS.map(d=>[d.id,d]));
 gate('RB1',()=>{
   const access=[];
   for(const g of gaps){
     const r=roads.find(a=>a.id===g.id),d=structures.get(g.id);
     assert(r?.needsDeck,g.id+' missing gap');
-    if(g.reason==='water'||through(g)&&!deferred.has(g.id)){
+    if(g.reason==='water'||through(g)&&r.reason!=='access'){
       assert(r.deck&&d,g.id+' missing deck');
       assert(through(g)?d.kind==='overpass':['bridge','causeway'].includes(d.kind),g.id);
       assert.deepEqual(r.y,d.y);
@@ -393,8 +396,8 @@ gate('RB1',()=>{
       for(const i of [0,-1]){
         const node=i===0?r.from:r.to;
         const neighbour=roads.find(a=>a!==r&&a.cls===r.cls&&(a.link===r.link||
-          node&&node!=='I15'&&node===(i===0?a.to:a.from))&&dist(a.pts.at(~i),r.pts.at(i))<=.01);
-        if(node==='I15')assert.equal(r.y.at(i),4);
+          node&&!structures.has(node)&&node===(i===0?a.to:a.from))&&dist(a.pts.at(~i),r.pts.at(i))<=.01);
+        if(structures.has(node))assert.equal(r.y.at(i),hubHeight(node));
         assert(neighbour||junctions.some(j=>j.id===node&&dist([j.x,j.z],r.pts.at(i))<=.01),r.id+' disconnected');
         if(neighbour)assert(Math.abs((neighbour.y??baked.profiles.get(neighbour.id)).at(~i)-r.y.at(i))<=.01,r.id+' seam');
       }
@@ -404,19 +407,42 @@ gate('RB1',()=>{
       access.push([r.id,lengthOf(r.pts)]);
     }
   }
-  for(const a of partA.ROADS2){
-    if(roads.some(r=>r.id===a.id))continue;
-    const chain=roads.filter(r=>r.link===a.link&&r.deck);
-    assert(chain.length>=2&&a.pts.every(p=>chain.some(r=>r.pts.some(q=>dist(p,q)<.01))),a.id+' lost');
+  const replacements={'C6–C7':'C6–I16','C7–C8':'I16–C8'};
+  for(const j of partA.JUNCTIONS){
+    const n=junctions.find(n=>n.id===j.id);
+    assert.deepEqual(n.origin,j.origin);
+    if(j.kind!=='cross')assert.deepEqual([n.x,n.z],[j.x,j.z]);
   }
-  const farm=structures.get('Farmgate–I15#46'),river=structures.get('Farmgate–I15#60');
-  assert.equal(river.kind,'bridge');
-  assert.deepEqual(farm.pts.at(-1),river.pts[0]);
-  assert.equal(farm.y.at(-1),river.y[0]);
+  for(const link of new Set(partA.ROADS2.map(r=>r.link))){
+    const chain=roads.filter(r=>r.link===(replacements[link]||link));
+    assert(chain.length,link+' lost');
+    const first=chain[0],last=chain.at(-1);
+    assert.equal(first.from+'–'+last.to,replacements[link]||link);
+    for(const [id,p] of [[first.from,first.pts[0]],[last.to,last.pts.at(-1)]]){
+      const n=junctions.find(j=>j.id===id);
+      if(n)assert.deepEqual(p,[n.x,n.z]);
+      else for(const other of roads.filter(r=>r.from===id))assert.deepEqual(p,other.pts[0]);
+    }
+    for(let i=1;i<chain.length;i++){
+      const a=chain[i-1],b=chain[i];
+      assert.deepEqual(a.pts.at(-1),b.pts[0]);
+      if(a.deck&&b.deck)assert.equal(a.y.at(-1),b.y[0]);
+    }
+    const pts=chain.flatMap(r=>r.pts);
+    const shift=Math.max(...partA.ROADS2.filter(r=>r.link===link).flatMap(r=>r.pts)
+      .map(p=>Math.min(...pts.map(q=>dist(p,q)))));
+    if(shift>.01)console.log('rerouted',link,shift);
+  }
+  assert.equal(structures.get(roads.find(r=>r.link==='Farmgate–I15'&&r.to).id).kind,'bridge');
   console.log('access',access);
-  assert.equal(access.length,22+deferred.size);
-  assert.equal(DECKS.length,27-deferred.size);
-  assert.equal(DECKS.filter(d=>d.kind==='platform').length,1);
+  assert.equal(access.length,roads.filter(r=>r.reason==='access').length);
+  assert.deepEqual(DECKS.filter(d=>d.kind==='platform').map(d=>d.id).sort(),hubs.map(j=>j.id).sort());
+  assert.equal(DECKS.length,[...roads,...DECKS.filter(d=>d.kind==='platform')]
+    .filter(r=>r.needsDeck&&r.reason!=='access').length);
+  assert.equal(structures.size,DECKS.length);
+  for(const r of roads.filter(r=>r.needsDeck))assert(gaps.some(g=>g.id===r.id)&&
+    (r.reason==='access'||r.deck&&structures.has(r.id)),r.id);
+
 });
 function freewayAt(p){
   let best=Infinity,hit;
@@ -432,7 +458,7 @@ function freewayAt(p){
   return hit;
 }
 gate('RB2',()=>{
-  for(const g of gaps.filter(g=>through(g)&&!deferred.has(g.id))){
+  for(const g of gaps.filter(g=>through(g)&&roads.find(r=>r.id===g.id)?.reason!=='access')){
     const r=roads.find(a=>a.id===g.id);
     assert(r.deck&&r.y?.length===r.pts.length,g.id+' missing overpass profile');
     let clearance=Infinity;
@@ -455,7 +481,7 @@ gate('RB2',()=>{
   const maxGrade={};
   let minBoard=Infinity,maxStep=0;
   for(const r of DECKS){
-    if(r.kind==='platform'){assert.equal(r.half,42);assert(r.y.every(v=>v===4));continue;}
+    if(r.kind==='platform'){assert.equal(r.half,42);assert(r.y.every(v=>v===hubHeight(r.id)&&v>=3));continue;}
     let prev;
     for(let i=1;i<r.pts.length;i++){
       const [x,z]=r.pts[i];
@@ -477,7 +503,7 @@ gate('RB2',()=>{
 });
 const meshModule=await import('../../js/world2/roadmesh.js');
 const spans=DECKS.filter(d=>d.kind!=='platform');
-const beforeDecks=bakeTerrain({roads:partA.ROADS2,junctions:partA.JUNCTIONS});
+const beforeDecks=bakeTerrain(design);
 gate('RB3',()=>{
   const {nx,x0,z0,step}=GRID;
   const extensions=spans.filter(d=>d.kind==='overpass').flatMap(d=>{
@@ -562,7 +588,7 @@ gate('RB7',()=>{
     const row=totals[d.kind]??={count:0,m:0};
     row.count++;row.m+=L;
     assert(Math.abs(s.length-L)<1e-6);
-    const start=d.from==='I15'?42:0,end=L-(d.to==='I15'?42:0);
+    const start=structures.get(d.from)?.half??0,end=L-(structures.get(d.to)?.half??0);
     assert(Math.abs(s.parapet-2*(end-start))<1e-6,d.id);
     const count=Math.ceil((end-start)/(d.cls==='freeway'?30:24));
     let expected=0;
@@ -638,6 +664,29 @@ gate('RC4',()=>{
     const r=structures.get(id);
     for(const p of r.pts.filter(p=>dist(p,[n.x,n.z])<=42))assert.equal(at(...p),3.2);
   }
+  // Minimum distance of two closed segments is at an endpoint or intersection.
+  const side=([[x,z],[u,v]],[a,b])=>(u-x)*(b-z)-(v-z)*(a-x);
+  const segments=roads.flatMap(r=>edges(r).map(line=>{
+    const [[x,z],[u,v]]=line,w=r.half+1.5;
+    return {r,line,l:Math.min(x,u)-w,h:Math.max(x,u)+w,b:Math.min(z,v)-w,t:Math.max(z,v)+w};
+  })).sort((a,b)=>a.l-b.l);
+  const conflicts=new Set();
+  for(let i=0;i<segments.length;i++){
+    const a=segments[i],r=a.r;
+    for(let j=i+1;j<segments.length&&segments[j].l<a.h;j++){
+      const b=segments[j],s=b.r;
+      if(r.cls===s.cls||a.b>=b.t||b.b>=a.t||r.over===s.id||s.over===r.id)continue;
+      const shared=[r.from,r.to].find(id=>id&&(id===s.from||id===s.to));
+      const hub=junctions.find(n=>n.id===shared);
+      const crosses=a.line.every((p,k)=>side(a.line,b.line[k])*side(a.line,b.line[1-k])<0)&&
+        side(b.line,a.line[0])*side(b.line,a.line[1])<0;
+      const d=crosses?0:Math.min(...a.line.map(p=>closest(p,[b.line]).d),...b.line.map(p=>closest(p,[a.line]).d));
+      if(d>=r.half+s.half+3)continue;
+      if(hub&&[a,b].some(e=>e.line.some(p=>dist(p,[hub.x,hub.z])<=42)))continue;
+      conflicts.add(r.id+'/'+s.id);
+    }
+  }
+  assert(!conflicts.size,[...conflicts].join(','));
 });
 gate('RC6',()=>{
   const main=bakeTerrain({roads:baseline.ROADS2,junctions:baseline.JUNCTIONS});

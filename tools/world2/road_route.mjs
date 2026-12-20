@@ -645,6 +645,10 @@ function fan(r,reverse,angle,count){
 }
 fan(FREE[0],true,171,18);
 fan(FREE[1],false,46,14);
+fan(FREE[2],true,161,25);
+fan(FREE[3],false,58,16);
+const bend=FREE[2].pts;
+bend.splice(130,10,...smooth([bend[129],bend[140]]).slice(1,-1));
 for(let i=0;i<FREE.length;i++) for(let j=i+1;j<FREE.length;j++) {
  const a=FREE[i],b=FREE[j];
  const common=[a.a,a.b].filter(n=>n===b.a||n===b.b);
@@ -678,13 +682,16 @@ function coastal(x,z) {
  return d>=30 && d<=270 && inside(LAND,x,z) && !inside(old,x,z);
 }
 const coastPts=[[-704,-1504],[-784,-1712],[-512,-1856],[304,-1952],[960,-1856],
- [1552,-1696],[1664,-1584],[1696,-1576],[1788,-1456],[1808,-1404],[1824,-1328],[1856,-1232],[1952,-688],[1984,-96],[2048,464],[1920,1200],
+ [1552,-1696],[1672,-1640],[1740,-1560],[1788,-1456],[1808,-1404],[1824,-1328],[1856,-1232],[1952,-688],[1984,-96],[2048,464],[1920,1200],
  [1968,1584],[2048,1744],[1760,2128],[1488,2288],[1280,2304],[624,2256],[-48,2112],[-512,1808],[-560,1488]];
 function coast(test) {
  for(let i=1;i<test.length;i++) {
-  const a=fixed('C'+(i-1),test[i-1],'via'),b=fixed('C'+i,test[i],'via'),cls='coast';
+  const via=k=>k===7?byId.get('I16'):fixed('C'+k,test[k],'via');
+  const a=via(i-1),b=via(i),cls='coast';
   const wet=waterMargin(a.x,a.z)||waterMargin(b.x,b.z);
-  const pts=[8,9].includes(i)?smooth([point(a),point(b)]):(!wet&&route({a,b,cls}))||route({a,b,cls},true);
+  const pts=i===7?smooth([point(a),[1720,-1625],point(b)]):
+   i===8?smooth([point(a),[1808,-1558],point(b)]):
+   [6,9].includes(i)?smooth([point(a),point(b)]):(!wet&&route({a,b,cls}))||route({a,b,cls},true);
   const run=pts?.filter(p=>!waterMargin(...p));
   let turn=i===22?4:2,r=run?.length>=5&&run.length===pts?.length?trial(run,.079,1,turn,cls):null;
   if(r&&r.score>1) for(const t of [4,6,10]) {
@@ -692,14 +699,14 @@ function coast(test) {
    if(alt&&alt.score<r.score) {r=alt;turn=t;}
    if(r.score<=1) break;
   }
-  if(!pts || pts.some(p=>!coastal(...p))) throw Error('Invalid coast leg '+i);
+  if(!pts || pts.some(p=>!coastal(...p)&&!([6,7,8].includes(i)&&waterMargin(...p)))) throw Error('Invalid coast leg '+i);
   routes.push({a,b,cls,pts,turn});
   console.error('COAST',i,pts&&Math.round(length(pts)),pts&&pts.length-run.length,pts?.filter(p=>!coastal(...p)).length,r?.score,r?.score>1?JSON.stringify(r.metrics):'');
  }
 }
 coast(coastPts);
 for(const r of routes.filter(t=>t.cls==='coast')) for(const f of FREE) {
- const hits=r.pts.filter(p=>!waterMargin(...p)&&f.pts.some(q=>dist(p,q)<35&&!waterMargin(...q)));
+ const hits=r.pts.filter(p=>dist(p,[1740,-1560])>55&&!waterMargin(...p)&&f.pts.some(q=>dist(p,q)<35&&!waterMargin(...q)));
  if(hits.length) throw Error('Coast contact: '+r.a.id+' / '+f.a.id);
 }
 routes.push({cls:'mountain',a:byId.get('I12'),b:byId.get('Sol'),pts:best.pts,turn:best.turn});
@@ -709,8 +716,6 @@ function radial(node,degrees){
  const a=degrees*Math.PI/180;
  return [0,64,80,92].map(d=>[node.x+d*Math.cos(a),node.z+d*Math.sin(a)]);
 }
-fan(FREE[2],true,161,25);
-fan(FREE[3],false,58,16);
 const south=routes.find(r=>r.a.id==='C17');
 south.pts=smooth([point(south.a),[2048,1800],[1890,1980],point(south.b)]);
 const approaches={
@@ -748,7 +753,7 @@ for(const r of routes) {
  const {pts,cls,a,b}=r;
  const link=[a.id,b.id].join('–');
  const skip=pts.map((p,i)=>{
-   if(waterMargin(...p)) return 'water';
+   if(waterMargin(...p)||([a,b].some(n=>n.id==='I16')&&dist(p,[1740,-1560])<=(a.id==='F6'?50:a.id==='Capeside'?57:100))) return 'water';
    if(cls==='freeway' && ['I15','I16'].some(id=>dist(p,point(byId.get(id)))<=widths.freeway+24)) return 'water';
    if(cls==='freeway' && p[0]>=1388-48 && p[0]<=river2EndX+48 && Math.abs(p[1]-river2Center(p[0]))<=river2Width(p[0])+48) return 'water';
    if(cls==='lane') for(const f of major) {
@@ -773,6 +778,14 @@ for(const r of routes) {
    if(!gaps[i] && i>0 && j<gaps.length && j-i<=2) gaps.fill('cross',i,j);
    i=j;
  }
+ // Reserve the downhill abutment before grading the hillside. Extending
+ // a finished cut here would remove more than a metre of fill.
+ const reserve={'Airport Town–Hillcrest':9,'Downside–Vice Land':11}[link];
+ if(reserve){
+   const k=gaps.lastIndexOf('cross')+1;
+   gaps.fill('cross',k,k+reserve);
+   if(link==='Airport Town–Hillcrest')gaps.fill('cross',gaps.indexOf('cross')-16,gaps.indexOf('cross'));
+ }
  for(let i=0;i<gaps.length;) {
    let j=i+1;
    while(j<gaps.length&&!!gaps[i]===!!gaps[j]) j++;
@@ -780,6 +793,9 @@ for(const r of routes) {
    const run=pts.slice(i,j+1);
    const data={id,link,cls,pts:run,half:widths[cls],speed:speeds[cls],district:a.id,
      turn:r.turn||1,from:i===0?a.id:null,to:j===gaps.length?b.id:null};
+   if(link==='Airport Town–Hillcrest'&&!i){data.context=pts.slice(0,j+17);data.offset=0;}
+   if(reserve&&!gaps[i]&&i){data.context=pts.slice(i-reserve);data.offset=reserve;}
+   if(!gaps[i]&&link==='F6–I16')data.rim=3.2;
    if(gaps[i]) {data.needsDeck=true;data.reason=gaps[i];}
    roads.push(data);
    i=j;
@@ -791,6 +807,10 @@ const junctions=nodes.map(({id,x,z,kind,origin,moved,searchRadius})=>({
 })).filter(n=>n.kind!=='via'&&n.kind!=='terminal');
 // Part B. Keep the original approach profiles as smoothing context when a
 // ramp takes the last few stations. Only the surviving points get a bed.
+if(process.argv.includes("--beds")){
+ process.stdout.write(JSON.stringify({roads,junctions}));
+ process.exitCode=0;
+} else {
 const ground=bakeTerrain({roads,junctions});
 const freeways=roads.filter(r=>r.cls==='freeway'&&!r.needsDeck);
 function crossing(p,local=false){
@@ -878,7 +898,8 @@ function solve(group,probe=false){
   }else cuts.push(path.length-1);
   path.push(...r.pts.slice(1));
  }
- const start=first.from==='I15'?6:0,end=last.to==='I15'?6:0;
+ const level={I15:4,I16:3.2};
+ const start=level[first.from]?6:0,end=level[last.to]?6:0;
  const L=lane&&left?left.pts.length-2:0,R=lane&&right?right.pts.length-2:0;
  const cache=new Map();
  function floor(p){
@@ -919,14 +940,14 @@ function solve(group,probe=false){
   const b=n-a;
   if(a&&left.from&&length(left.pts.slice(0,-a))<18||b&&right.to&&length(right.pts.slice(b))<18)continue;
   const P=[...a?left.pts.slice(-1-a,-1):[],...path,...b?right.pts.slice(1,b+1):[]];
-  const A=left?ground.profiles.get(left.id).at(-1-a):4,B=right?ground.profiles.get(right.id)[b]:4;
+  const A=left?ground.profiles.get(left.id).at(-1-a):level[first.from],B=right?ground.profiles.get(right.id)[b]:level[last.to];
   const part=P.slice(start,P.length-end);
-  const floors=part.map((p,i)=>!i||i===part.length-1?-Infinity:floor(p));
+  const floors=part.map((p,i)=>!i||i===part.length-1||i===1&&!start&&dist(p,part[0])<=8||i===part.length-2&&!end&&dist(p,part.at(-1))<=8?-Infinity:floor(p));
   const checks=lane?part.slice(1).flatMap((q,i)=>samples(part,i).map(([t,y])=>[i,t,y])):[];
   const ys=roof(part,A,B,floors,cap,step,checks,start,end);
   if(!ys)continue;
   if(probe)return {a,b};
-  const Y=[...Array(start).fill(4),...ys,...Array(end).fill(4)];
+  const Y=[...Array(start).fill(A),...ys,...Array(end).fill(B)];
   for(const [r,k,m] of [[left,0,a],[right,b,b]])if(m){
    r.context=r.pts;r.offset=k;r.pts=r.pts.slice(k,r.pts.length-m+k);
   }
@@ -960,7 +981,7 @@ for(const r of runs)if(r.kind&&!r.deck){
  while(true){
   const last=group.at(-1),i=roads.indexOf(last);
   const n=last.to?roads.find(q=>q.from===last.to&&q.cls===last.cls&&q.kind&&!q.deck):roads[i+2];
-  if(!n||last.to==='I15'||!n.kind||(!last.to&&last.link!==n.link))break;
+  if(!n||['I15','I16'].includes(last.to)||!n.kind||(!last.to&&last.link!==n.link))break;
   if(!last.to){
    const groundRun=roads[i+1].pts;
    if(length(groundRun)>=60){
@@ -974,7 +995,8 @@ for(const r of runs)if(r.kind&&!r.deck){
  solve(group);
 }
 for(let i=roads.length-1;i>=0;i--)if(roads[i].absorbed)roads.splice(i,1);
-const platform={id:'I15',kind:'platform',cls:'freeway',half:42,pts:[[1950,300]],y:[4],from:'I15',to:'I15'};
+const platforms=['I15','I16'].map(id=>({id,kind:'platform',cls:'freeway',half:42,
+ pts:[point(byId.get(id))],y:[id==='I15'?4:3.2],from:id,to:id,needsDeck:true,deck:true}));
 console.error('ROAD COUNT',roads.length,'deck',roads.filter(r=>r.needsDeck).length);
 // Emit metric coordinates as decimals, including exact lattice positions.
 // Keep integer indices and metadata distinct from distances in metres.
@@ -986,6 +1008,7 @@ function coordinate(key,value) {
 const output=(key,rows)=>'export const '+key+' = [\n'+rows.map(o=>'  '+JSON.stringify(o,coordinate).replaceAll('–','\\u2013')).join(',\n')+'\n];\n';
 // Share station and profile arrays instead of parsing the deck data twice.
 const deckSource=`export const DECKS = ROADS2.filter(r=>r.deck).map(({id,kind,cls,half,pts,y,over,from,to})=>
-  ({id,kind,cls,half,pts,y,over,from,to})).concat(${JSON.stringify(platform,coordinate)});
+  ({id,kind,cls,half,pts,y,over,from,to})).concat(${JSON.stringify(platforms,coordinate)});
 `;
 process.stdout.write('// Generated by tools/world2/road_route.mjs\nexport const CROSS = '+JSON.stringify(CROSS)+';\n'+output('ROADS2',roads)+output('JUNCTIONS',junctions)+deckSource);
+}

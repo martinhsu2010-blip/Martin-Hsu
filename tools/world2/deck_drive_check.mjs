@@ -204,10 +204,11 @@ try {
             const d=DECKS.find(d=>d.id===id);
             const points=reverse?[...d.pts].reverse():d.pts;
             const before=ROADS2.find(r=>r.id===approach);
-            const incoming=dist(before.pts[0],points[0])<1e-5?[...before.pts].reverse():before.pts;
+            const incoming=!approach?points:dist(before.pts[0],points[0])<1e-5?[...before.pts].reverse():before.pts;
             const lead=path(incoming), span=path(points);
             const at=s=>s<0?lead.at(lead.length+s):span.at(s);
-            const [, ,x,z]=at(-60), [, ,u,v]=at(-55);
+            const start=approach?-60:0;
+            const [, ,x,z]=at(start), [, ,u,v]=at(start+5);
             const b=car.chassisBody,p=b.position;
             STATE.mode='CAR';
             STATE.currentVehicle=car;
@@ -226,7 +227,7 @@ try {
             const input=__VH.INPUT;
             input.forward=true;
             input.joyActive=true;
-            let s=-60,peak=0,low=Infinity,off=0,stalled=0;
+            let s=start,peak=0,low=Infinity,off=0,stalled=0;
             for(let i=0;i<60*120;i++) {
                 const speed=Math.hypot(b.velocity.x,b.velocity.z);
                 peak=Math.max(peak,speed);
@@ -258,6 +259,12 @@ try {
         drive('Ridgeview–Orchards#12','Ridgeview–Orchards#0');
         drive('Ridgeview–Orchards#12','Ridgeview–Orchards#22',true);
         drive('C20–C21#0','C19–C20#16');
+        const trunk=ROADS2.filter(r=>r.link==='I16–I15');
+        for(const end of [0,-1]){
+            const leg=trunk.at(end);
+            drive(leg.id,null,end===-1);
+            drive(leg.id,trunk.at(end===0?1:-2).id,end===0);
+        }
         return {seams,ends,standing,under,drives};
     });
     for (const [name,rows] of Object.entries(results)) {
