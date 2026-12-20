@@ -290,6 +290,14 @@ function relocate(i,keepOut=110) {
    const shift=dist(origin,[x,z]);
    return {id,x,z,origin,moved:shift>0,shift,searchRadius,...bed};
  };
+ // Joint sites leave room for the approaches, away from the coast road
+ // and on the side of the freeway serving the adjacent towns.
+ const joint={Capeside:[1490,-1140],'Eastside Works':[1600,-750],
+   'Vice Land':[1936,1864],'Vice Speedway':[-110,1780]}[id];
+ if(joint){
+   const shift=dist(origin,joint);
+   if(shift<=300)return check(...joint,shift<=150?150:300);
+ }
  const initial=check(u,v,150);
  if(initial) return initial;
  for(const radius of [150,300]) {
@@ -626,6 +634,17 @@ for(const r of routes.slice(0,9)) {
 }
 console.error('TOTAL',routes.slice(0,10).reduce((n,r)=>n+length(r.pts),0));
 const FREE=routes.slice(0,10);
+// Open the two acute freeway forks before positioning the lane tangents.
+function fan(r,reverse,angle,count){
+ const pts=reverse?r.pts.slice().reverse():r.pts;
+ const n=reverse?r.b:r.a;
+ const a=angle*Math.PI/180;
+ const lead=[0,42,56].map(d=>[n.x+d*Math.cos(a),n.z+d*Math.sin(a)]);
+ const path=[...smooth([...lead,pts[count]]),...pts.slice(count+1)];
+ r.pts=reverse?path.reverse():path;
+}
+fan(FREE[0],true,171,18);
+fan(FREE[1],false,46,14);
 for(let i=0;i<FREE.length;i++) for(let j=i+1;j<FREE.length;j++) {
  const a=FREE[i],b=FREE[j];
  const common=[a.a,a.b].filter(n=>n===b.a||n===b.b);
@@ -684,6 +703,38 @@ for(const r of routes.filter(t=>t.cls==='coast')) for(const f of FREE) {
  if(hits.length) throw Error('Coast contact: '+r.a.id+' / '+f.a.id);
 }
 routes.push({cls:'mountain',a:byId.get('I12'),b:byId.get('Sol'),pts:best.pts,turn:best.turn});
+// Straight tangents through each rim, then blend to the terrain route.
+// Bearings are measured clockwise from +x in the x,z plane.
+function radial(node,degrees){
+ const a=degrees*Math.PI/180;
+ return [0,64,80,92].map(d=>[node.x+d*Math.cos(a),node.z+d*Math.sin(a)]);
+}
+fan(FREE[2],true,161,25);
+fan(FREE[3],false,58,16);
+const south=routes.find(r=>r.a.id==='C17');
+south.pts=smooth([point(south.a),[2048,1800],[1890,1980],point(south.b)]);
+const approaches={
+ 'Farmgate–I15':[null,81,[1790,475],[1920,424]],
+ 'Midvale–I12':[null,117], 'East Gate–I12':[null,229,[730,-202]],
+ 'Solar Fields–I12':[null,98,[1000,190]],
+ 'Airport Town–I14':[null,193], 'I14–I18':[165,340],
+ 'I14–I17':[22,210], 'Southgate–I17':[null,356],
+ 'Hillcrest–I13':[null,212,[590,912]], 'Airport Town–I13':[null,90],
+ 'Cargo Park–I18':[null,147,[160,1900]], 'Vice Speedway–I18':[null,125,[-35,1815],[52,1870],[104,2016]],
+ 'Capeside–I16':[null,109,[1586,-1168],[1649,-1240],[1690,-1320]],
+ 'Ridgeview–I16':[null,212,[1380,-1360],[1580,-1370],[1625,-1490],[1635,-1570]],
+ 'West Rise–Cargo Park':[null,null,[-270,1718],[-100,1710],[40,1710]],
+ 'Vice Speedway–Cargo Park':[null,null,[-40,1778],[50,1790]],
+ 'Downside–Vice Land':[null,null,[1810,1460],[1850,1580],[1940,1700]],
+ 'Southgate–Vice Land':[null,null,[1810,1950]],
+};
+for(const r of routes){
+ const spec=approaches[r.a.id+'–'+r.b.id];
+ if(!spec)continue;
+ const [a,b,...way]=spec;
+ r.pts=smooth([...(a===null?[point(r.a)]:radial(r.a,a)),...way,
+   ...(b===null?[point(r.b)]:radial(r.b,b).reverse())]);
+}
 const widths={mountain:7,lane:5,coast:10,freeway:17};
 const speeds={mountain:45,lane:40,coast:80,freeway:110};
 const CROSS={
@@ -702,7 +753,7 @@ for(const r of routes) {
    if(cls==='freeway' && p[0]>=1388-48 && p[0]<=river2EndX+48 && Math.abs(p[1]-river2Center(p[0]))<=river2Width(p[0])+48) return 'water';
    if(cls==='lane') for(const f of major) {
      const shared=[a,b].find(n=>n===f.a||n===f.b);
-     if(shared && dist(p,point(shared))<=2*widths[f.cls]+8) continue;
+     if(shared && dist(p,point(shared))<=42) continue;
      if(f.pts.some(q=>dist(q,p)<widths[f.cls]+(r.a.id==="Ridgeview"?20:r.b.id==="I18"?13:16) && !waterMargin(...q))) return 'cross';
    }
    return '';
@@ -799,12 +850,12 @@ function roof(P,A,B,floors,cap,step,checks,flatStart,flatEnd){
 const runs=roads.filter(r=>r.needsDeck);
 // The two lane gaps originally followed the same polyline. Fan the five
 // approaches out before the rim, keeping both endpoints and all land fixed.
-const angles={'I12–I15':195,'I16–I15':280,'I15–I17':142,'Farmgate–I15':229,'Riverside–I15':246};
+const angles={'I12–I15':180,'I16–I15':283,'I15–I17':132,'Farmgate–I15':81,'Riverside–I15':231};
 for(const r of runs){
  if(r.from==='I15'||r.to==='I15'){
   const a=angles[r.link]*Math.PI/180,at=s=>[1950+s*Math.cos(a),300+s*Math.sin(a)];
   const p=r.from==='I15'?r.pts.at(-1):r.pts[0];
-  const approach=smooth([p,at(58),at(42),[1950,300]]);
+  const approach=smooth([p,at(85),at(74),at(62),[1950,300]]);
   r.pts=r.from==='I15'?approach.reverse():approach;
  }
  if(r.reason==='water')r.kind=r.pts.some(nearWater)?'bridge':'causeway';
