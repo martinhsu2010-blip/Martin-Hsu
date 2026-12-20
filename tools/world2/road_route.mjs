@@ -273,10 +273,18 @@ function plane(x,z) {
    }
  return {depth,slope};
 }
-function relocate(i) {
+function relocate(i,keepOut=110) {
+ const segments=FREE.flatMap(r=>r.pts.slice(1).map((p,i)=>[p,r.pts[i]]))
+   .filter(([p])=>dist(p,towns[i])<keepOut+320);
+ const tooClose=(x,z,size=0)=>segments.some(([[u,v],q])=>{
+   if(Math.abs(u-x)>keepOut+size+9||Math.abs(v-z)>keepOut+size+9)return false;
+   const dx=q[0]-u,dz=q[1]-v;
+   const t=Math.max(0,Math.min(1,((x-u)*dx+(z-v)*dz)/(dx*dx+dz*dz)));
+   return Math.hypot(x-u-t*dx,z-v-t*dz)<keepOut-size*Math.SQRT2;
+ });
  const origin=towns[i],[u,v]=origin,id=names[i];
  const check=(x,z,searchRadius)=>{
-   if(requiredDepth(x,z,0).required>4 || h(x,z)<1.8) return;
+   if(tooClose(x,z)||requiredDepth(x,z,0).required>4 || h(x,z)<1.8) return;
    const bed=plane(x,z);
    if(!bed || !dry(x,z)) return;
    const shift=dist(origin,[x,z]);
@@ -290,7 +298,7 @@ function relocate(i) {
      const f=Math.hypot(Math.max(0,x-u,u-x-size),Math.max(0,z-v,v-z-size));
      if(f>radius || (radius===300 && f+Math.SQRT2*size<=150)) return;
      const b=requiredDepth(x,z,size);
-     if(b.low || b.required>4) return;
+     if(b.low || b.required>4||tooClose(x,z,size)) return;
      // Reject boxes entirely on the old island or sharing an immutable
      // old grid node far from their possible centre elevations.
      if(x<600 && z>-1500 && z<1600) {
@@ -316,23 +324,57 @@ function relocate(i) {
    if(pick) return pick;
  }
 }
-const selected=[];
-for(let i=0;i<names.length;i++) {
- const node=relocate(i);
- console.error('SITE',names[i],JSON.stringify(node));
- if(!node) throw Error('No site within 300 m: '+names[i]);
- selected.push(node);
-}
-
 const fixed=(id,[x,z],kind)=>({id,x,z,kind,origin:[x,z],moved:false,shift:0,searchRadius:0});
-const nodes=selected.map(n=>({...n,kind:'cross'}));
+const nodes=names.map((id,i)=>fixed(id,towns[i],'cross'));
 for(const [i,id] of ['I12','I14','I15','I16','I17','I18'].entries()) nodes.push(fixed(id,towns[25+i],'interchange'));
 nodes.push(fixed('I13',[800,1050],'interchange'));
-const links=new Set(),point=n=>[n.x,n.z];
-for(const [i,n] of nodes.entries()) {
- const nn=nodes.map((other,j)=>({j,d:dist(point(n),point(other))})).filter(t=>t.j!==i).sort((a,b)=>a.d-b.d);
- for(const {j} of nn.slice(0,2)) links.add([Math.min(i,j),Math.max(i,j)].join(','));
-}
+// Preserve the part A connectivity graph independently of town shifts.
+const point=n=>[n.x,n.z];
+const links=[
+  'Northgate–Windridge',
+  'Northgate–Ridgeview',
+  'Knoll–Windridge',
+  'Northgate–Knoll',
+  'Capeside–I16',
+  'Capeside–Foothill',
+  'Ridgeview–Orchards',
+  'Ridgeview–Plainview',
+  'Sol Village–Northfield',
+  'Sol Village–Foothill',
+  'Midvale–I12',
+  'Midvale–Solar Fields',
+  'Riverside–Solar Fields',
+  'Riverside–I15',
+  'Eastfield–Farmgate',
+  'Eastfield–Downside',
+  'Downside–Vice Land',
+  'Southgate–I17',
+  'Southgate–Vice Land',
+  'West Rise–Vice Speedway',
+  'West Rise–Cargo Park',
+  'Airport Town–I14',
+  'Airport Town–Cargo Park',
+  'Plainview–Orchards',
+  'Plainview–Northfield',
+  'Farmgate–Solar Fields',
+  'Foothill–Orchards',
+  'Hillcrest–I13',
+  'Airport Town–Hillcrest',
+  'East Gate–I12',
+  'Sol Village–East Gate',
+  'Capeside–Eastside Works',
+  'Foothill–Eastside Works',
+  'Plainview–Windridge',
+  'Vice Speedway–Cargo Park',
+  'Solar Fields–I12',
+  'Cargo Park–I18',
+  'I14–I18',
+  'Farmgate–I15',
+  'Ridgeview–I16',
+  'I14–I17',
+  'Vice Speedway–I18',
+  'Airport Town–I13'
+];
 for(const [id,x,z] of stubs) nodes.push(fixed(id,[x,z],'stub'));
 nodes.push(fixed('Sol',finish,'terminal'),
  fixed('Airport1',[830,1400],'via'),fixed('Airport2',[860,1650],'via'));
@@ -341,10 +383,6 @@ const routes=[
  ['East','I12'],['I12','I15'],['F6','I16'],['I16','I15'],['I15','I17'],
  ['F8','I18'],['SE','I13'],['I13','Airport1'],['Airport1','Airport2'],['Airport2','I14']
 ].map(([a,b])=>({a:byId.get(a),b:byId.get(b),cls:'freeway'}));
-for(const key of links) {
- const [i,j]=key.split(',').map(Number);
- routes.push({a:nodes[i],b:nodes[j],cls:'lane'});
-}
 const moves=[];
 for(let a=-2;a<=2;a++) for(let b=-2;b<=2;b++) if(Math.abs(a)===1||Math.abs(b)===1)
  moves.push([16*a,16*b,16*Math.hypot(a,b)]);
@@ -461,11 +499,11 @@ function route({a,b,cls},allowDeck=false,extra=0,cap=Infinity) {
  }
 }
 const blocks=[];
-for(const r of routes) {
+function findPath(r) {
  const wet=waterMargin(...point(r.a))||waterMargin(...point(r.b));
  let pts;
  if(!wet&&r.cls==='lane') {
-   if(r.a.moved||r.b.moved) {
+   if([r.a,r.b].some(n=>['Vice Speedway','Northgate','Windridge'].includes(n.id))) {
      const [a,b]=h(...point(r.a))>h(...point(r.b))?[r.a,r.b]:[r.b,r.a];
      // Jointly selected approaches to the hilltop. Reserve the west
      // shoulder for West Rise, then use separate eastern traverses.
@@ -501,6 +539,7 @@ for(const r of routes) {
  }
 }
 
+routes.forEach(findPath);
 // Allocate the total length requirement across the long freeway links.
 // Explore alternating traverses on the lattice, retaining only legal
 // links; never count the mountain spur or a duplicate segment.
@@ -593,6 +632,19 @@ for(let i=0;i<FREE.length;i++) for(let j=i+1;j<FREE.length;j++) {
  const overlap=a.pts.filter(p=>!waterMargin(...p)&&!common.some(n=>dist(p,point(n))<=42)&&b.pts.some(q=>!waterMargin(...q)&&dist(p,q)<34));
  if(overlap.length) throw Error('Freeway overlap: '+a.a.id+' / '+b.a.id);
 }
+
+for(let i=0;i<names.length;i++) {
+ const node=relocate(i) ?? relocate(i,80);
+ console.error('SITE',names[i],JSON.stringify(node));
+ if(!node) throw Error('No site within 300 m: '+names[i]);
+ Object.assign(nodes[i],node);
+}
+
+for(const key of links) {
+ const [a,b]=key.split('–').map(id=>byId.get(id));
+ routes.push({a,b,cls:'lane'});
+}
+routes.slice(10).forEach(findPath);
 function shoreDist(x,z) {
  let d=Infinity;
  for(let i=0;i<LAND.length;i++) {

@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { ROADS2, CROSS } from '../../js/world2/roads.js';
+import { ROADS2, CROSS, JUNCTIONS } from '../../js/world2/roads.js';
 import { Orbit } from './orbit.js';
 // VICE HORIZON VI — merged island preview v0.3: old v0.2 layout + new land (S2e-2 relief). Art blockout only, not game code.
 // Terrain comes from the game's own heightmap (island_s2e2.bin, 16 m) instead of the old simplified height().
@@ -274,6 +274,10 @@ const TOWNS = [ // name, x, z, radius, rotation
   ['平野鎮 Plainview', 750, -1150, 110, 0.2], ['農門村 Farmgate', 1500, 520, 95, 0.1], ['丘腳村 Foothill', 1250, -950, 90, 0.4]];
 const FILL = [['高爾夫鄉村俱樂部 Hillcrest', 460, 980, 330], ['東城新區・大學 East Gate', 500, -260, 340], ['東郊工業區 Eastside Works', 1860, -760, 230], ['海岸樂園 Vice Land', 2020, 1580, 260], ['風車嶺 Windridge', 140, -1420, 360],
   ['賽車場 Vice Speedway', -180, 2010, 330], ['太陽能田 Solar Fields', 1180, 220, 280], ['機場物流區 Cargo Park', 220, 1700, 230], ['北田新市鎮 Northfield', 500, -860, 300], ['果園 Orchards', 1060, -1180, 200]];
+for(const town of [...TOWNS,...FILL]){
+  const site=JUNCTIONS.find(j=>town[0].endsWith(j.id));
+  if(site?.moved)[town[1],town[2]]=[site.x,site.z];
+}
 const inFill = (x, z) => FILL.some(f => Math.hypot(x - f[1], z - f[2]) < f[3]);
 const nearTown = (x, z, pad = 0) => TOWNS.some(t => Math.hypot(x - t[1], z - t[2]) < t[3] + pad);
 
@@ -481,6 +485,14 @@ IC.forEach(p => label(p[2], p[0], height(p[0], p[1]) + 45, p[1], 0.55));
 
 // ---- views / ui ----
 const gameRoads = new THREE.Group();
+for(const {id,x,z,origin,moved} of JUNCTIONS)if(moved){
+  const shift=Math.round(Math.hypot(x-origin[0],z-origin[1]));
+  label(id+' · moved '+shift+' m',x,height(x,z)+30,z,.65);
+  gameRoads.add(groups.lab.children.at(-1));
+  const line=ribbon([origin,[x,z]],1.5,0xffdd55,{parent:gameRoads,hf:height,lift:2});
+  line.material.depthTest=false;
+  line.renderOrder=22;
+}
 const roadColors = { freeway: 0x01ddff, coast: 0xffa613, lane: 0x61fc7f, mountain: 0xf755bc };
 for (const road of ROADS2) {
 
