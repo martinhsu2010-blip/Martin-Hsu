@@ -1,5 +1,6 @@
-"""T-032 L2a-1 browser evidence. Run at the repo root with Playwright 1.55.0."""
+"""T-032 L2a-2a browser evidence. Run at the repo root with Playwright 1.55.0."""
 import argparse
+import base64
 import http.server
 import json
 from pathlib import Path
@@ -16,37 +17,96 @@ from expand_check import heap
 
 BASE = '596950e719a5561defb02a18d380520e4d021c5f'
 FILES = ['js/world2/index.js', 'js/world2/terrain.js', 'js/world2/clipmap.js',
-         'tools/world_preview/world.js']
-MEASURE = """() => {
+         'js/world2/roads.js', 'js/world2/roadmesh.js', 'tools/world_preview/world.js']
+MEASURE = """async () => {
   const {scene,world2:w,camera,renderer}=__VH;
-  // Exercise the four class buffers before counting triangles and retained heap.
-  for (const [x,z] of [[900,-40],[1660,-1588],[1584,674]]) {
+  // Exercise all six road layers (4 classes, guard rails, junction decals).
+  for (const [x,z] of [[900,-40],[1660,-1588],[1584,674],[1180,220],[1040,-215]]) {
     w.prime(x,z);
     camera.position.set(x,w.heightAt(x,z)+8,z);
     camera.lookAt(x+20,w.heightAt(x,z),z);
     renderer.render(scene,camera);
   }
   const roads=scene.children.filter(obj=>obj.name.startsWith('W2 road '));
-  const maps=[...new Set(roads.map(obj=>obj.material.map))];
+  const maps=[...new Set(roads.map(obj=>obj.material.map).filter(Boolean))];
   if(roads.length && (w.surfaceAt(900,-40)!=='road' || w.surfaceAt(1950,300)==='road'))
     throw Error('surfaceAt junction/deck');
+  let widenedOk=false;
+  if(roads.length) {
+    const mod=await import('/js/world2/roads.js');
+    const fw=mod.ROADS2.find(r=>r.cls==='freeway'&&!r.needsDeck&&r.pts.length>10);
+    if(fw) {
+      const i=Math.floor(fw.pts.length/2),[x,z]=fw.pts[i],[u,v]=fw.pts[i+1];
+      const l=Math.hypot(u-x,v-z),nx=-(v-z)/l,nz=(u-x)/l;
+      widenedOk=w.surfaceAt(x+nx*15,z+nz*15)==='road'&&w.surfaceAt(x-nx*15,z-nz*15)==='road';
+    }
+  }
+  const byName=Object.fromEntries(roads.map(obj=>[obj.name,obj]));
+  const fwData=byName['W2 road freeway']?.userData||{};
+  const railData=byName['W2 road rails']?.userData||{};
+  const decalData=byName['W2 road decals']?.userData||{};
   return {classes:roads.map(obj=>obj.name),
-    triangles:roads.reduce((sum,obj)=>sum+obj.geometry.index.count/3,0),
-    maps:maps.map(t=>[t.image.width,t.image.height]),bake:w.bakeMs,install:w.installMs};
+    triangles:roads.reduce((sum,obj)=>sum+(obj.geometry.index?obj.geometry.index.count/3:0),0),
+    maps:maps.map(t=>[t.image.width,t.image.height]),bake:w.bakeMs,install:w.installMs,
+    lights:scene.children.filter(obj=>obj.isLight).length,
+    lit:roads.length>0&&roads.every(obj=>!obj.material.isMeshBasicMaterial),
+    offsetOk:roads.length>0&&roads.filter(obj=>obj.name!=='W2 road rails').every(obj=>obj.material.polygonOffset===true),
+    widenedOk,
+    userData:{median:fwData.medianStretches||0,medianLength:fwData.medianLength||0,
+      rails:{stretches:railData.stretches||0,posts:railData.posts||0,laneStretches:railData.laneStretches??-1,byClass:railData.byClass||{}},
+      decals:{junctions:decalData.junctions||0,zebras:decalData.zebras||0,stopLines:decalData.stopLines||0}}};
 }"""
-SHOT = """([x,z,u,v]) => {
-  const {camera,renderer,scene,world2:w}=__VH;
+SHOT = """([x,z,u,v,dy=8,noon=false]) => {
+  const {camera,renderer,scene,world2:w,STATE,skyAtHour,applySkyParams}=__VH;
+  const prev=STATE.timeOfDay;
+  if(noon) { STATE.timeOfDay=12; applySkyParams(skyAtHour(12)); }
   w.prime(x,z);
-  camera.position.set(x,w.heightAt(x,z)+8,z);
-  camera.lookAt(u,w.heightAt(u,v)+1,v);
+  camera.position.set(x,w.heightAt(x,z)+dy,z);
+  camera.lookAt(u,w.heightAt(u,v)+(dy<4?1.2:1),v);
   w.update(x,z,1/60);
   renderer.render(scene,camera);
   const layers=scene.children.filter(obj=>obj.name.startsWith('W2 road '));
   if(layers.length && !layers.some(obj=>obj.visible)) throw Error('missing road at camera');
-  return renderer.domElement.toDataURL('image/png').split(',')[1];
+  const png=renderer.domElement.toDataURL('image/png').split(',')[1];
+  if(noon) { STATE.timeOfDay=prev; applySkyParams(skyAtHour(prev)); }
+  return png;
 }"""
-CAMERAS = {'F6': (341,-842,366,-935), 'junction': (875,-65,912,-30),
-           'farmland': (1584,674,1628,760), 'lighthouse': (1660,-1588,1590,-1658)}
+CHECK_ROAD_POSES = """(poses) => {
+  const {camera,renderer,scene,world2:w,STATE,skyAtHour,applySkyParams}=__VH;
+  const prev=STATE.timeOfDay;
+  STATE.timeOfDay=12; applySkyParams(skyAtHour(12));
+  const {info}=renderer,calls=[],stable=[];
+  for(const [x,z,u,v,dy=8] of poses) {
+    w.prime(x,z);
+    const y=w.heightAt(x,z)+dy,ly=w.heightAt(u,v)+(dy<4?1.2:1);
+    camera.position.set(x,y,z); camera.lookAt(u,ly,v);
+    w.update(x,z,1/60);
+    info.reset(); renderer.render(scene,camera);
+    calls.push(info.render.calls);
+    const visA=scene.children.filter(o=>o.name.startsWith('W2 road ')&&o.visible).map(o=>o.name).join(',');
+    camera.position.set(x+.03,y+.03,z+.03); camera.lookAt(u,ly,v);
+    renderer.render(scene,camera);
+    const visB=scene.children.filter(o=>o.name.startsWith('W2 road ')&&o.visible).map(o=>o.name).join(',');
+    stable.push(visA===visB);
+  }
+  STATE.timeOfDay=prev; applySkyParams(skyAtHour(prev));
+  return {calls,stable};
+}"""
+CAMERAS = {
+    'F6': (341, -842, 366, -935, 8, False),
+    'junction': (875, -65, 912, -30, 8, False),
+    'farmland': (1584, 674, 1628, 760, 8, False),
+    'lighthouse': (1660, -1588, 1590, -1658, 8, False),
+    'freeway_closeup': (1916, 1547, 1920, 1595, 2.5, True),
+    'sol_mountain': (963, -97, 1001, -147, 6, True),
+    'cross_junction': (674, 1624, 706, 1656, 12, True),
+    'country_lane': (1584, 674, 1628, 760, 4, True),
+}
+ROAD_POSES = [CAMERAS[k] for k in ('F6', 'junction', 'lighthouse', 'freeway_closeup', 'sol_mountain', 'cross_junction')]
+
+
+def git_has(sha, path):
+    return subprocess.run(['git', 'cat-file', '-e', f'{sha}:{path}'], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL).returncode == 0
 
 
 def context(browser, profile, baseline, sha):
@@ -55,27 +115,29 @@ def context(browser, profile, baseline, sha):
         user_agent={'PHONE':'Android Mobile','TABLET':'iPad','DESKTOP':'Desktop'}[profile.split('_')[0]])
     if baseline:
         for path in FILES:
+            if not git_has(sha, path):
+                continue
             data = subprocess.check_output(['git', 'show', f'{sha}:{path}'])
             ctx.route('**/'+path+'*', lambda route, request=None, *, body=data: route.fulfill(
                 body=body, content_type='text/javascript'))
     return ctx
 
 
-def preview(ctx, url, baseline, path):
+def preview(ctx, url, baseline, sha, path):
     page = ctx.new_page()
     errors = []
     page.on('pageerror', lambda e: errors.append(str(e)))
     page.goto(url+'/tools/world_preview/world.html', wait_until='domcontentloaded')
     page.wait_for_function('window.__preview?.ready', timeout=120000)
     box = page.get_by_label('遊戲道路資料')
-    if baseline:
+    if baseline and not git_has(sha, 'js/world2/roads.js'):
         assert box.count() == 0
     else:
         box.check()
         assert box.is_checked()
     page.evaluate('new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))')
     page.screenshot(path=path)
-    if not baseline:
+    if not (baseline and not git_has(sha, 'js/world2/roads.js')):
         box.uncheck()
         assert not box.is_checked()
     assert not errors, errors
@@ -126,16 +188,19 @@ def main():
                 shots = profile in ('PHONE_LOW', 'DESKTOP_HIGH')
                 prefix = args.shots / f'{profile}-{side}'
                 if shots:
-                    preview(ctx, url, side == 'base', f'{prefix}-preview.png')
+                    preview(ctx, url, side == 'base', args.base, f'{prefix}-preview.png')
                     print('preview', profile, side, 'PASS', flush=True)
                 if not args.preview_only:
-                    import base64
                     page, errors = open_world_page(ctx, url+'/index.html', BUDGET_QUERY, profile)
                     mem = heap(page, ctx.new_cdp_session(page))['total']
                     rows = page.evaluate(BUDGET_EVAL, POSES)
+                    road_pose_res = page.evaluate(CHECK_ROAD_POSES, ROAD_POSES)
                     stats = page.evaluate(MEASURE)
                     loaded = heap(page, ctx.new_cdp_session(page))['total']
-                    results.append(dict(stats, heap=mem, loaded=loaded, calls=[r['totalCalls'] for r in rows]))
+                    results.append(dict(stats, heap=mem, loaded=loaded,
+                        calls=[r['totalCalls'] for r in rows],
+                        roadCalls=road_pose_res['calls'],
+                        zfightStable=all(road_pose_res['stable'])))
                     if shots:
                         for name, pose in CAMERAS.items():
                             data = page.evaluate(SHOT, pose)
@@ -146,11 +211,18 @@ def main():
                 b, h = results
                 print(profile, json.dumps(results), flush=True)
                 assert h['install'] <= (1500 if profile == 'DESKTOP_HIGH' else 3000)
-                assert all(x<=y+4 for x,y in zip(h['calls'],b['calls']))
-                assert h['heap'] <= b['heap']+6*1024**2
-                assert h['loaded'] <= b['loaded']+6*1024**2
-                assert len(h['classes']) == 4 and 0 < h['triangles'] <= 30000
-                assert len(h['maps']) == 1 and max(h['maps'][0]) <= 256
+                assert all(x <= y + 6 for x, y in zip(h['calls'], b['calls']))
+                assert all(x <= y + 6 for x, y in zip(h['roadCalls'], b['roadCalls']))
+                assert h['zfightStable']
+                assert h['heap'] <= b['heap'] + 8 * 1024**2
+                assert h['loaded'] <= b['loaded'] + 8 * 1024**2
+                assert len(h['classes']) == 6 and 0 < h['triangles'] <= 90000
+                assert 1 <= len(h['maps']) <= 2 and all(max(m) <= 512 for m in h['maps'])
+                assert h['lights'] == b['lights'] and h['lit'] and h['offsetOk'] and h['widenedOk']
+                assert h['userData']['median'] > 0
+                assert h['userData']['rails']['stretches'] > 0 and h['userData']['rails']['posts'] > 0
+                assert h['userData']['rails']['laneStretches'] == 0
+                assert h['userData']['decals']['junctions'] == 25
         browser.close()
 
 

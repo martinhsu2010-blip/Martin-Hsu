@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { ROADS2 } from '../../js/world2/roads.js';
+import { ROADS2, CROSS } from '../../js/world2/roads.js';
 import { Orbit } from './orbit.js';
 // VICE HORIZON VI — merged island preview v0.3: old v0.2 layout + new land (S2e-2 relief). Art blockout only, not game code.
 // Terrain comes from the game's own heightmap (island_s2e2.bin, 16 m) instead of the old simplified height().
@@ -484,7 +484,8 @@ const gameRoads = new THREE.Group();
 const roadColors = { freeway: 0x01ddff, coast: 0xffa613, lane: 0x61fc7f, mountain: 0xf755bc };
 for (const road of ROADS2) {
   if (road.needsDeck) continue;
-  const strip = ribbon(road.pts, road.half * 2, roadColors[road.cls], { parent: gameRoads, hf: height, lift: 1 });
+  const width = CROSS[road.cls].reduce((s, b) => s + b.w, 0);
+  const strip = ribbon(road.pts, width, roadColors[road.cls], { parent: gameRoads, hf: height, lift: 1 });
   strip.material.depthTest = false;
   strip.renderOrder = 20;
 }

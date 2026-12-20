@@ -113,8 +113,8 @@ const {grid}=base;
 const nearest=new Float64Array(grid.length).fill(Infinity),targetY=new Float64Array(grid.length);
 function trial(pts,rate,ds=1,turn=0,cls='mountain') {
   const [half,blend,window,depth,limit,cross,detour]={
-    mountain:[6,12,15,4,.09,.04,1.6],freeway:[13,20,40,6,.05,.02,1.35],
-    lane:[3.5,10,15,3,.12,.04,1.5],coast:[8,12,25,4,.08,.02,1.35]
+    mountain:[7,14,15,5.5,.09,.04,1.6],freeway:[17,24,40,8,.05,.02,1.35],
+    lane:[5,12,15,4,.12,.04,1.5],coast:[10,14,25,5.5,.08,.02,1.35]
   }[cls],R=half+blend;
   const S=[0],Y=pts.map(p=>h(...p)),last=pts.length-1;
   for(let i=1;i<=last;i++) S.push(S[i-1]+dist(pts[i-1],pts[i]));
@@ -212,8 +212,8 @@ const names=['Northgate','Knoll','Capeside','Ridgeview','Sol Village','Midvale',
  'Vice Land','Windridge','Vice Speedway','Solar Fields','Cargo Park','Northfield','Orchards'];
 
 // Amendment 9. Bound the centre elevation on one bilinear subcell.
-// Only use witnesses that lie in every candidate's 15 m platform.
-const laneRadius=2*3.5+8;
+// Only use witnesses that lie in every candidate's 18 m platform.
+const laneRadius=2*5+8;
 function requiredDepth(x,z,size) {
  const ys=[h(x,z),h(x+size,z),h(x,z+size),h(x+size,z+size)];
  const lo=Math.min(...ys),hi=Math.max(...ys);
@@ -226,7 +226,7 @@ function requiredDepth(x,z,size) {
    if(bottom>top) continue;
    for(const Z of [top,bottom]) {
      const H=h(X,Z);
-     if((H>hi+3.00001||H<lo-3.00001)&&H>=.5&&!inside(old,X,Z))
+     if((H>hi+4.00001||H<lo-4.00001)&&H>=.5&&!inside(old,X,Z))
        required=Math.max(required,H-hi-1e-5,lo-H-1e-5);
    }
  }
@@ -254,29 +254,29 @@ function dry(x,z) {
 }
 // Keep protected nodes unchanged, including where a platform touches OLD.
 function plane(x,z) {
- const y=Math.fround(h(x,z)),R=laneRadius+10;
+ const y=Math.fround(h(x,z)),R=laneRadius+12;
  let depth=0,slope=0;
  const flat=(a,b)=>inside(old,a,b)||h(a,b)<.5?h(a,b):y;
  for(let a=4*Math.ceil((x-R)/4);a<=x+R;a+=4)
    for(let b=4*Math.ceil((z-R)/4);b<=z+R;b+=4) {
      if((a-x)**2+(b-z)**2>R*R) continue;
      const H=h(a,b);
-     const t=Math.max(0,(Math.hypot(a-x,b-z)-laneRadius)/10);
+     const t=Math.max(0,(Math.hypot(a-x,b-z)-laneRadius)/12);
      const change=Math.abs(Math.fround(H+(y-H)*(1-t*t*(3-2*t)))-H);
-     if(change>3 && !inside(old,a,b)) return;
+     if(change>4 && !inside(old,a,b)) return;
      if(t>0) {depth=Math.max(depth,change);continue;}
      const Y=flat(a,b);
      depth=Math.max(depth,Math.abs(H-Y));
      if((a+4-x)**2+(b-z)**2<=laneRadius**2) slope=Math.max(slope,Math.abs(Y-flat(a+4,b))/4);
      if((a-x)**2+(b+4-z)**2<=laneRadius**2) slope=Math.max(slope,Math.abs(Y-flat(a,b+4))/4);
-     if(depth>3||slope>.02) return;
+     if(depth>4||slope>.02) return;
    }
  return {depth,slope};
 }
 function relocate(i) {
  const origin=towns[i],[u,v]=origin,id=names[i];
  const check=(x,z,searchRadius)=>{
-   if(requiredDepth(x,z,0).required>3 || h(x,z)<1.8) return;
+   if(requiredDepth(x,z,0).required>4 || h(x,z)<1.8) return;
    const bed=plane(x,z);
    if(!bed || !dry(x,z)) return;
    const shift=dist(origin,[x,z]);
@@ -290,7 +290,7 @@ function relocate(i) {
      const f=Math.hypot(Math.max(0,x-u,u-x-size),Math.max(0,z-v,v-z-size));
      if(f>radius || (radius===300 && f+Math.SQRT2*size<=150)) return;
      const b=requiredDepth(x,z,size);
-     if(b.low || b.required>3) return;
+     if(b.low || b.required>4) return;
      // Reject boxes entirely on the old island or sharing an immutable
      // old grid node far from their possible centre elevations.
      if(x<600 && z>-1500 && z<1600) {
@@ -393,7 +393,7 @@ function climb(a,b,margin,cosine,rate=.119) {
        const [u,v,L]=moves[dir];
        if(u*dx+v*dz<cosine*l*L)continue;
      }
-     if(a.id!=="Vice Speedway"&&blocks.some(r=>Math.hypot(X-a.x,Z-a.z)>20&&Math.hypot(X-b.x,Z-b.z)>20&&r.pts.some(([u,v])=>(u-X)**2+(v-Z)**2<(b.id==="I18"?12:16)**2)))continue;
+     if(blocks.some(r=>Math.hypot(X-a.x,Z-a.z)>28&&Math.hypot(X-b.x,Z-b.z)>28&&r.pts.some(([u,v])=>(u-X)**2+(v-Z)**2<(b.id==="I18"?18:24)**2)))continue;
      if(a.id==="Windridge" && b.id==="Plainview" && s<48 && Z< -1488) continue;
      if(a.id==='Vice Speedway') {
        if(b.id==='West Rise' ? s<65&&X>-150 : s<40&&X< -144) continue;
@@ -414,7 +414,7 @@ function climb(a,b,margin,cosine,rate=.119) {
      let y=n.y,ok=true;
      for(let i=0;i<4;i++){
        const [lo,hi,H]=bounds[i];
-       const cap=rate*Math.min(l/4,Math.max(0,n.s+l*(i+1)/4-15));
+       const cap=rate*Math.min(l/4,Math.max(0,n.s+l*(i+1)/4-26));
        y=Math.max(y-cap,Math.min(y+cap,H));
        if(y<lo || y>hi) {ok=false;break;}
      }
@@ -425,7 +425,7 @@ function climb(a,b,margin,cosine,rate=.119) {
  }
 }
 function route({a,b,cls},allowDeck=false,extra=0,cap=Infinity) {
- const limit=cls==='coast'?.08:cls==='freeway'?.05:.12,cut=cls==='coast'?4:cls==='freeway'?6:3;
+ const limit=cls==='coast'?.08:cls==='freeway'?.05:.12,cut=cls==='coast'?4:cls==='freeway'?8:4;
  const start=point(a),end=point(b),budget=dist(start,end)*(cls==='lane'?1.5:1.35);
  const stub=probes.find(t=>t.id===a.id);
  const lead=stub?[start,[a.x+stub.dx*24,a.z+stub.dz*24]]:[start];
@@ -471,7 +471,7 @@ for(const r of routes) {
      // shoulder for West Rise, then use separate eastern traverses.
      const tuned=a.id==='Vice Speedway'?{
        'West Rise':[.119,2.35,.65,2],'Cargo Park':[.107,2.35,.4,2],I18:[.119,2.65,.65,.5]
-     }[b.id]:a.id==='Northgate'&&b.id==='Windridge'?[.119,2.35,.4,1]:null;
+     }[b.id]:a.id==='Northgate'&&b.id==='Windridge'?null:null;
      const choices=tuned?[tuned]:[2.35,2.7,3,3.1].flatMap(m=>[.65,.4,0].map(c=>[.119,m,c,1]));
      outer:for(const [rate,margin,cosine,turn] of choices) {
        pts=climb(a,b,margin,cosine,rate);
@@ -528,12 +528,15 @@ function alternate(r) {
      }
      if(r.a.id==='I15') {
        if(frequency!==2) continue;
-       way=[[1424,544+16*Math.round((f-.425)*50)],[1952,1760]];
+       way=[[1424,544+16*Math.round((f-.425)*50)],[1872,1760]];
        if(way[0][1]>544)continue;
 
      }
      if(r.a.id==='I16') way[2][0]=1840;
-     if(r.a.id==='F8') way=[[-288,1680],[160+16*frequency,1648],[304+sign*16,1984+16*Math.round((f-.365)*50)]];
+     if(r.a.id==='F8') {
+       way=[[-288,1680],[160+16*frequency,1648],[304+sign*16,1920+16*Math.round((f-.365)*50)]];
+       if(dist(way[2],B)<60) continue;
+     }
      if(r.a.id==='F6') way.push([1664,-1504]);
 
      if(way.some(p=>inside(old,...p)||waterMargin(...p))) continue;
@@ -551,18 +554,19 @@ function alternate(r) {
      const pts=smooth(raw),L=length(pts);
      if(L>D*1.35 || L<=(candidate?.L||length(r.pts))) continue;
      if(pts.some((p,i)=>i>0&&(inside(old,...p)||Math.abs(dist(p,pts[i-1])-8)>.5))) continue;
-     let first=pts.findIndex(p=>!waterMargin(...p)),last=pts.findLastIndex(p=>!waterMargin(...p));
-     if(first>=last || (r.a.id!=='I16' && pts.slice(first,last+1).some(p=>waterMargin(...p)))) continue;
+     const deckAt=p=>waterMargin(...p)||['I15','I16'].some(id=>dist(p,point(byId.get(id)))<=41);
+     let first=pts.findIndex(p=>!deckAt(p)),last=pts.findLastIndex(p=>!deckAt(p));
+     if(first>=last || (r.a.id!=='I16' && pts.slice(first,last+1).some(p=>deckAt(p)))) continue;
      const run=pts.slice(first,last+1);
      const runs=[[]];
      for(const p of run) {
-       if(waterMargin(...p)) {
+       if(deckAt(p)) {
          if(runs.at(-1).length) runs.push([]);
        } else runs.at(-1).push(p);
      }
-     if(runs.some(g=>g.length<5))continue;
+     if(runs.some(g=>g.length<5 || length(g)>dist(g[0],g.at(-1))*1.35))continue;
      let score=Infinity,profile;
-     for(const turn of [1,3,6,10]) {
+     for(const turn of [1,3,6,10,15,20]) {
        const trials=runs.map(g=>trial(g,.049,1,turn,'freeway'));
        if(trials.some(t=>!t)) continue;
        const worst=trials.sort((a,b)=>b.score-a.score)[0];
@@ -586,7 +590,7 @@ const FREE=routes.slice(0,10);
 for(let i=0;i<FREE.length;i++) for(let j=i+1;j<FREE.length;j++) {
  const a=FREE[i],b=FREE[j];
  const common=[a.a,a.b].filter(n=>n===b.a||n===b.b);
- const overlap=a.pts.filter(p=>!common.some(n=>dist(p,point(n))<=40)&&b.pts.some(q=>dist(p,q)<26));
+ const overlap=a.pts.filter(p=>!waterMargin(...p)&&!common.some(n=>dist(p,point(n))<=42)&&b.pts.some(q=>!waterMargin(...q)&&dist(p,q)<34));
  if(overlap.length) throw Error('Freeway overlap: '+a.a.id+' / '+b.a.id);
 }
 function shoreDist(x,z) {
@@ -604,37 +608,50 @@ function coastal(x,z) {
 }
 const coastPts=[[-704,-1504],[-784,-1712],[-512,-1856],[304,-1952],[960,-1856],
  [1552,-1696],[1664,-1584],[1696,-1576],[1788,-1456],[1808,-1404],[1824,-1328],[1856,-1232],[1952,-688],[1984,-96],[2048,464],[1920,1200],
- [1936,1504],[2048,1744],[1760,2128],[1488,2288],[1280,2304],[624,2256],[-48,2112],[-512,1808],[-560,1488]];
+ [1968,1584],[2048,1744],[1760,2128],[1488,2288],[1280,2304],[624,2256],[-48,2112],[-512,1808],[-560,1488]];
 function coast(test) {
  for(let i=1;i<test.length;i++) {
   const a=fixed('C'+(i-1),test[i-1],'via'),b=fixed('C'+i,test[i],'via'),cls='coast';
   const wet=waterMargin(a.x,a.z)||waterMargin(b.x,b.z);
   const pts=[8,9].includes(i)?smooth([point(a),point(b)]):(!wet&&route({a,b,cls}))||route({a,b,cls},true);
   const run=pts?.filter(p=>!waterMargin(...p));
-  const r=run?.length>=5&&run.length===pts?.length?trial(run,.079,1,2,cls):null;
+  let turn=i===22?4:2,r=run?.length>=5&&run.length===pts?.length?trial(run,.079,1,turn,cls):null;
+  if(r&&r.score>1) for(const t of [4,6,10]) {
+   const alt=trial(run,.079,1,t,cls);
+   if(alt&&alt.score<r.score) {r=alt;turn=t;}
+   if(r.score<=1) break;
+  }
   if(!pts || pts.some(p=>!coastal(...p))) throw Error('Invalid coast leg '+i);
-  routes.push({a,b,cls,pts,turn:2});
+  routes.push({a,b,cls,pts,turn});
   console.error('COAST',i,pts&&Math.round(length(pts)),pts&&pts.length-run.length,pts?.filter(p=>!coastal(...p)).length,r?.score,r?.score>1?JSON.stringify(r.metrics):'');
  }
 }
 coast(coastPts);
 for(const r of routes.filter(t=>t.cls==='coast')) for(const f of FREE) {
- const hits=r.pts.filter(p=>!waterMargin(...p)&&f.pts.some(q=>dist(p,q)<21&&!waterMargin(...q)));
+ const hits=r.pts.filter(p=>!waterMargin(...p)&&f.pts.some(q=>dist(p,q)<35&&!waterMargin(...q)));
  if(hits.length) throw Error('Coast contact: '+r.a.id+' / '+f.a.id);
 }
 routes.push({cls:'mountain',a:byId.get('I12'),b:byId.get('Sol'),pts:best.pts,turn:best.turn});
-const widths={mountain:6,lane:3.5,coast:8,freeway:13};
+const widths={mountain:7,lane:5,coast:10,freeway:17};
 const speeds={mountain:45,lane:40,coast:80,freeway:110};
+const CROSS={
+ freeway:[{w:3,kind:'shoulder'},{w:3.75,kind:'lane',dir:-1},{w:3.75,kind:'lane',dir:-1},{w:3.75,kind:'lane',dir:-1},{w:1,kind:'shoulder'},{w:3.5,kind:'median'},{w:1,kind:'shoulder'},{w:3.75,kind:'lane',dir:1},{w:3.75,kind:'lane',dir:1},{w:3.75,kind:'lane',dir:1},{w:3,kind:'shoulder'}],
+ coast:[{w:2.7,kind:'shoulder'},{w:3.65,kind:'lane',dir:-1},{w:3.65,kind:'lane',dir:-1},{w:3.65,kind:'lane',dir:1},{w:3.65,kind:'lane',dir:1},{w:2.7,kind:'shoulder'}],
+ mountain:[{w:1.5,kind:'verge'},{w:1.85,kind:'shoulder'},{w:3.65,kind:'lane',dir:-1},{w:3.65,kind:'lane',dir:1},{w:1.85,kind:'shoulder'},{w:1.5,kind:'verge'}],
+ lane:[{w:1.35,kind:'shoulder'},{w:3.65,kind:'lane',dir:-1},{w:3.65,kind:'lane',dir:1},{w:1.35,kind:'shoulder'}]
+};
 const roads=[],major=routes.filter(r=>r.cls!=='lane');
 for(const r of routes) {
  const {pts,cls,a,b}=r;
  const link=[a.id,b.id].join('–');
  const skip=pts.map((p,i)=>{
    if(waterMargin(...p)) return 'water';
+   if(cls==='freeway' && ['I15','I16'].some(id=>dist(p,point(byId.get(id)))<=widths.freeway+24)) return 'water';
+   if(cls==='freeway' && p[0]>=1388-48 && p[0]<=river2EndX+48 && Math.abs(p[1]-river2Center(p[0]))<=river2Width(p[0])+48) return 'water';
    if(cls==='lane') for(const f of major) {
      const shared=[a,b].find(n=>n===f.a||n===f.b);
      if(shared && dist(p,point(shared))<=2*widths[f.cls]+8) continue;
-     if(f.pts.some(q=>dist(q,p)<widths[f.cls]+(r.a.id==="Ridgeview"?16:r.b.id==="I18"?9:12) && !waterMargin(...q))) return 'cross';
+     if(f.pts.some(q=>dist(q,p)<widths[f.cls]+(r.a.id==="Ridgeview"?20:r.b.id==="I18"?13:16) && !waterMargin(...q))) return 'cross';
    }
    return '';
  });
@@ -646,6 +663,12 @@ for(const r of routes) {
    const k=gaps.findIndex(Boolean);
    if(k>0 && k*8<=48) gaps.fill(gaps[k],0,k);
    if(rev) gaps.reverse();
+ }
+ if(cls==='lane') for(let i=0;i<gaps.length;) {
+   let j=i+1;
+   while(j<gaps.length&&!!gaps[i]===!!gaps[j]) j++;
+   if(!gaps[i] && i>0 && j<gaps.length && j-i<=2) gaps.fill('cross',i,j);
+   i=j;
  }
  for(let i=0;i<gaps.length;) {
    let j=i+1;
@@ -672,4 +695,4 @@ function coordinate(key,value) {
 }
 // Keep the large source one-byte while preserving the Unicode link IDs.
 const output=(key,rows)=>'export const '+key+' = [\n'+rows.map(o=>'  '+JSON.stringify(o,coordinate).replaceAll('–','\\u2013')).join(',\n')+'\n];\n';
-process.stdout.write('// Generated by tools/world2/road_route.mjs\n'+output('ROADS2',roads)+output('JUNCTIONS',junctions));
+process.stdout.write('// Generated by tools/world2/road_route.mjs\nexport const CROSS = '+JSON.stringify(CROSS)+';\n'+output('ROADS2',roads)+output('JUNCTIONS',junctions));
