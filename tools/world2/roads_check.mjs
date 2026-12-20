@@ -577,3 +577,74 @@ gate('RB7',()=>{
   }
   console.log('RB7',totals);
 });
+
+// L2a-C independent centreline measurements (include elevated freeways).
+const baseline=await import('data:text/javascript;base64,'+execFileSync('git',
+  ['show','e0b8d56:js/world2/roads.js']).toString('base64'));
+const edges=r=>r.pts.slice(1).map((q,i)=>[r.pts[i],q]);
+const highways=roads.filter(r=>r.cls==='freeway').flatMap(edges);
+function closest([x,z],lines){
+  let d=Infinity,angle;
+  for(const [[a,b],[c,e]] of lines){
+    const u=c-a,v=e-b,t=Math.max(0,Math.min(1,((x-a)*u+(z-b)*v)/(u*u+v*v)));
+    const l=(x-a-t*u)**2+(z-b-t*v)**2;
+    if(l<d){d=l;angle=Math.atan2(v,u);}
+  }
+  return {d:Math.sqrt(d),angle};
+}
+const linksOf=(rows,link)=>rows.filter(r=>r.link===link);
+const total=rs=>rs.reduce((s,r)=>s+lengthOf(r.pts),0);
+gate('RC1',()=>{
+  const access=roads.filter(r=>r.reason==='access');
+  for(const r of access)console.log('residual',r.id,lengthOf(r.pts),Math.min(...r.pts.map(p=>closest(p,highways).d)));
+  console.log('RC1',access.length,total(access));
+  assert(access.length<=5||total(access)<=600,'access budget');
+});
+gate('RC2',()=>{
+  for(const j of junctions.filter(j=>j.kind==='cross')){
+    const d=closest([j.x,j.z],highways).d;
+    console.log('town',j.id,dist(j.origin,[j.x,j.z]),d);
+    assert(d>=110,j.id+' freeway distance '+d);
+  }
+  for(const r of roads.filter(r=>r.cls==='lane'&&r.from))
+    assert(total(linksOf(roads,r.link))>=150||total(linksOf(baseline.ROADS2,r.link))<150,r.link);
+});
+gate('RC3',()=>{
+  const bad=[];
+  for(const j of junctions.filter(j=>j.kind==='interchange')){
+    for(const r of roads.filter(r=>r.cls==='lane'&&j.roads.includes(r.id))){
+      const pts=linksOf(roads,r.link).flatMap(s=>s.pts);
+      if(r.to===j.id)pts.reverse();
+      const [x,z]=pts[0],angle=p=>Math.atan2(p[1]-z,p[0]-x);
+      const a=angle(pts[1]),edge=[x+42*Math.cos(a),z+42*Math.sin(a)];
+      const deg=Math.acos(Math.abs(Math.cos(a-closest(edge,highways).angle)))*180/Math.PI;
+      let straight=0;
+      for(const p of pts.slice(1)){
+        if(Math.abs(Math.sin(angle(p)-a))*dist(p,pts[0])>.01)break;
+        straight=dist(p,pts[0]);
+      }
+      console.log('approach',j.id,r.id,deg,straight);
+      if(deg<50||straight<60||r.reason==='access')bad.push(r.id);
+    }
+  }
+  assert(!bad.length,bad.join(','));
+});
+gate('RC4',()=>{
+  const n=junctions.find(j=>j.id==='I16'),at=meshModule.deckIndex(DECKS);
+  assert.equal(n.roads.length,6,'I16 legs');
+  assert.equal(at(n.x,n.z),3.2);
+  assert.equal(roads.filter(r=>r.cls==='coast'&&n.roads.includes(r.id)).length,2);
+  for(const id of n.roads){
+    const r=structures.get(id);
+    for(const p of r.pts.filter(p=>dist(p,[n.x,n.z])<=42))assert.equal(at(...p),3.2);
+  }
+});
+gate('RC6',()=>{
+  const main=bakeTerrain({roads:baseline.ROADS2,junctions:baseline.JUNCTIONS});
+  let cells=0,max=0;
+  for(let i=0;i<main.grid.length;i++)if(main.grid[i]!==baked.grid[i]){
+    cells++;max=Math.max(max,Math.abs(main.grid[i]-baked.grid[i]));
+    assert(base.grid[i]>=.5);
+  }
+  console.log('RC6',cells,max);
+});

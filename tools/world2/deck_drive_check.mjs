@@ -119,10 +119,8 @@ try {
                     }
                     const jump = Math.abs(h(hi+0.01)-h(lo-0.01));
                     const slope = Math.abs((h(lo)-h(lo-3))-(h(hi+3)-h(hi)))/3;
-                    // Review fix (D-348): the gate is the seam jump only. The kink in design grade is reported, not gated.
-                    // The I16 node has no ground platform yet and a coast deck overlaps I16-I15#8: both belong to part C.
-                    const known = ['F6–I16#261|Capeside–I16#27','I16–I15#0|Capeside–I16#27','I16–I15#0|I16–I15#8'].includes(d.id+'|'+r.id);
-                    seams.push({id:d.id,end,road:r.id,s:lo,jump,slope,known,pass:jump<=0.06 || known});
+                    const known = [].includes(d.id+'|'+r.id);
+                    seams.push({id:d.id,end,road:r.id,s:lo,jump,slope,known,pass:jump<=0.06 && slope<=0.04});
                 }
             }
         }
@@ -267,10 +265,20 @@ try {
         for (const row of rows) console.log(JSON.stringify(row));
         if (!rows.length || rows.some(r=>!r.pass)) process.exitCode=1;
     }
-    assert.equal(results.standing.length,156);
-    assert.equal(results.under.length,60);
-    assert.equal(results.ends.length,135);
-    assert.equal(results.seams.length,31);
+    const {DECKS,ROADS2}=await import('../../js/world2/roads.js');
+    const expectedEnds=[],expectedSeams=[];
+    for(const d of DECKS.filter(d=>d.kind!=='platform'))for(const end of [0,-1]){
+        const [x,z]=d.pts.at(end);
+        if(Math.hypot(x-1950,z-300)<1e-5)continue;
+        for(const offset of [.5,2,17.5])expectedEnds.push([d.id,end,offset]);
+        for(const r of ROADS2.filter(r=>!r.deck))
+            if([r.pts[0],r.pts.at(-1)].some(([u,v])=>Math.hypot(x-u,z-v)<1e-5))
+                expectedSeams.push([d.id,end,r.id]);
+    }
+    assert.equal(results.standing.length,DECKS.length*6);
+    assert.equal(results.under.length,DECKS.filter(d=>d.over).length*6);
+    assert.deepEqual(results.ends.map(r=>[r.id,r.end,r.offset]),expectedEnds);
+    assert.deepEqual(results.seams.map(r=>[r.id,r.end,r.road]),expectedSeams);
     await page.reload();
     await page.waitForFunction(()=>window.__VH?.world2?.chunks>0);
     await page.evaluate(capture=>window.capture=capture,!!process.env.SHOTS);
