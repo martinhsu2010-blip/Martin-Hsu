@@ -205,12 +205,12 @@ export function quantize(f) {
   if(!Number.isFinite(lo+hi)) throw Error('Terrain grid is not finite');
   if(zero) throw Error(zero+' terrain nodes at exactly 0 m: a level offset would move them off the shore line');
   const quantum=Math.max(hi-lo,1)/65530,offset=(Math.round((lo+hi)/2/quantum)+.5)*quantum,inv=1/quantum;
+  // Every node lies in [lo, hi], so its level is within +-32766: no per-node range test. The
+  // level is floor(t + 0.5) (round half up), taken with |0 on the positive shifted value.
+  const shift=32768.5-offset*inv;
+  if((lo*inv+shift|0)-32768<-32768||(hi*inv+shift|0)-32768>32767) throw Error('Terrain range '+lo+'..'+hi+' does not fit Int16');
   const q=new Int16Array(f.length);
-  for(let k=0;k<f.length;k++) {
-    const n=Math.round((f[k]-offset)*inv);
-    if(n<-32768||n>32767) throw Error('Terrain node '+k+' outside Int16');
-    q[k]=n;
-  }
+  for(let k=0;k<f.length;k++) q[k]=(f[k]*inv+shift|0)-32768;
   return {q,quantum,offset,range:[lo,hi]};
 }
 
