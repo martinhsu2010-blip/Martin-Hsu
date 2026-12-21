@@ -7,7 +7,7 @@ import { stream } from './chunks.js';
 import * as waterModule from './water.js';
 import { installSwim } from './swim.js';
 import { installRails, deckJoints } from './rails.js';
-import { CAPESIDE } from './towns/capeside.js';
+import { TOWNS } from './towns/index.js';
 
 // A namespace import: lagoonCurrent is new in S2c-4 and a test harness may serve an older water.js.
 const { installWater, riverCenter, riverWidth } = waterModule;
@@ -88,8 +88,8 @@ function townPixels(data, w, h, map, left, top, px) {
 // Bake the coastline once at 8 m per pixel. Both map scales then need just one canvas blit.
 // S2c-3: water (sea and lagoon, grid <= 0) dark blue, land green, then the whole river as a blue ribbon
 // (2 * riverWidth wide, waterfall strip included) from x = -1080 into the lagoon.
-// L3-0: towns' stored minimap layers (towns/*.js map) are written into the same pixels.
-function landMask(grid, river2EndX, towns = [CAPESIDE.map]) {
+// L3-0: towns' stored minimap layers (towns/maps.js since L3-1) are written into the same pixels.
+function landMask(grid, river2EndX, towns = TOWNS.map(t => t.map)) {
     const { x0, z0, step, nx, nz } = GRID, k = 2, px = step * k;
     const image = document.createElement('canvas');
     const w = image.width = Math.ceil(nx / k), h = image.height = Math.ceil(nz / k);
@@ -167,7 +167,8 @@ export function installWorld2({ THREE, CANNON, scene, physicsWorld, material, pr
     const sw = navigator.serviceWorker;
     if (sw && !sw.controller) {
         sw.addEventListener('controllerchange', () => {
-            for (const file of ['swim.js', 'splash.js', 'index.js', 'terrain.js', 'roads.js', 'roadmesh.js', 'base.js', 'cresta-data.js', 'chunks.js', 'clipmap.js', 'water.js', 'grid.js', 'rails.js', 'graphs.js', 'town.js', 'towns/capeside.js']) {
+            for (const file of ['swim.js', 'splash.js', 'index.js', 'terrain.js', 'roads.js', 'roadmesh.js', 'base.js', 'cresta-data.js', 'chunks.js', 'clipmap.js', 'water.js', 'grid.js', 'rails.js', 'graphs.js', 'town.js',
+                'towns/index.js', 'towns/maps.js', ...TOWNS.map(t => 'towns/' + t.id + '.js')]) {
                 fetch(new URL(file, import.meta.url)).catch(() => {});
             }
         }, { once: true });
@@ -187,26 +188,67 @@ export function installWorld2({ THREE, CANNON, scene, physicsWorld, material, pr
     const drawLand = landMask(terrain.grid, water.river2EndX);
     // ms: the town layer alone; maskMs: the whole bake (TD7 compares it with main's installMs share).
     const townMap = { done: true, ms: drawLand.townMs, maskMs: performance.now() - maskStart };
-    // L3-0 Capeside: the minimap layer above comes from its stored map (no planning at startup).
-    // town.js is imported on the first approach (within stream.unload of the node) and then plans,
-    // builds and streams the town near the player; ?town=capeside spawns on the green and loads
-    // it before the first prime.
-    const flagTown = typeof location !== 'undefined' && new URLSearchParams(location.search).get('town') === CAPESIDE.id;
-    if (flagTown) [spawn.x, spawn.z] = CAPESIDE.map.spawn;
-    const [townX, townZ] = CAPESIDE.node, near = (x, z) => (x - townX) ** 2 + (z - townZ) ** 2 < CAPESIDE.stream.unload ** 2;
-    let town = null, townLoad = null, lastRenderer = null;
-    const loadTown = () => townLoad || (townLoad = import('./town.js').then(m => {
-        // T-032 MD (TB): ?townfx=<n> (town.js bit mask) replaces the profile default for phone A/B tests.
-        const townfx = typeof location !== 'undefined' ? new URLSearchParams(location.search).get('townfx') : null;
-        town = m.installTown({ THREE, CANNON, scene, physicsWorld, def: CAPESIDE, roads: ROADS2, heightAt, waterAt: water.waterAt,
-            profile, material: rails.material, sunVector, sunLight, laneMaterial: () => scene.getObjectByName('W2 road lane')?.material,
-            ...(m.townFx ? { fx: m.townFx(profile, townfx) } : {}) });
-        if (lastRenderer) town.attach(lastRenderer, camera);
-    }));
-    const townAt = (x, z, u = x, v = z) => {
-        if (!town && (near(x, z) || near(u, v))) loadTown();
-        return town;
-    };
+    // L3-1 towns (L3-0 Capeside generalized): the minimap layers above come from towns/maps.js (no
+    // planning at startup). town.js and a town's definition are imported when the player or the
+    // driven car comes within its stream.unload (650 m) of the town's hub; each town then plans,
+    // builds and streams itself (load 450 m, unload 650 m). At most two towns have an instance: a
+    // third one within reach evicts the farther instance (disposed). ?town=<id> spawns on that
+    // town's green and loads it before the first prime; unknown ids are ignored.
+    const flagId = typeof location !== 'undefined' ? new URLSearchParams(location.search).get('town') : null;
+    const flagTown = TOWNS.find(t => t.id === flagId) || null;
+    if (flagTown) [spawn.x, spawn.z] = flagTown.map.spawn;
+    const UNLOAD2 = 650 ** 2, MAX_TOWNS = 2, resident = new Map();
+    // Town colliders share one cap (rails keep their own pool).
+    const bodyCap = { live: 0, max: 80 };
+    let townModule = null, lastRenderer = null;
+    const townFxFlag = typeof location !== 'undefined' ? new URLSearchParams(location.search).get('townfx') : null;
+    const d2 = (t, x, z) => (x - t.hub[0]) ** 2 + (z - t.hub[1]) ** 2;
+    function loadTown(t) {
+        const r = { t, town: null, dead: false };
+        resident.set(t.id, r);
+        r.ready = Promise.all([townModule || (townModule = import('./town.js')), import('./towns/' + t.id + '.js')]).then(([m, d]) => {
+            if (r.dead) return;
+            const def = { ...(d.TOWN || d.CAPESIDE), hub: t.hub };
+            // T-032 MD (TB): ?townfx=<n> (town.js bit mask) replaces the profile default for phone A/B tests.
+            r.town = m.installTown({ THREE, CANNON, scene, physicsWorld, def, roads: ROADS2, heightAt, waterAt: water.waterAt,
+                profile, material: rails.material, sunVector, sunLight, laneMaterial: () => scene.getObjectByName('W2 road lane')?.material,
+                bodyCap, ...(m.townFx ? { fx: m.townFx(profile, townFxFlag) } : {}) });
+            if (lastRenderer) r.town.attach(lastRenderer, camera);
+        });
+        return r.ready;
+    }
+    function evict(r) {
+        r.dead = true;
+        if (r.town) r.town.dispose();
+        resident.delete(r.t.id);
+    }
+    // Towns within reach of the player or the car get an instance, nearest first (no allocation
+    // unless a town is added or evicted).
+    function townsAt(x, z, u = x, v = z) {
+        for (const t of TOWNS) {
+            if (resident.has(t.id)) continue;
+            const d = Math.min(d2(t, x, z), d2(t, u, v));
+            if (d >= UNLOAD2) continue;
+            if (resident.size >= MAX_TOWNS) {
+                let far = null, fd = d;
+                for (const r of resident.values()) { const e = Math.min(d2(r.t, x, z), d2(r.t, u, v)); if (e > fd) { fd = e; far = r; } }
+                if (!far) continue;
+                evict(far);
+            }
+            loadTown(t);
+        }
+    }
+    function updateTowns(x, z, u, v, force) {
+        townsAt(x, z, u, v);
+        for (const r of resident.values()) if (r.town) force ? r.town.prime(x, z) : r.town.update(x, z, u, v);
+    }
+    // The resident town nearest the player (tests and the debug handle).
+    function nearestTown() {
+        let best = null, bd = Infinity;
+        const p = player.position;
+        for (const r of resident.values()) if (r.town) { const d = d2(r.t, p.x, p.z); if (d < bd) { bd = d; best = r.town; } }
+        return best;
+    }
     const swim = installSwim({ THREE, CANNON, scene, physicsWorld, heightAt, waterAt: water.waterAt, inLand, state,
         player, showBanner, onRecover: (x, z) => chunks.prime(x, z), lagoonCurrent: waterModule.lagoonCurrent });
     const before = scene.onBeforeRender;
@@ -216,9 +258,9 @@ export function installWorld2({ THREE, CANNON, scene, physicsWorld, material, pr
         if (!camera || view !== camera) return;
         // T-032 MD: road layers drop their CPU copies after upload; rebuild them on a context restore.
         if (renderer !== lastRenderer && renderer.domElement && roads.restore)
-            renderer.domElement.addEventListener('webglcontextrestored', () => { roads.restore(); town?.dispose(); });
+            renderer.domElement.addEventListener('webglcontextrestored', () => { roads.restore(); for (const r of resident.values()) r.town?.dispose(); });
         lastRenderer = renderer;
-        if (town) town.attach(renderer, camera);
+        for (const r of resident.values()) if (r.town) r.town.attach(renderer, camera);
         const driving = state.mode === 'CAR';
         const focus = driving ? state.currentVehicle.chassisBody.position : player.position;
         const y = heightAt(focus.x, focus.z);
@@ -250,7 +292,7 @@ export function installWorld2({ THREE, CANNON, scene, physicsWorld, material, pr
         z = focus.position.z;
         rails.focus = focus;
         rails.update(player.position.x, player.position.z, x, z);
-        townAt(player.position.x, player.position.z, x, z)?.update(player.position.x, player.position.z, x, z);
+        updateTowns(player.position.x, player.position.z, x, z, false);
         // Record ownership before S1 sleeps distant bodies. Never unpark the driver.
         for (const body of physicsWorld.bodies) {
             if (body.type !== CANNON.Body.DYNAMIC) continue;
@@ -270,7 +312,7 @@ export function installWorld2({ THREE, CANNON, scene, physicsWorld, material, pr
     function prime(x,z) {
         chunks.prime(x,z);
         rails.prime(x,z,x,z);
-        townAt(x,z)?.prime(x,z);
+        updateTowns(x, z, x, z, true);
         visual.prime(x,z);
         water.prime(x,z);
         swim.prime();
@@ -279,14 +321,17 @@ export function installWorld2({ THREE, CANNON, scene, physicsWorld, material, pr
     let graphs;
     const loadGraphs = () => graphs || (graphs = import('./graphs.js').then(m => m.buildGraphs()));
     let installMs;
-    const ready = (flagTown ? loadTown() : Promise.resolve()).then(() => {
+    const ready = (flagTown ? (townsAt(spawn.x, spawn.z), resident.get(flagTown.id)?.ready || loadTown(flagTown)) : Promise.resolve()).then(() => {
         prime(spawn.x, spawn.z);
         installMs = performance.now() - installStart;
     });
     const extent = Math.max(...LAND.map(([x, z]) => Math.max(Math.abs(x - home.x), Math.abs(z - home.z))));
     return { ready, PLACES, deckHeightAt: deckJoints(DECKS, deckIndex(DECKS)), heightAt, waterAt: water.waterAt, meshHeightAt: visual.meshHeightAt,
         prime, update, districtAt, drawLand, extent, bakeMs, get installMs() { return installMs; },
-        swim, rails, roads, get town() { return town; }, townMap, graphs: loadGraphs, surfaceAt: visual.surfaceAt, normalAt: visual.normalAt, setTint: visual.setTint, rebuild: visual.stats,
+        swim, rails, roads, get town() { return nearestTown(); }, TOWNS,
+        // L3-1: the resident instances (id -> town), one by id (null when it has none).
+        get towns() { const m = new Map(); for (const [id, r] of resident) if (r.town) m.set(id, r.town); return m; },
+        townOf: id => resident.get(id)?.town || null, townsReady: () => Promise.all([...resident.values()].map(r => r.ready)), townMap, graphs: loadGraphs, surfaceAt: visual.surfaceAt, normalAt: visual.normalAt, setTint: visual.setTint, rebuild: visual.stats,
         get chunks() { return chunks.active.size; },
         get tris() { return chunks.active.size * 512; },
         get updateMs() { return updateMs; } };
