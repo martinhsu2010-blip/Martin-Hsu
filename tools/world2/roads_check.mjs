@@ -857,3 +857,5 @@ gate('RD6',()=>{
   // Lazy: index.js must not import graphs.js statically.
   assert(!/^import .*graphs\.js/m.test(readFileSync('js/world2/index.js','utf8')),'graphs.js imported at startup');
 });
+// T-032 L3-0 Capeside: the town's Node gates (TD1-TD4, TD9) run with this job.
+gate('TD town_check.mjs',()=>execFileSync(process.execPath,['tools/world2/town_check.mjs'],{stdio:'inherit'}));

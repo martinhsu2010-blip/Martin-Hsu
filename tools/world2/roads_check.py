@@ -10,6 +10,8 @@ import threading
 from importlib.metadata import version
 
 from playwright.sync_api import sync_playwright
+
+import town_check
 from hw2_check import PROFILES, Quiet
 from water_check import BUDGET_EVAL, POSES, open_world_page
 from river_look_check import BUDGET_QUERY
@@ -227,6 +229,9 @@ def main():
                 check_decks(browser, url, profile, args.shots)
                 check_access(browser, url, profile, args.shots)
                 check_rails(browser, url, profile, args.shots)
+                # T-032 L3-0 Capeside (TD3 browser, TD5-TD8, TD10): paired with the L3-0 base.
+                if profile in ('PHONE_LOW', 'DESKTOP_HIGH'):
+                    assert town_check.run(browser, url + '/index.html', profile, args.shots), 'town_check ' + profile
         browser.close()
 
 
