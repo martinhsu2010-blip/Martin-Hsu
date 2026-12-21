@@ -102,94 +102,100 @@ try {
     await page.evaluate(() => H.ready);
 
     // RD2 streaming: 20 poses (2 platforms, 18 spans), 3 far-field poses, independent coverage.
-    const rd2 = await page.evaluate(() => {
-        const {world2: w, CANNON} = __VH, rails = w.rails, B = rails.boxes, n = B.length / 11;
-        const axis = (o, x, z) => { const px = x - B[o], pz = z - B[o + 2], s = px * B[o + 8] + pz * B[o + 9];
-            const e = Math.max(0, Math.abs(s) - B[o + 10]), q = px * B[o + 9] - pz * B[o + 8]; return Math.hypot(q, e); };
-        const spans = H.DECKS.filter(d => d.kind !== 'platform');
-        const poses = H.DECKS.filter(d => d.kind === 'platform').map(d => [d.id, ...d.pts[0]]);
-        for (let k = 0; k < 18; k++) { const d = spans[Math.floor(k * spans.length / 18)], p = H.path(d.pts).at(H.path(d.pts).length / 2);
-            poses.push([d.id, p.x, p.z]); }
-        const far = [];
-        for (let x = -2500; x <= 3000 && far.length < 3; x += 500) for (let z = -2500; z <= 3000 && far.length < 3; z += 500) {
-            let m = Infinity; for (let o = 0; o < B.length; o += 11) m = Math.min(m, axis(o, x, z));
-            if (m > 300) far.push(['far', x, z]); }
-        const rows = [], v = new CANNON.Vec3();
-        for (const [id, x, z] of [...poses, ...far]) {
-            rails.update(x, z, x, z, true);
-            const shapes = [];
-            for (const body of rails.liveBodies()) body.shapes.forEach((s, k) => { body.pointToWorldFrame(body.shapeOffsets[k], v); shapes.push([v.x, v.y, v.z, body]); });
-            let missing = 0, needed = 0;
-            const used = new Map();
-            for (let o = 0; o < B.length; o += 11) {
-                const hit = shapes.find(s => Math.abs(s[0] - B[o]) < 0.05 && Math.abs(s[1] - B[o + 1]) < 0.05 && Math.abs(s[2] - B[o + 2]) < 0.05);
-                if (hit) used.set(hit[3], Math.min(used.get(hit[3]) ?? Infinity, axis(o, x, z)));
-                if (axis(o, x, z) < 120) { needed++; if (!hit) missing++; }
+    // A build without rails (the base) fails RD2 and still runs RD3-RD7.
+    const hasRails = await page.evaluate(() => !!__VH.world2.rails);
+    if (!hasRails) gate('RD2 rails', false, 'world2.rails missing');
+    if (hasRails) {
+        const rd2 = await page.evaluate(() => {
+            const {world2: w, CANNON} = __VH, rails = w.rails, B = rails.boxes, n = B.length / 11;
+            const axis = (o, x, z) => { const px = x - B[o], pz = z - B[o + 2], s = px * B[o + 8] + pz * B[o + 9];
+                const e = Math.max(0, Math.abs(s) - B[o + 10]), q = px * B[o + 9] - pz * B[o + 8]; return Math.hypot(q, e); };
+            const spans = H.DECKS.filter(d => d.kind !== 'platform');
+            const poses = H.DECKS.filter(d => d.kind === 'platform').map(d => [d.id, ...d.pts[0]]);
+            for (let k = 0; k < 18; k++) { const d = spans[Math.floor(k * spans.length / 18)], p = H.path(d.pts).at(H.path(d.pts).length / 2);
+                poses.push([d.id, p.x, p.z]); }
+            const far = [];
+            for (let x = -2500; x <= 3000 && far.length < 3; x += 500) for (let z = -2500; z <= 3000 && far.length < 3; z += 500) {
+                let m = Infinity; for (let o = 0; o < B.length; o += 11) m = Math.min(m, axis(o, x, z));
+                if (m > 300) far.push(['far', x, z]); }
+            const rows = [], v = new CANNON.Vec3();
+            for (const [id, x, z] of [...poses, ...far]) {
+                rails.update(x, z, x, z, true);
+                const shapes = [];
+                for (const body of rails.liveBodies()) body.shapes.forEach((s, k) => { body.pointToWorldFrame(body.shapeOffsets[k], v); shapes.push([v.x, v.y, v.z, body]); });
+                let missing = 0, needed = 0;
+                const used = new Map();
+                for (let o = 0; o < B.length; o += 11) {
+                    const hit = shapes.find(s => Math.abs(s[0] - B[o]) < 0.05 && Math.abs(s[1] - B[o + 1]) < 0.05 && Math.abs(s[2] - B[o + 2]) < 0.05);
+                    if (hit) used.set(hit[3], Math.min(used.get(hit[3]) ?? Infinity, axis(o, x, z)));
+                    if (axis(o, x, z) < 120) { needed++; if (!hit) missing++; }
+                }
+                const farthest = Math.max(0, ...used.values());
+                rows.push({id, x: Math.round(x), z: Math.round(z), live: rails.live, needed, missing, farthest, dropped: rails.dropped});
             }
-            const farthest = Math.max(0, ...used.values());
-            rows.push({id, x: Math.round(x), z: Math.round(z), live: rails.live, needed, missing, farthest, dropped: rails.dropped});
-        }
-        return {rows, peak: rails.peak, created: rails.created, n};
-    });
-    for (const r of rd2.rows) console.log('RD2 pose', JSON.stringify(r));
-    const posed = rd2.rows.filter(r => r.id !== 'far'), farRows = rd2.rows.filter(r => r.id === 'far');
-    gate('RD2 bodies', posed.length === 20 && posed.every(r => r.live <= 100 && r.missing === 0 && r.farthest <= 140 && r.dropped === 0) && rd2.created <= 100,
-        `max live ${Math.max(...posed.map(r => r.live))}, created ${rd2.created}, missing ${posed.reduce((a, r) => a + r.missing, 0)}`);
-    gate('RD2 far field', farRows.length === 3 && farRows.every(r => r.live === 0), farRows.map(r => r.live).join(','));
+            return {rows, peak: rails.peak, created: rails.created, n};
+        });
+        for (const r of rd2.rows) console.log('RD2 pose', JSON.stringify(r));
+        const posed = rd2.rows.filter(r => r.id !== 'far'), farRows = rd2.rows.filter(r => r.id === 'far');
+        gate('RD2 bodies', posed.length === 20 && posed.every(r => r.live <= 100 && r.missing === 0 && r.farthest <= 140 && r.dropped === 0) && rd2.created <= 100,
+            `max live ${Math.max(...posed.map(r => r.live))}, created ${rd2.created}, missing ${posed.reduce((a, r) => a + r.missing, 0)}`);
+        gate('RD2 far field', farRows.length === 3 && farRows.every(r => r.live === 0), farRows.map(r => r.live).join(','));
 
-    // Rail churn at I15 over 600 frames; retained heap after GC.
-    const heap = await page.evaluate(() => {
-        const {world2: w} = __VH, I15 = H.DECKS.find(d => d.id === 'I15'), [x, z] = I15.pts[0];
-        H.place(x + 20, z, I15.y[0], 0);
-        const run = () => { for (let i = 0; i < 600; i++) { H.step(); if (i % 60 === 59) w.rails.update(x + 900, z + 900, x + 900, z + 900, true); } };
-        run(); gc(); gc();
-        const before = performance.memory.usedJSHeapSize;
-        run(); gc(); gc();
-        return performance.memory.usedJSHeapSize - before;
-    });
-    gate('RD2 heap', heap < 524288, `${heap} bytes retained over 600 frames`);
+        // Rail churn at I15 over 600 frames; retained heap after GC.
+        const heap = await page.evaluate(() => {
+            const {world2: w} = __VH, I15 = H.DECKS.find(d => d.id === 'I15'), [x, z] = I15.pts[0];
+            H.place(x + 20, z, I15.y[0], 0);
+            const run = () => { for (let i = 0; i < 600; i++) { H.step(); if (i % 60 === 59) w.rails.update(x + 900, z + 900, x + 900, z + 900, true); } };
+            run(); gc(); gc();
+            const before = performance.memory.usedJSHeapSize;
+            run(); gc(); gc();
+            return performance.memory.usedJSHeapSize - before;
+        });
+        gate('RD2 heap', heap < 524288, `${heap} bytes retained over 600 frames`);
 
-    // Paired step time against the base build (deck_drive D6 harness: physics and world
-    // update only). Gate at the D6 spawn pose; the I15 rim (most rails live) is reported.
-    async function frames([x, y, z]) {
-        const {STATE, WORLD, world2: w, physicsWorld, PLAYER} = __VH;
-        const car = WORLD.vehicles[0], b = car.chassisBody, dt = 1/60;
-        STATE.mode = 'CAR'; STATE.currentVehicle = car;
-        PLAYER.body.position.set(0, 500, 0); PLAYER.body.sleep();
-        if (window.primed !== x) {
-            if (y === null) { const s = w.PLACES.spawn; x = s.x + 5; z = s.z + 4; y = w.heightAt(x, z) + 1.15; }
-            b.position.set(x, y, z);
-            b.velocity.setZero(); b.angularVelocity.setZero(); b.quaternion.set(0, 0, 0, 1);
-            b.aabbNeedsUpdate = true; b.wakeUp();
-            w.prime(b.position.x, b.position.z);
-            window.primed = arguments[0][0];
+        // Paired step time against the base build (deck_drive D6 harness: physics and world
+        // update only). Gate at the D6 spawn pose; the I15 rim (most rails live) is reported.
+        async function frames([x, y, z]) {
+            const {STATE, WORLD, world2: w, physicsWorld, PLAYER} = __VH;
+            const car = WORLD.vehicles[0], b = car.chassisBody, dt = 1/60;
+            STATE.mode = 'CAR'; STATE.currentVehicle = car;
+            PLAYER.body.position.set(0, 500, 0); PLAYER.body.sleep();
+            if (window.primed !== x) {
+                if (y === null) { const s = w.PLACES.spawn; x = s.x + 5; z = s.z + 4; y = w.heightAt(x, z) + 1.15; }
+                b.position.set(x, y, z);
+                b.velocity.setZero(); b.angularVelocity.setZero(); b.quaternion.set(0, 0, 0, 1);
+                b.aabbNeedsUpdate = true; b.wakeUp();
+                w.prime(b.position.x, b.position.z);
+                window.primed = arguments[0][0];
+            }
+            // 3000 frames (about 60 ms) per batch: 600-frame batches are only ~12 ms here and a
+            // CI runner's timer jitter alone moves their ratio by several percent.
+            const start = performance.now();
+            for (let i = 0; i < 3000; i++) {
+                STATE.time += dt; w.update(b.position.x, b.position.z, dt); physicsWorld.step(dt); car.update(dt);
+            }
+            return (performance.now() - start) / 3000;
         }
-        // 3000 frames (about 60 ms) per batch: 600-frame batches are only ~12 ms here and a
-        // CI runner's timer jitter alone moves their ratio by several percent.
-        const start = performance.now();
-        for (let i = 0; i < 3000; i++) {
-            STATE.time += dt; w.update(b.position.x, b.position.z, dt); physicsWorld.step(dt); car.update(dt);
+        for (const [name, pose] of [['spawn', [0, null, 0]], ['I15 rim', [1980, 5, 300]]]) {
+            const pages = [await open(url), await open(baseUrl)], ratios = [], ms = [];
+            for (let i = 0; i < 18; i++) {
+                const order = i % 2 ? [pages[1], pages[0]] : pages, times = [];
+                for (const p of order) times.push(await p.evaluate(frames, pose));
+                if (i < 3) continue;
+                if (i % 2) times.reverse();
+                ratios.push(times[0] / times[1]);
+                ms.push(times);
+            }
+            const live = await pages[0].evaluate(() => __VH.world2.rails.live);
+            // Gate on the fastest batch of each side (pure CPU work: noise only adds time);
+            // the paired median is printed beside it.
+            const median = ratios.sort((a, b) => a - b)[7], fast = [0, 1].map(k => Math.min(...ms.map(t => t[k])) * 1000), ratio = fast[0] / fast[1];
+            const detail = `fastest ${ratio.toFixed(3)} (${fast[0].toFixed(1)} vs ${fast[1].toFixed(1)} us/frame), paired median ${median.toFixed(3)}, ${live} rail bodies live`;
+            if (name === 'spawn') gate('RD2 step ratio (D6 pose)', ratio <= 1.03, detail);
+            else console.log('RD2 step ratio (I15 rim, reported)', detail);
+            for (const p of pages) await p.close();
         }
-        return (performance.now() - start) / 3000;
-    }
-    for (const [name, pose] of [['spawn', [0, null, 0]], ['I15 rim', [1980, 5, 300]]]) {
-        const pages = [await open(url), await open(baseUrl)], ratios = [], ms = [];
-        for (let i = 0; i < 18; i++) {
-            const order = i % 2 ? [pages[1], pages[0]] : pages, times = [];
-            for (const p of order) times.push(await p.evaluate(frames, pose));
-            if (i < 3) continue;
-            if (i % 2) times.reverse();
-            ratios.push(times[0] / times[1]);
-            ms.push(times);
-        }
-        const live = await pages[0].evaluate(() => __VH.world2.rails.live);
-        // Gate on the fastest batch of each side (pure CPU work: noise only adds time);
-        // the paired median is printed beside it.
-        const median = ratios.sort((a, b) => a - b)[7], fast = [0, 1].map(k => Math.min(...ms.map(t => t[k])) * 1000), ratio = fast[0] / fast[1];
-        const detail = `fastest ${ratio.toFixed(3)} (${fast[0].toFixed(1)} vs ${fast[1].toFixed(1)} us/frame), paired median ${median.toFixed(3)}, ${live} rail bodies live`;
-        if (name === 'spawn') gate('RD2 step ratio (D6 pose)', ratio <= 1.03, detail);
-        else console.log('RD2 step ratio (I15 rim, reported)', detail);
-        for (const p of pages) await p.close();
+
     }
 
     // RD3 rail impacts: bridge, overpass and I15 rim; 25/40 m/s (and 45 for tunnelling), 20/45 degrees,
@@ -200,7 +206,9 @@ try {
         const legs = H.ROADS2.filter(r => r.from === 'I15' || r.to === 'I15').map(r => {
             const p = r.from === 'I15' ? r.pts[1] : r.pts.at(-2); return Math.atan2(p[0] - cx, p[1] - cz); });
         let phi = 0, best = -1;
+        // Rim point farthest from the legs with no other deck beyond the rim (open drop).
         for (let a = 0; a < 2 * Math.PI; a += 0.05) {
+            if ([45, 50, 60].some(r => H.slab(cx + r * Math.sin(a), cz + r * Math.cos(a), I15.y[0]) !== null)) continue;
             const gap = Math.min(...legs.map(l => Math.abs(Math.atan2(Math.sin(a - l), Math.cos(a - l)))));
             if (gap > best) { best = gap; phi = a; } }
         function site(id, side) {
@@ -228,7 +236,7 @@ try {
                 }
                 I.backward = false;
                 const p = H.b.position, g = H.slab(p.x, p.z, s.y), error = g === null ? null : H.tire() - g;
-                rows.push({id, speed, angle, side, error, low, guards: w.rails.guards, pass: error !== null && Math.abs(error) <= 0.6 && low > -0.6});
+                rows.push({id, speed, angle, side, error, low, guards: w.rails?.guards, pass: error !== null && Math.abs(error) <= 0.6 && low > -0.6});
             }
         // The player walks and runs (4.2 / 8.8 m/s) into the rail for 3 s, through updatePlayer.
         for (const id of ['C20–C21#0', 'I15']) for (const run of [false, true]) for (const angle of [45, 90]) {
