@@ -199,7 +199,7 @@ export function installWorld2({ THREE, CANNON, scene, physicsWorld, material, pr
         // T-032 MD (TB): ?townfx=<n> (town.js bit mask) replaces the profile default for phone A/B tests.
         const townfx = typeof location !== 'undefined' ? new URLSearchParams(location.search).get('townfx') : null;
         town = m.installTown({ THREE, CANNON, scene, physicsWorld, def: CAPESIDE, roads: ROADS2, heightAt, waterAt: water.waterAt,
-            profile, material: rails.material, sunVector, laneMaterial: () => scene.getObjectByName('W2 road lane')?.material,
+            profile, material: rails.material, sunVector, sunLight, laneMaterial: () => scene.getObjectByName('W2 road lane')?.material,
             ...(m.townFx ? { fx: m.townFx(profile, townfx) } : {}) });
         if (lastRenderer) town.attach(lastRenderer, camera);
     }));

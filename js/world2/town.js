@@ -623,15 +623,102 @@ function dropArray() { this.array = null; }
 // quarter (frustum culled each). ?townfx=<n> replaces the profile default; absent: TOWN_FX below.
 // Phone test 2026-12-21: bit 2 (unlit material) removes the black partial frames on PHONE_MED; every
 // phone, tablet and integrated-GPU profile gets shadows off + unlit (3), DESKTOP_* keeps the lit town.
+// T-032 L3-1: bit 32 vertex-lit town (replaces bit 2 when both are set): lighting is computed per
+// vertex from the sun and the hemisphere light (the same irradiance terms as r160 Lambert, /PI),
+// the fragment shader does one atlas fetch, multiplies it by the interpolated light and adds the
+// lit-window glow. No dynamic lights in the fragment path unless bit 1 is clear (?townfx=34: the
+// sun shadow mask is sampled per fragment). Reachable only by ?townfx=34/35 until the phone A/B.
 export const TOWN_FX = { PHONE_LOW: 3, PHONE_MED: 3, TABLET_MED: 3 };
 export function townFx(profile, flag) {
-    if (flag != null && /^\d+$/.test(flag)) return +flag & 31;
+    if (flag != null && /^\d+$/.test(flag)) return +flag & 63;
     return TOWN_FX[profile] || (/^(PHONE|TABLET|IGPU)_/.test(profile) ? 3 : 0);
 }
+const VLIT_VERT = `uniform vec3 uSunDir;
+uniform vec3 uSunCol;
+uniform vec3 uSky;
+uniform vec3 uGround;
+varying vec2 vTownUv;
+varying vec3 vAmb;
+varying vec3 vSun;
+varying vec3 vTint;
+#include <common>
+#include <fog_pars_vertex>
+#include <shadowmap_pars_vertex>
+void main() {
+    vTownUv = uv;
+    vTint = vec3( 1.0 );
+#ifdef USE_COLOR
+    vTint = color;
+#endif
+#ifdef USE_INSTANCING_COLOR
+    vTint *= instanceColor;
+#endif
+    vec4 worldPosition = vec4( position, 1.0 );
+    vec3 objectNormal = normal;
+#ifdef USE_INSTANCING
+    worldPosition = instanceMatrix * worldPosition;
+    objectNormal = mat3( instanceMatrix ) * objectNormal;
+#endif
+    worldPosition = modelMatrix * worldPosition;
+    vec3 worldNormal = normalize( mat3( modelMatrix ) * objectNormal );
+    vAmb = mix( uGround, uSky, 0.5 * worldNormal.y + 0.5 );
+    vSun = uSunCol * max( dot( worldNormal, uSunDir ), 0.0 );
+    vec4 mvPosition = viewMatrix * worldPosition;
+    gl_Position = projectionMatrix * mvPosition;
+    vec3 transformedNormal = normalize( ( viewMatrix * vec4( worldNormal, 0.0 ) ).xyz );
+#include <shadowmap_vertex>
+#include <fog_vertex>
+}`;
+// The shadow chunks are added to the source only for the shadow variant (fx 34): three resolves
+// #include before the GLSL preprocessor, so an #ifdef would still leave their fetches in the text.
+const VLIT_FRAG = shadow => `uniform sampler2D map;
+uniform float uNight;
+varying vec2 vTownUv;
+varying vec3 vAmb;
+varying vec3 vSun;
+varying vec3 vTint;
+#include <common>
+#include <fog_pars_fragment>
+${shadow ? `#include <packing>
+#include <lights_pars_begin>
+#include <shadowmap_pars_fragment>
+#include <shadowmask_pars_fragment>` : ''}
+void main() {
+    vec4 texel = texture2D( map, vec2( vTownUv.x, vTownUv.y - step( 0.5, uNight ) * 0.5 ) );
+    float glow = uNight * smoothstep( 0.25, 0.4, texel.r - texel.b );
+    vec3 light = vAmb + vSun${shadow ? ' * getShadowMask()' : ''};
+    gl_FragColor = vec4( texel.rgb * vTint * light + glow * vec3( 1.0, 0.78, 0.45 ), 1.0 );
+#include <tonemapping_fragment>
+#include <colorspace_fragment>
+#include <fog_fragment>
+}`;
+// The vertex-lit material; light uniforms follow the scene's sun and hemisphere light (light()).
+function vertexLit(T, atlas, night, shadow) {
+    const L = shadow ? T.UniformsLib.lights : {};
+    const mat = new T.ShaderMaterial({
+        uniforms: T.UniformsUtils.merge([T.UniformsLib.fog, L, {
+            map: { value: null }, uSunDir: { value: new T.Vector3(0, 1, 0) }, uSunCol: { value: new T.Color(0, 0, 0) },
+            uSky: { value: new T.Color(0.3, 0.3, 0.3) }, uGround: { value: new T.Color(0.1, 0.1, 0.1) } }]),
+        vertexShader: VLIT_VERT, fragmentShader: VLIT_FRAG(shadow), vertexColors: true, fog: true, lights: !!shadow
+    });
+    mat.uniforms.map.value = atlas;
+    mat.uniforms.uNight = night;
+    return mat;
+}
+// Per frame, no allocation: sun direction and colour, sky/ground (hemisphere) over PI as r160 Lambert.
+function light(mat, sunVector, sun, hemi) {
+    const u = mat.uniforms;
+    if (sunVector && sunVector.lengthSq() > 0) u.uSunDir.value.copy(sunVector).normalize();
+    if (sun) u.uSunCol.value.copy(sun.color).multiplyScalar(sun.intensity / Math.PI);
+    if (hemi) {
+        u.uSky.value.copy(hemi.color).multiplyScalar(hemi.intensity / Math.PI);
+        u.uGround.value.copy(hemi.groundColor).multiplyScalar(hemi.intensity / Math.PI);
+    }
+}
 export function installTown({ THREE: T, CANNON: C, scene, physicsWorld, def, heightAt, waterAt, roads, profile = '',
-    material = null, sunVector = null, laneMaterial = () => null, fx = townFx(profile) }) {
+    material = null, sunVector = null, sunLight = null, laneMaterial = () => null, fx = townFx(profile) }) {
     const [NX, NZ] = def.node, device = profile.split('_')[0], { load, unload } = def.stream || TOWN;
-    let state = 'idle', job = null, plan = null, kit = null, gen = 0, renderer = null, view = null, compiling = false;
+    let state = 'idle', job = null, plan = null, kit = null, gen = 0, renderer = null, view = null, compiling = false, hemi = null;
     const night = { value: 0 };
     const stats = { builds: 0, disposals: 0, buildMs: 0, maxSliceMs: 0, maxStepMs: 0, maxStep: -1, showMs: 0, live: 0, peak: 0, created: 0, dropped: 0, ready: false };
     // ---- colliders: static boxes within TOWN.reach of the player or the driven car.
@@ -728,9 +815,10 @@ export function installTown({ THREE: T, CANNON: C, scene, physicsWorld, def, hei
         const atlas = new T.CanvasTexture(canvas);
         atlas.colorSpace = T.SRGBColorSpace;
         atlas.anisotropy = device === 'DESKTOP' ? 8 : device === 'TABLET' ? 4 : 2;
-        const mat = fx & 2 ? new T.MeshBasicMaterial({ map: atlas, vertexColors: true })
+        const mat = fx & 32 ? vertexLit(T, atlas, night, !(fx & 1))
+            : fx & 2 ? new T.MeshBasicMaterial({ map: atlas, vertexColors: true })
             : new T.MeshLambertMaterial({ map: atlas, vertexColors: true });
-        if (!(fx & 2)) mat.onBeforeCompile = shader => {
+        if (!(fx & 34)) mat.onBeforeCompile = shader => {
             shader.uniforms.uNight = night;
             shader.fragmentShader = 'uniform float uNight;\n' + shader.fragmentShader
                 .replace('#include <map_fragment>', `float townGlow = 0.0;
@@ -741,7 +829,7 @@ export function installTown({ THREE: T, CANNON: C, scene, physicsWorld, def, hei
 #endif`)
                 .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n    totalEmissiveRadiance += townGlow * vec3( 1.0, 0.78, 0.45 );');
         };
-        mat.customProgramCacheKey = () => fx & 2 ? 'w2town-basic' : 'w2town';
+        mat.customProgramCacheKey = () => fx & 32 ? (fx & 1 ? 'w2town-vlit' : 'w2town-vlit-shadow') : fx & 2 ? 'w2town-basic' : 'w2town';
         yield;
         const group = new T.Group();
         group.name = 'W2 town ' + def.id;
@@ -867,7 +955,8 @@ export function installTown({ THREE: T, CANNON: C, scene, physicsWorld, def, hei
         if (B) colliders(x, z, u, v, force);
         if (sunVector) night.value = Math.min(1, Math.max(0, (0.06 - sunVector.y) / 0.12));
         // fx 2: the unlit material follows the sun as one scalar (dark at night, full by day).
-        if (kit && fx & 2 && sunVector) kit.mat.color.setScalar(0.35 + 0.65 * Math.min(1, Math.max(0, sunVector.y * 2 + 0.2)));
+        if (kit && fx & 32) light(kit.mat, sunVector, sunLight, hemi || (hemi = scene.children.find(o => o.isHemisphereLight)));
+        else if (kit && fx & 2 && sunVector) kit.mat.color.setScalar(0.35 + 0.65 * Math.min(1, Math.max(0, sunVector.y * 2 + 0.2)));
     }
     return {
         update, dispose, night, fx,
