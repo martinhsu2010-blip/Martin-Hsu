@@ -7,11 +7,12 @@ import { stream } from './chunks.js';
 import * as waterModule from './water.js';
 import { installSwim } from './swim.js';
 import { installRails, deckJoints } from './rails.js';
+import { CAPESIDE } from './towns/capeside.js';
 
 // A namespace import: lagoonCurrent is new in S2c-4 and a test harness may serve an older water.js.
 const { installWater, riverCenter, riverWidth } = waterModule;
 
-const spawn = { x: 96, z: 24 };
+const spawn = { x: 96, z: 24 }, home = { ...spawn };
 export const PLACES = { spawn, teleports: [{ id: 'START', ...spawn, h: 0, icon: '📍' }] };
 export const districtAt = () => 'world2_start';
 
@@ -51,10 +52,43 @@ function limit(body, heightAt, clearance) {
 export const MAP_ROADS = { freeway: [3, 'rgb(244,236,206)'], coast: [2, 'rgb(236,220,168)'],
     lane: [1, 'rgb(222,222,214)'], mountain: [1.5, 'rgb(226,206,168)'] };
 
+// L3-0 minimap tones: dark roof footprints, light streets (the lane tone), the green.
+export const MAP_TOWN = { roof: [92, 58, 50], street: [222, 222, 214], green: [112, 150, 90] };
+
+// L3-0: a town's stored map layer (towns/*.js map) written into the baked pixels. A pixel takes
+// a layer when its centre is inside it (streets: within max(half, 0.71 px) of the centre line,
+// so every pixel the line crosses is street); a footprint fills at least the pixel under its
+// centre. Streets, the green, then footprints.
+function townPixels(data, w, h, map, left, top, px) {
+    const fill = (rgb, x0, z0, x1, z1, inside) => {
+        for (let i = Math.max(0, Math.floor((x0 - left) / px)); i <= Math.min(w - 1, Math.floor((x1 - left) / px)); i++)
+            for (let j = Math.max(0, Math.floor((z0 - top) / px)); j <= Math.min(h - 1, Math.floor((z1 - top) / px)); j++)
+                if (inside(left + (i + 0.5) * px, top + (j + 0.5) * px)) data.set(rgb, 4 * (j * w + i));
+    };
+    for (const [ax, az, bx, bz, half, b0, b1] of map.streets) {
+        const r = Math.max(half, px * 0.71), dx = bx - ax, dz = bz - az, l2 = dx * dx + dz * dz;
+        fill(MAP_TOWN.street, Math.min(ax, bx) - r, Math.min(az, bz) - r, Math.max(ax, bx) + r, Math.max(az, bz) + r, (x, z) => {
+            const t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / l2));
+            return Math.hypot(x - ax - t * dx, z - az - t * dz) <= r;
+        });
+        for (const [on, cx, cz] of [[b0, ax, az], [b1, bx, bz]]) if (on)
+            fill(MAP_TOWN.street, cx - map.bulbR, cz - map.bulbR, cx + map.bulbR, cz + map.bulbR, (x, z) => Math.hypot(x - cx, z - cz) <= map.bulbR);
+    }
+    // [x, z, ry, w, d]: local x (cos ry, -sin ry) spans w, local z (sin ry, cos ry) spans d.
+    const box = (rgb, [ox, oz, ry, bw, bd]) => {
+        const r = Math.hypot(bw, bd) / 2, c = Math.cos(ry), s = Math.sin(ry);
+        fill(rgb, ox - r, oz - r, ox + r, oz + r, (x, z) => Math.abs((x - ox) * c - (z - oz) * s) <= bw / 2 && Math.abs((x - ox) * s + (z - oz) * c) <= bd / 2);
+        fill(rgb, ox, oz, ox, oz, () => true);
+    };
+    const [gx, gz, gry, gw, gd] = map.green;
+    box(MAP_TOWN.green, [gx, gz, gry, gd, gw]);
+    for (const b of map.buildings) box(MAP_TOWN.roof, b);
+}
+
 // Bake the coastline once at 8 m per pixel. Both map scales then need just one canvas blit.
 // S2c-3: water (sea and lagoon, grid <= 0) dark blue, land green, then the whole river as a blue ribbon
 // (2 * riverWidth wide, waterfall strip included) from x = -1080 into the lagoon.
-function landMask(grid, river2EndX) {
+function landMask(grid, river2EndX, towns = []) {
     const { x0, z0, step, nx, nz } = GRID, k = 2, px = step * k;
     const image = document.createElement('canvas');
     const w = image.width = Math.ceil(nx / k), h = image.height = Math.ceil(nz / k);
@@ -67,9 +101,12 @@ function landMask(grid, river2EndX) {
         pixels.data[p+2] = land ? 85 : 92;
         pixels.data[p+3] = 255;
     }
-    ctx.putImageData(pixels,0,0);
     // Pixel (i,j) is centred on node (2i,2j).
     const left = x0 - px / 2, top = z0 - px / 2;
+    const townStart = performance.now();
+    for (const map of towns) townPixels(pixels.data, w, h, map, left, top, px);
+    const townMs = performance.now() - townStart;
+    ctx.putImageData(pixels,0,0);
     // The river ends where its centreline first reaches the sea (grid <= 0); overlap the lagoon by 24 m.
     const below = x => grid[Math.round((riverCenter(x) - z0) / step) * nx + Math.round((x - x0) / step)] <= 0;
     let end = -1080;
@@ -114,7 +151,9 @@ function landMask(grid, river2EndX) {
         ctx.arc((d.pts[0][0] - left) / px, (d.pts[0][1] - top) / px, d.half / px, 0, Math.PI * 2);
         ctx.fill();
     }
-    return (g,x,z,scale) => g.drawImage(image,(left-x)*scale,(top-z)*scale,w*px*scale,h*px*scale);
+    const draw = (g,x,z,scale) => g.drawImage(image,(left-x)*scale,(top-z)*scale,w*px*scale,h*px*scale);
+    draw.townMs = townMs;
+    return draw;
 }
 
 export function installWorld2({ THREE, CANNON, scene, physicsWorld, material, profile, player, state,
@@ -125,7 +164,7 @@ export function installWorld2({ THREE, CANNON, scene, physicsWorld, material, pr
     const sw = navigator.serviceWorker;
     if (sw && !sw.controller) {
         sw.addEventListener('controllerchange', () => {
-            for (const file of ['swim.js', 'splash.js', 'index.js', 'terrain.js', 'roads.js', 'roadmesh.js', 'base.js', 'cresta-data.js', 'chunks.js', 'clipmap.js', 'water.js', 'grid.js', 'rails.js', 'graphs.js']) {
+            for (const file of ['swim.js', 'splash.js', 'index.js', 'terrain.js', 'roads.js', 'roadmesh.js', 'base.js', 'cresta-data.js', 'chunks.js', 'clipmap.js', 'water.js', 'grid.js', 'rails.js', 'graphs.js', 'town.js', 'towns/capeside.js']) {
                 fetch(new URL(file, import.meta.url)).catch(() => {});
             }
         }, { once: true });
@@ -141,7 +180,27 @@ export function installWorld2({ THREE, CANNON, scene, physicsWorld, material, pr
     terrain.roadAt = roads.roadAt;
     const visual = clipmap(THREE, scene, terrain);
     const water = installWater(THREE, scene, terrain, { sunVector, sunLight, detailLayer: DETAIL_LAYER });
-    const drawLand = landMask(terrain.grid, water.river2EndX);
+    const maskStart = performance.now();
+    const drawLand = landMask(terrain.grid, water.river2EndX, [CAPESIDE.map]);
+    // ms: the town layer alone; maskMs: the whole bake (TD7 compares it with main's installMs share).
+    const townMap = { done: true, ms: drawLand.townMs, maskMs: performance.now() - maskStart };
+    // L3-0 Capeside: the minimap layer above comes from its stored map (no planning at startup).
+    // town.js is imported on the first approach (within stream.unload of the node) and then plans,
+    // builds and streams the town near the player; ?town=capeside spawns on the green and loads
+    // it before the first prime.
+    const flagTown = typeof location !== 'undefined' && new URLSearchParams(location.search).get('town') === CAPESIDE.id;
+    if (flagTown) [spawn.x, spawn.z] = CAPESIDE.map.spawn;
+    const [townX, townZ] = CAPESIDE.node, near = (x, z) => (x - townX) ** 2 + (z - townZ) ** 2 < CAPESIDE.stream.unload ** 2;
+    let town = null, townLoad = null, lastRenderer = null;
+    const loadTown = () => townLoad || (townLoad = import('./town.js').then(m => {
+        town = m.installTown({ THREE, CANNON, scene, physicsWorld, def: CAPESIDE, roads: ROADS2, heightAt, waterAt: water.waterAt,
+            profile, material: rails.material, sunVector, laneMaterial: () => scene.getObjectByName('W2 road lane')?.material });
+        if (lastRenderer) town.attach(lastRenderer, camera);
+    }));
+    const townAt = (x, z, u = x, v = z) => {
+        if (!town && (near(x, z) || near(u, v))) loadTown();
+        return town;
+    };
     const swim = installSwim({ THREE, CANNON, scene, physicsWorld, heightAt, waterAt: water.waterAt, inLand, state,
         player, showBanner, onRecover: (x, z) => chunks.prime(x, z), lagoonCurrent: waterModule.lagoonCurrent });
     const before = scene.onBeforeRender;
@@ -149,6 +208,8 @@ export function installWorld2({ THREE, CANNON, scene, physicsWorld, material, pr
         before.call(this, renderer, scene, view, target);
         roads.update(view.position.x, view.position.z);
         if (!camera || view !== camera) return;
+        lastRenderer = renderer;
+        if (town) town.attach(renderer, camera);
         const driving = state.mode === 'CAR';
         const focus = driving ? state.currentVehicle.chassisBody.position : player.position;
         const y = heightAt(focus.x, focus.z);
@@ -180,6 +241,7 @@ export function installWorld2({ THREE, CANNON, scene, physicsWorld, material, pr
         z = focus.position.z;
         rails.focus = focus;
         rails.update(player.position.x, player.position.z, x, z);
+        townAt(player.position.x, player.position.z, x, z)?.update(player.position.x, player.position.z, x, z);
         // Record ownership before S1 sleeps distant bodies. Never unpark the driver.
         for (const body of physicsWorld.bodies) {
             if (body.type !== CANNON.Body.DYNAMIC) continue;
@@ -199,6 +261,7 @@ export function installWorld2({ THREE, CANNON, scene, physicsWorld, material, pr
     function prime(x,z) {
         chunks.prime(x,z);
         rails.prime(x,z,x,z);
+        townAt(x,z)?.prime(x,z);
         visual.prime(x,z);
         water.prime(x,z);
         swim.prime();
@@ -207,14 +270,14 @@ export function installWorld2({ THREE, CANNON, scene, physicsWorld, material, pr
     let graphs;
     const loadGraphs = () => graphs || (graphs = import('./graphs.js').then(m => m.buildGraphs()));
     let installMs;
-    const ready = Promise.resolve().then(() => {
+    const ready = (flagTown ? loadTown() : Promise.resolve()).then(() => {
         prime(spawn.x, spawn.z);
         installMs = performance.now() - installStart;
     });
-    const extent = Math.max(...LAND.map(([x, z]) => Math.max(Math.abs(x - spawn.x), Math.abs(z - spawn.z))));
+    const extent = Math.max(...LAND.map(([x, z]) => Math.max(Math.abs(x - home.x), Math.abs(z - home.z))));
     return { ready, PLACES, deckHeightAt: deckJoints(DECKS, deckIndex(DECKS)), heightAt, waterAt: water.waterAt, meshHeightAt: visual.meshHeightAt,
         prime, update, districtAt, drawLand, extent, bakeMs, get installMs() { return installMs; },
-        swim, rails, roads, graphs: loadGraphs, surfaceAt: visual.surfaceAt, normalAt: visual.normalAt, setTint: visual.setTint, rebuild: visual.stats,
+        swim, rails, roads, get town() { return town; }, townMap, graphs: loadGraphs, surfaceAt: visual.surfaceAt, normalAt: visual.normalAt, setTint: visual.setTint, rebuild: visual.stats,
         get chunks() { return chunks.active.size; },
         get tris() { return chunks.active.size * 512; },
         get updateMs() { return updateMs; } };

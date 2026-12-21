@@ -1,0 +1,212 @@
+// T-032 L3-0 Capeside gates that need no browser: TD1 layout, TD2 determinism, TD3 kit,
+// TD4 floating / poke-through, TD9 locked files. Run at the repository root:
+//   node tools/world2/town_check.mjs [--base SHA]
+// Geometry here is independent of js/world2/town.js (own distances, own footprint corners).
+import assert from 'node:assert/strict';
+import {createHash} from 'node:crypto';
+import {existsSync, readFileSync, writeFileSync} from 'node:fs';
+import {execFileSync} from 'node:child_process';
+import * as THREE from '../../libs/three/build/three.module.js';
+import {bakeTerrain} from '../../js/world2/terrain.js';
+import {createWaterData} from '../../js/world2/water.js';
+import {ROADS2, JUNCTIONS} from '../../js/world2/roads.js';
+
+const args = process.argv.slice(2), baseArg = args.indexOf('--base');
+let failed = 0;
+function gate(id, fn) {
+    try { const info = fn(); console.log(id, 'PASS', info === undefined ? '' : JSON.stringify(info)); }
+    catch (e) { failed++; console.error(id, 'FAIL', e.message); }
+}
+if (!existsSync('js/world2/town.js') || !existsSync('js/world2/towns/capeside.js')) {
+    for (const id of ['TD1', 'TD2', 'TD3', 'TD4']) console.error(id, 'FAIL js/world2/town.js or towns/capeside.js missing (no town on this build)');
+    process.exit(1);
+}
+const town = await import('../../js/world2/town.js');
+const {CAPESIDE} = await import('../../js/world2/towns/capeside.js');
+const terrain = bakeTerrain({roads: ROADS2, junctions: JUNCTIONS}), H = terrain.heightAt, waterAt = createWaterData(terrain).waterAt;
+const ctx = {roads: ROADS2, heightAt: H, waterAt};
+const t0 = performance.now(), plan = town.planTown(CAPESIDE, ctx), planMs = performance.now() - t0;
+if (args.includes('--write-map')) {
+    const file = 'js/world2/towns/capeside.js', src = readFileSync(file, 'utf8'), line = '    map: ' + JSON.stringify(town.mapOf(plan)) + '\n';
+    writeFileSync(file, src.replace(/^    map: .*\n/m, line));
+    console.log('wrote', file, line.length, 'bytes');
+    process.exit(0);
+}
+
+// Independent geometry.
+const segd = (x, z, a, b, c, d) => { const dx = c - a, dz = d - b, l = dx * dx + dz * dz;
+    const t = l ? Math.max(0, Math.min(1, ((x - a) * dx + (z - b) * dz) / l)) : 0; return Math.hypot(x - a - t * dx, z - b - t * dz); };
+const live = ROADS2.filter(r => !(r.needsDeck && !r.deck) && r.pts.some(([x, z]) => Math.hypot(x - CAPESIDE.node[0], z - CAPESIDE.node[1]) < 900));
+const edge = (x, z, r) => { let d = Infinity; for (let i = 1; i < r.pts.length; i++) d = Math.min(d, segd(x, z, ...r.pts[i - 1], ...r.pts[i])); return d - r.half; };
+// Footprint corners from (x, z, ry, w, d): local x -> (cos ry, -sin ry), local z -> (sin ry, cos ry).
+const cornersOf = b => [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, c]) => [
+    b.x + a * b.w / 2 * Math.cos(b.ry) + c * b.d / 2 * Math.sin(b.ry), b.z - a * b.w / 2 * Math.sin(b.ry) + c * b.d / 2 * Math.cos(b.ry)]);
+const ring = (pts, step) => { const out = [];
+    for (let i = 0; i < pts.length; i++) { const a = pts[i], b = pts[(i + 1) % pts.length], n = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / step));
+        for (let k = 0; k < n; k++) out.push([a[0] + (b[0] - a[0]) * k / n, a[1] + (b[1] - a[1]) * k / n]); } return out; };
+const inPoly = (x, z, P) => { let c = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) {
+    const [xi, zi] = P[i], [xj, zj] = P[j]; if ((zi > z) !== (zj > z) && x < (xj - xi) * (z - zi) / (zj - zi) + xi) c = !c; } return c; };
+// Distance between two convex polygons (0 when they overlap).
+const polyDist = (P, Q) => {
+    if (P.some(([x, z]) => inPoly(x, z, Q)) || Q.some(([x, z]) => inPoly(x, z, P))) return 0;
+    const cross = (a, b, c) => (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]);
+    for (let i = 0; i < P.length; i++) for (let j = 0; j < Q.length; j++) {
+        const a = P[i], b = P[(i + 1) % P.length], c = Q[j], d = Q[(j + 1) % Q.length];
+        if (cross(a, b, c) * cross(a, b, d) < 0 && cross(c, d, a) * cross(c, d, b) < 0) return 0;
+    }
+    let d = Infinity;
+    for (const [A, B] of [[P, Q], [Q, P]]) for (const [x, z] of A) for (let i = 0; i < B.length; i++) d = Math.min(d, segd(x, z, ...B[i], ...B[(i + 1) % B.length]));
+    return d;
+};
+const streetPoly = s => { const L = Math.hypot(s.b[0] - s.a[0], s.b[1] - s.a[1]), ux = (s.b[0] - s.a[0]) / L, uz = (s.b[1] - s.a[1]) / L, w = s.half + s.walk;
+    return [[s.a[0] - uz * w, s.a[1] + ux * w], [s.b[0] - uz * w, s.b[1] + ux * w], [s.b[0] + uz * w, s.b[1] - ux * w], [s.a[0] + uz * w, s.a[1] - ux * w]]; };
+const solid = plan.buildings;
+
+gate('TD1', () => {
+    const c = plan.counts, info = {planMs: Math.round(planMs), buildings: c.buildings, shops: c.shops, church: c.church, market: c.market,
+        streets: plan.streets.length, props: plan.props.length};
+    assert(c.buildings >= 70 && c.buildings <= 90, 'buildings ' + c.buildings);
+    assert.equal(solid.filter(b => b.kind === 'shop').length, 12, 'shops');
+    assert.equal(solid.filter(b => b.kind === 'church').length, 1, 'church');
+    assert.equal(solid.filter(b => b.kind === 'market').length, 1, 'market');
+    assert.equal(c.buildings, solid.filter(b => b.kind !== 'tower').length);
+    // Ends: joined to a lane road (within 3 m of its edge) or closed by a bulb.
+    const joints = [];
+    for (const s of plan.streets) for (const e of [0, 1]) {
+        const p = e ? s.b : s.a;
+        if (s.bulb[e]) { assert(!s.join[e], s.id + ' bulb and join'); continue; }
+        const r = ROADS2.find(r => r.id === s.join[e]);
+        assert(r && r.cls === 'lane', s.id + ' end ' + e + ' neither joined nor bulb');
+        assert(edge(...p, r) <= 3, s.id + ' joint ' + edge(...p, r).toFixed(2) + ' m from the lane edge');
+        joints.push({s, e, r});
+    }
+    // Connectivity: streets meet (polygons touch), joints reach lane roads; lane roads are one network.
+    const n = plan.streets.length, adj = plan.streets.map(() => new Set()), polys = plan.streets.map(streetPoly);
+    for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) if (polyDist(polys[i], polys[j]) < 0.5) { adj[i].add(j); adj[j].add(i); }
+    const seen = new Set(joints.map(j => plan.streets.indexOf(j.s))), queue = [...seen];
+    assert(queue.length, 'no street joins a lane road');
+    while (queue.length) for (const j of adj[queue.pop()]) if (!seen.has(j)) { seen.add(j); queue.push(j); }
+    assert.equal(seen.size, n, 'streets not in one component with the lane roads');
+    const incident = ROADS2.filter(r => r.cls === 'lane' && [r.pts[0], r.pts.at(-1)].some(p => Math.hypot(p[0] - CAPESIDE.node[0], p[1] - CAPESIDE.node[1]) < 1));
+    assert.equal(incident.length, 3, 'three lane roads at the Capeside node');
+    // Grades and clearances along every street (4 m stations; joint exempt within w + 8 m of its end).
+    let grade = 0, minClear = Infinity;
+    for (const s of plan.streets) {
+        const L = Math.hypot(s.b[0] - s.a[0], s.b[1] - s.a[1]), w = s.half + s.walk;
+        for (let t = 0; t <= L; t += 4) {
+            const x = s.a[0] + (s.b[0] - s.a[0]) * t / L, z = s.a[1] + (s.b[1] - s.a[1]) * t / L;
+            if (t + 4 <= L) grade = Math.max(grade, Math.abs(H(s.a[0] + (s.b[0] - s.a[0]) * (t + 4) / L, s.a[1] + (s.b[1] - s.a[1]) * (t + 4) / L) - H(x, z)) / 4);
+            for (const r of live) {
+                const exempt = (s.join[0] === r.id && t < w + 8) || (s.join[1] === r.id && t > L - w - 8);
+                if (exempt) continue;
+                const d = edge(x, z, r) - w;
+                minClear = Math.min(minClear, d);
+                assert(d >= 3, `${s.id} at ${t} m is ${d.toFixed(2)} m from ${r.id}`);
+            }
+        }
+    }
+    assert(grade <= 0.08, 'street grade ' + grade);
+    // Lots: dry, slope <= 8 %, 3 m from streets, bulbs and every road edge, 2 m apart.
+    let minGap = Infinity, maxSlope = 0, minStreet = Infinity, minRoad = Infinity;
+    const bulbs = plan.streets.flatMap(s => s.bulb.map((b, e) => b && (e ? s.b : s.a)).filter(Boolean));
+    solid.forEach((b, i) => {
+        const P = cornersOf(b), per = ring(P, 1);
+        for (const [x, z] of [[b.x, b.z], ...per.filter((_, k) => k % 3 === 0)]) for (let k = 0; k < 9; k++) {
+            const R = k ? 12 : 0;
+            assert(!waterAt(x + R * Math.cos(k * Math.PI / 4), z + R * Math.sin(k * Math.PI / 4)), b.kind + ' ' + i + ' within 12 m of water');
+        }
+        const hs = P.map(p => H(...p)), slope = (Math.max(...hs) - Math.min(...hs)) / Math.hypot(b.w, b.d);
+        maxSlope = Math.max(maxSlope, slope);
+        assert(slope <= 0.08, b.kind + ' ' + i + ' slope ' + slope);
+        for (const s of plan.streets) { const d = polyDist(P, streetPoly(s)); minStreet = Math.min(minStreet, d); assert(d >= 3 - 1e-6, b.kind + ' ' + i + ' ' + d.toFixed(2) + ' m from ' + s.id); }
+        for (const p of bulbs) for (const [x, z] of per) assert(Math.hypot(x - p[0], z - p[1]) >= plan.bulbR + 3 - 1e-6, b.kind + ' ' + i + ' bulb');
+        for (const [x, z] of per) for (const r of live) { const d = edge(x, z, r); minRoad = Math.min(minRoad, d); assert(d >= 3, b.kind + ' ' + i + ' ' + d.toFixed(2) + ' m from ' + r.id); }
+        for (let j = i + 1; j < solid.length; j++) {
+            const o = solid[j];
+            if ((b.kind === 'church' && o.kind === 'tower') || (b.kind === 'tower' && o.kind === 'church')) continue;
+            const d = polyDist(P, cornersOf(o));
+            minGap = Math.min(minGap, d);
+            assert(d >= 2 - 1e-6, `${b.kind} ${i} and ${o.kind} ${j} ${d.toFixed(2)} m apart`);
+        }
+    });
+    Object.assign(info, {maxGrade: +grade.toFixed(4), streetLaneClear: +minClear.toFixed(2), lotStreetClear: +minStreet.toFixed(2),
+        lotRoadClear: +minRoad.toFixed(2), lotGap: +minGap.toFixed(2), lotSlope: +maxSlope.toFixed(4),
+        joints: joints.map(j => j.s.id + '>' + j.r.id), bulbs: bulbs.length});
+    return info;
+});
+
+gate('TD2', () => {
+    const a = JSON.stringify(town.planTown(CAPESIDE, ctx)), b = JSON.stringify(town.planTown(CAPESIDE, ctx)), c = JSON.stringify(plan);
+    assert.equal(a, b);
+    assert.equal(a, c);
+    // The sliced generator gives the same plan as the one-shot call.
+    const it = town.planSteps(CAPESIDE, ctx);
+    let r, steps = 0;
+    while (!(r = it.next()).done) steps++;
+    assert.equal(JSON.stringify(r.value), a);
+    // The stored minimap layer is the generator's output (startup draws it without planning).
+    assert.equal(JSON.stringify(CAPESIDE.map), JSON.stringify(town.mapOf(plan)), 'CAPESIDE.map is stale: node tools/world2/town_check.mjs --write-map');
+    return {bytes: a.length, sha256: createHash('sha256').update(a).digest('hex').slice(0, 16), slices: steps};
+});
+
+gate('TD3', () => {
+    const arch = town.ARCH;
+    assert(arch.length >= 10 && arch.length <= 14, 'archetypes ' + arch.length);
+    const used = new Set([...plan.buildings, ...plan.props].map(b => b.arch));
+    assert(used.size <= 16, 'instanced meshes ' + used.size);
+    const tris = {};
+    // makeArchetype is internal: count via the kit's exported geometry builder when present.
+    if (town.archetypeGeometry) for (let i = 0; i < arch.length; i++) {
+        const g = town.archetypeGeometry(THREE, i, CAPESIDE.palette);
+        tris[arch[i].id] = g.index.count / 3;
+        const y = g.attributes.position.array;
+        let lo = Infinity; for (let k = 1; k < y.length; k += 3) lo = Math.min(lo, y[k]);
+        if (arch[i].kind !== 'prop') assert(Math.abs(lo + town.SKIRT) < 1e-6, arch[i].id + ' skirt bottom ' + lo);
+    }
+    const perInstance = [...plan.buildings, ...plan.props].reduce((s, b) => s + (tris[arch[b.arch].id] || 0), 0);
+    // ry is arbitrary: the main axis and the buildings are off the cardinal directions.
+    const off = solid.filter(b => { const m = ((b.ry % (Math.PI / 2)) + Math.PI / 2) % (Math.PI / 2); return m > 0.05 && m < Math.PI / 2 - 0.05; }).length;
+    assert(off >= solid.length * 0.9, 'cardinal footprints ' + (solid.length - off));
+    return {archetypes: arch.length, instancedMeshes: used.size, trianglesPerArchetype: tris, townTriangles: perInstance, offCardinal: off,
+        mainAxisDeg: +(Math.atan2(plan.u[1], plan.u[0]) * 180 / Math.PI).toFixed(2)};
+});
+
+gate('TD4', () => {
+    let worstGap = 0, worstInside = -Infinity, worstSkirt = Infinity, n = 0;
+    for (const b of solid) {
+        const P = cornersOf(b);
+        // 12 perimeter points (3 per side, at 1/6, 1/2, 5/6).
+        for (let i = 0; i < 4; i++) for (const f of [1 / 6, 1 / 2, 5 / 6]) {
+            const a = P[i], c = P[(i + 1) % 4], x = a[0] + (c[0] - a[0]) * f, z = a[1] + (c[1] - a[1]) * f, g = H(x, z);
+            const gap = b.baseY - g; // wall bottom above ground (m)
+            // The wall bottom sits within 0.05 m of the ground or the skirt (down to baseY - SKIRT) covers the gap.
+            assert(gap <= 0.05 || b.baseY - town.SKIRT <= g - 0.05, b.kind + ' floats ' + gap.toFixed(2));
+            assert(g <= b.baseY + 0.1, b.kind + ' wall bottom buried ' + (g - b.baseY).toFixed(2));
+            worstGap = Math.max(worstGap, gap); worstSkirt = Math.min(worstSkirt, g - (b.baseY - town.SKIRT)); n++;
+        }
+        for (let u = 0; u <= 8; u++) for (let v = 0; v <= 8; v++) {
+            const x = b.x + (u / 8 - 0.5) * b.w * Math.cos(b.ry) + (v / 8 - 0.5) * b.d * Math.sin(b.ry);
+            const z = b.z - (u / 8 - 0.5) * b.w * Math.sin(b.ry) + (v / 8 - 0.5) * b.d * Math.cos(b.ry);
+            const over = H(x, z) - b.baseY;
+            worstInside = Math.max(worstInside, over);
+            assert(over <= 0.1, b.kind + ' ground pokes through the floor by ' + over.toFixed(3));
+        }
+    }
+    return {perimeterPoints: n, maxWallGapAboveGround: +worstGap.toFixed(3), minSkirtBelowGround: +worstSkirt.toFixed(3), maxGroundAboveFloor: +worstInside.toFixed(3)};
+});
+
+gate('TD9', () => {
+    const base = baseArg >= 0 ? args[baseArg + 1] : '8c355376613179bc71dc4d31af3419e191e03b33';   // L3-0 base (main when the task started); fixed so it holds after merge
+    const hash = s => createHash('sha256').update(s).digest('hex');
+    const out = {base: base.slice(0, 12)};
+    for (const f of ['index.html', 'js/world2/terrain.js', 'js/world2/base.js', 'js/world2/roads.js', 'js/world2/water.js', 'sw.js']) {
+        const a = hash(readFileSync(f)), b = hash(execFileSync('git', ['show', base + ':' + f], {maxBuffer: 1e8}));
+        assert.equal(a, b, f + ' changed');
+        out[f] = a.slice(0, 12);
+    }
+    execFileSync('node', ['tools/test/hw2_lock_check.mjs'], {stdio: 'ignore'});
+    out.hw2Lock = 'PASS';
+    return out;
+});
+console.log('RESULT:', failed ? 'FAIL' : 'PASS');
+process.exitCode = failed ? 1 : 0;
