@@ -254,6 +254,20 @@ MEASURE = """async ({longT}) => {
             return false;
         });
         const roadLight = p => p[0] >= 120 && p[1] >= 130 && p[3] === 255;
+        // T-032 L3-0: the Capeside layer (footprints, streets, green) is baked into these pixels on
+        // builds that have it. A pixel is a town pixel only if it is inside the town's extent
+        // (+ 8 m) and has one of its three exact tones; every other land pixel is still checked.
+        const town = await import('/js/world2/index.js').then(m => m.MAP_TOWN && import('/js/world2/towns/capeside.js')
+            .then(c => ({ tones: Object.values(m.MAP_TOWN), map: c.CAPESIDE.map })), () => null);
+        let townBox = null;
+        if (town) {
+            const xs = [], zs = [];
+            for (const s of town.map.streets) { xs.push(s[0], s[2]); zs.push(s[1], s[3]); }
+            for (const b of town.map.buildings) { xs.push(b[0]); zs.push(b[1]); }
+            townBox = [Math.min(...xs) - 40, Math.max(...xs) + 40, Math.min(...zs) - 40, Math.max(...zs) + 40];
+        }
+        const townTone = (x, z, k) => !!townBox && x >= townBox[0] && x <= townBox[1] && z >= townBox[2] && z <= townBox[3] &&
+            town.tones.some(t => d[k] === t[0] && d[k + 1] === t[1] && d[k + 2] === t[2]);
         const G = { x0: -1664, z0: -2820, step: 4, nx: 1122, nz: 1561 };
         const cw = Math.ceil(G.nx / 2), ch = Math.ceil(G.nz / 2), left = G.x0 - 4, top = G.z0 - 4;
         const c = document.createElement('canvas'); c.width = cw; c.height = ch;
@@ -278,7 +292,7 @@ MEASURE = """async ({longT}) => {
                 if (p[2] >= p[0] + 40 && p[3] === 255) blue2++;
             }
         }
-        let landN = 0, landOk = 0, transparent = 0, roadLand = 0;
+        let landN = 0, landOk = 0, transparent = 0, roadLand = 0, townLand = 0;
         for (let j = 0; j < ch; j++) for (let i = 0; i < cw; i++) {
             const k = (j * cw + i) * 4;
             if (d[k + 3] !== 255) transparent++;
@@ -289,10 +303,11 @@ MEASURE = """async ({longT}) => {
             if (x >= W.river2StartX - 4 && x <= end2 + 24 + 4 &&
                 Math.abs(z - W.river2Center(x)) < W.river2Width(x) + 24) continue;
             if (onRoad(x, z)) { roadLand++; continue; }
+            if (townTone(x, z, k)) { townLand++; continue; }
             landN++;
             if (d[k] === 80 && d[k + 1] === 116 && d[k + 2] === 85) landOk++;
         }
-        return { pts, blue, blue2, road2, roadPts, roadOk, roadLand, blueFrac: +(blue / pts).toFixed(4), misses: misses.slice(0, 6), landN, landFrac: +(landOk / landN).toFixed(4), transparent };
+        return { pts, blue, blue2, road2, roadPts, roadOk, roadLand, townLand, blueFrac: +(blue / pts).toFixed(4), misses: misses.slice(0, 6), landN, landFrac: +(landOk / landN).toFixed(4), transparent };
     }
     const saved = [camera.position.clone(), camera.quaternion.clone()];
     const res = {};

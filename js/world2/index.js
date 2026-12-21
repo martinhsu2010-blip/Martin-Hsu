@@ -88,7 +88,8 @@ function townPixels(data, w, h, map, left, top, px) {
 // Bake the coastline once at 8 m per pixel. Both map scales then need just one canvas blit.
 // S2c-3: water (sea and lagoon, grid <= 0) dark blue, land green, then the whole river as a blue ribbon
 // (2 * riverWidth wide, waterfall strip included) from x = -1080 into the lagoon.
-function landMask(grid, river2EndX, towns = []) {
+// L3-0: towns' stored minimap layers (towns/*.js map) are written into the same pixels.
+function landMask(grid, river2EndX, towns = [CAPESIDE.map]) {
     const { x0, z0, step, nx, nz } = GRID, k = 2, px = step * k;
     const image = document.createElement('canvas');
     const w = image.width = Math.ceil(nx / k), h = image.height = Math.ceil(nz / k);
@@ -181,7 +182,7 @@ export function installWorld2({ THREE, CANNON, scene, physicsWorld, material, pr
     const visual = clipmap(THREE, scene, terrain);
     const water = installWater(THREE, scene, terrain, { sunVector, sunLight, detailLayer: DETAIL_LAYER });
     const maskStart = performance.now();
-    const drawLand = landMask(terrain.grid, water.river2EndX, [CAPESIDE.map]);
+    const drawLand = landMask(terrain.grid, water.river2EndX);
     // ms: the town layer alone; maskMs: the whole bake (TD7 compares it with main's installMs share).
     const townMap = { done: true, ms: drawLand.townMs, maskMs: performance.now() - maskStart };
     // L3-0 Capeside: the minimap layer above comes from its stored map (no planning at startup).

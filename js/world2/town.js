@@ -792,19 +792,22 @@ export function installTown({ THREE: T, CANNON: C, scene, physicsWorld, def, hei
         stats.ready = false;
     }
     function show() {
-        // Compile the one town program off the frame (KHR_parallel_shader_compile where present),
-        // then add the group; without a renderer yet, add at once.
-        const g = gen, group = kit.group, t = performance.now();
-        if (!renderer || !renderer.compileAsync) { scene.add(group); stats.ready = true; return; }
-        compiling = true;
-        const wait = renderer.compileAsync(group, view, scene);
+        // Start the one town program off the frame (renderer.compile: with
+        // KHR_parallel_shader_compile the link runs in the background); update() adds the group
+        // once that program reports ready. Not compileAsync: its promise keeps polling every
+        // material it saw (the shared lane material too) and throws if one is disposed meanwhile.
+        const t = performance.now();
+        if (!renderer || !renderer.compile) { scene.add(kit.group); stats.ready = true; return; }
+        renderer.compile(kit.group, view, scene);
         stats.showMs = Math.max(stats.showMs, performance.now() - t);
-        wait.catch(() => {}).then(() => {
-            if (g !== gen || !kit) return;
-            scene.add(group);
-            compiling = false;
-            stats.ready = true;
-        });
+        compiling = true;
+    }
+    function shown() {
+        const program = renderer.properties.get(kit.mat).currentProgram;
+        if (program && !program.isReady()) return;
+        scene.add(kit.group);
+        compiling = false;
+        stats.ready = true;
     }
     // Run build steps for up to ms; the longest single step is kept for the slice budget.
     let stepNo = 0;
@@ -832,14 +835,14 @@ export function installTown({ THREE: T, CANNON: C, scene, physicsWorld, def, hei
         }
         if (state === 'building') run(force ? Infinity : TOWN.sliceMs);
         // The program is compiled on the update after the last build slice (own frame).
-        else if (state === 'ready' && kit && !stats.ready && !compiling) show();
+        else if (state === 'ready' && kit && !stats.ready) compiling ? shown() : show();
         if (B) colliders(x, z, u, v, force);
         if (sunVector) night.value = Math.min(1, Math.max(0, (0.06 - sunVector.y) / 0.12));
     }
     return {
         update, dispose, night,
         prime: (x, z) => update(x, z, x, z, true),
-        // index.js calls this from scene.onBeforeRender: the renderer for compileAsync.
+        // index.js calls this from scene.onBeforeRender: the renderer that compiles the town program.
         attach(r, camera) { renderer = r; view = camera; },
         get state() { return state; }, get plan() { return plan; }, get group() { return kit && kit.group; },
         get compiling() { return compiling; }, stats,
