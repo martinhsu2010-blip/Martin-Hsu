@@ -615,8 +615,17 @@ function* streetGeometry(T, plan, heightAt) {
 }
 
 // --------------------------------------------------------------- install / stream
+// T-032 MD (TB): town fragment/vertex cost switches. Bit 1 no receiveShadow, 2 unlit (sun-scaled
+// MeshBasicMaterial, no glow patch: r160 Lambert is per-fragment, so this is the cheapest lit-alike
+// path), 4 street mesh off, 8 every second instance only, 16 one InstancedMesh per archetype
+// quarter (frustum culled each). ?townfx=<n> replaces the profile default; absent: TOWN_FX below.
+export const TOWN_FX = { PHONE_LOW: 1, PHONE_MED: 1, TABLET_MED: 1 };
+export function townFx(profile, flag) {
+    if (flag != null && /^\d+$/.test(flag)) return +flag & 31;
+    return TOWN_FX[profile] || 0;
+}
 export function installTown({ THREE: T, CANNON: C, scene, physicsWorld, def, heightAt, waterAt, roads, profile = '',
-    material = null, sunVector = null, laneMaterial = () => null }) {
+    material = null, sunVector = null, laneMaterial = () => null, fx = townFx(profile) }) {
     const [NX, NZ] = def.node, device = profile.split('_')[0], { load, unload } = def.stream || TOWN;
     let state = 'idle', job = null, plan = null, kit = null, gen = 0, renderer = null, view = null, compiling = false;
     const night = { value: 0 };
@@ -715,8 +724,9 @@ export function installTown({ THREE: T, CANNON: C, scene, physicsWorld, def, hei
         const atlas = new T.CanvasTexture(canvas);
         atlas.colorSpace = T.SRGBColorSpace;
         atlas.anisotropy = device === 'DESKTOP' ? 8 : device === 'TABLET' ? 4 : 2;
-        const mat = new T.MeshLambertMaterial({ map: atlas, vertexColors: true });
-        mat.onBeforeCompile = shader => {
+        const mat = fx & 2 ? new T.MeshBasicMaterial({ map: atlas, vertexColors: true })
+            : new T.MeshLambertMaterial({ map: atlas, vertexColors: true });
+        if (!(fx & 2)) mat.onBeforeCompile = shader => {
             shader.uniforms.uNight = night;
             shader.fragmentShader = 'uniform float uNight;\n' + shader.fragmentShader
                 .replace('#include <map_fragment>', `float townGlow = 0.0;
@@ -727,7 +737,7 @@ export function installTown({ THREE: T, CANNON: C, scene, physicsWorld, def, hei
 #endif`)
                 .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n    totalEmissiveRadiance += townGlow * vec3( 1.0, 0.78, 0.45 );');
         };
-        mat.customProgramCacheKey = () => 'w2town';
+        mat.customProgramCacheKey = () => fx & 2 ? 'w2town-basic' : 'w2town';
         yield;
         const group = new T.Group();
         group.name = 'W2 town ' + def.id;
@@ -735,13 +745,18 @@ export function installTown({ THREE: T, CANNON: C, scene, physicsWorld, def, hei
         for (const b of plan.buildings) byArch[b.arch].push(b);
         for (const p of plan.props) byArch[p.arch].push(p);
         const meshes = [], m4 = new T.Matrix4(), q = new T.Quaternion(), e = new T.Euler(), pos = new T.Vector3(), sc = new T.Vector3(), colr = new T.Color();
+        const [ox, oz] = plan.origin, [ux, uz] = plan.u;
+        const quarter = it => it.q ?? ((it.x - ox) * ux + (it.z - oz) * uz >= 0 ? 1 : 0) + ((it.x - ox) * -uz + (it.z - oz) * ux >= 0 ? 2 : 0);
         for (let a = 0; a < ARCH.length; a++) {
-            const list = byArch[a];
-            if (!list.length) continue;
+            let all = byArch[a];
+            if (fx & 8) all = all.filter((it, k) => !(k & 1));
+            if (!all.length) continue;
             const geo = makeArchetype(T, ARCH[a].id, def.palette);
+            const parts = fx & 16 ? [0, 1, 2, 3].map(n => all.filter(it => quarter(it) === n)).filter(l => l.length) : [all];
+            for (const list of parts) {
             const mesh = new T.InstancedMesh(geo, mat, list.length);
-            mesh.name = 'W2 town ' + ARCH[a].id;
-            mesh.receiveShadow = true;
+            mesh.name = 'W2 town ' + ARCH[a].id + (parts.length > 1 ? ' q' + quarter(list[0]) : '');
+            mesh.receiveShadow = !(fx & 1);
             mesh.castShadow = false;
             mesh.matrixAutoUpdate = false;
             list.forEach((it, k) => {
@@ -756,6 +771,7 @@ export function installTown({ THREE: T, CANNON: C, scene, physicsWorld, def, hei
             mesh.computeBoundingSphere();
             meshes.push(mesh);
             group.add(mesh);
+            }
             yield;
         }
         const sg = streetGeometry(T, plan, heightAt);
@@ -766,6 +782,7 @@ export function installTown({ THREE: T, CANNON: C, scene, physicsWorld, def, hei
         streets.receiveShadow = true;
         streets.matrixAutoUpdate = false;
         streets.ownMaterial = streets.material !== laneMaterial();
+        streets.visible = !(fx & 4);
         group.add(streets);
         group.matrixAutoUpdate = false;
         kit = { group, meshes, streets, atlas, mat, canvas };
@@ -838,9 +855,11 @@ export function installTown({ THREE: T, CANNON: C, scene, physicsWorld, def, hei
         else if (state === 'ready' && kit && !stats.ready) compiling ? shown() : show();
         if (B) colliders(x, z, u, v, force);
         if (sunVector) night.value = Math.min(1, Math.max(0, (0.06 - sunVector.y) / 0.12));
+        // fx 2: the unlit material follows the sun as one scalar (dark at night, full by day).
+        if (kit && fx & 2 && sunVector) kit.mat.color.setScalar(0.35 + 0.65 * Math.min(1, Math.max(0, sunVector.y * 2 + 0.2)));
     }
     return {
-        update, dispose, night,
+        update, dispose, night, fx,
         prime: (x, z) => update(x, z, x, z, true),
         // index.js calls this from scene.onBeforeRender: the renderer that compiles the town program.
         attach(r, camera) { renderer = r; view = camera; },
