@@ -21,19 +21,14 @@ export const RAIL = {
     slab: 0.8        // slab edge = half + 0.8 (roadmesh buildStructures W)
 };
 
-// Offset polyline with mitred vertices (as the parapet rows), y from the deck profile.
+// Slab-edge polyline exactly as the parapet rows in roadmesh buildStructures: offset W along
+// the normal of the neighbouring points (no mitre), y from the deck profile.
 function edge(d, sign) {
     const W = d.half + RAIL.slab, n = d.pts.length, out = [];
     for (let i = 0; i < n; i++) {
         const a = d.pts[Math.max(0, i - 1)], b = d.pts[Math.min(n - 1, i + 1)];
-        const l = Math.hypot(b[0] - a[0], b[1] - a[1]);
-        let nx = (a[1] - b[1]) / l, nz = (b[0] - a[0]) / l, k = 1;
-        if (i > 0 && i < n - 1) {
-            const [x0, z0] = d.pts[i - 1], [x1, z1] = d.pts[i];
-            const l0 = Math.hypot(x1 - x0, z1 - z0);
-            k = 1 / Math.max(0.5, nx * (z0 - z1) / l0 + nz * (x1 - x0) / l0);
-        }
-        out.push([d.pts[i][0] + sign * W * k * nx, d.y[i], d.pts[i][1] + sign * W * k * nz]);
+        const l = Math.hypot(b[0] - a[0], b[1] - a[1]), nx = (a[1] - b[1]) / l, nz = (b[0] - a[0]) / l;
+        out.push([d.pts[i][0] + sign * W * nx, d.y[i], d.pts[i][1] + sign * W * nz]);
     }
     return out;
 }
@@ -138,11 +133,9 @@ function onPiece(f, i, x, y, z) {
     return i < pts.length - 1 && (x - pts[i][0]) ** 2 + (z - pts[i][1]) ** 2 < w2 && (!f.ys || Math.abs(y - f.ys[i]) < 2.5);
 }
 // Split a 3D edge polyline (sampled every <= 0.5 m) into the runs clear of other surfaces.
-// A run keeps the source vertices it contains, plus its first and last clear samples.
+// A run keeps the source vertices it contains; its ends are bisected to 1 cm.
 function clearRuns(line, all, cells, skip) {
     const out = [];
-    let run = null, tail = null;
-    const close = () => { if (run && tail) run.push(tail); run = tail = null; };
     const blocked = p => {
         const list = cells.get(Math.floor(p[0] / 16) * 8192 + Math.floor(p[2] / 16));
         if (list) for (const v of list) {
@@ -151,18 +144,28 @@ function clearRuns(line, all, cells, skip) {
         }
         return false;
     };
+    const lerp = (a, b, t) => a.map((v, c) => v + t * (b[c] - v));
+    // Boundary between clear point c and blocked point x.
+    const edge = (c, x) => {
+        for (let k = 0; k < 6 && Math.hypot(x[0] - c[0], x[2] - c[2]) > 0.01; k++) {
+            const m = lerp(c, x, 0.5);
+            if (blocked(m)) x = m; else c = m;
+        }
+        return c;
+    };
+    let run = null, prev = null;
     for (let i = 1; i < line.length; i++) {
         const a = line[i - 1], b = line[i];
         const n = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[2] - a[2]) / 0.5));
         for (let k = i === 1 ? 0 : 1; k <= n; k++) {
-            const p = k === n ? b : k === 0 ? a : a.map((v, c) => v + k / n * (b[c] - v));
-            if (blocked(p)) { close(); continue; }
-            if (!run) { out.push(run = [p]); tail = null; }
-            else if (k === n) { run.push(p); tail = null; }
-            else tail = p;
+            const p = k === n ? b : k === 0 ? a : lerp(a, b, k / n), hit = blocked(p);
+            if (hit && run) { run.push(edge(prev, p)); run = null; }
+            else if (!hit && !run) out.push(run = [prev ? edge(p, prev) : p]);
+            else if (!hit && k === n) run.push(p);
+            prev = p;
         }
     }
-    close();
+    if (run && run.at(-1) !== prev) run.push(prev);
     return out.filter(r => r.length > 1 && Math.hypot(r.at(-1)[0] - r[0][0], r.at(-1)[2] - r[0][2]) >= 0.5);
 }
 

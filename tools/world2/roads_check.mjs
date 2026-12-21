@@ -721,3 +721,139 @@ gate('RC5',()=>{
   console.log('RC5',{seams,jump,slope});
   assert(seams&&jump<=.06&&slope<=.04);
 });
+
+// L2a-3b. RD1: the rail plan against an independent derivation from DECKS (own slab-edge
+// offset, 0.05 m sampling with bisected run ends, own surface tests); RD6: lane/sidewalk graphs.
+const railsPath='js/world2/rails.js', graphsPath='js/world2/graphs.js';
+const railModule=existsSync(railsPath)?await import('../../js/world2/rails.js'):null;
+const graphModule=existsSync(graphsPath)?await import('../../js/world2/graphs.js'):null;
+const {DECKS:allDecks=[]}=existsSync(path)?await import('../../js/world2/roads.js'):{};
+gate('RD1',()=>{
+  assert(railModule,'missing js/world2/rails.js');
+  const plan=railModule.planRails(allDecks,roads);
+  const spansOnly=allDecks.filter(d=>d.kind!=='platform'),discs=allDecks.filter(d=>d.kind==='platform');
+  const W=d=>d.half+.8;
+  // Other drivable surfaces at the level of a point (flat-ended strips plus bend joints).
+  function slab(d,x,y,z,w=W(d)) {
+    for(let i=1;i<d.pts.length;i++){
+      const [a,b]=d.pts[i-1],[u,v]=d.pts[i],l2=(u-a)**2+(v-b)**2,t=((x-a)*(u-a)+(z-b)*(v-b))/l2;
+      if(t>=0&&t<=1&&Math.hypot(x-a-t*(u-a),z-b-t*(v-b))<w-.05&&(!d.y||Math.abs(y-d.y[i-1]-t*(d.y[i]-d.y[i-1]))<2.5))return true;
+      if(i<d.pts.length-1&&Math.hypot(x-u,z-v)<w-.05&&(!d.y||Math.abs(y-d.y[i])<2.5))return true;
+    }
+    return false;
+  }
+  const atGrade=roads.filter(r=>!r.deck&&!r.needsDeck);
+  const joined=d=>atGrade.filter(r=>[r.pts[0],r.pts.at(-1)].some(q=>[d.pts[0],d.pts.at(-1)].some(p=>dist(p,q)<1e-3)))
+    .map(r=>({pts:r.pts.filter(q=>[d.pts[0],d.pts.at(-1)].some(p=>dist(p,q)<80)),half:r.half})).filter(r=>r.pts.length>1);
+  function covered(self,x,y,z,roadsAt) {
+    if(discs.some(p=>p!==self&&Math.hypot(x-p.pts[0][0],z-p.pts[0][1])<41.95&&Math.abs(y-p.y[0])<2.5))return true;
+    if(spansOnly.some(d=>d!==self&&slab(d,x,y,z)))return true;
+    return roadsAt.some(r=>slab({pts:r.pts},x,y,z,r.half));
+  }
+  function measure(points,self,roadsAt) {
+    let total=0,prev=null,prevHit=null;
+    const hit=p=>covered(self,p[0],p[1],p[2],roadsAt);
+    for(let i=1;i<points.length;i++){
+      const a=points[i-1],b=points[i],n=Math.max(1,Math.ceil(Math.hypot(b[0]-a[0],b[2]-a[2])/.05));
+      for(let k=i===1?0:1;k<=n;k++){
+        const p=a.map((v,c)=>v+k/n*(b[c]-v)),h=hit(p);
+        if(prev){
+          let len=Math.hypot(p[0]-prev[0],p[2]-prev[2]);
+          if(h!==prevHit){
+            let lo=prev,hi=p;
+            for(let q=0;q<12;q++){const m=lo.map((v,c)=>(v+hi[c])/2);if(hit(m)===prevHit)lo=m;else hi=m;}
+            const part=Math.hypot(lo[0]-prev[0],lo[2]-prev[2]);
+            len=prevHit?len-part:part;
+          } else if(h) len=0;
+          total+=len;
+        }
+        prev=p;prevHit=h;
+      }
+    }
+    return total;
+  }
+  // Slab edge as the parapet rows in roadmesh: W along the neighbours' normal (no mitre).
+  const edgeLine=(d,sign)=>d.pts.map((p,i)=>{
+    const a=d.pts[Math.max(0,i-1)],b=d.pts[Math.min(d.pts.length-1,i+1)],l=dist(a,b);
+    return [p[0]+sign*W(d)*(a[1]-b[1])/l,d.y[i],p[1]+sign*W(d)*(b[0]-a[0])/l];
+  });
+  let expected=0;const per={};
+  for(const d of spansOnly){
+    const roadsAt=joined(d);
+    for(const sign of [-1,1]){
+      const line=edgeLine(d,sign);
+      const m=measure(line,d,roadsAt);expected+=m;per[d.id]=(per[d.id]||0)+m;
+    }
+  }
+  for(const p of discs){
+    const ring=[];
+    for(let i=0;i<=4096;i++){const a=2*Math.PI*i/4096;ring.push([p.pts[0][0]+42*Math.cos(a),p.y[0],p.pts[0][1]+42*Math.sin(a)]);}
+    const m=measure(ring,p,[]);expected+=m;per[p.id]=m;
+  }
+  console.log('RD1 rail length plan',plan.length.toFixed(2),'expected',expected.toFixed(2),'pieces',plan.pieces.length,'bodies',plan.groups.length);
+  for(const id of Object.keys(per)) if(Math.abs((plan.perDeck[id]||0)-per[id])>.5) console.log('RD1 deck',id,(plan.perDeck[id]||0).toFixed(2),per[id].toFixed(2));
+  assert(Math.abs(plan.length-expected)<=1,'rail length off by '+(plan.length-expected).toFixed(2));
+  // Every rail centre point: on a deck edge or platform rim, never on another surface.
+  let worst=0;const window_={};
+  for(const {a,b,deck} of plan.pieces){
+    const d=allDecks.find(d=>d.id===deck);
+    for(let t=0;t<=1;t+=.25){
+      const p=a.map((v,c)=>v+t*(b[c]-v));
+      assert(!covered(d,p[0],p[1],p[2],d.kind==='platform'?[]:joined(d)),'rail across a surface at '+deck+' '+p.map(v=>v.toFixed(1)));
+      const off=d.kind==='platform'?Math.abs(Math.hypot(p[0]-d.pts[0][0],p[2]-d.pts[0][1])-42):
+        Math.min(...[-1,1].map(sign=>{const e=edgeLine(d,sign);return Math.min(...e.slice(1).map((q,i)=>{const s=e[i],l2=(q[0]-s[0])**2+(q[2]-s[2])**2,
+          u=Math.max(0,Math.min(1,((p[0]-s[0])*(q[0]-s[0])+(p[2]-s[2])*(q[2]-s[2]))/l2));return Math.hypot(p[0]-s[0]-u*(q[0]-s[0]),p[2]-s[2]-u*(q[2]-s[2]));}));}));
+      if(off>worst){worst=off;window_.at=[deck,p.map(v=>+v.toFixed(1))];}
+    }
+  }
+  console.log('RD1 worst rail offset from the slab edge',worst.toFixed(3),JSON.stringify(window_.at));
+  assert(worst<=.12,'rail away from the slab edge');
+  // No rail on a non-deck road: every piece belongs to a deck span or a platform.
+  assert(plan.pieces.every(p=>allDecks.some(d=>d.id===p.deck)));
+  const RAIL=railModule.RAIL;
+  assert(RAIL.thick===1&&RAIL.top===1.15&&RAIL.bottom===.3&&RAIL.load===120&&RAIL.hysteresis===20&&RAIL.max===100&&RAIL.friction===.1);
+  assert(plan.pieces.every(({a,b})=>{const L=Math.hypot(b[0]-a[0],b[2]-a[2]);return L<=RAIL.straight+1e-6;}));
+});
+gate('RD6',()=>{
+  assert(graphModule,'missing js/world2/graphs.js');
+  const t=performance.now();
+  const {LANE_GRAPH:L,SIDEWALK_GRAPH:S}=graphModule.buildGraphs();
+  const bytes=JSON.stringify({LANE_GRAPH:L,SIDEWALK_GRAPH:S}).length;
+  console.log('RD6 build ms',(performance.now()-t).toFixed(1),'lines',L.lines.length,'nodes',L.nodes.length,'walk lines',S.lines.length,'walk nodes',S.nodes.length,'bytes',bytes);
+  assert(bytes<=600*1024,'graph JSON over 600 kB');
+  const active=roads.filter(r=>!r.needsDeck||r.deck),len=p=>p.reduce((s,q,i)=>i?s+dist(q,p[i-1]):0,0);
+  // Lines: one per lane band, deck flag and y on decks, none on an access gap.
+  for(const r of roads.filter(r=>r.needsDeck&&!r.deck)) assert(!L.lines.some(l=>l.road===r.id),'lane on access gap '+r.id);
+  for(const r of active){
+    const lanes=cross[r.cls].filter(b=>b.kind==='lane'),mine=L.lines.filter(l=>l.road===r.id);
+    assert.equal(mine.length,lanes.length,r.id);
+    for(const l of mine){
+      assert.equal(!!l.deck,!!r.deck,r.id+' deck flag');
+      if(r.deck) assert(l.y.length===l.path.length && l.y.every(Number.isFinite));
+    }
+    const walks=S.lines.filter(l=>l.road===r.id);
+    assert.equal(walks.length,r.cls==='freeway'?0:2,r.id+' sidewalks');
+    for(const w of walks) assert(Math.abs(Math.abs(w.offset)-(r.half+1.5))<.01);
+  }
+  // Length per class vs ROADS2 (lanes x centre-line length) within 1 %.
+  const by={};
+  for(const r of active){by[r.cls]=by[r.cls]||[0,0];by[r.cls][0]+=len(r.pts)*cross[r.cls].filter(b=>b.kind==='lane').length;}
+  for(const l of L.lines) by[l.cls][1]+=len(l.path);
+  for(const [cls,[want,got]] of Object.entries(by)){console.log('RD6',cls,want.toFixed(0),got.toFixed(0));assert(Math.abs(got/want-1)<=.01,cls+' length');}
+  // Ports at line ends; connections join an arriving line to a leaving line at the node.
+  for(const n of L.nodes){
+    for(const [i,s] of n.ports){const l=L.lines[i];assert(Math.abs(s)<1e-6||Math.abs(s-len(l.path))<.02,'port station');
+      const end=s?l.path.at(-1):l.path[0];assert(dist(end,n.xz)<=40,'port far from node '+n.id);}
+    for(const [a,b] of n.connections){assert(n.ports[a][1]>0&&n.ports[b][1]===0,'connection direction '+n.id);}
+  }
+  for(const j of junctions) assert(L.nodes.some(n=>n.id===j.id),'node for '+j.id);
+  // One strongly connected component.
+  const adj=L.lines.map(()=>[]),radj=L.lines.map(()=>[]);
+  for(const n of L.nodes)for(const [a,b] of n.connections){adj[n.ports[a][0]].push(n.ports[b][0]);radj[n.ports[b][0]].push(n.ports[a][0]);}
+  const reach=A=>{const s=new Set([0]),q=[0];while(q.length){const v=q.pop();for(const w of A[v])if(!s.has(w)){s.add(w);q.push(w);}}return s;};
+  const f=reach(adj),r=reach(radj),strong=[...f].filter(x=>r.has(x)).length;
+  console.log('RD6 strongly connected lines',strong,'/',L.lines.length);
+  assert.equal(strong,L.lines.length,'lane graph not one component');
+  // Lazy: index.js must not import graphs.js statically.
+  assert(!/^import .*graphs\.js/m.test(readFileSync('js/world2/index.js','utf8')),'graphs.js imported at startup');
+});
