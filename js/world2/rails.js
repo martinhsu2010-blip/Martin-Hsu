@@ -226,7 +226,6 @@ export function railBoxes(plan) {
 }
 
 export function installRails(C, world, decks, roads = []) {
-    const plan = planRails(decks, roads), B = railBoxes(plan), groups = plan.groups, n = groups.length;
     const material = new C.Material('railMaterial');
     material.restitution = 0;
     const known = new Set();
@@ -239,39 +238,60 @@ export function installRails(C, world, decks, roads = []) {
         if (!s) shapes.set(key, s = new C.Box(new C.Vec3(key * RAIL.quantum, hy, hz)));
         return s;
     };
-    // Group centres and a coarse grid (32 m) of group indices.
-    const G = new Float64Array(n * 3);
-    const cells = new Map();
-    for (let g = 0; g < n; g++) {
-        const [p0, p1] = groups[g];
-        let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity;
-        for (let i = p0; i < p1; i++) {
-            const o = i * 11, r = B[o + 10] + 1;
-            G[g * 3] += B[o] / (p1 - p0); G[g * 3 + 1] += B[o + 1] / (p1 - p0); G[g * 3 + 2] += B[o + 2] / (p1 - p0);
-            x0 = Math.min(x0, B[o] - r); x1 = Math.max(x1, B[o] + r);
-            z0 = Math.min(z0, B[o + 2] - r); z1 = Math.max(z1, B[o + 2] + r);
-        }
-        for (let a = Math.floor(x0 / 32); a <= Math.floor(x1 / 32); a++)
-            for (let b = Math.floor(z0 / 32); b <= Math.floor(z1 / 32); b++) {
-                const k = a * 4096 + b;
-                if (!cells.has(k)) cells.set(k, []);
-                cells.get(k).push(g);
+    // The plan (about 10-30 ms) is built off the install path: on the first update or
+    // prime after install, or on an idle task, whichever comes first.
+    let summary = null, B, groups, n = 0, G, cells, bodies, owner, stamp;
+    function build() {
+        if (summary) return;
+        const plan = planRails(decks, roads);
+        B = Float32Array.from(railBoxes(plan));
+        n = plan.groups.length;
+        groups = Int32Array.from(plan.groups.flat());
+        summary = { length: plan.length, perDeck: plan.perDeck, pieces: plan.pieces.length, bodies: n };
+        // Group centres and a coarse grid (32 m) of group indices.
+        G = new Float32Array(n * 3);
+        const grid = new Map();
+        for (let g = 0; g < n; g++) {
+            const p0 = groups[2 * g], p1 = groups[2 * g + 1];
+            let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity, sx = 0, sy = 0, sz = 0;
+            for (let i = p0; i < p1; i++) {
+                const o = i * 11, r = B[o + 10] + 1;
+                sx += B[o]; sy += B[o + 1]; sz += B[o + 2];
+                x0 = Math.min(x0, B[o] - r); x1 = Math.max(x1, B[o] + r);
+                z0 = Math.min(z0, B[o + 2] - r); z1 = Math.max(z1, B[o + 2] + r);
             }
+            G[g * 3] = sx / (p1 - p0); G[g * 3 + 1] = sy / (p1 - p0); G[g * 3 + 2] = sz / (p1 - p0);
+            for (let a = Math.floor(x0 / 32); a <= Math.floor(x1 / 32); a++)
+                for (let b = Math.floor(z0 / 32); b <= Math.floor(z1 / 32); b++) {
+                    const k = a * 4096 + b;
+                    if (!grid.has(k)) grid.set(k, []);
+                    grid.get(k).push(g);
+                }
+        }
+        cells = new Map();
+        for (const [k, v] of grid) cells.set(k, Int32Array.from(v));
+        bodies = new Array(n).fill(null);
+        owner = new Int32Array(n).fill(-1);
+        stamp = new Uint32Array(n);
     }
-    for (const [k, v] of cells) cells.set(k, Int32Array.from(v));
-    const bodies = new Array(n).fill(null), pool = [], live = new Int32Array(RAIL.max);
-    const owner = new Int32Array(n).fill(-1), stamp = new Uint32Array(n);
-    for (let i = 0; i < RAIL.max; i++) {
+    setTimeout(build, 0);
+    // Bodies are created on demand (never more than RAIL.max) and then pooled.
+    const pool = [], live = new Int32Array(RAIL.max);
+    let created = 0;
+    function take() {
+        if (pool.length) return pool.pop();
+        if (created >= RAIL.max) return null;
+        created++;
         const body = new C.Body({ mass: 0, type: C.Body.STATIC, material });
         for (let k = 0; k < RAIL.group; k++) body.addShape(shapeFor(1));
         body.railGroup = -1;
-        pool.push(body);
+        return body;
     }
     let liveCount = 0, frame = 0, lastX = NaN, lastZ = NaN, lastU = NaN, lastV = NaN, dropped = 0, peak = 0, shapeCount = 0;
     // Squared horizontal distance from (x,z) to the nearest piece axis of group g.
     function dist2(g, x, z) {
         let best = Infinity;
-        for (let i = groups[g][0]; i < groups[g][1]; i++) {
+        for (let i = groups[2 * g]; i < groups[2 * g + 1]; i++) {
             const o = i * 11, px = x - B[o], pz = z - B[o + 2], ux = B[o + 8], uz = B[o + 9];
             const s = px * ux + pz * uz, e = Math.max(0, Math.abs(s) - B[o + 10]), q = px * uz - pz * ux;
             best = Math.min(best, q * q + e * e);
@@ -279,8 +299,9 @@ export function installRails(C, world, decks, roads = []) {
         return best;
     }
     function acquire(g) {
-        if (!pool.length) { dropped++; return; }
-        const body = pool.pop(), [p0, p1] = groups[g], cx = G[g * 3], cy = G[g * 3 + 1], cz = G[g * 3 + 2];
+        const body = take();
+        if (!body) { dropped++; return; }
+        const p0 = groups[2 * g], p1 = groups[2 * g + 1], cx = G[g * 3], cy = G[g * 3 + 1], cz = G[g * 3 + 2];
         body.shapes.length = p1 - p0;
         for (let i = p0; i < p1; i++) {
             const o = i * 11, k = i - p0;
@@ -352,7 +373,7 @@ export function installRails(C, world, decks, roads = []) {
         for (let s = 0; s < liveCount; s++) {
             const g = live[s];
             if ((p.x - G[g * 3]) ** 2 + (p.z - G[g * 3 + 2]) ** 2 > (RAIL.span / 2 + 8) ** 2) continue;
-            for (let i = groups[g][0]; i < groups[g][1]; i++) {
+            for (let i = groups[2 * g]; i < groups[2 * g + 1]; i++) {
                 const o = i * 11, ux = B[o + 8], uz = B[o + 9], nx = -uz, nz = ux;
                 const dx = p.x - B[o], dz = p.z - B[o + 2];
                 // Rail top/bottom at the body's station; skip a body above the top or below.
@@ -400,6 +421,7 @@ export function installRails(C, world, decks, roads = []) {
     }
     // Call between world steps with the player and (when driving) the car position.
     function update(x, z, u = x, v = z, force = false) {
+        build();
         materials();
         // Re-plan after 2 m of travel (well inside the 20 m hysteresis).
         if (!force && (x - lastX) ** 2 + (z - lastZ) ** 2 < 4 && (u - lastU) ** 2 + (v - lastV) ** 2 < 4) return false;
@@ -414,10 +436,10 @@ export function installRails(C, world, decks, roads = []) {
         if (liveCount > peak) peak = liveCount;
         return true;
     }
-    return { plan: { length: plan.length, perDeck: plan.perDeck, pieces: plan.pieces.length, bodies: n }, boxes: B, update, set focus(b) { focus = b; }, get focus() { return focus; }, get guards() { return guards; }, prime: (x, z, u, v) => update(x, z, u, v, true), material,
+    return { get plan() { build(); return summary; }, get boxes() { build(); return B; }, update, set focus(b) { focus = b; }, get focus() { return focus; }, get guards() { return guards; }, prime: (x, z, u, v) => summary ? update(x, z, u, v, true) : false, material,
         get live() { return liveCount; }, get liveShapes() { return shapeCount; }, get dropped() { return dropped; },
         get peak() { return peak; }, get shapes() { return shapes.size; },
-        liveBodies: () => Array.from(live.subarray(0, liveCount), g => bodies[g]) };
+        liveBodies: () => Array.from(live.subarray(0, liveCount), g => bodies[g]), get created() { return created; } };
 }
 
 // deckIndex treats each span segment as a flat-ended strip, which leaves a wedge with no
