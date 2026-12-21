@@ -6,6 +6,7 @@ import { GRID } from './grid.js';
 import { stream } from './chunks.js';
 import * as waterModule from './water.js';
 import { installSwim } from './swim.js';
+import { installRails, deckJoints } from './rails.js';
 
 // A namespace import: lagoonCurrent is new in S2c-4 and a test harness may serve an older water.js.
 const { installWater, riverCenter, riverWidth } = waterModule;
@@ -101,7 +102,7 @@ export function installWorld2({ THREE, CANNON, scene, physicsWorld, material, pr
     const sw = navigator.serviceWorker;
     if (sw && !sw.controller) {
         sw.addEventListener('controllerchange', () => {
-            for (const file of ['swim.js', 'splash.js', 'index.js', 'terrain.js', 'roads.js', 'roadmesh.js', 'base.js', 'cresta-data.js', 'chunks.js', 'clipmap.js', 'water.js', 'grid.js']) {
+            for (const file of ['swim.js', 'splash.js', 'index.js', 'terrain.js', 'roads.js', 'roadmesh.js', 'base.js', 'cresta-data.js', 'chunks.js', 'clipmap.js', 'water.js', 'grid.js', 'rails.js']) {
                 fetch(new URL(file, import.meta.url)).catch(() => {});
             }
         }, { once: true });
@@ -111,6 +112,8 @@ export function installWorld2({ THREE, CANNON, scene, physicsWorld, material, pr
     const { heightAt } = terrain;
     const bakeMs = performance.now() - start;
     const chunks = stream(CANNON, physicsWorld, heightAt, profile, 'Trimesh', material);
+    // L2a-3b: physics-only deck rails, streamed around the player and the driven car.
+    const rails = installRails(CANNON, physicsWorld, DECKS, ROADS2);
     const roads = installRoads(THREE, scene, ROADS2, terrain.profiles, JUNCTIONS, terrain.fills, CROSS, terrain.heightAt, DECKS);
     terrain.roadAt = roads.roadAt;
     const visual = clipmap(THREE, scene, terrain);
@@ -152,6 +155,8 @@ export function installWorld2({ THREE, CANNON, scene, physicsWorld, material, pr
         swim.update(dt, driving);
         x = focus.position.x;
         z = focus.position.z;
+        rails.focus = focus;
+        rails.update(player.position.x, player.position.z, x, z);
         // Record ownership before S1 sleeps distant bodies. Never unpark the driver.
         for (const body of physicsWorld.bodies) {
             if (body.type !== CANNON.Body.DYNAMIC) continue;
@@ -170,6 +175,7 @@ export function installWorld2({ THREE, CANNON, scene, physicsWorld, material, pr
     }
     function prime(x,z) {
         chunks.prime(x,z);
+        rails.prime(x,z,x,z);
         visual.prime(x,z);
         water.prime(x,z);
         swim.prime();
@@ -180,9 +186,9 @@ export function installWorld2({ THREE, CANNON, scene, physicsWorld, material, pr
         installMs = performance.now() - installStart;
     });
     const extent = Math.max(...LAND.map(([x, z]) => Math.max(Math.abs(x - spawn.x), Math.abs(z - spawn.z))));
-    return { ready, PLACES, deckHeightAt: deckIndex(DECKS), heightAt, waterAt: water.waterAt, meshHeightAt: visual.meshHeightAt,
+    return { ready, PLACES, deckHeightAt: deckJoints(DECKS, deckIndex(DECKS)), heightAt, waterAt: water.waterAt, meshHeightAt: visual.meshHeightAt,
         prime, update, districtAt, drawLand, extent, bakeMs, get installMs() { return installMs; },
-        swim, surfaceAt: visual.surfaceAt, normalAt: visual.normalAt, setTint: visual.setTint, rebuild: visual.stats,
+        swim, rails, surfaceAt: visual.surfaceAt, normalAt: visual.normalAt, setTint: visual.setTint, rebuild: visual.stats,
         get chunks() { return chunks.active.size; },
         get tris() { return chunks.active.size * 512; },
         get updateMs() { return updateMs; } };
