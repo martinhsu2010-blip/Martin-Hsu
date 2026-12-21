@@ -1,6 +1,7 @@
 // Run from repo root with Playwright 1.55.0 and a local HTTP server.
 import {createRequire} from 'node:module';
 import {writeFileSync} from 'node:fs';
+import {spawnSync} from 'node:child_process';
 import assert from 'node:assert/strict';
 const require = createRequire(import.meta.url);
 const {chromium} = require('playwright');
@@ -356,3 +357,6 @@ try {
 } finally {
     await browser.close();
 }
+// T-032 L2a-3b rail and drive gates (RD2-RD4, RD7) run in the same CI job.
+const drive = spawnSync(process.execPath, ['tools/world2/drive_all_check.mjs', process.argv[2] || 'http://127.0.0.1:8080/'], {stdio: 'inherit'});
+if (drive.status !== 0) process.exitCode = 1;
