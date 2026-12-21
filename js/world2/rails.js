@@ -13,8 +13,8 @@ export const RAIL = {
     load: 120,       // stream-in radius (m)
     hysteresis: 20,
     max: 100,        // live body cap
-    group: 8,        // box shapes per compound body
-    span: 36,        // longest run one body covers (m)
+    group: 16,       // box shapes per compound body
+    span: 72,        // longest run one body covers (m)
     friction: 0.1,
     quantum: 0.05,   // box half-length step (shared shapes)
     platform: 42,
@@ -243,7 +243,7 @@ export function installRails(C, world, decks, roads = []) {
     };
     // The plan (about 10-30 ms) is built off the install path: on the first update or
     // prime after install, or on an idle task, whichever comes first.
-    let summary = null, B, groups, n = 0, G, cells, bodies, owner, stamp;
+    let summary = null, B, groups, n = 0, G, R, cells, bodies, owner, stamp;
     function build() {
         if (summary) return;
         const plan = planRails(decks, roads);
@@ -253,6 +253,7 @@ export function installRails(C, world, decks, roads = []) {
         summary = { length: plan.length, perDeck: plan.perDeck, pieces: plan.pieces.length, bodies: n };
         // Group centres and a coarse grid (32 m) of group indices.
         G = new Float32Array(n * 3);
+        R = new Float32Array(n);
         const grid = new Map();
         for (let g = 0; g < n; g++) {
             const p0 = groups[2 * g], p1 = groups[2 * g + 1];
@@ -264,6 +265,11 @@ export function installRails(C, world, decks, roads = []) {
                 z0 = Math.min(z0, B[o + 2] - r); z1 = Math.max(z1, B[o + 2] + r);
             }
             G[g * 3] = sx / (p1 - p0); G[g * 3 + 1] = sy / (p1 - p0); G[g * 3 + 2] = sz / (p1 - p0);
+            // Horizontal reach of the body from its centre (for the city broadphase grid).
+            for (let i = p0; i < p1; i++) {
+                const o = i * 11;
+                R[g] = Math.max(R[g], Math.hypot(B[o] - G[g * 3], B[o + 2] - G[g * 3 + 2]) + B[o + 10] + RAIL.thick);
+            }
             for (let a = Math.floor(x0 / 32); a <= Math.floor(x1 / 32); a++)
                 for (let b = Math.floor(z0 / 32); b <= Math.floor(z1 / 32); b++) {
                     const k = a * 4096 + b;
@@ -318,6 +324,10 @@ export function installRails(C, world, decks, roads = []) {
         body.interpolatedPosition.copy(body.position);
         body.aabbNeedsUpdate = true;
         body.railGroup = g;
+        // Static bodies tagged as city blocks skip the sweep-and-prune list of the game's
+        // broadphase: only moving bodies query them, by 120 m cell (index.html CitySweepBroadphase).
+        const block = body.cityBlock || (body.cityBlock = { x: 0, z: 0, margin: 0 });
+        block.x = Math.floor(cx / 120); block.z = Math.floor(cz / 120); block.margin = R[g];
         owner[g] = liveCount;
         live[liveCount++] = g;
         shapeCount += p1 - p0;
@@ -375,7 +385,7 @@ export function installRails(C, world, decks, roads = []) {
         const lo = body.aabb.lowerBound.y, hi = body.aabb.upperBound.y;
         for (let s = 0; s < liveCount; s++) {
             const g = live[s];
-            if ((p.x - G[g * 3]) ** 2 + (p.z - G[g * 3 + 2]) ** 2 > (RAIL.span / 2 + 8) ** 2) continue;
+            if ((p.x - G[g * 3]) ** 2 + (p.z - G[g * 3 + 2]) ** 2 > (R[g] + 8) ** 2) continue;
             for (let i = groups[2 * g]; i < groups[2 * g + 1]; i++) {
                 const o = i * 11, ux = B[o + 8], uz = B[o + 9], nx = -uz, nz = ux;
                 const dx = p.x - B[o], dz = p.z - B[o + 2];
@@ -385,7 +395,8 @@ export function installRails(C, world, decks, roads = []) {
                 const top = B[o + 1] + hy, bottom = B[o + 1] - hy;
                 if (lo >= top - 0.02 || hi <= bottom) continue;
                 const d = dx * nx + dz * nz, side = d < 0 ? -1 : 1, r = reach(body, nx, nz);
-                if (Math.abs(t) > B[o + 10] + r) continue;
+                // Past the rail end the body's own extent along the rail decides (not its reach to the face).
+                if (Math.abs(t) > B[o + 10] + reach(body, ux, uz)) continue;
                 const gap = Math.abs(d) - hz - r;
                 if (gap > 3) continue;
                 const vn = (v.x * nx + v.z * nz) * side; // > 0 moving away
