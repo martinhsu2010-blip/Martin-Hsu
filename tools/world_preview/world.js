@@ -555,30 +555,40 @@ for(const [name,x,z] of [['I16',1740,-1560],['I15',1950,300],['C20-C21#0',952,22
 // L3-0: Capeside demo town (D-353). The game's own deterministic plan (js/world2/town.js) on the
 // game's baked terrain, built on first use: streets grey, shops red, houses tan, church white,
 // market blue, sheds brown, the green; label and camera button "Capeside".
+// L3-1: every town in js/world2/towns/maps.js the same way: toggle "Towns (L3)", a label and a
+// camera button per town (chapels white, barns dark red, silos light grey, hangars blue-grey).
+let bakedTowns = null;
+const bakeTowns = () => bakedTowns || (bakedTowns = Promise.all([import('../../js/world2/terrain.js'), import('../../js/world2/water.js'),
+  import('../../js/world2/town.js'), import('../../js/world2/towns/maps.js')]).then(([tm, wm, town, reg]) => {
+  const t = tm.bakeTerrain({ roads: ROADS2, junctions: JUNCTIONS });
+  return { t, waterAt: wm.createWaterData(t).waterAt, town, maps: reg.MAPS };
+}));
+const TOWN_COLOURS = { shop: 0xe07a5f, house: 0xe9cfa6, church: 0xf7f7f0, chapel: 0xf7f7f0, tower: 0xf7f7f0, market: 0x6f9fc8, shed: 0x8a6a4a,
+  barn: 0x9c3b2a, silo: 0xd8d6cf, hangar: 0x8a9bb0 };
+function drawTown(parent, plan, t, title) {
+  for (const s of plan.streets) {
+    const strip = ribbon(sample(s.a, s.b, 8), 2 * (s.half + s.walk), 0x6b6f78, { parent, hf: t.heightAt, lift: 1.2 });
+    strip.material.depthTest = false; strip.renderOrder = 24;
+    s.bulb.forEach((b, e) => { if (!b) return; const [x, z] = e ? s.b : s.a, m = new THREE.Mesh(new THREE.CircleGeometry(plan.bulbR, 16), new THREE.MeshBasicMaterial({ color: 0x6b6f78, depthTest: false }));
+      m.rotation.x = -Math.PI / 2; m.position.set(x, t.heightAt(x, z) + 1.2, z); m.renderOrder = 24; parent.add(m); });
+  }
+  const g = plan.green, lawn = new THREE.Mesh(new THREE.PlaneGeometry(g.w, g.d).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0x7fbf5a, depthTest: false }));
+  lawn.position.set(g.x, t.heightAt(g.x, g.z) + 1.3, g.z); lawn.rotation.y = g.ry - Math.PI / 2; lawn.renderOrder = 24; parent.add(lawn);
+  for (const kind of Object.keys(TOWN_COLOURS)) {
+    const m = instBoxes(plan.buildings.filter(b => b.kind === kind).map(b => [b.x, b.z, b.w, b.d, b.h, b.baseY, b.ry]), TOWN_COLOURS[kind]);
+    if (m) { scene.remove(m); parent.add(m); }
+  }
+  label(title + ' · ' + plan.counts.buildings + ' 棟', g.x, t.heightAt(g.x, g.z) + 60, g.z, .7);
+  parent.add(groups.lab.children.at(-1));
+}
 const capeside = new THREE.Group();
 capeside.visible = false;
 scene.add(capeside);
 let capesideReady = null;
 function buildCapeside() {
-  return capesideReady || (capesideReady = Promise.all([import('../../js/world2/terrain.js'), import('../../js/world2/water.js'),
-    import('../../js/world2/town.js'), import('../../js/world2/towns/capeside.js')]).then(([tm, wm, town, data]) => {
-    const t = tm.bakeTerrain({ roads: ROADS2, junctions: JUNCTIONS }), waterAt = wm.createWaterData(t).waterAt;
+  return capesideReady || (capesideReady = Promise.all([bakeTowns(), import('../../js/world2/towns/capeside.js')]).then(([{ t, waterAt, town }, data]) => {
     const plan = town.planTown(data.CAPESIDE, { roads: ROADS2, heightAt: t.heightAt, waterAt });
-    for (const s of plan.streets) {
-      const strip = ribbon(sample(s.a, s.b, 8), 2 * (s.half + s.walk), 0x6b6f78, { parent: capeside, hf: t.heightAt, lift: 1.2 });
-      strip.material.depthTest = false; strip.renderOrder = 24;
-      s.bulb.forEach((b, e) => { if (!b) return; const [x, z] = e ? s.b : s.a, m = new THREE.Mesh(new THREE.CircleGeometry(plan.bulbR, 16), new THREE.MeshBasicMaterial({ color: 0x6b6f78, depthTest: false }));
-        m.rotation.x = -Math.PI / 2; m.position.set(x, t.heightAt(x, z) + 1.2, z); m.renderOrder = 24; capeside.add(m); });
-    }
-    const g = plan.green, lawn = new THREE.Mesh(new THREE.PlaneGeometry(g.w, g.d).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0x7fbf5a, depthTest: false }));
-    lawn.position.set(g.x, t.heightAt(g.x, g.z) + 1.3, g.z); lawn.rotation.y = g.ry - Math.PI / 2; lawn.renderOrder = 24; capeside.add(lawn);
-    const colours = { shop: 0xe07a5f, house: 0xe9cfa6, church: 0xf7f7f0, tower: 0xf7f7f0, market: 0x6f9fc8, shed: 0x8a6a4a };
-    for (const kind of Object.keys(colours)) {
-      const m = instBoxes(plan.buildings.filter(b => b.kind === kind).map(b => [b.x, b.z, b.w, b.d, b.h, b.baseY, b.ry]), colours[kind]);
-      if (m) { scene.remove(m); capeside.add(m); }
-    }
-    label('Capeside 示範小鎮 (L3-0) · ' + plan.counts.buildings + ' 棟', g.x, t.heightAt(g.x, g.z) + 60, g.z, .7);
-    capeside.add(groups.lab.children.at(-1));
+    drawTown(capeside, plan, t, 'Capeside 示範小鎮 (L3-0)');
     window.__preview.capeside = plan.counts;
     return plan;
   }));
@@ -594,6 +604,43 @@ document.getElementById('ui').append(capeToggle);
   button.textContent = 'Capeside';
   button.onclick = () => { showCapeside(true); controls.lookFrom(new THREE.Vector3(1450, 260, -900), new THREE.Vector3(1270, 10, -1110)); window.__preview.view = 'capeside'; };
   document.getElementById('ui').append(button); }
+// L3-1 towns (the other towns of towns/maps.js; Capeside keeps its own layer above).
+const towns = new THREE.Group();
+towns.visible = false;
+scene.add(towns);
+let townsReady = null;
+function buildTowns() {
+  return townsReady || (townsReady = bakeTowns().then(async ({ t, waterAt, town, maps }) => {
+    const counts = {};
+    for (const id of Object.keys(maps)) {
+      if (id === 'capeside') continue;
+      const def = (await import('../../js/world2/towns/' + id + '.js')).TOWN;
+      const plan = town.planTown(def, { roads: ROADS2, heightAt: t.heightAt, waterAt }), g = new THREE.Group();
+      g.name = 'town ' + id;
+      drawTown(g, plan, t, maps[id].name + ' (L3-1 ' + (def.template === 'village' ? '村' : '鎮') + ')');
+      towns.add(g);
+      counts[id] = plan.counts;
+    }
+    window.__preview.towns = counts;
+    return counts;
+  }));
+}
+const townsToggle = document.createElement('label');
+const townsInput = document.createElement('input');
+townsInput.type = 'checkbox';
+const showTowns = on => { townsInput.checked = towns.visible = on; showCapeside(on); return on ? buildTowns() : Promise.resolve(); };
+townsInput.onchange = () => showTowns(townsInput.checked);
+townsToggle.append(townsInput, ' Towns (L3)');
+document.getElementById('ui').append(townsToggle);
+import('../../js/world2/towns/maps.js').then(({ MAPS }) => {
+  for (const [id, m] of Object.entries(MAPS)) {
+    if (id === 'capeside') continue;
+    const button = document.createElement('button');
+    button.textContent = m.name;
+    button.onclick = () => { showTowns(true); const [x, z] = m.hub; controls.lookFrom(new THREE.Vector3(x + 170, 260, z + 220), new THREE.Vector3(x, 10, z)); window.__preview.view = id; };
+    document.getElementById('ui').append(button);
+  }
+});
 function go(k) { controls.lookFrom(new THREE.Vector3(...V[k][0]), new THREE.Vector3(...V[k][1])); }
 document.querySelectorAll('[data-v]').forEach(b => b.onclick = () => go(b.dataset.v)); go('top');
 document.getElementById('lab').onchange = e => groups.lab.visible = e.target.checked;
@@ -601,4 +648,4 @@ document.getElementById('new').onchange = e => groups.neu.visible = e.target.che
 document.getElementById('night').onchange = e => { const d = e.target.checked; scene.background.set(d ? 0xf3a86a : 0x9fd3ea); scene.fog.color.copy(scene.background); sun.color.set(d ? 0xff8f4a : 0xfff1d0); sun.intensity = d ? 1.2 : 1.8; sun.position.set(d ? 1500 : -800, d ? 220 : 1200, d ? -300 : 600); hemi.intensity = d ? 0.6 : 0.9; };
 addEventListener('resize', () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); });
 renderer.setAnimationLoop(() => renderer.render(scene, camera));
-window.__preview = { go, ready: true, showCapeside, cam: (a, b, c, d, e, f) => controls.lookFrom(new THREE.Vector3(a, b, c), new THREE.Vector3(d, e, f)) };
+window.__preview = { go, ready: true, showCapeside, showTowns, cam: (a, b, c, d, e, f) => controls.lookFrom(new THREE.Vector3(a, b, c), new THREE.Vector3(d, e, f)) };
