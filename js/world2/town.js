@@ -717,17 +717,17 @@ function dropArray() { this.array = null; }
 // MeshBasicMaterial, no glow patch: r160 Lambert is per-fragment, so this is the cheapest lit-alike
 // path), 4 street mesh off, 8 every second instance only, 16 one InstancedMesh per archetype
 // quarter (frustum culled each). ?townfx=<n> replaces the profile default; absent: TOWN_FX below.
-// Phone test 2026-12-21: bit 2 (unlit material) removes the black partial frames on PHONE_MED; every
-// phone, tablet and integrated-GPU profile gets shadows off + unlit (3), DESKTOP_* keeps the lit town.
+// Phone tests 2026-12-21: bit 2 (unlit) removed the black frames; L3-1 bit 32 (vertex lit, one fetch) tested fine on PHONE_MED, so
+// every phone, tablet and integrated-GPU profile defaults to 35 = vertex-lit, no shadows; DESKTOP_* keeps the lit town.
 // T-032 L3-1: bit 32 vertex-lit town (replaces bit 2 when both are set): lighting is computed per
 // vertex from the sun and the hemisphere light (the same irradiance terms as r160 Lambert, /PI),
 // the fragment shader does one atlas fetch, multiplies it by the interpolated light and adds the
 // lit-window glow. No dynamic lights in the fragment path unless bit 1 is clear (?townfx=34: the
-// sun shadow mask is sampled per fragment). Reachable only by ?townfx=34/35 until the phone A/B.
-export const TOWN_FX = { PHONE_LOW: 3, PHONE_MED: 3, TABLET_MED: 3 };
+// sun shadow mask is sampled per fragment). Phone default since the 2026-12-21 phone A/B (35); ?townfx=3 restores the unlit town.
+export const TOWN_FX = { PHONE_LOW: 35, PHONE_MED: 35, TABLET_MED: 35 };
 export function townFx(profile, flag) {
     if (flag != null && /^\d+$/.test(flag)) return +flag & 63;
-    return TOWN_FX[profile] || (/^(PHONE|TABLET|IGPU)_/.test(profile) ? 3 : 0);
+    return TOWN_FX[profile] || (/^(PHONE|TABLET|IGPU)_/.test(profile) ? 35 : 0);
 }
 const VLIT_VERT = `uniform vec3 uSunDir;
 uniform vec3 uSunCol;

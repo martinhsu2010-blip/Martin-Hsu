@@ -142,8 +142,10 @@ def td3(page, id='capeside'):
     r = page.evaluate("""(id) => {
         const {world2: w, renderer} = __VH, g = w.townOf(id).group, meshes = g.children.filter(m => m.isInstancedMesh);
         const lane = __VH.scene.getObjectByName('W2 road lane').material.map;
-        const maps = [...new Set(g.children.map(m => m.material.map).filter(Boolean))];
-        const own = [...new Set(meshes.map(m => m.material.map))].filter(t => t && t !== lane);
+        // The vertex-lit town material (phone default since D-360) is a ShaderMaterial: its atlas is the `map` uniform.
+        const mapOf = m => m.material.map || m.material.uniforms?.map?.value;
+        const maps = [...new Set(g.children.map(mapOf).filter(Boolean))];
+        const own = [...new Set(meshes.map(mapOf))].filter(t => t && t !== lane);
         const mats = new Set(meshes.map(m => m.material));
         return {instanced: meshes.length, maps: maps.map(t => [t.image.width, t.image.height]), ownAtlas: own.length,
             materials: mats.size, streetsShareLane: g.children.find(m => m.name === 'W2 town streets').material === __VH.scene.getObjectByName('W2 road lane').material,
