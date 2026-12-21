@@ -211,7 +211,7 @@ export function installWorld2({ THREE, CANNON, scene, physicsWorld, material, pr
     const extent = Math.max(...LAND.map(([x, z]) => Math.max(Math.abs(x - spawn.x), Math.abs(z - spawn.z))));
     return { ready, PLACES, deckHeightAt: deckJoints(DECKS, deckIndex(DECKS)), heightAt, waterAt: water.waterAt, meshHeightAt: visual.meshHeightAt,
         prime, update, districtAt, drawLand, extent, bakeMs, get installMs() { return installMs; },
-        swim, rails, surfaceAt: visual.surfaceAt, normalAt: visual.normalAt, setTint: visual.setTint, rebuild: visual.stats,
+        swim, rails, roads, surfaceAt: visual.surfaceAt, normalAt: visual.normalAt, setTint: visual.setTint, rebuild: visual.stats,
         get chunks() { return chunks.active.size; },
         get tris() { return chunks.active.size * 512; },
         get updateMs() { return updateMs; } };
