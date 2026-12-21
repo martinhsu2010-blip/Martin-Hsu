@@ -370,8 +370,10 @@ def td6(browser, url, profile, cycles):
     # stay unloaded, no town object.
     ok = far_same and far_ok and not h['townLoaded'] and abs(d_far) <= 0.25 and not b['errors'] and not h['errors']
     # Resident at Capeside's street pose: with L3-1 Foothill (hub 230 m away) can be resident too, so
-    # the gate is TE2's two-town budget: draw calls <= +28, triangles <= +90 k, textures <= +2, heap <= +3.2 MiB.
-    ok &= all(r['calls'] <= 28 and r['triangles'] <= 90000 and 1 <= r['textures'] <= 2 for r in ins)
+    # the gate is TE2's two-town budget: draw calls <= +28, triangles <= +90 k, textures <= +3, heap <= +3.2 MiB.
+    # Textures: one atlas per resident town, plus the road lane texture when the town streets (which
+    # share its material) are the first to show it at that pose.
+    ok &= all(r['calls'] <= 28 and r['triangles'] <= 90000 and 1 <= r['textures'] <= 3 for r in ins)
     ok &= d_in <= 3.2 and not ap['createdBefore'] and ap['ready'] and ap['maxSliceMs'] <= 8 and ap['showMs'] <= 8
     # Leak: bodies, geometries, textures and state exact after every cycle; JS heap within 2 MiB.
     # 'rising' (cycles whose heap grew) is reported only: a snapshot diff of cycles 5-15 shows the
@@ -726,7 +728,8 @@ SHOT_TOWN = """async ([id, kind]) => {
     const {planTown} = await import('/js/world2/town.js'), d = await import('/js/world2/towns/' + id + '.js'), {ROADS2} = await import('/js/world2/roads.js');
     const b = planTown(d.TOWN || d.CAPESIDE, {roads: ROADS2, heightAt: w.heightAt, waterAt: w.waterAt}).buildings.find(b => b.kind === kind);
     const fx = Math.sin(b.ry), fz = Math.cos(b.ry);
-    return [b.x + fx * (b.d / 2 + 30) + fz * 12, b.z + fz * (b.d / 2 + 30) - fx * 12, b.x, b.z, 8, 12];
+    const R = kind === 'hangar' ? 70 : 30, side = kind === 'hangar' ? 25 : 12;
+    return [b.x + fx * (b.d / 2 + R) + fz * side, b.z + fz * (b.d / 2 + R) - fx * side, b.x, b.z, kind === 'hangar' ? 14 : 8, 12];
 }"""
 
 
@@ -739,7 +742,7 @@ def te6(browser, url, profile, directory):
     (ax, az), (bx, bz) = reg[PAIR[0]]['hub'], reg[PAIR[1]]['hub']
     mx, mz = (ax + bx) / 2, (az + bz) / 2
     poses = None
-    for side in ('main', 'head'):
+    for side in ('head', 'main'):   # poses from the head (main has no registry)
         ctx, page, errors, cdp = open_page(browser, url, profile, baseline=side == 'main', viewport=(1280, 720))
         page.evaluate(HELPERS)
         if poses is None:
@@ -750,9 +753,14 @@ def te6(browser, url, profile, directory):
                 page.evaluate(READY, tid)
             png = page.evaluate(VIEW, [pose + [True]])[0]['png']
             (directory / f'{profile}-{side}-TE6-{tid}-{kind}.png').write_bytes(base64.b64decode(png))
-        if side == 'head':
-            page.evaluate(PAIR_VIEW, [list(PAIR), mx, mz])
-        png = page.evaluate(VIEW, [[mx + 260, mz + 330, mx, mz, 260, 12, True]])[0]['png']
+        page.evaluate(PAIR_VIEW, [list(PAIR) if side == 'head' else [], mx, mz])
+        L = ((bx - ax) ** 2 + (bz - az) ** 2) ** 0.5
+        px, pz = -(bz - az) / L, (bx - ax) / L          # across the pair, 300 m out, 220 m up
+        # Camera only (VIEW would stream at the camera, where nearer towns would take a resident slot).
+        png = page.evaluate('''([x, z, lx, lz]) => { const {camera, renderer, scene, world2: w, STATE, skyAtHour, applySkyParams, updateCameraAndLights} = __VH;
+            STATE.timeOfDay = 12; applySkyParams(skyAtHour(12)); updateCameraAndLights(1/60);
+            camera.position.set(x, w.heightAt(x, z) + 220, z); camera.lookAt(lx, w.heightAt(lx, lz), lz); camera.updateMatrixWorld(true);
+            renderer.render(scene, camera); return renderer.domElement.toDataURL('image/png').split(',')[1]; }''', [mx + px * 300, mz + pz * 300, mx, mz])
         (directory / f'{profile}-{side}-TE6-plainview-foothill-aerial.png').write_bytes(base64.b64decode(png))
         for scale in (0.11, 0.35):
             data = page.evaluate(MAP_SHOT, [mx, mz, scale, 360])
