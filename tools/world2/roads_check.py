@@ -226,6 +226,7 @@ def main():
             if not args.preview_only:
                 check_decks(browser, url, profile, args.shots)
                 check_access(browser, url, profile, args.shots)
+                check_rails(browser, url, profile, args.shots)
         browser.close()
 
 
@@ -334,6 +335,151 @@ def check_access(browser, url, profile, directory):
     assert h['heap'] <= b['heap'] + 1024**2
     assert h['install'] <= b['install'] + 100
     assert h['bake'] <= 1.30*b['bake']
+
+
+# T-032 L2a-3b: RD5 minimap roads and RD8 views, plus the part budgets against main.
+MAIN_3B = '17b3e3bb8eff4799664a33c10d62dfe1b40728f4'
+MASK_CALL = 'const drawLand = landMask(terrain.grid, water.river2EndX);'
+MASK_HOOK = 'window.__landMask = () => landMask(terrain.grid, water.river2EndX);\n    ' + MASK_CALL
+MINIMAP = """async (scales) => {
+  const {world2:w} = __VH, {ROADS2, DECKS} = await import('/js/world2/roads.js');
+  const active = ROADS2.filter(r => !r.needsDeck || DECKS.some(d => d.id === r.id));
+  const near = (x, z) => { let m = Infinity;
+    for (const r of active) for (let i = 1; i < r.pts.length; i++) {
+      const [a, b] = r.pts[i-1], dx = r.pts[i][0]-a, dz = r.pts[i][1]-b;
+      const t = Math.max(0, Math.min(1, ((x-a)*dx + (z-b)*dz) / (dx*dx + dz*dz)));
+      m = Math.min(m, Math.hypot(x-a-t*dx, z-b-t*dz)); }
+    return m; };
+  const roads = [], lands = [];
+  for (const r of active) {
+    let s = 0;
+    for (let i = 1; i < r.pts.length; i++) {
+      const [a, b] = r.pts[i-1], l = Math.hypot(r.pts[i][0]-a, r.pts[i][1]-b);
+      for (let t = Math.ceil((s - 30) / 150) * 150 + 30 - s; t < l; t += 150) roads.push([r.cls, a + (r.pts[i][0]-a)*t/l, b + (r.pts[i][1]-b)*t/l]);
+      s += l;
+    }
+  }
+  for (let x = -1600; x < 2600; x += 97) for (let z = -2800; z < 3400; z += 97) {
+    if ([[0,0],[40,0],[-40,0],[0,40],[0,-40]].some(([u,v]) => w.heightAt(x+u, z+v) <= 3)) continue;
+    if (near(x, z) > 60) lands.push(['land', x, z]);
+  }
+  const pick = list => Array.from({length: 40}, (_, i) => list[Math.floor((i + 0.5) * list.length / 40)]);
+  const c = document.createElement('canvas'); c.width = c.height = 64;
+  const g = c.getContext('2d'), out = {};
+  for (const scale of scales) {
+    const rows = [];
+    for (const [kind, x, z] of [...pick(roads), ...pick(lands)]) {
+      g.fillStyle = '#1b2433'; g.fillRect(0, 0, 64, 64);
+      w.drawLand(g, x - 32.5/scale, z - 32.5/scale, scale);
+      // A lane is 0.88 px wide on the radar: a road point is road-light anywhere in its 3x3 block
+      // (land 80,116,85; river 70,130,165; sea 24,62,92). A land point is exactly land.
+      const px = g.getImageData(31, 31, 3, 3).data, [R, G, B] = px.slice(16, 19);
+      let light = false;
+      for (let k = 0; k < 36; k += 4) light ||= px[k] >= 100 && px[k+1] >= 128;
+      const ok = kind === 'land' ? Math.abs(R-80) <= 10 && Math.abs(G-116) <= 10 && Math.abs(B-85) <= 10 : light;
+      rows.push([kind, Math.round(x), Math.round(z), [R, G, B], ok]);
+    }
+    out[scale] = {road: rows.filter(r => r[0] !== 'land' && r[4]).length, land: rows.filter(r => r[0] === 'land' && r[4]).length,
+      roads: rows.filter(r => r[0] !== 'land').length, lands: rows.filter(r => r[0] === 'land').length, misses: rows.filter(r => !r[4]).slice(0, 6)};
+  }
+  const times = [];
+  for (let i = 0; i < 9; i++) { const t = performance.now(); window.__landMask(); times.push(performance.now() - t); }
+  let size; w.drawLand({drawImage: (img) => size = [img.width, img.height]}, 0, 0, 1);
+  return {scales: out, maskMs: times.sort((a, b) => a - b)[4], size};
+}"""
+MAP_SHOT = """([x, z, scale, size]) => {
+  const c = document.createElement('canvas'); c.width = c.height = size;
+  const g = c.getContext('2d'); g.fillStyle = '#1b2433'; g.fillRect(0, 0, size, size);
+  __VH.world2.drawLand(g, x - size/2/scale, z - size/2/scale, scale);
+  return c.toDataURL('image/png').split(',')[1];
+}"""
+RAIL_SHOT = """async () => {
+  const {STATE,WORLD,world2:w,physicsWorld,PLAYER,INPUT,camera,renderer,scene,skyAtHour,applySkyParams} = __VH;
+  const {DECKS} = await import('/js/world2/roads.js'), d = DECKS.find(d => d.id === 'C20–C21#0');
+  const car = WORLD.vehicles[0], b = car.chassisBody, dt = 1/60, i = Math.floor(d.pts.length/2);
+  const [x, z] = d.pts[i], [u, v] = d.pts[i+1], y = d.y[i], yaw = Math.atan2(u-x, v-z), out = yaw + Math.PI/2;
+  const off = d.half - 1.5, hx = x + off*Math.sin(out), hz = z + off*Math.cos(out), head = out - Math.PI/4;
+  STATE.mode = 'CAR'; STATE.currentVehicle = car; PLAYER.body.position.set(x, y + 40, z); PLAYER.body.sleep();
+  b.position.set(hx - 6*Math.sin(head), y + 0.9, hz - 6*Math.cos(head)); b.quaternion.setFromEuler(0, head, 0);
+  b.velocity.set(40*Math.sin(head), 0, 40*Math.cos(head)); b.angularVelocity.setZero(); b.aabbNeedsUpdate = true; b.wakeUp();
+  w.prime(x, z);
+  for (let k = 0; k < 240; k++) { INPUT.backward = k >= 30; STATE.time += dt; w.update(b.position.x, b.position.z, dt); physicsWorld.step(dt); car.update(dt); }
+  INPUT.backward = false;
+  const p = b.position;
+  STATE.timeOfDay = 12; applySkyParams(skyAtHour(12));
+  camera.position.set(p.x - 9*Math.sin(out) - 6*Math.sin(yaw), p.y + 3.5, p.z - 9*Math.cos(out) - 6*Math.cos(yaw));
+  camera.lookAt(p.x + 1.5*Math.sin(out), p.y, p.z + 1.5*Math.cos(out));
+  w.update(p.x, p.z, dt); car.update(0);
+  renderer.render(scene, camera);
+  return [renderer.domElement.toDataURL('image/png').split(',')[1], [p.x, p.y, p.z], y];
+}"""
+
+
+def check_rails(browser, url, profile, directory):
+    shots = profile in ('PHONE_LOW', 'DESKTOP_HIGH')
+    loads = {'main': [], 'head': []}
+    results = {}
+    # Two alternating loads per side; install time and heap use the lower sample.
+    for n, side in enumerate(('main', 'head', 'main', 'head')):
+        ctx = context(browser, profile, side == 'main', MAIN_3B)
+        body = (subprocess.check_output(['git', 'show', f'{MAIN_3B}:js/world2/index.js']).decode() if side == 'main'
+                else Path('js/world2/index.js').read_text())
+        assert MASK_CALL in body
+        body = body.replace(MASK_CALL, MASK_HOOK)
+        ctx.route('**/js/world2/index.js*', lambda route, request=None, *, data=body: route.fulfill(
+            body=data, content_type='text/javascript'))
+        page, errors = open_world_page(ctx, url+'/index.html', BUDGET_QUERY, profile)
+        cdp = ctx.new_cdp_session(page)
+        mem = heap(page, cdp)['total']
+        stats = page.evaluate(MEASURE)
+        loads[side].append(dict(heap=mem, install=stats['install'], bake=stats['bake']))
+        if n >= 2:
+            calls = [r['totalCalls'] for r in page.evaluate(BUDGET_EVAL, POSES)]
+            calls += page.evaluate(CHECK_ROAD_POSES, list(DECK_POSES.values()))['calls']
+            extra = page.evaluate("""() => __VH.scene.children.filter(o=>o.name==='W2 structures')
+                .reduce((n,o)=>n+o.geometry.index.count/3,0)""")
+            minimap = page.evaluate(MINIMAP, [0.11, 0.35])
+            before = heap(page, cdp)['total']
+            page.evaluate('window.__keep = [__landMask(), __landMask(), __landMask(), __landMask()]')
+            minimap['maskHeap'] = (heap(page, cdp)['total'] - before) / 4
+            page.evaluate('window.__keep = null')
+            results[side] = dict(calls=calls, triangles=stats['triangles'] + extra, lights=stats['lights'], minimap=minimap)
+            if shots:
+                prefix = directory / f'{profile}-{side}-RD8'
+                for scale in (0.11, 0.35):
+                    data = page.evaluate(MAP_SHOT, [1950, 300, scale, 280])
+                    Path(f'{prefix}-minimap-{scale}.png').write_bytes(base64.b64decode(data))
+                for name, pose in (('I14', (1000, 1880, 880, 1830, 60, True)), ('I15', DECK_POSES['I15'])):
+                    data = page.evaluate(DECK_SHOT, [name, *pose])
+                    Path(f'{prefix}-{name}.png').write_bytes(base64.b64decode(data))
+                if side == 'head':
+                    data, where, deck = page.evaluate(RAIL_SHOT)
+                    Path(f'{prefix}-rail-stop.png').write_bytes(base64.b64decode(data))
+                    print('RD8 rail stop', profile, where, deck, flush=True)
+                    assert abs(where[1] - 0.9 - deck) < 1.5, 'car left the bridge in the RD8 view'
+        assert not errors, errors
+        ctx.close()
+    b, h = results['main'], results['head']
+    lb = {k: min(r[k] for r in loads['main']) for k in ('heap', 'install', 'bake')}
+    lh = {k: min(r[k] for r in loads['head']) for k in ('heap', 'install', 'bake')}
+    print('RD budgets', profile, json.dumps(dict(main=dict(b, **lb), head=dict(h, **lh))), flush=True)
+    m = h['minimap']
+    for scale, row in m['scales'].items():
+        print('RD5', profile, scale, 'road', row['road'], '/', row['roads'], 'land', row['land'], '/', row['lands'],
+              'main road', b['minimap']['scales'][scale]['road'], row['misses'], flush=True)
+        assert row['roads'] == row['lands'] == 40 and row['road'] == 40 and row['land'] == 40
+    assert m['size'] == b['minimap']['size']
+    assert m['maskMs'] <= b['minimap']['maskMs'] + 30
+    assert m['maskHeap'] <= b['minimap']['maskHeap'] + 1024**2
+    print('RD5 PASS', profile, 'maskMs', m['maskMs'], 'vs', b['minimap']['maskMs'], 'maskHeap', m['maskHeap'], 'vs',
+          b['minimap']['maskHeap'], 'size', m['size'], flush=True)
+    assert all(x <= y for x, y in zip(h['calls'], b['calls'])), 'draw calls'
+    assert h['triangles'] <= b['triangles'] + 2000, 'triangles'
+    assert h['lights'] == b['lights']
+    assert lh['heap'] <= lb['heap'] + 2 * 1024**2, 'heap'
+    assert lh['install'] <= lb['install'] + 60, 'install'
+    assert lh['bake'] <= 1.30 * lb['bake'], 'bake'
+    print('RD budgets PASS', profile, flush=True)
 
 
 if __name__ == '__main__':

@@ -6,6 +6,7 @@ import { GRID } from './grid.js';
 import { stream } from './chunks.js';
 import * as waterModule from './water.js';
 import { installSwim } from './swim.js';
+import { installRails, deckJoints } from './rails.js';
 
 // A namespace import: lagoonCurrent is new in S2c-4 and a test harness may serve an older water.js.
 const { installWater, riverCenter, riverWidth } = waterModule;
@@ -45,6 +46,10 @@ function limit(body, heightAt, clearance) {
     v.z -= nz * out;
     body.aabbNeedsUpdate = true;
 }
+
+// Minimap road strokes in baked pixels (8 m): light tones that read on land green and sea blue.
+export const MAP_ROADS = { freeway: [3, 'rgb(244,236,206)'], coast: [2, 'rgb(236,220,168)'],
+    lane: [1, 'rgb(222,222,214)'], mountain: [1.5, 'rgb(226,206,168)'] };
 
 // Bake the coastline once at 8 m per pixel. Both map scales then need just one canvas blit.
 // S2c-3: water (sea and lagoon, grid <= 0) dark blue, land green, then the whole river as a blue ribbon
@@ -90,6 +95,25 @@ function landMask(grid, river2EndX) {
     ribbon(-1080, end, riverCenter, riverWidth, px);
     if (river2EndX !== undefined)
         ribbon(waterModule.river2StartX, river2EndX + 24, waterModule.river2Center, waterModule.river2Width, px / 2);
+    // L2a-3b: the road network on top (decks in their class colour), platforms as discs.
+    ctx.lineCap = ctx.lineJoin = 'round';
+    for (const cls of ['mountain', 'lane', 'coast', 'freeway']) {
+        const [width, colour] = MAP_ROADS[cls];
+        ctx.lineWidth = width;
+        ctx.strokeStyle = colour;
+        ctx.beginPath();
+        for (const r of ROADS2) {
+            if (r.cls !== cls || r.needsDeck && !r.deck) continue;
+            r.pts.forEach(([x, z], i) => i ? ctx.lineTo((x - left) / px, (z - top) / px) : ctx.moveTo((x - left) / px, (z - top) / px));
+        }
+        ctx.stroke();
+    }
+    ctx.fillStyle = MAP_ROADS.freeway[1];
+    for (const d of DECKS) if (d.kind === 'platform') {
+        ctx.beginPath();
+        ctx.arc((d.pts[0][0] - left) / px, (d.pts[0][1] - top) / px, d.half / px, 0, Math.PI * 2);
+        ctx.fill();
+    }
     return (g,x,z,scale) => g.drawImage(image,(left-x)*scale,(top-z)*scale,w*px*scale,h*px*scale);
 }
 
@@ -101,7 +125,7 @@ export function installWorld2({ THREE, CANNON, scene, physicsWorld, material, pr
     const sw = navigator.serviceWorker;
     if (sw && !sw.controller) {
         sw.addEventListener('controllerchange', () => {
-            for (const file of ['swim.js', 'splash.js', 'index.js', 'terrain.js', 'roads.js', 'roadmesh.js', 'base.js', 'cresta-data.js', 'chunks.js', 'clipmap.js', 'water.js', 'grid.js']) {
+            for (const file of ['swim.js', 'splash.js', 'index.js', 'terrain.js', 'roads.js', 'roadmesh.js', 'base.js', 'cresta-data.js', 'chunks.js', 'clipmap.js', 'water.js', 'grid.js', 'rails.js', 'graphs.js']) {
                 fetch(new URL(file, import.meta.url)).catch(() => {});
             }
         }, { once: true });
@@ -111,6 +135,8 @@ export function installWorld2({ THREE, CANNON, scene, physicsWorld, material, pr
     const { heightAt } = terrain;
     const bakeMs = performance.now() - start;
     const chunks = stream(CANNON, physicsWorld, heightAt, profile, 'Trimesh', material);
+    // L2a-3b: physics-only deck rails, streamed around the player and the driven car.
+    const rails = installRails(CANNON, physicsWorld, DECKS, ROADS2);
     const roads = installRoads(THREE, scene, ROADS2, terrain.profiles, JUNCTIONS, terrain.fills, CROSS, terrain.heightAt, DECKS);
     terrain.roadAt = roads.roadAt;
     const visual = clipmap(THREE, scene, terrain);
@@ -152,6 +178,8 @@ export function installWorld2({ THREE, CANNON, scene, physicsWorld, material, pr
         swim.update(dt, driving);
         x = focus.position.x;
         z = focus.position.z;
+        rails.focus = focus;
+        rails.update(player.position.x, player.position.z, x, z);
         // Record ownership before S1 sleeps distant bodies. Never unpark the driver.
         for (const body of physicsWorld.bodies) {
             if (body.type !== CANNON.Body.DYNAMIC) continue;
@@ -170,19 +198,23 @@ export function installWorld2({ THREE, CANNON, scene, physicsWorld, material, pr
     }
     function prime(x,z) {
         chunks.prime(x,z);
+        rails.prime(x,z,x,z);
         visual.prime(x,z);
         water.prime(x,z);
         swim.prime();
     }
+    // L2a-3b: lane/sidewalk graphs for L5 traffic, loaded on first use only.
+    let graphs;
+    const loadGraphs = () => graphs || (graphs = import('./graphs.js').then(m => m.buildGraphs()));
     let installMs;
     const ready = Promise.resolve().then(() => {
         prime(spawn.x, spawn.z);
         installMs = performance.now() - installStart;
     });
     const extent = Math.max(...LAND.map(([x, z]) => Math.max(Math.abs(x - spawn.x), Math.abs(z - spawn.z))));
-    return { ready, PLACES, deckHeightAt: deckIndex(DECKS), heightAt, waterAt: water.waterAt, meshHeightAt: visual.meshHeightAt,
+    return { ready, PLACES, deckHeightAt: deckJoints(DECKS, deckIndex(DECKS)), heightAt, waterAt: water.waterAt, meshHeightAt: visual.meshHeightAt,
         prime, update, districtAt, drawLand, extent, bakeMs, get installMs() { return installMs; },
-        swim, surfaceAt: visual.surfaceAt, normalAt: visual.normalAt, setTint: visual.setTint, rebuild: visual.stats,
+        swim, rails, roads, graphs: loadGraphs, surfaceAt: visual.surfaceAt, normalAt: visual.normalAt, setTint: visual.setTint, rebuild: visual.stats,
         get chunks() { return chunks.active.size; },
         get tris() { return chunks.active.size * 512; },
         get updateMs() { return updateMs; } };

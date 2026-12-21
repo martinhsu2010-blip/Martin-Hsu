@@ -1,5 +1,6 @@
 import * as THREE from 'three';
-import { ROADS2, CROSS, JUNCTIONS } from '../../js/world2/roads.js';
+import { ROADS2, CROSS, JUNCTIONS, DECKS } from '../../js/world2/roads.js';
+import { planRails } from '../../js/world2/rails.js';
 import { Orbit } from './orbit.js';
 // VICE HORIZON VI — merged island preview v0.3: old v0.2 layout + new land (S2e-2 relief). Art blockout only, not game code.
 // Terrain comes from the game's own heightmap (island_s2e2.bin, 16 m) instead of the old simplified height().
@@ -519,17 +520,29 @@ platform.position.set(x,id==='I15'?4:3.2,z);
 platform.renderOrder=21;
 gameRoads.add(platform);
 }
+// L2a-3b: physics-only deck rails (red; the game streams them within 120 m of the player or car)
+// and the at-grade interchange surfaces (I14 shown) built from the leg mouths.
+{ const pos = [];
+  for (const { a, b } of planRails(DECKS, ROADS2).pieces) pos.push(a[0], a[1] + 0.6, a[2], b[0], b[1] + 0.6, b[2]);
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  const rails = new THREE.LineSegments(geometry, new THREE.LineBasicMaterial({ color: 0xff2a2a, depthTest: false }));
+  rails.renderOrder = 23;
+  gameRoads.add(rails);
+  label('護欄碰撞（物理）', 1950, 40, 360, .6); gameRoads.add(groups.lab.children.at(-1));
+  const I14 = JUNCTIONS.find(j => j.id === 'I14');
+  label('I14 交流道路面', I14.x, height(I14.x, I14.z) + 30, I14.z, .6); gameRoads.add(groups.lab.children.at(-1)); }
 gameRoads.visible = false;
 scene.add(gameRoads);
 const roadToggle = document.createElement('label');
 const roadInput = document.createElement('input');
 roadInput.type = 'checkbox';
 roadInput.onchange = () => { gameRoads.visible = roadInput.checked; };
-roadToggle.append(roadInput, ' 遊戲道路資料 · 橋 / 高架 / I15 / I16 平台 · 待接路 (part C)');
+roadToggle.append(roadInput, ' 遊戲道路資料 · 橋 / 高架 / I15 / I16 平台 · 待接路 (part C) · 護欄碰撞 / I14 路面 (L2a-3b)');
 document.getElementById('ui').append(roadToggle);
 const V = { top: [[-250, 4300, 4000], [350, 0, 150]], river: [[520, 150, 700], [-300, 0, 420]], city: [[-1000, 320, -1250], [-250, 20, -350]], mount: [[-450, 420, 1350], [-1120, 120, 720]], coast: [[900, 260, 700], [380, 0, 120]], south: [[-300, 300, 1900], [260, 20, 1100]], vista: [[-480, 230, 1420], [-860, 60, 1080]],
   air: [[500, 240, 1500], [1050, 0, 1050]], sbay: [[900, 380, 3300], [900, 60, 2100]], sbay2: [[250, 220, 2800], [900, 100, 2050]], bayside: [[1650, 220, 800], [2000, 10, 400]], light: [[1400, 120, -1100], [1740, 30, -1560]], sol: [[1236, 230, 150], [1236, 40, -420]], farm: [[900, 400, 200], [1650, 0, 950]], wild: [[300, 600, -1100], [300, 30, -1850]], town: [[500, 240, 650], [700, 10, 300]], east: [[800, 1300, 2300], [1600, 0, 600]] };
-for(const [name,x,z] of [['I16',1740,-1560],['I15',1950,300],['C20-C21#0',952,2280],['Ridgeview-Orchards#12',1116,-1370]]){
+for(const [name,x,z] of [['I16',1740,-1560],['I15',1950,300],['C20-C21#0',952,2280],['Ridgeview-Orchards#12',1116,-1370],['I14',880,1830]]){
   const button=document.createElement('button');
   button.textContent=name;
   button.onclick=()=>{

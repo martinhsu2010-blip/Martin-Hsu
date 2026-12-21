@@ -318,6 +318,15 @@ function finalizeGeometry(T, geometry, out) {
 const tileKey = (x, z) => Math.floor(x / 64) * 4096 + Math.floor(z / 64);
 
 const elevatedHub=id=>id==='I15'||id==='I16';
+// Monotone-chain convex hull of [x,y,z] points in x/z (counter-clockwise in x/z).
+function convexHull(points) {
+    const p = [...points].sort((a, b) => a[0] - b[0] || a[2] - b[2]);
+    const cross = (o, a, b) => (a[0] - o[0]) * (b[2] - o[2]) - (a[2] - o[2]) * (b[0] - o[0]);
+    const lower = [], upper = [];
+    for (const q of p) { while (lower.length > 1 && cross(lower.at(-2), lower.at(-1), q) <= 0) lower.pop(); lower.push(q); }
+    for (const q of p.reverse()) { while (upper.length > 1 && cross(upper.at(-2), upper.at(-1), q) <= 0) upper.pop(); upper.push(q); }
+    return lower.slice(0, -1).concat(upper.slice(0, -1));
+}
 export function installRoads(T, scene, roads, profiles, junctions, fills, cross, heightAt, decks) {
     const feat = planRoadFeatures(roads, profiles, junctions, fills, cross);
     const byId = new Map(roads.map(r => [r.id, r]));
@@ -406,6 +415,41 @@ export function installRoads(T, scene, roads, profiles, junctions, fills, cross,
         const l=Math.hypot(b[0]-a[0],b[1]-a[1]);
         return [(a[1]-b[1])/l,(b[0]-a[0])/l];
     }
+    // At-grade interchanges whose legs meet in one node polygon (not the elevated I15/I16).
+    const hubs = new Set(junctions.filter(j => j.kind === 'interchange' && !elevatedHub(j.id)).map(j => j.id));
+    const polygons = new Map();
+    function frameAt(rows, idx, count, edge = null) {
+        const [x, z, y, s] = rows[idx], [a, b, ya] = rows[idx ? idx - 1 : idx], [u, v, yb] = rows[idx < count ? idx + 1 : idx];
+        const l = Math.hypot(u - a, v - b) || 1, tx = (u - a) / l, tz = (v - b) / l;
+        const slope = (yb - ya) / (rows[idx < count ? idx + 1 : idx][3] - rows[idx ? idx - 1 : idx][3] || 1);
+        const nl = Math.hypot(slope, 1);
+        return [x, y, z, edge?edge[0]:-tz, edge?edge[1]:tx, s, -tx * slope / nl, 1 / nl, -tz * slope / nl];
+    }
+    function roadRows(r) {
+        const lift = lifts[r.cls];
+        const ys = r.y || profiles.get(r.id), S = stationsOf(r.pts), L = S.at(-1);
+        const from=joinFrame(r,true),to=joinFrame(r,false);
+        // L2a-3b: a row exactly at each interchange mouth (the polygon edge).
+        const mF = !r.deck && hubs.has(r.from) ? feat.platforms.get(r.from) : 0;
+        const mT = !r.deck && hubs.has(r.to) ? L - feat.platforms.get(r.to) : 0;
+        const n0 = r.deck ? S.length-1 : Math.ceil(L / 11.9);
+        const st = [];
+        for (let i = 0; i <= n0; i++) st.push(r.deck ? S[i] : i * L / n0);
+        if (mF > 0 && mF < L) st.push(mF);
+        if (mT > 0 && mT < L) st.push(mT);
+        st.sort((a, b) => a - b);
+        const count = st.length - 1, rows = [];
+        for (let i = 0, j = 1; i <= count; i++) {
+            let s = st[i];
+            if (r.deck && elevatedHub(r.from)) s=Math.max(s,42);
+            if (r.deck && elevatedHub(r.to)) s=Math.min(s,L-42);
+            while (j < r.pts.length - 1 && S[j] < s) j++;
+            const t = (s - S[j - 1]) / (S[j] - S[j - 1] || 1);
+            const [x, z] = r.pts[j - 1], [u, v] = r.pts[j];
+            rows.push([x + (u - x) * t, z + (v - z) * t, ys[j - 1] + (ys[j] - ys[j - 1]) * t + (r.deck || !i&&from || i===count&&to ? 0 : lift), s]);
+        }
+        return { rows, count, from, to, mF, mT, L };
+    }
     function populateRoad(cls, mesh) {
         mesh.material.map = getSurfaceMap();
         mesh.material.needsUpdate = true;
@@ -418,29 +462,11 @@ export function installRoads(T, scene, roads, profiles, junctions, fills, cross,
         for (const b of bands) offsets.push(offsets.at(-1) + b.w);
         for (const r of roads) {
             if (r.cls !== cls || r.needsDeck && !r.deck) continue;
-            const ys = r.y || profiles.get(r.id), S = stationsOf(r.pts), L = S.at(-1);
-            const from=joinFrame(r,true),to=joinFrame(r,false);
-            const count = r.deck ? S.length-1 : Math.ceil(L / 11.9), rows = [];
-            for (let i = 0, j = 1; i <= count; i++) {
-                let s = r.deck ? S[i] : i * L / count;
-                if (r.deck && elevatedHub(r.from)) s=Math.max(s,42);
-                if (r.deck && elevatedHub(r.to)) s=Math.min(s,L-42);
-                while (j < r.pts.length - 1 && S[j] < s) j++;
-                const t = (s - S[j - 1]) / (S[j] - S[j - 1] || 1);
-                const [x, z] = r.pts[j - 1], [u, v] = r.pts[j];
-                rows.push([x + (u - x) * t, z + (v - z) * t, ys[j - 1] + (ys[j] - ys[j - 1]) * t + (r.deck || !i&&from || i===count&&to ? 0 : lift), s]);
-            }
+            const { rows, count, from, to, mF, mT, L } = roadRows(r);
             const pF = feat.platforms.get(r.from) || 0, pT = feat.platforms.get(r.to) || 0;
             const emitSeg = (r0, r1, plain) => {
                 const uvSet = plain ? uvsPlain : uvsMark;
-                const getFrame = idx => {
-                    const [x, z, y, s] = rows[idx], [a, b, ya] = rows[idx ? idx - 1 : idx], [u, v, yb] = rows[idx < count ? idx + 1 : idx];
-                    const l = Math.hypot(u - a, v - b) || 1, tx = (u - a) / l, tz = (v - b) / l;
-                    const slope = (yb - ya) / (rows[idx < count ? idx + 1 : idx][3] - rows[idx ? idx - 1 : idx][3] || 1);
-                    const nl = Math.hypot(slope, 1);
-                    const edge=idx===0?from:idx===count?to:null;
-                    return [x, y, z, edge?edge[0]:-tz, edge?edge[1]:tx, s, -tx * slope / nl, 1 / nl, -tz * slope / nl];
-                };
+                const getFrame = idx => frameAt(rows, idx, count, idx===0?from:idx===count?to:null);
                 const f0 = getFrame(r0), f1 = getFrame(r1);
                 const v0 = f0[5] / 12, v1 = f1[5] / 12;
                 for (let b = 0; b < bands.length; b++) {
@@ -461,8 +487,40 @@ export function installRoads(T, scene, roads, profiles, junctions, fills, cross,
             };
             for (let i = 1; i <= count; i++) {
                 const mid = (rows[i - 1][3] + rows[i][3]) / 2;
+                // Inside an interchange mouth the node polygon replaces the leg.
+                if (mF > 0 && mid < mF || mT > 0 && mid > mT) continue;
                 if (rows[i][3]>rows[i-1][3]) emitSeg(i - 1, i, mid < pF || L - mid < pT);
             }
+        }
+        // One convex plain-asphalt polygon per at-grade interchange: the hull of the leg
+        // mouths (each perpendicular to its leg), fanned from the node.
+        if (cls === 'freeway') for (const id of hubs) {
+            const corners = [];
+            for (const r of roads) {
+                if (r.deck || r.needsDeck || r.from !== id && r.to !== id) continue;
+                const { rows, count, mF, mT } = roadRows(r), w = cross[r.cls].reduce((a, b) => a + b.w, 0) / 2;
+                for (const [m, node] of [[mF, r.from], [mT, r.to]]) {
+                    if (!(m > 0) || node !== id) continue;
+                    const f = frameAt(rows, rows.findIndex(row => row[3] === m), count);
+                    corners.push([f[0] - f[3] * w, f[1], f[2] - f[4] * w], [f[0] + f[3] * w, f[1], f[2] + f[4] * w]);
+                }
+            }
+            if (corners.length < 6) continue;
+            const hull = convexHull(corners), [u0, u1] = colU(4), j = junctions.find(n => n.id === id);
+            const cy = hull.reduce((a, p) => a + p[1], 0) / hull.length, base = out.pos.length / 3;
+            out.pos.push(j.x, cy, j.z);
+            out.nrm.push(0, 1, 0);
+            out.col.push(color.r, color.g, color.b);
+            out.uv.push((u0 + u1) / 2, 0);
+            hull.forEach(([x, y, z]) => {
+                out.pos.push(x, y, z);
+                out.nrm.push(0, 1, 0);
+                out.col.push(color.r, color.g, color.b);
+                // Plain column; v by distance so the texture keeps its world scale.
+                out.uv.push((u0 + u1) / 2 + (u1 - u0) * .4 * Math.sin((x - j.x) / 40), (z - j.z) / 12);
+            });
+            for (let i = 0; i < hull.length; i++) out.idx.push(base, base + 1 + (i + 1) % hull.length, base + 1 + i);
+            polygons.set(id, hull);
         }
         if (cls === 'freeway') {
             let medianLen = 0;
@@ -565,14 +623,21 @@ export function installRoads(T, scene, roads, profiles, junctions, fills, cross,
             for (const z of d.zebras) { emitStrip(z, -z.half, z.half, 0.062, 0.52, 0.98, 0.54, 0.96); zebras++; }
             for (const s of d.stopLines) { emitStrip(s, -s.half, 0, 0.064, 0.02, 0.48, 0.17, 0.33); stopLines++; }
         }
-        // Reuse the apron quadrant of the junction atlas for the central patch.
-        for(const d of decks)if(d.kind==='platform'){
-            const [[x,z]]=d.pts,y=d.y[0]+.025,r=d.half*.64,i=pos.length/3;
-            pos.push(x-r,y,z-r,x-r,y,z+r,x+r,y,z-r,x+r,y,z+r);
-            for(let k=0;k<4;k++){nrm.push(0,1,0);col.push(1,1,1);}
-            uv.push(.01,.99,.01,.51,.49,.99,.49,.51);
-            idx.push(i,i+1,i+2,i+2,i+1,i+3);
-        }
+        // L2a-3b: platforms get a crisp white edge line inside the rim (no centre patch),
+        // sampled from a hole-free texel of the stop-line bar, skipped across the legs.
+        decks.filter(d=>d.kind==='platform').forEach((d,n)=>{
+            const [[cx,cz]]=d.pts,y=d.y[0]+.025,start=idx.length,tau=Math.PI*2;
+            for(let k=0;k<96;k++){
+                const a=tau*k/96,b=tau*(k+1)/96,m=(a+b)/2;
+                const mx=cx+d.half*Math.cos(m),mz=cz+d.half*Math.sin(m);
+                if(decks.some(o=>o!==d&&o.kind!=='platform'&&roadDistance(mx,mz,o)<o.half+2))continue;
+                const i=pos.length/3;
+                for(const [t,w] of [[a,1.05],[a,.72],[b,1.05],[b,.72]])pos.push(cx+(d.half-w)*Math.cos(t),y,cz+(d.half-w)*Math.sin(t));
+                for(let q=0;q<4;q++){nrm.push(0,1,0);col.push(1,1,1);uv.push(.2305,.3066);}
+                idx.push(i,i+2,i+1,i+1,i+2,i+3);
+            }
+            aprons[n].range=[start,idx.length-start];
+        });
         mesh.userData = { junctions: feat.decals.length, zebras, stopLines };
         finalizeGeometry(T, mesh.geometry, out);
     }
@@ -616,7 +681,7 @@ export function installRoads(T, scene, roads, profiles, junctions, fills, cross,
                 if(!decalBounds){g.computeBoundingSphere();decalBounds=g.boundingSphere;}
                 g.boundingSphere=apron<0?decalBounds:aprons[apron].sphere;
                 if(apron<0)g.setDrawRange(0,g.index.count);
-                else g.setDrawRange(g.index.count-6*(aprons.length-apron),6);
+                else g.setDrawRange(...aprons[apron].range);
             }
         }
     }
@@ -633,7 +698,7 @@ export function installRoads(T, scene, roads, profiles, junctions, fills, cross,
         }
         return false;
     }
-    return { update, roadAt };
+    return { update, roadAt, polygons };
 }
 
 // 32 m cells. Return the closest centre line among the vertically eligible
@@ -769,8 +834,7 @@ function buildStructures(T,geometry,plans,H,joinFrame) {
                 }
                 quad(sidePoint(a,0),sidePoint(b,0),sidePoint(a,0,-.9),sidePoint(b,0,-.9));
                 if (!plans.some(s=>s.d!==d&&roadDistance(m.x,m.z,s.d)<s.d.half+2)) {
-                    quad(sidePoint(a,-1.05,.02),sidePoint(b,-1.05,.02),
-                        sidePoint(a,-.72,.02),sidePoint(b,-.72,.02),.93);
+                    // The rim edge line is drawn crisp by the decal mesh (L2a-3b).
                     beam(a,b,-.5,0,0,1,.56);
                     if(top-H(m.x,m.z)<=2)quad(sidePoint(a,0,-.9),sidePoint(b,0,-.9),
                         [a.x,H(a.x,a.z)-.3,a.z],[b.x,H(b.x,b.z)-.3,b.z]);
