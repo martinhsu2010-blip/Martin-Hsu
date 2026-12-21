@@ -883,17 +883,17 @@ T-023 2026-12-13 (D-283): Codex stop report (Draft PR #369, 0 files) resolved: t
 T-023 2026-12-14 (D-284): implemented by Codex (PR #369), Claude-review APPROVE, released off-by-default (CACHE vh-2026-12-14-01, `js/city/index.js` in PRECACHE). Status: RELEASED behind `?city=1`; open: Martin's phone check. Next: T-023B (default-on, combined with T-022B), spec first.
 
 ### T-024 City v3: building defects and detail, variants, landmarks, night, crosswalks, behind `?city=1` (HIGH risk, LARGE) (Registered 2026-12-14, D-285)
-Owner: Claude-review. Design: Claude. Implementer: Codex. Spec review: Antigravity (v1.0 REVISE, v1.1 APPROVE WITH CONDITIONS folded into v1.2). Spec: `specs/T-024-spec-v1.2.md` (sha256 39c3736a...0fe5; v1.0/v1.1 history), prompt `specs/T-024-codex-prompt.md`. Branch: `codex/T-024-city-v3`, one PR, stages S0-S4 (S0 budget spike, stop rule). Allowed: `js/city/*.js`, new `tools/test/t024_city_check.py`, `.github/workflows/t023-city.yml` only as spec s9. Not allowed: `index.html`, `sw.js`, docs, other tests/workflows, binary files. Status: AUTHORIZED, not started.
+Owner: Claude-review. Design: Claude. Implementer: Codex. Spec review: Antigravity (v1.0 REVISE, v1.1 APPROVE WITH CONDITIONS folded into v1.2). Spec: `specs/T-024-spec-v1.2.md` (sha256 39c3736a...0fe5; v1.0/v1.1 history), prompt `specs/T-024-claude-impl-prompt.md`. Branch: `codex/T-024-city-v3`, one PR, stages S0-S4 (S0 budget spike, stop rule). Allowed: `js/city/*.js`, new `tools/test/t024_city_check.py`, `.github/workflows/t023-city.yml` only as spec s9. Not allowed: `index.html`, `sw.js`, docs, other tests/workflows, binary files. Status: AUTHORIZED, not started.
 Next after T-024: T-024B (default-on for city and Site A houses, `?city=0`/`?house=0`), then camera/road-surface immersion and elevated highway redesign (specs not written).
 
 ### T-025 Blender modular building kit (HIGH, LARGE) (Registered 2026-12-14, D-286/D-287)
-Owner: Claude-review. Design: Claude. Implementer: Codex. Spec: `specs/T-025-spec-v1.0-draft.md` (G0 pending). Only S0 probe authorized (`specs/T-025-codex-prompt.md`, branch `codex/T-025-s0-blender-probe`); S1-S4 wait for approval.
+Owner: Claude-review. Design: Claude. Implementer: Codex. Spec: `specs/T-025-spec-v1.0-draft.md` (G0 pending). Only S0 probe authorized (`specs/T-025-claude-impl-prompt.md`, branch `codex/T-025-s0-blender-probe`); S1-S4 wait for approval.
 
 ### T-026 World atlas, read-only tooling (LOW) (Registered 2026-12-14, D-287)
-Owner: Claude-review. Implementer: Codex. Prompt `specs/T-026-codex-prompt.md`, branch `codex/T-026-world-atlas`, outputs only under `tools/world_atlas/`. Feeds T-027 world layout spec.
+Owner: Claude-review. Implementer: Codex. Prompt `specs/T-026-claude-impl-prompt.md`, branch `codex/T-026-world-atlas`, outputs only under `tools/world_atlas/`. Feeds T-027 world layout spec.
 
 T-025 spec v1.1 written (`specs/T-025-spec-v1.1.md`, folds Antigravity G0 REVISE); awaits G0 re-check and Martin's approval. S0 done (PR #377).
-T-025 spec v1.2 (`specs/T-025-spec-v1.2.md`, Antigravity G0 APPROVE WITH CONDITIONS folded; no further G0 round); awaits Martin's approval. Codex prompt: `specs/T-025-codex-prompt-s0b-s4.md`.
+T-025 spec v1.2 (`specs/T-025-spec-v1.2.md`, Antigravity G0 APPROVE WITH CONDITIONS folded; no further G0 round); awaits Martin's approval. Codex prompt: `specs/T-025-claude-impl-prompt-s0b-s4.md`.
 T-025 status: AUTHORIZED (D-289), Codex S0b-S4 not started.
 
 Art direction v0.1 accepted (D-290). Queue: road/ground + camera spec (Claude, after weekly limit resets), visual benchmark pack (Codex, no spec needed beyond its prompt), then light/grade, wet/night, vehicles, props.
@@ -907,15 +907,15 @@ T-031 spec v1.1 written (`specs/T-031-spec-v1.1.md`, Antigravity G0 REVISE folde
 T-031 spec v1.2 (`specs/T-031-spec-v1.2.md`, G0 APPROVE WITH CONDITIONS folded, no further G0 round); awaits Martin's approval. Then Claude H0 hook PR, then Codex.
 T-031 status: AUTHORIZED (D-296); H0 hook PR by Claude first, then Codex S1-S5.
 
-T-032 World 2 (`?world=2`, D-297): contract draft `specs/T-032-world2-spec-v0.1.md`. Step S0 feasibility spike (Codex, report-only, `specs/T-032-S0-codex-prompt.md`, branch `codex/T-032-S0`, PR only `tools/world2_s0/`); then spec v1.0 -> Antigravity G0 -> Martin approval -> Claude H-W2 hooks -> lanes L1-L5. Layout `specs/WORLD-LAYOUT-v0.2.md` + preview `tools/world_preview/` (merged #398-#400).
+T-032 World 2 (`?world=2`, D-297): contract draft `specs/T-032-world2-spec-v0.1.md`. Step S0 feasibility spike (Codex, report-only, `specs/T-032-S0-claude-impl-prompt.md`, branch `codex/T-032-S0`, PR only `tools/world2_s0/`); then spec v1.0 -> Antigravity G0 -> Martin approval -> Claude H-W2 hooks -> lanes L1-L5. Layout `specs/WORLD-LAYOUT-v0.2.md` + preview `tools/world_preview/` (merged #398-#400).
 T-031 Claude-review ACCEPT (PR #401, head 020c8be): CI 11/11, local WE-03 C3/C4 PASS, index.html untouched, read-only use of static physics shapes for lamp placement; day 14:00 looks grey-blue (warmth proxy fell) -> Martin phone check before release (CACHE bump + PRECACHE js/light).
 T-031 RELEASED (D-298, CACHE vh-2026-12-15-01). Deferred to World 2: facade window shimmer; tablet physics CPU re-measure.
 T-032 S0 DONE (PR #404, D-299). Spec v1.0 written (`specs/T-032-world2-spec-v1.0.md`), awaits Antigravity G0 then Martin's approval; then Claude H-W2 hooks, Codex L1 S1.
 T-032 spec v1.1 written (D-300), awaits Antigravity re-check then Martin's approval; first code step L1 S1 (no index.html edits).
-T-032 spec v1.2 written (G0 APPROVE WITH CONDITIONS C1-C4 folded, no further G0 round); awaits Martin's approval; L1 S1 prompt ready (`specs/T-032-L1S1-codex-prompt.md`).
+T-032 spec v1.2 written (G0 APPROVE WITH CONDITIONS C1-C4 folded, no further G0 round); awaits Martin's approval; L1 S1 prompt ready (`specs/T-032-L1S1-claude-impl-prompt.md`).
 T-032 spec v1.2 APPROVED (D-301). Authorized: L1 S1 (Codex). Next after S1 passes: H-W2 spec.
 T-032 L1 S1 DONE (PR #409, D-302). Next: H-W2 spec (Claude, in progress) -> Antigravity G0 -> Martin approval of spec and lock-maintenance mechanism -> Codex H-W2.
-T-032 H-W2 spec v1.0 APPROVED (D-303). Authorized: Codex H-W2 (`specs/T-032-HW2-codex-prompt.md`). Next after merge+release: L1 S2.
+T-032 H-W2 spec v1.0 APPROVED (D-303). Authorized: Codex H-W2 (`specs/T-032-HW2-claude-impl-prompt.md`). Next after merge+release: L1 S2.
 T-032 H-W2 DONE (PR #414, D-304), released. Next: Martin's phone review of ?world=2; then L1 S2 spec.
 T-033 v1.0 master plan APPROVED (D-306). T-032 L1 S2 spec v0.1 written; G0 next.
 T-032 L1 S2 spec v1.0 APPROVED (D-307). Authorized: S2a-0 prototype report (Codex). Next: G0 + Martin shape choice, then S2a-1.
@@ -930,10 +930,10 @@ T-032 L1 S2a-0d reviewed (feasibility ok, gates fail at entry and elsewhere); S2
 T-032 L1 S2a-0e reviewed (fails along route); S2a-0f (band construction from the road, s9.1) authorized (D-312, Codex).
 T-032 L1 S2a-0f reviewed (band works per route; station set inconsistent); S2a-0g (certificate first) proposed, awaiting Martin (D-313).
 T-032 L1 S2a-0g reviewed (stations consistent, road gates pass; reach and smoothness fail); S2a-0h proposed (reach limit, w 4-8 m, cut/fill up to 5 m), awaiting Martin (D-314).
-T-032 L1 S2a-1: Claude prototype passes all gates (spec s9.2, summit at (-1365,985)); Codex port prompt `specs/T-032-L1S2a1-codex-prompt.md` ready, awaiting Martin (D-315).
+T-032 L1 S2a-1: Claude prototype passes all gates (spec s9.2, summit at (-1365,985)); Codex port prompt `specs/T-032-L1S2a1-claude-impl-prompt.md` ready, awaiting Martin (D-315).
 T-032 L1 S2a-1 merged (#438) and released (vh-2026-12-16-02, D-316). Next: Martin phone test of Mount Cresta, then S2b clipmap.
 T-032 L1 S2a-1 DONE: Martin's phone test of Mount Cresta passed (FPS normal, no fall-through; D-317). Next: S2b clipmap visual terrain (Codex prompt by Claude).
-T-032 L1 S2b clipmap visual terrain: Codex prompt `specs/T-032-L1S2b-codex-prompt.md` written; start awaits Martin.
+T-032 L1 S2b clipmap visual terrain: Codex prompt `specs/T-032-L1S2b-claude-impl-prompt.md` written; start awaits Martin.
 T-032 L1 S2b merged (#442) and released (vh-2026-12-16-03, D-319). Next: Martin phone look (FPS, mountain size, sea cliffs), then S2c water or S2a-2 cliff revision.
 World 2 blank screen after S2b update fixed (old cached index.html + new module, D-320); released vh-2026-12-17-01. Next: Martin phone look of S2b.
 T-032 L1 S2b DONE: phone test passed (D-321). Next: Martin decides the sea-cliff look (S2a-2 or keep), then S2c water.
@@ -952,13 +952,14 @@ T-032 L1 S2e-2: layout v0.3 merged (D-333); prompt updated; start awaits Martin'
 T-032 L1 S2e-2 relief + smaller island: implementer Codex (D-336), prompt written; awaiting Codex PR.
 T-032 L1 S2e-2 DONE: merged (#465, D-337), released vh-2026-12-18-04. Next: Martin phone test, S2e-3 water (Gemini), S2d, L2.
 T-032 L1 S2e-3 DONE: merged (#468, D-339), released vh-2026-12-19-01. Next: Martin phone test (`?world=2&fps=1`), S2d, L2, fill remaining land.
-T-032 L2a-1 road network data, beds, surface: implementer Codex (D-340), prompt `specs/T-032-L2a1-codex-prompt.md` (#472), branch `codex/T-032-L2a1-roads`; slices L2a-2 decks/junctions, L2a-3 minimap/graphs after it. DONE: merged (#474, D-341), released vh-2026-12-19-02. Next: Martin phone test (`?world=2&fps=1`), L2a-2 decks/junctions (44 needsDeck segments), L2a-3 minimap/graphs.
+T-032 L2a-1 road network data, beds, surface: implementer Codex (D-340), prompt `specs/T-032-L2a1-claude-impl-prompt.md` (#472), branch `codex/T-032-L2a1-roads`; slices L2a-2 decks/junctions, L2a-3 minimap/graphs after it. DONE: merged (#474, D-341), released vh-2026-12-19-02. Next: Martin phone test (`?world=2&fps=1`), L2a-2 decks/junctions (44 needsDeck segments), L2a-3 minimap/graphs.
 T-032 L2a-2 part A wider, realistic road surface: Implementer: Gemini (Stage 3, D-342), prompt `specs/T-032-L2a2a-gemini-prompt.md`, branch `gemini/T-032-L2a2a-wide-roads`. Part B (decks, bridges, overpasses, deckHeightAt) prompt follows after A merges; interchange ramps then L2a-3 (minimap, graphs).
 Parked (Martin 2026-12-19): sea waves and beach/sand shader (F-SEA, F-SAND) and other video ideas are recorded in `specs/WORLD-FUTURE-video-ideas.md` for later; current work stays L2a-2 part A (Gemini).
 T-032 L2a-2 part A DONE: merged (#479 `71dce1f`, D-344), released vh-2026-12-20-01. Next: Martin phone test (`?world=2&fps=1`), then part B (decks/bridges for 48 needsDeck segments, 6.83 km) prompt after measuring on merged A; fix list for B: grey disc at cross junctions, Airport Town acute-angle zebra overlap.
 T-032 L2a-2 part B prompt written: `specs/T-032-L2a2b-gemini-prompt.md` (15 water decks 2,473 m, I15 platform, 11 lane overpasses; 22 access gaps 3,093 m deferred to part C; deckHeightAt, index.html untouched). Awaiting Martin to hand to Gemini.
 T-032 L2a-2 part B DONE: merged (#482, D-346), released vh-2026-12-20-02. Next: Martin phone test (`?world=2&fps=1`, look only, vehicles cannot use decks yet), then part C (23 access gaps 3,303 m: interchange ramps, town access, re-route West Rise-Cargo Park and Cargo Park-I18), L2a-3 (minimap, lane/sidewalk graphs, vehicles on `deckHeightAt`, drive test); I15 platform needs lane markings in part C.
-T-032 L2a-3a prompt written (Codex): `specs/T-032-L2a3a-codex-prompt.md`, vehicles and player stand on decks via `deckHeightAt`; then part C (23 access gaps), L2a-3b minimap/graphs/drive test.
+T-032 L2a-3a prompt written (Codex): `specs/T-032-L2a3a-claude-impl-prompt.md`, vehicles and player stand on decks via `deckHeightAt`; then part C (23 access gaps), L2a-3b minimap/graphs/drive test.
 T-032 L2a-3a DONE: merged (#485, D-348), released vh-2026-12-20-03: player and vehicles stand on decks. Next: Martin phone test (drive C20 bridge, overpasses, I15), then part C (23 access gaps 3,303 m; I16 node deck floats ~2 m above ground, coast deck overlaps I16-I15#8; vertical curves at ramp ends; relocate Southgate/Cargo Park/Eastside Works), L2a-3b (side rails collision, minimap, graphs, drive test).
-T-032 L2a-C prompt written (Codex): `specs/T-032-L2a-C-codex-prompt.md`: freeways first + towns >= 110 m from freeways, interchange approach angles, I16 platform + coast via-node, ramp-end vertical curves; awaiting Martin to hand to Codex.
+T-032 L2a-C prompt written (Codex): `specs/T-032-L2a-C-claude-impl-prompt.md`: freeways first + towns >= 110 m from freeways, interchange approach angles, I16 platform + coast via-node, ramp-end vertical curves; awaiting Martin to hand to Codex.
 T-032 L2a-C DONE: merged (#488, D-350), released vh-2026-12-21-01: 23 access gaps closed, 36 nodes in one connected network, I16 platform, coast via-node, ramp-end curves, 15 towns moved (max 296 m). Next: Martin phone drive test, L2a-3b (side rails collision, minimap, lane/sidewalk graphs, full-route drive test), platform polish (I14 shape, centre decal), then L3 content (districts follow moved nodes).
+T-032 L2a-3b prompt written (Claude-impl): `specs/T-032-L2a3b-claude-impl-prompt.md`: rail collision on decks, minimap roads, platform polish, lane/sidewalk graphs, full drive test; closes L2a. Awaiting Martin to hand to Codex. Implementer: Claude.
