@@ -182,3 +182,5 @@ S2b released (vh-2026-12-16-03, D-319): `js/world2/clipmap.js` 4 rings from the 
 T-032 S2c merged (#447) and released vh-2026-12-17-02: js/world2/water.js (sea, draped river ribbon, waterfall, mist), tests tools/world2/water_check.*, CI job `water`. Next: S2d boundary (Gemini), L2/L5 (Codex).
 
 T-032 S2e-1 merged (#451): `js/world2/grid.js` exports GRID (x0 -1664, z0 -2820, 4 m, 1122x1561); LAND polygon enlarged (20.18 km2); Palma valley fades out at x 420-470; minimap mask 8 m/px. Tests `tools/world2/expand_check.*` in CI job `water`.
+
+T-032 L1 S1 C4 gate (#492, D-352): `tools/world2/check.js` `leak()` takes 60 samples (two gc() each) and returns `growth`/`largest`; `report.py` fails C4 when growth > 64 KiB, delta > 2 MiB or counts differ. Probe for injected leaks: `tools/world2/c4_evidence/leak_probe.py RUNS BYTES PROFILES...` + `evaluate.py DIR`.
