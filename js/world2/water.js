@@ -1,8 +1,8 @@
 import { RIVER, RIVER2, ease } from './base.js';
 import * as clipmapModule from './clipmap.js';
 
-// A namespace import: meshHeightOf is new in T-032 MD and a test harness may serve an older clipmap.js.
-const meshHeightOf = clipmapModule.meshHeightOf || (terrain => (x, z) => clipmapModule.meshHeightAt(terrain.grid, x, z));
+// A namespace import: meshGrid is new in T-032 MD and a test harness may serve an older clipmap.js.
+const { meshHeightAt } = clipmapModule, meshGrid = clipmapModule.meshGrid || (terrain => terrain.grid);
 
 const unit = t => Math.min(1, Math.max(0, t));
 const snap64 = v => Math.round(v / 64) * 64;
@@ -67,9 +67,9 @@ function findRiverEndX(heightAt) {
     return x;
 }
 
+// T-032 MD: grid is the terrain's Int16 level handle (meshGrid), not a Float32 copy of the grid.
 export function createWaterData(terrain) {
-    // T-032 MD: ring-0 heights from the terrain's Int16 levels (no Float32 grid copy is kept).
-    const { heightAt } = terrain, meshAt = meshHeightOf(terrain);
+    const grid = meshGrid(terrain), { heightAt } = terrain;
     const riverEndX = findRiverEndX(heightAt);
     let river2EndX = river2StartX;
     while (river2EndX < RIVER2[RIVER2.length - 1][0] && heightAt(river2EndX, river2Center(river2EndX)) >= 0.05)
@@ -101,7 +101,7 @@ export function createWaterData(terrain) {
                 f[0] = dx * inv;
                 f[1] = dz * inv;
                 if (x >= -890 && x <= -870) {
-                    r.level = meshAt(x, z) + 0.25;
+                    r.level = meshHeightAt(grid, x, z) + 0.25;
                     r.depth = 0.5;
                     r.kind = 'fall';
                 } else {
@@ -229,7 +229,7 @@ function makeStripGeometry(T, state) {
     return geo;
 }
 
-function buildRiverAndFallGeometries(T, meshAt, heightAt, riverEndX, river2EndX) {
+function buildRiverAndFallGeometries(T, grid, heightAt, riverEndX, river2EndX) {
     const riverState = { pos: [], norm: [], uv: [], alpha: [], rapid: [], idx: [], rows: 0, arc: 0 };
     const upperXs = [];
     for (let x = -1080; x < -890; x += 8) upperXs.push(x);
@@ -239,7 +239,7 @@ function buildRiverAndFallGeometries(T, meshAt, heightAt, riverEndX, river2EndX)
     const fallState = { pos: [], norm: [], uv: [], alpha: [], rapid: [], idx: [], rows: 0, arc: riverState.arc };
     const fallXs = [];
     for (let x = -890; x <= -870; x += 2) fallXs.push(x);
-    appendStripSection(fallXs, meshAt, null, fallState);
+    appendStripSection(fallXs, (x, z) => meshHeightAt(grid, x, z), null, fallState);
 
     // Keep flow UV arc-length continuous across both waterfall seams (-890 and -870).
     riverState.arc = fallState.arc;
@@ -558,7 +558,7 @@ void main() {
 }
 `;
 
-function buildMistMesh(T, meshAt, sharedUniforms, detailLayer) {
+function buildMistMesh(T, grid, sharedUniforms, detailLayer) {
     const count = 40;
     const quad = new T.PlaneGeometry(1, 1);
     const meta = new Float32Array(count * 4);
@@ -587,7 +587,7 @@ function buildMistMesh(T, meshAt, sharedUniforms, detailLayer) {
     for (let i = 0; i < count; i++) {
         const x = -875 + rnd() * 7.5;
         const z = zBase + (rnd() * 2 - 1) * (hw * 0.92);
-        const y = meshAt(x, z) + 0.9 + rnd() * 1.8;
+        const y = meshHeightAt(grid, x, z) + 0.9 + rnd() * 1.8;
         m4.makeTranslation(x, y, z);
         mist.setMatrixAt(i, m4);
         meta[i * 4] = i / count;
@@ -603,7 +603,7 @@ function buildMistMesh(T, meshAt, sharedUniforms, detailLayer) {
 }
 
 export function installWater(T, scene, terrain, hooks = {}) {
-    const { heightAt } = terrain, meshAt = meshHeightOf(terrain);
+    const grid = meshGrid(terrain), { heightAt } = terrain;
     const data = createWaterData(terrain);
     const detailLayer = typeof hooks.detailLayer === 'number' ? hooks.detailLayer : 1;
     const sunLight = hooks.sunLight || scene.children?.find(c => c.isDirectionalLight) || null;
@@ -653,7 +653,7 @@ export function installWater(T, scene, terrain, hooks = {}) {
         depthWrite: false,
         fog: true,
     });
-    const { riverGeo, fallGeo, firstCount, firstPos } = buildRiverAndFallGeometries(T, meshAt, heightAt, data.riverEndX, data.river2EndX);
+    const { riverGeo, fallGeo, firstCount, firstPos } = buildRiverAndFallGeometries(T, grid, heightAt, data.riverEndX, data.river2EndX);
     // A single sphere spanning both valleys defeats culling even when looking away
     // from the first river. Keep its original range and sphere beyond 1.3 km from river 2.
     const bothBounds = riverGeo.boundingSphere;
@@ -679,7 +679,7 @@ export function installWater(T, scene, terrain, hooks = {}) {
     fall.receiveShadow = false;
     fall.renderOrder = 1;
 
-    const mist = buildMistMesh(T, meshAt, makeUniforms(), detailLayer);
+    const mist = buildMistMesh(T, grid, makeUniforms(), detailLayer);
 
     scene.add(sea, river, fall, mist);
 

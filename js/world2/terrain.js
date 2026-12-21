@@ -225,7 +225,10 @@ export function bakeTerrain({roads=[],junctions=[],exact=false}={}) {
   const {q,quantum,offset,range}=quantize(f);
   const r=1/step, ox=-gx*r, oz=-gz*r;
   // heightAt: one accessor for every reader. The weights sum to one, so the quantum and the
-  // offset apply once to the interpolated level.
+  // offset apply once to the interpolated level (small enough to inline into hot callers).
+  // Node heights for Float32-grid code are fround(offset + quantum * level) (nodeAt, terrain.grid,
+  // clipmap): the same numbers, so main's clipmap and water read bit-identical heights from either.
+  const fr=Math.fround;
   function heightAt(x,z) {
     const a=Math.min(w-1,Math.max(0,x*r+ox)), b=Math.min(h-1,Math.max(0,z*r+oz));
     const i=Math.min(w-2,a|0), j=Math.min(h-2,b|0), k=j*w+i;
@@ -233,7 +236,7 @@ export function bakeTerrain({roads=[],junctions=[],exact=false}={}) {
     return offset+quantum*((1-v)*((1-u)*q[k]+u*q[k+1])+v*((1-u)*q[k+w]+u*q[k+w+1]));
   }
   const support=supportOn(heightAt);
-  const nodeAt=k=>offset+q[k]*quantum;
+  const nodeAt=k=>fr(offset+quantum*q[k]);
   // grid: a Float32 decode for the minimap bake and tools. The terrain does not keep it: it is
   // cached only until the current task ends, so a loop over terrain.grid[k] decodes once.
   let decoded=null;
@@ -241,7 +244,7 @@ export function bakeTerrain({roads=[],junctions=[],exact=false}={}) {
     get grid() {
       if(!decoded) {
         decoded=new Float32Array(q.length);
-        for(let k=0;k<q.length;k++) decoded[k]=offset+q[k]*quantum;
+        for(let k=0;k<q.length;k++) decoded[k]=offset+quantum*q[k];
         setTimeout(()=>{decoded=null;},0);
       }
       return decoded;
