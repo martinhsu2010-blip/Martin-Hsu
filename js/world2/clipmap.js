@@ -60,15 +60,31 @@ function ring(T, level, map) {
     mesh.receiveShadow = true;
     mesh.castShadow = false;
     mesh.frustumCulled = false;
-    return {mesh, cell, edge, data, staging: new Float32Array(data.array.length)};
+    // T-032 MD: build() writes the next ring straight into data.array; the GPU copy only changes
+    // when publish() flags all four rings together, so no separate staging array is kept.
+    return {mesh, cell, edge, data};
 }
 
-let activeGrid = null;
+// T-032 MD: the installed terrain's Int16 levels (node height = offset + quantum * level). An
+// explicit grid argument (a Float32 node array, as tools pass) is read as heights directly.
+let activeGrid = null, activeQuantum = 1, activeOffset = 0;
 
 export function meshHeightAt(gridOrX, xOrZ, maybeZ) {
-    const g = typeof gridOrX === 'number' ? activeGrid : gridOrX;
-    const x = typeof gridOrX === 'number' ? gridOrX : xOrZ;
-    const z = typeof gridOrX === 'number' ? xOrZ : maybeZ;
+    if (typeof gridOrX === 'number') return meshH(activeGrid, activeQuantum, activeOffset, gridOrX, xOrZ);
+    if (gridOrX.levels) return meshH(gridOrX.levels, gridOrX.quantum, gridOrX.offset, xOrZ, maybeZ);
+    return meshH(gridOrX, 1, 0, xOrZ, maybeZ);
+}
+
+// A ring-0 height source for meshHeightAt(source, x, z): the terrain's Int16 levels (a light handle,
+// no Float32 copy), or its grid when it has none.
+export function meshGrid(terrain) {
+    return terrain.heights ? { levels: terrain.heights, quantum: terrain.quantum, offset: terrain.offset } : terrain.grid;
+}
+
+// Node heights are fround(o + s * level): the Float32 values terrain.grid decodes to (s = 1, o = 0
+// for a Float32 grid), interpolated exactly as before T-032 MD.
+function meshH(g, s, o, x, z) {
+    const fr = Math.fround;
     const gx = Math.floor(x / 8), gz = Math.floor(z / 8);
     const u = (x - gx * 8) * 0.125, v = (z - gz * 8) * 0.125;
     let i0 = gx * 2 + OX, i1 = i0 + 2, j0 = gz * 2 + OZ, j1 = j0 + 2;
@@ -76,22 +92,26 @@ export function meshHeightAt(gridOrX, xOrZ, maybeZ) {
     if (i1 < 0) i1 = 0; else if (i1 > NX - 1) i1 = NX - 1;
     if (j0 < 0) j0 = 0; else if (j0 > NZ - 1) j0 = NZ - 1;
     if (j1 < 0) j1 = 0; else if (j1 > NZ - 1) j1 = NZ - 1;
-    const h00 = g[j0 * NX + i0], h10 = g[j0 * NX + i1], h01 = g[j1 * NX + i0], h11 = g[j1 * NX + i1];
+    const h00 = fr(o + s * g[j0 * NX + i0]), h10 = fr(o + s * g[j0 * NX + i1]), h01 = fr(o + s * g[j1 * NX + i0]), h11 = fr(o + s * g[j1 * NX + i1]);
     return u + v <= 1 ? h00 + u * (h10 - h00) + v * (h01 - h00)
         : (1 - u) * h01 + (1 - v) * h10 + (u + v - 1) * h11;
 }
 
-export function clipmap(T, scene, {grid, heightAt, roadAt}) {
-    activeGrid = grid;
+export function clipmap(T, scene, terrain) {
+    const {heightAt, roadAt} = terrain;
+    // Node reads go through the terrain's Int16 levels; no Float32 copy of the grid is kept.
+    const grid = terrain.heights || terrain.grid, Q = terrain.heights ? terrain.quantum : 1, O = terrain.heights ? terrain.offset : 0;
+    activeGrid = grid; activeQuantum = Q; activeOffset = O;
+    const fr = Math.fround, node = k => fr(O + Q * grid[k]);
     const map = detail(T);
     const rings = [0,1,2,3].map(level => ring(T, level, map));
     const tints = [];
     const normal = new T.Vector3();
-    const ringHeightAt = (x,z) => meshHeightAt(grid,x,z);
+    const ringHeightAt = (x,z) => meshHeightAt(x,z);
     function normalAt(x,z) {
         const i = nodeX(x), j = nodeZ(z), k = j*NX+i;
-        return normal.set((grid[i ? k-1 : k] - grid[i<NX-1 ? k+1 : k]) / 8, 1,
-            (grid[j ? k-NX : k] - grid[j<NZ-1 ? k+NX : k]) / 8).normalize();
+        return normal.set((node(i ? k-1 : k) - node(i<NX-1 ? k+1 : k)) / 8, 1,
+            (node(j ? k-NX : k) - node(j<NZ-1 ? k+NX : k)) / 8).normalize();
     }
 
     function surfaceAt(x,z) {
@@ -103,11 +123,11 @@ export function clipmap(T, scene, {grid, heightAt, roadAt}) {
         return h > 105 ? 'forest' : h > 30 ? 'dryGrass' : 'grass';
     }
 
-    function build({cell, edge, staging: a}, cx, cz) {
+    function build({cell, edge, data: {array: a}}, cx, cz) {
         for (let j = 0, p = 0; j < SIDE; j++) {
             const z = cz + (j-32)*cell;
             for (let i = 0; i < SIDE; i++, p += 9) {
-                const x = cx + (i-32)*cell, h = grid[nodeZ(z)*NX+nodeX(x)];
+                const x = cx + (i-32)*cell, h = node(nodeZ(z)*NX+nodeX(x));
                 const n = normalAt(x,z);
                 a[p] = x; a[p+1] = h; a[p+2] = z;
                 a[p+3] = n.x; a[p+4] = n.y; a[p+5] = n.z;
@@ -159,9 +179,7 @@ export function clipmap(T, scene, {grid, heightAt, roadAt}) {
     // Publish together. A 64 m snap is wider than the innermost overlap.
     function publish() {
         for (let i = 0; i < 4; i++) {
-            const r = rings[i];
-            r.data.array.set(r.staging);
-            r.data.needsUpdate = true;
+            rings[i].data.needsUpdate = true;
         }
     }
     const snap = v => Math.round(v/64)*64;

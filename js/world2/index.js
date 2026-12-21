@@ -152,6 +152,8 @@ function landMask(grid, river2EndX, towns = [CAPESIDE.map]) {
         ctx.arc((d.pts[0][0] - left) / px, (d.pts[0][1] - top) / px, d.half / px, 0, Math.PI * 2);
         ctx.fill();
     }
+    // T-032 MD: grid is a Float32 decode of the Int16 terrain; draw shares this scope, so drop it.
+    grid = null;
     const draw = (g,x,z,scale) => g.drawImage(image,(left-x)*scale,(top-z)*scale,w*px*scale,h*px*scale);
     draw.townMs = townMs;
     return draw;
@@ -194,8 +196,11 @@ export function installWorld2({ THREE, CANNON, scene, physicsWorld, material, pr
     const [townX, townZ] = CAPESIDE.node, near = (x, z) => (x - townX) ** 2 + (z - townZ) ** 2 < CAPESIDE.stream.unload ** 2;
     let town = null, townLoad = null, lastRenderer = null;
     const loadTown = () => townLoad || (townLoad = import('./town.js').then(m => {
+        // T-032 MD (TB): ?townfx=<n> (town.js bit mask) replaces the profile default for phone A/B tests.
+        const townfx = typeof location !== 'undefined' ? new URLSearchParams(location.search).get('townfx') : null;
         town = m.installTown({ THREE, CANNON, scene, physicsWorld, def: CAPESIDE, roads: ROADS2, heightAt, waterAt: water.waterAt,
-            profile, material: rails.material, sunVector, laneMaterial: () => scene.getObjectByName('W2 road lane')?.material });
+            profile, material: rails.material, sunVector, laneMaterial: () => scene.getObjectByName('W2 road lane')?.material,
+            ...(m.townFx ? { fx: m.townFx(profile, townfx) } : {}) });
         if (lastRenderer) town.attach(lastRenderer, camera);
     }));
     const townAt = (x, z, u = x, v = z) => {
@@ -209,6 +214,9 @@ export function installWorld2({ THREE, CANNON, scene, physicsWorld, material, pr
         before.call(this, renderer, scene, view, target);
         roads.update(view.position.x, view.position.z);
         if (!camera || view !== camera) return;
+        // T-032 MD: road layers drop their CPU copies after upload; rebuild them on a context restore.
+        if (renderer !== lastRenderer && renderer.domElement && roads.restore)
+            renderer.domElement.addEventListener('webglcontextrestored', () => { roads.restore(); town?.dispose(); });
         lastRenderer = renderer;
         if (town) town.attach(renderer, camera);
         const driving = state.mode === 'CAR';

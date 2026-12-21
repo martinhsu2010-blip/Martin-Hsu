@@ -192,7 +192,77 @@ function carve(grid,heightAt,roads,junctions,profiles,fills) {
   for(let k=0;k<weights.length;k++) if(weights[k]>0&&weights[k]!==Infinity) grid[k]=values[k];
 }
 
-export function bakeTerrain({roads=[],junctions=[]}={}) {
+// T-032 MD: the baked grid is kept as Int16 levels offset + k * quantum (half the bytes of
+// Float32). The quantum is the finest that spans the baked range with 65530 levels (the measured
+// range -29.4..256 m gives 4.36 mm), so a node moves by at most quantum / 2 (2.2 mm): the
+// tightest road-bed gate (roads_check A2, profile within 0.05 m) keeps 1.4 mm of its 2.0 mm
+// Float32 margin, where 5 or 10 mm levels would not. The offset puts 0 m half-way between two
+// levels: no node rounds onto the shore line and every node keeps the sign it had in Float32
+// (sea <= 0 < land). quantize asserts both. Reads stay float (bilinear on the levels).
+export function quantize(f) {
+  let lo=Infinity,hi=-Infinity,zero=0;
+  for(let k=0;k<f.length;k++){const v=f[k];if(v<lo)lo=v;if(v>hi)hi=v;if(v===0)zero++;}
+  if(!Number.isFinite(lo+hi)) throw Error('Terrain grid is not finite');
+  if(zero) throw Error(zero+' terrain nodes at exactly 0 m: a level offset would move them off the shore line');
+  const quantum=Math.max(hi-lo,1)/65530,offset=(Math.round((lo+hi)/2/quantum)+.5)*quantum,inv=1/quantum;
+  // Every node lies in [lo, hi], so its level is within +-32766: no per-node range test. The
+  // level is floor(t + 0.5) (round half up), taken with |0 on the positive shifted value.
+  const shift=32768.5-offset*inv;
+  if((lo*inv+shift|0)-32768<-32768||(hi*inv+shift|0)-32768>32767) throw Error('Terrain range '+lo+'..'+hi+' does not fit Int16');
+  const q=new Int16Array(f.length);
+  for(let k=0;k<f.length;k++) q[k]=(f[k]*inv+shift|0)-32768;
+  return {q,quantum,offset,range:[lo,hi]};
+}
+
+// exact: tools only (road_route.mjs evaluates trial beds by writing the grid): the live Float32
+// bake and its float heightAt, as before T-032 MD. The game never passes it.
+export function bakeTerrain({roads=[],junctions=[],exact=false}={}) {
+  const {x0:gx,z0:gz,step,nx:w,nz:h}=GRID;
+  // The Float32 bake lives in bakeFloat's own scope, so no closure returned here retains it.
+  const baked=bakeFloat(roads,junctions);
+  if(exact) return {...baked,support:supportOn(baked.heightAt),GRID};
+  const {grid:f,profiles,fills}=baked;
+  const {q,quantum,offset,range}=quantize(f);
+  const r=1/step, ox=-gx*r, oz=-gz*r;
+  // heightAt: one accessor for every reader. The weights sum to one, so the quantum and the
+  // offset apply once to the interpolated level (small enough to inline into hot callers).
+  // Node heights for Float32-grid code are fround(offset + quantum * level) (nodeAt, terrain.grid,
+  // clipmap): the same numbers, so main's clipmap and water read bit-identical heights from either.
+  const fr=Math.fround;
+  function heightAt(x,z) {
+    const a=Math.min(w-1,Math.max(0,x*r+ox)), b=Math.min(h-1,Math.max(0,z*r+oz));
+    const i=Math.min(w-2,a|0), j=Math.min(h-2,b|0), k=j*w+i;
+    const u=a-i,v=b-j;
+    return offset+quantum*((1-v)*((1-u)*q[k]+u*q[k+1])+v*((1-u)*q[k+w]+u*q[k+w+1]));
+  }
+  const support=supportOn(heightAt);
+  const nodeAt=k=>fr(offset+quantum*q[k]);
+  // grid: a Float32 decode for the minimap bake and tools. The terrain does not keep it: it is
+  // cached only until the current task ends, so a loop over terrain.grid[k] decodes once.
+  let decoded=null;
+  return {heights:q,quantum,offset,range,nodeAt,heightAt,support,GRID,profiles,fills,
+    get grid() {
+      if(!decoded) {
+        decoded=new Float32Array(q.length);
+        for(let k=0;k<q.length;k++) decoded[k]=offset+quantum*q[k];
+        setTimeout(()=>{decoded=null;},0);
+      }
+      return decoded;
+    }};
+}
+
+function supportOn(heightAt) {
+  return function support(body,clearance) {
+    const p=body.position, floor=heightAt(p.x,p.z)+clearance;
+    if(p.y<floor) {
+      p.y=floor;
+      body.velocity.y=Math.max(0,body.velocity.y);
+      body.aabbNeedsUpdate=true;
+    }
+  };
+}
+
+function bakeFloat(roads,junctions) {
   const {x0:gx,z0:gz,step,nx:w,nz:h}=GRID, grid=new Float32Array(w*h);
   for(let j=0;j<h;j++) for(let i=0;i<w;i++)
     grid[j*w+i]=heightFn(gx+i*step,gz+j*step);
@@ -203,14 +273,6 @@ export function bakeTerrain({roads=[],junctions=[]}={}) {
     const u=a-i,v=b-j;
     return (1-v)*((1-u)*grid[k]+u*grid[k+1])+v*((1-u)*grid[k+w]+u*grid[k+w+1]);
   }
-  function support(body,clearance) {
-    const p=body.position, floor=heightAt(p.x,p.z)+clearance;
-    if(p.y<floor) {
-      p.y=floor;
-      body.velocity.y=Math.max(0,body.velocity.y);
-      body.aabbNeedsUpdate=true;
-    }
-  }
   const profiles=new Map(),fills=new Map();
   if(roads.length) carve(grid,heightAt,roads,junctions,profiles,fills);
   for(const road of roads) {
@@ -220,7 +282,7 @@ export function bakeTerrain({roads=[],junctions=[]}={}) {
     const ys=profiles.get(road.id);
     solveStub(x,z,(X-x)/l,(Z-z)/l,ys[0],(ys[1]-ys[0])/l);
   }
-  return {grid,heightAt,support,GRID,profiles,fills};
+  return {grid,heightAt,profiles,fills};
   // Feasibility pass for the first bilinear cell only. Adjacent nodes have
   // zero weight here. These four stubs have at most two free corners.
   function solveStub(x,z,dx,dz,y,grade) {

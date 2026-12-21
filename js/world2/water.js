@@ -1,5 +1,8 @@
 import { RIVER, RIVER2, ease } from './base.js';
-import { meshHeightAt } from './clipmap.js';
+import * as clipmapModule from './clipmap.js';
+
+// A namespace import: meshGrid is new in T-032 MD and a test harness may serve an older clipmap.js.
+const { meshHeightAt } = clipmapModule, meshGrid = clipmapModule.meshGrid || (terrain => terrain.grid);
 
 const unit = t => Math.min(1, Math.max(0, t));
 const snap64 = v => Math.round(v / 64) * 64;
@@ -64,7 +67,9 @@ function findRiverEndX(heightAt) {
     return x;
 }
 
-export function createWaterData({ grid, heightAt }) {
+// T-032 MD: grid is the terrain's Int16 level handle (meshGrid), not a Float32 copy of the grid.
+export function createWaterData(terrain) {
+    const grid = meshGrid(terrain), { heightAt } = terrain;
     const riverEndX = findRiverEndX(heightAt);
     let river2EndX = river2StartX;
     while (river2EndX < RIVER2[RIVER2.length - 1][0] && heightAt(river2EndX, river2Center(river2EndX)) >= 0.05)
@@ -598,7 +603,7 @@ function buildMistMesh(T, grid, sharedUniforms, detailLayer) {
 }
 
 export function installWater(T, scene, terrain, hooks = {}) {
-    const { grid, heightAt } = terrain;
+    const grid = meshGrid(terrain), { heightAt } = terrain;
     const data = createWaterData(terrain);
     const detailLayer = typeof hooks.detailLayer === 'number' ? hooks.detailLayer : 1;
     const sunLight = hooks.sunLight || scene.children?.find(c => c.isDirectionalLight) || null;

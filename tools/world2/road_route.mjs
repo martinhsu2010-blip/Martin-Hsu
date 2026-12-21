@@ -5,7 +5,7 @@ import {bakeTerrain,LAND} from '../../js/world2/terrain.js';
 const old=JSON.parse(readFileSync('tools/world_preview/world.js','utf8').match(/const LAND = (\[.*?\]);/)[1]);
 const stubs=[['East',391.1,-172.3,8],['F6',318.0,-840.4,6],
   ['F8',-319.5,1495.8,16],['SE',478.4,1022,11]];
-const base=bakeTerrain(),h=base.heightAt;
+const base=bakeTerrain({exact:true}),h=base.heightAt;
 const probes=stubs.map(([id,x,z,i])=>{
   const [a,b]=old[i],[c,d]=old[i+1],length=Math.hypot(c-a,d-b);
   const dx=(d-b)/length,dz=(a-c)/length;
@@ -809,7 +809,7 @@ const junctions=nodes.map(({id,x,z,kind,origin,moved,searchRadius})=>({
 // Part B. Keep the original approach profiles as smoothing context when a
 // ramp takes the last few stations. Only the surviving points get a bed.
 const design=process.argv.includes('--beds')?structuredClone({roads,junctions}):null;
-const ground=bakeTerrain({roads,junctions});
+const ground=bakeTerrain({roads,junctions,exact:true});
 const freeways=roads.filter(r=>r.cls==='freeway'&&!r.needsDeck);
 function crossing(p,local=false){
  let d=Infinity,y,id;
