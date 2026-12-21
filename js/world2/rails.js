@@ -329,6 +329,7 @@ export function installRails(C, world, decks, roads = []) {
         const block = body.cityBlock || (body.cityBlock = { x: 0, z: 0, margin: 0 });
         block.x = Math.floor(cx / 120); block.z = Math.floor(cz / 120); block.margin = R[g];
         owner[g] = liveCount;
+        if (!liveCount) listen(true);
         live[liveCount++] = g;
         shapeCount += p1 - p0;
         world.addBody(body);
@@ -343,6 +344,7 @@ export function installRails(C, world, decks, roads = []) {
         pool.push(body);
         owner[g] = -1;
         const last = live[--liveCount];
+        if (!liveCount) listen(false);
         if (slot < liveCount) { live[slot] = last; owner[last] = slot; }
     }
     function materials() {
@@ -416,8 +418,12 @@ export function installRails(C, world, decks, roads = []) {
             }
         }
     }
-    world.addEventListener('preStep', () => guard(world.dt, false));
-    world.addEventListener('postStep', () => guard(world.dt, true));
+    // The guard listens only while bodies are live (no per-step cost away from decks).
+    const pre = () => guard(world.dt, false), post = () => guard(world.dt, true);
+    function listen(on) {
+        world[on ? 'addEventListener' : 'removeEventListener']('preStep', pre);
+        world[on ? 'addEventListener' : 'removeEventListener']('postStep', post);
+    }
     const far = (RAIL.load + RAIL.hysteresis) ** 2, near = RAIL.load ** 2;
     function scan(x, z) {
         const r = RAIL.load;
@@ -478,12 +484,17 @@ export function deckJoints(decks, base) {
         }
     }
     for (const [k, v] of cells) cells.set(k, Int32Array.from(v));
+    let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity;
+    for (let i = 0; i < V.length; i += 8) {
+        const r = Math.sqrt(V[i + 2]);
+        x0 = Math.min(x0, V[i] - r); x1 = Math.max(x1, V[i] + r); z0 = Math.min(z0, V[i + 1] - r); z1 = Math.max(z1, V[i + 1] + r);
+    }
     const A = new Float64Array(V), units = 200;
     const top = Math.ceil(units * Math.max(...decks.flatMap(d => d.y))), heights = Array(top + 1).fill(null);
     for (let i = 0; i <= top; i++) heights[i] = i / units;
     function deckHeightAt(x, z, yRef = NaN) {
         const y = base(x, z, yRef);
-        if (y !== null) return y;
+        if (y !== null || x < x0 || x > x1 || z < z0 || z > z1) return y;
         const list = cells.get(Math.floor(x / 32) * 4096 + Math.floor(z / 32));
         if (list === undefined) return null;
         let best = Infinity, value = NaN;
