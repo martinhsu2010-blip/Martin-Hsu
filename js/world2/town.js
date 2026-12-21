@@ -408,8 +408,11 @@ function* paintAtlas(ctx) {
 // UV rect of a tile (2 px inset): [u0, v0 (bottom), u1, v1 (top)], day half of the atlas.
 const tuv = t => [((t % 8) * 64 + 2) / 512, 1 - ((t >> 3) * 64 + 62) / 512, ((t % 8) * 64 + 62) / 512, 1 - ((t >> 3) * 64 + 2) / 512];
 function Geo() { return { p: [], n: [], uv: [], c: [], i: [] }; }
+// d === a makes a triangle (shed and hangar ends): the normal then comes from c. A zero normal is
+// normalize(0) = NaN in the lit materials, which bloom spreads into black frames (T-032 TB2).
 function quad(g, a, b, c, d, tile, col, cut = [0, 0, 1, 1]) {
-    const e1 = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], e2 = [d[0] - a[0], d[1] - a[1], d[2] - a[2]];
+    const f = d[0] === a[0] && d[1] === a[1] && d[2] === a[2] ? c : d;
+    const e1 = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], e2 = [f[0] - a[0], f[1] - a[1], f[2] - a[2]];
     const n = [e1[1] * e2[2] - e1[2] * e2[1], e1[2] * e2[0] - e1[0] * e2[2], e1[0] * e2[1] - e1[1] * e2[0]], l = Math.hypot(...n) || 1;
     const [u0, v0, u1, v1] = tuv(tile), U = s => u0 + (u1 - u0) * s, V = s => v0 + (v1 - v0) * s, k = g.p.length / 3;
     g.p.push(...a, ...b, ...c, ...d);
