@@ -225,6 +225,7 @@ def main():
                 assert h['userData']['decals']['junctions'] == 25
             if not args.preview_only:
                 check_decks(browser, url, profile, args.shots)
+                check_access(browser, url, profile, args.shots)
         browser.close()
 
 
@@ -301,6 +302,38 @@ def check_decks(browser, url, profile, directory):
     if profile == 'PHONE_LOW':
         assert h['install'] <= b['install']+300
     print('RB6 RB8 PASS', profile, flush=True)
+
+
+def check_access(browser, url, profile, directory):
+    poses = dict(sea=(1815,-1650,1740,-1560,70,True),
+                 freeway=(1680,-1510,1740,-1560,28,True),
+                 town=(1775,1985,1727,2077,95,True),
+                 I14=(1000,1880,880,1830,60,True), ramp=DECK_POSES['ramp'])
+    results, pages = [], []
+    for side in ('main', 'head'):
+        ctx = context(browser, profile, side == 'main', 'e0b8d56')
+        page, errors = open_world_page(ctx, url+'/index.html', BUDGET_QUERY, profile)
+        mem = heap(page, ctx.new_cdp_session(page))['total']
+        pages.append((side, ctx, page, errors, mem))
+    for side, ctx, page, errors, mem in pages:
+        calls = page.evaluate(CHECK_ROAD_POSES, list(DECK_POSES.values()))['calls']
+        stats = page.evaluate(MEASURE)
+        extra = page.evaluate("""() => __VH.scene.children.filter(o=>o.name==='W2 structures')
+            .reduce((n,o)=>n+o.geometry.index.count/3,0)""")
+        results.append(dict(stats, heap=mem, calls=calls, extra=extra))
+        if profile in ('PHONE_LOW', 'DESKTOP_HIGH'):
+            for name, pose in poses.items():
+                data = page.evaluate(DECK_SHOT, [name,*pose])
+                (directory / f'{profile}-{side}-{name}.png').write_bytes(base64.b64decode(data))
+        assert not errors, errors
+        ctx.close()
+    b, h = results
+    print('RC7', profile, json.dumps(results), flush=True)
+    assert all(x <= y+1 for x,y in zip(h['calls'], b['calls']))
+    assert h['triangles']+h['extra'] <= 110000
+    assert h['heap'] <= b['heap'] + 1024**2
+    assert h['install'] <= b['install'] + 100
+    assert h['bake'] <= 1.30*b['bake']
 
 
 if __name__ == '__main__':

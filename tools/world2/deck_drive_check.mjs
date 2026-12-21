@@ -119,10 +119,8 @@ try {
                     }
                     const jump = Math.abs(h(hi+0.01)-h(lo-0.01));
                     const slope = Math.abs((h(lo)-h(lo-3))-(h(hi+3)-h(hi)))/3;
-                    // Review fix (D-348): the gate is the seam jump only. The kink in design grade is reported, not gated.
-                    // The I16 node has no ground platform yet and a coast deck overlaps I16-I15#8: both belong to part C.
-                    const known = ['F6–I16#261|Capeside–I16#27','I16–I15#0|Capeside–I16#27','I16–I15#0|I16–I15#8'].includes(d.id+'|'+r.id);
-                    seams.push({id:d.id,end,road:r.id,s:lo,jump,slope,known,pass:jump<=0.06 || known});
+                    const known = [].includes(d.id+'|'+r.id);
+                    seams.push({id:d.id,end,road:r.id,s:lo,jump,slope,known,pass:jump<=0.06 && slope<=0.04});
                 }
             }
         }
@@ -206,10 +204,11 @@ try {
             const d=DECKS.find(d=>d.id===id);
             const points=reverse?[...d.pts].reverse():d.pts;
             const before=ROADS2.find(r=>r.id===approach);
-            const incoming=dist(before.pts[0],points[0])<1e-5?[...before.pts].reverse():before.pts;
+            const incoming=!approach?points:dist(before.pts[0],points[0])<1e-5?[...before.pts].reverse():before.pts;
             const lead=path(incoming), span=path(points);
             const at=s=>s<0?lead.at(lead.length+s):span.at(s);
-            const [, ,x,z]=at(-60), [, ,u,v]=at(-55);
+            const start=approach?-60:0;
+            const [, ,x,z]=at(start), [, ,u,v]=at(start+5);
             const b=car.chassisBody,p=b.position;
             STATE.mode='CAR';
             STATE.currentVehicle=car;
@@ -228,7 +227,7 @@ try {
             const input=__VH.INPUT;
             input.forward=true;
             input.joyActive=true;
-            let s=-60,peak=0,low=Infinity,off=0,stalled=0;
+            let s=start,peak=0,low=Infinity,off=0,stalled=0;
             for(let i=0;i<60*120;i++) {
                 const speed=Math.hypot(b.velocity.x,b.velocity.z);
                 peak=Math.max(peak,speed);
@@ -260,6 +259,12 @@ try {
         drive('Ridgeview–Orchards#12','Ridgeview–Orchards#0');
         drive('Ridgeview–Orchards#12','Ridgeview–Orchards#22',true);
         drive('C20–C21#0','C19–C20#16');
+        const trunk=ROADS2.filter(r=>r.link==='I16–I15');
+        for(const end of [0,-1]){
+            const leg=trunk.at(end);
+            drive(leg.id,null,end===-1);
+            drive(leg.id,trunk.at(end===0?1:-2).id,end===0);
+        }
         return {seams,ends,standing,under,drives};
     });
     for (const [name,rows] of Object.entries(results)) {
@@ -267,10 +272,25 @@ try {
         for (const row of rows) console.log(JSON.stringify(row));
         if (!rows.length || rows.some(r=>!r.pass)) process.exitCode=1;
     }
-    assert.equal(results.standing.length,156);
-    assert.equal(results.under.length,60);
-    assert.equal(results.ends.length,135);
-    assert.equal(results.seams.length,31);
+    const {DECKS,ROADS2}=await import('../../js/world2/roads.js');
+    const expectedEnds=[],expectedSeams=[];
+    for(const d of DECKS.filter(d=>d.kind!=='platform'))for(const end of [0,-1]){
+        const [x,z]=d.pts.at(end);
+        if(Math.hypot(x-1950,z-300)<1e-5)continue;
+        for(const offset of [.5,2,17.5])expectedEnds.push([d.id,end,offset]);
+        for(const r of ROADS2.filter(r=>!r.deck))
+            if([r.pts[0],r.pts.at(-1)].some(([u,v])=>Math.hypot(x-u,z-v)<1e-5))
+                expectedSeams.push([d.id,end,r.id]);
+    }
+    assert.equal(results.standing.length,DECKS.length*6);
+    assert.equal(results.under.length,DECKS.filter(d=>d.over).length*6);
+    assert.deepEqual(results.ends.map(r=>[r.id,r.end,r.offset]),expectedEnds);
+    assert.deepEqual(results.seams.map(r=>[r.id,r.end,r.road]),expectedSeams);
+    assert(results.seams.every(r=>!r.known&&r.pass));
+    const legs=ROADS2.filter(r=>r.link==='I16–I15'&&r.deck&&(r.from==='I16'||r.to==='I15'));
+    assert.equal(legs.length,2);
+    for(const leg of legs)
+        for(const reverse of [false,true])assert(results.drives.some(r=>r.id===leg.id&&r.reverse===reverse&&r.pass));
     await page.reload();
     await page.waitForFunction(()=>window.__VH?.world2?.chunks>0);
     await page.evaluate(capture=>window.capture=capture,!!process.env.SHOTS);

@@ -59,6 +59,7 @@ function profile(road,heightAt,hubs) {
       if(Math.abs(S[j]-S[i])<=window) {total+=Y[j];count++;}
     return total/count;
   });
+  if(road.rim)ys[last]=road.rim;
   const anchored=[];
   for(let i=0;i<=last;i++) {
     const [x,z]=pts[i];
@@ -135,6 +136,14 @@ function carve(grid,heightAt,roads,junctions,profiles,fills) {
     if(r.needsDeck) continue;
     const {pts,half}=r,[blend]=beds[r.cls],R=half+blend;
     const ys=r.context?profile({...r,pts:r.context},heightAt,hubs).slice(r.offset,r.offset+pts.length):profile(r,heightAt,hubs);
+    for(const first of [false,true]){
+      const rise=first?r.entry:r.exit;
+      if(!rise)continue;
+      const end=first?(r.entryInset||0):ys.length-1-(r.exitInset||0);
+      const next=end+(first?1:-1);
+      ys[end]+=rise;
+      if(ys.length-(r.entryInset||0)-(r.exitInset||0)>4)ys[next]+=.25*rise;
+    }
     profiles.set(r.id,ys);
     if(r.cls!=='lane') {
       const last=pts.length-1,left=new Float32Array(pts.length),right=new Float32Array(pts.length);
@@ -157,7 +166,17 @@ function carve(grid,heightAt,roads,junctions,profiles,fills) {
           if(grid[k]<.5) continue;
           const d=Math.sqrt(d2),f=Math.max(0,(d-half)/blend),w=1-f*f*(3-2*f);
           const score=Math.fround(d<=half?2-d/32:w);
-          assign(X,Z,k,score,w,ys[i-1]+t*(ys[i]-ys[i-1]));
+          const seam=i===1&&t===0&&!r.entryInset&&r.entry||i===pts.length-1&&t===1&&!r.exitInset&&r.exit;
+          const along=seam?((X-x)*a+(Z-z)*b)/denom:t;
+          const taper=seam?Math.max(0,1-Math.max(0,Math.abs(along-t)*Math.sqrt(denom)-3)/10):1;
+          // The freeway apron reaches into the river bank. Fade the
+          // vertical curve back to the original bed before the outer verge.
+          if(seam&&r.cls==='freeway'&&f>.5){
+            const original=t===1?ys[i]-r.exit:ys[i-1]-r.entry;
+            const mix=Math.min(1,(f-.5)*4);
+            const y=ys[i-1]+along*(ys[i]-ys[i-1]);
+            assign(X,Z,k,score,w,original*mix+(grid[k]+taper*(y-grid[k]))*(1-mix));
+          }else assign(X,Z,k,score,w*taper,ys[i-1]+along*(ys[i]-ys[i-1]));
         }
     }
   }
