@@ -60,7 +60,9 @@ function ring(T, level, map) {
     mesh.receiveShadow = true;
     mesh.castShadow = false;
     mesh.frustumCulled = false;
-    return {mesh, cell, edge, data, staging: new Float32Array(data.array.length)};
+    // T-032 MD: build() writes the next ring straight into data.array; the GPU copy only changes
+    // when publish() flags all four rings together, so no separate staging array is kept.
+    return {mesh, cell, edge, data};
 }
 
 // T-032 MD: the installed terrain's Int16 levels (node height = offset + quantum * level). An
@@ -117,7 +119,7 @@ export function clipmap(T, scene, terrain) {
         return h > 105 ? 'forest' : h > 30 ? 'dryGrass' : 'grass';
     }
 
-    function build({cell, edge, staging: a}, cx, cz) {
+    function build({cell, edge, data: {array: a}}, cx, cz) {
         for (let j = 0, p = 0; j < SIDE; j++) {
             const z = cz + (j-32)*cell;
             for (let i = 0; i < SIDE; i++, p += 9) {
@@ -173,9 +175,7 @@ export function clipmap(T, scene, terrain) {
     // Publish together. A 64 m snap is wider than the innermost overlap.
     function publish() {
         for (let i = 0; i < 4; i++) {
-            const r = rings[i];
-            r.data.array.set(r.staging);
-            r.data.needsUpdate = true;
+            rings[i].data.needsUpdate = true;
         }
     }
     const snap = v => Math.round(v/64)*64;

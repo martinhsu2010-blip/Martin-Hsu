@@ -214,6 +214,9 @@ export function installWorld2({ THREE, CANNON, scene, physicsWorld, material, pr
         before.call(this, renderer, scene, view, target);
         roads.update(view.position.x, view.position.z);
         if (!camera || view !== camera) return;
+        // T-032 MD: road layers drop their CPU copies after upload; rebuild them on a context restore.
+        if (renderer !== lastRenderer && renderer.domElement && roads.restore)
+            renderer.domElement.addEventListener('webglcontextrestored', () => { roads.restore(); town?.dispose(); });
         lastRenderer = renderer;
         if (town) town.attach(renderer, camera);
         const driving = state.mode === 'CAR';

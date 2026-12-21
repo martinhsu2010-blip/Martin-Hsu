@@ -615,6 +615,8 @@ function* streetGeometry(T, plan, heightAt) {
 }
 
 // --------------------------------------------------------------- install / stream
+function dropArray() { this.array = null; }
+
 // T-032 MD (TB): town fragment/vertex cost switches. Bit 1 no receiveShadow, 2 unlit (sun-scaled
 // MeshBasicMaterial, no glow patch: r160 Lambert is per-fragment, so this is the cheapest lit-alike
 // path), 4 street mesh off, 8 every second instance only, 16 one InstancedMesh per archetype
@@ -785,6 +787,13 @@ export function installTown({ THREE: T, CANNON: C, scene, physicsWorld, def, hei
         streets.visible = !(fx & 4);
         group.add(streets);
         group.matrixAutoUpdate = false;
+        // T-032 MD: the kit is static; drop the CPU copies once uploaded (bounds are computed
+        // above; dispose() and a rebuild are the only paths that touch them again).
+        group.traverse(o => {
+            const g = o.geometry;
+            if (!g) return;
+            for (const a of [...Object.values(g.attributes), g.index, o.instanceMatrix, o.instanceColor]) if (a) a.onUpload(dropArray);
+        });
         kit = { group, meshes, streets, atlas, mat, canvas };
         yield;
     }

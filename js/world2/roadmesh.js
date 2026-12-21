@@ -315,6 +315,16 @@ function finalizeGeometry(T, geometry, out) {
     geometry.setIndex(out.idx);
 }
 
+// T-032 MD: a populated road layer is static; once its buffers are on the GPU the CPU copies
+// (whole-island geometry per class) are dropped. Only index.count / position.count (kept by
+// three) are read afterwards; bounds are computed before the first upload. restore() rebuilds
+// released layers after a WebGL context restore (index.js listens for it).
+function dropArray() { this.array = null; }
+function releaseAfterUpload(geometry) {
+    for (const a of Object.values(geometry.attributes)) a.onUpload(dropArray);
+    if (geometry.index) geometry.index.onUpload(dropArray);
+}
+
 const tileKey = (x, z) => Math.floor(x / 64) * 4096 + Math.floor(z / 64);
 
 const elevatedHub=id=>id==='I15'||id==='I16';
@@ -675,6 +685,7 @@ export function installRoads(T, scene, roads, profiles, junctions, fills, cross,
                 else if (cls === 'decals') populateDecals(mesh);
                 else if (cls === 'structures') buildStructures(T,mesh.geometry,planStructures(decks,heightAt,roads),heightAt,joinFrame);
                 else populateRoad(cls, mesh);
+                releaseAfterUpload(mesh.geometry);
             }
             if(cls==='decals'&&mesh.visible){
                 const g=mesh.geometry;
@@ -698,7 +709,16 @@ export function installRoads(T, scene, roads, profiles, junctions, fills, cross,
         }
         return false;
     }
-    return { update, roadAt, polygons };
+    function restore() {
+        for (const layer of layers) {
+            if (!layer.mesh.geometry.index) continue;
+            layer.mesh.geometry.dispose();
+            layer.mesh.geometry = new T.BufferGeometry();
+        }
+        decalBounds = undefined;
+        last = undefined;
+    }
+    return { update, roadAt, polygons, restore };
 }
 
 // 32 m cells. Return the closest centre line among the vertically eligible
