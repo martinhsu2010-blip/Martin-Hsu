@@ -711,7 +711,9 @@ def te4(browser, url, profile, directory=None):
     gate('TL1', ok1, dict(profile=profile, **{f'fx{fx}': {h: dict(ratio=r['ratio'], lit=round(r['lit']['L'], 1), shade=round(r['shade']['L'], 1),
         sunDot=r['sunDot'], frontL=round(r['front']['L'], 1), glow=round(r['front']['bright'], 3)) for h, r in rows[fx]['rows'].items()} for fx in (0, 2, 35)}))
     sh = [p for p in rows['shader'] if p['key'] == 'w2town-vlit']
-    ok2 = len(sh) == 1 and sh[0]['fetches'] == 1 and sh[0]['derivatives'] == 0 and sh[0]['loops'] == 0
+    # Every compiled variant of the vertex-lit program (DESKTOP compiles two, e.g. with and without
+    # instance colours) has one texture fetch, no derivatives and no loops.
+    ok2 = len(sh) >= 1 and all(p['fetches'] == 1 and p['derivatives'] == 0 and p['loops'] == 0 for p in sh)
     gate('TL2', ok2, rows['shader'])
     ok3 = len(fx_rows) == 64 and all(r['ready'] and r['glError'] == 0 for r in fx_rows) and not fx_errors
     gate('TL3', ok3, dict(values=len(fx_rows), notReady=[r['fx'] for r in fx_rows if not r['ready']], glErrors=[r['fx'] for r in fx_rows if r['glError']], errors=fx_errors))
