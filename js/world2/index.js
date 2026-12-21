@@ -152,6 +152,8 @@ function landMask(grid, river2EndX, towns = [CAPESIDE.map]) {
         ctx.arc((d.pts[0][0] - left) / px, (d.pts[0][1] - top) / px, d.half / px, 0, Math.PI * 2);
         ctx.fill();
     }
+    // T-032 MD: grid is a Float32 decode of the Int16 terrain; draw shares this scope, so drop it.
+    grid = null;
     const draw = (g,x,z,scale) => g.drawImage(image,(left-x)*scale,(top-z)*scale,w*px*scale,h*px*scale);
     draw.townMs = townMs;
     return draw;

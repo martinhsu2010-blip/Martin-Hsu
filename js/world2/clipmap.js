@@ -63,12 +63,22 @@ function ring(T, level, map) {
     return {mesh, cell, edge, data, staging: new Float32Array(data.array.length)};
 }
 
-let activeGrid = null;
+// T-032 MD: the installed terrain's Int16 levels (node height = offset + quantum * level). An
+// explicit grid argument (a Float32 node array, as tools pass) is read as heights directly.
+let activeGrid = null, activeQuantum = 1, activeOffset = 0;
 
 export function meshHeightAt(gridOrX, xOrZ, maybeZ) {
-    const g = typeof gridOrX === 'number' ? activeGrid : gridOrX;
-    const x = typeof gridOrX === 'number' ? gridOrX : xOrZ;
-    const z = typeof gridOrX === 'number' ? xOrZ : maybeZ;
+    return typeof gridOrX === 'number' ? meshH(activeGrid, activeQuantum, activeOffset, gridOrX, xOrZ)
+        : meshH(gridOrX, 1, 0, xOrZ, maybeZ);
+}
+
+// The ring-0 mesh height of a baked terrain (its Int16 levels; a terrain without them: its grid).
+export function meshHeightOf(terrain) {
+    const g = terrain.heights || terrain.grid, s = terrain.heights ? terrain.quantum : 1, o = terrain.heights ? terrain.offset : 0;
+    return (x, z) => meshH(g, s, o, x, z);
+}
+
+function meshH(g, s, o, x, z) {
     const gx = Math.floor(x / 8), gz = Math.floor(z / 8);
     const u = (x - gx * 8) * 0.125, v = (z - gz * 8) * 0.125;
     let i0 = gx * 2 + OX, i1 = i0 + 2, j0 = gz * 2 + OZ, j1 = j0 + 2;
@@ -77,21 +87,25 @@ export function meshHeightAt(gridOrX, xOrZ, maybeZ) {
     if (j0 < 0) j0 = 0; else if (j0 > NZ - 1) j0 = NZ - 1;
     if (j1 < 0) j1 = 0; else if (j1 > NZ - 1) j1 = NZ - 1;
     const h00 = g[j0 * NX + i0], h10 = g[j0 * NX + i1], h01 = g[j1 * NX + i0], h11 = g[j1 * NX + i1];
-    return u + v <= 1 ? h00 + u * (h10 - h00) + v * (h01 - h00)
-        : (1 - u) * h01 + (1 - v) * h10 + (u + v - 1) * h11;
+    return o + s * (u + v <= 1 ? h00 + u * (h10 - h00) + v * (h01 - h00)
+        : (1 - u) * h01 + (1 - v) * h10 + (u + v - 1) * h11);
 }
 
-export function clipmap(T, scene, {grid, heightAt, roadAt}) {
-    activeGrid = grid;
+export function clipmap(T, scene, terrain) {
+    const {heightAt, roadAt} = terrain;
+    // Node reads go through the terrain's Int16 levels; no Float32 copy of the grid is kept.
+    const grid = terrain.heights || terrain.grid, Q = terrain.heights ? terrain.quantum : 1, O = terrain.heights ? terrain.offset : 0;
+    activeGrid = grid; activeQuantum = Q; activeOffset = O;
+    const N8 = Q / 8;
     const map = detail(T);
     const rings = [0,1,2,3].map(level => ring(T, level, map));
     const tints = [];
     const normal = new T.Vector3();
-    const ringHeightAt = (x,z) => meshHeightAt(grid,x,z);
+    const ringHeightAt = (x,z) => meshHeightAt(x,z);
     function normalAt(x,z) {
         const i = nodeX(x), j = nodeZ(z), k = j*NX+i;
-        return normal.set((grid[i ? k-1 : k] - grid[i<NX-1 ? k+1 : k]) / 8, 1,
-            (grid[j ? k-NX : k] - grid[j<NZ-1 ? k+NX : k]) / 8).normalize();
+        return normal.set((grid[i ? k-1 : k] - grid[i<NX-1 ? k+1 : k]) * N8, 1,
+            (grid[j ? k-NX : k] - grid[j<NZ-1 ? k+NX : k]) * N8).normalize();
     }
 
     function surfaceAt(x,z) {
@@ -107,7 +121,7 @@ export function clipmap(T, scene, {grid, heightAt, roadAt}) {
         for (let j = 0, p = 0; j < SIDE; j++) {
             const z = cz + (j-32)*cell;
             for (let i = 0; i < SIDE; i++, p += 9) {
-                const x = cx + (i-32)*cell, h = grid[nodeZ(z)*NX+nodeX(x)];
+                const x = cx + (i-32)*cell, h = O + Q * grid[nodeZ(z)*NX+nodeX(x)];
                 const n = normalAt(x,z);
                 a[p] = x; a[p+1] = h; a[p+2] = z;
                 a[p+3] = n.x; a[p+4] = n.y; a[p+5] = n.z;

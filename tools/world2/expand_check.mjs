@@ -118,19 +118,26 @@ await check('E3_grid_exact', () => {
     assert.deepEqual({ ...GRID }, SPEC_GRID);
     const { x0, z0, step, nx, nz } = GRID, g = terrain.grid;
     assert(g instanceof Float32Array && g.length === nx * nz, 'grid shape');
+    // T-032 MD: the grid is stored as Int16 levels (terrain.quantum, terrain.offset). Each node
+    // must equal the level of its Float32 heightFn value exactly (as strict as the old 1e-6 on
+    // the raw value) and lie within quantum / 2 of it; DEEP edges equal the level of DEEP.
+    const level = v => Math.fround(terrain.offset + Math.round((v - terrain.offset) / terrain.quantum) * terrain.quantum);
+    const DEEPQ = level(DEEP);
+    assert(terrain.quantum > 0 && terrain.quantum <= 0.005, `quantum ${terrain.quantum}`);
     const exact = (i, j) => {
         const want = Math.fround(heightFn(x0 + i * step, z0 + j * step));
         const got = g[j * nx + i];
-        assert(Math.abs(got - want) <= 1e-6, `node ${i},${j} grid ${got} heightFn ${want}`);
+        assert(Math.abs(got - level(want)) <= 1e-6, `node ${i},${j} grid ${got} level(heightFn) ${level(want)}`);
+        assert(Math.abs(got - want) <= terrain.quantum / 2 + 2e-5, `node ${i},${j} grid ${got} heightFn ${want}`);
         return got;
     };
     let border = 0, deep = 0;
     for (let i = 0; i < nx; i++) {
-        for (const j of [0, nz - 1]) { assert.equal(exact(i, j), DEEP, `N/S edge ${i},${j}`); border++; deep++; }
+        for (const j of [0, nz - 1]) { assert.equal(exact(i, j), DEEPQ, `N/S edge ${i},${j}`); border++; deep++; }
     }
     for (let j = 0; j < nz; j++) {
         exact(0, j); border++;
-        assert.equal(exact(nx - 1, j), DEEP, `E edge ${j}`); border++; deep++;
+        assert.equal(exact(nx - 1, j), DEEPQ, `E edge ${j}`); border++; deep++;
     }
     const r = rng(20261217), sample = Math.round(0.02 * nx * nz);
     for (let s = 0; s < sample; s++) exact((r() * nx) | 0, (r() * nz) | 0);
@@ -142,7 +149,7 @@ await check('E3_grid_exact', () => {
     for (let j = 0; j < OLD.nz; j++) for (let i = 0; i < OLD.nx; i++) {
         const x = OLD.x0 + i * step, z = OLD.z0 + j * step;
         if (!kept(x, z)) continue;
-        a.push(oldGrid[j * OLD.nx + i]);
+        a.push(level(oldGrid[j * OLD.nx + i]));
         b.push(g[(j + dj) * nx + i + di]);
     }
     const ha = sha(Float32Array.from(a)), hb = sha(Float32Array.from(b));
@@ -192,9 +199,12 @@ await check('E5_water_follows', async () => {
         }
     }
     assert(sea === 5000 && dry === 5000, `samples ${sea}/${dry}`);
-    // Outside the grid the height clamps to the edge value: deep sea on N, S and E.
+    // Outside the grid the height clamps to the edge value: deep sea on N, S and E (the stored
+    // level of DEEP since T-032 MD, within quantum / 2 of DEEP).
+    const DEEPQ = terrain.offset + Math.round((DEEP - terrain.offset) / terrain.quantum) * terrain.quantum;
+    assert(Math.abs(DEEPQ - DEEP) <= terrain.quantum / 2);
     for (const [x, z] of [[9000, 0], [0, -9000], [0, 9000], [9000, 9000]])
-        assert.equal(heightAt(x, z), DEEP, `clamp ${x},${z}`);
+        assert.equal(heightAt(x, z), DEEPQ, `clamp ${x},${z}`);
     return { sea, dry };
 });
 
