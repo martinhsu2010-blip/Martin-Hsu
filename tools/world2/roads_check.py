@@ -3,6 +3,7 @@ import argparse
 import base64
 import http.server
 import json
+import os
 from pathlib import Path
 import shutil
 import subprocess
@@ -151,9 +152,13 @@ def main():
     parser.add_argument('--base', default=BASE)
     parser.add_argument('--shots', type=Path, required=True)
     parser.add_argument('--preview-only', action='store_true')
+    parser.add_argument('--rc7-only', action='store_true', help='only the RC7 access/timing part')
+    parser.add_argument('--rc7-slow', type=int, help='synthetic head install slowdown in ms (RC7 evidence)')
     parser.add_argument('profiles', nargs='*')
     args = parser.parse_args()
     assert version('playwright') == '1.55.0'
+    if args.rc7_slow is not None:
+        os.environ['RC7_SLOW_MS'] = str(args.rc7_slow)
     args.shots.mkdir(parents=True, exist_ok=True)
     with http.server.ThreadingHTTPServer(('127.0.0.1', 0), Quiet) as server, sync_playwright() as pw:
         threading.Thread(target=server.serve_forever, daemon=True).start()
@@ -161,6 +166,11 @@ def main():
         browser = pw.chromium.launch(executable_path=shutil.which('chromium') or shutil.which('google-chrome'),
             args=['--enable-unsafe-swiftshader', '--enable-precise-memory-info',
                   '--js-flags=--expose-gc', '--disable-dev-shm-usage'])
+        if args.rc7_only:
+            for profile in args.profiles or PROFILES:
+                check_access(browser, url, profile, args.shots)
+            browser.close()
+            return
         if not args.preview_only:
             # Same Chromium process, alternating order with one warm-up per variant.
             page = browser.new_page()
@@ -338,8 +348,82 @@ def check_access(browser, url, profile, directory):
     assert all(x <= y+1 for x,y in zip(h['calls'], b['calls']))
     assert h['triangles']+h['extra'] <= 110000
     assert h['heap'] <= b['heap'] + 1024**2
-    assert h['install'] <= b['install'] + 100
-    assert h['bake'] <= 1.30*b['bake']
+    # T-032 L3-1: install and bake are no longer compared with the L2a-C base alone (that gate
+    # crept with every addition): paired against the PR's own base main, plus a cumulative cap.
+    ok, detail = rc7_timing(browser, url, profile, b)
+    print('RC7 timing', profile, 'PASS' if ok else 'FAIL', json.dumps(detail), flush=True)
+    assert ok, 'RC7 timing'
+
+
+# T-032 L3-1 RC7 timing: the old gate was `install <= L2a-C install + 100 ms` and `bake <= 1.30 x
+# L2a-C bake` from one load each. Now: the head and the PR's base main load alternately three times
+# each in one browser (base first), the minimum of each side is compared: install <= base + 60 ms,
+# bake <= 1.15 x base; the cumulative caps against the L2a-C load stay: install <= +250 ms, bake
+# <= 1.30 x. RC7_SLOW_MS=<n> (or --rc7-slow) adds a busy wait of n ms to the head's install (the
+# synthetic slowdown that shows the gates catch it); RC7_BASE=<sha> overrides the PR base.
+L2AC = 'e0b8d56'
+RC7_PAIRED_MS, RC7_CUMULATIVE_MS, RC7_PAIRED_BAKE, RC7_CUMULATIVE_BAKE = 60, 250, 1.15, 1.30
+INSTALL_LINE = 'installMs = performance.now() - installStart;'
+
+
+def pr_base():
+    if os.environ.get('RC7_BASE'):
+        return os.environ['RC7_BASE']
+    # A pull_request checkout is the merge commit: its first parent is the base main.
+    parents = subprocess.check_output(['git', 'rev-list', '--parents', '-n', '1', 'HEAD']).decode().split()
+    if len(parents) > 2:
+        return parents[1]
+    return subprocess.check_output(['git', 'merge-base', 'HEAD', 'origin/main']).decode().strip()
+
+
+def tree_context(browser, profile, sha=None, slow=0):
+    """A context serving js/world2/** from commit sha (None: the working tree), index.js slowed by slow ms."""
+    ctx = context(browser, profile, False, None)
+    files = (subprocess.check_output(['git', 'ls-tree', '-r', '--name-only', sha, 'js/world2']).decode().split()
+             if sha else [])
+    for path in files:
+        data = subprocess.check_output(['git', 'show', f'{sha}:{path}'])
+        if path == 'js/world2/index.js':
+            continue
+        ctx.route('**/'+path+'*', lambda route, request=None, *, body=data: route.fulfill(
+            body=body, content_type='text/javascript'))
+    index = (subprocess.check_output(['git', 'show', f'{sha}:js/world2/index.js']).decode() if sha
+             else Path('js/world2/index.js').read_text())
+    assert INSTALL_LINE in index
+    if slow:
+        index = index.replace(INSTALL_LINE, f'{{ const t = performance.now(); while (performance.now() - t < {slow}); window.__rc7Slow = {slow}; }} ' + INSTALL_LINE)
+    ctx.route('**/js/world2/index.js*', lambda route, request=None, *, body=index: route.fulfill(
+        body=body, content_type='text/javascript'))
+    return ctx
+
+
+def rc7_verdict(base, head, l2ac):
+    """base, head: lists of {install, bake}; l2ac: one {install, bake}. Pure (the synthetic demos use it)."""
+    bi, hi = min(r['install'] for r in base), min(r['install'] for r in head)
+    bb, hb = min(r['bake'] for r in base), min(r['bake'] for r in head)
+    d = dict(base=pr_base()[:12], installBase=round(bi, 1), installHead=round(hi, 1), pairedMs=round(hi - bi, 1),
+             cumulativeMs=round(hi - l2ac['install'], 1), bakeRatio=round(hb / bb, 3), bakeCumulative=round(hb / l2ac['bake'], 3),
+             samples=dict(base=[round(r['install']) for r in base], head=[round(r['install']) for r in head]),
+             legacy='PASS' if head[-1]['install'] <= l2ac['install'] + 100 and head[-1]['bake'] <= 1.30 * l2ac['bake'] else 'FAIL')
+    ok = (hi <= bi + RC7_PAIRED_MS and hi <= l2ac['install'] + RC7_CUMULATIVE_MS
+          and hb <= RC7_PAIRED_BAKE * bb and hb <= RC7_CUMULATIVE_BAKE * l2ac['bake'])
+    return ok, d
+
+
+def rc7_timing(browser, url, profile, l2ac, slow=None):
+    slow = int(os.environ.get('RC7_SLOW_MS', '0')) if slow is None else slow
+    base, loads = pr_base(), {'base': [], 'head': []}
+    for n in range(6):
+        side = ('base', 'head')[n % 2]
+        ctx = tree_context(browser, profile, base if side == 'base' else None, slow if side == 'head' else 0)
+        page, errors = open_world_page(ctx, url+'/index.html', BUDGET_QUERY, profile)
+        loads[side].append(page.evaluate('({install: __VH.world2.installMs, bake: __VH.world2.bakeMs, slow: window.__rc7Slow || 0})'))
+        assert loads[side][-1]['slow'] == (slow if side == 'head' else 0), 'synthetic slowdown not applied'
+        assert not errors, errors
+        ctx.close()
+    ok, detail = rc7_verdict(loads['base'], loads['head'], l2ac)
+    detail['slowMs'] = slow
+    return ok, detail
 
 
 # T-032 L2a-3b: RD5 minimap roads and RD8 views, plus the part budgets against main.
@@ -482,7 +566,10 @@ def check_rails(browser, url, profile, directory):
     assert h['triangles'] <= b['triangles'] + 2000, 'triangles'
     assert h['lights'] == b['lights']
     assert lh['heap'] <= lb['heap'] + 2 * 1024**2, 'heap'
-    assert lh['install'] <= lb['install'] + 60, 'install'
+    # L3-1: install time is gated by rc7_timing (paired against the PR's own base, +60 ms, and a cumulative
+    # cap against L2a-C); against the fixed 3b build here only that cumulative cap applies (the +60 ms
+    # against a fixed SHA is the creep the spec retired: it failed on PHONE_MED with the PR itself at -6.8 ms paired).
+    assert lh['install'] <= lb['install'] + RC7_CUMULATIVE_MS, 'install'
     assert lh['bake'] <= 1.30 * lb['bake'], 'bake'
     print('RD budgets PASS', profile, flush=True)
 

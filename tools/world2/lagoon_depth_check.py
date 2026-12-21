@@ -257,16 +257,18 @@ MEASURE = """async ({longT}) => {
         // T-032 L3-0: the Capeside layer (footprints, streets, green) is baked into these pixels on
         // builds that have it. A pixel is a town pixel only if it is inside the town's extent
         // (+ 8 m) and has one of its three exact tones; every other land pixel is still checked.
-        const town = await import('/js/world2/index.js').then(m => m.MAP_TOWN && import('/js/world2/towns/capeside.js')
-            .then(c => ({ tones: Object.values(m.MAP_TOWN), map: c.CAPESIDE.map })), () => null);
-        let townBox = null;
-        if (town) {
+        // T-032 L3-1: every town of the registry (js/world2/towns/maps.js) when the build has one.
+        const town = await import('/js/world2/index.js').then(m => m.MAP_TOWN && import('/js/world2/towns/maps.js')
+            .then(r => ({ tones: Object.values(m.MAP_TOWN), maps: Object.values(r.MAPS).map(t => t.map) }),
+                () => import('/js/world2/towns/capeside.js').then(c => ({ tones: Object.values(m.MAP_TOWN), maps: [c.CAPESIDE.map] }))), () => null);
+        const townBoxes = [];
+        if (town) for (const map of town.maps) {
             const xs = [], zs = [];
-            for (const s of town.map.streets) { xs.push(s[0], s[2]); zs.push(s[1], s[3]); }
-            for (const b of town.map.buildings) { xs.push(b[0]); zs.push(b[1]); }
-            townBox = [Math.min(...xs) - 40, Math.max(...xs) + 40, Math.min(...zs) - 40, Math.max(...zs) + 40];
+            for (const s of map.streets) { xs.push(s[0], s[2]); zs.push(s[1], s[3]); }
+            for (const b of map.buildings) { xs.push(b[0]); zs.push(b[1]); }
+            townBoxes.push([Math.min(...xs) - 40, Math.max(...xs) + 40, Math.min(...zs) - 40, Math.max(...zs) + 40]);
         }
-        const townTone = (x, z, k) => !!townBox && x >= townBox[0] && x <= townBox[1] && z >= townBox[2] && z <= townBox[3] &&
+        const townTone = (x, z, k) => townBoxes.some(b => x >= b[0] && x <= b[1] && z >= b[2] && z <= b[3]) &&
             town.tones.some(t => d[k] === t[0] && d[k + 1] === t[1] && d[k + 2] === t[2]);
         const G = { x0: -1664, z0: -2820, step: 4, nx: 1122, nz: 1561 };
         const cw = Math.ceil(G.nx / 2), ch = Math.ceil(G.nz / 2), left = G.x0 - 4, top = G.z0 - 4;

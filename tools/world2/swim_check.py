@@ -468,6 +468,15 @@ E2E = r"""async () => {
 
 FX = r"""async () => {
 """ + COMMON + r"""
+    // L3-1: a town whose build started at an earlier pose (Midvale, ~300 m from the water poses) stays
+    // resident at the lagoon poses (566-580 m < 650 m unload) and finishes its sliced build on later
+    // updates: let it finish before a measurement, so every count, timing and heap sample sees one scene.
+    const settleTowns = async (x, z) => {
+        if (!w.townsReady) return;
+        await w.townsReady();
+        const busy = () => [...w.towns.values()].some(t => !t.stats.ready && t.state !== 'idle');
+        for (let i = 0; i < 4000 && busy(); i++) w.update(x, z, DT);
+    };
     const res = {};
     const info = renderer.info;
     footMode();
@@ -489,6 +498,7 @@ FX = r"""async () => {
     // Splash cost at the lagoon pose.
     {
         const pose = { x: 150, z: 300 };
+        await settleTowns(pose.x, pose.z);
         w.prime(pose.x, pose.z);
         const y = H(pose.x, pose.z);
         camera.position.set(150, y + 16, 300); camera.lookAt(320, 0, 470); camera.updateMatrixWorld(true);
@@ -510,6 +520,7 @@ FX = r"""async () => {
     // updateMs with 8 rings and 48 droplets alive every frame.
     {
         const x = 150, z = 400, times = [];
+        await settleTowns(x, z);
         w.prime(x, z);
         place(PLAYER.body, x, H(x, z) + 1.22, z);
         for (let i = 0; i < 420; i++) {
@@ -534,6 +545,7 @@ FX = r"""async () => {
             return performance.memory.usedJSHeapSize - h0;
         };
         const x = 150, z = 400;
+        await settleTowns(x, z);
         res.heapSplash = S && S.fx ? await heap((n = 600) => {
             for (let i = 0; i < n; i++) {
                 if (i % 7 === 0) { S.fx.ring(x, 0, z); S.fx.drops(x, 0, z, 12); }

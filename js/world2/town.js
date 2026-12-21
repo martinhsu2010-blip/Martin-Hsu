@@ -22,7 +22,12 @@ export const ARCH = [
     { id: 'tree', kind: 'prop' },
     { id: 'bench', kind: 'prop' },
     { id: 'boat', kind: 'prop' },
-    { id: 'fence', kind: 'prop' }
+    { id: 'fence', kind: 'prop' },
+    // T-032 L3-1: shared special archetypes (same atlas, <= 100 triangles each).
+    { id: 'barn', kind: 'barn', w: 12, d: 16, h: 8.4 },
+    { id: 'silo', kind: 'silo', w: 4.4, d: 4.4, h: 11.2 },
+    { id: 'hangar', kind: 'hangar', w: 30, d: 24, h: 9 },
+    { id: 'chalet', kind: 'house', w: 9, d: 9, h: 9.6 }
 ];
 const A = Object.fromEntries(ARCH.map((a, i) => [a.id, i]));
 export const SKIRT = 2;
@@ -71,8 +76,14 @@ function segDist(x, z, a, b, c, d) {
 export const footprint = b => rect(b.x, b.z, Math.cos(b.ry), -Math.sin(b.ry), b.w / 2, b.d / 2);
 
 // The plan, as a generator that yields between lots (installTown slices it); planTown runs it.
+// T-032 L3-1 templates: def.max caps the buildings (village), def.church 'chapel' scales the church
+// and its tower by 0.7, def.market false drops the market, def.special adds the shared archetypes
+// ('farm' barns + silos on the parallel streets' outer lots, 'airport' two hangars on the market
+// lot, 'chalet' chalets among the houses, 'river' sheds behind the houses backing onto water).
+// Capeside (none of these fields) plans exactly as in L3-0.
 export function* planSteps(def, { roads, heightAt, waterAt }) {
     const rnd = rng(def.seed), [nx, nz] = def.node;
+    const max = def.max || Infinity, special = def.special || null, chapel = def.church === 'chapel' ? 0.7 : 1;
     // Road segments near the town on a 32 m grid; queries are exact for d < 16 m beyond a road edge.
     const grid = new Map(), cell = 32, pad = 16;
     for (let k = 0; k < roads.length; k++) {
@@ -91,6 +102,11 @@ export function* planSteps(def, { roads, heightAt, waterAt }) {
                 }
         }
     }
+    // T-032 L3-1 (templated towns only): no footprint corner within 110 m of a freeway edge.
+    const freeways = [];
+    if (def.template) for (const r of roads) if (r.cls === 'freeway' && !(r.needsDeck && !r.deck))
+        for (let i = 1; i < r.pts.length; i++) if (segDist(nx, nz, ...r.pts[i - 1], ...r.pts[i]) < 1300) freeways.push([...r.pts[i - 1], ...r.pts[i], r.half]);
+    const nearFreeway = (x, z) => freeways.some(s => segDist(x, z, s[0], s[1], s[2], s[3]) - s[4] < 110.5);
     const roadAt = (x, z) => {
         let best = Infinity, seg = null;
         for (const s of grid.get(Math.floor(x / cell) * 8192 + Math.floor(z / cell)) || []) {
@@ -100,7 +116,9 @@ export function* planSteps(def, { roads, heightAt, waterAt }) {
         return { d: best, seg };
     };
     // Main direction: the incident lane road pointing closest to def.centre (30 m chord).
-    const toC = [def.centre[0] - nx, def.centre[1] - nz], lc = Math.hypot(...toC);
+    // T-032 L3-1: def.axis k > 0 takes the k-th best incident lane instead (town_place.mjs, when no
+    // offset fits along the best one).
+    const toC = [def.centre[0] - nx, def.centre[1] - nz], lc = Math.hypot(...toC), axes = [];
     let u = null, bestDot = -2;
     for (const r of roads) {
         const at0 = Math.hypot(r.pts[0][0] - nx, r.pts[0][1] - nz) < 1, at1 = Math.hypot(r.pts.at(-1)[0] - nx, r.pts.at(-1)[1] - nz) < 1;
@@ -110,7 +128,9 @@ export function* planSteps(def, { roads, heightAt, waterAt }) {
         while (i < p.length - 1 && Math.hypot(p[i][0] - nx, p[i][1] - nz) < 30) i++;
         const dx = p[i][0] - nx, dz = p[i][1] - nz, l = Math.hypot(dx, dz), dot = (dx * toC[0] + dz * toC[1]) / (l * lc);
         if (dot > bestDot) { bestDot = dot; u = [dx / l, dz / l]; }
+        axes.push([dot, axes.length, [dx / l, dz / l]]);
     }
+    if (def.axis) u = axes.sort((p, q) => q[0] - p[0] || p[1] - q[1])[def.axis][2];
     const [ux, uz] = u, vx = -uz, vz = ux;
     const ox = nx + def.offset[0] * ux + def.offset[1] * vx, oz = nz + def.offset[0] * uz + def.offset[1] * vz;
     const W = (a, b) => [ox + a * ux + b * vx, oz + a * uz + b * vz];
@@ -165,6 +185,7 @@ export function* planSteps(def, { roads, heightAt, waterAt }) {
             lo = Math.min(lo, y); hi = Math.max(hi, y);
         }
         if (roadAt(r.x, r.z).d < TOWN.clear) return null;
+        if (freeways.length && corners(r).some(([x, z]) => nearFreeway(x, z))) return null;
         for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++)
             hi = Math.max(hi, heightAt(r.x + a * r.hw * r.ux - b * r.hd * r.uz, r.z + a * r.hw * r.uz + b * r.hd * r.ux));
         if (lo < 1.5 || (hi - lo) / Math.hypot(2 * r.hw, 2 * r.hd) > TOWN.grade || hi + 0.1 - lo > SKIRT - 0.2) return null;
@@ -176,25 +197,29 @@ export function* planSteps(def, { roads, heightAt, waterAt }) {
     const buildings = [], props = [], pal = def.palette;
     const pick = list => list[Math.floor(rnd() * list.length)];
     // Facing (fx, fz) points from the building to its street; ry turns local +z onto it.
-    function place(arch, x, z, fx, fz, street = -1, wall) {
-        const a = ARCH[arch], ry = Math.atan2(fx, fz), b = { arch, kind: a.kind, x, z, ry, w: a.w, d: a.d, h: a.h };
+    let solid = 0;
+    function place(arch, x, z, fx, fz, street = -1, wall, scale = 1) {
+        if (solid >= max) return null;
+        const a = ARCH[arch], ry = Math.atan2(fx, fz), b = { arch, kind: a.kind, x, z, ry, w: a.w * scale, d: a.d * scale, h: a.h * scale };
+        if (scale !== 1) Object.assign(b, { s: scale, kind: 'chapel' });
         const r = footprint(b), ok = fit(r, street);
         if (!ok) return null;
         Object.assign(b, { baseY: ok.baseY, low: ok.low, wall: wall ?? pick(pal.walls), tint: 0.94 + 0.1 * rnd(), street });
         taken.push({ r });
         buildings.push(b);
+        solid++;
         return b;
     }
     const prop = (arch, x, z, ry, s = 1) => props.push({ arch, x, z, ry, y: heightAt(x, z), s });
     // The green, the church (facing it) and its tower beyond the main street's closed end.
     const G = def.green, ag = M.length / 2 + def.bulb + 3 + G.w / 2, [gx, gz] = W(ag, 0);
     taken.push({ r: rect(gx, gz, ux, uz, G.w / 2, G.d / 2) });
-    const ac = ag + G.w / 2 + 4 + ARCH[A.church].d / 2;
-    const church = place(A.church, ...W(ac, 0), -ux, -uz, -1, pal.church);
+    const ac = ag + G.w / 2 + 4 + ARCH[A.church].d * chapel / 2;
+    const church = place(A.church, ...W(ac, 0), -ux, -uz, -1, pal.church, chapel);
     if (church) {
-        const tw = ARCH[A.tower], [tx, tz] = W(ac - ARCH[A.church].d / 2 + tw.d / 2 - 1, 0);
-        buildings.push({ arch: A.tower, kind: 'tower', x: tx, z: tz, ry: church.ry, w: tw.w, d: tw.d, h: tw.h,
-            baseY: church.baseY, low: church.low, wall: pal.church, tint: 1, street: -1 });
+        const tw = ARCH[A.tower], [tx, tz] = W(ac - (ARCH[A.church].d / 2 - tw.d / 2 + 1) * chapel, 0);
+        buildings.push({ arch: A.tower, kind: 'tower', x: tx, z: tz, ry: church.ry, w: tw.w * chapel, d: tw.d * chapel, h: tw.h * chapel,
+            baseY: church.baseY, low: church.low, wall: pal.church, tint: 1, street: -1, ...(chapel !== 1 ? { s: chapel } : {}) });
     }
     for (let k = 0; k < 6; k++) {
         const t = (k + 0.5) / 6 * Math.PI * 2, [x, z] = W(ag + 11 * Math.cos(t), 16 * Math.sin(t));
@@ -209,7 +234,12 @@ export function* planSteps(def, { roads, heightAt, waterAt }) {
     // trailers and net racks beside it (no open water within 150 m of Capeside).
     const si = streets.findIndex(s => s.id === 'south'), sr = streetRects[si], st = total(streets[si]);
     const am = -X.spacing / 2, [mx, mz] = W(am, -P.gap - st - 4 - ARCH[A.market].d / 2);
-    if (place(A.market, mx, mz, vx, vz, si, pal.market)) {
+    // 'airport': two hangars on the south street, one in each block between the cross streets.
+    if (special === 'airport') for (const k of [-1, 1]) {
+        const hg = ARCH[A.hangar];
+        place(A.hangar, ...W(k * X.spacing / 2, -P.gap - st - 4 - hg.d / 2), vx, vz, si, pal.hangar);
+    }
+    if (def.market !== false && place(A.market, mx, mz, vx, vz, si, pal.market)) {
         for (let k = 0; k < def.boats; k++) {
             const [x, z] = W(am + ARCH[A.market].w / 2 + 7 + k * 4.5, -P.gap - st - 8);
             const r = rect(x, z, ux, uz, 1.5, 4.2);
@@ -225,22 +255,37 @@ export function* planSteps(def, { roads, heightAt, waterAt }) {
             taken.push({ r });
         }
     }
+    // 'river': the direction of the nearest open water within 120 m of the town origin (if any).
+    let toWater = null;
+    if (special === 'river') for (let R = 20; R <= 120 && !toWater; R += 10) for (let k = 0; k < 32; k++) {
+        const c = Math.cos(k * Math.PI / 16), sn = Math.sin(k * Math.PI / 16);
+        if (waterAt(ox + R * c, oz + R * sn)) { toWater = [c, sn]; break; }
+    }
     // Lots: walk each side of each street; the main street's centre block holds the shops.
     const centre = (X.count - 1) / 2 * X.spacing, houses = [A.houseA, A.houseB, A.houseC, A.houseD];
     let shops = 0;
     function* lots(k, side, from, to, shop) {
         const s = streets[k], r = streetRects[k], nxs = r.uz * side, nzs = -r.ux * side;
         let t = from;
+        // 'farm': the outer side of the parallel streets holds barns (with a silo beside them).
+        const outer = special === 'farm' && (s.id === 'north' || s.id === 'south') && (r.uz * side) * vx + (-r.ux * side) * vz > 0 === (s.id === 'north');
         while (t < to) {
-            const f = L.front[0] + rnd() * (L.front[1] - L.front[0]), sb = L.setback[0] + rnd() * (L.setback[1] - L.setback[0]);
-            const arch = shop && shops < def.shops ? (rnd() < 0.5 ? A.shopA : A.shopB) : pick(houses), a = ARCH[arch];
+            if (solid >= max) return;
+            let f = L.front[0] + rnd() * (L.front[1] - L.front[0]);
+            const sb = L.setback[0] + rnd() * (L.setback[1] - L.setback[0]);
+            const arch = shop && shops < def.shops ? (rnd() < 0.5 ? A.shopA : A.shopB)
+                : outer ? A.barn : special === 'chalet' && rnd() < 0.5 ? A.chalet : pick(houses), a = ARCH[arch];
+            if (arch >= A.barn) f = Math.max(f, a.w + L.gap + 0.5);
             const mid = t + f / 2, off = total(s) + sb + a.d / 2;
             if (a.w > f - L.gap || mid + a.w / 2 > to) { t += 2; continue; }
             const x = r.x + r.ux * (mid - r.hw) + nxs * off, z = r.z + r.uz * (mid - r.hw) + nzs * off;
-            const b = place(arch, x, z, -nxs, -nzs, k);
+            const b = place(arch, x, z, -nxs, -nzs, k, arch === A.barn ? pal.barn : undefined);
             if (b) {
                 if (a.kind === 'shop') shops++;
-                else extras(b, s, r, mid - r.hw, -nxs, -nzs);
+                else if (arch === A.barn) {
+                    const sx = x + r.ux * (a.w / 2 + 4.6), sz = z + r.uz * (a.w / 2 + 4.6);
+                    if (place(A.silo, sx - nxs * 3, sz - nzs * 3, -nxs, -nzs, k, pal.silo)) f += 9.2;
+                } else extras(b, s, r, mid - r.hw, -nxs, -nzs);
                 t += f;
             } else t += 2;
             yield;
@@ -257,7 +302,8 @@ export function* planSteps(def, { roads, heightAt, waterAt }) {
             }
         }
         const bx = b.x - fx * (b.d / 2 + 6), bz = b.z - fz * (b.d / 2 + 6);
-        if (rnd() < def.shedShare) place(A.shed, bx, bz, fx, fz);
+        const back = toWater && -fx * toWater[0] - fz * toWater[1] > 0.3;
+        if (rnd() < (back ? 1 : def.shedShare)) place(A.shed, bx, bz, fx, fz);
         else if (rnd() < 0.6 && !taken.some(o => overlap(o.r, rect(bx, bz, 1, 0, 1.5, 1.5), 1)) && roadAt(bx, bz).d > 4)
             prop(A.tree, bx, bz, rnd() * 6.28, 0.8 + 0.4 * rnd());
     }
@@ -272,7 +318,10 @@ export function* planSteps(def, { roads, heightAt, waterAt }) {
         streets: streets.map(({ id, a, b, half, walk, bulb, join }) => ({ id, a, b, half, walk, bulb, join })),
         bulbR: def.bulb, buildings, props, green: { x: gx, z: gz, ry: Math.atan2(ux, uz), w: G.w, d: G.d }, spawn: [gx, gz],
         counts: { buildings: buildings.filter(b => b.kind !== 'tower').length, shops, church: buildings.filter(b => b.kind === 'church').length,
-            market: buildings.filter(b => b.kind === 'market').length }
+            market: buildings.filter(b => b.kind === 'market').length,
+            ...(def.template ? { chapel: buildings.filter(b => b.kind === 'chapel').length, barns: buildings.filter(b => b.kind === 'barn').length,
+                silos: buildings.filter(b => b.kind === 'silo').length, hangars: buildings.filter(b => b.kind === 'hangar').length,
+                chalets: buildings.filter(b => b.arch === A.chalet).length, sheds: buildings.filter(b => b.kind === 'shed').length, water: !!toWater } : {}) }
     };
 }
 export function planTown(def, ctx) {
@@ -536,6 +585,53 @@ function makeArchetype(T, id, pal) {
         box(g, 0, 0.45, 0, 1.5, 0.05, 0.03, T_.WHITE, trim, false);
         box(g, 0, 0.85, 0, 1.5, 0.05, 0.03, T_.WHITE, trim, false);
         break;
+    // T-032 L3-1 shared archetypes.
+    case 'barn': {
+        // Built 16 (x) by 12 (z) with the ridge along x, then turned: doors on the gable ends.
+        const from = g.p.length;
+        skirt(16, 12);
+        walls(g, 16, 12, 0, 0.25, 4.6, 1, 99, side => side === 'side' ? T_.MKT : T_.WOOD, white);
+        gable(g, 16, 12, 0, 4.6, 8.4, 0.5, T_.SLATE, slate, white);
+        turn(g, from);
+        break;
+    }
+    case 'silo': {
+        const n = 8, r = 2.1;
+        for (let k = 0; k < n; k++) {
+            const a = k / n * Math.PI * 2, b = (k + 1) / n * Math.PI * 2;
+            const pa = [r * Math.sin(a), 0, r * Math.cos(a)], pb = [r * Math.sin(b), 0, r * Math.cos(b)];
+            quad(g, [pa[0], -SKIRT, pa[2]], [pb[0], -SKIRT, pb[2]], [pb[0], 10, pb[2]], [pa[0], 10, pa[2]], T_.WOOD, white);
+            tri(g, [pa[0] * 1.05, 10, pa[2] * 1.05], [pb[0] * 1.05, 10, pb[2] * 1.05], [0, 11.2, 0], T_.SLATE, slate2);
+        }
+        break;
+    }
+    case 'hangar': {
+        // 30 wide, 24 deep, 6 m walls under a barrel roof (6 segments) running front to back.
+        skirt(30, 24);
+        walls(g, 30, 24, 0, 0.25, 6, 1, 99, side => side === 'front' ? T_.MKT : T_.WOOD, white);
+        const arc = k => { const t = -1 + 2 * k / 6, x = 15.3 * t; return [x, 6 + 3 * Math.sqrt(Math.max(0, 1 - t * t))]; };
+        for (let k = 0; k < 6; k++) {
+            const [x0, y0] = arc(k), [x1, y1] = arc(k + 1);
+            quad(g, [x0, y0, 12.3], [x1, y1, 12.3], [x1, y1, -12.3], [x0, y0, -12.3], T_.SLATE, slate);
+            for (const z of [12, -12]) {
+                const a = [Math.max(-15, Math.min(15, x0)), 6, z], b = [Math.max(-15, Math.min(15, x1)), 6, z];
+                const pts = [a, b, [b[0], Math.max(6, y1), z], [a[0], Math.max(6, y0), z]];
+                quad(g, ...(z > 0 ? pts : [pts[1], pts[0], pts[3], pts[2]]), T_.WOOD, white);
+            }
+        }
+        break;
+    }
+    case 'chalet': {
+        // Two floors, a steep front-facing gable and a wooden balcony.
+        const from = g.p.length;
+        skirt(9, 9);
+        walls(g, 9, 9, 0, 0.25, 6.3, 2, 4.5, (side, i, j, n) => side === 'side' && j === 0 && i === 0 ? T_.DOOR : side === 'side' ? T_.WIN : T_.WOOD, white);
+        gable(g, 9, 9, 0, 6.3, 9.6, 0.7, T_.SLATE, slate2, white);
+        turn(g, from);
+        box(g, 0, 3.3, 4.5 + 0.7, 3.2, 0.12, 0.7, T_.WOOD, wood);
+        box(g, 0, 3.85, 4.5 + 1.35, 3.2, 0.45, 0.05, T_.WOOD, wood, false);
+        break;
+    }
     }
     const geo = new T.BufferGeometry();
     geo.setAttribute('position', new T.Float32BufferAttribute(g.p, 3));
@@ -623,15 +719,103 @@ function dropArray() { this.array = null; }
 // quarter (frustum culled each). ?townfx=<n> replaces the profile default; absent: TOWN_FX below.
 // Phone test 2026-12-21: bit 2 (unlit material) removes the black partial frames on PHONE_MED; every
 // phone, tablet and integrated-GPU profile gets shadows off + unlit (3), DESKTOP_* keeps the lit town.
+// T-032 L3-1: bit 32 vertex-lit town (replaces bit 2 when both are set): lighting is computed per
+// vertex from the sun and the hemisphere light (the same irradiance terms as r160 Lambert, /PI),
+// the fragment shader does one atlas fetch, multiplies it by the interpolated light and adds the
+// lit-window glow. No dynamic lights in the fragment path unless bit 1 is clear (?townfx=34: the
+// sun shadow mask is sampled per fragment). Reachable only by ?townfx=34/35 until the phone A/B.
 export const TOWN_FX = { PHONE_LOW: 3, PHONE_MED: 3, TABLET_MED: 3 };
 export function townFx(profile, flag) {
-    if (flag != null && /^\d+$/.test(flag)) return +flag & 31;
+    if (flag != null && /^\d+$/.test(flag)) return +flag & 63;
     return TOWN_FX[profile] || (/^(PHONE|TABLET|IGPU)_/.test(profile) ? 3 : 0);
 }
+const VLIT_VERT = `uniform vec3 uSunDir;
+uniform vec3 uSunCol;
+uniform vec3 uSky;
+uniform vec3 uGround;
+varying vec2 vTownUv;
+varying vec3 vAmb;
+varying vec3 vSun;
+varying vec3 vTint;
+#include <common>
+#include <fog_pars_vertex>
+#include <shadowmap_pars_vertex>
+void main() {
+    vTownUv = uv;
+    vTint = vec3( 1.0 );
+#ifdef USE_COLOR
+    vTint = color;
+#endif
+#ifdef USE_INSTANCING_COLOR
+    vTint *= instanceColor;
+#endif
+    vec4 worldPosition = vec4( position, 1.0 );
+    vec3 objectNormal = normal;
+#ifdef USE_INSTANCING
+    worldPosition = instanceMatrix * worldPosition;
+    objectNormal = mat3( instanceMatrix ) * objectNormal;
+#endif
+    worldPosition = modelMatrix * worldPosition;
+    vec3 worldNormal = normalize( mat3( modelMatrix ) * objectNormal );
+    vAmb = mix( uGround, uSky, 0.5 * worldNormal.y + 0.5 );
+    vSun = uSunCol * max( dot( worldNormal, uSunDir ), 0.0 );
+    vec4 mvPosition = viewMatrix * worldPosition;
+    gl_Position = projectionMatrix * mvPosition;
+    vec3 transformedNormal = normalize( ( viewMatrix * vec4( worldNormal, 0.0 ) ).xyz );
+#include <shadowmap_vertex>
+#include <fog_vertex>
+}`;
+// The shadow chunks are added to the source only for the shadow variant (fx 34): three resolves
+// #include before the GLSL preprocessor, so an #ifdef would still leave their fetches in the text.
+const VLIT_FRAG = shadow => `uniform sampler2D map;
+uniform float uNight;
+varying vec2 vTownUv;
+varying vec3 vAmb;
+varying vec3 vSun;
+varying vec3 vTint;
+#include <common>
+#include <fog_pars_fragment>
+${shadow ? `#include <packing>
+#include <lights_pars_begin>
+#include <shadowmap_pars_fragment>
+#include <shadowmask_pars_fragment>` : ''}
+void main() {
+    vec4 texel = texture2D( map, vec2( vTownUv.x, vTownUv.y - step( 0.5, uNight ) * 0.5 ) );
+    float glow = uNight * smoothstep( 0.25, 0.4, texel.r - texel.b );
+    vec3 light = vAmb + vSun${shadow ? ' * getShadowMask()' : ''};
+    gl_FragColor = vec4( texel.rgb * vTint * light + glow * vec3( 1.0, 0.78, 0.45 ), 1.0 );
+#include <tonemapping_fragment>
+#include <colorspace_fragment>
+#include <fog_fragment>
+}`;
+// The vertex-lit material; light uniforms follow the scene's sun and hemisphere light (light()).
+function vertexLit(T, atlas, night, shadow) {
+    const L = shadow ? T.UniformsLib.lights : {};
+    const mat = new T.ShaderMaterial({
+        uniforms: T.UniformsUtils.merge([T.UniformsLib.fog, L, {
+            map: { value: null }, uSunDir: { value: new T.Vector3(0, 1, 0) }, uSunCol: { value: new T.Color(0, 0, 0) },
+            uSky: { value: new T.Color(0.3, 0.3, 0.3) }, uGround: { value: new T.Color(0.1, 0.1, 0.1) } }]),
+        vertexShader: VLIT_VERT, fragmentShader: VLIT_FRAG(shadow), vertexColors: true, fog: true, lights: !!shadow
+    });
+    mat.uniforms.map.value = atlas;
+    mat.uniforms.uNight = night;
+    return mat;
+}
+// Per frame, no allocation: sun direction and colour, sky/ground (hemisphere) over PI as r160 Lambert.
+function light(mat, sunVector, sun, hemi) {
+    const u = mat.uniforms;
+    if (sunVector && sunVector.lengthSq() > 0) u.uSunDir.value.copy(sunVector).normalize();
+    if (sun) u.uSunCol.value.copy(sun.color).multiplyScalar(sun.intensity / Math.PI);
+    if (hemi) {
+        u.uSky.value.copy(hemi.color).multiplyScalar(hemi.intensity / Math.PI);
+        u.uGround.value.copy(hemi.groundColor).multiplyScalar(hemi.intensity / Math.PI);
+    }
+}
 export function installTown({ THREE: T, CANNON: C, scene, physicsWorld, def, heightAt, waterAt, roads, profile = '',
-    material = null, sunVector = null, laneMaterial = () => null, fx = townFx(profile) }) {
-    const [NX, NZ] = def.node, device = profile.split('_')[0], { load, unload } = def.stream || TOWN;
-    let state = 'idle', job = null, plan = null, kit = null, gen = 0, renderer = null, view = null, compiling = false;
+    material = null, sunVector = null, sunLight = null, laneMaterial = () => null, fx = townFx(profile), bodyCap = null }) {
+    // L3-1: a town streams around its hub (index.js: the plan origin from towns/maps.js); the node otherwise.
+    const [NX, NZ] = def.hub || def.node, device = profile.split('_')[0], { load, unload } = def.stream || TOWN;
+    let state = 'idle', job = null, plan = null, kit = null, gen = 0, renderer = null, view = null, compiling = false, hemi = null;
     const night = { value: 0 };
     const stats = { builds: 0, disposals: 0, buildMs: 0, maxSliceMs: 0, maxStepMs: 0, maxStep: -1, showMs: 0, live: 0, peak: 0, created: 0, dropped: 0, ready: false };
     // ---- colliders: static boxes within TOWN.reach of the player or the driven car.
@@ -655,7 +839,7 @@ export function installTown({ THREE: T, CANNON: C, scene, physicsWorld, def, hei
         return s;
     }
     function acquire(i) {
-        if (live.length >= TOWN.maxBodies) { stats.dropped++; return; }
+        if (live.length >= TOWN.maxBodies || bodyCap && bodyCap.live >= bodyCap.max) { stats.dropped++; return; }
         const c = B[i];
         let body = pool.pop();
         if (!body) {
@@ -676,6 +860,7 @@ export function installTown({ THREE: T, CANNON: C, scene, physicsWorld, def, hei
         physicsWorld.addBody(body);
         bodies[i] = body;
         live.push(i);
+        if (bodyCap) bodyCap.live++;
     }
     function release(slot) {
         const i = live[slot], body = bodies[i];
@@ -684,6 +869,7 @@ export function installTown({ THREE: T, CANNON: C, scene, physicsWorld, def, hei
         pool.push(body);
         live[slot] = live[live.length - 1];
         live.pop();
+        if (bodyCap) bodyCap.live--;
     }
     let lastX = NaN, lastZ = NaN, lastU = NaN, lastV = NaN;
     function colliders(x, z, u, v, force) {
@@ -728,9 +914,10 @@ export function installTown({ THREE: T, CANNON: C, scene, physicsWorld, def, hei
         const atlas = new T.CanvasTexture(canvas);
         atlas.colorSpace = T.SRGBColorSpace;
         atlas.anisotropy = device === 'DESKTOP' ? 8 : device === 'TABLET' ? 4 : 2;
-        const mat = fx & 2 ? new T.MeshBasicMaterial({ map: atlas, vertexColors: true })
+        const mat = fx & 32 ? vertexLit(T, atlas, night, !(fx & 1))
+            : fx & 2 ? new T.MeshBasicMaterial({ map: atlas, vertexColors: true })
             : new T.MeshLambertMaterial({ map: atlas, vertexColors: true });
-        if (!(fx & 2)) mat.onBeforeCompile = shader => {
+        if (!(fx & 34)) mat.onBeforeCompile = shader => {
             shader.uniforms.uNight = night;
             shader.fragmentShader = 'uniform float uNight;\n' + shader.fragmentShader
                 .replace('#include <map_fragment>', `float townGlow = 0.0;
@@ -741,7 +928,7 @@ export function installTown({ THREE: T, CANNON: C, scene, physicsWorld, def, hei
 #endif`)
                 .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n    totalEmissiveRadiance += townGlow * vec3( 1.0, 0.78, 0.45 );');
         };
-        mat.customProgramCacheKey = () => fx & 2 ? 'w2town-basic' : 'w2town';
+        mat.customProgramCacheKey = () => fx & 32 ? (fx & 1 ? 'w2town-vlit' : 'w2town-vlit-shadow') : fx & 2 ? 'w2town-basic' : 'w2town';
         yield;
         const group = new T.Group();
         group.name = 'W2 town ' + def.id;
@@ -867,7 +1054,8 @@ export function installTown({ THREE: T, CANNON: C, scene, physicsWorld, def, hei
         if (B) colliders(x, z, u, v, force);
         if (sunVector) night.value = Math.min(1, Math.max(0, (0.06 - sunVector.y) / 0.12));
         // fx 2: the unlit material follows the sun as one scalar (dark at night, full by day).
-        if (kit && fx & 2 && sunVector) kit.mat.color.setScalar(0.35 + 0.65 * Math.min(1, Math.max(0, sunVector.y * 2 + 0.2)));
+        if (kit && fx & 32) light(kit.mat, sunVector, sunLight, hemi || (hemi = scene.children.find(o => o.isHemisphereLight)));
+        else if (kit && fx & 2 && sunVector) kit.mat.color.setScalar(0.35 + 0.65 * Math.min(1, Math.max(0, sunVector.y * 2 + 0.2)));
     }
     return {
         update, dispose, night, fx,
