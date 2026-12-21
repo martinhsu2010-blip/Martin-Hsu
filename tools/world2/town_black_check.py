@@ -320,7 +320,8 @@ def bk6(pages, profile, a):
     errors = [e for o in opened.values() for e in o[2]]
     for o in opened.values():
         o[0].close()
-    same = all(all(h[k] == b[k] for k in h) for h, b in zip(last['head'], last['base']))
+    # programs/geometries also vary between two loads of main (async car and character models): reported only.
+    same = all(all(h[k] == b[k] for k in ('calls', 'triangles')) for h, b in zip(last['head'], last['base']))
     return tc.gate('BK6', ratio <= 1.05 and same and not errors, dict(profile=profile, medianMs=med, headOverBase=round(ratio, 3),
                    fx35OverFx3=round(sum(med['head']) / sum(med['fx3']), 3), counts=last, errors=errors[:3]))
 
