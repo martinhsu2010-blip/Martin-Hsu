@@ -199,10 +199,11 @@ gate('TD9', () => {
     // T-032 MD: the lock follows main at the MD start (8a6cddd: the vh-2026-12-21-03 release changed
     // sw.js after the L3-0 base 8c35537). terrain.js and water.js leave the list: the MD spec lets it
     // change them (Int16 terrain levels, ring-0 heights from them). The other four stay locked.
+    // sw.js is not locked: every release bumps its CACHE (Claude only), which broke TD9 from vh-2026-12-21-04 on.
     const base = baseArg >= 0 ? args[baseArg + 1] : '8a6cddd4524c95bffe012a7bc157c0299236a86d';
     const hash = s => createHash('sha256').update(s).digest('hex');
     const out = {base: base.slice(0, 12)};
-    for (const f of ['index.html', 'js/world2/base.js', 'js/world2/roads.js', 'sw.js']) {
+    for (const f of ['index.html', 'js/world2/base.js', 'js/world2/roads.js']) {
         const a = hash(readFileSync(f)), b = hash(execFileSync('git', ['show', base + ':' + f], {maxBuffer: 1e8}));
         assert.equal(a, b, f + ' changed');
         out[f] = a.slice(0, 12);

@@ -621,10 +621,12 @@ function dropArray() { this.array = null; }
 // MeshBasicMaterial, no glow patch: r160 Lambert is per-fragment, so this is the cheapest lit-alike
 // path), 4 street mesh off, 8 every second instance only, 16 one InstancedMesh per archetype
 // quarter (frustum culled each). ?townfx=<n> replaces the profile default; absent: TOWN_FX below.
-export const TOWN_FX = { PHONE_LOW: 1, PHONE_MED: 1, TABLET_MED: 1 };
+// Phone test 2026-12-21: bit 2 (unlit material) removes the black partial frames on PHONE_MED; every
+// phone, tablet and integrated-GPU profile gets shadows off + unlit (3), DESKTOP_* keeps the lit town.
+export const TOWN_FX = { PHONE_LOW: 3, PHONE_MED: 3, TABLET_MED: 3 };
 export function townFx(profile, flag) {
     if (flag != null && /^\d+$/.test(flag)) return +flag & 31;
-    return TOWN_FX[profile] || 0;
+    return TOWN_FX[profile] || (/^(PHONE|TABLET|IGPU)_/.test(profile) ? 3 : 0);
 }
 export function installTown({ THREE: T, CANNON: C, scene, physicsWorld, def, heightAt, waterAt, roads, profile = '',
     material = null, sunVector = null, laneMaterial = () => null, fx = townFx(profile) }) {
