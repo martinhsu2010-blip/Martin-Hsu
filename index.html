@@ -15920,8 +15920,8 @@
                     s.probeMs = performance.now() - t;
                     black /= GRID * GRID;
                     if (nan > 0) s.nanFrames++;
-                    // A fifth of the canvas: dark objects stay below it, the reported frames are 25-100 %.
-                    if (black >= 0.2) {
+                    // A quarter of the canvas: the reported frames are 25-100 % black.
+                    if (black >= 0.25) {
                         s.blackFrames++;
                         const c = camera.position, e = { frame: s.frames, black, columns: grid.reduce((m, n) => m + (n > GRID / 2 ? '#' : '.'), ''), nonFinite: nan, ms, x: +c.x.toFixed(1), y: +c.y.toFixed(1), z: +c.z.toFixed(1), yaw: +CAM.yaw.toFixed(2) };
                         s.lastBlack = e;
