@@ -21,6 +21,9 @@ baseline value is printed next to each one. Game default sun (the page as loaded
   6 minimap:   drawLand at 8 m per pixel over the whole grid: river centreline points every 20 m from
                x = -1080 to 440 read water blue (B >= R + 40) for >= 98 %; land pixels farther than
                riverWidth + 24 m from the centreline stay (80,116,85); no transparent pixel in the grid.
+               L2a-3b: probes within half a road stroke + 1 px of an active road (or a platform disc
+               + 1 px) are road pixels: excluded from the blue/land counts and must read road-light
+               (R >= 120, G >= 130); every other probe keeps the exact rule (river2: all 24 minus road).
   7 budgets:   PHONE_LOW and DESKTOP_HIGH, paired: draw calls, triangles, geometries, textures and water
                calls/triangles/textures identical at the water_check poses; world2.updateMs p95 <= 4 ms,
                max <= 8 ms (head).
@@ -229,7 +232,28 @@ MEASURE = """async ({longT}) => {
         }
         return { pixels: n, sandFrac: +(sand / Math.max(1, n)).toFixed(4) };
     }
-    function minimap() {
+    async function minimap() {
+        // L2a-3b draws the road network over land and river (spec widths in 8 m pixels). Pixels
+        // within half a stroke + 1 px of an active road centre line (or a platform disc + 1 px)
+        // are road pixels: they are excluded from the land/river probes and must read road-light.
+        const { ROADS2, DECKS } = await import('/js/world2/roads.js');
+        const WIDTH = { freeway: 3, coast: 2, lane: 1, mountain: 1.5 };
+        const strokes = ROADS2.filter(r => !r.needsDeck || r.deck).map(r => {
+            const reach = (WIDTH[r.cls] / 2 + 1) * 8;
+            const xs = r.pts.map(p => p[0]), zs = r.pts.map(p => p[1]);
+            return { pts: r.pts, reach, box: [Math.min(...xs) - reach, Math.max(...xs) + reach, Math.min(...zs) - reach, Math.max(...zs) + reach] };
+        });
+        const discs = DECKS.filter(d => d.kind === 'platform').map(d => [d.pts[0][0], d.pts[0][1], d.half + 8]);
+        const onRoad = (x, z) => discs.some(([u, v, r]) => Math.hypot(x - u, z - v) <= r) || strokes.some(({ pts, reach, box }) => {
+            if (x < box[0] || x > box[1] || z < box[2] || z > box[3]) return false;
+            for (let i = 1; i < pts.length; i++) {
+                const [a, b] = pts[i - 1], dx = pts[i][0] - a, dz = pts[i][1] - b;
+                const t = Math.max(0, Math.min(1, ((x - a) * dx + (z - b) * dz) / (dx * dx + dz * dz)));
+                if (Math.hypot(x - a - t * dx, z - b - t * dz) <= reach) return true;
+            }
+            return false;
+        });
+        const roadLight = p => p[0] >= 120 && p[1] >= 130 && p[3] === 255;
         const G = { x0: -1664, z0: -2820, step: 4, nx: 1122, nz: 1561 };
         const cw = Math.ceil(G.nx / 2), ch = Math.ceil(G.nz / 2), left = G.x0 - 4, top = G.z0 - 4;
         const c = document.createElement('canvas'); c.width = cw; c.height = ch;
@@ -237,21 +261,24 @@ MEASURE = """async ({longT}) => {
         w.drawLand(g, left, top, 1 / 8);
         const d = g.getImageData(0, 0, cw, ch).data;
         const at = (x, z) => { const i = Math.floor((x - left) / 8), j = Math.floor((z - top) / 8); const k = (j * cw + i) * 4; return [d[k], d[k + 1], d[k + 2], d[k + 3]]; };
-        let pts = 0, blue = 0; const misses = [];
+        let pts = 0, blue = 0, roadPts = 0, roadOk = 0; const misses = [];
         for (let x = -1080; x <= 440; x += 20) {
-            const p = at(x, W.riverCenter(x)); pts++;
+            const p = at(x, W.riverCenter(x));
+            if (onRoad(x, W.riverCenter(x))) { roadPts++; if (roadLight(p)) roadOk++; continue; }
+            pts++;
             if (p[2] >= p[0] + 40 && p[3] === 255) blue++; else misses.push([x, p]);
         }
         // S2e-3 adds a second ribbon on positive terrain. Keep the first 77 probes separate.
-        let end2 = W.river2StartX, blue2 = 0;
+        let end2 = W.river2StartX, blue2 = 0, road2 = 0;
         if (W.river2Center) {
             while (end2 < 1981 && w.heightAt(end2, W.river2Center(end2)) >= .05) end2 += .5;
             for (let x = W.river2StartX + 12; x < end2; x += 20) {
                 const p = at(x, W.river2Center(x));
+                if (onRoad(x, W.river2Center(x))) { roadPts++; road2++; if (roadLight(p)) roadOk++; continue; }
                 if (p[2] >= p[0] + 40 && p[3] === 255) blue2++;
             }
         }
-        let landN = 0, landOk = 0, transparent = 0;
+        let landN = 0, landOk = 0, transparent = 0, roadLand = 0;
         for (let j = 0; j < ch; j++) for (let i = 0; i < cw; i++) {
             const k = (j * cw + i) * 4;
             if (d[k + 3] !== 255) transparent++;
@@ -261,14 +288,15 @@ MEASURE = """async ({longT}) => {
             if (x > -1120 && x < 500 && Math.abs(z - W.riverCenter(x)) < W.riverWidth(x) + 24) continue;
             if (x >= W.river2StartX - 4 && x <= end2 + 24 + 4 &&
                 Math.abs(z - W.river2Center(x)) < W.river2Width(x) + 24) continue;
+            if (onRoad(x, z)) { roadLand++; continue; }
             landN++;
             if (d[k] === 80 && d[k + 1] === 116 && d[k + 2] === 85) landOk++;
         }
-        return { pts, blue, blue2, blueFrac: +(blue / pts).toFixed(4), misses: misses.slice(0, 6), landN, landFrac: +(landOk / landN).toFixed(4), transparent };
+        return { pts, blue, blue2, road2, roadPts, roadOk, roadLand, blueFrac: +(blue / pts).toFixed(4), misses: misses.slice(0, 6), landN, landFrac: +(landOk / landN).toFixed(4), transparent };
     }
     const saved = [camera.position.clone(), camera.quaternion.clone()];
     const res = {};
-    res.minimap = minimap();
+    res.minimap = await minimap();
     res.seam = seam();
     res.box = boxTest();
     res.driving = driving();
@@ -357,7 +385,9 @@ def gates(m):
         ('2_no_seam', f['seam']['dLuma'] <= 0.06 and f['seam']['dRgb'] <= 30, f['seam']),
         ('4_under_water_visible_and_tinted', f['box']['dR'] >= 12 and f['box']['R'] < 215, f['box']),
         ('5_driving_warm_pixels_<=10%', f['driving']['sandFrac'] <= 0.10, f['driving']),
-        ('6_minimap', f['minimap']['blueFrac'] >= 0.98 and f['minimap']['blue2'] == 24 and f['minimap']['landFrac'] == 1 and
+        ('6_minimap', f['minimap']['blueFrac'] >= 0.98 and f['minimap']['blue2'] + f['minimap']['road2'] == 24 and
+         f['minimap']['blue2'] == 24 - f['minimap']['road2'] and f['minimap']['roadOk'] == f['minimap']['roadPts'] and
+         f['minimap']['landFrac'] == 1 and
          f['minimap']['transparent'] == 0, f['minimap']),
     ]
 

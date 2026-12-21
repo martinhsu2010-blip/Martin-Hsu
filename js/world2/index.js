@@ -47,6 +47,10 @@ function limit(body, heightAt, clearance) {
     body.aabbNeedsUpdate = true;
 }
 
+// Minimap road strokes in baked pixels (8 m): light tones that read on land green and sea blue.
+export const MAP_ROADS = { freeway: [3, 'rgb(244,236,206)'], coast: [2, 'rgb(236,220,168)'],
+    lane: [1, 'rgb(222,222,214)'], mountain: [1.5, 'rgb(226,206,168)'] };
+
 // Bake the coastline once at 8 m per pixel. Both map scales then need just one canvas blit.
 // S2c-3: water (sea and lagoon, grid <= 0) dark blue, land green, then the whole river as a blue ribbon
 // (2 * riverWidth wide, waterfall strip included) from x = -1080 into the lagoon.
@@ -91,6 +95,25 @@ function landMask(grid, river2EndX) {
     ribbon(-1080, end, riverCenter, riverWidth, px);
     if (river2EndX !== undefined)
         ribbon(waterModule.river2StartX, river2EndX + 24, waterModule.river2Center, waterModule.river2Width, px / 2);
+    // L2a-3b: the road network on top (decks in their class colour), platforms as discs.
+    ctx.lineCap = ctx.lineJoin = 'round';
+    for (const cls of ['mountain', 'lane', 'coast', 'freeway']) {
+        const [width, colour] = MAP_ROADS[cls];
+        ctx.lineWidth = width;
+        ctx.strokeStyle = colour;
+        ctx.beginPath();
+        for (const r of ROADS2) {
+            if (r.cls !== cls || r.needsDeck && !r.deck) continue;
+            r.pts.forEach(([x, z], i) => i ? ctx.lineTo((x - left) / px, (z - top) / px) : ctx.moveTo((x - left) / px, (z - top) / px));
+        }
+        ctx.stroke();
+    }
+    ctx.fillStyle = MAP_ROADS.freeway[1];
+    for (const d of DECKS) if (d.kind === 'platform') {
+        ctx.beginPath();
+        ctx.arc((d.pts[0][0] - left) / px, (d.pts[0][1] - top) / px, d.half / px, 0, Math.PI * 2);
+        ctx.fill();
+    }
     return (g,x,z,scale) => g.drawImage(image,(left-x)*scale,(top-z)*scale,w*px*scale,h*px*scale);
 }
 
