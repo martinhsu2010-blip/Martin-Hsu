@@ -164,11 +164,13 @@ try {
             w.prime(b.position.x, b.position.z);
             window.primed = arguments[0][0];
         }
+        // 3000 frames (about 60 ms) per batch: 600-frame batches are only ~12 ms here and a
+        // CI runner's timer jitter alone moves their ratio by several percent.
         const start = performance.now();
-        for (let i = 0; i < 600; i++) {
+        for (let i = 0; i < 3000; i++) {
             STATE.time += dt; w.update(b.position.x, b.position.z, dt); physicsWorld.step(dt); car.update(dt);
         }
-        return (performance.now() - start) / 600;
+        return (performance.now() - start) / 3000;
     }
     for (const [name, pose] of [['spawn', [0, null, 0]], ['I15 rim', [1980, 5, 300]]]) {
         const pages = [await open(url), await open(baseUrl)], ratios = [], ms = [];
@@ -181,9 +183,11 @@ try {
             ms.push(times);
         }
         const live = await pages[0].evaluate(() => __VH.world2.rails.live);
-        const median = ratios.sort((a, b) => a - b)[7], us = ms.map(t => t.map(v => v * 1000)).sort((a, b) => a[0] - b[0])[7];
-        const detail = `median ${median.toFixed(3)}, ${us[0].toFixed(1)} vs ${us[1].toFixed(1)} us/frame, ${live} rail bodies live`;
-        if (name === 'spawn') gate('RD2 step ratio (D6 pose)', median <= 1.03, detail);
+        // Gate on the fastest batch of each side (pure CPU work: noise only adds time);
+        // the paired median is printed beside it.
+        const median = ratios.sort((a, b) => a - b)[7], fast = [0, 1].map(k => Math.min(...ms.map(t => t[k])) * 1000), ratio = fast[0] / fast[1];
+        const detail = `fastest ${ratio.toFixed(3)} (${fast[0].toFixed(1)} vs ${fast[1].toFixed(1)} us/frame), paired median ${median.toFixed(3)}, ${live} rail bodies live`;
+        if (name === 'spawn') gate('RD2 step ratio (D6 pose)', ratio <= 1.03, detail);
         else console.log('RD2 step ratio (I15 rim, reported)', detail);
         for (const p of pages) await p.close();
     }
