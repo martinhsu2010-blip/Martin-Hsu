@@ -489,6 +489,15 @@ FX = r"""async () => {
     // Splash cost at the lagoon pose.
     {
         const pose = { x: 150, z: 300 };
+        // L3-1: a town whose build started at an earlier pose (Midvale, 300 m from the water poses) stays
+        // resident here (580 m < 650 m unload) and finishes its sliced build on later updates: let it
+        // finish before both counts, so idle and active see the same scene.
+        if (w.townsReady) {
+            await w.townsReady();
+            w.prime(pose.x, pose.z);
+            const busy = () => [...w.towns.values()].some(t => !t.stats.ready && t.state !== 'idle');
+            for (let i = 0; i < 2000 && busy(); i++) w.update(pose.x, pose.z, DT);
+        }
         w.prime(pose.x, pose.z);
         const y = H(pose.x, pose.z);
         camera.position.set(150, y + 16, 300); camera.lookAt(320, 0, 470); camera.updateMatrixWorld(true);

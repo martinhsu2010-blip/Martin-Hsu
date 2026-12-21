@@ -566,7 +566,10 @@ def check_rails(browser, url, profile, directory):
     assert h['triangles'] <= b['triangles'] + 2000, 'triangles'
     assert h['lights'] == b['lights']
     assert lh['heap'] <= lb['heap'] + 2 * 1024**2, 'heap'
-    assert lh['install'] <= lb['install'] + 60, 'install'
+    # L3-1: install time is gated by rc7_timing (paired against the PR's own base, +60 ms, and a cumulative
+    # cap against L2a-C); against the fixed 3b build here only that cumulative cap applies (the +60 ms
+    # against a fixed SHA is the creep the spec retired: it failed on PHONE_MED with the PR itself at -6.8 ms paired).
+    assert lh['install'] <= lb['install'] + RC7_CUMULATIVE_MS, 'install'
     assert lh['bake'] <= 1.30 * lb['bake'], 'bake'
     print('RD budgets PASS', profile, flush=True)
 
