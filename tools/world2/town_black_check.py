@@ -185,16 +185,16 @@ def show(sha, path):
 
 
 class Pages:
-    """Opens pages; `town` / `html` serve that commit's file instead of the working tree's."""
+    """Opens pages; `town` / `index` serve that commit's file instead of the working tree's."""
     def __init__(self, browser, url):
         self.browser, self.url = browser, url
 
-    def open(self, profile, query, viewport=(844, 390), town=None, html=None, setup=True, town_id='capeside'):
+    def open(self, profile, query, viewport=(844, 390), town=None, index=None, setup=True, town_id='capeside'):
         new = self.browser.new_context
 
         def patched(**kw):
             ctx = new(**kw)
-            for sha, path, kind in ((town, 'js/world2/town.js', 'text/javascript'), (html, 'index.html', 'text/html')):
+            for sha, path, kind in ((town, 'js/world2/town.js', 'text/javascript'), (index, 'js/world2/index.js', 'text/javascript')):
                 if sha:
                     body = show(sha, path)
                     ctx.route('**/' + path + '*', lambda route, request=None, *, b=body, k=kind: route.fulfill(body=b, content_type=k))
@@ -266,7 +266,7 @@ def bk5(pages, profile, a):
     ok &= not off['diag'] and not off['box'] and not errors
     ctx.close()
     ctx, page, errors = pages.open(profile, '?world=2&town=capeside&diag=1')
-    page.evaluate('for (let i = 0; i < 45; i++) S.tick(40)')
+    page.evaluate('if (!window.__diag) throw Error("no diag"); for (let i = 0; i < 45; i++) S.tick(40)')
     d = page.evaluate('__diag.snapshot()')
     good = d['probes'] >= 3 and d['blackFrames'] == 0 and d['nanFrames'] == 0 and d['glErrors'] == 0 and d['rows'][-1][3] > 5
     # Forced fault: a NaN material and a black canvas must be counted.
@@ -300,11 +300,11 @@ def bk5(pages, profile, a):
 
 
 def bk6(pages, profile, a):
-    """Interleaved rounds of the same poses: base (main's town.js and index.html), head, head with townfx 3."""
-    sides = dict(base=dict(town=a.base, html=a.base, q=''), head=dict(q=''), fx3=dict(q='&townfx=3'))
+    """Interleaved rounds of the same poses: base (main's town.js and index.js), head, head with townfx 3."""
+    sides = dict(base=dict(town=a.base, index=a.base, q=''), head=dict(q=''), fx3=dict(q='&townfx=3'))
     opened, poses = {}, None
     for k, v in sides.items():
-        opened[k] = pages.open(profile, '?world=2&town=capeside' + v['q'], town=v.get('town'), html=v.get('html'))
+        opened[k] = pages.open(profile, '?world=2&town=capeside' + v['q'], town=v.get('town'), index=v.get('index'))
         if poses is None:
             p = opened[k][1].evaluate(tc.POSES, 'capeside')
             poses = [p['street'][:5], p['church'][:5], p['aerial'][:5]]
