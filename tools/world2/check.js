@@ -75,11 +75,14 @@ export function setup({C,profile,Broadphase,renderer,scene,camera,render,legacyH
     // Collect discarded warm-up worlds and their typed-array backing stores.
     gc();
     gc();
+    // C4 (D-305 rule): 60 cycles, two gc() per sample like `before`.
     const before=counts(w),samples=[];
-    for(let i=0;i<10;i++) {cycle();samples.push(heap())}
+    for(let i=0;i<60;i++) {cycle();gc();samples.push(heap())}
     const after=counts(w);
-    return {before,after,samples,delta:after.heap-before.heap,
-      increasing:samples.every((v,i)=>!i||v>samples[i-1]),
+    let largest=0;
+    for(let i=30;i<60;i++) largest=Math.max(largest,samples[i]-samples[i-1]);
+    return {before,after,samples,delta:samples[59]-before.heap,largest,
+      growth:samples[59]-samples[29]-largest,
       exact:['bodies','geometries','textures'].every(k=>before[k]===after[k])};
   }
   function car(w,x,y,z) {
