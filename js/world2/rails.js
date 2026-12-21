@@ -17,7 +17,7 @@ export const RAIL = {
     span: 72,        // longest run one body covers (m)
     friction: 0.1,
     quantum: 0.05,   // box half-length step (shared shapes)
-    platform: 42,
+    platform: 42, near: 250,
     slab: 0.8        // slab edge = half + 0.8 (roadmesh buildStructures W)
 };
 
@@ -171,6 +171,16 @@ function clearRuns(line, all, cells, skip) {
 
 // Returns {pieces: [{a:[x,y,z], b:[x,y,z], deck, side}], groups: [[first, end)], length, perDeck}
 export function planRails(decks, roads = []) {
+    const job = planSteps(decks, roads);
+    for (;;) {
+        const r = job.next();
+        if (r.done) return r.value;
+    }
+}
+
+// The plan as a generator that yields after the surface hash and after each deck,
+// so installRails can spread it over frames.
+export function* planSteps(decks, roads = []) {
     const R = RAIL.platform, pieces = [], perDeck = {}, groups = [];
     // Consecutive pieces of one run share a compound body (<= group shapes, <= span m).
     const add = (deck, side, boxes) => {
@@ -185,7 +195,9 @@ export function planRails(decks, roads = []) {
         }
     };
     const all = railSurfaces(decks, roads), cells = hashSurfaces(all);
+    yield;
     for (const d of decks) {
+        yield;
         const lines = [];
         if (d.kind === 'platform') {
             const [cx, cz] = d.pts[0], k = Math.ceil(2 * Math.PI * R / 0.5), ring = [];
@@ -228,6 +240,22 @@ export function railBoxes(plan) {
     return B;
 }
 
+// Packs a Map of cell key -> index list into one Int32Array: the Map keeps small-integer
+// slots only (no typed array per cell). Cell k lists L[S[2s]] .. L[S[2s+1]-1], s = slot.get(k).
+function packCells(grid) {
+    let total = 0;
+    for (const v of grid.values()) total += v.length;
+    const slot = new Map(), S = new Int32Array(grid.size * 2), L = new Int32Array(total);
+    let n = 0, at = 0;
+    for (const [k, v] of grid) {
+        slot.set(k, n);
+        S[2 * n] = at;
+        for (const i of v) L[at++] = i;
+        S[2 * n++ + 1] = at;
+    }
+    return { slot, S, L };
+}
+
 export function installRails(C, world, decks, roads = []) {
     const material = new C.Material('railMaterial');
     material.restitution = 0;
@@ -241,12 +269,34 @@ export function installRails(C, world, decks, roads = []) {
         if (!s) shapes.set(key, s = new C.Box(new C.Vec3(key * RAIL.quantum, hy, hz)));
         return s;
     };
-    // The plan (about 10-30 ms) is built off the install path: on the first update or
-    // prime after install, or on an idle task, whichever comes first.
-    let summary = null, B, groups, n = 0, G, R, cells, bodies, owner, stamp;
-    function build() {
-        if (summary) return;
-        const plan = planRails(decks, roads);
+    // The plan (about 10-30 ms) is not built at install: it starts when the player or the
+    // car comes within about RAIL.near of a deck centreline and runs about 3 ms per update until
+    // done (a car at 50 m/s covers ~20 m meanwhile, well inside the 120 m load radius); a
+    // prime (teleport) that close builds it at once. Nothing is allocated for it before that.
+    let summary = null, job = null, B, groups, n = 0, G, R, cells, bodies, owner, stamp;
+    // 128 m cells within RAIL.near of a deck centreline (a Set lookup per update until built).
+    const zone = new Set();
+    for (const d of decks) {
+        const near = RAIL.near + (d.kind === 'platform' ? RAIL.platform : d.half), p = d.pts;
+        for (let i = 0; i < p.length; i++) {
+            const a = p[i], b = p[Math.min(i + 1, p.length - 1)];
+            for (let u = Math.floor((Math.min(a[0], b[0]) - near) / 128); u <= Math.floor((Math.max(a[0], b[0]) + near) / 128); u++)
+                for (let v = Math.floor((Math.min(a[1], b[1]) - near) / 128); v <= Math.floor((Math.max(a[1], b[1]) + near) / 128); v++) zone.add(u * 4096 + v);
+        }
+    }
+    const approaching = (x, z) => zone.has(Math.floor(x / 128) * 4096 + Math.floor(z / 128));
+    function step(ms) {
+        if (summary) return true;
+        job = job || planSteps(decks, roads);
+        const start = performance.now();
+        for (;;) {
+            const r = job.next();
+            if (r.done) { finish(r.value); job = null; return true; }
+            if (performance.now() - start > ms) return false;
+        }
+    }
+    function build() { step(Infinity); }
+    function finish(plan) {
         B = Float32Array.from(railBoxes(plan));
         n = plan.groups.length;
         groups = Int32Array.from(plan.groups.flat());
@@ -277,13 +327,11 @@ export function installRails(C, world, decks, roads = []) {
                     grid.get(k).push(g);
                 }
         }
-        cells = new Map();
-        for (const [k, v] of grid) cells.set(k, Int32Array.from(v));
+        cells = packCells(grid);
         bodies = new Array(n).fill(null);
         owner = new Int32Array(n).fill(-1);
         stamp = new Uint32Array(n);
     }
-    setTimeout(build, 0);
     // Bodies are created on demand (never more than RAIL.max) and then pooled.
     const pool = [], live = new Int32Array(RAIL.max);
     let created = 0;
@@ -429,10 +477,10 @@ export function installRails(C, world, decks, roads = []) {
         const r = RAIL.load;
         for (let a = Math.floor((x - r) / 32); a <= Math.floor((x + r) / 32); a++)
             for (let b = Math.floor((z - r) / 32); b <= Math.floor((z + r) / 32); b++) {
-                const list = cells.get(a * 4096 + b);
-                if (!list) continue;
-                for (let k = 0; k < list.length; k++) {
-                    const g = list[k];
+                const c = cells.slot.get(a * 4096 + b);
+                if (c === undefined) continue;
+                for (let k = cells.S[2 * c], end = cells.S[2 * c + 1]; k < end; k++) {
+                    const g = cells.L[k];
                     if (stamp[g] === frame || owner[g] >= 0) continue;
                     stamp[g] = frame;
                     if (dist2(g, x, z) < near) acquire(g);
@@ -441,7 +489,11 @@ export function installRails(C, world, decks, roads = []) {
     }
     // Call between world steps with the player and (when driving) the car position.
     function update(x, z, u = x, v = z, force = false) {
-        build();
+        if (!summary) {
+            if (force) build();
+            else if (!job && !approaching(x, z) && !approaching(u, v)) return false;
+            else if (!step(3)) return false;
+        }
         materials();
         // Re-plan after 2 m of travel (well inside the 20 m hysteresis).
         if (!force && (x - lastX) ** 2 + (z - lastZ) ** 2 < 4 && (u - lastU) ** 2 + (v - lastV) ** 2 < 4) return false;
@@ -456,7 +508,7 @@ export function installRails(C, world, decks, roads = []) {
         if (liveCount > peak) peak = liveCount;
         return true;
     }
-    return { get plan() { build(); return summary; }, get boxes() { build(); return B; }, update, set focus(b) { focus = b; }, get focus() { return focus; }, get guards() { return guards; }, prime: (x, z, u, v) => summary ? update(x, z, u, v, true) : false, material,
+    return { get plan() { build(); return summary; }, get boxes() { build(); return B; }, update, set focus(b) { focus = b; }, get focus() { return focus; }, get guards() { return guards; }, prime: (x, z, u = x, v = z) => summary || approaching(x, z) || approaching(u, v) ? update(x, z, u, v, true) : false, material,
         get live() { return liveCount; }, get liveShapes() { return shapeCount; }, get dropped() { return dropped; },
         get peak() { return peak; }, get shapes() { return shapes.size; },
         liveBodies: () => Array.from(live.subarray(0, liveCount), g => bodies[g]), get created() { return created; } };
@@ -467,7 +519,33 @@ export function installRails(C, world, decks, roads = []) {
 // that scrapes the rail can drop into it. Fill the joints with vertex discs (same radius
 // half + 0.5 and 3 m level window as deckIndex). Returns the same quantised numbers.
 export function deckJoints(decks, base) {
-    const cells = new Map(), V = [];
+    // The wedge table is built on the first query inside a 256 m cell that holds a deck
+    // bend: nothing but this small cell set is kept until a car or the player gets there.
+    const near = new Set();
+    for (const d of decks) {
+        if (d.kind === 'platform') continue;
+        const r = d.half + 0.5;
+        for (let i = 1; i < d.pts.length - 1; i++) {
+            const [x, z] = d.pts[i];
+            for (let a = Math.floor((x - r) / 256); a <= Math.floor((x + r) / 256); a++)
+                for (let b = Math.floor((z - r) / 256); b <= Math.floor((z + r) / 256); b++) near.add(a * 4096 + b);
+        }
+    }
+    let table = null;
+    function deckHeightAt(x, z, yRef = NaN) {
+        const y = base(x, z, yRef);
+        if (y !== null) return y;
+        if (!table) {
+            if (!near.has(Math.floor(x / 256) * 4096 + Math.floor(z / 256))) return null;
+            table = joints(decks);
+        }
+        return table(x, z, yRef);
+    }
+    return deckHeightAt;
+}
+
+function joints(decks) {
+    const grid = new Map(), V = [], Y = [];
     for (const d of decks) {
         if (d.kind === 'platform') continue;
         const r = d.half + 0.5;
@@ -475,36 +553,34 @@ export function deckJoints(decks, base) {
             const [x, z] = d.pts[i], ref = V.length, [a, b] = d.pts[i - 1], [u, v] = d.pts[i + 1];
             // Wedge only: beyond the end of the previous segment and before the next one.
             V.push(x, z, r * r, d.y[i], x - a, z - b, u - x, v - z);
+            // Returned heights are quantised (1/200 m) and boxed once per vertex: no allocation per call.
+            Y.push(Math.round(d.y[i] * 200) / 200);
             for (let a = Math.floor((x - r) / 32); a <= Math.floor((x + r) / 32); a++)
                 for (let b = Math.floor((z - r) / 32); b <= Math.floor((z + r) / 32); b++) {
                     const k = a * 4096 + b;
-                    if (!cells.has(k)) cells.set(k, []);
-                    cells.get(k).push(ref);
+                    if (!grid.has(k)) grid.set(k, []);
+                    grid.get(k).push(ref);
                 }
         }
     }
-    for (const [k, v] of cells) cells.set(k, Int32Array.from(v));
+    const { slot, S, L } = packCells(grid);
     let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity;
     for (let i = 0; i < V.length; i += 8) {
         const r = Math.sqrt(V[i + 2]);
         x0 = Math.min(x0, V[i] - r); x1 = Math.max(x1, V[i] + r); z0 = Math.min(z0, V[i + 1] - r); z1 = Math.max(z1, V[i + 1] + r);
     }
-    const A = new Float64Array(V), units = 200;
-    const top = Math.ceil(units * Math.max(...decks.flatMap(d => d.y))), heights = Array(top + 1).fill(null);
-    for (let i = 0; i <= top; i++) heights[i] = i / units;
-    function deckHeightAt(x, z, yRef = NaN) {
-        const y = base(x, z, yRef);
-        if (y !== null || x < x0 || x > x1 || z < z0 || z > z1) return y;
-        const list = cells.get(Math.floor(x / 32) * 4096 + Math.floor(z / 32));
-        if (list === undefined) return null;
-        let best = Infinity, value = NaN;
-        for (let k = 0; k < list.length; k++) {
-            const i = list[k], px = x - A[i], pz = z - A[i + 1], d = px * px + pz * pz;
+    const A = new Float64Array(V);
+    return (x, z, yRef) => {
+        if (x < x0 || x > x1 || z < z0 || z > z1) return null;
+        const c = slot.get(Math.floor(x / 32) * 4096 + Math.floor(z / 32));
+        if (c === undefined) return null;
+        let best = Infinity, hit = -1;
+        for (let k = S[2 * c], end = S[2 * c + 1]; k < end; k++) {
+            const i = L[k], px = x - A[i], pz = z - A[i + 1], d = px * px + pz * pz;
             if (d >= best || d > A[i + 2] || Math.abs(yRef - A[i + 3]) > 3) continue;
             if (px * A[i + 4] + pz * A[i + 5] <= 0 || px * A[i + 6] + pz * A[i + 7] >= 0) continue;
-            best = d; value = A[i + 3];
+            best = d; hit = i;
         }
-        return best === Infinity ? null : heights[(value * units + .5) | 0];
-    }
-    return deckHeightAt;
+        return hit < 0 ? null : Y[hit >> 3];
+    };
 }
