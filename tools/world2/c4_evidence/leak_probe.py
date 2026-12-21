@@ -9,8 +9,9 @@ from playwright.sync_api import sync_playwright
 runs,leak=int(sys.argv_saved[1]),int(sys.argv_saved[2]); profs=sys.argv_saved[3:]
 import os; N=int(os.environ.get('N','60'))
 check=Path('tools/world2/check.js').read_text()
-old='for(let i=0;i<10;i++) {cycle();samples.push(heap())}'
-assert old in check
+# Works on the pre-change check.js (10 samples, one gc) and on the D-305 version (60 samples).
+old=next(o for o in ['for(let i=0;i<10;i++) {cycle();samples.push(heap())}',
+                     'for(let i=0;i<60;i++) {cycle();gc();samples.push(heap())}'] if o in check)
 check=check.replace('function leak(variant) {','function leak(variant,N=10,L=0) {globalThis.__leak=[];')
 check=check.replace(old,'for(let i=0;i<N;i++) {cycle();if(L)globalThis.__leak.push(new Array(L>>3).fill(i+.5));gc();samples.push(heap())}')
 check=check.replace('return {before,after,samples,','return {before:before.heap,after,samples,')

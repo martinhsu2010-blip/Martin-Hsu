@@ -22,7 +22,8 @@ for profile in sys.argv[1:] or ['PHONE_LOW','PHONE_MED','TABLET_MED','DESKTOP_HI
     d=a['drive']
     check(profile+' seams / missed rays / falls / jump m',list(d[k] for k in ('seams','misses','falls','jump')),d['seams']>0 and not d['misses'] and not d['falls'] and d['jump']<=.3)
     l=a['leak']
-    check(profile+' C4 exact / heap Δ bytes / increasing',[l['exact'],l['delta'],l['increasing']],l['exact'] and l['delta']<=2097152 and not l['increasing'])
+    check(profile+' C4 exact / heap Δ bytes / growth 30-60 − max step ≤64 KiB',[l['exact'],l['delta'],l['growth']],
+          l['exact'] and l['delta']<=2097152 and l['growth']<=65536)
     for i,pose in enumerate(['city','bridge','spiral']):
         keys=['calls','triangles','geometries','textures','heap']
         values=[(s['views'][i][k],base['views'][i][k]) for k in keys]
