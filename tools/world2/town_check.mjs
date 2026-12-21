@@ -1,6 +1,9 @@
 // T-032 L3-0 Capeside gates that need no browser: TD1 layout, TD2 determinism, TD3 kit,
 // TD4 floating / poke-through, TD9 locked files. Run at the repository root:
-//   node tools/world2/town_check.mjs [--base SHA]
+//   node tools/world2/town_check.mjs [--base SHA] [--pr-base SHA]
+// T-032 L3-1: TE1 (every town in js/world2/towns/maps.js: the TD1 rules of tools/world2/town_rules.mjs
+// by template, other towns included, TD2 determinism and stored maps, TD3 kit limits, TD4) and TE5
+// (index.html, terrain.js, roads.js, base.js, water.js unchanged against the PR base; H-W2 lock).
 // Geometry here is independent of js/world2/town.js (own distances, own footprint corners).
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
@@ -151,7 +154,8 @@ gate('TD2', () => {
 
 gate('TD3', () => {
     const arch = town.ARCH;
-    assert(arch.length >= 10 && arch.length <= 14, 'archetypes ' + arch.length);
+    // L3-1: <= 18 archetypes (the L3-0 limit was 10-14; the L3-1 spec adds 4 shared ones).
+    assert(arch.length >= 10 && arch.length <= 18, 'archetypes ' + arch.length);
     const used = new Set([...plan.buildings, ...plan.props].map(b => b.arch));
     assert(used.size <= 16, 'instanced meshes ' + used.size);
     const tris = {};
@@ -210,6 +214,84 @@ gate('TD9', () => {
     }
     execFileSync('node', ['tools/test/hw2_lock_check.mjs'], {stdio: 'ignore'});
     out.hw2Lock = 'PASS';
+    return out;
+});
+// ------------------------------------------------------------------------------- L3-1
+const {MAPS} = await import('../../js/world2/towns/maps.js');
+const rules = await import('./town_rules.mjs');
+const env = rules.roadEnv(ROADS2, H, waterAt);
+const defs = {}, plans = {};
+for (const id of Object.keys(MAPS)) {
+    const m = await import('../../js/world2/towns/' + id + '.js');
+    defs[id] = m.TOWN || m.CAPESIDE;
+    plans[id] = town.planTown(defs[id], ctx);
+}
+const table = [];
+gate('TE1', () => {
+    const bad = [];
+    assert(Object.keys(MAPS).length >= 2, 'towns ' + Object.keys(MAPS).length);
+    for (const [id, def] of Object.entries(defs)) {
+        const plan = plans[id], others = Object.keys(plans).filter(o => o !== id).map(o => ({id: o, polys: rules.townPolys(plans[o])}));
+        const r = rules.checkTown(plan, def, {...env, others});
+        // TD2: deterministic, sliced = one-shot, stored map and hub equal the generator's.
+        const a = JSON.stringify(plan), b = JSON.stringify(town.planTown(def, ctx));
+        const it = town.planSteps(def, ctx); let x; while (!(x = it.next()).done);
+        if (a !== b || JSON.stringify(x.value) !== a) r.errors.push('TD2 not deterministic');
+        if (JSON.stringify(MAPS[id].map) !== JSON.stringify(town.mapOf(plan))) r.errors.push('TD2 stored map stale (node tools/world2/town_place.mjs)');
+        if (JSON.stringify(MAPS[id].hub) !== JSON.stringify(plan.origin.map(v => Math.round(v * 100) / 100))) r.errors.push('TD2 stored hub stale');
+        if (id !== 'capeside' && def.seed !== [...id].reduce((h, c) => Math.imul(h ^ c.charCodeAt(0), 0x01000193) >>> 0, 0x811c9dc5)) r.errors.push('seed is not the hash of the id');
+        // TD3: archetypes per town (one InstancedMesh each) <= 16, ry off the cardinal directions.
+        const used = new Set([...plan.buildings, ...plan.props].map(b => b.arch));
+        if (used.size > 16) r.errors.push('TD3 instanced meshes ' + used.size);
+        // TD4: 12 perimeter points per building, skirt covers the gap, ground never above the floor + 0.1.
+        let worstGap = 0, worstInside = -Infinity;
+        for (const b of plan.buildings) {
+            const P = rules.cornersOf(b);
+            for (let i = 0; i < 4; i++) for (const f of [1 / 6, 1 / 2, 5 / 6]) {
+                const a2 = P[i], c = P[(i + 1) % 4], g = H(a2[0] + (c[0] - a2[0]) * f, a2[1] + (c[1] - a2[1]) * f), gap = b.baseY - g;
+                if (!(gap <= 0.05 || b.baseY - town.SKIRT <= g - 0.05)) r.errors.push('TD4 floats ' + b.kind + ' ' + gap.toFixed(2));
+                if (g > b.baseY + 0.1) r.errors.push('TD4 buried ' + b.kind);
+                worstGap = Math.max(worstGap, gap);
+            }
+            for (let u = 0; u <= 8; u++) for (let v = 0; v <= 8; v++) {
+                const px = b.x + (u / 8 - 0.5) * b.w * Math.cos(b.ry) + (v / 8 - 0.5) * b.d * Math.sin(b.ry);
+                const pz = b.z - (u / 8 - 0.5) * b.w * Math.sin(b.ry) + (v / 8 - 0.5) * b.d * Math.cos(b.ry);
+                worstInside = Math.max(worstInside, H(px, pz) - b.baseY);
+            }
+        }
+        if (worstInside > 0.1) r.errors.push('TD4 ground through the floor ' + worstInside.toFixed(3));
+        const row = {id, template: def.template || 'full (L3-0)', offset: def.offset, fromNode: +Math.hypot(...def.offset).toFixed(1), axis: def.axis || 0,
+            ...plan.counts, instanced: used.size, ...r.info, maxWallGap: +worstGap.toFixed(3), maxGroundAboveFloor: +worstInside.toFixed(3), errors: r.errors.slice(0, 3)};
+        delete row.joints;
+        table.push(row);
+        console.log('TE1 town', JSON.stringify(row));
+        if (r.errors.length) bad.push(id + ': ' + r.errors.slice(0, 3).join('; '));
+    }
+    // Hubs: the stream centre; two hubs closer than 1.3 km can be resident together (index.js keeps <= 2).
+    const ids = Object.keys(MAPS), pairs = [];
+    for (let i = 0; i < ids.length; i++) for (let j = i + 1; j < ids.length; j++) {
+        const d = Math.hypot(MAPS[ids[i]].hub[0] - MAPS[ids[j]].hub[0], MAPS[ids[i]].hub[1] - MAPS[ids[j]].hub[1]);
+        if (d < 1300) pairs.push(ids[i] + '-' + ids[j] + ' ' + Math.round(d));
+    }
+    assert(!bad.length, bad.join(' | '));
+    return {towns: ids.length, closePairs: pairs};
+});
+
+gate('TE5', () => {
+    // index.html, terrain.js, roads.js, base.js and water.js are byte-identical to the PR base.
+    const i = args.indexOf('--pr-base');
+    let base = i >= 0 ? args[i + 1] : null;
+    if (!base) {
+        const parents = execFileSync('git', ['rev-list', '--parents', '-n', '1', 'HEAD']).toString().trim().split(' ');
+        base = parents.length > 2 ? parents[1] : execFileSync('git', ['merge-base', 'HEAD', 'origin/main']).toString().trim();
+    }
+    const hash = s => createHash('sha256').update(s).digest('hex');
+    const out = {base: base.slice(0, 12)};
+    for (const f of ['index.html', 'js/world2/terrain.js', 'js/world2/roads.js', 'js/world2/base.js', 'js/world2/water.js']) {
+        const a = hash(readFileSync(f)), b = hash(execFileSync('git', ['show', base + ':' + f], {maxBuffer: 1e8}));
+        assert.equal(a, b, f + ' changed');
+        out[f] = a.slice(0, 12);
+    }
     return out;
 });
 console.log('RESULT:', failed ? 'FAIL' : 'PASS');
