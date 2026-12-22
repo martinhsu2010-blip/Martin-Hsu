@@ -8,6 +8,8 @@
 // north edges) streets, lawns and houses follow with `lift`. South of z 200 the land falls to the
 // river: the city keeps its level there and ends in a quay wall.
 import { CBD, LAYER, PLAZA, planBlock, building, finish, entranceOf, atDoor, rect, chamfer, inset, within } from './plan.js';
+import { park } from './parks.js';
+import { solids } from './solids.js';
 
 export const CITY = { x0: -840, z0: -880, pitch: 120, n: 10, core: [-180, -220], seed: 20261222,
     load: 900, unload: 1100,                                  // m from the edge of the grid to the player
@@ -212,7 +214,7 @@ function gardenBlock(c, rnd) {
     }
     for (const s of [0, 1]) for (const k of [-1, 1]) { const x = s ? x1 - 15 : x0 + 15, z = c.cz + k * 13.5 + rnd() * 2 - 1; if (free(x, z) && rnd() < 0.85) out.push(house(c, rnd, x, z, s ? 1 : 3, s ? x1 : x0)); }
     // Hedges between the lots.
-    for (const s of [0, 1]) for (let k = 1; k < n; k++) { const x = x0 + 2.5 + k * W, z = s ? z1 - 15 : z0 + 15; if (free(x, z) && rnd() < 0.8) c.extras.push({ kind: 'hedge', x, z, hx: 0.35, hz: 9 }); }
+    for (const s of [0, 1]) for (let k = 1; k < n; k++) { const x = x0 + 2.5 + k * W, z = s ? z1 - 15 : z0 + 15; if (free(x, z) && rnd() < 0.8) c.extras.push({ kind: 'fence', style: 'hedge', x, z, hx: 9, h: 1.1, ry: Math.PI / 2 }); }
     return out;
 }
 
@@ -247,7 +249,7 @@ export function* citySteps(heightAt = null) {
     // ---- cells
     for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
         const t = type(i, j), x = X0 + i * P, z = Z0 + j * P, c = { i, j, id: j * N + i, type: t, ring: RING[t], cx: x + P / 2, cz: z + P / 2, box: [x, x + P, z, z + P], raised: !!raised[(j + 1) * (N + 2) + i + 1],
-            slab: null, outlines: [], decks: [], buildings: [], entrances: [], extras: [], court: null, yards: [], drives: [], diagonal: isDiagonal(i, j), radius: 3 };
+            slab: null, outlines: [], decks: [], buildings: [], entrances: [], extras: [], court: null, yards: [], drives: [], paths: [], fixed: [], rise: null, diagonal: isDiagonal(i, j), radius: 3 };
         cells.push(c);
         const rnd = random(seed + c.id * 7919), used = new Set();
         if (URBAN.includes(t) || GARDEN.includes(t)) {
@@ -282,7 +284,7 @@ export function* citySteps(heightAt = null) {
         if (i === N - 1) yield;
     }
     const at = (i, j) => cells[j * N + i];
-    for (const c of cells) { surface(c, demo); if (c.raised) for (const e of c.extras) e.lift = lift(e.x, e.z); if (c.i === N - 1) yield; }
+    for (const c of cells) { if (c.ring === 'park') park(c, random(CITY.seed + 31 + c.id * 7919)); surface(c, demo); if (c.raised) for (const e of c.extras) e.lift = lift(e.x, e.z); if (c.i === N - 1) yield; }
 
     // ---- street surfaces: [polygon] of asphalt, no overlap; the slabs stand on their own.
     const asphalt = [], lanes = [], streets = [];
@@ -334,7 +336,9 @@ export function* citySteps(heightAt = null) {
         if (inZ && V[li][j] && dx <= V[li][j] || inX && H[lj][i] && dz <= H[lj][i] || dx <= nodeX(li, lj) && dz <= nodeZ(li, lj)) return CBD.road;
         return null;
     }
-    const floorAt = (x, z) => { const f = pavedAt(x, z); return f === null ? null : f + lift(x, z); };
+    // With the arch of a park bridge ([x, z, half width, half length, top]).
+    const bridges = cells.filter(c => c.rise).map(c => c.rise);
+    const floorAt = (x, z) => { const f = pavedAt(x, z); if (f === null) return null; for (let k = 0; k < bridges.length; k++) { const b = bridges[k], v = (z - b[1]) / b[3]; if (Math.abs(x - b[0]) < b[2] && Math.abs(v) < 1) return f + b[4] * (1 - v * v); } return f + lift(x, z); };
 
     // ---- planting and furniture, packed per cell (index N * N = outside the grid).
     const { props, lines } = furniture({ cells, demo, floorAt, pavedAt, ground, lift, V, H, nodeX, nodeZ, roads, streets });
@@ -374,15 +378,8 @@ function surface(c, demo) {
             const lawn = rounded(o, c.radius, 2.4);
             c.ringed = 2.4;
             if (t === 'H') { plaza(c, put, lawn); continue; }
-            const cuts = [], [x0, x1, z0, z1] = c.slab;
+            const cuts = [];
             if (t === 'S') cuts.push(...c.drives.map(d => [rect(...d), 'drive']));
-            else {
-                // Park: two crossing paths, a round place in the middle, a pond.
-                const side = (c.i + c.j) % 2 ? 1 : -1, px = c.cx + side * 25, pz = c.cz - 22;
-                cuts.push([disc(c.cx, c.cz, 9, 16), 'path'], [disc(px, pz, 13.5, 14), 'water'], [rect(c.cx - 1.6, c.cx + 1.6, z0, z1), 'path'], [rect(x0, x1, c.cz - 1.6, c.cz + 1.6), 'path']);
-                c.pond = [px, pz, 13.5];
-                c.extras.push({ kind: 'gazebo', x: c.cx, z: c.cz }, { kind: 'rim', x: px, z: pz, r: 13.5 });
-            }
             let rest = [lawn];
             for (const [h, m] of cuts) { let q = rest.map(p => edges(h).reduce((a, e) => a.length > 2 ? clip(a, e.n[0], e.n[1], e.d) : a, p)); put(q.filter(p => p.length > 2), m); rest = carve(rest, h); }
             put(rest, 'lawn');
@@ -482,6 +479,7 @@ function furniture({ cells, demo, floorAt, pavedAt, ground, lift, V, H, nodeX, n
         const t = c.type, rnd = random(CITY.seed + 40503 + c.id * 104729), taken = [], block = [...c.entrances];
         const inBuilding = (x, z, m) => c.buildings.some(b => b.tiers.some(q => q.y0 === 0 && within(q.runs, x, z, -m)));
         const place = (kind, x, z, ry, margin = 2.4, gap = 0.75) => {
+            if (c.park && c.extras.some(e => e.kind === 'gate' && Math.hypot(e.x - x, e.z - z) < 3.4)) return false;
             if (margin && block.some(e => atDoor(e, x, z, margin))) return false;
             if (pavedAt(x, z) === CBD.road) return false;
             if (c.type !== 'D' && Math.hypot(x - demo.spawn[0], z - demo.spawn[1]) < 4) return false;
@@ -506,7 +504,7 @@ function furniture({ cells, demo, floorAt, pavedAt, ground, lift, V, H, nodeX, n
             for (let k = 0; k <= n; k++) {
                 if (!garden || (k + c.id) % 2 === 0) place('lamp', ...spot(k * step, off), ry, 1.5);
                 if (k === n) continue;
-                if (garden || t === 'P') { for (const f of [0.3, 0.7]) { const p = spot((k + f + 0.1 * (rnd() - 0.5)) * step, 4.2), d = c.drives.some(r => p[0] > r[0] - 1 && p[0] < r[1] + 1 && p[1] > r[2] - 1 && p[1] < r[3] + 1); if (!d && rnd() < 0.8) place('tree', ...p, 0, 3, 4); } continue; }
+                if (garden || t === 'P') { for (const f of [0.3, 0.7]) { const p = spot((k + f + 0.1 * (rnd() - 0.5)) * step, 4.2), d = c.drives.some(r => p[0] > r[0] - 1 && p[0] < r[1] + 1 && p[1] > r[2] - 1 && p[1] < r[3] + 1); if (!d && rnd() < 0.8 && !c.paths.some(q => q[0].length === 4 && contains(q[0], ...p, 1.2))) place('tree', ...p, 0, 3, 4); } continue; }
                 for (const f of [1 / 3, 2 / 3]) { const p = spot((k + f) * step, off); if (place('tree', ...p, 0)) pit(...p); }
                 if ((k + c.id) % 2 === 0) { place('bench', ...spot((k + 0.5) * step, off + 0.1), ry + S); if (k % 4 === 0) place('bin', ...spot((k + 0.5) * step + 1.9, off), ry); }
             }
@@ -514,11 +512,7 @@ function furniture({ cells, demo, floorAt, pavedAt, ground, lift, V, H, nodeX, n
             if (!garden && t !== 'P') for (const s of [-2.2, e.l - 9.8]) place('bollard', ...spot(s, 0.45), 0, 0);
         }
         for (const x of c.extras) if (x.kind === 'planter' && t !== 'D') { put('tree', x.x, x.z, 0, 0.55); taken.push([x.x, x.z]); }
-        if (t === 'P' || t === 'Q') {
-            const [x0, x1, z0, z1] = c.slab, [px, pz, pr] = c.pond;
-            for (let k = 0; k < 150 && taken.length < 74; k++) { const x = x0 + 5 + rnd() * (x1 - x0 - 10), z = z0 + 5 + rnd() * (z1 - z0 - 10); if (Math.abs(x - c.cx) < 3.4 || Math.abs(z - c.cz) < 3.4 || Math.hypot(x - px, z - pz) < pr + 2 || Math.hypot(x - c.cx, z - c.cz) < 12) continue; place('tree', x, z, 0, 0, 5); }
-            for (const s of [-1, 1]) for (const d of [16, 28, 40]) { place('bench', c.cx + s * 2.2, c.cz + d * s, s > 0 ? -E : E, 0); place('bench', c.cx - d * s, c.cz + s * 2.2, s > 0 ? S : 0, 0); place('lamp', c.cx + s * 2.1, c.cz - d * s, s > 0 ? -E : E, 0); place('lamp', c.cx + d * s, c.cz + s * 2.1, s > 0 ? S : 0, 0); }
-        }
+        for (const [kind, x, z, ry, size] of c.fixed) if (!taken.some(q => Math.hypot(q[0] - x, q[1] - z) < 0.75)) { taken.push([x, z]); put(kind, x, z, ry, 0, size); }
         if (t === 'H') {
             for (const b of c.beds) { const [x0, , z0] = [b[0][0], 0, b[2][1]]; for (let k = 0; k < 3; k++) place('tree', x0 + 5 + k * 8, (b[0][1] + z0) / 2, 0, 0); for (let k = 0; k < 2; k++) place('bench', x0 + 8 + k * 10, b[0][1] + 0.9, 0, 0); }
             for (const s of [-1, 1]) for (const d of [16, 30, 44]) place('lamp', c.cx + s * 13, c.slab[3] - d, s > 0 ? -E : E, 0);
@@ -587,7 +581,6 @@ function furniture({ cells, demo, floorAt, pavedAt, ground, lift, V, H, nodeX, n
 
 // ---- static colliders: compounds of a 60 m grid. item = [x, y, z, half x, half y, half z, ry] (y above
 // the base), prisms = [polygon, y0, y1] for walls that are not axis-parallel rectangles.
-export const EXTRA = { monument: [[4.2, 3], [1.4, 34]], fountain: [[6.2, 0.75]], gazebo: [], rim: [], flag: [[0.12, 4]], planter: [], hedge: [] };
 export function colliders(city) {
     const groups = new Map();
     const group = (x, z) => { const k = (Math.floor(x / 60) + 100) * 1000 + Math.floor(z / 60) + 100; let g = groups.get(k); if (!g) groups.set(k, g = { items: [], prisms: [] }); return g; };
@@ -604,9 +597,9 @@ export function colliders(city) {
     for (const k in size) { const { data } = city.props[k], [r, h] = size[k]; for (let i = 0; i < data.length; i += 5) { if (k === 'tree' && data[i + 1] > 0.6 + city.lift(data[i], data[i + 2]) && city.pavedAt(data[i], data[i + 2]) !== null) continue; group(data[i], data[i + 2]).items.push(data[i], data[i + 1] - CBD.walk + h, data[i + 2], r, h, r, 0); } }
     for (const [k, hx, h, hz] of [['bench', 0.95, 0.45, 0.3], ['rail', 2, 0.55, 0.08]]) { const { data } = city.props[k]; for (let i = 0; i < data.length; i += 5) group(data[i], data[i + 2]).items.push(data[i], data[i + 1] - CBD.walk + h + (k === 'rail' ? 0.12 : 0), data[i + 2], hx, h, hz, data[i + 3]); }
     for (const c of city.cells) for (const e of c.extras) {
-        const g = group(e.x, e.z), y = city.lift(e.x, e.z);
-        if (e.kind === 'planter' || e.kind === 'hedge') g.items.push(e.x, y + (e.kind === 'hedge' ? 0.6 : 0.35), e.z, e.hx, e.kind === 'hedge' ? 0.6 : 0.35, e.hz, 0);
-        else for (const [r, h] of EXTRA[e.kind]) g.items.push(e.x, y + h / 2, e.z, r * 0.92, h / 2, r * 0.92, 0);
+        const y = e.lift || 0;
+        // Long fences in pieces of at most 30 m, each in the group it stands in.
+        for (const [x, z, hx, hz, y0, y1, ry] of solids(e)) { const n = Math.ceil(hx / 15), h = hx / n; for (let k = 0; k < n; k++) { const u = -hx + h * (2 * k + 1), px = x + u * Math.cos(ry), pz = z - u * Math.sin(ry); group(px, pz).items.push(px, y + (y0 + y1) / 2, pz, h, (y1 - y0) / 2, hz, ry); } }
     }
     // Quay wall: from below the water line to just under the pavement.
     const Q = CITY.quay;

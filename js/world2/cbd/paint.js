@@ -1,5 +1,6 @@
-// T-032 L3a-1: the one texture of the CBD block: a 16-layer array (256 px layers = 1024 x 1024
-// texels; 128 px on PHONE_LOW = 512 x 512) painted at build time. Each layer repeats by itself, so
+// T-032 L3a-1: the one texture of downtown, painted at build time: an array of 32 layers of 256 px (128 px on
+// PHONE_LOW), i.e. two atlases of 1024 x 1024 (512 x 512) texels behind one sampler. Layers 0-15 walls, windows,
+// signs; 16-31 (L3a-3) gardens, fences, billboards, vertical signs. Each layer repeats by itself, so
 // brick, paving and window walls tile without seams. RGB = albedo (walls near-white: the facade
 // colour multiplies them), alpha = mask (window layers: glass 1, spandrel 0.5; signs: lit letters;
 // leaves: cut-out). A generator: one yield per canvas so that a build slice stays short.
@@ -7,7 +8,11 @@ import { LAYER } from './plan.js';
 
 export const SIGN_NAMES = ['MERIDIAN', 'VICE TOWER', 'NORTH & CO', 'HOTEL CORAL', 'LANE DELI', 'MINT BAR', 'PALM BOOKS', 'LOFT GYM',
     'BAY LIVING', 'BRONZE EXCH.', 'CAFE SOL', 'NOODLE 88', 'PARK COURT', 'SNEAKERS', 'FLORA', 'RECORDS'];
-const LAYERS = 16;
+// Billboards (4 : 2) and vertical signs (1 : 4). All names are invented.
+export const AD_NAMES = [['FIZZLO', 'the loud lemonade', '#ffe14a', '#d6263c'], ['AERO PALMA', 'islands every hour', '#ffffff', '#1c6fb4'], ['NIMBULO', 'sleep on a cloud', '#20304c', '#a9d8ee'], ['RADIO MAREA', '94.6  all night long', '#ff5fa8', '#1b1236'],
+    ['NEON HEARTS', 'the musical', '#ffd76a', '#7a1238'], ['TORTUGA WATCHES', 'take your time', '#d8f3dc', '#12372a'], ['CASA BRILLO', 'coffee, twice', '#ffe9c9', '#4a2413'], ['VIVA MARACUJA', 'ice cream', '#3a1a4a', '#ffb347']];
+export const TALL_NAMES = ['AURELIA', 'ORPHION', 'HOTEL', 'JAZZ', 'DINER', 'RADIO', 'BOWLING', 'PALACE'];
+const LAYERS = 32;
 
 export function* paintLayers(size) {
     const S = 256, k = size / S;
@@ -107,6 +112,53 @@ export function* paintLayers(size) {
         }
         yield* store(LAYER.SIGNS + l);
     }
+    // ---- L3a-3. Lawn (4 m), hedge (1.6 m), flower bed (2 m).
+    const blades = function* (n, light, dark, l) { for (let i = 0; i < n; i++) { const t = rand(), a = rand() * 3.14; rgb.strokeStyle = t > 0.5 ? light(t) : dark(t); rgb.lineWidth = 1.6; rgb.beginPath(); const x = rand() * S, y = rand() * S; rgb.moveTo(x, y); rgb.lineTo(x + Math.cos(a) * l, y - Math.sin(a) * l); rgb.stroke(); if (i % 400 === 399) yield; } };
+    fill(mask, 255);
+    fill(rgb, 'rgb(104,132,64)'); for (let i = 0; i < 60; i++) fill(rgb, `rgba(${90 + rand() * 50},${118 + rand() * 40},${50 + rand() * 24},0.25)`, rand() * S, rand() * S, 20 + rand() * 40, 16 + rand() * 30);
+    yield* blades(1600, t => `rgb(${116 + t * 24},${148 + t * 20},76)`, t => `rgb(${70 + t * 30},${98 + t * 30},44)`, 7); yield* store(LAYER.GRASS);
+    fill(rgb, 'rgb(44,66,34)');
+    for (let i = 0; i < 900; i++) { const t = rand(), x = rand() * S, y = rand() * S, r = 4 + rand() * 6; rgb.fillStyle = `rgb(${52 + t * 62},${82 + t * 70},${38 + t * 30})`; for (const [a, b] of [[0, 0], [x > S - 12 ? -S : S, 0], [0, y > S - 12 ? -S : S]]) { if (a || b) { if (a > 0 && x > 12 || b > 0 && y > 12) continue; } rgb.beginPath(); rgb.ellipse(x + a, y + b, r, r * 0.6, t * 9, 0, 6.283); rgb.fill(); } if (i % 200 === 199) yield; }
+    yield* store(LAYER.HEDGE);
+    fill(rgb, 'rgb(62,86,42)'); yield* blades(500, () => 'rgb(96,132,60)', () => 'rgb(48,70,34)', 9);
+    for (let i = 0; i < 420; i++) { const c = [[232, 92, 104], [246, 208, 92], [244, 240, 232], [196, 112, 190], [240, 142, 70]][Math.floor(rand() * 5)]; rgb.fillStyle = `rgb(${c})`; rgb.beginPath(); rgb.arc(rand() * S, rand() * S, 3.5 + rand() * 3.5, 0, 6.283); rgb.fill(); if (i % 140 === 139) yield; }
+    yield* store(LAYER.FLOWERS);
+    // Board fence (1.2 m: eight boards), picket fence (0.96 m: eight pickets on dark), setts (1.6 m).
+    fill(rgb, 60); for (let i = 0; i < 8; i++) { const v = 176 + rand() * 50; fill(rgb, `rgb(${v},${v - 8},${v - 18})`, i * 32 + 1.5, 0, 29, S); for (let k = 0; k < 5; k++) fill(rgb, 'rgba(90,74,58,0.35)', i * 32 + 4 + rand() * 22, 0, 1.2, S); } yield* store(LAYER.PLANK);
+    fill(rgb, 'rgb(58,74,42)'); for (let i = 0; i < 8; i++) fill(rgb, 246, i * 32 + 6, 0, 20, S); yield* store(LAYER.PICKET);
+    fill(rgb, 120); for (let r = 0; r < 16; r++) for (let c = -1; c < 8; c++) { const v = 176 + rand() * 60; fill(rgb, `rgb(${v},${v - 6},${v - 14})`, c * 32 + (r % 2) * 16 + 1, r * 16 + 1, 30, 14); } yield* store(LAYER.SETTS);
+    // Iron railing in front of planting (1.2 m), water (6 m).
+    fill(rgb, 'rgb(74,98,54)'); yield* blades(500, () => 'rgb(92,120,66)', () => 'rgb(52,72,40)', 8); for (let i = 0; i < 8; i++) fill(rgb, 'rgb(26,30,30)', i * 32 + 12, 0, 9, S); fill(rgb, 'rgb(26,30,30)', 0, 26, S, 12); fill(rgb, 'rgb(26,30,30)', 0, 218, S, 12); yield* store(LAYER.IRON);
+    fill(rgb, 196); for (let i = 0; i < 200; i++) { const v = 176 + rand() * 72; rgb.strokeStyle = `rgba(${v},${v},${v},0.7)`; rgb.lineWidth = 1 + rand() * 2.5; const x = rand() * S, y = rand() * S, w = 14 + rand() * 40; rgb.beginPath(); rgb.moveTo(x, y); rgb.quadraticCurveTo(x + w / 2, y - 5, x + w, y); rgb.stroke(); } yield* store(LAYER.WATER);
+    // Billboards, two per layer: picture, name, line; the mask is the brightness of the lit picture.
+    const both = (f, a = '#fff') => { f(rgb); mask.fillStyle = mask.strokeStyle = a; f(mask, true); };
+    for (let l = 0; l < 4; l++) {
+        for (let i = 0; i < 2; i++) {
+            const n = l * 2 + i, [name, line, ink, ground] = AD_NAMES[n], y = i * 128;
+            fill(rgb, ground, 0, y, S, 128); fill(mask, 110, 0, y, S, 128);
+            for (const g of [rgb, mask]) { g.save(); g.beginPath(); g.rect(0, y, S, 128); g.clip(); }
+            both((g, m) => { for (let k = 0; k < 6; k++) { if (!m) g.fillStyle = `rgba(255,255,255,${0.05 + 0.035 * k})`; else g.fillStyle = 'rgba(255,255,255,0.12)'; g.beginPath(); if (n % 4 === 0) g.arc(214, y + 104, 92 - k * 14, 0, 6.283); else if (n % 4 === 1) g.ellipse(200, y + 30 + k * 18, 84 - k * 8, 7, -0.3, 0, 6.283); else if (n % 4 === 2) g.rect(120 + k * 24, y + 100 - k * 16, 20, 60); else g.arc(28 + k * 42, y + 112, 26, 0, 6.283); g.fill(); } });
+            both((g, m) => { if (!m) g.fillStyle = ink; g.textAlign = 'left'; g.textBaseline = 'alphabetic'; g.font = 'bold 46px sans-serif'; g.fillText(name, 12, y + 62, 232); g.font = '20px sans-serif'; g.fillText(line, 14, y + 94, 200); });
+            for (const g of [rgb, mask]) g.restore();
+            yield;
+        }
+        yield* store(LAYER.ADS + l);
+    }
+    // Vertical signs, four per layer: letters below each other between two rows of bulbs.
+    for (let l = 0; l < 2; l++) {
+        for (let i = 0; i < 4; i++) {
+            const n = l * 4 + i, x = i * 64, ink = ['#ffd06a', '#8ff0ff', '#ff8a7a', '#ffe9a8'][(n + l) % 4], word = TALL_NAMES[n], step = 224 / word.length;
+            fill(rgb, ['#3a1020', '#10243a', '#2a1410', '#1a1a2c'][i], x, 0, 64, S); fill(mask, 40, x, 0, 64, S);
+            both((g, m) => { if (!m) g.fillStyle = ink; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `bold ${Math.min(40, step)}px sans-serif`; for (let k = 0; k < word.length; k++) g.fillText(word[k], x + 32, 18 + (k + 0.5) * step); for (let k = 0; k < 20; k++) for (const q of [5, 59]) g.fillRect(x + q - 2, 4 + k * 12.8, 4, 5); });
+        }
+        yield* store(LAYER.TALL + l);
+    }
+    // Clay roof tiles (1.6 m), theatre marquee (upper half the letter board, lower half bulbs).
+    fill(mask, 255); fill(rgb, 120); for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) { const v = 196 + rand() * 50; fill(rgb, `rgb(${v},${v},${v})`, c * 32 + 1, r * 32, 30, 28); fill(rgb, 'rgba(255,255,255,0.35)', c * 32 + 8, r * 32, 8, 28); } yield* store(LAYER.TILES);
+    fill(rgb, 'rgb(250,244,226)'); fill(mask, 150); fill(rgb, 'rgb(120,20,34)', 0, 128, S, 128); fill(mask, 20, 0, 128, S, 128);
+    both((g, m) => { if (!m) g.fillStyle = 'rgb(30,24,24)'; else g.fillStyle = 'rgb(10,10,10)'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = 'bold 44px sans-serif'; g.fillText('THE PAPER KING', 128, 42, 236); g.font = 'bold 30px sans-serif'; g.fillText('TONIGHT 8 PM', 128, 94, 200); });
+    both((g, m) => { if (!m) g.fillStyle = 'rgb(255,226,150)'; for (let r = 0; r < 4; r++) for (let c = 0; c < 16; c++) { g.beginPath(); g.arc(8 + c * 16, 144 + r * 32, 5, 0, 6.283); g.fill(); } });
+    yield* store(LAYER.MARQUEE);
     rgb.canvas.width = mask.canvas.width = 0;
     return data;
 }

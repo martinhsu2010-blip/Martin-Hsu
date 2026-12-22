@@ -6,6 +6,7 @@
 //     carriageway, doors clear, colours.
 // CB3 city: rings, heights, landmarks, no two footprints or ground surfaces overlap, nothing on a
 //     street, doors clear, the surface under every point is the one floorAt() reports, country roads.
+// CB3 parks: enclosure, gates, centrepieces, walks free of solid parts.
 // CB3 near: the instance capacities of index.js hold for every camera position on a 15 m grid.
 // CB4 determinism: two plans and two builds are byte-identical.
 // CB10 nothing floats: every separate piece of every building at every level (silhouette; walls; walls and
@@ -14,12 +15,13 @@ import { createHash } from 'node:crypto';
 import * as T from '../../libs/three/build/three.module.js';
 import { kitParts } from './cbd_kit.mjs';
 import { floating } from './cbd_float.mjs';
+import { solids } from '../../js/world2/cbd/solids.js';
 
 let failed = 0;
 const only = (process.argv[2] || '').split(',').filter(Boolean), wanted = g => !only.length || only.includes(g);
 const gate = (name, ok, detail) => { console.log(name, ok ? 'PASS' : 'FAIL', JSON.stringify(detail)); if (!ok) failed++; };
-let P, G, C, R, X;
-try { [P, G, C, R, X] = await Promise.all(['plan', 'geometry', 'city', 'far', 'index'].map(f => import(`../../js/world2/cbd/${f}.js`))); }
+let P, G, C, R, X, S;
+try { [P, G, C, R, X, S] = await Promise.all(['plan', 'geometry', 'city', 'far', 'index', 'pieces'].map(f => import(`../../js/world2/cbd/${f}.js`))); }
 catch (e) { for (const g of ['CB1', 'CB3', 'CB3 city', 'CB3 near', 'CB10', 'CB4']) gate(g, false, { error: String(e.message).slice(0, 120) }); process.exit(1); }
 
 const last = it => { let r; while (!(r = it.next()).done); return r.value; };
@@ -43,7 +45,7 @@ import { bakeTerrain } from '../../js/world2/terrain.js';
 import { ROADS2, JUNCTIONS } from '../../js/world2/roads.js';
 const heightAt = bakeTerrain({ roads: ROADS2, junctions: JUNCTIONS }).heightAt, city = C.planCity(heightAt), BASE = city.base;
 const plan = { ...P.planBlock(), floorAt: (x, z) => city.pavedAt(x, z) };
-const blockMesh = (c, fine) => { const g = new G.Geo(20000); for (const _ of G.shell(g, c.buildings, BASE, fine)); for (const _ of G.detail(g, c.buildings, BASE, null)); for (const e of c.extras) G.extra(g, e, BASE); return g; };
+const blockMesh = (c, fine) => { const g = new G.Geo(20000); for (const _ of G.shell(g, c.buildings, BASE, fine)); for (const _ of G.detail(g, c.buildings, BASE, null)); for (const e of c.extras) S.structure(g, e, BASE, fine); return g; };
 
 // ---- CB1
 if (wanted('CB1')) {
@@ -162,6 +164,26 @@ if (wanted('CB3')) {
     gate('CB3 city', ok, { buildings: B.length, byRing: ringCount, blocks, heights: Object.fromEntries(Object.keys(heights).map(r => [r, range(r)])), landmarks: marks.map(b => [b.id, +b.h.toFixed(0), b.landmark]), minGap: +minGap.toFixed(2), sameNeighbours: same.slice(0, 5), props, surfaces: { points, twice, wrong, open, sample }, roadEnds: reach, demoUnchanged: demo, bad: bad.slice(0, 12), badCount: bad.length });
 }
 
+// ---- CB3 parks (L3a-3): enclosed, four gates, a centrepiece no neighbour shares, every walk free of solid parts.
+const boxesOf = c => c.extras.flatMap(e => solids(e).map(b => [e.kind, ...b]));
+const hits = (b, x, z, m) => { const dx = x - b[1], dz = z - b[2], c = Math.cos(b[7]), s = Math.sin(b[7]); return Math.abs(dx * c - dz * s) < b[3] + m && Math.abs(dx * s + dz * c) < b[4] + m; };
+if (wanted('CB3')) {
+    const parks = city.cells.filter(c => c.park), bad = [], rows = [];
+    for (const c of parks) {
+        const boxes = boxesOf(c), props = []; for (const k of ['tree', 'lamp', 'bench', 'bin', 'bollard']) { const { data, start } = city.props[k]; for (let i = start[c.id] * 5; i < start[c.id + 1] * 5; i += 5) props.push([k, data[i], data[i + 2]]); }
+        let blocked = 0;
+        for (const w of c.park.walks) for (let i = 1; i < w.length; i++) for (let k = 0; k < 8; k++) { const x = w[i - 1][0] + (w[i][0] - w[i - 1][0]) * k / 8, z = w[i - 1][1] + (w[i][1] - w[i - 1][1]) * k / 8, b = boxes.find(q => hits(q, x, z, 0.45)), p = props.find(q => Math.hypot(q[1] - x, q[2] - z) < 0.7); if (b || p) { blocked++; if (bad.length < 9) bad.push([c.park.name, (b || p)[0], +x.toFixed(1), +z.toFixed(1)]); } }
+        // From every kerb point inwards a walker meets the fence, except through the gates.
+        let open = 0; const [x0, x1, z0, z1] = c.slab, wall = boxes.filter(b => b[0] === 'fence' || b[0] === 'gate');
+        for (let k = 0; k <= 400; k++) { const x = x0 + 5 + (x1 - x0 - 10) * k / 400, z = z0 + 5 + (z1 - z0 - 10) * k / 400; for (const [px, pz] of [[x, z0 + 3.1], [x, z1 - 3.1], [x0 + 3.1, z], [x1 - 3.1, z]]) if (!wall.some(b => hits(b, px, pz, 0.02))) open++; }
+        const width = open / 1604 * 2 * (x1 - x0 + z1 - z0 - 20);
+        for (const [p, , y] of c.paths) for (const [x, z] of p) if (city.pavedAt(x, z) !== P.CBD.walk || !(y > 0.01 && y < 0.06)) bad.push([c.park.name, 'surface', x, z]);
+        rows.push({ name: c.park.name, cell: [c.i, c.j], centre: c.park.centre, enclosure: c.park.fence, corners: c.park.corners, gates: c.extras.filter(e => e.kind === 'gate').length, openWidth: +width.toFixed(1), beds: c.extras.filter(e => e.kind === 'bed').length, trees: props.filter(p => p[0] === 'tree').length, benches: props.filter(p => p[0] === 'bench').length, lamps: props.filter(p => p[0] === 'lamp').length, blocked });
+    }
+    const alike = parks.flatMap((a, i) => parks.slice(0, i).filter(b => a.park.centre === b.park.centre && Math.hypot(a.cx - b.cx, a.cz - b.cz) < 200).map(b => [a.park.name, b.park.name]));
+    gate('CB3 parks', parks.length >= 7 && !bad.length && !alike.length && new Set(rows.map(r => r.centre)).size >= 4 && rows.every(r => r.gates === 4 && !r.blocked && r.openWidth > 8 && r.openWidth < 21 && r.beds >= 8 && r.trees >= 30 && r.benches >= 12), { parks: rows, alike, bad: bad.slice(0, 9) });
+}
+
 // ---- CB3 near
 if (wanted('CB3')) {
     const list = G.bands(city.buildings, BASE), most = {}, R = P.CBD.near + P.CBD.hysteresis;
@@ -205,7 +227,7 @@ if (wanted('CB10')) {
     }
     // Structures of the blocks (fountains, fences, kiosks ...): the same rule, one by one.
     const extras = { structures: 0, loose: 0, kinds: {} };
-    for (const c of city.cells) for (const e of c.extras) { const g = new G.Geo(500); G.extra(g, e, BASE); extras.structures++; const f = floating(g.pos, g.i, 0, g.n, (x, z) => BASE + (e.lift || 0) + P.CBD.walk); if (f.loose.length) { extras.loose += f.loose.length; extras.kinds[e.kind] = (extras.kinds[e.kind] || 0) + 1; } }
+    for (const c of city.cells) for (const e of c.extras) for (const fine of [true, false]) { const g = new G.Geo(500); S.structure(g, e, BASE, fine); extras.structures++; const f = floating(g.pos, g.i, 0, g.n, (x, z) => BASE + (e.lift || 0) + P.CBD.walk); if (f.loose.length) { extras.loose += f.loose.length; extras.kinds[e.kind] = (extras.kinds[e.kind] || 0) + 1; } }
     gate('CB10', Object.values(out).every(r => !r.loose && r.buildings === city.buildings.length) && !near.looseParts.length && !near.offWall && !extras.loose, { reach: 0.06, levels: out, near, extras, sample: sample.slice(-4) });
 }
 

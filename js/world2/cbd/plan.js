@@ -14,7 +14,8 @@ export const CBD = {
 };
 
 // Texture layers (paint.js) used by the wall colours below.
-export const LAYER = { BRICK: 0, ASHLAR: 1, STUCCO: 2, GRANITE: 3, WIN: 4, CURTAIN: 7, SHOP: 8, ASPHALT: 9, PAVING: 10, GRAVEL: 11, LOUVRE: 12, LEAF: 13, SIGNS: 14, WALL: 255 };
+export const LAYER = { BRICK: 0, ASHLAR: 1, STUCCO: 2, GRANITE: 3, WIN: 4, CURTAIN: 7, SHOP: 8, ASPHALT: 9, PAVING: 10, GRAVEL: 11, LOUVRE: 12, LEAF: 13, SIGNS: 14,
+    GRASS: 16, HEDGE: 17, FLOWERS: 18, PLANK: 19, PICKET: 20, SETTS: 21, IRON: 22, WATER: 23, ADS: 24, TALL: 28, TILES: 30, MARQUEE: 31, WALL: 255 };
 
 // ---- streets: [id, ax, az, bx, bz, half carriageway]
 export const STREETS = [

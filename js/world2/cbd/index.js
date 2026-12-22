@@ -12,7 +12,8 @@ import { CBD } from './plan.js';
 import { CITY, planCity, colliders as planColliders, mapLayer } from './city.js';
 import { paintLayers, layerTexture } from './paint.js';
 import { createMaterials, lightMaterials } from './material.js';
-import { Geo, loadKit, ARCH, archetype, bands as planBands, shell, detail, extra, prop, crown } from './geometry.js';
+import { Geo, loadKit, ARCH, archetype, bands as planBands, shell, detail, prop, crown } from './geometry.js';
+import { structure } from './pieces.js';
 import { groundSteps, skylineSteps, farTree } from './far.js';
 
 function dropArray() { this.array = null; }
@@ -136,7 +137,7 @@ export function installCbd({ THREE: T, CANNON: C, scene, physicsWorld, heightAt,
     const blocks = city.cells.filter(c => c.buildings.length || c.extras.length).map(c => {
         let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity, h = 0;
         for (const b of c.buildings) { x0 = Math.min(x0, b.r[0]); x1 = Math.max(x1, b.r[1]); z0 = Math.min(z0, b.r[2]); z1 = Math.max(z1, b.r[3]); h = Math.max(h, b.h + (b.lift || 0)); }
-        for (const e of c.extras) { const r = e.hz || 7; x0 = Math.min(x0, e.x - r); x1 = Math.max(x1, e.x + r); z0 = Math.min(z0, e.z - r); z1 = Math.max(z1, e.z + r); h = Math.max(h, e.kind === 'monument' ? 41 : 6); }
+        for (const e of c.extras) { const r = Math.max(e.hx || 0, e.hz || 0, e.kind === 'fence' ? 0 : 7); x0 = Math.min(x0, e.x - r); x1 = Math.max(x1, e.x + r); z0 = Math.min(z0, e.z - r); z1 = Math.max(z1, e.z + r); h = Math.max(h, e.kind === 'monument' ? 41 : 6); }
         // Camera collision: every tier a convex prism, planes [normal x, normal z, offset] and heights.
         const prisms = c.buildings.flatMap(b => b.tiers.map(t => ({ y0: base + (b.lift || 0) + t.y0 - 1, y1: base + (b.lift || 0) + t.y1 + 1.3, planes: Float64Array.from(t.runs.flatMap(r => [r.n[0], r.n[1], r.n[0] * r.a[0] + r.n[1] * r.a[1]])) })));
         return { c, x0, x1, z0, z1, h, d: Infinity, mesh: null, near: null, shellCount: 0, count: 0, prisms, sphere: new T.Sphere(new T.Vector3((x0 + x1) / 2, base + h / 2, (z0 + z1) / 2), Math.hypot(x1 - x0, z1 - z0, h) / 2 + 24) };
@@ -153,7 +154,8 @@ export function installCbd({ THREE: T, CANNON: C, scene, physicsWorld, heightAt,
         b.shellCount = g.n;
         step = 'detail ' + b.c.id;
         for (const _ of detail(g, b.c.buildings, base, parts)) yield;
-        for (const e of b.c.extras) extra(g, e, base);
+        let n = 0;
+        for (const e of b.c.extras) { structure(g, e, base, !low); if (++n % 12 === 0) yield; }
         yield;
         step = 'block mesh ' + b.c.id;
         b.mesh = single(g.build(T, b.sphere), kit.mats.solid, 'block ' + b.c.id, b.sphere, 0, { cast: true, order: -3 });

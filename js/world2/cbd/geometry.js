@@ -268,9 +268,9 @@ export function* shell(g, buildings, ground, fine) {
 }
 
 // ---- detail: entrances, canopies, awnings, signs, dentils, roof plant, the landmark's turret.
-const signUv = n => { const u = (n % 2) / 2, v1 = 1 - (n >> 1 & 3) / 4, v0 = v1 - 0.25; return [[u, v0], [u + 0.5, v0], [u + 0.5, v1], [u, v1]]; };
+export const signUv = n => { const u = (n % 2) / 2, v1 = 1 - (n >> 1 & 3) / 4, v0 = v1 - 0.25; return [[u, v0], [u + 0.5, v0], [u + 0.5, v1], [u, v1]]; };
 const FASCIA = [4, 13, 6, 10, 5, 15, 11, 14];
-const signMat = (n, glow = 200) => ({ l: LAYER.SIGNS + (n >> 3), k: 1, t: 0, p: glow, c: [1, 1, 1] });
+export const signMat = (n, glow = 200) => ({ l: LAYER.SIGNS + (n >> 3), k: 1, t: 0, p: glow, c: [1, 1, 1] });
 export function* detail(g, buildings, ground, parts) {
     for (const b of buildings) {
         const base = ground + (b.lift || 0), e = b.entrance;
@@ -397,7 +397,7 @@ function mast(g, x, y, z, h) {
 }
 
 // ---- pitched roofs. Shingles are mapped by uv (LOUVRE rows along the eaves), 0.9 m a tile.
-const SHINGLE = (hex, s = 1) => ({ l: LAYER.LOUVRE, k: 1, t: 0, p: 0, c: lin(hex, s) });
+export const SHINGLE = (hex, s = 1) => ({ l: LAYER.LOUVRE, k: 1, t: 0, p: 0, c: lin(hex, s) });
 const slope = (g, a, b, c, d, m) => { const w = Math.hypot(b[0] - a[0], b[2] - a[2]) / 0.9, h = Math.hypot(d[0] - a[0], d[1] - a[1], d[2] - a[2]) / 0.9; g.quad(a, b, c, d, m, [[0, 0], [w, 0], [w, h], [0, h]]); };
 export function hipRoof(g, [x0, x1, z0, z1], y, over, rise, hex) {
     const X0 = x0 - over, X1 = x1 + over, Z0 = z0 - over, Z1 = z1 + over, w = X1 - X0, d = Z1 - Z0, m = SHINGLE(hex), h = y + rise, cx = (X0 + X1) / 2, cz = (Z0 + Z1) / 2, e = 0.12;
@@ -455,7 +455,7 @@ function houseDetail(g, b, base) {
 // Parapet height of a tier: tall louvred screens on glass towers, low walls elsewhere.
 const parapet = (b, t, curtain, next) => curtain && !next && !t.bridge ? 4.2 : 1.1;
 // ---- the tops of the landmark towers, the same in both levels (fine: small parts as well).
-function dome(g, x, y, z, r, m, n = 16) { const D = [[1, 0], [0.94, 0.35], [0.77, 0.67], [0.49, 0.91], [0.2, 1.02]]; for (let q = 0; q < 4; q++) g.cylinder(x, y + D[q][1] * r, z, D[q][0] * r, D[q + 1][0] * r, (D[q + 1][1] - D[q][1]) * r, n, m, q === 3); }
+export function dome(g, x, y, z, r, m, n = 16) { const D = [[1, 0], [0.94, 0.35], [0.77, 0.67], [0.49, 0.91], [0.2, 1.02]]; for (let q = 0; q < 4; q++) g.cylinder(x, y + D[q][1] * r, z, D[q][0] * r, D[q + 1][0] * r, (D[q + 1][1] - D[q][1]) * r, n, m, q === 3); }
 export function landmarkCrown(g, b, base, fine) {
     const t = b.tiers.at(-1), [x0, x1, z0, z1] = t.rect, x = (x0 + x1) / 2, z = (z0 + z1) / 2, y = base + t.y1 + 0.05, copper = plain(0x5fa08c), screen = { ...LOUVRE, c: lin(b.trim, 0.8) };
     const plant = (px, py, pz, hx, hz) => { g.box(px, py + 1.7, pz, hx, 1.7, hz, screen); if (fine) { g.box(px, py + 3.45, pz, hx + 0.2, 0.06, hz + 0.2, STEEL, 0, 'frbltu'); g.cylinder(px, py + 3.5, pz, 0.8, 0.8, 0.3, 8, DARK); } };
@@ -480,8 +480,9 @@ function civic(g, b, base, parts) {
 }
 
 // ---- small structures of a block (city.js cell.extras). far: only what is seen from a distance.
+// Fences, park and garden structures: pieces.js.
 export function extra(g, e, base, far = false) {
-    const { x, z } = e, w = base + (e.lift || 0) + CBD.walk, stone = mat(LAYER.ASHLAR, 0xe8e0cc, 36), kerb = mat(LAYER.GRANITE, 0xcfcac0, 30), water = mat(LAYER.STUCCO, 0x5b8ea4, 60), copper = plain(0x5fa08c), post = plain(0xf2f1ec);
+    const { x, z } = e, w = base + (e.lift || 0) + CBD.walk, stone = mat(LAYER.ASHLAR, 0xe8e0cc, 36), kerb = mat(LAYER.GRANITE, 0xcfcac0, 30), water = mat(LAYER.STUCCO, 0x5b8ea4, 60), copper = plain(0x5fa08c);
     if (e.kind === 'monument') {
         if (!far) { for (const [r, h] of [[8, 0.35], [6.6, 0.7], [5.2, 1.05]]) g.cylinder(x, w, z, r, r, h, 16, kerb); }
         g.box(x, w + 3, z, 2.7, 2.6, 2.7, stone); g.box(x, w + 5.8, z, 3.1, 0.25, 3.1, STONE, 0, 'frbltu');
@@ -491,12 +492,7 @@ export function extra(g, e, base, far = false) {
     else if (e.kind === 'fountain') {
         g.cylinder(x, w, z, 6.4, 6.2, 0.6, 24, kerb, false); g.cylinder(x, w + 0.42, z, 6.24, 6.24, 0.02, 24, water); g.cylinder(x, w + 0.42, z, 0.9, 0.6, 1.7, 10, STONE, false); g.cylinder(x, w + 2, z, 0.55, 2.6, 0.5, 16, STONE, false); g.cylinder(x, w + 2.44, z, 2.5, 2.5, 0.02, 16, water); g.cylinder(x, w + 2.4, z, 0.35, 0.2, 1.6, 8, STONE); 
         for (let k = 0; k < 24; k++) { const A = (i, r) => { const a = i / 24 * Math.PI * 2; return [x + r * Math.sin(a), w + 0.6, z + r * Math.cos(a)]; }; g.quad(A(k, 6.2), A(k + 1, 6.2), A(k + 1, 5.8), A(k, 5.8), kerb); }
-    } else if (e.kind === 'gazebo') {
-        g.cylinder(x, w, z, 4.3, 4.2, 0.35, 8, STONE); for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4; g.cylinder(x + 3.98 * Math.sin(a), w + 0.35, z + 3.98 * Math.cos(a), 0.1, 0.1, 2.8, 6, post, false); }
-        g.cylinder(x, w + 3.1, z, 4.1, 4.1, 0.25, 8, post, false); g.cylinder(x, w + 3.18, z, 4.5, 0.3, 1.9, 8, SHINGLE(0x55575c)); g.cylinder(x, w + 5.05, z, 0.15, 0, 1, 6, post);
-    } else if (e.kind === 'rim') { for (let k = 0; k < 14; k++) { const A = (i, r, y) => { const a = i / 14 * Math.PI * 2; return [x + r * Math.sin(a), w + y, z + r * Math.cos(a)]; }; g.quad(A(k, e.r + 0.35, 0.22), A(k + 1, e.r + 0.35, 0.22), A(k + 1, e.r - 0.1, 0.22), A(k, e.r - 0.1, 0.22), kerb); g.quad(A(k, e.r + 0.35, -0.02), A(k + 1, e.r + 0.35, -0.02), A(k + 1, e.r + 0.35, 0.22), A(k, e.r + 0.35, 0.22), kerb); g.quad(A(k + 1, e.r - 0.1, 0.01), A(k, e.r - 0.1, 0.01), A(k, e.r - 0.1, 0.22), A(k + 1, e.r - 0.1, 0.22), kerb); } }
-    else if (e.kind === 'flag') { g.cylinder(x, w, z, 0.09, 0.05, 9, 6, STEEL); const c = plain([0x9c4a3c, 0x2f6f8f, 0xc28f4c][Math.round(Math.abs(x)) % 3]); g.box(x + 0.95, w + 8.1, z, 0.9, 0.55, 0.015, c, 0, 'fbrtu'); }
-    else if (e.kind === 'hedge') g.box(x, w + 0.55, z, e.hx, 0.55, e.hz, mat(LAYER.GRAVEL, 0x5c8a42, 12), 0, 'frblt');
+    } else if (e.kind === 'flag') { g.cylinder(x, w, z, 0.09, 0.05, 9, 6, STEEL); const c = plain([0x9c4a3c, 0x2f6f8f, 0xc28f4c][Math.round(Math.abs(x)) % 3]); g.box(x + 0.95, w + 8.1, z, 0.9, 0.55, 0.015, c, 0, 'fbrtu'); }
     else if (e.kind === 'planter') {
         const long = e.hz > 2;
         g.box(x, w + 0.27, z, e.hx, 0.27, e.hz, kerb, 0, 'frblt'); g.box(x, w + 0.56 + (long ? 0.3 : 0.04), z, e.hx - 0.25, long ? 0.3 : 0.04, e.hz - 0.25, long ? mat(LAYER.GRAVEL, 0x4f7a3a, 12) : mat(LAYER.GRAVEL, 0x54402e, 20));
