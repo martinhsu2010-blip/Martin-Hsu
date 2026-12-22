@@ -156,6 +156,8 @@ function landMask(grid, river2EndX, towns = TOWNS.map(t => t.map)) {
     grid = null;
     const draw = (g,x,z,scale) => g.drawImage(image,(left-x)*scale,(top-z)*scale,w*px*scale,h*px*scale);
     draw.townMs = townMs;
+    // T-032 L3a-1 (?cbd=1): one more town layer, written after the bake.
+    draw.paint = map => { const data = ctx.getImageData(0, 0, w, h); townPixels(data.data, w, h, map, left, top, px); ctx.putImageData(data, 0, 0); };
     return draw;
 }
 
@@ -344,6 +346,17 @@ export function installWorld2({ THREE, CANNON, scene, physicsWorld, material, pr
     let townModule = null, lastRenderer = null;
     let diagWanted = typeof location !== 'undefined' && new URLSearchParams(location.search).get('diag') === '1';
     const townFxFlag = typeof location !== 'undefined' ? new URLSearchParams(location.search).get('townfx') : null;
+    // T-032 L3a-1: ?cbd=1 imports the downtown demo block (js/world2/cbd/), spawns on its north
+    // pavement and streams it. Without the flag nothing of it is fetched and `cbd` stays null.
+    const cbdFlag = typeof location !== 'undefined' && !flagTown && new URLSearchParams(location.search).get('cbd') === '1';
+    let cbd = null;
+    const loadCbd = () => import('./cbd/index.js').then(m => {
+        cbd = m.installCbd({ THREE, CANNON, scene, physicsWorld, heightAt, profile, material: rails.material, sunVector, sunLight, bodyCap });
+        [spawn.x, spawn.z] = cbd.plan.spawn;
+        drawLand.paint(cbd.map);
+        return cbd.load().catch(e => console.error("cbd", e));
+    });
+    const deckAt = deckJoints(DECKS, deckIndex(DECKS));
     const d2 = (t, x, z) => (x - t.hub[0]) ** 2 + (z - t.hub[1]) ** 2;
     function loadTown(t) {
         const r = { t, town: null, dead: false };
@@ -383,6 +396,7 @@ export function installWorld2({ THREE, CANNON, scene, physicsWorld, material, pr
     function updateTowns(x, z, u, v, force) {
         townsAt(x, z, u, v);
         for (const r of resident.values()) if (r.town) force ? r.town.prime(x, z) : r.town.update(x, z, u, v);
+        if (cbd) cbd.update(x, z, u, v, force);
     }
     // The resident town nearest the player (tests and the debug handle).
     function nearestTown() {
@@ -400,7 +414,7 @@ export function installWorld2({ THREE, CANNON, scene, physicsWorld, material, pr
         if (!camera || view !== camera) return;
         // T-032 MD: road layers drop their CPU copies after upload; rebuild them on a context restore.
         if (renderer !== lastRenderer && renderer.domElement && roads.restore)
-            renderer.domElement.addEventListener('webglcontextrestored', () => { roads.restore(); for (const r of resident.values()) r.town?.dispose(); });
+            renderer.domElement.addEventListener('webglcontextrestored', () => { roads.restore(); for (const r of resident.values()) r.town?.dispose(); cbd?.dispose(); });
         lastRenderer = renderer;
         if (diagWanted) {
             diagWanted = false;
@@ -419,9 +433,11 @@ export function installWorld2({ THREE, CANNON, scene, physicsWorld, material, pr
         const cockpit = driving && state.cameraMode >= 2;
         if (!cockpit) {
             const p = camera.position;
+            if (cbd) cbd.clampCamera(p, focus.x, focus.y + (driving ? 1.1 : 1.55), focus.z);
             p.y = Math.max(p.y, heightAt(p.x,p.z) + .6);
             camera.updateMatrixWorld(true);
         }
+        if (cbd) cbd.attach(renderer, camera);
         swim.underwater(camera.position, cockpit);
     };
     const sleeping = new Set();
@@ -479,14 +495,14 @@ export function installWorld2({ THREE, CANNON, scene, physicsWorld, material, pr
     let graphs;
     const loadGraphs = () => graphs || (graphs = import('./graphs.js').then(m => m.buildGraphs()));
     let installMs;
-    const ready = (flagTown ? (townsAt(spawn.x, spawn.z), resident.get(flagTown.id)?.ready || loadTown(flagTown)) : Promise.resolve()).then(() => {
+    const ready = (flagTown ? (townsAt(spawn.x, spawn.z), resident.get(flagTown.id)?.ready || loadTown(flagTown)) : cbdFlag ? loadCbd() : Promise.resolve()).then(() => {
         prime(spawn.x, spawn.z);
         installMs = performance.now() - installStart;
     });
     const extent = Math.max(...LAND.map(([x, z]) => Math.max(Math.abs(x - home.x), Math.abs(z - home.z))));
-    return { ready, PLACES, deckHeightAt: deckJoints(DECKS, deckIndex(DECKS)), heightAt, waterAt: water.waterAt, meshHeightAt: visual.meshHeightAt,
+    return { ready, PLACES, deckHeightAt: cbdFlag ? (x, z, yRef) => deckAt(x, z, yRef) ?? (cbd ? cbd.floorAt(x, z) : null) : deckAt, heightAt, waterAt: water.waterAt, meshHeightAt: visual.meshHeightAt,
         prime, update, districtAt, drawLand, extent, bakeMs, get installMs() { return installMs; },
-        swim, rails, roads, get town() { return nearestTown(); }, TOWNS,
+        swim, rails, roads, get town() { return nearestTown(); }, TOWNS, get cbd() { return cbd; },
         // L3-1: the resident instances (id -> town), one by id (null when it has none).
         get towns() { const m = new Map(); for (const [id, r] of resident) if (r.town) m.set(id, r.town); return m; },
         townOf: id => resident.get(id)?.town || null, townsReady: () => Promise.all([...resident.values()].map(r => r.ready)), townMap, graphs: loadGraphs, surfaceAt: visual.surfaceAt, normalAt: visual.normalAt, setTint: visual.setTint, rebuild: visual.stats,
