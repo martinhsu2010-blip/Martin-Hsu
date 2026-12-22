@@ -757,7 +757,7 @@ def te6(browser, url, profile, directory):
     Airport Town hangars, Farmgate barns, Plainview + Foothill from the air, minimap, preview."""
     reg = maps()
     views = [('capeside', 'street'), ('ridgeview', 'street'), ('midvale', 'street'), ('farmgate', 'street'),
-             ('airport-town', 'hangar'), ('farmgate', 'barn')]
+             ('airport-town', 'hangar'), ('farmgate', 'barn'), ('northgate', 'street'), ('knoll', 'street'), ('northgate', 'chapel'), ('knoll', 'chapel')]
     (ax, az), (bx, bz) = reg[PAIR[0]]['hub'], reg[PAIR[1]]['hub']
     mx, mz = (ax + bx) / 2, (az + bz) / 2
     poses = None
