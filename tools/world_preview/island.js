@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { Orbit } from './orbit.js';
 import { MAPS as TOWN_MAPS } from '../../js/world2/towns/maps.js';
+import { CBD, planBlock } from '../../js/world2/cbd/plan.js';
 // World 2 island preview: the current terrain and the S2e-2 relief, from 16 m heightmaps (Int16, decimetres).
 const G = { x0: -1760, z0: -2900, step: 16, nx: 285, nz: 395 };
 const OLD = [[-1450,-1000],[-1300,-1300],[-900,-1450],[-400,-1380],[100,-1450],[260,-1250],[330,-1000],[300,-600],[380,-300],[420,200],[395,620],[400,900],[560,1150],[520,1400],[300,1500],[0,1450],[-300,1500],[-700,1420],[-1100,1300],[-1400,1000],[-1500,500],[-1550,0],[-1520,-500]];
@@ -60,17 +61,31 @@ function townY() { if (!maps.cur) return; const box = towns.userData.box, m = ne
     for (let k = 0; k < box.count; k++) { box.getMatrixAt(k, m); m.decompose(p, q, s); p.y = h(p.x, p.z); box.setMatrixAt(k, m.compose(p, q, s)); }
     box.instanceMatrix.needsUpdate = true; }
 for (const t of towns.userData.list) { label(t.name, t.hub[0], 0, t.hub[1]); labels.children.at(-1).userData.h = 30; }
+// T-032 L3a-1: the ?cbd=1 downtown demo block at its real size (streets, pavements, every building tier).
+const cbd = new THREE.Group(); world.add(cbd);
+{
+    const plan = planBlock(), rows = [];
+    for (const s of plan.streets) rows.push([(s.a[0] + s.b[0]) / 2, 0.2, (s.a[1] + s.b[1]) / 2, Math.max(2 * s.half, s.b[0] - s.a[0]), 0.4, Math.max(2 * s.half, s.b[1] - s.a[1]), 0x55585c]);
+    for (const [x0, x1, z0, z1] of plan.slabs) rows.push([(x0 + x1) / 2, 0.4, (z0 + z1) / 2, x1 - x0, 0.8, z1 - z0, 0xcfc8ba]);
+    for (const b of plan.buildings) for (const { y0, y1, rect: [x0, x1, z0, z1] } of b.tiers) rows.push([(x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2, x1 - x0, y1 - y0, z1 - z0, b.glass || b.wall[1]]);
+    const box = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshLambertMaterial(), rows.length), m = new THREE.Matrix4(), c = new THREE.Color();
+    rows.forEach(([x, y, z, w, h, d, hex], i) => { box.setMatrixAt(i, m.makeScale(w, h, d).setPosition(x, y, z)); box.setColorAt(i, c.setHex(hex)); });
+    cbd.add(box); cbd.userData.count = plan.buildings.length;
+    label('市中心示範街區', CBD.hub[0], 0, CBD.hub[1]); labels.children.at(-1).userData.h = 170; cbd.userData.label = labels.children.at(-1);
+}
+function cbdY() { const [x, z] = CBD.hub; cbd.position.y = maps.cur[Math.round((z - G.z0) / G.step) * G.nx + Math.round((x - G.x0) / G.step)] / 10; }
 async function load(name) { if (!maps[name]) maps[name] = new Int16Array(await (await fetch(`./island_${name}.bin`)).arrayBuffer()); return maps[name]; }
-async function setMap(name) { const a = await load(name); maps.cur = a; build(a); riverY(); townY(); document.querySelectorAll('[data-m]').forEach(b => b.classList.toggle('on', b.dataset.m === name)); }
+async function setMap(name) { const a = await load(name); maps.cur = a; build(a); riverY(); townY(); cbdY(); document.querySelectorAll('[data-m]').forEach(b => b.classList.toggle('on', b.dataset.m === name)); }
 const V = { top: [[-700, 6600, 6000], [550, 0, 250]], sol: [[650, 420, 450], [1450, 60, -420]], river: [[1500, 480, 800], [2150, 20, -20]], bay: [[2100, 320, 900], [2480, 0, 300]], ridge: [[-300, 700, -1000], [500, 30, -2150]], beach: [[2250, 160, -480], [2650, 0, -800]],
-    towns: [[1150, 3600, 2400], [1150, 0, 300]] };
+    towns: [[1150, 3600, 2400], [1150, 0, 300]], cbd: [[-420, 420, -380], [-60, 120, 20]] };
 function go(k) { controls.lookFrom(new THREE.Vector3(...V[k][0]), new THREE.Vector3(...V[k][1])); }
 document.querySelectorAll('[data-m]').forEach(b => b.onclick = () => setMap(b.dataset.m));
 document.querySelectorAll('[data-v]').forEach(b => b.onclick = () => go(b.dataset.v));
 document.getElementById('lab').onchange = e => labels.visible = e.target.checked;
 document.getElementById('ex').onchange = applyEx;
+document.getElementById('cbd').onchange = e => { cbd.visible = cbd.userData.label.visible = e.target.checked; };
 document.getElementById('towns').onchange = e => { towns.visible = e.target.checked; };
 addEventListener('resize', () => { renderer.setSize(innerWidth, innerHeight); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); });
 await setMap('s2e2'); go('top');
 (function loop() { renderer.render(scene, camera); requestAnimationFrame(loop); })();
-window.__preview = { setMap, go, ready: true, towns: towns.userData.list.length, townBuildings: towns.userData.box.count };
+window.__preview = { setMap, go, ready: true, towns: towns.userData.list.length, townBuildings: towns.userData.box.count, cbdBuildings: cbd.userData.count };
