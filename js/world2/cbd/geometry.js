@@ -429,15 +429,52 @@ export function houseShell(g, b, base, far = false) {
 }
 // Barge board under a gable edge: 0.2 m high, seen from both sides.
 function board(g, a, b, m) { const h = 0.2, A = [a[0], a[1] - h, a[2]], B = [b[0], b[1] - h, b[2]]; g.quad(A, B, b, a, m); g.quad(B, A, a, b, m); }
-function houseDetail() {}
+function houseDetail(g, b, base) {
+    const e = b.entrance, r = b.tiers[0].runs.find(q => q.side === b.front), trim = plain(b.trim), at = (u, off) => [e.x + e.u[0] * u + e.n[0] * off, e.z + e.u[1] * u + e.n[1] * off];
+    const put = (u, y, off, hx, hy, hz, m, faces = 'frblt') => { const [x, z] = at(u, off); g.box(x, base + y, z, hx, hy, hz, m, e.ry, faces); };
+    put(0, 1.4, 0.03, 0.82, 1.15, 0.05, trim, 'frlt'); put(0, 1.32, 0.09, 0.5, 1.02, 0.02, plain(b.door), 'frlt'); put(0, 1.85, 0.115, 0.3, 0.26, 0.012, { l: LAYER.SHOP, k: 3, t: 0, p: 40, c: [1, 1, 1] }, 'f'); put(0.38, 1.25, 0.13, 0.03, 0.03, 0.03, STEEL);
+    put(0, 0.15, 0.7, 1.3, 0.15, 0.7, STONE, 'frlt'); put(0, 0.075, 1.55, 0.9, 0.075, 0.16, STONE, 'frlt');
+    if (b.porch) { for (const s of [-1.35, 1.35]) put(s, 1.5, 1.2, 0.07, 1.2, 0.07, trim, 'frbl'); put(0, 2.78, 0.75, 1.65, 0.09, 0.75, trim, 'frblu'); const [x, z] = at(0, 0.75), side = e.ry % Math.PI > 0.1 || e.ry % Math.PI < -0.1; hipRoof(g, side ? [x - 0.75, x + 0.75, z - 1.65, z + 1.65] : [x - 1.65, x + 1.65, z - 0.75, z + 0.75], base + 2.95, 0.12, 0.55, b.roof); }
+    else put(0, 2.72, 0.35, 1, 0.05, 0.35, trim, 'frltu');
+    put(0, 2.4, 0.2, 0.08, 0.1, 0.06, GLOW(0xffd9a0), 'frlu');
+    // Shutters beside the street windows, sills on every storey.
+    for (let j = 0; j < r.bays; j++) for (let f = 0; f < b.floors; f++) {
+        if (j === e.bay && !f) continue;
+        const u = (j + 0.5) * r.len / r.bays - ((e.x - r.a[0]) * r.u[0] + (e.z - r.a[1]) * r.u[1]), w = [1, 1.2, 0.8][b.bay] * r.len / r.bays / CBD.bay, [y0, y1] = [[0.8, 2.65], [0.52, 2.8], [0.94, 2.5]][b.bay];
+        for (const s of [-1, 1]) put(u + s * (w + 0.24), 0.3 + f * 3.3 + (y0 + y1) / 2, 0.03, 0.2, (y1 - y0) / 2, 0.03, plain(b.door), 'frlt');
+        put(u, 0.26 + f * 3.3 + y0, 0.07, w + 0.1, 0.05, 0.09, trim, 'frltu');
+        if (!f && (j + b.index) % 2) { put(u, 0.35, 0.62, w + 0.5, 0.35, 0.36, mat(LAYER.GRAVEL, 0x4f7a3a, 12)); }
+    }
+    if (b.chimney) { const [x0, x1, z0, z1] = b.main, x = x0 + (x1 - x0) * 0.22, z = z0 + (z1 - z0) * 0.34; g.box(x, base + b.eave + b.rise * 0.5 + 0.6, z, 0.42, b.rise * 0.5 + 0.7, 0.42, mat(LAYER.BRICK, 0x96695a, 24)); g.box(x, base + b.eave + b.rise + 1.36, z, 0.5, 0.06, 0.5, STONE); }
+    if (b.garage) { const q = b.tiers[1].runs.find(k => k.side === b.front), x = (q.a[0] + q.b[0]) / 2, z = (q.a[1] + q.b[1]) / 2; g.box(x + q.n[0] * 0.03, base + 1.3, z + q.n[1] * 0.03, 1.75, 1.25, 0.04, trim, q.ry, 'frlt'); g.box(x + q.n[0] * 0.06, base + 1.25, z + q.n[1] * 0.06, 1.6, 1.15, 0.04, mat(LAYER.LOUVRE, 0xe6e4dc, 20), q.ry, 'frlt'); }
+}
 
 // Parapet height of a tier: tall louvred screens on glass towers, low walls elsewhere.
 const parapet = (b, t, curtain, next) => curtain && !next && !t.bridge ? 4.2 : 1.1;
 // ---- the tops of the landmark towers, the same in both levels (fine: small parts as well).
 function dome(g, x, y, z, r, m, n = 16) { const D = [[1, 0], [0.94, 0.35], [0.77, 0.67], [0.49, 0.91], [0.2, 1.02]]; for (let q = 0; q < 4; q++) g.cylinder(x, y + D[q][1] * r, z, D[q][0] * r, D[q + 1][0] * r, (D[q + 1][1] - D[q][1]) * r, n, m, q === 3); }
-export function landmarkCrown() {}
+export function landmarkCrown(g, b, base, fine) {
+    const t = b.tiers.at(-1), [x0, x1, z0, z1] = t.rect, x = (x0 + x1) / 2, z = (z0 + z1) / 2, y = base + t.y1 + 0.05, copper = plain(0x5fa08c), screen = { ...LOUVRE, c: lin(b.trim, 0.8) };
+    const plant = (px, py, pz, hx, hz) => { g.box(px, py + 1.7, pz, hx, 1.7, hz, screen); if (fine) { g.box(px, py + 3.45, pz, hx + 0.2, 0.06, hz + 0.2, STEEL, 0, 'frbltu'); g.cylinder(px, py + 3.5, pz, 0.8, 0.8, 0.3, 8, DARK); } };
+    if (b.crown === 'needle') { g.cylinder(x, y, z, 4.4, 3, 7, 8, screen); g.cylinder(x, y + 7, z, 3, 1.1, 9, 8, STEEL); g.cylinder(x, y + 16, z, 0.9, 0.12, 20, 6, WHITE); g.box(x, y + 36, z, 0.18, 0.2, 0.18, GLOW(0xff3020)); }
+    else if (b.crown === 'twin') for (const q of b.tiers.slice(1, 3)) { const cz = (q.rect[2] + q.rect[3]) / 2, h = base + q.y1; g.cylinder(x, h, cz, 9.5, 8, 7, 8, screen, true, Math.PI / 8); g.cylinder(x, h + 7, cz, 6.5, 1.2, 9, 8, STEEL, true, Math.PI / 8); g.cylinder(x, h + 16, cz, 0.5, 0.1, 13, 6, WHITE); g.box(x, h + 29, cz, 0.16, 0.18, 0.16, GLOW(0xff3020)); }
+    else if (b.crown === 'ring') { g.cylinder(x, y + 5, z, 15.5, 15.5, 1.6, 20, WHITE, true, Math.PI / 20); g.cylinder(x, y + 4.6, z, 13.2, 15.5, 0.4, 20, STEEL, false, Math.PI / 20); g.cylinder(x, y, z, 7, 7, 5, 12, screen); g.cylinder(x, y + 6.6, z, 12, 12, 0.9, 20, GLOW(0x9fd4ff), false); mast(g, x, y + 6.6, z, 16); }
+    else if (b.crown === 'pyramid') { const h = (x1 - x0) / 2; g.box(x, y + 1.4, z, h - 0.5, 1.4, h - 0.5, mat(b.wall[0], b.wall[1], TILE[b.wall[0]])); g.cylinder(x, y + 2.8, z, h * Math.SQRT2, 0.7, 13, 4, copper, true, Math.PI / 4); g.cylinder(x, y + 15.8, z, 0.6, 0.08, 13, 6, STEEL); if (fine) for (const [a, c] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) g.cylinder(x + a * (h - 0.2), y, z + c * (h - 0.2), 0.5, 0, 4, 6, copper); }
+    else if (b.crown === 'mast') { plant(x, y, z, 7, 7); mast(g, x, y + 3.4, z, 28); }
+    else if (b.crown === 'pair') { plant(x, y, z, 3.6, 9); for (const s of [-10, 10]) mast(g, x, y + 3.4, z + s * 0.7, 30); for (const q of b.tiers.slice(1, 3)) { const n = b.tiers[b.tiers.indexOf(q) + 1]; plant((n.rect[1] + q.rect[1]) / 2, base + q.y1, z, 3, 8); } }
+    else if (b.crown === 'dome') { const stone = mat(b.wall[0], b.wall[1], 36), trim = plain(b.trim); g.cylinder(x, y, z, 9.6, 9.6, 6.5, 16, stone, false); g.cylinder(x, y + 6.3, z, 10, 10.4, 0.6, 16, trim); if (fine) for (let k = 0; k < 16; k++) { const a = (k + 0.5) / 16 * Math.PI * 2; g.cylinder(x + 9.9 * Math.sin(a), y + 0.3, z + 9.9 * Math.cos(a), 0.4, 0.36, 6, 6, trim, false); } dome(g, x, y + 6.9, z, 9.4, copper, 20); g.cylinder(x, y + 16.4, z, 1.7, 1.5, 3, 8, trim); g.cylinder(x, y + 19.4, z, 1.9, 0, 2.2, 8, copper); g.cylinder(x, y + 21.4, z, 0.12, 0.05, 6, 5, STEEL); }
+}
 // City hall: a portico of eight columns with a pediment over broad steps.
-function civic() {}
+function civic(g, b, base, parts) {
+    const e = b.entrance, trim = plain(b.trim), t = b.tiers[0], z = t.rect[3], x = (t.rect[0] + t.rect[1]) / 2, stone = mat(b.wall[0], b.wall[1], 36), y1 = base + b.tiers[0].y1;
+    for (let k = 0; k < 6; k++) g.box(x, base + (k + 1) * 0.09, z + 1.6 + (5 - k) * 0.4, 15 + (5 - k) * 0.4, (k + 1) * 0.09, 1.6 + (5 - k) * 0.4, STONE, 0, 'frlt');
+    for (let k = 0; k < 8; k++) { const cx = x - 13 + k * 26 / 7; g.box(cx, base + 1.3, z + 2.6, 0.85, 0.24, 0.85, trim, 0, 'frblt'); g.cylinder(cx, base + 1.5, z + 2.6, 0.66, 0.54, 10.8, 10, trim, false); g.box(cx, base + 12.5, z + 2.6, 0.8, 0.22, 0.8, trim, 0, 'frblu'); }
+    g.box(x, base + 13.5, z + 1.7, 14.6, 0.8, 1.9, stone, 0, 'frltu'); g.box(x, base + 14.45, z + 1.8, 15, 0.16, 2.1, trim, 0, 'frltu');
+    const L = [x - 15, base + 14.6, z + 3.8], R = [x + 15, base + 14.6, z + 3.8], T = [x, base + 19, z + 3.8]; g.tri(L, R, T, stone); g.quad([L[0], L[1], z - 1], L, T, [T[0], T[1], z - 1], trim); g.quad(R, [R[0], R[1], z - 1], [T[0], T[1], z - 1], T, trim);
+    for (const s of [-1, 0, 1]) { g.box(x + s * 4, base + 3, z + 0.06, 1.3, 1.95, 0.08, trim, 0, 'frlt'); g.box(x + s * 4, base + 2.85, z + 0.12, 1.05, 1.75, 0.06, { l: LAYER.SHOP, k: 3, t: 0, p: 40, c: [1, 1, 1] }, 0, 'f'); }
+    if (parts) for (const r of t.runs) { const n = Math.floor(r.len / 1.1); for (let j = 0; j < n; j++) { const s = (j + 0.5) * r.len / n; g.box(r.a[0] + r.u[0] * s + r.n[0] * 0.22, y1 - 0.72, r.a[1] + r.u[1] * s + r.n[1] * 0.22, 0.18, 0.17, 0.2, trim, r.ry, 'frlu'); } }
+    landmarkCrown(g, b, base, true);
+}
 
 // ---- small structures of a block (city.js cell.extras). far: only what is seen from a distance.
 export function extra() {}
