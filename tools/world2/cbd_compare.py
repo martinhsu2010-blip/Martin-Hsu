@@ -1,4 +1,4 @@
-"""T-032 L3a-1: side-by-side stills, the old city (?city=1&kit=1&light=1) against the ?cbd=1 block.
+"""T-032 L3a: side-by-side stills, the old city (?city=1&kit=1&light=1) against the ?cbd=1 downtown.
 
 Both sides: the game's own composer, the same profile, window, hour and lens; comparable poses.
 Usage: python3 tools/world2/cbd_compare.py [--out DIR] [--only street,night] (needs Pillow; repository root)
@@ -24,6 +24,12 @@ SHOTS = dict(
     skyline=((844, 390), 17.6, [-60, 70, -290, -180, 60, -120], [60, 70, -150, -60, 60, 20]),
     rooftop=((844, 390), 15.0, [-240, 75, -20, -180, 40, -160], [-20, 75, -62, -60, 34, -6]),
     night=((844, 390), 21.0, [-240, 4, -60, -240, 20, -160], [-116, 4, -45, -40, 17, -22]),
+    # L3a-2, the whole city: from 250 m, over the river, a core street, a garden street, the core at night.
+    city_aerial=((844, 390), 15.0, [-180, 250, 330, -180, 0, -160], [-180, 250, 330, -180, 0, -200]),
+    city_river=((844, 390), 17.0, [-150, 5, 470, -180, 50, -100], [-150, 5, 470, -180, 60, -100]),
+    city_core=((844, 390), 16.0, [-240, 4, -105, -180, 25, -220], [-237, 4, -100, -190, 26, -220]),
+    city_suburb=((844, 390), 16.0, [-420, 4, 60, -420, 6, -60], [-662, 4.2, 200, -560, 5, 204]),
+    city_night=((844, 390), 21.0, [-240, 60, 60, -180, 40, -200], [-330, 60, -20, -180, 50, -230]),
 )
 # The items (a)-(g) of the spec, new block only: (caption, hour, camera -> target).
 DETAILS = [
@@ -93,7 +99,7 @@ def main():
             images = [Image.open(io.BytesIO(base64.b64decode(page.evaluate(DRAW, [pose, hour, w2])))).convert('RGB') for page, pose, w2 in ((old, before, False), (new, after, True))]
             w, h = images[0].size
             sheet = Image.new('RGB', (2 * w + 8, h + 28), (16, 18, 22))
-            for i, (im, text) in enumerate(zip(images, (f'OLD CITY  ?city=1&kit=1&light=1  {hour} h', f'NEW BLOCK  ?world=2&cbd=1  {hour} h'))):
+            for i, (im, text) in enumerate(zip(images, (f'OLD CITY  ?city=1&kit=1&light=1  {hour} h', f'NEW DOWNTOWN  ?world=2&cbd=1  {hour} h'))):
                 sheet.paste(im, (i * (w + 8), 28))
                 ImageDraw.Draw(sheet).text((i * (w + 8) + 10, 8), text, fill=(240, 240, 240))
             # A palette of 128 colours per side: the film grain of the game does not compress otherwise.

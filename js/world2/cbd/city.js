@@ -625,8 +625,13 @@ export function colliders(city) {
 export function mapLayer(city) {
     const { circus: O, quay: Q } = CITY, green = [];
     for (const c of city.cells) if (c.slab && 'SPQ'.includes(c.type)) green.push([c.cx, c.cz, 0, c.slab[3] - c.slab[2], c.slab[1] - c.slab[0]]);
-    const lines = city.streets.map(s => [...s.a, ...s.b, s.half, 0, s.id === 'diagonal-sw' ? 1 : 0]);
+    const lines = city.streets.map(s => [...(s.id === 'diagonal-ne' ? CITY.core : s.a), ...s.b, s.half, 0, s.id === 'diagonal-sw' ? 1 : 0]);
     for (const r of city.roads) for (let i = 4; i < r.path.length + 3; i += 4) lines.push([...r.path[i - 4], ...r.path[Math.min(i, r.path.length - 1)], 4, 0, 0]);
     lines.push([Q.x0, (Q.z0 + Q.z1) / 2, Q.x1, (Q.z0 + Q.z1) / 2, 6, 0, 0]);
-    return { spawn: city.spawn, bulbR: O.outer - 4, green: green[0], greens: green, streets: lines, buildings: city.buildings.map(b => [b.x, b.z, 0, b.w, b.d]) };
+    // A wedge beside the diagonal is drawn as a smaller box about its centre, clear of the avenue.
+    const buildings = city.buildings.map(b => {
+        const p = b.tiers[0].poly, f = Math.sqrt(area(p) / (b.w * b.d));
+        return f > 0.93 || b.type === 'house' ? [b.x, b.z, 0, b.w, b.d] : [p.reduce((n, q) => n + q[0], 0) / p.length, p.reduce((n, q) => n + q[1], 0) / p.length, 0, b.w * f * 0.6, b.d * f * 0.6];
+    });
+    return { spawn: city.spawn, bulbR: O.outer - 4, green: green[0], greens: green, streets: lines, buildings };
 }
