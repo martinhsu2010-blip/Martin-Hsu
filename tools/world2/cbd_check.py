@@ -327,6 +327,7 @@ def cb2city(a, profile):
 def cb5(a, profile):
     low = profile == 'PHONE_LOW'
     ctx, page, errors, cdp = session(a, profile, viewport=(844, 390))
+    page.evaluate("if (!__VH.world2.cbd.CITY) throw Error('only the demo block')")
     r = page.evaluate(BUDGET, VIEWS + CITY_VIEWS)
     worst = dict(calls=max(v['calls'] for v in r['rows']), triangles=max(v['triangles'] for v in r['rows']))
     page.evaluate('C.leave()')
