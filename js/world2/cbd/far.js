@@ -51,6 +51,12 @@ export function* groundSteps(city) {
         yield;
     }
     for (const [poly, m] of city.lines) { lay(poly, CBD.road + 0.014, mat(LAYER.STUCCO, m, 30)); if (++k % 30 === 0) yield; }
+    // The riverside promenade and its quay wall.
+    const flat = (x0, x1, z0, z1, y, m) => fan(g, [[x0, z1], [x1, z1], [x1, z0], [x0, z0]], () => base + y, m), wall = (a, b, y0, y1, m) => g.quad([a[0], base + y0, a[1]], [b[0], base + y0, b[1]], [b[0], base + y1, b[1]], [a[0], base + y1, a[1]], m);
+    flat(Q.x0, Q.x1, Q.z0 + 0.32, Q.z1 - 0.6, CBD.walk, mat(LAYER.PAVING, 0xe6d8bc, 30)); flat(Q.x0, Q.side, Q.z0, Q.z0 + 0.32, CBD.walk, kerb); flat(Q.x0, Q.x1, Q.z1 - 0.6, Q.z1, CBD.walk, kerb);
+    flat(Q.side, Q.x1 - 0.6, Q.east, Q.z0 + 0.32, CBD.walk, DECK.pave); flat(Q.x1 - 0.6, Q.x1, Q.east, Q.z1 - 0.6, CBD.walk, kerb);
+    wall([Q.x0, Q.z1], [Q.x1, Q.z1], -4.4, CBD.walk, stone); wall([Q.x1, Q.z1], [Q.x1, Q.east], -4.4, CBD.walk, stone); wall([Q.x0, Q.z0], [Q.x0, Q.z1], -4.4, CBD.walk, stone); wall([Q.x1, Q.east], [Q.side, Q.east], -1, CBD.walk, stone);
+    wall([Q.side, Q.z0], [Q.x0, Q.z0], CBD.road - 0.1, CBD.walk, kerb); wall([Q.side, Q.east], [Q.side, Q.z0], CBD.road - 0.1, CBD.walk, kerb);
     yield;
     // Retaining walls where a street edge stands above falling land.
     for (const p of city.asphalt) for (let i = 0; i < p.length; i++) {
@@ -60,6 +66,19 @@ export function* groundSteps(city) {
         for (let q = 0; q < n; q++) { const A = [a[0] + (b[0] - a[0]) * q / n, a[1] + (b[1] - a[1]) * q / n], B = [a[0] + (b[0] - a[0]) * (q + 1) / n, a[1] + (b[1] - a[1]) * (q + 1) / n], x = (A[0] + B[0]) / 2 - u[1] * 0.3, z = (A[1] + B[1]) / 2 + u[0] * 0.3; if (city.pavedAt(x, z) !== null) continue; const low = Math.min(ground(...A), ground(...B), ground(x, z)); if (low < -0.02) wall(A, B, low - 0.6, CBD.road, stone); }
     }
     yield;
+    // Country roads and fields lie on the terrain itself.
+    for (const r of city.roads) {
+        const P = r.path, half = 4, side = P.map((p, i) => { const a = P[Math.max(0, i - 1)], b = P[Math.min(P.length - 1, i + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]); return [-(b[1] - a[1]) / l, (b[0] - a[0]) / l]; });
+        const at = (i, o) => { const x = P[i][0] + side[i][0] * o, z = P[i][1] + side[i][1] * o; return [x, base + Math.max(ground(x, z), 0) + CBD.road + 0.02, z]; };
+        for (let i = 0; i < P.length - 1; i++) { for (const [o, w] of [[-half, 0], [0, half]]) g.quad(at(i, w), at(i + 1, w), at(i + 1, o), at(i, o), asphalt); if (i % 2) { const up = p => [p[0], p[1] + 0.014, p[2]]; g.quad(up(at(i, 0.07)), up(at(i + 1, 0.07)), up(at(i + 1, -0.07)), up(at(i, -0.07)), mat(LAYER.STUCCO, 0xe0a92c, 30)); } }
+        yield;
+    }
+    yield;
+    for (const [x, z, hx, hz, , colour] of city.plots) {
+        const nx = Math.ceil(hx / 6), nz = Math.ceil(hz / 6), m = mat(LAYER.GRAVEL, colour, 40), at = (i, j) => { const px = x - hx + 2 * hx * i / nx, pz = z - hz + 2 * hz * j / nz; return [px, base + ground(px, pz) + 0.06, pz]; };
+        for (let i = 0; i < nx; i++) for (let j = 0; j < nz; j++) g.quad(at(i, j + 1), at(i + 1, j + 1), at(i + 1, j), at(i, j), m);
+        if (++k % 3 === 0) yield;
+    }
     return g;
 }
 

@@ -477,7 +477,28 @@ function civic(g, b, base, parts) {
 }
 
 // ---- small structures of a block (city.js cell.extras). far: only what is seen from a distance.
-export function extra() {}
+export function extra(g, e, base, far = false) {
+    const { x, z } = e, w = base + (e.lift || 0) + CBD.walk, stone = mat(LAYER.ASHLAR, 0xe8e0cc, 36), kerb = mat(LAYER.GRANITE, 0xcfcac0, 30), water = mat(LAYER.STUCCO, 0x5b8ea4, 60), copper = plain(0x5fa08c), post = plain(0xf2f1ec);
+    if (e.kind === 'monument') {
+        if (!far) { for (const [r, h] of [[8, 0.35], [6.6, 0.7], [5.2, 1.05]]) g.cylinder(x, w, z, r, r, h, 16, kerb); }
+        g.box(x, w + 3, z, 2.7, 2.6, 2.7, stone); g.box(x, w + 5.8, z, 3.1, 0.25, 3.1, STONE, 0, 'frbltu');
+        g.cylinder(x, w + 6, z, 1.45, 1.15, 27, far ? 8 : 14, stone, false); g.cylinder(x, w + 33, z, 1.2, 2, 1, 8, STONE); dome(g, x, w + 34, z, 1.5, copper, 8);
+        g.cylinder(x, w + 35.4, z, 0.55, 0.42, 3.2, 6, copper); g.box(x, w + 37.8, z, 1.7, 0.16, 0.2, copper, Math.PI / 4, 'frbltu'); g.box(x, w + 39, z, 0.32, 0.4, 0.32, copper);
+    } else if (far) return;
+    else if (e.kind === 'fountain') {
+        g.cylinder(x, w, z, 6.4, 6.2, 0.6, 24, kerb, false); g.cylinder(x, w + 0.42, z, 5.9, 5.9, 0.02, 24, water); g.cylinder(x, w + 0.42, z, 0.9, 0.6, 1.7, 10, STONE, false); g.cylinder(x, w + 2, z, 0.7, 2.6, 0.5, 16, STONE, false); g.cylinder(x, w + 2.44, z, 2.5, 2.5, 0.02, 16, water); g.cylinder(x, w + 2.4, z, 0.35, 0.2, 1.6, 8, STONE); 
+        for (let k = 0; k < 24; k++) { const A = (i, r) => { const a = i / 24 * Math.PI * 2; return [x + r * Math.sin(a), w + 0.6, z + r * Math.cos(a)]; }; g.quad(A(k, 6.2), A(k + 1, 6.2), A(k + 1, 5.8), A(k, 5.8), kerb); }
+    } else if (e.kind === 'gazebo') {
+        g.cylinder(x, w, z, 4, 4, 0.35, 8, STONE); for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4; g.cylinder(x + 3.6 * Math.sin(a), w + 0.35, z + 3.6 * Math.cos(a), 0.1, 0.1, 2.8, 6, post, false); }
+        g.cylinder(x, w + 3.1, z, 4.1, 4.1, 0.25, 8, post, false); g.cylinder(x, w + 3.3, z, 4.5, 0.3, 1.9, 8, SHINGLE(0x55575c)); g.cylinder(x, w + 5.2, z, 0.15, 0, 1, 6, post);
+    } else if (e.kind === 'rim') { for (let k = 0; k < 14; k++) { const A = (i, r, y) => { const a = i / 14 * Math.PI * 2; return [x + r * Math.sin(a), w + y, z + r * Math.cos(a)]; }; g.quad(A(k, e.r + 0.35, 0.22), A(k + 1, e.r + 0.35, 0.22), A(k + 1, e.r - 0.1, 0.22), A(k, e.r - 0.1, 0.22), kerb); g.quad(A(k, e.r + 0.35, -0.02), A(k + 1, e.r + 0.35, -0.02), A(k + 1, e.r + 0.35, 0.22), A(k, e.r + 0.35, 0.22), kerb); g.quad(A(k + 1, e.r - 0.1, 0.01), A(k, e.r - 0.1, 0.01), A(k, e.r - 0.1, 0.22), A(k + 1, e.r - 0.1, 0.22), kerb); } }
+    else if (e.kind === 'flag') { g.cylinder(x, w, z, 0.09, 0.05, 9, 6, STEEL); const c = plain([0x9c4a3c, 0x2f6f8f, 0xc28f4c][Math.round(Math.abs(x)) % 3]); g.box(x + 0.95, w + 8.1, z, 0.9, 0.55, 0.015, c, 0, 'fbrtu'); }
+    else if (e.kind === 'hedge') g.box(x, w + 0.55, z, e.hx, 0.55, e.hz, mat(LAYER.GRAVEL, 0x5c8a42, 12), 0, 'frblt');
+    else if (e.kind === 'planter') {
+        const long = e.hz > 2;
+        g.box(x, w + 0.27, z, e.hx, 0.27, e.hz, kerb, 0, 'frblt'); g.box(x, w + 0.56 + (long ? 0.3 : 0.04), z, e.hx - 0.25, long ? 0.3 : 0.04, e.hz - 0.25, long ? mat(LAYER.GRAVEL, 0x4f7a3a, 12) : mat(LAYER.GRAVEL, 0x54402e, 20));
+    }
+}
 
 // ---- street furniture archetypes, origin at pavement level, +z towards the carriageway.
 export const PROPS = ['trunk', 'lamp', 'bench', 'bin', 'bollard', 'rail'];
