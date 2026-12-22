@@ -252,7 +252,7 @@ export function* citySteps(heightAt = null) {
     const nodeX = (i, j) => Math.max(V[i][j - 1] || 0, V[i][j] || 0), nodeZ = (i, j) => Math.max(H[j][i - 1] || 0, H[j][i] || 0);
     // Where the terrain rises above the base level: which cells follow it.
     const raised = new Uint8Array((N + 2) * (N + 2));
-    if (heightAt) for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { let top = 0; for (let x = -10; x <= P + 10 && top <= 0.02; x += 10) for (let z = -10; z <= P + 10; z += 10) top = Math.max(top, ground(X0 + i * P + x, Z0 + j * P + z)); raised[(j + 1) * (N + 2) + i + 1] = top > 0.02 ? 1 : 0; }
+    if (heightAt) for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { let top = 0; for (let x = -10; x <= P + 10 && top <= 0.02; x += 20) for (let z = -10; z <= P + 10; z += 20) top = Math.max(top, ground(X0 + i * P + x, Z0 + j * P + z)); raised[(j + 1) * (N + 2) + i + 1] = top > 0.02 ? 1 : 0; }
     const lift = (x, z) => {
         if (!heightAt) return 0;
         const i = Math.min(N - 1, Math.max(0, Math.floor((x - X0) / P))), j = Math.min(N - 1, Math.max(0, Math.floor((z - Z0) / P)));

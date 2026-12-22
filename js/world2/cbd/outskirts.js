@@ -16,6 +16,7 @@ export function frame(x, z, front) {
     const side = front % 2 === 1, out = front < 2 ? 1 : -1, at = (u, v) => side ? [x + v * out, z + u] : [x + u, z + v * out];
     return { at, ry: RY[front], side, box: (u0, u1, v0, v1) => { const a = at(u0, v0), b = at(u1, v1); return [Math.min(a[0], b[0]), Math.max(a[0], b[0]), Math.min(a[1], b[1]), Math.max(a[1], b[1])]; }, axis: k => (k === 'u') === side ? 'z' : 'x' };
 }
+const hits = (list, x, z, r) => { for (let i = 0; i < list.length; i++) { const q = list[i]; if (x > q[0] - r && x < q[1] + r && z > q[2] - r && z < q[3] + r) return true; } return false; };
 // Placing things in a cell only where they fit.
 export function tools(c, rnd) {
     const solid = () => c.buildings.flatMap(b => b.tiers.filter(t => !t.y0).map(t => t.rect));
@@ -25,8 +26,7 @@ export function tools(c, rnd) {
         rnd, open: [], sync() { built = solid(); },
         fits(x, z, r = 0.5, drives = true) {
             built ||= solid();
-            const hit = q => x > q[0] - r && x < q[1] + r && z > q[2] - r && z < q[3] + r;
-            return z + r < SOUTH && inside(x, z, 2.5 + r) && !built.some(hit) && !(drives && (c.drives.some(hit) || T.open.some(hit)));
+            return z + r < SOUTH && inside(x, z, 2.5 + r) && !hits(built, x, z, r) && !(drives && (hits(c.drives, x, z, r) || hits(T.open, x, z, r)));
         },
         add: (kind, x, z, o = {}) => { c.extras.push({ kind, x, z, ...o }); },
         put: (kind, x, z, ry = 0, size = 1) => { c.fixed.push([kind, x, z, ry, size]); },
