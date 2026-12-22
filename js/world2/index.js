@@ -159,6 +159,147 @@ function landMask(grid, river2EndX, towns = TOWNS.map(t => t.map)) {
     return draw;
 }
 
+// T-032 TB2: ?diag=1 only. Per-frame ring buffer, GL error/context events and a canvas
+// readback every 10th frame, so one phone screenshot shows black frames. No render state
+// is changed; without the flag this function never runs. It lives here and not in index.html, which
+// town_check TD9/TE5 lock: the composer and bloom passes are hooked on their classes.
+async function installFrameDiag({ renderer, scene, camera, state, profile, townOf }) {
+    const [{ EffectComposer }, { UnrealBloomPass }] = await Promise.all([
+        import('three/addons/postprocessing/EffectComposer.js'), import('three/addons/postprocessing/UnrealBloomPass.js')]);
+    const gl = renderer.getContext(), info = renderer.info, preset = () => profile.split('_')[0] + '_' + state.quality, RING = 600, GRID = 16, EVERY = 10, ownInfo = new URLSearchParams(location.search).get('fps') !== '1';
+    const FIELDS = ['frame', 'ms', 'cpuMs', 'calls', 'triangles', 'geometries', 'textures', 'programs', 'glError', 'gpuMs', 'black', 'nonFinite'];
+    const K = FIELDS.length, ring = new Float32Array(RING * K), grid = new Uint8Array(GRID);
+    const s = { frames: 0, probes: 0, blackFrames: 0, nanFrames: 0, glErrors: 0, lastError: 0, lost: 0, restored: 0, zeroCalls: 0, maxMs: 0, probeMs: 0,
+        lastBlack: null, events: [], cache: '-', loseContext: !!gl.getExtension('WEBGL_lose_context') };
+    const timer = gl.getExtension('EXT_disjoint_timer_query_webgl2');
+    let query = null, timing = false, gpu = -1, depth = 0, start = 0, last = 0, ms = 0, row = new Uint8Array(0), hdr = new Float32Array(0), probing = false, nan = -1, shown = 0;
+    if (ownInfo) info.autoReset = false;   // count every pass of the frame (?fps=1 already does)
+    renderer.domElement.addEventListener('webglcontextlost', () => { s.lost++; query = null; timing = false; });
+    renderer.domElement.addEventListener('webglcontextrestored', () => { s.restored++; });
+    if (window.caches) caches.keys().then(k => { s.cache = k.filter(n => n.startsWith('vh-')).join(' ') || '-'; }).catch(() => {});
+    const box = document.createElement('div'), text = document.createElement('pre'), copy = document.createElement('button');
+    box.id = 'frame-diag';
+    box.style.cssText = 'position:fixed;left:50%;top:2px;transform:translateX(-50%);z-index:60;pointer-events:none;background:#111d;color:#fff;font:10px/1.2 monospace;padding:3px 5px;display:flex;gap:6px;align-items:center';
+    text.style.cssText = 'margin:0;white-space:pre;font:inherit';
+    copy.style.cssText = 'pointer-events:auto;font:inherit;padding:6px 8px;border:1px solid #fff8;border-radius:4px';
+    copy.type = 'button'; copy.textContent = 'COPY';
+    box.append(text, copy);
+    document.body.appendChild(box);
+    const rows = () => Array.from({ length: Math.min(RING, s.frames) }, (_, i) => {
+        const at = ((s.frames - Math.min(RING, s.frames) + i) % RING) * K;
+        return Array.from(ring.subarray(at, at + K), v => +v.toFixed(2));
+    });
+    const snapshot = () => ({ ...s, url: location.search, preset: preset(), postFX: state.usePostFX, resScale: state.resScale,
+        size: [gl.drawingBufferWidth, gl.drawingBufferHeight], contextLost: gl.isContextLost(), gpuTimer: !!timer,
+        town: townOf() && { fx: townOf().fx, state: townOf().state, ready: townOf().stats.ready, bodies: townOf().stats.live }, fields: FIELDS, rows: rows() });
+    copy.addEventListener('click', async e => {
+        e.stopPropagation();
+        const json = JSON.stringify(snapshot());
+        try { await navigator.clipboard.writeText(json); } catch (_) {
+            const area = document.createElement('textarea');
+            area.value = json; document.body.appendChild(area); area.select(); document.execCommand('copy'); area.remove();
+        }
+        copy.textContent = 'COPIED';
+        setTimeout(() => { copy.textContent = 'COPY'; }, 1500);
+    });
+    for (const type of ['touchstart', 'pointerdown', 'mousedown']) copy.addEventListener(type, e => e.stopPropagation());
+    // 16 rows of the default framebuffer (multisampled, so it cannot be blitted down), 16 samples each.
+    function probe() {
+        const t = performance.now(), W = gl.drawingBufferWidth, H = gl.drawingBufferHeight;
+        if (row.length !== W * 4) row = new Uint8Array(W * 4);
+        renderer.setRenderTarget(null);
+        let black = 0;
+        grid.fill(0);
+        for (let j = 0; j < GRID; j++) {
+            gl.readPixels(0, Math.floor((j + 0.5) * H / GRID), W, 1, gl.RGBA, gl.UNSIGNED_BYTE, row);
+            for (let i = 0; i < GRID; i++) {
+                const k = Math.floor((i + 0.5) * W / GRID) * 4;
+                if (row[k] + row[k + 1] + row[k + 2] < 8) { black++; grid[i]++; }
+            }
+        }
+        s.probes++;
+        s.probeMs = performance.now() - t;
+        black /= GRID * GRID;
+        if (nan > 0) s.nanFrames++;
+        // A quarter of the canvas: the reported frames are 25-100 % black.
+        if (black >= 0.25) {
+            s.blackFrames++;
+            const c = camera.position, e = { frame: s.frames, black, columns: grid.reduce((m, n) => m + (n > GRID / 2 ? '#' : '.'), ''), nonFinite: nan, ms, x: +c.x.toFixed(1), y: +c.y.toFixed(1), z: +c.z.toFixed(1), yaw: +Math.atan2(-camera.matrixWorld.elements[8], -camera.matrixWorld.elements[10]).toFixed(2) };
+            s.lastBlack = e;
+            if (s.events.length < 32) s.events.push(e);
+        }
+        return black;
+    }
+    // The HDR buffer after bloom: a NaN/Inf pixel spreads there before the output passes clamp it.
+    function probeHdr(target) {
+        if (hdr.length !== target.width * 4) hdr = new Float32Array(target.width * 4);
+        renderer.setRenderTarget(target);
+        nan = 0;
+        for (let j = 0; j < GRID; j++) {
+            gl.readPixels(0, Math.floor((j + 0.5) * target.height / GRID), target.width, 1, gl.RGBA, gl.FLOAT, hdr);
+            for (let i = 0; i < GRID; i++) {
+                const k = Math.floor((i + 0.5) * target.width / GRID) * 4;
+                if (!Number.isFinite(hdr[k] + hdr[k + 1] + hdr[k + 2])) nan++;
+            }
+        }
+        nan /= GRID * GRID;
+    }
+    function begin() {
+        start = performance.now();
+        ms = last ? start - last : 0;
+        last = start;
+        if (ownInfo) info.reset();
+        s.frames++;
+        probing = s.frames % EVERY === 0;
+        nan = -1;
+        if (timer && query && gl.getQueryParameter(query, gl.QUERY_RESULT_AVAILABLE)) {
+            gpu = gl.getParameter(timer.GPU_DISJOINT_EXT) ? -1 : gl.getQueryParameter(query, gl.QUERY_RESULT) / 1e6;
+            gl.deleteQuery(query); query = null;
+        }
+        if (timer && !query && !probing) { query = gl.createQuery(); gl.beginQuery(timer.TIME_ELAPSED_EXT, query); timing = true; }
+    }
+    function end() {
+        if (timing) { gl.endQuery(timer.TIME_ELAPSED_EXT); timing = false; }
+        const cpu = performance.now() - start, error = gl.getError(), at = ((s.frames - 1) % RING) * K;
+        if (error) { s.glErrors++; s.lastError = error; }
+        if (!info.render.calls || !info.render.triangles) s.zeroCalls++;
+        s.maxMs = Math.max(s.maxMs, ms);
+        const black = probing && !gl.isContextLost() ? probe() : -1;
+        ring[at] = s.frames; ring[at + 1] = ms; ring[at + 2] = cpu; ring[at + 3] = info.render.calls; ring[at + 4] = info.render.triangles;
+        ring[at + 5] = info.memory.geometries; ring[at + 6] = info.memory.textures; ring[at + 7] = info.programs.length;
+        ring[at + 8] = error; ring[at + 9] = gpu; ring[at + 10] = black; ring[at + 11] = nan;
+        if (start - shown < 500) return;
+        shown = start;
+        const t = townOf(), b = s.lastBlack;
+        text.textContent = 'DIAG ' + s.cache + ' ' + preset() + ' x' + state.resScale.toFixed(2) + ' town ' + (t ? t.state + ' fx' + t.fx + ' bodies ' + t.stats.live : 'none') +
+            '\nframe ' + s.frames + ' ' + ms.toFixed(1) + ' ms (max ' + s.maxMs.toFixed(0) + ') cpu ' + cpu.toFixed(1) + ' gpu ' + (gpu < 0 ? '-' : gpu.toFixed(1)) + ' probe ' + s.probeMs.toFixed(1) +
+            '\ncalls ' + info.render.calls + ' tri ' + info.render.triangles + ' geo/tex/prog ' + info.memory.geometries + '/' + info.memory.textures + '/' + info.programs.length +
+            '\nglErr ' + s.glErrors + (s.lastError ? ' (' + s.lastError + ')' : '') + ' lost/restored ' + s.lost + '/' + s.restored + ' isLost ' + gl.isContextLost() + ' loseExt ' + (s.loseContext ? 'yes' : 'no') +
+            '\nBLACK ' + s.blackFrames + '/' + s.probes + ' NaN ' + s.nanFrames + '/' + s.probes +
+            (b ? '\nlast black: frame ' + b.frame + ' ' + Math.round(b.black * 100) + '% [' + b.columns + '] ' + b.ms.toFixed(1) + ' ms before @ ' + b.x + ',' + b.z : '');
+        box.style.background = s.blackFrames ? '#a00d' : '#111d';
+    }
+    const wrap = (object, outer) => {
+        const render = object.render;
+        object.render = function (...args) {
+            // Only the frame's outermost render: the composer, or a direct main render to the canvas.
+            const top = depth === 0 && (outer || args[0] === scene && args[1] === camera && !renderer.getRenderTarget());
+            if (!top) return render.apply(this, args);
+            depth++;
+            begin();
+            try { return render.apply(this, args); } finally { depth--; end(); }
+        };
+    };
+    wrap(EffectComposer.prototype, true);
+    wrap(renderer, false);
+    const bloom = UnrealBloomPass.prototype.render;
+    UnrealBloomPass.prototype.render = function (r, write, read, ...rest) {
+        bloom.call(this, r, write, read, ...rest);
+        if (probing && !this.renderToScreen) probeHdr(read);
+    };
+    window.__diag = { snapshot, stats: s, fields: FIELDS };
+}
+
 export function installWorld2({ THREE, CANNON, scene, physicsWorld, material, profile, player, state,
     camera, sunVector, sunLight, DETAIL_LAYER, showBanner }) {
     const installStart = performance.now();
@@ -201,6 +342,7 @@ export function installWorld2({ THREE, CANNON, scene, physicsWorld, material, pr
     // Town colliders share one cap (rails keep their own pool).
     const bodyCap = { live: 0, max: 80 };
     let townModule = null, lastRenderer = null;
+    let diagWanted = typeof location !== 'undefined' && new URLSearchParams(location.search).get('diag') === '1';
     const townFxFlag = typeof location !== 'undefined' ? new URLSearchParams(location.search).get('townfx') : null;
     const d2 = (t, x, z) => (x - t.hub[0]) ** 2 + (z - t.hub[1]) ** 2;
     function loadTown(t) {
@@ -260,6 +402,10 @@ export function installWorld2({ THREE, CANNON, scene, physicsWorld, material, pr
         if (renderer !== lastRenderer && renderer.domElement && roads.restore)
             renderer.domElement.addEventListener('webglcontextrestored', () => { roads.restore(); for (const r of resident.values()) r.town?.dispose(); });
         lastRenderer = renderer;
+        if (diagWanted) {
+            diagWanted = false;
+            installFrameDiag({ renderer, scene, camera, state, profile, townOf: nearestTown }).catch(e => console.warn('diag unavailable', e));
+        }
         for (const r of resident.values()) if (r.town) r.town.attach(renderer, camera);
         const driving = state.mode === 'CAR';
         const focus = driving ? state.currentVehicle.chassisBody.position : player.position;

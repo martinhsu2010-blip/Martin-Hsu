@@ -408,8 +408,11 @@ function* paintAtlas(ctx) {
 // UV rect of a tile (2 px inset): [u0, v0 (bottom), u1, v1 (top)], day half of the atlas.
 const tuv = t => [((t % 8) * 64 + 2) / 512, 1 - ((t >> 3) * 64 + 62) / 512, ((t % 8) * 64 + 62) / 512, 1 - ((t >> 3) * 64 + 2) / 512];
 function Geo() { return { p: [], n: [], uv: [], c: [], i: [] }; }
+// d === a makes a triangle (shed and hangar ends): the normal then comes from c. A zero normal is
+// normalize(0) = NaN in the lit materials, which bloom spreads into black frames (T-032 TB2).
 function quad(g, a, b, c, d, tile, col, cut = [0, 0, 1, 1]) {
-    const e1 = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], e2 = [d[0] - a[0], d[1] - a[1], d[2] - a[2]];
+    const f = d[0] === a[0] && d[1] === a[1] && d[2] === a[2] ? c : d;
+    const e1 = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], e2 = [f[0] - a[0], f[1] - a[1], f[2] - a[2]];
     const n = [e1[1] * e2[2] - e1[2] * e2[1], e1[2] * e2[0] - e1[0] * e2[2], e1[0] * e2[1] - e1[1] * e2[0]], l = Math.hypot(...n) || 1;
     const [u0, v0, u1, v1] = tuv(tile), U = s => u0 + (u1 - u0) * s, V = s => v0 + (v1 - v0) * s, k = g.p.length / 3;
     g.p.push(...a, ...b, ...c, ...d);
@@ -724,9 +727,12 @@ function dropArray() { this.array = null; }
 // the fragment shader does one atlas fetch, multiplies it by the interpolated light and adds the
 // lit-window glow. No dynamic lights in the fragment path unless bit 1 is clear (?townfx=34: the
 // sun shadow mask is sampled per fragment). Phone default since the 2026-12-21 phone A/B (35); ?townfx=3 restores the unlit town.
+// T-032 TB2 bisection bits (never defaults; add them to 35): 64 nothing drawn (colliders stay), 128 no
+// colliders (drawing stays), 256 no frustum culling of the town meshes, 512 no facade atlas (a 1 x 1
+// flat texture), 1024 safe mode: one InstancedMesh, houseA at every fourth building, no props or streets.
 export const TOWN_FX = { PHONE_LOW: 35, PHONE_MED: 35, TABLET_MED: 35 };
 export function townFx(profile, flag) {
-    if (flag != null && /^\d+$/.test(flag)) return +flag & 63;
+    if (flag != null && /^\d+$/.test(flag)) return +flag & 2047;
     return TOWN_FX[profile] || (/^(PHONE|TABLET|IGPU)_/.test(profile) ? 35 : 0);
 }
 const VLIT_VERT = `uniform vec3 uSunDir;
@@ -873,7 +879,7 @@ export function installTown({ THREE: T, CANNON: C, scene, physicsWorld, def, hei
     }
     let lastX = NaN, lastZ = NaN, lastU = NaN, lastV = NaN;
     function colliders(x, z, u, v, force) {
-        if (!B) return;
+        if (!B || fx & 128) return;
         if (!force && (x - lastX) ** 2 + (z - lastZ) ** 2 < 4 && (u - lastU) ** 2 + (v - lastV) ** 2 < 4) return;
         lastX = x; lastZ = z; lastU = u; lastV = v;
         const n = B.length;
@@ -908,9 +914,10 @@ export function installTown({ THREE: T, CANNON: C, scene, physicsWorld, def, hei
         setupColliders();
         yield;
         const canvas = document.createElement('canvas');
-        canvas.width = canvas.height = 512;
+        canvas.width = canvas.height = fx & 512 ? 1 : 512;
         const ctx = canvas.getContext('2d');
-        yield* paintAtlas(ctx);
+        if (fx & 512) { ctx.fillStyle = '#c8c4bc'; ctx.fillRect(0, 0, 1, 1); }
+        else yield* paintAtlas(ctx);
         const atlas = new T.CanvasTexture(canvas);
         atlas.colorSpace = T.SRGBColorSpace;
         atlas.anisotropy = device === 'DESKTOP' ? 8 : device === 'TABLET' ? 4 : 2;
@@ -933,8 +940,11 @@ export function installTown({ THREE: T, CANNON: C, scene, physicsWorld, def, hei
         const group = new T.Group();
         group.name = 'W2 town ' + def.id;
         const byArch = ARCH.map(() => []);
-        for (const b of plan.buildings) byArch[b.arch].push(b);
-        for (const p of plan.props) byArch[p.arch].push(p);
+        if (fx & 1024) byArch[A.houseA] = plan.buildings.filter((b, k) => !(k & 3));
+        else {
+            for (const b of plan.buildings) byArch[b.arch].push(b);
+            for (const p of plan.props) byArch[p.arch].push(p);
+        }
         const meshes = [], m4 = new T.Matrix4(), q = new T.Quaternion(), e = new T.Euler(), pos = new T.Vector3(), sc = new T.Vector3(), colr = new T.Color();
         const [ox, oz] = plan.origin, [ux, uz] = plan.u;
         const quarter = it => it.q ?? ((it.x - ox) * ux + (it.z - oz) * uz >= 0 ? 1 : 0) + ((it.x - ox) * -uz + (it.z - oz) * ux >= 0 ? 2 : 0);
@@ -943,7 +953,7 @@ export function installTown({ THREE: T, CANNON: C, scene, physicsWorld, def, hei
             if (fx & 8) all = all.filter((it, k) => !(k & 1));
             if (!all.length) continue;
             const geo = makeArchetype(T, ARCH[a].id, def.palette);
-            const parts = fx & 16 ? [0, 1, 2, 3].map(n => all.filter(it => quarter(it) === n)).filter(l => l.length) : [all];
+            const parts = fx & 16 && !(fx & 1024) ? [0, 1, 2, 3].map(n => all.filter(it => quarter(it) === n)).filter(l => l.length) : [all];
             for (const list of parts) {
             const mesh = new T.InstancedMesh(geo, mat, list.length);
             mesh.name = 'W2 town ' + ARCH[a].id + (parts.length > 1 ? ' q' + quarter(list[0]) : '');
@@ -973,8 +983,13 @@ export function installTown({ THREE: T, CANNON: C, scene, physicsWorld, def, hei
         streets.receiveShadow = true;
         streets.matrixAutoUpdate = false;
         streets.ownMaterial = streets.material !== laneMaterial();
-        streets.visible = !(fx & 4);
+        streets.visible = !(fx & (4 | 1024));
         group.add(streets);
+        if (fx & 64) for (const o of group.children) o.visible = false;
+        if (fx & 256) {
+            for (const o of group.children) o.frustumCulled = false;
+            streets.geometry.computeBoundingSphere();   // three sorts by it after the CPU copy is gone
+        }
         group.matrixAutoUpdate = false;
         // T-032 MD: the kit is static; drop the CPU copies once uploaded (bounds are computed
         // above; dispose() and a rebuild are the only paths that touch them again).
