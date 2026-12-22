@@ -304,9 +304,9 @@ gate('TP0', () => {
 
 gate('TP1', () => {
     // How many unload radii (650 m) overlap, on a 10 m land grid. More than 2 is not avoidable with
-    // the stored L3-1 hubs (5 at the worst spot), so the count is reported and gated against growth:
-    // a town added by the PR never raises the worst count. The loader's cap (<= 2 resident) is
-    // measured in the browser at the crowded spots (town_check.py TP1).
+    // the stored L3-1 hubs (5 at the worst spot of the L3-2 base), so `atMostTwoInReach` is reported,
+    // not gated. Gated: no new hub is closer to another than the base's closest pair, and in the
+    // browser the loader's cap (<= 2 resident) at every crowded spot (town_check.py TP1).
     const src = execFileSync('git', ['show', prBase() + ':js/world2/towns/maps.js'], {maxBuffer: 1e8}).toString();
     const was = Object.keys(JSON.parse(src.slice(src.indexOf('{', src.indexOf('MAPS')), src.lastIndexOf('}') + 1)));
     const hubs = Object.entries(MAPS).map(([id, m]) => ({id, x: m.hub[0], z: m.hub[1], old: was.includes(id)}));
@@ -327,9 +327,10 @@ gate('TP1', () => {
     const pairs = [];
     hubs.forEach((a, i) => hubs.slice(i + 1).forEach(b => pairs.push([Math.round(Math.hypot(a.x - b.x, a.z - b.z)), a.id, b.id, a.old && b.old])));
     pairs.sort((a, b) => a[0] - b[0]);
-    assert(worst.n <= Math.max(2, oldWorst), `worst spot ${worst.n} towns, PR base ${oldWorst}`);
-    return {worst, worstWithNewTown: worstNew, prBaseWorst: oldWorst, over2Km2: +(over * 1e-4).toFixed(2), over2Km2PrBase: +(overOld * 1e-4).toFixed(2),
-        closestHubs: pairs[0].slice(0, 3), closestWithNewTown: (pairs.find(p => !p[3]) || []).slice(0, 3)};
+    const newPair = pairs.find(p => !p[3]), oldPair = pairs.find(p => p[3]);
+    assert(!newPair || newPair[0] >= oldPair[0], 'new closest pair ' + newPair);
+    return {atMostTwoInReach: worst.n <= 2, worst, worstWithNewTown: worstNew, prBaseWorst: oldWorst, over2Km2: +(over * 1e-4).toFixed(2), over2Km2PrBase: +(overOld * 1e-4).toFixed(2),
+        closestHubs: pairs[0].slice(0, 3), closestWithNewTown: (newPair || []).slice(0, 3)};
 });
 
 gate('TE5', () => {

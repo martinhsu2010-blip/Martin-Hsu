@@ -790,7 +790,9 @@ def te6(browser, url, profile, directory):
     page.screenshot(path=str(directory / f'{profile}-head-TE6-preview.png'))
     counts = page.evaluate('window.__preview.towns')
     ctx.close()
-    ok = len(counts) == len(reg) - 1 and all(c['buildings'] >= 30 for c in counts.values())
+    # The template's minimum (town_rules.mjs RULES).
+    least = lambda tid: {'full': 70, 'village': 30, 'hamlet': 12}[Path(f'js/world2/towns/{tid}.js').read_text().split('template: "')[1].split('"')[0]]
+    ok = len(counts) == len(reg) - 1 and all(c['buildings'] >= least(tid) for tid, c in counts.items())
     return gate('TE6', ok, dict(profile=profile, dir=str(directory), preview={k: v['buildings'] for k, v in counts.items()}))
 
 

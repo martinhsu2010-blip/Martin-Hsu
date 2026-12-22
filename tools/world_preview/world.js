@@ -617,7 +617,7 @@ function buildTowns() {
       const def = (await import('../../js/world2/towns/' + id + '.js')).TOWN;
       const plan = town.planTown(def, { roads: ROADS2, heightAt: t.heightAt, waterAt }), g = new THREE.Group();
       g.name = 'town ' + id;
-      drawTown(g, plan, t, maps[id].name + ' (L3-1 ' + (def.template === 'village' ? '村' : '鎮') + ')');
+      drawTown(g, plan, t, maps[id].name + (['northgate', 'knoll', 'west-rise'].includes(id) ? ' (L3-2 ' : ' (L3-1 ') + ({ village: '村', hamlet: '小村' }[def.template] || '鎮') + ')');
       towns.add(g);
       counts[id] = plan.counts;
     }
