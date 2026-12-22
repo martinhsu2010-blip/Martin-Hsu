@@ -203,19 +203,25 @@ def td5(page, id='capeside'):
             const x = wx - Math.sin(heading) * 12, z = wz - Math.cos(heading) * 12;
             H.place(x, z, heading, speed);
             __VH.INPUT.forward = true;
-            let entered = 0, vIn = 0, contact = -1, minGap = Infinity;
+            let entered = 0, vIn = 0, vAny = 0, contact = -1, minGap = Infinity;
             for (let i = 0; i < 180; i++) {
                 H.step();
                 const p = H.b.position, [u, v] = H.local(b, p.x, p.z), gap = Math.max(Math.abs(u) - b.w / 2, Math.abs(v) - b.d / 2);
                 if (H.inside(b, p.x, p.z, 0)) entered++;
                 minGap = Math.min(minGap, gap);
                 if (contact < 0 && gap < 2.6) contact = i;
-                if (contact >= 0 && i > contact + 20) vIn = Math.max(vIn, -(H.b.velocity.x * out[0] + H.b.velocity.z * out[1]));
+                if (contact >= 0 && i > contact + 20) {
+                    // Speed into the wall counts while the wall is ahead of the car's nose (2.3 m along its
+                    // velocity): a car deflected along the wall past its end drives on into the open.
+                    const {x: vx, z: vz} = H.b.velocity, sp = Math.hypot(vx, vz) || 1, into = -(vx * out[0] + vz * out[1]);
+                    vAny = Math.max(vAny, into);
+                    if (Math.abs(H.local(b, p.x + vx / sp * 2.3, p.z + vz / sp * 2.3)[0]) <= b.w / 2) vIn = Math.max(vIn, into);
+                }
             }
             __VH.INPUT.forward = false;
             const p = H.b.position, y = H.tire() - w.heightAt(p.x, p.z);
             rows.car.push({b: P.buildings.indexOf(b), kind: b.kind, speed, entered, contactFrame: contact, minGap: +minGap.toFixed(2),
-                inwardSpeed: +vIn.toFixed(2), tireAboveGround: +y.toFixed(2)});
+                inwardSpeed: +vIn.toFixed(2), inwardPastEnd: +vAny.toFixed(2), tireAboveGround: +y.toFixed(2)});
         }
         // Main street end to end at 20 m/s (cruise control on speed, steering on the centre line).
         const m = P.streets.find(s => s.id === 'main'), L = Math.hypot(m.b[0] - m.a[0], m.b[1] - m.a[1]);
@@ -798,6 +804,7 @@ def te6(browser, url, profile, directory):
 
 # ------------------------------------------------------------------------------------ L3-2
 NEW = ('northgate', 'knoll')
+WARM = 'southgate'   # an L3-1 town far from both
 
 
 def pr_base():
@@ -845,9 +852,9 @@ def tp1(browser, url, profile):
 
 # First approach in real time steps (1/60 s) from 700 m to the green: on foot at 6 m/s or in the car
 # at 30 m/s (positions follow the straight line; the world streams from them). Rendered every 10th
-# frame and while the town builds or compiles.
+# frame and while the town builds or compiles. On the PR base (no such town) it is the same route.
 FIRST = """async ([id, start, goal, speed, car]) => {
-    const {world2: w, PLAYER, STATE, renderer, camera, scene} = __VH, P = PLAYER.body.position, m = w.TOWNS.find(t => t.id === id);
+    const {world2: w, PLAYER, STATE, renderer, camera, scene} = __VH, m = w.TOWNS.find(t => t.id === id);
     const L = Math.hypot(goal[0] - start[0], goal[1] - start[1]), n = Math.ceil(L / speed * 60), created = !!w.townOf(id);
     const {TOWN} = await import('/js/world2/town.js');
     let readyAt = null, builtAt = null, maxUpdate = 0;
@@ -857,7 +864,7 @@ FIRST = """async ([id, start, goal, speed, car]) => {
         const b = car ? H.b : PLAYER.body;
         b.position.set(x, y + (car ? 0.9 : 1.22), z); b.aabbNeedsUpdate = true;
         const a = performance.now(); w.update(x, z, 1/60); maxUpdate = Math.max(maxUpdate, performance.now() - a);
-        const t = w.townOf(id), d = Math.round(Math.hypot(m.hub[0] - x, m.hub[1] - z));
+        const t = w.townOf(id), d = m && Math.round(Math.hypot(m.hub[0] - x, m.hub[1] - z));
         if (t && t.state !== 'idle' && builtAt === null) builtAt = d;
         if (t && t.stats.ready && readyAt === null) readyAt = d;
         if (k % 10 === 0 || t && t.state !== 'idle' && !t.stats.ready) {
@@ -866,6 +873,7 @@ FIRST = """async ([id, start, goal, speed, car]) => {
             await new Promise(r => setTimeout(r, 0));
         }
     }
+    if (!m) return null;
     const s = w.townOf(id).stats;
     return {createdBefore: created, metres: Math.round(L), frames: n + 1, buildFromM: builtAt, readyAtM: readyAt, ready: s.ready, builds: s.builds, sliceMs: TOWN.sliceMs,
         maxStepMs: s.maxStepMs, maxStep: s.maxStep, maxSliceMs: s.maxSliceMs, buildMs: s.buildMs, showMs: s.showMs, maxUpdateMs: maxUpdate, bodies: s.live};
@@ -899,25 +907,47 @@ def tp2(browser, url, profile):
     """TP2: first approach per new town on foot and by car, and the registry cost against the PR base."""
     if not placed('TP2'):
         return False
-    passed, reg = True, maps()
+    passed, reg, base = True, maps(), pr_base()
     for tid in NEW:
+        steps = []
         for mode, speed in (('walk', 6), ('drive', 30)):
-            ctx, page, errors, cdp = open_page(browser, url, profile)
-            start = page.evaluate(START, [tid])
-            far = page.evaluate(FAR_FROM, reg[tid]['hub'])
-            page.evaluate(LEAVE, far)
-            before = heap(page, cdp)
-            r = page.evaluate(FIRST, [tid, start, reg[tid]['map']['spawn'], speed, mode == 'drive'])
-            solid = td5(page, tid)
-            busy = page.evaluate(LEAVE, far)
-            after = heap(page, cdp)
-            r['awayHeapMiB'] = round((after['js'] - before['js']) / MIB, 3)
-            r['awayTotalMiB'] = round((after['total'] - before['total']) / MIB, 3)
-            ok = solid and not r['createdBefore'] and r['ready'] and r['builds'] == 1 and r['bodies'] > 0 and busy == 0 and not errors
-            ok &= r['maxStepMs'] <= r['sliceMs'] and r['maxSliceMs'] <= 8 and r['showMs'] <= 8 and r['awayHeapMiB'] <= 0.25
-            passed &= gate(f'TP2 {mode}-in {tid}', ok, dict(profile=profile, start=[round(v) for v in start], collisions=solid, **r, errors=errors[:3]))
-            ctx.close()
-    base, rows = pr_base(), {'base': [], 'head': []}
+            # Away heap, paired: the same page load, route and return with the PR base's registry (no
+            # such town), so the first run of the route's own code and streaming is on both sides.
+            # Both sides visit an L3-1 town first: the first town of a session loads and compiles the
+            # shared town.js (+0.4-0.6 MiB more, the same for every town on main), which stays.
+            grown, start, far = {}, None, None
+            for side in ('head', 'base'):
+                ctx, page, errors, cdp = open_page(browser, url, profile, serve={'js/world2/towns/maps.js': base} if side == 'base' else None)
+                start = start or page.evaluate(START, [tid])
+                far = far or page.evaluate(FAR_FROM, reg[tid]['hub'])
+                w0 = page.evaluate(START, [WARM])
+                page.evaluate(LEAVE, w0)
+                page.evaluate(FIRST, [WARM, w0, reg[WARM]['map']['spawn'], 30, True])
+                page.evaluate(LEAVE, far)
+                before = heap(page, cdp)
+                row = page.evaluate(FIRST, [tid, start, reg[tid]['map']['spawn'], speed, mode == 'drive'])
+                busy = page.evaluate(LEAVE, far)
+                after = heap(page, cdp)
+                grown[side] = {k: (after[k] - before[k]) / MIB for k in ('js', 'total')}
+                if side == 'head':
+                    r, idle, errs = row, busy == 0, errors
+                    page.evaluate('([x, z]) => { const p = __VH.PLAYER.body.position; p.set(x, __VH.world2.heightAt(x, z) + 1.22, z); }', reg[tid]['map']['spawn'])
+                    page.evaluate(READY, tid)
+                    solid = td5(page, tid)
+                else:
+                    errs = errs + errors
+                ctx.close()
+            r['routeHeapMiB'] = [round(grown[s]['js'], 3) for s in ('base', 'head')]
+            r['awayHeapMiB'] = round(grown['head']['js'] - grown['base']['js'], 3)
+            r['awayTotalMiB'] = round(grown['head']['total'] - grown['base']['total'], 3)
+            ok = solid and not r['createdBefore'] and r['ready'] and r['builds'] == 1 and r['bodies'] > 0 and idle and not errs
+            steps.append(r['maxStepMs'])
+            ok &= r['maxSliceMs'] <= 8 and r['showMs'] <= 8 and r['awayHeapMiB'] <= 0.25
+            passed &= gate(f'TP2 {mode}-in {tid}', ok, dict(profile=profile, start=[round(v) for v in start], collisions=solid, **r, errors=errs[:3]))
+        # The two builds run the same steps: a step over the budget by itself is over in both (one
+        # run alone can catch a GC pause or a descheduled thread).
+        passed &= gate('TP2 step ' + tid, min(steps) <= r['sliceMs'], dict(maxStepMs=[round(s, 2) for s in steps], sliceMs=r['sliceMs']))
+    rows = {'base': [], 'head': []}
     for _ in range(3):
         for side in rows:
             ctx, page, errors, cdp = open_page(browser, url, profile, serve={'js/world2/towns/maps.js': base} if side == 'base' else None)
@@ -932,7 +962,7 @@ def tp2(browser, url, profile):
                 and low('head', 'mask') - low('base', 'mask') <= 5, d) and passed
 
 
-def tp3(browser, url, directory=None, span='0-60', town='northgate'):
+def tp3(browser, url, span='0-60', town='northgate'):
     """TP3: BK2 (every shed from both ends) and BK3 (60 s drive through the real animate(), bloom on)
     of town_black_check.py with `town` in place of Capeside; PHONE_MED."""
     if not placed('TP3'):
@@ -964,6 +994,7 @@ def tp3(browser, url, directory=None, span='0-60', town='northgate'):
 
 
 ONLY = None   # --only td6,te3,... (local runs); CI runs every gate
+SPAN = '0-60'  # --span: seconds of TP3's BK3 drive (parts can run in parallel locally); CI drives all 60 s
 
 
 def run(browser, url, profile, shots=None, cycles=20):
@@ -993,7 +1024,7 @@ def run(browser, url, profile, shots=None, cycles=20):
     if profile == 'PHONE_LOW' and want('tp2'):
         passed &= tp2(browser, url, profile)
     if profile == 'PHONE_LOW' and want('tp3'):
-        passed &= tp3(browser, url)            # opens its own PHONE_MED pages
+        passed &= tp3(browser, url, SPAN)            # opens its own PHONE_MED pages
     d = Path(shots) if shots else None
     if d:
         d.mkdir(parents=True, exist_ok=True)
@@ -1013,15 +1044,19 @@ def launch(pw):
 
 
 def main():
-    global BASE, ONLY
+    global BASE, ONLY, SPAN, NEW
     ap = argparse.ArgumentParser()
     ap.add_argument('--base')
     ap.add_argument('--shots')
     ap.add_argument('--cycles', type=int, default=20)
     ap.add_argument('--only')
+    ap.add_argument('--span', default=SPAN)
+    ap.add_argument('--new', help='TP2: these new towns only, e.g. knoll (parts can run in parallel locally)')
     ap.add_argument('profiles', nargs='*')
     a = ap.parse_args()
     BASE = a.base or BASE
+    SPAN = a.span
+    NEW = tuple(a.new.split(',')) if a.new else NEW
     ONLY = set(a.only.split(',')) if a.only else None
     profiles = a.profiles or ['PHONE_LOW', 'DESKTOP_HIGH']
     with http.server.ThreadingHTTPServer(('127.0.0.1', 0), Quiet) as server, sync_playwright() as pw:
