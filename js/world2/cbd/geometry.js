@@ -17,32 +17,35 @@ export class Geo {
     }
     get triangles() { return this.n / 3; }
     index(k) { if (this.n === this.i.length) { const a = new Uint32Array(this.n * 2); a.set(this.i); this.i = a; } this.i[this.n++] = k; }
-    vertex(p, n, uv, m, c = m.c) {
+    // One corner: position, unit normal, uv. No arrays are made here: garbage would lengthen the slices.
+    vertex(p, nx, ny, nz, u, v, m) {
         const k = this.count++;
         if (k === this.room) this.size(k * 2);
-        for (let q = 0; q < 3; q++) { this.pos[k * 3 + q] = p[q]; this.nor[k * 4 + q] = Math.round(n[q] * 127); this.col[k * 4 + q] = Math.round(Math.min(1, Math.max(0, c[q])) * 255); }
-        this.col[k * 4 + 3] = 255;
-        this.tex[k * 2] = uv[0]; this.tex[k * 2 + 1] = uv[1];
-        this.mat[k * 4] = m.l; this.mat[k * 4 + 1] = m.k || 0; this.mat[k * 4 + 2] = m.t || 0; this.mat[k * 4 + 3] = m.p ?? 24;
+        const { pos, nor, col, mat } = this, c = m.c, i = k * 4;
+        pos[k * 3] = p[0]; pos[k * 3 + 1] = p[1]; pos[k * 3 + 2] = p[2];
+        nor[i] = Math.round(nx * 127); nor[i + 1] = Math.round(ny * 127); nor[i + 2] = Math.round(nz * 127);
+        col[i] = Math.round(Math.min(1, Math.max(0, c[0])) * 255); col[i + 1] = Math.round(Math.min(1, Math.max(0, c[1])) * 255); col[i + 2] = Math.round(Math.min(1, Math.max(0, c[2])) * 255); col[i + 3] = 255;
+        this.tex[k * 2] = u; this.tex[k * 2 + 1] = v;
+        mat[i] = m.l; mat[i + 1] = m.k || 0; mat[i + 2] = m.t || 0; mat[i + 3] = m.p ?? 24;
     }
     // Corners counter-clockwise seen from outside. A quad without area is a bug, not a zero normal.
-    quad(a, b, c, d, m, uv = null) {
-        const e = [c[0] - a[0], c[1] - a[1], c[2] - a[2]], f = [d[0] - b[0], d[1] - b[1], d[2] - b[2]];
-        const n = [e[1] * f[2] - e[2] * f[1], e[2] * f[0] - e[0] * f[2], e[0] * f[1] - e[1] * f[0]], l = Math.hypot(...n);
+    quad(a, b, c, d, m, uv = UNIT) {
+        const ex = c[0] - a[0], ey = c[1] - a[1], ez = c[2] - a[2], fx = d[0] - b[0], fy = d[1] - b[1], fz = d[2] - b[2];
+        let x = ey * fz - ez * fy, y = ez * fx - ex * fz, z = ex * fy - ey * fx;
+        const l = Math.hypot(x, y, z), k = this.count, q = uv || UNIT;
         if (!(l > 1e-7)) throw Error('CBD quad without area');
-        n[0] /= l; n[1] /= l; n[2] /= l;
-        const k = this.count, q = uv || [[0, 0], [1, 0], [1, 1], [0, 1]];
-        this.vertex(a, n, q[0], m); this.vertex(b, n, q[1], m); this.vertex(c, n, q[2], m); this.vertex(d, n, q[3], m);
-        for (const o of QUAD) this.index(k + o);
+        x /= l; y /= l; z /= l;
+        this.vertex(a, x, y, z, q[0][0], q[0][1], m); this.vertex(b, x, y, z, q[1][0], q[1][1], m); this.vertex(c, x, y, z, q[2][0], q[2][1], m); this.vertex(d, x, y, z, q[3][0], q[3][1], m);
+        this.index(k); this.index(k + 1); this.index(k + 2); this.index(k); this.index(k + 2); this.index(k + 3);
     }
     tri(a, b, c, m) {
-        const e = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], f = [c[0] - a[0], c[1] - a[1], c[2] - a[2]];
-        const n = [e[1] * f[2] - e[2] * f[1], e[2] * f[0] - e[0] * f[2], e[0] * f[1] - e[1] * f[0]], l = Math.hypot(...n);
+        const ex = b[0] - a[0], ey = b[1] - a[1], ez = b[2] - a[2], fx = c[0] - a[0], fy = c[1] - a[1], fz = c[2] - a[2];
+        let x = ey * fz - ez * fy, y = ez * fx - ex * fz, z = ex * fy - ey * fx;
+        const l = Math.hypot(x, y, z), k = this.count;
         if (!(l > 1e-7)) throw Error('CBD triangle without area');
-        n[0] /= l; n[1] /= l; n[2] /= l;
-        const k = this.count;
-        this.vertex(a, n, [0, 0], m); this.vertex(b, n, [1, 0], m); this.vertex(c, n, [0.5, 1], m);
-        for (let o = 0; o < 3; o++) this.index(k + o);
+        x /= l; y /= l; z /= l;
+        this.vertex(a, x, y, z, 0, 0, m); this.vertex(b, x, y, z, 1, 0, m); this.vertex(c, x, y, z, 0.5, 1, m);
+        this.index(k); this.index(k + 1); this.index(k + 2);
     }
     // Box turned by ry about y; faces: letters of the sides to draw (f +z, r +x, b -z, l -x, t, u under).
     box(cx, cy, cz, hx, hy, hz, m, ry = 0, faces = 'frblt') {
@@ -76,7 +79,7 @@ export class Geo {
         return g;
     }
 }
-const QUAD = [0, 1, 2, 0, 2, 3];
+const UNIT = [[0, 0], [1, 0], [1, 1], [0, 1]];
 const curve = v => v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
 export const lin = (hex, s = 1) => [hex >> 16 & 255, hex >> 8 & 255, hex & 255].map(v => Math.min(1, curve(v / 255) * s));
 export const mat = (l, hex, p, extra) => ({ l, k: 0, t: 0, p, c: typeof hex === 'number' ? lin(hex) : hex, ...extra });
@@ -109,8 +112,8 @@ function part(g, parts, name, x, y, z, ry, m, uv = null, scale = 1) {
     for (let i = 0; i < p.length; i += 3) {
         const l = Math.hypot(n[i], n[i + 1], n[i + 2]), px = p[i] * scale, pz = p[i + 2] * scale;
         if (!(l > 0.5)) throw Error('CBD kit normal ' + name);
-        g.vertex([x + px * c + pz * s, y + p[i + 1] * scale, z - px * s + pz * c], [(n[i] * c + n[i + 2] * s) / l, n[i + 1] / l, (-n[i] * s + n[i + 2] * c) / l],
-            uv ? uv(p[i], p[i + 1]) : [0, 0], m(rgb[i], rgb[i + 1], rgb[i + 2]));
+        const t = uv ? uv(p[i], p[i + 1]) : UNIT[0];
+        g.vertex([x + px * c + pz * s, y + p[i + 1] * scale, z - px * s + pz * c], (n[i] * c + n[i + 2] * s) / l, n[i + 1] / l, (-n[i] * s + n[i + 2] * c) / l, t[0], t[1], m(rgb[i], rgb[i + 1], rgb[i + 2]));
     }
     for (const k of index) g.index(base + k);
 }
@@ -536,9 +539,9 @@ export function crown(fine = true) {
         const m = { l: LAYER.LEAF, k: 1, t: 1, p: 0, c: [shade, shade, shade * 0.92] };
         [[-1, -1], [1, -1], [1, 1], [-1, 1]].forEach(([p, q]) => {
             const v = [0, 1, 2].map(i => c[i] + r * (p * u[i] + q * b[i])), o = [v[0], (v[1] - 4) * 1.1, v[2]], l = Math.hypot(...o);
-            g.vertex(v, o.map(e => e / l), [(p + 1) / 2, (q + 1) / 2], m);
+            g.vertex(v, o[0] / l, o[1] / l, o[2] / l, (p + 1) / 2, (q + 1) / 2, m);
         });
-        for (const o of QUAD) g.index(base + o);
+        for (const o of [0, 1, 2, 0, 2, 3]) g.index(base + o);
     }
     return g;
 }

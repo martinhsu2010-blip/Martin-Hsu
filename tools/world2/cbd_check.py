@@ -179,9 +179,9 @@ APPEAR = """async () => {
         const after = []; for (let i = 0; i < 12; i++) after.push(frame());
         // Then into the middle of it: the blocks round the player are built and shown, one at a time.
         P.x = -60; see(); w.update(P.x, P.z, 1 / 60); const s0 = w.cbd.stats.blockBuilds, blocks = [];
-        for (let i = 0; i < 4000 && !w.cbd.settled; i++) { blocks.push(frame()); await new Promise(r => setTimeout(r, 1)); }
+        for (let i = 0; i < 4000 && !C.settled(); i++) { blocks.push(frame()); await new Promise(r => setTimeout(r, 1)); }
         const inside = []; for (let i = 0; i < 12; i++) inside.push(frame());
-        out.push({frames: ms.length, idle: +median(idle).toFixed(1), after: +median(after).toFixed(1), hitch: +(Math.max(...ms) - median(after)).toFixed(1), worst: +Math.max(...ms).toFixed(1), at: worst, mainThread: +js.toFixed(1), slice: +w.cbd.stats.maxSliceMs.toFixed(2), ready: w.cbd.stats.ready && w.cbd.settled, blocks: w.cbd.stats.blockBuilds - s0, blockFrames: blocks.length, blockHitch: +(Math.max(...blocks) - median(inside)).toFixed(1), top: ms.slice().sort((p, q) => q - p).slice(0, 5).map(Math.round)});
+        out.push({frames: ms.length, idle: +median(idle).toFixed(1), after: +median(after).toFixed(1), hitch: +(Math.max(...ms) - median(after)).toFixed(1), worst: +Math.max(...ms).toFixed(1), at: worst, mainThread: +js.toFixed(1), slice: +w.cbd.stats.maxSliceMs.toFixed(2), ready: C.settled(), blocks: w.cbd.stats.blockBuilds - s0, blockFrames: blocks.length, blockHitch: +(Math.max(...blocks) - median(inside)).toFixed(1), top: ms.slice().sort((p, q) => q - p).slice(0, 5).map(Math.round)});
     }
     S.scan = true;
     const s = w.cbd.stats; return {rounds: out, maxSliceMs: median(out.map(r => r.slice)), hitchMs: median(out.map(r => r.hitch)), blockHitchMs: median(out.map(r => r.blockHitch)), mainThreadMs: Math.max(...out.map(r => r.mainThread)),   // median of three builds: one collector pause is not a slice

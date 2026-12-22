@@ -130,7 +130,7 @@ export function farTree(fine = true) {
     const g = new Geo(64), n = 3, bark = { l: LAYER.LEAF, k: 1, t: 1, p: 0, c: [0.42, 0.26, 0.2] }, uv = [[0.48, 0.48], [0.52, 0.48], [0.52, 0.52], [0.48, 0.52]];
     for (let k = 0; k < n; k++) {
         const a = k * Math.PI / n + 0.3, s = Math.sin(a), c = Math.cos(a), r = 2.25, at = g.count, flat = k === n - 1;
-        [[-1, -1], [1, -1], [1, 1], [-1, 1]].forEach(([p, q]) => { const v = flat ? [p * r, 4.55 + p * 0.3, -q * r] : [p * r * c, 4.35 + q * r * 0.86, p * r * s], o = [v[0], (v[1] - 3.2) * 1.1, v[2]], l = Math.hypot(...o), t = 0.62 + 0.3 * (v[1] - 2.4) / 4; g.vertex(v, o.map(e => e / l), [(p + 1) / 2, (q + 1) / 2], { l: LAYER.LEAF, k: 1, t: 1, p: 0, c: [t, t, t * 0.92] }); });
+        [[-1, -1], [1, -1], [1, 1], [-1, 1]].forEach(([p, q]) => { const v = flat ? [p * r, 4.55 + p * 0.3, -q * r] : [p * r * c, 4.35 + q * r * 0.86, p * r * s], o = [v[0], (v[1] - 3.2) * 1.1, v[2]], l = Math.hypot(...o), t = 0.62 + 0.3 * (v[1] - 2.4) / 4; g.vertex(v, o[0] / l, o[1] / l, o[2] / l, (p + 1) / 2, (q + 1) / 2, { l: LAYER.LEAF, k: 1, t: 1, p: 0, c: [t, t, t * 0.92] }); });
         for (const o of [0, 1, 2, 0, 2, 3]) g.index(at + o);
     }
     if (fine) g.quad([-0.16, 0, 0], [0.16, 0, 0], [0.13, 3, 0], [-0.13, 3, 0], bark, uv);
