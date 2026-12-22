@@ -4,6 +4,8 @@
 // T-032 L3-1: TE1 (every town in js/world2/towns/maps.js: the TD1 rules of tools/world2/town_rules.mjs
 // by template, other towns included, TD2 determinism and stored maps, TD3 kit limits, TD4) and TE5
 // (index.html, terrain.js, roads.js, base.js, water.js unchanged against the PR base; H-W2 lock).
+// T-032 L3-2: TP0 (Northgate and Knoll placed; the stored files and minimap layers of the PR base's
+// towns byte-identical) and TP1 (geometry of the 650 m unload radii: worst spot, closest hubs).
 // Geometry here is independent of js/world2/town.js (own distances, own footprint corners).
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
@@ -277,14 +279,63 @@ gate('TE1', () => {
     return {towns: ids.length, closePairs: pairs};
 });
 
+function prBase() {
+    const i = args.indexOf('--pr-base');
+    if (i >= 0) return args[i + 1];
+    const parents = execFileSync('git', ['rev-list', '--parents', '-n', '1', 'HEAD']).toString().trim().split(' ');
+    return parents.length > 2 ? parents[1] : execFileSync('git', ['merge-base', 'HEAD', 'origin/main']).toString().trim();
+}
+// ------------------------------------------------------------------------------- L3-2
+gate('TP0', () => {
+    const base = prBase(), show = f => execFileSync('git', ['show', base + ':' + f], {maxBuffer: 1e8}).toString();
+    const layers = src => Object.fromEntries(src.split('\n').map(l => l.match(/^ {4}"([a-z-]+)": (.*?),?$/)).filter(Boolean).map(m => [m[1], m[2]]));
+    const was = layers(show('js/world2/towns/maps.js')), now = layers(readFileSync('js/world2/towns/maps.js', 'utf8'));
+    assert(Object.keys(was).length >= 12, 'base towns ' + Object.keys(was).length);
+    // Order kept too: the loader walks the registry in order.
+    assert.deepEqual(Object.keys(now).slice(0, Object.keys(was).length), Object.keys(was), 'registry order');
+    for (const id of Object.keys(was)) {
+        assert(now[id] === was[id], id + ' minimap layer changed');
+        const f = 'js/world2/towns/' + id + '.js';
+        assert(readFileSync(f, 'utf8') === show(f), f + ' changed');
+    }
+    for (const id of ['northgate', 'knoll']) assert(now[id], id + ' not placed');
+    return {base: base.slice(0, 12), unchanged: Object.keys(was).length, added: Object.keys(now).filter(id => !was[id])};
+});
+
+gate('TP1', () => {
+    // How many unload radii (650 m) overlap, on a 10 m land grid. More than 2 is not avoidable with
+    // the stored L3-1 hubs (5 at the worst spot of the L3-2 base), so `atMostTwoInReach` is reported,
+    // not gated. Gated: no new hub is closer to another than the base's closest pair, and in the
+    // browser the loader's cap (<= 2 resident) at every crowded spot (town_check.py TP1).
+    const src = execFileSync('git', ['show', prBase() + ':js/world2/towns/maps.js'], {maxBuffer: 1e8}).toString();
+    const was = Object.keys(JSON.parse(src.slice(src.indexOf('{', src.indexOf('MAPS')), src.lastIndexOf('}') + 1)));
+    const hubs = Object.entries(MAPS).map(([id, m]) => ({id, x: m.hub[0], z: m.hub[1], old: was.includes(id)}));
+    for (const id of ['northgate', 'knoll']) assert(MAPS[id], id + ' not placed');
+    const worst = {n: 0}, worstNew = {n: 0};
+    let land = 0, over = 0, oldWorst = 0, overOld = 0;
+    for (let x = -2800; x <= 2800; x += 10) for (let z = -2800; z <= 2800; z += 10) {
+        const near = hubs.filter(h => Math.hypot(h.x - x, h.z - z) < 650);
+        if (near.length < 2 || H(x, z) <= 0) continue;
+        land++;
+        const old = near.filter(h => h.old).length;
+        oldWorst = Math.max(oldWorst, old);
+        over += near.length > 2; overOld += old > 2;
+        const at = {n: near.length, at: [x, z], towns: near.map(h => h.id)};
+        if (at.n > worst.n) Object.assign(worst, at);
+        if (near.length > old && at.n > worstNew.n) Object.assign(worstNew, at);
+    }
+    const pairs = [];
+    hubs.forEach((a, i) => hubs.slice(i + 1).forEach(b => pairs.push([Math.round(Math.hypot(a.x - b.x, a.z - b.z)), a.id, b.id, a.old && b.old])));
+    pairs.sort((a, b) => a[0] - b[0]);
+    const newPair = pairs.find(p => !p[3]), oldPair = pairs.find(p => p[3]);
+    assert(!newPair || newPair[0] >= oldPair[0], 'new closest pair ' + newPair);
+    return {atMostTwoInReach: worst.n <= 2, worst, worstWithNewTown: worstNew, prBaseWorst: oldWorst, over2Km2: +(over * 1e-4).toFixed(2), over2Km2PrBase: +(overOld * 1e-4).toFixed(2),
+        closestHubs: pairs[0].slice(0, 3), closestWithNewTown: (newPair || []).slice(0, 3)};
+});
+
 gate('TE5', () => {
     // index.html, terrain.js, roads.js, base.js and water.js are byte-identical to the PR base.
-    const i = args.indexOf('--pr-base');
-    let base = i >= 0 ? args[i + 1] : null;
-    if (!base) {
-        const parents = execFileSync('git', ['rev-list', '--parents', '-n', '1', 'HEAD']).toString().trim().split(' ');
-        base = parents.length > 2 ? parents[1] : execFileSync('git', ['merge-base', 'HEAD', 'origin/main']).toString().trim();
-    }
+    const base = prBase();
     const hash = s => createHash('sha256').update(s).digest('hex');
     const out = {base: base.slice(0, 12)};
     for (const f of ['index.html', 'js/world2/terrain.js', 'js/world2/roads.js', 'js/world2/base.js', 'js/world2/water.js']) {
