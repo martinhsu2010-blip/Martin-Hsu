@@ -7,6 +7,7 @@
 export const RULES = {
     full: { buildings: [70, 90], shops: 12, church: 'church' },
     village: { buildings: [30, 45], shops: 6, church: 'chapel' },
+    hamlet: { buildings: [12, 28], shops: 3, church: 'chapel' },
     grade: 0.08, clear: 3, gap: 2, slope: 0.08, water: 12, freeway: 110, townGap: 3
 };
 

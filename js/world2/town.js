@@ -81,6 +81,9 @@ export const footprint = b => rect(b.x, b.z, Math.cos(b.ry), -Math.sin(b.ry), b.
 // ('farm' barns + silos on the parallel streets' outer lots, 'airport' two hangars on the market
 // lot, 'chalet' chalets among the houses, 'river' sheds behind the houses backing onto water).
 // Capeside (none of these fields) plans exactly as in L3-0.
+// T-032 L3-2: def.parallel.side 1 / -1 keeps only the north / south parallel street (hamlet; the
+// cross streets then stop def.cross.reach beyond the main street on the other side), def.yaw turns
+// the town frame by that many degrees about the node (offset included).
 export function* planSteps(def, { roads, heightAt, waterAt }) {
     const rnd = rng(def.seed), [nx, nz] = def.node;
     const max = def.max || Infinity, special = def.special || null, chapel = def.church === 'chapel' ? 0.7 : 1;
@@ -131,6 +134,7 @@ export function* planSteps(def, { roads, heightAt, waterAt }) {
         axes.push([dot, axes.length, [dx / l, dz / l]]);
     }
     if (def.axis) u = axes.sort((p, q) => q[0] - p[0] || p[1] - q[1])[def.axis][2];
+    if (def.yaw) { const t = def.yaw * Math.PI / 180, c = Math.cos(t), s = Math.sin(t); u = [u[0] * c - u[1] * s, u[0] * s + u[1] * c]; }
     const [ux, uz] = u, vx = -uz, vz = ux;
     const ox = nx + def.offset[0] * ux + def.offset[1] * vx, oz = nz + def.offset[0] * uz + def.offset[1] * vz;
     const W = (a, b) => [ox + a * ux + b * vx, oz + a * uz + b * vz];
@@ -139,12 +143,13 @@ export function* planSteps(def, { roads, heightAt, waterAt }) {
     const add = (id, a0, b0, a1, b1, s, open = [true, true]) =>
         streets.push({ id, a: W(a0, b0), b: W(a1, b1), half: s.half, walk: s.walk, bulb: [false, false], join: [null, null], open });
     add('main', -M.length / 2, 0, M.length / 2, 0, M, [true, false]);
-    add('north', -P.length / 2, P.gap, P.length / 2, P.gap, P);
-    add('south', -P.length / 2, -P.gap, P.length / 2, -P.gap, P);
+    const north = P.side !== -1, south = P.side !== 1;
+    if (north) add('north', -P.length / 2, P.gap, P.length / 2, P.gap, P);
+    if (south) add('south', -P.length / 2, -P.gap, P.length / 2, -P.gap, P);
     const reach = P.gap + X.reach;
     for (let k = 0; k < X.count; k++) {
         const a = (k - (X.count - 1) / 2) * X.spacing;
-        add('cross' + k, a, -reach, a, reach, X);
+        add('cross' + k, a, south ? -reach : -X.reach, a, north ? reach : X.reach, X);
     }
     for (const s of streets) for (const e of [0, 1]) {
         const end = e ? s.b : s.a, other = e ? s.a : s.b, L = Math.hypot(end[0] - other[0], end[1] - other[1]);
@@ -232,7 +237,7 @@ export function* planSteps(def, { roads, heightAt, waterAt }) {
     yield;
     // The fish market faces the south street between the first two cross streets; boats on
     // trailers and net racks beside it (no open water within 150 m of Capeside).
-    const si = streets.findIndex(s => s.id === 'south'), sr = streetRects[si], st = total(streets[si]);
+    const si = streets.findIndex(s => s.id === 'south'), st = total(streets[Math.max(si, 0)]);
     const am = -X.spacing / 2, [mx, mz] = W(am, -P.gap - st - 4 - ARCH[A.market].d / 2);
     // 'airport': two hangars on the south street, one in each block between the cross streets.
     if (special === 'airport') for (const k of [-1, 1]) {
