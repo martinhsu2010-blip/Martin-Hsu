@@ -238,3 +238,4 @@
 2026-12-22: T-032 L3-2 (#511, D-363) released vh-2026-12-21-10: Northgate and Knoll; 14 of 15 towns.
 2026-12-22: T-032 L3a-1 CBD demo block (#514, D-364) released vh-2026-12-21-11.
 2026-12-22: T-032 L3a-2 whole downtown behind `?cbd=1` (#517, D-365) released vh-2026-12-22-01; phone test pending.
+2026-12-22: vh-2026-12-22-01 phone-tested (TABLET_MED 60 fps, 101 calls, 329k tris): good; fixes (floating parts, parks, outskirts and wealthy district, traffic lights, classic busy centre) in the L3a-3 prompt; L3b next: a much wider river, the south-bank city and waterfront promenades; bridges are designed after the south city is built (L3c, Martin 2026-12-22). Discuss the south city design direction with Martin before writing the L3b prompt.
