@@ -237,3 +237,4 @@
 2026-12-22: T-032 TB2 black frames in towns fixed (#507, D-361), released vh-2026-12-21-08; Martin's A/B (no town clean, townfx=63 still black) pointed at geometry, not shading.
 2026-12-22: T-032 L3-2 (#511, D-363) released vh-2026-12-21-10: Northgate and Knoll; 14 of 15 towns.
 2026-12-22: T-032 L3a-1 CBD demo block (#514, D-364) released vh-2026-12-21-11.
+2026-12-22: T-032 L3a-2 whole downtown behind `?cbd=1` (#517, D-365) released vh-2026-12-22-01; phone test pending.
