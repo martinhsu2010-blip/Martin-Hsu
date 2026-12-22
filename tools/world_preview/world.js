@@ -691,6 +691,6 @@ cbdToggle.firstChild.onchange = e => showCbd(e.target.checked);
   button.onclick = () => { showCbd(true); controls.lookFrom(new THREE.Vector3(-180, 620, 620), new THREE.Vector3(-190, 30, -200)); window.__preview.view = 'cbd'; };
   document.getElementById('ui').appendChild(button);
   // T-032 L3a-3.
-  for (const [text, from, to] of [['中央公園 Meridian Gardens', [-420, 130, -90], [-420, 5, -220]], ['燈籠廣場 Lantern Square', [-300, 190, -215], [-300, 5, -335]], ['別墅區 Villas', [420, 120, -300], [300, 5, -440]]]) { const b = document.createElement('button'); b.textContent = text; b.onclick = () => { showCbd(true); controls.lookFrom(new THREE.Vector3(...from), new THREE.Vector3(...to)); window.__preview.view = text; }; document.getElementById('ui').appendChild(b); } }
+  for (const [text, from, to] of [['中央公園 Meridian Gardens', [-420, 130, -90], [-420, 5, -220]], ['燈籠廣場 Lantern Square', [-330, 170, -235], [-300, 5, -330]], ['別墅區 Villas', [420, 120, -300], [300, 5, -440]]]) { const b = document.createElement('button'); b.textContent = text; b.onclick = () => { showCbd(true); controls.lookFrom(new THREE.Vector3(...from), new THREE.Vector3(...to)); window.__preview.view = text; }; document.getElementById('ui').appendChild(b); } }
 
 window.__preview = { go, ready: true, showCapeside, showTowns, showCbd, cam: (a, b, c, d, e, f) => controls.lookFrom(new THREE.Vector3(a, b, c), new THREE.Vector3(d, e, f)) };

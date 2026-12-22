@@ -3,18 +3,20 @@
 CB1 every near archetype (kit parts decoded by the game's own loader) and every block mesh with its
     kit parts: finite, unit normals; the packed instances in use: finite.
 CB2 no black or non-finite frame through the game's own EffectComposer. `cb2`: the L3a-1 gate at the
-    demo block (64 fixed views, a 60 s walk and drive loop); `cb2city`: 64 views over the whole city and
+    demo block (64 fixed views, a 60 s walk and drive loop); `cb2city`: 88 views over the whole city and
     a 120 s drive across it at 25 m/s, day to night (--span splits either for parallel runs).
-CB5 budgets (PHONE_MED, worst of 20 views, aerial ones included; PHONE_LOW triangles), build slices,
+CB5 budgets (PHONE_MED, worst of 28 views, aerial ones included; PHONE_LOW triangles), build slices,
     first show, retained heap; `cost`: frame time against the L3a-1 demo block (the code of BASE, served
     to a second page of the same run).
     hitch = the slowest frame of the first show minus the steady frame of the same view (median of three
     shows; software GPU, readback included); mainThread = the script part of the slowest frame.
 CB6 flag off: the same requests, draw calls and heap as BASE (main when the task started).
 CB7 the player and a car cannot enter a building, do not stick to walls, drive every street, and the
-    follow camera stays outside the buildings. `cb7`: the demo block; `cb7city`: samples of every ring.
+    follow camera stays outside the buildings. `cb7`: the demo block; `cb7city`: samples of every ring;
+    `cb7solid` (L3a-3): fences and walls of every style, parked cars and street furniture stop both.
 CB8 three leave/return cycles: bodies, geometries, textures exact, heap within 0.25 MiB
     of the same three trips without the city (moving about grows the game's own heap a little).
+CB11 (L3a-3, `cb11`; the plan is checked in cbd_check.mjs) the lamps drawn follow signalState() second by second.
 CB9 a drive from the south-west to the north-east edge at 25 m/s, 30 updates a second (and again with
     the CPU slowed four times): every block within 150 m is in full detail, nothing disappears.
 Usage: python3 tools/world2/cbd_check.py [--only cb2,cb7] [--span 0-30] [--baseline] [PROFILE ...]
@@ -46,6 +48,8 @@ VIEWS = [[-56, 4.6, -58, -60, 14, -29], [-14, 4, -44, -90, 16, -24], [-128, 4.2,
 # views of a scan of 432 (18 places, 3 heights, 8 headings).
 CITY_VIEWS = [[-180, 250, 330, -180, 20, -220], [-180, 250, -60, -180, 0, -240], [-820, 120, 240, -300, 20, -160], [-150, 5, 470, -180, 60, -100], [-240, 4, -105, -180, 25, -220], [-300, 4, -283, -200, 14, -240],
               [-560, 4, -282, -400, 10, -290], [-468, 4, 72, -300, 20, -100], [-420, 4, -640, -420, 6, -560], [100, 4, 322, -100, 10, 260],
+              # L3a-3: Lantern Square, the central park, the villas, the view of Martin's screenshot 2, two of the worst of a scan of 960.
+              [-300, 4, -283, -300, 14, -340], [-360, 40, -100, -420, 4, -220], [300, 6, -330, 300, 6, -420], [22, 3.6, -420, -38, 16, -330], [-120, 60, -40, -162, 42, -83], [-120, 4, -40, -60, 8, -40],
               [-120, 3.8, 80, -120, 6.8, -20], [-240, 60, -100, -169, 63, -29], [-60, 60, -49, -131, 63, 22], [-240, 3.8, 80, -169, 6.8, 9]]
 
 HELP = """(() => {
@@ -93,7 +97,8 @@ GEOMETRY = """async (low) => {
 
 # The demo block's 16 points (L3a-1), and 16 across the city: core, mid-rise, shops, gardens, park, quay, country.
 POINTS = [[-56, -49], [-108, -32], [-12, -32], [-60, 20], [-100, 20], [-20, 20], [-51, 40], [-51, 66], [-108, 72], [-12, 72], [-60, 78], [-80, -31], [-24, 71], [-120, 20], [0, 20], [-43, 25]]
-CITY_POINTS = [[-180, -190], [-240, -300], [-120, -110], [-268, -190], [-360, -160], [-120, -400], [120, -150], [-300, 90], [-480, -200], [-600, 40], [240, -40], [-420, -640], [-660, -480], [-100, 335], [280, 200], [-880, -270]]
+CITY_POINTS = [[-180, -190], [-240, -300], [-120, -110], [-268, -190], [-360, -160], [-120, -400], [120, -150], [-300, 90], [-480, -200], [-600, 40], [240, -40], [-420, -640], [-660, -480], [-100, 335], [280, 200], [-880, -270],
+               [-300, -312], [-420, -220], [300, -376], [180, -700], [-540, -560], [60, -280]]
 STILLS = """(points) => {
     const out = {views: 0, nonFinite: 0, black: 0, worstBlack: 0, glErrors: 0, sample: []}, gl = __VH.renderer.getContext(), pts = [];
     // 16 points, four headings, day, dusk and night in turn.
@@ -203,7 +208,8 @@ COST = """([poses, n]) => {
 }"""
 
 # Buildings of the city sample: every landmark, then every n-th of each ring (the demo block has its own run).
-SAMPLE = "C.sample = n => { const B = __VH.world2.cbd.plan.buildings, cells = __VH.world2.cbd.plan.cells, by = {}; for (const b of B) if (cells[b.cell].type !== 'D') (by[b.landmark ? 'landmark' : cells[b.cell].ring] ||= []).push(b); return Object.values(by).flatMap(l => l.filter((b, i) => l.length <= n || i % Math.floor(l.length / n) === 0).slice(0, n)); }; C.demo = () => __VH.world2.cbd.plan.buildings.filter(b => b.index < 14); C.runs = (b, city) => (city ? b.tiers.filter(t => !t.y0) : b.tiers.slice(0, 1)).flatMap(t => t.runs).filter(r => !city || [0.3, 0.6, 0.75].every(f => !C.solid(r.a[0] + r.u[0] * r.len * f + r.n[0] * 0.75, __VH.world2.cbd.base + (b.lift || 0) + 1, r.a[1] + r.u[1] * r.len * f + r.n[1] * 0.75))); 0"
+# C.free: nothing solid within r of a start (a body put down inside a hedge or a car is thrown out of it).
+SAMPLE = "C.free = (x, z, r) => !__VH.world2.cbd.spots.some(g => { if (Math.hypot(g.x - x, g.z - z) > g.r + r) return false; const a = g.items; for (let i = 0; i < a.length; i += 7) { const dx = x - a[i], dz = z - a[i + 2], c = Math.cos(a[i + 6]), s = Math.sin(a[i + 6]), u = Math.max(0, Math.abs(dx * c - dz * s) - a[i + 3]), v = Math.max(0, Math.abs(dx * s + dz * c) - a[i + 5]); if (a[i + 1] + a[i + 4] > 0.4 && u * u + v * v < r * r) return true; } return false; }); C.sample = n => { const B = __VH.world2.cbd.plan.buildings, cells = __VH.world2.cbd.plan.cells, by = {}; for (const b of B) if (cells[b.cell].type !== 'D') (by[b.landmark ? 'landmark' : cells[b.cell].ring] ||= []).push(b); return Object.values(by).flatMap(l => l.filter((b, i) => l.length <= n || i % Math.floor(l.length / n) === 0).slice(0, n)); }; C.demo = () => __VH.world2.cbd.plan.buildings.filter(b => b.index < 14); C.runs = (b, city) => (city ? b.tiers.filter(t => !t.y0) : b.tiers.slice(0, 1)).flatMap(t => t.runs).filter(r => !city || [0.3, 0.6, 0.75].every(f => !C.solid(r.a[0] + r.u[0] * r.len * f + r.n[0] * 0.75, __VH.world2.cbd.base + (b.lift || 0) + 1, r.a[1] + r.u[1] * r.len * f + r.n[1] * 0.75))); 0"
 WALK = """([city, part, parts]) => {
     const {world2: w, PLAYER, STATE, INPUT, CAM} = __VH, cbd = w.cbd, list = city ? C.sample(city).filter((b, i) => i % parts === part) : C.demo(), out = {walls: 0, entered: [], stuck: [], notReached: [], tight: 0, lane: null};
     const p = PLAYER.body.position;
@@ -212,17 +218,17 @@ WALK = """([city, part, parts]) => {
         // At least one of two starts must reach the wall (a tree or lamp may block the other).
         let reached = false, best = 99;
         // Two starts 6 m in front of every wall run, 30 degrees off its normal, 2.5 s into the wall ...
-        // City: a third one 1.2 m from the wall, where a hedge or a pond is nearer than 6 m.
-        for (const f of city ? [0.3, 0.75, 0.5] : [0.3, 0.75]) {
+        // A third one 1.2 m from the wall, where a hedge, a pond or a parked car is nearer than 6 m.
+        for (const f of [0.3, 0.75, 0.5]) {
             if (f === 0.5 && reached) continue;
             const s = r.len * f, tx = r.a[0] + r.u[0] * s, tz = r.a[1] + r.u[1] * s; let o = f === 0.5 ? 1.2 : 6;
-            while (o > 1.2 && C.solid(tx + r.n[0] * o, cbd.base + (b.lift || 0) + 1, tz + r.n[1] * o, -0.9)) o -= 0.4;
+            while (o > 1.2 && C.solid(tx + r.n[0] * o, cbd.base + (b.lift || 0) + 1, tz + r.n[1] * o, -0.9) || o > 1.2 && !C.free(tx + r.n[0] * o, tz + r.n[1] * o, 0.5)) o -= 0.4;
             const x = tx + r.n[0] * o, z = tz + r.n[1] * o, side = f < 0.5 ? 1 : -1, a = Math.atan2(-r.n[0], -r.n[1]);
             // A gap between two houses that is narrower than the player: nothing to reach.
             if (f === 0.5 && C.solid(x, cbd.base + (b.lift || 0) + 1, z, -0.5)) { out.tight++; reached = true; continue; }
             H.foot(x, z, a); out.walls++;
             CAM.yaw = a + 0.35 * side; let inside = false, near = 99;
-            for (let i = 0; i < 150; i++) { H.step(); if (C.solid(p.x, cbd.base + (b.lift || 0) + 1, p.z, 0.02)) inside = true; near = Math.min(near, Math.abs((p.x - r.a[0]) * r.n[0] + (p.z - r.a[1]) * r.n[1])); }
+            for (let i = 0; i < 150; i++) { H.step(); if (C.solid(p.x, Math.max(cbd.base + (b.lift || 0) + 1, p.y - 0.6), p.z, 0.02)) inside = true; near = Math.min(near, Math.abs((p.x - r.a[0]) * r.n[0] + (p.z - r.a[1]) * r.n[1])); }
             if (inside) out.entered.push([b.id, k, f]);
             reached ||= near < (f === 0.5 ? 0.9 : 2.2); best = Math.min(best, near);
             // ... then away from it, straight or at 50 degrees when a post is in the way: 1 s must
@@ -270,8 +276,10 @@ RIDE = """([city, part, parts]) => {
     }
     if (city) { INPUT.forward = INPUT.joyActive = false; return out; }
     // Over a kerb into the plaza at 12 m/s: no jolt above 0.6 m, still moving.
-    H.place(-56.4, 84, Math.PI, 12); let top = 0; for (let i = 0; i < 70; i++) { INPUT.forward = true; H.step(); top = Math.max(top, b.y - cbd.base); }
-    out.kerb = {z: +b.z.toFixed(1), top: +top.toFixed(2), speed: +H.b.velocity.length().toFixed(1)};
+    // (Between the cars parked in front of it.)
+    const cars = ['car', 'van'].flatMap(k => { const {data} = cbd.plan.props[k], l = []; for (let i = 0; i < data.length; i += 5) if (Math.abs(data[i + 2] - 75) < 9) l.push(data[i]); return l; }), gap = [-56.4, -55, -53.6, -52.2, -50.8, -49.4, -48, -46.6].find(x => cars.every(c => Math.abs(c - x) > 3.6)) ?? -56.4;
+    H.place(gap, 84, Math.PI, 12); let top = 0; for (let i = 0; i < 70; i++) { INPUT.forward = true; H.step(); top = Math.max(top, b.y - cbd.base); }
+    out.kerb = {x: gap, z: +b.z.toFixed(1), top: +top.toFixed(2), speed: +H.b.velocity.length().toFixed(1)};
     INPUT.forward = INPUT.joyActive = false;
     return out;
 }"""
@@ -427,6 +435,73 @@ def cb7city(a, profile):
     return ok, dict(**r, errors=errors[:3])
 
 
+SOLID = """async ([part, parts]) => {
+    const {world2: w, INPUT, PLAYER, CAM} = __VH, {solids} = await import('/js/world2/cbd/solids.js'), cbd = w.cbd, city = cbd.plan, by = {}, p = PLAYER.body.position, out = {kinds: {}, through: []};
+    const add = (k, q) => (by[k] ||= []).push(q);
+    for (const c of city.cells) if (c.slab) for (const e of c.extras) if (e.kind === 'fence' ? e.hx > 3 : ['kiosk', 'newsstand', 'busstop', 'subway', 'postbox', 'garages', 'shed', 'fountain', 'beacon', 'statue'].includes(e.kind)) { const [x, z, hu, hv, , top, ry] = solids(e)[0]; add(e.kind === 'fence' ? 'fence ' + e.style : e.kind, [x, z, hu, hv, ry, top]); }
+    // Parked cars and vans: from the side (their own u axis is half the width), so turned by 90 degrees here.
+    for (const [k, a, b] of [['car', 0.92, 2.2], ['van', 1, 2.5]]) { const {data} = city.props[k]; for (let i = 0; i < data.length; i += 5) add(k, [data[i], data[i + 2], b, a, data[i + 3] + Math.PI / 2, 1.4]); }
+    for (const [k, r] of [['signal', 0.14], ['lamp', 0.13]]) { const {data} = city.props[k]; for (let i = 0; i < data.length; i += 5) add(k, [data[i], data[i + 2], r, r, data[i + 3], 5]); }
+    Object.entries(by).forEach(([kind, list], n) => {
+        if (n % parts !== part) return;
+        const o = out.kinds[kind] = {all: list.length, foot: 0, car: 0}, step = Math.max(1, Math.floor(list.length / 9));
+        for (let i = 0; i < list.length && Math.min(o.foot, o.car) < 6; i += step) for (const side of [1, -1]) for (const [who, d, v] of [['foot', 3.5, 0], ['car', 8, 15], ['car', 8, 25]]) {
+            const [x, z, hu, hv, ry, top] = list[i], s = Math.sin(ry), c = Math.cos(ry), sx = x + s * side * (hv + d), sz = z + c * side * (hv + d), a = Math.atan2(-s * side, -c * side), at = who === 'foot' ? p : H.b.position;
+            if ([0.3, 0.6, 1].some(f => C.solid(x + s * side * (hv + d * f), cbd.base + 1, z + c * side * (hv + d * f), -1.5)) || !C.free(sx, sz, who === 'foot' ? 0.6 : 2.6)) continue;
+            if (who === 'foot') { H.foot(sx, sz, a); CAM.yaw = a; } else H.place(sx, sz, a, v);
+            let touched = false, through = false; const floor = (w.cbd.floorAt(x, z) ?? w.heightAt(x, z)) + top - (who === 'foot' ? 0.6 : 0.3);
+            for (let k = 0; k < (who === 'foot' ? 110 : 80); k++) { if (who === 'car') INPUT.forward = true; H.step(); const dx = at.x - x, dz = at.z - z, u = dx * c - dz * s, q = (dx * s + dz * c) * side; if (Math.abs(u) < hu + 0.2 && q < hv + (who === 'foot' ? 0.9 : 3)) touched = true; 
+                // Over its top (a low fence can be jumped, and a running player rolls over it) is not through it.
+                if (Math.abs(u) < hu - 0.05 && q < 0 && q > -hv - 1 && at.y - (who === 'foot' ? 1.22 : 0.6) < floor) through = true; }
+            // Something else may stand in the way: only runs that came close count.
+            if (touched) o[who]++;
+            if (through) out.through.push([kind, who, v, +x.toFixed(1), +z.toFixed(1), side]);
+        }
+    });
+    INPUT.forward = INPUT.joyActive = INPUT.shift = false; INPUT.joyY = 0;
+    return out;
+}"""
+
+
+def cb7solid(a, profile):
+    part, parts = map(int, a.part.split('/'))
+    ctx, page, errors, _ = session(a, profile, viewport=(320, 148))
+    r = page.evaluate(SOLID, [part, parts])
+    ctx.close()
+    kinds = r['kinds']
+    ok = bool(kinds) and not r['through'] and all(k['foot'] >= 1 and (k['car'] >= 1 or not (n.startswith('fence') or n in ('car', 'van'))) for n, k in kinds.items()) and (parts > 1 or {'car', 'van', 'fence iron', 'fence hedge', 'fence wall', 'fence picket', 'fence plank', 'fence high'} <= set(kinds)) and not errors
+    return ok, dict(part=a.part, **r, errors=errors[:3])
+
+
+# The lamps round the camera over two cycles, one frame a second: iCell.x of the pool = the lit lens.
+LAMPS = """() => {
+    const cbd = __VH.world2.cbd, clock = cbd.signalClock, mesh = cbd.group.children.find(o => o.name.endsWith('signal')), {data} = cbd.plan.props.signal, S = cbd.signals, seen = {}, out = {junctions: S.length, lamps: 0, wrong: 0, changes: 0, both: 0};
+    C.view([-240, 4, -280, -200, 8, -240], 3);
+    const near = []; for (let i = 0; i < data.length; i += 5) for (let k = 0; k < mesh.count; k++) if (Math.hypot(mesh.instanceMatrix.array[k * 16 + 12] - data[i], mesh.instanceMatrix.array[k * 16 + 14] - data[i + 2]) < 0.05) near.push([k, S[data[i + 4] >> 2], ['NS', 'EW', 'D'][data[i + 4] & 3]]);
+    out.lamps = near.length; const NAME = ['red', 'yellow', 'green'], start = clock.offset;
+    for (let t = 0; t < 160; t++) {
+        clock.offset = start + t; __VH.world2.update(-240, -280, 1 / 60);
+        const now = clock.now(), go = {};
+        for (const [k, s, group] of near) {
+            const lit = NAME[mesh.geometry.attributes.iCell.array[k * 4]], a = cbd.signalState(s.id, now)[group], b = cbd.signalState(s.id, now - 0.4)[group], key = s.id + group;
+            if (lit !== a && lit !== b) out.wrong++;
+            if (seen[key] && seen[key] !== lit) out.changes++;
+            seen[key] = lit; if (lit !== 'red') (go[s.id] ||= new Set()).add(group);
+        }
+        for (const g of Object.values(go)) if (g.size > 1) out.both++;
+    }
+    clock.offset = start;
+    return out;
+}"""
+
+
+def cb11(a, profile):
+    ctx, page, errors, _ = session(a, profile, viewport=(320, 148))
+    r = page.evaluate(LAMPS)
+    ctx.close()
+    return r['lamps'] >= 4 and r['junctions'] >= 40 and not r['wrong'] and not r['both'] and r['changes'] >= 6 and not errors, dict(**r, errors=errors[:3])
+
+
 def cb7(a, profile):
     ctx, page, errors, _ = session(a, profile, viewport=(320, 148))
     r = dict(walk=page.evaluate(WALK, [0, 0, 1]), ride=page.evaluate(RIDE, [0, 0, 1]), camera=page.evaluate(FOLLOW, [0, 0, 1]))
@@ -508,7 +583,7 @@ def cb9(a, profile):
     return ok, rows
 
 
-GATES = dict(cb1=cb1, cb2=cb2, cb2city=cb2city, cb5=cb5, cost=cost, cb6=cb6, cb7=cb7, cb7city=cb7city, cb8=cb8, cb9=cb9)
+GATES = dict(cb1=cb1, cb2=cb2, cb2city=cb2city, cb5=cb5, cost=cost, cb6=cb6, cb7=cb7, cb7city=cb7city, cb7solid=cb7solid, cb11=cb11, cb8=cb8, cb9=cb9)
 
 
 def main():
@@ -529,7 +604,7 @@ def main():
         a.browser = tc.launch(pw)
         for profile in a.profiles or ['PHONE_MED']:
             for name in a.only.split(','):
-                label = {'cost': 'CB5 frame time', 'cb2city': 'CB2 city', 'cb7city': 'CB7 city'}.get(name, name.upper())
+                label = {'cost': 'CB5 frame time', 'cb2city': 'CB2 city', 'cb7city': 'CB7 city', 'cb7solid': 'CB7 solid'}.get(name, name.upper())
                 try:
                     good, detail = GATES[name](a, profile)
                 except Exception as e:   # a gate that cannot run has failed
