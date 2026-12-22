@@ -123,7 +123,9 @@ if (wanted('CB3')) {
     const heights = {}; for (const b of B) (heights[ringOf(b)] ||= []).push(b.h);
     const range = r => [Math.min(...heights[r]), Math.max(...heights[r])].map(v => +v.toFixed(1));
     const inRing = B.filter(b => city.cells[b.cell].type !== 'D' && !b.landmark);
-    for (const b of inRing) { const [lo, hi] = { core: [60, 230], mid: [20, 71], low: [9, 23], suburb: [3, 8], sparse: [3, 8] }[ringOf(b)]; if (b.h < lo || b.h > hi) note(`${b.id} is ${b.h.toFixed(1)} m high in ring ${ringOf(b)}`); }
+    // The special blocks of the gardens (outskirts.js) are higher than its cottages.
+    const SPECIAL = { terrace: 14, flats: 18.5, parade: 12, villa: 11, club: 5, school: 11 }, special = b => { const k = city.cells[b.cell].special; return b.type === 'house' || !k ? null : SPECIAL[k === 'parade' ? 'parade' : b.family.replace(/[-\d].*/, '')]; };
+    for (const b of inRing) { const [lo, hi] = special(b) ? [3, special(b)] : { core: [60, 230], mid: [20, 71], low: [9, 23], suburb: [3, 8], sparse: [3, 8] }[ringOf(b)]; if (b.h < lo || b.h > hi) note(`${b.id} is ${b.h.toFixed(1)} m high in ring ${ringOf(b)}`); }
     const marks = B.filter(b => b.landmark);
 
     // Furniture: not on a carriageway, in a building or in front of a door.
@@ -182,6 +184,32 @@ if (wanted('CB3')) {
     }
     const alike = parks.flatMap((a, i) => parks.slice(0, i).filter(b => a.park.centre === b.park.centre && Math.hypot(a.cx - b.cx, a.cz - b.cz) < 200).map(b => [a.park.name, b.park.name]));
     gate('CB3 parks', parks.length >= 7 && !bad.length && !alike.length && new Set(rows.map(r => r.centre)).size >= 4 && rows.every(r => r.gates === 4 && !r.blocked && r.openWidth > 8 && r.openWidth < 21 && r.beds >= 8 && r.trees >= 30 && r.benches >= 12), { parks: rows, alike, bad: bad.slice(0, 9) });
+}
+
+// ---- CB3 outskirts (L3a-3): lawns are not bare, plots are fenced, the kinds of the spec exist, driveways and gates are free.
+if (wanted('CB3')) {
+    const gardens = city.cells.filter(c => c.type === 'S'), bad = []; let points = 0, bare = 0, worst = ['', 0], fences = 0;
+    const holes = [];
+    for (const c of gardens) {
+        const boxes = c.extras.map(e => [e.x, e.z, Math.max(e.hx || 0, e.half || 0, e.r || 0, e.kind === 'fence' ? 0 : 1), e]), props = []; for (const k of ['tree', 'lamp', 'bench', 'car', 'van']) { const { data, start } = city.props[k]; for (let i = start[c.id] * 5; i < start[c.id + 1] * 5; i += 5) props.push([data[i], data[i + 2]]); }
+        let own = 0, all = 0; const [x0, x1, z0, z1] = c.slab;
+        fences += c.extras.filter(e => e.kind === 'fence').reduce((n, e) => n + 2 * e.hx, 0);
+        // Bare: nothing (building, structure, fence, furniture, path) within 6 m of a point of the lawn. The
+        // riverfront south of z 300 is L3b.
+        for (let x = x0 + 4; x < x1 - 3; x += 2) for (let z = z0 + 4; z < Math.min(z1 - 3, 296); z += 2) {
+            if (city.pavedAt(x, z) !== P.CBD.walk) continue;
+            all++; points++;
+            const R = 6, near = c.buildings.some(b => x > b.r[0] - R && x < b.r[1] + R && z > b.r[2] - R && z < b.r[3] + R) || props.some(p => Math.hypot(p[0] - x, p[1] - z) < R)
+                || boxes.some(([a, b, h, e]) => { if (e.kind !== 'fence') return Math.hypot(a - x, b - z) < R + h; const u = Math.abs(e.ry ? z - b : x - a), v = Math.abs(e.ry ? x - a : z - b); return Math.max(0, u - h) < R && v < R; }) || c.paths.some(([p]) => C.contains(p, x, z, R)) || c.drives.some(d => x > d[0] - R && x < d[1] + R && z > d[2] - R && z < d[3] + R);
+            if (!near) { bare++; own++; if (holes.length < 6) holes.push([c.i, c.j, x, z]); }
+        }
+        if (all && own / all > worst[1]) worst = [c.i + ',' + c.j, +(own / all).toFixed(4)];
+        // No fence or wall across a drive or in a building.
+        for (const b of c.extras.filter(e => e.kind === 'fence').flatMap(solids)) for (let k = 0; k <= 20; k++) { const u = -b[2] + b[2] * k / 10, x = b[0] + u * Math.cos(b[6]), z = b[1] - u * Math.sin(b[6]); if (city.pavedAt(x, z) !== P.CBD.walk) bad.push(['fence off its block', c.i, c.j, +x.toFixed(1), +z.toFixed(1)]); if (c.drives.some(d => x > d[0] && x < d[1] && z > d[2] && z < d[3])) bad.push(['fence on a drive', c.i, c.j, +x.toFixed(1), +z.toFixed(1)]); if (c.buildings.some(q => q.tiers.some(t => !t.y0 && P.within(t.runs, x, z, 0.15)))) bad.push(['fence in a building', c.i, c.j, +x.toFixed(1), +z.toFixed(1)]); }
+    }
+    for (const k of ['car', 'van']) for (const { data } of [city.props[k]]) for (let i = 0; i < data.length; i += 5) { const hz = k === 'car' ? 2.2 : 2.5, hx = 0.95, s = Math.sin(data[i + 3]), q = Math.cos(data[i + 3]); for (const [u, v] of [[-hx, -hz], [hx, -hz], [hx, hz], [-hx, hz], [0, 0]]) { const x = data[i] + u * q + v * s, z = data[i + 2] - u * s + v * q, c = city.cells[C.cellIndex(x, z)]; if (c?.buildings.some(b => b.tiers.some(t => !t.y0 && P.within(t.runs, x, z)))) bad.push([k + ' in a building', +x.toFixed(1), +z.toFixed(1)]); const e = c?.extras.flatMap(solids).find(b => hits(['', ...b], x, z, 0)); if (e) bad.push([k + ' in a structure', c.i, c.j, +x.toFixed(1), +z.toFixed(1)]); } }
+    const B = city.buildings, designs = new Set(B.filter(b => b.villa).map(b => b.villa)), count = p => B.filter(p).length, terraces = count(b => /^terrace-/.test(b.family) && b.type === 'home'), flats = B.filter(b => /^flats/.test(b.family)), row = { villas: count(b => b.villa), designs: designs.size, terraces, townhouses: B.filter(b => b.doors).reduce((n, b) => n + b.doors.length, 0), flats: flats.length, flatStoreys: [Math.min(...flats.map(b => b.floors)), Math.max(...flats.map(b => b.floors))], shopParade: count(b => city.cells[b.cell].special === 'parade' && b.type === 'mixed'), school: count(b => b.use === 'school'), church: count(b => b.use === 'church'), sports: city.cells.filter(c => c.special === 'sports').length };
+    gate('CB3 outskirts', !bad.length && bare / points < 0.01 && worst[1] < 0.04 && row.villas >= 12 && row.designs >= 4 && row.townhouses >= 40 && row.flats >= 6 && row.flatStoreys[0] >= 3 && row.flatStoreys[1] <= 5 && row.shopParade >= 6 && row.school && row.church && row.sports, { lawnPoints: points, bare: +(bare / points).toFixed(4), worst, holes, fenceMetres: Math.round(fences), ...row, parked: city.props.car.count + city.props.van.count, bad: bad.slice(0, 10), badCount: bad.length });
 }
 
 // ---- CB3 near

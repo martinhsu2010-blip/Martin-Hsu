@@ -12,10 +12,11 @@ import { CBD } from './plan.js';
 import { CITY, planCity, colliders as planColliders, mapLayer } from './city.js';
 import { paintLayers, layerTexture } from './paint.js';
 import { createMaterials, lightMaterials } from './material.js';
-import { Geo, loadKit, ARCH, archetype, bands as planBands, shell, detail, prop, crown } from './geometry.js';
+import { Geo, lin, loadKit, ARCH, archetype, bands as planBands, shell, detail, prop, crown } from './geometry.js';
 import { structure } from './pieces.js';
 import { groundSteps, skylineSteps, farTree } from './far.js';
 
+const PAINT = [0xc9ccce, 0xf0efe9, 0x24272b, 0x8f2b2b, 0x2f5f8f, 0x5a6a5a, 0xd9a83c, 0x3f8f86, 0x7a5a44, 0xb0522f, 0x9fb4c4, 0x4a3f5a].map(h => lin(h));   // of the parked cars
 function dropArray() { this.array = null; }
 const F = 13;   // floats per packed instance: x y z, cos sin, sx sy sz, r g b, cell u, cell v + 1000 * layer
 // Distances in metres from the camera to a block's box. Each has 25 m of hysteresis.
@@ -23,7 +24,7 @@ export const RADII = { LOAD: 215, FULL: 170, BANDS: 125, HYST: 25, STEP: 5 };
 // Most instances of each kit part that any camera position switches on (cbd_check.mjs recomputes it).
 export const CAP = { bay0: 860, bay1: 1200, bay2: 760, bay3: 580, bay4: 580, bay5: 1500, shop0: 135, shop1: 130, shop2: 150, shop3: 105, balcony0: 450, balcony1: 340, balcony2: 410, bar: 3700 };
 // Street furniture: [kind of city.props, radius, most instances].
-const PROPS = { trunk: ['tree', 100, 300], leaves: ['tree', 100, 300], lamp: ['lamp', 110, 200], bench: ['bench', 60, 60], bin: ['bin', 60, 24], bollard: ['bollard', 60, 90], rail: ['rail', 80, 60], mark: ['mark', 150, 2600], pool: ['pool', 130, 420] };
+const PROPS = { trunk: ['tree', 100, 300], leaves: ['tree', 100, 300], lamp: ['lamp', 110, 200], bench: ['bench', 60, 60], bin: ['bin', 60, 24], bollard: ['bollard', 60, 90], rail: ['rail', 80, 60], car: ['car', 95, 90], van: ['van', 95, 36], mark: ['mark', 150, 2600], pool: ['pool', 130, 420] };
 
 export function installCbd({ THREE: T, CANNON: C, scene, physicsWorld, heightAt, profile = '', material = null, sunVector = null, sunLight = null, bodyCap = null }) {
     const planned = performance.now(), city = planCity(heightAt), planMs = performance.now() - planned, base = city.base, device = profile.split('_')[0], N = CITY.n * CITY.n;
@@ -276,7 +277,7 @@ export function installCbd({ THREE: T, CANNON: C, scene, physicsWorld, heightAt,
         const P = kit.props;
         P.x = x; P.z = z;
         for (const id in P.meshes) {
-            const mesh = P.meshes[id], [kind, radius, cap] = PROPS[id], { data, start, width } = city.props[kind], m = mesh.instanceMatrix.array, c = mesh.instanceColor.array, cell = mesh.geometry.attributes.iCell.array, r2 = radius * radius, tree = kind === 'tree', quad = width === 8;
+            const mesh = P.meshes[id], [kind, radius, cap] = PROPS[id], { data, start, width } = city.props[kind], m = mesh.instanceMatrix.array, c = mesh.instanceColor.array, cell = mesh.geometry.attributes.iCell.array, r2 = radius * radius, tree = kind === 'tree', quad = width === 8, paint = kind === 'car' || kind === 'van';
             let n = 0;
             for (let q = 0; q <= N; q++) {
                 if (q < N) { const b = city.cells[q].box; if (Math.max(b[0] - x, 0, x - b[1]) > radius || Math.max(b[2] - z, 0, z - b[3]) > radius) continue; }
@@ -288,6 +289,7 @@ export function installCbd({ THREE: T, CANNON: C, scene, physicsWorld, heightAt,
                     m[p] = co * sx; m[p + 1] = 0; m[p + 2] = -si * sx; m[p + 3] = 0; m[p + 4] = 0; m[p + 5] = s; m[p + 6] = 0; m[p + 7] = 0;
                     m[p + 8] = si * sz; m[p + 9] = 0; m[p + 10] = co * sz; m[p + 11] = 0; m[p + 12] = px; m[p + 13] = base + data[i + 1]; m[p + 14] = pz; m[p + 15] = 1;
                     if (quad) { const hex = data[i + 6], v = k => { const e = (hex >> k & 255) / 255; return kind === 'pool' ? e : e <= 0.04045 ? e / 12.92 : ((e + 0.055) / 1.055) ** 2.4; }; c[n * 3] = v(16); c[n * 3 + 1] = v(8); c[n * 3 + 2] = v(0); cell[n * 4 + 2] = data[i + 7]; }
+                    else if (paint) { const h = PAINT[Math.floor(hash(px, pz, 3) * PAINT.length)]; c[n * 3] = h[0]; c[n * 3 + 1] = h[1]; c[n * 3 + 2] = h[2]; cell[n * 4] = Math.floor(px); cell[n * 4 + 1] = Math.floor(pz); }
                     else { const w = tree ? 0.82 + 0.3 * hash(px, pz, 2) : 1; c[n * 3] = tree ? w * 0.95 : 1; c[n * 3 + 1] = w; c[n * 3 + 2] = tree ? w * 0.9 : 1; }
                     n++;
                 }
@@ -341,7 +343,7 @@ export function installCbd({ THREE: T, CANNON: C, scene, physicsWorld, heightAt,
         const quad = (m, uv) => { const g = new Geo(8); g.quad([-1, 0, 1], [1, 0, 1], [1, 0, -1], [-1, 0, -1], m, uv); return g.build(T); };
         for (const id in PROPS) {
             const geo = id === 'leaves' ? crown(!low).build(T) : id === 'mark' ? quad({ l: 255, k: 0, t: 1, p: 30, c: [1, 1, 1] }) : id === 'pool' ? quad({ l: 0, k: 0, c: [1, 1, 1] }, [[-1, -1], [1, -1], [1, 1], [-1, 1]]) : prop(id, !low).build(T);
-            const mesh = kit.props.meshes[id] = add(pool(geo, id === 'leaves' ? mats.leaf : id === 'mark' ? mats.ground : id === 'pool' ? mats.pool : mats.solid, id, PROPS[id][2], { cast: id === 'trunk' || id === 'lamp' || id === 'leaves' && !low, receive: id === 'mark', order: id === 'pool' ? 3 : id === 'mark' ? 0 : -3 }));
+            const mesh = kit.props.meshes[id] = add(pool(geo, id === 'leaves' ? mats.leaf : id === 'mark' ? mats.ground : id === 'pool' ? mats.pool : mats.solid, id, PROPS[id][2], { cast: id === 'trunk' || id === 'lamp' || id === 'car' && !low || id === 'leaves' && !low, receive: id === 'mark', order: id === 'pool' ? 3 : id === 'mark' ? 0 : -3 }));
             if (id === 'leaves') mesh.customDepthMaterial = mats.leafDepth;
             yield;
         }

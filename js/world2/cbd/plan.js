@@ -95,6 +95,8 @@ export const within = (runs, x, z, m = 0) => { for (const r of runs) if ((x - r.
 // Height up to which a wall run is hidden by neighbours less than 5 m away over most of its length.
 function hidden(b, run, all) {
     const tops = [];
+    all = all.filter(o => o !== b && o.r[0] < b.r[1] + 5 && o.r[1] > b.r[0] - 5 && o.r[2] < b.r[3] + 5 && o.r[3] > b.r[2] - 5);
+    if (!all.length) return 0;
     for (let k = 0; k < 10; k++) {
         const t = (k + 0.5) / 10 * run.len;
         let top = 0;

@@ -4,6 +4,7 @@
 // mesh), then per block `shell` (painted window walls inset behind real piers, cornices, roofs) with
 // `detail` (entrances, signs, roof plant), and instanced kit bays in front of it near the camera.
 import { CBD, LAYER, isCurtain, roofBox } from './plan.js';
+import { homeShell, homeDetail } from './homes.js';
 
 const HI = LAYER.WALL;
 // ---- buffer builder. Material m = { l: layer, k: kind, t: tint flag, p: param, c: [r, g, b] linear }.
@@ -107,7 +108,7 @@ export async function loadKit() {
     } finally { decoder.dispose(); }
 }
 // Adds a kit part at (x, y, z), turned by ry. m(r, g, b) picks the material from the part's colour.
-function part(g, parts, name, x, y, z, ry, m, uv = null, scale = 1) {
+export function part(g, parts, name, x, y, z, ry, m, uv = null, scale = 1) {
     const { p, n, rgb, index } = parts[name], c = Math.cos(ry), s = Math.sin(ry), base = g.count;
     for (let i = 0; i < p.length; i += 3) {
         const l = Math.hypot(n[i], n[i + 1], n[i + 2]), px = p[i] * scale, pz = p[i + 2] * scale;
@@ -156,7 +157,7 @@ export function bands(buildings, ground) {
     const out = [];
     const band = (r, y0, y1, base) => { const b = { x: (r.a[0] + r.b[0]) / 2, y: base + (y0 + y1) / 2, z: (r.a[1] + r.b[1]) / 2, u: r.u, n: r.n, hw: r.len / 2, hy: (y1 - y0) / 2, items: [] }; out.push(b); return b; };
     for (const b of buildings) {
-        if (b.type === 'house') continue;
+        if (b.type === 'house' || b.type === 'home') continue;
         const base = ground + (b.lift || 0), wall = lin(b.wall[1]), layer = b.wall[0], flat = b.use === 'apartment' || b.use === 'hotel';
         b.tiers.forEach((t, ti) => {
             const curtain = isCurtain(b, t);
@@ -211,6 +212,7 @@ const INSET = 0.2;
 export function* shell(g, buildings, ground, fine) {
     for (const b of buildings) {
         if (b.type === 'house') { houseShell(g, b, ground + b.lift); yield; continue; }
+        if (b.type === 'home') { homeShell(g, b, ground + b.lift); yield; continue; }
         const base = ground + (b.lift || 0), wall = mat(b.wall[0], b.wall[1], TILE[b.wall[0]]), trim = mat(b.type === 'glass' ? LAYER.GRANITE : LAYER.STUCCO, b.trim, 30), glassy = b.type === 'glass';
         const glass = lin(b.glass || 0xffffff);
         b.tiers.forEach((t, ti) => {
@@ -275,6 +277,7 @@ export function* detail(g, buildings, ground, parts) {
     for (const b of buildings) {
         const base = ground + (b.lift || 0), e = b.entrance;
         if (b.type === 'house') { houseDetail(g, b, base); yield; continue; }
+        if (b.type === 'home') { homeDetail(g, b, base); yield; continue; }
         if (b.civic) { civic(g, b, base, parts); yield; continue; }
         const trim = plain(b.trim), awn = plain(b.awn), glassy = b.type === 'glass';
         const at = (u, off) => [e.x + e.u[0] * u + e.n[0] * off, e.z + e.u[1] * u + e.n[1] * off];
@@ -398,7 +401,7 @@ function mast(g, x, y, z, h) {
 
 // ---- pitched roofs. Shingles are mapped by uv (LOUVRE rows along the eaves), 0.9 m a tile.
 export const SHINGLE = (hex, s = 1) => ({ l: LAYER.LOUVRE, k: 1, t: 0, p: 0, c: lin(hex, s) });
-const slope = (g, a, b, c, d, m) => { const w = Math.hypot(b[0] - a[0], b[2] - a[2]) / 0.9, h = Math.hypot(d[0] - a[0], d[1] - a[1], d[2] - a[2]) / 0.9; g.quad(a, b, c, d, m, [[0, 0], [w, 0], [w, h], [0, h]]); };
+export const slope = (g, a, b, c, d, m) => { const w = Math.hypot(b[0] - a[0], b[2] - a[2]) / 0.9, h = Math.hypot(d[0] - a[0], d[1] - a[1], d[2] - a[2]) / 0.9; g.quad(a, b, c, d, m, [[0, 0], [w, 0], [w, h], [0, h]]); };
 export function hipRoof(g, [x0, x1, z0, z1], y, over, rise, hex) {
     const X0 = x0 - over, X1 = x1 + over, Z0 = z0 - over, Z1 = z1 + over, w = X1 - X0, d = Z1 - Z0, m = SHINGLE(hex), h = y + rise, cx = (X0 + X1) / 2, cz = (Z0 + Z1) / 2, e = 0.12;
     // The ridge runs along the longer side; at least half a metre of it, so no slope is degenerate.
@@ -431,7 +434,7 @@ export function houseShell(g, b, base, far = false) {
     }
 }
 // Barge board under a gable edge: 0.2 m high, seen from both sides.
-function board(g, a, b, m) { const h = 0.2, A = [a[0], a[1] - h, a[2]], B = [b[0], b[1] - h, b[2]]; g.quad(A, B, b, a, m); g.quad(B, A, a, b, m); }
+export function board(g, a, b, m) { const h = 0.2, A = [a[0], a[1] - h, a[2]], B = [b[0], b[1] - h, b[2]]; g.quad(A, B, b, a, m); g.quad(B, A, a, b, m); }
 function houseDetail(g, b, base) {
     const e = b.entrance, r = b.tiers[0].runs.find(q => q.side === b.front), trim = plain(b.trim), at = (u, off) => [e.x + e.u[0] * u + e.n[0] * off, e.z + e.u[1] * u + e.n[1] * off];
     const put = (u, y, off, hx, hy, hz, m, faces = 'frblt') => { const [x, z] = at(u, off); g.box(x, base + y, z, hx, hy, hz, m, e.ry, faces); };
@@ -500,7 +503,7 @@ export function extra(g, e, base, far = false) {
 }
 
 // ---- street furniture archetypes, origin at pavement level, +z towards the carriageway.
-export const PROPS = ['trunk', 'lamp', 'bench', 'bin', 'bollard', 'rail'];
+export const PROPS = ['trunk', 'lamp', 'bench', 'bin', 'bollard', 'rail', 'car', 'van'];
 export function prop(id, fine = true) {
     const g = new Geo(), iron = plain(0x2f3a3a), wood = mat(LAYER.LOUVRE, 0xa8743f, 5), bark = mat(LAYER.STUCCO, 0x6d5a45, 8);
     if (id === 'trunk') {
@@ -517,13 +520,34 @@ export function prop(id, fine = true) {
         for (const x of [-0.75, 0.75]) { g.box(x, 0.23, 0, 0.03, 0.23, 0.24, iron); g.box(x, 0.68, -0.3, 0.03, 0.27, 0.025, iron); }
     } else if (id === 'bin') {
         g.cylinder(0, 0.08, 0, 0.27, 0.3, 0.8, 10, mat(LAYER.LOUVRE, 0x2f5a4c, 5)); g.cylinder(0, 0.88, 0, 0.32, 0.32, 0.08, 10, iron); g.cylinder(0, 0.96, 0, 0.24, 0.1, 0.14, 10, iron);
-    } else if (id === 'rail') {   // 4 m of quay railing
+    } else if (id === 'car' || id === 'van') vehicle(g, id === 'van', fine);
+    else if (id === 'rail') {   // 4 m of quay railing
         for (const y of [0.35, 0.68]) g.box(0, y, 0, 2, 0.02, 0.02, iron, 0, 'fbt');
         g.box(0, 1.04, 0, 2, 0.035, 0.05, iron, 0, 'fbtu'); for (const x of [-1.96, 0]) g.box(x, 0.52, 0, 0.05, 0.52, 0.05, iron, 0, 'frbl');
     } else {
         g.cylinder(0, 0, 0, 0.1, 0.085, 0.82, 8, iron, false); g.cylinder(0, 0.82, 0, 0.085, 0, 0.1, 8, iron); g.cylinder(0, 0.62, 0, 0.105, 0.105, 0.09, 8, plain(0xf0efe9));
     }
     return g;
+}
+// A parked car, front towards +z: body and cabin as two lofts, glass that mirrors the sky, wheels, lamps. The paint is
+// the instance colour. No badge, no real model.
+function vehicle(g, van, fine) {
+    const paint = { ...plain(0xffffff), t: 1 }, glass = { l: LAYER.CURTAIN, k: 3, t: 0, p: 205, c: [0.55, 0.62, 0.68] }, tyre = plain(0x17181a), rim = plain(0xb8bdc2), L = van ? 2.5 : 2.2, W = van ? 0.98 : 0.9;
+    // Loft along z through sections [z, half width, bottom, top].
+    const loft = (S, m, ends = 'fb') => { for (let k = 1; k < S.length; k++) { const [z0, w0, b0, t0] = S[k - 1], [z1, w1, b1, t1] = S[k]; g.quad([w0, b0, z0], [w0, t0, z0], [w1, t1, z1], [w1, b1, z1], m); g.quad([-w1, b1, z1], [-w1, t1, z1], [-w0, t0, z0], [-w0, b0, z0], m); g.quad([-w0, t0, z0], [-w1, t1, z1], [w1, t1, z1], [w0, t0, z0], m); g.quad([-w1, b1, z1], [-w0, b0, z0], [w0, b0, z0], [w1, b1, z1], tyre); } const [a, w, b, t] = S[0], [z, v, c, u] = S.at(-1); if (ends.includes('b')) g.quad([w, b, a], [-w, b, a], [-w, t, a], [w, t, a], m); if (ends.includes('f')) g.quad([-v, c, z], [v, c, z], [v, u, z], [-v, u, z], m); };
+    const top = van ? 1.05 : 0.84;
+    loft([[-L, W * 0.9, 0.34, top - 0.08], [-L + 0.18, W, 0.28, top], [van ? 1.5 : 0.9, W, 0.28, top], [L - 0.2, W * 0.97, 0.28, van ? 0.98 : 0.72], [L, W * 0.86, 0.36, van ? 0.86 : 0.62]], paint);
+    // Cabin: the glass house, then the roof on it.
+    const C = van ? [[-L + 0.08, W * 0.95], [-L + 0.16, W * 0.86], [1.05, W * 0.86], [1.75, W * 0.93]] : [[-1.85, W * 0.9], [-1.15, W * 0.76], [0.3, W * 0.76], [1.12, W * 0.9]], y = van ? 2.05 : 1.38, q = (a, b, c, d, m) => g.quad(a, b, c, d, m, [[3.1, 5.1], [3.9, 5.1], [3.9, 5.9], [3.1, 5.9]]);
+    const [[bz, bw], [rz, rw], [fz, fw], [wz, ww]] = C, o = 0.02;
+    q([bw, top - o, bz], [-bw, top - o, bz], [-rw, y, rz], [rw, y, rz], van ? paint : glass); q([-ww, top - o, wz], [ww, top - o, wz], [fw, y, fz], [-fw, y, fz], glass);
+    if (van) { for (const s of [1, -1]) { const A = [s * bw, top - o, bz], M0 = [s * bw, top - o, 0.35], M1 = [s * rw, y, 0.35], B = [s * rw, y, rz], D = [s * ww, top - o, wz], F = [s * fw, y, fz]; if (s > 0) { q(M0, A, B, M1, paint); q(D, M0, M1, F, glass); } else { q(A, M0, M1, B, paint); q(M0, D, F, M1, glass); } } }
+    else { q([ww, top - o, wz], [bw, top - o, bz], [rw, y, rz], [fw, y, fz], glass); q([-bw, top - o, bz], [-ww, top - o, wz], [-fw, y, fz], [-rw, y, rz], glass); if (fine) for (const s of [-1, 1]) g.box(s * (W * 0.845), (top + y) / 2, -0.42, 0.045, (y - top) / 2, 0.05, paint, 0, 'frbl'); }
+    g.box(0, y + 0.02, (rz + fz) / 2, rw + 0.02, 0.035, (fz - rz) / 2 + 0.05, paint, 0, 'frblt');
+    // Wheels, bumpers, lamps, plates.
+    for (const s of [-1, 1]) for (const z of [-L * 0.62, L * 0.62]) { const n = fine ? 10 : 6, at = (k, r, x) => [x, 0.33 + r * Math.cos(k / n * 6.2832), z + r * Math.sin(k / n * 6.2832)], x1 = s * (W + 0.02), x0 = s * (W - 0.2); for (let k = 0; k < n; k++) { const a = at(k, 0.33, x0), b = at(k + 1, 0.33, x0), c = at(k + 1, 0.33, x1), d = at(k, 0.33, x1), e = [x1, 0.33, z]; if (s > 0) { g.quad(b, a, d, c, tyre); g.tri(e, c, d, tyre); if (fine) g.tri([x1 + 0.01, 0.33, z], at(k + 1, 0.19, x1 + 0.01), at(k, 0.19, x1 + 0.01), rim); } else { g.quad(a, b, c, d, tyre); g.tri(e, d, c, tyre); if (fine) g.tri([x1 - 0.01, 0.33, z], at(k, 0.19, x1 - 0.01), at(k + 1, 0.19, x1 - 0.01), rim); } } }
+    for (const s of [-1, 1]) { g.box(s * W * 0.62, van ? 0.72 : 0.55, L - 0.04, 0.17, 0.08, 0.06, plain(0xf4f1e4), 0, 'frlt'); g.box(s * W * 0.68, top - 0.24, -L + 0.03, 0.14, 0.09, 0.06, plain(0xa3201c), 0, 'rblt'); }
+    if (fine) { g.box(0, 0.42, L - 0.02, W * 0.86, 0.07, 0.07, DARK, 0, 'frltu'); g.box(0, 0.42, -L + 0.02, W * 0.88, 0.07, 0.07, DARK, 0, 'rbltu'); g.box(0, 0.58, -L - 0.01, 0.26, 0.06, 0.02, WHITE, 0, 'rblt'); for (const s of [-1, 1]) g.box(s * (W + 0.07), top + 0.08, van ? 1.45 : 0.72, 0.09, 0.07, 0.05, paint); }
 }
 // Crown of leaf cards on a flattened sphere; normals point outwards, so it is lit as one volume.
 export function crown(fine = true) {

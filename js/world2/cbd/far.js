@@ -6,11 +6,12 @@ import { CBD, LAYER, isCurtain, roofBox } from './plan.js';
 import { CITY, clip, rounded, area } from './city.js';
 import { Geo, TILE, lin, mat, plain, houseShell, hipRoof, landmarkCrown, STEEL, GRAVEL, LOUVRE } from './geometry.js';
 import { structure } from './pieces.js';
+import { homeShell } from './homes.js';
 
 const S = 10;   // m, tessellation where the ground follows the terrain
-const DECK = { pave: mat(LAYER.PAVING, 0xe8e2d6, 24), lawn: mat(LAYER.GRASS, 0xdde2cf, 40), court: mat(LAYER.PAVING, 0xd9cdb8, 30), plaza: mat(LAYER.PAVING, 0xfff2d8, 36), path: mat(LAYER.GRAVEL, 0xd9c9a4, 24), drive: mat(LAYER.PAVING, 0xcac4b8, 20), water: mat(LAYER.WATER, 0x4f8fae, 60),
+const DECK = { pave: mat(LAYER.PAVING, 0xe8e2d6, 24), lawn: mat(LAYER.GRASS, 0xd0d6c2, 28), court: mat(LAYER.PAVING, 0xd9cdb8, 30), plaza: mat(LAYER.PAVING, 0xfff2d8, 36), path: mat(LAYER.GRAVEL, 0xd9c9a4, 24), drive: mat(LAYER.PAVING, 0xcac4b8, 20), water: mat(LAYER.WATER, 0x4f8fae, 60),
     // Overlays (cell.paths): laid a few centimetres above a lawn or a pavement.
-    setts: mat(LAYER.SETTS, 0xe6dccb, 16), sand: mat(LAYER.GRAVEL, 0xf2dca0, 20), rubber: mat(LAYER.STUCCO, 0xb5624a, 30), court3: mat(LAYER.STUCCO, 0x3f7a86, 30), line: mat(LAYER.STUCCO, 0xf4f2ea, 30) };
+    setts: mat(LAYER.SETTS, 0xe6dccb, 16), sand: mat(LAYER.GRAVEL, 0xf2dca0, 20), rubber: mat(LAYER.STUCCO, 0xb5624a, 30), court3: mat(LAYER.STUCCO, 0x3f7a86, 30), line: mat(LAYER.STUCCO, 0xf4f2ea, 30), tar: mat(LAYER.ASPHALT, 0xffffff, 60), turf: mat(LAYER.GRASS, 0xb4c8a0, 28), pool: mat(LAYER.WATER, 0x62c4d8, 40) };
 
 // Convex fan at height y(x, z); slivers left by clipping are dropped.
 function fan(g, poly, y, m) {
@@ -70,6 +71,8 @@ export function* groundSteps(city) {
         for (let q = 0; q < n; q++) { const A = [a[0] + (b[0] - a[0]) * q / n, a[1] + (b[1] - a[1]) * q / n], B = [a[0] + (b[0] - a[0]) * (q + 1) / n, a[1] + (b[1] - a[1]) * (q + 1) / n], x = (A[0] + B[0]) / 2 - u[1] * 0.3, z = (A[1] + B[1]) / 2 + u[0] * 0.3; if (city.pavedAt(x, z) !== null) continue; const low = Math.min(ground(...A), ground(...B), ground(x, z)); if (low < -0.02) wall(A, B, low - 0.6, CBD.road, stone); }
     }
     yield;
+    // Farm tracks from the road to the cottages, in pieces of 4 m on the terrain.
+    for (const c of city.cells) for (const [x0, x1, z0, z1] of c.tracks) { const n = Math.ceil((z1 - z0) / 4), at = (x, z) => [x, base + Math.max(ground(x, z), 0) + 0.06, z]; for (let q = 0; q < n; q++) { const a = z0 + (z1 - z0) * q / n, b = z0 + (z1 - z0) * (q + 1) / n; g.quad(at(x0, b), at(x1, b), at(x1, a), at(x0, a), DECK.path); } if (++k % 10 === 0) yield; }
     // Country roads and fields lie on the terrain itself.
     for (const r of city.roads) {
         const P = r.path, half = 4, side = P.map((p, i) => { const a = P[Math.max(0, i - 1)], b = P[Math.min(P.length - 1, i + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]); return [-(b[1] - a[1]) / l, (b[0] - a[0]) / l]; });
@@ -89,6 +92,7 @@ export function* groundSteps(city) {
 // ---- skyline
 export function silhouette(g, b, ground) {
     if (b.type === 'house') return houseShell(g, b, ground + b.lift, true);
+    if (b.type === 'home') return homeShell(g, b, ground + b.lift, true);
     const base = ground + (b.lift || 0), wall = mat(b.wall[0], b.wall[1], TILE[b.wall[0]]), glassy = b.type === 'glass', glass = { l: LAYER.CURTAIN, k: 2, t: 0, p: Math.round((b.coat || 0) * 255), c: lin(b.glass || 0xffffff) };
     b.tiers.forEach((t, ti) => {
         const curtain = isCurtain(b, t), street = t.y0 === 0, next = b.tiers.find(q => q !== t && q.y0 === t.y1), hip = b.crown === 'hip' && !next, high = hip || next?.over ? 0 : curtain && !next && !t.bridge ? 4.2 : 1.1;
