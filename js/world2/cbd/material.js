@@ -7,7 +7,8 @@
 //
 // aMat = (layer, kind, tint, param). kind: 0 tiled by world position, param = tile size in
 // decimetres; 1 mapped by uv, param/255 = glow of the alpha mask; 2 window wall (glass where the
-// layer's alpha is set), param/255 = coating; 3 pane, param/255 = coating; 4 light fitting.
+// layer's alpha is set), param/255 = coating; 3 pane, param/255 = coating; 4 light fitting;
+// 5 lens of a traffic light, floor(uv.x) = channel.
 // uv of kinds 2-3 counts window cells: floor(uv) identifies the window in both levels of detail.
 const VERT = `
 attribute vec4 aMat;
@@ -34,6 +35,8 @@ void main() {
     objectNormal = mat3( instanceMatrix ) * objectNormal;
     if ( aMat.x > 254.0 ) vMat.x = iCell.z;
     if ( aMat.y > 1.5 && aMat.y < 3.5 ) vUvw += iCell.xy;
+    // Lens of a traffic light: channel 0-2 is lit by iCell.x, 3 and 4 (stop, walk) by iCell.y.
+    if ( aMat.y > 4.5 ) { float ch = floor( uv.x ); vMat.w = abs( ch - ( ch < 2.5 ? iCell.x : iCell.y ) ) < 0.5 ? 1.0 : 0.0; }
 #endif
 #ifdef USE_INSTANCING_COLOR
     if ( aMat.z > 0.5 ) vTone *= instanceColor;
@@ -160,7 +163,8 @@ void main() {
         : `light *= mix( 0.62, 1.0, smoothstep( 0.0, 14.0, above ) );
     vec3 tone = texel.rgb * vTone;
     vec3 c = tone * ( light + spill );
-    if ( kind > 3.5 ) c = vTone * ( 0.25 * light + 2.2 * uNight );
+    if ( kind > 4.5 ) c = vTone * mix( 0.05 + 0.10 * light, vec3( 1.5 + 0.9 * uNight ), vMat.w );
+    else if ( kind > 3.5 ) c = vTone * ( 0.25 * light + 2.2 * uNight );
     else if ( kind > 1.5 ) {
         float coat = vMat.w / 255.0, glass = kind > 2.5 ? 1.0 : texel.a;
         if ( glass > 0.05 ) {

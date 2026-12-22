@@ -14,6 +14,7 @@ import { paintLayers, layerTexture } from './paint.js';
 import { createMaterials, lightMaterials } from './material.js';
 import { Geo, lin, loadKit, ARCH, archetype, bands as planBands, shell, detail, prop, crown } from './geometry.js';
 import { structure } from './pieces.js';
+import { lampAt, signalState, laneGraph } from './signals.js';
 import { groundSteps, skylineSteps, farTree } from './far.js';
 
 const PAINT = [0xc9ccce, 0xf0efe9, 0x24272b, 0x8f2b2b, 0x2f5f8f, 0x5a6a5a, 0xd9a83c, 0x3f8f86, 0x7a5a44, 0xb0522f, 0x9fb4c4, 0x4a3f5a].map(h => lin(h));   // of the parked cars
@@ -24,7 +25,7 @@ export const RADII = { LOAD: 215, FULL: 170, BANDS: 125, HYST: 25, STEP: 5 };
 // Most instances of each kit part that any camera position switches on (cbd_check.mjs recomputes it).
 export const CAP = { bay0: 860, bay1: 1200, bay2: 760, bay3: 580, bay4: 580, bay5: 1500, shop0: 135, shop1: 130, shop2: 150, shop3: 105, balcony0: 450, balcony1: 340, balcony2: 410, bar: 3700 };
 // Street furniture: [kind of city.props, radius, most instances].
-const PROPS = { trunk: ['tree', 100, 300], leaves: ['tree', 100, 300], lamp: ['lamp', 110, 200], bench: ['bench', 60, 60], bin: ['bin', 60, 24], bollard: ['bollard', 60, 90], rail: ['rail', 80, 60], car: ['car', 95, 90], van: ['van', 95, 36], mark: ['mark', 150, 2600], pool: ['pool', 130, 420] };
+const PROPS = { trunk: ['tree', 100, 300], leaves: ['tree', 100, 300], lamp: ['lamp', 110, 200], bench: ['bench', 60, 60], bin: ['bin', 60, 24], bollard: ['bollard', 60, 90], rail: ['rail', 80, 60], car: ['car', 95, 90], van: ['van', 95, 36], signal: ['signal', 130, 40], mark: ['mark', 150, 2600], pool: ['pool', 130, 420] };
 
 export function installCbd({ THREE: T, CANNON: C, scene, physicsWorld, heightAt, profile = '', material = null, sunVector = null, sunLight = null, bodyCap = null }) {
     const planned = performance.now(), city = planCity(heightAt), planMs = performance.now() - planned, base = city.base, device = profile.split('_')[0], N = CITY.n * CITY.n;
@@ -290,6 +291,7 @@ export function installCbd({ THREE: T, CANNON: C, scene, physicsWorld, heightAt,
                     m[p + 8] = si * sz; m[p + 9] = 0; m[p + 10] = co * sz; m[p + 11] = 0; m[p + 12] = px; m[p + 13] = base + data[i + 1]; m[p + 14] = pz; m[p + 15] = 1;
                     if (quad) { const hex = data[i + 6], v = k => { const e = (hex >> k & 255) / 255; return kind === 'pool' ? e : e <= 0.04045 ? e / 12.92 : ((e + 0.055) / 1.055) ** 2.4; }; c[n * 3] = v(16); c[n * 3 + 1] = v(8); c[n * 3 + 2] = v(0); cell[n * 4 + 2] = data[i + 7]; }
                     else if (paint) { const h = PAINT[Math.floor(hash(px, pz, 3) * PAINT.length)]; c[n * 3] = h[0]; c[n * 3 + 1] = h[1]; c[n * 3 + 2] = h[2]; cell[n * 4] = Math.floor(px); cell[n * 4 + 1] = Math.floor(pz); }
+                    else if (kind === 'signal') { P.lights[n] = data[i + 4]; c[n * 3] = c[n * 3 + 1] = c[n * 3 + 2] = 1; }
                     else { const w = tree ? 0.82 + 0.3 * hash(px, pz, 2) : 1; c[n * 3] = tree ? w * 0.95 : 1; c[n * 3 + 1] = w; c[n * 3 + 2] = tree ? w * 0.9 : 1; }
                     n++;
                 }
@@ -297,6 +299,18 @@ export function installCbd({ THREE: T, CANNON: C, scene, physicsWorld, heightAt,
             flush(mesh, n);
         }
         kept.shared.uTrees.value.set(x, z, PROPS.trunk[1] ** 2);
+        lights(true);
+    }
+    // Lamps of the masts in range: written only when one changes. Channels as in material.js.
+    const GROUPS = ['NS', 'EW', 'D'], clock = { offset: 0, now: () => performance.now() / 1000 + clock.offset };
+    function lights(all) {
+        const mesh = kit.props.meshes.signal, cell = mesh.geometry.attributes.iCell, a = cell.array, t = clock.now(), dark = t % 1 > 0.5;
+        let changed = all;
+        for (let n = 0; n < mesh.count; n++) {
+            const v = kit.props.lights[n], g = city.signals[v >> 2], car = lampAt(g, GROUPS[v & 3], t), walk = lampAt(g, 'walk', t), p = walk === 2 ? 4 : walk === 1 ? dark ? 9 : 4 : 3;
+            if (a[n * 4] !== car || a[n * 4 + 1] !== p) { a[n * 4] = car; a[n * 4 + 1] = p; changed = true; }
+        }
+        if (changed && mesh.count) { cell.clearUpdateRanges(); cell.addUpdateRange(0, mesh.count * 4); cell.needsUpdate = true; }
     }
 
     // ---- build of the far level and the shared meshes
@@ -306,7 +320,7 @@ export function installCbd({ THREE: T, CANNON: C, scene, physicsWorld, heightAt,
         let r;
         while (!(r = paint.next()).done) yield;
         const texture = layerTexture(T, r.value, size, device === 'DESKTOP' ? 8 : low ? 1 : 4);
-        kit = { group: new T.Group(), texture, mats: kept || (kept = createMaterials(T, texture, base)), near: null, props: { meshes: {}, x: NaN, z: NaN }, queue: [], x: NaN, y: 0, z: NaN };
+        kit = { group: new T.Group(), texture, mats: kept || (kept = createMaterials(T, texture, base)), near: null, props: { meshes: {}, lights: new Uint16Array(PROPS.signal[2]), x: NaN, z: NaN }, queue: [], x: NaN, y: 0, z: NaN };
         const { group, mats } = kit, add = m => { group.add(m); return m; };
         mats.shared.uLayers.value = texture;
         mats.shared.uHidden.value.fill(0);
@@ -343,7 +357,7 @@ export function installCbd({ THREE: T, CANNON: C, scene, physicsWorld, heightAt,
         const quad = (m, uv) => { const g = new Geo(8); g.quad([-1, 0, 1], [1, 0, 1], [1, 0, -1], [-1, 0, -1], m, uv); return g.build(T); };
         for (const id in PROPS) {
             const geo = id === 'leaves' ? crown(!low).build(T) : id === 'mark' ? quad({ l: 255, k: 0, t: 1, p: 30, c: [1, 1, 1] }) : id === 'pool' ? quad({ l: 0, k: 0, c: [1, 1, 1] }, [[-1, -1], [1, -1], [1, 1], [-1, 1]]) : prop(id, !low).build(T);
-            const mesh = kit.props.meshes[id] = add(pool(geo, id === 'leaves' ? mats.leaf : id === 'mark' ? mats.ground : id === 'pool' ? mats.pool : mats.solid, id, PROPS[id][2], { cast: id === 'trunk' || id === 'lamp' || id === 'car' && !low || id === 'leaves' && !low, receive: id === 'mark', order: id === 'pool' ? 3 : id === 'mark' ? 0 : -3 }));
+            const mesh = kit.props.meshes[id] = add(pool(geo, id === 'leaves' ? mats.leaf : id === 'mark' ? mats.ground : id === 'pool' ? mats.pool : mats.solid, id, PROPS[id][2], { cast: id === 'trunk' || id === 'lamp' || (id === 'car' || id === 'signal') && !low || id === 'leaves' && !low, receive: id === 'mark', order: id === 'pool' ? 3 : id === 'mark' ? 0 : -3 }));
             if (id === 'leaves') mesh.customDepthMaterial = mats.leafDepth;
             yield;
         }
@@ -485,7 +499,7 @@ export function installCbd({ THREE: T, CANNON: C, scene, physicsWorld, heightAt,
             if (!stats.ready) { if (!compiling && !force) show(); else if (force || programsReady()) reveal(force); }
             else stream(ex, ey, ez, force);
             if (force) stream(ex, ey, ez, true);
-            if (stats.ready) { const P = kit.props; if (force || !((ex - P.x) ** 2 + (ez - P.z) ** 2 < RADII.STEP ** 2)) fillProps(ex, ez); }
+            if (stats.ready) { const P = kit.props; if (force || !((ex - P.x) ** 2 + (ez - P.z) ** 2 < RADII.STEP ** 2)) fillProps(ex, ez); else lights(false); }
         }
         colliders(x, z, u, v, force);
         if (kit) {
@@ -530,7 +544,10 @@ export function installCbd({ THREE: T, CANNON: C, scene, physicsWorld, heightAt,
         if (left < 1.4) p.y += (1.4 - left) * 0.5;
         return true;
     }
+    let graph = null;
     return {
+        // Traffic lights and the lane graph for a later traffic task: signals.js.
+        signals: city.signals, signalState: (id, seconds = clock.now()) => signalState(city.signals, id, seconds), signalClock: clock, get laneGraph() { return graph || (graph = laneGraph(city)); },
         update, dispose, stats, plan: city, base, CBD, CITY, map: mapLayer(city), clampCamera, blocks, RADII,
         // Resolves when the far level can be built (../index.js then primes the spawn point).
         load: () => state === 'idle' ? begin() : Promise.resolve(),

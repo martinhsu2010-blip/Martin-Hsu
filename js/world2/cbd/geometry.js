@@ -503,7 +503,7 @@ export function extra(g, e, base, far = false) {
 }
 
 // ---- street furniture archetypes, origin at pavement level, +z towards the carriageway.
-export const PROPS = ['trunk', 'lamp', 'bench', 'bin', 'bollard', 'rail', 'car', 'van'];
+export const PROPS = ['trunk', 'lamp', 'bench', 'bin', 'bollard', 'rail', 'car', 'van', 'signal'];
 export function prop(id, fine = true) {
     const g = new Geo(), iron = plain(0x2f3a3a), wood = mat(LAYER.LOUVRE, 0xa8743f, 5), bark = mat(LAYER.STUCCO, 0x6d5a45, 8);
     if (id === 'trunk') {
@@ -520,6 +520,18 @@ export function prop(id, fine = true) {
         for (const x of [-0.75, 0.75]) { g.box(x, 0.23, 0, 0.03, 0.23, 0.24, iron); g.box(x, 0.68, -0.3, 0.03, 0.27, 0.025, iron); }
     } else if (id === 'bin') {
         g.cylinder(0, 0.08, 0, 0.27, 0.3, 0.8, 10, mat(LAYER.LOUVRE, 0x2f5a4c, 5)); g.cylinder(0, 0.88, 0, 0.32, 0.32, 0.08, 10, iron); g.cylinder(0, 0.96, 0, 0.24, 0.1, 0.14, 10, iron);
+    } else if (id === 'signal') {   // Mast on the kerb, arm over the carriageway (-x), lenses towards the drivers (+z).
+        const dark = plain(0x15191a), n = fine ? 8 : 5;
+        g.cylinder(0, 0, 0, 0.2, 0.16, 0.5, n, iron); g.cylinder(0, 0.5, 0, 0.11, 0.08, 5.6, n, iron, true);
+        g.box(-3.2, 5.9, 0, 3.2, 0.055, 0.055, iron, 0, 'frbltu');
+        // Lens of channel c (0-2 red, yellow, green; 3-4 stop and walk) facing +z, -x or +x.
+        const HUE = [0xff2a18, 0xffb01c, 0x2cf07c, 0xff3a22, 0xf2fff4], uv = c => Array(4).fill([c + 0.5, 0.5]), lens = (at, c, r) => { const m = { l: LAYER.STUCCO, k: 5, t: 0, p: 0, c: lin(HUE[c]) }, P = Array.from({ length: 8 }, (_, k) => at(r * Math.sin((k + 0.5) * Math.PI / 4), r * Math.cos((k + 0.5) * Math.PI / 4))); if (fine) for (const [a, b, d, e] of [[7, 0, 1, 2], [2, 3, 6, 7], [3, 4, 5, 6]]) g.quad(P[e], P[d], P[b], P[a], m, uv(c)); else g.quad(P[7], P[5], P[3], P[1], m, uv(c)); };
+        for (const [x, y] of [[-6.2, 5.55], [-0.02, 3.9]]) { const z = x ? 0.2 : 0; g.box(x, y, z + 0.02, 0.2, 0.56, 0.13, dark, 0, 'frbltu'); g.box(x, y, z - 0.05, 0.34, 0.7, 0.015, dark, 0, 'fbrltu'); for (let k = 0; k < 3; k++) { lens((u, v) => [x + u, y + 0.36 - k * 0.36 + v, z + 0.156], k, 0.13); if (fine) g.box(x, y + 0.36 - k * 0.36 + 0.15, z + 0.23, 0.15, 0.012, 0.09, dark, 0, 'frltu'); } }
+        g.box(0, 3.9, 0.1, 0.05, 0.05, 0.12, iron, 0, 'rltu');
+        // Pedestrian lamps for the two crossings that end here.
+        g.box(-0.2, 2.5, 0, 0.12, 0.3, 0.17, dark, 0, 'frbltu'); g.box(0, 2.45, 0.2, 0.17, 0.3, 0.12, dark, 0, 'frbltu');
+        for (const c of [3, 4]) { lens((u, v) => [-0.326, 2.63 - (c - 3) * 0.27 + v, u], c, 0.1); lens((u, v) => [u, 2.58 - (c - 3) * 0.27 + v, 0.326], c, 0.1); }
+        g.box(0.12, 1.1, 0, 0.03, 0.09, 0.06, plain(0xe0b02c), 0, 'frblt');
     } else if (id === 'car' || id === 'van') vehicle(g, id === 'van', fine);
     else if (id === 'rail') {   // 4 m of quay railing
         for (const y of [0.35, 0.68]) g.box(0, y, 0, 2, 0.02, 0.02, iron, 0, 'fbt');

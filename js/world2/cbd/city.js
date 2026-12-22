@@ -11,6 +11,7 @@ import { CBD, LAYER, PLAZA, planBlock, building, finish, entranceOf, atDoor, rec
 import { park } from './parks.js';
 import { SPECIAL, gardens, specialBlock, lowCourts, farms } from './outskirts.js';
 import { solids } from './solids.js';
+import { planSignals } from './signals.js';
 
 export const CITY = { x0: -840, z0: -880, pitch: 120, n: 10, core: [-180, -220], seed: 20261222,
     load: 900, unload: 1100,                                  // m from the edge of the grid to the player
@@ -345,10 +346,12 @@ export function* citySteps(heightAt = null) {
     const floorAt = (x, z) => { const f = pavedAt(x, z); if (f === null) return null; for (let k = 0; k < bridges.length; k++) { const b = bridges[k], v = (z - b[1]) / b[3]; if (Math.abs(x - b[0]) < b[2] && Math.abs(v) < 1) return f + b[4] * (1 - v * v); } return f + lift(x, z); };
 
     // ---- planting and furniture, packed per cell (index N * N = outside the grid).
-    const { props, lines } = furniture({ cells, demo, floorAt, pavedAt, ground, lift, V, H, nodeX, nodeZ, roads, streets });
+    const slanted = (i, j) => { const c = i >= 0 && j >= 0 && i < N && j < N && cells[j * N + i]; return !!c && (c.diagonal || c.type === 'O'); };
+    const { signals, crossings } = planSignals({ V, H, nodeX, nodeZ, n: N, x0: X0, z0: Z0, pitch: P, slanted, pavedAt });
+    const { props, lines } = furniture({ signals, cells, demo, floorAt, pavedAt, ground, lift, V, H, nodeX, nodeZ, roads, streets });
     yield;
     const buildings = cells.flatMap(c => c.buildings);
-    return { cells, at, buildings, streets, asphalt, lanes, roads, diagonal, floorAt, pavedAt, lift, ground, base, props, lines, plots: plots(ground), demo, V, H, nodeX, nodeZ, spawn: demo.spawn, facing: demo.facing };
+    return { cells, at, buildings, streets, asphalt, lanes, roads, diagonal, floorAt, pavedAt, lift, ground, base, props, lines, signals, crossings, plots: plots(ground), demo, V, H, nodeX, nodeZ, spawn: demo.spawn, facing: demo.facing };
 }
 
 // Corners cut twice, then points about 6 m apart.
@@ -466,10 +469,10 @@ function wild(x, z, m) {
 }
 
 // ---- furniture
-export const KINDS = ['tree', 'lamp', 'bench', 'bin', 'bollard', 'rail', 'car', 'van'];
+export const KINDS = ['tree', 'lamp', 'bench', 'bin', 'bollard', 'rail', 'car', 'van', 'signal'];
 const WHITE = 0xe6e6e0, YELLOW = 0xe0a92c, IRON = 0x4b4b4d, SOIL = 0x54402e, BAND = 0x8e8478;
 export const cellIndex = (x, z) => { const i = Math.floor((x - CITY.x0) / CITY.pitch), j = Math.floor((z - CITY.z0) / CITY.pitch); return i < 0 || j < 0 || i >= CITY.n || j >= CITY.n ? CITY.n * CITY.n : j * CITY.n + i; };
-function furniture({ cells, demo, floorAt, pavedAt, ground, lift, V, H, nodeX, nodeZ, roads }) {
+function furniture({ signals, cells, demo, floorAt, pavedAt, ground, lift, V, H, nodeX, nodeZ, roads }) {
     const { x0: X0, z0: Z0, pitch: P, n: N } = CITY, E = Math.PI / 2, S = Math.PI, B = N * N + 1;
     const lists = Object.fromEntries([...KINDS, 'mark', 'pool'].map(k => [k, Array.from({ length: B }, () => [])]));
     const cellOf = cellIndex;
@@ -480,8 +483,11 @@ function furniture({ cells, demo, floorAt, pavedAt, ground, lift, V, H, nodeX, n
     const mark = (x, z, hx, hz, colour = WHITE, ry = 0, y = CBD.road + 0.014, layer = LAYER.STUCCO) => { if (Math.max(hx, hz) > 4 && layer === LAYER.STUCCO) { const c = Math.cos(ry), s = Math.sin(ry); lines.push([[[-hx, hz], [hx, hz], [hx, -hz], [-hx, -hz]].map(([p, q]) => [x + p * c + q * s, z - p * s + q * c]), colour]); } else if (hx > 0.02 && hz > 0.02) lists.mark[cellOf(x, z)].push(x, y + lift(x, z), z, ry, hx, hz, colour, layer); };
     const line = (x0, x1, z0, z1, c) => { if (x1 > x0 && z1 > z0) mark((x0 + x1) / 2, (z0 + z1) / 2, (x1 - x0) / 2, (z1 - z0) / 2, c); };
 
+    // Masts of the lights: size = 4 * junction + group (0 NS, 1 EW, 2 D).
+    const masts = new Map();
+    signals.forEach((g, k) => { for (const p of g.poles) { put('signal', p.x, p.z, p.ry, 0, 4 * k + ['NS', 'EW', 'D'].indexOf(p.group)); const id = cellOf(p.x, p.z); if (!masts.has(id)) masts.set(id, []); masts.get(id).push([p.x, p.z]); } });
     for (const c of cells) {
-        const t = c.type, rnd = random(CITY.seed + 40503 + c.id * 104729), taken = [], block = [...c.entrances];
+        const t = c.type, rnd = random(CITY.seed + 40503 + c.id * 104729), taken = [...masts.get(c.id) || []], block = [...c.entrances];
         const inBuilding = (x, z, m) => c.buildings.some(b => b.tiers.some(q => q.y0 === 0 && within(q.runs, x, z, -m)));
         const place = (kind, x, z, ry, margin = 2.4, gap = 0.75) => {
             if (c.park && c.extras.some(e => e.kind === 'gate' && Math.hypot(e.x - x, e.z - z) < 3.4)) return false;
@@ -531,28 +537,27 @@ function furniture({ cells, demo, floorAt, pavedAt, ground, lift, V, H, nodeX, n
     }
     for (let q = 0; q < B; q++) { const a = lists.lamp[q]; for (let k = 0; k < a.length; k += 5) lists.pool[q].push(a[k] + Math.sin(a[k + 3]) * 1.7, a[k + 1] + 0.03, a[k + 2] + Math.cos(a[k + 3]) * 1.7, 0, 7, 7, 0x6b4524, 0); }
 
-    // ---- road markings
+    // ---- road markings. wide: how much further out the stop line of an arm is than usual.
+    const arms = new Map(signals.flatMap(g => g.approaches.map(q => [g.node + q.arm, q.stop]))), wide = (i, j, arm) => Math.max(0, (arms.get([i, j] + arm) || 0) - (arm === 'N' || arm === 'S' ? 11.6 : 14.4));
     for (let i = 0; i <= N; i++) for (let j = 0; j < N; j++) { const h = V[i][j], x = X0 + i * P, a = Z0 + j * P + nodeZ(i, j), b = Z0 + (j + 1) * P - nodeZ(i, j + 1);
         if (h === 10) {
-            const z0 = a + 6, z1 = b - 6, gaps = i === 6 || i === 7 ? (j === 7 ? [[z0, 9], [31, z1]] : [[z0, z1]]) : [[z0, z1]];
+            const z0 = a + 6 + wide(i, j, 'S'), z1 = b - 6 - wide(i, j + 1, 'N'), gaps = i === 6 || i === 7 ? (j === 7 ? [[z0, 9], [31, z1]] : [[z0, z1]]) : [[z0, z1]];
             for (const [p, q] of gaps) for (const s of [-1, 1]) { line(x + s * 0.155 - 0.065, x + s * 0.155 + 0.065, p, q, YELLOW); line(x + s * 7.3 - 0.06, x + s * 7.3 + 0.06, p, q); for (let z = p; z + 2.6 <= q; z += 6) line(x + s * 3.6 - 0.07, x + s * 3.6 + 0.07, z, z + 2.6); }
-        } else if (h === 5) for (let z = a + 3; z + 2.6 <= b; z += 9) line(x - 0.06, x + 0.06, z, z + 2.6);
+        } else if (h === 5) for (let z = a + 7; z + 2.6 <= b - 4; z += 9) line(x - 0.06, x + 0.06, z, z + 2.6);
     }
     for (let j = 0; j <= N; j++) for (let i = 0; i < N; i++) { const h = H[j][i], z = Z0 + j * P, a = X0 + i * P + nodeX(i, j), b = X0 + (i + 1) * P - nodeX(i + 1, j);
-        if (h === 7) for (const s of [-1, 1]) { line(a + 7, b - 7, z + s * 0.155 - 0.065, z + s * 0.155 + 0.065, YELLOW); line(a + 7, b - 7, z + s * 4.6 - 0.06, z + s * 4.6 + 0.06); }
-        else if (h === 5) for (let x = a + 3; x + 2.6 <= b; x += 9) line(x, x + 2.6, z - 0.06, z + 0.06);
+        if (h === 7) for (const s of [-1, 1]) { const p = a + 6 + wide(i, j, 'E'), q = b - 6 - wide(i + 1, j, 'W'); line(p, q, z + s * 0.155 - 0.065, z + s * 0.155 + 0.065, YELLOW); line(p, q, z + s * 4.6 - 0.06, z + s * 4.6 + 0.06); }
+        else if (h === 5) for (let x = a + 7; x + 2.6 <= b - 4; x += 9) line(x, x + 2.6, z - 0.06, z + 0.06);
     }
-    // Zebra crossings and stop lines on the arms of each junction of avenues.
-    for (let i = 0; i <= N; i++) for (let j = 0; j <= N; j++) { const hx = nodeX(i, j), hz = nodeZ(i, j), x = X0 + i * P, z = Z0 + j * P; if (hx !== 10 || hz !== 7) continue;
-        for (const s of [-1, 1]) {
-            if (V[i][s < 0 ? j - 1 : j] === 10) { const cz = z + s * 9.2; for (let k = -9; k <= 9; k += 1.2) line(x + k - 0.3, x + k + 0.3, cz - 1.5, cz + 1.5); line(s > 0 ? x + 0.4 : x - 9.6, s > 0 ? x + 9.6 : x - 0.4, cz + s * 2.4 - 0.2, cz + s * 2.4 + 0.2); }
-            if (H[j][s < 0 ? i - 1 : i] === 7) { const cx = x + s * 12; for (let k = -6; k <= 6; k += 1.2) line(cx - 1.5, cx + 1.5, z + k - 0.3, z + k + 0.3); line(cx + s * 2.4 - 0.2, cx + s * 2.4 + 0.2, s > 0 ? z - 6.6 : z + 0.4, s > 0 ? z - 0.4 : z + 6.6); }
-        }
+    // Zebra crossings and stop lines on every arm of a junction with lights (signals.js).
+    for (const g of signals) for (const q of g.approaches) {
+        const [dx, dz] = [-q.heading[0], -q.heading[1]], ry = Math.atan2(dx, dz), at = (d, o) => [g.x + dx * d + dz * o, g.z + dz * d - dx * o], n = Math.floor((q.half - 0.7) / 1.2);
+        if (q.crossing) for (let k = -n; k <= n; k++) mark(...at(q.stop - 2.4, k * 1.2), 0.3, 1.5, WHITE, ry);
+        mark(...at(q.stop, q.half / 2), q.half / 2 - 0.4, 0.2, WHITE, ry);
     }
     // The diagonal: two yellow lines, lane dashes, a stop line before each junction.
     for (const c of cells) if (c.diagonal || c.type === 'O') { const a = Math.PI * 0.75, u = [Math.SQRT1_2, -Math.SQRT1_2], at = (s, o) => [c.cx + u[0] * s + u[1] * -o, c.cz + u[1] * s + u[0] * o], O = c.type === 'O';
-        for (const [p, q] of O ? [[-64, -44], [44, 64]] : [[-64, 64]]) for (const s of [-1, 1]) { mark(...at((p + q) / 2, s * 0.155), 0.065, (q - p) / 2, YELLOW, a); for (let k = p; k + 2.6 <= q; k += 6) mark(...at(k + 1.3, s * 3.8), 0.07, 1.3, WHITE, a); }
-        for (const s of [-1, 1]) mark(...at(s * 57, s * 5), 4.6, 0.2, WHITE, a); }
+        for (const [p, q] of O ? [[-52, -44], [44, 52]] : [[-52, 52]]) for (const s of [-1, 1]) { mark(...at((p + q) / 2, s * 0.155), 0.065, (q - p) / 2, YELLOW, a); for (let k = p; k + 2.6 <= q; k += 6) mark(...at(k + 1.3, s * 3.8), 0.07, 1.3, WHITE, a); } }
 
     // ---- riverside promenade: trees and lamps in two rows, benches, a railing on the quay wall.
     const Q = CITY.quay;
@@ -592,7 +597,7 @@ export function colliders(city) {
         const e = b.entrance, steps = b.type === 'house' ? [1, 0.45] : b.civic ? [9, 1.6] : [b.wide || e.wide ? 3 : 1.3, 0.45];
         if (b.type !== 'house') g.items.push(e.x + e.n[0] * steps[1], b.lift + 0.3, e.z + e.n[1] * steps[1], steps[0], 0.3, steps[1], e.ry);
     }
-    const size = { lamp: [0.13, 3.4], tree: [0.2, 1.8], bollard: [0.12, 0.5], bin: [0.3, 0.55] };
+    const size = { signal: [0.14, 3], lamp: [0.13, 3.4], tree: [0.2, 1.8], bollard: [0.12, 0.5], bin: [0.3, 0.55] };
     for (const k in size) { const { data } = city.props[k], [r, h] = size[k]; for (let i = 0; i < data.length; i += 5) { if (k === 'tree' && data[i + 1] > 0.6 + city.lift(data[i], data[i + 2]) && city.pavedAt(data[i], data[i + 2]) !== null) continue; group(data[i], data[i + 2]).items.push(data[i], data[i + 1] - CBD.walk + h, data[i + 2], r, h, r, 0); } }
     for (const [k, hx, h, hz] of [['bench', 0.95, 0.45, 0.3], ['rail', 2, 0.55, 0.08], ['car', 0.92, 0.68, 2.2], ['van', 1, 1.02, 2.5]]) { const { data } = city.props[k]; for (let i = 0; i < data.length; i += 5) group(data[i], data[i + 2]).items.push(data[i], data[i + 1] - CBD.walk + h + (k === 'rail' ? 0.12 : 0), data[i + 2], hx, h, hz, data[i + 3]); }
     for (const c of city.cells) for (const e of c.extras) {

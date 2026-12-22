@@ -9,6 +9,9 @@
 // CB3 parks: enclosure, gates, centrepieces, walks free of solid parts.
 // CB3 near: the instance capacities of index.js hold for every camera position on a 15 m grid.
 // CB4 determinism: two plans and two builds are byte-identical.
+// CB11 traffic lights: every group of every junction runs red, green, yellow; never two groups at once, the
+//     crossings only while all cars have red; a stop line and a mast on every approach, crossings from pavement to
+//     pavement; the lane graph is continuous, on the road, on the right-hand side and strongly connected.
 // CB10 nothing floats: every separate piece of every building at every level (silhouette; walls; walls and
 //     details with and without the kit, PHONE_LOW; the instanced bays) touches its building or the ground.
 import { createHash } from 'node:crypto';
@@ -22,7 +25,7 @@ const only = (process.argv[2] || '').split(',').filter(Boolean), wanted = g => !
 const gate = (name, ok, detail) => { console.log(name, ok ? 'PASS' : 'FAIL', JSON.stringify(detail)); if (!ok) failed++; };
 let P, G, C, R, X, S;
 try { [P, G, C, R, X, S] = await Promise.all(['plan', 'geometry', 'city', 'far', 'index', 'pieces'].map(f => import(`../../js/world2/cbd/${f}.js`))); }
-catch (e) { for (const g of ['CB1', 'CB3', 'CB3 city', 'CB3 near', 'CB10', 'CB4']) gate(g, false, { error: String(e.message).slice(0, 120) }); process.exit(1); }
+catch (e) { for (const g of ['CB1', 'CB3', 'CB3 city', 'CB3 near', 'CB10', 'CB11', 'CB4']) gate(g, false, { error: String(e.message).slice(0, 120) }); process.exit(1); }
 
 const last = it => { let r; while (!(r = it.next()).done); return r.value; };
 export function audit(g) {
@@ -212,6 +215,55 @@ if (wanted('CB3')) {
     gate('CB3 outskirts', !bad.length && bare / points < 0.01 && worst[1] < 0.04 && row.villas >= 12 && row.designs >= 4 && row.townhouses >= 40 && row.flats >= 6 && row.flatStoreys[0] >= 3 && row.flatStoreys[1] <= 5 && row.shopParade >= 6 && row.school && row.church && row.sports, { lawnPoints: points, bare: +(bare / points).toFixed(4), worst, holes, fenceMetres: Math.round(fences), ...row, parked: city.props.car.count + city.props.van.count, bad: bad.slice(0, 10), badCount: bad.length });
 }
 
+// ---- CB11
+if (wanted('CB11')) {
+    let L = null; try { L = await import('../../js/world2/cbd/signals.js'); } catch { /* a build without lights */ }
+    if (!L || !city.signals?.length) gate('CB11', false, { signals: 0 });
+    else {
+        const bad = [], note = (...m) => { if (bad.length < 400) bad.push(m.join(' ')); }, walk = (x, z) => city.pavedAt(x, z) === P.CBD.walk, road = (x, z) => city.pavedAt(x, z) === P.CBD.road;
+        // The cycle, every 0.25 s for two cycles from a time that is not zero.
+        const cycles = new Set(); let overlaps = 0, walkConflicts = 0, longestRed = 0;
+        for (const s of city.signals) {
+            const seen = Object.fromEntries(s.groups.map(g => [g, ''])), red = Object.fromEntries(s.groups.map(g => [g, 0])); cycles.add(s.cycle);
+            for (let t = 1000; t < 1000 + 2 * s.cycle; t += 0.25) {
+                const now = L.signalState(city.signals, s.id, t), open = s.groups.filter(g => now[g] !== 'red');
+                if (open.length > 1) { overlaps++; if (open.includes('walk')) walkConflicts++; }
+                for (const g of s.groups) { if (!['red', 'yellow', 'green'].includes(now[g])) note(s.id, g, 'shows', now[g]); const c = now[g][0]; if (seen[g].at(-1) !== c) seen[g] += c; red[g] = c === 'r' ? red[g] + 0.25 : 0; longestRed = Math.max(longestRed, red[g]); }
+                if (JSON.stringify(now) !== JSON.stringify(L.signalState(city.signals, s.id, t + s.cycle))) note(s.id, 'does not repeat');
+            }
+            for (const g of s.groups) if (!/^r?(gyr)*(g|gy)?$/.test(seen[g].replace(/^y/, '')) || !seen[g].includes('gyr')) note(s.id, g, 'runs', seen[g]);
+            if (!s.groups.includes('walk') || s.phases.some(p => p.yellow < 3 || p.green < 7)) note(s.id, 'has too short a phase');
+            for (const a of s.approaches) {
+                const [x0, z0, x1, z1] = a.stopLine || [], n = [a.heading[1], -a.heading[0]], from = (x, z) => -((x - s.x) * a.heading[0] + (z - s.z) * a.heading[1]);
+                if (!a.stopLine || !road((x0 + x1) / 2, (z0 + z1) / 2) || !road(x0, z0) || !road(x1, z1)) { note(s.id, a.arm, 'has no stop line on the road'); continue; }
+                // To the right of the middle of the street as the driver sees it, outside the crossing.
+                if (![[x0, z0], [x1, z1]].every(([x, z]) => -((x - s.x) * n[0] + (z - s.z) * n[1]) > 0.3)) note(s.id, a.arm, 'has its stop line on the wrong side');
+                const c = city.crossings.find(q => q.id === a.crossing);
+                if (c && from(x0, z0) < from(...c.centre) + c.width / 2 + 0.3) note(s.id, a.arm, 'stops on the crossing');
+                if (!a.pole || road(...a.pole)) note(s.id, a.arm, 'has no mast off the road'); else if (!s.poles.some(p => p.group === a.group && p.x === a.pole[0])) note(s.id, a.arm, 'mast of another group');
+                if (!s.groups.includes(a.group)) note(s.id, a.arm, 'has no group');
+            }
+        }
+        for (const c of city.crossings) for (const e of [c.a, c.b]) { const l = Math.hypot(e[0] - c.centre[0], e[1] - c.centre[1]), x = e[0] + (e[0] - c.centre[0]) / l * 0.6, z = e[1] + (e[1] - c.centre[1]) / l * 0.6; if (!walk(x, z)) note(c.id, 'does not end on a pavement'); }
+        const marks = city.props.signal;
+        if (marks.count !== city.signals.reduce((n, s) => n + s.poles.length, 0)) note('masts drawn', marks.count);
+        // The graph.
+        const g = L.laneGraph(city), again = JSON.stringify(L.laneGraph(C.planCity(heightAt))) === JSON.stringify(g), out = g.nodes.map(() => []), into = g.nodes.map(() => []), country = new Set(city.roads.map(r => r.id));
+        for (const l of g.lanes) { out[l.from].push(l.to); into[l.to].push(l.from); }
+        const reach = a => { const q = [0], v = new Set(q); while (q.length) for (const m of a[q.pop()]) if (!v.has(m)) { v.add(m); q.push(m); } return v.size; };
+        const reached = [reach(out), reach(into)];
+        for (const l of g.lanes) {
+            const a = g.nodes[l.from], b = g.nodes[l.to], p = l.pts[0], q = l.pts.at(-1);
+            if (Math.hypot(a.x - p[0], a.z - p[1]) > 0.02 || Math.hypot(b.x - q[0], b.z - q[1]) > 0.02) note('lane', l.id, 'does not meet its nodes');
+            if (l.way !== 'back' && !country.has(l.street)) for (let i = 1; i < l.pts.length; i++) for (let k = 0, n = Math.ceil(Math.hypot(l.pts[i][0] - l.pts[i - 1][0], l.pts[i][1] - l.pts[i - 1][1]) / 2); k <= n; k++) { const x = l.pts[i - 1][0] + (l.pts[i][0] - l.pts[i - 1][0]) * k / n, z = l.pts[i - 1][1] + (l.pts[i][1] - l.pts[i - 1][1]) * k / n; if (!road(x, z) && !(city.pavedAt(x, z) === null && Math.hypot(x - q[0], z - q[1]) + Math.hypot(x - p[0], z - p[1]) < 24)) { note('lane', l.id, l.way || l.street, 'leaves the road at', x.toFixed(1), z.toFixed(1)); break; } }
+            if (l.signal && l.kind === 'street') { const s = city.signals.find(s => s.id === l.signal), a = s?.approaches.find(a => { const d = Math.hypot(q[0] - p[0], q[1] - p[1]); return a.heading[0] * (q[0] - p[0]) / d + a.heading[1] * (q[1] - p[1]) / d > 0.97; }); if (!a || a.group !== l.group) note('lane', l.id, 'has no approach'); else { const [x0, z0, x1, z1] = a.stopLine, d = (x, z) => x * a.heading[0] + z * a.heading[1], e = d(x0, z0) - d(...q), t = ((q[0] - x0) * (x1 - x0) + (q[1] - z0) * (z1 - z0)) / ((x1 - x0) ** 2 + (z1 - z0) ** 2); if (e < 0.2 || e > 2 || t < 0 || t > 1) note('lane', l.id, 'does not end at its stop line'); } }
+        }
+        const covered = city.signals.every(s => s.approaches.every(a => g.lanes.some(l => l.kind === 'street' && l.signal === s.id && l.group === a.group)));
+        if (g.crossings.some(c => !c.lanes.length)) note('a crossing meets no lane');
+        gate('CB11', !bad.length && !overlaps && city.signals.length >= 40 && covered && again && reached.every(n => n === g.nodes.length), { signals: city.signals.length, approaches: city.signals.reduce((n, s) => n + s.approaches.length, 0), stopLines: city.signals.reduce((n, s) => n + s.stopLines.length, 0), masts: marks.count, crossings: g.crossings.length, cycles: [...cycles], longestRed, overlaps, walkConflicts, nodes: g.nodes.length, lanes: g.lanes.length, turns: g.lanes.filter(l => l.kind === 'turn').length, reached, repeat: again, bad: bad.slice(0, 12), badCount: bad.length });
+    }
+}
+
 // ---- CB3 near
 if (wanted('CB3')) {
     const list = G.bands(city.buildings, BASE), most = {}, R = P.CBD.near + P.CBD.hysteresis;
@@ -247,6 +299,7 @@ if (wanted('CB10')) {
     // Instanced bays: each part of an archetype hangs together with its back edge (z 0 = the wall line), and
     // every instance stands on the wall of a tier of its own building.
     const near = { archetypes: G.ARCH.length, looseParts: [], instances: 0, offWall: 0 };
+    for (const id of G.PROPS) for (const fine of [true, false]) { const g = G.prop(id, fine), f = floating(g.pos, g.i, 0, g.n, () => 0.02); if (f.loose.length) near.looseParts.push([id, fine, f.loose.length, f.loose[0].lo, f.loose[0].hi]); }
     for (const id of G.ARCH) { const g = G.archetype(parts, id), at = g.pos.slice(); for (let i = 0; i < g.count; i++) { at[i * 3 + 1] = g.pos[i * 3 + 2]; at[i * 3 + 2] = -g.pos[i * 3 + 1]; } const f = floating(at, g.i, 0, g.n, () => 0.02); if (f.loose.length) near.looseParts.push([id, f.loose.length]); }
     for (const b of city.buildings) for (const l of G.bands([b], BASE)) for (const it of l.items) {
         near.instances++;
