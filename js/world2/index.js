@@ -427,7 +427,19 @@ export function installWorld2({ THREE, CANNON, scene, physicsWorld, material, pr
     const sleeping = new Set();
     const radius2 = chunks.load ** 2;
     let updateMs = 0;
+    // T-032 TB3: a rotation or window change during the long World 2 load fired 'resize' before the game
+    // attached its listener, leaving the canvas at the old size (phone: the 3D view filled the left half).
+    // Once a second, if the canvas CSS size differs from the window, fire the game's own resize handler.
+    let fitClock = 0;
+    function fitCanvas(dt) {
+        if ((fitClock += dt) < 1) return;
+        fitClock = 0;
+        const c = renderer_canvas || (renderer_canvas = document.getElementById('game-canvas'));
+        if (c && (c.clientWidth !== innerWidth || c.clientHeight !== innerHeight)) window.dispatchEvent(new Event('resize'));
+    }
+    let renderer_canvas = null;
     function update(x, z, dt) {
+        fitCanvas(dt);
         const t = performance.now();
         const driving = state.mode === 'CAR';
         const focus = driving ? state.currentVehicle.chassisBody : player;
