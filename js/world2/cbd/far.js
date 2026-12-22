@@ -2,7 +2,7 @@
 // ground (streets, pavements, lawns, long road lines, quay, country roads, fields) and the skyline
 // (one silhouette per building with the window cells of its full version, so the same windows are lit).
 // Generators over the plan of city.js; index.js hides a block's silhouette when its full mesh is in.
-import { CBD, LAYER, isCurtain } from './plan.js';
+import { CBD, LAYER, isCurtain, roofBox } from './plan.js';
 import { CITY, clip, rounded, area } from './city.js';
 import { Geo, TILE, lin, mat, plain, houseShell, hipRoof, landmarkCrown, extra, STEEL, GRAVEL, LOUVRE } from './geometry.js';
 
@@ -105,11 +105,10 @@ export function silhouette(g, b, ground) {
         else g.deck(t.poly, base + t.y1 + (high ? high - 0.3 : 0.05), GRAVEL);
     });
     if (b.crown) { if (b.crown !== 'hip') landmarkCrown(g, b, base, false); return; }
-    const t = b.tiers.at(-1), [x0, x1, z0, z1] = t.rect, w = x1 - x0, d = z1 - z0, cx = (x0 + x1) / 2, cz = (z0 + z1) / 2, y = base + t.y1;
-    if (glassy) g.box(cx, y + 1.75, cz, w * 0.25, 1.75, d * 0.21, { ...LOUVRE, c: lin(b.trim, 0.9) });
-    else g.box(cx + (b.index % 2 ? 1 : -1) * w * 0.22, y + 1.57, cz + d * 0.12, 1.9, 1.57, 2.3, mat(b.wall[0], b.wall[1], 24));
-    if (b.tank) { const tz = z1 - Math.min(4, d * 0.25); g.cylinder(cx - w * 0.16, y + 1.8, tz, 1.55, 1.5, 4.1, 6, mat(LAYER.LOUVRE, 0x8a5f3e, 10), false); g.cylinder(cx - w * 0.16, y + 5.9, tz, 1.7, 0, 1, 6, plain(0x2b2f33)); }
-    if (b.helipad) { const r = Math.min(w, d) * 0.62; g.cylinder(cx, y + 5.5, cz, r * 0.8, r, 0.9, 12, plain(0x4b5358)); }
+    const t = b.tiers.at(-1), [x0, x1, z0, z1] = roofBox(t), w = x1 - x0, d = z1 - z0, cx = (x0 + x1) / 2, cz = (z0 + z1) / 2, y = base + t.y1;
+    if (!glassy) g.box(cx + (b.index % 2 ? 1 : -1) * w * 0.22, y + 1.57, cz + d * 0.12, 1.9, 1.57, 2.3, mat(b.wall[0], b.wall[1], 24));
+    if (b.tank) { const tz = z1 - Math.min(4, d * 0.25); g.cylinder(cx - w * 0.16, y + 0.6, tz, 1.5, 1.55, 5.3, 6, mat(LAYER.LOUVRE, 0x8a5f3e, 10), false); g.cylinder(cx - w * 0.16, y + 5.78, tz, 1.7, 0, 1, 6, plain(0x2b2f33)); }
+    if (b.helipad) { const r = Math.min(w, d) * 0.62; g.box(cx, y + 5, cz, 4, 1.4, 4, STEEL, 0, 'frbl'); g.cylinder(cx, y + 5.5, cz, r * 0.8, r, 0.9, 12, plain(0x4b5358)); }
     if (b.corner) { const x = x0 + b.corner * 0.86, z = z0 + b.corner * 0.86, copper = plain(0x5fa08c); g.cylinder(x, y, z, 4.1, 4.3, 5.7, 8, mat(b.wall[0], b.wall[1], 36), false, Math.PI / 8); g.cylinder(x, y + 5.7, z, 4.3, 3.3, 2.9, 8, copper, false); g.cylinder(x, y + 8.6, z, 3.3, 0.9, 1.5, 8, copper); g.cylinder(x, y + 10.1, z, 0.8, 0, 3, 6, copper); }
 }
 // Vertices of cell c carry c.id in the tint slot of aMat (material.js hides them by it).

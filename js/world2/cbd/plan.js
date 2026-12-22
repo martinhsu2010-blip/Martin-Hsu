@@ -77,6 +77,18 @@ export function building(d, index) {
     b.h = b.tiers.at(-1).y1;
     return b;
 }
+// The rectangle [x0, x1, z0, z1] on top of a tier that carries the roof plant: the bounding box, or for the
+// wedges of the diagonal avenue the largest box inside the polygon (their bounding box is half air).
+export function roofBox(t) {
+    let twice = 0; t.poly.forEach(([x, z], i) => { const q = t.poly[(i + 1) % t.poly.length]; twice += z * q[0] - x * q[1]; });
+    const [x0, x1] = t.rect, w = x1 - x0;
+    if (twice / 2 > 0.8 * w * (t.rect[3] - t.rect[2])) return t.rect;
+    const span = x => { let lo = -Infinity, hi = Infinity; for (const { a, n } of runs(t.poly)) { const d = n[0] * (a[0] - x) + n[1] * a[1]; if (n[1] > 1e-9) hi = Math.min(hi, d / n[1]); else if (n[1] < -1e-9) lo = Math.max(lo, d / n[1]); else if (d < -1e-6) return [0, 0]; } return [lo, hi]; };
+    const S = Array.from({ length: 17 }, (_, k) => [x0 + w * k / 16, ...span(x0 + w * k / 16)]);
+    let best = null, most = 0;
+    for (let i = 0; i < 17; i++) for (let j = i + 1; j < 17; j++) { const z0 = Math.max(S[i][1], S[j][1]), z1 = Math.min(S[i][2], S[j][2]), a = (z1 - z0) * (S[j][0] - S[i][0]); if (z1 > z0 && a > most) { most = a; best = [S[i][0], S[j][0], z0, z1]; } }
+    return best;
+}
 // Is (x, z) inside a wall polygon, more than `m` behind every wall?
 export const within = (runs, x, z, m = 0) => { for (const r of runs) if ((x - r.a[0]) * r.n[0] + (z - r.a[1]) * r.n[1] > -m) return false; return true; };
 // Height up to which a wall run is hidden by neighbours less than 5 m away over most of its length.

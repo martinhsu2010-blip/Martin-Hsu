@@ -1,4 +1,4 @@
-// T-032 L3a gates that need no browser. Usage: node tools/world2/cbd_check.mjs   (repository root)
+// T-032 L3a gates that need no browser. Usage: node tools/world2/cbd_check.mjs [CB10,CB4]   (repository root; all gates, or the named ones)
 // CB1 (part) finite attributes and unit normals of every mesh of the city: ground, skyline, the walls
 //     and details of every block (both profiles), the furniture; the kit archetypes need Draco and are
 //     checked in cbd_check.py.
@@ -8,14 +8,19 @@
 //     street, doors clear, the surface under every point is the one floorAt() reports, country roads.
 // CB3 near: the instance capacities of index.js hold for every camera position on a 15 m grid.
 // CB4 determinism: two plans and two builds are byte-identical.
+// CB10 nothing floats: every separate piece of every building at every level (silhouette; walls; walls and
+//     details with and without the kit, PHONE_LOW; the instanced bays) touches its building or the ground.
 import { createHash } from 'node:crypto';
 import * as T from '../../libs/three/build/three.module.js';
+import { kitParts } from './cbd_kit.mjs';
+import { floating } from './cbd_float.mjs';
 
 let failed = 0;
+const only = (process.argv[2] || '').split(',').filter(Boolean), wanted = g => !only.length || only.includes(g);
 const gate = (name, ok, detail) => { console.log(name, ok ? 'PASS' : 'FAIL', JSON.stringify(detail)); if (!ok) failed++; };
 let P, G, C, R, X;
 try { [P, G, C, R, X] = await Promise.all(['plan', 'geometry', 'city', 'far', 'index'].map(f => import(`../../js/world2/cbd/${f}.js`))); }
-catch (e) { for (const g of ['CB1', 'CB3', 'CB3 city', 'CB3 near', 'CB4']) gate(g, false, { error: String(e.message).slice(0, 120) }); process.exit(1); }
+catch (e) { for (const g of ['CB1', 'CB3', 'CB3 city', 'CB3 near', 'CB10', 'CB4']) gate(g, false, { error: String(e.message).slice(0, 120) }); process.exit(1); }
 
 const last = it => { let r; while (!(r = it.next()).done); return r.value; };
 export function audit(g) {
@@ -41,7 +46,7 @@ const plan = { ...P.planBlock(), floorAt: (x, z) => city.pavedAt(x, z) };
 const blockMesh = (c, fine) => { const g = new G.Geo(20000); for (const _ of G.shell(g, c.buildings, BASE, fine)); for (const _ of G.detail(g, c.buildings, BASE, null)); for (const e of c.extras) G.extra(g, e, BASE); return g; };
 
 // ---- CB1
-{
+if (wanted('CB1')) {
     const rows = {};
     const add = (key, geo) => { const a = audit(geo.build(T)), r = rows[key]; if (!r) { rows[key] = { meshes: 1, ...a }; return; } r.meshes++; for (const k in a) r[k] = k === 'maxNormalError' ? Math.max(r[k], a[k]) : r[k] + a[k]; };
     for (const fine of [true, false]) {
@@ -56,7 +61,7 @@ const blockMesh = (c, fine) => { const g = new G.Geo(20000); for (const _ of G.s
 }
 
 // ---- CB3
-{
+if (wanted('CB3')) {
     const B = plan.buildings, gap = (a, b) => Math.hypot(Math.max(0, a[0] - b[1], b[0] - a[1]), Math.max(0, a[2] - b[3], b[2] - a[3]));
     const onRoad = (x, z, m) => plan.streets.some(s => { const along = s.a[1] === s.b[1], [t, d, t0, t1] = along ? [x, z - s.a[1], s.a[0], s.b[0]] : [z, x - s.a[0], s.a[1], s.b[1]]; return t > t0 && t < t1 && Math.abs(d) < s.half + m; });
     let minGap = Infinity, same = [];
@@ -91,7 +96,7 @@ const blockMesh = (c, fine) => { const g = new G.Geo(20000); for (const _ of G.s
 }
 
 // ---- CB3 city
-{
+if (wanted('CB3')) {
     const B = city.buildings, bad = [], note = m => { bad.push(m); }, W = P.CBD.walk, tally = (l, f) => l.reduce((o, e) => (o[f(e)] = (o[f(e)] || 0) + 1, o), {});
     const ringOf = b => city.cells[b.cell].ring, ground = b => b.tiers.filter(t => t.y0 === 0);
     // Separating axes of two convex polygons: the widest gap (negative: they overlap).
@@ -154,11 +159,11 @@ const blockMesh = (c, fine) => { const g = new G.Geo(20000); for (const _ of G.s
     const ok = !bad.length && minGap >= 1 && !same.length && marks.length >= 6 && new Set(marks.map(b => b.landmark)).size === marks.length && Math.max(...marks.map(b => b.h)) >= 200 && !twice && !wrong && !open && demo
         && ringCount.core >= 14 && ringCount.mid >= 80 && ringCount.low >= 120 && ringCount.suburb >= 200 && ringCount.sparse >= 20 && blocks.park >= 5 && city.roads.length >= 3 && reach.every(r => r[1] > 18)
         && B.length === new Set(B.map(b => b.id)).size && city.floorAt(...city.spawn) === W && city.diagonal.half > 5;
-    gate('CB3 city', ok, { buildings: B.length, byRing: ringCount, blocks, heights: Object.fromEntries(Object.keys(heights).map(r => [r, range(r)])), landmarks: marks.map(b => [b.id, +b.h.toFixed(0), b.landmark]), minGap: +minGap.toFixed(2), sameNeighbours: same.slice(0, 5), props, surfaces: { points, twice, wrong, open, sample }, roadEnds: reach, demoUnchanged: demo, bad: bad.slice(0, +process.argv[2] || 12), badCount: bad.length });
+    gate('CB3 city', ok, { buildings: B.length, byRing: ringCount, blocks, heights: Object.fromEntries(Object.keys(heights).map(r => [r, range(r)])), landmarks: marks.map(b => [b.id, +b.h.toFixed(0), b.landmark]), minGap: +minGap.toFixed(2), sameNeighbours: same.slice(0, 5), props, surfaces: { points, twice, wrong, open, sample }, roadEnds: reach, demoUnchanged: demo, bad: bad.slice(0, 12), badCount: bad.length });
 }
 
 // ---- CB3 near
-{
+if (wanted('CB3')) {
     const list = G.bands(city.buildings, BASE), most = {}, R = P.CBD.near + P.CBD.hysteresis;
     const grid = new Map(); for (const b of list) { const k = Math.floor(b.x / 60) * 4096 + Math.floor(b.z / 60); if (!grid.has(k)) grid.set(k, []); b.sum = b.items.reduce((o, i) => (o[i[0]] = (o[i[0]] || 0) + 1, o), {}); grid.get(k).push(b); }
     let views = 0;
@@ -173,8 +178,39 @@ const blockMesh = (c, fine) => { const g = new G.Geo(20000); for (const _ of G.s
     gate('CB3 near', Object.entries(X.CAP).every(([k, c]) => (most[k] || 0) <= c), { views, most, capacity: X.CAP });
 }
 
+// ---- CB10
+if (wanted('CB10')) {
+    const parts = await kitParts(), levels = {
+        silhouette: (g, b) => R.silhouette(g, b, BASE), walls: (g, b) => { for (const _ of G.shell(g, [b], BASE, true)); }, 'walls low': (g, b) => { for (const _ of G.shell(g, [b], BASE, false)); },
+        full: (g, b) => { for (const _ of G.shell(g, [b], BASE, true)); for (const _ of G.detail(g, [b], BASE, parts)); }, 'full without kit': (g, b) => { for (const _ of G.shell(g, [b], BASE, true)); for (const _ of G.detail(g, [b], BASE, null)); },
+        'full low': (g, b) => { for (const _ of G.shell(g, [b], BASE, false)); for (const _ of G.detail(g, [b], BASE, null)); } };
+    const out = {}, sample = [];
+    for (const [level, make] of Object.entries(levels)) {
+        const r = out[level] = { buildings: 0, pieces: 0, loose: 0, inBuildings: 0, largest: 0 };
+        for (const b of city.buildings) {
+            const g = new G.Geo(6000), up = BASE + (b.lift || 0); make(g, b);
+            const f = floating(g.pos, g.i, 0, g.n, (x, z) => Math.max(up, BASE + Math.max(city.floorAt(x, z) ?? -99, city.ground(x, z))));
+            r.buildings++; r.pieces += f.pieces; r.loose += f.loose.length; if (f.loose.length) r.inBuildings++;
+            for (const l of f.loose) { const size = Math.max(...l.hi.map((v, k) => v - l.lo[k])); if (size > r.largest) { r.largest = +size.toFixed(1); sample.push([level, b.id, +size.toFixed(1), l.lo, l.hi]); } }
+        }
+    }
+    // Instanced bays: each part of an archetype hangs together with its back edge (z 0 = the wall line), and
+    // every instance stands on the wall of a tier of its own building.
+    const near = { archetypes: G.ARCH.length, looseParts: [], instances: 0, offWall: 0 };
+    for (const id of G.ARCH) { const g = G.archetype(parts, id), at = g.pos.slice(); for (let i = 0; i < g.count; i++) { at[i * 3 + 1] = g.pos[i * 3 + 2]; at[i * 3 + 2] = -g.pos[i * 3 + 1]; } const f = floating(at, g.i, 0, g.n, () => 0.02); if (f.loose.length) near.looseParts.push([id, f.loose.length]); }
+    for (const b of city.buildings) for (const l of G.bands([b], BASE)) for (const it of l.items) {
+        near.instances++;
+        const y = it[2] - BASE - (b.lift || 0);
+        if (!b.tiers.some(t => y > t.y0 - 0.2 && y < t.y1 + 0.2 && t.runs.some(r => { const dx = it[1] - r.a[0], dz = it[3] - r.a[1], s = dx * r.u[0] + dz * r.u[1]; return Math.abs(dx * r.n[0] + dz * r.n[1]) < 0.05 && s > -0.05 && s < r.len + 0.05; }))) near.offWall++;
+    }
+    // Structures of the blocks (fountains, fences, kiosks ...): the same rule, one by one.
+    const extras = { structures: 0, loose: 0, kinds: {} };
+    for (const c of city.cells) for (const e of c.extras) { const g = new G.Geo(500); G.extra(g, e, BASE); extras.structures++; const f = floating(g.pos, g.i, 0, g.n, (x, z) => BASE + (e.lift || 0) + P.CBD.walk); if (f.loose.length) { extras.loose += f.loose.length; extras.kinds[e.kind] = (extras.kinds[e.kind] || 0) + 1; } }
+    gate('CB10', Object.values(out).every(r => !r.loose && r.buildings === city.buildings.length) && !near.looseParts.length && !near.offWall && !extras.loose, { reach: 0.06, levels: out, near, extras, sample: sample.slice(-4) });
+}
+
 // ---- CB4
-{
+if (wanted('CB4')) {
     const digest = () => {
         const c = C.planCity(heightAt), h = createHash('sha256').update(JSON.stringify([P.planBlock(), c.cells, c.lines, c.asphalt, c.roads, c.plots, Object.values(c.props).map(p => Buffer.from(p.data.buffer).toString('base64')), C.colliders(c).map(s => [...s.items, s.prisms]), C.mapLayer(c), G.bands(c.buildings, BASE)]));
         for (const m of [last(R.groundSteps(c)), last(R.skylineSteps(c)), ...c.cells.filter(q => q.buildings.length).map(q => blockMesh(q, true))]) { const g = m.build(T); for (const a of [...Object.values(g.attributes), g.index]) h.update(new Uint8Array(a.array.buffer, a.array.byteOffset, a.array.byteLength)); }
