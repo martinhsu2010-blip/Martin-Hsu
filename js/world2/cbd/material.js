@@ -1,4 +1,4 @@
-// T-032 L3a-1: shaders of the CBD block. Vertex-lit like the town material (D-360): sun and sky per
+// T-032 L3a: shaders of downtown. Vertex-lit like the town material (D-360): sun and sky per
 // vertex, one array-texture fetch per fragment. Glass is computed, not reflected: a sky gradient
 // with the sun and a procedural street skyline along the mirrored view ray (it changes with the
 // view angle), over a box-shaped room behind each pane whose light switches on per window.
@@ -15,6 +15,8 @@ attribute vec4 aMat;
 attribute vec4 iCell;
 #endif
 uniform vec3 uSunDir, uSunCol, uSky, uGround;
+uniform uvec4 uHidden;
+uniform vec3 uTrees;
 varying vec2 vUvw;
 varying vec3 vWorld, vNorm, vTone, vAmb, vSun;
 varying vec4 vMat;
@@ -35,6 +37,17 @@ void main() {
 #endif
 #ifdef USE_INSTANCING_COLOR
     if ( aMat.z > 0.5 ) vTone *= instanceColor;
+#endif
+#ifdef USE_INSTANCING
+    // The far level (far.js): silhouettes whose block is in full detail (aMat.z = cell) and trees
+    // inside the circle of the near trees collapse to a point, in the frame of the swap.
+    if ( iCell.w > 1.5 ) {
+        vec2 away = vec2( instanceMatrix[ 3 ].x, instanceMatrix[ 3 ].z ) - uTrees.xy;
+        if ( dot( away, away ) < uTrees.z ) worldPosition = vec4( instanceMatrix[ 3 ].xyz, 1.0 );
+    } else if ( iCell.w > 0.5 ) {
+        uint cell = uint( aMat.z + 0.5 );
+        if ( ( ( uHidden[ cell >> 5u ] >> ( cell & 31u ) ) & 1u ) == 1u ) worldPosition = vec4( 0.0, -100.0, 0.0, 1.0 );
+    }
 #endif
     vec3 worldNormal = normalize( objectNormal );
     if ( aMat.y < 0.5 ) {
@@ -127,7 +140,7 @@ vec3 pane( bool shop, float coat, vec3 tint, vec3 N, vec3 V, float dist ) {
     vec3 r = reflect( - V, normalize( N + T * ( h - 0.5 ) * 0.022 + vec3( 0.0, ( h2 - 0.5 ) * 0.016, 0.0 ) ) );
     float out1 = max( dot( r, N ), 0.12 );
     float along = dot( vWorld, T ) + dot( r, T ) / out1 * 42.0, up = vWorld.y - uBase + r.y / out1 * 42.0;
-    float lot = floor( along / 19.0 ), roof = 12.0 + 46.0 * hash( vec2( lot, 3.0 + floor( vNorm.x * 3.0 ) ) );
+    float lot = floor( along / 19.0 ), roof = 12.0 + 46.0 * hash( vec2( lot, 3.0 + floor( vNorm.x * 3.0 + 0.5 ) ) );
     vec3 sky = skyAt( r );
     vec3 town = uHorizon * 0.30 + uSky * 0.10 + ( uNight > 0.0 ? WARM * uNight * 0.35 * step( 0.72, hash( floor( vec2( along * 0.45, up * 0.3 ) ) ) ) : vec3( 0.0 ) );
     sky = mix( sky, town * ( 0.7 + 0.3 * hash( vec2( lot, 9.0 ) ) ), smoothstep( -1.0, 1.0, roof - up ) );
@@ -168,13 +181,14 @@ void main() {
 }`;
 
 // Additive light pools under lamps and in front of shops: uv in [-1, 1].
-const POOL_VERT = `varying vec2 vUvw;
+const POOL_VERT = `#include <common>
+varying vec2 vUvw;
 varying vec3 vTone;
 #include <fog_pars_vertex>
 void main() {
     vUvw = uv;
-    vTone = color.rgb;
-    vec4 mvPosition = modelViewMatrix * vec4( position, 1.0 );
+    vTone = instanceColor;
+    vec4 mvPosition = modelViewMatrix * instanceMatrix * vec4( position, 1.0 );
     gl_Position = projectionMatrix * mvPosition;
 #include <fog_vertex>
 }`;
@@ -198,7 +212,8 @@ export function createMaterials(T, layers, base) {
     const shared = {
         uLayers: { value: layers }, uSunDir: { value: new T.Vector3(0, 1, 0) }, uSunCol: { value: new T.Color(0, 0, 0) },
         uSky: { value: new T.Color(0.3, 0.3, 0.3) }, uGround: { value: new T.Color(0.1, 0.1, 0.1) },
-        uHorizon: { value: new T.Color(0.6, 0.6, 0.6) }, uZenith: { value: new T.Color(0.2, 0.3, 0.6) }, uNight: { value: 0 }, uBase: { value: base }
+        uHorizon: { value: new T.Color(0.6, 0.6, 0.6) }, uZenith: { value: new T.Color(0.2, 0.3, 0.6) }, uNight: { value: 0 }, uBase: { value: base },
+        uHidden: { value: new Uint32Array(4) }, uTrees: { value: new T.Vector3(0, 0, 0) }
     };
     const make = (name, mode, options = {}) => {
         const m = new T.ShaderMaterial({ name, uniforms: { ...T.UniformsUtils.merge([T.UniformsLib.fog, options.lights ? T.UniformsLib.lights : {}]), ...shared },

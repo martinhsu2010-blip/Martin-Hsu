@@ -1,18 +1,23 @@
-// T-032 L3a-1 gates that need no browser. Usage: node tools/world2/cbd_check.mjs   (repository root)
-// CB1 (part) finite attributes and unit normals of the static meshes and the furniture, both profiles;
-//     the kit archetypes need Draco and are checked in cbd_check.py.
-// CB3 layout: counts by type, heights, gaps, nothing on a carriageway, doors clear, colours.
-// CB4 determinism: two plans and two builds are byte-identical, and match the recorded plan digest.
+// T-032 L3a gates that need no browser. Usage: node tools/world2/cbd_check.mjs   (repository root)
+// CB1 (part) finite attributes and unit normals of every mesh of the city: ground, skyline, the walls
+//     and details of every block (both profiles), the furniture; the kit archetypes need Draco and are
+//     checked in cbd_check.py.
+// CB3 layout of the L3a-1 demo block, unchanged: counts by type, heights, gaps, nothing on a
+//     carriageway, doors clear, colours.
+// CB3 city: rings, heights, landmarks, no two footprints or ground surfaces overlap, nothing on a
+//     street, doors clear, the surface under every point is the one floorAt() reports, country roads.
+// CB3 near: the instance capacities of index.js hold for every camera position on a 15 m grid.
+// CB4 determinism: two plans and two builds are byte-identical.
 import { createHash } from 'node:crypto';
 import * as T from '../../libs/three/build/three.module.js';
 
 let failed = 0;
 const gate = (name, ok, detail) => { console.log(name, ok ? 'PASS' : 'FAIL', JSON.stringify(detail)); if (!ok) failed++; };
-let P, G;
-try { [P, G] = [await import('../../js/world2/cbd/plan.js'), await import('../../js/world2/cbd/geometry.js')]; }
-catch (e) { for (const g of ['CB1', 'CB3', 'CB4']) gate(g, false, { error: String(e.message).slice(0, 120) }); process.exit(1); }
+let P, G, C, R, X;
+try { [P, G, C, R, X] = await Promise.all(['plan', 'geometry', 'city', 'far', 'index'].map(f => import(`../../js/world2/cbd/${f}.js`))); }
+catch (e) { for (const g of ['CB1', 'CB3', 'CB3 city', 'CB3 near', 'CB4']) gate(g, false, { error: String(e.message).slice(0, 120) }); process.exit(1); }
 
-const BASE = 2.2016, last = it => { let r; while (!(r = it.next()).done); return r.value; };
+const last = it => { let r; while (!(r = it.next()).done); return r.value; };
 export function audit(g) {
     const { position: p, normal: n, uv, aMat } = g.attributes, out = { vertices: p.count, triangles: g.index.count / 3, bad: 0, maxNormalError: 0, index: 0, flat: 0 };
     for (let i = 0; i < p.count; i++) {
@@ -29,17 +34,23 @@ export function audit(g) {
     out.maxNormalError = +out.maxNormalError.toFixed(4);
     return out;
 }
-const plan = P.planBlock();
+import { bakeTerrain } from '../../js/world2/terrain.js';
+import { ROADS2, JUNCTIONS } from '../../js/world2/roads.js';
+const heightAt = bakeTerrain({ roads: ROADS2, junctions: JUNCTIONS }).heightAt, city = C.planCity(heightAt), BASE = city.base;
+const plan = { ...P.planBlock(), floorAt: (x, z) => city.pavedAt(x, z) };
+const blockMesh = (c, fine) => { const g = new G.Geo(20000); for (const _ of G.shell(g, c.buildings, BASE, fine)); for (const _ of G.detail(g, c.buildings, BASE, null)); for (const e of c.extras) G.extra(g, e, BASE); return g; };
 
 // ---- CB1
 {
     const rows = {};
+    const add = (key, geo) => { const a = audit(geo.build(T)), r = rows[key]; if (!r) { rows[key] = { meshes: 1, ...a }; return; } r.meshes++; for (const k in a) r[k] = k === 'maxNormalError' ? Math.max(r[k], a[k]) : r[k] + a[k]; };
     for (const fine of [true, false]) {
-        const m = last(G.staticMeshes(plan, BASE, null, fine));
-        for (const k in m) rows[k + (fine ? '' : ' low')] = audit(m[k].build(T));
-        for (const id of G.PROPS) rows[id + (fine ? '' : ' low')] = audit(G.prop(id, fine).build(T));
-        rows['crown' + (fine ? '' : ' low')] = audit(G.crown(fine).build(T));
+        const low = fine ? '' : ' low';
+        for (const c of city.cells) if (c.buildings.length || c.extras.length) add('blocks ' + c.ring + low, blockMesh(c, fine));
+        for (const id of G.PROPS) add(id + low, G.prop(id, fine));
+        add('crown' + low, G.crown(fine)); add('far tree' + low, R.farTree(fine));
     }
+    add('ground', last(R.groundSteps(city))); add('skyline', last(R.skylineSteps(city)));
     // Signed bytes: a unit vector reads back within 1 %.
     gate('CB1 static', Object.values(rows).every(r => !r.bad && !r.index && !r.flat && r.maxNormalError < 0.01), rows);
 }
@@ -65,7 +76,7 @@ const plan = P.planBlock();
     for (const p of plan.props) {
         if (onRoad(p.x, p.z, 0.25)) bad.push(`${p.kind} on a carriageway ${p.x},${p.z}`);
         if (B.some(b => p.x > b.r[0] - 0.5 && p.x < b.r[1] + 0.5 && p.z > b.r[2] - 0.5 && p.z < b.r[3] + 0.5)) bad.push(`${p.kind} in a building ${p.x},${p.z}`);
-        if (P.floorAt(p.x, p.z) !== P.CBD.walk) bad.push(`${p.kind} off the pavement ${p.x},${p.z}`);
+        if (plan.floorAt(p.x, p.z) !== P.CBD.walk) bad.push(`${p.kind} off the pavement ${p.x},${p.z}`);
         for (const e of plan.entrances) if (Math.hypot(p.x - e.x - e.n[0] * 1.5, p.z - e.z - e.n[1] * 1.5) < 1.2) bad.push(`${p.kind} in front of ${B[e.building].id}`);
     }
     for (let i = 0; i < plan.props.length; i++) for (let j = 0; j < i; j++) if (Math.hypot(plan.props[i].x - plan.props[j].x, plan.props[i].z - plan.props[j].z) < 0.7) bad.push(`${plan.props[i].kind} inside ${plan.props[j].kind} ${plan.props[i].x},${plan.props[i].z}`);
@@ -73,18 +84,100 @@ const plan = P.planBlock();
     const glass = B.filter(b => b.type === 'glass'), families = new Set(B.map(b => b.family)), kinds = count(plan.props, 'kind');
     const ok = B.length >= 12 && B.length <= 16 && glass.length >= 3 && glass.every(b => b.h >= 60 && b.h <= 160 && b.tiers.length >= 2) && B.filter(b => b.type === 'landmark').length === 1
         && minGap >= 1.5 && !same.length && !bad.length && families.size >= 5 && B.filter(b => b.helipad).length === 1 && ['lamp', 'tree', 'bench', 'bin', 'bollard'].every(k => kinds[k] >= 4)
-        && P.floorAt(...plan.spawn) === P.CBD.walk;
+        && plan.floorAt(...plan.spawn) === P.CBD.walk;
     gate('CB3', ok, { buildings: B.length, types: count(B, 'type'), uses: count(B, 'use'), families: families.size, heights: B.map(b => +b.h.toFixed(1)), minGap: +minGap.toFixed(2), props: kinds, sameNeighbours: same, bad: bad.slice(0, 8), badCount: bad.length });
     console.log('| building | type | footprint m | height m | storeys | facade family |\n|---|---|---|---|---|---|');
     for (const b of B) console.log(`| ${b.id} | ${b.type} | ${b.w.toFixed(1)} x ${b.d.toFixed(1)} | ${b.h.toFixed(1)} | ${b.type === 'glass' ? Math.round(b.h / P.CBD.storey) : b.floors + 1} | ${b.family} |`);
 }
 
+// ---- CB3 city
+{
+    const B = city.buildings, bad = [], note = m => { bad.push(m); }, W = P.CBD.walk, tally = (l, f) => l.reduce((o, e) => (o[f(e)] = (o[f(e)] || 0) + 1, o), {});
+    const ringOf = b => city.cells[b.cell].ring, ground = b => b.tiers.filter(t => t.y0 === 0);
+    // Separating axes of two convex polygons: the widest gap (negative: they overlap).
+    const gapOf = (p, q) => { let g = -Infinity; for (const [a, b] of [[p, q], [q, p]]) a.forEach((u, i) => { const v = a[(i + 1) % a.length], l = Math.hypot(v[0] - u[0], v[1] - u[1]), n = [-(v[1] - u[1]) / l, (v[0] - u[0]) / l]; g = Math.max(g, Math.min(...b.map(c => (c[0] - u[0]) * n[0] + (c[1] - u[1]) * n[1]))); }); return g; };
+    let minGap = Infinity, same = [];
+    for (let i = 0; i < B.length; i++) for (let j = 0; j < i; j++) {
+        const a = B[i].r, b = B[j].r; if (a[0] > b[1] + 12 || b[0] > a[1] + 12 || a[2] > b[3] + 12 || b[2] > a[3] + 12) continue;
+        const g = Math.min(...ground(B[i]).flatMap(t => ground(B[j]).map(u => gapOf(t.poly, u.poly))));
+        minGap = Math.min(minGap, g);
+        if (g < 1) note(`${B[i].id} ${g.toFixed(2)} m from ${B[j].id}`);
+        if (g < 4 && B[i].type !== 'house' && B[i].family === B[j].family) same.push([B[i].id, B[j].id]);
+    }
+    for (const b of B) {
+        const sparse = ringOf(b) === 'sparse', garden = sparse || ringOf(b) === 'suburb';
+        // Footprint: on the pavement (sparse houses: on open land), 1.5 m from every street.
+        for (const t of ground(b)) for (const r of t.runs) for (let k = 0; k <= 10; k++) for (const o of [0.01, 1.5]) { const x = r.a[0] + r.u[0] * r.len * k / 10 + r.n[0] * o, z = r.a[1] + r.u[1] * r.len * k / 10 + r.n[1] * o, f = city.pavedAt(x, z); if (f !== (sparse ? null : W)) { note(`${b.id} stands on ${f} at ${x.toFixed(1)},${z.toFixed(1)}`); k = 99; break; } }
+        for (const t of b.tiers) { for (const [x, z] of t.poly) if (x < b.r[0] - 1e-9 || x > b.r[1] + 1e-9 || z < b.r[2] - 1e-9 || z > b.r[3] + 1e-9) note(b.id + ' tier outside its footprint'); if (t.y0 && !b.tiers.some(u => u !== t && Math.abs(u.y1 - t.y0) < 1e-9 || t.bridge)) note(b.id + ' floating tier'); if (!(t.y1 > t.y0)) note(b.id + ' empty tier'); }
+        // The door opens on the pavement of its own street or square, not on a wall.
+        const e = b.entrance; if (!sparse && city.pavedAt(e.x + e.n[0] * 2, e.z + e.n[1] * 2) !== W) note(b.id + ' door opens on a street');
+        if (!garden) for (const o of B) if (o !== b && ground(o).some(t => P.within(t.runs, e.x + e.n[0] * 2.4, e.z + e.n[1] * 2.4))) note(`${b.id} door faces ${o.id}`);
+    }
+    const heights = {}; for (const b of B) (heights[ringOf(b)] ||= []).push(b.h);
+    const range = r => [Math.min(...heights[r]), Math.max(...heights[r])].map(v => +v.toFixed(1));
+    const inRing = B.filter(b => city.cells[b.cell].type !== 'D' && !b.landmark);
+    for (const b of inRing) { const [lo, hi] = { core: [60, 230], mid: [20, 71], low: [9, 23], suburb: [3, 8], sparse: [3, 8] }[ringOf(b)]; if (b.h < lo || b.h > hi) note(`${b.id} is ${b.h.toFixed(1)} m high in ring ${ringOf(b)}`); }
+    const marks = B.filter(b => b.landmark);
+
+    // Furniture: not on a carriageway, in a building or in front of a door.
+    const near = new Map(), key = (x, z) => Math.floor(x / 20) + ',' + Math.floor(z / 20);
+    for (const b of B) for (const t of ground(b)) for (let x = Math.floor((t.rect[0] - 1) / 20); x <= Math.floor((t.rect[1] + 1) / 20); x++) for (let z = Math.floor((t.rect[2] - 1) / 20); z <= Math.floor((t.rect[3] + 1) / 20); z++) { const k = x + ',' + z; near.set(k, (near.get(k) || []).concat([[b, t]])); }
+    const props = {};
+    for (const kind of C.KINDS) {
+        const { data } = city.props[kind]; props[kind] = data.length / 5;
+        for (let i = 0; i < data.length; i += 5) {
+            const x = data[i], z = data[i + 2], f = city.pavedAt(x, z), what = `${kind} ${x.toFixed(1)},${z.toFixed(1)}`;
+            if (f === P.CBD.road) note(what + ' on a carriageway');
+            for (const [b, t] of near.get(key(x, z)) || []) { if (P.within(t.runs, x, z, -0.3)) note(`${what} in ${b.id}`); const e = b.entrance; if (kind !== 'rail' && Math.hypot(x - e.x - e.n[0] * 1.5, z - e.z - e.n[1] * 1.5) < 1) note(`${what} in front of ${b.id}`); }
+        }
+    }
+    // Ground surfaces: at 160,000 fixed points at most one polygon of a level, the upper one at the height floorAt()
+    // reports (asphalt runs on under the rounded kerb corners).
+    const cells = new Map(), put = (poly, y) => { const xs = poly.map(p => p[0]), zs = poly.map(p => p[1]); for (let x = Math.floor(Math.min(...xs) / 12); x <= Math.floor(Math.max(...xs) / 12); x++) for (let z = Math.floor(Math.min(...zs) / 12); z <= Math.floor(Math.max(...zs) / 12); z++) { const k = x * 4096 + z; if (!cells.has(k)) cells.set(k, []); cells.get(k).push([poly, y]); } };
+    for (const p of [...city.asphalt, ...city.lanes]) put(p, P.CBD.road);
+    for (const c of city.cells) for (const d of c.decks) put(d.poly, W);
+    const cellAt = (x, z) => city.at(Math.floor((x + 840) / 120), Math.floor((z + 880) / 120));
+    let points = 0, twice = 0, wrong = 0, open = 0, sample = [];
+    for (let i = 0; i < 160000; i++) {
+        const x = -860 + 1230 * (i * 0.7548776662 % 1), z = -890 + 1214 * (i * 0.5698402910 % 1), f = city.pavedAt(x, z), list = cells.get(Math.floor(x / 12) * 4096 + Math.floor(z / 12)) || [], under = m => list.filter(([p]) => C.contains(p, x, z, m)).map(q => q[1]), tight = under(-0.003), hit = tight.length ? tight : under(0.003);
+        points++;
+        if (new Set(tight).size < tight.length) { twice++; if (sample.length < 4) sample.push(['twice', +x.toFixed(2), +z.toFixed(2)]); }
+        // Kerb stones (0.4 m) and the pavement ring round lawns (2.4 m) are strips of their own.
+        const edge = m => [[m, 0], [-m, 0], [0, m], [0, -m], [m * 0.7, m * 0.7], [-m * 0.7, m * 0.7], [m * 0.7, -m * 0.7], [-m * 0.7, -m * 0.7]].some(([a, b]) => city.pavedAt(x + a, z + b) !== f);
+        const top = Math.max(...hit);
+        if (hit.length ? top !== f && !edge(f === W ? (cellAt(x, z)?.ringed ? 2.6 : 0.45) : 0.05) : f !== null && !edge(f === W ? 2.6 : 0.05) && z < C.CITY.quay.z0 - 0.1 && x < C.CITY.quay.side) { hit.length ? wrong++ : open++; if (sample.length < 8) sample.push([hit.length ? 'wrong' : 'open', +x.toFixed(2), +z.toFixed(2), f, top]); }
+    }
+    // Country roads end before the highway network: the eastern one 20-60 m short of the East Gate lane.
+    const reach = city.roads.map(r => { const [x, z] = r.pts.at(-1); let d = Infinity; for (const q of ROADS2) for (let i = 1; i < q.pts.length; i++) { const [ax, az] = q.pts[i - 1], [bx, bz] = q.pts[i], l = (bx - ax) ** 2 + (bz - az) ** 2, t = l ? Math.max(0, Math.min(1, ((x - ax) * (bx - ax) + (z - az) * (bz - az)) / l)) : 0; d = Math.min(d, Math.hypot(x - ax - t * (bx - ax), z - az - t * (bz - az))); } return [r.id, +d.toFixed(1)]; });
+    const demo = JSON.stringify(city.cells.find(c => c.type === 'D').buildings.map(b => ({ ...b, entrance: 0, cell: 0, lift: 0 }))) === JSON.stringify(P.planBlock().buildings.map(b => ({ ...b, entrance: 0, cell: 0, lift: 0 })));
+    const ringCount = tally(B, ringOf), blocks = tally(city.cells, c => c.ring);
+    const ok = !bad.length && minGap >= 1 && !same.length && marks.length >= 6 && new Set(marks.map(b => b.landmark)).size === marks.length && Math.max(...marks.map(b => b.h)) >= 200 && !twice && !wrong && !open && demo
+        && ringCount.core >= 14 && ringCount.mid >= 80 && ringCount.low >= 120 && ringCount.suburb >= 200 && ringCount.sparse >= 20 && blocks.park >= 5 && city.roads.length >= 3 && reach.every(r => r[1] > 18)
+        && B.length === new Set(B.map(b => b.id)).size && city.floorAt(...city.spawn) === W && city.diagonal.half > 5;
+    gate('CB3 city', ok, { buildings: B.length, byRing: ringCount, blocks, heights: Object.fromEntries(Object.keys(heights).map(r => [r, range(r)])), landmarks: marks.map(b => [b.id, +b.h.toFixed(0), b.landmark]), minGap: +minGap.toFixed(2), sameNeighbours: same.slice(0, 5), props, surfaces: { points, twice, wrong, open, sample }, roadEnds: reach, demoUnchanged: demo, bad: bad.slice(0, +process.argv[2] || 12), badCount: bad.length });
+}
+
+// ---- CB3 near
+{
+    const list = G.bands(city.buildings, BASE), most = {}, R = P.CBD.near + P.CBD.hysteresis;
+    const grid = new Map(); for (const b of list) { const k = Math.floor(b.x / 60) * 4096 + Math.floor(b.z / 60); if (!grid.has(k)) grid.set(k, []); b.sum = b.items.reduce((o, i) => (o[i[0]] = (o[i[0]] || 0) + 1, o), {}); grid.get(k).push(b); }
+    let views = 0;
+    for (let x = -780; x <= 330; x += 15) for (let z = -700; z <= 300; z += 15) for (const h of [3, 30, 70, 120]) {
+        const n = {}; views++;
+        for (let i = Math.floor(x / 60) - 3; i <= Math.floor(x / 60) + 3; i++) for (let j = Math.floor(z / 60) - 3; j <= Math.floor(z / 60) + 3; j++) for (const b of grid.get(i * 4096 + j) || []) {
+            const dx = x - b.x, dy = BASE + h - b.y, dz = z - b.z, face = dx * b.n[0] + dz * b.n[1];
+            if (face > -2 && Math.hypot(face, Math.max(0, Math.abs(dx * b.u[0] + dz * b.u[1]) - b.hw), Math.max(0, Math.abs(dy) - b.hy)) < R) for (const k in b.sum) n[k] = (n[k] || 0) + b.sum[k];
+        }
+        for (const k in n) most[k] = Math.max(most[k] || 0, n[k]);
+    }
+    gate('CB3 near', Object.entries(X.CAP).every(([k, c]) => (most[k] || 0) <= c), { views, most, capacity: X.CAP });
+}
+
 // ---- CB4
 {
     const digest = () => {
-        const p = P.planBlock(), h = createHash('sha256').update(JSON.stringify([p, P.colliders(p), P.mapLayer(p), G.bands(p, BASE)]));
-        const m = last(G.staticMeshes(p, BASE, null, true));
-        for (const k in m) { const g = m[k].build(T); for (const a of [...Object.values(g.attributes), g.index]) h.update(new Uint8Array(a.array.buffer)); }
+        const c = C.planCity(heightAt), h = createHash('sha256').update(JSON.stringify([P.planBlock(), c.cells, c.lines, c.asphalt, c.roads, c.plots, Object.values(c.props).map(p => Buffer.from(p.data.buffer).toString('base64')), C.colliders(c).map(s => [...s.items, s.prisms]), C.mapLayer(c), G.bands(c.buildings, BASE)]));
+        for (const m of [last(R.groundSteps(c)), last(R.skylineSteps(c)), ...c.cells.filter(q => q.buildings.length).map(q => blockMesh(q, true))]) { const g = m.build(T); for (const a of [...Object.values(g.attributes), g.index]) h.update(new Uint8Array(a.array.buffer, a.array.byteOffset, a.array.byteLength)); }
         return h.digest('hex');
     };
     const a = digest(), b = digest();

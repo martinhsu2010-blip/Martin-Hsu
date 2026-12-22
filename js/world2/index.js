@@ -80,8 +80,7 @@ function townPixels(data, w, h, map, left, top, px) {
         fill(rgb, ox - r, oz - r, ox + r, oz + r, (x, z) => Math.abs((x - ox) * c - (z - oz) * s) <= bw / 2 && Math.abs((x - ox) * s + (z - oz) * c) <= bd / 2);
         fill(rgb, ox, oz, ox, oz, () => true);
     };
-    const [gx, gz, gry, gw, gd] = map.green;
-    box(MAP_TOWN.green, [gx, gz, gry, gd, gw]);
+    for (const [gx, gz, gry, gw, gd] of map.greens || [map.green]) box(MAP_TOWN.green, [gx, gz, gry, gd, gw]);
     for (const b of map.buildings) box(MAP_TOWN.roof, b);
 }
 
@@ -346,13 +345,14 @@ export function installWorld2({ THREE, CANNON, scene, physicsWorld, material, pr
     let townModule = null, lastRenderer = null;
     let diagWanted = typeof location !== 'undefined' && new URLSearchParams(location.search).get('diag') === '1';
     const townFxFlag = typeof location !== 'undefined' ? new URLSearchParams(location.search).get('townfx') : null;
-    // T-032 L3a-1: ?cbd=1 imports the downtown demo block (js/world2/cbd/), spawns on its north
-    // pavement and streams it. Without the flag nothing of it is fetched and `cbd` stays null.
+    // T-032 L3a: ?cbd=1 imports downtown (js/world2/cbd/), spawns on a pavement of its demo block and
+    // streams it. Without the flag nothing of it is fetched and `cbd` stays null.
     const cbdFlag = typeof location !== 'undefined' && !flagTown && new URLSearchParams(location.search).get('cbd') === '1';
     let cbd = null;
     const loadCbd = () => import('./cbd/index.js').then(m => {
         cbd = m.installCbd({ THREE, CANNON, scene, physicsWorld, heightAt, profile, material: rails.material, sunVector, sunLight, bodyCap });
         [spawn.x, spawn.z] = cbd.plan.spawn;
+        Object.assign(PLACES.teleports[0], spawn);   // START of the travel menu: the old one is inside a building now
         drawLand.paint(cbd.map);
         return cbd.load().catch(e => console.error("cbd", e));
     });

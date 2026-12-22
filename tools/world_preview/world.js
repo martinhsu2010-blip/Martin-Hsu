@@ -648,31 +648,34 @@ document.getElementById('new').onchange = e => groups.neu.visible = e.target.che
 document.getElementById('night').onchange = e => { const d = e.target.checked; scene.background.set(d ? 0xf3a86a : 0x9fd3ea); scene.fog.color.copy(scene.background); sun.color.set(d ? 0xff8f4a : 0xfff1d0); sun.intensity = d ? 1.2 : 1.8; sun.position.set(d ? 1500 : -800, d ? 220 : 1200, d ? -300 : 600); hemi.intensity = d ? 0.6 : 0.9; };
 addEventListener('resize', () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); });
 renderer.setAnimationLoop(() => renderer.render(scene, camera));
-// ---- T-032 L3a-1: the ?cbd=1 downtown demo block, from the game's own plan and geometry
-// (js/world2/cbd). While it is shown, the design-layout parcels and trees of that block are hidden.
+// ---- T-032 L3a: the ?cbd=1 downtown, from the game's own plan and geometry (js/world2/cbd): the
+// ground, every building with its roof and entrance, trees. While it is shown, the design-layout
+// parcels and trees under it are hidden.
 const cbdLayer = new THREE.Group(); cbdLayer.name = 'cbd'; cbdLayer.visible = false; scene.add(cbdLayer);
 const cbdHidden = [];
 async function buildCbd() {
   if (cbdLayer.userData.ready) return cbdLayer.userData.ready;
-  return cbdLayer.userData.ready = Promise.all([import('../../js/world2/cbd/plan.js'), import('../../js/world2/cbd/geometry.js')]).then(([P, G]) => {
-    const plan = P.planBlock(), [hx, hz] = P.CBD.hub, y = height(hx, hz) + 0.7, m4 = new THREE.Matrix4(), v = new THREE.Vector3();
-    let r; const it = G.staticMeshes(plan, y, null, true); while (!(r = it.next()).done);
-    const paint = new THREE.MeshLambertMaterial({ vertexColors: true });
-    for (const k of ['ground', 'shell', 'detail']) cbdLayer.add(new THREE.Mesh(r.value[k].build(THREE), paint));
-    for (const [kind, geo] of [['tree', G.prop('trunk')], ['lamp', G.prop('lamp')], ['bench', G.prop('bench')]]) {
-      const list = plan.props.filter(p => p.kind === kind), m = new THREE.InstancedMesh(geo.build(THREE), paint, list.length);
-      list.forEach((p, i) => m.setMatrixAt(i, m4.makeRotationY(p.ry).setPosition(p.x, y + P.CBD.walk + (p.y || 0), p.z))); cbdLayer.add(m);
+  return cbdLayer.userData.ready = Promise.all(['plan', 'city', 'geometry', 'far'].map(f => import(`../../js/world2/cbd/${f}.js`))).then(([P, C, G, R]) => {
+    const [hx, hz] = P.CBD.hub, y = height(hx, hz) + 0.7, plan = C.planCity(), m4 = new THREE.Matrix4(), v = new THREE.Vector3(), paint = new THREE.MeshLambertMaterial({ vertexColors: true });
+    plan.base = y;
+    let r; const it = R.groundSteps(plan); while (!(r = it.next()).done); cbdLayer.add(new THREE.Mesh(r.value.build(THREE), paint));
+    for (const c of plan.cells) if (c.buildings.length || c.extras.length) { const g = new G.Geo(20000); for (const _ of G.shell(g, c.buildings, y, true)); for (const _ of G.detail(g, c.buildings, y, null)); for (const e of c.extras) G.extra(g, e, y); cbdLayer.add(new THREE.Mesh(g.build(THREE), paint)); }
+    for (const [kind, geo] of [['tree', G.prop('trunk')], ['lamp', G.prop('lamp', false)], ['bench', G.prop('bench')], ['rail', G.prop('rail')]]) {
+      const { data, count } = plan.props[kind], m = new THREE.InstancedMesh(geo.build(THREE), paint, count);
+      for (let i = 0; i < count; i++) m.setMatrixAt(i, m4.makeRotationY(data[i * 5 + 3]).setPosition(data[i * 5], y + data[i * 5 + 1], data[i * 5 + 2])); cbdLayer.add(m);
+      if (kind !== 'tree') continue;
+      const crowns = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1.9, 1), mat(0x5f8f45), count);
+      for (let i = 0; i < count; i++) crowns.setMatrixAt(i, m4.makeTranslation(data[i * 5], y + data[i * 5 + 1] + 4.4, data[i * 5 + 2])); cbdLayer.add(crowns);
     }
-    const trees = plan.props.filter(p => p.kind === 'tree'), crowns = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1.9, 1), mat(0x5f8f45), trees.length);
-    trees.forEach((p, i) => crowns.setMatrixAt(i, m4.makeTranslation(p.x, y + 4.4 + (p.y || 0), p.z))); cbdLayer.add(crowns);
-    // Everything of the design layout that stands on the block.
-    scene.traverse(o => { if (!o.isInstancedMesh || o.parent === cbdLayer) return; for (let i = 0; i < o.count; i++) { o.getMatrixAt(i, m4); v.setFromMatrixPosition(m4); if (v.x > -112 && v.x < -8 && v.z > -35 && v.z < 75) cbdHidden.push([o, i, m4.clone()]); } });
-    label('市中心示範街區 (L3a-1)', hx, y + 175, hz, 1.1); cbdLayer.userData.label = groups.lab.children.at(-1);
-    window.__preview.cbd = { buildings: plan.buildings.length, props: plan.props.length, hidden: cbdHidden.length };
+    // Everything of the design layout that stands on the city.
+    const { x0, z0, pitch, n } = C.CITY;
+    scene.traverse(o => { if (!o.isInstancedMesh || o.parent === cbdLayer) return; for (let i = 0; i < o.count; i++) { o.getMatrixAt(i, m4); v.setFromMatrixPosition(m4); if (v.x > x0 - 8 && v.x < x0 + n * pitch + 14 && v.z > z0 - 8 && v.z < C.CITY.quay.z1 && plan.pavedAt(v.x, v.z) !== null) cbdHidden.push([o, i, m4.clone()]); } });
+    label('市中心 Downtown (L3a-2)', C.CITY.core[0], y + 250, C.CITY.core[1], 1.1); cbdLayer.userData.label = groups.lab.children.at(-1);
+    window.__preview.cbd = { buildings: plan.buildings.length, props: Object.values(plan.props).reduce((s, p) => s + p.count, 0), hidden: cbdHidden.length };
   });
 }
 const cbdToggle = document.createElement('label');
-cbdToggle.innerHTML = '<input type="checkbox" id="cbd"> 市中心示範街區';
+cbdToggle.innerHTML = '<input type="checkbox" id="cbd"> 市中心 Downtown';
 document.getElementById('ui').appendChild(cbdToggle);
 async function showCbd(on) {
   cbdToggle.firstChild.checked = on;
@@ -684,8 +687,8 @@ async function showCbd(on) {
 }
 cbdToggle.firstChild.onchange = e => showCbd(e.target.checked);
 { const button = document.createElement('button');
-  button.textContent = '市中心示範街區';
-  button.onclick = () => { showCbd(true); controls.lookFrom(new THREE.Vector3(-175, 235, -165), new THREE.Vector3(-58, 50, 15)); window.__preview.view = 'cbd'; };
+  button.textContent = '市中心 Downtown';
+  button.onclick = () => { showCbd(true); controls.lookFrom(new THREE.Vector3(-180, 620, 620), new THREE.Vector3(-190, 30, -200)); window.__preview.view = 'cbd'; };
   document.getElementById('ui').appendChild(button); }
 
 window.__preview = { go, ready: true, showCapeside, showTowns, showCbd, cam: (a, b, c, d, e, f) => controls.lookFrom(new THREE.Vector3(a, b, c), new THREE.Vector3(d, e, f)) };
