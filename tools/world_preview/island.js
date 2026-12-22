@@ -74,26 +74,32 @@ const cbd = new THREE.Group(); world.add(cbd);
     for (const r of plan.roads) for (let i = 1; i < r.path.length; i++) { const [a, b] = [r.path[i - 1], r.path[i]], l = Math.hypot(b[0] - a[0], b[1] - a[1]), n = [-(b[1] - a[1]) / l * 4, (b[0] - a[0]) / l * 4]; top([[a[0] + n[0], a[1] + n[1]], [b[0] + n[0], b[1] + n[1]], [b[0] - n[0], b[1] - n[1]], [a[0] - n[0], a[1] - n[1]]], 1.2, 0x55585c); }
     const tone = { lawn: 0x78a552, water: 0x4f86a0, plaza: 0xe8d9b8, court: 0xd9cdb8, path: 0xd9c9a4 }, Q = CITY.quay;
     for (const q of plan.cells) for (const d of q.decks) top(d.poly, 1.6, tone[d.m] || 0xcfc8ba);
+    // T-032 L3a-3: paths, courts and drives, hedges and walls, trees and parked cars as flat marks, the lights.
+    const flat = { lawn: 0x78a552, water: 0x4f86a0, setts: 0xcdbfa4, path: 0xd9c9a4, sand: 0xe2cf9c, rubber: 0xc9684a, court3: 0x4d8c8c, line: 0xf2f1ec, tar: 0x55585c, turf: 0x5f9444, pool: 0x55b7c8, soil: 0x7a5f45 };
+    for (const q of plan.cells) { q.paths.forEach(([poly, m, y = 0]) => top(poly, 1.7 + y, flat[m] || 0xd9c9a4)); for (const d of q.drives) top([[d[0], d[3]], [d[1], d[3]], [d[1], d[2]], [d[0], d[2]]], 1.75, 0xd9c9a4); for (const e of q.extras) if (e.kind === 'fence') { const [a, b] = e.ry ? [0.5, e.hx] : [e.hx, 0.5], hex = { hedge: 0x3f6a34, iron: 0x3f5a3a, plank: 0x9a7650, picket: 0xf2f1ec }[e.style] || 0xc9bfa8, p = [[e.x - a, e.z + b], [e.x + a, e.z + b], [e.x + a, e.z - b], [e.x - a, e.z - b]]; top(p, 2.8, hex); p.forEach((k, i) => wall(k, p[(i + 1) % 4], 1, 2.8, hex, 0.8)); } }
+    for (const [kind, r, hex, y] of [['tree', 2, 0x4f8a3c, 5.5], ['car', 1.5, 0x9a4038, 2.4], ['van', 1.7, 0xe2e0d8, 2.8], ['signal', 0.9, 0x2bbf6a, 6]]) { const { data } = plan.props[kind]; for (let i = 0; i < data.length; i += 5) { const [x, z] = [data[i], data[i + 2]]; top([[x - r, z + r], [x + r, z + r], [x + r, z - r], [x - r, z - r]], y, hex); } }
     top([[Q.x0, Q.z1], [Q.x1, Q.z1], [Q.x1, Q.z0], [Q.x0, Q.z0]], 1.6, 0xe6d8bc);
     for (const b of plan.buildings) for (const t of b.tiers) { const hex = b.glass || b.wall[1]; for (const r of t.runs) wall(r.a, r.b, t.y0, t.y1, hex, 0.8 + 0.2 * r.n[1]); top(t.poly, t.y1, b.roof || 0xb9b4aa); }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(cs, 3));
     const mesh = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ vertexColors: true, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 })); mesh.name = 'downtown';
     cbd.add(mesh); cbd.userData.count = plan.buildings.length;
     label('市中心 Downtown', CITY.core[0], 0, CITY.core[1]); labels.children.at(-1).userData.h = 230; cbd.userData.label = labels.children.at(-1);
+    cbd.userData.places = [['Meridian Gardens 中央公園', -420, -220, 60], ['Lantern Square 廣場', -300, -330, 90], ['別墅區 Villas', 300, -400, 40], ['運動場 Sports ground', 180, -700, 40], ['學校 School', -540, -580, 40]].map(([n, x, z, h]) => { label(n, x, 0, z); const l = labels.children.at(-1); l.userData.h = h; return l; });
 }
 function cbdY() { const [x, z] = CBD.hub; cbd.position.y = maps.cur[Math.round((z - G.z0) / G.step) * G.nx + Math.round((x - G.x0) / G.step)] / 10; }
 async function load(name) { if (!maps[name]) maps[name] = new Int16Array(await (await fetch(`./island_${name}.bin`)).arrayBuffer()); return maps[name]; }
 async function setMap(name) { const a = await load(name); maps.cur = a; build(a); riverY(); townY(); cbdY(); document.querySelectorAll('[data-m]').forEach(b => b.classList.toggle('on', b.dataset.m === name)); }
 const V = { top: [[-700, 6600, 6000], [550, 0, 250]], sol: [[650, 420, 450], [1450, 60, -420]], river: [[1500, 480, 800], [2150, 20, -20]], bay: [[2100, 320, 900], [2480, 0, 300]], ridge: [[-300, 700, -1000], [500, 30, -2150]], beach: [[2250, 160, -480], [2650, 0, -800]],
-    towns: [[1150, 3600, 2400], [1150, 0, 300]], cbd: [[-180, 1500, 1100], [-220, 60, -240]] };
+    towns: [[1150, 3600, 2400], [1150, 0, 300]], cbd: [[-180, 1500, 1100], [-220, 60, -240]],
+    park: [[-420, 260, 60], [-420, 0, -220]], villas: [[560, 260, -120], [290, 0, -400]], square: [[-300, 330, -60], [-300, 20, -340]] };
 function go(k) { controls.lookFrom(new THREE.Vector3(...V[k][0]), new THREE.Vector3(...V[k][1])); }
 document.querySelectorAll('[data-m]').forEach(b => b.onclick = () => setMap(b.dataset.m));
 document.querySelectorAll('[data-v]').forEach(b => b.onclick = () => go(b.dataset.v));
 document.getElementById('lab').onchange = e => labels.visible = e.target.checked;
 document.getElementById('ex').onchange = applyEx;
-document.getElementById('cbd').onchange = e => { cbd.visible = cbd.userData.label.visible = e.target.checked; };
+document.getElementById('cbd').onchange = e => { cbd.visible = cbd.userData.label.visible = e.target.checked; for (const l of cbd.userData.places) l.visible = e.target.checked; };
 document.getElementById('towns').onchange = e => { towns.visible = e.target.checked; };
 addEventListener('resize', () => { renderer.setSize(innerWidth, innerHeight); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); });
 await setMap('s2e2'); go('top');
 (function loop() { renderer.render(scene, camera); requestAnimationFrame(loop); })();
-window.__preview = { setMap, go, ready: true, towns: towns.userData.list.length, townBuildings: towns.userData.box.count, cbdBuildings: cbd.userData.count };
+window.__preview = { setMap, go, ready: true, towns: towns.userData.list.length, townBuildings: towns.userData.box.count, cbdBuildings: cbd.userData.count, places: cbd.userData.places.length };

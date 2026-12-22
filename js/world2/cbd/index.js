@@ -21,11 +21,12 @@ const PAINT = [0xc9ccce, 0xf0efe9, 0x24272b, 0x8f2b2b, 0x2f5f8f, 0x5a6a5a, 0xd9a
 function dropArray() { this.array = null; }
 const F = 13;   // floats per packed instance: x y z, cos sin, sx sy sz, r g b, cell u, cell v + 1000 * layer
 // Distances in metres from the camera to a block's box. Each has 25 m of hysteresis.
-export const RADII = { LOAD: 215, FULL: 170, BANDS: 125, HYST: 25, STEP: 5 };
+export const RADII = { LOAD: 198, FULL: 158, BANDS: 125, HYST: 25, STEP: 5 };
 // Most instances of each kit part that any camera position switches on (cbd_check.mjs recomputes it).
-export const CAP = { bay0: 860, bay1: 1200, bay2: 760, bay3: 580, bay4: 580, bay5: 1500, shop0: 135, shop1: 130, shop2: 150, shop3: 105, balcony0: 450, balcony1: 340, balcony2: 410, bar: 3700 };
+export const CAP = { bay0: 1020, bay1: 1360, bay2: 830, bay3: 560, bay4: 790, bay5: 1560, shop0: 125, shop1: 120, shop2: 110, shop3: 110, balcony0: 395, balcony1: 405, balcony2: 185, bar: 2600 };
 // Street furniture: [kind of city.props, radius, most instances].
-const PROPS = { trunk: ['tree', 100, 300], leaves: ['tree', 100, 300], lamp: ['lamp', 110, 200], bench: ['bench', 60, 60], bin: ['bin', 60, 24], bollard: ['bollard', 60, 90], rail: ['rail', 80, 60], car: ['car', 95, 90], van: ['van', 95, 36], signal: ['signal', 130, 40], mark: ['mark', 150, 2600], pool: ['pool', 130, 420] };
+const NEARER = 0.7;
+export const PROPS = { trunk: ['tree', 100, 240], leaves: ['tree', 100, 240], lamp: ['lamp', 110, 90], bench: ['bench', 60, 30], bin: ['bin', 60, 12], bollard: ['bollard', 60, 56], rail: ['rail', 80, 48], car: ['car', 95, 90], van: ['van', 95, 24], signal: ['signal', 130, 26], mark: ['mark', 150, 1100], pool: ['pool', 130, 200] };
 
 export function installCbd({ THREE: T, CANNON: C, scene, physicsWorld, heightAt, profile = '', material = null, sunVector = null, sunLight = null, bodyCap = null }) {
     const planned = performance.now(), city = planCity(heightAt), planMs = performance.now() - planned, base = city.base, device = profile.split('_')[0], N = CITY.n * CITY.n;
@@ -186,7 +187,7 @@ export function installCbd({ THREE: T, CANNON: C, scene, physicsWorld, heightAt,
         stats.blocks--; stats.blockDrops++; stats.triangles -= b.count / 3;
     }
     function setFull(b) {
-        const want = b.d < RADII.FULL + (b.full ? RADII.HYST : 0);
+        const want = b.d < RADII.FULL - (low ? 45 : 0) + (b.full ? RADII.HYST : 0);
         if (want === b.full) return;
         b.full = want;
         b.mesh.geometry.setDrawRange(0, want ? Infinity : b.shellCount);
@@ -278,7 +279,7 @@ export function installCbd({ THREE: T, CANNON: C, scene, physicsWorld, heightAt,
         const P = kit.props;
         P.x = x; P.z = z;
         for (const id in P.meshes) {
-            const mesh = P.meshes[id], [kind, radius, cap] = PROPS[id], { data, start, width } = city.props[kind], m = mesh.instanceMatrix.array, c = mesh.instanceColor.array, cell = mesh.geometry.attributes.iCell.array, r2 = radius * radius, tree = kind === 'tree', quad = width === 8, paint = kind === 'car' || kind === 'van';
+            const mesh = P.meshes[id], [kind, far, cap] = PROPS[id], radius = low && kind !== 'mark' && kind !== 'pool' ? far * NEARER : far, { data, start, width } = city.props[kind], m = mesh.instanceMatrix.array, c = mesh.instanceColor.array, cell = mesh.geometry.attributes.iCell.array, r2 = radius * radius, tree = kind === 'tree', quad = width === 8, paint = kind === 'car' || kind === 'van';
             let n = 0;
             for (let q = 0; q <= N; q++) {
                 if (q < N) { const b = city.cells[q].box; if (Math.max(b[0] - x, 0, x - b[1]) > radius || Math.max(b[2] - z, 0, z - b[3]) > radius) continue; }
@@ -298,7 +299,7 @@ export function installCbd({ THREE: T, CANNON: C, scene, physicsWorld, heightAt,
             }
             flush(mesh, n);
         }
-        kept.shared.uTrees.value.set(x, z, PROPS.trunk[1] ** 2);
+        kept.shared.uTrees.value.set(x, z, (PROPS.trunk[1] * (low ? NEARER : 1)) ** 2);
         lights(true);
     }
     // Lamps of the masts in range: written only when one changes. Channels as in material.js.
@@ -447,9 +448,11 @@ export function installCbd({ THREE: T, CANNON: C, scene, physicsWorld, heightAt,
 
     // ---- streaming of the blocks: distances every 2 m of camera travel, then one job at a time,
     // nearest block first (its bands when it comes within RADII.BANDS).
-    // PHONE_LOW has no near level and a smaller triangle budget: its blocks load 20 m later.
+    // PHONE_LOW has no near level and a smaller triangle budget: its blocks load 58 m
+    // later, their details 45 m later, and its
+    // street furniture stands within NEARER of the usual radius.
     let current = null;
-    const load = low ? RADII.LOAD - 20 : RADII.LOAD, gap = (b, x, y, z) => { const dx = Math.max(b.x0 - x, 0, x - b.x1), dy = Math.max(0, y - base - b.h), dz = Math.max(b.z0 - z, 0, z - b.z1); return Math.sqrt(dx * dx + dy * dy + dz * dz); };
+    const load = low ? RADII.LOAD - 58 : RADII.LOAD, gap = (b, x, y, z) => { const dx = Math.max(b.x0 - x, 0, x - b.x1), dy = Math.max(0, y - base - b.h), dz = Math.max(b.z0 - z, 0, z - b.z1); return Math.sqrt(dx * dx + dy * dy + dz * dz); };
     function measure(x, y, z) {
         kit.x = x; kit.y = y; kit.z = z;
         for (const b of blocks) {

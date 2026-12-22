@@ -139,7 +139,8 @@ if (wanted('CB3')) {
         const { data } = city.props[kind]; props[kind] = data.length / 5;
         for (let i = 0; i < data.length; i += 5) {
             const x = data[i], z = data[i + 2], f = city.pavedAt(x, z), what = `${kind} ${x.toFixed(1)},${z.toFixed(1)}`;
-            if (f === P.CBD.road) note(what + ' on a carriageway');
+            // Cars park on the road, by the kerb: their own gate below.
+            if (f === P.CBD.road && kind !== 'car' && kind !== 'van') note(what + ' on a carriageway');
             for (const [b, t] of near.get(key(x, z)) || []) { if (P.within(t.runs, x, z, -0.3)) note(`${what} in ${b.id}`); const e = b.entrance; if (kind !== 'rail' && Math.hypot(x - e.x - e.n[0] * 1.5, z - e.z - e.n[1] * 1.5) < 1) note(`${what} in front of ${b.id}`); }
         }
     }
@@ -215,6 +216,41 @@ if (wanted('CB3')) {
     gate('CB3 outskirts', !bad.length && bare / points < 0.01 && worst[1] < 0.04 && row.villas >= 12 && row.designs >= 4 && row.townhouses >= 40 && row.flats >= 6 && row.flatStoreys[0] >= 3 && row.flatStoreys[1] <= 5 && row.shopParade >= 6 && row.school && row.church && row.sports, { lawnPoints: points, bare: +(bare / points).toFixed(4), worst, holes, fenceMetres: Math.round(fences), ...row, parked: city.props.car.count + city.props.van.count, bad: bad.slice(0, 10), badCount: bad.length });
 }
 
+// ---- CB3 street (L3a-3): cars parked at the kerbs stand clear of lanes, crossings, stop lines, junctions, masts and
+// each other; the furniture of the pavements stands on them, off doors; Lantern Square and the signs exist.
+if (wanted('CB3') && city.signals) {
+    const bad = [], cars = [], L = await import('../../js/world2/cbd/signs.js').catch(() => null), corners = (x, z, ry, hx, hz) => { const s = Math.sin(ry), c = Math.cos(ry); return [[-hx, -hz], [hx, -hz], [hx, hz], [-hx, hz], [0, -hz], [0, hz], [-hx, 0], [hx, 0]].map(([u, v]) => [x + u * c + v * s, z - u * s + v * c]); };
+    for (const k of ['car', 'van']) { const { data } = city.props[k]; for (let i = 0; i < data.length; i += 5) { const c = { x: data[i], z: data[i + 2], ry: data[i + 3], hx: k === 'car' ? 0.92 : 1, hz: k === 'car' ? 2.2 : 2.5 }; c.p = corners(c.x, c.z, c.ry, c.hx, c.hz); if (city.pavedAt(c.x, c.z) === P.CBD.road) cars.push(c); } }
+    const note = (why, x, z) => bad.push([why, +x.toFixed(1), +z.toFixed(1)]), { LANES } = await import('../../js/world2/cbd/signals.js');
+    let nearest = 99;
+    for (const c of cars) {
+        if (c.p.some(p => city.pavedAt(...p) !== P.CBD.road)) note('car over the kerb', c.x, c.z);
+        const s = city.streets.find(s => s.half >= 7 && !s.id.startsWith('diagonal') && (s.a[0] === s.b[0] ? Math.abs(c.x - s.a[0]) <= s.half && c.z > s.a[1] && c.z < s.b[1] : Math.abs(c.z - s.a[1]) <= s.half && c.x > s.a[0] && c.x < s.b[0]));
+        if (!s) { note('car off every street', c.x, c.z); continue; }
+        // The nearest lane keeps 1 m each side of its centre, a car's width.
+        const v = s.a[0] === s.b[0], inner = Math.min(...c.p.map(p => Math.abs(v ? p[0] - s.a[0] : p[1] - s.a[1]))); if (inner - LANES[s.half].at(-1) < 1.2) note('car in a lane', c.x, c.z);
+        const right = v ? (c.x > s.a[0] ? Math.PI : 0) : (c.z > s.a[1] ? Math.PI / 2 : -Math.PI / 2); if (Math.abs(Math.sin((c.ry - right) / 2)) > 0.01) note('car against the traffic', c.x, c.z);
+        for (const q of city.signals) { if (Math.hypot(q.x - c.x, q.z - c.z) > 60) continue; for (const a of q.approaches) for (const p of c.p) { const d = -((p[0] - q.x) * a.heading[0] + (p[1] - q.z) * a.heading[1]), o = Math.abs((p[0] - q.x) * a.heading[1] - (p[1] - q.z) * a.heading[0]); if (o < a.half && d > 0 && d < a.stop + 0.7) { note('car on a stop line or crossing', c.x, c.z); break; } } for (const m of q.poles) if (Math.hypot(m.x - c.x, m.z - c.z) < 2.4 && corners(c.x, c.z, c.ry, c.hx, c.hz).some(p => Math.hypot(p[0] - m.x, p[1] - m.z) < 0.4)) note('car at a mast', c.x, c.z); }
+    }
+    const grid = new Map(); for (const c of cars) { const k = Math.round(c.x / 8) * 1000 + Math.round(c.z / 8); if (!grid.has(k)) grid.set(k, []); grid.get(k).push(c); }
+    for (const c of cars) for (let i = -1; i < 2; i++) for (let j = -1; j < 2; j++) for (const q of grid.get((Math.round(c.x / 8) + i) * 1000 + Math.round(c.z / 8) + j) || []) if (q !== c) { const along = Math.abs((q.x - c.x) * Math.sin(c.ry) + (q.z - c.z) * Math.cos(c.ry)) - q.hz - c.hz, side = Math.abs((q.x - c.x) * Math.cos(c.ry) - (q.z - c.z) * Math.sin(c.ry)); if (side < 1.8) nearest = Math.min(nearest, along); }
+    if (nearest < 0.5) note('cars bumper to bumper', nearest, 0);
+    // Furniture.
+    const KIND = ['hydrant', 'postbox', 'newsstand', 'busstop', 'subway', 'clock', 'kiosk', 'beacon', 'flag'], kinds = Object.fromEntries(KIND.map(k => [k, 0])), signs = {}, crowns = {};
+    for (const c of city.cells) {
+        const own = c.extras.filter(e => KIND.includes(e.kind) && !c.park && c.type !== 'S');
+        for (const e of own) {
+            kinds[e.kind]++;
+            const mine = boxesOf({ extras: [e] });
+            for (const b of solids(e)) { for (const [x, z] of corners(b[0], b[1], b[6], b[2], b[3])) { if (city.pavedAt(x, z) !== P.CBD.walk) note(e.kind + ' off the pavement', x, z); if (c.buildings.some(q => q.tiers.some(t => !t.y0 && P.within(t.runs, x, z)))) note(e.kind + ' in a building', x, z); if (c.type !== 'D' && c.entrances.some(q => Math.hypot(q.x + q.n[0] * 1.6 - x, q.z + q.n[1] * 1.6 - z) < 1.1)) note(e.kind + ' at a door', x, z); } }
+            for (const k of ['tree', 'lamp', 'bench', 'bin', 'bollard', 'signal']) { const { data, start } = city.props[k]; for (let i = start[c.id] * 5; i < start[c.id + 1] * 5; i += 5) if (mine.some(b => hits(b, data[i], data[i + 2], k === 'bench' ? 0.35 : 0.15))) note(`${k} in ${e.kind}`, data[i], data[i + 2]); }
+        }
+        for (const b of c.buildings) { for (const s of b.ads || []) signs[s.k] = (signs[s.k] || 0) + 1; if (b.deco) { crowns[b.crown] = (crowns[b.crown] || 0) + 1; if (b.tiers.length < 3) note('tower without setbacks', b.x, b.z); } }
+    }
+    const urban = city.buildings.filter(b => ['core', 'mid'].includes(city.cells[b.cell].ring) && b.h > 40), deco = urban.filter(b => b.deco).length, glass = urban.filter(b => b.type === 'glass').length, tanks = city.buildings.filter(b => b.tank).length;
+    gate('CB3 street', !!L && !bad.length && cars.length > 600 && deco > glass && Object.keys(crowns).length === 4 && signs.marquee >= 3 && signs.blade >= 25 && signs.board >= 15 && signs.screen >= 5 && KIND.every(k => kinds[k] >= (k === 'beacon' ? 1 : k === 'clock' ? 2 : 6)), { kerbCars: cars.length, closest: +nearest.toFixed(2), kinds, signs, towers: { deco, glass, landmark: urban.filter(b => b.landmark).length }, crowns, tanks, bad: bad.slice(0, 12), badCount: bad.length });
+}
+
 // ---- CB11
 if (wanted('CB11')) {
     let L = null; try { L = await import('../../js/world2/cbd/signals.js'); } catch { /* a build without lights */ }
@@ -277,7 +313,15 @@ if (wanted('CB3')) {
         }
         for (const k in n) most[k] = Math.max(most[k] || 0, n[k]);
     }
-    gate('CB3 near', Object.entries(X.CAP).every(([k, c]) => (most[k] || 0) <= c), { views, most, capacity: X.CAP });
+    // The street furniture round the player: the pools of index.js, the same grid.
+    const pools = {};
+    for (const [id, [kind, r, cap]] of Object.entries(X.PROPS || {})) {
+        const { data, count } = city.props[kind], width = city.props[kind].width || 5, cells = new Map(), key = (i, j) => i * 4096 + j; let top = 0;
+        for (let i = 0; i < count; i++) { const k = key(Math.floor(data[i * width] / 50), Math.floor(data[i * width + 2] / 50)); if (!cells.has(k)) cells.set(k, []); cells.get(k).push(data[i * width], data[i * width + 2]); }
+        for (let x = -900; x <= 420; x += 15) for (let z = -940; z <= 380; z += 15) { let n = 0; for (let i = Math.floor((x - r) / 50); i <= (x + r) / 50; i++) for (let j = Math.floor((z - r) / 50); j <= (z + r) / 50; j++) { const l = cells.get(key(i, j)); if (l) for (let q = 0; q < l.length; q += 2) if ((l[q] - x) ** 2 + (l[q + 1] - z) ** 2 < r * r) n++; } top = Math.max(top, n); }
+        pools[id] = [top, cap];
+    }
+    gate('CB3 near', Object.entries(X.CAP).every(([k, c]) => (most[k] || 0) <= c) && Object.values(pools).length > 0 && Object.values(pools).every(([n, cap]) => n <= cap), { views, most, capacity: X.CAP, pools });
 }
 
 // ---- CB10

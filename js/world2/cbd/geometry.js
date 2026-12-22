@@ -4,6 +4,7 @@
 // mesh), then per block `shell` (painted window walls inset behind real piers, cornices, roofs) with
 // `detail` (entrances, signs, roof plant), and instanced kit bays in front of it near the camera.
 import { CBD, LAYER, isCurtain, roofBox } from './plan.js';
+import { ads, decoCrown, piers } from './signs.js';
 import { homeShell, homeDetail } from './homes.js';
 
 const HI = LAYER.WALL;
@@ -333,6 +334,8 @@ export function* detail(g, buildings, ground, parts) {
             g.box(x, base + CBD.shop + f * CBD.floor + 1.2, z, 0.33, 0.22, 0.32, WHITE, r.ry, 'frltu');
         }
         yield;
+        ads(g, b, base, true);
+        if (b.deco) piers(g, b, base);
         if (b.crown === 'hip') { const [x0, x1, z0, z1] = foot.rect; g.box(x0 + (x1 - x0) * 0.3, base + b.h + 2.6, z0 + (z1 - z0) * 0.32, 0.55, 2.2, 0.45, mat(LAYER.BRICK, 0x8a5f50, 24)); }
         else if (b.crown) landmarkCrown(g, b, base, true);
         else roof(g, b, base, parts);
@@ -460,6 +463,7 @@ const parapet = (b, t, curtain, next) => curtain && !next && !t.bridge ? 4.2 : 1
 // ---- the tops of the landmark towers, the same in both levels (fine: small parts as well).
 export function dome(g, x, y, z, r, m, n = 16) { const D = [[1, 0], [0.94, 0.35], [0.77, 0.67], [0.49, 0.91], [0.2, 1.02]]; for (let q = 0; q < 4; q++) g.cylinder(x, y + D[q][1] * r, z, D[q][0] * r, D[q + 1][0] * r, (D[q + 1][1] - D[q][1]) * r, n, m, q === 3); }
 export function landmarkCrown(g, b, base, fine) {
+    if (b.deco) { decoCrown(g, b, base, fine); return; }
     const t = b.tiers.at(-1), [x0, x1, z0, z1] = t.rect, x = (x0 + x1) / 2, z = (z0 + z1) / 2, y = base + t.y1 + 0.05, copper = plain(0x5fa08c), screen = { ...LOUVRE, c: lin(b.trim, 0.8) };
     const plant = (px, py, pz, hx, hz) => { g.box(px, py + 1.7, pz, hx, 1.7, hz, screen); if (fine) { g.box(px, py + 3.45, pz, hx + 0.2, 0.06, hz + 0.2, STEEL, 0, 'frbltu'); g.cylinder(px, py + 3.5, pz, 0.8, 0.8, 0.3, 8, DARK); } };
     if (b.crown === 'needle') { g.cylinder(x, y, z, 4.4, 3, 7, 8, screen); g.cylinder(x, y + 7, z, 3, 1.1, 9, 8, STEEL); g.cylinder(x, y + 16, z, 0.9, 0.12, 20, 6, WHITE); g.box(x, y + 36, z, 0.18, 0.2, 0.18, GLOW(0xff3020)); }

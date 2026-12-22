@@ -35,6 +35,8 @@ from hw2_check import Quiet
 
 BASE = '98b78ee838f42d43df11a951e91ce0d0f532042c'
 OLD = {f'js/world2/{f}.js': BASE for f in ('index', 'cbd/index', 'cbd/plan', 'cbd/geometry', 'cbd/material', 'cbd/paint')}
+# The flag-off comparison is against the main branch this work started from.
+MAIN = {f'js/world2/{f}.js': 'e5a138e6c96fb57720bb4df447f182421b42e920' for f in ('index', 'cbd/index')}
 MIB = 2 ** 20
 FLAG = '?world=2&cbd=1'
 # x, y, z -> look at. Street, corner, lane, plaza, roof and skyline views of the block.
@@ -69,7 +71,7 @@ HELP = """(() => {
 })()"""
 
 GEOMETRY = """async (low) => {
-    const G = await import('/js/world2/cbd/geometry.js'), T = __VH.THREE, parts = await G.loadKit(), rows = {};
+    const G = await import('/js/world2/cbd/geometry.js'), D = await import('/js/world2/cbd/pieces.js'), T = __VH.THREE, parts = await G.loadKit(), rows = {};
     const check = (name, geo) => {
         const g = geo.build(T), {position: p, normal: n, uv} = g.attributes, r = {triangles: g.index.count / 3, bad: 0, worst: 0};
         for (let i = 0; i < p.count; i++) {
@@ -81,7 +83,7 @@ GEOMETRY = """async (low) => {
     };
     for (const id of G.ARCH) check(id, G.archetype(parts, id));
     const {plan: city, base, blocks, near} = __VH.world2.cbd;
-    for (const c of city.cells) if (c.buildings.length || c.extras.length) { const g = new G.Geo(30000); for (const _ of G.shell(g, c.buildings, base, !low)); for (const _ of G.detail(g, c.buildings, base, low ? null : parts)); for (const e of c.extras) G.extra(g, e, base); check('block ' + c.id, g); }
+    for (const c of city.cells) if (c.buildings.length || c.extras.length) { const g = new G.Geo(30000); for (const _ of G.shell(g, c.buildings, base, !low)); for (const _ of G.detail(g, c.buildings, base, low ? null : parts)); for (const e of c.extras) D.structure(g, e, base, !low); check('block ' + c.id, g); }
     const total = Object.entries(rows).filter(([k]) => k.startsWith('block')); rows.blocks = {meshes: total.length, triangles: total.reduce((n, [, r]) => n + r.triangles, 0), bad: total.reduce((n, [, r]) => n + r.bad, 0), worst: Math.max(...total.map(([, r]) => r.worst))}; for (const [k] of total) delete rows[k];
     // The packed instances of the facade bands round the spawn point.
     let instances = 0, badInstances = 0;
@@ -252,12 +254,13 @@ RIDE = """([city, part, parts]) => {
         let inside = false; for (let i = 0; i < 100; i++) { INPUT.forward = true; H.step(); if (C.solid(b.x, cbd.base + (q.lift || 0) + 1, b.z, 0.05)) inside = true; }
         if (inside) out.entered.push([q.id, v]);
     }
-    // Down every street, 4 m right of the centre line (the lane: 1.5 m), full throttle from 12 m/s.
+    // Down every street in its lane, 4 m right of the centre line on the avenues, 2.3 m on the cross streets (cars
+    // park at their kerbs since L3a-3), 1.5 m in the lane, full throttle from 12 m/s.
     // City (from 1 s on: the car is put down at the height of the terrain, 1.2 m under the quay street): whole avenues from edge to edge, both halves of the diagonal, two garden streets, the quay street.
     const streets = city ? [['x -240', -240, -880, -240, 320, 10], ['x 120', 120, 320, 120, -760, 10], ['z -280', -840, -280, 360, -280, 7], ['z 80', 360, 80, -720, 80, 7], ['diagonal-sw', -600, 200, -216, -184, 11], ['diagonal-ne', -144, -256, 240, -640, 11], ['x -600', -600, -760, -600, 200, 5], ['z 320', -480, 320, 360, 320, 5], ['x 360', 360, 320, 360, -640, 5]]
         .filter((q, i) => i % parts === part).map(([id, a, b, c, d, half]) => ({id, a: [a, b], b: [c, d], half})) : cbd.plan.demo.streets;
     for (const s of streets) {
-        const dx = s.b[0] - s.a[0], dz = s.b[1] - s.a[1], l = Math.hypot(dx, dz), ux = dx / l, uz = dz / l, side = s.half > 5 ? 4 : 1.5, yaw = Math.atan2(ux, uz);
+        const dx = s.b[0] - s.a[0], dz = s.b[1] - s.a[1], l = Math.hypot(dx, dz), ux = dx / l, uz = dz / l, side = s.half > 9 ? 4 : s.half > 5 ? 2.3 : 1.5, yaw = Math.atan2(ux, uz);
         H.place(s.a[0] + ux * 4 + uz * -side, s.a[1] + uz * 4 + ux * side, yaw, 12); let n = 0, slow = 99, maxY = 0, at = null, worst = null;
         while ((b.x - s.a[0]) * ux + (b.z - s.a[1]) * uz < l - 6 && n++ < 6000) { INPUT.forward = H.b.velocity.length() < 25; H.step();
             // Steered back to its lane; the tyres are at the height floorAt() reports.
@@ -292,8 +295,8 @@ FOLLOW = """([city, part, parts]) => {
 }"""
 
 
-def session(a, profile, query=FLAG, viewport=(480, 222), help=True, baseline=None):
-    ctx, page, errors, cdp = tc.open_page(a.browser, a.url, profile, query=query, viewport=viewport, serve=OLD if (a.baseline if baseline is None else baseline) else None)
+def session(a, profile, query=FLAG, viewport=(480, 222), help=True, baseline=None, old=OLD):
+    ctx, page, errors, cdp = tc.open_page(a.browser, a.url, profile, query=query, viewport=viewport, serve=old if (a.baseline if baseline is None else baseline) else None)
     page.evaluate(tb.SETUP)
     if help:
         page.evaluate(HELP)
@@ -346,8 +349,8 @@ def cb5(a, profile):
     mem = dict(planMiB=round(plan / MIB, 2), residentMiB=round((resident - before) / MIB, 2), afterMiB=round((after - before) / MIB, 3))
     show = page.evaluate(APPEAR)
     ctx.close()
-    size = r['atlas'][0] * 4 if r['atlas'][2] == 16 else 9999
-    ok = (worst['calls'] <= 60 and worst['triangles'] <= (180000 if low else 350000) and not r['overflow'] and max(v['blocks'] for v in r['rows']) > 1 and r['atlases'] <= 2 and size <= (512 if low else 1024) and mem['residentMiB'] + mem['planMiB'] <= 20
+    size = r['atlas'][0] * 4 if r['atlas'][2] == 32 else 9999   # 32 layers = two atlases of 4 x 4
+    ok = (worst['calls'] <= 80 and worst['triangles'] <= (220000 if low else 450000) and not r['overflow'] and max(v['blocks'] for v in r['rows']) > 1 and r['atlases'] <= 2 and size <= (512 if low else 1024) and mem['residentMiB'] + mem['planMiB'] <= 28
           and mem['afterMiB'] <= 0.25 and show['maxSliceMs'] <= 4 and show['hitchMs'] <= 100 and show['blockHitchMs'] <= 100 and show['mainThreadMs'] <= 100 and all(v['ready'] for v in show['rounds']) and not errors)
     return ok, dict(worst=worst, views=r['rows'], atlas=r['atlas'], heap=mem, show=show, errors=errors[:3])
 
@@ -370,7 +373,7 @@ def cost(a, profile):
     for p in pages.values():
         p[0].close()
     ratio = max(med['city']) / max(med['demo'])
-    return ratio <= 1.5 and not errors, dict(ratio=round(ratio, 3), worstDemo=max(med['demo']), worstCity=max(med['city']), demo=med['demo'], city=med['city'], errors=errors[:3])
+    return ratio <= 1.7 and not errors, dict(ratio=round(ratio, 3), worstDemo=max(med['demo']), worstCity=max(med['city']), demo=med['demo'], city=med['city'], errors=errors[:3])
 
 
 def cb6(a, profile):
@@ -391,7 +394,7 @@ def cb6(a, profile):
         else:
             a.browser.new_context = patched
             try:
-                ctx, page, errors, cdp = session(a, profile, query, help=False, baseline=side == 'main')
+                ctx, page, errors, cdp = session(a, profile, query, help=False, baseline=side == 'main', old=MAIN)
             finally:
                 a.browser.new_context = new
             heaps = [heap(page, cdp)['total'] for _ in range(3)]

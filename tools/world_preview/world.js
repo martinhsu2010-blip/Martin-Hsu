@@ -655,12 +655,12 @@ const cbdLayer = new THREE.Group(); cbdLayer.name = 'cbd'; cbdLayer.visible = fa
 const cbdHidden = [];
 async function buildCbd() {
   if (cbdLayer.userData.ready) return cbdLayer.userData.ready;
-  return cbdLayer.userData.ready = Promise.all(['plan', 'city', 'geometry', 'far'].map(f => import(`../../js/world2/cbd/${f}.js`))).then(([P, C, G, R]) => {
+  return cbdLayer.userData.ready = Promise.all(['plan', 'city', 'geometry', 'far', 'pieces'].map(f => import(`../../js/world2/cbd/${f}.js`))).then(([P, C, G, R, S]) => {
     const [hx, hz] = P.CBD.hub, y = height(hx, hz) + 0.7, plan = C.planCity(), m4 = new THREE.Matrix4(), v = new THREE.Vector3(), paint = new THREE.MeshLambertMaterial({ vertexColors: true });
     plan.base = y;
     let r; const it = R.groundSteps(plan); while (!(r = it.next()).done); cbdLayer.add(new THREE.Mesh(r.value.build(THREE), paint));
-    for (const c of plan.cells) if (c.buildings.length || c.extras.length) { const g = new G.Geo(20000); for (const _ of G.shell(g, c.buildings, y, true)); for (const _ of G.detail(g, c.buildings, y, null)); for (const e of c.extras) G.extra(g, e, y); cbdLayer.add(new THREE.Mesh(g.build(THREE), paint)); }
-    for (const [kind, geo] of [['tree', G.prop('trunk')], ['lamp', G.prop('lamp', false)], ['bench', G.prop('bench')], ['rail', G.prop('rail')]]) {
+    for (const c of plan.cells) if (c.buildings.length || c.extras.length) { const g = new G.Geo(20000); for (const _ of G.shell(g, c.buildings, y, true)); for (const _ of G.detail(g, c.buildings, y, null)); for (const e of c.extras) S.structure(g, e, y); cbdLayer.add(new THREE.Mesh(g.build(THREE), paint)); }
+    for (const [kind, geo] of [['tree', G.prop('trunk')], ['lamp', G.prop('lamp', false)], ['bench', G.prop('bench')], ['rail', G.prop('rail')], ['car', G.prop('car', false)], ['van', G.prop('van', false)], ['signal', G.prop('signal', false)]]) {
       const { data, count } = plan.props[kind], m = new THREE.InstancedMesh(geo.build(THREE), paint, count);
       for (let i = 0; i < count; i++) m.setMatrixAt(i, m4.makeRotationY(data[i * 5 + 3]).setPosition(data[i * 5], y + data[i * 5 + 1], data[i * 5 + 2])); cbdLayer.add(m);
       if (kind !== 'tree') continue;
@@ -670,7 +670,7 @@ async function buildCbd() {
     // Everything of the design layout that stands on the city.
     const { x0, z0, pitch, n } = C.CITY;
     scene.traverse(o => { if (!o.isInstancedMesh || o.parent === cbdLayer) return; for (let i = 0; i < o.count; i++) { o.getMatrixAt(i, m4); v.setFromMatrixPosition(m4); if (v.x > x0 - 8 && v.x < x0 + n * pitch + 14 && v.z > z0 - 8 && v.z < C.CITY.quay.z1 && plan.pavedAt(v.x, v.z) !== null) cbdHidden.push([o, i, m4.clone()]); } });
-    label('市中心 Downtown (L3a-2)', C.CITY.core[0], y + 250, C.CITY.core[1], 1.1); cbdLayer.userData.label = groups.lab.children.at(-1);
+    label('市中心 Downtown (L3a-3)', C.CITY.core[0], y + 250, C.CITY.core[1], 1.1); cbdLayer.userData.label = groups.lab.children.at(-1);
     window.__preview.cbd = { buildings: plan.buildings.length, props: Object.values(plan.props).reduce((s, p) => s + p.count, 0), hidden: cbdHidden.length };
   });
 }
@@ -689,6 +689,8 @@ cbdToggle.firstChild.onchange = e => showCbd(e.target.checked);
 { const button = document.createElement('button');
   button.textContent = '市中心 Downtown';
   button.onclick = () => { showCbd(true); controls.lookFrom(new THREE.Vector3(-180, 620, 620), new THREE.Vector3(-190, 30, -200)); window.__preview.view = 'cbd'; };
-  document.getElementById('ui').appendChild(button); }
+  document.getElementById('ui').appendChild(button);
+  // T-032 L3a-3.
+  for (const [text, from, to] of [['中央公園 Meridian Gardens', [-420, 130, -90], [-420, 5, -220]], ['燈籠廣場 Lantern Square', [-300, 190, -215], [-300, 5, -335]], ['別墅區 Villas', [420, 120, -300], [300, 5, -440]]]) { const b = document.createElement('button'); b.textContent = text; b.onclick = () => { showCbd(true); controls.lookFrom(new THREE.Vector3(...from), new THREE.Vector3(...to)); window.__preview.view = text; }; document.getElementById('ui').appendChild(b); } }
 
 window.__preview = { go, ready: true, showCapeside, showTowns, showCbd, cam: (a, b, c, d, e, f) => controls.lookFrom(new THREE.Vector3(a, b, c), new THREE.Vector3(d, e, f)) };

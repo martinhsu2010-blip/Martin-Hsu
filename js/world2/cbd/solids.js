@@ -16,6 +16,9 @@ export const SOLID = {
     bed: () => [], urn: () => [[0, 0, 0.6, 0.6, 0, 1.6]], table: () => [[0, 0, 0.5, 0.5, 0, 0.8]], kiosk: () => [[0, 0, 1.5, 1.2, 0, 2.6]],
     pergola: e => [-1, 1].flatMap(s => Array.from({ length: 5 }, (_, k) => [s * 1.7, -e.half + k * e.half / 2, 0.1, 0.1, 0, 2.6])),
     sandpit: () => [], swing: () => [-1.9, 1.9].flatMap(u => [-0.9, 0.9].map(v => [u, v, 0.08, 0.08, 0, 1.2])), slide: () => [[0, -1, 0.75, 0.75, 0, 2.6], [0, 1, 0.35, 1.4, 0, 0.6]], climb: () => [[0, 0, 1.4, 1.4, 0, 2]],
+    // Pavements and Lantern Square (bright.js).
+    hydrant: () => [[0, 0, 0.15, 0.15, 0, 0.76]], postbox: () => [[0, 0, 0.28, 0.24, 0, 1.15]], newsstand: () => [[0, -0.1, 1.6, 0.65, 0, 2.4]], busstop: () => [[0, -0.45, 1.95, 0.12, 0, 2.4], ...[-1.9, 1.9, 2.35].map(u => [u, 0.6, 0.06, 0.06, 0, 2.4])],
+    subway: () => [[-1.15, 0, 0.12, 2.05, 0, 2.3], [1.15, 0, 0.12, 2.05, 0, 2.3], [0, -1.2, 1.2, 0.8, 0, 2.3]], clock: () => [[0, 0, 0.18, 0.18, 0, 4.4]], beacon: () => [[0, 0, 2.5, 2.5, 0, 0.9], [0, 0, 1.9, 1.9, 0, 9.9]],
     // Gardens, schools, sports ground, villas (outskirts.js).
     shed: () => [[0, 0, 1.2, 1, 0, 2.2]], barn: () => [[0, 0, 4.2, 3, 0, 4]], veg: () => [], trampoline: () => [[0, 0, 1.2, 1.2, 0, 0.8]], clothes: () => [-1.4, 1.4].map(u => [u, 0, 0.06, 0.06, 0, 1.9]), shrub: () => [], mailbox: () => [[0, 0, 0.12, 0.12, 0, 1.1]], basin: e => e.r ? [[0, 0, e.r * 0.92, e.r * 0.92, 0, 0.4], [0, 0, e.r * 0.7, e.r * 0.7, 0, 0.4, Math.PI / 4]] : [[0, 0, e.hx + 0.3, e.hz + 0.3, 0, 0.4]],
     grave: () => [[0, 0, 0.35, 0.12, 0, 0.9]], goal: () => [[-2.4, 0, 0.08, 0.08, 0, 2.2], [2.4, 0, 0.08, 0.08, 0, 2.2], [0, -1.1, 2.4, 0.06, 0, 1.2]], floodlight: () => [[0, 0, 0.25, 0.25, 0, 14]], stand: e => [0, 1, 2, 3].map(k => [0, -k * 0.9, e.half, 0.47, 0, 0.45 + k * 0.42]), score: () => [-2.4, 2.4].map(u => [u, 0, 0.14, 0.14, 0, 3]), net: () => [[0, 0, 5.6, 0.05, 0, 1]],
@@ -23,7 +26,10 @@ export const SOLID = {
     hoop: () => [[0, 0, 0.12, 0.12, 0, 3]], carousel: disc(4.4, 3)
 };
 // Boxes of one structure in world axes: [x, z, half u, half v, bottom, top, turn].
+const FIXED = {};   // the boxes of the kinds that are always the same
 export function solids(e) {
-    const c = Math.cos(e.ry || 0), s = Math.sin(e.ry || 0);
-    return SOLID[e.kind](e).map(([u, v, hx, hz, y0, y1, r = 0]) => [e.x + u * c + v * s, e.z - u * s + v * c, hx, hz, y0, y1, r + (e.ry || 0)]);
+    const ry = e.ry || 0;
+    if (e.kind === 'fence') return [[e.x, e.z, e.hx, FENCE[e.style].hz, 0, e.h, ry]];
+    const c = Math.cos(ry), s = Math.sin(ry), make = SOLID[e.kind];
+    return (make.length ? make(e) : FIXED[e.kind] ||= make()).map(([u, v, hx, hz, y0, y1, r = 0]) => [e.x + u * c + v * s, e.z - u * s + v * c, hx, hz, y0, y1, r + ry]);
 }

@@ -3,28 +3,15 @@
 // part (cbd_check.mjs CB10). fine = false (PHONE_LOW) leaves out the smallest parts.
 import { CBD, LAYER } from './plan.js';
 import { FENCE } from './solids.js';
+import { clockFace } from './signs.js';
+import { axes } from './axes.js';
+export { axes };
 import { extra, mat, plain, lin, GLOW, STONE, DARK, STEEL, WHITE, signMat, signUv, dome, SHINGLE } from './geometry.js';
 
 const TAU = Math.PI * 2, UV = (l, hex = 0xffffff, p = 0) => ({ l, k: 1, t: 0, p, c: lin(hex) });
 const HEDGE = mat(LAYER.HEDGE, 0xffffff, 16), BLOOM = mat(LAYER.FLOWERS, 0xffffff, 20), IRONWORK = plain(0x262c2c), COPPER = plain(0x5fa08c), WOOD = mat(LAYER.LOUVRE, 0xa8743f, 5), TIMBER = mat(LAYER.PLANK, 0xb08a62, 12), ASH = mat(LAYER.ASHLAR, 0xe8e0cc, 36), KERB = mat(LAYER.GRANITE, 0xcfcac0, 30);
 const BRIGHT = [0xd6463c, 0xf0b429, 0x2f7fb5, 0x3f9a5a].map(h => plain(h));
 
-// The structure's own axes: u along local x, v along local z (its front), y above the pavement.
-export function axes(g, e, w) {
-    const ry = e.ry || 0, c = Math.cos(ry), s = Math.sin(ry), P = (u, y, v) => [e.x + u * c + v * s, w + y, e.z - u * s + v * c];
-    return { P, box: (u, y, v, hx, hy, hz, m, faces = 'frblt', turn = 0) => { const p = P(u, y, v); g.box(p[0], p[1], p[2], hx, hy, hz, m, ry + turn, faces); },
-        cyl: (u, y, v, r0, r1, h, n, m, cap = true, phase = 0) => { const p = P(u, y, v); g.cylinder(p[0], p[1], p[2], r0, r1, h, n, m, cap, ry + phase); },
-        quad: (a, b, d, f, m, uv) => g.quad(P(...a), P(...b), P(...d), P(...f), m, uv),
-        // Seen from both sides.
-        card: (a, b, d, f, m, uv) => { g.quad(P(...a), P(...b), P(...d), P(...f), m, uv); g.quad(P(...b), P(...a), P(...f), P(...d), m, uv && [uv[1], uv[0], uv[3], uv[2]]); },
-        // Square bar of half thickness r from p to q.
-        bar: (p, q, r, m) => {
-            const A = P(...p), B = P(...q), d = [B[0] - A[0], B[1] - A[1], B[2] - A[2]], l = Math.hypot(...d), f = d.map(t => t / l), up = Math.abs(f[1]) > 0.9 ? [1, 0, 0] : [0, 1, 0];
-            let a = [f[1] * up[2] - f[2] * up[1], f[2] * up[0] - f[0] * up[2], f[0] * up[1] - f[1] * up[0]]; const n = Math.hypot(...a); a = a.map(t => t / n * r);
-            const b = [f[1] * a[2] - f[2] * a[1], f[2] * a[0] - f[0] * a[2], f[0] * a[1] - f[1] * a[0]], at = (O, i, j) => [O[0] + a[0] * i + b[0] * j, O[1] + a[1] * i + b[1] * j, O[2] + a[2] * i + b[2] * j];
-            for (const [i, j, k, h] of [[-1, -1, 1, -1], [1, -1, 1, 1], [1, 1, -1, 1], [-1, 1, -1, -1]]) g.quad(at(A, k, h), at(A, i, j), at(B, i, j), at(B, k, h), m);
-        } };
-}
 const PIECES = {
     fence(g, e, a, fine) {
         const { hx, h, style } = e, hz = FENCE[style].hz, n = hx * 2, sheet = (l, width) => { for (const s of [1, -1]) a.quad([-hx * s, -0.05, hz * s], [hx * s, -0.05, hz * s], [hx * s, h, hz * s], [-hx * s, h, hz * s], UV(l, e.hex), [[0, 0], [n / width, 0], [n / width, 1], [0, 1]]); };
@@ -106,6 +93,36 @@ const PIECES = {
     },
     climb(g, e, a) { const R = [[1.6, 0], [1.35, 1.1], [0.7, 1.75], [0.05, 1.95]]; for (let k = 0; k < 6; k++) { const t = k * TAU / 6, u = t + TAU / 6, m = BRIGHT[k % 4], at = (i, q) => [R[i][0] * Math.sin(q), R[i][1], R[i][0] * Math.cos(q)]; for (let i = 0; i < 3; i++) { a.bar(at(i, t), at(i + 1, t), 0.035, m); if (i) a.bar(at(i, t), at(i, u), 0.03, m); } } },
     hoop(g, e, a) { a.cyl(0, 0, 0, 0.09, 0.08, 3.1, 6, IRONWORK, false); a.bar([0, 3.05, 0], [0, 3.2, 0.85], 0.07, IRONWORK); a.box(0, 3.4, 0.9, 0.9, 0.55, 0.04, WHITE, 'frbltu'); a.box(0, 3.25, 0.95, 0.3, 0.22, 0.012, BRIGHT[0], 'frltu'); let p = null; for (let k = 0; k <= 8; k++) { const t = k * TAU / 8, q = [0.24 * Math.sin(t), 3.03, 1.2 - 0.24 * Math.cos(t)]; if (p) a.bar(p, q, 0.02, BRIGHT[0]); p = q; } },
+    // ---- pavements and Lantern Square (bright.js)
+    hydrant(g, e, a, fine) { const m = BRIGHT[0], n = fine ? 7 : 5; a.cyl(0, 0, 0, 0.17, 0.17, 0.08, n, m); a.cyl(0, 0.06, 0, 0.11, 0.11, 0.55, n, m); a.cyl(0, 0.6, 0, 0.14, 0.03, 0.16, n, m); a.box(0, 0.42, 0, 0.19, 0.055, 0.055, STEEL, 'frbltu'); a.box(0, 0.42, 0.1, 0.07, 0.07, 0.08, STEEL, 'frltu'); },
+    postbox(g, e, a, fine) { const m = plain(0x24508c); for (const [u, v] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) a.box(u * 0.22, 0.1, v * 0.18, 0.03, 0.1, 0.03, DARK, 'frbl'); a.box(0, 0.62, 0, 0.28, 0.45, 0.24, m, 'frbltu'); a.box(0, 1.1, 0, 0.28, 0.06, 0.18, m, 'frblt'); a.box(0, 0.95, 0.245, 0.2, 0.05, 0.02, DARK, 'frltu'); if (fine) a.box(0, 0.68, 0.243, 0.14, 0.09, 0.01, WHITE, 'frltu'); },
+    newsstand(g, e, a, fine) {
+        const m = plain(0x2c5a4a); a.box(0, 1.15, -0.45, 1.6, 1.15, 0.3, m); for (const s of [-1, 1]) a.box(s * 1.5, 1.15, 0.1, 0.1, 1.15, 0.45, m); a.box(0, 0.45, 0.25, 1.4, 0.45, 0.3, WOOD, 'frt'); a.box(0, 2.36, 0, 1.75, 0.08, 0.85, m, 'frbltu'); a.box(0, 2.24, 0.1, 1.3, 0.04, 0.3, GLOW(0xffe2b0), 'u');
+        const C = [0xd6463c, 0xf0b429, 0x2f7fb5, 0xf2f1ec, 0x3f9a5a, 0xc86aa0]; for (let r = 0; r < (fine ? 3 : 1); r++) for (let k = 0; k < 7; k++) a.box(-1.2 + k * 0.4, r ? 1.05 + r * 0.42 : 0.93, r ? -0.135 : 0.25, 0.16, r ? 0.17 : 0.04, r ? 0.02 : 0.2, plain(C[(k * 5 + r * 2) % 6]), r ? 'f' : 'frt');
+        a.card([-1.7, 2.02, 1.5], [1.7, 2.02, 1.5], [1.7, 2.36, 0.8], [-1.7, 2.36, 0.8], plain(0xe8e0cc)); a.box(0, 2.62, 0.82, 1.3, 0.2, 0.04, DARK, 'frblt'); a.quad([-1.25, 2.46, 0.87], [1.25, 2.46, 0.87], [1.25, 2.79, 0.87], [-1.25, 2.79, 0.87], signMat(6), signUv(6));
+    },
+    busstop(g, e, a, fine) {
+        const glass = plain(0x9fb8c0); for (const [u, v] of [[-1.9, -0.5], [1.9, -0.5], [-1.9, 0.6], [1.9, 0.6]]) a.box(u, 1.2, v, 0.05, 1.2, 0.05, IRONWORK, 'frbl'); a.box(0, 2.44, 0.05, 2.05, 0.06, 0.75, IRONWORK, 'frbltu'); a.box(0, 2.37, 0, 1.6, 0.02, 0.2, GLOW(0xf4f4e6), 'u');
+        for (const y of [0.3, 2.1]) a.box(0, y, -0.5, 1.9, 0.03, 0.03, IRONWORK, 'frbltu'); for (const u of [-1.28, -0.02]) a.card([u - 0.58, 0.36, -0.5], [u + 0.58, 0.36, -0.5], [u + 0.58, 2.05, -0.5], [u - 0.58, 2.05, -0.5], glass); for (const u of [-0.65, 0.61]) a.box(u, 1.2, -0.5, 0.025, 0.9, 0.02, IRONWORK, 'frbl');
+        const n = Math.abs(Math.round(e.x + e.z)) % 8, v = n % 2 ? 0 : 0.5, uv = [[0.05, v], [0.5, v], [0.5, v + 0.5], [0.05, v + 0.5]], ad = { l: LAYER.ADS + (n >> 1), k: 1, t: 0, p: 200, c: [1, 1, 1] };
+        a.box(1.25, 1.2, -0.45, 0.62, 0.95, 0.07, DARK, 'frbltu'); a.quad([0.7, 0.35, -0.375], [1.8, 0.35, -0.375], [1.8, 2.05, -0.375], [0.7, 2.05, -0.375], ad, uv); a.box(-0.65, 0.46, -0.3, 0.95, 0.03, 0.18, WOOD, 'frbltu'); for (const u of [-1.4, 0.1]) a.box(u, 0.23, -0.3, 0.03, 0.23, 0.15, IRONWORK, 'frbl');
+        a.cyl(2.35, 0, 0.6, 0.05, 0.05, 2.9, 5, IRONWORK); a.box(2.35, 2.75, 0.6, 0.04, 0.3, 0.26, plain(0x1c6fb4), 'frbltu'); if (fine) for (const s of [-1, 1]) a.box(2.35 + s * 0.045, 2.75, 0.6, 0.006, 0.1, 0.16, WHITE, s > 0 ? 'r' : 'l');
+    },
+    // A stair head: the steps go down into the dark behind the opening (+z).
+    subway(g, e, a, fine) {
+        const m = plain(0x2f4f48), dark = plain(0x0c0e0e); for (const s of [-1, 1]) { a.box(s * 1.15, 0.55, 0, 0.1, 0.55, 1.9, ASH); for (const v of [-1.8, 0, 1.8]) a.box(s * 1.15, 1.7, v, 0.06, 0.62, 0.06, m, 'frbl'); a.card([s * 1.15, 1.12, 1.75], [s * 1.15, 1.12, -1.75], [s * 1.15, 2.28, -1.75], [s * 1.15, 2.28, 1.75], plain(0x8fb0aa)); }
+        a.box(0, 1.15, -1.85, 1.25, 1.15, 0.08, ASH, 'frbl'); a.box(0, 1.1, -0.4, 1.05, 1.1, 0.05, dark, 'f'); a.box(0, 0.02, 1, 1.05, 0.02, 0.88, KERB, 't'); for (let k = 0; k < (fine ? 4 : 2); k++) a.box(0, 0.05, 1.5 - k * 0.42, 1.05, 0.012, 0.05, k % 2 ? DARK : WHITE, 'ft');
+        a.quad([-1.4, 2.3, 2.15], [1.4, 2.3, 2.15], [1.4, 2.62, 0], [-1.4, 2.62, 0], m); a.quad([1.4, 2.3, -2.15], [-1.4, 2.3, -2.15], [-1.4, 2.62, 0], [1.4, 2.62, 0], m); a.quad([1.4, 2.3, 2.15], [-1.4, 2.3, 2.15], [-1.4, 2.3, -2.15], [1.4, 2.3, -2.15], WHITE);
+        a.box(0, 2.28, 2.1, 1.3, 0.26, 0.07, plain(0x1a5a4a), 'frbltu'); a.box(0, 2.28, 2.18, 1.02, 0.045, 0.02, GLOW(0xffffff), 'frltu'); a.box(0, 2.28, 2.19, 0.2, 0.17, 0.02, GLOW(0x7af0c0), 'frltu');
+        for (const s of [-1, 1]) { a.cyl(s * 1.15, 1.05, 1.95, 0.05, 0.05, 1.75, 5, m); a.cyl(s * 1.15, 2.78, 1.95, 0.08, 0.2, 0.16, 6, GLOW(0x8ff0c4), false); a.cyl(s * 1.15, 2.94, 1.95, 0.2, 0.06, 0.18, 6, GLOW(0x8ff0c4)); a.box(s * 1.15, 0.55, 1.95, 0.13, 0.55, 0.13, ASH, 'frblt'); }
+    },
+    clock(g, e, a, fine) { a.cyl(0, 0, 0, 0.26, 0.16, 0.7, 8, IRONWORK); a.cyl(0, 0.68, 0, 0.08, 0.06, 2.9, 6, IRONWORK, false); a.box(0, 3.98, 0, 0.5, 0.5, 0.14, IRONWORK, 'frbltu'); const p = a.P(0, 3.98, 0); for (const t of [0, Math.PI]) clockFace(g, p[0], p[1], p[2], (e.ry || 0) + t, 0.14, 0.42, fine); a.cyl(0, 4.46, 0, 0.3, 0.04, 0.3, 6, COPPER); },
+    // The column of screens in the square: four pictures one above the other, a lantern on top.
+    beacon(g, e, a, fine) {
+        a.box(0, 0.45, 0, 2.5, 0.45, 2.5, KERB); a.box(0, 5.2, 0, 1.9, 4.4, 1.9, DARK, 'frblt'); a.box(0, 9.75, 0, 2.2, 0.18, 2.2, STEEL, 'frbltu');
+        for (let q = 0; q < 4; q++) { const t = q * Math.PI / 2, s = Math.sin(t), c = Math.cos(t), W = (u, y, o) => [u * c + o * s, y, -u * s + o * c]; for (let r = 0; r < 4; r++) { const n = e.n[(q + r) % 4], v = n % 2 ? 0 : 0.5, y = 1.3 + r * 2.05; a.quad(W(-1.8, y, 1.92), W(1.8, y, 1.92), W(1.8, y + 1.8, 1.92), W(-1.8, y + 1.8, 1.92), { l: LAYER.ADS + (n >> 1), k: 1, t: 0, p: 170, c: [1, 1, 1] }, [[0, v], [1, v], [1, v + 0.5], [0, v + 0.5]]); } }
+        a.cyl(0, 9.9, 0, 1.3, 1.6, 2.2, 8, GLOW(0xffd890)); a.cyl(0, 12.08, 0, 1.61, 1.85, 0.1, 8, COPPER, false); a.cyl(0, 12.18, 0, 1.85, 0.1, 1.42, 8, COPPER); a.cyl(0, 13.5, 0, 0.08, 0.03, 2, 5, STEEL); if (fine) for (let k = 0; k < 8; k++) { const t = (k + 0.5) * TAU / 8; a.box(1.5 * Math.sin(t), 11, 1.5 * Math.cos(t), 0.06, 1.15, 0.12, IRONWORK, 'frbltu', t); }
+    },
     // ---- gardens
     shed(g, e, a) { const m = mat(LAYER.PLANK, [0x9a7a5a, 0x7f8f86, 0xb8a07e][Math.abs(Math.round(e.x)) % 3], 12), r = SHINGLE(0x55504a); a.box(0, 1.05, 0, 1.2, 1.05, 1, m, 'frbl'); a.quad([-1.35, 2.02, 1.2], [1.35, 2.02, 1.2], [1.35, 2.75, 0], [-1.35, 2.75, 0], r, [[0, 0], [3, 0], [3, 1.5], [0, 1.5]]); a.quad([1.35, 2.02, -1.2], [-1.35, 2.02, -1.2], [-1.35, 2.75, 0], [1.35, 2.75, 0], r, [[0, 0], [3, 0], [3, 1.5], [0, 1.5]]); for (const s of [1, -1]) g.tri(a.P(s * 1.2, 2.08, s), a.P(s * 1.2, 2.08, -s), a.P(s * 1.2, 2.72, 0), m); a.box(-0.2, 0.95, 1.02, 0.45, 0.92, 0.03, WHITE, 'frlt'); a.box(-0.2, 0.93, 1.05, 0.38, 0.86, 0.02, m, 'frlt'); },
     barn(g, e, a) { const m = mat(LAYER.PLANK, 0x9a4638, 12), r = SHINGLE(0x5a5a58), uv = [[0, 0], [9, 0], [9, 4], [0, 4]]; a.box(0, 1.9, 0, 4.2, 1.95, 3, m, 'frbl'); a.quad([-4.5, 3.6, 3.4], [4.5, 3.6, 3.4], [4.5, 5.9, 0], [-4.5, 5.9, 0], r, uv); a.quad([4.5, 3.6, -3.4], [-4.5, 3.6, -3.4], [-4.5, 5.9, 0], [4.5, 5.9, 0], r, uv); for (const s of [1, -1]) g.tri(a.P(s * 4.2, 3.82, s * 3), a.P(s * 4.2, 3.82, -s * 3), a.P(s * 4.2, 5.8, 0), m); a.box(0, 1.5, 3.03, 1.6, 1.45, 0.05, WHITE, 'frlt'); a.box(0, 1.45, 3.08, 1.45, 1.35, 0.03, m, 'frlt'); a.bar([-1.4, 0.15, 3.13], [1.4, 2.75, 3.13], 0.06, WHITE); a.bar([1.4, 0.15, 3.13], [-1.4, 2.75, 3.13], 0.06, WHITE); },

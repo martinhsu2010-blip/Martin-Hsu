@@ -3,6 +3,7 @@
 // (one silhouette per building with the window cells of its full version, so the same windows are lit).
 // Generators over the plan of city.js; index.js hides a block's silhouette when its full mesh is in.
 import { CBD, LAYER, isCurtain, roofBox } from './plan.js';
+import { ads } from './signs.js';
 import { CITY, clip, rounded, area } from './city.js';
 import { Geo, TILE, lin, mat, plain, houseShell, hipRoof, landmarkCrown, STEEL, GRAVEL, LOUVRE } from './geometry.js';
 import { structure } from './pieces.js';
@@ -112,6 +113,7 @@ export function silhouette(g, b, ground) {
         if (hip) hipRoof(g, t.rect, base + t.y1 + 0.05, 0.6, Math.min(4.6, (t.rect[3] - t.rect[2]) * 0.24, (t.rect[1] - t.rect[0]) * 0.24), b.roof);
         else g.deck(t.poly, base + t.y1 + (high ? high - 0.3 : 0.05), GRAVEL);
     });
+    ads(g, b, base, false);
     if (b.crown) { if (b.crown !== 'hip') landmarkCrown(g, b, base, false); return; }
     const t = b.tiers.at(-1), [x0, x1, z0, z1] = roofBox(t), w = x1 - x0, d = z1 - z0, cx = (x0 + x1) / 2, cz = (z0 + z1) / 2, y = base + t.y1;
     if (!glassy) g.box(cx + (b.index % 2 ? 1 : -1) * w * 0.22, y + 1.57, cz + d * 0.12, 1.9, 1.57, 2.3, mat(b.wall[0], b.wall[1], 24));
