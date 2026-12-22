@@ -234,3 +234,4 @@
 2026-12-19: L2a-1 roads (#474) reviewed, CI job roads added, merged and released vh-2026-12-19-02 (D-341).
 2026-12-19: vh-2026-12-19-02 phone-tested (roads, FPS fine); Martin wants wider, realistic roads; L2a-2 part A prompt written (D-342).
 2026-12-21: C4 leak gate in `t032-l1s1.yml` changed to the D-305 rule (#492, D-353); 4 CI runs, 16 terrain jobs, 0 failures.
+2026-12-22: T-032 TB2 black frames in towns fixed (#507, D-361), released vh-2026-12-21-08; Martin's A/B (no town clean, townfx=63 still black) pointed at geometry, not shading.
