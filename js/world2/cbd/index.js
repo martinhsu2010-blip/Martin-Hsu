@@ -9,7 +9,7 @@
 //   CBD.near facade bands of a few storeys switch to instanced kit bays in front of the painted
 //            wall, which is always drawn, so nothing disappears when a band switches.
 import { CBD } from './plan.js';
-import { CITY, planCity, mapLayer } from './city.js';
+import { CITY, planCity, colliders as planColliders, mapLayer } from './city.js';
 import { paintLayers, layerTexture } from './paint.js';
 import { createMaterials, lightMaterials } from './material.js';
 import { Geo, loadKit, ARCH, archetype, bands as planBands, shell, detail, extra, prop, crown } from './geometry.js';
@@ -33,9 +33,60 @@ export function installCbd({ THREE: T, CANNON: C, scene, physicsWorld, heightAt,
     let state = 'idle', job = null, gen = 0, parts = null, kit = null, renderer = null, view = null, compiling = false, hemi = null, step = '';
     let kept = null;   // the materials outlive a disposal: their programs are small, and recompiling them is the only hitch of a return
 
-    function colliders() {}
-    function dropColliders() {}
-    const spots = [], live = [], bodies = [];
+    // ---- colliders: compound static bodies within CBD.reach of the player or the driven car.
+    const spots = planColliders(city), bodies = new Array(spots.length).fill(null), live = new Uint8Array(spots.length);
+    let lastX = NaN, lastZ = NaN, lastU = NaN, lastV = NaN, owed = false;
+    const UP = new C.Vec3(0, 1, 0);
+    // Upright prism about its own centre (cannon tests its face normals against the origin).
+    function prism(poly, h, x, z) {
+        const n = poly.length, v = [], faces = [];
+        for (const y of [-h, h]) for (const [a, b] of poly) v.push(new C.Vec3(a - x, y, b - z));
+        // The plan's order is counter-clockwise from above: the top face as it is, the bottom reversed.
+        for (let k = 0; k < n; k++) { const q = (k + 1) % n; faces.push([k, q, n + q, n + k]); }
+        faces.push(Array.from({ length: n }, (_, k) => n + k), Array.from({ length: n }, (_, k) => n - 1 - k));
+        return new C.ConvexPolyhedron({ vertices: v, faces });
+    }
+    function bodyFor(i) {
+        if (bodies[i]) return bodies[i];
+        const s = spots[i], a = s.items, body = new C.Body({ mass: 0, type: C.Body.STATIC, material: material || undefined });
+        for (let k = 0; k < a.length; k += 7) body.addShape(new C.Box(new C.Vec3(a[k + 3], a[k + 4], a[k + 5])), new C.Vec3(a[k] - s.x, a[k + 1], a[k + 2] - s.z), new C.Quaternion().setFromAxisAngle(UP, a[k + 6]));
+        for (const [poly, y0, y1] of s.prisms) { const n = poly.length, x = poly.reduce((p, q) => p + q[0], 0) / n, z = poly.reduce((p, q) => p + q[1], 0) / n; body.addShape(prism(poly, (y1 - y0) / 2, x, z), new C.Vec3(x - s.x, (y0 + y1) / 2, z - s.z)); }
+        body.position.set(s.x, base, s.z);
+        body.previousPosition.copy(body.position);
+        body.interpolatedPosition.copy(body.position);
+        body.aabbNeedsUpdate = true;
+        body.cityBlock = { x: Math.floor(s.x / 120), z: Math.floor(s.z / 120), margin: s.r + 1 };
+        body.cbdIndex = i;
+        stats.bodiesMade++;
+        return bodies[i] = body;
+    }
+    // Checked every 2 m; at most two bodies are made in a frame, nearest first (`owed`: more to do).
+    function colliders(x, z, u, v, force) {
+        if (!force && !owed && (x - lastX) ** 2 + (z - lastZ) ** 2 < 4 && (u - lastU) ** 2 + (v - lastV) ** 2 < 4) return;
+        lastX = x; lastZ = z; lastU = u; lastV = v;
+        let made = 0;
+        do {
+            owed = false;
+            let best = -1, bd = Infinity;
+            for (let i = 0; i < spots.length; i++) {
+                const s = spots[i], d = Math.min(Math.hypot(s.x - x, s.z - z), Math.hypot(s.x - u, s.z - v)) - s.r;
+                if (live[i]) { if (d > CBD.reach + CBD.hysteresis) { physicsWorld.removeBody(bodies[i]); live[i] = 0; stats.live--; if (bodyCap) bodyCap.live--; } }
+                else if (d <= CBD.reach) { if (d < bd) { bd = d; best = i; } }
+                else if (bodies[i] && d > 260) bodies[i] = null;
+            }
+            if (best < 0) break;
+            if (stats.live >= CBD.maxBodies || bodyCap && bodyCap.live >= bodyCap.max) { stats.dropped++; break; }
+            physicsWorld.addBody(bodyFor(best)); live[best] = 1; stats.live++; if (bodyCap) bodyCap.live++;
+            owed = true; made++;
+        } while (force || made < 2);
+        stats.peak = Math.max(stats.peak, stats.live);
+    }
+    function dropColliders() {
+        for (let i = 0; i < spots.length; i++) { if (live[i]) { physicsWorld.removeBody(bodies[i]); if (bodyCap) bodyCap.live--; } live[i] = 0; bodies[i] = null; }
+        stats.live = 0;
+        lastX = lastZ = lastU = lastV = NaN;
+        owed = false;
+    }
 
     // ---- instanced meshes of fixed capacity, refilled in place.
     const EVERY = new T.Sphere(new T.Vector3(CITY.core[0], base, CITY.core[1]), 3000);
@@ -440,7 +491,41 @@ export function installCbd({ THREE: T, CANNON: C, scene, physicsWorld, heightAt,
         }
     }
 
-    function clampCamera() { return false; }
+    // Third-person camera: on the segment from the subject to the camera, stop in front of the first
+    // building. ../index.js calls this before the frame is drawn; no allocation.
+    const PADS = [0.55, 0.25, 0.05];   // the widest margin that leaves the subject outside
+    function entry(t, pad, sx, sy, sz, dx, dy, dz) {
+        let a = 0, b = 1, outside = sy < t.y0 || sy > t.y1;
+        if (Math.abs(dy) < 1e-6) { if (outside) return 1; }
+        else { const u = (t.y0 - sy) / dy, v = (t.y1 - sy) / dy; a = Math.max(a, Math.min(u, v)); b = Math.min(b, Math.max(u, v)); }
+        for (let i = 0; i < t.planes.length; i += 3) {
+            const nx = t.planes[i], nz = t.planes[i + 1], s = nx * sx + nz * sz - t.planes[i + 2] - pad, d = nx * dx + nz * dz;
+            if (s > 0) outside = true;
+            if (Math.abs(d) < 1e-6) { if (s > 0) return 1; }
+            else if (d < 0) a = Math.max(a, -s / d);
+            else b = Math.min(b, -s / d);
+        }
+        return !outside ? -1 : a < b ? a : 1;
+    }
+    function clampCamera(p, sx, sy, sz) {
+        const dx = p.x - sx, dy = p.y - sy, dz = p.z - sz;
+        if (dx * dx + dy * dy + dz * dz > 900) return false;   // a free camera, not the follow camera
+        let best = 1;
+        for (let q = 0; q < blocks.length; q++) {
+            const b = blocks[q];
+            if (sx < b.x0 - 32 || sx > b.x1 + 32 || sz < b.z0 - 32 || sz > b.z1 + 32) continue;
+            for (let i = 0; i < b.prisms.length; i++) for (let k = 0; k < 3; k++) {
+                const hit = entry(b.prisms[i], PADS[k], sx, sy, sz, dx, dy, dz);
+                if (hit >= 0) { best = Math.min(best, hit); break; }
+            }
+        }
+        if (best >= 1) return false;
+        p.x = sx + dx * best; p.y = sy + dy * best; p.z = sz + dz * best;
+        // Squeezed against a wall: look over the subject's head instead of through it.
+        const left = best * Math.sqrt(dx * dx + dy * dy + dz * dz);
+        if (left < 1.4) p.y += (1.4 - left) * 0.5;
+        return true;
+    }
     return {
         update, dispose, stats, plan: city, base, CBD, CITY, map: mapLayer(city), clampCamera, blocks, RADII,
         // Resolves when the far level can be built (../index.js then primes the spawn point).
