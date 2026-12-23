@@ -467,9 +467,11 @@ export function installCbd({ THREE: T, CANNON: C, scene, physicsWorld, heightAt,
         }
         return true;
     }
-    // At the first load, far from the river: its water comes some frames later, when its programs are compiled.
+    // Far from all water: 200 m from the river, and beyond the 125 m within which jets are drawn.
+    const farFromWater = (x, z) => !(kit.river && kit.river.away(x, z) <= 200) && wet.list.every(f => Math.hypot(f.x - x, f.z - z) > 125);
+    // At the first load, far from the water: it comes some frames later, when its programs are compiled.
     function lateWater(force, x, z) {
-        const L = kit.late, far = kit.river.away(x, z) > 200;
+        const L = kit.late, far = farFromWater(x, z);
         if (force ? far : !renderer?.compile) return;
         if (!force && far && !L.compiling) { L.compiling = true; for (const o of L) renderer.compile(o, view, scene); return; }
         if (!force && far && !programsReady()) return;
@@ -478,8 +480,8 @@ export function installCbd({ THREE: T, CANNON: C, scene, physicsWorld, heightAt,
     }
     function reveal(all, x, z) {
         if (!kit.group.parent) scene.add(kit.group);
-        if (kit.river && !kept.wet) {
-            if (all && kit.river.away(x, z) > 200) { kit.late = kit.river.waters; kit.queue = kit.queue.filter(q => !kit.late.includes(q[0])); }
+        if (!kept.wet) {
+            if (all && farFromWater(x, z)) { kit.late = [...(kit.river ? kit.river.waters : []), ...kit.water.meshes]; kit.queue = kit.queue.filter(q => !kit.late.includes(q[0])); }
             else kept.wet = true;
         }
         do {
@@ -580,10 +582,9 @@ export function installCbd({ THREE: T, CANNON: C, scene, physicsWorld, heightAt,
         }
         colliders(x, z, u, v, force);
         if (kit) {
-            if (kit.water) { kit.water.tick(dt); if (stats.ready) { const eye = view && !force ? view.position : null; kit.water.update(eye ? eye.x : x, eye ? eye.z : z, force); } }
+            if (kit.water) { kit.water.tick(dt); if (stats.ready && kit.late) lateWater(force, x, z); if (stats.ready && !kit.late) { const eye = view && !force ? view.position : null; kit.water.update(eye ? eye.x : x, eye ? eye.z : z, force); } }
             lightMaterials(kit.mats.shared, sunVector, sunLight, hemi || (hemi = scene.children.find(o => o.isHemisphereLight)), scene.fog);
             if (kit.river && stats.ready) {
-                if (kit.late) lateWater(force, x, z);
                 if (fleet) fleet.update(x, z, u, v);
                 kit.river.update(view && !force ? view.position : { x, y: base + 2, z }, fleet);
             }
