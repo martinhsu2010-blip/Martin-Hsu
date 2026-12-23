@@ -1,0 +1,20 @@
+# Claude-impl prompt — T-032 L3a-4: north city touch-up (no detached houses, a few more towers, finer open parks) (HIGH: draw calls, colliders, memory)
+
+What this is for: Martin's review of L3a-3 (vh-2026-12-23-01): the detached houses on the edge look out of place in a big city, parks need to be finer, and the park walls look very strange. Expected: Claude-impl about 1 day, Claude review 3-5 h (long local gates), Martin one 10-minute phone test.
+
+**Role: Claude-impl** (`AGENTS.md` Claude-implementer section; separate conversation; never merge, review or release; never touch `sw.js`, docs, `specs/`, `.github/`, `index.html`). One PR on `claude-impl/T-032-L3a-4-city-polish` from latest `main` (say the SHA). Standing amendments of `specs/T-032-L3a-1-claude-impl-prompt.md` apply (unsolvable item = reported residual, never a question; own thresholds adjustable inside hard limits; equivalent-strict rewrites with a before/after table; new gates first and shown failing on the baseline; Playwright 1.55.0; report once after every GitHub CI job on the final head is green, listing each job). Everything stays behind `?world=2&cbd=1`. Original designs only.
+
+## Items (separate commits)
+1. **No detached houses anywhere in the city** (suburb ring, sparse ring, villa district). Replace with buildings in the same language as the city: stone and brick perimeter blocks of 4-9 storeys with courtyards, townhouse rows built wall to wall, corner buildings, shop ground floors. The wealthy district stays a wealthy district, but urban: elegant mansion blocks and luxury apartment houses with courtyard gardens, roof terraces and fine entrances. School, church and sports ground stay, drawn as city buildings. The edge still steps down softly (lower blocks, tree belts, open green), with no dark square farm plots.
+2. **A moderate number of extra high-rises** (about 15-25, mostly mid ring, classic stone and glass mixed), keeping one clear skyline peak in the core.
+3. **Parks finer, and no walls.** Remove every perimeter wall, fence, hedge wall and gate arch of the parks: they open straight onto the pavement. Design each park with care seen from 2 m away: paving patterns, edged paths, stone-rimmed water, sculpted centrepieces, layered planting (flower beds, shrubs, at least three tree shapes), pergolas, lamps and benches of better shape, lawn borders no higher than 0.3 m. Player walks in from any side.
+
+## Budgets (PHONE_MED, worst of at least 28 views; report before/after)
+Added draw calls <= 80; added triangles <= 500 k (PHONE_LOW <= 240 k); at most 2 atlases <= 1024 (PHONE_LOW 512); retained heap <= 32 MiB, after leaving <= +0.25 MiB; build slices <= 4 ms; no hitch > 100 ms; planning at load <= 1.3 x today; worst frame <= 1.7 x the demo block. Over budget: shrink near radius, then decoration; report which.
+
+## Gates
+CB1-CB11 keep passing (rules about houses or park fences rewritten equivalent-strict, with a table; CB7 solid drops the removed park fences only). New CB12: no detached single house in the plan (every residential building shares a wall with a neighbour or has >= 4 storeys and >= 300 m2), and no collider taller than 0.3 m along any park edge except trees, lamps and furniture. Update minimap, `tools/world_preview/`, comparison PNGs under `tools/world2/cbd_compare/` (folder <= 3 MB: former villa district, former suburb street, central park near and from above, skyline).
+
+Files: `js/world2/cbd/*`, `js/world2/index.js` (flag, loader, minimap only), `tools/world2/cbd_*`, `tools/world2/cbd_compare/*`, `tools/world_preview/*`. Anything else: residual.
+Stop rules (only these): changing an existing test or threshold other than equivalent-strict rewrites (the budget raises above are approved); a file outside the list; a budget still exceeded after the cheapest options (deliver, say which).
+Report once: SHA, counts, gate numbers, budget table, image paths, CI job list, phone URL `https://martinhsu2010-blip.github.io/Martin-Hsu/?world=2&fps=1&cbd=1`, what was not verified.
