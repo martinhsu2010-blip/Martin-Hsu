@@ -99,7 +99,14 @@ LIB = """(() => {
     };
     let bare = false;
     if (w.sky) { const u = w.sky.uniforms.uCloud.value, set = u.set; u.set = (cu, ci, storm, stars) => set.call(u, bare ? 0 : cu, bare ? 0 : ci, storm, stars); }
-    K.cloudless = on => { bare = on; };
+    // At once too: the sky writes the uniform only when something changed.
+    let cover = null;
+    K.cloudless = on => {
+        bare = on;
+        if (!w.sky) return;
+        const v = w.sky.uniforms.uCloud.value;
+        if (on) { cover = [v.x, v.y]; v.x = v.y = 0; } else if (cover) { [v.x, v.y] = cover; cover = null; }
+    };
     const hsv = (r, g, b) => {
         const m = Math.max(r, g, b), n = Math.min(r, g, b), c = m - n;
         const h = c < 1e-6 ? 0 : m === r ? ((g - b) / c + 6) % 6 : m === g ? (b - r) / c + 2 : (r - g) / c + 4;
