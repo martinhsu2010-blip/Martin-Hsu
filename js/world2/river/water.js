@@ -21,16 +21,28 @@ function* ripplePixels() {
         if (l > 2) waves.push([x, z, Math.floor(rnd() * n), Math.pow(l, -1.45), 0]);
     }
     for (let k = 0; k < 26; k++) waves.push([Math.floor(rnd() * 7) - 3, (2 + Math.floor(rnd() * 15)) * (rnd() < 0.5 ? -1 : 1), Math.floor(rnd() * n), 0.6 + 0.5 * rnd(), 1]);
-    for (const [kx, kz, phase, amp, streak] of waves) {
-        for (let j = 0, i = 0; j < n; j++) {
-            const row = kz * j + phase;
-            for (let x = 0; x < n; x++, i++) {
-                const a = row + kx * x, s = sin[a & 255];
-                if (streak) acc[3][i] += amp * s;
-                else { const c = sin[a + 64 & 255] * amp; acc[0][i] += kx * c; acc[1][i] += kz * c; acc[2][i] += amp * s; }
-            }
-            if (j % 24 === 23) yield;
+    // Row by row: waves with the same |kx| add up to one cosine and one sine of it, and both halves of a row
+    // follow from the same two sums. Channels: slope x, slope z, height, current lines.
+    const K = [...new Set(waves.map(w => Math.abs(w[0])))], at = waves.map(w => K.indexOf(Math.abs(w[0]))), m = K.length, even = new Float64Array(m * 4), odd = new Float64Array(m * 4);
+    for (let j = 0; j < n; j++) {
+        even.fill(0); odd.fill(0);
+        for (let w = 0; w < waves.length; w++) {
+            const [kx, kz, phase, amp, streak] = waves[w], a = kz * j + phase, S = sin[a & 255] * amp, C = sin[a + 64 & 255] * amp, q = Math.sign(kx), o = at[w] * 4;
+            if (streak) { even[o + 3] += S; odd[o + 3] += q * C; continue; }
+            even[o] += kx * C; odd[o] -= kx * q * S; even[o + 1] += kz * C; odd[o + 1] -= kz * q * S; even[o + 2] += S; odd[o + 2] += q * C;
         }
+        for (let x = 0; x <= n / 2; x++) {
+            let e0 = 0, e1 = 0, e2 = 0, e3 = 0, o0 = 0, o1 = 0, o2 = 0, o3 = 0;
+            for (let k = 0, o = 0; k < m; k++, o += 4) {
+                const a = K[k] * x, c = sin[a + 64 & 255], d = sin[a & 255];
+                e0 += even[o] * c; e1 += even[o + 1] * c; e2 += even[o + 2] * c; e3 += even[o + 3] * c;
+                o0 += odd[o] * d; o1 += odd[o + 1] * d; o2 += odd[o + 2] * d; o3 += odd[o + 3] * d;
+            }
+            const l = j * n + x, r = j * n + (n - x & 255);
+            acc[0][l] = e0 + o0; acc[1][l] = e1 + o1; acc[2][l] = e2 + o2; acc[3][l] = e3 + o3;
+            acc[0][r] = e0 - o0; acc[1][r] = e1 - o1; acc[2][r] = e2 - o2; acc[3][r] = e3 - o3;
+        }
+        if (j % 8 === 7) yield;
     }
     for (let c = 0; c < 4; c++) {
         const a = acc[c]; let s = 0;
@@ -62,13 +74,15 @@ function* mapPixels(T, bedAt) {
     for (const b of [BASTION.N, BASTION.S]) stamp(b.x, b.z, b.r + 16, (x, z) => Math.hypot(x - b.x, z - b.z) - b.r);
     for (const [kind, x, z, ry] of BOATS) { const [l, q] = HULL[kind], c = Math.cos(ry), s = Math.sin(ry); stamp(x, z, l + 8, (px, pz) => { const dx = px - x, dz = pz - z, u = Math.abs(dx * c - dz * s), v = Math.abs(dx * s + dz * c); return Math.max(u - q * (1 - ss(0.55, 1.05, v / l) * 0.8), v - l); }); }
     yield;
+    // Stream line: metres from the middle, spread round the island.
+    const mids = Float64Array.from({ length: w }, (_, i) => middle(X(i))), pushes = mids.map((_, i) => ISLAND.b * Math.max(0, 1 - ((X(i) - ISLAND.x) / (ISLAND.a + 14)) ** 2) * 0.9);
+    const angle = (x, z) => Math.abs(((Math.atan2(z - WEIR.z, x - WEIR.x) - WEIR.phi + 3 * Math.PI) % TAU) - Math.PI);
     for (let j = 0, k = 0; j < h; j++) {
         const z = Z(j);
         for (let i = 0; i < w; i++, k++) {
-            const x = X(i), r = Math.hypot(x - WEIR.x, z - WEIR.z), a = Math.abs(((Math.atan2(z - WEIR.z, x - WEIR.x) - WEIR.phi + 3 * Math.PI) % TAU) - Math.PI), out = r - WEIR.r1;
-            const boil = out > -3 ? (1 - ss(2, 46, out)) * (1 - ss(WEIR.half - 0.05, WEIR.half + 0.25, a)) : 1;
-            // Stream line: metres from the middle, spread round the island.
-            const mid = middle(x), dx = (x - ISLAND.x) / (ISLAND.a + 14), push = ISLAND.b * Math.max(0, 1 - dx * dx) * 0.9, off = z - mid, psi = off - Math.sign(off || 1) * push * Math.exp(-Math.abs(off) / 50);
+            const x = X(i), dx = x - WEIR.x, dz = z - WEIR.z, out = Math.sqrt(dx * dx + dz * dz) - WEIR.r1;
+            const boil = out >= 46 ? 0 : out > -3 ? (1 - ss(2, 46, out)) * (1 - ss(WEIR.half - 0.05, WEIR.half + 0.25, angle(x, z))) : 1;
+            const push = pushes[i], off = z - mids[i], psi = push ? off - Math.sign(off || 1) * push * Math.exp(-Math.abs(off) / 50) : off;
             // Over the steps that go down into the river the water is as deep as they are.
             const step = dist[k] < 0 ? floorAt(x, z, 0.4) : null, bed = step !== null && step < 0 ? step : bedAt(x, z);
             wade[k] = step !== null && step < 0 ? 1 : 0;
@@ -295,15 +309,14 @@ export function* waterSteps({ T, city, bedAt, materials, low, name }) {
         x.onUpdate = () => { x.image.data = null; x.onUpdate = null; };
         return x;
     };
-    const run = function* (it) { let r; while (!(r = it.next()).done) yield; return r.value; };
     name('ripples');
-    const ripple = texture(yield* run(ripplePixels()), 256, 256, { mip: true });
+    const ripple = texture(yield* ripplePixels(), 256, 256, { mip: true });
     yield;
     name('water map');
-    const { px, cells } = yield* run(mapPixels(T, bedAt)), map = texture(px, ...MAP, { type: T.HalfFloatType });
+    const { px, cells } = yield* mapPixels(T, bedAt), map = texture(px, ...MAP, { type: T.HalfFloatType });
     yield;
     name('reflections');
-    const strip = yield* run(cityPixels(T, city, city.props.tree, city.props.lamp)), view = low ? null : texture(strip.px, 512, STRIP.north + STRIP.south), lights = texture(strip.lights, 512, 2);
+    const strip = yield* cityPixels(T, city, city.props.tree, city.props.lamp), view = low ? null : texture(strip.px, 512, STRIP.north + STRIP.south), lights = texture(strip.lights, 512, 2);
     yield;
     name('water');
     const u = materials.water.uniforms;

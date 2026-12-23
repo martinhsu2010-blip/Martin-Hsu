@@ -101,7 +101,7 @@ export function* riverSteps({ T, Geo, group, mats, city, base, heightAt, water, 
     own.fall.uniforms.uRipple.value = wet.ripple;
     add(wet.sheet);
     yield;
-    weirWater({ T, heightAt, water, materials: own, centre: riverCenter, width: riverWidth }).forEach(add);
+    const waters = [wet.sheet, ...weirWater({ T, heightAt, water, materials: own, centre: riverCenter, width: riverWidth }).map(add)];
     wet.sheet.onShow = () => { water.shared.uRiver.value = 1; };
     yield;
 
@@ -129,7 +129,8 @@ export function* riverSteps({ T, Geo, group, mats, city, base, heightAt, water, 
         tour.instanceMatrix.needsUpdate = true;
     }
     return {
-        triangles, materials, near, tour, sheet: wet.sheet,
+        triangles, materials, near, tour, sheet: wet.sheet, waters,
+        away: (x, z) => Math.hypot(Math.max(0, SHEET.x0 - x, x - SHEET.x1), Math.max(0, SHEET.z0 - z, z - SHEET.z1)),
         update(p, fleet) { show(p); if (fleet) sail(fleet); },
         dispose() {
             water.shared.uRiver.value = 0;

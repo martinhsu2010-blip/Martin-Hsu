@@ -13,7 +13,7 @@ R6  `colour`: in 6 fixed day views the mean water colour differs from the sky ju
     `budget`: draw calls and triangles of city and river, worst of 24 views (PHONE_LOW too).
     `build`: longest slice of a build (median of 15 builds) and hitch while the city appears (CB5's median of 3); run it alone.
     `memory`: retained heap, and heap after leaving.
-    `load`: load time with the flag against BASE, median of interleaved loads.
+    `load`: load time with the flag against BASE, median of interleaved loads (--rounds 7 on a busy machine).
     `cost`: frame time of water-filled views against the same views of BASE, median of 3 interleaved rounds (--rounds 9 on a busy machine).
 Usage: python3 tools/world2/cbd_river_check.py [--only walk,climb] [--span 0-20] [--baseline] [PROFILE ...]
 --baseline serves the code of BASE: walk, climb, drive, tour and colour must fail there.
@@ -339,18 +339,30 @@ def build(a, profile):
     return slices[7][0] <= 4 and all(x[2] for x in slices) and r['hitchMs'] <= 100 and r['blockHitchMs'] <= 100 and not errors, dict(sliceMs=slices[7][0], slices=[x[:2] for x in slices], **r, errors=errors[:3])
 
 
+# At the first load the water waits for its programs (cbd/index.js, lateWater): it has to come by itself, and at once near the river.
+LATE = """async near => {
+    const {world2: w, PLAYER, camera} = __VH, p = PLAYER.body.position, river = w.cbd.river, shown = () => river.waters.filter(o => o.visible).length, before = shown(), t = performance.now();
+    if (near) { p.set(-60, 4, 335); w.prime(-60, 335); }
+    let frames = 0;
+    if (!near) for (; frames < 2000 && shown() < river.waters.length; frames++) { w.update(p.x, p.z, 1 / 60); S.draw(); await new Promise(r => setTimeout(r, 1)); }
+    return {distance: Math.round(river.away(p.x, p.z)), before, after: shown(), of: river.waters.length, frames, ms: Math.round(performance.now() - t)};
+}"""
+
+
 def load(a, profile):
     """Milliseconds from navigation to the first settled frame of the city, pages with the code of BASE and of the head in turn."""
-    ms = dict(main=[], head=[])
-    for k in range(a.rounds * 2):
+    ms, late = dict(main=[], head=[]), []
+    for k in range(max(5, a.rounds) * 2):
         side = ('main', 'head')[(k + k // 2) % 2]
         t = time.time()
         ctx, page, errors, _ = session(a, profile, (480, 222), baseline=side == 'main')
         ms[side].append(dict(total=round((time.time() - t) * 1000), install=page.evaluate('Math.round(__VH.world2.installMs)'), bake=page.evaluate('Math.round(__VH.world2.bakeMs)')))
+        if side == 'head' and len(late) < 2:
+            late.append(page.evaluate(LATE, len(late) == 1))
         ctx.close()
     med = {s: {k: sorted(r[k] for r in rows)[len(rows) // 2] for k in rows[0]} for s, rows in ms.items()}
     delta = med['head']['total'] - med['main']['total']
-    return delta <= 400, dict(deltaMs=delta, median=med, runs=ms)
+    return delta <= 400 and all(v['after'] == v['of'] and v['frames'] < 200 for v in late), dict(deltaMs=delta, late=late, median=med, runs=ms)
 
 
 def cost(a, profile):

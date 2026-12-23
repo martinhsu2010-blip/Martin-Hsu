@@ -419,8 +419,21 @@ export function installCbd({ THREE: T, CANNON: C, scene, physicsWorld, heightAt,
         }
         return true;
     }
-    function reveal(all) {
+    // At the first load, far from the river: its water comes some frames later, when its programs are compiled.
+    function lateWater(force, x, z) {
+        const L = kit.late, far = kit.river.away(x, z) > 200;
+        if (force ? far : !renderer?.compile) return;
+        if (!force && far && !L.compiling) { L.compiling = true; for (const o of L) renderer.compile(o, view, scene); return; }
+        if (!force && far && !programsReady()) return;
+        kit.late = null; kept.wet = true;
+        for (const o of L) { o.shown = o.visible = true; if (o.onShow) o.onShow(); }
+    }
+    function reveal(all, x, z) {
         if (!kit.group.parent) scene.add(kit.group);
+        if (kit.river && !kept.wet) {
+            if (all && kit.river.away(x, z) > 200) { kit.late = kit.river.waters; kit.queue = kit.queue.filter(q => !kit.late.includes(q[0])); }
+            else kept.wet = true;
+        }
         do {
             const next = kit.queue.shift();
             if (!next) break;
@@ -512,7 +525,7 @@ export function installCbd({ THREE: T, CANNON: C, scene, physicsWorld, heightAt,
         if (state === 'building') { if (run(force ? Infinity : CBD.sliceMs)) { state = 'ready'; stats.builds++; } }
         if (state === 'ready') {
             const eye = view && !force ? view.position : null, ex = eye ? eye.x : x, ey = eye ? eye.y : base + 2, ez = eye ? eye.z : z;
-            if (!stats.ready) { if (!compiling && !force) show(); else if (force || programsReady()) reveal(force); }
+            if (!stats.ready) { if (!compiling && !force) show(); else if (force || programsReady()) reveal(force, x, z); }
             else stream(ex, ey, ez, force);
             if (force) stream(ex, ey, ez, true);
             if (stats.ready) { const P = kit.props; if (force || !((ex - P.x) ** 2 + (ez - P.z) ** 2 < RADII.STEP ** 2)) fillProps(ex, ez); else lights(false); }
@@ -521,6 +534,7 @@ export function installCbd({ THREE: T, CANNON: C, scene, physicsWorld, heightAt,
         if (kit) {
             lightMaterials(kit.mats.shared, sunVector, sunLight, hemi || (hemi = scene.children.find(o => o.isHemisphereLight)), scene.fog);
             if (kit.river && stats.ready) {
+                if (kit.late) lateWater(force, x, z);
                 if (fleet) fleet.update(x, z, u, v);
                 kit.river.update(view && !force ? view.position : { x, y: base + 2, z }, fleet);
             }
@@ -577,7 +591,7 @@ export function installCbd({ THREE: T, CANNON: C, scene, physicsWorld, heightAt,
         floorAt: (x, z) => { const f = city.floorAt(x, z); return f === null ? null : base + f; },
         attach(r, camera) { renderer = r; view = camera; if (kit?.near && stats.ready) lod(kit.near, camera, false); },
         // Nothing left to build round the camera.
-        get settled() { return stats.ready && !job && !stats.pending; },
+        get settled() { return stats.ready && !job && !stats.pending && !kit.late; },
         get state() { return state; }, get group() { return kit && kit.group; }, get near() { return kit && kit.near; }, get compiling() { return compiling; },
         spots, liveSet: live, liveBodies: () => bodies.filter((b, i) => live[i])
     };
