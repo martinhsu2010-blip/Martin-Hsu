@@ -16,6 +16,8 @@ import { Geo, lin, loadKit, ARCH, archetype, bands as planBands, shell, detail, 
 import { structure } from './pieces.js';
 import { lampAt, signalState, laneGraph } from './signals.js';
 import { groundSteps, skylineSteps, farTree } from './far.js';
+import { solids } from './solids.js';
+import { createFountains, design, prepare } from '../fountains.js';
 import { riverSteps, installFleet } from '../river/index.js';
 
 const PAINT = [0xc9ccce, 0xf0efe9, 0x24272b, 0x8f2b2b, 0x2f5f8f, 0x5a6a5a, 0xd9a83c, 0x3f8f86, 0x7a5a44, 0xb0522f, 0x9fb4c4, 0x4a3f5a].map(h => lin(h));   // of the parked cars
@@ -32,6 +34,46 @@ const NEARER = 0.7;
 // Kind, radius, capacity, and which variant of the kind (the fifth number of a prop) the pool draws; none: all.
 export const PROPS = { trunk: ['tree', 100, 240], leaves: ['tree', 100, 240, 1], poplars: ['tree', 100, 110, 2], blossom: ['tree', 100, 110, 3], willows: ['tree', 100, 30, 4], lamp: ['lamp', 110, 90, 1], lantern: ['lamp', 110, 60, 2], bench: ['bench', 60, 30, 1], seat: ['bench', 60, 40, 2], bin: ['bin', 60, 12], bollard: ['bollard', 60, 56], rail: ['rail', 80, 48], car: ['car', 95, 90], van: ['van', 95, 24], signal: ['signal', 130, 26], mark: ['mark', 150, 1100], pool: ['pool', 130, 200] };
 
+// ---- T-035-1: the fountains and ponds. Their stone is part of the blocks (pieces.js); the water is ../fountains.js.
+const WET = ['fountain', 'sphere', 'jet', 'basin', 'shore'];
+const ringOf = (r, n, half, y1) => Array.from({ length: n }, (_, k) => { const a = k * Math.PI * 2 / n; return [r * Math.sin(a), r * Math.cos(a), r * Math.tan(Math.PI / n) + half * 0.5, half, 0, y1, a]; });
+// What is solid of a basin: its rim and what stands in it, no longer a block over the whole of it.
+const RIM = {
+    fountain: () => [...ringOf(6.05, 14, 0.32, 0.72), [0, 0, 1.35, 1.35, 0, 1.5], [0, 0, 1.9, 1.9, 1.5, 2.2]], sphere: () => [...ringOf(3.32, 10, 0.28, 0.54), [0, 0, 1.05, 1.05, 0, 1.6]],
+    basin: e => e.r ? ringOf(e.r + 0.1, 10, 0.22, 0.3) : [-1, 1].flatMap(s => [[0, s * (e.hz + 0.2), e.hx + 0.4, 0.2, 0, 0.3], [s * (e.hx + 0.2), 0, 0.2, e.hz, 0, 0.3]])
+};
+function openBasins(spots, city) {
+    const near = (a, b) => Math.abs(a - b) < 2e-3;
+    for (const c of city.cells) for (const e of c.extras) {
+        if (!RIM[e.kind]) continue;
+        const ry = e.ry || 0, C = Math.cos(ry), S = Math.sin(ry), y = e.lift || 0; let spot = null;
+        for (const [x, z, hx, hz] of solids(e)) for (const g of spots) for (let i = 0; i < g.items.length; i += 7) if (near(g.items[i], x) && near(g.items[i + 2], z) && near(g.items[i + 3], hx) && near(g.items[i + 5], hz)) { spot = g; g.items = Float32Array.from([...g.items.slice(0, i), ...g.items.slice(i + 7)]); break; }
+        if (!spot) continue;
+        const more = RIM[e.kind](e).flatMap(([u, v, hx, hz, y0, y1, r = 0]) => [e.x + u * C + v * S, y + (y0 + y1) / 2, e.z - u * S + v * C, hx, (y1 - y0) / 2, hz, r + ry]);
+        for (let i = 0; i < more.length; i += 7) spot.r = Math.max(spot.r, Math.hypot(more[i] - spot.x, more[i + 2] - spot.z) + Math.hypot(more[i + 3], more[i + 5]));
+        spot.items = Float32Array.from([...spot.items, ...more]);
+    }
+    return spots;
+}
+const inRing = (P, x, z) => { let c = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) if ((P[i][1] > z) !== (P[j][1] > z) && x < (P[j][0] - P[i][0]) * (z - P[i][1]) / (P[j][1] - P[i][1]) + P[i][0]) c = !c; return c; };
+export function waters(city, base) {
+    const list = [], basins = [], POND = 0.24;
+    for (const c of city.cells) for (const e of c.extras) {
+        if (!WET.includes(e.kind)) continue;
+        const f = { kind: e.kind, x: e.x, z: e.z, y: base + (e.lift || 0) + CBD.walk, ry: e.ry || 0 };
+        if (e.kind === 'basin') Object.assign(f, e.r ? { r: e.r } : { hx: e.hx, hz: e.hz });
+        if (e.kind === 'jet') Object.assign(f, { h: e.h, basin: POND });
+        // The rings of the two jets on a pond: rows at u = +-6.6 with one point each.
+        if (e.kind === 'shore') { const jets = c.extras.filter(q => q.kind === 'jet'); Object.assign(f, { kind: 'pond', ring: e.pts, basin: POND, depth: 1.1, bed: 3, a: jets.length ? [2, Math.abs(jets[0].x - e.x), 400, 1] : null }); }
+        list.push(f);
+        if (e.kind === 'jet') continue;
+        const level = Math.min(...design(f).pools.map(p => p.y)), b = { x: e.x, z: e.z, level, depth: level - f.y, c: Math.cos(f.ry), s: Math.sin(f.ry), r: e.kind === 'fountain' ? 5.8 : e.kind === 'sphere' ? 3.1 : e.r || 0, hx: e.hx, hz: e.hz, ring: e.pts || null };
+        b.reach = b.r || (b.ring ? Math.max(...b.ring.map(p => Math.hypot(p[0] - e.x, p[1] - e.z))) : Math.hypot(e.hx, e.hz));
+        basins.push(b);
+    }
+    return { list, basins };
+}
+
 export function installCbd({ THREE: T, CANNON: C, scene, physicsWorld, heightAt, profile = '', material = null, sunVector = null, sunLight = null, bodyCap = null, river = null, water = null }) {
     const planned = performance.now(), city = river ? river.furnish(planCity(heightAt), heightAt) : planCity(heightAt), planMs = performance.now() - planned, base = city.base, device = profile.split('_')[0], N = CITY.n * CITY.n;
     const low = profile === 'PHONE_LOW', size = low ? 128 : 256;
@@ -42,7 +84,7 @@ export function installCbd({ THREE: T, CANNON: C, scene, physicsWorld, heightAt,
     let kept = null;   // the materials outlive a disposal: their programs are small, and recompiling them is the only hitch of a return
 
     // ---- colliders: compound static bodies within CBD.reach of the player or the driven car.
-    const spots = river ? [...planColliders(city), ...river.groups(base)] : planColliders(city), bodies = new Array(spots.length).fill(null), live = new Uint8Array(spots.length);
+    const own = openBasins(planColliders(city), city), spots = river ? [...own, ...river.groups(base)] : own, wet = waters(city, base), bodies = new Array(spots.length).fill(null), live = new Uint8Array(spots.length);
     let lastX = NaN, lastZ = NaN, lastU = NaN, lastV = NaN, owed = false;
     const UP = new C.Vec3(0, 1, 0);
     // Upright prism about its own centre (cannon tests its face normals against the origin).
@@ -358,6 +400,11 @@ export function installCbd({ THREE: T, CANNON: C, scene, physicsWorld, heightAt,
         }
         for (const a of [woods.instanceMatrix, woods.instanceColor, woods.geometry.attributes.iCell]) a.onUpload(dropArray);
         stats.triangles = land.geometry.index.count / 3 + sky.geometry.index.count / 3 + woods.geometry.index.count / 3 * n;
+        yield; step = 'water';
+        const data = yield* prepare(wet.list, low);
+        yield;
+        kit.water = createFountains(T, { shared: mats.shared, features: wet.list, data, low, name: 'cbd', order: -1, kept: wet.kept ||= {} });
+        for (const m of kit.water.meshes) { m.name = m.name.replace('W2 ', 'W2 cbd '); add(m); }
         yield; step = 'props';
         const quad = (m, uv) => { const g = new Geo(8); g.quad([-1, 0, 1], [1, 0, 1], [1, 0, -1], [-1, 0, -1], m, uv); return g.build(T); };
         for (const id in PROPS) {
@@ -390,6 +437,7 @@ export function installCbd({ THREE: T, CANNON: C, scene, physicsWorld, heightAt,
             if (kit.river) kit.river.dispose();
             if (fleet) fleet.dispose();
             scene.remove(kit.group);
+            kit.water?.dispose();
             for (const o of kit.group.children) drop(o);
             kept.shared.uLayers.value = null;
             kit.texture.dispose();
@@ -413,7 +461,7 @@ export function installCbd({ THREE: T, CANNON: C, scene, physicsWorld, heightAt,
     }
     function programsReady() {
         if (!renderer?.properties) return true;
-        for (const m of [kit.mats.solid, kit.mats.leaf, kit.mats.ground, kit.mats.pool, ...(kit.river ? kit.river.materials : [])]) {
+        for (const m of [kit.mats.solid, kit.mats.leaf, kit.mats.ground, kit.mats.pool, ...kit.water.materials, ...(kit.river ? kit.river.materials : [])]) {
             const programs = renderer.properties.get(m).programs;
             if (programs) for (const p of programs.values()) if (!p.isReady()) return false;
         }
@@ -518,7 +566,7 @@ export function installCbd({ THREE: T, CANNON: C, scene, physicsWorld, heightAt,
     }
 
     const distance = (x, z) => Math.hypot(Math.max(CITY.x0 - x, 0, x - CITY.x0 - CITY.n * CITY.pitch), Math.max(CITY.z0 - z, 0, z - CITY.z0 - CITY.n * CITY.pitch));
-    function update(x, z, u = x, v = z, force = false) {
+    function update(x, z, u = x, v = z, force = false, dt = 0) {
         const d = Math.min(distance(x, z), distance(u, v));
         if (d > CITY.unload) { if (state !== 'idle') dispose(); return; }
         if (state === 'idle') { if (d <= CITY.load) begin(); return; }
@@ -532,6 +580,7 @@ export function installCbd({ THREE: T, CANNON: C, scene, physicsWorld, heightAt,
         }
         colliders(x, z, u, v, force);
         if (kit) {
+            if (kit.water) { kit.water.tick(dt); if (stats.ready) { const eye = view && !force ? view.position : null; kit.water.update(eye ? eye.x : x, eye ? eye.z : z, force); } }
             lightMaterials(kit.mats.shared, sunVector, sunLight, hemi || (hemi = scene.children.find(o => o.isHemisphereLight)), scene.fog);
             if (kit.river && stats.ready) {
                 if (kit.late) lateWater(force, x, z);
@@ -578,9 +627,21 @@ export function installCbd({ THREE: T, CANNON: C, scene, physicsWorld, heightAt,
         if (left < 1.4) p.y += (1.4 - left) * 0.5;
         return true;
     }
+    // Shallow water of the fountains and ponds for wading and splashes (../swim.js); null where there is none.
+    function waterAt(x, z, out) {
+        for (const b of wet.basins) {
+            const dx = x - b.x, dz = z - b.z;
+            if (dx * dx + dz * dz > b.reach * b.reach || !b.r && !b.ring && (Math.abs(dx * b.c - dz * b.s) > b.hx || Math.abs(dx * b.s + dz * b.c) > b.hz) || b.ring && !inRing(b.ring, x, z)) continue;
+            const o = out || { flow: [0, 0] };
+            o.level = b.level; o.depth = b.depth; o.kind = 'pool'; o.flow[0] = o.flow[1] = 0;
+            return o;
+        }
+        return null;
+    }
     const fleet = river && !low ? installFleet({ CANNON: C, physicsWorld, material, plan: river }) : null;
     let graph = null;
     return {
+        waterAt, waters: wet, get water() { return kit?.water; },
         fleet, get river() { return kit && kit.river; },
         // Traffic lights and the lane graph for a later traffic task: signals.js.
         signals: city.signals, signalState: (id, seconds = clock.now()) => signalState(city.signals, id, seconds), signalClock: clock, get laneGraph() { return graph || (graph = laneGraph(city)); },
