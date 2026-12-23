@@ -12,6 +12,11 @@ import { TOWNS } from './towns/index.js';
 // A namespace import: lagoonCurrent is new in S2c-4 and a test harness may serve an older water.js.
 const { installWater, riverCenter, riverWidth } = waterModule;
 
+// T-032 L3b-1: with ?cbd=1 (and no ?town=) the great river (river/plan.js) shapes terrain and water, so its
+// plan is needed before the terrain is baked. Without the flag nothing of it is fetched.
+const search = typeof location !== 'undefined' ? new URLSearchParams(location.search) : null;
+const RIVER_PLAN = search && search.get('cbd') === '1' && !TOWNS.some(t => t.id === search.get('town')) ? await import('./river/world.js').catch(e => { console.error('river', e); return null; }) : null;
+
 const spawn = { x: 96, z: 24 }, home = { ...spawn };
 export const PLACES = { spawn, teleports: [{ id: 'START', ...spawn, h: 0, icon: '📍' }] };
 export const districtAt = () => 'world2_start';
@@ -157,6 +162,19 @@ function landMask(grid, river2EndX, towns = TOWNS.map(t => t.map)) {
     draw.townMs = townMs;
     // T-032 L3a-1 (?cbd=1): one more town layer, written after the bake.
     draw.paint = map => { const data = ctx.getImageData(0, 0, w, h); townPixels(data.data, w, h, map, left, top, px); ctx.putImageData(data, 0, 0); };
+    // T-032 L3b-1 (?cbd=1): the great river, its walks and its island.
+    draw.river = ({ water, walks, island }) => {
+        const trace = P => { ctx.beginPath(); P.forEach(([x, z], i) => i ? ctx.lineTo((x - left) / px, (z - top) / px) : ctx.moveTo((x - left) / px, (z - top) / px)); };
+        // First the pixels of open sea about it (the lagoon and the edges of the polygon) in the colour of the river.
+        const X = water.map(p => (p[0] - left) / px), Z = water.map(p => (p[1] - top) / px), x0 = Math.floor(Math.min(...X)) - 4, y0 = Math.floor(Math.min(...Z)) - 4;
+        const patch = ctx.getImageData(x0, y0, Math.ceil(Math.max(...X)) + 4 - x0, Math.ceil(Math.max(...Z)) + 4 - y0), d = patch.data;
+        for (let i = 0; i < d.length; i += 4) if (d[i] === 24 && d[i + 1] === 62 && d[i + 2] === 92) { d[i] = 42; d[i + 1] = 122; d[i + 2] = 150; }
+        ctx.putImageData(patch, x0, y0);
+        ctx.fillStyle = 'rgb(42,122,150)'; trace(water); ctx.closePath(); ctx.fill();
+        ctx.lineWidth = 1.6; ctx.strokeStyle = 'rgb(222,214,196)';
+        for (const P of walks) { trace(P); ctx.stroke(); }
+        ctx.fillStyle = 'rgb(112,150,90)'; trace(island); ctx.closePath(); ctx.fill(); ctx.lineWidth = 0.6; ctx.stroke();
+    };
     return draw;
 }
 
@@ -317,6 +335,7 @@ export function installWorld2({ THREE, CANNON, scene, physicsWorld, material, pr
     }
     const start = performance.now();
     const terrain = bakeTerrain({roads: ROADS2, junctions: JUNCTIONS});
+    if (RIVER_PLAN) RIVER_PLAN.dig(terrain);
     const { heightAt } = terrain;
     const bakeMs = performance.now() - start;
     const chunks = stream(CANNON, physicsWorld, heightAt, profile, 'Trimesh', material);
@@ -326,6 +345,7 @@ export function installWorld2({ THREE, CANNON, scene, physicsWorld, material, pr
     terrain.roadAt = roads.roadAt;
     const visual = clipmap(THREE, scene, terrain);
     const water = installWater(THREE, scene, terrain, { sunVector, sunLight, detailLayer: DETAIL_LAYER });
+    if (RIVER_PLAN) RIVER_PLAN.joinWater(THREE, water, terrain);
     const maskStart = performance.now();
     const drawLand = landMask(terrain.grid, water.river2EndX);
     // ms: the town layer alone; maskMs: the whole bake (TD7 compares it with main's installMs share).
@@ -350,10 +370,11 @@ export function installWorld2({ THREE, CANNON, scene, physicsWorld, material, pr
     const cbdFlag = typeof location !== 'undefined' && !flagTown && new URLSearchParams(location.search).get('cbd') === '1';
     let cbd = null;
     const loadCbd = () => import('./cbd/index.js').then(m => {
-        cbd = m.installCbd({ THREE, CANNON, scene, physicsWorld, heightAt, profile, material: rails.material, sunVector, sunLight, bodyCap });
+        cbd = m.installCbd({ THREE, CANNON, scene, physicsWorld, heightAt, profile, material: rails.material, sunVector, sunLight, bodyCap, river: RIVER_PLAN, water });
         [spawn.x, spawn.z] = cbd.plan.spawn;
         Object.assign(PLACES.teleports[0], spawn);   // START of the travel menu: the old one is inside a building now
         drawLand.paint(cbd.map);
+        if (RIVER_PLAN) drawLand.river(RIVER_PLAN.mapLayer());
         return cbd.load().catch(e => console.error("cbd", e));
     });
     const deckAt = deckJoints(DECKS, deckIndex(DECKS));
@@ -406,7 +427,7 @@ export function installWorld2({ THREE, CANNON, scene, physicsWorld, material, pr
         return best;
     }
     const swim = installSwim({ THREE, CANNON, scene, physicsWorld, heightAt, waterAt: water.waterAt, inLand, state,
-        player, showBanner, onRecover: (x, z) => chunks.prime(x, z), lagoonCurrent: waterModule.lagoonCurrent });
+        player, showBanner, onRecover: (x, z) => chunks.prime(x, z), lagoonCurrent: RIVER_PLAN ? RIVER_PLAN.current : waterModule.lagoonCurrent, landing: RIVER_PLAN && RIVER_PLAN.landing });
     const before = scene.onBeforeRender;
     scene.onBeforeRender = function(renderer, scene, view, target) {
         before.call(this, renderer, scene, view, target);
@@ -435,6 +456,8 @@ export function installWorld2({ THREE, CANNON, scene, physicsWorld, material, pr
             const p = camera.position;
             if (cbd) cbd.clampCamera(p, focus.x, focus.y + (driving ? 1.1 : 1.55), focus.z);
             p.y = Math.max(p.y, heightAt(p.x,p.z) + .6);
+            // The land behind a quay wall is hollow: the camera stays above the walk, not above the terrain.
+            if (RIVER_PLAN && p.y < 3) { const f = floorAt(p.x, p.z); if (f !== null) p.y = Math.max(p.y, f + .5); }
             camera.updateMatrixWorld(true);
         }
         if (cbd) cbd.attach(renderer, camera);
@@ -491,6 +514,13 @@ export function installWorld2({ THREE, CANNON, scene, physicsWorld, material, pr
         water.prime(x,z);
         swim.prime();
     }
+    // With ?cbd=1: decks, then the quays, steps and piers of the river, then the pavements of downtown.
+    function floorAt(x, z, yRef) {
+        const deck = deckAt(x, z, yRef);
+        if (deck !== null || !cbd) return deck;
+        if (!RIVER_PLAN) return cbd.floorAt(x, z);
+        return (cbd.fleet && cbd.fleet.floorAt(x, z, yRef)) ?? RIVER_PLAN.floorAt(x, z, yRef) ?? cbd.floorAt(x, z);
+    }
     // L2a-3b: lane/sidewalk graphs for L5 traffic, loaded on first use only.
     let graphs;
     const loadGraphs = () => graphs || (graphs = import('./graphs.js').then(m => m.buildGraphs()));
@@ -500,7 +530,7 @@ export function installWorld2({ THREE, CANNON, scene, physicsWorld, material, pr
         installMs = performance.now() - installStart;
     });
     const extent = Math.max(...LAND.map(([x, z]) => Math.max(Math.abs(x - home.x), Math.abs(z - home.z))));
-    return { ready, PLACES, deckHeightAt: cbdFlag ? (x, z, yRef) => deckAt(x, z, yRef) ?? (cbd ? cbd.floorAt(x, z) : null) : deckAt, heightAt, waterAt: water.waterAt, meshHeightAt: visual.meshHeightAt,
+    return { ready, PLACES, deckHeightAt: cbdFlag ? floorAt : deckAt, heightAt, waterAt: water.waterAt, meshHeightAt: visual.meshHeightAt,
         prime, update, districtAt, drawLand, extent, bakeMs, get installMs() { return installMs; },
         swim, rails, roads, get town() { return nearestTown(); }, TOWNS, get cbd() { return cbd; },
         // L3-1: the resident instances (id -> town), one by id (null when it has none).

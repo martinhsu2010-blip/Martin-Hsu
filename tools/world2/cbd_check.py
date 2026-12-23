@@ -531,15 +531,23 @@ COUNTS = "(() => { const m = __VH.renderer.info.memory; return {bodies: __VH.phy
 
 
 def cb8(a, profile):
+    # WebGL wrappers go one or more collections later: one reading alone moves by up to 0.2 MiB, on main as well.
+    # What is leaked stays in every reading, so the lowest of four is the heap.
+    def settled(page, cdp):
+        low = heap(page, cdp)['total']
+        for _ in range(3):
+            page.evaluate('new Promise(r => setTimeout(r, 100))')
+            low = min(low, heap(page, cdp)['total'])
+        return low
     out = {}
     for side in ('block', 'main'):
         ctx, page, errors, cdp = session(a, profile, FLAG if side == 'block' else '?world=2', viewport=(320, 148), help=side == 'block', baseline=True if side == 'main' else None)
-        for _ in range(3):   # warm up code and caches
+        for _ in range(8):   # warm up code and caches
             page.evaluate(TRIP)
-        before, h0, rows = page.evaluate(COUNTS), heap(page, cdp)['total'], []
+        before, h0, rows = page.evaluate(COUNTS), settled(page, cdp), []
         for _ in range(a.cycles):
             page.evaluate(TRIP)
-            rows.append(dict(after=page.evaluate(COUNTS), heapMiB=round((heap(page, cdp)['total'] - h0) / MIB, 3)))
+            rows.append(dict(after=page.evaluate(COUNTS), heapMiB=round((settled(page, cdp) - h0) / MIB, 3)))
         out[side] = dict(before=before, inside=page.evaluate('window.inside'), cycles=rows, errors=errors[:3])
         ctx.close()
     b, m = out['block'], out['main']

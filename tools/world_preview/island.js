@@ -3,6 +3,7 @@ import { Orbit } from './orbit.js';
 import { MAPS as TOWN_MAPS } from '../../js/world2/towns/maps.js';
 import { CBD } from '../../js/world2/cbd/plan.js';
 import { CITY, planCity } from '../../js/world2/cbd/city.js';
+import * as RIVER from '../../js/world2/river/plan.js';
 // World 2 island preview: the current terrain and the S2e-2 relief, from 16 m heightmaps (Int16, decimetres).
 const G = { x0: -1760, z0: -2900, step: 16, nx: 285, nz: 395 };
 const OLD = [[-1450,-1000],[-1300,-1300],[-900,-1450],[-400,-1380],[100,-1450],[260,-1250],[330,-1000],[300,-600],[380,-300],[420,200],[395,620],[400,900],[560,1150],[520,1400],[300,1500],[0,1450],[-300,1500],[-700,1420],[-1100,1300],[-1400,1000],[-1500,500],[-1550,0],[-1520,-500]];
@@ -88,10 +89,29 @@ const cbd = new THREE.Group(); world.add(cbd);
     cbd.userData.places = [['Meridian Gardens 中央公園', -420, -220, 60], ['Fountain Park 噴泉公園', -60, -460, 40], ['Founders Park 銅像公園', 180, -460, 40], ['Lantern Square 廣場', -300, -330, 90], ['豪宅街區 Mansion blocks', 300, -400, 50], ['連棟街屋 Townhouses', -420, -700, 40], ['運動場 Sports ground', 180, -700, 40], ['學校 School', -540, -580, 40]].map(([n, x, z, h]) => { label(n, x, 0, z); const l = labels.children.at(-1); l.userData.h = h; return l; });
 }
 function cbdY() { const [x, z] = CBD.hub; cbd.position.y = maps.cur[Math.round((z - G.z0) / G.step) * G.nx + Math.round((x - G.x0) / G.step)] / 10; }
+// T-032 L3b-1: the great river of ?cbd=1 from the game's own plan (river/plan.js): level water, both walks with
+// their steps, quays and piers, the island, the fan of the weir, moored boats, trees. Shown with its heightmap.
+const great = new THREE.Group(); world.add(great);
+{
+    const R = RIVER, L = R.mapLayer(), pos = [], cs = [], c = new THREE.Color();
+    const top = (P, y, hex) => { c.setHex(hex); for (const t of THREE.ShapeUtils.triangulateShape(P.map(p => new THREE.Vector2(p[0], p[1])), [])) for (const i of t) { pos.push(P[i][0], Array.isArray(y) ? y[i] : y, P[i][1]); cs.push(c.r, c.g, c.b); } };
+    const bank = (side, a, b, d0, d1, y, hex) => { for (let x = a; x < b; x += 16) { const p = R.frame(side, x), q = R.frame(side, Math.min(b, x + 16)), at = (f, d) => [f.x - f.nx * d, f.z - f.nz * d]; top([at(p, d0), at(q, d0), at(q, d1), at(p, d1)], y, hex); } };
+    const { west, east, walk, lawn } = R.RIVER2S, disc = (x, z, r) => Array.from({ length: 20 }, (_, k) => [x + r * Math.sin(k * Math.PI / 10), z + r * Math.cos(k * Math.PI / 10)]);
+    bank('N', west, -360, 0, walk, R.TOP, 0xe6d8bc); bank('N', -360, 372, 0, 1.2, R.TOP, 0xc9c0ae); bank('S', west, east, 0, walk, R.TOP, 0xe6d8bc); bank('S', west, east, walk, lawn, R.TOP, 0x78a552);
+    for (const b of Object.values(R.BASTION)) top(disc(b.x, b.z, b.r), R.TOP + 0.1, 0xd9cdb8);
+    for (const f of [...R.FEATURES, ...R.LANDINGS]) { if (f.kind === 'round') top(disc(f.x, f.z, R.ROUND), R.TOP + 0.1, 0xd9cdb8); for (const [u0, u1, v0, v1, a, b, along] of f.floors) top([[u0, v0], [u1, v0], [u1, v1], [u0, v1]].map(([u, v]) => R.world(f, u, v)), along ? [a, a, b, b] : [a, b, b, a], f.kind === 'pier' ? 0xa8835c : 0xcfc6b2); }
+    top(L.island, R.ISLAND.top, 0x78a552); top(disc(R.ISLAND.x, R.ISLAND.z, 5), 6, 0x5fa08c);
+    for (let k = 0; k < R.WEIR.steps; k++) { const r = R.WEIR.r0 + k * R.WEIR.tread, A = [], B = []; for (let i = 0; i <= 12; i++) { const a = R.WEIR.half * (i / 6 - 1); A.push(R.fan(r, a)); B.unshift(R.fan(r + R.WEIR.tread, a)); } top([...A, ...B], R.WEIR.lip - R.WEIR.rise * (k + 1) + 0.6, k % 2 ? 0xdfeeee : 0xa9ccd0); }
+    for (const [kind, x, z, ry] of R.BOATS) { const [l, w, h] = R.HULL[kind], C = Math.cos(ry), S = Math.sin(ry); top([[-w, -l], [w, -l], [w, l * 0.7], [0, l], [-w, l * 0.7]].map(([u, v]) => [x + u * C + v * S, z - u * S + v * C]), h + 0.6, 0x7a4630); }
+    for (const [kind, x, y, z, , size] of R.props(0, () => 2)) if (kind === 'tree') top([[x - 2, z + 2], [x + 2, z + 2], [x + 2, z - 2], [x - 2, z - 2]], 7, [0, 0x4f8a3c, 0x3f7434, 0xe39ab0, 0x86a24a][size]);
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(cs, 3));
+    const mesh = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 })); mesh.name = 'great river'; great.add(mesh);
+    great.userData.labels = [['大河 River', 60, 460, 20], ['堰 Weir', R.WEIR.x + 60, R.WEIR.z + 20, 20], ['河心島 River island', R.ISLAND.x, R.ISLAND.z, 14]].map(([n, x, z, y]) => { label(n, x, 0, z); const l = labels.children.at(-1); l.userData.h = y; return l; });
+}
 async function load(name) { if (!maps[name]) maps[name] = new Int16Array(await (await fetch(`./island_${name}.bin`)).arrayBuffer()); return maps[name]; }
-async function setMap(name) { const a = await load(name); maps.cur = a; build(a); riverY(); townY(); cbdY(); document.querySelectorAll('[data-m]').forEach(b => b.classList.toggle('on', b.dataset.m === name)); }
+async function setMap(name) { const a = await load(name); maps.cur = a; build(a); riverY(); townY(); cbdY(); great.visible = name === 'river'; for (const l of great.userData.labels) l.visible = great.visible; document.querySelectorAll('[data-m]').forEach(b => b.classList.toggle('on', b.dataset.m === name)); }
 const V = { top: [[-700, 6600, 6000], [550, 0, 250]], sol: [[650, 420, 450], [1450, 60, -420]], river: [[1500, 480, 800], [2150, 20, -20]], bay: [[2100, 320, 900], [2480, 0, 300]], ridge: [[-300, 700, -1000], [500, 30, -2150]], beach: [[2250, 160, -480], [2650, 0, -800]],
-    towns: [[1150, 3600, 2400], [1150, 0, 300]], cbd: [[-180, 1500, 1100], [-220, 60, -240]],
+    towns: [[1150, 3600, 2400], [1150, 0, 300]], cbd: [[-180, 1500, 1100], [-220, 60, -240]], greatriver: [[-560, 330, 860], [-60, 0, 450]], weir: [[-430, 150, 560], [-600, 0, 430]],
     park: [[-470, 640, -100], [-420, 0, -220]], mansions: [[560, 260, -120], [290, 0, -400]], terraces: [[-430, 200, -500], [-420, 0, -700]], founders: [[180, 200, -330], [180, 0, -462]], square: [[-300, 330, -60], [-300, 20, -340]] };
 function go(k) { controls.lookFrom(new THREE.Vector3(...V[k][0]), new THREE.Vector3(...V[k][1])); }
 document.querySelectorAll('[data-m]').forEach(b => b.onclick = () => setMap(b.dataset.m));
@@ -101,6 +121,6 @@ document.getElementById('ex').onchange = applyEx;
 document.getElementById('cbd').onchange = e => { cbd.visible = cbd.userData.label.visible = e.target.checked; for (const l of cbd.userData.places) l.visible = e.target.checked; };
 document.getElementById('towns').onchange = e => { towns.visible = e.target.checked; };
 addEventListener('resize', () => { renderer.setSize(innerWidth, innerHeight); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); });
-await setMap('s2e2'); go('top');
+await setMap('river'); go('top');
 (function loop() { renderer.render(scene, camera); requestAnimationFrame(loop); })();
-window.__preview = { setMap, go, ready: true, towns: towns.userData.list.length, townBuildings: towns.userData.box.count, cbdBuildings: cbd.userData.count, places: cbd.userData.places.length };
+window.__preview = { setMap, go, ready: true, towns: towns.userData.list.length, townBuildings: towns.userData.box.count, cbdBuildings: cbd.userData.count, places: cbd.userData.places.length, river: great.userData.labels.length };
