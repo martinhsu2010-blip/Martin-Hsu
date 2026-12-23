@@ -462,7 +462,7 @@ export function installWorld2({ THREE, CANNON, scene, physicsWorld, material, pr
     function update(x, z, dt) {
         fitCanvas(dt);
         const t = performance.now();
-        if (sky) sky.apply();
+        if (sky) sky.follow();
         const driving = state.mode === 'CAR';
         const focus = driving ? state.currentVehicle.chassisBody : player;
         limit(focus, heightAt, driving ? 0.17 : 1.22);

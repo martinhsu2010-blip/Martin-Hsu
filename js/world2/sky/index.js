@@ -138,6 +138,9 @@ export function installSky({ THREE: T, scene, camera = null, state, sunVector, s
         stats.applies++; stats.weather = weather;
     }
 
+    // From World 2's update, before anything there reads the light; render() below looks at everything.
+    function follow() { if (state.timeOfDay !== done[0] || sunLight.intensity !== mine.sunI) apply(); }
+
     // 4. The reflection map: the game's own PMREMGenerator call, at the game's own times, draws this sky.
     const P = T.PMREMGenerator.prototype, from = P.fromScene;
     let original = null, pmrem = null;
@@ -240,5 +243,5 @@ export function installSky({ THREE: T, scene, camera = null, state, sunVector, s
         P.fromScene = back ? function (...a) { back.dispose(); P.fromScene = from; return from.apply(this, a); } : from;
     }
     stats.installMs = performance.now() - start;
-    return { apply, render, dispose, stats, dome, look, L, params, moon, uniforms, get night() { return night; }, get hour() { return stats.hour; } };
+    return { apply, follow, render, dispose, stats, dome, look, L, params, moon, uniforms, get night() { return night; }, get hour() { return stats.hour; } };
 }
