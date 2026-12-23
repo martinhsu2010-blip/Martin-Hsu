@@ -987,3 +987,5 @@ T-032 L3a-4 DONE (Claude-impl, reviewed by Claude): merged #523 (D-368), release
 T-034 World 2 sky (D-370): prompt `specs/T-034-claude-impl-prompt.md`, Claude-impl; may run beside T-032 L3b-1 (`specs/T-032-L3b-1-claude-impl-prompt.md`).
 
 T-035 bay city (D-371): prompt `specs/T-035-1-claude-impl-prompt.md`, Claude-impl; may run beside T-032 L3b-1 and T-034. Part 2 (outer districts, resort island) after the phone test.
+
+T-032 L3b-1 DONE (Claude-impl, reviewed by Claude): merged #527 (D-372), released vh-2026-12-23-03. Phone test pending. Next: review T-034 sky (#529, needs the river merged in), then L3b-2 south city.
