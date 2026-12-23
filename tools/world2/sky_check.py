@@ -44,12 +44,14 @@ LIB = """(() => {
         STATE.dayCycle = weather < 0;
         if (weather < 0) { STATE.timeOfDay = hour; const p = skyAtHour(hour); applySkyParams(p); K.az = p.azimuth; K.el = p.elevation; }
         else { applySkyPreset(weather); K.az = AZ[weather]; K.el = EL[weather]; }
-        if (K.eye) w.update(K.eye[0], K.eye[2], 1 / 60);   // the walls and lamps of downtown follow in World 2's update
+        if (K.eye) w.update(K.eye[0], K.eye[2], 1e-6);   // downtown follows in World 2's update; its water stands still (the waves start over after some seconds)
     };
     K.move = name => {
         const [x, y, z] = VIEWS[name];
         K.eye = [x, y === null ? Math.max(0, w.heightAt(x, z)) + 3 : y, z];
         PLAYER.body.position.set(x, K.eye[1], z); PLAYER.group.visible = false;
+        // The ground follows the camera when a frame has time left: build all of it now, so no level arrives later on a busy machine.
+        camera.position.set(...K.eye); w.prime(x, z);
         for (let k = 0; k < 9000 && (!k || (w.cbd && !w.cbd.settled)); k++) w.update(x, z, 1 / 60);
         K.name = name;
     };
@@ -208,6 +210,7 @@ SMOOTH = """async ([from, to]) => {
     // Towns and downtown load in the background and upload while frames are drawn: what appears during the run is no change of the sky.
     const {world2: w} = __VH;
     for (let i = 0; i < 20; i++) { await w.townsReady(); await new Promise(r => setTimeout(r, 60)); for (let k = 0; k < 10; k++) w.update(K.eye[0], K.eye[2], 1 / 60); K.time(from % 24); K.look('t'); S.draw(); }
+    K.move('coast');
     let prev = null, before = null;
     for (let m = Math.round(from * 60); m <= to * 60; m++) {
         const h = (m / 60) % 24;

@@ -41,7 +41,7 @@ vec3 w2FogSky() {
     vec3 a = sqrt( c ), b = sqrt( a );   // the sRGB curve without pow, at most 0.4 % off
     return max( 0.662002687 * a + 0.684122060 * b - 0.323583601 * sqrt( b ) - 0.0225411470 * c, 0.0 );
 }`),
-    mix: source => source.replace('gl_FragColor.rgb, fogColor, fogFactor', 'gl_FragColor.rgb, w2Sky[ 0 ].w < 0.5 || fogFactor < 0.008 ? fogColor : w2FogSky(), fogFactor')
+    mix: source => source.replace('gl_FragColor.rgb, fogColor, fogFactor', 'gl_FragColor.rgb, w2Sky[ 0 ].w < 0.5 || fogFactor < 0.015 ? fogColor : w2FogSky(), fogFactor')
 };
 
 export const DOME_VERT = `
@@ -102,7 +102,6 @@ void main() {
         float g = m * m; g *= g; g *= g; g *= g; g *= g;
         c += vec3( 0.16, 0.22, 0.36 ) * uMoon.w * ( 0.10 * g + 0.45 * pow( m, 900.0 ) );
     }
-    float haze = exp( - 11.0 * y );
     float cover = 0.0;
     if ( uCloud.z > 0.0 ) {
         // Storm: a low, torn ceiling. The step towards the light shows its folds.
@@ -111,7 +110,7 @@ void main() {
         vec2 q = p * vec2( 0.15, 0.225 ) + uDrift.zw * 1.9 + broad * 0.10;
         float a = texture2D( uClouds, q ).a, b = texture2D( uClouds, q + normalize( sun.xz ) * 0.018 ).a;
         float folds = clamp( 0.52 + ( a - b ) * 1.7 + ( broad - 0.5 ) * 1.25, 0.0, 1.0 );
-        c = mix( c, mix( mix( uShade, uLit, folds ), sky, haze ), uCloud.z * smoothstep( 0.0, 0.10, y ) );
+        c = mix( c, mix( mix( uShade, uLit, folds ), sky, exp( - 11.0 * y ) ), uCloud.z * smoothstep( 0.0, 0.10, y ) );
     }
     if ( uCloud.z < 0.99 && v.y > 0.0 ) {
         // Fair weather. One fetch of noise, on a plane far above, frays the cumulus and draws the high clouds;
@@ -133,7 +132,8 @@ void main() {
         // More clouds in one part of the sky, fewer in another; 5 and 3 tiles go round, so no view repeats.
         float some = 0.07 * sin( round1 * 1.5707963 + 0.8 ) + 0.05 * sin( round1 * 3.1415927 + uDrift.x * 6.2831853 );
         vec2 bend = vec2( fine * 0.012, fine * 0.02 );
-        float glow = 0.5 * w2Sky[ 3 ].w * pow( max( toSun, 0.0 ), 10.0 );
+        float s2 = max( toSun, 0.0 ), s4; s2 *= s2; s4 = s2 * s2;
+        float glow = 0.5 * w2Sky[ 3 ].w * s4 * s4 * s2;
         // The near row first: where it covers the sky the far one is not fetched.
         vec2 near = vec2( 0.0 );
         ${lite ? '' : `if ( up > 0.16 && up < 1.55 ) {
@@ -144,7 +144,7 @@ void main() {
             vec2 far = cumulus( uv * vec2( 1.25, 1.2 ) + bend + vec2( uDrift.x, 0.0 ), L, uCloud.x + some, fray );
             vec3 lit = mix( uShade, uLit, far.y ) + w2Sky[ 3 ].rgb * ( glow * ( 1.0 - far.x * 0.7 ) );
             cover = far.x * smoothstep( 0.0, 0.03, up ) * ( 1.0 - smoothstep( 0.70, 0.80, up ) );
-            c = mix( c, mix( lit, sky, haze * 0.8 ), cover * 0.95 );
+            c = mix( c, mix( lit, sky, exp( - 11.0 * y ) * 0.8 ), cover * 0.95 );
         }
         c = mix( c, mix( uShade, uLit, near.y ) + w2Sky[ 3 ].rgb * ( glow * ( 1.0 - near.x * 0.7 ) ), near.x * 0.95 );
         cover = max( cover, near.x );
