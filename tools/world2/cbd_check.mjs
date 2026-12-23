@@ -134,6 +134,10 @@ if (wanted('CB3')) {
     // Steps down to the edge: 4-6 storeys, 3-4 at the very end; the mansion blocks of the wealthy district 6-9.
     for (const b of inRing) { const [lo, hi] = city.cells[b.cell].special === 'mansions' ? [20, 31] : b.use === 'school' ? [7, 15] : { core: [60, 230], mid: [20, 71], low: [14, 23], suburb: [11, 22], sparse: [11, 15] }[ringOf(b)]; if (b.h < lo || b.h > hi) note(`${b.id} is ${b.h.toFixed(1)} m high in ring ${ringOf(b)}`); }
     const marks = B.filter(b => b.landmark);
+    // L3a-4: 15 to 25 high-rises (44 m and more) on top of the 47 of L3a-3, most of them in the mid ring, and one clear
+    // peak: the tallest of the city stands in the core, nothing outside core and demo block reaches 40 % of it.
+    const high = B.filter(b => b.h >= 44), more = high.length - 47, outside = Math.max(...inRing.filter(b => ringOf(b) !== 'core').map(b => b.h)), peak = Math.max(...B.map(b => b.h));
+    if (more < 15 || more > 25 || high.filter(b => ringOf(b) === 'mid').length < 40 || outside > peak * 0.4 || ringOf(B.find(b => b.h === peak)) !== 'core') note(`${high.length} high-rises, ${outside.toFixed(0)} m outside the core, peak ${peak.toFixed(0)} m`);
 
     // Furniture: not on a carriageway, in a building or in front of a door.
     const near = new Map(), key = (x, z) => Math.floor(x / 20) + ',' + Math.floor(z / 20);
@@ -171,7 +175,7 @@ if (wanted('CB3')) {
     const ok = !bad.length && minGap >= 1 && !same.length && marks.length >= 6 && new Set(marks.map(b => b.landmark)).size === marks.length && Math.max(...marks.map(b => b.h)) >= 200 && !twice && !wrong && !open && demo
         && ringCount.core >= 14 && ringCount.mid >= 80 && ringCount.low >= 120 && ringCount.suburb >= 200 && ringCount.sparse >= 20 && blocks.park >= 5 && city.roads.length >= 3 && reach.every(r => r[1] > 18)
         && B.length === new Set(B.map(b => b.id)).size && city.floorAt(...city.spawn) === W && city.diagonal.half > 5;
-    gate('CB3 city', ok, { buildings: B.length, byRing: ringCount, blocks, heights: Object.fromEntries(Object.keys(heights).map(r => [r, range(r)])), landmarks: marks.map(b => [b.id, +b.h.toFixed(0), b.landmark]), minGap: +minGap.toFixed(2), wallToWall, sameNeighbours: same.slice(0, 5), props, surfaces: { points, twice, wrong, open, sample }, roadEnds: reach, demoUnchanged: demo, bad: bad.slice(0, 12), badCount: bad.length });
+    gate('CB3 city', ok, { buildings: B.length, byRing: ringCount, blocks, highrises: { all: high.length, more, glass: high.filter(b => b.type === 'glass').length, outside: +outside.toFixed(1), peak: +peak.toFixed(1) }, heights: Object.fromEntries(Object.keys(heights).map(r => [r, range(r)])), landmarks: marks.map(b => [b.id, +b.h.toFixed(0), b.landmark]), minGap: +minGap.toFixed(2), wallToWall, sameNeighbours: same.slice(0, 5), props, surfaces: { points, twice, wrong, open, sample }, roadEnds: reach, demoUnchanged: demo, bad: bad.slice(0, 12), badCount: bad.length });
 }
 
 // ---- CB3 parks (L3a-3): enclosed, four gates, a centrepiece no neighbour shares, every walk free of solid parts.

@@ -120,16 +120,17 @@ export function split(rnd, a, b, n, gap, vary = 0.5) { const w = Array.from({ le
 const pick = (rnd, list, used) => { for (let k = 0; ; k++) { const e = list[Math.floor(rnd() * list.length)]; if (!used.has(e[0]) || k > 60) { used.add(e[0]); return e; } } };
 
 // A tower or slab of about height h on rectangle r (poly for the wedges of diagonal blocks).
-export function block(rnd, used, r, h, front, ring, poly = null) {
+// style: 'deco' or 'glass' for a tower whose kind is given.
+export function block(rnd, used, r, h, front, ring, poly = null, style = '') {
     const w = Math.min(r[1] - r[0], r[3] - r[2]);
-    if (!poly && h > 40 && w > 17 && ring !== 'low' && rnd() < 0.62) return decoTower(rnd, pick(rnd, MASONRY, used), r, h, front);
-    const glass = !poly && w > 22 && rnd() < (ring === 'core' ? 0.6 : ring === 'mid' ? (h > 40 ? 0.5 : 0.1) : 0), shop = Math.floor(rnd() * 4), sign = Math.floor(rnd() * 16);
+    if (style ? style === 'deco' : !poly && h > 40 && w > 17 && ring !== 'low' && rnd() < 0.62) return decoTower(rnd, pick(rnd, MASONRY, used), r, h, front);
+    const glass = style === 'glass' || !poly && w > 22 && rnd() < (ring === 'core' ? 0.6 : ring === 'mid' ? (h > 40 ? 0.5 : 0.1) : 0), shop = Math.floor(rnd() * 4), sign = Math.floor(rnd() * 16);
     if (glass) {
-        const f = pick(rnd, GLASS, used), pod = h > 60 ? POD : 8.4, n = Math.max(6, Math.round((h - pod) / CBD.storey)), k = rnd(), t = [[0, pod, 0, 0]], style = rnd();
+        const f = pick(rnd, GLASS, used), pod = h > 60 ? POD : 8.4, n = Math.max(6, Math.round((h - pod) / CBD.storey)), k = rnd(), t = [[0, pod, 0, 0]], look = rnd();
         if (n > 20 && k < 0.65) { const a = Math.round(n * (0.5 + 0.2 * rnd())); t.push([pod, pod + cells(a), 2, k < 0.3 ? 3 : 0], [pod + cells(a), pod + cells(n), 5 + rnd() * 1.5, k < 0.3 ? 2 : 0]); }
         else t.push([pod, pod + cells(n), 1.5, k > 0.85 ? 4 : 0]);
-        const flats = style < 0.3;
-        return building(glazed(f, { id: '', r, tiers: t, front, shop, sign, fins: style > 0.75, slabs: flats, use: flats ? 'apartment' : 'office' }), 0);
+        const flats = look < 0.3;
+        return building(glazed(f, { id: '', r, tiers: t, front, shop, sign, fins: look > 0.75, slabs: flats, use: flats ? 'apartment' : 'office' }), 0);
     }
     const f = pick(rnd, MASONRY, used), floors = Math.max(ring === 'low' ? 3 : 4, Math.round((h - CBD.shop) / CBD.floor)), use = floors < 6 ? (rnd() < 0.7 ? 'mixed' : 'apartment') : ['office', 'office', 'apartment', 'hotel'][Math.floor(rnd() * 4)];
     const d = masonry(f, { id: '', type: use, use, floors, front, bay: Math.floor(rnd() * 6), shop, sign, tank: floors > 3 && rnd() < (ring === 'low' ? 0.4 : 0.7) });
@@ -155,13 +156,14 @@ function coreBlock(c, rnd, used) {
 }
 function midBlock(c, rnd, used) {
     const [x0, x1, z0, z1] = c.slab, out = [], near = 1 - Math.min(1, Math.max(0, (Math.hypot(c.cx - CITY.core[0], c.cz - CITY.core[1]) - 160) / 230));
-    const high = Math.floor(rnd() * 6);
+    // One tower a block and, closer to the core, one or two more on lots that do not touch it; stone and glass in turn.
+    const high = Math.floor(rnd() * 6), more = near > 0.4 ? 2 : 1, extra = { 0: [2, 4], 1: [3, 5], 2: [0, 4], 3: [1, 5], 4: [2, 0], 5: [1, 3] }[high].slice(0, more);
     let q = 0, dn = 0, ds = 0;
     for (const s of [0, 1]) {
         const n = rnd() < 0.75 ? 3 : 4, deep = 32 + rnd() * 7;
         for (const [a, b] of split(rnd, x0 + 4, x1 - 4, n, 2)) {
-            const d = deep - rnd() * 5, h = q++ === high ? 48 + 22 * rnd() * (0.4 + 0.6 * near) : 20 + rnd() * (14 + 24 * near);
-            out.push(block(rnd, used, s ? [a, b, z1 - 4 - d, z1 - 4] : [a, b, z0 + 4, z0 + 4 + d], h, s ? 0 : 2, 'mid'));
+            const d = deep - rnd() * 5, k = extra.indexOf(q), h = k >= 0 ? 50 + 20 * rnd() * (0.4 + 0.6 * near) : q === high ? 48 + 22 * rnd() * (0.4 + 0.6 * near) : 20 + rnd() * (14 + 24 * near); q++;
+            out.push(block(rnd, used, s ? [a, b, z1 - 4 - d, z1 - 4] : [a, b, z0 + 4, z0 + 4 + d], h, s ? 0 : 2, 'mid', null, k < 0 ? '' : (c.i + c.j + k) % 2 && b - a > 24 ? 'glass' : 'deco'));
             if (s) ds = Math.max(ds, d); else dn = Math.max(dn, d);
         }
     }
