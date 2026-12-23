@@ -6,6 +6,7 @@
 import { CBD, LAYER, isCurtain, roofBox } from './plan.js';
 import { ads, decoCrown, piers } from './signs.js';
 import { homeShell, homeDetail } from './homes.js';
+import { mansard, residence, chimneys } from './residences.js';
 
 const HI = LAYER.WALL;
 // ---- buffer builder. Material m = { l: layer, k: kind, t: tint flag, p: param, c: [r, g, b] linear }.
@@ -158,7 +159,7 @@ export function bands(buildings, ground) {
     const out = [];
     const band = (r, y0, y1, base) => { const b = { x: (r.a[0] + r.b[0]) / 2, y: base + (y0 + y1) / 2, z: (r.a[1] + r.b[1]) / 2, u: r.u, n: r.n, hw: r.len / 2, hy: (y1 - y0) / 2, items: [] }; out.push(b); return b; };
     for (const b of buildings) {
-        if (b.type === 'house' || b.type === 'home') continue;
+        if (b.type === 'home') continue;
         const base = ground + (b.lift || 0), wall = lin(b.wall[1]), layer = b.wall[0], flat = b.use === 'apartment' || b.use === 'hotel';
         b.tiers.forEach((t, ti) => {
             const curtain = isCurtain(b, t);
@@ -184,7 +185,12 @@ export function bands(buildings, ground) {
                     return;
                 }
                 const glassy = b.type === 'glass', street = t.y0 === 0, foot = street ? CBD.shop : t.y0, f0 = street ? 0 : Math.round((t.y0 - CBD.shop) / CBD.floor), storeys = glassy ? 0 : Math.round((t.y1 - foot) / CBD.floor);
-                if (street && b.civic) { const g = band(r, 0, CBD.shop, base); for (let j = 0; j < r.bays; j++) { const [x, z] = at(r.pier + (j + 0.5) * CBD.bay); g.items.push(['bay' + b.bay, x, base, z, r.ry, 1, CBD.shop / CBD.floor, 1, wall, r.cell + j, 200, layer]); } }
+                if (street && r.quiet) {
+                    // Tall windows; none in the bay of the front door.
+                    const g = band(r, 0, CBD.shop, base), door = !b.civic && b.entrance && r.n[0] === b.entrance.n[0] && r.n[1] === b.entrance.n[1] ? b.entrance.bay : -1;
+                    if (b.civic || !r.hidden) for (let j = 0; j < r.bays; j++) if (j !== door) { const [x, z] = at(r.pier + (j + 0.5) * CBD.bay); g.items.push(['bay' + b.bay, x, base, z, r.ry, 1, CBD.shop / CBD.floor, 1, wall, r.cell + j, 200, layer]); }
+                    if (!g.items.length) out.pop();
+                }
                 else if (street && !r.hidden && r.bays) {
                     const g = band(r, 0, CBD.shop, base);
                     for (let j = 0; j < r.bays; j++) { const [x, z] = at(r.pier + (j + 0.5) * CBD.bay); g.items.push(['shop' + b.shop, x, base, z, r.ry, 1, 1, 1, wall, r.cell + j, 200, layer]); }
@@ -212,7 +218,6 @@ export function bands(buildings, ground) {
 const INSET = 0.2;
 export function* shell(g, buildings, ground, fine) {
     for (const b of buildings) {
-        if (b.type === 'house') { houseShell(g, b, ground + b.lift); yield; continue; }
         if (b.type === 'home') { homeShell(g, b, ground + b.lift); yield; continue; }
         const base = ground + (b.lift || 0), wall = mat(b.wall[0], b.wall[1], TILE[b.wall[0]]), trim = mat(b.type === 'glass' ? LAYER.GRANITE : LAYER.STUCCO, b.trim, 30), glassy = b.type === 'glass';
         const glass = lin(b.glass || 0xffffff);
@@ -221,7 +226,8 @@ export function* shell(g, buildings, ground, fine) {
             for (const r of t.runs) {
                 const P = (s, y, off) => [r.a[0] + r.u[0] * s + r.n[0] * off, base + y, r.a[1] + r.u[1] * s + r.n[1] * off];
                 const face = (s0, s1, y0, y1, off, m, uv) => g.quad(P(s0, y0, off), P(s1, y0, off), P(s1, y1, off), P(s0, y1, off), m, uv);
-                const ring = (y, h, out, m = trim) => { const c = P(r.len / 2, y + h / 2, out / 2 - 0.05); g.box(c[0], c[1], c[2], r.len / 2 + out, h / 2, out / 2 + 0.05, m, r.ry, 'frltu'); };
+                const past = (k, y, o) => r.ends && r.ends[k] > y ? 0 : o;   // round the corner, or up to the neighbour's wall
+                const ring = (y, h, out, m = trim) => { const e0 = past(0, y, out), e1 = past(1, y, out), c = P((r.len + e1 - e0) / 2, y + h / 2, out / 2 - 0.05); g.box(c[0], c[1], c[2], (r.len + e0 + e1) / 2, h / 2, out / 2 + 0.05, m, r.ry, 'frltu'); };
                 if (curtain) {
                     const v = 20 + ti * 40;
                     face(0, r.len, t.y0, t.y1, 0, { l: LAYER.CURTAIN, k: 2, t: 0, p: Math.round(b.coat * 255), c: glass }, [[r.cell, v], [r.cell + r.bays, v], [r.cell + r.bays, v + cells], [r.cell, v + cells]]);
@@ -232,10 +238,12 @@ export function* shell(g, buildings, ground, fine) {
                     continue;
                 }
                 // Ground floor: shopfronts, or a blind wall in an alley.
-                const inner = r.len - r.pier, m = { l: b.civic ? LAYER.WIN + b.bay % 3 : LAYER.SHOP, k: 2, t: 0, p: 26, c: wall.c };
+                const inner = r.len - r.pier, m = { l: r.quiet ? LAYER.WIN + b.bay % 3 : LAYER.SHOP, k: 2, t: 0, p: 26, c: wall.c };
+                // On sloping ground the walls go down to the lowest point.
+                if (street && b.sunk > 0.03) face(0, r.len, -b.sunk - 0.3, 0, 0, mat(LAYER.GRANITE, 0x8d8a84, 30));
                 if (!street || !r.bays) { if (street) face(0, r.len, 0, CBD.shop, -0.02, wall); }
                 else if (r.hidden) face(0, r.len, 0, CBD.shop, -0.02, wall);
-                else { face(r.pier, inner, 0, CBD.shop, -INSET, m, [[r.cell, 200], [r.cell + r.bays, 200], [r.cell + r.bays, 201], [r.cell, 201]]); if (!b.civic) { const c = P(r.len / 2, 3.78, -INSET / 2 - 0.02); g.box(c[0], c[1], c[2], r.len / 2 - r.pier, 0.3, INSET / 2, wall, r.ry, 'fu'); } }
+                else { face(r.pier, inner, 0, CBD.shop, -INSET, m, [[r.cell, 200], [r.cell + r.bays, 200], [r.cell + r.bays, 201], [r.cell, 201]]); if (!r.quiet) { const c = P(r.len / 2, 3.78, -INSET / 2 - 0.02); g.box(c[0], c[1], c[2], r.len / 2 - r.pier, 0.3, INSET / 2, wall, r.ry, 'fu'); } }
                 const seg = glassy ? CBD.storey : CBD.floor, foot = street ? CBD.shop : t.y0, f0 = street ? 0 : Math.round((t.y0 - CBD.shop) / seg), floors = Math.round((t.y1 - foot) / seg);
                 const blind = r.bays ? Math.min(floors, Math.max(0, Math.ceil((r.hidden - foot) / seg - 0.5))) : floors;
                 if (blind) face(0, r.len, foot, foot + blind * seg, -0.02, wall);
@@ -246,7 +254,7 @@ export function* shell(g, buildings, ground, fine) {
                 }
                 // Piers at the ends of the run: full depth, so corners stay solid at any distance.
                 for (const s of [r.pier / 2, r.len - r.pier / 2]) { const c = P(s, (t.y0 + t.y1) / 2, -INSET / 2 - 0.01); g.box(c[0], c[1], c[2], r.pier / 2, (t.y1 - t.y0) / 2, INSET / 2 + 0.03, wall, r.ry, 'frl'); }
-                if (fine && street && !r.hidden) { const c = P(r.len / 2, 0.3, 0); g.box(c[0], c[1], c[2], r.len / 2 + 0.05, 0.3, 0.05, mat(LAYER.GRANITE, b.wall[1], 30, { c: lin(b.wall[1], 0.45) }), r.ry, 'ft'); }
+                if (fine && street && !r.hidden) { const e0 = past(0, 0.5, 0.05), e1 = past(1, 0.5, 0.05), c = P((r.len + e1 - e0) / 2, 0.3, 0); g.box(c[0], c[1], c[2], (r.len + e0 + e1) / 2, 0.3, 0.05, mat(LAYER.GRANITE, b.wall[1], 30, { c: lin(b.wall[1], 0.45) }), r.ry, 'ft'); }
                 // String courses and the cornice.
                 if (!r.hidden || r.hidden < t.y1 - 2) {
                     if (!r.hidden && street) ring(CBD.shop - 0.42, 0.42, 0.22);
@@ -256,14 +264,16 @@ export function* shell(g, buildings, ground, fine) {
             }
             // Roof deck, parapet (outer face continues the wall) and coping.
             if (t.over) g.deck(t.poly.slice().reverse(), base + t.y0, STEEL);
-            if (b.crown === 'hip' && !next) { hipRoof(g, t.rect, top + 0.05, 0.6, Math.min(4.6, (t.rect[3] - t.rect[2]) * 0.24, (t.rect[1] - t.rect[0]) * 0.24), b.roof); return; }
+            if (b.crown === 'mansard' && !next) { mansard(g, b, t, top, fine); return; }
             g.deck(t.poly, top + (glassy ? 0.02 : 0.05), GRAVEL);
             if (next?.over) return;
             const high = parapet(b, t, curtain, next);
             for (const r of t.runs) {
                 const c = [(r.a[0] + r.b[0]) / 2 - r.n[0] * 0.15, (r.a[1] + r.b[1]) / 2 - r.n[1] * 0.15];
                 g.box(c[0], top + high / 2, c[1], r.len / 2, high / 2, 0.15, high > 2 ? { ...LOUVRE, c: lin(b.trim, 0.8) } : wall, r.ry, 'fb');
-                g.box(c[0], top + high + 0.06, c[1], r.len / 2 + 0.08, 0.06, 0.25, trim, r.ry, 'fbtu');
+                // The coping overhangs by 0.1 m, but not over a neighbour of the same height.
+                const e0 = r.ends?.[0] ? 0 : 0.08, e1 = r.ends?.[1] ? 0 : 0.08, u = (e1 - e0) / 2, v = r.party ? -0.05 : 0;
+                g.box(c[0] + r.u[0] * u + r.n[0] * v, top + high + 0.06, c[1] + r.u[1] * u + r.n[1] * v, (r.len + e0 + e1) / 2, 0.06, r.party ? 0.2 : 0.25, trim, r.ry, 'fbtu');
             }
         });
         yield;
@@ -277,9 +287,9 @@ export const signMat = (n, glow = 200) => ({ l: LAYER.SIGNS + (n >> 3), k: 1, t:
 export function* detail(g, buildings, ground, parts) {
     for (const b of buildings) {
         const base = ground + (b.lift || 0), e = b.entrance;
-        if (b.type === 'house') { houseDetail(g, b, base); yield; continue; }
         if (b.type === 'home') { homeDetail(g, b, base); yield; continue; }
         if (b.civic) { civic(g, b, base, parts); yield; continue; }
+        if (b.quiet) { residence(g, b, base, parts); yield; continue; }
         const trim = plain(b.trim), awn = plain(b.awn), glassy = b.type === 'glass';
         const at = (u, off) => [e.x + e.u[0] * u + e.n[0] * off, e.z + e.u[1] * u + e.n[1] * off];
         const put = (u, y, off, hx, hy, hz, m, faces = 'frblt') => { const [x, z] = at(u, off); g.box(x, base + y, z, hx, hy, hz, m, e.ry, faces); };
@@ -297,7 +307,7 @@ export function* detail(g, buildings, ground, parts) {
         g.box(sx - e.n[0] * 0.07, base + sy, sz - e.n[1] * 0.07, sw + 0.05, sh + 0.05, 0.06, DARK, e.ry, 'frlbtu');
         const foot = b.tiers[0], last = b.tiers.findLast(t => !isCurtain(b, t) && !t.bridge);
         foot.runs.forEach(r => {
-            if (r.hidden) return;
+            if (r.hidden || r.quiet) return;
             const P = (s, off) => [r.a[0] + r.u[0] * s + r.n[0] * off, r.a[1] + r.u[1] * s + r.n[1] * off], front = r.n[0] === e.n[0] && r.n[1] === e.n[1];
             for (let j = 0; j < r.bays; j++) {
                 if (front && Math.abs(j - e.bay) <= (glassy ? 1 : 0)) continue;
@@ -336,7 +346,7 @@ export function* detail(g, buildings, ground, parts) {
         yield;
         ads(g, b, base, true);
         if (b.deco) piers(g, b, base);
-        if (b.crown === 'hip') { const [x0, x1, z0, z1] = foot.rect; g.box(x0 + (x1 - x0) * 0.3, base + b.h + 2.6, z0 + (z1 - z0) * 0.32, 0.55, 2.2, 0.45, mat(LAYER.BRICK, 0x8a5f50, 24)); }
+        if (b.crown === 'mansard') chimneys(g, b, base);
         else if (b.crown) landmarkCrown(g, b, base, true);
         else roof(g, b, base, parts);
         yield;
@@ -414,49 +424,8 @@ export function hipRoof(g, [x0, x1, z0, z1], y, over, rise, hex) {
     else { slope(g, B, C, P, Q, m); slope(g, D, A, Q, P, m); tri(A, B, Q); tri(C, D, P); }
     g.box(cx, y - e, cz, w / 2, e, d / 2, WHITE, 0, 'frblu');
 }
-// Garden house: walls, foundation, roofs. The far level uses the same faces without eaves and base.
-export function houseShell(g, b, base, far = false) {
-    const wall = { l: LAYER.WIN + b.bay, k: 2, t: 0, p: 26, c: lin(b.wall[1]) }, blank = mat(LAYER.STUCCO, b.wall[1], 30), foot = mat(LAYER.GRANITE, 0x8d8a84, 30), [x0, x1, z0, z1] = b.main, y = base + b.eave, top = y + b.rise, o = 0.45, m = SHINGLE(b.roof);
-    b.tiers.forEach((t, ti) => { for (const r of t.runs) {
-        const P = (s, h) => [r.a[0] + r.u[0] * s, base + h, r.a[1] + r.u[1] * s], y1 = ti ? t.y1 : b.eave, y0 = far ? -0.05 : 0.3;
-        if (ti || !r.bays) g.quad(P(0, y0), P(r.len, y0), P(r.len, y1), P(0, y1), blank);
-        else g.quad(P(0, y0), P(r.len, y0), P(r.len, y1), P(0, y1), wall, [[r.cell, far ? -0.1 : 0], [r.cell + r.bays, far ? -0.1 : 0], [r.cell + r.bays, b.floors], [r.cell, b.floors]]);
-        if (!far) { const c = P(r.len / 2, -0.15); g.box(c[0], c[1], c[2], r.len / 2 + 0.06, 0.45, 0.06, foot, r.ry, 'ft'); }
-    } });
-    if (b.garage) { const [a, c, d, e] = b.tiers[1].rect; hipRoof(g, [a, c, d, e], base + 2.92, 0.25, 1.1, b.roof); }
-    if (b.hip) return hipRoof(g, b.main, y + 0.05, o, b.rise, b.roof);
-    const cx = (x0 + x1) / 2, cz = (z0 + z1) / 2, k = b.ridge === 'x' ? (z1 - z0) / 2 : (x1 - x0) / 2, low = y - b.rise * o / k;
-    if (b.ridge === 'x') {
-        slope(g, [x0 - o, low, z1 + o], [x1 + o, low, z1 + o], [x1 + o, top, cz], [x0 - o, top, cz], m); slope(g, [x1 + o, low, z0 - o], [x0 - o, low, z0 - o], [x0 - o, top, cz], [x1 + o, top, cz], m);
-        g.tri([x1, y, z1], [x1, y, z0], [x1, top - 0.05, cz], blank); g.tri([x0, y, z0], [x0, y, z1], [x0, top - 0.05, cz], blank);
-        if (!far) for (const s of [-1, 1]) { const e = s < 0 ? x0 - o : x1 + o; for (const q of [-1, 1]) board(g, [e, low, cz + q * (k + o)], [e, top, cz], WHITE); }
-    } else {
-        slope(g, [x1 + o, low, z1 + o], [x1 + o, low, z0 - o], [cx, top, z0 - o], [cx, top, z1 + o], m); slope(g, [x0 - o, low, z0 - o], [x0 - o, low, z1 + o], [cx, top, z1 + o], [cx, top, z0 - o], m);
-        g.tri([x0, y, z1], [x1, y, z1], [cx, top - 0.05, z1], blank); g.tri([x1, y, z0], [x0, y, z0], [cx, top - 0.05, z0], blank);
-        if (!far) for (const s of [-1, 1]) { const e = s < 0 ? z0 - o : z1 + o; for (const q of [-1, 1]) board(g, [cx + q * (k + o), low, e], [cx, top, e], WHITE); }
-    }
-}
 // Barge board under a gable edge: 0.2 m high, seen from both sides.
 export function board(g, a, b, m) { const h = 0.2, A = [a[0], a[1] - h, a[2]], B = [b[0], b[1] - h, b[2]]; g.quad(A, B, b, a, m); g.quad(B, A, a, b, m); }
-function houseDetail(g, b, base) {
-    const e = b.entrance, r = b.tiers[0].runs.find(q => q.side === b.front), trim = plain(b.trim), at = (u, off) => [e.x + e.u[0] * u + e.n[0] * off, e.z + e.u[1] * u + e.n[1] * off];
-    const put = (u, y, off, hx, hy, hz, m, faces = 'frblt') => { const [x, z] = at(u, off); g.box(x, base + y, z, hx, hy, hz, m, e.ry, faces); };
-    put(0, 1.4, 0.03, 0.82, 1.15, 0.05, trim, 'frlt'); put(0, 1.32, 0.09, 0.5, 1.02, 0.02, plain(b.door), 'frlt'); put(0, 1.85, 0.115, 0.3, 0.26, 0.012, { l: LAYER.SHOP, k: 3, t: 0, p: 40, c: [1, 1, 1] }, 'f'); put(0.38, 1.25, 0.13, 0.03, 0.03, 0.03, STEEL);
-    put(0, 0.15, 0.7, 1.3, 0.15, 0.7, STONE, 'frlt'); put(0, 0.075, 1.55, 0.9, 0.075, 0.16, STONE, 'frlt');
-    if (b.porch) { for (const s of [-1.35, 1.35]) put(s, 1.5, 1.2, 0.07, 1.2, 0.07, trim, 'frbl'); put(0, 2.78, 0.75, 1.65, 0.09, 0.75, trim, 'frblu'); const [x, z] = at(0, 0.75), side = e.ry % Math.PI > 0.1 || e.ry % Math.PI < -0.1; hipRoof(g, side ? [x - 0.75, x + 0.75, z - 1.65, z + 1.65] : [x - 1.65, x + 1.65, z - 0.75, z + 0.75], base + 2.95, 0.12, 0.55, b.roof); }
-    else put(0, 2.72, 0.35, 1, 0.05, 0.35, trim, 'frltu');
-    put(0, 2.4, 0.2, 0.08, 0.1, 0.06, GLOW(0xffd9a0), 'frlu');
-    // Shutters beside the street windows, sills on every storey.
-    for (let j = 0; j < r.bays; j++) for (let f = 0; f < b.floors; f++) {
-        if (j === e.bay && !f) continue;
-        const u = (j + 0.5) * r.len / r.bays - ((e.x - r.a[0]) * r.u[0] + (e.z - r.a[1]) * r.u[1]), w = [1, 1.2, 0.8][b.bay] * r.len / r.bays / CBD.bay, [y0, y1] = [[0.8, 2.65], [0.52, 2.8], [0.94, 2.5]][b.bay];
-        for (const s of [-1, 1]) put(u + s * (w + 0.24), 0.3 + f * 3.3 + (y0 + y1) / 2, 0.03, 0.2, (y1 - y0) / 2, 0.03, plain(b.door), 'frlt');
-        put(u, 0.26 + f * 3.3 + y0, 0.07, w + 0.1, 0.05, 0.09, trim, 'frltu');
-        if (!f && (j + b.index) % 2) { put(u, 0.35, 0.62, w + 0.5, 0.35, 0.36, mat(LAYER.GRAVEL, 0x4f7a3a, 12)); }
-    }
-    if (b.chimney) { const [x0, x1, z0, z1] = b.main, x = x0 + (x1 - x0) * 0.22, z = z0 + (z1 - z0) * 0.34; g.box(x, base + b.eave + b.rise * 0.5 + 0.6, z, 0.42, b.rise * 0.5 + 0.7, 0.42, mat(LAYER.BRICK, 0x96695a, 24)); g.box(x, base + b.eave + b.rise + 1.34, z, 0.5, 0.06, 0.5, STONE, 0, 'frbltu'); }
-    if (b.garage) { const q = b.tiers[1].runs.find(k => k.side === b.front), x = (q.a[0] + q.b[0]) / 2, z = (q.a[1] + q.b[1]) / 2; g.box(x + q.n[0] * 0.03, base + 1.3, z + q.n[1] * 0.03, 1.75, 1.25, 0.04, trim, q.ry, 'frlt'); g.box(x + q.n[0] * 0.06, base + 1.25, z + q.n[1] * 0.06, 1.6, 1.15, 0.04, mat(LAYER.LOUVRE, 0xe6e4dc, 20), q.ry, 'frlt'); }
-}
 
 // Parapet height of a tier: tall louvred screens on glass towers, low walls elsewhere.
 const parapet = (b, t, curtain, next) => curtain && !next && !t.bridge ? 4.2 : 1.1;

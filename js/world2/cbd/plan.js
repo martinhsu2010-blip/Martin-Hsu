@@ -94,6 +94,8 @@ export function roofBox(t) {
 export const within = (runs, x, z, m = 0) => { for (const r of runs) if ((x - r.a[0]) * r.n[0] + (z - r.a[1]) * r.n[1] > -m) return false; return true; };
 // Height up to which a wall run is hidden by neighbours less than 5 m away over most of its length.
 // `all`: the buildings within 5 m of its own.
+// Height of the neighbour that stands at (x, z), 0 = none.
+const standing = (all, x, z) => { let top = 0; for (const o of all) if (o.tiers[0].y1 > top && x > o.r[0] && x < o.r[1] && z > o.r[2] && z < o.r[3] && within(o.tiers[0].runs, x, z)) top = o.tiers[0].y1; return top; };
 function hidden(run, all) {
     if (!all.length) return 0;
     const tops = [], [ax, az] = run.a, bx = ax + run.u[0] * run.len, bz = az + run.u[1] * run.len, nx = run.n[0] * 5, nz = run.n[1] * 5;
@@ -117,6 +119,10 @@ export function finish(buildings) {
     for (const b of buildings) { const close = b.alone ? [] : buildings.filter(o => o !== b && o.r[0] < b.r[1] + 5 && o.r[1] > b.r[0] - 5 && o.r[2] < b.r[3] + 5 && o.r[3] > b.r[2] - 5); for (const t of b.tiers) t.runs.forEach((r, k) => {
         r.side = Math.abs(r.n[0]) > 0.99 ? (r.n[0] > 0 ? 1 : 3) : Math.abs(r.n[1]) > 0.99 ? (r.n[1] > 0 ? 0 : 2) : -1;
         r.hidden = hidden(r, close);
+        // Party walls: how high the neighbour stands that touches this wall, and those that continue it at either end.
+        if (close.length) { const [ax, az] = r.a, [ux, uz] = r.u, [nx, nz] = r.n, at = (s, o) => standing(close, ax + ux * s + nx * o, az + uz * s + nz * o), ends = [at(-0.06, -0.06), at(r.len + 0.06, -0.06)]; if (ends[0] || ends[1]) r.ends = ends; if (r.hidden && at(r.len / 2, 0.06)) r.party = r.hidden; }
+        // Windows instead of shopfronts on the ground floor: civic and residential buildings, and the walls to a court.
+        r.quiet = t.y0 === 0 && !!(b.civic || b.quiet || b.shops && !b.shops.includes(r.side));
         // Window cell numbering: the same integers in both levels of detail (lit windows match).
         r.cell = (b.index * 37 + k * 11) % 251;
         const m = isCurtain(b, t) ? CBD.cell : CBD.bay;

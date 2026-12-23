@@ -23,7 +23,7 @@ const F = 13;   // floats per packed instance: x y z, cos sin, sx sy sz, r g b, 
 // Distances in metres from the camera to a block's box. Each has 25 m of hysteresis.
 export const RADII = { LOAD: 198, FULL: 158, BANDS: 125, HYST: 25, STEP: 5 };
 // Most instances of each kit part that any camera position switches on (cbd_check.mjs recomputes it).
-export const CAP = { bay0: 1020, bay1: 1360, bay2: 830, bay3: 560, bay4: 790, bay5: 1560, shop0: 125, shop1: 120, shop2: 110, shop3: 110, balcony0: 395, balcony1: 405, balcony2: 185, bar: 2600 };
+export const CAP = { bay0: 1020, bay1: 1360, bay2: 830, bay3: 560, bay4: 790, bay5: 1560, shop0: 125, shop1: 120, shop2: 110, shop3: 110, balcony0: 395, balcony1: 405, balcony2: 300, bar: 2600 };
 // Street furniture: [kind of city.props, radius, most instances].
 const NEARER = 0.7;
 export const PROPS = { trunk: ['tree', 100, 240], leaves: ['tree', 100, 240], lamp: ['lamp', 110, 90], bench: ['bench', 60, 30], bin: ['bin', 60, 12], bollard: ['bollard', 60, 56], rail: ['rail', 80, 48], car: ['car', 95, 90], van: ['van', 95, 24], signal: ['signal', 130, 26], mark: ['mark', 150, 1100], pool: ['pool', 130, 200] };

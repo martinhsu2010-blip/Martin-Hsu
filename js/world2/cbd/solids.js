@@ -13,7 +13,7 @@ export const SOLID = {
     // The rim of a pond: one box per side, open where the bridge lands.
     shore: e => e.pts.flatMap((p, i) => { const q = e.pts[(i + 1) % e.pts.length], x = (p[0] + q[0]) / 2 - e.x, z = (p[1] + q[1]) / 2 - e.z; return Math.abs(x) < 2.4 ? [] : [[x, z, Math.hypot(q[0] - p[0], q[1] - p[1]) / 2, 0.25, 0, 0.7, Math.atan2(p[1] - q[1], q[0] - p[0])]]; }),
     bridge: e => [-1, 1].map(s => [0, s * 1.55, e.half, 0.08, 0, 1.9]), boat: () => [[0, 0, 0.6, 1.5, 0, 0.5]], reeds: () => [],
-    bed: () => [], urn: () => [[0, 0, 0.6, 0.6, 0, 1.6]], table: () => [[0, 0, 0.5, 0.5, 0, 0.8]], kiosk: () => [[0, 0, 1.5, 1.2, 0, 2.6]],
+    bed: () => [], border: () => [], urn: () => [[0, 0, 0.6, 0.6, 0, 1.6]], table: () => [[0, 0, 0.5, 0.5, 0, 0.8]], kiosk: () => [[0, 0, 1.5, 1.2, 0, 2.6]],
     pergola: e => [-1, 1].flatMap(s => Array.from({ length: 5 }, (_, k) => [s * 1.7, -e.half + k * e.half / 2, 0.1, 0.1, 0, 2.6])),
     sandpit: () => [], swing: () => [-1.9, 1.9].flatMap(u => [-0.9, 0.9].map(v => [u, v, 0.08, 0.08, 0, 1.2])), slide: () => [[0, -1, 0.75, 0.75, 0, 2.6], [0, 1, 0.35, 1.4, 0, 0.6]], climb: () => [[0, 0, 1.4, 1.4, 0, 2]],
     // Pavements and Lantern Square (bright.js).

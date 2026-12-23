@@ -72,6 +72,8 @@ const PIECES = {
         a.card([-0.25, 0, 1.29], [0.25, 0, 1.29], [0.42, 0.5, 1.5], [-0.42, 0.5, 1.5], hull); a.quad([-0.36, 0.16, 1.2], [0.36, 0.16, 1.2], [0.3, 0.16, -1], [-0.3, 0.16, -1], WOOD); for (const v of [-0.6, 0.5]) a.box(0, 0.36, v, 0.52, 0.03, 0.14, WOOD, 'fbtu');
     },
     bed(g, e, a, fine) { const n = fine ? 12 : 8; a.cyl(0, 0, 0, e.r, e.r, 0.16, n, KERB); if (e.roses) a.cyl(0, 0.15, 0, e.r - 0.2, e.r - 0.25, 0.3, n, HEDGE, false); a.cyl(0, e.roses ? 0.45 : 0.15, 0, e.r - (e.roses ? 0.25 : 0.18), e.r * 0.35, e.roses ? 0.28 : 0.4, n, BLOOM); },
+    // Low planting along a wall or a path: a stone edge 0.16 m high, flowers in front of a clipped hedge.
+    border(g, e, a, fine) { const { hx, hz } = e; a.box(0, 0.06, 0, hx, 0.1, hz, KERB); a.box(0, 0.3, -hz * 0.35, hx - 0.1, 0.16, hz * 0.5, HEDGE); a.box(0, 0.24, hz * 0.5, hx - 0.1, 0.1, hz * 0.36, BLOOM, 'frlt'); },
     urn(g, e, a) { a.box(0, 0.35, 0, 0.55, 0.35, 0.55, ASH); a.box(0, 0.74, 0, 0.65, 0.05, 0.65, STONE, 'frbltu'); a.cyl(0, 0.78, 0, 0.28, 0.14, 0.25, 8, STONE); a.cyl(0, 1.02, 0, 0.16, 0.62, 0.55, 10, STONE); a.cyl(0, 1.55, 0, 0.55, 0.25, 0.4, 8, BLOOM); },
     table(g, e, a, fine) { const m = BRIGHT[Math.abs(Math.round(e.x * 3 + e.z)) % 4]; a.cyl(0, 0, 0, 0.05, 0.05, 2.35, 5, IRONWORK, false); a.cyl(0, 0.7, 0, 0.55, 0.55, 0.05, 8, WHITE); a.cyl(0, 2.1, 0, 1.45, 0.08, 0.55, 8, m); a.cyl(0, 2.09, 0, 0.05, 1.44, 0.012, 8, m, false); if (fine) for (let k = 0; k < 3; k++) { const t = k * TAU / 3; a.box(0.95 * Math.sin(t), 0.23, 0.95 * Math.cos(t), 0.2, 0.23, 0.2, WOOD, 'frblt', t); a.box(1.13 * Math.sin(t), 0.6, 1.13 * Math.cos(t), 0.2, 0.2, 0.03, WOOD, 'frblt', t); } },
     kiosk(g, e, a, fine) {

@@ -109,29 +109,30 @@ if (wanted('CB3')) {
     const ringOf = b => city.cells[b.cell].ring, ground = b => b.tiers.filter(t => t.y0 === 0);
     // Separating axes of two convex polygons: the widest gap (negative: they overlap).
     const gapOf = (p, q) => { let g = -Infinity; for (const [a, b] of [[p, q], [q, p]]) a.forEach((u, i) => { const v = a[(i + 1) % a.length], l = Math.hypot(v[0] - u[0], v[1] - u[1]), n = [-(v[1] - u[1]) / l, (v[0] - u[0]) / l]; g = Math.max(g, Math.min(...b.map(c => (c[0] - u[0]) * n[0] + (c[1] - u[1]) * n[1]))); }); return g; };
-    let minGap = Infinity, same = [];
+    // Two buildings stand at least 1 m apart, or (L3a-4: the closed street fronts of the outer rings) wall to wall
+    // within 2 cm; nothing in between, and they never overlap.
+    let minGap = Infinity, wallToWall = 0, same = [];
     for (let i = 0; i < B.length; i++) for (let j = 0; j < i; j++) {
         const a = B[i].r, b = B[j].r; if (a[0] > b[1] + 12 || b[0] > a[1] + 12 || a[2] > b[3] + 12 || b[2] > a[3] + 12) continue;
         const g = Math.min(...ground(B[i]).flatMap(t => ground(B[j]).map(u => gapOf(t.poly, u.poly))));
-        minGap = Math.min(minGap, g);
-        if (g < 1) note(`${B[i].id} ${g.toFixed(2)} m from ${B[j].id}`);
-        if (g < 4 && B[i].type !== 'house' && B[i].family === B[j].family) same.push([B[i].id, B[j].id]);
+        if (Math.abs(g) < 0.02 && [B[i], B[j]].every(b => ['low', 'suburb', 'sparse'].includes(ringOf(b)))) wallToWall++;
+        else { minGap = Math.min(minGap, g); if (g < 1) note(`${B[i].id} ${g.toFixed(2)} m from ${B[j].id}`); }
+        if (g < 4 && B[i].family === B[j].family) same.push([B[i].id, B[j].id]);
     }
     for (const b of B) {
-        const sparse = ringOf(b) === 'sparse', garden = sparse || ringOf(b) === 'suburb';
-        // Footprint: on the pavement (sparse houses: on open land), 1.5 m from every street.
+        const sparse = ringOf(b) === 'sparse';
+        // Footprint: on the pavement (the rows of the sparse ring: on open land), 1.5 m from every street.
         for (const t of ground(b)) for (const r of t.runs) for (let k = 0; k <= 10; k++) for (const o of [0.01, 1.5]) { const x = r.a[0] + r.u[0] * r.len * k / 10 + r.n[0] * o, z = r.a[1] + r.u[1] * r.len * k / 10 + r.n[1] * o, f = city.pavedAt(x, z); if (f !== (sparse ? null : W)) { note(`${b.id} stands on ${f} at ${x.toFixed(1)},${z.toFixed(1)}`); k = 99; break; } }
         for (const t of b.tiers) { for (const [x, z] of t.poly) if (x < b.r[0] - 1e-9 || x > b.r[1] + 1e-9 || z < b.r[2] - 1e-9 || z > b.r[3] + 1e-9) note(b.id + ' tier outside its footprint'); if (t.y0 && !b.tiers.some(u => u !== t && Math.abs(u.y1 - t.y0) < 1e-9 || t.bridge)) note(b.id + ' floating tier'); if (!(t.y1 > t.y0)) note(b.id + ' empty tier'); }
         // The door opens on the pavement of its own street or square, not on a wall.
         const e = b.entrance; if (!sparse && city.pavedAt(e.x + e.n[0] * 2, e.z + e.n[1] * 2) !== W) note(b.id + ' door opens on a street');
-        if (!garden) for (const o of B) if (o !== b && ground(o).some(t => P.within(t.runs, e.x + e.n[0] * 2.4, e.z + e.n[1] * 2.4))) note(`${b.id} door faces ${o.id}`);
+        for (const o of B) if (o !== b && ground(o).some(t => P.within(t.runs, e.x + e.n[0] * 2.4, e.z + e.n[1] * 2.4))) note(`${b.id} door faces ${o.id}`);
     }
     const heights = {}; for (const b of B) (heights[ringOf(b)] ||= []).push(b.h);
     const range = r => [Math.min(...heights[r]), Math.max(...heights[r])].map(v => +v.toFixed(1));
     const inRing = B.filter(b => city.cells[b.cell].type !== 'D' && !b.landmark);
-    // The special blocks of the gardens (outskirts.js) are higher than its cottages.
-    const SPECIAL = { terrace: 14, flats: 18.5, parade: 12, villa: 11, club: 5, school: 11 }, special = b => { const k = city.cells[b.cell].special; return b.type === 'house' || !k ? null : SPECIAL[k === 'parade' ? 'parade' : b.family.replace(/[-\d].*/, '')]; };
-    for (const b of inRing) { const [lo, hi] = special(b) ? [3, special(b)] : { core: [60, 230], mid: [20, 71], low: [9, 23], suburb: [3, 8], sparse: [3, 8] }[ringOf(b)]; if (b.h < lo || b.h > hi) note(`${b.id} is ${b.h.toFixed(1)} m high in ring ${ringOf(b)}`); }
+    // Steps down to the edge: 4-6 storeys, 3-4 at the very end; the mansion blocks of the wealthy district 6-9.
+    for (const b of inRing) { const [lo, hi] = city.cells[b.cell].special === 'mansions' ? [20, 31] : b.use === 'school' ? [7, 15] : { core: [60, 230], mid: [20, 71], low: [14, 23], suburb: [11, 22], sparse: [11, 15] }[ringOf(b)]; if (b.h < lo || b.h > hi) note(`${b.id} is ${b.h.toFixed(1)} m high in ring ${ringOf(b)}`); }
     const marks = B.filter(b => b.landmark);
 
     // Furniture: not on a carriageway, in a building or in front of a door.
@@ -170,7 +171,7 @@ if (wanted('CB3')) {
     const ok = !bad.length && minGap >= 1 && !same.length && marks.length >= 6 && new Set(marks.map(b => b.landmark)).size === marks.length && Math.max(...marks.map(b => b.h)) >= 200 && !twice && !wrong && !open && demo
         && ringCount.core >= 14 && ringCount.mid >= 80 && ringCount.low >= 120 && ringCount.suburb >= 200 && ringCount.sparse >= 20 && blocks.park >= 5 && city.roads.length >= 3 && reach.every(r => r[1] > 18)
         && B.length === new Set(B.map(b => b.id)).size && city.floorAt(...city.spawn) === W && city.diagonal.half > 5;
-    gate('CB3 city', ok, { buildings: B.length, byRing: ringCount, blocks, heights: Object.fromEntries(Object.keys(heights).map(r => [r, range(r)])), landmarks: marks.map(b => [b.id, +b.h.toFixed(0), b.landmark]), minGap: +minGap.toFixed(2), sameNeighbours: same.slice(0, 5), props, surfaces: { points, twice, wrong, open, sample }, roadEnds: reach, demoUnchanged: demo, bad: bad.slice(0, 12), badCount: bad.length });
+    gate('CB3 city', ok, { buildings: B.length, byRing: ringCount, blocks, heights: Object.fromEntries(Object.keys(heights).map(r => [r, range(r)])), landmarks: marks.map(b => [b.id, +b.h.toFixed(0), b.landmark]), minGap: +minGap.toFixed(2), wallToWall, sameNeighbours: same.slice(0, 5), props, surfaces: { points, twice, wrong, open, sample }, roadEnds: reach, demoUnchanged: demo, bad: bad.slice(0, 12), badCount: bad.length });
 }
 
 // ---- CB3 parks (L3a-3): enclosed, four gates, a centrepiece no neighbour shares, every walk free of solid parts.
@@ -193,9 +194,9 @@ if (wanted('CB3')) {
     gate('CB3 parks', parks.length >= 7 && !bad.length && !alike.length && new Set(rows.map(r => r.centre)).size >= 4 && rows.every(r => r.gates === 4 && !r.blocked && r.openWidth > 8 && r.openWidth < 21 && r.beds >= 8 && r.trees >= 30 && r.benches >= 12), { parks: rows, alike, bad: bad.slice(0, 9) });
 }
 
-// ---- CB3 outskirts (L3a-3): lawns are not bare, plots are fenced, the kinds of the spec exist, driveways and gates are free.
+// ---- CB3 outskirts (L3a-3, L3a-4): courts and lawns are not bare, the kinds of the spec exist, driveways are free.
 if (wanted('CB3')) {
-    const gardens = city.cells.filter(c => c.type === 'S'), bad = []; let points = 0, bare = 0, worst = ['', 0], fences = 0;
+    const ringOf = b => city.cells[b.cell].ring, gardens = city.cells.filter(c => c.type === 'S'), bad = []; let points = 0, bare = 0, worst = ['', 0], fences = 0;
     const holes = [];
     for (const c of gardens) {
         const boxes = c.extras.map(e => [e.x, e.z, Math.max(e.hx || 0, e.half || 0, e.r || 0, e.kind === 'fence' ? 0 : 1), e]), props = []; for (const k of ['tree', 'lamp', 'bench', 'car', 'van']) { const { data, start } = city.props[k]; for (let i = start[c.id] * 5; i < start[c.id + 1] * 5; i += 5) props.push([data[i], data[i + 2]]); }
@@ -215,8 +216,12 @@ if (wanted('CB3')) {
         for (const b of c.extras.filter(e => e.kind === 'fence').flatMap(solids)) for (let k = 0; k <= 20; k++) { const u = -b[2] + b[2] * k / 10, x = b[0] + u * Math.cos(b[6]), z = b[1] - u * Math.sin(b[6]); if (city.pavedAt(x, z) !== P.CBD.walk) bad.push(['fence off its block', c.i, c.j, +x.toFixed(1), +z.toFixed(1)]); if (c.drives.some(d => x > d[0] && x < d[1] && z > d[2] && z < d[3])) bad.push(['fence on a drive', c.i, c.j, +x.toFixed(1), +z.toFixed(1)]); if (c.buildings.some(q => q.tiers.some(t => !t.y0 && P.within(t.runs, x, z, 0.15)))) bad.push(['fence in a building', c.i, c.j, +x.toFixed(1), +z.toFixed(1)]); }
     }
     for (const k of ['car', 'van']) for (const { data } of [city.props[k]]) for (let i = 0; i < data.length; i += 5) { const hz = k === 'car' ? 2.2 : 2.5, hx = 0.95, s = Math.sin(data[i + 3]), q = Math.cos(data[i + 3]); for (const [u, v] of [[-hx, -hz], [hx, -hz], [hx, hz], [-hx, hz], [0, 0]]) { const x = data[i] + u * q + v * s, z = data[i + 2] - u * s + v * q, c = city.cells[C.cellIndex(x, z)]; if (c?.buildings.some(b => b.tiers.some(t => !t.y0 && P.within(t.runs, x, z)))) bad.push([k + ' in a building', +x.toFixed(1), +z.toFixed(1)]); const e = c?.extras.flatMap(solids).find(b => hits(['', ...b], x, z, 0)); if (e) bad.push([k + ' in a structure', c.i, c.j, +x.toFixed(1), +z.toFixed(1)]); } }
-    const B = city.buildings, designs = new Set(B.filter(b => b.villa).map(b => b.villa)), count = p => B.filter(p).length, terraces = count(b => /^terrace-/.test(b.family) && b.type === 'home'), flats = B.filter(b => /^flats/.test(b.family)), row = { villas: count(b => b.villa), designs: designs.size, terraces, townhouses: B.filter(b => b.doors).reduce((n, b) => n + b.doors.length, 0), flats: flats.length, flatStoreys: [Math.min(...flats.map(b => b.floors)), Math.max(...flats.map(b => b.floors))], shopParade: count(b => city.cells[b.cell].special === 'parade' && b.type === 'mixed'), school: count(b => b.use === 'school'), church: count(b => b.use === 'church'), sports: city.cells.filter(c => c.special === 'sports').length };
-    gate('CB3 outskirts', !bad.length && bare / points < 0.01 && worst[1] < 0.04 && row.villas >= 12 && row.designs >= 4 && row.townhouses >= 40 && row.flats >= 6 && row.flatStoreys[0] >= 3 && row.flatStoreys[1] <= 5 && row.shopParade >= 6 && row.school && row.church && row.sports, { lawnPoints: points, bare: +(bare / points).toFixed(4), worst, holes, fenceMetres: Math.round(fences), ...row, parked: city.props.car.count + city.props.van.count, bad: bad.slice(0, 10), badCount: bad.length });
+    // storeys: counted from the height, the ground floor is one.
+    const B = city.buildings, count = p => B.filter(p).length, storeys = b => 1 + Math.round((b.h - P.CBD.shop) / P.CBD.floor), kind = b => city.cells[b.cell].special, range = l => [Math.min(...l), Math.max(...l)];
+    const mansions = B.filter(b => kind(b) === 'mansions'), flats = B.filter(b => b.flats), courts = gardens.filter(c => c.special === 'mansions' && c.court && (c.court[1] - c.court[0]) * (c.court[3] - c.court[2]) > 1200 && c.extras.filter(e => C.contains(P.rect(...c.court), e.x, e.z)).length > 20).length;
+    const row = { mansions: mansions.length, mansionStoreys: range(mansions.map(storeys)), courtGardens: courts, entrances: count(b => kind(b) === 'mansions' && ['canopy', 'portico'].includes(b.doors)), roofGardens: count(b => kind(b) === 'mansions' && b.garden), palettes: new Set(mansions.map(b => b.family)).size,
+        townhouses: count(b => b.quiet && Math.min(b.w, b.d) < 9), corners: count(b => ringOf(b) === 'suburb' && b.front < 0), flats: flats.length, flatStoreys: range(flats.map(storeys)), shopParade: count(b => kind(b) === 'parade' && b.type === 'mixed'), shopFloors: count(b => ringOf(b) === 'suburb' && b.type === 'mixed'), school: count(b => b.use === 'school'), church: count(b => b.use === 'church'), sports: city.cells.filter(c => c.special === 'sports').length, houses: count(b => b.type === 'house' || b.villa) };
+    gate('CB3 outskirts', !bad.length && bare / points < 0.01 && worst[1] < 0.04 && row.mansions >= 24 && row.mansionStoreys[0] >= 6 && row.mansionStoreys[1] <= 9 && row.courtGardens === 4 && row.entrances >= 20 && row.roofGardens >= 12 && row.palettes >= 4 && row.townhouses >= 40 && row.corners >= 40 && row.flats >= 6 && row.flatStoreys[0] >= 4 && row.flatStoreys[1] <= 6 && row.shopParade >= 24 && row.shopFloors >= 60 && row.school && row.church && row.sports && !row.houses, { lawnPoints: points, bare: +(bare / points).toFixed(4), worst, holes, fenceMetres: Math.round(fences), ...row, parked: city.props.car.count + city.props.van.count, bad: bad.slice(0, 10), badCount: bad.length });
 }
 
 // ---- CB3 street (L3a-3): cars parked at the kerbs stand clear of lanes, crossings, stop lines, junctions, masts and
@@ -404,7 +409,7 @@ if (wanted('CB10')) {
 // ---- CB4
 if (wanted('CB4')) {
     const digest = () => {
-        const c = C.planCity(heightAt), h = createHash('sha256').update(JSON.stringify([P.planBlock(), c.cells, c.lines, c.asphalt, c.roads, c.plots, Object.values(c.props).map(p => Buffer.from(p.data.buffer).toString('base64')), C.colliders(c).map(s => [...s.items, s.prisms]), C.mapLayer(c), G.bands(c.buildings, BASE)]));
+        const c = C.planCity(heightAt), h = createHash('sha256').update(JSON.stringify([P.planBlock(), c.cells, c.lines, c.asphalt, c.roads, Object.values(c.props).map(p => Buffer.from(p.data.buffer).toString('base64')), C.colliders(c).map(s => [...s.items, s.prisms]), C.mapLayer(c), G.bands(c.buildings, BASE)]));
         for (const m of [last(R.groundSteps(c)), last(R.skylineSteps(c)), ...c.cells.filter(q => q.buildings.length).map(q => blockMesh(q, true))]) { const g = m.build(T); for (const a of [...Object.values(g.attributes), g.index]) h.update(new Uint8Array(a.array.buffer, a.array.byteOffset, a.array.byteLength)); }
         return h.digest('hex');
     };
