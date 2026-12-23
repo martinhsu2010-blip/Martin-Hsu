@@ -202,15 +202,19 @@ STREET = """([hour, weather]) => {
     return out;
 }"""
 
-SMOOTH = """([from, to]) => {
+SMOOTH = """async ([from, to]) => {
     const out = {frames: 0, cell: [], light: [], max: 0, maxLight: 0};
     K.move('coast'); S.scan = false;
+    // Towns and downtown load in the background and upload while frames are drawn: what appears during the run is no change of the sky.
+    const {world2: w} = __VH;
+    for (let i = 0; i < 20; i++) { await w.townsReady(); await new Promise(r => setTimeout(r, 60)); for (let k = 0; k < 10; k++) w.update(K.eye[0], K.eye[2], 1 / 60); K.time(from % 24); K.look('t'); S.draw(); }
     let prev = null, before = null;
     for (let m = Math.round(from * 60); m <= to * 60; m++) {
         const h = (m / 60) % 24;
-        K.time(h); STATE_TIME; K.az = m < 780 ? 80 : 270; K.look('t'); S.draw(); K.grab();
+        // East to 8 h, west from 17 h, north between: a high sun that crosses the edge of the picture is no jump.
+        K.time(h); STATE_TIME; K.az = m < 480 ? 80 : m < 1020 ? 0 : 270; K.look('t'); S.draw(); K.grab();
         const c = K.cells(), l = K.lights();
-        if (prev && m !== 780) {
+        if (prev && m !== 480 && m !== 1020) {
             const d = K.diff(c, prev), e = K.diff(l, before);
             if (d > out.max) out.max = d; if (e > out.maxLight) out.maxLight = e;
             out.cell.push([+d.toFixed(2), +h.toFixed(3)]); out.light.push([+e.toFixed(4), +h.toFixed(3)]);
@@ -383,8 +387,12 @@ def off(browser, url, a):
     # (views without the sea: its waves differ between two loads of main as well)
     shot = """([view, hour, wx]) => { if (K.name !== view) K.move(view); K.time(hour, wx); K.look('t'); __VH.STATE.time = 100; S.scan = false; for (let i = 0; i < 3; i++) S.draw(); return Array.from(K.grab()); }"""
     times = [(v, *t) for v in ('land', 'street') for t in ((13, -1), (18.8, -1), (22, -1), (0, 4))]
-    # The last textures of the game arrive, then the same frames on every page (traffic lights count updates).
-    settle = "async () => { await new Promise(r => setTimeout(r, 1500)); K.move('land'); K.time(20); K.look('t'); S.draw(); S.draw(); }"
+    # Everything the game still loads arrives (no request, texture or mesh for 3 s, however slow the machine is),
+    # then the same frames on every page (traffic lights count updates).
+    settle = """async () => {
+        const {renderer, world2: w} = __VH, now = () => [performance.getEntriesByType('resource').length, renderer.info.memory.textures, renderer.info.memory.geometries].join();
+        for (let last = '', quiet = 0, i = 0; quiet < 6 && i < 120; i++) { await w.townsReady(); await new Promise(r => setTimeout(r, 500)); quiet = now() === last ? quiet + 1 : 0; last = now(); }
+        K.move('land'); K.time(20); K.look('t'); S.draw(); S.draw(); }"""
     main = page_of(browser, url, a.profile, 'main')[1]
     main.evaluate(settle)
     want = {t: (main.evaluate(shot, list(t)), main.evaluate(VALUES)) for t in times}
