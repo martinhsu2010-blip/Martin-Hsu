@@ -242,3 +242,4 @@
 2026-12-23: T-032 L3a-3 downtown city life (#520, D-366) released vh-2026-12-23-01; phone test pending.
 2026-12-23: L3a-4 (north city polish) and L3b (wide river, European south bank, phase 1) Claude-impl prompts written (D-367).
 2026-12-23: T-032 L3a-4 north city polish (#523, D-368) released vh-2026-12-23-02; phone test pending.
+2026-12-23: vh-2026-12-23-02 phone-tested by Martin, no problems. L3b split into L3b-1 (river) and L3b-2 (south city), prompts written (D-369).
