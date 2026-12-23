@@ -213,7 +213,7 @@ function church(c, rnd, T) {
     T.later = () => {
         for (const [px, pz] of [[9, 17], [9, 26], [9, 36], [9, 46], [26, 17], [54, 17], [62, 24], [62, 34], [62, 44], [50, 61], [60, 66], [50, 74], [36, 64], [38, 76]]) T.tree(x0 + px, z0 + pz, 1 + px % 3);
         for (const s of [-1, 1]) { T.add('bed', dx + s * 8.4, z0 + 9, { r: 1.5 }); T.put('bench', dx + s * 4.2, z0 + 9, -s * E); T.put('bench', x + s * 16.4, z0 + 36, s * E); }
-        T.run('x', z0 + 58.4, x0 + 5, x0 + 34, 'wall', 0.7); T.run('z', x0 + 34, z0 + 58.4, south - 1, 'wall', 0.7);
+        T.run('x', z0 + 58.4, x0 + 5, x0 + 34, 'wall', 0.95); T.run('z', x0 + 34, z0 + 58.4, south - 1, 'wall', 0.95);
         if (T.fits(x0 + 56, z0 + 70, 5)) T.add('pergola', x0 + 56, z0 + 70, { ry: 0, half: 4 });
     };
     return [b, ...list];

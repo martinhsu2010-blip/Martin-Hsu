@@ -445,6 +445,8 @@ SOLID = """async ([part, parts]) => {
     // Parked cars and vans: from the side (their own u axis is half the width), so turned by 90 degrees here.
     for (const [k, a, b] of [['car', 0.92, 2.2], ['van', 1, 2.5]]) { const {data} = city.props[k]; for (let i = 0; i < data.length; i += 5) add(k, [data[i], data[i + 2], b, a, data[i + 3] + Math.PI / 2, 1.4]); }
     for (const [k, r] of [['signal', 0.14], ['lamp', 0.13]]) { const {data} = city.props[k]; for (let i = 0; i < data.length; i += 5) add(k, [data[i], data[i + 2], r, r, data[i + 3], 5]); }
+    // A style with few runs (L3a-4: the parks have none any more) is tried at three places along each run, not only in the middle.
+    for (const k in by) if (k.startsWith('fence') && by[k].length < 6) by[k] = by[k].flatMap(([x, z, hu, hv, ry, top]) => [0, -1, 1].map(i => [x + Math.cos(ry) * i * hu * 2 / 3, z - Math.sin(ry) * i * hu * 2 / 3, hu / 3, hv, ry, top]));
     Object.entries(by).forEach(([kind, list], n) => {
         if (n % parts !== part) return;
         const o = out.kinds[kind] = {all: list.length, foot: 0, car: 0}, step = Math.max(1, Math.floor(list.length / 9));
