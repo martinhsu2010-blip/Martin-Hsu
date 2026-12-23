@@ -166,18 +166,21 @@ TOUR = """async () => {
 
 # Down the river from the weir to the lagoon and back, 3-26 m above the water; the camera only.
 FLIGHT = """([from, to, dt]) => {
-    const {world2: w, renderer, STATE} = __VH, gl = renderer.getContext(), out = {frames: 0, nonFinite: 0, black: 0, worstBlack: 0, flicker: 0, worstJump: 0, glErrors: 0, sample: []};
+    const {world2: w, renderer, STATE} = __VH, gl = renderer.getContext(), out = {frames: 0, nonFinite: 0, black: 0, worstBlack: 0, flicker: 0, passed: 0, worstJump: 0, glErrors: 0, sample: []};
     const P = [[-600, 14, 440], [-540, 6, 450], [-440, 5, 440], [-330, 7, 420], [-250, 5, 405], [-150, 4, 425], [-40, 6, 460], [80, 3, 500], [200, 8, 470], [300, 5, 440], [380, 9, 470], [420, 18, 480], [340, 26, 560], [180, 12, 540], [20, 4, 550], [-120, 3, 530], [-240, 6, 520], [-360, 10, 500], [-480, 16, 480], [-560, 24, 520]];
     const at = t => { const s = (t / 60 * (P.length - 1)) % (P.length - 1), i = Math.floor(s), f = s - i, a = P[i], b = P[i + 1]; return [0, 1, 2].map(k => a[k] + (b[k] - a[k]) * f); };
     const mean = () => { let s = 0, n = 0; for (let i = 0; i < S.px.length; i += 16) { s += S.px[i] + S.px[i + 1] + S.px[i + 2]; n += 3; } return s / n; };
+    const pose = (hour, t) => { C.hour(hour); const a = at(t), b = at(t + 1.5); C.view([...a, b[0], b[1] - 0.8, b[2]], 1); };
+    const passing = (hour, t, was) => { out.passed++; return [0, -0.02, 0.02].every(d => { pose(hour, t + d); S.draw(); S.black(); return Math.abs(mean() - was) < 3; }); };
     while (gl.getError());
     let last = null, prev = null;
     for (const hour of [12.5, 21.5]) { last = prev = null; for (let t = from; t < to; t += dt) {
-        C.hour(hour); const a = at(t), b = at(t + 1.5); C.view([...a, b[0], b[1] - 0.8, b[2]], 1);
+        pose(hour, t);
         S.bad = 0; S.draw(); const black = S.black(), m = mean(); out.frames++;
         out.worstBlack = Math.max(out.worstBlack, black); if (S.bad) out.nonFinite++; if (hour < 20 ? black > 0.02 : black >= 0.6) out.black++; if (gl.getError()) out.glErrors++;
         // Flicker: a frame that stands out from both its neighbours.
-        if (prev !== null) { const jump = Math.min(Math.abs(last - prev), Math.abs(last - m)) * (Math.sign(last - prev) === Math.sign(last - m) ? 1 : 0); out.worstJump = Math.max(out.worstJump, jump); if (jump > 6) { out.flicker++; if (out.sample.length < 4) out.sample.push([hour, +t.toFixed(2), +jump.toFixed(1)]); } }
+        // At 11 m per frame a pier 3 m away does so too: then the same place, drawn again and 0.02 s earlier and later, looks the same.
+        if (prev !== null) { const jump = Math.min(Math.abs(last - prev), Math.abs(last - m)) * (Math.sign(last - prev) === Math.sign(last - m) ? 1 : 0); out.worstJump = Math.max(out.worstJump, jump); if (jump > 6 && !passing(hour, t - dt, last)) { out.flicker++; if (out.sample.length < 4) out.sample.push([hour, +t.toFixed(2), +jump.toFixed(1)]); } }
         prev = last; last = m;
         if ((S.bad || out.black) && out.sample.length < 4) out.sample.push([hour, +t.toFixed(2), +black.toFixed(3), S.bad]);
     } }
@@ -275,6 +278,7 @@ def tour(a, profile):
 
 def flight(a, profile):
     lo, hi = map(float, (a.span or '0-60').split('-'))
+    lo = max(0, lo - 2 / a.fps)   # spans overlap: a frame is judged by both its neighbours
     r, errors = run(a, profile, FLIGHT, [lo, hi, 1 / a.fps], viewport=(400, 185))
     return not (r['nonFinite'] or r['black'] or r['flicker'] or r['glErrors'] or errors) and r['frames'] > 100, dict(span=[lo, hi], **r, errors=errors[:3])
 
