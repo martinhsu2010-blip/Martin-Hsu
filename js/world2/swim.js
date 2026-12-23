@@ -27,7 +27,7 @@ export const swimTarget = (bed, level) => Math.max(bed + R.stand, level - R.floa
 
 // lagoonCurrent(x, z, dir) is water.js's helper (passed in, so a harness that serves an older water.js still links).
 export function installSwim({ THREE, CANNON, scene, physicsWorld, heightAt, waterAt, inLand, state, player,
-    showBanner, onRecover, lagoonCurrent = () => 0 }) {
+    showBanner, onRecover, lagoonCurrent = () => 0, landing = null }) {
     const fx = installSplash(THREE, scene);
     const gravity = physicsWorld.gravity;
     const out = { level: 0, depth: 0, flow: [0, 0], kind: '' };
@@ -103,6 +103,15 @@ export function installSwim({ THREE, CANNON, scene, physicsWorld, heightAt, wate
     // Nearest safe shore point: 16 directions, 4 m steps, up to 160 m.
     function recover(car) {
         const b = car.chassisBody, p = b.position;
+        // T-032 L3b-1: between quay walls (?cbd=1) the car goes back to a clear place on the nearest walk.
+        const quay = landing && landing(p.x, p.z);
+        if (quay) {
+            place(car, quay.x, quay.y + R.lift, quay.z, quay.yaw);
+            stats.recoveries++;
+            if (showBanner) showBanner(() => (document.documentElement.lang === 'en' ? 'Car towed back to shore' : '車輛已拖回岸邊'), () => '');
+            if (onRecover) onRecover(quay.x, quay.z);
+            return true;
+        }
         for (let s = R.searchStep; s <= R.searchReach; s += R.searchStep) {
             for (let k = 0; k < R.searchDirs; k++) {
                 const a = k * 2 * Math.PI / R.searchDirs, ca = Math.cos(a), sa = Math.sin(a);
