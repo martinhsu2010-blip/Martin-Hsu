@@ -268,6 +268,7 @@ def drive(a, profile):
 
 def tour(a, profile):
     r, errors = run(a, profile, TOUR, enter=(-60, 420))
+    if profile == 'PHONE_LOW' and not a.baseline: return r.get('error') == 'no tour boats' and not errors, dict(dropped='PHONE_LOW has no tour boats', errors=errors[:3])
     ok = 'error' not in r and all(not c[2] and c[4] < 3.2 for c in r['cases']) and r['roof'] > 2.5 and 2 < r['metresPerSecond'] < 3
     return ok and not errors, dict(**r, errors=errors[:3])
 
