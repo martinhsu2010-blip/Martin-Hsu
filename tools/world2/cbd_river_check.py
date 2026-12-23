@@ -11,10 +11,10 @@ R5  `flight`: no black, non-finite or flickering frame in a flight down the rive
 R6  `colour`: in 6 fixed day views the mean water colour differs from the sky just above the horizon by at least 12 %
     luminance or 0.10 saturation.
     `budget`: draw calls and triangles of city and river, worst of 24 views (PHONE_LOW too).
-    `build`: slices and hitch while the city appears; run it alone, it measures milliseconds.
+    `build`: longest slice of a build (median of 15 builds) and hitch while the city appears (CB5's median of 3); run it alone.
     `memory`: retained heap, and heap after leaving.
     `load`: load time with the flag against BASE, median of interleaved loads.
-    `cost`: frame time of water-filled views against the same views of BASE, median of 3 interleaved rounds.
+    `cost`: frame time of water-filled views against the same views of BASE, median of 3 interleaved rounds (--rounds 9 on a busy machine).
 Usage: python3 tools/world2/cbd_river_check.py [--only walk,climb] [--span 0-20] [--baseline] [PROFILE ...]
 --baseline serves the code of BASE: walk, climb, drive, tour and colour must fail there.
 """
@@ -311,12 +311,32 @@ def memory(a, profile):
     return r['residentMiB'] <= 17 and r['afterMiB'] <= 0.25 and not errors, dict(r, errors=errors[:3])   # with the plan (17 MiB, CB5) 34 MiB
 
 
+# The longest build slice of a whole build, many builds: with 3 builds one pause of the machine decides the median.
+SLICES = """async rounds => {
+    const {world2: w, PLAYER, camera} = __VH, P = PLAYER.body.position, s = w.cbd.stats, out = [];
+    S.scan = false;
+    for (let k = 0; k < rounds; k++) {
+        await C.leave(); P.set(1250, 45, -45); w.prime(1250, -45); camera.position.set(1250, 40, -45); camera.lookAt(-180, 40, -200); camera.updateMatrixWorld(true);
+        let worst = 0, step = '';
+        for (let n = 0; n < 4000 && !s.ready; n++) {
+            s.maxSliceMs = s.maxStepMs = 0; s.maxStep = ''; w.update(P.x, P.z, 1 / 60);
+            if (s.maxSliceMs > worst) { worst = s.maxSliceMs; step = s.maxStep; }
+            await new Promise(r => setTimeout(r, 2));
+        }
+        out.push([+worst.toFixed(1), step, s.ready]);
+    }
+    return out.sort((p, q) => p[0] - q[0]);
+}"""
+
+
 def build(a, profile):
     ctx, page, errors, _ = session(a, profile, (844, 390))
     page.evaluate('C.enter()')
+    slices = page.evaluate(SLICES, 15)
     r = page.evaluate(cc.APPEAR)
     ctx.close()
-    return r['maxSliceMs'] <= 4 and r['hitchMs'] <= 100 and r['blockHitchMs'] <= 100 and not errors, dict(r, errors=errors[:3])
+    r['slicesWhileDrawing'] = r.pop('maxSliceMs')
+    return slices[7][0] <= 4 and all(x[2] for x in slices) and r['hitchMs'] <= 100 and r['blockHitchMs'] <= 100 and not errors, dict(sliceMs=slices[7][0], slices=[x[:2] for x in slices], **r, errors=errors[:3])
 
 
 def load(a, profile):
