@@ -5,11 +5,11 @@
 // the ring map: distance from the core plus noise, frozen as text. Cells on hills (south-west), on the
 // freeway stub (north-east) and at the far corners are countryside ('.'): no street, no slab.
 // Heights are metres above `base`; where the terrain rises above it (up to 1.4 m at the west and
-// north edges) streets, lawns and houses follow with `lift`. South of z 200 the land falls to the
+// north edges) streets, courts and houses follow with `lift`. South of z 200 the land falls to the
 // river: the city keeps its level there and ends in a quay wall.
 import { CBD, LAYER, PLAZA, planBlock, building, finish, entranceOf, atDoor, rect, chamfer, inset, within } from './plan.js';
 import { park } from './parks.js';
-import { SPECIAL, gardens, specialBlock, lowCourts, farms } from './outskirts.js';
+import { edgeBlock, edgeWedge, lowCourts, outlying } from './outskirts.js';
 import { solids } from './solids.js';
 import { planSignals } from './signals.js';
 import { SQUARE, decoTower, square, advertise } from './bright.js';
@@ -18,7 +18,7 @@ export const CITY = { x0: -840, z0: -880, pitch: 120, n: 10, core: [-180, -220],
     load: 900, unload: 1100,                                  // m from the edge of the grid to the player
     circus: { x: -180, z: -220, outer: 42, inner: 21 }, diagonal: 11,
     quay: { x0: -360, x1: 372, z0: 325, z1: 345, east: 200, side: 365 } };
-// C core, M mid-rise, E low-rise, S garden houses, p sparse houses, P park, Q park among gardens,
+// C core, M mid-rise, E low-rise, S blocks of flats and townhouses, p last rows on open land, P park, Q park at the edge,
 // H city hall plaza, O roundabout, D demo block, '.' countryside. Rows from north (z -880) to south.
 export const TYPES = ['..ppSSppp.', '.ppSPESSSp', 'ppSEEEEESS', 'pSEMMMPEPS', 'pQMMMCMMES', 'pSEPCOCHES', 'SEEMMCMMEE', 'SSEEMMDESS', '.SSEPMEPSS', '...SSSSSSS'];
 export const RING = { C: 'core', O: 'core', M: 'mid', D: 'mid', H: 'mid', E: 'low', P: 'park', Q: 'park', S: 'suburb', p: 'sparse', '.': 'country' };
@@ -87,9 +87,9 @@ export const MASONRY = [['rust-brick', BRICK, 0x9c5f49, 0xe6d6ba, 0x31597a], ['s
 // [family, glass, coating, podium layer, podium, trim, awning]
 const GLASS = [['steel-glass', 0x9db4c6, 0.5, GRANITE, 0x4f575e, 0xaeb8c0, 0x27303a], ['teal-glass', 0x8fb8b2, 0.45, GRANITE, 0x3f4f50, 0xb4c4c0, 0x1f4d46], ['smoke-glass', 0x98a0ac, 0.55, GRANITE, 0x3c3f46, 0x8d949c, 0x3a2c22], ['champagne-glass', 0xd2bfa0, 0.45, ASHLAR, 0xb8a888, 0xc4ac84, 0x4a4f55],
     ['ice-glass', 0xbcd2de, 0.42, ASHLAR, 0xd0d4d4, 0xf0f2f2, 0x31597a], ['copper-glass', 0xc89a7c, 0.5, GRANITE, 0x54423a, 0x9a6c50, 0x7a3a34], ['jade-glass', 0x9ac4a8, 0.42, STUCCO, 0xd8d8cc, 0xf2f2ea, 0x2c6e49], ['navy-glass', 0x7c94b8, 0.55, GRANITE, 0x343c4a, 0x9aa8bc, 0x20344f]];
-const HOUSE = [0xe8dcc2, 0xc9d6d2, 0xe6cfae, 0xd6b8a4, 0xf0ebdf, 0xb7c4a8, 0xd9c7d0, 0xb9c8d6, 0xe3d08f, 0xc2a48c], ROOF = [0x7a4a3a, 0x55575c, 0x6d5a48, 0x8a5a42, 0x46525a];
+const ROOF = [0x7a4a3a, 0x55575c, 0x6d5a48, 0x8a5a42, 0x46525a];
 
-const storeys = floors => CBD.shop + floors * CBD.floor;
+export const storeys = floors => CBD.shop + floors * CBD.floor;
 export const tier = (y0, y1, poly, extra) => { let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity; for (const [x, z] of poly) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); z0 = Math.min(z0, z); z1 = Math.max(z1, z); } return { y0, y1, rect: [x0, x1, z0, z1], poly, ...extra }; };
 export const masonry = (f, d) => ({ wall: [f[1], f[2]], trim: f[3], awn: f[4], family: f[0], ...d });
 const glazed = (f, d) => ({ type: 'glass', use: 'office', glass: f[1], coat: f[2], wall: [f[3], f[4]], trim: f[5], awn: f[6], family: f[0], ...d });
@@ -120,18 +120,19 @@ export function split(rnd, a, b, n, gap, vary = 0.5) { const w = Array.from({ le
 const pick = (rnd, list, used) => { for (let k = 0; ; k++) { const e = list[Math.floor(rnd() * list.length)]; if (!used.has(e[0]) || k > 60) { used.add(e[0]); return e; } } };
 
 // A tower or slab of about height h on rectangle r (poly for the wedges of diagonal blocks).
-export function block(rnd, used, r, h, front, ring, poly = null) {
+// style: 'deco' or 'glass' for a tower whose kind is given.
+export function block(rnd, used, r, h, front, ring, poly = null, style = '') {
     const w = Math.min(r[1] - r[0], r[3] - r[2]);
-    if (!poly && h > 40 && w > 17 && ring !== 'low' && rnd() < 0.62) return decoTower(rnd, pick(rnd, MASONRY, used), r, h, front);
-    const glass = !poly && w > 22 && rnd() < (ring === 'core' ? 0.6 : ring === 'mid' ? (h > 40 ? 0.5 : 0.1) : 0), shop = Math.floor(rnd() * 4), sign = Math.floor(rnd() * 16);
+    if (style ? style === 'deco' : !poly && h > 40 && w > 17 && ring !== 'low' && rnd() < 0.62) return decoTower(rnd, pick(rnd, MASONRY, used), r, h, front);
+    const glass = style === 'glass' || !poly && w > 22 && rnd() < (ring === 'core' ? 0.6 : ring === 'mid' ? (h > 40 ? 0.5 : 0.1) : 0), shop = Math.floor(rnd() * 4), sign = Math.floor(rnd() * 16);
     if (glass) {
-        const f = pick(rnd, GLASS, used), pod = h > 60 ? POD : 8.4, n = Math.max(6, Math.round((h - pod) / CBD.storey)), k = rnd(), t = [[0, pod, 0, 0]], style = rnd();
+        const f = pick(rnd, GLASS, used), pod = h > 60 ? POD : 8.4, n = Math.max(6, Math.round((h - pod) / CBD.storey)), k = rnd(), t = [[0, pod, 0, 0]], look = rnd();
         if (n > 20 && k < 0.65) { const a = Math.round(n * (0.5 + 0.2 * rnd())); t.push([pod, pod + cells(a), 2, k < 0.3 ? 3 : 0], [pod + cells(a), pod + cells(n), 5 + rnd() * 1.5, k < 0.3 ? 2 : 0]); }
         else t.push([pod, pod + cells(n), 1.5, k > 0.85 ? 4 : 0]);
-        const flats = style < 0.3;
-        return building(glazed(f, { id: '', r, tiers: t, front, shop, sign, fins: style > 0.75, slabs: flats, use: flats ? 'apartment' : 'office' }), 0);
+        const flats = look < 0.3;
+        return building(glazed(f, { id: '', r, tiers: t, front, shop, sign, fins: look > 0.75, slabs: flats, use: flats ? 'apartment' : 'office' }), 0);
     }
-    const f = pick(rnd, MASONRY, used), floors = Math.max(ring === 'low' ? 2 : 4, Math.round((h - CBD.shop) / CBD.floor)), use = floors < 6 ? (rnd() < 0.7 ? 'mixed' : 'apartment') : ['office', 'office', 'apartment', 'hotel'][Math.floor(rnd() * 4)];
+    const f = pick(rnd, MASONRY, used), floors = Math.max(ring === 'low' ? 3 : 4, Math.round((h - CBD.shop) / CBD.floor)), use = floors < 6 ? (rnd() < 0.7 ? 'mixed' : 'apartment') : ['office', 'office', 'apartment', 'hotel'][Math.floor(rnd() * 4)];
     const d = masonry(f, { id: '', type: use, use, floors, front, bay: Math.floor(rnd() * 6), shop, sign, tank: floors > 3 && rnd() < (ring === 'low' ? 0.4 : 0.7) });
     const full = poly || rect(...r), up = floors > 11 && !poly ? Math.round(floors * (0.55 + 0.2 * rnd())) : 0;
     const tiers = up ? [tier(0, storeys(up), full), tier(storeys(up), storeys(floors), rect(...inset(r, 3 + rnd() * 1.5)))] : [tier(0, storeys(floors), full)];
@@ -155,13 +156,14 @@ function coreBlock(c, rnd, used) {
 }
 function midBlock(c, rnd, used) {
     const [x0, x1, z0, z1] = c.slab, out = [], near = 1 - Math.min(1, Math.max(0, (Math.hypot(c.cx - CITY.core[0], c.cz - CITY.core[1]) - 160) / 230));
-    const high = Math.floor(rnd() * 6);
+    // One tower a block and, closer to the core, one or two more on lots that do not touch it; stone and glass in turn.
+    const high = Math.floor(rnd() * 6), more = near > 0.4 ? 2 : 1, extra = { 0: [2, 4], 1: [3, 5], 2: [0, 4], 3: [1, 5], 4: [2, 0], 5: [1, 3] }[high].slice(0, more);
     let q = 0, dn = 0, ds = 0;
     for (const s of [0, 1]) {
         const n = rnd() < 0.75 ? 3 : 4, deep = 32 + rnd() * 7;
         for (const [a, b] of split(rnd, x0 + 4, x1 - 4, n, 2)) {
-            const d = deep - rnd() * 5, h = q++ === high ? 48 + 22 * rnd() * (0.4 + 0.6 * near) : 20 + rnd() * (14 + 24 * near);
-            out.push(block(rnd, used, s ? [a, b, z1 - 4 - d, z1 - 4] : [a, b, z0 + 4, z0 + 4 + d], h, s ? 0 : 2, 'mid'));
+            const d = deep - rnd() * 5, k = extra.indexOf(q), h = k >= 0 ? 50 + 20 * rnd() * (0.4 + 0.6 * near) : q === high ? 48 + 22 * rnd() * (0.4 + 0.6 * near) : 20 + rnd() * (14 + 24 * near); q++;
+            out.push(block(rnd, used, s ? [a, b, z1 - 4 - d, z1 - 4] : [a, b, z0 + 4, z0 + 4 + d], h, s ? 0 : 2, 'mid', null, k < 0 ? '' : (c.i + c.j + k) % 2 && b - a > 24 ? 'glass' : 'deco'));
             if (s) ds = Math.max(ds, d); else dn = Math.max(dn, d);
         }
     }
@@ -169,16 +171,19 @@ function midBlock(c, rnd, used) {
     if (b - a > 5) c.court = [x0 + 9, x1 - 9, a, b];
     return out;
 }
+// Street fronts wall to wall: rows on the north and south street, two houses on each side street, a gap here and
+// there. Shopfronts on the streets, windows to the court.
 function lowBlock(c, rnd, used) {
     const [x0, x1, z0, z1] = c.slab, out = [], D = 15 + rnd() * 3;
-    const add = (r, front) => {
+    const add = (r, front, shops) => {
         if (rnd() < 0.1) { c.yards.push(r); return; }
         const b = block(rnd, used, r, 9 + rnd() * 13, front, 'low');
-        if (b.floors < 4 && rnd() < 0.5) { b.crown = 'hip'; b.roof = ROOF[Math.floor(rnd() * ROOF.length)]; }
+        b.shops = shops;
+        if (rnd() < 0.4) { b.crown = 'mansard'; b.roof = ROOF[Math.floor(rnd() * ROOF.length)]; b.tank = false; }
         out.push(b);
     };
-    for (const s of [0, 1]) for (const [a, b] of split(rnd, x0 + 4, x1 - 4, 3 + Math.floor(rnd() * 2), 2.4, 0.6)) { const d = D - rnd() * 3; add(s ? [a, b, z1 - 4 - d, z1 - 4] : [a, b, z0 + 4, z0 + 4 + d], s ? 0 : 2); }
-    for (const s of [0, 1]) for (const [a, b] of split(rnd, z0 + 4 + D + 7, z1 - 4 - D - 7, 2, 4)) { const d = 13 + rnd() * 3; add(s ? [x1 - 4 - d, x1 - 4, a, b] : [x0 + 4, x0 + 4 + d, a, b], s ? 1 : 3); }
+    for (const s of [0, 1]) split(rnd, x0 + 4, x1 - 4, 3 + Math.floor(rnd() * 2), 0, 0.6).forEach(([a, b], k, l) => { const d = D - rnd() * 3; add(s ? [a, b, z1 - 4 - d, z1 - 4] : [a, b, z0 + 4, z0 + 4 + d], s ? 0 : 2, [s ? 0 : 2, ...(k ? [] : [3]), ...(k === l.length - 1 ? [1] : [])]); });
+    for (const s of [0, 1]) for (const [a, b] of split(rnd, z0 + 4 + D + 7, z1 - 4 - D - 7, 2, 0)) { const d = 13 + rnd() * 3; add(s ? [x1 - 4 - d, x1 - 4, a, b] : [x0 + 4, x0 + 4 + d, a, b], s ? 1 : 3, [s ? 1 : 3]); }
     c.court = [x0 + 24, x1 - 24, z0 + D + 9, z1 - D - 9];
     return out;
 }
@@ -200,38 +205,6 @@ function wedgeBlock(c, rnd, used, ring) {
     }
     return out;
 }
-// Garden houses: local u runs along the street, the front faces `front`.
-export function house(c, rnd, x, z, front, slabEdge, wide = true) {
-    const side = front % 2 === 1, w = 10.8 + (wide ? Math.floor(rnd() * 2) * 3.6 : 0), d = 8 + rnd() * 1.6, two = rnd() < 0.55 ? 2 : 1, g = rnd() < 0.7 ? (rnd() < 0.5 ? -1 : 1) : 0, out = front === 0 || front === 1 ? 1 : -1, eave = 0.3 + 3.3 * two;
-    if (side) z -= g * 2.6; else x -= g * 2.6;            // house and garage together in the middle of the lot
-    const R = (u0, u1, v0, v1) => { const v = [v0 * out, v1 * out].sort((a, b) => a - b); return side ? [x + v[0], x + v[1], z + u0, z + u1] : [x + u0, x + u1, z + v[0], z + v[1]]; };
-    const main = R(-w / 2, w / 2, -d / 2, d / 2), t = [tier(0, eave, rect(...main))];
-    if (g) t.push(tier(0, 2.9, rect(...R(g > 0 ? w / 2 : -w / 2 - 5.2, g > 0 ? w / 2 + 5.2 : -w / 2, -d / 2, d / 2 - 1.6)), { garage: true }));
-    const b = raise({ id: '', type: 'house', use: 'house', alone: true, front, floors: two, eave, bay: Math.floor(rnd() * 3), wall: [STUCCO, HOUSE[Math.floor(rnd() * HOUSE.length)]], trim: 0xf6f3ea, roof: ROOF[Math.floor(rnd() * ROOF.length)], hip: rnd() < 0.35, porch: rnd() < 0.6, chimney: rnd() < 0.6, garage: g, family: 'house', door: 0x33424a + Math.floor(rnd() * 3) * 0x281000 }, t);
-    b.ridge = side ? 'z' : 'x'; b.rise = d * 0.36;
-    b.main = main;
-    if (slabEdge !== null) {
-        const e = Math.abs(slabEdge - (side ? x : z));
-        c.drives.push(R(-0.7, 0.7, d / 2, e));
-        if (g && rnd() < 0.62) { const u = g * (w / 2 + 2.6), v = d / 2 + 1.9; c.fixed.push([rnd() < 0.2 ? 'van' : 'car', ...(side ? [x + v * out, z + u] : [x + u, z + v * out]), [0, Math.PI / 2, Math.PI, -Math.PI / 2][front] + (rnd() < 0.5 ? Math.PI : 0), 1]); }
-        if (g) c.drives.push(R(g > 0 ? w / 2 + 0.9 : -w / 2 - 4.3, g > 0 ? w / 2 + 4.3 : -w / 2 - 0.9, d / 2 - 1.6, e));
-    }
-    return b;
-}
-// only: 'S' the row and the side houses of the southern half, 'E' the houses along the eastern street.
-function gardenBlock(c, rnd, only = '') {
-    const [x0, x1, z0, z1] = c.slab, out = [], n = x1 - x0 > 98 ? 5 : 4, W = (x1 - x0 - 5) / n, free = (x, z) => !c.diagonal || Math.abs(x - c.cx + z - c.cz) / Math.SQRT2 > CITY.diagonal + 13, noted = (b, row, k) => { b.lot = [row, k]; out.push(b); };
-    if (only !== 'E') for (const s of only ? [1] : [0, 1]) for (let k = 0; k < n; k++) {
-        const x = x0 + 2.5 + (k + 0.5) * W + 0.3 * rnd() - 0.15, z = s ? z1 - 14.5 - rnd() * 3 : z0 + 14.5 + rnd() * 3;
-        if (rnd() < 0.08 || !free(x, z)) continue;
-        noted(house(c, rnd, x, z, s ? 0 : 2, s ? z1 : z0, W > 20.9), s ? 'S' : 'N', k);
-    }
-    if (only === 'E') for (const z of [z0 + 25, c.cz, z1 - 25]) out.push(house(c, rnd, x1 - 15, z, 1, x1));
-    else if (!only) for (const s of [0, 1]) for (const k of [-1, 1]) { const x = s ? x1 - 15 : x0 + 15, z = c.cz + k * 13.5 + rnd() * 2 - 1; if (free(x, z) && rnd() < 0.9) noted(house(c, rnd, x, z, s ? 1 : 3, s ? x1 : x0), s ? 'E' : 'W', k); }
-    if (!only) { c.buildings = out; gardens(c, rnd, n, W); }
-    return out;
-}
-
 // ---- the plan
 export function planCity(heightAt = null) {
     const it = citySteps(heightAt);
@@ -263,7 +236,7 @@ export function* citySteps(heightAt = null) {
     // ---- cells
     for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
         const t = type(i, j), x = X0 + i * P, z = Z0 + j * P, c = { i, j, id: j * N + i, type: t, ring: RING[t], cx: x + P / 2, cz: z + P / 2, box: [x, x + P, z, z + P], raised: !!raised[(j + 1) * (N + 2) + i + 1],
-            slab: null, outlines: [], decks: [], buildings: [], entrances: [], extras: [], court: null, yards: [], drives: [], paths: [], fixed: [], rise: null, tracks: [], diagonal: isDiagonal(i, j), radius: 3 };
+            slab: null, outlines: [], decks: [], buildings: [], entrances: [], extras: [], court: null, yards: [], lawns: [], passages: [], drives: [], paths: [], fixed: [], rise: null, tracks: [], diagonal: isDiagonal(i, j), radius: 3 };
         cells.push(c);
         const rnd = random(seed + c.id * 7919), used = new Set();
         if (URBAN.includes(t) || GARDEN.includes(t)) {
@@ -274,17 +247,12 @@ export function* citySteps(heightAt = null) {
         const ring = c.ring;
         if (t === 'D') { c.buildings = demo.buildings; c.entrances = demo.entrances; }
         else if (t === 'C') c.buildings = coreBlock(c, rnd, used);
-        else if (c.diagonal && t !== 'S') c.buildings = wedgeBlock(c, rnd, used, ring);
+        else if (c.diagonal) { c.buildings = wedgeBlock(c, rnd, used, ring); if (t === 'S') edgeWedge(c, rnd); }
         else if (i + ',' + j === SQUARE.cell) c.buildings = square(c, rnd, used);
         else if (t === 'M') c.buildings = midBlock(c, rnd, used);
         else if (t === 'E') { c.buildings = lowBlock(c, rnd, used); lowCourts(c, rnd); }
-        else if (t === 'S') c.buildings = SPECIAL[i + ',' + j] ? specialBlock(c, rnd, gardenBlock) : gardenBlock(c, rnd);
-        else if (t === 'p') for (let k = 0; k < 4; k++) {
-            const hx = x + 18 + k * 27.5 + rnd() * 2 - 1, hz = z + 19 + rnd() * 5;
-            if (rnd() < 0.3) continue;
-            let lo = 99, hi = -99; for (const dx of [-12, 0, 12]) for (const dz of [-7, 0, 7]) { const h = ground(hx + dx, hz + dz); lo = Math.min(lo, h); hi = Math.max(hi, h); }
-            if (hi - lo < 0.7) c.buildings.push(house(c, rnd, hx, hz, 2, null));
-        }
+        else if (t === 'S') c.buildings = edgeBlock(c, rnd);
+        else if (t === 'p') c.buildings = outlying(c, rnd, ground, (px, pz) => px > x + V[i][j] + 2 && px < x + P - V[i + 1][j] - 2 && pz > z + H[j][i] + 1.5 && pz < z + P - H[j + 1][i] - 1.5 && !wild(px, pz, 3), x + V[i][j] + 7, x + P - V[i + 1][j] - 7, z + H[j][i] + 5);
         else if (t === 'H') c.buildings = cityHall(c);
         if (t !== 'D') {
             c.buildings.forEach(b => { b.index = index++; b.id ||= `${ring}-${i}${j}-${b.index}`; });
@@ -294,10 +262,10 @@ export function* citySteps(heightAt = null) {
         c.buildings.forEach((b, k) => {
             b.entrance = c.entrances[k]; b.cell = c.id;
             b.lift = 0;
-            if (c.raised || t === 'p') for (const [px, pz] of [...b.tiers[0].poly, [b.x, b.z]]) b.lift = Math.max(b.lift, t === 'p' ? ground(px, pz) : lift(px, pz));
+            // It stands on the highest point of its plot; its walls go down (`sunk`) to the lowest.
+            if (c.raised || t === 'p') { const h = [...b.tiers[0].poly, [b.x, b.z]].map(p => t === 'p' ? ground(...p) : lift(...p)); b.lift = Math.max(0, ...h); b.sunk = b.lift - Math.min(...h); }
         });
         if ('CME'.includes(t)) advertise(c, random(seed + 977 + c.id * 7919));
-        if (t === 'p') farms(c, rnd, ground, (px, pz) => px > x + V[i][j] + 2 && px < x + P - V[i + 1][j] - 2 && pz > z + H[j][i] + 1.5 && pz < z + P - H[j + 1][i] - 1.5 && !wild(px, pz, 3));
         if (i === N - 1) yield;
     }
     const at = (i, j) => cells[j * N + i];
@@ -363,7 +331,7 @@ export function* citySteps(heightAt = null) {
     const { props, lines } = furniture({ signals, cells, demo, floorAt, pavedAt, ground, lift, V, H, nodeX, nodeZ, roads, streets });
     yield;
     const buildings = cells.flatMap(c => c.buildings);
-    return { cells, at, buildings, streets, asphalt, lanes, roads, diagonal, floorAt, pavedAt, lift, ground, base, props, lines, signals, crossings, plots: plots(ground), demo, V, H, nodeX, nodeZ, spawn: demo.spawn, facing: demo.facing };
+    return { cells, at, buildings, streets, asphalt, lanes, roads, diagonal, floorAt, pavedAt, lift, ground, base, props, lines, signals, crossings, demo, V, H, nodeX, nodeZ, spawn: demo.spawn, facing: demo.facing };
 }
 
 // Corners cut twice, then points about 6 m apart.
@@ -390,18 +358,14 @@ function surface(c, demo) {
     const put = (polys, m) => { for (const p of polys) if (p.length > 2 && area(p) > 0.02) c.decks.push({ poly: p, m }); };
     const holes = [];
     if (t === 'D') holes.push([rect(PLAZA[0] + 0.6, PLAZA[1] - 0.6, PLAZA[2] + 0.5, PLAZA[3] + 0.5), 'plaza']);
-    if ('CME'.includes(t)) { if (c.court) holes.push([rect(...c.court), t === 'E' ? 'lawn' : 'court']); for (const y of c.yards) holes.push([rect(...inset(y, 0.5)), 'lawn']); }
+    if ('CMES'.includes(t)) { if (c.court) holes.push([rect(...c.court), 'ES'.includes(t) ? 'lawn' : 'court']); for (const y of c.yards) holes.push([rect(...inset(y, 0.5)), 'lawn']); for (const y of c.lawns) holes.push([rect(...y), 'lawn']); }
     for (const o of c.outlines) {
         const inner = rounded(o, c.radius, 0.32);
-        if ('SPQH'.includes(t)) {
+        if ('PQH'.includes(t)) {
             const lawn = rounded(o, c.radius, 2.4);
             c.ringed = 2.4;
             if (t === 'H') { plaza(c, put, lawn); continue; }
-            const cuts = [];
-            if (t === 'S') cuts.push(...c.drives.map(d => [rect(...d), 'drive']));
-            let rest = [lawn];
-            for (const [h, m] of cuts) { const H = extent(h), q = rest.filter(p => !apart(extent(p), H)).map(p => edges(h).reduce((a, e) => a.length > 2 ? clip(a, e.n[0], e.n[1], e.d) : a, p)); put(q.filter(p => p.length > 2), m); rest = carve(rest, h); }
-            put(rest, 'lawn');
+            put([lawn], 'lawn');
             continue;
         }
         let rest = [inner];
@@ -457,20 +421,6 @@ function inOutline(o, x, z) {
     return true;
 }
 
-// Fields around the city: [x, z, half x, half z, turn, colour], flat enough and clear of roads.
-function plots(ground) {
-    const rnd = random(CITY.seed + 5), out = [], tone = [0xb5a862, 0x7f9a4a, 0x9a8a55, 0xa9b86a, 0x8d7a4a];
-    for (let k = 0; k < 420 && out.length < 44; k++) {
-        const a = rnd() * 6.283, r = 640 + rnd() * 420, x = CITY.core[0] + Math.sin(a) * r, z = CITY.core[1] + Math.cos(a) * r, hx = 26 + rnd() * 36, hz = 20 + rnd() * 30, reach = Math.hypot(hx, hz);
-        let ok = !(x + hx > CITY.x0 && x - hx < 370 && z + hz > CITY.z0 && z - hz < 330) || type(Math.floor((x + 840) / 120), Math.floor((z + 880) / 120)) === '.' && k % 2 === 0;
-        if (x + hx > CITY.x0 - 12 && x - hx < 372 && z + hz > CITY.z0 - 12 && z - hz < 350) for (const dx of [-hx - 12, 0, hx + 12]) for (const dz of [-hz - 12, 0, hz + 12]) if (type(Math.floor((x + dx + 840) / 120), Math.floor((z + dz + 880) / 120)) !== '.') ok = false;
-        if (!ok || wild(x, z, reach + 12) || out.some(q => Math.hypot(q[0] - x, q[1] - z) < reach + Math.hypot(q[2], q[3]))) continue;
-        let lo = 99, hi = -99; for (const dx of [-hx, 0, hx]) for (const dz of [-hz, 0, hz]) { const h = ground(x + dx, z + dz); lo = Math.min(lo, h); hi = Math.max(hi, h); }
-        if (hi - lo > 5 || lo < -1) continue;
-        out.push([x, z, hx, hz, 0, tone[Math.floor(rnd() * tone.length)]]);
-    }
-    return out;
-}
 // Too close to something else out there: the river bank, World 2 highways and lanes, the country roads.
 const AVOID = [[318, -840, 700, -760], [391, -172, 461, -219], [461, -219, 560, -67], [560, -67, 700, -100], [520, -909, 594, -860], [520, -909, 600, -1012], [500, -298, 700, -230], [532, -304, 600, -370], [593, -863, 760, -730],
     [-840, -280, -960, -246], [-960, -246, -1100, -270], [-600, 200, -720, 226], [-720, 226, -850, 160], [240, -640, 330, -716], [330, -716, 385, -730], [360, -280, 500, -298]];
@@ -502,8 +452,7 @@ function furniture({ signals, cells, demo, floorAt, pavedAt, ground, lift, V, H,
         const t = c.type, rnd = random(CITY.seed + 40503 + c.id * 104729), taken = [...masts.get(c.id) || []], block = [...c.entrances];
         const inBuilding = (x, z, m) => c.buildings.some(b => x > b.r[0] - 2 * m - 1 && x < b.r[1] + 2 * m + 1 && z > b.r[2] - 2 * m - 1 && z < b.r[3] + 2 * m + 1 && b.tiers.some(q => q.y0 === 0 && within(q.runs, x, z, -m)));
         const place = (kind, x, z, ry, margin = 2.4, gap = 0.75) => {
-            if (c.park && c.extras.some(e => e.kind === 'gate' && Math.hypot(e.x - x, e.z - z) < 3.4)) return false;
-            if (margin && block.some(e => atDoor(e, x, z, margin))) return false;
+            if (margin && block.some(e => atDoor(e, x, z, margin)) || c.drives.some(d => x > d[0] - 1 && x < d[1] + 1 && z > d[2] - 1 && z < d[3] + 1)) return false;
             if (pavedAt(x, z) === CBD.road) return false;
             if (c.type !== 'D' && Math.hypot(x - demo.spawn[0], z - demo.spawn[1]) < 4) return false;
             if (taken.some(q => Math.abs(q[0] - x) < gap && Math.hypot(q[0] - x, q[1] - z) < gap) || inBuilding(x, z, 0.5)) return false;
@@ -534,12 +483,12 @@ function furniture({ signals, cells, demo, floorAt, pavedAt, ground, lift, V, H,
         // Along every kerb of 14 m or more.
         if (c.slab && t !== 'D' && t !== 'O') for (const o of c.outlines) for (const e of edges(o)) {
             if (e.l < 14) continue;
-            const u = [(e.b[0] - e.a[0]) / e.l, (e.b[1] - e.a[1]) / e.l], garden = 'SQ'.includes(t), off = 0.9, len = e.l - 12, n = Math.max(1, Math.round(len / (garden ? 34 : 24))), step = len / n, ry = Math.atan2(e.n[0], e.n[1]);
+            const u = [(e.b[0] - e.a[0]) / e.l, (e.b[1] - e.a[1]) / e.l], garden = t === 'Q', off = 0.9, len = e.l - 12, n = Math.max(1, Math.round(len / (garden ? 34 : 24))), step = len / n, ry = Math.atan2(e.n[0], e.n[1]);
             const spot = (s, d) => [e.a[0] + u[0] * (6 + s) - e.n[0] * d, e.a[1] + u[1] * (6 + s) - e.n[1] * d];
             for (let k = 0; k <= n; k++) {
                 if (!garden || (k + c.id) % 2 === 0) place('lamp', ...spot(k * step, off), ry, 1.5);
                 if (k === n) continue;
-                if (garden || t === 'P') { for (const f of [0.3, 0.7]) { const p = spot((k + f + 0.1 * (rnd() - 0.5)) * step, 4.2), d = c.drives.some(r => p[0] > r[0] - 1 && p[0] < r[1] + 1 && p[1] > r[2] - 1 && p[1] < r[3] + 1); if (!d && rnd() < 0.8 && !c.paths.some(q => q[0].length === 4 && Math.abs(q[0][0][0] - p[0]) + Math.abs(q[0][0][1] - p[1]) < 60 && contains(q[0], ...p, 1.2))) place('tree', ...p, 0, 3, 4); } continue; }
+                if (garden || t === 'P') { for (const f of [0.3, 0.7]) { const p = spot((k + f + 0.1 * (rnd() - 0.5)) * step, 4.2), d = 0; if (rnd() < 0.8 && !c.paths.some(q => Math.abs(q[0][0][0] - p[0]) + Math.abs(q[0][0][1] - p[1]) < 20 && contains(q[0], ...p, 1.2)) && !c.extras.some(e => e.kind === 'urn' && Math.hypot(e.x - p[0], e.z - p[1]) < 2.6)) place('tree', ...p, 0, 3, 4); } continue; }
                 for (const f of [1 / 3, 2 / 3]) { const p = spot((k + f) * step, off); if (place('tree', ...p, 0)) pit(...p); }
                 if ((k + c.id) % 2 === 0) { place('bench', ...spot((k + 0.5) * step, off + 0.1), ry + S); if (k % 4 === 0) place('bin', ...spot((k + 0.5) * step + 1.9, off), ry); }
                 else if ('CME'.includes(t)) furnish(spot, (k + 0.5) * step, ry);
@@ -559,9 +508,9 @@ function furniture({ signals, cells, demo, floorAt, pavedAt, ground, lift, V, H,
             for (let k = 0; k < 28; k++) { const a = k / 28 * 2 * S; mark(x + 31.5 * Math.sin(a), z + 31.5 * Math.cos(a), 1.3, 0.07, WHITE, a); } }
         if (t === 'p') for (let k = 0; k < 22; k++) { const x = c.box[0] + 4 + rnd() * 112, z = c.box[2] + 8 + rnd() * 104; if (!inBuilding(x, z, 4) && !wild(x, z, 2) && pavedAt(x, z) === null) place('tree', x, z, 0, 3, 5); }
         // Light in front of the shops, and under the lamps below.
-        if ('CMED'.includes(t)) for (const b of c.buildings) for (const r of b.tiers[0].runs) if (!r.hidden && !b.civic) { const s = r.len / 2, o = 0.5; lists.pool[c.id].push(r.a[0] + r.u[0] * s + r.n[0] * o, b.lift + CBD.walk + 0.035, r.a[1] + r.u[1] * s + r.n[1] * o, r.ry, r.len / 2 + 1, 3.5, 0x4d361f, 0); }
+        if ('CMEDS'.includes(t)) for (const b of c.buildings) for (const r of b.tiers[0].runs) if (!r.hidden && !r.quiet && b.type !== 'home') { const s = r.len / 2, o = 0.5; lists.pool[c.id].push(r.a[0] + r.u[0] * s + r.n[0] * o, b.lift + CBD.walk + 0.035, r.a[1] + r.u[1] * s + r.n[1] * o, r.ry, r.len / 2 + 1, 3.5, 0x4d361f, 0); }
     }
-    for (let q = 0; q < B; q++) { const a = lists.lamp[q]; for (let k = 0; k < a.length; k += 5) lists.pool[q].push(a[k] + Math.sin(a[k + 3]) * 1.7, a[k + 1] + 0.03, a[k + 2] + Math.cos(a[k + 3]) * 1.7, 0, 7, 7, 0x6b4524, 0); }
+    for (let q = 0; q < B; q++) { const a = lists.lamp[q]; for (let k = 0; k < a.length; k += 5) { const park = a[k + 4] === 2, o = park ? 0 : 1.7; lists.pool[q].push(a[k] + Math.sin(a[k + 3]) * o, a[k + 1] + (park ? 0.065 : 0.03), a[k + 2] + Math.cos(a[k + 3]) * o, 0, park ? 5 : 7, park ? 5 : 7, 0x6b4524, 0); } }
 
     // ---- parked cars along the kerbs, heading with the traffic: clear of junctions, crossings, drives, bus stops.
     const ends = new Map(signals.flatMap(g => g.approaches.map(q => [g.node + q.arm, q.stop + 3.4]))), wish = { C: 0.72, M: 0.72, D: 0.6, H: 0.5, E: 0.56, S: 0.22 };
@@ -641,8 +590,10 @@ export function colliders(city) {
             const [x0, x1, z0, z1] = t.rect, y0 = b.lift + (t.y0 || -1), y1 = b.lift + t.y1;
             if (axis(t.poly)) g.items.push((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2, (x1 - x0) / 2, (y1 - y0) / 2, (z1 - z0) / 2, 0); else g.prisms.push([t.poly, y0, y1]);
         }
-        const e = b.entrance, steps = b.type === 'house' ? [1, 0.45] : b.civic ? [9, 1.6] : [b.wide || e.wide ? 3 : 1.3, 0.45];
-        if (b.type !== 'house') g.items.push(e.x + e.n[0] * steps[1], b.lift + 0.3, e.z + e.n[1] * steps[1], steps[0], 0.3, steps[1], e.ry);
+        const e = b.entrance, steps = b.civic ? [9, 1.6] : [b.wide || e.wide ? 3 : 1.3, 0.45];
+        g.items.push(e.x + e.n[0] * steps[1], b.lift + 0.3, e.z + e.n[1] * steps[1], steps[0], 0.3, steps[1], e.ry);
+        // The columns of a portico, the urns beside a canopy (residences.js).
+        for (const [u, v, r] of b.doors === 'portico' ? [-2.3, -1.45, 1.45, 2.3].map(u => [u, 1.35, 0.25]) : b.doors === 'canopy' ? [-2.25, 2.25].map(u => [u, 0.75, 0.34]) : []) g.items.push(e.x + e.u[0] * u + e.n[0] * v, b.lift + 1, e.z + e.u[1] * u + e.n[1] * v, r, 1, r, e.ry);
     }
     const size = { signal: [0.14, 3], lamp: [0.13, 3.4], tree: [0.2, 1.8], bollard: [0.12, 0.5], bin: [0.3, 0.55] };
     for (const k in size) { const { data } = city.props[k], [r, h] = size[k]; for (let i = 0; i < data.length; i += 5) { if (k === 'tree' && data[i + 1] > 0.6 + city.lift(data[i], data[i + 2]) && city.pavedAt(data[i], data[i + 2]) !== null) continue; group(data[i], data[i + 2]).items.push(data[i], data[i + 1] - CBD.walk + h, data[i + 2], r, h, r, 0); } }
@@ -668,14 +619,15 @@ export function colliders(city) {
 // ---- the baked-minimap layer (../index.js townPixels), only with ?cbd=1.
 export function mapLayer(city) {
     const { circus: O, quay: Q } = CITY, green = [];
-    for (const c of city.cells) if (c.slab && 'SPQ'.includes(c.type)) green.push([c.cx, c.cz, 0, c.slab[3] - c.slab[2], c.slab[1] - c.slab[0]]);
+    // Parks, and the gardens in the courts of the outer blocks.
+    for (const c of city.cells) { const r = 'PQ'.includes(c.type) ? c.slab : c.type === 'S' ? c.court : null; if (r) green.push([(r[0] + r[1]) / 2, (r[2] + r[3]) / 2, 0, r[3] - r[2], r[1] - r[0]]); }
     const lines = city.streets.map(s => [...(s.id === 'diagonal-ne' ? CITY.core : s.a), ...s.b, s.half, 0, s.id === 'diagonal-sw' ? 1 : 0]);
     for (const r of city.roads) for (let i = 4; i < r.path.length + 3; i += 4) lines.push([...r.path[i - 4], ...r.path[Math.min(i, r.path.length - 1)], 4, 0, 0]);
     lines.push([Q.x0, (Q.z0 + Q.z1) / 2, Q.x1, (Q.z0 + Q.z1) / 2, 6, 0, 0]);
     // A wedge beside the diagonal is drawn as a smaller box about its centre, clear of the avenue.
     const buildings = city.buildings.map(b => {
         const p = b.tiers[0].poly, f = Math.sqrt(area(p) / (b.w * b.d));
-        return f > 0.93 || b.type === 'house' ? [b.x, b.z, 0, b.w, b.d] : [p.reduce((n, q) => n + q[0], 0) / p.length, p.reduce((n, q) => n + q[1], 0) / p.length, 0, b.w * f * 0.6, b.d * f * 0.6];
+        return f > 0.93 ? [b.x, b.z, 0, b.w, b.d] : [p.reduce((n, q) => n + q[0], 0) / p.length, p.reduce((n, q) => n + q[1], 0) / p.length, 0, b.w * f * 0.6, b.d * f * 0.6];
     });
     return { spawn: city.spawn, bulbR: O.outer - 4, green: green[0], greens: green, streets: lines, buildings };
 }

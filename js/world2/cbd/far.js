@@ -1,18 +1,19 @@
 // T-032 L3a-2: the parts of downtown that are always in the scene while the city is loaded: the
-// ground (streets, pavements, lawns, long road lines, quay, country roads, fields) and the skyline
+// ground (streets, pavements, lawns, long road lines, quay, country roads) and the skyline
 // (one silhouette per building with the window cells of its full version, so the same windows are lit).
 // Generators over the plan of city.js; index.js hides a block's silhouette when its full mesh is in.
 import { CBD, LAYER, isCurtain, roofBox } from './plan.js';
 import { ads } from './signs.js';
 import { CITY, clip, rounded, area } from './city.js';
-import { Geo, TILE, lin, mat, plain, houseShell, hipRoof, landmarkCrown, STEEL, GRAVEL, LOUVRE } from './geometry.js';
+import { Geo, TILE, lin, mat, plain, landmarkCrown, STEEL, GRAVEL, LOUVRE } from './geometry.js';
 import { structure } from './pieces.js';
 import { homeShell } from './homes.js';
+import { mansard } from './residences.js';
 
 const S = 10;   // m, tessellation where the ground follows the terrain
 const DECK = { pave: mat(LAYER.PAVING, 0xe8e2d6, 24), lawn: mat(LAYER.GRASS, 0xd0d6c2, 28), court: mat(LAYER.PAVING, 0xd9cdb8, 30), plaza: mat(LAYER.PAVING, 0xfff2d8, 36), path: mat(LAYER.GRAVEL, 0xd9c9a4, 24), drive: mat(LAYER.PAVING, 0xcac4b8, 20), water: mat(LAYER.WATER, 0x4f8fae, 60),
     // Overlays (cell.paths): laid a few centimetres above a lawn or a pavement.
-    setts: mat(LAYER.SETTS, 0xe6dccb, 16), sand: mat(LAYER.GRAVEL, 0xf2dca0, 20), rubber: mat(LAYER.STUCCO, 0xb5624a, 30), court3: mat(LAYER.STUCCO, 0x3f7a86, 30), line: mat(LAYER.STUCCO, 0xf4f2ea, 30), tar: mat(LAYER.ASPHALT, 0xffffff, 60), turf: mat(LAYER.GRASS, 0xb4c8a0, 28), pool: mat(LAYER.WATER, 0x62c4d8, 40) };
+    fines: mat(LAYER.GRAVEL, 0xfff1d6, 24), edge: mat(LAYER.GRANITE, 0xf4eede, 30), slate: mat(LAYER.GRANITE, 0x8d8983, 30), flag: mat(LAYER.PAVING, 0xe6d6b8, 16), setts: mat(LAYER.SETTS, 0xe6dccb, 16), sand: mat(LAYER.GRAVEL, 0xf2dca0, 20), rubber: mat(LAYER.STUCCO, 0xb5624a, 30), court3: mat(LAYER.STUCCO, 0x3f7a86, 30), line: mat(LAYER.STUCCO, 0xf4f2ea, 30), tar: mat(LAYER.ASPHALT, 0xffffff, 60), turf: mat(LAYER.GRASS, 0xb4c8a0, 28), pool: mat(LAYER.WATER, 0x62c4d8, 40) };
 
 // Convex fan at height y(x, z); slivers left by clipping are dropped.
 function fan(g, poly, y, m) {
@@ -72,49 +73,42 @@ export function* groundSteps(city) {
         for (let q = 0; q < n; q++) { const A = [a[0] + (b[0] - a[0]) * q / n, a[1] + (b[1] - a[1]) * q / n], B = [a[0] + (b[0] - a[0]) * (q + 1) / n, a[1] + (b[1] - a[1]) * (q + 1) / n], x = (A[0] + B[0]) / 2 - u[1] * 0.3, z = (A[1] + B[1]) / 2 + u[0] * 0.3; if (city.pavedAt(x, z) !== null) continue; const low = Math.min(ground(...A), ground(...B), ground(x, z)); if (low < -0.02) wall(A, B, low - 0.6, CBD.road, stone); }
     }
     yield;
-    // Farm tracks from the road to the cottages, in pieces of 4 m on the terrain.
+    // Footpaths over the greens of the outermost rows, in pieces of 4 m on the terrain.
     for (const c of city.cells) for (const [x0, x1, z0, z1] of c.tracks) { const n = Math.ceil((z1 - z0) / 4), at = (x, z) => [x, base + Math.max(ground(x, z), 0) + 0.06, z]; for (let q = 0; q < n; q++) { const a = z0 + (z1 - z0) * q / n, b = z0 + (z1 - z0) * (q + 1) / n; g.quad(at(x0, b), at(x1, b), at(x1, a), at(x0, a), DECK.path); } if (++k % 10 === 0) yield; }
-    // Country roads and fields lie on the terrain itself.
+    // Country roads lie on the terrain itself.
     for (const r of city.roads) {
         const P = r.path, half = 4, side = P.map((p, i) => { const a = P[Math.max(0, i - 1)], b = P[Math.min(P.length - 1, i + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]); return [-(b[1] - a[1]) / l, (b[0] - a[0]) / l]; });
         const at = (i, o) => { const x = P[i][0] + side[i][0] * o, z = P[i][1] + side[i][1] * o; return [x, base + Math.max(ground(x, z), 0) + CBD.road + 0.02, z]; };
         for (let i = 0; i < P.length - 1; i++) { for (const [o, w] of [[-half, 0], [0, half]]) g.quad(at(i, w), at(i + 1, w), at(i + 1, o), at(i, o), asphalt); if (i % 2) { const up = p => [p[0], p[1] + 0.014, p[2]]; g.quad(up(at(i, 0.07)), up(at(i + 1, 0.07)), up(at(i + 1, -0.07)), up(at(i, -0.07)), mat(LAYER.STUCCO, 0xe0a92c, 30)); } }
         yield;
     }
-    yield;
-    for (const [x, z, hx, hz, , colour] of city.plots) {
-        const nx = Math.ceil(hx / 6), nz = Math.ceil(hz / 6), m = mat(LAYER.GRAVEL, colour, 40), at = (i, j) => { const px = x - hx + 2 * hx * i / nx, pz = z - hz + 2 * hz * j / nz; return [px, base + ground(px, pz) + 0.06, pz]; };
-        for (let i = 0; i < nx; i++) for (let j = 0; j < nz; j++) g.quad(at(i, j + 1), at(i + 1, j + 1), at(i + 1, j), at(i, j), m);
-        if (++k % 3 === 0) yield;
-    }
     return g;
 }
 
 // ---- skyline
 export function silhouette(g, b, ground) {
-    if (b.type === 'house') return houseShell(g, b, ground + b.lift, true);
     if (b.type === 'home') return homeShell(g, b, ground + b.lift, true);
     const base = ground + (b.lift || 0), wall = mat(b.wall[0], b.wall[1], TILE[b.wall[0]]), glassy = b.type === 'glass', glass = { l: LAYER.CURTAIN, k: 2, t: 0, p: Math.round((b.coat || 0) * 255), c: lin(b.glass || 0xffffff) };
     b.tiers.forEach((t, ti) => {
-        const curtain = isCurtain(b, t), street = t.y0 === 0, next = b.tiers.find(q => q !== t && q.y0 === t.y1), hip = b.crown === 'hip' && !next, high = hip || next?.over ? 0 : curtain && !next && !t.bridge ? 4.2 : 1.1;
+        const curtain = isCurtain(b, t), street = t.y0 === 0, next = b.tiers.find(q => q !== t && q.y0 === t.y1), steep = b.crown === 'mansard' && !next, high = steep || next?.over ? 0 : curtain && !next && !t.bridge ? 4.2 : 1.1;
         for (const r of t.runs) {
             const face = (y0, y1, m, v0, v1, u0 = 0, u1 = 1) => g.quad([r.a[0], base + y0, r.a[1]], [r.b[0], base + y0, r.b[1]], [r.b[0], base + y1, r.b[1]], [r.a[0], base + y1, r.a[1]], m, [[u0, v0], [u1, v0], [u1, v1], [u0, v1]]);
             const m = curtain ? r.len / r.bays : CBD.bay, u0 = r.cell - r.pier / m, u1 = u0 + r.len / m;
             if (curtain) face(t.y0, t.y1, glass, 20 + ti * 40, 20 + ti * 40 + Math.round((t.y1 - t.y0) / CBD.storey), u0, u1);
             else {
                 const seg = glassy ? CBD.storey : CBD.floor, foot = street ? CBD.shop : t.y0, f0 = street ? 0 : Math.round((t.y0 - CBD.shop) / seg), floors = Math.round((t.y1 - foot) / seg), blind = r.bays ? Math.min(floors, Math.max(0, Math.ceil((r.hidden - foot) / seg - 0.5))) : floors, y = foot + blind * seg, shop = street && !r.hidden && r.bays;
-                if (shop) face(0, CBD.shop, { l: b.civic ? LAYER.WIN + b.bay % 3 : LAYER.SHOP, k: 2, t: 0, p: 26, c: wall.c }, 200, 201, u0, u1);
+                if (shop) face(0, CBD.shop, { l: r.quiet ? LAYER.WIN + b.bay % 3 : LAYER.SHOP, k: 2, t: 0, p: 26, c: wall.c }, 200, 201, u0, u1);
                 if (y > (shop ? CBD.shop : t.y0)) face(shop ? CBD.shop : t.y0, y, wall, 0, 1);
                 if (floors > blind) face(y, t.y1, glassy ? glass : { l: LAYER.WIN + b.bay % 3, k: 2, t: 0, p: 26, c: wall.c }, f0 + blind, f0 + floors, u0, u1);
             }
             if (high) face(t.y1, t.y1 + high, curtain ? { ...LOUVRE, c: lin(b.trim, 0.8) } : wall, 0, 1);
         }
         if (t.over) g.deck(t.poly.slice().reverse(), base + t.y0, STEEL);
-        if (hip) hipRoof(g, t.rect, base + t.y1 + 0.05, 0.6, Math.min(4.6, (t.rect[3] - t.rect[2]) * 0.24, (t.rect[1] - t.rect[0]) * 0.24), b.roof);
+        if (steep) mansard(g, b, t, base + t.y1, false);
         else g.deck(t.poly, base + t.y1 + (high ? high - 0.3 : 0.05), GRAVEL);
     });
     ads(g, b, base, false);
-    if (b.crown) { if (b.crown !== 'hip') landmarkCrown(g, b, base, false); return; }
+    if (b.crown) { if (b.crown !== 'mansard') landmarkCrown(g, b, base, false); return; }
     const t = b.tiers.at(-1), [x0, x1, z0, z1] = roofBox(t), w = x1 - x0, d = z1 - z0, cx = (x0 + x1) / 2, cz = (z0 + z1) / 2, y = base + t.y1;
     if (!glassy) g.box(cx + (b.index % 2 ? 1 : -1) * w * 0.22, y + 1.57, cz + d * 0.12, 1.9, 1.57, 2.3, mat(b.wall[0], b.wall[1], 24));
     if (b.tank) { const tz = z1 - Math.min(4, d * 0.25); g.cylinder(cx - w * 0.16, y + 0.6, tz, 1.5, 1.55, 5.3, 6, mat(LAYER.LOUVRE, 0x8a5f3e, 10), false); g.cylinder(cx - w * 0.16, y + 5.78, tz, 1.7, 0, 1, 6, plain(0x2b2f33)); }

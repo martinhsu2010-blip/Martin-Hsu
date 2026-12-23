@@ -1,7 +1,7 @@
 """T-032 L3a: side-by-side stills of the ?cbd=1 downtown, before (the code of BASE) and after.
 
 Both sides: the game's own composer, PHONE_MED, the same window, hour, lens and camera.
-Usage: python3 tools/world2/cbd_compare.py [--out DIR] [--only park,villas] (needs Pillow; repository root)
+Usage: python3 tools/world2/cbd_compare.py [--out DIR] [--only park_above,mansions] (needs Pillow; repository root)
 """
 import argparse
 import base64
@@ -17,17 +17,23 @@ import town_check as tc
 import town_black_check as tb
 from hw2_check import Quiet
 
-BASE = 'e5a138e6c96fb57720bb4df447f182421b42e920'   # main before L3a-3
+BASE = '1714067d43d5c0adc363b03549069f157a3239d7'   # main before L3a-4 (core_*, screenshot2, square_night: made with main before L3a-3)
 SIZE = (844, 390)
 # name: (hour, camera -> target)
 SHOTS = dict(
-    park=(15.0, [-384, 24, -160, -424, 2, -225]),
-    villas=(15.0, [250, 22, -348, 300, 3, -402]),
+    mansions=(15.0, [250, 22, -348, 300, 3, -402]),
+    mansion_street=(15.0, [236, 4, -552, 262, 10, -590]),
+    suburb_street=(15.0, [-481, 4, 168, -470, 7, 230]),
+    park_near=(15.0, [-420, 2.4, -160, -420, 1.4, -215]),
+    park_path=(15.0, [-60, 2.6, -436, -60, 2.4, -460]),
+    park_above=(15.0, [-384, 24, -160, -424, 2, -225]),
+    park_avenue=(15.0, [-60, 4, -418, -60, 3, -460]),
+    skyline=(16.5, [-820, 60, 330, -250, 60, -200]),
     core_day=(16.0, [-240, 5, -345, -236, 22, -430]),
     core_night=(21.0, [-240, 5, -345, -236, 22, -430]),
     screenshot2=(17.6, [22, 3.6, -420, -38, 16, -330]),
     square_night=(21.0, [-295, 4, -284, -300, 14, -340]),
-    suburb=(15.0, [-560, 30, 118, -622, 2, 176]),
+    suburb=(15.0, [-540, 75, 70, -640, 0, 190]),
     aerial=(15.0, [-180, 250, 330, -180, 0, -200]),
 )
 DRAW = """async ([p, hour]) => {
@@ -46,7 +52,7 @@ DRAW = """async ([p, hour]) => {
 def main():
     p = argparse.ArgumentParser()
     p.add_argument('--out', default='tools/world2/cbd_compare')
-    p.add_argument('--only', default=','.join(SHOTS))
+    p.add_argument('--only', default='mansions,mansion_street,suburb,suburb_street,park_near,park_path,park_above,park_avenue,skyline,aerial')
     a = p.parse_args()
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
@@ -65,7 +71,7 @@ def main():
             images = [Image.open(io.BytesIO(base64.b64decode(page.evaluate(DRAW, [pose, hour])))).convert('RGB') for page in pages]
             w, h = images[0].size
             sheet = Image.new('RGB', (2 * w + 8, h + 28), (16, 18, 22))
-            for i, (im, text) in enumerate(zip(images, (f'BEFORE  main {BASE[:7]}  {hour} h', f'AFTER  T-032 L3a-3  {hour} h'))):
+            for i, (im, text) in enumerate(zip(images, (f'BEFORE  main {BASE[:7]}  {hour} h', f'AFTER  T-032 L3a-4  {hour} h'))):
                 sheet.paste(im, (i * (w + 8), 28))
                 ImageDraw.Draw(sheet).text((i * (w + 8) + 10, 8), text, fill=(240, 240, 240))
             # A palette of 128 colours per side: the film grain of the game does not compress otherwise.

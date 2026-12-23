@@ -10,7 +10,18 @@ import { extra, mat, plain, lin, GLOW, STONE, DARK, STEEL, WHITE, signMat, signU
 
 const TAU = Math.PI * 2, UV = (l, hex = 0xffffff, p = 0) => ({ l, k: 1, t: 0, p, c: lin(hex) });
 const HEDGE = mat(LAYER.HEDGE, 0xffffff, 16), BLOOM = mat(LAYER.FLOWERS, 0xffffff, 20), IRONWORK = plain(0x262c2c), COPPER = plain(0x5fa08c), WOOD = mat(LAYER.LOUVRE, 0xa8743f, 5), TIMBER = mat(LAYER.PLANK, 0xb08a62, 12), ASH = mat(LAYER.ASHLAR, 0xe8e0cc, 36), KERB = mat(LAYER.GRANITE, 0xcfcac0, 30);
+const POND = mat(LAYER.WATER, 0x5b9ab4, 40), SPRAY = plain(0xe2f0f3), GOLD = plain(0xc79a3f), GRASSES = [plain(0x9aa660), plain(0xc2b06a)];
 const BRIGHT = [0xd6463c, 0xf0b429, 0x2f7fb5, 0x3f9a5a].map(h => plain(h));
+
+// A profile [offset, height, material of the face that ends here] drawn along a line of [u, v]; offsets are positive
+// on the outer side of a ring that runs with growing angle.
+function sweep(a, line, closed, profile) {
+    const n = line.length, out = line.map((p, i) => { const q = line[closed ? (i + n - 1) % n : Math.max(0, i - 1)], r = line[closed ? (i + 1) % n : Math.min(n - 1, i + 1)], l = Math.hypot(r[0] - q[0], r[1] - q[1]); return [-(r[1] - q[1]) / l, (r[0] - q[0]) / l]; });
+    const at = (i, [o, y]) => [line[i][0] + out[i][0] * o, y, line[i][1] + out[i][1] * o];
+    for (let i = 0; i < (closed ? n : n - 1); i++) { const j = (i + 1) % n; for (let k = 1; k < profile.length; k++) a.quad(at(i, profile[k - 1]), at(j, profile[k - 1]), at(j, profile[k]), at(i, profile[k]), profile[k][2]); }
+}
+// A pergola post on a stone foot; climb: leaves up to the beam.
+function post(a, u, v, h, turn, climb) { a.box(u, 0.22, v, 0.19, 0.24, 0.19, ASH, 'frblt', turn); a.box(u, 0.46 + (h - 0.46) / 2, v, 0.09, (h - 0.46) / 2 + 0.03, 0.09, TIMBER, 'frbl', turn); a.box(u, h - 0.02, v, 0.15, 0.05, 0.15, TIMBER, 'frblu', turn); if (climb) { a.box(u, 1.1, v, 0.17, 0.66, 0.17, HEDGE, 'frblt', turn + 0.5); a.box(u, 2.1, v, 0.14, 0.4, 0.14, BLOOM, 'frbltu', turn + 0.2); } }
 
 const PIECES = {
     fence(g, e, a, fine) {
@@ -22,12 +33,6 @@ const PIECES = {
         else { const wall = mat(e.layer ?? LAYER.ASHLAR, e.hex || 0xd8cfba, 36); a.box(0, h / 2 - 0.06, 0, hx, h / 2, hz, wall, 'frbl'); a.box(0, h, 0, hx + 0.02, 0.06, hz + 0.07, STONE, 'frbltu'); }
         const step = style === 'hedge' ? 0 : style === 'high' ? 7 : 5.5, posts = step && fine ? Math.max(1, Math.round(n / step)) : 0, thin = style === 'picket' || style === 'plank';
         for (let k = 0; k <= posts && posts; k++) { const u = -hx + k * n / posts; if (thin) a.box(u, h / 2 + 0.05, 0, 0.06, h / 2 + 0.05, hz + 0.05, style === 'plank' ? WOOD : WHITE); else { a.box(u, h / 2 + 0.05, 0, 0.2, h / 2 + 0.05, hz + 0.1, e.style === 'iron' ? ASH : mat(e.layer ?? LAYER.ASHLAR, e.hex || 0xd8cfba, 36)); a.box(u, h + 0.13, 0, 0.26, 0.05, hz + 0.16, STONE, 'frbltu'); } }
-    },
-    gate(g, e, a, fine) {
-        for (const s of [-1, 1]) { const u = s * (e.half + 0.02); a.box(u, e.h / 2, 0, 0.32, e.h / 2, 0.32, ASH); a.box(u, e.h, 0, 0.42, 0.08, 0.42, STONE, 'frbltu'); a.cyl(u, e.h + 0.06, 0, 0.2, 0.24, 0.3, 6, GLOW(0xffe2b0)); a.cyl(u, e.h + 0.36, 0, 0.28, 0, 0.18, 6, IRONWORK); }
-        // Open leaves, folded back into the park.
-        if (fine) for (const s of [-1, 1]) { const u = s * (e.half - 0.3), v = e.inward || -1; a.card([u, 0.02, 0], [u, 0.02, v * 1.9], [u, 1.5, v * 1.9], [u, 1.5, 0], UV(LAYER.IRON)); }
-        if (e.arch) { let p = null; for (let k = 0; k <= 8; k++) { const t = Math.PI * k / 8, q = [-Math.cos(t) * (e.half + 0.02), e.h + 0.5 + Math.sin(t) * 1.5, 0]; if (p) a.bar(p, q, 0.07, IRONWORK); p = q; } a.box(0, e.h + 1.55, 0, 1.5, 0.3, 0.06, DARK); for (const s of [1, -1]) a.quad([-1.42 * s, e.h + 1.3, 0.075 * s], [1.42 * s, e.h + 1.3, 0.075 * s], [1.42 * s, e.h + 1.8, 0.075 * s], [-1.42 * s, e.h + 1.8, 0.075 * s], signMat(12, 160), signUv(12)); a.bar([0, e.h + 1.8, 0], [0, e.h + 2.05, 0], 0.05, IRONWORK); }
     },
     statue(g, e, a, fine) {
         for (const [r, h] of [[3.2, 0.2], [2.6, 0.4]]) a.cyl(0, 0, 0, r, r, h, 12, KERB);
@@ -50,10 +55,8 @@ const PIECES = {
         a.cyl(0, 4.27, 0, 3.4, 4.5, 0.03, 20, STONE, false); a.cyl(0, 4.3, 0, 4.5, 4.5, 0.7, 20, ASH); a.cyl(0, 4.9, 0, 4.8, 4.8, 0.2, 20, STONE); a.cyl(0, 5.05, 0, 3.9, 3.9, 0.5, 20, ASH); const p = a.P(0, 5.5, 0); dome(g, p[0], p[1], p[2], 3.8, COPPER, fine ? 16 : 10); a.cyl(0, 9.3, 0, 0.35, 0, 1.2, 6, COPPER);
         a.cyl(0, 0.4, 0, 0.9, 0.7, 1.1, 8, ASH); a.cyl(0, 1.45, 0, 0.45, 0.95, 0.4, 10, STONE); a.cyl(0, 1.8, 0, 0.85, 0.4, 0.35, 8, BLOOM);
     },
-    shore(g, e, a) {
-        const n = e.pts.length, at = (i, f, y) => { const p = e.pts[(i + n) % n], u = p[0] - e.x, v = p[1] - e.z, l = Math.hypot(u, v); return [u * (l + f) / l, y, v * (l + f) / l]; };
-        for (let k = 0; k < n; k++) { const h = [0.34, 0.42, 0.3, 0.38], y = i => h[(i + n) % n % 4]; a.quad(at(k, 0.7, -0.02), at(k + 1, 0.7, -0.02), at(k + 1, 0.4, y(k + 1)), at(k, 0.4, y(k)), KERB); a.quad(at(k, 0.4, y(k)), at(k + 1, 0.4, y(k + 1)), at(k + 1, -0.3, y(k + 1) - 0.05), at(k, -0.3, y(k) - 0.05), KERB); a.quad(at(k + 1, -0.35, 0), at(k, -0.35, 0), at(k, -0.3, y(k) - 0.05), at(k + 1, -0.3, y(k + 1) - 0.05), KERB); }
-    },
+    // A stone rim round the water: a wall 0.3 m high under a broad flat coping.
+    shore(g, e, a) { sweep(a, e.pts.map(p => [p[0] - e.x, p[1] - e.z]), true, [[0.42, -0.02], [0.42, 0.24, KERB], [0.52, 0.24, STONE], [0.52, 0.34, STONE], [-0.12, 0.34, STONE], [-0.12, 0, ASH]]); },
     bridge(g, e, a, fine) {
         const n = 10, L = e.half, y = u => 0.03 + e.top * (1 - (u / L) ** 2), S = k => -L + 2 * L * k / n, red = plain(0x9c3f34);
         for (let k = 0; k < n; k++) {
@@ -71,7 +74,52 @@ const PIECES = {
         for (let k = 0; k < 4; k++) for (const s of [1, -1]) { const p = [s * R[k][1], 0.5, R[k][0]], q = [s * R[k + 1][1], 0.5, R[k + 1][0]], u = [s * K[k][1], 0, K[k][0]], w = [s * K[k + 1][1], 0, K[k + 1][0]]; s > 0 ? a.card(w, u, p, q, hull) : a.card(u, w, q, p, hull); }
         a.card([-0.25, 0, 1.29], [0.25, 0, 1.29], [0.42, 0.5, 1.5], [-0.42, 0.5, 1.5], hull); a.quad([-0.36, 0.16, 1.2], [0.36, 0.16, 1.2], [0.3, 0.16, -1], [-0.3, 0.16, -1], WOOD); for (const v of [-0.6, 0.5]) a.box(0, 0.36, v, 0.52, 0.03, 0.14, WOOD, 'fbtu');
     },
-    bed(g, e, a, fine) { const n = fine ? 12 : 8; a.cyl(0, 0, 0, e.r, e.r, 0.16, n, KERB); if (e.roses) a.cyl(0, 0.15, 0, e.r - 0.2, e.r - 0.25, 0.3, n, HEDGE, false); a.cyl(0, e.roses ? 0.45 : 0.15, 0, e.r - (e.roses ? 0.25 : 0.18), e.r * 0.35, e.roses ? 0.28 : 0.4, n, BLOOM); },
+    // A round bed in a stone ring. tall: layers up to a cone (1), a standard rose (2) or tall grass (3).
+    bed(g, e, a, fine) {
+        const n = fine ? 12 : 8, { r } = e; a.cyl(0, 0, 0, r, r, 0.16, n, KERB);
+        if (e.roses) a.cyl(0, 0.15, 0, r - 0.2, r - 0.25, 0.3, n, HEDGE, false);
+        a.cyl(0, e.roses ? 0.45 : 0.15, 0, r - (e.roses ? 0.25 : 0.18), r * 0.35, e.roses ? 0.28 : 0.4, n, BLOOM);
+        if (!e.tall) return;
+        const y = e.roses ? 0.45 : 0.3; a.cyl(0, y, 0, r * 0.6, r * 0.42, 0.45, n - 2, HEDGE);
+        if (e.tall === 1) a.cyl(0, y + 0.4, 0, r * 0.38, 0.03, 1.7, n - 4, HEDGE, false);
+        else if (e.tall === 2) { a.cyl(0, y + 0.4, 0, 0.045, 0.035, 0.95, 5, WOOD, false); a.cyl(0, y + 1.25, 0, 0.06, 0.42, 0.26, n - 4, BLOOM, false); a.cyl(0, y + 1.5, 0, 0.42, 0.1, 0.32, n - 4, BLOOM); }
+        else for (let k = 0; k < (fine ? 9 : 5); k++) { const t = k * 2.4, u = r * 0.3 * Math.sin(t), v = r * 0.3 * Math.cos(t), q = 0.16; a.card([u * 0.5 - q * Math.cos(t), y + 0.4, v * 0.5 + q * Math.sin(t)], [u * 0.5 + q * Math.cos(t), y + 0.4, v * 0.5 - q * Math.sin(t)], [u * 1.9 + q * 0.4 * Math.cos(t), y + 1.5, v * 1.9 - q * 0.4 * Math.sin(t)], [u * 1.9 - q * 0.4 * Math.cos(t), y + 1.5, v * 1.9 + q * 0.4 * Math.sin(t)], GRASSES[k % 2]); }
+    },
+    // Low planting along a wall or a path, 0.3 m high: a stone edge, flowers in front of a clipped hedge.
+    border(g, e, a, fine) { const { hx, hz } = e; a.box(0, 0.05, 0, hx, 0.09, hz, KERB); a.box(0, 0.2, -hz * 0.42, hx - 0.08, 0.1, hz * 0.42, HEDGE); a.box(0, 0.18, hz * 0.42, hx - 0.08, 0.07, hz * 0.42, BLOOM, 'frlt'); },
+    // The same along an arc round (x, z), its front towards the centre.
+    arc(g, e, a, fine) {
+        const n = Math.max(2, Math.round((e.to - e.from) * e.r / (fine ? 1.1 : 2.2))), at = r => Array.from({ length: n + 1 }, (_, k) => { const t = e.from + (e.to - e.from) * k / n; return [r * Math.sin(t), r * Math.cos(t)]; }), P = [[0.55, -0.02], [0.55, 0.3, HEDGE], [0.05, 0.3, HEDGE], [-0.02, 0.27, BLOOM], [-0.42, 0.2, BLOOM], [-0.42, 0.14, KERB], [-0.58, 0.14, KERB], [-0.58, -0.02, KERB]];
+        sweep(a, at(e.r), false, P);
+        for (const t of [e.from, e.to]) { const s = Math.sin(t), c = Math.cos(t), p = (o, y) => [(e.r + o) * s, y, (e.r + o) * c], q = [p(0.55, -0.02), p(-0.58, -0.02), p(-0.42, 0.2), p(0.55, 0.3)]; a.quad(...(t === e.from ? q.reverse() : q), HEDGE); }
+    },
+    // One quarter of a formal garden: flowers in a clipped frame, a cone in the middle.
+    parterre(g, e, a, fine) { const h = 2.5; for (const s of [-1, 1]) { a.box(0, 0.19, s * h, h + 0.16, 0.21, 0.16, HEDGE); a.box(s * h, 0.19, 0, 0.16, 0.21, h - 0.16, HEDGE, 'rlt'); } a.box(0, 0.1, 0, h - 0.1, 0.16, h - 0.1, BLOOM, 't'); a.box(0, 0.24, 0, 0.75, 0.16, 0.75, HEDGE); a.cyl(0, 0.38, 0, 0.5, 0.03, 1.6, fine ? 8 : 5, HEDGE, false); if (fine) for (const [u, v] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) a.cyl(u * h, 0.36, v * h, 0.2, 0.3, 0.34, 6, HEDGE); },
+    // Three tiers of bowls over a moulded basin.
+    fountain(g, e, a, fine) {
+        const n = fine ? 24 : 14, ring = r => Array.from({ length: n }, (_, k) => [r * Math.sin(k * TAU / n), r * Math.cos(k * TAU / n)]);
+        a.cyl(0, 0, 0, 6.8, 6.8, 0.13, n, KERB); sweep(a, ring(6), true, [[0.42, 0.1], [0.3, 0.24, KERB], [0.22, 0.52, ASH], [0.36, 0.56, STONE], [0.36, 0.66, STONE], [-0.24, 0.66, STONE], [-0.24, 0.36, ASH]]); a.cyl(0, 0.42, 0, 5.8, 5.8, 0.02, n, POND);
+        const m = fine ? 14 : 8, bowl = (y, r, h, stem) => { a.cyl(0, y - h - stem, 0, r * 0.2 + 0.1, r * 0.16 + 0.06, stem + 0.05, m - 4, STONE, false); a.cyl(0, y - h, 0, r * 0.16 + 0.1, r * 0.86, h * 0.75, m, STONE, false); a.cyl(0, y - h * 0.26, 0, r * 0.86, r, h * 0.26, m, STONE); a.cyl(0, y, 0, r * 0.9, r * 0.9, 0.02, m, POND); };
+        a.cyl(0, 0.4, 0, 1.5, 1.3, 0.3, 8, ASH); bowl(2.1, 2.5, 0.6, 1); bowl(3.45, 1.55, 0.45, 0.95); bowl(4.5, 0.8, 0.35, 0.75); a.cyl(0, 4.5, 0, 0.09, 0.03, 1.1, 5, SPRAY, false);
+        if (fine) for (let k = 0; k < 12; k++) { const t = k * TAU / 12, s = Math.sin(t), c = Math.cos(t), P = [[4.9, 0.42], [4.1, 1.35], [3.2, 1.3], [2.7, 0.44]]; for (let q = 0; q < 3; q++) a.bar([P[q][0] * s, P[q][1], P[q][0] * c], [P[q + 1][0] * s, P[q + 1][1], P[q + 1][0] * c], 0.022, SPRAY); if (k % 2) { a.bar([2.46 * s, 2.1, 2.46 * c], [2.62 * s, 0.43, 2.62 * c], 0.03, SPRAY); a.bar([1.52 * s, 3.45, 1.52 * c], [1.62 * s, 2.1, 1.62 * c], 0.025, SPRAY); } }
+    },
+    // An armillary sphere: bronze rings round a globe, over a shallow basin.
+    sphere(g, e, a, fine) {
+        const n = fine ? 20 : 12, circle = Array.from({ length: n }, (_, k) => [3.3 * Math.sin(k * TAU / n), 3.3 * Math.cos(k * TAU / n)]);
+        sweep(a, circle, true, [[0.5, -0.02], [0.5, 0.18, KERB], [0.3, 0.18, KERB], [0.3, 0.42, ASH], [0.38, 0.42, STONE], [0.38, 0.52, STONE], [-0.25, 0.52, STONE], [-0.25, 0.1, ASH]]); a.cyl(0, 0.28, 0, 3.1, 3.1, 0.02, n, POND);
+        a.cyl(0, 0, 0, 1.2, 1.12, 0.78, 8, ASH); a.cyl(0, 0.75, 0, 1.15, 1.15, 0.1, 8, STONE); a.cyl(0, 0.84, 0, 0.6, 0.3, 0.75, 8, STONE); a.cyl(0, 1.57, 0, 0.35, 0.42, 0.14, 8, STONE);
+        const Y = 3.75, R = 2.1, tilt = 0.41, turn = ([u, y, v]) => [u * Math.cos(tilt) - y * Math.sin(tilt), Y + u * Math.sin(tilt) + y * Math.cos(tilt), v], loop = (f, q) => { let p = null; for (let k = 0; k <= n; k++) { const w = turn(f(k * TAU / n)); if (p) a.bar(p, w, q, COPPER); p = w; } };
+        loop(t => [R * Math.sin(t), R * Math.cos(t), 0], 0.075); loop(t => [R * Math.sin(t), 0, R * Math.cos(t)], 0.09); loop(t => [0, R * 0.99 * Math.cos(t), R * 0.99 * Math.sin(t)], 0.06); if (fine) for (const s of [-1, 1]) loop(t => [R * 0.75 * Math.sin(t), s * R * 0.66, R * 0.75 * Math.cos(t)], 0.045);
+        a.bar(turn([0, -R - 0.75, 0]), turn([0, R + 0.7, 0]), 0.05, GOLD); a.cyl(0, Y - 0.5, 0, 0.12, 0.48, 0.32, 8, GOLD, false); a.cyl(0, Y - 0.19, 0, 0.48, 0.48, 0.38, 8, GOLD, false); a.cyl(0, Y + 0.18, 0, 0.48, 0.1, 0.32, 8, GOLD);
+    },
+    sculpture(g, e, a, fine) {
+        a.cyl(0, 0, 0, 1.5, 1.5, 0.18, 8, KERB); a.box(0, 0.6, 0, 0.8, 0.46, 0.8, ASH); a.box(0, 1.1, 0, 0.92, 0.07, 0.92, STONE, 'frbltu');
+        if (e.form) { const n = fine ? 12 : 7, h = 4.2 / n; for (let k = 0; k < n; k++) a.box(0, 1.14 + (k + 0.5) * h, 0, 0.56 - 0.28 * k / n, h / 2 + 0.02, 0.56 - 0.28 * k / n, k % 2 ? STONE : WHITE, 'frbltu', k * 0.17 * 12 / n); a.cyl(0, 5.32, 0, 0.3, 0, 0.7, 6, GOLD); }
+        else { const n = fine ? 18 : 10; for (const [u, y, r, t] of [[-0.3, 2.95, 1.8, 0.3], [0.35, 2.3, 1.15, 1.75]]) { let p = null; for (let k = 0; k <= n; k++) { const q = k * TAU / n, w = [u + r * Math.sin(q) * Math.cos(t), y + r * Math.cos(q), r * Math.sin(q) * Math.sin(t)]; if (p) a.bar(p, w, 0.15, r > 1.5 ? COPPER : GOLD); p = w; } } }
+    },
+    // Water that rises from a pond and falls back in a crown.
+    jet(g, e, a, fine) { a.cyl(0, 0, 0, 0.5, 0.42, 0.14, 8, KERB); a.cyl(0, 0.1, 0, 0.1, 0.035, e.h, 5, SPRAY, false); for (let k = 0; k < (fine ? 6 : 3); k++) { const t = k * TAU / (fine ? 6 : 3), s = Math.sin(t), c = Math.cos(t); a.bar([0, 0.1, 0], [0.55 * s, e.h * 0.62, 0.55 * c], 0.02, SPRAY); a.bar([0.55 * s, e.h * 0.62, 0.55 * c], [1.15 * s, 0.02, 1.15 * c], 0.018, SPRAY); } },
+    rocks(g, e, a) { for (const [u, v, r, h] of [[0, 0, 0.62, 0.55], [0.75, 0.3, 0.42, 0.34], [-0.55, 0.45, 0.32, 0.26]]) a.cyl(u, -0.03, v, r, r * 0.55, h, 6, ASH, true, u * 3); },
     urn(g, e, a) { a.box(0, 0.35, 0, 0.55, 0.35, 0.55, ASH); a.box(0, 0.74, 0, 0.65, 0.05, 0.65, STONE, 'frbltu'); a.cyl(0, 0.78, 0, 0.28, 0.14, 0.25, 8, STONE); a.cyl(0, 1.02, 0, 0.16, 0.62, 0.55, 10, STONE); a.cyl(0, 1.55, 0, 0.55, 0.25, 0.4, 8, BLOOM); },
     table(g, e, a, fine) { const m = BRIGHT[Math.abs(Math.round(e.x * 3 + e.z)) % 4]; a.cyl(0, 0, 0, 0.05, 0.05, 2.35, 5, IRONWORK, false); a.cyl(0, 0.7, 0, 0.55, 0.55, 0.05, 8, WHITE); a.cyl(0, 2.1, 0, 1.45, 0.08, 0.55, 8, m); a.cyl(0, 2.09, 0, 0.05, 1.44, 0.012, 8, m, false); if (fine) for (let k = 0; k < 3; k++) { const t = k * TAU / 3; a.box(0.95 * Math.sin(t), 0.23, 0.95 * Math.cos(t), 0.2, 0.23, 0.2, WOOD, 'frblt', t); a.box(1.13 * Math.sin(t), 0.6, 1.13 * Math.cos(t), 0.2, 0.2, 0.03, WOOD, 'frblt', t); } },
     kiosk(g, e, a, fine) {
@@ -80,10 +128,18 @@ const PIECES = {
         a.quad([-1.4, 1.02, 1.34], [1.4, 1.02, 1.34], [1.4, 1.02, 1.2], [-1.4, 1.02, 1.2], WOOD); a.box(0, 2.72, 1.34, 1.25, 0.2, 0.04, DARK, 'frltu'); a.quad([-1.2, 2.56, 1.39], [1.2, 2.56, 1.39], [1.2, 2.88, 1.39], [-1.2, 2.88, 1.39], signMat(n), signUv(n));
         const cloth = plain(e.awn || 0xf0b429); a.card([-1.4, 2.12, 2.1], [1.4, 2.12, 2.1], [1.4, 2.45, 1.28], [-1.4, 2.45, 1.28], cloth);
     },
+    // Timber on stone feet; climbers wind up the posts and lie on the rafters.
     pergola(g, e, a, fine) {
-        const L = e.half, white = plain(0xefe9da); for (const s of [-1, 1]) { for (let k = 0; k < 5; k++) a.box(s * 1.7, 1.3, -L + k * L / 2, 0.1, 1.3, 0.1, white, 'frbl'); a.box(s * 1.7, 2.68, 0, 0.09, 0.1, L + 0.4, white, 'frbltu'); }
-        const n = fine ? 14 : 7; for (let k = 0; k <= n; k++) a.box(0, 2.84, -L - 0.2 + k * (2 * L + 0.4) / n, 2.1, 0.07, 0.04, white, 'frbltu');
-        for (let k = 0; k < 4; k++) a.box((k % 2 ? 0.7 : -0.7), 3, -L + (k + 0.5) * L / 2, 1.1, 0.13, L / 4 + 0.1, k % 2 ? BLOOM : HEDGE, 'frbltu');
+        const L = e.half; for (const s of [-1, 1]) { for (let k = 0; k < 5; k++) { const v = -L + k * L / 2; post(a, s * 1.7, v, 2.6, 0, k % 2 ? 0 : fine ? 1 : 0); } a.box(s * 1.7, 2.68, 0, 0.09, 0.1, L + 0.45, TIMBER, 'frbltu'); }
+        const n = fine ? 14 : 7; for (let k = 0; k <= n; k++) { const v = -L - 0.2 + k * (2 * L + 0.4) / n; a.box(0, 2.85, v, 1.95, 0.08, 0.045, TIMBER, 'frbltu'); if (fine) for (const s of [-1, 1]) a.box(s * 2.15, 2.89, v, 0.2, 0.04, 0.045, TIMBER, 'frbltu'); }
+        for (let k = 0; k < 4; k++) a.box((k % 2 ? 0.7 : -0.7), 3, -L + (k + 0.5) * L / 2, 1.1, 0.11, L / 4 + 0.1, k % 2 ? BLOOM : HEDGE, 'frbltu');
+    },
+    // The same on an arc round (x, z).
+    arbor(g, e, a, fine) {
+        const n = e.n || 5, T = k => e.from + (e.to - e.from) * k / n, p = (r, t, y) => [r * Math.sin(t), y, r * Math.cos(t)];
+        for (const r of [e.r - 1.1, e.r + 1.1]) for (let k = 0; k <= n; k++) { post(a, r * Math.sin(T(k)), r * Math.cos(T(k)), 2.6, T(k), fine && k % 2); if (k < n) a.bar(p(r, T(k), 2.68), p(r, T(k + 1), 2.68), 0.09, TIMBER); }
+        const m = fine ? n * 3 : n; for (let k = 0; k <= m; k++) { const t = e.from + (e.to - e.from) * k / m; a.bar(p(e.r - 1.5, t, 2.84), p(e.r + 1.5, t, 2.84), 0.06, TIMBER); }
+        for (let k = 0; k < n; k++) { const t = (T(k) + T(k + 1)) / 2; a.box(e.r * Math.sin(t), 2.98, e.r * Math.cos(t), e.r * (T(1) - T(0)) / 2, 0.11, 0.95, k % 2 ? HEDGE : BLOOM, 'frbltu', t); }
     },
     sandpit(g, e, a) { for (let k = 0; k < 8; k++) { const t = k * TAU / 8, u = TAU / 8; a.bar([e.r * Math.sin(t), 0.1, e.r * Math.cos(t)], [e.r * Math.sin(t + u), 0.1, e.r * Math.cos(t + u)], 0.13, WOOD); } a.cyl(0.5, 0, 0.4, 0.5, 0.05, 0.35, 7, mat(LAYER.GRAVEL, 0xf2dca0, 20)); a.cyl(-0.8, 0, -0.3, 0.13, 0.17, 0.25, 6, BRIGHT[0]); },
     swing(g, e, a) { for (const u of [-1.9, 1.9]) for (const v of [-0.95, 0.95]) a.bar([u, 0, v], [u, 2.4, 0], 0.05, BRIGHT[2]); a.bar([-2, 2.4, 0], [2, 2.4, 0], 0.06, BRIGHT[1]); for (const u of [-0.85, 0.85]) { for (const s of [-0.24, 0.24]) a.bar([u + s, 0.5, 0.12 * u], [u + s, 2.4, 0], 0.015, STEEL); a.box(u, 0.5, 0.12 * u, 0.28, 0.025, 0.12, DARK, 'frbltu'); } },
@@ -125,13 +181,8 @@ const PIECES = {
     },
     // ---- gardens
     shed(g, e, a) { const m = mat(LAYER.PLANK, [0x9a7a5a, 0x7f8f86, 0xb8a07e][Math.abs(Math.round(e.x)) % 3], 12), r = SHINGLE(0x55504a); a.box(0, 1.05, 0, 1.2, 1.05, 1, m, 'frbl'); a.quad([-1.35, 2.02, 1.2], [1.35, 2.02, 1.2], [1.35, 2.75, 0], [-1.35, 2.75, 0], r, [[0, 0], [3, 0], [3, 1.5], [0, 1.5]]); a.quad([1.35, 2.02, -1.2], [-1.35, 2.02, -1.2], [-1.35, 2.75, 0], [1.35, 2.75, 0], r, [[0, 0], [3, 0], [3, 1.5], [0, 1.5]]); for (const s of [1, -1]) g.tri(a.P(s * 1.2, 2.08, s), a.P(s * 1.2, 2.08, -s), a.P(s * 1.2, 2.72, 0), m); a.box(-0.2, 0.95, 1.02, 0.45, 0.92, 0.03, WHITE, 'frlt'); a.box(-0.2, 0.93, 1.05, 0.38, 0.86, 0.02, m, 'frlt'); },
-    barn(g, e, a) { const m = mat(LAYER.PLANK, 0x9a4638, 12), r = SHINGLE(0x5a5a58), uv = [[0, 0], [9, 0], [9, 4], [0, 4]]; a.box(0, 1.9, 0, 4.2, 1.95, 3, m, 'frbl'); a.quad([-4.5, 3.6, 3.4], [4.5, 3.6, 3.4], [4.5, 5.9, 0], [-4.5, 5.9, 0], r, uv); a.quad([4.5, 3.6, -3.4], [-4.5, 3.6, -3.4], [-4.5, 5.9, 0], [4.5, 5.9, 0], r, uv); for (const s of [1, -1]) g.tri(a.P(s * 4.2, 3.82, s * 3), a.P(s * 4.2, 3.82, -s * 3), a.P(s * 4.2, 5.8, 0), m); a.box(0, 1.5, 3.03, 1.6, 1.45, 0.05, WHITE, 'frlt'); a.box(0, 1.45, 3.08, 1.45, 1.35, 0.03, m, 'frlt'); a.bar([-1.4, 0.15, 3.13], [1.4, 2.75, 3.13], 0.06, WHITE); a.bar([1.4, 0.15, 3.13], [-1.4, 2.75, 3.13], 0.06, WHITE); },
-    veg(g, e, a, fine) { a.box(0, 0.12, 0, 0.95, 0.14, 1.05, WOOD, 'frblt'); a.box(0, 0.24, 0, 0.85, 0.04, 0.95, mat(LAYER.GRAVEL, 0x54402e, 20)); if (fine) for (const u of [-0.55, 0, 0.55]) a.box(u, 0.38, 0, 0.16, 0.12, 0.85, Math.abs(Math.round(e.x + u * 9 + e.z)) % 3 ? HEDGE : BLOOM); },
-    trampoline(g, e, a, fine) { const n = fine ? 12 : 8; a.cyl(0, 0.62, 0, 1.55, 1.55, 0.05, n, plain(0x24303a)); a.cyl(0, 0.6, 0, 1.75, 1.75, 0.08, n, BRIGHT[2], false); a.cyl(0, 0.58, 0, 1.2, 1.75, 0.02, n, DARK, false); for (let k = 0; k < 6; k++) { const t = k * TAU / 6; a.box(1.66 * Math.sin(t), 0.32, 1.66 * Math.cos(t), 0.04, 0.32, 0.04, STEEL, 'frbl'); } },
-    clothes(g, e, a) { for (const u of [-1.5, 1.5]) { a.box(u, 1, 0, 0.05, 1, 0.05, WHITE, 'frblt'); a.box(u, 1.95, 0, 0.04, 0.04, 0.6, WHITE, 'frbltu'); } for (const v of [-0.5, 0.5]) a.bar([-1.5, 1.95, v], [1.5, 1.95, v], 0.012, WHITE); [[-0.95, 0.35, 0xe8e6de], [0, 0.42, 0x7fa8c4], [0.95, 0.3, 0xd98a7a]].forEach(([u, w, h], k) => a.card([u - w, 1.1, k % 2 ? 0.5 : -0.5], [u + w, 1.1, k % 2 ? 0.5 : -0.5], [u + w, 1.95, k % 2 ? 0.5 : -0.5], [u - w, 1.95, k % 2 ? 0.5 : -0.5], plain(h))); },
-    shrub(g, e, a, fine) { a.cyl(0, -0.02, 0, e.r * 0.85, e.r, e.r * 0.7, fine ? 7 : 5, HEDGE, false); a.cyl(0, e.r * 0.68, 0, e.r, e.r * 0.45, e.r * 0.6, fine ? 7 : 5, HEDGE); },
-    mailbox(g, e, a) { a.box(0, 0.5, 0, 0.04, 0.5, 0.04, WOOD, 'frbl'); a.box(0, 1.08, 0, 0.12, 0.12, 0.24, BRIGHT[Math.abs(Math.round(e.x + e.z)) % 4], 'frbltu'); },
-    basin(g, e, a) { if (e.r) { const at = (k, r) => [r * Math.sin(k * TAU / 10), r * Math.cos(k * TAU / 10)], R = (i, r, y) => { const p = at(i, r); return [p[0], y, p[1]]; }; for (let k = 0; k < 10; k++) { a.quad(R(k, e.r + 0.35, 0), R(k + 1, e.r + 0.35, 0), R(k + 1, e.r + 0.3, 0.2), R(k, e.r + 0.3, 0.2), KERB); a.quad(R(k, e.r + 0.3, 0.2), R(k + 1, e.r + 0.3, 0.2), R(k + 1, e.r - 0.1, 0.2), R(k, e.r - 0.1, 0.2), KERB); a.quad(R(k + 1, e.r - 0.1, 0), R(k, e.r - 0.1, 0), R(k, e.r - 0.1, 0.2), R(k + 1, e.r - 0.1, 0.2), KERB); } } else { for (const s of [-1, 1]) { a.box(0, 0.08, s * (e.hz + 0.2), e.hx + 0.4, 0.09, 0.2, STONE, 'frblt'); a.box(s * (e.hx + 0.2), 0.08, 0, 0.2, 0.09, e.hz, STONE, 'frblt'); for (const v of [-0.3, 0.3]) { a.bar([s * (e.hx + 0.2), 0.1, v], [s * (e.hx + 0.2), 0.8, v], 0.03, STEEL); a.bar([s * (e.hx + 0.2), 0.8, v], [s * (e.hx - 0.3), 0.05, v], 0.03, STEEL); } } } },
+    shrub(g, e, a, fine) { const { r } = e, p = e.x * 1.7 + e.z; if (!fine) { a.cyl(0, -0.02, 0, r * 0.85, r, r * 0.7, 5, HEDGE, false, p); a.cyl(0, r * 0.68, 0, r, r * 0.45, r * 0.6, 5, HEDGE, true, p); return; } a.cyl(0, -0.02, 0, r * 0.7, r * 0.98, r * 0.42, 9, HEDGE, false, p); a.cyl(0, r * 0.4, 0, r * 0.98, r * 0.86, r * 0.42, 9, HEDGE, false, p); a.cyl(0, r * 0.82, 0, r * 0.86, r * 0.4, r * 0.36, 9, HEDGE, true, p); },
+    basin(g, e, a) { if (e.r) { const at = (k, r) => [r * Math.sin(k * TAU / 10), r * Math.cos(k * TAU / 10)], R = (i, r, y) => { const p = at(i, r); return [p[0], y, p[1]]; }; for (let k = 0; k < 10; k++) { a.quad(R(k, e.r + 0.35, 0), R(k + 1, e.r + 0.35, 0), R(k + 1, e.r + 0.3, 0.2), R(k, e.r + 0.3, 0.2), KERB); a.quad(R(k, e.r + 0.3, 0.2), R(k + 1, e.r + 0.3, 0.2), R(k + 1, e.r - 0.1, 0.2), R(k, e.r - 0.1, 0.2), KERB); a.quad(R(k + 1, e.r - 0.1, 0), R(k, e.r - 0.1, 0), R(k, e.r - 0.1, 0.2), R(k + 1, e.r - 0.1, 0.2), KERB); } } else { for (const s of [-1, 1]) { a.box(0, 0.08, s * (e.hz + 0.2), e.hx + 0.4, 0.09, 0.2, STONE, 'frblt'); a.box(s * (e.hx + 0.2), 0.08, 0, 0.2, 0.09, e.hz, STONE, 'frblt'); } for (let k = 0; k < 5; k++) { const u = (k - 2) * e.hx * 0.4; a.cyl(u, 0, 0, 0.09, 0.09, 0.1, 6, IRONWORK); a.cyl(u, 0.08, 0, 0.05, 0.02, 0.9 + 0.35 * (2 - Math.abs(k - 2)), 5, SPRAY, false); } } },
     grave(g, e, a) { const m = plain([0xb9b6ae, 0x8f9294, 0xd4d0c4][e.size]); a.box(0, 0.06, 0, 0.5, 0.08, 0.25, KERB); if (e.size === 2) { a.box(0, 0.6, 0, 0.09, 0.55, 0.07, m); a.box(0, 0.82, 0, 0.34, 0.09, 0.07, m, 'frbltu'); } else { a.box(0, 0.45, 0, 0.34, 0.38, 0.08, m); a.box(0, 0.86, 0, 0.24, 0.08, 0.08, m); } },
     // ---- sports ground, car parks
     goal(g, e, a, fine) { for (const s of [-1, 1]) { a.box(s * 2.4, 1.1, 0, 0.06, 1.1, 0.06, WHITE, 'frblt'); a.bar([s * 2.4, 2.16, 0], [s * 2.4, 0.05, -1.3], 0.03, WHITE); } a.box(0, 2.2, 0, 2.46, 0.06, 0.06, WHITE, 'frbltu'); a.bar([-2.4, 0.05, -1.3], [2.4, 0.05, -1.3], 0.03, WHITE); if (fine) for (let k = -5; k < 6; k++) a.bar([k * 0.4, 2.16, 0], [k * 0.4, 0.05, -1.3], 0.01, WHITE); },
@@ -141,7 +192,6 @@ const PIECES = {
     net(g, e, a) { for (const s of [-5.6, 5.6]) a.box(s, 0.55, 0, 0.05, 0.55, 0.05, IRONWORK, 'frblt'); a.box(0, 1, 0, 5.6, 0.04, 0.02, WHITE, 'fbtu'); a.card([-5.6, 0.05, 0], [5.6, 0.05, 0], [5.6, 0.97, 0], [-5.6, 0.97, 0], plain(0x9aa39c)); },
     garages(g, e, a) { const n = Math.max(1, Math.round(e.half / 1.6)), w = 2 * e.half / n; a.box(0, 1.35, 0, e.half, 1.35, 2.8, mat(LAYER.BRICK, 0xa8836a, 24), 'frbl'); a.box(0, 2.76, 0, e.half + 0.2, 0.1, 3, STONE, 'frbltu'); for (let k = 0; k < n; k++) { const u = -e.half + (k + 0.5) * w; a.box(u, 1.12, 2.82, w / 2 - 0.25, 1.1, 0.03, WHITE, 'frlt'); a.box(u, 1.08, 2.86, w / 2 - 0.36, 1, 0.03, mat(LAYER.LOUVRE, [0x6f8f9f, 0x8f5f4a, 0xd8d4c4][k % 3], 20), 'frlt'); } },
     topiary(g, e, a, fine) { const n = fine ? 8 : 5; a.box(0, 0.22, 0, 0.42, 0.22, 0.42, STONE); a.cyl(0, 0.42, 0, 0.45, 0.02, 1.9, n, HEDGE, false); a.cyl(0, 0.42, 0, 0.3, 0.45, 0.03, n, HEDGE, false); },
-    lounger(g, e, a) { a.box(0, 0.28, 0.2, 0.32, 0.05, 0.65, WHITE, 'frbltu'); a.card([-0.32, 0.3, -0.45], [0.32, 0.3, -0.45], [0.32, 0.8, -0.9], [-0.32, 0.8, -0.9], WHITE); for (const s of [-0.26, 0.26]) for (const v of [-0.38, 0.78]) a.box(s, 0.12, v, 0.03, 0.12, 0.03, STEEL, 'frbl'); },
     pavilion(g, e, a, fine) { a.box(0, 0.12, 0, 2.6, 0.12, 2.6, STONE); for (const [u, v] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) a.cyl(u * 2.1, 0.22, v * 2.1, 0.15, 0.12, 2.5, 6, WHITE, false); a.box(0, 2.8, 0, 2.62, 0.12, 2.62, WHITE, 'frblu'); a.cyl(0, 2.9, 0, 3.7, 0.2, 1.5, 4, SHINGLE(0x4c6a66), true, TAU / 8); a.cyl(0, 4.35, 0, 0.12, 0, 0.7, 5, WHITE); if (fine) { a.box(0, 0.5, -1.6, 1.5, 0.05, 0.25, WOOD, 'frbltu'); for (const s of [-1.2, 1.2]) a.box(s, 0.34, -1.6, 0.06, 0.14, 0.2, STONE, 'frbl'); } },
     carousel(g, e, a, fine) {
         const gold = plain(0xe0b04a), n = 12; a.cyl(0, 0, 0, 4.4, 4.4, 0.35, n * 2, BRIGHT[0]); a.cyl(0, 0.34, 0, 4.3, 4.3, 0.03, n * 2, WOOD); a.cyl(0, 0.35, 0, 0.9, 0.9, 3.2, 8, plain(0xf6e9cf), false); a.cyl(0, 3.35, 0, 0.9, 4.6, 0.1, n, plain(0xf6e9cf), false);

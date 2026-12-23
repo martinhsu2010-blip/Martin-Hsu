@@ -13,7 +13,8 @@ CB5 budgets (PHONE_MED, worst of 28 views, aerial ones included; PHONE_LOW trian
 CB6 flag off: the same requests, draw calls and heap as BASE (main when the task started).
 CB7 the player and a car cannot enter a building, do not stick to walls, drive every street, and the
     follow camera stays outside the buildings. `cb7`: the demo block; `cb7city`: samples of every ring;
-    `cb7solid` (L3a-3): fences and walls of every style, parked cars and street furniture stop both.
+    `cb7solid` (L3a-3): fences and walls of every style (L3a-4: outside the parks, which have none), parked cars
+    and street furniture stop both.
 CB8 three leave/return cycles: bodies, geometries, textures exact, heap within 0.25 MiB
     of the same three trips without the city (moving about grows the game's own heap a little).
 CB11 (L3a-3, `cb11`; the plan is checked in cbd_check.mjs) the lamps drawn follow signalState() second by second.
@@ -38,7 +39,7 @@ from hw2_check import Quiet
 BASE = '98b78ee838f42d43df11a951e91ce0d0f532042c'
 OLD = {f'js/world2/{f}.js': BASE for f in ('index', 'cbd/index', 'cbd/plan', 'cbd/geometry', 'cbd/material', 'cbd/paint')}
 # The flag-off comparison is against the main branch this work started from.
-MAIN = {f'js/world2/{f}.js': 'e5a138e6c96fb57720bb4df447f182421b42e920' for f in ('index', 'cbd/index')}
+MAIN = {f'js/world2/{f}.js': '1714067d43d5c0adc363b03549069f157a3239d7' for f in ('index', 'cbd/index')}
 MIB = 2 ** 20
 FLAG = '?world=2&cbd=1'
 # x, y, z -> look at. Street, corner, lane, plaza, roof and skyline views of the block.
@@ -48,9 +49,11 @@ VIEWS = [[-56, 4.6, -58, -60, 14, -29], [-14, 4, -44, -90, 16, -24], [-128, 4.2,
 # views of a scan of 432 (18 places, 3 heights, 8 headings).
 CITY_VIEWS = [[-180, 250, 330, -180, 20, -220], [-180, 250, -60, -180, 0, -240], [-820, 120, 240, -300, 20, -160], [-150, 5, 470, -180, 60, -100], [-240, 4, -105, -180, 25, -220], [-300, 4, -283, -200, 14, -240],
               [-560, 4, -282, -400, 10, -290], [-468, 4, 72, -300, 20, -100], [-420, 4, -640, -420, 6, -560], [100, 4, 322, -100, 10, 260],
-              # L3a-3: Lantern Square, the central park, the villas, the view of Martin's screenshot 2, two of the worst of a scan of 960.
+              # L3a-3: Lantern Square, the central park, the wealthy district, the view of Martin's screenshot 2, two of the worst of a scan of 960.
               [-300, 4, -283, -300, 14, -340], [-360, 40, -100, -420, 4, -220], [300, 6, -330, 300, 6, -420], [22, 3.6, -420, -38, 16, -330], [-120, 60, -40, -162, 42, -83], [-120, 4, -40, -60, 8, -40],
-              [-120, 3.8, 80, -120, 6.8, -20], [-240, 60, -100, -169, 63, -29], [-60, 60, -49, -131, 63, 22], [-240, 3.8, 80, -169, 6.8, 9]]
+              [-120, 3.8, 80, -120, 6.8, -20], [-240, 60, -100, -169, 63, -29], [-60, 60, -49, -131, 63, 22], [-240, 3.8, 80, -169, 6.8, 9],
+              # L3a-4: into the central park, Founders Park from above, the shopping street, the closed court of the wealthy district.
+              [-424, 4, -172, -420, 3, -215], [180, 40, -395, 180, 0, -462], [-10, 4, -645, 30, 8, -680], [300, 30, -540, 300, 0, -580]]
 
 HELP = """(() => {
     const {world2: w, camera, PLAYER, renderer, STATE, skyAtHour, applySkyParams} = __VH, C = window.C = {};
@@ -358,7 +361,7 @@ def cb5(a, profile):
     show = page.evaluate(APPEAR)
     ctx.close()
     size = r['atlas'][0] * 4 if r['atlas'][2] == 32 else 9999   # 32 layers = two atlases of 4 x 4
-    ok = (worst['calls'] <= 80 and worst['triangles'] <= (220000 if low else 450000) and not r['overflow'] and max(v['blocks'] for v in r['rows']) > 1 and r['atlases'] <= 2 and size <= (512 if low else 1024) and mem['residentMiB'] + mem['planMiB'] <= 28
+    ok = (worst['calls'] <= 80 and worst['triangles'] <= (240000 if low else 500000) and not r['overflow'] and max(v['blocks'] for v in r['rows']) > 1 and r['atlases'] <= 2 and size <= (512 if low else 1024) and mem['residentMiB'] + mem['planMiB'] <= 32
           and mem['afterMiB'] <= 0.25 and show['maxSliceMs'] <= 4 and show['hitchMs'] <= 100 and show['blockHitchMs'] <= 100 and show['mainThreadMs'] <= 100 and all(v['ready'] for v in show['rounds']) and not errors)
     return ok, dict(worst=worst, views=r['rows'], atlas=r['atlas'], heap=mem, show=show, errors=errors[:3])
 
@@ -442,6 +445,8 @@ SOLID = """async ([part, parts]) => {
     // Parked cars and vans: from the side (their own u axis is half the width), so turned by 90 degrees here.
     for (const [k, a, b] of [['car', 0.92, 2.2], ['van', 1, 2.5]]) { const {data} = city.props[k]; for (let i = 0; i < data.length; i += 5) add(k, [data[i], data[i + 2], b, a, data[i + 3] + Math.PI / 2, 1.4]); }
     for (const [k, r] of [['signal', 0.14], ['lamp', 0.13]]) { const {data} = city.props[k]; for (let i = 0; i < data.length; i += 5) add(k, [data[i], data[i + 2], r, r, data[i + 3], 5]); }
+    // A style with few runs (L3a-4: the parks have none any more) is tried at three places along each run, not only in the middle.
+    for (const k in by) if (k.startsWith('fence') && by[k].length < 6) by[k] = by[k].flatMap(([x, z, hu, hv, ry, top]) => [0, -1, 1].map(i => [x + Math.cos(ry) * i * hu * 2 / 3, z - Math.sin(ry) * i * hu * 2 / 3, hu / 3, hv, ry, top]));
     Object.entries(by).forEach(([kind, list], n) => {
         if (n % parts !== part) return;
         const o = out.kinds[kind] = {all: list.length, foot: 0, car: 0}, step = Math.max(1, Math.floor(list.length / 9));

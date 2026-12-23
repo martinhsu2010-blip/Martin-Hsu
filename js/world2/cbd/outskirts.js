@@ -1,17 +1,16 @@
-// T-032 L3a-3: what fills the outskirts of downtown, as data. A garden block is divided into lots with front
-// boundaries, side and back fences, back-yard things and a shared green in its middle; a dozen blocks are
-// something else: townhouse rows, apartment houses, a shop parade, a school, a church, a sports ground and
-// the wealthy district (villas). Everything lands in the cell: extras, paths, fixed (see parks.js).
-import { rect, inset } from './plan.js';
-import { tier, raise, masonry, edges, house, block, split, MASONRY } from './city.js';
+// T-032 L3a-4: the edge of downtown as data, built as a city: closed street fronts of brick and stone with
+// gardens in their courts, townhouse rows wall to wall, corner buildings with shops, a wealthy district of
+// mansion blocks; between them a school, a church, a sports ground and two shopping streets. No detached
+// houses (cbd_check.mjs CB12). Everything lands in the cell: extras, paths, fixed (see parks.js).
+import { LAYER, rect, inset } from './plan.js';
+import { TYPES, tier, raise, masonry, edges, clip, split, storeys, MASONRY } from './city.js';
 import { ribbon, round, boxed } from './parks.js';
-import { LAYER } from './plan.js';
 
 const E = Math.PI / 2, RY = [0, E, 2 * E, -E], SOUTH = 300;   // no new thing south of z 300 (the riverfront is L3b)
-export const SPECIAL = { '3,1': 'rows', '1,3': 'rows', '8,7': 'rows', '6,1': 'flats', '9,7': 'flats', '7,1': 'parade', '8,8': 'parade', '2,2': 'school', '1,5': 'church', '8,1': 'sports', '9,2': 'villas', '9,3': 'villas', '9,4': 'villas', '9,5': 'villas' };
+export const SPECIAL = { '3,1': 'rows', '1,3': 'rows', '8,7': 'rows', '6,1': 'flats', '9,7': 'flats', '7,1': 'parade', '8,8': 'parade', '2,2': 'school', '1,5': 'church', '8,1': 'sports', '9,2': 'mansions', '9,3': 'mansions', '9,4': 'mansions', '9,5': 'mansions' };
 const { BRICK, ASHLAR, STUCCO } = LAYER;
 
-// Local axes of a lot or a building: u along the street, v towards it (front 0 south, 1 east, 2 north, 3 west).
+// Local axes of a building: u along the street, v towards it (front 0 south, 1 east, 2 north, 3 west).
 export function frame(x, z, front) {
     const side = front % 2 === 1, out = front < 2 ? 1 : -1, at = (u, v) => side ? [x + v * out, z + u] : [x + u, z + v * out];
     return { at, ry: RY[front], side, box: (u0, u1, v0, v1) => { const a = at(u0, v0), b = at(u1, v1); return [Math.min(a[0], b[0]), Math.max(a[0], b[0]), Math.min(a[1], b[1]), Math.max(a[1], b[1])]; }, axis: k => (k === 'u') === side ? 'z' : 'x' };
@@ -30,6 +29,7 @@ export function tools(c, rnd) {
         },
         add: (kind, x, z, o = {}) => { c.extras.push({ kind, x, z, ...o }); },
         put: (kind, x, z, ry = 0, size = 1) => { c.fixed.push([kind, x, z, ry, size]); },
+        tree: (x, z, size = 1) => { if (T.fits(x, z, 1)) c.fixed.push(['tree', x, z, 0, size]); },
         flat: (p, m, y = 0.03) => { if (p.every(q => q[1] < SOUTH)) c.paths.push([p, m, y]); },
         car: (x, z, ry) => { c.fixed.push([rnd() < 0.22 ? 'van' : 'car', x, z, ry + (rnd() < 0.5 ? Math.PI : 0), 1]); },
         // A fence along x (axis 'x', at z) or z, from a to b, open at drives, paths and buildings.
@@ -49,253 +49,236 @@ export function tools(c, rnd) {
     };
     return T;
 }
-const LOW = [['picket', 0.95], ['hedge', 0.9], ['wall', 0.8, { hex: 0xb4775a, layer: BRICK }], ['iron', 1.1], ['picket', 0.95], ['wall', 0.75]];
-const FENCES = [0xb08a62, 0x9a8468, 0xc4a988, 0x8c7a66];
 
-// ---- the yard things. (u, w): along the street, inwards from the kerb.
-function yard(T, f, u0, u1, w0, w1) {
-    const { rnd, fits, add, put, flat } = T, W = u1 - u0, P = (u, w) => f.at(u, -w), pick = Math.floor(rnd() * 7), mid = (u0 + u1) / 2, w = (w0 + w1) / 2, at = (kind, u, v, r, o) => { const [x, z] = P(u, v); if (fits(x, z, r)) { add(kind, x, z, o); return true; } return false; };
-    at('shed', rnd() < 0.5 ? u0 + 2 : u1 - 2, w1 - 1.7, 1.4, { ry: f.ry + Math.PI });
-    if (pick === 0) { at('swing', mid, w, 2.1, { ry: f.ry }); }
-    else if (pick === 1) { const [x, z] = P(mid, w0 + 2.4); if (fits(x, z, 2)) { flat(boxed(x, z, 2.4, 1.9), 'setts'); add('table', x, z, {}); } }
-    else if (pick === 2) for (const k of [-1.5, 0.3, 2.1]) at('veg', mid + k * 1.6, w + 0.4, 1.1, { ry: f.ry });
-    else if (pick === 3) at('trampoline', mid, w, 1.8);
-    else if (pick === 4) at('clothes', mid, w, 1.6, { ry: f.ry });
-    else if (pick === 5) { at('bed', mid, w, 1.3, { r: 1.2 }); at('bed', mid + 3, w, 1, { r: 0.8, roses: true }); }
-    else { const [x, z] = P(mid, w); if (fits(x, z, 2.2)) { flat(round(x, z, 2.1, 10), 'water', 0.05); add('basin', x, z, { r: 2.1 }); } }
-    for (const u of [u0 + W * (0.22 + 0.1 * rnd()), u1 - W * (0.2 + 0.1 * rnd())]) { const [x, z] = P(u, w1 - 1.8 - rnd() * 2); if (fits(x, z, 1)) put('tree', x, z, 0, 5); }
+// ---- street fronts. Facades by their index in MASONRY; no neighbour looks like the last two.
+const STREET = [0, 1, 3, 6, 8, 9, 11, 12, 14, 2, 4, 5], NOBLE = [8, 1, 2, 11, 14, 4], SLATE = [0x55575c, 0x46525a, 0x4c5560, 0x6b4a40];
+function skins(rnd, list) { const last = []; return (avoid = []) => { let k = Math.floor(rnd() * list.length); for (let n = 0; n < list.length && (last.includes(list[k]) || avoid.includes(MASONRY[list[k]][0])); n++) k = (k + 1) % list.length; last.push(list[k]); if (last.length > 2) last.shift(); return MASONRY[list[k]]; }; }
+// One building of a row. shops: the sides with shopfronts, or null for windows and a front door (residences.js).
+function address(rnd, skin, r, floors, front, { poly = null, shops = null, doors = 'stoop', roof = '', use = '' } = {}) {
+    const f = n => Math.floor(rnd() * n), w = Math.min(r[1] - r[0], r[3] - r[2]), p = poly || rect(...r), top = roof || (rnd() < 0.55 ? 'mansard' : 'flat');
+    const d = masonry(skin, { id: '', type: shops ? 'mixed' : 'apartment', use: use || (shops ? 'mixed' : rnd() < 0.45 ? 'apartment' : 'residence'), floors, front, bay: f(6), shop: f(4), sign: f(16) });
+    if (shops) d.shops = shops; else { d.quiet = true; d.doors = doors; }
+    if (top === 'mansard') { d.crown = 'mansard'; d.roof = SLATE[f(4)]; }
+    // A top floor set back behind a terrace, a garden on its roof.
+    if (top === 'garden' && w > 13) { d.garden = true; d.floors = floors - 1; return raise(d, [tier(0, storeys(floors - 1), p), tier(storeys(floors - 1), storeys(floors), rect(...inset(r, 2.3)))]); }
+    if (top === 'flat' && shops) d.tank = rnd() < 0.4;
+    return raise(d, [tier(0, storeys(floors), p)]);
 }
-// One lot of a garden house.
-function lot(T, f, u0, u1, depth, b) {
-    const { rnd, fits, add, put } = T, P = (u, w) => f.at(u, -w), [style, h, o] = LOW[Math.floor(rnd() * LOW.length)], line = (at, a, q, s, y, r) => { const [p, e] = [P(a, at), P(q, at)]; f.side ? T.run('z', p[0], Math.min(p[1], e[1]), Math.max(p[1], e[1]), s, y, r) : T.run('x', p[1], Math.min(p[0], e[0]), Math.max(p[0], e[0]), s, y, r); };
-    line(2.85, u0 + 0.15, u1 - 0.15, style, h, o);
-    line(depth, u0, u1, 'plank', 1.75, { hex: FENCES[Math.floor(rnd() * 4)] });
-    if (b) {
-        yard(T, f, u0 + 0.6, u1 - 0.6, 23, depth - 0.3);
-        // Front garden: a tree, shrubs against the boundary, a letter box by the path.
-        const [x, z] = P(u0 + 2.4 + rnd() * 1.5, 6.2 + rnd()); if (fits(x, z, 1)) put('tree', x, z, 0, 4);
-        for (let k = 0; k < 3; k++) { const [p, q] = P(u0 + (u1 - u0) * (0.3 + 0.2 * k + 0.1 * rnd()), 4.4 + 1.5 * rnd()); if (fits(p, q, 0.6)) add(k === 1 && rnd() < 0.5 ? 'bed' : 'shrub', p, q, k === 1 ? { r: 0.9 } : { r: 0.5 + 0.35 * rnd() }); }
-        const e = f.side ? b.z : b.x, [mx, mz] = P(e + 1.25, 3.4); if (fits(mx, mz, 0.2)) add('mailbox', mx, mz, { ry: f.ry });
-    } else {
-        // A free lot is a small orchard with a bench.
-        const mid = (u0 + u1) / 2; for (const du of [-5.5, 0, 5.5]) for (const w of [8, 14.5, 21]) { const [x, z] = P(mid + du, w); if (fits(x, z, 1.2)) put('tree', x, z, 0, 5); }
-        const [x, z] = P(mid + 2.7, 11); if (fits(x, z, 1)) put('bench', x, z, f.ry); const [p, q] = P(mid - 2.7, 11); if (fits(p, q, 1.6)) add('bed', p, q, { r: 1.5 });
-    }
-}
-// Half of the middle of a block: [x0, x1, z0, z1].
-function green(T, r, kind) {
-    const { rnd, fits, add, put, flat } = T, [x0, x1, z0, z1] = r, cx = (x0 + x1) / 2, cz = (z0 + z1) / 2, hx = (x1 - x0) / 2, hz = (z1 - z0) / 2, bed = (k, x, z, m, o) => { if (fits(x, z, m)) add(k, x, z, o); }, tree = (x, z) => { if (fits(x, z, 1)) put('tree', x, z, 0, 5); };
-    if (kind === 'plots') {
-        for (let i = 0; i < 5; i++) for (let j = 0; j < 3; j++) { const x = x0 + 4.6 + i * (2 * hx - 9.2) / 4, z = z0 + 4 + j * (2 * hz - 8) / 2; if (i === 4 && j === 1) bed('shed', x, z, 1.4, { ry: j * Math.PI }); else for (const s of [-1.35, 1.35]) bed('veg', x + s, z, 1.1, { ry: 0 }); }
-        flat(boxed(cx, z0 + hz * 0.53, hx - 2.4, 0.6), 'path'); flat(boxed(cx, z1 - hz * 0.53, hx - 2.4, 0.6), 'path'); T.ring(inset(r, 0.6), 'picket', 0.95);
-    } else if (kind === 'play') {
-        if (fits(cx, cz, 7)) { flat(round(cx - 6, cz, 6.4, 16), 'rubber'); add('swing', cx - 8, cz + 2, { ry: 0.4 }); add('slide', cx - 4.5, cz - 2, { ry: -0.8 }); add('climb', cx - 9.3, cz - 2.6, {}); flat(boxed(cx + 11, cz, 5.4, 7), 'court3'); flat(boxed(cx + 11, cz, 5, 0.05), 'line', 0.045); add('hoop', cx + 11, cz + 6.9, { ry: Math.PI }); add('hoop', cx + 11, cz - 6.9, {}); }
-        for (const s of [-1, 1]) { if (fits(cx + 2.7, cz + s * 3, 1)) put('bench', cx + 2.7, cz + s * 3, -E); for (const x of [x0 + 2, cx - 14, cx + 2, x1 - 2]) tree(x, cz + s * (hz - 2)); }
-        T.ring(inset(r, 0.6), 'hedge', 0.8);
-    } else if (kind === 'orchard') {
-        for (let i = 0; i < 5; i++) for (let j = 0; j < 3; j++) if (i !== 2 || j !== 1) tree(x0 + 4 + i * (2 * hx - 8) / 4 + (j % 2), z0 + 3.5 + j * (hz - 3.5));
-        if (fits(cx, cz, 4)) { flat(round(cx, cz, 4, 12), 'setts'); add('table', cx + 1.4, cz, {}); add('urn', cx - 1.8, cz, {}); } T.ring(inset(r, 0.6), 'wall', 0.7);
-    } else {
-        if (fits(cx, cz, 5)) { flat(round(cx, cz, 5.4, 16), 'path'); add('pergola', cx, cz, { ry: E, half: 4.4 }); for (const s of [-1, 1]) { add('bed', cx + s * 8, cz, { r: 2 }); add('bed', cx + s * 11.5, cz + 2.5, { r: 1.3, roses: true }); add('bed', cx + s * 11.5, cz - 2.5, { r: 1.3, roses: true }); put('bench', cx + s * 3, cz + 3.6 * s, s > 0 ? Math.PI : 0); } }
-        for (const x of [x0 + 2.5, x0 + 9, x1 - 9, x1 - 2.5]) for (const s of [-1, 1]) tree(x, cz + s * (hz - 2.4)); T.ring(inset(r, 0.6), 'hedge', 1);
-    }
-}
-// Lots, yards and the middle of a normal garden block; b.at = [row, k] was noted when it was built.
-export function gardens(c, rnd, n, W) {
-    const T = tools(c, rnd), [x0, x1, z0, z1] = c.slab, cz = c.cz, D = 29.5;
-    T.sync();
-    T.open.push([x0, x1, cz - 1, cz + 1]);
-    const of = (row, k) => c.buildings.find(b => b.lot && b.lot[0] === row && b.lot[1] === k);
-    for (const s of [0, 1]) {
-        const f = frame(0, s ? z1 : z0, s ? 0 : 2);
-        for (let k = 0; k < n; k++) lot(T, f, x0 + 2.5 + k * W, x0 + 2.5 + (k + 1) * W, D, of(s ? 'S' : 'N', k));
-        // Between the lots: low in front, boards behind the houses.
-        for (let k = 0; k <= n; k++) { const x = k === 0 ? x0 + 2.85 : k === n ? x1 - 2.85 : x0 + 2.5 + k * W, z = w => s ? z1 - w : z0 + w, r = (a, b, ...o) => T.run('z', x, Math.min(z(a), z(b)), Math.max(z(a), z(b)), ...o); if (k === 0 || k === n) r(3.1, D, rnd() < 0.5 ? 'hedge' : 'plank', 1.4); else { r(3.1, 11, 'hedge', 0.9); r(11, D, 'plank', 1.75, { hex: FENCES[k % 4] }); } }
-        const g = frame(s ? x1 : x0, 0, s ? 1 : 3);
-        for (const k of [-1, 1]) lot(T, g, k < 0 ? z0 + D : cz + 1.4, k < 0 ? cz - 1.4 : z1 - D, 31, of(s ? 'E' : 'W', k));
-    }
-    if (c.diagonal) { fill(T, c); return; }
-    T.open.pop();
-    for (const p of [[x0 + 0.4, x0 + 31.6], [x1 - 31.6, x1 - 0.4]]) T.flat(boxed((p[0] + p[1]) / 2, cz, (p[1] - p[0]) / 2, 0.95), 'path');
-    T.flat(boxed(c.cx, cz, (x1 - x0) / 2 - 31.6, 0.95), 'path'); T.open.push([x0, x1, cz - 1, cz + 1]);
-    for (const s of [-1, 1]) { const [x, z] = [c.cx + s * 14, cz + s * 1.6]; if (T.fits(x, z, 0.3)) T.put('lamp', x, z, s > 0 ? Math.PI : 0); }
-    const kinds = ['plots', 'play', 'orchard', 'roses'], a = (c.id * 7 + c.j) % 4;
-    green(T, [x0 + 32, x1 - 32, z0 + D + 0.6, cz - 1.6], kinds[a]); green(T, [x0 + 32, x1 - 32, cz + 1.6, z1 - D - 0.6], kinds[(a + 1 + c.i % 3) % 4]);
-}
-
-// ---- blocks of another kind. Wings: [u0, u1, v0, v1, floors, options] in the frame of the building.
-const CREAM = 0xf6f3ea;
-function wings(f, list, d) {
-    const t = list.map(([u0, u1, v0, v1, floors, o = {}]) => { const y0 = o.y0 || 0, r = f.box(u0, u1, v0, v1), high = o.h || floors * 3.3; return tier(y0, y0 + high + (y0 ? 0 : 0.3), o.disc ? round((r[0] + r[1]) / 2, (r[2] + r[3]) / 2, (r[1] - r[0]) / 2, o.disc) : rect(...r), { floors, ...o, ...(o.ridge ? { ridge: f.axis(o.ridge) } : {}) }); });
-    return raise({ id: '', type: 'home', use: 'house', alone: true, trim: CREAM, awn: 0x31597a, door: 0x33424a, bay: 0, floors: list[0][4], wall: [STUCCO, 0xe8dcc2], roof: 0x55575c, family: 'home', ...d }, t);
-}
-const BROWN = [[BRICK, 0x9c5f49], [BRICK, 0x7e5a58], [ASHLAR, 0xc9a596], [BRICK, 0xc2a273], [STUCCO, 0xd8d4ca], [BRICK, 0x75594b], [STUCCO, 0xa9bcc6], [BRICK, 0xb4775a], [STUCCO, 0xe0cf8e]];
-// Two terraces of town houses back to back, with walled gardens.
-function rows(c, rnd, T) {
-    const [x0, x1, z0, z1] = c.slab, out = [], w = 6.7, D = 11;
-    for (const s of [0, 1]) {
-        const f = frame(0, s ? z1 : z0, s ? 0 : 2); let at = x0 + 5;
-        for (const n of [4, 5, 4]) {
-            if (at + n * w > x1 - 4) break;
-            const first = (Math.floor(rnd() * 3) * 3 + out.length * 2) % 9, high = rnd() < 0.4, list = Array.from({ length: n }, (_, k) => [at + k * w, at + (k + 1) * w, -7 - D, -7 + (k % 2 ? 0.25 : 0), high && k % 3 === 1 ? 4 : 3, { wall: BROWN[(first + k * 2 + (k > 3 ? 1 : 0)) % 9], roof: 'flat', bay: (first + k) % 3, cornice: true }]);
-            const b = wings(f, list, { front: s ? 0 : 2, family: 'terrace-' + first, style: 'stoop', bay: first % 3 });
-            b.doors = list.map(q => [...f.at((q[0] + q[1]) / 2, q[3]), f.ry, 0x33424a]);
-            b.chimneys = list.filter((_, k) => k % 2).map(q => [...f.at(q[0], -7 - D * 0.55), 0.3 + 3.3 * 3 + 1.6]);
-            out.push(b);
-            for (let k = 0; k < n; k++) {
-                const u = at + (k + 0.5) * w, P = (du, v) => f.at(u + du, -v);
-                T.flat(boxed(...P(0, 3.4), 0.8, 2.9), 'setts'); T.open.push([...[u - 0.8, u + 0.8], ...(s ? [z1 - 6, z1] : [z0, z0 + 6])]);
-                T.add('shrub', ...P(2.2, 4.6), { r: 0.6 }); if (k % 2) T.add('bed', ...P(-2.1, 4.6), { r: 0.8 });
-                const [tx, tz] = P(1.4, 27); T.put('tree', tx, tz, 0, 5); if (k % 3 === 0) T.add('table', ...P(-0.8, 21), {}); else if (k % 3 === 1) T.add('shed', ...P(-1.4, 28.4), { ry: f.ry + Math.PI }); else for (const q of [-1.2, 1]) T.add('veg', ...P(q, 23), { ry: E });
-            }
-            for (let k = 0; k <= n; k++) { const x = at + k * w, z = [s ? z1 - 30 : z0 + 18.1, s ? z1 - 18.1 : z0 + 30]; T.walls ||= []; T.walls.push(['z', x, z[0], z[1], 'plank', 1.7, { hex: FENCES[k % 4] }]); }
-            T.walls.push(['x', s ? z1 - 30 : z0 + 30, at, at + n * w, 'wall', 1.6, { hex: 0xa87860, layer: BRICK }], ['x', s ? z1 - 2.95 : z0 + 2.95, at, at + n * w, 'iron', 1]);
-            at += n * w + 3.2;
-        }
-    }
-    T.later = () => { T.walls.forEach(w => T.run(...w)); T.flat(boxed(c.cx, c.cz, (x1 - x0) / 2 - 3, 1.6), 'setts'); green(T, [x0 + 8, c.cx - 2, c.cz + 2.2, z1 - 31], 'plots'); green(T, [c.cx + 2, x1 - 8, c.cz + 2.2, z1 - 31], 'play'); green(T, [x0 + 8, c.cx - 2, z0 + 31, c.cz - 2.2], 'roses'); green(T, [c.cx + 2, x1 - 8, z0 + 31, c.cz - 2.2], 'orchard'); };
+const strip = (front, at, d, a, b) => [[a, b, at - d, at], [at - d, at, a, b], [a, b, at, at + d], [at, at + d, a, b]][front];
+// Houses wall to wall from a to b on the building line `at`; `gap` leaves a passage to the court between two of them
+// (two houses stay together where an end of the row is `free`).
+function row(c, rnd, skin, front, at, a, b, o, avoid) {
+    const { lot = 20, depth = 14, high: [lo, hi], gap = 0, shops = 0, vary = 0.4, free = [false, false] } = o, n = Math.max(gap ? 2 + free[0] + free[1] : 1, Math.round((b - a - gap) / lot)), from = free[0] ? 2 : 1, cut = gap ? from + Math.floor(rnd() * Math.max(1, n - from - (free[1] ? 1 : 0))) : n, lots = split(rnd, a, b - gap, n, 0, vary).map(([p, q], k) => k < cut ? [p, q] : [p + gap, q + gap]), out = [];
+    if (gap) { const m = lots[cut][0] - gap / 2; c.passages.push({ front, at, d: depth, u: m, half: gap / 2 }); }
+    let last = -1;
+    // In the order of a walk round the block.
+    if (front === 0 || front === 3) lots.reverse();
+    for (const [p, q] of lots) { let f = lo + Math.floor(rnd() * (hi - lo + 1)); if (f === last && hi > lo) f = f === hi ? lo : f + 1; last = f; out.push(address(rnd, skin(avoid), strip(front, at, depth, p, q), f, front, { ...o, shops: rnd() < shops ? [front] : null })); }
     return out;
+}
+// A corner building: the street corner is cut off and holds the door.
+function corner(rnd, skin, [x0, x1, z0, z1], sx, sz, floors, o = {}) {
+    const n = Math.SQRT1_2, cut = 4.5, poly = clip(rect(x0, x1, z0, z1), sx * n, sz * n, ((sx > 0 ? x1 : x0) * sx + (sz > 0 ? z1 : z0) * sz - cut) * n);
+    return address(rnd, skin, [x0, x1, z0, z1], floors, -1, { roof: 'mansard', ...o, poly, shops: o.shops ? [-1, sx > 0 ? 1 : 3, sz > 0 ? 0 : 2] : null });
+}
+// Buildings round the block on the lines [x0, x1, z0, z1]. o.sides: [south, east, north, west], each
+// null (open) or what differs from the common options there; corners: where two built sides meet, or 'all'.
+function perimeter(c, rnd, [X0, X1, Z0, Z1], o) {
+    const skin = skins(rnd, o.noble ? NOBLE : STREET), D = o.depth || 14, S = o.sides.map(s => s && { ...o, ...s }), out = [], at = [Z1, X1, Z0, X0], has = q => S[q] || o.corners === 'all', both = (p, q) => o.corners !== 'none' && has(p) && has(q);
+    const C = { nw: both(2, 3), ne: both(2, 1), se: both(0, 1), sw: both(0, 3) }, top = o.high[1] + (o.high[1] < 5 ? 1 : 0);
+    const put = (r, sx, sz) => out.push(corner(rnd, skin(), r, sx, sz, top, { shops: o.shops > 0, doors: o.doors, use: o.noble ? 'residence' : '' }));
+    if (C.nw) put([X0, X0 + D, Z0, Z0 + D], -1, -1);
+    if (S[2]) out.push(...row(c, rnd, skin, 2, at[2], C.nw ? X0 + D : X0, C.ne ? X1 - D : X1, { ...S[2], free: [!C.nw, !C.ne] }));
+    if (C.ne) put([X1 - D, X1, Z0, Z0 + D], 1, -1);
+    if (S[1]) out.push(...row(c, rnd, skin, 1, at[1], has(2) ? Z0 + D : Z0, has(0) ? Z1 - D : Z1, { ...S[1], free: [!has(2), !has(0)] }));
+    if (C.se) put([X1 - D, X1, Z1 - D, Z1], 1, 1);
+    if (S[0]) out.push(...row(c, rnd, skin, 0, at[0], C.sw ? X0 + D : X0, C.se ? X1 - D : X1, { ...S[0], free: [!C.sw, !C.se] }));
+    if (C.sw) put([X0, X0 + D, Z1 - D, Z1], -1, 1);
+    if (S[3]) out.push(...row(c, rnd, skin, 3, at[3], has(2) ? Z0 + D : Z0, has(0) ? Z1 - D : Z1, { ...S[3], free: [!has(2), !has(0)] }, out.slice(0, 2).map(b => b.family)));
+    // The garden in the court; on an open side it reaches the pavement.
+    const [x0, x1, z0, z1] = c.slab; c.paved = true;
+    c.court = [S[3] ? X0 + D + 1.6 : x0 + 4, S[1] ? X1 - D - 1.6 : x1 - 4, S[2] ? Z0 + D + 1.6 : z0 + 4, S[0] ? Z1 - D - 1.6 : z1 - 4];
+    return out;
+}
+
+// ---- gardens in the courts: a walk round the lawn, paths to a place in the middle, planting in the quarters.
+const CENTRE = {
+    urn(T, x, z) { T.flat(round(x, z, 5, 18), 'setts', 0.036); T.add('urn', x, z); for (let k = 0; k < 4; k++) { const a = (k + 0.5) * E; T.add('bed', x + 6.6 * Math.sin(a), z + 6.6 * Math.cos(a), { r: 1.3, roses: k % 2 > 0 }); T.put('bench', x + 3.9 * Math.sin(a), z + 3.9 * Math.cos(a), a + Math.PI); } },
+    pool(T, x, z) { T.flat(boxed(x, z, 8, 4.6), 'plaza', 0.036); T.flat(boxed(x, z, 5.2, 1.9), 'pool', 0.05); T.add('basin', x, z, { hx: 5.2, hz: 1.9 }); for (const s of [-1, 1]) for (const u of [-6.9, 6.9]) T.add('topiary', x + u, z + s * 3.6); for (const s of [-1, 1]) T.put('bench', x, z + s * 3.7, s > 0 ? Math.PI : 0); },
+    pergola(T, x, z) { T.flat(boxed(x, z, 7, 3), 'setts', 0.036); T.add('pergola', x, z, { ry: E, half: 6 }); for (const s of [-1, 1]) { T.put('bench', x + s * 3.2, z - 0.9, 0); for (const u of [-4.6, 0, 4.6]) T.add('bed', x + u, z + s * 4.4, { r: 1.2, roses: s > 0 }); } },
+    pavilion(T, x, z) { T.flat(round(x, z, 6, 18), 'setts', 0.036); T.add('pavilion', x, z); for (let k = 0; k < 4; k++) { const a = (k + 0.5) * E; T.add('bed', x + 7.4 * Math.sin(a), z + 7.4 * Math.cos(a), { r: 1.2 }); } },
+    play(T, x, z) { T.flat(round(x, z, 7.4, 18), 'rubber', 0.036); T.add('swing', x - 2.6, z + 2, { ry: 0.4 }); T.add('slide', x + 2.4, z - 1.6, { ry: -0.8 }); T.add('climb', x - 2.6, z - 2.8); T.put('bench', x + 4.6, z + 3, Math.PI + 0.9); T.open.push([x - 1.4, x + 1.4, z - 9, z + 9], [x - 9, x + 9, z - 1.4, z + 1.4]); T.ring([x - 8.2, x + 8.2, z - 8.2, z + 8.2], 'picket', 0.8); },
+    tables(T, x, z) { T.flat(boxed(x, z, 7, 5), 'setts', 0.036); for (const [u, v] of [[-4, -2.4], [0, -2.6], [4, -2.4], [-2, 2.4], [2.2, 2.6]]) T.add('table', x + u, z + v); }
+};
+const PLACE = { urn: 5, pool: 8, pergola: 7, pavilion: 6, play: 8.4, tables: 7 };
+function garden(T, [x0, x1, z0, z1], centre) {
+    const cx = (x0 + x1) / 2, cz = (z0 + z1) / 2, hx = (x1 - x0) / 2, hz = (z1 - z0) / 2, R = PLACE[centre], { rnd } = T, path = (x, z, a, b) => { if (a > 0.3 && b > 0.3) T.flat(boxed(x, z, a, b), 'path', 0.024); };
+    if (hx < R + 3 || hz < R + 1) { fillStrip(T, x0, x1, z0, z1); return; }
+    for (const s of [-1, 1]) { path(cx, cz + s * (hz - 0.8), hx, 0.8); path(cx + s * (hx - 0.8), cz, 0.8, hz - 1.6); path(cx + s * (hx - 1.6 + R - 0.3) / 2, cz, (hx - 1.6 - R + 0.3) / 2, 0.8); path(cx, cz + s * (hz - 1.6 + R - 0.8) / 2, 0.8, (hz - 1.6 - R + 0.8) / 2); }
+    CENTRE[centre](T, cx, cz);
+    for (const s of [-1, 1]) for (const q of [-1, 1]) {
+        const w = hx - 2.4, d = hz - 2.4, P = (u, v) => [cx + s * u, cz + q * v];
+        for (const [u, v] of [[w - 2.2, d - 2], [w - 8, d - 2.6], [w * 0.55, d - 2.2], [w - 2.4, d * 0.45], [w * 0.4, d - 3]]) if (Math.hypot(u, v) > R + 2) T.tree(...P(u, v), 1 + Math.floor(rnd() * 3));
+        for (const [u, v, r] of [[w - 5.2, d - 5.6, 1.5], [w * 0.62, d * 0.55, 1.1]]) if (Math.hypot(u, v) > R + 3 && T.fits(...P(u, v), r)) T.add('bed', ...P(u, v), { r, roses: rnd() < 0.5 });
+        for (let k = 0; k < 3; k++) { const p = P(w - 0.9, 3 + k * 1.7); if (d > 9 && T.fits(...p, 0.6)) T.add('shrub', ...p, { r: 0.7 + 0.2 * (k % 2) }); }
+        const p = P(w * 0.5, 1.6); if (w * 0.5 > R + 1) T.put(s === q ? 'lamp' : 'bench', ...p, q > 0 ? Math.PI : 0);
+    }
+}
+function fillStrip(T, x0, x1, z0, z1) { const long = x1 - x0 > z1 - z0, n = Math.floor((long ? x1 - x0 : z1 - z0) / 6); for (let k = 0; k < n; k++) { const t = (k + 0.5) / n, x = long ? x0 + (x1 - x0) * t : (x0 + x1) / 2, z = long ? (z0 + z1) / 2 : z0 + (z1 - z0) * t; if (k % 2) { if (T.fits(x, z, 1.2)) T.add('bed', x, z, { r: 1.2 }); } else T.tree(x, z, 1 + k % 3); } }
+// Two staggered rows of trees with shrubs between them along an open side.
+function belt(T, c, front) {
+    const [x0, x1, z0, z1] = c.slab, side = front % 2 === 1, at = [z1, x1, z0, x0][front], s = front < 2 ? -1 : 1;
+    for (let u = (side ? z0 : x0) + 10, k = 0; u < (side ? z1 : x1) - 8; u += 4.6, k++) { const v = at + s * (k % 2 ? 6.2 : 10.6), p = side ? [v, u] : [u, v]; T.tree(...p, 1 + k * 7 % 3); if (k % 3 === 0) { const w = at + s * 8.4, q = side ? [w, u + 2.2] : [u + 2.2, w]; if (T.fits(...q, 0.8)) T.add('shrub', ...q, { r: 0.9 }); } }
+}
+// Low planting under the windows, clear of the doors.
+function borders(T, c) { for (const b of c.buildings) if (b.quiet && b.front >= 0) { const f = b.front, side = f % 2 === 1, [x0, x1, z0, z1] = b.r, u0 = side ? z0 : x0, u1 = side ? z1 : x1, m = (u0 + u1) / 2, at = [z1, x1, z0, x0][f] + (f < 2 ? 0.55 : -0.55); for (const [p, q] of [[u0 + 0.6, m - 3.6], [m + 3.6, u1 - 0.6]]) if (q - p > 1.6) T.add('border', side ? at : (p + q) / 2, side ? (p + q) / 2 : at, { hx: (q - p) / 2, hz: 0.45, ...(side ? { ry: E } : {}) }); } }
+
+// ---- the blocks. Building lines 4 m behind the kerb; row 9 keeps 10 m to the riverside street.
+const lines = c => { const [x0, x1, z0, z1] = c.slab; return [x0 + 4, x1 - 4, z0 + 4, z1 - (c.j === 9 ? 10 : 4)]; };
+const beyond = (c, q) => TYPES[c.j + [1, 0, -1, 0][q]]?.[c.i + [0, 1, 0, -1][q]] ?? (q === 0 ? '~' : '.');
+const KINDS = ['urn', 'play', 'pergola', 'tables', 'pavilion', 'urn'];
+function plain(c, rnd, T) {
+    // Towards open land one side stays open behind a belt of trees, and the houses are lower.
+    const outer = [3, 1, 2].filter(q => '.p'.includes(beyond(c, q))), open = c.j < 9 ? outer[0] ?? -1 : -1, way = open < 0 ? (c.i + c.j) % 2 ? 1 : 3 : [2, 3, 0, 1][open];
+    const sides = [0, 1, 2, 3].map(q => q === open ? null : { shops: 'CMEH'.includes(beyond(c, q)) ? 0.7 : 0.2, gap: q === way ? 5.6 : 0 }), high = outer.length ? [3, 4] : [3, 5];
+    T.later = () => { garden(T, c.court, KINDS[(c.i * 2 + c.j) % 6]); if (open >= 0) belt(T, c, open); if (c.j === 9) for (let x = c.slab[0] + 9, k = 0; x < c.slab[1] - 6; x += 7.5, k++) T.add('shrub', x, 297 + k % 2, { r: 0.8 }); };
+    return perimeter(c, rnd, lines(c), { high, sides, lot: 20 });
+}
+// Townhouses on the north and south street, 4-storey corner buildings, a shared garden open to the sides.
+function rows(c, rnd, T) {
+    const side = { lot: 8.1, vary: 0.05, depth: 12, high: [2, 3], shops: 0, roof: 'mansard' };
+    T.later = () => { garden(T, c.court, c.i % 2 ? 'pergola' : 'urn'); belt(T, c, 1); belt(T, c, 3); for (const s of [-1, 1]) { const x = c.cx + s * 21, z = c.cz + s * 15; if (T.fits(x, z, 1.4)) T.add('shed', x, z, { ry: s > 0 ? Math.PI : 0 }); } };
+    return perimeter(c, rnd, lines(c), { high: [3, 3], sides: [side, null, side, null], corners: 'all', depth: 13, shops: 1 });
+}
+// Apartment houses with balconies in a planted green, front gardens to both streets.
+function flats(c, rnd, T) {
+    const [x0, x1, z0, z1] = c.slab, side = { lot: 29, vary: 0.15, high: [3, 5], use: 'apartment', doors: 'canopy', roof: '' };
+    T.later = () => { garden(T, [c.court[0], c.court[1], c.court[2], c.court[3]], c.i % 2 ? 'pavilion' : 'play'); belt(T, c, 1); belt(T, c, 3); borders(T, c); };
+    c.lawns.push([x0 + 4, x1 - 4, z0 + 3.6, z0 + 6.6], [x0 + 4, x1 - 4, z1 - 6.6, z1 - 3.6]);
+    const list = perimeter(c, rnd, [x0 + 8, x1 - 8, z0 + 8, z1 - 8], { sides: [side, null, side, null], corners: 'none', high: [3, 5] });
+    for (const b of list) b.flats = true;
+    // The paths to the doors cross the front gardens.
+    for (const b of list) T.flat(boxed(b.x, b.front ? z0 + 5.1 : z1 - 5.1, 1.5, 1.6), 'setts', 0.024);
+    return list;
 }
 // Parking bays along x: cars side by side, white lines between them.
 function parking(T, x0, x1, z, dir, fill = 0.75) { const n = Math.floor((x1 - x0) / 2.8); for (let k = 0; k <= n; k++) T.flat(boxed(x0 + k * 2.8, z, 0.05, 2.4), 'line', 0.045); for (let k = 0; k < n; k++) if (T.rnd() < fill) T.car(x0 + (k + 0.5) * 2.8, z + dir * 0.15, 0); }
-function flats(c, rnd, T) {
-    const [x0, x1, z0, z1] = c.slab, out = [], hues = [[BRICK, 0xb07a5e], [STUCCO, 0xe6cfae], [BRICK, 0x8f8a80], [STUCCO, 0xc9d6d2]];
-    [[0, 2], [1, 2], [0, 0], [1, 0]].forEach(([k, front], q) => {
-        const x = k ? x1 - 27 : x0 + 27, f = frame(x, front ? z0 + 15 : z1 - 15, front), floors = [4, 3, 5, 4][(q + c.j) % 4], w = 17 + rnd() * 2, wall = hues[(q + c.i) % 4];
-        out.push(wings(f, [[-w, w, -6.5, 6.5, floors, { roof: floors === 3 ? 'hip' : 'flat', rise: 3.2, cornice: true, wall }], [-2.4, 2.4, 6.5, 8.1, floors, { roof: 'flat', wall: [wall[0], 0xf0e8d8], h: floors * 3.3 + 1.2 }]], { front, family: 'flats' + q, style: 'lobby', balconies: true, bay: q % 3, use: 'apartment', roof: [0x7a4a3a, 0x55575c][q % 2] }));
-        const b = out.at(-1), [dx, dz] = f.at(0, 8.1); b.door2 = [dx, dz, f.ry];
-        T.flat(boxed(x, front ? z0 + 3.6 : z1 - 3.6, 1.2, 3.3), 'setts'); T.open.push([x - 1.2, x + 1.2, front ? z0 : z1 - 8, front ? z0 + 8 : z1]);
-        for (const s of [-1, 1]) { for (const u of [6, 11, 16]) T.add('shrub', ...f.at(s * u, 8), { r: 0.7 }); T.put('tree', ...f.at(s * 9, 9.4), 0, 5); T.add('bed', ...f.at(s * 4.2, 9.3), { r: 1 }); }
-        T.put('bench', ...f.at(3.4, 11.4), f.ry + Math.PI / 2);
-    });
-    // Car park across the middle, entered from the west; lawns, play corner and bins behind the houses.
-    T.flat(boxed(c.cx, c.cz, (x1 - x0) / 2 - 3.2, 8.4), 'tar'); T.flat(boxed(x0 + 1.8, c.cz, 1.5, 3), 'tar'); T.open.push([x0, x0 + 8, c.cz - 3, c.cz + 3]);
-    parking(T, x0 + 6, x1 - 6, c.cz - 5.6, -1); parking(T, x0 + 6, x1 - 6, c.cz + 5.6, 1);
+// A shopping street round the block, two or three floors of flats above; a car park and a few trees in the court.
+function parade(c, rnd, T) {
+    const list = perimeter(c, rnd, lines(c), { lot: 13, high: [3, 4], shops: 1, sides: [{}, {}, {}, { gap: 6.4 }] }), [x0, x1, z0, z1] = c.court, p = c.passages[0], cx = (x0 + x1) / 2;
+    const Z = Math.max(z0 + 9, Math.min(z1 - 9, p.u)); T.flat(rect(x0 + 0.3, x1 - 6, Z - 8, Z + 8), 'tar'); T.flat(rect(c.slab[0] + 0.4, x0 + 0.3, p.u - 2.6, p.u + 2.6), 'tar'); c.drives.push([c.slab[0], x0 + 6, p.u - 2.8, p.u + 2.8]);
     T.later = () => {
-        T.ring([x0 + 2.9, x1 - 2.9, z0 + 2.9, z1 - 2.9], 'hedge', 0.85); T.run('x', c.cz - 9.2, x0 + 3, x1 - 3, 'hedge', 1); T.run('x', c.cz + 9.2, x0 + 3, x1 - 3, 'hedge', 1);
-        for (const s of [-1, 1]) { const z = c.cz + s * 17; if (s > 0) { T.flat(round(c.cx, z, 6, 14), 'rubber'); T.add('swing', c.cx - 2, z + 2, {}); T.add('climb', c.cx + 2.6, z - 1.6, {}); } else { T.flat(round(c.cx, z, 5, 14), 'setts'); T.add('pergola', c.cx, z, { ry: E, half: 4 }); } for (const u of [-42, -32, -22, -12, 12, 22, 32, 42]) if (T.fits(c.cx + u, z + (u % 4 ? 2 : -2), 1)) T.put('tree', c.cx + u, z + (u % 4 ? 2 : -2), 0, 5); for (const u of [-37, -17, 17, 37]) if (T.fits(c.cx + u, z, 1.6)) T.add('bed', c.cx + u, z, { r: 1.5 }); }
+        parking(T, x0 + 6, x1 - 8, Z - 5.4, -1, 0.7); parking(T, x0 + 6, x1 - 8, Z + 5.4, 1, 0.7);
+        // The yard of the shops: bins behind a board fence.
+        T.run('z', x1 - 4.4, z0 + 1, z0 + 8, 'plank', 1.7, { hex: 0xb08a62 }); T.run('x', z0 + 8, x1 - 4.4, x1 - 0.4, 'plank', 1.7, { hex: 0xb08a62 }); if (T.fits(x1 - 2.2, z0 + 3, 1.2)) T.add('shed', x1 - 2.2, z0 + 3, { ry: -E });
+        for (const z of [z0 + 2.4, z1 - 2.4]) for (let x = x0 + 4; x < x1 - 7; x += 8) if (Math.abs(z - Z) > 9.4) { T.tree(x, z, 1 + Math.abs(Math.round(x)) % 2); if (T.fits(x + 4, z, 1)) T.add('bed', x + 4, z, { r: 1.1 }); }
+        T.tree(x1 - 3, Z, 2); T.tree(cx, z1 - 2.6, 3);
     };
-    return out;
+    return list;
 }
-// Small shops on the north side with a car park behind; garden houses keep the south side.
-function parade(c, rnd, T, garden) {
-    const [x0, x1, z0, z1] = c.slab, out = [], used = new Set();
-    for (const [a, b] of split(rnd, x0 + 6, x1 - 6, 6, 1.6, 0.5)) { const f = MASONRY[Math.floor(rnd() * 16)], k = used.has(f[0]) ? MASONRY[(MASONRY.indexOf(f) + 5) % 16] : f; used.add(k[0]); const n = rnd() < 0.55 ? 1 : 2, d = 12 + rnd() * 2; out.push(raise(masonry(k, { id: '', type: 'mixed', use: 'mixed', floors: n, front: 2, bay: Math.floor(rnd() * 6), shop: Math.floor(rnd() * 4), sign: Math.floor(rnd() * 16) }), [tier(0, 4.5 + 3.3 * n, rect(a, b, z0 + 7, z0 + 7 + d))])); }
-    T.flat(rect(x0 + 2.5, x1 - 2.5, z0 + 2.2, z0 + 7), 'setts'); T.flat(rect(x0 + 2.5, x1 - 2.5, z0 + 23, z0 + 41), 'tar'); T.flat(rect(x0 + 0.4, x0 + 2.6, z0 + 29, z0 + 35), 'tar'); T.open.push([x0, x0 + 6, z0 + 29, z0 + 35]);
-    parking(T, x0 + 6, x1 - 4, z0 + 25.8, -1, 0.7); parking(T, x0 + 6, x1 - 4, z0 + 38.2, 1, 0.7);
-    for (let k = 0; k < 4; k++) { const x = x0 + 16 + k * 25; T.add('table', x, z0 + 4.6, {}); T.add('table', x + 3.4, z0 + 4.4, {}); }
-    const old = c.slab; c.slab = [x0, x1, z0 + 42, z1]; out.push(...garden(c, rnd, 'S')); c.slab = old;
-    T.later = () => { const W = (x1 - x0 - 5) / 5, f = frame(0, z1, 0); for (let k = 0; k < 5; k++) { lot(T, f, x0 + 2.5 + k * W, x0 + 2.5 + (k + 1) * W, 29.5, out.find(b => b.lot && b.lot[1] === k)); if (k) T.run('z', x0 + 2.5 + k * W, z1 - 29.5, z1 - 3, 'plank', 1.6, { hex: FENCES[k % 4] }); } for (const x of [x0 + 2.9, x1 - 2.9]) T.run('z', x, z1 - 29.5, z1 - 3, 'hedge', 1.2); green(T, [x0 + 3, c.cx - 1, z0 + 43.4, z1 - 30.4], 'play'); green(T, [c.cx + 1, x1 - 3, z0 + 43.4, z1 - 30.4], 'roses'); T.run('x', z0 + 42.4, x0 + 3, x1 - 3, 'plank', 1.75); T.run('z', x0 + 2.9, z0 + 22, z0 + 42, 'hedge', 0.9); T.run('z', x1 - 2.9, z0 + 22, z0 + 42, 'hedge', 0.9); };
-    return out;
+// Landmarks of their own: wings [u0, u1, v0, v1, floors, options] in the frame of the building (homes.js).
+function wings(f, list, d) {
+    const t = list.map(([u0, u1, v0, v1, floors, o = {}]) => { const y0 = o.y0 || 0, r = f.box(u0, u1, v0, v1), high = o.h || floors * 3.3; return tier(y0, y0 + high + (y0 ? 0 : 0.3), rect(...r), { floors, ...o, ...(o.ridge ? { ridge: f.axis(o.ridge) } : {}) }); });
+    return raise({ id: '', type: 'home', alone: true, trim: 0xf6f3ea, awn: 0x31597a, door: 0x33424a, bay: 0, floors: list[0][4], wall: [STUCCO, 0xe8dcc2], roof: 0x55575c, family: 'home', ...d }, t);
 }
+// A four-storey school on the north street with two wings and a hall, its yard behind an iron fence.
 function school(c, rnd, T) {
-    const [x0, x1, z0, z1] = c.slab, f = frame(c.cx - 6, z0 + 22, 2), brick = [BRICK, 0xb4775a], stone = [STUCCO, 0xe9dfc8];
-    const b = wings(f, [[-30, 30, -7, 7, 2, { roof: 'hip', rise: 3.4, wall: brick }], [-30, -18, -27, -7, 2, { roof: 'hip', rise: 3, wall: brick }], [16, 34, -29, -7, 1, { roof: 'gable', ridge: 'v', rise: 3.2, h: 6.6, wall: stone, blank: true }], [-3.4, 3.4, 7, 9.4, 3, { roof: 'gable', ridge: 'v', rise: 2.2, wall: stone }]], { front: 2, family: 'school', roof: 0x7a4a3a, bay: 1, use: 'school', style: 'lobby', landmark: 'school', clock: f.at(0, 9.4).concat(f.ry, 8.2) });
-    const [dx, dz] = f.at(0, 9.4); b.door2 = [dx, dz, f.ry];
-    T.flat(rect(dx - 2, dx + 2, z0 + 0.4, dz + 0.2), 'setts'); T.open.push([dx - 2, dx + 2, z0, dz]);
-    // Yard: tarmac with painted games, a court, climbing things, a running lawn; staff cars on the east side.
-    const X = x0 + 5, Z = z0 + 54; T.flat(rect(x0 + 14, x0 + 50, z0 + 50, z0 + 76), 'tar'); T.flat(round(x0 + 24, z0 + 60, 4, 16), 'rubber', 0.045); for (let k = 0; k < 6; k++) T.flat(boxed(x0 + 34 + k * 1.3, z0 + 56, 0.5, 0.5), 'line', 0.045);
+    const [x0, x1, z0, z1] = c.slab, X = c.cx - 6, Z = z0 + 8, brick = MASONRY[14], stone = MASONRY[8], o = { use: 'school', roof: 'flat', doors: 'portico' };
+    const main = address(rnd, brick, [X - 36, X + 36, Z, Z + 15], 3, 2, o); Object.assign(main, { landmark: 'school', bay: 1, clock: 10.4 });
+    const list = [main, address(rnd, stone, [X - 36, X - 21, Z + 15, Z + 38], 2, 3, { ...o, doors: 'stoop', roof: 'mansard' }), address(rnd, stone, [X + 18, X + 36, Z + 15, Z + 38], 1, 1, { ...o, doors: 'stoop', roof: 'mansard' })];
+    c.paved = true; c.court = [x0 + 4, x1 - 4, z0 + 50, z1 - 4]; c.lawns.push([x0 + 4, X - 5, z0 + 3.6, z0 + 7], [X + 5, x1 - 4, z0 + 3.6, z0 + 7]);
+    // Yard: tarmac with painted games, two courts, climbing things; staff cars on the east side.
+    T.flat(rect(x0 + 14, x0 + 50, z0 + 50, z0 + 76), 'tar'); T.flat(round(x0 + 24, z0 + 60, 4, 16), 'rubber', 0.045); for (let k = 0; k < 6; k++) T.flat(boxed(x0 + 34 + k * 1.3, z0 + 56, 0.5, 0.5), 'line', 0.045);
     T.flat(boxed(x0 + 34, z1 - 18, 13, 8), 'court3'); for (const s of [-1, 1]) { T.flat(boxed(x0 + 34 + s * 12.6, z1 - 18, 0.05, 7.6), 'line', 0.045); T.flat(boxed(x0 + 34, z1 - 18 + s * 7.6, 12.6, 0.05), 'line', 0.045); T.add('hoop', x0 + 34 + s * 12.9, z1 - 18, { ry: -s * E }); }
-    T.flat(boxed(x0 + 34, z1 - 18, 0.05, 7.6), 'line', 0.045); T.add('swing', x0 + 21, z0 + 71, {}); T.add('slide', x0 + 43, z0 + 70, { ry: 1 }); T.add('climb', x0 + 36, z0 + 71, {}); for (const s of [0, 1, 2]) T.put('bench', x0 + 28 + s * 7, z0 + 51.5, 0);
-    T.flat(rect(x1 - 19, x1 - 4, z0 + 56, z1 - 4), 'tar'); T.flat(rect(x1 - 4.1, x1 - 0.4, z0 + 70, z0 + 76), 'tar'); T.open.push([x1 - 6, x1, z0 + 70, z0 + 76]);
+    T.flat(boxed(x0 + 34, z1 - 18, 0.05, 7.6), 'line', 0.045); T.add('swing', x0 + 21, z0 + 71); T.add('slide', x0 + 43, z0 + 70, { ry: 1 }); T.add('climb', x0 + 36, z0 + 71); for (const s of [0, 1, 2]) T.put('bench', x0 + 28 + s * 7, z0 + 51.5, 0);
+    T.flat(rect(x1 - 19, x1 - 4, z0 + 56, z1 - 4), 'tar'); T.flat(rect(x1 - 4.1, x1 - 0.4, z0 + 70, z0 + 76), 'tar'); c.drives.push([x1 - 6, x1, z0 + 70, z0 + 76]);
     for (let k = 0; k < 12; k++) { const z = z0 + 59 + k * 2.8; T.flat(boxed(x1 - 16.4, z - 1.4, 2.4, 0.05), 'line', 0.045); if (rnd() < 0.8) T.car(x1 - 16.4, z, E); }
     T.flat(boxed(x0 + 65, z1 - 20, 14, 10), 'turf'); for (const s of [-1, 1]) { T.add('goal', x0 + 65 + s * 12.6, z1 - 20, { ry: -s * E }); T.flat(boxed(x0 + 65 + s * 13, z1 - 20, 0.05, 9.4), 'line', 0.045); T.flat(boxed(x0 + 65, z1 - 20 + s * 9.4, 13, 0.05), 'line', 0.045); } T.flat(boxed(x0 + 65, z1 - 20, 0.05, 9.4), 'line', 0.045);
-    for (const u of [-14, -9, 9, 14]) T.add('flag', ...f.at(u, 13), {});
-    for (const [x, z] of [[X + 3, Z], [X + 3, Z + 10], [X + 3, Z + 20], [X + 3, Z + 32], [x0 + 56, z1 - 36], [x0 + 66, z1 - 38], [x0 + 76, z1 - 36], [x1 - 6, z0 + 8], [x1 - 6, z0 + 16], [x1 - 7, z0 + 26], [x0 + 7, z0 + 8], [x0 + 7, z0 + 16], [x0 + 7, z0 + 26], [x0 + 8, z0 + 38], [c.cx, z0 + 44], [c.cx - 12, z0 + 44]]) T.put('tree', x, z, 0, 5);
-    for (const u of [-24, -16, 16, 24]) T.add('bed', ...f.at(u, 11), { r: 1.4 });
-    T.later = () => { T.ring([x0 + 2.95, x1 - 2.95, z0 + 2.95, z1 - 2.95], 'iron', 1.5); T.run('z', x1 - 21, z0 + 54, z1 - 3, 'hedge', 1.1); };
-    return [b];
+    for (const u of [-9, 9]) T.add('flag', X + u, z0 + 5.4);
+    T.later = () => {
+        for (const [x, z] of [[8, 57], [8, 67], [8, 77], [8, 89], [56, -36], [66, -38], [76, -36], [c.cx - x0, 46], [c.cx - x0 - 12, 44], [c.cx - x0 - 4, 38]]) T.tree(x0 + x, z < 0 ? z1 + z : z0 + z, 1 + Math.round(x) % 3);
+        T.ring([x0 + 4.3, x1 - 4.3, z0 + 48.4, z1 - 4.3], 'iron', 1.5); T.run('z', x1 - 21, z0 + 54, z1 - 5, 'hedge', 1.1);
+    };
+    return list;
 }
-function church(c, rnd, T, garden) {
-    const [x0, x1, z0, z1] = c.slab, x = x0 + 40, f = frame(x, z0 + 34, 2), stone = [ASHLAR, 0xd0c6b0], o = { wall: stone, blank: true, rise: 6 };
-    const b = wings(f, [[-3.2, 3.2, 14, 20.4, 1, { wall: stone, blank: true, h: 19, roof: 'spire', rise: 13 }], [-6.2, 6.2, -14, 14, 1, { ...o, h: 8, roof: 'gable', ridge: 'v', lancets: true }], [-12.5, -6.2, -8, 1, 1, { ...o, h: 8, roof: 'gable', ridge: 'u', rise: 4.4, lancets: true }], [6.2, 12.5, -8, 1, 1, { ...o, h: 8, roof: 'gable', ridge: 'u', rise: 4.4, lancets: true }], [-4.6, 4.6, -18.6, -14, 1, { ...o, h: 6, roof: 'hip', rise: 3.4 }]], { front: 2, family: 'church', roof: 0x4c5560, use: 'church', style: 'church', landmark: 'church with a spire', clock: f.at(0, 20.4).concat(f.ry, 15) });
-    const [dx, dz] = f.at(0, 20.4);
-    T.flat(rect(dx - 1.8, dx + 1.8, z0 + 0.4, dz), 'setts'); T.open.push([dx - 1.8, dx + 1.8, z0, dz]); T.flat(boxed(x, z0 + 56, 34, 1), 'path'); T.flat(boxed(x - 18, z0 + 34, 1, 21), 'path');
-    // Churchyard: stones in rows under old trees; a lawn with a round garden; the parsonage on the east side.
-    for (let i = 0; i < 9; i++) for (let j = 0; j < 4; j++) if ((i * 5 + j * 3) % 7) T.add('grave', x0 + 9 + i * 5.4, z0 + 61 + j * 5.2, { size: (i + j) % 3 });
-    for (const [px, pz] of [[7, 10], [7, 22], [7, 36], [7, 48], [26, 8], [55, 8], [62, 20], [62, 34], [62, 48], [12, 86], [26, 88], [40, 86], [54, 88], [60, 66], [60, 78], [33, 64], [16, 72], [46, 70]]) T.put('tree', x0 + px, z0 + pz, 0, 5);
-    for (const s of [-1, 1]) { T.add('bed', x + s * 5, z0 + 9, { r: 1.6 }); T.put('bench', x + s * 3.4, z0 + 11.4, -s * E); T.add('shrub', x + s * 8.4, z0 + 11, { r: 0.8 }); }
-    const old = c.slab; c.slab = [x0 + 66, x1, z0, z1]; const g = garden(c, rnd, 'E'); c.slab = old;
-    T.later = () => { T.ring([x0 + 2.95, x0 + 67, z0 + 2.95, z1 - 2.95], 'wall', 0.9); T.run('x', c.cz, x0 + 67.4, x1 - 3, 'hedge', 1); for (const z of [z0 + 2.95, z1 - 2.95]) T.run('x', z, x0 + 67.4, x1 - 3, 'picket', 0.95); T.run('z', x1 - 2.95, z0 + 3, z1 - 3, 'picket', 0.95); for (const [px, pz] of [[74, 8], [82, 10], [74, 46], [90, 54], [76, 62], [76, 100], [88, 100], [73, 80]]) if (T.fits(x0 + px, z0 + pz, 1)) T.put('tree', x0 + px, z0 + pz, 0, 5); for (const pz of [12, 52, 96]) if (T.fits(x0 + 82, z0 + pz, 1.4)) T.add(pz === 52 ? 'clothes' : 'bed', x0 + 82, z0 + pz, { r: 1.4 }); if (T.fits(x0 + 73, z0 + 30, 1.4)) T.add('shed', x0 + 73, z0 + 30, { ry: E }); if (T.fits(x0 + 73, z0 + 72, 1.4)) T.add('trampoline', x0 + 73, z0 + 72, {}); };
-    return [b, ...g];
+// A stone church on a tree-lined square; apartment houses along the east and south street close the churchyard.
+function church(c, rnd, T) {
+    const [x0, x1, z0, z1] = c.slab, [X0, X1, , Z1] = lines(c), x = x0 + 40, f = frame(x, z0 + 34, 2), stone = [ASHLAR, 0xd0c6b0], o = { wall: stone, blank: true, rise: 6 };
+    const list = perimeter(c, rnd, lines(c), { sides: [{}, { gap: 5.6 }, null, null], high: [3, 4], shops: 0.4, lot: 18 });
+    const b = wings(f, [[-3.2, 3.2, 14, 20.4, 1, { wall: stone, blank: true, h: 22, roof: 'spire', rise: 15 }], [-6.8, 6.8, -14, 14, 1, { ...o, h: 11, roof: 'gable', ridge: 'v', lancets: true }], [-13.4, -6.8, -8, 1, 1, { ...o, h: 11, roof: 'gable', ridge: 'u', rise: 4.4, lancets: true }], [6.8, 13.4, -8, 1, 1, { ...o, h: 11, roof: 'gable', ridge: 'u', rise: 4.4, lancets: true }], [-4.6, 4.6, -18.6, -14, 1, { ...o, h: 8, roof: 'hip', rise: 3.4 }]], { front: 2, family: 'church', roof: 0x4c5560, use: 'church', style: 'church', landmark: 'church with a spire', clock: f.at(0, 20.4).concat(f.ry, 17) });
+    const [dx, dz] = f.at(0, 20.4), east = X1 - 14 - 1.6, south = Z1 - 14 - 1.6; c.court = [x0 + 4, east, z0 + 13, south];
+    // The square before the tower is paved, the churchyard behind it a garden with old stones.
+    T.flat(round(dx, z0 + 9, 5.4, 18), 'setts', 0.036); T.flat(rect(dx - 1.8, dx + 1.8, z0 + 13, dz), 'setts'); T.open.push([dx - 1.8, dx + 1.8, z0, dz]); T.flat(boxed((x0 + 4 + east) / 2, z0 + 56, (east - x0 - 4) / 2, 1), 'path'); T.flat(boxed(x - 18, z0 + 34, 1, 21), 'path'); T.flat(boxed(x + 18, z0 + 34, 1, 21), 'path');
+    for (let i = 0; i < 6; i++) for (let j = 0; j < 3; j++) if ((i * 5 + j * 3) % 7) T.add('grave', x0 + 9 + i * 4.6, z0 + 62 + j * 5.2, { size: (i + j) % 3 });
+    T.later = () => {
+        for (const [px, pz] of [[9, 17], [9, 26], [9, 36], [9, 46], [26, 17], [54, 17], [62, 24], [62, 34], [62, 44], [50, 61], [60, 66], [50, 74], [36, 64], [38, 76]]) T.tree(x0 + px, z0 + pz, 1 + px % 3);
+        for (const s of [-1, 1]) { T.add('bed', dx + s * 8.4, z0 + 9, { r: 1.5 }); T.put('bench', dx + s * 4.2, z0 + 9, -s * E); T.put('bench', x + s * 16.4, z0 + 36, s * E); }
+        T.run('x', z0 + 58.4, x0 + 5, x0 + 34, 'wall', 0.95); T.run('z', x0 + 34, z0 + 58.4, south - 1, 'wall', 0.95);
+        if (T.fits(x0 + 56, z0 + 70, 5)) T.add('pergola', x0 + 56, z0 + 70, { ry: 0, half: 4 });
+    };
+    return [b, ...list];
 }
+// The sports ground: clubhouse and flats close it to the north street, pitch and track lie open behind.
 function sports(c, rnd, T) {
-    const [x0, x1, z0, z1] = c.slab, X = c.cx - 8, Z = c.cz + 6, hx = 26, hz = 17;
+    const [x0, x1, z0, z1] = c.slab, X = c.cx - 8, Z = c.cz + 8, hx = 26, hz = 15.6;
+    const list = perimeter(c, rnd, lines(c), { sides: [null, null, { lot: 22, vary: 0.2 }, null], high: [3, 4], shops: 0.6 }), club = list.at(-1);
+    Object.assign(club, { use: 'club', quiet: true, doors: 'portico', type: 'apartment', family: 'club', wall: [STUCCO, 0xf0ebdf] }); delete club.shops; delete club.tank; c.court = [x0 + 4, x1 - 4, z0 + 20, z1 - 4];
     // Running track round a pitch: straights along x and two half circles.
     const oval = (r, n = 12) => { const p = []; for (const s of [1, -1]) for (let k = 0; k <= n; k++) { const a = Math.PI * (k / n + (s > 0 ? 0 : 1)); p.push([X + s * (hx - 8) + r * Math.sin(a), Z + r * Math.cos(a)]); } return p; };
     for (const p of ribbon(oval(hz + 5.2), 3.2, true)) T.flat(p, 'rubber'); for (const d of [2.6, 4.3, 5.9, 7.6]) for (const p of ribbon(oval(hz + d), 0.05, true)) T.flat(p, 'line', 0.045);
     const L = (x, z, a, b) => T.flat(boxed(x, z, a, b), 'line', 0.045); T.flat(boxed(X, Z, hx, hz), 'turf');
     for (const s of [-1, 1]) { L(X, Z + s * (hz - 1.5), hx - 1.5, 0.06); L(X + s * (hx - 1.5), Z, 0.06, hz - 1.5); L(X + s * (hx - 8), Z, 0.06, 8); for (const q of [-1, 1]) L(X + s * (hx - 4.75), Z + q * 8, 3.25, 0.06); T.add('goal', X + s * (hx - 1.4), Z, { ry: -s * E }); } L(X, Z, 0.06, hz - 1.5); for (const p of ribbon(round(X, Z, 5, 16), 0.06, true)) T.flat(p, 'line', 0.045);
-    for (const [x, z, ry] of [[X - 30, Z - 25, 0.8], [X + 30, Z - 25, -0.8], [X - 30, Z + 25, 2.3], [X + 30, Z + 25, -2.3]]) T.add('floodlight', x, z, { ry });
-    T.add('stand', X, Z + hz + 12.4, { ry: Math.PI, half: 20 }); T.add('score', X - 2, Z - hz - 10.6, {});
-    // Courts and car park on the east side, club house by the entrance.
-    for (const z of [z1 - 16, z1 - 41]) { T.flat(boxed(x1 - 13, z, 7.5, 10.5), 'court3'); for (const s of [-1, 1]) { L(x1 - 13, z + s * 10, 5.5, 0.05); L(x1 - 13 + s * 5.5, z, 0.05, 10); L(x1 - 13, z + s * 5.5, 5.5, 0.05); } T.add('net', x1 - 13, z, {}); }
-    const f = frame(x1 - 22, z0 + 14, 2), b = wings(f, [[-13, 13, -5.5, 5.5, 1, { roof: 'hip', rise: 3, wall: [STUCCO, 0xf0ebdf] }], [-4, 4, 5.5, 8, 1, { roof: 'gable', ridge: 'v', rise: 1.8, wall: [BRICK, 0xb4775a] }]], { front: 2, family: 'club', roof: 0x3f6f66, style: 'lobby', use: 'club', bay: 1 }), [dx, dz] = f.at(0, 8);
-    b.door2 = [dx, dz, f.ry]; T.flat(rect(dx - 1.6, dx + 1.6, z0 + 0.4, dz), 'setts'); T.open.push([dx - 1.6, dx + 1.6, z0, dz]);
-    T.flat(rect(x0 + 6, x0 + 56, z0 + 4, z0 + 20), 'tar'); T.flat(rect(x0 + 57 - 8, x0 + 57 - 2, z0 + 0.4, z0 + 4.1), 'tar'); T.open.push([x0 + 49, x0 + 55, z0, z0 + 8]); parking(T, x0 + 8, x0 + 46, z0 + 7, -1, 0.7); parking(T, x0 + 8, x0 + 55, z0 + 17, 1, 0.7);
-    for (let k = 0; k < 7; k++) T.put('tree', x0 + 5, z0 + 26 + k * 12, 0, 5); for (const z of [36, 44, 52]) T.put('tree', x1 - 14 + (z % 3) * 3, z0 + z - 6, 0, 5); for (const u of [-9, 9]) T.add('bed', ...f.at(u, 9), { r: 1.3 });
-    T.later = () => { T.ring([x0 + 2.95, x1 - 2.95, z0 + 2.95, z1 - 2.95], 'iron', 1.6); };
-    return [b];
+    for (const [x, z, ry] of [[X - 30, Z - 24, 0.8], [X + 30, Z - 24, -0.8], [X - 30, Z + 24, 2.3], [X + 30, Z + 24, -2.3]]) T.add('floodlight', x, z, { ry });
+    T.add('stand', X, Z + hz + 12.4, { ry: Math.PI, half: 20 }); T.add('score', X - 2, Z - hz - 10.6);
+    for (const z of [z1 - 16, z1 - 41]) { T.flat(boxed(x1 - 13, z, 7.5, 10.5), 'court3'); for (const s of [-1, 1]) { L(x1 - 13, z + s * 10, 5.5, 0.05); L(x1 - 13 + s * 5.5, z, 0.05, 10); L(x1 - 13, z + s * 5.5, 5.5, 0.05); } T.add('net', x1 - 13, z); }
+    T.later = () => {
+        for (let k = 0; k < 7; k++) T.tree(x0 + 7, z0 + 26 + k * 11, 1 + k % 3); for (const [u, v] of [[-10, 26], [-18, 24], [-8, 32], [-16, 31]]) T.tree(x1 + u, z0 + v, 2);
+        // Iron round the ground, a high screen behind the courts.
+        T.run('x', z1 - 4.3, x0 + 4.3, x1 - 4.3, 'iron', 1.6); T.run('z', x0 + 4.3, z0 + 19, z1 - 4.3, 'iron', 1.6); T.run('z', x1 - 4.3, z0 + 19, z1 - 53, 'iron', 1.6); T.run('z', x1 - 4.3, z1 - 52, z1 - 5, 'high', 2.1, { hex: 0xd8d2c0, layer: STUCCO });
+    };
+    return list;
 }
 
-// ---- the wealthy district: four lots a block, five designs, no two neighbours alike.
-const VILLA = {
-    riviera: [[[-9, 9, -6, 6, 2, { roof: 'hip', rise: 2.6 }], [-16, -9, -5, 4, 1, { roof: 'hip', rise: 1.7 }], [5, 10, 6, 10, 3, { roof: 'hip', rise: 1.6 }], [9, 16, -5, 3.5, 1, { roof: 'hip', rise: 1.7, garage: true }]], { wall: [STUCCO, 0xf0d9b0], roof: 0xb8613c, bay: 1, style: 'arch', door: 0x6a3f28 }],
-    cubist: [[[-13, 7, -6, 5, 1, { roof: 'slab', glass: true }], [-8, 11, -5, 3.5, 1, { y0: 3.6, roof: 'slab', glass: true, over: true }], [7, 14.5, -4, 4.5, 1, { roof: 'slab', garage: true }], [-13, -11, 5, 7.5, 1, { roof: 'slab', h: 4.6, blank: true, wall: [ASHLAR, 0xb9ab98] }]], { wall: [STUCCO, 0xf4f2ec], roof: 0x3a3d40, bay: 1, style: 'plain', door: 0x8a5a34 }],
-    georgian: [[[-10, 10, -6, 6, 2, { roof: 'hip', rise: 3.4 }], [-16.5, -10, -4.5, 3, 1, { roof: 'slab' }], [10, 17, -4.5, 3, 1, { roof: 'slab', garage: true }]], { wall: [BRICK, 0xa8684f], roof: 0x50555c, bay: 0, style: 'portico', door: 0x22303a, chimney: 2 }],
-    chateau: [[[-9, 9, -5.5, 5.5, 2, { roof: 'hip', rise: 5.6 }], [-12, -6.6, 3, 8.4, 2, { disc: 12, roof: 'cone', rise: 6.2, h: 8.4 }], [6.6, 12, 3, 8.4, 2, { disc: 12, roof: 'cone', rise: 6.2, h: 8.4 }], [9, 17, -5, 2.4, 1, { roof: 'hip', rise: 2.6, garage: true }]], { wall: [STUCCO, 0xe9e2d0], roof: 0x46525a, bay: 2, style: 'arch', door: 0x3a2c22, chimney: 2 }],
-    tudor: [[[-9, 9, -5, 5, 2, { roof: 'gable', ridge: 'u', rise: 4.6 }], [-8.4, -2.6, 5, 9, 2, { roof: 'gable', ridge: 'v', rise: 3.4 }], [9, 16.5, -4.4, 3.4, 1, { roof: 'gable', ridge: 'u', rise: 3, garage: true }]], { wall: [STUCCO, 0xe6d8bc], roof: 0x6d4a38, bay: 2, style: 'timber', door: 0x4a2c1c, chimney: 1 }]
-};
-export const DESIGNS = Object.keys(VILLA);
-function villas(c, rnd, T) {
-    const [x0, x1, z0, z1] = c.slab, out = [], n = DESIGNS.length, deep = (z1 - z0) / 2 - 0.4, wide = (x1 - x0) / 2;
-    T.walls = [];
-    for (const s of [0, 1]) for (const k of [0, 1]) {
-        const ux = x0 + wide * (k + 0.5), f = frame(ux, s ? z1 : z0, s ? 0 : 2), P = (u, w) => f.at(u, -w), name = DESIGNS[(c.j * 2 + k + s * 2 + (s && k ? 1 : 0)) % n], [list, d] = VILLA[name], gu = k ? -12 : 12, H = 24.5, g = frame(...P(0, H), s ? 0 : 2);
-        const b = wings(g, list, { ...d, front: s ? 0 : 2, family: 'villa-' + name, villa: name, use: 'villa' });
-        if (d.chimney) b.chimneys = [[...g.at(-7.4, -1.5), 0.3 + 6.6 + (list[0][5].rise || 2) * 0.8 + 0.9], [...g.at(7.4, -1.5), 0.3 + 6.6 + (list[0][5].rise || 2) * 0.8 + 0.9]].slice(0, d.chimney);
-        out.push(b);
-        // Front: wall with a gate, a drive curving to a round forecourt, a spur to the garage.
-        const door = P(0, 11.2), G = u => [P(u, 0.4), P(u, 4)], line = [...G(gu), P(gu * 0.93, 7), P(gu * 0.72, 9.6), P(gu * 0.44, 11)];
-        for (const p of ribbon(line, 1.9)) T.flat(p, 'setts'); T.flat(round(...door, 6.3, 20), 'setts', 0.036); T.add('bed', ...door, { r: 1.9 }); T.add(k === s ? 'urn' : 'topiary', ...door, {});
-        const wing = list.find(w => w[5].garage), gc = (wing[0] + wing[1]) / 2, gv = wing[3]; for (const p of ribbon([P(4.5, 12.4), P(9, 13.6), P(gc, 16), P(gc, H - gv)], 1.8)) T.flat(p, 'setts', 0.027);
-        if (rnd() < 0.85) T.car(...P(gc, H - gv - 3.4), f.ry); T.fixedCar = 1; T.car(...P(-4.4, 12.6), f.ry + E * 0.4);
-        const open = [ux + gu - 2.3, ux + gu + 2.3, s ? z1 - 5 : z0, s ? z1 : z0 + 5]; T.open.push(open); T.add('gate', ...P(gu, 3), { ry: f.ry, half: 2.3, h: 2.6 });
-        T.add('mailbox', ...P(gu + 3.6, 2.65), { ry: f.ry });
-        for (const u of [-20, -15, -9, 4, 9, 15, 20]) if (Math.abs(u - gu) > 4 && Math.abs(u) + 3 < wide) { T.put('tree', ...P(u, 5.4), 0, 5); }
-        for (const u of d.style === 'timber' ? [4.8, 7.6] : [-4.8, 4.8]) T.add('topiary', ...g.at(u, d.style === 'timber' ? 6.4 : 7.6), {});
-        for (const u of [-1, 1]) { T.add('bed', ...P(u * 8.6, 7.6), { r: 1.3, roses: u > 0 }); if (wide > 25) for (const w of [9.5, 14.5]) T.put('tree', ...P(-Math.sign(gu) * 18 + u * 2.4, w + u), 0, 5); }
-        // Behind the house: terrace, pool with loungers, clipped hedges, a pavilion or a pergola, old trees.
-        const back = H + 6.6; T.flat(turnedBox(P, -11, 11, back, back + 4.2), 'plaza'); T.add('table', ...P(-6, back + 2.2), {}); T.add('table', ...P(-2.5, back + 2.2), {}); for (const u of [3, 8]) T.add('topiary', ...P(u, back + 3.4), {});
-        const pu = k ? 9 : -9, pw = back + 10; T.flat(turnedBox(P, pu - 7.6, pu + 7.6, pw - 4.4, pw + 4.4), 'plaza', 0.024); T.flat(turnedBox(P, pu - 5, pu + 5, pw - 2.3, pw + 2.3), 'pool', 0.05); T.add('basin', ...P(pu, pw), { hx: 5, hz: 2.3 }); for (const u of [-4, -1.4, 1.2]) T.add('lounger', ...P(pu + u, pw - 3.5), { ry: f.ry });
-        const qu = -pu; T.add(name === 'cubist' || name === 'tudor' ? 'pergola' : 'pavilion', ...P(qu, pw + 1), { ry: f.ry + E, half: 3.4 }); for (const u of [-6, 6]) for (const w of [-3, 3]) T.add('bed', ...P(qu + u, pw + w), { r: 1.2, roses: w > 0 });
-        for (const u of [-22, -17.5, 17.5, 22]) for (const w of [26, 33, 40, 47]) if (Math.abs(u) + 2.2 < wide && (Math.abs(u) > 20 || w > 30) && Math.abs(P(u, w)[0] - P(pu, w)[0]) > 9.4) T.put('tree', ...P(u, w), 0, 5);
-        for (const u of [-1, 1]) for (let q = 0; q < 3; q++) T.add('shrub', ...P(u * (wide - 4.2), 9 + q * 5), { r: 0.9 });
-    }
-    T.later = () => { const o = { hex: 0xe9e2d2, layer: STUCCO }; T.ring([x0 + 3, x1 - 3, z0 + 3, z1 - 3], 'high', 2.1, o); T.run('z', c.cx, z0 + 3.2, z1 - 3.2, 'hedge', 2.1); T.run('x', c.cz, x0 + 3.2, x1 - 3.2, 'high', 2.1, o); };
-    return out;
+// ---- the wealthy district: mansion blocks of 6-9 storeys in pale stone round planted courts, set-back top floors
+// with roof gardens, canopies and porticos over the doors. Four layouts.
+function mansions(c, rnd, T) {
+    const [x0, x1, z0, z1] = c.slab, L = [x0 + 6, x1 - 6, z0 + 6, z1 - 6], k = c.j - 2, base = { noble: true, depth: 16, lot: 27, vary: 0.2, high: [5, 7], shops: 0, doors: 'canopy', roof: 'garden' };
+    c.lawns.push([x0 + 8, x1 - 8, z0 + 3.4, z0 + 5.6]); if (k !== 1) c.lawns.push([x0 + 8, x1 - 8, z1 - 5.6, z1 - 3.4]);
+    const list = perimeter(c, rnd, L, [
+        // A closed court with one passage; a garden open to the south; one open to the avenue on the west; rows of mansions.
+        { ...base, sides: [{}, {}, { doors: 'portico' }, { gap: 6 }] }, { ...base, high: [5, 6], sides: [null, { roof: 'mansard' }, { high: [7, 8] }, { roof: 'mansard' }] },
+        { ...base, high: [6, 8], sides: [{ doors: 'portico' }, {}, { doors: 'portico' }, null] }, { ...base, high: [5, 6], lot: 17, sides: [{ roof: 'mansard' }, null, { roof: 'mansard' }, null], corners: 'all' }][k]);
+    T.later = () => {
+        garden(T, c.court, ['pool', 'pavilion', 'pool', 'pergola'][k]); borders(T, c);
+        const r = c.court; for (const s of [0, 1]) for (let q = 0; q < 5; q++) { const x = r[0] + 3.4 + (r[1] - r[0] - 6.8) * q / 4, z = s ? r[3] - 2.6 : r[2] + 2.6; if (T.fits(x, z, 0.6) && Math.abs(x - c.cx) > 2) T.add('topiary', x, z); }
+        if (k === 1) belt(T, c, 0); if (k === 2) belt(T, c, 3); if (k === 3) { belt(T, c, 1); belt(T, c, 3); }
+    };
+    return list;
 }
-const turnedBox = (P, u0, u1, w0, w1) => { const a = P(u0, w0), b = P(u1, w1); return rect(Math.min(a[0], b[0]), Math.max(a[0], b[0]), Math.min(a[1], b[1]), Math.max(a[1], b[1])); };
 
 // Trees, shrubs and beds on what is still bare lawn (nothing within 5.5 m).
 function fill(T, c) {
     const [x0, x1, z0, z1] = c.slab, R = 5.5, far = (px, pz, x, z, r) => (px - x) ** 2 + (pz - z) ** 2 > r * r, blocks = c.paths.map(([p]) => { let a = 1e9, b = -1e9, d = 1e9, e = -1e9; for (const [x, z] of p) { a = Math.min(a, x); b = Math.max(b, x); d = Math.min(d, z); e = Math.max(e, z); } return [a, b, d, e]; }).filter(q => q[1] - q[0] > 2 || q[3] - q[2] > 2);
     for (let i = 0, x = x0 + 6; x < x1 - 5; x += 5, i++) for (let z = z0 + 6 + (i % 2) * 2.5; z < z1 - 5; z += 5) {
-        if (!T.fits(x, z, 3.2) || blocks.some(q => x > q[0] - 3 && x < q[1] + 3 && z > q[2] - 3 && z < q[3] + 3)) continue;
+        if (!T.fits(x, z, 3.2) || blocks.some(q => x > q[0] - 1.6 && x < q[1] + 1.6 && z > q[2] - 1.6 && z < q[3] + 1.6)) continue;
         let bare = true;
         for (let k = 0; k < c.extras.length && bare; k++) { const e = c.extras[k]; bare = e.kind === 'fence' ? Math.abs(e.ry ? x - e.x : z - e.z) > 2 || Math.abs(e.ry ? z - e.z : x - e.x) > e.hx + 2 : far(e.x, e.z, x, z, R + (e.half || 0)); }
         for (let k = 0; k < c.fixed.length && bare; k++) bare = far(c.fixed[k][1], c.fixed[k][2], x, z, R);
-        if (bare) { const k = T.rnd(); if (k < 0.6) T.put('tree', x, z, 0, 5); else if (k < 0.8) T.add('bed', x, z, { r: 1.6 }); else for (const d of [-1, 0.4]) T.add('shrub', x + d, z + d * 0.6, { r: 0.8 }); }
+        if (bare) { const k = T.rnd(); if (k < 0.6) T.put('tree', x, z, 0, 1 + Math.floor(k * 5)); else if (k < 0.8) T.add('bed', x, z, { r: 1.6 }); else for (const d of [-1, 0.4]) T.add('shrub', x + d, z + d * 0.6, { r: 0.8 }); }
     }
 }
-const BLOCKS = { rows, flats, parade, school, church, sports, villas };
-export function specialBlock(c, rnd, garden) {
-    const T = tools(c, rnd), kind = SPECIAL[c.i + ',' + c.j];
+const BLOCKS = { plain, rows, flats, parade, school, church, sports, mansions };
+export function edgeBlock(c, rnd) {
+    const T = tools(c, rnd), kind = SPECIAL[c.i + ',' + c.j] || 'plain';
     c.special = kind;
-    const list = BLOCKS[kind](c, rnd, T, garden);
-    c.buildings = list; T.sync(); T.later?.(); fill(T, c);
+    const list = BLOCKS[kind](c, rnd, T);
+    c.buildings = list; T.sync();
+    for (const p of c.passages) T.open.push([[p.u - p.half, p.u + p.half, p.at - p.d - 3, p.at], [p.at - p.d - 3, p.at, p.u - p.half, p.u + p.half], [p.u - p.half, p.u + p.half, p.at, p.at + p.d + 3], [p.at, p.at + p.d + 3, p.u - p.half, p.u + p.half]][p.front]);
+    T.later?.(); fill(T, c);
     return list;
 }
+// The wedges beside the diagonal avenue: trees and beds on the paved ground between them.
+export function edgeWedge(c, rnd) { const T = tools(c, rnd); c.special = 'wedge'; c.paved = true; T.sync(); fill(T, c); }
 
 // ---- low-rise blocks: the court behind the houses and the gaps in the street front.
 export function lowCourts(c, rnd) {
@@ -305,26 +288,28 @@ export function lowCourts(c, rnd) {
     for (const y of c.yards) {
         const x = (y[0] + y[1]) / 2, z = (y[2] + y[3]) / 2, w = (y[1] - y[0]) / 2, d = (y[3] - y[2]) / 2;
         if (rnd() < 0.5) { T.flat(rect(...inset(y, 0.8)), 'tar'); const n = Math.floor((2 * w - 2) / 2.8); for (let k = 0; k < n; k++) if (rnd() < 0.8) T.car(x - w + 1 + (k + 0.5) * 2.8, z, 0); }
-        else { T.flat(round(x, z, Math.min(w, d) - 2.5, 14), 'setts'); T.add('bed', x, z, { r: 1.4 }); for (const s of [-1, 1]) { T.put('bench', x + s * 2.6, z, -s * E); T.put('tree', x + s * (w - 2), z + d - 2.2, 0, 5); T.put('tree', x + s * (w - 2), z - d + 2.2, 0, 5); } }
+        else { T.flat(round(x, z, Math.min(w, d) - 2.5, 14), 'setts'); T.add('bed', x, z, { r: 1.4 }); for (const s of [-1, 1]) { T.put('bench', x + s * 2.6, z, -s * E); T.put('tree', x + s * (w - 2), z + d - 2.2, 0, 1); T.put('tree', x + s * (w - 2), z - d + 2.2, 0, 1); } }
     }
-    if (kind === 0) { green(T, [x0 + 1, cx - 0.6, z0 + 1, z1 - 1], 'plots'); green(T, [cx + 0.6, x1 - 1, z0 + 1, z1 - 1], 'roses'); }
-    else if (kind === 1) { T.flat(boxed(cx, cz + hz * 0.35, hx - 1, hz * 0.62), 'tar'); T.add('garages', cx, z1 - 4, { half: hx - 4, ry: Math.PI }); parking(T, x0 + 3, x1 - 3, cz - 1, 0, 0.7); for (let k = 0; k < 6; k++) T.put('tree', x0 + 4 + k * (2 * hx - 8) / 5, z0 + 4, 0, 5); T.add('bed', cx, z0 + 4.4, { r: 1.5 }); }
-    else green(T, [x0 + 1, x1 - 1, z0 + 1, z1 - 1], 'play');
+    if (kind === 1) { T.flat(boxed(cx, cz + hz * 0.35, hx - 1, hz * 0.62), 'tar'); T.add('garages', cx, z1 - 4, { half: hx - 4, ry: Math.PI }); parking(T, x0 + 3, x1 - 3, cz - 1, 0, 0.7); for (let k = 0; k < 6; k++) T.put('tree', x0 + 4 + k * (2 * hx - 8) / 5, z0 + 4, 0, 1 + k % 3); T.add('bed', cx, z0 + 4.4, { r: 1.5 }); }
+    else garden(T, [x0 + 1, x1 - 1, z0 + 1, z1 - 1], kind ? 'play' : ['urn', 'pergola', 'tables'][c.j % 3]);
 }
 
-// ---- farms and cottages on open land: hedged plots, sheds or barns, a gravel drive to the road.
-export function farms(c, rnd, ground, flatAt) {
-    const T = { put: (kind, x, z, ry, size) => c.fixed.push([kind, x, z, ry, size]), add: (kind, x, z, o = {}) => { c.extras.push({ kind, x, z, ...o, lift: ground(x, z) - 0.16 }); } };
-    for (const b of c.buildings) {
-        const x = b.x, z = b.z, z0 = c.box[2] + 9, z1 = b.r[3] + 17, w = 13.2, ok = (px, pz) => flatAt(px, pz) && ground(px, pz) - b.lift < 0.7 && b.lift - ground(px, pz) < 0.7;
-        // Hedge in pieces of 4.4 m so that it follows the land.
-        const hedge = (px, pz, ry) => { if (ok(px, pz)) T.add('fence', px, pz, { style: 'hedge', hx: 2.25, h: 1.05, ry }); };
-        for (let k = -2.5; k <= 2.5; k++) { if (Math.abs(k) > 1) hedge(x + k * 4.4, z0, 0); hedge(x + k * 4.4, z1, 0); }
-        for (let q = z0 + 2.2; q < z1; q += 4.4) for (const s of [-1, 1]) hedge(x + s * w, q, E);
-        c.tracks.push([x - 1.6, x + 1.6, c.box[2] + 2, b.r[2] - 0.4]);
-        if (ok(x + 6, b.r[3] + 10)) T.add(rnd() < 0.5 ? 'barn' : 'shed', x + 6, b.r[3] + 10, { ry: Math.PI });
-        for (const k of [-1, 0, 1]) if (ok(x - 6 + k * 2.4, b.r[3] + 9)) T.add('veg', x - 6 + k * 2.4, b.r[3] + 9, {});
-        if (rnd() < 0.7) c.fixed.push([rnd() < 0.5 ? 'van' : 'car', x, b.r[2] - 4.5, rnd() < 0.5 ? 0 : Math.PI, 1]);
-        for (const s of [-1, 1]) T.put('tree', x + s * 9, z0 + 3.5, 0, 5);
+// ---- open land at the end of the city: two short rows of townhouses on the lane, a green with trees behind them.
+// x0-x1: the free front, z: the building line, clear(x, z): is the land free there?
+export function outlying(c, rnd, ground, clear, x0, x1, z) {
+    const skin = skins(rnd, STREET), mid = (x0 + x1) / 2 + rnd() * 10 - 5, D = 12, out = [];
+    for (const [a, b] of [[x0, mid - 7], [mid + 7, x1]]) {
+        const n = Math.floor((b - a) / 8.2), w = (b - a) / n, good = Array.from({ length: n }, (_, k) => { let lo = 99, hi = -99; for (const x of [a + k * w, a + (k + 0.5) * w, a + (k + 1) * w]) for (const v of [z - 1.5, z + D / 2, z + D + 1]) { if (!clear(x, v)) return false; const h = ground(x, v); lo = Math.min(lo, h); hi = Math.max(hi, h); } return hi - lo < 0.7; });
+        // The longest free stretch; a single house is not built.
+        let best = [0, 0]; for (let k = 0, from = 0; k <= n; k++) if (!good[k]) { if (k - from > best[1] - best[0]) best = [from, k]; from = k + 1; }
+        if (best[1] - best[0] < 2) continue;
+        for (let k = best[0]; k < best[1]; k++) { const end = k === best[0] || k === best[1] - 1; out.push(address(rnd, skin(), [a + k * w, a + (k + 1) * w, z, z + D], end ? 3 : 2, 2, { roof: 'mansard' })); }
     }
+    const add = (kind, x, v, o = {}) => { if (clear(x, v)) c.extras.push({ kind, x, z: v, ...o, lift: ground(x, v) - 0.16 }); }, tree = (x, v, k) => { if (clear(x, v)) c.fixed.push(['tree', x, v, 0, 1 + k % 3]); };
+    c.tracks.push([mid - 1.3, mid + 1.3, c.box[2] + 4, z + D + 26]);
+    for (const s of [-1, 1]) for (let k = 0; k < 4; k++) { tree(mid + s * 4, z + 2 + k * 9, k); if (k > 1) add('shrub', mid + s * 3, z + 6.5 + k * 9, { r: 0.8 }); }
+    for (const s of [-1, 1]) { add('bed', mid + s * 6, z + D + 22, { r: 1.6 }); if (clear(mid + s * 2.4, z + D + 20)) c.fixed.push(['bench', mid + s * 2.4, z + D + 20, -s * E, 1]); }
+    // Two belts of trees further out.
+    for (let k = 0, x = c.box[0] + 7; x < c.box[1] - 5; x += 5.2, k++) for (const q of [0, 1]) if (rnd() < 0.8) tree(x + 2.4 * q, z + D + 34 + 14 * q + (k % 2) * 3 + rnd() * 2, k + q);
+    return out;
 }
