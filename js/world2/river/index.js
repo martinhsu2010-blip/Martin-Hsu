@@ -95,7 +95,7 @@ export function* riverSteps({ T, Geo, group, mats, city, base, heightAt, water, 
     name('water');
     const own = mats.river || (mats.river = { ...waterMaterials(T, mats.shared, water, low), ...weirMaterials(T, mats.shared, water) }), materials = Object.values(own), wake = own.water.uniforms;
     yield;
-    const it = waterSteps({ T, city, bedAt: (x, z) => meshHeightAt(water.shared.grid, x, z), materials: own, low });
+    const it = waterSteps({ T, city, bedAt: (x, z) => meshHeightAt(water.shared.grid, x, z), materials: own, low, name });
     while (!(r = it.next()).done) yield;
     const wet = r.value;
     own.fall.uniforms.uRipple.value = wet.ripple;

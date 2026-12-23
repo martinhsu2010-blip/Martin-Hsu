@@ -96,14 +96,17 @@ function* cityPixels(T, city, trees, lamps) {
     const put = (i, row, c, k, a) => { if (i < 0 || i >= w || row < 0 || row >= h) return; const o = (row * w + i) * 4; px[o] = c[0] * k; px[o + 1] = c[1] * k; px[o + 2] = c[2] * k; px[o + 3] = a; };
     const eye = 470, near = eye - STRIP.zN, ky = STRIP.north / STRIP.yN;
     let n = 0;
-    for (const b of [...city.buildings].sort((p, q) => p.z - q.z)) {
+    yield;
+    const buildings = [...city.buildings].sort((p, q) => p.z - q.z);
+    yield;
+    for (const b of buildings) {
         const scale = near / (eye - b.r[3]), cx = (b.r[0] + b.r[1]) / 2, half = (b.r[1] - b.r[0]) / 2 * scale, c = rgb(typeof b.wall[1] === 'number' ? b.wall[1] : 0xb0a898), x0 = Math.floor((cx - half - STRIP.x0) * kx), x1 = Math.ceil((cx + half - STRIP.x0) * kx), glassy = b.type === 'glass', tone = glassy ? 0.5 : 0.74;
         for (const t of b.tiers) {
             const f = (t.rect[1] - t.rect[0]) / (b.r[1] - b.r[0]), m = (x0 + x1) / 2, hw = (x1 - x0) / 2 * f, y0 = Math.floor((t.y0 + 2) * scale * ky), y1 = Math.round((t.y1 + 2) * scale * ky);
             for (let row = Math.max(0, y0); row <= y1 && row < STRIP.north; row++) for (let i = Math.floor(m - hw); i < Math.ceil(m + hw); i++) { const window = (i + row) % 2 === 0, lit = window && rnd() < 0.42; put(i, row, c, tone * (window ? 0.72 : 1) * (row === y1 ? 0.8 : 1), lit ? 255 : 132); }
         }
         if (b.z > 180) for (let i = Math.max(0, x0); i < Math.min(w, x1); i++) if ((i * 7 + b.index) % 5 < 2) { glow[i * 3] += 0.30; glow[i * 3 + 1] += 0.18; glow[i * 3 + 2] += 0.075; }
-        if (++n % 15 === 0) yield;
+        if (++n % 8 === 0) yield;
     }
     // Quay walls, trees and lamps in front.
     const wall = [150, 143, 128], leaf = [58, 88, 40], kS = STRIP.south / STRIP.yS;
@@ -116,7 +119,7 @@ function* cityPixels(T, city, trees, lamps) {
     yield;
     const { data } = trees;
     for (let q = 0; q < data.length; q += 5) {
-        if (q % 250 === 0) yield;
+        if (q % 125 === 0) yield;
         const x = data[q], z = data[q + 2], tall = data[q + 4] === 2, mid = tall ? 7.4 : 6.9, rx = tall ? 1.3 : 2.4, ry = tall ? 3.6 : 2, S = z > 520, k = S ? kS : ky * near / Math.max(60, eye - z);
         if (!S && (z < 300 || z > 350) || x < STRIP.x0 || x > STRIP.x1) continue;
         for (let row = Math.floor((mid - ry) * k); row <= (mid + ry) * k; row++) for (let i = Math.floor((x - rx - STRIP.x0) * kx); i <= (x + rx - STRIP.x0) * kx; i++) if (row >= 0 && row < (S ? STRIP.south : STRIP.north)) put(i, row + (S ? STRIP.north : 0), leaf, 0.75 + 0.35 * rnd(), 128);
@@ -282,7 +285,7 @@ export function waterMaterials(T, shared, water, low) {
 }
 
 // Bakes the textures in slices (yields); returns the sheet.
-export function* waterSteps({ T, city, bedAt, materials, low }) {
+export function* waterSteps({ T, city, bedAt, materials, low, name }) {
     const texture = (data, w, h, options = {}) => {
         const x = new T.DataTexture(data, w, h, T.RGBAFormat, options.type || T.UnsignedByteType);
         x.magFilter = T.LinearFilter; x.minFilter = options.mip ? T.LinearMipmapLinearFilter : T.LinearFilter; x.generateMipmaps = !!options.mip;
@@ -293,12 +296,16 @@ export function* waterSteps({ T, city, bedAt, materials, low }) {
         return x;
     };
     const run = function* (it) { let r; while (!(r = it.next()).done) yield; return r.value; };
+    name('ripples');
     const ripple = texture(yield* run(ripplePixels()), 256, 256, { mip: true });
     yield;
+    name('water map');
     const { px, cells } = yield* run(mapPixels(T, bedAt)), map = texture(px, ...MAP, { type: T.HalfFloatType });
     yield;
+    name('reflections');
     const strip = yield* run(cityPixels(T, city, city.props.tree, city.props.lamp)), view = low ? null : texture(strip.px, 512, STRIP.north + STRIP.south), lights = texture(strip.lights, 512, 2);
     yield;
+    name('water');
     const u = materials.water.uniforms;
     u.uRipple.value = ripple; u.uMap.value = map; u.uCity.value = view; u.uLights.value = lights;
     const plane = new T.PlaneGeometry(SHEET.x1 - SHEET.x0, SHEET.z1 - SHEET.z0, ...CELLS);
