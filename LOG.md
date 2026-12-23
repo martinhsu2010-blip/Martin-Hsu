@@ -243,3 +243,4 @@
 2026-12-23: L3a-4 (north city polish) and L3b (wide river, European south bank, phase 1) Claude-impl prompts written (D-367).
 2026-12-23: T-032 L3a-4 north city polish (#523, D-368) released vh-2026-12-23-02; phone test pending.
 2026-12-23: vh-2026-12-23-02 phone-tested by Martin, no problems. L3b split into L3b-1 (river) and L3b-2 (south city), prompts written (D-369).
+2026-12-23: T-034 sky prompt written after a prototype in real game frames (D-370, `specs/T-034-ref/`).
