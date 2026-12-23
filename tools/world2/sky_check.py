@@ -44,6 +44,7 @@ LIB = """(() => {
         STATE.dayCycle = weather < 0;
         if (weather < 0) { STATE.timeOfDay = hour; const p = skyAtHour(hour); applySkyParams(p); K.az = p.azimuth; K.el = p.elevation; }
         else { applySkyPreset(weather); K.az = AZ[weather]; K.el = EL[weather]; }
+        if (w.cbd?.signalClock) w.cbd.signalClock.offset = 100.25 - performance.now() / 1000;   // the traffic lights of downtown follow the real clock
         if (K.eye) w.update(K.eye[0], K.eye[2], 1e-6);   // downtown follows in World 2's update; its water stands still (the waves start over after some seconds)
     };
     K.move = name => {
