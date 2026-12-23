@@ -47,7 +47,7 @@ const WORDS = { AURELIA: 0, ORPHION: 1, HOTEL: 2, JAZZ: 3, DINER: 4, RADIO: 5, B
 export function advertise(c, rnd) {
     const near = Math.hypot(c.cx - SQUARE.x, c.cz - SQUARE.z) < 190;
     c.buildings.forEach((b, k) => {
-        if (b.type === 'house' || b.type === 'home' || b.civic || b.landmark) return;
+        if (b.type === 'home' || b.civic || b.landmark) return;
         const e = b.entrance, front = b.tiers[0].runs.find(r => r.n[0] === e.n[0] && r.n[1] === e.n[1]), a = rnd(), q = rnd(), n = Math.floor(rnd() * 8), glass = b.type === 'glass', ads = b.ads = [];
         if (!front || front.hidden) return;
         const at = (r, s, off) => [r.a[0] + r.u[0] * s + r.n[0] * off, r.a[1] + r.u[1] * s + r.n[1] * off], top = b.tiers[0].y1, last = b.tiers.at(-1);
