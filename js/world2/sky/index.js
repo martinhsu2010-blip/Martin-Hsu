@@ -51,7 +51,8 @@ export function installSky({ THREE: T, scene, camera = null, state, sunVector, s
     // 3. What the game wrote last (restored by dispose), and what this file wrote last.
     const values = () => ({ sun: new T.Color(), sunI: NaN, sky: new T.Color(), ground: new T.Color(), hemiI: NaN, fog: new T.Color(), density: NaN, ev: NaN });
     const game = values(), mine = values(), hemiBase = hemi ? hemi.intensity : 0;
-    let renderer = null, density = scene.fog ? scene.fog.density : 0, weather = -1, night = false, disposed = false;
+    const air = scene.fog;   // the game's one fog object, also while something has taken it off the scene
+    let renderer = null, density = air.density, weather = -1, night = false, disposed = false;
     const stats = { installMs: 0, applies: 0, env: 0, envMs: 0, hour: 0, weather: -1 };
 
     // Which look: the hour or the fixed weather whose sun the game applied. In the day cycle the clock is
@@ -82,15 +83,26 @@ export function installSky({ THREE: T, scene, camera = null, state, sunVector, s
     // Did the game write since apply()? Then those are its values.
     function remember() {
         const ev = renderer ? renderer.toneMappingExposure : NaN;
-        if (sunLight.intensity !== mine.sunI || !sunLight.color.equals(mine.sun) || !scene.fog.color.equals(mine.fog) || !hemi.color.equals(mine.sky)) {
-            game.sun.copy(sunLight.color); game.sunI = sunLight.intensity; game.sky.copy(hemi.color); game.ground.copy(hemi.groundColor); game.fog.copy(scene.fog.color);
+        let wrote = false;
+        if (sunLight.intensity !== mine.sunI || !sunLight.color.equals(mine.sun) || !air.color.equals(mine.fog) || !hemi.color.equals(mine.sky)) {
+            game.sun.copy(sunLight.color); game.sunI = sunLight.intensity; game.sky.copy(hemi.color); game.ground.copy(hemi.groundColor); game.fog.copy(air.color);
             if (renderer && ev !== mine.ev) game.ev = ev;
+            wrote = true;
         }
-        if (scene.fog.density !== mine.density) density = scene.fog.density;   // a new quality level
+        if (air.density !== mine.density) { density = air.density; wrote = true; }   // a new quality level
+        return wrote || renderer !== null && ev !== mine.ev;
     }
+    // The wind: tiles of the texture, wrapped here so the numbers stay small on the GPU.
+    function drift() {
+        const t = state.time || 0, storm = 1 + 2 * look[L.storm];
+        uniforms.uDrift.value.set(t * 0.00045 % 1, t * 0.0007 % 1, t * 0.00022 * storm % 1, t * 0.00012 * storm % 1);
+    }
+    const done = new Float64Array(4);   // the clock and the sun of the last full application
     function apply() {
         if (disposed || !sunVector.lengthSq()) return;
-        remember();
+        // Twice a frame: the second time, and while the clock stands still, only the clouds move.
+        if (!remember() && done[0] === state.timeOfDay && done[1] === sunVector.x && done[2] === sunVector.y && done[3] === sunVector.z) { drift(); return; }
+        done[0] = state.timeOfDay; done[1] = sunVector.x; done[2] = sunVector.y; done[3] = sunVector.z;
         choose();
         if (weather < 0) { lookAt(stats.hour, look); moonAt(stats.hour, moon); night = stats.hour < SUNRISE || stats.hour >= SUNSET; }
         else { look.set(weathers[weather].look); moon.set(weathers[weather].moon); night = moon[1] > 0; }
@@ -100,10 +112,10 @@ export function installSky({ THREE: T, scene, camera = null, state, sunVector, s
         put(hemi.groundColor, L.ground);
         hemi.intensity = look[L.hemiI];
         // The plain fog colour (materials without the sky fog, and the glass of downtown): the mean horizon.
-        const f = scene.fog.color;
+        const f = air.color;
         f.setRGB(look[L.h] * 0.7 + look[L.g] * 0.3, look[L.h + 1] * 0.7 + look[L.g + 1] * 0.3, look[L.h + 2] * 0.7 + look[L.g + 2] * 0.3);
         mine.fog.copy(f);
-        mine.density = scene.fog.density = density * SKY.fog;
+        mine.density = air.density = density * SKY.fog;
         if (renderer) mine.ev = renderer.toneMappingExposure = look[L.ev];
         row(0, L.h, 1);
         row(1, L.m, params[7]);
@@ -122,9 +134,7 @@ export function installSky({ THREE: T, scene, camera = null, state, sunVector, s
         const m = look[L.moon] * look[L.moon] * (3 - 2 * look[L.moon]);
         uniforms.uKey.value.set(sunVector.x * (1 - m) + moon[0] * m, sunVector.y * (1 - m) + moon[1] * m + 3 * m * (1 - m), sunVector.z * (1 - m) + moon[2] * m).normalize();
         uniforms.uCloud.value.set(look[L.cu], look[L.ci], look[L.storm], look[L.stars]);
-        // The wind: tiles of the texture, wrapped here so the numbers stay small on the GPU.
-        const t = state.time || 0, storm = 1 + 2 * look[L.storm];
-        uniforms.uDrift.value.set(t * 0.00045 % 1, t * 0.0007 % 1, t * 0.00022 * storm % 1, t * 0.00012 * storm % 1);
+        drift();
         stats.applies++; stats.weather = weather;
     }
 
@@ -219,7 +229,7 @@ export function installSky({ THREE: T, scene, camera = null, state, sunVector, s
         if (sunLight.position.x === mineAt[0] && sunLight.position.z === mineAt[1]) { sunLight.position.x = gameAt[0]; sunLight.position.z = gameAt[1]; }
         sunLight.color.copy(game.sun); sunLight.intensity = game.sunI;
         hemi.color.copy(game.sky); hemi.groundColor.copy(game.ground); hemi.intensity = hemiBase;
-        scene.fog.color.copy(game.fog); scene.fog.density = density;
+        air.color.copy(game.fog); air.density = density;
         if (renderer) renderer.toneMappingExposure = game.ev;
         // The old sky's reflections until the game renews its map, which also frees this one.
         const back = original && pmrem ? from.call(pmrem, original, 0.04) : null;

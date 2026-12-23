@@ -319,8 +319,8 @@ DIFF = """async ([a, b]) => {
 MD7_POSES = [['spawn', 96, 24, 136, 24, 6, 12], ['coast-east', 1870, 0, 2270, 0, 45, 12]]
 
 
-def town_page(browser, url, profile, main=False, fx=None, viewport=(640, 360)):
-    q = QUERY + '&town=capeside' + ('' if fx is None else '&townfx=%d' % fx)
+def town_page(browser, url, profile, main=False, fx=None, viewport=(640, 360), extra=''):
+    q = QUERY + '&town=capeside' + extra + ('' if fx is None else '&townfx=%d' % fx)
     ctx, page, errors, cdp = open_page(browser, url, profile, main=main, query=q, viewport=viewport)
     page.evaluate(READY)
     return ctx, page, errors
@@ -338,8 +338,9 @@ def tb1_md7(browser, url, profile, shots):
     # main's town path, so the paired shots isolate the terrain and memory changes (MD7); the
     # default phone town (no receiveShadow) is an intended change, TB3 covers it.
     fx = None if profile.startswith('DESKTOP') else 0
+    # T-034: the base has no sky of its own, so the pair is taken with sky=0 (exactly main's sky: sky_check.py K7).
     for side in ('main', 'head'):
-        ctx, page, errors = town_page(browser, url, profile, main=side == 'main', fx=None if side == 'main' else fx)
+        ctx, page, errors = town_page(browser, url, profile, main=side == 'main', fx=None if side == 'main' else fx, extra='&sky=0')
         poses = page.evaluate(TOWN_POSES)
         rows = [page.evaluate(SHOT, p) for p in poses[:2] + poses[3:4]]
         rows += [page.evaluate(SHOT, p) for p in MD7_POSES]

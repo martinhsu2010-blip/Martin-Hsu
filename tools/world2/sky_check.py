@@ -452,7 +452,7 @@ def cost(browser, url, a):
         STATE.dayCycle = true; run(); run();
         for (let k = 0; k < 5; k++) { gc(); const a = m(); run(); out.push((m() - a) / n); }
         return Math.min(...out); }""")
-    gate(f'B6 allocation [{a.profile}]', grown <= 512, dict(bytesPerFrame=round(grown, 1), limit='512: numbers boxed by the engine (24-400 with its optimiser), no object, array or closure'))
+    gate(f'B6 allocation [{a.profile}]', grown <= 96, dict(bytesPerFrame=round(grown, 1), limit='96: a few numbers boxed by the engine, no object, array or closure'))
     for p in pages:
         p[0].close()
     installs = []
