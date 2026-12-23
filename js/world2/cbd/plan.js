@@ -6,7 +6,7 @@
 
 export const CBD = {
     hub: [-60, 20],
-    near: 90, hysteresis: 10,                    // full kit geometry within this distance of the camera
+    near: 82, hysteresis: 10,                    // full kit geometry within this distance of the camera
     reach: 90, maxBodies: 60, sliceMs: 3,        // colliders and build slices as in towns
     road: 0.04, walk: 0.16,                      // paved levels above the terrain
     bay: 3.6, shop: 4.5, floor: 3.3,             // kit module (assets/kit): bay width, storey heights
@@ -14,7 +14,8 @@ export const CBD = {
 };
 
 // Texture layers (paint.js) used by the wall colours below.
-export const LAYER = { BRICK: 0, ASHLAR: 1, STUCCO: 2, GRANITE: 3, WIN: 4, CURTAIN: 7, SHOP: 8, ASPHALT: 9, PAVING: 10, GRAVEL: 11, LOUVRE: 12, LEAF: 13, SIGNS: 14, WALL: 255 };
+export const LAYER = { BRICK: 0, ASHLAR: 1, STUCCO: 2, GRANITE: 3, WIN: 4, CURTAIN: 7, SHOP: 8, ASPHALT: 9, PAVING: 10, GRAVEL: 11, LOUVRE: 12, LEAF: 13, SIGNS: 14,
+    GRASS: 16, HEDGE: 17, FLOWERS: 18, PLANK: 19, PICKET: 20, SETTS: 21, IRON: 22, WATER: 23, ADS: 24, TALL: 28, TILES: 30, MARQUEE: 31, WALL: 255 };
 
 // ---- streets: [id, ax, az, bx, bz, half carriageway]
 export const STREETS = [
@@ -77,17 +78,33 @@ export function building(d, index) {
     b.h = b.tiers.at(-1).y1;
     return b;
 }
+// The rectangle [x0, x1, z0, z1] on top of a tier that carries the roof plant: the bounding box, or for the
+// wedges of the diagonal avenue the largest box inside the polygon (their bounding box is half air).
+export function roofBox(t) {
+    let twice = 0; t.poly.forEach(([x, z], i) => { const q = t.poly[(i + 1) % t.poly.length]; twice += z * q[0] - x * q[1]; });
+    const [x0, x1] = t.rect, w = x1 - x0;
+    if (twice / 2 > 0.8 * w * (t.rect[3] - t.rect[2])) return t.rect;
+    const span = x => { let lo = -Infinity, hi = Infinity; for (const { a, n } of runs(t.poly)) { const d = n[0] * (a[0] - x) + n[1] * a[1]; if (n[1] > 1e-9) hi = Math.min(hi, d / n[1]); else if (n[1] < -1e-9) lo = Math.max(lo, d / n[1]); else if (d < -1e-6) return [0, 0]; } return [lo, hi]; };
+    const S = Array.from({ length: 17 }, (_, k) => [x0 + w * k / 16, ...span(x0 + w * k / 16)]);
+    let best = null, most = 0;
+    for (let i = 0; i < 17; i++) for (let j = i + 1; j < 17; j++) { const z0 = Math.max(S[i][1], S[j][1]), z1 = Math.min(S[i][2], S[j][2]), a = (z1 - z0) * (S[j][0] - S[i][0]); if (z1 > z0 && a > most) { most = a; best = [S[i][0], S[j][0], z0, z1]; } }
+    return best;
+}
 // Is (x, z) inside a wall polygon, more than `m` behind every wall?
 export const within = (runs, x, z, m = 0) => { for (const r of runs) if ((x - r.a[0]) * r.n[0] + (z - r.a[1]) * r.n[1] > -m) return false; return true; };
 // Height up to which a wall run is hidden by neighbours less than 5 m away over most of its length.
-function hidden(b, run, all) {
-    const tops = [];
+// `all`: the buildings within 5 m of its own.
+function hidden(run, all) {
+    if (!all.length) return 0;
+    const tops = [], [ax, az] = run.a, bx = ax + run.u[0] * run.len, bz = az + run.u[1] * run.len, nx = run.n[0] * 5, nz = run.n[1] * 5;
+    const x0 = Math.min(ax, bx, ax + nx, bx + nx), x1 = Math.max(ax, bx, ax + nx, bx + nx), z0 = Math.min(az, bz, az + nz, bz + nz), z1 = Math.max(az, bz, az + nz, bz + nz);
+    if (!all.some(o => x1 > o.r[0] && x0 < o.r[1] && z1 > o.r[2] && z0 < o.r[3])) return 0;
     for (let k = 0; k < 10; k++) {
         const t = (k + 0.5) / 10 * run.len;
         let top = 0;
         for (let s = 1; s <= 5; s++) {
             const x = run.a[0] + run.u[0] * t + run.n[0] * s, z = run.a[1] + run.u[1] * t + run.n[1] * s;
-            for (const o of all) if (o !== b && x > o.r[0] && x < o.r[1] && z > o.r[2] && z < o.r[3] && within(o.tiers[0].runs, x, z)) top = Math.max(top, o.tiers[0].y1);
+            for (const o of all) if (o.tiers[0].y1 > top && x > o.r[0] && x < o.r[1] && z > o.r[2] && z < o.r[3] && within(o.tiers[0].runs, x, z)) top = o.tiers[0].y1;
         }
         tops.push(top);
     }
@@ -97,15 +114,15 @@ function hidden(b, run, all) {
 // Wall runs of the buildings of one block: side, hidden height, window bays and cell numbers.
 export function finish(buildings) {
     for (const b of buildings) for (const t of b.tiers) t.runs = runs(t.poly);
-    for (const b of buildings) for (const t of b.tiers) t.runs.forEach((r, k) => {
+    for (const b of buildings) { const close = b.alone ? [] : buildings.filter(o => o !== b && o.r[0] < b.r[1] + 5 && o.r[1] > b.r[0] - 5 && o.r[2] < b.r[3] + 5 && o.r[3] > b.r[2] - 5); for (const t of b.tiers) t.runs.forEach((r, k) => {
         r.side = Math.abs(r.n[0]) > 0.99 ? (r.n[0] > 0 ? 1 : 3) : Math.abs(r.n[1]) > 0.99 ? (r.n[1] > 0 ? 0 : 2) : -1;
-        r.hidden = b.alone ? 0 : hidden(b, r, buildings);
+        r.hidden = hidden(r, close);
         // Window cell numbering: the same integers in both levels of detail (lit windows match).
         r.cell = (b.index * 37 + k * 11) % 251;
         const m = isCurtain(b, t) ? CBD.cell : CBD.bay;
         r.bays = m === CBD.cell ? Math.max(1, Math.round(r.len / m)) : Math.max(0, Math.floor((r.len - 0.35) / m));
         r.pier = m === CBD.cell ? 0 : (r.len - r.bays * m) / 2;
-    });
+    }); }
 }
 // Curtain wall above the podium of a glass building, unless the tier says otherwise.
 export const isCurtain = (b, t) => t.curtain ?? (b.type === 'glass' && t !== b.tiers[0]);

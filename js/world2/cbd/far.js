@@ -2,12 +2,17 @@
 // ground (streets, pavements, lawns, long road lines, quay, country roads, fields) and the skyline
 // (one silhouette per building with the window cells of its full version, so the same windows are lit).
 // Generators over the plan of city.js; index.js hides a block's silhouette when its full mesh is in.
-import { CBD, LAYER, isCurtain } from './plan.js';
+import { CBD, LAYER, isCurtain, roofBox } from './plan.js';
+import { ads } from './signs.js';
 import { CITY, clip, rounded, area } from './city.js';
-import { Geo, TILE, lin, mat, plain, houseShell, hipRoof, landmarkCrown, extra, STEEL, GRAVEL, LOUVRE } from './geometry.js';
+import { Geo, TILE, lin, mat, plain, houseShell, hipRoof, landmarkCrown, STEEL, GRAVEL, LOUVRE } from './geometry.js';
+import { structure } from './pieces.js';
+import { homeShell } from './homes.js';
 
 const S = 10;   // m, tessellation where the ground follows the terrain
-const DECK = { pave: mat(LAYER.PAVING, 0xe8e2d6, 24), lawn: mat(LAYER.GRAVEL, 0xdcf0a4, 36), court: mat(LAYER.PAVING, 0xd9cdb8, 30), plaza: mat(LAYER.PAVING, 0xfff2d8, 36), path: mat(LAYER.GRAVEL, 0xd9c9a4, 24), drive: mat(LAYER.PAVING, 0xcac4b8, 20), water: mat(LAYER.STUCCO, 0x4f86a0, 60) };
+const DECK = { pave: mat(LAYER.PAVING, 0xe8e2d6, 24), lawn: mat(LAYER.GRASS, 0xd0d6c2, 28), court: mat(LAYER.PAVING, 0xd9cdb8, 30), plaza: mat(LAYER.PAVING, 0xfff2d8, 36), path: mat(LAYER.GRAVEL, 0xd9c9a4, 24), drive: mat(LAYER.PAVING, 0xcac4b8, 20), water: mat(LAYER.WATER, 0x4f8fae, 60),
+    // Overlays (cell.paths): laid a few centimetres above a lawn or a pavement.
+    setts: mat(LAYER.SETTS, 0xe6dccb, 16), sand: mat(LAYER.GRAVEL, 0xf2dca0, 20), rubber: mat(LAYER.STUCCO, 0xb5624a, 30), court3: mat(LAYER.STUCCO, 0x3f7a86, 30), line: mat(LAYER.STUCCO, 0xf4f2ea, 30), tar: mat(LAYER.ASPHALT, 0xffffff, 60), turf: mat(LAYER.GRASS, 0xb4c8a0, 28), pool: mat(LAYER.WATER, 0x62c4d8, 40) };
 
 // Convex fan at height y(x, z); slivers left by clipping are dropped.
 function fan(g, poly, y, m) {
@@ -48,6 +53,7 @@ export function* groundSteps(city) {
             ring(rounded(o, c.radius, 0), I);
             if (c.ringed) { const L = rounded(o, c.radius, c.ringed); I.forEach((a, i) => { const j = (i + 1) % I.length; strip(a, I[j], L[i], L[j], CBD.walk, CBD.walk, DECK.pave); }); }
         }
+        for (const [poly, m, y] of c.paths) { lay(poly, CBD.walk + y, DECK[m]); if (++k % 30 === 0) yield; }
         yield;
     }
     for (const [poly, m] of city.lines) { lay(poly, CBD.road + 0.014, mat(LAYER.STUCCO, m, 30)); if (++k % 30 === 0) yield; }
@@ -66,6 +72,8 @@ export function* groundSteps(city) {
         for (let q = 0; q < n; q++) { const A = [a[0] + (b[0] - a[0]) * q / n, a[1] + (b[1] - a[1]) * q / n], B = [a[0] + (b[0] - a[0]) * (q + 1) / n, a[1] + (b[1] - a[1]) * (q + 1) / n], x = (A[0] + B[0]) / 2 - u[1] * 0.3, z = (A[1] + B[1]) / 2 + u[0] * 0.3; if (city.pavedAt(x, z) !== null) continue; const low = Math.min(ground(...A), ground(...B), ground(x, z)); if (low < -0.02) wall(A, B, low - 0.6, CBD.road, stone); }
     }
     yield;
+    // Farm tracks from the road to the cottages, in pieces of 4 m on the terrain.
+    for (const c of city.cells) for (const [x0, x1, z0, z1] of c.tracks) { const n = Math.ceil((z1 - z0) / 4), at = (x, z) => [x, base + Math.max(ground(x, z), 0) + 0.06, z]; for (let q = 0; q < n; q++) { const a = z0 + (z1 - z0) * q / n, b = z0 + (z1 - z0) * (q + 1) / n; g.quad(at(x0, b), at(x1, b), at(x1, a), at(x0, a), DECK.path); } if (++k % 10 === 0) yield; }
     // Country roads and fields lie on the terrain itself.
     for (const r of city.roads) {
         const P = r.path, half = 4, side = P.map((p, i) => { const a = P[Math.max(0, i - 1)], b = P[Math.min(P.length - 1, i + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]); return [-(b[1] - a[1]) / l, (b[0] - a[0]) / l]; });
@@ -85,6 +93,7 @@ export function* groundSteps(city) {
 // ---- skyline
 export function silhouette(g, b, ground) {
     if (b.type === 'house') return houseShell(g, b, ground + b.lift, true);
+    if (b.type === 'home') return homeShell(g, b, ground + b.lift, true);
     const base = ground + (b.lift || 0), wall = mat(b.wall[0], b.wall[1], TILE[b.wall[0]]), glassy = b.type === 'glass', glass = { l: LAYER.CURTAIN, k: 2, t: 0, p: Math.round((b.coat || 0) * 255), c: lin(b.glass || 0xffffff) };
     b.tiers.forEach((t, ti) => {
         const curtain = isCurtain(b, t), street = t.y0 === 0, next = b.tiers.find(q => q !== t && q.y0 === t.y1), hip = b.crown === 'hip' && !next, high = hip || next?.over ? 0 : curtain && !next && !t.bridge ? 4.2 : 1.1;
@@ -104,12 +113,12 @@ export function silhouette(g, b, ground) {
         if (hip) hipRoof(g, t.rect, base + t.y1 + 0.05, 0.6, Math.min(4.6, (t.rect[3] - t.rect[2]) * 0.24, (t.rect[1] - t.rect[0]) * 0.24), b.roof);
         else g.deck(t.poly, base + t.y1 + (high ? high - 0.3 : 0.05), GRAVEL);
     });
+    ads(g, b, base, false);
     if (b.crown) { if (b.crown !== 'hip') landmarkCrown(g, b, base, false); return; }
-    const t = b.tiers.at(-1), [x0, x1, z0, z1] = t.rect, w = x1 - x0, d = z1 - z0, cx = (x0 + x1) / 2, cz = (z0 + z1) / 2, y = base + t.y1;
-    if (glassy) g.box(cx, y + 1.75, cz, w * 0.25, 1.75, d * 0.21, { ...LOUVRE, c: lin(b.trim, 0.9) });
-    else g.box(cx + (b.index % 2 ? 1 : -1) * w * 0.22, y + 1.57, cz + d * 0.12, 1.9, 1.57, 2.3, mat(b.wall[0], b.wall[1], 24));
-    if (b.tank) { const tz = z1 - Math.min(4, d * 0.25); g.cylinder(cx - w * 0.16, y + 1.8, tz, 1.55, 1.5, 4.1, 6, mat(LAYER.LOUVRE, 0x8a5f3e, 10), false); g.cylinder(cx - w * 0.16, y + 5.9, tz, 1.7, 0, 1, 6, plain(0x2b2f33)); }
-    if (b.helipad) { const r = Math.min(w, d) * 0.62; g.cylinder(cx, y + 5.5, cz, r * 0.8, r, 0.9, 12, plain(0x4b5358)); }
+    const t = b.tiers.at(-1), [x0, x1, z0, z1] = roofBox(t), w = x1 - x0, d = z1 - z0, cx = (x0 + x1) / 2, cz = (z0 + z1) / 2, y = base + t.y1;
+    if (!glassy) g.box(cx + (b.index % 2 ? 1 : -1) * w * 0.22, y + 1.57, cz + d * 0.12, 1.9, 1.57, 2.3, mat(b.wall[0], b.wall[1], 24));
+    if (b.tank) { const tz = z1 - Math.min(4, d * 0.25); g.cylinder(cx - w * 0.16, y + 0.6, tz, 1.5, 1.55, 5.3, 6, mat(LAYER.LOUVRE, 0x8a5f3e, 10), false); g.cylinder(cx - w * 0.16, y + 5.78, tz, 1.7, 0, 1, 6, plain(0x2b2f33)); }
+    if (b.helipad) { const r = Math.min(w, d) * 0.62; g.box(cx, y + 5, cz, 4, 1.4, 4, STEEL, 0, 'frbl'); g.cylinder(cx, y + 5.5, cz, r * 0.8, r, 0.9, 12, plain(0x4b5358)); }
     if (b.corner) { const x = x0 + b.corner * 0.86, z = z0 + b.corner * 0.86, copper = plain(0x5fa08c); g.cylinder(x, y, z, 4.1, 4.3, 5.7, 8, mat(b.wall[0], b.wall[1], 36), false, Math.PI / 8); g.cylinder(x, y + 5.7, z, 4.3, 3.3, 2.9, 8, copper, false); g.cylinder(x, y + 8.6, z, 3.3, 0.9, 1.5, 8, copper); g.cylinder(x, y + 10.1, z, 0.8, 0, 3, 6, copper); }
 }
 // Vertices of cell c carry c.id in the tint slot of aMat (material.js hides them by it).
@@ -120,7 +129,7 @@ export function* skylineSteps(city) {
     for (const c of city.cells) {
         const start = g.count;
         for (const b of c.buildings) { silhouette(g, b, city.base); if (++k % 4 === 0) yield; }
-        for (const e of c.extras) if (e.kind === 'monument') extra(g, e, city.base, true);
+        for (const e of c.extras) if (e.kind === 'monument') structure(g, e, city.base, true, true);
         for (let i = start; i < g.count; i++) g.mat[i * 4 + 2] = c.id;
     }
     return g;

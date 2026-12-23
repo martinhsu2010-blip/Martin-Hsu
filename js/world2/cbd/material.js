@@ -7,7 +7,8 @@
 //
 // aMat = (layer, kind, tint, param). kind: 0 tiled by world position, param = tile size in
 // decimetres; 1 mapped by uv, param/255 = glow of the alpha mask; 2 window wall (glass where the
-// layer's alpha is set), param/255 = coating; 3 pane, param/255 = coating; 4 light fitting.
+// layer's alpha is set), param/255 = coating; 3 pane, param/255 = coating; 4 light fitting;
+// 5 lens of a traffic light, floor(uv.x) = channel.
 // uv of kinds 2-3 counts window cells: floor(uv) identifies the window in both levels of detail.
 const VERT = `
 attribute vec4 aMat;
@@ -34,6 +35,8 @@ void main() {
     objectNormal = mat3( instanceMatrix ) * objectNormal;
     if ( aMat.x > 254.0 ) vMat.x = iCell.z;
     if ( aMat.y > 1.5 && aMat.y < 3.5 ) vUvw += iCell.xy;
+    // Lens of a traffic light: channel 0-2 is lit by iCell.x, 3 and 4 (stop, walk) by iCell.y.
+    if ( aMat.y > 4.5 ) { float ch = floor( uv.x ); vMat.w = abs( ch - ( ch < 2.5 ? iCell.x : iCell.y ) ) < 0.5 ? 1.0 : 0.0; }
 #endif
 #ifdef USE_INSTANCING_COLOR
     if ( aMat.z > 0.5 ) vTone *= instanceColor;
@@ -133,7 +136,7 @@ vec3 pane( bool shop, float coat, vec3 tint, vec3 N, vec3 V, float dist ) {
     // Blinds drawn part of the way down some windows.
     float blind = shop ? 0.0 : step( 0.62, h2 ) * smoothstep( 0.0, 0.02, f.y - 1.0 + ( h2 - 0.55 ) * 1.4 );
     room = mix( room, vec3( 0.78, 0.74, 0.66 ), blind );
-    float on = shop ? smoothstep( 0.0, 0.25, uNight ) : step( 0.6 * h + 0.4 * floorLit, 0.16 + 0.34 * uNight ) * smoothstep( 0.02, 0.3, uNight );
+    float on = shop ? smoothstep( 0.0, 0.25, uNight ) : step( 0.6 * h + 0.4 * floorLit, 0.20 + 0.42 * uNight ) * smoothstep( 0.02, 0.3, uNight );
     vec3 lamp = shop ? vec3( 1.0, 0.82, 0.60 ) * 1.05 : mix( WARM * 1.15, vec3( 0.80, 0.90, 1.0 ), step( 0.7, h2 ) ) * ( 0.65 + 0.6 * h );
     vec3 inside = room * ( lamp * on + ( vAmb + vSun * 0.3 ) * 0.16 ) * mix( vec3( 1.0 ), tint, coat );
     // The mirrored ray, bent a little per pane (real curtain walls are never flat).
@@ -160,7 +163,8 @@ void main() {
         : `light *= mix( 0.62, 1.0, smoothstep( 0.0, 14.0, above ) );
     vec3 tone = texel.rgb * vTone;
     vec3 c = tone * ( light + spill );
-    if ( kind > 3.5 ) c = vTone * ( 0.25 * light + 2.2 * uNight );
+    if ( kind > 4.5 ) c = vTone * mix( 0.05 + 0.10 * light, vec3( 1.5 + 0.9 * uNight ), vMat.w );
+    else if ( kind > 3.5 ) c = vTone * ( 0.25 * light + 2.2 * uNight );
     else if ( kind > 1.5 ) {
         float coat = vMat.w / 255.0, glass = kind > 2.5 ? 1.0 : texel.a;
         if ( glass > 0.05 ) {
