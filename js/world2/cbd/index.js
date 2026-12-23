@@ -16,6 +16,7 @@ import { Geo, lin, loadKit, ARCH, archetype, bands as planBands, shell, detail, 
 import { structure } from './pieces.js';
 import { lampAt, signalState, laneGraph } from './signals.js';
 import { groundSteps, skylineSteps, farTree } from './far.js';
+import { riverSteps, installFleet } from '../river/index.js';
 
 const PAINT = [0xc9ccce, 0xf0efe9, 0x24272b, 0x8f2b2b, 0x2f5f8f, 0x5a6a5a, 0xd9a83c, 0x3f8f86, 0x7a5a44, 0xb0522f, 0x9fb4c4, 0x4a3f5a].map(h => lin(h));   // of the parked cars
 // Trees by variant: colour of the crown, and width and height of the far card. The blossom turns the green of the leaf texture pink.
@@ -31,8 +32,8 @@ const NEARER = 0.7;
 // Kind, radius, capacity, and which variant of the kind (the fifth number of a prop) the pool draws; none: all.
 export const PROPS = { trunk: ['tree', 100, 240], leaves: ['tree', 100, 240, 1], poplars: ['tree', 100, 110, 2], blossom: ['tree', 100, 110, 3], willows: ['tree', 100, 30, 4], lamp: ['lamp', 110, 90, 1], lantern: ['lamp', 110, 60, 2], bench: ['bench', 60, 30, 1], seat: ['bench', 60, 40, 2], bin: ['bin', 60, 12], bollard: ['bollard', 60, 56], rail: ['rail', 80, 48], car: ['car', 95, 90], van: ['van', 95, 24], signal: ['signal', 130, 26], mark: ['mark', 150, 1100], pool: ['pool', 130, 200] };
 
-export function installCbd({ THREE: T, CANNON: C, scene, physicsWorld, heightAt, profile = '', material = null, sunVector = null, sunLight = null, bodyCap = null }) {
-    const planned = performance.now(), city = planCity(heightAt), planMs = performance.now() - planned, base = city.base, device = profile.split('_')[0], N = CITY.n * CITY.n;
+export function installCbd({ THREE: T, CANNON: C, scene, physicsWorld, heightAt, profile = '', material = null, sunVector = null, sunLight = null, bodyCap = null, river = null, water = null }) {
+    const planned = performance.now(), city = river ? river.furnish(planCity(heightAt), heightAt) : planCity(heightAt), planMs = performance.now() - planned, base = city.base, device = profile.split('_')[0], N = CITY.n * CITY.n;
     const low = profile === 'PHONE_LOW', size = low ? 128 : 256;
     const stats = { builds: 0, disposals: 0, buildMs: 0, maxSliceMs: 0, maxStepMs: 0, maxStep: '', showMs: 0, live: 0, peak: 0, dropped: 0, ready: false, planMs,
         near: 0, nearInstances: 0, nearTriangles: 0, triangles: 0, lodMs: 0, maxLodMs: 0, texture: size * 4,
@@ -41,7 +42,7 @@ export function installCbd({ THREE: T, CANNON: C, scene, physicsWorld, heightAt,
     let kept = null;   // the materials outlive a disposal: their programs are small, and recompiling them is the only hitch of a return
 
     // ---- colliders: compound static bodies within CBD.reach of the player or the driven car.
-    const spots = planColliders(city), bodies = new Array(spots.length).fill(null), live = new Uint8Array(spots.length);
+    const spots = river ? [...planColliders(city), ...river.groups(base)] : planColliders(city), bodies = new Array(spots.length).fill(null), live = new Uint8Array(spots.length);
     let lastX = NaN, lastZ = NaN, lastU = NaN, lastV = NaN, owed = false;
     const UP = new C.Vec3(0, 1, 0);
     // Upright prism about its own centre (cannon tests its face normals against the origin).
@@ -369,6 +370,13 @@ export function installCbd({ THREE: T, CANNON: C, scene, physicsWorld, heightAt,
             kit.near = { meshes: [], dirty: new Uint8Array(ARCH.length), x: NaN, y: 0, z: 0, fx: 0, fy: 0, fz: 0, zoom: 0 };
             for (const id of ARCH) { step = 'near ' + id; kit.near.meshes.push(add(pool(archetype(parts, id).build(T), mats.solid, 'near ' + id, CAP[id], { order: -4 }))); yield; }
         }
+        // T-032 L3b-1: the great river: its water, embankments, weir, island and boats (../river).
+        if (river && water) {
+            it = riverSteps({ T, Geo, group, mats, city, base, heightAt, water, low, single, name: s => { step = 'river ' + s; } });
+            while (!(r = it.next()).done) yield;
+            kit.river = r.value;
+            stats.triangles += kit.river.triangles;
+        }
         step = 'reveal';
         // One new thing per frame: a mesh, then on a later frame its shadow.
         for (const o of group.children) { o.visible = false; kit.queue.push([o, false]); if (o.castShadow) { o.castShadow = false; kit.queue.push([o, true]); } }
@@ -379,6 +387,8 @@ export function installCbd({ THREE: T, CANNON: C, scene, physicsWorld, heightAt,
         job = null;
         if (kit) {
             for (const b of blocks) { dropBlock(b); b.near = null; b.d = Infinity; }
+            if (kit.river) kit.river.dispose();
+            if (fleet) fleet.dispose();
             scene.remove(kit.group);
             for (const o of kit.group.children) drop(o);
             kept.shared.uLayers.value = null;
@@ -403,7 +413,7 @@ export function installCbd({ THREE: T, CANNON: C, scene, physicsWorld, heightAt,
     }
     function programsReady() {
         if (!renderer?.properties) return true;
-        for (const m of [kit.mats.solid, kit.mats.leaf, kit.mats.ground, kit.mats.pool]) {
+        for (const m of [kit.mats.solid, kit.mats.leaf, kit.mats.ground, kit.mats.pool, ...(kit.river ? kit.river.materials : [])]) {
             const programs = renderer.properties.get(m).programs;
             if (programs) for (const p of programs.values()) if (!p.isReady()) return false;
         }
@@ -416,7 +426,7 @@ export function installCbd({ THREE: T, CANNON: C, scene, physicsWorld, heightAt,
             if (!next) break;
             const [o, cast] = next;
             if (cast) o.castShadow = true;
-            else { o.shown = true; o.visible = !o.pooled || o.count > 0; }
+            else { o.shown = true; o.visible = !o.pooled || o.count > 0; if (o.onShow) o.onShow(); }
         } while (all);
         if (!kit.queue.length) { compiling = false; stats.ready = true; }
     }
@@ -510,6 +520,10 @@ export function installCbd({ THREE: T, CANNON: C, scene, physicsWorld, heightAt,
         colliders(x, z, u, v, force);
         if (kit) {
             lightMaterials(kit.mats.shared, sunVector, sunLight, hemi || (hemi = scene.children.find(o => o.isHemisphereLight)), scene.fog);
+            if (kit.river && stats.ready) {
+                if (fleet) fleet.update(x, z, u, v);
+                kit.river.update(view && !force ? view.position : { x, y: base + 2, z }, fleet);
+            }
             const pools = kit.props.meshes.pool;   // light pools add nothing by day
             if (pools) pools.visible = !!pools.shown && pools.count > 0 && kit.mats.shared.uNight.value > 0;
         }
@@ -550,8 +564,10 @@ export function installCbd({ THREE: T, CANNON: C, scene, physicsWorld, heightAt,
         if (left < 1.4) p.y += (1.4 - left) * 0.5;
         return true;
     }
+    const fleet = river && !low ? installFleet({ CANNON: C, physicsWorld, material, plan: river }) : null;
     let graph = null;
     return {
+        fleet, get river() { return kit && kit.river; },
         // Traffic lights and the lane graph for a later traffic task: signals.js.
         signals: city.signals, signalState: (id, seconds = clock.now()) => signalState(city.signals, id, seconds), signalClock: clock, get laneGraph() { return graph || (graph = laneGraph(city)); },
         update, dispose, stats, plan: city, base, CBD, CITY, map: mapLayer(city), clampCamera, blocks, RADII,
