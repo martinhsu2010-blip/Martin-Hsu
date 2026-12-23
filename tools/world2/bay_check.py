@@ -386,7 +386,7 @@ def settled(page, cdp):
 
 
 def cycles(a, profile, query, stops, n, main=False):
-    ctx, page, errors, cdp = session(a, profile, query, viewport=(320, 148), help=False, baseline=main)
+    ctx, page, errors, cdp = session(a, profile, query, viewport=(320, 148), help=False, baseline=main or a.baseline)
     for _ in range(8):      # warm up code and caches
         page.evaluate(TRIP, stops)
     pick = lambda r: {k: r[-1][k] for k in ('bodies', 'geometries', 'textures')}
