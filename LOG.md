@@ -241,3 +241,4 @@
 2026-12-22: vh-2026-12-22-01 phone-tested (TABLET_MED 60 fps, 101 calls, 329k tris): good; fixes (floating parts, parks, outskirts and wealthy district, traffic lights, classic busy centre) in the L3a-3 prompt; L3b next: a much wider river, the south-bank city and waterfront promenades; bridges are designed after the south city is built (L3c, Martin 2026-12-22). Discuss the south city design direction with Martin before writing the L3b prompt.
 2026-12-23: T-032 L3a-3 downtown city life (#520, D-366) released vh-2026-12-23-01; phone test pending.
 2026-12-23: L3a-4 (north city polish) and L3b (wide river, European south bank, phase 1) Claude-impl prompts written (D-367).
+2026-12-23: T-032 L3a-4 north city polish (#523, D-368) released vh-2026-12-23-02; phone test pending.

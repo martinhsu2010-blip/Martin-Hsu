@@ -981,3 +981,5 @@ T-032 L3a-1 DONE (Claude-impl, reviewed by Claude): merged #514 (D-364), release
 T-032 L3a-2 DONE (Claude-impl, reviewed by Claude): merged #517 (D-365), released vh-2026-12-22-01: downtown of about 1.2 x 1.2 km (721 buildings) behind `?world=2&cbd=1`. Martin's phone test pending. Open: join the east road to the network, traffic, farm-plot look, `cbd_check` in CI.
 
 T-032 L3a-3 DONE (Claude-impl, reviewed by Claude): merged #520 (D-366), released vh-2026-12-23-01. Martin's phone test pending. Next: L3b (wider river, south-bank city, promenades; discuss design with Martin first), L3c bridges, L5 traffic on the new lane graph.
+
+T-032 L3a-4 DONE (Claude-impl, reviewed by Claude): merged #523 (D-368), released vh-2026-12-23-02. Phone test pending. Open: soften the outer edge with tree belts. Next: L3b (`specs/T-032-L3b-claude-impl-prompt.md`).
