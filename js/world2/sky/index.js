@@ -140,7 +140,7 @@ export function installSky({ THREE: T, scene, camera = null, state, sunVector, s
 
     // 4. The reflection map: the game's own PMREMGenerator call, at the game's own times, draws this sky.
     const P = T.PMREMGenerator.prototype, from = P.fromScene;
-    let first = null, original = null, pmrem = null;
+    let original = null, pmrem = null;
     function drawEnv(generator, sigma, rest) {
         const t = performance.now();
         apply();
@@ -154,7 +154,6 @@ export function installSky({ THREE: T, scene, camera = null, state, sunVector, s
         return target;
     }
     P.fromScene = function (source, sigma, ...rest) {
-        if (first) { first.dispose(); first = null; }
         if (!source?.children?.[0]?.material?.uniforms?.rayleigh) return from.call(this, source, sigma, ...rest);
         original = source; pmrem = this;
         return drawEnv(this, sigma, rest);
@@ -187,11 +186,15 @@ export function installSky({ THREE: T, scene, camera = null, state, sunVector, s
             params[32 + i] = m[i] * x0 + m[4 + i] * y0 - m[8 + i];
         }
         if (begin) {
-            // The map drawn at start-up still shows the old sky; the game replaces this one within 0.25 s.
-            const own = new T.PMREMGenerator(r);
-            first = drawEnv(own, 0.04, []);
+            // The map drawn at start-up still shows the old sky: draw this one over it, in the game's own texture.
+            const own = new T.PMREMGenerator(r), map = drawEnv(own, 0.04, []), to = scene.environment, was = r.getRenderTarget();
             own.dispose();
-            scene.environment = first.texture;
+            if (to && to.image.width === map.width && to.image.height === map.height) {
+                r.setRenderTarget(map);
+                r.copyFramebufferToTexture(new T.Vector2(), to);
+                r.setRenderTarget(was);
+            }
+            map.dispose();
         }
         const d = uniforms.uMoon.value, p = sunLight.position;
         if (p.x !== mineAt[0] || p.z !== mineAt[1]) { gameAt[0] = p.x; gameAt[1] = p.z; }   // index.html moved it
@@ -234,8 +237,7 @@ export function installSky({ THREE: T, scene, camera = null, state, sunVector, s
         // The old sky's reflections until the game renews its map, which also frees this one.
         const back = original && pmrem ? from.call(pmrem, original, 0.04) : null;
         if (back) scene.environment = back.texture;
-        const freed = first;
-        P.fromScene = back || freed ? function (...a) { back?.dispose(); freed?.dispose(); P.fromScene = from; return from.apply(this, a); } : from;
+        P.fromScene = back ? function (...a) { back.dispose(); P.fromScene = from; return from.apply(this, a); } : from;
     }
     stats.installMs = performance.now() - start;
     return { apply, render, dispose, stats, dome, look, L, params, moon, uniforms, get night() { return night; }, get hour() { return stats.hour; } };

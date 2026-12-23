@@ -115,7 +115,7 @@ def base_sha():
 
 
 def open_page(browser, url, profile, query='?world=2', baseline=False, viewport=(640, 360), serve=None):
-    # serve: {path: SHA}, files taken from that commit (L3-2 TP2: the PR base's registry).
+    # serve: {path: SHA}, files taken from that commit (L3-2 TP2: the PR base's registry), or {path: bytes}.
     device = profile.split('_')[0]
     ctx = browser.new_context(viewport={'width': viewport[0], 'height': viewport[1]}, service_workers='block',
                               user_agent={'PHONE': 'Android Mobile', 'TABLET': 'iPad', 'DESKTOP': 'Desktop'}[device])
@@ -123,7 +123,7 @@ def open_page(browser, url, profile, query='?world=2', baseline=False, viewport=
         body = subprocess.check_output(['git', 'show', base_sha() + ':js/world2/index.js'])
         ctx.route('**/js/world2/index.js*', lambda route, request=None, *, b=body: route.fulfill(body=b, content_type='text/javascript'))
     for path, sha in (serve or {}).items():
-        body = subprocess.check_output(['git', 'show', sha + ':' + path])
+        body = sha if isinstance(sha, bytes) else subprocess.check_output(['git', 'show', sha + ':' + path])
         ctx.route('**/' + path + '*', lambda route, request=None, *, b=body: route.fulfill(body=b, content_type='text/javascript'))
     page = ctx.new_page()
     page.set_default_timeout(300000)
