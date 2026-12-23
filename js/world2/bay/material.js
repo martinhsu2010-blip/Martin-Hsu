@@ -13,6 +13,13 @@ import { PALETTE } from './plan.js';
 import { BAND } from './water.js';
 import { lin } from '../cbd/geometry.js';
 export { lightMaterials } from '../cbd/material.js';
+// The glass and the water mirror the sky of T-034 as downtown's do (sky/index.js, render): the zenith behind its
+// clouds, and at night the moon in place of the sun.
+export function mirrorSky(u, { look, L, moon, night }) {
+    const cloud = 0.7 * look[L.cu], at = i => (look[L.z + i] + look[L.m + i]) / 2 * (1 - cloud) + (look[L.lit + i] + look[L.shade + i]) / 2 * cloud;
+    u.uZenith.value.setRGB(at(0), at(1), at(2));
+    if (night) u.uSunDir.value.fromArray(moon);
+}
 
 export const L = { PLASTER: 0, ASPHALT: 1, PAVING: 2, PLAZA: 3, SAND: 4, GRASS: 5, FLOWERS: 6, FROND: 7, LEAF: 8, TIMBER: 9, MOSAIC: 10, STONE: 11, GRAVEL: 12, BARK: 13, SIGNS: 14, NOISE: 15 };
 export const FRAME = Object.keys(PALETTE);

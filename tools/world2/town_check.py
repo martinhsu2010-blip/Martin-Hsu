@@ -115,7 +115,7 @@ def base_sha():
 
 
 def open_page(browser, url, profile, query='?world=2', baseline=False, viewport=(640, 360), serve=None):
-    # serve: {path: SHA}, files taken from that commit (L3-2 TP2: the PR base's registry).
+    # serve: {path: SHA}, files taken from that commit (L3-2 TP2: the PR base's registry), or {path: bytes}.
     device = profile.split('_')[0]
     ctx = browser.new_context(viewport={'width': viewport[0], 'height': viewport[1]}, service_workers='block',
                               user_agent={'PHONE': 'Android Mobile', 'TABLET': 'iPad', 'DESKTOP': 'Desktop'}[device])
@@ -123,7 +123,7 @@ def open_page(browser, url, profile, query='?world=2', baseline=False, viewport=
         body = subprocess.check_output(['git', 'show', base_sha() + ':js/world2/index.js'])
         ctx.route('**/js/world2/index.js*', lambda route, request=None, *, b=body: route.fulfill(body=b, content_type='text/javascript'))
     for path, sha in (serve or {}).items():
-        body = subprocess.check_output(['git', 'show', sha + ':' + path])
+        body = sha if isinstance(sha, bytes) else subprocess.check_output(['git', 'show', sha + ':' + path])
         ctx.route('**/' + path + '*', lambda route, request=None, *, b=body: route.fulfill(body=b, content_type='text/javascript'))
     page = ctx.new_page()
     page.set_default_timeout(300000)
@@ -341,8 +341,10 @@ def td6(browser, url, profile, cycles):
     out = {}
     hubs = {k: v['hub'] for k, v in maps().items()}
     far_ok = all(min(((x - h[0]) ** 2 + (z - h[1]) ** 2) ** 0.5 for h in hubs.values()) >= 650 for x, z in FAR)
+    # T-034: the towns' budget, so without the sky, which the base does not have (sky=0 draws exactly what main
+    # draws: sky_check.py K7). The sky's own texture, heap and draw calls are gated in sky_check.py B2-B4.
     for side in ('main', 'head'):
-        ctx, page, errors, cdp = open_page(browser, url, profile, baseline=side == 'main')
+        ctx, page, errors, cdp = open_page(browser, url, profile, '?world=2&sky=0', baseline=side == 'main')
         page.evaluate(HELPERS)
         far = page.evaluate(VIEW, [[x, z, x, z + 20, 5, 12, False] for x, z in FAR])
         far_heap = heap(page, cdp)

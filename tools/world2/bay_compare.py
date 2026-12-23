@@ -19,7 +19,7 @@ import town_black_check as tb
 from bay_check import preset
 from hw2_check import Quiet
 
-BASE = 'b82d06657d5f15b8705512b115a3325e1dc168f7'   # main before T-035-1
+BASE = '0849b8d82063ef92d080e475a5a24511b93b9458'   # main before T-035-1
 REF = Path('specs/T-035-ref')
 # name: (sketch or None, hour, camera -> target)
 SHOTS = dict(

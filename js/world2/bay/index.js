@@ -9,7 +9,7 @@
 import { WALK, BASE, setKerbs, setBasins, LAKE } from './land.js';
 import { groundIndex, forgetCity, mapLayer } from './plan.js';
 import { geometry } from './geo.js';
-import { createMaterials, layerTexture, lightMaterials } from './material.js';
+import { createMaterials, layerTexture, lightMaterials, mirrorSky } from './material.js';
 import { createFountains, design } from '../fountains.js';
 import { canalMesh, mirrorOf, BANDED, MAP } from './water.js';
 import { PAINT, PARASOL } from './props.js';
@@ -27,7 +27,7 @@ const hash = (x, z, k) => { const s = Math.sin(x * 12.9898 + z * 78.233 + k * 37
 const basinsOf = list => list.filter(f => f.kind !== 'parts').map(f => { const o = design(f).pools.reduce((a, b) => b.y < a.y ? b : a), low = f.kind === 'steps' ? 5.75 : 0; return { x: f.x + Math.sin(f.ry) * low / 2, z: f.z + Math.cos(f.ry) * low / 2, r: f.r || 0, c: Math.cos(f.ry), s: Math.sin(f.ry), hx: f.hx, hz: (f.hz || 0) - low / 2, level: o.y, floor: f.kind === 'pool' ? WALK - 0.35 : WALK }; });
 function dropArray() { this.array = null; }
 
-export function installBay({ THREE: T, CANNON: C, scene, physicsWorld, profile = '', material = null, sunVector = null, sunLight = null, bodyCap = null }) {
+export function installBay({ THREE: T, CANNON: C, scene, physicsWorld, profile = '', material = null, sunVector = null, sunLight = null, bodyCap = null, sky = null }) {
     const device = profile.split('_')[0], low = profile === 'PHONE_LOW', fine = !low, size = low ? 128 : 256, nearR = low ? REACH.nearLow : REACH.near;
     const stats = { builds: 0, disposals: 0, maxSliceMs: 0, maxStep: '', planMs: 0, live: 0, peak: 0, dropped: 0, bodiesMade: 0, ready: false, sectors: 0, pending: 0, overflow: 0, triangles: 0, nearTriangles: 0, fillMs: 0, maxFillMs: 0, texture: size * 4, worker: true };
     let state = 'idle', city = null, kit = null, kept = null, renderer = null, view = null, hemi = null, clock = 0, gen = 0;
@@ -270,6 +270,7 @@ export function installBay({ THREE: T, CANNON: C, scene, physicsWorld, profile =
         if (kit?.canal) {
             clock += dt; kit.fountains.tick(dt);
             lightMaterials(kit.mats.shared, sunVector, sunLight, hemi || (hemi = scene.children.find(o => o.isHemisphereLight)), scene.fog);
+            if (sky) mirrorSky(kit.mats.shared, sky);
             reveal(force && !renderer);
             const eye = view ? view.position : { x, y: 6, z };
             if (state === 'ready') { sectors(eye.x, eye.y, eye.z); kit.fountains.update(eye.x, eye.z, force); if (kit.props.pool) kit.props.pool.visible = !!kit.props.pool.shown && kit.props.pool.count > 0 && kit.mats.shared.uNight.value > 0; }

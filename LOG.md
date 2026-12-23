@@ -246,3 +246,4 @@
 2026-12-23: T-034 sky prompt written after a prototype in real game frames (D-370, `specs/T-034-ref/`).
 2026-12-23: T-035-1 bay city prompt written after approved concept pictures (D-371).
 2026-12-23: T-032 L3b-1 great river (#527, D-372) released vh-2026-12-23-03; phone test pending.
+2026-12-23: T-032 L3b-1 phone-tested OK. T-034 World 2 sky (#529, D-373) released vh-2026-12-23-04; phone test pending.

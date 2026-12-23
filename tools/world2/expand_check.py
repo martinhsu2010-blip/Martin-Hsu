@@ -80,6 +80,13 @@ LEAK = """async () => {
     for(let z=-1800;z<=1500;z+=16) points.push([1400+300*Math.sin(z/500),z]);
     const span=Math.hypot(points.at(-1)[0]-points[0][0],points.at(-1)[1]-points[0][1]);
     const steps=[0,0,0,0];
+    // Chunks load within 3 ms per update, so a slow runner skips some and holds fewer bodies for one lap.
+    // The clock stands still inside update(): every chunk loads when it is asked for, on any machine.
+    function update(x,z) {
+        const now=performance.now, t=now.call(performance);
+        performance.now=()=>t;
+        try { w.update(x,z,1/60); } finally { performance.now=now; }
+    }
     function cycle() {
         w.prime(...points[0]);
         for(const [x,z] of points) {
@@ -87,7 +94,7 @@ LEAK = """async () => {
             PLAYER.body.aabbNeedsUpdate=true;
             camera.position.set(x,p.y+6,z);
             camera.lookAt(x-20,p.y,z);
-            w.update(x,z,1/60);
+            update(x,z);
             if(w.rebuild.level>=0) steps[w.rebuild.level]++;
             renderer.render(scene,camera);
         }
@@ -114,7 +121,7 @@ LEAK = """async () => {
 }"""
 
 
-def open_page(browser, url, profile, baseline=False, viewport=(640, 360)):
+def open_page(browser, url, profile, baseline=False, viewport=(640, 360), extra=''):
     device = profile.split('_')[0]
     ctx = browser.new_context(viewport={'width': viewport[0], 'height': viewport[1]}, service_workers='block',
                               user_agent={'PHONE': 'Android Mobile', 'TABLET': 'iPad', 'DESKTOP': 'Desktop'}[device])
@@ -130,7 +137,7 @@ def open_page(browser, url, profile, baseline=False, viewport=(640, 360)):
             body = subprocess.check_output(['git', 'show', BASE_SHA + ':' + path])
             kind = 'text/html' if path.endswith('html') else 'text/javascript'
             page.route('**/' + path + '*', lambda route, request=None, *, b=body, k=kind: route.fulfill(body=b, content_type=k))
-    page.goto(url + QUERY, wait_until='domcontentloaded')
+    page.goto(url + QUERY + extra, wait_until='domcontentloaded')
     page.wait_for_function('window.firstFrame?.done && !!window.__VH?.world2')
     page.wait_for_load_state('networkidle')
     page.wait_for_function('!!__VH.PLAYER.mixer')
@@ -171,9 +178,11 @@ def coast(browser, url, profile, shots):
 
 
 def paired(browser, url, profile):
+    # T-034: paired without the sky, which the baseline does not have; sky=0 draws exactly what main draws
+    # (sky_check.py K7) and the sky's own budget is sky_check.py B1-B7.
     out = {}
     for side in ('baseline', 'head'):
-        ctx, page, errors, cdp = open_page(browser, url, profile, baseline=side == 'baseline')
+        ctx, page, errors, cdp = open_page(browser, url, profile, baseline=side == 'baseline', extra='&sky=0')
         views = page.evaluate(VIEW, [PAIRED, False])
         mem = heap(page, cdp)
         stream = page.evaluate(STREAM)

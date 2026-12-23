@@ -47,7 +47,9 @@ from water_check import BUDGET_EVAL, POSES, TIMING_EVAL
 BASE_SHA = '0eb591eff083f2ab99ed95d5b08e47eb795716d3'
 BASE_FILES = ('js/world2/water.js', 'js/world2/clipmap.js', 'js/world2/index.js')
 QUERY = '?world=2&fps=1'
-BUDGET_QUERY = '?world=2&fps=1&city=1&house=1&kit=1&light=1'
+# T-034: budgets are paired without the sky, which the baseline does not have; sky=0 draws exactly what main draws
+# (sky_check.py K7) and the sky's own budget is sky_check.py B1-B7.
+BUDGET_QUERY = '?world=2&fps=1&city=1&house=1&kit=1&light=1&sky=0'
 LONG_T = 36000.0
 
 COMMON = """
