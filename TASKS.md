@@ -985,3 +985,5 @@ T-032 L3a-3 DONE (Claude-impl, reviewed by Claude): merged #520 (D-366), release
 T-032 L3a-4 DONE (Claude-impl, reviewed by Claude): merged #523 (D-368), released vh-2026-12-23-02. Phone test pending. Open: soften the outer edge with tree belts. Next: L3b (`specs/T-032-L3b-claude-impl-prompt.md`).
 
 T-034 World 2 sky (D-370): prompt `specs/T-034-claude-impl-prompt.md`, Claude-impl; may run beside T-032 L3b-1 (`specs/T-032-L3b-1-claude-impl-prompt.md`).
+
+T-035 bay city (D-371): prompt `specs/T-035-1-claude-impl-prompt.md`, Claude-impl; may run beside T-032 L3b-1 and T-034. Part 2 (outer districts, resort island) after the phone test.

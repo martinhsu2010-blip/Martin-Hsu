@@ -21,6 +21,10 @@ What this is for: Martin wants a grand river with a second city on the far bank,
 2. **Build phase 1**: the river square, the circus and every block within about 280 m of the new bank, near and far levels, colliders, streaming. The rest may be far-level silhouettes (roofs and towers, the dome on the hill) with no colliders, and is reported as phase 2.
 3. Entry: a travel-menu destination on the river square (there is no bridge yet).
 
+Small World 2 towns that overlap the south city are simply not built while `cbd=1` is on (Martin 2026-12-23: the cities come first); keep the main roads and report which towns.
+
+All fountains use `js/world2/fountains.js` from T-035-1 (really flowing water, Martin 2026-12-23).
+
 ## Budgets (PHONE_MED, worst of at least 24 views on the south bank and 12 across the river; report all)
 Added draw calls <= 90 and triangles <= 550 k for whatever is visible from one view, both cities together (PHONE_LOW <= 260 k); at most 3 atlases <= 1024; retained heap <= 45 MiB for both cities, after leaving <= +0.25 MiB; slices <= 4 ms; hitch <= 100 ms; planning at load <= 1.6 x today (build the south plan lazily if needed); worst frame <= 2 x the demo block. Over budget: shrink near radius, decoration, far detail of the other bank; report which.
 
