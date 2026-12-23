@@ -41,7 +41,7 @@ vec3 w2FogSky() {
     vec3 a = sqrt( c ), b = sqrt( a );   // the sRGB curve without pow, at most 0.4 % off
     return max( 0.662002687 * a + 0.684122060 * b - 0.323583601 * sqrt( b ) - 0.0225411470 * c, 0.0 );
 }`),
-    mix: source => source.replace('gl_FragColor.rgb, fogColor, fogFactor', 'gl_FragColor.rgb, w2Sky[ 0 ].w < 0.5 || fogFactor < 0.004 ? fogColor : w2FogSky(), fogFactor')
+    mix: source => source.replace('gl_FragColor.rgb, fogColor, fogFactor', 'gl_FragColor.rgb, w2Sky[ 0 ].w < 0.5 || fogFactor < 0.008 ? fogColor : w2FogSky(), fogFactor')
 };
 
 export const DOME_VERT = `
@@ -71,7 +71,7 @@ vec3 hash3( vec3 p ) {
 vec3 stars( vec3 v, float pixel ) {
     vec3 p = v * 46.0, id = floor( p ), h = hash3( id );
     if ( h.z < 0.62 ) return vec3( 0.0 );
-    float d = length( p - id - 0.25 - 0.5 * hash3( id + 71.0 ) );
+    float d = length( p - id - 0.25 - 0.5 * fract( h * 57.31 ) );
     float bright = h.x * h.x; bright *= bright;
     return mix( vec3( 0.72, 0.83, 1.0 ), vec3( 1.0, 0.90, 0.76 ), h.y ) * ( ( 0.10 + 1.5 * bright ) * ( 1.0 - smoothstep( 0.35 * pixel, 1.3 * pixel, d ) ) );
 }
@@ -134,19 +134,20 @@ void main() {
         float some = 0.07 * sin( round1 * 1.5707963 + 0.8 ) + 0.05 * sin( round1 * 3.1415927 + uDrift.x * 6.2831853 );
         vec2 bend = vec2( fine * 0.012, fine * 0.02 );
         float glow = 0.5 * w2Sky[ 3 ].w * pow( max( toSun, 0.0 ), 10.0 );
-        if ( up < 0.8 ) {
+        // The near row first: where it covers the sky the far one is not fetched.
+        vec2 near = vec2( 0.0 );
+        ${lite ? '' : `if ( up > 0.16 && up < 1.55 ) {
+            near = cumulus( uv * vec2( 0.75, 0.62 ) + bend * 1.6 + vec2( uDrift.y + 0.43, 0.0 ), L, uCloud.x - some, fray );
+            near.x *= smoothstep( 0.16, 0.30, up ) * ( 1.0 - smoothstep( 1.35, 1.55, up ) );
+        }`}
+        if ( up < 0.8 && near.x < 0.98 ) {
             vec2 far = cumulus( uv * vec2( 1.25, 1.2 ) + bend + vec2( uDrift.x, 0.0 ), L, uCloud.x + some, fray );
             vec3 lit = mix( uShade, uLit, far.y ) + w2Sky[ 3 ].rgb * ( glow * ( 1.0 - far.x * 0.7 ) );
             cover = far.x * smoothstep( 0.0, 0.03, up ) * ( 1.0 - smoothstep( 0.70, 0.80, up ) );
             c = mix( c, mix( lit, sky, haze * 0.8 ), cover * 0.95 );
         }
-        ${lite ? '' : `if ( up > 0.16 && up < 1.55 ) {
-            vec2 near = cumulus( uv * vec2( 0.75, 0.62 ) + bend * 1.6 + vec2( uDrift.y + 0.43, 0.0 ), L, uCloud.x - some, fray );
-            vec3 lit = mix( uShade, uLit, near.y ) + w2Sky[ 3 ].rgb * ( glow * ( 1.0 - near.x * 0.7 ) );
-            near.x *= smoothstep( 0.16, 0.30, up ) * ( 1.0 - smoothstep( 1.35, 1.55, up ) );
-            c = mix( c, lit, near.x * 0.95 );
-            cover = max( cover, near.x );
-        }`}
+        c = mix( c, mix( uShade, uLit, near.y ) + w2Sky[ 3 ].rgb * ( glow * ( 1.0 - near.x * 0.7 ) ), near.x * 0.95 );
+        cover = max( cover, near.x );
         }
     }
     // The disc of the sun with a soft edge, a tight halo in front of everything.

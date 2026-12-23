@@ -51,7 +51,7 @@ export function installSky({ THREE: T, scene, camera = null, state, sunVector, s
     // 3. What the game wrote last (restored by dispose), and what this file wrote last.
     const values = () => ({ sun: new T.Color(), sunI: NaN, sky: new T.Color(), ground: new T.Color(), hemiI: NaN, fog: new T.Color(), density: NaN, ev: NaN });
     const game = values(), mine = values(), hemiBase = hemi ? hemi.intensity : 0;
-    let renderer = null, density = scene.fog ? scene.fog.density : 0, seen = null, weather = -1, hour = 0, night = false, disposed = false;
+    let renderer = null, density = scene.fog ? scene.fog.density : 0, weather = -1, night = false, disposed = false;
     const stats = { installMs: 0, applies: 0, env: 0, envMs: 0, hour: 0, weather: -1 };
 
     // Which look: the hour or the fixed weather whose sun the game applied. In the day cycle the clock is
@@ -72,9 +72,9 @@ export function installSky({ THREE: T, scene, camera = null, state, sunVector, s
     }
     function choose() {
         weather = -1;
-        if (state.dayCycle !== false && close(sunAt(state.timeOfDay, probe), 0.9998)) { hour = state.timeOfDay; return; }
+        if (state.dayCycle !== false && close(sunAt(state.timeOfDay, probe), 0.9998)) { stats.hour = state.timeOfDay; return; }
         for (let i = 0; i < weathers.length; i++) if (close(weathers[i].sun, 0.999999)) { weather = i; return; }
-        hour = search();
+        stats.hour = search();
     }
 
     const put = (to, at) => to.setRGB(look[at], look[at + 1], look[at + 2]);
@@ -92,7 +92,7 @@ export function installSky({ THREE: T, scene, camera = null, state, sunVector, s
         if (disposed || !sunVector.lengthSq()) return;
         remember();
         choose();
-        if (weather < 0) { lookAt(hour, look); moonAt(hour, moon); night = hour < SUNRISE || hour >= SUNSET; }
+        if (weather < 0) { lookAt(stats.hour, look); moonAt(stats.hour, moon); night = stats.hour < SUNRISE || stats.hour >= SUNSET; }
         else { look.set(weathers[weather].look); moon.set(weathers[weather].moon); night = moon[1] > 0; }
         mine.sunI = sunLight.intensity = look[L.sunI];
         mine.sun.copy(put(sunLight.color, L.sun));
@@ -111,7 +111,7 @@ export function installSky({ THREE: T, scene, camera = null, state, sunVector, s
         row(3, L.g, look[L.halo]);
         params[16] = sunVector.x; params[17] = sunVector.y; params[18] = sunVector.z;
         params[19] = 0.11 * look[L.halo];
-        const flat = Math.hypot(sunVector.x, sunVector.z) || 1;
+        const flat = Math.sqrt(sunVector.x * sunVector.x + sunVector.z * sunVector.z) || 1;
         params[20] = sunVector.x / flat; params[21] = sunVector.z / flat;
         params[22] = 1 - 0.75 * Math.min(1, Math.max(0, (sunVector.y - 0.05) / 0.4));   // a high sun warms no horizon
         put(uniforms.uLit.value, L.lit);
@@ -125,7 +125,7 @@ export function installSky({ THREE: T, scene, camera = null, state, sunVector, s
         // The wind: tiles of the texture, wrapped here so the numbers stay small on the GPU.
         const t = state.time || 0, storm = 1 + 2 * look[L.storm];
         uniforms.uDrift.value.set(t * 0.00045 % 1, t * 0.0007 % 1, t * 0.00022 * storm % 1, t * 0.00012 * storm % 1);
-        stats.applies++; stats.hour = hour; stats.weather = weather;
+        stats.applies++; stats.weather = weather;
     }
 
     // 4. The reflection map: the game's own PMREMGenerator call, at the game's own times, draws this sky.
@@ -153,6 +153,10 @@ export function installSky({ THREE: T, scene, camera = null, state, sunVector, s
     // 5. Before the main camera draws (index.js calls it last in scene.onBeforeRender).
     const view = new T.Vector4(), rgb = [0, 0, 0], gameAt = [NaN, NaN], mineAt = [NaN, NaN];
     let cbdGroup = null, glass = null;
+    function faceMoon(t) {
+        const u = t.town?.group?.children[0]?.material?.uniforms?.uSunDir;
+        if (u) u.value.copy(uniforms.uMoon.value);
+    }
     function render(r, target, cbd, towns) {
         if (disposed) return;
         const begin = !renderer;
@@ -199,10 +203,7 @@ export function installSky({ THREE: T, scene, camera = null, state, sunVector, s
             glass.uZenith.value.fromArray(rgb);
             if (night) glass.uSunDir.value.copy(d);
         }
-        if (night) for (const t of towns.values()) {
-            const u = t.town?.group?.children[0]?.material?.uniforms?.uSunDir;
-            if (u) u.value.copy(d);
-        }
+        if (night) towns.forEach(faceMoon);
     }
 
     function dispose() {
@@ -227,5 +228,5 @@ export function installSky({ THREE: T, scene, camera = null, state, sunVector, s
         P.fromScene = back || freed ? function (...a) { back?.dispose(); freed?.dispose(); P.fromScene = from; return from.apply(this, a); } : from;
     }
     stats.installMs = performance.now() - start;
-    return { apply, render, dispose, stats, dome, look, L, params, moon, uniforms, get night() { return night; }, get hour() { return hour; } };
+    return { apply, render, dispose, stats, dome, look, L, params, moon, uniforms, get night() { return night; }, get hour() { return stats.hour; } };
 }

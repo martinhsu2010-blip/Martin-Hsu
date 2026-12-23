@@ -9,7 +9,7 @@
 // The hemisphere sky colour is also the colour the water mirrors (water.js reads it without the
 // intensity), so at night it is dark with a high intensity.
 const night = { z: 0x0b1738, m: 0x142a5c, h: 0x2a4274, g: 0x2a4274, lit: 0x4a5f8e, shade: 0x1b2c55,
-    sun: [0xb4c8f0, 0.95], hemi: [0x35567e, 0x181e28, 2.9], ev: 1.0, cu: 0.4, ci: 0.11, stars: 1, moon: 1, disc: [0xffd0a0, 0], halo: 0 };
+    sun: [0xb4c8f0, 0.95], hemi: [0x35567e, 0x181e28, 3.05], ev: 1.0, cu: 0.4, ci: 0.11, stars: 1, moon: 1, disc: [0xffd0a0, 0], halo: 0 };
 const KEYS = [
     [0, night],
     [4.2, night],
@@ -42,7 +42,7 @@ const KEYS = [
     [20.1, { z: 0x132c62, m: 0x2c4e8c, h: 0x566c9e, g: 0xc29068, lit: 0x707a9e, shade: 0x2c4070,
         sun: [0xb4c8f0, 0.5], hemi: [0x48648e, 0x222834, 2.5], ev: 1.0, cu: 0.42, ci: 0.15, stars: 0.4, moon: 0.7, disc: [0xff7c34, 0], halo: 0.35 }],
     [20.8, { z: 0x0e1d46, m: 0x1b346c, h: 0x344e82, g: 0x54597e, lit: 0x54689a, shade: 0x20325e,
-        sun: [0xb4c8f0, 0.85], hemi: [0x3b5a84, 0x1a202c, 2.8], ev: 1.0, cu: 0.42, ci: 0.12, stars: 0.85, moon: 1, disc: [0xff7c34, 0], halo: 0.1 }],
+        sun: [0xb4c8f0, 0.85], hemi: [0x3b5a84, 0x1a202c, 2.9], ev: 1.0, cu: 0.42, ci: 0.12, stars: 0.85, moon: 1, disc: [0xff7c34, 0], halo: 0.1 }],
     [21.5, night],
     [24, night]
 ];
@@ -57,7 +57,7 @@ const WEATHERS = [
         sun: [0xff9e58, 1.05], hemi: [0x8a98be, 0x3e3a48, 1.75], ev: 1.06, cu: 0.43, ci: 0.21, stars: 0, moon: 0, disc: [0xff9644, 1], halo: 1 }],
     [[-6.5, 180], [32, 150], night],
     [[22, 200], null, { z: 0x24344c, m: 0x40566e, h: 0x768a9c, g: 0x84969e, lit: 0x7e94a8, shade: 0x26364e,
-        sun: [0x4c5866, 3.6], hemi: [0x5c7084, 0x30363c, 2.6], ev: 1.06, cu: 0.3, ci: 0, storm: 1, stars: 0, moon: 0, disc: [0xffffff, 0], halo: 0.1 }]
+        sun: [0x4c5866, 3.6], hemi: [0x64788c, 0x3a4148, 3.1], ev: 1.06, cu: 0.3, ci: 0, storm: 1, stars: 0, moon: 0, disc: [0xffffff, 0], halo: 0.1 }]
 ];
 
 // Offsets in a look: a flat Float32Array, so blending two of them allocates nothing.

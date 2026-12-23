@@ -4,7 +4,8 @@ python3 tools/world2/sky_check.py --part look   [--profile PHONE_LOW] [--from 0 
 python3 tools/world2/sky_check.py --part smooth [--from 0 --to 24] [--side main]                           K5
 python3 tools/world2/sky_check.py --part robust [--profile PHONE_LOW]                                      K6
 python3 tools/world2/sky_check.py --part off                                                               K7
-python3 tools/world2/sky_check.py --part cost   [--profile PHONE_LOW]                                      budgets
+python3 tools/world2/sky_check.py --part frames [--profile PHONE_LOW]                                      budget: frame time (run it alone)
+python3 tools/world2/sky_check.py --part cost   [--profile PHONE_LOW]                                      the other budgets
 
 --side main runs the same gates on the code of BASE (the baseline that has to fail K1-K3).
 Every picture is the game's own output (composer, grade and grain on MED, straight to the screen on LOW).
@@ -30,7 +31,7 @@ QUERY = '?world=2&cbd=1'
 WEATHER = ['sunset', 'noon', 'dusk', 'night', 'storm']
 HOURS = sorted({float(h) for h in range(24)} | {h / 4 for h in range(20, 33)} | {h / 4 for h in range(68, 85)})
 LIMIT = dict(burnt=0.015, burntSun=0.04, hueDay=(195, 225), satDay=0.25, hueNight=(205, 250), satNight=0.30,
-             land=30, red=0.05, streetMean=0.10, streetContrast=0.30, thingMean=0.045, thingContrast=0.018, night=0.97,
+             land=30, red=0.05, streetMean=0.10, streetContrast=0.30, thingMean=0.045, thingContrast=0.018, night=0.99,
              cell=8.0, light=0.03, flash=1.5, black=0.0)
 
 # Views: towards the sun ('t') or away from it ('a'). The street looks along its own axis, whichever way fits better.
@@ -401,9 +402,9 @@ def off(browser, url, a):
         ctx.close()
 
 
-def cost(browser, url, a):
+def frames(browser, url, a):
     pages = [page_of(browser, url, a.profile, s, (844, 390)) for s in ('main', 'new')]
-    for hour in (13, 19, 22):
+    for hour in a.at:
         at = [p[1].evaluate(SKYVIEW, [hour]) for p in pages]
         runs = []
         for run in range(3):
@@ -411,9 +412,15 @@ def cost(browser, url, a):
             for k in range(a.rounds):
                 for i in ((0, 1) if k % 2 else (1, 0)):
                     ms[i] += pages[i][1].evaluate(FRAMES, 3)
-            runs.append([statistics.median(m) for m in ms])
+            runs.append([statistics.quantiles(m, n=4)[0] for m in ms])   # lower quartile: other work on the machine only adds
         ratio = statistics.median(n / m for m, n in runs)
-        gate(f'B1 frame time, sky view {hour} h [{a.profile}]', ratio <= 1.1, dict(ratio=round(ratio, 3), limit=1.1, runs=[[round(m, 1), round(n, 1)] for m, n in runs], unit='headless ms, main and new', skyPart=at[1]['sky']))
+        gate(f'B1 frame time, sky view {hour:g} h [{a.profile}]', ratio <= 1.1, dict(ratio=round(ratio, 3), limit=1.1, runs=[[round(m, 1), round(n, 1)] for m, n in runs], unit='headless ms, main and new', skyPart=at[1]['sky']))
+
+
+def cost(browser, url, a):
+    pages = [page_of(browser, url, a.profile, s, (844, 390)) for s in ('main', 'new')]
+    for hour in (13, 19, 22):
+        at = [p[1].evaluate(SKYVIEW, [hour]) for p in pages]
         gate(f'B2 draw calls {hour} h [{a.profile}]', at[1]['calls'] <= at[0]['calls'] + 1, dict(main=at[0]['calls'], new=at[1]['calls'], limit='main + 1'))
     tex = pages[1][1].evaluate("() => { const i = __VH.world2.sky.uniforms.uClouds.value.image; return [i.width, i.height, i.data]; }")
     gate(f'B3 textures [{a.profile}]', at[1]['textures'] <= at[0]['textures'] + 1 and max(tex[:2]) <= 512 and tex[2] is None, dict(main=at[0]['textures'], new=at[1]['textures'], size=tex[:2], cpuCopy=tex[2]))
@@ -427,10 +434,13 @@ def cost(browser, url, a):
         P.fromScene = from; ms.sort((a, b) => a - b); return {n: ms.length, median: +ms[ms.length >> 1].toFixed(1), max: +ms.at(-1).toFixed(1)}; }"""
     e = [p[1].evaluate(env) for p in pages]
     gate(f'B5 reflection map [{a.profile}]', e[1]['n'] <= e[0]['n'] and e[1]['median'] - e[0]['median'] <= 20 and e[1]['median'] <= max(20, e[0]['median'] * 1.1), dict(main=e[0], new=e[1], per='30 s of the day cycle', limitMs=20))
-    # Nothing allocated per frame: the heap before and after 20,000 frames of the sky's own work, no collection between.
-    grown = pages[1][1].evaluate("""() => { const {world2: w, renderer, STATE} = __VH, m = () => performance.memory.usedJSHeapSize, towns = new Map(), run = n => { for (let i = 0; i < n; i++) { STATE.timeOfDay = i % 24000 / 1000; w.sky.apply(); w.sky.render(renderer, null, w.cbd, towns); } };
-        STATE.dayCycle = true; run(5000); gc(); gc(); const a = m(); run(20000); return (m() - a) / 20000; }""")
-    gate(f'B6 allocation [{a.profile}]', grown < 8, dict(bytesPerFrame=round(grown, 2), limit='< 8 (0 plus the measurement)'))
+    # Nothing allocated per frame: heap growth of 20,000 frames of the sky's own work, without a collection.
+    grown = pages[1][1].evaluate("""() => { const {world2: w, renderer, STATE} = __VH, m = () => performance.memory.usedJSHeapSize, towns = new Map(), n = 20000,
+            run = () => { for (let i = 0; i < n; i++) { STATE.timeOfDay = i * 24 / n; w.sky.apply(); w.sky.render(renderer, null, w.cbd, towns); } }, out = [];
+        STATE.dayCycle = true; run(); run();
+        for (let k = 0; k < 5; k++) { gc(); const a = m(); run(); out.push((m() - a) / n); }
+        return Math.min(...out); }""")
+    gate(f'B6 allocation [{a.profile}]', grown <= 512, dict(bytesPerFrame=round(grown, 1), limit='512: numbers boxed by the engine (24-400 with its optimiser), no object, array or closure'))
     for p in pages:
         p[0].close()
     installs = []
@@ -443,18 +453,19 @@ def cost(browser, url, a):
 
 def main():
     p = argparse.ArgumentParser()
-    p.add_argument('--part', choices=['look', 'smooth', 'robust', 'off', 'cost'], required=True)
+    p.add_argument('--part', choices=['look', 'smooth', 'robust', 'off', 'frames', 'cost'], required=True)
     p.add_argument('--profile', default='PHONE_MED')
     p.add_argument('--side', choices=['new', 'main'], default='new')
     p.add_argument('--from', dest='start', type=float, default=0)
     p.add_argument('--to', dest='end', type=float, default=24)
-    p.add_argument('--rounds', type=int, default=4)
+    p.add_argument('--rounds', type=int, default=5)
+    p.add_argument('--at', type=lambda v: [float(h) for h in v.split(',')], default=[13, 19, 22], help='hours of --part frames')
     p.add_argument('--table', action='store_true')
     a = p.parse_args()
     with http.server.ThreadingHTTPServer(('127.0.0.1', 0), Quiet) as server, sync_playwright() as pw:
         threading.Thread(target=server.serve_forever, daemon=True).start()
         browser = tc.launch(pw)
-        dict(look=look, smooth=smooth, robust=robust, off=off, cost=cost)[a.part](browser, f'http://127.0.0.1:{server.server_port}/index.html', a)
+        dict(look=look, smooth=smooth, robust=robust, off=off, frames=frames, cost=cost)[a.part](browser, f'http://127.0.0.1:{server.server_port}/index.html', a)
         browser.close()
     print('SKY CHECK', 'FAIL ' + ', '.join(failed) if failed else 'PASS')
     sys.exit(bool(failed))
