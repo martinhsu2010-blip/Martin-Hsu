@@ -989,3 +989,5 @@ T-034 World 2 sky (D-370): prompt `specs/T-034-claude-impl-prompt.md`, Claude-im
 T-035 bay city (D-371): prompt `specs/T-035-1-claude-impl-prompt.md`, Claude-impl; may run beside T-032 L3b-1 and T-034. Part 2 (outer districts, resort island) after the phone test.
 
 T-032 L3b-1 DONE (Claude-impl, reviewed by Claude): merged #527 (D-372), released vh-2026-12-23-03. Phone test pending. Next: review T-034 sky (#529, needs the river merged in), then L3b-2 south city.
+
+T-034 DONE (Claude-impl, reviewed by Claude): merged #529 (D-373), released vh-2026-12-23-04. Phone test pending. T-032 L3b-1 phone test OK. Running: T-035-1 bay city. Next: L3b-2 south city. To fix: stale comparison bases in sky_check.py and cbd_river_check.py.
