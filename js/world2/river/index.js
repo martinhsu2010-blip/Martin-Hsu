@@ -99,9 +99,9 @@ export function* riverSteps({ T, Geo, group, mats, city, base, heightAt, water, 
     while (!(r = it.next()).done) yield;
     const wet = r.value;
     own.fall.uniforms.uRipple.value = wet.ripple;
-    add(wet.sheet);
+    add(wet.shore); add(wet.sheet);   // in this order: the sheet takes the place of the sea (onShow)
     yield;
-    const waters = [wet.sheet, ...weirWater({ T, heightAt, water, materials: own, centre: riverCenter, width: riverWidth }).map(add)];
+    const waters = [wet.shore, wet.sheet, ...weirWater({ T, heightAt, water, materials: own, centre: riverCenter, width: riverWidth }).map(add)];
     wet.sheet.onShow = () => { water.shared.uRiver.value = 1; };
     yield;
 

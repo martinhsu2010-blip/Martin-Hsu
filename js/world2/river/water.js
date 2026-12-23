@@ -42,7 +42,7 @@ function* ripplePixels() {
             acc[0][l] = e0 + o0; acc[1][l] = e1 + o1; acc[2][l] = e2 + o2; acc[3][l] = e3 + o3;
             acc[0][r] = e0 - o0; acc[1][r] = e1 - o1; acc[2][r] = e2 - o2; acc[3][r] = e3 - o3;
         }
-        if (j % 8 === 7) yield;
+        if (j % 2) yield;
     }
     for (let c = 0; c < 4; c++) {
         const a = acc[c]; let s = 0;
@@ -326,11 +326,15 @@ export function* waterSteps({ T, city, bedAt, materials, low, name }) {
     plane.translate((SHEET.x0 + SHEET.x1) / 2, 0, (SHEET.z0 + SHEET.z1) / 2);
     plane.computeBoundingSphere();
     // Cells of the open river first, then those with a shallow edge; dry ones are left out.
-    const old = plane.index.array, index = [];
-    for (const side of [0, 1]) { const from = index.length; cells.forEach((r, c) => { if (r === side) for (let i = 0; i < 6; i++) index.push(old[c * 6 + i]); }); plane.addGroup(from, index.length - from, side); }
-    plane.setIndex(index);
-    const sheet = new T.Mesh(plane, [materials.water, materials.shore]);
-    sheet.name = 'W2 river sheet';
-    sheet.renderOrder = -1;
-    return { sheet, ripple, textures: [ripple, map, view, lights].filter(Boolean) };
+    // Two meshes, so that the first use of either program falls in a frame of its own.
+    const old = plane.index.array, [sheet, shore] = [0, 1].map(side => {
+        const geo = new T.BufferGeometry(), index = [];
+        for (const k in plane.attributes) geo.setAttribute(k, plane.attributes[k]);
+        cells.forEach((r, c) => { if (r === side) for (let i = 0; i < 6; i++) index.push(old[c * 6 + i]); });
+        geo.setIndex(index); geo.boundingSphere = plane.boundingSphere.clone();
+        const mesh = new T.Mesh(geo, side ? materials.shore : materials.water);
+        mesh.name = side ? 'W2 river shore' : 'W2 river sheet'; mesh.renderOrder = -1;
+        return mesh;
+    });
+    return { sheet, shore, ripple, textures: [ripple, map, view, lights].filter(Boolean) };
 }
