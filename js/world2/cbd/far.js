@@ -13,7 +13,7 @@ import { mansard } from './residences.js';
 const S = 10;   // m, tessellation where the ground follows the terrain
 const DECK = { pave: mat(LAYER.PAVING, 0xe8e2d6, 24), lawn: mat(LAYER.GRASS, 0xd0d6c2, 28), court: mat(LAYER.PAVING, 0xd9cdb8, 30), plaza: mat(LAYER.PAVING, 0xfff2d8, 36), path: mat(LAYER.GRAVEL, 0xd9c9a4, 24), drive: mat(LAYER.PAVING, 0xcac4b8, 20), water: mat(LAYER.WATER, 0x4f8fae, 60),
     // Overlays (cell.paths): laid a few centimetres above a lawn or a pavement.
-    setts: mat(LAYER.SETTS, 0xe6dccb, 16), sand: mat(LAYER.GRAVEL, 0xf2dca0, 20), rubber: mat(LAYER.STUCCO, 0xb5624a, 30), court3: mat(LAYER.STUCCO, 0x3f7a86, 30), line: mat(LAYER.STUCCO, 0xf4f2ea, 30), tar: mat(LAYER.ASPHALT, 0xffffff, 60), turf: mat(LAYER.GRASS, 0xb4c8a0, 28), pool: mat(LAYER.WATER, 0x62c4d8, 40) };
+    fines: mat(LAYER.GRAVEL, 0xfff1d6, 24), edge: mat(LAYER.GRANITE, 0xf4eede, 30), slate: mat(LAYER.GRANITE, 0x8d8983, 30), flag: mat(LAYER.PAVING, 0xe6d6b8, 16), setts: mat(LAYER.SETTS, 0xe6dccb, 16), sand: mat(LAYER.GRAVEL, 0xf2dca0, 20), rubber: mat(LAYER.STUCCO, 0xb5624a, 30), court3: mat(LAYER.STUCCO, 0x3f7a86, 30), line: mat(LAYER.STUCCO, 0xf4f2ea, 30), tar: mat(LAYER.ASPHALT, 0xffffff, 60), turf: mat(LAYER.GRASS, 0xb4c8a0, 28), pool: mat(LAYER.WATER, 0x62c4d8, 40) };
 
 // Convex fan at height y(x, z); slivers left by clipping are dropped.
 function fan(g, poly, y, m) {

@@ -452,7 +452,6 @@ function furniture({ signals, cells, demo, floorAt, pavedAt, ground, lift, V, H,
         const t = c.type, rnd = random(CITY.seed + 40503 + c.id * 104729), taken = [...masts.get(c.id) || []], block = [...c.entrances];
         const inBuilding = (x, z, m) => c.buildings.some(b => x > b.r[0] - 2 * m - 1 && x < b.r[1] + 2 * m + 1 && z > b.r[2] - 2 * m - 1 && z < b.r[3] + 2 * m + 1 && b.tiers.some(q => q.y0 === 0 && within(q.runs, x, z, -m)));
         const place = (kind, x, z, ry, margin = 2.4, gap = 0.75) => {
-            if (c.park && c.extras.some(e => e.kind === 'gate' && Math.hypot(e.x - x, e.z - z) < 3.4)) return false;
             if (margin && block.some(e => atDoor(e, x, z, margin)) || c.drives.some(d => x > d[0] - 1 && x < d[1] + 1 && z > d[2] - 1 && z < d[3] + 1)) return false;
             if (pavedAt(x, z) === CBD.road) return false;
             if (c.type !== 'D' && Math.hypot(x - demo.spawn[0], z - demo.spawn[1]) < 4) return false;
@@ -489,7 +488,7 @@ function furniture({ signals, cells, demo, floorAt, pavedAt, ground, lift, V, H,
             for (let k = 0; k <= n; k++) {
                 if (!garden || (k + c.id) % 2 === 0) place('lamp', ...spot(k * step, off), ry, 1.5);
                 if (k === n) continue;
-                if (garden || t === 'P') { for (const f of [0.3, 0.7]) { const p = spot((k + f + 0.1 * (rnd() - 0.5)) * step, 4.2), d = 0; if (rnd() < 0.8 && !c.paths.some(q => q[0].length === 4 && Math.abs(q[0][0][0] - p[0]) + Math.abs(q[0][0][1] - p[1]) < 60 && contains(q[0], ...p, 1.2))) place('tree', ...p, 0, 3, 4); } continue; }
+                if (garden || t === 'P') { for (const f of [0.3, 0.7]) { const p = spot((k + f + 0.1 * (rnd() - 0.5)) * step, 4.2), d = 0; if (rnd() < 0.8 && !c.paths.some(q => Math.abs(q[0][0][0] - p[0]) + Math.abs(q[0][0][1] - p[1]) < 20 && contains(q[0], ...p, 1.2)) && !c.extras.some(e => e.kind === 'urn' && Math.hypot(e.x - p[0], e.z - p[1]) < 2.6)) place('tree', ...p, 0, 3, 4); } continue; }
                 for (const f of [1 / 3, 2 / 3]) { const p = spot((k + f) * step, off); if (place('tree', ...p, 0)) pit(...p); }
                 if ((k + c.id) % 2 === 0) { place('bench', ...spot((k + 0.5) * step, off + 0.1), ry + S); if (k % 4 === 0) place('bin', ...spot((k + 0.5) * step + 1.9, off), ry); }
                 else if ('CME'.includes(t)) furnish(spot, (k + 0.5) * step, ry);
@@ -511,7 +510,7 @@ function furniture({ signals, cells, demo, floorAt, pavedAt, ground, lift, V, H,
         // Light in front of the shops, and under the lamps below.
         if ('CMEDS'.includes(t)) for (const b of c.buildings) for (const r of b.tiers[0].runs) if (!r.hidden && !r.quiet && b.type !== 'home') { const s = r.len / 2, o = 0.5; lists.pool[c.id].push(r.a[0] + r.u[0] * s + r.n[0] * o, b.lift + CBD.walk + 0.035, r.a[1] + r.u[1] * s + r.n[1] * o, r.ry, r.len / 2 + 1, 3.5, 0x4d361f, 0); }
     }
-    for (let q = 0; q < B; q++) { const a = lists.lamp[q]; for (let k = 0; k < a.length; k += 5) lists.pool[q].push(a[k] + Math.sin(a[k + 3]) * 1.7, a[k + 1] + 0.03, a[k + 2] + Math.cos(a[k + 3]) * 1.7, 0, 7, 7, 0x6b4524, 0); }
+    for (let q = 0; q < B; q++) { const a = lists.lamp[q]; for (let k = 0; k < a.length; k += 5) { const park = a[k + 4] === 2, o = park ? 0 : 1.7; lists.pool[q].push(a[k] + Math.sin(a[k + 3]) * o, a[k + 1] + (park ? 0.065 : 0.03), a[k + 2] + Math.cos(a[k + 3]) * o, 0, park ? 5 : 7, park ? 5 : 7, 0x6b4524, 0); } }
 
     // ---- parked cars along the kerbs, heading with the traffic: clear of junctions, crossings, drives, bus stops.
     const ends = new Map(signals.flatMap(g => g.approaches.map(q => [g.node + q.arm, q.stop + 3.4]))), wish = { C: 0.72, M: 0.72, D: 0.6, H: 0.5, E: 0.56, S: 0.22 };

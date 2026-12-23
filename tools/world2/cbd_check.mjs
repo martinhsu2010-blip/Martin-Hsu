@@ -6,7 +6,7 @@
 //     carriageway, doors clear, colours.
 // CB3 city: rings, heights, landmarks, no two footprints or ground surfaces overlap, nothing on a
 //     street, doors clear, the surface under every point is the one floorAt() reports, country roads.
-// CB3 parks: enclosure, gates, centrepieces, walks free of solid parts.
+// CB3 parks: open edges, centrepieces, gardens, tree shapes, walks free of solid parts.
 // CB3 near: the instance capacities of index.js hold for every camera position on a 15 m grid.
 // CB4 determinism: two plans and two builds are byte-identical.
 // CB11 traffic lights: every group of every junction runs red, green, yellow; never two groups at once, the
@@ -61,7 +61,7 @@ if (wanted('CB1')) {
         const low = fine ? '' : ' low';
         for (const c of city.cells) if (c.buildings.length || c.extras.length) add('blocks ' + c.ring + low, blockMesh(c, fine));
         for (const id of G.PROPS) add(id + low, G.prop(id, fine));
-        add('crown' + low, G.crown(fine)); add('far tree' + low, R.farTree(fine));
+        for (const s of [1, 2, 3, 4]) add('crown ' + s + low, G.crown(fine, s)); add('far tree' + low, R.farTree(fine));
     }
     add('ground', last(R.groundSteps(city))); add('skyline', last(R.skylineSteps(city)));
     // Signed bytes: a unit vector reads back within 1 %.
@@ -178,24 +178,27 @@ if (wanted('CB3')) {
     gate('CB3 city', ok, { buildings: B.length, byRing: ringCount, blocks, highrises: { all: high.length, more, glass: high.filter(b => b.type === 'glass').length, outside: +outside.toFixed(1), peak: +peak.toFixed(1) }, heights: Object.fromEntries(Object.keys(heights).map(r => [r, range(r)])), landmarks: marks.map(b => [b.id, +b.h.toFixed(0), b.landmark]), minGap: +minGap.toFixed(2), wallToWall, sameNeighbours: same.slice(0, 5), props, surfaces: { points, twice, wrong, open, sample }, roadEnds: reach, demoUnchanged: demo, bad: bad.slice(0, 12), badCount: bad.length });
 }
 
-// ---- CB3 parks (L3a-3): enclosed, four gates, a centrepiece no neighbour shares, every walk free of solid parts.
+// ---- CB3 parks (L3a-3, L3a-4): no wall, fence, hedge wall or gate anywhere in them, a centrepiece no neighbour shares,
+// four gardens each and no two parks with the same four, at least three shapes of tree, every walk paved and free of solid parts.
 const boxesOf = c => c.extras.flatMap(e => solids(e).map(b => [e.kind, ...b]));
 const hits = (b, x, z, m) => { const dx = x - b[1], dz = z - b[2], c = Math.cos(b[7]), s = Math.sin(b[7]); return Math.abs(dx * c - dz * s) < b[3] + m && Math.abs(dx * s + dz * c) < b[4] + m; };
 if (wanted('CB3')) {
     const parks = city.cells.filter(c => c.park), bad = [], rows = [];
     for (const c of parks) {
-        const boxes = boxesOf(c), props = []; for (const k of ['tree', 'lamp', 'bench', 'bin', 'bollard']) { const { data, start } = city.props[k]; for (let i = start[c.id] * 5; i < start[c.id + 1] * 5; i += 5) props.push([k, data[i], data[i + 2]]); }
+        const boxes = boxesOf(c), props = []; for (const k of ['tree', 'lamp', 'bench', 'bin', 'bollard']) { const { data, start } = city.props[k]; for (let i = start[c.id] * 5; i < start[c.id + 1] * 5; i += 5) props.push([k, data[i], data[i + 2], data[i + 4]]); }
         let blocked = 0;
         for (const w of c.park.walks) for (let i = 1; i < w.length; i++) for (let k = 0; k < 8; k++) { const x = w[i - 1][0] + (w[i][0] - w[i - 1][0]) * k / 8, z = w[i - 1][1] + (w[i][1] - w[i - 1][1]) * k / 8, b = boxes.find(q => hits(q, x, z, 0.45)), p = props.find(q => Math.hypot(q[1] - x, q[2] - z) < 0.7); if (b || p) { blocked++; if (bad.length < 9) bad.push([c.park.name, (b || p)[0], +x.toFixed(1), +z.toFixed(1)]); } }
-        // From every kerb point inwards a walker meets the fence, except through the gates.
-        let open = 0; const [x0, x1, z0, z1] = c.slab, wall = boxes.filter(b => b[0] === 'fence' || b[0] === 'gate');
+        // The four walks reach the pavement, one to a side or a corner; nothing but furniture stands on the old line of
+        // the enclosure, 3.1 m inside the kerb, so all of it is open (L3a-3: 8 to 21 m of about 390 m).
+        let open = 0; const [x0, x1, z0, z1] = c.slab, wall = boxes.filter(b => !['urn', 'table'].includes(b[0]) && b[6] > 0.3);
+        const reach = c.park.walks.slice(0, 4).filter(([p]) => Math.min(p[0] - x0, x1 - p[0], p[1] - z0, z1 - p[1]) < 3).length;
         for (let k = 0; k <= 400; k++) { const x = x0 + 5 + (x1 - x0 - 10) * k / 400, z = z0 + 5 + (z1 - z0 - 10) * k / 400; for (const [px, pz] of [[x, z0 + 3.1], [x, z1 - 3.1], [x0 + 3.1, z], [x1 - 3.1, z]]) if (!wall.some(b => hits(b, px, pz, 0.02))) open++; }
         const width = open / 1604 * 2 * (x1 - x0 + z1 - z0 - 20);
         for (const [p, , y] of c.paths) for (const [x, z] of p) if (city.pavedAt(x, z) !== P.CBD.walk || !(y > 0.01 && y < 0.06)) bad.push([c.park.name, 'surface', x, z]);
-        rows.push({ name: c.park.name, cell: [c.i, c.j], centre: c.park.centre, enclosure: c.park.fence, corners: c.park.corners, gates: c.extras.filter(e => e.kind === 'gate').length, openWidth: +width.toFixed(1), beds: c.extras.filter(e => e.kind === 'bed').length, trees: props.filter(p => p[0] === 'tree').length, benches: props.filter(p => p[0] === 'bench').length, lamps: props.filter(p => p[0] === 'lamp').length, blocked });
+        rows.push({ name: c.park.name, cell: [c.i, c.j], centre: c.park.centre, corners: c.park.corners, enclosure: c.extras.filter(e => e.kind === 'fence' || e.kind === 'gate').length, walks: reach, openShare: +(width / (2 * (x1 - x0 + z1 - z0 - 20))).toFixed(3), beds: c.extras.filter(e => ['bed', 'arc', 'border', 'parterre'].includes(e.kind)).length, trees: props.filter(p => p[0] === 'tree').length, treeShapes: new Set(props.filter(p => p[0] === 'tree').map(p => p[3])).size, benches: props.filter(p => p[0] === 'bench').length, lamps: props.filter(p => p[0] === 'lamp').length, blocked });
     }
     const alike = parks.flatMap((a, i) => parks.slice(0, i).filter(b => a.park.centre === b.park.centre && Math.hypot(a.cx - b.cx, a.cz - b.cz) < 200).map(b => [a.park.name, b.park.name]));
-    gate('CB3 parks', parks.length >= 7 && !bad.length && !alike.length && new Set(rows.map(r => r.centre)).size >= 4 && rows.every(r => r.gates === 4 && !r.blocked && r.openWidth > 8 && r.openWidth < 21 && r.beds >= 8 && r.trees >= 30 && r.benches >= 12), { parks: rows, alike, bad: bad.slice(0, 9) });
+    gate('CB3 parks', parks.length >= 7 && !bad.length && !alike.length && new Set(rows.map(r => r.centre)).size >= 4 && new Set(rows.map(r => [...r.corners].sort().join())).size === rows.length && rows.every(r => !r.enclosure && r.walks === 4 && !r.blocked && r.openShare === 1 && r.beds >= 24 && r.trees >= 40 && r.treeShapes >= 3 && r.benches >= 14 && r.lamps >= 20), { parks: rows, alike, bad: bad.slice(0, 9) });
 }
 
 // ---- CB3 outskirts (L3a-3, L3a-4): courts and lawns are not bare, the kinds of the spec exist, driveways are free.
@@ -369,9 +372,9 @@ if (wanted('CB3')) {
     }
     // The street furniture round the player: the pools of index.js, the same grid.
     const pools = {};
-    for (const [id, [kind, r, cap]] of Object.entries(X.PROPS || {})) {
+    for (const [id, [kind, r, cap, variant]] of Object.entries(X.PROPS || {})) {
         const { data, count } = city.props[kind], width = city.props[kind].width || 5, cells = new Map(), key = (i, j) => i * 4096 + j; let top = 0;
-        for (let i = 0; i < count; i++) { const k = key(Math.floor(data[i * width] / 50), Math.floor(data[i * width + 2] / 50)); if (!cells.has(k)) cells.set(k, []); cells.get(k).push(data[i * width], data[i * width + 2]); }
+        for (let i = 0; i < count; i++) if (!variant || data[i * width + 4] === variant) { const k = key(Math.floor(data[i * width] / 50), Math.floor(data[i * width + 2] / 50)); if (!cells.has(k)) cells.set(k, []); cells.get(k).push(data[i * width], data[i * width + 2]); }
         for (let x = -900; x <= 420; x += 15) for (let z = -940; z <= 380; z += 15) { let n = 0; for (let i = Math.floor((x - r) / 50); i <= (x + r) / 50; i++) for (let j = Math.floor((z - r) / 50); j <= (z + r) / 50; j++) { const l = cells.get(key(i, j)); if (l) for (let q = 0; q < l.length; q += 2) if ((l[q] - x) ** 2 + (l[q + 1] - z) ** 2 < r * r) n++; } top = Math.max(top, n); }
         pools[id] = [top, cap];
     }

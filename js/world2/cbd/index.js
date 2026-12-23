@@ -18,6 +18,8 @@ import { lampAt, signalState, laneGraph } from './signals.js';
 import { groundSteps, skylineSteps, farTree } from './far.js';
 
 const PAINT = [0xc9ccce, 0xf0efe9, 0x24272b, 0x8f2b2b, 0x2f5f8f, 0x5a6a5a, 0xd9a83c, 0x3f8f86, 0x7a5a44, 0xb0522f, 0x9fb4c4, 0x4a3f5a].map(h => lin(h));   // of the parked cars
+// Trees by variant: colour of the crown, and width and height of the far card. The blossom turns the green of the leaf texture pink.
+const TREES = [[], [0.95, 1, 0.9, 1, 1], [0.7, 0.88, 0.72, 0.52, 1.36], [5.4, 1.5, 9.5, 1.06, 0.82], [1.2, 1.12, 0.62, 1.22, 0.92]], PLAIN = [1, 1, 1], CROWNS = { leaves: 1, poplars: 2, blossom: 3, willows: 4 };
 function dropArray() { this.array = null; }
 const F = 13;   // floats per packed instance: x y z, cos sin, sx sy sz, r g b, cell u, cell v + 1000 * layer
 // Distances in metres from the camera to a block's box. Each has 25 m of hysteresis.
@@ -26,7 +28,8 @@ export const RADII = { LOAD: 198, FULL: 158, BANDS: 125, HYST: 25, STEP: 5 };
 export const CAP = { bay0: 1020, bay1: 1360, bay2: 830, bay3: 620, bay4: 790, bay5: 1560, shop0: 125, shop1: 120, shop2: 110, shop3: 110, balcony0: 395, balcony1: 405, balcony2: 400, bar: 2600 };
 // Street furniture: [kind of city.props, radius, most instances].
 const NEARER = 0.7;
-export const PROPS = { trunk: ['tree', 100, 240], leaves: ['tree', 100, 240], lamp: ['lamp', 110, 90], bench: ['bench', 60, 30], bin: ['bin', 60, 12], bollard: ['bollard', 60, 56], rail: ['rail', 80, 48], car: ['car', 95, 90], van: ['van', 95, 24], signal: ['signal', 130, 26], mark: ['mark', 150, 1100], pool: ['pool', 130, 200] };
+// Kind, radius, capacity, and which variant of the kind (the fifth number of a prop) the pool draws; none: all.
+export const PROPS = { trunk: ['tree', 100, 240], leaves: ['tree', 100, 240, 1], poplars: ['tree', 100, 110, 2], blossom: ['tree', 100, 110, 3], willows: ['tree', 100, 30, 4], lamp: ['lamp', 110, 90, 1], lantern: ['lamp', 110, 60, 2], bench: ['bench', 60, 30, 1], seat: ['bench', 60, 40, 2], bin: ['bin', 60, 12], bollard: ['bollard', 60, 56], rail: ['rail', 80, 48], car: ['car', 95, 90], van: ['van', 95, 24], signal: ['signal', 130, 26], mark: ['mark', 150, 1100], pool: ['pool', 130, 200] };
 
 export function installCbd({ THREE: T, CANNON: C, scene, physicsWorld, heightAt, profile = '', material = null, sunVector = null, sunLight = null, bodyCap = null }) {
     const planned = performance.now(), city = planCity(heightAt), planMs = performance.now() - planned, base = city.base, device = profile.split('_')[0], N = CITY.n * CITY.n;
@@ -279,13 +282,13 @@ export function installCbd({ THREE: T, CANNON: C, scene, physicsWorld, heightAt,
         const P = kit.props;
         P.x = x; P.z = z;
         for (const id in P.meshes) {
-            const mesh = P.meshes[id], [kind, far, cap] = PROPS[id], radius = low && kind !== 'mark' && kind !== 'pool' ? far * NEARER : far, { data, start, width } = city.props[kind], m = mesh.instanceMatrix.array, c = mesh.instanceColor.array, cell = mesh.geometry.attributes.iCell.array, r2 = radius * radius, tree = kind === 'tree', quad = width === 8, paint = kind === 'car' || kind === 'van';
+            const mesh = P.meshes[id], [kind, far, cap, only] = PROPS[id], radius = low && kind !== 'mark' && kind !== 'pool' ? far * NEARER : far, { data, start, width } = city.props[kind], m = mesh.instanceMatrix.array, c = mesh.instanceColor.array, cell = mesh.geometry.attributes.iCell.array, r2 = radius * radius, tree = kind === 'tree', quad = width === 8, paint = kind === 'car' || kind === 'van';
             let n = 0;
             for (let q = 0; q <= N; q++) {
                 if (q < N) { const b = city.cells[q].box; if (Math.max(b[0] - x, 0, x - b[1]) > radius || Math.max(b[2] - z, 0, z - b[3]) > radius) continue; }
                 for (let i = start[q] * width; i < start[q + 1] * width; i += width) {
                     const px = data[i], pz = data[i + 2];
-                    if ((px - x) ** 2 + (pz - z) ** 2 >= r2) continue;
+                    if ((px - x) ** 2 + (pz - z) ** 2 >= r2 || only && data[i + 4] !== only) continue;
                     if (n === cap) { stats.overflow = Math.max(stats.overflow, 1); break; }
                     const p = n * 16, a = tree ? hash(px, pz, 0) * 6.283 : data[i + 3], s = tree ? 0.86 + 0.34 * hash(px, pz, 1) : 1, sx = quad ? data[i + 4] : s, sz = quad ? data[i + 5] : s, co = Math.cos(a), si = Math.sin(a);
                     m[p] = co * sx; m[p + 1] = 0; m[p + 2] = -si * sx; m[p + 3] = 0; m[p + 4] = 0; m[p + 5] = s; m[p + 6] = 0; m[p + 7] = 0;
@@ -293,7 +296,7 @@ export function installCbd({ THREE: T, CANNON: C, scene, physicsWorld, heightAt,
                     if (quad) { const hex = data[i + 6], v = k => { const e = (hex >> k & 255) / 255; return kind === 'pool' ? e : e <= 0.04045 ? e / 12.92 : ((e + 0.055) / 1.055) ** 2.4; }; c[n * 3] = v(16); c[n * 3 + 1] = v(8); c[n * 3 + 2] = v(0); cell[n * 4 + 2] = data[i + 7]; }
                     else if (paint) { const h = PAINT[Math.floor(hash(px, pz, 3) * PAINT.length)]; c[n * 3] = h[0]; c[n * 3 + 1] = h[1]; c[n * 3 + 2] = h[2]; cell[n * 4] = Math.floor(px); cell[n * 4 + 1] = Math.floor(pz); }
                     else if (kind === 'signal') { P.lights[n] = data[i + 4]; c[n * 3] = c[n * 3 + 1] = c[n * 3 + 2] = 1; }
-                    else { const w = tree ? 0.82 + 0.3 * hash(px, pz, 2) : 1; c[n * 3] = tree ? w * 0.95 : 1; c[n * 3 + 1] = w; c[n * 3 + 2] = tree ? w * 0.9 : 1; }
+                    else { const w = tree ? 0.82 + 0.3 * hash(px, pz, 2) : 1, hue = tree ? TREES[data[i + 4]] : PLAIN; c[n * 3] = w * hue[0]; c[n * 3 + 1] = w * hue[1]; c[n * 3 + 2] = w * hue[2]; }
                     n++;
                 }
             }
@@ -347,9 +350,9 @@ export function installCbd({ THREE: T, CANNON: C, scene, physicsWorld, heightAt,
         woods.instanceMatrix = new T.InstancedBufferAttribute(new Float32Array(n * 16), 16); woods.instanceColor = new T.InstancedBufferAttribute(new Float32Array(n * 3), 3); woods.count = n;
         woods.geometry.setAttribute('iCell', new T.InstancedBufferAttribute(new Float32Array(n * 4), 4));
         for (let i = 0; i < n; i++) {
-            const x = trees.data[i * 5], z = trees.data[i * 5 + 2], a = hash(x, z, 0) * 6.283, s = 0.86 + 0.34 * hash(x, z, 1), w = 0.82 + 0.3 * hash(x, z, 2), m = woods.instanceMatrix.array, p = i * 16;
-            m[p] = m[p + 10] = Math.cos(a) * s; m[p + 2] = -Math.sin(a) * s; m[p + 8] = Math.sin(a) * s; m[p + 5] = s; m[p + 12] = x; m[p + 13] = base + trees.data[i * 5 + 1]; m[p + 14] = z; m[p + 15] = 1;
-            woods.instanceColor.array.set([w * 0.95, w, w * 0.9], i * 3); woods.geometry.attributes.iCell.array[i * 4 + 3] = 2;
+            const x = trees.data[i * 5], z = trees.data[i * 5 + 2], a = hash(x, z, 0) * 6.283, s = 0.86 + 0.34 * hash(x, z, 1), w = 0.82 + 0.3 * hash(x, z, 2), m = woods.instanceMatrix.array, p = i * 16, look = TREES[trees.data[i * 5 + 4]], u = s * look[3];
+            m[p] = m[p + 10] = Math.cos(a) * u; m[p + 2] = -Math.sin(a) * u; m[p + 8] = Math.sin(a) * u; m[p + 5] = s * look[4]; m[p + 12] = x; m[p + 13] = base + trees.data[i * 5 + 1]; m[p + 14] = z; m[p + 15] = 1;
+            woods.instanceColor.array.set([w * look[0], w * look[1], w * look[2]], i * 3); woods.geometry.attributes.iCell.array[i * 4 + 3] = 2;
             if (i % 400 === 399) yield;
         }
         for (const a of [woods.instanceMatrix, woods.instanceColor, woods.geometry.attributes.iCell]) a.onUpload(dropArray);
@@ -357,9 +360,9 @@ export function installCbd({ THREE: T, CANNON: C, scene, physicsWorld, heightAt,
         yield; step = 'props';
         const quad = (m, uv) => { const g = new Geo(8); g.quad([-1, 0, 1], [1, 0, 1], [1, 0, -1], [-1, 0, -1], m, uv); return g.build(T); };
         for (const id in PROPS) {
-            const geo = id === 'leaves' ? crown(!low).build(T) : id === 'mark' ? quad({ l: 255, k: 0, t: 1, p: 30, c: [1, 1, 1] }) : id === 'pool' ? quad({ l: 0, k: 0, c: [1, 1, 1] }, [[-1, -1], [1, -1], [1, 1], [-1, 1]]) : prop(id, !low).build(T);
-            const mesh = kit.props.meshes[id] = add(pool(geo, id === 'leaves' ? mats.leaf : id === 'mark' ? mats.ground : id === 'pool' ? mats.pool : mats.solid, id, PROPS[id][2], { cast: id === 'trunk' || id === 'lamp' || (id === 'car' || id === 'signal') && !low || id === 'leaves' && !low, receive: id === 'mark', order: id === 'pool' ? 3 : id === 'mark' ? 0 : -3 }));
-            if (id === 'leaves') mesh.customDepthMaterial = mats.leafDepth;
+            const leafy = CROWNS[id], geo = leafy ? crown(!low, leafy).build(T) : id === 'mark' ? quad({ l: 255, k: 0, t: 1, p: 30, c: [1, 1, 1] }) : id === 'pool' ? quad({ l: 0, k: 0, c: [1, 1, 1] }, [[-1, -1], [1, -1], [1, 1], [-1, 1]]) : prop(id, !low).build(T);
+            const mesh = kit.props.meshes[id] = add(pool(geo, leafy ? mats.leaf : id === 'mark' ? mats.ground : id === 'pool' ? mats.pool : mats.solid, id, PROPS[id][2], { cast: id === 'trunk' || id === 'lamp' || id === 'lantern' || (id === 'car' || id === 'signal') && !low || leafy && !low, receive: id === 'mark', order: id === 'pool' ? 3 : id === 'mark' ? 0 : -3 }));
+            if (leafy) mesh.customDepthMaterial = mats.leafDepth;
             yield;
         }
         if (!low) {

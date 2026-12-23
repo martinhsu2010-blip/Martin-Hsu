@@ -171,7 +171,7 @@ function parade(c, rnd, T) {
         parking(T, x0 + 6, x1 - 8, Z - 5.4, -1, 0.7); parking(T, x0 + 6, x1 - 8, Z + 5.4, 1, 0.7);
         // The yard of the shops: bins behind a board fence.
         T.run('z', x1 - 4.4, z0 + 1, z0 + 8, 'plank', 1.7, { hex: 0xb08a62 }); T.run('x', z0 + 8, x1 - 4.4, x1 - 0.4, 'plank', 1.7, { hex: 0xb08a62 }); if (T.fits(x1 - 2.2, z0 + 3, 1.2)) T.add('shed', x1 - 2.2, z0 + 3, { ry: -E });
-        for (const z of [z0 + 2.4, z1 - 2.4]) for (let x = x0 + 4; x < x1 - 7; x += 8) if (Math.abs(z - Z) > 9.4) { T.tree(x, z, 1 + Math.round(x) % 2); if (T.fits(x + 4, z, 1)) T.add('bed', x + 4, z, { r: 1.1 }); }
+        for (const z of [z0 + 2.4, z1 - 2.4]) for (let x = x0 + 4; x < x1 - 7; x += 8) if (Math.abs(z - Z) > 9.4) { T.tree(x, z, 1 + Math.abs(Math.round(x)) % 2); if (T.fits(x + 4, z, 1)) T.add('bed', x + 4, z, { r: 1.1 }); }
         T.tree(x1 - 3, Z, 2); T.tree(cx, z1 - 2.6, 3);
     };
     return list;

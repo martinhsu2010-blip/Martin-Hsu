@@ -458,17 +458,14 @@ function civic(g, b, base, parts) {
 // ---- small structures of a block (city.js cell.extras). far: only what is seen from a distance.
 // Fences, park and garden structures: pieces.js.
 export function extra(g, e, base, far = false) {
-    const { x, z } = e, w = base + (e.lift || 0) + CBD.walk, stone = mat(LAYER.ASHLAR, 0xe8e0cc, 36), kerb = mat(LAYER.GRANITE, 0xcfcac0, 30), water = mat(LAYER.STUCCO, 0x5b8ea4, 60), copper = plain(0x5fa08c);
+    const { x, z } = e, w = base + (e.lift || 0) + CBD.walk, stone = mat(LAYER.ASHLAR, 0xe8e0cc, 36), kerb = mat(LAYER.GRANITE, 0xcfcac0, 30), copper = plain(0x5fa08c);
     if (e.kind === 'monument') {
         if (!far) { for (const [r, h] of [[8, 0.35], [6.6, 0.7], [5.2, 1.05]]) g.cylinder(x, w, z, r, r, h, 16, kerb); }
         g.box(x, w + 3, z, 2.7, 2.6, 2.7, stone); g.box(x, w + 5.8, z, 3.1, 0.25, 3.1, STONE, 0, 'frbltu');
         g.cylinder(x, w + 6, z, 1.45, 1.15, 27, far ? 8 : 14, stone, false); g.cylinder(x, w + 33, z, 1.2, 2, 1, 8, STONE); dome(g, x, w + 34, z, 1.5, copper, 8);
         g.cylinder(x, w + 35.4, z, 0.55, 0.42, 3.2, 6, copper); g.box(x, w + 37.8, z, 1.7, 0.16, 0.2, copper, Math.PI / 4, 'frbltu'); g.box(x, w + 39, z, 0.32, 0.4, 0.32, copper);
     } else if (far) return;
-    else if (e.kind === 'fountain') {
-        g.cylinder(x, w, z, 6.4, 6.2, 0.6, 24, kerb, false); g.cylinder(x, w + 0.42, z, 6.24, 6.24, 0.02, 24, water); g.cylinder(x, w + 0.42, z, 0.9, 0.6, 1.7, 10, STONE, false); g.cylinder(x, w + 2, z, 0.55, 2.6, 0.5, 16, STONE, false); g.cylinder(x, w + 2.44, z, 2.5, 2.5, 0.02, 16, water); g.cylinder(x, w + 2.4, z, 0.35, 0.2, 1.6, 8, STONE); 
-        for (let k = 0; k < 24; k++) { const A = (i, r) => { const a = i / 24 * Math.PI * 2; return [x + r * Math.sin(a), w + 0.6, z + r * Math.cos(a)]; }; g.quad(A(k, 6.2), A(k + 1, 6.2), A(k + 1, 5.8), A(k, 5.8), kerb); }
-    } else if (e.kind === 'flag') { g.cylinder(x, w, z, 0.09, 0.05, 9, 6, STEEL); const c = plain([0x9c4a3c, 0x2f6f8f, 0xc28f4c][Math.round(Math.abs(x)) % 3]); g.box(x + 0.95, w + 8.1, z, 0.9, 0.55, 0.015, c, 0, 'fbrtu'); }
+    else if (e.kind === 'flag') { g.cylinder(x, w, z, 0.09, 0.05, 9, 6, STEEL); const c = plain([0x9c4a3c, 0x2f6f8f, 0xc28f4c][Math.round(Math.abs(x)) % 3]); g.box(x + 0.95, w + 8.1, z, 0.9, 0.55, 0.015, c, 0, 'fbrtu'); }
     else if (e.kind === 'planter') {
         const long = e.hz > 2;
         g.box(x, w + 0.27, z, e.hx, 0.27, e.hz, kerb, 0, 'frblt'); g.box(x, w + 0.56 + (long ? 0.3 : 0.04), z, e.hx - 0.25, long ? 0.3 : 0.04, e.hz - 0.25, long ? mat(LAYER.GRAVEL, 0x4f7a3a, 12) : mat(LAYER.GRAVEL, 0x54402e, 20));
@@ -476,7 +473,7 @@ export function extra(g, e, base, far = false) {
 }
 
 // ---- street furniture archetypes, origin at pavement level, +z towards the carriageway.
-export const PROPS = ['trunk', 'lamp', 'bench', 'bin', 'bollard', 'rail', 'car', 'van', 'signal'];
+export const PROPS = ['trunk', 'lamp', 'lantern', 'bench', 'seat', 'bin', 'bollard', 'rail', 'car', 'van', 'signal'];
 export function prop(id, fine = true) {
     const g = new Geo(), iron = plain(0x2f3a3a), wood = mat(LAYER.LOUVRE, 0xa8743f, 5), bark = mat(LAYER.STUCCO, 0x6d5a45, 8);
     if (id === 'trunk') {
@@ -491,6 +488,14 @@ export function prop(id, fine = true) {
         for (let k = 0; k < 4; k++) g.box(0, 0.46, -0.18 + k * 0.13, 0.9, 0.025, 0.05, wood, 0, 'frblt');
         for (let k = 0; k < 3; k++) g.box(0, 0.62 + k * 0.14, -0.28 - k * 0.02, 0.9, 0.05, 0.02, wood, 0, 'frblt');
         for (const x of [-0.75, 0.75]) { g.box(x, 0.23, 0, 0.03, 0.23, 0.24, iron); g.box(x, 0.68, -0.3, 0.03, 0.27, 0.025, iron); }
+    } else if (id === 'lantern') {   // of the parks: 3.5 m, a glass lantern under a small roof
+        const n = fine ? 8 : 5; g.cylinder(0, 0, 0, 0.17, 0.15, 0.16, n, iron); g.cylinder(0, 0.16, 0, 0.12, 0.06, 0.5, n, iron, false); g.cylinder(0, 0.66, 0, 0.05, 0.035, 2.05, fine ? 6 : 4, iron, false); g.cylinder(0, 2.66, 0, 0.05, 0.17, 0.14, 6, iron);
+        g.cylinder(0, 2.8, 0, 0.13, 0.21, 0.42, 6, GLOW(0xffdba4), false); g.cylinder(0, 3.2, 0, 0.18, 0.28, 0.04, 6, iron, false); g.cylinder(0, 3.24, 0, 0.28, 0.05, 0.2, 6, iron); g.cylinder(0, 3.43, 0, 0.04, 0, 0.14, 5, iron);
+        if (fine) { g.box(0, 2.5, 0, 0.24, 0.018, 0.018, iron, 0, 'frbltu'); for (let k = 0; k < 6; k++) { const a = (k + 0.5) * Math.PI / 3; g.box(0.165 * Math.sin(a), 3.01, 0.165 * Math.cos(a), 0.012, 0.21, 0.025, iron, a, 'frbl'); } }
+    } else if (id === 'seat') {   // of the parks: slats on a curve between scrolled iron ends
+        const slats = fine ? [[0.29, 0.41], [0.18, 0.44], [0.07, 0.45], [-0.04, 0.445], [-0.15, 0.45], [-0.24, 0.53], [-0.28, 0.64], [-0.31, 0.75], [-0.35, 0.86], [-0.41, 0.95]] : [[0.24, 0.43], [0, 0.45], [-0.24, 0.53], [-0.31, 0.76], [-0.39, 0.93]];
+        slats.forEach(([z, y], k) => { const up = y > 0.5, w = fine ? 0.045 : 0.09; g.box(0, y, z, 0.95, up ? w : 0.017, up ? 0.017 : w, wood, 0, 'frbltu'); });
+        for (const x of [-0.88, 0.88]) { g.box(x, 0.21, 0.24, 0.025, 0.21, 0.025, iron, 0, 'frbl'); g.box(x, 0.22, -0.2, 0.025, 0.22, 0.03, iron, 0, 'frbl'); g.box(x, 0.41, 0.03, 0.027, 0.03, 0.28, iron, 0, 'frbltu'); g.box(x, 0.7, -0.31, 0.022, 0.3, 0.02, iron, 0, 'frblt'); g.box(x, 0.66, -0.02, 0.035, 0.018, 0.3, iron, 0, 'frbltu'); g.box(x, 0.54, 0.25, 0.018, 0.12, 0.018, iron, 0, 'frbl'); if (fine) g.box(x, 0.03, 0.02, 0.018, 0.018, 0.25, iron, 0, 'frblt'); }
     } else if (id === 'bin') {
         g.cylinder(0, 0.08, 0, 0.27, 0.3, 0.8, 10, mat(LAYER.LOUVRE, 0x2f5a4c, 5)); g.cylinder(0, 0.88, 0, 0.32, 0.32, 0.08, 10, iron); g.cylinder(0, 0.96, 0, 0.24, 0.1, 0.14, 10, iron);
     } else if (id === 'signal') {   // Mast on the kerb, arm over the carriageway (-x), lenses towards the drivers (+z).
@@ -535,18 +540,22 @@ function vehicle(g, van, fine) {
     if (fine) { g.box(0, 0.42, L - 0.02, W * 0.86, 0.07, 0.07, DARK, 0, 'frltu'); g.box(0, 0.42, -L + 0.02, W * 0.88, 0.07, 0.07, DARK, 0, 'rbltu'); g.box(0, 0.58, -L - 0.01, 0.26, 0.06, 0.02, WHITE, 0, 'rblt'); for (const s of [-1, 1]) g.box(s * (W + 0.07), top + 0.08, van ? 1.45 : 0.72, 0.09, 0.07, 0.05, paint); }
 }
 // Crown of leaf cards on a flattened sphere; normals point outwards, so it is lit as one volume.
-export function crown(fine = true) {
-    const g = new Geo(), n = fine ? 26 : 12;
-    for (let k = 0; k < n; k++) {
-        const y = 1 - 2 * (k + 0.5) / n, a = k * 2.39996, s = Math.sqrt(1 - y * y), N = [s * Math.sin(a), y, s * Math.cos(a)];
-        const lobe = 1.1 + 0.32 * Math.sin(2 * a + 0.6) + 0.16 * Math.sin(5 * a), c = [N[0] * lobe, 4.4 + N[1] * (0.95 + 0.2 * Math.cos(3 * a)), N[2] * lobe], t = [Math.cos(a), 0, -Math.sin(a)], b = [N[1] * t[2] - N[2] * t[1], N[2] * t[0] - N[0] * t[2], N[0] * t[1] - N[1] * t[0]];
-        const r = (fine ? 1.15 : 1.6) * (0.85 + 0.3 * ((k * 7) % 5) / 5), tilt = 0.5 * Math.sin(k * 1.7), u = [0, 1, 2].map(i => t[i] * Math.cos(tilt) + N[i] * Math.sin(tilt)), base = g.count, shade = 0.62 + 0.38 * (y * 0.5 + 0.5);
-        const m = { l: LAYER.LEAF, k: 1, t: 1, p: 0, c: [shade, shade, shade * 0.92] };
-        [[-1, -1], [1, -1], [1, 1], [-1, 1]].forEach(([p, q]) => {
-            const v = [0, 1, 2].map(i => c[i] + r * (p * u[i] + q * b[i])), o = [v[0], (v[1] - 4) * 1.1, v[2]], l = Math.hypot(...o);
-            g.vertex(v, o[0] / l, o[1] / l, o[2] / l, (p + 1) / 2, (q + 1) / 2, m);
-        });
+// shape: 1 round, 2 columnar, 3 a low wide umbrella (blossom), 4 a dome with hanging branches (willow).
+const CARD = 2.39996, TAU = Math.PI * 2;
+export function crown(fine = true, shape = 1) {
+    const g = new Geo(), n = shape === 1 ? fine ? 26 : 12 : shape === 4 ? fine ? 14 : 8 : fine ? 24 : 12, mid = [0, 4, 4.6, 3.7, 4.2][shape];
+    const leaf = (c, u, b, r, h, shade) => {
+        const base = g.count, m = { l: LAYER.LEAF, k: 1, t: 1, p: 0, c: [shade, shade, shade * 0.92] };
+        [[-1, -1], [1, -1], [1, 1], [-1, 1]].forEach(([p, q]) => { const v = [0, 1, 2].map(i => c[i] + r * p * u[i] + h * q * b[i]), o = [v[0], (v[1] - mid) * 1.1, v[2]], l = Math.hypot(...o); g.vertex(v, o[0] / l, o[1] / l, o[2] / l, (p + 1) / 2, (q + 1) / 2, m); });
         for (const o of [0, 1, 2, 0, 2, 3]) g.index(base + o);
+    };
+    for (let k = 0; k < n; k++) {
+        const y = 1 - 2 * (k + 0.5) / n, a = k * CARD, s = Math.sqrt(1 - y * y), N = [s * Math.sin(a), y, s * Math.cos(a)], t = [Math.cos(a), 0, -Math.sin(a)], b = [N[1] * t[2] - N[2] * t[1], N[2] * t[0] - N[0] * t[2], N[0] * t[1] - N[1] * t[0]];
+        const lobe = 1.1 + 0.32 * Math.sin(2 * a + 0.6) + 0.16 * Math.sin(5 * a), tilt = 0.5 * Math.sin(k * 1.7), u = [0, 1, 2].map(i => t[i] * Math.cos(tilt) + N[i] * Math.sin(tilt)), size = 0.85 + 0.3 * ((k * 7) % 5) / 5, shade = 0.62 + 0.38 * (y * 0.5 + 0.5);
+        const c = shape === 1 ? [N[0] * lobe, 4.4 + N[1] * (0.95 + 0.2 * Math.cos(3 * a)), N[2] * lobe] : shape === 2 ? [N[0] * 0.62, 5 + N[1] * 3.1, N[2] * 0.62] : shape === 3 ? [N[0] * lobe * 1.55, 3.95 + N[1] * 0.55 + 0.2 * Math.cos(3 * a), N[2] * lobe * 1.55] : [N[0] * 1.35, 5 + N[1] * 0.75, N[2] * 1.35];
+        const r = (shape === 2 ? fine ? 0.92 : 1.2 : fine ? 1.15 : 1.6) * size; leaf(c, u, b, r, shape === 2 ? r * 1.15 : r, shade);
     }
+    // The hanging branches of the willow: tall cards round the dome, a little apart at the foot.
+    if (shape === 4) for (let k = 0, m = fine ? 14 : 7; k < m; k++) { const a = k * TAU / m + 0.15 * (k % 2), d = [Math.sin(a), Math.cos(a)], out = 1.75 + 0.45 * (k % 2), l = 1.45 + 0.35 * ((k * 3) % 4) / 4, b = [d[0] * -0.14, 0.99, d[1] * -0.14]; leaf([d[0] * out, 3.55 - 0.2 * (k % 3), d[1] * out], [Math.cos(a), 0, -Math.sin(a)], b, fine ? 0.68 : 1.1, l, 0.72 + 0.12 * (k % 3)); }
     return g;
 }
