@@ -341,8 +341,10 @@ def td6(browser, url, profile, cycles):
     out = {}
     hubs = {k: v['hub'] for k, v in maps().items()}
     far_ok = all(min(((x - h[0]) ** 2 + (z - h[1]) ** 2) ** 0.5 for h in hubs.values()) >= 650 for x, z in FAR)
+    # T-034: the towns' budget, so without the sky, which the base does not have (sky=0 draws exactly what main
+    # draws: sky_check.py K7). The sky's own texture, heap and draw calls are gated in sky_check.py B2-B4.
     for side in ('main', 'head'):
-        ctx, page, errors, cdp = open_page(browser, url, profile, baseline=side == 'main')
+        ctx, page, errors, cdp = open_page(browser, url, profile, '?world=2&sky=0', baseline=side == 'main')
         page.evaluate(HELPERS)
         far = page.evaluate(VIEW, [[x, z, x, z + 20, 5, 12, False] for x, z in FAR])
         far_heap = heap(page, cdp)
