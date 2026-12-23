@@ -17,6 +17,13 @@ ROUTE = """async road => {
     for(let i=0;i<road.length;i+=16) points.push(road[i].slice(1,3));
     points.push(road.at(-1).slice(1,3));
     const steps=[0,0,0,0];
+    // Chunks load within 3 ms per update, so a slow runner skips some and holds fewer bodies for one lap.
+    // The clock stands still inside update(): every chunk loads when it is asked for, on any machine.
+    function update(x,z) {
+        const now=performance.now, t=now.call(performance);
+        performance.now=()=>t;
+        try { w.update(x,z,1/60); } finally { performance.now=now; }
+    }
     function cycle() {
         w.prime(...points[0]);
         for(const [x,z] of points) {
@@ -24,7 +31,7 @@ ROUTE = """async road => {
             PLAYER.body.aabbNeedsUpdate=true;
             camera.position.set(x,p.y+6,z);
             camera.lookAt(x-20,p.y,z);
-            w.update(x,z,1/60);
+            update(x,z);
             if(w.rebuild.level>=0) steps[w.rebuild.level]++;
             renderer.render(scene,camera);
         }

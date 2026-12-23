@@ -40,6 +40,15 @@ INIT = """
             firstFrame.done=true;
         });
     };
+    // The player's model and the first frame race each other, and the winner decides for good whether the
+    // stand-in figure was uploaded (2 geometries more, 1 texture less): two loads of the same code then
+    // differ. Always the usual order: the model after the first frame.
+    const load = window.fetch.bind(window);
+    window.fetch = async (...a) => {
+        const r = await load(...a);
+        if (/\\/Soldier\\.glb/.test(a[0]?.url || String(a[0]))) while (!window.firstFrame?.done) await new Promise(f=>setTimeout(f,10));
+        return r;
+    };
 }
 """
 VIEW = """() => {

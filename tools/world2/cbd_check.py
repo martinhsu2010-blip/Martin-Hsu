@@ -389,7 +389,11 @@ def cost(a, profile):
 
 def cb6(a, profile):
     rows = {}
-    for side, query in (('head', '?world=2'), ('main', '?world=2'), ('cbd0', '?world=2&cbd=0'), ('world1', '?cbd=1'), ('world1main', '')):
+    # T-034: the sky came after MAIN. The pages run without it (sky=0 draws exactly what main draws: sky_check.py K7) and
+    # main's index.js imports its files too, so files, heap and draw calls are compared as strictly as before.
+    index = 'js/world2/index.js'
+    old = {**MAIN, index: subprocess.check_output(['git', 'show', f'{MAIN[index]}:{index}']) + b"\nimport './sky/index.js';\n"}
+    for side, query in (('head', '?world=2&sky=0'), ('main', '?world=2'), ('cbd0', '?world=2&cbd=0&sky=0'), ('world1', '?cbd=1'), ('world1main', '')):
         seen, new = [], a.browser.new_context
 
         def patched(**kw):
@@ -405,7 +409,7 @@ def cb6(a, profile):
         else:
             a.browser.new_context = patched
             try:
-                ctx, page, errors, cdp = session(a, profile, query, help=False, baseline=side == 'main', old=MAIN)
+                ctx, page, errors, cdp = session(a, profile, query, help=False, baseline=side == 'main', old=old)
             finally:
                 a.browser.new_context = new
             heaps = [heap(page, cdp)['total'] for _ in range(3)]
