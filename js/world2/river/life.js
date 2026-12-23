@@ -67,6 +67,7 @@ function hull(a, S, m, trim, deck, keel = -0.55) {
         a.quad([-b1, y1 - 0.06, v1], [b1, y1 - 0.06, v1], [b0, y0 - 0.06, v0], [-b0, y0 - 0.06, v0], deck);
     }
     const [v, b, y] = S[0]; a.quad([b * 0.86, keel, v], [-b * 0.86, keel, v], [-b, y, v], [b, y, v], m);
+    const [u, c, z] = S[S.length - 1]; a.quad([-c, keel, u], [c, keel, u], [c * 1.02, z, u], [-c * 1.02, z, u], trim);   // the stem
 }
 const PAINT = { peniche: [0x24384a, 0x5a2a28, 0x2c4a3a], launch: [0x8a4f2c, 0xe9e4d8, 0x2f5f6f], sloop: [0xf1ede2, 0x2f5f8f, 0xb5483a], skiff: [0x3f7a72, 0xc8553d, 0xd9b04a], tjalk: [0x3a2f28, 0x2c4a5a], cafe: [0xefe6d2] };
 const window = (a, u0, y0, y1, v, n, side) => { if (side === 'r') a.quad([u0, y0, v + n], [u0, y0, v], [u0, y1, v], [u0, y1, v + n], GLASS(), PANES(Math.round(v * 3) + 70)); else a.quad([-u0, y0, v], [-u0, y0, v + n], [-u0, y1, v + n], [-u0, y1, v], GLASS(), PANES(Math.round(v * 3) + 90)); };
@@ -117,7 +118,7 @@ export function boat(g, kind, x, z, ry, tone = 0, low = false) {
         hull(a, S, plain(0xf4f1ea), plain(0x1f5f7a), wood);
         // A long glass saloon with a rounded roof, an open deck at the stern.
         const v0 = -8.4, v1 = 9.2, n = 11, d = (v1 - v0) / n;
-        for (let k = 0; k < n; k++) { const v = v0 + k * d; for (const s of [1, -1]) { const A = [s * B1, y + 0.45, v], C = [s * B1, y + 0.45, v + d], D = [s * (B1 - 0.35), roof, v + d], E = [s * (B1 - 0.35), roof, v]; if (s > 0) a.quad(C, A, E, D, GLASS(0x4f7480), PANES(k + 200)); else a.quad(A, C, D, E, GLASS(0x4f7480), PANES(k + 240)); a.bar([s * (B1 + 0.01), y + 0.42, v], [s * (B1 - 0.34), roof, v], 0.075, WHITE); }
+        for (let k = 0; k < n; k++) { const v = v0 + k * d; for (const s of [1, -1]) { const A = [s * B1, y + 0.45, v], C = [s * B1, y + 0.45, v + d], D = [s * (B1 - 0.35), roof, v + d], E = [s * (B1 - 0.35), roof, v]; if (s > 0) a.quad(C, A, E, D, GLASS(0x4f7480), PANES(k + 200)); else a.quad(A, C, D, E, GLASS(0x4f7480), PANES(k + 240)); const F = [s * (B1 + 0.03), y + 0.42, v - 0.09], H = [s * (B1 + 0.03), y + 0.42, v + 0.09], I = [s * (B1 - 0.32), roof, v + 0.09], J = [s * (B1 - 0.32), roof, v - 0.09]; if (s > 0) a.quad(H, F, J, I, WHITE); else a.quad(F, H, I, J, WHITE); }
             a.quad([0, roof + 0.32, v + d], [B1 - 0.35, roof, v + d], [B1 - 0.35, roof, v], [0, roof + 0.32, v], k % 2 ? plain(0xdfe6e2) : GLASS(0xa8c4cc)); a.quad([-B1 + 0.35, roof, v + d], [0, roof + 0.32, v + d], [0, roof + 0.32, v], [-B1 + 0.35, roof, v], k % 2 ? plain(0xdfe6e2) : GLASS(0xa8c4cc)); }
         for (const s of [1, -1]) { a.box(s * B1, y + 0.22, (v0 + v1) / 2, 0.04, 0.24, (v1 - v0) / 2, WHITE, 'frblt'); }
         a.quad([-B1, y, v1], [B1, y, v1], [B1 - 0.35, roof, v1 - 0.3], [-B1 + 0.35, roof, v1 - 0.3], GLASS(0x4f7480), PANES(222)); a.quad([B1, y, v0], [-B1, y, v0], [-B1 + 0.35, roof, v0], [B1 - 0.35, roof, v0], GLASS(0x4f7480), PANES(223));
