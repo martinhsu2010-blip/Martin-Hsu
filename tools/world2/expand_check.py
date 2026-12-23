@@ -80,6 +80,13 @@ LEAK = """async () => {
     for(let z=-1800;z<=1500;z+=16) points.push([1400+300*Math.sin(z/500),z]);
     const span=Math.hypot(points.at(-1)[0]-points[0][0],points.at(-1)[1]-points[0][1]);
     const steps=[0,0,0,0];
+    // Chunks load within 3 ms per update, so a slow runner skips some and holds fewer bodies for one lap.
+    // The clock stands still inside update(): every chunk loads when it is asked for, on any machine.
+    function update(x,z) {
+        const now=performance.now, t=now.call(performance);
+        performance.now=()=>t;
+        try { w.update(x,z,1/60); } finally { performance.now=now; }
+    }
     function cycle() {
         w.prime(...points[0]);
         for(const [x,z] of points) {
@@ -87,7 +94,7 @@ LEAK = """async () => {
             PLAYER.body.aabbNeedsUpdate=true;
             camera.position.set(x,p.y+6,z);
             camera.lookAt(x-20,p.y,z);
-            w.update(x,z,1/60);
+            update(x,z);
             if(w.rebuild.level>=0) steps[w.rebuild.level]++;
             renderer.render(scene,camera);
         }
