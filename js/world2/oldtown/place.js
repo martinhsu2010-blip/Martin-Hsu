@@ -11,7 +11,7 @@ export const rect = (x, z, ry, hx, hz) => { const c = Math.cos(ry), s = Math.sin
 export const disc = (x, z, r, n = 12) => Array.from({ length: n }, (_, k) => [x + r * Math.cos(k / n * TAU), z + r * Math.sin(k / n * TAU)]);
 // Half sizes of the outlines (turned with the piece): table with chairs and parasol, small table at a wall, stall with its counter ...
 export const FOOT = { cafe: [1.32, 1.32], bistro: [0.92, 0.42], bench: [1.0, 0.36], planter: [0.62, 0.62], crate: [0.95, 0.4], stall: [1.55, 1.25], car: [0.95, 2.25], tree: [0.45, 0.45], blossom: [0.4, 0.4], lamp: [0.28, 0.28], bollard: [0.17, 0.17], pot: [0.36, 0.36], menu: [0.32, 0.25] };
-export const STALLS = ['fruit', 'flowers', 'bread', 'cheese', 'crafts', 'hot food'];
+// The goods of a stall, by its number: fruit, flowers, bread, cheese, crafts, hot food.
 export const WIDTH = { kerb: { axis: 2.1, avenue: 1.3, street: 0.95, ring: 1.5, quay: 1 }, clear: 1.85 };
 const CELL = 12, key = (i, j) => (i + 2048) * 4096 + j + 2048;
 
@@ -117,7 +117,7 @@ export function furnish(city) {
     // Facing the centre of a circle (inward) or away from it.
     const face = (c, x, z, out = false) => Math.atan2((c.x - x) * (out ? -1 : 1), (c.z - z) * (out ? -1 : 1));
     // ---- river square: half-round, open to the river; column, two fountains, arcades (plan.js), gate, cafes
-    const rs = SQ.river, tables = (list, cloth) => { for (const [x, z, ry] of list) put('cafe', x, z, ry, cloth); };
+    const rs = SQ.river;
     special({ id: 'column', kind: 'column', x: rs.x, z: 637, hx: 3.4, hz: 3.4, h: 25 });
     for (const q of [1, -1]) water({ id: 'river' + q, kind: 'tiered', x: rs.x + q * 35, z: 645, r: 6.4 });
     { const g = polar(rs, 79, 90); special({ id: 'gate', kind: 'gate', x: g[0], z: g[1], hx: 15.4, hz: 6.4, h: 22 }); }
