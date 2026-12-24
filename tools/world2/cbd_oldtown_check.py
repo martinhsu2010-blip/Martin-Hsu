@@ -351,6 +351,14 @@ LOOP = """async ([kind, dtMs, part, parts]) => {
 }"""
 
 
+# The still views step aside until no parasol is within 2 m: cloth nearer than the near plane is cut there, and the cut moves
+# with the near plane as surfaces do that fight for one depth.
+CLEAR = """async v => {
+    const P = (await import('/js/world2/oldtown/plan.js')).planCity().props, near = (x, z) => [...P.bistro, ...P.square].some(e => Math.hypot(e[0] - x, e[1] - z) < 2);
+    return v.map(C.abs).map(([x, y, z]) => { let k = 0; while (near(x + 0.5 * k, z) && k < 40) k = k > 0 ? -k : 1 - k; return [x + 0.5 * k, y, z]; });
+}"""
+
+
 def frames(a, profile):
     """--kind stills,car,foot,air. Every kind is cut into the same number of parts."""
     part, n = parts(a)
@@ -359,7 +367,7 @@ def frames(a, profile):
     r = {}
     for kind in a.kind.split(','):
         if kind == 'stills':
-            pts = page.evaluate('v => v.map(C.abs).map(p => p.slice(0, 3))', SOUTH + ACROSS)
+            pts = page.evaluate(CLEAR, SOUTH + ACROSS)
             r[kind] = page.evaluate(bc.STILLS, [pts, part, n])
         else:
             r[kind] = page.evaluate(LOOP, [kind, dict(car=160, foot=200, air=160)[kind], part, n])
