@@ -11,6 +11,11 @@ import { STREETS as OLD_STREETS, SQ as OLD_SQ, HEADS as OLD_HEADS, inside as inO
 import { town as planResort, LANDMARKS as RESORT_MARKS, STACKS } from '../../js/world2/resort/plan.js';
 import { ground as resortGround, inZone as inResort } from '../../js/world2/resort/land.js';
 import { WALLS as RESORT_WALLS } from '../../js/world2/resort/types.js';
+import * as TOKYO from '../../js/world2/tokyo/land.js';
+import * as TNET from '../../js/world2/tokyo/net.js';
+import { loadPlan as planTokyo, cornersOf } from '../../js/world2/tokyo/plan.js';
+import { KITS as TOKYO_KITS } from '../../js/world2/tokyo/kits.js';
+import { units as tokyoUnits, BIG as TOKYO_WHEEL } from '../../js/world2/tokyo/landmarks.js';
 // World 2 island preview: the current terrain and the S2e-2 relief, from 16 m heightmaps (Int16, decimetres).
 const G = { x0: -1760, z0: -2900, step: 16, nx: 285, nz: 395 };
 const OLD = [[-1450,-1000],[-1300,-1300],[-900,-1450],[-400,-1380],[100,-1450],[260,-1250],[330,-1000],[300,-600],[380,-300],[420,200],[395,620],[400,900],[560,1150],[520,1400],[300,1500],[0,1450],[-300,1500],[-700,1420],[-1100,1300],[-1400,1000],[-1500,500],[-1550,0],[-1520,-500]];
@@ -227,15 +232,54 @@ const resort = new THREE.Group(); world.add(resort);
     resort.userData.count = T.houses.length; resort.userData.km = T.streets.reduce((s, q) => s + q.length, 0) / 1000;
     resort.userData.labels = [['西岸度假城 Cliff resort', -1590, -30, 95], ['港灣 Harbour', -1560, 60, 12], ['大教堂山城 Cathedral hill', C.x, C.z, C.y + 55], ['白色崖村 White village', -1490, -400, 60], ['藍頂教堂 Blue dome', K.blue.x, K.blue.z, 45], ['磚教堂 Brick church', K.brick.x, K.brick.z, 60], ['風車 Windmills', -1545, -230, 50], ['要塞 Harbour fort', K.fort.x, K.fort.z, 20], ['海岸旅館 Cliff hotel', K.hotelS.x, K.hotelS.z, 62], ['北海灘 North cove', -1606, -522, 10], ['南海灘 South cove', -1600, 314, 10], ['北海岸路 Coast road', half(north)[0], half(north)[2], half(north)[1] + 12], ['南海岸路 Coast road', half(south)[0], half(south)[2], half(south)[1] + 12]].map(([n, x, z, h]) => { label(n, x, 0, z); const l = labels.children.at(-1); l.userData.h = h; return l; });
 }
+// T-039: the north-east city of ?tokyo=1 from the game's own plan (js/world2/tokyo): ground on an 8 m grid (shrine hill,
+// quays), carriageways, pavements and crossings, canal, paddies, every building in its colour and height, the landmarks.
+const tokyo = new THREE.Group(); world.add(tokyo);
+{
+    const P = planTokyo(), pos = [], cs = [], c = new THREE.Color(), TAU = Math.PI * 2, at = TOKYO.withTown(() => -9);
+    const tri = (...T) => { for (const p of T) { pos.push(...p); cs.push(c.r, c.g, c.b); } };
+    const up = (R, y, hex) => { c.setHex(hex); const h = R.map(p => typeof y === 'function' ? y(p[0], p[1]) : y); for (let i = 1; i < R.length - 1; i++) tri([R[0][0], h[0], R[0][1]], [R[i][0], h[i], R[i][1]], [R[i + 1][0], h[i + 1], R[i + 1][1]]); };
+    const wall = (R, y0, y1, hex) => R.forEach((a, i) => { const b = R[(i + 1) % R.length]; c.setHex(hex).multiplyScalar(0.82 + 0.18 * Math.sin(Math.atan2(b[1] - a[1], b[0] - a[0]))); tri([a[0], y0, a[1]], [b[0], y0, b[1]], [b[0], y1, b[1]]); tri([a[0], y0, a[1]], [b[0], y1, b[1]], [a[0], y1, a[1]]); });
+    const roof = (R, y0, y1, hex) => { const m = [0, 1].map(k => R.reduce((s, p) => s + p[k], 0) / R.length); R.forEach((a, i) => { const b = R[(i + 1) % R.length]; c.setHex(hex).multiplyScalar(0.8 + 0.2 * Math.sin(Math.atan2(b[1] - a[1], b[0] - a[0]))); tri([a[0], y0, a[1]], [b[0], y0, b[1]], [m[0], y1, m[1]]); }); };
+    const round = (x, z, r, n = 12) => Array.from({ length: n }, (_, k) => [x + r * Math.sin(k / n * TAU), z + r * Math.cos(k / n * TAU)]), box = (x, z, r) => [[x - r, z - r], [x + r, z - r], [x + r, z + r], [x - r, z + r]];
+    const bar = (p, q, r, hex) => { c.setHex(hex); const l = Math.hypot(q[0] - p[0], q[2] - p[2]) || 1, u = -(q[2] - p[2]) / l * r, v = (q[0] - p[0]) / l * r; tri([p[0] - u, p[1], p[2] - v], [q[0] - u, q[1], q[2] - v], [q[0] + u, q[1], q[2] + v]); tri([p[0] - u, p[1], p[2] - v], [q[0] + u, q[1], q[2] + v], [p[0] + u, p[1], p[2] + v]); };
+    const S = 8, [x0, z0, x1, z1] = TOKYO.REGION;
+    for (let x = x0; x < x1; x += S) for (let z = z0; z < z1; z += S) {
+        const Q = [[x, z], [x + S, z], [x + S, z + S], [x, z + S]]; if (!Q.every(p => TOKYO.inside(...p))) continue;
+        const h = Q.map(p => TOKYO.hillY(...p) > 5.5 ? at(...p) : TOKYO.plane(...p)); if (Math.max(...h) > 7.5) c.copy(colourOf(h[0])); else c.setHex(0xb9b7ae); tri([x, h[0], z], [x, h[3], z + S], [x + S, h[1], z]); tri([x + S, h[1], z], [x, h[3], z + S], [x + S, h[2], z + S]);
+    }
+    for (const q of TNET.WALKWAYS) up(q, (x, z) => TOKYO.plane(x, z) + 0.7, 0xcfc6b4);
+    for (const q of TNET.ROADS) up(q, (x, z) => TOKYO.plane(x, z) + 1, 0x54575c);
+    for (let q = 0; q < TNET.canal.len; q += 8) { const a = TNET.along(TNET.canal, q), b = TNET.along(TNET.canal, Math.min(TNET.canal.len, q + 8)), h = TNET.WATER.half, e = (o, k, m) => [o.x + o.nx * k * m, o.z + o.nz * k * m]; up([e(a, 1, h), e(b, 1, h), e(b, -1, h), e(a, -1, h)], TOKYO.plane(a.x, a.z) + 0.35, 0x3d8fb8); for (const k of [1, -1]) { up([e(a, k, h), e(b, k, h), e(b, k, 19), e(a, k, 19)], TOKYO.plane(a.x, a.z) + 0.6, 0xd8cdb8); const t = e(a, k, 12.5); if (!TNET.onRoad(...t, 2)) roof(round(...t, 2.6, 6), TOKYO.plane(a.x, a.z) + 2, TOKYO.plane(a.x, a.z) + 7, 0xf0a8c0); } }
+    for (const f of P.fields) up(cornersOf(f), f.y + 0.7, [0x6f9c4a, 0x5f8f6a, 0x86a552][f.kind % 3]);
+    for (const f of P.lots) up(cornersOf(f), f.y + 0.7, 0x86a86a);
+    for (const h of P.houses) { const K = TOKYO_KITS[h.kit], R = cornersOf(h), col = K.cols[h.col % K.cols.length], tiled = h.f === 'old' || h.f === 'low'; wall(R, h.y - 1, h.y + h.h, col); if (tiled) roof(R, h.y + h.h, h.y + h.h + 2.2, h.f === 'old' ? 0x53595c : 0x7a5148); else up(R, h.y + h.h, 0xa8a69f); }
+    const M = P.marks, big = tokyoUnits(P), wheel = TOKYO_WHEEL;
+    for (const u of big) if (/railway/.test(u.id)) up(box(u.cx, u.cz, 6), u.y + 9, 0x3f7a58);
+    { const o = M.tower, y = o.y, H = [[23, 0], [15, 30], [9, 90], [6, 150], [4, 200], [2, 260], [0.6, 306]]; for (let i = 1; i < H.length; i++) for (const [sx, sz] of [[1, 1], [1, -1], [-1, -1], [-1, 1]]) { const [r, a] = H[i - 1], [s, b] = H[i], p = [o.x + sx * r, y + a, o.z + sz * r], q = [o.x + sx * s, y + b, o.z + sz * s]; for (let k = 0; k < 4; k++) { const m = t => p.map((v, j) => v + (q[j] - v) * t); bar(m(k / 4), m((k + 1) / 4), Math.max(0.8, r * 0.1), (i * 4 + k) % 2 ? 0xf4f2ee : 0xd8432f); } } const R = round(o.x, o.z, 13); wall(R, y + 146, y + 156, 0xf4f2ee); up(R, y + 156, 0xd8432f); }
+    { const n = 24; for (let k = 0; k < n; k++) { const p = t => { const a = t / n * TAU, u = wheel.R * Math.sin(a); return [wheel.x + u * Math.cos(wheel.ry), M.wheel.y + wheel.hub + wheel.R * Math.cos(a), wheel.z - u * Math.sin(wheel.ry)]; }; bar(p(k), p(k + 1), 1.2, k % 2 ? 0xe8507a : 0xf4f2ee); bar([wheel.x, M.wheel.y + wheel.hub, wheel.z], p(k), 0.3, 0xf4f2ee); } }
+    { const o = M.temple; for (let k = 0; k < 7; k++) { const r = 5 - k * 0.45, y = o.y + 2 + k * 4.6; wall(box(o.x, o.z, r), y, y + 3.2, 0x9c3327); roof(box(o.x, o.z, r + 2), y + 3.2, y + 5.4, 0x3f5550); } }
+    { const o = TOKYO.HILL; wall(box(o.x, o.z - 4, 8), o.top, o.top + 6, 0xb9432f); roof(box(o.x, o.z - 4, 11), o.top + 6, o.top + 12, 0x3f5550); }
+    { const { a, b, half } = TOKYO.PIER, l = Math.hypot(b[0] - a[0], b[1] - a[1]), n = [-(b[1] - a[1]) / l * half, (b[0] - a[0]) / l * half]; up([[a[0] + n[0], a[1] + n[1]], [b[0] + n[0], b[1] + n[1]], [b[0] - n[0], b[1] - n[1]], [a[0] - n[0], a[1] - n[1]]], 4.6, 0xa8835c); }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(cs, 3));
+    const mesh = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 })); mesh.name = 'tokyo'; tokyo.add(mesh);
+    tokyo.userData.count = P.houses.length; tokyo.userData.km = TNET.streets.reduce((s, q) => s + q.len, 0) / 1000;
+    tokyo.userData.labels = [['東京城 Tokyo', 1200, -1180, 190], ['霓虹十字區 Neon crossing', 830, -1270, 75], ['水岸高樓 Finance waterfront', 1390, -1430, 235], ['展望塔 Observation tower', M.tower.x, M.tower.z, 325], ['胡同老街 Old lanes', 760, -920, 45], ['電器街 Electric street', 1340, -920, 60], ['港口 Harbour', 1844, -1031, 45], ['摩天輪 Ferris wheel', wheel.x, wheel.z, 70], ['櫻花運河 Cherry canal', 1080, -1315, 40], ['神社山 Shrine hill', 950, -1860, 50]].map(([n, x, z, h]) => { label(n, x, 0, z); const l = labels.children.at(-1); l.userData.h = h; return l; });
+}
 async function load(name) { if (!maps[name]) maps[name] = new Int16Array(await (await fetch(`./island_${name}.bin`)).arrayBuffer()); return maps[name]; }
+// The towns this city replaces: their boxes and labels go while it is shown.
+function hideOldTowns() { const box = towns.userData.box, m = new THREE.Matrix4(), p = new THREE.Vector3(), q = new THREE.Quaternion(), s = new THREE.Vector3(); const ids = Object.keys(TOWN_MAPS); let k = 0; towns.userData.list.forEach((t, i) => { const off = tokyo.visible && TOKYO.REPLACES.includes(ids[i]); towns.userData.labels[i].visible = !off; for (const b of t.map.buildings) { box.getMatrixAt(k, m); m.decompose(p, q, s); box.setMatrixAt(k++, m.compose(p, q, s.set(b[3], off ? 0.001 : 8, b[4]))); } }); box.instanceMatrix.needsUpdate = true; }
 async function setMap(name) { let a = await load(name === 'river' && document.getElementById('old').checked ? 'oldtown' : name); const city = document.getElementById('bay').checked;
   if (city) { a = a.slice(); for (let j = 0; j < G.nz; j++) for (let i = 0; i < G.nx; i++) { const x = G.x0 + i * G.step, z = G.z0 + j * G.step, k = j * G.nx + i; if (x > 330 && x < 1470 && z > 1790 && z < 2480) a[k] = Math.round(bayLand(x, z, a[k] / 10) * 10); } }
   if (resort.visible = document.getElementById('resort').checked) { const was = await load('s2e2'), now = await load('resort'); a = a.slice(); for (let k = 0; k < a.length; k++) { const x = G.x0 + k % G.nx * G.step, z = G.z0 + Math.floor(k / G.nx) * G.step; if ([-24, 24].every(d => inResort(x + d, z) && inResort(x, z + d))) a[k] = -400; else if (now[k] !== was[k]) a[k] = now[k]; } }
+  if (tokyo.visible = document.getElementById('tokyo').checked) { const was = await load('s2e2'), now = await load('tokyo'); a = a.slice(); for (let k = 0; k < a.length; k++) { const x = G.x0 + k % G.nx * G.step, z = G.z0 + Math.floor(k / G.nx) * G.step; if (x > 380 && x < 2140 && z > -1920 && z < -520 && [-24, 24].every(d => TOKYO.inside(x + d, z) && TOKYO.inside(x, z + d))) a[k] = -20; else if (now[k] !== was[k]) a[k] = now[k]; } }
+  for (const l of tokyo.userData.labels) l.visible = tokyo.visible; hideOldTowns();
   for (const l of resort.userData.labels) l.visible = resort.visible;
   maps.name = name; showBay(city); maps.cur = a; build(a); riverY(); townY(); cbdY(); great.visible = name === 'river'; oldTown.visible = great.visible && document.getElementById('old').checked; for (const l of great.userData.labels) l.visible = great.visible; for (const l of oldTown.userData.labels) l.visible = oldTown.visible; document.querySelectorAll('[data-m]').forEach(b => b.classList.toggle('on', b.dataset.m === name)); }
 const V = { top: [[-700, 6600, 6000], [550, 0, 250]], sol: [[650, 420, 450], [1450, 60, -420]], river: [[1500, 480, 800], [2150, 20, -20]], bay: [[2100, 320, 900], [2480, 0, 300]], ridge: [[-300, 700, -1000], [500, 30, -2150]], beach: [[2250, 160, -480], [2650, 0, -800]],
     baycity: [[1330, 520, 2960], [880, 60, 2060]], baylake: [[1010, 130, 2330], [900, 60, 2010]], baycanal: [[560, 190, 2330], [905, 20, 2130]],
     resort: [[-2150, 420, 60], [-1450, 30, -40]], resorthill: [[-1720, 230, 420], [-1420, 90, 260]], resortwhite: [[-1840, 210, -330], [-1500, 70, -400]],
+    tokyo: [[330, 1150, 60], [1240, 120, -1240]], tokyotower: [[1990, 560, -2080], [1570, 330, -1660]], tokyocanal: [[2160, 330, -780], [1460, 40, -1090]], tokyoharbour: [[2330, 420, -1120], [1880, 30, -960]],
     towns: [[1150, 3600, 2400], [1150, 0, 300]], cbd: [[-180, 1500, 1100], [-220, 60, -240]], greatriver: [[-560, 330, 860], [-60, 0, 450]], weir: [[-430, 150, 560], [-600, 0, 430]], oldtown: [[-92, 460, 330], [-92, 20, 830]], marketpark: [[182, 190, 760], [182, 20, 985]],
     park: [[-470, 640, -100], [-420, 0, -220]], mansions: [[560, 260, -120], [290, 0, -400]], terraces: [[-430, 200, -500], [-420, 0, -700]], founders: [[180, 200, -330], [180, 0, -462]], square: [[-300, 330, -60], [-300, 20, -340]] };
 function go(k) { controls.lookFrom(new THREE.Vector3(...V[k][0]), new THREE.Vector3(...V[k][1])); }
@@ -244,9 +288,9 @@ document.querySelectorAll('[data-v]').forEach(b => b.onclick = () => go(b.datase
 document.getElementById('lab').onchange = e => labels.visible = e.target.checked;
 document.getElementById('ex').onchange = applyEx;
 document.getElementById('cbd').onchange = e => { cbd.visible = cbd.userData.label.visible = e.target.checked; for (const l of cbd.userData.places) l.visible = e.target.checked; };
-document.getElementById('bay').onchange = document.getElementById('old').onchange = document.getElementById('resort').onchange = () => setMap(maps.name);
+document.getElementById('bay').onchange = document.getElementById('old').onchange = document.getElementById('resort').onchange = document.getElementById('tokyo').onchange = () => setMap(maps.name);
 document.getElementById('towns').onchange = e => { towns.visible = e.target.checked; };
 addEventListener('resize', () => { renderer.setSize(innerWidth, innerHeight); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); });
 await setMap('river'); go('top');
 (function loop() { renderer.render(scene, camera); requestAnimationFrame(loop); })();
-window.__preview = { setMap, go, ready: true, towns: towns.userData.list.length, townBuildings: towns.userData.box.count, cbdBuildings: cbd.userData.count, bayBuildings: bay.userData.count, places: cbd.userData.places.length, river: great.userData.labels.length, oldTownHouses: oldTown.userData.houses, resortHouses: resort.userData.count, resortKm: +resort.userData.km.toFixed(2) };
+window.__preview = { setMap, go, ready: true, towns: towns.userData.list.length, townBuildings: towns.userData.box.count, cbdBuildings: cbd.userData.count, bayBuildings: bay.userData.count, places: cbd.userData.places.length, river: great.userData.labels.length, oldTownHouses: oldTown.userData.houses, resortHouses: resort.userData.count, resortKm: +resort.userData.km.toFixed(2), tokyoHouses: tokyo.userData.count, tokyoKm: +tokyo.userData.km.toFixed(2) };

@@ -2,29 +2,32 @@
 // --resort: with the cliff town of ?resort=1 (js/world2/resort): its own ground, harbour, coves, hills and coast roads, written to island_resort.bin.
 // --river: with the great river of ?cbd=1 (js/world2/river), written to island_river.bin.
 // --oldtown: with the river and the levelled slope of the old town (js/world2/oldtown), written to island_oldtown.bin.
+// --tokyo: with the north-east city of ?tokyo=1 (js/world2/tokyo): its levelled plain, shrine hill, canal and quays, written to island_tokyo.bin.
 import { readFileSync, writeFileSync } from 'node:fs';
 import { bakeTerrain, heightFn, GRID } from '../../js/world2/terrain.js';
-import { ROADS2, JUNCTIONS } from '../../js/world2/roads.js';
+import { ROADS2, JUNCTIONS, DECKS } from '../../js/world2/roads.js';
 
 const old = process.argv.includes('--oldtown') ? await import('../../js/world2/oldtown/land.js') : null, river = old || process.argv.includes('--river') ? await import('../../js/world2/river/world.js') : null, file = process.argv.slice(2).find(a => !a.startsWith('--'));
 const resort = process.argv.includes('--resort') ? await import('../../js/world2/resort/land.js') : null;
+const tokyo = process.argv.includes('--tokyo') ? await import('../../js/world2/tokyo/land.js') : null, net = tokyo?.cut(ROADS2, JUNCTIONS, DECKS);
 const bake = () => river ? bakeTerrain({ roads: ROADS2, junctions: JUNCTIONS }) : bakeTerrain(), terrain = bake(), { heightAt } = terrain;
 if (river) river.dig(terrain);
 if (old) old.dig(terrain, ROADS2);
-const before = resort ? bake().heightAt : null;
+const before = resort || tokyo ? bake().heightAt : null;
 if (resort) resort.dig(terrain);
+if (tokyo) tokyo.dig(terrain, net.roads);
 const nx = 285, nz = 395, step = 16;
 // River and old town change nothing outside their boxes: the rest is the published map, byte for byte.
 const within = (x0, x1, z0, z1) => (x, z) => x >= x0 && x <= x1 && z >= z0 && z <= z1, B = river?.BOX, boxes = river ? [within(B.x0, B.x1, B.z0, B.z1)] : [];
 if (old) boxes.push(within(...old.BOX));
-const out = river || resort ? readFileSync(new URL('./island_s2e2.bin', import.meta.url)) : Buffer.alloc(nx * nz * 2);
+const out = river || resort || tokyo ? readFileSync(new URL('./island_s2e2.bin', import.meta.url)) : Buffer.alloc(nx * nz * 2);
 for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) {
     const x = -1760 + i * step, z = -2900 + j * step;
     const inside = x >= GRID.x0 && x <= GRID.x0 + (GRID.nx - 1) * GRID.step &&
         z >= GRID.z0 && z <= GRID.z0 + (GRID.nz - 1) * GRID.step;
-    const town = resort && (resort.inZone(x, z) || inside && Math.abs(heightAt(x, z) - before(x, z)) >= 0.05);
-    if ((river || resort) && !town && !boxes.some(f => f(x, z))) continue;
-    const h = resort && resort.inZone(x, z) ? resort.ground.at(x, z) : inside ? heightAt(x, z) : heightFn(x, z);
+    const town = tokyo ? tokyo.inside(x, z) || inside && Math.abs(heightAt(x, z) - before(x, z)) >= 0.05 : resort && (resort.inZone(x, z) || inside && Math.abs(heightAt(x, z) - before(x, z)) >= 0.05);
+    if ((river || resort || tokyo) && !town && !boxes.some(f => f(x, z))) continue;
+    const h = tokyo && tokyo.inside(x, z) ? tokyo.withTown(inside ? heightAt : heightFn)(x, z) : resort && resort.inZone(x, z) ? resort.ground.at(x, z) : inside ? heightAt(x, z) : heightFn(x, z);
     out.writeInt16LE(Math.round(h * 10), 2 * (j * nx + i));
 }
-writeFileSync(file ?? new URL(resort ? './island_resort.bin' : old ? './island_oldtown.bin' : river ? './island_river.bin' : './island_s2e2.bin', import.meta.url), out);
+writeFileSync(file ?? new URL(tokyo ? './island_tokyo.bin' : resort ? './island_resort.bin' : old ? './island_oldtown.bin' : river ? './island_river.bin' : './island_s2e2.bin', import.meta.url), out);
