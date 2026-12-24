@@ -999,3 +999,4 @@ T-037 western cliff resort town designed and approved (D-377); prompt `specs/T-0
 T-036 DONE (Claude-impl, reviewed by Claude): merged #538 (D-378), released vh-2026-12-24-02. Phone test pending. Next: T-032 L3b-2 south city, T-037 resort. To fix: downtown cbd offline file list does not replay cbd/ modules or shops.js on a first visit (older than T-036).
 T-036 phone test OK; 27-round frame-time gate passes.
 T-037 DONE (Claude-impl, reviewed by Claude): merged #539 (D-379), released vh-2026-12-24-03. Phone test pending. Waiting: T-032 L3b-2 south city (#536). To fix: western sky wedges (older than T-037), resort backdrop hills, resort load time.
+T-038 new world as default (D-380): prompt `specs/T-038-claude-impl-prompt.md`, Claude-impl, starts after #536 is released.
