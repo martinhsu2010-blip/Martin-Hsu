@@ -13,7 +13,7 @@
 import { PALETTE } from './plan.js';
 import { BAND } from './water.js';
 import { lin } from '../cbd/geometry.js';
-import { shopGlsl, SET_GLSL } from '../shops.js';
+import { shopGlsl, shopUniform, measure, SET_GLSL } from '../shops.js';
 export { lightMaterials } from '../cbd/material.js';
 // The glass and the water mirror the sky of T-034 as downtown's do (sky/index.js, render): the zenith behind its
 // clouds, and at night the moon in place of the sun.
@@ -161,20 +161,23 @@ vec3 facade( vec3 N, vec3 V, float dist ) {
     return c;
 }
 ${shopGlsl({ layer: L.SHOPS, low })}
-vec3 shop( vec3 N, vec3 V, float dist, float pixel ) {
+vec3 shop( vec3 N, vec3 V, float dist ) {
     float trade = floor( vUvw.x / 64.0 + 0.0001 ), x = max( vUvw.x - 64.0 * trade, 0.0 ), high = vMat.w * 0.1, y = vUvw.y * high, wide = floor( vMat.x + 0.5 ) * 0.1, code = floor( vMat.z + 0.5 );
     float mute = step( 63.5, code ), variant = floor( mod( code, 64.0 ) / 16.0 ), name = mod( code, 16.0 ), whole = step( 25.4, wide );
     vec2 w = max( vec2( fwidth( vUvw.x ), fwidth( y ) ), 0.0005 );
     vec3 T = vec3( N.z, 0.0, - N.x ), light = vAmb + vSun;
     float facing = max( dot( N, V ), 0.05 ), top = 0.77 * high;
-    // The room is one box behind the whole front (shops.js); all round a pavilion it has no ends.
-    vec3 room = shopRoom( vec2( x + whole * 216.0, y ), vec2( mix( wide, 512.0, whole ), max( 0.71 * high, 2.6 ) ), trade, variant, vec3( - dot( V, T ), - V.y, facing ), pixel * dist, dist, vAmb + vSun * 0.3 );
-    vec3 r = reflect( - V, N ), glass = mix( room, min( skyAt( r ), vec3( 2.0 ) ) * 0.7, 0.10 + 0.75 * pow( 1.0 - facing, 4.0 ) );
     // Mullions about every 1.6 m, a plinth, a door with a rail over it, a pier between two shops.
     float n = whole > 0.5 ? 1.8 : wide / max( floor( wide / 1.6 + 0.5 ), 1.0 ), pane = floor( x / n ), end = min( x, wide - x );
     float frame = max( cover( x / n + 0.018, 0.036, w.x / n ), 1.0 - smoothstep( 0.16 - w.y, 0.16 + w.y, y ) );
     float at = whole > 0.5 ? mod( pane, 6.0 ) : pane, door = trade < 13.5 ? 1.0 - step( 0.5, abs( at - 1.0 ) ) : 0.0, u = fract( x / n ) * n;
     frame = max( frame, door * max( clamp( ( 0.05 - abs( y - 2.35 ) ) / w.y + 0.5, 0.0, 1.0 ) * min( 1.0, 0.1 / w.y ), max( clamp( ( 0.09 - min( u, n - u ) ) / w.x + 0.5, 0.0, 1.0 ), min( 1.0, 0.03 / w.x ) * clamp( ( 0.02 - abs( u - 0.24 ) ) / w.x + 0.5, 0.0, 1.0 ) * step( abs( y - 1.1 ), 0.22 ) ) ) );
+    // The room is one box behind the whole front (shops.js); all round a pavilion it has no ends. Not where the fascia hides it.
+    vec3 glass = vec3( 0.0 );
+    if ( y < top + 0.03 && frame < 0.99 ) {
+        vec3 room = shopRoom( vec2( x + whole * 216.0, y ), vec2( mix( wide, 512.0, whole ), max( 0.71 * high, 2.6 ) ), trade, variant, vec3( - dot( V, T ), - V.y, facing ), uPixel * dist, dist, vAmb + vSun * 0.3 );
+        vec3 r = reflect( - V, N ); glass = mix( room, min( skyAt( r ), vec3( 2.0 ) ) * 0.7, 0.10 + 0.75 * pow( 1.0 - facing, 4.0 ) );
+    }
     vec3 c = mix( glass, vec3( 0.16, 0.17, 0.18 ) * light, frame );
     float pier = whole > 0.5 ? 0.0 : clamp( ( 0.17 - end ) / w.x + 0.5, 0.0, 1.0 );
     c = mix( c, vec3( 0.60, 0.55, 0.47 ) * ( light + WARM * uNight * 0.3 ), pier );
@@ -207,9 +210,7 @@ vec3 road( vec3 c ) {
 void main() {
     float kind = floor( vMat.y + 0.5 );
     vec3 light = vAmb + vSun${mode === 'ground' ? ' * getShadowMask()' : ''};
-    float above = max( vWorld.y - uBase, 0.0 );${mode === 'solid' ? `
-    vec3 eye = normalize( cameraPosition - vWorld ), turn = fwidth( eye );
-    float pixel = 0.7 * length( turn );      // the angle of a pixel` : ''}
+    float above = max( vWorld.y - uBase, 0.0 );
     vec3 spill = WARM * uNight * ( 0.42 / ( 1.0 + 0.03 * above * above ) + 0.015 );
     ${mode === 'leaf' ? `vec4 texel = texture( uLayers, vec3( vUvw, floor( vMat.x + 0.5 ) ) );
     // Mip levels lose coverage: the threshold follows them, so crowns keep their body far away.
@@ -228,7 +229,7 @@ void main() {
     V /= max( dist, 0.01 );
     if ( kind > 1.5 && kind < 2.5 ) c = facade( N, V, dist );
     else if ( kind > 5.5 && kind < 6.5 ) { c = facade( N, V, dist ) + band( vWorld.y, vMat.z ) * uNight * ( 0.16 + 2.6 * cover( vUvw.y + 0.02, 0.18, max( abs( dFdx( vUvw.y ) ) + abs( dFdy( vUvw.y ) ), 0.0008 ) ) ); }
-    else if ( kind > 2.5 && kind < 3.5 ) c = shop( N, V, dist, pixel );
+    else if ( kind > 2.5 && kind < 3.5 ) c = shop( N, V, dist );
     else if ( kind > 3.5 && kind < 4.5 ) {
         // Halls (layer 1): lamps at the floor, darker upwards, mullions and storeys in front.
         vec2 w = abs( dFdx( vUvw ) ) + abs( dFdy( vUvw ) );
@@ -287,11 +288,11 @@ export function layerTexture(T, data, size, anisotropy) {
 
 export function createMaterials(T, layers, low = false) {
     const shared = {
-        uLayers: { value: layers }, uSunDir: { value: new T.Vector3(0, 1, 0) }, uSunCol: { value: new T.Color(0, 0, 0) }, uSky: { value: new T.Color(0.3, 0.3, 0.3) }, uGround: { value: new T.Color(0.1, 0.1, 0.1) },
+        uLayers: { value: layers }, uShop: shopUniform(), uPixel: { value: 0.001 }, uSunDir: { value: new T.Vector3(0, 1, 0) }, uSunCol: { value: new T.Color(0, 0, 0) }, uSky: { value: new T.Color(0.3, 0.3, 0.3) }, uGround: { value: new T.Color(0.1, 0.1, 0.1) },
         uHorizon: { value: new T.Color(0.6, 0.6, 0.6) }, uZenith: { value: new T.Color(0.2, 0.3, 0.6) }, uNight: { value: 0 }, uBase: { value: 4.7 }, uTime: { value: 0 }, uNearTrees: { value: new T.Vector4(0, 0, 0, 0) }
     };
-    const make = (name, mode, options = {}) => new T.ShaderMaterial({ name, uniforms: { ...T.UniformsUtils.merge([T.UniformsLib.fog, options.lights ? T.UniformsLib.lights : {}]), ...shared },
-        vertexShader: VERT, fragmentShader: FRAG(mode, low), vertexColors: true, fog: true, ...options });
+    const make = (name, mode, options = {}) => { const m = new T.ShaderMaterial({ name, uniforms: { ...T.UniformsUtils.merge([T.UniformsLib.fog, options.lights ? T.UniformsLib.lights : {}]), ...shared },
+        vertexShader: VERT, fragmentShader: FRAG(mode, low), vertexColors: true, fog: true, ...options }); if (mode === 'solid') m.onBeforeRender = measure(shared.uPixel); return m; };
     const pool = new T.ShaderMaterial({ name: 'W2 bay pool', uniforms: { ...T.UniformsUtils.clone(T.UniformsLib.fog), uNight: shared.uNight }, vertexShader: POOL_VERT, fragmentShader: POOL_FRAG,
         vertexColors: true, fog: true, transparent: true, depthWrite: false, blending: T.AdditiveBlending, polygonOffset: true, polygonOffsetFactor: -8, polygonOffsetUnits: -8 });
     const leafDepth = new T.ShaderMaterial({ name: 'W2 bay leaf depth', uniforms: { uLayers: shared.uLayers }, side: T.DoubleSide,

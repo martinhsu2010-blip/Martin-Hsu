@@ -10,7 +10,7 @@
 // layer's alpha is set), param/255 = coating; 3 pane, param/255 = coating; 4 light fitting;
 // 5 lens of a traffic light, floor(uv.x) = channel.
 // uv of kinds 2-3 counts window cells: floor(uv) identifies the window in both levels of detail.
-import { shopGlsl, SET_GLSL } from '../shops.js';
+import { shopGlsl, shopUniform, measure, SET_GLSL } from '../shops.js';
 
 const VERT = `
 attribute vec4 aMat;
@@ -102,7 +102,7 @@ vec3 skyAt( vec3 r ) {
     return c + uSunCol * 1.5 * s;
 }
 ${shopGlsl({ layer: 32, low })}
-vec3 pane( bool shop, float pixel, float coat, vec3 tint, vec3 N, vec3 V, float dist ) {
+vec3 pane( bool shop, float coat, vec3 tint, vec3 N, vec3 V, float dist ) {
     vec2 cell = floor( vUvw ), f = vUvw - cell;
     float h = hash( cell ), h2 = hash( cell + 17.3 ), floorLit = hash( vec2( cell.y * 1.7, floor( cell.x / 24.0 ) + 5.0 ) );
     vec3 T = vec3( N.z, 0.0, - N.x );
@@ -113,7 +113,7 @@ vec3 pane( bool shop, float pixel, float coat, vec3 tint, vec3 N, vec3 V, float 
         // T-036: floor(v) = bays + 8 * variant, u = 16 * trade + bay. Without bays: the silhouettes and doors of other buildings.
         float code = floor( cell.y / 8.0 ), bays = cell.y - 8.0 * code, trade = floor( vUvw.x / 16.0 ), x = vUvw.x - 16.0 * trade;
         if ( bays < 0.5 ) { trade = dist > 75.0 ? floor( 13.99 * hash( vec2( floor( cell.x / 3.0 ), 61.0 ) ) ) : 14.0; bays = 1.0; code = 0.0; x = f.x; }
-        inside = shopRoom( vec2( x * 3.6, f.y * 4.5 ), vec2( bays * 3.6, 3.6 ), trade, code, vec3( - dot( V, T ), - V.y, facing ), pixel * dist, dist, day );
+        inside = shopRoom( vec2( x * 3.6, f.y * 4.5 ), vec2( bays * 3.6, 3.6 ), trade, code, vec3( - dot( V, T ), - V.y, facing ), uPixel * dist, dist, day );
     } else {
     // The room: 3.6 x 3.3 m, 4 m deep, hit by the view ray. Far away its details are smaller than
     // a pixel: only its mean tone is kept (cheaper, and the glass does not shimmer).
@@ -151,9 +151,7 @@ void main() {
     float kind = floor( vMat.y + 0.5 );
     vec4 texel = texture( uLayers, vec3( vUvw, floor( vMat.x + 0.5 ) ) );
     vec3 light = vAmb + vSun${mode === 'ground' ? ' * getShadowMask()' : ''};
-    float above = max( vWorld.y - uBase, 0.0 );${mode === 'solid' ? `
-    vec3 eye = normalize( cameraPosition - vWorld ), turn = fwidth( eye );
-    float pixel = 0.7 * length( turn );   // the angle of a pixel` : ''}
+    float above = max( vWorld.y - uBase, 0.0 );
     // Street light spill on the lower storeys, and less sky between the buildings.
     vec3 spill = WARM * uNight * ( 0.5 / ( 1.0 + 0.035 * above * above ) + 0.018 );
     ${mode === 'leaf' ? `if ( texel.a < 0.42 ) discard;
@@ -171,7 +169,7 @@ void main() {
             float dist = length( V );
             V /= max( dist, 0.01 );
             vec3 tint = coat > 0.2 ? vTone : vec3( 0.86, 0.95, 1.0 );
-            vec3 p = pane( abs( vMat.x - 8.0 ) < 0.5, pixel, coat, tint, N, V, dist );
+            vec3 p = pane( abs( vMat.x - 8.0 ) < 0.5, coat, tint, N, V, dist );
             // Alpha 0.5 is the opaque spandrel: coated, no room behind it.
             vec3 spandrel = mix( tone * light, skyAt( reflect( - V, N ) ) * tint, 0.22 );
             c = mix( c, mix( spandrel, p, smoothstep( 0.62, 0.9, glass ) ), smoothstep( 0.05, 0.4, glass ) );
@@ -213,7 +211,7 @@ void main() {
 
 export function createMaterials(T, layers, base, low = false) {
     const shared = {
-        uLayers: { value: layers }, uSunDir: { value: new T.Vector3(0, 1, 0) }, uSunCol: { value: new T.Color(0, 0, 0) },
+        uLayers: { value: layers }, uShop: shopUniform(), uPixel: { value: 0.001 }, uSunDir: { value: new T.Vector3(0, 1, 0) }, uSunCol: { value: new T.Color(0, 0, 0) },
         uSky: { value: new T.Color(0.3, 0.3, 0.3) }, uGround: { value: new T.Color(0.1, 0.1, 0.1) },
         uHorizon: { value: new T.Color(0.6, 0.6, 0.6) }, uZenith: { value: new T.Color(0.2, 0.3, 0.6) }, uNight: { value: 0 }, uBase: { value: base },
         uHidden: { value: new Uint32Array(4) }, uTrees: { value: new T.Vector3(0, 0, 0) }
@@ -221,6 +219,7 @@ export function createMaterials(T, layers, base, low = false) {
     const make = (name, mode, options = {}) => {
         const m = new T.ShaderMaterial({ name, uniforms: { ...T.UniformsUtils.merge([T.UniformsLib.fog, options.lights ? T.UniformsLib.lights : {}]), ...shared },
             vertexShader: VERT, fragmentShader: FRAG(mode, low), vertexColors: true, fog: true, ...options });
+        if (mode === 'solid') m.onBeforeRender = measure(shared.uPixel);
         return m;
     };
     const pool = new T.ShaderMaterial({ name: 'W2 cbd pool', uniforms: { ...T.UniformsUtils.clone(T.UniformsLib.fog), uNight: shared.uNight }, vertexShader: POOL_VERT, fragmentShader: POOL_FRAG,

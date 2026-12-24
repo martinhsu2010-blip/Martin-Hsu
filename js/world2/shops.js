@@ -218,16 +218,17 @@ const LOOK = {
     jeweller: [0x2c3450, 0x4a2c3c, [1.0, 0.86, 0.60, 0.66], [1.02, 2.0, 1, 2], 0x2f3040], florist: [0xb8cca0, 0xe0d0b0, [0.98, 0.95, 0.80, 0.84], [0, 2.2, 0, 2], 0x8a8a7a], icecream: [0xf8c4cc, 0xa8e0cc, [0.96, 0.96, 1.0, 0.86], [0.98, 1.9, 1, 1], 0xf0e0da],
     gym: [0x5a6a78, 0xb05a3c, [0.78, 0.92, 1.0, 0.84], [0, 2.3, 0, 2], 0x34383e], gallery: [0xf6f4ee, 0xe0e2e6, [1.0, 0.95, 0.86, 0.84], [0, 2.6, 0, 2], 0xb8b2a6], hotel: [0xc89a68, 0x8a5a4a, [1.0, 0.76, 0.46, 0.84], [1.07, 2.6, 3, 1], 0xc4a884], office: [0xd0d6d6, 0xa8b8c0, [0.84, 0.93, 1.0, 0.76], [1.02, 2.5, 0, 2], 0x9aa0a0]
 };
-const lin = v => { v /= 255; return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }, F = v => { const s = (+v).toFixed(4); return s; }, rgb = h => `vec3( ${[h >> 16 & 255, h >> 8 & 255, h & 255].map(v => F(lin(v))).join(', ')} )`;
+const lin = v => { v /= 255; return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }, F = v => (+v).toFixed(4);
 export const DEPTH = 4.8, SHOWN = 0.55;      // metres from the pane to the back wall and to the window display
 export const shopForm = trade => LOOK[TRADES[trade]][3][1];      // and to what stands in the room
+// A uniform: a constant array of this size would be set up again for every pixel of the city.
+export const shopUniform = () => { const rgb = h => [lin(h >> 16 & 255), lin(h >> 8 & 255), lin(h & 255), 0]; return { value: new Float32Array(TRADES.flatMap(t => { const [a, b, lamp, form, floor] = LOOK[t]; return [...rgb(a), ...rgb(b), ...rgb(floor), ...lamp, ...form]; })) }; };
+// Before a material is drawn: how wide a pixel is, seen from the eye.
+export const measure = uniform => (renderer, scene, camera) => { const target = renderer.getRenderTarget(); uniform.value = 2 / (camera.projectionMatrix.elements[5] * (target ? target.height : renderer.domElement.height)); };
 export function shopGlsl({ layer, low = false }) {
-    const all = f => TRADES.map(t => f(LOOK[t])).join(', ');
     return `
-const vec3 SHOP_WALL[32] = vec3[]( ${all(l => rgb(l[0]) + ', ' + rgb(l[1]))} );
-const vec3 SHOP_FLOOR[16] = vec3[]( ${all(l => rgb(l[4]))} );
-const vec4 SHOP_LAMP[16] = vec4[]( ${all(l => `vec4( ${l[2].map(F).join(', ')} )`)} );
-const vec4 SHOP_FORM[16] = vec4[]( ${all(l => `vec4( ${l[3].map(F).join(', ')} )`)} );
+uniform float uPixel;      // the angle of a pixel (measure)
+uniform vec4 uShop[ 80 ];      // of each trade: two colours of the walls, the floor, the light, the form (shopUniform)
 // A piece of the atlas: f in the tile, along the wall mirrored from tile to tile, so that a long room has no seam.
 vec4 shopTile( float layer, float id, float row, float rows, vec2 f, float lod, float px ) {
     float k = floor( f.x ), u = f.x - k;
@@ -238,26 +239,57 @@ vec4 shopTile( float layer, float id, float row, float rows, vec2 f, float lod, 
 vec3 shopRoom( vec2 p, vec2 size, float trade, float variant, vec3 d, float px, float dist, vec3 day ) {
     int id = int( clamp( trade, 0.0, 15.0 ) + 0.5 );
     trade = float( id );
-    vec4 lamp = SHOP_LAMP[ id ], form = SHOP_FORM[ id ];
-    vec3 wall = mix( SHOP_WALL[ id * 2 ], SHOP_WALL[ id * 2 + 1 ], 0.5 * variant ), glow = lamp.rgb * lamp.a * mix( 0.34, 1.0, smoothstep( 0.0, 0.25, uNight ) );
-    vec3 mean = mix( wall, SHOP_FLOOR[ id ], 0.4 ) * ( glow * 0.46 + day * 0.07 );
+    vec4 lamp = uShop[ id * 5 + 3 ], form = uShop[ id * 5 + 4 ];
+    vec3 ground = uShop[ id * 5 + 2 ].rgb, wall = mix( uShop[ id * 5 ].rgb, uShop[ id * 5 + 1 ].rgb, 0.5 * variant ), glow = lamp.rgb * lamp.a * mix( 0.34, 1.0, smoothstep( 0.0, 0.25, uNight ) );
+    vec3 mean = mix( wall, ground, 0.4 ) * ( glow * 0.46 + day * 0.07 );
     if ( dist > 75.0 ) return mean;
     // Walls, floor and ceiling of one room over the whole width of the shop.
     vec3 inv = 1.0 / max( abs( d ), vec3( 0.02 ) );
     float tx = ( d.x > 0.0 ? size.x - p.x : p.x ) * inv.x, ty = ( d.y > 0.0 ? size.y - p.y : p.y ) * inv.y, tz = ${F(DEPTH)} * inv.z, t = max( min( tx, min( ty, tz ) ), 0.0 );
-    vec3 at = vec3( p, 0.0 ) + d * t, c;
+    vec3 at = vec3( p, 0.0 ) + d * t;
     float texels = float( textureSize( uLayers, 0 ).x ), one = ${F(W)} * 4.0 / texels, reach = px / max( dist, 0.5 ), shift = 0.31 * variant;
     // A pixel as wide as w metres takes the mip level whose texel is that wide, never one that mixes two tiles.
-    #define SHOP_LOD( z ) clamp( log2( max( reach * ( dist + z ), 1e-5 ) / one ) + 0.35, 0.0, 3.0 )
+    // A whole level: half the texture reads, and no eye sees the difference.
+    #define SHOP_LOD( z ) floor( clamp( log2( max( reach * ( dist + z ), 1e-5 ) / one ) + 0.85, 0.0, 3.0 ) )
     // Far away the outlines of things are as soft as their mip level, or they would flicker.
     float blur = 0.30 * clamp( log2( max( reach * dist, 1e-5 ) / one ) * 0.6 + 0.4, 0.0, 1.0 );
+    // From the front to the back: what is seen so far, and how much still shows of what lies behind it.
+    vec3 seen = vec3( 0.0 ), lit = vec3( 0.0 );
+    float left = 1.0;
+${low ? '' : `    // The window display.
+    vec2 q = p + d.xy / d.z * ${F(SHOWN)};
+    if ( ${F(SHOWN)} < d.z * t && q.y < ${F(TILE.show)} ) {
+        vec4 s = shopTile( ${F(layer + 1)}, trade, 4.0, 8.0, vec2( q.x / ${F(W)} + shift, q.y / ${F(TILE.show)} ), SHOP_LOD( ${F(SHOWN)} ), texels );
+        float a = smoothstep( 0.32 - blur, 0.68 + blur, s.a ); seen = a * s.rgb * ( glow * ( 0.52 + 0.14 * q.y ) + day * 0.30 ); left = 1.0 - a;
+    }
+    // Lamps hang between the window and the counter.
+    if ( form.z > 0.5 && ${F(1.5)} < d.z * t && left > 0.02 && p.y + d.y / d.z * 1.5 > 1.6 ) {
+        vec2 l = p + d.xy / d.z * 1.5;
+        float each = form.z > 2.5 ? 3.6 : 1.2, x = ( fract( l.x / each + 0.5 * step( 2.5, form.z ) + 0.3 * step( form.z, 2.5 ) ) - 0.5 ) * each, y = l.y - 2.34, w = max( reach * ( dist + 1.5 ), 0.004 );
+        float body, bright;
+        if ( form.z < 1.5 ) { body = smoothstep( w, - w, abs( x ) - 0.17 + 0.62 * clamp( y, 0.0, 0.2 ) ) * smoothstep( - w, w, y ) * smoothstep( w, - w, y - 0.2 ); bright = smoothstep( w, - w, length( vec2( x, y + 0.01 ) ) - 0.075 ) * ( 1.0 - body ); }
+        else if ( form.z < 2.5 ) { body = 0.0; bright = smoothstep( w, - w, length( vec2( x, y * 0.82 ) ) - 0.19 ); }
+        else { vec2 r = vec2( x, y * 2.4 ); body = smoothstep( w, - w, abs( length( r ) - 0.44 ) - 0.03 ); bright = smoothstep( w, - w, length( vec2( ( fract( x / 0.17 ) - 0.5 ) * 0.17, y + 0.02 - 0.18 * ( 1.0 - x * x * 4.0 ) ) ) - 0.05 ) * step( abs( x ), 0.44 ); }
+        float cord = clamp( 0.008 / w, 0.0, 1.0 ) * smoothstep( w, 0.0, abs( x ) - 0.004 ) * step( 0.1, y );
+        float hide = max( body, cord );
+        seen += left * ( mix( vec3( 0.03 * hide ), form.z > 1.5 && form.z < 2.5 ? vec3( 0.95, 0.13, 0.06 ) * ( 0.75 + 0.25 * cos( x * 24.0 ) ) * glow.r * 1.05 : lamp.rgb * glow.r * 1.25, bright ) + lamp.rgb * glow.r * 0.10 * exp( - 9.0 * ( x * x + y * y ) ) );
+        left *= ( 1.0 - hide ) * ( 1.0 - bright );
+    }
+`}    vec2 b = p + d.xy / d.z * form.y;
+    if ( left > 0.02 && form.y < d.z * t && b.y < ${F(TILE.piece)} ) {
+        vec4 s = shopTile( ${F(layer + 1)}, trade, 0.0, 8.0, vec2( b.x / ${F(W)} + shift * 1.7 + 0.35, b.y / ${F(TILE.piece)} ), SHOP_LOD( form.y ), texels );
+        float a = smoothstep( 0.32 - blur, 0.68 + blur, s.a ); seen += left * a * s.rgb * ( glow * ( 0.72 + 0.18 * b.y ) + day * 0.16 ); left *= 1.0 - a;
+    }
+    // What stands before it may leave nothing to see of the room.
+    if ( left > 0.02 ) {
+    vec3 c;
     float deep = 1.0 - 0.10 * at.z, own = 0.0;
     if ( t == ty ) {
         if ( d.y > 0.0 ) { float wide = min( reach * ( dist + at.z ) * max( 1.0, 0.4 * abs( d.z ) * inv.y ), 0.36 ); c = mix( wall, vec3( 0.80 ), 0.55 ) * 0.62; if ( form.z < 0.5 ) own = 0.75 * smoothstep( 0.42 + wide, 0.37 - wide, abs( fract( at.z * 0.55 + 0.1 ) - 0.5 ) * 2.0 ) * smoothstep( 0.04, 0.10, abs( fract( at.x / 1.8 ) - 0.5 ) * 2.0 - 0.1 ); }
         else {
             vec2 q = form.w < 0.5 ? vec2( at.x * 5.5, 0.5 ) : at.xz / ( form.w < 1.5 ? 0.45 : 0.9 );
             float soft = 1.0 - smoothstep( 14.0, 40.0, dist );
-            c = SHOP_FLOOR[ id ] * ( form.w < 0.5 ? 1.0 - 0.28 * soft * step( fract( q.x ), 0.10 ) : form.w < 1.5 ? 1.0 - 0.45 * soft * mod( floor( q.x ) + floor( q.y ), 2.0 ) : 1.0 - 0.18 * soft * max( step( fract( q.x ), 0.03 ), step( fract( q.y ), 0.03 ) ) );
+            c = ground * ( form.w < 0.5 ? 1.0 - 0.28 * soft * step( fract( q.x ), 0.10 ) : form.w < 1.5 ? 1.0 - 0.45 * soft * mod( floor( q.x ) + floor( q.y ), 2.0 ) : 1.0 - 0.18 * soft * max( step( fract( q.x ), 0.03 ), step( fract( q.y ), 0.03 ) ) );
             // The shade under what stands there.
             c *= 1.0 - 0.45 * smoothstep( 0.7, 0.0, abs( at.z - form.y - 0.25 ) ); c *= 1.0 - 0.35 * smoothstep( 0.5, 0.0, abs( at.z - ${F(SHOWN)} ) );
         }
@@ -269,37 +301,15 @@ vec3 shopRoom( vec2 p, vec2 size, float trade, float variant, vec3 d, float px, 
         c *= 1.0 - 0.25 * smoothstep( 0.5, 0.0, at.y );
         if ( t != tz ) c *= 0.80;
     }
-    vec3 lit = c * ( glow * ( deep * 0.80 + own ) + day * 0.10 );
+    lit = c * ( glow * ( deep * 0.80 + own ) + day * 0.10 );
     // The top of the counter or table, then its front with who stands behind it.
-    vec2 q = p + d.xy / d.z * form.y;
     if ( form.x > 0.0 && d.y < 0.0 ) {
         float s = ( form.x - p.y ) / d.y, z = d.z * s;
-        if ( p.y > form.x && z > form.y && z < form.y + 0.7 && s < t ) lit = mix( SHOP_FLOOR[ id ], vec3( 0.62, 0.56, 0.48 ), 0.6 ) * ( glow * 0.95 + day * 0.10 );
+        if ( p.y > form.x && z > form.y && z < form.y + 0.7 && s < t ) lit = mix( ground, vec3( 0.62, 0.56, 0.48 ), 0.6 ) * ( glow * 0.95 + day * 0.10 );
     }
-    if ( form.y < d.z * t && q.y < ${F(TILE.piece)} ) {
-        vec4 s = shopTile( ${F(layer + 1)}, trade, 0.0, 8.0, vec2( q.x / ${F(W)} + shift * 1.7 + 0.35, q.y / ${F(TILE.piece)} ), SHOP_LOD( form.y ), texels );
-        lit = mix( lit, s.rgb * ( glow * ( 0.72 + 0.18 * q.y ) + day * 0.16 ), smoothstep( 0.32 - blur, 0.68 + blur, s.a ) );
     }
-${low ? '' : `    // Lamps hang between the window and the counter.
-    if ( form.z > 0.5 && ${F(1.5)} < d.z * t ) {
-        vec2 l = p + d.xy / d.z * 1.5;
-        float each = form.z > 2.5 ? 3.6 : 1.2, x = ( fract( l.x / each + 0.5 * step( 2.5, form.z ) + 0.3 * step( form.z, 2.5 ) ) - 0.5 ) * each, y = l.y - 2.34, w = max( reach * ( dist + 1.5 ), 0.004 );
-        float body, bright;
-        if ( form.z < 1.5 ) { body = smoothstep( w, - w, abs( x ) - 0.17 + 0.62 * clamp( y, 0.0, 0.2 ) ) * smoothstep( - w, w, y ) * smoothstep( w, - w, y - 0.2 ); bright = smoothstep( w, - w, length( vec2( x, y + 0.01 ) ) - 0.075 ) * ( 1.0 - body ); }
-        else if ( form.z < 2.5 ) { body = 0.0; bright = smoothstep( w, - w, length( vec2( x, y * 0.82 ) ) - 0.19 ); }
-        else { vec2 r = vec2( x, y * 2.4 ); body = smoothstep( w, - w, abs( length( r ) - 0.44 ) - 0.03 ); bright = smoothstep( w, - w, length( vec2( ( fract( x / 0.17 ) - 0.5 ) * 0.17, y + 0.02 - 0.18 * ( 1.0 - x * x * 4.0 ) ) ) - 0.05 ) * step( abs( x ), 0.44 ); }
-        float cord = clamp( 0.008 / w, 0.0, 1.0 ) * smoothstep( w, 0.0, abs( x ) - 0.004 ) * step( 0.1, y );
-        lit = mix( lit, vec3( 0.03 ), max( body, cord ) );
-        lit = mix( lit, form.z > 1.5 && form.z < 2.5 ? vec3( 0.95, 0.13, 0.06 ) * ( 0.75 + 0.25 * cos( x * 24.0 ) ) * glow.r * 1.05 : lamp.rgb * glow.r * 1.25, bright );
-        lit += lamp.rgb * glow.r * 0.10 * exp( - 9.0 * ( x * x + y * y ) );
-    }
-    // The window display.
-    q = p + d.xy / d.z * ${F(SHOWN)};
-    if ( ${F(SHOWN)} < d.z * t && q.y < ${F(TILE.show)} ) {
-        vec4 s = shopTile( ${F(layer + 1)}, trade, 4.0, 8.0, vec2( q.x / ${F(W)} + shift, q.y / ${F(TILE.show)} ), SHOP_LOD( ${F(SHOWN)} ), texels );
-        lit = mix( lit, s.rgb * ( glow * ( 0.52 + 0.14 * q.y ) + day * 0.30 ), smoothstep( 0.32 - blur, 0.68 + blur, s.a ) );
-    }
-`}    return mix( lit, mean, 0.3 * smoothstep( 12.0, 32.0, dist ) + 0.7 * smoothstep( 32.0, 75.0, dist ) );
+    lit = seen + left * lit;
+    return mix( lit, mean, 0.3 * smoothstep( 12.0, 32.0, dist ) + 0.7 * smoothstep( 32.0, 75.0, dist ) );
 }`;
 }
 
@@ -317,10 +327,10 @@ export const SET_FAR = 50, SET_CAP = { seats: 9, shades: 9, goods: 8 };
 export const poolsOf = kind => SET[kind].mesh === 'goods' ? ['goods'] : SET[kind].mask & 0b110000 ? ['seats', 'shades'] : ['seats'];
 export function crowd() {
     const near = {}, R = SET_FAR + 7.1;
-    // Counts per mesh on a 10 m grid of camera points; false if the set at (x, z) would overfill one of them.
+    // Counts per mesh on a 10 m grid of camera points that repeats after 1280 m; false if the set at (x, z) would overfill one of them.
     return (kind, x, z) => {
-        const mesh = SET[kind].mesh, n = near[mesh] ||= new Uint8Array(512 * 512), cap = SET_CAP[mesh];
-        for (const add of [0, 1]) for (let i = Math.ceil((x - R) / 10); i * 10 <= x + R; i++) for (let j = Math.ceil((z - R) / 10); j * 10 <= z + R; j++) if ((i * 10 - x) ** 2 + (j * 10 - z) ** 2 <= R * R) { const k = (i & 511) * 512 + (j & 511); if (add) n[k]++; else if (n[k] >= cap) return false; }
+        const mesh = SET[kind].mesh, n = near[mesh] ||= new Uint8Array(128 * 128), cap = SET_CAP[mesh];
+        for (const add of [0, 1]) for (let i = Math.ceil((x - R) / 10); i * 10 <= x + R; i++) for (let j = Math.ceil((z - R) / 10); j * 10 <= z + R; j++) if ((i * 10 - x) ** 2 + (j * 10 - z) ** 2 <= R * R) { const k = (i & 127) * 128 + (j & 127); if (add) n[k]++; else if (n[k] >= cap) return false; }
         return true;
     };
 }

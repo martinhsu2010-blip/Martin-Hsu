@@ -1,6 +1,6 @@
 """T-036 browser gates of the shops. Run at the repository root with Playwright 1.55.0; S1 and S5 of the plans: shops_check.mjs.
 
-s2    contact sheet of all trades by day and by night: every two trades differ by at least 0.07 (RMS over a 45 x 27
+s2    contact sheet of all trades by day and by night: every two trades differ by at least 0.07 (0.05 on PHONE_LOW, which has no window display; RMS over a 45 x 27
       picture, 0..1), and so do no two variations of a trade more than that is worth reporting.
 s3    16 shopfronts of each city by day and night, seen from 8 m: at most 2 % of the glass above 0.97, by day darker than
       the pavement before it, no black or non-finite pixel; then a step to the side of 0.3 pixels at 0.5-60 m: few pixels
@@ -90,9 +90,9 @@ SHEET = """async o => {
     const tex = new T.DataArrayTexture(data, size, size, 2); tex.colorSpace = T.SRGBColorSpace; tex.minFilter = T.LinearMipmapLinearFilter; tex.magFilter = T.LinearFilter; tex.generateMipmaps = true; tex.anisotropy = 4; tex.needsUpdate = true;
     const c = document.createElement('canvas'), wide = o.wide || 7.2; c.width = W * 4; c.height = H * 4;
     const R = new T.WebGLRenderer({canvas: c, preserveDrawingBuffer: true, antialias: false}); R.autoClear = false; R.setSize(W * 4, H * 4, false); R.setScissorTest(true);
-    const mat = new T.ShaderMaterial({glslVersion: T.GLSL3, uniforms: {uLayers: {value: tex}, uNight: {value: o.night}, trade: {value: 0}, variant: {value: o.variant || 0}, wide: {value: wide}},
+    const mat = new T.ShaderMaterial({glslVersion: T.GLSL3, uniforms: {uLayers: {value: tex}, uShop: S.shopUniform(), uPixel: {value: 2 * Math.tan(25 * Math.PI / 180) / H}, uNight: {value: o.night}, trade: {value: 0}, variant: {value: o.variant || 0}, wide: {value: wide}},
         vertexShader: 'out vec3 vP; void main() { vP = position; gl_Position = projectionMatrix * modelViewMatrix * vec4( position, 1.0 ); }',
-        fragmentShader: 'precision highp float; precision highp sampler2DArray; uniform sampler2DArray uLayers; uniform float uNight, trade, variant, wide; in vec3 vP; layout(location=0) out vec4 o;' + S.shopGlsl({layer: 0, low}) + 'void main() { vec3 V = cameraPosition - vP; float dist = length( V ); V /= dist; float px = length( fwidth( vP ) ); vec3 c = shopRoom( vec2( vP.x + wide * 0.5, vP.y ), vec2( wide, 3.4 ), trade, variant, vec3( - V.x, - V.y, V.z ), px, dist, vec3( ( 1.0 - uNight ) * 1.2 ) ); o = vec4( pow( c, vec3( 1.0 / 2.2 ) ), 1.0 ); }'});
+        fragmentShader: 'precision highp float; precision highp sampler2DArray; uniform sampler2DArray uLayers; uniform float uNight, trade, variant, wide; in vec3 vP; layout(location=0) out vec4 o;' + S.shopGlsl({layer: 0, low}) + 'void main() { vec3 V = cameraPosition - vP; float dist = length( V ); V /= dist; float px = uPixel * dist; vec3 c = shopRoom( vec2( vP.x + wide * 0.5, vP.y ), vec2( wide, 3.4 ), trade, variant, vec3( - V.x, - V.y, V.z ), px, dist, vec3( ( 1.0 - uNight ) * 1.2 ) ); o = vec4( pow( c, vec3( 1.0 / 2.2 ) ), 1.0 ); }'});
     const g = new T.PlaneGeometry(wide, 3.4); g.translate(0, 1.7, 0);
     const scene = new T.Scene(); scene.add(new T.Mesh(g, mat)); scene.background = new T.Color(0x556070);
     const cam = new T.PerspectiveCamera(50, W / H, 0.1, 200), eyes = o.eyes || [o.eye || [1.2, 1.65, 5.2]], shots = [], gl = R.getContext(); let url = null, err = 0;
@@ -151,7 +151,7 @@ def s2(a, profile):
         pairs = sorted((round(dist(R[i], R[j]), 3), T[i], T[j]) for i in range(16) for j in range(i))
         same = sorted((round(dist(R[i], S[-1]['small'][i]), 3), T[i]) for i in range(16))
         out[name] = dict(nearest=pairs[:4], median=pairs[len(pairs) // 2][0], variations=same[:2] + same[-1:], brightest=round(S[0]['bright'], 3))
-        ok &= pairs[0][0] >= 0.07 and not any(s['err'] for s in S)
+        ok &= pairs[0][0] >= (0.05 if profile == 'PHONE_LOW' else 0.07) and not any(s['err'] for s in S)
         if a.save:
             for v, s in enumerate(S[::2] if len(S) > 1 else S):
                 save(f'sheet-{name}' + ('-variation' if v else ''), s['url'])
@@ -277,7 +277,7 @@ def s6(a, profile):
 # The places with the most sets, and the middle of a shopping street.
 STREETS = """async () => { const M = await import('/js/world2/shops.js'), w = __VH.world2, D = K.bay ? w.bay.plan.props.set.map(e => [e[0], e[1], e[2]]) : (d => Array.from({length: d.length / 5}, (_, i) => [d[i * 5], d[i * 5 + 2], d[i * 5 + 3]]))(w.cbd.plan.props.set.data), y = K.bay ? 4.76 : w.cbd.base, out = [];
     const rank = D.map(s => [D.filter(e => Math.hypot(e[0] - s[0], e[1] - s[1]) < 45).length, s]).sort((a, b) => b[0] - a[0]);
-    for (const [n, s] of rank) { if (out.some(o => Math.hypot(o.v[0] - s[0], o.v[2] - s[1]) < 60)) continue; const f = [Math.sin(s[2]), Math.cos(s[2])], u = [f[1], -f[0]]; let best = null; for (const k of [1, -1]) { const e = [s[0] + f[0] * 5 - u[0] * k * 16, s[1] + f[1] * 5 - u[1] * k * 16]; if (C.solid(e[0], y + 1.7, e[1], 0)) continue; const c = D.filter(q => { const dx = q[0] - e[0], dz = q[1] - e[1]; return Math.hypot(dx, dz) < 50 && (dx * (u[0] * k - f[0] * 0.25) + dz * (u[1] * k - f[1] * 0.25)) / Math.hypot(dx, dz) > 0.7; }).length; if (!best || c > best.sets) best = {sets: c, v: [e[0], y + 1.75, e[1], s[0] + u[0] * k * 6 - f[0] * 1, y + 2.6, s[1] + u[1] * k * 6 - f[1] * 1].map(q => +q.toFixed(2))}; } if (best) out.push(best); if (out.length >= 6) break; }
+    for (const [n, s] of rank) { if (out.some(o => Math.hypot(o.v[0] - s[0], o.v[2] - s[1]) < 60)) continue; const f = [Math.sin(s[2]), Math.cos(s[2])], u = [f[1], -f[0]]; let best = null; for (const k of [1, -1]) { const o = K.bay ? 5 : 9, e = [s[0] + f[0] * o - u[0] * k * 14, s[1] + f[1] * o - u[1] * k * 14]; if (C.solid(e[0], y + 1.7, e[1], 0)) continue; const c = D.filter(q => { const dx = q[0] - e[0], dz = q[1] - e[1]; return Math.hypot(dx, dz) < 50 && (dx * (u[0] * k - f[0] * 0.5) + dz * (u[1] * k - f[1] * 0.5)) / Math.hypot(dx, dz) > 0.8; }).length; if (!best || c > best.sets) best = {sets: c, v: [e[0], y + 1.75, e[1], s[0] + u[0] * k * 2, y + 2.4, s[1] + u[1] * k * 2].map(q => +q.toFixed(2))}; } if (best) out.push(best); if (out.length >= 6) break; }
     return out.sort((a, b) => b.sets - a.sets); }"""
 
 TIME = """async ([v, h, n]) => { const {renderer} = __VH, gl = renderer.getContext(), px = new Uint8Array(4), ms = []; S.scan = false; C.hour(h); await C.view(v); C.hour(h); K.put(v); S.draw(); S.draw();
@@ -347,10 +347,10 @@ def shots(a, profile):
     a.save = True
     s2(a, profile)
     for city in a.cities:
-        P = {side: session(a, city, profile, old=side == 'main', viewport=(1200, 585)) for side in ('after', 'before')}
+        P = {side: session(a, city, profile, old=side == 'before', viewport=(1200, 585)) for side in ('after', 'before')}
         for p in P.values():
             p[1].evaluate('C.enter()')
-        street = P['after'][1].evaluate(STREETS)[0]['v']
+        street = P['after'][1].evaluate(STREETS)[2]['v']
         ref = [1022.9, 6.5, 2174.2, 1022.3, 7.2, 2184.7] if city == 'bay' else [-60, 4.2, -47.5, -62, 6.4, -28]
         for name, (v, h) in dict(reference=(ref, 18.6 if city == 'bay' else 17.6), day=(ref, 12), street=(street, 21)).items():
             for side, p in P.items():
