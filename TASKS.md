@@ -997,3 +997,4 @@ T-035-1 DONE (Claude-impl, reviewed by Claude): merged #532 (D-374), released vh
 T-035-1 phone test OK; boats fixed (D-375), vh-2026-12-24-01. Ready to start side by side: T-032 L3b-2 south city (`specs/T-032-L3b-claude-impl-prompt.md`) and T-036 shops (`specs/T-036-claude-impl-prompt.md`).
 T-037 western cliff resort town designed and approved (D-377); prompt `specs/T-037-claude-impl-prompt.md`, branch `claude-impl/T-037-resort`, may start beside L3b-2 and T-036.
 T-036 DONE (Claude-impl, reviewed by Claude): merged #538 (D-378), released vh-2026-12-24-02. Phone test pending. Next: T-032 L3b-2 south city, T-037 resort. To fix: downtown cbd offline file list does not replay cbd/ modules or shops.js on a first visit (older than T-036).
+T-036 phone test OK; 27-round frame-time gate passes. Waiting: T-032 L3b-2 south city, T-037 resort.
