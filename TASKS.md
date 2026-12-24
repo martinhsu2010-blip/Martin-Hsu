@@ -995,3 +995,4 @@ T-034 DONE (Claude-impl, reviewed by Claude): merged #529 (D-373), released vh-2
 T-035-1 DONE (Claude-impl, reviewed by Claude): merged #532 (D-374), released vh-2026-12-23-05. Phone test pending. T-034 sky phone test OK. Next: T-032 L3b-2 south city, then L3c bridges, bay part 2. To fix: CB8 heap margin; stale comparison bases in sky_check.py and cbd_river_check.py.
 
 T-035-1 phone test OK; boats fixed (D-375), vh-2026-12-24-01. Ready to start side by side: T-032 L3b-2 south city (`specs/T-032-L3b-claude-impl-prompt.md`) and T-036 shops (`specs/T-036-claude-impl-prompt.md`).
+T-037 western cliff resort town designed and approved (D-377); prompt `specs/T-037-claude-impl-prompt.md`, branch `claude-impl/T-037-resort`, may start beside L3b-2 and T-036.
