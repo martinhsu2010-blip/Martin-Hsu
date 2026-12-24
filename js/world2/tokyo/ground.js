@@ -41,7 +41,7 @@ function ribbons() {
     const put = (x, z, v) => { const k = cellOf(x, z); (RIB.get(k) || RIB.set(k, []).get(k)).push(v); };
     for (const s of streets) {
         const base = s.half > 6 ? 2 : s.half >= 3.2 ? 1 : 3, zones = [];      // [from, to, marks]
-        for (const { j, a, b, q } of s.at) { zones.push([a, b, 0]); const big = j.big > 6 || hyp(j.x - SQUARE[0], j.z - SQUARE[1]) < 25, w = hyp(j.x - SQUARE[0], j.z - SQUARE[1]) < 25 ? 6 : s.half > 6 ? 4 : 3; if (!big) continue; for (const d of [-1, 1]) { const e = d < 0 ? a : b; if (d < 0 ? a < w + 7 : s.len - b < w + 7) continue; const f = e + d * 0.6, g = f + d * w, h = g + d * 1.4; zones.push([Math.min(f, g), Math.max(f, g), 4]); zones.push([Math.min(h, h + d * 0.45), Math.max(h, h + d * 0.45), 5]); zebras.push({ s, q: (f + g) / 2, w, j, d, stop: h + d * 0.4 }); } }
+        for (const { j, a, b, q } of s.at) { zones.push([a, b, 0]); const big = j.big > 6 || hyp(j.x - SQUARE[0], j.z - SQUARE[1]) < 25, w = hyp(j.x - SQUARE[0], j.z - SQUARE[1]) < 25 ? 6 : s.half > 6 ? 4 : 3; if (!big) continue; for (const d of [-1, 1]) { const e = d < 0 ? a : b; if (d < 0 ? a < w + 7 : s.len - b < w + 7) continue; const f = e + d * 0.6, g = f + d * w, h = g + d * 1.4; zones.push([Math.min(f, g), Math.max(f, g), 4]); zones.push([Math.min(h, h + d * 0.45), Math.max(h, h + d * 0.45), 5]); zones.push([Math.min(e, h), Math.max(e, h), 7]); zebras.push({ s, q: (f + g) / 2, w, j, d, stop: h + d * 0.4 }); } }
         const cuts = [0, s.len, ...s.S]; for (const z of zones) cuts.push(Math.max(0, z[0]), Math.min(s.len, z[1])); cuts.sort((a, b) => a - b);
         const Q = [0]; for (const c of cuts) { const l = Q.at(-1); if (c - l < 0.04) { if (s.S.includes(c)) Q[Q.length - 1] = c; continue; } const n = Math.ceil((c - l) / (s.k === 'link' ? 5 : 40)); for (let k = 1; k <= n; k++) Q.push(l + (c - l) * k / n); }
         const link = s.k === 'link' ? linkEnds()?.get(s.id) : null;
@@ -50,7 +50,7 @@ function ribbons() {
             put(c.x, c.z, { P: [at(s, a, ha), at(s, b, hb), at(s, b, -hb), at(s, a, -ha)], uv: [[ha, a], [hb, b], [-hb, b], [-ha, a]], mark, half: (ha + hb) / 2, y: out ? [linkY(s, a), linkY(s, b)] : null, s, a, b, neon: out ? 0 : bright(c.x, c.z), out });
         }
     }
-    for (const j of junctions) for (const c of j.corners) { const m = c.arc[2]; put(m[0], m[1], { P: [c.c, ...c.arc], fan: true, mark: 0, half: 4, y: null, neon: bright(...m), uv: null }); }
+    for (const j of junctions) for (const c of j.corners) { const m = c.arc[2]; put(m[0], m[1], { P: c.fan, fan: true, mark: 0, half: 4, y: null, neon: bright(...m), uv: null }); }
     return RIB;
 }
 export const crossings = () => { ribbons(); return zebras; };
@@ -61,11 +61,14 @@ export const cutUv = (n, times = 1) => { const [a, b, c, d] = part(n & 1, n >> 1
 // Row of cut-out panels between two points, on the leaf mesh.
 export function fence(leaf, a, b, y, h, n, c, y1 = y) { const l = hyp(b[0] - a[0], b[1] - a[1]), k = Math.max(1, Math.round(l / (h * 2))), uv = cutUv(n), m = cutOut(n, c); for (let i = 0; i < k; i++) { const s = i / k, t = (i + 1) / k, p = [a[0] + (b[0] - a[0]) * s, a[1] + (b[1] - a[1]) * s], q = [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t], u = y + (y1 - y) * s, v = y + (y1 - y) * t; leaf.quad([p[0], u, p[1]], [q[0], v, q[1]], [q[0], v + h, q[1]], [p[0], u + h, p[1]], m, uv); } }
 
-export function ground(g, leaf, id, near) {
+export function ground(g, leaf, id, near, plan) {
     const [x0, z0, x1, z1] = boxOf(id), cx = (x0 + x1) / 2, cz = (z0 + z1) / 2, W = weights(cx, cz), glow = Math.round(255 * 0.5 * bright(cx, cz)), p = pieces(id), Y = (x, z) => plane(x, z) + CURB, R = ribbons().get(id) || [];
     const plot = W.edge > 1.05 ? tile(L.GRASS, 0xdcc0a0, 46) : W.hutong > 0.45 ? tile(L.BRICK, 0xb4b0a8, 22, 1, glow) : noise(cx, cz, 1) < 0.5 ? tile(L.CONCRETE, 0xa8a69f, 60, 1, glow) : tile(L.PAVING, 0xa9a59b, 40, 1, glow);
     const walk = W.finance > 0.5 ? tile(L.PLAZA, 0xd2cfc8, 48, 1, glow) : W.hutong > 0.5 ? tile(L.PAVING, 0xb7b2a6, 34, 1, glow) : tile(L.PAVING, 0xc4c0b6, 30, 1, glow);
-    for (const P of p.plot) g.poly(P, Y, plot); for (const P of p.walk) g.poly(P, Y, walk); for (const P of p.prom) g.poly(P, Y, tile(L.PAVING, 0xd8c9b4, 36, 1, 70));
+    let rest = p.plot;
+    // Where the ground is grass a shop still stands on its own paving, up to the pavement.
+    if (W.edge > 1.05) for (const h of plan.houses) { if (h.f === 'low' || Math.abs(h.x - cx) > 62 || Math.abs(h.z - cz) > 62) continue; const s = Math.sin(h.ry), c = Math.cos(h.ry), w = h.w / 2 + 0.7, P = [[-w, -1], [w, -1], [w, 4.2], [-w, 4.2]].map(([u, v]) => [h.x + u * c + v * s, h.z - u * s + v * c]), [i, o] = carve(rest, areaOf(P) < 0 ? P : P.reverse()); for (const q of i) g.poly(q, Y, tile(L.PAVING, 0xb8b2a4, 38, 1, glow)); rest = o; }
+    for (const P of rest) g.poly(P, Y, plot); for (const P of p.walk) g.poly(P, Y, walk); for (const P of p.prom) g.poly(P, Y, tile(L.PAVING, 0xd8c9b4, 36, 1, 70));
     for (const r of R) { const m = road(r.mark, r.half); m.t = Math.round(255 * r.neon); if (r.fan) { const n = r.P.length; for (let i = 1; i < n - 1; i++) g.poly([r.P[0], r.P[i], r.P[i + 1]], plane, m); continue; } const [ya, yb] = r.y || [], P = r.P, h = r.y ? [ya, yb, yb, ya] : P.map(q => plane(...q)), v = P.map((q, i) => [q[0], h[i], q[1]]); g.quad(v[0], v[1], v[2], v[3], m, r.uv);
         if (r.out) for (const k of [0, 1]) { const a = v[k ? 3 : 0], b = v[k ? 2 : 1], c = along(r.s, (r.a + r.b) / 2), d = k ? -1 : 1, o = [c.nx * d, c.nz * d], e = (q, w, f) => [q[0] + o[0] * w, q[1] - f, q[2] + o[1] * w], A = e(a, 1.1, 0.06), B = e(b, 1.1, 0.06), m2 = tile(L.GRAVEL, 0xb0a896, 30); if (k) { g.quad(b, a, A, B, m2); g.quad(B, A, e(a, 2.4, 1.3), e(b, 2.4, 1.3), tile(L.GRASS, 0xdcc0a0, 46)); } else { g.quad(a, b, B, A, m2); g.quad(A, B, e(b, 2.4, 1.3), e(a, 2.4, 1.3), tile(L.GRASS, 0xdcc0a0, 46)); } } }
     for (const j of junctions) if (hyp(j.x - SQUARE[0], j.z - SQUARE[1]) < 22 && cellOf(j.x, j.z) === id) scramble(g, j);
@@ -119,7 +122,7 @@ function water(g, leaf, id, near) {
     for (const [a, b] of Qs) {
         const c = along(canal, (a + b) / 2); if (cellOf(c.x, c.z) !== id || !inside(c.x, c.z)) continue;
         for (const d of [1, -1]) {
-            const A = at(canal, a, d * WATER.half), B = at(canal, b, d * WATER.half), o = [-c.nx * d, -c.nz * d]; g.side(A, B, WATER.bed - 0.4, v => plane(...v) + CURB, o, STONE);
+            const A = at(canal, a, d * WATER.half), B = at(canal, b, d * WATER.half), o = [-c.nx * d, -c.nz * d]; { const n = Math.max(1, Math.round((b - a) / 1.5)); let from = 0, low = null; const under = t => { const p = [A[0] + (B[0] - A[0]) * t - o[0] * 0.2, A[1] + (B[1] - A[1]) * t - o[1] * 0.2]; return onRoad(...p) || onWalk(...p); }, at2 = t => [A[0] + (B[0] - A[0]) * t, A[1] + (B[1] - A[1]) * t], close = t => { if (t > from) g.side(at2(from), at2(t), WATER.bed - 0.4, v => plane(...v) + (low ? -0.12 : CURB), o, STONE); from = t; }; for (let k = 0; k < n; k++) { const u = under(k / n) || under((k + 0.5) / n) || under((k + 1) / n); if (low !== null && u !== low) close(k / n); low = u; } close(1); }
             const m = [(A[0] + B[0]) / 2 - o[0] * 0.3, (A[1] + B[1]) / 2 - o[1] * 0.3]; if (onWalk(...m)) continue;
             const e = 0.5, y = (x, z) => plane(x, z) + CURB + 0.14, C = [A[0] - o[0] * e, A[1] - o[1] * e], D = [B[0] - o[0] * e, B[1] - o[1] * e]; g.poly([A, B, D, C], y, COPE); g.side(C, D, v => plane(...v) + CURB, v => y(...v), [-o[0], -o[1]], COPE); g.side(A, B, v => plane(...v) + CURB, v => y(...v), o, COPE);
             if (near) { const n = Math.max(1, Math.round((b - a) / 2)); for (let k = 0; k < n; k++) { const P = [0, 1].map(i => { const t = (k + i) / n; return [A[0] + (B[0] - A[0]) * t - o[0] * 0.25, A[1] + (B[1] - A[1]) * t - o[1] * 0.25]; }); if (gap(...P[0]) || onWalk(...P[0]) || onWalk(...P[1])) continue; fence(leaf, P[0], P[1], plane(...P[0]) + CURB + 0.14, 0.9, CUT.FRET, 0x6e3a30); g.block(P[0][0] - 0.07, P[0][0] + 0.07, plane(...P[0]) + CURB, plane(...P[0]) + CURB + 1.18, P[0][1] - 0.07, P[0][1] + 0.07, tile(L.PLASTER, 0x5e3028, 30), 'frblt'); } }

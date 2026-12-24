@@ -18,8 +18,8 @@ import { createFountains } from '../fountains.js';
 const hyp = Math.hypot;
 export const REACH = { load: 900, unload: 1150, bodies: 46, hysteresis: 12, maxBodies: 40, sliceMs: 3 };
 // By profile: near form, middle form, near form of landmarks (metres); vertices of the buffer.
-export const LEVELS = { PHONE_LOW: [42, 130, 50, 760e3], PHONE_MED: [50, 210, 80, 1150e3], TABLET: [56, 250, 90, 1300e3], IGPU: [56, 250, 90, 1300e3], DESKTOP: [72, 340, 130, 2000e3] };
-const AHEAD = 20, HOLD = 34;      // loaded this much earlier than shown, dropped this much later
+export const LEVELS = { PHONE_LOW: [42, 120, 50, 820e3], PHONE_MED: [48, 200, 72, 1080e3], TABLET: [56, 230, 90, 1250e3], IGPU: [56, 230, 90, 1250e3], DESKTOP: [72, 340, 130, 2200e3] };
+const AHEAD = [0, 30, 15], HOLD = [0, 24, 14];      // metres: loaded this much earlier than shown, dropped this much later
 // Streets, houses, canal and gardens for the small map.
 export function mapLayer() {
     const S = [], p = loadPlan(); for (const s of streets) { const n = Math.max(1, Math.round(s.len / 24)); let a = along(s, 0); for (let i = 1; i <= n; i++) { const b = along(s, s.len * i / n); S.push([a.x, a.z, b.x, b.z, halfAt(s, s.len * i / n) * 0.8, 0, 0]); a = b; } }
@@ -48,7 +48,7 @@ export function installTokyo({ THREE: T, CANNON: C, scene, physicsWorld, profile
         while (slow.length || current) {
             if (!jobs) { if (jobs === null) { jobs = false; import('./jobs.js').then(m => { jobs = m.JOBS; }); } return; }
             if (!current) { const w = slow.shift(); current = { w, it: jobs[w.name](w.args || {}) }; }
-            const r = current.it.next();
+            let r; try { r = current.it.next(); } catch (e) { console.error('tokyo job', e); current = null; continue; }
             if (r.done) { current.w.done(r.value.value); current = null; }
             if (performance.now() - t0 > ms) return;
         }
@@ -171,22 +171,27 @@ export function installTokyo({ THREE: T, CANNON: C, scene, physicsWorld, profile
         }
         return true;
     }
-    let busy = 0;
+    // No room: what is only kept in case somebody turns back goes at once, and until the player has moved on nothing is
+    // fetched ahead (or the same blocks would come and go for ever).
+    let slack = 1, tightAt = [0, 0]; const ahead = f => AHEAD[f] * slack, last = f => AHEAD[f] * slack + (slack ? HOLD[f] : 3);
+    function tidy() { let n = 0; slack = 0; tightAt = [seen[0], seen[1]]; stats.tight = (stats.tight || 0) + 1; const go = q => { for (const f of [2, 1]) if (q.part[f] && q.d > reachOf(q, f) + 3) { release(q, f); n++; } }; for (const q of kit.squares) { go(q); q.houses.forEach(go); } kit.marks.forEach(go); return n; }
+    const seen = [0, 0]; let busy = 0;
     function ask(q, f) { const mine = gen; busy++; if (f) q.asked |= 1 << f; job(f === 0 ? q.kind === 'unit' ? 'unit' : 'far' : q.kind, { id: q.id, lod: f, fine: !low }).then(v => { if (mine !== gen) return; busy--; kit.done.push([q, f, v]); }); }
     function sweep(x, y, z, fx, fz) {
         // Far forms first, but what is close to the eye goes between them.
+        seen[0] = x; seen[1] = z; if (!slack && Math.hypot(x - tightAt[0], z - tightAt[1]) > 40) slack = 1;
         const W = kit.wants; W.length = 0; let pending = kit.farLeft + kit.done.length;
         const consider = q => {
             const d = q.d = outside(q, x, y, z);
             for (let f = 1; f < 3; f++) {
-                const r = reachOf(q, f), ahead = f === 2 ? AHEAD : 45;
-                if (q.part[f]) { if (d > r + ahead + HOLD) release(q, f); }
-                else if (d < r + ahead && !(q.asked & 1 << f) && !(q.asked & 8)) { const side = (q.x - x) * fx + (q.z - z) * fz < -8 ? 1.5 : 1; W.push([f === 2 ? (d + 6) * side : (d + 14) * 0.42 * side, q, f]); if (d < r) pending++; }
+                const r = reachOf(q, f);
+                if (q.part[f]) { if (d > r + last(f)) release(q, f); }
+                else if (d < r + ahead(f) && !(q.asked & 1 << f) && !(q.asked & 8)) { const side = (q.x - x) * fx + (q.z - z) * fz < -8 ? 1.5 : 1; W.push([f === 2 ? (d + 6) * side : (d + 14) * 0.42 * side, q, f]); if (d < r) pending++; }
             }
         };
-        const far = MID + 45 + HOLD + 50; for (const q of kit.squares) { if (!q.part[0] || q.empty) continue; if (Math.abs(q.x - x) > far + 32 || Math.abs(q.z - z) > far + 32) { if (q.warm) { q.warm = false; release(q, 1); release(q, 2); for (const h of q.houses) { release(h, 1); release(h, 2); } } continue; } q.warm = true; consider(q); for (const h of q.houses) consider(h); }
+        const far = MID + AHEAD[1] + HOLD[1] + 50; for (const q of kit.squares) { if (!q.part[0] || q.empty) continue; if (Math.abs(q.x - x) > far + 32 || Math.abs(q.z - z) > far + 32) { if (q.warm) { q.warm = false; release(q, 1); release(q, 2); for (const h of q.houses) { release(h, 1); release(h, 2); } } continue; } q.warm = true; consider(q); for (const h of q.houses) consider(h); }
         for (const u of kit.marks) if (u.part[0]) consider(u);
-        const room = 6 - busy - kit.done.length; if (room > 0) {
+        const room = 10 - busy - kit.done.length; if (room > 0) {
             const close = W.length ? W.sort((a, b) => a[0] - b[0]) : W; let i = 0, n = room;
             while (n > 0 && i < close.length && (close[i][0] < 60 || !kit.far.length)) { ask(close[i][1], close[i][2]); i++; n--; }
             while (n > 0 && kit.far.length) { ask(kit.far.shift(), 0); n--; }
@@ -197,8 +202,8 @@ export function installTokyo({ THREE: T, CANNON: C, scene, physicsWorld, profile
     function upload(ms) {
         const t0 = performance.now(); let sent = 0;
         while (kit.done.length && (sent === 0 || performance.now() - t0 < ms && sent < 1.2e6)) {
-            const [q, f, v] = kit.done.shift(); q.asked &= ~(1 << f); if (f && q.d > reachOf(q, f) + (f === 2 ? AHEAD : 45) + HOLD) continue;
-            if (!arrive(q, f, v)) { stats.overflow++; q.asked |= 8; setTimeout(() => { q.asked &= ~8; }, 3000); if (f === 0) kit.done.push([q, f, v]); if (f === 0) break; continue; }
+            const [q, f, v] = kit.done.shift(); q.asked &= ~(1 << f); if (f && q.d > reachOf(q, f) + last(f)) continue;
+            if (!arrive(q, f, v) && !(tidy() && arrive(q, f, v))) { stats.overflow++; q.asked |= 8; setTimeout(() => { q.asked &= ~8; }, 3000); if (f === 0) kit.done.push([q, f, v]); if (f === 0) break; continue; }
             if (f === 0 && --kit.farLeft === 0) { stats.loadMs = performance.now() - began; }
             sent += v.a.data.byteLength + v.b.data.byteLength;
         }

@@ -43,11 +43,11 @@ export const JOBS = {
     // A square of the city from afar, with all its houses: runs = [house, first index, first index of the cut-outs]..., the ground first.
     *far({ id }) {
         const p = city(), [g, l] = kits(); if (!byCell) { byCell = Array.from({ length: CELLS }, () => []); p.houses.forEach(h => { const s = Math.sin(h.ry), c = Math.cos(h.ry); byCell[cellOf(h.x - s * h.d / 2, h.z - c * h.d / 2)].push(h); }); }
-        ground(g, l, id, false); props(g, l, p, id, 0); yield; const runs = [];
+        ground(g, l, id, false, p); props(g, l, p, id, 0); yield; const runs = [];
         for (const h of byCell[id]) { runs.push(h.id, g.n, l.n); build(g, l, h, 0, true); }
         const [a, b] = pair(g, l); return { value: { a, b, runs }, transfer: [a.data, b.data] };
     },
-    *cell({ id, lod }) { const p = city(), [g, l] = kits(); ground(g, l, id, true); yield; props(g, l, p, id, lod); const [a, b] = pair(g, l); return { value: { a, b }, transfer: [a.data, b.data] }; },
+    *cell({ id, lod }) { const p = city(), [g, l] = kits(); ground(g, l, id, true, p); yield; props(g, l, p, id, lod); const [a, b] = pair(g, l); return { value: { a, b }, transfer: [a.data, b.data] }; },
     *house({ id, lod, fine }) { const [g, l] = kits(); build(g, l, city().houses[id], lod, fine); const [a, b] = pair(g, l); return { value: { a, b }, transfer: [a.data, b.data] }; },
     *unit({ id, lod }) { const [g, l] = kits(), u = units(city())[id]; g.push(u.x, u.y, u.z, u.ry); u.draw(g, l, lod); g.pop(); const [a, b] = pair(g, l); return { value: { a, b }, transfer: [a.data, b.data] }; },
     // The turning part of the wheel; the number of the cabin goes into the alpha of the colour.

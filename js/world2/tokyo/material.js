@@ -72,6 +72,7 @@ void main() {
 }`;
 const SOLID = low => `
 const vec4 STYLE[ ${names.length} ] = vec4[]( ${names.map(k => `vec4( ${STYLE[k].map(f).join(', ')} )`).join(', ')} );
+float blurred = 0.0;      // 1: windows smaller than a pixel, only their mean is left
 // The room behind a window: at = metres from its left foot, size = width and height, d = view ray (x right, y up, z in).
 vec3 roomAt( vec2 at, vec2 size, float deep, vec3 d, float who, vec3 day, float share, float cool ) {
     float r1 = hash( vec2( who, 3.7 ) ), r2 = hash( vec2( who, 9.1 ) ), r3 = hash( vec2( who, 5.3 ) );
@@ -90,19 +91,20 @@ vec3 windowAt( vec2 q, vec2 cell, vec4 st, vec2 size, vec3 d, vec3 N, vec3 V, ve
     float who = cell.x * 3.0 + cell.y * 17.0 + seed * 1.7, r = hash( vec2( who, 1.3 ) ), r2 = hash( vec2( who, 6.1 ) ), g = 1.0 - clamp( dot( N, V ), 0.0, 1.0 ), g2 = g * g, share = mix( 0.50, 0.62, cool );
     vec2 at = ( q - cell ) * size; vec3 room;
     if ( dist < ${low ? '30.0' : '95.0'} ) room = roomAt( at, size, 3.4, d, who, light, share, cool );
-    else { float lit = step( hash( vec2( who, 3.7 ) ), share ) * smoothstep( 0.05, 0.40, uNight + 0.12 * hash( vec2( who, 9.1 ) ) ); room = vec3( 0.030, 0.034, 0.038 ) * light * 1.6 + mix( mix( vec3( 0.62, 0.40, 0.20 ), vec3( 0.66, 0.54, 0.38 ), hash( vec2( who, 9.1 ) ) ), vec3( 0.46, 0.56, 0.62 ), cool * step( 0.35, hash( vec2( who, 5.3 ) ) ) ) * lit * 0.85; }
+    else { float lit = mix( step( hash( vec2( who, 3.7 ) ), share ), share, blurred ) * smoothstep( 0.05, 0.40, uNight + 0.12 * hash( vec2( who, 9.1 ) ) ); room = vec3( 0.030, 0.034, 0.038 ) * light * 1.6 + mix( mix( vec3( 0.62, 0.40, 0.20 ), vec3( 0.66, 0.54, 0.38 ), hash( vec2( who, 9.1 ) ) ), vec3( 0.46, 0.56, 0.62 ), cool * step( 0.35, hash( vec2( who, 5.3 ) ) ) ) * lit * 0.85; }
     // Curtains drawn to the side, or a blind part of the way down.
     float x = abs( q.x - cell.x - 0.5 ) / max( st.x, 0.01 ), y = ( q.y - cell.y - st.y ) / max( st.z - st.y, 0.01 ), on = r < 0.42 ? step( 0.52 + 0.4 * r2, x ) : r < 0.74 ? step( 1.0 - ( 0.15 + 0.75 * r2 ), y ) : 0.0;
     vec3 cloth = mix( vec3( 0.80, 0.76, 0.68 ), mix( vec3( 0.55, 0.62, 0.62 ), vec3( 0.72, 0.52, 0.42 ), r2 ), 0.55 * r2 ) * ( r < 0.42 ? 0.80 + 0.20 * sin( q.x * size.x * 34.0 ) : 0.86 + 0.14 * step( 0.3, fract( q.y * size.y * 9.0 ) ) );
     float lit = step( hash( vec2( who, 3.7 ) ), share ) * smoothstep( 0.05, 0.40, uNight );
     room = mix( room, cloth * ( light * 0.34 + vec3( 0.85, 0.60, 0.34 ) * lit * 0.55 ), on );
+    room = mix( room, vec3( 0.05 ) * light + vec3( 0.52, 0.40, 0.25 ) * share * uNight, blurred );
     return mix( room, min( skyAt( reflect( - V, N ) ), vec3( 3.0 ) ), 0.10 + 0.75 * g2 * g2 );
 }
 vec2 sizeOf( float p ) { float a = floor( p / 16.0 + 0.001 ); return vec2( 1.2 + a * 0.25, 2.4 + ( p - 16.0 * a ) * 0.15 ); }
 vec3 wallAt( vec3 light, vec3 N, vec3 V, vec3 d, float dist ) {
     int id = int( vMat.x + 0.5 ); vec4 st = STYLE[ min( id, ${names.length - 1} ) ];
     vec2 q = vUvw, w = max( abs( dFdx( q ) ) + abs( dFdy( q ) ), vec2( 0.001 ) ), cell = floor( q ), size = sizeOf( floor( vMat.w + 0.5 ) );
-    float seed = floor( vMat.z + 0.5 );
+    float seed = floor( vMat.z + 0.5 ); blurred = smoothstep( 0.35, 1.1, max( w.x, w.y ) );
     vec3 grain = texture( uLayers, vec3( vec2( dot( vWorld.xz, vec2( N.z, - N.x ) ), vWorld.y ) / 2.6, ${L.PLASTER}.0 ) ).rgb, body = vTone * grain * light * ( 0.94 + 0.06 * hash( vec2( cell.y, seed ) ) );
     body *= 1.0 - 0.16 * smoothstep( 0.16, 0.0, 1.0 - fract( q.y ) ) * ( 1.0 - smoothstep( 0.1, 0.5, w.y ) );       // shade below each slab
     body = mix( body, vTone * 1.18 * light, cover( q.y, 0.045, w.y ) );
@@ -138,7 +140,7 @@ vec3 curtainAt( vec3 light, vec3 N, vec3 V, vec3 d, float dist ) {
     vec2 pitch = vec2( style > 4.5 && style < 5.5 ? 3.0 : 1.5, 4.0 ), q = vUvw / pitch, w = max( abs( dFdx( q ) ) + abs( dFdy( q ) ), vec2( 0.001 ) ), cell = floor( q );
     float span = style > 1.5 && style < 2.5 ? 0.34 : style > 4.5 && style < 5.5 ? 0.26 : 0.20, sp = cover( q.y, span, w.y ), wide = style < 0.5 ? 0.10 : style > 4.5 && style < 5.5 ? 0.30 : 0.055, mull = cover( q.x + 0.5 * wide, wide, w.x );
     if ( style > 1.5 && style < 2.5 ) mull *= 0.35;
-    float office = floor( q.x / 3.0 ), who = office * 5.0 + cell.y * 13.0 + seed, h1 = hash( vec2( who, 2.1 ) ), h2 = hash( vec2( who, 7.7 ) ), lit = step( h1, 0.46 + 0.22 * hash( vec2( cell.y, seed ) ) ) * smoothstep( 0.05, 0.40, uNight + 0.15 * h2 );
+    float office = floor( q.x / 3.0 ), who = office * 5.0 + cell.y * 13.0 + seed, h1 = hash( vec2( who, 2.1 ) ), h2 = hash( vec2( who, 7.7 ) ), many = 0.46 + 0.22 * hash( vec2( cell.y, seed ) ), lit = mix( step( h1, many ), many, smoothstep( 0.35, 1.1, max( w.x * 0.4, w.y ) ) ) * smoothstep( 0.05, 0.40, uNight + 0.15 * h2 );
     vec3 lamp = mix( vec3( 1.0, 0.80, 0.52 ), vec3( 0.80, 0.93, 1.0 ), step( 0.45, h2 ) );
     vec3 inside = ( dist < ${low ? '25.0' : '80.0'} ? roomAt( vec2( ( q.x - office * 3.0 ) * pitch.x, fract( q.y ) * pitch.y ), vec2( 3.0 * pitch.x, pitch.y ), 5.0, d, who, light, 0.55, 1.0 ) : vec3( 0.035, 0.042, 0.048 ) * light + lamp * lit * 0.42 * ( 0.7 + 0.5 * fract( q.y ) ) );
     // Panes are never quite level: each mirrors a slightly different piece of the sky.
@@ -178,20 +180,20 @@ vec3 roadAt( vec3 light, vec3 V, float dist ) {
     if ( marks > 1.5 && marks < 2.5 ) { m = max( m, LINE( 0.5 * half_, 0.13 ) * cover( q.y / 10.0, 0.5, w.y / 10.0 ) ); yellow = LINE( 0.16, 0.13 ); }
     if ( marks > 3.5 && marks < 4.5 ) m = cover( ( q.x + half_ ) / 0.95, 0.5, w.x / 0.95 ) * step( e, half_ - 0.35 );
     if ( marks > 4.5 && marks < 5.5 ) m = step( e, half_ - 0.3 );
-    if ( marks > 5.5 ) m = cover( q.y / 1.0, 0.5, w.y ) * smoothstep( 0.0, 0.05, half_ - e );
+    if ( marks > 5.5 && marks < 6.5 ) m = cover( q.y / 1.0, 0.5, w.y ) * smoothstep( 0.0, 0.05, half_ - e );
     m *= 0.80 + 0.20 * n.r;
     c = mix( c, vec3( 0.74, 0.74, 0.71 ), m * 0.92 ); c = mix( c, vec3( 0.80, 0.52, 0.10 ), yellow * 0.9 );
     float g = 1.0 - max( V.y, 0.0 ), g3 = g * g * g, neon = vMat.z / 255.0;
     vec3 o = c * ( light + WARM * uNight * ( 0.05 + 0.22 * neon ) );
-    // Pools of coloured light, long towards the eye.
-    vec2 k = vWorld.xz / 11.0 + V.xz * 0.5; float h = texture( uLayers, vec3( k * 0.37, ${L.NOISE}.0 ) ).r, h2 = texture( uLayers, vec3( k * 0.29 + 0.4, ${L.NOISE}.0 ) ).g;
-    vec3 hue = mix( mix( vec3( 1.0, 0.16, 0.42 ), vec3( 0.10, 0.62, 1.0 ), smoothstep( 0.42, 0.58, h ) ), vec3( 1.0, 0.66, 0.22 ), smoothstep( 0.52, 0.66, h2 ) );
-    return o + hue * uNight * neon * ( 0.045 + 0.34 * g3 ) * smoothstep( 0.25, 0.7, n.r + 0.2 ) + uHorizon * 0.05 * g3 * ( 1.0 - m );
+    // Coloured light on the asphalt: narrow streaks, long towards the eye.
+    vec2 f = normalize( V.xz + vec2( 0.0001 ) ), k = vec2( atan( f.y, f.x ) * 0.95493, length( cameraPosition.xz - vWorld.xz ) / 160.0 ); float h = texture( uLayers, vec3( k, ${L.NOISE}.0 ) ).r, h2 = texture( uLayers, vec3( k * vec2( 2.0, 1.3 ) + 0.4, ${L.NOISE}.0 ) ).g, h3 = texture( uLayers, vec3( k * vec2( 3.0, 1.4 ) + 0.7, ${L.NOISE}.0 ) ).b;
+    vec3 hue = mix( mix( vec3( 1.0, 0.22, 0.46 ), vec3( 0.20, 0.66, 1.0 ), smoothstep( 0.44, 0.56, h ) ), vec3( 1.0, 0.70, 0.34 ), smoothstep( 0.46, 0.56, h2 ) );
+    return o + hue * uNight * neon * ( 0.012 + 0.20 * g3 * g ) * smoothstep( 0.40, 0.70, h3 ) + uHorizon * 0.05 * g3 * ( 1.0 - m );
 }
 // Signs and screens.
 vec3 signAt( vec3 light ) {
     vec4 t = texture( uSigns, vec3( vUvw, floor( vMat.x + 0.5 ) ) ); float k = vMat.w / 255.0, id = floor( vMat.z + 0.5 ), pulse = id < 0.5 ? 1.0 : id < 1.5 ? 0.35 + 0.65 * step( 0.12, fract( uTime * 0.9 + hash( floor( vWorld.xz ) ) ) ) : 0.70 + 0.30 * sin( uTime * 2.2 + id );
-    return t.rgb * ( light * 0.80 + 0.10 ) + t.rgb * ( 0.30 + 0.9 * t.a ) * k * ( 0.10 + 1.75 * uNight ) * pulse;
+    float pale = dot( t.rgb, vec3( 0.3, 0.6, 0.1 ) ); return t.rgb * ( light * 0.80 + 0.10 ) + t.rgb * ( 0.30 + 0.9 * t.a ) * k * ( 0.10 + 1.75 * uNight ) / ( 1.0 + 2.2 * pale * uNight ) * pulse;
 }
 vec3 screenAt( vec3 light, float dist ) {
     float layer = floor( vMat.x + 0.5 ), seed = floor( vMat.z + 0.5 ), k = vMat.w / 255.0, e = uTime / 3.4 + seed * 0.37, n = floor( e ), x = fract( e ); bool wide = layer < ${SHEET.PORT - 1}.5;
@@ -223,6 +225,7 @@ void main() {
     float kind = floor( vMat.y + 0.5 );
     vec3 light = vAmb;
     if ( vSun.r + vSun.g > 0.002 ) light += vSun${shade ? ' * getShadowMask()' : ''};
+    ${leaf ? '' : 'light += WARM * uNight * 0.055 * smoothstep( 14.0, 5.0, vWorld.y );'}
     vec3 V = cameraPosition - vWorld; float dist = length( V ); V /= max( dist, 0.01 );
     ${leaf ? `vec4 texel = texture( uLayers, vec3( vUvw, floor( vMat.x + 0.5 ) ) );
     vec2 px = max( abs( dFdx( vUvw ) ), abs( dFdy( vUvw ) ) ) * 256.0;

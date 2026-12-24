@@ -86,7 +86,9 @@ export const junctions = [];
             const C = [P[0] + a.u[0] * ta, P[1] + a.u[1] * ta], half = th / 2, r = Math.min(a.half + b.half > 12 ? 6.5 : 4.2, 9 * Math.tan(half)), cut = r / Math.tan(half), mid = [a.u[0] + b.u[0], a.u[1] + b.u[1]], ml = hyp(...mid) || 1, O = [C[0] + mid[0] / ml * r / Math.sin(half), C[1] + mid[1] / ml * r / Math.sin(half)];
             const g0 = Math.atan2(C[1] + a.u[1] * cut - O[1], C[0] + a.u[0] * cut - O[0]); let g1 = Math.atan2(C[1] + b.u[1] * cut - O[1], C[0] + b.u[0] * cut - O[0]) - g0; while (g1 > Math.PI) g1 -= TAU; while (g1 < -Math.PI) g1 += TAU;
             const n = 5, arc = Array.from({ length: n + 1 }, (_, i) => [O[0] + r * Math.cos(g0 + g1 * i / n), O[1] + r * Math.sin(g0 + g1 * i / n)]);
-            j.corners.push({ c: C, arc, o: O, r }); a.reach = Math.max(a.reach, ta + cut); b.reach = Math.max(b.reach, tb + cut);
+            // The piece of carriageway in the corner reaches a little under both streets: no sliver of pavement stays between them.
+            const I = [C[0] - mid[0] / ml * 1.5, C[1] - mid[1] / ml * 1.5], fan = [I, [arc[0][0] - na[0] * 0.7, arc[0][1] - na[1] * 0.7], ...arc, [arc[n][0] - nb[0] * 0.7, arc[n][1] - nb[1] * 0.7]];
+            j.corners.push({ fan, arc, o: O, r }); a.reach = Math.max(a.reach, ta + cut); b.reach = Math.max(b.reach, tb + cut);
         }
     }
     for (const s of streets) s.at = [];
@@ -103,7 +105,7 @@ for (const s of streets) for (let i = 0; i < s.T.length; i++) {
     const quad = (m, e, f) => orient([[a[0] + u[0] * (h + m) - t[0] * e, a[1] + u[1] * (h + m) - t[1] * e], [b[0] + v[0] * (k + m) + t[0] * f, b[1] + v[1] * (k + m) + t[1] * f], [b[0] - v[0] * (k + m) + t[0] * f, b[1] - v[1] * (k + m) + t[1] * f], [a[0] - u[0] * (h + m) - t[0] * e, a[1] - u[1] * (h + m) - t[1] * e]]);
     ROADS.push(quad(0, 0, 0)); WALKWAYS.push(quad(w, e0, e1));
 }
-for (const j of junctions) for (const c of j.corners) for (let i = 1; i < c.arc.length; i++) { const P = [c.c, c.arc[i - 1], c.arc[i]]; if (Math.abs(areaOf(P)) > 1e-3) ROADS.push(orient(P)); }
+for (const j of junctions) for (const c of j.corners) for (let i = 2; i < c.fan.length; i++) { const P = [c.fan[0], c.fan[i - 1], c.fan[i]]; if (Math.abs(areaOf(P)) > 1e-3) ROADS.push(orient(P)); }
 export const roadHash = new Hash(16), walkHash = new Hash(16);
 ROADS.forEach((P, i) => roadHash.add(i, ...bounds(P))); WALKWAYS.forEach((P, i) => walkHash.add(i, ...bounds(P)));
 export const onRoad = (x, z, m = 0) => { for (const i of roadHash.at(x, z)) if (inConvex(ROADS[i], x, z, m)) return true; return false; };

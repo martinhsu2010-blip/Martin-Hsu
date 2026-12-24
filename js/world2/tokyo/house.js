@@ -30,7 +30,7 @@ export function house(g, leaf, h, lod, fine = true) {
     else { if (deep) { const p = mirror ? b : x0, q = mirror ? x1 : a; g.face(p, q, 0, y1, z - 1.0, F.wallOf(c)); g.flank(mirror ? b : a, z - 1.0, z, 0, y1, mirror ? 1 : -1, F.wallOf(c)); for (let f = 0; f < cutAt; f++) g.face((p + q) / 2 - 0.45, (p + q) / 2 + 0.45, G + f * fh + 0.02, G + f * fh + 2.05, z - 0.98, dyed(L.DETAIL, c.accent), detail('DOOR')); } F.front(c, a, b, G, cutAt, z, o); }
     if (cutAt < n) { F.front(c, x0 + 0.02, x1 - 0.02, y1, n - cutAt, z - back, { sill: false }); if (lod) { g.top(x0, x1, z - back, z, y1 + 0.01, tile(L.TIMBER, 0xb09a80, 20)); F.railing(c, x0 + 0.05, x1 - 0.05, y1, z - 0.08, 1.05, c.seed & 1 ? 'glass' : 'bars', z - back); if (near) { F.plantBox(c, x0 + 0.4, x0 + w * 0.45, y1, z - 0.6, 0.4); } } }
     // Sides, back, the wall of the ground floor.
-    const zs = K.front === 'round' ? z - Math.min(1.9, w * 0.2) : z, sideWin = K.win === S.GALLERY || K.win === S.BALCONY ? S.SASH : K.win === S.LOUVRE ? S.NONE : K.win;
+    const zs = K.front === 'round' ? z - Math.min(1.9, w * 0.2) : z, sideWin = K.win === S.GALLERY || K.win === S.BALCONY ? S.SASH : K.win === S.LOUVRE || K.win === S.NONE ? S.SQUARE : K.win;
     for (const s of [-1, 1]) { const x = s < 0 ? x0 : x1; F.paintedSide(c, x, zb, zs, G, cutAt, s, sideWin); g.flank(x, zb, zs, 0, G, s, F.wallOf(c)); if (cutAt < n) F.paintedSide(c, x, zb, z - back, y1, n - cutAt, s, sideWin); }
     F.painted(c, x0, x1, G, n, zb, true, K.win === S.LOUVRE ? S.SQUARE : sideWin); g.back(x0, x1, 0, G, zb, F.wallOf(c));
     if (lod) { FRONTS[K.front]?.(c, { a, b, x0, x1, z, G, n: cutAt, fh, y1, y2, mirror, sw }); sides(c, x0, x1, zb, zs, G, n); }
