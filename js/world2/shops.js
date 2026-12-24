@@ -307,8 +307,22 @@ export const SET = {
     menu: { mesh: 'goods', mask: 0b00001, deep: 0.55, hx: 1.0, wall: true }, flowers: { mesh: 'goods', mask: 0b00010, deep: 0.62, hx: 0.75, wall: true }, fruit: { mesh: 'goods', mask: 0b00100, deep: 0.62, hx: 0.95, wall: true }, books: { mesh: 'goods', mask: 0b01000, deep: 0.55, hx: 0.75, wall: true }, planters: { mesh: 'goods', mask: 0b10000, deep: 0.5, hx: 0.95, wall: true }
 };
 export const SET_KINDS = Object.keys(SET);
-export const SETS = { bar: ['high'], cafe: ['bistro', 'bistroPlain', 'menu'], deli: ['fruit'], restaurant: ['square', 'squarePlain', 'menu'], noodles: ['high', 'menu'], books: ['books'], records: [], fashion: ['planters'], shoes: [], jeweller: ['planters'], florist: ['flowers'], icecream: ['bistroPlain', 'bistro', 'menu'], gym: [], gallery: ['planters'], hotel: ['planters'], office: ['planters'] };
+export const SETS = { bar: ['high'], cafe: ['bistro', 'bistroPlain', 'menu'], deli: ['fruit'], restaurant: ['square', 'squarePlain', 'menu'], noodles: ['high', 'menu'], books: ['books'], records: [], fashion: [], shoes: [], jeweller: ['planters'], florist: ['flowers'], icecream: ['bistroPlain', 'bistro', 'menu'], gym: [], gallery: ['menu'], hotel: ['planters'], office: ['planters'] };
 export const setMask = kind => 8 + SET[kind].mask;
+// Pools of the city meshes: radius in metres and most instances. A plan keeps a set only where no camera sees more.
+export const SET_FAR = 50, SET_CAP = { seats: 9, shades: 9, goods: 8 };
+export const poolsOf = kind => SET[kind].mesh === 'goods' ? ['goods'] : SET[kind].mask & 0b110000 ? ['seats', 'shades'] : ['seats'];
+export function crowd() {
+    const near = new Map(), R = SET_FAR + 6;
+    // Counts per mesh on a 6 m grid of camera points; false if the set at (x, z) would overfill one of them.
+    return (kind, x, z) => {
+        const mesh = SET[kind].mesh, keys = [];
+        for (let i = Math.ceil((x - R) / 6); i * 6 <= x + R; i++) for (let j = Math.ceil((z - R) / 6); j * 6 <= z + R; j++) if (Math.hypot(i * 6 - x, j * 6 - z) <= R) keys.push(mesh + i + ',' + j);
+        if (keys.some(k => (near.get(k) || 0) >= SET_CAP[mesh])) return false;
+        for (const k of keys) near.set(k, (near.get(k) || 0) + 1);
+        return true;
+    };
+}
 export const CLOTH = [0xf2e8d2, 0xc4533a, 0x2f7a78, 0xe2ab42, 0x33527a];
 // Boxes that stop a person or a car: [u, v, half u, half v, height] in the axes of the set (v towards the street).
 export const SET_SOLID = { bistro: [[0, 0, 0.72, 0.3, 0.8]], bistroPlain: [[0, 0, 0.72, 0.3, 0.8]], square: [[0, 0, 0.75, 0.34, 0.8]], squarePlain: [[0, 0, 0.75, 0.34, 0.8]], high: [[0, 0, 0.62, 0.28, 1.05]], menu: [[-0.32, 0, 0.64, 0.24, 0.8], [0.72, 0, 0.26, 0.24, 1.0]], flowers: [[0, 0, 0.72, 0.29, 0.85]], fruit: [[0, 0, 0.92, 0.29, 0.85]], books: [[0, 0, 0.7, 0.26, 1.0]], planters: [[-0.62, 0, 0.27, 0.23, 1.0], [0.62, 0, 0.27, 0.23, 1.0]] };

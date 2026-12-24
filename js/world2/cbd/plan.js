@@ -4,6 +4,8 @@
 // World metres, +z south, +x east. Block x -120..0, z -40..80 between the centre lines of two
 // avenues and two cross streets, with a mid-block lane at z 20 (tools/world_preview/world.js).
 
+import { TRADES, NAMES, RETAIL, tradeOf, pickTrades } from '../shops.js';
+
 export const CBD = {
     hub: [-60, 20],
     near: 82, hysteresis: 10,                    // full kit geometry within this distance of the camera
@@ -15,7 +17,7 @@ export const CBD = {
 
 // Texture layers (paint.js) used by the wall colours below.
 export const LAYER = { BRICK: 0, ASHLAR: 1, STUCCO: 2, GRANITE: 3, WIN: 4, CURTAIN: 7, SHOP: 8, ASPHALT: 9, PAVING: 10, GRAVEL: 11, LOUVRE: 12, LEAF: 13, SIGNS: 14,
-    GRASS: 16, HEDGE: 17, FLOWERS: 18, PLANK: 19, PICKET: 20, SETTS: 21, IRON: 22, WATER: 23, ADS: 24, TALL: 28, TILES: 30, MARQUEE: 31, WALL: 255 };
+    GRASS: 16, HEDGE: 17, FLOWERS: 18, PLANK: 19, PICKET: 20, SETTS: 21, IRON: 22, WATER: 23, ADS: 24, TALL: 28, TILES: 30, MARQUEE: 31, SHOPS: 32, WALL: 255 };
 
 // ---- streets: [id, ax, az, bx, bz, half carriageway]
 export const STREETS = [
@@ -130,6 +132,42 @@ export function finish(buildings) {
         r.pier = m === CBD.cell ? 0 : (r.len - r.bays * m) / 2;
     }); }
 }
+// ---- T-036: the shops of a street wall. run.shops = [{ from, n (bays), trade, variant, sign (-1: none), code }].
+// The sign over the door names the shop behind it, over all its bays; a lobby takes one or three. The other
+// shops get a trade that no neighbour has, round the corner and next door as well, and about half a name of it.
+export const SIGNS = ['MERIDIAN', 'VICE TOWER', 'NORTH & CO', 'HOTEL CORAL', 'LANE DELI', 'MINT BAR', 'PALM BOOKS', 'LOFT GYM',
+    'BAY LIVING', 'BRONZE EXCH.', 'CAFE SOL', 'NOODLE 88', 'PARK COURT', 'SNEAKERS', 'FLORA', 'RECORDS'];
+const CELL = 16;   // uv of a shopfront: u = 16 * trade + bay in the shop, floor(v) = bays + 8 * variant (material.js)
+export const shopU = (s, j) => s.trade * CELL + j - s.from;
+export function layShops(buildings, seed) {
+    const list = [], hash = (a, b) => { const s = Math.sin(a * 127.1 + b * 311.7 + seed * 0.0137) * 43758.5453; return s - Math.floor(s); };
+    for (const b of buildings) {
+        if (b.type === 'home' || b.civic || b.quiet) continue;
+        const e = entranceOf(b), glassy = b.type === 'glass';
+        b.tiers[0].runs.forEach((r, k) => {
+            if (b.tiers[0].y0 || r.quiet || r.hidden || !r.bays) return;
+            const add = (from, n, trade, sign) => { const P = s => [r.a[0] + r.u[0] * s, r.a[1] + r.u[1] * s], s = { from, n, trade, sign, variant: 0, near: [], b, ends: [P(r.pier + from * CBD.bay), P(r.pier + (from + n) * CBD.bay)] }; list.push(s); r.shops.push(s); };
+            const fill = (from, n) => { for (let q = 0; n > 0; q++) { let w = n < 5 ? n : n === 5 ? 2 + (hash(b.index, k * 7 + q) < 0.5 ? 1 : 0) : 2 + Math.floor(3 * hash(b.index, k * 7 + q)); if (n - w === 1) w++; add(from, w, -1, -1); from += w; n -= w; } };
+            r.shops = [];
+            if (r.n !== e.n) { fill(0, r.bays); return; }
+            const trade = tradeOf(SIGNS[b.sign]), lobby = trade >= RETAIL;
+            let n = Math.min(r.bays, lobby ? glassy || r.bays > 4 ? 3 : 1 : r.bays < 6 ? r.bays : 5), from = Math.max(0, Math.min(r.bays - n, e.bay - (n >> 1)));
+            if (from === 1) { from = 0; n++; }
+            if (r.bays - from - n === 1) n++;
+            fill(0, from); add(from, n, trade, b.sign); fill(from + n, r.bays - from - n);
+        });
+    }
+    list.forEach((s, i) => { for (let j = 0; j < i; j++) { const o = list[j]; if (Math.abs(s.ends[0][0] - o.ends[0][0]) < 60 && s.ends.some(p => o.ends.some(q => Math.hypot(p[0] - q[0], p[1] - q[1]) < 6))) { s.near.push(j); o.near.push(i); } } });
+    // Two doors side by side do not name the same trade: the later building takes another name of its kind.
+    list.forEach((s, i) => { if (s.sign < 0) return; for (let k = 0; k < 16 && s.near.some(j => j < i && list[j].trade === s.trade); k++) { const n = (s.sign + 1 + k) % 16, t = tradeOf(SIGNS[n]); if (t >= RETAIL === s.trade >= RETAIL && !s.near.some(j => list[j].trade === t)) { s.b.sign = s.sign = n; s.trade = t; } } });
+    pickTrades(list, seed);
+    for (const s of list) {
+        const name = SIGNS.findIndex(n => NAMES[n] === TRADES[s.trade]);
+        if (s.sign < 0 && name >= 0 && hash(s.from + s.ends[0][0], s.ends[0][1]) < 0.75) s.sign = name;
+        s.code = s.n + 8 * s.variant;
+        delete s.near; delete s.b; delete s.ends;
+    }
+}
 // Curtain wall above the podium of a glass building, unless the tier says otherwise.
 export const isCurtain = (b, t) => t.curtain ?? (b.type === 'glass' && t !== b.tiers[0]);
 // The door: the middle bay of the front wall (the cut corner of the landmark, the diagonal of a wedge).
@@ -143,6 +181,7 @@ export const atDoor = (e, x, z, margin) => { const dx = x - e.x, dz = z - e.z, n
 export function planBlock() {
     const buildings = B.map(building);
     finish(buildings);
+    layShops(buildings, 36);
     // ---- street furniture. ry turns local +z towards the carriageway.
     const props = [], free = [];
     const S = Math.PI, E = Math.PI / 2;

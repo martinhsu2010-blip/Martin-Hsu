@@ -4,15 +4,15 @@
 // brick, paving and window walls tile without seams. RGB = albedo (walls near-white: the facade
 // colour multiplies them), alpha = mask (window layers: glass 1, spandrel 0.5; signs: lit letters;
 // leaves: cut-out). A generator: one yield per canvas so that a build slice stays short.
-import { LAYER } from './plan.js';
+import { LAYER, SIGNS } from './plan.js';
+import { paintShops } from '../shops.js';
 
-export const SIGN_NAMES = ['MERIDIAN', 'VICE TOWER', 'NORTH & CO', 'HOTEL CORAL', 'LANE DELI', 'MINT BAR', 'PALM BOOKS', 'LOFT GYM',
-    'BAY LIVING', 'BRONZE EXCH.', 'CAFE SOL', 'NOODLE 88', 'PARK COURT', 'SNEAKERS', 'FLORA', 'RECORDS'];
+export const SIGN_NAMES = SIGNS;
 // Billboards (4 : 2) and vertical signs (1 : 4). All names are invented.
 export const AD_NAMES = [['FIZZLO', 'the loud lemonade', '#ffe14a', '#d6263c'], ['AERO PALMA', 'islands every hour', '#ffffff', '#1c6fb4'], ['NIMBULO', 'sleep on a cloud', '#20304c', '#a9d8ee'], ['RADIO MAREA', '94.6  all night long', '#ff5fa8', '#1b1236'],
     ['NEON HEARTS', 'the musical', '#ffd76a', '#7a1238'], ['TORTUGA WATCHES', 'take your time', '#d8f3dc', '#12372a'], ['CASA BRILLO', 'coffee, twice', '#ffe9c9', '#4a2413'], ['VIVA MARACUJA', 'ice cream', '#3a1a4a', '#ffb347']];
 export const TALL_NAMES = ['AURELIA', 'ORPHION', 'HOTEL', 'JAZZ', 'DINER', 'RADIO', 'BOWLING', 'PALACE'];
-const LAYERS = 32;
+const LAYERS = 34;   // 32 and 33 (T-036): the rooms of the shops
 
 export function* paintLayers(size) {
     const S = 256, k = size / S;
@@ -160,6 +160,7 @@ export function* paintLayers(size) {
     both((g, m) => { if (!m) g.fillStyle = 'rgb(255,226,150)'; for (let r = 0; r < 4; r++) for (let c = 0; c < 16; c++) { g.beginPath(); g.arc(8 + c * 16, 144 + r * 32, 5, 0, 6.283); g.fill(); } });
     yield* store(LAYER.MARQUEE);
     rgb.canvas.width = mask.canvas.width = 0;
+    yield* paintShops(data, size, LAYER.SHOPS);
     return data;
 }
 
