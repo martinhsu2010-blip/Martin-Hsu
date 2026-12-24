@@ -27,7 +27,7 @@ export function colliders(town) {
     for (const [x, y, z, ry, len, deep, kind] of town.spans) if (kind < 2) box('span', x, y, y + (kind ? 1.0 : 3.6), z, len / 2 + 0.3, deep / 2, ry);
     // furniture
     const P = town.props, small = (id, hx, hz, h, turn = false) => { for (const [x, y, z, ry] of P[id]) box(id, x, y - 0.2, y + h, z, hx, hz, turn ? ry : 0); };
-    small('cafe', 0.42, 0.42, 0.76); small('bench', 1.05, 0.3, 0.5, true); small('post', 0.13, 0.13, 3.3); small('pot', 0.2, 0.2, 0.42); small('bollard', 0.18, 0.18, 0.92); small('barrel', 0.32, 0.32, 0.9); small('crate', 0.6, 0.24, 0.75, true); small('scooter', 0.2, 0.8, 0.9, true); small('parasol', 0.06, 0.06, 2.2);
+    small('cafe', 0.42, 0.42, 0.76); small('bench', 1.05, 0.3, 0.5, true); small('post', 0.13, 0.13, 3.3); small('pot', 0.2, 0.2, 0.42); small('bollard', 0.18, 0.18, 1.3); small('barrel', 0.32, 0.32, 0.9); small('crate', 0.6, 0.24, 0.75, true); small('scooter', 0.2, 0.8, 0.9, true); small('parasol', 0.06, 0.06, 2.2);
     for (const [x, y, z, ry] of P.car) box('car', x, y - 0.1, y + 1.15, z, 0.93, 2.22, ry);
     for (const [k, x, y, z, s] of town.trees) if (k !== 4 && k !== 5) box('tree', x, y - 0.3, y + 3 * s, z, 0.18, 0.18);
     for (const f of town.features) {

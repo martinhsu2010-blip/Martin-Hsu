@@ -150,7 +150,7 @@ function make() {
         for (const end of [0, 1]) {
             for (let e = 0; e < Math.min(26, st.length / 2); e += 0.4) {
                 const s = end ? st.length - e : e, c = along(st, s), d = net.depth(c.x, c.z, i => i === id || i < streets.length && ['step', 'mole', 'pier'].includes(streets[i].k)), any = net.depth(c.x, c.z, i => i === id);
-                if (e === 0 && d <= -1.5) { const q = along(st, end ? st.length - 1 : 1); add('bollard', q.x, q.z, 0, 0, q.y); break; }      // the foot of a stair on the beach
+                if (e === 0 && any <= -1.5) { const q = along(st, end ? st.length - 1 : 1); add('bollard', q.x, q.z, 0, 0, q.y); break; }      // the foot of a stair on the beach
                 if (any > -1.5 && d <= (st.k === 'step' ? 0.35 : -0.7)) { if (d > -1.5) { const n = st.w > 4 ? 3 : 1, l = Math.hypot(c.dx, c.dz) || 1; for (let i = 0; i < n; i++) { const o = (i - (n - 1) / 2) * st.w / n; add('bollard', c.x + c.dz / l * o, c.z - c.dx / l * o, 0, 0, c.y); } } break; }
                 if (any <= -1.5) break;
             }

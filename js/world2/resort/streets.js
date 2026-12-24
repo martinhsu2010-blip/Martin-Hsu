@@ -203,12 +203,21 @@ function longer(walls, most = 4, slack = 0.2, turn = 0.992) {
     }
     return out;
 }
+// The back of a wall at one of its ends: mitred with the next piece of the same street, so that no gap opens in a bend.
+function mitres(walls) {
+    const key = (x, z) => Math.round(x * 20) * 1e6 + Math.round(z * 20), ends = new Map();
+    for (const w of walls) for (const k of [key(w.ax, w.az), key(w.bx, w.bz)]) { const e = ends.get(k); if (e) e.push(w); else ends.set(k, [w]); }
+    return (w, x, z, t) => {
+        let nx = 0, nz = 0; for (const o of ends.get(key(x, z))) if (o.st === w.st) { nx += o.nx; nz += o.nz; }
+        const l = Math.hypot(nx, nz), c = l ? (nx * w.nx + nz * w.nz) / l : 0, k = c > 0.5 ? t / c / l : 0; return k ? [x + nx * k, z + nz * k] : [x + w.nx * t, z + w.nz * t];
+    };
+}
 export function buildWalls(g, box, town, lod = 2) {
-    const fine = lod === 2;
+    const fine = lod === 2, walls = fine ? town.walls : lod ? longer(town.walls) : longer(town.walls, 8, 0.7, 0.95), outer = mitres(walls);
     const M = { stone: tile(L.RUBBLE, 0xecdcbc, 34), quay: tile(L.STONE, 0xe4d8c0, 40), white: WHITE_WALL, cap: tile(L.PLASTER, 0xe2d6bf, 24), warm: tile(L.STUCCO, 0xe6bf8a, 40), rose: tile(L.STUCCO, 0xd99a78, 40), brick: tile(L.BRICK, 0xd8a483, 18), concrete: tile(L.STONE, 0xd4cab8, 60) }, rnd = random(9);
-    for (const w of fine ? town.walls : lod ? longer(town.walls) : longer(town.walls, 8, 0.7, 0.95)) {
+    for (const w of walls) {
         const x = (w.ax + w.bx) / 2, z = (w.az + w.bz) / 2, r = rnd(); if (!inBox(box, x, z)) continue;
-        const t = THICK[w.kind], ax = w.ax + w.nx * t, az = w.az + w.nz * t, bx = w.bx + w.nx * t, bz = w.bz + w.nz * t;
+        const t = THICK[w.kind], [ax, az] = outer(w, w.ax, w.az, t), [bx, bz] = outer(w, w.bx, w.bz, t);
         // seen from the street the wall runs from p to q, left to right (its face looks along -n)
         const l2r = (w.bx - w.ax) * -w.nz + (w.bz - w.az) * w.nx > 0, p = l2r ? [w.ax, w.az, w.ya, ax, az] : [w.bx, w.bz, w.yb, bx, bz], q = l2r ? [w.bx, w.bz, w.yb, bx, bz] : [w.ax, w.az, w.ya, ax, az];
         const seed = Math.floor((w.st * 7 + Math.floor(Math.hypot(w.ax - streets[0].p[0][0], w.az) / 17)) % 5), m = w.white ? M.white : w.kind === 'quay' || w.kind === 'kerb' ? M.quay : w.kind === 'deck' || w.kind === 'guard' ? M.concrete : w.kind === 'garden' ? [M.stone, M.warm, M.stone, M.rose, M.brick][seed] : redAt(x, z) && seed > 2 ? M.brick : M.stone, h = w.high, cap = w.white ? M.white : M.cap;
