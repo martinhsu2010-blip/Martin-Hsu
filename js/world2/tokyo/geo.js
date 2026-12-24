@@ -27,7 +27,7 @@ export const decal = (l, c = 0xf0eee6) => ({ l, k: 13, t: 0, p: 0, c: rgb(c) });
 export const room = (trade, variant, wide, x0, x1, y0, y1, c) => { const n = (x1 - x0) / Math.max(1, Math.round((x1 - x0) / 1.3)), u = 64 * trade; return [{ l: Math.min(255, Math.round(wide * 10)), k: 6, t: variant * 80 + Math.round(x0 % n * 40), p: Math.min(255, Math.round(n * 100)), c: rgb(c) }, [[u + x0, y0], [u + x1, y0], [u + x1, y1], [u + x0, y1]]]; };
 export const QUAD = [[0, 0], [1, 0], [1, 1], [0, 1]];
 // Part (i, j) of an n x m sheet, picture rows from the top.
-export const part = (i, j, n, m, e = 0.003) => { const u0 = i / n + e, u1 = (i + 1) / n - e, v0 = (j + 1) / m - e, v1 = j / m + e; return [[u0, v0], [u1, v0], [u1, v1], [u0, v1]]; };
+export const part = (i, j, n, m, e = 0.003) => { const u0 = i / n + e, u1 = (i + 1) / n - e, v0 = 1 - (j + 1) / m + e, v1 = 1 - j / m - e; return [[u0, v0], [u1, v0], [u1, v1], [u0, v1]]; };
 export const detail = id => part(DETAIL[id] % 4, DETAIL[id] >> 2, 4, 4, 0.006);
 export const rot = uv => [uv[1], uv[2], uv[3], uv[0]];
 
@@ -43,6 +43,8 @@ export class Kit extends Mesh {
     // Upright rectangle that faces +z, at depth z.
     face(x0, x1, y0, y1, z, m, uv = QUAD) { if (x1 - x0 < 1e-4 || y1 - y0 < 1e-4) return; this.quad([x0, y0, z], [x1, y0, z], [x1, y1, z], [x0, y1, z], m, uv); }
     back(x0, x1, y0, y1, z, m, uv = QUAD) { this.quad([x1, y0, z], [x0, y0, z], [x0, y1, z], [x1, y1, z], m, uv); }
+    // Upright rectangle at x that faces +x (s = 1) or -x, from depth z0 to z1; its picture reads from left to right.
+    flank(x, z0, z1, y0, y1, s, m, uv = QUAD) { if (z1 - z0 < 1e-4 || y1 - y0 < 1e-4) return; if (s > 0) this.quad([x, y0, z1], [x, y0, z0], [x, y1, z0], [x, y1, z1], m, uv); else this.quad([x, y0, z0], [x, y0, z1], [x, y1, z1], [x, y1, z0], m, uv); }
     // Flat rectangle facing up.
     top(x0, x1, z0, z1, y, m, uv = QUAD) { this.quad([x0, y, z1], [x1, y, z1], [x1, y, z0], [x0, y, z0], m, uv); }
     under(x0, x1, z0, z1, y, m, uv = QUAD) { this.quad([x0, y, z0], [x1, y, z0], [x1, y, z1], [x0, y, z1], m, uv); }
