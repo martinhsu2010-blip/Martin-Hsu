@@ -72,7 +72,7 @@ STATE = (bc.STATE.replace('near = [340, 1460, 1800, 2470]', 'near = [-1900, -900
 
 def rs1(a, profile):
     rows, files = {}, {}
-    for side, query in (('head', '?world=2'), ('main', '?world=2'), ('resort0', '?world=2&resort=0'), ('world1', '?resort=1')):
+    for side, query in (('head', '?world=2'), ('main', '?world=2'), ('resort0', '?world=2&resort=0'), ('world1', '?world=1&resort=1')):
         seen, new = [], a.browser.new_context
 
         def patched(**kw):

@@ -106,7 +106,7 @@ STATE = """async () => {
 
 def b1(a, profile):
     rows, cityFiles = {}, {}
-    for side, query in (('head', '?world=2'), ('main', '?world=2'), ('bay0', '?world=2&bay=0'), ('world1', '?bay=1')):
+    for side, query in (('head', '?world=2'), ('main', '?world=2'), ('bay0', '?world=2&bay=0'), ('world1', '?world=1&bay=1')):
         seen, new = [], a.browser.new_context
 
         def patched(**kw):

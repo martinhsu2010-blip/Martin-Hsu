@@ -206,7 +206,7 @@ def open_game(H, browser, url, preset):
     ctx.add_init_script(f"({H.INIT_SCRIPT})({json.dumps([device, quality])})")
     page = ctx.new_page(); errors = []
     page.on("pageerror", lambda e: errors.append(str(e)))
-    page.goto(url + "/index.html", wait_until="domcontentloaded", timeout=120000)
+    page.goto(url + "/index.html?world=1", wait_until="domcontentloaded", timeout=120000)
     page.wait_for_function("window.__VH && window.__VH.WORLD && window.__VH.WORLD.showcaseSiteA && window.__VH.WORLD.showcaseSiteA.atlas", timeout=120000)
     return ctx, page, errors
 

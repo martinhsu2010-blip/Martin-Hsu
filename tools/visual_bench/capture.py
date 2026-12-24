@@ -150,7 +150,7 @@ def capture(browser, url, out, preset, flag, times=TIMES, poses=POSES, light=Fal
         query = FLAGS[flag]
         if light:
             query += ("&" if query else "?") + "light=1"
-        page.goto(url + query, timeout=120000)
+        page.goto(url + "?world=1" + query.replace("?", "&", 1), timeout=120000)
         page.wait_for_function(READY, timeout=120000)
         actual = page.evaluate("__VH.PROFILE + '_' + __VH.STATE.quality")
         if actual != preset:

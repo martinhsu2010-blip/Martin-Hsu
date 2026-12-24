@@ -1,19 +1,23 @@
 [
   [
     "        \"update_downloaded_reloading\": \"Update downloaded. Reloading…\",\n",
-    "        \"world2_start\": \"World 2\", \"world2_loading\": \"Loading terrain…\", \"world2_unavailable\": \"Unavailable in World 2\",\n        \"update_downloaded_reloading\": \"Update downloaded. Reloading…\",\n"
+    "        \"world2_start\": \"The Island\", \"world2_loading\": \"Loading the island…\", \"world2_unavailable\": \"Not available on the island yet\",\n        \"start_point\": \"Starting Point\", \"riverside_old_town\": \"Riverside Old Town\", \"bay_city\": \"Bay City\", \"cliff_harbour\": \"Cliff Harbour\",\n        \"open_old_map\": \"🗺️ Switch to the old map\", \"open_new_world\": \"🗺️ Switch to the new world\",\n        \"update_downloaded_reloading\": \"Update downloaded. Reloading…\",\n"
   ],
   [
     "        \"update_downloaded_reloading\": \"已下載新版本，重新載入中…\",\n",
-    "        \"world2_start\": \"世界 2\", \"world2_loading\": \"地形載入中…\", \"world2_unavailable\": \"世界 2 暫不開放\",\n        \"update_downloaded_reloading\": \"已下載新版本，重新載入中…\",\n"
+    "        \"world2_start\": \"海島\", \"world2_loading\": \"海島載入中…\", \"world2_unavailable\": \"海島上尚未開放\",\n        \"start_point\": \"起點\", \"riverside_old_town\": \"河岸舊城\", \"bay_city\": \"海灣城\", \"cliff_harbour\": \"西岸崖城\",\n        \"open_old_map\": \"🗺️ 切換到舊地圖\", \"open_new_world\": \"🗺️ 切換到新世界\",\n        \"update_downloaded_reloading\": \"已下載新版本，重新載入中…\",\n"
   ],
   [
     "    const VH_I18N = (() => {\n",
-    "    const world2Params = globalThis.location && new URLSearchParams(location.search);\n    const world2Requested = world2Params?.get('world') === '2';\n    const WORLD2_ACTIVE = globalThis.__VH_W2_ACTIVE = world2Requested &&\n        ![...world2Params.keys()].some(k => k.startsWith('we03') || k === 'fixture' || k.startsWith('scriptedPose'));\n    if (world2Requested && !globalThis.__VH_W2_ACTIVE) console.warn('World 2 disabled for synthetic fixtures');\n    const VH_I18N = (() => {\n"
+    "    // T-038: the one place that reads the address for the world. No `world` (or anything but 1 and 2): the new world with\n    // all its cities, `cbd=0`, `bay=0` or `resort=0` leaves one out. `world=2`: only the cities with their flag. `world=1`\n    // and the synthetic fixtures: the old map. js/world2/ reads this object and never the address.\n    const WORLD_CHOICE = globalThis.__VH_WORLD = (() => {\n        const q = globalThis.location ? new URLSearchParams(location.search) : null, get = k => q ? q.get(k) : null, all = get('world') !== '2';\n        const fixture = !!q && [...q.keys()].some(k => k.startsWith('we03') || k === 'fixture' || k.startsWith('scriptedPose'));\n        if (!all && fixture) console.warn('World 2 disabled for synthetic fixtures');\n        const active = !!q && get('world') !== '1' && !fixture, city = k => active && (all ? get(k) !== '0' : get(k) === '1');\n        return Object.freeze({ active, all, cbd: city('cbd'), bay: city('bay'), resort: city('resort'),\n            town: get('town'), townfx: get('townfx'), sky: get('sky') !== '0', diag: get('diag') === '1', fps: get('fps') === '1' });\n    })();\n    const WORLD2_ACTIVE = globalThis.__VH_W2_ACTIVE = WORLD_CHOICE.active;\n    const VH_I18N = (() => {\n"
   ],
   [
     "            raw = localStorage.getItem('vh_save');\n",
     "            raw = localStorage.getItem(globalThis.__VH_W2_ACTIVE ? 'vh_save_w2' : 'vh_save');\n            if (globalThis.__VH_W2_ACTIVE && raw === null) {\n                const legacy = localStorage.getItem('vh_save');\n                if (legacy !== null) {\n                    const { cash, upgrade, owned, language } = JSON.parse(legacy) || {};\n                    raw = JSON.stringify({ cash, upgrade, owned, language });\n                }\n            }\n"
+  ],
+  [
+    "            <p class=\"text-[11px] text-gray-400 mt-3\"><span data-i18n=\"on_foot_use_the_left_stick_driving_steer_on_the_left_gas_bra\">On foot: use the left stick. Driving: steer on the left; gas, brake, nitro and handbrake on the right. Drag empty space to rotate the camera; pinch to zoom.</span></p>\n",
+    "            <button id=\"world-switch\" type=\"button\" class=\"w-full text-left text-sm font-bold text-white mt-3 p-2.5 rounded-xl bg-white/5 border border-white/10\"><span data-i18n=\"open_new_world\">🗺️ Switch to the new world</span></button>\n            <p class=\"text-[11px] text-gray-400 mt-3\"><span data-i18n=\"on_foot_use_the_left_stick_driving_steer_on_the_left_gas_bra\">On foot: use the left stick. Driving: steer on the left; gas, brake, nitro and handbrake on the right. Drag empty space to rotate the camera; pinch to zoom.</span></p>\n"
   ],
   [
     "        function persistSave() {\n",
@@ -182,6 +186,10 @@
   [
     "            // AI 車\n",
     "            }\n            // AI 車\n"
+  ],
+  [
+    "            document.getElementById('pill-settings').addEventListener('click', () => openGameHub('settings-modal'));\n",
+    "            // T-038: the other world, by the address. Of the other parameters only the readouts go along.\n            const worldSwitch = document.getElementById('world-switch');\n            if (globalThis.__VH_W2_ACTIVE) { const label = worldSwitch.querySelector('span'); label.dataset.i18n = 'open_old_map'; label.textContent = tr('open_old_map'); }\n            worldSwitch.addEventListener('click', () => {\n                persistSave();\n                location.search = [globalThis.__VH_W2_ACTIVE && 'world=1', WORLD_CHOICE.fps && 'fps=1', WORLD_CHOICE.diag && 'diag=1'].filter(Boolean).join('&');\n            });\n            document.getElementById('pill-settings').addEventListener('click', () => openGameHub('settings-modal'));\n"
   ],
   [
     "        buildRealisticWorld();\n        buildMidtownCrosswalks();\n        buildTrees();\n        buildDeliveryDepots();\n        buildCityDetails();\n        batchStaticMeshes();\n        buildShowcaseSiteA();\n        applyShowcaseFacades();\n        if (new URLSearchParams(location.search).get('showcase') === '0') setShowcaseSiteAVisible(false);\n",

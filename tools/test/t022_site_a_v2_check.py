@@ -214,7 +214,7 @@ def run(browser, server, preset, query='', base=False, fault='', render=False, o
     path = '/base.html' if base else '/index.html'
     print(preset, path+query, fault, flush=True)
     try:
-        page.goto(f'http://127.0.0.1:{server.server_port}{path}{query}', wait_until='networkidle', timeout=120000)
+        page.goto(f'http://127.0.0.1:{server.server_port}{path}?world=1'+query.replace('?', '&', 1), wait_until='networkidle', timeout=120000)
         page.evaluate('async()=>{await window.ph; await document.fonts.ready}')
         page.wait_for_function("()=>window.__VH && __VH.WORLD.showcaseSiteA.v2State!=='loading'")
         status = page.evaluate(STATUS)

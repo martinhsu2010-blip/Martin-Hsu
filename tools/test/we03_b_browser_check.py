@@ -137,7 +137,7 @@ def run_side(pw, exe, host, target, save_fixture):
     def _run(p):
         errors = []
         p.on("pageerror", lambda e: errors.append(str(e)))
-        p.goto(f"{host}/{target}/index.html", wait_until="domcontentloaded", timeout=240000)
+        p.goto(f"{host}/{target}/index.html?world=1", wait_until="domcontentloaded", timeout=240000)
         p.wait_for_function(READY, timeout=240000)
         p.wait_for_function("__VH.WORLD.vehicles.every(v=>v.customApplied || v.hasFerrariMesh)", timeout=240000)
         meta = p.evaluate("""() => ({hasWe03:!!__VH.we03, frozen:__VH.we03?Object.isFrozen(__VH.we03):false,
@@ -160,7 +160,7 @@ def main():
     with serve() as host, sync_playwright() as pw:
         exe = args.chromium or (pw.chromium.executable_path if Path(pw.chromium.executable_path).is_file() else None) or shutil.which("google-chrome") or shutil.which("chromium")
         def _make_save(p):
-            p.goto(f"{host}/base/index.html", wait_until="domcontentloaded", timeout=240000)
+            p.goto(f"{host}/base/index.html?world=1", wait_until="domcontentloaded", timeout=240000)
             p.wait_for_function(READY, timeout=240000)
             return p.evaluate("""() => {
                 const {SAVE,STATE,persistSave}=__VH;

@@ -1,4 +1,4 @@
-"""Run with a local game server: python3 tools/test/hud_layout_check.py http://127.0.0.1:8765.
+"""Run with a local game server: python3 tools/test/hud_layout_check.py "http://127.0.0.1:8765/?world=1".
 Requires Playwright + Chromium. Optional CHROMIUM_BIN points to a system browser.
 Screenshots go to a temporary directory. This verifies browser layout, not real-device FPS.
 """
@@ -45,7 +45,7 @@ async def layout(page, width, height):
     }""", {"width": width, "height": height})
 
 async def main():
-    url = sys.argv[1] if len(sys.argv) > 1 else "http://127.0.0.1:8765"
+    url = sys.argv[1] if len(sys.argv) > 1 else "http://127.0.0.1:8765/?world=1"
     output = Path(tempfile.mkdtemp(prefix="vh-hud-layout-"))
     async with async_playwright() as p:
         browser = await p.chromium.launch(executable_path=os.getenv("CHROMIUM_BIN"), args=["--use-angle=swiftshader", "--enable-unsafe-swiftshader"])
