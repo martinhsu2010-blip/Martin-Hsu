@@ -116,6 +116,8 @@ for (const s of streets) if (s.k === 'street') for (const e of [0, 1]) {
     const wet = near(canal, best.p).d < WATER + 10 || Array.from({ length: 9 }, (_, k) => near(canal, [a[0] + (best.p[0] - a[0]) * k / 8, a[1] + (best.p[1] - a[1]) * k / 8]).d).some(d => d < WATER + 4); if (wet) continue;
     if (hyp(a, best.p) > 1.5) { if (hyp(a, best.p) > 15) report.push(`${s.id} ${e ? 'end' : 'start'} goes on ${Math.round(hyp(a, best.p))} m to ${best.o.id}`); if (e) P.push(best.p); else P.unshift(best.p); } else P[e ? P.length - 1 : 0] = best.p;
 }
+// An end put on the axis of the other street can lie behind the last point: no hook there.
+for (const s of streets) for (const e of [0, 1]) { const P = s.p; if (e) P.reverse(); while (P.length > 2) { const [a, b, c] = P, l = hyp(a, b), m = hyp(b, c); if (l > 9 || ((b[0] - a[0]) * (c[0] - b[0]) + (b[1] - a[1]) * (c[1] - b[1])) > 0.5 * l * m) break; P.splice(1, 1); } if (e) P.reverse(); }
 // ---- one component? smallest gaps are listed, dead ends stay as they are (cul-de-sacs)
 const touch = (a, b) => a.p.some((p, i) => i && Array.from({ length: Math.ceil(hyp(a.p[i - 1], p) / 3) + 1 }, (_, k, n = Math.ceil(hyp(a.p[i - 1], p) / 3)) => [a.p[i - 1][0] + (p[0] - a.p[i - 1][0]) * k / n, a.p[i - 1][1] + (p[1] - a.p[i - 1][1]) * k / n]).some(q => near(b.p, q).d < 2.2));
 const group = new Map(streets.map((s, i) => [s.id, i])); for (let pass = 0; pass < 6; pass++) for (const a of streets) for (const b of streets) if (a !== b && group.get(a.id) !== group.get(b.id) && (touch(a, b) || touch(b, a))) { const m = Math.min(group.get(a.id), group.get(b.id)), x = group.get(a.id), y = group.get(b.id); for (const [k, v] of group) if (v === x || v === y) group.set(k, m); }
