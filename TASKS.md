@@ -1002,3 +1002,4 @@ T-037 DONE (Claude-impl, reviewed by Claude): merged #539 (D-379), released vh-2
 T-038 new world as default (D-380): prompt `specs/T-038-claude-impl-prompt.md`, Claude-impl, starts after #536 is released.
 T-039 north-east city (D-381): prompt `specs/T-039-claude-impl-prompt.md`, Claude-impl, starts after #536 is merged.
 T-032 L3b-2 DONE: merged #536 (D-382), released vh-2026-12-24-04. Phone test pending. T-037 phone test OK (Martin, 2026-12-24). T-038 and T-039 may start. To fix: combined-city budgets, `SET_CAP` residual in shops.js, western sky wedges, resort backdrop hills and load time.
+T-038 DONE: merged #546 (D-383), released vh-2026-12-24-05. Phone test pending. To fix: stale `coverage_browser.py` expectations (render jobs red on main); `we03_f1_browser_check.py` needs `world=1` when F1 is rerun; police, missions, traffic, pedestrians exist only at `?world=1`.
