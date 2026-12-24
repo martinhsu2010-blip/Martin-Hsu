@@ -250,3 +250,4 @@
 2026-12-23: T-034 sky phone-tested OK. T-035-1 bay city (#532, D-374) released vh-2026-12-23-05; phone test pending.
 2026-12-24: T-035-1 phone-tested OK. Bay boats turned along the quay (D-375), release vh-2026-12-24-01. Prompts: T-036 shops (new), L3b-2 south city (updated, may start).
 2026-12-24: L3b-2 prompt updated to sketch v3 (D-376).
+2026-12-24: T-036 shops (#538, D-378) released vh-2026-12-24-02; phone test pending.
