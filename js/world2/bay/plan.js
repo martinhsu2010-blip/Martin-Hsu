@@ -1,6 +1,7 @@
 // T-035-1: the plan of the bay city: buildings, street furniture, boats, lights and water, all from
 // hand-set tables and a fixed random sequence. No three.js: tools/world2/bay_check.mjs reads it in Node.
-import { BASE, WALK, CANAL, STRIP, ENDS, SOUTH, BRIDGES, ARCHES, CASCADE, LAKE, RING, at, inland, sd, curve, inLake, lakeEdge, lakeR, ramps, stairs, swims, paved, setKerbs, LANE } from './land.js';
+import { TRADES, T, RETAIL, SET, SETS, SET_KINDS, tradeOf, pickTrades, crowd } from '../shops.js';
+import { BASE, WALK, CANAL, STRIP, ENDS, SOUTH, BRIDGES, ARCHES, CASCADE, LAKE, RING, at, inland, sd, curve, inLake, lakeEdge, lakeR, ramps, stairs, swims, paved, setKerbs, floorAt, LANE } from './land.js';
 import { STREETS, JUNCTIONS, planBlocks, planJunctions, inBlock, along, project, onCoastRoad } from './streets.js';
 
 import { lakeShow, cascade } from './water.js';
@@ -90,7 +91,45 @@ export function groundIndex(blocks) {
     const kerbed = (x, z) => { if (blockAt(x, z)) return true; const [s, d] = sd(x, z), e = Math.abs(d); return e >= CANAL.wall && e <= STRIP && (d > 0 ? s < -300 || s > 426 : s < SOUTH[0] || s > SOUTH[1]); };
     return { blockAt, kerbed };
 }
+// The names on the signs, in the order of their texture; shops.js knows the trade of each.
+export const SHOPS = ['AZUR', 'PEARL & CO', 'CAFE MIRA', 'TIDE', 'SOLENNE', 'LUMEN', 'MARISOL', 'NORTE', 'KAI BAR', 'CORAL', 'VELA', 'ORO', 'GELATO', 'DUNE', 'OPAL', 'ATLAS'];
 let made = null;
+// ---- the shops of the ground floors (T-036). A front is one line round the building, s = metres from the middle of
+// the front, to the right as seen from the street: [x, z, normal x, normal z] in the frame of the building.
+export function rim(hx, hz, r) {
+    const A = hx - r, B = hz - r, q = Math.PI * r / 2, M = 2 * (A + B + q), arc = (x, z, a) => { const c = Math.cos(a), s = Math.sin(a); return [x + r * c, z + r * s, c, s]; };
+    const half = s => s <= A ? [s, hz, 0, 1] : s < A + q ? arc(A, B, Math.PI / 2 - (s - A) / r) : s <= A + q + 2 * B ? [hx, B - (s - A - q), 1, 0] : s < A + 2 * q + 2 * B ? arc(A, -B, -(s - A - q - 2 * B) / r) : [M - s, -hz, 0, -1];
+    const at = s => { s = ((s + A) % (2 * M) + 2 * M) % (2 * M) - A; if (s <= M) return half(s); const p = half(s - M); return [-p[0], -p[1], -p[2], -p[3]]; };
+    // Where a front of flat pieces needs a point: both ends of every rounded corner and n - 1 points on it.
+    const bends = n => [0, M].flatMap(o => [A, A + q + 2 * B].flatMap(a => Array.from({ length: n + 1 }, (_, k) => o + a + q * k / n)));
+    return { at, bends, A, B, q, M };
+}
+// A shop: from s0 to s1; one that goes round a corner is one room with a sign on both streets. A pavilion is one shop
+// all round (whole: its room has no side walls). Towers have a lobby behind each of their two doors.
+function layShops(foot) {
+    const list = [], named = SHOPS.map(tradeOf), names = Array.from({ length: RETAIL }, (_, t) => named.flatMap((n, i) => n === t ? [i] : [])), rnd = random(36);
+    for (const b of foot) {
+        b.shops = [];
+        const w = (x, z) => [b.x + x * Math.cos(b.ry) + z * Math.sin(b.ry), b.z - x * Math.sin(b.ry) + z * Math.cos(b.ry)];
+        if (b.kind) { const sign = { clubW: 'TIDE', clubE: 'KAI BAR', kioskW: 'GELATO', kioskE: 'CAFE MIRA' }[b.id]; b.shops.push({ whole: true, trade: sign ? tradeOf(sign) : T.hotel, sign: sign ? SHOPS.indexOf(sign) : -1, variant: 1 }); continue; }
+        const r = b.part === 1 ? 4 : 2, R = rim(b.hx, b.hz, r), c1 = R.A + R.q / 2, c2 = R.M - c1;
+        let h = R.q / 2 + 4.2; const l = Math.max(3.4, Math.min(4.8, c1 - h)); h = Math.min(h, c1 - l);
+        const add = (s0, s1, rest = {}) => { const e = [s0, s1].map(s => { const p = R.at(s); return w(p[0], p[1]); }), s = { s0, s1, trade: -1, sign: -1, near: [], ends: e, ...rest }; list.push(s); b.shops.push(s); };
+        for (const o of [0, R.M]) {
+            add(o - l, o + l, { trade: b.landmark || b.index % 2 ? T.hotel : T.office, lobby: true });
+            // Between two corners, or a lobby and a corner: shops of about 7 m; a gap that is too small goes to the corner.
+            const a = [c1 - h, c1 + h], d = [c2 - h, c2 + h], gap = [a[0] - l, d[0] - a[1]], n = gap.map(g => Math.round(g / 7)), row = (p, q, k) => { for (let i = 0; i < k; i++) add(o + p + (q - p) * i / k, o + p + (q - p) * (i + 1) / k); };
+            if (!n[0]) { a[0] = l; d[1] = R.M - l; }
+            if (n[1] <= 0) a[1] = d[0] = R.M / 2;
+            row(l, a[0], n[0]); add(o + a[0], o + a[1], { corner: true }); row(a[1], d[0], n[1]); add(o + d[0], o + d[1], { corner: true }); row(d[1], R.M - l, n[0]);
+        }
+    }
+    list.forEach((s, i) => { for (let j = 0; j < i; j++) { const o = list[j]; if (Math.abs(s.ends[0][0] - o.ends[0][0]) < 40 && s.ends.some(p => o.ends.some(q => Math.hypot(p[0] - q[0], p[1] - q[1]) < 6))) { s.near.push(j); o.near.push(i); } } });
+    pickTrades(list, 3601, () => names.flatMap((n, t) => n.length ? [t] : []));
+    for (const s of list) { const n = s.trade < RETAIL ? names[s.trade] : []; if (n.length) s.sign = n[Math.floor(rnd() * n.length)]; s.shade = !s.lobby && !s.corner && rnd() < 0.55; }
+    // Kept without what was only needed to choose (new objects: deleting fields would make each of them a hash table).
+    for (const b of foot) b.shops = b.shops.map(({ near, ends, ...s }) => s);
+}
 export function planCity() { return made || (made = build()); }
 export function forgetCity() { made = null; setKerbs(null); }
 
@@ -99,6 +138,7 @@ function build() {
     const { blockAt, kerbed } = groundIndex(blocks);
     setKerbs(kerbed);
     const { buildings, low, foot } = lots();
+    layShops(foot);
 
     // Doors: 5 m clear in front of the middle of each long side.
     const doors = [];
@@ -122,14 +162,15 @@ function build() {
     const clear = (x, z, r) => { for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) for (const [a, b, c] of taken.get(key(Math.floor(x / 10) + i, Math.floor(z / 10) + j)) || []) if ((a - x) ** 2 + (b - z) ** 2 < (r + c) ** 2) return false; return true; };
     const near = foot.map(b => ({ P: b.podium, x: b.x, z: b.z, r: Math.hypot(b.hx, b.hz) }));
     const bridges = [...BRIDGES, ...ARCHES];
-    function free(x, z, r = 0.5, edge = 0.5) {
-        if (onCoastRoad(x, z, r + 0.4)) return false;
+    function free(x, z, r = 0.5, edge = 0.5, far = 0) {      // far: known to be far from the canal (1), from the coast road (2)
+        if (!(far & 2) && onCoastRoad(x, z, r + 0.4)) return false;
         for (let k = 0; k < 4; k++) if (!kerbed(x + (edge + 0.1) * [1, -1, 0, 0][k], z + (edge + 0.1) * [0, 0, 1, -1][k])) return false;
         if (inLake(x, z, 1.6 + r) || !clear(x, z, r)) return false;
         for (const b of near) if ((x - b.x) ** 2 + (z - b.z) ** 2 < (b.r + r) ** 2 && contains(b.P, x, z, r + 0.25)) return false;
         for (const f of water) if (f.foot && (x - f.x) ** 2 + (z - f.z) ** 2 < (f.r0 + r + 2) ** 2 && contains(f.foot, x, z, r + 0.2)) return false;
         for (const d of doors) { const dx = x - d.x, dz = z - d.z, u = dx * d.n[0] + dz * d.n[1]; if (u > -1 && u < 5 + r && Math.abs(dx * d.n[1] - dz * d.n[0]) < d.half + r) return false; }
         for (const q of ramps) { const dx = x - q.x - q.n[0] * q.long, dz = z - q.z - q.n[1] * q.long, u = dx * q.n[0] + dz * q.n[1]; if (u > -2 && u < 6 && Math.abs(dx * q.n[1] - dz * q.n[0]) < 3 + r) return false; }
+        if (far & 1) return true;
         const [s, d] = sd(x, z), e = Math.abs(d);
         if (e < 40) {
             for (const t of stairs) if (t.side === Math.sign(d) && Math.abs(s - t.s) < 6.5 + r && e < 27.4 + r) return false;
@@ -138,7 +179,7 @@ function build() {
         }
         return true;
     }
-    const props = { palm: [], tree: [], lamp: [], post: [], bench: [], cafe: [], planter: [], bollard: [], car: [], sunbed: [], signal: [], bin: [] };
+    const props = { palm: [], tree: [], lamp: [], post: [], bench: [], cafe: [], planter: [], bollard: [], car: [], sunbed: [], signal: [], bin: [], set: [] };
     const put = (kind, x, z, r, ry = 0, extra = 1, y = 0, edge = 0.5) => { if (!free(x, z, r, edge)) return false; claim(x, z, r); props[kind].push([x, z, ry, extra, y]); return true; };
     const walk = (P, step, start, f) => { const S = [0]; for (let i = 1; i < P.length; i++) S.push(S[i - 1] + Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1])); for (let u = start, k = 0; u < S.at(-1); u += step, k++) f(...along(P, S, u), k); };
     const face = (nx, nz) => Math.atan2(nx, nz);     // heading whose local z points along n
@@ -238,6 +279,36 @@ function build() {
     }
     // Shade trees and palms round the towers of part 2, on natural ground.
     for (const b of buildings) if (b.part === 2) for (let k = 0; k < 6; k++) { const a = k / 6 * TAU + rnd(), r = Math.hypot(b.hx, b.hz) + 3 + 3 * rnd(), x = b.x + Math.cos(a) * r, z = b.z + Math.sin(a) * r; if (kerbed(x, z)) put(k % 2 ? 'palm' : 'tree', x, z, 1.2, rnd() * TAU, 0.8 + 0.3 * rnd()); }
+
+    // ---- sets before the shops (T-036): [x, z, heading, kind]. Pavement under all of it and 1.8 m beside it, from the
+    // wall to the set or from the set outwards, clear of everything that already stands there.
+    {
+        // The inside of some blocks, and the outer part of the canal strip, are lawns (ground.js).
+        const lawns = { crest: 5, upper: 4, verge: 3, east: 4 }, stone = (x, z) => { const b = blockAt(x, z); if (!b) return Math.abs(sd(x, z)[1]) < 33.6; const w = lawns[b.id]; return !w || b.ring.some((p, i) => { const q = b.ring[(i + 1) % b.ring.length], dx = q[0] - p[0], dz = q[1] - p[1], t = Math.max(0, Math.min(1, ((x - p[0]) * dx + (z - p[1]) * dz) / (dx * dx + dz * dz || 1))); return Math.hypot(x - p[0] - t * dx, z - p[1] - t * dz) < w - 0.4; }); };
+        const seats = crowd(), rand = random(3602), want = [], flat = (x, z, far) => free(x, z, 0.15, 0.3, far) && stone(x, z) && !beds.some(b => (x - b.x) ** 2 + (z - b.z) ** 2 < 400 && contains(b.poly, x, z, 0.35)) && !crossings.some(c => [c.a, c.b].some(e => (e[0] - x) ** 2 + (e[1] - z) ** 2 < 9));
+        for (const b of buildings) {
+            const R = rim(b.hx, b.hz, b.part === 1 ? 4 : 2), c = Math.cos(b.ry), s = Math.sin(b.ry);
+            for (const h of b.shops) {
+                const kinds = SETS[TRADES[h.trade]], pick = Math.floor(rand() * 8), order = rand();
+                if (!kinds.length) continue;
+                const kind = kinds[pick % kinds.length], S = SET[kind], mid = (h.s0 + h.s1) / 2, e = (h.s1 - h.s0) / 2 - S.hx - 0.25;
+                for (const q of h.lobby ? [-1, 1] : h.corner ? [-0.95, 0.95, -0.8, 0.8] : [0, -0.6, 0.6, -1, 1]) {
+                    const at = mid + q * e, p = R.at(at);
+                    if (Math.abs(p[2] * p[3]) > 1e-6) continue;
+                    const P = (u, v) => { const x = p[0] + p[3] * u + p[2] * v, z = p[1] - p[2] * u + p[3] * v; return [b.x + x * c + z * s, b.z - x * s + z * c]; }, v0 = S.wall ? 0.04 + S.deep / 2 : 2.05 + S.deep / 2, v1 = v0 + S.deep / 2 + (S.wall ? 1.8 : 0.5);
+                    // The wall behind it is straight over the whole width.
+                    if ([-1, 1].some(k => { const o = R.at(at + k * (S.hx + 0.1)); return Math.abs(o[2] - p[2]) + Math.abs(o[3] - p[3]) > 1e-6; })) continue;
+                    let good = [-1, 1].every(k => [v0, v1].every(v => { const o = P(k * S.hx, v); return kerbed(...o) && clear(...o, 0.15); })) && [-1, 1].every(k => floorAt(...P(k * S.hx, v0)) === WALK);
+                    const far = !good ? 0 : (Math.abs(sd(...P(0, v0))[1]) > 46 ? 1 : 0) | (onCoastRoad(...P(0, v0), 8) ? 0 : 2);
+                    for (let v = 0.45; good && v < v1 + 0.3; v += 0.4) for (const u of [-1, -0.5, 0, 0.5, 1]) if (!flat(...P(u * (S.hx + 0.2), Math.min(v, v1)), far)) { good = false; break; }
+                    if (!good) continue;
+                    want.push([order, kind, ...P(0, v0), b.ry + Math.atan2(p[2], p[3])]); break;
+                }
+            }
+        }
+        want.sort((a, b) => a[0] - b[0]);
+        for (const [, kind, x, z, ry] of want) if (clear(x, z, 0.9) && seats(kind, x, z)) { claim(x, z, 0.9); props.set.push([x, z, ry, SET_KINDS.indexOf(kind), 0]); }
+    }
 
     // ---- moored boats: s, side, kind; alongside the lower walks, clear of crossings, steps and the cascade.
     const boats = [], BOAT = [[15, 4.2], [11, 3.4], [13, 4.6], [7.5, 2.5], [10, 5.2]];

@@ -8,7 +8,7 @@ import { ROADS2 } from '../roads.js';
 
 // The two small towns that make room, and the files a first visit replays for the offline cache.
 export const REPLACES = ['southgate', 'airport-town'];
-export const FILES = ['bay/land.js', 'bay/index.js', 'bay/worker.js', 'bay/jobs.js', 'bay/plan.js', 'bay/streets.js', 'bay/solids.js', 'bay/geo.js', 'bay/ground.js', 'bay/shapes.js', 'bay/props.js', 'bay/material.js', 'bay/paint.js', 'bay/water.js', 'fountains.js',
+export const FILES = ['bay/land.js', 'bay/index.js', 'bay/worker.js', 'bay/jobs.js', 'bay/plan.js', 'bay/streets.js', 'bay/solids.js', 'bay/geo.js', 'bay/ground.js', 'bay/shapes.js', 'bay/props.js', 'bay/material.js', 'bay/paint.js', 'bay/water.js', 'fountains.js', 'shops.js',
     'cbd/geometry.js', 'cbd/material.js', 'cbd/paint.js', 'cbd/signals.js', 'cbd/plan.js', 'cbd/city.js', 'cbd/signs.js', 'cbd/homes.js', 'cbd/residences.js'];
 export const BASE = 4.62, KERB = 0.14, WALK = BASE + KERB;        // asphalt, pavement
 export const CANAL = { half: 20, wall: 24, low: 1.0, bed: -3.6, level: 0, swim: -1.5 };

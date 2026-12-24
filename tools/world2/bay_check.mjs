@@ -13,6 +13,7 @@ import { floating } from './cbd_float.mjs';
 import { ROADS2, CROSS } from '../../js/world2/roads.js';
 import { TOWNS } from '../../js/world2/towns/index.js';
 import { heightFn } from '../../js/world2/terrain.js';
+import * as SHOP from '../../js/world2/shops.js';
 
 let failed = 0;
 const only = (process.argv[2] || '').split(',').filter(Boolean), wanted = g => !only.length || only.includes(g);
@@ -43,7 +44,7 @@ if (wanted('B2')) {
     // The raised bed in the middle of a boulevard: on its middle line, inside a run of lanes, 2 m from the end of it.
     const median = (x, z) => Object.keys(city.streets).some(id => { const s = city.streets[id]; if (s.type !== 3) return false; const [u, e] = T.project(s.pts, s.S, x, z); return Math.abs(e) < 0.7 && city.runs[id].some(([a, b, k]) => k === 'lanes' && b - a > 12 && u > a + 1.9 && u < b - 1.9); });
     for (const f of city.water) if (f.foot && !L.inLake(f.x, f.z)) { for (const p of edge(f.foot)) if (L.paved(...p) && !city.kerbed(...p)) out.onCarriageway.push([f.id, ...p.map(Math.round)]); for (const b of all) if (P.overlap(b.podium, f.foot, 0.3)) out.overlap.push([f.id, b.id]); }
-    const size = { palm: 0.3, tree: 0.3, lamp: 0.2, post: 0.2, bench: 0.6, cafe: 1.1, planter: 0.6, bollard: 0.2, car: 1, signal: 0.2, bin: 0.3 };
+    const size = { palm: 0.3, tree: 0.3, lamp: 0.2, post: 0.2, bench: 0.6, cafe: 1.1, planter: 0.6, bollard: 0.2, car: 1, signal: 0.2, bin: 0.3, set: 0.95 };
     let props = 0;
     for (const k in city.props) for (const [x, z] of city.props[k]) {
         props++;
@@ -61,7 +62,8 @@ if (wanted('B2')) {
     let meshes = 0;
     const { Mesh } = await load('bay/geo');
     for (const b of all) for (const [near, fine] of [[false, false], [false, true], ...(b.part === 2 ? [] : [[true, true]])]) { const g = new Mesh(90000); for (const n of near ? [false, true] : [false]) b.kind === 'opera' ? S.opera(g, { ...b, y: L.WALK }, n, fine) : b.kind ? S.pavilion(g, { ...b, y: L.WALK }, n, fine) : S.tower(g, b, n, fine); drop(b.id + (near ? ' near' : fine ? ' far' : ' low'), g.pack(), () => L.WALK); meshes++; }
-    for (const k of D.KINDS) for (const fine of [true, false]) { drop('prop ' + k, D.prop(k, fine).pack(), () => k.startsWith('boat') ? 0.35 : 0.02); meshes++; }
+    for (const k of D.KINDS) for (const fine of [true, false]) { const g = D.prop(k, fine); if (k === 'shades') SHOP.setGeo(g, 'seats', () => ({ l: 0, k: 0, p: 20, c: [1, 1, 1] }), fine);      // a parasol stands in a table
+        drop('prop ' + k, g.pack(), () => k.startsWith('boat') ? 0.35 : 0.02); meshes++; }
     out.meshes = meshes;
     const digest = () => { P.forgetCity(); const h = createHash('sha256'), c = P.planCity(); h.update(JSON.stringify([c.blocks, c.buildings, c.low, c.doors, c.water, c.props, c.boats])); for (const j of ['ground', 'works', 'skyline', 'shade']) { const g = run(J.JOBS[j]({ fine: true })); for (const k in g) if (ArrayBuffer.isView(g[k])) h.update(new Uint8Array(g[k].buffer, g[k].byteOffset, g[k].byteLength)); } return h.digest('hex').slice(0, 16); };
     out.digest = [digest(), digest()];

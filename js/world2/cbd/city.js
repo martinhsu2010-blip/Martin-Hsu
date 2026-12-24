@@ -7,7 +7,8 @@
 // Heights are metres above `base`; where the terrain rises above it (up to 1.4 m at the west and
 // north edges) streets, courts and houses follow with `lift`. South of z 200 the land falls to the
 // river: the city keeps its level there and ends in a quay wall.
-import { CBD, LAYER, PLAZA, planBlock, building, finish, entranceOf, atDoor, rect, chamfer, inset, within } from './plan.js';
+import { TRADES, SET, SETS, SET_KINDS, SET_SOLID, crowd } from '../shops.js';
+import { CBD, LAYER, PLAZA, planBlock, building, finish, layShops, entranceOf, atDoor, rect, chamfer, inset, within } from './plan.js';
 import { park } from './parks.js';
 import { edgeBlock, edgeWedge, lowCourts, outlying } from './outskirts.js';
 import { solids } from './solids.js';
@@ -257,6 +258,7 @@ export function* citySteps(heightAt = null) {
         if (t !== 'D') {
             c.buildings.forEach(b => { b.index = index++; b.id ||= `${ring}-${i}${j}-${b.index}`; });
             finish(c.buildings);
+            layShops(c.buildings, seed + c.id);
             c.entrances = c.buildings.map(b => ({ ...entranceOf(b), building: b.index }));
         }
         c.buildings.forEach((b, k) => {
@@ -431,7 +433,7 @@ function wild(x, z, m) {
 }
 
 // ---- furniture
-export const KINDS = ['tree', 'lamp', 'bench', 'bin', 'bollard', 'rail', 'car', 'van', 'signal'];
+export const KINDS = ['tree', 'lamp', 'bench', 'bin', 'bollard', 'rail', 'car', 'van', 'signal', 'set'];
 const WHITE = 0xe6e6e0, YELLOW = 0xe0a92c, IRON = 0x4b4b4d, SOIL = 0x54402e, BAND = 0x8e8478;
 export const cellIndex = (x, z) => { const i = Math.floor((x - CITY.x0) / CITY.pitch), j = Math.floor((z - CITY.z0) / CITY.pitch); return i < 0 || j < 0 || i >= CITY.n || j >= CITY.n ? CITY.n * CITY.n : j * CITY.n + i; };
 function furniture({ signals, cells, demo, floorAt, pavedAt, ground, lift, V, H, nodeX, nodeZ, roads }) {
@@ -512,6 +514,8 @@ function furniture({ signals, cells, demo, floorAt, pavedAt, ground, lift, V, H,
     }
     for (let q = 0; q < B; q++) { const a = lists.lamp[q]; for (let k = 0; k < a.length; k += 5) { const park = a[k + 4] === 2, o = park ? 0 : 1.7; lists.pool[q].push(a[k] + Math.sin(a[k + 3]) * o, a[k + 1] + (park ? 0.065 : 0.03), a[k + 2] + Math.cos(a[k + 3]) * o, 0, park ? 5 : 7, park ? 5 : 7, 0x6b4524, 0); } }
 
+    streetSets(cells, { put, pavedAt, signals, lists, demo });
+
     // ---- parked cars along the kerbs, heading with the traffic: clear of junctions, crossings, drives, bus stops.
     const ends = new Map(signals.flatMap(g => g.approaches.map(q => [g.node + q.arm, q.stop + 3.4]))), wish = { C: 0.72, M: 0.72, D: 0.6, H: 0.5, E: 0.56, S: 0.22 };
     const kerb = (vertical, i, j, half) => {
@@ -579,6 +583,45 @@ function furniture({ signals, cells, demo, floorAt, pavedAt, ground, lift, V, H,
     return { props: out, lines };
 }
 
+// ---- T-036: what stands outside the shops (../shops.js). Tables in the furniture strip at the kerb, crates, flowers
+// and planters against the wall; between them 1.8 m stay free, and doors, crossings, bus stops and corners are clear.
+export const STRIP = 1.8;
+function streetSets(cells, { put, pavedAt, signals, lists, demo }) {
+    const free = crowd(), want = [], wall = 0.04;
+    for (const c of cells) {
+        const rnd = random(CITY.seed + 3600 + c.id * 6607), solid = [];
+        for (const k of ['tree', 'lamp', 'bench', 'bin', 'bollard', 'signal']) for (let i = 0, a = lists[k][c.id]; i < a.length; i += 5) solid.push([a[i], a[i + 2], k === 'bench' ? 0.95 : 0.25, k === 'tree' || k === 'lamp']);
+        for (const e of c.extras) if (e.kind !== 'fence') solid.push([e.x, e.z, Math.max(e.hx || 0, e.hz || 0, ['busstop', 'subway', 'newsstand', 'kiosk'].includes(e.kind) ? 2.4 : 0.6), true, true]);
+        for (const b of c.buildings) for (const r of b.tiers[0].runs) for (const s of r.shops || []) {
+            const kinds = SETS[TRADES[s.trade]]; if (!kinds.length) { rnd(); continue; }
+            const kind = kinds[Math.floor(rnd() * kinds.length)], S = SET[kind], far = !S.wall;
+            // A lobby has its planters at both ends of the shop, so they stand beside the door.
+            for (const f of rnd() < 0.5 ? [0.5, 0.25, 0.75, 0.12, 0.88] : [0.5, 0.75, 0.25, 0.88, 0.12]) {
+                const t = r.pier + (s.from + s.n * f) * CBD.bay, P = o => [r.a[0] + r.u[0] * t + r.n[0] * o, r.a[1] + r.u[1] * t + r.n[1] * o];
+                if (t < S.hx + 0.3 || t > r.len - S.hx - 0.3) continue;
+                let depth = 0; for (const step of [0.8, 0.05]) while (depth < 9 && pavedAt(...P(depth + step)) === CBD.walk) depth += step;
+                const o = far ? depth - 1.05 : wall + S.deep / 2, at = P(o), front = o + S.deep / 2, back = o - S.deep / 2;
+                if (depth > 8.9 || (far ? back < STRIP + 0.66 : depth - front < STRIP)) continue;
+                const uv = q => [(q[0] - at[0]) * r.u[0] + (q[1] - at[1]) * r.u[1], (q[0] - at[0]) * r.n[0] + (q[1] - at[1]) * r.n[1]];
+                // Level pavement under the whole set, and its strip in front of (or behind) it.
+                if (![-1, 1].every(k => [back, o, front].every(q => { const p = P(q); return pavedAt(p[0] + r.u[0] * k * (S.hx + 0.4), p[1] + r.u[1] * k * (S.hx + 0.4)) === CBD.walk; }))) continue;
+                if (c.entrances.some(e => atDoor(e, ...at, S.hx + (e.wide ? 3.1 : 1.6))) || c.drives.some(d => at[0] > d[0] - 2 && at[0] < d[1] + 2 && at[1] > d[2] - 2 && at[1] < d[3] + 2)) continue;
+                if (c.type === 'D' && Math.hypot(at[0] - demo.spawn[0], at[1] - demo.spawn[1]) < 6) continue;
+                if (solid.some(q => { const [u, v] = uv(q); return Math.abs(u) < S.hx + q[2] + (q[3] && far ? 0.6 : 0.25) && (far ? Math.abs(v) < S.deep / 2 + q[2] + 0.2 : v > -1 && v < S.deep / 2 + STRIP + (q[4] ? q[2] : Math.min(q[2], 0.3))); })) continue;
+                if (signals.some(g => g.approaches.some(q => { const dx = -q.heading[0], dz = -q.heading[1], a = at[0] - g.x, e = at[1] - g.z, d = a * dx + e * dz, w = Math.abs(a * dz - e * dx); return d > 0 && Math.abs(d - q.stop + 2.4) < 1.5 + S.hx + 0.6 && w < q.half + 6 || Math.hypot(a, e) < 13; }))) continue;
+                if (c.sets?.some(q => Math.hypot(q[1] - at[0], q[2] - at[1]) < 2 * S.hx + 1)) continue;
+                want.push([rnd(), kind, at[0], at[1], r.ry, c]);
+                (c.sets ||= []).push([kind, at[0], at[1]]);
+                break;
+            }
+        }
+        c.sets = null;
+    }
+    // Where more could stand than a camera may see, chance decides.
+    want.sort((a, b) => a[0] - b[0]);
+    for (const [, kind, x, z, ry] of want) if (free(kind, x, z)) put('set', x, z, ry, 0, SET_KINDS.indexOf(kind));
+}
+
 // ---- static colliders: compounds of a 60 m grid. item = [x, y, z, half x, half y, half z, ry] (y above
 // the base), prisms = [polygon, y0, y1] for walls that are not axis-parallel rectangles.
 export function colliders(city) {
@@ -598,6 +641,7 @@ export function colliders(city) {
     const size = { signal: [0.14, 3], lamp: [0.13, 3.4], tree: [0.2, 1.8], bollard: [0.12, 0.5], bin: [0.3, 0.55] };
     for (const k in size) { const { data } = city.props[k], [r, h] = size[k]; for (let i = 0; i < data.length; i += 5) { if (k === 'tree' && data[i + 1] > 0.6 + city.lift(data[i], data[i + 2]) && city.pavedAt(data[i], data[i + 2]) !== null) continue; group(data[i], data[i + 2]).items.push(data[i], data[i + 1] - CBD.walk + h, data[i + 2], r, h, r, 0); } }
     for (const [k, hx, h, hz] of [['bench', 0.95, 0.45, 0.3], ['rail', 2, 0.55, 0.08], ['car', 0.92, 0.68, 2.2], ['van', 1, 1.02, 2.5]]) { const { data } = city.props[k]; for (let i = 0; i < data.length; i += 5) group(data[i], data[i + 2]).items.push(data[i], data[i + 1] - CBD.walk + h + (k === 'rail' ? 0.12 : 0), data[i + 2], hx, h, hz, data[i + 3]); }
+    { const { data } = city.props.set; for (let i = 0; i < data.length; i += 5) { const co = Math.cos(data[i + 3]), si = Math.sin(data[i + 3]); for (const [u, v, hu, hv, h] of SET_SOLID[SET_KINDS[data[i + 4]]]) { const x = data[i] + u * co + v * si, z = data[i + 2] - u * si + v * co; group(x, z).items.push(x, data[i + 1] + h / 2, z, hu, h / 2, hv, data[i + 3]); } } }
     for (const c of city.cells) for (const e of c.extras) {
         const y = e.lift || 0;
         // Long fences in pieces of at most 30 m, each in the group it stands in.

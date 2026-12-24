@@ -3,7 +3,8 @@
 // index.js can build in slices. Levels of a building: the silhouette (far.js, the whole city in one
 // mesh), then per block `shell` (painted window walls inset behind real piers, cornices, roofs) with
 // `detail` (entrances, signs, roof plant), and instanced kit bays in front of it near the camera.
-import { CBD, LAYER, isCurtain, roofBox } from './plan.js';
+import { CBD, LAYER, isCurtain, roofBox, shopU } from './plan.js';
+import { RETAIL } from '../shops.js';
 import { ads, decoCrown, piers } from './signs.js';
 import { homeShell, homeDetail } from './homes.js';
 import { mansard, residence, chimneys } from './residences.js';
@@ -193,7 +194,7 @@ export function bands(buildings, ground) {
                 }
                 else if (street && !r.hidden && r.bays) {
                     const g = band(r, 0, CBD.shop, base);
-                    for (let j = 0; j < r.bays; j++) { const [x, z] = at(r.pier + (j + 0.5) * CBD.bay); g.items.push(['shop' + b.shop, x, base, z, r.ry, 1, 1, 1, wall, r.cell + j, 200, layer]); }
+                    for (const s of r.shops) for (let j = s.from; j < s.from + s.n; j++) { const [x, z] = at(r.pier + (j + 0.5) * CBD.bay); g.items.push(['shop' + b.shop, x, base, z, r.ry, 1, 1, 1, wall, shopU(s, j), s.code, layer]); }
                 }
                 for (let f = 0; f < storeys; f += 4) {
                     const n = Math.min(4, storeys - f), y0 = foot + f * CBD.floor, g = band(r, y0, y0 + n * CBD.floor, base);
@@ -243,7 +244,7 @@ export function* shell(g, buildings, ground, fine) {
                 if (street && b.sunk > 0.03) face(0, r.len, -b.sunk - 0.3, 0, 0, mat(LAYER.GRANITE, 0x8d8a84, 30));
                 if (!street || !r.bays) { if (street) face(0, r.len, 0, CBD.shop, -0.02, wall); }
                 else if (r.hidden) face(0, r.len, 0, CBD.shop, -0.02, wall);
-                else { face(r.pier, inner, 0, CBD.shop, -INSET, m, [[r.cell, 200], [r.cell + r.bays, 200], [r.cell + r.bays, 201], [r.cell, 201]]); if (!r.quiet) { const c = P(r.len / 2, 3.78, -INSET / 2 - 0.02); g.box(c[0], c[1], c[2], r.len / 2 - r.pier, 0.3, INSET / 2, wall, r.ry, 'fu'); } }
+                else { if (r.quiet) face(r.pier, inner, 0, CBD.shop, -INSET, m, [[r.cell, 200], [r.cell + r.bays, 200], [r.cell + r.bays, 201], [r.cell, 201]]); else for (const s of r.shops) { const u = shopU(s, s.from), v = s.code, a = r.pier + s.from * CBD.bay; face(a, a + s.n * CBD.bay, 0, CBD.shop, -INSET, m, [[u, v], [u + s.n, v], [u + s.n, v + 1], [u, v + 1]]); } if (!r.quiet) { const c = P(r.len / 2, 3.78, -INSET / 2 - 0.02); g.box(c[0], c[1], c[2], r.len / 2 - r.pier, 0.3, INSET / 2, wall, r.ry, 'fu'); } }
                 const seg = glassy ? CBD.storey : CBD.floor, foot = street ? CBD.shop : t.y0, f0 = street ? 0 : Math.round((t.y0 - CBD.shop) / seg), floors = Math.round((t.y1 - foot) / seg);
                 const blind = r.bays ? Math.min(floors, Math.max(0, Math.ceil((r.hidden - foot) / seg - 0.5))) : floors;
                 if (blind) face(0, r.len, foot, foot + blind * seg, -0.02, wall);
@@ -282,7 +283,6 @@ export function* shell(g, buildings, ground, fine) {
 
 // ---- detail: entrances, canopies, awnings, signs, dentils, roof plant, the landmark's turret.
 export const signUv = n => { const u = (n % 2) / 2, v1 = 1 - (n >> 1 & 3) / 4, v0 = v1 - 0.25; return [[u, v0], [u + 0.5, v0], [u + 0.5, v1], [u, v1]]; };
-const FASCIA = [4, 13, 6, 10, 5, 15, 11, 14];
 export const signMat = (n, glow = 200) => ({ l: LAYER.SIGNS + (n >> 3), k: 1, t: 0, p: glow, c: [1, 1, 1] });
 export function* detail(g, buildings, ground, parts) {
     for (const b of buildings) {
@@ -293,11 +293,13 @@ export function* detail(g, buildings, ground, parts) {
         const trim = plain(b.trim), awn = plain(b.awn), glassy = b.type === 'glass';
         const at = (u, off) => [e.x + e.u[0] * u + e.n[0] * off, e.z + e.u[1] * u + e.n[1] * off];
         const put = (u, y, off, hx, hy, hz, m, faces = 'frblt') => { const [x, z] = at(u, off); g.box(x, base + y, z, hx, hy, hz, m, e.ry, faces); };
+        // The door shows the shop behind it.
+        const own = b.tiers[0].runs.find(r => r.n === e.n || r.n[0] === e.n[0] && r.n[1] === e.n[1])?.shops?.find(s => e.bay >= s.from && e.bay < s.from + s.n), room = (u, y) => own ? [shopU(own, e.bay) + 0.5 + u / CBD.bay, own.code + y / CBD.shop] : [0.5 + u * 0.2, y * 0.2];
         // Entrance: three steps, door, portal, canopy with a lit soffit and tie rods.
         const w = glassy ? 3 : 1.3, cw = glassy ? 4.2 : 1.9, reach = glassy ? 2.9 : 1.7;
         for (let k = 0; k < 3; k++) put(0, 0.1 + k * 0.1, 0.45 - k * 0.15, w - k * 0.12, 0.1 + k * 0.1, 0.45 - k * 0.15, STONE, 'frlt');
-        if (parts && !glassy) { const [x, z] = at(0, 0.03); part(g, parts, 'Door', x, base + 0.55, z, e.ry, (r, q) => cream(r, q) ? trim : r < 0.025 ? { l: LAYER.SHOP, k: 3, t: 0, p: 40, c: [1, 1, 1] } : DARK, (px, py) => [0.5 + px * 0.2, py * 0.2]); part(g, parts, 'Portal', x, base + 0.55, z, e.ry, () => trim); }
-        else for (const s of glassy ? [-1.5, 0, 1.5] : [0]) { put(s, 1.75, 0.03, 0.62, 1.2, 0.05, STEEL, 'frlt'); put(s, 1.72, 0.07, 0.52, 1.08, 0.03, { l: LAYER.SHOP, k: 3, t: 0, p: 60, c: [1, 1, 1] }, 'f'); }
+        if (parts && !glassy) { const [x, z] = at(0, 0.03); part(g, parts, 'Door', x, base + 0.55, z, e.ry, (r, q) => cream(r, q) ? trim : r < 0.025 ? { l: LAYER.SHOP, k: 3, t: 0, p: 40, c: [1, 1, 1] } : DARK, (px, py) => room(px, py + 0.55)); part(g, parts, 'Portal', x, base + 0.55, z, e.ry, () => trim); }
+        else for (const s of glassy ? [-1.5, 0, 1.5] : [0]) { put(s, 1.75, 0.03, 0.62, 1.2, 0.05, STEEL, 'frlt'); const D = (u, y) => { const [x, z] = at(u, 0.1); return [x, base + y, z]; }; g.quad(D(s - 0.52, 0.64), D(s + 0.52, 0.64), D(s + 0.52, 2.8), D(s - 0.52, 2.8), { l: LAYER.SHOP, k: 3, t: 0, p: 60, c: [1, 1, 1] }, [room(s - 0.52, 0.64), room(s + 0.52, 0.64), room(s + 0.52, 2.8), room(s - 0.52, 2.8)]); }
         put(0, 3.62, reach / 2, cw, 0.11, reach / 2, glassy ? STEEL : awn, 'frblt');
         put(0, 3.53, reach / 2, cw - 0.03, 0.012, reach / 2 - 0.03, GLOW(0xffdfb0), 'u');
         for (const s of [-1, 1]) { const a = at(s * (cw - 0.25), reach - 0.2), c = at(s * (cw - 0.25), 0.02), d = 0.025; g.quad([a[0] - e.u[0] * d, base + 3.7, a[1] - e.u[1] * d], [a[0] + e.u[0] * d, base + 3.7, a[1] + e.u[1] * d], [c[0] + e.u[0] * d, base + 4.9, c[1] + e.u[1] * d], [c[0] - e.u[0] * d, base + 4.9, c[1] - e.u[1] * d], STEEL); }
@@ -307,19 +309,19 @@ export function* detail(g, buildings, ground, parts) {
         g.box(sx - e.n[0] * 0.07, base + sy, sz - e.n[1] * 0.07, sw + 0.05, sh + 0.05, 0.06, DARK, e.ry, 'frlbtu');
         const foot = b.tiers[0], last = b.tiers.findLast(t => !isCurtain(b, t) && !t.bridge);
         foot.runs.forEach(r => {
-            if (r.hidden || r.quiet) return;
+            if (r.hidden || r.quiet || !r.shops) return;
             const P = (s, off) => [r.a[0] + r.u[0] * s + r.n[0] * off, r.a[1] + r.u[1] * s + r.n[1] * off], front = r.n[0] === e.n[0] && r.n[1] === e.n[1];
-            for (let j = 0; j < r.bays; j++) {
+            for (const shop of r.shops) for (let j = shop.from; j < shop.from + shop.n; j++) {
                 if (front && Math.abs(j - e.bay) <= (glassy ? 1 : 0)) continue;
                 const s = r.pier + (j + 0.5) * CBD.bay, [x, z] = P(s, 0);
-                // Kit shades on alternate shop groups, flat fascia boards elsewhere.
-                const group = (j + b.index) % 4;
-                if (group < 2 && !glassy) {
-                    const cloth = plain(group ? 0xf1ece0 : b.awn);
+                // One board with the name of the shop, over the middle of it; shades of one cloth on half of the shops.
+                const board = shop.sign >= 0 && !(shop.sign === b.sign && front && e.bay >= shop.from && e.bay < shop.from + shop.n) && j === shop.from + (shop.n >> 1);
+                if (!board && !glassy && shop.trade < RETAIL && (shop.from + shop.variant + b.index) % 2) {
+                    const cloth = plain(shop.variant ? b.awn : 0xf1ece0);
                     if (parts) part(g, parts, 'Shade' + b.shop, x, base, z, r.ry, () => cloth);
                     else { const o = 1.1, A = (u, y, q) => { const [px, pz] = P(s + u, q); return [px, base + y, pz]; }; g.quad(A(-1.39, 3.12, o), A(1.39, 3.12, o), A(1.39, 3.48, 0), A(-1.39, 3.48, 0), cloth); }
-                } else if (group === 2) {
-                    const n = FASCIA[(b.index * 3 + j) % 8], Q = (u, y) => { const [px, pz] = P(s + u, 0.13); return [px, base + y, pz]; }, c = P(s, 0.06);
+                } else if (board) {
+                    const n = shop.sign, Q = (u, y) => { const [px, pz] = P(s + u, 0.13); return [px, base + y, pz]; }, c = P(s, 0.06);
                     g.box(c[0], base + 3.98, c[1], 1.45, 0.38, 0.055, DARK, r.ry, 'frltu');
                     g.quad(Q(-1.4, 3.63), Q(1.4, 3.63), Q(1.4, 4.33), Q(-1.4, 4.33), signMat(n, 150), signUv(n));
                 }
@@ -399,7 +401,7 @@ function roof(g, b, base, parts) {
             const a = (q + 1) * Math.PI / 4, n = [Math.sin(a), Math.cos(a)], R = 4.1 * Math.cos(ph) + 0.03, px = x + n[0] * R, pz = z + n[1] * R, W = (s, h) => [px + n[1] * s, y + h, pz - n[0] * s];
             g.box(px, y + 2.95, pz, 0.85, 1.65, 0.05, trim, a, 'frltu');
             const F = (s, h) => { const v = W(s, h); return [v[0] + n[0] * 0.07, v[1], v[2] + n[1] * 0.07]; };
-            g.quad(F(-0.65, 1.5), F(0.65, 1.5), F(0.65, 4.4), F(-0.65, 4.4), { l: LAYER.SHOP, k: 3, t: 0, p: 30, c: [1, 1, 1] }, [[240 + q + 0.2, 210.1], [240 + q + 0.8, 210.1], [240 + q + 0.8, 210.9], [240 + q + 0.2, 210.9]]);
+            g.quad(F(-0.65, 1.5), F(0.65, 1.5), F(0.65, 4.4), F(-0.65, 4.4), { l: LAYER.WIN, k: 3, t: 0, p: 30, c: [1, 1, 1] }, [[240 + q + 0.2, 210.1], [240 + q + 0.8, 210.1], [240 + q + 0.8, 210.9], [240 + q + 0.2, 210.9]]);
         }
         const D = [[4.3, 0], [4.05, 1.5], [3.3, 2.9], [2.1, 3.9], [0.9, 4.4]];
         for (let q = 0; q < 4; q++) g.cylinder(x, y + 5.7 + D[q][1], z, D[q][0], D[q + 1][0], D[q + 1][1] - D[q][1], 16, copper, q === 3);

@@ -16,12 +16,15 @@ import { PAINT, PARASOL } from './props.js';
 import { PALETTE } from './plan.js';
 import { lin } from '../cbd/geometry.js';
 import { lampAt, signalState } from '../cbd/signals.js';
+import { SET_FAR, SET_CAP, SET_KINDS, poolsOf, setMask, CLOTH as CLOTH_SETS } from '../shops.js';
 
 const TAU = Math.PI * 2, CENTRE = [905, 2090];
 export const REACH = { load: 1500, unload: 1750, bodies: 75, hysteresis: 14, maxBodies: 34, sliceMs: 3, near: 185, nearLow: 70, hyst: 28 };
 // Furniture: [list of the plan, radius, capacity, casts a shadow].
-export const PROPS = { palm: ['palm', 118, 150, 1], tree: ['tree', 118, 120, 1], lamp: ['lamp', 190, 70, 1], post: ['post', 130, 60, 0], bench: ['bench', 85, 50, 0], cafe: ['cafe', 105, 130, 1], planter: ['planter', 95, 30, 0], bollard: ['bollard', 80, 30, 0], car: ['car', 165, 110, 1], sunbed: ['sunbed', 130, 40, 0], signal: ['signal', 150, 18, 0], pool: ['pools', 240, 260, 0] };
-const PAINTS = PAINT.map(h => lin(h)), CLOTH = PARASOL.map(h => lin(h)), GROUPS = ['A', 'B'];
+export const PROPS = { palm: ['palm', 118, 150, 1], tree: ['tree', 118, 120, 1], lamp: ['lamp', 190, 70, 1], post: ['post', 130, 60, 0], bench: ['bench', 85, 50, 0], cafe: ['cafe', 105, 130, 1], planter: ['planter', 95, 30, 0], bollard: ['bollard', 80, 30, 0], car: ['car', 165, 110, 1], sunbed: ['sunbed', 130, 40, 0], signal: ['signal', 150, 18, 0], pool: ['pools', 240, 260, 0],
+    seats: ['set', SET_FAR, SET_CAP.seats, 0], shades: ['set', SET_FAR, SET_CAP.shades, 0], goods: ['set', SET_FAR, SET_CAP.goods, 0] };      // T-036: before the shops
+const SETS_OF = Object.fromEntries(['seats', 'shades', 'goods'].map(m => [m, SET_KINDS.map(k => poolsOf(k).includes(m))])), CLOTHS = CLOTH_SETS.map(h => lin(h));
+const PAINTS = PAINT.map(h => lin(h)), CLOTH = PARASOL.map(h => lin(h)), GROUPS = ['A', 'B'], WHITE = [1, 1, 1];
 const hash = (x, z, k) => { const s = Math.sin(x * 12.9898 + z * 78.233 + k * 37.719) * 43758.5453; return s - Math.floor(s); };
 // Where one can wade: the lowest surface of each fountain; its bed is the pavement, a pool lies a step lower.
 const basinsOf = list => list.filter(f => f.kind !== 'parts').map(f => { const o = design(f).pools.reduce((a, b) => b.y < a.y ? b : a), low = f.kind === 'steps' ? 5.75 : 0; return { x: f.x + Math.sin(f.ry) * low / 2, z: f.z + Math.cos(f.ry) * low / 2, r: f.r || 0, c: Math.cos(f.ry), s: Math.sin(f.ry), hx: f.hx, hz: (f.hz || 0) - low / 2, level: o.y, floor: f.kind === 'pool' ? WALK - 0.35 : WALK }; });
@@ -136,7 +139,7 @@ export function installBay({ THREE: T, CANNON: C, scene, physicsWorld, profile =
         const [paint, map, data] = yield Promise.all([job('paint', { size }), job('cityMap'), job('water', { fine })]); step = 'materials';
         const texture = layerTexture(T, paint, size, device === 'DESKTOP' ? 8 : low ? 1 : 4), cityMap = new T.DataTexture(map, MAP.nx, MAP.nz, T.RGBAFormat);
         cityMap.magFilter = cityMap.minFilter = T.LinearFilter; cityMap.needsUpdate = true;
-        const mats = kept || (kept = createMaterials(T, texture)); mats.shared.uLayers.value = texture;
+        const mats = kept || (kept = createMaterials(T, texture, low)); mats.shared.uLayers.value = texture;
         kit = { group: new T.Group(), texture, cityMap, mats, queue: [], sectors: plan.sectors.map(s => ({ ...s, mesh: null, asked: false, d: Infinity })), props: {}, lights: new Uint16Array(PROPS.signal[2]), x: NaN, z: NaN, fx: 0, fz: 0, compiled: false };
         kit.group.name = 'W2 bay'; kit.group.matrixAutoUpdate = false;
         stats.triangles = 0;
@@ -211,12 +214,14 @@ export function installBay({ THREE: T, CANNON: C, scene, physicsWorld, profile =
             for (let i = 0; i < L.length; i++) {
                 const e = L[i], ex = e[0], ez = id === 'pool' ? e[2] : e[1], dx = ex - x, dz = ez - z, d2 = dx * dx + dz * dz;
                 if (d2 > R2 || l > 0.2 && d2 > 1156 && (dx * fx + dz * fz) / l < cut * Math.sqrt(d2)) continue;
+                if (list === 'set' && !SETS_OF[id][e[3]]) continue;
                 if (n >= cap) { stats.overflow++; break; }
                 const p = n * 16, o = n * 3;
                 if (id === 'pool') { place(a, p, ex, e[1], ez, e[3], 1, e[4], e[5]); const h = e[6]; c[o] = (h >> 16) / 255; c[o + 1] = (h >> 8 & 255) / 255; c[o + 2] = (h & 255) / 255; }
                 else {
                     const tree = id === 'palm' || id === 'tree'; place(a, p, ex, (id === 'car' ? BASE : WALK) + e[4], ez, e[2], tree ? e[3] : 1);
                     if (tree) { tint(id, ex, ez, c, o); cell[n * 4 + 2] = ex * 0.13 + ez * 0.09; cell[n * 4 + 3] = 1; }
+                    else if (list === 'set') { const h = id === 'shades' ? CLOTHS[Math.floor(hash(ex, ez, 5) * CLOTHS.length)] : WHITE; c[o] = h[0]; c[o + 1] = h[1]; c[o + 2] = h[2]; cell[n * 4 + 3] = setMask(SET_KINDS[e[3]]); }
                     else { const h = id === 'car' ? PAINTS[Math.floor(e[3] * PAINTS.length)] : id === 'cafe' ? CLOTH[e[3]] : null; c[o] = h ? h[0] : 1; c[o + 1] = h ? h[1] : 1; c[o + 2] = h ? h[2] : 1; }
                     if (id === 'signal') kit.lights[n] = e[3];
                 }

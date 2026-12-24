@@ -2,6 +2,7 @@
 // instances. Local z is the front, x the right hand, y up, origin on the pavement. No brands, no real models.
 import { Mesh, M, tile, light, shine, unit, cross } from './geo.js';
 import { L } from './material.js';
+import { setGeo } from '../shops.js';
 
 const TAU = Math.PI * 2;
 export const PARASOL = [0xf4ead2, 0xc9583f, 0x2f7f86, 0xe7b34a], PAINT = [0xc9ccce, 0xf0efe9, 0x24272b, 0x8f2b2b, 0x2f5f8f, 0x54645c, 0xd9a83c, 0x3f8f86, 0x7a5a44, 0x9fb4c4];
@@ -90,7 +91,7 @@ function boat(g, id, fine) {
         g.box(-0.9, 0.95, 0, 3.6, 0.12, 2.0, white, 0, 'frbltu'); block(-2.6, 2.4, 1.7, 1.07, 2.1, white, 1.0); block(-2.2, 2.1, 1.72, 1.35, 1.85, glass, 0.6); g.box(-1.6, 2.2, 0, 2.4, 0.06, 1.8, white, 0, 'frbltu'); g.beam([0.6, 2.1, 0], [0.6, 12.6, 0], 0.09, chrome, 5); g.tube([[0.56, 3.1, 0], [-3.9, 3.2, 0]], 0.18, 5, tile(L.PLASTER, 0x2f6f86, 20), 0.12); g.box(0.6, 12.7, 0, 0.07, 0.09, 0.07, light(0xffffff, 110));
     }
 }
-export const KINDS = ['palm', 'tree', 'lamp', 'post', 'bench', 'cafe', 'planter', 'bollard', 'car', 'sunbed', 'signal', 'boat0', 'boat1', 'boat2', 'boat3', 'boat4', 'palmFar', 'treeFar'];
+export const KINDS = ['palm', 'tree', 'lamp', 'post', 'bench', 'cafe', 'planter', 'bollard', 'car', 'sunbed', 'signal', 'boat0', 'boat1', 'boat2', 'boat3', 'boat4', 'palmFar', 'treeFar', 'seats', 'shades', 'goods'];
 export function prop(id, fine = true) {
     const g = new Mesh(400), n = fine ? 8 : 5;
     if (id === 'palm') { trunk(g, fine); fronds(g, fine ? 19 : 10, fine ? 4 : 2, fine ? 1 : 0.6); }
@@ -121,6 +122,7 @@ export function prop(id, fine = true) {
         for (const [x, y] of [[-5.3, 5.5], [0, 3.7]]) { const z = x ? 0.16 : 0.2; g.box(x, y, z, 0.19, 0.54, 0.12, dark, 0, 'frbltu'); for (let k = 0; k < 3; k++) { lens(x, y + 0.35 - k * 0.35, z + 0.125, k, 0.125, 0); if (fine) g.box(x, y + 0.49 - k * 0.35, z + 0.19, 0.14, 0.012, 0.08, dark, 0, 'frbltu'); } }
         g.box(-0.18, 2.45, 0, 0.11, 0.28, 0.16, dark, 0, 'frbltu'); for (const c of [3, 4]) lens(-0.292, 2.58 - (c - 3) * 0.26, 0, c, 0.1, -Math.PI / 2);
     } else if (id.startsWith('boat')) boat(g, +id[4], fine);
+    else if (['seats', 'shades', 'goods'].includes(id)) setGeo(g, id, (hex, wood) => tile(wood ? L.TIMBER : L.PLASTER, hex, wood ? 14 : 20, wood ? 1.15 : 1), fine);
     return g;
 }
 const cream = () => tile(L.PLASTER, 0xfaf3e2, 20);
