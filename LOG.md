@@ -253,3 +253,5 @@
 2026-12-24: T-036 shops (#538, D-378) released vh-2026-12-24-02; phone test pending.
 2026-12-24: T-036 vh-2026-12-24-02 phone-tested OK by Martin. 27-round shops cost gate (PHONE_MED) PASS: downtown worst 1.050, overall 1.047; bay fullest street within 1.05, median 1.046 (limit 1.05); the 1.06 of the 9-round run (D-378) was noise.
 2026-12-24: T-037 resort town (#539, D-379) released vh-2026-12-24-03; phone test pending.
+2026-12-24: T-037 vh-2026-12-24-03 phone-tested OK by Martin.
+2026-12-24: T-032 L3b-2 south city (#536, D-382) released vh-2026-12-24-04; phone test pending.
