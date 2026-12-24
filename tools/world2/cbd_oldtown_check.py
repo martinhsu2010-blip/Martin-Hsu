@@ -12,8 +12,10 @@ The static gates (layout, floors, furniture, geometry, shops, CB13, the network 
 `budget`   draw calls and triangles of both cities together: 32 views on the south bank, 12 across the river, day and
            night; atlases, planning at load.
 `memory`   retained heap of both cities, and after leaving (without the browser's own compiled code); ten trips give back bodies, geometries and textures.
-`build`    longest slice (median of 11 arrivals) and hitch while the old town and its near level appear (median of
-           7: a frame alone moves by up to 100 ms in the software renderer; the first arrival is printed too).
+`build`    longest slice (median of 11 arrivals) and hitch while the old town and its near level appear. A frame of the
+           software renderer moves by up to 100 ms with nothing going on (`idleMs`), so each frame of an arrival is
+           the median of 7 arrivals, and the hitch is the worst of those; the worst single frames (`raw`) and the
+           first arrival, which compiles the shaders, are printed too.
 `load`     planning on the main thread while the page loads, against BASE (median of 3).
 `cost`     frame time of the worst view against the worst of downtown's demo block (medians of interleaved rounds).
 Usage: python3 tools/world2/cbd_oldtown_check.py [--only drive,walk] [--part 0/2] [--baseline] [PROFILE ...]
@@ -424,22 +426,29 @@ def memory(a, profile):
     return ok, dict(cycles=len(rows), bothCitiesMiB=round(total, 2), alwaysMiB=round(always, 2), whileThereMiB=[round(x, 2) for x in there], afterMiB=round(after, 3), compiledCodeMiB=round((last[1] - first[1]) / MIB, 3), withCompiledCode=[r[1] for r in rows], before=before, inside=pick(inside), last=rows[-1][0], errors=errors[:3])
 
 
-# ---- build: seven arrivals from 1.6 km away.
+# ---- build: seven arrivals from 1.6 km away. A frame is known by what the town consists of after it and by its place among
+# the frames with the same town, so the same work is compared over the arrivals; `matched` is the share of frames seen in 4 of 7.
 APPEAR = """async () => {
     const {world2: w, renderer, PLAYER, camera} = __VH, gl = renderer.getContext(), px = new Uint8Array(4), P = PLAYER.body.position, out = [], median = a => a.slice().sort((p, q) => p - q)[a.length >> 1];
     const see = () => { camera.position.set(P.x, 40, P.z + 10); camera.lookAt(-92, 20, 700); camera.updateMatrixWorld(true); };
     const frame = () => { const a = performance.now(); w.update(P.x, P.z, 1 / 60); see(); S.draw(); renderer.setRenderTarget(null); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); return performance.now() - a; };
+    const what = () => { let n = 0, on = 0; for (const o of w.old.group?.children || []) { n++; if (o.visible) on++; } return [w.old.state, w.old.stats.ready, n, on, w.old.kit?.queue.length].join(); };
+    const far7 = [], near7 = [], still = [];
+    const book = (all, rows, m) => { const seen = {}, o = {}; for (const [ms, key] of rows) { const n = seen[key] = (seen[key] || 0) + 1; o[key + '#' + n] = ms - m; } all.push(o); };
+    const worst = all => { const by = {}; let n = 0, hit = 0, top = -Infinity; for (const o of all) for (const k in o) { (by[k] ||= []).push(o[k]); n++; } for (const k in by) if (by[k].length >= 4) { hit += by[k].length; top = Math.max(top, median(by[k])); } return [C.r(top), C.r(hit / n)]; };
     S.scan = false;
     for (let k = 0; k < 7; k++) {
         await C.leave(); P.set(-92, 45, 2520); w.prime(-92, 2520); see(); for (let i = 0; i < 6; i++) frame();
-        P.set(-92, 45, 2170); w.old.stats.maxSliceMs = 0; const ms = []; for (let i = 0; i < 6000 && !w.old.stats.ready; i++) { ms.push(frame()); await C.wait(1); }
+        P.set(-92, 45, 2170); w.old.stats.maxSliceMs = 0; const ms = []; for (let i = 0; i < 6000 && !w.old.stats.ready; i++) { const t = frame(); ms.push([t, what()]); await C.wait(1); }
         const far = []; for (let i = 0; i < 9; i++) far.push(frame());
-        P.set(-92, 12, 760); const come = []; w.update(P.x, P.z, 1 / 60); for (let i = 0; i < 6000 && (i < 3 || !w.old.settled); i++) { come.push(frame()); await C.wait(1); }
+        P.set(-92, 12, 760); const come = []; w.update(P.x, P.z, 1 / 60); for (let i = 0; i < 6000 && (i < 3 || !w.old.settled); i++) { const t = frame(); come.push([t, what()]); await C.wait(1); }
         const there = []; for (let i = 0; i < 9; i++) there.push(frame());
-        out.push({frames: ms.length, hitch: C.r(Math.max(...ms) - median(far)), nearHitch: C.r(Math.max(...come) - median(there)), slice: C.r(w.old.stats.maxSliceMs), step: w.old.stats.maxStep, ready: w.old.stats.ready});
+        const a = median(far), b = median(there), max = rows => Math.max(...rows.map(q => q[0])); book(far7, ms, a); book(near7, come, b); still.push(...far.map(t => t - a), ...there.map(t => t - b));
+        out.push({frames: ms.length, nearFrames: come.length, hitch: C.r(max(ms) - a), nearHitch: C.r(max(come) - b), slice: C.r(w.old.stats.maxSliceMs), step: w.old.stats.maxStep, ready: w.old.stats.ready});
     }
     S.scan = true;
-    return {rounds: out, firstHitchMs: out[0].hitch, hitchMs: median(out.map(r => r.hitch)), nearHitchMs: median(out.map(r => r.nearHitch)), maxSliceMs: median(out.map(r => r.slice)), fillMs: C.r(w.old.stats.maxFillMs), planMs: Math.round(w.old.stats.planMs), worker: w.old.stats.worker};
+    const f = worst(far7), c = worst(near7); still.sort((p, q) => p - q);
+    return {rounds: out, firstHitchMs: out[0].hitch, hitchMs: f[0], nearHitchMs: c[0], matched: [f[1], c[1]], idleMs: C.r(still[Math.floor(still.length * 39 / 40)]), raw: [median(out.map(r => r.hitch)), median(out.map(r => r.nearHitch))], maxSliceMs: median(out.map(r => r.slice)), fillMs: C.r(w.old.stats.maxFillMs), planMs: Math.round(w.old.stats.planMs), worker: w.old.stats.worker};
 }"""
 
 
@@ -466,7 +475,7 @@ def build(a, profile):
     slices = page.evaluate(SLICES, 11)
     r['sliceMs'] = slices[5][0]
     ctx.close()
-    ok = r['sliceMs'] <= 4 and all(x[2] for x in slices) and r['hitchMs'] <= 100 and r['nearHitchMs'] <= 100 and all(q['ready'] for q in r['rounds']) and not errors
+    ok = r['sliceMs'] <= 4 and all(x[2] for x in slices) and r['hitchMs'] <= 100 and r['nearHitchMs'] <= 100 and min(r['matched']) >= 0.6 and all(q['ready'] for q in r['rounds']) and not errors
     return ok, dict(**r, slices=[x[:2] for x in slices], errors=errors[:3])
 
 
