@@ -97,14 +97,15 @@ export function furnish(city) {
         const n = s.line.length, j = (i + 1) % n, a = s.line[i], b = s.line[j], p = s.n[i], q = s.n[j], k = s.id === 'park-ring' ? 1.6 : WIDTH.kerb[s.kind];
         for (const d of [1, -1]) { const u = (s.w[i] + k) * d, v = (s.w[j] + k) * d, u1 = u + WIDTH.clear * d, v1 = v + WIDTH.clear * d; F.add([[a[0] + p[0] * u, a[1] + p[1] * u], [b[0] + q[0] * v, b[1] + q[1] * v], [b[0] + q[0] * v1, b[1] + q[1] * v1], [a[0] + p[0] * u1, a[1] + p[1] * u1]], 'way'); }
     }
-    // Posts 1.2-1.65 m apart along a line from wall to wall, an even number so that the middle is open: people pass, cars do not. One that is in the way of a door moves a little.
+    // Posts 1.3-1.8 m apart along a line from wall to wall, an even number where it fits so that the middle is open: people pass, cars do not. One that is in the way of a door moves a little.
     function row(line) {
         const S = [0]; for (let i = 1; i < line.length; i++) S.push(S[i - 1] + Math.hypot(line[i][0] - line[i - 1][0], line[i][1] - line[i - 1][1]));
         const l = S.at(-1), on = v => { let i = 1; while (i < S.length - 1 && S[i] < v) i++; const t = (v - S[i - 1]) / (S[i] - S[i - 1] || 1); return [line[i - 1][0] + (line[i][0] - line[i - 1][0]) * t, line[i - 1][1] + (line[i][1] - line[i - 1][1]) * t]; };
-        const step = l / (l < 2.4 ? 1 : 2 * Math.ceil(l / 3.3)), aside = (v, r) => { const p = on(v), a = on(Math.max(0, v - 0.4)), b = on(Math.min(l, v + 0.4)), k = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return [p[0] - (b[1] - a[1]) / k * r, p[1] + (b[0] - a[0]) / k * r]; };
-        for (let at = -step / 2; l - at > 1.15;) {
-            let p = null; const next = at + step;
-            for (const [d, r] of SHIFT) { if (next + d > l - 0.2) continue; const q = aside(next + d, r), P = rect(...q, 0, 0.2, 0.2); if (outline(P, paved) && F.free(P, 'way lane')) { p = q; at = next + d; break; } }
+        const even = 2 * Math.max(1, Math.round(l / 3.1)), step = l / (l / even >= 1.3 && l / even <= 1.8 ? even : Math.max(1, Math.round(l / 1.55))), aside = (v, r) => { const p = on(v), a = on(Math.max(0, v - 0.4)), b = on(Math.min(l, v + 0.4)), k = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return [p[0] - (b[1] - a[1]) / k * r, p[1] + (b[0] - a[0]) / k * r]; };
+        for (let at = -step / 2, last = null; l - at > 1.15;) {
+            let p = null, next = at + step; const far = (q, d) => !last || Math.hypot(q[0] - last[0], q[1] - last[1]) >= d;
+            while (next < l && !far(on(next), step * 0.98)) next += 0.05;      // round a corner of the line
+            for (const [d, r] of SHIFT) { if (next + d > l - 0.2) continue; const q = aside(next + d, r), P = rect(...q, 0, 0.2, 0.2); if (far(q, 1.2) && outline(P, paved) && F.free(P, 'way lane')) { p = last = q; at = next + d; break; } }
             if (!p) { at = next; continue; }
             props.bollard.push([p[0], p[1], 0, 0, inside(...p) < 0 ? TOP : ground(...p)]); F.add(rect(...p, 0, 0.17, 0.17), 'posts');
         }
