@@ -12,7 +12,8 @@ The static gates (layout, floors, furniture, geometry, shops, CB13, the network 
 `budget`   draw calls and triangles of both cities together: 32 views on the south bank, 12 across the river, day and
            night; atlases, planning at load.
 `memory`   retained heap of both cities, and after leaving (without the browser's own compiled code); ten trips give back bodies, geometries and textures.
-`build`    longest slice (median of 11 arrivals) and hitch while the old town and its near level appear (median of 3).
+`build`    longest slice (median of 11 arrivals) and hitch while the old town and its near level appear (median of
+           7: a frame alone moves by up to 100 ms in the software renderer; the first arrival is printed too).
 `load`     planning on the main thread while the page loads, against BASE (median of 3).
 `cost`     frame time of the worst view against the worst of downtown's demo block (medians of interleaved rounds).
 Usage: python3 tools/world2/cbd_oldtown_check.py [--only drive,walk] [--part 0/2] [--baseline] [PROFILE ...]
@@ -423,13 +424,13 @@ def memory(a, profile):
     return ok, dict(cycles=len(rows), bothCitiesMiB=round(total, 2), alwaysMiB=round(always, 2), whileThereMiB=[round(x, 2) for x in there], afterMiB=round(after, 3), compiledCodeMiB=round((last[1] - first[1]) / MIB, 3), withCompiledCode=[r[1] for r in rows], before=before, inside=pick(inside), last=rows[-1][0], errors=errors[:3])
 
 
-# ---- build: three arrivals from 1.6 km away.
+# ---- build: seven arrivals from 1.6 km away.
 APPEAR = """async () => {
     const {world2: w, renderer, PLAYER, camera} = __VH, gl = renderer.getContext(), px = new Uint8Array(4), P = PLAYER.body.position, out = [], median = a => a.slice().sort((p, q) => p - q)[a.length >> 1];
     const see = () => { camera.position.set(P.x, 40, P.z + 10); camera.lookAt(-92, 20, 700); camera.updateMatrixWorld(true); };
     const frame = () => { const a = performance.now(); w.update(P.x, P.z, 1 / 60); see(); S.draw(); renderer.setRenderTarget(null); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); return performance.now() - a; };
     S.scan = false;
-    for (let k = 0; k < 3; k++) {
+    for (let k = 0; k < 7; k++) {
         await C.leave(); P.set(-92, 45, 2520); w.prime(-92, 2520); see(); for (let i = 0; i < 6; i++) frame();
         P.set(-92, 45, 2170); w.old.stats.maxSliceMs = 0; const ms = []; for (let i = 0; i < 6000 && !w.old.stats.ready; i++) { ms.push(frame()); await C.wait(1); }
         const far = []; for (let i = 0; i < 9; i++) far.push(frame());
@@ -438,7 +439,7 @@ APPEAR = """async () => {
         out.push({frames: ms.length, hitch: C.r(Math.max(...ms) - median(far)), nearHitch: C.r(Math.max(...come) - median(there)), slice: C.r(w.old.stats.maxSliceMs), step: w.old.stats.maxStep, ready: w.old.stats.ready});
     }
     S.scan = true;
-    return {rounds: out, hitchMs: median(out.map(r => r.hitch)), nearHitchMs: median(out.map(r => r.nearHitch)), maxSliceMs: median(out.map(r => r.slice)), fillMs: C.r(w.old.stats.maxFillMs), planMs: Math.round(w.old.stats.planMs), worker: w.old.stats.worker};
+    return {rounds: out, firstHitchMs: out[0].hitch, hitchMs: median(out.map(r => r.hitch)), nearHitchMs: median(out.map(r => r.nearHitch)), maxSliceMs: median(out.map(r => r.slice)), fillMs: C.r(w.old.stats.maxFillMs), planMs: Math.round(w.old.stats.planMs), worker: w.old.stats.worker};
 }"""
 
 
