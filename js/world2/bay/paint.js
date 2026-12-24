@@ -1,9 +1,9 @@
-// T-035-1: the texture of the bay city: one array of 16 layers (as many pixels as one 1024 x 1024 atlas),
+// T-035-1: the texture of the bay city: one array of 18 layers (T-036: the last two are the shops),
 // painted in slices. Facades need none of it; it holds ground, plants, signs and the noise of the water.
-import { random } from './plan.js';
+import { random, SHOPS } from './plan.js';
+import { paintShops } from '../shops.js';
 
-export const SHOPS = ['AZUR', 'PEARL & CO', 'CAFE MIRA', 'TIDE', 'SOLENNE', 'LUMEN', 'MARISOL', 'NORTE', 'KAI BAR', 'CORAL', 'VELA', 'ORO', 'GELATO', 'DUNE', 'OPAL', 'ATLAS'];
-const TAU = Math.PI * 2, N = 16;
+const TAU = Math.PI * 2, N = 18;
 
 export function* paintLayers(size) {
     const data = new Uint8Array(size * size * 4 * N), c = typeof document === 'undefined' ? new OffscreenCanvas(size, size) : document.createElement('canvas'), k = size / 256;
@@ -76,5 +76,6 @@ export function* paintLayers(size) {
         if (j % 16 === 15) yield;
     }
     data.set(px, 15 * size * size * 4);
+    yield* paintShops(data, size, 16);
     return data;
 }

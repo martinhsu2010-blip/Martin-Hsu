@@ -342,7 +342,7 @@ export function setGeo(g, mesh, skin, fine = true) {
         return g;
     }
     if (mesh === 'shades') {
-        const shade = (sides, r, phase) => { const P = (k, q, y) => { const a = phase + k / sides * Math.PI * 2; return [q * Math.sin(a), y, q * Math.cos(a)]; }; g.box(0, 1.45, 0, 0.022, 0.82, 0.022, m(0xd8d2c4), 0, 'frbl'); for (let k = 0; k < sides; k++) { g.tri(P(k, r, 2.12), P(k + 1, r, 2.12), [0, 2.55, 0], m(k % 2 && sides > 4 ? 0xe4ded2 : 0xffffff, false, 1)); g.tri(P(k + 1, r, 2.12), P(k, r, 2.12), [0, 2.52, 0], m(0xb8b2a6, false, 1)); g.quad(P(k, r, 1.98), P(k + 1, r, 1.98), P(k + 1, r, 2.12), P(k, r, 2.12), m(0xf4eee2, false, 1)); } };
+        const shade = (sides, r, phase) => { const P = (k, q, y) => { const a = phase + k / sides * Math.PI * 2; return [q * Math.sin(a), y, q * Math.cos(a)]; }; g.box(0, 1.585, 0, 0.022, 0.955, 0.022, m(0xd8d2c4), 0, 'frbl'); for (let k = 0; k < sides; k++) { g.tri(P(k, r, 2.12), P(k + 1, r, 2.12), [0, 2.55, 0], m(k % 2 && sides > 4 ? 0xe4ded2 : 0xffffff, false, 1)); g.tri(P(k + 1, r, 2.12), P(k, r, 2.12), [0, 2.52, 0], m(0xb8b2a6, false, 1)); g.quad(P(k, r, 1.98), P(k + 1, r, 1.98), P(k + 1, r, 2.12), P(k, r, 2.12), m(0xf4eee2, false, 1)); } };
         part = 4; shade(8, 1.08, 0); part = 5; shade(4, 1.34, Math.PI / 4);
         return g;
     }
