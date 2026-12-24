@@ -182,6 +182,13 @@ function landMask(grid, river2EndX, towns = TOWNS.map(t => t.map)) {
         for (const P of walks) { trace(P); ctx.stroke(); }
         ctx.fillStyle = 'rgb(112,150,90)'; trace(island); ctx.closePath(); ctx.fill(); ctx.lineWidth = 0.6; ctx.stroke();
     };
+    // T-032 L3b-2 (?cbd=1): the old town, in the colours of the other towns.
+    draw.oldTown = ({ blocks, streets, greens }) => {
+        const trace = P => { ctx.beginPath(); P.forEach(p => ctx.lineTo((p[0] - left) / px, (p[1] - top) / px)); }, rgb = c => `rgb(${c[0]},${c[1]},${c[2]})`;
+        ctx.fillStyle = rgb(MAP_TOWN.roof); for (const P of blocks) { trace(P); ctx.fill(); }
+        ctx.fillStyle = rgb(MAP_TOWN.green); for (const [x, z, r] of greens) { ctx.beginPath(); ctx.arc((x - left) / px, (z - top) / px, r / px, 0, 7); ctx.fill(); }
+        ctx.strokeStyle = rgb(MAP_TOWN.street); for (const [P, half, loop] of streets) { trace(P); if (loop) ctx.closePath(); ctx.lineWidth = Math.max(1.1, 2 * half / px); ctx.stroke(); }
+    };
     return draw;
 }
 
@@ -393,7 +400,8 @@ export function installWorld2({ THREE, CANNON, scene, physicsWorld, material, pr
     // T-032 L3b-2: the old town, streamed like the bay city.
     let old = null;
     const loadOld = () => import('./oldtown/index.js').then(m => {
-        old = m.installOld({ THREE, CANNON, scene, physicsWorld, profile, material: rails.material, sunVector, sunLight, bodyCap, sky });
+        old = m.installOld({ THREE, CANNON, scene, physicsWorld, profile, material: rails.material, sunVector, sunLight, bodyCap, sky, onPlan: drawLand.oldTown });
+        PLACES.teleports.push({ id: 'OLDTOWN', x: m.SPAWN[0], z: m.SPAWN[1], h: 0, icon: m.ICON });
     }).catch(e => console.error('old town', e));
     const deckAt = deckJoints(DECKS, deckIndex(DECKS));
     // T-035-1: with ?cbd=1 one can wade in downtown's fountains and ponds.
