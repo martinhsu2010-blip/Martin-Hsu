@@ -237,6 +237,7 @@ COUNTS = """() => { const {world2: w, physicsWorld, renderer} = __VH; return {bo
 # The names on the map of the menu, one place after the other chosen.
 LABELS = """async () => { const out = {}; document.getElementById('radar-canvas').click(); document.getElementById('radar-canvas').parentElement.click(); await C.wait(400);
     for (const id of ['OLDTOWN', 'RESORT', 'OLDTOWN']) { const b = document.querySelector(`[data-map-location="${id}"]`); b.click(); await C.wait(150); out[id] = [b.textContent, document.getElementById('wm-sel-name').textContent, document.getElementById('wm-sel-icon').textContent]; } return out; }"""
+AWAY = "async () => { const w = __VH.world2, P = __VH.PLAYER.body.position; P.set(1800, w.heightAt(1800, -900) + 1.22, -900); __VH.camera.position.set(1800, 60, -900); w.prime(1800, -900); await C.until(() => [w.cbd, w.old, w.resort].every(t => t.state === 'idle'), 'leaving'); S.draw(); }"
 FLAGS = dict(both='?world=2&cbd=1&resort=1', cbd=FLAG, resort='?world=2&resort=1', none='?world=2')
 
 
@@ -323,20 +324,23 @@ def both_together(run, out, bad, page):
         r['withoutTheCliffTown'] = run('cbd', "async v => { C.hour(15); await C.view(C.abs(v)); return C.count(); }", v)
     if any(r['states'][1:] != ['ready', 'ready'] or r['black'] > 0.1 for r in rows):
         bad.append('together')
+    # The levels of detail have hysteresis: what is drawn depends on where one came from. So both sides are a fresh arrival.
+    page.evaluate(AWAY)
+    fresh = page.evaluate(together, views[3])
     page.evaluate("() => { window.gone = null; const w = __VH.world2; __VH.renderer.domElement.addEventListener('webglcontextrestored', () => { gone = [w.cbd, w.old, w.resort].map(t => t.state); }); window.ext = __VH.renderer.getContext().getExtension('WEBGL_lose_context'); ext.loseContext(); }")
     page.wait_for_timeout(400)
     page.evaluate('ext.restoreContext()')
     page.wait_for_function('window.gone', timeout=20000)
     page.wait_for_timeout(300)
     again = page.evaluate(together, views[3])
-    lost = out['contextLost'] = dict(statesAtOnce=page.evaluate('gone'), drawnBefore=rows[3]['count'], drawnAfter=again['count'], black=again['black'], statesAfter=again['states'])
+    lost = out['contextLost'] = dict(statesAtOnce=page.evaluate('gone'), drawnBefore=fresh['count'], drawnAfter=again['count'], black=again['black'], statesAfter=again['states'])
     if lost['statesAtOnce'] != ['idle'] * 3 or again['states'][1:] != ['ready', 'ready'] or again['black'] > 0.1 or lost['drawnBefore'] != lost['drawnAfter']:
         bad.append('context')
     trips = out['trips'] = []
     for _ in range(3):
         page.evaluate(GO, 'OLDTOWN')
         page.evaluate(GO, 'RESORT')
-        page.evaluate("async () => { const w = __VH.world2, P = __VH.PLAYER.body.position; P.set(1800, w.heightAt(1800, -900) + 1.22, -900); __VH.camera.position.set(1800, 60, -900); w.prime(1800, -900); await C.until(() => [w.cbd, w.old, w.resort].every(t => t.state === 'idle'), 'leaving'); S.draw(); }")
+        page.evaluate(AWAY)
         trips.append(page.evaluate(COUNTS))
     if any(t != trips[0] for t in trips[1:]) or trips[0]['states'] != ['idle'] * 3:
         bad.append('trips')
