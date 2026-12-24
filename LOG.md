@@ -248,3 +248,5 @@
 2026-12-23: T-032 L3b-1 great river (#527, D-372) released vh-2026-12-23-03; phone test pending.
 2026-12-23: T-032 L3b-1 phone-tested OK. T-034 World 2 sky (#529, D-373) released vh-2026-12-23-04; phone test pending.
 2026-12-23: T-034 sky phone-tested OK. T-035-1 bay city (#532, D-374) released vh-2026-12-23-05; phone test pending.
+2026-12-24: T-035-1 phone-tested OK. Bay boats turned along the quay (D-375), release vh-2026-12-24-01. Prompts: T-036 shops (new), L3b-2 south city (updated, may start).
+2026-12-24: L3b-2 prompt updated to sketch v3 (D-376).
