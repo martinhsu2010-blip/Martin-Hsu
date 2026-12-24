@@ -145,6 +145,7 @@ export function installOld({ THREE: T, CANNON: C, scene, physicsWorld, profile =
         const texture = layerTexture(T, paint, size, device === 'DESKTOP' ? 8 : low ? 1 : 4), mats = kept || (kept = createMaterials(T, texture)); mats.shared.uLayers.value = texture;
         kit = { group: new T.Group(), texture, mats, queue: [], sectors: plan.sectors.map(s => ({ ...s, far: null, mid: null, ground: null, asked: false, d: Infinity })), cells: plan.cells.map(c => ({ ...c, mesh: null, asked: false, d: Infinity })), props: {}, x: NaN, z: NaN, fx: 0, fz: 0, compiled: false };
         kit.group.name = 'W2 old town'; kit.group.matrixAutoUpdate = false; stats.triangles = 0;
+        if (renderer?.initTexture) { yield; step = 'texture'; renderer.initTexture(texture); }
         yield; step = 'fountains';
         kit.fountains = createFountains(T, { shared: mats.shared, features: plan.water, data, low, name: 'old town', order: -1, kept: mats.water ||= {} });
         mats.shared.uTime = kit.fountains.time;
@@ -169,6 +170,9 @@ export function installOld({ THREE: T, CANNON: C, scene, physicsWorld, profile =
     const tint = (id, x, z, a, o) => { const v = 0.84 + 0.28 * hash(x, z, 2), w = hash(x, z, 5); a[o] = v * (id === 'tree' ? 1 + 0.3 * w : 1); a[o + 1] = v * (id === 'tree' ? 1 : 0.94 + 0.12 * w); a[o + 2] = v * (id === 'tree' ? 0.92 - 0.2 * w : 1); };
     function quad() { const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(new Float32Array([-1, 0, 1, 1, 0, 1, 1, 0, -1, -1, 0, -1]), 3)); g.setAttribute('uv', new T.BufferAttribute(new Float32Array([-1, -1, 1, -1, 1, 1, -1, 1]), 2)); g.setAttribute('color', new T.BufferAttribute(new Float32Array(12).fill(1), 3)); g.setIndex([0, 1, 2, 0, 2, 3]); return g; }
 
+    // A mesh is drawn once wherever the camera looks: it goes to the graphics card one by one while the town appears, not all
+    // together when the player turns round, and its arrays are let go.
+    const warm = [], send = o => { if (o.frustumCulled) { o.frustumCulled = false; warm.push(o); } }, sent = () => { for (const o of warm) o.frustumCulled = true; warm.length = 0; };
     // Compiled off the frame (the driver links in the background), then one mesh or one shadow a frame.
     function linked() { if (!renderer?.properties) return true; for (const m of [kit.mats.solid, kit.mats.leaf, kit.mats.ground, kit.mats.pool, ...kit.fountains.materials]) { const p = renderer.properties.get(m).programs; if (p) for (const q of p.values()) if (!q.isReady()) return false; } return true; }
     function reveal(all) {
@@ -181,7 +185,7 @@ export function installOld({ THREE: T, CANNON: C, scene, physicsWorld, profile =
             return;
         }
         if (!all && !linked()) return;
-        do { const [o, cast] = kit.queue.shift(); if (!o.parent) continue; if (cast) o.castShadow = true; else { o.shown = true; if (!o.wait) o.visible = !o.pooled || o.count > 0; } } while (all && kit.queue.length);
+        do { const [o, cast] = kit.queue.shift(); if (!o.parent) continue; if (cast) o.castShadow = true; else { o.shown = true; if (!o.wait) { o.visible = !o.pooled || o.count > 0; send(o); } } } while (all && kit.queue.length);
         if (!kit.queue.length && state === 'ready') stats.ready = true;
     }
 
@@ -205,7 +209,7 @@ export function installOld({ THREE: T, CANNON: C, scene, physicsWorld, profile =
                 }
             }
             // Both parts are there: one exchange, so that the town is never doubled or missing.
-            if (s.mid && s.mid.wait && s.mid.shown && s.ground.shown) { s.mid.wait = s.ground.wait = false; s.mid.visible = s.ground.visible = true; s.far.wait = true; s.far.visible = false; } else if (s.mid && s.mid.wait) pending++;
+            if (s.mid && s.mid.wait && s.mid.shown && s.ground.shown) { s.mid.wait = s.ground.wait = false; s.mid.visible = s.ground.visible = true; send(s.mid); send(s.ground); s.far.wait = true; s.far.visible = false; } else if (s.mid && s.mid.wait) pending++;
         }
         let asked = 0; for (const c of kit.cells) if (c.asked) asked++;
         for (const c of kit.cells) {
@@ -260,7 +264,7 @@ export function installOld({ THREE: T, CANNON: C, scene, physicsWorld, profile =
     }
 
     function dispose() {
-        gen++; waiting.clear(); slow = []; current = null;
+        gen++; waiting.clear(); slow = []; current = null; sent();
         stop(); worker = null; if (jobs) jobs.forget();
         if (kit) {
             scene.remove(kit.group);
@@ -285,7 +289,7 @@ export function installOld({ THREE: T, CANNON: C, scene, physicsWorld, profile =
             kit.fountains.tick(dt);
             lightMaterials(kit.mats.shared, sunVector, sunLight, hemi || (hemi = scene.children.find(o => o.isHemisphereLight)), scene.fog);
             if (sky) mirrorSky(kit.mats.shared, sky);
-            const eye = view ? view.position : { x, y: 6, z };
+            const eye = view ? view.position : { x, y: 6, z }; sent();
             if (state === 'ready') { levels(eye.x, eye.y, eye.z); kit.fountains.update(eye.x, eye.z, force); if (kit.props.pool) kit.props.pool.visible = !!kit.props.pool.shown && kit.props.pool.count > 0 && kit.mats.shared.uNight.value > 0; }
             reveal(force && !renderer);
         }
