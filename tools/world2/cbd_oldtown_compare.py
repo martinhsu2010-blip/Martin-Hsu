@@ -23,23 +23,23 @@ REF = Path('specs/T-032-L3b-ref')
 # name: (sketch, hour, camera -> target). Heights are metres above the floor at that place.
 SKETCH = dict(
     aerial=('aerial', 15.0, [-176, 78, 566, -84, 4, 730]),
-    plan=('plan', 13.0, [-70, 1240, 948, -70, 0, 950]),
+    plan=('plan', 13.0, [-70, 1010, 868, -70, 0, 870]),
     axis=('axis', 15.0, [-92, 6, 776, -92, 20, 1172]),
     river_square=('river-square', 15.0, [-140, 9, 588, -78, 6, 690]),
-    passage=('lane', 14.0, [68.5, 1.8, 664.4, 87.8, 3, 665]),
-    drive_lane=('drive-lane', 15.0, [60, 2.6, 872, 100, 5, 884]),
+    passage=('lane', 14.0, [337.6, 1.9, 736.3, 333, 2.9, 718.4]),
+    drive_lane=('drive-lane', 15.0, [-172.6, 2.6, 749.6, -192.4, 2.4, 727.9]),
     market_park=('market-park', 15.0, [196, 104, 836, 180, 0, 975]),
-    market_walk=('market-walk', 16.0, [182, 2.6, 922, 182, 5, 1000]),
+    market_walk=('market-walk', 16.0, [182, 2.8, 934, 182, 5, 1000]),
 )
 # name: [(text, hour, camera -> target, code of BASE)]
 MORE = dict(
-    night=[('river square, 21.5 h', 21.5, [-150, 2.2, 655, -60, 9, 660], 0), ('foot passage, 21.5 h', 21.5, [68.5, 1.8, 664.4, 87.8, 3, 665], 0)],
-    market_night=[('market park, 21.5 h', 21.5, [182, 2.4, 926, 182, 5, 1000], 0), ('market park from above, 21.5 h', 21.5, [196, 74, 860, 180, 0, 980], 0)],
+    night=[('river square, 21.5 h', 21.5, [-60, 1.9, 681, -118, 7, 634], 0), ('foot passage, 21.5 h', 21.5, [3.4, 1.8, 770.9, -13.6, 2.8, 778.2], 0)],
+    market_night=[('market park, 21.5 h', 21.5, [197, 1.9, 929, 226, 3.2, 947], 0), ('market park from above, 21.5 h', 21.5, [196, 74, 860, 180, 0, 980], 0)],
     banks=[('north bank from the water, 17.6 h', 17.6, [-150, 3, 452, -80, 26, 330], 0), ('south bank from the water, 17.6 h', 17.6, [-150, 3, 462, -80, 12, 640], 0)],
     before_after=[('south bank from downtown, main', 15.0, [-60, 7, 330, -110, 14, 640], 1), ('the same, L3b-2', 15.0, [-60, 7, 330, -110, 14, 640], 0)],
     squares=[('church square, 15 h', 15.0, [-280, 2.2, 748, -330, 13, 785], 0), ('market square with hall, 15 h', 15.0, [146, 2.2, 716, 190, 5, 762], 0)],
 )
-CLEAR = {'plan'}      # seen from 1.2 km up: only here the haze is taken off, and the label says so
+CLEAR = {'plan'}      # seen from 1 km up: only here the haze is taken off, and the label says so
 DRAW = """async ([v, hour, clear]) => {
     const {camera, STATE, skyAtHour, applySkyParams, PLAYER, world2: w, renderer, scene} = __VH, f = (x, z) => Math.max(0.2, w.deckHeightAt(x, z) ?? w.heightAt(x, z)), p = [v[0], v[1] + f(v[0], v[2]), v[2], v[3], v[4] + f(v[3], v[5]), v[5]];
     STATE.timeOfDay = hour; applySkyParams(skyAtHour(hour)); S.scan = false;
@@ -48,7 +48,9 @@ DRAW = """async ([v, hour, clear]) => {
     const ready = c => !c || c.state === 'idle' || c.settled, t = performance.now();
     for (let k = 0; k < 12 || !(ready(w.cbd) && ready(w.old)) && performance.now() - t < 60000; k++) { w.update(p[0], p[2], 1 / 60); aim(); if (k % 8 === 0) S.draw(); await new Promise(r => setTimeout(r, 4)); }
     w.swim.fx.ringsMesh.visible = w.swim.fx.dropsMesh.visible = false;
-    aim(); const fog = scene.fog, was = [fog.density, fog.near, fog.far]; if (clear) { fog.density = 0; fog.near = 1e6; fog.far = 2e6; } S.draw(); S.draw(); [fog.density, fog.near, fog.far] = was;
+    aim(); const fog = scene.fog, was = [fog.density, fog.near, fog.far], near = camera.near;
+    if (clear) { fog.density = 0; fog.near = 1e6; fog.far = 2e6; camera.near = 100; camera.updateProjectionMatrix(); }       // depth is too coarse for paving 0.2 m above the land from 1 km
+    S.draw(); S.draw(); [fog.density, fog.near, fog.far] = was; camera.near = near; camera.updateProjectionMatrix();
     return renderer.domElement.toDataURL('image/png').split(',')[1];
 }"""
 
@@ -77,7 +79,7 @@ def main():
             if name in SKETCH:
                 ref, hour, pose = SKETCH[name]
                 panels = [(Image.open(REF / f'{ref}.jpg').convert('RGB').resize(size, Image.LANCZOS), 'approved sketch'),
-                          (shoot(pose, hour, clear=name in CLEAR), f'L3b-2 in the game, PHONE_MED, {hour} h' + (', haze off for this view' if name in CLEAR else ''))]
+                          (shoot(pose, hour, clear=name in CLEAR), f'L3b-2 in the game, PHONE_MED, {hour} h' + (', far level, haze off for this view' if name in CLEAR else ''))]
             else:
                 panels = [(shoot(pose, hour, main), text) for text, hour, pose, main in MORE[name]]
             sheet = Image.new('RGB', (2 * size[0] + 8, size[1] + 28), (16, 18, 22))

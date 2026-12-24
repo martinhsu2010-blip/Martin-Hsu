@@ -196,8 +196,10 @@ export function furnish(city) {
         for (let k = 0; k < 40; k++) { const a = k * 9, [x, z] = turn(110.5, a); put(k % 2 ? 'tree' : 'lamp', x, z, face(p, x, z), k % 2 ? 0.9 : 0); }
         // Strings of lights: along the ring walk and over the cross.
         const post = (r, a) => { const [x, z] = turn(r, a); return [x, ground(x, z) + 4.3, z]; };
-        for (let a = 0; a < 360; a += 15) { const o = V.ring + V.half + 0.3, i = V.ring - V.half - 0.3; city.strings.push([post(o, a), post(i, a + 7.5)], [post(i, a + 7.5), post(o, a + 15)]); }
-        for (let q = 0; q < 4; q++) for (let r = 21; r < 50; r += 9.5) city.strings.push([post(Math.hypot(r, V.cross + 0.3), q * 90 + Math.atan2(V.cross + 0.3, r) * 57.3), post(Math.hypot(r + 9.5, V.cross + 0.3), q * 90 - Math.atan2(V.cross + 0.3, r + 9.5) * 57.3)]);
+        // Beside the walks and never in a crossing; one that would touch a stall or a lamp moves along the walk.
+        const beside = (r, a) => { for (const d of [0, 0.5, -0.5, 1, -1, 1.5, -1.5, 2, -2, 2.5, -2.5]) { const [x, z] = turn(r, a + d); if (onWalk(a + d) * r / 57.3 > V.cross + 0.25 && F.free(rect(x, z, 0, 0.14, 0.14), 'way')) return post(r, a + d); } return post(r, a); };
+        const zig = Array.from({ length: 48 }, (_, k) => beside(V.ring + (k % 2 ? -1 : 1) * (V.half + 0.3), 3.75 + k * 7.5)); zig.forEach((p, k) => city.strings.push([p, zig[(k + 1) % 48]]));
+        for (let q = 0; q < 4; q++) for (let r = 22.4; r < 50; r += 9.5) city.strings.push([post(Math.hypot(r, V.cross + 0.3), q * 90 + Math.atan2(V.cross + 0.3, r) * 57.3), post(Math.hypot(r + 9.5, V.cross + 0.3), q * 90 - Math.atan2(V.cross + 0.3, r + 9.5) * 57.3)]);
     }
     // ---- foot passages: posts at the mouths, pots and small tables at the walls, things overhead
     function passages() {
@@ -220,8 +222,9 @@ export function furnish(city) {
         const walk = (s, at) => { let i = 1; while (i < s.s.length - 1 && s.s[i] < at) i++; const j = i % s.line.length, t = (at - s.s[i - 1]) / (s.s[i] - s.s[i - 1]), a = s.line[i - 1], b = s.line[j], p = s.n[i - 1], q = s.n[j], nx = p[0] + (q[0] - p[0]) * t, nz = p[1] + (q[1] - p[1]) * t, l = Math.hypot(nx, nz); return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, nx / l, nz / l]; };
         city.walk = walk;
         for (const s of STREETS) {
-            if (s.kind === 'lane') { // lamps on the house walls
-                s.lights = []; for (let at = 9, d = 1; at < s.length - 6; at += 15, d = -d) { const [x, z, nx, nz] = walk(s, at); for (let r = s.b - 0.4; r < s.b + 2.4; r += 0.04) if (city.houses.some(h => !h.level && Math.abs(h.x - x) < 26 && Math.abs(h.z - z) < 26 && contains(h.P, x + nx * r * d, z + nz * r * d))) { s.lights.push([x + nx * (r - 0.03) * d, z + nz * (r - 0.03) * d, Math.atan2(-nx * d, -nz * d)]); break; } }
+            if (s.kind === 'lane') { // lamps on the house walls, on posts beside the walk where there is no wall
+                s.lights = []; for (let at = 9, d = 1; at < s.length - 6; at += 15, d = -d) { const [x, z, nx, nz] = walk(s, at), was = s.lights.length; for (let r = s.b - 0.4; r < s.b + 2.4; r += 0.04) if (city.houses.some(h => !h.level && Math.abs(h.x - x) < 26 && Math.abs(h.z - z) < 26 && contains(h.P, x + nx * r * d, z + nz * r * d))) { s.lights.push([x + nx * (r - 0.03) * d, z + nz * (r - 0.03) * d, Math.atan2(-nx * d, -nz * d)]); break; }
+                    if (s.lights.length === was) for (const o of [0, 1.2, -1.2, 2.4, -2.4]) { const [u, v, p, q] = walk(s, at + o); if (put('lamp', u + p * (s.b + 0.4) * d, v + q * (s.b + 0.4) * d, Math.atan2(-p * d, -q * d), 0)) break; } }
                 continue;
             }
             if (['circus', 'park-ring'].includes(s.id)) continue;
@@ -278,12 +281,13 @@ export function furnish(city) {
             if (['circus', 'crescent', 'hill-ring', 'arc'].includes(s.id) || s.kind === 'quay') continue;
             const T = random(SEED + s.id.length * 77 + Math.floor(s.length)), others = STREETS.filter(o => o !== s), sides = s.kind === 'lane' ? null : s.h >= 5 ? [1, -1] : [1];
             for (let at = 16; at < s.length - 16; at += 6.3) {
+                if (s.kind === 'lane' && Math.abs(at % 38 - 19) > 12.7) continue;       // room to swing over where the parked cars change sides
                 const [x, z, nx, nz] = city.walk(s, at), list = sides || [Math.floor(at / 38) % 2 ? 1 : -1];
                 for (const d of list) {
                     const o = s.h - 1.17, px = x + nx * o * d, pz = z + nz * o * d; if (T() > (s.kind === 'lane' ? 0.42 : 0.62) || others.some(q => lineGap(q, px, pz) < q.h + 7)) continue;
                     const [x1, z1] = city.walk(s, at - 1.5), [x2, z2] = city.walk(s, at + 1.5), ry = Math.atan2(x2 - x1, z2 - z1) + (d > 0 ? Math.PI : 0), P = rect(px, pz, ry, FOOT.car[0] + 0.05, FOOT.car[1]);
                     // All of it on the carriageway, and what is left beside it is wide enough.
-                    if (!outline(P, onRoad) || !P.every(p => lineGap(s, p[0], p[1]) > 4.55 - s.h || (p[0] - x) * nx * d + (p[1] - z) * nz * d > 0) || !F.free(P)) continue;
+                    if (!outline(P, onRoad) || !P.every(p => lineGap(s, p[0], p[1]) > 4.55 - s.h) || !F.free(P, 'lane')) continue;
                     F.add(P, 'car'); props.car.push([px, pz, ry, T(), ground(px, pz) - KERB]);
                 }
             }

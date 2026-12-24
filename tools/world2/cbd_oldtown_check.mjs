@@ -8,12 +8,13 @@
 // O3   every piece of furniture, by the outline of its drawn mesh turned as drawn, is clear of walls, doors,
 //      carriageways, stairs of the squares, bridgeheads and every other piece; parked cars leave 4.5 m.
 // O4   the drawn geometry of every sector and cell: finite, unit normals, no loose piece.
+// O6   the instance pools of index.js hold all that is near for every camera on a 12 m grid and twelve headings (level view, 844 x 390).
 // O5   shops: a name of its own and a trade for each; the shops within 25 m sell something else.
 // CB13 closed courtyards, found by flooding the free ground: at most one block in twenty; no two neighbouring blocks of
 //      the same kind; every square has outdoor dining.
 // CB14 (static part; driving and walking are in cbd_oldtown_check.py) foot passages 4-7 m wide, never straight for more
 //      than 90 m, 2.5 m clear from end to end, joined into one network, out of reach of a car; at least five winding
-//      lanes 7 m wide with 1.8 m walks, joined at both ends; the walks of the park 3 m clear of stalls, 60 stalls.
+//      lanes 7 m wide with 1.8 m walks, lamps and parked cars, joined at both ends; the walks of the park 3 m clear of stalls, 60 stalls.
 import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { mkdtempSync, rmSync, symlinkSync, existsSync } from 'node:fs';
@@ -23,7 +24,7 @@ import { pathToFileURL } from 'node:url';
 import { floating } from './cbd_float.mjs';
 
 const BASE = 'e3eaacf', args = process.argv.slice(2), baseline = args.includes('--baseline'), only = (args.find(a => !a.startsWith('--')) || '').split(',').filter(Boolean);
-const NAMES = ['O1', 'O2', 'O3', 'O4', 'O5', 'CB13', 'CB14'], wanted = g => !only.length || only.includes(g);
+const NAMES = ['O1', 'O2', 'O3', 'O4', 'O5', 'O6', 'CB13', 'CB14'], wanted = g => !only.length || only.includes(g);
 let failed = 0;
 const gate = (name, ok, detail) => { console.log(name, ok ? 'PASS' : 'FAIL', JSON.stringify(detail)); if (!ok) failed++; };
 const hash = (...a) => { const h = createHash('sha256'); for (const x of a) h.update(typeof x === 'string' ? x : new Uint8Array(x.buffer, x.byteOffset, x.byteLength)); return h.digest('hex').slice(0, 16); };
@@ -101,8 +102,12 @@ if (wanted('O3')) {
         if (!scale[k] && (Math.max(-B[0], B[1]) > F[0] + 0.03 || Math.max(-B[2], B[3]) > F[1] + 0.03)) bad.foot[k] = B.map(r2);
         for (const o of l) list.push({ k, o, P: scale[k] ? rect(o[0], o[1], o[2], F[0], F[1]) : drawn(k, o, B) });
     }
-    const walls = city.houses.filter(h => h.kind !== 'arcade' && !h.level).map(h => ({ house: h.id, P: h.P })), pillars = [];
-    pairs([...list, ...walls, ...pillars], (p, q) => { if (p.k && q.k) { if (overlap(p.P, q.P, 0.02)) bad.pair.push([p.k, q.k, r2(p.o[0]), r2(p.o[1])]); } else if ((p.k || q.k) && overlap(p.P, q.P, 0.02)) bad.wall.push([p.k || q.k, p.house ?? q.house]); });
+    const walls = city.houses.filter(h => h.kind !== 'arcade' && !h.level).map(h => ({ house: h.id, P: h.P }));
+    // The posts of the strings of lights stand beside the walks of the park and clear of everything.
+    const { postsOf } = await import('../../js/world2/oldtown/squares.js'), posts = postsOf(city).map(([x, z]) => ({ post: [r2(x), r2(z)], P: rect(x, z, 0, 0.09, 0.09) })), park = SQUARES.find(q => q.id === 'park'), V = city.walks.park; bad.post = [];
+    pairs([...list, ...posts], (p, q) => { if (!p.k !== !q.k && overlap(p.P, q.P, 0.001)) bad.post.push([p.k || q.k, ...(p.post || q.post)]); });
+    for (const { post: [x, z] } of posts) { const u = Math.abs(x - park.x), v = Math.abs(z - park.z), r = Math.hypot(u, v); if (Math.min(u, v) < V.cross || Math.abs(r - V.ring) < V.half || r < V.plaza) bad.post.push(['walk', x, z]); }
+    pairs([...list, ...walls], (p, q) => { if (p.k && q.k) { if (overlap(p.P, q.P, 0.02)) bad.pair.push([p.k, q.k, r2(p.o[0]), r2(p.o[1])]); } else if ((p.k || q.k) && overlap(p.P, q.P, 0.02)) bad.wall.push([p.k || q.k, p.house ?? q.house]); });
     const doors = city.houses.filter(h => h.door && sideOf(h.P[h.front][2]) !== 'edge').map(h => { const a = h.P[h.front], b = h.P[(h.front + 1) % h.P.length], l = Math.hypot(b[0] - a[0], b[1] - a[1]), n = [(b[1] - a[1]) / l, -(b[0] - a[0]) / l]; return { door: h.id, P: rect(h.door[1] + n[0] * 0.6, h.door[2] + n[1] * 0.6, Math.atan2(n[0], n[1]), 0.55, 0.58) }; });
     pairs([...list, ...doors], (p, q) => { if ((p.k === undefined) !== (q.k === undefined) && overlap(p.P, q.P, 0.02)) bad.door.push([p.k || q.k, p.door ?? q.door]); });
     for (const { k, o, P: Q } of list) {
@@ -135,6 +140,22 @@ if (wanted('O4')) {
     for (const o of city.special) test(o.kind + ' ' + o.id, g => sq.special(g, o, true));
     for (const q of city.passages) if (q.over.length && q.id % 3 === 0) { const x = (q.a[0] + q.b[0]) / 2, z = (q.a[1] + q.b[1]) / 2; test('passage ' + q.id, g => { for (const h of city.houses) if (!h.level && Math.hypot(h.x - x, h.z - z) < q.length / 2 + 26) houses.mid(g, h); houses.overhead(g, q, false); houses.overhead(g, q, true); }); }
     gate('O4', !bad.finite && !bad.normals && !bad.facing && !loose.length, { triangles: sum, bad, housesTested: k, pieces, where: { empty: empty.filter((_, i) => i % 29 === 0).slice(0, 8), facing: facing.filter(f => f[0] !== 'props').slice(0, 8) }, loose: [loose.length, ...loose.slice(0, 6)] });
+}
+
+if (wanted('O6')) {
+    const { PROPS } = await from(here, 'oldtown/index.js'), it = jobs.JOBS.plan({}), cut = Math.cos(Math.atan(Math.tan(Math.PI / 6) * 844 / 390) + 0.32), out = {}, over = [];
+    let v; do v = it.next(); while (!v.done);
+    for (const id in PROPS) {
+        const [far, cap] = PROPS[id], list = id === 'pool' ? v.value.value.pools.map(e => [e[0], e[2]]) : city.props[id === 'goods' ? 'stall' : id], bins = new Map(), key = (i, j) => i * 1000 + j, R = Math.ceil(far / 50); let most = 0, at = null;
+        for (const e of list) { const k = key(Math.floor(e[0] / 50), Math.floor(e[1] / 50)); if (!bins.has(k)) bins.set(k, []); bins.get(k).push(e); }
+        for (let x = L.EDGE.west; x <= L.EDGE.east; x += 12) for (let z = 560; z <= L.EDGE.south; z += 12) {
+            const ahead = []; let round = 0;
+            for (let i = -R; i <= R; i++) for (let j = -R; j <= R; j++) for (const e of bins.get(key(Math.floor(x / 50) + i, Math.floor(z / 50) + j)) || []) { const dx = e[0] - x, dz = e[1] - z, d = Math.hypot(dx, dz); if (d > far) continue; if (d < 34) round++; else ahead.push([dx / d, dz / d]); }
+            if (round + ahead.length > most) for (let h = 0; h < 12; h++) { const c = Math.cos(h * Math.PI / 6), s = Math.sin(h * Math.PI / 6), n = round + ahead.filter(p => p[0] * c + p[1] * s > cut).length; if (n > most) { most = n; at = [x, z]; } }
+        }
+        out[id] = [most, cap]; if (most > cap) over.push([id, ...at]);
+    }
+    gate('O6', !over.length && out.stall[0] > 60, { mostAndPool: out, over });
 }
 
 if (wanted('O5')) {
@@ -194,7 +215,8 @@ if (wanted('CB14')) {
     const lanes = STREETS.filter(s => s.kind === 'lane').map(s => {
         const T = s.line.map((p, i) => i ? Math.atan2(p[1] - s.line[i - 1][1], p[0] - s.line[i - 1][0]) : null).slice(1); let turn = 0; for (let i = 1; i < T.length; i++) { let d = Math.abs(T[i] - T[i - 1]); if (d > Math.PI) d = TAU - d; turn += d; }
         const joined = [s.line[0], s.line.at(-1)].map(p => STREETS.some(o => o !== s && lineGap(o, p[0], p[1]) < o.h + 0.5)), row = { id: s.id, metres: Math.round(s.length), turns: Math.round(turn * 57.3), road: 2 * s.h, walk: r2(s.b - s.h), joined: joined.every(Boolean) };
-        if (Math.abs(row.road - 7) > 0.3 || row.walk < 1.8 || !row.joined || row.turns < 40) bad.lane.push(row); return row;
+        row.lamps = s.lights.length + city.props.lamp.filter(q => lineGap(s, q[0], q[1]) < s.b + 0.8).length; row.cars = city.props.car.filter(q => lineGap(s, q[0], q[1]) < s.h).length;
+        if (Math.abs(row.road - 7) > 0.3 || row.walk < 1.8 || !row.joined || row.turns < 40 || row.lamps * 40 < s.length || row.cars < 2) bad.lane.push(row); return row;
     });
     // The walks of the park: 3 m free of stalls on the ring walk and the cross.
     const V = place.PARK, p = SQ.park, stalls = city.props.stall.filter(s => Math.hypot(s[0] - p.x, s[1] - p.z) < V.lawn + 4).map(s => drawn('stall', s, FULL.stall)); let walk = Infinity;

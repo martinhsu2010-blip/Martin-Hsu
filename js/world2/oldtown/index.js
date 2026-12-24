@@ -17,7 +17,7 @@ export { dig, floorAt, waterAt };
 const CENTRE = [(EDGE.west + EDGE.east) / 2, 930];
 export const REACH = { load: 900, unload: 1150, bodies: 75, hysteresis: 14, maxBodies: 34, sliceMs: 3, mid: 330, midLow: 150, near: 95, nearLow: 42, hyst: 24 };
 // Furniture: radius, capacity, casts a shadow, share of the radius on small phones.
-export const PROPS = { tree: [105, 90, 1], blossom: [105, 90, 1], lamp: [120, 70, 1], bench: [70, 50, 0], cafe: [85, 110, 1], bistro: [70, 110, 0], planter: [70, 40, 0], pot: [48, 60, 0], crate: [52, 50, 0], menu: [46, 40, 0], bollard: [60, 90, 0], car: [130, 70, 1], stall: [125, 150, 1], goods: [62, 60, 0], pool: [130, 180, 0] };
+export const PROPS = { tree: [105, 90, 1], blossom: [105, 90, 1], lamp: [120, 70, 1], bench: [70, 50, 0], cafe: [120, 170, 1], bistro: [70, 110, 0], planter: [70, 40, 0], pot: [48, 60, 0], crate: [52, 50, 0], menu: [46, 40, 0], bollard: [60, 90, 0], car: [130, 70, 1], stall: [210, 233, 1], goods: [62, 84, 0], pool: [130, 240, 0] };
 const PAINTS = PAINT.map(h => lin(h)), CLOTHS = CLOTH.map(h => lin(h)), POT = POTS.map(h => lin(h)), WHITE = [1, 1, 1];
 const hash = (x, z, k) => { const s = Math.sin(x * 12.9898 + z * 78.233 + k * 37.719) * 43758.5453; return s - Math.floor(s); };
 // Where one can wade: the lowest surface of each fountain over the pavement.
