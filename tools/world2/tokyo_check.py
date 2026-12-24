@@ -34,7 +34,7 @@ import town_check as tc
 from expand_check import heap
 from hw2_check import Quiet
 
-BASE = 'bdca3fd'
+BASE = '0a76f76'
 MIB, FLAG = 2 ** 20, '?world=2&tokyo=1'
 VIEWS = json.loads((Path(__file__).parent / 'tokyo_views.json').read_text())
 FAR, HERE = ['far', -1500, 900, 60], ['tokyo', 800, -1195, 9]
@@ -80,7 +80,7 @@ STATE = (rc.STATE.replace('near = [-1900, -900, -800, 700]', 'near = [380, 2060,
 
 def tk1(a, profile):
     rows, files = {}, {}
-    for side, query in (('head', '?world=2'), ('main', '?world=2'), ('tokyo0', '?world=2&tokyo=0'), ('others', '?world=2&cbd=1&bay=1&resort=1'), ('othersMain', '?world=2&cbd=1&bay=1&resort=1'), ('world1', '?tokyo=1')):
+    for side, query in (('head', '?world=2'), ('main', '?world=2'), ('tokyo0', '?world=2&tokyo=0'), ('others', '?world=2&cbd=1&bay=1&resort=1'), ('othersMain', '?world=2&cbd=1&bay=1&resort=1'), ('default', ''), ('defaultMain', ''), ('world1', '?world=1&tokyo=1')):
         seen, new = [], a.browser.new_context
 
         def patched(**kw):
@@ -104,8 +104,13 @@ def tk1(a, profile):
     ctx, page, errors, _ = session(a, profile)
     flagged = page.evaluate('() => !!__VH.world2.tokyo && __VH.world2.PLACES.teleports.some(t => t.id === "TOKYO")')
     ctx.close()
-    different = sorted({(side, k) for side, base in (('head', 'main'), ('tokyo0', 'main'), ('others', 'othersMain')) for k in rows[base] if rows[side][k] != rows[base][k]})
-    return not different and not any(files.values()) and flagged and not errors, dict(different=different, sample=[(rows[s][k], rows['othersMain' if s == 'others' else 'main'][k]) for s, k in different[:3]], cityFilesLoaded=files, main=rows['main'], flagLoads=flagged, errors=errors[:3])
+    # With the default address (every other city) the flag adds this one and its name; the start stays downtown.
+    ctx, page, more, _ = session(a, profile, '?tokyo=1', help=False)
+    five = page.evaluate('() => { const w = __VH.world2; return [["cbd", "old", "bay", "resort", "tokyo"].every(c => !!w[c]), w.PLACES.teleports.map(t => t.label), w.PLACES.spawn.x < 400]; }')
+    ctx.close()
+    flagged, errors = flagged and five[0] and five[1][-1] in ('東京城', 'Tokyo City') and five[2], errors + more
+    different = sorted({(side, k) for side, base in (('head', 'main'), ('tokyo0', 'main'), ('others', 'othersMain'), ('default', 'defaultMain')) for k in rows[base] if rows[side][k] != rows[base][k]})
+    return not different and not any(files.values()) and flagged and not errors, dict(different=different, sample=[(rows[s][k], rows[{'others': 'othersMain', 'default': 'defaultMain'}.get(s, 'main')][k]) for s, k in different[:3]], cityFilesLoaded=files, main=rows['main'], flagLoads=flagged, withDefault=five, errors=errors[:3])
 
 
 # ---- tk3: RIDE of resort_check.py, kept left of the axis on narrow streets, in the outer lane on avenues.

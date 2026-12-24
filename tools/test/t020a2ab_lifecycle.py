@@ -81,14 +81,14 @@ def main():
     with sync_playwright() as pw:
         b = pw.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--use-angle=swiftshader','--enable-unsafe-swiftshader','--disable-dev-shm-usage'])
         if args.drawcalls:
-            out = {p: {'base': run_page(b,host,'/base/index.html?fps=1',p,DC_JS), 'head': run_page(b,host,'/head/index.html?fps=1',p,DC_JS)} for p in ('PHONE_LOW','DESKTOP_HIGH','PHONE_MED','TABLET_MED')}
+            out = {p: {'base': run_page(b,host,'/base/index.html?world=1&fps=1',p,DC_JS), 'head': run_page(b,host,'/head/index.html?world=1&fps=1',p,DC_JS)} for p in ('PHONE_LOW','DESKTOP_HIGH','PHONE_MED','TABLET_MED')}
             for p, d in out.items():
                 assert d['base']['preset']==p and d['head']['preset']==p, (p, d)
                 for k in ('base', 'head'): d[k]['content'] = hashlib.sha256(d[k]['content'].encode()).hexdigest()
             if args.out: Path(args.out).write_text(json.dumps({'presets': out}, indent=1)); print('DRAWCALLS_OK', len(out))
             else: print(json.dumps({'presets': out}))
             b.close(); srv.server_close(); return
-        B, H = run_page(b, host, '/base/index.html'), run_page(b, host, '/head/index.html'); b.close(); srv.server_close()
+        B, H = run_page(b, host, '/base/index.html?world=1'), run_page(b, host, '/head/index.html?world=1'); b.close(); srv.server_close()
     errs = check_life(B, H); cp = lambda x: json.loads(json.dumps(x))
     neg = {'stale_A_after_exit': (lambda x: (x['aBrkPre'].__setitem__('slip',[3.41,3.41]), any('stale_A' in e for e in check_life(B,x)))[1])(cp(H)), 'stale_B_after_exit': (lambda x: (x['bMidPre'].__setitem__('rampT',0.05), any('stale_B' in e for e in check_life(B,x)))[1])(cp(H)), 'changed_nonplayer_residual_brake': (lambda x: (x['bMid1'].__setitem__('brakes',[16.7]*4), any('residual_brake' in e for e in check_life(B,x)))[1])(cp(H)), 'fake_lifecycle': (lambda x: (x['aNeuPre'].__setitem__('pVis',False), any('fake_lifecycle' in e for e in check_life(B,x)))[1])(cp(H))}
     assert all(neg.values()), f'neg ctrl failed: {neg}'

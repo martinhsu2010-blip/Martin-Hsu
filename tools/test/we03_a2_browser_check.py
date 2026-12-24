@@ -88,7 +88,7 @@ def reference_save(browser, host):
         settings(ctx)
         ctx.add_init_script(SEED)
         p = ctx.new_page()
-        load(p, host + "/base/index.html")
+        load(p, host + "/base/index.html?world=1")
         return p.evaluate("""() => {
             const {SAVE,STATE,persistSave}=__VH;
             const model=Object.keys(__VH.CAR_MODELS).find(key=>__VH.CAR_MODELS[key].price>0);
@@ -158,7 +158,7 @@ def comparison(browser, host, target, enabled, fixture, post):
         p = ctx.new_page()
         errors = []
         p.on("pageerror", lambda e: errors.append(str(e)))
-        load(p, host + "/" + target + "/index.html" + ("?fps=1" if enabled else ""))
+        load(p, host + "/" + target + "/index.html?world=1" + ("&fps=1" if enabled else ""))
         p.wait_for_function("__VH.WORLD.vehicles.every(v=>v.customApplied || v.hasFerrariMesh)", timeout=240000)
         state = p.evaluate("""() => ({hud:!!document.querySelector('#fps-diagnostics'),
             api:!!__VH.diag, auto:__VH.renderer.info.autoReset,keys:Object.keys(localStorage).sort(),
@@ -211,7 +211,7 @@ def hud(browser, host, out):
         p = ctx.new_page()
         errors = []
         p.on("pageerror", lambda e: errors.append(str(e)))
-        load(p, host + "/live/index.html?fps=1")
+        load(p, host + "/live/index.html?world=1&fps=1")
         # First visit may not be controlled. Reload only after the real registration is ready.
         p.wait_for_function("!!navigator.serviceWorker.controller", timeout=300000)
         p.reload(wait_until="domcontentloaded", timeout=240000)

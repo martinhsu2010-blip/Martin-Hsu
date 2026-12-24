@@ -245,11 +245,12 @@ export function installTokyo({ THREE: T, CANNON: C, scene, physicsWorld, profile
         stats.triangles = solid.triangles + leaf.triangles; stats.shown = shown; stats.ranges = solid._multiDrawCount + leaf._multiDrawCount;
     }
 
-    // The travel menu calls every place of World 2 "World 2" (index.html); here its button and title get the name of the city.
-    const ICON = '\u{1F5FC}';
+    // The names of places are in the text table of index.html, which has none for this city yet. A label that is no key
+    // is shown as it is; the button and the title of the travel menu also follow a change of language.
+    const ICON = '\u{1F5FC}', cityName = () => globalThis.document?.documentElement.lang === 'en' ? 'Tokyo City' : '東京城';
     if (typeof MutationObserver !== 'undefined' && typeof document !== 'undefined') {
         const name = () => {
-            const text = document.documentElement.lang === 'en' ? 'Tokyo City' : '東京城', title = document.getElementById('wm-sel-name');
+            const text = cityName(), title = document.getElementById('wm-sel-name');
             for (const el of [document.querySelector('[data-map-location="TOKYO"]'), document.getElementById('wm-sel-icon')?.textContent === ICON ? title : null]) if (el && el.textContent !== text) el.textContent = text;
         }, watch = new MutationObserver(name);
         for (const id of ['wm-chips', 'wm-panel']) { const el = document.getElementById(id); if (el) watch.observe(el, { childList: true, subtree: true, characterData: true }); }
@@ -320,7 +321,7 @@ export function installTokyo({ THREE: T, CANNON: C, scene, physicsWorld, profile
         return true;
     }
     return {
-        stats, update, attach, dispose, clampCamera, map: mapLayer(), spawn: SPAWN, icon: ICON, REACH, levels: [NEAR, MID, MARKS, ROOM],
+        stats, update, attach, dispose, clampCamera, map: mapLayer(), spawn: SPAWN, icon: ICON, get label() { return cityName(); }, REACH, levels: [NEAR, MID, MARKS, ROOM],
         load: () => { if (state === 'idle') loading = start(); return loading; },
         // Tests: the plan and all materials are there.
         async settle() { while (state === 'loading' || slow.length || current) { slice(8); await new Promise(r => setTimeout(r, 4)); } return state; },

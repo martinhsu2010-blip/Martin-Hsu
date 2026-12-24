@@ -162,7 +162,7 @@ def run(pw, exe, host, preset, query, script, arg=None):
                     ctx.add_init_script(f"localStorage.setItem('vh_settings',JSON.stringify({{quality:'{quality}',qualityDevice:'{device}',fpsCap:30}}));localStorage.setItem('vh_save',{json.dumps(SAVE_FIXTURE)});" + (GPU_SPOOF if device == "DESKTOP" else "") + FREEZE)
                     p, errors = ctx.new_page(), []
                     p.on("pageerror", lambda e: errors.append(str(e)))
-                    p.goto(f"{host}/index.html{query}", wait_until="domcontentloaded", timeout=60000)
+                    p.goto(f"{host}/index.html?world=1" + query.replace("?", "&", 1), wait_until="domcontentloaded", timeout=60000)
                     p.wait_for_function(READY, timeout=60000)
                     assert not errors, f"{preset}{query} boot pageerrors: {errors}"
                     t0 = time.time(); out = p.evaluate(script, arg)

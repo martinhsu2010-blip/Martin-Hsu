@@ -233,16 +233,6 @@ export function installBay({ THREE: T, CANNON: C, scene, physicsWorld, profile =
         lights(true);
         stats.fillMs = performance.now() - t; stats.maxFillMs = Math.max(stats.maxFillMs, stats.fillMs);
     }
-    // The travel menu calls every place of World 2 "World 2" (index.html); here its button and title get the name of the city.
-    const ICON = '\u{1F307}';
-    if (typeof MutationObserver !== 'undefined' && typeof document !== 'undefined') {
-        const chips = document.getElementById('wm-chips'), panel = document.getElementById('wm-panel');
-        const name = () => {
-            const text = document.documentElement.lang === 'en' ? 'Bay City' : '海灣城', title = document.getElementById('wm-sel-name');
-            for (const el of [document.querySelector('[data-map-location="BAY"]'), document.getElementById('wm-sel-icon')?.textContent === ICON ? title : null]) if (el && el.textContent !== text) el.textContent = text;
-        }, watch = new MutationObserver(name);
-        for (const el of [chips, panel]) if (el) watch.observe(el, { childList: true, subtree: true, characterData: true });
-    }
     const signalClock = { offset: 0, now: () => performance.now() / 1000 + signalClock.offset };
     function lights(all) {
         const m = kit.props.signal, cell = m.geometry.attributes.iCell, a = cell.array, t = signalClock.now(), dark = t % 1 > 0.5; let changed = all;

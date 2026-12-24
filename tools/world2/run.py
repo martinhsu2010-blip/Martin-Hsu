@@ -40,7 +40,7 @@ def measure(browser,profile,s1):
         if path.is_file(): return route.fulfill(path=path)
         route.fulfill(status=404)
     page.route('**/*',serve)
-    page.goto('http://localhost/index.html'+('?world=2' if s1 else ''),wait_until='commit')
+    page.goto('http://localhost/index.html'+('?world=2' if s1 else '?world=1'),wait_until='commit')
     page.wait_for_function('!!window.test',timeout=120000)
     ev=page.evaluate
     data={}

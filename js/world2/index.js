@@ -12,26 +12,38 @@ import { installSky } from './sky/index.js';
 
 // A namespace import: lagoonCurrent is new in S2c-4 and a test harness may serve an older water.js.
 const { installWater, riverCenter, riverWidth } = waterModule;
-// T-035-1: ?bay=1 only. The bay city stands where two small towns would be; without the flag nothing of it is fetched.
-const BAY = typeof location !== 'undefined' && new URLSearchParams(location.search).get('bay') === '1' ? await import('./bay/land.js').catch(() => null) : null;
-// T-037: ?resort=1 only. The cliff town on the west coast; without the flag nothing of it is fetched.
-const RESORT = typeof location !== 'undefined' && new URLSearchParams(location.search).get('resort') === '1' ? await import('./resort/land.js').catch(e => { console.error('resort', e); return null; }) : null;
-// T-039: ?tokyo=1 only. The large city in the north-east stands where six small towns would be; without the flag nothing of it is fetched.
-const TOKYO = typeof location !== 'undefined' && new URLSearchParams(location.search).get('tokyo') === '1' ? await import('./tokyo/land.js').catch(e => { console.error('tokyo', e); return null; }) : null;
+// T-038: which cities are on, and the other switches, is decided in one place (index.html); this file reads the decision.
+// A page without it (previews, older builds in the gates) gets the bare island.
+const CHOICE = globalThis.__VH_WORLD || {};
+// T-035-1: the bay city stands where two small towns would be; when it is off nothing of it is fetched.
+const BAY = CHOICE.bay ? await import('./bay/land.js').catch(() => null) : null;
+// T-037: the cliff town on the west coast; when it is off nothing of it is fetched.
+const RESORT = CHOICE.resort ? await import('./resort/land.js').catch(e => { console.error('resort', e); return null; }) : null;
+// T-039: the large city in the north-east stands where six small towns would be; when it is off nothing of it is fetched.
+// The decision in index.html does not know this city yet: until it has a `tokyo` of its own, only ?tokyo=1 turns it on.
+const TOKYO_ON = CHOICE.tokyo ?? (!!CHOICE.active && new URLSearchParams(location.search).get('tokyo') === '1');
+const TOKYO = TOKYO_ON ? await import('./tokyo/land.js').catch(e => { console.error('tokyo', e); return null; }) : null;
 const GONE = [...(BAY ? BAY.REPLACES : []), ...(TOKYO ? TOKYO.REPLACES : [])];
 const TOWNS = GONE.length ? ALL_TOWNS.filter(t => !GONE.includes(t.id)) : ALL_TOWNS;
-// The island's roads; with ?tokyo=1 without the pieces that the streets of the city take over.
+// The island's roads; with that city without the pieces that the streets of the city take over.
 const NET = TOKYO ? TOKYO.cut(ROADS2, JUNCTIONS, DECKS) : { roads: ROADS2, junctions: JUNCTIONS, decks: DECKS };
 
-// T-032 L3b-1: with ?cbd=1 (and no ?town=) the great river (river/plan.js) shapes terrain and water, so its
+// ?town=<id> starts on the green of that town. With ?world=2 it also takes downtown away.
+const FLAG_TOWN = TOWNS.find(t => t.id === CHOICE.town) || null, CBD = !!CHOICE.cbd && (!!CHOICE.all || !FLAG_TOWN);
+// T-032 L3b-1: with downtown the great river (river/plan.js) shapes terrain and water, so its
 // plan is needed before the terrain is baked. Without the flag nothing of it is fetched.
-const search = typeof location !== 'undefined' ? new URLSearchParams(location.search) : null;
-const RIVER_PLAN = search && search.get('cbd') === '1' && !TOWNS.some(t => t.id === search.get('town')) ? await import('./river/world.js').catch(e => { console.error('river', e); return null; }) : null;
+const RIVER_PLAN = CBD ? await import('./river/world.js').catch(e => { console.error('river', e); return null; }) : null;
 // T-032 L3b-2: the old town on its south bank (oldtown/) levels the land it stands on, with the same flag.
 const OLD_PLAN = RIVER_PLAN ? await import('./oldtown/land.js').catch(e => { console.error('old town', e); return null; }) : null;
 
+// The files of the island itself and of downtown with its river; the other cities bring their lists (land.js).
+export const FILES = ['index.js', 'grid.js', 'terrain.js', 'base.js', 'cresta-data.js', 'chunks.js', 'clipmap.js', 'water.js', 'swim.js', 'splash.js', 'rails.js', 'roads.js', 'roadmesh.js', 'graphs.js',
+    'town.js', 'towns/index.js', 'towns/maps.js', 'sky/index.js', 'sky/table.js', 'sky/clouds.js', 'sky/shaders.js'];
+export const CBD_FILES = ['index', 'plan', 'city', 'axes', 'bright', 'far', 'geometry', 'homes', 'material', 'outskirts', 'paint', 'parks', 'pieces', 'residences', 'signals', 'signs', 'solids'].map(f => 'cbd/' + f + '.js')
+    .concat(['index', 'world', 'plan', 'banks', 'life', 'stone', 'water', 'weir'].map(f => 'river/' + f + '.js'), 'fountains.js', 'shops.js');
+
 const spawn = { x: 96, z: 24 }, home = { ...spawn };
-export const PLACES = { spawn, teleports: [{ id: 'START', ...spawn, h: 0, icon: '📍' }] };
+export const PLACES = { spawn, teleports: [{ id: 'START', label: 'start_point', ...spawn, h: 0, icon: '📍' }] };
 export const districtAt = () => 'world2_start';
 
 function inLand(x, z) {
@@ -217,7 +229,7 @@ function landMask(grid, river2EndX, towns = TOWNS.map(t => t.map)) {
 async function installFrameDiag({ renderer, scene, camera, state, profile, townOf }) {
     const [{ EffectComposer }, { UnrealBloomPass }] = await Promise.all([
         import('three/addons/postprocessing/EffectComposer.js'), import('three/addons/postprocessing/UnrealBloomPass.js')]);
-    const gl = renderer.getContext(), info = renderer.info, preset = () => profile.split('_')[0] + '_' + state.quality, RING = 600, GRID = 16, EVERY = 10, ownInfo = new URLSearchParams(location.search).get('fps') !== '1';
+    const gl = renderer.getContext(), info = renderer.info, preset = () => profile.split('_')[0] + '_' + state.quality, RING = 600, GRID = 16, EVERY = 10, ownInfo = !CHOICE.fps;
     const FIELDS = ['frame', 'ms', 'cpuMs', 'calls', 'triangles', 'geometries', 'textures', 'programs', 'glError', 'gpuMs', 'black', 'nonFinite'];
     const K = FIELDS.length, ring = new Float32Array(RING * K), grid = new Uint8Array(GRID);
     const s = { frames: 0, probes: 0, blackFrames: 0, nanFrames: 0, glErrors: 0, lastError: 0, lost: 0, restored: 0, zeroCalls: 0, maxMs: 0, probeMs: 0,
@@ -354,19 +366,16 @@ async function installFrameDiag({ renderer, scene, camera, state, profile, townO
 export function installWorld2({ THREE, CANNON, scene, physicsWorld, material, profile, player, state,
     camera, sunVector, sunLight, DETAIL_LAYER, showBanner }) {
     const installStart = performance.now();
-    // On a first visit the dynamic imports can precede service worker activation.
-    // Replay those same-origin reads once under the worker for its runtime cache.
+    // What the chosen world can ask for, also in cities not visited yet, goes into the cache of the service worker, so
+    // that the next start needs no network. On a first visit the imports can precede the worker's activation.
     const sw = navigator.serviceWorker;
-    if (sw && !sw.controller) {
-        sw.addEventListener('controllerchange', () => {
-            for (const file of ['swim.js', 'splash.js', 'index.js', 'terrain.js', 'roads.js', 'roadmesh.js', 'base.js', 'cresta-data.js', 'chunks.js', 'clipmap.js', 'water.js', 'grid.js', 'rails.js', 'graphs.js', 'town.js', 'sky/index.js', 'sky/table.js', 'sky/clouds.js', 'sky/shaders.js',
-                ...(BAY ? BAY.FILES : []), ...(OLD_PLAN ? OLD_PLAN.FILES : []), ...(RESORT ? RESORT.FILES : []), ...(TOKYO ? TOKYO.FILES : []), 'towns/index.js', 'towns/maps.js', ...TOWNS.map(t => 'towns/' + t.id + '.js')]) {
-                fetch(new URL(file, import.meta.url)).catch(() => {});
-            }
-        }, { once: true });
+    if (sw && globalThis.caches) {
+        const files = [...FILES, ...(CBD ? CBD_FILES : []), ...(BAY ? BAY.FILES : []), ...(OLD_PLAN ? OLD_PLAN.FILES : []), ...(RESORT ? RESORT.FILES : []), ...(TOKYO ? TOKYO.FILES : []), ...TOWNS.map(t => 'towns/' + t.id + '.js')];
+        const keep = () => { for (const file of new Set(files)) { const url = new URL(file, import.meta.url); caches.match(url).then(hit => hit || fetch(url)).catch(() => {}); } };
+        if (sw.controller) setTimeout(keep, 8000); else sw.addEventListener('controllerchange', keep, { once: true });
     }
     // T-034: before any material exists. ?sky=0 keeps the original sky and light, for comparison.
-    const sky = typeof location !== 'undefined' && new URLSearchParams(location.search).get('sky') !== '0' && THREE.ShaderChunk && sunVector
+    const sky = CHOICE.sky !== false && THREE.ShaderChunk && sunVector
         ? installSky({ THREE, scene, camera, state, sunVector, sunLight, profile }) : null;
     const start = performance.now();
     const terrain = bakeTerrain({roads: NET.roads, junctions: NET.junctions});
@@ -400,32 +409,31 @@ export function installWorld2({ THREE, CANNON, scene, physicsWorld, material, pr
     // builds and streams itself (load 450 m, unload 650 m). At most two towns have an instance: a
     // third one within reach evicts the farther instance (disposed). ?town=<id> spawns on that
     // town's green and loads it before the first prime; unknown ids are ignored.
-    const flagId = typeof location !== 'undefined' ? new URLSearchParams(location.search).get('town') : null;
-    const flagTown = TOWNS.find(t => t.id === flagId) || null;
+    const flagTown = FLAG_TOWN;
     if (flagTown) [spawn.x, spawn.z] = flagTown.map.spawn;
     const UNLOAD2 = 650 ** 2, MAX_TOWNS = 2, resident = new Map();
     // Town colliders share one cap (rails keep their own pool).
     const bodyCap = { live: 0, max: 80 };
     let townModule = null, lastRenderer = null;
-    let diagWanted = typeof location !== 'undefined' && new URLSearchParams(location.search).get('diag') === '1';
-    const townFxFlag = typeof location !== 'undefined' ? new URLSearchParams(location.search).get('townfx') : null;
-    // T-032 L3a: ?cbd=1 imports downtown (js/world2/cbd/), spawns on a pavement of its demo block and
-    // streams it. Without the flag nothing of it is fetched and `cbd` stays null.
-    const cbdFlag = typeof location !== 'undefined' && !flagTown && new URLSearchParams(location.search).get('cbd') === '1';
+    let diagWanted = !!CHOICE.diag;
+    const townFxFlag = CHOICE.townfx ?? null;
+    // T-032 L3a: downtown (js/world2/cbd/), streamed; the game starts on a pavement of its demo block. When it is off nothing of it is fetched and `cbd` stays null.
+    const cbdFlag = CBD;
     let cbd = null;
     const loadCbd = () => import('./cbd/index.js').then(m => {
         cbd = m.installCbd({ THREE, CANNON, scene, physicsWorld, heightAt, profile, material: rails.material, sunVector, sunLight, bodyCap, river: RIVER_PLAN, water, keepClear: OLD_PLAN && OLD_PLAN.keepClear });
-        [spawn.x, spawn.z] = cbd.plan.spawn;
-        Object.assign(PLACES.teleports[0], spawn);   // START of the travel menu: the old one is inside a building now
+        const [x, z] = cbd.plan.spawn;
+        Object.assign(PLACES.teleports[0], { x, z, label: 'downtown_cbd' });   // START of the travel menu: the old one is inside a building now
+        if (!flagTown) Object.assign(spawn, { x, z });
         drawLand.paint(cbd.map);
         if (RIVER_PLAN) drawLand.river(RIVER_PLAN.mapLayer());
-        return cbd.load().catch(e => console.error("cbd", e));
-    });
+        if (!flagTown) return cbd.load();
+    }).catch(e => console.error('cbd', e));
     // T-032 L3b-2: the old town, streamed like the bay city.
     let old = null;
     const loadOld = () => import('./oldtown/index.js').then(m => {
         old = m.installOld({ THREE, CANNON, scene, physicsWorld, profile, material: rails.material, sunVector, sunLight, bodyCap, sky, onPlan: drawLand.oldTown });
-        PLACES.teleports.push({ id: 'OLDTOWN', x: m.SPAWN[0], z: m.SPAWN[1], h: 0, icon: m.ICON });
+        PLACES.teleports.push({ id: 'OLDTOWN', label: 'riverside_old_town', x: m.SPAWN[0], z: m.SPAWN[1], h: 0, icon: m.ICON });
     }).catch(e => console.error('old town', e));
     const deckAt = deckJoints(NET.decks, deckIndex(NET.decks));
     // T-035-1: with ?cbd=1 one can wade in downtown's fountains and ponds.
@@ -434,7 +442,7 @@ export function installWorld2({ THREE, CANNON, scene, physicsWorld, material, pr
     let bay = null;
     const loadBay = () => import('./bay/index.js').then(m => {
         bay = m.installBay({ THREE, CANNON, scene, physicsWorld, profile, material: rails.material, sunVector, sunLight, bodyCap, sky });
-        PLACES.teleports.push({ id: 'BAY', x: bay.spawn[0], z: bay.spawn[1], h: 0, icon: '🌇' });
+        PLACES.teleports.push({ id: 'BAY', label: 'bay_city', x: bay.spawn[0], z: bay.spawn[1], h: 0, icon: '🌇' });
         drawLand.paint(bay.map);
         if (!cbdFlag && !flagTown) { [spawn.x, spawn.z] = bay.spawn; return bay.load(); }
     }).catch(e => console.error('bay', e));
@@ -449,7 +457,7 @@ export function installWorld2({ THREE, CANNON, scene, physicsWorld, material, pr
     let resort = null;
     const loadResort = () => import('./resort/index.js').then(m => {
         resort = m.installResort({ THREE, CANNON, scene, physicsWorld, profile, material: rails.material, sunVector, sunLight, bodyCap, sky });
-        PLACES.teleports.push({ id: 'RESORT', x: resort.spawn[0], z: resort.spawn[1], h: 0, icon: resort.icon });
+        PLACES.teleports.push({ id: 'RESORT', label: 'cliff_harbour', x: resort.spawn[0], z: resort.spawn[1], h: 0, icon: resort.icon });
         drawLand.paint(resort.map);
         if (!cbdFlag && !BAY && !flagTown) { [spawn.x, spawn.z] = resort.spawn; return resort.load(); }
     }).catch(e => console.error('resort', e));
@@ -463,7 +471,7 @@ export function installWorld2({ THREE, CANNON, scene, physicsWorld, material, pr
     let tokyo = null;
     const loadTokyo = () => import('./tokyo/index.js').then(m => {
         tokyo = m.installTokyo({ THREE, CANNON, scene, physicsWorld, profile, material: rails.material, sunVector, sunLight, bodyCap, sky });
-        PLACES.teleports.push({ id: 'TOKYO', x: tokyo.spawn[0], z: tokyo.spawn[1], h: 0, icon: tokyo.icon });
+        PLACES.teleports.push({ id: 'TOKYO', label: tokyo.label, x: tokyo.spawn[0], z: tokyo.spawn[1], h: 0, icon: tokyo.icon });
         drawLand.paint(tokyo.map);
         if (!cbdFlag && !BAY && !RESORT && !flagTown) { [spawn.x, spawn.z] = tokyo.spawn; return tokyo.load(); }
     }).catch(e => console.error('tokyo', e));
@@ -642,7 +650,7 @@ export function installWorld2({ THREE, CANNON, scene, physicsWorld, material, pr
     let graphs;
     const loadGraphs = () => graphs || (graphs = import('./graphs.js').then(m => m.buildGraphs()));
     let installMs;
-    const ready = (flagTown ? (townsAt(spawn.x, spawn.z), resident.get(flagTown.id)?.ready || loadTown(flagTown)) : cbdFlag ? loadCbd().then(() => OLD_PLAN ? loadOld() : undefined) : Promise.resolve()).then(() => BAY ? loadBay() : undefined).then(() => RESORT ? loadResort() : undefined).then(() => TOKYO ? loadTokyo() : undefined).then(() => {
+    const ready = (flagTown ? (townsAt(spawn.x, spawn.z), resident.get(flagTown.id)?.ready || loadTown(flagTown)) : Promise.resolve()).then(() => cbdFlag ? loadCbd().then(() => OLD_PLAN && cbd ? loadOld() : undefined) : undefined).then(() => BAY ? loadBay() : undefined).then(() => RESORT ? loadResort() : undefined).then(() => TOKYO ? loadTokyo() : undefined).then(() => {
         prime(spawn.x, spawn.z);
         installMs = performance.now() - installStart;
     });

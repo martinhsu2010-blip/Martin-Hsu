@@ -107,7 +107,7 @@ def load(browser, preset, query='', html=HTML, js=JS, fixture=False, expected='r
                   content_type=mimetypes.guess_type(name)[0] or 'application/octet-stream')
     page.route('**/*', route)
     try:
-        page.goto(ORIGIN+'index.html'+query, wait_until='domcontentloaded', timeout=120000)
+        page.goto(ORIGIN+'index.html?world=1'+query.replace('?', '&', 1), wait_until='domcontentloaded', timeout=120000)
         assert page.evaluate('__VH.PROFILE+"_"+__VH.STATE.quality') == preset, errors
         if 'city=1' in query:
             page.wait_for_function("__VH.WORLD.cityV2State!=='loading'", polling=50, timeout=30000)

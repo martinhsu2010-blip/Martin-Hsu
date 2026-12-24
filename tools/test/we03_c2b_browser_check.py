@@ -166,7 +166,7 @@ def run_side(pw, exe, host, target, save, query="", quality="LOW", script=MEASUR
     def _run(p):
         errors = []
         p.on("pageerror", lambda e: errors.append(str(e)))
-        p.goto(f"{host}/{target}/index.html{query}", wait_until="domcontentloaded", timeout=240000)
+        p.goto(f"{host}/{target}/index.html?world=1" + query.replace("?", "&", 1), wait_until="domcontentloaded", timeout=240000)
         p.wait_for_function(READY, timeout=240000)
         if script is MEASURE_NORMAL: p.wait_for_function("__VH.WORLD.vehicles.every(v=>v.customApplied || v.hasFerrariMesh)", timeout=240000)
         meta = p.evaluate("() => ({hasC2:!!__VH.we03c2,hasC2b:!!__VH.we03c2b,c2bFrozen:__VH.we03c2b?Object.isFrozen(__VH.we03c2b):false,c2bFuncs:__VH.we03c2b?Object.values(__VH.we03c2b).every(v=>typeof v==='function'):false,hasDiag:!!__VH.diag,keys:Object.keys(localStorage).sort(),save:JSON.parse(localStorage.getItem('vh_save'))})")
@@ -186,7 +186,7 @@ def main():
     args = ap.parse_args()
     with serve() as host, sync_playwright() as pw:
         exe = args.chromium or (pw.chromium.executable_path if Path(pw.chromium.executable_path).is_file() else None) or shutil.which("google-chrome") or shutil.which("chromium")
-        save_fx = with_page(pw, exe, None, "LOW", lambda p: (p.goto(f"{host}/base/index.html", wait_until="domcontentloaded", timeout=240000), p.wait_for_function(READY, timeout=240000), p.evaluate("() => { const {SAVE,STATE,persistSave}=__VH; const m=Object.keys(__VH.CAR_MODELS).find(k=>__VH.CAR_MODELS[k].price>0); Object.assign(SAVE,{owned:[m],jumps:{3:true},deliveries:7}); STATE.cash=19327; STATE.upgradeLevel=2; persistSave(); return JSON.parse(localStorage.getItem('vh_save')); }"))[2])
+        save_fx = with_page(pw, exe, None, "LOW", lambda p: (p.goto(f"{host}/base/index.html?world=1", wait_until="domcontentloaded", timeout=240000), p.wait_for_function(READY, timeout=240000), p.evaluate("() => { const {SAVE,STATE,persistSave}=__VH; const m=Object.keys(__VH.CAR_MODELS).find(k=>__VH.CAR_MODELS[k].price>0); Object.assign(SAVE,{owned:[m],jumps:{3:true},deliveries:7}); STATE.cash=19327; STATE.upgradeLevel=2; persistSave(); return JSON.parse(localStorage.getItem('vh_save')); }"))[2])
         b1_m, b1 = run_side(pw, exe, host, "base", save_fx)
         b2_m, b2 = run_side(pw, exe, host, "base", save_fx)
         pr_m, pr = run_side(pw, exe, host, "pr", save_fx)

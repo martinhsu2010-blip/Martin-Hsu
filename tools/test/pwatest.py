@@ -14,7 +14,7 @@ async def main():
         logs = []
         page.on('console', lambda m: logs.append(f'[{m.type}] {m.text}'[:200]) if m.type in ('error','warning') and 'GL Driver' not in m.text else None)
         page.on('pageerror', lambda e: logs.append('[PAGEERROR] ' + str(e)[:300]))
-        await page.goto('http://localhost:8777/vice-horizon-pwa/index.html', wait_until='load')
+        await page.goto('http://localhost:8777/vice-horizon-pwa/index.html?world=1', wait_until='load')
         await page.wait_for_timeout(45000)
         st = await page.evaluate("""(()=>{const V=__VH; return {ferrari: !!V.STATE.ferrariTemplate, playerMixer: !!V.PLAYER.mixer, npcMixers: V.WORLD.pedestrians.filter(n=>n.mixer).length, brickMap: !!(V.WORLD.wallMaterials[0].map && V.WORLD.wallMaterials[0].map.image && V.WORLD.wallMaterials[0].map.image.src && V.WORLD.wallMaterials[0].map.image.src.includes('polyhaven')), sw: !!navigator.serviceWorker.controller, swReg: null, font: document.fonts.check('900 12px Orbitron'), ph: !!window.__phDone, lod: !!V.STATE.ferrariLOD, twOK: getComputedStyle(document.getElementById('pill-quality')).borderRadius}})()""")
         reg = await page.evaluate("navigator.serviceWorker.getRegistration().then(r => r ? (r.active ? 'active' : 'installing') : 'none')")

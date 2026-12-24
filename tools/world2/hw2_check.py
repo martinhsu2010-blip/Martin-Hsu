@@ -240,7 +240,7 @@ def measure(browser, url, profile):
         assert not errors, errors
         assert page.evaluate('localStorage.vh_save') == SAVE, page.evaluate('localStorage.vh_save')
         return page
-    page = visit('?fps=1', SAVE)
+    page = visit('?world=1&fps=1', SAVE)
     legacy = page.evaluate(VIEW)
     print(profile,'legacy',json.dumps(legacy),flush=True)
     page.close()

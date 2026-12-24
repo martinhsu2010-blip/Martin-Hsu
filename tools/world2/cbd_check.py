@@ -393,7 +393,7 @@ def cb6(a, profile):
     # main's index.js imports its files too, so files, heap and draw calls are compared as strictly as before.
     index = 'js/world2/index.js'
     old = {**MAIN, index: subprocess.check_output(['git', 'show', f'{MAIN[index]}:{index}']) + b"\nimport './sky/index.js';\n"}
-    for side, query in (('head', '?world=2&sky=0'), ('main', '?world=2'), ('cbd0', '?world=2&cbd=0&sky=0'), ('world1', '?cbd=1'), ('world1main', '')):
+    for side, query in (('head', '?world=2&sky=0'), ('main', '?world=2'), ('cbd0', '?world=2&cbd=0&sky=0'), ('world1', '?world=1&cbd=1'), ('world1main', '?world=1')):
         seen, new = [], a.browser.new_context
 
         def patched(**kw):
@@ -403,7 +403,7 @@ def cb6(a, profile):
         if side.startswith('world1'):
             ctx = patched(viewport={'width': 480, 'height': 222}, service_workers='block', user_agent='Android Mobile')
             page, errors = ctx.new_page(), []
-            page.goto(a.url + (query or '?'), wait_until='load')
+            page.goto(a.url + query, wait_until='load')
             page.wait_for_timeout(6000)
             rows[side] = dict(cbd=sum('/world2/' in u for u in seen))
         else:
