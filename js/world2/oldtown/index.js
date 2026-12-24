@@ -15,7 +15,7 @@ import { PAINT, CLOTH, POTS } from './props.js';
 
 export { dig, floorAt, waterAt };
 const CENTRE = [(EDGE.west + EDGE.east) / 2, 930];
-export const REACH = { load: 900, unload: 1150, bodies: 75, hysteresis: 14, maxBodies: 34, sliceMs: 3, mid: 330, midLow: 150, near: 95, nearLow: 42, hyst: 24 };
+export const REACH = { load: 900, turn: 250, unload: 1150, bodies: 75, hysteresis: 14, maxBodies: 34, sliceMs: 3, mid: 330, midLow: 150, near: 95, nearLow: 42, hyst: 24 };
 // Furniture: radius, capacity, casts a shadow, share of the radius on small phones.
 export const PROPS = { tree: [105, 90, 1], blossom: [105, 90, 1], lamp: [120, 70, 1], bench: [70, 50, 0], cafe: [120, 170, 1], bistro: [70, 110, 0], planter: [70, 40, 0], pot: [48, 60, 0], crate: [52, 50, 0], menu: [46, 40, 0], bollard: [60, 90, 0], car: [130, 70, 1], stall: [210, 233, 1], goods: [62, 84, 0], pool: [130, 240, 0] };
 const PAINTS = PAINT.map(h => lin(h)), CLOTHS = CLOTH.map(h => lin(h)), POT = POTS.map(h => lin(h)), WHITE = [1, 1, 1];
@@ -279,10 +279,10 @@ export function installOld({ THREE: T, CANNON: C, scene, physicsWorld, profile =
     }
     const away = (x, z) => Math.hypot(Math.max(EDGE.west - x, 0, x - EDGE.east), Math.max(590 - z, 0, z - EDGE.south));
     let loading = null;
-    function update(x, z, u = x, v = z, force = false, dt = 0) {
+    function update(x, z, u = x, v = z, force = false, dt = 0, busy = false) {
         const t0 = performance.now(), d = Math.min(away(x, z), away(u, v));
         if (d > REACH.unload) { if (state !== 'idle') dispose(); return; }
-        if (state === 'idle') { if (d <= REACH.load) loading = build().catch(e => { console.error('old town', e); }); return; }
+        if (state === 'idle') { if (d <= (busy ? REACH.turn : REACH.load)) loading = build().catch(e => { console.error('old town', e); }); return; }
         if (slow.length || current) slice(REACH.sliceMs);
         if (city) solids(x, z, u, v, force);
         if (kit?.fountains) {

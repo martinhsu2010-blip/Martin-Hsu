@@ -461,7 +461,8 @@ export function installWorld2({ THREE, CANNON, scene, physicsWorld, material, pr
         townsAt(x, z, u, v);
         for (const r of resident.values()) if (r.town) force ? r.town.prime(x, z) : r.town.update(x, z, u, v);
         if (cbd) cbd.update(x, z, u, v, force, dt);
-        if (old) old.update(x, z, u, v, force, dt);
+        // While downtown is being built the old town waits its turn, unless it is near.
+        if (old) old.update(x, z, u, v, force, dt, !!cbd && (cbd.state === 'loading' || cbd.state === 'building'));
         if (bay) bay.update(x, z, u, v, force, dt);
     }
     // The resident town nearest the player (tests and the debug handle).
