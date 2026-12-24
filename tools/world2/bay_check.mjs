@@ -51,6 +51,9 @@ if (wanted('B2')) {
         if (k !== 'car' && k !== 'sunbed' && !median(x, z) && L.paved(x, z) && !city.kerbed(x, z)) out.onCarriageway.push([k, Math.round(x), Math.round(z)]);
         if (k !== 'car') for (const r of listed) for (let i = 1; i < r.pts.length; i++) if (toLine([x, z], r.pts[i - 1], r.pts[i]) < HALF[r.cls] - 0.6) out.onRoad.push([k, r.id, Math.round(x), Math.round(z)]);
     }
+    // A moored boat lies along the quay: no part of its hull over the lower walk.
+    const HULL = [[15, 4.2], [11, 3.4], [13, 4.6], [7.5, 2.5], [10, 5.2]]; out.boatOnWalk = [];
+    for (const [x, z, ry, k] of city.boats) { const [l, w] = HULL[k], c = Math.cos(ry), s = Math.sin(ry), far = Math.max(...[-0.5, 0, 0.5].flatMap(u => [-0.5, 0.5].map(v => Math.abs(L.sd(x + u * l * c + v * w * s, z - u * l * s + v * w * c)[1])))); if (far > L.CANAL.half) out.boatOnWalk.push([Math.round(x), Math.round(z), +far.toFixed(1)]); }
     out.props = props; out.boats = city.boats.length; out.doors = city.doors.length;
     for (const d of city.doors) for (const k in size) for (const [x, z] of city.props[k]) { const dx = x - d.x, dz = z - d.z, a = dx * d.n[0] + dz * d.n[1], b = Math.abs(dx * d.n[1] - dz * d.n[0]); if (a > 0.1 && a < 3.2 && b < d.half * 0.6 + size[k]) out.blockedDoors.push([d.of, k, +a.toFixed(1), +b.toFixed(1)]); }
     // Pieces: a mesh is one or several welded parts, each of which must touch the ground or another part.
@@ -64,7 +67,7 @@ if (wanted('B2')) {
     out.digest = [digest(), digest()];
     const dir = new URL('../../js/world2/bay/', import.meta.url);
     out.random = [...readdirSync(dir).map(f => new URL(f, dir)), new URL('../fountains.js', dir)].reduce((n, f) => n + (readFileSync(f, 'utf8').match(/Math\.random|Date\.now|new Date/g) || []).length, 0);
-    const lists = ['overlap', 'onRoad', 'onCarriageway', 'inBuilding', 'blockedDoors', 'hanging', 'loose'], ok = lists.every(k => !out[k].length) && out.digest[0] === out.digest[1] && !out.random && out.listed === LISTED.length && out.boats >= 30 && out.boats <= 40;
+    const lists = ['overlap', 'onRoad', 'onCarriageway', 'inBuilding', 'blockedDoors', 'hanging', 'loose', 'boatOnWalk'], ok = lists.every(k => !out[k].length) && out.digest[0] === out.digest[1] && !out.random && out.listed === LISTED.length && out.boats >= 30 && out.boats <= 40;
     for (const k of lists) out[k] = out[k].length ? [out[k].length, ...out[k].slice(0, 6)] : 0;
     gate('B2', ok, out);
 }

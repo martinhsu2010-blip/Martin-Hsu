@@ -122,7 +122,7 @@ const BAY_TOWNS = ['southgate', 'airport-town'];
         if (b.landmark) prism(round(b, 1.6, 1.6, 6), base + b.h, base + b.h + 28, 0xf2efe8, 0.2);
     }
     for (const [kind, r, y, hex] of [['palm', 2.6, 9, 0x5fa04a], ['tree', 2.6, 8, 0x4f8a3c], ['car', 1.5, 6.2, 0xc8ccd0], ['cafe', 1.4, 7.2, 0xd8604a]]) for (const [x, z] of plan.props[kind] || []) top([[x - r, z - r], [x + r, z - r], [x + r, z + r], [x - r, z + r]], y, hex);
-    for (const [x, z, ry] of plan.boats || []) top(box({ x, z, ry }, 2, 6), 1.8, 0xffffff);
+    for (const [x, z, ry] of plan.boats || []) top(box({ x, z, ry }, 6, 2), 1.8, 0xffffff);
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(cs, 3));
     const mesh = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ vertexColors: true, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 })); mesh.name = 'bay city'; bay.add(mesh);
     bay.userData.count = plan.buildings.length + plan.low.length;

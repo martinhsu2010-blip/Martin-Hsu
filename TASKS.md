@@ -993,3 +993,5 @@ T-032 L3b-1 DONE (Claude-impl, reviewed by Claude): merged #527 (D-372), release
 T-034 DONE (Claude-impl, reviewed by Claude): merged #529 (D-373), released vh-2026-12-23-04. Phone test pending. T-032 L3b-1 phone test OK. Running: T-035-1 bay city. Next: L3b-2 south city. To fix: stale comparison bases in sky_check.py and cbd_river_check.py.
 
 T-035-1 DONE (Claude-impl, reviewed by Claude): merged #532 (D-374), released vh-2026-12-23-05. Phone test pending. T-034 sky phone test OK. Next: T-032 L3b-2 south city, then L3c bridges, bay part 2. To fix: CB8 heap margin; stale comparison bases in sky_check.py and cbd_river_check.py.
+
+T-035-1 phone test OK; boats fixed (D-375), vh-2026-12-24-01. Ready to start side by side: T-032 L3b-2 south city (`specs/T-032-L3b-claude-impl-prompt.md`) and T-036 shops (`specs/T-036-claude-impl-prompt.md`).
