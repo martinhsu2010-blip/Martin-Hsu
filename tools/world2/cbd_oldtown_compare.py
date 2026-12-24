@@ -57,7 +57,7 @@ DRAW = """async ([v, hour, clear]) => {
 
 def main():
     p = argparse.ArgumentParser()
-    p.add_argument('--out', default='tools/world2/oldtown_compare')
+    p.add_argument('--out', default='tools/world2/cbd_oldtown_compare')
     p.add_argument('--only', default=','.join([*SKETCH, *MORE]))
     a = p.parse_args()
     out = Path(a.out)

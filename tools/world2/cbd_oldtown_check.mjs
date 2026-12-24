@@ -2,7 +2,8 @@
 // Usage: node tools/world2/cbd_oldtown_check.mjs [CB13,CB14] [--baseline]   (repository root; all gates or the named ones)
 // --baseline measures the code of BASE (the main this work started from): every gate must fail there.
 // O1   the terrain: without the plan it equals BASE; with it no node outside the plan's box changes, no sample of any
-//      road or rail moves and none is submerged; the land lies below every paved point; no street is steeper than 12 %.
+//      road or rail moves and none is submerged; the land lies below every paved point; no street is steeper than 12 %;
+//      the island preview shows the same heights.
 // O2   the plan: two builds are identical; houses overlap neither each other nor a carriageway nor the walk of the river,
 //      stand 9-18 m wide and 5-7 storeys high in a row, no two in line share a colour; no house floats over its ground.
 // O3   every piece of furniture, by the outline of its drawn mesh turned as drawn, is clear of walls, doors,
@@ -17,7 +18,7 @@
 //      lanes 7 m wide with 1.8 m walks, lamps and parked cars, joined at both ends; the walks of the park 3 m clear of stalls, 60 stalls.
 import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, rmSync, symlinkSync, existsSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync, symlinkSync, existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -54,10 +55,13 @@ const edge = (Q, f, step = 0.4) => { for (let i = 0; i < Q.length; i++) { const 
 
 if (wanted('O1')) {
     const [t0, t1, roads0, grid] = await Promise.all([from(temp, 'terrain.js'), from(here, 'terrain.js'), from(temp, 'roads.js'), from(here, 'grid.js')]), R = { roads: roads0.ROADS2, junctions: roads0.JUNCTIONS }, { GRID } = grid;
-    const was = t0.bakeTerrain(R), off = t1.bakeTerrain(R), same = hash(was.grid) === hash(off.grid), first = t1.bakeTerrain(R); river.dig(first); const before = first.heights.slice(), wasAt = new Float32Array(first.grid);
+    const was = t0.bakeTerrain(R), off = t1.bakeTerrain(R), same = hash(was.grid) === hash(off.grid), first = t1.bakeTerrain(R); river.dig(first); const before = first.heights.slice();
     const on = t1.bakeTerrain(R); river.dig(on); L.dig(on, roads0.ROADS2);
     let outside = 0, changed = 0; for (let k = 0; k < before.length; k++) if (before[k] !== on.heights[k]) { changed++; const x = GRID.x0 + (k % GRID.nx) * GRID.step, z = GRID.z0 + Math.floor(k / GRID.nx) * GRID.step; if (x < L.BOX[0] || x > L.BOX[1] || z < L.BOX[2] || z > L.BOX[3]) outside++; }
-    void wasAt;
+    let preview; try {
+        const b = readFileSync('tools/world_preview/island_oldtown.bin'), m = new Int16Array(b.buffer, b.byteOffset, b.length / 2); preview = { nodes: 0, off: 0 };
+        for (let j = 0; j < 395; j++) for (let i = 0; i < 285; i++) { const x = -1760 + i * 16, z = -2900 + j * 16; if (x < L.BOX[0] || x > L.BOX[1] || z < L.BOX[2] || z > L.BOX[3]) continue; preview.nodes++; if (Math.abs(m[j * 285 + i] / 10 - on.heightAt(x, z)) > 0.051) preview.off++; }
+    } catch (e) { preview = { error: String(e.message).slice(0, 80), off: 1 }; }
     // Every road, 1 m apart, across its width and verge.
     let samples = 0, moved = 0, wet = 0, closest = Infinity; const data = (await from(here, 'water.js')).createWaterData(on), rec = { flow: [0, 0] }, waterAt = river.riverWaterAt(data.waterAt, on.heightAt);
     const list = [...roads0.ROADS2.map(r => ({ pts: r.pts, half: (r.width || 8) / 2 + 2, deck: r.deck }))]; try { const rails = await from(here, 'rails.js'); for (const r of rails.RAILS || []) list.push({ pts: r.pts, half: 3 }); } catch { /* no rails module */ }
@@ -65,7 +69,7 @@ if (wanted('O1')) {
     let paved = 0, through = 0, least = Infinity, worst = [];
     for (let x = L.EDGE.west + 1; x < L.EDGE.east; x += 2.3) for (let z = 566; z < L.EDGE.south - 0.5; z += 2.3) { const f = floorAt(x, z); if (f === null || inside(x, z) < 0) continue; paved++; const g = f - on.heightAt(x, z); if (g < least) { least = g; worst = [Math.round(x), Math.round(z)]; } if (g < 0.02) through++; }
     let steep = 0, at = ''; for (const s of STREETS) for (let i = 0; i < (s.loop ? s.line.length : s.line.length - 1); i++) { const a = s.line[i], b = s.line[(i + 1) % s.line.length], l = Math.hypot(b[0] - a[0], b[1] - a[1]); for (let k = 0; k * 3 < l; k++) { const p = u => ground(a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u), v = Math.abs(p(Math.min(1, (k * 3 + 3) / l)) - p(k * 3 / l)) / Math.min(3, l - k * 3 || 3); if (l - k * 3 > 1 && v > steep) { steep = v; at = s.id; } } }
-    gate('O1', same && !outside && changed > 10000 && !moved && !wet && !through && steep <= 0.12, { base: BASE, terrainWithoutFlag: same, changedNodes: changed, outsideTheBox: outside, roadSamples: samples, moved, submerged: wet, nearestRoadToTownMetres: r2(closest), pavedPoints: paved, landAbovePaving: through, leastCover: r2(least), leastAt: worst, steepestStreet: r2(steep * 100), street: at });
+    gate('O1', same && !outside && changed > 10000 && !moved && !wet && !through && steep <= 0.12 && !preview.off && preview.nodes > 1000, { preview, base: BASE, terrainWithoutFlag: same, changedNodes: changed, outsideTheBox: outside, roadSamples: samples, moved, submerged: wet, nearestRoadToTownMetres: r2(closest), pavedPoints: paved, landAbovePaving: through, leastCover: r2(least), leastAt: worst, steepestStreet: r2(steep * 100), street: at });
 }
 
 if (wanted('O2')) {

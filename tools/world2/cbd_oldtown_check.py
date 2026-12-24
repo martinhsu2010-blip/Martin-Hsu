@@ -471,15 +471,17 @@ def build(a, profile):
 
 def load(a, profile):
     """Planning on the main thread while the page loads: terrain and downtown's plan (the old town plans in the worker) against BASE."""
-    errors = []
+    errors, there = [], True
     plans = {'head': [], 'main': []}
     for side in ('main', 'head') * 3:
-        ctx, page, e, _ = session(a, profile, help=False, baseline=side == 'main')
+        ctx, page, e, _ = session(a, profile, help=False, baseline=side == 'main' or a.baseline)
         plans[side].append(page.evaluate('__VH.world2.cbd.stats.planMs + __VH.world2.bakeMs'))
+        if side == 'head':
+            there &= page.evaluate('!!__VH.world2.old')
         errors += e
         ctx.close()
     ratio = median(plans['head']) / median(plans['main'])
-    return ratio <= 1.6 and not errors, dict(ratio=round(ratio, 2), **{k: [round(x) for x in v] for k, v in plans.items()}, errors=errors[:3])
+    return ratio <= 1.6 and there and not errors, dict(oldTown=there, ratio=round(ratio, 2), **{k: [round(x) for x in v] for k, v in plans.items()}, errors=errors[:3])
 
 
 COST = """async ([views, n]) => { const {renderer} = __VH, gl = renderer.getContext(), px = new Uint8Array(4), out = []; S.scan = false; for (const v of views.map(C.abs)) { const ms = []; await C.view(v); S.draw(); S.draw();
