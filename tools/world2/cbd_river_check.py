@@ -14,7 +14,7 @@ R6  `colour`: in 6 fixed day views the mean water colour differs from the sky ju
     `build`: longest slice of a build (median of 15 builds) and hitch while the city appears (CB5's median of 3); run it alone.
     `memory`: retained heap, and heap after leaving.
     `load`: load time with the flag against BASE, median of interleaved loads (--rounds 7 on a busy machine).
-    `cost`: frame time of water-filled views against the same views of BASE, median of 3 interleaved rounds (--rounds 9 on a busy machine).
+    `cost`: frame time of water-filled views against the same views of COST_BASE (main before the south city), median of 3 interleaved rounds (--rounds 9 on a busy machine).
 Usage: python3 tools/world2/cbd_river_check.py [--only walk,climb] [--span 0-20] [--baseline] [PROFILE ...]
 --baseline serves the code of BASE: walk, climb, drive, tour and colour must fail there.
 """
@@ -34,6 +34,10 @@ from hw2_check import Quiet
 BASE = subprocess.check_output(['git', 'rev-parse', '2311851']).decode().strip()
 FILES = ('index', 'terrain', 'water', 'swim', 'cbd/index')
 OLD = {f'js/world2/{f}.js': BASE for f in FILES}
+# `cost` compares with main before the south city (T-032 L3b-2) since 2026-12-24, decided by the owner: three of its four views
+# look at that bank. All other gates keep the version before the river.
+COST_BASE = subprocess.check_output(['git', 'rev-parse', '5783efe']).decode().strip()
+COST_OLD = {f'js/world2/{f}.js': COST_BASE for f in FILES}
 
 # Quay, south bank, from the water, aerial, weir: x, y, z -> look at. Eye height 1.6-3 m above the walks.
 QUAY = [[-60, 3.9, 341, -140, 2, 440], [-250, 3.9, 342, -200, 2, 460], [-420, 3.9, 342, -520, 3, 440], [60, 3.9, 341, 200, 2, 420], [250, 3.9, 341, 120, 2, 420],
@@ -214,8 +218,8 @@ COLOUR_VIEWS = [[12.5, -60, 3.9, 341, -140, 2, 460], [12.5, -330, 3.9, 341, -200
 MINIMAP = """() => { const c = document.createElement('canvas'); c.width = c.height = 512; const g = c.getContext('2d', {willReadFrequently: true}); __VH.world2.drawLand(g, -700, 180, 512 / 1240); const d = g.getImageData(0, 0, 512, 512).data; let h = 2166136261, blue = 0; for (let i = 0; i < d.length; i++) h = Math.imul(h ^ d[i], 16777619); for (let i = 0; i < d.length; i += 4) if (d[i + 2] > d[i] + 25) blue++; return [h >>> 0, blue]; }"""
 
 
-def session(a, profile, viewport=(320, 148), baseline=None, query=cc.FLAG, help=True):
-    ctx, page, errors, cdp = cc.session(a, profile, query=query, viewport=viewport, help=help, baseline=a.baseline if baseline is None else baseline, old=OLD)
+def session(a, profile, viewport=(320, 148), baseline=None, query=cc.FLAG, help=True, old=OLD):
+    ctx, page, errors, cdp = cc.session(a, profile, query=query, viewport=viewport, help=help, baseline=a.baseline if baseline is None else baseline, old=old)
     page.evaluate('__VH.STATE.qualityManual = true')   # no quality steps while measuring
     page.evaluate(HELP)
     return ctx, page, errors, cdp
@@ -373,7 +377,7 @@ def cost(a, profile):
     views = [[-60, 3.9, 341, -140, 0, 460], [100, 1, 440, 240, 0.5, 500], [-120, 40, 540, -60, 0, 400], [250, 3.9, 341, 160, 0, 470]]
     pages = {}
     for side in ('main', 'head'):
-        ctx, page, errors, _ = session(a, profile, (844, 390), baseline=side == 'main')
+        ctx, page, errors, _ = session(a, profile, (844, 390), baseline=side == 'main', old=COST_OLD)
         page.evaluate('C.enter(-60, 335)')
         page.evaluate('C.hour(12.5)')
         pages[side] = (ctx, page, errors, [])
