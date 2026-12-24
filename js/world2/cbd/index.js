@@ -77,8 +77,18 @@ export function waters(city, base) {
     return { list, basins };
 }
 
-export function installCbd({ THREE: T, CANNON: C, scene, physicsWorld, heightAt, profile = '', material = null, sunVector = null, sunLight = null, bodyCap = null, river = null, water = null }) {
-    const planned = performance.now(), city = river ? river.furnish(planCity(heightAt), heightAt) : planCity(heightAt), planMs = performance.now() - planned, base = city.base, device = profile.split('_')[0], N = CITY.n * CITY.n;
+// T-032 L3b-2: furniture of the banks (the rows behind the last cell) that would stand where the old town on the other
+// bank has paved, or where a bridge of L3c will land.
+function clearRows(city, gone) {
+    if (gone) for (const kind of ['tree', 'lamp', 'bench', 'bin', 'bollard', 'pool']) {
+        const p = city.props[kind], w = p.width, last = p.start.length - 2, from = p.start[last] * w; let n = from;
+        for (let i = from; i < p.data.length; i += w) if (!gone(kind, p.data[i], p.data[i + 2])) { p.data.copyWithin(n, i, i + w); n += w; }
+        p.data = p.data.slice(0, n); p.count = p.start[last + 1] = n / w;
+    }
+    return city;
+}
+export function installCbd({ THREE: T, CANNON: C, scene, physicsWorld, heightAt, profile = '', material = null, sunVector = null, sunLight = null, bodyCap = null, river = null, water = null, keepClear = null }) {
+    const planned = performance.now(), city = river ? clearRows(river.furnish(planCity(heightAt), heightAt), keepClear) : planCity(heightAt), planMs = performance.now() - planned, base = city.base, device = profile.split('_')[0], N = CITY.n * CITY.n;
     const low = profile === 'PHONE_LOW', size = low ? 128 : 256;
     const stats = { builds: 0, disposals: 0, buildMs: 0, maxSliceMs: 0, maxStepMs: 0, maxStep: '', showMs: 0, live: 0, peak: 0, dropped: 0, ready: false, planMs,
         near: 0, nearInstances: 0, nearTriangles: 0, triangles: 0, lodMs: 0, maxLodMs: 0, texture: size * 4,

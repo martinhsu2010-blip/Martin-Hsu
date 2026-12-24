@@ -6,6 +6,8 @@ import { CITY, planCity } from '../../js/world2/cbd/city.js';
 import { planCity as planBay, PALETTE as BAY_COLOURS } from '../../js/world2/bay/plan.js';
 import { landY as bayLand, at as bayAt, curve as bayCurve, lakeEdge, ringAt, RING, LAKE, CANAL, ENDS, BRIDGES, ARCHES, SOUTH, EDGE, GROUND } from '../../js/world2/bay/land.js';
 import * as RIVER from '../../js/world2/river/plan.js';
+import { planCity as planOld } from '../../js/world2/oldtown/plan.js';
+import { STREETS as OLD_STREETS, SQ as OLD_SQ, HEADS as OLD_HEADS, inside as inOld, ground as oldGround } from '../../js/world2/oldtown/land.js';
 import { town as planResort, LANDMARKS as RESORT_MARKS, STACKS } from '../../js/world2/resort/plan.js';
 import { ground as resortGround, inZone as inResort } from '../../js/world2/resort/land.js';
 import { WALLS as RESORT_WALLS } from '../../js/world2/resort/types.js';
@@ -158,6 +160,29 @@ const great = new THREE.Group(); world.add(great);
     const mesh = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 })); mesh.name = 'great river'; great.add(mesh);
     great.userData.labels = [['大河 River', 60, 460, 20], ['堰 Weir', R.WEIR.x + 60, R.WEIR.z + 20, 20], ['河心島 River island', R.ISLAND.x, R.ISLAND.z, 14]].map(([n, x, z, y]) => { label(n, x, 0, z); const l = labels.children.at(-1); l.userData.h = y; return l; });
 }
+// T-032 L3b-2: the old town on the south bank of ?cbd=1 from the game's own plan (oldtown/plan.js): every house with its
+// roof, streets and lanes, squares, the market park with its stalls, trees, the places kept for bridges. Shown with the river.
+const oldTown = new THREE.Group(); world.add(oldTown);
+{
+    const plan = planOld(), pos = [], cs = [], c = new THREE.Color(), tri = (a, b, d) => { pos.push(...a, ...b, ...d); for (let i = 0; i < 3; i++) cs.push(c.r, c.g, c.b); };
+    const flat = (P, y, hex) => { c.setHex(hex); const V = P.map(p => [p[0], y(p[0], p[1]), p[1]]); for (let i = 1; i < V.length - 1; i++) tri(V[0], V[i + 1], V[i]); }, disc = (x, z, r, n = 28) => Array.from({ length: n }, (_, k) => [x + r * Math.cos(k / n * 2 * Math.PI), z + r * Math.sin(k / n * 2 * Math.PI)]);
+    for (let x = -640; x < 520; x += 16) for (let z = 560; z < 1340; z += 16) if (inOld(x + 8, z + 8) > 4) flat([[x, z], [x + 16, z], [x + 16, z + 16], [x, z + 16]], (u, v) => oldGround(u, v) + 0.4, 0xd9ceb8);
+    for (const s of OLD_STREETS) for (let i = 0; i < s.line.length - (s.loop ? 0 : 1); i++) { const j = (i + 1) % s.line.length, a = s.line[i], b = s.line[j], p = s.n[i], q = s.n[j]; flat([[a[0] + p[0] * s.h, a[1] + p[1] * s.h], [b[0] + q[0] * s.h, b[1] + q[1] * s.h], [b[0] - q[0] * s.h, b[1] - q[1] * s.h], [a[0] - p[0] * s.h, a[1] - p[1] * s.h]], (u, v) => oldGround(u, v) + 0.8, s.kind === 'lane' ? 0xa8977e : 0x5d6066); }
+    // Lawns in rings, so that they follow the slope.
+    for (const [q, r] of [[OLD_SQ.park, 97], [OLD_SQ.circus, 22], [OLD_SQ.dome, 80]]) for (let k = 0; k < r / 12; k++) { const A = disc(q.x, q.z, r * k / Math.ceil(r / 12)), B = disc(q.x, q.z, r * (k + 1) / Math.ceil(r / 12)); A.forEach((p, i) => { const j = (i + 1) % A.length; flat([p, B[i], B[j], A[j]], (x, z) => oldGround(x, z) + 0.9, 0x78a552); }); }
+    for (const h of plan.houses) {
+        const y1 = h.y + h.h, m = [h.P.reduce((a, p) => a + p[0], 0) / h.P.length, h.P.reduce((a, p) => a + p[1], 0) / h.P.length], t = y1 + Math.max(0.01, h.rise);
+        h.P.forEach((a, i) => { const b = h.P[(i + 1) % h.P.length], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, light = 0.72 + 0.28 * Math.max(0, ((b[1] - a[1]) * -0.6 - (b[0] - a[0]) * 0.8) / l); c.setHex(h.wall).multiplyScalar(light); tri([a[0], h.low, a[1]], [a[0], y1, a[1]], [b[0], y1, b[1]]); tri([a[0], h.low, a[1]], [b[0], y1, b[1]], [b[0], h.low, b[1]]); c.setHex(h.form === 'flat' ? 0xb8ad9c : h.roof).multiplyScalar(light); tri([a[0], y1, a[1]], [m[0], t, m[1]], [b[0], y1, b[1]]); });
+    }
+    const post = (x, z, r, y0, y1, hex) => { c.setHex(hex); const P = disc(x, z, r, 8); P.forEach((a, i) => { const b = P[(i + 1) % 8]; tri([a[0], y0, a[1]], [a[0], y1, a[1]], [b[0], y1, b[1]]); tri([a[0], y0, a[1]], [b[0], y1, b[1]], [b[0], y0, b[1]]); tri([a[0], y1, a[1]], [x, y1 + r * 0.8, z], [b[0], y1, b[1]]); }); };
+    for (const o of plan.special) post(o.x, o.z, o.kind === 'dome' ? 17 : Math.min(o.hx, o.hz), oldGround(o.x, o.z), oldGround(o.x, o.z) + (o.kind === 'dome' ? 42 : o.h * 0.9), ['dome', 'clock'].includes(o.kind) ? 0x64a088 : 0xe9dfca);
+    for (const [k, hex] of [['tree', 0x4f8a3c], ['blossom', 0xe39ab0]]) for (const [x, z] of plan.props[k]) post(x, z, 2, oldGround(x, z) + 2, oldGround(x, z) + 5, hex);
+    for (const [i, [x, z]] of plan.props.stall.entries()) post(x, z, 1.4, oldGround(x, z), oldGround(x, z) + 2.2, [0xc8453c, 0x3f7fb5, 0x3f8f5c, 0xe0a63a][i % 4]);
+    for (const h of OLD_HEADS) for (const [x, z] of [h.south, h.north]) flat([[x - h.half, z - 5], [x + h.half, z - 5], [x + h.half, z + 5], [x - h.half, z + 5]], () => 3.2, 0xe0703a);
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(cs, 3));
+    const mesh = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 })); mesh.name = 'old town'; oldTown.add(mesh); oldTown.userData.houses = plan.houses.length;
+    oldTown.userData.labels = [['河岸舊城 Old Town', OLD_SQ.river.x, OLD_SQ.river.z, 34], ['市集公園 Market park', OLD_SQ.park.x, OLD_SQ.park.z, 30], ['圓頂 Dome', OLD_SQ.dome.x, OLD_SQ.dome.z, 80], ['鐘塔廣場 Clock tower', OLD_SQ.church.x, OLD_SQ.church.z, 48], ...OLD_HEADS.map(h => [`橋位 ${h.id}`, (h.south[0] + h.north[0]) / 2, (h.south[1] + h.north[1]) / 2, 6])].map(([n, x, z, y]) => { label(n, x, 0, z); const l = labels.children.at(-1); l.userData.h = y; return l; });
+}
 // T-037: the cliff town of ?resort=1 from the game's own plan (js/world2/resort): its ground on an 8 m grid (harbour,
 // coves, cliffs), streets, stairs, squares, all houses with their roofs, landmarks, moles, boats, rocks and trees.
 const resort = new THREE.Group(); world.add(resort);
@@ -203,15 +228,15 @@ const resort = new THREE.Group(); world.add(resort);
     resort.userData.labels = [['西岸度假城 Cliff resort', -1590, -30, 95], ['港灣 Harbour', -1560, 60, 12], ['大教堂山城 Cathedral hill', C.x, C.z, C.y + 55], ['白色崖村 White village', -1490, -400, 60], ['藍頂教堂 Blue dome', K.blue.x, K.blue.z, 45], ['磚教堂 Brick church', K.brick.x, K.brick.z, 60], ['風車 Windmills', -1545, -230, 50], ['要塞 Harbour fort', K.fort.x, K.fort.z, 20], ['海岸旅館 Cliff hotel', K.hotelS.x, K.hotelS.z, 62], ['北海灘 North cove', -1606, -522, 10], ['南海灘 South cove', -1600, 314, 10], ['北海岸路 Coast road', half(north)[0], half(north)[2], half(north)[1] + 12], ['南海岸路 Coast road', half(south)[0], half(south)[2], half(south)[1] + 12]].map(([n, x, z, h]) => { label(n, x, 0, z); const l = labels.children.at(-1); l.userData.h = h; return l; });
 }
 async function load(name) { if (!maps[name]) maps[name] = new Int16Array(await (await fetch(`./island_${name}.bin`)).arrayBuffer()); return maps[name]; }
-async function setMap(name) { let a = await load(name); const city = document.getElementById('bay').checked;
+async function setMap(name) { let a = await load(name === 'river' && document.getElementById('old').checked ? 'oldtown' : name); const city = document.getElementById('bay').checked;
   if (city) { a = a.slice(); for (let j = 0; j < G.nz; j++) for (let i = 0; i < G.nx; i++) { const x = G.x0 + i * G.step, z = G.z0 + j * G.step, k = j * G.nx + i; if (x > 330 && x < 1470 && z > 1790 && z < 2480) a[k] = Math.round(bayLand(x, z, a[k] / 10) * 10); } }
   if (resort.visible = document.getElementById('resort').checked) { const was = await load('s2e2'), now = await load('resort'); a = a.slice(); for (let k = 0; k < a.length; k++) { const x = G.x0 + k % G.nx * G.step, z = G.z0 + Math.floor(k / G.nx) * G.step; if ([-24, 24].every(d => inResort(x + d, z) && inResort(x, z + d))) a[k] = -400; else if (now[k] !== was[k]) a[k] = now[k]; } }
   for (const l of resort.userData.labels) l.visible = resort.visible;
-  maps.name = name; showBay(city); maps.cur = a; build(a); riverY(); townY(); cbdY(); great.visible = name === 'river'; for (const l of great.userData.labels) l.visible = great.visible; document.querySelectorAll('[data-m]').forEach(b => b.classList.toggle('on', b.dataset.m === name)); }
+  maps.name = name; showBay(city); maps.cur = a; build(a); riverY(); townY(); cbdY(); great.visible = name === 'river'; oldTown.visible = great.visible && document.getElementById('old').checked; for (const l of great.userData.labels) l.visible = great.visible; for (const l of oldTown.userData.labels) l.visible = oldTown.visible; document.querySelectorAll('[data-m]').forEach(b => b.classList.toggle('on', b.dataset.m === name)); }
 const V = { top: [[-700, 6600, 6000], [550, 0, 250]], sol: [[650, 420, 450], [1450, 60, -420]], river: [[1500, 480, 800], [2150, 20, -20]], bay: [[2100, 320, 900], [2480, 0, 300]], ridge: [[-300, 700, -1000], [500, 30, -2150]], beach: [[2250, 160, -480], [2650, 0, -800]],
     baycity: [[1330, 520, 2960], [880, 60, 2060]], baylake: [[1010, 130, 2330], [900, 60, 2010]], baycanal: [[560, 190, 2330], [905, 20, 2130]],
     resort: [[-2150, 420, 60], [-1450, 30, -40]], resorthill: [[-1720, 230, 420], [-1420, 90, 260]], resortwhite: [[-1840, 210, -330], [-1500, 70, -400]],
-    towns: [[1150, 3600, 2400], [1150, 0, 300]], cbd: [[-180, 1500, 1100], [-220, 60, -240]], greatriver: [[-560, 330, 860], [-60, 0, 450]], weir: [[-430, 150, 560], [-600, 0, 430]],
+    towns: [[1150, 3600, 2400], [1150, 0, 300]], cbd: [[-180, 1500, 1100], [-220, 60, -240]], greatriver: [[-560, 330, 860], [-60, 0, 450]], weir: [[-430, 150, 560], [-600, 0, 430]], oldtown: [[-92, 460, 330], [-92, 20, 830]], marketpark: [[182, 190, 760], [182, 20, 985]],
     park: [[-470, 640, -100], [-420, 0, -220]], mansions: [[560, 260, -120], [290, 0, -400]], terraces: [[-430, 200, -500], [-420, 0, -700]], founders: [[180, 200, -330], [180, 0, -462]], square: [[-300, 330, -60], [-300, 20, -340]] };
 function go(k) { controls.lookFrom(new THREE.Vector3(...V[k][0]), new THREE.Vector3(...V[k][1])); }
 document.querySelectorAll('[data-m]').forEach(b => b.onclick = () => setMap(b.dataset.m));
@@ -219,9 +244,9 @@ document.querySelectorAll('[data-v]').forEach(b => b.onclick = () => go(b.datase
 document.getElementById('lab').onchange = e => labels.visible = e.target.checked;
 document.getElementById('ex').onchange = applyEx;
 document.getElementById('cbd').onchange = e => { cbd.visible = cbd.userData.label.visible = e.target.checked; for (const l of cbd.userData.places) l.visible = e.target.checked; };
-document.getElementById('bay').onchange = document.getElementById('resort').onchange = () => setMap(maps.name);
+document.getElementById('bay').onchange = document.getElementById('old').onchange = document.getElementById('resort').onchange = () => setMap(maps.name);
 document.getElementById('towns').onchange = e => { towns.visible = e.target.checked; };
 addEventListener('resize', () => { renderer.setSize(innerWidth, innerHeight); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); });
 await setMap('river'); go('top');
 (function loop() { renderer.render(scene, camera); requestAnimationFrame(loop); })();
-window.__preview = { setMap, go, ready: true, towns: towns.userData.list.length, townBuildings: towns.userData.box.count, cbdBuildings: cbd.userData.count, bayBuildings: bay.userData.count, places: cbd.userData.places.length, river: great.userData.labels.length, resortHouses: resort.userData.count, resortKm: +resort.userData.km.toFixed(2) };
+window.__preview = { setMap, go, ready: true, towns: towns.userData.list.length, townBuildings: towns.userData.box.count, cbdBuildings: cbd.userData.count, bayBuildings: bay.userData.count, places: cbd.userData.places.length, river: great.userData.labels.length, oldTownHouses: oldTown.userData.houses, resortHouses: resort.userData.count, resortKm: +resort.userData.km.toFixed(2) };
