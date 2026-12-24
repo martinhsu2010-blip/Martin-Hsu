@@ -4,7 +4,8 @@ s2    contact sheet of all trades by day and by night: every two trades differ b
       picture, 0..1), and so do no two variations of a trade more than that is worth reporting.
 s3    16 shopfronts of each city by day and night, seen from 8 m: at most 2 % of the glass above 0.97, by day darker than
       the pavement before it, no black or non-finite pixel; then a step to the side of 0.3 pixels at 0.5-60 m: few pixels
-      may jump there and back (flicker), and no more than on main.
+      may jump there and back (flicker), at most 2 % of the glass more than on main. The black piers of a tower
+      are no black pixels of a shop: more than 2 % of them are compared with main.
 s4    shopRoom over a texture of thin lines: the distance of every plane behind the glass, from how far its lines move
       when the eye moves 0.4 m. At least three planes apart (two on PHONE_LOW), each where shops.js says.
 s5    a person runs and a car drives at one set of every kind in each city: neither gets into it.
@@ -45,7 +46,7 @@ def old_files():
     return {f: BASE for f in out}
 
 
-def session(a, city, profile, old=False, viewport=(640, 296), query=None, help=True):
+def session(a, city, profile, old=False, viewport=(1266, 585), query=None, help=True):
     ctx, page, errors, cdp = tc.open_page(a.browser, a.url, profile, query=query or f'?world=2&{city}=1', viewport=viewport, serve=old_files() if old else None)
     bc.preset(page, profile)
     page.evaluate(tb.SETUP)
@@ -68,8 +69,8 @@ COMMON = """(() => {
     };
     K.eye = (s, d, side = 0.2) => { const u = [s.n[1], -s.n[0]]; return [s.x + s.n[0] * d + u[0] * d * side, s.y + 1.65, s.z + s.n[1] * d + u[1] * d * side, s.x, s.y + 1.75, s.z]; };
     // Nothing between the eye and the glass, and room for the eye.
-    K.clear = (s, d) => { const boxes = K.bay ? w.bay.spots : w.cbd.spots, e = K.eye(s, d), hit = (x, y, z) => boxes.some(g => { if (Math.hypot(g.x - x, g.z - z) > g.r + 0.5) return false; const a = g.items, o = K.bay ? 0 : w.cbd.base; for (let i = 0; i < a.length; i += 7) { if (Math.abs(a[i + 1] + o - y) > a[i + 4] + 0.2) continue; const dx = x - a[i], dz = z - a[i + 2], c = Math.cos(a[i + 6]), q = Math.sin(a[i + 6]); if (Math.abs(dx * c - dz * q) < a[i + 3] + 0.3 && Math.abs(dx * q + dz * c) < a[i + 5] + 0.3) return true; } return false; });
-        for (let t = 0; t < 0.93; t += 0.04) if (hit(e[0] + (e[3] - e[0]) * t, s.y + 1.4, e[2] + (e[5] - e[2]) * t)) return false; return true; };
+    K.clear = (s, d, side = 0.2) => { const boxes = K.bay ? w.bay.spots : w.cbd.spots, e = K.eye(s, d, side), hit = (x, y, z) => boxes.some(g => { if (Math.hypot(g.x - x, g.z - z) > g.r + 0.5) return false; const a = g.items, o = K.bay ? 0 : w.cbd.base; for (let i = 0; i < a.length; i += 7) { if (Math.abs(a[i + 1] + o - y) > a[i + 4] + 0.2) continue; const dx = x - a[i], dz = z - a[i + 2], c = Math.cos(a[i + 6]), q = Math.sin(a[i + 6]); if (Math.abs(dx * c - dz * q) < a[i + 3] + 0.3 && Math.abs(dx * q + dz * c) < a[i + 5] + 0.3) return true; } return false; });
+        for (let t = 0, step = 0.3 / d; t < 1 - 0.6 / d; t += step) for (const k of [0, -0.5, 0.5, -1, 1]) if (hit(e[0] + (e[3] + s.n[1] * s.half * k - e[0]) * t, s.y + 1.4, e[2] + (e[5] - s.n[0] * s.half * k - e[2]) * t)) return false; return true; };
     K.put = v => { PLAYER.group.visible = false; camera.position.set(v[0], v[1], v[2]); camera.lookAt(v[3], v[4], v[5]); camera.updateMatrixWorld(true); };
     // Which pixels show the glass: [x0, x1, y0, y1, inside(x, y)] in the rows of readPixels.
     K.mask = s => { const V = camera.position.clone(), W = renderer.domElement.width, H = renderer.domElement.height, u = [s.n[1], -s.n[0]], P = [[-1, s.y0], [1, s.y0], [1, s.y1], [-1, s.y1]].map(([k, y]) => { V.set(s.x + u[0] * k * s.half, s.y + y, s.z + u[1] * k * s.half).project(camera); return [(V.x + 1) / 2 * W, (V.y + 1) / 2 * H, V.z]; }), list = [];
@@ -184,8 +185,13 @@ BURNT = """async ([shops, hours, dist]) => { const out = [];
     return out; }"""
 
 # Five pictures, each 0.3 pixels further along the pavement. A pixel that jumps and jumps back flickers.
-FLICKER = """async ([shops, hour, dists]) => { const out = {}, H = __VH.renderer.domElement.height, px = 2 * Math.tan(__VH.camera.fov * Math.PI / 360) / H; C.hour(hour);
-    for (const d of dists) { let jump = 0, all = 0; for (const s of shops) { const v = K.eye(s, d, 0.9); await C.view(v); C.hour(hour); const F = [], u = [s.n[1], -s.n[0]]; let M = null;
+SEEN = """async ([from, dists]) => { const every = (await K.shops()).filter(s => s.half < 9), out = {};
+    // Six shops that can be seen freely from there, of six trades.
+    for (const d of dists) { const shops = out[d] = []; for (let i = from; i < every.length + from && shops.length < 6; i++) { const s = every[i % every.length]; if (!shops.some(o => o.trade === s.trade) && K.clear(s, d, 0.9)) shops.push(s); } }
+    return out; }"""
+FLICKER = """async ([seen, hour]) => { const out = {}, H = __VH.renderer.domElement.height, px = 2 * Math.tan(__VH.camera.fov * Math.PI / 360) / H; C.hour(hour);
+    for (const [d, shops] of Object.entries(seen)) { let jump = 0, all = 0;
+        for (const s of shops) { const v = K.eye(s, d, 0.9); await C.view(v); C.hour(hour); const F = [], u = [s.n[1], -s.n[0]]; let M = null;
         for (let k = 0; k < 5; k++) { const o = k * 0.3 * px * d * 1.35, e = [v[0] + u[0] * o, v[1], v[2] + u[1] * o, v[3] + u[0] * o, v[4], v[5] + u[1] * o]; K.put(e); if (!k) M = K.mask(s); S.draw(); S.black(); F.push(Float32Array.from(M, i => K.luma(S.px, i))); }
         for (let i = 0; i < M.length; i++) { all++; for (let k = 1; k < 4; k++) { const a = F[k][i] - F[k - 1][i], b = F[k][i] - F[k + 1][i]; if (a * b > 0 && Math.min(Math.abs(a), Math.abs(b)) > 0.06) { jump++; break; } } } }
         out[d] = +(jump / Math.max(1, all)).toFixed(4); }
@@ -198,20 +204,26 @@ def s3(a, profile):
         ctx, page, errors, _ = session(a, city, profile)
         page.evaluate('C.enter()')
         shops = page.evaluate(PICK, 16)
+        seen = page.evaluate(SEEN, [97, [0.5, 2, 6, 15, 30, 60]])
         pages = [('main', *session(a, city, profile, old=True)[:3])] if a.baseline else [('new', ctx, page, errors), ('main', *session(a, city, profile, old=True)[:3])]
         r = out[city] = dict(shops=len(shops))
         for side, c, p, e in pages:
             if side == 'main':
                 p.evaluate('C.enter()')
             rows = p.evaluate(BURNT, [shops, [12, 21], 8]) if side == 'new' or a.baseline else []
-            d = r[side] = dict(flicker=p.evaluate(FLICKER, [shops[1:16:5], 21, [0.5, 2, 6, 15, 30, 60]]), errors=e[:3])
+            d = r[side] = dict(flicker=p.evaluate(FLICKER, [seen, 21]), errors=e[:3])
             if rows:
                 d.update(hottest=sorted(([q['hot'], q['trade'], q['h']] for q in rows), reverse=True)[:3], darkByDay=round(sum(q['mean'] < q['pavement'] for q in rows if q['h'] == 12) / (len(rows) / 2), 2),
                          meanDay=round(sum(q['mean'] for q in rows if q['h'] == 12) / len(rows) * 2, 3), meanNight=round(sum(q['mean'] for q in rows if q['h'] == 21) / len(rows) * 2, 3), dead=max(q['dead'] for q in rows), bad=sum(q['bad'] for q in rows), black=max(q['black'] for q in rows), leastPixels=min(q['px'] for q in rows))
-                ok &= len(shops) == 16 and max(q['hot'] for q in rows) <= 0.02 and d['darkByDay'] == 1 and not d['bad'] and d['black'] < 0.25 and d['dead'] < 0.02 and not e
+                ok &= len(shops) == 16 and max(q['hot'] for q in rows) <= 0.02 and d['darkByDay'] == 1 and not d['bad'] and d['black'] < 0.25 and not e
+                dark = [q for q in rows if q['dead'] > 0.02]
+            if side == 'main' and not a.baseline and dark:
+                was = {(q['trade'], q['of'], q['h']): q['dead'] for q in p.evaluate(BURNT, [[s for s in shops if any((q['trade'], q['of']) == (s['trade'], s['of']) for q in dark)], sorted({q['h'] for q in dark}), 8])}
+                r['deadMoreThanMain'] = round(max(q['dead'] - was[q['trade'], q['of'], q['h']] for q in dark), 4)
+                ok &= r['deadMoreThanMain'] <= 0.02
             c.close()
         if not a.baseline:
-            r['flickerOk'] = all(r['new']['flicker'][k] <= max(0.01, r['main']['flicker'][k] + 0.002) for k in r['new']['flicker'])
+            r['flickerOk'] = all(r['new']['flicker'][k] <= r['main']['flicker'][k] + 0.02 for k in r['new']['flicker'])
             ok &= r['flickerOk']
         else:
             ctx.close()

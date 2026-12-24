@@ -248,10 +248,12 @@ vec3 shopRoom( vec2 p, vec2 size, float trade, float variant, vec3 d, float px, 
     vec3 at = vec3( p, 0.0 ) + d * t, c;
     float texels = float( textureSize( uLayers, 0 ).x ), one = ${F(W)} * 4.0 / texels, reach = px / max( dist, 0.5 ), shift = 0.31 * variant;
     // A pixel as wide as w metres takes the mip level whose texel is that wide, never one that mixes two tiles.
-    #define SHOP_LOD( z ) clamp( log2( max( reach * ( dist + z ), 1e-5 ) / one ), 0.0, 3.0 )
+    #define SHOP_LOD( z ) clamp( log2( max( reach * ( dist + z ), 1e-5 ) / one ) + 0.35, 0.0, 3.0 )
+    // Far away the outlines of things are as soft as their mip level, or they would flicker.
+    float blur = 0.30 * clamp( log2( max( reach * dist, 1e-5 ) / one ) * 0.6 + 0.4, 0.0, 1.0 );
     float deep = 1.0 - 0.10 * at.z, own = 0.0;
     if ( t == ty ) {
-        if ( d.y > 0.0 ) { c = mix( wall, vec3( 0.80 ), 0.55 ) * 0.62; if ( form.z < 0.5 ) own = 0.75 * smoothstep( 0.42, 0.42 - 0.05, abs( fract( at.z * 0.55 + 0.1 ) - 0.5 ) * 2.0 ) * smoothstep( 0.04, 0.10, abs( fract( at.x / 1.8 ) - 0.5 ) * 2.0 - 0.1 ); }
+        if ( d.y > 0.0 ) { float wide = min( reach * ( dist + at.z ) * max( 1.0, 0.4 * abs( d.z ) * inv.y ), 0.36 ); c = mix( wall, vec3( 0.80 ), 0.55 ) * 0.62; if ( form.z < 0.5 ) own = 0.75 * smoothstep( 0.42 + wide, 0.37 - wide, abs( fract( at.z * 0.55 + 0.1 ) - 0.5 ) * 2.0 ) * smoothstep( 0.04, 0.10, abs( fract( at.x / 1.8 ) - 0.5 ) * 2.0 - 0.1 ); }
         else {
             vec2 q = form.w < 0.5 ? vec2( at.x * 5.5, 0.5 ) : at.xz / ( form.w < 1.5 ? 0.45 : 0.9 );
             float soft = 1.0 - smoothstep( 14.0, 40.0, dist );
@@ -276,7 +278,7 @@ vec3 shopRoom( vec2 p, vec2 size, float trade, float variant, vec3 d, float px, 
     }
     if ( form.y < d.z * t && q.y < ${F(TILE.piece)} ) {
         vec4 s = shopTile( ${F(layer + 1)}, trade, 0.0, 8.0, vec2( q.x / ${F(W)} + shift * 1.7 + 0.35, q.y / ${F(TILE.piece)} ), SHOP_LOD( form.y ), texels );
-        lit = mix( lit, s.rgb * ( glow * ( 0.72 + 0.18 * q.y ) + day * 0.16 ), smoothstep( 0.32, 0.68, s.a ) );
+        lit = mix( lit, s.rgb * ( glow * ( 0.72 + 0.18 * q.y ) + day * 0.16 ), smoothstep( 0.32 - blur, 0.68 + blur, s.a ) );
     }
 ${low ? '' : `    // Lamps hang between the window and the counter.
     if ( form.z > 0.5 && ${F(1.5)} < d.z * t ) {
@@ -295,9 +297,9 @@ ${low ? '' : `    // Lamps hang between the window and the counter.
     q = p + d.xy / d.z * ${F(SHOWN)};
     if ( ${F(SHOWN)} < d.z * t && q.y < ${F(TILE.show)} ) {
         vec4 s = shopTile( ${F(layer + 1)}, trade, 4.0, 8.0, vec2( q.x / ${F(W)} + shift, q.y / ${F(TILE.show)} ), SHOP_LOD( ${F(SHOWN)} ), texels );
-        lit = mix( lit, s.rgb * ( glow * ( 0.52 + 0.14 * q.y ) + day * 0.30 ), smoothstep( 0.32, 0.68, s.a ) );
+        lit = mix( lit, s.rgb * ( glow * ( 0.52 + 0.14 * q.y ) + day * 0.30 ), smoothstep( 0.32 - blur, 0.68 + blur, s.a ) );
     }
-`}    return mix( lit, mean, smoothstep( 45.0, 75.0, dist ) );
+`}    return mix( lit, mean, 0.3 * smoothstep( 12.0, 32.0, dist ) + 0.7 * smoothstep( 32.0, 75.0, dist ) );
 }`;
 }
 
