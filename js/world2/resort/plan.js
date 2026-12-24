@@ -4,7 +4,8 @@ import { HOUSES, SPANS, BOATS, TREES } from './data.js';
 import { unpackHouses, fromText } from './codec.js';
 import { along } from './net.js';
 import { net, streets, squares, ground, surfaceAt, isDeck, inZone } from './land.js';
-import { TYPES, FLOOR, GROUND, TRADES } from './types.js';
+import { TYPES, FLOOR, GROUND, TRADES, SERVES } from './types.js';
+import { sides, prisms, openings } from './house.js';
 
 export const CELL = 34, WOOD = 46;
 const TAU = Math.PI * 2, mix = (a, b, t) => a + (b - a) * t;
@@ -137,12 +138,14 @@ function make() {
         }
     });
     function seaSide(st, s) { const p = rim(st, s, 1, 2); return Math.hypot(p.x + 1590, p.z + 30) < Math.hypot(along(st, s).x + 1590, along(st, s).z + 30) ? 1 : -1; }
+    // Middle of the door in metres from the first corner of the lot, and half its width: nothing is put before it.
+    function doorOf(h) { const { Y, list } = prisms(h), W = sides(list[0].ring)[0], o = openings(h, list[0], W, Y).find(o => o.k === 0 && (o.kind === 'door' || o.door)), p = W.P(o.s, 0, 0); return [(p[0] - h.q[0][0]) * h.ux + (p[2] - h.q[0][1]) * h.uz, Math.min(0.62, o.w / 2)]; }
     for (const h of houses) {
-        const st = streets[h.st], step = st.k === 'step', shop = h.shop > 0, P = (u, v) => [mix(h.q[0][0], h.q[1][0], u) + h.nx * v, mix(h.q[0][1], h.q[1][1], u) + h.nz * v];
-        if (h.seed % 5 < 2 && !(step && h.turn < 0)) { const p = P(h.seed % 2 ? 0.1 : 0.9, step ? 0.25 : 0.34); if (clear(p[0], p[1], 0.3) && net.depth(p[0], p[1]) > 0 && drives(p[0], p[1]) > (step ? -0.45 : 0.25)) { add('pot', p[0], p[1], h.seed, h.seed % 4); take(p[0], p[1], 0.28); } }
-        if (shop && st.k === 'prom') for (const u of [0.2, 0.8]) { const p = P(u, 2.5); if (clear(p[0], p[1], 1.1) && drives(p[0], p[1]) > 1.1) { add('cafe', p[0], p[1], h.seed, h.seed % 5); take(p[0], p[1], 1.1); } }
-        else if (shop && st.k === 'main' && h.seed % 3 === 0) { const p = P(0.82, 0.55); if (clear(p[0], p[1], 0.5) && drives(p[0], p[1]) > 0.4) { add(h.seed % 2 ? 'crate' : 'barrel', p[0], p[1], h.ry); take(p[0], p[1], 0.5); } }
-        else if (st.k === 'lane' && h.seed % 11 === 0) { const p = P(0.75, 0.45); if (clear(p[0], p[1], 0.9) && drives(p[0], p[1]) > -0.1 && net.depth(p[0], p[1], i => i === h.st) < -1.4) { add('scooter', p[0], p[1], h.ry + Math.PI / 2, h.seed % 5); take(p[0], p[1], 0.8); } }
+        const st = streets[h.st], step = st.k === 'step', shop = h.shop > 0, door = doorOf(h), beside = (u, r) => [u, 1 - u].find(v => Math.abs(v * h.w - door[0]) > door[1] + r), P = (u, v) => [mix(h.q[0][0], h.q[1][0], u) + h.nx * v, mix(h.q[0][1], h.q[1][1], u) + h.nz * v];
+        if (h.seed % 5 < 2 && !(step && h.turn < 0)) { const u = beside(h.seed % 2 ? 0.1 : 0.9, 0.3), p = P(u ?? 0, step ? 0.25 : 0.34); if (u !== undefined && clear(p[0], p[1], 0.3) && net.depth(p[0], p[1]) > 0 && drives(p[0], p[1]) > (step ? -0.45 : 0.25)) { add('pot', p[0], p[1], h.seed, h.seed % 4); take(p[0], p[1], 0.28); } }
+        if (shop && st.k === 'prom' && SERVES.includes(TRADES[h.shop - 1][0])) for (const u of [0.2, 0.8]) { const p = P(u, 2.5); if (clear(p[0], p[1], 1.1) && drives(p[0], p[1]) > 1.1) { add('cafe', p[0], p[1], h.seed, h.seed % 5); take(p[0], p[1], 1.1); } }
+        else if (shop && st.k === 'main' && h.seed % 3 === 0) { const u = beside(0.82, 0.4), p = P(u ?? 0, 0.55); if (u !== undefined && clear(p[0], p[1], 0.5) && drives(p[0], p[1]) > 0.4) { add(h.seed % 2 ? 'crate' : 'barrel', p[0], p[1], h.ry); take(p[0], p[1], 0.5); } }
+        else if (st.k === 'lane' && h.seed % 11 === 0) { const u = beside(0.75, 0.9), p = P(u ?? 0, 0.45); if (u !== undefined && clear(p[0], p[1], 0.9) && drives(p[0], p[1]) > -0.1 && net.depth(p[0], p[1], i => i === h.st) < -1.4) { add('scooter', p[0], p[1], h.ry + Math.PI / 2, h.seed % 5); take(p[0], p[1], 0.8); } }
     }
     // Stones that keep cars out of stair lanes, moles and jetties.
     streets.forEach((st, id) => {

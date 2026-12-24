@@ -1,10 +1,11 @@
 // T-037: the houses of the cliff town at three distances from one layout: 0 far (painted windows, about 25 triangles),
 // 1 middle (real roofs, openings as pictures), 2 near (openings cut into the wall with reveals, frames, sills,
 // shutters, surrounds, railings, awnings, tiles). A house is one or two upright prisms on its lot.
-import { tile, mapped, dyed, pane, wall, part, light, lin, L } from './geo.js';
+import { tile, mapped, dyed, pane, wall, part, light, lin, room, L } from './geo.js';
 import { STYLES, hueOf } from './material.js';
-import { WALLS, SHUTTERS, DOORS } from './types.js';
-import { surfaceAt } from './land.js';
+import { WALLS, SHUTTERS, DOORS, TRADES } from './types.js';
+import { T as TRADE } from '../shops.js';
+import { net, surfaceAt } from './land.js';
 
 const mix = (a, b, t) => a + (b - a) * t, TAU = Math.PI * 2, CREAM = 0xf0e4ca;
 const roll = (h, k) => { const s = Math.sin(h.seed * 12.9898 + h.id * 4.137 + k * 78.233) * 43758.5453; return s - Math.floor(s); };
@@ -39,7 +40,7 @@ export function openings(h, p, W, Y, houseAt) {
     const land = s => { const q = W.P(s, 0, 0.7); return surfaceAt(q[0], q[2]) ?? -9; };
     const from = p.k0 === 0 ? -Math.ceil(Math.max(0, h.base - h.foot) / h.fh) : p.k0;
     for (let k = from; k < p.k1; k++) {
-        if (front && k === 0) { street(); continue; }
+        if (front && k === 0) { street(); clearOf(); continue; }
         const y0 = Y(k), top = k === p.k1 - 1 && h.t.roof === 'loggia' && front;
         for (let b = 0; b < n; b++) {
             const s = (b + 0.5) * bay, r = roll(h, W.i * 31 + k * 7 + b), r2 = roll(h, W.i * 17 + k * 13 + b * 3);
@@ -51,13 +52,27 @@ export function openings(h, p, W, Y, houseAt) {
         }
     }
     return out;
+    // Highest paving along w metres of the front, at s.
+    function paving(s, w) { let y = -99; for (let i = -2; i <= 2; i++) { const q = W.P(Math.max(0, Math.min(W.len, s + i * w / 4)), 0, 0.5); y = Math.max(y, net.heightAt(q[0], q[2], null, 0.5) ?? -99); } return y; }
+    // What the stairs beside the house would still cover starts above them; no window where less than a metre is left.
+    function clearOf() {
+        for (let i = out.length - 1; i >= 0; i--) {
+            const o = out[i], y = paving(o.s, o.w), door = o.kind === 'door' || o.door; if (y - o.y < (o.kind === 'win' || o.kind === 'shop' ? -0.1 : 0.15)) continue;
+            const top = o.y + o.h, foot = door ? y + 0.02 : y + 0.35; o.y = foot;
+            if (door) o.h = Math.min(o.h, Math.max(2.0, h.base + h.g0 - 0.2 - foot)); else { o.h = top - foot; if (o.h < 1) out.splice(i, 1); }
+        }
+        const sign = out.find(o => o.kind === 'shop'); if (sign) sign.first = true;
+        for (const o of out) if (o.kind === 'door' || o.door) { let lo = 99; for (const u of [-0.5, 0.5]) { const q = W.P(o.s + u * o.w, 0, 0.5); lo = Math.min(lo, net.heightAt(q[0], q[2], null, 0.5) ?? 99); } if (o.y - lo > 0.35) o.stoop = lo - 0.1; }
+    }
     // Ground floor on the street side.
     function street() {
-        const g = h.t.ground, y = h.base, H = h.g0, door = (s, w, hh, cell, head = 0) => out.push({ s, y, w, h: hh, kind: 'door', cell, head, k: 0 }), win = s => { const ww = Math.min(w, bay * 0.45), hh = Math.min(h0, 1.4); out.push({ s, y: y + (z === 'w' ? 1.0 : 1.15), w: ww, h: hh, kind: 'win', cell: PART[style === 'french' ? 'small' : style], head: style === 'round' || style === 'gothic' ? 1 : 0, shut: z === 'w' ? 1 : 0, seed: h.seed * 3 & 255, k: 0 }); }, flip = h.seed % 2;
+        const g = h.t.ground, y = h.base, H = h.g0, door = (s, w, hh, cell, head = 0) => out.push({ s, y, w, h: hh, kind: 'door', cell, head, k: 0 }), win = s => { const ww = Math.min(w, bay * 0.45), hh = Math.min(h0, 1.4); out.push({ s, y: y + (z === 'w' ? 1.0 : 1.15), w: ww, h: hh, kind: 'win', cell: PART[style === 'french' ? 'small' : style], head: style === 'round' || style === 'gothic' ? 1 : 0, shut: z === 'w' ? 1 : 0, seed: h.seed * 3 & 255, k: 0 }); };
+        // The door is at the end where the street is nearer to the floor, or the stairs would run over it.
+        const off = (s, w) => Math.max(0.3, Math.abs(paving(s, w) - y)), e0 = off(0.75, 1), e1 = off(W.len - 0.75, 1), flip = Math.abs(e0 - e1) > 0.05 ? +(e0 < e1) : h.seed % 2;
         if (g === 'shop') { const d = 1.0, at = flip ? 0.75 : W.len - 0.75, a = flip ? 1.55 : 0.4, b = flip ? W.len - 0.4 : W.len - 1.55, m = b - a > 3.6 ? 2 : 1; door(at, d, 2.35, [0, 1]); for (let i = 0; i < m; i++) { const s0 = mix(a, b, i / m) + 0.06, s1 = mix(a, b, (i + 1) / m) - 0.06; out.push({ s: (s0 + s1) / 2, y: y + 0.55, w: s1 - s0, h: 2.0, kind: 'shop', awn: h.seed % 5 < 3, first: !i, k: 0 }); } }
         else if (g === 'arcade') { const m = Math.max(2, Math.round(W.len / 2.9)), b = W.len / m; for (let i = 0; i < m; i++) out.push({ s: (i + 0.5) * b, y, w: b - 0.62, h: Math.min(3.0, H - 0.55), kind: 'arch', head: 1, door: i === (flip ? 0 : m - 1), k: 0 }); }
         else if (g === 'gate') { const s = W.len * (flip ? 0.36 : 0.64); door(s, 2.5, 3.0, [1, 1], 1); if (W.len > 6.2) win(flip ? W.len - 1.15 : 1.15); }
-        else { const i = Math.floor(h.seed / 3) % n; for (let b = 0; b < n; b++) if (b === i) door((b + 0.5) * bay, z === 'w' ? 1.05 : 1.2, z === 'w' ? 2.2 : 2.55, z === 'w' ? [flip, 0] : [g === 'arch' ? 0 : flip, 0], g === 'door' && z !== 'w' && !flip ? 0 : 1); else win((b + 0.5) * bay); }
+        else { let i = Math.floor(h.seed / 3) % n; for (let b = 0; b < n; b++) if (off((b + 0.5) * bay, 1.2) < off((i + 0.5) * bay, 1.2) - 0.05) i = b; for (let b = 0; b < n; b++) if (b === i) door((b + 0.5) * bay, z === 'w' ? 1.05 : 1.2, z === 'w' ? 2.2 : 2.55, z === 'w' ? [flip, 0] : [g === 'arch' ? 0 : flip, 0], g === 'door' && z !== 'w' && !flip ? 0 : 1); else win((b + 0.5) * bay); }
     }
 }
 
@@ -136,20 +151,24 @@ export function buildHouse(g, h, lv, town, bare = false) {
         } else if (o.kind === 'door') {
             face(W, l, r, y, top, back, dyed(L.DOOR, doorHue), part(...o.cell));
             const w = z === 'w' ? 0.13 : 0.2, q = z === 'w' ? tile(L.PLASTER, h.seed % 3 ? 0xf0e2c0 : BLUE, 20) : trim; for (const [a, c] of [[l - w, l], [r, r + w]]) strip(W, a, c, y, spring, 0.05, q, false); if (o.head) hood(W, o, A, w, 0.05, q); else strip(W, l - w, r + w, top, top + 0.22, 0.09, q, true);
-            strip(W, l - 0.1, r + 0.1, y - 0.12, y + 0.02, 0.18, trim, false);
+            strip(W, l - 0.1, r + 0.1, y - 0.12, y + 0.02, 0.18, trim, false); if (o.stoop) stoop(W, o);
         } else if (o.kind === 'shop') { shop(W, o, l, r, y, top, back); }
         else if (o.kind === 'arch') {
-            if (o.door) face(W, o.s - 0.55, o.s + 0.55, y, y + 2.3, back + 0.01, dyed(L.DOOR, doorHue), part(0, 1)); face(W, l, r, y, top, back, o.door ? foot : mapped(L.SHOP, 0xffffff, 150), o.door ? undefined : part(h.shop & 1, h.shop >> 1 & 1)); hood(W, o, A, 0.2, 0.05); if (o.door && h.shop) sign(W, 0.4, W.len - 0.4, h.base + 3.12, h.base + 3.12 + 0.42, 0.06);
+            if (o.stoop) stoop(W, o); if (o.door) face(W, o.s - 0.55, o.s + 0.55, y, y + 2.3, back + 0.01, dyed(L.DOOR, doorHue), part(0, 1)); face(W, l, r, y, top, back, ...(o.door ? [foot] : inside(W, o))); hood(W, o, A, 0.2, 0.05); if (o.door && h.shop) sign(W, 0.4, W.len - 0.4, h.base + 3.12, h.base + 3.12 + 0.42, 0.06);
         } else if (o.kind === 'loggia') { face(W, l, r, y, top, back, { ...M, c: M.c.map(v => v * 0.62) }); face(W, o.s - 0.45, o.s + 0.45, y, y + 1.6, back + 0.02, pane(h.seed + o.s * 9), part(0, 1)); hood(W, o, A, 0.12, 0.04); strip(W, l - 0.1, r + 0.1, y - 0.1, y, 0.1, trim, true); }
     }
     function hood(W, o, A, w, out, m = trim) { const c = [o.s, A[0][1]], up = p => { const dx = p[0] - c[0], dy = p[1] - c[1], k = Math.hypot(dx, dy) || 1; return [p[0] + dx / k * w, p[1] + dy / k * w]; }; for (let i = 0; i < A.length - 1; i++) { const a = A[i], b = A[i + 1], e = up(a), f = up(b); g.panel(W.P(a[0], a[1], out), W.P(b[0], b[1], out), W.P(f[0], f[1], out), W.P(e[0], e[1], out), m); g.panel(W.P(e[0], e[1], out), W.P(f[0], f[1], out), W.P(f[0], f[1], 0), W.P(e[0], e[1], 0), m); g.panel(W.P(a[0], a[1], -0.02), W.P(b[0], b[1], -0.02), W.P(b[0], b[1], out), W.P(a[0], a[1], out), m); } }
     function sign(W, s0, s1, y0, y1, o) { const i = h.shop - 1, r = i % 12, v0 = r / 12 + 0.004, v1 = (r + 1) / 12 - 0.004, long = Math.min(s1 - s0, (y1 - y0) * 9), c = (s0 + s1) / 2; face(W, c - long / 2, c + long / 2, y0, y1, o, { ...mapped(i < 12 ? L.SIGN : L.SIGN2, 0xffffff, 46) }, [[0, v1], [1, v1], [1, v0], [0, v0]]); return [c - long / 2, c + long / 2]; }
+    // The room behind a shop window: one shop over the whole front of the house.
+    function inside(W, o) { return room(TRADE[TRADES[Math.max(0, h.shop - 1)][0]], h.seed % 3, W.len - 0.3, o.s - o.w / 2 - 0.15, o.s + o.w / 2 - 0.15, o.y - h.base, o.y + o.h - h.base, doorHue); }
     function shop(W, o, l, r, y, top, back) {
-        face(W, l, r, y, top, back, mapped(L.SHOP, 0xffffff, 190), part(h.shop & 1, h.shop >> 1 & 1)); const wood = tile(L.TIMBER, doorHue, 20); void wood;
+        face(W, l, r, y, top, back, ...inside(W, o));
         strip(W, l - 0.06, r + 0.06, y - 0.08, y, 0.1, trim, true); strip(W, l - 0.06, r + 0.06, h.base, y - 0.08, 0.05, tile(L.PLASTER, doorHue, 24, 0.9), false);
         if (o.first && h.shop) { strip(W, 0.35, W.len - 0.35, h.base + 2.84, h.base + 3.34, 0.07, tile(L.PLASTER, doorHue, 24, 0.8), true); sign(W, 0.4, W.len - 0.4, h.base + 2.88, h.base + 3.30, 0.085); }
         if (o.awn) awning(W, l - 0.12, r + 0.12, h.base + 2.80, 1.05);
     }
+    // Two steps of stone where a stair lane falls away before a door.
+    function stoop(W, o) { const m = tile(L.STONE, 0xe2d6c0, 30), l = o.s - Math.min(0.75, o.w / 2 + 0.1), r = 2 * o.s - l, y = o.y - 0.02; box(W, l, r, o.stoop, y, 0, 0.34, m); if (y - o.stoop > 0.55) box(W, l, r, o.stoop, (y + o.stoop) / 2, 0.3, 0.62, m); }
     function awning(W, s0, s1, y, out) {
         const c = dyed(L.CLOTH, [0xc8372d, 0x2f6fae, 0xe0a030, 0x3b8055][h.seed % 4]), k = (s1 - s0) / 2.2, y1 = y - 0.52, P = [W.P(s0, y1, out), W.P(s1, y1, out), W.P(s1, y, 0.08), W.P(s0, y, 0.08)], uv = [[0, 1], [k, 1], [k, 0], [0, 0]]; g.panel(...P, c, uv);
         g.panel(P[1], P[0], P[3], P[2], { ...c, c: c.c.map(v => v * 0.6) }, [uv[1], uv[0], uv[3], uv[2]]); g.panel(W.P(s0, y1 - 0.2, out), W.P(s1, y1 - 0.2, out), P[1], P[0], c, uv); g.panel(W.P(s1, y1 - 0.2, out), W.P(s0, y1 - 0.2, out), P[0], P[1], c, uv);
@@ -176,9 +195,9 @@ export function buildHouse(g, h, lv, town, bare = false) {
             if (o.shut === 1 || o.shut === 3) { face(W, l - hw, l, y, top, 0.05, sh, [[0, 1], [0.5, 1], [0.5, 0], [0, 0]]); if (o.shut === 1) face(W, r, r + hw, y, top, 0.05, sh, [[0.5, 1], [1, 1], [1, 0], [0.5, 0]]); }
             if (!o.bal) face(W, l - 0.1, r + 0.1, y - 0.1, y, 0.06, trim); if (z !== 'w' && W.i === 0) face(W, l - 0.1, r + 0.1, top, top + 0.13, 0.05, trim);
             if (o.bal) balcony(W, o); if (o.box) face(W, l, r, y - 0.04, y + 0.3, 0.2, tile(L.FLOWERS, 0xffffff, 9));
-        } else if (o.kind === 'door') { face(W, l - 0.15, r + 0.15, y, top + 0.18, 0.03, trim); face(W, l, r, y, top, 0.05, dyed(L.DOOR, doorHue), part(...o.cell)); }
-        else if (o.kind === 'shop') { face(W, l, r, y, top, 0.03, mapped(L.SHOP, 0xffffff, 190), part(h.shop & 1, h.shop >> 1 & 1)); if (o.first) sign(W, 0.4, W.len - 0.4, h.base + 2.88, h.base + 3.30, 0.06); if (o.awn) awning(W, l - 0.12, r + 0.12, h.base + 2.80, 1.05); }
-        else { const A = archOf(o), base_ = [W.P(l, y, 0.03), W.P(r, y, 0.03)], m = o.kind === 'arch' && !o.door ? mapped(L.SHOP, 0xb8b0a4, 120) : { ...dark, c: [0.09, 0.075, 0.06] }, c = part(h.shop & 1, h.shop >> 1 & 1), u = (s, yy) => [mix(c[0][0], c[1][0], (s - l) / o.w), mix(c[0][1], c[2][1], (yy - y) / o.h)]; let q = base_[1], qu = u(r, y); for (const a of [...A].reverse()) { const e = W.P(a[0], a[1], 0.03), eu = u(...a); g.facet(base_[0], q, e, m, u(l, y), qu, eu); q = e; qu = eu; } }
+        } else if (o.kind === 'door') { if (o.stoop) stoop(W, o); face(W, l - 0.15, r + 0.15, y, top + 0.18, 0.03, trim); face(W, l, r, y, top, 0.05, dyed(L.DOOR, doorHue), part(...o.cell)); }
+        else if (o.kind === 'shop') { face(W, l, r, y, top, 0.03, ...inside(W, o)); if (o.first) sign(W, 0.4, W.len - 0.4, h.base + 2.88, h.base + 3.30, 0.06); if (o.awn) awning(W, l - 0.12, r + 0.12, h.base + 2.80, 1.05); }
+        else { const A = archOf(o), base_ = [W.P(l, y, 0.03), W.P(r, y, 0.03)], [m, c] = o.kind === 'arch' && !o.door ? inside(W, o) : [{ ...dark, c: [0.09, 0.075, 0.06] }, part(0, 0)], u = (s, yy) => [mix(c[0][0], c[1][0], (s - l) / o.w), mix(c[0][1], c[2][1], (yy - y) / o.h)]; let q = base_[1], qu = u(r, y); for (const a of [...A].reverse()) { const e = W.P(a[0], a[1], 0.03), eu = u(...a); g.facet(base_[0], q, e, m, u(l, y), qu, eu); q = e; qu = eu; } }
     }
     // Under a storey that stands out over the street: floor and brackets.
     function under(p, W) { const y = p.y0, d = p.over, m = tile(L.TIMBER, 0x8a6440, 20); g.panel(W.P(0, y, -d), W.P(W.len, y, -d), W.P(W.len, y, 0), W.P(0, y, 0), m); if (lv === 2) for (let s = 0.35; s < W.len; s += 1.1) { const a = 0.07; g.panel(W.P(s - a, y - 0.5, -d), W.P(s + a, y - 0.5, -d), W.P(s + a, y - 0.06, -0.04), W.P(s - a, y - 0.06, -0.04), m); g.panel(W.P(s + a, y - 0.5, -d), W.P(s + a, y, -d), W.P(s + a, y, -0.04), W.P(s + a, y - 0.06, -0.04), m); g.panel(W.P(s - a, y, -d), W.P(s - a, y - 0.5, -d), W.P(s - a, y - 0.06, -0.04), W.P(s - a, y, -0.04), m); } }

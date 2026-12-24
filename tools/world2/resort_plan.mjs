@@ -6,7 +6,8 @@ import fs from 'node:fs';
 import { heightFn } from '../../js/world2/terrain.js';
 import { createNet, along } from '../../js/world2/resort/net.js';
 import { toText, packStreets, unpackStreets, packHouses, unpackHouses } from '../../js/world2/resort/codec.js';
-import { TYPES, WALLS, TRADES, FLOOR, GROUND } from '../../js/world2/resort/types.js';
+import { TYPES, WALLS, TRADES, SERVES, FLOOR, GROUND } from '../../js/world2/resort/types.js';
+import { T as TRADE, pickTrades } from '../../js/world2/shops.js';
 import { ZONE, encode, decode, createGround, hills } from '../../js/world2/resort/ground.js';
 import { HARB, authored, contours, links, smooth, solve, proj, random, GRADE } from './resort_net.mjs';
 
@@ -216,8 +217,14 @@ for (const id of order) for (const q of [1, -1]) {
         if (zone === 'w' && hr() < 0.30) { s += between(1.4, 3.4); lastEnd = -9; } else if (st.k !== 'prom' && hr() < 0.03) { s += between(1.6, 2.6); lastEnd = -9; }
     }
 }
-// Shops: the ground floors that have a shop front, on drivable streets and squares.
-{ let n = 0; for (const o of houses) if (TYPES[o.type].ground === 'shop' || TYPES[o.type].ground === 'arcade') o.shop = 1 + (n++ * 7 + (o.seed & 3)) % TRADES.length; }
+// Shops: the ground floors that have a shop front, on drivable streets and squares. No shop has the trade of another
+// one within 16 m; the seafront is for eating and drinking first. Of the names of a trade, the one used least.
+{
+    const list = houses.filter(o => ['shop', 'arcade'].includes(TYPES[o.type].ground)), at = o => [(o.q[0][0] + o.q[1][0]) / 2, (o.q[0][1] + o.q[1][1]) / 2], P = list.map(at), all = [...new Set(TRADES.map(t => TRADE[t[0]]))], eat = SERVES.map(t => TRADE[t]), used = TRADES.map(() => 0);
+    const shops = list.map((o, i) => ({ o, trade: -1, near: list.flatMap((_, k) => k !== i && Math.hypot(P[k][0] - P[i][0], P[k][1] - P[i][1]) < 16 ? [k] : []) }));
+    pickTrades(shops, 3737, s => { const taken = s.near.map(k => shops[k].trade), food = streets[s.o.st].k === 'prom' ? eat.filter(t => !taken.includes(t)) : []; return food.length ? food : all; });
+    for (const s of shops) { let best = -1; TRADES.forEach((t, k) => { if (TRADE[t[0]] === s.trade && (best < 0 || used[k] < used[best])) best = k; }); used[best]++; s.o.shop = best + 1; }
+}
 {
     const by = {}; for (const o of houses) by[TYPES[o.type].id] = (by[TYPES[o.type].id] || 0) + 1;
     const z = { h: 0, w: 0, o: 0 }; for (const o of houses) z[o.zone]++;

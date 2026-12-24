@@ -5,7 +5,7 @@ import { unpackStreets } from './codec.js';
 import { createNet, along } from './net.js';
 import { ZONE, DEEP, decode, createGround, hills } from './ground.js';
 
-export const FILES = ['land.js', 'data.js', 'codec.js', 'net.js', 'ground.js', 'types.js', 'index.js', 'worker.js', 'jobs.js', 'plan.js', 'geo.js', 'streets.js', 'house.js', 'landmarks.js', 'props.js', 'solids.js', 'material.js', 'paint.js'].map(f => 'resort/' + f).concat('fountains.js', 'cbd/geometry.js', 'cbd/material.js', 'bay/geo.js', 'bay/material.js', 'bay/props.js', 'bay/paint.js');
+export const FILES = ['land.js', 'data.js', 'codec.js', 'net.js', 'ground.js', 'types.js', 'index.js', 'worker.js', 'jobs.js', 'plan.js', 'geo.js', 'streets.js', 'house.js', 'landmarks.js', 'props.js', 'solids.js', 'material.js', 'paint.js'].map(f => 'resort/' + f).concat('fountains.js', 'shops.js', 'cbd/geometry.js', 'cbd/material.js', 'bay/geo.js', 'bay/material.js', 'bay/props.js', 'bay/paint.js');
 export const streets = unpackStreets(STREETS), squares = SQUARES.map(q => ({ ...q }));
 export const net = createNet(streets, squares);
 export const ground = createGround(decode(RASTER));

@@ -35,6 +35,36 @@ const PAVED = [[LANDMARKS.cathedral, 42], [LANDMARKS.brick, 25], [LANDMARKS.blue
 const court = (town, x, z) => PAVED.some(([p, r]) => Math.hypot(p.x - x, p.z - z) < r) || [[7, 0], [-7, 0], [0, 7], [0, -7], [5, 5], [-5, 5], [5, -5], [-5, -5]].reduce((n, [a, b]) => n + (town.houseAt(x + a, z + b) ? 1 : 0), 0) > 1;
 // Ground runs on under the bridges of the coast road, but only where it lies well below them.
 const under = (x, z) => z > 362 && ground.at(x, z) < (net.heightAt(x, z) ?? 0) - 2 ? q => isDeck(q, x, z) : null;
+// No ground inside a house, and in the narrow gap between its front and the paving none higher than the paving: the land
+// behind a house on a slope would come out through its doors and shop windows. Lots by cell of the ground grid, each
+// with its four sides [x, z, normal outwards]; the first is the front, moved out by GAP.
+const GAP = 0.6, LOTS = new WeakMap();
+function lotsOf(town) {
+    let grid = LOTS.get(town); if (grid) return grid;
+    LOTS.set(town, grid = new Map()); const { x0, z0, step, nx } = ZONE;
+    for (const h of town.houses) {
+        const cx = h.q.reduce((v, p) => v + p[0], 0) / 4, cz = h.q.reduce((v, p) => v + p[1], 0) / 4, S = h.q.map((a, i) => { const b = h.q[(i + 1) % 4], l = Math.hypot(b[0] - a[0], b[1] - a[1]), n = [(b[1] - a[1]) / l, (a[0] - b[0]) / l], k = (a[0] - cx) * n[0] + (a[1] - cz) * n[1] < 0 ? -1 : 1, o = i ? -0.05 : GAP; return [a[0] + n[0] * k * o, a[1] + n[1] * k * o, n[0] * k, n[1] * k]; });
+        const lot = { h, S, front: [h.q[0][0], h.q[0][1], S[0][2], S[0][3]] }, X = h.q.map(p => p[0]), Z = h.q.map(p => p[1]);
+        for (let j = Math.floor((Math.min(...Z) - GAP - z0) / step); j <= (Math.max(...Z) + GAP - z0) / step; j++) for (let i = Math.floor((Math.min(...X) - GAP - x0) / step); i <= (Math.max(...X) + GAP - x0) / step; i++) { const k = j * nx + i; if (!grid.has(k)) grid.set(k, []); grid.get(k).push(lot); }
+    }
+    return grid;
+}
+// Cuts a polygon by the lots: [polygon, house whose front it lies before or null].
+function carve(P, lots) {
+    const side = (P, [x, z, nx, nz], out) => { const R = []; for (let i = 0; i < P.length; i++) { const a = P[i], b = P[(i + 1) % P.length], k = out ? 1 : -1, p = k * ((a[0] - x) * nx + (a[1] - z) * nz), r = k * ((b[0] - x) * nx + (b[1] - z) * nz); if (p >= 0) R.push(a); if (p > 0 && r < 0 || p < 0 && r > 0) R.push(a.map((v, q) => v + (b[q] - v) * p / (p - r))); } return R; };
+    const real = P => { let s = 0; for (let i = 0; i < P.length; i++) { const a = P[i], b = P[(i + 1) % P.length]; s += a[0] * b[1] - b[0] * a[1]; } return P.length > 2 && Math.abs(s) > 1e-3; };
+    let list = [[P, null]];
+    for (const { h, S, front } of lots) {
+        const next = [];
+        for (const [Q, low] of list) {
+            if (S.some(([x, z, nx, nz]) => Q.every(p => (p[0] - x) * nx + (p[1] - z) * nz >= 0))) { next.push([Q, low]); continue; }
+            let rest = Q; for (const e of S) { const o = side(rest, e, true); if (real(o)) next.push([o, low]); rest = side(rest, e, false); if (!real(rest)) break; }
+            if (real(rest)) { const o = side(rest, front, true); if (real(o)) next.push([o, low || h]); }
+        }
+        list = next;
+    }
+    return list;
+}
 // Every piece of ground in a box: `face(P, m)` gets corners [x, y, z], `riser(a, b, y0a, y1a, y0b, y1b)` an upright wall
 // of a terrace, its low side on the right of a -> b seen from above.
 // `rough`: open ground in pieces of twice the size where that moves nothing by more than 25 cm.
@@ -57,7 +87,7 @@ export function eachGround(box, town, face, riser, rough = false) {
     };
     // under one house or another: nothing of it can be seen
     const hidden = ([A, B, C]) => [[1, 0, 0], [0, 1, 0], [0, 0, 1], [0.5, 0.5, 0], [0, 0.5, 0.5], [0.5, 0, 0.5], [0.34, 0.33, 0.33]].every(([a, b, c]) => town.houseAt(A[0] * a + B[0] * b + C[0] * c, A[1] * a + B[1] * b + C[1] * c));
-    const EDGE = rough ? 0.45 : -0.1;          // the rough level runs on under the edge of the paving
+    const LOT = lotsOf(town), EDGE = rough ? 0.45 : -0.1;          // the rough level runs on under the edge of the paving
     for (let j = 0; j < nz - 1; j++) {
         const cz = z0 + (j + 0.5) * step; if (cz < box[2] || cz >= box[3]) continue;
         for (let i = 0; i < nx - 1; i++) {
@@ -72,7 +102,9 @@ export function eachGround(box, town, face, riser, rough = false) {
                 const A = V(2 * i + a * w, 2 * j + b * w), B = V(2 * i + (a + 1) * w, 2 * j + b * w), C = V(2 * i + (a + 1) * w, 2 * j + (b + 1) * w), D = V(2 * i + a * w, 2 * j + (b + 1) * w);
                 for (const tri of [[A, C, B], [A, D, C]]) {
                     if (built && hidden(tri)) continue;
-                    let P = tri; if (P.some(p => p[4] > EDGE)) P = cut(P, 4, EDGE, true); if (P.length < 3) continue;
+                    let whole = tri; if (whole.some(p => p[4] > EDGE)) whole = cut(whole, 4, EDGE, true); if (whole.length < 3) continue;
+                    for (const [P, low] of LOT.has(k) ? carve(whole, LOT.get(k)) : [[whole, null]]) {
+                    if (low) { face(P.map(p => [p[0], Math.min(p[2], net.heightAt(p[0] + low.nx * 0.5, p[1] + low.nz * 0.5, null, 0.5) ?? low.base) - (p[4] > -0.1 && rough ? 0.12 : 0.02), p[1]]), yard); continue; }
                     const h0 = Math.min(...P.map(p => p[2])), h1 = Math.max(...P.map(p => p[2])), step_ = Math.max(...P.map(p => p[3])) > 0.02;
                     if (h1 < DEEP) continue;
                     if (!step_) { face(P.map(p => [p[0], p[2] - (p[4] > -0.1 && rough ? 0.12 : 0), p[1]]), yard); continue; }
@@ -85,6 +117,7 @@ export function eachGround(box, town, face, riser, rough = false) {
                         let [s, t] = E, y = n * TERRACE; const lo = p => y + p[3] * (tread(n - 1) - y), hi = p => y + p[3] * (tread(n) - y);
                         if ((t[0] - s[0]) * -gz + (t[1] - s[1]) * gx < 0) [s, t] = [t, s];      // from the low side: s on the left
                         if (Math.max(s[3], t[3]) > 0.04) riser([s[0], s[1]], [t[0], t[1]], lo(s), hi(s), lo(t), hi(t), yard);
+                    }
                     }
                 }
             }

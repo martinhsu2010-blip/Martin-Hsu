@@ -9,6 +9,10 @@ import { along } from '../../js/world2/resort/net.js';
 import { town, forget, BEACHES } from '../../js/world2/resort/plan.js';
 import { colliders } from '../../js/world2/resort/solids.js';
 import { HULLS } from '../../js/world2/resort/props.js';
+import { Mesh } from '../../js/world2/resort/geo.js';
+import { buildGround, TILES } from '../../js/world2/resort/streets.js';
+import { sides, prisms, openings } from '../../js/world2/resort/house.js';
+import { TRADES } from '../../js/world2/resort/types.js';
 
 const out = [], gate = (id, ok, rows) => { out.push(ok); console.log(`${ok ? 'PASS' : 'FAIL'} ${id}`); for (const [k, v] of Object.entries(rows)) console.log(`   ${k}: ${typeof v === 'string' ? v : JSON.stringify(v)}`); };
 const r1 = v => +v.toFixed(1), r2 = v => +v.toFixed(2), r3 = v => +v.toFixed(3), t = town(), { net, streets, squares } = L;
@@ -72,10 +76,26 @@ const drives = streets.filter(s => !['step', 'pier', 'mole'].includes(s.k)), ste
         for (const [X, Z] of pts) { if (H[0] && t.houseAt(X, Z)) { add(k + 'InHouse', r1(x), r1(z)); break; } } if (inMark(x, y, z, 0)) add(k + 'InLandmark', r1(x), r1(z));
         const g = L.floorAt(x, z, y + 0.4); if (g === null ? Math.abs(L.withTown(() => -99)(x, z) - y) > 0.6 : Math.abs(g - y) > 0.45) add(k + 'NotOnGround', r1(x), r2(y), r1(z), g === null ? null : r2(g));
         const o = net.owner(x, z); if (o && o.id < streets.length) { const st = streets[o.id], c = along(st, 0); void c; const need = st.k === 'step' ? 1.1 : st.k === 'lane' ? 2.25 : 2.6, mid = st.half - o.d, body = k === 'cafe' ? 0.45 : k === 'parasol' ? 0.1 : k === 'car' ? 0 : R[k]; if (k !== 'bollard' && k !== 'car' && mid - body < need && (st.k === 'step' || st.k === 'lane' || st.k === 'main') && !squares.some(q => Math.hypot(q.x - x, q.z - z) < q.r)) add(k + 'NarrowsStreet', st.k, r1(x), r1(z), r2(mid - body)); } } }
+    // The front of every house: no ground of the yard comes out through it, no paving over the foot of a door or window,
+    // nothing stands before a door; and no shop has the trade of another one within 16 m.
+    const front = h => sides(prisms(h).list[0].ring)[0], paved = (W, s, o) => { const a = W.P(s, 0, o + 0.5); return net.heightAt(a[0], a[2], null, 0.5); }, tris = new Map(), key = (x, z) => Math.floor(x / 4) * 4096 + Math.floor(z / 4);
+    for (const b of TILES) { const g = new Mesh(90000); for (const _ of buildGround(g, b, t, 2)) void _; for (let i = 0; i < g.n; i += 3) { const T = [0, 1, 2].map(k => { const v = g.i[i + k] * 3; return [g.pos[v], g.pos[v + 1], g.pos[v + 2]]; }); for (const k of new Set(T.map(p => key(p[0], p[2])))) { if (!tris.has(k)) tris.set(k, []); tris.get(k).push(T); } } }
+    let frontOpenings = 0, doors = 0, highestDoorstep = 0; const things = ['cafe', 'pot', 'bench', 'barrel', 'crate', 'scooter', 'car', 'bollard'].flatMap(k => (t.props[k] || []).map(p => [k, p[0], p[2]]));
+    for (const h of H) {
+        const W = front(h), seen = new Set(); let worst = 0;
+        for (let s = 0; s <= W.len; s += 2) for (const o of [-1, 1]) { const p = W.P(s, 0, o); for (const T of tris.get(key(p[0], p[2])) || []) { if (seen.has(T)) continue; seen.add(T); for (let u = 0; u <= 8; u++) for (let w = 0; w <= 8 - u; w++) { const q = [0, 1, 2].map(c => (T[0][c] * u + T[1][c] * w + T[2][c] * (8 - u - w)) / 8), x = q[0] - W.a[0], z = q[2] - W.a[1], a = x * W.r[0] + z * W.r[1], b = x * W.n[0] + z * W.n[1]; if (a > 0.15 && a < W.len - 0.15 && b > 0 && b < 0.5) worst = Math.max(worst, q[1] - (paved(W, a, b) ?? h.base)); } } }
+        if (worst > 0.3) add('groundThroughFront', h.id, r2(worst));
+        for (const o of openings(h, prisms(h).list[0], W, prisms(h).Y, t.houseAt)) {
+            if (o.k !== 0) continue; frontOpenings++; const door = o.kind === 'door' || o.door; let hi = -99, lo = 99; for (let u = -0.45; u <= 0.46; u += 0.15) { const y = paved(W, o.s + u * o.w, 0); if (y !== null) { hi = Math.max(hi, y); lo = Math.min(lo, y); } }
+            if (hi - o.y > (door || o.kind === 'arch' ? 0.3 : 0.05)) add('openingUnderPaving', h.id, o.kind, r2(hi - o.y));
+            if (door) { doors++; if (lo < 90) highestDoorstep = Math.max(highestDoorstep, o.y - lo); const c = W.P(o.s, 0, 0.6); for (const [k, x, z] of things) { const dx = x - c[0], dz = z - c[2]; if (Math.abs(dx * W.r[0] + dz * W.r[1]) < Math.min(0.6, o.w / 2) + R[k] * 0.7 - 0.1 && Math.abs(dx * W.n[0] + dz * W.n[1]) < 0.5) add(k + 'BeforeDoor', h.id, r1(x), r1(z)); } }
+        }
+    }
+    const shops = H.filter(h => h.shop), mid = h => [(h.q[0][0] + h.q[1][0]) / 2, (h.q[0][1] + h.q[1][1]) / 2]; shops.forEach((h, i) => { for (const o of shops.slice(i + 1)) if (TRADES[h.shop - 1][0] === TRADES[o.shop - 1][0] && Math.hypot(mid(h)[0] - mid(o)[0], mid(h)[1] - mid(o)[1]) < 16) add('sameTradeNear', h.id, o.id); });
     let treeOnStreet = 0; for (const [k, x, y, z, s] of t.trees) { if (t.houseAt(x, z)) add('treeInHouse', k, r1(x), r1(z)); if (inMark(x, y + 1, z, 0.1)) add('treeInLandmark', k, r1(x), r1(z)); const o = net.owner(x, z); if (o && o.id < streets.length && streets[o.id].k !== 'prom' && !squares.some(q => Math.hypot(q.x - x, q.z - z) < q.r + 0.5)) { treeOnStreet++; add('treeOnStreet', k, r1(x), r1(z), streets[o.id].k); } void s; }
     const kinds = {}, zones = {}; for (const h of H) { kinds[h.type] = (kinds[h.type] || 0) + 1; zones[h.zone] = (zones[h.zone] || 0) + 1; }
     const alike = t.alike ?? null, show = Object.fromEntries(Object.entries(bad).map(([k, v]) => [k, [v.length, ...v.slice(0, 4)]]));
-    gate('RS5 outlines', !Object.keys(bad).length && Object.keys(kinds).length >= 16, { houses: H.length, types: Object.keys(kinds).length, kinds, zones, comparedPairs: pairs, largestFootGapM: r2(gap), at: gapAt, faults: show, props: counts, treeOnStreet, trees: t.trees.length, alike });
+    gate('RS5 outlines', !Object.keys(bad).length && Object.keys(kinds).length >= 16, { houses: H.length, types: Object.keys(kinds).length, kinds, zones, comparedPairs: pairs, largestFootGapM: r2(gap), at: gapAt, frontOpenings, doors, highestDoorstepM: r2(highestDoorstep), shops: shops.length, faults: show, props: counts, treeOnStreet, trees: t.trees.length, alike });
 }
 // ---- RS6
 {

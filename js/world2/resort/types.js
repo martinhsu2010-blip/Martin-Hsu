@@ -34,7 +34,10 @@ export const WALLS = {
 export const SHUTTERS = { h: [0x2f6b4f, 0x3f7f63, 0x2f5f7a, 0x7a3b2a, 0x4f7f8f, 0x6b7f3f], w: [0x1f63b5, 0x2a78c4, 0x1b4f98, 0x3b8fd0], o: [0x2f5d45, 0x5f3a26, 0x3c6a78, 0x6f7a4a, 0x7f4a30] };
 export const DOORS = { h: [0x2f4f7a, 0x5a3322, 0x2f6b4f, 0x7a2f2a], w: [0x1f63b5, 0x2a78c4, 0x174a90], o: [0x5a3322, 0x44301f, 0x2f4f3f, 0x6b3a22] };
 export const FLOOR = { h: 3.05, w: 3.0, o: 3.15, s: 3.05 }, GROUND = { h: 3.7, w: 3.0, o: 3.7, s: 3.6 };
-// Trades and invented shop names: signs of their own until js/world2/shops.js is on main.
-export const TRADES = [['bakery', 'Forno Nerina'], ['gelato', 'Gelo Limone'], ['fish', 'Pescheria Onda'], ['cafe', 'Caffe Ventola'], ['trattoria', 'Da Mirtilla'], ['ceramics', 'Terra Azzurra'], ['grocer', 'Orto Piccolo'], ['wine', 'Cantina Selce'],
-    ['flowers', 'Fiori di Gesso'], ['books', 'Libreria Risacca'], ['linen', 'Lino Bianco'], ['leather', 'Cuoio Dorato'], ['sweets', 'Dolce Brina'], ['tailor', 'Sarta Celeste'], ['barber', 'Barbiere Gino'], ['boats', 'Vele e Remi'],
-    ['olives', 'Olio Antico'], ['cheese', 'Cacio Vecchio'], ['toys', 'La Trottola'], ['pharmacy', 'Farmacia Salvia'], ['lemons', 'Casa Limoncina'], ['jewels', 'Corallo Fino'], ['hats', 'Paglia e Sole'], ['paper', 'Carta Marina']];
+// Invented shop names, each with the trade of js/world2/shops.js (T-036) that its room shows. A house holds the number
+// of its name + 1; the plan gives no shop the trade of a neighbour.
+export const TRADES = [['deli', 'Forno Nerina'], ['icecream', 'Gelo Limone'], ['restaurant', 'Osteria Onda'], ['cafe', 'Caffe Ventola'], ['restaurant', 'Da Mirtilla'], ['gallery', 'Terra Azzurra'], ['deli', 'Orto Piccolo'], ['bar', 'Cantina Selce'],
+    ['florist', 'Fiori di Gesso'], ['books', 'Libreria Risacca'], ['fashion', 'Lino Bianco'], ['shoes', 'Cuoio Dorato'], ['cafe', 'Dolce Brina'], ['fashion', 'Sarta Celeste'], ['bar', 'Bar Ventaglio'], ['records', 'Dischi Marea'],
+    ['deli', 'Olio Antico'], ['restaurant', 'Cacio Vecchio'], ['gallery', 'La Trottola'], ['florist', 'Erbe di Salvia'], ['icecream', 'Casa Limoncina'], ['jeweller', 'Corallo Fino'], ['shoes', 'Passo Lento'], ['books', 'Carta Marina']];
+// Tables stand only where something is served.
+export const SERVES = ['bar', 'cafe', 'restaurant', 'icecream', 'deli'];

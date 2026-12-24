@@ -5,12 +5,14 @@
 //   0 tiled by world position, p = tile in decimetres, t = light of the lamps near by (0-255), baked by jobs.js
 //   1 mapped by uv, p = glow of the alpha at night, t as for 0      2 far wall: uv = [bays, storeys], painted windows, t = seed, p = shutters
 //   3 window: glass where alpha is set, t = seed                    4 light: p / 25 = strength
-//   5 mapped by uv, the colour goes where alpha is set, t as for 0  8 polished metal or glass, p = reflection
+//   5 mapped by uv, the colour goes where alpha is set, t as for 0  6 shop window: the room of shops.js, encoded by room() in geo.js
+//   8 polished metal or glass, p = reflection
 // Instances: t = 1 marks what takes the colour of the instance. Alpha of the vertex colour: sector (255: none); a far
 // house or tree folds away in the frame in which its sector shows a nearer level.
 import { lin } from '../cbd/geometry.js';
 import { L, LAYERS } from './paint.js';
 import { SHUTTERS } from './types.js';
+import { shopGlsl, shopUniform, measure } from '../shops.js';
 export { lightMaterials } from '../cbd/material.js';
 export { mirrorSky } from '../bay/material.js';
 
@@ -88,7 +90,7 @@ void main() {
     vFogDepth *= ${f(HAZE)};
 #endif
 }`;
-const FRAG = (leaf, shade) => `
+const FRAG = (leaf, shade, low) => `
 ${HEAD}
 varying vec2 vUvw;
 varying vec3 vWorld, vNorm, vTone, vAmb, vSun;
@@ -109,6 +111,16 @@ vec3 glassy( vec3 N, vec3 V, float who, float up ) {
     float lit = step( r1, 0.50 ) * smoothstep( 0.05, 0.45, uNight );
     return c + mix( vec3( 1.0, 0.62, 0.28 ), vec3( 1.0, 0.80, 0.52 ), r2 ) * lit * ( 0.40 + 0.70 * r2 ) * ( 0.55 + 0.45 * up );
 }
+${shopGlsl({ layer: L.SHOPS, low })}
+vec3 shopPane( vec3 light, vec3 N, vec3 V, float dist ) {
+    float trade = floor( vUvw.x / 64.0 + 0.0001 ), x = max( vUvw.x - 64.0 * trade, 0.0 ), y = max( vUvw.y, 0.0 ), code = floor( vMat.z + 0.5 ), variant = floor( code / 80.0 ), n = max( floor( vMat.w + 0.5 ) * 0.01, 0.2 );
+    vec2 w = max( fwidth( vUvw ), vec2( 0.0005 ) );
+    float bar = max( cover( ( x - ( code - 80.0 * variant ) * 0.025 + 0.022 ) / n, 0.044 / n, w.x / n ), clamp( ( 0.022 - abs( y - 2.06 ) ) / w.y + 0.5, 0.0, 1.0 ) * min( 1.0, 0.044 / w.y ) );
+    float facing = max( dot( N, V ), 0.05 ), away = ( 1.0 - facing ) * ( 1.0 - facing );
+    vec3 room = shopRoom( vec2( x, y ), vec2( floor( vMat.x + 0.5 ) * 0.1, 2.9 ), trade, variant, vec3( V.x * -N.z + V.z * N.x, - V.y, facing ), uPixel * dist, dist, vAmb + vSun * 0.3 );
+    room = mix( room, min( skyAt( reflect( - V, N ) ), vec3( 2.0 ) ) * 0.7, 0.08 + 0.75 * away * away );
+    return mix( room, vTone * ( light + WARM * uNight * 0.3 ), bar );
+}
 vec3 farWall( vec3 light, vec3 N, vec3 V ) {
     int id = int( vMat.x + 0.5 ); bool front = id > 15; if ( front ) id -= 16;
     vec4 st = STYLE[ min( id, ${STYLES.length - 1} ) ];
@@ -126,13 +138,16 @@ vec3 farWall( vec3 light, vec3 N, vec3 V ) {
 }`}
 void main() {
     float kind = floor( vMat.y + 0.5 );
-    vec3 light = vAmb + vSun${shade ? ' * getShadowMask()' : ''};
+    // What the sun does not reach needs no look at the shadow map.
+    vec3 light = vAmb;
+    if ( vSun.r + vSun.g > 0.002 ) light += vSun${shade ? ' * getShadowMask()' : ''};
     vec3 V = cameraPosition - vWorld; float dist = length( V ); V /= max( dist, 0.01 );
     ${leaf ? `vec4 texel = texture( uLayers, vec3( vUvw, floor( vMat.x + 0.5 ) ) );
     vec2 px = max( abs( dFdx( vUvw ) ), abs( dFdy( vUvw ) ) ) * 256.0;
     if ( texel.a < 0.42 / ( 1.0 + 0.30 * max( log2( max( max( px.x, px.y ), 0.001 ) ), 0.0 ) ) ) discard;
     vec3 c = texel.rgb * vTone * ( light * 1.1 + 0.22 * uSky + WARM * uNight * 0.05 );` : `vec3 c, N = normalize( vNorm );
     if ( kind > 1.5 && kind < 2.5 ) c = farWall( light, N, V );
+    else if ( kind > 5.5 && kind < 6.5 ) c = shopPane( light, N, V, dist );
     else if ( kind > 3.5 && kind < 4.5 ) c = vTone * ( 0.45 * light + uNight * vMat.w / 25.0 );
     else if ( kind > 7.5 ) { float g = 1.0 - clamp( dot( N, V ), 0.0, 1.0 ), k = vMat.w / 255.0; c = vTone * ( light * ( 1.0 - 0.6 * k ) + WARM * uNight * 0.05 ) + min( skyAt( reflect( - V, N ) ), vec3( 3.0 ) ) * mix( vTone, vec3( 1.0 ), 0.4 ) * ( k + ( 1.0 - k ) * g * g * g * g * 0.8 ); }
     else {
@@ -178,12 +193,12 @@ export function layerTexture(T, data, size, anisotropy) {
     t.onUpdate = () => { t.image.data = null; t.onUpdate = null; };      // the bytes live on the GPU only
     return t;
 }
-export function createMaterials(T, layers, shade = true) {
+export function createMaterials(T, layers, shade = true, low = false) {
     const shared = {
-        uLayers: { value: layers }, uSunDir: { value: new T.Vector3(0, 1, 0) }, uSunCol: { value: new T.Color(0, 0, 0) }, uSky: { value: new T.Color(0.3, 0.3, 0.3) }, uGround: { value: new T.Color(0.1, 0.1, 0.1) },
+        uLayers: { value: layers }, uShop: shopUniform(), uPixel: { value: 0.001 }, uSunDir: { value: new T.Vector3(0, 1, 0) }, uSunCol: { value: new T.Color(0, 0, 0) }, uSky: { value: new T.Color(0.3, 0.3, 0.3) }, uGround: { value: new T.Color(0.1, 0.1, 0.1) },
         uHorizon: { value: new T.Color(0.6, 0.6, 0.6) }, uZenith: { value: new T.Color(0.2, 0.3, 0.6) }, uNight: { value: 0 }, uTime: { value: 0 }, uHidden: { value: new Uint32Array(24) }
     };
-    const make = (name, leaf, options = {}) => { const m = new T.ShaderMaterial({ name, uniforms: { ...T.UniformsUtils.merge([T.UniformsLib.fog, shade ? T.UniformsLib.lights : {}]), ...shared }, vertexShader: VERT, fragmentShader: FRAG(leaf, shade), vertexColors: true, fog: true, lights: shade, ...options }); return m; };
+    const make = (name, leaf, options = {}) => { const m = new T.ShaderMaterial({ name, uniforms: { ...T.UniformsUtils.merge([T.UniformsLib.fog, shade ? T.UniformsLib.lights : {}]), ...shared }, vertexShader: VERT, fragmentShader: FRAG(leaf, shade, low), vertexColors: true, fog: true, lights: shade, ...options }); if (!leaf) m.onBeforeRender = measure(shared.uPixel); return m; };
     return { shared, solid: make('W2 resort solid', false), leaf: make('W2 resort leaf', true, { side: T.DoubleSide }),
         leafDepth: new T.ShaderMaterial({ name: 'W2 resort leaf depth', uniforms: { uLayers: shared.uLayers }, side: T.DoubleSide, vertexShader: DEPTH_VERT, fragmentShader: DEPTH_FRAG }) };
 }

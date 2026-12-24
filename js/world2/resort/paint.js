@@ -1,18 +1,18 @@
-// T-037: the texture of the cliff town: one array of 32 layers (as many pixels as two 1024 x 1024 atlases), painted
+// T-037: the texture of the cliff town: one array of 33 layers (about as many pixels as two 1024 x 1024 atlases), painted
 // in slices. Layers 0-15 are those of the bay city (its plants, boats and furniture are used here as well), with the
-// signs of this town in place of its shop signs. Alpha of a layer: glass (WINDOW, SHOP, DOOR), where the colour of
-// the house goes (SHUTTER, CLOTH, DOOR), or the cut-out of leaves.
+// signs of this town in place of its shop signs; its last two, the shop rooms of shops.js, move to 25 and 26. Alpha of
+// a layer: glass (WINDOW, DOOR), where the colour of the house goes (SHUTTER, CLOTH, DOOR), or the cut-out of leaves.
 import { paintLayers as bayLayers } from '../bay/paint.js';
 import { random } from './plan.js';
 import { TRADES } from './types.js';
 
 export const L = { PLASTER: 0, ASPHALT: 1, PAVING: 2, PLAZA: 3, SAND: 4, GRASS: 5, FLOWERS: 6, FROND: 7, LEAF: 8, TIMBER: 9, MOSAIC: 10, STONE: 11, GRAVEL: 12, BARK: 13, SIGN: 14, NOISE: 15,
-    TILES: 16, STUCCO: 17, RUBBLE: 18, BRICK: 19, ROCK: 20, COBBLE: 21, WINDOW: 22, SHUTTER: 23, DOOR: 24, SHOP: 25, SIGN2: 26, CLOTH: 27, MARBLE: 28, BLOSSOM: 29, NEEDLE: 30, SCRUB: 31 };
-export const LAYERS = 32;
+    TILES: 16, STUCCO: 17, RUBBLE: 18, BRICK: 19, ROCK: 20, COBBLE: 21, WINDOW: 22, SHUTTER: 23, DOOR: 24, SHOPS: 25, SIGN2: 32, CLOTH: 27, MARBLE: 28, BLOSSOM: 29, NEEDLE: 30, SCRUB: 31 };
+export const LAYERS = 33;
 const TAU = Math.PI * 2;
 
 export function* paintLayers(size) {
-    const base = yield* bayLayers(size), data = new Uint8Array(size * size * 4 * LAYERS); data.set(base); yield;
+    const base = yield* bayLayers(size), one = size * size * 4, data = new Uint8Array(one * LAYERS); data.set(base.subarray(0, 16 * one)); data.set(base.subarray(base.length - 2 * one), L.SHOPS * one); yield;
     const c = typeof document === 'undefined' ? new OffscreenCanvas(size, size) : document.createElement('canvas'), k = size / 256; c.width = c.height = size;
     const g = c.getContext('2d', { willReadFrequently: true }), rnd = random(3701), at = i => i * size * size * 4;
     const px = () => g.getImageData(0, 0, size, size).data, take = i => data.set(px(), at(i));
@@ -25,7 +25,7 @@ export function* paintLayers(size) {
     const masked = (i, draw, mask) => { fill('#000'); draw(); const A = px().slice(); fill('#000'); mask(); const B = px(); for (let o = 0; o < A.length; o += 4) A[o + 3] = B[o]; data.set(A, at(i)); };
     const rect = (s, x, y, w, h) => { g.fillStyle = s; g.fillRect(x, y, w, h); };
 
-    // 14, 26: the names of the shops, one column of twelve on each
+    // 14, 32: the names of the shops, one column of twelve on each
     for (const [layer, from] of [[L.SIGN, 0], [L.SIGN2, 12]]) {
         fill('#000');
         for (let i = 0; i < 12; i++) {
@@ -81,15 +81,6 @@ export function* paintLayers(size) {
     cell(1, () => { for (let i = 0; i < 6; i++) { const v = 188 + rnd() * 44 | 0; rect(`rgb(${v},${v},${v})`, i * 21.33 + 0.8, 0, 19.8, 128); rect('rgba(0,0,0,.45)', i * 21.33, 0, 1.2, 128); } for (const y of [22, 96]) { rect('#6b6b6b', 0, y, 128, 8); for (let i = 0; i < 6; i++) rect('#2c2c2c', i * 21.33 + 9, y + 2.5, 3, 3); } rect('#2c2c2c', 108, 62, 8, 8); });
     cell(2, () => { rect('#e0e0e0', 0, 0, 128, 128); for (const x of [7, 68]) { rect('#36444b', x, 7, 53, 72); rect('#e0e0e0', x + 25, 7, 3, 72); rect('#e0e0e0', x, 42, 53, 3); rect('#8c8c8c', x, 88, 53, 33); rect('#cccccc', x + 5, 92, 43, 25); } rect('#444', 63, 0, 2.4, 128); rect('#e9c46a', 57, 78, 4.4, 8); });
     cell(3, () => { rect('#d4d4d4', 0, 0, 128, 128); for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) { rect('#8a8a8a', i * 32 + 3, j * 32 + 3, 26, 26); rect('#c2c2c2', i * 32 + 6, j * 32 + 6, 20, 20); rect('#444', i * 32 + 14, j * 32 + 14, 4, 4); } rect('#333', 63, 0, 2.6, 128); }); take(L.DOOR); yield;
-    // 25 shop fronts, 2 x 2: goods behind glass, under a lit ceiling. Alpha: how much of it glows.
-    const HUES = [['#e9b45c', '#d98a4a', '#f3dcb0', '#b8663a'], ['#c9546a', '#e8a0b0', '#7fae6a', '#f2d16b'], ['#4f8fa8', '#f2f0e6', '#d8a04a', '#2f5f7f'], ['#8a3b3b', '#d8c08a', '#4f6b3f', '#e8e0cc']];
-    masked(L.SHOP, () => { for (let i = 0; i < 4; i++) cell(i, () => {
-        const G = g.createLinearGradient(0, 0, 0, 128); G.addColorStop(0, '#ffe9c2'); G.addColorStop(0.5, '#caa777'); G.addColorStop(1, '#5a4230'); g.fillStyle = G; g.fillRect(0, 0, 128, 128);
-        for (const [y, h] of [[24, 18], [48, 18], [72, 20], [99, 22]]) { rect('#6a4a32', 6, y + h, 116, 3); let x = 9; while (x < 114) { const w = 5 + rnd() * 10, q = h * (0.45 + rnd() * 0.5), H = HUES[i][Math.floor(rnd() * 4)]; g.fillStyle = H; if (rnd() < 0.4) { g.beginPath(); g.ellipse(x + w / 2, y + h - q / 2, w / 2, q / 2, 0, 0, TAU); g.fill(); } else g.fillRect(x, y + h - q, w, q); rect('rgba(255,255,255,.22)', x + 1, y + h - q + 1, 1.6, q * 0.7); x += w + 1.5; } }
-        for (const x of [30, 64, 98]) { rect('#4a3a2a', x - 0.6, 0, 1.2, 12); g.fillStyle = '#fff6da'; g.beginPath(); g.arc(x, 14, 4.4, 0, TAU); g.fill(); }
-        g.fillStyle = 'rgba(210,232,240,.16)'; g.beginPath(); g.moveTo(0, 90); g.lineTo(70, 0); g.lineTo(104, 0); g.lineTo(0, 128); g.fill();
-        rect('#efe6d2', 0, 0, 128, 4); rect('#efe6d2', 0, 0, 4, 128); rect('#efe6d2', 124, 0, 4, 128); rect('#efe6d2', 0, 122, 128, 6); rect('#efe6d2', 62.4, 0, 3.2, 128);
-    }); }, () => { rect('#b4b4b4', 0, 0, 256, 256); for (let i = 0; i < 4; i++) cell(i, () => { rect('#111', 0, 0, 128, 4); rect('#111', 0, 0, 4, 128); rect('#111', 124, 0, 4, 128); rect('#111', 0, 122, 128, 6); rect('#111', 62.4, 0, 3.2, 128); }); }); yield;
     // 27 awning cloth: eight stripes. Alpha: the coloured ones.
     masked(L.CLOTH, () => { rect('#f6f1e6', 0, 0, 256, 256); speck(1400, 200, 250, 0.2, 2); }, () => { for (let i = 0; i < 8; i += 2) rect('#fff', i * 32, 0, 32, 256); }); yield;
     // 28 marble in courses of blocks

@@ -137,7 +137,7 @@ export function installResort({ THREE: T, CANNON: C, scene, physicsWorld, profil
         step = 'plan'; plan = yield job('plan');
         bodies = new Array(plan.spots.length).fill(null); live = new Uint8Array(plan.spots.length); stats.planMs = plan.planMs; lastX = NaN;
         const [paint, data] = yield Promise.all([job('paint', { size }), job('water', { fine })]); step = 'materials';
-        const texture = layerTexture(T, paint, size, device === 'DESKTOP' ? 8 : low ? 1 : 4), mats = kept || (kept = createMaterials(T, texture)); mats.shared.uLayers.value = texture; mats.shared.uHidden.value.fill(0);
+        const texture = layerTexture(T, paint, size, device === 'DESKTOP' ? 8 : low ? 1 : device === 'PHONE' ? 2 : 4), mats = kept || (kept = createMaterials(T, texture, true, low)); mats.shared.uLayers.value = texture; mats.shared.uHidden.value.fill(0);
         const level = s => ({ ...s, mesh: null, asked: false, shown: false, d: Infinity });
         kit = { group: new T.Group(), texture, mats, queue: [], sectors: plan.sectors.map(level), cells: plan.cells.map(level), trees: [], tiles: [], fresh: [], near: new Uint8Array(plan.woods.length), x: NaN, z: NaN, fx: 0, fz: 0, compiled: false };
         kit.group.name = 'W2 resort'; kit.group.matrixAutoUpdate = false;
