@@ -94,11 +94,11 @@ def capture(browser, url, source, name, preset, output):
         # Three.js UUID allocation consumes random numbers when geometry changes.
         # Give game placements an independent, identical stream in every matched document.
         source=source.replace(b'Math.random()',b'window.__fixtureRandom()')
-        ctx.route('**/index.html', lambda route: route.fulfill(body=source, content_type='text/html'))
+        ctx.route('**/index.html*', lambda route: route.fulfill(body=source, content_type='text/html'))
         p = ctx.new_page()
         errors = []
         p.on('pageerror', lambda e: errors.append(str(e)))
-        p.goto(url + '/index.html', wait_until='domcontentloaded', timeout=180000)
+        p.goto(url + '/index.html?world=1', wait_until='domcontentloaded', timeout=180000)
         p.wait_for_function('window.__VH && window.__VH.WORLD.cityInfill', timeout=180000)
         p.wait_for_function("window.__VH.WORLD.vehicles.every(v=>v.customApplied || v.hasFerrariMesh)",timeout=180000)
         if not mobile:
@@ -133,7 +133,7 @@ def diagnostic(browser, url, candidate, device, quality, output):
             source=candidate.replace(b'window.__VH = { TREE_COLLIDERS',b'window.__VH = { animate, recordFps, TREE_COLLIDERS')
             ctx.route('**/index.html*',lambda route:route.fulfill(body=source,content_type='text/html'))
             p=ctx.new_page()
-            p.goto(url+'/index.html'+('?fps=1' if enabled else ''),wait_until='domcontentloaded')
+            p.goto(url+'/index.html?world=1'+('&fps=1' if enabled else ''),wait_until='domcontentloaded')
             p.wait_for_function('window.__VH && __VH.WORLD.cityInfill',timeout=180000)
             state=p.evaluate('''enabled=>{
                 const {STATE:s,animate,recordFps,renderer,scene,camera}=__VH;

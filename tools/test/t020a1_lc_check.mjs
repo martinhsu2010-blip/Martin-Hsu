@@ -23,7 +23,7 @@ await page.addInitScript(() => {
     const raf = requestAnimationFrame.bind(window);
     window.requestAnimationFrame = fn => fn.name === 'animate' ? (window.__frozenFrame = fn, 0) : raf(fn);
 });
-await page.goto(`http://127.0.0.1:${server.address().port}/index.html`);
+await page.goto(`http://127.0.0.1:${server.address().port}/index.html?world=1`);
 await page.waitForFunction('window.__VH && __VH.WORLD.vehicles.length > 2', null, { timeout: 120000 });
 await page.evaluate(() => {
     const V = window.__VH;

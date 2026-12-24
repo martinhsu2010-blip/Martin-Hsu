@@ -114,7 +114,7 @@ def open_game_page(browser, url: str, preset: str, query: str = ""):
     page = ctx.new_page()
     errors = []
     page.on("pageerror", lambda e: errors.append(str(e)))
-    page.goto(url + "/index.html" + query, wait_until="domcontentloaded", timeout=120000)
+    page.goto(url + "/index.html?world=1" + query.replace("?", "&", 1), wait_until="domcontentloaded", timeout=120000)
     page.wait_for_function(
         "window.__VH && window.__VH.WORLD && window.__VH.WORLD.showcaseSiteA && window.__VH.WORLD.showcaseSiteA.atlas",
         timeout=120000,

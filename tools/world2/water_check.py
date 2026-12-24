@@ -275,7 +275,7 @@ def check_budgets(browser, url, profiles):
             user_agent={'PHONE': 'Android Mobile', 'TABLET': 'iPad', 'DESKTOP': 'Desktop'}[device],
         )
         try:
-            leg_page, leg_err = open_world_page(ctx, url, '?fps=1', profile)
+            leg_page, leg_err = open_world_page(ctx, url, '?world=1&fps=1', profile)
             assert not leg_err, leg_err
             legacy_poses = leg_page.evaluate(LEGACY_EVAL, POSES)
             leg_page.close()

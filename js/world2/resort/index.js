@@ -228,15 +228,7 @@ export function installResort({ THREE: T, CANNON: C, scene, physicsWorld, profil
         kit.trees.forEach((m, k) => flush(m, used[k]));
         stats.fillMs = performance.now() - t; stats.maxFillMs = Math.max(stats.maxFillMs, stats.fillMs);
     }
-    // The travel menu calls every place of World 2 "World 2" (index.html); here its button and title get the name of the town.
     const ICON = '\u26F5';
-    if (typeof MutationObserver !== 'undefined' && typeof document !== 'undefined') {
-        const name = () => {
-            const text = document.documentElement.lang === 'en' ? 'Cliff Harbour' : '西岸崖城', title = document.getElementById('wm-sel-name');
-            for (const el of [document.querySelector('[data-map-location="RESORT"]'), document.getElementById('wm-sel-icon')?.textContent === ICON ? title : null]) if (el && el.textContent !== text) el.textContent = text;
-        }, watch = new MutationObserver(name);
-        for (const id of ['wm-chips', 'wm-panel']) { const el = document.getElementById(id); if (el) watch.observe(el, { childList: true, subtree: true, characterData: true }); }
-    }
 
     function dispose() {
         gen++; waiting.clear(); slow = []; current = null;

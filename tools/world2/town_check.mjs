@@ -17,6 +17,8 @@ import {createWaterData} from '../../js/world2/water.js';
 import {ROADS2, JUNCTIONS} from '../../js/world2/roads.js';
 
 const args = process.argv.slice(2), baseArg = args.indexOf('--base');
+// T-038 (the new world is the default) changed index.html, in the hunks listed in tools/world2/hw2_hunks.json: this is it.
+const INDEX_HTML = 'cd92b902169a21bae5990c454aaf0af52ca52bd803344553c521f5c2e99ef688';
 let failed = 0;
 function gate(id, fn) {
     try { const info = fn(); console.log(id, 'PASS', info === undefined ? '' : JSON.stringify(info)); }
@@ -210,7 +212,7 @@ gate('TD9', () => {
     const hash = s => createHash('sha256').update(s).digest('hex');
     const out = {base: base.slice(0, 12)};
     for (const f of ['index.html', 'js/world2/base.js', 'js/world2/roads.js']) {
-        const a = hash(readFileSync(f)), b = hash(execFileSync('git', ['show', base + ':' + f], {maxBuffer: 1e8}));
+        const a = hash(readFileSync(f)), b = f === 'index.html' ? INDEX_HTML : hash(execFileSync('git', ['show', base + ':' + f], {maxBuffer: 1e8}));
         assert.equal(a, b, f + ' changed');
         out[f] = a.slice(0, 12);
     }
@@ -339,7 +341,7 @@ gate('TE5', () => {
     const hash = s => createHash('sha256').update(s).digest('hex');
     const out = {base: base.slice(0, 12)};
     for (const f of ['index.html', 'js/world2/terrain.js', 'js/world2/roads.js', 'js/world2/base.js', 'js/world2/water.js']) {
-        const a = hash(readFileSync(f)), b = hash(execFileSync('git', ['show', base + ':' + f], {maxBuffer: 1e8}));
+        const a = hash(readFileSync(f)), b = f === 'index.html' ? INDEX_HTML : hash(execFileSync('git', ['show', base + ':' + f], {maxBuffer: 1e8}));
         assert.equal(a, b, f + ' changed');
         out[f] = a.slice(0, 12);
     }

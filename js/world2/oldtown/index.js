@@ -23,7 +23,7 @@ const hash = (x, z, k) => { const s = Math.sin(x * 12.9898 + z * 78.233 + k * 37
 // Where one can wade: the lowest surface of each fountain over the pavement.
 const basinsOf = list => list.map(f => { const o = design(f).pools.reduce((a, b) => b.y < a.y ? b : a); return { x: f.x, z: f.z, r: f.r, level: o.y, depth: o.y - f.y }; });
 function dropArray() { this.array = null; }
-export const NAME = { en: 'Old Town', zh: '河岸舊城' }, SPAWN = [SQ.river.x + 17, SQ.river.z - 17], ICON = '\u{26F2}';
+export const SPAWN = [SQ.river.x + 17, SQ.river.z - 17], ICON = '\u{26F2}';
 
 export function installOld({ THREE: T, CANNON: C, scene, physicsWorld, profile = '', material = null, sunVector = null, sunLight = null, bodyCap = null, sky = null, onPlan = null }) {
     const device = profile.split('_')[0], low = profile === 'PHONE_LOW', fine = !low, size = low ? 128 : 256, midR = low ? REACH.midLow : REACH.mid, nearR = low ? REACH.nearLow : REACH.near;
@@ -253,15 +253,6 @@ export function installOld({ THREE: T, CANNON: C, scene, physicsWorld, profile =
         kit.mats.shared.uNearTrees.value.set(x, z, (PROPS.tree[0] * (low ? 0.5 : 1)) ** 2, 0);
         stats.fillMs = performance.now() - t; stats.maxFillMs = Math.max(stats.maxFillMs, stats.fillMs);
     }
-    // The travel menu calls every place of World 2 "World 2" (index.html); here its button and title get the name of the town.
-    if (typeof MutationObserver !== 'undefined' && typeof document !== 'undefined') {
-        const chips = document.getElementById('wm-chips'), panel = document.getElementById('wm-panel');
-        const name = () => {
-            const text = document.documentElement.lang === 'en' ? NAME.en : NAME.zh, title = document.getElementById('wm-sel-name');
-            for (const el of [document.querySelector('[data-map-location="OLDTOWN"]'), document.getElementById('wm-sel-icon')?.textContent === ICON ? title : null]) if (el && el.textContent !== text) el.textContent = text;
-        }, watch = new MutationObserver(name);
-        for (const el of [chips, panel]) if (el) watch.observe(el, { childList: true, subtree: true, characterData: true });
-    }
 
     function dispose() {
         gen++; waiting.clear(); slow = []; current = null; sent();
@@ -327,7 +318,7 @@ export function installOld({ THREE: T, CANNON: C, scene, physicsWorld, profile =
         return true;
     }
     return {
-        stats, update, attach, dispose, clampCamera, spawn: SPAWN, REACH, PROPS, HEADS, NAME,
+        stats, update, attach, dispose, clampCamera, spawn: SPAWN, REACH, PROPS, HEADS,
         load: () => { if (state === 'idle') loading = build().catch(e => { console.error('old town', e); }); return loading; },
         // Tests: everything built and shown round the camera.
         async settle() { while (state === 'loading' || slow.length || current) { slice(8); await new Promise(r => setTimeout(r, 4)); } return state; },

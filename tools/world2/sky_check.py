@@ -389,7 +389,7 @@ def off(browser, url, a):
     ctx = browser.new_context(viewport={'width': 480, 'height': 222}, service_workers='block', user_agent='Android Mobile')
     page, asked = ctx.new_page(), []
     page.on('request', lambda r: asked.append(r.url.split('?')[0].split('/', 3)[-1]))
-    page.goto(url, wait_until='domcontentloaded')
+    page.goto(url + '?world=1', wait_until='domcontentloaded')
     page.wait_for_function('!!window.__VH?.renderer?.info?.render?.frame', timeout=90000)
     hit = sorted(set(asked) & set(changed))
     gate('K7 other maps', not hit and len(changed) > 0, dict(changed=changed, requests=len(asked), loadedByTheOldMap=hit))

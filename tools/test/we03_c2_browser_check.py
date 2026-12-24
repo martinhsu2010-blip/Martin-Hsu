@@ -262,7 +262,7 @@ def run_side(pw, exe, host, target, save_fixture, query="", script=MEASURE_NORMA
     def _run(p):
         errors = []
         p.on("pageerror", lambda e: errors.append(str(e)))
-        p.goto(f"{host}/{target}/index.html{query}", wait_until="domcontentloaded", timeout=240000)
+        p.goto(f"{host}/{target}/index.html?world=1" + query.replace("?", "&", 1), wait_until="domcontentloaded", timeout=240000)
         p.wait_for_function(READY, timeout=240000)
         p.wait_for_function("__VH.WORLD.vehicles.every(v=>v.customApplied || v.hasFerrariMesh)", timeout=240000)
         meta = p.evaluate("() => ({hasWe03:!!__VH.we03,we03Frozen:__VH.we03?Object.isFrozen(__VH.we03):false,we03Funcs:__VH.we03?Object.values(__VH.we03).every(v=>typeof v==='function'):false,hasC1:!!__VH.we03c1,c1Frozen:__VH.we03c1?Object.isFrozen(__VH.we03c1):false,c1Funcs:__VH.we03c1?Object.values(__VH.we03c1).every(v=>typeof v==='function'):false,hasC2:!!__VH.we03c2,c2Frozen:__VH.we03c2?Object.isFrozen(__VH.we03c2):false,c2Funcs:__VH.we03c2?Object.values(__VH.we03c2).every(v=>typeof v==='function'):false,hasDiag:!!__VH.diag,keys:Object.keys(localStorage).sort(),save:JSON.parse(localStorage.getItem('vh_save')),actual:__VH.SAVE})")
@@ -283,7 +283,7 @@ def main():
     with serve() as host, sync_playwright() as pw:
         exe = args.chromium or (pw.chromium.executable_path if Path(pw.chromium.executable_path).is_file() else None) or shutil.which("google-chrome") or shutil.which("chromium")
         def _make_save(p):
-            p.goto(f"{host}/base/index.html", wait_until="domcontentloaded", timeout=240000)
+            p.goto(f"{host}/base/index.html?world=1", wait_until="domcontentloaded", timeout=240000)
             p.wait_for_function(READY, timeout=240000)
             return p.evaluate("() => { const {SAVE,STATE,persistSave}=__VH; const m=Object.keys(__VH.CAR_MODELS).find(k=>__VH.CAR_MODELS[k].price>0); Object.assign(SAVE,{owned:[m],jumps:{3:true},deliveries:7}); STATE.cash=19327; STATE.upgradeLevel=2; persistSave(); return JSON.parse(localStorage.getItem('vh_save')); }")
         save_fixture = with_page(pw, exe, None, _make_save)

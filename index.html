@@ -19,7 +19,9 @@
     // I18N_TABLE_START
     const STRINGS = {
     "en": {
-        "world2_start": "World 2", "world2_loading": "Loading terrain…", "world2_unavailable": "Unavailable in World 2",
+        "world2_start": "The Island", "world2_loading": "Loading the island…", "world2_unavailable": "Not available on the island yet",
+        "start_point": "Starting Point", "riverside_old_town": "Riverside Old Town", "bay_city": "Bay City", "cliff_harbour": "Cliff Harbour",
+        "open_old_map": "🗺️ Switch to the old map", "open_new_world": "🗺️ Switch to the new world",
         "update_downloaded_reloading": "Update downloaded. Reloading…",
         "reward_on_cooldown": "Reward on cooldown",
         "s_until_the_next_reward": " s until the next reward",
@@ -354,7 +356,9 @@
         "zone_arrival_label": "NOW ENTERING"
     },
     "zh-TW": {
-        "world2_start": "世界 2", "world2_loading": "地形載入中…", "world2_unavailable": "世界 2 暫不開放",
+        "world2_start": "海島", "world2_loading": "海島載入中…", "world2_unavailable": "海島上尚未開放",
+        "start_point": "起點", "riverside_old_town": "河岸舊城", "bay_city": "海灣城", "cliff_harbour": "西岸崖城",
+        "open_old_map": "🗺️ 切換到舊地圖", "open_new_world": "🗺️ 切換到新世界",
         "update_downloaded_reloading": "已下載新版本，重新載入中…",
         "reward_on_cooldown": "獎金冷卻中",
         "s_until_the_next_reward": " 秒後可再次獲得獎金",
@@ -690,11 +694,18 @@
     }
 };
     // I18N_TABLE_END
-    const world2Params = globalThis.location && new URLSearchParams(location.search);
-    const world2Requested = world2Params?.get('world') === '2';
-    const WORLD2_ACTIVE = globalThis.__VH_W2_ACTIVE = world2Requested &&
-        ![...world2Params.keys()].some(k => k.startsWith('we03') || k === 'fixture' || k.startsWith('scriptedPose'));
-    if (world2Requested && !globalThis.__VH_W2_ACTIVE) console.warn('World 2 disabled for synthetic fixtures');
+    // T-038: the one place that reads the address for the world. No `world` (or anything but 1 and 2): the new world with
+    // all its cities, `cbd=0`, `bay=0` or `resort=0` leaves one out. `world=2`: only the cities with their flag. `world=1`
+    // and the synthetic fixtures: the old map. js/world2/ reads this object and never the address.
+    const WORLD_CHOICE = globalThis.__VH_WORLD = (() => {
+        const q = globalThis.location ? new URLSearchParams(location.search) : null, get = k => q ? q.get(k) : null, all = get('world') !== '2';
+        const fixture = !!q && [...q.keys()].some(k => k.startsWith('we03') || k === 'fixture' || k.startsWith('scriptedPose'));
+        if (!all && fixture) console.warn('World 2 disabled for synthetic fixtures');
+        const active = !!q && get('world') !== '1' && !fixture, city = k => active && (all ? get(k) !== '0' : get(k) === '1');
+        return Object.freeze({ active, all, cbd: city('cbd'), bay: city('bay'), resort: city('resort'),
+            town: get('town'), townfx: get('townfx'), sky: get('sky') !== '0', diag: get('diag') === '1', fps: get('fps') === '1' });
+    })();
+    const WORLD2_ACTIVE = globalThis.__VH_W2_ACTIVE = WORLD_CHOICE.active;
     const VH_I18N = (() => {
         let raw = null, saved = {};
         try {
@@ -1333,6 +1344,7 @@
                 </select>
             </label>
             <p id="gpu-info" class="text-[11px] text-gray-400 mt-2"></p>
+            <button id="world-switch" type="button" class="w-full text-left text-sm font-bold text-white mt-3 p-2.5 rounded-xl bg-white/5 border border-white/10"><span data-i18n="open_new_world">🗺️ Switch to the new world</span></button>
             <p class="text-[11px] text-gray-400 mt-3"><span data-i18n="on_foot_use_the_left_stick_driving_steer_on_the_left_gas_bra">On foot: use the left stick. Driving: steer on the left; gas, brake, nitro and handbrake on the right. Drag empty space to rotate the camera; pinch to zoom.</span></p>
         </div>
     </div>
@@ -10988,6 +11000,13 @@
                 saveSettings();
             });
             refreshGpuLabel();
+            // T-038: the other world, by the address. Of the other parameters only the readouts go along.
+            const worldSwitch = document.getElementById('world-switch');
+            if (globalThis.__VH_W2_ACTIVE) { const label = worldSwitch.querySelector('span'); label.dataset.i18n = 'open_old_map'; label.textContent = tr('open_old_map'); }
+            worldSwitch.addEventListener('click', () => {
+                persistSave();
+                location.search = [globalThis.__VH_W2_ACTIVE && 'world=1', WORLD_CHOICE.fps && 'fps=1', WORLD_CHOICE.diag && 'diag=1'].filter(Boolean).join('&');
+            });
             document.getElementById('pill-settings').addEventListener('click', () => openGameHub('settings-modal'));
             document.getElementById('close-settings-btn').addEventListener('click', closeModals);
 
@@ -15846,12 +15865,15 @@
                     }));
                     FAST_TRAVEL.length = DELIVERY.depots.length = 0;
                     for (const place of W2.PLACES.teleports) {
-                        FAST_TRAVEL.push({ ...place, get name() { return tr('world2_start'); } });
+                        FAST_TRAVEL.push({ ...place, get name() { return tr(place.label || 'world2_start'); } });
                     }
                     for (const button of document.querySelectorAll('[data-tp]')) {
                         if (!FAST_TRAVEL.some(t => t.id === button.dataset.tp)) button.classList.add('hidden');
                     }
                     document.getElementById('explore-picks').classList.add('hidden');
+                    // T-038: no missions and no police chase here yet: their buttons are hidden and the hub has no missions page.
+                    for (const id of ['pill-mission', 'pill-cop-chase']) document.getElementById(id).style.display = 'none';
+                    for (const [list, id] of [[HUB_TABS, 'pill-mission'], [HUB_PANELS, 'missions-modal']]) list.splice(list.indexOf(id), 1);
                     setupControlsAndEvents();
                     setupWorldMap();
                     persistSave();
