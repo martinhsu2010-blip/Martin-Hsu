@@ -47,7 +47,7 @@ function ribbons() {
         const link = s.k === 'link' ? linkEnds()?.get(s.id) : null;
         for (let k = 1; k < Q.length; k++) {
             const a = Q[k - 1], b = Q[k], m = (a + b) / 2, z = zones.filter(v => m > v[0] && m < v[1]), mark = z.some(v => v[2] === 0) ? 0 : z.length ? z[0][2] : base, ha = halfAt(s, a), hb = halfAt(s, b), c = along(s, m), out = link && m < link.q;
-            put(c.x, c.z, { P: [at(s, a, ha), at(s, b, hb), at(s, b, -hb), at(s, a, -ha)], uv: [[ha, a], [hb, b], [-hb, b], [-ha, a]], mark, half: (ha + hb) / 2, y: out ? [linkY(s, a), linkY(s, b)] : null, s, a, b, neon: out ? 0 : bright(c.x, c.z), out });
+            put(c.x, c.z, { P: [at(s, a, ha), at(s, b, hb), at(s, b, -hb), at(s, a, -ha)], uv: (h => [[h, a], [h, b], [-h, b], [-h, a]])((ha + hb) / 2), mark, half: (ha + hb) / 2, y: out ? [linkY(s, a), linkY(s, b)] : null, s, a, b, neon: out ? 0 : bright(c.x, c.z), out });
         }
     }
     for (const j of junctions) for (const c of j.corners) { const m = c.arc[2]; put(m[0], m[1], { P: c.fan, fan: true, mark: 0, half: 4, y: null, neon: bright(...m), uv: null }); }
