@@ -244,15 +244,15 @@ const spans = [];
     log('rooms, arches, lines over lanes', n);
 }
 
-// ---- boats: moored bow-on along the jetties, and riding at anchor
+// ---- boats: moored alongside the jetties, bows out, and riding at anchor
 const boats = [];
 {
     const rb = random(23), bed = (x, z) => net.depth(x, z) > 0 ? 9 : ground.inside(x, z) ? ground.at(x, z) : -20;
     const fits = (x, z, ry, L, W) => { for (const u of [-0.5, -0.17, 0.17, 0.5]) for (const v of [-0.5, 0, 0.5]) { const a = x + Math.sin(ry) * u * L + Math.cos(ry) * v * W, b = z + Math.cos(ry) * u * L - Math.sin(ry) * v * W; if (bed(a, b) > -1.6) return false; } return boats.every(o => Math.hypot(o[0] - x, o[1] - z) > (o[4] || 0) + 1); };
     const LEN = [5.6, 8.6, 10.5, 7.0], WID = [1.9, 2.7, 3.2, 2.3];
-    for (const n of ['jettyN', 'jetty', 'jettyS']) { const st = streets.find(s => s.n === n); for (const q of [1, -1]) for (let s = 20, k = 0; s < st.length - 2; k++) { const kind = [0, 1, 0, 3, 1, 2][(k + (q > 0 ? 0 : 2) + n.length) % 6], w = WID[kind] + 1.1, c = along(st, s + w / 2), nx = c.dz * q, nz = -c.dx * q, off = st.half + 0.7 + LEN[kind] / 2, x = c.x + nx * off, z = c.z + nz * off, ry = Math.atan2(-nx, -nz); if (fits(x, z, ry, LEN[kind], WID[kind])) boats.push([x, z, ry, kind, WID[kind] / 2]); s += w + (rb() < 0.15 ? 2.5 : 0.2); } }
+    for (const n of ['jettyN', 'jetty', 'jettyS']) { const st = streets.find(s => s.n === n); for (const q of [1, -1]) for (let s = 12, k = 0; s < st.length - 2; k++) { const kind = [0, 1, 0, 3, 1, 2][(k + (q > 0 ? 0 : 2) + n.length) % 6], w = LEN[kind] + 1.0, c = along(st, s + w / 2), nx = c.dz * q, nz = -c.dx * q, off = st.half + 0.45 + WID[kind] / 2, x = c.x + nx * off, z = c.z + nz * off, ry = Math.atan2(c.dx, c.dz); if (s + w < st.length && fits(x, z, ry, LEN[kind], WID[kind])) boats.push([x, z, ry, kind, WID[kind] / 2]); s += w + (rb() < 0.15 ? 3 : 0.3); } }
     let tries = 0; const free = [];
-    while (free.length < 17 && tries++ < 900) { const x = -1650 + rb() * 190, z = -130 + rb() * 200, kind = rb() < 0.55 ? 1 : rb() < 0.5 ? 2 : 0, ry = 0.7 + rb() * 0.7; if (Math.hypot((x + 1590) / 142, (z + 30) / 116) > 1 || free.some(o => Math.hypot(o[0] - x, o[1] - z) < 19) || boats.some(o => Math.hypot(o[0] - x, o[1] - z) < 13) || x < -1660 && z > -92 && z < 20) continue; if (fits(x, z, ry, LEN[kind], WID[kind])) free.push([x, z, ry, kind, 7]); }
+    while (free.length < 26 && tries++ < 3000) { const x = -1650 + rb() * 190, z = -130 + rb() * 200, kind = rb() < 0.55 ? 1 : rb() < 0.5 ? 2 : 0, ry = 0.7 + rb() * 0.7; if (Math.hypot((x + 1590) / 142, (z + 30) / 116) > 1 || free.some(o => Math.hypot(o[0] - x, o[1] - z) < 16) || boats.some(o => Math.hypot(o[0] - x, o[1] - z) < 13) || x < -1660 && z > -92 && z < 20) continue; if (fits(x, z, ry, LEN[kind], WID[kind])) free.push([x, z, ry, kind, 7]); }
     boats.push(...free);
     for (const [x, z, ry, kind] of [[-1800, -60, 1.9, 1], [-1850, 90, 2.3, 1], [-1760, -330, 0.4, 1], [-1725, 330, 2.9, 2], [-1640, 330, 1.2, 0], [-1650, -500, 0.6, 0], [-1690, -560, 1.7, 1]]) boats.push([x, z, ry, kind, 7]);
     boats.forEach(b => { b.length = 4; b.forEach((v, i) => { b[i] = Math.round(v * 100) / 100; }); });
