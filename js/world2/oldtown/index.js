@@ -55,17 +55,25 @@ export function installOld({ THREE: T, CANNON: C, scene, physicsWorld, profile =
     // ---- colliders: static bodies near the player and the driven car, as downtown.
     const UP = new C.Vec3(0, 1, 0);
     let bodies = [], live = new Uint8Array(0), lastX = NaN, lastZ = NaN, lastU = NaN, lastV = NaN, owed = false;
-    function bodyFor(i) {
-        if (bodies[i]) return bodies[i];
-        const s = city.spots[i], a = s.items, body = new C.Body({ mass: 0, type: C.Body.STATIC, material: material || undefined });
+    // A cell can hold ninety boxes: they are made in parts, 1.2 ms a frame; the body stands when all are there.
+    function bodyFor(i, all) {
+        const s = city.spots[i], a = s.items; let body = bodies[i];
+        if (!body) {
+            body = bodies[i] = new C.Body({ mass: 0, type: C.Body.STATIC, material: material || undefined }); body.next = 0;
+            body.position.set(s.x, 0, s.z); body.previousPosition.copy(body.position); body.interpolatedPosition.copy(body.position);
+            body.cityBlock = { x: Math.floor(s.x / 120), z: Math.floor(s.z / 120), margin: s.r + 1 }; body.oldIndex = i;
+        }
+        if (body.next === a.length) return body;
         // addShape() measures the whole body again each time: once is enough.
-        body.updateMassProperties = body.updateBoundingRadius = () => {};
-        for (let k = 0; k < a.length; k += 7) body.addShape(new C.Box(new C.Vec3(a[k + 3], a[k + 4], a[k + 5])), new C.Vec3(a[k] - s.x, a[k + 1], a[k + 2] - s.z), a[k + 6] ? new C.Quaternion().setFromAxisAngle(UP, a[k + 6]) : undefined);
-        delete body.updateMassProperties; delete body.updateBoundingRadius; body.updateMassProperties(); body.updateBoundingRadius();
-        body.position.set(s.x, 0, s.z); body.previousPosition.copy(body.position); body.interpolatedPosition.copy(body.position); body.aabbNeedsUpdate = true;
-        body.cityBlock = { x: Math.floor(s.x / 120), z: Math.floor(s.z / 120), margin: s.r + 1 };
-        body.oldIndex = i; stats.bodiesMade++;
-        return bodies[i] = body;
+        const t0 = performance.now(); body.updateMassProperties = body.updateBoundingRadius = () => {};
+        for (let k = body.next; k < a.length; k = body.next) {
+            body.addShape(new C.Box(new C.Vec3(a[k + 3], a[k + 4], a[k + 5])), new C.Vec3(a[k] - s.x, a[k + 1], a[k + 2] - s.z), a[k + 6] ? new C.Quaternion().setFromAxisAngle(UP, a[k + 6]) : undefined); body.next = k + 7;
+            if (!all && performance.now() - t0 > 1.2) break;
+        }
+        delete body.updateMassProperties; delete body.updateBoundingRadius;
+        if (body.next < a.length) return null;
+        body.updateMassProperties(); body.updateBoundingRadius(); body.aabbNeedsUpdate = true; stats.bodiesMade++;
+        return body;
     }
     function solids(x, z, u, v, force) {
         if (!force && !owed && (x - lastX) ** 2 + (z - lastZ) ** 2 < 4 && (u - lastU) ** 2 + (v - lastV) ** 2 < 4) return;
@@ -81,8 +89,8 @@ export function installOld({ THREE: T, CANNON: C, scene, physicsWorld, profile =
             }
             if (best < 0) break;
             if (stats.live >= REACH.maxBodies || bodyCap && bodyCap.live >= bodyCap.max) { stats.dropped++; break; }
-            physicsWorld.addBody(bodyFor(best)); live[best] = 1; stats.live++; if (bodyCap) bodyCap.live++;
-            owed = true; made++;
+            const body = bodyFor(best, force); owed = true; made++;
+            if (body) { physicsWorld.addBody(body); live[best] = 1; stats.live++; if (bodyCap) bodyCap.live++; }
         } while (force || made < 1);
         stats.peak = Math.max(stats.peak, stats.live);
     }
@@ -112,6 +120,7 @@ export function installOld({ THREE: T, CANNON: C, scene, physicsWorld, profile =
     const place = (a, p, x, y, z, ry, s, sx = s, sz = s) => { const c = Math.cos(ry), q = Math.sin(ry); a[p] = c * sx; a[p + 1] = 0; a[p + 2] = -q * sx; a[p + 3] = 0; a[p + 4] = 0; a[p + 5] = s; a[p + 6] = 0; a[p + 7] = 0; a[p + 8] = q * sz; a[p + 9] = 0; a[p + 10] = c * sz; a[p + 11] = 0; a[p + 12] = x; a[p + 13] = y; a[p + 14] = z; a[p + 15] = 1; };
     const free = o => { o.geometry.dispose(); if (o.isInstancedMesh) o.dispose(); };
     // Shown one a frame, its shadow in a frame of its own.
+    const timed = (name, f) => v => { const t0 = performance.now(); f(v); const ms = performance.now() - t0; if (ms > stats.maxSliceMs) { stats.maxSliceMs = ms; stats.maxStep = name; } };
     const add = m => { m.visible = false; m.updateMatrixWorld(true); kit.group.add(m); kit.queue.push([m, false]); if (m.castShadow) { m.castShadow = false; kit.queue.push([m, true]); } return m; };
 
     // What runs between two yields of steps() is one slice of the main thread. It waits for the yielded promise, else for the next task.
@@ -188,11 +197,11 @@ export function installOld({ THREE: T, CANNON: C, scene, physicsWorld, profile =
                 pending++;
                 if (!s.asked) {
                     s.asked = true; const mine = gen;
-                    Promise.all([job('mid', { id: s.id, fine }), job('ground', { id: s.id })]).then(([p, q]) => {
+                    Promise.all([job('mid', { id: s.id, fine }), job('ground', { id: s.id })]).then(timed('mid', ([p, q]) => {
                         s.asked = false; if (mine !== gen || s.d > midR + REACH.hyst) return;
                         const ball = round(s.box, ...s.y); s.mid = single(p, kit.mats.solid, 'mid ' + s.id, ball, { cast: true, order: -4 }); s.ground = dress(new T.Mesh(once(geometry(T, q, round(s.box, s.y[0] - 2, s.y[0] + 14))), kit.mats.ground), 'ground ' + s.id, { receive: true, order: -5 }); s.ground.tris = q.index.length / 3;
                         for (const m of [s.ground, s.mid]) { m.wait = true; add(m); stats.triangles += m.tris; } stats.sectors++;
-                    });
+                    }));
                 }
             }
             // Both parts are there: one exchange, so that the town is never doubled or missing.
@@ -204,7 +213,7 @@ export function installOld({ THREE: T, CANNON: C, scene, physicsWorld, profile =
             if (c.mesh && d > nearR + REACH.hyst) { drop(c.mesh); c.mesh = null; stats.cells--; }
             else if (!c.mesh && d < nearR) {
                 pending++;
-                if (!c.asked && asked < 6) { c.asked = true; asked++; const mine = gen; job('near', { id: c.id, fine }).then(p => { c.asked = false; if (mine !== gen || c.d > nearR + REACH.hyst) return; c.mesh = add(single(p, kit.mats.solid, 'near ' + c.id, round(c.box, c.y0, c.h), { order: -5 })); stats.cells++; stats.triangles += c.mesh.tris; }); }
+                if (!c.asked && asked < 6) { c.asked = true; asked++; const mine = gen; job('near', { id: c.id, fine }).then(timed('near', p => { c.asked = false; if (mine !== gen || c.d > nearR + REACH.hyst) return; c.mesh = add(single(p, kit.mats.solid, 'near ' + c.id, round(c.box, c.y0, c.h), { order: -5 })); stats.cells++; stats.triangles += c.mesh.tris; })); }
             }
         }
         stats.pending = pending;
@@ -220,7 +229,7 @@ export function installOld({ THREE: T, CANNON: C, scene, physicsWorld, profile =
             for (let j = 0, half2 = R2 * 0.25; j < 2 * L.length; j++) {
                 const i = j % L.length, e = L[i], ex = e[0], ez = lamps ? e[2] : e[1], dx = ex - x, dz = ez - z, d2 = dx * dx + dz * dz;
                 if (d2 > R2 || d2 < half2 === j >= L.length || l > 0.2 && d2 > 1156 && (dx * fx + dz * fz) / l < cut * Math.sqrt(d2)) continue;
-                if (n >= cap) { stats.overflow++; break; }
+                if (n >= cap) { stats.overflow++; stats.full = id; break; }
                 const p = n * 16, o = n * 3, q = n * 4;
                 if (lamps) { place(a, p, ex, e[1], ez, e[3], 1, e[4], e[5]); const h = e[6]; c[o] = (h >> 16) / 255; c[o + 1] = (h >> 8 & 255) / 255; c[o + 2] = (h & 255) / 255; }
                 else {
