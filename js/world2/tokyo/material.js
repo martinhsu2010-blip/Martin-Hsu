@@ -228,7 +228,7 @@ void main() {
     }
     else if ( kind < 2.5 ) c = wallAt( light, N, V, d, dist );
     else if ( kind < 3.5 ) { vec2 size = sizeOf( floor( vMat.w + 0.5 ) ), cell = floor( vUvw ); int id = min( int( vMat.x + 0.5 ), ${names.length - 1} ); c = windowAt( vUvw, cell, STYLE[ id ], size, d, N, V, light, floor( vMat.z + 0.5 ), dist, id == ${S.GRID} || id == ${S.RIBBON} ? 1.0 : 0.0 ); }
-    else if ( kind < 4.5 ) c = vTone * ( 0.45 * light + ( 0.06 + uNight ) * vMat.w / 25.0 * ( vMat.z < 0.5 ? 1.0 : 0.75 + 0.25 * sin( uTime * 1.5 + vMat.z ) ) );
+    else if ( kind < 4.5 ) c = mix( vec3( 0.80 ), vTone, 0.35 + 0.65 * uNight ) * ( 0.62 * light * ( 1.0 - uNight ) + ( 0.06 + uNight ) * vMat.w / 25.0 * ( vMat.z < 0.5 ? 1.0 : 0.75 + 0.25 * sin( uTime * 1.5 + vMat.z ) ) );
     else if ( kind < 5.5 ) c = curtainAt( light, N, V, d, dist );
     else if ( kind < 6.5 ) c = shopPane( light, N, V, dist );
     else if ( kind < 7.5 ) c = roadAt( light, V, dist );

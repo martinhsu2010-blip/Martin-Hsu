@@ -80,7 +80,7 @@ function acs(c, a, b, z, G, n, fh, share, o = 0) { const k = Math.max(1, Math.ro
 // Pipes, boxes and small windows along the sides and the back.
 function sides(c, x0, x1, zb, z, G, n) {
     const { g, K } = c, top = G + n * K.fh; if (c.lod < 2) return;
-    for (const s of [-1, 1]) { const x = s < 0 ? x0 : x1; for (const q of [0.25, 0.7]) { const zz = zb + (z - zb) * q; g.cylinder(x + s * 0.09, 0.1, zz, 0.06, 0.06, top - 0.3, 5, c.trim, false); } }
+    for (const s of [-1, 1]) { const x = s < 0 ? x0 : x1; for (const q of [0.25, 0.7]) { const zz = zb + (z - zb) * q; g.cylinder(x + s * 0.09, 0.1, zz, 0.06, 0.06, top - 0.3, 5, c.pale, false); } if (!c.h.row) { g.push(x, 0, (zb + z) / 2, s * Math.PI / 2); const w = z - zb; if (w > 7) { const [l, uv] = F.posterUv(c.seed & 7); g.block(-1.7, -0.5, 0.95, 1.6, 0, 0.05, F.IRON, 'frltu'); g.face(-1.65, -0.55, 1.0, 1.55, 0.055, { l, k: 9, t: 0, p: 40, c: [1, 1, 1] }, uv); g.block(0.6, 1.5, 0.35, 1.75, 0, 0.28, tile(L.PLASTER, 0xb8bcb8, 20), 'frlt'); g.face(0.7, 1.05, 1.2, 1.55, 0.285, mapped(L.DETAIL), detail('BOX')); g.block(2.2, 3.1, G - 1.1, G - 0.5, 0, 0.08, F.METAL, 'frltu'); for (let i = 0; i < 4; i++) g.block(2.26, 3.04, G - 1.04 + i * 0.13, G - 0.99 + i * 0.13, 0.08, 0.13, F.IRON, 'fu'); } g.pop(); } }
     g.push(0, 0, zb, Math.PI); for (let f = 0; f < Math.min(n, 7); f++) for (let x = x0 + 1.2; x < x1 - 0.8; x += K.bay * 1.4) if (c.rnd() < 0.5) F.acUnit(c, x, G + f * K.fh + 0.1, 0.02, 0.85); g.pop(); g.back(x0 + 0.8, x0 + 1.75, 0, 2.1, zb - 0.02, dyed(L.DETAIL, 0x7f8a90), detail('DOOR')); g.block(x1 - 1.6, x1 - 0.7, 0.7, 1.7, zb - 0.25, zb, tile(L.PLASTER, 0xb8bcb8, 20), 'bt');
 }
 // ---- ground floors: what one sees when walking by

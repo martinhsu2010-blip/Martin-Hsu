@@ -32,12 +32,12 @@ export const detail = id => part(DETAIL[id] % 4, DETAIL[id] >> 2, 4, 4, 0.006);
 export const rot = uv => [uv[1], uv[2], uv[3], uv[0]];
 
 export class Kit extends Mesh {
-    constructor(n) { super(n); this.f = [1, 0, 0, 0, 0]; this.stack = []; }
+    constructor(n) { super(n); this.f = [1, 0, 0, 0, 0]; this.stack = []; this.of = this; }      // of: the kit whose frame counts (cut-outs follow the solid parts)
     // Moves the frame by (x, y, z) in its own axes and turns it by ry; pop() goes back.
     push(x, y, z, ry = 0) { this.stack.push(this.f); const [c, s, ox, oy, oz] = this.f, a = Math.cos(ry), b = Math.sin(ry); this.f = [c * a - s * b, s * a + c * b, ox + x * c + z * s, oy + y, oz - x * s + z * c]; return this; }
     pop() { this.f = this.stack.pop(); return this; }
     world(x, y, z) { const [c, s, ox, oy, oz] = this.f; return [ox + x * c + z * s, oy + y, oz - x * s + z * c]; }
-    vertex(p, nx, ny, nz, u, v, m) { const [c, s, ox, oy, oz] = this.f, q = TMP; q[0] = ox + p[0] * c + p[2] * s; q[1] = oy + p[1]; q[2] = oz - p[0] * s + p[2] * c; super.vertex(q, nx * c + nz * s, ny, nz * c - nx * s, u, v, m); }
+    vertex(p, nx, ny, nz, u, v, m) { const [c, s, ox, oy, oz] = this.of.f, q = TMP; q[0] = ox + p[0] * c + p[2] * s; q[1] = oy + p[1]; q[2] = oz - p[0] * s + p[2] * c; super.vertex(q, nx * c + nz * s, ny, nz * c - nx * s, u, v, m); }
     // Box from corner to corner.
     block(x0, x1, y0, y1, z0, z1, m, faces = 'frblt') { this.box((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2, (x1 - x0) / 2, (y1 - y0) / 2, (z1 - z0) / 2, m, 0, faces); }
     // Upright rectangle that faces +z, at depth z.
