@@ -8,6 +8,9 @@ import { landY as bayLand, at as bayAt, curve as bayCurve, lakeEdge, ringAt, RIN
 import * as RIVER from '../../js/world2/river/plan.js';
 import { planCity as planOld } from '../../js/world2/oldtown/plan.js';
 import { STREETS as OLD_STREETS, SQ as OLD_SQ, HEADS as OLD_HEADS, inside as inOld, ground as oldGround } from '../../js/world2/oldtown/land.js';
+import { town as planResort, LANDMARKS as RESORT_MARKS, STACKS } from '../../js/world2/resort/plan.js';
+import { ground as resortGround, inZone as inResort } from '../../js/world2/resort/land.js';
+import { WALLS as RESORT_WALLS } from '../../js/world2/resort/types.js';
 // World 2 island preview: the current terrain and the S2e-2 relief, from 16 m heightmaps (Int16, decimetres).
 const G = { x0: -1760, z0: -2900, step: 16, nx: 285, nz: 395 };
 const OLD = [[-1450,-1000],[-1300,-1300],[-900,-1450],[-400,-1380],[100,-1450],[260,-1250],[330,-1000],[300,-600],[380,-300],[420,200],[395,620],[400,900],[560,1150],[520,1400],[300,1500],[0,1450],[-300,1500],[-700,1420],[-1100,1300],[-1400,1000],[-1500,500],[-1550,0],[-1520,-500]];
@@ -180,12 +183,59 @@ const oldTown = new THREE.Group(); world.add(oldTown);
     const mesh = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 })); mesh.name = 'old town'; oldTown.add(mesh); oldTown.userData.houses = plan.houses.length;
     oldTown.userData.labels = [['河岸舊城 Old Town', OLD_SQ.river.x, OLD_SQ.river.z, 34], ['市集公園 Market park', OLD_SQ.park.x, OLD_SQ.park.z, 30], ['圓頂 Dome', OLD_SQ.dome.x, OLD_SQ.dome.z, 80], ['鐘塔廣場 Clock tower', OLD_SQ.church.x, OLD_SQ.church.z, 48], ...OLD_HEADS.map(h => [`橋位 ${h.id}`, (h.south[0] + h.north[0]) / 2, (h.south[1] + h.north[1]) / 2, 6])].map(([n, x, z, y]) => { label(n, x, 0, z); const l = labels.children.at(-1); l.userData.h = y; return l; });
 }
+// T-037: the cliff town of ?resort=1 from the game's own plan (js/world2/resort): its ground on an 8 m grid (harbour,
+// coves, cliffs), streets, stairs, squares, all houses with their roofs, landmarks, moles, boats, rocks and trees.
+const resort = new THREE.Group(); world.add(resort);
+{
+    const T = planResort(), K = RESORT_MARKS, pos = [], cs = [], c = new THREE.Color(), TAU = Math.PI * 2;
+    const tri = (...P) => { for (const p of P) { pos.push(...p); cs.push(c.r, c.g, c.b); } };
+    const fan = (R, y, hex) => { c.setHex(hex); for (let i = 1; i < R.length - 1; i++) tri([R[0][0], y, R[0][1]], [R[i][0], y, R[i][1]], [R[i + 1][0], y, R[i + 1][1]]); };
+    const wall = (R, y0, y1, hex) => R.forEach((a, i) => { const b = R[(i + 1) % R.length]; c.setHex(hex).multiplyScalar(0.84 + 0.16 * Math.sin(Math.atan2(b[1] - a[1], b[0] - a[0]))); tri([a[0], y0, a[1]], [b[0], y0, b[1]], [b[0], y1, b[1]]); tri([a[0], y0, a[1]], [b[0], y1, b[1]], [a[0], y1, a[1]]); });
+    const spire = (R, y0, y1, hex) => { const m = [0, 1].map(k => R.reduce((s, p) => s + p[k], 0) / R.length); R.forEach((a, i) => { const b = R[(i + 1) % R.length]; c.setHex(hex).multiplyScalar(0.84 + 0.16 * Math.sin(Math.atan2(b[1] - a[1], b[0] - a[0]))); tri([a[0], y0, a[1]], [b[0], y0, b[1]], [m[0], y1, m[1]]); }); };
+    const round = (x, z, r, n = 14) => Array.from({ length: n }, (_, k) => [x + r * Math.sin(k / n * TAU), z + r * Math.cos(k / n * TAU)]);
+    const box = (x, z, ry, hx, hz) => [[-hx, -hz], [hx, -hz], [hx, hz], [-hx, hz]].map(([u, v]) => [x + u * Math.cos(ry) + v * Math.sin(ry), z - u * Math.sin(ry) + v * Math.cos(ry)]);
+    const dome = (x, y, z, r, hex) => { for (let k = 0; k < 4; k++) { const a = k / 8 * Math.PI, b = (k + 1) / 8 * Math.PI, P = round(x, z, r * Math.cos(a)), Q = round(x, z, Math.max(0.01, r * Math.cos(b))); c.setHex(hex).multiplyScalar(0.8 + 0.06 * k); P.forEach((p, i) => { const j = (i + 1) % P.length, y0 = y + r * Math.sin(a), y1 = y + r * Math.sin(b); tri([p[0], y0, p[1]], [P[j][0], y0, P[j][1]], [Q[j][0], y1, Q[j][1]]); tri([p[0], y0, p[1]], [Q[j][0], y1, Q[j][1]], [Q[i][0], y1, Q[i][1]]); }); } };
+    // ground
+    const S = 8, at = (x, z) => { const h = resortGround.at(x, z); return h === h ? h : -9; };
+    for (let x = -1784; x < -1160; x += S) for (let z = -712; z < 480; z += S) {
+        if (![[x, z], [x + S, z], [x, z + S], [x + S, z + S]].every(p => inResort(...p))) continue;
+        const h = [at(x, z), at(x + S, z), at(x + S, z + S), at(x, z + S)], steep = Math.max(...h) - Math.min(...h), m = (h[0] + h[1] + h[2] + h[3]) / 4;
+        if (steep > 7 && m > 0) c.setHex(0xb9a78c); else c.copy(colourOf(m)); const l = Math.max(0.75, Math.min(1.1, 1 + 0.02 * (h[1] - h[0] + h[2] - h[3]))); c.multiplyScalar(l);
+        tri([x, h[0], z], [x, h[3], z + S], [x + S, h[1], z]); tri([x + S, h[1], z], [x, h[3], z + S], [x + S, h[2], z + S]);
+    }
+    // streets, stairs, moles and jetties; squares with their fountains
+    const PAVE = { main: 0x8d8478, coast: 0x5b5f63, lane: 0xb5a58c, step: 0xe6dcc6, prom: 0xe2d3b4, mole: 0xd3c7ae, pier: 0xa8835c };
+    for (const s of T.streets) { c.setHex(PAVE[s.n.startsWith('coast') ? 'coast' : s.k] || 0xb5a58c); for (let i = 1; i < s.p.length; i++) { const a = s.p[i - 1], b = s.p[i], l = Math.hypot(b[0] - a[0], b[2] - a[2]) || 1, u = -(b[2] - a[2]) / l * s.w / 2, v = (b[0] - a[0]) / l * s.w / 2, y = 0.5; tri([a[0] + u, a[1] + y, a[2] + v], [b[0] + u, b[1] + y, b[2] + v], [b[0] - u, b[1] + y, b[2] - v]); tri([a[0] + u, a[1] + y, a[2] + v], [b[0] - u, b[1] + y, b[2] - v], [a[0] - u, a[1] + y, a[2] - v]); } }
+    for (const q of T.squares) { fan(round(q.x, q.z, q.r, 24), q.y + 0.7, 0xeadfc6); fan(round(q.x, q.z, 2.4, 12), q.y + 1.4, 0x55b7c8); }
+    // houses: walls in their own colour, roofs by their kind
+    const TILE = [0xc9714d, 0xbd6443, 0xd17f58];
+    for (const h of T.houses) { const col = RESORT_WALLS[h.zone][h.wall], red = TILE[h.seed % 3], R = h.q, r = h.t.roof; wall(R, h.foot, h.top, col); if (['gable', 'hip', 'front', 'shed', 'loggia', 'tower'].includes(r)) spire(R, h.top, h.top + 2.4, red); else fan(R, h.top, h.zone === 'w' ? 0xfbf7ee : 0xdca583); if (r === 'dome') dome(h.cx, h.top, h.cz, Math.min(h.w, h.d) * 0.36, h.seed % 3 ? 0x2f6fb5 : 0xf6f1e4); }
+    // landmarks
+    const C = K.cathedral, fwd = (o, d) => [o.x + Math.sin(o.ry) * d, o.z + Math.cos(o.ry) * d]; { const B = box(C.x, C.z, C.ry, 11, 25); wall(B, C.y - 4, C.y + 17, 0xf0e4cc); spire(B, C.y + 17, C.y + 22, 0xc9714d); const [x, z] = fwd(C, -10); wall(round(x, z, 9), C.y + 17, C.y + 25, 0xf0e4cc); dome(x, C.y + 25, z, 9.4, 0xb8563a); const [a, b] = fwd(C, 20), t = box(a + 14 * Math.cos(C.ry), b - 14 * Math.sin(C.ry), C.ry, 4, 4); wall(t, C.y - 4, C.y + 42, 0xf3e8d2); spire(t, C.y + 42, C.y + 52, 0xb8563a); }
+    { const o = K.brick, B = box(o.x, o.z, o.ry, 7, 14); wall(B, o.y - 3, o.y + 13, 0xa85238); spire(B, o.y + 13, o.y + 19, 0x8f4a36); const t = box(...fwd(o, 11), o.ry, 3, 3); wall(t, o.y, o.y + 27, 0xa85238); spire(t, o.y + 27, o.y + 36, 0x5f7f72); }
+    { const o = K.blue; wall(box(o.x, o.z, 0, 5, 7), o.y - 3, o.y + 8, 0xffffff); wall(round(o.x, o.z, 4.2), o.y + 8, o.y + 11, 0xffffff); dome(o.x, o.y + 11, o.z, 4.5, 0x2467b3); }
+    for (const [x, z, y] of K.mills) { wall(round(x, z, 3), y - 3, y + 7.3, 0xffffff); spire(round(x, z, 3.2), y + 7.3, y + 10, 0x8a6a46); }
+    { const o = K.fort, B = box(o.x, o.z, 0, 15, 10.5); wall(B, o.y - 6, o.y + 8.5, 0xe0cfae); fan(B, o.y + 8.5, 0xcfc0a2); }
+    for (const [o, hex] of [[K.light, 0xd8483a], [K.horn, 0x3c9a63]]) { wall(round(o.x, o.z, 2.2), o.y, o.y + 13, 0xffffff); spire(round(o.x, o.z, 2.6), o.y + 13, o.y + 16, hex); }
+    for (const o of [K.hotelN, K.hotelS]) { const B = box(o.x, o.z, o.ry, 13, 8); wall(B, o.y - 4, o.y + 13, 0xfaf4e6); fan(B, o.y + 13, 0xf2ead8); fan(box(...fwd(o, 8.2 + 3), o.ry, 5.4, 2.7), o.y + 0.9, 0x35b3cc); }
+    for (const [x, z, r, h] of STACKS) spire(round(x, z, r, 7), -2, h * 1.15, 0xb39f82);
+    for (const [x, z, ry] of T.boats) { const f = [x, z]; fan(box(...f, ry, 1.6, 4.4), 1.4, 0xffffff); }
+    for (const [k, x, y, z] of T.trees) spire(round(x, z, k === 0 ? 1 : 2.1, 5), y + 0.6, y + (k === 0 ? 9 : 6), [0x355c33, 0x3f6d35, 0x8a9a63, 0x5f8f3f, 0x6e9a45, 0x587f3c][k] || 0x4f8a3c);
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(cs, 3));
+    const mesh = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide })); mesh.name = 'cliff resort'; resort.add(mesh);
+    const north = T.streets.find(s => s.n === 'coastN').p, south = T.streets.find(s => s.n === 'coastS').p, half = P => P[Math.floor(P.length / 2)];
+    resort.userData.count = T.houses.length; resort.userData.km = T.streets.reduce((s, q) => s + q.length, 0) / 1000;
+    resort.userData.labels = [['西岸度假城 Cliff resort', -1590, -30, 95], ['港灣 Harbour', -1560, 60, 12], ['大教堂山城 Cathedral hill', C.x, C.z, C.y + 55], ['白色崖村 White village', -1490, -400, 60], ['藍頂教堂 Blue dome', K.blue.x, K.blue.z, 45], ['磚教堂 Brick church', K.brick.x, K.brick.z, 60], ['風車 Windmills', -1545, -230, 50], ['要塞 Harbour fort', K.fort.x, K.fort.z, 20], ['海岸旅館 Cliff hotel', K.hotelS.x, K.hotelS.z, 62], ['北海灘 North cove', -1606, -522, 10], ['南海灘 South cove', -1600, 314, 10], ['北海岸路 Coast road', half(north)[0], half(north)[2], half(north)[1] + 12], ['南海岸路 Coast road', half(south)[0], half(south)[2], half(south)[1] + 12]].map(([n, x, z, h]) => { label(n, x, 0, z); const l = labels.children.at(-1); l.userData.h = h; return l; });
+}
 async function load(name) { if (!maps[name]) maps[name] = new Int16Array(await (await fetch(`./island_${name}.bin`)).arrayBuffer()); return maps[name]; }
 async function setMap(name) { let a = await load(name === 'river' && document.getElementById('old').checked ? 'oldtown' : name); const city = document.getElementById('bay').checked;
   if (city) { a = a.slice(); for (let j = 0; j < G.nz; j++) for (let i = 0; i < G.nx; i++) { const x = G.x0 + i * G.step, z = G.z0 + j * G.step, k = j * G.nx + i; if (x > 330 && x < 1470 && z > 1790 && z < 2480) a[k] = Math.round(bayLand(x, z, a[k] / 10) * 10); } }
+  if (resort.visible = document.getElementById('resort').checked) { const was = await load('s2e2'), now = await load('resort'); a = a.slice(); for (let k = 0; k < a.length; k++) { const x = G.x0 + k % G.nx * G.step, z = G.z0 + Math.floor(k / G.nx) * G.step; if ([-24, 24].every(d => inResort(x + d, z) && inResort(x, z + d))) a[k] = -400; else if (now[k] !== was[k]) a[k] = now[k]; } }
+  for (const l of resort.userData.labels) l.visible = resort.visible;
   maps.name = name; showBay(city); maps.cur = a; build(a); riverY(); townY(); cbdY(); great.visible = name === 'river'; oldTown.visible = great.visible && document.getElementById('old').checked; for (const l of great.userData.labels) l.visible = great.visible; for (const l of oldTown.userData.labels) l.visible = oldTown.visible; document.querySelectorAll('[data-m]').forEach(b => b.classList.toggle('on', b.dataset.m === name)); }
 const V = { top: [[-700, 6600, 6000], [550, 0, 250]], sol: [[650, 420, 450], [1450, 60, -420]], river: [[1500, 480, 800], [2150, 20, -20]], bay: [[2100, 320, 900], [2480, 0, 300]], ridge: [[-300, 700, -1000], [500, 30, -2150]], beach: [[2250, 160, -480], [2650, 0, -800]],
     baycity: [[1330, 520, 2960], [880, 60, 2060]], baylake: [[1010, 130, 2330], [900, 60, 2010]], baycanal: [[560, 190, 2330], [905, 20, 2130]],
+    resort: [[-2150, 420, 60], [-1450, 30, -40]], resorthill: [[-1720, 230, 420], [-1420, 90, 260]], resortwhite: [[-1840, 210, -330], [-1500, 70, -400]],
     towns: [[1150, 3600, 2400], [1150, 0, 300]], cbd: [[-180, 1500, 1100], [-220, 60, -240]], greatriver: [[-560, 330, 860], [-60, 0, 450]], weir: [[-430, 150, 560], [-600, 0, 430]], oldtown: [[-92, 460, 330], [-92, 20, 830]], marketpark: [[182, 190, 760], [182, 20, 985]],
     park: [[-470, 640, -100], [-420, 0, -220]], mansions: [[560, 260, -120], [290, 0, -400]], terraces: [[-430, 200, -500], [-420, 0, -700]], founders: [[180, 200, -330], [180, 0, -462]], square: [[-300, 330, -60], [-300, 20, -340]] };
 function go(k) { controls.lookFrom(new THREE.Vector3(...V[k][0]), new THREE.Vector3(...V[k][1])); }
@@ -194,9 +244,9 @@ document.querySelectorAll('[data-v]').forEach(b => b.onclick = () => go(b.datase
 document.getElementById('lab').onchange = e => labels.visible = e.target.checked;
 document.getElementById('ex').onchange = applyEx;
 document.getElementById('cbd').onchange = e => { cbd.visible = cbd.userData.label.visible = e.target.checked; for (const l of cbd.userData.places) l.visible = e.target.checked; };
-document.getElementById('bay').onchange = document.getElementById('old').onchange = () => setMap(maps.name);
+document.getElementById('bay').onchange = document.getElementById('old').onchange = document.getElementById('resort').onchange = () => setMap(maps.name);
 document.getElementById('towns').onchange = e => { towns.visible = e.target.checked; };
 addEventListener('resize', () => { renderer.setSize(innerWidth, innerHeight); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); });
 await setMap('river'); go('top');
 (function loop() { renderer.render(scene, camera); requestAnimationFrame(loop); })();
-window.__preview = { setMap, go, ready: true, towns: towns.userData.list.length, townBuildings: towns.userData.box.count, cbdBuildings: cbd.userData.count, bayBuildings: bay.userData.count, places: cbd.userData.places.length, river: great.userData.labels.length, oldTownHouses: oldTown.userData.houses };
+window.__preview = { setMap, go, ready: true, towns: towns.userData.list.length, townBuildings: towns.userData.box.count, cbdBuildings: cbd.userData.count, bayBuildings: bay.userData.count, places: cbd.userData.places.length, river: great.userData.labels.length, oldTownHouses: oldTown.userData.houses, resortHouses: resort.userData.count, resortKm: +resort.userData.km.toFixed(2) };

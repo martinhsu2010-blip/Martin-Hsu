@@ -19,6 +19,8 @@ The static gates (layout, floors, furniture, geometry, shops, CB13, the network 
            the median of 7 arrivals, and the hitch is the worst of those; the worst single frames (`raw`) and the
            first arrival, which compiles the shaders, are printed too.
 `load`     planning on the main thread while the page loads, against BASE (median of 3).
+`both`     ?cbd=1&resort=1 together (T-037): heights, floors, water, minimap, camera, towed cars and the travel menu are in each
+           town what they are with its own flag alone; a lost graphics context and trips between the towns leave nothing.
 `cost`     frame time of the worst view against the worst of downtown's demo block (medians of interleaved rounds).
 Usage: python3 tools/world2/cbd_oldtown_check.py [--only drive,walk] [--part 0/2] [--baseline] [PROFILE ...]
 --baseline serves the js/world2 of BASE: every gate must fail there.
@@ -40,7 +42,7 @@ import town_black_check as tb
 from expand_check import heap
 from hw2_check import Quiet
 
-BASE = subprocess.check_output(['git', 'rev-parse', 'fc028c1']).decode().strip()
+BASE = subprocess.check_output(['git', 'rev-parse', '3f3b65b']).decode().strip()
 MIB, FLAG = 2 ** 20, '?world=2&cbd=1'
 
 # x, eye above the floor, z -> look at (also above the floor). South bank: squares, streets, lanes, passages, park, roofs.
@@ -184,6 +186,160 @@ def off(a, profile):
     delta = round(median(heaps['head']) - median(heaps['main']), 3)
     ok = not different and not any(files.values()) and abs(delta) <= 0.05 and flagged['menu'] and flagged['onSquare'] and flagged['towns'] == rows['main']['towns'] and not errors
     return ok, dict(different=different, sample=[(rows['head'][k], rows['main'][k]) for k in different[:3]], oldtownFiles=files, heapDeltaMiB=delta, flag=flagged, main=rows['main'], errors=errors[:3])
+
+
+# ---- both: the old town and the cliff town of T-037 in one world, against pages with one of the flags and with none.
+# What a page says about the ground: everything that index.js mixes from the parts of the towns, on a grid over the island.
+GROUND = """() => {
+    const {world2: w} = __VH, out = {h: [], deck: [], low: [], near: [], camera: [], level: [], depth: []}, n = v => v === null || v === undefined || v !== v ? -9999 : Math.round(v * 1000);
+    for (let x = -1965; x < 720; x += 11) for (let z = -1565; z < 1570; z += 11) {
+        const h = w.heightAt(x, z), q = w.waterAt(x, z);
+        out.h.push(n(h)); out.deck.push(n(w.deckHeightAt(x, z))); out.low.push(n(w.deckHeightAt(x, z, 0.4))); out.near.push(n(w.deckHeightAt(x, z, h + 0.6))); out.camera.push(n(w.meshHeightAt(x, z))); out.level.push(q ? n(q.level) : -9999); out.depth.push(q ? n(q.depth) : -9999);
+    }
+    return out;
+}"""
+# Streets, passages and squares of both towns: the player there, the camera behind him at eight headings, above and under the ground.
+CAMERA = """async which => {
+    const {world2: w, camera, PLAYER, STATE} = __VH, P = PLAYER.body.position, spots = [], out = [], r = v => +v.toFixed(3); S.scan = false; STATE.mode = 'FOOT'; STATE.currentVehicle = null;
+    if (which === 'old') { const L = await import('/js/world2/oldtown/land.js'); for (const s of L.STREETS) for (let i = 2; i < s.line.length - 1; i += 5) spots.push(s.line[i]); for (const p of (await import('/js/world2/oldtown/plan.js')).planCity().passages.filter((_, i) => i % 9 === 0)) spots.push([(p.a[0] + p.b[0]) / 2, (p.a[1] + p.b[1]) / 2]); }
+    else { const L = await import('/js/world2/resort/land.js'); for (const s of L.streets) if (s.k !== 'pier') for (let i = 3; i < s.p.length; i += 40) spots.push([s.p[i][0], s.p[i][2], s.p[i][1]]); }
+    let moved = 0, under = 0, inside = 0; const town = which === 'old' ? w.old : w.resort;
+    for (const [n, [x, z, y]] of spots.entries()) {
+        const f = w.deckHeightAt(x, z, y === undefined ? undefined : y + 0.3) ?? w.heightAt(x, z), a = n * 0.785 + 0.3, up = [2.4, 0.4, -1.5][n % 3]; P.set(x, f + 1.22, z); PLAYER.group.visible = false;
+        for (let k = 0; k < 2; k++) { camera.position.set(x - Math.sin(a) * 5.5, f + up + 1.2, z - Math.cos(a) * 5.5); camera.lookAt(x, f + 1.5, z); camera.updateMatrixWorld(true); const was = camera.position.clone(); S.draw(); if (camera.position.distanceTo(was) > 0.01) moved++; }
+        const c = camera.position; out.push(r(c.x), r(c.y), r(c.z)); if (which === 'old' && C.solid && C.solid(c.x, c.y, c.z, 0.02)) inside++;
+        const g = which === 'old' ? w.deckHeightAt(c.x, c.z) ?? w.heightAt(c.x, c.z) : w.heightAt(c.x, c.z); if (c.y < g + 0.4) under++;
+    }
+    return {spots: spots.length, moved, under, inside, at: out};
+}"""
+# Cars dropped into the water, towed by the game's own rule, then left alone for a second.
+TOW = """async points => {
+    const {world2: w} = __VH, b = H.b, out = [], r = v => +v.toFixed(2);
+    for (const [x, z] of points) {
+        const q = w.waterAt(x, z); if (!q) { out.push(['dry']); continue; }
+        M.car(x, z, 0.4, 0, q.level); const start = w.swim.stats.recoveries; let i = 0; for (; i < 2400 && w.swim.stats.recoveries === start; i++) H.step();
+        if (w.swim.stats.recoveries === start) { out.push(['lost', r(b.position.x), r(b.position.y), r(b.position.z)]); continue; }
+        const p = [r(b.position.x), r(b.position.z)]; for (let k = 0; k < 60; k++) H.step();
+        out.push([...p, r(H.tire() - C.floor(b.position.x, b.position.z, b.position.y)), (w.waterAt(b.position.x, b.position.z)?.level ?? -99) > H.tire() + 0.05 ? 'wet' : 'dry']); await C.wait(0);
+    }
+    M.stop(); return out;
+}"""
+RIVER_CARS, HARBOUR_CARS = [[-420, 440], [-180, 470], [60, 440], [330, 480], [-92, 540]], [[-1540, 60], [-1600, -60], [-1640, 330], [-1640, -540], [-1580, 20]]
+# The map of the menu, one town in it (the box of the cliff town ends before the mouth of the great river, which belongs to ?cbd=1).
+MAP = """box => { const w = __VH.world2, c = document.createElement('canvas'), m = 1.4; c.width = c.height = 640; const g = c.getContext('2d', {willReadFrequently: true}); w.drawLand(g, box[0] - 320 * m, box[1] - 320 * m, 1 / m); let h = 2166136261; for (const v of g.getImageData(0, 0, 640, 640).data) h = Math.imul(h ^ v, 16777619); return h >>> 0; }"""
+# By the travel menu's own function to a town: the player ends on its square, on the floor.
+GO = """async id => { const {world2: w, PLAYER, teleportTo, STATE} = __VH, t = w.PLACES.teleports.find(t => t.id === id), P = PLAYER.body.position; STATE.mode = 'FOOT'; STATE.currentVehicle = null; teleportTo(t.x, t.z, t.h || 0); const town = id === 'OLDTOWN' ? w.old : w.resort;
+    await C.until(() => town.settled && (!w.cbd || w.cbd.state === 'idle' || w.cbd.settled), id); INPUT0(); for (let i = 0; i < 60; i++) H.step(); S.draw();
+    return {at: [P.x, P.z].map(C.r), feet: C.r(P.y - 1.22 - C.floor(P.x, P.z, P.y - 1.22)), black: +S.black().toFixed(3), old: w.old ? w.old.state : null, resort: w.resort ? w.resort.state : null, cbd: w.cbd ? w.cbd.state : null}; }"""
+COUNTS = """() => { const {world2: w, physicsWorld, renderer} = __VH; return {bodies: physicsWorld.bodies.length, geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures, states: [w.cbd, w.old, w.resort].map(t => t ? t.state : null)}; }"""
+
+
+# The names on the map of the menu, one place after the other chosen.
+LABELS = """async () => { const out = {}; document.getElementById('radar-canvas').click(); document.getElementById('radar-canvas').parentElement.click(); await C.wait(400);
+    for (const id of ['OLDTOWN', 'RESORT', 'OLDTOWN']) { const b = document.querySelector(`[data-map-location="${id}"]`); b.click(); await C.wait(150); out[id] = [b.textContent, document.getElementById('wm-sel-name').textContent, document.getElementById('wm-sel-icon').textContent]; } return out; }"""
+FLAGS = dict(both='?world=2&cbd=1&resort=1', cbd=FLAG, resort='?world=2&resort=1', none='?world=2')
+
+
+# Four independent parts: --part 0/4 the ground and the menu, 1/4 the old town, 2/4 the cliff town, 3/4 all at once.
+def both(a, profile):
+    part, n = parts(a)
+    steps = [(both_ground, 'both cbd resort none'), (both_old, 'both cbd'), (both_resort, 'both resort'), (both_together, 'both cbd')][part::n]
+    helps = HELP.replace("if (!w.old) throw Error('no old town (world2.old is ' + w.old + ')');", 'window.INPUT0 = () => { const I = __VH.INPUT; I.joyActive = I.forward = I.backward = I.shift = false; I.joyY = 0; };').replace('const old = w.old;', 'const old = w.old || w.resort;')
+    out, bad, errors = {}, [], []
+    for step, names in steps:
+        pages = {}
+        for name in names.split():
+            ctx, page, e, _ = session(a, profile, FLAGS[name], viewport=(280, 130), help=False)
+            if name != 'none':
+                page.evaluate(helps)
+                page.evaluate(MOVE)
+            pages[name] = (ctx, page, e)
+        step(lambda name, js, arg=None: pages[name][1].evaluate(js, arg), out, bad, pages['both'][1])
+        for ctx, _, e in pages.values():
+            errors += e
+            ctx.close()
+    return not bad and not errors, dict(part=a.part, bad=bad, **out, errors=errors[:3])
+
+
+# Where one flag changes a value, the page with both has it; elsewhere nothing changes.
+def both_ground(run, out, bad, page):
+    G, rows = {name: run(name, GROUND) for name in ('both', 'cbd', 'resort', 'none')}, {}
+    for k in G['none']:
+        wrong = clash = by_cbd = by_resort = 0
+        for b, c, r, p in zip(G['both'][k], G['cbd'][k], G['resort'][k], G['none'][k]):
+            by_cbd += c != p
+            by_resort += r != p
+            clash += c != p and r != p and c != r
+            wrong += b != (c if c != p else r)
+        rows[k] = dict(cbd=by_cbd, resort=by_resort, bothChange=clash, wrong=wrong)
+        if wrong or clash:
+            bad.append('ground ' + k)
+    out['ground'] = dict(points=len(G['none']['h']), **rows)
+    if not rows['h']['cbd'] or not rows['h']['resort']:
+        bad.append('ground: a flag does nothing')
+    menu = out['menu'] = {name: run(name, '__VH.world2.PLACES.teleports.map(t => [t.id, t.icon, Math.round(t.x), Math.round(t.z)].join(" "))') for name in G}
+    if menu['both'] != menu['cbd'] + menu['resort'][1:] or len(menu['both']) < 3:
+        bad.append('menu')
+    out['labels'] = page.evaluate(LABELS)
+    if any(len(set(v[:2])) != 1 for v in out['labels'].values()) or len({v[0] for v in out['labels'].values()}) != 2:
+        bad.append('labels')
+
+
+# One town, reached by the menu's own way: there, on the floor; camera, towed cars and map as with one flag.
+def both_town(run, out, bad, town, alone, spot, cars, box):
+    r = out[town] = dict(arrive=run('both', GO, town), alone=run(alone, GO, town))
+    if r['arrive']['at'] != r['alone']['at'] or abs(r['arrive']['feet']) > 0.06 or r['arrive']['black'] > 0.1:
+        bad.append(town + ' arrive')
+    r['map'] = [run(n, MAP, box) for n in ('both', alone)]
+    cam = [run(n, CAMERA, spot) for n in ('both', alone)]
+    r['camera'] = dict(**{k: cam[0][k] for k in ('spots', 'moved', 'under', 'inside')}, differ=sum(abs(p - q) > 0.002 for p, q in zip(cam[0]['at'], cam[1]['at'])))
+    tow = [run(n, TOW, cars) for n in ('both', alone)]
+    r['towed'] = dict(both=tow[0], same=tow[0] == tow[1])
+    if r['map'][0] != r['map'][1]:
+        bad.append(town + ' map')
+    if r['camera']['differ'] or r['camera']['under'] or r['camera']['inside'] or not r['camera']['moved']:
+        bad.append(town + ' camera')
+    if not r['towed']['same'] or any(len(t) != 4 or abs(t[2]) > 0.12 or t[3] != 'dry' for t in tow[0]):
+        bad.append(town + ' tow')
+        r['towed']['alone'] = tow[1]
+
+
+def both_old(run, out, bad, page):
+    both_town(run, out, bad, 'OLDTOWN', 'cbd', 'old', RIVER_CARS, [-74, 930])
+
+
+def both_resort(run, out, bad, page):
+    both_town(run, out, bad, 'RESORT', 'resort', 'resort', HARBOUR_CARS, [-1610, -80])
+
+
+# Both towns there at once: the west of the old town lies within the cliff town's reach. Then a lost graphics context
+# (every town is given up and built again) and trips between the towns and away from them.
+def both_together(run, out, bad, page):
+    page.evaluate(GO, 'OLDTOWN')
+    views = [[-458, 1.7, 680, -900, 12, 500], [-500, 1.7, 592, -300, 8, 600], [-92, 60, 480, -1300, 20, 100], [-480, 60, 700, -150, 0, 820]]
+    together = """async v => { for (let i = 0; i < 4000 && !(__VH.world2.old.settled && __VH.world2.resort.settled); i++) { await C.view(C.abs(v)); await C.wait(2); } C.hour(15); await C.view(C.abs(v)); const w = __VH.world2; return {count: C.count(), black: +S.black().toFixed(3), states: [w.cbd, w.old, w.resort].map(t => t.state)}; }"""
+    rows = out['together'] = [page.evaluate(together, v) for v in views]
+    for r, v in zip(rows, views):
+        r['withoutTheCliffTown'] = run('cbd', "async v => { C.hour(15); await C.view(C.abs(v)); return C.count(); }", v)
+    if any(r['states'][1:] != ['ready', 'ready'] or r['black'] > 0.1 for r in rows):
+        bad.append('together')
+    page.evaluate("() => { window.gone = null; const w = __VH.world2; __VH.renderer.domElement.addEventListener('webglcontextrestored', () => { gone = [w.cbd, w.old, w.resort].map(t => t.state); }); window.ext = __VH.renderer.getContext().getExtension('WEBGL_lose_context'); ext.loseContext(); }")
+    page.wait_for_timeout(400)
+    page.evaluate('ext.restoreContext()')
+    page.wait_for_function('window.gone', timeout=20000)
+    page.wait_for_timeout(300)
+    again = page.evaluate(together, views[3])
+    lost = out['contextLost'] = dict(statesAtOnce=page.evaluate('gone'), drawnBefore=rows[3]['count'], drawnAfter=again['count'], black=again['black'], statesAfter=again['states'])
+    if lost['statesAtOnce'] != ['idle'] * 3 or again['states'][1:] != ['ready', 'ready'] or again['black'] > 0.1 or lost['drawnBefore'] != lost['drawnAfter']:
+        bad.append('context')
+    trips = out['trips'] = []
+    for _ in range(3):
+        page.evaluate(GO, 'OLDTOWN')
+        page.evaluate(GO, 'RESORT')
+        page.evaluate("async () => { const w = __VH.world2, P = __VH.PLAYER.body.position; P.set(1800, w.heightAt(1800, -900) + 1.22, -900); __VH.camera.position.set(1800, 60, -900); w.prime(1800, -900); await C.until(() => [w.cbd, w.old, w.resort].every(t => t.state === 'idle'), 'leaving'); S.draw(); }")
+        trips.append(page.evaluate(COUNTS))
+    if any(t != trips[0] for t in trips[1:]) or trips[0]['states'] != ['idle'] * 3:
+        bad.append('trips')
 
 
 # ---- CB14: lanes and streets.
@@ -552,7 +708,7 @@ def cost(a, profile):
     return ratio <= 2 and not errors, dict(part=a.part, ratio=round(ratio, 3), worstDemo=max(med['demo']), worst=max(med['old']), at=views[med['old'].index(max(med['old']))][:3], old=med['old'], errors=errors[:3])
 
 
-GATES = dict(plan=plan, off=off, drive=drive, walk=walk, keepout=keepout, walls=walls, frames=frames, budget=budget, memory=memory, build=build, load=load, cost=cost)
+GATES = dict(plan=plan, off=off, both=both, drive=drive, walk=walk, keepout=keepout, walls=walls, frames=frames, budget=budget, memory=memory, build=build, load=load, cost=cost)
 
 
 def main():

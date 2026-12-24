@@ -26,7 +26,7 @@ import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { floating } from './cbd_float.mjs';
 
-const BASE = 'fc028c1', args = process.argv.slice(2), baseline = args.includes('--baseline'), only = (args.find(a => !a.startsWith('--')) || '').split(',').filter(Boolean);
+const BASE = '3f3b65b', args = process.argv.slice(2), baseline = args.includes('--baseline'), only = (args.find(a => !a.startsWith('--')) || '').split(',').filter(Boolean);
 const NAMES = ['O1', 'O2', 'O3', 'O4', 'O5', 'O6', 'CB13', 'CB14'], wanted = g => !only.length || only.includes(g);
 let failed = 0;
 const gate = (name, ok, detail) => { console.log(name, ok ? 'PASS' : 'FAIL', JSON.stringify(detail)); if (!ok) failed++; };
