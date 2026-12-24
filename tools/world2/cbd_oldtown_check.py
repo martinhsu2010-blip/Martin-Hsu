@@ -375,9 +375,9 @@ BUDGET = """async ([views, hours]) => {
         C.hour(h); C.set(v); w.update(v[0], v[2], 0); C.set(v); C.count(); const G = [w.old.group, w.cbd.group].filter(Boolean), was = G.map(g => g.visible), all = C.count(); w.old.group.visible = false; const one = C.count(); G.forEach(g => { g.visible = false; }); const off = C.count(); G.forEach((g, i) => { g.visible = was[i]; });
         rows.push({view: [v[0], +v[1].toFixed(1), v[2]], hour: h, calls: all[0] - off[0], triangles: all[1] - off[1], old: [all[0] - one[0], all[1] - one[1]]});
     } }
-    const layers = new Set(); let size = 0;
-    for (const g of [w.old.group, w.cbd.group]) g?.traverse(o => { for (const u of Object.values(o.material?.uniforms || {})) if (u.value?.isDataArrayTexture) { layers.add(u.value); size = Math.max(size, u.value.image.width * 4); } });
-    return {rows, atlases: layers.size, atlas: size, overflow: w.old.stats.overflow, full: w.old.stats.full, dropped: w.old.stats.dropped, planMs: w.old.stats.planMs, worker: w.old.stats.worker, sectors: w.old.stats.sectors};
+    const layers = new Set(); let size = 0, area = 0;
+    for (const g of [w.old.group, w.cbd.group]) g?.traverse(o => { for (const u of Object.values(o.material?.uniforms || {})) if (u.value?.isDataArrayTexture) { if (!layers.has(u.value)) area += u.value.image.depth / 16; layers.add(u.value); size = Math.max(size, u.value.image.width * 4); } });
+    return {rows, atlases: area, atlas: size, overflow: w.old.stats.overflow, full: w.old.stats.full, dropped: w.old.stats.dropped, planMs: w.old.stats.planMs, worker: w.old.stats.worker, sectors: w.old.stats.sectors};
 }"""
 
 
@@ -387,7 +387,7 @@ def budget(a, profile):
     r = page.evaluate(BUDGET, [(SOUTH + ACROSS)[part::n], [16, 21.5]])
     ctx.close()
     worst = dict(calls=max(v['calls'] for v in r['rows']), triangles=max(v['triangles'] for v in r['rows']))
-    ok = worst['calls'] <= 90 and worst['triangles'] <= (260000 if low else 550000) and not r['overflow'] and not r['dropped'] and r['atlas'] <= (512 if low else 1024) and not errors
+    ok = worst['calls'] <= 90 and worst['triangles'] <= (260000 if low else 550000) and not r['overflow'] and not r['dropped'] and r['atlases'] <= 3 and r['atlas'] <= (512 if low else 1024) and not errors
     top = sorted(r['rows'], key=lambda v: -v['triangles'])[:3] + sorted(r['rows'], key=lambda v: -v['calls'])[:3]
     return ok, dict(part=a.part, worst=worst, views=len(r['rows']) // 2, top=top, atlas=[r['atlases'], r['atlas']], overflow=[r['overflow'], r.get('full')], dropped=r['dropped'], planMs=round(r['planMs']), worker=r['worker'], errors=errors[:3])
 

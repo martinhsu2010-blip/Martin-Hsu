@@ -37,6 +37,10 @@ MORE = dict(
     market_night=[('market park, 21.5 h', 21.5, [197, 1.9, 929, 226, 3.2, 947], 0), ('market park from above, 21.5 h', 21.5, [196, 74, 860, 180, 0, 980], 0)],
     banks=[('north bank from the water, 17.6 h', 17.6, [-150, 3, 452, -80, 26, 330], 0), ('south bank from the water, 17.6 h', 17.6, [-150, 3, 462, -80, 12, 640], 0)],
     before_after=[('south bank from downtown, main', 15.0, [-60, 7, 330, -110, 14, 640], 1), ('the same, L3b-2', 15.0, [-60, 7, 330, -110, 14, 640], 0)],
+    shops=[(f'{what}, {hour} h', hour, view, 0) for what, hour, view in [
+        ('bakery and bar (rooms and street sets of T-036)', 15.0, [-440.2, 1.7, 638.7, -444.8, 1.6, 632.7]), ('florist', 15.0, [-101, 1.7, 760.1, -108, 1.6, 763.1]),
+        ('noodles', 21.5, [6.2, 1.7, 631, 13.3, 1.6, 628.4]), ('restaurant', 21.5, [-459.6, 1.7, 643.8, -464.3, 1.6, 637.8]),
+        ('books', 21.5, [34.3, 1.7, 644, 28.3, 1.6, 639.3]), ('hotel', 21.5, [-23, 1.7, 712.2, -17, 1.6, 716.9])]],
     squares=[('church square, 15 h', 15.0, [-280, 2.2, 748, -330, 13, 785], 0), ('market square with hall, 15 h', 15.0, [146, 2.2, 716, 190, 5, 762], 0)],
 )
 CLEAR = {'plan'}      # seen from 1 km up: only here the haze is taken off, and the label says so
@@ -82,10 +86,11 @@ def main():
                           (shoot(pose, hour, clear=name in CLEAR), f'L3b-2 in the game, PHONE_MED, {hour} h' + (', far level, haze off for this view' if name in CLEAR else ''))]
             else:
                 panels = [(shoot(pose, hour, main), text) for text, hour, pose, main in MORE[name]]
-            sheet = Image.new('RGB', (2 * size[0] + 8, size[1] + 28), (16, 18, 22))
+            sheet = Image.new('RGB', (2 * size[0] + 8, (len(panels) + 1) // 2 * (size[1] + 28)), (16, 18, 22))
             for k, (im, text) in enumerate(panels):
-                sheet.paste(im, (k * (size[0] + 8), 28))
-                ImageDraw.Draw(sheet).text((k * (size[0] + 8) + 10, 8), text, fill=(240, 240, 240))
+                x, y = k % 2 * (size[0] + 8), k // 2 * (size[1] + 28)
+                sheet.paste(im, (x, y + 28))
+                ImageDraw.Draw(sheet).text((x + 10, y + 8), text, fill=(240, 240, 240))
             sheet.save(out / f'{name}.jpg', quality=78, optimize=True, progressive=True)
             print(name, sheet.size, round((out / f'{name}.jpg').stat().st_size / 1024), 'KiB', flush=True)
         browser.close()
