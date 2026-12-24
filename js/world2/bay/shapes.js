@@ -3,7 +3,7 @@
 // shell: floor slabs, balconies, fins, canopies, roof gardens). Both use the same sections, so nothing
 // moves when the near level appears. All designs are our own.
 import { M, light, hall, shine, facade, tile, lin, unit } from './geo.js';
-import { PALETTE, slab } from './plan.js';
+import { PALETTE, slab, rim } from './plan.js';
 import { L } from './material.js';
 
 const TAU = Math.PI * 2, mix = (a, b, t) => a + (b - a) * t, ss = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
@@ -267,15 +267,29 @@ const FORMS = {
 };
 
 // ---- podium: shops round the foot, a stone or louvred storey over them, a roof garden.
+// A shop front (T-036): the wall from s0 to s1 along a rim, one flat or curved piece per shop. The two numbers of a
+// point say how far along the shop it is and what the shop is (material.js, kind 3).
+function front(s, R, h, H, from, s0, s1, bends) {
+    const S = [s0, ...bends.filter(q => q > s0 + 1e-6 && q < s1 - 1e-6), s1], { g } = s, wide = h.whole ? 255 : Math.min(254, Math.round((s1 - s0) * 10));
+    const m = { l: wide, k: 3, t: (h.sign < 0 ? 79 : h.sign) + 16 * h.variant, p: Math.round(H * 10), c: [1, 1, 1] }, base = g.count;
+    for (const q of S) { const p = R.at(q), nx = p[2] * s.c + p[3] * s.s, nz = p[3] * s.c - p[2] * s.s, u = 64 * h.trade + from + (h.whole ? q - s0 : (q - s0) / (s1 - s0) * wide / 10); for (const v of [0, 1]) g.vertex(s.at(p[0], v * H, p[1]), nx, 0, nz, u, v, m); }
+    for (let k = 0; k < S.length - 1; k++) { const a = base + 2 * k; for (const i of [a, a + 2, a + 3, a, a + 3, a + 1]) g.index(i); }
+}
 function podium(s, near) {
-    const { b, g } = s, H = b.podiumH, shopH = Math.min(5.2, H), r = b.part === 1 ? 4 : 2, P = slab(0, 0, 0, b.hx, b.hz, r, s.fine ? 3 : 1), n = P.length, y = b.y, per = P.reduce((v, p, k) => v + Math.hypot(P[(k + 1) % n][0] - p[0], P[(k + 1) % n][1] - p[1]), 0), units = Math.max(4, Math.round(per / 5.4));
+    const { b, g } = s, H = b.podiumH, shopH = Math.min(5.2, H), r = b.part === 1 ? 4 : 2, P = slab(0, 0, 0, b.hx, b.hz, r, s.fine ? 3 : 1), n = P.length, y = b.y, per = P.reduce((v, p, k) => v + Math.hypot(P[(k + 1) % n][0] - p[0], P[(k + 1) % n][1] - p[1]), 0), units = Math.max(4, Math.round(per / 5.4));   // bays of the storey above
     if (near) {
         // Canopies over the shops, a door with a deep hood on both fronts, planting and a pool on the roof.
-        for (const [z, half] of [[b.hz, b.hx], [-b.hz, b.hx]]) {
+        // One awning of one cloth over the whole width of a shop.
+        const R = rim(b.hx, b.hz, r);
+        b.shops.forEach((h, i) => {
+            if (!h.shade) return;
+            const c = tile(L.PLASTER, [0xf2ead8, 0x2f6f73, 0xc9674a, 0xf2ead8, 0x3d5f80][(b.index + i) % 5], 30), P = (q, y, o) => { const p = R.at(q); return s.at(p[0] + p[2] * o, y, p[1] + p[3] * o); }, a = P(h.s0 + 0.3, 3.9, 0), e = P(h.s1 - 0.3, 3.9, 0), u = P(h.s0 + 0.3, 3.25, 1.5), v = P(h.s1 - 0.3, 3.25, 1.5);
+            g.panel(u, v, e, a, c); g.panel(v, u, a, e, c);
+        });
+        for (const z of [b.hz, -b.hz]) {
             const q = Math.sign(z);
-            for (let x = -half + 5; x < half - 4; x += 5.4) if (Math.abs(x) > 3.6) { const hue = [0xf2ead8, 0x2f6f73, 0xc9674a, 0xf2ead8, 0x3d5f80][(b.index + Math.round(x / 5.4) + 9) % 5], c = tile(L.PLASTER, hue, 30), a = s.at(x - 2.1, 3.9, z), e = s.at(x + 2.1, 3.9, z), u = s.at(x - 2.1, 3.25, z + q * 1.7), v = s.at(x + 2.1, 3.25, z + q * 1.7); if (q > 0) { g.panel(u, v, e, a, c); g.panel(v, u, a, e, c); } else { g.panel(v, u, a, e, c); g.panel(u, v, e, a, c); } }
             s.box(0, 4.7, z + q * 2.2, 3.1, 0.22, 2.3, M.white, 0, 'frbltu'); s.box(0, 4.44, z + q * 2.2, 2.7, 0.05, 1.9, light(0xffe2b4, 60), 0, 'u'); for (const x of [-2.6, 2.6]) s.box(x, 2.3, z + q * 4.0, 0.16, 2.3, 0.16, M.steel, 0, 'frbl');
-            s.box(0, 1.6, z + q * 0.06, 1.7, 1.6, 0.05, light(0xfff0d0, 12), 0, q > 0 ? 'f' : 'b'); for (const x of [-1.75, 0, 1.75]) s.box(x, 1.65, z + q * 0.1, 0.07, 1.65, 0.07, M.dark, 0, 'frbl');
+            for (const x of [-1.75, 0, 1.75]) s.box(x, 1.65, z + q * 0.06, 0.07, 1.65, 0.07, M.dark, 0, 'frbl');
         }
         const top = H + 0.05, w = b.w / 2, d = b.q / 2;
         for (let k = 0; k < 14; k++) { const a = k / 14 * TAU, x = Math.cos(a) * (b.hx - 1.5), z = Math.sin(a) * (b.hz - 1.5); if (Math.abs(x) > b.hx - 2 || Math.abs(z) > b.hz - 2 || b.landmark) s.box(Math.max(-b.hx + 1.6, Math.min(b.hx - 1.6, x * 1.2)), top + 0.45, Math.max(-b.hz + 1.4, Math.min(b.hz - 1.4, z * 1.2)), 1.5, 0.5, 0.8, k % 3 ? tile(L.FLOWERS, 0xa8cc88, 20) : M.flowers); }
@@ -284,7 +298,7 @@ function podium(s, near) {
     }
     const lay = (h0, h1, m, bays, o = 0) => g.loft([s.ring(o ? slab(0, 0, 0, b.hx + o, b.hz + o, r + o, s.fine ? 3 : 1) : P, h0), s.ring(o ? slab(0, 0, 0, b.hx + o, b.hz + o, r + o, s.fine ? 3 : 1) : P, h1)], m, { smooth: true, bays, floor: h1 - h0, y0: y + h0 });
     if (b.part !== 1) lay(-1.8, 0, M.stone, 8);      // foundation: outside the pavement the ground is up to 0.6 m lower
-    lay(0, shopH, { l: 0, k: 3, t: b.seed, p: 0, c: [1, 1, 1] }, units);
+    { const R = rim(b.hx, b.hz, r), bends = R.bends(s.fine ? 3 : 1); for (const h of b.shops) { const q = h.s1 > 2 * R.M - R.A ? [...bends, ...bends.map(v => v + 2 * R.M)] : bends; front(s, R, h, shopH, 0, h.s0, h.s1, q); } }
     if (H > shopH + 0.05) { lay(shopH, H, H < shopH + 1.5 ? s.trim_() : facade(b.index % 3 === 1 ? 3 : 8, lin(PALETTE[b.pal][0]), b.pal, b.seed), units * 2); }
     g.band(s.plan(P), y + shopH + 0.12, 0.45, 0.5, s.trim_()); g.band(s.plan(P), y + H + 0.7, 0.3, 1.0, s.trim_()); g.skirt(s.plan(P), y + H + 0.7, y + H, s.trim_(), true); g.flat(s.plan(P), y + H, b.part === 1 ? M.timber : M.roof);
     { const Q = s.ring(P.map(p => [p[0], p[1]]), shopH - 0.42); g.tube([...Q, Q[0]], 0.09, 3, light(b.index % 2 ? 0xffc98a : 0x9fe0ff, 60)); }
@@ -296,6 +310,12 @@ export function tower(g, b, near, fine = true) {
 }
 export const FORM_NAMES = Object.keys(FORMS);
 
+// The foyer of the opera: the same room all round. Its numbers start again after 54 m, where every pattern repeats.
+function foyer(s, P, H) {
+    const n = P.length, h = s.b.shops[0], S = [0]; for (let k = 0; k < n; k++) S.push(S[k] + Math.hypot(P[(k + 1) % n][0] - P[k][0], P[(k + 1) % n][1] - P[k][1]));
+    const N = k => { const a = P[(k + n - 1) % n], b = P[(k + 1) % n], l = Math.hypot(b[0] - a[0], b[1] - a[1]), x = -(b[1] - a[1]) / l, z = (b[0] - a[0]) / l; return [x * s.c + z * s.s, z * s.c - x * s.s]; }, m = { l: 255, k: 3, t: 79, p: Math.round(H * 10), c: [1, 1, 1] };
+    for (let k = 0; k < n; k++) { const base = s.g.count, o = Math.floor(S[k] / 54) * 54; for (const j of [k, k + 1]) { const p = P[j % n], q = N(j % n); for (const v of [0, 1]) s.g.vertex(s.at(p[0], v * H, p[1]), q[0], 0, q[1], 64 * h.trade + S[j] - o, v, m); } for (const i of [0, 2, 3, 0, 3, 1]) s.g.index(base + i); }
+}
 // ---- the opera house: five shells one behind the other, open towards the lake with a glass front.
 export function opera(g, b, near, fine = true) {
     const s = new Site(g, { ...b, y: b.y, pal: 'pearl', seed: 60, index: 0 }, fine), n = fine ? 18 : 10, m = fine ? 9 : 5, white = tile(L.PLASTER, 0xfbf8f0, 26), inner = tile(L.PLASTER, 0xf0dcb8, 26);
@@ -305,7 +325,7 @@ export function opera(g, b, near, fine = true) {
         return;
     }
     // Base with a lit foyer round it.
-    const P = round(28, 26.6, 18.6, 3.2); s.g.loft([s.ring(P, 0), s.ring(P, 5.4)], { l: 0, k: 3, t: 71, p: 0, c: [1, 1, 1] }, { bays: 26, floor: 5.4, y0: b.y }); s.g.band(s.plan(P), b.y + 6.0, 1.6, 0.7, white); s.g.flat(s.plan(round(28, 27.6, 19.6, 3.2)), b.y + 5.95, M.timber);
+    const P = round(28, 26.6, 18.6, 3.2); foyer(s, P, 5.4); s.g.band(s.plan(P), b.y + 6.0, 1.6, 0.7, white); s.g.flat(s.plan(round(28, 27.6, 19.6, 3.2)), b.y + 5.95, M.timber);
     // Shell k: a pointed arch that grows and leans forward; ribs run along it.
     const SH = [[-15, 15, 10, 22, 0.30], [-8, 19, 14, 31, 0.42], [0.5, 21, 16, 38, 0.52], [9, 17.5, 14, 29, 0.62], [16, 13, 11, 19, 0.70]];
     SH.forEach(([x0, w, dep, h, lean], k) => {
@@ -328,7 +348,8 @@ export function opera(g, b, near, fine = true) {
 export function pavilion(g, b, near) {
     const s = new Site(g, { ...b, pal: 'pearl', seed: 90 + Math.round(Math.abs(b.x)) % 60, index: 0 }, true), { hx, hz, h } = b;
     if (near) { for (let k = 0; k < Math.floor(hx / 3); k++) s.box(-hx + 3 + k * 6, h + 0.33, 0, 1.6, 0.35, hz * 0.4, M.flowers); return; }
-    s.g.loft([s.ring(slab(0, 0, 0, hx, hz, 1), 0), s.ring(slab(0, 0, 0, hx, hz, 1), h - 0.7)], { l: 0, k: 3, t: s.b.seed, p: 0, c: [1, 1, 1] }, { bays: Math.round(hx * 0.8), floor: h - 0.7, y0: b.y });
-    const R = slab(0, 0, 0, hx + 0.9, hz + 0.9, 2.4); g.loft([s.ring(R, h - 0.75), s.ring(R, h)], M.white, { bays: 1 }); g.flat(s.plan(R), b.y + h, M.timber); g.flat(s.plan(R).reverse(), b.y + h - 0.75, light(0xffdfb0, 26));
+    // One shop with a name on every side: the middle of each side is where a sign stands.
+    const E = rim(hx, hz, 1), bends = E.bends(3), all = [...bends, ...bends.map(v => v + 2 * E.M)], c1 = E.A + E.q / 2; for (const [q, w] of [[0, c1], [E.M / 2, E.M / 2 - c1], [E.M, c1], [E.M * 1.5, E.M / 2 - c1]]) front(s, E, b.shops[0], h - 0.7, 21.6 - w, q - w, q + w, all);
+    const R = slab(0, 0, 0, hx + 0.9, hz + 0.9, 2.4); g.loft([s.ring(R, h - 0.75), s.ring(R, h)], M.white, { bays: 1 }); g.flat(s.plan(R), b.y + h, M.timber); { const Q = s.ring(R, h - 0.75); for (let k = 1; k < Q.length - 1; k++) g.facet(Q[0], Q[k + 1], Q[k], light(0xffdfb0, 26)); }
     { const Q = s.ring(R, h - 0.4); g.tube([...Q, Q[0]], 0.08, 3, light(0xffc98a, 80)); }
 }

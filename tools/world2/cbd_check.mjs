@@ -22,6 +22,7 @@ import * as T from '../../libs/three/build/three.module.js';
 import { kitParts } from './cbd_kit.mjs';
 import { floating } from './cbd_float.mjs';
 import { solids } from '../../js/world2/cbd/solids.js';
+import * as SHOP from '../../js/world2/shops.js';
 
 let failed = 0;
 const only = (process.argv[2] || '').split(',').filter(Boolean), wanted = g => !only.length || only.includes(g);
@@ -145,11 +146,13 @@ if (wanted('CB3')) {
     const props = {};
     for (const kind of C.KINDS) {
         const { data } = city.props[kind]; props[kind] = data.length / 5;
+        // A set stands against its shop: every corner of its outline must be outside, not its middle 0.3 m away.
+        const spots = n => { const [x, , z, ry, k] = data.slice(n * 5, n * 5 + 5), s = SHOP.SET[SHOP.SET_KINDS[k]], c = Math.cos(ry), q = Math.sin(ry); return [-1, 0, 1].flatMap(u => [-0.5, 0.5].map(v => [x + u * s.hx * c + v * s.deep * q, z - u * s.hx * q + v * s.deep * c])); };
         for (let i = 0; i < data.length; i += 5) {
             const x = data[i], z = data[i + 2], f = city.pavedAt(x, z), what = `${kind} ${x.toFixed(1)},${z.toFixed(1)}`;
             // Cars park on the road, by the kerb: their own gate below.
             if (f === P.CBD.road && kind !== 'car' && kind !== 'van') note(what + ' on a carriageway');
-            for (const [b, t] of near.get(key(x, z)) || []) { if (P.within(t.runs, x, z, -0.3)) note(`${what} in ${b.id}`); const e = b.entrance; if (kind !== 'rail' && Math.hypot(x - e.x - e.n[0] * 1.5, z - e.z - e.n[1] * 1.5) < 1) note(`${what} in front of ${b.id}`); }
+            for (const [b, t] of near.get(key(x, z)) || []) { if (kind === 'set' ? spots(i / 5).some(p => P.within(t.runs, ...p, 0)) : P.within(t.runs, x, z, -0.3)) note(`${what} in ${b.id}`); const e = b.entrance; if (kind !== 'rail' && Math.hypot(x - e.x - e.n[0] * 1.5, z - e.z - e.n[1] * 1.5) < 1) note(`${what} in front of ${b.id}`); }
         }
     }
     // Ground surfaces: at 160,000 fixed points at most one polygon of a level, the upper one at the height floorAt()
@@ -374,7 +377,7 @@ if (wanted('CB3')) {
     const pools = {};
     for (const [id, [kind, r, cap, variant]] of Object.entries(X.PROPS || {})) {
         const { data, count } = city.props[kind], width = city.props[kind].width || 5, cells = new Map(), key = (i, j) => i * 4096 + j; let top = 0;
-        for (let i = 0; i < count; i++) if (!variant || data[i * width + 4] === variant) { const k = key(Math.floor(data[i * width] / 50), Math.floor(data[i * width + 2] / 50)); if (!cells.has(k)) cells.set(k, []); cells.get(k).push(data[i * width], data[i * width + 2]); }
+        for (let i = 0; i < count; i++) if (kind === 'set' ? SHOP.poolsOf(SHOP.SET_KINDS[data[i * width + 4]]).includes(id) : !variant || data[i * width + 4] === variant) { const k = key(Math.floor(data[i * width] / 50), Math.floor(data[i * width + 2] / 50)); if (!cells.has(k)) cells.set(k, []); cells.get(k).push(data[i * width], data[i * width + 2]); }
         for (let x = -900; x <= 420; x += 15) for (let z = -940; z <= 380; z += 15) { let n = 0; for (let i = Math.floor((x - r) / 50); i <= (x + r) / 50; i++) for (let j = Math.floor((z - r) / 50); j <= (z + r) / 50; j++) { const l = cells.get(key(i, j)); if (l) for (let q = 0; q < l.length; q += 2) if ((l[q] - x) ** 2 + (l[q + 1] - z) ** 2 < r * r) n++; } top = Math.max(top, n); }
         pools[id] = [top, cap];
     }

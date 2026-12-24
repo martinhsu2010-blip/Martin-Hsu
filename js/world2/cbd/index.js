@@ -8,11 +8,12 @@
 //            camera moves; far trees collapse in the shader inside the circle of the near ones;
 //   CBD.near facade bands of a few storeys switch to instanced kit bays in front of the painted
 //            wall, which is always drawn, so nothing disappears when a band switches.
-import { CBD } from './plan.js';
+import { CBD, LAYER } from './plan.js';
+import { SET_FAR, SET_CAP, SET_KINDS, CLOTH, poolsOf, setMask, setGeo } from '../shops.js';
 import { CITY, planCity, colliders as planColliders, mapLayer } from './city.js';
 import { paintLayers, layerTexture } from './paint.js';
 import { createMaterials, lightMaterials } from './material.js';
-import { Geo, lin, loadKit, ARCH, archetype, bands as planBands, shell, detail, prop, crown } from './geometry.js';
+import { Geo, lin, plain, loadKit, ARCH, archetype, bands as planBands, shell, detail, prop, crown } from './geometry.js';
 import { structure } from './pieces.js';
 import { lampAt, signalState, laneGraph } from './signals.js';
 import { groundSteps, skylineSteps, farTree } from './far.js';
@@ -32,7 +33,9 @@ export const CAP = { bay0: 1020, bay1: 1360, bay2: 830, bay3: 620, bay4: 790, ba
 // Street furniture: [kind of city.props, radius, most instances].
 const NEARER = 0.7;
 // Kind, radius, capacity, and which variant of the kind (the fifth number of a prop) the pool draws; none: all.
-export const PROPS = { trunk: ['tree', 100, 240], leaves: ['tree', 100, 240, 1], poplars: ['tree', 100, 110, 2], blossom: ['tree', 100, 110, 3], willows: ['tree', 100, 30, 4], lamp: ['lamp', 110, 90, 1], lantern: ['lamp', 110, 60, 2], bench: ['bench', 60, 30, 1], seat: ['bench', 60, 40, 2], bin: ['bin', 60, 12], bollard: ['bollard', 60, 56], rail: ['rail', 80, 48], car: ['car', 95, 90], van: ['van', 95, 24], signal: ['signal', 130, 26], mark: ['mark', 150, 1100], pool: ['pool', 130, 200] };
+export const PROPS = { trunk: ['tree', 100, 240], leaves: ['tree', 100, 240, 1], poplars: ['tree', 100, 110, 2], blossom: ['tree', 100, 110, 3], willows: ['tree', 100, 30, 4], lamp: ['lamp', 110, 90, 1], lantern: ['lamp', 110, 60, 2], bench: ['bench', 60, 30, 1], seat: ['bench', 60, 40, 2], bin: ['bin', 60, 12], bollard: ['bollard', 60, 56], rail: ['rail', 80, 48], car: ['car', 95, 90], van: ['van', 95, 24], signal: ['signal', 130, 26], mark: ['mark', 150, 1100], pool: ['pool', 130, 200],
+    seats: ['set', SET_FAR, SET_CAP.seats], shades: ['set', SET_FAR, SET_CAP.shades], goods: ['set', SET_FAR, SET_CAP.goods] };   // T-036: before the shops
+const SETS_OF = Object.fromEntries(['seats', 'shades', 'goods'].map(m => [m, SET_KINDS.map(k => poolsOf(k).includes(m))])), CLOTHS = CLOTH.map(h => lin(h)), WOOD = [1, 1, 1];
 
 // ---- T-035-1: the fountains and ponds. Their stone is part of the blocks (pieces.js); the water is ../fountains.js.
 const WET = ['fountain', 'sphere', 'jet', 'basin', 'shore'];
@@ -341,13 +344,14 @@ export function installCbd({ THREE: T, CANNON: C, scene, physicsWorld, heightAt,
                 if (q < N) { const b = city.cells[q].box; if (Math.max(b[0] - x, 0, x - b[1]) > radius || Math.max(b[2] - z, 0, z - b[3]) > radius) continue; }
                 for (let i = start[q] * width; i < start[q + 1] * width; i += width) {
                     const px = data[i], pz = data[i + 2];
-                    if ((px - x) ** 2 + (pz - z) ** 2 >= r2 || only && data[i + 4] !== only) continue;
+                    if ((px - x) ** 2 + (pz - z) ** 2 >= r2 || only && data[i + 4] !== only || kind === 'set' && !SETS_OF[id][data[i + 4]]) continue;
                     if (n === cap) { stats.overflow = Math.max(stats.overflow, 1); break; }
                     const p = n * 16, a = tree ? hash(px, pz, 0) * 6.283 : data[i + 3], s = tree ? 0.86 + 0.34 * hash(px, pz, 1) : 1, sx = quad ? data[i + 4] : s, sz = quad ? data[i + 5] : s, co = Math.cos(a), si = Math.sin(a);
                     m[p] = co * sx; m[p + 1] = 0; m[p + 2] = -si * sx; m[p + 3] = 0; m[p + 4] = 0; m[p + 5] = s; m[p + 6] = 0; m[p + 7] = 0;
                     m[p + 8] = si * sz; m[p + 9] = 0; m[p + 10] = co * sz; m[p + 11] = 0; m[p + 12] = px; m[p + 13] = base + data[i + 1]; m[p + 14] = pz; m[p + 15] = 1;
                     if (quad) { const hex = data[i + 6], v = k => { const e = (hex >> k & 255) / 255; return kind === 'pool' ? e : e <= 0.04045 ? e / 12.92 : ((e + 0.055) / 1.055) ** 2.4; }; c[n * 3] = v(16); c[n * 3 + 1] = v(8); c[n * 3 + 2] = v(0); cell[n * 4 + 2] = data[i + 7]; }
                     else if (paint) { const h = PAINT[Math.floor(hash(px, pz, 3) * PAINT.length)]; c[n * 3] = h[0]; c[n * 3 + 1] = h[1]; c[n * 3 + 2] = h[2]; cell[n * 4] = Math.floor(px); cell[n * 4 + 1] = Math.floor(pz); }
+                    else if (kind === 'set') { const h = id === 'shades' ? CLOTHS[Math.floor(hash(px, pz, 5) * CLOTHS.length)] : WOOD; c[n * 3] = h[0]; c[n * 3 + 1] = h[1]; c[n * 3 + 2] = h[2]; cell[n * 4 + 3] = setMask(SET_KINDS[data[i + 4]]); }
                     else if (kind === 'signal') { P.lights[n] = data[i + 4]; c[n * 3] = c[n * 3 + 1] = c[n * 3 + 2] = 1; }
                     else { const w = tree ? 0.82 + 0.3 * hash(px, pz, 2) : 1, hue = tree ? TREES[data[i + 4]] : PLAIN; c[n * 3] = w * hue[0]; c[n * 3 + 1] = w * hue[1]; c[n * 3 + 2] = w * hue[2]; }
                     n++;
@@ -377,7 +381,7 @@ export function installCbd({ THREE: T, CANNON: C, scene, physicsWorld, heightAt,
         let r;
         while (!(r = paint.next()).done) yield;
         const texture = layerTexture(T, r.value, size, device === 'DESKTOP' ? 8 : low ? 1 : 4);
-        kit = { group: new T.Group(), texture, mats: kept || (kept = createMaterials(T, texture, base)), near: null, props: { meshes: {}, lights: new Uint16Array(PROPS.signal[2]), x: NaN, z: NaN }, queue: [], x: NaN, y: 0, z: NaN };
+        kit = { group: new T.Group(), texture, mats: kept || (kept = createMaterials(T, texture, base, low)), near: null, props: { meshes: {}, lights: new Uint16Array(PROPS.signal[2]), x: NaN, z: NaN }, queue: [], x: NaN, y: 0, z: NaN };
         const { group, mats } = kit, add = m => { group.add(m); return m; };
         mats.shared.uLayers.value = texture;
         mats.shared.uHidden.value.fill(0);
@@ -418,7 +422,7 @@ export function installCbd({ THREE: T, CANNON: C, scene, physicsWorld, heightAt,
         yield; step = 'props';
         const quad = (m, uv) => { const g = new Geo(8); g.quad([-1, 0, 1], [1, 0, 1], [1, 0, -1], [-1, 0, -1], m, uv); return g.build(T); };
         for (const id in PROPS) {
-            const leafy = CROWNS[id], geo = leafy ? crown(!low, leafy).build(T) : id === 'mark' ? quad({ l: 255, k: 0, t: 1, p: 30, c: [1, 1, 1] }) : id === 'pool' ? quad({ l: 0, k: 0, c: [1, 1, 1] }, [[-1, -1], [1, -1], [1, 1], [-1, 1]]) : prop(id, !low).build(T);
+            const leafy = CROWNS[id], geo = leafy ? crown(!low, leafy).build(T) : id === 'mark' ? quad({ l: 255, k: 0, t: 1, p: 30, c: [1, 1, 1] }) : id === 'pool' ? quad({ l: 0, k: 0, c: [1, 1, 1] }, [[-1, -1], [1, -1], [1, 1], [-1, 1]]) : SETS_OF[id] ? setGeo(new Geo(3000), id, (hex, wood) => wood ? { l: LAYER.PLANK, k: 0, p: 12, c: lin(hex, 1.15) } : plain(hex), !low).build(T) : prop(id, !low).build(T);
             const mesh = kit.props.meshes[id] = add(pool(geo, leafy ? mats.leaf : id === 'mark' ? mats.ground : id === 'pool' ? mats.pool : mats.solid, id, PROPS[id][2], { cast: id === 'trunk' || id === 'lamp' || id === 'lantern' || (id === 'car' || id === 'signal') && !low || leafy && !low, receive: id === 'mark', order: id === 'pool' ? 3 : id === 'mark' ? 0 : -3 }));
             if (leafy) mesh.customDepthMaterial = mats.leafDepth;
             yield;
