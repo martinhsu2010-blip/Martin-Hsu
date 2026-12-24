@@ -221,8 +221,10 @@ const LOOK = {
 const lin = v => { v /= 255; return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }, F = v => (+v).toFixed(4);
 export const DEPTH = 4.8, SHOWN = 0.55;      // metres from the pane to the back wall and to the window display
 export const shopForm = trade => LOOK[TRADES[trade]][3][1];      // and to what stands in the room
+// How high the window display of each trade reaches (shops_check.mjs S1 compares it with the picture): nothing to look up above it.
+export const TOPS = { bar: 0.95, cafe: 1.01, deli: 1.9, restaurant: 1.25, noodles: 1.78, books: 1.19, records: 1.25, fashion: 1.84, shoes: 1.31, jeweller: 1.25, florist: 1.9, icecream: 1.9, gym: 1.19, gallery: 1.54, hotel: 1.72, office: 1.13 };
 // A uniform: a constant array of this size would be set up again for every pixel of the city.
-export const shopUniform = () => { const rgb = h => [lin(h >> 16 & 255), lin(h >> 8 & 255), lin(h & 255), 0]; return { value: new Float32Array(TRADES.flatMap(t => { const [a, b, lamp, form, floor] = LOOK[t]; return [...rgb(a), ...rgb(b), ...rgb(floor), ...lamp, ...form]; })) }; };
+export const shopUniform = () => { const rgb = h => [lin(h >> 16 & 255), lin(h >> 8 & 255), lin(h & 255)]; return { value: new Float32Array(TRADES.flatMap(t => { const [a, b, lamp, form, floor] = LOOK[t]; return [...rgb(a), TOPS[t], ...rgb(b), 0, ...rgb(floor), 0, ...lamp, ...form]; })) }; };
 // Before a material is drawn: how wide a pixel is, seen from the eye.
 export const measure = uniform => (renderer, scene, camera) => { const target = renderer.getRenderTarget(); uniform.value = 2 / (camera.projectionMatrix.elements[5] * (target ? target.height : renderer.domElement.height)); };
 export function shopGlsl({ layer, low = false }) {
@@ -230,11 +232,11 @@ export function shopGlsl({ layer, low = false }) {
 uniform float uPixel;      // the angle of a pixel (measure)
 uniform vec4 uShop[ 80 ];      // of each trade: two colours of the walls, the floor, the light, the form (shopUniform)
 // A piece of the atlas: f in the tile, along the wall mirrored from tile to tile, so that a long room has no seam.
-vec4 shopTile( float layer, float id, float row, float rows, vec2 f, float lod, float px ) {
+vec4 shopTile( float layer, vec2 at, float rows, vec2 f, float lod, float edge ) {
     float k = floor( f.x ), u = f.x - k;
     if ( mod( k, 2.0 ) > 0.5 ) u = 1.0 - u;
-    vec2 e = vec2( 2.0, 0.5 * rows ) * exp2( lod ) / px, g = vec2( 4.0, rows );
-    return textureLod( uLayers, vec3( ( vec2( mod( id, 4.0 ), floor( id * 0.25 ) + row ) + clamp( vec2( u, f.y ), e, 1.0 - e ) ) / g, layer ), lod );
+    vec2 e = vec2( 2.0, 0.5 * rows ) * edge;
+    return textureLod( uLayers, vec3( ( at + clamp( vec2( u, f.y ), e, 1.0 - e ) ) * vec2( 0.25, 1.0 / rows ), layer ), lod );
 }
 vec3 shopRoom( vec2 p, vec2 size, float trade, float variant, vec3 d, float px, float dist, vec3 day ) {
     int id = int( clamp( trade, 0.0, 15.0 ) + 0.5 );
@@ -248,18 +250,19 @@ vec3 shopRoom( vec2 p, vec2 size, float trade, float variant, vec3 d, float px, 
     float tx = ( d.x > 0.0 ? size.x - p.x : p.x ) * inv.x, ty = ( d.y > 0.0 ? size.y - p.y : p.y ) * inv.y, tz = ${F(DEPTH)} * inv.z, t = max( min( tx, min( ty, tz ) ), 0.0 );
     vec3 at = vec3( p, 0.0 ) + d * t;
     float texels = float( textureSize( uLayers, 0 ).x ), one = ${F(W)} * 4.0 / texels, reach = px / max( dist, 0.5 ), shift = 0.31 * variant;
-    // A pixel as wide as w metres takes the mip level whose texel is that wide, never one that mixes two tiles.
-    // A whole level: half the texture reads, and no eye sees the difference.
-    #define SHOP_LOD( z ) floor( clamp( log2( max( reach * ( dist + z ), 1e-5 ) / one ) + 0.85, 0.0, 3.0 ) )
+    // A pixel as wide as w metres takes the mip level whose texel is that wide, never one that mixes two tiles. A whole
+    // level, the same for everything in the room: half the texture reads, and no eye sees the difference.
+    float fine = log2( max( reach * ( dist + form.y ), 1e-5 ) / one ), lod = floor( clamp( fine + 0.85, 0.0, 3.0 ) ), edge = exp2( lod ) / texels;
+    vec2 tile = vec2( mod( trade, 4.0 ), floor( trade * 0.25 ) );
     // Far away the outlines of things are as soft as their mip level, or they would flicker.
-    float blur = 0.30 * clamp( log2( max( reach * dist, 1e-5 ) / one ) * 0.6 + 0.4, 0.0, 1.0 );
+    float blur = 0.30 * clamp( fine * 0.6 + 0.1, 0.0, 1.0 );
     // From the front to the back: what is seen so far, and how much still shows of what lies behind it.
     vec3 seen = vec3( 0.0 ), lit = vec3( 0.0 );
     float left = 1.0;
 ${low ? '' : `    // The window display.
     vec2 q = p + d.xy / d.z * ${F(SHOWN)};
-    if ( ${F(SHOWN)} < d.z * t && q.y < ${F(TILE.show)} ) {
-        vec4 s = shopTile( ${F(layer + 1)}, trade, 4.0, 8.0, vec2( q.x / ${F(W)} + shift, q.y / ${F(TILE.show)} ), SHOP_LOD( ${F(SHOWN)} ), texels );
+    if ( ${F(SHOWN)} < d.z * t && q.y < min( uShop[ id * 5 ].w + 16.0 * edge, ${F(TILE.show)} ) ) {
+        vec4 s = shopTile( ${F(layer + 1)}, tile + vec2( 0.0, 4.0 ), 8.0, vec2( q.x / ${F(W)} + shift, q.y / ${F(TILE.show)} ), lod, edge );
         float a = smoothstep( 0.32 - blur, 0.68 + blur, s.a ); seen = a * s.rgb * ( glow * ( 0.52 + 0.14 * q.y ) + day * 0.30 ); left = 1.0 - a;
     }
     // Lamps hang between the window and the counter.
@@ -277,7 +280,7 @@ ${low ? '' : `    // The window display.
     }
 `}    vec2 b = p + d.xy / d.z * form.y;
     if ( left > 0.02 && form.y < d.z * t && b.y < ${F(TILE.piece)} ) {
-        vec4 s = shopTile( ${F(layer + 1)}, trade, 0.0, 8.0, vec2( b.x / ${F(W)} + shift * 1.7 + 0.35, b.y / ${F(TILE.piece)} ), SHOP_LOD( form.y ), texels );
+        vec4 s = shopTile( ${F(layer + 1)}, tile, 8.0, vec2( b.x / ${F(W)} + shift * 1.7 + 0.35, b.y / ${F(TILE.piece)} ), lod, edge );
         float a = smoothstep( 0.32 - blur, 0.68 + blur, s.a ); seen += left * a * s.rgb * ( glow * ( 0.72 + 0.18 * b.y ) + day * 0.16 ); left *= 1.0 - a;
     }
     // What stands before it may leave nothing to see of the room.
@@ -294,7 +297,7 @@ ${low ? '' : `    // The window display.
             c *= 1.0 - 0.45 * smoothstep( 0.7, 0.0, abs( at.z - form.y - 0.25 ) ); c *= 1.0 - 0.35 * smoothstep( 0.5, 0.0, abs( at.z - ${F(SHOWN)} ) );
         }
     } else {
-        vec4 s = shopTile( ${F(layer)}, trade, 0.0, 4.0, vec2( ( t == tz ? at.x : at.z + 0.9 ) / ${F(W)} + shift, min( at.y / ${F(TILE.wall)}, 1.0 ) ), SHOP_LOD( at.z ), texels );
+        vec4 s = shopTile( ${F(layer)}, tile, 4.0, vec2( ( t == tz ? at.x : at.z + 0.9 ) / ${F(W)} + shift, min( at.y / ${F(TILE.wall)}, 1.0 ) ), lod, edge );
         if ( at.y > ${F(TILE.wall)} ) s = vec4( 0.75, 0.75, 0.75, 0.0 );
         c = s.rgb * mix( wall, vec3( 1.0 ), smoothstep( 0.1, 0.45, s.a ) );
         own = 0.55 * smoothstep( 0.62, 0.95, s.a );

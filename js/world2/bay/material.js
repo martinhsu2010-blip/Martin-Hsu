@@ -164,26 +164,28 @@ ${shopGlsl({ layer: L.SHOPS, low })}
 vec3 shop( vec3 N, vec3 V, float dist ) {
     float trade = floor( vUvw.x / 64.0 + 0.0001 ), x = max( vUvw.x - 64.0 * trade, 0.0 ), high = vMat.w * 0.1, y = vUvw.y * high, wide = floor( vMat.x + 0.5 ) * 0.1, code = floor( vMat.z + 0.5 );
     float mute = step( 63.5, code ), variant = floor( mod( code, 64.0 ) / 16.0 ), name = mod( code, 16.0 ), whole = step( 25.4, wide );
-    vec2 w = max( vec2( fwidth( vUvw.x ), fwidth( y ) ), 0.0005 );
+    vec2 w = max( fwidth( vUvw ) * vec2( 1.0, high ), 0.0005 );
     vec3 T = vec3( N.z, 0.0, - N.x ), light = vAmb + vSun;
     float facing = max( dot( N, V ), 0.05 ), top = 0.77 * high;
     // Mullions about every 1.6 m, a plinth, a door with a rail over it, a pier between two shops.
     float n = whole > 0.5 ? 1.8 : wide / max( floor( wide / 1.6 + 0.5 ), 1.0 ), pane = floor( x / n ), end = min( x, wide - x );
     float frame = max( cover( x / n + 0.018, 0.036, w.x / n ), 1.0 - smoothstep( 0.16 - w.y, 0.16 + w.y, y ) );
     float at = whole > 0.5 ? mod( pane, 6.0 ) : pane, door = trade < 13.5 ? 1.0 - step( 0.5, abs( at - 1.0 ) ) : 0.0, u = fract( x / n ) * n;
-    frame = max( frame, door * max( clamp( ( 0.05 - abs( y - 2.35 ) ) / w.y + 0.5, 0.0, 1.0 ) * min( 1.0, 0.1 / w.y ), max( clamp( ( 0.09 - min( u, n - u ) ) / w.x + 0.5, 0.0, 1.0 ), min( 1.0, 0.03 / w.x ) * clamp( ( 0.02 - abs( u - 0.24 ) ) / w.x + 0.5, 0.0, 1.0 ) * step( abs( y - 1.1 ), 0.22 ) ) ) );
+    if ( door > 0.5 ) frame = max( frame, max( clamp( ( 0.05 - abs( y - 2.35 ) ) / w.y + 0.5, 0.0, 1.0 ) * min( 1.0, 0.1 / w.y ), max( clamp( ( 0.09 - min( u, n - u ) ) / w.x + 0.5, 0.0, 1.0 ), min( 1.0, 0.03 / w.x ) * clamp( ( 0.02 - abs( u - 0.24 ) ) / w.x + 0.5, 0.0, 1.0 ) * step( abs( y - 1.1 ), 0.22 ) ) ) );
     // The room is one box behind the whole front (shops.js); all round a pavilion it has no ends. Not where the fascia hides it.
     vec3 glass = vec3( 0.0 );
-    if ( y < top + 0.03 && frame < 0.99 ) {
+    float pier = whole > 0.5 ? 0.0 : clamp( ( 0.17 - end ) / w.x + 0.5, 0.0, 1.0 );
+    if ( y < top + 0.03 && max( frame, pier ) < 0.99 ) {
         vec3 room = shopRoom( vec2( x + whole * 216.0, y ), vec2( mix( wide, 512.0, whole ), max( 0.71 * high, 2.6 ) ), trade, variant, vec3( - dot( V, T ), - V.y, facing ), uPixel * dist, dist, vAmb + vSun * 0.3 );
-        vec3 r = reflect( - V, N ); glass = mix( room, min( skyAt( r ), vec3( 2.0 ) ) * 0.7, 0.10 + 0.75 * pow( 1.0 - facing, 4.0 ) );
+        vec3 r = reflect( - V, N ); float away = ( 1.0 - facing ) * ( 1.0 - facing ); glass = mix( room, min( skyAt( r ), vec3( 2.0 ) ) * 0.7, 0.10 + 0.75 * away * away );
     }
     vec3 c = mix( glass, vec3( 0.16, 0.17, 0.18 ) * light, frame );
-    float pier = whole > 0.5 ? 0.0 : clamp( ( 0.17 - end ) / w.x + 0.5, 0.0, 1.0 );
     c = mix( c, vec3( 0.60, 0.55, 0.47 ) * ( light + WARM * uNight * 0.3 ), pier );
+    if ( y < top - 0.03 ) return c;
     // Fascia with the glowing name; round a corner one on each street, all round a pavilion one every 10.8 m.
     float half_ = 0.353 * high, mid = whole > 0.5 ? ( floor( x / 10.8 + 0.5 ) ) * 10.8 : wide > 11.3 ? ( x < 0.5 * wide ? 2.1 : wide - 2.1 ) : 0.5 * wide;
     vec2 s = vec2( ( x - mid ) / ( 2.0 * half_ ) + 0.5, ( vUvw.y - 0.80 ) / 0.15 );
+    // (Pixels at the edge of this branch, whose mip level may be wrong, lie outside of the letters.)
     vec4 t = texture( uLayers, vec3( ( vec2( mod( name, 2.0 ), floor( name / 2.0 ) ) + clamp( vec2( s.x, 1.0 - s.y ), 0.01, 0.99 ) ) / vec2( 2.0, 8.0 ), ${L.SIGNS}.0 ) );
     float h = hash( vec2( name, 3.0 + variant ) ), h2 = hash( vec2( name * 3.1, 5.0 ) );
     vec3 fascia = mix( FRAMES[ 5 ], mix( vec3( 0.10, 0.22, 0.26 ), vec3( 0.36, 0.13, 0.10 ), h2 ), step( 0.4, h ) * ( 1.0 - mute ) ) * ( light + WARM * uNight * 0.3 );

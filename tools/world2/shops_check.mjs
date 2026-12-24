@@ -68,7 +68,10 @@ if (wanted('S1')) {
     }
     for (const k of ['wrong', 'alike']) out[k] = [out[k].length, ...out[k].slice(0, 6)];
     out.trades = all.size;
-    gate('S1', ok && all.size >= 14 && !out.wrong[0] && !out.alike[0] && !out.mixed, out);
+    // TOPS says how high the window displays reach: nothing painted above it, or the shader would cut it off.
+    const n = 256, d = new Uint8Array(n * n * 8); for (const _ of S.paintShops(d, n, 0)) void _;
+    out.cutDisplays = S.TRADES.filter((t, i) => { for (let y = Math.ceil(S.TOPS[t] / S.TILE.show * 32 + 0.01); y < 32; y++) for (let x = 0; x < 64; x++) if (d[(n * n + ((4 + (i >> 2)) * 32 + y) * n + (i % 4) * 64 + x) * 4 + 3] > 20) return true; return false; });
+    gate('S1', ok && !out.cutDisplays.length && all.size >= 14 && !out.wrong[0] && !out.alike[0] && !out.mixed, out);
 }
 
 if (wanted('S5')) {

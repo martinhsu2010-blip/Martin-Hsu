@@ -11,7 +11,8 @@ s4    shopRoom over a texture of thin lines: the distance of every plane behind 
 s5    a person runs and a car drives at one set of every kind in each city: neither gets into it.
 s6    without the flags (?world=2): the same files are fetched as on main, byte for byte, and none of the shops.
 cost  against main in turn in one browser, day and night, in the shopping streets with the most sets: draw calls,
-      triangles, frame time (>= 9 rounds), texture layers, slices of the painting. PHONE_MED decides.
+      triangles, frame time (>= 9 rounds; main against itself gives 0.95-1.04, so the fullest street by day and by night
+      and the median of all count, limit 1.05), texture layers, slices of the painting. PHONE_MED decides.
 heap  js heap in each city and after leaving it, against main.
 shots pictures into tools/world2/shops_compare/.
 Usage: python3 tools/world2/shops_check.py [--only s2,s3] [--city bay] [--rounds 9] [--baseline] [PROFILE ...]
@@ -313,7 +314,7 @@ def cost(a, profile):
             p[0].close()
         out[city] = dict(sets=[s['sets'] for s in streets], moreCalls=max(calls), callsInStreets=calls[:len(streets)], moreTriangles=max(tris), trianglesInStreets=tris[:len(streets)], mostCalls=max(n[0] for n in counts['new']), mostTriangles=max(n[1] for n in counts['new']),
                          layers=[tex['main'], tex['new']], moreMiB=round(more * tex['new'][0] * tex['new'][1] * 4 * 4 / 3 / MIB, 2), msMainNew=ms, ratio=ratio, worst=max(ratio), overall=round(median(ratio), 3), paint=paint, errors=errors[:3])
-        ok &= max(calls) <= 3 and max(tris) <= 15000 and more <= 2 and (a.rounds < 9 or max(ratio) <= 1.05) and paint['longest'] <= 4 and not errors
+        ok &= max(calls) <= 3 and max(tris) <= 15000 and more <= 2 and (a.rounds < 9 or max(ratio[:2] + [median(ratio)]) <= 1.05) and paint['longest'] <= 4 and not errors
     return ok, out
 
 
