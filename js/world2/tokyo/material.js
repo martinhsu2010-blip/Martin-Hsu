@@ -39,11 +39,19 @@ varying vec4 vMat;
 #include <fog_pars_vertex>
 #include <shadowmap_pars_vertex>
 void main() {
-    vec4 worldPosition = modelMatrix * vec4( position, 1.0 );
-    vec3 worldNormal = normalize( mat3( modelMatrix ) * normal );
+#ifdef WHEEL
+    // The big wheel: the rim turns, the cabins (their number in the alpha of the colour) stay upright.
+    float turn = uTime * 0.035, k = floor( color.a * 255.0 + 0.5 ); vec3 at = position, side = normal;
+    if ( k > 254.5 ) { mat2 r = mat2( cos( turn ), - sin( turn ), sin( turn ), cos( turn ) ); at.xy = r * at.xy; side.xy = r * side.xy; }
+    else { float a = k * 6.2831853 / WHEEL + turn; at.xy += RADIUS * vec2( sin( a ), cos( a ) ); }
+#else
+    vec3 at = position, side = normal;
+#endif
+    vec4 worldPosition = modelMatrix * vec4( at, 1.0 );
+    vec3 worldNormal = normalize( mat3( modelMatrix ) * side );
     vMat = aMat; vTone = color.rgb; vUvw = uv;
 #ifdef LEAFY
-    if ( aMat.z > 0.5 ) { float h = 0.02 * aMat.z / 255.0 * 6.0; worldPosition.x += h * sin( uTime * 1.3 + position.x * 0.8 + position.z * 0.3 ); worldPosition.z += h * sin( uTime * 1.7 + position.z ); }
+    if ( aMat.z > 0.5 ) { float h = 0.12 * aMat.z / 255.0; worldPosition.x += h * sin( uTime * 1.3 + position.x * 0.8 + position.z * 0.3 ); worldPosition.z += h * sin( uTime * 1.7 + position.z ); }
 #endif
     if ( aMat.y < 0.5 ) {
         vec3 a = abs( worldNormal );
@@ -251,11 +259,26 @@ function array(T, data, size, layers, anisotropy) {
 }
 export const layerTexture = (T, data, size, a) => array(T, data, size, LAYERS, a);
 export const signTexture = (T, data, size, a) => array(T, data, size, SHEETS, a);
-export function createMaterials(T, shade = true, low = false) {
+// Depth of the sun's shadow map: with the holes of the cut-outs, or without.
+const DEPTH_VERT = `
+varying vec2 vUvw;
+varying float vLayer;
+attribute vec4 aMat;
+void main() { vUvw = uv; vLayer = aMat.x; gl_Position = projectionMatrix * modelViewMatrix * vec4( position, 1.0 ); }`;
+const DEPTH_FRAG = leaf => `
+precision highp sampler2DArray;
+uniform sampler2DArray uLayers;
+varying vec2 vUvw;
+varying float vLayer;
+#include <common>
+#include <packing>
+void main() { ${leaf ? 'if ( texture( uLayers, vec3( vUvw, floor( vLayer + 0.5 ) ) ).a < 0.4 ) discard; ' : ''}gl_FragColor = packDepthToRGBA( gl_FragCoord.z ); }`;
+export function createMaterials(T, shade = true, low = false, wheel = null) {
     const shared = {
         uLayers: { value: null }, uSigns: { value: null }, uShop: shopUniform(), uPixel: { value: 0.001 }, uSunDir: { value: new T.Vector3(0, 1, 0) }, uSunCol: { value: new T.Color(0, 0, 0) }, uSky: { value: new T.Color(0.3, 0.3, 0.3) }, uGround: { value: new T.Color(0.1, 0.1, 0.1) },
         uHorizon: { value: new T.Color(0.6, 0.6, 0.6) }, uZenith: { value: new T.Color(0.2, 0.3, 0.6) }, uNight: { value: 0 }, uTime: { value: 0 }
     };
-    const make = (name, leaf, options = {}) => { const m = new T.ShaderMaterial({ name, uniforms: { ...T.UniformsUtils.merge([T.UniformsLib.fog, shade ? T.UniformsLib.lights : {}]), ...shared }, vertexShader: (leaf ? '#define LEAFY\n' : '') + VERT, fragmentShader: FRAG(leaf, shade, low), vertexColors: true, fog: true, lights: shade, ...options }); if (!leaf) m.onBeforeRender = measure(shared.uPixel); return m; };
-    return { shared, solid: make('W2 tokyo solid', false), leaf: make('W2 tokyo leaf', true, { side: T.DoubleSide }), depth: new T.MeshDepthMaterial({ depthPacking: T.RGBADepthPacking }) };
+    const make = (name, leaf, options = {}, head = '') => { const m = new T.ShaderMaterial({ name, uniforms: { ...T.UniformsUtils.merge([T.UniformsLib.fog, shade ? T.UniformsLib.lights : {}]), ...shared }, vertexShader: head + (leaf ? '#define LEAFY\n' : '') + VERT, fragmentShader: FRAG(leaf, shade, low), vertexColors: true, fog: true, lights: shade, ...options }); if (!leaf) m.onBeforeRender = measure(shared.uPixel); return m; };
+    const depth = leaf => new T.ShaderMaterial({ name: 'W2 tokyo depth', uniforms: leaf ? { uLayers: shared.uLayers } : {}, vertexShader: DEPTH_VERT, fragmentShader: DEPTH_FRAG(leaf), side: leaf ? T.DoubleSide : T.FrontSide });
+    return { shared, solid: make('W2 tokyo solid', false), leaf: make('W2 tokyo leaf', true, { side: T.DoubleSide }), depth: depth(false), leafDepth: depth(true), wheel: wheel ? make('W2 tokyo wheel', false, {}, `#define WHEEL ${f(wheel.cabins)}\n#define RADIUS ${f(wheel.R)}\n`) : null };
 }
