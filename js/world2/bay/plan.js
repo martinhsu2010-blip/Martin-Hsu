@@ -247,7 +247,7 @@ function build() {
             const kind = (k * 2 + (k >> 2) + (q > 0 ? 0 : 1)) % 5, [l, b] = BOAT[kind], c = s + l / 2, d = q * (CANAL.half - b / 2 - 0.55), bad = [...BRIDGES, ...ARCHES].some(t => Math.abs(c - t.s) < t.half + l / 2 + 3) || Math.abs(c + 320) < l / 2 + 24 || Math.abs(c - 443) < l / 2 + 24 || swims.some(t => t.side === q && Math.abs(c - t.s) < 3 + l / 2 + 1.5) || q > 0 && Math.abs(c) < 15 + l / 2;
             if (bad) { s += 3; continue; }
             const [x, z] = at(c, d), n = inland(c), flip = rnd() < 0.5 ? Math.PI : 0;
-            boats.push([x, z, Math.atan2(-n[1], n[0]) + flip, kind, c, d]);
+            boats.push([x, z, Math.atan2(-n[0], -n[1]) + flip, kind, c, d]);
             s += l + 5 + (boats.length % 2 ? 14 * rnd() : 34 + 20 * rnd());
         }
     }

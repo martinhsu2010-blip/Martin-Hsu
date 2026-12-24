@@ -1,5 +1,7 @@
 # Claude-impl prompt — T-032 L3b-2: the first part of the European city on the south bank (HIGH: terrain, water, draw calls, colliders, memory)
 
+**May start now (2026-12-24): the river (#527), the sky (#529) and the fountain module (#532) are on `main`.** Branch from the latest `origin/main`.
+
 **Start only after T-032 L3b-1 (river and embankments, `specs/T-032-L3b-1-claude-impl-prompt.md`) is merged.** Its river, quays and island are the fixed starting point; the sketch's bank lies about 105 m further north than the real one (z about 560-600), so shift the layout south.
 
 What this is for: Martin wants a grand river with a second city on the far bank, European in style, fusing Paris, Barcelona, London and Munich into one place (not four separate quarters), with designed squares and outdoor dining. Expected: Claude-impl 2-3 days, Claude review about half a day, Martin one 15-minute phone test.
@@ -24,6 +26,10 @@ What this is for: Martin wants a grand river with a second city on the far bank,
 Small World 2 towns that overlap the south city are simply not built while `cbd=1` is on (Martin 2026-12-23: the cities come first); keep the main roads and report which towns.
 
 All fountains use `js/world2/fountains.js` from T-035-1 (really flowing water, Martin 2026-12-23).
+
+**Shops (Martin 2026-12-24): no two alike.** T-036 (`specs/T-036-claude-impl-prompt.md`) runs beside this task and makes `js/world2/shops.js`: at least 14 trades, the interior matching the sign, and matching tables and stalls outside. Use it for every shopfront and cafe terrace here; do not write a second interior and do not edit the `shop` code in `cbd/material.js` or `cbd/paint.js`. Until it is on `main`, build with the present shopfronts and give every shop a name and a trade in the plan data; then merge `main` and connect it. If it is not there when everything else is done, deliver without it and report that.
+
+**Moored boats, tables, stalls and cars:** check the whole outline of each piece, turned as it is drawn, not only its centre (in the bay city all 40 boats lay across the quay walk, D-375). Nothing may reach over a walk, a road, a door or a wall.
 
 ## Budgets (PHONE_MED, worst of at least 24 views on the south bank and 12 across the river; report all)
 Added draw calls <= 90 and triangles <= 550 k for whatever is visible from one view, both cities together (PHONE_LOW <= 260 k); at most 3 atlases <= 1024; retained heap <= 45 MiB for both cities, after leaving <= +0.25 MiB; slices <= 4 ms; hitch <= 100 ms; planning at load <= 1.6 x today (build the south plan lazily if needed); worst frame <= 2 x the demo block. Over budget: shrink near radius, decoration, far detail of the other bank; report which.
