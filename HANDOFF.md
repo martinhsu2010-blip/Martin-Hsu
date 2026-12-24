@@ -188,3 +188,5 @@ T-032 L1 S1 C4 gate (#492, D-353): `tools/world2/check.js` `leak()` takes 60 sam
 2026-12-24: vh-2026-12-24-02 adds T-036 shops: `js/world2/shops.js` (16 trades: painted atlas layers, interior shader, street sets), used by `cbd/` and `bay/`; gate `tools/world2/shops_check.{mjs,py}` (D-378).
 
 2026-12-24: vh-2026-12-24-03 adds T-037, the western cliff resort town behind `?resort=1`: `js/world2/resort/` (data from `tools/world2/resort_plan.mjs`), gates `tools/world2/resort_check.{mjs,py}` (D-379).
+
+2026-12-24: vh-2026-12-24-04 adds T-032 L3b-2, the old town on the south bank of the great river with `?cbd=1`: `js/world2/oldtown/`, gates `tools/world2/cbd_oldtown_check.{mjs,py}` (D-382).
