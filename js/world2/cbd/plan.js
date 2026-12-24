@@ -164,9 +164,9 @@ export function layShops(buildings, seed) {
     for (const s of list) {
         const name = SIGNS.findIndex(n => NAMES[n] === TRADES[s.trade]);
         if (s.sign < 0 && name >= 0 && hash(s.from + s.ends[0][0], s.ends[0][1]) < 0.75) s.sign = name;
-        s.code = s.n + 8 * s.variant;
-        delete s.near; delete s.b; delete s.ends;
     }
+    // Kept without what was only needed to choose (new objects: deleting fields would make each of them a hash table).
+    for (const b of buildings) for (const r of b.tiers[0].runs) if (r.shops) r.shops = r.shops.map(({ from, n, trade, variant, sign }) => ({ from, n, trade, variant, sign, code: n + 8 * variant }));
 }
 // Curtain wall above the podium of a glass building, unless the tier says otherwise.
 export const isCurtain = (b, t) => t.curtain ?? (b.type === 'glass' && t !== b.tiers[0]);

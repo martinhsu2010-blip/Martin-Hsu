@@ -615,7 +615,7 @@ function streetSets(cells, { put, pavedAt, signals, lists, demo }) {
                 break;
             }
         }
-        delete c.sets;
+        c.sets = null;
     }
     // Where more could stand than a camera may see, chance decides.
     want.sort((a, b) => a[0] - b[0]);

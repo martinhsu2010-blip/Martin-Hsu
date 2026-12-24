@@ -126,7 +126,9 @@ function layShops(foot) {
     }
     list.forEach((s, i) => { for (let j = 0; j < i; j++) { const o = list[j]; if (Math.abs(s.ends[0][0] - o.ends[0][0]) < 40 && s.ends.some(p => o.ends.some(q => Math.hypot(p[0] - q[0], p[1] - q[1]) < 6))) { s.near.push(j); o.near.push(i); } } });
     pickTrades(list, 3601, () => names.flatMap((n, t) => n.length ? [t] : []));
-    for (const s of list) { const n = s.trade < RETAIL ? names[s.trade] : []; if (n.length) s.sign = n[Math.floor(rnd() * n.length)]; s.shade = !s.lobby && !s.corner && rnd() < 0.55; delete s.near; delete s.ends; }
+    for (const s of list) { const n = s.trade < RETAIL ? names[s.trade] : []; if (n.length) s.sign = n[Math.floor(rnd() * n.length)]; s.shade = !s.lobby && !s.corner && rnd() < 0.55; }
+    // Kept without what was only needed to choose (new objects: deleting fields would make each of them a hash table).
+    for (const b of foot) b.shops = b.shops.map(({ near, ends, ...s }) => s);
 }
 export function planCity() { return made || (made = build()); }
 export function forgetCity() { made = null; setKerbs(null); }
