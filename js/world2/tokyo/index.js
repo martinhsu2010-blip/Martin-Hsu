@@ -18,7 +18,7 @@ import { createFountains } from '../fountains.js';
 const hyp = Math.hypot;
 export const REACH = { load: 900, unload: 1150, bodies: 46, hysteresis: 12, maxBodies: 40, sliceMs: 3 };
 // By profile: near form, middle form, near form of landmarks (metres); vertices of the buffer.
-export const LEVELS = { PHONE_LOW: [42, 120, 50, 820e3], PHONE_MED: [48, 200, 72, 1080e3], TABLET: [56, 230, 90, 1250e3], IGPU: [56, 230, 90, 1250e3], DESKTOP: [72, 340, 130, 2200e3] };
+export const LEVELS = { PHONE_LOW: [42, 108, 50, 900e3], PHONE_MED: [48, 200, 72, 1180e3], TABLET: [56, 230, 90, 1250e3], IGPU: [56, 230, 90, 1250e3], DESKTOP: [72, 340, 130, 2200e3] };
 const AHEAD = [0, 30, 15], HOLD = [0, 24, 14];      // metres: loaded this much earlier than shown, dropped this much later
 // Streets, houses, canal and gardens for the small map.
 export function mapLayer() {
@@ -191,7 +191,7 @@ export function installTokyo({ THREE: T, CANNON: C, scene, physicsWorld, profile
         };
         const far = MID + AHEAD[1] + HOLD[1] + 50; for (const q of kit.squares) { if (!q.part[0] || q.empty) continue; if (Math.abs(q.x - x) > far + 32 || Math.abs(q.z - z) > far + 32) { if (q.warm) { q.warm = false; release(q, 1); release(q, 2); for (const h of q.houses) { release(h, 1); release(h, 2); } } continue; } q.warm = true; consider(q); for (const h of q.houses) consider(h); }
         for (const u of kit.marks) if (u.part[0]) consider(u);
-        const room = 10 - busy - kit.done.length; if (room > 0) {
+        const room = (stats.ready ? 10 : 36) - busy - kit.done.length; if (room > 0) {
             const close = W.length ? W.sort((a, b) => a[0] - b[0]) : W; let i = 0, n = room;
             while (n > 0 && i < close.length && (close[i][0] < 60 || !kit.far.length)) { ask(close[i][1], close[i][2]); i++; n--; }
             while (n > 0 && kit.far.length) { ask(kit.far.shift(), 0); n--; }

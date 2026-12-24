@@ -7,6 +7,18 @@ import { CUT } from './paint.js';
 
 const PT = c => ({ l: L.PANTILE, k: 1, t: 0, p: 0, c: typeof c === 'number' ? lin(c) : c }), WOOD = tile(L.TIMBER, 0x6b3a28, 12), REDW = tile(L.TIMBER, 0xa83626, 14), STONE = tile(L.STONE, 0xc2beb4, 20), GREEN = tile(L.PLASTER, 0x2f7a66, 12), BLUE = tile(L.PLASTER, 0x2f5a92, 12), GOLD = shine(0xd8a63a, 90), DARK = tile(L.TIMBER, 0x3a2a22, 12);
 export { WOOD, REDW, STONE, GREEN, BLUE, GOLD, PT, DARK };
+// The side of a house at a street corner: plinth, tie beam, posts, small windows with their hoods, a vent under the ridge.
+function flankOf(c, x, s, z0, z1, y, rise) {
+    const { g, seed } = c, near = c.lod === 2, out = (a, b, y0, y1, d, m, f = 'frblt') => g.block(s > 0 ? x : x - d, s > 0 ? x + d : x, y0, y1, a, b, m, f), pale = c.h.f === 'old' && seed % 3 === 0, frame = pale ? DARK : c.h.f === 'old' ? STONE : WOOD, w = z1 - z0, n = Math.max(1, Math.min(3, Math.floor(w / 3.4))), top = Math.min(y - 0.55, 2.55), low = top - 1.05;
+    out(z0, z1, 0, 0.5, 0.07, STONE); out(z0, z1, y - 0.14, y + 0.06, 0.09, DARK, 'frbltu');
+    if (near && pale) for (let i = 0; i <= n; i++) { const p = z0 + 0.12 + (w - 0.24) * i / n; out(p - 0.1, p + 0.1, 0.5, y - 0.14, 0.06, DARK, 'frbl'); }
+    for (let i = 0; i < n; i++) {
+        if (n > 1 && (seed + i * 5 + (s > 0 ? 1 : 0)) % 4 === 0) continue; const m = z0 + w * (i + 0.5) / n, h = 0.62; out(m - h - 0.1, m + h + 0.1, low - 0.1, top + 0.1, 0.05, frame); const e = x + s * 0.06, k = i + seed % 5;
+        g.flank(e, m - h, m + h, low, top, s, { ...wall(S.LATTICE, F.wallOf(c).c, seed + i, 1.3, 2.6), k: 3 }, [[k + 0.3, 0.4], [k + 0.7, 0.4], [k + 0.7, 0.72], [k + 0.3, 0.72]]);
+        if (near) { out(m - 0.03, m + 0.03, low, top, 0.09, frame, 'frbl'); out(m - h, m + h, (low + top) / 2 - 0.03, (low + top) / 2 + 0.03, 0.09, frame, 'tufb'); g.quad(...(s > 0 ? [[x + 0.55, top + 0.2, m + h + 0.25], [x + 0.55, top + 0.2, m - h - 0.25], [x, top + 0.5, m - h - 0.25], [x, top + 0.5, m + h + 0.25]] : [[x - 0.55, top + 0.2, m - h - 0.25], [x - 0.55, top + 0.2, m + h + 0.25], [x, top + 0.5, m + h + 0.25], [x, top + 0.5, m - h - 0.25]]), PT(0x7c8188)); out(m - h - 0.25, m + h + 0.25, top + 0.12, top + 0.2, 0.55, DARK, 'frblut'); }
+    }
+    if (near && rise > 1.2) { const m = (z0 + z1) / 2, v = y + rise * 0.3; out(m - 0.42, m + 0.42, v, v + Math.min(0.6, rise * 0.3), 0.05, DARK); for (let i = 0; i < 3; i++) out(m - 0.36, m + 0.36, v + 0.08 + i * 0.16, v + 0.13 + i * 0.16, 0.09, frame, 'frblt'); }
+}
 // Tiled roof over x0..x1, z0..z1 with its eaves at y: courses hollow like a rope that hangs, corners that rise.
 // o: { over, rise, hip: metres the ridge is shorter at each end, curl, col, ridge: 'horn' | 'plain' | 'none', open: no underside }
 export function tiled(c, x0, x1, z0, z1, y, o = {}) {
@@ -18,6 +30,7 @@ export function tiled(c, x0, x1, z0, z1, y, o = {}) {
         const E = (u, t, s) => [cx + s * (hx - hip * t), y0 + h(t) + up(u, t), cz + u * hz * (1 - t)], w = Math.hypot(hip, rise); for (const s of [1, -1]) for (let i = 0; i < N; i++) for (let j = 0; j < R; j++) { const a = -1 + 2 * i / N, b = -1 + 2 * (i + 1) / N, t = j / R, v = (j + 1) / R, A = E(a, t, s), B = E(b, t, s), C = E(b, v, s), D = E(a, v, s), k = p => (p[2] - cz) / 1.9, uv = [[k(A), t * w / 2.4], [k(B), t * w / 2.4], [k(C), v * w / 2.4], [k(D), v * w / 2.4]]; if (v >= 1) { if (s > 0) g.panel(B, A, D, C, m, [uv[1], uv[0], uv[3], uv[2]]); else g.panel(A, B, C, D, m, uv); } else if (s > 0) g.quad(B, A, D, C, m, [uv[1], uv[0], uv[3], uv[2]]); else g.quad(A, B, C, D, m, uv); }
     } else for (const s of [1, -1]) {      // gable walls and verge boards
         const x = s > 0 ? x1 : x0, wz = (z1 - z0) / 2, k = Math.max(2, R); let p = [-1, 0]; const yy = q => y0 + h(1 - Math.abs(q) * wz / hz) - 0.05; for (let i = 0; i < 2 * k; i++) { const a = -1 + i / k, b = -1 + (i + 1) / k, za = cz + a * wz, zb = cz + b * wz; const A = [x, y, za], B = [x, y, zb], C = [x, Math.max(y + 0.01, yy(b)), zb], D = [x, Math.max(y + 0.01, yy(a)), za]; if (s > 0) g.quad(B, A, D, C, o.gable || F.wallOf(c)); else g.quad(A, B, C, D, o.gable || F.wallOf(c)); } void p;
+        if (lod && c.h && (c.h.f === 'old' || c.h.f === 'low') && z1 - z0 > 4 && y > 2.2) flankOf(c, x, s, z0, z1, y, rise);
         if (near) for (const q of [1, -1]) for (let j = 0; j < R; j++) { const A = P(s, j / R, q), B = P(s, (j + 1) / R, q), e = 0.2, a = [A, B, [B[0], B[1] - e, B[2]], [A[0], A[1] - e, A[2]]]; if (s * q > 0) g.quad(a[0], a[3], a[2], a[1], o.verge || WOOD); else g.quad(a[3], a[0], a[1], a[2], o.verge || WOOD); }
     }
     if (!lod) return y0 + rise;

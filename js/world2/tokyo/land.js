@@ -68,7 +68,7 @@ export function stepsAt(x, z, m = 0) {
 export const FLIGHTS = [];
 {
     const clear = (x, z) => { const s = streetAt(x, z); return !s || s.e > s.s.walk + 5; };
-    for (let q = 50, side = 1; q < WEIR - 20; q += 6) { const a = along(canal, q), m = side * WATER.half, P = u => [a.x + a.tx * u + a.nx * m, a.z + a.tz * u + a.nz * m]; if (FLIGHTS.length && q - FLIGHTS.at(-1).q < 62) continue; if (![-7, 0, 7].every(u => clear(...P(u)))) continue; const b = along(canal, q + 5), bend = Math.abs(b.tx * a.tz - b.tz * a.tx); if (bend > 0.03) continue; const f = P(-4.2); FLIGHTS.push({ q, x: f[0], z: f[1], t: [a.tx, a.tz], n: [-side * a.nx, -side * a.nz], len: 8.4, w: 2, y0: WATER.level - 1.1, y1: plane(...f) + CURB }); side = -side; }
+    for (let q = 50, side = 1; q < WEIR - 20; q += 6) { const a = along(canal, q), m = side * WATER.half, P = u => [a.x + a.tx * u + a.nx * m, a.z + a.tz * u + a.nz * m]; if (FLIGHTS.length && q - FLIGHTS.at(-1).q < 62) continue; if (![-7, 0, 7].every(u => clear(...P(u)))) continue; if ([-6, 6].some(u => { const b = along(canal, q + u); return Math.abs(b.tx * a.tz - b.tz * a.tx) > 0.03; })) continue; const f = P(-4.2); FLIGHTS.push({ q, x: f[0], z: f[1], t: [a.tx, a.tz], n: [-side * a.nx, -side * a.nz], len: 8.4, w: 2, y0: WATER.level - 1.1, y1: plane(...f) + CURB }); side = -side; }
     let S = 0; for (let i = 1; i < QUAY.length - 1; i++) { const a = QUAY[i - 1], b = QUAY[i], l = hyp(b[0] - a[0], b[1] - a[1]), t = [(b[0] - a[0]) / l, (b[1] - a[1]) / l], n = [-t[1], t[0]], s = inside(a[0] + t[0] * 5 + n[0], a[1] + t[1] * 5 + n[1]) ? -1 : 1; for (let u = 12; u < l - 22; u += 10) { if (S + u < 40) continue; const x = a[0] + t[0] * u, z = a[1] + t[1] * u, c = canalAt(x, z); if (c && c.e < 32) continue; S = -u - 90; FLIGHTS.push({ sea: true, x, z, t, n: [n[0] * s, n[1] * s], len: 13, w: 2.2, y0: -1.3, y1: plane(x, z) + CURB }); } S += l; }
 }
 export const flightAt = (x, z) => { for (const f of FLIGHTS) { const dx = x - f.x, dz = z - f.z; if (Math.abs(dx) > 16 || Math.abs(dz) > 16) continue; const u = dx * f.t[0] + dz * f.t[1], v = dx * f.n[0] + dz * f.n[1]; if (u >= 0 && u <= f.len && v >= -0.05 && v <= f.w) return f.y1 + (f.y0 - f.y1) * clamp((u - 0.6) / (f.len - 0.6), 0, 1); } return null; };
@@ -88,7 +88,7 @@ export function dig(terrain, kept = []) {
     for (let j = Math.ceil((BOX[1] - wide - G.z0) / G.step); j <= (BOX[3] + wide - G.z0) / G.step; j++) for (let i = Math.ceil((BOX[0] - wide - G.x0) / G.step); i <= (BOX[2] + wide - G.x0) / G.step && i < G.nx; i++) {
         const x = G.x0 + i * G.step, z = G.z0 + j * G.step, k = j * G.nx + i, h = get(k), g = plane(x, z), d = toEdge(x, z), within = inside(x, z); if (d > wide && !within) continue;
         let y = h;
-        if (within) { y = Math.max(0.9, g - 0.07 - 0.42 * d); const c = canalAt(x, z); if (c && c.e < 15 && c.q > WEIR - 1) y = -3.2; else if (c && c.e < 15) y = Math.min(y, 1.1); }
+        if (within) { y = toQuay(x, z) < 11 ? -3.2 : Math.max(0.9, g - 0.07 - 0.42 * d); const c = canalAt(x, z); if (c && c.e < 15 && c.q > WEIR - 1) y = -3.2; else if (c && c.e < 15) y = Math.min(y, 1.1); }
         else {
             const s = toQuay(x, z);
             if (s <= d + 0.01 && s < 60) y = Math.min(h, mix(-3.2, Math.min(h, -0.6), ss((s - 16) / 40)));

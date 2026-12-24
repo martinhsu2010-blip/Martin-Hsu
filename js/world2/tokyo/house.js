@@ -115,7 +115,12 @@ export function lobby(c, p, q, z, G, kind) {
 // ---- signs of the whole house: blades at one side, boards, screens
 function signs(c, a, b, z, G, n, fh, y1) {
     const { K, h, lod, seed } = c; if (h.row) return; const lit = h.glow, count = Math.round((K.blade || 0) * Math.min(1, lit * 1.5) + (lit > 0.6 ? 0.6 : 0)), side = seed & 16 ? 1 : -1, H = y1 - G;
-    if (h.stage && h.f !== 'tower') { const w = b - a - 0.6, land = w * 0.5 < H * 0.55; const hh = land ? w / 2 : Math.min(H * 0.8, w * 2); F.bigScreen(c, a + 0.3, b - 0.3, G + H - hh - 0.6 > G ? y1 - hh - 0.6 : G + 0.3, y1 - 0.6, z + (K.front === 'grid' || K.front === 'mesh' ? 0.4 : 0.1), seed, seed & 63); if (land && H - hh > 4.5) F.runningText(c, a + 0.3, b - 0.3, y1 - hh - 2.4, 1.2, z + 0.5, seed); return; }
+    if (h.stage && h.f !== 'tower') {      // round the great crossing: walls of light from the first floor up
+        const w = b - a - 0.6, x0 = a + 0.3, x1 = b - 0.3, zs = z + (K.front === 'grid' || K.front === 'mesh' ? 0.4 : K.front === 'balcony' || K.front === 'gallery' ? 1.05 : 0.1), way = w > 13 ? 1 : seed % 3, half = w / 2;
+        if (way === 1) { let y = G + 0.7; for (let i = 0; i < 2 && y + half < y1; i++) { F.bigScreen(c, x0, x1, y, y + half, zs, seed + i, (seed + i * 21) & 63); y += half + 0.7; F.runningText(c, x0, x1, y, 1.2, zs + 0.4, seed + i); y += 1.9; if (w > 13) break; } }
+        else { const hh = Math.min(H * 0.72, w * 2), y = way ? y1 - hh - 0.8 : G + 0.7; F.bigScreen(c, x0, x1, y, y + hh, zs, seed, seed & 63); F.runningText(c, x0, x1, way ? G + 0.5 : y + hh + 0.8, 1.2, zs + 0.4, seed); }
+        return;
+    }
     if (K.big && lit > 0.3 && !(seed % 3 === 0 && K.big < 2)) { const w = Math.min(b - a - 0.8, 11), H2 = Math.min(H * 0.62, 11); if (seed & 1 && w > 5) F.bigScreen(c, a + 0.4, a + 0.4 + w, y1 - H2 - 0.5, y1 - 0.5, z + 0.12, seed, seed & 63); else F.bigScreen(c, b - 0.4 - Math.min(w, H2 / 2), b - 0.4, y1 - H2 - 0.5, y1 - 0.5, z + 0.12, seed, seed & 63); }
     const wb = K.front === 'signs' ? 0.9 : 1.05; let y = G + 0.35; for (let i = 0; i < count && y + wb * 4 < y1 + 1.2; i++) { const s = i % 2 ? -side : side, x = s > 0 ? b - 0.3 : a + 0.3, w = wb * (0.8 + 0.35 * ((seed >> i) % 4) / 3); F.blade(c, x, y, z + 0.32 + (K.front === 'balcony' || K.front === 'gallery' ? 0.9 : 0), w, seed * 3 + i * 17, 205, (seed + i) % 9 === 0 ? 1 : 0); if (s === side && count > 2 || count <= 2) y += w * 4 + 0.35; if (!lod && i >= 1) break; }
 }
