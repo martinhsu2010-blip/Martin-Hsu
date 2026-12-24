@@ -386,8 +386,9 @@ def td6(browser, url, profile, cycles):
                   build=ap, leak=dict((k, lk[k]) for k in ('exact', 'delta', 'rising', 'cycles', 'builds', 'disposals', 'before', 'after', 'resident')))
     # L3-0 asked +-0.05 MiB away (gated at 0.1: source and bytecode of the town layer); L3-1 TE2 allows
     # the registry (towns/index.js + maps.js: 13 map layers) +0.25 MiB. town.js and every definition
-    # stay unloaded, no town object.
-    ok = far_same and far_ok and not h['townLoaded'] and abs(d_far) <= 0.25 and not b['errors'] and not h['errors']
+    # stay unloaded, no town object. Raised to 0.35 on 2026-12-24 by the owner: every task since L3-0 added a little to the
+    # loader (up to 0.252 on DESKTOP_HIGH) and the same code reads 0.185-0.252 from run to run.
+    ok = far_same and far_ok and not h['townLoaded'] and abs(d_far) <= 0.35 and not b['errors'] and not h['errors']
     # Resident at Capeside's street pose: with L3-1 Foothill (hub 230 m away) can be resident too, so
     # the gate is TE2's two-town budget: draw calls <= +28, triangles <= +90 k, textures <= +3, heap <= +3.2 MiB.
     # Textures: one atlas per resident town, plus the road lane texture when the town streets (which

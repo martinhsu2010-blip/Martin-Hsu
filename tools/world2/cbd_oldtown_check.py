@@ -549,13 +549,15 @@ BUDGET = """async ([views, hours]) => {
 }"""
 
 
+# Texture arrays: 3.25 atlases instead of the 3 of the task, decided by the owner on 2026-12-24: T-036 added two layers with
+# the rooms of the shops to downtown's array (32 + 2) and to the old town's (16 + 2).
 def budget(a, profile):
     low, part, n = profile == 'PHONE_LOW', *parts(a)
     ctx, page, errors, _ = session(a, profile, viewport=(844, 390))
     r = page.evaluate(BUDGET, [(SOUTH + ACROSS)[part::n], [16, 21.5]])
     ctx.close()
     worst = dict(calls=max(v['calls'] for v in r['rows']), triangles=max(v['triangles'] for v in r['rows']))
-    ok = worst['calls'] <= 90 and worst['triangles'] <= (260000 if low else 550000) and not r['overflow'] and not r['dropped'] and r['atlases'] <= 3 and r['atlas'] <= (512 if low else 1024) and not errors
+    ok = worst['calls'] <= 90 and worst['triangles'] <= (260000 if low else 550000) and not r['overflow'] and not r['dropped'] and r['atlases'] <= 3.25 and r['atlas'] <= (512 if low else 1024) and not errors
     top = sorted(r['rows'], key=lambda v: -v['triangles'])[:3] + sorted(r['rows'], key=lambda v: -v['calls'])[:3]
     return ok, dict(part=a.part, worst=worst, views=len(r['rows']) // 2, top=top, atlas=[r['atlases'], r['atlas']], overflow=[r['overflow'], r.get('full')], dropped=r['dropped'], planMs=round(r['planMs']), worker=r['worker'], errors=errors[:3])
 
