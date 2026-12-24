@@ -220,6 +220,7 @@ const LOOK = {
 };
 const lin = v => { v /= 255; return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }, F = v => { const s = (+v).toFixed(4); return s; }, rgb = h => `vec3( ${[h >> 16 & 255, h >> 8 & 255, h & 255].map(v => F(lin(v))).join(', ')} )`;
 export const DEPTH = 4.8, SHOWN = 0.55;      // metres from the pane to the back wall and to the window display
+export const shopForm = trade => LOOK[TRADES[trade]][3][1];      // and to what stands in the room
 export function shopGlsl({ layer, low = false }) {
     const all = f => TRADES.map(t => f(LOOK[t])).join(', ');
     return `
@@ -313,13 +314,11 @@ export const setMask = kind => 8 + SET[kind].mask;
 export const SET_FAR = 50, SET_CAP = { seats: 9, shades: 9, goods: 8 };
 export const poolsOf = kind => SET[kind].mesh === 'goods' ? ['goods'] : SET[kind].mask & 0b110000 ? ['seats', 'shades'] : ['seats'];
 export function crowd() {
-    const near = new Map(), R = SET_FAR + 6;
-    // Counts per mesh on a 6 m grid of camera points; false if the set at (x, z) would overfill one of them.
+    const near = {}, R = SET_FAR + 7.1;
+    // Counts per mesh on a 10 m grid of camera points; false if the set at (x, z) would overfill one of them.
     return (kind, x, z) => {
-        const mesh = SET[kind].mesh, keys = [];
-        for (let i = Math.ceil((x - R) / 6); i * 6 <= x + R; i++) for (let j = Math.ceil((z - R) / 6); j * 6 <= z + R; j++) if (Math.hypot(i * 6 - x, j * 6 - z) <= R) keys.push(mesh + i + ',' + j);
-        if (keys.some(k => (near.get(k) || 0) >= SET_CAP[mesh])) return false;
-        for (const k of keys) near.set(k, (near.get(k) || 0) + 1);
+        const mesh = SET[kind].mesh, n = near[mesh] ||= new Uint8Array(512 * 512), cap = SET_CAP[mesh];
+        for (const add of [0, 1]) for (let i = Math.ceil((x - R) / 10); i * 10 <= x + R; i++) for (let j = Math.ceil((z - R) / 10); j * 10 <= z + R; j++) if ((i * 10 - x) ** 2 + (j * 10 - z) ** 2 <= R * R) { const k = (i & 511) * 512 + (j & 511); if (add) n[k]++; else if (n[k] >= cap) return false; }
         return true;
     };
 }

@@ -591,7 +591,7 @@ function streetSets(cells, { put, pavedAt, signals, lists, demo }) {
     for (const c of cells) {
         const rnd = random(CITY.seed + 3600 + c.id * 6607), solid = [];
         for (const k of ['tree', 'lamp', 'bench', 'bin', 'bollard', 'signal']) for (let i = 0, a = lists[k][c.id]; i < a.length; i += 5) solid.push([a[i], a[i + 2], k === 'bench' ? 0.95 : 0.25, k === 'tree' || k === 'lamp']);
-        for (const e of c.extras) if (e.kind !== 'fence') solid.push([e.x, e.z, Math.max(e.hx || 0, e.hz || 0, ['busstop', 'subway', 'newsstand', 'kiosk'].includes(e.kind) ? 2.4 : 0.6), true]);
+        for (const e of c.extras) if (e.kind !== 'fence') solid.push([e.x, e.z, Math.max(e.hx || 0, e.hz || 0, ['busstop', 'subway', 'newsstand', 'kiosk'].includes(e.kind) ? 2.4 : 0.6), true, true]);
         for (const b of c.buildings) for (const r of b.tiers[0].runs) for (const s of r.shops || []) {
             const kinds = SETS[TRADES[s.trade]]; if (!kinds.length) { rnd(); continue; }
             const kind = kinds[Math.floor(rnd() * kinds.length)], S = SET[kind], far = !S.wall;
@@ -599,15 +599,15 @@ function streetSets(cells, { put, pavedAt, signals, lists, demo }) {
             for (const f of rnd() < 0.5 ? [0.5, 0.25, 0.75, 0.12, 0.88] : [0.5, 0.75, 0.25, 0.88, 0.12]) {
                 const t = r.pier + (s.from + s.n * f) * CBD.bay, P = o => [r.a[0] + r.u[0] * t + r.n[0] * o, r.a[1] + r.u[1] * t + r.n[1] * o];
                 if (t < S.hx + 0.3 || t > r.len - S.hx - 0.3) continue;
-                let depth = 0; while (depth < 9 && pavedAt(...P(depth + 0.05)) === CBD.walk) depth += 0.05;
+                let depth = 0; for (const step of [0.8, 0.05]) while (depth < 9 && pavedAt(...P(depth + step)) === CBD.walk) depth += step;
                 const o = far ? depth - 1.05 : wall + S.deep / 2, at = P(o), front = o + S.deep / 2, back = o - S.deep / 2;
                 if (depth > 8.9 || (far ? back < STRIP + 0.66 : depth - front < STRIP)) continue;
                 const uv = q => [(q[0] - at[0]) * r.u[0] + (q[1] - at[1]) * r.u[1], (q[0] - at[0]) * r.n[0] + (q[1] - at[1]) * r.n[1]];
                 // Level pavement under the whole set, and its strip in front of (or behind) it.
                 if (![-1, 1].every(k => [back, o, front].every(q => { const p = P(q); return pavedAt(p[0] + r.u[0] * k * (S.hx + 0.4), p[1] + r.u[1] * k * (S.hx + 0.4)) === CBD.walk; }))) continue;
-                if (c.entrances.some(e => atDoor(e, ...at, S.hx + 1.6)) || c.drives.some(d => at[0] > d[0] - 2 && at[0] < d[1] + 2 && at[1] > d[2] - 2 && at[1] < d[3] + 2)) continue;
+                if (c.entrances.some(e => atDoor(e, ...at, S.hx + (e.wide ? 3.1 : 1.6))) || c.drives.some(d => at[0] > d[0] - 2 && at[0] < d[1] + 2 && at[1] > d[2] - 2 && at[1] < d[3] + 2)) continue;
                 if (c.type === 'D' && Math.hypot(at[0] - demo.spawn[0], at[1] - demo.spawn[1]) < 6) continue;
-                if (solid.some(q => { const [u, v] = uv(q); return Math.abs(u) < S.hx + q[2] + (q[3] && far ? 0.6 : 0.25) && (far ? Math.abs(v) < S.deep / 2 + q[2] + 0.2 : v > -1 && v < S.deep / 2 + STRIP + Math.min(q[2], 0.3)); })) continue;
+                if (solid.some(q => { const [u, v] = uv(q); return Math.abs(u) < S.hx + q[2] + (q[3] && far ? 0.6 : 0.25) && (far ? Math.abs(v) < S.deep / 2 + q[2] + 0.2 : v > -1 && v < S.deep / 2 + STRIP + (q[4] ? q[2] : Math.min(q[2], 0.3))); })) continue;
                 if (signals.some(g => g.approaches.some(q => { const dx = -q.heading[0], dz = -q.heading[1], a = at[0] - g.x, e = at[1] - g.z, d = a * dx + e * dz, w = Math.abs(a * dz - e * dx); return d > 0 && Math.abs(d - q.stop + 2.4) < 1.5 + S.hx + 0.6 && w < q.half + 6 || Math.hypot(a, e) < 13; }))) continue;
                 if (c.sets?.some(q => Math.hypot(q[1] - at[0], q[2] - at[1]) < 2 * S.hx + 1)) continue;
                 want.push([rnd(), kind, at[0], at[1], r.ry, c]);

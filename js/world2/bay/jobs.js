@@ -11,13 +11,14 @@ import { prepare } from '../fountains.js';
 import { paintLayers } from './paint.js';
 import { FRAME, L } from './material.js';
 import { WALK, BASE } from './land.js';
+import { SET_KINDS, SET_SOLID } from '../shops.js';
 
 // Buildings whose near level is one mesh: loaded and dropped together.
 const SECTORS = [['q1', 'q2', 'q3'], ['h1', 'gate'], ['h2', 'h3', 'h4'], ['gold'], ['needle'], ['lantern'], ['ringed'], ['k1', 'q4', 'q5'], ['q6', 'q7', 'q8'], ['e1', 'e2'], ['g1', 'clubW', 'kioskW'], ['clubE', 'g4', 'g5'], ['b1', 'b2', 'b3', 'kioskE'], ['opera']];
 const one = (g, b, near, fine) => { b.kind === 'opera' ? opera(g, { ...b, y: WALK }, near, fine) : b.kind ? pavilion(g, { ...b, y: WALK }, near, fine) : tower(g, b, near, fine); };
 export const JOBS = {
     *plan() {
-        const t = performance.now(), city = planCity(), all = [...city.buildings, ...city.low], planMs = performance.now() - t, spots = colliders(city), solid = prisms(city);
+        const t = performance.now(), city = planCity(), all = [...city.buildings, ...city.low], planMs = performance.now() - t, spots = solids(city), solid = prisms(city);
         const sectors = SECTORS.map((ids, id) => { const B = all.filter(b => ids.includes(b.id)), r = b => Math.hypot(b.hx, b.hz); return { id, ids, box: [Math.min(...B.map(b => b.x - r(b))), Math.max(...B.map(b => b.x + r(b))), Math.min(...B.map(b => b.z - r(b))), Math.max(...B.map(b => b.z + r(b)))], h: Math.max(...B.map(b => b.h)) }; });
         yield;
         return { value: { planMs, spots, prisms: solid, sectors, blocks: city.blocks, buildings: city.buildings, low: city.low, doors: city.doors, water: city.water, props: city.props, signals: city.signals, crossings: city.crossings, beds: city.beds, boats: city.boats, pools: lightPools(city), spawn: city.spawn } };
@@ -34,6 +35,16 @@ export const JOBS = {
     *props({ fine }) { const value = {}, transfer = []; for (const k of KINDS) { value[k] = prop(k, fine).pack(); transfer.push(...buffers(value[k])); yield; } return { value, transfer }; }
 };
 const done = g => { const value = g.pack(); return { value, transfer: buffers(value) }; };
+// The boxes of solids.js and those of the sets before the shops, each in the spot of its 45 m cell.
+export function solids(city) {
+    const spots = colliders(city), key = (x, z) => Math.floor(x / 45) * 1000 + Math.floor(z / 45), cells = new Map(spots.map(s => [key(s.items[0], s.items[2]), s]));
+    for (const [px, pz, ry, k] of city.props.set) for (const [u, v, hu, hv, h] of SET_SOLID[SET_KINDS[k]]) {
+        const c = Math.cos(ry), s = Math.sin(ry), x = px + u * c + v * s, z = pz - u * s + v * c, r = Math.hypot(hu, hv), id = key(x, z); let g = cells.get(id);
+        if (!g) { g = { x, z, r, items: [], kinds: [] }; cells.set(id, g); spots.push(g); }
+        g.items.push(x, WALK + h / 2 - 0.1, z, hu, h / 2 + 0.1, hv, ry); g.kinds.push('set'); g.r = Math.max(g.r, Math.hypot(x - g.x, z - g.z) + r);
+    }
+    return spots;
+}
 // Light on the ground: under lamps and lanterns, in front of shops. [x, y, z, ry, half x, half z, colour].
 function lightPools(city) {
     const out = [], T = city.props;

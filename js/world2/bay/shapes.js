@@ -271,7 +271,7 @@ const FORMS = {
 // point say how far along the shop it is and what the shop is (material.js, kind 3).
 function front(s, R, h, H, from, s0, s1, bends) {
     const S = [s0, ...bends.filter(q => q > s0 + 1e-6 && q < s1 - 1e-6), s1], { g } = s, wide = h.whole ? 255 : Math.min(254, Math.round((s1 - s0) * 10));
-    const m = { l: wide, k: 3, t: (h.sign < 0 ? 79 : h.sign) + 16 * h.variant * (h.sign < 0 ? 0 : 1), p: Math.round(H * 10), c: [1, 1, 1] }, base = g.count;
+    const m = { l: wide, k: 3, t: (h.sign < 0 ? 79 : h.sign) + 16 * h.variant, p: Math.round(H * 10), c: [1, 1, 1] }, base = g.count;
     for (const q of S) { const p = R.at(q), nx = p[2] * s.c + p[3] * s.s, nz = p[3] * s.c - p[2] * s.s, u = 64 * h.trade + from + (h.whole ? q - s0 : (q - s0) / (s1 - s0) * wide / 10); for (const v of [0, 1]) g.vertex(s.at(p[0], v * H, p[1]), nx, 0, nz, u, v, m); }
     for (let k = 0; k < S.length - 1; k++) { const a = base + 2 * k; for (const i of [a, a + 2, a + 3, a, a + 3, a + 1]) g.index(i); }
 }

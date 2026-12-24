@@ -1,7 +1,7 @@
 // T-035-1: the plan of the bay city: buildings, street furniture, boats, lights and water, all from
 // hand-set tables and a fixed random sequence. No three.js: tools/world2/bay_check.mjs reads it in Node.
 import { TRADES, T, RETAIL, SET, SETS, SET_KINDS, tradeOf, pickTrades, crowd } from '../shops.js';
-import { BASE, WALK, CANAL, STRIP, ENDS, SOUTH, BRIDGES, ARCHES, CASCADE, LAKE, RING, at, inland, sd, curve, inLake, lakeEdge, lakeR, ramps, stairs, swims, paved, setKerbs, LANE } from './land.js';
+import { BASE, WALK, CANAL, STRIP, ENDS, SOUTH, BRIDGES, ARCHES, CASCADE, LAKE, RING, at, inland, sd, curve, inLake, lakeEdge, lakeR, ramps, stairs, swims, paved, setKerbs, floorAt, LANE } from './land.js';
 import { STREETS, JUNCTIONS, planBlocks, planJunctions, inBlock, along, project, onCoastRoad } from './streets.js';
 
 import { lakeShow, cascade } from './water.js';
@@ -160,14 +160,15 @@ function build() {
     const clear = (x, z, r) => { for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) for (const [a, b, c] of taken.get(key(Math.floor(x / 10) + i, Math.floor(z / 10) + j)) || []) if ((a - x) ** 2 + (b - z) ** 2 < (r + c) ** 2) return false; return true; };
     const near = foot.map(b => ({ P: b.podium, x: b.x, z: b.z, r: Math.hypot(b.hx, b.hz) }));
     const bridges = [...BRIDGES, ...ARCHES];
-    function free(x, z, r = 0.5, edge = 0.5) {
-        if (onCoastRoad(x, z, r + 0.4)) return false;
+    function free(x, z, r = 0.5, edge = 0.5, far = 0) {      // far: known to be far from the canal (1), from the coast road (2)
+        if (!(far & 2) && onCoastRoad(x, z, r + 0.4)) return false;
         for (let k = 0; k < 4; k++) if (!kerbed(x + (edge + 0.1) * [1, -1, 0, 0][k], z + (edge + 0.1) * [0, 0, 1, -1][k])) return false;
         if (inLake(x, z, 1.6 + r) || !clear(x, z, r)) return false;
         for (const b of near) if ((x - b.x) ** 2 + (z - b.z) ** 2 < (b.r + r) ** 2 && contains(b.P, x, z, r + 0.25)) return false;
         for (const f of water) if (f.foot && (x - f.x) ** 2 + (z - f.z) ** 2 < (f.r0 + r + 2) ** 2 && contains(f.foot, x, z, r + 0.2)) return false;
         for (const d of doors) { const dx = x - d.x, dz = z - d.z, u = dx * d.n[0] + dz * d.n[1]; if (u > -1 && u < 5 + r && Math.abs(dx * d.n[1] - dz * d.n[0]) < d.half + r) return false; }
         for (const q of ramps) { const dx = x - q.x - q.n[0] * q.long, dz = z - q.z - q.n[1] * q.long, u = dx * q.n[0] + dz * q.n[1]; if (u > -2 && u < 6 && Math.abs(dx * q.n[1] - dz * q.n[0]) < 3 + r) return false; }
+        if (far & 1) return true;
         const [s, d] = sd(x, z), e = Math.abs(d);
         if (e < 40) {
             for (const t of stairs) if (t.side === Math.sign(d) && Math.abs(s - t.s) < 6.5 + r && e < 27.4 + r) return false;
@@ -282,7 +283,7 @@ function build() {
     {
         // The inside of some blocks, and the outer part of the canal strip, are lawns (ground.js).
         const lawns = { crest: 5, upper: 4, verge: 3, east: 4 }, stone = (x, z) => { const b = blockAt(x, z); if (!b) return Math.abs(sd(x, z)[1]) < 33.6; const w = lawns[b.id]; return !w || b.ring.some((p, i) => { const q = b.ring[(i + 1) % b.ring.length], dx = q[0] - p[0], dz = q[1] - p[1], t = Math.max(0, Math.min(1, ((x - p[0]) * dx + (z - p[1]) * dz) / (dx * dx + dz * dz || 1))); return Math.hypot(x - p[0] - t * dx, z - p[1] - t * dz) < w - 0.4; }); };
-        const seats = crowd(), rand = random(3602), want = [], flat = (x, z) => free(x, z, 0.15, 0.3) && stone(x, z) && !beds.some(b => (x - b.x) ** 2 + (z - b.z) ** 2 < 400 && contains(b.poly, x, z, 0.35)) && !crossings.some(c => [c.a, c.b].some(e => (e[0] - x) ** 2 + (e[1] - z) ** 2 < 9));
+        const seats = crowd(), rand = random(3602), want = [], flat = (x, z, far) => free(x, z, 0.15, 0.3, far) && stone(x, z) && !beds.some(b => (x - b.x) ** 2 + (z - b.z) ** 2 < 400 && contains(b.poly, x, z, 0.35)) && !crossings.some(c => [c.a, c.b].some(e => (e[0] - x) ** 2 + (e[1] - z) ** 2 < 9));
         for (const b of buildings) {
             const R = rim(b.hx, b.hz, b.part === 1 ? 4 : 2), c = Math.cos(b.ry), s = Math.sin(b.ry);
             for (const h of b.shops) {
@@ -295,8 +296,9 @@ function build() {
                     const P = (u, v) => { const x = p[0] + p[3] * u + p[2] * v, z = p[1] - p[2] * u + p[3] * v; return [b.x + x * c + z * s, b.z - x * s + z * c]; }, v0 = S.wall ? 0.04 + S.deep / 2 : 2.05 + S.deep / 2, v1 = v0 + S.deep / 2 + (S.wall ? 1.8 : 0.5);
                     // The wall behind it is straight over the whole width.
                     if ([-1, 1].some(k => { const o = R.at(at + k * (S.hx + 0.1)); return Math.abs(o[2] - p[2]) + Math.abs(o[3] - p[3]) > 1e-6; })) continue;
-                    let good = true;
-                    for (let v = 0.45; good && v < v1 + 0.3; v += 0.4) for (const u of [-1, -0.5, 0, 0.5, 1]) if (!flat(...P(u * (S.hx + 0.2), Math.min(v, v1)))) { good = false; break; }
+                    let good = [-1, 1].every(k => [v0, v1].every(v => { const o = P(k * S.hx, v); return kerbed(...o) && clear(...o, 0.15); })) && [-1, 1].every(k => floorAt(...P(k * S.hx, v0)) === WALK);
+                    const far = !good ? 0 : (Math.abs(sd(...P(0, v0))[1]) > 46 ? 1 : 0) | (onCoastRoad(...P(0, v0), 8) ? 0 : 2);
+                    for (let v = 0.45; good && v < v1 + 0.3; v += 0.4) for (const u of [-1, -0.5, 0, 0.5, 1]) if (!flat(...P(u * (S.hx + 0.2), Math.min(v, v1)), far)) { good = false; break; }
                     if (!good) continue;
                     want.push([order, kind, ...P(0, v0), b.ry + Math.atan2(p[2], p[3])]); break;
                 }

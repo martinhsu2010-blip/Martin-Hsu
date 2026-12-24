@@ -3,7 +3,6 @@
 // index.js keeps the bodies near the player in the world. y is absolute.
 import { WALK, CANAL, ENDS, BRIDGES, ARCHES, STAIR, stairs, LAKE, RING, ringAt, ramps, lakeEdge, at, inland, deckY, archY, KERB, CASCADE, SOUTH } from './land.js';
 import { RIM } from './ground.js';
-import { SET_KINDS, SET_SOLID } from '../shops.js';
 
 const TAU = Math.PI * 2;
 export function colliders(city) {
@@ -45,7 +44,6 @@ export function colliders(city) {
     const T = city.props, small = (list, hx, hz, h, kind, turn = false) => { for (const [x, z, ry, , y] of list) box(kind, x, WALK + (y || 0) - 0.2, WALK + (y || 0) + h, z, hx, hz, turn ? ry : 0); };
     small(T.palm, 0.26, 0.26, 6, 'palm'); small(T.tree, 0.2, 0.2, 3.6, 'tree'); small(T.lamp, 0.16, 0.16, 7.5, 'lamp'); small(T.post, 0.13, 0.13, 3, 'post'); small(T.signal, 0.18, 0.18, 5.4, 'signal');
     small(T.cafe, 0.42, 0.42, 0.76, 'cafe'); small(T.bench, 1.05, 0.3, 0.5, 'bench', true); small(T.planter, 0.55, 0.55, 0.62, 'planter'); small(T.bollard, 0.16, 0.16, 0.44, 'bollard');
-    for (const [x, z, ry, k] of T.set) for (const [u, v, hu, hv, h] of SET_SOLID[SET_KINDS[k]]) box('set', x + u * Math.cos(ry) + v * Math.sin(ry), WALK - 0.2, WALK + h, z - u * Math.sin(ry) + v * Math.cos(ry), hu, hv, ry);
     for (const [x, z, ry] of T.car) box('car', x, WALK - 0.14, WALK + 1.15, z, 0.93, 2.22, ry);
     void SOUTH;
     for (const c of cells.values()) {
