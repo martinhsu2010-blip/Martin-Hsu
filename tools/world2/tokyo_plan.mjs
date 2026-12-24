@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 const DIR = new URL('../../js/world2/tokyo/', import.meta.url), OUT = fileURLToPath(new URL('houses.js', DIR)), CHECK = process.argv.includes('--check');
 if (!fs.existsSync(OUT)) fs.writeFileSync(OUT, "export const HOUSES = '', PLOTS = '', MARKS = {};\n");
 const { SQUARE, TOWER, WHEEL, DISTRICTS } = await import(new URL('data.js', DIR));
-const { streets, along, halfAt, canal, WATER, canalAt, onWalk, streetAt, Hash, bounds, CURB } = await import(new URL('net.js', DIR));
+const { streets, along, halfAt, canal, WATER, canalAt, onWalk, onRoad, streetAt, Hash, bounds, CURB } = await import(new URL('net.js', DIR));
 const { inside, toQuay, plane } = await import(new URL('land.js', DIR));
 const { random } = await import(new URL('geo.js', DIR));
 const { KITS, FAMILY, FAMILIES } = await import(new URL('kits.js', DIR));
@@ -81,6 +81,11 @@ function makePlan() {
     for (const s of order) for (const side of [1, -1]) row(s, side, 19.5, 1);
     for (const s of order) for (const side of [1, -1]) row(s, side, 38, 2);
     // Walls of light round the scramble crossing, and at the corners of the bright streets.
+    // Seen closely (every metre): a corner that reaches over a pavement makes the house a little smaller; and no neighbour is
+    // the same in kit, colour, roof and height.
+    const over = h => { const c = Math.cos(h.ry), s = Math.sin(h.ry), nu = Math.ceil(h.w * 2), nv = Math.ceil(h.d * 2); for (let i = 0; i <= nu; i++) for (let j = 0; j <= nv; j++) { if (i > 0 && i < nu && j > 0 && j < nv) continue; const u = (h.w + 0.16) * (i / nu - 0.5), v = 0.08 - (h.d + 0.16) * j / nv, x = h.x + u * c + v * s, z = h.z - u * s + v * c; if (onWalk(x, z) || onRoad(x, z)) return true; } return false; };
+    for (let i = houses.length - 1; i >= 0; i--) { const h = houses[i]; for (let k = 0; k < 7 && over(h); k++) { h.w -= 0.5; h.d -= 0.5; h.x -= Math.sin(h.ry) * 0.1; h.z -= Math.cos(h.ry) * 0.1; } if (over(h)) houses.splice(i, 1); }
+    houses.forEach((h, i) => { h.id = i; }); for (const h of houses) for (let k = 0; k < 6 && houses.some(o => o.id < h.id && o.kit === h.kit && o.col === h.col && o.roof === h.roof && hyp(o.x - h.x, o.z - h.z) < 40); k++) { h.col = (h.col + 1) % KITS[h.kit].cols.length; if (k > 2) h.roof = (h.roof + 1) % KITS[h.kit].roofs.length; }
     for (const h of houses) { const d = hyp(h.x - SQUARE[0], h.z - SQUARE[1]); h.stage = !h.row && d < 62 && h.f !== 'low'; if (h.stage && h.f !== 'tower') { h.n = Math.max(h.n, 7 + Math.floor(noise(h.x, h.z, 8) * 4)); if (h.f === 'old') { h.f = 'neon'; h.kit = FAMILY.neon[h.id % FAMILY.neon.length]; h.col %= KITS[h.kit].cols.length; h.roof %= KITS[h.kit].roofs.length; } } h.glow = bright(h.x, h.z); h.h ||= KITS[h.kit].g + h.n * KITS[h.kit].fh; }
 
     // ---- what is left: fields and gardens towards the country, pocket gardens between the houses

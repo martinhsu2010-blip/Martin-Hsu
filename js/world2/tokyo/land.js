@@ -4,7 +4,8 @@ import { CUTS, GONE, SHRINE } from './data.js';
 import { CURB, streets, byId, halfAt, along, nearest, streetAt, canal, WATER, canalAt, onRoad, inRing, toRing, bounds } from './net.js';
 
 export const REPLACES = ['capeside', 'sol-village', 'plainview', 'foothill', 'ridgeview', 'northgate'];
-export const FILES = ['land.js', 'data.js', 'net.js', 'index.js', 'worker.js', 'jobs.js', 'plan.js', 'geo.js', 'ground.js', 'facade.js', 'house.js', 'tower.js', 'old.js', 'landmarks.js', 'props.js', 'signs.js', 'material.js', 'paint.js'].map(f => 'tokyo/' + f).concat('fountains.js', 'shops.js', 'cbd/geometry.js', 'cbd/material.js', 'bay/geo.js', 'bay/material.js', 'bay/plan.js', 'bay/water.js');
+export const FILES = ['land.js', 'data.js', 'net.js', 'index.js', 'worker.js', 'jobs.js', 'plan.js', 'kits.js', 'houses.js', 'geo.js', 'ground.js', 'facade.js', 'house.js', 'hulls.js', 'tower.js', 'old.js', 'landmarks.js', 'props.js', 'solids.js', 'signs.js', 'arena.js', 'material.js', 'paint.js'].map(f => 'tokyo/' + f)
+    .concat('fountains.js', 'shops.js', ...['geometry', 'material', 'plan', 'signs', 'axes', 'homes', 'residences'].map(f => `cbd/${f}.js`), ...['geo', 'material', 'plan', 'land', 'streets', 'water'].map(f => `bay/${f}.js`));
 const hyp = Math.hypot, ss = t => { t = t < 0 ? 0 : t > 1 ? 1 : t; return t * t * (3 - 2 * t); }, clamp = (v, a, b) => v < a ? a : v > b ? b : v, mix = (a, b, t) => a + (b - a) * t;
 
 // ---- the ground: one gentle plane from 6.8 m in the south-west down to 4.6 m at the northern quay (0.13 %), so that no street
@@ -45,7 +46,7 @@ export const linkEnds = () => link;
 function join(terrain) {
     link = new Map();
     for (const s of LINKS) {
-        let q = s.len; while (q > 0) { const a = along(s, q); if (!inside(a.x, a.z)) break; q -= 0.5; } q = Math.min(s.len, q + 2);
+        let q = s.len; while (q > 0) { const a = along(s, q), h = halfAt(s, q) * 1.1; if (![0, h, -h].some(o => inside(a.x + a.nx * o, a.z + a.nz * o))) break; q -= 0.5; }      // level where the first wheel is in the city
         const id = s.from, c = CUTS.find(k => k.id === id), P = terrain.profiles.get(id), a = along(s, q);
         link.set(s.id, { q, y0: (P ? c && c.keep === 'start' ? P[P.length - 1] : P[0] : terrain.heightAt(s.p[0][0], s.p[0][1])) + 0.05, y1: plane(a.x, a.z) });
     }
@@ -97,9 +98,9 @@ export function dig(terrain, kept = []) {
         if (y !== h) set(k, y);
     }
     // Beds of the links outside the city, and of the way up to the shrine.
-    const bed = new Map(), lay = (P, half, reach) => { for (const [x0, z0, y, soft] of P) for (let b = Math.ceil((z0 - reach - G.z0) / G.step); b <= (z0 + reach - G.z0) / G.step; b++) for (let a = Math.ceil((x0 - reach - G.x0) / G.step); a <= (x0 + reach - G.x0) / G.step; a++) { const x = G.x0 + a * G.step, z = G.z0 + b * G.step; if (inside(x, z) && toEdge(x, z) > 3) continue; const d = hyp(x - x0, z - z0) - half, k = b * G.nx + a, o = bed.get(k); if (!o || d < o[0]) bed.set(k, [d, y, x, z, reach - half, soft]); } };
-    for (const s of LINKS) { const l = link.get(s.id), P = []; for (let q = 0; q <= l.q + 6; q += 2) { const a = along(s, q); P.push([a.x, a.z, linkY(s, q), q < 9]); } lay(P, s.half0 > 12 ? 15 : s.half0 > 8 ? 10 : 7.6, 48); }
-    for (const [d, y, x, z, r, soft] of bed.values()) { const k = Math.round((z - G.z0) / G.step) * G.nx + Math.round((x - G.x0) / G.step), h = get(k), e = Math.max(0, d - 4.5), v = clamp(h, y - 0.45 - 0.5 * e, y - 0.45 + 0.62 * e), f = Math.min(free(x, z), 1); set(k, h + (v - h) * (d < 5 ? soft ? Math.max(f, 0.3) : 1 : f) * ss((r - d) / 6)); }
+    const bed = new Map(), lay = (P, half, reach) => { for (const [x0, z0, y, soft, s] of P) for (let b = Math.ceil((z0 - reach - G.z0) / G.step); b <= (z0 + reach - G.z0) / G.step; b++) for (let a = Math.ceil((x0 - reach - G.x0) / G.step); a <= (x0 + reach - G.x0) / G.step; a++) { const x = G.x0 + a * G.step, z = G.z0 + b * G.step; if (inside(x, z) && toEdge(x, z) > 3 || s && (x - s.p[0][0]) * s.T[0][0] + (z - s.p[0][1]) * s.T[0][1] < 0.5 && hyp(x - s.p[0][0], z - s.p[0][1]) < 60) continue; const d = hyp(x - x0, z - z0) - half, k = b * G.nx + a, o = bed.get(k); if (!o || d < o[0]) bed.set(k, [d, y, x, z, reach - half, soft]); } };
+    for (const s of LINKS) { const l = link.get(s.id), P = []; for (let q = 0; q <= l.q + 6; q += 2) { const a = along(s, q); P.push([a.x, a.z, linkY(s, q), q < 5, s]); } lay(P, s.half0 > 12 ? 15 : s.half0 > 8 ? 10 : 7.6, 48); }
+    for (const [d, y, x, z, r, soft] of bed.values()) { const k = Math.round((z - G.z0) / G.step) * G.nx + Math.round((x - G.x0) / G.step), h = get(k), e = Math.max(0, d - 4.5), low = soft ? 0.12 : 0.45, v = clamp(h, y - low - 0.5 * e, y - low + 0.62 * e), f = Math.min(free(x, z), 1); set(k, h + (v - h) * (d < 5 ? 1 : f) * ss((r - d) / 6)); }
     for (let i = 1; i < STEPS.p.length; i++) { const a = STEPS.p[i - 1], b = STEPS.p[i]; for (let z = Math.floor(b[1] / 4) * 4 - 4; z <= a[1] + 4; z += 4) for (let x = Math.floor((b[0] - 12) / 4) * 4; x <= a[0] + 12; x += 4) { const s = stepsAt(x, z, 4.5); if (!s) continue; const k = (z - G.z0) / G.step * G.nx + (x - G.x0) / G.step; if (Number.isInteger(k) && !inside(x, z)) set(k, Math.min(get(k), s.y - 0.55)); } }
 }
 
@@ -108,7 +109,9 @@ let basins = [], blocks = null;
 export const setBasins = list => { basins = list || []; };
 const basinAt = (x, z) => { for (const b of basins) if (b.r ? (x - b.x) ** 2 + (z - b.z) ** 2 < b.r * b.r : inRing(b.ring, x, z)) return b; return null; };
 const REACHX = [BOX[0] - 230, BOX[2] + 40, BOX[1] - 130, BOX[3] + 260];
-const linkAt = (x, z) => { for (const s of LINKS) { const l = link && link.get(s.id); if (!l) continue; const b = s.box ||= bounds(s.p); if (x < b[0] - 18 || x > b[2] + 18 || z < b[1] - 18 || z > b[3] + 18) continue; const n = nearest(s, x, z); if (n.d <= halfAt(s, n.q) + 0.02) return linkY(s, n.q); } return null; };
+// Arc length whose cross-section goes through the point, as the ribbon of the road is drawn (no jump inside of a bend); -1 off it.
+const acrossAt = (s, x, z) => { const n = nearest(s, x, z), m = halfAt(s, n.q) + 0.02; if (n.d > m * 1.3) return -1; const last = s.T.length - 1; let q = -1; for (const i of [n.i, n.i - 1, n.i + 1, n.i - 2, n.i + 2]) { if (i < 0 || i > last) continue; const a = s.p[i], t = s.T[i], u = (x - a[0]) * t[0] + (z - a[1]) * t[1], o = -(x - a[0]) * t[1] + (z - a[1]) * t[0], l = s.S[i + 1] - s.S[i], b = o * (s.N[i][0] * t[0] + s.N[i][1] * t[1]), e = l + o * (s.N[i + 1][0] * t[0] + s.N[i + 1][1] * t[1]), k = (u - b) / Math.max(0.01, e - b); if (Math.abs(o) > m || k < -0.02 || k > 1.02) continue; q = s.S[i] + clamp(k, 0, 1) * l; break; } return q; };
+const linkAt = (x, z) => { for (const s of LINKS) { const l = link && link.get(s.id); if (!l) continue; const b = s.box ||= bounds(s.p); if (x < b[0] - 18 || x > b[2] + 18 || z < b[1] - 18 || z > b[3] + 18) continue; const q = acrossAt(s, x, z); if (q >= 0) return linkY(s, q); } return null; };
 // The city's own surface at street level; null outside of it.
 export function surfaceAt(x, z) {
     if (x < REACHX[0] || x > REACHX[1] || z < REACHX[2] || z > REACHX[3]) return null;

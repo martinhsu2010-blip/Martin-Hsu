@@ -42,7 +42,8 @@ const put = (id, k, half, P, extra = {}) => streets.push({ id, k, half, p: P.map
 const [A0, A1, A2, A3] = ref.avenues;
 // The central avenue goes on to the East Gate, where the older road to the south begins.
 const gate = road('East Gate–I12#0').pts[0];
-const long = soft(A0.slice(1)), kerb = near(long, [452, -642]).s; put('central', 'ave', 7.6, part(long, kerb, near(long, [1606, -1682]).s));
+const long = soft(A0.slice(1)), kerb = near(long, [452, -642]).s; // The observation tower stands beside it in the plan, 17 m from its axis: the avenue swings round the foot, 12 to 18 m further south.
+put('central', 'ave', 7.6, [...part(long, kerb, near(long, [1478, -1606]).s), ...curve([[1478, -1606], [1499, -1616], [1526, -1627], [1554, -1635.5], [1582, -1643], [1602, -1658], [1608, -1682]], 7).slice(1)]);
 put('sakura', 'ave', 7.6, soft(A1)); put('shrine', 'ave', 7.6, soft(A2)); put('south', 'ave', 7.6, soft(A3));
 // ---- streets, thinned
 ref.streets.forEach((P, i) => put('s' + i, 'street', 3.5, soft(P)));
