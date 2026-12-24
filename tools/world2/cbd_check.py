@@ -360,7 +360,7 @@ def cb5(a, profile):
     mem = dict(planMiB=round(plan / MIB, 2), residentMiB=round((resident - before) / MIB, 2), afterMiB=round((after - before) / MIB, 3))
     show = page.evaluate(APPEAR)
     ctx.close()
-    size = r['atlas'][0] * 4 if r['atlas'][2] == 32 else 9999   # 32 layers = two atlases of 4 x 4
+    size = r['atlas'][0] * 4 if r['atlas'][2] == 34 else 9999   # 32 layers = two atlases of 4 x 4, and the two that T-036 allows for the shops
     ok = (worst['calls'] <= 80 and worst['triangles'] <= (240000 if low else 500000) and not r['overflow'] and max(v['blocks'] for v in r['rows']) > 1 and r['atlases'] <= 2 and size <= (512 if low else 1024) and mem['residentMiB'] + mem['planMiB'] <= 32
           and mem['afterMiB'] <= 0.25 and show['maxSliceMs'] <= 4 and show['hitchMs'] <= 100 and show['blockHitchMs'] <= 100 and show['mainThreadMs'] <= 100 and all(v['ready'] for v in show['rounds']) and not errors)
     return ok, dict(worst=worst, views=r['rows'], atlas=r['atlas'], heap=mem, show=show, errors=errors[:3])

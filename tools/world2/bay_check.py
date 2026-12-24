@@ -577,6 +577,7 @@ APPEAR = """async () => {
 
 
 def b5(a, profile):
+    """The atlas: 16 layers of 256 (128 on PHONE_LOW), and the two that T-036 allows for the shops."""
     low = profile == 'PHONE_LOW'
     ctx, page, errors, cdp = session(a, profile, viewport=(844, 390))
     r = page.evaluate(BUDGET, VIEWS)
@@ -595,7 +596,7 @@ def b5(a, profile):
     mem = dict(residentMiB=round((median(there) - before) / MIB, 2), afterMiB=round((median(gone) - before) / MIB, 3), visits=[round((x - before) / MIB, 3) for x in gone])
     show = page.evaluate(APPEAR)
     ctx.close()
-    ok = (worst['calls'] <= 85 and worst['triangles'] <= (250000 if low else 520000) and not r['overflow'] and not r['dropped'] and r['atlases'] <= 3 and r['atlas'] <= (512 if low else 1024)
+    ok = (worst['calls'] <= 85 and worst['triangles'] <= (250000 if low else 520000) and not r['overflow'] and not r['dropped'] and r['atlases'] <= 3 and r['atlas'] <= (128 if low else 256) * 18 ** 0.5 + 0.1
           and mem['residentMiB'] <= 34 and mem['afterMiB'] <= 0.25 and show['maxSliceMs'] <= 4 and show['hitchMs'] <= 100 and show['nearHitchMs'] <= 100 and r['planMs'] <= 300 and not errors)
     top = sorted(r['rows'], key=lambda v: -v['triangles'])[:4] + sorted(r['rows'], key=lambda v: -v['calls'])[:4]
     return ok, dict(worst=worst, views=len(r['rows']), top=top, atlas=[r['atlases'], r['atlas']], overflow=r['overflow'], dropped=r['dropped'], planMs=r['planMs'], worker=r['worker'], heap=mem, show=show, errors=errors[:3])
