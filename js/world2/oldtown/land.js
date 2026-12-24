@@ -12,7 +12,7 @@ export { south };
 export const KERB = 0.12, SINK = 0.5;                    // pavement above the road; terrain below the pavement
 export const EDGE = { west: -548, east: 400, south: 1304 };
 export const QUAY = { off: 35.5, from: 28, line: 46 };   // the quay street behind the river wall: its middle, where the city begins, the building line
-export const FILES = ['oldtown/land.js', 'oldtown/index.js', 'oldtown/worker.js', 'oldtown/jobs.js', 'oldtown/plan.js', 'oldtown/names.js', 'oldtown/place.js', 'oldtown/mesh.js', 'oldtown/houses.js', 'oldtown/ground.js', 'oldtown/squares.js', 'oldtown/props.js', 'oldtown/solids.js', 'oldtown/material.js', 'oldtown/paint.js', 'fountains.js'];
+export const FILES = ['oldtown/land.js', 'oldtown/index.js', 'oldtown/worker.js', 'oldtown/jobs.js', 'oldtown/plan.js', 'oldtown/names.js', 'oldtown/place.js', 'oldtown/mesh.js', 'oldtown/houses.js', 'oldtown/ground.js', 'oldtown/squares.js', 'oldtown/props.js', 'oldtown/solids.js', 'oldtown/material.js', 'oldtown/paint.js', 'shops.js', 'fountains.js'];
 export const smooth = (a, b, v) => { const t = Math.min(1, Math.max(0, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
 // Straight between a and b with ends rounded over r: gentler than smooth() for the same rise.
 const ramp = (a, b, r, v) => { const f = t => t <= -r ? 0 : t >= r ? t : (t + r) * (t + r) / (4 * r); return (f(v - a) - f(v - b)) / (b - a); };

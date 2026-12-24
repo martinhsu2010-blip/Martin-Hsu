@@ -1,6 +1,8 @@
-// T-032 L3b-2: the shops of the old town: trades and invented names. Trades are those of T-036 (js/world2/shops.js),
-// so that its interiors can follow the sign. Every shop of the plan gets a trade its neighbours do not have and a name
+// T-032 L3b-2: the shops of the old town: trades and invented names. The rooms behind the panes and the sets on the
+// pavement are those of T-036 (../shops.js), chosen by the trade on the sign. Every shop of the plan gets a trade its neighbours do not have and a name
 // no other shop has.
+import { T, SETS } from '../shops.js';
+
 export const TRADES = {
     cafe: ['CAFE MARLENE', 'THE BLUE CUP', 'CAFE ORSINO', 'MOKA & MILK', 'CAFE VIOLETTE', 'THE SLOW SPOON', 'CAFE LINDEN', 'KAFFEE HOF', 'CAFE DEL PONT', 'SUGAR LANE', 'CAFE AURORA', 'THE COPPER POT'],
     bakery: ['GOLDEN CRUST', 'PAIN & PLUM', 'THE FLOUR LOFT', 'BREZEL HAUS', 'LA MIGA', 'OVEN NO. 9', 'WHEATSHEAF', 'BUTTER & RYE', 'PETIT FOURNIL', 'THE EARLY LOAF'],
@@ -17,13 +19,15 @@ export const TRADES = {
     icecream: ['GELATO NUVOLA', 'POLAR BEAR', 'THE FROZEN SPOON', 'HELADOS SUR', 'EIS ZAPFEN', 'PISTACHIO'],
     gym: ['IRON YARD', 'THE CLIMBING HALL', 'CORNER RING', 'STUDIO PULSE'],
     gallery: ['GALLERY NORD', 'THE WHITE ROOM', 'SALA ONCE', 'ATELIER 27', 'PRINT & FRAME', 'THE BLUE EASEL', 'CLAY & KILN'],
-    grocer: ['THE GREEN CART', 'OBST & MEHR', 'LA HUERTA', 'APPLE & PEAR', 'CORNER PANTRY', 'THE LEMON TREE']
+    grocer: ['THE GREEN CART', 'OBST & MEHR', 'LA HUERTA', 'APPLE & PEAR', 'CORNER PANTRY', 'THE LEMON TREE'],
+    hotel: ['HOTEL BELLEVUE', 'GRAND HOTEL AURELIA', 'HOTEL ZUR LINDE', 'THE RIVERSIDE', 'HOTEL MIRADOR', 'THE OLD MINT']
 };
-export const KEYS = Object.keys(TRADES);
-// Trades that put tables, flowers or crates before their door.
-export const OUTSIDE = { cafe: 'cafe', bakery: 'cafe', restaurant: 'cafe', bar: 'cafe', icecream: 'cafe', noodles: 'cafe', deli: 'crates', grocer: 'crates', florist: 'flowers' };
+export const KEYS = Object.keys(TRADES), LET = KEYS.filter(k => k !== 'hotel');     // LET: trades of an ordinary shop
+// Two signs share a room of T-036: a bakery is a cafe with its cakes and loaves, a greengrocer a delicatessen with its
+// crates of fruit. Two shops near each other never have the same room, whatever their signs say.
+export const roomOf = trade => ({ bakery: 'cafe', grocer: 'deli' })[trade] || trade, roomIndex = trade => T[roomOf(trade)], setsOf = trade => SETS[roomOf(trade)];
 const FIRST = ['OLD', 'LITTLE', 'GRAND', 'GREEN', 'SILVER', 'HARBOUR', 'NORTH', 'CORNER', 'BELL', 'SWAN', 'ANCHOR', 'LINDEN', 'MARBLE', 'TOWER', 'GARDEN', 'STAR', 'ORANGE', 'CASTLE', 'RIVER', 'QUEENS', 'LION', 'ROSE', 'HALF MOON', 'MILLERS', 'COPPER', 'IVORY', 'WILLOW', 'DOVE', 'RAVEN', 'SAFFRON', 'AMBER', 'WINDMILL', 'HERON', 'CHESTNUT', 'LANTERN', 'BRIDGE', 'FOUNTAIN', 'CLOVER', 'TWO MOONS', 'GATE'];
-const LAST = { cafe: ['CAFE', 'COFFEE', 'TEA ROOM'], bakery: ['BAKERY', 'BREAD', 'PASTRY'], deli: ['DELI', 'CHEESE', 'PROVISIONS'], restaurant: ['KITCHEN', 'BISTRO', 'TABLE'], bar: ['TAVERN', 'WINE BAR', 'CELLAR'], noodles: ['NOODLES', 'DUMPLINGS', 'SOUP'], books: ['BOOKS', 'PRESS', 'MAPS'], records: ['RECORDS', 'MUSIC', 'SOUND'], fashion: ['TAILORS', 'DRESSES', 'KNITS'], shoes: ['SHOES', 'BOOTS', 'LEATHER'], jeweller: ['WATCHES', 'JEWELS', 'GEMS'], florist: ['FLOWERS', 'ROSES', 'PLANTS'], icecream: ['GELATO', 'SORBET', 'ICES'], gym: ['GYM', 'BOXING', 'YOGA'], gallery: ['GALLERY', 'PRINTS', 'POTTERY'], grocer: ['GROCER', 'FRUIT', 'PANTRY'] };
+const LAST = { cafe: ['CAFE', 'COFFEE', 'TEA ROOM'], bakery: ['BAKERY', 'BREAD', 'PASTRY'], deli: ['DELI', 'CHEESE', 'PROVISIONS'], restaurant: ['KITCHEN', 'BISTRO', 'TABLE'], bar: ['TAVERN', 'WINE BAR', 'CELLAR'], noodles: ['NOODLES', 'DUMPLINGS', 'SOUP'], books: ['BOOKS', 'PRESS', 'MAPS'], records: ['RECORDS', 'MUSIC', 'SOUND'], fashion: ['TAILORS', 'DRESSES', 'KNITS'], shoes: ['SHOES', 'BOOTS', 'LEATHER'], jeweller: ['WATCHES', 'JEWELS', 'GEMS'], florist: ['FLOWERS', 'ROSES', 'PLANTS'], icecream: ['GELATO', 'SORBET', 'ICES'], gym: ['GYM', 'BOXING', 'YOGA'], gallery: ['GALLERY', 'PRINTS', 'POTTERY'], grocer: ['GROCER', 'FRUIT', 'PANTRY'], hotel: ['HOTEL', 'INN', 'LODGE'] };
 // next(trade): a name not given before.
 export function naming() {
     const used = {}, all = new Set();

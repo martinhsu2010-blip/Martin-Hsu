@@ -85,8 +85,37 @@ export function* buildGround(g, id) {
         }
         if (r % 4 === 3) yield;
     }
+    yield* seal(g);
     edge(g, id);
     aprons(g, id);
+}
+// Where the land bends, a corner of one piece lies some millimetres above or below the side of the piece next to it:
+// one saw the grass under the town through that gap as a line of dots. The gap is closed by the upright sliver between
+// the side and the corner, lit and tiled as the paving round it.
+function* seal(g) {
+    const n = g.n, at = new Map(), cell = 4, key = (i, j) => i * 65536 + j, p = i => [g.pos[i * 3], g.pos[i * 3 + 1], g.pos[i * 3 + 2]], flat = i => g.nor[i * 4 + 1] > 90;
+    for (let i = 0; i < g.count; i++) { if (i % 2500 === 2499) yield; if (!flat(i)) continue; const v = p(i), k = key(Math.floor(v[0] / cell), Math.floor(v[2] / cell)); let l = at.get(k); if (!l) at.set(k, l = []); if (!l.some(q => Math.abs(q[0] - v[0]) + Math.abs(q[1] - v[1]) + Math.abs(q[2] - v[2]) < 2e-3)) l.push(v); }
+    yield;
+    for (let t = 0; t < n; t += 3) {
+        if (t && t % 900 === 0) yield;
+        if (!flat(g.i[t])) continue;
+        for (let e = 0; e < 3; e++) {
+            const ia = g.i[t + e], ib = g.i[t + (e + 1) % 3], a = p(ia), b = p(ib), dx = b[0] - a[0], dz = b[2] - a[2], l = Math.hypot(dx, dz); if (l < 0.3) continue;
+            const on = [], x0 = Math.floor((Math.min(a[0], b[0]) - 0.01) / cell), x1 = Math.floor((Math.max(a[0], b[0]) + 0.01) / cell), z0 = Math.floor((Math.min(a[2], b[2]) - 0.01) / cell), z1 = Math.floor((Math.max(a[2], b[2]) + 0.01) / cell);
+            for (let i = x0; i <= x1; i++) for (let j = z0; j <= z1; j++) for (const v of at.get(key(i, j)) || []) { const u = ((v[0] - a[0]) * dx + (v[2] - a[2]) * dz) / l; if (u < 0.02 || u > l - 0.02 || Math.abs((v[0] - a[0]) * dz - (v[2] - a[2]) * dx) > 0.005 * l) continue; const up = v[1] - a[1] - (b[1] - a[1]) * u / l; if (Math.abs(up) < 0.045) on.push([u / l, up, v]); }
+            if (!on.some(o => Math.abs(o[1]) > 0.0015)) continue;
+            on.sort((q, r) => q[0] - r[0]);
+            const m = { l: g.mat[ia * 4], k: g.mat[ia * 4 + 1], t: g.mat[ia * 4 + 2], p: g.mat[ia * 4 + 3], c: [0, 1, 2].map(k => g.col[ia * 4 + k] / 255) }, uv = f => [0, 1].map(k => g.tex[ia * 2 + k] + (g.tex[ib * 2 + k] - g.tex[ia * 2 + k]) * f), c = p(g.i[t + (e + 2) % 3]), s = (c[0] - a[0]) * -dz + (c[2] - a[2]) * dx > 0 ? 1 / l : -1 / l, into = [-dz * s, dx * s];
+            for (let k = 0, q = a, fq = 0; k <= on.length; k++) {
+                // The sliver from a over this corner to the next; it faces the lower side.
+                if (k === 0) { q = on[0][2]; fq = on[0][0]; continue; }
+                const [r, fr] = k === on.length ? [b, 1] : [on[k][2], on[k][0]], up = on[k - 1][1] || on[Math.min(k, on.length - 1)][1], w = up > 0 ? 0.3 : -0.3, N = [into[0] * w, 0.954, into[1] * w], first = g.count, ux = r[0] - a[0], uy = r[1] - a[1], uz = r[2] - a[2], wx = q[0] - a[0], wy = q[1] - a[1], wz = q[2] - a[2], turn = (uy * wz - uz * wy) * N[0] + (ux * wy - uy * wx) * N[2], V = turn > 0 ? [[a, 0], [r, fr], [q, fq]] : [[a, 0], [q, fq], [r, fr]];
+                if (Math.abs(turn) < 1e-5) { q = r; fq = fr; continue; }
+                for (const [v, f] of V) g.vertex(v, ...N, ...uv(f), m); for (const o of [0, 1, 2]) g.index(first + o);
+                q = r; fq = fr;
+            }
+        }
+    }
 }
 const rivals = new Map();
 function carriageway(g, s, i, Q, r) {

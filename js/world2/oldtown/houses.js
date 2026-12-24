@@ -5,7 +5,7 @@
 import { ground } from './land.js';
 import { tile, plain, light, stripes, mapped, pic, M, lin } from './mesh.js';
 import { L } from './paint.js';
-import { KEYS } from './names.js';
+import { roomIndex } from './names.js';
 import { SHUTTER, AWNING, sideOf, centre, inradius, ARCADE } from './plan.js';
 
 const ROOF = { slate: L.SLATE, zinc: L.ZINC, copper: L.ZINC, tile: L.TILE, brown: L.TILE };
@@ -142,6 +142,8 @@ export function near(g, h, fine) {
         if (h.form === 'mansard' && (h.kind === 'run' || h.kind === 'arcade')) dormers(g, h, e, N, step, y1);
         if (h.kind === 'arcade') { if (i === h.front) front(g, h, side([e.at(0, -ARCADE.deep), e.at(e.l, -ARCADE.deep)], 0), i, N, true); }
         else if (i === h.front) front(g, h, e, i, N, false);
+        // A corner shop whose front is hardly wider than its door has its windows round the corner.
+        else if (h.shop && h.kind === 'corner' && kind !== 'cut' && e.l > 3 && side(h.P, h.front).l < 5) display(g, h, e, 0.65, e.l - 0.65, e.l - 0.65, Math.max(e.l - 1.3, 3));
     }
     if (h.kind === 'run' && h.form === 'front' && h.F.length) { const e = side(h.P, 0), [x, z] = e.at(e.l / 2, 0.06); g.box(x, y1 + h.rise * 0.34, z, 0.5, 0.62, 0.05, trim, e.ry, 'frlt'); g.box(x, y1 + h.rise * 0.34, z + 0, 0.36, 0.48, 0.08, M.glass, e.ry, 'f'); }
     if (fine) chimneys(g, h);
@@ -170,21 +172,30 @@ function terrace(g, h) {
     else { g.turn(x, z, [[1.45, y + 2.1], [0, y + 2.7]], 8, stripes(AWNING[h.id % AWNING.length])); g.box(x, y + 1.34, z, 0.04, 1.34, 0.04, M.pale, ry, 'frbl'); }
     for (const [u, w] of [[-r, 0], [r * 0.7, -r * 0.8]]) { const q = P(u, w); boxOf(g, q[0], y + 0.4, q[1], 0.55, 0.4, 0.3, h.id % 3 ? 'geranium' : 'flowers', ry); }
 }
+// Glass before a room of T-036 (../shops.js): from s0 to s1 along the side, `left` is where the room begins (seen from
+// outside its left end), `wide` its width.
+function pane(g, h, e, s0, s1, v0, v1, d, left, wide) {
+    const f = foot(h), a = e.at(s0, d), b = e.at(s1, d), t0 = 64 * roomIndex(h.shop.trade) + left, p = t0 - s1, q = t0 - s0;
+    g.quad([b[0], v0, b[1]], [a[0], v0, a[1]], [a[0], v1, a[1]], [b[0], v1, b[1]], { l: Math.min(255, Math.round(wide * 10)), k: 3, t: h.shop.variant, p: Math.round(Math.min(3.35, h.gh - 0.9) * 10), c: [1, 1, 1] }, [[p, v0 - f], [q, v0 - f], [q, v1 - f], [p, v1 - f]]);
+}
+// A shop window with its frame.
+function display(g, h, e, x0, x1, left, wide) {
+    const f = foot(h), y0 = f + 0.55, y1 = f + Math.min(3.35, h.gh - 0.9), w = x1 - x0, u = Math.max(1, Math.round(w / 2.2)), fr = plain(SHUTTER[h.accent], 0), mid_ = (x0 + x1) / 2;
+    const slab = (s, y, hx, hy, d, faces) => { const [x, z] = e.at(s, d); g.box(x, y, z, hx, hy, d, fr, e.ry, faces); };
+    pane(g, h, e, x0, x1, y0, y1, 0.13, left, wide);
+    slab(mid_, (f - 0.3 + y0) / 2, w / 2 + 0.12, (y0 - f + 0.3) / 2, 0.1, 'frlt'); slab(mid_, y1 + 0.06, w / 2 + 0.12, 0.08, 0.11, 'frltu'); for (let k = 0; k <= u; k++) slab(x0 + w * k / u, (y0 + y1) / 2, 0.055, (y1 - y0) / 2, 0.09, 'frl');
+}
 // The front at street level: door, shop window, board with the name, awning, hanging sign.
 function front(g, h, e, i, N, inner) {
     const f = foot(h), t = h.door ? Math.min(e.l - 0.9, Math.max(0.9, h.door[0] * e.l)) : e.l / 2, accent = SHUTTER[h.accent], gy = Math.min(f, ground(...e.at(t, 0.5))), dh = 2.55;
     const slab = (s, y, hx, hy, d, m, faces = 'frlt') => { const [x, z] = e.at(s, d); g.box(x, y, z, hx, hy, d, m, e.ry, faces); };
     if (h.hill > 0.12) { const k = Math.ceil(h.hill / 0.17); for (let q = 0; q < k; q++) { const o = (k - q) * 0.15, [x, z] = e.at(t, o); g.box(x, gy - 0.4 + (h.hill * (q + 1) / k + 0.4) / 2, z, 0.95, (h.hill * (q + 1) / k + 0.4) / 2, o, M.stone, e.ry, 'frlt'); } }
-    slab(t, f + dh / 2 + 0.12, 0.74, dh / 2 + 0.12, 0.07, plain(h.trim)); slab(t, f + dh / 2, 0.54, dh / 2, 0.09, h.shop ? { l: 11, k: 3, t: h.id % 3, p: 26, c: [1, 1, 1] } : tile(L.WOOD, accent, 16), 'f'); if (!h.shop) slab(t, f + dh * 0.86, 0.5, 0.2, 0.1, M.glass, 'f');
-    if (!h.shop) return;
-    // The window takes the front beside the door.
-    const x0 = 0.55, x1 = t - 0.95, y0 = f + 0.55, y1 = f + Math.min(3.35, h.gh - 0.9);
-    if (x1 - x0 > 1.4) {
-        const a = e.at(x0, 0.13), b = e.at(x1, 0.13), w = x1 - x0, u = Math.max(1, Math.round(w / 2.2)), t0 = 64 * KEYS.indexOf(h.shop.trade);
-        g.quad([b[0], y0, b[1]], [a[0], y0, a[1]], [a[0], y1, a[1]], [b[0], y1, b[1]], { l: Math.min(255, Math.round(w * 10)), k: 3, t: h.id % 3, p: Math.round((y1 - f) * 10), c: [1, 1, 1] }, [[t0, y0 - f], [t0 + w, y0 - f], [t0 + w, y1 - f], [t0, y1 - f]]);
-        const fr = plain(accent, 0), mid_ = (x0 + x1) / 2;
-        slab(mid_, (f - 0.3 + y0) / 2, w / 2 + 0.12, (y0 - f + 0.3) / 2, 0.1, fr); slab(mid_, y1 + 0.06, w / 2 + 0.12, 0.08, 0.11, fr, 'frltu'); for (let k = 0; k <= u; k++) slab(x0 + w * k / u, (y0 + y1) / 2, 0.055, (y1 - y0) / 2, 0.09, fr, 'frl');
-    }
+    slab(t, f + dh / 2 + 0.12, 0.74, dh / 2 + 0.12, 0.07, plain(h.trim)); 
+    if (!h.shop) { slab(t, f + dh / 2, 0.54, dh / 2, 0.09, tile(L.WOOD, accent, 16), 'f'); slab(t, f + dh * 0.86, 0.5, 0.2, 0.1, M.glass, 'f'); return; }
+    // The window takes the front beside the door. One room of T-036 lies behind both panes, from the door to the far end of the window.
+    const x0 = Math.max(0.55, t - 24.8), x1 = t - 0.95, y1 = f + Math.min(3.35, h.gh - 0.9), left = t + 0.54, wide = Math.max(left - x0, 3);
+    pane(g, h, e, t - 0.54, left, f, f + dh, 0.18, left, wide);
+    if (x1 - x0 > 1.4) display(g, h, e, x0, x1, left, wide);
     // Board and letters: a name of its own for every shop.
     const by = f + h.gh - 0.55, L0 = Math.min(e.l - 0.7, 0.36 * h.shop.name.length + 1.2), sm = e.l / 2, m = plain(accent); slab(sm, by, e.l / 2 - 0.3, 0.3, 0.09, m, 'frltu');
     { const [x, z] = e.at(sm, 0.19); g.text(h.shop.name, x, by, z, [-e.u[0], -e.u[1]], 0.46, accent, h.seed % 3 === 0 ? 1 : 0, L0); }

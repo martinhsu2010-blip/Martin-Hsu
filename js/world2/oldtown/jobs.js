@@ -7,7 +7,8 @@ import { Mesh, buffers } from './mesh.js';
 import { buildGround, farGround, forgetGround, sectorOf, sectorBox, SECT } from './ground.js';
 import { far, mid, near, overhead, bracket, top } from './houses.js';
 import { special, basin, festoons } from './squares.js';
-import { KINDS, prop } from './props.js';
+import { KINDS, POOL, PLAIN_FAR, maskOf, prop } from './props.js';
+import { SET } from '../shops.js';
 import { prepare } from '../fountains.js';
 import { paintLayers } from './paint.js';
 
@@ -37,7 +38,7 @@ export const JOBS = {
         const solid = prisms(city), I = sorted();
         const sectors = I.sector.map((s, id) => { const B = sectorBox(id), H = s.houses; return { id, box: [Math.min(B[0], ...H.map(h => Math.min(...h.P.map(p => p[0])))), Math.max(B[1], ...H.map(h => Math.max(...h.P.map(p => p[0])))), Math.min(B[2], ...H.map(h => Math.min(...h.P.map(p => p[1])))), Math.max(B[3], ...H.map(h => Math.max(...h.P.map(p => p[1]))))], y: [Math.min(1, ...H.map(h => h.low)), Math.max(12, ...H.map(h => top(h) + h.rise), ...s.special.map(o => o.y + (o.kind === 'dome' ? 58 : o.kind === 'clock' ? 56 : o.kind === 'column' ? 26 : 24)))] }; });
         const cells = [...I.cell.values()].filter(c => c.houses.length || c.strings.length || c.passages.length).map(c => { const x = c.houses.flatMap(h => h.P.map(p => p[0])).concat(c.strings.map(s => s[0][0]), c.passages.map(q => middle(q)[0])), z = c.houses.flatMap(h => h.P.map(p => p[1])).concat(c.strings.map(s => s[0][2]), c.passages.map(q => middle(q)[1])), y = c.houses.map(top); return { id: c.id, box: [Math.min(...x) - 2, Math.max(...x) + 2, Math.min(...z) - 2, Math.max(...z) + 2], h: Math.max(8, ...y) + 6, y0: Math.min(...c.houses.map(h => h.low), 1.5) }; });
-        return { value: { planMs, spots, prisms: solid, sectors, cells, props: city.props, water: city.water, pools: lightPools(city), blocks: city.blocks.map(b => b.poly.map(p => [p[0], p[1]])), counts: { blocks: city.blocks.length, houses: city.houses.length, passages: city.passages.length, shops: city.houses.filter(h => h.shop).length } } };
+        return { value: { planMs, spots, prisms: solid, sectors, cells, props: pooled(city.props), water: city.water, pools: lightPools(city), blocks: city.blocks.map(b => b.poly.map(p => [p[0], p[1]])), counts: { blocks: city.blocks.length, houses: city.houses.length, passages: city.passages.length, shops: city.houses.filter(h => h.shop).length } } };
     },
     *paint({ size }) { const value = yield* paintLayers(size); return { value, transfer: [value.buffer] }; },
     *water({ fine }) { const value = yield* prepare(planCity().water, !fine); return { value, transfer: Object.values(value).map(a => a.buffer) }; },
@@ -48,6 +49,9 @@ export const JOBS = {
     *near({ id, fine }) { const g = new Mesh(24000), c = sorted().cell.get(id); let n = 0; for (const h of c.houses) { near(g, h, fine); if (++n % 8 === 0) yield; } for (const q of c.passages) overhead(g, q, true); for (const l of c.lights) bracket(g, ...l); if (c.strings.length) festoons(g, { strings: c.strings }); return done(g); },
     *props({ fine }) { const value = {}, transfer = []; for (const k of KINDS) { value[k] = prop(k, fine).pack(); transfer.push(...buffers(value[k])); yield; } return { value, transfer }; }
 };
+// The pieces by the pool that draws them. A set of T-036 also says which of its parts are shown, and one without a
+// parasol how much of the radius of its pool it is worth.
+export function pooled(props) { const out = {}; for (const k in props) { const l = out[POOL[k] || k] ||= []; for (const e of props[k]) l.push(SET[k] ? [...e, maskOf(k), POOL[k] ? PLAIN_FAR : 1] : e); } return out; }
 export function forget() { forgetCity(); forgetGround(); index = of = null; }
 // Light on the ground: under lamps, stalls and lanterns, before the shops. [x, y, z, ry, half x, half z, colour].
 function lightPools(city) {

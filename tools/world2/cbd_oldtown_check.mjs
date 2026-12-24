@@ -10,7 +10,9 @@
 //      carriageways, stairs of the squares, bridgeheads and every other piece; parked cars leave 4.5 m.
 // O4   the drawn geometry of every sector and cell: finite, unit normals, no loose piece.
 // O6   the instance pools of index.js hold all that is near for every camera on a 12 m grid and twelve headings (level view, 844 x 390).
-// O5   shops: a name of its own and a trade for each; the shops within 25 m sell something else.
+// O5   shops: a name of its own and a trade for each; the shops within 25 m sell something else in another room of T-036.
+//      Read back from the meshes: behind the pane and the door of every shop lies the room of the trade on its board;
+//      the sets before a shop are those of its trade, each piece stands on the ground or on another piece and is solid.
 // CB13 closed courtyards, found by flooding the free ground: at most one block in twenty; no two neighbouring blocks of
 //      the same kind; every square has outdoor dining.
 // CB14 (static part; driving and walking are in cbd_oldtown_check.py) foot passages 4-7 m wide, never straight for more
@@ -24,7 +26,7 @@ import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { floating } from './cbd_float.mjs';
 
-const BASE = 'e3eaacf', args = process.argv.slice(2), baseline = args.includes('--baseline'), only = (args.find(a => !a.startsWith('--')) || '').split(',').filter(Boolean);
+const BASE = 'fc028c1', args = process.argv.slice(2), baseline = args.includes('--baseline'), only = (args.find(a => !a.startsWith('--')) || '').split(',').filter(Boolean);
 const NAMES = ['O1', 'O2', 'O3', 'O4', 'O5', 'O6', 'CB13', 'CB14'], wanted = g => !only.length || only.includes(g);
 let failed = 0;
 const gate = (name, ok, detail) => { console.log(name, ok ? 'PASS' : 'FAIL', JSON.stringify(detail)); if (!ok) failed++; };
@@ -150,11 +152,11 @@ if (wanted('O6')) {
     const { PROPS } = await from(here, 'oldtown/index.js'), it = jobs.JOBS.plan({}), cut = Math.cos(Math.atan(Math.tan(Math.PI / 6) * 844 / 390) + 0.32), out = {}, over = [];
     let v; do v = it.next(); while (!v.done);
     for (const id in PROPS) {
-        const [far, cap] = PROPS[id], list = id === 'pool' ? v.value.value.pools.map(e => [e[0], e[2]]) : city.props[id === 'goods' ? 'stall' : id], bins = new Map(), key = (i, j) => i * 1000 + j, R = Math.ceil(far / 50); let most = 0, at = null;
-        for (const e of list) { const k = key(Math.floor(e[0] / 50), Math.floor(e[1] / 50)); if (!bins.has(k)) bins.set(k, []); bins.get(k).push(e); }
+        const [far, cap] = PROPS[id], P = v.value.value, all = id === 'pool' ? P.pools.map(e => [e[0], e[2]]) : P.props[id === 'goods' ? 'stall' : id], bins = new Map(), key = (i, j) => i * 1000 + j, R = Math.ceil(far / 50); let most = 0, at = null;
+        for (const e of all) { const k = key(Math.floor(e[0] / 50), Math.floor(e[1] / 50)); if (!bins.has(k)) bins.set(k, []); bins.get(k).push(e); }
         for (let x = L.EDGE.west; x <= L.EDGE.east; x += 12) for (let z = 560; z <= L.EDGE.south; z += 12) {
             const ahead = []; let round = 0;
-            for (let i = -R; i <= R; i++) for (let j = -R; j <= R; j++) for (const e of bins.get(key(Math.floor(x / 50) + i, Math.floor(z / 50) + j)) || []) { const dx = e[0] - x, dz = e[1] - z, d = Math.hypot(dx, dz); if (d > far) continue; if (d < 34) round++; else ahead.push([dx / d, dz / d]); }
+            for (let i = -R; i <= R; i++) for (let j = -R; j <= R; j++) for (const e of bins.get(key(Math.floor(x / 50) + i, Math.floor(z / 50) + j)) || []) { const dx = e[0] - x, dz = e[1] - z, d = Math.hypot(dx, dz); if (d > far * (e[6] < 1 && id !== 'pool' ? Math.sqrt(e[6]) : 1)) continue; if (d < 34) round++; else ahead.push([dx / d, dz / d]); }
             if (round + ahead.length > most) for (let h = 0; h < 12; h++) { const c = Math.cos(h * Math.PI / 6), s = Math.sin(h * Math.PI / 6), n = round + ahead.filter(p => p[0] * c + p[1] * s > cut).length; if (n > most) { most = n; at = [x, z]; } }
         }
         out[id] = [most, cap]; if (most > cap) over.push([id, ...at]);
@@ -163,9 +165,26 @@ if (wanted('O6')) {
 }
 
 if (wanted('O5')) {
+    const { roomOf } = await from(here, 'oldtown/names.js'), { TRADES, SETS, SET_KINDS, SET_SOLID } = await from(here, 'shops.js'), { Mesh } = await from(here, 'oldtown/mesh.js');
     const S = city.houses.filter(h => h.shop), names = new Set(S.map(h => h.shop.name)), trades = {}; let same = 0, blank = 0;
-    for (const h of S) { trades[h.shop.trade] = (trades[h.shop.trade] || 0) + 1; if (!h.shop.name || !h.shop.trade) blank++; for (const q of S) if (q.id < h.id && q.shop.trade === h.shop.trade && Math.hypot(q.at[0] - h.at[0], q.at[1] - h.at[1]) < 25) same++; }
-    gate('O5', !blank && names.size === S.length && !same && Object.keys(trades).length >= 14, { shops: S.length, built: S.filter(h => h.built).length, names: names.size, trades, sameTradeWithin25m: same });
+    for (const h of S) { trades[h.shop.trade] = (trades[h.shop.trade] || 0) + 1; if (!h.shop.name || !h.shop.trade) blank++; for (const q of S) if (q.id < h.id && roomOf(q.shop.trade) === roomOf(h.shop.trade) && !(q.use && h.use) && Math.hypot(q.at[0] - h.at[0], q.at[1] - h.at[1]) < 25) same++; }
+    // The rooms, out of the vertices of kind 3: trade, variant and both ends of the shop.
+    const wrong = [], rooms = {}, looks = new Set(); let panes = 0, bare = 0;
+    for (const h of S) {
+        const g = new Mesh(4000); houses.near(g, h, true); const seen = new Set(); let n = 0, out = 0;
+        for (let i = 0; i < g.count; i++) if (g.mat[i * 4 + 1] === 3) { const u = g.tex[i * 2], t = Math.floor(u / 64 + 1e-4); n++; seen.add(`${TRADES[t]} ${g.mat[i * 4 + 2]}`); out = Math.max(out, 64 * t - u, u - 64 * t - g.mat[i * 4] / 10); }
+        panes += n / 4; if (n < 8) bare++;
+        const [is] = seen; if (seen.size !== 1 || is !== `${roomOf(h.shop.trade)} ${h.shop.variant}` || out > 0.06) wrong.push([h.id, h.shop.trade, ...seen, r2(out)]); else { rooms[is.split(' ')[0]] = (rooms[is.split(' ')[0]] || 0) + 1; looks.add(is); }
+    }
+    // The sets before a front (within 2.7 m of it, none in the middle of a square) against its trade.
+    const sets = {}, odd = [], air = [], through = [], L2 = SET_KINDS.filter(k => !['bistro', 'square', 'bistroPlain', 'squarePlain'].includes(k));
+    for (const k of SET_KINDS) {
+        sets[k] = city.props[k].length;
+        const g = props.prop(k, true), P = g.pack(), low = floating(P.pos, P.index, 0, P.index.length, () => 0); if (low.loose.length) air.push([k, ...low.loose.slice(0, 2)]);
+        const B = LOW[k]; if (!SET_SOLID[k].length || SET_SOLID[k].some(b => b[0] - b[2] < B[0] - 0.05 || b[0] + b[2] > B[1] + 0.05)) through.push(k);
+        if (L2.includes(k)) for (const e of city.props[k]) { let best = null, d = 4; for (const h of S) { if (Math.abs(h.x - e[0]) > 45 || Math.abs(h.z - e[1]) > 45) continue; const a = h.P[h.front], b = h.P[(h.front + 1) % h.P.length], l = Math.hypot(b[0] - a[0], b[1] - a[1]), u = [(b[0] - a[0]) / l, (b[1] - a[1]) / l], t = (e[0] - a[0]) * u[0] + (e[1] - a[1]) * u[1], o = (e[0] - a[0]) * u[1] - (e[1] - a[1]) * u[0]; if (t > -0.1 && t < l + 0.1 && o > 0 && o < d) { d = o; best = h; } } if (!best || d > 0.9 || !SETS[roomOf(best.shop.trade)].includes(k)) odd.push([k, r2(e[0]), r2(e[1]), best?.shop.trade]); }
+    }
+    gate('O5', !blank && names.size === S.length && !same && Object.keys(trades).length >= 14 && !wrong.length && Object.keys(rooms).length >= 14 && !odd.length && !air.length && !through.length, { shops: S.length, built: S.filter(h => h.built).length, names: names.size, trades, sameRoomWithin25m: same, panes, doorOnly: bare, rooms, looks: looks.size, wrongRoom: [wrong.length, ...wrong.slice(0, 4)], sets, oddSets: [odd.length, ...odd.slice(0, 4)], floating: air, notSolid: through });
 }
 
 // ---- free ground: a grid of 0.25 m of what stands at the height of a person, and its distance to the nearest obstacle
@@ -195,7 +214,7 @@ if (wanted('CB13')) {
     // Neighbours: blocks whose outlines, in steps of a metre, come within 12 m.
     const steps = Q => { const o = []; edge(Q, (x, z) => { o.push([x, z]); return false; }, 1); return o; }, line = new Map(city.blocks.map(b => [b.poly, steps(b.poly)])), gapOf = (a, b) => { let d = Infinity; for (const p of line.get(a)) for (const q of line.get(b)) d = Math.min(d, Math.hypot(p[0] - q[0], p[1] - q[1])); return d; };
     const twins = []; let borders = 0; for (const a of city.blocks) for (const b of city.blocks) { if (a.id >= b.id || Math.hypot(a.x - b.x, a.z - b.z) > 160 || a.kind === 'arcade' || b.kind === 'arcade') continue; if (gapOf(a.poly, b.poly) > 12) continue; borders++; if (a.kind === b.kind) twins.push([a.id, b.id, a.kind]); }
-    const dining = {}; for (const s of SQUARES) dining[s.id] = [...city.props.cafe, ...city.props.bistro].filter(p => Math.hypot(p[0] - s.x, p[1] - s.z) < s.r + 8).length;
+    const dining = {}; for (const s of SQUARES) dining[s.id] = ['bistro', 'bistroPlain', 'square', 'squarePlain'].flatMap(k => city.props[k]).filter(p => Math.hypot(p[0] - s.x, p[1] - s.z) < s.r + 8).length;
     gate('CB13', closed.size * 20 <= city.blocks.length && !twins.length && Object.values(dining).every(n => n >= 6), { blocks: city.blocks.length, closedCourtyards: closed.size, share: `1 in ${(city.blocks.length / Math.max(1, closed.size)).toFixed(1)}`, planned: city.blocks.filter(b => b.kind === 'court').length, neighbours: borders, sameKind: twins.slice(0, 5), tablesOnSquares: dining });
 }
 

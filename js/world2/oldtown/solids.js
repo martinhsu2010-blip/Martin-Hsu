@@ -5,6 +5,7 @@ import { ground } from './land.js';
 import { ARCADE, centre, sideOf } from './plan.js';
 import { RIM, postsOf } from './squares.js';
 import { foot, top } from './houses.js';
+import { SET_KINDS, SET_SOLID } from '../shops.js';
 
 const TAU = Math.PI * 2, T = 0.5;     // half the thickness of a wall
 export const CELL = 45;
@@ -48,10 +49,11 @@ export function colliders(city) {
     }
     // ---- fountains: rim and bowls
     for (const f of city.water) { const n = f.r > 7 ? 22 : 14, h = Math.max(RIM[f.kind], 0.72); for (let k = 0; k < n; k++) { const p = i => [f.x + (f.r + 0.55) * Math.cos(i / n * TAU), f.z + (f.r + 0.55) * Math.sin(i / n * TAU)]; wall('rim', p(k), p(k + 1), f.y - 0.6, f.y + h, 0.28, 0.28); } if (f.kind === 'tiered') box('bowls', f.x, f.y, f.y + 4.6 * f.r / 5.8, f.z, 0.9 * f.r / 5.8, 0.9 * f.r / 5.8, 0.4); }
-    // ---- furniture: what a person walks into. Chairs move aside, tables do not.
+    // ---- furniture: what a person walks into; the sets of T-036 bring their own boxes.
     const P = city.props, small = (id, hx, hz, h, turn = false) => { for (const [x, z, ry, , y] of P[id]) box(id, x, y - 0.5, y + h, z, hx, hz, turn ? ry : 0); };
-    small('tree', 0.22, 0.22, 3.4); small('blossom', 0.2, 0.2, 2.4); small('lamp', 0.16, 0.16, 4.4); small('bench', 0.95, 0.3, 0.55, true); small('cafe', 0.42, 0.42, 0.76); small('bistro', 0.32, 0.32, 0.76); small('planter', 0.57, 0.57, 0.7, true);
-    small('pot', 0.3, 0.3, 0.8); small('crate', 0.9, 0.34, 0.62, true); small('bollard', 0.14, 0.14, 0.95); small('car', 0.88, 2.2, 1.3, true); small('stall', 1.42, 0.97, 1.25, true); small('menu', 0.28, 0.2, 0.9, true);
+    small('tree', 0.22, 0.22, 3.4); small('blossom', 0.2, 0.2, 2.4); small('lamp', 0.16, 0.16, 4.4); small('bench', 0.95, 0.3, 0.55, true); small('planter', 0.57, 0.57, 0.7, true);
+    small('pot', 0.3, 0.3, 0.8); small('bollard', 0.14, 0.14, 0.95); small('car', 0.88, 2.2, 1.3, true); small('stall', 1.42, 0.97, 1.25, true);
+    for (const k of SET_KINDS) for (const [x, z, ry, , y] of P[k]) { const c = Math.cos(ry), s = Math.sin(ry); for (const [u, v, hu, hv, h] of SET_SOLID[k]) box(k, x + u * c + v * s, y - 0.5, y + h, z - u * s + v * c, hu, hv, ry); }
     for (const [x, z] of postsOf(city)) { const y = ground(x, z); box('post', x, y - 0.5, y + 3, z, 0.08, 0.08); }
     for (const c of cells.values()) {
         const a = c.items; let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9;

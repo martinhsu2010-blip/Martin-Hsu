@@ -17,7 +17,7 @@ export { dig, floorAt, waterAt };
 const CENTRE = [(EDGE.west + EDGE.east) / 2, 930];
 export const REACH = { load: 900, turn: 250, unload: 1150, bodies: 75, hysteresis: 14, maxBodies: 34, sliceMs: 3, mid: 330, midLow: 150, near: 95, nearLow: 42, hyst: 24 };
 // Furniture: radius, capacity, casts a shadow, share of the radius on small phones.
-export const PROPS = { tree: [105, 90, 1], blossom: [105, 90, 1], lamp: [120, 70, 1], bench: [70, 50, 0], cafe: [120, 170, 1], bistro: [70, 110, 0], planter: [70, 40, 0], pot: [48, 60, 0], crate: [52, 50, 0], menu: [46, 40, 0], bollard: [60, 90, 0], car: [130, 70, 1], stall: [210, 233, 1], goods: [62, 84, 0], pool: [130, 240, 0] };
+export const PROPS = { tree: [105, 90, 1], blossom: [105, 90, 1], lamp: [120, 70, 1], bench: [70, 50, 0], bistro: [120, 150, 1], square: [120, 150, 1], high: [60, 40, 0], menu: [50, 40, 0], flowers: [50, 30, 0], fruit: [50, 40, 0], books: [50, 30, 0], planters: [50, 30, 0], planter: [70, 40, 0], pot: [48, 60, 0], bollard: [60, 90, 0], car: [130, 70, 1], stall: [210, 233, 1], goods: [62, 84, 0], pool: [130, 240, 0] };
 const PAINTS = PAINT.map(h => lin(h)), CLOTHS = CLOTH.map(h => lin(h)), POT = POTS.map(h => lin(h)), WHITE = [1, 1, 1];
 const hash = (x, z, k) => { const s = Math.sin(x * 12.9898 + z * 78.233 + k * 37.719) * 43758.5453; return s - Math.floor(s); };
 // Where one can wade: the lowest surface of each fountain over the pavement.
@@ -27,7 +27,7 @@ export const NAME = { en: 'Old Town', zh: '河岸舊城' }, SPAWN = [SQ.river.x 
 
 export function installOld({ THREE: T, CANNON: C, scene, physicsWorld, profile = '', material = null, sunVector = null, sunLight = null, bodyCap = null, sky = null, onPlan = null }) {
     const device = profile.split('_')[0], low = profile === 'PHONE_LOW', fine = !low, size = low ? 128 : 256, midR = low ? REACH.midLow : REACH.mid, nearR = low ? REACH.nearLow : REACH.near;
-    const stats = { builds: 0, disposals: 0, maxSliceMs: 0, maxStep: '', planMs: 0, live: 0, peak: 0, dropped: 0, bodiesMade: 0, ready: false, sectors: 0, cells: 0, pending: 0, overflow: 0, triangles: 0, fillMs: 0, maxFillMs: 0, texture: size * 4, worker: true };
+    const stats = { builds: 0, disposals: 0, maxSliceMs: 0, maxStep: '', planMs: 0, live: 0, peak: 0, dropped: 0, bodiesMade: 0, ready: false, sectors: 0, cells: 0, pending: 0, overflow: 0, triangles: 0, fillMs: 0, maxFillMs: 0, texture: size * 4, layers: 0, worker: true };
     let state = 'idle', city = null, kit = null, kept = null, renderer = null, view = null, hemi = null, gen = 0;
 
     // ---- jobs: on the worker, or here a slice per frame.
@@ -142,7 +142,7 @@ export function installOld({ THREE: T, CANNON: C, scene, physicsWorld, profile =
         city = plan; bodies = new Array(plan.spots.length).fill(null); live = new Uint8Array(plan.spots.length); stats.planMs = plan.planMs; lastX = NaN;
         if (onPlan) { onPlan({ blocks: plan.blocks, streets: STREETS.map(s => [s.line, s.h, s.loop]), greens: [[SQ.park.x, SQ.park.z, 97], [SQ.dome.x, SQ.dome.z, 100], [SQ.crescent.x, SQ.crescent.z, 28]] }); onPlan = null; }
         const [paint, data] = yield Promise.all([job('paint', { size }), job('water', { fine })]); step = 'materials';
-        const texture = layerTexture(T, paint, size, device === 'DESKTOP' ? 8 : low ? 1 : 4), mats = kept || (kept = createMaterials(T, texture)); mats.shared.uLayers.value = texture;
+        const texture = layerTexture(T, paint, size, device === 'DESKTOP' ? 8 : low ? 1 : 4), mats = kept || (kept = createMaterials(T, texture, low)); stats.layers = texture.image.depth; mats.shared.uLayers.value = texture;
         kit = { group: new T.Group(), texture, mats, queue: [], sectors: plan.sectors.map(s => ({ ...s, far: null, mid: null, ground: null, asked: false, d: Infinity })), cells: plan.cells.map(c => ({ ...c, mesh: null, asked: false, d: Infinity })), props: {}, x: NaN, z: NaN, fx: 0, fz: 0, compiled: false };
         kit.group.name = 'W2 old town'; kit.group.matrixAutoUpdate = false; stats.triangles = 0;
         if (renderer?.initTexture) { yield; step = 'texture'; renderer.initTexture(texture); }
@@ -158,7 +158,7 @@ export function installOld({ THREE: T, CANNON: C, scene, physicsWorld, profile =
             const [, cap, cast] = PROPS[id], leafy = id === 'tree' || id === 'blossom', g = id === 'pool' ? quad() : geometry(T, P[id]);
             const m = kit.props[id] = add(pool(g, leafy ? mats.leaf : id === 'pool' ? mats.pool : mats.solid, id, cap, { cast: !!cast && (!low || leafy), order: id === 'pool' ? 2 : -3 }, P[id] ? P[id].index.length / 3 : 2));
             if (leafy) m.customDepthMaterial = mats.leafDepth;
-            if (id === 'crate') yield;
+            if (id === 'bistro' || id === 'fruit') yield;
         }
         for (const id of ['tree', 'blossom']) {     // the far trees: always there, folded away inside the circle of the near ones
             const list = city.props[id], m = add(pool(geometry(T, P[id + 'Far']), mats.leaf, id + 's far', list.length, { order: -3 }, P[id + 'Far'].index.length / 3)); m.pooled = false;
@@ -232,7 +232,7 @@ export function installOld({ THREE: T, CANNON: C, scene, physicsWorld, profile =
             // The near half of the circle first: where there is more than fits, the rest is far away.
             for (let j = 0, half2 = R2 * 0.25; j < 2 * L.length; j++) {
                 const i = j % L.length, e = L[i], ex = e[0], ez = lamps ? e[2] : e[1], dx = ex - x, dz = ez - z, d2 = dx * dx + dz * dz;
-                if (d2 > R2 || d2 < half2 === j >= L.length || l > 0.2 && d2 > 1156 && (dx * fx + dz * fz) / l < cut * Math.sqrt(d2)) continue;
+                if (d2 > R2 || d2 < half2 === j >= L.length || e[6] < 1 && d2 > R2 * e[6] || l > 0.2 && d2 > 1156 && (dx * fx + dz * fz) / l < cut * Math.sqrt(d2)) continue;
                 if (n >= cap) { stats.overflow++; stats.full = id; break; }
                 const p = n * 16, o = n * 3, q = n * 4;
                 if (lamps) { place(a, p, ex, e[1], ez, e[3], 1, e[4], e[5]); const h = e[6]; c[o] = (h >> 16) / 255; c[o + 1] = (h >> 8 & 255) / 255; c[o + 2] = (h & 255) / 255; }
@@ -241,9 +241,9 @@ export function installOld({ THREE: T, CANNON: C, scene, physicsWorld, profile =
                     place(a, p, ex, e[4], ez, e[2], leafy ? k : id === 'lamp' && k ? 0.82 : 1);
                     if (leafy) { tint(id, ex, ez, c, o); cell[q + 2] = ex * 0.13 + ez * 0.09; cell[q + 3] = 1; }
                     else {
-                        const h = id === 'car' ? PAINTS[Math.floor(hash(ex, ez, 1) * PAINTS.length)] : id === 'cafe' || id === 'bistro' ? CLOTHS[k % CLOTHS.length] : id === 'stall' ? CLOTHS[Math.floor(hash(ex, ez, 3) * CLOTHS.length)] : id === 'pot' ? POT[Math.floor(hash(ex, ez, 4) * POT.length)] : WHITE;
+                        const h = id === 'car' ? PAINTS[Math.floor(hash(ex, ez, 1) * PAINTS.length)] : id === 'bistro' || id === 'square' ? CLOTHS[k % CLOTHS.length] : id === 'stall' ? CLOTHS[Math.floor(hash(ex, ez, 3) * CLOTHS.length)] : id === 'pot' ? POT[Math.floor(hash(ex, ez, 4) * POT.length)] : WHITE;
                         c[o] = h[0]; c[o + 1] = h[1]; c[o + 2] = h[2];
-                        if (id === 'goods' || id === 'crate') { cell[q] = k + 1; cell[q + 3] = 4; }
+                        if (id === 'goods') { cell[q] = k + 1; cell[q + 3] = 4; } else if (e[5]) cell[q + 3] = e[5];
                     }
                 }
                 n++;

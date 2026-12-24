@@ -6,13 +6,15 @@
 // aMat = (layer, kind, tint or seed, parameter). Kinds:
 //   0 tiled by world position, parameter = tile in decimetres      1 mapped by uv, parameter = glow of the picture at night
 //   2 facade: layer = wall + 4 * window style, seed, parameter = accent + 8 * storeys + 64 * shop front
-//   3 shop window: uv = (64 * trade + metres, metres above the floor), layer = width in dm, tint = variant, parameter = height in dm
+//   3 shop window or door: uv = (64 * trade + metres, metres above the floor), layer = width of the shop in dm, tint = variant,
+//     parameter = height of its ceiling in dm; the room behind it is that of T-036 (../shops.js)
 //   4 light: parameter / 25 = strength      5 letters over a board: parameter = colour of the letters
 //   6 striped cloth, uv.x = stripes          7 road: uv = metres (across, along), layer = marks, parameter = half width in dm
 //   8 glass or polished metal, parameter = reflection              9 railing: uv.x = bars
 import { L } from './paint.js';
 import { SHUTTER } from './plan.js';
 import { lin } from '../cbd/geometry.js';
+import { shopGlsl, shopUniform, measure, SET_GLSL } from '../shops.js';
 export { lightMaterials } from '../cbd/material.js';
 export { L };
 // The glass mirrors the sky of T-034 as downtown's does (sky/index.js, render): the zenith behind its clouds, at night the moon.
@@ -21,9 +23,9 @@ export function mirrorSky(u, { look, L: k, moon, night }) {
     u.uZenith.value.setRGB(at(0), at(1), at(2));
     if (night) u.uSunDir.value.fromArray(moon);
 }
-// The 16 painted layers. The bytes live on the GPU only; a lost context disposes and rebuilds the city.
+// The painted layers. The bytes live on the GPU only; a lost context disposes and rebuilds the city.
 export function layerTexture(T, data, size, anisotropy) {
-    const t = new T.DataArrayTexture(data, size, size, 16);
+    const t = new T.DataArrayTexture(data, size, size, data.length / (size * size * 4));
     t.colorSpace = T.SRGBColorSpace; t.wrapS = t.wrapT = T.RepeatWrapping; t.magFilter = T.LinearFilter; t.minFilter = T.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = anisotropy; t.needsUpdate = true;
     t.onUpdate = () => { t.image.data = null; t.onUpdate = null; };
     return t;
@@ -59,9 +61,10 @@ void main() {
     if ( iCell.w > 1.5 && iCell.w < 2.5 ) { vec2 away = vec2( instanceMatrix[ 3 ].x, instanceMatrix[ 3 ].z ) - uNearTrees.xy; if ( dot( away, away ) < uNearTrees.z ) worldPosition = vec4( instanceMatrix[ 3 ].xyz, 1.0 ); }
     // Goods: one mesh holds several sets; iCell.x says which one is shown (aMat.z = 10 * set).
     if ( iCell.w > 3.5 && iCell.w < 4.5 && aMat.z > 9.0 && abs( aMat.z * 0.1 - iCell.x ) > 0.45 ) worldPosition = vec4( instanceMatrix[ 3 ].xyz, 1.0 );
+    ${SET_GLSL}
 #endif
 #ifdef USE_INSTANCING_COLOR
-    if ( aMat.z > 0.5 && aMat.z < 1.5 && aMat.y != 2.0 ) vTone *= instanceColor;
+    if ( abs( mod( aMat.z, 10.0 ) - 1.0 ) < 0.5 && aMat.y != 2.0 ) vTone *= instanceColor;
 #endif
     vec3 worldNormal = normalize( objectNormal );
     if ( aMat.y < 0.5 ) {
@@ -95,7 +98,7 @@ float cover( float x, float d, float w ) { w = max( w, 0.0005 ); vec2 e = vec2( 
 // Part of the pixel of width w round x inside [a, b].
 float span( float x, float a, float b, float w ) { return clamp( ( min( x + 0.5 * w, b ) - max( x - 0.5 * w, a ) ) / w, 0.0, 1.0 ); }
 vec3 skyAt( vec3 r ) { vec3 c = mix( uHorizon, uZenith, smoothstep( 0.0, 0.62, r.y ) ); float s = max( dot( r, uSunDir ), 0.0 ); s *= s; s *= s; s *= s; c += uSunCol * 0.20 * s; s *= s; s *= s; s *= s; s *= s; return c + uSunCol * 1.3 * s; }`;
-const FRAG = mode => `
+const FRAG = (mode, low) => `
 ${COMMON}
 varying vec2 vUvw;
 varying vec3 vWorld, vNorm, vTone, vAmb, vSun;
@@ -107,7 +110,7 @@ ${mode === 'ground' ? `#include <packing>
 #include <shadowmap_pars_fragment>
 #include <shadowmask_pars_fragment>` : ''}
 const vec3 WARM = vec3( 1.0, 0.70, 0.40 );
-${mode === 'solid' ? `
+${mode === 'solid' ? shopGlsl({ layer: L.ROOMS, low }) + `
 const vec3 ACCENT[8] = vec3[]( ${accents} );
 const vec4 WIN[4] = vec4[]( ${WIN.map(w => `vec4( ${w.map(f).join(', ')} )`).join(', ')} );
 const vec3 TRIM = vec3( 0.83, 0.78, 0.68 );
@@ -179,16 +182,11 @@ vec3 facade( vec3 N, vec3 V ) {
     // Darker toward the foot: the streets are narrow.
     return c * mix( 0.74, 1.0, smoothstep( -0.5, 3.0, q.y + ( roof ? 9.0 : 0.0 ) ) );
 }
-// The pane of a shop: a lit room without furniture behind glass. The interiors of T-036 (../shops.js) go here.
-vec3 pane( vec3 N, vec3 V ) {
-    float trade = floor( vUvw.x / 64.0 + 0.0001 ), x = vUvw.x - 64.0 * trade, wide = vMat.x * 0.1, high = vMat.w * 0.1, h = hash( vec2( trade, vMat.z ) );
-    vec3 T = vec3( N.z, 0.0, - N.x ), wall = mix( vec3( 0.93, 0.80, 0.62 ), vec3( 0.80, 0.86, 0.88 ), h );
-    float facing = max( dot( N, V ), 0.10 );
-    vec2 back = vec2( x - dot( V, T ) / facing * 2.4, vUvw.y - V.y / facing * 2.4 );
-    vec3 room = wall * ( 0.10 + 0.22 * smoothstep( 0.0, high, back.y ) ) * mix( 1.0, 0.55, smoothstep( 0.3, 0.6, abs( back.x / max( wide, 1.0 ) - 0.5 ) ) );
-    room *= vAmb * 0.45 + 0.16 + vec3( 1.9, 1.5, 1.0 ) * smoothstep( 0.0, 0.4, uNight );
-    float g = 1.0 - clamp( dot( N, V ), 0.0, 1.0 ), g2 = g * g;
-    return mix( room, min( skyAt( reflect( - V, N ) ), vec3( 3.0 ) ) * 0.7, 0.08 + 0.8 * g2 * g2 );
+// The pane of a shop: the room of its trade (../shops.js) behind glass that mirrors the sky.
+vec3 pane( vec3 N, vec3 V, float dist ) {
+    float trade = floor( vUvw.x / 64.0 + 0.0001 ), g = 1.0 - clamp( dot( N, V ), 0.0, 1.0 );
+    vec3 T = vec3( N.z, 0.0, - N.x ), room = shopRoom( vec2( vUvw.x - 64.0 * trade, vUvw.y ), vec2( vMat.x * 0.1, max( vMat.w * 0.1, 2.6 ) ), trade, floor( vMat.z + 0.5 ), vec3( - dot( V, T ), - V.y, max( dot( N, V ), 0.10 ) ), uPixel * dist, dist, vAmb + vSun * 0.3 );
+    return mix( room, min( skyAt( reflect( - V, N ) ), vec3( 3.0 ) ) * 0.7, 0.08 + 0.8 * g * g * g * g );
 }` : ''}
 ${mode === 'ground' ? `
 float line( float x, float at, float half_, float w ) { return clamp( ( min( x + w, at + half_ ) - max( x - w, at - half_ ) ) / ( 2.0 * w ), 0.0, 1.0 ); }
@@ -224,7 +222,7 @@ void main() {
     float dist = length( V );
     V /= max( dist, 0.01 );
     if ( kind > 1.5 && kind < 2.5 ) c = facade( N, V );
-    else if ( kind > 2.5 && kind < 3.5 ) c = pane( N, V );
+    else if ( kind > 2.5 && kind < 3.5 ) c = pane( N, V, dist );
     else if ( kind > 3.5 && kind < 4.5 ) c = vTone * ( 0.72 * light + 0.05 + uNight * vMat.w / 25.0 );
     else if ( kind > 4.5 && kind < 5.5 ) {
         float on = texture( uLayers, vec3( vUvw, ${L.FONT}.0 ) ).a;
@@ -274,12 +272,13 @@ void main() {
 #include <colorspace_fragment>
 }`;
 
-export function createMaterials(T, layers) {
+export function createMaterials(T, layers, low = false) {
     const shared = {
         uLayers: { value: layers }, uSunDir: { value: new T.Vector3(0, 1, 0) }, uSunCol: { value: new T.Color(0, 0, 0) }, uSky: { value: new T.Color(0.3, 0.3, 0.3) }, uGround: { value: new T.Color(0.1, 0.1, 0.1) },
-        uHorizon: { value: new T.Color(0.6, 0.6, 0.6) }, uZenith: { value: new T.Color(0.2, 0.3, 0.6) }, uNight: { value: 0 }, uBase: { value: 2.4 }, uTime: { value: 0 }, uNearTrees: { value: new T.Vector4(0, 0, 0, 0) }
+        uHorizon: { value: new T.Color(0.6, 0.6, 0.6) }, uZenith: { value: new T.Color(0.2, 0.3, 0.6) }, uNight: { value: 0 }, uBase: { value: 2.4 }, uTime: { value: 0 }, uNearTrees: { value: new T.Vector4(0, 0, 0, 0) },
+        uPixel: { value: 0.001 }, uShop: shopUniform()
     };
-    const make = (name, mode, options = {}) => new T.ShaderMaterial({ name, uniforms: { ...T.UniformsUtils.merge([T.UniformsLib.fog, options.lights ? T.UniformsLib.lights : {}]), ...shared }, vertexShader: VERT, fragmentShader: FRAG(mode), vertexColors: true, fog: true, ...options });
+    const make = (name, mode, options = {}) => new T.ShaderMaterial({ name, uniforms: { ...T.UniformsUtils.merge([T.UniformsLib.fog, options.lights ? T.UniformsLib.lights : {}]), ...shared }, vertexShader: VERT, fragmentShader: FRAG(mode, low), vertexColors: true, fog: true, ...options });
     const pool = new T.ShaderMaterial({ name: 'W2 old town pool', uniforms: { ...T.UniformsUtils.clone(T.UniformsLib.fog), uNight: shared.uNight }, vertexShader: POOL_VERT, fragmentShader: POOL_FRAG, vertexColors: true, fog: true, transparent: true, depthWrite: false, blending: T.CustomBlending, blendSrc: T.DstColorFactor, blendDst: T.OneFactor, polygonOffset: true, polygonOffsetFactor: -8, polygonOffsetUnits: -8 });
     const leafDepth = new T.ShaderMaterial({ name: 'W2 old town leaf depth', uniforms: { uLayers: shared.uLayers }, side: T.DoubleSide,
         vertexShader: `attribute vec4 aMat;
@@ -299,6 +298,7 @@ void main() {
     if ( texture( uLayers, vCut ).a < 0.40 ) discard;
     gl_FragColor = packDepthToRGBA( gl_FragCoord.z );
 }` });
-    return { shared, leafDepth, pool, solid: make('W2 old town solid', 'solid'), leaf: make('W2 old town leaf', 'leaf', { side: T.DoubleSide }),
+    const solid = make('W2 old town solid', 'solid'); solid.onBeforeRender = measure(shared.uPixel);
+    return { shared, leafDepth, pool, solid, leaf: make('W2 old town leaf', 'leaf', { side: T.DoubleSide }),
         ground: make('W2 old town ground', 'ground', { lights: true, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 }) };
 }

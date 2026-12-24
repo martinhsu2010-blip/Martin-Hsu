@@ -1,6 +1,8 @@
 """T-032 L3b-2 browser gates of the old town of ?cbd=1. Run at the repository root, Playwright 1.55.0.
 The static gates (layout, floors, furniture, geometry, shops, CB13, the network of CB14) are in cbd_oldtown_check.mjs.
 
+`plan`     the browser and node, whose sin() and hypot() differ in the last digits, make the same town: every house, front,
+           shop and piece of furniture. The static gates run in node and speak for the game only then.
 `off`      without the flag the same files, terrain, water, floors, minimap, draw calls and heap as BASE; with it the
            old town, its entry in the travel menu and no town of World 2 lost.
 `drive`    CB14: every drivable lane and every street driven both ways with parked cars at the kerb: no contact, no step.
@@ -38,7 +40,7 @@ import town_black_check as tb
 from expand_check import heap
 from hw2_check import Quiet
 
-BASE = subprocess.check_output(['git', 'rev-parse', 'e3eaacf']).decode().strip()
+BASE = subprocess.check_output(['git', 'rev-parse', 'fc028c1']).decode().strip()
 MIB, FLAG = 2 ** 20, '?world=2&cbd=1'
 
 # x, eye above the floor, z -> look at (also above the floor). South bank: squares, streets, lanes, passages, park, roofs.
@@ -124,6 +126,30 @@ def session(a, profile, query=FLAG, viewport=(480, 222), help=True, baseline=Non
 
 def parts(a):
     return tuple(map(int, a.part.split('/')))
+
+
+# ---- plan: the town of the browser and that of node, number by number.
+PLAN = """C => ({houses: C.houses.map(h => [h.id, h.kind, h.front, h.floors, h.x, h.z, ...(h.door || []), h.shop ? h.shop.trade : 0, h.shop ? h.shop.name : 0, h.shop ? h.shop.variant : 0]),
+    passages: C.passages.map(p => [p.id, p.w, p.length, (p.over || []).length, (p.lights || []).length]), ...C.props})"""
+
+
+def plan(a, profile):
+    ctx = a.browser.new_context()
+    page = ctx.new_page()
+    page.goto(a.url.replace('index.html', 'tools/world_preview/island.html'), wait_until='commit')
+    here = page.evaluate("async url => (" + PLAN + ")((await import(url)).planCity())", a.url.replace('index.html', 'js/world2/oldtown/plan.js'))
+    ctx.close()
+    code = "import(require('path').resolve('js/world2/oldtown/plan.js')).then(m => console.log(JSON.stringify((" + PLAN + ")(m.planCity()))))"
+    node = json.loads(subprocess.check_output(['node', '-e', code]))
+
+    def same(p, q):
+        if isinstance(p, list) or isinstance(q, list):
+            return isinstance(p, list) and isinstance(q, list) and len(p) == len(q) and all(map(same, p, q))
+        return abs(p - q) < 1e-3 if all(isinstance(v, (int, float)) for v in (p, q)) else p == q
+
+    counts = {k: [len(here[k]), len(node[k])] for k in node}
+    other = {k: [v for v in zip(here[k], node[k]) if not same(*v)][:2] for k in node}
+    return all(p == q for p, q in counts.values()) and not any(other.values()) and len(node['houses']) > 1000, dict(browserAndNode=counts, different={k: v for k, v in other.items() if v})
 
 
 # ---- off: one page of this branch without the flag against one of BASE.
@@ -518,7 +544,7 @@ def cost(a, profile):
     return ratio <= 2 and not errors, dict(part=a.part, ratio=round(ratio, 3), worstDemo=max(med['demo']), worst=max(med['old']), at=views[med['old'].index(max(med['old']))][:3], old=med['old'], errors=errors[:3])
 
 
-GATES = dict(off=off, drive=drive, walk=walk, keepout=keepout, walls=walls, frames=frames, budget=budget, memory=memory, build=build, load=load, cost=cost)
+GATES = dict(plan=plan, off=off, drive=drive, walk=walk, keepout=keepout, walls=walls, frames=frames, budget=budget, memory=memory, build=build, load=load, cost=cost)
 
 
 def main():

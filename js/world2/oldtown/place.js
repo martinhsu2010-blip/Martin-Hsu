@@ -3,14 +3,16 @@
 // is drawn, has been tried against houses, doors, carriageways, the ways kept clear for walking and what stands already.
 import { STREETS, SQUARES, SQ, EDGE, KERB, ground, onRoad, inside, onApron, inHead, lineGap, quad, spans, south, APRONS, QUAY } from './land.js';
 import { TOP } from '../river/plan.js';
-import { OUTSIDE } from './names.js';
+import { setsOf } from './names.js';
+import { SET, SET_KINDS } from '../shops.js';
 import { random, SEED, overlap, contains, sideOf, inset } from './plan.js';
 
 const TAU = Math.PI * 2;
 export const rect = (x, z, ry, hx, hz) => { const c = Math.cos(ry), s = Math.sin(ry); return [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, b]) => [x + a * hx * c + b * hz * s, z - a * hx * s + b * hz * c]); };
 export const disc = (x, z, r, n = 12) => Array.from({ length: n }, (_, k) => [x + r * Math.cos(k / n * TAU), z + r * Math.sin(k / n * TAU)]);
-// Half sizes of the outlines (turned with the piece): table with chairs and parasol, small table at a wall, stall with its counter ...
-export const FOOT = { cafe: [1.32, 1.32], bistro: [0.92, 0.42], bench: [1.0, 0.36], planter: [0.62, 0.62], crate: [0.95, 0.4], stall: [1.55, 1.25], car: [0.95, 2.25], tree: [0.45, 0.45], blossom: [0.4, 0.4], lamp: [0.28, 0.28], bollard: [0.17, 0.17], pot: [0.36, 0.36], menu: [0.32, 0.25] };
+// Half sizes of the outlines (turned with the piece). First the sets of T-036 (../shops.js): tables, those under a
+// parasol with all of it, and what stands before the shops; then the pieces of the old town.
+export const FOOT = { ...Object.fromEntries(SET_KINDS.map(k => [k, [SET[k].hx, SET[k].deep / 2]])), flowers: [0.75, 0.42], fruit: [0.95, 0.4], bistro: [1.1, 1.1], square: [0.97, 0.97], bench: [1.0, 0.36], planter: [0.62, 0.62], stall: [1.55, 1.25], car: [0.95, 2.25], tree: [0.45, 0.45], blossom: [0.4, 0.4], lamp: [0.28, 0.28], bollard: [0.17, 0.17], pot: [0.36, 0.36] };
 // The goods of a stall, by its number: fruit, flowers, bread, cheese, crafts, hot food.
 export const WIDTH = { kerb: { axis: 2.1, avenue: 1.3, street: 0.95, ring: 1.5, quay: 1 }, clear: 1.85 };
 const CELL = 12, key = (i, j) => (i + 2048) * 4096 + j + 2048;
@@ -72,7 +74,7 @@ export function thresholds(city) {
 }
 
 export function furnish(city) {
-    const R = random(SEED + 99), F = new Field(), props = city.props = Object.fromEntries(['tree', 'blossom', 'lamp', 'bench', 'cafe', 'bistro', 'planter', 'pot', 'crate', 'menu', 'bollard', 'car', 'stall'].map(k => [k, []]));
+    const R = random(SEED + 99), F = new Field(), props = city.props = Object.fromEntries(['tree', 'blossom', 'lamp', 'bench', ...SET_KINDS, 'planter', 'pot', 'bollard', 'car', 'stall'].map(k => [k, []]));
     city.special = []; city.water = []; city.doors = []; city.strings = [];
     const paved = (x, z) => inside(x, z) > 0.3 ? !onRoad(x, z) : onApron(x, z, -0.2);
     // One piece. y: level under it (its lowest corner), so that nothing floats.
@@ -81,6 +83,8 @@ export function furnish(city) {
         if (inHead(x, z, hx) || !outline(P, paved) || !F.free(P, skip)) return false;
         F.add(rect(x, z, ry, hx, hz)); props[kind].push([x, z, ry, param, y ?? (inside(x, z) < 0 ? TOP : ground(x, z))]); return true;
     }
+    // A table of a terrace: round or square ones with their parasols, all of one colour; colour: 0-5.
+    const table = (x, z, ry, colour) => put(colour % 2 ? 'square' : 'bistro', x, z, ry, colour % 6);
     for (const h of city.houses) {
         F.add(h.P, 'house');
         if (!h.F.length || h.level) continue;
@@ -123,7 +127,7 @@ export function furnish(city) {
     { const g = polar(rs, 79, 90); special({ id: 'gate', kind: 'gate', x: g[0], z: g[1], hx: 15.4, hz: 6.4, h: 22 }); }
     for (const q of [1, -1]) row([polar(rs, 85, 90 + 11.2 * q), polar(rs, 85, 90 + 20 * q)]);
     { const a = polar(rs, 72, -10), b = polar(rs, 72, 190), z = south(rs.x) + QUAY.line + 1.2; void a; void b; const e = 96; for (let x = -e; x < e - 5; x += 16) { const p = rs.x + x + (x < -80 ? 6 : 0), q = Math.min(rs.x + e - 6, rs.x + x + 16); row([[p, south(p) + QUAY.line + 0.9], [q, south(q) + QUAY.line + 0.9]]); } void z; }
-    for (const [a0, a1] of [[2, 62], [118, 178]]) for (let ring = 0; ring < 3; ring++) for (let a = a0; a <= a1; a += 3.15 / (66.6 - ring * 3.1) * 180 / Math.PI) { if (Math.floor((a - a0) / 15) % 4 === 3) continue; const [x, z] = polar(rs, 66.6 - ring * 3.1, a); put('cafe', x, z, face(rs, x, z), Math.floor((a - a0) / 15) + (a0 > 90 ? 2 : 0)); }
+    for (const [a0, a1] of [[2, 62], [118, 178]]) for (let ring = 0; ring < 4; ring++) for (let a = a0; a <= a1; a += 2.55 / (66.6 - ring * 2.6) * 180 / Math.PI) { if (Math.floor((a - a0) / 15) % 4 === 3) continue; const [x, z] = polar(rs, 66.6 - ring * 2.6, a); table(x, z, face(rs, x, z), Math.floor((a - a0) / 15) + (a0 > 90 ? 2 : 0)); }
     for (const a of [-4, 14, 32, 50, 68, 112, 130, 148, 166, 184]) { const [x, z] = polar(rs, 54.5, a); put('lamp', x, z, face(rs, x, z), 1); }
     for (const a of [74, 106]) { const [x, z] = polar(rs, 63, a); put('lamp', x, z, face(rs, x, z), 1); }
     for (const q of [1, -1]) for (let k = 0; k < 6; k++) { const [x, z] = polar({ x: rs.x + q * 35, z: 645 }, 10.4, k * 60 + 30); put('bench', x, z, face({ x: rs.x + q * 35, z: 645 }, x, z)); }
@@ -133,12 +137,12 @@ export function furnish(city) {
     // ---- the circus: a garden with a tiered fountain inside the ring street
     const c = SQ.circus; water({ id: 'circus', kind: 'tiered', x: c.x, z: c.z, r: 7.6 });
     for (let k = 0; k < 8; k++) { const [x, z] = polar(c, 18.6, k * 45 + 22.5); put(k % 2 ? 'blossom' : 'tree', x, z, 0, 0.72); const [u, v] = polar(c, 13.4, k * 45); put('bench', u, v, face(c, u, v)); const [s, t] = polar(c, 21, k * 45); put('lamp', s, t, face(c, s, t), 1); }
-    for (let a = 0; a < 360; a += 4.9) { const [x, z] = polar(c, 42.2, a); put('cafe', x, z, face(c, x, z), Math.floor(a / 40) % 6); }
+    for (let a = 0; a < 360; a += 3.6) { const [x, z] = polar(c, 42.2, a); table(x, z, face(c, x, z), Math.floor(a / 40) % 6); }
 
     // ---- church square: the church with its clock tower, cafes round it, a small basin
     const k0 = SQ.church; special({ id: 'church', kind: 'church', x: k0.x - 9, z: k0.z + 17, ry: 0, hx: 17, hz: 8.6, h: 15 }); special({ id: 'tower', kind: 'clock', x: k0.x + 13.2, z: k0.z + 17, hx: 4.6, hz: 4.6, h: 39 });
     water({ id: 'church', kind: 'ring', x: k0.x + 14, z: k0.z - 8, r: 4.2 });
-    for (let a = 150; a < 350; a += 5.2) for (const r of [38.6, 35.3]) { if (Math.floor(a / 26) % 3 === 2) continue; const [x, z] = polar(k0, r, a); put('cafe', x, z, face(k0, x, z), Math.floor(a / 26) % 6); }
+    for (let a = 150; a < 350; a += 4) for (const r of [38.6, 36]) { if (Math.floor(a / 26) % 3 === 2) continue; const [x, z] = polar(k0, r, a); table(x, z, face(k0, x, z), Math.floor(a / 26) % 6); }
     for (const [u, v] of [[-14, -10], [-2, -12], [-24, -4], [27, 6], [29, -18]]) put('tree', k0.x + u, k0.z + v, 0, 0.8);
     for (const [u, v] of [[-8, -7], [6, -22], [25, 12], [-26, 6], [22, -4]]) put('lamp', k0.x + u, k0.z + v, 0, 1);
     for (const [u, v, r] of [[14, -1.5, Math.PI], [14, -14.6, 0], [20.6, -8, -Math.PI / 2], [-14, -7, 0], [-2, -9, 0]]) put('bench', k0.x + u, k0.z + v, r);
@@ -148,24 +152,24 @@ export function furnish(city) {
     const H = (u, v) => [m.x + u * Math.cos(0.12) + v * Math.sin(0.12), m.z - u * Math.sin(0.12) + v * Math.cos(0.12)];
     for (const u of [-21, -14, -7, 0, 7, 14, 21]) for (const v of [-11.5, 11.5]) F.add(rect(...H(u, v), 0.12, 0.35, 0.35), 'pillar');
     for (const [v, t] of [[-6.2, 0], [0.1, 0], [6.2, Math.PI]]) for (let u = -17.5; u <= 17.6; u += 3.5) put('stall', ...H(u, v), 0.12 + t, Math.floor((u + 18) / 3.5 + v * 2 + 40) % 6);
-    for (let a = 95; a < 330; a += 5) for (const r of [38.4, 35.1]) { if (Math.floor(a / 25) % 3 === 0) continue; const [x, z] = polar(m, r, a); put('cafe', x, z, face(m, x, z), Math.floor(a / 25) % 6); }
+    for (let a = 95; a < 330; a += 4) for (const r of [38.4, 35.8]) { if (Math.floor(a / 25) % 3 === 0) continue; const [x, z] = polar(m, r, a); table(x, z, face(m, x, z), Math.floor(a / 25) % 6); }
     for (let a = 20; a < 380; a += 36) { const [x, z] = polar(m, 28.5, a); put(a % 72 === 20 ? 'tree' : 'lamp', x, z, face(m, x, z), a % 72 === 20 ? 0.8 : 1); }
     for (let a = 38; a < 380; a += 72) { const [x, z] = polar(m, 27.5, a); put('bench', x, z, face(m, x, z)); }
 
     // ---- the small places: a fig tree with a round bench, a mast with lanterns over a basin
     const w = SQ.west, e = SQ.east; put('tree', w.x, w.z, 0, 1.25); for (let k = 0; k < 6; k++) { const [x, z] = polar(w, 2.6, k * 60); put('bench', x, z, face(w, x, z, true)); }
-    for (const r of [7.6, 11.4, 17.6]) for (let a = 0; a < 360; a += 3.3 / r * 57.3) { if (Math.abs(((a + 45) % 90) - 45) < 14) continue; const [x, z] = polar(w, r, a); put('cafe', x, z, face(w, x, z), Math.floor(a / 90) + 1); }
+    for (const r of [7.6, 11.4, 17.6]) for (let a = 0; a < 360; a += 2.6 / r * 57.3) { if (Math.abs(((a + 45) % 90) - 45) < 14) continue; const [x, z] = polar(w, r, a); table(x, z, face(w, x, z), Math.floor(a / 90) + 1); }
     for (let k = 0; k < 4; k++) { put('lamp', ...polar(w, 14.6, k * 90 + 20), 0, 1); put('lamp', ...polar(e, 11, k * 90 + 20), 0, 1); }
     water({ id: 'east', kind: 'ring', x: e.x, z: e.z, r: 3.3 });
-    for (const r of [7.8, 14.4]) for (let a = 0; a < 360; a += 3.3 / r * 57.3) { if (Math.abs(((a + 45) % 90) - 45) < 14) continue; const [x, z] = polar(e, r, a); put('cafe', x, z, face(e, x, z), Math.floor(a / 90) + 3); }
+    for (const r of [7.8, 14.4]) for (let a = 0; a < 360; a += 2.6 / r * 57.3) { if (Math.abs(((a + 45) % 90) - 45) < 14) continue; const [x, z] = polar(e, r, a); table(x, z, face(e, x, z), Math.floor(a / 90) + 3); }
     for (let k = 0; k < 4; k++) put('blossom', ...polar(e, 18.4, k * 90 + 45), 0, 0.8);
 
     // ---- the crescent and the hill of the dome (phase 2: gardens and the dome itself, nothing in them yet)
     const cr = SQ.crescent; for (let k = 0; k < 9; k++) { put('tree', ...polar(cr, 24, k * 40), 0, 0.95); put('bench', ...polar(cr, 13, k * 40 + 20), k); }
-    for (let a = 0; a < 360; a += 5) { const [x, z] = polar(cr, 44, a); if (Math.floor(a / 30) % 2) put('bistro', x, z, face(cr, x, z), 1); }
+    for (let a = 0; a < 360; a += 3.6) { const [x, z] = polar(cr, 44, a); put('bistroPlain', x, z, face(cr, x, z), 1); }
     const d = SQ.dome; special({ id: 'dome', kind: 'dome', x: d.x, z: d.z, hx: 30, hz: 30, h: 58 }, disc(d.x, d.z, 34, 20));
     for (let k = 0; k < 24; k++) { const a = k * 15 + 7.5; if (Math.abs(((a + 90 + 180) % 360) - 180) > 20) put('tree', ...polar(d, 84, a), 0, 1); if (k % 2) put('blossom', ...polar(d, 62, a), 0, 0.95); }
-    for (let k = 0; k < 6; k++) put('cafe', ...polar(d, 46, -90 + (k - 2.5) * 6 + (k > 2 ? 14 : -14)), 0, k);
+    for (let k = 0; k < 6; k++) table(...polar(d, 46, -90 + (k - 2.5) * 6 + (k > 2 ? 14 : -14)), 0, k);
 
     marketPark();
     passages();
@@ -189,7 +193,7 @@ export function furnish(city) {
         for (let q = 0; q < 4; q++) for (const side of [1, -1]) for (const r of [24.5, 28.4, 32.3, 70.5, 74.4, 78.3]) { const a = q * Math.PI / 2, x = p.x + r * Math.cos(a) - side * (V.cross + 1.62) * Math.sin(a), z = p.z + r * Math.sin(a) + side * (V.cross + 1.62) * Math.cos(a); if (put('stall', x, z, Math.atan2(side * Math.sin(a), -side * Math.cos(a)), (Math.round(r) + q + (side > 0 ? 3 : 0)) % 6, { grow: 0.02 })) n++; }
         city.stalls = n;
         // Tables in clusters beside the pavilions, on gravel.
-        for (const [a, r, cl] of [[45, 47, 0], [135, 49, 1], [225, 48.5, 2], [315, 45, 3], [66, 26, 4], [156, 26, 5], [246, 26, 0], [336, 26, 1], [22, 84, 2], [112, 84, 3], [202, 84, 4], [292, 84, 5]]) { const [x, z] = turn(r, a), t = a / 57.3; for (let i = -1; i <= 1; i++) for (let j = 0; j < 2; j++) { const u = i * 3.1, v = j * 3.1 - 1.5; put('cafe', x - Math.sin(t) * u + Math.cos(t) * v, z + Math.cos(t) * u + Math.sin(t) * v, t, cl); } }
+        for (const [a, r, cl] of [[45, 47, 0], [135, 49, 1], [225, 48.5, 2], [315, 45, 3], [66, 26, 4], [156, 26, 5], [246, 26, 0], [336, 26, 1], [22, 84, 2], [112, 84, 3], [202, 84, 4], [292, 84, 5]]) { const [x, z] = turn(r, a), t = a / 57.3; for (let i = 0; i < 4; i++) for (let j = 0; j < 2; j++) { const u = i * 2.6 - 3.9, v = j * 2.6 - 1.3; table(x - Math.sin(t) * u + Math.cos(t) * v, z + Math.cos(t) * u + Math.sin(t) * v, t, cl); } }
         for (let k = 0; k < 40; k++) { const a = k * 9 + 4.5, far = k % 2 ? 93.2 : 88; if (onWalk(a) * far / 57.3 > V.cross + 1.5) { put(k % 3 ? 'tree' : 'blossom', ...turn(far, a), 0, 0.95 + 0.1 * (k % 3)); } if (k % 2 && onWalk(a) * 44 / 57.3 > V.cross + 2) put('blossom', ...turn(k % 4 === 1 ? 45 : 31, a), 0, 0.9); }
         for (let k = 0; k < 24; k++) { const a = k * 15; for (const r of [15.4]) if (k % 3 === 1) put('bench', ...turn(r, a), Math.atan2(-Math.cos(a / 57.3), -Math.sin(a / 57.3))); if (k % 3 === 2) put('planter', ...turn(17, a + 7), 0, k % 4); }
         for (let q = 0; q < 4; q++) for (const side of [1, -1]) for (const r of [20.5, 40, 86]) { const a = q * Math.PI / 2; put('lamp', p.x + r * Math.cos(a) - side * (V.cross + 0.4) * Math.sin(a), p.z + r * Math.sin(a) + side * (V.cross + 0.4) * Math.cos(a), Math.atan2(side * Math.sin(a), -side * Math.cos(a)), 1); }
@@ -207,7 +211,7 @@ export function furnish(city) {
             const l = Math.hypot(p.b[0] - p.a[0], p.b[1] - p.a[1]), u = [(p.b[0] - p.a[0]) / l, (p.b[1] - p.a[1]) / l], n = [-u[1], u[0]], at = (s, d) => [p.a[0] + u[0] * s + n[0] * d, p.a[1] + u[1] * s + n[1] * d];
             p.length = l; p.over = [];
             const T = random(SEED + 5 * p.id + 3), ry = Math.atan2(n[0], n[1]);
-            for (let s = 3.4; s < l - 3; s += 2.6 + 3 * T()) { const d = T() < 0.5 ? 1 : -1, v = T(); if (v < 0.42) put('pot', ...at(s, d * (p.w / 2 - 0.45)), 0, Math.floor(T() * 4), { skip: 'door' && '' }); else if (v < 0.66 && p.w > 4.9) put('bistro', ...at(s, d * (p.w / 2 - 0.5)), ry, Math.floor(T() * 6)); }
+            for (let s = 3.4; s < l - 3; s += 2.6 + 3 * T()) { const d = T() < 0.5 ? 1 : -1, v = T(); if (v < 0.42) put('pot', ...at(s, d * (p.w / 2 - 0.45)), 0, Math.floor(T() * 4), { skip: 'door' && '' }); else if (v < 0.66 && p.w > 4.9) put(p.id % 2 ? 'squarePlain' : 'bistroPlain', ...at(s, d * (p.w / 2 - 0.5)), ry, Math.floor(T() * 6)); }
             // Overhead: a room across, arches, strings of lanterns, awnings of cloth. All above 3.4 m.
             const Hs = near(p, l), both = s => [1, -1].every(d => hit(Hs, at(s, d * (p.w / 2 + 0.7)))), roomFor = (s, h) => both(s - h) && both(s + h) && both(s);
             for (let s = 5 + 4 * T(); s < l - 5; s += 6 + 5 * T()) { if (![-1.7, -0.4, 0, 0.4, 2.9].every(o => both(s + o))) continue; const v = T(), long = 2.2 + 1.4 * T(); if ((p.covered || v < 0.16) && l > 16 && roomFor(s, long + 0.2) && !p.over.some(o => o.kind === 'room' && Math.abs(o.s - s) < 14)) p.over.push({ s, kind: 'room', long, floors: T() < 0.3 ? 2 : 1 }); else if (v < 0.4) p.over.push({ s, kind: 'arch' }); else if (v < 0.92) p.over.push({ s, kind: 'string', tone: Math.floor(T() * 3) }); else p.over.push({ s, kind: 'cloth', tone: Math.floor(T() * 6) }); }
@@ -237,15 +241,19 @@ export function furnish(city) {
                     if (s.kind === 'axis' && k % 2) { put('bench', x + nx * 9.2 * d + 0, pz + 3, ry); }
                 }
             }
-            if (s.kind === 'axis') for (let at = 12; at < s.length - 8; at += 3.2) { const [x, z, nx, nz] = walk(s, at); for (const d of [1, -1]) if (Math.floor(at / 16) % 2 === (d > 0 ? 0 : 1)) put('cafe', x + nx * 12.6 * d, z + nz * 12.6 * d, 0, Math.floor(at / 16) % 6); }
+            if (s.kind === 'axis') for (let at = 12; at < s.length - 8; at += 2.6) { const [x, z, nx, nz] = walk(s, at); for (const d of [1, -1]) if (Math.floor(at / 16) % 2 === (d > 0 ? 0 : 1)) table(x + nx * 12.6 * d, z + nz * 12.6 * d, 0, Math.floor(at / 16) % 6); }
         }
-        // In front of the shops.
+        // In front of the shops: the sets of their trade (T-036). What belongs at the wall first, then the tables.
         for (const h of city.houses) {
-            if (!h.shop || !OUTSIDE[h.shop.trade] || h.kind === 'arcade') continue;
-            const a = h.P[h.front], b = h.P[(h.front + 1) % h.P.length], l = Math.hypot(b[0] - a[0], b[1] - a[1]), u = [(b[0] - a[0]) / l, (b[1] - a[1]) / l], n = [u[1], -u[0]], ry = Math.atan2(n[0], n[1]), kind = OUTSIDE[h.shop.trade], side = sideOf(a[2]), Q = (s, o) => [a[0] + u[0] * s + n[0] * o, a[1] + u[1] * s + n[1] * o];
+            if (!h.shop || h.kind === 'arcade') continue;
+            const kinds = setsOf(h.shop.trade), a = h.P[h.front], b = h.P[(h.front + 1) % h.P.length], l = Math.hypot(b[0] - a[0], b[1] - a[1]), u = [(b[0] - a[0]) / l, (b[1] - a[1]) / l], n = [u[1], -u[0]], ry = Math.atan2(n[0], n[1]), side = sideOf(a[2]), Q = (s, o) => [a[0] + u[0] * s + n[0] * o, a[1] + u[1] * s + n[1] * o];
             if (side === 'edge' || side === 'rear') continue;
-            if (kind === 'cafe') { let n1 = 0; if (side !== 'passage') for (let s = 1.7; s < l - 1.5; s += 2.9) n1 += put('cafe', ...Q(s, 1.62), ry, h.id % 6) ? 1 : 0; if (!n1) for (let s = 1.2; s < l - 1; s += 2.3) put('bistro', ...Q(s, 0.62), ry, h.id % 6); put('menu', ...Q(l - 2.5, 0.75), ry, 0); }
-            else for (let s = 1.3; s < l - 1.6; s += 2.2) put('crate', ...Q(s, 0.55), ry, kind === 'flowers' ? 1 : 0);
+            const line = (k, s0, s1, most) => { const [hx, hz] = FOOT[k]; let c = 0; for (let s = s0; s < s1 && c < most; s += 0.4) if (put(k, ...Q(s, hz + (SET[k].wall ? 0.2 : 0.14)), ry, h.id % 6)) { c++; s += 2 * hx - 0.2; } return c; };
+            // The door is at l - 1.25; the bench with the menu stands next to it.
+            for (const k of kinds) if (k === 'menu') line(k, Math.max(1.2, l - 3.6), l - 1, 1); else if (SET[k].wall) line(k, 1.2, l - 1, k === 'fruit' || k === 'flowers' ? 3 : 2);
+            const seats = kinds.filter(k => !SET[k].wall); if (!seats.length) continue;
+            const big = seats.find(k => k === 'bistro' || k === 'square'), small = seats.find(k => k !== big);
+            if (side === 'passage' || !big || !line(big, 1.35, l - 1.2, 9)) line(small, 1.15, l - 1, 9);
         }
     }
     // ---- where squares and streets meet the embankment: tables, kiosks, planting on the paved places behind the walk
@@ -254,8 +262,8 @@ export function furnish(city) {
         for (const [x0, x1, what] of APRONS) {
             if (what === 'head') continue;
             const at = (x, back) => [x, south(x) + back], ry = x => Math.atan2(0, 1) * 0 + Math.PI + Math.atan((south(x + 1) - south(x - 1)) / 2) * -1;
-            if (what === 'cafe') { const m0 = (x0 + x1) / 2, [x, z] = at(m0, 23.6); special({ id: 'kiosk' + k, kind: 'kiosk', x, z, ry: ry(m0), hx: 2.6, hz: 2.2, h: 4.8, y: TOP }); for (let u = x0 + 2; u < x1 - 1.6; u += 3.2) for (const b of [15.2, 18.5]) put('cafe', ...at(u, b), ry(u), k % 6); for (const u of [x0 + 1.2, x1 - 1.2]) for (const b of [21.5, 25.4]) put('planter', ...at(u, b), 0, k % 4); for (const u of [x0 + 5, x1 - 5]) put('blossom', ...at(u, 23.5), 0, 0.85); k++; }
-            else { for (const q of [1, -1]) { const m0 = SQ.river.x + q * 62, [x, z] = at(m0, 23.4); special({ id: 'kiosk' + (q > 0 ? 'E' : 'W'), kind: 'kiosk', x, z, ry: ry(m0), hx: 2.6, hz: 2.2, h: 4.8, y: TOP }); for (let u = -2; u <= 2; u++) for (const b of [15.2, 18.5]) put('cafe', ...at(m0 + u * 3.2, b), ry(m0), q > 0 ? 4 : 2); for (const u of [18, 28, 38, 48]) put(u % 20 ? 'blossom' : 'planter', ...at(SQ.river.x + q * u, 22), 0, u % 20 ? 0.85 : 1); } }
+            if (what === 'cafe') { const m0 = (x0 + x1) / 2, [x, z] = at(m0, 23.6); special({ id: 'kiosk' + k, kind: 'kiosk', x, z, ry: ry(m0), hx: 2.6, hz: 2.2, h: 4.8, y: TOP }); for (let u = x0 + 2; u < x1 - 1.6; u += 2.6) for (const b of [15.2, 17.8]) table(...at(u, b), ry(u), k % 6); for (const u of [x0 + 1.2, x1 - 1.2]) for (const b of [21.5, 25.4]) put('planter', ...at(u, b), 0, k % 4); for (const u of [x0 + 5, x1 - 5]) put('blossom', ...at(u, 23.5), 0, 0.85); k++; }
+            else { for (const q of [1, -1]) { const m0 = SQ.river.x + q * 62, [x, z] = at(m0, 23.4); special({ id: 'kiosk' + (q > 0 ? 'E' : 'W'), kind: 'kiosk', x, z, ry: ry(m0), hx: 2.6, hz: 2.2, h: 4.8, y: TOP }); for (let u = -3; u <= 3; u++) for (const b of [15.2, 17.8]) table(...at(m0 + u * 2.6, b), ry(m0), q > 0 ? 4 : 2); for (const u of [18, 28, 38, 48]) put(u % 20 ? 'blossom' : 'planter', ...at(SQ.river.x + q * u, 22), 0, u % 20 ? 0.85 : 1); } }
         }
     }
     // ---- small places left between the blocks: a tree with seats round it, a lamp, a few tables where there is room
@@ -265,14 +273,14 @@ export function furnish(city) {
             put(i % 3 === 1 ? 'blossom' : 'tree', o.x, o.z, 0, k);
             for (let a = 0; a < (r > 5 ? 5 : 3); a++) { const [x, z] = polar(o, r > 5 ? 2.5 : 1.9, a * (r > 5 ? 72 : 120) + i * 31); put('bench', x, z, face(o, x, z, true)); }
             put('lamp', ...polar(o, Math.min(r - 0.8, 5), i * 47), 0, 1); if (r > 6) put('lamp', ...polar(o, r - 1.2, i * 47 + 180), 0, 1);
-            if (r > 4.2) for (let a = i * 20, n = 0; a < i * 20 + 360 && n < 7; a += 3.3 / (r - 0.9) * 57.3) { const [x, z] = polar(o, r - 0.9, a); n += put('cafe', x, z, face(o, x, z), i % 6) ? 1 : 0; }
+            if (r > 4.2) for (let a = i * 20, n = 0; a < i * 20 + 360 && n < 9; a += 2.6 / (r - 0.9) * 57.3) { const [x, z] = polar(o, r - 0.9, a); n += table(x, z, face(o, x, z), i % 6) ? 1 : 0; }
         });
     }
     // ---- terraces in open blocks, a tree in the closed ones
     function yards() {
         for (const y of city.yards) {
             const P = inset(y.poly.map(q => [q[0], q[1], 'x']), 1.4) || y.poly, x0 = Math.min(...P.map(q => q[0])), x1 = Math.max(...P.map(q => q[0])), z0 = Math.min(...P.map(q => q[1])), z1 = Math.max(...P.map(q => q[1])), tone = y.block % 6; let n = 0;
-            for (let x = x0 + 1; x < x1; x += 3.4) for (let z = z0 + 1; z < z1; z += 3.6) { if (!contains(P, x, z)) continue; const v = R(); if (v < 0.13) put('blossom', x, z, 0, 0.8); else if (v < 0.2) put('planter', x, z, 0, tone % 4); else if (n < 14 && v < 0.75 && y.kind !== 'court') n += put('cafe', x, z, 0.3, tone) ? 1 : 0; else if (v > 0.93) put('bench', x, z, v * 90); }
+            for (let x = x0 + 1; x < x1; x += 3.4) for (let z = z0 + 1; z < z1; z += 3.6) { if (!contains(P, x, z)) continue; const v = R(); if (v < 0.13) put('blossom', x, z, 0, 0.8); else if (v < 0.2) put('planter', x, z, 0, tone % 4); else if (n < 14 && v < 0.75 && y.kind !== 'court') n += table(x, z, 0.3, tone) ? 1 : 0; else if (v > 0.93) put('bench', x, z, v * 90); }
         }
     }
     // ---- parked cars: at the kerb of streets, on one side of lanes; 4.5 m stay free, joins and crossings too

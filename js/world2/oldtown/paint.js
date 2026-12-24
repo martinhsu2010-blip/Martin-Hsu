@@ -1,9 +1,11 @@
-// T-032 L3b-2: the texture of the old town: one array of 16 layers (as many pixels as one 1024 x 1024 atlas),
+// T-032 L3b-2: the texture of the old town: one array of 18 layers: 16 painted here (as many pixels as one
+// 1024 x 1024 atlas) and the two of the shops of T-036 (../shops.js),
 // painted in slices on the worker. Walls and roofs are painted nearly white: the house gives the colour.
 import { random } from './plan.js';
+import { paintShops } from '../shops.js';
 
-const TAU = Math.PI * 2, N = 16;
-export const L = { PLASTER: 0, ASHLAR: 1, BRICK: 2, SLATE: 3, TILE: 4, ZINC: 5, SETTS: 6, SLABS: 7, ASPHALT: 8, GRASS: 9, LEAF: 10, PETAL: 11, WOOD: 12, GOODS: 13, FONT: 14, NOISE: 15 };
+const TAU = Math.PI * 2, N = 18;
+export const L = { PLASTER: 0, ASHLAR: 1, BRICK: 2, SLATE: 3, TILE: 4, ZINC: 5, SETTS: 6, SLABS: 7, ASPHALT: 8, GRASS: 9, LEAF: 10, PETAL: 11, WOOD: 12, GOODS: 13, FONT: 14, NOISE: 15, ROOMS: 16 };
 // Letters of the signs, 8 x 5 cells; goods and small pictures, 4 x 4 cells (row 0 at the top of the picture).
 export const GLYPHS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789&.'-";
 export const GOODS = { fruit: 0, flowers: 1, bread: 2, cheese: 3, crafts: 4, 'hot food': 5, greens: 6, books: 7, clock: 8, menu: 9, rose: 10, geranium: 11, cloth: 12, crates: 13, mosaic: 14, iron: 15 };
@@ -75,6 +77,8 @@ export function* paintLayers(size) {
         for (let j = 0; j < size; j++) for (let i = 0; i < size; i++) { const x = i / size * n, y = j / size * n, a = Math.floor(x), b = Math.floor(y), s = e(x - a), t = e(y - b), h = (u, w) => v[(w % n) * n + u % n]; px[(j * size + i) * 4 + q] = 255 * ((h(a, b) * (1 - s) + h(a + 1, b) * s) * (1 - t) + (h(a, b + 1) * (1 - s) + h(a + 1, b + 1) * s) * t); px[(j * size + i) * 4 + 3] = 255; }
         yield;
     }
-    data.set(px, 15 * size * size * 4);
+    data.set(px, 15 * size * size * 4); yield;
+    // 16 and 17 the walls and the pieces of the shops
+    yield* paintShops(data, size, L.ROOMS);
     return data;
 }

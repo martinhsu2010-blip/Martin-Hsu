@@ -3,7 +3,8 @@
 // Blocks are the cells of a Voronoi diagram whose points stand in mirrored pairs on both sides of every street, so
 // that the cells end at the streets; every other border between two cells is a foot passage. All blocks are convex.
 // A block is one of KINDS; its houses stand in rings: a rectangle per house along each side, one at each corner.
-import { TRADES, KEYS, naming } from './names.js';
+import { KEYS, LET, roomOf, naming } from './names.js';
+import { VARIANTS } from '../shops.js';
 import { furnish } from './place.js';
 import { STREETS, SQUARES, SQ, EDGE, quad, spans, lineGap, inside, ground, south, QUAY } from './land.js';
 
@@ -293,9 +294,10 @@ function rows(city, base, C, level) {
     else if (rc > 0.25) put(city, base, core, 'core', level + 1, null);
 }
 const choose = (R, W) => { let t = 0; for (const v of W) t += v; let v = R() * t; for (let i = 0; i < W.length; i++) if ((v -= W[i]) < 0) return i; return W.length - 1; };
+// Of two sides of one length the first is the front: engines differ in the last digits of sin() and hypot().
 function put(city, base, P, kind, level, last, tower = false, wing = false) {
     if (level && area(P) < 1) return last;            // nothing is left between the rows
-    const { b, H } = base, m = centre(P), man = base.man, F = P.map((p, i) => i).filter(i => !['party', 'rear'].includes(P[i][2])), front = F.length ? F.reduce((a, i) => unit(P[i], P[(i + 1) % P.length])[2] > unit(P[a], P[(a + 1) % P.length])[2] ? i : a) : 0;
+    const { b, H } = base, m = centre(P), man = base.man, F = P.map((p, i) => i).filter(i => !['party', 'rear'].includes(P[i][2])), front = F.length ? F.reduce((a, i) => unit(P[i], P[(i + 1) % P.length])[2] > unit(P[a], P[(a + 1) % P.length])[2] + 0.01 ? i : a) : 0;
     let style = choose(H, man), wall = pick(H, WALLS[style]); if (last && last.wall === wall) wall = WALLS[style][(WALLS[style].indexOf(wall) + 1 + Math.floor(H() * (WALLS[style].length - 1))) % WALLS[style].length];
     const mid = i => { const p = P[i], q = P[(i + 1) % P.length]; return [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2]; }, y = Math.max(ground(...mid(front)), ground(...m) - 0.4), low = Math.min(...P.map(p => ground(p[0], p[1]))) - 0.6;
     let floors = Math.round(base.floors + (H() - 0.5) * 2.2) - level * (1 + (H() < 0.5 ? 1 : 0)); floors = Math.max(level ? 3 : 5, Math.min(7, floors)); if (kind === 'core') floors = Math.max(3, floors - 1);
@@ -317,7 +319,7 @@ function put(city, base, P, kind, level, last, tower = false, wing = false) {
 }
 // A single large building on the whole block: tall storeys, a crown in the middle.
 function grand(city, base, P) {
-    const { b, H } = base, m = centre(P), F = P.map((_, i) => i), front = F.reduce((a, i) => { const v = k => ({ square: 40, street: 25, lane: 12 })[sideOf(P[k][2])] || 0, l = k => unit(P[k], P[(k + 1) % P.length])[2]; return v(i) + l(i) > v(a) + l(a) ? i : a; });
+    const { b, H } = base, m = centre(P), F = P.map((_, i) => i), front = F.reduce((a, i) => { const v = k => ({ square: 40, street: 25, lane: 12 })[sideOf(P[k][2])] || 0, l = k => unit(P[k], P[(k + 1) % P.length])[2]; return v(i) + l(i) > v(a) + l(a) + 0.01 ? i : a; });
     const p = P[front], q = P[(front + 1) % P.length], y = Math.max(ground((p[0] + q[0]) / 2, (p[1] + q[1]) / 2), ground(...m) - 0.4), floors = b.use === 'hotel' ? 6 : 4, sh = b.use === 'hotel' ? 3.5 : 4.4, gh = 5.6;
     city.houses.push({ id: city.houses.length, block: b.id, kind: 'grand', use: b.use, level: 0, P, F, front, x: m[0], z: m[1], y, low: Math.min(...P.map(r => ground(r[0], r[1]))) - 0.6, hill: 0, floors, sh, gh, h: gh + (floors - 1) * sh, style: b.use === 'hotel' ? 0 : pick(H, [0, 1, 0]), wall: pick(H, WALLS[0]), trim: TRIM[0], accent: Math.floor(H() * SHUTTER.length), form: b.use === 'hotel' ? 'mansard' : pick(H, ['hip', 'mansard', 'flat']), roof: pick(H, ROOFS[pick(H, ['copper', 'zinc', 'slate'])]), rise: 4.6, seed: Math.floor(H() * 256), shop: b.use === 'hotel' || b.use === 'gallery' ? { awning: pick(H, AWNING), cloth: pick(H, AWNING), trade: '', name: '' } : null, built: b.built });
 }
@@ -337,15 +339,20 @@ function arcades(city) {
         city.blocks.push(b);
     });
 }
-// Every shop has a trade its neighbours do not have and a name of its own. On squares there is more to eat.
+// Every shop has a trade and a room its neighbours do not have and a name of its own. On squares there is more to eat.
 function shops(city) {
+    // A shop needs a front one can stand before.
+    for (const h of city.houses) if (h.shop) { const a = h.P[h.front]; if (sideOf(a[2]) === 'edge' || unit(a, h.P[(h.front + 1) % h.P.length])[2] < 2.2) h.shop = null; }
     const R = random(SEED + 7), name = naming(), S = city.houses.filter(h => h.shop), used = Object.fromEntries(KEYS.map(k => [k, 0]));
     for (const h of S) { const a = h.P[h.front], b = h.P[(h.front + 1) % h.P.length]; h.at = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; }
+    // Hotels and galleries first: the building says what they are.
+    const give = (h, t) => { h.shop.trade = t; h.shop.name = name(t); h.shop.variant = used[t]++ % VARIANTS; };
+    for (const h of S) if (h.use) give(h, h.use);
     S.forEach((h, i) => {
-        const taken = new Set(); for (let k = 0; k < i; k++) if (Math.abs(S[k].at[0] - h.at[0]) < 27 && Math.hypot(S[k].at[0] - h.at[0], S[k].at[1] - h.at[1]) < 27) taken.add(S[k].shop.trade);
+        if (h.use) return;
+        const taken = new Set(); S.forEach((q, k) => { if ((k < i || q.use) && Math.abs(q.at[0] - h.at[0]) < 27 && Math.hypot(q.at[0] - h.at[0], q.at[1] - h.at[1]) < 27) taken.add(roomOf(q.shop.trade)); });
         const eat = sideOf(h.P[h.front][2]) === 'square' ? 1.9 : 1; let best = '', v = Infinity;
-        for (const k of KEYS) { if (taken.has(k)) continue; const w = ['cafe', 'restaurant', 'icecream', 'bakery', 'bar'].includes(k) ? 1.5 * eat : k === 'gym' ? 0.3 : 1, q = (used[k] + 1) / w * (0.8 + 0.4 * R()); if (q < v) { v = q; best = k; } }
-        h.shop.trade = best; h.shop.name = name(best); used[best]++;
+        for (const k of LET) { if (taken.has(roomOf(k))) continue; const w = ['cafe', 'restaurant', 'icecream', 'bakery', 'bar'].includes(k) ? 1.5 * eat : k === 'gym' ? 0.3 : 1, q = (used[k] + 1) / w * (0.8 + 0.4 * R()); if (q < v) { v = q; best = k; } }
+        give(h, best);
     });
-    void TRADES;
 }

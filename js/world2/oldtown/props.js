@@ -3,9 +3,9 @@
 import { Mesh, tile, plain, light, stripes, mapped, shine, pic, M, lin } from './mesh.js';
 import { L } from './paint.js';
 import { boxOf } from './houses.js';
+import { SET, SET_KINDS, setGeo, setMask } from '../shops.js';
 
-const TINT = m => ({ ...m, t: 1 }), IRON = plain(0x2a3230), WHITE = plain(0xf1ece0), CANE = plain(0xb98a55), set = (m, n) => ({ ...m, t: 10 * n });
-const chair = (g, x, z, ry, m = CANE) => { const s = Math.sin(ry), c = Math.cos(ry), at = (u, v) => [x + u * c + v * s, z - u * s + v * c]; let p = at(0, 0); g.box(p[0], 0.45, p[1], 0.21, 0.025, 0.21, m, ry, 'frblt'); p = at(0, -0.2); g.box(p[0], 0.7, p[1], 0.2, 0.23, 0.02, m, ry, 'fbt'); for (const [u, v] of [[-0.17, 0.17], [0.17, 0.17], [-0.17, -0.17], [0.17, -0.17]]) { p = at(u, v); g.box(p[0], 0.21, p[1], 0.018, 0.21, 0.018, IRON, ry, 'fr'); } };
+const TINT = m => ({ ...m, t: 1 }), IRON = plain(0x2a3230), set = (m, n) => ({ ...m, t: 10 * n });
 const crown = (g, layer, list) => { for (const [x, y, z, r, turn] of list) for (let k = 0; k < 3; k++) { const a = turn + k * Math.PI / 3, c = Math.cos(a) * r, s = Math.sin(a) * r, m = { l: layer, k: 1, t: 1, p: 0, c: [1, 1, 1] }, n = [x, y, z]; quadOut(g, [x - c, y - r * 0.86, z - s], [x + c, y - r * 0.86, z + s], [x + c, y + r * 0.86, z + s], [x - c, y + r * 0.86, z - s], m, n); } };
 // Leaves are lit as a ball about their middle, or crossed cards would flash as one walks round them.
 function quadOut(g, a, b, c, d, m, o) { const k = g.count, uv = [[0, 1], [1, 1], [1, 0], [0, 0]]; [a, b, c, d].forEach((p, i) => { let nx = p[0] - o[0], ny = p[1] - o[1] + 0.35, nz = p[2] - o[2]; const l = Math.hypot(nx, ny, nz) || 1; g.vertex(p, nx / l, ny / l, nz / l, ...uv[i], m); }); for (const i of [0, 1, 2, 0, 2, 3]) g.index(k + i); }
@@ -17,18 +17,8 @@ const MAKE = {
     // A lamp with three lanterns on a fluted iron mast.
     lamp(g, fine) { const m = M.green, n = fine ? 7 : 4; g.turn(0, 0, [[0.24, -0.1], [0.24, 0.3], [0.13, 0.5], [0.075, 1], [0.06, 3.6], [0.09, 3.75], [0.03, 4.5]], n, m); for (const x of [-0.55, 0.55]) { g.box(x / 2, 3.72, 0, 0.28, 0.025, 0.025, m, 0, 'fbtu'); lantern(g, x, 3.35, m); } lantern(g, 0, 4.25, m); },
     bench(g) { const w = M.wood; for (const z of [-0.12, 0.06, 0.22]) g.box(0, 0.45, z, 0.95, 0.022, 0.075, w, 0, 'frblt'); for (const y of [0.64, 0.82]) g.box(0, y, -0.25, 0.95, 0.07, 0.02, w, 0, 'fbt'); for (const x of [-0.8, 0.8]) { g.box(x, 0.22, 0.05, 0.03, 0.22, 0.24, IRON, 0, 'frbl'); g.box(x, 0.65, -0.28, 0.03, 0.24, 0.02, IRON, 0, 'frbl'); } },
-    cafe(g, fine) {
-        g.turn(0, 0, [[0.2, 0], [0.03, 0.05], [0.03, 0.7], [0.4, 0.72], [0.4, 0.745], [0.01, 0.745]], fine ? 10 : 6, WHITE); g.box(0, 1.5, 0, 0.025, 0.78, 0.025, WHITE, 0, 'frbl');
-        for (const [x, z, r] of [[0, -0.74, 0], [0.74, 0, -Math.PI / 2], [0, 0.74, Math.PI], [-0.74, 0, Math.PI / 2]]) chair(g, x, z, r);
-        const n = fine ? 8 : 6, P = (k, r, y) => [r * Math.sin(k / n * 6.2832 + 0.39), y, r * Math.cos(k / n * 6.2832 + 0.39)]; for (let k = 0; k < n; k++) { g.facet(P(k, 1.3, 2.25), P(k + 1, 1.3, 2.25), [0, 2.75, 0], k % 2 ? TINT(plain(0xffffff)) : plain(0xf4eee0)); g.facet(P(k + 1, 1.3, 2.25), P(k, 1.3, 2.25), [0, 2.72, 0], plain(0xcfc4b0)); g.quad(P(k, 1.3, 2.07), P(k + 1, 1.3, 2.07), P(k + 1, 1.3, 2.25), P(k, 1.3, 2.25), k % 2 ? TINT(plain(0xffffff)) : plain(0xf4eee0)); }
-        g.box(0, 0.83, 0, 0.05, 0.08, 0.05, light(0xffc070, 90), 0.4, 'frblt');
-    },
-    bistro(g, fine) { g.turn(0, 0, [[0.16, 0], [0.025, 0.04], [0.025, 0.7], [0.31, 0.72], [0.31, 0.74], [0.01, 0.74]], fine ? 8 : 5, WHITE); chair(g, -0.64, 0, Math.PI / 2, TINT(plain(0xffffff))); chair(g, 0.64, 0, -Math.PI / 2, TINT(plain(0xffffff))); g.box(0.05, 0.8, 0, 0.035, 0.06, 0.035, light(0xffc070, 90), 0, 'frblt'); },
     planter(g) { g.box(0, 0.28, 0, 0.55, 0.28, 0.55, M.stone); g.box(0, 0.57, 0, 0.58, 0.03, 0.58, M.pale, 0, 'frblt'); boxOf(g, 0, 0.74, 0, 0.48, 0.17, 0.48, 'geranium'); for (let k = 0; k < 2; k++) g.facet([-0.2 + k * 0.4, 0.9, 0.2], [0.1 + k * 0.1, 0.9, -0.2], [0, 1.35, 0], plain(0x4f8f3a)); g.turn(0, 0, [[0.34, 0.88], [0.4, 1.15], [0, 1.6]], 6, tile(L.GRASS, 0xbfe08a, 12)); },
     pot(g) { g.turn(0, 0, [[0.2, 0], [0.3, 0.42], [0.33, 0.46], [0.27, 0.46]], 7, TINT(plain(0xffffff))); g.turn(0, 0, [[0.26, 0.44], [0.36, 0.72], [0.24, 1.0], [0, 1.18]], 7, mapped(L.GOODS, 0xffffff)); fixUv(g, 'geranium'); },
-    // Crates (0) or buckets of flowers (1) on a stand before a shop.
-    crate(g) { for (const [n, a, b] of [[1, 'fruit', 'greens'], [2, 'flowers', 'flowers']]) { g.box(0, 0.24, -0.1, 0.9, 0.24, 0.24, set(tile(L.WOOD, 0x9a7048, 14), n), 0, 'frblt'); g.box(0, 0.12, 0.24, 0.9, 0.12, 0.12, set(tile(L.WOOD, 0x8a6440, 14), n), 0, 'frblt'); boxOf(g, -0.45, 0.58, -0.1, 0.42, 0.1, 0.22, a, 0, 10 * n); boxOf(g, 0.45, 0.58, -0.1, 0.42, 0.1, 0.22, b, 0, 10 * n); boxOf(g, 0, 0.31, 0.24, 0.85, 0.07, 0.11, a, 0, 10 * n); } },
-    menu(g) { for (const q of [1, -1]) { const m = mapped(L.GOODS, 0xffffff, 20), z = q * 0.03, d = q * 0.22, P = (x, y) => [x, y, z + d * (1 - y)]; q > 0 ? g.quad(P(-0.28, 0.05), P(0.28, 0.05), P(0.28, 1), P(-0.28, 1), m, pic('menu')) : g.quad(P(0.28, 0.05), P(-0.28, 0.05), P(-0.28, 1), P(0.28, 1), m, pic('menu')); } },
     bollard(g, fine) { g.turn(0, 0, [[0.13, -0.05], [0.09, 0.12], [0.075, 0.72], [0.12, 0.78], [0.1, 0.9], [0, 0.98]], fine ? 7 : 4, M.green); },
     car(g, fine) {
         const body = TINT({ l: 0, k: 8, t: 1, p: 34, c: [1, 1, 1] }), glass = shine(0x1c2428, 120), rub = plain(0x1c1d1f), S = [[-2.2, 0.42, 0.62], [-2.12, 0.82, 0.78], [-1.5, 0.92, 0.84], [-1.0, 0.95, 0.84], [0.9, 0.92, 0.84], [1.75, 0.8, 0.82], [2.18, 0.6, 0.7]];
@@ -59,6 +49,22 @@ const MAKE = {
 function lantern(g, x, y, m) { g.box(x, y + 0.02, 0, 0.13, 0.19, 0.13, light(0xffd9a0, 105), 0, 'frbl'); g.turn(x, 0, [[0.2, y + 0.2], [0.03, y + 0.4]], 4, m, Math.PI / 4); g.box(x, y - 0.2, 0, 0.09, 0.03, 0.09, m, 0, 'frblu'); }
 // Round shapes made by turn() with a picture: their uv go into its cell.
 function fixUv(g, name) { const P = pic(name), a = P[0], c = P[2]; for (let i = 0; i < g.count; i++) if (g.mat[i * 4 + 1] === 1 && g.mat[i * 4] === L.GOODS) { const u = g.tex[i * 2] / 4 % 1, v = g.tex[i * 2 + 1] / 3 % 1; g.tex[i * 2] = a[0] + (c[0] - a[0]) * Math.abs(u); g.tex[i * 2 + 1] = a[1] + (c[1] - a[1]) * Math.abs(v); } }
-export const KINDS = Object.keys(MAKE);
-export function prop(kind, fine = true) { const g = new Mesh(600); MAKE[kind](g, fine); return g; }
+// ---- the sets of T-036 (../shops.js): tables of the terraces and what stands before the shops. Each pool holds only
+// its own parts of the shared meshes, so that nothing hidden is drawn; a table without its parasol is an instance in the
+// pool of the same table (the mask in iCell.w, SET_GLSL). CANDLE is one part more, of the old town: a light on the table.
+export const POOL = { bistroPlain: 'bistro', squarePlain: 'square' }, PLAIN_FAR = 0.36, CANDLE = 7;
+export const maskOf = kind => setMask(kind) + (SET[kind].mesh === 'seats' ? 1 << CANDLE : 0);
+function setOf(g, kind, fine) {
+    const S = SET[kind], all = new Mesh(3000), skin = (hex, wood) => wood ? tile(L.WOOD, hex, 14) : plain(hex);
+    setGeo(all, S.mesh, skin, fine); if (S.mask & 0b110000 && S.mesh === 'seats') setGeo(all, 'shades', skin, fine);
+    const at = new Map(), v3 = (a, i, k) => [a[i * k], a[i * k + 1], a[i * k + 2]];
+    for (let t = 0; t < all.n; t += 3) if (S.mask >> Math.floor(all.mat[all.i[t] * 4 + 2] / 10) & 1) for (let q = 0; q < 3; q++) {
+        const i = all.i[t + q];
+        if (!at.has(i)) { at.set(i, g.count); const [x, y, z] = v3(all.nor, i, 4), l = Math.hypot(x, y, z), [m0, m1, m2] = v3(all.mat, i, 4); g.vertex(v3(all.pos, i, 3), x / l, y / l, z / l, all.tex[i * 2], all.tex[i * 2 + 1], { l: m0, k: m1, t: m2, p: all.mat[i * 4 + 3], c: v3(all.col, i, 4).map(c => c / 255) }); }
+        g.index(at.get(i));
+    }
+    if (S.mesh === 'seats') { const h = kind === 'high' ? 1.045 : 0.75; g.box(0.06, h + 0.05, 0.05, 0.035, 0.05, 0.035, { ...light(0xffc070, 90), t: 10 * CANDLE }, 0.4, 'frblt'); }
+}
+export const KINDS = [...Object.keys(MAKE), ...SET_KINDS.filter(k => !POOL[k])];
+export function prop(kind, fine = true) { const g = new Mesh(600); if (SET[kind]) setOf(g, kind, fine); else MAKE[kind](g, fine); return g; }
 export const PAINT = [0xe8e4da, 0x2a3a4a, 0x8a2f2a, 0x5a7a6a, 0xb8bcbe, 0x1f2224, 0xc8a45a, 0x3f6a8a], CLOTH = [0xb23a34, 0x2f6f5f, 0x2c5480, 0xd39a3a, 0x8a3a5a, 0xc8643a], POTS = [0xb0643c, 0x9a5236, 0x5a7f8a, 0xd8c8a8];
