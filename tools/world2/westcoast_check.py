@@ -67,6 +67,14 @@ t.WALK = city(t.WALK[:_a]) + """const ox = L.PIERS[0], X = (p, u, v = 0) => [p.a
         const r = M.walk(pts, L.floorAt(...pts[0]) ?? h.y + S.y1, null, 700); out.doors++; const up = r.end[1] - h.y; if (Math.hypot(r.end[0] - pts[2][0], r.end[2] - pts[2][1]) > 1.7 || Math.abs(up) > 0.6 || r.low < -0.5) out.bad.push(['door', h.id, h.kit, +up.toFixed(2), r]); if (out.doors % 10 === 0) await C.wait(0);
     }
     M.stop(); out.metres""", 1)
+# The parked cable car stands in one lane of its street: drive round it, between it and the kerb.
+_a = 'const c = at(s, dir > 0 ? u : long - u, dir * off);'
+assert t.RIDE.count(_a) == 1
+t.RIDE = t.RIDE.replace(_a, "const q0 = dir > 0 ? u : long - u, by = s.id === 'cable' && dir < 0 ? Math.max(0, Math.min(1, (22 - Math.abs(q0 - 640)) / 12)) * 2.6 : 0, c = at(s, q0, dir * (off + by));")
+# In a sharp corner the point beside the street jumps past the car: then it moves on by itself (`wide` still tells how far off it was).
+_a = 'if (q <= 0) break; u +='
+assert t.RIDE.count(_a) == 1 and t.RIDE.count('let n = 0, slow = 99,') == 1
+t.RIDE = t.RIDE.replace(_a, 'if (q <= 0) { if (!k && ++idle > 40) { idle = 0; u += 1; } break; } idle = 0; u +=').replace('let n = 0, slow = 99,', 'let n = 0, idle = 0, slow = 99,')
 # The way is looked for every 0.75 m, away from trees and shelters where the pavement leaves room.
 for _p, _q in (('O = [0.5, 0.35, 0.65, 0.2, 0.8, 0.95]', 'O = [0.5, 0.4, 0.6, 0.3, 0.7, 0.2, 0.8, 0.95]'), ('q += 1.5) {', 'q += 0.75) {'), ('const t = last === null ? Math.abs(o - 0.5) : Math.abs(o - last);', 'const t = Math.abs(o - (last ?? 0.5)) + (C.free(c.x, c.y, c.z, 0.85) ? 0 : 1); if (last !== null && Math.abs(o - last) > 0.31) continue;'),
                ("if (!best || last !== null && best[0] > 0.45) { broken", "if (!best) { broken"), ('pts.length < 8', 'pts.length < 16'), ('out.metres += pts.length * 1.5', 'out.metres += pts.length * 0.75')):
