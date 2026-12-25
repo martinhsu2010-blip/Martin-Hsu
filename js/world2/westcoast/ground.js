@@ -31,17 +31,17 @@ export const onPath = (x, z) => { parkPaths(); for (const i of pathHash.at(x, z)
 
 let EDGES = null; const store = new Map();
 // The exact pieces of one square: { walk, plot, sand, lip }.
-export function pieces(id) {
-    if (store.has(id)) return store.get(id);
+export function pieces(id, whole = false) {
+    if (!whole && store.has(id)) return store.get(id);
     if (!EDGES) { const { P, T } = triangulate(EDGE); EDGES = []; for (let k = 0; k < T.length; k += 3) EDGES.push([P[T[k]], P[T[k + 1]], P[T[k + 2]]]); }
     const [x0, z0, x1, z1] = boxOf(id), Q = [[x0, z0], [x1, z0], [x1, z1], [x0, z1]]; let rest = [];
     if (!crosses(x0, z0, x1, z1)) { if (inside((x0 + x1) / 2, (z0 + z1) / 2)) rest = [Q]; } else for (const t of EDGES) { const [i] = split(Q, t); if (i) rest.push(i); }
-    const sand = [], lip = []; for (let i = 1; i < SAND.length && rest.length; i++) { const a = SAND[i - 1], b = SAND[i]; if (b[1] < z0 || a[1] > z1) continue; const [s, o] = carve(rest, [[a[0], a[1]], [a[0] + 400, a[1]], [b[0] + 400, b[1]], [b[0], b[1]]]); if (!s.length) continue; rest = o; const [l, w] = carve(s, [[a[0], a[1]], [a[0] + 1.2, a[1]], [b[0] + 1.2, b[1]], [b[0], b[1]]]); lip.push(...l); sand.push(...w); }
+    if (whole) return rest; const sand = [], lip = []; for (let i = 1; i < SAND.length && rest.length; i++) { const a = SAND[i - 1], b = SAND[i]; if (b[1] < z0 || a[1] > z1) continue; const [s, o] = carve(rest, [[a[0], a[1]], [a[0] + 400, a[1]], [b[0] + 400, b[1]], [b[0], b[1]]]); if (!s.length) continue; rest = o; const [l, w] = carve(s, [[a[0], a[1]], [a[0] + 1.2, a[1]], [b[0] + 1.2, b[1]], [b[0], b[1]]]); lip.push(...l); sand.push(...w); }
     for (const k of roadHash.in(x0, z0, x1, z1)) { if (!rest.length) break; rest = carve(rest, ROADS[k])[1]; }
     const walk = []; for (const k of walkHash.in(x0, z0, x1, z1)) { if (!rest.length) break; const [i, o] = carve(rest, WALKWAYS[k]); walk.push(...i); rest = o; }
     const r = { walk, plot: rest, sand, lip }; store.set(id, r); return r;
 }
-export const forget = () => { store.clear(); RIB = null; YARD = null; PATHS = null; };
+export const forget = () => { store.clear(); RIB = null; PLAIN = null; YARD = null; PATHS = null; };
 
 // ---- draping: polygon P of a square on the ground, `up` above it, no farther from it than tol
 const SQ = 16, flat = new Map(); let deep = 0;
@@ -58,7 +58,7 @@ function drape(g, P, up, m, tol, i, j, n) {
 export const lay = (g, id, P, up, m, tol) => { const [x, z] = boxOf(id); drape(g, P, up, m, tol, x / 4, z / 4, SQ); };
 
 // ---- ribbons of the streets with their markings, in the square of their middle
-let RIB = null, YARD = null;
+let RIB = null, YARD = null, PLAIN = null;
 const at = (s, q, o) => { const i = along(s, q).i, k = Math.abs(q - s.S[i]) < 1e-6 ? i : Math.abs(q - s.S[i + 1]) < 1e-6 ? i + 1 : -1; if (k >= 0) return [s.p[k][0] + s.N[k][0] * o, s.p[k][1] + s.N[k][1] * o]; const a = along(s, q); return [a.x + a.nx * o, a.z + a.nz * o]; };
 export const zebras = [];      // { s, q, w }: middle of a crossing, for signals and lowered kerbs
 function ribbons() {
@@ -76,6 +76,12 @@ function ribbons() {
     }
     for (const j of junctions) for (const c of j.corners) { const m = c.arc[2]; put(m[0], m[1], { P: c.fan, fan: true, mark: 0, half: 4 }); }
     return RIB;
+}
+// The streets as seen from the horizon: long pieces without markings at the crossings.
+function plain() {
+    if (PLAIN) return PLAIN; PLAIN = new Map(); for (const s of streets) { const base = s.half > 6 ? 2 : s.half >= 3.2 ? 1 : 3, link = s.k === 'link' ? linkEnds()?.get(s.id) : null, Q = [0]; for (const c of s.S.slice(1)) { const l = Q.at(-1), n = Math.ceil((c - l) / (link ? 16 : 64)); for (let k = 1; k <= n; k++) Q.push(l + (c - l) * k / n); }
+        for (let k = 1; k < Q.length; k++) { const a = Q[k - 1], b = Q[k], c = along(s, (a + b) / 2), i = cellOf(c.x, c.z); (PLAIN.get(i) || PLAIN.set(i, []).get(i)).push({ s, a, b, ha: halfAt(s, a), hb: halfAt(s, b), mark: base, half: halfAt(s, (a + b) / 2), out: !!link && (a + b) / 2 < link.q, up: 0 }); } }
+    return PLAIN;
 }
 export const crossings = () => { ribbons(); return zebras; };
 // A piece of a street from q0 to q1 and from o0 to o1 across, split where the ground leaves it.
@@ -100,9 +106,10 @@ function yardsOf(plan) {
     return YARD;
 }
 export function ground(g, leaf, id, lod, plan) {
+    if (lod < 0) { horizon(g, id); return; }
     const near = lod === 2, tol = near ? 0.012 : lod ? 0.06 : 0.4, p = pieces(id), [x0, z0, x1, z1] = boxOf(id), on = (list, up, m) => { for (const P of list) lay(g, id, P, up, m, tol); }; let rest = p.plot;
     for (const q of poolsOf(plan)) if (q.x > x0 - 6 && q.x < x1 + 6 && q.z > z0 - 6 && q.z < z1 + 6) rest = carve(rest, cornersOf({ x: q.x + Math.sin(q.ry) * (q.hz + 1.6), z: q.z + Math.cos(q.ry) * (q.hz + 1.6), ry: q.ry, w: q.hx * 2 + 3.4, d: q.hz * 2 + 3.2 }))[1];
-    if (lod && rest.length) { const Y = yardsOf(plan), ids = [...Y.hash.in(x0, z0, x1, z1)].sort((a, b) => a - b); for (const k of ids) { if (!rest.length) break; const [P, m] = Y.list[k], [i, o] = carve(rest, P); on(i, CURB, m); rest = o; } parkPaths(); for (const k of pathHash.in(x0, z0, x1, z1)) { const [i, o] = carve(rest, PATHS[k]); on(i, CURB, PATH); rest = o; } }
+    if (lod > 0 && rest.length) { const Y = yardsOf(plan), ids = [...Y.hash.in(x0, z0, x1, z1)].sort((a, b) => a - b); for (const k of ids) { if (!rest.length) break; const [P, m] = Y.list[k], [i, o] = carve(rest, P); on(i, CURB, m); rest = o; } parkPaths(); for (const k of pathHash.in(x0, z0, x1, z1)) { const [i, o] = carve(rest, PATHS[k]); on(i, CURB, PATH); rest = o; } }
     on(rest, CURB, turf); on(p.walk, CURB, WALK); on(p.sand, -0.1, BEACH); on(p.lip, (x, z) => CURB - 0.24 * Math.max(0, Math.min(1, (x - sandX(z)) / 1.2)), near ? PROMENADE : BEACH);
     for (const r of ribbons().get(id) || []) {
         const m = road(r.mark + (r.rail || 0), r.half); m.t = 0; if (r.fan) { const P = r.P; for (let i = 1; i < P.length - 1; i++) { const T = [P[0], P[i], P[i + 1]], b = bounds(T); void b; clipped(g, T, m, tol); } continue; }
@@ -112,6 +119,12 @@ export function ground(g, leaf, id, lod, plan) {
         for (const k of [0, 1]) { const A0 = v[k ? 3 : 0], B0 = v[k ? 2 : 1], c = along(s, (a + b) / 2), d = k ? -1 : 1, e = (q, w, f) => [q[0] + c.nx * d * w, q[1] - f, q[2] + c.nz * d * w], A = e(A0, 1.1, 0.06), B = e(B0, 1.1, 0.06); if (k) { g.quad(B0, A0, A, B, SHOULDER); g.quad(B, A, e(A0, 2.4, 1.3), e(B0, 2.4, 1.3), DIRT); } else { g.quad(A0, B0, B, A, SHOULDER); g.quad(A, B, e(B0, 2.4, 1.3), e(A0, 2.4, 1.3), DIRT); } }
     }
     rim(g, id, lod); if (near) kerbs(g, ribbons().get(id) || []); void leaf; void mapped;
+}
+// From the horizon: the bare ground a little lower, pavements and streets as long strips above each other.
+function horizon(g, id) {
+    for (const P of pieces(id, true)) { const m = bounds(P), beach = (m[0] + m[2]) / 2 > sandX((m[1] + m[3]) / 2); lay(g, id, P, -1.4, beach ? BEACH : turf, 1); }
+    for (const r of plain().get(id) || []) { const m = road(r.mark, r.half); m.t = 0; if (r.out) { const H = (q, o) => { const p = at(r.s, q, o); return [p[0], linkY(r.s, q), p[1]]; }; g.quad(H(r.a, r.ha), H(r.b, r.hb), H(r.b, -r.hb), H(r.a, -r.ha), m); continue; } patch(g, r, r.a, r.b, -1, 1, m, 0.8, 0); r.up = -0.5; const w = 1 + r.s.walk / r.half; for (const [a, b] of [[-w, -1], [1, w]]) patch(g, r, r.a, r.b, a, b, WALK, 0.8, 0); r.up = 0; }
+    rim(g, id, 0);
 }
 // A polygon that may cross the border of its square: cut at the 64 m lines, then draped.
 function clipped(g, P, m, tol) { const b = bounds(P); for (let i = Math.floor(b[0] / CELL); i <= Math.floor(b[2] / CELL); i++) for (let j = Math.floor(b[1] / CELL); j <= Math.floor(b[3] / CELL); j++) { const x = i * CELL, z = j * CELL; let Q = P; for (const [ax, az, bx, bz] of [[x, z, x + CELL, z], [x + CELL, z, x + CELL, z + CELL], [x + CELL, z + CELL, x, z + CELL], [x, z + CELL, x, z]]) { if (Q) Q = cut(Q, ax, az, bx, bz, 1, 1e-4); } if (Q) drape(g, Q, 0, m, tol, x / 4, z / 4, SQ); } }

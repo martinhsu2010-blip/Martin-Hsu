@@ -10,8 +10,8 @@ import { CURB, streets, byId, halfAt, along, nearest, streetAt, onRoad, inRing, 
 
 export { EDGE, SAND, BRIDGE };
 export const REPLACES = ['midvale', 'farmgate', 'eastfield', 'downside'];
-export const FILES = ['land', 'data', 'net', 'index', 'worker', 'jobs', 'plan', 'kits', 'houses', 'geo', 'ground', 'parts', 'homes', 'shops', 'tower', 'landmarks', 'props', 'solids', 'signs', 'material', 'paint'].map(f => 'westcoast/' + f + '.js')
-    .concat('tokyo/arena.js', 'fountains.js', 'shops.js', ...['geometry', 'material', 'plan', 'signs', 'axes', 'homes', 'residences'].map(f => `cbd/${f}.js`), ...['geo', 'material', 'plan', 'land', 'streets', 'water'].map(f => `bay/${f}.js`));
+// Everything the city is made of (kept for the next start without a network, see ../index.js).
+export const FILES = Object.entries({ 'bay': 'geo land material plan streets water', 'cbd': 'axes geometry homes material plan residences signs', '': 'fountains roads shops', 'tokyo': 'arena facade geo material paint signs', 'westcoast': 'data geo ground homes houses index jobs kits land landmarks material net paint parts pieces plan props shops signs sky solids tower worker' }).flatMap(([d, l]) => l.split(' ').map(f => (d ? d + '/' : '') + f + '.js'));
 const hyp = Math.hypot, ss = t => { t = t < 0 ? 0 : t > 1 ? 1 : t; return t * t * (3 - 2 * t); }, clamp = (v, a, b) => v < a ? a : v > b ? b : v, mix = (a, b, t) => a + (b - a) * t;
 
 // ---- the line of the city: inside it the terrain is dug away and the city draws everything
