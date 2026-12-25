@@ -7606,7 +7606,10 @@
                     this.body.velocity.y = 6.2;
                 }
 
-                this.group.position.set(this.body.position.x, this.body.position.y - 0.9, this.body.position.z);
+                // The support clamp above holds the body 0.32 m higher than the capsule needs: lower the model by 0.17, the depth that
+                // leaves downtown pavements (0.15 over the clamp height) level with the soles. Continuous through jumps and steps.
+                const held = this.body.position.y - tH, sink = Math.max(0, Math.min(0.17, held - 1, 1.42 - held));
+                this.group.position.set(this.body.position.x, this.body.position.y - 0.9 - sink, this.body.position.z);
                 this.group.rotation.y = this.heading + this.modelForwardOffset;
 
                 const horizontalSpeed = Math.hypot(this.body.velocity.x, this.body.velocity.z);
@@ -7670,13 +7673,15 @@
 
         // 載入玩家 Soldier.glb，以及行人專屬的 Xbot.glb 與 Michelle.glb
         function loadCharacterModels() {
-            gltfLoader.load(
-                './models/Soldier.glb',
+            // T-041: fetch, then parse: gltfLoader.load never reports a download that breaks off, and Soldier.glb has to take over.
+            const loadPlayer = (url, onError = console.error) => fetch(url).then(r => r.ok ? r.arrayBuffer() : Promise.reject(r.status)).then(data => gltfLoader.parse(
+                data, '',
                 (gltf) => {
                     const playerClone = SkeletonUtils.clone(gltf.scene);
                     PLAYER.attachGLTF(playerClone, gltf.animations, Math.PI);
-                }
-            );
+                }, onError
+            )).catch(onError);
+            loadPlayer('./models/people/hero.glb', () => loadPlayer('./models/Soldier.glb'));
 
             // 載入 Xbot.glb 給偶數編號 NPC
             gltfLoader.load(

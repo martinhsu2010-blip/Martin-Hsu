@@ -137,6 +137,7 @@ def open_page(browser, url, profile, baseline=False, viewport=(640, 360), extra=
             body = subprocess.check_output(['git', 'show', BASE_SHA + ':' + path])
             kind = 'text/html' if path.endswith('html') else 'text/javascript'
             page.route('**/' + path + '*', lambda route, request=None, *, b=body, k=kind: route.fulfill(body=b, content_type=k))
+        page.route('**/models/Soldier.glb', lambda route: route.fulfill(path='models/people/hero.glb'))  # T-041: the same player on both sides
     page.goto(url + QUERY + extra, wait_until='domcontentloaded')
     page.wait_for_function('window.firstFrame?.done && !!window.__VH?.world2')
     page.wait_for_load_state('networkidle')

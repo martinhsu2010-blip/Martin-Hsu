@@ -143,6 +143,7 @@ def serve():
                 data = (base if parts[1] == "base" else candidate).replace(b"Math.random()", b"window.gameRandom()").replace(b"window.__VH = { TREE_COLLIDERS", b"window.__VH = { composer, persistSave, TREE_COLLIDERS")
                 self.send_response(200); self.send_header("Content-Type", "text/html; charset=utf-8"); self.send_header("Content-Length", str(len(data))); self.end_headers(); self.wfile.write(data); return
             if len(parts) == 3 and parts[1] in ("base", "pr"): self.path = "/" + parts[2]
+            if parts[1:] == ["base", "models/Soldier.glb"]: self.path = "/models/people/hero.glb"  # T-041: the same player on both sides
             super().do_GET()
         def log_message(self, *_): pass
     class Srv(ThreadingHTTPServer): request_queue_size = 128; daemon_threads = True

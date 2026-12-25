@@ -40,6 +40,7 @@ def serve():
             parts = path.split("/", 2)
             if len(parts) == 3 and parts[1] in ("base", "pr", "live"):
                 self.path = "/" + parts[2]
+                if parts[1:] == ["base", "models/Soldier.glb"]: self.path = "/models/people/hero.glb"  # T-041: the same player on both sides
                 if parts[2] == "index.html":
                     data = base if parts[1] == "base" else candidate
                     if parts[1] != "live":

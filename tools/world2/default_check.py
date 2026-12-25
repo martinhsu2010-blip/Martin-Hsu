@@ -183,6 +183,8 @@ def old(a, profile):
         page.on('pageerror', lambda e: errors.append(str(e)[:300]))
         page.on('request', lambda q: seen.append(re.sub(r'^https?://[^/]+/', '', q.url).split('?')[0]) if not q.url.startswith(('blob:', 'data:')) else None)
         page.add_init_script(RANDOM)
+        if side == 'base':  # T-041: the same player on both sides
+            page.route('**/models/Soldier.glb', lambda route: route.fulfill(path='models/people/hero.glb'))
         page.add_init_script('(' + tc.INIT + ')(' + json.dumps(dict(profile=profile, save=SAVE)) + ')')
         page.goto(url, wait_until='domcontentloaded')
         page.wait_for_function('window.firstFrame?.done && !!window.__VH')
@@ -191,7 +193,7 @@ def old(a, profile):
         page.wait_for_function("__VH.WORLD.vehicles.every(v => v.customApplied || v.hasFerrariMesh)")
         bc.preset(page, profile)
         page.evaluate(tb.SETUP)
-        rows[side] = dict(page.evaluate(SCENE, OLD_VIEWS), saving=page.evaluate(SAVING), files=sorted(set(seen)), errors=errors[:3])
+        rows[side] = dict(page.evaluate(SCENE, OLD_VIEWS), saving=page.evaluate(SAVING), files=sorted({'models/people/hero.glb' if side == 'base' and f == 'models/Soldier.glb' else f for f in seen}), errors=errors[:3])
         ctx.close()
     h, b = rows['head'], rows['base']
     lost = {k: sum(abs(h[k].get(q, 0) - b[k].get(q, 0)) for q in {*h[k], *b[k]}) for k in ('objects', 'bodies')}

@@ -110,6 +110,7 @@ def serve():
                 self.wfile.write(data)
                 return
             if len(parts) == 3 and parts[1] in ("base", "pr"): self.path = "/" + parts[2]
+            if parts[1:] == ["base", "models/Soldier.glb"]: self.path = "/models/people/hero.glb"  # T-041: the same player on both sides
             super().do_GET()
         def log_message(self, *_): pass
     with ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Handler, directory=ROOT)) as srv:

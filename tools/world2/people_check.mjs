@@ -1,0 +1,146 @@
+// T-041: the people files, read as bytes (no browser). Stage 1: models/people/hero.glb.
+//   node tools/world2/people_check.mjs
+import assert from 'node:assert/strict';
+import {createHash} from 'node:crypto';
+import {readFileSync, statSync} from 'node:fs';
+import {Matrix4, Quaternion, Vector3} from '../../libs/three/build/three.module.js';
+
+const root = new URL('../../', import.meta.url), file = f => readFileSync(new URL(f, root));
+let failed = 0;
+function gate(id, fn) {
+    try { console.log(id, 'PASS', JSON.stringify(fn() ?? '')); } catch (e) { failed++; console.error(id, 'FAIL', e.message); }
+}
+function glb(path) {
+    const b = file(path), n = b.readUInt32LE(12), j = JSON.parse(b.subarray(20, 20 + n)), bin = b.subarray(28 + n);
+    assert.equal(b.toString('latin1', 0, 4), 'glTF'); assert.equal(b.readUInt32LE(8), b.length);
+    const T = {5120: ['readInt8', 1, 127], 5121: ['readUInt8', 1, 255], 5122: ['readInt16LE', 2, 32767], 5123: ['readUInt16LE', 2, 65535], 5125: ['readUInt32LE', 4, 1], 5126: ['readFloatLE', 4, 1]};
+    const W = {SCALAR: 1, VEC2: 2, VEC3: 3, VEC4: 4, MAT4: 16};
+    const get = i => {                           // -> [[...], ...]
+        const a = j.accessors[i], w = W[a.type], [read, size, max] = T[a.componentType], out = Array.from({length: a.count}, () => Array(w).fill(0));
+        const v = k => { const x = bin[read](k); return a.normalized ? Math.max(-1, x / max) : x; };
+        if (a.bufferView !== undefined) { const bv = j.bufferViews[a.bufferView], at = (bv.byteOffset || 0) + (a.byteOffset || 0), s = bv.byteStride || w * size; out.forEach((r, k) => { for (let c = 0; c < w; c++) r[c] = v(at + k * s + c * size); }); }
+        if (a.sparse) {
+            const {indices: I, values: V, count} = a.sparse, bi = j.bufferViews[I.bufferView], bv = j.bufferViews[V.bufferView], [ri, si] = T[I.componentType];
+            for (let k = 0; k < count; k++) { const at = bin[ri]((bi.byteOffset || 0) + (I.byteOffset || 0) + k * si); for (let c = 0; c < w; c++) out[at][c] = v((bv.byteOffset || 0) + (V.byteOffset || 0) + (k * w + c) * size); }
+        }
+        return out;
+    };
+    const image = i => { const v = j.bufferViews[j.images[i].bufferView]; return bin.subarray(v.byteOffset || 0, (v.byteOffset || 0) + v.byteLength); };
+    return {j, get, image, bytes: b.length, sha: createHash('sha256').update(b).digest('hex')};
+}
+function webpSize(b) {
+    const four = b.toString('latin1', 12, 16);
+    if (four === 'VP8X') return [1 + b.readUIntLE(24, 3), 1 + b.readUIntLE(27, 3)];
+    if (four === 'VP8 ') return [b.readUInt16LE(26) & 0x3fff, b.readUInt16LE(28) & 0x3fff];
+    const v = b.readUInt32LE(21); return [(v & 0x3fff) + 1, ((v >> 14) & 0x3fff) + 1];
+}
+
+const H = glb('models/people/hero.glb'), {j, get} = H, name = i => j.nodes[i].name;
+const TARGETS = ['AK_01_BrowDownLeft', 'AK_02_BrowDownRight', 'AK_03_BrowInnerUp', 'AK_04_BrowOuterUpLeft', 'AK_05_BrowOuterUpRight', 'AK_09_EyeBlinkLeft', 'AK_10_EyeBlinkRight'];
+
+gate('PH1 file', () => {
+    assert.ok(H.bytes <= 3e6, H.bytes + ' bytes > 3 MB');
+    // Nothing the game cannot read: it has no meshopt or KTX2 decoder on this loader.
+    assert.deepEqual(j.extensionsUsed, ['EXT_texture_webp']); assert.deepEqual(j.extensionsRequired, ['EXT_texture_webp']);
+    assert.match(j.asset.copyright, /Microsoft Rocketbox, MIT/);
+    assert.ok(!j.buffers.some(b => b.uri) && !j.images.some(i => i.uri), 'refers to another file');
+    const size = j.images.map((_, i) => webpSize(H.image(i)));
+    assert.ok(size.every(s => Math.max(...s) <= 1024) && size.filter(s => s[0] === 1024).length === 4, JSON.stringify(size));
+    return {bytes: H.bytes, sha256: H.sha, textures: size.map(s => s.join('x')).join(' '), gpuMiB: +(size.reduce((s, [w, h]) => s + w * h * 16 / 3, 0) / 2 ** 20).toFixed(1)};
+});
+gate('PH2 licence', () => {
+    const sha = f => createHash('sha256').update(file(f)).digest('hex');
+    assert.equal(sha('models/people/LICENSE-ROCKETBOX.md'), '9ffb0f829a6cf76078e8ac6f93e2a40dc818a4427410fa9751657bdade6e0523');
+    assert.equal(sha('models/people/CREDITS.md'), '05fc20126f73a3e03b963d53265854d0675213a65f02608d100cdcc1888f9d32');
+});
+gate('PH3 meshes', () => {
+    const prims = j.meshes.flatMap(m => m.primitives), tris = prims.reduce((s, p) => s + j.accessors[p.indices].count / 3, 0);
+    assert.ok(prims.length <= 3, prims.length + ' draws');
+    assert.ok(j.materials.every(m => (m.alphaMode || 'OPAQUE') !== 'BLEND' && !m.doubleSided), 'sorted or two-sided material');
+    assert.ok(j.materials.some(m => m.alphaMode === 'MASK'));
+    assert.equal(j.skins.length, 1);
+    const shapes = j.meshes.filter(m => m.primitives[0].targets);
+    assert.equal(shapes.length, 1); assert.deepEqual(shapes[0].extras.targetNames, TARGETS);
+    shapes[0].primitives[0].targets.forEach((t, i) => assert.ok(get(t.POSITION).some(v => Math.hypot(...v) > .002), TARGETS[i] + ' does nothing'));
+    for (const p of prims) for (const w of get(p.attributes.WEIGHTS_0)) assert.ok(Math.abs(w.reduce((a, b) => a + b) - 1) < 1e-6, 'weights');
+    return {draws: prims.length, triangles: tris, vertices: prims.reduce((s, p) => s + j.accessors[p.attributes.POSITION].count, 0), joints: j.skins[0].joints.length};
+});
+
+// ---- the pose of every clip, played without the game
+const parent = {}; j.nodes.forEach((n, i) => (n.children || []).forEach(c => { parent[c] = i; }));
+const base = n => ({t: new Vector3(...(n.translation || [0, 0, 0])), r: new Quaternion(...(n.rotation || [0, 0, 0, 1])), s: new Vector3(...(n.scale || [1, 1, 1]))});
+const tracks = Object.fromEntries(j.animations.map(a => [a.name, a.channels.map(c => { const s = a.samplers[c.sampler]; return {node: c.target.node, path: c.target.path, t: get(s.input).map(x => x[0]), v: get(s.output), mode: s.interpolation || 'LINEAR'}; })]));
+const length = c => Math.max(...tracks[c].map(k => k.t.at(-1)));
+function pose(clip, time) {
+    const local = j.nodes.map(base);
+    for (const k of tracks[clip]) {
+        if (k.path === 'weights') continue;
+        let i = 0; while (i < k.t.length - 2 && k.t[i + 1] <= time) i++;
+        const f = k.t.length < 2 ? 0 : Math.min(1, Math.max(0, (time - k.t[i]) / (k.t[i + 1] - k.t[i]))), a = k.v[i], b = k.v[Math.min(i + 1, k.v.length - 1)];
+        if (k.path === 'rotation') local[k.node].r.set(...a).normalize().slerp(new Quaternion(...b).normalize(), f); else local[k.node].t.set(...a).lerp(new Vector3(...b), f);
+    }
+    const world = [], of = i => world[i] ||= (parent[i] === undefined ? new Matrix4() : of(parent[i]).clone()).multiply(new Matrix4().compose(local[i].t, local[i].r, local[i].s));
+    j.nodes.forEach((_, i) => of(i)); return world;
+}
+const node = n => j.nodes.findIndex(x => x.name === n), at = (w, n) => new Vector3().setFromMatrixPosition(w[node(n)]);
+const inverse = get(j.skins[0].inverseBindMatrices).map(m => new Matrix4().fromArray(m));
+const skin = j.meshes.flatMap(m => m.primitives).map(p => ({p: get(p.attributes.POSITION), j: get(p.attributes.JOINTS_0), w: get(p.attributes.WEIGHTS_0)}));
+function extent(world) {
+    const M = j.skins[0].joints.map((n, i) => new Matrix4().multiplyMatrices(world[n], inverse[i])), v = new Vector3(); let lo = 1e9, hi = -1e9;
+    for (const s of skin) s.p.forEach((p, i) => { let y = 0; for (let k = 0; k < 4; k++) if (s.w[i][k]) y += s.w[i][k] * v.set(...p).applyMatrix4(M[s.j[i][k]]).y; lo = Math.min(lo, y); hi = Math.max(hi, y); });
+    return [lo, hi];
+}
+const SCALE = 1.02;                              // attachGLTF()
+
+gate('PH4 clips', () => {
+    assert.deepEqual(j.animations.map(a => a.name), ['Idle', 'Walk', 'Run', 'Phone', 'Wave', 'Talk', 'Look']);
+    // The loader picks by name: one clip each may answer to idle/agree, walk and run.
+    for (const k of ['idle', 'walk', 'run']) assert.equal(j.animations.filter(a => a.name.toLowerCase().includes(k)).length, 1);
+    for (const [c, t] of Object.entries(tracks)) for (const k of t) {
+        assert.ok(k.path === 'rotation' || (k.path === 'translation' && name(k.node) === 'Bip01 Pelvis') || (k.path === 'weights' && c === 'Idle'), c + ' ' + name(k.node) + ' ' + k.path);
+        assert.ok(k.mode === 'LINEAR' && k.t[0] === 0 && k.t.every((x, i) => !i || x > k.t[i - 1]), c + ' key times');
+    }
+    return Object.fromEntries(Object.keys(tracks).map(c => [c, +length(c).toFixed(2)]));
+});
+gate('PH5 loop seams', () => {
+    const out = {};
+    for (const [c, t] of Object.entries(tracks)) {
+        let deg = 0, mm = 0;
+        for (const k of t) {
+            const a = k.v[0], b = k.v.at(-1);
+            if (k.path === 'rotation') deg = Math.max(deg, new Quaternion(...a).normalize().angleTo(new Quaternion(...b).normalize()) * 180 / Math.PI);
+            else mm = Math.max(mm, Math.hypot(...a.map((v, i) => v - b[i])) * 1000);
+        }
+        // Also the step over the seam against the largest step inside the clip (joints in metres per frame).
+        const dt = 1 / 60, L = length(c), J = j.skins[0].joints, P = s => { const w = pose(c, s); return J.map(n => new Vector3().setFromMatrixPosition(w[n])); };
+        const step = (a, b) => Math.max(...a.map((v, i) => v.distanceTo(b[i]))), over = step(P(L - dt / 2), P(dt / 2));
+        let inside = 0; for (let s = dt; s < Math.min(L, 6) - dt; s += dt * 3) inside = Math.max(inside, step(P(s), P(s + dt)));
+        assert.ok(deg <= .1 && mm <= .1, `${c}: ${deg.toFixed(3)} deg ${mm.toFixed(3)} mm`);
+        assert.ok(over <= inside * 1.2 + .001, `${c}: ${over} m over the seam, ${inside} inside`);
+        out[c] = {deg: +deg.toFixed(3), mm: +mm.toFixed(3), stepMm: +(over * 1000).toFixed(1), maxStepMm: +(inside * 1000).toFixed(1)};
+    }
+    return out;
+});
+gate('PH6 stance', () => {
+    const w = pose('Idle', 0), [lo, hi] = extent(w).map(v => v * SCALE), toe = at(w, 'Bip01 L Toe0').sub(at(w, 'Bip01 L Foot'));
+    assert.ok(hi - lo >= 1.8 && hi - lo <= 1.85, 'height ' + (hi - lo)); assert.ok(Math.abs(lo) <= .01, 'feet at ' + lo);
+    assert.ok(toe.z < -.05, 'must face -Z like Soldier.glb'); assert.ok(at(w, 'Bip01 L Hand').x < at(w, 'Bip01 R Hand').x, 'mirrored');
+    return {height: +(hi - lo).toFixed(3), feet: +lo.toFixed(4)};
+});
+gate('PH7 gait', () => {
+    const out = {};
+    for (const [c, want] of [['Walk', 1.7], ['Run', 6.6]]) {
+        const L = length(c), n = 240, dt = L / n, W = Array.from({length: n + 1}, (_, i) => pose(c, i * dt)); let sum = 0, count = 0, low = 1e9;
+        for (const side of ['L', 'R']) {
+            const P = W.map(w => at(w, `Bip01 ${side} Toe0`).multiplyScalar(SCALE)), floor = Math.min(...P.map(p => p.y));
+            for (let i = 0; i < n; i++) if (P[i].y < floor + .01 && P[i + 1].y < floor + .01) { sum += (P[i + 1].z - P[i].z) / dt; count++; }
+        }
+        for (let i = 0; i < n; i += 8) low = Math.min(low, extent(W[i])[0] * SCALE);
+        const drift = at(W[0], 'Bip01 Pelvis').distanceTo(at(W[n], 'Bip01 Pelvis')), speed = sum / count;
+        assert.ok(Math.abs(speed / want - 1) <= .06, `${c} natural speed ${speed}`); assert.ok(drift < 1e-4, c + ' travels'); assert.ok(Math.abs(low) <= .03, `${c} lowest sole ${low}`);
+        out[c] = {speed: +speed.toFixed(2), lowestSole: +low.toFixed(3)};
+    }
+    return out;
+});
+console.log('RESULT:', failed ? 'FAIL' : 'PASS');
+process.exitCode = failed ? 1 : 0;

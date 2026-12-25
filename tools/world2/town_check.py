@@ -346,6 +346,8 @@ def td6(browser, url, profile, cycles):
     for side in ('main', 'head'):
         ctx, page, errors, cdp = open_page(browser, url, profile, '?world=2&sky=0', baseline=side == 'main')
         page.evaluate(HELPERS)
+        # T-041: only the head's approach brings the player into view, and its textures counted as the town's (Soldier 1, hero 4).
+        page.evaluate('() => { __VH.PLAYER.group.visible = false; }')
         far = page.evaluate(VIEW, [[x, z, x, z + 20, 5, 12, False] for x, z in FAR])
         far_heap = heap(page, cdp)
         row = dict(far=far, farHeap=far_heap['js'], farTotal=far_heap['total'], errors=errors)
