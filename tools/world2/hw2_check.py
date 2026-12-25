@@ -224,6 +224,9 @@ def measure(browser, url, profile):
         page.on('console',lambda m: (errors if m.type=='error' else warnings).append(m.text)
                 if m.type in ('error','warning') else None)
         page.add_init_script('('+INIT+')('+json.dumps(dict(profile=profile, save=seed))+')')
+        # This check measures the island's terrain against a build without any car model: no side loads it.
+        if 'world=2' in query:
+            page.route('**/models/ferrari.glb*', lambda route: route.fulfill(body=b'{}', content_type='model/gltf-binary'))
         if baseline:
             # Last released placeholder, before clipmaps. Same browser and camera path.
             for path in ('index.html','js/world2/index.js'):

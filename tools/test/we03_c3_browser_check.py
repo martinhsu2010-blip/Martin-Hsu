@@ -8,6 +8,7 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import urlsplit
 from playwright.sync_api import sync_playwright
+from t042_cars import with_cars
 
 ROOT = Path(__file__).resolve().parents[2]
 BASE = "eaa9be4af4bda2f74ffc108abd1c91a4e2ec7c50"
@@ -145,7 +146,7 @@ MEASURE_LIVE = """async () => {
 
 @contextmanager
 def serve():
-    base, candidate = subprocess.check_output(["git", "show", BASE + ":index.html"], cwd=ROOT), (ROOT / "index.html").read_bytes()
+    base, candidate = with_cars(subprocess.check_output(["git", "show", BASE + ":index.html"], cwd=ROOT)), (ROOT / "index.html").read_bytes()
     class Handler(SimpleHTTPRequestHandler):
         def do_GET(self):
             parts = urlsplit(self.path).path.split("/", 2)

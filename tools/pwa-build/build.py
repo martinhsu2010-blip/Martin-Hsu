@@ -33,7 +33,7 @@ print('addon files:', len(seen))
 for f in ['Soldier.glb', 'Xbot.glb', 'Michelle.glb', 'ferrari.glb']:
     copy(f'{ASSETS}/{f}', f'models/{f}')
 copy(f'{ASSETS}/waternormals.jpg', 'textures/waternormals.jpg')
-# 新車款：Porsche / Lexus / Ford 警車 (玩家提供) + Kenney Car Kit 交通車 (CC0)
+# 車款：vesper_gt、ridgeback_patrol (tools/cars 自製)、porsche911 (tools/cars/debrand.mjs) + Kenney Car Kit 交通車 (CC0)
 for f in sorted(os.listdir(f'{ASSETS}/cars')):
     copy(f'{ASSETS}/cars/{f}', f'models/cars/{f}')
 for root, _, files in os.walk(f'{ASSETS}/ph'):
@@ -258,8 +258,14 @@ open(f'{OUT}/sw.js', 'w').write(sw)
 open(f'{OUT}/CREDITS.txt', 'w').write('''VICE HORIZON VI — 第三方資源
 - three.js r160 (MIT) — https://threejs.org
 - cannon-es 0.20.0 (MIT) — https://github.com/pmndrs/cannon-es
-- 3D 模型 Soldier.glb、Xbot.glb、Michelle.glb、ferrari.glb 與 waternormals.jpg 取自 three.js 官方範例 (examples/models, examples/textures)，版權與授權依原作者，請保留此說明
-- 牆面 / 柏油貼圖：Poly Haven (CC0) — red_brick_03、concrete_wall_008、asphalt_02 — https://polyhaven.com\n- 3D 模型：Poly Haven (CC0) — street_lamp_01、painted_wooden_bench、covered_car、barrel_03、water_manhole_cover、modular_urban_apartments_facade；地形貼圖 aerial_grass_rock、rock_face、snow_02\n- 交通車：Kenney Car Kit 3.1 (CC0) — https://kenney.nl\n- Porsche 911 Carrera 4S、Lexus LC 500 Convertible、Ford Shelby GT500 Patrol 車模型由玩家提供 (Sketchfab 下載)，版權與授權依原作者\n- meshoptimizer (MIT) — https://github.com/zeux/meshoptimizer
+- 3D 模型 Soldier.glb、Xbot.glb、Michelle.glb 與 waternormals.jpg 取自 three.js 官方範例 (examples/models, examples/textures)，版權與授權依原作者，請保留此說明
+- 牆面 / 柏油貼圖：Poly Haven (CC0) — red_brick_03、concrete_wall_008、asphalt_02 — https://polyhaven.com
+- 3D 模型：Poly Haven (CC0) — street_lamp_01、painted_wooden_bench、covered_car、barrel_03、water_manhole_cover、modular_urban_apartments_facade；地形貼圖 aerial_grass_rock、rock_face、snow_02
+- 交通車：Kenney Car Kit 3.1 (CC0) — https://kenney.nl
+- porsche911.glb (遊戲中名為 Kestrel 4)：改作自 "(FREE) Porsche 911 Carrera 4S"，作者 lionsharp (Lionsharp Studios)，Sketchfab — https://sketchfab.com/models/d01b254483794de3819786d93e0e1ebf — CC BY-SA 4.0 — https://creativecommons.org/licenses/by-sa/4.0/ ；改作後的檔案以同一授權釋出。修改：減面與壓縮、朝向與原點調整、輪子拆成獨立節點、移除廠徽與車名字樣、車牌改為 VH 9110、抹去輪胎側壁字樣
+- ferrari.glb (遊戲中名為 Rosso GT)：vicent091036 的 Sketchfab 模型，經 three.js 官方範例 (examples/models/gltf) 取得；授權未經證實 (licence not proven)。修改：移除廠徽、車名字樣與黃色標誌，補平凹槽，黃色輪蓋改為石墨色
+- vesper_gt.glb (Vesper GT)、ridgeback_patrol.glb (Ridgeback Patrol)：本專案自製，程式在 tools/cars/，未使用任何他人模型或貼圖
+- meshoptimizer (MIT) — https://github.com/zeux/meshoptimizer
 - 字型：Orbitron、Rajdhani (SIL Open Font License) — Fontsource
 ''')
 size = sum(os.path.getsize(os.path.join(r, f)) for r, _, fs in os.walk(OUT) for f in fs)
