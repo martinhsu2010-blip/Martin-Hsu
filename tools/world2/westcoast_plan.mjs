@@ -6,7 +6,7 @@ const dir = new URL('../../js/world2/westcoast/', import.meta.url), file = new U
 if (!before.includes('export const HOUSES')) writeFileSync(file, "export const HOUSES = '', PLOTS = '', MARKS = {};\n");
 const { streets, along, halfAt, Hash, bounds, WALKWAYS, walkHash, onWalk, CURB } = await import(new URL('net.js', dir));
 const { groundY, depthIn, sandX, pierAt } = await import(new URL('land.js', dir)), { PARKS, MARKS: TARGET } = await import(new URL('data.js', dir));
-const { KITS, FAMILY, FAMILIES, LOW } = await import(new URL('kits.js', dir)), { weights, corridor, drift, noise, cornersOf, plotOf, apart, settle, floorHeight, clamp } = await import(new URL('plan.js', dir)), { WIDE } = await import(new URL('signs.js', dir)), { random } = await import(new URL('geo.js', dir));
+const { KITS, FAMILY, FAMILIES, LOW } = await import(new URL('kits.js', dir)), { weights, corridor, drift, noise, cornersOf, plotOf, openSlope, apart, settle, floorHeight, clamp } = await import(new URL('plan.js', dir)), { WIDE } = await import(new URL('signs.js', dir)), { random } = await import(new URL('geo.js', dir));
 const hyp = Math.hypot, rnd = random(20401), R = (a, b) => a + (b - a) * rnd(), taken = new Hash(24), solid = [], houses = [], plots = [], marks = {};
 const claim = Q => { taken.add(solid.length, ...bounds(Q)); solid.push(Q); };
 // Free ground: off the pavements, inside the line of the city, off the sand, dry, outside the parks and the corridor of the later bridge.
@@ -76,6 +76,7 @@ for (const [kind, w, d, at] of SPECIAL) {
     if (best) { const r = best.r; r.x = Math.round(r.x * 12) / 12; r.z = Math.round(r.z * 12) / 12; r.ry = Math.round(r.ry * 5000) / 5000; plots.push(r); claim(cornersOf(r)); } else console.log('no lot of kind', kind);
 }
 const order = streets.filter(s => s.k !== 'link').sort((a, b) => (a.k === 'ave' ? 0 : 1) - (b.k === 'ave' ? 0 : 1)); for (const fill of [false, true]) for (const s of order) for (const d of [1, -1]) row(s, d, fill);
+for (let i = houses.length - 1; i >= 0; i--) { const h = houses[i], k = h.d / 2; if (openSlope(h.x, h.z, marks.letters) || openSlope(h.x - Math.sin(h.ry) * k, h.z - Math.cos(h.ry) * k, marks.letters)) houses.splice(i, 1); }
 // Neighbours that still look alike get another colour.
 let same = 0; const twin = h => around(h.x, h.z, 24).some(o => o !== h && o.kit === h.kit && o.col === h.col); near.map.clear(); houses.forEach((h, i) => near.add(i, h.x, h.z, h.x, h.z)); for (const h of houses) for (let k = 0; k < 9 && twin(h); k++) h.col = (h.col + 1) % KITS[h.kit].cols.length; for (const h of houses) if (twin(h)) same++;
 const pack = rows => Buffer.from(Int16Array.from(rows.flat()).buffer).toString('base64');

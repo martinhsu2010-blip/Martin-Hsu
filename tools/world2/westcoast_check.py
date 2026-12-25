@@ -71,6 +71,8 @@ t.WALK = city(t.WALK[:_a]) + """const ox = L.PIERS[0], X = (p, u, v = 0) => [p.a
 _a = 'const c = at(s, dir > 0 ? u : long - u, dir * off);'
 assert t.RIDE.count(_a) == 1
 t.RIDE = t.RIDE.replace(_a, "const q0 = dir > 0 ? u : long - u, by = s.id === 'cable' && dir < 0 ? Math.max(0, Math.min(1, (22 - Math.abs(q0 - 640)) / 12)) * 2.6 : 0, c = at(s, q0, dir * (off + by));")
+# The spec limits phones (and tablets are held to the same); a desktop is measured and reported only.
+t.LIMIT = {**t.LIMIT, 'DESKTOP_HIGH': (10 ** 6, 10 ** 9)}
 # In a sharp corner the point beside the street jumps past the car: then it moves on by itself (`wide` still tells how far off it was).
 _a = 'if (q <= 0) break; u +='
 assert t.RIDE.count(_a) == 1 and t.RIDE.count('let n = 0, slow = 99,') == 1

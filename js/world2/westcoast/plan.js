@@ -66,6 +66,8 @@ export function yards(h) {
     return out;
 }
 
+// The slope below the hill letters stays open, or the houses would stand in front of them.
+export const openSlope = (x, z, m = MARKS.letters) => { if (!m) return false; const s = Math.sin(m.ry), c = Math.cos(m.ry), dx = x - m.x, dz = z - m.z, u = dx * s + dz * c; return u > -5 && u < 66 && Math.abs(dx * c - dz * s) < 43; };
 // ---- what tools/world2/westcoast_plan.mjs has written: rows of 16-bit numbers in base 64
 export const ROW = 12; const read = s => new Int16Array(Uint8Array.from(atob(s), c => c.charCodeAt(0)).buffer);
 export function loadPlan(full = true) {
