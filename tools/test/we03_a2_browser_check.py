@@ -14,6 +14,7 @@ from pathlib import Path
 from urllib.parse import urlsplit
 
 from playwright.sync_api import sync_playwright
+from t042_cars import with_cars
 
 ROOT = Path(__file__).resolve().parents[2]
 BASE = "a08531a4e72887c02b6f3977a13428d77930aedc"
@@ -31,7 +32,7 @@ window.requestAnimationFrame=fn=>fn.name==='animate' ? (window.gameFrame=fn,0) :
 
 @contextmanager
 def serve():
-    base = subprocess.check_output(["git", "show", BASE + ":index.html"], cwd=ROOT)
+    base = with_cars(subprocess.check_output(["git", "show", BASE + ":index.html"], cwd=ROOT))
     candidate = (ROOT / "index.html").read_bytes()
 
     class Handler(SimpleHTTPRequestHandler):

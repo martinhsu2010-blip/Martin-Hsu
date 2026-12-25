@@ -205,7 +205,7 @@
   ],
   [
     "        scene.traverse(o => { if (o.isInstancedMesh) o.layers.set(DETAIL_LAYER); });\n        loadPolyHavenModels();\n        loadPolyHavenTextures();\n        spawnVehicles();\n",
-    "        if (!globalThis.__VH_W2_ACTIVE) scene.traverse(o => { if (o.isInstancedMesh) o.layers.set(DETAIL_LAYER); });\n        if (!globalThis.__VH_W2_ACTIVE) loadPolyHavenModels();\n        if (!globalThis.__VH_W2_ACTIVE) loadPolyHavenTextures();\n        if (!globalThis.__VH_W2_ACTIVE) spawnVehicles();\n"
+    "        if (!globalThis.__VH_W2_ACTIVE) scene.traverse(o => { if (o.isInstancedMesh) o.layers.set(DETAIL_LAYER); });\n        if (!globalThis.__VH_W2_ACTIVE) loadPolyHavenModels();\n        if (!globalThis.__VH_W2_ACTIVE) loadPolyHavenTextures();\n        spawnVehicles();\n"
   ],
   [
     "        setupControlsAndEvents();\n        setupWorldMap();\n",
@@ -214,6 +214,126 @@
   [
     "        const FIXED_TIME_STEP = 1 / 60;\n        let lastTime = performance.now();\n",
     "        const FIXED_TIME_STEP = 1 / 60;\n        let lastTime = performance.now();\n        let W2, world2Time = 0, startWorld2;\n        if (globalThis.__VH_W2_ACTIVE) {\n            showBanner(() => tr('world2_start'), () => tr('world2_loading'));\n            const raf = window.requestAnimationFrame;\n            window.requestAnimationFrame = function (callback) {\n                if (callback !== animate) return raf.call(window, callback);\n                window.requestAnimationFrame = raf;\n                startWorld2 = () => raf.call(window, callback);\n            };\n        }\n"
+  ],
+  [
+    "        \"vcpd_interceptors_deployed\": \"VCPD interceptors deployed!\",\n",
+    "        \"vcpd_interceptors_deployed\": \"VHPD interceptors deployed!\",\n"
+  ],
+  [
+    "        \"vcpd_pursuit\": \"🚨 VCPD PURSUIT\",\n",
+    "        \"vcpd_pursuit\": \"🚨 VHPD PURSUIT\",\n"
+  ],
+  [
+    "        \"vcpd_patrol_car\": \"VCPD patrol car\",\n        \"carrera_4s_all_wheel_drive\": \"Carrera 4S • All-wheel drive\",\n        \"v8_convertible_gt\": \"V8 convertible GT\",\n",
+    "        \"vcpd_patrol_car\": \"VHPD patrol car\",\n        \"carrera_4s_all_wheel_drive\": \"Rear-engined • All-wheel drive\",\n        \"v8_convertible_gt\": \"Front-engined grand tourer\",\n"
+  ],
+  [
+    "        \"label_ford_shelby_gt500_patrol\": \"Ford Shelby GT500 Patrol\",\n        \"label_lexus_lc_500_convertible\": \"Lexus LC 500 Convertible\",\n",
+    "        \"label_ford_shelby_gt500_patrol\": \"Ridgeback Patrol\",\n        \"label_lexus_lc_500_convertible\": \"Vesper GT\",\n"
+  ],
+  [
+    "        \"description\": \"Open-world driving game (Three.js + cannon-es)\",\n        \"shared_vice_horizon_vi_realistic_pbr\": \"VICE HORIZON VI: Realistic PBR\",\n        \"shared_cannon_es_edition\": \"Cannon-es Edition\",\n        \"shared_n\": \"N\",\n        \"shared_vcpd\": \"VCPD\",\n        \"shared_km_h\": \"KM/H\",\n        \"shared_cp_1_6\": \"CP 1/6\",\n        \"shared_60_0s\": \"60.0s\",\n        \"shared_ferrari_gt\": \"Ferrari GT\",\n        \"shared_muscle_69\": \"Muscle '69\",\n        \"shared_apex_4x4\": \"Apex 4x4\",\n        \"shared_shelby_gt500\": \"Shelby GT500\",\n        \"shared_porsche_911\": \"Porsche 911\",\n        \"shared_lexus_lc_500\": \"Lexus LC 500\",\n",
+    "        \"description\": \"Open-world driving game (Three.js + cannon-es)\",\n        \"shared_vice_horizon_vi_realistic_pbr\": \"VICE HORIZON VI: Realistic PBR\",\n        \"shared_cannon_es_edition\": \"Cannon-es Edition\",\n        \"shared_n\": \"N\",\n        \"shared_vcpd\": \"VHPD\",\n        \"shared_km_h\": \"KM/H\",\n        \"shared_cp_1_6\": \"CP 1/6\",\n        \"shared_60_0s\": \"60.0s\",\n        \"shared_ferrari_gt\": \"Rosso GT\",\n        \"shared_muscle_69\": \"Muscle '69\",\n        \"shared_apex_4x4\": \"Apex 4x4\",\n        \"shared_shelby_gt500\": \"Ridgeback Patrol\",\n        \"shared_porsche_911\": \"Kestrel 4\",\n        \"shared_lexus_lc_500\": \"Vesper GT\",\n"
+  ],
+  [
+    "        \"shared_physical_sky_ferrari_glb_water_js_cannon_es_physics\": \"Physical Sky • Ferrari GLB • Water.js • Cannon-es Physics\",\n",
+    "        \"shared_physical_sky_ferrari_glb_water_js_cannon_es_physics\": \"Physical Sky • Detailed cars • Water.js • Cannon-es Physics\",\n"
+  ],
+  [
+    "        \"vcpd_unit\": \"VCPD Unit #\",\n",
+    "        \"vcpd_unit\": \"VHPD Unit #\",\n"
+  ],
+  [
+    "        \"vcpd_interceptors_deployed\": \"VCPD 攔截警車已出動!\",\n",
+    "        \"vcpd_interceptors_deployed\": \"VHPD 攔截警車已出動!\",\n"
+  ],
+  [
+    "        \"vcpd_pursuit\": \"🚨 VCPD 追捕中\",\n",
+    "        \"vcpd_pursuit\": \"🚨 VHPD 追捕中\",\n"
+  ],
+  [
+    "        \"vcpd_patrol_car\": \"VCPD 警用巡邏車\",\n        \"carrera_4s_all_wheel_drive\": \"Carrera 4S 四驅\",\n        \"v8_convertible_gt\": \"V8 敞篷 GT\",\n",
+    "        \"vcpd_patrol_car\": \"VHPD 警用巡邏車\",\n        \"carrera_4s_all_wheel_drive\": \"後置引擎 • 四輪驅動\",\n        \"v8_convertible_gt\": \"前置引擎豪華跑車\",\n"
+  ],
+  [
+    "        \"label_ford_shelby_gt500_patrol\": \"Ford Shelby GT500 警車\",\n        \"label_lexus_lc_500_convertible\": \"Lexus LC 500 敞篷車\",\n",
+    "        \"label_ford_shelby_gt500_patrol\": \"Ridgeback 警車\",\n        \"label_lexus_lc_500_convertible\": \"Vesper GT\",\n"
+  ],
+  [
+    "        \"description\": \"開放世界駕駛遊戲 (Three.js + cannon-es)\",\n        \"shared_vice_horizon_vi_realistic_pbr\": \"VICE HORIZON VI: Realistic PBR\",\n        \"shared_cannon_es_edition\": \"Cannon-es Edition\",\n        \"shared_n\": \"N\",\n        \"shared_vcpd\": \"VCPD\",\n        \"shared_km_h\": \"KM/H\",\n        \"shared_cp_1_6\": \"CP 1/6\",\n        \"shared_60_0s\": \"60.0s\",\n        \"shared_ferrari_gt\": \"Ferrari GT\",\n        \"shared_muscle_69\": \"Muscle '69\",\n        \"shared_apex_4x4\": \"Apex 4x4\",\n        \"shared_shelby_gt500\": \"Shelby GT500\",\n        \"shared_porsche_911\": \"Porsche 911\",\n        \"shared_lexus_lc_500\": \"Lexus LC 500\",\n",
+    "        \"description\": \"開放世界駕駛遊戲 (Three.js + cannon-es)\",\n        \"shared_vice_horizon_vi_realistic_pbr\": \"VICE HORIZON VI: Realistic PBR\",\n        \"shared_cannon_es_edition\": \"Cannon-es Edition\",\n        \"shared_n\": \"N\",\n        \"shared_vcpd\": \"VHPD\",\n        \"shared_km_h\": \"KM/H\",\n        \"shared_cp_1_6\": \"CP 1/6\",\n        \"shared_60_0s\": \"60.0s\",\n        \"shared_ferrari_gt\": \"Rosso GT\",\n        \"shared_muscle_69\": \"Muscle '69\",\n        \"shared_apex_4x4\": \"Apex 4x4\",\n        \"shared_shelby_gt500\": \"Ridgeback 警車\",\n        \"shared_porsche_911\": \"Kestrel 4\",\n        \"shared_lexus_lc_500\": \"Vesper GT\",\n"
+  ],
+  [
+    "        \"shared_physical_sky_ferrari_glb_water_js_cannon_es_physics\": \"物理天空 • Ferrari 模型 • 動態水面 • Cannon-es 物理\",\n",
+    "        \"shared_physical_sky_ferrari_glb_water_js_cannon_es_physics\": \"物理天空 • 細緻車輛模型 • 動態水面 • Cannon-es 物理\",\n"
+  ],
+  [
+    "        \"vcpd_unit\": \"VCPD 警車 #\",\n",
+    "        \"vcpd_unit\": \"VHPD 警車 #\",\n"
+  ],
+  [
+    "                    <span id=\"wanted-badge\" class=\"text-[9px] font-vice font-bold px-1 rounded bg-red-500/40 text-red-200 hidden\"><span data-i18n=\"shared_vcpd\">VCPD</span></span>\n",
+    "                    <span id=\"wanted-badge\" class=\"text-[9px] font-vice font-bold px-1 rounded bg-red-500/40 text-red-200 hidden\"><span data-i18n=\"shared_vcpd\">VHPD</span></span>\n"
+  ],
+  [
+    "                <div id=\"pursuit-status-label\" class=\"text-[9px] font-vice font-black text-red-400\"><span data-i18n=\"vcpd_pursuit\">🚨 VCPD PURSUIT</span></div>\n",
+    "                <div id=\"pursuit-status-label\" class=\"text-[9px] font-vice font-black text-red-400\"><span data-i18n=\"vcpd_pursuit\">🚨 VHPD PURSUIT</span></div>\n"
+  ],
+  [
+    "                        <div class=\"font-vice font-bold text-xs text-white\"><span data-i18n=\"shared_ferrari_gt\">Ferrari GT</span></div>\n",
+    "                        <div class=\"font-vice font-bold text-xs text-white\"><span data-i18n=\"shared_ferrari_gt\">Rosso GT</span></div>\n"
+  ],
+  [
+    "                        <div class=\"font-vice font-bold text-xs text-white\"><span data-i18n=\"shared_shelby_gt500\">Shelby GT500</span></div>\n                        <div class=\"text-[10px] text-sky-300\"><span data-i18n=\"vcpd_patrol_car\">VCPD patrol car</span></div>\n                    </button>\n                    <button data-car=\"SUPER\" data-model=\"porsche911\" type=\"button\" class=\"car-archetype-btn p-2 rounded-xl bg-white/5 border border-white/15 text-left\">\n                        <div class=\"font-vice font-bold text-xs text-white\"><span data-i18n=\"shared_porsche_911\">Porsche 911</span></div>\n                        <div class=\"text-[10px] text-violet-300\"><span data-i18n=\"carrera_4s_all_wheel_drive\">Carrera 4S • All-wheel drive</span></div>\n                        <div class=\"car-price text-[10px] font-black mt-0.5\"></div>\n                    </button>\n                    <button data-car=\"SUPER\" data-model=\"lexuslc500\" type=\"button\" class=\"car-archetype-btn p-2 rounded-xl bg-white/5 border border-white/15 text-left\">\n                        <div class=\"font-vice font-bold text-xs text-white\"><span data-i18n=\"shared_lexus_lc_500\">Lexus LC 500</span></div>\n                        <div class=\"text-[10px] text-amber-200\"><span data-i18n=\"v8_convertible_gt\">V8 convertible GT</span></div>\n",
+    "                        <div class=\"font-vice font-bold text-xs text-white\"><span data-i18n=\"shared_shelby_gt500\">Ridgeback Patrol</span></div>\n                        <div class=\"text-[10px] text-sky-300\"><span data-i18n=\"vcpd_patrol_car\">VHPD patrol car</span></div>\n                    </button>\n                    <button data-car=\"SUPER\" data-model=\"porsche911\" type=\"button\" class=\"car-archetype-btn p-2 rounded-xl bg-white/5 border border-white/15 text-left\">\n                        <div class=\"font-vice font-bold text-xs text-white\"><span data-i18n=\"shared_porsche_911\">Kestrel 4</span></div>\n                        <div class=\"text-[10px] text-violet-300\"><span data-i18n=\"carrera_4s_all_wheel_drive\">Rear-engined • All-wheel drive</span></div>\n                        <div class=\"car-price text-[10px] font-black mt-0.5\"></div>\n                    </button>\n                    <button data-car=\"SUPER\" data-model=\"lexuslc500\" type=\"button\" class=\"car-archetype-btn p-2 rounded-xl bg-white/5 border border-white/15 text-left\">\n                        <div class=\"font-vice font-bold text-xs text-white\"><span data-i18n=\"shared_lexus_lc_500\">Vesper GT</span></div>\n                        <div class=\"text-[10px] text-amber-200\"><span data-i18n=\"v8_convertible_gt\">Front-engined grand tourer</span></div>\n"
+  ],
+  [
+    "                <span data-i18n=\"shared_physical_sky_ferrari_glb_water_js_cannon_es_physics\">Physical Sky • Ferrari GLB • Water.js • Cannon-es Physics</span>\n",
+    "                <span data-i18n=\"shared_physical_sky_ferrari_glb_water_js_cannon_es_physics\">Physical Sky • Detailed cars • Water.js • Cannon-es Physics</span>\n"
+  ],
+  [
+    "        // ==================== 新車款：Porsche 911 / Lexus LC 500 (用遊戲幣購買)、Ford Shelby GT500 警車、Kenney 低面數交通車 ====================\n        // 模型都已轉成「車頭朝 +Z、地面 y = 0、軸距中點在原點」的 GLB；物理輪胎位置在模型載入後依實際輪子重新設定\n        const CAR_BASE_URLS = ['./models/cars/', './models/cars/'];\n        const CAR_MODELS = {\n            porsche911: { file: 'porsche911.glb', label: 'Porsche 911 Carrera 4S', price: 25000, power: 1.14, vmax: 295, paint: /^(coat|paint)$/i, glass: /^glass$/i, tire: /^rubber$/i },\n            lexuslc500: { file: 'lexuslc500.glb', get label() { return tr('label_lexus_lc_500_convertible'); }, price: 18000, power: 1.04, vmax: 270, paint: /Paint_Material/i, glass: /Window_Material/i, tire: null },\n            fordcop: { file: 'fordgt500cop.glb', get label() { return tr('label_ford_shelby_gt500_patrol'); }, power: 1.08, vmax: 265, paint: null, glass: /^windwos$/i, tire: /^tire$/i, copLights: /^CopLights$/i },\n",
+    "        // ==================== 新車款：Kestrel 4 / Vesper GT (用遊戲幣購買)、Ridgeback 警車、Kenney 低面數交通車 ====================\n        // 模型都已轉成「車頭朝 +Z、地面 y = 0、軸距中點在原點」的 GLB；物理輪胎位置在模型載入後依實際輪子重新設定\n        const CAR_BASE_URLS = ['./models/cars/', './models/cars/'];\n        const CAR_MODELS = {\n            porsche911: { file: 'porsche911.glb', label: 'Kestrel 4', price: 25000, power: 1.14, vmax: 295, paint: /^(coat|paint)$/i, glass: /^window$/i, tire: /^rubber$/i },\n            lexuslc500: { file: 'vesper_gt.glb', get label() { return tr('label_lexus_lc_500_convertible'); }, price: 18000, power: 1.04, vmax: 270, paint: /Paint_Material/i, glass: /Window_Material/i, tire: null },\n            fordcop: { file: 'ridgeback_patrol.glb', get label() { return tr('label_ford_shelby_gt500_patrol'); }, power: 1.08, vmax: 265, paint: null, glass: /Window_Material/i, tire: null, copLights: /^vh_cop_(red|blue)$/i },\n"
+  ],
+  [
+    "                this.name = cfg.name || 'Ferrari GT';\n",
+    "                this.name = cfg.name || 'Rosso GT';\n"
+  ],
+  [
+    "                    color: 0xffffff,\n                    metalness: 0.1,\n                    roughness: 0.05,\n                    transparent: true,\n                    opacity: 0.42, // 不用 transmission：它會讓整個場景每幀多畫一次\n                    clearcoat: 1.0,\n                    envMapIntensity: 2.4\n",
+    "                    color: 0x0b1014,\n                    metalness: 0,\n                    roughness: 0.16,\n                    transparent: true,\n                    depthWrite: false,\n                    opacity: 0.6, // 深色玻璃，隱約看得到車內；不用 transmission：它會讓整個場景每幀多畫一次\n                    envMapIntensity: 1.2\n"
+  ],
+  [
+    "                        } else if (n.includes('glass') || matName.includes('glass') || n.includes('window')) {\n",
+    "                        } else if (n.includes('glass') || n.includes('window')) {\n"
+  ],
+  [
+    "                    o.castShadow = true;\n                    o.receiveShadow = true;\n                    const mn = o.material.name || '';\n",
+    "                    o.castShadow = !o.material.transparent;\n                    o.receiveShadow = true;\n                    const mn = o.material.name || '';\n                    if (/^vh_(lines|livery)$/.test(mn)) { o.material.polygonOffset = true; o.material.polygonOffsetFactor = o.material.polygonOffsetUnits = -2; }\n"
+  ],
+  [
+    "                        if (!this.copLightMat) {\n                            this.copLightMat = o.material.clone();\n                            this.copLightMat.emissive = new THREE.Color(0xffffff);\n                            this.copLightMat.emissiveMap = this.copLightMat.map;\n                            this.copLightMat.emissiveIntensity = 0;\n                        }\n                        o.material = this.copLightMat;\n",
+    "                        const k = /blue/i.test(mn) ? 1 : 0;\n                        this.copLightMats = this.copLightMats || [];\n                        if (!this.copLightMats[k]) {\n                            this.copLightMats[k] = o.material.clone();\n                            this.copLightMats[k].emissive.copy(o.material.color);\n                            this.copLightMats[k].emissiveIntensity = 0;\n                        }\n                        o.material = this.copLightMats[k];\n"
+  ],
+  [
+    "                (this.kitParts || []).forEach(m => { m.visible = false; });\n",
+    "                (this.kitParts || []).forEach(m => { m.visible = false; });\n                if (this.copLightMats) this.sirenBars.forEach(m => { m.visible = false; });\n"
+  ],
+  [
+    "                if (this.copLightMat) {\n                    const on = (this.isPolice && STATE.wantedStars > 0) || isPlayer;\n                    this.copLightMat.emissiveIntensity = on ? (Math.floor(STATE.time * 8) % 2 ? 2.6 : 0.25) : 0;\n",
+    "                if (this.copLightMats) {\n                    const on = (this.isPolice && STATE.wantedStars > 0) || isPlayer;\n                    this.copLightMats.forEach((m, k) => { m.emissiveIntensity = on && Math.floor(STATE.time * 8) % 2 === k ? 3 : 0; });\n"
+  ],
+  [
+    "                { name: 'Ferrari GT', archetype: 'SUPER', color: 0xdc2626, x: 103, z: 26, heading: 0 },\n                { name: 'Apex 4x4', archetype: 'MONSTER', color: 0x059669, x: 235, z: 10, heading: -Math.PI / 2 },\n                { name: 'VCPD Shelby GT500', archetype: 'POLICE', model: 'fordcop', color: 0x111827, x: -45, z: 12, heading: 0 }\n",
+    "                { name: 'Rosso GT', archetype: 'SUPER', color: 0xdc2626, x: 103, z: 26, heading: 0 },\n                { name: 'Apex 4x4', archetype: 'MONSTER', color: 0x059669, x: 235, z: 10, heading: -Math.PI / 2 },\n                { name: 'Ridgeback Patrol', archetype: 'POLICE', model: 'fordcop', color: 0x111827, x: -45, z: 12, heading: 0 }\n"
+  ],
+  [
+    "        function spawnVehicles() {\n",
+    "        function spawnVehicles() {\n            // The island spawns its own cars; it still needs the model that Rosso GT, Muscle and Apex are built on.\n            if (globalThis.__VH_W2_ACTIVE) return loadFerrari();\n"
+  ],
+  [
+    "            const ferrariUrls = [\n                './models/ferrari.glb',\n                './models/ferrari.glb'\n            ];\n            function loadFerrari(idx = 0) {\n",
+    "            function loadFerrari(idx = 0) {\n                const ferrariUrls = ['./models/ferrari.glb', './models/ferrari.glb'];\n"
   ],
   [
     "        \"move_drive\": \"Move / drive\",\n",

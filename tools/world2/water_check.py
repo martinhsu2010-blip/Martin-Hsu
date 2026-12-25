@@ -220,7 +220,8 @@ def open_world_page(ctx, url, query, profile, old_html_sha=None):
     page.goto(url + query, wait_until='domcontentloaded')
     page.wait_for_function('window.firstFrame?.done')
     page.wait_for_load_state('networkidle')
-    page.wait_for_function('!!__VH.PLAYER.mixer')
+    # An old index.html loads no car model on the island; otherwise wait for it, so paired pages draw the same car.
+    page.wait_for_function('!!__VH.PLAYER.mixer' + ('' if old_html_sha else ' && !!__VH.STATE.ferrariLOD'))
     page.evaluate('new Promise(requestAnimationFrame)')
     return page, errors
 

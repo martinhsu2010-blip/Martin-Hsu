@@ -17,8 +17,8 @@ import {createWaterData} from '../../js/world2/water.js';
 import {ROADS2, JUNCTIONS} from '../../js/world2/roads.js';
 
 const args = process.argv.slice(2), baseArg = args.indexOf('--base');
-// T-038 (the new world is the default) changed index.html, in the hunks listed in tools/world2/hw2_hunks.json: this is it.
-const INDEX_HTML = 'c8115c5ce56ea7896d56256dc9856c2d7e4d3219a54b0061a403ad9befe02e42';
+// T-038 (the new world is the default), T-042 (the player's cars) and T-043 (game controller) changed index.html, in the hunks listed in tools/world2/hw2_hunks.json: this is it.
+const INDEX_HTML = '30b0366d6dd7b48366e0c97b673a4ccfab804b640bf39f6e70a20950472832fe';
 let failed = 0;
 function gate(id, fn) {
     try { const info = fn(); console.log(id, 'PASS', info === undefined ? '' : JSON.stringify(info)); }
