@@ -81,4 +81,22 @@ for (const t of [.25,.5,.75,1]) {
     if (t===1) assert.equal(angle,steer);
     console.log({t,gas,stop,back,angle});
 }
+// Loss of visibility must release even when no more animation frames run.
+document.hidden = true;
+document.dispatchEvent(new Event('visibilitychange'));
+assert.equal(pad.brake, 0);
+document.hidden = false;
+document.dispatchEvent(new Event('visibilitychange'));
+pad.poll(dt);
+assert.equal(pad.brake, 0);
+measure(0,0,0,0);
+measure(1,1,0,0);
+assert.equal(pad.gas, 1);
+navigator.getGamepads = () => { throw new DOMException('blocked', 'SecurityError'); };
+pad.poll(dt);
+assert.equal(pad.gas, 0);
+assert.equal(pad.steer, 0);
+delete navigator.getGamepads;
+pad.poll(dt);
+console.log('PASS hidden, denied and unavailable Gamepad API');
 console.log('RESULT: PASS');
