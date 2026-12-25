@@ -508,7 +508,7 @@ export function installWorld2({ THREE, CANNON, scene, physicsWorld, material, pr
             if (r.dead) return;
             const def = { ...(d.TOWN || d.CAPESIDE), hub: t.hub };
             // T-032 MD (TB): ?townfx=<n> (town.js bit mask) replaces the profile default for phone A/B tests.
-            r.town = m.installTown({ THREE, CANNON, scene, physicsWorld, def, roads: NET.roads, heightAt, waterAt: water.waterAt,
+            r.town = m.installTown({ THREE, CANNON, scene, physicsWorld, def, roads: NET_EAST.roads, heightAt, waterAt: water.waterAt,
                 profile, material: rails.material, sunVector, sunLight, laneMaterial: () => scene.getObjectByName('W2 road lane')?.material,
                 bodyCap, ...(m.townFx ? { fx: m.townFx(profile, townFxFlag) } : {}) });
             if (lastRenderer) r.town.attach(lastRenderer, camera);

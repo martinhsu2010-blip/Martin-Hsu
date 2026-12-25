@@ -20,7 +20,7 @@ import { createFountains } from '../fountains.js';
 const hyp = Math.hypot;
 export const REACH = { load: 900, unload: 1150, bodies: 46, hysteresis: 12, maxBodies: 40, sliceMs: 3 };
 // By profile: near form, middle form, near form of landmarks, far form (metres); vertices of the buffer.
-export const LEVELS = { PHONE_LOW: [38, 90, 48, 260, 900e3], PHONE_MED: [46, 170, 72, 520, 1300e3], TABLET: [54, 210, 90, 640, 1450e3], IGPU: [54, 210, 90, 640, 1450e3], DESKTOP: [70, 320, 130, 900, 2400e3] };
+export const LEVELS = { PHONE_LOW: [40, 120, 50, 300, 900e3], PHONE_MED: [84, 260, 100, 700, 1700e3], TABLET: [54, 210, 90, 640, 1450e3], IGPU: [54, 210, 90, 640, 1450e3], DESKTOP: [70, 320, 130, 900, 2400e3] };
 const AHEAD = [0, 60, 30, 15], HOLD = [0, 40, 24, 14];      // metres: loaded this much earlier than shown, dropped this much later
 // Streets, houses, parks and the beach for the small map.
 export function mapLayer() {

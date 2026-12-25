@@ -52,10 +52,10 @@ export function streetAt(x, z, skip = null) {
 const TAU = Math.PI * 2;
 export const junctions = [];
 {
-    const pts = [];
+    const pts = [], room = streets.map(s => bounds(s.p));
     for (let a = 0; a < streets.length; a++) for (let b = a + 1; b < streets.length; b++) {
-        const A = streets[a], B = streets[b], hits = [];
-        for (let i = 0; i < A.T.length; i++) for (let j = 0; j < B.T.length; j++) {
+        const A = streets[a], B = streets[b], hits = [], m = room[a], n = room[b]; if (m[0] > n[2] + 90 || n[0] > m[2] + 90 || m[1] > n[3] + 90 || n[1] > m[3] + 90) continue;
+        for (let i = 0; i < A.T.length; i++) if (A.p[i][0] > n[0] - 90 && A.p[i][0] < n[2] + 90 && A.p[i][1] > n[1] - 90 && A.p[i][1] < n[3] + 90) for (let j = 0; j < B.T.length; j++) {
             const p = A.p[i], q = B.p[j], t = A.T[i], u = B.T[j]; if (Math.abs(p[0] - q[0]) + Math.abs(p[1] - q[1]) > 90) continue;
             const c = t[0] * u[1] - t[1] * u[0]; if (Math.abs(c) < 0.05) continue;
             const ex = q[0] - p[0], ez = q[1] - p[1], s = (ex * u[1] - ez * u[0]) / c, v = (ex * t[1] - ez * t[0]) / c;
