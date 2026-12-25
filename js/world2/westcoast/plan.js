@@ -60,9 +60,9 @@ export function settle(h) {
 // Pieces of the plot with another ground than the common one, first come first served: [kind, corners].
 export function yards(h) {
     const e = h.entry, c = Math.cos(h.ry), s = Math.sin(h.ry), hw = h.w / 2, R = (x0, x1, z0, z1) => [[x0, z1], [x1, z1], [x1, z0], [x0, z0]].map(([u, v]) => [h.x + u * c + v * s, h.z - u * s + v * c]), out = [], Y = h.yard;
-    if (e.drive && Y - e.drive[2] > 0.4) out.push(['drive', R(e.drive[0], e.drive[1], e.drive[2], Y + 0.02)]); if (e.path && Y - e.path[2] > 0.25) out.push(['path', R(e.path[0], e.path[1], e.path[2], Y + 0.02)]);
-    if (h.f === 'shop' || h.f === 'mid' || h.f === 'ware' || h.f === 'tower') out.push(['paved', R(-hw - h.l - 0.5, hw + h.r + 0.5, -h.d - (h.f === 'tower' ? 3 : 1.4), Y + 0.02)]);
-    else if (h.f === 'apts') out.push([KITS[h.kit].p.form === 'garden' ? 'lawn' : 'paved', R(-hw - h.l, hw + h.r, -1, Y + 0.02)]); else if (h.f === 'vict') out.push(['bed', R(-hw - h.l, hw + h.r, -0.5, Y + 0.02)]); else if (h.f === 'cott') out.push(['sand', R(-hw - h.l, hw + h.r, -1, Y + 0.02)]); else out.push(['lawn', R(-hw - h.l, hw + h.r, -1, Y + 0.02)]);
+    if (e.drive && Y - e.drive[2] > 0.4) out.push(['drive', R(e.drive[0], e.drive[1], e.drive[2], Y + 0.6)]); if (e.path && Y - e.path[2] > 0.25) out.push(['path', R(e.path[0], e.path[1], e.path[2], Y + 0.6)]);
+    if (h.f === 'shop' || h.f === 'mid' || h.f === 'ware' || h.f === 'tower') out.push(['paved', R(-hw - h.l - 0.5, hw + h.r + 0.5, -h.d - (h.f === 'tower' ? 3 : 1.4), Y + 0.6)]);
+    else if (h.f === 'apts') out.push([KITS[h.kit].p.form === 'garden' ? 'lawn' : 'paved', R(-hw - h.l, hw + h.r, -1, Y + 0.6)]); else if (h.f === 'vict') out.push(['bed', R(-hw - h.l, hw + h.r, -0.5, Y + 0.6)]); else if (h.f === 'cott') out.push(['sand', R(-hw - h.l, hw + h.r, -1, Y + 0.6)]); else out.push(['lawn', R(-hw - h.l, hw + h.r, -1, Y + 0.6)]);
     return out;
 }
 

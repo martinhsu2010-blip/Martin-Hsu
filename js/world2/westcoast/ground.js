@@ -5,6 +5,7 @@ import { EDGE, SAND, PARKS } from './data.js';
 import { streets, along, halfAt, junctions, ROADS, WALKWAYS, roadHash, walkHash, onRoad, CURB, Hash, areaOf, bounds, toRing } from './net.js';
 import { groundY, vertexY, inside, linkY, linkEnds, sandX, CELL } from './land.js';
 import { tile, road, mapped, detail, L, triangulate, lin } from './geo.js';
+import { poolsOf, gardensOf } from './props.js';
 import { noise, yards, cornersOf, weights } from './plan.js';
 
 const hyp = Math.hypot, EB = bounds(EDGE);
@@ -90,15 +91,17 @@ const KERB = tile(L.CONCRETE, 0xc4c0b6, 24), DIRT = tile(L.GRASS, 0xc8b088, 46),
 const mixc = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t), GREEN = lin(0xe6f2cc), GOLD = lin(0xf2d890), LUSH = lin(0xd0eeb8);
 const turf = (() => { const o = tile(L.GRASS, 0xffffff, 40), t = { ...o }; t.at = (x, z) => { const n = noise(x / 90, z / 90, 5), h = Math.max(0, Math.min(1, (groundY(x, z) - 14) / 20)); o.c = mixc(mixc(LUSH, GREEN, n), GOLD, h * (0.35 + 0.55 * n)); return o; }; return t; })();
 const M = { drive: [tile(L.CONCRETE, 0xd2cdc2, 36, 1, 8), tile(L.CONCRETE, 0xbfb8aa, 36, 1, 8), tile(L.PAVING, 0xd8c8b0, 22, 1, 8), tile(L.BRICK, 0xb8907a, 18, 1, 8)], path: [tile(L.PAVING, 0xd9d2c4, 16, 1, 8), tile(L.BRICK, 0xb07a62, 14, 1, 8), tile(L.STONE, 0xc9bda6, 14, 1, 8)], paved: [tile(L.PAVING, 0xd0cabd, 34, 1, 14), tile(L.PLAZA, 0xd6cfc2, 34, 1, 14), tile(L.CONCRETE, 0xc2bdb2, 44, 1, 14)], lawn: [tile(L.GRASS, 0xd8f0b8, 34), tile(L.GRASS, 0xe4f4c4, 30), tile(L.GRASS, 0xc8e8b0, 38)], bed: [tile(L.GRASS, 0xc0e0a4, 26), tile(L.GRAVEL, 0xcabb9f, 22), tile(L.GRASS, 0xd8ecc0, 24)], sand: [tile(L.SAND, 0xffffff, 34)] };
-const LOT = [tile(L.ASPHALT, 0xffffff, 40, 1, 30), tile(L.CONCRETE, 0xc8c2b4, 40, 1, 60), tile(L.ASPHALT, 0xf4eee6, 40, 1, 60), tile(L.GRAVEL, 0xd8c8a8, 26, 1, 70), tile(L.PLASTER, 0x4f8f7a, 40, 1, 60)], WALK = tile(L.PAVING, 0xd8d3c7, 32, 1, 10), PATH = tile(L.GRAVEL, 0xe2d2b0, 24, 1, 14), BEACH = tile(L.SAND, 0xffffff, 40), PROMENADE = tile(L.PLAZA, 0xe8d8c0, 34, 1, 20);
+const WHARF = tile(L.TIMBER, 0xc4b49c, 26, 1, 30), LOT = [tile(L.ASPHALT, 0xffffff, 40, 1, 30), tile(L.CONCRETE, 0xc8c2b4, 40, 1, 60), tile(L.ASPHALT, 0xf4eee6, 40, 1, 60), tile(L.GRAVEL, 0xd8c8a8, 26, 1, 70), tile(L.PLASTER, 0x4f8f7a, 40, 1, 60)], WALK = tile(L.PAVING, 0xd8d3c7, 32, 1, 10), PATH = tile(L.GRAVEL, 0xe2d2b0, 24, 1, 14), BEACH = tile(L.SAND, 0xffffff, 40), PROMENADE = tile(L.PLAZA, 0xe8d8c0, 34, 1, 20);
 function yardsOf(plan) {
     if (YARD) return YARD; YARD = { list: [], hash: new Hash(32) }; const put = (P, m) => { YARD.hash.add(YARD.list.length, ...bounds(P)); YARD.list.push([P, m]); };
     for (const l of plan.lots) put(cornersOf(l), LOT[l.kind]); for (const k of ['fountain', 'market']) put(cornersOf(plan.marks[k], 0.5), k === 'market' ? M.paved[0] : M.paved[1]);
     for (const [kind, P, seed] of plan.houses.flatMap(h => yards(h).map(([k, P]) => [k, P, h.seed]))) { const a = M[kind]; put(P, a[seed % a.length]); }
+    gardensOf(plan).forEach(q => put(q.Q, M.lawn[q.id * 7 % 3])); put([[1864, 512], [1974, 512], [1974, 430], [1864, 430]], WHARF);
     return YARD;
 }
 export function ground(g, leaf, id, lod, plan) {
     const near = lod === 2, tol = near ? 0.012 : lod ? 0.06 : 0.4, p = pieces(id), [x0, z0, x1, z1] = boxOf(id), on = (list, up, m) => { for (const P of list) lay(g, id, P, up, m, tol); }; let rest = p.plot;
+    for (const q of poolsOf(plan)) if (q.x > x0 - 6 && q.x < x1 + 6 && q.z > z0 - 6 && q.z < z1 + 6) rest = carve(rest, cornersOf({ x: q.x + Math.sin(q.ry) * (q.hz + 1.6), z: q.z + Math.cos(q.ry) * (q.hz + 1.6), ry: q.ry, w: q.hx * 2 + 3.4, d: q.hz * 2 + 3.2 }))[1];
     if (lod && rest.length) { const Y = yardsOf(plan), ids = [...Y.hash.in(x0, z0, x1, z1)].sort((a, b) => a - b); for (const k of ids) { if (!rest.length) break; const [P, m] = Y.list[k], [i, o] = carve(rest, P); on(i, CURB, m); rest = o; } parkPaths(); for (const k of pathHash.in(x0, z0, x1, z1)) { const [i, o] = carve(rest, PATHS[k]); on(i, CURB, PATH); rest = o; } }
     on(rest, CURB, turf); on(p.walk, CURB, WALK); on(p.sand, -0.1, BEACH); on(p.lip, (x, z) => CURB - 0.24 * Math.max(0, Math.min(1, (x - sandX(z)) / 1.2)), near ? PROMENADE : BEACH);
     for (const r of ribbons().get(id) || []) {
@@ -126,7 +129,7 @@ function kerbs(g, R) {
         const n = Math.max(1, Math.ceil((r.b - r.a) / (r.mark === 0 ? 1.2 : 16))); for (let i = 0; i < n; i++) { const a = r.a + (r.b - r.a) * i / n, b = r.a + (r.b - r.a) * (i + 1) / n, c = along(r.s, (a + b) / 2); for (const d of [1, -1]) stone(at(r.s, a, d * halfAt(r.s, a)), at(r.s, b, d * halfAt(r.s, b)), [c.nx * d, c.nz * d]); }
         if (r.mark === 4) for (const d of [1, -1]) { const h = halfAt(r.s, r.a) + 0.4, P = [at(r.s, r.a, d * h), at(r.s, r.b, d * h), at(r.s, r.b, d * (h + 0.7)), at(r.s, r.a, d * (h + 0.7))]; emit(g, P, CURB + 0.02, tile(L.CERAMIC, 0xd8a838, 5)); }
         // Manholes and gullies.
-        if (r.mark > 0 && r.mark < 4 && r.b - r.a > 10) { const q = r.a + (r.b - r.a) * (0.3 + 0.4 * noise(r.a, r.s.i, 2)), c = along(r.s, q), o = halfAt(r.s, q) * (noise(r.a, r.s.i, 3) < 0.5 ? 0.52 : -0.46), x = c.x + c.nx * o, z = c.z + c.nz * o, e = 0.38, P = [[-e, e], [e, e], [e, -e], [-e, -e]].map(([u, v]) => [x + c.nx * u + c.tx * v, z + c.nz * u + c.tz * v]).map(p => [p[0], groundY(...p) + 0.014, p[1]]), u = detail('HATCH'); g.quad(P[3], P[2], P[1], P[0], { ...mapped(L.DETAIL, 0x9a9c9e), k: 1 }, u); }
+        if (r.mark > 0 && r.mark < 4 && r.b - r.a > 10) { const q = r.a + (r.b - r.a) * (0.3 + 0.4 * noise(r.a, r.s.i, 2)), c = along(r.s, q), o = halfAt(r.s, q) * (noise(r.a, r.s.i, 3) < 0.5 ? 0.52 : -0.46), x = c.x + c.nx * o, z = c.z + c.nz * o, e = 0.36, P = Array.from({ length: 8 }, (_, i) => { const t = (i + 0.5) / 8 * Math.PI * 2; return [Math.sin(t), Math.cos(t)]; }), [u0, , u2] = detail('HATCH'), V = P.map(([u, v]) => { const px = x + (c.nx * u + c.tx * v) * e, pz = z + (c.nz * u + c.tz * v) * e; return [[px, groundY(px, pz) + 0.014, pz], [(u0[0] + u2[0]) / 2 + (u2[0] - u0[0]) * u * 0.36, (u0[1] + u2[1]) / 2 + (u2[1] - u0[1]) * v * 0.36]]; }), m2 = { ...mapped(L.DETAIL, 0x9a9c9e), k: 1 }; for (let i = 0; i < 6; i += 2) { const q = [V[0], V[i + 1], V[i + 2], V[Math.min(7, i + 3)]]; g.quad(q[0][0], q[1][0], q[2][0], q[3][0], m2, q.map(w => w[1])); } }
     }
 }
 // The border of the city: a bank down to the country and the water.
