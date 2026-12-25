@@ -7657,13 +7657,15 @@
 
         // 載入玩家 Soldier.glb，以及行人專屬的 Xbot.glb 與 Michelle.glb
         function loadCharacterModels() {
-            gltfLoader.load(
-                './models/Soldier.glb',
+            // T-041: fetch, then parse: gltfLoader.load never reports a download that breaks off, and Soldier.glb has to take over.
+            const loadPlayer = (url, onError = console.error) => fetch(url).then(r => r.ok ? r.arrayBuffer() : Promise.reject(r.status)).then(data => gltfLoader.parse(
+                data, '',
                 (gltf) => {
                     const playerClone = SkeletonUtils.clone(gltf.scene);
                     PLAYER.attachGLTF(playerClone, gltf.animations, Math.PI);
-                }
-            );
+                }, onError
+            )).catch(onError);
+            loadPlayer('./models/people/hero.glb', () => loadPlayer('./models/Soldier.glb'));
 
             // 載入 Xbot.glb 給偶數編號 NPC
             gltfLoader.load(
