@@ -135,6 +135,9 @@ def open_page(browser, url, profile, query='?world=2', baseline=False, viewport=
     page.wait_for_function('window.firstFrame?.done && !!window.__VH?.world2')
     page.wait_for_load_state('networkidle')
     page.wait_for_function('!!__VH.PLAYER.mixer')
+    # The car model arrives on its own time; a paired heap or resource count taken across it is noise.
+    if 'index.html' not in (serve or {}):
+        page.wait_for_function('!!__VH.STATE.ferrariLOD')
     page.evaluate('new Promise(requestAnimationFrame)')
     if not baseline:
         page.wait_for_function('__VH.world2.townMap?.done')
