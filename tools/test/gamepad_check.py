@@ -139,12 +139,12 @@ TRAVEL = """() => {
 
 def exercise(page):
     page.evaluate(ACTIONS)
-    page.wait_for_timeout(150)
+    page.wait_for_function('window.__VH.WMAP.hits?.length && !__VH.WMAP.sel')
     print(page.evaluate(PANELS), flush=True)
-    page.wait_for_timeout(150)
+    page.evaluate('() => new Promise(resolve => requestAnimationFrame(() => resolve()))')
     x,z = page.evaluate(TRAVEL)
-    page.wait_for_timeout(500)
-    assert page.evaluate('([x,z])=>Math.hypot(__VH.PLAYER.body.position.x-x,__VH.PLAYER.body.position.z-z)<.01',[x,z])
+    page.wait_for_function('([x,z])=>Math.hypot(__VH.PLAYER.body.position.x-x,__VH.PLAYER.body.position.z-z)<.01',
+                           arg=[x,z], timeout=15000)
     page.evaluate('() => {for(let i=0;i<100;i++){plug(true);plug(false)}}')
     session = page.context.new_cdp_session(page)
     def heap():
