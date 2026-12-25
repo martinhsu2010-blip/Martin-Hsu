@@ -260,3 +260,4 @@
 2026-12-25: T-039-1 Tokyo city (#547, D-384) released vh-2026-12-25-01; phone test pending.
 2026-12-25: T-039-1 phone-tested by Martin (picture quality noted); Tokyo joins the default world, released vh-2026-12-25-02 (D-385).
 2026-12-25: T-041 people spec written (D-387); player avatar chosen by Martin.
+2026-12-25: T-042 cars spec written (D-388); coupe and patrol car samples approved by Martin.
