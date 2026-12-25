@@ -75,7 +75,7 @@ def measure(browser, url, profile, side, folder):
                 const drawLand = landMask(terrain.grid);'''.replace('landMask(terrain.grid)', call))
         page.route('**/' + path + '*', lambda route, request=None, *, data=body: route.fulfill(body=data, content_type='text/javascript'))
     page.goto(url + BUDGET_QUERY, wait_until='domcontentloaded')
-    page.wait_for_function('window.firstFrame?.done && !!window.__VH?.world2 && !!__VH.PLAYER.mixer')
+    page.wait_for_function('window.firstFrame?.done && !!window.__VH?.world2 && !!__VH.PLAYER.mixer && !!__VH.STATE.ferrariLOD')
     page.wait_for_load_state('networkidle')
     rows = page.evaluate(BUDGET_EVAL, POSES)
     calls = [r['totalCalls'] for r in rows]
