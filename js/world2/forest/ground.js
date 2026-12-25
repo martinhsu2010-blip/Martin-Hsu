@@ -195,7 +195,8 @@ function dam(K, D, lod) {
     // Spillway in the middle, with piers and a walk over it.
     if (!lod) for (let i = n / 2 - 3; i <= n / 2 + 3; i++) { const q = P(i, h + 4.2, T - 3.2); K.box(q, [N[i][0], 0, N[i][1]], 4.2, 3.6, 0.35, [...CONCRETE.map(v => v * 0.94), 0], m); }
 }
-export function cell(id, lod) { const K = new Kit(lod ? 3000 : 9000); floor(K, id, lod); for (const [r, i] of blocksOf(id)) ribbon(K, r, i, lod); for (const J of land.net.junctions) if (cellOf(J.x, J.z) === id) junction(K, J, lod); if (lod < 2) marks(K, id); things(K, id, lod); return K.block(); }
+export function cell(id, lod) { const K = new Kit(lod ? 3000 : 9000); for (const [r, i] of blocksOf(id)) ribbon(K, r, i, lod); for (const J of land.net.junctions) if (cellOf(J.x, J.z) === id) junction(K, J, lod); floor(K, id, lod);      // the paving first: it hides the ground under it
+    if (lod < 2) marks(K, id); things(K, id, lod); return K.block(); }
 export { ROWS, COLS };
 
 // ---- the reservoir: a fan of rings, finer at the shore; uv = (metres to the shore, depth)

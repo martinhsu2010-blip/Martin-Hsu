@@ -18,7 +18,7 @@ import { createArena, createBatch } from '../tokyo/arena.js';
 const hyp = Math.hypot;
 export const REACH = { load: 650, unload: 900, bodies: 20, maxBodies: 56, sliceMs: 3 };
 // By profile: end of the near and the middle form of trees, of what grows below; ground in 4 m and in 8 m; share of the small plants.
-export const LEVELS = { PHONE_LOW: [17, 62, 26, 70, 190, 0.45], PHONE_MED: [35, 112, 46, 130, 330, 1], TABLET: [35, 112, 46, 130, 330, 1], IGPU: [35, 112, 46, 130, 330, 1], DESKTOP: [38, 122, 54, 150, 400, 1] };
+export const LEVELS = { PHONE_LOW: [17, 62, 26, 70, 190, 0.45], PHONE_MED: [17, 54, 32, 100, 300, 1], TABLET: [35, 112, 46, 130, 330, 1], IGPU: [35, 112, 46, 130, 330, 1], DESKTOP: [38, 122, 54, 150, 400, 1] };
 const NEARS = 420, MIDS = 3600, LOWS = 5000;
 
 // Roads, trees and the reservoir for the small map.
@@ -83,10 +83,10 @@ export function installForest({ THREE: T, CANNON: C, scene, physicsWorld, profil
         kit = { places: P.places, start: P.first, count: n, solids: S, first, order, rows, X: null, Z: null, group: new T.Group(), mats: null, textures: [], cells: [], done: [], asked: 0, arena: null, under: new Map(), open: false, compiled: false, dirty: true, far: [] };
         const get = reader(P.places); kit.X = new Float32Array(n); kit.Z = new Float32Array(n); for (let i = 0; i < n; i++) { kit.X[i] = get.x(i); kit.Z[i] = get.z(i); } stats.trees = n; yield;
         step = 'cells'; for (let i = 0; i < CELLS; i++) { const [x0, z0, x1, z1] = boxOfCell(i); let lo = 99, hi = -9; for (let k = P.first[i]; k < P.first[i + 1]; k++) { const y = (P.places[k * 4 + 1] & 0xffff) * 0.002 - 10; lo = Math.min(lo, y); hi = Math.max(hi, y); } kit.cells.push({ id: i, x: (x0 + x1) / 2, z: (z0 + z1) / 2, x0, z0, x1, z1, lo: lo - 1, hi: hi + 34, trees: hi > -9, part: [null, null, null], ask: 0, d: 0, low: -5, top: 70 }); } yield;
-        const A = yield shapes; step = 'textures'; const sharp = device === 'DESKTOP' ? 8 : low ? 1 : device === 'PHONE' ? 2 : 4;
+        const A = yield shapes; step = 'textures'; const sharp = device === 'DESKTOP' ? 8 : device === 'PHONE' ? 1 : 4;
         // The places of all trees go behind the shapes in the same texture.
         const texels = Math.ceil((A.base[3] + n) / 1024) * 1024, data = new Uint32Array(texels * 4); data.set(A.data); data.set(P.places, A.base[3] * 4); kit.counts = A.counts; kit.quads = A.quads; yield;
-        const M = kit.mats = createMaterials(T, { low, sizes: A.boxes.map(b => new T.Vector2(b[0], b[1])), base: new T.Vector4(...A.base), quads: A.quads }), U = M.shared; U.uReach.value.set(NEAR, MID, UNDER, 0);
+        const M = kit.mats = createMaterials(T, { low, sizes: A.boxes.map(b => new T.Vector2(b[0], b[1])), base: new T.Vector4(...A.base), quads: A.quads }), U = M.shared; U.uReach.value.set(NEAR, MID, UNDER, device === 'PHONE' ? 1 : 0);
         const shapesT = shapeTexture(T, data), sheet = sheetTexture(T, A.sheet), farT = sheetTexture(T, A.far); sheet.anisotropy = Math.min(4, sharp); kit.textures.push(shapesT, sheet, farT); U.uShapes.value = shapesT; U.uSheet.value = sheet; U.uFar.value = farT; yield;
         const L = yield layers; const lay = layerTexture(T, L.data, sharp); kit.textures.push(lay); U.uLayers.value = lay; if (!L.signs) console.warn('forest: no canvas for the signs', L.error); yield;
         const W = yield lake; { step = 'lake'; const g = new T.BufferGeometry(), f = new Float32Array(W.data, 0, W.n * 8), p = new Float32Array(W.n * 3), uv = new Float32Array(W.n * 2); for (let i = 0; i < W.n; i++) { p.set(f.subarray(i * 8, i * 8 + 3), i * 3); uv.set(f.subarray(i * 8 + 5, i * 8 + 7), i * 2); } g.setAttribute('position', new T.BufferAttribute(p, 3)); g.setAttribute('uv', new T.BufferAttribute(uv, 2)); g.setIndex(new T.BufferAttribute(new Uint32Array(W.data.slice(W.n * 32)), 1)); kit.lake = new T.Mesh(g, M.lake); kit.lake.name = 'W2 forest reservoir'; kit.lake.renderOrder = 2; } yield;
@@ -95,19 +95,19 @@ export function installForest({ THREE: T, CANNON: C, scene, physicsWorld, profil
     const still = (m, name, order) => { m.name = 'W2 forest ' + name; m.matrixAutoUpdate = false; m.frustumCulled = false; m.raycast = () => {}; m.renderOrder = order; kit.group.add(m); return m; };
     // The buffers need the renderer: made at the first frame that has one.
     function open() {
-        const gl = renderer.getContext(), M = kit.mats; kit.group.name = 'W2 forest'; kit.arena = createArena(T, gl, low ? 170e3 : 260e3, low ? 300e3 : 460e3); const g = kit.arena.geometry; kit.ground = createBatch(T, g, M.ground, 'ground', 700); still(kit.ground, 'ground', -6); kit.ground.receiveShadow = true;
+        const gl = renderer.getContext(), M = kit.mats; kit.group.name = 'W2 forest'; kit.arena = createArena(T, gl, low ? 170e3 : 260e3, low ? 300e3 : 460e3); const g = kit.arena.geometry; kit.ground = createBatch(T, g, M.ground, 'ground', 700); still(kit.ground, 'ground', -3.5); kit.ground.receiveShadow = true;
         // Two triangles for each four numbers of a vertex.
         const quads = (n, wide = false) => { const I = wide || n * 4 > 65535 ? new Uint32Array(n * 6) : new Uint16Array(n * 6); for (let i = 0; i < n; i++) I.set([i * 4, i * 4 + 1, i * 4 + 2, i * 4, i * 4 + 2, i * 4 + 3], i * 6); const a = new T.BufferAttribute(I, 1); a.onUpload(function () { this.array = new I.constructor(0); }); return a; }, ball = () => new T.Sphere(new T.Vector3(), 1e5);
         const many = (name, n, cap, mat, order) => { const g = new T.InstancedBufferGeometry(); g.setIndex(quads(n)); const a = new T.InstancedBufferAttribute(new Uint32Array(cap * 4), 4); a.setUsage(T.DynamicDrawUsage); a.gpuType = T.IntType; g.setAttribute('iPlace', a); g.boundingSphere = ball(); g.instanceCount = 0; const m = still(new T.Mesh(g, mat), name, order); m.list = a; m.cap = cap; m.n = 0; return m; };
-        kit.near = many('trees near', kit.quads[0], NEARS, M.near, -4); kit.mid = many('trees', kit.quads[1], MIDS, M.mid, -3); kit.low = many('undergrowth', kit.quads[2], LOWS, M.low, -5);
+        kit.near = many('trees near', kit.quads[0], NEARS, M.near, -6); kit.mid = many('trees', kit.quads[1], MIDS, M.mid, -5); kit.low = many('undergrowth', kit.quads[2], LOWS, M.low, -4);      // the nearest first: what they hide costs nothing
         const G = new T.BufferGeometry(); G.setIndex(quads(kit.count, true)); G.boundingSphere = ball(); kit.index = G; kit.distant = createBatch(T, G, M.far, 'far', CELLS); still(kit.distant, 'trees far', -2);
         kit.shade = createBatch(T, G, M.ghost, 'shade', CELLS); still(kit.shade, 'shade', -7); kit.shade.castShadow = true; kit.shade.customDepthMaterial = M.shade; kit.shade.ranges = 0; kit.shade.onBeforeShadow = () => { kit.shade._multiDrawCount = kit.shade.ranges; }; kit.shade.onBeforeRender = () => { kit.shade._multiDrawCount = 0; };
         // Several samples a pixel: alpha becomes coverage, and edges of needles are smooth.
         const soft = r => { const t = r.getRenderTarget(), on = t ? t.samples > 0 : !!gl.getContextAttributes()?.antialias; M.shared.uSoft.value = on ? 1 : 0; for (const m of [M.near, M.mid, M.low, M.far]) m.alphaToCoverage = on; }; kit.ground.onBeforeRender = soft;
         // The pass that draws the normals of everything for the shade in corners (desktop) has a material of its own, which knows
         // nothing of shapes in a texture: the trees sit it out.
-        for (const m of [kit.near, kit.mid, kit.low]) { m.onBeforeRender = (r, s, c, g, used) => { if (used !== m.material) g.instanceCount = 0; }; m.onAfterRender = (r, s, c, g) => { g.instanceCount = m.n; }; }
-        kit.distant.onBeforeRender = (r, s, c, g, used) => { if (used !== M.far) { kit.distant.ranges = kit.distant._multiDrawCount; kit.distant._multiDrawCount = 0; } }; kit.distant.onAfterRender = (r, s, c, g, used) => { if (used !== M.far) kit.distant._multiDrawCount = kit.distant.ranges; };
+        for (const m of [kit.near, kit.mid, kit.low]) { m.onBeforeRender = (r, s, c, g, used) => { soft(r); if (used !== m.material) g.instanceCount = 0; }; m.onAfterRender = (r, s, c, g) => { g.instanceCount = m.n; }; }
+        kit.distant.onBeforeRender = (r, s, c, g, used) => { soft(r); if (used !== M.far) { kit.distant.ranges = kit.distant._multiDrawCount; kit.distant._multiDrawCount = 0; } }; kit.distant.onAfterRender = (r, s, c, g, used) => { if (used !== M.far) kit.distant._multiDrawCount = kit.distant.ranges; };
         still(kit.lake, 'reservoir', 2); kit.open = true; scene.add(kit.group); if (renderer.compile) renderer.compile(kit.group, view, scene);
     }
     const linked = () => { const M = kit.mats; for (const m of [M.ground, M.near, M.mid, M.low, M.far, M.lake]) { const p = renderer.properties?.get(m).programs; if (p) for (const q of p.values()) if (q.isReady && !q.isReady()) return false; } return true; };
@@ -135,8 +135,10 @@ export function installForest({ THREE: T, CANNON: C, scene, physicsWorld, profil
     const copy = (to, k, from, i) => { to[k * 4] = from[i * 4]; to[k * 4 + 1] = from[i * 4 + 1]; to[k * 4 + 2] = from[i * 4 + 2]; };
     function lists(eye) {
         const { x, y, z } = eye, K = kit, A = K.near.list.array, B = K.mid.list.array, D = K.low.list.array, P = K.places; let near = 0, mid = 0, small = 0, tris = 0; K.ground.begin(); K.distant.begin();
-        for (const q of K.cells) {
-            const d = q.d = outside(q, x, z); if (!q.part[2]) continue; if (seesBox(q.x0, q.x1, q.low, q.top, q.z0, q.z1)) { const p = d < FINE && q.part[0] || d < ROUGH && q.part[1] || q.part[0] || q.part[2]; K.ground.add(p.i, p.m, d); }
+        const O = K.byDistance ||= K.cells.slice(); for (const q of O) q.d = outside(q, x, z);
+        for (let i = 1; i < O.length; i++) { const v = O[i]; let j = i - 1; for (; j >= 0 && O[j].d > v.d; j--) O[j + 1] = O[j]; O[j + 1] = v; }
+        for (const q of O) {
+            const d = q.d; if (!q.part[2]) continue; if (seesBox(q.x0, q.x1, q.low, q.top, q.z0, q.z1)) { const p = d < FINE && q.part[0] || d < ROUGH && q.part[1] || q.part[0] || q.part[2]; K.ground.add(p.i, p.m, d); }
             if (!q.trees || !seesBox(q.x0 - 5, q.x1 + 5, q.lo, q.hi, q.z0 - 5, q.z1 + 5)) continue; const a = K.start[q.id], b = K.start[q.id + 1]; if (hyp(Math.max(Math.abs(x - q.x0), Math.abs(x - q.x1)), Math.max(Math.abs(z - q.z0), Math.abs(z - q.z1))) > MID - 14) K.distant.add(a * 6, (b - a) * 6, d);
             if (d > MID) continue; for (let i = a; i < b; i++) { const u = K.X[i] - x, v = K.Z[i] - z, e = u * u + v * v; if (e > MID * MID) continue; const h = (P[i * 4 + 1] & 0xffff) * 0.002 - 10; if (!seesBall(K.X[i], h + 13, K.Z[i], 16)) continue; if (e < NEAR * NEAR && near < NEARS) { sortKey[near] = e; sorted[near] = near; sortId[near++] = i; } if (e > (NEAR - 6) * (NEAR - 6) && mid < MIDS) copy(B, mid++, P, i); }
         }
@@ -146,10 +148,13 @@ export function installForest({ THREE: T, CANNON: C, scene, physicsWorld, profil
         tris = near * K.quads[0] * 2 + mid * K.quads[1] * 2 + small * K.quads[2] * 2 + K.ground.triangles + K.distant.triangles; Object.assign(stats, { near, mid, low: small, far: K.distant.triangles / 2, ground: K.ground.triangles, triangles: tris });
         K.lake.visible = seesBox(LAKE.x - LAKE.rx - 6, LAKE.x + LAKE.rx + 6, LAKE.level - 1, LAKE.level + 1, LAKE.z - LAKE.rz - 6, LAKE.z + LAKE.rz + 6);
     }
+    let shadeDirty = true; const cast = { on: false, x: 0, z: 0, u: 0, v: 0 };
     function shades() {
-        const g = kit.shade; g.begin(); const V = kit.mats.shared.uSunDir.value;
-        if (sunLight && sunLight.castShadow && sunLight.visible && V.y > 0.03) { const s = sunLight.shadow.camera, half = s.right || 70, tx = sunLight.target.position.x, tz = sunLight.target.position.z, l = hyp(V.x, V.z) || 1, long = Math.min(170, 28 * l / V.y), ux = V.x / l, uz = V.z / l; for (const q of kit.cells) { if (!q.trees || !q.part[2]) continue; const dx = q.x - tx, dz = q.z - tz, a = dx * ux + dz * uz, b = Math.abs(dx * uz - dz * ux); if (b < half + 45 && a > -half - 45 && a < half + 45 + long) g.add(kit.start[q.id] * 6, (kit.start[q.id + 1] - kit.start[q.id]) * 6, 0); } }
-        g.end(false); g.ranges = g._multiDrawCount; g.visible = g.ranges > 0; stats.shade = g.triangles;
+        const g = kit.shade, V = kit.mats.shared.uSunDir.value, on = !!(sunLight && sunLight.castShadow && sunLight.visible && V.y > 0.03), at = on ? sunLight.target.position : V;
+        if (!shadeDirty && on === cast.on && Math.abs(at.x - cast.x) + Math.abs(at.z - cast.z) < 3 && Math.abs(V.x - cast.u) + Math.abs(V.z - cast.v) < 0.004) return;
+        shadeDirty = false; cast.on = on; cast.x = at.x; cast.z = at.z; cast.u = V.x; cast.v = V.z; g.begin();
+        if (on) { const s = sunLight.shadow.camera, half = s.right || 70, tx = sunLight.target.position.x, tz = sunLight.target.position.z, l = hyp(V.x, V.z) || 1, long = Math.min(170, 28 * l / V.y), ux = V.x / l, uz = V.z / l; for (const q of kit.cells) { if (!q.trees || !q.part[2]) continue; const dx = q.x - tx, dz = q.z - tz, a = dx * ux + dz * uz, b = Math.abs(dx * uz - dz * ux); if (b < half + 52 && a > -half - 52 && a < half + 52 + long) g.add(kit.start[q.id] * 6, (kit.start[q.id + 1] - kit.start[q.id]) * 6, -a); } }      // from the sun's side: what stands in a shadow already costs nothing
+        g.end(true); g.ranges = g._multiDrawCount; g.visible = g.ranges > 0; stats.shade = g.triangles;
     }
 
     // The names of places are in the text table of index.html, which has none for the forest yet. A label that is no key is shown
@@ -177,7 +182,7 @@ export function installForest({ THREE: T, CANNON: C, scene, physicsWorld, profil
     // Before a frame is drawn, with the final camera. Nothing is listed anew while neither the camera nor what is loaded moves.
     function attach(r, camera) {
         renderer = r; view = camera; if (!kit?.open || !kit.compiled) return; camera.updateMatrixWorld(); const t0 = performance.now(), m = camera.matrixWorld.elements, p = camera.projectionMatrix.elements; let same = !kit.dirty; for (let i = 0; i < 16; i++) { if (before[i] !== Math.fround(m[i]) || before[16 + i] !== Math.fround(p[i])) same = false; before[i] = m[i]; before[16 + i] = p[i]; }
-        if (!same) { frustum(camera); lists(camera.position); kit.dirty = false; } shades(); stats.listMs = performance.now() - t0;
+        if (!same) { frustum(camera); lists(camera.position); shadeDirty ||= kit.dirty; kit.dirty = false; } shades(); stats.listMs = performance.now() - t0;
     }
     return {
         stats, update, attach, dispose, map: mapLayer(), spawn: SPAWN, icon: ICON, get label() { return forestName(); }, REACH, levels: [NEAR, MID, UNDER, FINE, ROUGH], variants: VARIANTS,

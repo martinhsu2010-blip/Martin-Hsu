@@ -20,7 +20,7 @@ vec3 skyAt( vec3 r ) { vec3 c = mix( uHorizon, uZenith, smoothstep( 0.0, 0.62, r
 // behind too. back: how much of it goes straight back (reflectors).
 const SPOT = `
 vec3 headlights( vec3 p, vec3 n, float wrap, float back ) {
-    vec3 sum = vec3( 0.0 );
+    vec3 sum = vec3( 0.0 ); if ( uNight < 0.02 ) return sum;      // by day the lamps are off
 #if NUM_SPOT_LIGHTS > 0
     IncidentLight one;
 #pragma unroll_loop_start
@@ -57,6 +57,7 @@ void main() {
 const GROUND_FRAG = low => `
 precision highp sampler2DArray;
 uniform sampler2DArray uLayers;
+uniform vec4 uReach;
 ${HEAD}
 ${VARY}
 #include <common>
@@ -69,20 +70,20 @@ ${SPOT}
 float line( float x, float at, float half_, float w ) { return clamp( ( half_ + 0.5 * w - abs( x - at ) ) / max( w, 0.0001 ), 0.0, 1.0 ) * min( 1.0, 2.0 * half_ / max( w, 0.0001 ) + 0.25 ); }
 float dash( float x, float on, float every, float w ) { float p = mod( x, every ); return mix( clamp( min( p, on - p ) / w + 0.5, 0.0, 1.0 ), on / every, smoothstep( 0.35, 1.0, w / every ) ); }
 vec3 floorAt( vec4 tone, out float rough ) {
-    vec2 p = vWorld.xz; float a = noise( p * 0.23 ), b = noise( p * 0.047 + 7.0 ), c = noise( p * 1.7 + 3.0 );
-    vec4 t = texture( uLayers, vec3( p / 3.1, ${LAYER.FLOOR}.0 ) ); vec3 far = texture( uLayers, vec3( p.yx / 11.3 + 0.37, ${LAYER.FLOOR}.0 ) ).rgb; vec3 litter = mix( t.rgb, far, 0.35 );
+    vec2 p = vWorld.xz; float a = noise( p * 0.23 ), b = noise( p * 0.047 + 7.0 ), c = length( vView ) < 70.0 ? noise( p * 1.7 + 3.0 ) : 0.5;
+    vec4 t = texture( uLayers, vec3( p / 3.1, ${LAYER.FLOOR}.0 ) ); vec3 litter = t.rgb; if ( uReach.w < 0.5 ) litter = mix( litter, texture( uLayers, vec3( p.yx / 11.3 + 0.37, ${LAYER.FLOOR}.0 ) ).rgb, 0.35 );
     float lum = dot( litter, vec3( 0.5, 0.4, 0.1 ) ) * 6.5;
     // Needles and earth, moss, dry yellow grass; stone where it is steep.
     vec3 g = litter * mix( vec3( 1.00, 1.10, 1.18 ), vec3( 0.80, 0.98, 1.05 ), b );
     float moss = clamp( tone.b * 1.1 + ( a - 0.5 ) * 0.9 + ( t.a - 0.5 ) * 0.5 - 0.12, 0.0, 1.0 ); g = mix( g, vec3( 0.074, 0.098, 0.032 ) * ( 0.45 + lum ), moss * 0.78 );
     float gold = smoothstep( 0.22, 0.75, tone.r + ( a - 0.5 ) * 0.75 + ( c - 0.5 ) * 0.35 ); g = mix( g, mix( vec3( 0.30, 0.215, 0.066 ), vec3( 0.165, 0.165, 0.048 ), smoothstep( 0.35, 0.7, b + ( c - 0.5 ) * 0.3 ) ) * ( 0.42 + 0.95 * lum ), gold );
-    float stone = smoothstep( 0.35, 0.75, tone.g + ( a - 0.5 ) * 0.6 ); g = mix( g, texture( uLayers, vec3( p / 4.7, ${LAYER.GRAVEL}.0 ) ).rgb * vec3( 0.80, 0.76, 0.70 ) * ( 0.7 + 0.5 * a ), stone );
+    float stone = smoothstep( 0.35, 0.75, tone.g + ( a - 0.5 ) * 0.6 ); if ( stone > 0.0 ) g = mix( g, textureLod( uLayers, vec3( p / 4.7, ${LAYER.GRAVEL}.0 ), clamp( log2( length( vView ) * 0.045 + 0.01 ), 0.0, 6.0 ) ).rgb * vec3( 0.80, 0.76, 0.70 ) * ( 0.7 + 0.5 * a ), stone );
     rough = lum; return g * ( 0.35 + 0.65 * tone.a );
 }
 void main() {
     float kind = floor( vMat.x + 0.5 ), dist = length( vView ); vec3 N = normalize( vNorm ), V = normalize( cameraPosition - vWorld ), c, glow = vec3( 0.0 ); float lamp = 0.0, shine = 0.0, back = 0.0;
-    float shadow = getShadowMask();
-    if ( kind < 0.5 ) { float r; c = floorAt( vTone, r ); }
+    bool phone = uReach.w > 0.5; float shadow = phone && kind < 0.5 && vTone.a < 0.63 ? 1.0 : getShadowMask();
+    if ( kind < 0.5 ) { float r; c = floorAt( vTone, r ); if ( uReach.w > 0.5 ) shadow *= mix( 0.22, 1.0, smoothstep( 0.62, 0.80, vTone.a ) ); }
     else if ( kind < 2.5 ) {
         lamp = vTone.a; vec4 t = texture( uLayers, vec3( vWorld.xz / 2.7, ${LAYER.ROAD}.0 ) ); float wide = noise( vWorld.xz * 0.19 ), o = vUvw.x, w = length( vec2( dFdx( o ), dFdy( o ) ) ) * 1.1 + 0.0005;
         if ( kind < 1.5 ) {
@@ -101,7 +102,7 @@ void main() {
         } else {
             vec3 g = mix( texture( uLayers, vec3( vWorld.xz / 1.9, ${LAYER.GRAVEL}.0 ) ).rgb, texture( uLayers, vec3( vWorld.zx / 7.3, ${LAYER.GRAVEL}.0 ) ).rgb, smoothstep( 15.0, 80.0, dist ) * 0.6 + 0.15 ) * vec3( 0.86, 0.79, 0.68 );
             float r = noise( vWorld.xz * 0.9 ), k = vMat.y < 0.5 ? 0.0 : 1.0; float steep = k * smoothstep( 0.20, 0.34, 1.0 - N.y ); vec3 wood = floorAt( vec4( 0.92 - 0.5 * steep, 0.05 + 0.95 * steep, 0.35, 1.0 ), r );
-            float n1 = noise( vWorld.xz * 0.8 ), n2 = noise( vWorld.xz * 3.1 ), mixed = k < 0.5 ? smoothstep( 0.45, 1.15, vUvw.x + ( n1 - 0.5 ) * 0.9 + ( n2 - 0.5 ) * 0.4 ) * 0.75 : smoothstep( -0.35, 0.10, vUvw.x + ( n1 - 0.5 ) * 0.5 + ( n2 - 0.5 ) * 0.25 );
+            float n1 = noise( vWorld.xz * 0.8 ), n2 = dist < 60.0 ? noise( vWorld.xz * 3.1 ) : 0.5, mixed = k < 0.5 ? smoothstep( 0.45, 1.15, vUvw.x + ( n1 - 0.5 ) * 0.9 + ( n2 - 0.5 ) * 0.4 ) * 0.75 : smoothstep( -0.35, 0.10, vUvw.x + ( n1 - 0.5 ) * 0.5 + ( n2 - 0.5 ) * 0.25 );
             c = mix( g, wood, mixed );
         }
     }
@@ -112,7 +113,7 @@ void main() {
     else { c = vTone.rgb; glow = c * ( 0.25 + 4.0 * uNight ); }
     vec3 light = mix( uGround, uSky, 0.5 * N.y + 0.5 ) * 1.2 + uSunCol * vec3( 0.08, 0.075, 0.07 ) + uSunCol * max( dot( N, uSunDir ), 0.0 ) * shadow + WARM * uNight * ( lamp * 0.62 + 0.012 ) + vec3( 0.022, 0.030, 0.044 ) * uNight;
     light += headlights( vView, normalize( ( viewMatrix * vec4( N, 0.0 ) ).xyz ), 0.0, back );
-    c = c * light + glow; if ( shine > 0.0 ) { float g = 1.0 - max( dot( N, V ), 0.0 ), g2 = g * g; c += min( skyAt( reflect( - V, N ) ), vec3( 2.0 ) ) * shine * ( 0.25 + 0.75 * g2 * g2 ); }
+    c = c * light + glow; if ( shine > ( phone ? 0.06 : 0.0 ) ) { float g = 1.0 - max( dot( N, V ), 0.0 ), g2 = g * g; c += min( skyAt( reflect( - V, N ) ), vec3( 2.0 ) ) * shine * ( 0.25 + 0.75 * g2 * g2 ); }
     gl_FragColor = vec4( c, 1.0 );
 #include <tonemapping_fragment>
 #include <colorspace_fragment>
@@ -127,13 +128,15 @@ float byte_( uint v, uint at ) { return float( ( v >> at ) & 255u ); }`;
 const LEAF_VARY = `
 varying vec3 vNorm, vView, vWorld;
 varying vec4 vLeaf;      // uv, shade, fade
+varying vec3 vLight;     // sun and sky, tinted; the same all over a leaf, so it is reckoned at the corners
+flat varying vec3 vTint;
 flat varying vec4 vKind; // picture, tint, side of the dither, depth in the wood`;
 const PULL = mode => `
 precision highp usampler2D;
 uniform highp usampler2D uShapes;
-uniform vec4 uReach;      // end of the near form, of the middle form, of what grows below, 0
+uniform vec4 uReach;      // end of the near form, of the middle form, of what grows below, 1 = phone
 uniform vec3 uWind;
-uniform float uTime;
+${HEAD}
 uniform vec2 uSize[ 16 ];
 uniform ivec4 uBase;      // first texel of near, middle, low, places; ${mode}
 ${PLACE}
@@ -167,7 +170,13 @@ ${mode === 'near' ? '    fade = 1.0 - clamp( ( d - uReach.x + 3.0 ) / 3.0, 0.0, 
     // Inside the wood little light reaches the lower half of a tree.
     float height = p.y; shade *= mix( 1.0, ${mode === 'low' ? '0.62' : 'mix( 0.55, 1.0, smoothstep( 1.0, 17.0, height ) )'}, deep );
     vec4 worldPosition = vec4( root + p, 1.0 ), mvPosition = viewMatrix * worldPosition; vWorld = worldPosition.xyz; vView = mvPosition.xyz; vNorm = n; vLeaf = vec4( uv_, shade, fade ); vKind = vec4( picture, tint, side, float( v ) );
-    gl_Position = projectionMatrix * mvPosition;
+    vec3 N = normalize( vNorm ), V = normalize( cameraPosition - vWorld ); float sun = dot( N, uSunDir );
+    // Needles and leaves: soft round light, and light through them against the sun.
+    float through = pow( clamp( dot( - V, uSunDir ), 0.0, 1.0 ), 4.0 ), gold = ${mode === 'low' ? '0.0' : 'step( 11.5, vKind.w )'};
+    vec3 tint_ = mix( vec3( 0.80, 0.88, 0.84 ), vec3( 1.20, 1.12, 0.92 ), vKind.y ); ${mode === 'low' ? '' : 'tint_ = mix( tint_, mix( vec3( 1.05, 0.80, 0.62 ), vec3( 1.10, 1.06, 0.95 ), vKind.y ), gold );'}
+    float key = clamp( sun * 0.62 + 0.38, 0.0, 1.0 ); key *= key; float s2 = vLeaf.z * vLeaf.z;
+    vec3 light = uSunCol * ( key * 1.12 * mix( s2, vLeaf.z, 0.45 ) + through * 0.35 * ( 0.35 + gold ) * vLeaf.z ) + mix( uGround, uSky, 0.5 * N.y + 0.5 ) * vLeaf.z * 1.45 + vec3( 0.026, 0.037, 0.054 ) * uNight + WARM * uNight * 0.010;
+    vLight = tint_ * light; vTint = tint_; gl_Position = projectionMatrix * mvPosition;
 #include <fog_vertex>
 #ifdef USE_FOG
     vFogDepth *= ${f(HAZE)};
@@ -187,14 +196,8 @@ ${mode === 'low' ? '' : `    if ( vLeaf.w < 0.999 ) { float g = fract( 52.982918
     vec2 size = vec2( 1024.0 ), dx = dFdx( vLeaf.xy ) * size, dy = dFdy( vLeaf.xy ) * size; float level = max( 0.0, 0.5 * log2( max( max( dot( dx, dx ), dot( dy, dy ) ), 1.0 ) ) - 0.35 );
     vec4 t = ${mode === 'far' ? 'textureLod( uFar, vLeaf.xy, min( level, 5.0 ) )' : mode === 'mid' ? '( vKind.x > 0.5 ? textureLod( uFar, vLeaf.xy, min( level, 5.0 ) ) : textureLod( uSheet, vLeaf.xy, min( level, 5.0 ) ) )' : 'textureLod( uSheet, vLeaf.xy, min( level, 5.0 ) )'};
     float a = clamp( ( t.a - 0.5 ) / max( fwidth( t.a ), 0.04 ) + 0.5, 0.0, 1.0 ); if ( a < ( uSoft > 0.5 ? 0.05 : 0.5 ) ) discard;
-    vec3 N = normalize( vNorm ), V = normalize( cameraPosition - vWorld ); float sun = dot( N, uSunDir ), up = clamp( uSunDir.y * 3.0, 0.0, 1.0 );
-    // Needles and leaves: soft round light, and light through them against the sun.
-    float through = pow( clamp( dot( - V, uSunDir ), 0.0, 1.0 ), 4.0 ), gold = ${mode === 'low' ? '0.0' : 'step( 11.5, vKind.w )'};
-    vec3 tint = mix( vec3( 0.80, 0.88, 0.84 ), vec3( 1.20, 1.12, 0.92 ), vKind.y ); ${mode === 'low' ? '' : 'tint = mix( tint, mix( vec3( 1.05, 0.80, 0.62 ), vec3( 1.10, 1.06, 0.95 ), vKind.y ), gold );'}
-    float key = clamp( sun * 0.62 + 0.38, 0.0, 1.0 ); key *= key; float s2 = vLeaf.z * vLeaf.z;
-    vec3 light = uSunCol * ( key * 1.12 * mix( s2, vLeaf.z, 0.45 ) + through * 0.35 * ( 0.35 + gold ) * vLeaf.z ) + mix( uGround, uSky, 0.5 * N.y + 0.5 ) * vLeaf.z * 1.45 + vec3( 0.026, 0.037, 0.054 ) * uNight + WARM * uNight * 0.010;
-    light += headlights( vView, normalize( ( viewMatrix * vec4( N, 0.0 ) ).xyz ), 0.8, 0.02 ) * ( 0.35 + 0.65 * vLeaf.z );
-    gl_FragColor = vec4( t.rgb * tint * light + vec3( 0.0022, 0.0030, 0.0042 ) * uNight, uSoft > 0.5 ? a : 1.0 );
+    vec3 light = vLight; if ( uNight > 0.02 ) light += headlights( vView, normalize( ( viewMatrix * vec4( normalize( vNorm ), 0.0 ) ).xyz ), 0.8, 0.02 ) * ( 0.35 + 0.65 * vLeaf.z ) * vTint;
+    gl_FragColor = vec4( t.rgb * light + vec3( 0.0022, 0.0030, 0.0042 ) * uNight, uSoft > 0.5 ? a : 1.0 );
 #include <tonemapping_fragment>
 #include <colorspace_fragment>
 #include <fog_fragment>
@@ -204,6 +207,7 @@ const SHADE_VERT = `
 precision highp usampler2D;
 uniform highp usampler2D uShapes;
 uniform vec3 uSunDir;
+uniform vec4 uReach;
 uniform vec2 uSize[ 16 ];
 uniform ivec4 uBase;
 ${PLACE}
@@ -212,13 +216,14 @@ void main() {
     int i = uBase.w + ( gl_VertexID >> 2 ), corner = gl_VertexID & 3; uvec4 t = texelFetch( uShapes, ivec2( i & 1023, i >> 10 ), 0 ); vec3 root = rootOf( t ); float size = byte_( t.y, 16u ) / 255.0 * 1.5 + 0.25; int v = int( t.z >> 24u );
     float a = corner == 0 || corner == 3 ? -1.0 : 1.0, up = corner > 1 ? 1.0 : 0.0; int n_ = v * 2; vec2 cell = vec2( float( n_ % ${FAR.cols} ), float( n_ / ${FAR.cols} ) ) * vec2( ${f(FAR.w)}, ${f(FAR.h)} ); vCut = ( cell + vec2( 0.5 + ${f(FAR.w - 1)} * ( 0.5 + 0.5 * a ), 0.5 + ${f(FAR.h - 1)} * ( 1.0 - up ) ) ) / ${f(FAR.size)};
     vec2 way = normalize( uSunDir.xz + vec2( 0.0001, 0.0 ) ); vec3 p = root + size * ( vec3( - way.y, 0.0, way.x ) * a * uSize[ v ].x + vec3( 0.0, up * uSize[ v ].y, 0.0 ) );
+    if ( uReach.w > 0.5 && byte_( t.z, 16u ) > 190.0 ) p = vec3( 0.0, -500.0, 0.0 );      // phones: only the trees by the road; the ground deep in the wood is dark anyway
     gl_Position = projectionMatrix * viewMatrix * vec4( p, 1.0 );
 }`;
 const SHADE_FRAG = `
 uniform sampler2D uFar;
 varying vec2 vCut;
 #include <packing>
-void main() { if ( texture2D( uFar, vCut ).a < 0.5 ) discard; gl_FragColor = packDepthToRGBA( gl_FragCoord.z ); }`;
+void main() { if ( texelFetch( uFar, ivec2( vCut * ${f(FAR.size / 4)} ), 2 ).a < 0.5 ) discard; gl_FragColor = packDepthToRGBA( gl_FragCoord.z ); }`;
 
 // ---- the reservoir
 const LAKE_VERT = `
@@ -262,5 +267,5 @@ export function createMaterials(T, { low, sizes, base, quads }) {
 }
 const once = t => { t.onUpdate = () => { t.image = { ...t.image, data: null }; t.mipmaps = []; t.onUpdate = null; }; t.needsUpdate = true; return t; };      // the bytes live on the GPU only
 export function layerTexture(T, data, anisotropy) { const t = new T.DataArrayTexture(data, SIZE, SIZE, LAYERS); t.colorSpace = T.SRGBColorSpace; t.wrapS = t.wrapT = T.RepeatWrapping; t.magFilter = T.LinearFilter; t.minFilter = T.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = anisotropy; return once(t); }
-export function sheetTexture(T, { size, levels }) { const t = new T.DataTexture(levels[0], size, size, T.RGBAFormat); t.mipmaps = levels.map((data, i) => ({ data, width: size >> i, height: size >> i })); t.colorSpace = T.SRGBColorSpace; t.magFilter = T.LinearFilter; t.minFilter = T.LinearMipmapLinearFilter; t.generateMipmaps = false; return once(t); }
+export function sheetTexture(T, { size, levels }) { const t = new T.DataTexture(levels[0], size, size, T.RGBAFormat); t.mipmaps = levels.map((data, i) => ({ data, width: size >> i, height: size >> i })); t.colorSpace = T.SRGBColorSpace; t.magFilter = T.LinearFilter; t.minFilter = T.LinearMipmapNearestFilter; t.generateMipmaps = false; return once(t); }
 export function shapeTexture(T, data) { const t = new T.DataTexture(data, 1024, data.length / 4096, T.RGBAIntegerFormat, T.UnsignedIntType); t.internalFormat = 'RGBA32UI'; t.magFilter = t.minFilter = T.NearestFilter; t.generateMipmaps = false; return once(t); }
