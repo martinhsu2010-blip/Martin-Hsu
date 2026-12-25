@@ -1,0 +1,614 @@
+{
+ "units": "metres, x east, z south; points are control points of a smooth curve",
+ "flag": "forest",
+ "region": [
+  [
+   440,
+   -640
+  ],
+  [
+   1900,
+   -640
+  ],
+  [
+   1900,
+   260
+  ],
+  [
+   1750,
+   330
+  ],
+  [
+   1400,
+   395
+  ],
+  [
+   1100,
+   330
+  ],
+  [
+   700,
+   275
+  ],
+  [
+   440,
+   -100
+  ]
+ ],
+ "roads": [
+  {
+   "id": "highway",
+   "w": 18,
+   "cls": "forestway",
+   "p": [
+    [
+     360,
+     -160
+    ],
+    [
+     440,
+     -161
+    ],
+    [
+     540,
+     -147
+    ],
+    [
+     640,
+     -118
+    ],
+    [
+     760,
+     -62
+    ],
+    [
+     900,
+     -40
+    ],
+    [
+     1060,
+     -15
+    ],
+    [
+     1220,
+     12
+    ],
+    [
+     1380,
+     48
+    ],
+    [
+     1520,
+     105
+    ],
+    [
+     1650,
+     178
+    ],
+    [
+     1745,
+     232
+    ],
+    [
+     1823,
+     252
+    ]
+   ],
+   "replaces": "all of East–I12 (it stops in grass short of downtown and has a V-shaped kink) and I12–I15#0; starts as the east arm of the downtown crossroads (360,-160), ends exactly on the start of the bridge I12–I15#159",
+   "wave": [
+    760,
+    1650,
+    4,
+    260
+   ]
+  },
+  {
+   "id": "touge",
+   "w": 13,
+   "cls": "forestroad",
+   "p": [
+    [
+     900,
+     -40
+    ],
+    [
+     985,
+     -105
+    ],
+    [
+     1075,
+     -165
+    ],
+    [
+     1085,
+     -235
+    ],
+    [
+     992,
+     -285
+    ],
+    [
+     1005,
+     -350
+    ],
+    [
+     1098,
+     -348
+    ],
+    [
+     1134,
+     -364
+    ],
+    [
+     1146,
+     -400
+    ],
+    [
+     1126,
+     -430
+    ],
+    [
+     1102,
+     -455
+    ],
+    [
+     1100,
+     -488
+    ],
+    [
+     1130,
+     -515
+    ],
+    [
+     1222,
+     -525
+    ],
+    [
+     1320,
+     -480
+    ],
+    [
+     1436,
+     -454
+    ],
+    [
+     1432,
+     -403
+    ],
+    [
+     1350,
+     -345
+    ],
+    [
+     1375,
+     -285
+    ],
+    [
+     1485,
+     -290
+    ],
+    [
+     1530,
+     -235
+    ],
+    [
+     1560,
+     -110
+    ]
+   ],
+   "replaces": "I12–Sol (the dead end up the mountain) now runs over the summit to the Riverside junction"
+  },
+  {
+   "id": "lake",
+   "w": 13,
+   "cls": "forestroad",
+   "p": [
+    [
+     900,
+     -40
+    ],
+    [
+     890,
+     60
+    ],
+    [
+     912,
+     145
+    ],
+    [
+     884,
+     222
+    ],
+    [
+     930,
+     283
+    ],
+    [
+     1000,
+     305
+    ],
+    [
+     1100,
+     312
+    ],
+    [
+     1205,
+     288
+    ],
+    [
+     1290,
+     230
+    ]
+   ],
+   "replaces": "Solar Fields–I12"
+  },
+  {
+   "id": "shore-east",
+   "w": 13,
+   "cls": "forestroad",
+   "p": [
+    [
+     1290,
+     230
+    ],
+    [
+     1345,
+     305
+    ],
+    [
+     1409,
+     401
+    ]
+   ],
+   "replaces": "Farmgate–Solar Fields (keep its Golden Shore end)"
+  },
+  {
+   "id": "shore-link",
+   "w": 13,
+   "cls": "forestroad",
+   "p": [
+    [
+     818,
+     288
+    ],
+    [
+     862,
+     281
+    ],
+    [
+     930,
+     283
+    ]
+   ],
+   "replaces": "Midvale–Solar Fields from the west-city end (818,288), now a T onto the lake road"
+  },
+  {
+   "id": "shore-west",
+   "w": 13,
+   "cls": "forestroad",
+   "p": [
+    [
+     717,
+     273
+    ],
+    [
+     742,
+     231
+    ],
+    [
+     784,
+     163
+    ],
+    [
+     826,
+     94
+    ],
+    [
+     867,
+     25
+    ],
+    [
+     900,
+     -40
+    ]
+   ],
+   "replaces": "Midvale–I12 from the west-city end (717,273), same alignment"
+  },
+  {
+   "id": "tokyo-gate",
+   "w": 13,
+   "cls": "forestroad",
+   "p": [
+    [
+     532,
+     -305
+    ],
+    [
+     604,
+     -268
+    ],
+    [
+     674,
+     -230
+    ],
+    [
+     743,
+     -188
+    ],
+    [
+     806,
+     -138
+    ],
+    [
+     863,
+     -82
+    ],
+    [
+     900,
+     -40
+    ]
+   ],
+   "replaces": "East Gate–I12, same alignment"
+  },
+  {
+   "id": "tokyo-lane",
+   "w": 13,
+   "cls": "forestroad",
+   "p": [
+    [
+     782,
+     -526
+    ],
+    [
+     759,
+     -503
+    ],
+    [
+     720,
+     -464
+    ],
+    [
+     680,
+     -424
+    ],
+    [
+     634,
+     -394
+    ],
+    [
+     587,
+     -363
+    ],
+    [
+     532,
+     -305
+    ]
+   ],
+   "replaces": "Sol Village–East Gate south of the Tokyo city end (782,-526), same alignment"
+  },
+  {
+   "id": "river-west",
+   "w": 13,
+   "cls": "forestroad",
+   "p": [
+    [
+     1560,
+     -110
+    ],
+    [
+     1499,
+     -59
+    ],
+    [
+     1442,
+     -2
+    ],
+    [
+     1391,
+     49
+    ],
+    [
+     1320,
+     130
+    ],
+    [
+     1290,
+     230
+    ]
+   ],
+   "replaces": "Riverside–Solar Fields; keeps its overpass over the highway"
+  },
+  {
+   "id": "river-east",
+   "w": 13,
+   "cls": "forestroad",
+   "p": [
+    [
+     1560,
+     -110
+    ],
+    [
+     1640,
+     -32
+    ],
+    [
+     1720,
+     52
+    ],
+    [
+     1800,
+     136
+    ],
+    [
+     1868,
+     204
+    ],
+    [
+     1950,
+     300
+    ]
+   ],
+   "replaces": "Riverside–I15, same alignment (bridge end unchanged)"
+  },
+  {
+   "id": "downtown-east",
+   "w": 13,
+   "cls": "forestroad",
+   "p": [
+    [
+     500,
+     -298
+    ],
+    [
+     516,
+     -301
+    ],
+    [
+     532,
+     -305
+    ]
+   ],
+   "replaces": "new: the downtown east road stops short of the East Gate junction today"
+  }
+ ],
+ "junctions": {
+  "I12": [
+   900,
+   -40
+  ],
+  "solarFields": [
+   1290,
+   230
+  ],
+  "riverside": [
+   1560,
+   -110
+  ],
+  "shoreT": [
+   930,
+   283
+  ],
+  "eastGate": [
+   532,
+   -305
+  ],
+  "downtownWest": [
+   360,
+   -160
+  ]
+ },
+ "reservoir": {
+  "x": 1095,
+  "z": 190,
+  "rx": 158,
+  "rz": 80,
+  "level": 13
+ },
+ "summit": {
+  "x": 1225,
+  "z": -430,
+  "height": 75
+ },
+ "ridges": [
+  {
+   "x": 1660,
+   "z": -300,
+   "rx": 200,
+   "rz": 150,
+   "add": 34
+  },
+  {
+   "x": 1330,
+   "z": 270,
+   "rx": 150,
+   "rz": 170,
+   "add": 40
+  },
+  {
+   "x": 840,
+   "z": 270,
+   "rx": 120,
+   "rz": 180,
+   "add": 30
+  },
+  {
+   "x": 1000,
+   "z": -220,
+   "rx": 140,
+   "rz": 110,
+   "add": 14
+  },
+  {
+   "x": 1560,
+   "z": 110,
+   "rx": 170,
+   "rz": 90,
+   "add": 16
+  },
+  {
+   "x": 1010,
+   "z": 430,
+   "rx": 220,
+   "rz": 90,
+   "add": 20
+  }
+ ],
+ "landmarks": {
+  "lookoutTower": [
+   1225,
+   -430
+  ],
+  "restStopLodge": [
+   1668,
+   -148
+  ],
+  "boathouse": [
+   1010,
+   280
+  ],
+  "pullOffs": [
+   [
+    1075,
+    -462
+   ],
+   [
+    1350,
+    205
+   ],
+   [
+    858,
+    160
+   ]
+  ]
+ },
+ "cityEnds": {
+  "note": "ends that today lead into a city: keep the city-side point and join exactly; with that city off, continue to the old town junction",
+  "westCity": [
+   [
+    818,
+    288
+   ],
+   [
+    717,
+    273
+   ],
+   [
+    1392,
+    384
+   ]
+  ],
+  "tokyo": [
+   [
+    532,
+    -305
+   ],
+   [
+    782,
+    -526
+   ]
+  ]
+ },
+ "removedTowns": [
+  "riverside"
+ ]
+}
