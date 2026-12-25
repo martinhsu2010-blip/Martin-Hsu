@@ -4,6 +4,8 @@ import vm from 'node:vm';
 import {createHash} from 'node:crypto';
 import {execFileSync} from 'node:child_process';
 import {collisionHarness, html, root, section, THREE} from './collision_harness.mjs';
+// T-042 renamed two cars; the pinned state names them as before.
+const OLD_NAME = {'Rosso GT': 'Ferrari GT', 'Ridgeback Patrol': 'VCPD Shelby GT500'}, nameOf = v => OLD_NAME[v.name] ?? v.name;
 
 const base=execFileSync('git',['show','42a94d686c4cd399fe63ad41c76f59e8778c97e3:index.html'],
     {cwd:root,encoding:'utf8',maxBuffer:4e6});
@@ -56,7 +58,7 @@ function protectedState(h) {
         [w.midtownFacadePilot,w.midtownStreetscapePilot].map(p=>[p.selected.map(dims),p.meshes.map(batch)]),
         h.windowData,h.nightWindowData,[...w.coverageWindows],w.cityInfillMeshes.map(batch),
         h.city,w.buildings,w.roofs,w.cityInfill.map(b=>[dims(b),b.instance]),
-        h.ROAD_NET,w.vehicles.map(v=>[v.name,v.isAI,v.routeId,v.routeIdx,v.chassisBody.position]),h.payload,
+        h.ROAD_NET,w.vehicles.map(v=>[nameOf(v),v.isAI,v.routeId,v.routeIdx,v.chassisBody.position]),h.payload,
         h.physicsWorld.bodies.map(b=>[b.mass,b.position,b.quaternion,b.shapeOffsets,b.shapeOrientations,
             b.shapes.map(s=>[s.type,s.halfExtents,s.radius,s.vertices,s.faces])])
     ]);
