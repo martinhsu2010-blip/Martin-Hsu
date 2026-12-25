@@ -111,13 +111,13 @@ def wt7(a, profile):
 STATE = (rc.STATE.replace('near = [-1900, -900, -800, 700]', 'near = [330, 2290, 270, 2140]').replace("['west', near, 7]", "['here', near, 13]")
          .replace("['west', -1500, -60, 2]", "['here', 1250, 1150, 5]").replace('[[-1430, 6], [-1520, -330], [-1380, 280], [-1200, 200], [-1000, 900], [96, 24]]', '[[1172, 948], [800, 700], [1700, 1500], [2000, 1160], [700, 1500], [96, 24]]'))
 assert '1250, 1150, 5' in STATE and '[2000, 1160]' in STATE and "['here', near, 13]" in STATE
-SIDES = (('head', '?world=2'), ('main', '?world=2'), ('west0', '?world=2&west=0'), ('others', '?world=2&cbd=1&bay=1&resort=1&tokyo=1'), ('othersMain', '?world=2&cbd=1&bay=1&resort=1&tokyo=1'), ('default', ''), ('defaultMain', ''), ('world1', '?world=1&west=1'))
+SIDES = (('head', '?world=2'), ('main', '?world=2'), ('west0', '?world=2&west=0'), ('others', '?world=2&cbd=1&bay=1&resort=1&tokyo=1'), ('othersMain', '?world=2&cbd=1&bay=1&resort=1&tokyo=1'), ('default0', '?west=0'), ('defaultMain0', '?west=0'), ('world1', '?world=1&west=1'))
 
 
 def wt1(a, profile):
     part, parts = map(int, a.part.split('/'))
     rows, files, wrong = {}, {}, []
-    pairs = (('head', 'main'), ('west0', 'main'), ('others', 'othersMain'), ('default', 'defaultMain'))
+    pairs = (('head', 'main'), ('west0', 'main'), ('others', 'othersMain'), ('default0', 'defaultMain0'))
     want = {s for i, p in enumerate(pairs) if i % parts == part for s in p} | ({'world1'} if part == 0 else set())
     for side, query in SIDES:
         if side not in want:
@@ -147,8 +147,8 @@ def wt1(a, profile):
         ctx, page, errors, _ = t.session(a, profile)
         flagged = page.evaluate('() => !!__VH.world2.west && __VH.world2.PLACES.teleports.some(t => /金岸城|Golden Shore/.test(t.label))')
         ctx.close()
-        # With the default address (every other city) the flag adds this one and its name; the start stays downtown.
-        ctx, page, more, _ = t.session(a, profile, '?west=1', help=False)
+        # The default address has every city, this one and its name included; the start stays downtown.
+        ctx, page, more, _ = t.session(a, profile, '', help=False)
         five = page.evaluate('() => { const w = __VH.world2; return [["cbd", "old", "bay", "resort", "tokyo", "west"].every(c => !!w[c]), w.PLACES.teleports.map(t => t.label), w.PLACES.spawn.x < 400]; }')
         ctx.close()
         flagged, errors = flagged and five[0] and any(q in ('金岸城', 'Golden Shore') for q in five[1]) and five[2], errors + more

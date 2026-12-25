@@ -486,7 +486,8 @@ export function installWorld2({ THREE, CANNON, scene, physicsWorld, material, pr
         const top = yRef === yRef && yRef !== undefined ? yRef + 0.6 : Infinity;
         return a <= top && b <= top ? Math.max(a, b) : a <= top ? a : b <= top ? b : Math.min(a, b);
     };
-    // T-040: the west-coast city, streamed like the large city. Alone (?west=1) the game starts by the central park.
+    // T-040: the west-coast city, streamed like the large city; in the default address (?west=0 leaves it out).
+    // Alone (?world=2&west=1) the game starts by its central park.
     let west = null;
     const loadWest = () => import('./westcoast/index.js').then(m => {
         west = m.installWest({ THREE, CANNON, scene, physicsWorld, profile, material: rails.material, sunVector, sunLight, bodyCap, sky });
