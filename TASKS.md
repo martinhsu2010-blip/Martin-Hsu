@@ -1009,3 +1009,6 @@ T-040 west-coast city (D-386): prompt `specs/T-040-claude-impl-prompt.md`, Claud
 T-041 people (D-387): player character and pedestrians from Microsoft Rocketbox (MIT), three stages; prompt `specs/T-041-claude-impl-prompt.md`, Claude-impl, may start beside T-040.
 To fix: `t022_site_a_v2_check.py` compares the save as a string, so a different key order fails the run (seen twice on #550, PHONE_LOW).
 T-042 cars (D-388): own player cars, traffic fleet, city traffic, reactions; prompt `specs/T-042-claude-impl-prompt.md`, Claude-impl; stages 1 and 2 may start now, stage 3 after T-041 stage 2; Martin approves the fleet sheet before stage 3 merges. At the stage 1 release Claude deletes `lexuslc500.glb` and `fordgt500cop.glb` and updates `sw.js`.
+T-043 v1 game controller (D-390): approved; prompt `specs/T-043-codex-prompt.md`, Codex, after #553 is merged.
+T-041 stage 1 (hero) merged (#553) and released vh-2026-12-25-03; phone test pending. Stage 2 (pedestrians) may start; it also puts the player's soles on the visible floor.
+T-044 v1 jump (D-391): approved; prompt `specs/T-044-antigravity-prompt.md`, Implementer: Gemini (Antigravity, Stage 3), may start now.
