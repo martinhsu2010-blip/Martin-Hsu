@@ -4,8 +4,8 @@ Run at the repository root, Playwright 1.55.0. "main" is index.html of BASE, who
 ph1  loads on the new and the old map: one model, two skinned meshes, the stand-in figure gone, Soldier.glb not fetched, saves
      untouched; Idle, Walk, Run bound and turned on by the unchanged blendLocomotion.
 ph2  updatePlayer() on flat ground from 1.7 to 8.8 m/s: how fast the foot on the ground slides, against Soldier.glb;
-     the lowest sole within 3 cm of the ground (idle, walk, run). Old map: on the new one updatePlayer holds the
-     group 0.32 m over the floor, with either model (ph5 compares it with main).
+     the lowest sole within 3 cm of the ground (idle, walk, run). Old map: on the new one the support clamp holds the
+     group 0.15 m over the road and level with downtown pavements (ph5 compares it with main).
 ph3  the body faces the way it travels, 8 directions, within 6 degrees.
 ph4  hero.glb missing, dropped half way (full length announced), cut within its header or not a model: Soldier.glb takes its
      place, once; both missing: the stand-in stays, no error.
@@ -203,9 +203,10 @@ def ph5(a, profile):
                 logs.append(p(PLAY))
                 ok = ok and not p.errors
         hero = logs[0]
+        sink = .17 if query == NEW else 0                                     # the model sits lower where the clamp holds the body
         row[query] = dict(hero=hero, mainAbove=logs[1]['above'], mainJump=logs[1]['jump'])
         ok = ok and hero['start'] == [True, True] and hero['inCar'] == ['CAR', False] and hero['out'] == ['FOOT', True, True, True] and hero['travel'] and hero['walked'] and hero['finite'] and hero['model'] == 1 \
-            and hero['jump'] == logs[1]['jump'] and hero['above'] == logs[1]['above']
+            and abs(hero['jump'][0] - sink - logs[1]['jump'][0]) <= .011 and hero['jump'][1] == logs[1]['jump'][1] and abs(hero['above'] + sink - logs[1]['above']) <= .011
     return ok, row
 
 
@@ -241,7 +242,7 @@ def shots(a, profile):
     page.evaluate(r"""() => { const {PLAYER: P, camera, renderer} = __VH; K.x = 838; K.z = -1262;
         K.shot = async (clip, dist, side, hour, played) => { C.hour(hour); H.go(0); P.body.position.set(K.x, C.floor(K.x, K.z) + 1.22, K.z); P.body.velocity.set(0, 0, 0); P.heading = 0.6;
             const v = {idle: 0, walk: 1.7, run: 6.6}[clip]; H.go(v, -0.6); for (let i = 0; i < 70; i++) { P.updatePlayer(1 / 60); } H.go(0);
-            // Placed on the floor (updatePlayer holds the group 0.32 m above it on this map, with Soldier.glb too).
+            // Placed on the floor (updatePlayer holds the group 0.15 m above it on the road of this map).
             if (!played) P.group.position.set(K.x, C.floor(K.x, K.z) + 0.01, K.z); P.group.updateMatrixWorld(true);
             const a = P.heading + {front: 0.25, side: Math.PI / 2, back: Math.PI}[side], near = dist < 2, y = P.group.position.y, at = near ? 1.5 : 0.95, up = near ? 1.62 : 1.45, e = [K.x + Math.sin(a) * dist, y + up, K.z + Math.cos(a) * dist];
             const f = P.updatePlayer; P.updatePlayer = () => {}; await C.view([...e, K.x, y + at, K.z]); P.group.position.set(K.x, y, K.z);
