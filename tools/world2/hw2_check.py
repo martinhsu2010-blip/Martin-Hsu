@@ -46,7 +46,7 @@ INIT = """
     const load = window.fetch.bind(window);
     window.fetch = async (...a) => {
         const r = await load(...a);
-        if (/\\/Soldier\\.glb/.test(a[0]?.url || String(a[0]))) while (!window.firstFrame?.done) await new Promise(f=>setTimeout(f,10));
+        if (/\\/(hero|Soldier)\\.glb/.test(a[0]?.url || String(a[0]))) while (!window.firstFrame?.done) await new Promise(f=>setTimeout(f,10));
         return r;
     };
 }

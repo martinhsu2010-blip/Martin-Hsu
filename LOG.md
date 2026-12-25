@@ -259,3 +259,8 @@
 2026-12-25: T-032 L3b-2 (vh-2026-12-24-04) phone-tested OK by Martin.
 2026-12-25: T-039-1 Tokyo city (#547, D-384) released vh-2026-12-25-01; phone test pending.
 2026-12-25: T-039-1 phone-tested by Martin (picture quality noted); Tokyo joins the default world, released vh-2026-12-25-02 (D-385).
+2026-12-25: T-041 people spec written (D-387); player avatar chosen by Martin.
+2026-12-25: T-042 cars spec written (D-388); coupe and patrol car samples approved by Martin.
+2026-12-25: T-043 game controller spec approved (D-390).
+2026-12-25: T-041-1 reviewed (C3/C4 live PASS, all CI green), merged #553 and released vh-2026-12-25-03 (D-389).
+2026-12-25: T-044 jump spec approved (D-391); implementer Antigravity.

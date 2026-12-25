@@ -1,0 +1,82 @@
+<!doctype html><html><head><script type="importmap">{"imports":{"three":"/libs/three/build/three.module.js","three/addons/":"/libs/three/examples/jsm/"}}</script></head>
+<body style="margin:0;background:#202833"><script type="module">
+import * as THREE from 'three';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+const V=THREE.Vector3,Q=THREE.Quaternion;
+function parseBVH(t){const k=t.split(/\s+/).filter(Boolean);let i=0;const J=[];let dt=0;
+ const node=(name,par)=>{const j={name,par,off:new V(),ch:[],kids:[]};J.push(j);i++; // {
+  while(k[i]!=='}'){const w=k[i++]; if(w==='OFFSET'){j.off.set(+k[i],+k[i+1],+k[i+2]);i+=3;}else if(w==='CHANNELS'){const n=+k[i++];j.ch=k.slice(i,i+n);i+=n;}
+   else if(w==='JOINT'){j.kids.push(node(k[i++],j));}else if(w==='End'){i++;i++;i++;j.end=new V(+k[i],+k[i+1],+k[i+2]);i+=3;i++;}} i++;return j;};
+ while(k[i]!=='ROOT')i++; i++; node(k[i++],null);
+ while(k[i]!=='Frames:')i++; const n=+k[i+1]; i+=2; dt=+k[i+2]; i+=3;
+ const frames=[];for(let f=0;f<n;f++){const F={};for(const j of J){const q=new Q(),p=new V().copy(j.off);
+   for(const c of j.ch){const v=+k[i++]; if(c.endsWith('position')){p[c[0].toLowerCase()]=v;}else{const a=new V(c[0]==='X'?1:0,c[0]==='Y'?1:0,c[0]==='Z'?1:0);q.multiply(new Q().setFromAxisAngle(a,v*Math.PI/180));}}
+   const P=j.par?F[j.par.name]:null; F[j.name]={q:P?P.q.clone().multiply(q):q,p:P?p.clone().applyQuaternion(P.q).add(P.p):p};}
+  frames.push(F);} return {J,frames,dt};}
+const MAP={'Bip01 Pelvis':'Hips','Bip01 Spine':'LowerBack','Bip01 Spine1':'Spine','Bip01 Spine2':'Spine1','Bip01 Neck':'Neck','Bip01 Head':'Head',
+ 'Bip01 L Clavicle':'LeftShoulder','Bip01 L UpperArm':'LeftArm','Bip01 L Forearm':'LeftForeArm','Bip01 L Thigh':'LeftUpLeg','Bip01 L Calf':'LeftLeg','Bip01 L Foot':'LeftFoot',
+ 'Bip01 R Clavicle':'RightShoulder','Bip01 R UpperArm':'RightArm','Bip01 R Forearm':'RightForeArm','Bip01 R Thigh':'RightUpLeg','Bip01 R Calf':'RightLeg','Bip01 R Foot':'RightFoot'};
+// bones whose rest direction is matched to the capture's: [our child, capture child]
+const DIR={'Bip01 L UpperArm':['Bip01 L Forearm','LeftForeArm'],'Bip01 L Forearm':['Bip01 L Hand','LeftHand'],'Bip01 L Thigh':['Bip01 L Calf','LeftLeg'],'Bip01 L Calf':['Bip01 L Foot','LeftFoot'],
+ 'Bip01 R UpperArm':['Bip01 R Forearm','RightForeArm'],'Bip01 R Forearm':['Bip01 R Hand','RightHand'],'Bip01 R Thigh':['Bip01 R Calf','RightLeg'],'Bip01 R Calf':['Bip01 R Foot','RightFoot']};
+const gltf=await new Promise((r,j)=>new GLTFLoader().load('/models/people/hero.glb',r,undefined,j));
+const scene=new THREE.Scene(), root=gltf.scene; scene.add(root); root.updateMatrixWorld(true);
+const bone=n=>root.getObjectByName(n.replaceAll(' ','_'))||root.getObjectByName(n);
+const wp=b=>b.getWorldPosition(new V()), wq=b=>b.getWorldQuaternion(new Q());
+const bones=[];root.traverse(o=>{if(o.name.startsWith('Bip01'))bones.push(o)});
+const restLocal=new Map(bones.map(b=>[b,[b.position.clone(),b.quaternion.clone()]]));
+const restW={}; for(const n in MAP){restW[n]=wq(bone(n));}
+const names=new Map(Object.keys(MAP).map(n=>[bone(n),n]));
+const fwd=wp(bone('Bip01 L Toe0')).sub(wp(bone('Bip01 L Foot'))).add(wp(bone('Bip01 R Toe0')).sub(wp(bone('Bip01 R Foot')))); const YAW=Math.atan2(fwd.x,fwd.z);  // our facing (capture faces +Z)
+const lx=wp(bone('Bip01 L Thigh')).x-wp(bone('Bip01 R Thigh')).x;
+const hipRest=wp(bone('Bip01 Pelvis')).y, footRest=wp(bone('Bip01 L Toe0')).y;
+function load(src){const qy=new Q().setFromAxisAngle(new V(0,1,0),YAW);
+ const rest={};for(const j of src.J){rest[j.name]=j.par?rest[j.par.name].clone().add(j.off):new V();}
+ const C={};for(const n in DIR){const dt=wp(bone(DIR[n][0])).sub(wp(bone(n))).normalize(), ds=rest[DIR[n][1]].clone().sub(rest[MAP[n]]).normalize().applyQuaternion(qy); C[n]=new Q().setFromUnitVectors(dt,ds);}
+ const legS=(rest.LeftUpLeg.y-rest.LeftFoot.y); const legT=wp(bone('Bip01 L Thigh')).y-wp(bone('Bip01 L Foot')).y;
+ return {...src,C,qy,scale:legT/legS,rest};}
+function pose(S,f){for(const b of bones){const r=restLocal.get(b);b.position.copy(r[0]);b.quaternion.copy(r[1]);} root.position.set(0,0,0);root.updateMatrixWorld(true);
+ const F=S.frames[f], h=F.Hips.p; const Fw=S.frames[f].Hips.q; // heading of this frame, removed
+ const d=S.frames[S.h1].Hips.p.clone().sub(S.frames[S.h0].Hips.p); const un=new Q().setFromAxisAngle(new V(0,1,0),-Math.atan2(d.x,d.z));
+ const iq=S.qy.clone().invert();
+ for(const b of bones){const n=names.get(b); if(!n)continue; const ws=S.qy.clone().multiply(un.clone().multiply(F[MAP[n]].q)).multiply(iq);
+   const w=ws.multiply(S.C[n]?S.C[n].clone().multiply(restW[n]):restW[n].clone());
+   b.quaternion.copy(wq(b.parent).invert().multiply(w)); b.updateMatrixWorld(true);} }
+// measures per frame: lowest toe height and hip height in capture units, scaled to metres
+function measure(S){return S.frames.map(F=>({toe:Math.min(F.LeftToeBase.p.y,F.RightToeBase.p.y)*S.scale, foot:[F.LeftToeBase.p.y*S.scale,F.RightToeBase.p.y*S.scale], hip:F.Hips.p.y*S.scale, x:F.Hips.p.x*S.scale, z:F.Hips.p.z*S.scale}));}
+const HEAD={'16_10':[290,348],'75_01':[120,190],'75_02':[60,100],'49_04':[150,230]};
+window.api={
+ frame(cells){const r=window.r||(window.r=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true}));r.setPixelRatio(1);
+   const cw=360,ch=430;r.setSize(cw*2,ch*2);document.body.appendChild(r.domElement);r.setScissorTest(true);
+   if(!window.lit){window.lit=1;scene.add(new THREE.HemisphereLight(0xffffff,0x445566,2.4));const d=new THREE.DirectionalLight(0xfff2dd,2);d.position.set(2,4,3);scene.add(d);
+     window.g=new THREE.GridHelper(30,60,0x8899aa,0x556677);scene.add(window.g);} scene.background=new THREE.Color(0x202833);
+   if(!window.mx){window.mx=new THREE.AnimationMixer(root);}
+   const cam=new THREE.PerspectiveCamera(33,cw/ch,.1,60), fz=new V(Math.sin(YAW),0,Math.cos(YAW));
+   cells.forEach((c,i)=>{ window.mx.stopAllAction(); for(const b of bones){const q=restLocal.get(b);b.position.copy(q[0]);b.quaternion.copy(q[1]);} root.position.set(0,0,0);
+     if(c.anim){const clip=THREE.AnimationClip.findByName(gltf.animations,c.anim);const a=window.mx.clipAction(clip);a.reset().play();window.mx.setTime(c.t%clip.duration);root.updateMatrixWorld(true);root.position.y=c.y;}
+     else{pose(window.clips[c.clip],Math.round(c.f));root.position.set(0,0,0);root.updateMatrixWorld(true);
+       const toeY=Math.min(wp(bone('Bip01 L Toe0')).y,wp(bone('Bip01 R Toe0')).y);
+       const low=footRest-toeY; root.position.y = low*(1-c.air) + c.y*1 + 0*c.air;}
+     window.g.position.copy(fz).multiplyScalar(-((c.d||0)%0.5));
+     const x=i%2,y=1-Math.floor(i/2);r.setViewport(x*cw,y*ch,cw,ch);r.setScissor(x*cw,y*ch,cw,ch);
+     const a=YAW+Math.PI/2;cam.position.set(Math.sin(a)*7,1.9,Math.cos(a)*7);cam.lookAt(0,1.72,0);r.render(scene,cam);});
+   return r.domElement.toDataURL('image/png');},
+ async clip(name){const t=await (await fetch('/j/bvh/'+name+'.bvh')).text(); const S=load(parseBVH(t)); S.h0=0; window.S=S; const m=measure(S); const floor=Math.min(...m.map(a=>a.toe));
+   return {dt:S.dt,n:m.length,m:m.map(a=>[+(Math.max(0,a.toe-floor)).toFixed(3),+(a.hip-floor).toFixed(3),+a.x.toFixed(2),+a.z.toFixed(2)])};},
+ sheet(cells,cols,cw,ch,view){const r=window.r||(window.r=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true}));r.setPixelRatio(1);
+   const rows=Math.ceil(cells.length/cols); r.setSize(cols*cw,rows*ch); document.body.appendChild(r.domElement); r.setScissorTest(true); r.autoClear=true;
+   if(!window.lit){window.lit=1;scene.add(new THREE.HemisphereLight(0xffffff,0x445566,2.4));const d=new THREE.DirectionalLight(0xfff2dd,2);d.position.set(2,4,3);scene.add(d);
+     const g=new THREE.GridHelper(20,40,0x8899aa,0x445566);g.position.y=0;scene.add(g);} scene.background=new THREE.Color(0x202833);
+   const cam=new THREE.PerspectiveCamera(30,cw/ch,.1,50);
+   cells.forEach((c,i)=>{const S=window.clips[c.clip]; pose(S,c.f); const m=S.meas[c.f];
+     // hips: crouch depth from the capture, flight height from the game's arc
+     const pelvis=bone('Bip01 Pelvis'); root.position.set(0,0,0);root.updateMatrixWorld(true);
+     const toeY=Math.min(wp(bone('Bip01 L Toe0')).y,wp(bone('Bip01 R Toe0')).y);
+     root.position.y = c.air ? c.y + 0 : footRest - toeY; if(c.air) root.position.y = c.y;
+     const x=i%cols,y=rows-1-Math.floor(i/cols); r.setViewport(x*cw,y*ch,cw,ch);r.setScissor(x*cw,y*ch,cw,ch);
+     const a=YAW+view; cam.position.set(Math.sin(a)*5.2,1.15,Math.cos(a)*5.2);cam.lookAt(0,1.05,0); r.render(scene,cam);});
+   return r.domElement.toDataURL('image/png');},
+ async prep(names){window.clips={};for(const n of names){const t=await (await fetch('/j/bvh/'+n+'.bvh')).text();const S=load(parseBVH(t));S.h0=HEAD[n][0];S.h1=HEAD[n][1];S.meas=measure(S);window.clips[n]=S;}return {YAW,lx,hipRest,footRest};}
+};
+window.ready=true;
+</script></body></html>
