@@ -4,6 +4,7 @@
 // --oldtown: with the river and the levelled slope of the old town (js/world2/oldtown), written to island_oldtown.bin.
 // --tokyo: with the north-east city of ?tokyo=1 (js/world2/tokyo): its levelled plain, shrine hill, canal and quays, written to island_tokyo.bin.
 // --west: with the west-coast city of ?west=1 (js/world2/westcoast): its slopes, the three raised hills and the beds of its links, written to island_west.bin.
+// --forest: with the forest of ?forest=1 (js/world2/forest) between the cities: ridges, reservoir, beds of its roads, written to island_forest.bin.
 import { readFileSync, writeFileSync } from 'node:fs';
 import { bakeTerrain, heightFn, GRID } from '../../js/world2/terrain.js';
 import { ROADS2, JUNCTIONS, DECKS } from '../../js/world2/roads.js';
@@ -12,6 +13,12 @@ const old = process.argv.includes('--oldtown') ? await import('../../js/world2/o
 const resort = process.argv.includes('--resort') ? await import('../../js/world2/resort/land.js') : null;
 const tokyo = process.argv.includes('--tokyo') ? await import('../../js/world2/tokyo/land.js') : null, net = tokyo?.cut(ROADS2, JUNCTIONS, DECKS);
 const west = process.argv.includes('--west') ? await import('../../js/world2/westcoast/land.js') : null, wnet = west?.cut({ roads: ROADS2, junctions: JUNCTIONS, decks: DECKS });
+if (process.argv.includes('--forest')) {      // the ground the forest draws, with all cities on; elsewhere the published map
+    const T = await import('../../js/world2/tokyo/land.js'), W = await import('../../js/world2/westcoast/land.js'), F = await import('../../js/world2/forest/land.js'), n = W.cut(T.cut(ROADS2, JUNCTIONS, DECKS)), t = bakeTerrain({ roads: n.roads, junctions: n.junctions }), out = readFileSync(new URL('./island_s2e2.bin', import.meta.url));
+    T.dig(t, n.roads); W.dig(t, n.roads); F.dig(t, { flags: { cbd: true, tokyo: true, west: true }, TOKYO: T, WEST: W, net: n, decks: n.decks });
+    for (let j = 0; j < 395; j++) for (let i = 0; i < 285; i++) { const x = -1760 + i * 16, z = -2900 + j * 16; if (F.maskAt(x, z) > 0) out.writeInt16LE(Math.round(F.groundAt(x, z) * 10), 2 * (j * 285 + i)); }
+    writeFileSync(file ?? new URL('./island_forest.bin', import.meta.url), out); process.exit(0);
+}
 const bake = () => river ? bakeTerrain({ roads: ROADS2, junctions: JUNCTIONS }) : bakeTerrain(), terrain = bake(), { heightAt } = terrain;
 if (river) river.dig(terrain);
 if (old) old.dig(terrain, ROADS2);

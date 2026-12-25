@@ -8,7 +8,7 @@
 import { streets, halfAt, along } from './net.js';
 import { inside, inCanal, setBasins, SPAWN, REGION, HILL } from './land.js';
 import { loadPlan } from './plan.js';
-import { boxOf, CELLS } from './ground.js';
+import { boxOf, cellOf, CELLS } from './ground.js';
 import { BIG } from './landmarks.js';
 import { geometry } from './geo.js';
 import { createMaterials, layerTexture, signTexture, lightMaterials, mirrorSky } from './material.js';
@@ -27,7 +27,7 @@ export function mapLayer() {
     return { streets: S, bulbR: 0, greens: [...p.fields.map(mid), ...Object.keys(M).filter(k => /park|temple/.test(k)).map(k => mid(M[k])), [HILL.x, HILL.z, 0, 2 * HILL.b, 2 * HILL.a]].map(([x, z, ry, w, d]) => [x, z, ry, d, w]), buildings: p.houses.filter(h => h.w * h.d > 90).map(mid), water: { colour: [70, 130, 165], box: [REGION[0], REGION[2], REGION[1], REGION[3]], inside: (x, z) => !!inCanal(x, z, 1) && inside(x, z) } };
 }
 
-export function installTokyo({ THREE: T, CANNON: C, scene, physicsWorld, profile = '', material = null, sunVector = null, sunLight = null, bodyCap = null, sky = null }) {
+export function installTokyo({ THREE: T, CANNON: C, scene, physicsWorld, profile = '', material = null, sunVector = null, sunLight = null, bodyCap = null, sky = null, links = false }) {
     const device = profile.split('_')[0], low = profile === 'PHONE_LOW', size = low ? 128 : 256, [NEAR, MID, MARKS, ROOM] = LEVELS[profile] || LEVELS[device === 'PHONE' ? 'PHONE_MED' : device] || LEVELS.TABLET;
     const stats = { builds: 0, disposals: 0, maxSliceMs: 0, maxStep: '', slices: [], planMs: 0, loadMs: 0, live: 0, peak: 0, dropped: 0, bodiesMade: 0, ready: false, pending: 0, overflow: 0, triangles: 0, uploads: 0, uploadedMB: 0, vertices: 0, peakVertices: 0, indices: 0, texture: size * 4, worker: true };
     let state = 'idle', plan = null, kit = null, kept = null, renderer = null, view = null, hemi = null, gen = 0, began = 0;
@@ -121,7 +121,10 @@ export function installTokyo({ THREE: T, CANNON: C, scene, physicsWorld, profile
         const H = plan.houses;
         for (let i = 0; i < H.length / 7; i++) { const k = i * 7; kit.houses.push(thing('house', i, { x: H[k], z: H[k + 1], hx: H[k + 2], hz: H[k + 3], c: Math.cos(H[k + 4]), s: Math.sin(H[k + 4]), y: H[k + 5], top: H[k + 5] + H[k + 6], r: hyp(H[k + 2], H[k + 3], H[k + 6] / 2) + 2, runs: null })); }
         yield;
-        for (let i = 0; i < CELLS; i++) { const box = boxOf(i), q = thing('cell', i, { box, x: (box[0] + box[2]) / 2, z: (box[1] + box[3]) / 2, top: 5 + plan.top[i], houses: [], leaf: null, empty: false }); kit.squares.push(q); }
+        // links (T-045): the streets that leave the city lie in the squares at its rim; these then reach as far as the streets, or a
+        // street vanishes as soon as the square itself is out of the picture.
+        const reach = new Map(); if (links) for (const s of streets) if (s.k === 'link') for (let q = 0; q <= s.len; q += 5) { const a = along(s, q), k = cellOf(a.x, a.z), b = reach.get(k) || reach.set(k, boxOf(k)).get(k); b[0] = Math.min(b[0], a.x - 8); b[1] = Math.min(b[1], a.z - 8); b[2] = Math.max(b[2], a.x + 8); b[3] = Math.max(b[3], a.z + 8); }
+        for (let i = 0; i < CELLS; i++) { const own = boxOf(i), box = reach.get(i) || own, q = thing('cell', i, { box, x: (own[0] + own[2]) / 2, z: (own[1] + own[3]) / 2, top: 5 + plan.top[i], houses: [], leaf: null, empty: false }); kit.squares.push(q); }
         kit.houses.forEach((h, i) => kit.squares[plan.home[i]].houses.push(h));
         plan.units.forEach((u, i) => kit.marks.push(thing('unit', i, { x: u.x, z: u.z, y: u.y, r: u.r, top: u.y + u.h, far: u.far, name: u.id })));
         step = 'fountains'; yield;
