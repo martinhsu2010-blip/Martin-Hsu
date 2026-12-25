@@ -192,3 +192,5 @@ T-032 L1 S1 C4 gate (#492, D-353): `tools/world2/check.js` `leak()` takes 60 sam
 2026-12-24: vh-2026-12-24-04 adds T-032 L3b-2, the old town on the south bank of the great river with `?cbd=1`: `js/world2/oldtown/`, gates `tools/world2/cbd_oldtown_check.{mjs,py}` (D-382).
 
 2026-12-24: since vh-2026-12-24-05 the default address is World 2 with all cities; `globalThis.__VH_WORLD` (index.html) is the one place that reads the world flags; `?world=1` is the legacy map; gate `tools/world2/default_check.py` (D-383).
+
+2026-12-25: vh-2026-12-25-01 adds T-039-1, the Tokyo-style city behind `?tokyo=1`: `js/world2/tokyo/`, gates `tools/world2/tokyo_check.{mjs,py}` (D-384). Not yet in `WORLD_CHOICE` or PRECACHE.

@@ -256,3 +256,5 @@
 2026-12-24: T-037 vh-2026-12-24-03 phone-tested OK by Martin.
 2026-12-24: T-032 L3b-2 south city (#536, D-382) released vh-2026-12-24-04; phone test pending.
 2026-12-24: T-038 new world as default (#546, D-383) released vh-2026-12-24-05; phone test pending.
+2026-12-25: T-032 L3b-2 (vh-2026-12-24-04) phone-tested OK by Martin.
+2026-12-25: T-039-1 Tokyo city (#547, D-384) released vh-2026-12-25-01; phone test pending.
