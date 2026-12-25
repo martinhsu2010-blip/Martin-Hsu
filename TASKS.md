@@ -1006,4 +1006,5 @@ T-038 DONE: merged #546 (D-383), released vh-2026-12-24-05. Phone test pending. 
 T-039-1 DONE: merged #547 (D-384), released vh-2026-12-25-01. Phone test pending (also vh-2026-12-24-05). Next: T-039 stage 2 (elevated road, sea bridge); add Tokyo to the default after the phone test. T-032 L3b-2 phone test OK.
 vh-2026-12-25-02: Tokyo is in the default address (D-385). To fix: `tokyo_check.py` tk1 side `default` still expects no Tokyo. Open: phone picture quality (default LOW; consider a phone HIGH level). Next: US west-coast city spec (Martin approved the mock-ups; low-rise houses in full detail).
 T-040 west-coast city (D-386): prompt `specs/T-040-claude-impl-prompt.md`, Claude-impl, may start now.
+T-041 people (D-387): player character and pedestrians from Microsoft Rocketbox (MIT), three stages; prompt `specs/T-041-claude-impl-prompt.md`, Claude-impl, may start beside T-040.
 To fix: `t022_site_a_v2_check.py` compares the save as a string, so a different key order fails the run (seen twice on #550, PHONE_LOW).
