@@ -76,16 +76,16 @@ export function cut(net) {
     return { roads: out, junctions: junctions.map(j => ({ ...j, roads: j.roads.filter(id => have.has(id)) })).filter(j => j.roads.length), decks: decks.filter(d => !gone.has(d.id)) };
 }
 
-// ---- the links: from the height and slope of the older road to those of the ground, level across
+// ---- the links: from the height and slope of the older road to those of the ground; o metres beside the middle
 const LINKS = streets.filter(s => s.k === 'link'); let link = null;
-export const linkY = (s, q) => { const l = link && link.get(s.id), a = along(s, q); if (!l || q >= l.q) return groundY(a.x, a.z); const t = q / l.q, u = t * t, v = u * t; return (2 * v - 3 * u + 1) * l.y0 + (v - 2 * u + t) * l.q * l.m0 + (3 * u - 2 * v) * l.y1 + (v - u) * l.q * l.m1; };
+export const linkY = (s, q, o = 0) => { const l = link && link.get(s.id), side = !l || q > l.q - 24, a = side && along(s, q), g = side ? groundY(a.x + a.nx * o, a.z + a.nz * o) : 0; if (!l || q >= l.q) return g; const t = q / l.q, u = t * t, v = u * t; return (o && side ? (g - groundY(a.x, a.z)) * ss(1 - (l.q - q) / 24) : 0) + (2 * v - 3 * u + 1) * l.y0 + (v - 2 * u + t) * l.q * l.m0 + (3 * u - 2 * v) * l.y1 + (v - u) * l.q * l.m1; };
 export const linkEnds = () => link;
 function join(terrain) {
     link = new Map();
     for (const s of LINKS) {
-        let q = s.len; while (q > 0) { const a = along(s, q), h = halfAt(s, q) * 1.1; if (![0, h, -h].some(o => inside(a.x + a.nx * o, a.z + a.nz * o))) break; q -= 0.5; }      // the ground counts where the first wheel is in the city
-        const c = CUTS.find(k => k.id === s.from), P = terrain.profiles.get(s.from), a = along(s, q), b = along(s, Math.min(s.len, q + 4)), n = P ? P.length : 0, end = c.keep === 'start', y0 = (P ? end ? P[n - 1] : P[0] : terrain.heightAt(s.p[0][0], s.p[0][1])) + 0.05, y1 = groundY(a.x, a.z);
-        link.set(s.id, { q, y0, y1, m0: P && n > 2 ? clamp((end ? P[n - 1] - P[n - 2] : P[0] - P[1]) / 8, -0.1, 0.1) : 0, m1: (groundY(b.x, b.z) - y1) / 4 });
+        const city = q => { const a = along(s, q), h = halfAt(s, q) * 1.1; return [0, h, -h].some(o => inside(a.x + a.nx * o, a.z + a.nz * o)); }; let q = 0, far = s.len; while (q < s.len && !city(q)) q += 0.5; while (far > q && city(far)) far -= 0.5;      // the ground counts where the first wheel is in the city
+        const c = CUTS.find(k => k.id === s.from), P = terrain.profiles.get(s.from), a = along(s, q), b = along(s, Math.min(s.len, q + 4)), n = P ? P.length : 0, end = c.keep === 'start', y0 = (P ? end ? P[n - 1] : P[0] : terrain.heightAt(s.p[0][0], s.p[0][1])) + 0.04, y1 = groundY(a.x, a.z);
+        link.set(s.id, { q, far, y0, y1, m0: P && n > 2 ? clamp((end ? P[n - 1] - P[n - 2] : P[0] - P[1]) / 8, -0.1, 0.1) : 0, m1: (groundY(b.x, b.z) - y1) / 4 });
     }
 }
 
@@ -111,7 +111,7 @@ export function dig(terrain, kept = []) {
     }
     // Beds of the links outside the city.
     const bed = new Map(), lay = (P, half, reach) => { for (const [x0, z0, y, soft, s] of P) for (let b = Math.ceil((z0 - reach - G.z0) / G.step); b <= (z0 + reach - G.z0) / G.step; b++) for (let a = Math.ceil((x0 - reach - G.x0) / G.step); a <= (x0 + reach - G.x0) / G.step; a++) { const x = G.x0 + a * G.step, z = G.z0 + b * G.step; if (depthIn(x, z) > 3 || (x - s.p[0][0]) * s.T[0][0] + (z - s.p[0][1]) * s.T[0][1] < 0.5 && hyp(x - s.p[0][0], z - s.p[0][1]) < 60) continue; const d = hyp(x - x0, z - z0) - half, k = b * G.nx + a, o = bed.get(k); if (!o || d < o[0]) bed.set(k, [d, y, x, z, reach - half, soft]); } };
-    for (const s of LINKS) { const l = link.get(s.id), P = []; for (let q = 0; q <= l.q + 6; q += 2) { const a = along(s, q); P.push([a.x, a.z, linkY(s, q), q < 5, s]); } lay(P, s.half0 > 12 ? 15 : s.half0 > 8 ? 10 : 7.6, 48); }
+    for (const s of LINKS) { const l = link.get(s.id), P = []; for (let q = 0; q <= l.far + 6; q += 2) { const a = along(s, q); P.push([a.x, a.z, linkY(s, q), q < 5, s]); } lay(P, s.half0 > 12 ? 15 : s.half0 > 8 ? 10 : 7.6, 48); }
     for (const [d, y, x, z, r, soft] of bed.values()) { const k = Math.round((z - G.z0) / G.step) * G.nx + Math.round((x - G.x0) / G.step), h = get(k), e = Math.max(0, d - 4.5), low = soft ? 0.12 : 0.45, v = clamp(h, y - low - 0.5 * e, y - low + 0.62 * e), f = Math.min(free(x, z), 1); set(k, h + (v - h) * (d < 5 ? 1 : f) * ss((r - d) / 6)); }
 }
 
@@ -124,8 +124,10 @@ export const setFloors = a => { F = a; steps = null; if (a) { steps = new Hash(1
 const stepAt = (x, z, top) => { let y = null; for (const i of steps.at(x, z)) { const c = Math.cos(F[i + 2]), s = Math.sin(F[i + 2]), dx = x - F[i], dz = z - F[i + 1], u = dx * c - dz * s, v = dx * s + dz * c; if (Math.abs(u) > F[i + 3] || v < F[i + 4] || v > F[i + 5]) continue; const h = F[i + 6] + (F[i + 7] - F[i + 6]) * (v - F[i + 4]) / (F[i + 5] - F[i + 4]); if (h <= top && (y === null || h > y)) y = h; } return y; };
 const REACHX = [BOX[0] - 230, BOX[2] + 110, BOX[1] - 130, BOX[3] + 260];
 // Arc length whose cross-section goes through the point, as the ribbon of the road is drawn (no jump inside of a bend); -1 off it.
-const acrossAt = (s, x, z) => { const n = nearest(s, x, z), m = halfAt(s, n.q) + 0.02; if (n.d > m * 1.3) return -1; const last = s.T.length - 1; let q = -1; for (const i of [n.i, n.i - 1, n.i + 1, n.i - 2, n.i + 2]) { if (i < 0 || i > last) continue; const a = s.p[i], t = s.T[i], u = (x - a[0]) * t[0] + (z - a[1]) * t[1], o = -(x - a[0]) * t[1] + (z - a[1]) * t[0], l = s.S[i + 1] - s.S[i], b = o * (s.N[i][0] * t[0] + s.N[i][1] * t[1]), e = l + o * (s.N[i + 1][0] * t[0] + s.N[i + 1][1] * t[1]), k = (u - b) / Math.max(0.01, e - b); if (Math.abs(o) > m || k < -0.02 || k > 1.02) continue; q = s.S[i] + clamp(k, 0, 1) * l; break; } return q; };
-const linkAt = (x, z) => { for (const s of LINKS) { const l = link && link.get(s.id); if (!l) continue; const b = s.box ||= bounds(s.p); if (x < b[0] - 18 || x > b[2] + 18 || z < b[1] - 18 || z > b[3] + 18) continue; const q = acrossAt(s, x, z); if (q >= 0) return linkY(s, q); } return null; };
+// ASIDE is how far beside the middle it lies.
+let ASIDE = 0;
+const acrossAt = (s, x, z) => { const n = nearest(s, x, z), m = halfAt(s, n.q) + 0.02; if (n.d > m * 1.3) return -1; const last = s.T.length - 1; let q = -1; ASIDE = 0; { const a = s.p[n.i], t = s.T[n.i]; if (n.d <= m && n.q > 0 && n.q < s.len) { q = n.q; ASIDE = -(x - a[0]) * t[1] + (z - a[1]) * t[0]; } } for (const i of [n.i, n.i - 1, n.i + 1, n.i - 2, n.i + 2]) { if (i < 0 || i > last) continue; const a = s.p[i], t = s.T[i], u = (x - a[0]) * t[0] + (z - a[1]) * t[1], o = -(x - a[0]) * t[1] + (z - a[1]) * t[0], l = s.S[i + 1] - s.S[i], b = o * (s.N[i][0] * t[0] + s.N[i][1] * t[1]), e = l + o * (s.N[i + 1][0] * t[0] + s.N[i + 1][1] * t[1]), k = (u - b) / Math.max(0.01, e - b); if (Math.abs(o) > m || k < -0.02 || k > 1.02) continue; q = s.S[i] + clamp(k, 0, 1) * l; ASIDE = o; break; } return q; };
+const linkAt = (x, z) => { for (const s of LINKS) { const l = link && link.get(s.id); if (!l) continue; const b = s.box ||= bounds(s.p); if (x < b[0] - 30 || x > b[2] + 30 || z < b[1] - 30 || z > b[3] + 30) continue; const q = acrossAt(s, x, z); if (q >= 0) return linkY(s, q, ASIDE); } return null; };
 // The beach: seaward of the promenade; the sand has no kerb and runs on under the water.
 export const sandX = z => { const n = SAND.length; if (z <= SAND[0][1] || z >= SAND[n - 1][1]) return 1e9; let a = 0, b = n - 1; while (b - a > 1) { const m = (a + b) >> 1; if (SAND[m][1] <= z) a = m; else b = m; } return SAND[a][0] + (SAND[b][0] - SAND[a][0]) * (z - SAND[a][1]) / (SAND[b][1] - SAND[a][1]); };
 export const PROM = 4.2, onSand = (x, z) => x > sandX(z);
@@ -133,8 +135,8 @@ const lift = (x, z) => { const e = x - sandX(z); return e <= 0 ? CURB : e >= 1.2
 // The city's own surface at street level; null outside of it.
 export function surfaceAt(x, z) {
     if (x < REACHX[0] || x > REACHX[1] || z < REACHX[2] || z > REACHX[3]) return null;
-    if (inside(x, z)) return onRoad(x, z) ? groundY(x, z) : groundY(x, z) + lift(x, z);
-    return linkAt(x, z);
+    const y = linkAt(x, z); if (y !== null) return y;
+    return inside(x, z) ? onRoad(x, z) ? groundY(x, z) : groundY(x, z) + lift(x, z) : null;
 }
 // yRef: height of the body that asks; the highest floor it can stand on wins (a pier over the beach, a porch over the lot).
 export function floorAt(x, z, yRef = NaN) {

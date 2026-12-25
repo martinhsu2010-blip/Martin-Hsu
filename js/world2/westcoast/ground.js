@@ -118,7 +118,7 @@ export function ground(g, leaf, id, lod, plan) {
         const m = road(r.mark + (r.rail || 0), r.half); m.t = 0; if (r.fan) { const P = r.P; for (let i = 1; i < P.length - 1; i++) { const T = [P[0], P[i], P[i + 1]], b = bounds(T); void b; clipped(g, T, m, tol); } continue; }
         if (!r.out) { patch(g, r, r.a, r.b, -1, 1, m, near ? 0.012 : lod ? 0.05 : 0.3, 0); continue; }
         // A link outside of the city: level across, with shoulders.
-        const { s, a, b } = r, H = (q, o) => { const p2 = at(s, q, o); return [p2[0], linkY(s, q), p2[1]]; }, v = [H(a, r.ha), H(b, r.hb), H(b, -r.hb), H(a, -r.ha)]; g.quad(v[0], v[1], v[2], v[3], m, [[r.half, a], [r.half, b], [-r.half, b], [-r.half, a]]);
+        const { s, a, b } = r, H = (q, o) => { const p2 = at(s, q, o); return [p2[0], linkY(s, q, o), p2[1]]; }, v = [H(a, r.ha), H(b, r.hb), H(b, -r.hb), H(a, -r.ha)]; g.quad(v[0], v[1], v[2], v[3], m, [[r.half, a], [r.half, b], [-r.half, b], [-r.half, a]]);
         for (const k of [0, 1]) { const A0 = v[k ? 3 : 0], B0 = v[k ? 2 : 1], c = along(s, (a + b) / 2), d = k ? -1 : 1, e = (q, w, f) => [q[0] + c.nx * d * w, q[1] - f, q[2] + c.nz * d * w], A = e(A0, 1.1, 0.06), B = e(B0, 1.1, 0.06); if (k) { g.quad(B0, A0, A, B, SHOULDER); g.quad(B, A, e(A0, 2.4, 1.3), e(B0, 2.4, 1.3), DIRT); } else { g.quad(A0, B0, B, A, SHOULDER); g.quad(A, B, e(B0, 2.4, 1.3), e(A0, 2.4, 1.3), DIRT); } }
     }
     rim(g, id, lod); if (near) kerbs(g, ribbons().get(id) || []); void leaf; void mapped;
@@ -126,7 +126,7 @@ export function ground(g, leaf, id, lod, plan) {
 // From the horizon: the bare ground a little lower, pavements and streets as long strips above each other.
 function horizon(g, id) {
     for (const P of pieces(id, true)) { const m = bounds(P), beach = (m[0] + m[2]) / 2 > sandX((m[1] + m[3]) / 2); lay(g, id, P, -1.4, beach ? BEACH : turf, 1); }
-    for (const r of plain().get(id) || []) { const m = road(r.mark, r.half); m.t = 0; if (r.out) { const H = (q, o) => { const p = at(r.s, q, o); return [p[0], linkY(r.s, q), p[1]]; }; g.quad(H(r.a, r.ha), H(r.b, r.hb), H(r.b, -r.hb), H(r.a, -r.ha), m); continue; } patch(g, r, r.a, r.b, -1, 1, m, 0.8, 0); r.up = -0.5; const w = 1 + r.s.walk / r.half; for (const [a, b] of [[-w, -1], [1, w]]) patch(g, r, r.a, r.b, a, b, WALK, 0.8, 0); r.up = 0; }
+    for (const r of plain().get(id) || []) { const m = road(r.mark, r.half); m.t = 0; if (r.out) { const H = (q, o) => { const p = at(r.s, q, o); return [p[0], linkY(r.s, q, o), p[1]]; }; g.quad(H(r.a, r.ha), H(r.b, r.hb), H(r.b, -r.hb), H(r.a, -r.ha), m); continue; } patch(g, r, r.a, r.b, -1, 1, m, 0.8, 0); r.up = -0.5; const w = 1 + r.s.walk / r.half; for (const [a, b] of [[-w, -1], [1, w]]) patch(g, r, r.a, r.b, a, b, WALK, 0.8, 0); r.up = 0; }
     rim(g, id, 0);
 }
 // A polygon that may cross the border of its square: cut at the 64 m lines, then draped.

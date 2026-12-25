@@ -52,10 +52,10 @@ const sunset = soft(A.sunsetBlvd), market = soft(A.marketStreet), palm = soft(A.
 ave('sunset', part(sunset, near(sunset, [628, 1628]).s, len(sunset))); ave('market', part(market, near(market, [588, 949]).s, near(market, [1640, 352]).s)); ave('palm', palm); ave('coast', part(coast, near(coast, [612, 1605]).s, len(coast))); ave('cable', cable); S('cable').tracks = true;
 ref.streets.forEach((P, i) => put('s' + i, 'street', 3.5, soft(P)));
 
-// ---- links to the island's roads: from the cut end (its own width) to a street or avenue of the city
+// ---- links to the island's roads: from the cut end (its own width), straight on for 11 m, to a street or avenue of the city
 const link = (id, cut, via, to, toHalf, side = null) => {
     const c = CUTS.find(k => k.id === cut), e = end(c), dir = [e.p[0] - e.q[0], e.p[1] - e.q[1]], l = Math.hypot(...dir), a = [e.p[0] + dir[0] / l * 11, e.p[1] + dir[1] / l * 11], P = [e.p, a, ...via], T = S(to).p, t = side ? near(T, side) : near(T, P.at(-1)); P.push(t.p);
-    put(id, 'link', toHalf, thin(curve(P, 6), 0.05), { from: cut, half0: e.half });
+    put(id, 'link', toHalf, [P[0], ...thin([a, ...curve(P, 6).filter(p => (p[0] - e.p[0]) * dir[0] / l + (p[1] - e.p[1]) * dir[1] / l > 13 || Math.hypot(p[0] - e.p[0], p[1] - e.p[1]) > 24)], 0.05)], { from: cut, half0: e.half });
 };
 link('west', 'SE–I13#0', [[528, 979], [560, 960]], 'market', 7.6, [588, 949]);
 link('hillcrest', 'Hillcrest–I13#0', [[562, 910], [592, 922], [612, 936]], 'market', 3.5, [617, 945]);
@@ -122,8 +122,9 @@ for (let k = 0; k < ctrl.length; k++) { const own = low(X0 + k % NX * STEP, Z0 +
 const M = 8, W = 224, H = 208, bit = new Uint8Array(W * H), px = (i, j) => [400 + i * M, 224 + j * M];
 const seg = streets.filter(s => s.k !== 'link').concat(streets.filter(s => ['southcoast', 'freeway'].includes(s.id)).map(s => ({ ...s, p: part(s.p, 100, len(s.p)) })));
 const bite = streets.filter(s => s.k === 'link').map(s => part(s.p, 0, Math.min(['freeway', 'southcoast', 'solar'].includes(s.id) ? 84 : 44, len(s.p) * 0.62)));
+const own = streets.filter(s => s.k !== 'link');      // a street of the city keeps its ground beside the end of an older road
 const BEACH = [...SAND.map(p => [p[0] - 6, p[1]]), [2120, SAND.at(-1)[1]], [2120, SAND[0][1]]], inRing = (P, x, z) => { let c = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) if ((P[i][1] > z) !== (P[j][1] > z) && x < (P[j][0] - P[i][0]) * (z - P[i][1]) / (P[j][1] - P[i][1]) + P[i][0]) c = !c; return c; };
-for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) { const [x, z] = px(i, j), y = low(x, z); let on = seg.some(s => near(s.p, [x, z]).d < 47) || inRing(BEACH, x, z); if (y < (inRing(BEACH, x, z) ? -1.7 : 1.1)) on = false; if (on && bite.some(P => near(P, [x, z]).d < 26)) on = false; if (on && KEPT.some(r => r.pts.some(p => Math.abs(p[0] - x) < 34 + r.half && Math.abs(p[1] - z) < 34 + r.half && hyp(p, [x, z]) < 14 + r.half))) on = false; bit[j * W + i] = on ? 1 : 0; }
+for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) { const [x, z] = px(i, j), y = low(x, z); let on = seg.some(s => near(s.p, [x, z]).d < 47) || inRing(BEACH, x, z); if (y < (inRing(BEACH, x, z) ? -1.7 : 1.1)) on = false; if (on && bite.some(P => near(P, [x, z]).d < 26) && !own.some(t => near(t.p, [x, z]).d < t.half + 11)) on = false; if (on && !own.some(t => near(t.p, [x, z]).d < t.half + 7) && KEPT.some(r => r.pts.some(p => Math.abs(p[0] - x) < 34 + r.half && Math.abs(p[1] - z) < 34 + r.half && hyp(p, [x, z]) < 14 + r.half))) on = false; bit[j * W + i] = on ? 1 : 0; }
 {   // holes are filled, then the longest outline; opened once so that no sliver stays
     const out = new Uint8Array(W * H), q = [0]; out[0] = 1; while (q.length) { const k = q.pop(), i = k % W, j = (k / W) | 0; for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const u = i + a, v = j + b; if (u < 0 || v < 0 || u >= W || v >= H) continue; const h = v * W + u; if (!bit[h] && !out[h]) { out[h] = 1; q.push(h); } } } for (let k = 0; k < bit.length; k++) bit[k] = out[k] ? 0 : 1;
     for (const want of [0, 1]) { const o = bit.slice(); for (let j = 1; j < H - 1; j++) for (let i = 1; i < W - 1; i++) { const k = j * W + i; for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) if (o[k + a + b * W] === want) bit[k] = want; } }
