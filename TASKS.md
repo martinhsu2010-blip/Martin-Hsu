@@ -1012,3 +1012,4 @@ T-042 cars (D-388): own player cars, traffic fleet, city traffic, reactions; pro
 T-043 v1 game controller (D-390): approved; prompt `specs/T-043-codex-prompt.md`, Codex, after #553 is merged.
 T-041 stage 1 (hero) merged (#553) and released vh-2026-12-25-03; phone test pending. Stage 2 (pedestrians) may start; it also puts the player's soles on the visible floor.
 T-044 v1 jump (D-391): approved; prompt `specs/T-044-antigravity-prompt.md`, Implementer: Gemini (Antigravity, Stage 3), may start now.
+T-042 stage 1 (cars) and T-040 stage 1 (west-coast city, `?west=1`) merged (#556, #555) and released vh-2026-12-25-04 (D-392); phone tests pending. T-041 stage 1 phone test OK (Martin, 2026-12-25). Before the west city goes into the default: its vertex buffer is 99.6 % full (stage 2 bridge needs room), first arrival about 6 s, combined cities exceed the one-city limit.

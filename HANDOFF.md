@@ -196,3 +196,5 @@ T-032 L1 S1 C4 gate (#492, D-353): `tools/world2/check.js` `leak()` takes 60 sam
 2026-12-25: vh-2026-12-25-01 adds T-039-1, the Tokyo-style city behind `?tokyo=1`: `js/world2/tokyo/`, gates `tools/world2/tokyo_check.{mjs,py}` (D-384). Not yet in `WORLD_CHOICE` or PRECACHE.
 
 2026-12-25: vh-2026-12-25-03 makes the player a Rocketbox person: `models/people/hero.glb` (rebuild: `tools/people/`), `loadCharacterModels()` falls back to `Soldier.glb`; gates `tools/world2/people_check.{mjs,py}` (D-389).
+
+2026-12-25: vh-2026-12-25-04: cars built in code (`tools/cars/`, `models/cars/vesper_gt.glb`, `ridgeback_patrol.glb`); `spawnVehicles()` on the island only loads `ferrari.glb`; west-coast city `js/world2/westcoast/` behind `?west=1`, not in PRECACHE (D-392).

@@ -1,6 +1,6 @@
 // VICE HORIZON VI Service Worker：快取優先，第一次載入後可離線遊玩
 // 更新遊戲時，把 CACHE 的版本號改掉，玩家下次開啟就會下載新版本
-const CACHE = 'vh-2026-12-25-03';
+const CACHE = 'vh-2026-12-25-04';
 const PRECACHE = [
   "./",
   "./css/app.css",
@@ -190,10 +190,10 @@ const PRECACHE = [
   "./models/people/CREDITS.md",
   "./models/people/LICENSE-ROCKETBOX.md",
   "./models/people/hero.glb",
-  "./models/cars/fordgt500cop.glb",
   "./models/cars/kenney_traffic.glb",
-  "./models/cars/lexuslc500.glb",
   "./models/cars/porsche911.glb",
+  "./models/cars/ridgeback_patrol.glb",
+  "./models/cars/vesper_gt.glb",
   "./models/ferrari.glb",
   "./models/polyhaven/Models/gltf/1k/barrel_03/barrel_03_1k.gltf",
   "./models/polyhaven/Models/gltf/1k/covered_car/covered_car_1k.gltf",

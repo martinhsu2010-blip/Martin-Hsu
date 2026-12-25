@@ -264,3 +264,4 @@
 2026-12-25: T-043 game controller spec approved (D-390).
 2026-12-25: T-041-1 reviewed (C3/C4 live PASS, all CI green), merged #553 and released vh-2026-12-25-03 (D-389).
 2026-12-25: T-044 jump spec approved (D-391); implementer Antigravity.
+2026-12-25: reviewed #555 and #556, fixed the box cars on the island (D-392), merged both and released vh-2026-12-25-04. Martin's phone test of the hero (vh-2026-12-25-03) passed.
