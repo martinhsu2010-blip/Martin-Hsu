@@ -37,7 +37,7 @@ from hw2_check import SAVE
 BASE = 'bdca3fd4a4eea545ed611b550d498f95eb039b37'
 FLAGS, MIB = '?world=2&cbd=1&bay=1&resort=1', 2 ** 20
 CITIES = ['cbd', 'old', 'bay', 'resort']
-IDS = dict(cbd='START', old='OLDTOWN', bay='BAY', resort='RESORT', tokyo='TOKYO')
+IDS = dict(cbd='START', old='OLDTOWN', bay='BAY', resort='RESORT', tokyo='TOKYO', west='WEST')
 FOLDER = dict(cbd='js/world2/cbd/', old='js/world2/oldtown/', bay='js/world2/bay/', resort='js/world2/resort/')
 PHONE = dict(viewport=dict(width=480, height=222), user_agent='Android Mobile')
 WORLD = "() => window.__VH && __VH.STATE && __VH.STATE.time > 0"
@@ -295,7 +295,7 @@ def offline(a, profile):
             page.goto(a.url + query, wait_until='commit')
             page.wait_for_function(WORLD, timeout=60000)
             seconds.append(page.evaluate('async () => { await __VH.world2.ready; return +(performance.now() / 1000).toFixed(1); }'))
-        for k in ('old', 'bay', 'resort', 'cbd', 'tokyo'):
+        for k in ('old', 'bay', 'resort', 'cbd', 'tokyo', 'west'):
             page.evaluate("id => { const t = __VH.world2.PLACES.teleports.find(t => t.id === id); __VH.teleportTo(t.x, t.z, 0); }", IDS[k])
             page.wait_for_function('k => __VH.world2[k].settled', arg=k)
             places.append(k)
@@ -303,7 +303,7 @@ def offline(a, profile):
         errors.append(str(e).split('\n')[0][:200])
     ctx.close()
     listed = set(re.findall(r'"\./(js/world2/[^"]+)"', Path('sw.js').read_text()))
-    return not missing and set(unused) < set(disk) and len(seconds) == 2 and places == ['old', 'bay', 'resort', 'cbd', 'tokyo'] and not errors, dict(files=len(disk), missing=missing[:5], secondsOffline=seconds, cities=places, precachedBySw=len(listed), toPrecache=[f for f in disk if f not in listed] if a.list else len(disk) - len(listed), errors=errors[:3])
+    return not missing and set(unused) < set(disk) and len(seconds) == 2 and places == ['old', 'bay', 'resort', 'cbd', 'tokyo', 'west'] and not errors, dict(files=len(disk), missing=missing[:5], secondsOffline=seconds, cities=places, precachedBySw=len(listed), toPrecache=[f for f in disk if f not in listed] if a.list else len(disk) - len(listed), errors=errors[:3])
 
 
 # ---- play
