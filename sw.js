@@ -1,6 +1,6 @@
 // VICE HORIZON VI Service Worker：快取優先，第一次載入後可離線遊玩
 // 更新遊戲時，把 CACHE 的版本號改掉，玩家下次開啟就會下載新版本
-const CACHE = 'vh-2026-12-25-01';
+const CACHE = 'vh-2026-12-25-02';
 const PRECACHE = [
   "./",
   "./css/app.css",
@@ -130,6 +130,29 @@ const PRECACHE = [
   "./js/world2/towns/sol-village.js",
   "./js/world2/towns/southgate.js",
   "./js/world2/water.js",
+  "./js/world2/tokyo/arena.js",
+  "./js/world2/tokyo/data.js",
+  "./js/world2/tokyo/facade.js",
+  "./js/world2/tokyo/geo.js",
+  "./js/world2/tokyo/ground.js",
+  "./js/world2/tokyo/house.js",
+  "./js/world2/tokyo/houses.js",
+  "./js/world2/tokyo/hulls.js",
+  "./js/world2/tokyo/index.js",
+  "./js/world2/tokyo/jobs.js",
+  "./js/world2/tokyo/kits.js",
+  "./js/world2/tokyo/land.js",
+  "./js/world2/tokyo/landmarks.js",
+  "./js/world2/tokyo/material.js",
+  "./js/world2/tokyo/net.js",
+  "./js/world2/tokyo/old.js",
+  "./js/world2/tokyo/paint.js",
+  "./js/world2/tokyo/plan.js",
+  "./js/world2/tokyo/props.js",
+  "./js/world2/tokyo/signs.js",
+  "./js/world2/tokyo/solids.js",
+  "./js/world2/tokyo/tower.js",
+  "./js/world2/tokyo/worker.js",
   "./libs/cannon-es/cannon-es.js",
   "./libs/draco/draco_decoder.js",
   "./libs/draco/draco_decoder.wasm",

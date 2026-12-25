@@ -702,7 +702,7 @@
         const fixture = !!q && [...q.keys()].some(k => k.startsWith('we03') || k === 'fixture' || k.startsWith('scriptedPose'));
         if (!all && fixture) console.warn('World 2 disabled for synthetic fixtures');
         const active = !!q && get('world') !== '1' && !fixture, city = k => active && (all ? get(k) !== '0' : get(k) === '1');
-        return Object.freeze({ active, all, cbd: city('cbd'), bay: city('bay'), resort: city('resort'),
+        return Object.freeze({ active, all, cbd: city('cbd'), bay: city('bay'), resort: city('resort'), tokyo: city('tokyo'),
             town: get('town'), townfx: get('townfx'), sky: get('sky') !== '0', diag: get('diag') === '1', fps: get('fps') === '1' });
     })();
     const WORLD2_ACTIVE = globalThis.__VH_W2_ACTIVE = WORLD_CHOICE.active;
