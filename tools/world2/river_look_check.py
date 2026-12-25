@@ -255,7 +255,7 @@ def open_page(browser, url, profile, baseline, query=QUERY, viewport=(640, 360))
     page.goto(url + query, wait_until='domcontentloaded')
     page.wait_for_function('window.firstFrame?.done && !!window.__VH?.world2')
     page.wait_for_load_state('networkidle')
-    page.wait_for_function('!!__VH.PLAYER.mixer')
+    page.wait_for_function('!!__VH.PLAYER.mixer && !!__VH.STATE.ferrariLOD')
     page.evaluate('new Promise(requestAnimationFrame)')
     return ctx, page, errors
 

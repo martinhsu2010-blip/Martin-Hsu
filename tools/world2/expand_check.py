@@ -131,6 +131,8 @@ def open_page(browser, url, profile, baseline=False, viewport=(640, 360), extra=
     page.on('pageerror', lambda e: errors.append(e.stack))
     page.on('console', lambda m: errors.append(m.text) if m.type == 'error' else None)
     page.add_init_script('(' + INIT + ')(' + json.dumps(dict(profile=profile, save=SAVE)) + ')')
+    # This check compares terrain and coast with a build that has no car model on the island: neither side loads it.
+    page.route('**/models/ferrari.glb*', lambda route: route.fulfill(body=b'{}', content_type='model/gltf-binary'))
     if baseline:
         for path in ('index.html', 'js/world2/index.js', 'js/world2/terrain.js', 'js/world2/base.js',
                      'js/world2/clipmap.js', 'js/world2/water.js', 'js/world2/chunks.js'):
