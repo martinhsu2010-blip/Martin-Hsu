@@ -179,8 +179,8 @@ export function installWest({ THREE: T, CANNON: C, scene, physicsWorld, profile 
     // fetched ahead (or the same blocks would come and go for ever).
     let slack = 1, tightAt = [0, 0]; const ahead = f => AHEAD[f] * slack, last = f => AHEAD[f] * slack + (slack ? HOLD[f] : 3);
     function tidy() { let n = 0; slack = 0; tightAt = [seen[0], seen[1]]; stats.tight = (stats.tight || 0) + 1; const go = q => { for (const f of [3, 2, 1]) if (q.part[f] && q.d > reachOf(q, f) + 3) { release(q, f); n++; } }; for (const q of kit.squares) { go(q); q.houses.forEach(go); } kit.marks.forEach(go); return n; }
-    const seen = [0, 0]; let busy = 0;
-    function ask(q, f) { const mine = gen; busy++; if (f) q.asked |= 1 << f; job(f < 2 && q.kind === 'cell' ? 'far' : q.kind, { id: q.id, lod: q.kind === 'unit' && f === 0 ? 0 : f - 1 }).then(v => { if (mine !== gen) return; busy--; kit.done.push([q, f, v]); }); }
+    const seen = [0, 0]; let busy = 0, turn = 0;      // the pictures are painted by now: both workers build
+    function ask(q, f) { const mine = gen; busy++; if (f) q.asked |= 1 << f; turn ^= 1; job(f < 2 && q.kind === 'cell' ? 'far' : q.kind, { id: q.id, lod: q.kind === 'unit' && f === 0 ? 0 : f - 1 }, turn).then(v => { if (mine !== gen) return; busy--; kit.done.push([q, f, v]); }); }
     function sweep(x, y, z, fx, fz) {
         // Far forms first, but what is close to the eye goes between them.
         seen[0] = x; seen[1] = z; if (!slack && Math.hypot(x - tightAt[0], z - tightAt[1]) > 40) slack = 1;
@@ -195,7 +195,7 @@ export function installWest({ THREE: T, CANNON: C, scene, physicsWorld, profile 
         };
         const far = MID + AHEAD[2] + HOLD[2] + 50, rim = FAR + AHEAD[1] + HOLD[1] + 50; for (const q of kit.squares) { if (!q.part[0] || q.empty) continue; const ax = Math.abs(q.x - x), az = Math.abs(q.z - z); if (ax > rim + 32 || az > rim + 32) { if (q.part[1]) release(q, 1); if (!q.warm) continue; } if (ax > far + 32 || az > far + 32) { if (q.warm) { q.warm = false; for (const f of [2, 3]) { release(q, f); for (const h of q.houses) release(h, f); } } if (ax <= rim + 32 && az <= rim + 32) consider(q); continue; } q.warm = true; consider(q); for (const h of q.houses) consider(h); }
         for (const u of kit.marks) if (u.part[0]) consider(u);
-        const room = (stats.ready ? 10 : 36) - busy - kit.done.length; if (room > 0) {
+        const room = (stats.ready ? 10 : 72) - busy - kit.done.length; if (room > 0) {
             const close = W.length ? W.sort((a, b) => a[0] - b[0]) : W; let i = 0, n = room;
             while (n > 0 && i < close.length && (close[i][0] < 60 || !kit.far.length)) { ask(close[i][1], close[i][2]); i++; n--; }
             while (n > 0 && kit.far.length) { ask(kit.far.shift(), 0); n--; }
@@ -205,7 +205,7 @@ export function installWest({ THREE: T, CANNON: C, scene, physicsWorld, profile 
     // Finished blocks go to the GPU, a few a frame.
     function upload(ms) {
         const t0 = performance.now(); let sent = 0;
-        while (kit.done.length && (sent === 0 || performance.now() - t0 < ms && sent < 1.2e6)) {
+        while (kit.done.length && (sent === 0 || performance.now() - t0 < ms && sent < (stats.ready ? 1.2e6 : 3e6))) {
             const [q, f, v] = kit.done.shift(); q.asked &= ~(1 << f); if (f && q.d > reachOf(q, f) + last(f)) continue;
             if (!arrive(q, f, v) && !(tidy() && arrive(q, f, v))) { stats.overflow++; q.asked |= 8; setTimeout(() => { q.asked &= ~8; }, 3000); if (f === 0) kit.done.push([q, f, v]); if (f === 0) break; continue; }
             if (f === 0 && --kit.farLeft === 0) { stats.loadMs = performance.now() - began; }
@@ -291,7 +291,7 @@ export function installWest({ THREE: T, CANNON: C, scene, physicsWorld, profile 
             if (!kit.open) open();
             else if (kit.compiled || linked()) {
                 kit.compiled = true; const eye = view.position, e = view.matrixWorld.elements;
-                upload(1.6); sweep(eye.x, eye.y, eye.z, -e[8], -e[10]);
+                upload(stats.ready ? 1.6 : 4); sweep(eye.x, eye.y, eye.z, -e[8], -e[10]);
                 if (!kit.farLeft) { for (const m of kit.fountains.meshes) m.visible = true; kit.fountains.update(eye.x, eye.z, force); if (!stats.pending) stats.ready = true; }
             }
         }
