@@ -91,7 +91,7 @@ function join(terrain) {
 
 // ---- piers: decks on posts over the sand and the water. { a: foot, t: along, len, half, y }; the round end of the great one
 const pier = (id, a, b, half, more = {}) => { const l = hyp(b[0] - a[0], b[1] - a[1]); return { id, a, b, half, len: l, t: [(b[0] - a[0]) / l, (b[1] - a[1]) / l], ...more }; };
-export const PIERS = [pier('pleasure', [1985, 1175.9], [2098, 1156.7], 8, { y: 2.8 }), pier('end', [2098, 1156.7], [2142, 1149.2], 21), pier('wharf0', [1880, 474], [1880, 402], 5), pier('wharf1', [1914, 474], [1918, 404], 5), pier('wharf2', [1948, 474], [1957, 406], 5)];
+export const PIERS = [pier('pleasure', [1972.7, 1178], [2098, 1156.7], 8, { y: 2.4 }), pier('end', [2098, 1156.7], [2142, 1149.2], 21), pier('wharf0', [1880, 474], [1886, 402], 5), pier('wharf1', [1914, 474], [1921, 346], 5), pier('wharf2', [1948, 474], [1964, 346], 5)];
 export const pierY = p => p.y ??= p.id === 'end' ? pierY(PIERS[0]) : groundY(...p.a) + CURB;
 export const pierAt = (x, z, m = 0) => { for (const p of PIERS) { const dx = x - p.a[0], dz = z - p.a[1], u = dx * p.t[0] + dz * p.t[1], v = dz * p.t[0] - dx * p.t[1]; if (u > -m && u < p.len + m && Math.abs(v) < p.half + m) return p; } return null; };
 
