@@ -2,7 +2,7 @@
 // their wires, signals, name posts, hydrants, shelters, meters, seats, parked cars, lifeguard huts, umbrellas, pools. layout()
 // places everything once by fixed rules; props() draws one square of it.
 import { PARKS } from './data.js';
-import { streets, along, halfAt, junctions, CURB, onRoad, onWalk, Hash, bounds } from './net.js';
+import { streets, along, nearest, parkSide, halfAt, junctions, CURB, onRoad, onWalk, Hash, bounds } from './net.js';
 import { groundY, inside, sandX, onSand, pierAt, PROM } from './land.js';
 import { tile, light, shine, sign, pick, lin, random, mapped, detail, L } from './geo.js';
 import { cellOf, crossings, onPath } from './ground.js';
@@ -25,7 +25,7 @@ export function gardensOf(plan) {
     for (const h of plan.houses) {
         if (h.f === 'shop' || h.f === 'mid' || h.f === 'ware' || h.f === 'tower' || h.f === 'apts' || wet.has(h.id) || noise(h.x, h.z, 91) < 0.25) continue;
         const s = Math.sin(h.ry), c = Math.cos(h.ry), at = (u, v) => [h.x + u * c + v * s, h.z - u * s + v * c], x0 = -h.w / 2 - Math.min(1.2, h.l), x1 = h.w / 2 + Math.min(1.2, h.r), z1 = -h.d - 0.45;
-        for (const b of [7.5, 5.5, 4]) { const z0 = z1 - b, Q = [at(x0, z1), at(x1, z1), at(x1, z0), at(x0, z0)], B = bounds(Q), m = [...Q, at((x0 + x1) / 2, z0), at(x0, (z0 + z1) / 2), at(x1, (z0 + z1) / 2)]; if (!m.every(q => inside(...q) && !onRoad(q[0], q[1], 0.4) && !onWalk(...q) && !onSand(...q) && !onPath(...q)) || corridor(...m[4]) < 3 || !apartAll(plan, Q, B) || [...mine.in(...B)].some(i => !apart(Q, list[i])) || P4.some(p => hyp(p.x - m[4][0], p.z - m[4][1]) < 14 && !apart(Q, p.Q))) continue; mine.add(list.length, ...B); list.push(Q); GARDENS.push({ id: h.id, Q, kind: h.f === 'span' ? 'wall' : ['board', 'picket', 'board', 'mesh'][h.seed & 3] }); break; }
+        for (const b of [7.5, 5.5, 4]) { const z0 = z1 - b, Q = [at(x0, z1), at(x1, z1), at(x1, z0), at(x0, z0)], B = bounds(Q), m = [...Q, at((x0 + x1) / 2, z0), at(x0, (z0 + z1) / 2), at(x1, (z0 + z1) / 2)]; if (!m.every(q => inside(...q) && !onRoad(q[0], q[1], 0.4) && !onWalk(...q) && !(q[0] > sandX(q[1]) - PROM - 0.4) && !onPath(...q)) || corridor(...m[4]) < 3 || !apartAll(plan, Q, B) || [...mine.in(...B)].some(i => !apart(Q, list[i])) || P4.some(p => hyp(p.x - m[4][0], p.z - m[4][1]) < 14 && !apart(Q, p.Q))) continue; mine.add(list.length, ...B); list.push(Q); GARDENS.push({ id: h.id, Q, kind: h.f === 'span' ? 'wall' : ['board', 'picket', 'board', 'mesh'][h.seed & 3] }); break; }
     }
     return GARDENS;
 }
@@ -71,7 +71,7 @@ export function layout(plan) {
                 const town = big ? 1 : W.downtown + W.wharf; if (roll < 0.1 * town && free(x, z, 0.9)) put('planter', x, z, r, 0.9); else if (roll < 0.17 * town && free(x, z, 0.95)) put('bench', x, z, r + Math.PI, 1); else if (roll < 0.2 && free(x, z, 0.4)) put('hydrant', x, z, r, 0.4); else if (roll < 0.235 && big && free(x, z, 1.7)) put('stop', x + a.nx * e * 0.5, z + a.nz * e * 0.5, r, 2.2, { i: Math.floor(n * 97) }); else if (roll < 0.29 && town > 0.4 && free(x, z, 0.8)) put('press', x, z, r, 0.9); else if (roll < 0.31 && free(x, z, 0.4)) put('post', x, z, r, 0.5); else if (roll < 0.36 && town > 0.4 && free(x, z, 0.4)) put('can', x, z, r, 0.4); else if (roll < 0.42 && big && free(x, z, 0.9)) put('bikes', x, z, r, 1.0); else if (roll < 0.75 && big && W.boulevards + W.downtown > 0.5 && free(x, z, 0.3)) put('meter', x, z, r, 0.3);
             }
             // Cars at the kerb.
-            if (!link) for (let q = 14; q < s.len - 14; q += 6.6) { const n = noise(q, s.i + 9 * e, 13); if (zone(q - 5) || zone(q + 5) || n > (big ? 0.3 : 0.4)) continue; const a = along(s, q), h = halfAt(s, q), o = e * (h - 1.05), x = a.x + a.nx * o, z = a.z + a.nz * o; if (!inside(x, z) || near(x, z, 0.6) || gate(x, z, 1.9, true) || corridor(x, z) < 1 || U.some(u => u.name === 'cable car' && hyp(u.x - x, u.z - z) < 9)) continue; put('car', x, z, yaw(a.tx * e, a.tz * e), 2.3, { low: 1, v: Math.floor(noise(x, z, 5) * 1000) }); }
+            if (!link && parkSide(s) !== -e) for (let q = 14; q < s.len - 14; q += 6.6) { const n = noise(q, s.i + 9 * e, 13); if (zone(q - 5) || zone(q + 5) || n > (big ? 0.3 : 0.56)) continue; const a = along(s, q), h = halfAt(s, q), o = e * (h - 1.05), x = a.x + a.nx * o, z = a.z + a.nz * o; if (!inside(x, z) || astride(s, x, z) || near(x, z, 0.6) || gate(x, z, 1.9, true) || corridor(x, z) < 1 || U.some(u => u.name === 'cable car' && hyp(u.x - x, u.z - z) < 9)) continue; put('car', x, z, yaw(a.tx * e, a.tz * e), 2.3, { low: 1, v: Math.floor(noise(x, z, 5) * 1000) }); }
         }
     }
     // Along the beach: palms, lamps and seats by the sand; huts, umbrellas and nets on it.
@@ -141,7 +141,9 @@ export function props(g, leaf, plan, id, lod) { const list = layout(plan).cells.
 // Solid boxes of the things of a square, in the frame of each: [prop, x0, x1, y0, y1, z0, z1].
 const T = (r, h) => [-r, r, -0.3, h, -r, r], BOX = { lamp: T(0.13, 4), globe: T(0.13, 3.4), palm: T(0.24, 4), tree: T(0.2, 2.4), cypress: T(0.35, 3), pole: T(0.17, 6), signal: T(0.14, 4), names: T(0.05, 2.6), stopSign: T(0.05, 2.3), planter: [-0.75, 0.75, -0.2, 0.6, -0.34, 0.34], bench: [-0.8, 0.8, 0, 0.5, -0.28, 0.2], post: [-0.27, 0.27, 0, 1.25, -0.25, 0.25], press: [-0.82, 0.82, 0, 1.1, -0.2, 0.2], hydrant: T(0.18, 0.75), can: T(0.27, 0.9), stop: [-1.8, 1.8, 0, 2.3, -1.07, -0.97], car: [-0.92, 0.92, 0.1, 1.4, -2.35, 2.35], hut: null, net: null, shower: T(0.08, 2.2), shed: [-1.3, 1.3, -1, 2.1, -1, 1] };
 export function solidsOf(plan, id) { const out = [], list = layout(plan).cells.get(id) || []; for (const p of list) { const b = BOX[p.k]; if (b) out.push([p, ...b]); if (p.k === 'fence') out.push([p, -0.08, 0.08, -0.6, 1.3, 0, p.len]); if (p.k === 'net') for (const s of [-4.6, 4.6]) out.push([p, s - 0.08, s + 0.08, -0.3, 2.4, -0.08, 0.08]); if (p.k === 'hut') out.push([p, -1.35, 1.35, 1.7, 3.95, -1.4, 1.1]); if (p.k === 'washing') for (const s of [-2, 2]) out.push([p, s - 0.06, s + 0.06, -0.4, 1.9, -0.06, 0.06]); } return out; }
-export const BASINS = plan => poolsOf(plan).map(p => ({ x: p.x, z: p.z, ry: p.ry, hx: p.hx, hz: p.hz, floor: p.y - 1.3, level: p.y - 0.12 }));
+// Within reach of another street (they meet at a small angle)?
+const astride = (s, x, z) => streets.some(o => { if (o === s) return false; const b = o.box ||= bounds(o.p), m = o.half + 1.5; return x > b[0] - m && x < b[2] + m && z > b[1] - m && z < b[3] + m && nearest(o, x, z).d < m; });
+export const BASINS = plan => poolsOf(plan).map(p => ({ x: p.x, z: p.z, ry: p.ry, hx: p.hx, hz: p.hz, floor: p.y - 1.3, level: p.y - 0.12, rim: p.y }));
 // Floors above the ground: terraces round the pools, decks and ramps of the lifeguard huts. Rows like those of land.js.
 export const DECKS = plan => { const R = poolsOf(plan).flatMap(p => { const X = p.hx, Z = p.hz, r = (cx, half, z0, z1) => [p.x + Math.cos(p.ry) * cx, p.z - Math.sin(p.ry) * cx, p.ry, half, z0, z1, p.y, p.y]; return [r(0, X + 1.7, Z, Z + 1.6), r(0, X + 1.7, -Z - 1.6, -Z), r(X + 0.85, 0.85, -Z, Z), r(-X - 0.85, 0.85, -Z, Z)]; }); for (const L of layout(plan).cells.values()) for (const p of L) if (p.k === 'hut') R.push([p.x, p.z, p.ry, 1.75, -1.7, 2.6, p.y + 1.84, p.y + 1.84], [p.x, p.z, p.ry, 0.62, -5.4, -1.7, p.y - 0.15, p.y + 1.84]); return R; };
 void 0; void hyp; void lin; void TAU; void CON;

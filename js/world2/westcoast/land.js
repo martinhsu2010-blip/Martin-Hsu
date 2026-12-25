@@ -91,7 +91,7 @@ function join(terrain) {
 
 // ---- piers: decks on posts over the sand and the water. { a: foot, t: along, len, half, y }; the round end of the great one
 const pier = (id, a, b, half, more = {}) => { const l = hyp(b[0] - a[0], b[1] - a[1]); return { id, a, b, half, len: l, t: [(b[0] - a[0]) / l, (b[1] - a[1]) / l], ...more }; };
-export const PIERS = [pier('pleasure', [1972.7, 1178], [2098, 1156.7], 8, { y: 2.4 }), pier('end', [2098, 1156.7], [2142, 1149.2], 21), pier('wharf0', [1880, 474], [1886, 402], 5), pier('wharf1', [1914, 474], [1921, 346], 5), pier('wharf2', [1948, 474], [1964, 346], 5)];
+export const PIERS = [pier('pleasure', [1972.7, 1178], [2098, 1156.7], 8, { y: 2.4 }), pier('end', [2098, 1156.7], [2142, 1149.2], 21), pier('wharf0', [1880, 474], [1886, 402], 5), pier('wharf1', [1914, 474], [1919.24, 378.14], 5), pier('wharf2', [1948, 474], [1961.4, 366.83], 5)];
 export const pierY = p => p.y ??= p.id === 'end' ? pierY(PIERS[0]) : groundY(...p.a) + CURB;
 export const pierAt = (x, z, m = 0) => { for (const p of PIERS) { const dx = x - p.a[0], dz = z - p.a[1], u = dx * p.t[0] + dz * p.t[1], v = dz * p.t[0] - dx * p.t[1]; if (u > -m && u < p.len + m && Math.abs(v) < p.half + m) return p; } return null; };
 
@@ -119,6 +119,9 @@ export function dig(terrain, kept = []) {
 let basins = [], pools = null, steps = null, F = null;
 export const setBasins = list => { basins = list || []; pools = null; if (basins.length) { pools = new Hash(16); basins.forEach((b, i) => { const r = b.r || hyp(b.hx, b.hz); pools.add(i, b.x - r, b.z - r, b.x + r, b.z + r); }); } };
 const basinAt = (x, z) => { if (pools) for (const i of pools.at(x, z)) { const b = basins[i]; if (b.r ? (x - b.x) ** 2 + (z - b.z) ** 2 < b.r * b.r : (() => { const c = Math.cos(b.ry), s = Math.sin(b.ry), dx = x - b.x, dz = z - b.z; return Math.abs(dx * c - dz * s) < b.hx && Math.abs(dx * s + dz * c) < b.hz; })()) return b; } return null; };
+// Bed of a basin: the pools have steps along one end, 2.1 m from the rim down to the floor.
+export const POOL_STEPS = 2.1;
+const bedOf = (b, x, z) => { if (!b.rim) return b.floor; const c = Math.cos(b.ry), s = Math.sin(b.ry), dx = x - b.x, dz = z - b.z, u = dx * c - dz * s + b.hx; return u > POOL_STEPS || Math.abs(dx * s + dz * c) > 1.05 ? b.floor : b.rim + (b.floor - b.rim) * u / POOL_STEPS; };
 // Stoops, porches and decks: rows of [x, z, turn, half width, z0, z1, y0, y1] in the frame of a front, level or rising towards z1.
 export const setFloors = a => { F = a; steps = null; if (a) { steps = new Hash(16); for (let i = 0; i < a.length; i += 8) { const c = Math.cos(a[i + 2]), s = Math.sin(a[i + 2]), m = (a[i + 4] + a[i + 5]) / 2, r = hyp(a[i + 3], (a[i + 5] - a[i + 4]) / 2), x = a[i] + s * m, z = a[i + 1] + c * m; void c; steps.add(i, x - r, z - r, x + r, z + r); } } };
 const stepAt = (x, z, top) => { let y = null; for (const i of steps.at(x, z)) { const c = Math.cos(F[i + 2]), s = Math.sin(F[i + 2]), dx = x - F[i], dz = z - F[i + 1], u = dx * c - dz * s, v = dx * s + dz * c; if (Math.abs(u) > F[i + 3] || v < F[i + 4] || v > F[i + 5]) continue; const h = F[i + 6] + (F[i + 7] - F[i + 6]) * (v - F[i + 4]) / (F[i + 5] - F[i + 4]); if (h <= top && (y === null || h > y)) y = h; } return y; };
@@ -142,7 +145,7 @@ export function surfaceAt(x, z) {
 export function floorAt(x, z, yRef = NaN) {
     if (x < REACHX[0] || x > REACHX[1] || z < REACHX[2] || z > REACHX[3]) return null;
     const top = yRef === yRef ? yRef + 0.7 : Infinity, p = pierAt(x, z); if (p && pierY(p) <= top) return pierY(p);
-    const b = pools && basinAt(x, z), y = b ? b.floor : surfaceAt(x, z); if (steps) { const h = stepAt(x, z, top); if (h !== null && (y === null || h > y || y > top)) return h; }
+    const b = pools && basinAt(x, z), y = b ? bedOf(b, x, z) : surfaceAt(x, z); if (steps) { const h = stepAt(x, z, top); if (h !== null && (y === null || h > y || y > top)) return h; }
     return y;
 }
 export const withTown = heightAt => (x, z) => { const y = surfaceAt(x, z); return y === null ? heightAt(x, z) : y; };
@@ -152,7 +155,7 @@ export function joinWater(water) {
     const sea = water.waterAt;
     water.waterAt = function (x, z, out) {
         if (x < BOX[0] || x > BOX[2] || z < BOX[1] || z > BOX[3] || !inside(x, z)) return sea(x, z, out);
-        const b = pools ? basinAt(x, z) : null, y = b ? 0 : surfaceAt(x, z), level = b ? b.level : 0, floor = b ? b.floor : y; if (floor >= level) return null;
+        const b = pools ? basinAt(x, z) : null, y = b ? 0 : surfaceAt(x, z), level = b ? b.level : 0, floor = b ? bedOf(b, x, z) : y; if (floor >= level) return null;
         const o = out || { flow: [0, 0] }; if (!o.flow) o.flow = [0, 0]; o.level = level; o.depth = level - floor; o.kind = b ? 'pool' : 'sea'; o.flow[0] = o.flow[1] = 0; return o;
     };
 }

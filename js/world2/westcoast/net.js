@@ -15,6 +15,8 @@ export const streets = STREETS.map((s, i) => ({ ...s, ...line(s.p), i, walk: WAL
 export const byId = Object.fromEntries(streets.map(s => [s.id, s]));
 export const halfAt = (s, q) => s.half0 === undefined ? s.half : s.half0 + (s.half - s.half0) * Math.min(1, q / Math.min(70, s.len));
 // Point at arc length q: right normal is (-tz, tx) as seen when walking along (z points south).
+// The narrow streets have parked cars on one side only (1 right, -1 left of the direction of the line; 0 both): 5 m stay free.
+export const parkSide = s => s.half > 6 ? 0 : s.i & 1 ? 1 : -1;
 export function along(s, q) {
     q = Math.max(0, Math.min(s.len, q)); let a = 0, b = s.S.length - 1; while (b - a > 1) { const m = (a + b) >> 1; if (s.S[m] <= q) a = m; else b = m; }
     const t = s.T[a], d = q - s.S[a]; return { x: s.p[a][0] + t[0] * d, z: s.p[a][1] + t[1] * d, tx: t[0], tz: t[1], nx: -t[1], nz: t[0], i: a };
