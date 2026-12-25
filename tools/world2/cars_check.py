@@ -31,7 +31,7 @@ import town_check as tc
 import default_check as dc
 from expand_check import heap
 
-BASE = '94b826c'
+BASE = '5945ae7'
 MIB = 2 ** 20
 DEVICE = {'PHONE': 'Android Mobile', 'TABLET': 'iPad', 'DESKTOP': 'Desktop'}
 QUERY = {'1': '?world=1', '2': '?world=2'}
