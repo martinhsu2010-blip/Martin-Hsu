@@ -27,11 +27,11 @@ for (const [preset, count] of Object.entries(expected)) {
         assert.equal(cars.length, count); noFerrari(h); fresh++;
         assert.deepEqual(Array.from(h.KENNEY_TYPES, t => [t[0], t[1]]), types.map((t, i) => [t, [6,4,3,3,3,2,2,2,2,1,1][i]]));
         assert.deepEqual(Array.from(h.WORLD.vehicles.filter(v => !v.isAI && !v.isPolice), v => [v.name, v.modelKey]),
-            [['Ferrari GT', null], ['Apex 4x4', null], ['VCPD Shelby GT500', 'fordcop']]);
+            [['Rosso GT', null], ['Apex 4x4', null], ['Ridgeback Patrol', 'fordcop']]);
         const parkedNearSpawn = h.WORLD.vehicles.filter(v => !v.isAI && !v.isPolice &&
             distance(v.chassisBody.position, h.PLAYER.body.position) <= 60);
         assert.deepEqual(Array.from(parkedNearSpawn, v => [v.name, v.color, v.modelKey]),
-            [['Ferrari GT', 0xdc2626, null]]);
+            [['Rosso GT', 0xdc2626, null]]);
         assert.equal(h.WORLD.policeUnits.length, 2);
         assert.ok(h.WORLD.policeUnits.every(v => v.modelKey === 'fordcop' && !v.chassisGroup.visible));
         for (const v of cars) {
@@ -181,7 +181,7 @@ vm.runInContext(slice("document.querySelectorAll('.car-archetype-btn').forEach(b
 vm.runInContext(slice('function toggleEnterExitCar()', '        let refreshGarageLabels'), game);
 game.STATE.nearestVehicle = game.WORLD.vehicles[0];
 game.toggleEnterExitCar();
-assert.equal(game.STATE.currentVehicle.name, 'Ferrari GT');
+assert.equal(game.STATE.currentVehicle.name, 'Rosso GT');
 game.toggleEnterExitCar();
 select.click();
 game.STATE.nearestVehicle = null;
