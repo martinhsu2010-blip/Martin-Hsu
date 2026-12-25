@@ -198,3 +198,5 @@ T-032 L1 S1 C4 gate (#492, D-353): `tools/world2/check.js` `leak()` takes 60 sam
 2026-12-25: vh-2026-12-25-03 makes the player a Rocketbox person: `models/people/hero.glb` (rebuild: `tools/people/`), `loadCharacterModels()` falls back to `Soldier.glb`; gates `tools/world2/people_check.{mjs,py}` (D-389).
 
 2026-12-25: vh-2026-12-25-04: cars built in code (`tools/cars/`, `models/cars/vesper_gt.glb`, `ridgeback_patrol.glb`); `spawnVehicles()` on the island only loads `ferrari.glb`; west-coast city `js/world2/westcoast/` behind `?west=1`, not in PRECACHE (D-392).
+
+2026-12-25: vh-2026-12-25-05: controller input is `js/input/gamepad.js` (created in index.html, in the precache). The default world now includes 金岸城 (`west: city('west')`); `?west=0` leaves it out. `default_check.py` expects Tokyo and west in the default. T-045 (forest highway) spec is on main; stage 1 not started.

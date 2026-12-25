@@ -115,7 +115,7 @@ TOWNS = """(() => {
 # ---- table
 STATE = """() => { const w = __VH.world2, P = __VH.PLAYER.body.position; return {active: !!globalThis.__VH_W2_ACTIVE && !!w, cities: w ? ['cbd', 'old', 'bay', 'resort'].filter(k => w[k]) : [], towns: w ? w.TOWNS.map(t => t.id).join(' ') : '',
     places: w ? w.PLACES.teleports.map(t => [t.id, Math.round(t.x), Math.round(t.z)].join(' ')) : [], start: [P.x, P.z].map(Math.round), writes: [...new Set(writes)].filter(k => k.startsWith('vh_save')), sky: !!w?.sky, diag: !!w?.diag, fps: !!document.getElementById('fps-meter')}; }"""
-SPAWN = dict(cbd=[-56, -49], bay=[1052, 2046], resort=[-1428, 6], none=[96, 24])
+SPAWN = dict(cbd=[-56, -49], bay=[1052, 2046], resort=[-1428, 6], none=[818, -1262])     # none: the large city alone, beside its crossing
 ALL = CITIES
 OLDMAP = None
 ROWS = [('', ALL), ('?fps=1', ALL), ('?world=3', ALL), ('?cbd=0', ['bay', 'resort']), ('?bay=0', ['cbd', 'old', 'resort']), ('?resort=0', ['cbd', 'old', 'bay']), ('?cbd=0&bay=0', ['resort']), ('?cbd=0&bay=0&resort=0', []), ('?town=capeside', ALL),
@@ -138,7 +138,9 @@ def table(a, profile):
         else:
             why += ['world'] * (not r['active']) + ['cities'] * (r['cities'] != want)
             why += ['city files'] * (r['files']['entry'] != want)     # the cities share a few modules, their index.js belongs to one
-            why += ['places'] * ([p.split()[0] for p in r['places']] != ['START'] + [IDS[k] for k in want if k != 'cbd'])
+            # The default address also has the large city and the west-coast city; ?world=2 asks for each by name.
+            more = [] if query.startswith('?world=2') else [IDS['tokyo'], IDS['west']]
+            why += ['places'] * (sorted(p.split()[0] for p in r['places']) != sorted(['START'] + [IDS[k] for k in want if k != 'cbd'] + more))
         why += ['errors'] * bool(errors) + ['vh_save written'] * (r['active'] and 'vh_save' in r['writes'])
         if want is not OLDMAP and not query.startswith('?world=2'):
             home = SPAWN[next((k for k in ('cbd', 'bay', 'resort') if k in want), 'none')]
