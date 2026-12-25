@@ -156,8 +156,8 @@ def models(a, profile):
         ctx.close()
         for k, o in rows.items():
             own = CARS[k] is not None
-            # The new island never loads ferrari.glb (main neither): the three cars built on it are their stand-ins there.
-            known = side == '2' and not own
+            # Both maps load ferrari.glb: no car may be a stand-in on either.
+            known = False
             ok = o['applied'] != known and o['standIn'] == known and o['paints'] == paints >= 4 and o['damage'] and o['repaired'] and o['enter'] and o['leave'] and o['driven'] > 5 and o['upright']
             if own:
                 ok &= o['wheelGap'] <= (.039 if k == 'porsche911' else .01) and o['wheelRun'] <= .01 and o['bodyClear'] > .05 and o['wheelUnder'] <= .01 and o['draws'] <= (29 if k == 'porsche911' else 30)

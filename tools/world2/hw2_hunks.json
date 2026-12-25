@@ -205,7 +205,7 @@
   ],
   [
     "        scene.traverse(o => { if (o.isInstancedMesh) o.layers.set(DETAIL_LAYER); });\n        loadPolyHavenModels();\n        loadPolyHavenTextures();\n        spawnVehicles();\n",
-    "        if (!globalThis.__VH_W2_ACTIVE) scene.traverse(o => { if (o.isInstancedMesh) o.layers.set(DETAIL_LAYER); });\n        if (!globalThis.__VH_W2_ACTIVE) loadPolyHavenModels();\n        if (!globalThis.__VH_W2_ACTIVE) loadPolyHavenTextures();\n        if (!globalThis.__VH_W2_ACTIVE) spawnVehicles();\n"
+    "        if (!globalThis.__VH_W2_ACTIVE) scene.traverse(o => { if (o.isInstancedMesh) o.layers.set(DETAIL_LAYER); });\n        if (!globalThis.__VH_W2_ACTIVE) loadPolyHavenModels();\n        if (!globalThis.__VH_W2_ACTIVE) loadPolyHavenTextures();\n        spawnVehicles();\n"
   ],
   [
     "        setupControlsAndEvents();\n        setupWorldMap();\n",
@@ -326,5 +326,13 @@
   [
     "                { name: 'Ferrari GT', archetype: 'SUPER', color: 0xdc2626, x: 103, z: 26, heading: 0 },\n                { name: 'Apex 4x4', archetype: 'MONSTER', color: 0x059669, x: 235, z: 10, heading: -Math.PI / 2 },\n                { name: 'VCPD Shelby GT500', archetype: 'POLICE', model: 'fordcop', color: 0x111827, x: -45, z: 12, heading: 0 }\n",
     "                { name: 'Rosso GT', archetype: 'SUPER', color: 0xdc2626, x: 103, z: 26, heading: 0 },\n                { name: 'Apex 4x4', archetype: 'MONSTER', color: 0x059669, x: 235, z: 10, heading: -Math.PI / 2 },\n                { name: 'Ridgeback Patrol', archetype: 'POLICE', model: 'fordcop', color: 0x111827, x: -45, z: 12, heading: 0 }\n"
+  ],
+  [
+    "        function spawnVehicles() {\n",
+    "        function spawnVehicles() {\n            // The island spawns its own cars; it still needs the model that Rosso GT, Muscle and Apex are built on.\n            if (globalThis.__VH_W2_ACTIVE) return loadFerrari();\n"
+  ],
+  [
+    "            const ferrariUrls = [\n                './models/ferrari.glb',\n                './models/ferrari.glb'\n            ];\n            function loadFerrari(idx = 0) {\n",
+    "            function loadFerrari(idx = 0) {\n                const ferrariUrls = ['./models/ferrari.glb', './models/ferrari.glb'];\n"
   ]
 ]

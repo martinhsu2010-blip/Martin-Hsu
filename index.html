@@ -8869,6 +8869,8 @@
         }
 
         function spawnVehicles() {
+            // The island spawns its own cars; it still needs the model that Rosso GT, Muscle and Apex are built on.
+            if (globalThis.__VH_W2_ACTIVE) return loadFerrari();
             [
                 { name: 'Rosso GT', archetype: 'SUPER', color: 0xdc2626, x: 103, z: 26, heading: 0 },
                 { name: 'Apex 4x4', archetype: 'MONSTER', color: 0x059669, x: 235, z: 10, heading: -Math.PI / 2 },
@@ -8901,11 +8903,8 @@
             }
 
             // 載入 Three.js 官方 ferrari.glb 並升級場上所有車輛
-            const ferrariUrls = [
-                './models/ferrari.glb',
-                './models/ferrari.glb'
-            ];
             function loadFerrari(idx = 0) {
+                const ferrariUrls = ['./models/ferrari.glb', './models/ferrari.glb'];
                 if (idx >= ferrariUrls.length) return;
                 gltfLoader.load(
                     ferrariUrls[idx],
@@ -12590,7 +12589,7 @@
         if (!globalThis.__VH_W2_ACTIVE) scene.traverse(o => { if (o.isInstancedMesh) o.layers.set(DETAIL_LAYER); });
         if (!globalThis.__VH_W2_ACTIVE) loadPolyHavenModels();
         if (!globalThis.__VH_W2_ACTIVE) loadPolyHavenTextures();
-        if (!globalThis.__VH_W2_ACTIVE) spawnVehicles();
+        spawnVehicles();
         initTreeColliders();
         if (!globalThis.__VH_W2_ACTIVE) setupControlsAndEvents();
         if (!globalThis.__VH_W2_ACTIVE) setupWorldMap();
