@@ -4,15 +4,15 @@ import fs from 'node:fs';
 import { applyHw2, bytes, digest, hunks } from './hw2_lock.mjs';
 
 const PRE_HW2_SHA = '496583bd55cfe38129514f5b771630eb0aba894d';
-const HASH = 'df73dd8339873cbf67e99a614e6e97c47a69db1679fd792c4006d722c15dbae7';
+const HASH = '864067f13ac41986763505d0092cf3a732c1a922e5bb3008645f7d506a811769';
 const root = new URL('../../', import.meta.url);
 const git = (...args) => execFileSync('git', args, {cwd:root, encoding:'utf8', maxBuffer:4e6});
 const base = git('show', PRE_HW2_SHA + ':index.html');
 const html = fs.readFileSync(new URL('index.html', root), 'utf8');
-const ids = 'F1 F1 A1 E1 T1 E2 E2 G1 G14 G14 G2 G12 G3 G3 G13 H1 G4 G5 G6 H1 B3b G7 P1 P1 C3 H2 H2 B4 H2 G8 C4 C3 C3 D3 C8 H2 C6 D1 D1 C9 C9 C9 B1 D2 D2 D4 D1 D3 D3 T2 G9 G9 A1 A1 V1 V1 V1 V1 V1 V1 V1 V1 V1 V1 V1 V1 V1 V1 V1 V1 V1 V1 V1 V1 V1 V1 V1 V1 V1 V1 V1 V1 G6 G6'.split(' ');
+const ids = 'F1 F1 A1 E1 T1 E2 E2 G1 G14 G14 G2 G12 G3 G3 G13 H1 G4 G5 G6 H1 B3b G7 P1 P1 C3 H2 H2 B4 H2 G8 C4 C3 C3 D3 C8 H2 C6 D1 D1 C9 C9 C9 B1 D2 D2 D4 D1 D3 D3 T2 G9 G9 A1 A1 V1 V1 V1 V1 V1 V1 V1 V1 V1 V1 V1 V1 V1 V1 V1 V1 V1 V1 V1 V1 V1 V1 V1 V1 V1 V1 V1 V1 G6 G6 T043 T043 T043 T043 T043 T043 T043 T043 T043 T043 T043 T043 T043 T043 T043 T043 T043 T043 T043 T043 T043'.split(' ');
 const gates = new Set([...ids.filter(id => id.startsWith('G')), 'G10', 'G11']);
 const features = new Set([...ids.filter(id => !id.startsWith('G')), 'A2','B2','C1','C2','C5','C10','D5','D6']);
-assert.ok(gates.size <= 15 && features.size <= 30);
+assert.ok(gates.size <= 15 && features.size <= 31); // 31: T-042 and T-043 each added one label
 assert.equal(hunks.length, ids.length);
 const [added, removed] = git('diff','--numstat',PRE_HW2_SHA,'--','index.html').split(/\s+/).map(Number);
 assert.ok(added <= 600);

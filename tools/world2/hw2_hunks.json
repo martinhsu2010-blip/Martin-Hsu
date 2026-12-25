@@ -334,5 +334,89 @@
   [
     "            const ferrariUrls = [\n                './models/ferrari.glb',\n                './models/ferrari.glb'\n            ];\n            function loadFerrari(idx = 0) {\n",
     "            function loadFerrari(idx = 0) {\n                const ferrariUrls = ['./models/ferrari.glb', './models/ferrari.glb'];\n"
+  ],
+  [
+    "        \"move_drive\": \"Move / drive\",\n",
+    "        \"pad_on\": \"Controller connected\", \"pad_off\": \"Controller disconnected\",\n        \"pad_layout\": \"LS Move / steer · RS Look · R3 Reset · RB Camera · RT Gas · LT Brake / reverse · A Sprint / handbrake · X Jump / nitro · Y Enter / exit · L3 Horn · ← → Radio · ↑ Police · View Map · Menu Hub · LB / RB Tabs · A Choose · B Back · Map X Waypoint / Y Travel\",\n        \"move_drive\": \"Move / drive\",\n"
+  ],
+  [
+    "        \"move_drive\": \"移動 / 駕駛\",\n",
+    "        \"pad_on\": \"已連接控制器\", \"pad_off\": \"控制器已中斷連線\",\n        \"pad_layout\": \"左搖桿 移動／轉向 · 右搖桿 環視 · R3 回正 · RB 視角 · RT 油門 · LT 煞車／倒車 · A 衝刺／手煞車 · X 跳躍／氮氣 · Y 上下車 · L3 喇叭 · ← → 電台 · ↑ 警察 · View 地圖 · Menu 選單 · LB／RB 分頁 · A 確定 · B 返回 · 地圖 X 導航／Y 傳送\",\n        \"move_drive\": \"移動 / 駕駛\",\n"
+  ],
+  [
+    "        #joystick-zone { width: 116px; height: 116px; }\n",
+    "        body.has-pad :is(#joystick-zone, #steer-cluster, #foot-controls-cluster, #drive-controls-cluster),\n        .has-pad #desktop-hints > div, #pad-hints { display: none !important; }\n        .has-pad #desktop-hints #pad-hints { display: block !important; }\n        #quick-actions .pad-focus { outline: 3px solid #facc15; outline-offset: -3px; box-shadow: inset 0 0 0 5px #111827; }\n        .has-pad #wm-map-area::after { content: \"+\"; position: absolute; left: 50%; top: 50%; transform: translate(-50%,-50%); color: white; text-shadow: 0 0 3px black; font: bold 26px monospace; pointer-events: none; }\n        #joystick-zone { width: 116px; height: 116px; }\n"
+  ],
+  [
+    "        <div class=\"font-vice font-bold text-sky-300 text-xs mb-0.5\"><span data-i18n=\"keyboard_mouse\">⌨️ Keyboard / mouse</span></div>\n",
+    "        <span id=\"pad-hints\" data-i18n=\"pad_layout\"></span>\n        <div class=\"font-vice font-bold text-sky-300 text-xs mb-0.5\"><span data-i18n=\"keyboard_mouse\">⌨️ Keyboard / mouse</span></div>\n"
+  ],
+  [
+    "        import * as CANNON from 'cannon-es';\n",
+    "        import { createGamepad } from './js/input/gamepad.js';\n        import * as CANNON from 'cannon-es';\n"
+  ],
+  [
+    "            toggleStation() {\n",
+    "            toggleStation(step = 1) {\n"
+  ],
+  [
+    "                this.stationIndex = (this.stationIndex + 1) % this.stations.length;\n",
+    "                this.stationIndex = (this.stationIndex + step + this.stations.length) % this.stations.length;\n"
+  ],
+  [
+    "                if (STATE.mode !== 'FOOT') return;\n",
+    "                pad.poll(dt);\n                if (STATE.mode !== 'FOOT') return;\n"
+  ],
+  [
+    "                const isRunning = INPUT.shift;\n",
+    "                const isRunning = INPUT.shift || pad.shift;\n"
+  ],
+  [
+    "                const mag = Math.min(1, Math.hypot(ix, iy));\n",
+    "                ix += pad.x; iy += pad.y;\n                const mag = Math.min(1, Math.hypot(ix, iy));\n"
+  ],
+  [
+    "                if (mag > 0.08) {\n",
+    "                if (mag > (pad.x || pad.y ? 0 : 0.08)) {\n"
+  ],
+  [
+    "                if (INPUT.space && Math.abs(this.body.velocity.y) < 0.35 && this.body.position.y - groundBase < 1.25) {\n",
+    "                if ((INPUT.space || pad.space) && Math.abs(this.body.velocity.y) < 0.35 && this.body.position.y - groundBase < 1.25) {\n"
+  ],
+  [
+    "                    // 搖桿只負責轉向；油門與煞車只來自按鈕或 W / S 鍵\n                    const gas = INPUT.forward;\n                    const brk = INPUT.backward;\n",
+    "                    const gas = INPUT.forward || !!INPUT.pad?.gas;\n                    const brk = INPUT.backward || !!INPUT.pad?.brake;\n"
+  ],
+  [
+    "                    if (INPUT.shift && this.nitro > 2 && gas) {\n",
+    "                    if ((INPUT.shift || INPUT.pad?.shift) && this.nitro > 2 && gas) {\n"
+  ],
+  [
+    "                    else if (INPUT.right) steerInput = -1;\n",
+    "                    else if (INPUT.right) steerInput = -1;\n                    if (INPUT.pad?.steer) steerInput = THREE.MathUtils.clamp(steerInput + INPUT.pad.steer, -1, 1);\n"
+  ],
+  [
+    "                    const handbrake = INPUT.space;\n",
+    "                    const handbrake = INPUT.space || !!INPUT.pad?.space;\n"
+  ],
+  [
+    "                    if (!monsterRamp && this._rampT) this._rampT = 0;\n",
+    "                    if (!monsterRamp && this._rampT) this._rampT = 0;\n\n                    // Scale the existing command, including reverse and the MONSTER ramp.\n                    const travel = gas ? (INPUT.forward ? 1 : INPUT.pad.gas) : (brk && !INPUT.backward ? INPUT.pad.brake : 1);\n                    engineForce *= travel;\n                    brakeForce *= travel;\n"
+  ],
+  [
+    "            const foot = document.getElementById('foot-controls-cluster');\n",
+    "            INPUT.pad?.release();\n            const foot = document.getElementById('foot-controls-cluster');\n"
+  ],
+  [
+    "            if (panel === 'world-map') {\n",
+    "            INPUT.pad?.release();\n            if (panel === 'world-map') {\n"
+  ],
+  [
+    "                // 點擊：先找快速穿梭點，再貼到最近的道路\n",
+    "                pickAt(pt);\n            };\n            padPick = () => pickAt([cv.clientWidth / 2, cv.clientHeight / 2]);\n            const pickAt = pt => {\n                // 點擊：先找快速穿梭點，再貼到最近的道路\n"
+  ],
+  [
+    "        initTreeColliders();\n",
+    "        initTreeColliders();\n        let padPick;\n        const pad = createGamepad({\n            state: STATE, cam: CAM, minPitch: CAM_PITCH_MIN, maxPitch: CAM_PITCH_MAX, heading: getActiveHeading,\n            radio: step => AUDIO.toggleStation(step), tabs: HUB_TABS, map: WMAP, draw: drawWorldMap,\n            pick: () => padPick(), close: closeModals,\n            notify: on => showBanner(() => on ? tr('pad_on') : tr('pad_off'), () => '')\n        });\n        Object.defineProperty(INPUT, 'pad', { value: pad });\n"
   ]
 ]
