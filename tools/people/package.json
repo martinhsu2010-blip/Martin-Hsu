@@ -1,0 +1,12 @@
+{
+  "name": "vh-people-build",
+  "private": true,
+  "type": "module",
+  "description": "Build-time only: nothing here is loaded by the game.",
+  "dependencies": {
+    "@gltf-transform/core": "4.5.1",
+    "@gltf-transform/extensions": "4.5.1",
+    "meshoptimizer": "1.3.0",
+    "sharp": "0.35.6"
+  }
+}
