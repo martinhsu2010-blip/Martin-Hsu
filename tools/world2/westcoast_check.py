@@ -55,7 +55,7 @@ assert 'N.parkSide' in t.RIDE
 _a, _b = t.LOOP.index('const PATH = {car:'), t.LOOP.index('const S0 = [0]')
 t.LOOP = city(t.LOOP[:_a]) + """const PATH = {car: [...by('sunset', 0, 0.75), ...by('cable', 1, 0), ...by('coast', 0.35, 0.8)],
         foot: [...by('s13', 1, 0), ...by('s37', 0, 1), ...by('s2', 0.1, 0.8)],
-        boat: [[2080, 1520, 0], [2190, 1330, 0], [2230, 1150, 0], [2150, 1000, 0], [2090, 850, 0], [2060, 640, 0], [2010, 470, 0], [1990, 330, 0]]}[kind];
+        boat: [[2080, 1520, 0], [2190, 1330, 0], [2230, 1150, 0], [2150, 1000, 0], [2090, 850, 0], [2072, 640, 0], [2088, 480, 0], [2110, 360, 0]]}[kind];
     """ + city(t.LOOP[_b:])
 _a, _b = t.WALK.index('const named = '), t.WALK.index('for (const [id, pts] of Object.entries(named))')
 t.WALK = city(t.WALK[:_a]) + """const ox = L.PIERS[0], X = (p, u, v = 0) => [p.a[0] + p.t[0] * u - p.t[1] * v, p.a[1] + p.t[1] * u + p.t[0] * v], line = (p, u0, u1, v = 0) => Array.from({length: 13}, (_, i) => X(p, u0 + (u1 - u0) * i / 12, v)), prom = []; for (let z = 870; z < 1530; z += 6) prom.push([L.sandX(z) - 1.7, z]);
