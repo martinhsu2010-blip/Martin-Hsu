@@ -1,7 +1,7 @@
 // T-046: mesh builder of the north coast. No three.js in here: it runs in the worker and in Node.
 // Every solid thing is drawn by one material (material.js); what a face is made of is its KIND. Metres; y up.
 // The index has two parts: the bulk first, then the fine parts (railings, steps, handles), which cast no shadow.
-export const KIND = { PAINT: 0, CONCRETE: 1, GLASS: 2, LAMP: 3, SIGN: 4, HULL: 5, RIB: 6, RUBBER: 7, CLEAN: 8, STEEL: 9, ROOF: 10, WOOD: 11, YARD: 12 };
+export const KIND = { PAINT: 0, CONCRETE: 1, GLASS: 2, LAMP: 3, SIGN: 4, HULL: 5, RIB: 6, RUBBER: 7, CLEAN: 8, STEEL: 9, ROOF: 10, WOOD: 11, YARD: 12, ASPHALT: 13, GROUND: 14, GRAVEL: 15, LEAF: 16 };
 export const TAU = Math.PI * 2;
 const hyp = Math.hypot;
 
@@ -21,6 +21,13 @@ export const tiltX = a => { const c = Math.cos(a), s = Math.sin(a); return [1, 0
 export const tiltZ = a => { const c = Math.cos(a), s = Math.sin(a); return [c, s, 0, -s, c, 0, 0, 0, 1, 0, 0, 0]; };
 export const apply = (m, p) => [m[0] * p[0] + m[3] * p[1] + m[6] * p[2] + m[9], m[1] * p[0] + m[4] * p[1] + m[7] * p[2] + m[10], m[2] * p[0] + m[5] * p[1] + m[8] * p[2] + m[11]];
 
+// A lump of leaves (or a stone): a ball with an uneven skin, its faces half flat.
+export function lump(g, x, y, z, r, n, rows, rnd, colours, sy = 0.86, rough = 0.24, flat = 0.4) {
+    const P = []; for (let j = 0; j <= rows; j++) { const a = -Math.PI / 2 + Math.PI * j / rows, L = []; for (let i = 0; i < n; i++) { const t = (i + (j % 2) * 0.5) / n * TAU, k = r * (1 + (rnd() - 0.5) * 2 * rough), c = Math.cos(a) * k; L.push([x + Math.cos(t) * c, y + Math.sin(a) * k * sy, z + Math.sin(t) * c]); } if (!j || j === rows) L.fill(L[0]); P.push(L); }
+    const face = (a, b, c) => { const u = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], v = [c[0] - a[0], c[1] - a[1], c[2] - a[2]], f = unit([u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]]), col = colours[Math.floor(rnd() * colours.length)]; g.tri(...[a, b, c].map(p => { const o = unit([p[0] - x, p[1] - y, p[2] - z]); return g.vertex(p, unit(o.map((q, i) => mix(q, f[i], flat))), col); })); };
+    for (let j = 0; j < rows; j++) for (let i = 0; i < n; i++) { const e = (i + 1) % n, [A, B] = [P[j], P[j + 1]], odd = j % 2; if (j) odd ? face(A[i], B[e], A[e]) : face(A[i], B[i], A[e]); if (j < rows - 1) odd ? face(A[i], B[i], B[e]) : face(A[e], B[i], B[e]); }
+}
+const mix = (a, b, t) => a + (b - a) * t;
 const CIRCLE = {}, circle = n => CIRCLE[n] ||= Array.from({ length: n + 1 }, (_, i) => [Math.cos(i % n / n * TAU), Math.sin(i % n / n * TAU)]);
 
 export class Mesh {
@@ -130,4 +137,4 @@ export class Mesh {
         return { position: new Float32Array(this.p), normal: new Int8Array(this.n), color: new Uint8Array(this.c), uv: u, kind: new Uint8Array(this.m), index: I, bulk: this.bulk.length, sphere: [...c, r], lo, hi, glow: new Float32Array(this.glow) };
     }
 }
-export const buffersOf = g => ['position', 'normal', 'color', 'uv', 'kind', 'index', 'glow'].map(k => g[k]).filter(Boolean).map(a => a.buffer);
+export const buffersOf = g => ['position', 'normal', 'color', 'uv', 'kind', 'index', 'glow', 'points'].map(k => g[k]).filter(Boolean).map(a => a.buffer);

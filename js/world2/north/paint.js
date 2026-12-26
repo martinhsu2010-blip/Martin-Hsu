@@ -2,6 +2,7 @@
 // (flipY is off). All company names are invented.
 import { random, TAU } from './geo.js';
 import { PAINT_AT, POOLS } from './plan.js';
+import { furniture } from './roads.js';
 
 const canvas = (w, h) => { const c = typeof OffscreenCanvas !== 'undefined' ? new OffscreenCanvas(w, h) : Object.assign(document.createElement('canvas'), { width: w, height: h }); return [c, c.getContext('2d', { willReadFrequently: false })]; };
 const FONT = 'Arial, "Liberation Sans", Roboto, sans-serif', HAN = '"PingFang TC", "Noto Sans TC", "Noto Sans CJK TC", "Microsoft JhengHei", "WenQuanYi Zen Hei", sans-serif';
@@ -58,7 +59,11 @@ const SHEET = 1024, cells = []; export const SIGN = {}; {
     row([['swl', 330, '#e0b02c', '#15181c', '40 t  SWL', 58], ['yard', 330, '#e0b02c', '#15181c', '35 t  SWL', 58], ['tug', 340, null, '#f2efe6', 'PETREL', 72]], 76);
     row([['home', 330, null, '#eeeae0', 'NORTH COAST', 44], ['slow', 160, '#f4f3ee', '#1a1c1e', '20', 78], ['stop', 330, '#f4f3ee', '#b3261e', '登記 CHECK-IN', 38], ['out', 180, '#1c6b43', '#ffffff', '出口 EXIT', 34]], 86);
     row(['A1', 'A2', 'A3', 'A4', 'A5', 'A6', 'A7', 'A8', 'B1', 'B2', 'B3', 'B4', 'B5', 'B6', 'B7', 'B8'].map(t => [t, 59, '#1f2a33', '#f2c230', t, 40]), 60);
-    put('draught', 40, 180, null, '#eeeae0', '', 0);
+    put('draught', 40, 180, null, '#eeeae0', '', 0); y -= 184;
+    // Names on the direction boards; stage 2 uses the last three.
+    const B = (id, x, dy, han, en) => { cells.push(['to-' + id, x, y + dy, 270, 89, '#0d5b3a', '#f2f4ee', han, 46, en]); SIGN['to-' + id] = [(x + 0.5) / SHEET, (y + dy + 0.5) / SHEET, (x + 269.5) / SHEET, (y + dy + 88.5) / SHEET]; };
+    B('port', 48, 0, '貨櫃港', 'Container Port'); B('tokyo', 324, 0, '東京城', 'Tokyo City'); B('store', 600, 0, '倉庫區', 'Warehouses'); B('fish', 48, 93, '漁港', 'Fishing Harbour'); B('yard', 324, 93, '造船廠', 'Shipyard');
+    cells.push(['halt', 600, y + 93, 88, 88, '#b3202a', '#ffffff', '停', 62]); SIGN.halt = [600.5 / SHEET, (y + 93.5) / SHEET, 687.5 / SHEET, (y + 180.5) / SHEET];
 }
 export function* signs() {
     const [c, g] = canvas(SHEET, SHEET); g.textAlign = 'center'; g.textBaseline = 'middle';
@@ -69,7 +74,7 @@ export function* signs() {
         if (id === 'draught') { g.font = `bold 20px ${FONT}`; for (let m = 0; m < 8; m++) g.fillText(String(m + 6), x + w / 2, y + h - 12 - m * 22); }
         else if (id === 'slow') { g.beginPath(); g.arc(x + w / 2, y + h / 2, 38, 0, TAU); g.lineWidth = 9; g.strokeStyle = '#c22a1e'; g.stroke(); g.font = `bold 44px ${FONT}`; g.fillText(text, x + w / 2, y + h / 2 + 2); }
         else g.fillText(text, x + w / 2, y + h * (sub ? 0.36 : 0.53), w - 12);
-        if (sub) { g.font = `bold 42px ${FONT}`; g.fillText(sub, x + w / 2, y + h * 0.79, w - 24); }
+        if (sub) { g.font = `bold ${id === 'gate' ? 42 : 27}px ${FONT}`; g.fillText(sub, x + w / 2, y + h * 0.79, w - 24); }
         g.restore();
     }
     yield; return c;
@@ -100,7 +105,7 @@ export function* noise() {
 // 5. The light of all lamps on the ground, a map of the area.
 export function* light(size) {
     const w = size, h = size / 4, [c, g] = canvas(w, h), [x0, z0, W, D] = PAINT_AT; g.fillStyle = '#000'; g.fillRect(0, 0, w, h); g.globalCompositeOperation = 'lighter';
-    for (const [x, z, r, col, a] of POOLS()) {
+    for (const [x, z, r, col, a] of [...POOLS(), ...furniture().lamps.map(p => [p.x + Math.sin(p.ry) * 2.5, p.z + Math.cos(p.ry) * 2.5, 21, '255,206,140', 0.6])]) {
         const X = (x - x0) / W * w, Y = (z - z0) / D * h, q = r / W * w; g.save(); g.translate(X, Y); g.scale(1, h / D / (w / W)); const p = g.createRadialGradient(0, 0, 0, 0, 0, q);
         p.addColorStop(0, `rgba(${col},${a})`); p.addColorStop(0.35, `rgba(${col},${a * 0.55})`); p.addColorStop(1, `rgba(${col},0)`); g.fillStyle = p; g.fillRect(-q, -q, 2 * q, 2 * q); g.restore();
     }

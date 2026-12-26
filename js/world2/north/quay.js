@@ -53,7 +53,7 @@ export function edge(g, i) {
         if (g.near) { for (let k = -1; k <= 1; k++) g.box(x + k * 0.55, 1.5, F - 0.96, 0.07, 2.6, 0.05, 0x111315); g.small(() => { for (const s of [-1, 1]) g.beam([x + s * 0.8, 2.7, F - 0.8], [x + s * 1.15, 2.95, F], 0.05, 0.05, 0x6e4a33, 3); }); }
     });
     for (let x = X0 + 12; x < X1; x += 24) if (inside(x)) { g.cyl(x, Q + 0.2, F + 1.05, 0.38, 0.2, DARK, 16); g.cyl(x, Q + 0.5, F + 1.05, 0.2, 0.55, YEL, 16); g.cyl(x, Q + 0.8, F + 1.05, 0.33, 0.16, YEL, 16); }
-    for (let x = X0 + 18; x < X1; x += 48) if (inside(x)) {      // ladders down into the water, hoops above the edge, a life ring
+    for (let x = X0 + 21; x < X1; x += 48) if (inside(x)) {      // ladders down into the water, hoops above the edge, a life ring
         for (const s of [-0.25, 0.25]) { g.beam([x + s, -1.4, F - 0.08], [x + s, Q + 1.0, F - 0.08], 0.07, 0.07, YEL, 5); g.beam([x + s, Q + 1.0, F - 0.08], [x + s, Q + 1.0, F + 0.7], 0.07, 0.07, YEL, 5); g.beam([x + s, Q + 1.0, F + 0.7], [x + s, Q, F + 0.7], 0.07, 0.07, YEL, 5); }
         if (g.near) g.small(() => { for (let y = -1.2; y < Q; y += 0.32) g.beam([x - 0.25, y, F - 0.08], [x + 0.25, y, F - 0.08], 0.045, 0.045, YEL, 4); });
         g.beam([x + 1.6, Q, F + 1.35], [x + 1.6, Q + 1.5, F + 1.35], 0.09, 0.09, WHITE, 6); g.box(x + 1.6, Q + 1.25, F + 1.3, 0.8, 0.85, 0.06, 0xc4492c); g.push(at(x + 1.6, Q + 1.25, F + 1.22)).ring(0.27, 0.07, 0xf0ede2, 14, 6); g.pop();

@@ -21,7 +21,7 @@ export const LANDED = [[120, 13.2, 5, 1], [133, 13.2, 2, 2], [133, 17.4, 7, 1], 
 export const MASTS = [[-65.3, -2045.6], [-16, -2045.6], [89, -2045.6], [154, -2045.6], [219, -2045.6], [284, -2045.6], [370.5, -2045.6], [462, -2045.6], [-65.3, -2000.8], [89, -2000.8], [219, -2000.8], [284, -2000.8], [419.6, -2000.8]];
 export const GATES = [{ id: 'main', x: ROAD.west, z: -2013 }, { id: 'east', x: ROAD.east, z: -2013 }];
 export const FENCE = { z: -1998.2, x0: PORT.x0 + 1, x1: PORT.x1 - 1, high: 2.5, open: 13 };
-export const PAINT_AT = [-170, -2160, 680, 170];        // the map of the lamps' light: x, z, width, depth
+export const PAINT_AT = [-230, -2160, 800, 260];        // the map of the lamps' light: x, z, width, depth
 
 const hyp = Math.hypot;
 // Metres from a point to the middle line of the port's roads (corners as arcs).

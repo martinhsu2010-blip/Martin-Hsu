@@ -7,7 +7,10 @@ const HEAD = /* glsl */`
 varying vec3 wP; varying vec3 wN; uniform sampler2D NZ, LT; uniform vec4 LQ; uniform float uNight;
 // A painted or cut line every "gap" metres, "w" wide, fading out before it would flicker.
 float seam( float x, float gap, float w ) { float d = abs( fract( x / gap + .5 ) - .5 ) * gap, a = max( fwidth( x ), 1e-4 ); return ( 1. - smoothstep( w * .5, w * .5 + a, d ) ) * min( 1., w / a ); }
-vec3 lampLight( vec3 n ) { vec2 u = ( wP.xz - LQ.xy ) / LQ.zw; if ( u.x < 0. || u.x > 1. || u.y < 0. || u.y > 1. ) return vec3( 0. ); return texture2D( LT, u ).rgb * ( 1. - .82 * smoothstep( .7, 1., n.y ) * step( wP.y, 3.8 ) ) * 2.3 * exp( -max( wP.y - 12., 0. ) * .032 ); }
+float leaves( vec3 p ) { return texture2D( NZ, p.xy * .47 + p.z * .11 ).b * .5 + texture2D( NZ, p.zy * .61 + p.x * .13 ).r * .5; }
+// k: how much of the lamps' light the thing takes; below 1 for ground, whose light would else drown the lamps themselves.
+float lampK = 1.;
+vec3 lampLight( vec3 n ) { vec2 u = ( wP.xz - LQ.xy ) / LQ.zw; if ( u.x < 0. || u.x > 1. || u.y < 0. || u.y > 1. ) return vec3( 0. ); float k = lampK < 1. ? lampK : 1. - .82 * smoothstep( .7, 1., n.y ) * step( 2.9, wP.y ) * step( wP.y, 3.8 ); return texture2D( LT, u ).rgb * k * 2.3 * exp( -max( wP.y - 12., 0. ) * .032 ); }
 `;
 const SURFACE = /* glsl */`
 vec3 nW = normalize( wN ), aN = abs( nW ); vec2 gu = aN.y > .6 ? wP.xz : aN.x > aN.z ? wP.zy : wP.xy; float upright = 1. - aN.y;
@@ -32,6 +35,12 @@ else if ( kd == 12 ) {                                           // paving of th
     float slab = texture2D( NZ, floor( wP.xz / 5. ) * .173 + .05 ).r; c *= .86 + .28 * slab; float oil = smoothstep( .66, .74, texture2D( NZ, wP.xz * .083 + .7 ).b ); c *= 1. - .35 * oil;
     float wet = smoothstep( .625, .675, texture2D( NZ, wP.xz * .021 + .4 ).r ); c *= 1. - .45 * wet; rough_ = mix( .92, .07, wet ); metal_ = 0.;
 }
+else if ( kd == 13 ) {                                           // asphalt of the roads: grain, wheel tracks, patches, oil
+    float grain = texture2D( NZ, wP.xz * .31 ).g, fine = texture2D( NZ, wP.xz * 1.3 + .5 ).g, wear = texture2D( NZ, wP.xz * .009 ).r; c *= .80 + .24 * grain + .22 * ( fine - .5 ); c *= .84 + .32 * wear; c *= 1. - .10 * smoothstep( .6, .75, texture2D( NZ, wP.xz * .06 + .7 ).b ); rough_ = .93; metal_ = 0.; lampK = .9;
+}
+else if ( kd == 14 ) { float a = texture2D( NZ, wP.xz * .031 ).r, b = texture2D( NZ, wP.xz * .19 ).b, d = texture2D( NZ, wP.xz * .9 ).g; c *= .70 + .30 * a + .26 * b + .34 * ( d - .5 ); c *= mix( vec3( 1. ), vec3( 1.12, 1.02, .80 ), smoothstep( .45, .62, a ) * .5 ); lampK = .13; rough_ = .97; metal_ = 0.; }
+else if ( kd == 15 ) { float a = texture2D( NZ, wP.xz * .8 ).g, b = texture2D( NZ, wP.xz * .13 ).r; c *= .52 + .55 * a + .22 * b; c = mix( c, vec3( .115, .15, .06 ), smoothstep( .50, .62, b ) * .75 ); lampK = .22; rough_ = .98; metal_ = 0.; }
+else if ( kd == 16 ) { float a = leaves( wP ); c *= .42 + .95 * a; lampK = .22; rough_ = .95; metal_ = 0.; }
 else if ( kd == 1 ) { metal_ = 0.; rough_ = .9; c *= .74 + .5 * n1; c *= 1. - .18 * dirt; c *= 1. - .28 * smoothstep( .52, .72, n2 ) * upright; c *= 1. - .3 * seam( gu.x, 6., .05 ); float foot = upright * smoothstep( 1.6, .2, wP.y ) * step( wP.y, 2.9 ); c = mix( c, vec3( .055, .062, .042 ), foot * .8 ); }
 else if ( kd == 2 ) { rough_ = .06; metal_ = .4; glow_ = uNight * lit * vec3( 1.7, .86, .30 ) * ( .65 + .5 * n1 ); }
 else if ( kd == 3 ) { rough_ = .4; glow_ = c * ( c.g < .3 * c.r ? .5 : .12 ) * ( 1. - uNight ) + c * 1.9 * uNight; }
@@ -66,6 +75,10 @@ export function createMaterials(T, { low = false, sharp = 4 } = {}) {
     const vpars = 'attribute vec4 tint, kind; attribute vec2 sheet; varying vec3 vTint; varying vec2 vSheet; flat varying vec4 vKind;', pars = 'varying vec3 vTint; varying vec2 vSheet; flat varying vec4 vKind; uniform sampler2D SG;\n', vert = 'vTint = tint.rgb; vSheet = sheet; vKind = kind;';
     const M = { shared,
         solid: make('solid', {}, SOLID, { pars, vpars, vert }),
+        // Trees: where one looks along the skin of the crown it is ragged.
+        leaf: make('leaf', {}, SOLID + 'if ( kd == 16 ) { float e = abs( dot( nW, normalize( cameraPosition - wP ) ) ), q = leaves( wP * 2.3 ); if ( e < .55 * smoothstep( .36, .62, q ) ) discard; }', { pars, vpars, vert }),
+        over: make('over', { polygonOffset: true, polygonOffsetFactor: -8, polygonOffsetUnits: -5 }, SOLID, { pars, vpars, vert }),      // laid over the older roads
+        lines: make('lines', { transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -11, polygonOffsetUnits: -8 }, DECAL, { pars, vpars, vert }),
         marks: make('marks', { transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 }, DECAL, { pars, vpars, vert }),
         wire: make('wire', { transparent: true, depthWrite: false, side: T.DoubleSide }, WIRE),
         box: make('box', { map: new T.Texture(), normalMap: low ? null : new T.Texture() }, BOXES, { vpars: 'attribute float livery;', vert: 'vMapUv.y = ( livery + vMapUv.y ) / 8.;' }),
@@ -80,6 +93,6 @@ export function createMaterials(T, { low = false, sharp = 4 } = {}) {
         t.image = image; t.flipY = false; t.name = 'W2 north ' + name; if (name === 'containers' || name === 'signs') t.colorSpace = T.SRGBColorSpace; if (name === 'noise' || name === 'relief') t.wrapS = t.wrapT = T.RepeatWrapping; t.anisotropy = name === 'light' ? 1 : sharp;
         t.onUpdate = () => { image.close?.(); t.onUpdate = null; }; t.needsUpdate = true; const slot = { noise: 'NZ', light: 'LT', signs: 'SG' }[name]; if (slot) shared[slot].value = t; return t;
     };
-    M.dispose = () => { for (const t of [M.box.map, M.box.normalMap, shared.NZ.value, shared.LT.value, shared.SG.value]) t?.dispose(); for (const k of ['solid', 'marks', 'wire', 'box', 'halo']) M[k].dispose(); };
+    M.dispose = () => { for (const t of [M.box.map, M.box.normalMap, shared.NZ.value, shared.LT.value, shared.SG.value]) t?.dispose(); for (const k of ['solid', 'leaf', 'over', 'lines', 'marks', 'wire', 'box', 'halo']) M[k].dispose(); };
     return M;
 }
