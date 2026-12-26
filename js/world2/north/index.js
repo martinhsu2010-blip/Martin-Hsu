@@ -82,6 +82,8 @@ export function installNorth({ THREE: T, CANNON: C = null, scene, physicsWorld =
         { const n = MASTS.length, m = casts(new T.InstancedMesh(G.mast, mats.solid, n)), M = new T.Matrix4(); MASTS.forEach(([x, z], i) => m.setMatrixAt(i, M.makeTranslation(x, PORT.level, z))); m.name = 'W2 north masts'; m.frustumCulled = false; m.matrixAutoUpdate = false; group.add(m); kit.always.push(m); kit.masts = m; }
         containersOf(P.boxes); treesOf();
         for (const [reach, list, f] of units) { const t = thing(reach, list, solid(G[f], null, f)); t.box = G[f].userData.bounds; t.far.visible = true; kit.things.push(t); }
+        // The first picture of a material costs a program and its textures: one material a frame, not all in one frame.
+        kit.veil = []; for (const m of group.children) { const key = m.material.name + (m.isInstancedMesh ? ' many' : ''); let v = kit.veil.find(v => v.key === key); if (!v) kit.veil.push(v = { key, list: [] }); v.list.push(m); m.layers.mask = 0; }
         scene.add(group); state = stats.state = 'ready'; stats.farMs = performance.now() - t0;
         await Promise.all(near); mineOnly();
         for (const t of kit.things) t.near = t.near.map(([n, m]) => solid(G[n], m, n));
@@ -120,6 +122,8 @@ export function installNorth({ THREE: T, CANNON: C = null, scene, physicsWorld =
     }
 
     // ---- colliders: the nearest few of the plan's boxes are bodies, round the player and round the car
+    // Who falls between quay and hull must not hang on the steel: no friction there.
+    const slick = C && physicsWorld && player?.material ? new C.Material('north hull') : null; if (slick) physicsWorld.addContactMaterial(new C.ContactMaterial(slick, player.material, { friction: 0, restitution: 0 }));
     const Q = PORT.level, used = new Map(); let boxes = null, lastX = NaN, lastZ = NaN, lastU = NaN, lastV = NaN;
     const SOLIDS = () => boxes ||= [...plan().solids, ...roadSolids(), ...quayWalls()].map(s => ({ s, r: Math.hypot(s[3], s[5]), c: Math.cos(s[6]), d: Math.sin(s[6]), body: null }));
     const quayWalls = () => { const out = [], n = 12, w = (PORT.x1 - PORT.x0) / n; for (let i = 0; i < n; i++) out.push([PORT.x0 + (i + 0.5) * w, Q / 2 - 5.6, PORT.face + 0.75, w / 2, Q / 2 + 5.4, 0.75, 0, 'quay']); for (const x of [PORT.x0 + 0.25, PORT.x1 - 0.25]) for (let i = 0; i < 5; i++) out.push([x, Q / 2 - 2.3, PORT.face + 9 + i * 17.7, 0.25, Q / 2 + 2.9, 8.85, 0, 'quay']); return out; };
@@ -128,7 +132,7 @@ export function installNorth({ THREE: T, CANNON: C = null, scene, physicsWorld =
         if (!C || !physicsWorld) return; if (!force && (x - lastX) ** 2 + (z - lastZ) ** 2 < 2.2 && (u - lastU) ** 2 + (v - lastV) ** 2 < 2.2) return; lastX = x; lastZ = z; lastU = u; lastV = v;
         const near = []; for (const b of SOLIDS()) { const d = Math.min(gap(b, x, z), gap(b, u, v)); if (d < REACH.bodies) near.push([d, b]); } near.sort((a, b) => a[0] - b[0]); if (near.length > REACH.maxBodies) near.length = REACH.maxBodies; const keep = new Set(near.map(n => n[1]));
         for (const b of used.keys()) if (!keep.has(b)) drop(b);
-        for (const b of keep) { if (used.has(b)) continue; if (bodyCap && bodyCap.live >= bodyCap.max) { stats.dropped++; break; } if (!b.body) { const [px, py, pz, hx, hy, hz, turn] = b.s, q = b.body = new C.Body({ mass: 0, type: C.Body.STATIC, material: material || undefined }); q.addShape(new C.Box(new C.Vec3(hx, hy, hz))); q.position.set(px, py, pz); q.quaternion.setFromEuler(0, turn, 0); q.north = b.s[7]; q.previousPosition.copy(q.position); q.interpolatedPosition.copy(q.position); q.previousQuaternion.copy(q.quaternion); q.interpolatedQuaternion.copy(q.quaternion); q.aabbNeedsUpdate = true; q.updateAABB(); q.cityBlock = { x: Math.floor(px / 120), z: Math.floor(pz / 120), margin: b.r + 1 }; } used.set(b, 1); physicsWorld.addBody(b.body); stats.live++; if (bodyCap) bodyCap.live++; }
+        for (const b of keep) { if (used.has(b)) continue; if (bodyCap && bodyCap.live >= bodyCap.max) { stats.dropped++; break; } if (!b.body) { const [px, py, pz, hx, hy, hz, turn] = b.s, q = b.body = new C.Body({ mass: 0, type: C.Body.STATIC, material: /^(ship|tug|quay)$/.test(b.s[7]) && slick || material || undefined }); q.addShape(new C.Box(new C.Vec3(hx, hy, hz))); q.position.set(px, py, pz); q.quaternion.setFromEuler(0, turn, 0); q.north = b.s[7]; q.previousPosition.copy(q.position); q.interpolatedPosition.copy(q.position); q.previousQuaternion.copy(q.quaternion); q.interpolatedQuaternion.copy(q.quaternion); q.aabbNeedsUpdate = true; q.updateAABB(); q.cityBlock = { x: Math.floor(px / 120), z: Math.floor(pz / 120), margin: b.r + 1 }; } used.set(b, 1); physicsWorld.addBody(b.body); stats.live++; if (bodyCap) bodyCap.live++; }
         physicsWorld.broadphase.dirty = true; stats.peak = Math.max(stats.peak, stats.live);
     }
     function drop(b) { physicsWorld.removeBody(b.body); used.delete(b); stats.live--; if (bodyCap) bodyCap.live--; }
@@ -159,7 +163,7 @@ export function installNorth({ THREE: T, CANNON: C = null, scene, physicsWorld =
     }
     // Before a frame is drawn: the forms for this eye.
     function attach(renderer, camera = renderer) {
-        view = camera; if (!kit || !kit.boxes) return; const e = view.matrixWorld.elements, x = e[12], y = e[13], z = e[14], up = sunVector ? sunVector.y / (Math.hypot(sunVector.x, sunVector.y, sunVector.z) || 1) : 1;
+        view = camera; if (!kit || !kit.boxes) return; if (kit.veil?.length) for (const m of kit.veil.shift().list) m.layers.mask = 1; const e = view.matrixWorld.elements, x = e[12], y = e[13], z = e[14], up = sunVector ? sunVector.y / (Math.hypot(sunVector.x, sunVector.y, sunVector.z) || 1) : 1;
         const night = kit.mats.shared.uNight.value = kit.night ?? Math.min(1, Math.max(0, (0.24 - up) / 0.30)); const anew = kit.x !== kit.x, far = kit.trees && (anew || (x - kit.tx) ** 2 + (z - kit.tz) ** 2 > 6 || kit.tx === undefined); sortBoxes(x, y, z, anew); if (far) { kit.tx = x; kit.tz = z; sortTrees(x, z, anew); }
         if (kit.done) for (const t of kit.things) { const d = outside(t.box, x, y, z), on = d < t.reach + (t.on ? 5 : 0); if (on !== t.on) { t.on = on; t.far.visible = !on; for (const m of t.near) m.visible = on; } }
         if (kit.halos) kit.halos.visible = night > 0.03;
@@ -185,7 +189,7 @@ export function installNorth({ THREE: T, CANNON: C = null, scene, physicsWorld =
     }
     // Built without frames going by: at the start of the game and in the checks.
     async function pump(done) { load(); while (state !== 'idle' && !done()) { step(); await new Promise(r => setTimeout(r, 4)); } return state; }
-    return { stats, update, attach, dispose, load: () => pump(() => state === 'whole' || state === 'ready'), clampCamera, spawn: SPAWN, map: mapLayer(), land, floorAt, get solids() { return SOLIDS(); }, liveBodies: () => [...used.keys()].map(b => b.body), get settled() { return state === 'whole'; }, icon: ICON, get label() { return portName(); }, get state() { return state; }, get kit() { return kit; }, get plan() { return plan(); }, levels: L, set night(v) { if (kit) kit.night = v; },
+    return { stats, update, attach, dispose, load: () => pump(() => state === 'whole' || state === 'ready'), clampCamera, spawn: SPAWN, map: mapLayer(), land, floorAt, get solids() { return SOLIDS(); }, liveBodies: () => [...used.keys()].map(b => b.body), get settled() { return state === 'whole' && !kit.veil.length; }, get group() { return kit?.group ?? null; }, icon: ICON, get label() { return portName(); }, get state() { return state; }, get kit() { return kit; }, get plan() { return plan(); }, levels: L, set night(v) { if (kit) kit.night = v; },
         settle: () => pump(() => state === 'whole') };
 }
 export { PAINT_AT };

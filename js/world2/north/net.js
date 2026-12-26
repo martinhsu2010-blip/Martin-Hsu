@@ -76,6 +76,6 @@ export function build(old) {
     through('west', old.coast, wx, wz, arm(main, 0, 1, { yield: 'stop' }), 10); through('east', old.coast, ex, ez, arm(main, main.len, -1, { yield: 'stop' }), 10);
     through('gate-west', main, 10, MAIN_Z, arm(yard, 0, 1, { yield: 'way' }), 10); through('gate-east', main, 360, MAIN_Z, arm(yard, yard.len, -1, { yield: 'way' }), 10);
     { const a = along(knoll, knoll.len); through('cape', old.cape, a.x, a.z, arm(knoll, knoll.len, -1, { yield: 'stop' }), 9); }
-    J.push(meet('knoll', -560, -1650, [arm(knoll, 0, 1), arm(old.windridge, 0, 1), arm(old.northgate, 0, 1, { yield: 'stop' })], 7));
+    J.push(meet('knoll', -560, -1650, [arm(knoll, 0, 1), arm(old.windridge, 0, 1), arm(old.northgate, 0, 1, { yield: 'stop' })], 10));
     return { roads, main, yard, knoll, old, junctions: J, by: Object.fromEntries(J.map(j => [j.id, j])) };
 }
