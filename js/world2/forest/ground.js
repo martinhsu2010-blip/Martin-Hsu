@@ -150,18 +150,51 @@ function rail(K, l, id, lod) {
     }
 }
 // A board on two posts that faces against (tx, tz): the driver comes along it and has it on the right.
-function board(K, b, w, h, y, draw, lod, posts = 1) { const u = [b.tz * -1, 0, b.tx], n = [-b.tx, 0, -b.tz], g = foot(b.x, b.z), P = (a, c, d = 0) => [b.x + u[0] * a + n[0] * d, g + y + c, b.z + u[2] * a + n[2] * d]; if (posts) for (const s of posts === 1 ? [-1, 1] : [0]) K.pole(b.x + u[0] * s * w * 0.32 - n[0] * 0.07, g - 0.5, g + y + h - 0.08, b.z + u[2] * s * w * 0.32 - n[2] * 0.07, posts === 1 ? 0.075 : 0.04, [0.45, 0.46, 0.46, 0], [4, 90, 20], 5); K.quad(P(w / 2, 0, -0.03), P(-w / 2, 0, -0.03), P(-w / 2, h, -0.03), P(w / 2, h, -0.03), [-n[0], 0, -n[2]], [0.36, 0.37, 0.37, 0], [4, 40, 20]); draw((x0, x1, y0, y1, cell, d = 0.012) => K.quad(P(x0, y0, d), P(x1, y0, d), P(x1, y1, d), P(x0, y1, d), n, [1, 1, 1, 0], [5], [cell[0], cell[1], cell[2], cell[3]])); }
-const digits = (put, text, x, y, h) => { for (const ch of text) { const c = S.digit(ch), w = h * (ch === '.' ? 0.3 : 0.6); put(x, x + w, y, y + h, c, 0.02); x += w; } return x; };
+// Single-post signs have two painted faces. A metal back on either face would cover the opposite picture.
+function board(K, b, w, h, y, draw, lod, posts = 1) { const u = [b.tz * -1, 0, b.tx], n = [-b.tx, 0, -b.tz], g = foot(b.x, b.z), P = (a, c, d = 0) => [b.x + u[0] * a + n[0] * d, g + y + c, b.z + u[2] * a + n[2] * d]; if (posts) for (const s of posts === 1 ? [-1, 1] : [0]) K.pole(b.x + u[0] * s * w * 0.32 - n[0] * 0.07, g - 0.5, g + y + (posts === 1 ? h - 0.08 : 0), b.z + u[2] * s * w * 0.32 - n[2] * 0.07, posts === 1 ? 0.075 : 0.04, [0.45, 0.46, 0.46, 0], [4, 90, 20], 5); if (posts === 1) K.quad(P(w / 2, 0, -0.03), P(-w / 2, 0, -0.03), P(-w / 2, h, -0.03), P(w / 2, h, -0.03), [-n[0], 0, -n[2]], [0.36, 0.37, 0.37, 0], [4, 40, 20]); draw((x0, x1, y0, y1, cell, d = 0.012) => K.quad(P(x0, y0, d), P(x1, y0, d), P(x1, y1, d), P(x0, y1, d), n, [1, 1, 1, 0], [5], [cell[0], cell[1], cell[2], cell[3]])); }
+const digits = (put, text, x, y, h, brown = false) => { for (const ch of text) { const c = S.digit(ch, brown), w = h * (ch === '.' ? 0.3 : 0.6); put(x, x + w, y, y + h, c, 0.02); x += w; } return x; };
 export function direction(K, b, lod) {
     const R = 0.62, h = b.rows.length * R + 0.24, w = 4.3; board(K, b, w, h, 2.15, put => { put(-w / 2, w / 2, 0, h, S.green, 0.004); if (lod > 1) return; for (const [x0, x1, y0, y1] of [[-w / 2 + 0.05, w / 2 - 0.05, 0.05, 0.085], [-w / 2 + 0.05, w / 2 - 0.05, h - 0.085, h - 0.05], [-w / 2 + 0.05, -w / 2 + 0.085, 0.05, h - 0.05], [w / 2 - 0.085, w / 2 - 0.05, 0.05, h - 0.05]]) put(x0, x1, y0, y1, S.white, 0.008);
-        b.rows.forEach((r, i) => { const y = h - 0.12 - (i + 1) * R; put(-w / 2 + 0.12, -w / 2 + 0.66, y + 0.04, y + 0.58, S.arrow(r.t)); put(-w / 2 + 0.78, -w / 2 + 3.26, y + 0.0, y + 0.62, S.place(r.p)); const t = r.d < 950 ? String(Math.max(50, Math.round(r.d / 50) * 50)) : (r.d / 1000).toFixed(1); digits(put, t, w / 2 - 0.92, y + 0.16, 0.32); put(w / 2 - 0.30, w / 2 - 0.10, y + 0.16, y + 0.36, r.d < 950 ? S.m : S.km); }); }, lod);
+        b.rows.forEach((r, i) => {
+            const y = h - 0.12 - (i + 1) * R, brown = r.p === 'summit' || r.p === 'lake', km = r.d >= 950;
+            if (brown) put(-2.065, 2.065, y, y + R, S.brown, 0.008);
+            put(-2.03, -1.49, y + 0.04, y + 0.58, S.arrow(r.t, brown));
+            put(-1.37, 1.11, y, y + R, S.place(r.p));
+            const t = km ? (r.d / 1000).toFixed(1) : String(Math.max(50, Math.round(r.d / 50) * 50));
+            digits(put, t, 1.16, y + 0.15, 0.30, brown);
+            put(1.74, 2.04, y + 0.15, y + 0.37, S.unit(km, brown));
+        });
+    }, lod);
+}
+function warning(K, b) {
+    const g = foot(b.x, b.z), n = [-b.tx, 0, -b.tz], radius = 0.7;
+    K.pole(b.x + b.tx * 0.07, g - 0.5, g + 2.15, b.z + b.tz * 0.07, 0.04, [0.45, 0.46, 0.46, 0], [4, 90, 20], 5);
+    const point = (u, v) => [b.x - b.tz * u, g + 1.9 + v, b.z + b.tx * u];
+    const bottom = point(0, -radius), right = point(radius, 0), top = point(0, radius), left = point(-radius, 0);
+    K.quad(bottom, left, top, right, [b.tx, 0, b.tz], [0.36, 0.37, 0.37, 0], [4, 40, 20]);
+    const [u, v, U, V] = S.curve;
+    // Mirror across the vertical diagonal, keeping the face winding.
+    const vertex = (p, x, y) => K.v(p, n, x, y, [1, 1, 1, 0], [5]);
+    const A = vertex(bottom, u, v), B = b.right ? vertex(right, U, v) : vertex(right, u, V);
+    const C = vertex(top, U, V), D = b.right ? vertex(left, u, V) : vertex(left, U, v);
+    K.tri(A, B, C); K.tri(A, C, D);
 }
 function things(K, id, lod) {
     const O = furniture(), mine = p => cellOf(p.x, p.z) === id;
     for (const l of O.rails) if (lod < 2) rail(K, l, id, lod);
     for (const b of O.boards) if (mine(b)) { if (b.rows) direction(K, b, lod); else { const w = 3.9, h = 1.7; board(K, b, w, h, 2.0, put => put(-w / 2, w / 2, 0, h, S.entry(b.entry), 0.01), lod); } }
-    for (const b of O.chevrons) if (mine(b) && lod < 2) for (const d of [1, -1]) { const o = { x: b.x, z: b.z, tx: b.tx * d, tz: b.tz * d }, right = b.s * d < 0; board(K, o, 0.62, 0.78, 0.95, put => put(-0.31, 0.31, 0, 0.78, right ? S.chevron : [S.chevron[2], S.chevron[1], S.chevron[0], S.chevron[3]], 0.012), lod, d > 0 ? 2 : 0); }
-    if (lod < 2) for (const b of O.km) if (mine(b)) for (const d of [1, -1]) { const o = { x: b.x, z: b.z, tx: b.tx * d, tz: b.tz * d }; board(K, o, 0.62, 0.5, 0.85, put => { put(-0.31, 0.31, 0, 0.5, S.green, 0.004); digits(put, b.n.toFixed(2).replace(/0$/, ''), -0.29, 0.14, 0.24); }, lod, d > 0 ? 2 : 0); }
+    if (lod < 2) for (const b of O.curves) if (mine(b)) warning(K, b);
+    for (const b of O.chevrons) if (mine(b) && lod < 2) for (const d of [1, -1]) { const o = { x: b.x, z: b.z, tx: b.tx * d, tz: b.tz * d }, right = b.s * d < 0; board(K, o, 0.62, 0.62, 0.95, put => put(-0.31, 0.31, 0, 0.62, right ? S.chevron : [S.chevron[2], S.chevron[1], S.chevron[0], S.chevron[3]], 0.012), lod, d > 0 ? 2 : 0); }
+    if (lod < 2) for (const b of O.km) if (mine(b)) for (const d of [1, -1]) {
+        const o = { x: b.x, z: b.z, tx: b.tx * d, tz: b.tz * d };
+        board(K, o, 0.48, 0.78, 0.85, put => {
+            put(-0.24, 0.24, 0, 0.78, S.green, 0.004);
+            put(-0.22, 0.22, 0.02, 0.76, S.white, 0.008);
+            put(-0.20, 0.20, 0.04, 0.74, S.green);
+            put(-0.14, 0.14, 0.43, 0.65, S.unit(true), 0.02);
+            digits(put, b.n.toFixed(2).replace(/0$/, ''), -0.189, 0.13, 0.20);
+        }, lod, d > 0 ? 2 : 0);
+    }
     if (lod < 2) for (const p of O.posts) if (mine(p)) { const a = along(p.r, p.q), y = foot(p.x, p.z); if (!p.on) { K.box([p.x, y + 0.42, p.z], [a.nx, 0, a.nz], 0.055, 0.55, 0.03, [0.88, 0.88, 0.85, 0], [4, 20, 10]); K.box([p.x, y + 0.80, p.z], [a.nx, 0, a.nz], 0.057, 0.075, 0.032, [0.06, 0.06, 0.06, 0], [4, 20, 10]); } const g = p.on ? 0.92 : 0.80; if (p.on) K.box([p.x, y + 0.86, p.z], [a.nx, 0, a.nz], 0.03, 0.12, 0.03, [0.85, 0.85, 0.82, 0], [4, 20, 10]); for (const d of [1, -1]) { const n = [a.tx * d, 0, a.tz * d], u = [a.nx * 0.032, a.nz * 0.032], e = 0.037, c = p.s * d > 0 ? [1, 0.62, 0.16, 0] : [0.95, 0.95, 0.9, 0], q = [p.x + n[0] * e, p.z + n[2] * e], k = d; K.quad([q[0] - u[0] * k, y + g - 0.06, q[1] - u[1] * k], [q[0] + u[0] * k, y + g - 0.06, q[1] + u[1] * k], [q[0] + u[0] * k, y + g + 0.06, q[1] + u[1] * k], [q[0] - u[0] * k, y + g + 0.06, q[1] - u[1] * k], n, c, [6]); } }
     for (const p of O.lamps) if (mine(p) && lod < 2) { const y = foot(p.x, p.z), h = 7.6; K.pole(p.x, y - 0.3, y + h, p.z, 0.075, [0.30, 0.31, 0.32, 0], [4, 90, 10], 6); K.pole(p.x, y - 0.1, y + 0.5, p.z, 0.15, [0.30, 0.31, 0.32, 0], [4, 60, 10], 6); K.box([p.x + p.dx * 1.0, y + h - 0.03, p.z + p.dz * 1.0], [p.dx, 0, p.dz], 1.05, 0.04, 0.04, [0.30, 0.31, 0.32, 0], [4, 90, 10], true); K.box([p.x + p.dx * 2.2, y + h - 0.02, p.z + p.dz * 2.2], [p.dx, 0, p.dz], 0.36, 0.055, 0.14, [0.34, 0.35, 0.36, 0], [4, 90, 10]); const c = [p.x + p.dx * 2.2, p.z + p.dz * 2.2], u = [p.dx * 0.3, p.dz * 0.3], w = [-p.dz * 0.11, p.dx * 0.11], Y = y + h - 0.085; K.quad([c[0] - u[0] - w[0], Y, c[1] - u[1] - w[1]], [c[0] + u[0] - w[0], Y, c[1] + u[1] - w[1]], [c[0] + u[0] + w[0], Y, c[1] + u[1] + w[1]], [c[0] - u[0] + w[0], Y, c[1] - u[1] + w[1]], [0, -1, 0], [1, 0.86, 0.62, 0], [7]); }
     // Kerbs of the last metres of a city street: they sink into the verge.

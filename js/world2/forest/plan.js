@@ -51,7 +51,7 @@ export function furniture() {
             const k = Math.abs(bend(q)), step = k > 0.018 ? 10 : k > 0.006 ? 20 : 40; for (const s of [-1, 1]) { const h = halfAt(r, q), [x, z] = place(r, q, s * (h + VERGE + 0.4)); if (inMouth(r, q, 2) || r.span && q > r.span.a - 1 && q < r.span.b + 1 || !clear(x, z) || cityAt(x, z) < 6) continue; O.posts.push({ x, z, r, q, s, on: railed(q, s) }); } q += step;
         }
         // Chevrons on the outer side of tight bends, for both directions.
-        for (let q = 16; q < r.len - 12; q += 11) { const k = bend(q); if (Math.abs(k) < 1 / 62 || inMouth(r, q, 10)) continue; const s = k > 0 ? -1 : 1, [x, z, p] = place(r, q, s * (halfAt(r, q) + VERGE + 1.5)); if (!clear(x, z, 0.8)) continue; O.chevrons.push({ x, z, tx: p.tx, tz: p.tz, s }); }
+        for (let q = 16; q < r.len - 12; q += 11) { const k = bend(q); if (Math.abs(k) < 1 / 62 || inMouth(r, q, 10)) continue; const s = k > 0 ? -1 : 1, [x, z, p] = place(r, q, s * (halfAt(r, q) + VERGE + 1.5)); if (!clear(x, z, 0.8)) continue; O.chevrons.push({ r, q, x, z, tx: p.tx, tz: p.tz, s }); }
         // Kilometre posts every 500 m, alternately.
         for (let q = 250, n = 1; q < r.len - 40; q += 500, n++) { const [x, z, p] = place(r, q, halfAt(r, q) + VERGE + 0.9); if (!inMouth(r, q, 6) && clear(x, z) && !(r.span && Math.abs(q - r.span.q) < 30)) O.km.push({ x, z, tx: p.tx, tz: p.tz, n: q / 1000 }); }
         // Where a city street becomes a forest road: kerbs that sink into the verge, lamps farther and farther apart.
@@ -77,6 +77,37 @@ export function furniture() {
         for (let q0 = 24; q0 < r.len - 10; q0 += every) { let done = false; for (const v of [0, 5, -5, 10, -10]) { for (const s of [side, -side]) { const q = q0 + v, [x, z, p] = place(r, q, s * (halfAt(r, q) + VERGE + 1));
             if (q < 6 || q > r.len - 6 || inMouth(r, q, 1) || inSight(x, z) || offRoad(x, z)[0] < 0.4 || toShore(x, z) < 3 || cityAt(x, z) < 3 || spans.some(b => hyp(b.x - x, b.z - z) < b.reach) || !apart_(x, z, O.lamps, every * 0.6) || !apart_(x, z, O.boards, 5) || !apart_(x, z, O.chevrons, 2.6) || !apart_(x, z, O.km, 3)) continue;
             O.lamps.push({ x, z, dx: -p.nx * s, dz: -p.nz * s, far: 9 }); side = -s; done = true; break; } if (done) break; } } }
+    // Install last, so warnings cannot displace any existing furniture.
+    O.curves = []; O.skipped = [];
+    const occupied = [...O.chevrons, ...O.lamps, ...O.km, ...O.posts];
+    for (let i = 0; i < O.chevrons.length;) {
+        const first = O.chevrons[i++], { r, s } = first;
+        let last = first;
+        while (i < O.chevrons.length) {
+            const b = O.chevrons[i];
+            if (b.r !== r || b.s !== s || b.q !== last.q + 11) break;
+            last = b; i++;
+        }
+        for (const dir of [1, -1]) {
+            const start = (dir > 0 ? first : last).q, reasons = new Set();
+            let placed = false;
+            for (let step = 0; step <= 30; step++) {
+                const lead = 75 + (step % 2 ? 1 : -1) * Math.ceil(step / 2), q = start - dir * lead;
+                if (q < 2 || q > r.len - 2) { reasons.add('road end'); continue; }
+                const [x, z, p] = place(r, q, dir * (halfAt(r, q) + VERGE + 1.5));
+                if (inMouth(r, q, 2)) { reasons.add('junction'); continue; }
+                if (spans.some(b => hyp(b.x - x, b.z - z) < b.reach)) { reasons.add('bridge'); continue; }
+                if (cityAt(x, z) < 4) { reasons.add('city edge'); continue; }
+                if (!clear(x, z, 0.9) || ![-0.7, 0.7].every(u => clear(x + u * p.nx, z + u * p.nz))) {
+                    reasons.add('verge or sight'); continue;
+                }
+                if (!apart_(x, z, O.boards, 5) || !apart_(x, z, occupied, 2)) { reasons.add('furniture'); continue; }
+                const b = { r, start, dir, q, x, z, tx: p.tx * dir, tz: p.tz * dir, right: s * dir < 0 };
+                O.curves.push(b); occupied.push(b); placed = true; break;
+            }
+            if (!placed) O.skipped.push({ r, start, dir, reason: [...reasons].join(', ') });
+        }
+    }
     return things = O;
 }
 // Light of the lamps at a point, 0 to 1.
@@ -113,6 +144,18 @@ export function* trees({ others = [], links = [] } = {}) {
         }
         if (j % 4 === 3) yield;
     }
+    // Cull only after choosing variants so a missing tree cannot change its neighbours.
+    let keep = 0;
+    for (let i = 0; i < out.length; i += TREE) {
+        const x = out[i], z = out[i + 2];
+        if (O.curves.some(b => {
+            const dx = x - b.x, dz = z - b.z, ahead = dx * b.tx + dz * b.tz;
+            return ahead > -22 && ahead < 2 && Math.abs(dz * b.tx - dx * b.tz - Math.min(0, ahead) * 0.24) < 2.2;
+        })) continue;
+        if (keep !== i) out.copyWithin(keep, i, i + TREE);
+        keep += TREE;
+    }
+    out.length = keep;
     // In the order of the squares, so that each draws its own.
     const n = out.length / TREE, id = new Uint16Array(n), first = new Uint32Array(CELLS + 1); for (let i = 0; i < n; i++) { id[i] = cellOf(out[i * TREE], out[i * TREE + 2]); first[id[i] + 1]++; } for (let i = 0; i < CELLS; i++) first[i + 1] += first[i]; yield; const at = first.slice(), list = new Float32Array(n * TREE); for (let i = 0; i < n; i++) { const k = at[id[i]]++; for (let e = 0; e < TREE; e++) list[k * TREE + e] = out[i * TREE + e]; }
     return { list, first };
