@@ -269,3 +269,4 @@
 2026-12-25: merged #558 (gamepad) and #562 (west city in the default world), released vh-2026-12-25-05 (D-394). #558 needed one test-harness fix (town_check waits for the player car model before its paired measurements).
 2026-12-26: reviewed and merged #565 (T-045 stage 1, forest highway), released vh-2026-12-26-01 (D-396). Martin's phone test of the west-coast city passed.
 2026-12-26: reviewed, merged and released #568 and #570 (vh-2026-12-26-02, D-398); fleet sheet approved.
+2026-12-26: reviewed, merged and released #574 (forest signs) and #572 (pedestrians behind ?people=1), vh-2026-12-26-03 (D-399).
