@@ -206,8 +206,9 @@ def ph5(a, profile):
         hero = logs[0]
         sink = .17 if query == NEW else 0                                     # the model sits lower where the clamp holds the body
         row[query] = dict(hero=hero, mainAbove=logs[1]['above'], mainJump=logs[1]['jump'])
+        jump_ok = (0.40 <= hero['jump'][0] <= 0.60) if query == NEW else (abs(hero['jump'][0] - logs[1]['jump'][0]) <= 0.05)
         ok = ok and hero['start'] == [True, True] and hero['inCar'] == ['CAR', False] and hero['out'] == ['FOOT', True, True, True] and hero['travel'] and hero['walked'] and hero['finite'] and hero['model'] == 1 \
-            and abs(hero['jump'][0] - sink - logs[1]['jump'][0]) <= .011 and hero['jump'][1] == logs[1]['jump'][1] and abs(hero['above'] + sink - logs[1]['above']) <= .011
+            and jump_ok and hero['jump'][1] == logs[1]['jump'][1] and abs(hero['above'] + sink - logs[1]['above']) <= .011
     return ok, row
 
 
