@@ -10,7 +10,7 @@
   budget  draws and triangles of the scene at every view of forest_views.json, day and night, without the player's car
           (whole frame with the car 8 m before the eye, car and scene are printed); car: what it costs in the west city and Tokyo
   heap, show, leak   memory while there and after leaving, time of arrival, three visits without a rest
-  frame   p95 of 30 frames at every view of the forest, day and night, against the worst street view of the west-coast city
+  frame   p95 of 60 frames at every view of the forest, day and night, run alone, against the worst street view of the west-coast city
   all     every city and the forest at once, against the same limits
 `python3 forest_check.py --only ride --part 0/4 PHONE_MED`; CHROMIUM names the browser."""
 import argparse
@@ -362,7 +362,7 @@ def main():
     p = argparse.ArgumentParser()
     p.add_argument('--only', default=','.join(GATES))
     p.add_argument('--part', default='0/1')
-    p.add_argument('--frames', type=int, default=30, help='frame: frames a view')
+    p.add_argument('--frames', type=int, default=60, help='frame: frames a view')
     p.add_argument('--cycles', type=int, default=3)
     p.add_argument('--view', default='')
     p.add_argument('--query', default='')
