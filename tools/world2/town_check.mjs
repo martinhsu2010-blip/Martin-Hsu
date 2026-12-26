@@ -18,7 +18,7 @@ import {ROADS2, JUNCTIONS} from '../../js/world2/roads.js';
 
 const args = process.argv.slice(2), baseArg = args.indexOf('--base');
 // T-038 (the new world is the default), T-042 (the player's cars) and T-043 (game controller) changed index.html, in the hunks listed in tools/world2/hw2_hunks.json: this is it.
-const INDEX_HTML = '3a03f33b068cda503c2c0dfc6fb2df0e1861c4359f136f1e8069795cc8d8d4ed';
+const INDEX_HTML = '9e60bafbb401ead95049042e13c3cc6e2024be2cfd221acbf62607c42da617ba';
 let failed = 0;
 function gate(id, fn) {
     try { const info = fn(); console.log(id, 'PASS', info === undefined ? '' : JSON.stringify(info)); }

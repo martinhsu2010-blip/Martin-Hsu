@@ -1,7 +1,7 @@
 // Draws a car in few calls without changing how it looks (T-042, PR #565 finding): 118 -> 14 for the Rosso GT.
 // The parts of a car are joined into a few meshes. Each vertex keeps the number of its own material (aPk); the values
 // of those materials are read into a table (uPk) every frame, so paint, damage, brake and police lamps work as before.
-export function createCarPack(THREE, canvas) {
+export function createCarPack(THREE, canvas, island) {
     const PACK_MAX = 24, packGeometries = new Map(), PACK_DATA = ['vPkA', 'vPkB', 'vPkC', 'vPkD'];
     // The joined arrays are freed once they are on the GPU and are filled again from the car's own model if the context is lost.
     const refill = [];
@@ -118,7 +118,8 @@ export function createCarPack(THREE, canvas) {
         });
         for (const a of all) a.it = a.g = null;
         if (keep) {
-            for (const a of [...Object.values(attributes), index]) a.onUpload(drop);
+            // The old map scans the triangles of everything in view (its checks do), so there place and index stay readable.
+            for (const a of [attributes.normal, attributes.uv, attributes.aPk, ...(island ? [attributes.position, index] : [])]) a.onUpload(drop);
             refill.push(() => { const again = fillArrays(all, corners); for (const k in attributes) attributes[k].array = again[k]; index.array = again.index; });
         }
         return out;

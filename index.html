@@ -8397,7 +8397,7 @@
 
             // 車身、四顆輪子、車身套件＋尾燈各自合批 (模型材質都換好、輪子搬走之後才做)
             packParts(model) {
-                packCar = packCar || createCarPack(THREE, renderer.domElement);
+                packCar = packCar || createCarPack(THREE, renderer.domElement, !!globalThis.__VH_W2_ACTIVE);
                 const mats = this.packMats = this.packMats || new Map();
                 packCar(model, mats);
                 this.wheelClones.forEach(w => packCar(w, mats));
