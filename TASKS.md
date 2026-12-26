@@ -1023,3 +1023,5 @@ T-047 signs and T-041 stage 2 released as vh-2026-12-26-03 (D-399); phone tests 
 T-048 crowds (D-400): more pedestrians, busy centres, thinner edges; prompt `specs/T-048-claude-impl-prompt.md`, Claude-impl; may start now.
 T-046 stage 1 released as vh-2026-12-26-04 (D-401); phone test pending.
 T-049 north coast polish (D-402): English signs, denser woods, tall grass; prompt `specs/T-049-claude-impl-prompt.md`, Claude-impl; may start now.
+T-044 jump released as vh-2026-12-26-05 (D-403); phone test pending.
+T-050 downtown/old-town west expansion: spec ready (D-404), Claude-impl.
