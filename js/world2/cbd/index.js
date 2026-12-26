@@ -222,7 +222,7 @@ export function installCbd({ THREE: T, CANNON: C, scene, physicsWorld, heightAt,
             for (const _ of shell(g, b.c.buildings, base, false)) yield;
             b.plainShell = g.n;
             for (const _ of detail(g, b.c.buildings, base, parts)) yield;
-            for (const e of b.c.extras) structure(g, e, base, false);
+            let n = 0; for (const e of b.c.extras) { structure(g, e, base, false); if (++n % 6 === 0 || b.c.type === 'Y') yield; }
             if (!b.plainShell) b.plainShell = g.n;
             b.plain = g.n; yield;
         }
@@ -232,7 +232,7 @@ export function installCbd({ THREE: T, CANNON: C, scene, physicsWorld, heightAt,
         step = 'detail ' + b.c.id;
         for (const _ of detail(g, b.c.buildings, base, parts)) yield;
         let n = 0;
-        for (const e of b.c.extras) { structure(g, e, base, !low); if (++n % 12 === 0) yield; }
+        for (const e of b.c.extras) { structure(g, e, base, !low); if (++n % 12 === 0 || b.c.type === 'Y') yield; }
         yield;
         step = 'block mesh ' + b.c.id;
         b.mesh = single(g.build(T, b.sphere), kit.mats.solid, 'block ' + b.c.id, b.sphere, 0, { cast: true, order: -3 });
