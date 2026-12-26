@@ -1593,6 +1593,7 @@
         import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
         import { FXAAShader } from 'three/addons/shaders/FXAAShader.js';
         import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+        import { createCarPack } from './js/world2/cars/pack.js';
         import { createGamepad } from './js/input/gamepad.js';
         import * as CANNON from 'cannon-es';
 
@@ -7891,6 +7892,7 @@
             });
             return CAR_TEMPLATES[key];
         }
+        let packCar; // 車輛合批：外觀不變，一台車約 118 → 14 次繪製
         const WHEEL_NODE_RE = [/^(wheel_fl|wheel-front-left)$/i, /^(wheel_fr|wheel-front-right)$/i, /^(wheel_rl|wheel-back-left)$/i, /^(wheel_rr|wheel-back-right)$/i];
 
         class RealisticRaycastVehicle {
@@ -8242,12 +8244,8 @@
                 }
 
                 this.flameGroup = new THREE.Group();
-                [-0.45, 0.45].forEach(fx => {
-                    const f = new THREE.Mesh(new THREE.ConeGeometry(0.16, 1.25, 8), new THREE.MeshBasicMaterial({ color: 0x38bdf8 }));
-                    f.rotation.x = -Math.PI / 2;
-                    f.position.set(fx, -0.4, -2.65);
-                    this.flameGroup.add(f);
-                });
+                const flames = [-0.45, 0.45].map(fx => new THREE.ConeGeometry(0.16, 1.25, 8).rotateX(-Math.PI / 2).translate(fx, -0.4, -2.65));
+                this.flameGroup.add(new THREE.Mesh(mergeGeometries(flames), new THREE.MeshBasicMaterial({ color: 0x38bdf8 })));
                 this.flameGroup.visible = false;
                 this.chassisGroup.add(this.flameGroup);
 
@@ -8393,9 +8391,24 @@
 
                 this.fallbackVisualGroup.visible = false;
                 if (this.liveryUniforms) this.liveryUniforms.uLiveryOn.value = 1;
+                this.packParts(carModel);
                 this.bodyPivot.add(carModel);
                 toDetailLayer(carModel);
                 this.wheelClones.forEach(w => toDetailLayer(w));
+            }
+
+            // 車身、四顆輪子、車身套件＋尾燈各自合批 (模型材質都換好、輪子搬走之後才做)
+            packParts(model) {
+                packCar = packCar || createCarPack(THREE, renderer.domElement, !!globalThis.__VH_W2_ACTIVE);
+                const mats = this.packMats = this.packMats || new Map();
+                packCar(model, mats);
+                this.wheelClones.forEach(w => packCar(w, mats));
+                if (this.isAI || this.kitPack || this.modelKey) return;
+                this.kitPack = new THREE.Group();
+                this.bodyPivot.children.filter(o => o.isMesh).forEach(o => this.kitPack.add(o));
+                packCar(this.kitPack, mats, !this.liveryUniforms, false);
+                this.bodyPivot.add(this.kitPack);
+                toDetailLayer(this.kitPack);
             }
 
             // 套用新車款模型 (Porsche / Lexus / Ford 警車 / Kenney 交通車)：依模型實際輪子位置重設物理輪胎與車身碰撞箱
@@ -8492,6 +8505,7 @@
                 if (this.copLightMats) this.sirenBars.forEach(m => { m.visible = false; });
                 root.position.y = -0.62 - this.stance.drop;
                 this.carModel = root;
+                if (this.modelKey !== 'kenney') this.packParts(root);
                 this.bodyPivot.add(root);
                 toDetailLayer(root);
                 this.wheelClones.forEach(w => toDetailLayer(w));
