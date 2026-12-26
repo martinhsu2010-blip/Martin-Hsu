@@ -11,6 +11,8 @@ text    everything a player can read, both languages, both maps: no maker's name
 chase   old map, five stars, same views: draw calls and triangles against BASE (main).
 handling  0-100 km/h, braking from 100, turning circle at 30 km/h (80 km/h is reported only), roll in a left-right-left at 130 km/h: the two new cars
         inside what the three cars of BASE span, the other four equal to BASE to the last digit.
+pack    each garage car: at most 15 draw calls, shadow and nitro flame included, the triangles of PACK_BASE, and the same picture as PACK_BASE
+        from five sides by day, at night with the lamps on, damaged, and as the lighter model of a parked car.
 shots   both new cars from four sides at 3, 8 and 15 m, day and night, into --out.
 Usage: python3 tools/world2/cars_check.py [--only models,glass] [--out DIR] [--map 1|2] [PROFILE ...]   (default PHONE_MED)
 CHROMIUM=<path> uses that browser.
@@ -32,6 +34,7 @@ import default_check as dc
 from expand_check import heap
 
 BASE = '5945ae7'
+PACK_BASE = 'bf9b5a1'   # main before the parts of a car were joined
 MIB = 2 ** 20
 DEVICE = {'PHONE': 'Android Mobile', 'TABLET': 'iPad', 'DESKTOP': 'Desktop'}
 QUERY = {'1': '?world=1', '2': '?world=2'}
@@ -74,7 +77,7 @@ def session(a, profile, side='1', base=False, viewport=(480, 222), save=None, bl
     page.on('console', lambda m: errors.append(m.text[:300]) if m.type == 'error' else None)
     page.add_init_script(dc.RANDOM)
     page.add_init_script('(' + tc.INIT + ')(' + json.dumps(dict(profile=profile, save=save or json.dumps(dict(json.loads(tc.SAVE), language=language or 'en')))) + ')')
-    page.goto((a.base if base else a.url) + QUERY[side], wait_until='domcontentloaded')
+    page.goto((a.pack if base == 'pack' else a.base if base else a.url) + QUERY[side], wait_until='domcontentloaded')
     page.wait_for_function("window.firstFrame?.done && !!window.__VH" + (" && !!__VH.world2" if side == '2' else ''))
     page.wait_for_load_state('networkidle')
     page.wait_for_function('!!__VH.PLAYER.mixer')
@@ -132,7 +135,7 @@ MODELS = """async ([keys, paints]) => {
         // Colours: all paint is one material and takes each of them. The patrol car has none of it.
         const paint = list.filter(m => m.material === c.bodyMat); o.paintMeshes = paint.length;
         o.paints = paints.filter(p => { c.repairAndPaint(p); return c.bodyMat.color.getHex() === p; }).length;
-        if (key === 'fordcop') { const has = n => list.some(m => m.material.name === n); o.blackWhite = !paint.length && has('vh_Paint_Material') && has('vh_white') && list.find(m => m.material.name === 'vh_Paint_Material').material.color.getHSL({}).l < .1; }
+        if (key === 'fordcop') { const find = n => list.flatMap(m => m.material.packed || m.material).find(m => m.name === n); o.blackWhite = !paint.length && !!find('vh_white') && find('vh_Paint_Material')?.color.getHSL({}).l < .1; }
         // Damage: crumpled and dull, and new again from the garage.
         c.repairAndPaint(0xdc2626); const fresh = c.bodyMat.color.getHex(); c.applyDamage(60);
         o.damage = c.damage > .8 && c.bodyPivot.scale.x < 1 && c.bodyMat.color.getHex() !== fresh && c.bodyMat.roughness > .4; c.repairAndPaint(0xdc2626); o.repaired = c.damage === 0 && c.bodyPivot.scale.x === 1;
@@ -160,7 +163,7 @@ def models(a, profile):
             known = False
             ok = o['applied'] != known and o['standIn'] == known and o['paints'] == paints >= 4 and o['damage'] and o['repaired'] and o['enter'] and o['leave'] and o['driven'] > 5 and o['upright']
             if own:
-                ok &= o['wheelGap'] <= (.039 if k == 'porsche911' else .01) and o['wheelRun'] <= .01 and o['bodyClear'] > .05 and o['wheelUnder'] <= .01 and o['draws'] <= (29 if k == 'porsche911' else 30)
+                ok &= o['wheelGap'] <= (.039 if k == 'porsche911' else .01) and o['wheelRun'] <= .01 and o['bodyClear'] > .05 and o['wheelUnder'] <= .01 and o['draws'] <= 9
                 ok &= o['paintMeshes'] > 0 if k != 'fordcop' else o['blackWhite'] and o['lightsOn'] == '01 10' and o['flips'] >= 4 and o['lightsOff'] == '00' and not o['realLights'] and not o['siren']
             if not ok:
                 bad.append([side, k])
@@ -299,7 +302,7 @@ def chase(a, profile):
         ctx.close()
     was, now = got[True], got[False]
     ok = was['ready'] and now['ready'] and was['units'] == now['units'] >= 2 and all(n[0] <= w[0] and n[1] <= w[1] for n, w in zip(now['rows'], was['rows'])) and not errors
-    ok = ok and all(g['rows'][-1][0] - g['away'][0] >= 20 for g in (was, now))   # both cars really are in the picture
+    ok = ok and all(g['rows'][-1][1] - g['away'][1] >= 80000 for g in (was, now))   # both cars really are in the picture: triangles, since a joined car is 14 draws
     return ok, dict(units=now['units'], main=was['rows'], head=now['rows'], without=[was['away'], now['away']], errors=errors[:3])
 
 
@@ -342,7 +345,69 @@ def handling(a, profile):
     return not bad and (len(old) == 3 or not {'lexuslc500', 'fordcop'} & set(keys)) and not errors, dict(bad=bad, outsideNotJudged=outside, main=was, head=now)
 
 
-GATES = dict(models=models, glass=glass, broken=broken, switch=switch, save=save, text=text, chase=chase, handling=handling, shots=shots)
+# ---- pack
+# The glitter of the metallic paint is left out of the comparison: it is drawn anew at random for each visit, and PACK_BASE against itself, the car
+# turned by a millionth of a radian, already differs in up to 1,231 pixels.
+PACK = """async key => { const {STATE, WORLD, PLAYER, renderer: R, scene, camera} = __VH, out = {pictures: {}};
+    PLAYER.group.visible = false; WORLD.vehicles.forEach(v => v.setVisibility(false)); const c = await K.make(key), pose = () => K.stand(c, ...K.spot, 0, .3, .7);
+    if (!c.modelKey) { for (let i = 0; i < 1200 && !STATE.ferrariLOD; i++) await K.wait(50); c.setDetail(true); } c.bodyMat.normalScale.set(0, 0); pose(); K.hour(13);
+    // Its own part of a whole frame, every pass counted.
+    const frame = () => { const auto = R.info.autoReset; R.info.autoReset = false; R.shadowMap.needsUpdate = true; R.info.reset(); R.render(scene, camera); const i = [R.info.render.calls, R.info.render.triangles]; R.info.autoReset = auto; return i; };
+    const cost = () => { c.setVisibility(true); const a = frame(); c.setVisibility(false); const b = frame(); c.setVisibility(true); return [a[0] - b[0], a[1] - b[1]]; };
+    K.shot(c, -.6, 5, 1.3, .6, 44); out.cost = cost(); c.flameGroup.visible = true; out.nitro = cost(); c.flameGroup.visible = false;
+    const views = [[-.6, 5, 1.3, .6, 44], [2.54, 5, 1.3, .6, 44], [-1.57, 3.2, 1.1, .6, 50], [.4, 3.4, 2.6, .7, 50], [3.14, 2.6, .9, .6, 50]], take = name => { pose(); out.pictures[name] = views.map(v => K.shot(c, ...v)); };
+    const lamps = (tail, back, cop) => { if (c.tailMat) { c.tailMat.emissiveIntensity = tail; c.reverseMat.emissiveIntensity = back; } (c.copLightMats || []).forEach((m, k) => { m.emissiveIntensity = k ? cop : 0; }); };
+    lamps(.25, 0, 0); take('day'); K.hour(21.5); lamps(4, 3, 3); take('night'); K.hour(13); lamps(.25, 0, 0);
+    const random = Math.random; Math.random = () => .5; c.applyDamage(60); Math.random = random; take('damaged'); c.repairAndPaint(0x1d4ed8);
+    if (!c.modelKey) { c.setDetail(false); take('parked'); out.parked = cost(); }
+    K.drop(c); return out; }"""
+# The joined arrays are freed after upload: after a lost graphics context the same car must come back, from the same picture.
+LOST = """async key => { const {renderer: R} = __VH, c = await K.make(key), x = R.getContext().getExtension('WEBGL_lose_context'), at = [c, -.6, 5, 1.3, .6, 44]; K.hour(13); c.bodyMat.normalScale.set(0, 0);
+    let mesh; c.carModel.traverseVisible(o => { if (o.isMesh && o.castShadow) mesh = o; }); K.stand(c); K.shot(...at); const before = K.shot(...at), freed = (mesh.geometry.index.array === null) === !!__VH.world2, el = R.domElement, wait = n => new Promise(r => el.addEventListener(n, r, {once: true}));
+    const lost = wait('webglcontextlost'); x.loseContext(); await lost; await K.wait(50); const back = wait('webglcontextrestored'); x.restoreContext(); await back; await K.wait(50);
+    const again = mesh.geometry.index.array?.length > 0; K.hour(13); K.stand(c); K.shot(...at); const after = K.shot(...at); K.drop(c); return {freed, again, before, after}; }"""
+
+
+def pack(a, profile):
+    import io
+    import numpy as np
+    from PIL import Image
+    rgb = lambda d: np.asarray(Image.open(io.BytesIO(picture(d))).convert('RGB')).astype(int)
+    out, bad = {}, []
+    for side in a.map.split(','):
+        got = {}
+        for base in ('pack', False):
+            ctx, page, errors = session(a, profile, side, base, viewport=(720, 405))
+            got[base] = {k: page.evaluate(PACK, k) for k in (a.cars.split(',') if a.cars else CARS)}
+            ctx.close()
+            if errors:
+                bad.append([side, errors[:3]])
+        ctx, page, errors = session(a, profile, side, viewport=(720, 405))
+        key = 'porsche911' if 'porsche911' in got[False] else next(iter(got[False]))
+        lost = page.evaluate(LOST, key)
+        ctx.close()
+        d = abs(rgb(lost.pop('before')) - rgb(lost.pop('after'))).max(2)
+        out[f'map{side} context lost'] = dict(key=key, **lost, changedPixels=int((d > 40).sum()))
+        # The rest of the world comes back by itself, some of it later: the car's own part of the picture is judged.
+        if not (lost['freed'] and lost['again'] and (d[150:330, 200:520] > 40).mean() < .02):
+            bad.append([side, 'context lost'])
+        for k, now in got[False].items():
+            was, worst = got['pack'][k], [0, 0]
+            for name, pictures in now['pictures'].items():
+                for x, y in zip(was['pictures'][name], pictures):
+                    d = abs(rgb(x) - rgb(y)).max(2)
+                    worst = [max(worst[0], int((d > 16).sum())), max(worst[1], round(float(d.mean()), 4))]
+            row = out[f'map{side} {k}'] = dict(main=was['cost'], head=now['cost'], nitro=now['nitro'][0], parked=[was.get('parked'), now.get('parked')], changedPixels=worst[0], meanDifference=worst[1])
+            # The two-sided lamp covers of the Kestrel 4 used to be drawn twice: 694 triangles less.
+            # The water mirror of the old map leaves cars out, but it used to show the four tail lamp boxes of the other three (48 triangles).
+            less = 694 if k == 'porsche911' else 48 if side == '1' and not CARS[k] else 0
+            same = now['cost'][1] == was['cost'][1] - less
+            if not (max(now['cost'][0], now['nitro'][0], (now.get('parked') or [0])[0]) <= 15 and same and worst[0] <= 40 and worst[1] <= .15):   # of 291,600 pixels; of 255 steps
+                bad.append([side, k])
+    return not bad, dict(bad=bad, **out)
+
+
+GATES = dict(models=models, glass=glass, broken=broken, switch=switch, save=save, text=text, chase=chase, handling=handling, pack=pack, shots=shots)
 
 
 def main():
@@ -355,10 +420,13 @@ def main():
     a = p.parse_args()
     ok = True
     with tempfile.TemporaryDirectory() as tmp, sync_playwright() as pw:
-        if 'chase' in a.only or 'handling' in a.only:
-            tar = subprocess.run(['git', 'archive', BASE, 'index.html', 'sw.js', 'js', 'css', 'libs', 'models/ferrari.glb', 'models/cars', 'manifest.webmanifest', 'manifest.zh-TW.webmanifest'], capture_output=True, check=True).stdout
-            subprocess.run(['tar', '-x', '-C', tmp], input=tar, check=True)
-        a.base, a.url = dc.serve(tmp), dc.serve(Path.cwd())
+        for sha, name in ((BASE, 'main'), (PACK_BASE, 'pack')):
+            Path(tmp, name).mkdir()
+            if not (name == 'pack' and 'pack' in a.only.split(',') or name == 'main' and {'chase', 'handling'} & set(a.only.split(','))):
+                continue
+            tar = subprocess.run(['git', 'archive', sha, 'index.html', 'sw.js', 'js', 'css', 'libs', 'models/ferrari.glb', 'models/cars', 'manifest.webmanifest', 'manifest.zh-TW.webmanifest'], capture_output=True, check=True).stdout
+            subprocess.run(['tar', '-x', '-C', tmp + '/' + name], input=tar, check=True)
+        a.base, a.pack, a.url = dc.serve(tmp + '/main'), dc.serve(tmp + '/pack'), dc.serve(Path.cwd())
         a.browser = tc.launch(pw)
         for profile in a.profiles or ['PHONE_MED']:
             for name in a.only.split(','):
