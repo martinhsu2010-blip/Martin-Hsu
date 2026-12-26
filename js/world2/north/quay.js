@@ -27,7 +27,7 @@ export function base(g) {
     BLOCKS.forEach(([x], i) => { for (const [b, z] of [['A', BANDS.A.z - 2.4], ['B', BANDS.B.z + 3 * BOX.row + 2.2]]) { if (i > 7) continue; const px = x - 1.1; g.beam([px, Q, z], [px, Q + 3.1, z], 0.1, 0.1, 0x9aa1a5, 6); for (const r of [0, Math.PI]) g.sign(SIGN[b + (i + 1)], px, Q + 2.75, z + (r ? -0.07 : 0.07), 0.95, 0.95, r); } });
 }
 // Wire mesh of the fence: one sheet each, the shader draws the wire. u = metres.
-export function mesh() { const p = [], i = []; for (const [a, b, c, d] of fences()) { const k = p.length / 3; p.push(a, Q + 0.2, c, b, Q + 0.2, d, b, Q + FENCE.high, d, a, Q + FENCE.high, c); i.push(k, k + 1, k + 2, k, k + 2, k + 3); } return { position: new Float32Array(p), index: new Uint16Array(i) }; }
+export function mesh() { const p = [], i = [], n = []; for (const [a, b, c, d] of fences()) { const k = p.length / 3, l = Math.hypot(b - a, d - c); for (let q = 0; q < 4; q++) n.push(-(d - c) / l * 127, 0, (b - a) / l * 127, 0); p.push(a, Q + 0.2, c, b, Q + 0.2, d, b, Q + FENCE.high, d, a, Q + FENCE.high, c); i.push(k, k + 1, k + 2, k, k + 2, k + 3); } return { position: new Float32Array(p), normal: new Int8Array(n), index: new Uint16Array(i) }; }
 
 // Painted lines, a hand above the paving in the depth buffer only.
 export function marks(g) {

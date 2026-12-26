@@ -1,14 +1,14 @@
 // T-046: the port on its own, for looking at and measuring it. Only js/world2/north/ is the game's; sky, water, the land behind
 // and the grey strips where the roads will run belong to this page. ?env=sample (default) is the light of specs/T-046-ref,
-// ?env=game the light of the game's own presets (index.html, SKY_PRESETS). ?night=1, ?profile=PHONE_MED, ?view=quay, ?worker=0.
+// ?env=game the sky, light, fog, bloom and colours of World 2 itself (game_light.js), at ?hour=8.5 or at midnight. ?night=1, ?profile=PHONE_MED, ?view=quay, ?worker=0.
 import * as THREE from 'three';
 import { Orbit } from '../../world_preview/orbit.js';
-import { Sky } from 'three/addons/objects/Sky.js';
+import { gameLight } from './game_light.js';
 import { installNorth } from '../../../js/world2/north/index.js';
 import { PORT, SHIP, ROAD } from '../../../js/world2/north/plan.js';
 
 const Q = new URLSearchParams(location.search), opt = (k, d) => Q.get(k) ?? d;
-let night = opt('night', '0') === '1', env = opt('env', 'sample'), profile = opt('profile', matchMedia('(pointer:coarse)').matches ? 'PHONE_MED' : 'DESKTOP_HIGH'); const VIEWS = await (await fetch(new URL('./views.json', import.meta.url))).json();
+let night = opt('night', '0') === '1'; const env = opt('env', 'sample'), profile = opt('profile', matchMedia('(pointer:coarse)').matches ? 'PHONE_MED' : 'DESKTOP_HIGH'); const VIEWS = await (await fetch(new URL('./views.json', import.meta.url))).json();
 if (Q.has('clean')) document.body.classList.add('clean');
 const phone = /PHONE/.test(profile), renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: Q.has('clean') }); renderer.setPixelRatio(Q.has('dpr') ? +Q.get('dpr') : Math.min(devicePixelRatio, phone ? 1.5 : 2)); renderer.setSize(innerWidth, innerHeight); document.body.prepend(renderer.domElement);
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.info.autoReset = false;
@@ -22,13 +22,15 @@ const SHEET = new THREE.Vector3(0.78, 0.4, 0.52).normalize(), uSky = { s: { valu
     void main(){ vec3 e=normalize(d); float y=max(e.y,0.); vec3 c=mix(vec3(.62,.72,.78),vec3(.10,.27,.52),pow(smoothstep(0.,.75,y),.62)); float g=max(dot(e,s),0.); c+=vec3(1.,.62,.3)*(pow(g,6.)*.22+pow(g,60.)*.5)*(1.-.6*y); vec2 p=e.xz/(e.y+.16)*1.7; float k=smoothstep(.5,.78,fbm(p+3.))*smoothstep(.01,.14,e.y); float lit=fbm(p+s.xz*.18+3.);
       c=mix(c,mix(vec3(.60,.64,.70),vec3(1.05,1.,.94),clamp(1.35-lit*1.1+g*.3,0.,1.)),k*.85); c+=vec3(8.)*step(.9995,g)*(1.-n);
       if(n>.5){ c=mix(vec3(.075,.10,.15),vec3(.014,.026,.060),smoothstep(0.,.5,y))+vec3(.11,.065,.03)*pow(1.-y,10.)+k*.012; vec2 q=floor(e.xz/(e.y+.3)*260.); c+=step(.9982,h(q))*.35*smoothstep(.08,.3,y)*(1.-k); } gl_FragColor=vec4(c,1.); }` }));
-const real = new Sky(); real.scale.setScalar(5000); dome.scale.z = -1; page.add(dome, real); const pmrem = new THREE.PMREMGenerator(renderer); let envMap = null;
+dome.scale.z = -1; page.add(dome); const pmrem = new THREE.PMREMGenerator(renderer); let envMap = null;
 
 // ---- water like the reference sheet's; the game brings its own
 const hash = (x, y, s) => { const v = Math.sin(x * 127.1 + y * 311.7 + s * 74.7) * 43758.5453; return v - Math.floor(v); };
 function waves() { const n = 512, H = new Float32Array(n * n); for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { let a = 0, w = 0.5, f = 8; for (let o = 0; o < 5; o++) { const u = x / n * f, v = y / n * f, i = Math.floor(u), j = Math.floor(v), p = u - i, q = v - j, sp = p * p * (3 - 2 * p), sq = q * q * (3 - 2 * q), P = (a, b) => hash((i + a) % f, (j + b) % f, o + 5); a += w * ((P(0, 0) * (1 - sp) + P(1, 0) * sp) * (1 - sq) + (P(0, 1) * (1 - sp) + P(1, 1) * sp) * sq); w /= 2; f *= 2; } H[y * n + x] = a; }
     const d = new Uint8Array(n * n * 4); for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { const dx = (H[y * n + (x + n - 1) % n] - H[y * n + (x + 1) % n]) * 9, dy = (H[(y + n - 1) % n * n + x] - H[(y + 1) % n * n + x]) * 9, l = Math.hypot(dx, dy, 1), i = (y * n + x) * 4; d[i] = (dx / l * 0.5 + 0.5) * 255; d[i + 1] = (dy / l * 0.5 + 0.5) * 255; d[i + 2] = (1 / l * 0.5 + 0.5) * 255; d[i + 3] = 255; }
     const t = new THREE.DataTexture(d, n, n); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 8; t.needsUpdate = true; return t; }
+// The sky of the game changes three's fog before the first material is built, so this comes first; the other light needs a new page.
+const GAME = env === 'game' ? await gameLight({ THREE, renderer, scene, camera, sun, hemi, sunVector: SUN, profile }) : null, HOUR = +opt('hour', 8.5);       // half past eight: the sun stands where the reference sheet has it
 const north = installNorth({ THREE, scene, profile, sunVector: SUN, worker: opt('worker', '1') === '1' });
 const uWater = { WN: { value: waves() }, uN: { value: 0 }, LT: { value: null }, LQ: { value: new THREE.Vector4(-170, -2160, 680, 170) } }, water = new THREE.Mesh(new THREE.PlaneGeometry(14000, 14000).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0x0f3a48, roughness: 0.16, metalness: 0, envMapIntensity: 1.1 })); water.position.set(170, 0, PORT.face); water.receiveShadow = true; page.add(water);
 water.material.onBeforeCompile = s => { Object.assign(s.uniforms, uWater); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 wP;').replace('#include <fog_vertex>', '#include <fog_vertex>\nwP = ( modelMatrix * vec4( transformed, 1. ) ).xyz;');
@@ -50,25 +52,24 @@ const strips = [];
     for (const s of [-1, 1]) { const q = path.map(([x, z], i) => { const a = path[Math.max(0, i - 1)], b = path[Math.min(path.length - 1, i + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]); return [x - (b[1] - a[1]) / l * s * (h - 0.3), z + (b[0] - a[0]) / l * s * (h - 0.3)]; }); strip(q, 0.08, line, y + 0.012); } }
 
 // ---- light
-const PRESET = { day: { elevation: 56, azimuth: 165, turbidity: 2.2, rayleigh: 1.15, mieCoefficient: 0.003, mieDirectionalG: 0.76, fog: 0xbae6fd, sun: 0xffffff, power: 3.4, up: 0xe0f2fe, down: 0x475569, exposure: 1.05 }, night: { elevation: -12, azimuth: 300, turbidity: 1.2, rayleigh: 0.18, mieCoefficient: 0.002, mieDirectionalG: 0.7, fog: 0x090d16, sun: 0x60a5fa, power: 0.9, up: 0x1e293b, down: 0x090d16, exposure: 0.82 } };
 function light() {
-    const game = env === 'game'; dome.visible = !game; real.visible = game; uWater.uN.value = night ? 1 : 0; water.material.color.setHex(night ? 0x050d14 : 0x0f3a48);
-    if (game) { const p = PRESET[night ? 'night' : 'day'], u = real.material.uniforms; SUN.setFromSphericalCoords(1, THREE.MathUtils.degToRad(90 - p.elevation), THREE.MathUtils.degToRad(p.azimuth)); for (const k of ['turbidity', 'rayleigh', 'mieCoefficient', 'mieDirectionalG']) u[k].value = p[k]; u.sunPosition.value.copy(SUN); scene.fog = new THREE.FogExp2(p.fog, phone ? 0.0014 : 0.001); sun.color.setHex(p.sun); sun.intensity = p.power; hemi.color.setHex(p.up); hemi.groundColor.setHex(p.down); hemi.intensity = 0.85; renderer.toneMappingExposure = p.exposure; }
+    uWater.uN.value = night ? 1 : 0; water.material.color.setHex(night ? 0x050d14 : 0x0f3a48); shadowed = null; for (const m of strips) m.emissive.copy(m.color).multiplyScalar(night && !GAME ? 0.42 : 0);
+    if (GAME) { dome.visible = false; GAME.hour(night ? 0 : HOUR); return; }
     // The sun of the sheet, turned with the scene: it stands over the sea.
-    else { SUN.set(0.78, night ? 0.6 : 0.40, -0.52).normalize(); uSky.n.value = night ? 1 : 0; SHEET.set(SUN.x, SUN.y, -SUN.z); scene.fog = new THREE.Fog(night ? 0x0b1524 : 0xc3cfd6, night ? 200 : 350, night ? 1900 : 3600); sun.color.setHex(night ? 0x86a6da : 0xffc98c); sun.intensity = night ? 0.75 : 4.7; hemi.color.setHex(night ? 0x22344f : 0xbfd6ee); hemi.groundColor.setHex(night ? 0x14120f : 0x8b8172); hemi.intensity = night ? 1.5 : 0.3; renderer.toneMappingExposure = night ? 1.25 : 1; }
-    const s = new THREE.Scene(), m = (game ? real : dome).clone(); m.visible = true; m.position.set(0, 0, 0); s.add(m); envMap?.dispose(); envMap = pmrem.fromScene(s, game ? 0.04 : 0, 1, 9000); scene.environment = envMap.texture; north.night = night ? 1 : undefined; for (const m of strips) m.emissive.copy(m.color).multiplyScalar(night ? 0.42 : 0); shadowed = null;
+    { SUN.set(0.78, night ? 0.6 : 0.40, -0.52).normalize(); uSky.n.value = night ? 1 : 0; SHEET.set(SUN.x, SUN.y, -SUN.z); scene.fog = new THREE.Fog(night ? 0x0b1524 : 0xc3cfd6, night ? 200 : 350, night ? 1900 : 3600); sun.color.setHex(night ? 0x86a6da : 0xffc98c); sun.intensity = night ? 0.75 : 4.7; hemi.color.setHex(night ? 0x22344f : 0xbfd6ee); hemi.groundColor.setHex(night ? 0x14120f : 0x8b8172); hemi.intensity = night ? 1.5 : 0.3; renderer.toneMappingExposure = night ? 1.25 : 1; }
+    const s = new THREE.Scene(), m = dome.clone(); m.position.set(0, 0, 0); s.add(m); envMap?.dispose(); envMap = pmrem.fromScene(s, 0, 1, 9000); scene.environment = envMap.texture; north.night = night ? 1 : undefined;
 }
 let shadowed = null;
 function shadows(force) {      // game: 110 m round the focus; sheet: what the view needs
-    const e = camera.position, d = new THREE.Vector3(); camera.getWorldDirection(d); const wide = env !== 'game' && e.y > 20, reach = env === 'game' ? 30 : wide ? 150 : 45, k = [Math.round((e.x + d.x * reach) / 4) * 4, Math.round((e.z + d.z * reach) / 4) * 4, wide, env, night].join(); if (k === shadowed && !force) return; shadowed = k;
-    const r = env === 'game' ? 110 : wide ? 230 : 120, n = env === 'game' ? (phone ? 1024 : 2048) : 4096, [x, z] = k.split(',').map(Number), c = sun.shadow.camera, at = SUN.y > 0.02 ? SUN : new THREE.Vector3(0.4, 0.8, -0.4).normalize(); if (sun.shadow.mapSize.x !== n) { sun.shadow.mapSize.set(n, n); sun.shadow.map?.dispose(); sun.shadow.map = null; }
+    const e = camera.position, d = new THREE.Vector3(); camera.getWorldDirection(d); if (GAME) { GAME.shadows(e.x + d.x * 60, e.z + d.z * 60, PORT.level); return; } const wide = e.y > 20, reach = wide ? 150 : 45, k = [Math.round((e.x + d.x * reach) / 4) * 4, Math.round((e.z + d.z * reach) / 4) * 4, wide, night].join(); if (k === shadowed && !force) return; shadowed = k;
+    const r = wide ? 230 : 120, n = 4096, [x, z] = k.split(',').map(Number), c = sun.shadow.camera, at = SUN.y > 0.02 ? SUN : new THREE.Vector3(0.4, 0.8, -0.4).normalize(); if (sun.shadow.mapSize.x !== n) { sun.shadow.mapSize.set(n, n); sun.shadow.map?.dispose(); sun.shadow.map = null; }
     sun.target.position.set(x, 0, z); sun.position.copy(at).multiplyScalar(700).add(sun.target.position); c.left = c.bottom = -r; c.right = c.top = r; c.near = 50; c.far = 1500; c.updateProjectionMatrix(); sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.12; sun.target.updateMatrixWorld();
 }
 
 const controls = new Orbit(camera, renderer.domElement); let last = '';
 function go(name) { const v = VIEWS[name]; if (!v) return; last = name; camera.fov = v.fov; camera.position.set(...v.eye); controls.lookFrom(new THREE.Vector3(...v.eye), new THREE.Vector3(...v.to)); camera.updateProjectionMatrix(); camera.lookAt(...v.to); camera.updateMatrixWorld(); for (const b of document.querySelectorAll('[data-view]')) b.setAttribute('aria-pressed', b.dataset.view === name); }
 function draw() {
-    dome.position.copy(camera.position); real.position.copy(camera.position); camera.updateMatrixWorld(); shadows(); uWater.LT.value = north.kit?.mats.shared.LT.value || null; north.attach(camera); renderer.info.reset(); renderer.render(scene, camera); return { calls: renderer.info.render.calls, triangles: renderer.info.render.triangles };
+    dome.position.copy(camera.position); camera.updateMatrixWorld(); shadows(); uWater.LT.value = north.kit?.mats.shared.LT.value || null; north.attach(camera); renderer.info.reset(); GAME ? GAME.draw() : renderer.render(scene, camera); return { calls: renderer.info.render.calls, triangles: renderer.info.render.triangles };
 }
 // What the port alone costs in this view: the picture and the shadow map apart.
 function measure() {
@@ -78,10 +79,10 @@ function measure() {
 light(); go(opt('view', 'hero'));
 const NAMES = { hero: '海上', quay: '碼頭', lane: '堆場', aerial: '空中', ship: '船尾', gate: '大門', gate_in: '進門', corner: '轉角', block: '貨櫃列', doors: '櫃門', crane_foot: '吊車腳', east: '東端', west: '西端', tug: '拖船', bridge: '駕駛台', bow: '船頭' }, bar = document.getElementById('bar'), info = document.getElementById('info');
 const button = (t, f, d = {}) => { const b = Object.assign(document.createElement('button'), { textContent: t, onclick: f }); Object.assign(b.dataset, d); bar.append(b); return b; }; for (const k of Object.keys(VIEWS)) button(NAMES[k] || k, () => go(k), { view: k });
-const nb = button(night ? '夜 Night' : '日 Day', () => { night = !night; nb.textContent = night ? '夜 Night' : '日 Day'; light(); }), eb = button(env === 'game' ? '遊戲光線' : '樣本光線', () => { env = env === 'game' ? 'sample' : 'game'; eb.textContent = env === 'game' ? '遊戲光線' : '樣本光線'; light(); });
-const sel = document.createElement('select'); for (const p of ['PHONE_LOW', 'PHONE_MED', 'TABLET_MED', 'DESKTOP_HIGH']) sel.append(new Option(p, p, false, p === profile)); sel.onchange = () => { Q.set('profile', sel.value); Q.set('night', night ? 1 : 0); Q.set('env', env); Q.set('view', last); location.search = Q; }; bar.append(sel);
-addEventListener('resize', () => { renderer.setSize(innerWidth, innerHeight); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); });
+const nb = button(night ? '夜 Night' : '日 Day', () => { night = !night; nb.textContent = night ? '夜 Night' : '日 Day'; light(); }), reload = (k, v) => { Q.set(k, v); Q.set('night', night ? 1 : 0); Q.set('view', last); location.search = Q; }; button(GAME ? '遊戲光線' : '樣本光線', () => reload('env', GAME ? 'sample' : 'game'));
+const sel = document.createElement('select'); for (const p of ['PHONE_LOW', 'PHONE_MED', 'TABLET_MED', 'DESKTOP_HIGH']) sel.append(new Option(p, p, false, p === profile)); sel.onchange = () => reload('profile', sel.value); bar.append(sel);
+addEventListener('resize', () => { renderer.setSize(innerWidth, innerHeight); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); GAME?.size(); });
 let frames = 0, mark = performance.now(), run = !Q.has('clean');
 function loop() { if (!run) return; requestAnimationFrame(loop); north.update(170, -2050); controls.update(); draw(); frames++; const t = performance.now(); if (t - mark > 1000) { const m = measure(); info.textContent = `港口本身：${m.calls} 次繪製、${m.triangles.toLocaleString()} 三角形（另加陰影 ${m.shadowCalls} 次、${m.shadowTriangles.toLocaleString()}）\n近距離貨櫃 ${m.near}、${Math.round(frames * 1000 / (t - mark))} fps、${profile}、${north.state}\n灰色道路、海、天空和後方山丘只是示意，不屬於這次的模型`; frames = 0; mark = performance.now(); } }
-window.port = { north, renderer, scene, camera, THREE, go, draw, measure, views: VIEWS, light: (n, e = env) => { night = n; env = e; light(); }, async ready() { await north.settle(); for (let i = 0; i < 3; i++) draw(); return north.stats; } };
+window.port = { north, renderer, scene, camera, THREE, go, draw, measure, views: VIEWS, light: n => { night = n; light(); }, async ready() { await north.settle(); for (let i = 0; i < 3; i++) draw(); return north.stats; } };
 loop();

@@ -75,7 +75,7 @@ export function installNorth({ THREE: T, scene, profile, sunVector = null, worke
         for (const p of [...first, ...far, ...near]) if (p) p.catch(() => {});      // given up half way: nobody waits for them any more
         await Promise.all([...first, ...far]); mineOnly();
         const G = kit.geo; for (const n of ['base']) { const m = solid(G[n], null, n); m.visible = true; m.renderOrder = 1; kit.always.push(m); }
-        { const m = new T.Mesh(G.marks, mats.marks); m.name = 'W2 north marks'; m.receiveShadow = true; m.renderOrder = 2; const w = new T.Mesh(G.wire, mats.wire); w.name = 'W2 north wire'; w.renderOrder = 3; w.geometry.deleteAttribute('normal'); for (const q of [m, w]) { q.matrixAutoUpdate = false; group.add(q); kit.always.push(q); } }
+        { const m = new T.Mesh(G.marks, mats.marks); m.name = 'W2 north marks'; m.receiveShadow = true; m.renderOrder = 2; const w = new T.Mesh(G.wire, mats.wire); w.name = 'W2 north wire'; w.renderOrder = 3; for (const q of [m, w]) { q.matrixAutoUpdate = false; group.add(q); kit.always.push(q); } }
         { const n = MASTS.length, m = casts(new T.InstancedMesh(G.mast, mats.solid, n)), M = new T.Matrix4(); MASTS.forEach(([x, z], i) => m.setMatrixAt(i, M.makeTranslation(x, PORT.level, z))); m.name = 'W2 north masts'; m.frustumCulled = false; m.matrixAutoUpdate = false; group.add(m); kit.always.push(m); kit.masts = m; }
         containersOf(P.boxes);
         for (const [reach, list, f] of units) { const t = thing(reach, list, solid(G[f], null, f)); t.box = G[f].userData.bounds; t.far.visible = true; kit.things.push(t); }

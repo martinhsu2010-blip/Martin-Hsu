@@ -4,7 +4,7 @@ import { KIND, FRAME, at, mul, tiltX, apply } from './geo.js';
 import { SIGN } from './paint.js';
 import { PORT, RAIL, GANTRY, BOX } from './plan.js';
 
-export const RED = 0xa93218, STEEL = 0x5c646b, DARK = 0x2a2d30, YEL = 0xe0a823, WHITE = 0xe9e7df;
+export const RED = 0xaa3c1e, STEEL = 0x5c646b, DARK = 0x2a2d30, YEL = 0xe0a823, WHITE = 0xe9e7df;
 const RW = PORT.face - RAIL.sea, RL = PORT.face - RAIL.land, W = 9, TOP = 43, GIRDER = TOP + 1.9, HX = 3.1, HINGE = 1.5, REACH = 50, APEX = [68, RW - 2];
 
 // Everything that is the same on all four.

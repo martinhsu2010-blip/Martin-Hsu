@@ -7,7 +7,7 @@ const HEAD = /* glsl */`
 varying vec3 wP; varying vec3 wN; uniform sampler2D NZ, LT; uniform vec4 LQ; uniform float uNight;
 // A painted or cut line every "gap" metres, "w" wide, fading out before it would flicker.
 float seam( float x, float gap, float w ) { float d = abs( fract( x / gap + .5 ) - .5 ) * gap, a = max( fwidth( x ), 1e-4 ); return ( 1. - smoothstep( w * .5, w * .5 + a, d ) ) * min( 1., w / a ); }
-vec3 lampLight( vec3 n ) { vec2 u = ( wP.xz - LQ.xy ) / LQ.zw; if ( u.x < 0. || u.x > 1. || u.y < 0. || u.y > 1. ) return vec3( 0. ); return texture2D( LT, u ).rgb * ( 1. - .50 * smoothstep( .7, 1., n.y ) * step( wP.y, 3.8 ) ) * 2.5 * exp( -max( wP.y - 12., 0. ) * .032 ); }
+vec3 lampLight( vec3 n ) { vec2 u = ( wP.xz - LQ.xy ) / LQ.zw; if ( u.x < 0. || u.x > 1. || u.y < 0. || u.y > 1. ) return vec3( 0. ); return texture2D( LT, u ).rgb * ( 1. - .82 * smoothstep( .7, 1., n.y ) * step( wP.y, 3.8 ) ) * 2.3 * exp( -max( wP.y - 12., 0. ) * .032 ); }
 `;
 const SURFACE = /* glsl */`
 vec3 nW = normalize( wN ), aN = abs( nW ); vec2 gu = aN.y > .6 ? wP.xz : aN.x > aN.z ? wP.zy : wP.xy; float upright = 1. - aN.y;
@@ -27,7 +27,7 @@ if ( kd == 5 || kd == 4 ) {                                      // the hull; pl
     } else c *= 1. - .25 * dirt;
 }
 else if ( kd == 12 ) {                                           // paving of the yard
-    float wear = texture2D( NZ, wP.xz * .012 ).r, grain = texture2D( NZ, wP.xz * .22 ).g, fine = texture2D( NZ, wP.xz * .9 + .5 ).g; c *= .40 + .62 * grain + .55 * ( fine - .5 );
+    float wear = texture2D( NZ, wP.xz * .012 ).r, grain = texture2D( NZ, wP.xz * .22 ).g, fine = texture2D( NZ, wP.xz * .9 + .5 ).g; c *= vec3( 1.95, 1.83, 1.70 ) * ( .40 + .62 * grain + .55 * ( fine - .5 ) );
     c *= 1. - .30 * dirt; c *= .72 + .6 * wear; float ty = smoothstep( .55, .75, texture2D( NZ, vec2( wP.x * .006, wP.z * .75 ) ).r ); c *= 1. - .24 * ty; c *= 1. - .5 * max( seam( wP.x, 5., .05 ), seam( wP.z, 5., .05 ) );
     float slab = texture2D( NZ, floor( wP.xz / 5. ) * .173 + .05 ).r; c *= .86 + .28 * slab; float oil = smoothstep( .66, .74, texture2D( NZ, wP.xz * .083 + .7 ).b ); c *= 1. - .35 * oil;
     float wet = smoothstep( .625, .675, texture2D( NZ, wP.xz * .021 + .4 ).r ); c *= 1. - .45 * wet; rough_ = mix( .92, .07, wet ); metal_ = 0.;
@@ -58,7 +58,8 @@ export function createMaterials(T, { low = false, sharp = 4 } = {}) {
             put('vertexShader', '#include <fog_vertex>', '#include <fog_vertex>\nvec4 wq = vec4( transformed, 1. ); vec3 nq = normal;\n#ifdef USE_INSTANCING\nwq = instanceMatrix * wq; nq = mat3( instanceMatrix ) * nq;\n#endif\nwP = ( modelMatrix * wq ).xyz; wN = mat3( modelMatrix ) * nq;');
             put('fragmentShader', '#include <common>', '#include <common>\n' + HEAD + pars); put('fragmentShader', '#include <color_fragment>', '#include <color_fragment>\n' + surface);
             if (!low) { put('fragmentShader', '#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = rough_;'); put('fragmentShader', '#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\nmetalnessFactor = metal_;'); }
-            else put('fragmentShader', '#include <lights_fragment_begin>', '#include <lights_fragment_begin>\nirradiance *= 2.6;');      // Lambert gets no light from the environment map: more of the game\'s own sky light instead
+            // More of the game's sky light on the shaded sides, as in the reference sheet; Lambert (LOW) also gets none from the environment map.
+            put('fragmentShader', '#include <lights_fragment_begin>', '#include <lights_fragment_begin>\nirradiance *= ' + (low ? '1.9' : '1.5') + ';');
             put('fragmentShader', '#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += glow_; if ( uNight > .01 ) totalEmissiveRadiance += uNight * diffuseColor.rgb * lampLight( nW );');
         }; m.customProgramCacheKey = () => 'north ' + key + (low ? ' low' : ''); return m;
     };
