@@ -30,7 +30,32 @@ export const CLIPS = {
     m_idle_shake_leg_01: [STATIC + 'm_idle_shake_leg_01.max.fbx', 'b4698a459de2f8cd9b71527bcca77937c52427638acd462f95f40fed020f5f5b'],
 };
 
+export const CMU_COMMIT = '09a07f54f3bbb58797325f009282d0b2048a2871';     // una-dinosauria/cmu-mocap
+const CMU = `https://raw.githubusercontent.com/una-dinosauria/cmu-mocap/${CMU_COMMIT}/`;
+export const BVH = {
+    '16_10.bvh': [CMU + 'data/016/16_10.bvh', 'b3227c54397c748bdfcf8e79e6e4fc39052d3a4232056566c09fd3b955fccebf'],
+    '49_04.bvh': [CMU + 'data/049/49_04.bvh', '471a7a929f669ed68fad4e592369f4122e09f0ce7639ea7529dc4388795cfc5f'],
+};
+
 const sha = b => createHash('sha256').update(b).digest('hex');
+
+function fetchPinned(cache, name, url, hash) {
+    mkdirSync(cache, {recursive: true});
+    const path = join(cache, name);
+    if (!existsSync(path)) {
+        console.log('download', url);
+        execFileSync('curl', ['-fsSL', '--retry', '3', '-o', path, url], {stdio: 'inherit'});
+    }
+    const got = sha(readFileSync(path));
+    if (got !== hash) throw Error(`${name}: sha256 ${got}, expected ${hash}`);
+    return path;
+}
+
+export function bvhSources(cache) {
+    const out = {};
+    for (const [name, [url, hash]] of Object.entries(BVH)) out[name] = fetchPinned(cache, name, url, hash);
+    return out;
+}
 
 export function sources(cache) {
     mkdirSync(cache, {recursive: true});
@@ -41,10 +66,7 @@ export function sources(cache) {
         if (got !== hash) throw Error(`${name}: sha256 ${got}, expected ${hash}`);
         return path;
     };
-    const get = (name, [url, hash]) => need(name, hash, path => {
-        console.log('download', url);
-        execFileSync('curl', ['-fsSL', '--retry', '3', '-o', path, url], {stdio: 'inherit'});
-    });
+    const get = (name, [url, hash]) => fetchPinned(cache, name, url, hash);
     const out = {};
     for (const [name, src] of Object.entries(FILES)) out[name] = get(name, src);
     for (const [name, [zip, hash]] of Object.entries(MEMBERS))
@@ -56,5 +78,6 @@ export function sources(cache) {
             '--input', fbx, '--rig', out['Male_Adult_01.fbx'], '--name', name, '--output', glb], {stdio: ['ignore', 'ignore', 'inherit']});
         out[name] = glb;
     }
+    Object.assign(out, bvhSources(cache));
     return out;
 }
