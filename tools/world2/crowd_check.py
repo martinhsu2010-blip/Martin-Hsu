@@ -43,7 +43,7 @@ HELP = r"""() => {
 }"""
 
 DENSITY = r"""async ([x, z, hour]) => {
-    G.hour(hour); const [u, v] = G.spot(x, z); G.jump(u, v); await G.run(10); const C = G.P.crowd, p = G.P.city.place;
+    G.hour(hour); const [u, v] = G.spot(x, z); G.jump(u, v + 30); await G.run(0.1); G.jump(u, v); await G.run(10); const C = G.P.crowd, p = G.P.city.place;
     return {at: [Math.round(u), Math.round(v)], heart: +p.heart(u, v).toFixed(3), dark: +C.dark(u, v).toFixed(3), wanted: G.P.stats.wanted, count: G.near(), beyond: C.people.length - G.near()};
 }"""
 LINE = r"""([a, b]) => { const C = G.P.crowd, n = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 5), night = G.P.night; let was = null, most = 0; for (let i = 0; i <= n; i++) { const w = C.wanted(a[0] + (b[0] - a[0]) * i / n, a[1] + (b[1] - a[1]) * i / n); if (was !== null) most = Math.max(most, Math.abs(w - was)); was = w; } return most; }"""

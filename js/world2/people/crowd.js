@@ -10,6 +10,8 @@ export const random = seed => () => { seed = seed + 0x6D2B79F5 | 0; let t = Math
 // Counted up to `full`; beyond it people come and go by fading, seen up to `sight` from the camera.
 export const REACH = { full: 60, spawn: 62, far: 90, drop: 97, sight: 92 };
 const CLOSE = 16;
+// Ways to make room for the player: angle to the push, metres; in a crowd a short one will do.
+const ASIDE = [[1.9, 1.7], [-1.9, 1.7], [1.3, 1.7], [-1.3, 1.7], [0.4, 1.7], [1.6, 1.1], [-1.6, 1.1], [0.9, 1.1], [-0.9, 1.1], [0, 1.1]];
 const FADING = 0.7;
 const TOES = [17, 21], FOOT = [[0, 0, 0], [0, 0, 0]];      // L and R Toe0 of tools/people/cast.mjs
 const GAITS = ['stroll', 'walk', 'brisk'], FADE = 0.25, OFF = [0, 0.26, -0.26, 0.55, -0.55, 0.95, -0.95, 1.4, -1.4];
@@ -127,7 +129,7 @@ export function createCrowd({ place, nav, clips, seed, inside, extra, edge: leas
             const s = edge(n, 0.6 + 0.3 * rnd()), k = rnd(); if (!out(s.x, s.z) || crowded(s.x, s.z, 1.5)) return false;
             return !!add(s.x, s.z, k < 0.35 ? s.wall : s.wall + Math.PI + (rnd() - 0.5) * 1.2, { mode: 'stand', act: k < 0.35 ? k < 0.2 ? 'idle' : 'look' : k < 0.6 ? 'text' : k < 0.8 ? 'call' : 'look', until: clock + 15 + 50 * rnd() });
         }
-        const L = nav.links(n); if (!L.length) return false; const ahead = d > REACH.full ? Math.atan2(me.x - n.x, me.z - n.z) + (rnd() - 0.5) * 1.6 : rnd() * TAU;
+        const L = nav.links(n); if (!L.length) return false; const ahead = d > REACH.full && !full ? Math.atan2(me.x - n.x, me.z - n.z) + (rnd() - 0.5) * 1.6 : rnd() * TAU;
         const to = pick(L, q => 0.05 + Math.max(0, Math.cos(Math.atan2(q.x - n.x, q.z - n.z) - ahead))), yaw = Math.atan2(to.x - n.x, to.z - n.z), p = add(n.x, n.z, yaw, { from: n, to, course: yaw }); if (!p) return false;
         // More than half do not walk alone.
         const k = rnd(), more = Math.min(room - 1, k < 0.42 ? 0 : k < 0.82 ? 1 : 2), fx = Math.sin(yaw), fz = Math.cos(yaw), gap = 0.72 + 0.12 * rnd(), left = rnd() < 0.5 ? 1 : -1, v = p.a.speed * p.body.scale * p.pace;
@@ -252,7 +254,7 @@ export function createCrowd({ place, nav, clips, seed, inside, extra, edge: leas
     function yields(p, dt) {
         if (!me.on || p.mode === 'sit') return; const dx = p.x - me.x, dz = p.z - me.z, d = hyp(dx, dz); if (d > 0.95 || !me.push || (dx * me.px + dz * me.pz) / (d || 1) < 0.35) { p.nudged = Math.max(0, (p.nudged || 0) - dt); return; }
         if ((p.nudged = (p.nudged || 0) + dt) < 1) return; p.nudged = -1.5; if (p.lead) { p.tuck = clock + 3; p.lead = null; p.lost = true; } if (p.mode === 'walk' && !p.pause) { p.lost = true; return; }
-        for (const s of rnd() < 0.5 ? [1.9, -1.9, 1.3, -1.3, 0.4] : [-1.9, 1.9, -1.3, 1.3, 0.4]) { const a = Math.atan2(me.px, me.pz) + s, x = p.x + Math.sin(a) * 1.7, z = p.z + Math.cos(a) * 1.7; if (!nav.clear(p.x, p.z, x, z) || crowded(x, z, 0.9, p)) continue; part(p); p.from = { x: p.x, z: p.z, room: 2 }; p.to = { x, z, room: 2, next: null, zebra: null, y: p.y }; p.lost = false; p.mode = 'walk'; p.pause = 0; p.zebra = null; p.cross = 0; p.aside = true; p.want = a; p.yaw += wrap(a - p.yaw) * 0.25; play(p, clipOf(p, 'start')); stats.turned++; return; }
+        for (const [s, l] of rnd() < 0.5 ? ASIDE : ASIDE.map(([s, l]) => [-s, l])) { const a = Math.atan2(me.px, me.pz) + s, x = p.x + Math.sin(a) * l, z = p.z + Math.cos(a) * l; if (!nav.clear(p.x, p.z, x, z) || (l > 1.5 ? crowded(x, z, 0.9, p) : hyp(x - me.x, z - me.z) < 1.15 || people.some(q => q !== p && hyp(q.x - x, q.z - z) < 0.62))) continue; part(p); p.from = { x: p.x, z: p.z, room: 2 }; p.to = { x, z, room: 2, next: null, zebra: null, y: p.y }; p.lost = false; p.mode = 'walk'; p.pause = 0; p.zebra = null; p.cross = 0; p.aside = true; p.want = a; p.yaw += wrap(a - p.yaw) * 0.25; play(p, clipOf(p, 'start')); stats.turned++; return; }
     }
 
     let full = false, wait = 0, near = 0, close = 0, goal = 0;      // close: within 30 m
@@ -266,7 +268,7 @@ export function createCrowd({ place, nav, clips, seed, inside, extra, edge: leas
             // Somebody who has not got anywhere for 3 s, though not standing on purpose, tries another way.
             if (p.mode !== 'walk' || p.pause || hyp(p.x - p.mx, p.z - p.mz) > 1.1) { p.mark = clock; p.mx = p.x; p.mz = p.z; } else if (clock - p.mark > 3) { stats.stuck++; p.mark = clock; p.lost = true; p.cross = 0; p.zebra = null; if (++p.leave > 1 && nav.kindAt(p.x, p.z) === 1) { p.pause = 0; p.until = clock + 9; p.stopping = false; p.mode = 'stand'; act(p, 'look'); } }      // in the end he stands and looks round
             // Out of the way: far behind, or out of sight and not needed.
-            const spare = p.leave > 1 || p.dist > REACH.spawn + 4 && far > ring || full && near > wanted && p.dist > 25 && p.dist < REACH.full; if (p.dist < REACH.full) p.going = false; else if (spare && p.dist > REACH.spawn && !p.going) { p.going = true; far--; }
+            const spare = p.leave > 1 || p.dist > REACH.spawn + 4 && far > ring || full && near > wanted && p.dist > 12 && p.dist < REACH.full; if (p.dist < REACH.full) p.going = false; else if (spare && p.dist > REACH.spawn && !p.going) { p.going = true; far--; }
             p.fade = Math.max(0, Math.min(1, p.fade + (p.going ? -dt : dt) / FADING));
             if (p.dist > REACH.drop || p.going && !p.fade || spare && p.dist < REACH.spawn && !seen(p.x, p.y, p.z)) { if (p.dist < REACH.full) near--; else if (!p.going) far--; remove(p); }
         }
@@ -275,10 +277,15 @@ export function createCrowd({ place, nav, clips, seed, inside, extra, edge: leas
     }
     // After a jump of the player to another place everything in the picture is new anyway: the street is full at once.
     // `after`: seconds since then; if one has had time to look round they fade in.
-    function fill(wanted, after = 0) {
-        cutting = true; late = after > 1; while (people.length) remove(people[0]); goal = wanted; near = 0;
-        for (let k = 0; k < 6000 && near < wanted; k++) if (spawn(4, REACH.full - 1, true)) near = people.length;
-        const all = near + Math.round(extra * Math.min(1, wanted / inside) * 0.9); for (let k = 0; k < 600 && people.length < all; k++) spawn(REACH.spawn, REACH.far, true); cutting = late = false; return near;
+    // Some milliseconds at a time, so that no frame is long: call it until it says true.
+    let tries = -1, all = 0;
+    function fill(wanted, after = 0, ms = Infinity) {
+        const t0 = performance.now(), over = () => performance.now() - t0 > ms; if (tries < 0) { cutting = true; while (people.length) remove(people[0]); tries = near = 0; }
+        cutting = true; late = after > 1; goal = wanted; let done = true;
+        for (; tries < 6000 && near < wanted; tries++) { if (spawn(4, REACH.full - 1, true)) near = people.length; if (over()) { done = false; break; } }
+        if (done) { if (tries < 1e4) { tries = 1e4; all = near + Math.round(extra * Math.min(1, wanted / inside) * 0.9); } for (; tries < 10600 && people.length < all; tries++) { spawn(REACH.spawn, REACH.far, true); if (over()) { done = false; break; } } }
+        cutting = late = false; if (done) tries = -1; return done;
     }
-    return { people, stats, eye, me, car, bodies, update, fill, remove, seen, spawn, act, begin, level, dark, wanted: (x, z) => Math.max(1, Math.round(inside * level(x, z) * dark(x, z))), get clock() { return clock; }, setNight(v) { night = v; }, clear() { cutting = true; while (people.length) remove(people[0]); cutting = false; } };
+
+    return { people, stats, eye, me, car, bodies, update, fill, remove, seen, spawn, act, begin, level, dark, wanted: (x, z) => Math.max(1, Math.round(inside * level(x, z) * dark(x, z))), get clock() { return clock; }, setNight(v) { night = v; }, clear() { tries = -1; cutting = true; while (people.length) remove(people[0]); cutting = false; } };
 }

@@ -19,7 +19,7 @@ export const FILES = ['index', 'body', 'cast', 'places', 'nav', 'crowd', 'far'].
 // nearest have the sharp ones; near and middle bodies (lean: middle ones where the city itself needs most of the draws); shadows
 export const LEVELS = {
     PHONE_LOW: { people: 18, edge: 6, beyond: 8, bodies: 10, size: 512, sharp: 1, near: 2, mid: 5, tile: 128 }, PHONE_MED: { people: 48, edge: 16, beyond: 22, bodies: 14, size: 512, sharp: 2, near: 4, mid: 10, lean: 2, shadow: 3 },
-    TABLET: { people: 52, edge: 18, beyond: 26, bodies: 17, size: 512, sharp: 5, near: 8, mid: 14, shadow: 5 }, DESKTOP: { people: 80, edge: 28, beyond: 40, bodies: 17, size: 1024, sharp: 0, near: 14, mid: 24, shadow: 10 }
+    TABLET: { people: 52, edge: 18, beyond: 26, bodies: 17, size: 512, sharp: 5, near: 8, mid: 14, shadow: 5 }, DESKTOP: { people: 80, edge: 28, beyond: 40, bodies: 17, size: 1024, sharp: 0, near: 14, mid: 13, shadow: 10 }
 };
 const NEAR = [12.5, 15], MID = [29, 32], WARM = [1.0, 0.74, 0.48], RATE = [0, 1 / 30];
 const hyp = Math.hypot, wait = ms => new Promise(r => setTimeout(r, ms));
@@ -99,7 +99,7 @@ export function installPeople({ THREE: T, scene, profile = '', player, state, su
         night = sunVector ? Math.min(1, Math.max(0, (0.12 - sunVector.y) / 0.2)) : sky?.night ? 1 : 0; C.setNight(night);
         const wanted = Math.max(1, Math.round(limit * C.wanted(me.x, me.z))); stats.wanted = wanted;
         // Who arrives finds the street full at once, as soon as enough of the bodies are there; nobody is put in before that.
-        if (coming) { since += dt; const all = k.state === 'ready' && !k.order.length; if (done && (all || C.bodies.size >= Math.min(L.bodies, since > 3 ? 5 : 9))) { C.fill(wanted, since); stats.arrivedMs = Math.round(since * 1000); since = -1; } }
+        if (coming) { since += dt; const all = k.state === 'ready' && !k.order.length; if (done && (all || C.bodies.size >= Math.min(L.bodies, since > 3 ? 5 : 9))) { if (C.fill(wanted, since, 2.5)) { stats.arrivedMs = Math.round(since * 1000); since = -1; } } }
         stats.inside = since >= 0 ? 0 : C.update(dt, wanted); stats.total = C.people.length;
         stats.ms = performance.now() - t0;
     }

@@ -30,6 +30,12 @@ const hearts = list => (x, z) => { let q = 0; for (const [a, b, r0, r1, most = 1
 // Chairs of a table that stands at (x, z), turned by ry: two at its ends (../shops.js) or four round it (bay/, resort/).
 const ends = (x, y, z, ry, r) => [1, -1].map(s => [x + Math.cos(ry) * s * r, y, z - Math.sin(ry) * s * r, Math.atan2(-s * Math.cos(ry), s * Math.sin(ry))]);
 const round = (x, y, z, ry, r, n, from) => Array.from({ length: n }, (_, k) => { const a = ry + from + k / n * Math.PI * 2; return [x + Math.sin(a) * r, y, z + Math.cos(a) * r, a + Math.PI]; });
+// The hedges river/banks.js draws along the walks on both banks have no collider: the same rows, as furniture.
+async function hedges() {
+    const { frame, RIVER2S: R } = await import('../river/plan.js'), out = [];
+    for (const [side, a, b] of [['S', R.west + 2, R.east - 12], ['N', R.west + 2, -364]]) for (let x = a; x < b; x += 14) { const f = frame(side, x + 6), u = f.x - f.nx * 13.1, v = f.z - f.nz * 13.1; for (let q = -5; q <= 5; q++) out.push(u - f.nz * q, v + f.nx * q, 0.75); }
+    return out;
+}
 const CHAIRS = { bistro: 0.62, bistroPlain: 0.62, square: 0.68, squarePlain: 0.68 };
 const lifted = (items, base) => { const a = Float32Array.from(items); for (let i = 1; i < a.length; i += 7) a[i] += base; return a; };
 const boxes = (spots, base = 0) => ({ solids: spots.map(s => base ? lifted(s.items, base) : s.items), prisms: spots.flatMap(s => (s.prisms || []).map(([q, y0, y1]) => [q.length && q[0].length ? q.flat() : q, y0 + base, y1 + base])) });
@@ -59,7 +65,7 @@ const PLACES = {
         return {
             box: [-860, -900, 420, 330], floorAt: (x, z) => { const f = p.floorAt(x, z); return f === null ? null : base + f + park.rise(x, z); }, walkAt: (x, z) => p.pavedAt(x, z) === WALK && !park.lawn(x, z),
             crossings: p.crossings.map(c => ({ a: c.a, b: c.b, half: 1.4, go: green(p, c.signal, clock) })), ...boxes(city.spots, base),
-            things: [...rows(row('set'), 5, (x, y, z) => [x, z, 0.9]), ...rows(row('bench'), 5, (x, y, z) => [x, z, 0.7]), ...rows(row('rail'), 5, (x, y, z) => [x, z, 0.9]), ...p.cells.flatMap(c => c.extras.flatMap(e => SMALL[e.kind] ? [e.x, e.z, Math.max(SMALL[e.kind], (e.r || 0) + 0.2)] : []))],
+            things: [...await hedges(), ...rows(row('set'), 5, (x, y, z) => [x, z, 0.9]), ...rows(row('bench'), 5, (x, y, z) => [x, z, 0.7]), ...rows(row('rail'), 5, (x, y, z) => [x, z, 0.9]), ...p.cells.flatMap(c => c.extras.flatMap(e => SMALL[e.kind] ? [e.x, e.z, Math.max(SMALL[e.kind], (e.r || 0) + 0.2)] : []))],
             lamps: rows(row('lamp'), 5, (x, y, z) => [x, base + 6, z]), seats: rows(row('bench'), 5, (x, y, z, ry) => [x, base + y + 0.47, z, ry]), cafes: rows(row('set'), 5, (x, y, z) => [x, z]), beaches: [], base: 0.17,
             tables: tablesOf(row('set'), 5, (x, y, z, ry, k) => CHAIRS[SET_KINDS[k]] ? ends(x, base + y + 0.475, z, ry, CHAIRS[SET_KINDS[k]]) : null),
             heart: hearts([[-60, -60, 250, 470]]), dim: 0.45, lean: true, cast: 'cbd'
@@ -74,7 +80,7 @@ const PLACES = {
         return {
             box: [L.EDGE.west, 570, L.EDGE.east, L.EDGE.south], floorAt: L.floorAt, crossings, ...boxes(city.spots),
             walkAt: (x, z) => (L.inside(x, z) > 0.6 && !L.onRoad(x, z) || L.onApron(x, z, -0.6)) && !city.plan.water.some(w => w.r && (w.x - x) ** 2 + (w.z - z) ** 2 < (w.r + 0.8) ** 2),
-            things: [...lists(P, ['bistro', 'square', 'high', 'stall'], flat((x, z) => [x, z, 1.15])), ...lists(P, ['bench', 'flowers', 'fruit', 'books', 'planter', 'planters', 'pot', 'menu'], flat((x, z) => [x, z, 0.6]))],
+            things: [...await hedges(), ...lists(P, ['bistro', 'square', 'high', 'stall'], flat((x, z) => [x, z, 1.15])), ...lists(P, ['bench', 'flowers', 'fruit', 'books', 'planter', 'planters', 'pot', 'menu'], flat((x, z) => [x, z, 0.6]))],
             lamps: lists(P, ['lamp'], flat((x, z, ry, k, y) => [x, y + 3.6, z])), seats: lists(P, ['bench'], flat((x, z, ry, k, y) => [x, y + 0.472, z, ry])), cafes: lists(P, ['bistro', 'square'], flat((x, z) => [x, z])), beaches: [], base: 0.15,
             tables: ['bistro', 'square'].flatMap(k => (P[k] || []).map(([x, z, ry, , y]) => ends(x, y + 0.475, z, ry, CHAIRS[k]))),
             // The squares of the old town; the hill and the park in the south are quiet.
