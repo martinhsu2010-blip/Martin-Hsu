@@ -546,7 +546,7 @@ export function installWorld2({ THREE, CANNON, scene, physicsWorld, material, pr
     let north = null;
     const loadNorth = () => import('./north/index.js').then(m => {
         north = m.installNorth({ THREE, CANNON, scene, physicsWorld, player, profile, material: rails.material, sunVector, bodyCap });
-        PLACES.teleports.push({ id: 'NORTH', label: north.label, x: north.spawn[0], z: north.spawn[1], h: 0, icon: north.icon });
+        PLACES.teleports.push({ id: 'NORTH', label: north.label, x: north.spawn[0], z: north.spawn[1], h: Math.PI / 2, icon: north.icon });
         drawLand.north(north.map);
         if (!cbdFlag && !BAY && !RESORT && !TOKYO && !WEST && !FOREST && !flagTown) { [spawn.x, spawn.z] = north.spawn; return north.load(); }
     }).catch(e => console.error('north', e));

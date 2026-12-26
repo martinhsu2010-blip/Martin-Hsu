@@ -10,7 +10,7 @@ import { build, line, along, heightOn, nearest, paved, toRing, clamp, ss, mix, W
 
 export const REPLACES = ['knoll', 'northgate', 'ridgeview'];
 export const FILES = ['land', 'net', 'plan', 'index', 'jobs', 'worker', 'geo', 'paint', 'material', 'quay', 'cranes', 'ship', 'roads', 'trees', 'sea'].map(f => 'north/' + f + '.js');
-export const SPAWN = [-24, -1986.6], LADDERS = Array.from({ length: Math.ceil((PORT.x1 - PORT.x0 - 21) / 48) }, (_, i) => PORT.x0 + 21 + i * 48);
+export const SPAWN = [104, -2060], LADDERS = Array.from({ length: Math.ceil((PORT.x1 - PORT.x0 - 21) / 48) }, (_, i) => PORT.x0 + 21 + i * 48);
 // The bank between the coast road and port-main, on a grid of its own; and the land about Knoll, for the paving there.
 export const BANK = { x0: -260, z0: -2012, nx: 221, nz: 28 }, INLAND = { x0: -800, z0: -1700, nx: 71, nz: 36 };
 export const HILLS = { x0: -490, z0: -1928, nx: 339, nz: 79 };      // the slopes south of the coast road, every 4 m, for the trees

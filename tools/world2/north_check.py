@@ -9,6 +9,7 @@
   stills  no black, non-finite, flickering or changing picture at any view, day, dusk and night
   budget  draws and triangles of the scene at every view, day and night, without the player's car; whole frame and car printed
   heap, show, leak   memory while there and after leaving; time of arrival and build slices; three visits
+  once    every container and every tree is drawn exactly once
   frame   p95 of the frames at the views of the port against the worst street view of the west-coast city
   all     every city, the forest and the port at once, against the same limits
 `python3 north_check.py --only ride --part 0/4 PHONE_MED`; CHROMIUM names the browser."""
@@ -192,7 +193,7 @@ def frame(a, profile):
     """Three rounds, the two places in turn; --part i/n takes a share of the views of both."""
     part, parts = map(int, a.part.split('/'))
     west, all_ = json.loads((HERE / 'westcoast_views.json').read_text()), {'west': {}, 'north': {}}
-    street = [n for n in VIEWS if VIEWS[n]['eye'][1] < 32]
+    street = ['hero', 'quay', 'lane', 'gate', 'corner', 'main_road', 'ramp_east', 'join_west_car', 'bank', 'join_east']
     for _ in range(f.ROUNDS):
         for name, query, views, names in (('west', '?world=2&west=1', west, f.STREETS), ('north', FLAG, VIEWS, street)):
             todo = [[n, views[n], h] for n in names for h in (13, 21.5)][part::parts]
@@ -208,7 +209,9 @@ def frame(a, profile):
             ctx.close()
     rows = {name: [[n, h, round(median(ms), 1), round(sorted(ms)[math.ceil(0.95 * len(ms)) - 1], 1), round(max(ms), 1)] for (n, h), ms in got.items()] for name, got in all_.items()}
     worst = {name: max(r, key=lambda q: q[3]) for name, r in rows.items()}
-    return worst['north'][3] <= worst['west'][3], dict(part=a.part, frames=a.frames * f.ROUNDS, worst=worst, columns='view, hour, median, p95, max', each=rows)
+    # A single stalled frame decides a p95 of so few: the medians have to hold as well.
+    middle = {name: max(q[2] for q in r) for name, r in rows.items()}
+    return worst['north'][3] <= worst['west'][3] and middle['north'] <= middle['west'], dict(part=a.part, frames=a.frames * f.ROUNDS, medians=middle, worst=worst, columns='view, hour, median, p95, max', each=rows)
 
 
 def every(a, profile):
@@ -222,8 +225,26 @@ def every(a, profile):
     return scene[0] <= limit[0] and scene[1] <= limit[1] and not errors, dict(limit=limit, scene=scene, port=[max(v['own'] for v in rows), max(v['ownTriangles'] for v in rows)], views=[[v['name'], *v['full'], v['calls'], v['triangles'], v['own'], v['ownTriangles']] for v in rows], heapMiB=total, errors=errors[:3])
 
 
+ONCE = """async views => { const w = __VH.world2, out = []; S.scan = false;
+  for (const [name, v] of views) { await C.view([...v.eye, ...v.to]); const k = w.north.kit;
+    for (const [what, set, all] of [['trees', [k.trees.far, k.trees.mid, k.trees.near], k.trees.n], ['containers', [k.boxes.far, k.boxes.near], k.boxes.n]]) {
+      const at = new Set(); let n = 0; for (const m of set) if (m) for (let i = 0; i < m.count; i++) { n++; at.add([12, 13, 14].map(j => m.instanceMatrix.array[i * 16 + j]).join()); }
+      if (n !== all || at.size !== all) out.push([name, what, all, n, at.size]); } }
+  return out; }"""
+
+
+def once(a, profile):
+    """Sorting by distance and form leaves every container and every tree drawn exactly once."""
+    ctx, page, errors, _ = t.session(a, profile, viewport=(320, 148))
+    page.evaluate(t.MOVE)
+    page.evaluate('C.enter()')
+    bad = page.evaluate(ONCE, [[n, v] for n, v in VIEWS.items()])
+    ctx.close()
+    return not bad and not errors, dict(views=len(VIEWS), columns='view, what, planned, drawn, places', bad=bad, errors=errors[:3])
+
+
 f.GATES.clear()
-f.GATES.update(off=off, ride=ride, drive=drive, walk=walk, water=water, stills=stills, budget=budget, heap=f.tidy(t.tk9heap, True), show=t.tk9show, leak=t.tk9leak, frame=frame, all=every)
+f.GATES.update(off=off, ride=ride, drive=drive, walk=walk, water=water, stills=stills, budget=budget, once=once, heap=f.tidy(t.tk9heap, True), show=t.tk9show, leak=t.tk9leak, frame=frame, all=every)
 f.FIVE = FIVE.replace('&forest=1', '&north=1')      # for --all
 if __name__ == '__main__':
     f.main()

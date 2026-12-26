@@ -1,11 +1,14 @@
-// T-046: the port on its own, for looking at and measuring it. Only js/world2/north/ is the game's; sky, water, the land behind
-// and the grey strips where the roads will run belong to this page. ?env=sample (default) is the light of specs/T-046-ref,
+// T-046: the port on its own, for looking at and measuring it. Only js/world2/north/ is the game's; sky and water belong to
+// this page; land and roads are the game's (js/world2/terrain.js, js/world2/north/land.js), the ground coarser and plain. ?env=sample (default) is the light of specs/T-046-ref,
 // ?env=game the sky, light, fog, bloom and colours of World 2 itself (game_light.js), at ?hour=8.5 or at midnight. ?night=1, ?profile=PHONE_MED, ?view=quay, ?worker=0.
 import * as THREE from 'three';
 import { Orbit } from '../../world_preview/orbit.js';
 import { gameLight } from './game_light.js';
 import { installNorth } from '../../../js/world2/north/index.js';
-import { PORT, SHIP, ROAD } from '../../../js/world2/north/plan.js';
+import { PORT, SHIP } from '../../../js/world2/north/plan.js';
+import { bakeTerrain } from '../../../js/world2/terrain.js';
+import { ROADS2, JUNCTIONS, DECKS } from '../../../js/world2/roads.js';
+import { dig, cut } from '../../../js/world2/north/land.js';
 
 const Q = new URLSearchParams(location.search), opt = (k, d) => Q.get(k) ?? d;
 let night = opt('night', '0') === '1'; const env = opt('env', 'sample'), profile = opt('profile', matchMedia('(pointer:coarse)').matches ? 'PHONE_MED' : 'DESKTOP_HIGH'); const VIEWS = await (await fetch(new URL('./views.json', import.meta.url))).json();
@@ -31,6 +34,7 @@ function waves() { const n = 512, H = new Float32Array(n * n); for (let y = 0; y
     const t = new THREE.DataTexture(d, n, n); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 8; t.needsUpdate = true; return t; }
 // The sky of the game changes three's fog before the first material is built, so this comes first; the other light needs a new page.
 const GAME = env === 'game' ? await gameLight({ THREE, renderer, scene, camera, sun, hemi, sunVector: SUN, profile }) : null, HOUR = +opt('hour', 8.5);       // half past eight: the sun stands where the reference sheet has it
+const NET = { roads: ROADS2, junctions: JUNCTIONS, decks: DECKS }, GROUND = bakeTerrain(NET); dig(GROUND, { net: NET, flags: {} }); cut(NET, GROUND);
 const north = installNorth({ THREE, scene, profile, sunVector: SUN, worker: opt('worker', '1') === '1' });
 const uWater = { WN: { value: waves() }, uN: { value: 0 }, LT: { value: null }, LQ: { value: new THREE.Vector4(-170, -2160, 680, 170) } }, water = new THREE.Mesh(new THREE.PlaneGeometry(14000, 14000).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0x0f3a48, roughness: 0.16, metalness: 0, envMapIntensity: 1.1 })); water.position.set(170, 0, PORT.face); water.receiveShadow = true; page.add(water);
 water.material.onBeforeCompile = s => { Object.assign(s.uniforms, uWater); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 wP;').replace('#include <fog_vertex>', '#include <fog_vertex>\nwP = ( modelMatrix * vec4( transformed, 1. ) ).xyz;');
@@ -40,16 +44,10 @@ water.material.onBeforeCompile = s => { Object.assign(s.uniforms, uWater); s.ver
         .replace('#include <opaque_fragment>', `outgoingLight *= .3 + .7 * smoothstep( 0., 22., dh ); if ( uN > .01 ) { float out_ = ${PORT.face.toFixed(1)} - wP.z; vec2 u = ( vec2( wP.x, ${PORT.face.toFixed(1)} + min( out_ * .35, 60. ) + 4. ) - LQ.xy ) / LQ.zw; if ( u.x > 0. && u.x < 1. ) { vec3 l = texture2D( LT, u ).rgb; float gl = texture2D( WN, vec2( wP.x * .05, wP.z * .012 ) ).r; outgoingLight += uN * l * vec3( 1., .8, .55 ) * .13 * smoothstep( 130., 5., out_ ) * ( .25 + 1.6 * smoothstep( .42, .62, gl ) * ( .6 + .4 * smoothstep( -.05, .1, wv.y ) ) ); } }\n#include <opaque_fragment>`); };
 
 const strips = [];
-// ---- the land behind (a stand-in: terrain and roads come with the next step)
-{ const H = (x, z) => { const t = Math.max(0, Math.min(1, (z + 1975) / 260)), e = Math.max(0, Math.min(1, (Math.abs(x - 170) - 280) / 40)), n = Math.sin(x * 0.011 + 1) * Math.sin(z * 0.013) + 0.5 * Math.sin(x * 0.031 + z * 0.017) + 0.25 * Math.sin(x * 0.07 - z * 0.05); return PORT.level - 0.06 + t * t * (3 - 2 * t) * (34 + 14 * n) * (z > -1975 ? 1 : 0) - 0 * e; };
-    const g = new THREE.PlaneGeometry(2600, 900, 200, 80).rotateX(-Math.PI / 2), P = g.attributes.position, col = [], a = new THREE.Color(0x6f7d47), b = new THREE.Color(0x4a5c34), c = new THREE.Color(); for (let i = 0; i < P.count; i++) { const x = P.getX(i) + 170, z = P.getZ(i) + PORT.back + 450; P.setXYZ(i, x, H(x, z), z); c.copy(a).lerp(b, 0.5 + 0.5 * Math.sin(x * 0.02) * Math.sin(z * 0.03 + x * 0.007)); col.push(c.r, c.g, c.b); } g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.computeVertexNormals(); const land = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1 })); land.receiveShadow = true; page.add(land);
-    let seed = 11; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647, R = (p, q) => p + (q - p) * rnd(), tg = new THREE.IcosahedronGeometry(1, 2), tp = tg.attributes.position; for (let i = 0; i < tp.count; i++) { const v = new THREE.Vector3().fromBufferAttribute(tp, i), k = 1 + 0.22 * Math.sin(v.x * 7 + v.y * 5) * Math.sin(v.z * 6 + 1); tp.setXYZ(i, v.x * k, v.y * k, v.z * k); } tg.computeVertexNormals();
-    const N = 3600, im = new THREE.InstancedMesh(tg, new THREE.MeshStandardMaterial({ color: 0x3c4a22, roughness: 1 }), N), m = new THREE.Matrix4(), q = new THREE.Color(); for (let i = 0; i < N; i++) { const x = R(-1100, 1440), z = R(-1925, -1450), s = R(3, 6.5); im.setMatrixAt(i, m.makeScale(s, s * R(0.8, 1.2), s).setPosition(x, H(x, z) + s * 0.5, z)); im.setColorAt(i, q.setRGB(R(0.6, 1.3), R(0.75, 1.15), R(0.6, 0.95))); } im.frustumCulled = false; page.add(im);
-    // Where the roads will run: plain strips with a dashed line, not the roads of the game.
-    const { half: h, radius: r, west: w, east: e, north: n, main } = ROAD, y = PORT.level + 0.012, mat = new THREE.MeshStandardMaterial({ color: 0x55565a, roughness: 0.95, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 }), line = new THREE.MeshStandardMaterial({ color: 0xe8e5da, roughness: 0.8, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -8 }); strips.push(mat, line); const path = [[w, main - h]]; path.push([w, n + r]); for (let i = 1; i <= 10; i++) { const t = i / 10 * Math.PI / 2; path.push([w + r - Math.cos(t) * r, n + r - Math.sin(t) * r]); } for (let i = 0; i <= 10; i++) { const t = i / 10 * Math.PI / 2; path.push([e - r + Math.sin(t) * r, n + r - Math.cos(t) * r]); } path.push([e, main - h]);
-    const strip = (pts, half, mt, y) => { const p = []; pts.forEach(([x, z], i) => { const a = pts[Math.max(0, i - 1)], b = pts[Math.min(pts.length - 1, i + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]), nx = -(b[1] - a[1]) / l, nz = (b[0] - a[0]) / l; p.push([x + nx * half, y, z + nz * half], [x - nx * half, y, z - nz * half]); }); const v = []; for (let i = 0; i + 3 < p.length; i += 2) v.push(...p[i], ...p[i + 2], ...p[i + 1], ...p[i + 1], ...p[i + 2], ...p[i + 3]); const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(v, 3)); g.computeVertexNormals(); const o = new THREE.Mesh(g, mt); o.receiveShadow = true; o.renderOrder = 2; page.add(o); };
-    strip([[-400, main], [740, main]], h, mat, y); const dash = (x0, z0, x1, z1) => { const l = Math.hypot(x1 - x0, z1 - z0); for (let d = 4; d + 3 < l; d += 9) strip([[x0 + (x1 - x0) * d / l, z0 + (z1 - z0) * d / l], [x0 + (x1 - x0) * (d + 3.5) / l, z0 + (z1 - z0) * (d + 3.5) / l]], 0.08, line, y + 0.012); }; dash(-400, main, 740, main); dash(w, main - h, w, n + r); dash(e, main - h, e, n + r); dash(w + r, n, e - r, n);
-    for (const s of [-1, 1]) { const q = path.map(([x, z], i) => { const a = path[Math.max(0, i - 1)], b = path[Math.min(path.length - 1, i + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]); return [x - (b[1] - a[1]) / l * s * (h - 0.3), z + (b[0] - a[0]) / l * s * (h - 0.3)]; }); strip(q, 0.08, line, y + 0.012); } }
+// ---- the land behind
+{ const H = (x, z) => GROUND.heightAt(x, z) - 0.1;
+    const g = new THREE.PlaneGeometry(2600, 900, 325, 180).rotateX(-Math.PI / 2), P = g.attributes.position, col = [], a = new THREE.Color(0x6f7d47), b = new THREE.Color(0x4a5c34), c = new THREE.Color(); for (let i = 0; i < P.count; i++) { const x = P.getX(i) + 170, z = P.getZ(i) + PORT.back + 450; P.setXYZ(i, x, H(x, z), z); c.copy(a).lerp(b, 0.5 + 0.5 * Math.sin(x * 0.02) * Math.sin(z * 0.03 + x * 0.007)); col.push(c.r, c.g, c.b); } g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.computeVertexNormals(); const land = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1 })); land.receiveShadow = true; page.add(land);
+}
 
 // ---- light
 function light() {
