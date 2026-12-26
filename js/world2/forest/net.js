@@ -37,10 +37,14 @@ export function build(flags = {}) {
         if (def.id === 'highway' && !flags.cbd) { p.splice(0, 2, [391.1, -172.3], [450, -169]); from = { half: 17, over: 110, dir: -4.6, join: 'East–I12#0' }; }
         if (def.id === 'tokyo-gate' && flags.tokyo) from = { ...from, half: 7.6, over: 130 };
         if (def.id === 'shore-east' && flags.west) p.pop();
-        const n = p.length, turn = (q, a, l) => [q[0] + Math.cos(a * RAD) * l, q[1] + Math.sin(a * RAD) * l], gap = (a, b) => hyp(a[0] - b[0], a[1] - b[1]);
+        if (def.id === 'shore-west' && flags.west) p[0] = [716.8, 272.5];       // the city's street ends 5 cm beside the old road
+        const n = p.length, gap = (a, b) => hyp(a[0] - b[0], a[1] - b[1]);
         const partner = (id, at) => { const o = ROADS.find(r => r.id === id), k = o.p.findIndex(q => gap(q, at) < 0.01); return k === 0 ? o.p[1] : o.p[k - 1]; };
-        const first = from ? turn(p[0], from.dir + 180, gap(p[0], p[1])) : def.back ? partner(def.back, p[0]) : [2 * p[0][0] - p[1][0], 2 * p[0][1] - p[1][1]];
-        const last = to ? turn(p[n - 1], to.dir, gap(p[n - 1], p[n - 2])) : def.on ? partner(def.on, p[n - 1]) : [2 * p[n - 1][0] - p[n - 2][0], 2 * p[n - 1][1] - p[n - 2][1]];
+        // The point beyond an end that makes the curve itself, not only its tangent, arrive in the direction asked for: as far
+        // from the end as the point before it, the line between the two being parallel to that direction.
+        const beyond = (end, inner, a) => { const u = Math.cos(a * RAD), v = Math.sin(a * RAD), l = 2 * ((end[0] - inner[0]) * u + (end[1] - inner[1]) * v); return [inner[0] + l * u, inner[1] + l * v]; };
+        const first = from ? beyond(p[0], p[1], from.dir) : def.back ? partner(def.back, p[0]) : [2 * p[0][0] - p[1][0], 2 * p[0][1] - p[1][1]];
+        const last = to ? beyond(p[n - 1], p[n - 2], to.dir) : def.on ? partner(def.on, p[n - 1]) : [2 * p[n - 1][0] - p[n - 2][0], 2 * p[n - 1][1] - p[n - 2][1]];
         // Two that go through a junction as one share its tangent there.
         const c = sample(curve(p, first, last)), k = CLASS[def.cls]; if (from) { c.tx[0] = Math.cos(from.dir * RAD); c.tz[0] = Math.sin(from.dir * RAD); } if (to) { c.tx[c.n] = Math.cos(to.dir * RAD); c.tz[c.n] = Math.sin(to.dir * RAD); }
         const r = { id: def.id, i: roads.length, cls: def.cls, half: def.half || k.half, edge: k.edge, grade: k.grade, soft: def.soft || k.soft, from, to, bridge: !!def.bridge, wave: def.wave, ...c };

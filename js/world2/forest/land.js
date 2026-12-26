@@ -70,7 +70,7 @@ export function dig(terrain, { flags, TOKYO = null, WEST = null, net: before, de
     Object.assign(land, { flags, net, links: [], H, mask: M, city: City });
     const node = (i, j) => (j + (G.z0 - I.z0) / 4) * I.nx + i + (G.x0 - I.x0) / 4;
     // Where a street of a city comes out to meet a road of the forest the ground stays as it is.
-    const links = net.roads.flatMap(r => [r.from && ['Midvale–I12#0', 'Midvale–Solar Fields#0', 'Sol Village–East Gate#0'].includes(r.from.join) && [r.x[0], r.z[0], -r.tx[0], -r.tz[0]], r.to?.join === 'Farmgate–Solar Fields#21' && [r.x[r.n], r.z[r.n], r.tx[r.n], r.tz[r.n]]]).filter(Boolean);
+    const links = net.roads.flatMap(r => [r.from && ['Midvale–I12#0', 'Midvale–Solar Fields#0', 'Sol Village–East Gate#0'].includes(r.from.join) && [r.x[0], r.z[0], -r.tx[0], -r.tz[0]], r.to?.join === 'Farmgate–Solar Fields#11' && [r.x[r.n], r.z[r.n], r.tx[r.n], r.tz[r.n]]]).filter(Boolean);
     if (flags.tokyo) { const r = net.byId['tokyo-gate']; links.push([r.x[0], r.z[0], -r.tx[0], -r.tz[0], 380]); }
     land.links = links;
     const kept = (x, z) => { let d = 1e9; for (const [a, b, u, v, far = 90] of links) { const s = clamp((x - a) * u + (z - b) * v, 0, far); d = Math.min(d, hyp(x - a - u * s, z - b - v * s)); } return d; };
@@ -95,7 +95,7 @@ export function dig(terrain, { flags, TOKYO = null, WEST = null, net: before, de
     const base = (x, z) => cellOf(x, z) < 0 ? terrain.heightAt(x, z) : read(Base, x, z), P = terrain.profiles;
     const endY = (join, x, z) => {      // height and slope of what is there
         if (join === 'downtown') return [streetY ?? terrain.heightAt(x, z) + 0.04, 0]; if (join === 'tokyo street') return [TOKYO.floorAt(x, z) + 0.02, 0]; if (join === 'downtown country road') return [terrain.heightAt(x, z) + 0.05, (terrain.heightAt(x, z) - terrain.heightAt(x - 5.8, z + 1.55)) / 6];
-        const bridge = land.decks?.find(d => d.id === join); if (bridge) return [bridge.y[0], 0]; const p = P.get(join), o = old.find(r => r.id === join); if (!p || !o) return [terrain.heightAt(x, z) + 0.045, 0];
+        const bridge = land.decks?.find(d => d.id === join); if (bridge) { const q = bridge.pts.at(-1); return [hyp(q[0] - x, q[1] - z) < 5 ? bridge.y.at(-1) : bridge.y[0], 0]; } const p = P.get(join), o = old.find(r => r.id === join); if (!p || !o) return [terrain.heightAt(x, z) + 0.045, 0];
         let k = 0; o.pts.forEach((q, i) => { if (hyp(q[0] - x, q[1] - z) < hyp(o.pts[k][0] - x, o.pts[k][1] - z)) k = i; }); return [p[k] + 0.042, 0];
     };
     const J = id => net.junctions.find(j => j.id === id);

@@ -9,6 +9,7 @@ import * as TOKYO from '../../js/world2/tokyo/land.js';
 import * as WEST from '../../js/world2/westcoast/land.js';
 import { streets as tokyoStreets, along as tokyoAlong } from '../../js/world2/tokyo/net.js';
 import { streets as westStreets, along as westAlong } from '../../js/world2/westcoast/net.js';
+import { planCity } from '../../js/world2/cbd/city.js';
 import * as L from '../../js/world2/forest/land.js';
 import * as N from '../../js/world2/forest/net.js';
 import * as P from '../../js/world2/forest/plan.js';
@@ -29,6 +30,27 @@ function world(flags) {
     return { flags, net, T, before, land, cut: L.cut(net, flags) };
 }
 const lineOf = r => Array.from({ length: r.n + 1 }, (_, i) => [r.x[i], r.z[i]]);
+// Every other line on wheels, as it is drawn: the island's roads and bridges with the heights they were baked with, the cities'
+// streets. { id, p: points, half, y(k): height at point k, or null (the browser gate `ride` measures the step there), group }
+const downtown = planCity(() => 0);
+function others(w) {
+    const f = w.flags, out = [], decks = new Map(w.cut.decks.map(d => [d.id, d])), at = (M, s, q) => { const a = M.along(s, q); return [a.x, a.z]; };
+    for (const r of w.cut.roads) { const d = decks.get(r.id), h = w.T.profiles.get(r.id); out.push({ id: r.id, p: r.pts, half: r.half, y: k => d ? d.y[k] : h ? h[k] + 0.042 : null, from: r.from, to: r.to }); }
+    for (const [on, M, C, n] of [[f.tokyo, { along: tokyoAlong }, tokyoStreets, 'tokyo'], [f.west, { along: westAlong }, westStreets, 'west']]) if (on) for (const s of C) { const n2 = Math.ceil(s.len / 2), p = Array.from({ length: n2 + 1 }, (_, i) => at(M, s, i / n2 * s.len)), land = n === 'tokyo' ? TOKYO : WEST; out.push({ id: n + ' ' + s.id, p, half: s.half, y: k => land.floorAt(p[k][0], p[k][1]), group: n }); }
+    if (f.cbd) { for (const s of downtown.streets) out.push({ id: 'downtown ' + s.id, p: [s.a, s.b], half: s.half, y: () => null, group: 'cbd' }); for (const r of downtown.roads) out.push({ id: 'downtown road ' + r.id, p: r.path.map(q => q.length ? q : [q.x, q.z]), half: 4, y: () => null, group: 'cbd' }); }
+    return out;
+}
+// Nearest place of a line: distance, direction in degrees, height.
+function place(o, x, z) { let b = null; for (let i = 1; i < o.p.length; i++) { const a = o.p[i - 1], u = o.p[i][0] - a[0], v = o.p[i][1] - a[1], t = Math.max(0, Math.min(1, ((x - a[0]) * u + (z - a[1]) * v) / (u * u + v * v || 1))), d = hyp(x - a[0] - t * u, z - a[1] - t * v); if (!b || d < b.d - 1e-9) { const ya = o.y(i - 1), yb = o.y(i); b = { d, dir: Math.atan2(v, u) * 180 / Math.PI, y: ya === null || yb === null ? null : ya + (yb - ya) * t, end: Math.min(hyp(x - o.p[0][0], z - o.p[0][1]), hyp(x - o.p.at(-1)[0], z - o.p.at(-1)[1])) }; } } return b; }
+const bend = (a, b) => { const d = (((a - b) % 180) + 180) % 180; return Math.min(d, 180 - d); };
+// An end of a forest road: its direction is that of the paving drawn there (its last piece), never the one it was asked for.
+const endOf = (r, e) => { const i = e ? r.n : 0, k = e ? r.n - 1 : 1, s = e ? 1 : -1; return { x: r.x[i], z: r.z[i], y: r.y[i], dir: Math.atan2(s * (r.z[i] - r.z[k]), s * (r.x[i] - r.x[k])) * 180 / Math.PI, q: e ? r.len : 0 }; };
+// What an end runs on into: centre lines within 30 cm, going on in the same direction, and one paving without a gap from 12 m
+// before to 12 m behind (as far as the other line goes).
+function partners(w, O, r, e) {
+    const a = endOf(r, e), out = []; for (const o of O) { const g = place(o, a.x, a.z); if (!g || g.d > 0.3) continue; const l = e ? 1 : -1, u = l * Math.cos(a.dir * Math.PI / 180), v = l * Math.sin(a.dir * Math.PI / 180); let paved = 0; for (let k = 0.5; k <= 12; k += 0.5) { const x = a.x + u * k, z = a.z + v * k; if (place(o, x, z).d < o.half) paved = k; else break; } out.push({ id: o.id, gap: g.d, turn: bend(a.dir, g.dir), step: g.y === null ? null : a.y - g.y, paved, o }); }
+    return out.sort((p, q) => p.turn - q.turn);
+}
 
 if (want('FO1')) {
     const a = world(ALL), A = [hash(a.land.H), hash(a.land.mask), hash(run(P.trees()).list), hash(a.T.heights)], b = world(ALL), B = [hash(b.land.H), hash(b.land.mask), hash(run(P.trees()).list), hash(b.T.heights)];
@@ -38,32 +60,37 @@ if (want('FO1')) {
 }
 
 if (want('FO2')) {
-    const rows = [], bad = []; for (let k = 0; k < 8; k++) {
-        const flags = { cbd: !!(k & 1), tokyo: !!(k & 2), west: !!(k & 4) }, base = cityNet(flags), cut = L.cut(base, flags), net = N.build(flags);
-        const count = (roads, decks) => { // ends that touch nothing, and the number of separate pieces; a city holds its streets together
-            const near = (p, r, m) => { for (let i = 1; i < r.p.length; i++) { const a = r.p[i - 1], u = r.p[i][0] - a[0], v = r.p[i][1] - a[1], t = Math.max(0, Math.min(1, ((p[0] - a[0]) * u + (p[1] - a[1]) * v) / (u * u + v * v || 1))); if (hyp(p[0] - a[0] - t * u, p[1] - a[1] - t * v) < m) return true; } return false; };
-            const R = roads.map(r => ({ id: r.id, p: r.pts || lineOf(r), h: r.half })), up = R.map((_, i) => i), top = i => { while (up[i] !== i) i = up[i]; return i; }, dead = []; let city = {};
-            const inCity = p => flags.tokyo && p[1] < -250 && (TOKYO.inside(p[0], p[1]) || tokyoStreets.some(s => s.k === 'link' && Array.from({ length: Math.ceil(s.len / 6) + 1 }, (_, i) => Math.min(s.len, i * 6)).some(q => { const a = tokyoAlong(s, q); return hyp(a.x - p[0], a.z - p[1]) < 14; }))) ? 'tokyo' : flags.west && p[1] > 0 && (WEST.depthIn(p[0], p[1]) > 0 || westStreets.some(s => s.k === 'link' && Array.from({ length: Math.ceil(s.len / 6) + 1 }, (_, i) => Math.min(s.len, i * 6)).some(q => { const a = westAlong(s, q); return hyp(a.x - p[0], a.z - p[1]) < 14; }))) ? 'west' : flags.cbd && hyp(p[0], p[1]) < 640 && p[0] < 505 && p[0] > -560 ? 'cbd' : null;
-            R.forEach((r, i) => { for (const p of [r.p[0], r.p.at(-1)]) { let on = false; R.forEach((o, j) => { if (i !== j && near(p, o, Math.max(o.h || 6, 6) + 14)) { on = true; up[top(i)] = top(j); } }); for (const d of decks) if (d.pts && [d.pts[0], d.pts.at(-1)].some(q => hyp(q[0] - p[0], q[1] - p[1]) < 30)) on = true; const c = inCity(p); if (c) { on = true; if (city[c] === undefined) city[c] = i; else up[top(i)] = top(city[c]); } if (!on) dead.push([r.id, p.map(Math.round)]); } });
-            return { dead, pieces: new Set(R.map((_, i) => top(i))).size };
-        };
-        const a = count(base.roads, base.decks), b = count([...cut.roads, ...net.roads], cut.decks), known = new Set(a.dead.map(d => d[1].join())), fresh = b.dead.filter(d => !known.has(d[1].join())); rows.push([name(flags), 'dead ends', a.dead.length, b.dead.length, 'pieces', a.pieces, b.pieces]);
-        const start = d => d[0] === 'highway' && !flags.cbd;      // today's start of the freeway, where downtown is off
-        if (fresh.some(d => !start(d)) || b.pieces > a.pieces) bad.push([name(flags), fresh, b.pieces]);
+    // The old way of counting (roughly near, cities as one piece) only guards the rest of the island. The strict part is below it.
+    const rows = [], bad = [], exits = []; for (let k = 0; k < 8; k++) {
+        const flags = { cbd: !!(k & 1), tokyo: !!(k & 2), west: !!(k & 4) }, w = world(flags), O = others(w), net = w.land.net, who = name(flags);
+        // Union of lines. Forest ends join what `partners` finds; forest roads join in a junction when each arm is paved from the
+        // middle to its mouth and lies at the level of the junction. A road passing over another joins nothing.
+        const ids = [...net.roads.map(r => 'forest ' + r.id), ...O.map(o => o.id)], up = new Map(ids.map(i => [i, i])), top = i => { while (up.get(i) !== i) i = up.get(i); return i; }, join = (a, b) => up.set(top(a), top(b));
+        for (const j of net.junctions) for (const a of j.arms) { let ok = Math.abs(L.heightOn(a.r, a.q0) - j.y) < 0.05; for (let u = 0; u <= a.mouth; u += 0.5) { const p = j.at(a, u); if (!N.paved(j, p[0], p[1]) || Math.abs(L.heightOn(a.r, a.q0 + a.s * u) - j.y) > 0.05) ok = false; } if (ok) join('forest ' + a.r.id, 'forest ' + j.arms[0].r.id); else bad.push([who, 'arm of a junction', j.id, a.r.id]); }
+        const found = []; for (const r of net.roads) for (const e of [0, 1]) { const a = endOf(r, e), mid = net.junctions.some(j => hyp(j.x - a.x, j.z - a.z) < 0.5), P = partners(w, O, r, e).filter(p => p.paved >= 11 && p.turn < 5); if (P.length) { join('forest ' + r.id, P[0].id); found.push([r.id, P[0].id]); exits.push(P[0].id); } else if (!mid && !(r.id === 'highway' && !e && !flags.cbd)) bad.push([who, 'an end without a road', r.id, e]); }
+        // The island beyond, as its own data has it: roads that share a town or interchange, pieces of one road end to end.
+        const nodes = new Map(), hub = (n, o) => nodes.has(n) ? join(o.id, nodes.get(n)) : nodes.set(n, o.id); for (const o of O) if (!o.group) { if (o.from) hub(o.from, o); if (o.to) hub(o.to, o); }
+        for (const o of O) for (const q of O) if (o !== q && (!o.group || o.group !== q.group || o.id < q.id)) for (const p of [o.p[0], o.p.at(-1)]) if (Math.abs(p[0] - q.p[0][0]) < 1200 && Math.abs(p[1] - q.p[0][1]) < 1200 && place(q, p[0], p[1]).d < (o.group && q.group ? q.half : 1)) { join(o.id, q.id); break; }
+        // Every road the forest meets, from every other one.
+        const E = [...new Set(found.map(f => f[1]))], apart = E.filter(i => top(i) !== top('forest highway')); if (apart.length) bad.push([who, 'cut off', apart]);
+        const lost = net.roads.filter(r => top('forest ' + r.id) !== top('forest highway')).map(r => r.id); if (lost.length) bad.push([who, 'forest road alone', lost]);
+        // What met here before still does: the ends of today's roads at the edge of the forest.
+        const stays = [['I12–I15#159'], ['Riverside–I15#55'], [flags.west ? 'west north' : 'Farmgate–Solar Fields#11'], [flags.west ? 'west solar' : 'Midvale–Solar Fields#0'], [flags.west ? 'west midvale' : 'Midvale–I12#0'], [flags.tokyo ? 'tokyo sol' : 'Sol Village–East Gate#0'], ...(flags.tokyo ? [['tokyo eastgate']] : []), ...(flags.cbd ? [['downtown z6-9'], ['downtown road east']] : [])].map(q => q[0]);
+        const not = stays.filter(i => !E.includes(i)); if (not.length) bad.push([who, 'not joined any more', not]); rows.push([who, 'roads met', E.length, 'of', stays.length, 'all reach each other', !apart.length]);
     }
-    gate('FO2', !bad.length, { 'cities: before, with the forest': rows, bad: few(bad) });
+    gate('FO2', !bad.length, { cities: rows, 'without downtown': 'the highway begins at (391.1, -172.3), where the freeway of today begins and no other road is (the spec keeps it)', bad: few(bad) });
 }
 
 const CLIMB = { highway: 0.08, forest: 0.12 }, BENDS = { highway: 120, forest: 18 };
-if (want('FO3')) for (const flags of [NONE, ALL]) {
-    const w = world(flags), rows = [], joins = [], bad = []; for (const r of w.land.net.roads) {
+if (want('FO3')) for (const flags of [NONE, { ...NONE, cbd: true }, { ...NONE, tokyo: true }, { ...NONE, west: true }, ALL]) {
+    const w = world(flags), O = others(w), rows = [], joins = [], bad = []; for (const r of w.land.net.roads) {
         let g = 0, R = 1e9; for (let i = 1; i <= r.n; i++) g = Math.max(g, Math.abs(r.y[i] - r.y[i - 1]) / r.d); for (let i = 3; i < r.n - 2; i++) { const a = Math.atan2(r.x[i] - r.x[i - 3], r.z[i] - r.z[i - 3]), b = Math.atan2(r.x[i + 3] - r.x[i], r.z[i + 3] - r.z[i]), d = Math.abs(Math.atan2(Math.sin(b - a), Math.cos(b - a))); R = Math.min(R, 3 * r.d / Math.max(d, 1e-6)); }
         rows.push([r.id, Math.round(r.len), 'm grade %', r2(100 * g), 'radius', Math.round(Math.min(R, 9999))]); if (g > CLIMB[r.cls] + 1e-3 || R < BENDS[r.cls]) bad.push(rows.at(-1));
         // Ends: what the older road or street has there.
-        for (const e of [0, 1]) { const o = e ? r.to : r.from; if (!o?.join) continue; const i = e ? r.n : 0, x = r.x[i], z = r.z[i], tx = r.tx[i], tz = r.tz[i], old = w.net.roads.find(q => q.id === o.join) || ROADS2.find(q => q.id === o.join); let gap = 0, turn = 0, step = null;
-            if (old) { let k = 0; old.pts.forEach((p, n) => { if (hyp(p[0] - x, p[1] - z) < hyp(old.pts[k][0] - x, old.pts[k][1] - z)) k = n; }); gap = hyp(old.pts[k][0] - x, old.pts[k][1] - z); const a = old.pts[Math.max(0, k - 1)], b = old.pts[Math.min(old.pts.length - 1, k + 1)], l = hyp(b[0] - a[0], b[1] - a[1]); turn = Math.acos(Math.min(1, Math.abs((b[0] - a[0]) * tx + (b[1] - a[1]) * tz) / l)) * 180 / Math.PI; const p = w.T.profiles.get(old.id); if (p) step = r.y[i] - p[k] - 0.042; }
-            const deck = DECKS.find(d => d.id === o.join); if (deck) step = r.y[i] - deck.y[0];
-            joins.push([r.id, o.join, 'gap', r3(gap), 'turn', r2(turn), 'step', step === null ? 'city' : r3(step)]); if (gap > 0.05 || turn > 5 || step !== null && Math.abs(step) > 0.05) bad.push(joins.at(-1)); }
+        for (const e of [0, 1]) { const o = e ? r.to : r.from; if (!o?.join) continue; const p = partners(w, O, r, e)[0]; if (!p) { if (r.id !== 'highway' || e || flags.cbd) bad.push([r.id, e, 'nothing there']); continue; }
+            joins.push([r.id, p.id, 'gap', r3(p.gap), 'turn', r2(p.turn), 'step', p.step === null ? 'see ride' : r3(p.step), 'paved on for', p.paved]); if (p.gap > 0.05 || p.turn > 5 || p.paved < 11 || p.step !== null && Math.abs(p.step) > 0.05) bad.push(joins.at(-1)); }
+        // Roads that go through a junction as one: the same paving line on both sides.
+        for (const j of w.land.net.junctions) for (const a of j.arms) if (a.pair && a.r === r && a.r.i < a.pair.r.i) { const t = bend(endOf(a.r, a.q0 > 3 ? 1 : 0).dir, endOf(a.pair.r, a.pair.q0 > 3 ? 1 : 0).dir); joins.push([r.id, a.pair.r.id, 'through', j.id, 'turn', r2(t)]); if (t > 5) bad.push(joins.at(-1)); }
     }
     const h = w.land.net.byId.highway, tops = [], q = h.wave; for (let i = 2; i < h.n - 1; i++) if ((h.y[i] - h.y[i - 1]) * (h.y[i + 1] - h.y[i]) <= 0 && h.y[i] !== h.y[i - 1]) tops.push([Math.round(i * h.d), r2(h.y[i])]); void q;
     const moved = []; { const ref = JSON.parse(readFileSync(new URL('../../specs/T-045-ref/plan.json', import.meta.url), 'utf8')); const list = ref.roads ? (Array.isArray(ref.roads) ? ref.roads : Object.entries(ref.roads).map(([id, v]) => ({ id, ...v }))) : []; for (const o of list) { const pts = o.pts || o.p || o.points; if (!pts) continue; for (const p of pts) { let d = 1e9; for (const r of w.land.net.roads) d = Math.min(d, N.nearest(r, p[0], p[1]).d); if (d > 15) moved.push([o.id || o.name, p, Math.round(d)]); } } }
@@ -87,7 +114,7 @@ if (['FO4', 'FO5', 'FO6'].some(want)) for (const flags of [NONE, ALL]) {
         let rays = 0, closed = 0; const edge = []; for (const r of w.land.net.roads) for (let q = 20; q < r.len - 20; q += 12) for (const s of [-1, 1]) { const a = N.along(r, q), h = N.halfAt(r, q) + VERGE, X = a.x + a.nx * s * h, Z = a.z + a.nz * s * h; if (L.cityAt(X, Z) < 70 || L.toShore(X, Z) < 60 || !N.inRing(REGION, X, Z) || w.land.net.junctions.some(j => hyp(j.x - X, j.z - Z) < 75) || L.maskAt(a.x + a.nx * s * (h + 45), a.z + a.nz * s * (h + 45)) < 4 || N.near(w.land.net, a.x + a.nx * s * (h + 30), a.z + a.nz * s * (h + 30)).some(o => o.r !== r)) continue; rays++; let first = 99, hit = 0; for (let u = 0; u <= 44; u += 4) for (const o of grid.get(key(X + a.nx * s * u, Z + a.nz * s * u)) || []) { const dx = T[o * T8] - X, dz = T[o * T8 + 2] - Z, along = Math.abs(dx * a.tx + dz * a.tz), off = (dx * a.nx + dz * a.nz) * s; if (along < 3.4 && off > 0 && off < 42) { hit++; first = Math.min(first, off); } } if (hit >= 1) closed++; if (first < 99) edge.push(first); }
         const mean = edge.reduce((a, b) => a + b, 0) / edge.length, sd = Math.sqrt(edge.reduce((a, b) => a + (b - mean) ** 2, 0) / edge.length), tris = form => Math.max(...M.VARIANTS.map((_, i) => M.model(i, form).n * 2)), counts = [tris(0), Math.max(...M.VARIANTS.map((_, i) => M.model(i, 1, M.boxOf(M.model(i, 0))).n * 2)), 2];
         const kindsOut = Object.fromEntries(Object.entries(kinds).map(([k, v]) => [k, [v[0], v[1].size]])), enough = Object.entries(kinds).every(([k, v]) => v[1].size >= (/aspen|birch/.test(k) ? 2 : 3));
-        gate('FO5 ' + name(flags), enough && Object.keys(kinds).length >= 5 && lo >= 0.74 && hi <= 1.26 && lean <= 0.0525 && !float && !deep && twins / n < 0.02 && closed / rays > 0.97 && sd > 1.5 && counts[0] <= 2500 && counts[1] <= 300, { 'kinds: trees, shapes': kindsOut, sizes: [r2(lo), r2(hi)], leanDegrees: r2(lean * 57.3), float, deep, nearestIsATwin: r3(twins / n), 'closed within 42 m of the verge': [closed, rays], 'first tree from the verge, mean and spread': [r2(mean), r2(sd)], 'triangles near, middle, far': counts });
+        gate('FO5 ' + name(flags), enough && Object.keys(kinds).length === 6 && lo >= 0.74 && hi <= 1.26 && lean <= 0.0525 && !float && !deep && twins / n < 0.02 && closed / rays > 0.97 && sd > 1.5 && counts[0] <= 2500 && counts[1] <= 300, { 'kinds: trees, shapes': kindsOut, sizes: [r2(lo), r2(hi)], leanDegrees: r2(lean * 57.3), float, deep, nearestIsATwin: r3(twins / n), 'closed within 42 m of the verge': [closed, rays], 'first tree from the verge, mean and spread': [r2(mean), r2(sd)], 'triangles near, middle, far': counts });
     }
     if (want('FO6')) {
         const bad = [], arms = []; for (const j of w.land.net.junctions) for (const a of j.arms) { const near = O.boards.filter(b => b.j === j.id && b.rows && N.nearest(a.r, b.x, b.z).d < 25 && (N.nearest(a.r, b.x, b.z).q - a.q0) * a.s > 0); const at = near.filter(b => b.n === 1).map(b => b.u), far = near.filter(b => b.n === 0).map(b => b.u), o = P.next(j, a); arms.push([j.id, a.r.id, 'before', far[0] ?? '-', 'at', at[0] ?? '-']); if (!at.length && a.len > 62 && (!o || o[1] > 110)) bad.push(arms.at(-1)); if (!far.length && a.len > 170 && (!o || o[1] > 210)) bad.push(arms.at(-1)); }

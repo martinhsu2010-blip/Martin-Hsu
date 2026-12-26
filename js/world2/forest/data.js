@@ -11,11 +11,11 @@ export const CLASS = { highway: { half: 9, edge: 7, grade: 0.066, soft: 34 }, fo
 // tone: the paving there beside this one's, so that the colour changes over some fifty metres instead of at a line.
 const OLD = [2.38, 2.33, 2.28];
 export const ROADS = [
-    { id: 'highway', cls: 'highway', p: [[360, -160], [440, -161], [540, -147], [640, -118], [760, -62], [900, -40], [1060, -15], [1220, 12], [1380, 48], [1520, 97], [1650, 152], [1745, 197.5], [1787, 222.5], [1822.989, 251.768]],
+    { id: 'highway', cls: 'highway', p: [[360, -160], [440, -161], [540, -147], [640, -118], [760, -62], [900, -40], [1060, -15], [1220, 12], [1380, 48], [1520, 97], [1650, 152], [1745, 191.5], [1787, 218.5], [1822.989, 251.768]],
         from: { half: 7, over: 100, dir: 0, join: 'downtown', tone: [0.72, 0.66, 0.58] }, to: { half: 17, over: 110, dir: 48.9, join: 'I12–I15#159', tone: [1.0, 0.93, 0.86] }, wave: { from: 640, to: 1610, high: 2.7, long: 262 } },
     { id: 'touge', cls: 'forest', p: [[900, -40], [985, -105], [1075, -165], [1080, -227], [991, -285], [1004, -346], [1103, -353], [1136, -367], [1145, -402], [1126, -430], [1101, -457], [1102, -489], [1133, -513], [1226, -523], [1319, -479], [1432, -448], [1435, -412], [1353, -347], [1375, -285], [1485, -290], [1530, -235], [1560, -110]], on: 'river-east' },
     { id: 'lake', cls: 'forest', p: [[900, -40], [890, 60], [912, 145], [884, 222], [930, 283], [1000, 305], [1100, 312], [1205, 288], [1290, 230]], on: 'river-west' },
-    { id: 'shore-east', cls: 'forest', p: [[1290, 230], [1345, 305], [1392.0155, 384.0155], [1408.857, 400.857]], to: { half: 5, over: 45, dir: 45, join: 'Farmgate–Solar Fields#21', tone: OLD } },
+    { id: 'shore-east', cls: 'forest', p: [[1290, 230], [1345, 305], [1392.0155, 384.0155], [1408.857, 400.857]], to: { half: 5, over: 45, dir: 45, join: 'Farmgate–Solar Fields#11', tone: OLD } },
     { id: 'shore-link', cls: 'forest', p: [[818.3125, 288], [862, 281], [930, 283]], from: { half: 5, over: 45, dir: 0, join: 'Midvale–Solar Fields#0', tone: OLD } },
     { id: 'shore-west', cls: 'forest', p: [[716.8424, 272.5354], [742, 231], [784, 163], [826, 94], [867, 25], [900, -40]], from: { half: 5, over: 45, dir: -58.5, join: 'Midvale–I12#0', tone: OLD } },
     { id: 'tokyo-gate', cls: 'forest', p: [[532.3125, -304.9375], [604, -268], [674, -230], [743, -188], [806, -138], [863, -82], [900, -40]], from: { half: 6.5, over: 1, dir: 27.5 } },
@@ -24,7 +24,7 @@ export const ROADS = [
     { id: 'tokyo-lane', cls: 'forest', p: [[782.0285, -526.0285], [759, -503], [720, -464], [680, -424], [634, -394], [587, -363], [532.3125, -304.9375]], from: { half: 5, over: 45, dir: 135, join: 'Sol Village–East Gate#0', tone: OLD } },
     { id: 'river-west', cls: 'forest', p: [[1560, -110], [1499, -59], [1442, -2], [1391, 49], [1320, 130], [1290, 230]], on: 'lake', bridge: true },
     { id: 'river-east', cls: 'forest', p: [[1560, -110], [1640, -32], [1720, 52], [1800, 136], [1867.548, 203.548]], back: 'touge', to: { half: 5, over: 45, dir: 46.4, join: 'Riverside–I15#55', tone: [1.13, 1.07, 0.96] } },
-    { id: 'downtown-east', cls: 'forest', need: 'cbd', soft: 3, p: [[475, -291.33], [500, -298], [516, -301.4], [532.3125, -304.9375]], from: { half: 4, over: 30, dir: -15, join: 'downtown country road', tone: [0.62, 0.62, 0.64] } }
+    { id: 'downtown-east', cls: 'forest', need: 'cbd', soft: 3, p: [[475, -291.571], [500, -298], [516, -301.4], [532.3125, -304.9375]], from: { half: 4, over: 30, dir: -12.9, join: 'downtown country road', tone: [0.62, 0.62, 0.64] } }
 ];
 export const JUNCTIONS = [
     { id: 'I12', x: 900, z: -40, y: 9.7 }, { id: 'solarFields', x: 1290, z: 230, y: 15.3 }, { id: 'riverside', x: 1560, z: -110, y: 9 },

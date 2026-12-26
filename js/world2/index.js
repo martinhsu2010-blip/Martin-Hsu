@@ -401,7 +401,7 @@ export function installWorld2({ THREE, CANNON, scene, physicsWorld, material, pr
     if (RESORT) RESORT.dig(terrain);
     if (TOKYO) TOKYO.dig(terrain, NET_CITY.roads);
     if (WEST) WEST.dig(terrain, NET_CITY.roads);
-    if (FOREST) FOREST.dig(terrain, { flags: FOREST_FLAGS, TOKYO, WEST, net: NET_CITY, decks: DECKS });      // last: it joins what the others have dug
+    if (FOREST) FOREST.dig(terrain, { flags: FOREST_FLAGS, TOKYO, WEST, net: NET_CITY, decks: NET_CITY.decks });      // last: it joins what the others have dug
     const { heightAt } = terrain;
     // T-037: the streets and terraces of the cliff town lie above the dug terrain. The same function without the flag.
     const coastAt = RESORT ? RESORT.withTown(heightAt) : heightAt, eastAt = TOKYO ? TOKYO.withTown(coastAt) : coastAt, westLand = WEST ? WEST.withTown(eastAt) : eastAt, landAt = FOREST ? FOREST.withTown(westLand) : westLand;

@@ -18,11 +18,7 @@ from playwright.sync_api import sync_playwright
 import forest_check as f
 
 OUT = Path(__file__).parent / 'forest_compare'
-SPOT = (1130, 16.5)      # beside the highway; the eye stands on the road to the west
-ONE = """
-export function* trees() { const n = VARIANTS.length, list = new Float32Array(n * TREE), first = new Uint32Array(CELLS + 1), c = cellOf(%f, %f); for (let i = 0; i < n; i++) list.set([%f, foot(%f, %f) - 0.1, %f, 1, 0.7, 0.01, 0.5, i], i * TREE); first.fill(n, c + 1); return { list, first }; }
-""" % (*SPOT, SPOT[0], *SPOT, SPOT[1])
-
+SPOT = f.SPOT
 SHOW = """async ([v, away, w, h, fov, hour]) => {
     const {world2: g, camera, renderer, PLAYER} = __VH, K = g.forest.kit, cell = g.forest.cellOf(%f, %f), [X, Z] = [%f, %f];
     K.start.fill(v, 0, cell + 1); K.start.fill(v + 1, cell + 1); K.dirty = true; K.under.clear();
@@ -41,18 +37,7 @@ def picture(data):
 
 def sheet(a):
     w, h = 220, 300
-    source = Path('js/world2/forest/plan.js').read_text().replace('export function* trees(', 'function* woods(') + ONE
-    new = a.browser.new_context
-
-    def patched(**kw):
-        c = new(**{**kw, 'device_scale_factor': 1})
-        c.route('**/js/world2/forest/plan.js*', lambda route: route.fulfill(body=source, content_type='text/javascript'))
-        return c
-    a.browser.new_context = patched
-    try:
-        ctx, page, errors, _ = f.t.session(a, 'PHONE_MED', viewport=(w * 2, h * 2))
-    finally:
-        a.browser.new_context = new
+    ctx, page, errors = f.alone(a, 'PHONE_MED', (w * 2, h * 2))
     page.evaluate("async ([x, z]) => { for (let i = 0; i < 400 && !__VH.STATE.ferrariLOD; i++) await C.wait(20); await C.enter(x - 30, z - 8); }", list(SPOT))
     rows = [(8, 62), (30, 58), (70, 28), (150, 13.5)]
     label = [f'{NAMES[k]} {i + 1}' for k, n in KINDS for i in range(n)]
