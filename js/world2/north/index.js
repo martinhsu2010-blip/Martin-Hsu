@@ -17,7 +17,7 @@ export const REACH = { load: 900, unload: 1150, sliceMs: 3, bodies: 16, maxBodie
 // the middle form, beyond dot metres in the simplest one; brush: metres to the last tuft of grass, metres to the end of its fine form, share of the plants.
 export const LEVELS = {
     PHONE_LOW: { crane: 40, gantry: 30, ship: 45, edge: 30, gate: 35, tug: 40, box: 26, sheet: 1024, rails: 40, tree: 0, mid: 60, mids: 75, dot: 150, trees: 0.14, brush: [24, 0, 1] },
-    PHONE_MED: { crane: 75, gantry: 60, ship: 90, edge: 60, gate: 60, tug: 70, box: 42, sheet: 1024, rails: 60, tree: 21, mid: 120, mids: 210, dot: 230, trees: 0.6, brush: [60, 12, 0.55] },
+    PHONE_MED: { crane: 75, gantry: 60, ship: 90, edge: 60, gate: 60, tug: 70, box: 42, sheet: 1024, rails: 60, tree: 21, mid: 120, mids: 180, dot: 230, trees: 0.6, brush: [60, 12, 0.55] },
     TABLET: { crane: 110, gantry: 80, ship: 130, edge: 80, gate: 80, tug: 90, box: 58, sheet: 1024, rails: 90, tree: 28, mid: 160, mids: 360, dot: 300, trees: 0.7, brush: [90, 22, 1] },
     DESKTOP: { crane: 220, gantry: 140, ship: 260, edge: 140, gate: 140, tug: 160, box: 90, sheet: 2048, rails: 150, tree: 60, mid: 180, mids: 900, dot: 450, trees: 1, brush: [90, 30, 1] } };
 LEVELS.IGPU = { ...LEVELS.TABLET, sheet: 2048 };

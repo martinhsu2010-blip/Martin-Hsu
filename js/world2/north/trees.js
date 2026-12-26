@@ -67,7 +67,7 @@ export function* woods(g) {
     // Pines and cypresses by the sea and on the bank, broad trees inland, each kind in groups.
     const kind = (x, z, a, sea) => { const k = 0.5 + 0.5 * Math.sin(x * 0.043 + 2.2 * Math.sin(z * 0.037 + 0.6)), v = 0.62 * k + 0.38 * a; return sea ? v < 0.42 ? 1 : v < 0.60 ? 2 : v < 0.80 ? 3 : 0 : v < 0.26 ? 1 : v < 0.38 ? 2 : v < 0.60 ? 3 : 0; };
     // Along the roads, thickest where one drives, in clumps with clearings between.
-    const ways = [[main, 0, main.len, 1.7], [old.coast, 0, nearest(old.coast, 850, -1890).q, 1.5], [knoll, 0, knoll.len, 1.5], [old.cape, 0, old.cape.len, 1.1], [old.windridge, 0, 190, 1.0], [old.northgate, 0, 190, 1.0]], per = [];
+    const ways = [[main, 0, main.len, 1.7], [old.coast, 0, nearest(old.coast, 850, -1890).q, 1.5], [knoll, 0, knoll.len, 1.2], [old.cape, 0, old.cape.len, 1.1], [old.windridge, 0, 190, 1.0], [old.northgate, 0, 190, 1.0]], per = [];
     for (const [L, q0, q1, k] of ways) for (let q = q0; q < q1; q += 1 / k) for (const s of [-1, 1]) per.push([L, q, s]);
     for (let i = per.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [per[i], per[j]] = [per[j], per[i]]; }
     for (let i = 0; i < per.length; i++) {
