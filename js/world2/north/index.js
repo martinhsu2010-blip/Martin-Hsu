@@ -9,19 +9,22 @@ import { SEGMENTS } from './quay.js';
 import { createMaterials } from './material.js';
 import { land, state as landState, SPAWN, LADDERS, floorAt, mapLayer } from './land.js';
 import { solids as roadSolids } from './roads.js';
+import { blades, CELL, FIELD, PLANT } from './brush.js';
+import { TAU } from './geo.js';
 
 export const REACH = { load: 900, unload: 1150, sliceMs: 3, bodies: 16, maxBodies: 48 };
-// By profile: metres from the eye to a thing below which it is drawn in its near form; size of the sheet of containers.
+// By profile: metres from the eye to a thing below which it is drawn in its near form; size of the sheet of containers. mids: at most so many trees in
+// the middle form, beyond dot metres in the simplest one; brush: metres to the last tuft of grass, metres to the end of its fine form, share of the plants.
 export const LEVELS = {
-    PHONE_LOW: { crane: 40, gantry: 30, ship: 45, edge: 30, gate: 35, tug: 40, box: 26, sheet: 1024, rails: 40, tree: 0, mid: 50, trees: 0.24 },
-    PHONE_MED: { crane: 75, gantry: 60, ship: 90, edge: 60, gate: 60, tug: 70, box: 42, sheet: 1024, rails: 60, tree: 34, mid: 140, trees: 0.8 },
-    TABLET: { crane: 110, gantry: 80, ship: 130, edge: 80, gate: 80, tug: 90, box: 58, sheet: 1024, rails: 90, tree: 45, mid: 160, trees: 1 },
-    DESKTOP: { crane: 220, gantry: 140, ship: 260, edge: 140, gate: 140, tug: 160, box: 90, sheet: 2048, rails: 150, tree: 60, mid: 180, trees: 1 } };
+    PHONE_LOW: { crane: 40, gantry: 30, ship: 45, edge: 30, gate: 35, tug: 40, box: 26, sheet: 1024, rails: 40, tree: 0, mid: 60, mids: 75, dot: 150, trees: 0.14, brush: [24, 0, 1] },
+    PHONE_MED: { crane: 75, gantry: 60, ship: 90, edge: 60, gate: 60, tug: 70, box: 42, sheet: 1024, rails: 60, tree: 21, mid: 120, mids: 210, dot: 230, trees: 0.6, brush: [60, 12, 0.55] },
+    TABLET: { crane: 110, gantry: 80, ship: 130, edge: 80, gate: 80, tug: 90, box: 58, sheet: 1024, rails: 90, tree: 28, mid: 160, mids: 360, dot: 300, trees: 0.7, brush: [90, 22, 1] },
+    DESKTOP: { crane: 220, gantry: 140, ship: 260, edge: 140, gate: 140, tug: 160, box: 90, sheet: 2048, rails: 150, tree: 60, mid: 180, mids: 900, dot: 450, trees: 1, brush: [90, 30, 1] } };
 LEVELS.IGPU = { ...LEVELS.TABLET, sheet: 2048 };
 const levelOf = profile => { const p = String(profile || 'DESKTOP_HIGH'); return LEVELS[p] || LEVELS[p.replace('TABLET_LOW', 'PHONE_MED').split('_')[0]] || LEVELS.PHONE_MED; };
 
 export function installNorth({ THREE: T, CANNON: C = null, scene, physicsWorld = null, player = null, profile, material = null, sunVector = null, bodyCap = null, worker: wanted = true }) {
-    const L = levelOf(profile), low = /LOW/.test(String(profile)), stats = { state: 'idle', builds: 0, disposals: 0, slices: [], maxSliceMs: 0, loadMs: 0, triangles: 0, shown: 0, near: 0, live: 0, peak: 0, dropped: 0, trees: 0 };
+    const L = levelOf(profile), low = /LOW/.test(String(profile)), phone = low || /PHONE/.test(profile), stats = { state: 'idle', builds: 0, disposals: 0, slices: [], maxSliceMs: 0, loadMs: 0, triangles: 0, shown: 0, near: 0, live: 0, peak: 0, dropped: 0, trees: 0 };
     let state = 'idle', gen = 0, kit = null, view = null, loading = null;
 
     // ---- jobs: in the worker, or here in slices
@@ -51,7 +54,7 @@ export function installNorth({ THREE: T, CANNON: C = null, scene, physicsWorld =
     const forget = function () { this.array = null; };
     function geometry(v) {
         const g = new T.BufferGeometry(), put = (name, a, n, norm) => { const b = new T.BufferAttribute(a, n, norm); b.onUpload(forget); g.setAttribute(name, b); };
-        put('position', v.position, 3); if (v.normal) put('normal', v.normal, 4, true); if (v.color) put('tint', v.color, 4, true); if (v.uv) put('sheet', v.uv, 2, true); if (v.kind) put('kind', v.kind, 4); if (v.skin) put('uv', v.skin, 2);
+        put('position', v.position, 3); if (v.normal) put('normal', v.normal, 4, true); if (v.color) put('tint', v.color, 4, true); if (v.uv) put('sheet', v.uv, 2, true); if (v.kind) put('kind', v.kind, 4); for (const k of ['form1', 'form2', 'form3']) if (v[k]) put(k, v[k], 3); if (v.skin) put('uv', v.skin, 2);
         const i = new T.BufferAttribute(v.index, 1); i.onUpload(forget); g.setIndex(i); g.userData = { all: v.index.length, bulk: v.bulk ?? v.index.length };
         g.boundingSphere = v.sphere ? new T.Sphere(new T.Vector3(v.sphere[0], v.sphere[1], v.sphere[2]), v.sphere[3]) : new T.Sphere(new T.Vector3((PORT.x0 + PORT.x1) / 2, 0, PORT.face), 1000); return g;
     }
@@ -64,18 +67,18 @@ export function installNorth({ THREE: T, CANNON: C = null, scene, physicsWorld =
 
     async function build() {
         const mine = ++gen, t0 = performance.now(); state = stats.state = 'loading'; const P = plan();
-        const mats = createMaterials(T, { low: low || /PHONE/.test(profile), normals: !low, sharp: /DESKTOP|IGPU/.test(profile) ? 8 : low ? 1 : 4 }), group = new T.Group(); group.name = 'W2 north'; group.matrixAutoUpdate = false;
+        const mats = createMaterials(T, { low: phone, normals: !low, sharp: /DESKTOP|IGPU/.test(profile) ? 8 : low ? 1 : 4 }), group = new T.Group(); group.name = 'W2 north'; group.matrixAutoUpdate = false;
         kit = { mats, group, geo: {}, things: [], always: [], boxes: null, masts: null, halos: null, glow: [], x: NaN, y: NaN, z: NaN, wait: [] };
         const mineOnly = v => { if (mine !== gen) throw null; return v; };
-        const shape = (name, args) => job(name, args).then(mineOnly).then(v => new Promise(next => kit.wait.push(() => { const t = performance.now(); if (v.glow?.length && !/crane|Far/.test(name)) kit.glow.push([name, v.glow]); kit.geo[name] = geometry(v); if (v.points) kit.woods = v.points; if (v.lo) kit.geo[name].userData.bounds = [v.lo, v.hi]; v = null; spent(performance.now() - t); next(name); })));
+        const shape = (name, args) => job(name, args).then(mineOnly).then(v => new Promise(next => kit.wait.push(() => { const t = performance.now(); if (v.glow?.length && !/crane|Far/.test(name)) kit.glow.push([name, v.glow]); kit.geo[name] = geometry(v); if (v.points) kit.woods = v.points; if (v.at) kit.plants = { at: v.at, mark: v.mark, cells: v.cells }; if (v.lo) kit.geo[name].userData.bounds = [v.lo, v.hi]; v = null; spent(performance.now() - t); next(name); })));
         const image = (name, size) => job(name, { size }).then(mineOnly).then(v => new Promise(next => kit.wait.push(() => { mats.take(name, v); next(); })));
         // First what one sees from far away.
-        const first = [image('noise'), image('signs'), image('light', low ? 512 : 1024), image('containers', L.sheet), low ? null : image('relief', L.sheet), shape('container0'), shape('base'), shape('wire'), shape('mast'), shape('asphalt'), shape('ground'), shape('over'), shape('lines'), shape('overLines'), shape('woods'), shape('treeMid'), shape('treeFar')];
+        const first = [image('noise'), image('signs'), image('light', low ? 512 : 1024), image('containers', L.sheet), low ? null : image('relief', L.sheet), shape('container0'), shape('base'), shape('wire'), shape('mast'), shape('asphalt'), shape('ground'), shape('over'), shape('lines'), shape('overLines'), shape('woods'), shape('treeMid'), shape('treeFar'), shape('treeDot')];
         const units = [];
         for (const c of CRANES) units.push([L.crane, [['body', place(c)], ['boom', boomAt(c)], ['own' + c.id, place(c)]], 'crane' + c.id]);
         GANTRIES.forEach((c, i) => units.push([L.gantry, [['gantry' + i]], 'gantryFar' + i])); units.push([L.ship, [['shipA'], ['shipB']], 'shipFar'], [L.tug, [['tug']], 'tugFar']);
         for (const c of GATES) units.push([L.gate, [['gate' + c.id]], 'gateFar' + c.id]); for (let i = 0; i < SEGMENTS; i++) units.push([L.edge, [['edge' + i]], 'edgeFar' + i]); units.push([L.rails, [['rails']], 'railsFar']);
-        const far = units.map(u => shape(u[2])), seen = new Set(), near = [shape('container1'), L.tree ? shape('tree') : null]; for (const u of units) for (const [n] of u[1]) if (!seen.has(n)) { seen.add(n); near.push(shape(n)); }
+        const far = units.map(u => shape(u[2])), seen = new Set(), near = [shape('container1'), shape('brush'), L.tree ? shape('tree') : null]; for (const u of units) for (const [n] of u[1]) if (!seen.has(n)) { seen.add(n); near.push(shape(n)); }
         for (const p of [...first, ...far, ...near]) if (p) p.catch(() => {});      // given up half way: nobody waits for them any more
         await Promise.all([...first, ...far]); mineOnly();
         const G = kit.geo; for (const n of ['base', 'ground', 'asphalt', 'over']) { const m = solid(G[n], null, n); m.visible = true; m.renderOrder = n === 'base' ? -7 : -6; if (n === 'over') m.material = mats.over; if (n !== 'base') m.castShadow = false; kit.always.push(m); }
@@ -88,7 +91,7 @@ export function installNorth({ THREE: T, CANNON: C = null, scene, physicsWorld =
         scene.add(group); state = stats.state = 'ready'; stats.farMs = performance.now() - t0;
         await Promise.all(near); mineOnly();
         for (const t of kit.things) t.near = t.near.map(([n, m]) => solid(G[n], m, n));
-        const near1 = kit.boxes.near; near1.geometry.dispose(); near1.geometry = clad(G.container1, near1.userData.livery); near1.userData.ready = true; if (kit.trees.near) { const m = kit.trees.near; m.geometry.dispose(); m.geometry = G.tree; m.userData.ready = true; }
+        const near1 = kit.boxes.near; near1.geometry.dispose(); near1.geometry = clad(G.container1, near1.userData.livery); near1.userData.ready = true; if (kit.trees.near) { const m = kit.trees.near; m.geometry.dispose(); m.geometry = G.tree; G.tree.setAttribute('form', m.userData.form); m.userData.ready = true; } brushOf();
         halos(); worker?.terminate(); worker = null; kit.done = true; kit.x = NaN; stats.builds++; stats.loadMs = performance.now() - t0; state = stats.state = 'whole';
     }
     // From near to far, so that what is hidden is not painted first: a counting sort by distance, 4 m a step.
@@ -116,16 +119,43 @@ export function installNorth({ THREE: T, CANNON: C = null, scene, physicsWorld =
     }
     // ---- trees: one shape as instances, the near ones in a fuller form
     function treesOf() {
-        const W = kit.woods, all = W.length / 5, n = Math.floor(all * L.trees), X = new Float32Array(n * 3), M = new Float32Array(n * 16), Q = new Float32Array(n * 3);
-        for (let i = 0; i < n; i++) { const k = Math.floor(i / L.trees) * 5, [x, y, z, s, a] = [W[k], W[k + 1], W[k + 2], W[k + 3], W[k + 4]], bush = s < 0.5, c = Math.cos(a) * s, d = Math.sin(a) * s, o = i * 16, h = s * (bush ? 0.85 : 0.92 + 0.22 * ((i * 37) % 11) / 11), v = 0.86 + 0.3 * ((i * 53) % 17) / 17; X[i * 3] = x; X[i * 3 + 1] = y; X[i * 3 + 2] = z; M[o] = c; M[o + 2] = -d; M[o + 5] = h; M[o + 8] = d; M[o + 10] = c; M[o + 12] = x; M[o + 13] = y - (bush ? 2.6 * h : 0); M[o + 14] = z; M[o + 15] = 1; const warm = ((i * 29) % 13) / 13, brown = warm > 0.74 ? 1 : warm * 0.5; Q[i * 3] = v * (1 + 0.42 * brown); Q[i * 3 + 1] = v * (1 - 0.08 * brown); Q[i * 3 + 2] = v * (0.94 - 0.14 * brown); }
-        const cap = Math.min(n, 220), mesh = (g, size, name) => { const m = casts(new T.InstancedMesh(g, kit.mats.leaf, size)); m.instanceColor = new T.InstancedBufferAttribute(new Float32Array(size * 3), 3); m.count = 0; m.frustumCulled = false; m.matrixAutoUpdate = false; m.renderOrder = -8; m.name = 'W2 north trees ' + name; kit.group.add(m); return m; };
-        kit.woods = null; stats.trees = n; kit.trees = { n, X, M, Q, cap, far: Object.assign(mesh(kit.geo.treeFar, n, 'far'), { castShadow: false }), mid: mesh(kit.geo.treeMid, n, 'middle'), near: L.tree ? mesh(new T.BufferGeometry(), cap, 'near') : null, pick: new Uint8Array(n) }; if (kit.trees.near) kit.trees.near.visible = false;
+        const W = kit.woods, all = W.length / 5, n = Math.floor(all * L.trees), X = new Float32Array(n * 3), M = new Float32Array(n * 16), Q = new Float32Array(n * 3), F = new Uint8Array(n), HUE = [[1, 1, 1], [0.86, 1.0, 0.92], [0.70, 0.86, 0.80], [1.16, 1.14, 1.22]];
+        for (let i = 0; i < n; i++) { const k = i * 5, [x, y, z, s, a] = [W[k], W[k + 1], W[k + 2], W[k + 3], W[k + 4]], bush = s < 0.5, c = Math.cos(a) * s, d = Math.sin(a) * s, o = i * 16, h = s * (bush ? 0.85 : 0.92 + 0.22 * ((i * 37) % 11) / 11), v = 0.86 + 0.3 * ((i * 53) % 17) / 17; X[i * 3] = x; X[i * 3 + 1] = y; X[i * 3 + 2] = z; M[o] = c; M[o + 2] = -d; M[o + 5] = h; M[o + 8] = d; M[o + 10] = c; M[o + 12] = x; M[o + 13] = y - (bush ? 2.6 * h : 0); M[o + 14] = z; M[o + 15] = 1; const form = Math.floor(a / TAU), warm = ((i * 29) % 13) / 13, brown = (warm > 0.74 ? 1 : warm * 0.5) * (form ? 0.25 : 1), H = HUE[form]; F[i] = form; Q[i * 3] = v * H[0] * (1 + 0.42 * brown); Q[i * 3 + 1] = v * H[1] * (1 - 0.08 * brown); Q[i * 3 + 2] = v * H[2] * (0.94 - 0.14 * brown); }
+        const cap = Math.min(n, 220), mesh = (g, size, name, order) => { const m = casts(new T.InstancedMesh(g, kit.mats.leaf, size)), form = m.userData.form = new T.InstancedBufferAttribute(new Uint8Array(size), 1); form.setUsage(T.DynamicDrawUsage); g.setAttribute('form', form); m.customDepthMaterial = kit.mats.shade; m.instanceColor = new T.InstancedBufferAttribute(new Float32Array(size * 3), 3); m.count = 0; m.frustumCulled = false; m.matrixAutoUpdate = false; m.renderOrder = -8; m.name = 'W2 north trees ' + name; m.receiveShadow = !phone && order < 3 && order > 0; m.onBeforeRender = (r, s, camera) => { if (camera === view) m.count = kit.trees.seen[order]; }; m.onAfterRender = m.onBeforeShadow = () => { m.count = kit.trees.all[order]; }; kit.group.add(m); return m; };
+        kit.woods = null; stats.trees = n; kit.trees = { n, X, M, Q, F, cap, far: Object.assign(mesh(kit.geo.treeFar, n, 'far', 0), { castShadow: false }), mid: mesh(kit.geo.treeMid, n, 'middle', 1), near: L.tree ? mesh(new T.BufferGeometry(), cap, 'near', 2) : null, dot: Object.assign(mesh(kit.geo.treeDot, n, 'dots', 3), { castShadow: false }), pick: new Uint8Array(n), away: new Uint8Array(n), seen: [0, 0, 0, 0], all: [0, 0, 0, 0] }; if (kit.trees.near) kit.trees.near.visible = false;
     }
-    function sortTrees(x, z, force) {
-        const K = kit.trees; if (!K) return; const ready = K.near?.userData.ready; let changed = force || !K.sorted || (x - K.x) ** 2 + (z - K.z) ** 2 > 900, count = 0; K.sorted = true;
-        for (let i = 0; i < K.n; i++) { const d = (K.X[i * 3] - x) ** 2 + (K.X[i * 3 + 2] - z) ** 2, was = K.pick[i], q = ready && d < (was === 2 ? L.tree + 3 : L.tree) ** 2 && count < K.cap ? 2 : d < (was ? L.mid + 6 : L.mid) ** 2 ? 1 : 0; if (q === 2) count++; if (q !== was) { K.pick[i] = q; changed = true; } } if (!changed) return; K.x = x; K.z = z; const at = [0, 0, 0], form = [K.far, K.mid, K.near], S = nearest(K.n, K.X, 3, 0, x, z);
-        for (let q = 0; q < K.n; q++) { const i = S[q], m = form[K.pick[i]], k = at[K.pick[i]]++; m.instanceMatrix.array.set(K.M.subarray(i * 16, i * 16 + 16), k * 16); m.instanceColor.array.set(K.Q.subarray(i * 3, i * 3 + 3), k * 3); }
-        form.forEach((m, i) => { if (!m) return; const n = at[i]; m.count = n; m.visible = n > 0; m.instanceMatrix.needsUpdate = m.instanceColor.needsUpdate = true; });
+    // Those in view stand first in each mesh: the picture takes only them, the shadows all.
+    const LOOK = 0.19, heading = e => { const l = Math.hypot(e[8], e[10]) || 1, up = Math.abs(e[9]) > 0.5, E = view.projectionMatrix.elements; return [-e[8] / l, -e[10] / l, up ? 9 : Math.atan(1 / E[0]) + LOOK]; };
+    function sortTrees(x, z, force, [ux, uz, half]) {
+        const K = kit.trees; if (!K) return; const ready = K.near?.userData.ready; let changed = force || !K.sorted || (x - K.x) ** 2 + (z - K.z) ** 2 > 900 || ux * K.ux + uz * K.uz < 0.9925 || Math.abs(half - K.half) > 0.02, count = 0; K.sorted = true;
+        // So many in the middle form and no more: the circle ends where the last of them stands.
+        const S = nearest(K.n, K.X, 3, 0, x, z); let reach = L.mid; { let c = 0; for (let q = 0; q < K.n; q++) if (++c > L.mids) { reach = Math.min(reach, step4[S[q]] * 4 - 6); break; } } const step = (reach + 6) ** 2;
+        for (let i = 0; i < K.n; i++) { const d = (K.X[i * 3] - x) ** 2 + (K.X[i * 3 + 2] - z) ** 2, was = K.pick[i], q = ready && d < (was === 2 ? L.tree + 3 : L.tree) ** 2 && count < K.cap ? 2 : d < (was === 1 || was === 2 ? step : reach ** 2) ? 1 : d > (was === 3 ? L.dot - 8 : L.dot) ** 2 ? 3 : 0; if (q === 2) count++; if (q !== was) { K.pick[i] = q; changed = true; } } if (!changed) return; Object.assign(K, { x, z, ux, uz, half }); const at = [0, 0, 0, 0], seen = K.seen = [0, 0, 0, 0], away = K.away, form = [K.far, K.mid, K.near, K.dot];
+        for (let i = 0; i < K.n; i++) { const dx = K.X[i * 3] - x, dz = K.X[i * 3 + 2] - z, d = Math.hypot(dx, dz), a = half + 5 / Math.max(d, 5); away[i] = d < 14 || a >= Math.PI || dx * ux + dz * uz > Math.cos(a) * d ? 0 : 1; }
+        for (let turn = 0; turn < 2; turn++) for (let q = 0; q < K.n; q++) { const i = S[q]; if (away[i] !== turn) continue; if (!turn) seen[K.pick[i]]++; const m = form[K.pick[i]], k = at[K.pick[i]]++; m.instanceMatrix.array.set(K.M.subarray(i * 16, i * 16 + 16), k * 16); m.instanceColor.array.set(K.Q.subarray(i * 3, i * 3 + 3), k * 3); m.userData.form.array[k] = K.F[i]; }
+        form.forEach((m, i) => { if (!m) return; const n = K.all[i] = m.count = at[i]; m.visible = n > 0; m.instanceMatrix.needsUpdate = m.instanceColor.needsUpdate = m.userData.form.needsUpdate = true; });
+    }
+    // ---- grass, flowers, ferns, shrubs: those in front of the eye, each until its own distance (its rank), the nearest with bent blades
+    const CAPS = [900, 9000, 900];
+    function brushOf() {
+        if (!kit.plants) return; const base = [blades(9, true), blades(4, false), null], list = [];
+        base.forEach((b, i) => {
+            const g = new T.InstancedBufferGeometry(); if (b) { g.setAttribute('blade', new T.BufferAttribute(b.blade, 4)); g.setAttribute('position', new T.BufferAttribute(new Float32Array(b.blade.length / 4 * 3), 3)); g.setIndex(new T.BufferAttribute(b.index, 1)); } else { const s = kit.geo.brush; for (const k of ['position', 'normal', 'tint']) g.setAttribute(k, s.getAttribute(k)); g.setIndex(s.index); }
+            const n = CAPS[i] * (L.brush[0] > 60 ? 2 : 1), at = new T.InstancedBufferAttribute(new Float32Array(n * 4), 4), mark = new T.InstancedBufferAttribute(new Uint8Array(n * 4), 4); for (const a of [at, mark]) a.setUsage(T.DynamicDrawUsage); g.setAttribute('at', at); g.setAttribute('mark', mark); g.instanceCount = 0; g.boundingSphere = new T.Sphere(new T.Vector3(30, 0, -1780), 1000);
+            const m = new T.Mesh(g, b ? kit.mats.grass : kit.mats.shrub); m.name = 'W2 north ' + ['grass near', 'grass', 'shrubs'][i]; m.frustumCulled = false; m.matrixAutoUpdate = false; m.receiveShadow = !low; m.renderOrder = -9; m.userData = { at, mark, n, count: 0 }; m.visible = false; m.layers.mask = 0; kit.group.add(m); list.push(m);
+        });
+        kit.brush = { list, x: NaN }; kit.veil.push({ key: 'grass', list: list.slice(0, 2) }, { key: 'shrubs', list: list.slice(2) });
+    }
+    function sortBrush(renderer, x, y, z, e) {
+        const K = kit.brush, P = kit.plants, U = kit.mats.shared.uBrush.value, [reach, fine, share] = L.brush, fx = -e[8], fy = -e[9], fz = -e[10], l = Math.hypot(fx, fz) || 1; if (!K) return; const pixels = renderer.domElement?.height || 720, E = view.projectionMatrix.elements; U.set(reach, fine, 4, 1 / (E[5] * pixels));
+        const half = Math.min(Math.PI, (Math.abs(fy) > 0.5 ? 9 : Math.atan(1 / E[0]) + 0.19)), ux = fx / l, uz = fz / l; if ((x - K.x) ** 2 + (y - K.y) ** 2 + (z - K.z) ** 2 < 4 && ux * K.ux + uz * K.uz > 0.9925 && Math.abs(half - K.half) < 0.02) return; Object.assign(K, { x, y, z, ux, uz, half });
+        const cos = Math.cos(half), R = reach + 2, count = [0, 0, 0], F = FIELD, i0 = Math.max(0, Math.floor((x - R - F.x0) / CELL)), i1 = Math.min(F.nx - 1, Math.floor((x + R - F.x0) / CELL)), j0 = Math.max(0, Math.floor((z - R - F.z0) / CELL)), j1 = Math.min(F.nz - 1, Math.floor((z + R - F.z0) / CELL)), keep = share * 256; let over = 0;
+        for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) {
+            const cx = F.x0 + (i + 0.5) * CELL - x, cz = F.z0 + (j + 0.5) * CELL - z, cd = Math.hypot(cx, cz); if (cd > R + 11.4 || cd > 26 && cx * ux + cz * uz < Math.cos(Math.min(Math.PI, half + Math.asin(11.4 / cd))) * cd) continue; const c = j * F.nx + i;
+            for (let k = P.cells[c]; k < P.cells[c + 1]; k++) { const o = k * 4; if (P.mark[o + 2] >= keep) continue; const dx = P.at[o] - x, dy = P.at[o + 1] - y, dz = P.at[o + 2] - z, lim = reach * (0.3 + 0.7 * P.mark[o + 3] / 255) + 2, d2 = dx * dx + dy * dy + dz * dz; if (d2 > lim * lim) continue; const d = Math.hypot(dx, dz); if (d > 7 && dx * ux + dz * uz < cos * d) continue;
+                const f = P.mark[o] === PLANT.SHRUB ? 2 : d2 < fine * fine ? 0 : 1, m = K.list[f].userData, q = count[f]; if (q >= m.n) { over++; continue; } count[f]++; for (let a = 0; a < 4; a++) { m.at.array[q * 4 + a] = P.at[o + a]; m.mark.array[q * 4 + a] = P.mark[o + a]; } }
+        }
+        stats.brush = count; stats.brushOver = over; K.list.forEach((m, i) => { const { at, mark } = m.userData; m.geometry.instanceCount = count[i]; m.visible = count[i] > 0; for (const a of [at, mark]) { a.clearUpdateRanges(); a.addUpdateRange(0, count[i] * 4); a.needsUpdate = true; } });
     }
 
     // ---- colliders: the nearest few of the plan's boxes are bodies, round the player and round the car
@@ -159,7 +189,10 @@ export function installNorth({ THREE: T, CANNON: C = null, scene, physicsWorld =
     // ---- frames
     const outside = (b, x, y, z) => Math.hypot(Math.max(b[0][0] - x, 0, x - b[1][0]), Math.max(b[0][1] - y, 0, y - b[1][1]), Math.max(b[0][2] - z, 0, z - b[1][2]));
     const away = (x, z) => Math.hypot(Math.max(PORT.x0 - 70 - x, 0, x - PORT.x1 - 70), Math.max(PORT.face - 40 - z, 0, z + 1920));
+    // The wind blows with the time of the frames that go by; gates that compare pictures hold it.
+    let last = 0, clock = 0;
     function update(x, z, u = x, v = z, force = false) {
+        { const t = performance.now(); clock = (clock + Math.min(50, t - last) / 1000) % 3600; last = t; if (kit) kit.mats.shared.uTime.value = kit.calm ? 0 : clock; }
         const d = Math.min(away(x, z), away(u, v)); if (d > REACH.unload) { if (state !== 'idle') dispose(); return; }
         if (state === 'idle') { if (d <= REACH.load) load(); return; }
         step(); colliders(x, z, u, v, force); climb();
@@ -171,14 +204,15 @@ export function installNorth({ THREE: T, CANNON: C = null, scene, physicsWorld =
     // Before a frame is drawn: the forms for this eye.
     function attach(renderer, camera = renderer) {
         view = camera; if (!kit || !kit.boxes) return; if (kit.veil?.length) for (const m of kit.veil.shift().list) m.layers.mask = 1; const e = view.matrixWorld.elements, x = e[12], y = e[13], z = e[14], up = sunVector ? sunVector.y / (Math.hypot(sunVector.x, sunVector.y, sunVector.z) || 1) : 1;
-        const night = kit.mats.shared.uNight.value = kit.night ?? Math.min(1, Math.max(0, (0.24 - up) / 0.30)); const anew = kit.x !== kit.x, far = kit.trees && (anew || (x - kit.tx) ** 2 + (z - kit.tz) ** 2 > 6 || kit.tx === undefined); sortBoxes(x, y, z, anew); if (far) { kit.tx = x; kit.tz = z; sortTrees(x, z, anew); }
+        const night = kit.mats.shared.uNight.value = kit.night ?? Math.min(1, Math.max(0, (0.24 - up) / 0.30)); const anew = kit.x !== kit.x, far = kit.trees && (anew || (x - kit.tx) ** 2 + (z - kit.tz) ** 2 > 6 || kit.tx === undefined); sortBoxes(x, y, z, anew); const look = heading(e); if (far || kit.trees && (look[0] * kit.trees.ux + look[1] * kit.trees.uz < 0.9925 || Math.abs(look[2] - kit.trees.half) > 0.02)) { kit.tx = x; kit.tz = z; sortTrees(x, z, anew, look); }
+        sortBrush(renderer, x, y, z, e);
         if (kit.done) for (const t of kit.things) { const d = outside(t.box, x, y, z), on = d < t.reach + (t.on ? 5 : 0); if (on !== t.on) { t.on = on; t.far.visible = !on; for (const m of t.near) m.visible = on; } }
         if (kit.halos) kit.halos.visible = night > 0.03;
     }
     const load = () => loading ||= build().catch(e => { if (e) { console.error('north', e); dispose(); } });
     function dispose() {
         gen++; loading = null; worker?.terminate(); worker = null; waiting.clear(); queue = []; current = null;
-        if (kit) { scene.remove(kit.group); for (const g of Object.values(kit.geo)) g.dispose(); kit.halos?.geometry.dispose(); if (kit.boxes) { kit.boxes.far.dispose(); kit.boxes.near.geometry.dispose(); kit.boxes.near.dispose(); } kit.masts?.dispose(); kit.trees?.far.dispose(); kit.trees?.mid.dispose(); if (kit.trees?.near) { kit.trees.near.geometry.dispose(); kit.trees.near.dispose(); } kit.mats.dispose(); kit = null; }
+        if (kit) { scene.remove(kit.group); for (const g of Object.values(kit.geo)) g.dispose(); kit.halos?.geometry.dispose(); if (kit.boxes) { kit.boxes.far.dispose(); kit.boxes.near.geometry.dispose(); kit.boxes.near.dispose(); } kit.masts?.dispose(); kit.trees?.far.dispose(); kit.trees?.mid.dispose(); kit.trees?.dot.dispose(); if (kit.trees?.near) { kit.trees.near.geometry.dispose(); kit.trees.near.dispose(); } for (const m of kit.brush?.list || []) m.geometry.dispose(); kit.mats.dispose(); kit = null; }
         for (const b of [...used.keys()]) drop(b); boxes = null; lastX = NaN;
         if (state !== 'idle') stats.disposals++; state = stats.state = 'idle'; stats.near = 0;
     }
@@ -196,7 +230,7 @@ export function installNorth({ THREE: T, CANNON: C = null, scene, physicsWorld =
     }
     // Built without frames going by: at the start of the game and in the checks.
     async function pump(done) { load(); while (state !== 'idle' && !done()) { step(); await new Promise(r => setTimeout(r, 4)); } return state; }
-    return { stats, update, attach, dispose, load: () => pump(() => state === 'whole' || state === 'ready'), clampCamera, spawn: SPAWN, map: mapLayer(), land, floorAt, get solids() { return SOLIDS(); }, liveBodies: () => [...used.keys()].map(b => b.body), get settled() { return state === 'whole' && !kit.veil.length; }, get group() { return kit?.group ?? null; }, get mats() { return kit?.mats ?? null; }, icon: ICON, get label() { return portName(); }, get state() { return state; }, get kit() { return kit; }, get plan() { return plan(); }, levels: L, set night(v) { if (kit) kit.night = v; },
+    return { stats, update, attach, dispose, load: () => pump(() => state === 'whole' || state === 'ready'), clampCamera, spawn: SPAWN, map: mapLayer(), land, floorAt, get solids() { return SOLIDS(); }, liveBodies: () => [...used.keys()].map(b => b.body), get settled() { return state === 'whole' && !kit.veil.length; }, get group() { return kit?.group ?? null; }, get mats() { return kit?.mats ?? null; }, icon: ICON, get label() { return portName(); }, get state() { return state; }, get kit() { return kit; }, get plan() { return plan(); }, levels: L, set night(v) { if (kit) kit.night = v; }, set calm(v) { if (kit) kit.calm = v; },
         settle: () => pump(() => state === 'whole') };
 }
 export { PAINT_AT };

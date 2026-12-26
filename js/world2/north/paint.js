@@ -5,7 +5,7 @@ import { PAINT_AT, POOLS } from './plan.js';
 import { furniture } from './roads.js';
 
 const canvas = (w, h) => { const c = typeof OffscreenCanvas !== 'undefined' ? new OffscreenCanvas(w, h) : Object.assign(document.createElement('canvas'), { width: w, height: h }); return [c, c.getContext('2d', { willReadFrequently: false })]; };
-const FONT = 'Arial, "Liberation Sans", Roboto, sans-serif', HAN = '"PingFang TC", "Noto Sans TC", "Noto Sans CJK TC", "Microsoft JhengHei", "WenQuanYi Zen Hei", sans-serif';
+const FONT = 'Arial, "Liberation Sans", Roboto, sans-serif';
 export const LIVERIES = [['#a8392a', '#f4eee2', 'HALYARD', 'HLY'], ['#1f4f86', '#f2f4f5', 'NORDHAV', 'NDH'], ['#2f6e4f', '#efe9d6', 'VESTAGREEN', 'VGR'], ['#d8d5cb', '#b5342a', 'KOMOREBI LINE', 'KMR'], ['#d9822b', '#1d2733', 'SOLMARA', 'SLM'], ['#6b2c3b', '#f0d9a6', 'CASSOWARY', 'CSW'], ['#4d5a63', '#dfe4e6', 'GREYLAG', 'GRL'], ['#2a8a98', '#f7f7f2', 'PELICANE', 'PLC']];
 // The parts of a container in the sheet, in 1/2048 of its width: long side, doors, front end, roof.
 export const SKIN = { side: [0, 1080], door: [1088, 1344], end: [1352, 1608], roof: [1616, 2040] };
@@ -47,32 +47,32 @@ export function* relief(size) {
     g.putImageData(im, 0, 0); return c;
 }
 
-// 3. Signs and letters, on a sheet of 1024. The table is fixed, so that geometry and picture agree without waiting.
+// 3. Signs and letters, in English only, on a sheet of 1024. The table is fixed, so that geometry and picture agree without waiting.
 const SHEET = 1024, cells = []; export const SIGN = {}; {
     let y = 0; const put = (id, w, h, bg, fg, text, px, sub) => { cells.push([id, 0, y, w, h, bg, fg, text, px, sub]); SIGN[id] = [0.5 / SHEET, (y + 0.5) / SHEET, (w - 0.5) / SHEET, (y + h - 0.5) / SHEET]; y += h + 4; };
     const row = (list, h) => { let x = 0; for (const [id, w, bg, fg, text, px, sub] of list) { cells.push([id, x, y, w, h, bg, fg, text, px, sub]); SIGN[id] = [(x + 0.5) / SHEET, (y + 0.5) / SHEET, (x + w - 0.5) / SHEET, (y + h - 0.5) / SHEET]; x += w + 4; } y += h + 4; };
     put('port', 1024, 88, '#c23a22', '#ffffff', 'NORTH  COAST  TERMINAL', 64);
-    put('gate', 1024, 150, '#17384c', '#ffffff', '北岸貨櫃港', 84, 'NORTH COAST CONTAINER TERMINAL');
+    put('gate', 1024, 150, '#17384c', '#ffffff', 'CONTAINER PORT', 88, 'NORTH COAST TERMINAL');
     put('hull', 1024, 150, null, '#eeeae0', 'N O R D H A V', 138);
     put('ship', 1024, 100, null, '#eeeae0', 'SKUA EXPRESS', 92);
     row([1, 2, 3, 4].map(i => ['q' + i, 250, '#f3f1ea', '#1d2a36', 'NC 0' + i, 62]), 80);
     row([['swl', 330, '#e0b02c', '#15181c', '40 t  SWL', 58], ['yard', 330, '#e0b02c', '#15181c', '35 t  SWL', 58], ['tug', 340, null, '#f2efe6', 'PETREL', 72]], 76);
-    row([['home', 330, null, '#eeeae0', 'NORTH COAST', 44], ['slow', 160, '#f4f3ee', '#1a1c1e', '20', 78], ['stop', 330, '#f4f3ee', '#b3261e', '登記 CHECK-IN', 38], ['out', 180, '#1c6b43', '#ffffff', '出口 EXIT', 34]], 86);
+    row([['home', 330, null, '#eeeae0', 'NORTH COAST', 44], ['slow', 160, '#f4f3ee', '#1a1c1e', '20', 78], ['stop', 330, '#f4f3ee', '#b3261e', 'CHECK-IN', 56], ['out', 180, '#1c6b43', '#ffffff', 'EXIT', 58]], 86);
     row(['A1', 'A2', 'A3', 'A4', 'A5', 'A6', 'A7', 'A8', 'B1', 'B2', 'B3', 'B4', 'B5', 'B6', 'B7', 'B8'].map(t => [t, 59, '#1f2a33', '#f2c230', t, 40]), 60);
     put('draught', 40, 180, null, '#eeeae0', '', 0); y -= 184;
     // Names on the direction boards; stage 2 uses the last three.
-    const B = (id, x, dy, han, en) => { cells.push(['to-' + id, x, y + dy, 270, 89, '#0d5b3a', '#f2f4ee', han, 46, en]); SIGN['to-' + id] = [(x + 0.5) / SHEET, (y + dy + 0.5) / SHEET, (x + 269.5) / SHEET, (y + dy + 88.5) / SHEET]; };
-    B('port', 48, 0, '貨櫃港', 'Container Port'); B('tokyo', 324, 0, '東京城', 'Tokyo City'); B('store', 600, 0, '倉庫區', 'Warehouses'); B('fish', 48, 93, '漁港', 'Fishing Harbour'); B('yard', 324, 93, '造船廠', 'Shipyard');
-    cells.push(['halt', 600, y + 93, 88, 88, '#b3202a', '#ffffff', '停', 62]); SIGN.halt = [600.5 / SHEET, (y + 93.5) / SHEET, 687.5 / SHEET, (y + 180.5) / SHEET];
+    const B = (id, x, dy, name) => { cells.push(['to-' + id, x, y + dy, 270, 89, '#006b3f', '#ffffff', name, 46]); SIGN['to-' + id] = [(x + 0.5) / SHEET, (y + dy + 0.5) / SHEET, (x + 269.5) / SHEET, (y + dy + 88.5) / SHEET]; };
+    B('port', 48, 0, 'Container Port'); B('tokyo', 324, 0, 'Tokyo City'); B('store', 600, 0, 'Warehouses'); B('fish', 48, 93, 'Fishing Harbor'); B('yard', 324, 93, 'Shipyard');
+    cells.push(['halt', 600, y + 93, 88, 40, '#b3202a', '#ffffff', 'STOP', 34]); SIGN.halt = [600.5 / SHEET, (y + 93.5) / SHEET, 687.5 / SHEET, (y + 132.5) / SHEET];
 }
 export function* signs() {
     const [c, g] = canvas(SHEET, SHEET); g.textAlign = 'center'; g.textBaseline = 'middle';
     // Without a plate the cell holds letters only, white on black: the shader lays them on the paint behind.
     for (const [id, x, y, w, h, bg, ink, text, px, sub] of cells) {
         const fg = bg ? ink : '#fff'; g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip(); g.fillStyle = bg || '#000'; g.fillRect(x, y, w, h);
-        g.fillStyle = fg; const han = /[\u4e00-\u9fff]/.test(text); g.font = `bold ${px}px ${han ? HAN : FONT}`;
+        g.fillStyle = fg; g.font = `bold ${px}px ${FONT}`;
         if (id === 'draught') { g.font = `bold 20px ${FONT}`; for (let m = 0; m < 8; m++) g.fillText(String(m + 6), x + w / 2, y + h - 12 - m * 22); }
-        else if (id === 'slow') { g.beginPath(); g.arc(x + w / 2, y + h / 2, 38, 0, TAU); g.lineWidth = 9; g.strokeStyle = '#c22a1e'; g.stroke(); g.font = `bold 44px ${FONT}`; g.fillText(text, x + w / 2, y + h / 2 + 2); }
+        else if (id === 'slow') { g.lineWidth = 5; g.strokeStyle = fg; g.strokeRect(x + 5, y + 5, w - 10, h - 10); g.font = `bold 24px ${FONT}`; g.fillText('SPEED', x + 48, y + 30); g.fillText('LIMIT', x + 48, y + 58); g.font = `bold 60px ${FONT}`; g.fillText(text, x + 115, y + 46, 66); }
         else g.fillText(text, x + w / 2, y + h * (sub ? 0.36 : 0.53), w - 12);
         if (sub) { g.font = `bold ${id === 'gate' ? 42 : 27}px ${FONT}`; g.fillText(sub, x + w / 2, y + h * 0.79, w - 24); }
         g.restore();

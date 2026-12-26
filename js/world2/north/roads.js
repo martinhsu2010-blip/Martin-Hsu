@@ -56,8 +56,9 @@ const onCoast = (x, z) => { const c = nearest(land.net.old.coast, x, z); return 
 export function asphalt(g) {
     const { main, yard, by } = land.net, w = by.west.arms.find(a => a.L === main).mouth, e = main.len - by.east.arms.find(a => a.L === main).mouth;
     g.of(KIND.ASPHALT, () => {
+        // Under the mouths laid over the coast road it goes on for 2.5 m: no slit with the ground in it.
         const G = ['gate-west', 'gate-east'].map(id => by[id]), cuts = G.map(j => { const a = j.arms.find(a => a.L === main); return [a.q0 - j.arms.find(b => b.L === main && b.s < 0).mouth, a.q0 + j.arms.find(b => b.L === main && b.s > 0).mouth]; }), O = [[-6.5, 0], [-3.65, 0], [0, 0.03], [3.65, 0], [6.5, 0]], C = O.map(() => ASPHALT);
-        let q = w; for (const [a, b] of [...cuts, [e, e]]) { strip(g, main, q, a, O, C, surfaceY, 4); q = b; }
+        let q = w - 2.5; for (const [a, b] of [...cuts, [e + 2.5, e]]) { strip(g, main, q, a, O, C, surfaceY, 4); q = b; }
         for (const j of G) area(g, j.ring, 6, () => PORT.level, ASPHALT, 0.02); const m0 = G[0].arms.find(a => a.L === yard).mouth, m1 = yard.len - G[1].arms.find(a => a.L === yard).mouth; strip(g, yard, m0, m1, [[-6.5, 0.012], [0, 0.03], [6.5, 0.012]], C, () => PORT.level, 5);
     });
 }
@@ -146,13 +147,13 @@ const N1 = -1996.5, runs = () => {      // guard rails [line of points], the sid
 const LAMPS = () => { const { main } = land.net, out = []; for (let q = 44; q < main.len - 56; q += 46) { const a = along(main, q), o = 7.35; out.push({ x: a.x + a.nx * o, z: a.z + a.nz * o, y: surfaceY(a.x + a.nx * 7.3, a.z + a.nz * 7.3) - 0.05, ry: Math.atan2(-a.nx, -a.nz) }); } return out; };
 // Boards before the junctions: line, arc length, side, name(s) and which way.
 const BOARDS = () => {
-    const { by, old, main } = land.net, C = old.coast, W = nearest(C, by.west.x, by.west.z).q, E = nearest(C, by.east.x, by.east.z).q, K = nearest(old.cape, by.cape.x, by.cape.z).q, B = [], add = (L, q, dir, names, h) => { const a = along(L, q), o = dir * (L.half + 2.1), x = a.x + a.nx * o, z = a.z + a.nz * o; B.push({ x, z, y: h(x, z), ry: Math.atan2(-a.tx * dir, -a.tz * dir), names }); };
+    const { by, old, main } = land.net, C = old.coast, W = nearest(C, by.west.x, by.west.z).q, E = nearest(C, by.east.x, by.east.z).q, K = nearest(old.cape, by.cape.x, by.cape.z).q, B = [], add = (L, q, dir, names, h) => { const a = along(L, q), o = dir * (L.half + 2.1), x = a.x + a.nx * o, z = a.z + a.nz * o; B.push({ x, z, y: h(x, z), ry: Math.atan2(-a.tx * dir, -a.tz * dir), names, L, q, dir }); };
     const flat = L => (x, z) => heightOn(L, nearest(L, x, z).q) - 0.1, M = (x, z) => surfaceY(x, z) - 0.06;
     add(C, W - 78, 1, [['tokyo', 0], ['port', -1]], flat(C)); add(C, W + 78, -1, [['port', 1]], flat(C)); add(C, E - 78, 1, [['tokyo', 0], ['port', -1]], flat(C)); add(C, E + 78, -1, [['port', 1]], flat(C));
     add(old.cape, K - 60, 1, [['port', 0], ['tokyo', 1]], flat(old.cape)); add(old.cape, K + 60, -1, [['port', 0], ['tokyo', -1]], flat(old.cape));
     add(main, 62, -1, [['tokyo', -1]], M); add(main, main.len - 70, 1, [['tokyo', -1]], M); return B;
 };
-const STOPS = () => { const { by, main, knoll, old } = land.net, out = []; for (const [id, L] of [['west', main], ['east', main], ['cape', knoll], ['knoll', old.northgate]]) { const j = by[id], a = j.arms.find(k => k.L === L), u = Math.max(...j.corners.filter(c => c.R).map(c => c.a === a ? c.sa : c.sb)) + 1, p = j.at(a, u, -(L.half + 1.1)), b = j.at(a, u - 1, -(L.half + 1.1)), h = id === 'cape' ? onCape : id === 'knoll' ? lanes : onCoast; out.push({ x: p[0], z: p[1], y: h(...p) - 0.15, ry: Math.atan2(p[0] - b[0], p[1] - b[1]) }); } return out; };
+const STOPS = () => { const { by, main, knoll, old } = land.net, out = []; for (const [id, L] of [['west', main], ['east', main], ['cape', knoll], ['knoll', old.northgate]]) { const j = by[id], a = j.arms.find(k => k.L === L), u = Math.max(...j.corners.filter(c => c.R).map(c => c.a === a ? c.sa : c.sb)) + 1, p = j.at(a, u, -(L.half + 1.1)), b = j.at(a, u - 1, -(L.half + 1.1)), h = id === 'cape' ? onCape : id === 'knoll' ? lanes : onCoast; out.push({ x: p[0], z: p[1], y: h(...p) - 0.15, ry: Math.atan2(p[0] - b[0], p[1] - b[1]), L, q: a.q0 + a.s * u, dir: -a.s }); } return out; };
 let kept = null;
 export const furniture = () => kept?.net === land.net ? kept : kept = { net: land.net, rails: runs(), lamps: LAMPS(), boards: BOARDS(), stops: STOPS() };
 
@@ -174,11 +175,13 @@ export function rails(g) {
 }
 export function lampPosts(g) { for (const p of furniture().lamps) { g.push(at(p.x, p.y, p.z, p.ry)); g.cyl(0, 0.3, 0, 0.2, 0.6, 0x8c9296, 8); g.cyl(0, 4.4, 0, 0.09, 8.8, 0x9aa1a5, g.near ? 8 : 5, 'y', 0.06, 0); g.beam([0, 8.7, 0], [0, 9.1, 2.1], 0.09, 0.09, 0x9aa1a5, 5); g.box(0, 9.12, 2.5, 0.26, 0.12, 0.9, 0x5c646b); g.lamp(0, 9.03, 2.5, 0.2, 0.05, 0.7, 0xffdca8, 0.9); g.pop(); } }
 export function boards(g) {
-    const GREEN = 0x0d5b3a; for (const b of furniture().boards) {
+    const GREEN = 0x006b3f, WHITE = 0xffffff; for (const b of furniture().boards) {
         const H = 0.98, h = b.names.length * H, y0 = 2.5; g.push(at(b.x, b.y, b.z, b.ry)); for (const s of [-1.15, 1.15]) g.beam([s, -1.6, -0.08], [s, y0 + h, -0.08], 0.1, 0.1, 0x9aa1a5, 6); g.of(KIND.CLEAN, () => g.box(0, y0 + h / 2, -0.03, 3.6, h + 0.08, 0.05, 0x9aa1a5));
-        b.names.forEach(([id, way], i) => { const y = y0 + h - (i + 0.5) * H; g.of(KIND.CLEAN, () => g.quad([-1.76, y - H / 2, 0.005], [1.76, y - H / 2, 0.005], [1.76, y + H / 2, 0.005], [-1.76, y + H / 2, 0.005], GREEN)); g.sign(SIGN['to-' + id], way < 0 ? 0.35 : -0.35, y, 0.02, 2.74, 0.9); const ax = way < 0 ? -1.38 : 1.38, t = -way * Math.PI / 2, c = Math.cos(t), s = Math.sin(t), p = (u, v) => [ax + u * c - v * s, y + u * s + v * c, 0.022]; g.of(KIND.CLEAN, () => { g.quad(p(-0.055, -0.27), p(0.055, -0.27), p(0.055, 0.06), p(-0.055, 0.06), 0xf2f4ee); g.quad(p(-0.21, 0.04), p(0.21, 0.04), p(0.01, 0.3), p(-0.01, 0.3), 0xf2f4ee); }); }); g.pop();
+        b.names.forEach(([id, way], i) => { const y = y0 + h - (i + 0.5) * H; g.of(KIND.CLEAN, () => g.quad([-1.76, y - H / 2, 0.005], [1.76, y - H / 2, 0.005], [1.76, y + H / 2, 0.005], [-1.76, y + H / 2, 0.005], GREEN)); g.sign(SIGN['to-' + id], way < 0 ? 0.35 : -0.35, y, 0.02, 2.74, 0.9); const ax = way < 0 ? -1.38 : 1.38, t = -way * Math.PI / 2, c = Math.cos(t), s = Math.sin(t), p = (u, v) => [ax + u * c - v * s, y + u * s + v * c, 0.022]; g.of(KIND.CLEAN, () => { g.quad(p(-0.055, -0.27), p(0.055, -0.27), p(0.055, 0.06), p(-0.055, 0.06), 0xf2f4ee); g.quad(p(-0.21, 0.04), p(0.21, 0.04), p(0.01, 0.3), p(-0.01, 0.3), 0xf2f4ee); }); });
+        // The white line round a board, with round corners.
+        if (g.near) g.of(KIND.CLEAN, () => { const w = 1.70, u = h / 2 - 0.06, r = 0.13, y = y0 + h / 2, P = []; for (let k = 0; k < 4; k++) for (let i = 0; i <= 4; i++) { const a = (k + i / 4) * Math.PI / 2, c = Math.cos(a), s = Math.sin(a), cx = (k === 0 || k === 3 ? 1 : -1) * (w - r), cy = y + (k < 2 ? 1 : -1) * (u - r); P.push([[cx + c * r, cy + s * r, 0.012], [cx + c * (r - 0.035), cy + s * (r - 0.035), 0.012]]); } P.forEach(([a, b], i) => { const [c, d] = P[(i + 1) % P.length]; g.quad(b, a, c, d, WHITE, null, [0, 0, 1]); }); }); g.pop();
     }
-    for (const p of furniture().stops) { g.push(at(p.x, p.y, p.z, p.ry)); g.beam([0, -0.4, -0.05], [0, 2.75, -0.05], 0.08, 0.08, 0x9aa1a5, 6); const O = Array.from({ length: 8 }, (_, i) => [Math.cos((i + 0.5) * Math.PI / 4), Math.sin((i + 0.5) * Math.PI / 4)]), ring = (r, z, c) => { const k = O.map(([a, b]) => g.vertex([a * r, 2.4 + b * r, z], [0, 0, 1], c)); for (let i = 1; i < 7; i++) g.tri(k[0], k[i], k[i + 1]); }; g.of(KIND.CLEAN, () => { ring(0.44, 0, 0xf0ede2); ring(0.405, 0.01, 0xb3202a); g.push(at(0, 2.4, 0)).slab(O.map(([a, b]) => [a * 0.43, b * 0.43]), 0.03, 0x9aa1a5); g.pop(); }); g.sign(SIGN.halt, 0, 2.4, 0.02, 0.5, 0.5); g.pop(); }
+    for (const p of furniture().stops) { g.push(at(p.x, p.y, p.z, p.ry)); g.beam([0, -0.4, -0.05], [0, 2.75, -0.05], 0.08, 0.08, 0x9aa1a5, 6); const O = Array.from({ length: 8 }, (_, i) => [Math.cos((i + 0.5) * Math.PI / 4), Math.sin((i + 0.5) * Math.PI / 4)]), ring = (r, z, c) => { const k = O.map(([a, b]) => g.vertex([a * r, 2.4 + b * r, z], [0, 0, 1], c)); for (let i = 1; i < 7; i++) g.tri(k[0], k[i], k[i + 1]); }; g.of(KIND.CLEAN, () => { ring(0.44, 0.02, 0xf0ede2); ring(0.405, 0.028, 0xb3202a); g.push(at(0, 2.4, 0)).slab(O.map(([a, b]) => [a * 0.43, b * 0.43]), 0.03, 0x9aa1a5); g.pop(); }); g.sign(SIGN.halt, 0, 2.4, 0.036, 0.66, 0.30); g.pop(); }
 }
 
 // Stones against the ends of the quay, where the old beach meets the dredged basin.

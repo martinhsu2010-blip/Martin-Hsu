@@ -179,8 +179,13 @@ def stills(a, profile):
     return not errors and not bad, dict(part=a.part, bad=bad, **r, errors=errors[:3])
 
 
+# From behind the wheel every 50 to 130 m of the three new roads and the coast road, besides the views of the port.
+ROAD_VIEWS = json.loads((HERE / 'north_road_views.json').read_text())
+t.LIMIT['TABLET_MED'] = (90, 650000)      # T-049
+
+
 def budget(a, profile):
-    f.VIEWS = VIEWS
+    f.VIEWS = {**VIEWS, **ROAD_VIEWS}
     return f.budget(a, profile)
 
 
@@ -230,7 +235,7 @@ def every(a, profile):
 
 ONCE = """async views => { const w = __VH.world2, out = []; S.scan = false;
   for (const [name, v] of views) { await C.view([...v.eye, ...v.to]); const k = w.north.kit;
-    for (const [what, set, all] of [['trees', [k.trees.far, k.trees.mid, k.trees.near], k.trees.n], ['containers', [k.boxes.far, k.boxes.near], k.boxes.n]]) {
+    for (const [what, set, all] of [['trees', [k.trees.dot, k.trees.far, k.trees.mid, k.trees.near], k.trees.n], ['containers', [k.boxes.far, k.boxes.near], k.boxes.n]]) {
       const at = new Set(); let n = 0; for (const m of set) if (m) for (let i = 0; i < m.count; i++) { n++; at.add([12, 13, 14].map(j => m.instanceMatrix.array[i * 16 + j]).join()); }
       if (n !== all || at.size !== all) out.push([name, what, all, n, at.size]); } }
   return out; }"""
