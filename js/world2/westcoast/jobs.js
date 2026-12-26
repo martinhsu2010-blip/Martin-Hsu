@@ -43,6 +43,8 @@ export const JOBS = {
         const value = { spots, shields, houses: H, home, cells, low, hill, top, floors: f, basins, features: features(), units: U.map(u => ({ id: u.name, x: u.cx, z: u.cz, y: u.y + Math.min(0, u.low), r: u.r, h: u.h - Math.min(0, u.low), far: u.far, deck: u.y })), planMs: performance.now() - t0 };
         return { value, transfer: [H.buffer, home.buffer, low.buffer, hill.buffer, top.buffer, f.buffer, shields.buffer, ...spots.map(s => s.items.buffer)] };
     },
+    // T-041: what stands on the pavements, for the pedestrians: rows [x, y, z, ry, radius], by kind.
+    *people() { const out = {}; for (const list of layout(city()).cells.values()) for (const p of list) (out[p.k] ||= []).push(p.x, p.y, p.z, p.ry, p.w ? Math.hypot(p.w, p.d || p.len || p.w) / 2 : 0); for (const k in out) out[k] = Float32Array.from(out[k]); return { value: out, transfer: Object.values(out).map(a => a.buffer) }; },
     *layers({ size }) { const v = yield* paintLayers(size); return { value: v, transfer: [v.buffer] }; },
     *signs({ size }) { const v = yield* paintSigns(size); return { value: v, transfer: [v.buffer] }; },
     *water({ low }) { const v = yield* prepare(features(), low), out = []; const walk = o => { if (!o || typeof o !== 'object') return; if (ArrayBuffer.isView(o)) { if (!out.includes(o.buffer)) out.push(o.buffer); return; } for (const k in o) walk(o[k]); }; walk(v); return { value: v, transfer: out }; },

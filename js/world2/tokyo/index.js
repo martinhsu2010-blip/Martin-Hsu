@@ -325,6 +325,7 @@ export function installTokyo({ THREE: T, CANNON: C, scene, physicsWorld, profile
     }
     return {
         stats, update, attach, dispose, clampCamera, map: mapLayer(), spawn: SPAWN, icon: ICON, get label() { return cityName(); }, REACH, levels: [NEAR, MID, MARKS, ROOM],
+        people: () => job('people'),
         load: () => { if (state === 'idle') loading = start(); return loading; },
         // Tests: the plan and all materials are there.
         async settle() { while (state === 'loading' || slow.length || current) { slice(8); await new Promise(r => setTimeout(r, 4)); } return state; },

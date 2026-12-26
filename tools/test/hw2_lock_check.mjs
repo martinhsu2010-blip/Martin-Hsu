@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import { applyHw2, bytes, digest, hunks } from './hw2_lock.mjs';
 
 const PRE_HW2_SHA = '496583bd55cfe38129514f5b771630eb0aba894d';
-const HASH = '0d98e183bba6c5f6db75590423950d4deb2dd4a37679b31f4726efddb9c1e571';
+const HASH = '086494794197b21e868a34f3b201f24f862328fc3d45f129fd03848aba28ab0c';
 const root = new URL('../../', import.meta.url);
 const git = (...args) => execFileSync('git', args, {cwd:root, encoding:'utf8', maxBuffer:4e6});
 const base = git('show', PRE_HW2_SHA + ':index.html');

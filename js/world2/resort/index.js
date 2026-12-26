@@ -295,6 +295,7 @@ export function installResort({ THREE: T, CANNON: C, scene, physicsWorld, profil
     }
     return {
         stats, update, attach, dispose, clampCamera, map: mapLayer(), spawn: SPAWN, icon: ICON, REACH, levels: [NEAR, MID, WOODS, LAND],
+        people: () => job('people'),
         load: () => { if (state === 'idle') loading = start(); return loading; },
         // Tests: everything built and shown round the camera.
         async settle() { while (state === 'loading' || slow.length || current) { slice(8); await new Promise(r => setTimeout(r, 4)); } return state; },
