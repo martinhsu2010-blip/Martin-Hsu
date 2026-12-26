@@ -200,3 +200,5 @@ T-032 L1 S1 C4 gate (#492, D-353): `tools/world2/check.js` `leak()` takes 60 sam
 2026-12-25: vh-2026-12-25-04: cars built in code (`tools/cars/`, `models/cars/vesper_gt.glb`, `ridgeback_patrol.glb`); `spawnVehicles()` on the island only loads `ferrari.glb`; west-coast city `js/world2/westcoast/` behind `?west=1`, not in PRECACHE (D-392).
 
 2026-12-25: vh-2026-12-25-05: controller input is `js/input/gamepad.js` (created in index.html, in the precache). The default world now includes 金岸城 (`west: city('west')`); `?west=0` leaves it out. `default_check.py` expects Tokyo and west in the default. T-045 (forest highway) spec is on main; stage 1 not started.
+
+2026-12-26: vh-2026-12-26-01: forest highway `js/world2/forest/` (13 files, in the precache) behind `?forest=1`; gates `tools/world2/forest_check.{mjs,py}`. Car costs about 100 of the draws on PHONE_MED (open for the car task).
