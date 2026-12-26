@@ -10,7 +10,7 @@
   budget  draws and triangles of the scene at every view of forest_views.json, day and night, without the player's car
           (whole frame with the car 8 m before the eye, car and scene are printed); car: what it costs in the west city and Tokyo
   heap, show, leak   memory while there and after leaving, time of arrival, three visits without a rest
-  frame   p95 of 60 frames at every view of the forest, day and night, run alone, against the worst street view of the west-coast city
+  frame   p95 of 90 frames at every view of the forest, day and night, run alone, against the worst street view of the west-coast city
   all     every city and the forest at once, against the same limits
 `python3 forest_check.py --only ride --part 0/4 PHONE_MED`; CHROMIUM names the browser."""
 import argparse
@@ -316,6 +316,7 @@ FRAME = """async ([views, city, count]) => {
     }
     S.scan = true; return out;
 }"""
+ROUNDS = 3
 STREETS = ('A spire avenue', 'I boulevard neon', 'C palm boulevard', 'H cable car street', 'B hill street', 'hill street east', 'F wharf')
 
 
@@ -323,16 +324,20 @@ def frame(a, profile):
     """Give --part i/n for a share of the views of both places; the numbers of all shares belong together (each is printed)."""
     part, parts = map(int, a.part.split('/'))
     west = json.loads((Path(__file__).parent / 'westcoast_views.json').read_text())
-    rows, worst = {}, {}
-    for name, query, views, names in (('west', '?world=2&west=1', west, STREETS), ('forest', FLAG, VIEWS, tuple(VIEWS))):
-        todo = [[n, views[n], h] for n in names for h in (13, 21.5)][part::parts]
-        with elsewhere(name):
-            ctx, page, errors, _ = t.session(a, profile, query, viewport=(844, 390))
-        got = page.evaluate(FRAME, [todo, name == 'west', a.frames])
-        ctx.close()
-        rows[name] = [[n, h, round(median(ms), 1), round(sorted(ms)[math.ceil(0.95 * len(ms)) - 1], 1), round(max(ms), 1)] for n, h, ms in got]
+    # Three rounds, the two places in turn, so that a hiccup of the machine does not fall on one view alone; every frame counts.
+    rows, worst, all_ = {}, {}, {'west': {}, 'forest': {}}
+    for _ in range(ROUNDS):
+        for name, query, views, names in (('west', '?world=2&west=1', west, STREETS), ('forest', FLAG, VIEWS, tuple(VIEWS))):
+            todo = [[n, views[n], h] for n in names for h in (13, 21.5)][part::parts]
+            with elsewhere(name):
+                ctx, page, errors, _ = t.session(a, profile, query, viewport=(844, 390))
+            for n, h, ms in page.evaluate(FRAME, [todo, name == 'west', a.frames]):
+                all_[name].setdefault((n, h), []).extend(ms)
+            ctx.close()
+    for name, got in all_.items():
+        rows[name] = [[n, h, round(median(ms), 1), round(sorted(ms)[math.ceil(0.95 * len(ms)) - 1], 1), round(max(ms), 1)] for (n, h), ms in got.items()]
         worst[name] = max(rows[name], key=lambda q: q[3])
-    return worst['forest'][3] <= worst['west'][3], dict(part=a.part, frames=a.frames, worst=worst, columns='view, hour, median, p95, max', each=rows, views={k: len(v) for k, v in rows.items()})
+    return worst['forest'][3] <= worst['west'][3], dict(part=a.part, frames=a.frames * ROUNDS, worst=worst, columns='view, hour, median, p95, max', each=rows, views={k: len(v) for k, v in rows.items()})
 
 
 def tidy(gate, resident):
@@ -362,7 +367,7 @@ def main():
     p = argparse.ArgumentParser()
     p.add_argument('--only', default=','.join(GATES))
     p.add_argument('--part', default='0/1')
-    p.add_argument('--frames', type=int, default=60, help='frame: frames a view')
+    p.add_argument('--frames', type=int, default=30, help='frame: frames a view in each of three rounds')
     p.add_argument('--cycles', type=int, default=3)
     p.add_argument('--view', default='')
     p.add_argument('--query', default='')
