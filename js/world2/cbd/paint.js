@@ -14,10 +14,10 @@ export const AD_NAMES = [['FIZZLO', 'the loud lemonade', '#ffe14a', '#d6263c'], 
 export const TALL_NAMES = ['AURELIA', 'ORPHION', 'HOTEL', 'JAZZ', 'DINER', 'RADIO', 'BOWLING', 'PALACE'];
 const LAYERS = 34;   // 32 and 33 (T-036): the rooms of the shops
 
-export function* paintLayers(size) {
+export function* paintLayers(size, more = null) {
     const S = 256, k = size / S;
     const make = () => { const c = document.createElement('canvas'); c.width = c.height = size; const g = c.getContext('2d', { willReadFrequently: true }); g.setTransform(k, 0, 0, k, 0, 0); return g; };
-    const rgb = make(), mask = make(), data = new Uint8Array(size * size * 4 * LAYERS);
+    const rgb = make(), mask = make(), data = new Uint8Array(size * size * 4 * (LAYERS + (more ? more.layers : 0)));
     let seed = 7;
     const rand = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
     const fill = (g, c, x = 0, y = 0, w = S, h = S) => { g.fillStyle = typeof c === 'number' ? `rgb(${c},${c},${c})` : c; g.fillRect(x, y, w, h); };
@@ -159,13 +159,14 @@ export function* paintLayers(size) {
     both((g, m) => { if (!m) g.fillStyle = 'rgb(30,24,24)'; else g.fillStyle = 'rgb(10,10,10)'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = 'bold 44px sans-serif'; g.fillText('THE PAPER KING', 128, 42, 236); g.font = 'bold 30px sans-serif'; g.fillText('TONIGHT 8 PM', 128, 94, 200); });
     both((g, m) => { if (!m) g.fillStyle = 'rgb(255,226,150)'; for (let r = 0; r < 4; r++) for (let c = 0; c < 16; c++) { g.beginPath(); g.arc(8 + c * 16, 144 + r * 32, 5, 0, 6.283); g.fill(); } });
     yield* store(LAYER.MARQUEE);
+    if (more) yield* more.paint({ rgb, mask, S, rand, fill, speck, both, store, first: LAYERS });      // T-050
     rgb.canvas.width = mask.canvas.width = 0;
     yield* paintShops(data, size, LAYER.SHOPS);
     return data;
 }
 
 export function layerTexture(T, data, size, anisotropy) {
-    const t = new T.DataArrayTexture(data, size, size, LAYERS);
+    const t = new T.DataArrayTexture(data, size, size, data.length / (size * size * 4));
     t.colorSpace = T.SRGBColorSpace;
     t.wrapS = t.wrapT = T.RepeatWrapping;
     t.magFilter = T.LinearFilter;

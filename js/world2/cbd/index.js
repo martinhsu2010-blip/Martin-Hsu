@@ -87,8 +87,8 @@ function clearRows(city, gone) {
     }
     return city;
 }
-export function installCbd({ THREE: T, CANNON: C, scene, physicsWorld, heightAt, profile = '', material = null, sunVector = null, sunLight = null, bodyCap = null, river = null, water = null, keepClear = null }) {
-    const planned = performance.now(), city = river ? clearRows(river.furnish(planCity(heightAt), heightAt), keepClear) : planCity(heightAt), planMs = performance.now() - planned, base = city.base, device = profile.split('_')[0], N = CITY.n * CITY.n;
+export function installCbd({ THREE: T, CANNON: C, scene, physicsWorld, heightAt, profile = '', material = null, sunVector = null, sunLight = null, bodyCap = null, river = null, water = null, keepClear = null, grow = null }) {
+    const planned = performance.now(), city = river ? clearRows(river.furnish(planCity(heightAt, grow), heightAt), keepClear) : planCity(heightAt, grow), planMs = performance.now() - planned, base = city.base, device = profile.split('_')[0], N = city.cells.length;
     const low = profile === 'PHONE_LOW', size = low ? 128 : 256;
     const stats = { builds: 0, disposals: 0, buildMs: 0, maxSliceMs: 0, maxStepMs: 0, maxStep: '', showMs: 0, live: 0, peak: 0, dropped: 0, ready: false, planMs,
         near: 0, nearInstances: 0, nearTriangles: 0, triangles: 0, lodMs: 0, maxLodMs: 0, texture: size * 4,
@@ -199,9 +199,10 @@ export function installCbd({ THREE: T, CANNON: C, scene, physicsWorld, heightAt,
     const blocks = city.cells.filter(c => c.buildings.length || c.extras.length).map(c => {
         let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity, h = 0;
         for (const b of c.buildings) { x0 = Math.min(x0, b.r[0]); x1 = Math.max(x1, b.r[1]); z0 = Math.min(z0, b.r[2]); z1 = Math.max(z1, b.r[3]); h = Math.max(h, b.h + (b.lift || 0)); }
-        for (const e of c.extras) { const r = Math.max(e.hx || 0, e.hz || 0, e.kind === 'fence' ? 0 : 7); x0 = Math.min(x0, e.x - r); x1 = Math.max(x1, e.x + r); z0 = Math.min(z0, e.z - r); z1 = Math.max(z1, e.z + r); h = Math.max(h, e.kind === 'monument' ? 41 : 6); }
+        for (const e of c.extras) { const r = Math.max(e.hx || 0, e.hz || 0, e.kind === 'fence' ? 0 : e.r1 || 7); x0 = Math.min(x0, e.x - r); x1 = Math.max(x1, e.x + r); z0 = Math.min(z0, e.z - r); z1 = Math.max(z1, e.z + r); h = Math.max(h, e.kind === 'monument' ? 41 : (e.h1 || 6) + (e.r1 ? e.lift || 0 : 0)); }
         // Camera collision: every tier a convex prism, planes [normal x, normal z, offset] and heights.
         const prisms = c.buildings.flatMap(b => b.tiers.map(t => ({ y0: base + (b.lift || 0) + t.y0 - 1, y1: base + (b.lift || 0) + t.y1 + 1.3, planes: Float64Array.from(t.runs.flatMap(r => [r.n[0], r.n[1], r.n[0] * r.a[0] + r.n[1] * r.a[1]])) })));
+        if (c.walls) for (const [x, z, hx, hz, y0, y1, ry] of c.walls) { const s = Math.sin(ry), k = Math.cos(ry); prisms.push({ y0: base + y0, y1: base + y1, planes: Float64Array.from([[k, -s, hx], [-k, s, hx], [s, k, hz], [-s, -k, hz]].flatMap(([a, b, d]) => [a, b, a * x + b * z + d])) }); }
         return { c, x0, x1, z0, z1, h, d: Infinity, mesh: null, near: null, shellCount: 0, count: 0, prisms, sphere: new T.Sphere(new T.Vector3((x0 + x1) / 2, base + h / 2, (z0 + z1) / 2), Math.hypot(x1 - x0, z1 - z0, h) / 2 + 24) };
     });
     // The shadow pass draws the walls without entrances, signs and roof plant.
@@ -377,7 +378,7 @@ export function installCbd({ THREE: T, CANNON: C, scene, physicsWorld, heightAt,
     // ---- build of the far level and the shared meshes
     function* buildSteps() {
         step = 'paint';
-        const paint = paintLayers(size);
+        const paint = paintLayers(size, grow?.layers);
         let r;
         while (!(r = paint.next()).done) yield;
         const texture = layerTexture(T, r.value, size, device === 'DESKTOP' ? 8 : low ? 1 : 4);
@@ -581,7 +582,7 @@ export function installCbd({ THREE: T, CANNON: C, scene, physicsWorld, heightAt,
         } while (force);
     }
 
-    const distance = (x, z) => Math.hypot(Math.max(CITY.x0 - x, 0, x - CITY.x0 - CITY.n * CITY.pitch), Math.max(CITY.z0 - z, 0, z - CITY.z0 - CITY.n * CITY.pitch));
+    const west = CITY.x0 - (grow ? grow.reach : 0), distance = (x, z) => Math.hypot(Math.max(west - x, 0, x - CITY.x0 - CITY.n * CITY.pitch), Math.max(CITY.z0 - z, 0, z - CITY.z0 - CITY.n * CITY.pitch));
     function update(x, z, u = x, v = z, force = false, dt = 0) {
         const d = Math.min(distance(x, z), distance(u, v));
         if (d > CITY.unload) { if (state !== 'idle') dispose(); return; }

@@ -29,15 +29,15 @@ export function armsAt(city, i, j) {
 }
 // city: { V, H, nodeX, nodeZ, n, x0, z0, pitch, slanted(i, j): does the diagonal cross that cell, pavedAt }.
 export function planSignals(city) {
-    const { n, x0, z0, pitch, nodeX, nodeZ, pavedAt } = city, walkAt = (x, z) => pavedAt(x, z) === CBD.walk, open = (x, z) => pavedAt(x, z) === null, signals = [], crossings = [];
-    for (let j = 0; j <= n; j++) for (let i = 0; i <= n; i++) {
+    const { n, i0 = 0, x0, z0, pitch, nodeX, nodeZ, pavedAt } = city, walkAt = (x, z) => pavedAt(x, z) === CBD.walk, open = (x, z) => pavedAt(x, z) === null, signals = [], crossings = [];
+    for (let j = 0; j <= n; j++) for (let i = i0; i <= n; i++) {
         if (nodeX(i, j) !== 10 || nodeZ(i, j) !== 7) continue;
         const arms = armsAt(city, i, j).filter(a => a.half >= 5);
         if (arms.length < 3) continue;
         const x = x0 + i * pitch, z = z0 + j * pitch, id = `s${i}-${j}`, groups = ['NS', 'EW', 'D'].filter(g => arms.some(a => a.group === g)), phases = [];
         let t = 0;
         for (const g of [...groups, 'walk']) { phases.push({ group: g, start: t, green: GREEN[g], yellow: YELLOW }); t += GREEN[g] + YELLOW + ALL_RED; }
-        const s = { id, x, z, node: [i, j], cycle: t, offset: (i * 9 + j * 14) % t, groups: [...groups, 'walk'], phases, approaches: [], stopLines: [], crossings: [], poles: [] };
+        const s = { id, x, z, node: [i, j], cycle: t, offset: ((i * 9 + j * 14) % t + t) % t, groups: [...groups, 'walk'], phases, approaches: [], stopLines: [], crossings: [], poles: [] };
         for (const a of arms) {
             const [dx, dz] = a.dir, right = [dz, -dx], P = (d, o) => [x + dx * d + right[0] * o, z + dz * d + right[1] * o], reach = d => [-1, 1].every(k => [-1.3, 1.3].every(q => walkAt(...P(d + q, k * (a.half + 0.5)))));
             let cross = AT[a.group], paved = true;
@@ -95,7 +95,7 @@ export function laneGraph(city) {
     const end = (i, j, a) => { const s = lit.get(`s${i}-${j}`); return s && a.half >= 5 ? { leave: a.edge + 0.5, stop: s.approaches.find(q => q.arm === a.arm).stop + 0.7, signal: s.id, group: a.group } : { leave: a.edge + 0.5, stop: a.edge + 1 }; };
     const point = (i, j) => [x0 + i * pitch, z0 + j * pitch];
     const circle = cells.find(c => c.type === 'O'), ring = [];
-    for (let i = 0; i <= n; i++) for (let j = 0; j <= n; j++) for (const a of armsAt(grid, i, j)) {
+    for (let i = city.grow ? -city.grow.columns : 0; i <= n; i++) for (let j = 0; j <= n; j++) for (const a of armsAt(grid, i, j)) {
         const [u, v] = a.to, b = armsAt(grid, u, v).find(q => q.to[0] === i && q.to[1] === j);
         if (a.group === 'D' && circle && (a.arm === 'NE' ? i === circle.i && j === circle.j + 1 : i === circle.i + 1 && j === circle.j)) {
             // Up to the roundabout.
@@ -103,7 +103,8 @@ export function laneGraph(city) {
             join(i, j, a.dir, s.A); ring.push({ angle: Math.atan2(-a.dir[0], -a.dir[1]), in: s.B.in, out: s.B.out });
         } else if (!'NW'.includes(a.arm) && a.arm !== 'SW') { const s = street(a.group === 'D' ? 'diagonal' : a.arm === 'S' ? `x${i}-${j}` : `z${j}-${i}`, [point(i, j), point(u, v)], [end(i, j, a), end(u, v, b)], a.half); join(i, j, a.dir, s.A); join(u, v, b.dir, s.B); }
     }
-    for (const r of roads) { const [x, z] = r.pts[0], i = Math.round((x - x0) / pitch), j = Math.round((z - z0) / pitch), d = [r.path[3][0] - x, r.path[3][1] - z], l = Math.hypot(...d), e = Math.max(nodeX(i, j), nodeZ(i, j), 4), s = street(r.id, [r.path[0], ...r.path.slice(3)], [{ leave: e + 0.5, stop: e + 1 }, { leave: 0.5, stop: 0.5 }], 4); join(i, j, [d[0] / l, d[1] / l], s.A); arms.set('end ' + r.id, [{ dir: [0, 0], ...s.B }]); }
+    for (const r of roads) if (!r.ways) { const [x, z] = r.pts[0], i = Math.round((x - x0) / pitch), j = Math.round((z - z0) / pitch), d = [r.path[3][0] - x, r.path[3][1] - z], l = Math.hypot(...d), e = Math.max(nodeX(i, j), nodeZ(i, j), 4), s = street(r.id, [r.path[0], ...r.path.slice(3)], [{ leave: e + 0.5, stop: e + 1 }, { leave: 0.5, stop: 0.5 }], 4); join(i, j, [d[0] / l, d[1] / l], s.A); arms.set('end ' + r.id, [{ dir: [0, 0], ...s.B }]); }
+    if (city.grow) city.grow.lanes(roads, { street, arms, key, x0, z0, pitch, nodeX, nodeZ });
 
     // ---- ways through a junction: right turns from the kerb lane, left turns from the inner lane (they yield), straight on in lane.
     const bend = (l, m, d) => {

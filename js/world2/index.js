@@ -35,6 +35,9 @@ const FOREST = FOREST_ON ? await import('./forest/land.js').catch(e => { console
 // T-046: the north coast with its container port, where three small towns were; the same rule: only ?north=1 turns it on.
 const NORTH_ON = CHOICE.north ?? (!!CHOICE.active && new URLSearchParams(location.search).get('north') === '1');
 const NORTH = NORTH_ON ? await import('./north/land.js').catch(e => { console.error('north', e); return null; }) : null;
+// T-050 stage 1 (?grow=1, with downtown): the Foundry Quarter west of downtown; cbd/city.js plans it on its own grid.
+const GROW_ON = !!CHOICE.active && !!CHOICE.cbd && new URLSearchParams(location.search).get('grow') === '1';
+const GROW = GROW_ON ? await import('./grow/land.js').catch(e => { console.error('grow', e); return null; }) : null;
 const GONE = [...(BAY ? BAY.REPLACES : []), ...(TOKYO ? TOKYO.REPLACES : []), ...(WEST ? WEST.REPLACES : []), ...(FOREST ? FOREST.REPLACES : []), ...(NORTH ? NORTH.REPLACES : [])];
 const TOWNS = GONE.length ? ALL_TOWNS.filter(t => !GONE.includes(t.id)) : ALL_TOWNS;
 // The island's roads; with that city without the pieces that the streets of the city take over.
@@ -57,7 +60,7 @@ export const CBD_FILES = ['index', 'plan', 'city', 'axes', 'bright', 'far', 'geo
 
 const spawn = { x: 96, z: 24 }, home = { ...spawn };
 export const PLACES = { spawn, teleports: [{ id: 'START', label: 'start_point', ...spawn, h: 0, icon: '📍' }] };
-export const districtAt = () => 'world2_start';
+export const districtAt = (x, z) => GROW && CBD && GROW.districtAt(x, z) || 'world2_start';
 
 function inLand(x, z) {
     let inside = false;
@@ -398,7 +401,7 @@ export function installWorld2({ THREE, CANNON, scene, physicsWorld, material, pr
     // that the next start needs no network. On a first visit the imports can precede the worker's activation.
     const sw = navigator.serviceWorker;
     if (sw && globalThis.caches) {
-        const files = [...FILES, ...(CBD ? CBD_FILES : []), ...(BAY ? BAY.FILES : []), ...(OLD_PLAN ? OLD_PLAN.FILES : []), ...(RESORT ? RESORT.FILES : []), ...(TOKYO ? TOKYO.FILES : []), ...(WEST ? WEST.FILES : []), ...(FOREST ? FOREST.FILES : []), ...(NORTH ? NORTH.FILES : []), ...(PEOPLE ? PEOPLE.FILES : []), ...TOWNS.map(t => 'towns/' + t.id + '.js')];
+        const files = [...FILES, ...(CBD ? CBD_FILES : []), ...(BAY ? BAY.FILES : []), ...(OLD_PLAN ? OLD_PLAN.FILES : []), ...(RESORT ? RESORT.FILES : []), ...(TOKYO ? TOKYO.FILES : []), ...(WEST ? WEST.FILES : []), ...(FOREST ? FOREST.FILES : []), ...(NORTH ? NORTH.FILES : []), ...(GROW && CBD ? GROW.FILES : []), ...(PEOPLE ? PEOPLE.FILES : []), ...TOWNS.map(t => 'towns/' + t.id + '.js')];
         const keep = () => { for (const file of new Set(files)) { const url = new URL(file, import.meta.url); caches.match(url).then(hit => hit || fetch(url)).catch(() => {}); } };
         if (sw.controller) setTimeout(keep, 8000); else sw.addEventListener('controllerchange', keep, { once: true });
     }
@@ -414,6 +417,7 @@ export function installWorld2({ THREE, CANNON, scene, physicsWorld, material, pr
     if (TOKYO) TOKYO.dig(terrain, NET_CITY.roads);
     if (WEST) WEST.dig(terrain, NET_CITY.roads);
     if (FOREST) FOREST.dig(terrain, { flags: FOREST_FLAGS, TOKYO, WEST, net: NET_CITY, decks: NET_CITY.decks });      // last: it joins what the others have dug
+    if (GROW && CBD) GROW.dig(terrain);
     if (NORTH) NORTH.dig(terrain, { net: NET, flags: FOREST_FLAGS });
     const NETWORK = NORTH ? NORTH.cut(NET, terrain) : NET;
     const { heightAt } = terrain;
@@ -455,8 +459,9 @@ export function installWorld2({ THREE, CANNON, scene, physicsWorld, material, pr
     // T-032 L3a: downtown (js/world2/cbd/), streamed; the game starts on a pavement of its demo block. When it is off nothing of it is fetched and `cbd` stays null.
     const cbdFlag = CBD;
     let cbd = null;
-    const loadCbd = () => import('./cbd/index.js').then(m => {
-        cbd = m.installCbd({ THREE, CANNON, scene, physicsWorld, heightAt, profile, material: rails.material, sunVector, sunLight, bodyCap, river: RIVER_PLAN, water, keepClear: OLD_PLAN && OLD_PLAN.keepClear });
+    const loadCbd = () => Promise.all([import('./cbd/index.js'), GROW ? import('./grow/index.js') : null]).then(([m, more]) => {
+        cbd = m.installCbd({ THREE, CANNON, scene, physicsWorld, heightAt, profile, material: rails.material, sunVector, sunLight, bodyCap, river: RIVER_PLAN, water, keepClear: OLD_PLAN && OLD_PLAN.keepClear, grow: more && more.grow });
+        if (GROW) GROW.travel(PLACES.teleports);
         const [x, z] = cbd.plan.spawn;
         Object.assign(PLACES.teleports[0], { x, z, label: 'downtown_cbd' });   // START of the travel menu: the old one is inside a building now
         if (!flagTown) Object.assign(spawn, { x, z });
@@ -491,7 +496,7 @@ export function installWorld2({ THREE, CANNON, scene, physicsWorld, material, pr
     // T-037: the cliff town, streamed like the bay city. Alone (?resort=1) the game starts on its harbour square.
     let resort = null;
     const loadResort = () => import('./resort/index.js').then(m => {
-        resort = m.installResort({ THREE, CANNON, scene, physicsWorld, profile, material: rails.material, sunVector, sunLight, bodyCap, sky });
+        resort = m.installResort({ THREE, CANNON, scene, physicsWorld, profile, material: rails.material, sunVector, sunLight, bodyCap, sky, woods: GROW && CBD ? 'woods:' + GROW.REGION.x0 : '' });
         PLACES.teleports.push({ id: 'RESORT', label: 'cliff_harbour', x: resort.spawn[0], z: resort.spawn[1], h: 0, icon: resort.icon });
         drawLand.paint(resort.map);
         if (!cbdFlag && !BAY && !flagTown) { [spawn.x, spawn.z] = resort.spawn; return resort.load(); }

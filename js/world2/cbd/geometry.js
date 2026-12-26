@@ -9,6 +9,9 @@ import { ads, decoCrown, piers } from './signs.js';
 import { homeShell, homeDetail } from './homes.js';
 import { mansard, residence, chimneys } from './residences.js';
 
+// T-050: forms of buildings that another folder brings (../grow/works.js): { shell, detail, far } by b.type. They have no near bands.
+export const FORMS = {};
+
 const HI = LAYER.WALL;
 // ---- buffer builder. Material m = { l: layer, k: kind, t: tint flag, p: param, c: [r, g, b] linear }.
 // Written straight into typed arrays (32 bytes a vertex), so that build() is one short slice.
@@ -160,7 +163,7 @@ export function bands(buildings, ground) {
     const out = [];
     const band = (r, y0, y1, base) => { const b = { x: (r.a[0] + r.b[0]) / 2, y: base + (y0 + y1) / 2, z: (r.a[1] + r.b[1]) / 2, u: r.u, n: r.n, hw: r.len / 2, hy: (y1 - y0) / 2, items: [] }; out.push(b); return b; };
     for (const b of buildings) {
-        if (b.type === 'home') continue;
+        if (b.type === 'home' || FORMS[b.type]) continue;
         const base = ground + (b.lift || 0), wall = lin(b.wall[1]), layer = b.wall[0], flat = b.use === 'apartment' || b.use === 'hotel';
         b.tiers.forEach((t, ti) => {
             const curtain = isCurtain(b, t);
@@ -220,6 +223,7 @@ const INSET = 0.2;
 export function* shell(g, buildings, ground, fine) {
     for (const b of buildings) {
         if (b.type === 'home') { homeShell(g, b, ground + b.lift); yield; continue; }
+        if (FORMS[b.type]) { yield* FORMS[b.type].shell(g, b, ground + (b.lift || 0), fine); yield; continue; }
         const base = ground + (b.lift || 0), wall = mat(b.wall[0], b.wall[1], TILE[b.wall[0]]), trim = mat(b.type === 'glass' ? LAYER.GRANITE : LAYER.STUCCO, b.trim, 30), glassy = b.type === 'glass';
         const glass = lin(b.glass || 0xffffff);
         b.tiers.forEach((t, ti) => {
@@ -288,6 +292,7 @@ export function* detail(g, buildings, ground, parts) {
     for (const b of buildings) {
         const base = ground + (b.lift || 0), e = b.entrance;
         if (b.type === 'home') { homeDetail(g, b, base); yield; continue; }
+        if (FORMS[b.type]) { yield* FORMS[b.type].detail(g, b, base); yield; continue; }
         if (b.civic) { civic(g, b, base, parts); yield; continue; }
         if (b.quiet) { residence(g, b, base, parts); yield; continue; }
         const trim = plain(b.trim), awn = plain(b.awn), glassy = b.type === 'glass';

@@ -22,9 +22,12 @@ export const CITY = { x0: -840, z0: -880, pitch: 120, n: 10, core: [-180, -220],
 // C core, M mid-rise, E low-rise, S blocks of flats and townhouses, p last rows on open land, P park, Q park at the edge,
 // H city hall plaza, O roundabout, D demo block, '.' countryside. Rows from north (z -880) to south.
 export const TYPES = ['..ppSSppp.', '.ppSPESSSp', 'ppSEEEEESS', 'pSEMMMPEPS', 'pQMMMCMMES', 'pSEPCOCHES', 'SEEMMCMMEE', 'SSEEMMDESS', '.SSEPMEPSS', '...SSSSSSS'];
-export const RING = { C: 'core', O: 'core', M: 'mid', D: 'mid', H: 'mid', E: 'low', P: 'park', Q: 'park', S: 'suburb', p: 'sparse', '.': 'country' };
-const URBAN = 'CMEPHOD', GARDEN = 'SQ';
-const type = (i, j) => i < 0 || j < 0 || i >= CITY.n || j >= CITY.n ? '.' : TYPES[j][i];
+export const RING = { C: 'core', O: 'core', M: 'mid', D: 'mid', H: 'mid', E: 'low', P: 'park', Q: 'park', S: 'suburb', p: 'sparse', '.': 'country', W: 'works', K: 'market', Y: 'stadium', G: 'grove' };
+const URBAN = 'CMEPHODWKY', GARDEN = 'SQ';
+// T-050 (?grow=1): the blocks that ../grow adds west of the grid (columns i < 0) and in its empty western cells; null: none.
+// Their types: W warehouses, Y stadium (two by two cells), K market square, G park on the open land.
+let GROW = null;
+const type = (i, j) => GROW?.type(i, j) ?? (i < 0 || j < 0 || i >= CITY.n || j >= CITY.n ? '.' : TYPES[j][i]);
 export const isDiagonal = (i, j) => i + j === 10 && 'MES'.includes(type(i, j));
 
 const random = seed => () => { seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t ^= t + Math.imul(t ^ t >>> 7, 61 | t); return ((t ^ t >>> 14) >>> 0) / 4294967296; };
@@ -207,36 +210,54 @@ function wedgeBlock(c, rnd, used, ring) {
     return out;
 }
 // ---- the plan
-export function planCity(heightAt = null) {
-    const it = citySteps(heightAt);
+export function planCity(heightAt = null, grow = null) {
+    const it = citySteps(heightAt, grow);
     let r;
     while (!(r = it.next()).done);
     return r.value;
 }
-export function* citySteps(heightAt = null) {
+export function* citySteps(heightAt = null, grow = null) {
+    GROW = grow;
     const { x0: X0, z0: Z0, pitch: P, n: N } = CITY, demo = planBlock(), base = heightAt ? heightAt(...CBD.hub) : 0;
-    const ground = (x, z) => heightAt ? heightAt(x, z) - base : 0, cells = [], seed = CITY.seed;
+    const ground = (x, z) => heightAt ? heightAt(x, z) - base : 0, cells = [], seed = CITY.seed, I0 = grow ? -grow.columns : 0;      // the first column
     let index = demo.buildings.length;
 
     // Streets: the class of a grid segment is that of its more urban side. Half widths in metres.
-    const seg = (vertical, i, j) => { const a = vertical ? type(i - 1, j) : type(i, j - 1), b = type(i, j), has = s => s.includes(a) || s.includes(b); return has(URBAN) ? (vertical ? 10 : 7) : has(GARDEN) ? 5 : !vertical && b === 'p' ? 3 : 0; };
+    const seg = (vertical, i, j) => { const a = vertical ? type(i - 1, j) : type(i, j - 1), b = type(i, j), has = s => s.includes(a) || s.includes(b); return a === 'Y' && b === 'Y' ? 0 : has(URBAN) ? (vertical ? 10 : 7) : has(GARDEN) ? 5 : !vertical && b === 'p' ? 3 : 0; };
     const V = [], H = [];                                  // half widths: V[i][j] line x_i beside row j, H[j][i] line z_j beside column i
     for (let i = 0; i <= N; i++) V.push(Array.from({ length: N }, (_, j) => seg(true, i, j)));
     for (let j = 0; j <= N; j++) H.push(Array.from({ length: N }, (_, i) => seg(false, i, j)));
+    for (let i = I0; i < 0; i++) { V[i] = Array.from({ length: N }, (_, j) => seg(true, i, j)); for (let j = 0; j <= N; j++) H[j][i] = seg(false, i, j); }
     const nodeX = (i, j) => Math.max(V[i][j - 1] || 0, V[i][j] || 0), nodeZ = (i, j) => Math.max(H[j][i - 1] || 0, H[j][i] || 0);
     // Where the terrain rises above the base level: which cells follow it.
-    const raised = new Uint8Array((N + 2) * (N + 2));
-    if (heightAt) for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { let top = 0; for (let x = -10; x <= P + 10 && top <= 0.02; x += 20) for (let z = -10; z <= P + 10; z += 20) top = Math.max(top, ground(X0 + i * P + x, Z0 + j * P + z)); raised[(j + 1) * (N + 2) + i + 1] = top > 0.02 ? 1 : 0; }
+    const RW = N + 2 - I0, raised = new Uint8Array((N + 2) * RW), bit = (i, j) => (j + 1) * RW + i + 1 - I0;
+    if (heightAt) for (let j = 0; j < N; j++) for (let i = I0; i < N; i++) { let top = 0; for (let x = -10; x <= P + 10 && top <= 0.02; x += 20) for (let z = -10; z <= P + 10; z += 20) top = Math.max(top, ground(X0 + i * P + x, Z0 + j * P + z)); raised[bit(i, j)] = top > 0.02 ? 1 : 0; }
     const lift = (x, z) => {
         if (!heightAt) return 0;
-        const i = Math.min(N - 1, Math.max(0, Math.floor((x - X0) / P))), j = Math.min(N - 1, Math.max(0, Math.floor((z - Z0) / P)));
-        return raised[(j + 1) * (N + 2) + i + 1] ? Math.max(0, ground(x, z) - 0.012) : 0;
+        const i = Math.min(N - 1, Math.max(I0, Math.floor((x - X0) / P))), j = Math.min(N - 1, Math.max(0, Math.floor((z - Z0) / P)));
+        return raised[bit(i, j)] ? Math.max(0, ground(x, z) - 0.012) : 0;
     };
     yield;
 
     // ---- cells
+    const complete = (c, t, i, j) => {
+        if (t !== 'D') {
+            c.buildings.forEach((b, k) => { b.index = c.ownIndex ? c.ownIndex + k : index++; b.id ||= `${c.ring}-${i}${j}-${b.index}`; });
+            finish(c.buildings);
+            if (c.ownIndex) grow.fit(c);
+            layShops(c.buildings, seed + c.id);
+            if (c.ownIndex) grow.name(c);
+            c.entrances = c.buildings.map(b => ({ ...(c.ownIndex ? grow.entranceOf(b) : entranceOf(b)), building: b.index }));
+        }
+        c.buildings.forEach((b, k) => {
+            b.entrance = c.entrances[k]; b.cell = c.id;
+            b.lift = 0;
+            // It stands on the highest point of its plot; its walls go down (`sunk`) to the lowest.
+            if (c.raised || t === 'p') { const h = [...b.tiers[0].poly, [b.x, b.z]].map(p => t === 'p' ? ground(...p) : lift(...p)); b.lift = Math.max(0, ...h); b.sunk = b.lift - Math.min(...h); }
+        });
+    };
     for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
-        const t = type(i, j), x = X0 + i * P, z = Z0 + j * P, c = { i, j, id: j * N + i, type: t, ring: RING[t], cx: x + P / 2, cz: z + P / 2, box: [x, x + P, z, z + P], raised: !!raised[(j + 1) * (N + 2) + i + 1],
+        const t = type(i, j), x = X0 + i * P, z = Z0 + j * P, c = { i, j, id: j * N + i, type: t, ring: RING[t], cx: x + P / 2, cz: z + P / 2, box: [x, x + P, z, z + P], raised: !!raised[bit(i, j)],
             slab: null, outlines: [], decks: [], buildings: [], entrances: [], extras: [], court: null, yards: [], lawns: [], passages: [], drives: [], paths: [], fixed: [], rise: null, tracks: [], diagonal: isDiagonal(i, j), radius: 3 };
         cells.push(c);
         const rnd = random(seed + c.id * 7919), used = new Set();
@@ -255,38 +276,33 @@ export function* citySteps(heightAt = null) {
         else if (t === 'S') c.buildings = edgeBlock(c, rnd);
         else if (t === 'p') c.buildings = outlying(c, rnd, ground, (px, pz) => px > x + V[i][j] + 2 && px < x + P - V[i + 1][j] - 2 && pz > z + H[j][i] + 1.5 && pz < z + P - H[j + 1][i] - 1.5 && !wild(px, pz, 3), x + V[i][j] + 7, x + P - V[i + 1][j] - 7, z + H[j][i] + 5);
         else if (t === 'H') c.buildings = cityHall(c);
-        if (t !== 'D') {
-            c.buildings.forEach(b => { b.index = index++; b.id ||= `${ring}-${i}${j}-${b.index}`; });
-            finish(c.buildings);
-            layShops(c.buildings, seed + c.id);
-            c.entrances = c.buildings.map(b => ({ ...entranceOf(b), building: b.index }));
+        if (grow) {
+            // What stood in a rebuilt cell still counts, so that every other house keeps its number and its face.
+            const was = grow.was(i, j); if (was !== null) { index += was; c.buildings = grow.block(c, random(seed + 50021 + c.id * 7919)); c.ownIndex = 1000 + c.id * 16; }
         }
-        c.buildings.forEach((b, k) => {
-            b.entrance = c.entrances[k]; b.cell = c.id;
-            b.lift = 0;
-            // It stands on the highest point of its plot; its walls go down (`sunk`) to the lowest.
-            if (c.raised || t === 'p') { const h = [...b.tiers[0].poly, [b.x, b.z]].map(p => t === 'p' ? ground(...p) : lift(...p)); b.lift = Math.max(0, ...h); b.sunk = b.lift - Math.min(...h); }
-        });
+        complete(c, t, i, j);
+        if (grow) index += grow.fewer(i, j);
         if ('CME'.includes(t)) advertise(c, random(seed + 977 + c.id * 7919));
         if (i === N - 1) yield;
     }
-    const at = (i, j) => cells[j * N + i];
-    for (const c of cells) { if (c.ring === 'park') park(c, random(CITY.seed + 31 + c.id * 7919)); surface(c, demo); if (c.raised && c.slab) for (const e of c.extras) e.lift = lift(e.x, e.z); if (c.i === N - 1) yield; }
+    if (grow) for (const c of grow.cells({ first: N * N, X0, Z0, P, V, H, raised: (i, j) => !!raised[bit(i, j)], ground, lift, random: k => random(seed + 50021 + k * 7919) })) { cells.push(c); complete(c, c.type, c.i, c.j); yield; }
+    const at = (i, j) => i >= 0 ? cells[j * N + i] : grow?.at(cells, i, j), cellAt = (i, j) => i < I0 || j < 0 || i >= N || j >= N ? null : at(i, j) || null;
+    for (const c of cells) { if (c.ring === 'park') park(c, random(CITY.seed + 31 + c.id * 7919)); surface(c, demo); if (c.raised && c.slab) for (const e of c.extras) e.lift = e.level ? e.lift : lift(e.x, e.z); if (c.i === N - 1) yield; }
 
     // ---- street surfaces: [polygon] of asphalt, no overlap; the slabs stand on their own.
     const asphalt = [], lanes = [], streets = [];
-    for (let i = 0; i <= N; i++) for (let j = 0; j < N; j++) if (V[i][j]) {
+    for (let i = I0; i <= N; i++) for (let j = 0; j < N; j++) if (V[i][j]) {
         const x = X0 + i * P, a = Z0 + j * P + nodeZ(i, j), b = Z0 + (j + 1) * P - nodeZ(i, j + 1);
         asphalt.push(rect(x - V[i][j], x + V[i][j], a, b));
         streets.push({ id: `x${i}-${j}`, a: [x, Z0 + j * P], b: [x, Z0 + (j + 1) * P], half: V[i][j], from: a, to: b });
     }
-    for (let j = 0; j <= N; j++) for (let i = 0; i < N; i++) if (H[j][i]) {
+    for (let j = 0; j <= N; j++) for (let i = I0; i < N; i++) if (H[j][i]) {
         const z = Z0 + j * P, a = X0 + i * P + nodeX(i, j), b = X0 + (i + 1) * P - nodeX(i + 1, j);
         (H[j][i] === 3 ? lanes : asphalt).push(rect(a, b, z - H[j][i], z + H[j][i]));
         streets.push({ id: `z${j}-${i}`, a: [X0 + i * P, z], b: [X0 + (i + 1) * P, z], half: H[j][i], from: a, to: b });
     }
     const nodes = {};
-    for (let i = 0; i <= N; i++) for (let j = 0; j <= N; j++) { const x = X0 + i * P, z = Z0 + j * P, h = nodeX(i, j), k = nodeZ(i, j); if (h && k) { nodes[i * 100 + j] = rect(x - h, x + h, z - k, z + k); asphalt.push(nodes[i * 100 + j]); } }
+    for (let i = I0; i <= N; i++) for (let j = 0; j <= N; j++) { const x = X0 + i * P, z = Z0 + j * P, h = nodeX(i, j), k = nodeZ(i, j); if (h && k) { nodes[i * 100 + j] = rect(x - h, x + h, z - k, z + k); asphalt.push(nodes[i * 100 + j]); } }
     // Inside the blocks: corners that the rounding leaves open, the lane of the demo block, the diagonal, the circus.
     for (const c of cells) if (c.slab) {
         const all = [rect(...c.slab)];
@@ -300,6 +316,7 @@ export function* citySteps(heightAt = null) {
     // Country roads: polylines on the terrain, half width 4. The eastern one ends 32 m short of the East Gate lane.
     const roads = [{ id: 'west', pts: [[-840, -280], [-900, -268], [-960, -246], [-1030, -250], [-1100, -270]] }, { id: 'south-west', pts: [[-600, 200], [-660, 222], [-720, 226], [-790, 200], [-850, 160]] },
         { id: 'north-east', pts: [[240, -640], [290, -690], [330, -716], [385, -730]] }, { id: 'east', pts: [[360, -280], [420, -282], [470, -290], [500, -298]] }];
+    if (grow) grow.roads(roads);
     for (const r of roads) r.path = smooth(r.pts);
     streets.push({ id: 'diagonal-sw', a: diagonal.a, b: [-210, -190], half: 11 }, { id: 'diagonal-ne', a: [-150, -250], b: diagonal.b, half: 11 }, { id: 'demo-lane', a: [-110, 20], b: [-10, 20], half: 4 });
     yield;
@@ -308,15 +325,15 @@ export function* citySteps(heightAt = null) {
     const Q = CITY.quay, O = CITY.circus;
     function pavedAt(x, z) {
         if (x > Q.x0 && x < Q.x1 && z >= Q.z0 && z < Q.z1 || x >= Q.side && x < Q.x1 && z > Q.east && z < Q.z1) return CBD.walk;
-        if (x < X0 - 10 || x > X0 + N * P + 10 || z < Z0 - 10 || z > Z0 + N * P + 10) return null;
-        const i = Math.min(N - 1, Math.max(0, Math.floor((x - X0) / P))), j = Math.min(N - 1, Math.max(0, Math.floor((z - Z0) / P))), c = cells[j * N + i], s = c.slab;
+        if (x < X0 + I0 * P - 10 || x > X0 + N * P + 10 || z < Z0 - 10 || z > Z0 + N * P + 10) return null;
+        const i = Math.min(N - 1, Math.max(I0, Math.floor((x - X0) / P))), j = Math.min(N - 1, Math.max(0, Math.floor((z - Z0) / P))), c = I0 ? at(i, j) : cells[j * N + i], s = c ? c.slab : null;
         if (s && x >= s[0] && x <= s[1] && z >= s[2] && z <= s[3]) {
             if (c.type === 'O') { const r2 = (x - O.x) ** 2 + (z - O.z) ** 2; return r2 < O.inner ** 2 || r2 > O.outer ** 2 && Math.abs(x - O.x + z - O.z) > CITY.diagonal * Math.SQRT2 ? CBD.walk : CBD.road; }
             const q = c.solid;
             for (let k = 0; k < q.length; k++) if (inOutline(q[k], x, z)) return CBD.walk;
             return CBD.road;
         }
-        const inX = x >= X0 && x <= X0 + N * P, inZ = z >= Z0 && z <= Z0 + N * P;
+        const inX = x >= X0 + I0 * P && x <= X0 + N * P, inZ = z >= Z0 && z <= Z0 + N * P;
         if (s && inX && inZ) return CBD.road;
         // Beside open country only the street itself is paved.
         const li = Math.round((x - X0) / P), lj = Math.round((z - Z0) / P), dx = Math.abs(x - X0 - li * P), dz = Math.abs(z - Z0 - lj * P);
@@ -329,11 +346,11 @@ export function* citySteps(heightAt = null) {
 
     // ---- planting and furniture, packed per cell (index N * N = outside the grid).
     const slanted = (i, j) => { const c = i >= 0 && j >= 0 && i < N && j < N && cells[j * N + i]; return !!c && (c.diagonal || c.type === 'O'); };
-    const { signals, crossings } = planSignals({ V, H, nodeX, nodeZ, n: N, x0: X0, z0: Z0, pitch: P, slanted, pavedAt });
-    const { props, lines } = furniture({ signals, cells, demo, floorAt, pavedAt, ground, lift, V, H, nodeX, nodeZ, roads, streets });
+    const { signals, crossings } = planSignals({ V, H, nodeX, nodeZ, n: N, i0: I0, x0: X0, z0: Z0, pitch: P, slanted, pavedAt });
+    const { props, lines } = furniture({ I0, cellAt, signals, cells, demo, floorAt, pavedAt, ground, lift, V, H, nodeX, nodeZ, roads, streets });
     yield;
     const buildings = cells.flatMap(c => c.buildings);
-    return { cells, at, buildings, streets, asphalt, lanes, roads, diagonal, floorAt, pavedAt, lift, ground, base, props, lines, signals, crossings, demo, V, H, nodeX, nodeZ, spawn: demo.spawn, facing: demo.facing };
+    return { grow, cells, at, buildings, streets, asphalt, lanes, roads, diagonal, floorAt, pavedAt, lift, ground, base, props, lines, signals, crossings, demo, V, H, nodeX, nodeZ, spawn: demo.spawn, facing: demo.facing };
 }
 
 // Corners cut twice, then points about 6 m apart.
@@ -357,6 +374,7 @@ function surface(c, demo) {
     if (!c.slab) return;
     c.solid = c.outlines.map(o => outline(o, c.radius));
     if (t === 'O') return circus(c);
+    if (c.lay) return c.lay(c);
     const put = (polys, m) => { for (const p of polys) if (p.length > 2 && area(p) > 0.02) c.decks.push({ poly: p, m }); };
     const holes = [];
     if (t === 'D') holes.push([rect(PLAZA[0] + 0.6, PLAZA[1] - 0.6, PLAZA[2] + 0.5, PLAZA[3] + 0.5), 'plaza']);
@@ -427,6 +445,7 @@ function inOutline(o, x, z) {
 const AVOID = [[318, -840, 700, -760], [391, -172, 461, -219], [461, -219, 560, -67], [560, -67, 700, -100], [520, -909, 594, -860], [520, -909, 600, -1012], [500, -298, 700, -230], [532, -304, 600, -370], [593, -863, 760, -730],
     [-840, -280, -960, -246], [-960, -246, -1100, -270], [-600, 200, -720, 226], [-720, 226, -850, 160], [240, -640, 330, -716], [330, -716, 385, -730], [360, -280, 500, -298]];
 function wild(x, z, m) {
+    if (GROW?.keep(x, z, m)) return true;
     if (z > 300 - m * 0.3) return true;
     for (const [ax, az, bx, bz] of AVOID) { const dx = bx - ax, dz = bz - az, t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz))); if ((x - ax - t * dx) ** 2 + (z - az - t * dz) ** 2 < (m + 9) ** 2) return true; }
     return false;
@@ -435,9 +454,9 @@ function wild(x, z, m) {
 // ---- furniture
 export const KINDS = ['tree', 'lamp', 'bench', 'bin', 'bollard', 'rail', 'car', 'van', 'signal', 'set'];
 const WHITE = 0xe6e6e0, YELLOW = 0xe0a92c, IRON = 0x4b4b4d, SOIL = 0x54402e, BAND = 0x8e8478;
-export const cellIndex = (x, z) => { const i = Math.floor((x - CITY.x0) / CITY.pitch), j = Math.floor((z - CITY.z0) / CITY.pitch); return i < 0 || j < 0 || i >= CITY.n || j >= CITY.n ? CITY.n * CITY.n : j * CITY.n + i; };
-function furniture({ signals, cells, demo, floorAt, pavedAt, ground, lift, V, H, nodeX, nodeZ, roads }) {
-    const { x0: X0, z0: Z0, pitch: P, n: N } = CITY, E = Math.PI / 2, S = Math.PI, B = N * N + 1;
+export const cellIndex = (x, z) => { const i = Math.floor((x - CITY.x0) / CITY.pitch), j = Math.floor((z - CITY.z0) / CITY.pitch); return GROW && GROW.cell(i, j) || (i < 0 || j < 0 || i >= CITY.n || j >= CITY.n ? CITY.n * CITY.n + (GROW ? GROW.count : 0) : j * CITY.n + i); };
+function furniture({ I0, cellAt, signals, cells, demo, floorAt, pavedAt, ground, lift, V, H, nodeX, nodeZ, roads }) {
+    const { x0: X0, z0: Z0, pitch: P, n: N } = CITY, E = Math.PI / 2, S = Math.PI, B = cells.length + 1;
     const lists = Object.fromEntries([...KINDS, 'mark', 'pool'].map(k => [k, Array.from({ length: B }, () => [])]));
     const cellOf = cellIndex, stops = [];   // stops: kerb that stays free of parked cars, [x, z, radius]
     const put = (kind, x, z, ry = 0, y = 0, size = 1) => { const f = floorAt(x, z); lists[kind][cellOf(x, z)].push(x, (f ?? ground(x, z)) + y, z, ry, size); };
@@ -482,6 +501,7 @@ function furniture({ signals, cells, demo, floorAt, pavedAt, ground, lift, V, H,
             else piece(kind, ...spot(s, kind === 'kiosk' ? 1.75 : 1.2), ry + (kind === 'newsstand' ? S : 0), 2.2);
         }
         function pit(x, z) { mark(x, z, 0.75, 0.75, IRON, 0, CBD.walk + 0.01, LAYER.GRANITE); mark(x, z, 0.6, 0.6, SOIL, 0, CBD.walk + 0.018, LAYER.GRAVEL); }
+        if (c.own) c.own({ place, piece, put, taken, mark, block });
         // Along every kerb of 14 m or more.
         if (c.slab && t !== 'D' && t !== 'O') for (const o of c.outlines) for (const e of edges(o)) {
             if (e.l < 14) continue;
@@ -493,8 +513,8 @@ function furniture({ signals, cells, demo, floorAt, pavedAt, ground, lift, V, H,
                 if (garden || t === 'P') { for (const f of [0.3, 0.7]) { const p = spot((k + f + 0.1 * (rnd() - 0.5)) * step, 4.2), d = 0; if (rnd() < 0.8 && !c.paths.some(q => Math.abs(q[0][0][0] - p[0]) + Math.abs(q[0][0][1] - p[1]) < 20 && contains(q[0], ...p, 1.2)) && !c.extras.some(e => e.kind === 'urn' && Math.hypot(e.x - p[0], e.z - p[1]) < 2.6)) place('tree', ...p, 0, 3, 4); } continue; }
                 for (const f of [1 / 3, 2 / 3]) { const p = spot((k + f) * step, off); if (place('tree', ...p, 0)) pit(...p); }
                 if ((k + c.id) % 2 === 0) { place('bench', ...spot((k + 0.5) * step, off + 0.1), ry + S); if (k % 4 === 0) place('bin', ...spot((k + 0.5) * step + 1.9, off), ry); }
-                else if ('CME'.includes(t)) furnish(spot, (k + 0.5) * step, ry);
-                if ('CME'.includes(t)) { const kind = ['hydrant', 'postbox', 'hydrant', 'clock'][Math.floor(rnd() * 4)]; if (kind !== 'clock' || t === 'C') piece(kind, ...spot(k * step + 3.4, 0.75), ry, 0.5, kind === 'hydrant' ? 4.5 : 0); }
+                else if ('CMEW'.includes(t)) furnish(spot, (k + 0.5) * step, ry);
+                if ('CMEW'.includes(t)) { const kind = ['hydrant', 'postbox', 'hydrant', 'clock'][Math.floor(rnd() * 4)]; if (kind !== 'clock' || t === 'C') piece(kind, ...spot(k * step + 3.4, 0.75), ry, 0.5, kind === 'hydrant' ? 4.5 : 0); }
             }
             // Bollards at the ends of the kerb, round the crossings.
             if (!garden && t !== 'P') for (const s of [-2.2, e.l - 9.8]) place('bollard', ...spot(s, 0.45), 0, 0);
@@ -510,18 +530,18 @@ function furniture({ signals, cells, demo, floorAt, pavedAt, ground, lift, V, H,
             for (let k = 0; k < 28; k++) { const a = k / 28 * 2 * S; mark(x + 31.5 * Math.sin(a), z + 31.5 * Math.cos(a), 1.3, 0.07, WHITE, a); } }
         if (t === 'p') for (let k = 0; k < 22; k++) { const x = c.box[0] + 4 + rnd() * 112, z = c.box[2] + 8 + rnd() * 104; if (!inBuilding(x, z, 4) && !wild(x, z, 2) && pavedAt(x, z) === null) place('tree', x, z, 0, 3, 5); }
         // Light in front of the shops, and under the lamps below.
-        if ('CMEDS'.includes(t)) for (const b of c.buildings) for (const r of b.tiers[0].runs) if (!r.hidden && !r.quiet && b.type !== 'home') { const s = r.len / 2, o = 0.5; lists.pool[c.id].push(r.a[0] + r.u[0] * s + r.n[0] * o, b.lift + CBD.walk + 0.035, r.a[1] + r.u[1] * s + r.n[1] * o, r.ry, r.len / 2 + 1, 3.5, 0x4d361f, 0); }
+        if ('CMEDSW'.includes(t)) for (const b of c.buildings) for (const r of b.tiers[0].runs) if (!r.hidden && !r.quiet && b.type !== 'home') { const s = r.len / 2, o = 0.5; lists.pool[c.id].push(r.a[0] + r.u[0] * s + r.n[0] * o, b.lift + CBD.walk + 0.035, r.a[1] + r.u[1] * s + r.n[1] * o, r.ry, r.len / 2 + 1, 3.5, 0x4d361f, 0); }
     }
     for (let q = 0; q < B; q++) { const a = lists.lamp[q]; for (let k = 0; k < a.length; k += 5) { const park = a[k + 4] === 2, o = park ? 0 : 1.7; lists.pool[q].push(a[k] + Math.sin(a[k + 3]) * o, a[k + 1] + (park ? 0.065 : 0.03), a[k + 2] + Math.cos(a[k + 3]) * o, 0, park ? 5 : 7, park ? 5 : 7, 0x6b4524, 0); } }
 
     streetSets(cells, { put, pavedAt, signals, lists, demo });
 
     // ---- parked cars along the kerbs, heading with the traffic: clear of junctions, crossings, drives, bus stops.
-    const ends = new Map(signals.flatMap(g => g.approaches.map(q => [g.node + q.arm, q.stop + 3.4]))), wish = { C: 0.72, M: 0.72, D: 0.6, H: 0.5, E: 0.56, S: 0.22 };
+    const ends = new Map(signals.flatMap(g => g.approaches.map(q => [g.node + q.arm, q.stop + 3.4]))), wish = { C: 0.72, M: 0.72, D: 0.6, H: 0.5, E: 0.56, S: 0.22, W: 0.5, K: 0.55, Y: 0.35 };
     const kerb = (vertical, i, j, half) => {
         const o = half === 10 ? 8.7 : 5.95, line = vertical ? X0 + i * P : Z0 + j * P, start = vertical ? Z0 + j * P : X0 + i * P, a = Math.max(vertical ? nodeZ(i, j) + 9 : nodeX(i, j) + 9, ends.get([i, j] + (vertical ? 'S' : 'E')) || 0), b = P - Math.max(vertical ? nodeZ(i, j + 1) + 9 : nodeX(i + 1, j) + 9, ends.get((vertical ? [i, j + 1] : [i + 1, j]) + (vertical ? 'N' : 'W')) || 0);
         for (const s of [-1, 1]) {
-            const u = vertical ? i + (s > 0 ? 0 : -1) : i, v = vertical ? j : j + (s > 0 ? 0 : -1), c = u >= 0 && v >= 0 && u < N && v < N ? cells[v * N + u] : null, want = c && wish[c.type];
+            const u = vertical ? i + (s > 0 ? 0 : -1) : i, v = vertical ? j : j + (s > 0 ? 0 : -1), c = cellAt(u, v), want = c && wish[c.type];
             if (!want) continue;
             const across = line + s * o, close = stops.filter(k => Math.abs(k[vertical ? 0 : 1] - across) < k[2] && k[vertical ? 1 : 0] > start - 20 && k[vertical ? 1 : 0] < start + P + 20);
             const rnd = random(CITY.seed + 70001 + (vertical ? 0 : 50021) + i * 1009 + j * 9176 + s * 31), ry = vertical ? (s > 0 ? S : 0) : (s > 0 ? E : -E);
@@ -534,18 +554,18 @@ function furniture({ signals, cells, demo, floorAt, pavedAt, ground, lift, V, H,
             }
         }
     };
-    for (let i = 0; i <= N; i++) for (let j = 0; j < N; j++) if (V[i][j] >= 10) kerb(true, i, j, V[i][j]);
-    for (let j = 0; j <= N; j++) for (let i = 0; i < N; i++) if (H[j][i] >= 7) kerb(false, i, j, H[j][i]);
+    for (let i = I0; i <= N; i++) for (let j = 0; j < N; j++) if (V[i][j] >= 10) kerb(true, i, j, V[i][j]);
+    for (let j = 0; j <= N; j++) for (let i = I0; i < N; i++) if (H[j][i] >= 7) kerb(false, i, j, H[j][i]);
 
     // ---- road markings. wide: how much further out the stop line of an arm is than usual.
     const arms = new Map(signals.flatMap(g => g.approaches.map(q => [g.node + q.arm, q.stop]))), wide = (i, j, arm) => Math.max(0, (arms.get([i, j] + arm) || 0) - (arm === 'N' || arm === 'S' ? 11.6 : 14.4));
-    for (let i = 0; i <= N; i++) for (let j = 0; j < N; j++) { const h = V[i][j], x = X0 + i * P, a = Z0 + j * P + nodeZ(i, j), b = Z0 + (j + 1) * P - nodeZ(i, j + 1);
+    for (let i = I0; i <= N; i++) for (let j = 0; j < N; j++) { const h = V[i][j], x = X0 + i * P, a = Z0 + j * P + nodeZ(i, j), b = Z0 + (j + 1) * P - nodeZ(i, j + 1);
         if (h === 10) {
             const z0 = a + 6 + wide(i, j, 'S'), z1 = b - 6 - wide(i, j + 1, 'N'), gaps = i === 6 || i === 7 ? (j === 7 ? [[z0, 9], [31, z1]] : [[z0, z1]]) : [[z0, z1]];
             for (const [p, q] of gaps) for (const s of [-1, 1]) { line(x + s * 0.155 - 0.065, x + s * 0.155 + 0.065, p, q, YELLOW); line(x + s * 7.3 - 0.06, x + s * 7.3 + 0.06, p, q); for (let z = p; z + 2.6 <= q; z += 6) line(x + s * 3.6 - 0.07, x + s * 3.6 + 0.07, z, z + 2.6); }
         } else if (h === 5) for (let z = a + 7; z + 2.6 <= b - 4; z += 9) line(x - 0.06, x + 0.06, z, z + 2.6);
     }
-    for (let j = 0; j <= N; j++) for (let i = 0; i < N; i++) { const h = H[j][i], z = Z0 + j * P, a = X0 + i * P + nodeX(i, j), b = X0 + (i + 1) * P - nodeX(i + 1, j);
+    for (let j = 0; j <= N; j++) for (let i = I0; i < N; i++) { const h = H[j][i], z = Z0 + j * P, a = X0 + i * P + nodeX(i, j), b = X0 + (i + 1) * P - nodeX(i + 1, j);
         if (h === 7) for (const s of [-1, 1]) { const p = a + 6 + wide(i, j, 'E'), q = b - 6 - wide(i + 1, j, 'W'); line(p, q, z + s * 0.155 - 0.065, z + s * 0.155 + 0.065, YELLOW); line(p, q, z + s * 4.6 - 0.06, z + s * 4.6 + 0.06); }
         else if (h === 5) for (let x = a + 7; x + 2.6 <= b - 4; x += 9) line(x, x + 2.6, z - 0.06, z + 0.06);
     }
@@ -567,7 +587,7 @@ function furniture({ signals, cells, demo, floorAt, pavedAt, ground, lift, V, H,
     const rnd = random(CITY.seed + 9);
     for (let k = 0; k < 2600; k++) {
         const x = -1240 + rnd() * 1900, z = -1120 + rnd() * 1420, d = Math.hypot(x - CITY.core[0], z - CITY.core[1]), keep = rnd(), id = cellOf(x, z);
-        if (d > 1060 || keep > 0.75 - Math.max(0, d - 650) / 900 || id < N * N && cells[id].type !== '.' || pavedAt(x, z) !== null || x > -370 && z > 300 || wild(x, z, 2)) continue;
+        if (d > 1060 || keep > 0.75 - Math.max(0, d - 650) / 900 || id < cells.length && cells[id].type !== '.' || pavedAt(x, z) !== null || x > -370 && z > 300 || wild(x, z, 2)) continue;
         if (Math.sin(x * 0.019 + z * 0.011) + Math.sin(z * 0.023 - x * 0.013) < -0.5) continue;
         const h = ground(x, z); if (h < -0.9 || h > 45) continue;
         lists.tree[id].push(x, h, z, 0, 1);
@@ -597,7 +617,7 @@ function streetSets(cells, { put, pavedAt, signals, lists, demo }) {
             const kind = kinds[Math.floor(rnd() * kinds.length)], S = SET[kind], far = !S.wall;
             // A lobby has its planters at both ends of the shop, so they stand beside the door.
             for (const f of rnd() < 0.5 ? [0.5, 0.25, 0.75, 0.12, 0.88] : [0.5, 0.75, 0.25, 0.88, 0.12]) {
-                const t = r.pier + (s.from + s.n * f) * CBD.bay, P = o => [r.a[0] + r.u[0] * t + r.n[0] * o, r.a[1] + r.u[1] * t + r.n[1] * o];
+                const t = r.pier + (s.from + s.n * f) * (r.mod || CBD.bay), P = o => [r.a[0] + r.u[0] * t + r.n[0] * o, r.a[1] + r.u[1] * t + r.n[1] * o];
                 if (t < S.hx + 0.3 || t > r.len - S.hx - 0.3) continue;
                 let depth = 0; for (const step of [0.8, 0.05]) while (depth < 9 && pavedAt(...P(depth + step)) === CBD.walk) depth += step;
                 const o = far ? depth - 1.05 : wall + S.deep / 2, at = P(o), front = o + S.deep / 2, back = o - S.deep / 2;
@@ -666,12 +686,13 @@ export function mapLayer(city) {
     // Parks, and the gardens in the courts of the outer blocks.
     for (const c of city.cells) { const r = 'PQ'.includes(c.type) ? c.slab : c.type === 'S' ? c.court : null; if (r) green.push([(r[0] + r[1]) / 2, (r[2] + r[3]) / 2, 0, r[3] - r[2], r[1] - r[0]]); }
     const lines = city.streets.map(s => [...(s.id === 'diagonal-ne' ? CITY.core : s.a), ...s.b, s.half, 0, s.id === 'diagonal-sw' ? 1 : 0]);
-    for (const r of city.roads) for (let i = 4; i < r.path.length + 3; i += 4) lines.push([...r.path[i - 4], ...r.path[Math.min(i, r.path.length - 1)], 4, 0, 0]);
+    for (const r of city.roads) for (let i = 4; i < r.path.length + 3; i += 4) lines.push([...r.path[i - 4], ...r.path[Math.min(i, r.path.length - 1)], r.half || 4, 0, 0]);
     lines.push([Q.x0, (Q.z0 + Q.z1) / 2, Q.x1, (Q.z0 + Q.z1) / 2, 6, 0, 0]);
     // A wedge beside the diagonal is drawn as a smaller box about its centre, clear of the avenue.
     const buildings = city.buildings.map(b => {
         const p = b.tiers[0].poly, f = Math.sqrt(area(p) / (b.w * b.d));
         return f > 0.93 ? [b.x, b.z, 0, b.w, b.d] : [p.reduce((n, q) => n + q[0], 0) / p.length, p.reduce((n, q) => n + q[1], 0) / p.length, 0, b.w * f * 0.6, b.d * f * 0.6];
     });
+    if (city.grow) { buildings.push(...city.grow.map.buildings); green.push(...city.grow.map.green); }
     return { spawn: city.spawn, bulbR: O.outer - 4, green: green[0], greens: green, streets: lines, buildings };
 }
