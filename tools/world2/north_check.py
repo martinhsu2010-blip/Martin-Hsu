@@ -197,6 +197,9 @@ def frame(a, profile):
     for _ in range(f.ROUNDS):
         for name, query, views, names in (('west', '?world=2&west=1', west, f.STREETS), ('north', FLAG, VIEWS, street)):
             todo = [[n, views[n], h] for n in names for h in (13, 21.5)][part::parts]
+            if name == 'west':      # its two heaviest streets are in every share: they are the limit
+                hours = {h for i, h in enumerate((13, 21.5) * len(street)) if i % parts == part}
+                todo = [[n, views[n], h] for n in ('A spire avenue', 'B hill street', 'hill street east') for h in sorted(hours)]
             old = t.HELP
             if name == 'west':
                 t.HELP = t.HELP.replace('north', 'west').replace('/js/world2/west/', '/js/world2/westcoast/')

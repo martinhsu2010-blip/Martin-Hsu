@@ -27,11 +27,11 @@ const RUST = 'vec3( .23, .105, .045 )';
 const SOLID = /* glsl */`
 int kd = int( vKind.x + .5 ); float lit = vKind.y / 255., rough_ = .58, metal_ = .12; vec3 c = vTint * vTint, glow_ = vec3( 0. ), nW = normalize( wN );
 if ( kd == 13 ) {                                           // asphalt of the roads: grain, wheel tracks, patches, oil
-    float grain = texture2D( NZ, wP.xz * .31 ).g, fine = texture2D( NZ, wP.xz * 1.3 + .5 ).g;
+    
 #ifdef LITE
-    vec2 old = texture2D( NZ, wP.xz * .025 + .7 ).rb;
+    vec2 two = texture2D( NZ, wP.xz * .7 ).gb; float grain = two.x, fine = two.y; vec2 old = texture2D( NZ, wP.xz * .025 + .7 ).rb;
 #else
-    vec2 old = vec2( texture2D( NZ, wP.xz * .009 ).r, texture2D( NZ, wP.xz * .06 + .7 ).b );
+    float grain = texture2D( NZ, wP.xz * .31 ).g, fine = texture2D( NZ, wP.xz * 1.3 + .5 ).g; vec2 old = vec2( texture2D( NZ, wP.xz * .009 ).r, texture2D( NZ, wP.xz * .06 + .7 ).b );
 #endif
     float wear = old.x; c *= .80 + .24 * grain + .22 * ( fine - .5 ); c *= .84 + .32 * wear; c *= 1. - .10 * smoothstep( .6, .75, old.y ); rough_ = .93; metal_ = 0.; lampK = .9;
 }
@@ -110,7 +110,7 @@ export function createMaterials(T, { low = false, sharp = 4, normals = !low } = 
         // Halos: round points in front of the lamps, only at night.
         halo: new T.ShaderMaterial({ name: 'W2 north halo', transparent: true, depthWrite: false, blending: T.AdditiveBlending, uniforms: { uNight: shared.uNight, uScale: { value: 400 } },
             vertexShader: 'attribute vec4 lamp; varying vec3 c; uniform float uScale, uNight; void main() { vec4 p = modelViewMatrix * vec4( position, 1. ); float d = -p.z; p.xyz *= 1. - min( .8 / max( d, 1. ), .3 ); gl_Position = projectionMatrix * p; gl_PointSize = clamp( lamp.w * 3.4 * uScale / max( d, 1. ), 2., 180. ); c = lamp.rgb * uNight * min( 1., 900. / max( d, 1. ) ); }',
-            fragmentShader: 'varying vec3 c; void main() { float r = length( gl_PointCoord - .5 ) * 2.; float a = max( 0., 1. - r ); gl_FragColor = vec4( c * ( .20 * a * a + .75 * pow( a, 9. ) ), 1. );\n#include <colorspace_fragment>\n}' }) };
+            fragmentShader: 'varying vec3 c; void main() { float r = length( gl_PointCoord - .5 ) * 2.; float a = max( 0., 1. - r ), q = a * a * a; gl_FragColor = vec4( c * ( .20 * a * a + .75 * q * q * q ), 1. );\n#include <colorspace_fragment>\n}' }) };
     if (M.box.normalMap) M.box.normalScale.set(0.9, 0.9);
     // Pictures arrive as bitmaps; on the GPU they need nothing of the page's memory.
     M.take = (name, image) => {
