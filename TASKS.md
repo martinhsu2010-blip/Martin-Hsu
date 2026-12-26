@@ -1019,3 +1019,5 @@ T-043 v1 (game controller, #558) and the west-coast city in the default world (#
 T-045 stage 1 (#565) released as vh-2026-12-26-01 behind `?forest=1` (D-396); phone test pending. West-coast city phone test OK (Martin, 2026-12-26). T-046 north coast: port models done on claude-impl/T-046-1-port; roads and integration may continue.
 T-047 road signs (D-397): spec approved; prompt `specs/T-047-codex-prompt.md`, Implementer: Codex; may start now, beside the T-042 car PRs. T-045 stage 1 phone test OK (Martin, 2026-12-26).
 T-042: stage 2 (#570) and the draw-call fix (#568) released as vh-2026-12-26-02 (D-398). Fleet sheet approved by Martin; stage 3 (traffic) may start once T-041 stage 2 is on main (spec). Phone test of the cars pending.
+T-047 signs and T-041 stage 2 released as vh-2026-12-26-03 (D-399); phone tests pending. T-042 stage 3 (traffic) may start. T-044: PR #576 open, review pending. T-046 stage 1: PR #575 open, review pending.
+T-048 crowds (D-400): more pedestrians, busy centres, thinner edges; prompt `specs/T-048-claude-impl-prompt.md`, Claude-impl; may start now.

@@ -7609,7 +7609,9 @@
 
                 // The support clamp above holds the body 0.32 m higher than the capsule needs: lower the model by 0.17, the depth that
                 // leaves downtown pavements (0.15 over the clamp height) level with the soles. Continuous through jumps and steps.
-                const held = this.body.position.y - tH, sink = Math.max(0, Math.min(0.17, held - 1, 1.42 - held));
+                // T-041: where a city gives the height of the floor one sees, the soles stand on that.
+                const held = this.body.position.y - tH, seen = W2?.footAt?.(this.body.position.x, this.body.position.z, this.body.position.y - 1) ?? null, over = this.body.position.y - 0.9 - seen;
+                const sink = seen !== null ? Math.max(-0.1, Math.min(over, Math.max(0, 0.7 - over))) : Math.max(0, Math.min(0.17, held - 1, 1.42 - held));
                 this.group.position.set(this.body.position.x, this.body.position.y - 0.9 - sink, this.body.position.z);
                 this.group.rotation.y = this.heading + this.modelForwardOffset;
 

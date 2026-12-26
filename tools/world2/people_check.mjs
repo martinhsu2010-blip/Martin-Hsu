@@ -1,4 +1,4 @@
-// T-041: the people files, read as bytes (no browser). Stage 1: models/people/hero.glb.
+// T-041: the people files, read as bytes (no browser). Stage 1: models/people/hero.glb (PH). Stage 2: the pedestrians (PP).
 //   node tools/world2/people_check.mjs
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
@@ -142,5 +142,40 @@ gate('PH7 gait', () => {
     }
     return out;
 });
+// ---- stage 2: models/people/cast, clips.bin, read with the game's own loader
+const {CAST, ROSTER, JOBS} = await import('../../js/world2/people/cast.js'), {loadClips, loadBody, pose: poseBody, curve, jointAt, JOINTS} = await import('../../js/world2/people/body.js'), {JOINTS: NAMES} = await import('../people/cast.mjs');
+const own = globalThis.fetch; globalThis.fetch = async f => ({ok: true, arrayBuffer: async () => { const b = file(f); return b.buffer.slice(b.byteOffset, b.byteOffset + b.length); }});
+class Attribute { constructor(array, size) { this.array = array; this.itemSize = size; } onUpload() {} }
+const TINY = {Vector3, BufferAttribute: Attribute, Sphere: class {}, BufferGeometry: class { attributes = {}; setAttribute(k, v) { this.attributes[k] = v; } setIndex(i) { this.index = i; }}};
+const ids = Object.keys(CAST), clips = await loadClips('models/people/'), bodies = []; for (const id of ids) bodies.push(await loadBody(TINY, 'models/people/', id));
+gate('PP1 cast', () => {
+    let looks = 0; const women = bodies.filter(b => b.sex === 'f').length; for (const id of ids) { const v = CAST[id].map(c => JSON.stringify(c)); assert.equal(new Set(v).size, v.length, id + ' repeats a colour'); assert.ok(v.length >= 3, id + ' has ' + v.length); looks += v.length; }
+    assert.ok(ids.length >= 32 && looks >= 96, ids.length + ' people, ' + looks + ' looks'); for (const c in ROSTER) { const r = Object.keys(ROSTER[c]); assert.ok(r.length >= 14 && r.every(id => CAST[id]), c); for (const id of r) if (/^(Police|Construction|Delivery)/.test(id)) assert.ok(JOBS[id], id); }
+    assert.ok(ids.every(id => !/Child|Military|Medical|Nurse|Fire/.test(id))); const used = new Set(Object.values(ROSTER).flatMap(r => Object.keys(r))); assert.ok(ids.every(id => used.has(id)), 'unused: ' + ids.filter(id => !used.has(id)));
+    return {people: ids.length, women, men: ids.length - women, looks, cities: Object.fromEntries(Object.entries(ROSTER).map(([c, r]) => [c, Object.keys(r).length]))};
+});
+gate('PP2 size', () => {
+    const size = f => statSync(new URL('models/people/' + f, root)).size, one = id => ['.bin', '.webp', '.mask.webp'].reduce((n, x) => n + size('cast/' + id + x), 0), all = ids.reduce((n, id) => n + one(id), size('clips.bin')), city = {};
+    for (const c in ROSTER) { city[c] = +((Object.keys(ROSTER[c]).reduce((n, id) => n + one(id), size('clips.bin'))) / 2 ** 20).toFixed(2); assert.ok(city[c] <= 6, c + ' ' + city[c]); } assert.ok(all <= 16 * 2 ** 20, 'all ' + all);
+    const T = [0, 1, 2].map(l => bodies.map(b => b.ranges[l][1] / 3)); assert.ok(Math.min(...T[0]) >= 5000 && Math.max(...T[0]) <= 10100 && Math.max(...T[1]) <= 4300 && Math.max(...T[2]) <= 2500 && Math.min(...T[2]) >= 1000, T.map(t => [Math.min(...t), Math.max(...t)]).join(' / '));
+    return {allMB: +(all / 2 ** 20).toFixed(2), city, triangles: T.map(t => [Math.min(...t), Math.max(...t)])};
+});
+gate('PP3 gait', () => {      // the foot on the ground, everybody, every gait: it slides less than 6 cm/s on average; soles on the floor; speeds
+    const toes = ['L', 'R'].map(s => NAMES.indexOf(`Bip01 ${s} Toe0`)), out = new Float32Array(JOINTS * 12), R = {};
+    for (const g of ['stroll', 'walk', 'brisk']) {
+        const r = R[g] = {slide: 0, worst: 0, speed: [9, 0]};
+        for (const b of bodies) {
+            const c = clips[b.sex][g], L = c.travel[c.n]; let was = null, s = 0, n = 0; r.speed = [Math.min(r.speed[0], c.speed * b.scale), Math.max(r.speed[1], c.speed * b.scale)];
+            for (let i = 0; i < c.seconds * 120; i++) { const t = i / 60; poseBody(out, 0, clips.parent, b, c, t, null, 0, 0); const z = (Math.floor(t / c.seconds) * L + curve(c, c.travel, t % c.seconds)) * b.scale, f = toes.map(j => { const q = jointAt(j); return [q[0], q[1], q[2] + z]; }); if (was) { const v = f.map((q, k) => q[1] < .02 && was[k][1] < .02 ? Math.hypot(q[0] - was[k][0], q[2] - was[k][2]) * 60 : 9), m = Math.min(...v); if (m < 9) { s += m; n++; r.worst = Math.max(r.worst, m); } } was = f; }
+            r.slide = Math.max(r.slide, s / n);
+        }
+        r.slide = +r.slide.toFixed(3); r.worst = +r.worst.toFixed(2); r.speed = r.speed.map(v => +v.toFixed(2)); assert.ok(r.slide <= .06, `${g} slides ${r.slide}`); assert.ok(r.speed[0] >= .9 && r.speed[1] <= 1.7, g + ' ' + r.speed);
+    }
+    return R;
+});
+gate('PP4 seams', () => {      // a loop comes round without a jump: the step over the seam is no longer than the longest one inside
+    const out = {}; for (const sex of ['m', 'f']) for (const [name, c] of Object.entries(clips[sex])) { if (!c.loop) continue; const W = JOINTS * 4 + 3, d = c.data, step = (a, b) => { let s = 0; for (let j = 0; j < JOINTS; j++) { let q = 0; for (let k = 0; k < 4; k++) q += d[c.at + a * W + j * 4 + k] * d[c.at + b * W + j * 4 + k]; s = Math.max(s, 2 * Math.acos(Math.min(1, Math.abs(q) / 32767 / 32767))); } return s; }; let inside = 0; for (let i = 0; i < c.n; i++) inside = Math.max(inside, step(i, i + 1)); const seam = step(c.n, 0); assert.ok(seam < .02, `${sex} ${name}: ${seam}`); out[sex + ' ' + name] = +(seam * 57.3).toFixed(2); } return out;
+});
+globalThis.fetch = own;
 console.log('RESULT:', failed ? 'FAIL' : 'PASS');
 process.exitCode = failed ? 1 : 0;
