@@ -11,13 +11,26 @@
 //   lamps              [x, y, z, ...]; seats [x, y of the seat, z, ry, ...]; cafes [x, z, ...]; beaches [x, z, r, ...]
 //   pools              true: walkAt keeps clear of the water by itself
 //   base               light of the signs and windows between the lamps at night
-//   busy(x, z, night)  0..1, how full a place is; cast: weights of the people (cast.js)
+//   tables             [[[x, y of the seat, z, looking to], ... a chair each], ...]: tables of cafes
+//   heart(x, z)        0..1, smooth: 1 in the middle of the city (as many people as the profile allows), 0 at its edge
+//   dim                how much of them late at night stays away, 0..1; cast: weights of the people (cast.js)
+//                      (a place may have busy(x, z, night), 0..1, in place of these two)
+//   lean               true: the city alone comes near the limit of draws, the people do with fewer meshes of their own
 import { lampAt } from '../cbd/signals.js';
+import { SET_KINDS } from '../shops.js';
 
 const hyp = Math.hypot;
 // Rows of the cities, brought to [x, y, z, ry].
 const rows = (a, n, f) => { const out = []; if (a) for (let i = 0; i < a.length; i += n) out.push(...f(a[i], a[i + 1], a[i + 2], a[i + 3], a[i + 4])); return out; };
+const tablesOf = (a, n, f) => { const out = []; if (a) for (let i = 0; i < a.length; i += n) { const t = f(a[i], a[i + 1], a[i + 2], a[i + 3], a[i + 4]); if (t) out.push(t); } return out; };
 const lists = (P, keys, f) => keys.flatMap(k => (P[k] || []).flatMap(f));
+// Full within r0 of a middle, empty from r1 on, soft between: [x, z, r0, r1, how full (1)], ...
+const ss = t => { t = Math.min(1, Math.max(0, t)); return t * t * (3 - 2 * t); };
+const hearts = list => (x, z) => { let q = 0; for (const [a, b, r0, r1, most = 1] of list) q = Math.max(q, most * ss((r1 - hyp(x - a, z - b)) / (r1 - r0))); return q; };
+// Chairs of a table that stands at (x, z), turned by ry: two at its ends (../shops.js) or four round it (bay/, resort/).
+const ends = (x, y, z, ry, r) => [1, -1].map(s => [x + Math.cos(ry) * s * r, y, z - Math.sin(ry) * s * r, Math.atan2(-s * Math.cos(ry), s * Math.sin(ry))]);
+const round = (x, y, z, ry, r, n, from) => Array.from({ length: n }, (_, k) => { const a = ry + from + k / n * Math.PI * 2; return [x + Math.sin(a) * r, y, z + Math.cos(a) * r, a + Math.PI]; });
+const CHAIRS = { bistro: 0.62, bistroPlain: 0.62, square: 0.68, squarePlain: 0.68 };
 const lifted = (items, base) => { const a = Float32Array.from(items); for (let i = 1; i < a.length; i += 7) a[i] += base; return a; };
 const boxes = (spots, base = 0) => ({ solids: spots.map(s => base ? lifted(s.items, base) : s.items), prisms: spots.flatMap(s => (s.prisms || []).map(([q, y0, y1]) => [q.length && q[0].length ? q.flat() : q, y0 + base, y1 + base])) });
 const green = (city, id, clock) => { const s = id && city.signals.find(q => q.id === id); return s ? () => lampAt(s, 'walk', clock()) === 2 : null; };
@@ -48,7 +61,8 @@ const PLACES = {
             crossings: p.crossings.map(c => ({ a: c.a, b: c.b, half: 1.4, go: green(p, c.signal, clock) })), ...boxes(city.spots, base),
             things: [...rows(row('set'), 5, (x, y, z) => [x, z, 0.9]), ...rows(row('bench'), 5, (x, y, z) => [x, z, 0.7]), ...rows(row('rail'), 5, (x, y, z) => [x, z, 0.9]), ...p.cells.flatMap(c => c.extras.flatMap(e => SMALL[e.kind] ? [e.x, e.z, Math.max(SMALL[e.kind], (e.r || 0) + 0.2)] : []))],
             lamps: rows(row('lamp'), 5, (x, y, z) => [x, base + 6, z]), seats: rows(row('bench'), 5, (x, y, z, ry) => [x, base + y + 0.47, z, ry]), cafes: rows(row('set'), 5, (x, y, z) => [x, z]), beaches: [], base: 0.17,
-            busy: (x, z, night) => (hyp(x + 60, z + 60) < 260 ? 1 : 0.7) * (1 - 0.45 * night), cast: 'cbd'
+            tables: tablesOf(row('set'), 5, (x, y, z, ry, k) => CHAIRS[SET_KINDS[k]] ? ends(x, base + y + 0.475, z, ry, CHAIRS[SET_KINDS[k]]) : null),
+            heart: hearts([[-60, -60, 250, 470]]), dim: 0.45, lean: true, cast: 'cbd'
         };
     },
     async old(city) {
@@ -62,7 +76,9 @@ const PLACES = {
             walkAt: (x, z) => (L.inside(x, z) > 0.6 && !L.onRoad(x, z) || L.onApron(x, z, -0.6)) && !city.plan.water.some(w => w.r && (w.x - x) ** 2 + (w.z - z) ** 2 < (w.r + 0.8) ** 2),
             things: [...lists(P, ['bistro', 'square', 'high', 'stall'], flat((x, z) => [x, z, 1.15])), ...lists(P, ['bench', 'flowers', 'fruit', 'books', 'planter', 'planters', 'pot', 'menu'], flat((x, z) => [x, z, 0.6]))],
             lamps: lists(P, ['lamp'], flat((x, z, ry, k, y) => [x, y + 3.6, z])), seats: lists(P, ['bench'], flat((x, z, ry, k, y) => [x, y + 0.472, z, ry])), cafes: lists(P, ['bistro', 'square'], flat((x, z) => [x, z])), beaches: [], base: 0.15,
-            busy: (x, z, night) => { let q = 0.6; for (const s of L.SQUARES) if ((s.x - x) ** 2 + (s.z - z) ** 2 < ((s.r || 30) + 25) ** 2) q = 1; return q * (1 - 0.35 * night); }, cast: 'old'
+            tables: ['bistro', 'square'].flatMap(k => (P[k] || []).map(([x, z, ry, , y]) => ends(x, y + 0.475, z, ry, CHAIRS[k]))),
+            // The squares of the old town; the hill and the park in the south are quiet.
+            heart: hearts(L.SQUARES.map(s => ['dome', 'park'].includes(s.id) ? [s.x, s.z, s.r * 0.5, s.r + 70, 0.5] : [s.x, s.z, s.r + 45, s.r + 165])), dim: 0.35, lean: true, cast: 'old'
         };
     },
     async bay(city) {
@@ -77,7 +93,8 @@ const PLACES = {
             crossings: p.crossings.map(c => ({ a: c.a, b: c.b, half: 1.5, go: green(p, c.signal, clock) })),
             things: [...lists(P, ['cafe', 'set'], flat((x, z) => [x, z, 1.25])), ...lists(P, ['bench', 'planter', 'sunbed'], flat((x, z) => [x, z, 0.9]))],
             lamps: lists(P, ['lamp', 'post'], flat((x, z) => [x, L.WALK + 4.5, z])), seats: lists(P, ['bench'], flat((x, z, ry, k, y) => [x, L.WALK + (y || 0) + 0.47, z, ry])), cafes: lists(P, ['cafe'], flat((x, z) => [x, z])),
-            pools: true, beaches: lists(P, ['sunbed'], flat((x, z) => [x, z, 14])), base: 0.15, busy: (x, z, night) => (hyp(x - 905, z - 2040) < 190 ? 1 : 0.7) * (1 - 0.25 * night), cast: 'bay'
+            pools: true, beaches: lists(P, ['sunbed'], flat((x, z) => [x, z, 14])), base: 0.15, tables: (P.cafe || []).map(([x, z, ry, , y]) => round(x, L.WALK + (y || 0) + 0.465, z, ry, 0.8, 4, 0.4)),
+            heart: hearts([[905, 2040, 230, 420]]), dim: 0.25, cast: 'bay'
         };
     },
     async resort(city) {
@@ -88,7 +105,8 @@ const PLACES = {
             walkAt: (x, z) => L.net.depth(x, z, i => !coast.has(i)) < -0.3 && (L.net.depth(x, z, i => coast.has(i)) > 0.25 || sand(x, z)),
             things: [...rows(P.cafe, 5, (x, y, z) => [x, z, 0.95]), ...rows(P.bench, 5, (x, y, z) => [x, z, 1]), ...rows(P.sunbed, 5, (x, y, z) => [x, z, 1.1]), ...rows(P.parasol, 5, (x, y, z) => [x, z, 0.4]), ...rows(P.pot, 5, (x, y, z) => [x, z, 0.35])],
             lamps: rows(P.post, 5, (x, y, z) => [x, y + 3, z]), seats: rows(P.bench, 5, (x, y, z, ry) => [x, y + 0.46, z, ry]), cafes: rows(P.cafe, 5, (x, y, z) => [x, z]), beaches: plan.BEACHES.flatMap(b => [b.x, b.z, b.r + 6]), base: 0.18,
-            busy: (x, z, night) => { let q = 0.55; for (const s of L.squares) if ((s.x - x) ** 2 + (s.z - z) ** 2 < (s.r + 22) ** 2) q = 1; for (const b of plan.BEACHES) if ((b.x - x) ** 2 + (b.z - z) ** 2 < 4900) q = 0.9; return q * (1 - 0.4 * night); }, cast: 'resort'
+            tables: tablesOf(P.cafe, 5, (x, y, z, ry) => round(x, y + 0.465, z, ry, 0.8, 4, 0.4)),
+            heart: hearts([...L.squares.map(s => [s.x, s.z, s.r + 28, s.r + 105]), ...plan.BEACHES.map(b => [b.x, b.z, b.r + 15, b.r + 95])]), dim: 0.4, lean: true, cast: 'resort'
         };
     },
     async tokyo(city) {
@@ -99,7 +117,7 @@ const PLACES = {
             box: L.BOX ? L.BOX : [360, -2060, 2110, -520], floorAt: (x, z, y) => L.floorAt(x, z, y), crossings, ...boxes(city.spots), things: loose(P),
             walkAt: (x, z) => { if (!L.inside(x, z) || N.onRoad(x, z, 0.12)) return false; const c = N.canalAt(x, z); if (c && c.out < 0.01 && c.e < N.WATER.half + 0.7) return L.onDeck(x, z); return N.onWalk(x, z) || !!c && c.out < 0.01 && c.e < N.WATER.walk - 0.4 || !!L.stepsAt(x, z, -0.4); },
             lamps: [...rows(P.lamp, 5, (x, y, z) => [x, y + 5.4, z]), ...rows(P.lampOld, 5, (x, y, z) => [x, y + 3.4, z])], seats: rows(P.bench, 5, (x, y, z, ry) => [x, y + 0.47, z, ry]), cafes: rows(P.machines, 5, (x, y, z) => [x, z]), beaches: [], base: 0.12, glow: (x, z) => 0.55 * plan.bright(x, z),
-            busy: (x, z, night) => Math.min(1, 0.55 + 0.6 * plan.bright(x, z)) * (1 - 0.15 * night), cast: 'tokyo'
+            heart: (x, z) => ss((plan.bright(x, z) - 0.3) / 0.35), dim: 0.15, cast: 'tokyo'
         };
     },
     async west(city) {
@@ -108,7 +126,7 @@ const PLACES = {
             box: [L.BOX[0], L.BOX[1], L.BOX[2], L.BOX[3]], floorAt: (x, z, y) => L.floorAt(x, z, y), crossings: zebras(N, G), ...boxes(city.spots), things: loose(P),
             walkAt: (x, z) => { if (L.pierAt(x, z)) return true; if (!L.inside(x, z) || N.onRoad(x, z, 0.12)) return false; const e = x - L.sandX(z); if (e > 0.2) return false; return N.onWalk(x, z) || e > -L.PROM + 0.4; },
             lamps: rows([...(P.lamp || []), ...(P.globe || [])], 5, (x, y, z) => [x, y + 4.4, z]), seats: rows(P.bench, 5, (x, y, z, ry) => [x, y + 0.47, z, ry]), cafes: [], beaches: [], base: 0.10, glow: (x, z) => 0.4 * plan.bright(x, z),
-            busy: (x, z, night) => Math.min(1, 0.45 + 0.6 * plan.bright(x, z)) * (1 - 0.3 * night), cast: 'west'
+            heart: (x, z) => ss((plan.bright(x, z) - 0.25) / 0.33), dim: 0.3, cast: 'west'
         };
     }
 };

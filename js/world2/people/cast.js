@@ -44,6 +44,13 @@ export const CAST = {
     Sports_Male_01: [null, [0, 0xa83a35], [0, 0x2f6f9a]],
     Sports_Male_04: [null, [0xd0573a, K], [0x4a9a72, G], [0xe4e2da, N]]
 };
+// All looks of a person: the ones above first, then the upper piece of one with the lower piece of another. [top, low, number of the top]
+const FIXED = new Set(['police', 'works', 'delivery', 'cafe']);
+const looks = {};
+export const looksOf = id => looks[id] ||= (() => {
+    const own = CAST[id].map(c => c || [0, 0]), all = own.map((c, i) => [c[0], c[1], i]); if (FIXED.has(JOBS[id])) return all;
+    own.forEach((a, i) => own.forEach((b, j) => { if (i !== j && !all.some(c => c[0] === a[0] && c[1] === b[1])) all.push([a[0], b[1], i]); })); return all;
+})();
 // What the colours of a piece in the atlas are on average is in the file of the body.
 export const JOBS = { Police_Male_07: 'police', Construction_Male_07: 'works', Delivery_Male_01: 'delivery', Chef_Female_01: 'cafe', Sports_Female_01: 'beach', Sports_Male_01: 'beach' };
 const PARTY = new Set(['Female_Party_01', 'Female_Party_02']);

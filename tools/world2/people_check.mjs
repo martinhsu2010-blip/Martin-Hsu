@@ -155,10 +155,18 @@ gate('PP1 cast', () => {
     return {people: ids.length, women, men: ids.length - women, looks, cities: Object.fromEntries(Object.entries(ROSTER).map(([c, r]) => [c, Object.keys(r).length]))};
 });
 gate('PP2 size', () => {
-    const size = f => statSync(new URL('models/people/' + f, root)).size, one = id => ['.bin', '.webp', '.mask.webp'].reduce((n, x) => n + size('cast/' + id + x), 0), all = ids.reduce((n, id) => n + one(id), size('clips.bin')), city = {};
+    const size = f => statSync(new URL('models/people/' + f, root)).size, one = id => ['.bin', '.far.bin', '.webp', '.mask.webp'].reduce((n, x) => n + size('cast/' + id + x), 0), all = ids.reduce((n, id) => n + one(id), size('clips.bin')), city = {};
     for (const c in ROSTER) { city[c] = +((Object.keys(ROSTER[c]).reduce((n, id) => n + one(id), size('clips.bin'))) / 2 ** 20).toFixed(2); assert.ok(city[c] <= 6, c + ' ' + city[c]); } assert.ok(all <= 16 * 2 ** 20, 'all ' + all);
     const T = [0, 1, 2].map(l => bodies.map(b => b.ranges[l][1] / 3)); assert.ok(Math.min(...T[0]) >= 5000 && Math.max(...T[0]) <= 10100 && Math.max(...T[1]) <= 4300 && Math.max(...T[2]) <= 2500 && Math.min(...T[2]) >= 1000, T.map(t => [Math.min(...t), Math.max(...t)]).join(' / '));
     return {allMB: +(all / 2 ** 20).toFixed(2), city, triangles: T.map(t => [Math.min(...t), Math.max(...t)])};
+});
+gate('PP5 shared form', () => {      // T-048: <id>.far.bin: at most 900 triangles, on the body it was made from, whole skeleton, own weights
+    const T = [], off = [];
+    for (const id of ids) { const b = file(`models/people/cast/${id}.far.bin`), n = b.readUInt16LE(0), t = b.readUInt16LE(2); assert.equal(b.length, 4 + n * 16 + t * 6, id); assert.ok(t <= 900 && t >= 800, id + ' ' + t); T.push(t);
+        const own = bodies[ids.indexOf(id)].geometry.attributes, known = new Set(); for (let i = 0; i < own.position.array.length; i += 4) known.add([0, 1, 2].map(c => own.position.array[i + c]).join());
+        let low = 1e9, high = -1e9; for (let i = 0; i < n; i++) { const o = 4 + i * 16, p = [b.readInt16LE(o), b.readInt16LE(o + 2), b.readInt16LE(o + 4)]; if (!known.has(p.join())) off.push(id); low = Math.min(low, p[1]); high = Math.max(high, p[1]); assert.ok(b[o + 12] < JOINTS && b[o + 13] < JOINTS && b[o + 14] >= 127, id + ' weights'); }
+        for (let i = 0; i < t * 3; i++) assert.ok(b.readUInt16LE(4 + n * 16 + i * 2) < n, id + ' index'); assert.ok((high - low) / 32767 * 2.4 > bodies[ids.indexOf(id)].height - .06, id + ' has lost its head or feet'); }
+    assert.equal(off.length, 0, off[0]); return {triangles: [Math.min(...T), Math.max(...T)]};
 });
 gate('PP3 gait', () => {      // the foot on the ground, everybody, every gait: it slides less than 6 cm/s on average; soles on the floor; speeds
     const toes = ['L', 'R'].map(s => NAMES.indexOf(`Bip01 ${s} Toe0`)), out = new Float32Array(JOINTS * 12), R = {};

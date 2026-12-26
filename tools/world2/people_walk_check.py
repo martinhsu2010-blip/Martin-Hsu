@@ -3,7 +3,7 @@
 pw1  ten simulated minutes in every city, the player standing, then walking the way net, then jumping about, day and night:
      nobody on a carriageway off a crossing, in anything solid, in water, or more than 5 cm off the floor the city reports
      (10,000 positions a city); nobody stands still for 10 s while meaning to walk; no two bodies 0.3 m into each other for 1 s;
-     nobody appears or vanishes in view within 60 m (rays against the colliders); no equal looks within 40 m; counts.
+     nobody appears or vanishes in view within 60 m (rays against the colliders); no equal looks within 40 m (T-048 asks for 25); counts.
 pw2  the foot on the ground slides < 5 cm/s on average at every gait and pace used, the lowest sole within 2 cm of the floor.
 pw3  the floor one sees, from the depth of a picture straight down, against the soles: <= 3 cm at people's places.
 pw4  the player: cannot walk through a person, is never pushed into a wall, a person makes room after a second; cars pass.
@@ -228,7 +228,8 @@ def pw9(a, page):
     return ok, rows
 
 
-LIMIT = dict(PHONE_LOW=(14, 45000, 24, 10), PHONE_MED=(24, 90000, 40, 16), TABLET_MED=(40, 170000, 80, 24), DESKTOP_HIGH=(70, 420000, 120, 40))
+# T-048: counts, triangles and script time as its spec says; draws and textures as before.
+LIMIT = dict(PHONE_LOW=(14, 70000, 24, 18), PHONE_MED=(24, 180000, 40, 48), TABLET_MED=(40, 260000, 80, 52), DESKTOP_HIGH=(70, 450000, 120, 80))
 COST = r"""async ([x, z, hour]) => {
     const i = __VH.renderer.info, count = () => { i.autoReset = false; i.reset(); S.draw(); i.autoReset = true; return [i.render.calls, i.render.triangles]; };
     G.hour(hour); G.put(x, z); for (let k = 0; k < 90; k++) { G.tick(1 / 30, k % 45 === 0); if (k % 10 === 0) await G.wait(1); } await G.full(); const y = G.floor(x, z); let best = null;
@@ -248,7 +249,7 @@ def pw5(a, page):
             for hour in (12.5, 21.5):
                 got.append(page.evaluate(COST, [x, z, hour]))
         w = rows[c] = {k: max(g[k] for g in got) for k in got[0]}
-        ok = ok and w['draws'] <= L[0] and w['triangles'] <= L[1] and w['MB'] <= L[2] and w['inside'] <= L[3] and w['ms'] <= 1.5
+        ok = ok and w['draws'] <= L[0] and w['triangles'] <= L[1] and w['MB'] <= L[2] and w['inside'] <= L[3] and w['ms'] <= 3
         if a.profile == 'PHONE_MED':
             ok = ok and w['sum'] <= 110
     return ok, rows
@@ -340,7 +341,6 @@ LIGHT = r"""async hour => {
     __VH.PLAYER.group.visible = false; for (let i = 0; i < 40; i++) G.tick(1 / 30, i % 20 === 0);
     for (const p of [...C.people].filter(p => p.dist < 50).slice(0, 10)) {
         let v = null; for (let k = 0; k < 8 && !v; k++) { const a = p.yaw + (k % 2 ? -k : k) * 0.4, x = p.x + Math.sin(a) * 3.2, z = p.z + Math.cos(a) * 3.2; if (!G.P.city.nav.hidden(x, p.y + 1.5, z, p.x, p.y + 1, p.z)) v = [x, p.y + 1.5, z, p.x, p.y + 0.8, p.z]; } if (!v) continue;
-        const only = C.people.map(q => kitRow(q)); function kitRow(q) { return G.P.kit.list[q.row].mesh; }
         for (let i = 0; i < 14; i++) { G.look(v); G.P.attach(__VH.renderer, __VH.camera); } G.look(v); S.draw(); G.look(v); S.draw(); const A = grab().slice(); G.P.kit.group.visible = false; G.look(v); S.draw(); const B = grab(); G.P.kit.group.visible = true;
         let n = 0, s = 0, m = 0, f = 0; for (let y = 0; y < 222; y++) for (let x = 190; x < 290; x++) { const i = (y * 480 + x) * 4, d = Math.abs(A[i] - B[i]) + Math.abs(A[i + 1] - B[i + 1]) + Math.abs(A[i + 2] - B[i + 2]); if (d > 24) { n++; s += L(A, i); } else if (y > 160) { m++; f += L(A, i); } }
         if (n > 300) out.push([p.id, p.v, Math.round(s / n), m ? Math.round(f / m) : null, +p.glow.toFixed(2)]);
