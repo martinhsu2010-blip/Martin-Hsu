@@ -9,9 +9,9 @@ const hyp = Math.hypot, TAU = Math.PI * 2, wrap = a => { while (a > Math.PI) a -
 export const random = seed => () => { seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t ^= t + Math.imul(t ^ t >>> 7, 61 | t); return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 // Counted up to `full`; beyond it people come and go by fading, seen up to `sight` from the camera.
 export const REACH = { full: 60, spawn: 62, far: 90, drop: 97, sight: 92 };
-const CLOSE = 16;
+const CLOSE = 10, NEARER = 2.2, HOME = 0.5;      // how people gather round the player: metres from which on they get fewer, how fast; share of them within 20 m, else those farther off turn back
 // Ways to make room for the player: angle to the push, metres; in a crowd a short one will do.
-const ASIDE = [[1.9, 1.7], [-1.9, 1.7], [1.3, 1.7], [-1.3, 1.7], [0.4, 1.7], [1.6, 1.1], [-1.6, 1.1], [0.9, 1.1], [-0.9, 1.1], [0, 1.1]];
+const ASIDE = [[1.9, 1.7], [-1.9, 1.7], [1.3, 1.7], [-1.3, 1.7], [0.4, 1.7], [1.6, 1.1], [-1.6, 1.1], [0.9, 1.1], [-0.9, 1.1], [0, 1.1], [1.1, 0.8], [-1.1, 0.8], [0.5, 0.7], [-0.5, 0.7]];
 const FADING = 0.7;
 const TOES = [17, 21], FOOT = [[0, 0, 0], [0, 0, 0]];      // L and R Toe0 of tools/people/cast.mjs
 const GAITS = ['stroll', 'walk', 'brisk'], FADE = 0.25, OFF = [0, 0.26, -0.26, 0.55, -0.55, 0.95, -0.95, 1.4, -1.4];
@@ -49,7 +49,10 @@ export function createCrowd({ place, nav, clips, seed, inside, extra, edge: leas
     const clipOf = (p, name) => clips[p.sex][name];
     // Hidden from where the camera is, and from where it will be in two frames.
     const covered = (ex, ez, x, y, z) => nav.hidden(ex, eye.y, ez, x, y + 1.8, z) && nav.hidden(ex, eye.y, ez, x - 0.45, y + 1.2, z) && nav.hidden(ex, eye.y, ez, x + 0.45, y + 1.2, z) && nav.hidden(ex, eye.y, ez, x, y + 1.2, z - 0.45) && nav.hidden(ex, eye.y, ez, x, y + 1.2, z + 0.45) && nav.hidden(ex, eye.y, ez, x, y + 0.2, z);
-    const seen = (x, y, z) => { const P = eye.planes; if (P) for (let i = 0; i < 24; i += 4) if (P[i] * x + P[i + 1] * (y + 0.95) + P[i + 2] * z + P[i + 3] < -1.6 - 0.2 * hyp(x - eye.x, z - eye.z)) return false; return !(covered(eye.x, eye.z, x, y, z) && (Math.abs(eye.dx) + Math.abs(eye.dz) < 0.02 || covered(eye.x + eye.dx, eye.z + eye.dz, x, y, z))); };
+    const outside = (x, y, z) => { const P = eye.planes; if (P) for (let i = 0; i < 24; i += 4) if (P[i] * x + P[i + 1] * (y + 0.95) + P[i + 2] * z + P[i + 3] < -1.6 - 0.2 * hyp(x - eye.x, z - eye.z)) return true; return false; };
+    const seen = (x, y, z) => { if (outside(x, y, z)) return false; return !(covered(eye.x, eye.z, x, y, z) && (Math.abs(eye.dx) + Math.abs(eye.dz) < 0.02 || covered(eye.x + eye.dx, eye.z + eye.dz, x, y, z))); };
+    // Before somebody goes or comes: out of the picture, or hidden also from `r` metres round the camera, which may just be coming round a corner.
+    const safe = (x, y, z, r) => outside(x, y, z) || !seen(x, y, z) && [[r, 0], [-r, 0], [0, r], [0, -r]].every(([a, b]) => covered(eye.x + a, eye.z + b, x, y, z));
     const crowded = (x, z, r, but) => { for (const p of people) if (p !== but && (p.x - x) ** 2 + (p.z - z) ** 2 < r * r) return true; return me.on && (me.x - x) ** 2 + (me.z - z) ** 2 < 2.6; };
 
     // ---- who: a body that is loaded and fits here, in clothes nobody else wears
@@ -94,6 +97,8 @@ export function createCrowd({ place, nav, clips, seed, inside, extra, edge: leas
     function alone(p) {      // leaves the others: over the road first, if he is on it
         p.lead = null; p.keep = 1; p.tuck = 0; if (p.cross && p.zebra) { const [n, o] = p.zebra; p.from = n; p.to = o; p.lost = false; } else { p.cross = 0; p.zebra = null; p.lost = true; }
     }
+    // Gives up the way he is on; in the middle of a crossing he goes back instead, for there is no other way.
+    function quit(p) { if (p.cross && p.zebra && nav.kindAt(p.x, p.z) !== 1) { const [n, o, c] = p.zebra; p.zebra = [o, n, c]; p.from = o; p.to = n; p.lost = false; } else { p.cross = 0; p.zebra = null; p.lost = true; } }
     const moves = q => !!q.a.travel && q.a.name !== 'stop' && !q.stopping, mates = (p, q) => p.lead === q || q.lead === p || !!p.lead && p.lead === q.lead;
     // Where somebody who follows belongs: beside the first one, behind him where that is no way.
     const S = [0, 0];
@@ -110,14 +115,24 @@ export function createCrowd({ place, nav, clips, seed, inside, extra, edge: leas
     let cutting = false, late = false;
     const spare = [];
     function candidate(min, max) {
-        spare.length = 0; for (const t of nav.tiles.values()) if (t.state === 2 && t.nodes.length) { const d = hyp(t.x + 8 - me.x, t.z + 8 - me.z); if (d > min - 11 && d < max + 11) spare.push(t); }
-        if (!spare.length) return null; const t = spare[Math.floor(rnd() * spare.length)], n = t.nodes[Math.floor(rnd() * t.nodes.length)], d = hyp(n.x - me.x, n.z - me.z); return d >= min && d <= max ? n : null;
+        // Spread evenly over the ground most would be dots at the end of the street: rather the tiles round the player.
+        let sum = 0; spare.length = 0; for (const t of nav.tiles.values()) if (t.state === 2 && t.nodes.length) { const d = hyp(t.x + 8 - me.x, t.z + 8 - me.z); if (d > min - 11 && d < max + 11) { spare.push(t); sum += t.pull = min > REACH.full ? 1 : Math.min(1, CLOSE / d) ** NEARER; } }
+        if (!spare.length) return null; let r = rnd() * sum, i = 0; while (i < spare.length - 1 && (r -= spare[i].pull) > 0) i++; const t = spare[i], n = t.nodes[Math.floor(rnd() * t.nodes.length)], d = hyp(n.x - me.x, n.z - me.z); return d >= min && d <= max ? n : null;
     }
+    // Whether a point of the net lies behind something from the player; known for as long as he stays about there.
+    let misses = 0;
+    // People within 22 m by eighths of the circle, so that they are not all on one side.
+    const around = new Uint16Array(8), side = o => Math.floor((Math.atan2(o.x - me.x, o.z - me.z) / TAU + 1) * 8) % 8;
+    function away(n) { if (!(Math.abs(n.vx - me.x) + Math.abs(n.vz - me.z) < 4)) { n.vx = me.x; n.vz = me.z; n.away = nav.hidden(me.x, n.y + 1.6, me.z, n.x, n.y + 1.6, n.z); } return n.away; }
     function spawn(min, max, anywhere = false) {
+        around.fill(0); for (const p of people) if (Math.abs(p.x - me.x) < 22 && Math.abs(p.z - me.z) < 22) around[side(p)]++;
+        const got = put(min, max, anywhere); if (got) misses = Math.max(0, misses - 6); return got;
+    }
+    function put(min, max, anywhere) {
         const n = candidate(min, max); if (!n || n.zebra) return false; const d = hyp(n.x - me.x, n.z - me.z);
-        // Spread evenly over the ground most would be far off or behind a house: as many between 5 and 30 m as between 30 and 60, and rather in the streets one looks along.
-        if (rnd() > level(n.x, n.z) * pull(n) * (min > REACH.full ? 1 : Math.min(1, CLOSE / d)) || min < REACH.full && rnd() < 0.7 && nav.hidden(me.x, n.y + 1.6, me.z, n.x, n.y + 1.6, n.z)) return false;
-        const out = (x, z) => anywhere || hyp(x - me.x, z - me.z) > REACH.spawn || !seen(x, nav.yAt(x, z), z); if (crowded(n.x, n.z, 1.9) || !out(n.x, n.z) || !nav.fine(n.x, n.z)) return false; const room = min > REACH.full ? free.length : Math.min(free.length, goal - near);
+        // People are for the streets one sees from here; behind the houses only a few, and more of them only if there is no room in the streets.
+        if (rnd() > level(n.x, n.z) * pull(n) || away(n) && rnd() > (misses > 400 ? 0.6 : 0.04) || d < 22 && around[side(n)] > goal * 0.07 && rnd() < 0.85) { misses++; return false; }
+        const out = (x, z) => anywhere || hyp(x - me.x, z - me.z) > REACH.spawn || safe(x, nav.yAt(x, z), z, 0.3); if (crowded(n.x, n.z, 1.5) || !out(n.x, n.z) || !nav.fine(n.x, n.z)) return false; const room = min > REACH.full ? free.length : Math.min(free.length, goal - near);
         let still = 0; for (const p of people) if (p.mode !== 'walk' && !p.lead) still++; const r = rnd();
         if (still < 0.36 * people.length || r < 0.12) {
             // Somebody who stays: on seats near by, some talking in a ring, or one alone at the edge of the way.
@@ -144,15 +159,15 @@ export function createCrowd({ place, nav, clips, seed, inside, extra, edge: leas
         const near = []; for (let a = -20; a <= 20; a += 20) for (let b = -20; b <= 20; b += 20) for (const s of seats.get(square(n.x + a, n.z + b)) || []) if ((s.x - n.x) ** 2 + (s.z - n.z) ** 2 < 625) near.push(s); if (!near.length) return null;
         const s = near[Math.floor(rnd() * near.length)], most = Math.min(room, s.table ? 1 + Math.floor(rnd() * s.spots.length) : 1 + Math.floor(rnd() * 2)), from = Math.floor(rnd() * s.spots.length); let first = null, k = 0;
         for (let i = 0; i < s.spots.length && k < most; i++) {
-            const q = s.spots[(from + i) % s.spots.length], [x, y, z, ry] = q; if (taken.has(q) || hyp(x - me.x, z - me.z) < min || !anywhere && hyp(x - me.x, z - me.z) < REACH.spawn && seen(x, y - 0.47, z) || crowded(x, z, 0.6)) continue;
+            const q = s.spots[(from + i) % s.spots.length], [x, y, z, ry] = q; if (taken.has(q) || hyp(x - me.x, z - me.z) < min || !anywhere && hyp(x - me.x, z - me.z) < REACH.spawn && !safe(x, y - 0.47, z, 0.3) || crowded(x, z, 0.6)) continue;
             const fx = s.table ? x : x + Math.sin(ry) * 0.62, fz = s.table ? z : z + Math.cos(ry) * 0.62, ground = nav.yAt(fx, fz); if (ground < -1e8 || Math.abs(y - 0.46 - ground) > 0.12) continue;
             const p = add(x, z, ry, { mode: 'sit', act: 'sit', seat: q, until: Infinity }); if (!p) break; taken.add(q); p.dy = Math.max(-0.02, y - ground - p.body.sit.sit - p.body.lift.sit); p.y = ground + p.dy; first ||= p; k++;
         }
         return first;
     }
-    // Crossings, tables and squares draw people: 0.45 .. 1.
+    // Crossings, tables and squares draw people: 0.62 .. 1.
     function pull(n) {
-        if (n.pull) return n.pull; let v = 0.45 + 0.02 * Math.min(8, n.room); for (let a = -8; a <= 8; a += 8) for (let b = -8; b <= 8; b += 8) { const t = nav.tiles.get((Math.floor((n.x + a) / 16) + 512) * 1024 + Math.floor((n.z + b) / 16) + 512); if (t && t.state === 2) for (const q of t.nodes) if (q.zebra && (q.x - n.x) ** 2 + (q.z - n.z) ** 2 < 120) { v += 0.25; a = b = 9; break; } }
+        if (n.pull) return n.pull; let v = 0.62 + 0.01 * Math.min(8, n.room); for (let a = -8; a <= 8; a += 8) for (let b = -8; b <= 8; b += 8) { const t = nav.tiles.get((Math.floor((n.x + a) / 16) + 512) * 1024 + Math.floor((n.z + b) / 16) + 512); if (t && t.state === 2) for (const q of t.nodes) if (q.zebra && (q.x - n.x) ** 2 + (q.z - n.z) ** 2 < 120) { v += 0.25; a = b = 9; break; } }
         if ((seats.get(square(n.x, n.z)) || []).some(s => s.table && (s.x - n.x) ** 2 + (s.z - n.z) ** 2 < 140)) v += 0.25; return n.pull = Math.min(1, v);
     }
     // A place at the edge of the free space round a point, and which way the edge (a wall, a window, a railing) lies.
@@ -166,8 +181,8 @@ export function createCrowd({ place, nav, clips, seed, inside, extra, edge: leas
         const n = p.to, L = nav.links(n); let best = null, bv = -1e9;
         if (n.zebra && p.from !== n && !p.cross && rnd() < 0.55) { const o = n.zebra[n.end < 0 ? 'to' : 'from'], c = n.zebra; if (o && nav.clear(n.x, n.z, o.x, o.z, true) && Math.cos(Math.atan2(o.x - n.x, o.z - n.z) - p.yaw) > -0.5) { p.zebra = [n, o, c]; return; } }
         if (rnd() < 0.05) p.course = rnd() * TAU;
-        const away = p.dist > REACH.full - 2 && full ? Math.atan2(p.x - me.x, p.z - me.z) : null, back = p.dist > 24 && p.dist < REACH.full - 4 && close < near * 0.5 ? Math.atan2(me.x - p.x, me.z - p.z) : null;
-        for (const q of L) { const a = Math.atan2(q.x - n.x, q.z - n.z), d = hyp(q.x - n.x, q.z - n.z); let v = 1.2 * Math.cos(a - p.course) + 0.9 * Math.cos(a - Math.atan2(n.x - p.from.x, n.z - p.from.z)) + 0.08 * Math.min(8, q.room) + 0.05 * d + 0.4 * rnd() - (q === p.from ? 2.5 : 0) - (q === p.last ? 1 : 0); if (away !== null) v += 1.6 * Math.cos(a - away); if (back !== null) v += 0.9 * Math.cos(a - back); if (v > bv) { bv = v; best = q; } }
+        const away = p.dist > REACH.full - 2 && full ? Math.atan2(p.x - me.x, p.z - me.z) : null, back = p.dist > 14 && p.dist < REACH.full - 4 && close < near * HOME ? Math.atan2(me.x - p.x, me.z - p.z) : null;
+        for (const q of L) { const a = Math.atan2(q.x - n.x, q.z - n.z), d = hyp(q.x - n.x, q.z - n.z); let v = 1.2 * Math.cos(a - p.course) + 0.9 * Math.cos(a - Math.atan2(n.x - p.from.x, n.z - p.from.z)) + 0.08 * Math.min(8, q.room) + 0.05 * d + 0.4 * rnd() - (q === p.from ? 2.5 : 0) - (q === p.last ? 1 : 0); if (away !== null) v += 3.2 * Math.cos(a - away); if (back !== null) v += 2.2 * Math.cos(a - back); if (v > bv) { bv = v; best = q; } }
         p.last = p.from; p.from = n; if (!best) { p.to = p.last || n; if (p.to === n) p.lost = true; return; }
         const a = Math.atan2(best.x - n.x, best.z - n.z); p.course += wrap(a - p.course) * 0.25; p.to = best;
     }
@@ -189,7 +204,7 @@ export function createCrowd({ place, nav, clips, seed, inside, extra, edge: leas
             if (p.zebra && !p.cross) {      // at the kerb: go while it is green, wait otherwise
                 const [n, o, c] = p.zebra, go = !c.go || c.go(); if (go) { p.cross = 1; p.from = n; p.to = o; stats.crossed++; if (p.pause) { p.pause = 0; } } else if (!p.pause) { p.pause = clock; p.stopping = true; }
             }
-            if (!p.pause) { const d = hyp(p.to.x - p.x, p.to.z - p.z), A = p.from || p.to, past = (p.x - p.to.x) * (p.to.x - A.x) + (p.z - p.to.z) * (p.to.z - A.z) > 0; if (d < 0.9 || past && d < 2.4) { if (p.cross) { p.cross = 0; p.zebra = null; } onward(p); if (!p.zebra && !p.cross && rnd() < 0.018 && p.to.room > 3) { p.stopping = true; p.rest = 5 + 18 * rnd(); } } }
+            if (!p.pause) { const d = hyp(p.to.x - p.x, p.to.z - p.z), A = p.from || p.to, past = (p.x - p.to.x) * (p.to.x - A.x) + (p.z - p.to.z) * (p.to.z - A.z) > 0; if ((d < 0.9 || past && d < 2.4) && (!p.cross || past || nav.kindAt(p.x, p.z) === 1)) { if (p.cross) { p.cross = 0; p.zebra = null; } onward(p); if (!p.zebra && !p.cross && rnd() < 0.018 && p.to.room > 3) { p.stopping = true; p.rest = 5 + 18 * rnd(); } } }
             aim(p, T);
         }
         if (!walking) return;
@@ -205,7 +220,7 @@ export function createCrowd({ place, nav, clips, seed, inside, extra, edge: leas
         // The best one that is free to the centimetre as well (that question costs more, so only of the best).
         for (let k = 0; k < 4; k++) { let m = 0; for (let n = 1; n < OFF.length; n++) if (COST[n] < COST[m]) m = n; bc = COST[m]; best = to + OFF[m]; slow = SLOW[m]; if (bc > 5 || nav.fine(p.x + Math.sin(best) * 0.45, p.z + Math.cos(best) * 0.45, p.cross ? p.zebra[2] : null)) break; COST[m] += 5; }
         p.want = best; p.rate = slow * p.keep; p.blockT = bc > 4.2 ? p.blockT + dt : Math.max(0, p.blockT - dt);
-        if (bc > 4.2 && p.blockT > 0.5 && p.a.name !== 'start') { p.stopping = true; p.rest = 0.8 + 1.4 * rnd(); p.blockT = 0; p.lost = nav.kindAt(p.x, p.z) !== 1 && !p.cross || rnd() < 0.5; if (p.lost) { p.cross = 0; p.zebra = null; } }
+        if (bc > 4.2 && p.blockT > 0.5 && p.a.name !== 'start') { p.stopping = true; p.rest = 0.8 + 1.4 * rnd(); p.blockT = 0; p.lost = nav.kindAt(p.x, p.z) !== 1 && !p.cross || rnd() < 0.5; if (p.lost) quit(p); }
     }
     const others = [], by = [];
     // The nearest point of the net that can be reached in a straight line.
@@ -231,9 +246,9 @@ export function createCrowd({ place, nav, clips, seed, inside, extra, edge: leas
             p.yaw += by;
         }
         go *= p.body.scale; const sx = Math.sin(p.yaw), sz = Math.cos(p.yaw); let x = p.x + sx * go + sideX, z = p.z + sz * go + sideZ;
-        if (go > 0) { if (!may(p, x, z) && may(p, p.x, p.z)) { if (may(p, x, p.z)) z = p.z; else if (may(p, p.x, z)) x = p.x; else { x = p.x; z = p.z; } p.hit = (p.hit || 0) + dt; p.rate = Math.min(p.rate, 0.3); if (p.hit > 0.4 && p.lead && clock > p.tuck) { p.tuck = clock + 2.5; p.hit = 0; } else if (p.hit > 0.4 && !p.stopping) { p.stopping = true; p.rest = 1; p.lost = !p.cross; } } else p.hit = 0; }
+        if (go > 0) { if (!may(p, x, z) && (may(p, p.x, p.z) || !nav.kindAt(x, z) && nav.kindAt(p.x, p.z))) { if (may(p, x, p.z)) z = p.z; else if (may(p, p.x, z)) x = p.x; else { x = p.x; z = p.z; } p.hit = (p.hit || 0) + dt; p.rate = Math.min(p.rate, 0.3); if (p.hit > 0.4 && p.lead && clock > p.tuck) { p.tuck = clock + 2.5; p.hit = 0; } else if (p.hit > 0.4 && !p.stopping) { p.stopping = true; p.rest = 1; p.lost = !p.cross; } } else p.hit = 0; }
         // Nobody walks into anybody: the last centimetres are given way.
-        if (go > 0) for (const q of others) { if (q === p || !q.on) continue; const dx = x - q.x, dz = z - q.z, d = hyp(dx, dz), need = (p.r + q.r) * 0.92; if (d < need && d > 1e-3 && dx * sx + dz * sz < 0) { const k = Math.min(need - d, go); p.rate = Math.min(p.rate, 0.5); x += dx / d * k; z += dz / d * k; if (!may(p, x, z)) { x = p.x; z = p.z; } } }
+        if (go > 0) for (const q of others) { const dx = x - q.x, dz = z - q.z, need = (p.r + q.r) * 0.92; if (dx > need || dx < -need || dz > need || dz < -need || q === p || !q.on) continue; const d = hyp(dx, dz); if (d < need && d > 1e-3 && dx * sx + dz * sz < 0) { const k = Math.min(need - d, go); p.rate = Math.min(p.rate, 0.5); x += dx / d * k; z += dz / d * k; if (!may(p, x, z)) { x = p.x; z = p.z; } } }
         const vx = (x - p.x) / dt, vz = (z - p.z) / dt; p.vx += (vx - p.vx) * Math.min(1, 6 * dt); p.vz += (vz - p.vz) * Math.min(1, 6 * dt); p.x = x; p.z = z;
         if (go > 0) { const h = nav.flatAt(x, z) ? nav.yAt(x, z) : place.floorAt(x, z); if (h !== null && Math.abs(h - p.y) < 0.5) p.y += (h - p.y) * Math.min(1, Math.abs(h - p.y) > 0.045 ? 1 : 14 * dt); }
         // What comes after a clip.
@@ -257,22 +272,24 @@ export function createCrowd({ place, nav, clips, seed, inside, extra, edge: leas
         for (const [s, l] of rnd() < 0.5 ? ASIDE : ASIDE.map(([s, l]) => [-s, l])) { const a = Math.atan2(me.px, me.pz) + s, x = p.x + Math.sin(a) * l, z = p.z + Math.cos(a) * l; if (!nav.clear(p.x, p.z, x, z) || (l > 1.5 ? crowded(x, z, 0.9, p) : hyp(x - me.x, z - me.z) < 1.15 || people.some(q => q !== p && hyp(q.x - x, q.z - z) < 0.62))) continue; part(p); p.from = { x: p.x, z: p.z, room: 2 }; p.to = { x, z, room: 2, next: null, zebra: null, y: p.y }; p.lost = false; p.mode = 'walk'; p.pause = 0; p.zebra = null; p.cross = 0; p.aside = true; p.want = a; p.yaw += wrap(a - p.yaw) * 0.25; play(p, clipOf(p, 'start')); stats.turned++; return; }
     }
 
-    let full = false, wait = 0, near = 0, close = 0, goal = 0;      // close: within 30 m
+    let full = false, wait = 0, near = 0, close = 0, goal = 0;      // close: within 20 m
     function update(dt, wanted) {
         clock += dt; others.length = 0; for (const p of people) others.push(p); others.push(me, car);
-        near = close = 0; goal = wanted; let far = 0; const ring = Math.round(extra * Math.min(1, wanted / inside)); for (const p of people) { p.dist = hyp(p.x - me.x, p.z - me.z); if (p.dist < REACH.full) { near++; if (p.dist < 30) close++; } else if (!p.going) far++; }
+        near = close = 0; goal = wanted; let far = 0, behind = 0; const ring = Math.round(extra * Math.min(1, wanted / inside)); for (const p of people) { p.dist = hyp(p.x - me.x, p.z - me.z); if (p.dist < REACH.full) { near++; if (p.dist < 20) close++; if (p.away) behind++; } else if (!p.going) far++; }
         full = near >= wanted;
         for (let i = people.length - 1; i >= 0; i--) {
             const p = people[i]; if ((p.think -= dt) <= 0) { p.think += p.dist < 20 ? 0.12 : 0.2; if (p.aside && hyp(p.to.x - p.x, p.to.z - p.z) < 0.7) { p.aside = false; p.stopping = true; p.rest = 5; p.lost = true; } else think(p, p.dist < 20 ? 0.12 : 0.2); }
             motion(p, dt); yields(p, dt);
             // Somebody who has not got anywhere for 3 s, though not standing on purpose, tries another way.
-            if (p.mode !== 'walk' || p.pause || hyp(p.x - p.mx, p.z - p.mz) > 1.1) { p.mark = clock; p.mx = p.x; p.mz = p.z; } else if (clock - p.mark > 3) { stats.stuck++; p.mark = clock; p.lost = true; p.cross = 0; p.zebra = null; if (++p.leave > 1 && nav.kindAt(p.x, p.z) === 1) { p.pause = 0; p.until = clock + 9; p.stopping = false; p.mode = 'stand'; act(p, 'look'); } }      // in the end he stands and looks round
+            if (p.mode !== 'walk' || p.pause || hyp(p.x - p.mx, p.z - p.mz) > 1.1) { p.mark = clock; p.mx = p.x; p.mz = p.z; } else if (clock - p.mark > 3) { stats.stuck++; p.mark = clock; quit(p); if (++p.leave > 1 && nav.kindAt(p.x, p.z) === 1) { p.pause = 0; p.until = clock + 9; p.stopping = false; p.mode = 'stand'; act(p, 'look'); } }      // in the end he stands and looks round
             // Out of the way: far behind, or out of sight and not needed.
-            const spare = p.leave > 1 || p.dist > REACH.spawn + 4 && far > ring || full && near > wanted && p.dist > 12 && p.dist < REACH.full; if (p.dist < REACH.full) p.going = false; else if (spare && p.dist > REACH.spawn && !p.going) { p.going = true; far--; }
+            // Behind the houses for a while: his place is better filled in a street one sees.
+            if ((p.lookT = (p.lookT ?? rnd()) - dt) <= 0) { p.lookT = 1; const h = p.dist > 14 && p.dist < REACH.full && nav.hidden(me.x, p.y + 1.6, me.z, p.x, p.y + 1.6, p.z); p.away = h ? (p.away || 0) + 1 : 0; }
+            const back = p.away > 3 && full && behind > inside * 0.12 && misses < 400, spare = back || p.leave > 1 || p.dist > REACH.spawn + 4 && far > ring || full && near > wanted && p.dist > 12 && p.dist < REACH.full; if (p.dist < REACH.full) p.going = false; else if (spare && p.dist > REACH.spawn && !p.going) { p.going = true; far--; }
             p.fade = Math.max(0, Math.min(1, p.fade + (p.going ? -dt : dt) / FADING));
-            if (p.dist > REACH.drop || p.going && !p.fade || spare && p.dist < REACH.spawn && !seen(p.x, p.y, p.z)) { if (p.dist < REACH.full) near--; else if (!p.going) far--; remove(p); }
+            if (p.dist > REACH.drop || p.going && !p.fade || spare && p.dist < REACH.spawn && safe(p.x, p.y, p.z, p.dist > 40 ? 0.2 : 0.5)) { if (p.dist < REACH.full) near--; else if (!p.going) far--; if (back) behind--; remove(p); }
         }
-        if ((wait -= dt) <= 0 && bodies.size) { wait = 0.06; if (near < wanted) for (let k = 0; k < 6; k++) if (spawn(5, REACH.full - 1)) break; for (let k = 0; k < 3 && far < ring && free.length; k++) if (spawn(REACH.spawn, REACH.far)) break; }
+        if ((wait -= dt) <= 0 && bodies.size) { wait = 0.04; if (near < wanted) for (let k = 0; k < 12; k++) if (spawn(5, REACH.full - 1)) break; for (let k = 0; k < 6 && far < ring && free.length; k++) if (spawn(REACH.spawn, REACH.far)) break; }
         return near;
     }
     // After a jump of the player to another place everything in the picture is new anyway: the street is full at once.
@@ -282,8 +299,8 @@ export function createCrowd({ place, nav, clips, seed, inside, extra, edge: leas
     function fill(wanted, after = 0, ms = Infinity) {
         const t0 = performance.now(), over = () => performance.now() - t0 > ms; if (tries < 0) { cutting = true; while (people.length) remove(people[0]); tries = near = 0; }
         cutting = true; late = after > 1; goal = wanted; let done = true;
-        for (; tries < 6000 && near < wanted; tries++) { if (spawn(4, REACH.full - 1, true)) near = people.length; if (over()) { done = false; break; } }
-        if (done) { if (tries < 1e4) { tries = 1e4; all = near + Math.round(extra * Math.min(1, wanted / inside) * 0.9); } for (; tries < 10600 && people.length < all; tries++) { spawn(REACH.spawn, REACH.far, true); if (over()) { done = false; break; } } }
+        for (; tries < 12000 && near < wanted; tries++) { if (spawn(4, REACH.full - 1, true)) near = people.length; if (over()) { done = false; break; } }
+        if (done) { if (tries < 2e4) { tries = 2e4; all = near + Math.round(extra * Math.min(1, wanted / inside) * 0.9); } for (; tries < 21000 && people.length < all; tries++) { spawn(REACH.spawn, REACH.far, true); if (over()) { done = false; break; } } }
         cutting = late = false; if (done) tries = -1; return done;
     }
 

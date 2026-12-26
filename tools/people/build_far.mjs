@@ -3,7 +3,8 @@
 //
 //   cd tools/people && npm install && node build_far.mjs [--only id,id]
 //
-// File: u16 vertices, u16 triangles, then 16 bytes a vertex (four u32), then three u16 a triangle. A vertex:
+// File: u16 vertices, u16 triangles, then 16 bytes a vertex (four u32), then three u16 a triangle; then the same body once
+// more for people beyond 30 m: u16 triangles (at most LIGHT), three u16 a triangle, of the same vertices. A vertex:
 //   x, y | z, normal (octahedron, 2 x 8 bits) | u, v | joint 0, joint 1, weight of joint 0 (8 bits each)
 // Positions are 16 bits at full scale POS of js/world2/people/body.js. Every body has at most TRIANGLES.
 import {readFileSync, readdirSync, writeFileSync} from 'node:fs';
@@ -11,7 +12,7 @@ import {dirname, join, resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {MeshoptSimplifier as S} from 'meshoptimizer';
 
-const TRIANGLES = 900, dir = resolve(dirname(fileURLToPath(import.meta.url)), '../../models/people/cast');
+const TRIANGLES = 900, LIGHT = 300, dir = resolve(dirname(fileURLToPath(import.meta.url)), '../../models/people/cast');
 const i = process.argv.indexOf('--only'), only = i < 0 ? null : process.argv[i + 1].split(',');
 await S.ready;
 let all = 0;
@@ -26,6 +27,9 @@ for (const f of readdirSync(dir).filter(f => /^[A-Za-z0-9_]+\.bin$/.test(f)).sor
     let [list, error] = S.simplifyWithAttributes(from, pos, 3, attr, 5, [.12, .12, .12, .7, .7], null, TRIANGLES * 3, 1, []);
     if (list.length > TRIANGLES * 3) [list, error] = S.simplifyWithAttributes(from, pos, 3, attr, 5, [.05, .05, .05, .2, .2], null, TRIANGLES * 3, 1, ['Permissive']);
     if (list.length > TRIANGLES * 3) throw Error(`${id}: ${list.length / 3} triangles`);
+    let [light] = S.simplifyWithAttributes(list, pos, 3, attr, 5, [.05, .05, .05, .25, .25], null, LIGHT * 3, 1, ['Permissive']);
+    if (light.length > LIGHT * 3) [light] = S.simplifySloppy(list, pos, 3, null, LIGHT * 3, 1);
+    if (light.length > LIGHT * 3 || light.length < 600) throw Error(`${id}: light form ${light.length / 3} triangles`);
     const known = new Map(), order = [], tri = Uint16Array.from(list, v => { if (!known.has(v)) { known.set(v, order.length); order.push(v); } return known.get(v); }), out = new Uint32Array(order.length * 4), byte = v => Math.max(0, Math.min(255, Math.round(v))), s16 = v => v & 0xffff;
     order.forEach((v, k) => {
         let [x, y, z] = [0, 1, 2].map(c => Q[v * 4 + c]); const l = Math.abs(x) + Math.abs(y) + Math.abs(z) || 1; x /= l; y /= l; z /= l; if (z < 0) [x, y] = [(1 - Math.abs(y)) * (x < 0 ? -1 : 1), (1 - Math.abs(x)) * (y < 0 ? -1 : 1)];
@@ -33,7 +37,8 @@ for (const f of readdirSync(dir).filter(f => /^[A-Za-z0-9_]+\.bin$/.test(f)).sor
         out[k * 4] = (s16(P[v * 4]) | s16(P[v * 4 + 1]) << 16) >>> 0; out[k * 4 + 1] = (s16(P[v * 4 + 2]) | byte(x * 127 + 128) << 16 | byte(y * 127 + 128) << 24) >>> 0;
         out[k * 4 + 2] = (U[v * 2] | U[v * 2 + 1] << 16) >>> 0; out[k * 4 + 3] = (w[0][1] | w[1][1] << 8 | byte(255 * w[0][0] / (w[0][0] + w[1][0])) << 16) >>> 0;
     });
-    const file = Buffer.concat([Buffer.from(Uint16Array.of(order.length, tri.length / 3).buffer), Buffer.from(out.buffer), Buffer.from(tri.buffer)]); writeFileSync(join(dir, id + '.far.bin'), file); all += file.length;
-    console.log(id, tri.length / 3, 'triangles', order.length, 'vertices', (error * 1000).toFixed(1), 'error', file.length, 'bytes');
+    const last = Uint16Array.from([light.length / 3, ...Array.from(light, v => known.get(v))]);
+    const file = Buffer.concat([Buffer.from(Uint16Array.of(order.length, tri.length / 3).buffer), Buffer.from(out.buffer), Buffer.from(tri.buffer), Buffer.from(last.buffer)]); writeFileSync(join(dir, id + '.far.bin'), file); all += file.length;
+    console.log(id, tri.length / 3, 'and', light.length / 3, 'triangles', order.length, 'vertices', (error * 1000).toFixed(1), 'error', file.length, 'bytes');
 }
 console.log('all', all);

@@ -184,7 +184,7 @@ PLAYER = r"""async () => {
     const T = await G.truth(G.P.city.id), step = (vx, vz) => { v.x = vx; v.z = vz; B.x += vx * dt; B.z += vz * dt; G.P.update(B.x, B.z, B.x, B.z, dt); };
     // Straight at people who stand, from eight sides: how near do the middles come? Then keep pushing: who makes room?
     let least = 9, through = 0, tries = 0, moved = 0, pushes = 0, wall = 0; const when = [];
-    for (const p of [...C.people].filter(p => p.mode === 'stand').slice(0, 5)) for (let k = 0; k < 8; k += 2) {
+    for (const p of [...C.people].filter(p => p.mode === 'stand').slice(0, 10)) for (let k = 0; k < 8; k += 2) {
         const a = k * Math.PI / 4, sx = Math.sin(a), sz = Math.cos(a); if (!C.people.includes(p) || p.mode !== 'stand' || ![1.5, 1, 0.7].every(d => G.P.city.nav.kindAt(p.x - sx * d, p.z - sz * d) === 1)) continue;
         const y = p.y + 1.2; for (let h = 1; h > 0; ) { const dx = p.x - sx * 1.6 - B.x, dz = p.z - sz * 1.6 - B.z, l = Math.hypot(dx, dz); h = l > 6 ? 1 : 0; const f = h ? 6 / l : 1; B.set(B.x + dx * f, y, B.z + dz * f); step(0, 0); } for (let i = 0; i < 3; i++) step(0, 0); tries++; const x0 = p.x, z0 = p.z; let t = 0, left = 0;
         for (let i = 0; i < 300; i++) { const bx = B.x, bz = B.z, was = T.solid(bx, p.y, bz, 0.05); step(sx * 3, sz * 3); if (!was && T.solid(B.x, p.y, B.z, 0.05) && !T.solid(bx + sx * 3 * dt, p.y, bz + sz * 3 * dt, 0.05)) wall++; const d = Math.hypot(B.x - p.x, B.z - p.z); least = Math.min(least, d); const by = (B.x - p.x) * sx + (B.z - p.z) * sz; if (Math.hypot(p.x - x0, p.z - z0) < 0.3) { if (by > 0.1 && d < 0.4) through++; t = i * dt; } else if (!left) { left = 1; moved++; when.push(+t.toFixed(1)); break; } if (Math.hypot(B.x - x0, B.z - z0) > 2.2) break; }
@@ -228,8 +228,8 @@ def pw9(a, page):
     return ok, rows
 
 
-# T-048: counts, triangles and script time as its spec says; draws and textures as before.
-LIMIT = dict(PHONE_LOW=(14, 70000, 24, 18), PHONE_MED=(24, 180000, 40, 48), TABLET_MED=(40, 170000, 80, 52), DESKTOP_HIGH=(70, 420000, 120, 80))
+# T-048: counts, triangles, textures (8 MiB more on phones) and script time as its review of 2026-12-26 says; draws as before.
+LIMIT = dict(PHONE_LOW=(14, 100000, 30, 48), PHONE_MED=(24, 260000, 42, 130), TABLET_MED=(40, 170000, 80, 140), DESKTOP_HIGH=(70, 420000, 120, 220))
 COST = r"""async ([x, z, hour]) => {
     const i = __VH.renderer.info, count = () => { i.autoReset = false; i.reset(); S.draw(); i.autoReset = true; return [i.render.calls, i.render.triangles]; };
     G.hour(hour); G.put(x, z); for (let k = 0; k < 90; k++) { G.tick(1 / 30, k % 45 === 0); if (k % 10 === 0) await G.wait(1); } await G.full(); const y = G.floor(x, z); let best = null;
@@ -249,7 +249,7 @@ def pw5(a, page):
             for hour in (12.5, 21.5):
                 got.append(page.evaluate(COST, [x, z, hour]))
         w = rows[c] = {k: max(g[k] for g in got) for k in got[0]}
-        ok = ok and w['draws'] <= L[0] and w['triangles'] <= L[1] and w['MB'] <= L[2] and w['inside'] <= L[3] and w['ms'] <= 3
+        ok = ok and w['draws'] <= L[0] and w['triangles'] <= L[1] and w['MB'] <= L[2] and w['inside'] <= L[3] and w['ms'] <= 4
         if a.profile == 'PHONE_MED':
             ok = ok and w['sum'] <= 110
     return ok, rows
@@ -339,8 +339,8 @@ LIGHT = r"""async hour => {
     // Everybody near, from 3 m in front: their own pixels (picture with and without them) and the floor beside them.
     G.hour(hour); const C = G.P.crowd, cv = document.querySelector('#game-canvas'), c2 = document.createElement('canvas'); c2.width = 480; c2.height = 222; const g = c2.getContext('2d', {willReadFrequently: true}), grab = () => { g.drawImage(cv, 0, 0, 480, 222); return g.getImageData(0, 0, 480, 222).data; }, L = (d, i) => 0.2126 * d[i] + 0.7152 * d[i + 1] + 0.0722 * d[i + 2], out = [];
     __VH.PLAYER.group.visible = false; for (let i = 0; i < 40; i++) G.tick(1 / 30, i % 20 === 0);
-    for (const p of [...C.people].filter(p => p.dist < 50).slice(0, 10)) {
-        let v = null; for (let k = 0; k < 8 && !v; k++) { const a = p.yaw + (k % 2 ? -k : k) * 0.4, x = p.x + Math.sin(a) * 3.2, z = p.z + Math.cos(a) * 3.2; if (!G.P.city.nav.hidden(x, p.y + 1.5, z, p.x, p.y + 1, p.z)) v = [x, p.y + 1.5, z, p.x, p.y + 0.8, p.z]; } if (!v) continue;
+    for (const p of [...C.people].filter(p => p.dist < 50)) { if (out.length >= 10) break;      // nobody else between: in a crowd the picture would be of his back
+        let v = null; for (let k = 0; k < 8 && !v; k++) { const a = p.yaw + (k % 2 ? -k : k) * 0.4, x = p.x + Math.sin(a) * 3.2, z = p.z + Math.cos(a) * 3.2; if (!G.P.city.nav.hidden(x, p.y + 1.5, z, p.x, p.y + 1, p.z) && !C.people.some(q => { const dx = p.x - x, dz = p.z - z, t = Math.max(0, Math.min(1, ((q.x - x) * dx + (q.z - z) * dz) / (dx * dx + dz * dz))); return q !== p && Math.hypot(q.x - x - dx * t, q.z - z - dz * t) < 0.75; })) v = [x, p.y + 1.5, z, p.x, p.y + 0.8, p.z]; } if (!v) continue;
         for (let i = 0; i < 14; i++) { G.look(v); G.P.attach(__VH.renderer, __VH.camera); } G.look(v); S.draw(); G.look(v); S.draw(); const A = grab().slice(); G.P.kit.group.visible = false; G.look(v); S.draw(); const B = grab(); G.P.kit.group.visible = true;
         let n = 0, s = 0, m = 0, f = 0; for (let y = 0; y < 222; y++) for (let x = 190; x < 290; x++) { const i = (y * 480 + x) * 4, d = Math.abs(A[i] - B[i]) + Math.abs(A[i + 1] - B[i + 1]) + Math.abs(A[i + 2] - B[i + 2]); if (d > 24) { n++; s += L(A, i); } else if (y > 160) { m++; f += L(A, i); } }
         if (n > 300) out.push([p.id, p.v, Math.round(s / n), m ? Math.round(f / m) : null, +p.glow.toFixed(2)]);

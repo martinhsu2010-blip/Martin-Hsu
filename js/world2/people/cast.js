@@ -44,12 +44,15 @@ export const CAST = {
     Sports_Male_01: [null, [0, 0xa83a35], [0, 0x2f6f9a]],
     Sports_Male_04: [null, [0xd0573a, K], [0x4a9a72, G], [0xe4e2da, N]]
 };
-// All looks of a person: the ones above first, then the upper piece of one with the lower piece of another. [top, low, number of the top]
+// More upper pieces for the crowd: each person gets four of these, which ones follows from the name. Suits stay sober.
+const TOPS = [0x5b6f8f, 0x8f4f45, 0x4f6652, 0xb9a583, 0x466382, 0x7d6a86, 0xc9ced2, 0x9a7f4f, 0x3f7d86, 0x8c4450, 0xa9b89a, 0x6a6f78, 0xc78a5a, 0x8fa9bd, 0x786452, 0xd3b8a8], SUITS = [0x5b6574, 0x6f6962, 0x44567a, 0x8a857e, 0x62686b, 0x776b5e];
+const more = id => { const from = id.startsWith('Business') ? SUITS : TOPS; let h = 7; for (const c of id) h = (h * 31 + c.charCodeAt(0)) % 65521; return Array.from({ length: 4 }, (_, i) => from[(h + i * 5) % from.length]); };
+// All looks of a person: the ones above first, then the upper piece of one with the lower piece of another, then the pieces of the crowd. [top, low, number of the top]
 const FIXED = new Set(['police', 'works', 'delivery', 'cafe']);
 const looks = {};
 export const looksOf = id => looks[id] ||= (() => {
     const own = CAST[id].map(c => c || [0, 0]), all = own.map((c, i) => [c[0], c[1], i]); if (FIXED.has(JOBS[id])) return all;
-    own.forEach((a, i) => own.forEach((b, j) => { if (i !== j && !all.some(c => c[0] === a[0] && c[1] === b[1])) all.push([a[0], b[1], i]); })); return all;
+    own.forEach((a, i) => own.forEach((b, j) => { if (i !== j && !all.some(c => c[0] === a[0] && c[1] === b[1])) all.push([a[0], b[1], i]); })); more(id).forEach((c, k) => own.forEach(b => { if (!all.some(q => q[0] === c && q[1] === b[1])) all.push([c, b[1], own.length + k]); })); return all;
 })();
 // What the colours of a piece in the atlas are on average is in the file of the body.
 export const JOBS = { Police_Male_07: 'police', Construction_Male_07: 'works', Delivery_Male_01: 'delivery', Chef_Female_01: 'cafe', Sports_Female_01: 'beach', Sports_Male_01: 'beach' };

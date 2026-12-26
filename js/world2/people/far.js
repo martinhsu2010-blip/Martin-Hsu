@@ -1,16 +1,18 @@
-// T-048: everybody who is not near, in one draw. The light bodies (<id>.far.bin, at most 900 triangles) of a city lie in one
+// T-048: everybody who is not near, in two draws: up to 30 m and beyond. The light bodies (<id>.far.bin, at most 900 and 300 triangles) of a city lie in one
 // integer texture, a corner a texel; the vertex shader fetches them by body and corner and bends them with the same skeleton
 // texture as the near bodies. Their pictures lie side by side in one atlas, painted once from the pictures of the near bodies.
 import { POS, FADE } from './body.js';
 
-export const CORNERS = 2700, WIDTH = 1024, REST = Math.ceil(CORNERS / WIDTH), CLOTH = 96;
+// Corners of the two forms of a body, one behind the other: up to 30 m and beyond.
+export const CORNERS = 2700, LIGHT = 900, WIDTH = 1024, REST = Math.ceil((CORNERS + LIGHT) / WIDTH), CLOTH = 96;
 const FLOATS = 20;
 
 // The file of a body, unfolded: four u32 for each corner of each triangle.
 export async function loadFar(base, id) {
     const r = await fetch(base + 'cast/' + id + '.far.bin'); if (!r.ok) throw Error(id + '.far ' + r.status); const b = await r.arrayBuffer(), [n, t] = new Uint16Array(b, 0, 2), V = new Uint32Array(b, 4, n * 4), I = new Uint16Array(b, 4 + n * 16, t * 3), out = new Uint32Array(WIDTH * REST * 4);
     for (let k = 0; k < t * 3; k++) { const v = I[k] * 4, o = k * 4; out[o] = V[v]; out[o + 1] = V[v + 1]; out[o + 2] = V[v + 2]; out[o + 3] = V[v + 3]; }
-    return { corners: out, triangles: t, bytes: b.byteLength };
+    const from = 4 + n * 16 + t * 6, m = new Uint16Array(b, from, 1)[0], F = new Uint16Array(b, from + 2, m * 3); for (let k = 0; k < m * 3; k++) { const v = F[k] * 4, o = (CORNERS + k) * 4; out[o] = V[v]; out[o + 1] = V[v + 1]; out[o + 2] = V[v + 2]; out[o + 3] = V[v + 3]; }
+    return { corners: out, triangles: t, light: m, bytes: b.byteLength };
 }
 
 const VERTEX = `
@@ -53,9 +55,11 @@ export function createFar(T, bones, bodies, rows, TILE = 176) {
             .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n\ttotalEmissiveRadiance += diffuseColor.rgb * uWarm * vWho.z;');
     };
     material.customProgramCacheKey = () => 'w2-people-far' + TILE;
-    const g = new T.InstancedBufferGeometry(), ids = new Uint16Array(CORNERS), data = new Float32Array(rows * FLOATS), buffer = new T.InstancedInterleavedBuffer(data, FLOATS); buffer.setUsage(T.DynamicDrawUsage);
-    for (let i = 0; i < CORNERS; i++) ids[i] = i; g.setAttribute('position', new T.BufferAttribute(ids, 1)); ['iPlace', 'iWho', 'iTop', 'iLow', 'iMean'].forEach((name, k) => g.setAttribute(name, new T.InterleavedBufferAttribute(buffer, 4, k * 4))); g.instanceCount = 0; g.boundingSphere = new T.Sphere(new T.Vector3(), 1e9);
-    const mesh = new T.Mesh(g, material); mesh.name = 'W2 people far'; mesh.frustumCulled = false; mesh.matrixAutoUpdate = mesh.matrixWorldAutoUpdate = false; mesh.receiveShadow = true; mesh.renderOrder = -3; mesh.visible = false;
+    const forms = [[0, CORNERS], [CORNERS, LIGHT]].map(([from, corners], form) => {
+        const g = new T.InstancedBufferGeometry(), ids = new Uint16Array(corners), data = new Float32Array(rows * FLOATS), buffer = new T.InstancedInterleavedBuffer(data, FLOATS); buffer.setUsage(T.DynamicDrawUsage);
+        for (let i = 0; i < corners; i++) ids[i] = from + i; g.setAttribute('position', new T.BufferAttribute(ids, 1)); ['iPlace', 'iWho', 'iTop', 'iLow', 'iMean'].forEach((name, k) => g.setAttribute(name, new T.InterleavedBufferAttribute(buffer, 4, k * 4))); g.instanceCount = 0; g.boundingSphere = new T.Sphere(new T.Vector3(), 1e9);
+        const mesh = new T.Mesh(g, material); mesh.name = 'W2 people far'; mesh.frustumCulled = false; mesh.matrixAutoUpdate = mesh.matrixWorldAutoUpdate = false; mesh.receiveShadow = true; mesh.renderOrder = -3; mesh.visible = false; if (form) mesh.name += ' light'; return { mesh, g, data, buffer, corners, n: 0 };
+    }), group = new T.Group(); group.name = 'W2 people shared'; group.matrixAutoUpdate = group.matrixWorldAutoUpdate = false; for (const f of forms) group.add(f.mesh);
 
     // ---- one body after the other: its corners, its picture, its cloth
     let paint = null, cam = null; const at = new T.Vector2();
@@ -68,16 +72,17 @@ export function createFar(T, bones, bodies, rows, TILE = 176) {
         for (const [t, size, map] of [[colour, TILE, body.map], [cloth, CLOTH, body.mask]]) { t.viewport.set(slot % cols * size, Math.floor(slot / cols) * size, size, size); t.scissor.copy(t.viewport); t.scissorTest = true; q.material.uniforms.map.value = map; renderer.setRenderTarget(t); renderer.render(paint, cam); }
         q.material.uniforms.map.value = null; renderer.setRenderTarget(was); renderer.autoClear = clear;
     }
-    let n = 0;
     return {
-        mesh, material, enter, begin() { n = 0; },
-        put(p, slot, glow, fade) {
-            const o = n++ * FLOATS, b = p.body, c = p.dye; data[o] = p.x; data[o + 1] = p.y; data[o + 2] = p.z; data[o + 3] = p.yaw; data[o + 4] = p.row; data[o + 5] = slot; data[o + 6] = glow; data[o + 7] = fade;
+        mesh: group, material, enter, begin() { for (const f of forms) f.n = 0; },
+        put(p, slot, glow, fade, light) {
+            const f = forms[light ? 1 : 0], data = f.data, o = f.n++ * FLOATS, b = p.body, c = p.dye; data[o] = p.x; data[o + 1] = p.y; data[o + 2] = p.z; data[o + 3] = p.yaw; data[o + 4] = p.row; data[o + 5] = slot; data[o + 6] = glow; data[o + 7] = fade;
             for (let i = 0; i < 8; i++) data[o + 8 + i] = c[i]; data[o + 16] = b.lum[0]; data[o + 17] = b.lum[1];
         },
-        end() { g.instanceCount = n; mesh.visible = n > 0; if (n) buffer.needsUpdate = true; return n * CORNERS / 3; },
-        get count() { return n; },
+        // Only what is used goes up; returns the triangles.
+        end() { let s = 0; for (const f of forms) { f.g.instanceCount = f.n; f.mesh.visible = f.n > 0; if (f.n) { f.buffer.clearUpdateRanges(); f.buffer.addUpdateRange(0, f.n * FLOATS); f.buffer.needsUpdate = true; } s += f.n * f.corners / 3; } return s; },
+        show(v) { for (const f of forms) f.mesh.visible = v; },
+        get count() { return forms[0].n + forms[1].n; }, get draws() { return (forms[0].n ? 1 : 0) + (forms[1].n ? 1 : 0); },
         bytes: WIDTH * REST * bodies * 16 + cols * lines * (TILE * TILE * 4 + CLOTH * CLOTH * 2) * 4 / 3,
-        dispose() { shape.dispose(); colour.dispose(); cloth.dispose(); g.dispose(); material.dispose(); if (paint) { paint.children[0].geometry.dispose(); paint.children[0].material.dispose(); paint = null; } }
+        dispose() { shape.dispose(); colour.dispose(); cloth.dispose(); for (const f of forms) f.g.dispose(); material.dispose(); if (paint) { paint.children[0].geometry.dispose(); paint.children[0].material.dispose(); paint = null; } }
     };
 }

@@ -2,13 +2,16 @@
 
 cd1  density: three places in the heart and three at the edge of every city, day and night, ten seconds after the player came:
      heart >= 90 % of the table, edge within 25 % of it (never stricter than one person), at most one more than the table (somebody just walked in); and along a
-     line from heart to edge the wanted number changes by at most two people for each 5 m.
+     line from heart to edge the wanted number changes by at most 5 % of the table (two people) for each 5 m.
 cd2  arrival: the game's own teleportTo() between places of a loaded city, and into a city that has to load everything: seconds
      until 90 % of the wanted people are there, real time, from the jump or from when the city stands: <= 5 s.
 cd3  costs at the busiest place of every city, all cities loaded, day and night, eight directions, the one with most triangles
      and the one with most draws: people alone (limits), script time; scene (without the player and the cars, as the city gates
      count it) and bare (the same without people) are told, not judged: some cities are over 90 draws or 550,000 triangles alone.
 cd4  looks: the nearest two equal looks, the nearest two of the same person, how many are in company, seated, standing.
+cd5  what is seen on a pavement: three places in the heart of every city, four headings each, day, counted in pixels, the middle of three
+     pictures 4 s apart: [people, of them
+     within 20 m, metres of pavement there of 54]. PHONE_MED: at least 25 and 8 wherever the view goes along a pavement or over a square.
 maps the map of heart and edge of every city, into --out.      shots  one street in the heart of every city, day and night, into --out, with
      the people within 60 m and the time of a frame there. The view is the longest way one can walk from the place, so a checkout
      without T-048 (run this file from inside it) gives the same views; --sheet BEFORE,AFTER puts two such folders side by side.
@@ -28,7 +31,9 @@ import people_check as pc
 import people_walk_check as walk
 
 # inside 60 m: heart, edge; draws and triangles of the people; triangles of the scene
-TABLE = dict(PHONE_LOW=(18, 6, 14, 70000, 260000), PHONE_MED=(48, 16, 24, 180000, 550000), TABLET_MED=(52, 18, 40, 260000, 550000), DESKTOP_HIGH=(80, 28, 70, 450000, 9e9))
+TABLE = dict(PHONE_LOW=(48, 14, 14, 100000, 260000), PHONE_MED=(130, 30, 24, 260000, 550000), TABLET_MED=(140, 32, 40, 170000, 550000), DESKTOP_HIGH=(220, 50, 70, 420000, 9e9))
+MEMORY = dict(PHONE_LOW=30, PHONE_MED=42, TABLET_MED=52.4, DESKTOP_HIGH=104.4)      # MiB of pictures and skeletons: 8 more than before T-048
+OPEN = 24      # of 54: metres of pavement or square on three rays of the view between 2 and 20 m
 HEART = dict(cbd=[(-56, -48), (-230, -30), (100, 0)], old=[(-75, 625), (-92, 800), (-338, 1050)], bay=[(1052, 2046), (905, 2130), (790, 2160)],
              resort=[(-1428, 6), (-1480, -310), (-1423, 300)], tokyo=[(818, -1262), (990, -1370), (1290, -1100)], west=[(1172, 948), (998, 907), (1298, 727)])
 EDGE = dict(cbd=[(-530, -180), (-380, -540), (310, -600)], old=[(-428, 1200), (202, 1200), (322, 1110)], bay=[(1330, 2220), (1360, 2160), (520, 2280)],
@@ -68,7 +73,7 @@ def cd1(a, page):
                     got[kind].append([r['at'], r['count'], round(want, 1), r['beyond']] + ([] if good else ['BAD', r['heart']]))
                     ok = ok and good
         got['step'] = page.evaluate(LINE, [HEART[c][0], EDGE[c][0]])
-        ok = ok and got['step'] <= 2
+        ok = ok and got['step'] <= max(2, heart * .05)
     return ok, rows
 
 
@@ -120,7 +125,7 @@ def cd3(a, page):
         w = rows[c] = {k: max(g[k] for g in got) for k in got[0]}
         # What the people themselves cost decides; the scene is told beside it, because some cities are over the limit without anybody.
         w['sceneFits'] = w['scene'] <= 90 and w['sceneTriangles'] <= L[4]
-        w['good'] = w['draws'] <= L[2] and w['triangles'] <= L[3] and w['inside'] <= L[0] and w['ms'] <= 3
+        w['good'] = w['draws'] <= L[2] and w['triangles'] <= L[3] and w['inside'] <= L[0] and w['ms'] <= 4 and w['MB'] <= MEMORY[a.profile]
         ok = ok and w['good']
     return ok, rows
 
@@ -141,6 +146,33 @@ def cd4(a, page):
         page.evaluate('() => G.hour(13)')
         r = rows[c] = page.evaluate(LOOKS)
         ok = ok and (r['equal'] is None or r['equal'] >= 25) and r['group'] + r['ring'] >= .2
+    return ok, rows
+
+
+# Every person a box of a colour of its own behind the real scene: who has at least six pixels in a picture of 960 x 540 is seen.
+SEEN = r"""async ([x, z, hour]) => { const three = [];
+    const T = __VH.THREE, R = __VH.renderer, cam = __VH.camera, K = G.P.kit, p = G.P.city.place, W = 960, H = 540; G.hour(hour); const [u, w] = G.spot(x, z); G.jump(u, w); await G.run(10); const y = p.floorAt(u, w), open = [], foot = [];
+    for (let k = 0; k < 48; k++) { const a = k * Math.PI / 24; let n = 0, f = 0; for (const b of [-0.12, 0, 0.12]) for (let d = 2; d < 50; d++) { const q = u + d * Math.sin(a + b), v = w + d * Math.cos(a + b), h = p.floorAt(q, v); if (h === null || Math.abs(h - y) > 4 || G.P.city.nav.hidden(u, y + 1.6, w, q, h + 1.6, v)) break; const g = p.walkAt(q, v, h); n += g ? 1 : 0.4; if (g && d < 20) f++; } open.push(n); foot.push(f); }
+    const best = open.indexOf(Math.max(...open)); for (let round = 0; round < 3; round++) { await G.run(4); const L = G.P.crowd.people, box = new T.InstancedMesh(new T.BoxGeometry(0.4, 1.6, 0.3), new T.MeshBasicMaterial({fog: false, toneMapped: false}), L.length), m = new T.Matrix4(), c = new T.Color(), rt = new T.WebGLRenderTarget(W, H), px = new Uint8Array(W * H * 4), views = []; box.frustumCulled = false;
+    let scene = K.group; while (scene.parent) scene = scene.parent; L.forEach((q, i) => { box.setMatrixAt(i, m.makeTranslation(q.x, q.y - q.dy + 0.85, q.z)); box.setColorAt(i, c.setRGB(((i >> 4) + 1) / 24, ((i & 15) + 1) / 24, 1, T.LinearSRGBColorSpace)); });
+    for (let k = 0; k < 4; k++) {
+        const a = (best + k * 12) * Math.PI / 24, s = Math.sin(a), e = Math.cos(a), v = [u - s * 1.5, y + 2.3, w - e * 1.5, u + s * 14, y + 0.9, w + e * 14]; G.look(v); S.draw(); G.look(v); K.group.visible = __VH.PLAYER.group.visible = false; scene.add(box); box.updateMatrixWorld();
+        R.setRenderTarget(rt); R.render(scene, cam); R.readRenderTargetPixels(rt, 0, 0, W, H, px); R.setRenderTarget(null); scene.remove(box); K.group.visible = __VH.PLAYER.group.visible = true;
+        const n = {}; for (let i = 0; i < px.length; i += 4) if (px[i + 2] > 250) { const r = px[i] / 255 * 24 - 1, g = px[i + 1] / 255 * 24 - 1; if (Math.abs(r - Math.round(r)) < 0.06 && Math.abs(g - Math.round(g)) < 0.06) { const id = Math.round(r) * 16 + Math.round(g); n[id] = (n[id] || 0) + 1; } }
+        let all = 0, near = 0; for (const i in n) if (n[i] >= 6 && L[i]) { all++; if (Math.hypot(L[i].x - u, L[i].z - w) < 20) near++; } views.push([all, near, foot[(best + k * 12) % 48]]);
+    }
+    box.geometry.dispose(); box.material.dispose(); box.dispose(); rt.dispose(); three.push(views); }
+    const mid = (k, i) => three.map(v => v[k][i]).sort((a, b) => a - b)[1]; return three[0].map((v, k) => [mid(k, 0), mid(k, 1), v[2]]);
+}"""
+
+
+def cd5(a, page):
+    rows, ok = {}, True
+    for c in cities(a):
+        page.evaluate('a => G.go(...a)', [c, *HEART[c][0]])
+        rows[c] = [page.evaluate(SEEN, [x, z, 14]) for x, z in HEART[c]]
+        # Four headings a place; one that looks at a wall, water or across a carriageway (less than OPEN) is told, not judged.
+        ok = ok and all(v[2] < OPEN or v[0] >= 25 and v[1] >= 8 for p in rows[c] for v in p)
     return ok, rows
 
 
@@ -176,7 +208,7 @@ def maps(a, page):
 
 
 VIEW = r"""async ([x, z, hour]) => {
-    G.hour(hour); const [u, w] = G.spot(x, z), p = G.P.city.place, y = p.floorAt(u, w); G.jump(u, w); __VH.PLAYER.group.visible = false; let best = -1, yaw = 0;
+    G.hour(hour); const [u, w] = G.spot(x, z), p = G.P.city.place, y = p.floorAt(u, w); G.jump(u, w + 30); await G.run(0.1); G.jump(u, w); __VH.PLAYER.group.visible = false; let best = -1, yaw = 0;
     for (let k = 0; k < 48; k++) { const a = k * Math.PI / 24; let n = 0; for (const b of [-0.12, 0, 0.12]) for (let d = 2; d < 50; d += 1) { const q = u + d * Math.sin(a + b), v = w + d * Math.cos(a + b), h = p.floorAt(q, v); if (h === null || Math.abs(h - y) > 4) break; n += p.walkAt(q, v, h) ? 1 : 0.4; } if (n > best) { best = n; yaw = a; } }
     const s = Math.sin(yaw), c = Math.cos(yaw), v = [u - s * 1.5, y + 2.3, w - c * 1.5, u + s * 14, y + 0.9, w + c * 14]; G.look(v); await G.run(14); G.look(v); for (let i = 0; i < 6; i++) { G.look(v); G.tick(1 / 60); G.look(v); S.draw(); await G.wait(30); }
     const gl = __VH.renderer.getContext(), px = new Uint8Array(4), t = [], q = []; for (let i = 0; i < 60; i++) { const a = performance.now(); G.tick(1 / 60); q.push(performance.now() - a); if (i % 3) continue; G.look(v); const b = performance.now(); S.draw(); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); t.push(performance.now() - b); }
@@ -215,12 +247,12 @@ def sheet(before, after, out):
         im.save(out / f'{name}.jpg', quality=82, optimize=True)
 
 
-GATES = dict(cd1=cd1, cd2=cd2, cd3=cd3, cd4=cd4, maps=maps, shots=shots)
+GATES = dict(cd1=cd1, cd2=cd2, cd3=cd3, cd4=cd4, cd5=cd5, maps=maps, shots=shots)
 
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument('--only', default='cd1,cd2,cd3,cd4')
+    ap.add_argument('--only', default='cd1,cd2,cd3,cd4,cd5')
     ap.add_argument('--out')
     ap.add_argument('--city')
     ap.add_argument('--sheet')

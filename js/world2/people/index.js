@@ -18,8 +18,8 @@ export const FILES = ['index', 'body', 'cast', 'places', 'nav', 'crowd', 'far'].
 // inside 60 m in the heart of a city and at its edge; more between 60 and 90 m; bodies in memory; size of the pictures; how many
 // nearest have the sharp ones; near and middle bodies (lean: middle ones where the city itself needs most of the draws); shadows
 export const LEVELS = {
-    PHONE_LOW: { people: 18, edge: 6, beyond: 8, bodies: 10, size: 512, sharp: 1, near: 2, mid: 5, tile: 128 }, PHONE_MED: { people: 48, edge: 16, beyond: 22, bodies: 14, size: 512, sharp: 2, near: 4, mid: 10, lean: 2, shadow: 3 },
-    TABLET: { people: 52, edge: 18, beyond: 26, bodies: 17, size: 512, sharp: 3, near: 8, mid: 14, shadow: 5, tile: 160 }, DESKTOP: { people: 80, edge: 28, beyond: 40, bodies: 17, size: 1024, sharp: 0, near: 14, mid: 13, shadow: 10 }
+    PHONE_LOW: { people: 48, edge: 14, beyond: 18, bodies: 13, size: 512, sharp: 1, near: 2, mid: 5, tile: 128 }, PHONE_MED: { people: 130, edge: 30, beyond: 55, bodies: 16, size: 512, sharp: 2, near: 4, mid: 10, lean: 2, shadow: 3 },
+    TABLET: { people: 140, edge: 32, beyond: 60, bodies: 17, size: 512, sharp: 3, near: 8, mid: 14, shadow: 5, tile: 160 }, DESKTOP: { people: 220, edge: 50, beyond: 90, bodies: 17, size: 1024, sharp: 0, near: 14, mid: 2, shadow: 10 }
 };
 const NEAR = [12.5, 15], MID = [29, 32], WARM = [1.0, 0.74, 0.48], RATE = [0, 1 / 30];
 const hyp = Math.hypot, wait = ms => new Promise(r => setTimeout(r, ms));
@@ -133,7 +133,7 @@ export function installPeople({ THREE: T, scene, profile = '', player, state, su
         const k = city; if (!k?.crowd || !kit) return; const t0 = performance.now(), dt = Math.min(0.1, last ? (t0 - last) / 1000 : 0.016), C = k.crowd; last = t0; clock += dt;
         camera.updateMatrixWorld(); frustum(camera); const e = camera.position; const ex = 2 * (e.x - C.eye.x), ez = 2 * (e.z - C.eye.z), far = hyp(ex, ez) > 3; C.eye.dx = far ? 0 : ex; C.eye.dz = far ? 0 : ez; C.eye.x = e.x; C.eye.y = e.y; C.eye.z = e.z; C.eye.planes = planes;
         if (kit.compiled < 2 && k.order.length) {      // the programs first, in the background
-            if (!kit.compiled) { kit.compiled = 1; const m = kit.list[0].mesh, b = k.order[0], u = m.material.people; m.geometry = b.geometry; u.uPeople.value = b.map; u.uMask.value = b.mask; m.visible = kit.far.mesh.visible = true; renderer.initTexture(kit.patch.material.map); renderer.compile(kit.group, camera, scene); m.visible = kit.far.mesh.visible = false; }
+            if (!kit.compiled) { kit.compiled = 1; const m = kit.list[0].mesh, b = k.order[0], u = m.material.people; m.geometry = b.geometry; u.uPeople.value = b.map; u.uMask.value = b.mask; m.visible = true; kit.far.show(true); renderer.initTexture(kit.patch.material.map); renderer.compile(kit.group, camera, scene); m.visible = false; kit.far.show(false); }
             const ok = [kit.list[0].mesh.material, kit.patch.material, kit.far.material].every(m => { const P = renderer.properties?.get(m).programs; if (P) for (const q of P.values()) if (q.isReady && !q.isReady()) return false; return true; }); if (ok) kit.compiled = 2; else return;
         }
         if (k.order.length && (since >= 0 || ++turn % 3 === 0)) { const b = k.order[0]; if (!b.tiny) { renderer.initTexture(b.map); b.tiny = 1; } else if (b.tiny === 1) { renderer.initTexture(b.mask); b.tiny = 2; } else { kit.far.enter(renderer, b.tile = k.bodies.size, b); k.order.shift(); k.bodies.set(b.id, b); C.bodies.set(b.id, b); } }
@@ -141,14 +141,14 @@ export function installPeople({ THREE: T, scene, profile = '', player, state, su
         shown.length = 0; for (const p of C.people) { p.dye ||= colours(p); p.seen = inView(p); p.eye = hyp(p.x - e.x, p.z - e.z); p.veil = Math.min(p.fade, (REACH.sight - p.eye) / 6); p.rank = p.eye - (p.slot >= 0 ? p.lod ? 1.5 : 3 : 0); if (p.seen && p.veil > 0.01) shown.push(p); else p.drawn = false; }
         shown.sort(byDistance);
         const most = L.near + (L.lean && k.place.lean ? L.lean : L.mid); let near = 0, own = 0, n = 0, triangles = 0, cast = 0; const data = kit.bones.data, S = kit.patch.instanceMatrix.array, shared = kit.far; let sent = false;
-        for (const p of shown) { const l = near < L.near && p.eye < NEAR[p.slot >= 0 && p.lod === 0 ? 1 : 0] ? 0 : own < most && p.eye < MID[p.slot >= 0 ? 1 : 0] ? 1 : 2; if (l === 0) near++; if (l < 2) own++; p.lod = l; p.keeps = l < 2; }
+        for (const p of shown) { const l = near < L.near && own < most && p.eye < NEAR[p.slot >= 0 && p.lod === 0 ? 1 : 0] ? 0 : own < most && p.eye < MID[p.slot >= 0 ? 1 : 0] ? 1 : 2; if (l === 0) near++; if (l < 2) own++; p.lod = l; p.keeps = l < 2; }
         for (let i = 0; i < near0; i++) { const v = kit.list[i], p = v.who; if (p && !(p.slot === i && p.keeps && p.drawn && C.people.includes(p))) { if (p.slot === i) p.slot = -1; v.who = null; v.mesh.visible = v.mesh.castShadow = false; } }
         let open = 0; shared.begin();
         for (const p of shown) {
             const l = p.lod, b = p.body; p.dirty += dt; if (!p.drawn || p.dirty >= (l < 2 ? RATE[l] : p.eye < 30 ? 1 / 24 : p.eye < 60 ? 1 / 12 : 1 / 8)) { pose(data, kit.bones.row(p.row), k.clips.parent, b, p.a, p.ta, p.b, p.tb, p.b ? p.mix * p.mix * (3 - 2 * p.mix) : 0); p.dirty = 0; sent = true; } p.drawn = true;
             if (night > 0.01) { if ((p.lampT = (p.lampT || 0) - dt) <= 0) { p.lampT = 0.35; p.glowTo = lampLight(k, p); if (!p.glow) p.glow = p.glowTo; } p.glow += (p.glowTo - p.glow) * Math.min(1, 4 * dt); }
             const glow = night > 0.01 ? p.glow * night : 0;
-            if (l === 2) shared.put(p, b.tile, glow, p.veil);
+            if (l === 2) shared.put(p, b.tile, glow, p.veil, p.plain = p.eye > (p.plain ? 28 : 31));
             else {
                 if (p.slot < 0) { while (kit.list[open].who) open++; dress(p, open); }
                 const v = kit.list[p.slot], m = v.mesh, r = b.ranges[l], phone = !(p.act === 'text' || p.act === 'call') && !(p.b && (p.b.name === 'text' || p.b.name === 'call')) ? 36 : 0; v.range[0] = r[0]; v.range[1] = r[1] - phone; triangles += v.range[1] / 3;
@@ -165,7 +165,7 @@ export function installPeople({ THREE: T, scene, profile = '', player, state, su
         }
         triangles += shared.end(); stats.shared = shared.count;
         kit.patch.count = n; kit.patch.visible = n > 0; if (n) kit.patch.instanceMatrix.needsUpdate = true; if (sent) kit.bones.texture.needsUpdate = true;
-        stats.drawn = shown.length; stats.draws = own + cast + (shared.count ? 1 : 0) + (n ? 1 : 0); stats.triangles = triangles + n * 2; stats.shadows = cast;
+        stats.drawn = shown.length; stats.draws = own + cast + shared.draws + (n ? 1 : 0); stats.triangles = triangles + n * 2; stats.shadows = cast;
         sharpen(k, renderer); stats.attachMs = performance.now() - t0;
     }
     // The nearest have the picture in full size; as many as the profile allows are kept.
