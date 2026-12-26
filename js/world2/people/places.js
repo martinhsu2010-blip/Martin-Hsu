@@ -22,13 +22,31 @@ const lifted = (items, base) => { const a = Float32Array.from(items); for (let i
 const boxes = (spots, base = 0) => ({ solids: spots.map(s => base ? lifted(s.items, base) : s.items), prisms: spots.flatMap(s => (s.prisms || []).map(([q, y0, y1]) => [q.length && q[0].length ? q.flat() : q, y0 + base, y1 + base])) });
 const green = (city, id, clock) => { const s = id && city.signals.find(q => q.id === id); return s ? () => lampAt(s, 'walk', clock()) === 2 : null; };
 
+// Downtown calls the lawns of a block pavement, too: on them only the walks count, and what grows beside them is in the way.
+const WALKS = new Set(['path', 'setts', 'flag', 'slate', 'fines', 'plaza', 'court3', 'tar']), SMALL = { shrub: 0.8, bed: 1.2, border: 0.9, urn: 0.5, topiary: 0.6, hoop: 0.4, table: 0.9, kiosk: 1.4, newsstand: 1.2, postbox: 0.45, hydrant: 0.4, planter: 1.6, flag: 0.3, clock: 0.4, reeds: 0.6, rocks: 0.8, grave: 0.6 };
+const boxed = P => { let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; for (const [x, z] of P) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); z0 = Math.min(z0, z); z1 = Math.max(z1, z); } return { P, x0, x1, z0, z1 }; };
+const within = (o, x, z) => { if (x < o.x0 || x > o.x1 || z < o.z0 || z > o.z1) return false; let c = false; const P = o.P; for (let i = 0, j = P.length - 1; i < P.length; j = i++) { const q = P[i], r = P[j]; if ((q[1] > z) !== (r[1] > z) && x < (r[0] - q[0]) * (z - q[1]) / (r[1] - q[1]) + q[0]) c = !c; } return c; };
+function parks(plan) {
+    const known = new Map(); let last = null;
+    // The layers of the block at a place: [pools, lawns, walks, everything that lies on top with its height].
+    const of = (x, z) => {
+        const c = last && x >= last.slab[0] && x <= last.slab[1] && z >= last.slab[2] && z <= last.slab[3] ? last : plan.cells.find(q => q.slab && x >= q.slab[0] && x <= q.slab[1] && z >= q.slab[2] && z <= q.slab[3]); if (!c) return null; last = c;
+        let k = known.get(c); if (!k) known.set(c, k = { grass: c.decks.filter(d => d.m === 'lawn').map(d => boxed(d.poly)), top: c.paths.map(q => ({ ...boxed(q[0]), m: q[1], y: q[2] })) });
+        return k;
+    };
+    return {
+        lawn(x, z) { const k = of(x, z); if (!k) return false; let walk = false; for (const o of k.top) if (within(o, x, z)) { if (o.m === 'water' || o.m === 'pool') return true; if (WALKS.has(o.m)) walk = true; } return !walk && k.grass.some(o => within(o, x, z)); },
+        rise(x, z) { const k = of(x, z); let y = 0; if (k) for (const o of k.top) if (o.y > y && within(o, x, z)) y = o.y; return y; }
+    };
+}
+
 const PLACES = {
     async cbd(city) {
-        const p = city.plan, P = p.props, WALK = city.CBD.walk, base = city.base, row = k => (P[k] ? P[k].data || P[k] : []), clock = () => city.signalClock.now();
+        const p = city.plan, P = p.props, WALK = city.CBD.walk, base = city.base, row = k => (P[k] ? P[k].data || P[k] : []), clock = () => city.signalClock.now(), park = parks(p);
         return {
-            box: [-860, -900, 420, 330], floorAt: (x, z) => { const f = p.floorAt(x, z); return f === null ? null : base + f; }, walkAt: (x, z) => p.pavedAt(x, z) === WALK,
+            box: [-860, -900, 420, 330], floorAt: (x, z) => { const f = p.floorAt(x, z); return f === null ? null : base + f + park.rise(x, z); }, walkAt: (x, z) => p.pavedAt(x, z) === WALK && !park.lawn(x, z),
             crossings: p.crossings.map(c => ({ a: c.a, b: c.b, half: 1.4, go: green(p, c.signal, clock) })), ...boxes(city.spots, base),
-            things: [...rows(row('set'), 5, (x, y, z) => [x, z, 0.9]), ...rows(row('bench'), 5, (x, y, z) => [x, z, 0.7]), ...rows(row('rail'), 5, (x, y, z) => [x, z, 0.9])],
+            things: [...rows(row('set'), 5, (x, y, z) => [x, z, 0.9]), ...rows(row('bench'), 5, (x, y, z) => [x, z, 0.7]), ...rows(row('rail'), 5, (x, y, z) => [x, z, 0.9]), ...p.cells.flatMap(c => c.extras.flatMap(e => SMALL[e.kind] ? [e.x, e.z, Math.max(SMALL[e.kind], (e.r || 0) + 0.2)] : []))],
             lamps: rows(row('lamp'), 5, (x, y, z) => [x, base + 6, z]), seats: rows(row('bench'), 5, (x, y, z, ry) => [x, base + y + 0.47, z, ry]), cafes: rows(row('set'), 5, (x, y, z) => [x, z]), beaches: [], base: 0.17,
             busy: (x, z, night) => (hyp(x + 60, z + 60) < 260 ? 1 : 0.7) * (1 - 0.45 * night), cast: 'cbd'
         };
