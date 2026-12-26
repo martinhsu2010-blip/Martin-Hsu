@@ -147,7 +147,7 @@ function* detail(g, b, base) {
             if (f < b.floors - 1) { for (const o of [O + 0.35, O + 0.95]) bar([c - s * 1.9, y + 0.12, o], [c + s * 1.5, y + b.fh, o], 0.18); if (b.fine) for (let k = 1; k < 9; k++) B(c - s * 1.9 + s * 3.4 * k / 9, y + b.fh * k / 9, O + 0.65, 0.14, 0.02, 0.3, IRON, 'ftu'); } }
         for (const u of [-0.25, 0.25]) B(c - 1.4 + u, 4.2, OUT + 0.9, 0.025, 1.6, 0.025, IRON, 'frbl'); for (let k = 0; k < 7; k++) B(c - 1.4, 2.8 + k * 0.45, OUT + 0.9, 0.25, 0.02, 0.02, IRON, 'fbtu');
     }
-    yield; small(g, b, base);
+    yield; if (b.fine) small(g, b, base);
 }
 // What only a near block has on its roof.
 function small(g, b, base) {

@@ -36,7 +36,7 @@ export function park(c, rnd, ground, walk) {
     // The cut slope is as steep as rock is on this island: grass and undergrowth lie on it.
     for (let x = -1168; x < -1124; x += 8) { let from = null; for (let z = z0; z <= z1; z += 4) { const steep = z < z1 && ground(x + 8, z) > -1 && ground(x, z + 2) - ground(x + 8, z + 2) > 1.6; if (steep && from === null) from = z; if (!steep && from !== null) { c.tracks.push([x, Math.min(x + 8, -1123), from, z, 'brush']); from = null; } } }
     // Trees: dense on the slope, in loose groups on the lawns.
-    for (let k = 0; k < 60; k++) { const x = -1166 + rnd() * 42, z = z0 + (k + rnd()) * 2; if (x < -1123 || free(x, z, 1)) put('tree', x, z, 0, rnd() < 0.62 ? 1 : rnd() < 0.5 ? 2 : 3); }
+    for (let k = 0; k < 36; k++) { const x = -1166 + rnd() * 42, z = z0 + (k + rnd()) * 120 / 36; if (x < -1123 || free(x, z, 1)) put('tree', x, z, 0, rnd() < 0.62 ? 1 : rnd() < 0.5 ? 2 : 3); }
     for (let k = 0; k < 30; k++) { const x = -1121 + rnd() * 27, z = z0 + 3 + rnd() * 114; if (free(x, z, 1.2) && !c.fixed.some(q => q[0] === 'tree' && Math.hypot(q[1] - x, q[2] - z) < 4.6)) put('tree', x, z, 0, [1, 1, 3, 2][k % 4]); }
     for (let z = z0 + 14; z < z1; z += 29) for (const [x, ry, kind, size] of [[-1121.4, E, 'bench', 1], [-1121.6, E, 'lamp', 2]]) { const q = z + (kind === 'lamp' ? 5 : 0); let u = x; while (u < -1110 && far(WALKS, u, q) > 2.2) u += 0.3; if (far(DRIVE, u, q) > 4.6 && far(WALKS, u, q) > 1.4) put(kind, u, q, ry, size); }
     if (!spot) return; const [x, z] = spot;
@@ -62,8 +62,8 @@ function turret(g, e, a, fine) {
 }
 function stall(g, e, a, fine) {
     const hx = 2.5, hz = 1.15, m = CLOTH[e.hue % 5]; a.box(0, 0.86, 0.55, hx, 0.05, 0.55, WOOD, 'frbltu'); a.box(0, 0.42, 1, hx - 0.1, 0.4, 0.03, e.hue % 2 ? PLANK : GREEN, 'fb'); a.box(0, 0.4, 0, hx - 0.2, 0.04, 0.3, WOOD, 'frbltu');
-    if (!e.bare) { for (const [u, v] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) a.box(u * hx, 1.15, v * hz, 0.04, 1.15, 0.04, WHITE, 'frbl'); const F = [[0, 0], [2.5, 0], [2.5, 1], [0, 1]]; for (const s of [-1, 1]) { const A = [-hx - 0.2, 2.28, s * (hz + 0.35)], B = [hx + 0.2, 2.28, s * (hz + 0.35)], C = [hx + 0.2, 3, 0], D = [-hx - 0.2, 3, 0]; a.card(A, B, C, D, m, F); a.card([A[0], 2.02, A[2]], [B[0], 2.02, B[2]], B, A, m, F); } }
-    const n = fine ? 6 : 3; for (let k = 0; k < n; k++) { const u = -hx + (k + 0.5) * 2 * hx / n; a.box(u, 1.0, 0.72, hx / n - 0.06, 0.09, 0.3, PLANK, 'frbl'); a.box(u, 1.08, 0.72, hx / n - 0.12, 0.07, 0.25, GOODS[(e.hue * 5 + k * (1 + e.hue % 2)) % 6]); a.box(u, 1.12, 0.22, hx / n - 0.12, 0.13, 0.16, GOODS[(e.hue + k * 2 + 3) % 6]); }
+    if (!e.bare) { for (const [u, v] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) a.box(u * hx, 1.15, v * hz, 0.04, 1.15, 0.04, WHITE, fine ? 'frbl' : 'fb'); const F = [[0, 0], [2.5, 0], [2.5, 1], [0, 1]]; for (const s of [-1, 1]) { const A = [-hx - 0.2, 2.28, s * (hz + 0.35)], B = [hx + 0.2, 2.28, s * (hz + 0.35)], C = [hx + 0.2, 3, 0], D = [-hx - 0.2, 3, 0]; a.card(A, B, C, D, m, F); a.card([A[0], 2.02, A[2]], [B[0], 2.02, B[2]], B, A, m, F); } }
+    const n = fine ? 6 : 3; for (let k = 0; k < n; k++) { const u = -hx + (k + 0.5) * 2 * hx / n; if (fine) a.box(u, 1.0, 0.72, hx / n - 0.06, 0.09, 0.3, PLANK, 'frbl'); a.box(u, 1.08, 0.72, hx / n - 0.12, 0.07, 0.25, GOODS[(e.hue * 5 + k * (1 + e.hue % 2)) % 6]); if (fine) a.box(u, 1.12, 0.22, hx / n - 0.12, 0.13, 0.16, GOODS[(e.hue + k * 2 + 3) % 6]); }
     a.box(0, 2.2, 0.2, 0.5, 0.05, 0.1, GLOW(0xffdca0), 'frbltu');
 }
 function crates(g, e, a) { const s = e.seed || 0; for (const [u, y, v, t] of [[0, 0, 0, 0.1], [0.95, 0, 0.1, -0.2], [0.35, 0.72, 0, 0.3], [-0.9, 0, 0.3, 0.5]].slice(0, 3 + s % 2)) { a.box(u, y + 0.36, v, 0.42, 0.36, 0.38, PLANK, 'frblt', t); a.box(u, y + 0.72, v, 0.34, 0.05, 0.3, GOODS[(s + Math.round(u * 3) + 6) % 6], 'frblt', t); } }

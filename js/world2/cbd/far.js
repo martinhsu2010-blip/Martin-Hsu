@@ -74,7 +74,7 @@ export function* groundSteps(city) {
     }
     yield;
     // Footpaths over the greens of the outermost rows, in pieces of 4 m on the terrain.
-    for (const c of city.cells) for (const [x0, x1, z0, z1, m = 'path'] of c.tracks) { const n = Math.ceil((z1 - z0) / 4), at = (x, z) => [x, base + Math.max(ground(x, z), 0) + 0.06, z]; for (let q = 0; q < n; q++) { const a = z0 + (z1 - z0) * q / n, b = z0 + (z1 - z0) * (q + 1) / n; g.quad(at(x0, b), at(x1, b), at(x1, a), at(x0, a), DECK[m]); } if (++k % 10 === 0) yield; }
+    for (const c of city.cells) for (const [x0, x1, z0, z1, m = 'path'] of c.tracks) { const n = Math.ceil((z1 - z0) / (m === 'brush' ? 12 : 4)), at = (x, z) => [x, base + Math.max(ground(x, z), 0) + 0.06, z]; for (let q = 0; q < n; q++) { const a = z0 + (z1 - z0) * q / n, b = z0 + (z1 - z0) * (q + 1) / n; g.quad(at(x0, b), at(x1, b), at(x1, a), at(x0, a), DECK[m]); } if (++k % 10 === 0) yield; }
     // Country roads lie on the terrain itself.
     for (const r of city.roads) {
         const P = r.path, half = r.half || 4, tone = r.m ? DECK[r.m] : asphalt, side = P.map((p, i) => { const a = P[Math.max(0, i - 1)], b = P[Math.min(P.length - 1, i + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]); return [-(b[1] - a[1]) / l, (b[0] - a[0]) / l]; });

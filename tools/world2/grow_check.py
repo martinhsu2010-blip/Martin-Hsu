@@ -84,7 +84,7 @@ def old(a, profile):
     got = {}
     for side, query in (('main', WITHOUT), ('grow', FLAG)):
         ctx, page, errors, _ = session(a, profile, query)
-        got[side] = {q[0]: q[3:] for q in page.evaluate(BUDGET, list(OLD_VIEWS.items()))['rows']}
+        got[side] = {q[0]: q[3:] for q in page.evaluate(BUDGET, [[n, v] for n, v in OLD_VIEWS.items() if not a.view or n in a.view.split(',')])['rows']}
         ctx.close()
     rows = [[n, *got['main'][n], *got['grow'][n]] for n in got['main']]
     calls, triangles = LIMIT.get(profile, (90, 650000))
