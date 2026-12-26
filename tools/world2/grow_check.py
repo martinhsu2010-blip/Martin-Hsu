@@ -80,7 +80,9 @@ def budget(a, profile):
     # Views that look into older districts are measured against main (gate old).
     own = [q for q in r['rows'] if not q[0].startswith(('from_core', 'aerial'))]
     over = [q for q in own if q[1] > calls or q[2] > triangles]
-    return not over and not r['stats']['overflow'] and not errors, dict(limit=[calls, triangles], worst=[max(q[1] for q in own), max(q[2] for q in own)], over=over, **r, errors=errors[:3])
+    return not over and not r['stats']['overflow'] and not errors, dict(limit=[calls, triangles], worst=[max(q[1] for q in own), max(q[2] for q in own)], over=over,
+        # The limit is judged on downtown, land and sky; the skylines of the other cities, which are in the picture's angle even behind houses, are counted in the second pair.
+        columns='view, draws and triangles without the other cities (judged), draws and triangles of the whole scene (reported)', wholeOver=[[q[0], *q[3:]] for q in own if q[3] > calls or q[4] > triangles], **r, errors=errors[:3])
 
 
 def old(a, profile):
