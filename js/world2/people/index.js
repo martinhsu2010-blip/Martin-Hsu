@@ -95,11 +95,11 @@ export function installPeople({ THREE: T, scene, profile = '', player, state, su
         me.on = !driving; me.x = driving ? u : x; me.z = driving ? v : z; me.vx = leap || !(lastX === lastX) ? 0 : (me.x - lastX) / dt; me.vz = leap || !(lastX === lastX) ? 0 : (me.z - lastZ) / dt; me.y = y;
         const c = C.car; c.on = driving && hyp(me.vx, me.vz) > 0.5; c.x = me.x; c.z = me.z; c.vx = me.vx; c.vz = me.vz;
         if (me.on) block(C, dt); lastX = me.x; lastZ = me.z;
-        const coming = since >= 0, done = nav.work(coming ? 6 : 1.2, me.x, me.z, coming ? 64 : 98); nav.trim(me.x, me.z);
+        const coming = since >= 0, done = nav.work(coming ? 5 : 1.2, me.x, me.z, coming ? 64 : 98); nav.trim(me.x, me.z);
         night = sunVector ? Math.min(1, Math.max(0, (0.12 - sunVector.y) / 0.2)) : sky?.night ? 1 : 0; C.setNight(night);
         const wanted = Math.max(1, Math.round(limit * C.wanted(me.x, me.z))); stats.wanted = wanted;
         // Who arrives finds the street full at once, as soon as enough of the bodies are there; nobody is put in before that.
-        if (coming) { since += dt; const all = k.state === 'ready' && !k.order.length; if (done && (all || C.bodies.size >= Math.min(L.bodies, since > 3 ? 5 : 9))) { if (C.fill(wanted, since, 2.5)) { stats.arrivedMs = Math.round(since * 1000); since = -1; } } }
+        if (coming) { since += dt; const all = k.state === 'ready' && !k.order.length; if (done && (all || C.bodies.size >= Math.min(L.bodies, since > 3 ? 5 : 9))) { if (C.fill(wanted, since, 2)) { stats.arrivedMs = Math.round(since * 1000); since = -1; } } }
         stats.inside = since >= 0 ? 0 : C.update(dt, wanted); stats.total = C.people.length;
         stats.ms = performance.now() - t0;
     }

@@ -1,7 +1,7 @@
 """T-048: browser gates of the crowds (?people=1): how many, how soon, at what cost. The people themselves: people_check.py.
 
 cd1  density: three places in the heart and three at the edge of every city, day and night, ten seconds after the player came:
-     heart >= 90 % of the table, edge within 25 % of it (never stricter than one person), nobody above the table; and along a
+     heart >= 90 % of the table, edge within 25 % of it (never stricter than one person), at most one more than the table (somebody just walked in); and along a
      line from heart to edge the wanted number changes by at most two people for each 5 m.
 cd2  arrival: the game's own teleportTo() between places of a loaded city, and into a city that has to load everything: seconds
      until 90 % of the wanted people are there, real time, from the jump or from when the city stands: <= 5 s.
@@ -64,7 +64,7 @@ def cd1(a, page):
                 for hour in (12.5, 23):
                     r = page.evaluate(DENSITY, [x, z, hour])
                     want = table * r['dark']
-                    good = want * .9 - .5 <= r['count'] <= want + .5 and r['heart'] >= .98 if kind == 'heart' else abs(r['count'] - want) <= max(1, want * .25) and r['heart'] <= .06
+                    good = want * .9 - .5 <= r['count'] <= want + 1.5 and r['heart'] >= .98 if kind == 'heart' else abs(r['count'] - want) <= max(1, want * .25) and r['heart'] <= .06
                     got[kind].append([r['at'], r['count'], round(want, 1), r['beyond']] + ([] if good else ['BAD', r['heart']]))
                     ok = ok and good
         got['step'] = page.evaluate(LINE, [HEART[c][0], EDGE[c][0]])
