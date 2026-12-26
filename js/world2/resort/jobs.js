@@ -60,6 +60,8 @@ export const JOBS = {
         const slim = c => ({ index: c.index, box: c.box, y0: c.y0, y1: c.y1, houses: c.houses.length, cells: c.cells }), cells = t.cells.map(slim), sectors = t.sectors.map(slim);
         return { value: { planMs: performance.now() - t0, spots, shields, cells, sectors, features: features(t), boats: t.boats, mills: LANDMARKS.mills, woods: t.woods.map(w => ({ x: w.x, z: w.z, trees: w.trees })), counts: { houses: t.houses.length, walls: t.walls.length, trees: t.trees.length, spans: t.spans.length, squares: t.squares.length } } };
     },
+    // T-041: what stands on the pavements, for the pedestrians: rows [x, y, z, ry, radius], by kind.
+    *people() { const out = {}, P = town().props; for (const k in P) out[k] = Float32Array.from(P[k].flatMap(p => [p[0], p[1], p[2], p[3], 0])); return { value: out, transfer: Object.values(out).map(a => a.buffer) }; },
     *paint({ size }) { const value = yield* paintLayers(size); return { value, transfer: [value.buffer] }; },
     *water({ fine }) { const value = yield* prepare(features(town()), !fine); return { value, transfer: Object.values(value).map(a => a.buffer) }; },
     *tile({ id, lod }) { const g = new Mesh(90000), t = town(), b = TILES[id]; yield* buildGround(g, b, t, lod); yield* buildStreets(g, b, lod); buildWalls(g, b, t, lod); yield; if (lod) { buildSpans(g, b, t, lod === 2); basins(g, t, b); } return done(glow(g, t)); },

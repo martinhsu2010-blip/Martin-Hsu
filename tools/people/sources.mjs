@@ -17,6 +17,7 @@ export const FILES = {
     'animations.zip': [REL + 'rocketbox-threejs-animations.zip', '7a7393b4a99b693ed82b77b6f24e0bed4c73ed591253f4b87b5b5aaf144e1d63'],
     'convert-anim.py': [PIPE + 'convert-anim.py', '25b8e78aa4cb8808c4fc10e7a84eaa2752950cf5d9ad2c49029e7200e8bba441'],
     'Male_Adult_01.fbx': [RBX + 'Avatars/Adults/Male_Adult_01/Export/Male_Adult_01.fbx', '8d1edb51b4dc3427ae2456f4407fc105532c145dd019e53cd42bab31cc948a29'],
+    'Female_Adult_01.fbx': [RBX + 'Avatars/Adults/Female_Adult_01/Export/Female_Adult_01.fbx', '8cbaf86576004b96469bc80df123b97fef788f4a7bb3f3eaa616fcfaf55698a3'],
 };
 export const MEMBERS = {
     'Male_Adult_07.high.glb': ['high.zip', '82dd4fdb39ac205aac4fa2bdcdcf027fa5d95ad8abb570a2145ff9e38c0d6bac'],
@@ -37,6 +38,29 @@ export const BVH = {
     '49_04.bvh': [CMU + 'data/049/49_04.bvh', '471a7a929f669ed68fad4e592369f4122e09f0ce7639ea7529dc4388795cfc5f'],
 };
 
+// Stage 2: walks for the pedestrians, converted the same way; each sex on its own skeleton.
+export const RIGS = {m: 'Male_Adult_01.fbx', f: 'Female_Adult_01.fbx'};
+export const WALKS = {
+    m_walk_neutral_02: CLIPS.m_walk_neutral_02,
+    m_walk_fast_01: [XY + 'm_walk_fast_01.max.fbx', 'a8b7962c7dd016b1e9781a6c0983efbac62ad069feb2884d2b2e5686ffe90053'],
+    f_walk_neutral_02: [XY + 'f_walk_neutral_02.max.fbx', '19b04eb0340dbb71ac6f284f3cd1bc01964ce5af34bcd586dc1d446aff3a77b6'],
+    f_walk_fast_01: [XY + 'f_walk_fast_01.max.fbx', '3abb1346ade5949ba443aad90d28501cb0f3a85b3f25b7f9fb07475fac298891'],
+};
+export function fetchClip(cache, name) {
+    const [file, hash] = WALKS[name], fbx = join(cache, name + '.fbx'), glb = join(cache, name + '.glb');
+    if (!existsSync(fbx)) { console.log('download', RBX + file); execFileSync('curl', ['-fsSL', '--retry', '3', '-o', fbx, RBX + file], {stdio: 'inherit'}); }
+    const got = sha(readFileSync(fbx)); if (got !== hash) throw Error(`${name}: sha256 ${got}, expected ${hash}`);
+    if (!existsSync(glb)) execFileSync(process.env.BPY_PYTHON || 'python3', [fetchFile(cache, 'convert-anim.py'), '--', '--input', fbx, '--rig', fetchFile(cache, RIGS[name[0]]), '--name', name, '--output', glb], {stdio: ['ignore', 'ignore', 'inherit']});
+    return glb;
+}
+// One of FILES alone (build_people.mjs needs only the two archives).
+export function fetchFile(cache, name) {
+    const [url, hash] = FILES[name], path = join(cache, name); mkdirSync(cache, {recursive: true});
+    if (!existsSync(path)) { console.log('download', url); execFileSync('curl', ['-fsSL', '--retry', '3', '-o', path, url], {stdio: 'inherit'}); }
+    if (!checked.has(path)) { const got = sha(readFileSync(path)); if (got !== hash) throw Error(`${name}: sha256 ${got}, expected ${hash}`); checked.add(path); }
+    return path;
+}
+const checked = new Set();
 const sha = b => createHash('sha256').update(b).digest('hex');
 
 function fetchPinned(cache, name, url, hash) {

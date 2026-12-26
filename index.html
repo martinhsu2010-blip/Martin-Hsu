@@ -7751,7 +7751,9 @@
 
                 // The support clamp above holds the body 0.32 m higher than the capsule needs: lower the model by 0.17, the depth that
                 // leaves downtown pavements (0.15 over the clamp height) level with the soles. Latched while airborne so jumps do not add 0.17 m.
-                const held = pos.y - tH, rawSink = Math.max(0, Math.min(0.17, held - 1, 1.42 - held));
+                // T-041: where a city gives the height of the floor one sees, the soles stand on that.
+                const held = pos.y - tH, seen = W2?.footAt?.(pos.x, pos.z, pos.y - 1) ?? null, over = pos.y - 0.9 - seen;
+                const rawSink = seen !== null ? Math.max(-0.1, Math.min(over, Math.max(0, 0.7 - over))) : Math.max(0, Math.min(0.17, held - 1, 1.42 - held));
                 if (j.state === 'GROUND' && groundedNow) j.sink = rawSink;
                 else if (j.state === 'LAND') j.sink += (rawSink - j.sink) * Math.min(1, dt * 15);
                 else if (inWater) j.sink = rawSink;

@@ -121,9 +121,33 @@ if (['FO4', 'FO5', 'FO6'].some(want)) for (const flags of [NONE, ALL]) {
     if (want('FO6')) {
         const bad = [], arms = []; for (const j of w.land.net.junctions) for (const a of j.arms) { const near = O.boards.filter(b => b.j === j.id && b.rows && N.nearest(a.r, b.x, b.z).d < 25 && (N.nearest(a.r, b.x, b.z).q - a.q0) * a.s > 0); const at = near.filter(b => b.n === 1).map(b => b.u), far = near.filter(b => b.n === 0).map(b => b.u), o = P.next(j, a); arms.push([j.id, a.r.id, 'before', far[0] ?? '-', 'at', at[0] ?? '-']); if (!at.length && a.len > 62 && (!o || o[1] > 110)) bad.push(arms.at(-1)); if (!far.length && a.len > 170 && (!o || o[1] > 210)) bad.push(arms.at(-1)); }
         for (const b of O.boards) if (b.rows) for (const q of b.rows) if (!PLACES[q.p]?.[0] || !PLACES[q.p]?.[1]) bad.push(['no name', q.p]);
+        // Independently count both approaches at every break in the 11 m chevron sequence.
+        let approaches = 0;
+        for (const [i, b] of O.chevrons.entries()) for (const dir of [1, -1]) {
+            const prev = O.chevrons[i - dir];
+            if (prev?.r === b.r && prev.s === b.s && (b.q - prev.q) * dir === 11) continue;
+            approaches++;
+            const matches = a => a.r === b.r && a.start === b.q && a.dir === dir;
+            const placed = O.curves.filter(matches), skipped = O.skipped.filter(matches);
+            if (placed.length + skipped.length !== 1 || skipped.some(a => !a.reason?.trim())) bad.push(['coverage', b.r.id, b.q, dir]);
+        }
+        if (approaches !== O.curves.length + O.skipped.length || !O.curves.length) bad.push(['warning count', approaches]);
+        for (const b of O.curves) {
+            const { r, q, dir, start } = b, p = N.along(r, q), lead = (start - q) * dir;
+            const a = N.along(r, start - 6), c = N.along(r, start + 6);
+            if (b.right !== ((a.tx * c.tz - a.tz * c.tx) * dir > 0)) bad.push(['wrong bend', r.id, start, dir]);
+            if (lead < 60 || lead > 90 || (b.tx * p.tx + b.tz * p.tz) * dir < 0.99 ||
+                ((b.x - p.x) * p.nx + (b.z - p.z) * p.nz) * dir <= 0) bad.push(['approach', r.id, q, dir]);
+            for (const u of [-0.7, 0, 0.7]) {
+                const x = b.x + u * p.nx, z = b.z + u * p.nz;
+                if (inPaving(x, z, VERGE) || P.offRoad(x, z)[0] <= 0 || P.inSight(x, z)) bad.push(['warning clearance', r.id, q, u]);
+            }
+            if (O.boards.some(o => hyp(o.x - b.x, o.z - b.z) < 3)) bad.push(['overlap', r.id, q]);
+        }
+        const skipped = O.skipped.map(b => [b.r.id, b.start, b.dir, b.reason]);
         // Rails: metres of road beside a fall of more than 3 m within 20 m that have none, outside mouths, sight and cities.
         let need = 0, open = 0; const where = []; for (const r of w.land.net.roads) for (const s of [-1, 1]) for (let q = 10; q < r.len - 10; q += 4) { const a = N.along(r, q), h = N.halfAt(r, q), y = L.heightOn(r, q); let fall = 0; for (let e = VERGE + 1; e <= 20; e += 2) { const x = a.x + a.nx * s * (h + e), z = a.z + a.nz * s * (h + e); if (L.maskAt(x, z) < 1 || N.near(w.land.net, x, z).some(o => o.r !== r && o.d < N.halfAt(o.r, o.q) + VERGE)) break; fall = Math.max(fall, y - L.groundAt(x, z)); } if (fall < 3.15) continue; const e = h + VERGE + 0.35, x = a.x + a.nx * s * e, z = a.z + a.nz * s * e; if (P.inSight(x, z) || L.cityAt(x, z) < 6 || w.land.net.junctions.some(j => j.arms.some(b => b.r === r && Math.abs(q - b.q0) < b.mouth + 5)) || r.span && q > r.span.a - 2 && q < r.span.b + 2) continue; need += 4; if (!O.rails.some(l => l.r === r && l.s === s && q > l.a - 5 && q < l.b + 5)) { open += 4; where.push([r.id, s, q]); } }
-        gate('FO6 ' + name(flags), !bad.length && open <= 12 && O.km.length > 4 && O.chevrons.length > 12, { arms, entries: O.boards.filter(b => b.entry).map(b => b.entry), 'rails: metres needed, without': [need, open], where: few(where), kilometres: O.km.length, chevrons: O.chevrons.length, bad: few(bad) });
+        gate('FO6 ' + name(flags), !bad.length && open <= 12 && O.km.length > 4 && O.chevrons.length > 12, { approaches, warnings: O.curves.length, skipped, arms, entries: O.boards.filter(b => b.entry).map(b => b.entry), 'rails: metres needed, without': [need, open], where: few(where), kilometres: O.km.length, chevrons: O.chevrons.length, bad: few(bad) });
     }
 }
 

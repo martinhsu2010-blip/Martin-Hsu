@@ -25,6 +25,7 @@ import threading
 from pathlib import Path
 
 from playwright.sync_api import sync_playwright
+import people_walk_check as walk
 from hw2_check import INIT, Quiet, SAVE
 
 BASE, MIB = 'a8f3d7e', 2 ** 20
@@ -262,13 +263,14 @@ def shots(a, profile):
     return len(cover) == 38 and min(cover.values()) > 1 and not errors, dict(count=len(cover), leastCover=min(cover.values()), mostCover=max(cover.values()), out=str(out), errors=errors[:2])
 
 
-GATES = dict(ph1=ph1, ph2=ph2, ph3=ph3, ph4=ph4, ph5=ph5, ph6=ph6, shots=shots)
+GATES = dict(ph1=ph1, ph2=ph2, ph3=ph3, ph4=ph4, ph5=ph5, ph6=ph6, shots=shots, **walk.GATES)
 
 
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--only', default='ph1,ph2,ph3,ph4,ph5,ph6')
     ap.add_argument('--out')
+    ap.add_argument('--city', help='pw gates: cbd,old,bay,resort,tokyo,west (default all)')
     ap.add_argument('profiles', nargs='*')
     a = ap.parse_args()
     server = http.server.ThreadingHTTPServer(('127.0.0.1', 0), Cut)
@@ -280,7 +282,7 @@ def main():
         for profile in a.profiles or ['PHONE_MED']:
             for name in a.only.split(','):
                 try:
-                    good, row = GATES[name](a, profile)
+                    good, row = walk.run(a, profile, name) if name in walk.GATES else GATES[name](a, profile)
                 except Exception as e:      # noqa: BLE001 - a gate that breaks is a failed gate
                     good, row = False, dict(error=str(e)[:900])
                 ok = ok and good

@@ -4,25 +4,103 @@ import { PLACES } from './data.js';
 import { mulberry } from './random.js';
 
 export const SIZE = 512, LAYER = { ROAD: 0, FLOOR: 1, GRAVEL: 2, SIGNS: 3 }, LAYERS = 4;
-const names = Object.keys(PLACES), U = (x, y, w, h) => [(x + 0.75) / SIZE, (y + h - 0.75) / SIZE, (x + w - 0.75) / SIZE, (y + 0.75) / SIZE];      // left, foot, right, head
-// Fields: six names 256 x 64, seven arrows and the chevron 64 x 64, digits 26 x 48, four entry signs 224 x 98.
+const SANS = '"Overpass","Roboto Condensed","Arial Narrow",Arial,sans-serif';
+const GREEN = '#006b3f', BROWN = '#6b4423', WHITE = '#fff', BLACK = '#101010', YELLOW = '#ffc400';
+const places = ['tokyo', 'west', 'centre', 'i15', 'summit', 'lake'], entries = ['tokyo', 'west', 'centre', 'forest'];
+const U = (x, y, w, h) => [(x + 0.75) / SIZE, (y + h - 0.75) / SIZE, (x + w - 0.75) / SIZE, (y + 0.75) / SIZE];
+const tile = (i, h, y) => U((i & 1) * 256, y + (i >> 1) * h, 256, h);
+// Two 56px bands between names and entries repeat the arrows and distances on both backgrounds.
+const band = brown => brown ? 248 : 192;
 export const CELLS_OF = {
-    place: k => { const i = ['tokyo', 'west', 'centre', 'i15', 'summit', 'lake'].indexOf(k); return U((i & 1) * 256, (i >> 1) * 64, 256, 64); },
-    arrow: t => U((t + 3) * 64, 192, 64, 64), chevron: U(448, 192, 64, 64),
-    digit: c => { const i = '0123456789.'.indexOf(c); return c === '.' ? U(260, 256, 13, 48) : U(i * 26, 256, 26, 48); },
-    m: U(280, 256, 48, 48), km: U(330, 256, 48, 48), green: U(384, 258, 40, 40), white: U(430, 258, 40, 40),
-    entry: k => { const i = ['tokyo', 'west', 'centre', 'forest'].indexOf(k); return U((i & 1) * 256, 304 + (i >> 1) * 104, 256, 104); }
+    place: k => tile(places.indexOf(k), 64, 0),
+    entry: k => tile(entries.indexOf(k), 104, 304),
+    arrow: (t, brown) => U((t + 3) * 30, band(brown), 30, 30),
+    digit: (c, brown) => U(c === '.' ? 410 : Number(c) * 20 + 210, band(brown), c === '.' ? 10 : 20, 38),
+    unit: (km, brown) => U(km ? 36 : 0, band(brown) + 30, 36, 26),
+    green: U(80, 226, 16, 16), brown: U(80, 282, 16, 16), white: U(110, 226, 16, 16),
+    chevron: U(456, 192, 56, 56), curve: U(456, 248, 56, 56)
 };
-void names;
-const SANS = '"Noto Sans TC","PingFang TC","Microsoft JhengHei","Heiti TC","Noto Sans CJK TC","WenQuanYi Zen Hei",sans-serif';
+
 function board() {
-    const c = typeof OffscreenCanvas !== 'undefined' ? new OffscreenCanvas(SIZE, SIZE) : Object.assign(document.createElement('canvas'), { width: SIZE, height: SIZE }), g = c.getContext('2d', { willReadFrequently: true }), GREEN = '#0d5b3a', INK = '#f4f7f2';
-    g.fillStyle = GREEN; g.fillRect(0, 0, SIZE, SIZE); g.textBaseline = 'middle'; const text = (s, x, y, px, w, font = '700', al = 'left') => { g.font = `${font} ${px}px ${SANS}`; g.textAlign = al; g.fillText(s, x, y, w); };
-    ['tokyo', 'west', 'centre', 'i15', 'summit', 'lake'].forEach((k, i) => { const x = (i & 1) * 256, y = (i >> 1) * 64, [zh, en] = PLACES[k]; if (k === 'i15') { g.fillStyle = '#1f4fa0'; g.beginPath(); g.roundRect ? g.roundRect(x + 6, y + 6, 92, 52, 10) : g.rect(x + 6, y + 6, 92, 52); g.fill(); g.strokeStyle = INK; g.lineWidth = 3; g.stroke(); g.fillStyle = INK; text(zh, x + 52, y + 33, 38, 80, '800', 'center'); text(en, x + 110, y + 34, 26, 140, '600'); return; } g.fillStyle = INK; text(zh, x + 4, y + 34, 45, 140, '800'); g.font = `800 45px ${SANS}`; const w = Math.min(140, g.measureText(zh).width); text(en, x + 14 + w, y + 37, 24, 236 - w, '600'); });
-    for (let t = -3; t <= 3; t++) { g.save(); g.translate((t + 3) * 64 + 32, 224); g.strokeStyle = g.fillStyle = INK; g.lineWidth = 8; g.lineCap = 'butt'; if (t) { g.beginPath(); g.moveTo(0, 28); g.lineTo(0, 4); const a = t * Math.PI / 4; g.lineTo(Math.sin(a) * 13, 4 - Math.cos(a) * 13); g.lineJoin = 'round'; g.stroke(); g.translate(0, 4); g.rotate(a); } else { g.beginPath(); g.moveTo(0, 28); g.lineTo(0, -8); g.stroke(); g.translate(0, 4); } g.beginPath(); g.moveTo(0, -30); g.lineTo(-13, -10); g.lineTo(13, -10); g.fill(); g.restore(); }
-    g.fillStyle = '#e8b21c'; g.fillRect(448, 192, 64, 64); g.fillStyle = '#17150f'; g.beginPath(); g.moveTo(458, 196); g.lineTo(478, 196); g.lineTo(503, 224); g.lineTo(478, 252); g.lineTo(458, 252); g.lineTo(482, 224); g.fill();
-    g.fillStyle = INK; for (let i = 0; i < 10; i++) text(String(i), i * 26 + 13, 282, 44, 25, '700', 'center'); g.fillRect(263, 293, 7, 7); text('m', 304, 282, 36, 44, '600', 'center'); text('km', 354, 282, 32, 46, '600', 'center'); g.fillRect(428, 256, 44, 44);
-    ['tokyo', 'west', 'centre', 'forest'].forEach((k, i) => { const x = (i & 1) * 256, y = 304 + (i >> 1) * 104, [zh, en] = PLACES[k], wood = k === 'forest'; g.fillStyle = wood ? '#4c3320' : '#12408a'; g.fillRect(x, y, 256, 104); if (wood) { g.strokeStyle = '#3b2717'; g.lineWidth = 1.5; for (let q = 0; q < 9; q++) { g.beginPath(); g.moveTo(x, y + 6 + q * 12); g.bezierCurveTo(x + 80, y + 2 + q * 12, x + 170, y + 11 + q * 12, x + 256, y + 5 + q * 12); g.stroke(); } } g.strokeStyle = wood ? '#e9d9a8' : INK; g.lineWidth = 3; g.strokeRect(x + 6.5, y + 6.5, 243, 91); g.fillStyle = wood ? '#f3e6bc' : INK; text(zh, x + 128 + (wood ? 16 : 0), y + 42, 47, 200, '800', 'center'); text(en, x + 128 + (wood ? 16 : 0), y + 80, 22, 200, '600', 'center'); if (wood) for (const [a, b, s] of [[26, 74, 1], [40, 80, 0.7]]) { g.beginPath(); for (let q = 0; q < 3; q++) { g.moveTo(x + a, y + b - 52 * s + q * 11 * s); g.lineTo(x + a - (7 + q * 4) * s, y + b - 30 * s + q * 12 * s); g.lineTo(x + a + (7 + q * 4) * s, y + b - 30 * s + q * 12 * s); } g.fill(); } });
+    const c = typeof OffscreenCanvas !== 'undefined' ? new OffscreenCanvas(SIZE, SIZE) : Object.assign(document.createElement('canvas'), { width: SIZE, height: SIZE });
+    const g = c.getContext('2d', { willReadFrequently: true });
+    g.textAlign = 'center';
+    const text = (s, x, y, px, width) => {
+        g.font = `700 ${px}px ${SANS}`;
+        const m = g.measureText(s);
+        g.fillText(s, x, y + (m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2, width);
+    };
+    const fill = (color, x, y, w, h) => { g.fillStyle = color; g.fillRect(x, y, w, h); };
+    const path = (shape, color) => { g.fillStyle = color; g.fill(new Path2D(shape)); };
+    const frame = (w, h, color, radius, line) => {
+        g.strokeStyle = color; g.lineWidth = line; g.beginPath();
+        g.roundRect(5, 5, w - 10, h - 10, radius); g.stroke();
+    };
+    fill(GREEN, 0, 0, SIZE, SIZE);
+    fill(BROWN, 0, 128, SIZE, 64);
+    fill(BROWN, 0, 248, SIZE, 56);
+    places.forEach((k, i) => {
+        g.save(); g.translate((i & 1) * 256, (i >> 1) * 64);
+        let start = 4;
+        if (k === 'i15') {
+            const shield = 'M5 10 L14 4 Q23 9 34 4 Q45 9 54 4 L63 10 Q68 47 34 60 Q0 47 5 10Z';
+            path(shield, '#164390');
+            g.save(); g.clip(new Path2D(shield)); fill('#c92232', 2, 2, 64, 18); fill(WHITE, 2, 20, 64, 2); g.restore();
+            g.lineWidth = 2.5; g.strokeStyle = WHITE; g.stroke(new Path2D(shield));
+            g.fillStyle = WHITE; text('INTERSTATE', 34, 14, 10, 52); text('15', 34, 37, 32, 38);
+            start = 72;
+        } else if (k === 'summit') {
+            path('M4 52 L25 11 L38 31 L47 20 L66 52Z', WHITE);
+            start = 72;
+        } else if (k === 'lake') {
+            g.lineWidth = 5; g.strokeStyle = WHITE;
+            for (const y of [19, 32, 45]) g.stroke(new Path2D(`M5 ${y} q7 -7 14 0 t14 0 t14 0 t14 0`));
+            start = 72;
+        }
+        g.fillStyle = WHITE; text(PLACES[k][1], (start + 251) / 2, 32, 48, 251 - start);
+        g.restore();
+    });
+    for (const y of [192, 248]) {
+        g.fillStyle = g.strokeStyle = WHITE;
+        for (let t = -3; t <= 3; t++) {
+            g.save(); g.translate((t + 3) * 30 + 15, y + 16);
+            const a = t * Math.PI / 4;
+            g.lineWidth = 4; g.lineJoin = 'round'; g.beginPath(); g.moveTo(0, 12);
+            g.lineTo(0, 0); g.lineTo(Math.sin(a) * 7, -Math.cos(a) * 7); g.stroke();
+            g.rotate(a); path('M0 -14 L-6 -5 H6Z', WHITE); g.restore();
+        }
+        for (let i = 0; i < 10; i++) text(String(i), 220 + i * 20, y + 19, 36, 18);
+        g.fillRect(412, y + 27, 6, 6);
+        text('m', 18, y + 43, 26, 30); text('km', 54, y + 43, 25, 33);
+    }
+    fill(WHITE, 106, 222, 24, 24);
+    for (const curve of [false, true]) {
+        g.save(); g.translate(456, band(curve)); fill(YELLOW, 0, 0, 56, 56);
+        frame(56, 56, BLACK, 3, 2);
+        if (curve) {
+            // The square is mounted on its corner. Counter-rotate the right bend before mirroring for left bends.
+            g.translate(28, 28); g.rotate(Math.PI / 4); g.scale(0.82, 0.82);
+            path('M-12 21 V9 Q-12 -14 9 -14 V-21 L24 -10 L9 1 V-6 Q-4 -6 -4 9 V21Z', BLACK);
+        } else path('M12 9 H28 L44 28 L28 47 H12 L28 28Z', BLACK);
+        g.restore();
+    }
+    entries.forEach((k, i) => {
+        g.save(); g.translate((i & 1) * 256, 304 + (i >> 1) * 104);
+        if (k === 'forest') {
+            fill('#54331e', 0, 0, 256, 104);
+            g.strokeStyle = '#402614'; g.lineWidth = 1.5;
+            for (let y = 3; y < 104; y += 10) g.stroke(new Path2D(`M0 ${y} c80 -5 170 5 256 0`));
+            frame(256, 104, '#ffe8b8', 22, 3);
+            g.fillStyle = '#ffe8b8';
+            text('WELCOME TO', 128, 22, 17, 190);
+            text(PLACES[k][1].toUpperCase(), 128, 51, 33, 230);
+            text('Vice Horizon National Forest', 128, 81, 18, 218);
+        } else {
+            frame(256, 104, WHITE, 10, 3);
+            g.fillStyle = WHITE; text(PLACES[k][1], 128, 39, 48, 226); text('CITY LIMIT', 128, 78, 22, 180);
+        }
+        g.restore();
+    });
     return g.getImageData(0, 0, SIZE, SIZE).data;
 }
 const wrap = (r, n) => { const g = Float32Array.from({ length: n * n }, r); return (x, y) => { x = ((x % n) + n) % n; y = ((y % n) + n) % n; const i = Math.floor(x), j = Math.floor(y), a = x - i, b = y - j, u = a * a * (3 - 2 * a), v = b * b * (3 - 2 * b), I = (i + 1) % n, J = (j + 1) % n; const p = g[j * n + i], q = g[j * n + I], s = g[J * n + i], t = g[J * n + I]; return p + (q - p) * u + (s - p) * v + (p - q - s + t) * u * v; }; };
