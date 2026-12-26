@@ -192,7 +192,7 @@ function things(K, id, lod) {
             put(-0.22, 0.22, 0.02, 0.76, S.white, 0.008);
             put(-0.20, 0.20, 0.04, 0.74, S.green);
             put(-0.14, 0.14, 0.43, 0.65, S.unit(true), 0.02);
-            digits(put, b.n.toFixed(2).replace(/0$/, ''), -0.189, 0.13, 0.20);
+            digits(put, b.n.toFixed(2).replace(/0$/, ''), -0.21, 0.13, 0.20);
         }, lod, d > 0 ? 2 : 0);
     }
     if (lod < 2) for (const p of O.posts) if (mine(p)) { const a = along(p.r, p.q), y = foot(p.x, p.z); if (!p.on) { K.box([p.x, y + 0.42, p.z], [a.nx, 0, a.nz], 0.055, 0.55, 0.03, [0.88, 0.88, 0.85, 0], [4, 20, 10]); K.box([p.x, y + 0.80, p.z], [a.nx, 0, a.nz], 0.057, 0.075, 0.032, [0.06, 0.06, 0.06, 0], [4, 20, 10]); } const g = p.on ? 0.92 : 0.80; if (p.on) K.box([p.x, y + 0.86, p.z], [a.nx, 0, a.nz], 0.03, 0.12, 0.03, [0.85, 0.85, 0.82, 0], [4, 20, 10]); for (const d of [1, -1]) { const n = [a.tx * d, 0, a.tz * d], u = [a.nx * 0.032, a.nz * 0.032], e = 0.037, c = p.s * d > 0 ? [1, 0.62, 0.16, 0] : [0.95, 0.95, 0.9, 0], q = [p.x + n[0] * e, p.z + n[2] * e], k = d; K.quad([q[0] - u[0] * k, y + g - 0.06, q[1] - u[1] * k], [q[0] + u[0] * k, y + g - 0.06, q[1] + u[1] * k], [q[0] + u[0] * k, y + g + 0.06, q[1] + u[1] * k], [q[0] - u[0] * k, y + g + 0.06, q[1] - u[1] * k], n, c, [6]); } }
