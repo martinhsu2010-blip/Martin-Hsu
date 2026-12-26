@@ -83,7 +83,7 @@ vec3 floorAt( vec4 tone, out float rough ) {
 void main() {
     float kind = floor( vMat.x + 0.5 ), dist = length( vView ); vec3 N = normalize( vNorm ), V = normalize( cameraPosition - vWorld ), c, glow = vec3( 0.0 ); float lamp = 0.0, shine = 0.0, back = 0.0;
     bool phone = uReach.w > 0.5; float shadow = phone && kind < 0.5 && vTone.a < 0.63 ? 1.0 : getShadowMask();
-    if ( kind < 0.5 ) { float r; c = floorAt( vTone, r ); if ( uReach.w > 0.5 ) shadow *= mix( 0.22, 1.0, smoothstep( 0.62, 0.80, vTone.a ) ); }
+    if ( kind < 0.5 ) { float r; c = floorAt( vTone, r ); lamp = vMat.y / 255.0; if ( uReach.w > 0.5 ) shadow *= mix( 0.22, 1.0, smoothstep( 0.62, 0.80, vTone.a ) ); }
     else if ( kind < 2.5 ) {
         lamp = vTone.a; vec4 t = texture( uLayers, vec3( vWorld.xz / 2.7, ${LAYER.ROAD}.0 ) ); float wide = noise( vWorld.xz * 0.19 ), o = vUvw.x, w = length( vec2( dFdx( o ), dFdy( o ) ) ) * 1.1 + 0.0005;
         if ( kind < 1.5 ) {
@@ -110,8 +110,8 @@ void main() {
     else if ( kind < 4.5 ) { lamp = vTone.a; float g = noise( vec2( dot( vWorld.xz, vec2( N.z, - N.x ) ) + vWorld.x * 0.2, vWorld.y + vWorld.z * 0.2 ) * 1.3 ), h = noise( vec2( vWorld.x + vWorld.z, vWorld.y ) * 9.0 ); c = vTone.rgb * vTone.rgb * ( 1.0 - vMat.z / 255.0 * ( 0.45 * g + 0.25 * h ) ); shine = vMat.y / 255.0 * 0.5; }
     else if ( kind < 5.5 ) { c = texture( uLayers, vec3( vUvw, ${LAYER.SIGNS}.0 ) ).rgb; glow = c * uNight * 0.10; back = 0.55; }
     else if ( kind < 6.5 ) { c = vTone.rgb; back = 6.0; glow = c * uNight * 0.05; }
-    else { c = vTone.rgb; glow = c * ( 0.25 + 4.0 * uNight ); }
-    vec3 light = mix( uGround, uSky, 0.5 * N.y + 0.5 ) * 1.2 + uSunCol * vec3( 0.08, 0.075, 0.07 ) + uSunCol * max( dot( N, uSunDir ), 0.0 ) * shadow + WARM * uNight * ( lamp * 0.62 + 0.012 ) + vec3( 0.022, 0.030, 0.044 ) * uNight;
+    else { c = vTone.rgb; glow = c * ( 0.25 + 9.0 * uNight ); }
+    vec3 light = mix( uGround, uSky, 0.5 * N.y + 0.5 ) * 1.2 + uSunCol * vec3( 0.08, 0.075, 0.07 ) + uSunCol * max( dot( N, uSunDir ), 0.0 ) * shadow + WARM * uNight * ( lamp * 2.1 + 0.012 ) + vec3( 0.022, 0.030, 0.044 ) * uNight;
     light += headlights( vView, normalize( ( viewMatrix * vec4( N, 0.0 ) ).xyz ), 0.0, back );
     c = c * light + glow; if ( shine > ( phone ? 0.06 : 0.0 ) ) { float g = 1.0 - max( dot( N, V ), 0.0 ), g2 = g * g; c += min( skyAt( reflect( - V, N ) ), vec3( 2.0 ) ) * shine * ( 0.25 + 0.75 * g2 * g2 ); }
     gl_FragColor = vec4( c, 1.0 );
@@ -176,7 +176,7 @@ ${mode === 'near' ? '    fade = 1.0 - clamp( ( d - uReach.x + 3.0 ) / 3.0, 0.0, 
     float through = pow( clamp( dot( - V, uSunDir ), 0.0, 1.0 ), 4.0 ), gold = ${mode === 'low' ? '0.0' : 'step( 11.5, vKind.w )'};
     vec3 tint_ = mix( vec3( 0.80, 0.88, 0.84 ), vec3( 1.20, 1.12, 0.92 ), vKind.y ); ${mode === 'low' ? '' : 'tint_ = mix( tint_, mix( vec3( 1.05, 0.80, 0.62 ), vec3( 1.10, 1.06, 0.95 ), vKind.y ), gold );'}
     float key = clamp( sun * 0.62 + 0.38, 0.0, 1.0 ); key *= key; float s2 = vLeaf.z * vLeaf.z;
-    vec3 light = uSunCol * ( key * 1.12 * mix( s2, vLeaf.z, 0.45 ) + through * 0.35 * ( 0.35 + gold ) * vLeaf.z ) + mix( uGround, uSky, 0.5 * N.y + 0.5 ) * vLeaf.z * 1.45 + vec3( 0.026, 0.037, 0.054 ) * uNight + WARM * uNight * 0.010;
+    vec3 light = uSunCol * ( key * 1.12 * mix( s2, vLeaf.z, 0.45 ) + through * 0.35 * ( 0.35 + gold ) * vLeaf.z ) + mix( uGround, uSky, 0.5 * N.y + 0.5 ) * vLeaf.z * 1.45 + vec3( 0.026, 0.037, 0.054 ) * uNight + WARM * uNight * ( 0.010 + byte_( t.w, 0u ) / 255.0 * 0.50 * smoothstep( 12.0, 3.0, height ) * vLeaf.z );      // the street lamps stand 7.6 m high
 ${mode === 'far' ? '' : `    if ( uNight > 0.02 ) light += headlights( vView, normalize( ( viewMatrix * vec4( N, 0.0 ) ).xyz ), 0.8, 0.02 ) * ( 0.35 + 0.65 * vLeaf.z );      // they reach 70 m
 `}    vLight = tint_ * light; gl_Position = projectionMatrix * mvPosition;
 #include <fog_vertex>

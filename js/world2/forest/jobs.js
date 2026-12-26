@@ -1,7 +1,7 @@
 // T-045: the heavy work of the forest as named jobs with plain arrays as results, for worker.js; without a worker index.js runs
 // the same jobs in slices of the frame.
 import { land, restore } from './land.js';
-import { trees, solids, under, furniture, forget, offRoad, packPlace, CELLS, TREE } from './plan.js';
+import { trees, solids, under, furniture, forget, offRoad, packPlace, lampLight, CELLS, TREE } from './plan.js';
 import { cell, lake, forgetGround } from './ground.js';
 import { paintSheet, paintFar, drawQuads } from './paint.js';
 import { VARIANTS, LOW, LOWQ, model, understory, boxOf, pack } from './trees.js';
@@ -10,7 +10,7 @@ import { paintLayers } from './signs.js';
 let sheet = null, around = {};
 export function forgetForest() { forget(); forgetGround(); sheet = null; }
 const buffers = b => [b.data];
-const packed = (list, deep) => { const n = list.length / TREE, P = new Uint32Array(n * 4); for (let i = 0; i < n; i++) { const k = i * TREE; packPlace(P, i * 4, list[k], list[k + 1], list[k + 2], list[k + 3], list[k + 4], list[k + 5], list[k + 6], list[k + 7], deep(list[k], list[k + 2])); } return P; };
+const packed = (list, deep) => { const n = list.length / TREE, P = new Uint32Array(n * 4); for (let i = 0; i < n; i++) { const k = i * TREE; packPlace(P, i * 4, list[k], list[k + 1], list[k + 2], list[k + 3], list[k + 4], list[k + 5], list[k + 6], list[k + 7], deep(list[k], list[k + 2]), lampLight(list[k], list[k + 2])); } return P; };
 export const JOBS = {
     // The state of the ground (land.js), once, before anything else; and the other roads and streets a tree keeps away from.
     *start({ state, others, links }) { if (state) restore(state); around = { others, links }; furniture(); return { value: true }; },

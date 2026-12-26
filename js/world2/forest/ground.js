@@ -10,7 +10,7 @@
 import { VERGE, BANK, LAKE, DAM } from './data.js';
 import { along, halfAt, clamp, ss, mix, near, nearest } from './net.js';
 import { land, G, BOX, groundAt, maskAt, heightOn, damLine, DAM_TOP, DECK, toShore, cityAt } from './land.js';
-import { CELL, COLS, ROWS, CELLS, cellOf, boxOfCell, furniture, foot } from './plan.js';
+import { CELL, COLS, ROWS, CELLS, cellOf, boxOfCell, furniture, foot, lampLight } from './plan.js';
 import { noise } from './random.js';
 import { CELLS_OF as S } from './signs.js';
 
@@ -34,7 +34,7 @@ export class Kit {
 }
 const UP = [0, 1, 0], STEEL = [0.56, 0.58, 0.59], CONCRETE = [0.60, 0.58, 0.54], WHITE = [0.86, 0.86, 0.83], YELLOW = [0.86, 0.60, 0.10];
 // Light of the lamps at a point.
-let lamps = null; const lit = (x, z) => { lamps ||= furniture().lamps; let l = 0; for (const p of lamps) { const d = (p.x + p.dx * 2.2 - x) ** 2 + (p.z + p.dz * 2.2 - z) ** 2; if (d < 500) l += 1 / (1 + d * d / 9000) * Math.max(0, 1 - d / 500); } return Math.min(1, l); };
+const lit = lampLight;
 
 // ---- forest floor: the 4 m grid, coarser far away; below the roads, a little under the island's terrain at its rim, a skirt all round
 const STEPS = [1, 2, 4];
@@ -49,10 +49,10 @@ function floor(K, id, lod) {
     if (!any) return;
     const get = (a, b) => { const k = b * (w + 1) + a; if (id_[k] >= 0) return id_[k]; const i = Math.min(nx, a * s), j = Math.min(nz, b * s), x = x0 + i * 4, z = z0 + j * 4, q = at(i, j), gx = (land.H[at(i + 1, j)] - land.H[at(i - 1, j)]) / 8, gz = (land.H[at(i, j + 1)] - land.H[at(i, j - 1)]) / 8, l = 1 / hyp(gx, 1, gz); let e = 1e9; for (const n of near(land.net, x, z)) e = Math.min(e, n.d - halfAt(n.r, n.q) - VERGE); const c = cityAt(x, z), shore = toShore(x, z); void q;
         const grass = Math.max(ss((13 - e) / 12) * (0.55 + 0.45 * noise(x / 17, z / 17, 60)), ss((26 - c) / 20), 0.8 * ss((9 - shore) / 7)), rock = Math.max(ss((hyp(gx, gz) - 0.62) / 0.4), shore < 3.5 ? ss((3.5 - shore) / 2.5) : 0), moss = ss((noise(x / 27, z / 27, 61) - 0.42) / 0.3);
-        return id_[k] = K.v([x, Y[k], z], [-gx * l, l, -gz * l], x, z, [grass, rock, moss, 0.62 + 0.38 * Math.max(ss((12 - e) / 11), ss((20 - c) / 16), ss((14 - shore) / 10))], [0]); };
+        return id_[k] = K.v([x, Y[k], z], [-gx * l, l, -gz * l], x, z, [grass, rock, moss, 0.62 + 0.38 * Math.max(ss((12 - e) / 11), ss((20 - c) / 16), ss((14 - shore) / 10))], [0, Math.round(lit(x, z) * 255)]); };
     const has = (a, b) => land.mask[at(Math.min(nx, a * s), Math.min(nz, b * s))] > 0;
     for (let b = 0; b < h; b++) for (let a = 0; a < w; a++) { if (!has(a, b) && !has(a + 1, b) && !has(a, b + 1) && !has(a + 1, b + 1)) continue; const p = get(a, b), q = get(a + 1, b), r = get(a + 1, b + 1), t = get(a, b + 1); K.tri(p, r, q); K.tri(p, t, r); }
-    const skirt = (a, b, c, d) => { if (id_[b * (w + 1) + a] < 0 || id_[d * (w + 1) + c] < 0) return; const p = get(a, b), q = get(c, d), D = lod ? 3 : 1.5, low = k => { const f = K.f, o = k * 8, u = K.u, e = o * 4; return K.v([f[o], f[o + 1] - D, f[o + 2]], [K.c[e + 12] / 127, K.c[e + 13] / 127, K.c[e + 14] / 127], f[o], f[o + 2], [u[e + 16] / 255, u[e + 17] / 255, u[e + 18] / 255, u[e + 19] / 255], [0]); }, r = low(p), t = low(q); K.tri(p, q, t); K.tri(p, t, r); };
+    const skirt = (a, b, c, d) => { if (id_[b * (w + 1) + a] < 0 || id_[d * (w + 1) + c] < 0) return; const p = get(a, b), q = get(c, d), D = lod ? 3 : 1.5, low = k => { const f = K.f, o = k * 8, u = K.u, e = o * 4; return K.v([f[o], f[o + 1] - D, f[o + 2]], [K.c[e + 12] / 127, K.c[e + 13] / 127, K.c[e + 14] / 127], f[o], f[o + 2], [u[e + 16] / 255, u[e + 17] / 255, u[e + 18] / 255, u[e + 19] / 255], [0, u[e + 29]]); }, r = low(p), t = low(q); K.tri(p, q, t); K.tri(p, t, r); };
     for (let a = 0; a < w; a++) { skirt(a + 1, 0, a, 0); skirt(a, h, a + 1, h); } for (let b = 0; b < h; b++) { skirt(0, b, 0, b + 1); skirt(w, b + 1, w, b); }
 }
 
@@ -70,7 +70,7 @@ export const toneAt = (r, q) => { const o = [1, 1, 1]; for (const [e, u] of [[r.
 const cuts = r => { if (r.cuts) return r.cuts; const C = []; for (const j of land.net.junctions) for (const a of j.arms) if (a.r === r) C.push(a.s > 0 ? [a.q0, a.q0 + a.mouth] : [a.q0 - a.mouth, a.q0]); if (r.id === 'highway' && land.flags.cbd) C.push([0, 9.96]); return r.cuts = C; };
 let blocks = null;      // cell -> [road, first row]
 function blocksOf(id) { if (!blocks) { blocks = Array.from({ length: CELLS }, () => []); for (const r of land.net.roads) for (let i = 0; i < r.n; i += BLOCK) { const m = Math.min(r.n, i + BLOCK / 2); blocks[cellOf(r.x[m], r.z[m])].push([r, i]); } } return blocks[id]; }
-export const forgetGround = () => { blocks = null; lamps = null; };
+export const forgetGround = () => { blocks = null; };
 function ribbon(K, r, i0, lod) {
     const i1 = Math.min(r.n, i0 + BLOCK), rows = new Set([i0 * r.d, i1 * r.d]); for (let i = i0; i < i1; i += SKIP[lod]) rows.add(i * r.d); const C = cuts(r), S_ = r.span ? [r.span.a, r.span.b] : []; for (const q of [...C.flat(), ...S_]) if (q > i0 * r.d && q < i1 * r.d) rows.add(q); const Q = [...rows].sort((a, b) => a - b);
     const row = q => {

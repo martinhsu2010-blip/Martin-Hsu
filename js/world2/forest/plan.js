@@ -71,8 +71,16 @@ export function furniture() {
             if (u > a.len - 6) continue; const q = a.q0 + a.s * u, o = next(j, a); if (o && u > o[1] - 50 || inMouth(a.r, q, 5) || a.r.span && q > a.r.span.a - 6 && q < a.r.span.b + 6) continue; const [x, z, p] = place(a.r, q, -a.s * (halfAt(a.r, q) + VERGE + 2.3)); if (!clear(x, z, 1.4) || cityAt(x, z) < 3 || O.boards.some(b => hyp(b.x - x, b.z - z) < 9)) continue; O.boards.push({ x, z, tx: -p.tx * a.s, tz: -p.tz * a.s, rows: list, j: j.id, u, n }); break;
         }
     }
+    // Street lamps all along, on alternate sides, clear of whatever else stands by the road, of bridges and of the water.
+    const spans = N.roads.filter(r => r.span).map(r => ({ ...along(r, r.span.q), reach: (r.span.b - r.span.a) / 2 + 9 })), apart_ = (x, z, list, m) => list.every(o => (o.x - x) ** 2 + (o.z - z) ** 2 > m * m);
+    for (const r of N.roads) { const every = r.cls === 'highway' ? 46 : 52; let side = 1;
+        for (let q0 = 24; q0 < r.len - 10; q0 += every) { let done = false; for (const v of [0, 5, -5, 10, -10]) { for (const s of [side, -side]) { const q = q0 + v, [x, z, p] = place(r, q, s * (halfAt(r, q) + VERGE + 1));
+            if (q < 6 || q > r.len - 6 || inMouth(r, q, 1) || inSight(x, z) || offRoad(x, z)[0] < 0.4 || toShore(x, z) < 3 || cityAt(x, z) < 3 || spans.some(b => hyp(b.x - x, b.z - z) < b.reach) || !apart_(x, z, O.lamps, every * 0.6) || !apart_(x, z, O.boards, 5) || !apart_(x, z, O.chevrons, 2.6) || !apart_(x, z, O.km, 3)) continue;
+            O.lamps.push({ x, z, dx: -p.nx * s, dz: -p.nz * s, far: 9 }); side = -s; done = true; break; } if (done) break; } } }
     return things = O;
 }
+// Light of the lamps at a point, 0 to 1.
+export const lampLight = (x, z) => { let l = 0; for (const p of furniture().lamps) { const d = (p.x + p.dx * 2.2 - x) ** 2 + (p.z + p.dz * 2.2 - z) ** 2; if (d < 1200) l += 1 / (1 + d * d / 60000) * (1 - d / 1200); } return Math.min(1, l); };
 export const PLACE_KEYS = Object.keys(PLACES);
 
 // ---- trees: one in each square of a grid, moved about in it, where a tree can stand
@@ -134,10 +142,10 @@ export function* solids(T) {
     for (const b of O.boards) for (const s of [-1, 1]) add(6, b.x + b.tz * s * 1.25, foot(b.x, b.z) + 1.5, b.z - b.tx * s * 1.25); for (const b of O.lamps) add(6, b.x, foot(b.x, b.z) + 1.6, b.z);
     return Float32Array.from(out);
 }
-// Four numbers a tree or bush; `out` at place k. deep: 0 at the road, 1 inside the wood.
-export function packPlace(out, k, x, y, z, scale, yaw, lean, tint, v, deep) {
+// Four numbers a tree or bush; `out` at place k. deep: 0 at the road, 1 inside the wood; lamp: light of the street lamps.
+export function packPlace(out, k, x, y, z, scale, yaw, lean, tint, v, deep, lamp = 0) {
     const c = (q, m) => Math.max(0, Math.min(m, Math.round(q))); out[k] = (c((x - BOX[0]) / (BOX[2] - BOX[0]) * 65535, 65535) | c((z - BOX[1]) / (BOX[3] - BOX[1]) * 65535, 65535) << 16) >>> 0;
-    out[k + 1] = (c((y + 10) * 500, 65535) | c((scale - 0.25) / 1.5 * 255, 255) << 16 | (c(yaw / (2 * Math.PI) * 256, 256) & 255) << 24) >>> 0; out[k + 2] = (c(tint * 255, 255) | c(lean / 0.0525 * 255, 255) << 8 | c(deep * 255, 255) << 16 | v << 24) >>> 0; out[k + 3] = 0;
+    out[k + 1] = (c((y + 10) * 500, 65535) | c((scale - 0.25) / 1.5 * 255, 255) << 16 | (c(yaw / (2 * Math.PI) * 256, 256) & 255) << 24) >>> 0; out[k + 2] = (c(tint * 255, 255) | c(lean / 0.0525 * 255, 255) << 8 | c(deep * 255, 255) << 16 | v << 24) >>> 0; out[k + 3] = c(lamp * 255, 255);
 }
 export const reader = P => ({ x: k => BOX[0] + (BOX[2] - BOX[0]) * (P[k * 4] & 0xffff) / 65535, z: k => BOX[1] + (BOX[3] - BOX[1]) * (P[k * 4] >>> 16) / 65535 });
 

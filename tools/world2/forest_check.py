@@ -306,13 +306,14 @@ class elsewhere:
 
 
 # ---- frame
-# Every frame after the first three counts, in each view by day and by night, the player's car in the picture at both places.
+# After 40 frames of warming up every frame after the first three of a view counts, in each view by day and by night, the player's car in the picture at both places.
 FRAME = """async ([views, city, count]) => {
     const {world2: w, renderer} = __VH, gl = renderer.getContext(), px = new Uint8Array(4), out = []; S.scan = false; if (!await CAR.ready()) throw new Error('no car model');
-    for (const [n, v, h] of views) {
+    // Warming up: what the game still does after loading falls into 40 frames of the first view that are not measured.
+    const warm = views.length ? [[...views[0], 40]] : []; for (const [n, v, h, idle] of [...warm, ...views]) {
         C.hour(h); const e = C.eye(v), g = city ? w.west : w.forest; C.set(e); w.prime(e[0], e[2]); for (let i = 0; i < 4000 && !g.settled; i++) { C.set(e); w.update(e[0], e[2], 1 / 60); S.draw(); await C.wait(1); } CAR.put(e); await C.wait(1200);      // the workers and the collector have finished
-        const ms = []; for (let i = 0; i < count + 3; i++) { if (i % 10 === 3) await C.wait(5); const a = performance.now(); w.update(e[0], e[2], 1 / 60); C.set(e); S.draw(); renderer.setRenderTarget(null); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); if (i > 2) ms.push(performance.now() - a); }
-        out.push([n, h, ms.map(q => +q.toFixed(1))]);
+        const ms = []; for (let i = 0; i < (idle || count) + 3; i++) { if (i % 10 === 3) await C.wait(5); const a = performance.now(); w.update(e[0], e[2], 1 / 60); C.set(e); S.draw(); renderer.setRenderTarget(null); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); if (i > 2) ms.push(performance.now() - a); }
+        if (!idle) out.push([n, h, ms.map(q => +q.toFixed(1))]);
     }
     S.scan = true; return out;
 }"""
