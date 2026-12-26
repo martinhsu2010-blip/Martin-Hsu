@@ -269,7 +269,9 @@ export function createCrowd({ place, nav, clips, seed, inside, extra, edge: leas
     function yields(p, dt) {
         if (!me.on || p.mode === 'sit') return; const dx = p.x - me.x, dz = p.z - me.z, d = hyp(dx, dz); if (d > 0.95 || !me.push || (dx * me.px + dz * me.pz) / (d || 1) < 0.35) { p.nudged = Math.max(0, (p.nudged || 0) - dt); return; }
         if ((p.nudged = (p.nudged || 0) + dt) < 1) return; p.nudged = -1.5; if (p.lead) { p.tuck = clock + 3; p.lead = null; p.lost = true; } if (p.mode === 'walk' && !p.pause) { p.lost = true; return; }
-        for (const [s, l] of rnd() < 0.5 ? ASIDE : ASIDE.map(([s, l]) => [-s, l])) { const a = Math.atan2(me.px, me.pz) + s, x = p.x + Math.sin(a) * l, z = p.z + Math.cos(a) * l; if (!nav.clear(p.x, p.z, x, z) || (l > 1.5 ? crowded(x, z, 0.9, p) : hyp(x - me.x, z - me.z) < 1.15 || people.some(q => q !== p && hyp(q.x - x, q.z - z) < 0.62))) continue; part(p); p.from = { x: p.x, z: p.z, room: 2 }; p.to = { x, z, room: 2, next: null, zebra: null, y: p.y }; p.lost = false; p.mode = 'walk'; p.pause = 0; p.zebra = null; p.cross = 0; p.aside = true; p.want = a; p.yaw += wrap(a - p.yaw) * 0.25; play(p, clipOf(p, 'start')); stats.turned++; return; }
+        // First where there is room; if there is none, sideways close past the others.
+        for (const gap of [0.62, 0.42]) for (const [s, l] of rnd() < 0.5 ? ASIDE : ASIDE.map(([s, l]) => [-s, l])) { const a = Math.atan2(me.px, me.pz) + s, x = p.x + Math.sin(a) * l, z = p.z + Math.cos(a) * l; if (!nav.clear(p.x, p.z, x, z) || (l > 1.5 && gap > 0.5 ? crowded(x, z, 0.9, p) : hyp(x - me.x, z - me.z) < 1.15 || people.some(q => q !== p && hyp(q.x - x, q.z - z) < gap))) continue; part(p); p.from = { x: p.x, z: p.z, room: 2 }; p.to = { x, z, room: 2, next: null, zebra: null, y: p.y }; p.lost = false; p.mode = 'walk'; p.pause = 0; p.zebra = null; p.cross = 0; p.aside = true; p.want = a; p.yaw += wrap(a - p.yaw) * 0.25; play(p, clipOf(p, 'start')); stats.turned++; return; }
+        p.nudged = 0.4;
     }
 
     let full = false, wait = 0, near = 0, close = 0, goal = 0;      // close: within 20 m

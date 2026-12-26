@@ -114,6 +114,8 @@ export function installPeople({ THREE: T, scene, profile = '', player, state, su
             const mx = p.x - lastX, mz = p.z - lastZ, into = mx * nx + mz * nz; if (into < 0 && lastX === lastX && hyp(mx, mz) < 1) { p.x -= nx * into; p.z -= nz * into; hit = true; }
             if (in0 < 0) { w.x -= nx * in0; w.z -= nz * in0; hit = true; }
         }
+        // Between two people what one gives back may go into the other: then the whole step is taken back.
+        if (hit && lastX === lastX) for (const q of C.people) { const d = hyp(p.x - q.x, p.z - q.z); if (d < 0.55 && Math.abs(p.y - q.y - 1) < 1.7 && d < hyp(lastX - q.x, lastZ - q.z) - 1e-4 && hyp(p.x - lastX, p.z - lastZ) < 1) { p.x = lastX; p.z = lastZ; w.x = w.z = 0; break; } }
         if (hit) { stats.blocked++; C.me.x = p.x; C.me.z = p.z; } void dt;
     }
 
