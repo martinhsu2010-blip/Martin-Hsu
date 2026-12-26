@@ -34,7 +34,7 @@ HELP = r"""async () => {
     G.put = (x, z, y) => { at().set(x, (y ?? G.floor(x, z)) + 1.3, z); PLAYER.body.velocity.set(0, 0, 0); };
     G.look = ([x, y, z, a, b, c]) => { camera.position.set(x, y, z); camera.lookAt(a, b, c); camera.updateMatrixWorld(true); };
     G.tick = (dt = 1 / 30, draw = false) => { const p = at(); W.update(p.x, p.z, dt); if (draw) S.draw(); else if (P) P.attach(renderer, camera); };
-    G.full = async (what = '') => { for (let i = 0; i < 4000; i++) { const s = P.stats, c = P.city; if (c?.state === 'ready' && !c.order.length && s.inside >= s.wanted * 0.8) return i; G.tick(); await G.wait(2); } throw Error('people do not come: ' + what + JSON.stringify(P.stats)); };
+    G.full = async (what = '') => { for (let i = 0; i < 4000; i++) { const s = P.stats, c = P.city; if (c?.state === 'ready' && (!what || c.id === what) && !c.order.length && s.inside >= s.wanted * 0.8) return i; G.tick(); await G.wait(2); } throw Error('people do not come: ' + what + JSON.stringify(P.stats)); };
     G.go = async (id, x, z) => {
         const c = W[id]; G.put(x, z); const y = G.floor(x, z); G.look([x, y + 3, z - 6, x, y + 1, z]); if (c.load) await c.load();
         for (let i = 0; i < 6000 && !(c.settled && c.state === 'ready'); i++) { G.put(x, z); W.update(x, z, 1 / 60); if (i % 8 === 0) S.draw(); await G.wait(2); }
