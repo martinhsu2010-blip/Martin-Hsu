@@ -7,7 +7,7 @@ Implementer: Claude-impl, one PR on `claude-impl/T-048-crowds`. Never merge, rev
 | Profile | today (maximum) | centre, this task | edge of a city |
 |---|---|---|---|
 | PHONE_LOW | 10 | 18 | 6 |
-| PHONE_MED | 16 | 34 | 12 |
+| PHONE_MED | 16 | 48 | 16 |
 | TABLET | 24 | 52 | 18 |
 | DESKTOP | 40 | 80 | 28 |
 - The count falls smoothly from centre to edge (no step one can see). Night keeps today's per-city factors.
@@ -21,8 +21,8 @@ Implementer: Claude-impl, one PR on `claude-impl/T-048-crowds`. Never merge, rev
 
 ## Cost (the real constraint: today every person is about one draw)
 - Draw calls of the whole scene, without the player's car, must stay <= 90 on PHONE_MED, and the people's own limits stay: PHONE_LOW <= 14, PHONE_MED <= 24. So people beyond the near ring have to share draws (instancing or merged bodies; your choice).
-- Triangles of the people, shadows included: PHONE_LOW <= 70,000, PHONE_MED <= 140,000 (raised for this task); scene <= 260,000 / 550,000 as before. A lighter far form is allowed; near faces must not get worse.
-- Script time per frame PHONE_MED median <= 2.5 ms at the centre count. Memory: <= +4 MiB over today.
+- Triangles of the people, shadows included: PHONE_LOW <= 70,000, PHONE_MED <= 180,000 (raised for this task); scene <= 260,000 / 550,000 as before. A lighter far form is allowed; near faces must not get worse.
+- Script time per frame PHONE_MED median <= 3 ms at the centre count. Memory: <= +4 MiB over today. Martin's phone runs faster than his tablet, so PHONE_MED gets nearly the tablet's count.
 - If a number cannot be met, keep draws and triangles and lower the counts; report what was reached.
 
 ## Gates (run all; CI Playwright 1.55.0; all GitHub CI jobs green before reporting, list each)
