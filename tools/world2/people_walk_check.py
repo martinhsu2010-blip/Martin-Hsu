@@ -229,7 +229,7 @@ def pw9(a, page):
 
 
 # T-048: counts, triangles and script time as its spec says; draws and textures as before.
-LIMIT = dict(PHONE_LOW=(14, 70000, 24, 18), PHONE_MED=(24, 180000, 40, 48), TABLET_MED=(40, 260000, 80, 52), DESKTOP_HIGH=(70, 450000, 120, 80))
+LIMIT = dict(PHONE_LOW=(14, 70000, 24, 18), PHONE_MED=(24, 180000, 40, 48), TABLET_MED=(40, 170000, 80, 52), DESKTOP_HIGH=(70, 420000, 120, 80))
 COST = r"""async ([x, z, hour]) => {
     const i = __VH.renderer.info, count = () => { i.autoReset = false; i.reset(); S.draw(); i.autoReset = true; return [i.render.calls, i.render.triangles]; };
     G.hour(hour); G.put(x, z); for (let k = 0; k < 90; k++) { G.tick(1 / 30, k % 45 === 0); if (k % 10 === 0) await G.wait(1); } await G.full(); const y = G.floor(x, z); let best = null;
