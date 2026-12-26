@@ -1,7 +1,7 @@
 // T-045: the heavy work of the forest as named jobs with plain arrays as results, for worker.js; without a worker index.js runs
 // the same jobs in slices of the frame.
 import { land, restore } from './land.js';
-import { trees, solids, under, furniture, forget, offRoad, packPlace, lampLight, CELLS, TREE } from './plan.js';
+import { trees, solids, under, furniture, forget, offRoad, packPlace, lampLight, cardsInOrder, CELLS, TREE } from './plan.js';
 import { cell, lake, forgetGround } from './ground.js';
 import { paintSheet, paintFar, drawQuads } from './paint.js';
 import { VARIANTS, LOW, LOWQ, model, understory, boxOf, pack } from './trees.js';
@@ -14,7 +14,7 @@ const packed = (list, deep) => { const n = list.length / TREE, P = new Uint32Arr
 export const JOBS = {
     // The state of the ground (land.js), once, before anything else; and the other roads and streets a tree keeps away from.
     *start({ state, others, links }) { if (state) restore(state); around = { others, links }; furniture(); return { value: true }; },
-    *plan() { const { list, first } = yield* trees(around); yield; const S = yield* solids(list); yield; const places = packed(list, (x, z) => { const [e] = offRoad(x, z); return Math.min(1, Math.max(0, (e - 6) / 16)); }); return { value: { places, first, solids: S, chevrons: furniture().chevrons.length }, transfer: [places.buffer, first.buffer, S.buffer] }; },
+    *plan() { const { list, first } = yield* trees(around); yield; const S = yield* solids(list); yield; const places = packed(list, (x, z) => { const [e] = offRoad(x, z); return Math.min(1, Math.max(0, (e - 6) / 16)); }); yield; const cards = yield* cardsInOrder(places, first); return { value: { places, first, cards, solids: S, chevrons: furniture().chevrons.length }, transfer: [places.buffer, first.buffer, cards.buffer, S.buffer] }; },
     // All shapes in one block of texels, the picture of what they are made of, and the pictures of whole trees.
     *shapes() {
         sheet = yield* paintSheet(); yield; const near = []; for (let i = 0; i < VARIANTS.length; i++) { near.push(model(i, 0)); if (i % 3 === 2) yield; } const boxes = near.map(boxOf), far = yield* paintFar(near, sheet, boxes); yield;

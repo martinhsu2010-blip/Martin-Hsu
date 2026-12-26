@@ -8,7 +8,7 @@
 //   lake     the reservoir
 // Planning, painting and geometry run in two workers; without them the same jobs run here in slices.
 import { land, state as groundState, SPAWN, BOX, maskAt } from './land.js';
-import { CELLS, CELL, COLS, boxOfCell, cellOf, reader, PATCH, PW, SOLID, CLASSES } from './plan.js';
+import { CELLS, CELL, COLS, boxOfCell, cellOf, reader, PATCH, PW, SOLID, CLASSES, WAYS, WAY } from './plan.js';
 import { LAKE, DAM, PLACES, REGION } from './data.js';
 import { inRing } from './net.js';
 import { VARIANTS } from './trees.js';
@@ -19,7 +19,7 @@ const hyp = Math.hypot;
 export const REACH = { load: 650, unload: 900, bodies: 20, maxBodies: 56, sliceMs: 3 };
 // By profile: end of the near and the middle form of trees, of what grows below; ground in 4 m and in 8 m; share of the small plants.
 export const LEVELS = { PHONE_LOW: [17, 62, 26, 70, 190, 0.45], PHONE_MED: [17, 54, 32, 100, 300, 1], TABLET: [35, 112, 46, 130, 330, 1], IGPU: [35, 112, 46, 130, 330, 1], DESKTOP: [38, 122, 54, 150, 400, 1] };
-const NEARS = 420, MIDS = 3600, LOWS = 5000, WAYS = 4, WAY = Math.PI * 2 / WAYS;
+const NEARS = 420, MIDS = 3600, LOWS = 5000;
 
 // Roads, trees and the reservoir for the small map.
 export function mapLayer() {
@@ -82,8 +82,7 @@ export function installForest({ THREE: T, CANNON: C, scene, physicsWorld, profil
         for (let i = 0; i < m; i++) first[spot(i) + 1]++; for (let i = 0; i < PW * rows; i++) { first[i + 1] += first[i]; at[i] = first[i]; } for (let i = 0; i < m; i++) order[at[spot(i)]++] = i; yield;
         kit = { places: P.places, start: P.first, count: n, solids: S, first, order, rows, X: null, Z: null, group: new T.Group(), mats: null, textures: [], cells: [], done: [], asked: 0, arena: null, under: new Map(), open: false, compiled: false, dirty: true, far: [] };
         const get = reader(P.places); kit.X = new Float32Array(n); kit.Z = new Float32Array(n); for (let i = 0; i < n; i++) { kit.X[i] = get.x(i); kit.Z[i] = get.z(i); } stats.trees = n; yield;
-        step = 'order'; const cards = kit.sortedCards = new Uint32Array(n * 6 * WAYS);
-        for (let w = 0, k = 0; w < WAYS; w++) { const u = Math.cos(w * WAY), v = Math.sin(w * WAY); for (let c = 0; c < CELLS; c++) { const a = P.first[c], o = new Uint32Array(P.first[c + 1] - a); for (let i = 0; i < o.length; i++) o[i] = a + i; o.sort((i, j) => (kit.X[i] - kit.X[j]) * u + (kit.Z[i] - kit.Z[j]) * v); for (const i of o) { const q = i * 4; cards[k++] = q; cards[k++] = q + 1; cards[k++] = q + 2; cards[k++] = q; cards[k++] = q + 2; cards[k++] = q + 3; } if (c % 32 === 31) yield; } }
+        kit.sortedCards = P.cards;
         step = 'cells'; for (let i = 0; i < CELLS; i++) { const [x0, z0, x1, z1] = boxOfCell(i); let lo = 99, hi = -9; for (let k = P.first[i]; k < P.first[i + 1]; k++) { const y = (P.places[k * 4 + 1] & 0xffff) * 0.002 - 10; lo = Math.min(lo, y); hi = Math.max(hi, y); } kit.cells.push({ id: i, x: (x0 + x1) / 2, z: (z0 + z1) / 2, x0, z0, x1, z1, lo: lo - 1, hi: hi + 34, trees: hi > -9, part: [null, null, null], ask: 0, d: 0, low: -5, top: 70 }); } yield;
         const A = yield shapes; step = 'textures'; const sharp = device === 'DESKTOP' ? 8 : device === 'PHONE' ? 1 : 4;
         // The places of all trees go behind the shapes in the same texture.

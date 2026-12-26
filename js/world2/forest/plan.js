@@ -34,7 +34,7 @@ export function next(j, a) { let b = null; for (const o of land.net.junctions) f
 
 // ---- things along the roads
 let things = null;
-export const forget = () => { things = null; };
+export const forget = () => { things = squares.of = squares.map = null; };
 export function furniture() {
     if (things) return things; const N = land.net, O = { rails: [], posts: [], boards: [], chevrons: [], km: [], lamps: [], kerbs: [], spans: [] }, clear = (x, z, m = 0.2) => { const [e] = offRoad(x, z); return e > m && !inSight(x, z); };
     for (const r of N.roads) {
@@ -80,7 +80,11 @@ export function furniture() {
     return things = O;
 }
 // Light of the lamps at a point, 0 to 1.
-export const lampLight = (x, z) => { let l = 0; for (const p of furniture().lamps) { const d = (p.x + p.dx * 2.2 - x) ** 2 + (p.z + p.dz * 2.2 - z) ** 2; if (d < 1200) l += 1 / (1 + d * d / 60000) * (1 - d / 1200); } return Math.min(1, l); };
+const REACH = 35, squares = { of: null, map: null }, square = (x, z) => Math.floor(x / REACH) * 4096 + Math.floor(z / REACH);
+export function lampLight(x, z) {
+    const { lamps } = furniture(); if (squares.of !== lamps) { squares.of = lamps; squares.map = new Map(); for (const p of lamps) { const a = p.x + p.dx * 2.2, b = p.z + p.dz * 2.2; for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) { const k = square(a + i * REACH, b + j * REACH); if (!squares.map.has(k)) squares.map.set(k, []); squares.map.get(k).push(a, b); } } }
+    const l = squares.map.get(square(x, z)); let sum = 0; if (l) for (let i = 0; i < l.length; i += 2) { const d = (l[i] - x) ** 2 + (l[i + 1] - z) ** 2; if (d < 1200) sum += 1 / (1 + d * d / 60000) * (1 - d / 1200); } return Math.min(1, sum);
+}
 export const PLACE_KEYS = Object.keys(PLACES);
 
 // ---- trees: one in each square of a grid, moved about in it, where a tree can stand
@@ -99,7 +103,7 @@ export function* trees({ others = [], links = [] } = {}) {
             // Clearings, and thinner woods towards the cities; at the road the forest is closed.
             const open = noise(x / 46, z / 46, 9), near_ = ss((34 - e) / 20); if (hash(i, j, 3) < ss((open - 0.70) / 0.14) * (1 - near_) * 0.9 + (1 - ss((c - 6) / 55)) * 0.55 + 0.05) continue;
             let low = foot(x, z), high = low; if (slope > 0.12 || e < 9 || s < 45) for (const [a, b] of ROUND) { const v = foot(x + a, z + b); low = Math.min(low, v); high = Math.max(high, v); } if (high - low > 0.8) continue;
-            if (land.flags.cbd && hyp(x - 356, z + 160) < 40) continue; if (inSight(x, z) || others.length && apart(others, x, z) < 13 || links.length && apart(links, x, z) < 11) continue; if (boards.some(b => hyp(b.x - x, b.z - z) < 3 || (b.tx !== undefined && b.rows || b.entry) && (x - b.x) * b.tx + (z - b.z) * b.tz < 3 && (x - b.x) * b.tx + (z - b.z) * b.tz > -34 && Math.abs((x - b.x) * -b.tz + (z - b.z) * b.tx) < 3.6)) continue;
+            if (land.flags.cbd && hyp(x - 356, z + 160) < 40) continue; if (inSight(x, z) || others.length && apart(others, x, z) < 13 || links.length && apart(links, x, z) < 11) continue; if (boards.some(b => (b.x - x) ** 2 + (b.z - z) ** 2 < 1300 && (hyp(b.x - x, b.z - z) < 3 || (b.tx !== undefined && b.rows || b.entry) && (x - b.x) * b.tx + (z - b.z) * b.tz < 3 && (x - b.x) * b.tx + (z - b.z) * b.tz > -34 && Math.abs((x - b.x) * -b.tz + (z - b.z) * b.tx) < 3.6))) continue;
             // Gold along the western highway, pine along its straight middle, spruce elsewhere, all mixed at their edges.
             const h = land.net.byId.highway, dh = n && n.r === h ? n.d : nearest(h, x, z, 0, h.n).d, grove = noise(x / 38, z / 38, 21), gold = clamp(ss((1090 - x) / 330) * ss((150 - dh) / 90) * (0.20 + 0.95 * ss((grove - 0.34) / 0.3)) + 0.05 * ss((grove - 0.72) / 0.1), 0, 0.86), stand = noise(x / 105, z / 105, 33) + 0.42 * ss((x - 930) / 120) * ss((1640 - x) / 90) * ss((130 - dh) / 60), p = hash(i, j, 4), k = hash(i, j, 5);
             let kind = p < gold ? k < 0.66 ? 'aspen' : 'birch' : e < rim + 2.5 && k < 0.34 ? 'fir' : stand > 0.66 ? k < 0.80 ? 'pine' : k < 0.9 ? 'tall' : 'fir' : k < 0.40 ? 'tall' : k < 0.66 ? 'spruce' : k < 0.80 ? 'pine' : 'fir'; if (kind === 'spruce' && e < 3.4) kind = 'tall';
@@ -148,5 +152,13 @@ export function packPlace(out, k, x, y, z, scale, yaw, lean, tint, v, deep, lamp
     out[k + 1] = (c((y + 10) * 500, 65535) | c((scale - 0.25) / 1.5 * 255, 255) << 16 | (c(yaw / (2 * Math.PI) * 256, 256) & 255) << 24) >>> 0; out[k + 2] = (c(tint * 255, 255) | c(lean / 0.0525 * 255, 255) << 8 | c(deep * 255, 255) << 16 | v << 24) >>> 0; out[k + 3] = c(lamp * 255, 255);
 }
 export const reader = P => ({ x: k => BOX[0] + (BOX[2] - BOX[0]) * (P[k * 4] & 0xffff) / 65535, z: k => BOX[1] + (BOX[3] - BOX[1]) * (P[k * 4] >>> 16) / 65535 });
+
+// The cards of the far trees, cell by cell, once for each of some directions of view, the nearest first: what is hidden is not painted.
+export const WAYS = 4, WAY = Math.PI * 2 / WAYS;
+export function* cardsInOrder(places, first) {
+    const { x, z } = reader(places), n = places.length / 4, X = Float32Array.from({ length: n }, (_, i) => x(i)), Z = Float32Array.from({ length: n }, (_, i) => z(i)), out = new Uint32Array(n * 6 * WAYS);
+    for (let w = 0, k = 0; w < WAYS; w++) { const u = Math.cos(w * WAY), v = Math.sin(w * WAY); for (let c = 0; c < CELLS; c++) { const o = Uint32Array.from({ length: first[c + 1] - first[c] }, (_, i) => first[c] + i).sort((i, j) => (X[i] - X[j]) * u + (Z[i] - Z[j]) * v); for (const i of o) for (const e of [0, 1, 2, 0, 2, 3]) out[k++] = i * 4 + e; if (c % 32 === 31) yield; } }
+    return out;
+}
 
 export { foot, BANK, LAKE, mix };
