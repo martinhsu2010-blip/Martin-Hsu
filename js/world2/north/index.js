@@ -1,0 +1,139 @@
+// T-046 stage 1: the container port of the north coast, a streamed instance like the cities. This file draws the port and
+// nothing else yet: the roads, the ground under it, the colliders in the physics and the call from ../index.js follow later.
+//
+//   far    everything as merged meshes without railings and steps; containers as bare boxes, one call for all;
+//   near   cranes, gantries, ship, tug, quay edge and gates one by one within some distance; containers with frame and doors.
+import { plan, PORT, CRANES, GANTRIES, GATES, MASTS, PAINT_AT } from './plan.js';
+import { place, boomAt } from './cranes.js';
+import { SEGMENTS } from './quay.js';
+import { createMaterials } from './material.js';
+
+export const REACH = { load: 900, unload: 1150, sliceMs: 3 };
+// By profile: metres from the eye to a thing below which it is drawn in its near form; size of the sheet of containers.
+export const LEVELS = {
+    PHONE_LOW: { crane: 40, gantry: 30, ship: 45, edge: 30, gate: 35, tug: 40, box: 26, sheet: 1024 },
+    PHONE_MED: { crane: 75, gantry: 60, ship: 90, edge: 60, gate: 60, tug: 70, box: 42, sheet: 1024 },
+    TABLET: { crane: 110, gantry: 80, ship: 130, edge: 80, gate: 80, tug: 90, box: 58, sheet: 1024 },
+    DESKTOP: { crane: 220, gantry: 140, ship: 260, edge: 140, gate: 140, tug: 160, box: 90, sheet: 2048 } };
+LEVELS.IGPU = { ...LEVELS.TABLET, sheet: 2048 };
+const levelOf = profile => { const p = String(profile || 'DESKTOP_HIGH'); return LEVELS[p] || LEVELS[p.replace('TABLET_LOW', 'PHONE_MED').split('_')[0]] || LEVELS.PHONE_MED; };
+
+export function installNorth({ THREE: T, scene, profile, sunVector = null, worker: wanted = true }) {
+    const L = levelOf(profile), low = /LOW/.test(String(profile)), stats = { state: 'idle', builds: 0, disposals: 0, slices: [], maxSliceMs: 0, loadMs: 0, triangles: 0, shown: 0, near: 0 };
+    let state = 'idle', gen = 0, kit = null, view = null, loading = null;
+
+    // ---- jobs: in the worker, or here in slices
+    let worker = null, waiting = new Map(), serial = 0, queue = [], current = null, jobs = null;
+    function job(name, args) {
+        if (wanted && !worker && typeof Worker !== 'undefined' && typeof OffscreenCanvas !== 'undefined') try {
+            worker = new Worker(new URL('./worker.js', import.meta.url), { type: 'module' });
+            worker.onmessage = ({ data }) => { const w = waiting.get(data.id); if (!w) return; waiting.delete(data.id); if (data.error) { console.error('north', data.error); w.fail(new Error(data.error)); } else w.done(data.value); };
+            worker.onerror = () => { wanted = false; worker?.terminate(); worker = null; for (const w of waiting.values()) queue.push(w); waiting.clear(); };
+        } catch (e) { wanted = false; worker = null; }
+        return new Promise((done, fail) => { const w = { name, args, done, fail }; if (worker) { const id = ++serial; waiting.set(id, w); worker.postMessage({ id, name, args }); } else queue.push(w); });
+    }
+    function slice(ms) {
+        const t0 = performance.now();
+        while (queue.length || current) {
+            if (!jobs) { if (jobs === null) { jobs = false; import('./jobs.js').then(m => { jobs = m; }); } return; }
+            if (!current) { const w = queue.shift(); current = { w, it: jobs.run(w.name, w.args) }; }
+            let r; try { r = current.it.next(); } catch (e) { current.w.fail(e); current = null; continue; }
+            if (r.done) { const w = current.w; current = null; jobs.finish(r.value).then(f => w.done(f.value), w.fail); }
+            if (performance.now() - t0 > ms) return;
+        }
+    }
+    const spent = ms => { stats.slices.push(ms); if (stats.slices.length > 4000) stats.slices.splice(0, 2000); if (ms > stats.maxSliceMs) stats.maxSliceMs = ms; };
+
+    // ---- meshes
+    const forget = function () { this.array = null; };
+    function geometry(v) {
+        const g = new T.BufferGeometry(), put = (name, a, n, norm) => { const b = new T.BufferAttribute(a, n, norm); b.onUpload(forget); g.setAttribute(name, b); };
+        put('position', v.position, 3); if (v.normal) put('normal', v.normal, 4, true); if (v.color) put('tint', v.color, 4, true); if (v.uv) put('sheet', v.uv, 2, true); if (v.kind) put('kind', v.kind, 4); if (v.skin) put('uv', v.skin, 2);
+        const i = new T.BufferAttribute(v.index, 1); i.onUpload(forget); g.setIndex(i); g.userData = { all: v.index.length, bulk: v.bulk ?? v.index.length };
+        g.boundingSphere = v.sphere ? new T.Sphere(new T.Vector3(v.sphere[0], v.sphere[1], v.sphere[2]), v.sphere[3]) : new T.Sphere(new T.Vector3((PORT.x0 + PORT.x1) / 2, 0, PORT.face), 1000); return g;
+    }
+    // Railings, steps and rods cast no shadow: they are the last part of the index.
+    const casts = (m, on = true) => { m.castShadow = on; m.receiveShadow = true; m.onBeforeShadow = () => { m.geometry.setDrawRange(0, m.geometry.userData.bulk); }; m.onBeforeRender = () => { m.geometry.setDrawRange(0, m.geometry.userData.all); }; return m; };
+    function solid(g, matrix = null, name = '') { const m = casts(new T.Mesh(g, kit.mats.solid)); m.name = 'W2 north ' + name; m.matrixAutoUpdate = false; if (matrix) m.matrix.set(matrix[0], matrix[3], matrix[6], matrix[9], matrix[1], matrix[4], matrix[7], matrix[10], matrix[2], matrix[5], matrix[8], matrix[11], 0, 0, 0, 1); m.updateMatrixWorld(true); m.visible = false; kit.group.add(m); return m; }
+    // A thing in two forms: names of the near meshes and of the far one, the distance, and where it is.
+    const thing = (reach, near, far) => ({ reach, near, far, box: null, on: false });
+
+    async function build() {
+        const mine = ++gen, t0 = performance.now(); state = stats.state = 'loading'; const P = plan();
+        const mats = createMaterials(T, { low, sharp: /DESKTOP|IGPU/.test(profile) ? 8 : low ? 1 : 4 }), group = new T.Group(); group.name = 'W2 north'; group.matrixAutoUpdate = false;
+        kit = { mats, group, geo: {}, things: [], always: [], boxes: null, masts: null, halos: null, glow: [], x: NaN, y: NaN, z: NaN, wait: [] };
+        const mineOnly = v => { if (mine !== gen) throw null; return v; };
+        const shape = (name, args) => job(name, args).then(mineOnly).then(v => new Promise(next => kit.wait.push(() => { const t = performance.now(); if (v.glow && !/crane|Far/.test(name)) kit.glow.push([name, v.glow]); kit.geo[name] = geometry(v); if (v.lo) kit.geo[name].userData.bounds = [v.lo, v.hi]; v = null; spent(performance.now() - t); next(name); })));
+        const image = (name, size) => job(name, { size }).then(mineOnly).then(v => new Promise(next => kit.wait.push(() => { mats.take(name, v); next(); })));
+        // First what one sees from far away.
+        const first = [image('noise'), image('signs'), image('light', low ? 512 : 1024), image('containers', L.sheet), low ? null : image('relief', L.sheet), shape('container0'), shape('base'), shape('marks'), shape('wire'), shape('mast')];
+        const units = [];
+        for (const c of CRANES) units.push([L.crane, [['body', place(c)], ['boom', boomAt(c)], ['own' + c.id, place(c)]], 'crane' + c.id]);
+        GANTRIES.forEach((c, i) => units.push([L.gantry, [['gantry' + i]], 'gantryFar' + i])); units.push([L.ship, [['shipA'], ['shipB']], 'shipFar'], [L.tug, [['tug']], 'tugFar']);
+        for (const c of GATES) units.push([L.gate, [['gate' + c.id]], 'gateFar' + c.id]); for (let i = 0; i < SEGMENTS; i++) units.push([L.edge, [['edge' + i]], 'edgeFar' + i]);
+        const far = units.map(u => shape(u[2])), seen = new Set(), near = [shape('container1')]; for (const u of units) for (const [n] of u[1]) if (!seen.has(n)) { seen.add(n); near.push(shape(n)); }
+        for (const p of [...first, ...far, ...near]) if (p) p.catch(() => {});      // given up half way: nobody waits for them any more
+        await Promise.all([...first, ...far]); mineOnly();
+        const G = kit.geo; for (const n of ['base']) { const m = solid(G[n], null, n); m.visible = true; m.renderOrder = 1; kit.always.push(m); }
+        { const m = new T.Mesh(G.marks, mats.marks); m.name = 'W2 north marks'; m.receiveShadow = true; m.renderOrder = 2; const w = new T.Mesh(G.wire, mats.wire); w.name = 'W2 north wire'; w.renderOrder = 3; w.geometry.deleteAttribute('normal'); for (const q of [m, w]) { q.matrixAutoUpdate = false; group.add(q); kit.always.push(q); } }
+        { const n = MASTS.length, m = casts(new T.InstancedMesh(G.mast, mats.solid, n)), M = new T.Matrix4(); MASTS.forEach(([x, z], i) => m.setMatrixAt(i, M.makeTranslation(x, PORT.level, z))); m.name = 'W2 north masts'; m.frustumCulled = false; m.matrixAutoUpdate = false; group.add(m); kit.always.push(m); kit.masts = m; }
+        containersOf(P.boxes);
+        for (const [reach, list, f] of units) { const t = thing(reach, list, solid(G[f], null, f)); t.box = G[f].userData.bounds; t.far.visible = true; kit.things.push(t); }
+        scene.add(group); state = stats.state = 'ready'; stats.farMs = performance.now() - t0;
+        await Promise.all(near); mineOnly();
+        for (const t of kit.things) t.near = t.near.map(([n, m]) => solid(G[n], m, n));
+        const near1 = kit.boxes.near; near1.geometry.dispose(); near1.geometry = clad(G.container1, near1.userData.livery); near1.userData.ready = true;
+        halos(); worker?.terminate(); worker = null; kit.done = true; kit.x = NaN; stats.builds++; stats.loadMs = performance.now() - t0; state = stats.state = 'whole';
+    }
+    // ---- containers: two instanced meshes; which box is in which changes as the eye moves
+    const clad = (g, livery) => { g.setAttribute('livery', livery); return g; };
+    function containersOf(list) {
+        const n = list.length, M = new Float32Array(n * 16), C = new Float32Array(n * 3), R = new Uint8Array(n);
+        list.forEach(([x, y, z, turned, livery], i) => { const s = turned ? -1 : 1, o = i * 16; M[o] = s; M[o + 5] = 1; M[o + 10] = s; M[o + 12] = x; M[o + 13] = y; M[o + 14] = z; M[o + 15] = 1; R[i] = livery; const v = 0.80 + 0.30 * (((Math.imul(i + 7, 2654435761) >>> 0) % 1000) / 1000); C[i * 3] = v; C[i * 3 + 1] = v * (0.97 + 0.03 * v); C[i * 3 + 2] = v * (0.94 + 0.06 * v); });
+        const cap = Math.min(n, low ? 160 : L.sheet > 1024 ? 900 : 420), mesh = (g, size, name) => { const livery = new T.InstancedBufferAttribute(new Uint8Array(size), 1); livery.setUsage(T.DynamicDrawUsage); const m = casts(new T.InstancedMesh(clad(g, livery), kit.mats.box, size)); m.instanceColor = new T.InstancedBufferAttribute(new Float32Array(size * 3), 3); m.userData.livery = livery; m.count = 0; m.frustumCulled = false; m.matrixAutoUpdate = false; m.name = 'W2 north containers ' + name; kit.group.add(m); return m; };
+        const spare = new T.BufferGeometry(); kit.boxes = { n, M, C, R, cap, far: mesh(kit.geo.container0, n, 'far'), near: mesh(spare, cap, 'near'), pick: new Uint8Array(n) }; kit.boxes.near.visible = false;
+    }
+    function sortBoxes(x, y, z, force) {
+        const B = kit.boxes; if (!force && (x - kit.x) ** 2 + (y - kit.y) ** 2 + (z - kit.z) ** 2 < 6) return; kit.x = x; kit.y = y; kit.z = z;
+        const ready = B.near.userData.ready; let r = L.box, near = 0, changed = force || !B.sorted;
+        // Too many: the circle shrinks.
+        if (ready) for (;;) { near = 0; const r2 = r * r; for (let i = 0; i < B.n; i++) { const o = i * 16, dx = Math.max(0, Math.abs(B.M[o + 12] - x) - 6.1), dy = B.M[o + 13] + 1.4 - y, dz = B.M[o + 14] - z, q = dx * dx + dy * dy + dz * dz < r2 ? 1 : 0; if (q !== B.pick[i]) { B.pick[i] = q; changed = true; } near += q; } if (near <= B.cap) break; r *= 0.85; }
+        if (!changed) return; B.sorted = true; let a = 0, b = 0;
+        for (let i = 0; i < B.n; i++) { const m = B.pick[i] ? B.near : B.far, k = B.pick[i] ? a++ : b++, o = i * 16, D = m.instanceMatrix.array, E = m.instanceColor.array; for (let j = 0; j < 16; j++) D[k * 16 + j] = B.M[o + j]; for (let j = 0; j < 3; j++) E[k * 3 + j] = B.C[i * 3 + j]; m.userData.livery.array[k] = B.R[i]; }
+        B.near.count = a; B.far.count = b; B.near.visible = a > 0; B.far.visible = b > 0; stats.near = a; for (const m of [B.near, B.far]) { m.instanceMatrix.needsUpdate = m.instanceColor.needsUpdate = m.userData.livery.needsUpdate = true; }
+    }
+    function halos() {
+        const p = [], c = []; const add = (a, M) => { for (let i = 0; i < a.length; i += 7) { const [x, y, z] = [a[i], a[i + 1], a[i + 2]]; M ? p.push(M[0] * x + M[3] * y + M[6] * z + M[9], M[1] * x + M[4] * y + M[7] * z + M[10], M[2] * x + M[5] * y + M[8] * z + M[11]) : p.push(x, y, z); c.push(a[i + 3], a[i + 4], a[i + 5], a[i + 6]); } };
+        for (const [name, a] of kit.glow) if (name === 'body') CRANES.forEach(k => add(a, place(k))); else if (name === 'boom') CRANES.forEach(k => add(a, boomAt(k))); else if (/^own/.test(name)) add(a, place(CRANES[+name.slice(3) - 1])); else add(a, null);
+        for (const [x, z] of MASTS) { p.push(x, PORT.level + 32.5, z); c.push(1, 0.75, 0.48, 3.2); for (let k = 0; k < 8; k += 2) { const a = k / 8 * Math.PI * 2; p.push(x + Math.cos(a) * 1.85, PORT.level + 32.45, z + Math.sin(a) * 1.85); c.push(1, 0.75, 0.48, 0.9); } }
+        kit.glow = []; const g = new T.BufferGeometry(); for (const [n, a, k] of [['position', p, 3], ['lamp', c, 4]]) { const b = new T.BufferAttribute(new Float32Array(a), k); b.onUpload(forget); g.setAttribute(n, b); } g.boundingSphere = new T.Sphere(new T.Vector3(170, 20, -2050), 420);
+        const m = kit.halos = new T.Points(g, kit.mats.halo); m.name = 'W2 north halos'; m.renderOrder = 6; m.matrixAutoUpdate = false; m.visible = false; const size = new T.Vector2(); m.onBeforeRender = (r, s, cam) => { r.getDrawingBufferSize(size); kit.mats.halo.uniforms.uScale.value = size.y * cam.projectionMatrix.elements[5] / 2; }; kit.group.add(m);
+    }
+
+    // ---- frames
+    const outside = (b, x, y, z) => Math.hypot(Math.max(b[0][0] - x, 0, x - b[1][0]), Math.max(b[0][1] - y, 0, y - b[1][1]), Math.max(b[0][2] - z, 0, z - b[1][2]));
+    const away = (x, z) => Math.hypot(Math.max(PORT.x0 - x, 0, x - PORT.x1), Math.max(PORT.face - 40 - z, 0, z - PORT.back));
+    function update(x, z, u = x, v = z) {
+        const d = Math.min(away(x, z), away(u, v)); if (d > REACH.unload) { if (state !== 'idle') dispose(); return; }
+        if (state === 'idle') { if (d <= REACH.load) load(); return; }
+        const t0 = performance.now(); if (queue.length || current) slice(REACH.sliceMs); let busy = queue.length || current;
+        while (kit && kit.wait.length && performance.now() - t0 < REACH.sliceMs) { kit.wait.shift()(); busy = true; } if (busy) spent(performance.now() - t0);
+    }
+    // Before a frame is drawn: the forms for this eye.
+    function attach(camera) {
+        view = camera; if (!kit || !kit.boxes) return; const e = view.matrixWorld.elements, x = e[12], y = e[13], z = e[14], up = sunVector ? sunVector.y / (Math.hypot(sunVector.x, sunVector.y, sunVector.z) || 1) : 1;
+        const night = kit.mats.shared.uNight.value = kit.night ?? Math.min(1, Math.max(0, (0.24 - up) / 0.30)); sortBoxes(x, y, z, kit.x !== kit.x);
+        if (kit.done) for (const t of kit.things) { const d = outside(t.box, x, y, z), on = d < t.reach + (t.on ? 5 : 0); if (on !== t.on) { t.on = on; t.far.visible = !on; for (const m of t.near) m.visible = on; } }
+        if (kit.halos) kit.halos.visible = night > 0.03;
+    }
+    const load = () => loading ||= build().catch(e => { if (e) { console.error('north', e); dispose(); } });
+    function dispose() {
+        gen++; loading = null; worker?.terminate(); worker = null; waiting.clear(); queue = []; current = null;
+        if (kit) { scene.remove(kit.group); for (const g of Object.values(kit.geo)) g.dispose(); kit.halos?.geometry.dispose(); if (kit.boxes) { kit.boxes.far.dispose(); kit.boxes.near.geometry.dispose(); kit.boxes.near.dispose(); } kit.masts?.dispose(); kit.mats.dispose(); kit = null; }
+        if (state !== 'idle') stats.disposals++; state = stats.state = 'idle'; stats.near = 0;
+    }
+    const ICON = '\u{1F6A2}';
+    return { stats, update, attach, dispose, load, icon: ICON, get label() { return globalThis.document?.documentElement.lang === 'en' ? 'North Port' : '北岸港口'; }, get state() { return state; }, get kit() { return kit; }, get plan() { return plan(); }, levels: L, set night(v) { if (kit) kit.night = v; },
+        async settle() { load(); while (state !== 'whole' && state !== 'idle') { update(170, -2050); await new Promise(r => setTimeout(r, 4)); } return state; } };
+}
+export { PAINT_AT };
