@@ -6,6 +6,7 @@
 // --west: with the west-coast city of ?west=1 (js/world2/westcoast): its slopes, the three raised hills and the beds of its links, written to island_west.bin.
 // --forest: with the forest of ?forest=1 (js/world2/forest) between the cities: ridges, reservoir, beds of its roads, written to island_forest.bin.
 // --north: with the north coast of ?north=1 (js/world2/north): the port on land won from the sea, the bank behind it, the new roads, written to island_north.bin.
+// --grow: with the land of downtown's western quarter (?grow=1, js/world2/grow) cut out of the hills behind it, written to island_grow.bin.
 import { readFileSync, writeFileSync } from 'node:fs';
 import { bakeTerrain, heightFn, GRID } from '../../js/world2/terrain.js';
 import { ROADS2, JUNCTIONS, DECKS } from '../../js/world2/roads.js';
@@ -24,6 +25,12 @@ if (process.argv.includes('--north')) {
     const N = await import('../../js/world2/north/land.js'), P = await import('../../js/world2/north/plan.js'), n = { roads: ROADS2, junctions: JUNCTIONS, decks: DECKS }, t = bakeTerrain(n), was = bakeTerrain(n), out = readFileSync(new URL('./island_s2e2.bin', import.meta.url)); N.dig(t, { net: n, flags: {} });
     for (let j = 0; j < 395; j++) for (let i = 0; i < 285; i++) { const x = -1760 + i * 16, z = -2900 + j * 16; if (x < GRID.x0 || z < GRID.z0 || x > GRID.x0 + (GRID.nx - 1) * GRID.step || z > GRID.z0 + (GRID.nz - 1) * GRID.step) continue; const h = N.floorAt(x, z) ?? t.heightAt(x, z); if (Math.abs(h - was.heightAt(x, z)) >= 0.05) out.writeInt16LE(Math.round((N.inPort(x, z) ? P.PORT.level : h) * 10), 2 * (j * 285 + i)); }
     writeFileSync(file ?? new URL('./island_north.bin', import.meta.url), out); process.exit(0);
+}
+if (process.argv.includes('--grow')) {      // what the new quarter changes in the island as it is with the default cities; elsewhere the published map
+    const at = async n => import(`../../js/world2/${n}`), Q = await at('river/world.js'), [O, B, S, T, W, N] = await Promise.all(['oldtown', 'bay', 'resort', 'tokyo', 'westcoast', 'grow'].map(n => at(n + '/land.js'))), n = W.cut(T.cut(ROADS2, JUNCTIONS, DECKS)), out = readFileSync(new URL('./island_s2e2.bin', import.meta.url));
+    const land = on => { const t = bakeTerrain({ roads: n.roads, junctions: n.junctions }); Q.dig(t); O.dig(t, n.roads); B.dig(t); S.dig(t); T.dig(t, n.roads); W.dig(t, n.roads); if (on) N.dig(t); return t.heightAt; }, was = land(false), now = land(true);
+    for (let j = 0; j < 395; j++) for (let i = 0; i < 285; i++) { const x = -1760 + i * 16, z = -2900 + j * 16; if (x > -1200 && x < -640 && z > -660 && z < 360 && Math.abs(now(x, z) - was(x, z)) >= 0.05) out.writeInt16LE(Math.round(now(x, z) * 10), 2 * (j * 285 + i)); }
+    writeFileSync(file ?? new URL('./island_grow.bin', import.meta.url), out); process.exit(0);
 }
 const bake = () => river ? bakeTerrain({ roads: ROADS2, junctions: JUNCTIONS }) : bakeTerrain(), terrain = bake(), { heightAt } = terrain;
 if (river) river.dig(terrain);

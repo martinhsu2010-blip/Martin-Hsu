@@ -18,6 +18,8 @@ import { shell, detail, Geo } from '../../js/world2/cbd/geometry.js';
 import { structure } from '../../js/world2/cbd/pieces.js';
 import { groundSteps, skylineSteps } from '../../js/world2/cbd/far.js';
 import { laneGraph } from '../../js/world2/cbd/signals.js';
+import * as X from '../../js/world2/cbd/index.js';
+import * as SHOP from '../../js/world2/shops.js';
 import { CENTRE } from '../../js/world2/grow/stadium.js';
 
 let bad = 0; const say = (ok, name, text = '') => { if (!ok) bad++; console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${text !== '' ? '  ' + text : ''}`); };
@@ -84,6 +86,11 @@ const works = B.buildings.filter(b => b.type === 'works');
     const run = it => { let r; do { r = it.next(); } while (!r.done); return r.value; }, g = run(groundSteps(B)), s = run(skylineSteps(B)), g0 = run(groundSteps(A)), s0 = run(skylineSteps(A)); most = Math.max(most, 0); for (const q of [g, s]) { for (let i = 0; i < q.count * 3; i++) if (!Number.isFinite(q.pos[i])) nan++; }
     say(!nan && flat < 50, 'shapes', `not a number: ${nan}, without area: ${flat}`); say(most <= 40000, 'triangles of the largest block', `${most} (${what})`); say(g.triangles + s.triangles - g0.triangles - s0.triangles < 25000, 'triangles that are always drawn', `ground ${g0.triangles} -> ${g.triangles}, skyline ${s0.triangles} -> ${s.triangles}`); say(slice <= 8, 'longest slice of work', `${slice.toFixed(1)} ms of 8 (${at})`); }
 
-// 8. Names, English and Chinese, no Chinese on the signs.
+// 8. Street furniture round the player: the pools of cbd/index.js hold what stands about any place of the quarter.
+{ const pools = {}, over = []; for (const [id, [kind, radius, cap, variant]] of Object.entries(X.PROPS)) { const { data, width = 5 } = B.props[kind], n = data.length / width, P = []; for (let i = 0; i < n; i++) if ((kind === 'set' ? SHOP.poolsOf(SHOP.SET_KINDS[data[i * width + 4]]).includes(id) : !variant || data[i * width + 4] === variant) && data[i * width] < -700 + radius) P.push([data[i * width], data[i * width + 2]]);
+    let top = 0; for (let x = -1160; x <= -700; x += 10) for (let z = -640; z <= 210; z += 10) { let m = 0; for (const p of P) if ((p[0] - x) ** 2 + (p[1] - z) ** 2 < radius * radius) m++; top = Math.max(top, m); } pools[id] = top + '/' + cap; if (top > cap) over.push(id); }
+    say(!over.length, 'pools of street furniture', over.length ? 'too small: ' + over.map(k => k + ' ' + pools[k]).join(', ') : JSON.stringify(pools).replace(/"/g, '')); }
+
+// 9. Names, English and Chinese, no Chinese on the signs.
 { const zh = /[\u3400-\u9fff]/, art = files.filter(f => f !== 'land.js' && zh.test(fs.readFileSync(new URL(f, DIR), 'utf8'))); say(!art.length && Object.values(LAND.NAMES).every(([e, z]) => /^[A-Z]/.test(e) && zh.test(z)), 'names on the HUD in two languages, signs in English only', art.join()); }
 console.log(bad ? `${bad} FAILED` : 'ALL PASS'); process.exit(bad ? 1 : 0);

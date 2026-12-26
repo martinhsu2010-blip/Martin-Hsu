@@ -5,6 +5,8 @@ import { CBD } from '../../js/world2/cbd/plan.js';
 import { CITY, planCity } from '../../js/world2/cbd/city.js';
 import { planCity as planBay, PALETTE as BAY_COLOURS } from '../../js/world2/bay/plan.js';
 import { landY as bayLand, at as bayAt, curve as bayCurve, lakeEdge, ringAt, RING, LAKE, CANAL, ENDS, BRIDGES, ARCHES, SOUTH, EDGE, GROUND } from '../../js/world2/bay/land.js';
+import { grow as GROW } from '../../js/world2/grow/index.js';
+import { onMap as stadiumMap, CENTRE as STADIUM } from '../../js/world2/grow/stadium.js';
 import * as RIVER from '../../js/world2/river/plan.js';
 import { planCity as planOld } from '../../js/world2/oldtown/plan.js';
 import { STREETS as OLD_STREETS, SQ as OLD_SQ, HEADS as OLD_HEADS, inside as inOld, ground as oldGround } from '../../js/world2/oldtown/land.js';
@@ -92,14 +94,15 @@ function townY() { if (!maps.cur) return; const box = towns.userData.box, m = ne
 towns.userData.labels = towns.userData.list.map(t => { label(t.name, t.hub[0], 0, t.hub[1]); labels.children.at(-1).userData.h = 30; return labels.children.at(-1); });
 // T-032 L3a-2: the whole ?cbd=1 downtown at its real size, from the game's own plan (cbd/city.js):
 // street, pavement, park and court surfaces, country roads and every building tier in its colour.
+// T-050: the same with ?grow=1, the quarter west of it (js/world2/grow); the box in the page changes from one to the other.
 const cbd = new THREE.Group(); world.add(cbd);
-{
-    const plan = planCity(), pos = [], cs = [], c = new THREE.Color();
+function drawDowntown(plan) {
+    const pos = [], cs = [], c = new THREE.Color();
     const top = (poly, y, hex) => { c.setHex(hex); for (let k = 1; k < poly.length - 1; k++) for (const p of [poly[0], poly[k], poly[k + 1]]) { pos.push(p[0], y, p[1]); cs.push(c.r, c.g, c.b); } };
     const wall = (a, b, y0, y1, hex, f) => { c.setHex(hex).multiplyScalar(f); for (const [p, y] of [[a, y0], [b, y0], [b, y1], [a, y0], [b, y1], [a, y1]]) { pos.push(p[0], y, p[1]); cs.push(c.r, c.g, c.b); } };
     for (const p of [...plan.asphalt, ...plan.lanes]) top(p, 1.2, 0x55585c);
     for (const r of plan.roads) for (let i = 1; i < r.path.length; i++) { const [a, b] = [r.path[i - 1], r.path[i]], l = Math.hypot(b[0] - a[0], b[1] - a[1]), n = [-(b[1] - a[1]) / l * 4, (b[0] - a[0]) / l * 4]; top([[a[0] + n[0], a[1] + n[1]], [b[0] + n[0], b[1] + n[1]], [b[0] - n[0], b[1] - n[1]], [a[0] - n[0], a[1] - n[1]]], 1.2, 0x55585c); }
-    const tone = { lawn: 0x78a552, water: 0x4f86a0, plaza: 0xe8d9b8, court: 0xd9cdb8, path: 0xd9c9a4 }, Q = CITY.quay;
+    const tone = { cobble: 0xa39b90, lawn: 0x78a552, water: 0x4f86a0, plaza: 0xe8d9b8, court: 0xd9cdb8, path: 0xd9c9a4 }, Q = CITY.quay;
     for (const q of plan.cells) for (const d of q.decks) top(d.poly, 1.6, tone[d.m] || 0xcfc8ba);
     // T-032 L3a-3: paths, courts and drives, hedges and walls, trees and parked cars as flat marks, the lights.
     const flat = { lawn: 0x78a552, water: 0x4f86a0, setts: 0xcdbfa4, path: 0xd9c9a4, sand: 0xe2cf9c, rubber: 0xc9684a, court3: 0x4d8c8c, line: 0xf2f1ec, tar: 0x55585c, turf: 0x5f9444, pool: 0x55b7c8, edge: 0xefe8d8, slate: 0x96928b, flag: 0xdccba8, fines: 0xd6c6a2, plaza: 0xe8d9b8 };
@@ -108,10 +111,20 @@ const cbd = new THREE.Group(); world.add(cbd);
     const TREE = [0x4f8a3c, 0x4f8a3c, 0x3f7434, 0xe39ab0, 0x86a24a];
     for (const [kind, r, hex, y] of [['tree', 2, 0, 5.5], ['car', 1.5, 0x9a4038, 2.4], ['van', 1.7, 0xe2e0d8, 2.8], ['signal', 0.9, 0x2bbf6a, 6]]) { const { data } = plan.props[kind]; for (let i = 0; i < data.length; i += 5) { const [x, z] = [data[i], data[i + 2]]; top([[x - r, z + r], [x + r, z + r], [x + r, z - r], [x - r, z - r]], y, hex || TREE[data[i + 4]]); } }
     top([[Q.x0, Q.z1], [Q.x1, Q.z1], [Q.x1, Q.z0], [Q.x0, Q.z0]], 1.6, 0xe6d8bc);
-    for (const b of plan.buildings) for (const t of b.tiers) { const hex = b.glass || b.wall[1]; for (const r of t.runs) wall(r.a, r.b, t.y0, t.y1, hex, 0.8 + 0.2 * r.n[1]); top(t.poly, t.y1, b.roof || 0xb9b4aa); }
+    for (const b of plan.buildings) for (const t of b.tiers) { const hex = b.glass || b.wall[1]; for (const r of t.runs) wall(r.a, r.b, t.y0, t.y1, hex, 0.8 + 0.2 * r.n[1]); top(t.poly, t.y1, typeof b.roof === 'number' && b.roof || 0xb9b4aa); }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(cs, 3));
     const mesh = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ vertexColors: true, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 })); mesh.name = 'downtown';
-    cbd.add(mesh); cbd.userData.count = plan.buildings.length;
+    cbd.add(mesh); return mesh;
+}
+{
+    const plan = planCity(), wide = planCity(null, GROW), mesh = drawDowntown(plan), more = drawDowntown(wide), c = new THREE.Color(), pos = [], cs = []; cbd.userData.plain = mesh; cbd.userData.grow = more; cbd.userData.growBuildings = wide.buildings.length;
+    // The stadium: its ring, higher outside, and the pitch.
+    const face = (P, hex, f = 1) => { c.setHex(hex).multiplyScalar(f); for (const k of [0, 1, 2, 0, 2, 3]) { pos.push(...P[k]); cs.push(c.r, c.g, c.b); } }, at = ([x, z, ry, w, d], u, v, y) => [x + Math.cos(ry) * u * w / 2 + Math.sin(ry) * v * d / 2, y, z - Math.sin(ry) * u * w / 2 + Math.cos(ry) * v * d / 2];
+    const S = stadiumMap(); for (const b of S.boxes) { const p = (u, v, y) => at(b, u, v, y); face([p(-1, 1, 0), p(1, 1, 0), p(1, 1, 24), p(-1, 1, 24)], 0xa8553f, 0.85); face([p(-1, -1, 3), p(-1, 1, 24), p(1, 1, 24), p(1, -1, 3)], 0xa02c30); }
+    { const p = (u, v) => at([STADIUM[0], STADIUM[1], 0, 62, 96], u, v, 2.2); face([p(-1, 1), p(1, 1), p(1, -1), p(-1, -1)], 0x5f9444); }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(cs, 3)); more.add(new THREE.Mesh(g, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide })));
+    cbd.userData.growLabels = [['鑄造坊 Foundry Quarter', -960, -580, 70], ['聯合球場 Stadium', ...STADIUM, 70], ['市集廣場 Market Square', -900, 20, 45], ['西園 West Park', -1125, -60, 35]].map(([t, x, z, h]) => { label(t, x, 0, z); const l = labels.children.at(-1); l.userData.h = h; return l; }); 
+    cbd.userData.count = plan.buildings.length;
     label('市中心 Downtown', CITY.core[0], 0, CITY.core[1]); labels.children.at(-1).userData.h = 230; cbd.userData.label = labels.children.at(-1);
     cbd.userData.places = [['Meridian Gardens 中央公園', -420, -220, 60], ['Fountain Park 噴泉公園', -60, -460, 40], ['Founders Park 銅像公園', 180, -460, 40], ['Lantern Square 廣場', -300, -330, 90], ['豪宅街區 Mansion blocks', 300, -400, 50], ['連棟街屋 Townhouses', -420, -700, 40], ['運動場 Sports ground', 180, -700, 40], ['學校 School', -540, -580, 40]].map(([n, x, z, h]) => { label(n, x, 0, z); const l = labels.children.at(-1); l.userData.h = h; return l; });
 }
@@ -351,6 +364,7 @@ async function setMap(name) { let a = await load(name === 'river' && document.ge
   if (west.visible = document.getElementById('west').checked) { const was = await load('s2e2'), now = await load('west'), [bx, bz, ex, ez] = WEST.REGION; a = a.slice(); for (let k = 0; k < a.length; k++) { const x = G.x0 + k % G.nx * G.step, z = G.z0 + Math.floor(k / G.nx) * G.step; if (x > bx && x < ex && z > bz && z < ez && [-24, 24].every(d => WEST.inside(x + d, z) && WEST.inside(x, z + d))) a[k] = now[k] - 25; else if (now[k] !== was[k]) a[k] = now[k]; } }
   if (forest.visible = document.getElementById('forest').checked) { const now = await load('forest'); a = a.slice(); for (let k = 0; k < a.length; k++) { const x = G.x0 + k % G.nx * G.step, z = G.z0 + Math.floor(k / G.nx) * G.step; if (FOREST.maskAt(x, z) > 0) a[k] = now[k]; } } for (const l of forest.userData.labels) l.visible = forest.visible;
   if (north.visible = document.getElementById('north').checked) { const was = await load('s2e2'), now = await load('north'); a = a.slice(); for (let k = 0; k < a.length; k++) if (now[k] !== was[k]) a[k] = now[k]; } for (const l of north.userData.labels) l.visible = north.visible;
+  { const on = document.getElementById('grow').checked; if (on) { const was = await load('s2e2'), now = await load('grow'); a = a.slice(); for (let k = 0; k < a.length; k++) if (now[k] !== was[k]) a[k] = now[k]; } cbd.userData.grow.visible = on; cbd.userData.plain.visible = !on; for (const l of cbd.userData.growLabels) l.visible = on && cbd.visible; }
   for (const l of tokyo.userData.labels) l.visible = tokyo.visible; for (const l of west.userData.labels) l.visible = west.visible; hideOldTowns();
   for (const l of resort.userData.labels) l.visible = resort.visible;
   maps.name = name; showBay(city); maps.cur = a; build(a); riverY(); townY(); cbdY(); great.visible = name === 'river'; oldTown.visible = great.visible && document.getElementById('old').checked; for (const l of great.userData.labels) l.visible = great.visible; for (const l of oldTown.userData.labels) l.visible = oldTown.visible; document.querySelectorAll('[data-m]').forEach(b => b.classList.toggle('on', b.dataset.m === name)); }
@@ -362,16 +376,17 @@ const V = { top: [[-700, 6600, 6000], [550, 0, 250]], sol: [[650, 420, 450], [14
     forest: [[1250, 900, 1150], [1130, 20, -60]], reservoir: [[1330, 420, 560], [1100, 12, 190]], summit: [[880, 420, -40], [1225, 90, -430]],
     north: [[620, 420, -2560], [150, 10, -2010]], northquay: [[420, 90, -2230], [150, 20, -2070]], northknoll: [[-420, 260, -1380], [-600, 10, -1660]],
     towns: [[1150, 3600, 2400], [1150, 0, 300]], cbd: [[-180, 1500, 1100], [-220, 60, -240]], greatriver: [[-560, 330, 860], [-60, 0, 450]], weir: [[-430, 150, 560], [-600, 0, 430]], oldtown: [[-92, 460, 330], [-92, 20, 830]], marketpark: [[182, 190, 760], [182, 20, 985]],
+    grow: [[-560, 420, 330], [-960, 10, -230]], stadium: [[-790, 190, -90], [-973, 8, -280]], westpark: [[-1010, 170, 330], [-1120, 10, -80]], marketsquare: [[-800, 150, 170], [-900, 8, 10]],
     park: [[-470, 640, -100], [-420, 0, -220]], mansions: [[560, 260, -120], [290, 0, -400]], terraces: [[-430, 200, -500], [-420, 0, -700]], founders: [[180, 200, -330], [180, 0, -462]], square: [[-300, 330, -60], [-300, 20, -340]] };
 function go(k) { controls.lookFrom(new THREE.Vector3(...V[k][0]), new THREE.Vector3(...V[k][1])); }
 document.querySelectorAll('[data-m]').forEach(b => b.onclick = () => setMap(b.dataset.m));
 document.querySelectorAll('[data-v]').forEach(b => b.onclick = () => go(b.dataset.v));
 document.getElementById('lab').onchange = e => labels.visible = e.target.checked;
 document.getElementById('ex').onchange = applyEx;
-document.getElementById('cbd').onchange = e => { cbd.visible = cbd.userData.label.visible = e.target.checked; for (const l of cbd.userData.places) l.visible = e.target.checked; };
-document.getElementById('bay').onchange = document.getElementById('old').onchange = document.getElementById('resort').onchange = document.getElementById('tokyo').onchange = document.getElementById('west').onchange = document.getElementById('forest').onchange = document.getElementById('north').onchange = () => setMap(maps.name);
+document.getElementById('cbd').onchange = e => { cbd.visible = cbd.userData.label.visible = e.target.checked; for (const l of cbd.userData.places) l.visible = e.target.checked; for (const l of cbd.userData.growLabels) l.visible = e.target.checked && cbd.userData.grow.visible; };
+document.getElementById('bay').onchange = document.getElementById('old').onchange = document.getElementById('resort').onchange = document.getElementById('tokyo').onchange = document.getElementById('west').onchange = document.getElementById('forest').onchange = document.getElementById('north').onchange = document.getElementById('grow').onchange = () => setMap(maps.name);
 document.getElementById('towns').onchange = e => { towns.visible = e.target.checked; };
 addEventListener('resize', () => { renderer.setSize(innerWidth, innerHeight); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); });
 await setMap('river'); go('top');
 (function loop() { renderer.render(scene, camera); requestAnimationFrame(loop); })();
-window.__preview = { portThings: north.userData.count, portKm: +north.userData.km.toFixed(2), setMap, go, ready: true, towns: towns.userData.list.length, townBuildings: towns.userData.box.count, cbdBuildings: cbd.userData.count, bayBuildings: bay.userData.count, places: cbd.userData.places.length, river: great.userData.labels.length, oldTownHouses: oldTown.userData.houses, resortHouses: resort.userData.count, resortKm: +resort.userData.km.toFixed(2), tokyoHouses: tokyo.userData.count, tokyoKm: +tokyo.userData.km.toFixed(2), westHouses: west.userData.count, westKm: +west.userData.km.toFixed(2), forestTrees: forest.userData.trees, forestKm: +forest.userData.km.toFixed(2) };
+window.__preview = { portThings: north.userData.count, portKm: +north.userData.km.toFixed(2), setMap, go, ready: true, towns: towns.userData.list.length, townBuildings: towns.userData.box.count, cbdBuildings: cbd.userData.count, growBuildings: cbd.userData.growBuildings, bayBuildings: bay.userData.count, places: cbd.userData.places.length, river: great.userData.labels.length, oldTownHouses: oldTown.userData.houses, resortHouses: resort.userData.count, resortKm: +resort.userData.km.toFixed(2), tokyoHouses: tokyo.userData.count, tokyoKm: +tokyo.userData.km.toFixed(2), westHouses: west.userData.count, westKm: +west.userData.km.toFixed(2), forestTrees: forest.userData.trees, forestKm: +forest.userData.km.toFixed(2) };
