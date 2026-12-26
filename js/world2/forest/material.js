@@ -128,8 +128,7 @@ float byte_( uint v, uint at ) { return float( ( v >> at ) & 255u ); }`;
 const LEAF_VARY = `
 varying vec3 vNorm, vView, vWorld;
 varying vec4 vLeaf;      // uv, shade, fade
-varying vec3 vLight;     // sun and sky, tinted; the same all over a leaf, so it is reckoned at the corners
-flat varying vec3 vTint;
+varying vec3 vLight;     // sun, sky and headlights, tinted; the same all over a leaf, so it is reckoned at the corners
 flat varying vec4 vKind; // picture, tint, side of the dither, depth in the wood`;
 const PULL = mode => `
 precision highp usampler2D;
@@ -144,6 +143,8 @@ ${mode === 'far' ? '' : 'attribute uvec4 iPlace;'}
 ${LEAF_VARY}
 #include <common>
 #include <fog_pars_vertex>
+${mode === 'far' ? '' : `#include <lights_pars_begin>
+${SPOT}`}
 uvec4 texel( int i ) { return texelFetch( uShapes, ivec2( i & 1023, i >> 10 ), 0 ); }
 void main() {
 ${mode === 'far' ? 'uvec4 t = texel( uBase.w + ( gl_VertexID >> 2 ) ); int corner = gl_VertexID & 3;' : 'uvec4 t = iPlace;'}
@@ -176,7 +177,8 @@ ${mode === 'near' ? '    fade = 1.0 - clamp( ( d - uReach.x + 3.0 ) / 3.0, 0.0, 
     vec3 tint_ = mix( vec3( 0.80, 0.88, 0.84 ), vec3( 1.20, 1.12, 0.92 ), vKind.y ); ${mode === 'low' ? '' : 'tint_ = mix( tint_, mix( vec3( 1.05, 0.80, 0.62 ), vec3( 1.10, 1.06, 0.95 ), vKind.y ), gold );'}
     float key = clamp( sun * 0.62 + 0.38, 0.0, 1.0 ); key *= key; float s2 = vLeaf.z * vLeaf.z;
     vec3 light = uSunCol * ( key * 1.12 * mix( s2, vLeaf.z, 0.45 ) + through * 0.35 * ( 0.35 + gold ) * vLeaf.z ) + mix( uGround, uSky, 0.5 * N.y + 0.5 ) * vLeaf.z * 1.45 + vec3( 0.026, 0.037, 0.054 ) * uNight + WARM * uNight * 0.010;
-    vLight = tint_ * light; vTint = tint_; gl_Position = projectionMatrix * mvPosition;
+${mode === 'far' ? '' : `    if ( uNight > 0.02 ) light += headlights( vView, normalize( ( viewMatrix * vec4( N, 0.0 ) ).xyz ), 0.8, 0.02 ) * ( 0.35 + 0.65 * vLeaf.z );      // they reach 70 m
+`}    vLight = tint_ * light; gl_Position = projectionMatrix * mvPosition;
 #include <fog_vertex>
 #ifdef USE_FOG
     vFogDepth *= ${f(HAZE)};
@@ -189,15 +191,12 @@ ${HEAD}
 ${LEAF_VARY}
 #include <common>
 #include <fog_pars_fragment>
-#include <lights_pars_begin>
-${SPOT}
 void main() {
 ${mode === 'low' ? '' : `    if ( vLeaf.w < 0.999 ) { float g = fract( 52.9829189 * fract( dot( gl_FragCoord.xy, vec2( 0.06711056, 0.00583715 ) ) ) ); if ( vKind.z > 0.5 ? g < 1.0 - vLeaf.w : g >= vLeaf.w ) discard; }`}
     vec2 size = vec2( 1024.0 ), dx = dFdx( vLeaf.xy ) * size, dy = dFdy( vLeaf.xy ) * size; float level = max( 0.0, 0.5 * log2( max( max( dot( dx, dx ), dot( dy, dy ) ), 1.0 ) ) - 0.35 );
     vec4 t = ${mode === 'far' ? 'textureLod( uFar, vLeaf.xy, min( level, 5.0 ) )' : mode === 'mid' ? '( vKind.x > 0.5 ? textureLod( uFar, vLeaf.xy, min( level, 5.0 ) ) : textureLod( uSheet, vLeaf.xy, min( level, 5.0 ) ) )' : 'textureLod( uSheet, vLeaf.xy, min( level, 5.0 ) )'};
     float a = clamp( ( t.a - 0.5 ) / max( fwidth( t.a ), 0.04 ) + 0.5, 0.0, 1.0 ); if ( a < ( uSoft > 0.5 ? 0.05 : 0.5 ) ) discard;
-    vec3 light = vLight; if ( uNight > 0.02 ) light += headlights( vView, normalize( ( viewMatrix * vec4( normalize( vNorm ), 0.0 ) ).xyz ), 0.8, 0.02 ) * ( 0.35 + 0.65 * vLeaf.z ) * vTint;
-    gl_FragColor = vec4( t.rgb * light + vec3( 0.0022, 0.0030, 0.0042 ) * uNight, uSoft > 0.5 ? a : 1.0 );
+    gl_FragColor = vec4( t.rgb * vLight + vec3( 0.0022, 0.0030, 0.0042 ) * uNight, uSoft > 0.5 ? a : 1.0 );
 #include <tonemapping_fragment>
 #include <colorspace_fragment>
 #include <fog_fragment>

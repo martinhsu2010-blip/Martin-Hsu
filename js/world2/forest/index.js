@@ -150,7 +150,7 @@ export function installForest({ THREE: T, CANNON: C, scene, physicsWorld, profil
     }
     let shadeDirty = true; const cast = { on: false, x: 0, z: 0, u: 0, v: 0 };
     function shades() {
-        const g = kit.shade, V = kit.mats.shared.uSunDir.value, on = !!(sunLight && sunLight.castShadow && sunLight.visible && V.y > 0.03), at = on ? sunLight.target.position : V;
+        const g = kit.shade, V = kit.mats.shared.uSunDir.value, on = !!(sunLight && sunLight.castShadow && sunLight.visible && V.y > 0.03 && !(device === 'PHONE' && kit.mats.shared.uNight.value > 0.6)), at = on ? sunLight.target.position : V;
         if (!shadeDirty && on === cast.on && Math.abs(at.x - cast.x) + Math.abs(at.z - cast.z) < 3 && Math.abs(V.x - cast.u) + Math.abs(V.z - cast.v) < 0.004) return;
         shadeDirty = false; cast.on = on; cast.x = at.x; cast.z = at.z; cast.u = V.x; cast.v = V.z; g.begin();
         if (on) { const s = sunLight.shadow.camera, half = s.right || 70, tx = sunLight.target.position.x, tz = sunLight.target.position.z, l = hyp(V.x, V.z) || 1, long = Math.min(170, 28 * l / V.y), ux = V.x / l, uz = V.z / l; for (const q of kit.cells) { if (!q.trees || !q.part[2]) continue; const dx = q.x - tx, dz = q.z - tz, a = dx * ux + dz * uz, b = Math.abs(dx * uz - dz * ux); if (b < half + 52 && a > -half - 52 && a < half + 52 + long) g.add(kit.start[q.id] * 6, (kit.start[q.id + 1] - kit.start[q.id]) * 6, -a); } }      // from the sun's side: what stands in a shadow already costs nothing
