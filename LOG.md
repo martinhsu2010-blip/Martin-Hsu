@@ -271,3 +271,4 @@
 2026-12-26: reviewed, merged and released #568 and #570 (vh-2026-12-26-02, D-398); fleet sheet approved.
 2026-12-26: reviewed, merged and released #574 (forest signs) and #572 (pedestrians behind ?people=1), vh-2026-12-26-03 (D-399).
 2026-12-26: reviewed, merged and released #575 (north coast port behind ?north=1), vh-2026-12-26-04 (D-401).
+2026-12-26: reviewed, merged and released #576 (T-044 jump), vh-2026-12-26-05 (D-403). Density request (GTA level) posted on #579.
