@@ -118,8 +118,8 @@ export function createCarPack(THREE, canvas, island) {
         });
         for (const a of all) a.it = a.g = null;
         if (keep) {
-            // The old map scans the triangles of everything in view (its checks do), so there place and index stay readable.
-            for (const a of [attributes.normal, attributes.uv, attributes.aPk, ...(island ? [attributes.position, index] : [])]) a.onUpload(drop);
+            // Things of the old map (and its checks) read the arrays of everything in view, so there they stay.
+            if (island) for (const a of [...Object.values(attributes), index]) a.onUpload(drop);
             refill.push(() => { const again = fillArrays(all, corners); for (const k in attributes) attributes[k].array = again[k]; index.array = again.index; });
         }
         return out;

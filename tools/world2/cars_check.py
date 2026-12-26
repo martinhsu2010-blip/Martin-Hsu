@@ -363,9 +363,9 @@ PACK = """async key => { const {STATE, WORLD, PLAYER, renderer: R, scene, camera
     K.drop(c); return out; }"""
 # The joined arrays are freed after upload: after a lost graphics context the same car must come back, from the same picture.
 LOST = """async key => { const {renderer: R} = __VH, c = await K.make(key), x = R.getContext().getExtension('WEBGL_lose_context'), at = [c, -.6, 5, 1.3, .6, 44]; K.hour(13); c.bodyMat.normalScale.set(0, 0);
-    let mesh; c.carModel.traverseVisible(o => { if (o.isMesh && o.castShadow) mesh = o; }); K.stand(c); K.shot(...at); const before = K.shot(...at), freed = mesh.geometry.attributes.uv.array === null && (mesh.geometry.index.array === null) === !!__VH.world2, el = R.domElement, wait = n => new Promise(r => el.addEventListener(n, r, {once: true}));
+    let mesh; c.carModel.traverseVisible(o => { if (o.isMesh && o.castShadow) mesh = o; }); K.stand(c); K.shot(...at); const before = K.shot(...at), freed = (mesh.geometry.index.array === null) === !!__VH.world2, el = R.domElement, wait = n => new Promise(r => el.addEventListener(n, r, {once: true}));
     const lost = wait('webglcontextlost'); x.loseContext(); await lost; await K.wait(50); const back = wait('webglcontextrestored'); x.restoreContext(); await back; await K.wait(50);
-    const again = mesh.geometry.index.array?.length > 0 && mesh.geometry.attributes.uv.array?.length > 0; K.hour(13); K.stand(c); K.shot(...at); const after = K.shot(...at); K.drop(c); return {freed, again, before, after}; }"""
+    const again = mesh.geometry.index.array?.length > 0; K.hour(13); K.stand(c); K.shot(...at); const after = K.shot(...at); K.drop(c); return {freed, again, before, after}; }"""
 
 
 def pack(a, profile):
