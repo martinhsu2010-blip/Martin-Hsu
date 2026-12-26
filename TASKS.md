@@ -1014,4 +1014,5 @@ T-041 stage 1 (hero) merged (#553) and released vh-2026-12-25-03; phone test pen
 T-044 v1 jump (D-391): approved; prompt `specs/T-044-antigravity-prompt.md`, Implementer: Gemini (Antigravity, Stage 3), may start now.
 T-042 stage 1 (cars) and T-040 stage 1 (west-coast city, `?west=1`) merged (#556, #555) and released vh-2026-12-25-04 (D-392); phone tests pending. T-041 stage 1 phone test OK (Martin, 2026-12-25). Before the west city goes into the default: its vertex buffer is 99.6 % full (stage 2 bridge needs room), first arrival about 6 s, combined cities exceed the one-city limit.
 T-045 forest highway (D-393): spec approved; stage 1 may start. Martin approves the tree sheet before stage 1 merges.
+T-046 north coast (D-395): spec approved; prompt `specs/T-046-claude-impl-prompt.md`, Claude-impl; stage 1 (port) starts after #565 is merged.
 T-043 v1 (game controller, #558) and the west-coast city in the default world (#562) released as vh-2026-12-25-05 (D-394). Pending: Martin's test with a real controller and of the default address.
