@@ -490,7 +490,7 @@ function furniture({ I0, cellAt, signals, cells, demo, floorAt, pavedAt, ground,
         }
         // A structure on the pavement (pieces.js), kept clear of doors and of what stands there already.
         function piece(kind, x, z, ry, r, stop = 0) {
-            if (pavedAt(x, z) === CBD.road || block.some(e => atDoor(e, x, z, 1 + r)) || taken.some(q => (q[0] - x) ** 2 + (q[1] - z) ** 2 < (r + 0.5) ** 2) || inBuilding(x, z, r) || c.extras.some(e => e.kind !== 'fence' && (e.x - x) ** 2 + (e.z - z) ** 2 < (r + (e.hx || 1.2)) ** 2)) return false;
+            if (pavedAt(x, z) === CBD.road || t === 'W' && c.drives.some(d => x > d[0] - r && x < d[1] + r && z > d[2] - r && z < d[3] + r) || block.some(e => atDoor(e, x, z, 1 + r)) || taken.some(q => (q[0] - x) ** 2 + (q[1] - z) ** 2 < (r + 0.5) ** 2) || inBuilding(x, z, r) || c.extras.some(e => e.kind !== 'fence' && (e.x - x) ** 2 + (e.z - z) ** 2 < (r + (e.hx || 1.2)) ** 2)) return false;
             c.extras.push({ kind, x, z, ry, ...(c.raised ? { lift: lift(x, z) } : {}) }); taken.push([x, z]); if (stop) stops.push([x, z, stop]);
             return true;
         }
@@ -587,7 +587,7 @@ function furniture({ I0, cellAt, signals, cells, demo, floorAt, pavedAt, ground,
     const rnd = random(CITY.seed + 9);
     for (let k = 0; k < 2600; k++) {
         const x = -1240 + rnd() * 1900, z = -1120 + rnd() * 1420, d = Math.hypot(x - CITY.core[0], z - CITY.core[1]), keep = rnd(), id = cellOf(x, z);
-        if (d > 1060 || keep > 0.75 - Math.max(0, d - 650) / 900 || id < cells.length && cells[id].type !== '.' || pavedAt(x, z) !== null || x > -370 && z > 300 || wild(x, z, 2)) continue;
+        if (d > 1060 || keep > 0.75 - Math.max(0, d - 650) / 900 || id < cells.length && (id < N * N || x > -1170) && cells[id].type !== '.' || pavedAt(x, z) !== null || x > -370 && z > 300 || wild(x, z, 2)) continue;
         if (Math.sin(x * 0.019 + z * 0.011) + Math.sin(z * 0.023 - x * 0.013) < -0.5) continue;
         const h = ground(x, z); if (h < -0.9 || h > 45) continue;
         lists.tree[id].push(x, h, z, 0, 1);

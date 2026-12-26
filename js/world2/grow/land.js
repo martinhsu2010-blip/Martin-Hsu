@@ -17,10 +17,18 @@ export function level(x, z) {
     return y + Math.min(d, FOOT) * 0.02 + Math.max(0, d - FOOT) * RISE + Math.max(0, z - SOUTH) * RISE;
 }
 export function dig(terrain) {
-    const { heights: H, quantum, offset, GRID: G } = terrain, S = G.step;
+    const { heights: H, quantum, offset, GRID: G } = terrain, S = G.step, cut = new Set();
     for (let z = -640; z <= 340; z += S) for (let x = -1168; x <= -700; x += S) {
         const k = (z - G.z0) / S * G.nx + (x - G.x0) / S, y = Math.floor((level(x, z) - offset) / quantum);
-        if (y < H[k]) H[k] = Math.max(-32768, y);
+        if (y < H[k]) { H[k] = Math.max(-32768, y); cut.add(k); }
+    }
+    // The land is drawn from every second node (../clipmap.js: squares of 8 m, two triangles each). The nodes between them
+    // follow what is drawn, or feet would sink into the grass where the slopes begin.
+    const node = (x, z) => (z - G.z0) / S * G.nx + (x - G.x0) / S;
+    for (let z = -640; z <= 336; z += S) for (let x = -1168; x <= -704; x += S) {
+        const u = x % 8 !== 0, v = z % 8 !== 0; if (!u && !v) continue;
+        const a = u && v ? node(x + S, z - S) : node(x - (u ? S : 0), z - (v ? S : 0)), b = u && v ? node(x - S, z + S) : node(x + (u ? S : 0), z + (v ? S : 0));
+        if (cut.has(node(x, z)) || cut.has(a) || cut.has(b)) H[node(x, z)] = Math.round((H[a] + H[b]) / 2);
     }
 }
 

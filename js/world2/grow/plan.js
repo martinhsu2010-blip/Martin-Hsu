@@ -95,7 +95,7 @@ export function yards(c, rnd) {
     if (c.yard) {
         const [x0, x1, z0, z1] = c.yard, cx = (x0 + x1) / 2;
         add('stack', x0 + 5, z0 + 6, { r1: 3, h1: 38, h: 34 + rnd() * 5, far: null }); for (const k of [0, 1, 2]) add('vat', x1 - 5.5, z0 + 6.5 + k * 5.6, { r1: 3, h1: 13, h: 9 + (k % 2) * 1.6 });
-        for (let k = 0; k < 4; k++) c.fixed.push([k % 3 ? 'van' : 'car', cx - 6 + k * 4.2, z1 - 8.5, 0, 1]);
+        for (let k = 0; k < 7; k++) { const x = x0 + 5 + k * 4.2; if (x < x1 - 4 && Math.abs(x - c.gate) > 5) c.fixed.push([k % 3 ? 'van' : 'car', x, z1 - 8.5, 0, 1]); }      // the way in stays free
         for (let k = 0; k < 5; k++) { const x = x0 + 4 + rnd() * 6, z = z0 + 15 + k * 3.6; if (z < z1 - 5) add(k % 2 ? 'casks' : 'crates', x, z, { ry: rnd() * 0.5, seed: k }); }
         c.fixed.push(['lamp', cx, z0 + 2.4, 0, 1], ['lamp', x0 + 3, z1 - 3.4, E, 1]);
     }
