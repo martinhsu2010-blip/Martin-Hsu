@@ -13,10 +13,10 @@ import { solids as roadSolids } from './roads.js';
 export const REACH = { load: 900, unload: 1150, sliceMs: 3, bodies: 16, maxBodies: 48 };
 // By profile: metres from the eye to a thing below which it is drawn in its near form; size of the sheet of containers.
 export const LEVELS = {
-    PHONE_LOW: { crane: 40, gantry: 30, ship: 45, edge: 30, gate: 35, tug: 40, box: 26, sheet: 1024, rails: 40, tree: 0, mid: 50, trees: 0.4 },
+    PHONE_LOW: { crane: 40, gantry: 30, ship: 45, edge: 30, gate: 35, tug: 40, box: 26, sheet: 1024, rails: 40, tree: 0, mid: 50, trees: 0.24 },
     PHONE_MED: { crane: 75, gantry: 60, ship: 90, edge: 60, gate: 60, tug: 70, box: 42, sheet: 1024, rails: 60, tree: 34, mid: 140, trees: 0.8 },
-    TABLET: { crane: 110, gantry: 80, ship: 130, edge: 80, gate: 80, tug: 90, box: 58, sheet: 1024, rails: 90, tree: 55, mid: 220, trees: 1 },
-    DESKTOP: { crane: 220, gantry: 140, ship: 260, edge: 140, gate: 140, tug: 160, box: 90, sheet: 2048, rails: 150, tree: 95, mid: 380, trees: 1 } };
+    TABLET: { crane: 110, gantry: 80, ship: 130, edge: 80, gate: 80, tug: 90, box: 58, sheet: 1024, rails: 90, tree: 45, mid: 160, trees: 1 },
+    DESKTOP: { crane: 220, gantry: 140, ship: 260, edge: 140, gate: 140, tug: 160, box: 90, sheet: 2048, rails: 150, tree: 60, mid: 180, trees: 1 } };
 LEVELS.IGPU = { ...LEVELS.TABLET, sheet: 2048 };
 const levelOf = profile => { const p = String(profile || 'DESKTOP_HIGH'); return LEVELS[p] || LEVELS[p.replace('TABLET_LOW', 'PHONE_MED').split('_')[0]] || LEVELS.PHONE_MED; };
 
@@ -110,9 +110,9 @@ export function installNorth({ THREE: T, CANNON: C = null, scene, physicsWorld =
     // ---- trees: one shape as instances, the near ones in a fuller form
     function treesOf() {
         const W = kit.woods, all = W.length / 5, n = Math.floor(all * L.trees), X = new Float32Array(n * 3), M = new Float32Array(n * 16), Q = new Float32Array(n * 3);
-        for (let i = 0; i < n; i++) { const k = Math.floor(i / L.trees) * 5, [x, y, z, s, a] = [W[k], W[k + 1], W[k + 2], W[k + 3], W[k + 4]], bush = s < 0.5, c = Math.cos(a) * s, d = Math.sin(a) * s, o = i * 16, h = s * (bush ? 0.85 : 0.92 + 0.22 * ((i * 37) % 11) / 11), v = 0.86 + 0.3 * ((i * 53) % 17) / 17; X[i * 3] = x; X[i * 3 + 1] = y; X[i * 3 + 2] = z; M[o] = c; M[o + 2] = -d; M[o + 5] = h; M[o + 8] = d; M[o + 10] = c; M[o + 12] = x; M[o + 13] = y - (bush ? 2.6 * h : 0); M[o + 14] = z; M[o + 15] = 1; Q[i * 3] = v * (1 + 0.16 * ((i * 29) % 7) / 7); Q[i * 3 + 1] = v; Q[i * 3 + 2] = v * 0.94; }
+        for (let i = 0; i < n; i++) { const k = Math.floor(i / L.trees) * 5, [x, y, z, s, a] = [W[k], W[k + 1], W[k + 2], W[k + 3], W[k + 4]], bush = s < 0.5, c = Math.cos(a) * s, d = Math.sin(a) * s, o = i * 16, h = s * (bush ? 0.85 : 0.92 + 0.22 * ((i * 37) % 11) / 11), v = 0.86 + 0.3 * ((i * 53) % 17) / 17; X[i * 3] = x; X[i * 3 + 1] = y; X[i * 3 + 2] = z; M[o] = c; M[o + 2] = -d; M[o + 5] = h; M[o + 8] = d; M[o + 10] = c; M[o + 12] = x; M[o + 13] = y - (bush ? 2.6 * h : 0); M[o + 14] = z; M[o + 15] = 1; const warm = ((i * 29) % 13) / 13, brown = warm > 0.74 ? 1 : warm * 0.5; Q[i * 3] = v * (1 + 0.42 * brown); Q[i * 3 + 1] = v * (1 - 0.08 * brown); Q[i * 3 + 2] = v * (0.94 - 0.14 * brown); }
         const cap = Math.min(n, 220), mesh = (g, size, name) => { const m = casts(new T.InstancedMesh(g, kit.mats.leaf, size)); m.instanceColor = new T.InstancedBufferAttribute(new Float32Array(size * 3), 3); m.count = 0; m.frustumCulled = false; m.matrixAutoUpdate = false; m.name = 'W2 north trees ' + name; kit.group.add(m); return m; };
-        kit.woods = null; stats.trees = n; kit.trees = { n, X, M, Q, cap, far: mesh(kit.geo.treeFar, n, 'far'), mid: mesh(kit.geo.treeMid, n, 'middle'), near: L.tree ? mesh(new T.BufferGeometry(), cap, 'near') : null, pick: new Uint8Array(n) }; if (kit.trees.near) kit.trees.near.visible = false;
+        kit.woods = null; stats.trees = n; kit.trees = { n, X, M, Q, cap, far: Object.assign(mesh(kit.geo.treeFar, n, 'far'), { castShadow: false }), mid: mesh(kit.geo.treeMid, n, 'middle'), near: L.tree ? mesh(new T.BufferGeometry(), cap, 'near') : null, pick: new Uint8Array(n) }; if (kit.trees.near) kit.trees.near.visible = false;
     }
     function sortTrees(x, z, force) {
         const K = kit.trees; if (!K) return; const ready = K.near?.userData.ready; let changed = force || !K.sorted, count = 0; K.sorted = true;

@@ -13,7 +13,7 @@ export const FILES = ['land', 'net', 'plan', 'index', 'jobs', 'worker', 'geo', '
 export const SPAWN = [-24, -1986.6], LADDERS = Array.from({ length: Math.ceil((PORT.x1 - PORT.x0 - 21) / 48) }, (_, i) => PORT.x0 + 21 + i * 48);
 // The bank between the coast road and port-main, on a grid of its own; and the land about Knoll, for the paving there.
 export const BANK = { x0: -260, z0: -2012, nx: 221, nz: 28 }, INLAND = { x0: -800, z0: -1700, nx: 71, nz: 36 };
-export const HILLS = { x0: -490, z0: -1928, nx: 170, nz: 40 };      // the slopes south of the coast road, every 8 m, for the trees
+export const HILLS = { x0: -490, z0: -1928, nx: 339, nz: 79 };      // the slopes south of the coast road, every 4 m, for the trees
 const hyp = Math.hypot, SLOPE = 0.62, STEEP = 0.074, WALL = { from: -146, to: 503 };      // WALL: x between which a wall holds the sea side of port-main
 export const land = { net: null, bank: null, inland: null, flags: {}, over: null };
 
@@ -91,11 +91,20 @@ export function dig(terrain, { net: before, flags = {} }) {
     for (let z = -1700; z <= -1560; z += 4) for (let x = -800; x <= -530; x += 4) {
         const m = nearest(knoll, x, z), c = nearest(old.cape, x, z), l = Math.min(nearest(old.windridge, x, z).d, nearest(old.northgate, x, z).d); if (m.d > 24 || c.d < 10.6 || hyp(x + 560, z + 1650) < 17 || m.q <= 0 && x > -560) continue; const N = was(x, z), y = laneY(x, z, m), w = (1 - ss((m.d - 7) / 13)) * ss((l - 5) / 6 + (m.d < 6 ? 1 : 0)); if (w > 0) put(x, z, mix(N, y, w));
     }
+    // Knoll: the ground under the rounded corners, between the lanes.
+    for (let z = -1712; z <= -1592; z += 4) for (let x = -620; x <= -496; x += 4) {
+        const j = by.knoll, l = Math.min(...[knoll, old.windridge, old.northgate].map(L => nearest(L, x, z, true).d)); if (l < 5.6) continue; const e = paved(j, x, z) ? 0 : toRing(j.ring, x, z); if (e > 18) continue; const k = ((z - I.z0) / 4) * I.nx + (x - I.x0) / 4, N = set.get(k) ?? was(x, z); put(x, z, mix(lanesY(x, z) - 0.03, N, ss((e - 7) / 11)));
+    }
     for (const [k, y] of set) H[k] = clamp(Math.round((y - offset) / quantum), -32768, 32767);
-    land.inland = copy(INLAND); land.hills = copy(HILLS, 8);
+    land.inland = copy(INLAND); land.hills = copy(HILLS);
     // The rails of the coast road leave the mouths open.
     for (const r of before.roads) { const F = terrain.fills.get(r.id); if (!F || !/^C[0-4]–/.test(r.id)) continue; let own = null; for (const id of ['west', 'east', 'cape']) { const j = by[id], T = id === 'cape' ? old.cape : old.coast, [lo, hi] = [-1, 1].map(s => { const a = j.arms.find(k => k.L === T && k.s === s); return a.q0 + s * (a.mouth + 3); }); r.pts.forEach((p, i) => { const n = nearest(T, p[0], p[1], true); if (n.d < 1 && n.q > lo - 4 && n.q < hi + 4) { own ||= F.map(a => Float32Array.from(a)); own[0][i] = own[1][i] = -9; } }); } if (own) terrain.fills.set(r.id, own); }
     land.digMs = performance.now() - t0; return land;
+}
+// The paving where three lanes meet: the height of the lane one is on, between them a mean by distance.
+export function lanesY(x, z) {
+    const { knoll, old } = land.net; let s = 0, h = 0, best = 1e9; for (const L of [knoll, old.windridge, old.northgate]) { const n = nearest(L, x, z, true), d = Math.max(0, n.d - L.half), y = heightOn(L, n.q), w = 1 / (d * d + 0.02); best = Math.min(best, d); s += w; h += w * y; }
+    const y = h / s, c = hyp(x + 560, z + 1650); return c < 16 ? mix(land.net.by.knoll.y, y, ss((c - 10) / 6)) : y;
 }
 const laneY = (x, z, m) => { const { knoll, old } = land.net, y = heightOn(knoll, m.q); if (m.q < knoll.len - 40) return y; const c = nearest(old.cape, x, z), t = ss((c.d - 10) / 12); return mix(heightOn(old.cape, c.q), y, t); };
 // The ends of the bank: where the edge of port-main leaves the edge of the coast road.
@@ -110,15 +119,16 @@ const between = (x, z, m, c) => m.o > 0 && c.o < 0 && c.d > 10 && m.d > land.net
 // The worker works on a copy.
 export const state = () => ({ old: Object.fromEntries(Object.entries(land.net.old).map(([k, L]) => [k, { P: Array.from(L.x, (x, i) => [x, L.z[i]]), y: L.y, wide: { half: L.half, line: L.line } }])), bank: land.bank, inland: land.inland, hills: land.hills, knoll: land.net.knoll.y, flags: land.flags });
 export function restore(s) { const old = {}; for (const k in s.old) old[k] = line(k, s.old[k].P, s.old[k].wide, 0, s.old[k].y); land.flags = s.flags; land.bank = s.bank; land.inland = s.inland; land.hills = s.hills; land.base = () => 0; const net = land.net = build(old); heights(net); net.knoll.y.set(s.knoll); walls(net); ends(net); return land; }
-export const inlandY = (x, z) => read(INLAND, land.inland, x, z), hillY = (x, z) => read(HILLS, land.hills, x, z, 8);
+export const inlandY = (x, z) => read(INLAND, land.inland, x, z), hillY = (x, z) => read(HILLS, land.hills, x, z);
 
 // ---- floors: null where the island's terrain is the ground. yRef: height of the body that asks.
 export function floorAt(x, z, yRef = NaN) {
     const net = land.net; if (!net || x < -270 || x > 640 || z < PORT.face || z > -1895) return null;
     if (inPort(x, z)) return PORT.level; if (z < PORT.back - 30) return null;
     const { main, old, by } = net, m = nearest(main, x, z); if (m.d > 80) return null; const c = nearest(old.coast, x, z);
-    if (c.d <= 10) return c.d > 6 && c.o < 0 && x > net.edge[0][0] - 6 && x < net.edge.at(-1)[0] + 6 ? heightOn(old.coast, c.q) : null;      // the edge of the coast road: the terrain beside it lies low
-    const j = Math.abs(x - by.west.x) < 80 ? by.west : Math.abs(x - by.east.x) < 80 ? by.east : null; if (m.d <= main.half || j && paved(j, x, z)) return surfaceY(x, z, m);
+    const j = Math.abs(x - by.west.x) < 80 ? by.west : Math.abs(x - by.east.x) < 80 ? by.east : null;
+    if (c.d <= 10) return c.d > 6 && c.o < 0 && (x > net.edge[0][0] - 6 && x < net.edge.at(-1)[0] + 6 || j && paved(j, x, z)) ? heightOn(old.coast, c.q) : null;      // the edge of the coast road: the terrain beside it lies low
+    if (m.d <= main.half || j && paved(j, x, z)) return surfaceY(x, z, m);
     if (m.q <= 0 || m.q >= main.len) return null;
     if (between(x, z, m, c)) return m.d < main.half + VERGE ? surfaceY(x, z, m) - 0.05 : bankY(x, z, m);
     if (m.o < 0 && m.d < main.half + (x > WALL.from && x < WALL.to ? 0.45 : VERGE)) return surfaceY(x, z, m) - 0.03; return null;

@@ -3,7 +3,7 @@
 import { KIND, at, random, lump } from './geo.js';
 import { SIGN } from './paint.js';
 import { PORT } from './plan.js';
-import { land, surfaceY, bankY, bankAt, wallOn } from './land.js';
+import { land, surfaceY, bankY, bankAt, wallOn, lanesY } from './land.js';
 import { along, heightOn, nearest, toRing, paved, clamp, mix, VERGE } from './net.js';
 
 const hyp = Math.hypot, UP = [0, 1, 0], ASPHALT = 0x47494c, WHITE = 0xe8e6dc, YELLOW = 0xd9a92e, GRAVEL = 0x8d8472, CON = 0xaaa69a;
@@ -48,7 +48,7 @@ export function mouth(j) {
     for (const e of arc(right).slice(1)) P.push(e); const qa = nearest(T, ...P.at(-1)).q, qb = nearest(T, ...P[0]).q, n = Math.ceil(Math.abs(qb - qa) / 3); for (let i = 0; i <= n; i++) { const a = along(T, mix(qa, qb, i / n)); P.push([a.x + a.nx * o * w, a.z + a.nz * o * w]); }
     return { ring: P, side, T, S, o, from: Math.min(qa, qb), to: Math.max(qa, qb) };
 }
-const lanes = (x, z) => { const { knoll, windridge, northgate } = { ...land.net, ...land.net.old }; let b = null, d = 1e9; for (const L of [knoll, windridge, northgate]) { const n = nearest(L, x, z); if (n.d < d) { d = n.d; b = heightOn(L, n.q); } } return hyp(x + 560, z + 1650) < 12 ? land.net.by.knoll.y : b; };
+const lanes = lanesY;
 const onCape = (x, z) => { const { old, knoll } = land.net, c = nearest(old.cape, x, z), y = heightOn(old.cape, c.q); if (c.d < 10) return y; const m = nearest(knoll, x, z), t = clamp((c.d - 10) / 12, 0, 1); return mix(y, heightOn(knoll, m.q), t * t * (3 - 2 * t)); };
 const onCoast = (x, z) => { const c = nearest(land.net.old.coast, x, z); return c.d <= 10 ? heightOn(land.net.old.coast, c.q) : surfaceY(x, z); };
 
@@ -146,7 +146,7 @@ const N1 = -1996.5, runs = () => {      // guard rails [line of points], the sid
 const LAMPS = () => { const { main } = land.net, out = []; for (let q = 44; q < main.len - 56; q += 46) { const a = along(main, q), o = 7.35; out.push({ x: a.x + a.nx * o, z: a.z + a.nz * o, y: surfaceY(a.x + a.nx * 7.3, a.z + a.nz * 7.3) - 0.05, ry: Math.atan2(-a.nx, -a.nz) }); } return out; };
 // Boards before the junctions: line, arc length, side, name(s) and which way.
 const BOARDS = () => {
-    const { by, old, main } = land.net, C = old.coast, W = nearest(C, by.west.x, by.west.z).q, E = nearest(C, by.east.x, by.east.z).q, K = nearest(old.cape, by.cape.x, by.cape.z).q, B = [], add = (L, q, dir, names, h) => { const a = along(L, q), o = dir * (L.half + 1.25), x = a.x + a.nx * o, z = a.z + a.nz * o; B.push({ x, z, y: h(x, z), ry: Math.atan2(-a.tx * dir, -a.tz * dir), names }); };
+    const { by, old, main } = land.net, C = old.coast, W = nearest(C, by.west.x, by.west.z).q, E = nearest(C, by.east.x, by.east.z).q, K = nearest(old.cape, by.cape.x, by.cape.z).q, B = [], add = (L, q, dir, names, h) => { const a = along(L, q), o = dir * (L.half + 2.1), x = a.x + a.nx * o, z = a.z + a.nz * o; B.push({ x, z, y: h(x, z), ry: Math.atan2(-a.tx * dir, -a.tz * dir), names }); };
     const flat = L => (x, z) => heightOn(L, nearest(L, x, z).q) - 0.1, M = (x, z) => surfaceY(x, z) - 0.06;
     add(C, W - 78, 1, [['tokyo', 0], ['port', -1]], flat(C)); add(C, W + 78, -1, [['port', 1]], flat(C)); add(C, E - 78, 1, [['tokyo', 0], ['port', -1]], flat(C)); add(C, E + 78, -1, [['port', 1]], flat(C));
     add(old.cape, K - 60, 1, [['port', 0], ['tokyo', 1]], flat(old.cape)); add(old.cape, K + 60, -1, [['port', 0], ['tokyo', -1]], flat(old.cape));
@@ -175,7 +175,7 @@ export function rails(g) {
 export function lampPosts(g) { for (const p of furniture().lamps) { g.push(at(p.x, p.y, p.z, p.ry)); g.cyl(0, 0.3, 0, 0.2, 0.6, 0x8c9296, 8); g.cyl(0, 4.4, 0, 0.09, 8.8, 0x9aa1a5, g.near ? 8 : 5, 'y', 0.06, 0); g.beam([0, 8.7, 0], [0, 9.1, 2.1], 0.09, 0.09, 0x9aa1a5, 5); g.box(0, 9.12, 2.5, 0.26, 0.12, 0.9, 0x5c646b); g.lamp(0, 9.03, 2.5, 0.2, 0.05, 0.7, 0xffdca8, 0.9); g.pop(); } }
 export function boards(g) {
     const GREEN = 0x0d5b3a; for (const b of furniture().boards) {
-        const H = 0.98, h = b.names.length * H, y0 = 2.5; g.push(at(b.x, b.y, b.z, b.ry)); for (const s of [-1.15, 1.15]) g.beam([s, -0.5, -0.08], [s, y0 + h, -0.08], 0.1, 0.1, 0x9aa1a5, 6); g.of(KIND.CLEAN, () => g.box(0, y0 + h / 2, -0.03, 3.6, h + 0.08, 0.05, 0x9aa1a5));
+        const H = 0.98, h = b.names.length * H, y0 = 2.5; g.push(at(b.x, b.y, b.z, b.ry)); for (const s of [-1.15, 1.15]) g.beam([s, -1.6, -0.08], [s, y0 + h, -0.08], 0.1, 0.1, 0x9aa1a5, 6); g.of(KIND.CLEAN, () => g.box(0, y0 + h / 2, -0.03, 3.6, h + 0.08, 0.05, 0x9aa1a5));
         b.names.forEach(([id, way], i) => { const y = y0 + h - (i + 0.5) * H; g.of(KIND.CLEAN, () => g.quad([-1.76, y - H / 2, 0.005], [1.76, y - H / 2, 0.005], [1.76, y + H / 2, 0.005], [-1.76, y + H / 2, 0.005], GREEN)); g.sign(SIGN['to-' + id], way < 0 ? 0.35 : -0.35, y, 0.02, 2.74, 0.9); const ax = way < 0 ? -1.38 : 1.38, t = -way * Math.PI / 2, c = Math.cos(t), s = Math.sin(t), p = (u, v) => [ax + u * c - v * s, y + u * s + v * c, 0.022]; g.of(KIND.CLEAN, () => { g.quad(p(-0.055, -0.27), p(0.055, -0.27), p(0.055, 0.06), p(-0.055, 0.06), 0xf2f4ee); g.quad(p(-0.21, 0.04), p(0.21, 0.04), p(0.01, 0.3), p(-0.01, 0.3), 0xf2f4ee); }); }); g.pop();
     }
     for (const p of furniture().stops) { g.push(at(p.x, p.y, p.z, p.ry)); g.beam([0, -0.4, -0.05], [0, 2.75, -0.05], 0.08, 0.08, 0x9aa1a5, 6); const O = Array.from({ length: 8 }, (_, i) => [Math.cos((i + 0.5) * Math.PI / 4), Math.sin((i + 0.5) * Math.PI / 4)]), ring = (r, z, c) => { const k = O.map(([a, b]) => g.vertex([a * r, 2.4 + b * r, z], [0, 0, 1], c)); for (let i = 1; i < 7; i++) g.tri(k[0], k[i], k[i + 1]); }; g.of(KIND.CLEAN, () => { ring(0.44, 0, 0xf0ede2); ring(0.405, 0.01, 0xb3202a); g.push(at(0, 2.4, 0)).slab(O.map(([a, b]) => [a * 0.43, b * 0.43]), 0.03, 0x9aa1a5); g.pop(); }); g.sign(SIGN.halt, 0, 2.4, 0.02, 0.5, 0.5); g.pop(); }
@@ -188,10 +188,10 @@ export function stones(g) {
 export function solids() {
     const out = [], add = (k, x, y, z, hx, hy, hz, ry = 0) => out.push([x, y, z, hx, hy, hz, ry, k]), F = furniture(), { main } = land.net;
     for (const { P } of F.rails) for (let i = 2; i < P.length; i += 2) { const a = P[i - 2], b = P[i], l = hyp(b[0] - a[0], b[2] - a[2]); add('rail', (a[0] + b[0]) / 2, (a[1] + b[1]) / 2 + 0.35, (a[2] + b[2]) / 2, l / 2 + 0.05, 0.55, 0.1, -Math.atan2(b[2] - a[2], b[0] - a[0])); }
-    for (const p of F.lamps) add('lamp', p.x, p.y + 4.4, p.z, 0.12, 4.4, 0.12); for (const b of F.boards) add('board', b.x, b.y + 1.7, b.z, 1.75, 1.7, 0.1, b.ry); for (const p of F.stops) add('stop', p.x, p.y + 1.3, p.z, 0.08, 1.3, 0.08);
+    for (const p of F.lamps) add('lamp', p.x, p.y + 4.4, p.z, 0.12, 4.4, 0.12); for (const b of F.boards) for (const s of [-1.15, 1.15]) add('board', b.x + s * Math.cos(b.ry), b.y + 1, b.z - s * Math.sin(b.ry), 0.08, 2.2, 0.08, b.ry); for (const p of F.stops) add('stop', p.x, p.y + 1.3, p.z, 0.08, 1.3, 0.08);
     // Walls: the land side stands on the verge; the sea side is the edge of the road above the port.
     for (let q = 44; q < main.len - 44; q += 8) { const h = Math.max(wallOn(land.net, q - 4), wallOn(land.net, q + 4)); if (h < 0.3) continue; const a = along(main, q), o = main.half + VERGE + 0.24; add('wall', a.x + a.nx * o, surfaceY(a.x, a.z) + h / 2 - 0.1, a.z + a.nz * o, 4.05, h / 2 + 0.2, 0.2, -Math.atan2(a.tz, a.tx)); }
-    for (let x = -142; x < 503; x += 8) { const y = Math.max(surfaceY(x - 4, N1 + 0.3), surfaceY(x + 4, N1 + 0.3)), lo = Math.min(surfaceY(x - 4, N1 + 0.3), surfaceY(x + 4, N1 + 0.3)); if (y < PORT.level + 0.3) continue; const z = seaEdge(x); add('wall', x, (lo - 0.25) / 2, z - 0.3, 4.05, (lo - 0.25) / 2, 0.15, 0); }
+    for (let x = -140, w = 2; x < 503; w = x < -122 ? 2 : 4, x += x < -122 ? 4 : 8) { const y = Math.max(surfaceY(x - w, N1 + 0.3), surfaceY(x + w, N1 + 0.3)), lo = Math.min(surfaceY(x - w, N1 + 0.3), surfaceY(x + w, N1 + 0.3)); if (y < PORT.level + 0.3) continue; const a = seaEdge(x - w), b = seaEdge(x + w); add('wall', x, (lo - 0.25) / 2, (a + b) / 2 - (x < -122 ? 0.5 : 0.35), hyp(2 * w, b - a) / 2 + 0.05, (lo - 0.25) / 2, 0.15, -Math.atan2(b - a, 2 * w)); }
     return out;
 }
 export { slope as slopeOf };
