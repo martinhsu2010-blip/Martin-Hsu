@@ -9,3 +9,5 @@ If you use the avatars in research, the original authors ask you to consider cit
 > doi:10.3389/frvir.2020.561558
 
 This project is not affiliated with or endorsed by Microsoft. The conversion pipeline, loader and demo in this repository are MIT licensed separately (see [LICENSE](LICENSE)).
+
+Motion capture data from mocap.cs.cmu.edu; the database was created with funding from NSF EIA-0196217.

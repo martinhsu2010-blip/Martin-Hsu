@@ -7452,10 +7452,18 @@
                 this.heading = 0;
                 this.mixer = null;
                 this.actions = {};
+                this.jumpActions = {};
                 this.activeActionName = '';
                 this.modelForwardOffset = Math.PI;
                 this.knockedTimer = 0;
                 this.walkSpeed = 1.8;
+                this._jmp = isPlayer ? {
+                    state: 'GROUND', variant: 'stand', t: 0, delay: 0.095, landDur: 0.28, lockDur: 0,
+                    airTime: 0, descT: 0, peakY: 1.1, offGroundTime: 0, prevSpace: false, prevPadSpace: false, grounded: true,
+                    sink: 0, animWeight: 0, inFade: 0.08, curAction: null, prevAction: null, crossT: 0, crossDur: 0,
+                    lastX: x, lastY: 1.1, lastZ: z, hasPos: false, lastDrop: 0, jumpCount: 0, fallCount: 0, landCount: 0
+                } : null;
+                this._wOut = isPlayer ? { level: 0, depth: 0, flow: [0, 0], kind: '' } : null;
                 this.fallbackRig = this.createFallbackMesh();
                 this.group.add(this.fallbackRig);
 
@@ -7533,11 +7541,17 @@
 
                 this.mixer = new THREE.AnimationMixer(clonedScene);
                 this.actions = {};
+                this.jumpActions = {};
                 animations.forEach(clip => {
                     const name = clip.name.toLowerCase();
                     if (name.includes('idle') || name.includes('agree')) this.actions.Idle = this.mixer.clipAction(clip);
                     else if (name.includes('walk')) this.actions.Walk = this.mixer.clipAction(clip);
                     else if (name.includes('run')) this.actions.Run = this.mixer.clipAction(clip);
+                    else if (this.isPlayer && clip.name.startsWith('Jump')) {
+                        const act = this.mixer.clipAction(clip);
+                        act.enabled = false; act.setEffectiveWeight(0);
+                        this.jumpActions[clip.name] = act;
+                    }
                 });
                 if (!this.actions.Idle && animations[0]) this.actions.Idle = this.mixer.clipAction(animations[0]);
                 if (!this.actions.Walk && animations[1]) this.actions.Walk = this.mixer.clipAction(animations[1]);
@@ -7545,7 +7559,61 @@
                 if (!this.actions.Run && this.actions.Walk) this.actions.Run = this.actions.Walk;
 
                 this.activeActionName = '';
+                this.blendInit = false;
+                if (this._jmp) this.resetJump();
                 this.fadeToAction(this.isPlayer ? 'Idle' : 'Walk', 0.1);
+            }
+
+            resetJump() {
+                const j = this._jmp;
+                if (!j) return;
+                if (j.curAction) { j.curAction.setEffectiveWeight(0); j.curAction.enabled = false; j.curAction.stop(); j.curAction = null; }
+                if (j.prevAction) { j.prevAction.setEffectiveWeight(0); j.prevAction.enabled = false; j.prevAction.stop(); j.prevAction = null; }
+                j.state = 'GROUND'; j.variant = 'stand'; j.t = 0; j.airTime = 0; j.descT = 0;
+                j.lockDur = 0; j.offGroundTime = 0; j.animWeight = 0; j.crossT = 0; j.crossDur = 0;
+                j.grounded = true; j.prevSpace = !!INPUT.space; j.prevPadSpace = !!INPUT.pad?.space; j.hasPos = false;
+                j.peakY = this.body.position.y;
+            }
+
+            _setJumpClip(name, loop, fadeDur) {
+                const j = this._jmp, next = this.jumpActions[name];
+                if (!j || !next || j.curAction === next) return;
+                if (j.prevAction) { j.prevAction.setEffectiveWeight(0); j.prevAction.enabled = false; j.prevAction.stop(); }
+                j.prevAction = j.curAction; j.curAction = next;
+                next.reset(); next.setLoop(loop ? THREE.LoopRepeat : THREE.LoopOnce, loop ? Infinity : 1);
+                next.clampWhenFinished = !loop; next.enabled = true; next.setEffectiveTimeScale(1); next.setEffectiveWeight(0); next.play();
+                j.crossT = 0; j.crossDur = j.prevAction ? fadeDur : 0;
+            }
+
+            _updateJumpAnim(dt) {
+                const j = this._jmp;
+                if (!j || !this.mixer) return;
+                let targetW = 0, rate = 1 / 0.10;
+                if (j.curAction && j.state !== 'GROUND') {
+                    targetW = 1; rate = 1 / j.inFade;
+                    if (j.state === 'LAND') {
+                        const tail = j.variant === 'deep' ? 0.12 : j.variant === 'stand' ? 0.10 : 0;
+                        if (tail > 0 && j.t > j.landDur - tail) { targetW = Math.max(0, (j.landDur - j.t) / tail); rate = 1 / tail; }
+                    }
+                }
+                if (j.animWeight < targetW) j.animWeight = Math.min(targetW, j.animWeight + dt * rate);
+                else if (j.animWeight > targetW) j.animWeight = Math.max(targetW, j.animWeight - dt * rate);
+                if (j.state === 'AIR' && j.curAction) {
+                    const vy = this.body.velocity.y;
+                    const u = vy > 0 ? 0.5 * (1 - Math.min(1, vy / 3.46)) : Math.min(1, 0.5 + (j.descT / 0.215) * 0.5);
+                    j.curAction.setEffectiveTimeScale(0); j.curAction.time = u * j.curAction.getClip().duration;
+                }
+                if (j.prevAction) {
+                    j.crossT += dt;
+                    const p = j.crossDur > 0 ? Math.min(1, j.crossT / j.crossDur) : 1;
+                    if (j.curAction) j.curAction.setEffectiveWeight(j.animWeight * p);
+                    j.prevAction.setEffectiveWeight(j.animWeight * (1 - p));
+                    if (p >= 1) { j.prevAction.setEffectiveWeight(0); j.prevAction.enabled = false; j.prevAction.stop(); j.prevAction = null; }
+                } else if (j.curAction) j.curAction.setEffectiveWeight(j.animWeight);
+                if (j.animWeight <= 0 && j.state === 'GROUND') {
+                    if (j.curAction) { j.curAction.setEffectiveWeight(0); j.curAction.enabled = false; j.curAction.stop(); j.curAction = null; }
+                    if (j.prevAction) { j.prevAction.setEffectiveWeight(0); j.prevAction.enabled = false; j.prevAction.stop(); j.prevAction = null; }
+                }
             }
 
             fadeToAction(name, duration = 0.22) {
@@ -7568,7 +7636,9 @@
                 if (STATE.mode !== 'FOOT') return;
 
                 // Bind the existing H-W2 foot clamp to the player's support surface.
-                const terrainHeight = playerGroundHeight;
+                const terrainHeight = playerGroundHeight, j = this._jmp, pos = this.body.position, vel = this.body.velocity;
+                if (j.hasPos && Math.hypot(pos.x - j.lastX, pos.y - j.lastY, pos.z - j.lastZ) > 4.0) this.resetJump();
+                const prevY = j.hasPos ? j.lastY : pos.y;
                 const isRunning = INPUT.shift || pad.shift;
                 const maxSpeed = isRunning ? 8.8 : 4.2;
                 let moveSpeed = 0;
@@ -7584,7 +7654,9 @@
                 }
                 ix += pad.x; iy += pad.y;
                 const mag = Math.min(1, Math.hypot(ix, iy));
-                if (mag > (pad.x || pad.y ? 0 : 0.08)) {
+                const moveThresh = (pad.x || pad.y) ? 0 : 0.08;
+                const moveLocked = j.state === 'LAND' && j.t < j.lockDur;
+                if (!moveLocked && mag > moveThresh) {
                     const targetH = CAM.yaw + Math.atan2(-ix, -iy);
                     let diff = targetH - this.heading;
                     while (diff > Math.PI) diff -= Math.PI * 2;
@@ -7594,29 +7666,103 @@
                 }
 
                 this.body.wakeUp();
-                this.body.velocity.x = Math.sin(this.heading) * moveSpeed;
-                this.body.velocity.z = Math.cos(this.heading) * moveSpeed;
+                vel.x = Math.sin(this.heading) * moveSpeed;
+                vel.z = Math.cos(this.heading) * moveSpeed;
 
-                const tH = terrainHeight(this.body.position.x, this.body.position.z);
-                const groundBase = globalThis.__VH_W2_ACTIVE || tH > 0.05 ? tH : 0;
-                if ((globalThis.__VH_W2_ACTIVE || tH > 0.05) && this.body.position.y < tH + 1.22) {
-                    this.body.position.y = tH + 1.22;
-                    if (this.body.velocity.y < 0) this.body.velocity.y = 0;
+                let tH = terrainHeight(pos.x, pos.z);
+                if (globalThis.__VH_W2_ACTIVE && W2?.deckHeightAt && vel.y < -3) {
+                    const prevDeck = W2.deckHeightAt(pos.x, pos.z, prevY);
+                    if (prevDeck !== null && prevDeck <= prevY - 0.5 && prevDeck > tH) tH = prevDeck;
                 }
-                if ((INPUT.space || pad.space) && Math.abs(this.body.velocity.y) < 0.35 && this.body.position.y - groundBase < 1.25) {
-                    this.body.velocity.y = 6.2;
+                const clampedWorld = globalThis.__VH_W2_ACTIVE || tH > 0.05;
+                const supportY = clampedWorld ? tH + 1.22 : 0.90;
+                const wInfo = globalThis.__VH_W2_ACTIVE && W2?.waterAt ? W2.waterAt(pos.x, pos.z, this._wOut) : null;
+                const inWater = !!(wInfo && wInfo.depth >= 0.4 && pos.y < wInfo.level + 0.1);
+
+                if (clampedWorld && pos.y < supportY) { pos.y = supportY; if (vel.y < 0) vel.y = 0; }
+                else if (!clampedWorld && (j.state === 'AIR' || j.state === 'FALL') && prevY >= 0.85 && pos.y < 0.90) { pos.y = 0.90; if (vel.y < 0) vel.y = 0; }
+                else if (!inWater && clampedWorld && j.grounded && (j.state === 'GROUND' || j.state === 'ANTICIPATE' || j.state === 'LAND') && vel.y <= 0.2) {
+                    const gap = pos.y - supportY;
+                    if (gap > 0 && gap <= 0.42) { pos.y = supportY; vel.y = 0; }
+                }
+
+                let hasFloorContact = false;
+                for (let i = 0, cs = physicsWorld.contacts; i < cs.length; i++) {
+                    const c = cs[i];
+                    if ((c.bi === this.body && c.ni.y < -0.5) || (c.bj === this.body && c.ni.y > 0.5)) { hasFloorContact = true; break; }
+                }
+                const above = pos.y - supportY, groundedNow = !inWater && (above <= 0.06 || hasFloorContact);
+                const keySpace = !!INPUT.space, padSpace = !!pad.space;
+                const jumpPressed = (keySpace && !j.prevSpace) || (padSpace && !j.prevPadSpace);
+                j.prevSpace = keySpace; j.prevPadSpace = padSpace;
+                const horizontalSpeed = Math.hypot(vel.x, vel.z);
+
+                if (inWater) {
+                    if (j.state !== 'GROUND') this.resetJump();
+                    j.grounded = false;
+                } else if (j.state === 'GROUND') {
+                    if (groundedNow) {
+                        j.offGroundTime = 0; j.peakY = pos.y; j.grounded = true;
+                        if (jumpPressed) {
+                            const fast = horizontalSpeed > 2.4;
+                            j.state = 'ANTICIPATE'; j.variant = fast ? 'move' : 'stand'; j.t = 0;
+                            j.delay = fast ? 0.045 : 0.095; j.inFade = 0.08; j.jumpCount++;
+                            this._setJumpClip(fast ? 'JumpMoveStart' : 'JumpStandStart', false, 0.06);
+                        }
+                    } else {
+                        j.grounded = false; j.offGroundTime += dt;
+                        if (pos.y > j.peakY) j.peakY = pos.y;
+                        if (vel.y < 0 && above > 0.42) vel.y = Math.max(-20, vel.y - 15.0 * dt);
+                        if (j.offGroundTime >= 0.08 && above > 0.60 && vel.y < -0.5) {
+                            j.state = 'FALL'; j.variant = 'stand'; j.t = 0; j.airTime = j.offGroundTime; j.inFade = 0.10; j.fallCount++;
+                            this._setJumpClip('JumpFall', true, 0.10);
+                        }
+                    }
+                } else if (j.state === 'ANTICIPATE') {
+                    j.t += dt; j.grounded = groundedNow;
+                    if (j.t >= j.delay) {
+                        j.state = 'AIR'; j.t = 0; j.airTime = 0; j.descT = 0; j.peakY = pos.y; j.grounded = false; vel.y = 3.46;
+                        this._setJumpClip(j.variant === 'move' ? 'JumpMoveAir' : 'JumpStandAir', false, 0.08);
+                    }
+                } else if (j.state === 'AIR' || j.state === 'FALL') {
+                    j.t += dt; j.airTime += dt;
+                    if (pos.y > j.peakY) j.peakY = pos.y;
+                    if (vel.y < 0) { j.descT += dt; vel.y = Math.max(-20, vel.y - 15.0 * dt); }
+                    if (j.state === 'AIR' && j.descT > 0.25) { j.state = 'FALL'; j.t = 0; j.fallCount++; this._setJumpClip('JumpFall', true, 0.12); }
+                    if (j.airTime > 0.08 && vel.y <= 0.1 && groundedNow) {
+                        const drop = j.peakY - pos.y;
+                        j.lastDrop = drop; j.state = 'LAND'; j.t = 0; j.offGroundTime = 0; j.grounded = true; j.landCount++; vel.y = 0;
+                        if (drop > 2.0) {
+                            j.variant = 'deep'; j.landDur = 0.60; j.lockDur = 0.35; vel.x = 0; vel.z = 0;
+                            this._setJumpClip('JumpLandDeep', false, 0.08);
+                        } else if (j.variant === 'move' || horizontalSpeed > 2.4) {
+                            j.variant = 'move'; j.landDur = 0.08; j.lockDur = 0;
+                            this._setJumpClip('JumpMoveLand', false, 0.08);
+                        } else {
+                            j.variant = 'stand'; j.landDur = 0.28; j.lockDur = 0;
+                            this._setJumpClip('JumpStandLand', false, 0.08);
+                        }
+                    }
+                } else if (j.state === 'LAND') {
+                    j.t += dt; j.grounded = groundedNow;
+                    if (j.variant === 'stand' && mag > moveThresh && j.t >= 0.10) { j.state = 'GROUND'; j.t = 0; }
+                    else if (j.t >= j.landDur) { j.state = 'GROUND'; j.t = 0; j.lockDur = 0; }
                 }
 
                 // The support clamp above holds the body 0.32 m higher than the capsule needs: lower the model by 0.17, the depth that
-                // leaves downtown pavements (0.15 over the clamp height) level with the soles. Continuous through jumps and steps.
+                // leaves downtown pavements (0.15 over the clamp height) level with the soles. Latched while airborne so jumps do not add 0.17 m.
                 // T-041: where a city gives the height of the floor one sees, the soles stand on that.
-                const held = this.body.position.y - tH, seen = W2?.footAt?.(this.body.position.x, this.body.position.z, this.body.position.y - 1) ?? null, over = this.body.position.y - 0.9 - seen;
-                const sink = seen !== null ? Math.max(-0.1, Math.min(over, Math.max(0, 0.7 - over))) : Math.max(0, Math.min(0.17, held - 1, 1.42 - held));
-                this.group.position.set(this.body.position.x, this.body.position.y - 0.9 - sink, this.body.position.z);
+                const held = pos.y - tH, seen = W2?.footAt?.(pos.x, pos.z, pos.y - 1) ?? null, over = pos.y - 0.9 - seen;
+                const rawSink = seen !== null ? Math.max(-0.1, Math.min(over, Math.max(0, 0.7 - over))) : Math.max(0, Math.min(0.17, held - 1, 1.42 - held));
+                if (j.state === 'GROUND' && groundedNow) j.sink = rawSink;
+                else if (j.state === 'LAND') j.sink += (rawSink - j.sink) * Math.min(1, dt * 15);
+                else if (inWater) j.sink = rawSink;
+                this.group.position.set(pos.x, pos.y - 0.9 - j.sink, pos.z);
                 this.group.rotation.y = this.heading + this.modelForwardOffset;
+                j.lastX = pos.x; j.lastY = pos.y; j.lastZ = pos.z; j.hasPos = true;
 
-                const horizontalSpeed = Math.hypot(this.body.velocity.x, this.body.velocity.z);
-                this.blendLocomotion(horizontalSpeed, dt);
+                this._updateJumpAnim(dt);
+                this.blendLocomotion(Math.hypot(vel.x, vel.z), dt);
 
                 if (this.mixer) this.mixer.update(dt);
             }
@@ -7641,9 +7787,10 @@
                 const target = { idle: idleT, walk: (1 - idleT) * (1 - runT), run: (1 - idleT) * runT };
                 const k = Math.min(1, dt * 8);
                 ['idle', 'walk', 'run'].forEach(n => { this.blendW[n] += (target[n] - this.blendW[n]) * k; });
-                A.Idle.setEffectiveWeight(this.blendW.idle);
-                A.Walk.setEffectiveWeight(this.blendW.walk);
-                A.Run.setEffectiveWeight(this.blendW.run);
+                const locoScale = this._jmp ? (1 - this._jmp.animWeight) : 1;
+                A.Idle.setEffectiveWeight(this.blendW.idle * locoScale);
+                A.Walk.setEffectiveWeight(this.blendW.walk * locoScale);
+                A.Run.setEffectiveWeight(this.blendW.run * locoScale);
                 A.Walk.setEffectiveTimeScale(THREE.MathUtils.clamp(speed / 1.7, 0.7, 1.6));
                 A.Run.setEffectiveTimeScale(THREE.MathUtils.clamp(speed / 6.6, 0.85, 1.35));
             }
@@ -9321,6 +9468,7 @@
                 PLAYER.group.visible = false;
                 PLAYER.body.position.set(0, 500, 0);
                 PLAYER.body.sleep();
+                PLAYER.resetJump?.();
                 syncControlUI();
                 AUDIO.playSFX('checkpoint');
                 showBanner(() => (tr('driving') + car.name.toUpperCase()), () => (tr('0_100_km_h_in_4_0_s_6_speed_automatic')));
@@ -9342,6 +9490,7 @@
                 PLAYER.body.velocity.set(0, 0, 0);
                 PLAYER.body.wakeUp();
                 PLAYER.heading = car.getForwardHeading();
+                PLAYER.resetJump?.();
                 PLAYER.group.visible = true;
                 STATE.currentVehicle = null;
                 syncControlUI();
@@ -9580,6 +9729,7 @@
                 PLAYER.body.position.set(x, groundY + 1.2, z);
                 PLAYER.body.velocity.set(0, 0, 0);
                 PLAYER.heading = heading;
+                PLAYER.resetJump?.();
             }
             refreshTreeColliders(0, true);
             camera.position.set(x, groundY + 7, z - 12);

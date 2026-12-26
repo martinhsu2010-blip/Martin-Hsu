@@ -6,7 +6,7 @@
 //
 // The file needs no decoder in the game: no meshopt, no Draco, only WebP textures and plain glTF accessors.
 import {execFileSync} from 'node:child_process';
-import {copyFileSync, mkdirSync, statSync, writeFileSync} from 'node:fs';
+import {appendFileSync, copyFileSync, mkdirSync, statSync, writeFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {dirname, join, resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
@@ -16,6 +16,7 @@ import {MeshoptDecoder} from 'meshoptimizer';
 import sharp from 'sharp';
 import {Matrix4, Quaternion, Vector3} from '../../libs/three/build/three.module.js';
 import {RELEASE, UPSTREAM, sources} from './sources.mjs';
+import {appendJumpClips} from './jump_clips.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url)), root = resolve(here, '../..');
 const arg = (name, value) => { const i = process.argv.indexOf(name); return i < 0 ? value : process.argv[i + 1]; };
@@ -363,11 +364,16 @@ for (const [name, c] of Object.entries(set)) {
     report[name] = {seconds: +(c.n / FPS * time).toFixed(3), keys: kept, ...(c.source ? {from: c.source} : {})};
 }
 report.Idle.plan = plan;
+Object.assign(report, appendJumpClips(doc, src));
 mkdirSync(dirname(OUT), {recursive: true});
 await new NodeIO().registerExtensions([EXTTextureWebP]).write(OUT, doc);
-if (OUT.startsWith(join(root, 'models'))) for (const f of ['LICENSE-ROCKETBOX.md', 'CREDITS.md']) {
-    execFileSync('unzip', ['-oq', src['high.zip'], f, '-d', cache]); copyFileSync(join(cache, f), join(dirname(OUT), f));
+if (OUT.startsWith(join(root, 'models'))) {
+    for (const f of ['LICENSE-ROCKETBOX.md', 'CREDITS.md']) {
+        execFileSync('unzip', ['-oq', src['high.zip'], f, '-d', cache]); copyFileSync(join(cache, f), join(dirname(OUT), f));
+    }
+    appendFileSync(join(dirname(OUT), 'CREDITS.md'), '\nMotion capture data from mocap.cs.cmu.edu; the database was created with funding from NSF EIA-0196217.\n');
 }
 console.log(JSON.stringify({release: RELEASE, upstream: UPSTREAM, bytes: statSync(OUT).size, scale: +SCALE.toFixed(5), sourceHeight: +(hi - lo).toFixed(4), lowest: +lo.toFixed(4),
     painted, triangles: (body.index.length + head.index.length + 2 * hair.index.length) / 3, vertices: body.count + head.count + 2 * hair.count,
     maps: Object.fromEntries(Object.entries(maps).map(([k, b]) => [k, b.length])), clips: report}, null, 1));
+
