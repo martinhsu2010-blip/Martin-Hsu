@@ -1021,3 +1021,4 @@ T-047 road signs (D-397): spec approved; prompt `specs/T-047-codex-prompt.md`, I
 T-042: stage 2 (#570) and the draw-call fix (#568) released as vh-2026-12-26-02 (D-398). Fleet sheet approved by Martin; stage 3 (traffic) may start once T-041 stage 2 is on main (spec). Phone test of the cars pending.
 T-047 signs and T-041 stage 2 released as vh-2026-12-26-03 (D-399); phone tests pending. T-042 stage 3 (traffic) may start. T-044: PR #576 open, review pending. T-046 stage 1: PR #575 open, review pending.
 T-048 crowds (D-400): more pedestrians, busy centres, thinner edges; prompt `specs/T-048-claude-impl-prompt.md`, Claude-impl; may start now.
+T-046 stage 1 released as vh-2026-12-26-04 (D-401); phone test pending.
