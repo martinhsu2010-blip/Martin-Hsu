@@ -26,6 +26,9 @@ import * as FNET from '../../js/world2/forest/net.js';
 import { trees as forestTrees, TREE } from '../../js/world2/forest/plan.js';
 import { VARIANTS as FOREST_KINDS } from '../../js/world2/forest/trees.js';
 import { LAKE as RESERVOIR, SUMMIT } from '../../js/world2/forest/data.js';
+import * as NORTH from '../../js/world2/north/land.js';
+import { along as northAlong } from '../../js/world2/north/net.js';
+import { plan as planNorth, PORT, CRANES, GANTRIES, SHIP, TUG } from '../../js/world2/north/plan.js';
 import { bakeTerrain } from '../../js/world2/terrain.js';
 import { ROADS2, JUNCTIONS, DECKS } from '../../js/world2/roads.js';
 // World 2 island preview: the current terrain and the S2e-2 relief, from 16 m heightmaps (Int16, decimetres).
@@ -312,7 +315,7 @@ const west = new THREE.Group(); world.add(west);
 }
 async function load(name) { if (!maps[name]) maps[name] = new Int16Array(await (await fetch(`./island_${name}.bin`)).arrayBuffer()); return maps[name]; }
 // The towns these cities replace: their boxes and labels go while it is shown.
-function hideOldTowns() { const box = towns.userData.box, m = new THREE.Matrix4(), p = new THREE.Vector3(), q = new THREE.Quaternion(), s = new THREE.Vector3(); const ids = Object.keys(TOWN_MAPS); let k = 0; towns.userData.list.forEach((t, i) => { const off = tokyo.visible && TOKYO.REPLACES.includes(ids[i]) || west.visible && WEST.REPLACES.includes(ids[i]) || forest.visible && FOREST.REPLACES.includes(ids[i]); towns.userData.labels[i].visible = !off; for (const b of t.map.buildings) { box.getMatrixAt(k, m); m.decompose(p, q, s); box.setMatrixAt(k++, m.compose(p, q, s.set(b[3], off ? 0.001 : 8, b[4]))); } }); box.instanceMatrix.needsUpdate = true; }
+function hideOldTowns() { const box = towns.userData.box, m = new THREE.Matrix4(), p = new THREE.Vector3(), q = new THREE.Quaternion(), s = new THREE.Vector3(); const ids = Object.keys(TOWN_MAPS); let k = 0; towns.userData.list.forEach((t, i) => { const off = tokyo.visible && TOKYO.REPLACES.includes(ids[i]) || west.visible && WEST.REPLACES.includes(ids[i]) || forest.visible && FOREST.REPLACES.includes(ids[i]) || north.visible && NORTH.REPLACES.includes(ids[i]); towns.userData.labels[i].visible = !off; for (const b of t.map.buildings) { box.getMatrixAt(k, m); m.decompose(p, q, s); box.setMatrixAt(k++, m.compose(p, q, s.set(b[3], off ? 0.001 : 8, b[4]))); } }); box.instanceMatrix.needsUpdate = true; }
 // T-045: the forest of ?forest=1 from the game's own plan (js/world2/forest): its roads, one tree of three, reservoir and dam.
 const forest = new THREE.Group(); world.add(forest);
 {
@@ -326,12 +329,28 @@ const forest = new THREE.Group(); world.add(forest);
     forest.userData.trees = T.length / TREE; forest.userData.km = land.net.roads.reduce((s, r) => s + r.len, 0) / 1000;
     forest.userData.labels = [['森林公路 Forest Highway', 1130, -10, 60], ['水庫 Reservoir', RESERVOIR.x, RESERVOIR.z, 45], ['水壩 Dam', 1240, 140, 40], ['山頂 Summit', SUMMIT.x, SUMMIT.z, 110], ['東門 East Gate', 532, -305, 40]].map(([n, x, z, h]) => { label(n, x, 0, z); const l = labels.children.at(-1); l.userData.h = h; return l; });
 }
+// T-046: the north coast of ?north=1 from the game's own plan (js/world2/north): quay, containers, cranes, ship, new roads.
+const north = new THREE.Group(); world.add(north);
+{
+    const n = { roads: ROADS2, junctions: JUNCTIONS, decks: DECKS }; NORTH.dig(bakeTerrain(n), { net: n, flags: {} });
+    const P = planNorth(), pos = [], cs = [], c = new THREE.Color(), tri = (...T) => { for (const p of T) { pos.push(...p); cs.push(c.r, c.g, c.b); } }, quad = (a, b, d, e) => { tri(a, b, d); tri(a, d, e); }, { x0, x1, face, back, level } = PORT;
+    c.setHex(0xa9a69c); quad([x0, level + 0.6, face], [x1, level + 0.6, face], [x1, level + 0.6, back], [x0, level + 0.6, back]); c.setHex(0x7d7a72); quad([x0, level, face], [x1, level, face], [x1, -9, face], [x0, -9, face]);
+    for (const L of NORTH.land.net.roads) { const at = (q, s, up = 1) => { const a = northAlong(L, q), x = a.x + a.nx * s, z = a.z + a.nz * s, i = Math.min(L.n - 1, Math.floor(q / L.len * L.n)); return [x, L.y[i] + up, z]; }; for (let q = 0; q < L.len; q += 8) { const e = Math.min(L.len, q + 8); c.setHex(0x4a4c50); quad(at(q, -L.half), at(e, -L.half), at(e, L.half), at(q, L.half)); c.setHex(0xe0b83a); quad(at(q, -0.6, 1.4), at(e, -0.6, 1.4), at(e, 0.6, 1.4), at(q, 0.6, 1.4)); } }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(cs, 3)); north.add(new THREE.Mesh(g, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 })));
+    const B = [], add = (x, y, z, w, h, d, hex) => B.push([x, y, z, w, h, d, hex]), RED = 0xc4392c, YELLOW = 0xe2a81f, BOXES = [0x8f2f2f, 0x2c6b4f, 0x2f5c9a, 0xd07a2a, 0xe6e3d8, 0x3f8f94];
+    P.boxes.forEach(([x, y, z, , livery]) => add(x, y + 1.3, z, 12.2, 2.6, 2.44, BOXES[livery % BOXES.length])); add(SHIP.x + SHIP.L / 2, SHIP.D / 2 - 2, SHIP.z, SHIP.L * 0.96, SHIP.D + 4, SHIP.B * 2, 0x24344a); add(SHIP.x + SHIP.L - 28, SHIP.D + 14, SHIP.z, 14, 28, SHIP.B * 1.8, 0xf0efe8); add(TUG.x, 3, TUG.z, 28, 6, 9, 0x26282c);
+    for (const k of CRANES) { for (const s of [-1, 1]) for (const z of [face + 5, face + 30]) add(k.x + s * 8, level + 19, z, 1.8, 38, 1.8, RED); add(k.x, level + 39, face - 8, 7, 3, 86, RED); } for (const k of GANTRIES) { const [x, z] = [k.x, k.z]; for (const s of [-1, 1]) add(x, level + 9, z + s * 11, 9, 18, 1.5, YELLOW); add(x, level + 18.5, z, 4, 2, 24, YELLOW); }
+    const mesh = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshLambertMaterial(), B.length), m = new THREE.Matrix4(); B.forEach(([x, y, z, w, h, d, hex], i) => { m.makeScale(w, h, d).setPosition(x, y, z); mesh.setMatrixAt(i, m); mesh.setColorAt(i, c.setHex(hex)); }); north.add(mesh);
+    north.userData.count = B.length; north.userData.km = NORTH.land.net.roads.reduce((s, L) => s + L.len, 0) / 1000;
+    north.userData.labels = [['北岸港口 North Port', 170, -2030, 70], ['貨輪 Skua Express', 150, -2104, 60], ['港口幹道 Port Road', -100, -1990, 40], ['北岸三岔路 Knoll junction', -560, -1650, 40]].map(([t, x, z, h]) => { label(t, x, 0, z); const l = labels.children.at(-1); l.userData.h = h; return l; });
+}
 async function setMap(name) { let a = await load(name === 'river' && document.getElementById('old').checked ? 'oldtown' : name); const city = document.getElementById('bay').checked;
   if (city) { a = a.slice(); for (let j = 0; j < G.nz; j++) for (let i = 0; i < G.nx; i++) { const x = G.x0 + i * G.step, z = G.z0 + j * G.step, k = j * G.nx + i; if (x > 330 && x < 1470 && z > 1790 && z < 2480) a[k] = Math.round(bayLand(x, z, a[k] / 10) * 10); } }
   if (resort.visible = document.getElementById('resort').checked) { const was = await load('s2e2'), now = await load('resort'); a = a.slice(); for (let k = 0; k < a.length; k++) { const x = G.x0 + k % G.nx * G.step, z = G.z0 + Math.floor(k / G.nx) * G.step; if ([-24, 24].every(d => inResort(x + d, z) && inResort(x, z + d))) a[k] = -400; else if (now[k] !== was[k]) a[k] = now[k]; } }
   if (tokyo.visible = document.getElementById('tokyo').checked) { const was = await load('s2e2'), now = await load('tokyo'); a = a.slice(); for (let k = 0; k < a.length; k++) { const x = G.x0 + k % G.nx * G.step, z = G.z0 + Math.floor(k / G.nx) * G.step; if (x > 380 && x < 2140 && z > -1920 && z < -520 && [-24, 24].every(d => TOKYO.inside(x + d, z) && TOKYO.inside(x, z + d))) a[k] = -20; else if (now[k] !== was[k]) a[k] = now[k]; } }
   if (west.visible = document.getElementById('west').checked) { const was = await load('s2e2'), now = await load('west'), [bx, bz, ex, ez] = WEST.REGION; a = a.slice(); for (let k = 0; k < a.length; k++) { const x = G.x0 + k % G.nx * G.step, z = G.z0 + Math.floor(k / G.nx) * G.step; if (x > bx && x < ex && z > bz && z < ez && [-24, 24].every(d => WEST.inside(x + d, z) && WEST.inside(x, z + d))) a[k] = now[k] - 25; else if (now[k] !== was[k]) a[k] = now[k]; } }
   if (forest.visible = document.getElementById('forest').checked) { const now = await load('forest'); a = a.slice(); for (let k = 0; k < a.length; k++) { const x = G.x0 + k % G.nx * G.step, z = G.z0 + Math.floor(k / G.nx) * G.step; if (FOREST.maskAt(x, z) > 0) a[k] = now[k]; } } for (const l of forest.userData.labels) l.visible = forest.visible;
+  if (north.visible = document.getElementById('north').checked) { const was = await load('s2e2'), now = await load('north'); a = a.slice(); for (let k = 0; k < a.length; k++) if (now[k] !== was[k]) a[k] = now[k]; } for (const l of north.userData.labels) l.visible = north.visible;
   for (const l of tokyo.userData.labels) l.visible = tokyo.visible; for (const l of west.userData.labels) l.visible = west.visible; hideOldTowns();
   for (const l of resort.userData.labels) l.visible = resort.visible;
   maps.name = name; showBay(city); maps.cur = a; build(a); riverY(); townY(); cbdY(); great.visible = name === 'river'; oldTown.visible = great.visible && document.getElementById('old').checked; for (const l of great.userData.labels) l.visible = great.visible; for (const l of oldTown.userData.labels) l.visible = oldTown.visible; document.querySelectorAll('[data-m]').forEach(b => b.classList.toggle('on', b.dataset.m === name)); }
@@ -341,6 +360,7 @@ const V = { top: [[-700, 6600, 6000], [550, 0, 250]], sol: [[650, 420, 450], [14
     tokyo: [[330, 1150, 60], [1240, 120, -1240]], tokyotower: [[1990, 560, -2080], [1570, 330, -1660]], tokyocanal: [[2160, 330, -780], [1460, 40, -1090]], tokyoharbour: [[2330, 420, -1120], [1880, 30, -960]],
     west: [[2700, 900, 2150], [1330, 40, 900]], westdown: [[1660, 420, 1330], [1200, 90, 860]], westbeach: [[2420, 240, 1720], [1960, 10, 1200]], westhills: [[1120, 330, 980], [690, 60, 560]], westwharf: [[2180, 200, 250], [1860, 10, 520]],
     forest: [[1250, 900, 1150], [1130, 20, -60]], reservoir: [[1330, 420, 560], [1100, 12, 190]], summit: [[880, 420, -40], [1225, 90, -430]],
+    north: [[620, 420, -2560], [150, 10, -2010]], northquay: [[420, 90, -2230], [150, 20, -2070]], northknoll: [[-420, 260, -1380], [-600, 10, -1660]],
     towns: [[1150, 3600, 2400], [1150, 0, 300]], cbd: [[-180, 1500, 1100], [-220, 60, -240]], greatriver: [[-560, 330, 860], [-60, 0, 450]], weir: [[-430, 150, 560], [-600, 0, 430]], oldtown: [[-92, 460, 330], [-92, 20, 830]], marketpark: [[182, 190, 760], [182, 20, 985]],
     park: [[-470, 640, -100], [-420, 0, -220]], mansions: [[560, 260, -120], [290, 0, -400]], terraces: [[-430, 200, -500], [-420, 0, -700]], founders: [[180, 200, -330], [180, 0, -462]], square: [[-300, 330, -60], [-300, 20, -340]] };
 function go(k) { controls.lookFrom(new THREE.Vector3(...V[k][0]), new THREE.Vector3(...V[k][1])); }
@@ -349,9 +369,9 @@ document.querySelectorAll('[data-v]').forEach(b => b.onclick = () => go(b.datase
 document.getElementById('lab').onchange = e => labels.visible = e.target.checked;
 document.getElementById('ex').onchange = applyEx;
 document.getElementById('cbd').onchange = e => { cbd.visible = cbd.userData.label.visible = e.target.checked; for (const l of cbd.userData.places) l.visible = e.target.checked; };
-document.getElementById('bay').onchange = document.getElementById('old').onchange = document.getElementById('resort').onchange = document.getElementById('tokyo').onchange = document.getElementById('west').onchange = document.getElementById('forest').onchange = () => setMap(maps.name);
+document.getElementById('bay').onchange = document.getElementById('old').onchange = document.getElementById('resort').onchange = document.getElementById('tokyo').onchange = document.getElementById('west').onchange = document.getElementById('forest').onchange = document.getElementById('north').onchange = () => setMap(maps.name);
 document.getElementById('towns').onchange = e => { towns.visible = e.target.checked; };
 addEventListener('resize', () => { renderer.setSize(innerWidth, innerHeight); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); });
 await setMap('river'); go('top');
 (function loop() { renderer.render(scene, camera); requestAnimationFrame(loop); })();
-window.__preview = { setMap, go, ready: true, towns: towns.userData.list.length, townBuildings: towns.userData.box.count, cbdBuildings: cbd.userData.count, bayBuildings: bay.userData.count, places: cbd.userData.places.length, river: great.userData.labels.length, oldTownHouses: oldTown.userData.houses, resortHouses: resort.userData.count, resortKm: +resort.userData.km.toFixed(2), tokyoHouses: tokyo.userData.count, tokyoKm: +tokyo.userData.km.toFixed(2), westHouses: west.userData.count, westKm: +west.userData.km.toFixed(2), forestTrees: forest.userData.trees, forestKm: +forest.userData.km.toFixed(2) };
+window.__preview = { portThings: north.userData.count, portKm: +north.userData.km.toFixed(2), setMap, go, ready: true, towns: towns.userData.list.length, townBuildings: towns.userData.box.count, cbdBuildings: cbd.userData.count, bayBuildings: bay.userData.count, places: cbd.userData.places.length, river: great.userData.labels.length, oldTownHouses: oldTown.userData.houses, resortHouses: resort.userData.count, resortKm: +resort.userData.km.toFixed(2), tokyoHouses: tokyo.userData.count, tokyoKm: +tokyo.userData.km.toFixed(2), westHouses: west.userData.count, westKm: +west.userData.km.toFixed(2), forestTrees: forest.userData.trees, forestKm: +forest.userData.km.toFixed(2) };

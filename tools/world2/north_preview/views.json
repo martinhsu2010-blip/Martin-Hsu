@@ -1,0 +1,18 @@
+{
+  "hero": {"eye": [356, 25.8, -2203], "to": [180, 23.8, -2079], "fov": 46, "ref": "view1_hero.jpg", "note": "reference x + 160, sea side turned to the north"},
+  "quay": {"eye": [218, 5, -2059], "to": [142, 16.8, -2081], "fov": 58, "ref": "view2_quay.jpg", "note": "reference x + 132 (the second crane)"},
+  "lane": {"eye": [294, 4.8, -2052.5], "to": [236, 8.3, -2031], "fov": 56, "ref": "view3_lane.jpg", "note": "beside the third gantry; the plan's yard is less deep than the sample's, so the eye stands nearer to it"},
+  "aerial": {"eye": [375, 119.8, -2235], "to": [170, -0.2, -2030], "fov": 44, "ref": "view4_aerial.jpg", "note": "reference x + 160"},
+  "ship": {"eye": [-10, 12.8, -2159], "to": [80, 18.8, -2099], "fov": 48},
+  "gate": {"eye": [24, 5.1, -1984], "to": [4, 6.6, -2014], "fov": 58},
+  "gate_in": {"eye": [10, 4.6, -1968], "to": [10, 7, -2020], "fov": 60},
+  "corner": {"eye": [14, 4.7, -2036], "to": [60, 12, -2066], "fov": 60},
+  "block": {"eye": [89.5, 4.7, -2003.5], "to": [97, 7.5, -2030], "fov": 60},
+  "doors": {"eye": [88.6, 4.65, -2021], "to": [80, 6, -2016], "fov": 55},
+  "crane_foot": {"eye": [196, 4.7, -2069], "to": [178, 13, -2049], "fov": 62},
+  "east": {"eye": [462, 4.8, -2060], "to": [330, 16, -2050], "fov": 60},
+  "west": {"eye": [-124, 4.8, -2063], "to": [40, 18, -2070], "fov": 60},
+  "tug": {"eye": [346, 7, -2152], "to": [310, 6, -2127], "fov": 42},
+  "bridge": {"eye": [120, 41, -2055], "to": [66, 27, -2100], "fov": 50},
+  "bow": {"eye": [345, 5, -2075], "to": [268, 12, -2098], "fov": 55}
+}
