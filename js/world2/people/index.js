@@ -86,7 +86,7 @@ export function installPeople({ THREE: T, scene, profile = '', player, state, su
         // A city that lies against others says itself what ground is its own (holds): its people come at its line, not 170 m behind it.
         const own = cities().find(([, inst]) => inst?.holds?.(x, z, 0));
         if (city?.place && (!within(city.place.box, x, z, 170) || city.inst.state === 'idle' || (city.inst.holds ? !city.inst.holds(x, z, 25) : own && own[1].settled && own[1].state === 'ready'))) close();
-        if (city) return; for (const [id, inst] of own ? [own] : cities()) if (inst && !(inst.holds && !own) && inst.settled && inst.state === 'ready' && inst.spots && within(id === 'cbd' && inst.plan?.grow ? [-1130, -760, 420, 330] : BOXES[id] || inst.box || [0, 0, 0, 0], x, z, 60)) { open(id, inst).catch(e => { console.error('people', e); }); return; }
+        if (city) return; for (const [id, inst] of own ? [own] : cities()) if (inst && !(inst.holds && !own) && inst.settled && inst.state === 'ready' && inst.spots && within(id === 'cbd' && inst.plan?.grow ? [-1130, -760, 420, 330] : BOXES[id] || inst.box || [0, 0, 0, 0], x, z, 60)) { open(id, inst).catch(e => { console.error('people', e); if (city?.inst === inst && !city.place) close(); }); return; }      // a city unloaded while it opened: try again, not no people for good
     }
     let asked = 0;
     function update(x, z, u, v, dt) {
