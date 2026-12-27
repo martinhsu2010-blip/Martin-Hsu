@@ -150,6 +150,8 @@ def memory(a, profile):
             inside = min(gc.heap(page, cdp)['total'] for _ in range(2)) / gc.MIB
             stats = page.evaluate("() => { const e = __VH.world2.east; return e ? {slice: e.stats.maxSliceMs, step: e.stats.maxStep, vertices: e.stats.peakVertices, overflow: e.stats.overflow, room: e.levels.at(-1)} : null; }")
             page.evaluate(AWAY)
+            # The people of the place one went to are still arriving, more or fewer at each visit: gone before the count, on both sides.
+            page.evaluate("() => { __VH.world2.people?.close(); S.draw(); }")
             rows.append([round(inside, 2), round(min(gc.heap(page, cdp)['total'] for _ in range(2)) / gc.MIB, 2)])
             counts.append(page.evaluate(gc.COUNTS))
         out[side] = dict(columns='inside MiB, after leaving MiB', rows=rows, counts=counts, stats=stats, errors=errors[:3])
@@ -196,9 +198,9 @@ def people(a, profile):
             total[q] = total.get(q, 0) + r[q]
         total['bad'] += r['bad']
         total['inside'].append([r['minIn'], r['mean'], r['maxIn']])
-    # Over the line and back: 60 m on each side the people are those of the ground one stands on.
+    # Over the line and back: 90 m before it and 60 m behind it the people are those of the ground one stands on.
     total['line'] = page.evaluate("""async () => { const L = await import('/js/world2/east/land.js'), out = [], x = 1536; let z = 1700; while (L.depthIn(x, z) < 0) z++;
-        for (const d of [-60, 60, -60]) { G.put(x, z + d); for (let i = 0; i < 1500 && !(i > 60 && G.P.city?.state === 'ready' && G.P.stats.inside > 0 && G.P.city.id === (d > 0 ? 'east' : 'west')); i++) { G.tick(1 / 60, i % 20 === 0); await G.wait(2); } out.push(G.P.city?.id || ''); } return out; }""")
+        for (const d of [-90, 60, -90]) { G.put(x, z + d); for (let i = 0; i < 1500 && !(i > 60 && G.P.city?.state === 'ready' && G.P.stats.inside > 0 && G.P.city.id === (d > 0 ? 'east' : 'west')); i++) { G.tick(1 / 60, i % 20 === 0); await G.wait(2); } out.push(G.P.city?.id || ''); } return out; }""")
     ctx.close()
     return total['samples'] >= 1000 and total['line'] == ['west', 'east', 'west'] and not any(total[q] for q in ('road', 'solid', 'water', 'off', 'stuck', 'overlap', 'pops', 'twins')) and not errors, dict(**total, errors=errors[:3])
 
