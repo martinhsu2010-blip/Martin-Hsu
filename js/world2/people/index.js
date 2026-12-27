@@ -144,11 +144,11 @@ export function installPeople({ THREE: T, scene, profile = '', player, state, su
             if (!kit.compiled) { kit.compiled = 1; const m = kit.list[0].mesh, b = k.order[0], u = m.material.people; m.geometry = b.geometry; u.uPeople.value = b.map; u.uMask.value = b.mask; m.visible = true; kit.far.show(true); renderer.initTexture(kit.patch.material.map); renderer.compile(kit.group, camera, scene); m.visible = false; kit.far.show(false); }
             const ok = [kit.list[0].mesh.material, kit.patch.material, kit.far.material].every(m => { const P = renderer.properties?.get(m).programs; if (P) for (const q of P.values()) if (q.isReady && !q.isReady()) return false; return true; }); if (ok) kit.compiled = 2; else return;
         }
-        if (k.order.length && (since >= 0 || ++turn % 3 === 0)) { const b = k.order[0]; if (!b.tiny) { renderer.initTexture(b.map); b.tiny = 1; } else if (b.tiny === 1) { renderer.initTexture(b.mask); b.tiny = 2; } else { kit.far.enter(renderer, b.tile = k.bodies.size, b); k.order.shift(); k.bodies.set(b.id, b); C.bodies.set(b.id, b); } }
+        if (k.order.length && (since >= 0 || ++turn % 3 === 0)) { const b = k.order[0]; if (!b.tiny) { renderer.initTexture(b.map); b.tiny = 1; } else if (b.tiny === 1) { renderer.initTexture(b.mask); b.tiny = 2; } else { kit.far.enter(renderer, b.tile = k.bodies.size, b); k.order.shift(); k.place.fit?.(k.clips, b); k.bodies.set(b.id, b); C.bodies.set(b.id, b); } }
         // Who has a mesh of his own keeps it against others who are hardly nearer.
         shown.length = 0; for (const p of C.people) { p.dye ||= colours(p); p.seen = inView(p); p.eye = hyp(p.x - e.x, p.z - e.z); p.veil = Math.min(p.fade, (REACH.sight - p.eye) / 6); p.rank = p.eye - (p.slot >= 0 ? p.lod ? 1.5 : 3 : 0); if (p.seen && p.veil > 0.01) shown.push(p); else p.drawn = false; }
         shown.sort(byDistance);
-        const spare = profile === 'PHONE_LOW' && k.place.spare, close = spare ? spare[0] : L.near, most = spare ? spare[0] + spare[1] : L.near + (L.lean && k.place.lean ? L.lean : L.mid); let near = 0, own = 0, n = 0, triangles = 0, cast = 0; const data = kit.bones.data, S = kit.patch.instanceMatrix.array, shared = kit.far; let sent = false;
+        const spare = profile === 'PHONE_LOW' && k.place.spare, close = spare ? spare[0] : L.near, most = spare ? spare[0] + spare[1] : L.near + (L.lean && k.place.lean ? L.lean : k.place.shore && L.people < 100 ? 2 : L.mid); let near = 0, own = 0, n = 0, triangles = 0, cast = 0; const data = kit.bones.data, S = kit.patch.instanceMatrix.array, shared = kit.far; let sent = false;
         for (const p of shown) { const l = near < close && own < most && p.eye < NEAR[p.slot >= 0 && p.lod === 0 ? 1 : 0] ? 0 : own < most && p.eye < MID[p.slot >= 0 ? 1 : 0] ? 1 : 2; if (l === 0) near++; if (l < 2) own++; p.lod = l; p.keeps = l < 2; }
         for (let i = 0; i < near0; i++) { const v = kit.list[i], p = v.who; if (p && !(p.slot === i && p.keeps && p.drawn && C.people.includes(p))) { if (p.slot === i) p.slot = -1; v.who = null; v.mesh.visible = v.mesh.castShadow = false; } }
         let open = 0; shared.begin();
@@ -169,7 +169,7 @@ export function installPeople({ THREE: T, scene, profile = '', player, state, su
             if (p.veil < 0.5) continue;
             // The patch lies on the slope of the ground.
             const o = n * 16, q = p.mode === 'sit' ? 0.7 : 0.78; if ((p.slopeT = (p.slopeT || 0) - dt) <= 0) { p.slopeT = p.eye < 30 ? 0.25 : 1; const y1 = k.nav.yAt(p.x + 0.5, p.z), y0 = k.nav.yAt(p.x - 0.5, p.z), z1 = k.nav.yAt(p.x, p.z + 0.5), z0 = k.nav.yAt(p.x, p.z - 0.5); p.gx = Math.abs(y1 - y0) < 0.5 ? y1 - y0 : 0; p.gz = Math.abs(z1 - z0) < 0.5 ? z1 - z0 : 0; }
-            S.fill(0, o, o + 16); S[o] = q; S[o + 1] = p.gx * q; S[o + 5] = 1; S[o + 9] = p.gz * q; S[o + 10] = q; S[o + 12] = p.x; S[o + 13] = p.y - p.dy + 0.018; S[o + 14] = p.z; S[o + 15] = 1; n++;
+            S.fill(0, o, o + 16); S[o] = q; S[o + 1] = p.gx * q; S[o + 5] = 1; S[o + 9] = p.gz * q; S[o + 10] = q; if (p.seat?.[4]) { const c = Math.cos(p.yaw), s = Math.sin(p.yaw); S[o] = c * q; S[o + 2] = -s * q; S[o + 1] = (p.gx * c - p.gz * s) * q; S[o + 8] = s * 1.9; S[o + 10] = c * 1.9; S[o + 9] = (p.gx * s + p.gz * c) * 1.9; } S[o + 12] = p.x; S[o + 13] = p.y - p.dy + 0.018; S[o + 14] = p.z; S[o + 15] = 1; n++;
         }
         triangles += shared.end(); stats.shared = shared.count;
         kit.patch.count = n; kit.patch.visible = n > 0; if (n) kit.patch.instanceMatrix.needsUpdate = true; if (sent) kit.bones.texture.needsUpdate = true;
