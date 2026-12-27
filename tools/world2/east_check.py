@@ -29,9 +29,10 @@ gc.SETUP = gc.SETUP.replace("'tokyo', 'west']", "'tokyo', 'west', 'east']")
 # Views of the older cities, near the district and looking at it: what they cost without and with it.
 gc.OLD_VIEWS = dict(gs_e5=[1080, 4, 1720, 1090, 4, 1800], gs_e88=[1536, 4, 1700, 1536, 6, 1800], gs_e80=[1594, 4, 1700, 1600, 6, 1800], gs_hill=[1330, 60, 1560, 1450, 5, 1900], gs_beach=[1980, 6, 1560, 1960, 6, 1800],
                     gs_north=[1500, 30, 1300, 1500, 10, 1900], bay_crescent=[1240, 4, 2090, 1400, 8, 2080], bay_boulevard=[1400, 5, 2290, 1520, 8, 2270], bay_roofs=[1180, 90, 2200, 1500, 5, 2050], bay_heart=[1015, 7, 2092, 1400, 20, 2050], vice=[1938, 5, 1700, 1936, 10, 1840])
-gc.BUDGET = """async views => { const rows = []; S.scan = false; C.car(false);
-  for (const [name, v] of views) for (const night of [0, 1]) { C.hour(night ? 21.5 : 13); C.fov = v.fov || 62; await C.view(C.eye(v)); C.count(); const all = C.count(); rows.push([name + (night ? ' night' : ' day'), ...all, ...all]); }
-  const e = __VH.world2.east; return {rows, stats: e ? {...e.stats, slices: undefined} : {overflow: 0}}; }"""
+gc.BUDGET = """async views => { const rows = [], crowd = [];
+  const full = async v => { const w = __VH.world2, P = w.people; if (!w.east || !P) return; for (let i = 0; i < 400; i++) { const s = P.stats; if (i > 60 && P.city?.id !== 'east') break; if (P.city?.id === 'east' && P.city.state === 'ready' && !P.city.order.length && s.inside >= s.wanted * 0.8) break; w.update(v[0], v[2], 1 / 60); if (i % 10 === 0) { C.set(v); S.draw(); } await new Promise(r => setTimeout(r, 1)); } C.set(v); }; S.scan = false; C.car(false);
+  for (const [name, v] of views) for (const night of [0, 1]) { C.hour(night ? 21.5 : 13); C.fov = v.fov || 62; await C.view(C.eye(v)); await full(C.eye(v)); C.count(); const all = C.count(); crowd.push(__VH.world2.people?.stats.inside || 0); rows.push([name + (night ? ' night' : ' day'), ...all, ...all]); }
+  const e = __VH.world2.east; return {rows, crowd: [Math.min(...crowd), Math.max(...crowd)], stats: e ? {...e.stats, slices: undefined} : {overflow: 0}}; }"""
 
 
 def budget(a, profile):
@@ -44,7 +45,7 @@ def budget(a, profile):
     calls, triangles = gc.LIMIT[profile]
     rows = [q[:3] for q in r['rows']]
     over = [q for q in rows if q[1] > calls or q[2] > triangles]
-    return not over and not r['stats']['overflow'] and not errors, dict(limit=[calls, triangles], worst=[max(q[1] for q in rows), max(q[2] for q in rows)], over=over, rows=rows, stats=r['stats'], errors=errors[:3])
+    return not over and not r['stats']['overflow'] and not errors, dict(limit=[calls, triangles], worst=[max(q[1] for q in rows), max(q[2] for q in rows)], over=over, people=r['crowd'], rows=rows, stats=r['stats'], errors=errors[:3])
 
 
 # ---- off
@@ -167,7 +168,7 @@ for name in ('gate', 'frame'):
 # Walkers come and go by chance and cost up to ten draws: out of the picture on both sides here (budget counts them).
 def old(a, profile):
     keep = gc.BUDGET
-    gc.BUDGET = keep.replace("C.count(); const all", "{ const g = __VH.world2.people?.group; if (g?.parent) g.parent.remove(g); } C.count(); const all", 1)
+    gc.BUDGET = keep.replace("C.count(); const all", "{ const g = __VH.world2.people?.kit?.group; if (g?.parent) g.parent.remove(g); } C.count(); const all", 1)
     assert gc.BUDGET != keep
     views, (part, parts) = gc.OLD_VIEWS, map(int, a.part.split('/'))
     gc.OLD_VIEWS = {n: v for i, (n, v) in enumerate(views.items()) if i % parts == part}
@@ -195,8 +196,11 @@ def people(a, profile):
             total[q] = total.get(q, 0) + r[q]
         total['bad'] += r['bad']
         total['inside'].append([r['minIn'], r['mean'], r['maxIn']])
+    # Over the line and back: 60 m on each side the people are those of the ground one stands on.
+    total['line'] = page.evaluate("""async () => { const L = await import('/js/world2/east/land.js'), out = [], x = 1536; let z = 1700; while (L.depthIn(x, z) < 0) z++;
+        for (const d of [-60, 60, -60]) { G.put(x, z + d); for (let i = 0; i < 1500 && !(i > 60 && G.P.city?.state === 'ready' && G.P.stats.inside > 0 && G.P.city.id === (d > 0 ? 'east' : 'west')); i++) { G.tick(1 / 60, i % 20 === 0); await G.wait(2); } out.push(G.P.city?.id || ''); } return out; }""")
     ctx.close()
-    return total['samples'] >= 1000 and not any(total[q] for q in ('road', 'solid', 'water', 'off', 'stuck', 'overlap', 'pops', 'twins')) and not errors, dict(**total, errors=errors[:3])
+    return total['samples'] >= 1000 and total['line'] == ['west', 'east', 'west'] and not any(total[q] for q in ('road', 'solid', 'water', 'off', 'stuck', 'overlap', 'pops', 'twins')) and not errors, dict(**total, errors=errors[:3])
 
 
 gc_old = gc.GATES['old']
