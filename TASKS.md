@@ -1043,3 +1043,5 @@ vh-2026-12-27-08 (D-414): T-052 stage 1 behind `?coast=1`; Martin to test frame 
 vh-2026-12-27-09 (D-415): uptown on by default.
 
 vh-2026-12-27-10 (D-416): new upstream river water; Martin to check on the phone.
+
+vh-2026-12-27-11 (D-417): the beach on by default; the phone test of -08 and -10 passed.

@@ -68,7 +68,7 @@ def apart(a, b):
 
 def cb1(a, profile):
     part, parts = map(int, a.part.split('/'))
-    pairs, rows, files, wrong, errors, pictures = [('?world=2&west=1', 'west'), ('?world=2&west=1&coast=0', 'coast0'), ('', 'default')][part::parts], {}, {}, [], [], {}
+    pairs, rows, files, wrong, errors, pictures = [('?world=2&west=1', 'west'), ('?world=2&west=1&coast=0', 'coast0'), ('?coast=0', 'default')][part::parts], {}, {}, [], [], {}
     for query, name in pairs:
         for main in (False, True):
             seen, new = [], a.browser.new_context
