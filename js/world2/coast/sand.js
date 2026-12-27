@@ -45,37 +45,39 @@ varying vec2 vShore;
 ${SHADE}
 ${WAVES}
 ${SKY}
-float soft( vec2 p ) { return texture2D( uRipple, p ).b; }
+float soft( vec2 p ) { return textureLod( uRipple, p, 0.0 ).b; }      // smooth by itself: no mipmaps, no derivatives, so it may stand in a branch
 void main() {
     vec2 p = vWorld.xz; float land = - vShore.x, dist = length( cameraPosition - vWorld ); vec3 V = ( cameraPosition - vWorld ) / max( dist, 0.01 );
     // Wet: what the last waves have reached; it dries behind them, a damp band stays.
-    float broken = ( soft( p / 9.0 ) - 0.5 ) * 0.9 + ( soft( p / 2.3 ) - 0.5 ) * 0.35; vec4 run = runUp( vWorld.z, uTime ); float l = land + broken * 0.6;
+    float broken = ( soft( p / 9.0 ) - 0.5 ) * 0.9 + ( soft( p / 2.3 ) - 0.5 ) * 0.35; vec4 run = vec4( - 20.0, - 20.0, - 20.0, 1.0 ); if ( land < ${f(WAVE.run + 3)} ) run = runUp( vWorld.z, uTime ); float l = land + broken * 0.6;
     float fresh = max( smoothstep( 0.25, -0.15, l - run.y ), smoothstep( 0.25, -0.15, l - run.z ) * ( 1.0 - 0.55 * run.w ) ), damp = smoothstep( 2.6, 0.2, l - ${f(WAVE.run)} + broken * 1.4 ), wet = max( fresh, 0.55 * damp );
     float film = smoothstep( 0.1, -0.3, l - run.y ) * smoothstep( 0.95, 0.35, run.w ) * step( -0.2, land );
     float dry = smoothstep( 5.0, 11.0, l );
     // Slopes: grain, ripples (strong and broad under water, low and in patches where it is dry), feet, tyres.
     float near = 1.0 - smoothstep( 14.0, 70.0, dist ), patches = smoothstep( 0.42, 0.68, soft( p / 31.0 + 0.3 ) );
-    vec4 g = texture2D( uGrain, p / 1.13 ), r = texture2D( uRipple, p / 4.7 + 0.02 * vec2( broken ) ), r2 = texture2D( uRipple, vec2( p.y, p.x ) / 13.7 + 0.31 );
+    // What only shows close by, or only on the dry sand, is read only there.
+    vec4 g = vec4( 0.5 ), feet = g, more = g; float tone = 0.5; if ( near > 0.0 ) { g = texture2D( uGrain, p / 1.13 ); tone = texture2D( uGrain, p / 0.41 ).b; feet = texture2D( uPrint, p / 7.0 );${low ? '' : ' more = texture2D( uPrint, vec2( p.y, - p.x ) / 9.1 + 0.37 );'} }
+    vec4 r = texture2D( uRipple, p / 4.7 + 0.02 * vec2( broken ) ), r2 = texture2D( uRipple, vec2( p.y, p.x ) / 13.7 + 0.31 );
     float ripples = mix( smoothstep( 0.0, 1.2, - land ) * 0.9, 0.28 + 0.62 * patches, step( 0.0, land ) * dry ) * ( land > 0.0 ? dry : 1.0 );
     vec2 slope = ( g.rg - 0.5 ) * ( 0.85 - 0.6 * wet ) * near + ( ( r.rg - 0.5 ) * 0.62 * ripples + ( r2.gr - 0.5 ) * 0.34 * dry ) * mix( 0.42, 1.0, smoothstep( 0.10, 0.62, uSunDir.y ) );      // a low sun draws them long enough
-    float trod = smoothstep( 0.36, 0.60, soft( p / 47.0 + 0.7 ) + 0.10 * dry ) * smoothstep( 0.7, 1.8, land - run.x ) * ( 1.0 - 0.5 * fresh ) * ( 1.0 - 0.65 * smoothstep( 24.0, 60.0, land ) ); vec4 feet = texture2D( uPrint, p / 7.0 ); float hole = 0.0;
+    float trod = smoothstep( 0.36, 0.60, soft( p / 47.0 + 0.7 ) + 0.10 * dry ) * smoothstep( 0.7, 1.8, land - run.x ) * ( 1.0 - 0.5 * fresh ) * ( 1.0 - 0.65 * smoothstep( 24.0, 60.0, land ) ); float hole = 0.0;
     slope += ( feet.rg - 0.5 ) * 2.1 * trod * near; hole = ( feet.b - 0.5 ) * trod;
-${low ? '' : `    vec4 more = texture2D( uPrint, vec2( p.y, - p.x ) / 9.1 + 0.37 ); float crowd = trod * smoothstep( 0.45, 0.7, soft( p / 23.0 ) ); slope += ( more.rg - 0.5 ) * 1.9 * crowd * near; hole = max( hole, ( more.b - 0.5 ) * crowd );`}
+${low ? '' : `    float crowd = trod * smoothstep( 0.45, 0.7, soft( p / 23.0 ) ); slope += ( more.rg - 0.5 ) * 1.9 * crowd * near; hole = max( hole, ( more.b - 0.5 ) * crowd );`}
     // The lifeguards' car drives along the berm, up and down.
-    for ( int i = 0; i < 2; i ++ ) { float k = float( i ), o = land - ( 17.4 + 4.2 * k + 1.7 * sin( vWorld.z / ( 31.0 + 9.0 * k ) + k * 2.0 ) ), e = abs( abs( o ) - 0.78 ), in_ = smoothstep( 0.17, 0.12, e ) * smoothstep( 0.30, 0.44, soft( p / 19.0 + k ) ) * dry; if ( in_ > 0.0 ) { float side = ( abs( o ) - 0.78 ) * sign( o ), tread = sin( ( vWorld.z + 0.55 * abs( side ) * 2.0 ) * 48.0 ); slope += vec2( smoothstep( 0.08, 0.15, e ) * sign( side ) * 0.6, tread * 0.42 * near ) * in_; hole = max( hole, 0.24 * in_ ); } }
+    for ( int i = 0; i < 2; i ++ ) { float k = float( i ), o = land - ( 17.4 + 4.2 * k + 1.7 * sin( vWorld.z / ( 31.0 + 9.0 * k ) + k * 2.0 ) ), e = abs( abs( o ) - 0.78 ), in_ = smoothstep( 0.17, 0.12, e ) * dry; if ( in_ > 0.0 ) { in_ *= smoothstep( 0.30, 0.44, soft( p / 19.0 + k ) ); float side = ( abs( o ) - 0.78 ) * sign( o ), tread = sin( ( vWorld.z + 0.55 * abs( side ) * 2.0 ) * 48.0 ); slope += vec2( smoothstep( 0.08, 0.15, e ) * sign( side ) * 0.6, tread * 0.42 * near ) * in_; hole = max( hole, 0.24 * in_ ); } }
     slope *= mix( 1.0, 0.35, fresh ); slope *= mix( 0.62, 1.0, smoothstep( 0.10, 0.60, uSunDir.y ) ); vec3 N = normalize( vNorm + vec3( - slope.x, 0.0, - slope.y ) );
     // Light: as in the city.
     vec3 amb = mix( uGround, uSky, 0.5 * N.y + 0.5 ) + uSunCol * vec3( 0.105, 0.100, 0.094 ) * ( 0.3 + 0.7 * max( uSunDir.y, 0.0 ) ) * ( 1.0 - 0.6 * abs( N.y ) ); float sun = dot( N, uSunDir ), shade = 1.0; vec3 light = amb * ( 1.0 - 0.55 * max( hole, 0.0 ) );
     if ( sun > 0.0 ) { shade = getShadowMask(); light += uSunCol * sun * shade; }
-    vec4 lamp = texture2D( uGlow, ( p - uGlowAt.xy ) * uGlowAt.zw ); light += uNight * ( vec3( 0.012, 0.016, 0.026 ) + lamp.rgb * lamp.rgb * 1.9 );
+    if ( uNight > 0.02 ) { vec4 lamp = texture2D( uGlow, ( p - uGlowAt.xy ) * uGlowAt.zw ); light += uNight * ( vec3( 0.012, 0.016, 0.026 ) + lamp.rgb * lamp.rgb * 1.9 ); }
     // Colour: pale and warm when dry, grey-brown when wet; heavy dark grains lie in the troughs.
-    float tone = texture2D( uGrain, p / 0.41 ).b, broad = soft( p / 61.0 ) * 0.6 + soft( p / 17.0 + 0.4 ) * 0.4; vec3 c = mix( vec3( 0.60, 0.455, 0.29 ), vec3( 0.71, 0.565, 0.385 ), broad ); c *= 0.86 + 0.28 * mix( 0.5, tone, near ); c *= 1.0 - 0.10 * ( 1.0 - r.a ) * ripples; c *= 1.0 - 0.12 * smoothstep( 0.62, 0.9, g.a ) * near;
-    float wrack = smoothstep( 0.5, 0.0, abs( l - ${f(WAVE.run + 1.1)} - 0.9 * sin( vWorld.z * 0.13 ) - 0.5 * broken ) ) * smoothstep( 0.45, 0.7, soft( p * vec2( 1.3, 0.35 ) ) ); c = mix( c, vec3( 0.20, 0.155, 0.10 ), 0.45 * wrack );
+    float broad = soft( p / 61.0 ) * 0.6 + soft( p / 17.0 + 0.4 ) * 0.4; vec3 c = mix( vec3( 0.60, 0.455, 0.29 ), vec3( 0.71, 0.565, 0.385 ), broad ); c *= 0.86 + 0.28 * mix( 0.5, tone, near ); c *= 1.0 - 0.10 * ( 1.0 - r.a ) * ripples; c *= 1.0 - 0.12 * smoothstep( 0.62, 0.9, g.a ) * near;
+    if ( l < ${f(WAVE.run + 3.6)} ) { float wrack = smoothstep( 0.5, 0.0, abs( l - ${f(WAVE.run + 1.1)} - 0.9 * sin( vWorld.z * 0.13 ) - 0.5 * broken ) ) * smoothstep( 0.45, 0.7, soft( p * vec2( 1.3, 0.35 ) ) ); c = mix( c, vec3( 0.20, 0.155, 0.10 ), 0.45 * wrack ); }
     c *= mix( vec3( 1.0 ), vec3( 0.40, 0.385, 0.38 ), wet );
     vec3 o = c * light;
     // The film mirrors the sky; wet sand a little.
-    float g1 = 1.0 - max( dot( normalize( mix( N, vNorm, 0.75 ) ), V ), 0.0 ), g5 = g1 * g1; g5 *= g5 * g1; vec3 R = reflect( - V, normalize( mix( N, vNorm, 0.6 + 0.35 * film ) ) ); R.y = abs( R.y );
-    o = mix( o, skyAt( R ) * ( 0.75 + 0.25 * shade ), ( 0.05 + 0.80 * g5 ) * ( 0.30 * fresh + 0.62 * film ) );
+    if ( fresh + film > 0.0 ) { float g1 = 1.0 - max( dot( normalize( mix( N, vNorm, 0.75 ) ), V ), 0.0 ), g5 = g1 * g1; g5 *= g5 * g1; vec3 R = reflect( - V, normalize( mix( N, vNorm, 0.6 + 0.35 * film ) ) ); R.y = abs( R.y );
+    o = mix( o, skyAt( R ) * ( 0.75 + 0.25 * shade ), ( 0.05 + 0.80 * g5 ) * ( 0.30 * fresh + 0.62 * film ) ); }
     vec3 H = normalize( uSunDir + V ); float glint = step( 0.985, g.a ) * pow( max( dot( normalize( N + ( g.rgb - 0.5 ) * 1.4 ), H ), 0.0 ), 60.0 ) * ( 1.0 - smoothstep( 6.0, 22.0, dist ) ); o += uSunCol * glint * shade * 0.8;
     gl_FragColor = vec4( o, 1.0 );
 #include <tonemapping_fragment>

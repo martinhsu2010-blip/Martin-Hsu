@@ -169,7 +169,8 @@ def cb4(a, profile):
     return not r['bad'] and not errors, dict(part=a.part, **r, errors=errors[:3])
 
 
-COUNT = """async ([views, hours]) => { const out = []; for (const [n, v] of views) for (const h of hours) { C.hour(h); await K.at(v); K.bare(); const c = C.count(), s = __VH.world2.people?.stats; out.push([n, h, ...c, s?.inside ?? 0, s?.draws ?? 0, Math.round(s?.triangles ?? 0)]); } return [out, K.cars.length]; }"""
+# Away from the coast the other cities go on loading for a while: counted when two looks 8 s apart agree.
+COUNT = """async ([views, hours]) => { const out = []; for (const [n, v] of views) for (const h of hours) { C.hour(h); await K.at(v); K.bare(); let c = C.count(); if (v.away) for (const t0 = performance.now(); performance.now() - t0 < 60000;) { const t1 = performance.now(); while (performance.now() - t1 < 8000) { __VH.world2.update(v.p[0], v.p[2], 1 / 30); await C.wait(5); } await K.at(v); K.bare(); const d = C.count(), same = Math.abs(d[0] - c[0]) < 3 && Math.abs(d[1] - c[1]) < 9000; c = d; if (same) break; } const s = __VH.world2.people?.stats; out.push([n, h, ...c, s?.inside ?? 0, s?.draws ?? 0, Math.round(s?.triangles ?? 0)]); } return [out, K.cars.length]; }"""
 
 
 def cb5(a, profile):
