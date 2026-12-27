@@ -7,14 +7,13 @@
 //   furniture   shared instanced meshes, refilled with what stands in front of the camera.
 //
 // Planning, geometry and painting run in worker.js; without a worker the same jobs run here in slices.
-import { EDGE, SQ, STREETS, HEADS, dig, floorAt, waterAt, setBasins } from './land.js';
+import { EDGE, SQ, STREETS, HEADS, JOINS, dig, floorAt, waterAt, setBasins } from './land.js';
 import { geometry, lin } from './mesh.js';
 import { createMaterials, layerTexture, lightMaterials, mirrorSky } from './material.js';
 import { createFountains, design } from '../fountains.js';
 import { PAINT, CLOTH, POTS } from './props.js';
 
 export { dig, floorAt, waterAt };
-const CENTRE = [(EDGE.west + EDGE.east) / 2, 930];
 export const REACH = { load: 900, turn: 250, unload: 1150, bodies: 75, hysteresis: 14, maxBodies: 34, sliceMs: 3, mid: 330, midLow: 150, near: 95, nearLow: 42, hyst: 24 };
 // Furniture: radius, capacity, casts a shadow, share of the radius on small phones.
 export const PROPS = { tree: [105, 90, 1], blossom: [105, 90, 1], lamp: [120, 70, 1], bench: [70, 50, 0], bistro: [120, 150, 1], square: [120, 150, 1], high: [60, 40, 0], menu: [50, 40, 0], flowers: [50, 30, 0], fruit: [50, 40, 0], books: [50, 30, 0], planters: [50, 30, 0], planter: [70, 40, 0], pot: [48, 60, 0], bollard: [60, 90, 0], car: [130, 70, 1], stall: [210, 233, 1], goods: [62, 84, 0], pool: [130, 240, 0] };
@@ -25,8 +24,18 @@ const basinsOf = list => list.map(f => { const o = design(f).pools.reduce((a, b)
 function dropArray() { this.array = null; }
 export const SPAWN = [SQ.river.x + 17, SQ.river.z - 17], ICON = '\u{26F2}';
 
-export function installOld({ THREE: T, CANNON: C, scene, physicsWorld, profile = '', material = null, sunVector = null, sunLight = null, bodyCap = null, sky = null, onPlan = null }) {
-    const device = profile.split('_')[0], low = profile === 'PHONE_LOW', fine = !low, size = low ? 128 : 256, midR = low ? REACH.midLow : REACH.mid, nearR = low ? REACH.nearLow : REACH.near;
+// What this file streams: the old town, or another quarter that is planned and built the same way (../uptown/index.js).
+const OLD = {
+    name: 'old town', centre: [(EDGE.west + EDGE.east) / 2, 930], spawn: SPAWN, heads: HEADS, setBasins, open: () => new Worker(new URL('./worker.js', import.meta.url), { type: 'module' }), jobs: () => import('./jobs.js'),
+    plan: () => JOINS.length ? { joins: JOINS } : undefined,
+    map: plan => ({ blocks: plan.blocks, streets: STREETS.concat(JOINS).map(s => [s.line, s.h, s.loop]), greens: [[SQ.park.x, SQ.park.z, 97], [SQ.dome.x, SQ.dome.z, 100], [SQ.crescent.x, SQ.crescent.z, 28]] }),
+    away: (x, z) => Math.hypot(Math.max(EDGE.west - x, 0, x - EDGE.east), Math.max(590 - z, 0, z - EDGE.south))
+};
+// The painted layers are the same for both; they are kept once while either is there.
+const ATLAS = { texture: null, users: 0 };
+export function installOld({ THREE: T, CANNON: C, scene, physicsWorld, profile = '', material = null, sunVector = null, sunLight = null, bodyCap = null, sky = null, onPlan = null, town = OLD }) {
+    const { name: NAME, centre: CENTRE, away, setBasins } = town, POOLS = town.pools ? { ...PROPS, ...town.pools } : PROPS, leafy = id => id === 'tree' || id === 'blossom' || !!town.pools && id in town.pools;
+    const device = profile.split('_')[0], low = profile === 'PHONE_LOW', fine = !low, size = low ? 128 : 256, reachR = low ? REACH.midLow : REACH.mid, nearR = low ? REACH.nearLow : REACH.near;
     const stats = { builds: 0, disposals: 0, maxSliceMs: 0, maxStep: '', planMs: 0, live: 0, peak: 0, dropped: 0, bodiesMade: 0, ready: false, sectors: 0, cells: 0, pending: 0, overflow: 0, triangles: 0, fillMs: 0, maxFillMs: 0, texture: size * 4, layers: 0, worker: true };
     let state = 'idle', city = null, kit = null, kept = null, renderer = null, view = null, hemi = null, gen = 0;
 
@@ -36,7 +45,7 @@ export function installOld({ THREE: T, CANNON: C, scene, physicsWorld, profile =
     function stop() { if (worker) worker.terminate(); }
     function job(name, args) {
         if (worker === null) {
-            try { worker = new Worker(new URL('./worker.js', import.meta.url), { type: 'module' }); worker.onmessage = ({ data }) => { const w = waiting.get(data.id); if (!w) return; waiting.delete(data.id); if (data.error) { stats.error = data.error; here(w); } else w.done(data.value); }; worker.onerror = e => { e.preventDefault?.(); stop(); worker = false; stats.worker = false; const all = [...waiting.values()]; waiting.clear(); all.forEach(here); }; }
+            try { worker = town.open(); worker.onmessage = ({ data }) => { const w = waiting.get(data.id); if (!w) return; waiting.delete(data.id); if (data.error) { stats.error = data.error; here(w); } else w.done(data.value); }; worker.onerror = e => { e.preventDefault?.(); stop(); worker = false; stats.worker = false; const all = [...waiting.values()]; waiting.clear(); all.forEach(here); }; }
             catch (_) { worker = false; stats.worker = false; }
         }
         return new Promise(done => { const w = { name, args, done }; if (worker) { const id = ++serial; waiting.set(id, w); worker.postMessage({ id, job: name, args }); } else here(w); });
@@ -44,7 +53,7 @@ export function installOld({ THREE: T, CANNON: C, scene, physicsWorld, profile =
     function slice(ms) {
         const t0 = performance.now();
         while (slow.length || current) {
-            if (!jobs) { if (jobs === null) { jobs = false; import('./jobs.js').then(m => { jobs = m; }); } return; }
+            if (!jobs) { if (jobs === null) { jobs = false; town.jobs().then(m => { jobs = m; }); } return; }
             if (!current) { const w = slow.shift(); current = { w, it: jobs.JOBS[w.name](w.args || {}) }; }
             const r = current.it.next();
             if (r.done) { current.w.done(r.value.value); current = null; }
@@ -102,7 +111,7 @@ export function installOld({ THREE: T, CANNON: C, scene, physicsWorld, profile =
     // ---- meshes
     const EVERY = new T.Sphere(new T.Vector3(CENTRE[0], 20, CENTRE[1]), 640);
     const round = (b, y0, y1) => new T.Sphere(new T.Vector3((b[0] + b[1]) / 2, (y0 + y1) / 2, (b[2] + b[3]) / 2), Math.hypot(b[1] - b[0], b[3] - b[2], y1 - y0) / 2 + 2);
-    function dress(mesh, name, { cast = false, receive = false, order = 0 } = {}) { mesh.name = 'W2 old town ' + name; mesh.matrixAutoUpdate = false; mesh.castShadow = cast; mesh.receiveShadow = receive; mesh.renderOrder = order; return mesh; }
+    function dress(mesh, name, { cast = false, receive = false, order = 0 } = {}) { mesh.name = `W2 ${NAME} ` + name; mesh.matrixAutoUpdate = false; mesh.castShadow = cast; mesh.receiveShadow = receive; mesh.renderOrder = order; return mesh; }
     const once = g => { for (const a of [...Object.values(g.attributes), g.index]) if (a && !a.isInstancedBufferAttribute) a.onUpload(dropArray); return g; };
     // All solids run one program: a single mesh is a pool of one.
     function single(p, mat, name, sphere, options) {
@@ -137,32 +146,36 @@ export function installOld({ THREE: T, CANNON: C, scene, physicsWorld, profile =
     }
     function* steps() {
         state = 'loading';
-        step = 'plan'; const plan = yield job('plan');
+        step = 'plan'; const plan = yield job('plan', town.plan());
         setBasins(basinsOf(plan.water));
         city = plan; bodies = new Array(plan.spots.length).fill(null); live = new Uint8Array(plan.spots.length); stats.planMs = plan.planMs; lastX = NaN;
-        if (onPlan) { onPlan({ blocks: plan.blocks, streets: STREETS.map(s => [s.line, s.h, s.loop]), greens: [[SQ.park.x, SQ.park.z, 97], [SQ.dome.x, SQ.dome.z, 100], [SQ.crescent.x, SQ.crescent.z, 28]] }); onPlan = null; }
-        const [paint, data] = yield Promise.all([job('paint', { size }), job('water', { fine })]); step = 'materials';
-        const texture = layerTexture(T, paint, size, device === 'DESKTOP' ? 8 : low ? 1 : 4), mats = kept || (kept = createMaterials(T, texture, low)); stats.layers = texture.image.depth; mats.shared.uLayers.value = texture;
+        if (town.pools) { yield; step = 'map'; }
+        if (onPlan) { onPlan(town.map(plan)); onPlan = null; }
+        const [paint, data] = yield Promise.all([ATLAS.texture ? null : job('paint', { size }), job('water', { fine })]); step = 'materials';
+        if (!ATLAS.texture) ATLAS.texture = layerTexture(T, paint || (yield job('paint', { size })), size, device === 'DESKTOP' ? 8 : low ? 1 : 4); ATLAS.users++;
+        const texture = ATLAS.texture, mats = kept || (kept = createMaterials(T, texture, low)); stats.layers = texture.image.depth; mats.shared.uLayers.value = texture;
         kit = { group: new T.Group(), texture, mats, queue: [], sectors: plan.sectors.map(s => ({ ...s, far: null, mid: null, ground: null, asked: false, d: Infinity })), cells: plan.cells.map(c => ({ ...c, mesh: null, asked: false, d: Infinity })), props: {}, x: NaN, z: NaN, fx: 0, fz: 0, compiled: false };
-        kit.group.name = 'W2 old town'; kit.group.matrixAutoUpdate = false; stats.triangles = 0;
+        if (town.leaves) { const n = low ? 256 : 384; step = 'leaves'; kit.leaves = layerTexture(T, yield job('leaves', { size: n }), n, device === 'DESKTOP' ? 8 : low ? 1 : 4); if (town.whole && !kept.sets) { kept.sets = true; const f = 'iCell.w > 3.5 && iCell.w < 4.5'; if (!mats.leaf.vertexShader.includes(f)) throw Error('leaf shader'); mats.leaf.vertexShader = mats.leaf.vertexShader.replace(f, '( iCell.w > 3.5 && iCell.w < 4.5 || iCell.w > 1.5 && iCell.w < 2.5 )'); } mats.leaf.uniforms.uLayers = mats.leafDepth.uniforms.uLayers = { value: kit.leaves }; if (renderer?.initTexture) renderer.initTexture(kit.leaves); }
+        kit.group.name = 'W2 ' + NAME; kit.group.matrixAutoUpdate = false; stats.triangles = 0;
         if (renderer?.initTexture) { yield; step = 'texture'; renderer.initTexture(texture); }
         yield; step = 'fountains';
-        kit.fountains = createFountains(T, { shared: mats.shared, features: plan.water, data, low, name: 'old town', order: -1, kept: mats.water ||= {} });
+        kit.fountains = createFountains(T, { shared: mats.shared, features: plan.water, data, low, name: NAME, order: -1, kept: mats.water ||= {} });
         mats.shared.uTime = kit.fountains.time;
         for (const m of [mats.solid, mats.leaf, mats.ground]) m.uniforms.uTime = kit.fountains.time;
         for (const m of kit.fountains.meshes) add(m);
         // The nearest sectors first.
-        for (const s of kit.sectors.slice().sort((a, b) => a.d - b.d || b.id - a.id)) { const p = yield job('far', { id: s.id, fine }); step = 'far'; s.far = add(single(p, mats.solid, 'far ' + s.id, round(s.box, ...s.y), { order: -4 })); stats.triangles += s.far.tris; }
+        if (town.whole) { const p = yield job('whole', { ids: kit.sectors.map(s => s.id), fine }); step = 'far'; together(p); }
+        else for (const s of kit.sectors.slice().sort((a, b) => a.d - b.d || b.id - a.id)) { const p = yield job('far', { id: s.id, fine }); step = 'far'; s.far = add(single(p, mats.solid, 'far ' + s.id, round(s.box, ...s.y), { order: -4 })); stats.triangles += s.far.tris; }
         const P = yield job('props', { fine }); step = 'props';
-        for (const id in PROPS) {
-            const [, cap, cast] = PROPS[id], leafy = id === 'tree' || id === 'blossom', g = id === 'pool' ? quad() : geometry(T, P[id]);
-            const m = kit.props[id] = add(pool(g, leafy ? mats.leaf : id === 'pool' ? mats.pool : mats.solid, id, cap, { cast: !!cast && (!low || leafy), order: id === 'pool' ? 2 : -3 }, P[id] ? P[id].index.length / 3 : 2));
-            if (leafy) m.customDepthMaterial = mats.leafDepth;
-            if (id === 'bistro' || id === 'fruit') yield;
+        for (const id in POOLS) {
+            const [, cap, cast] = POOLS[id], leaf = leafy(id), g = id === 'pool' ? quad() : geometry(T, P[id]);
+            const m = kit.props[id] = add(pool(g, leaf ? mats.leaf : id === 'pool' ? mats.pool : mats.solid, id, cap, { cast: !!cast && (!low || leaf), order: id === 'pool' ? 2 : -3 }, P[id] ? P[id].index.length / 3 : 2));
+            if (leaf) m.customDepthMaterial = mats.leafDepth;
+            if (id === 'bistro' || id === 'fruit' || town.pools) yield;
         }
-        for (const id of ['tree', 'blossom']) {     // the far trees: always there, folded away inside the circle of the near ones
-            const list = city.props[id], m = add(pool(geometry(T, P[id + 'Far']), mats.leaf, id + 's far', list.length, { order: -3 }, P[id + 'Far'].index.length / 3)); m.pooled = false;
-            list.forEach(([x, z, ry, s, y], i) => { place(m.instanceMatrix.array, i * 16, x, y, z, ry, s); tint(id, x, z, m.instanceColor.array, i * 3); m.geometry.attributes.iCell.array.set([0, 0, x * 0.13 + z * 0.09, 2], i * 4); });
+        for (const id of town.whole ? ['tree'] : ['tree', 'blossom']) {     // the far trees: always there, folded away inside the circle of the near ones
+            const sets = town.whole ? city.props.tree.length : 0, list = sets ? [...city.props.tree, ...city.props.blossom] : city.props[id], m = add(pool(geometry(T, P[id + 'Far']), mats.leaf, id + 's far', list.length, { order: -3 }, P[id + 'Far'].index.length / 3)); m.pooled = false;
+            list.forEach(([x, z, ry, s, y], i) => { place(m.instanceMatrix.array, i * 16, x, y, z, ry, s); tint(sets && i >= sets ? 'blossom' : id, x, z, m.instanceColor.array, i * 3); m.geometry.attributes.iCell.array.set([sets ? i < sets ? 1 : 2 : 0, 0, x * 0.13 + z * 0.09, 2], i * 4); });
             m.count = list.length; stats.triangles += m.count * m.tris; yield;
         }
         state = 'ready'; stats.builds++;
@@ -189,12 +202,24 @@ export function installOld({ THREE: T, CANNON: C, scene, physicsWorld, profile =
         if (!kit.queue.length && state === 'ready') stats.ready = true;
     }
 
+    // The far sectors of a town in one mesh: those that are shown come first in its index, the rest is not drawn.
+    function together(p) {
+        const g = geometry(T, p, EVERY); for (const a of Object.values(g.attributes)) a.onUpload(dropArray); g.setAttribute('iCell', new T.InstancedBufferAttribute(new Float32Array(4), 4)); g.index.setUsage(T.DynamicDrawUsage);
+        const m = new T.InstancedMesh(g, kit.mats.solid, 1); m.setMatrixAt(0, new T.Matrix4()); m.setColorAt(0, new T.Color(1, 1, 1)); m.boundingSphere = EVERY; m.tris = p.index.length / 3; kit.whole = add(dress(m, 'far', { order: -4 })); kit.ranges = p.ranges.map(([at, n], i) => ({ at, n, i }));
+        kit.sectors.forEach((s, i) => { let on = true; s.far = { tris: p.ranges[i][1] / 3, wait: false, shown: true, get visible() { return on; }, set visible(v) { if (v !== on) { on = v; kit.dirty = true; } } }; }); stats.triangles += m.tris;
+    }
+    // Moves the hidden ones behind the others, and the nearest to the front, so that they cover what they hide before it is painted.
+    function sift(x, z) {
+        kit.dirty = false; kit.sx = x; kit.sz = z; const a = kit.whole.geometry.index, was = a.array.slice(), on = r => kit.sectors[r.i].far.visible; let at = 0, n = 0;
+        kit.ranges.sort((p, q) => on(q) - on(p) || kit.sectors[p.i].d - kit.sectors[q.i].d || p.i - q.i); for (const r of kit.ranges) { a.array.set(was.subarray(r.at, r.at + r.n), at); r.at = at; at += r.n; if (on(r)) n = at; } a.needsUpdate = true; kit.whole.geometry.setDrawRange(0, n);
+    }
     // ---- levels of the sectors and cells round the camera
     const gap = (b, x, z) => Math.hypot(Math.max(b[0] - x, 0, x - b[1]), Math.max(b[2] - z, 0, z - b[3]));
     function drop(m) { kit.group.remove(m); free(m); stats.triangles -= m.tris; }
     function levels(x, y, z) {
-        let pending = 0;
+        let pending = 0; const out = town.detail ? away(x, z) : 0, near = town.detail ? Math.min(nearR, Math.max(0, town.detail(-1, out, reachR))) : nearR;
         for (const s of kit.sectors) {
+            const midR = s.reach = town.detail ? town.detail(s.id, out, reachR) : reachR;
             const d = s.d = Math.hypot(gap(s.box, x, z), Math.max(0, y - s.y[1]) * 0.7);
             if (s.mid && d > midR + REACH.hyst) { s.far.wait = false; s.far.visible = !!s.far.shown; drop(s.mid); drop(s.ground); s.mid = s.ground = null; stats.sectors--; }
             else if (!s.mid && d < midR) {
@@ -202,7 +227,7 @@ export function installOld({ THREE: T, CANNON: C, scene, physicsWorld, profile =
                 if (!s.asked) {
                     s.asked = true; const mine = gen;
                     Promise.all([job('mid', { id: s.id, fine }), job('ground', { id: s.id })]).then(timed('mid', ([p, q]) => {
-                        s.asked = false; if (mine !== gen || s.d > midR + REACH.hyst) return;
+                        s.asked = false; if (mine !== gen || s.d > s.reach + REACH.hyst) return;
                         const ball = round(s.box, ...s.y); s.mid = single(p, kit.mats.solid, 'mid ' + s.id, ball, { cast: true, order: -4 }); s.ground = dress(new T.Mesh(once(geometry(T, q, round(s.box, s.y[0] - 2, s.y[0] + 14))), kit.mats.ground), 'ground ' + s.id, { receive: true, order: -5 }); s.ground.tris = q.index.length / 3;
                         for (const m of [s.ground, s.mid]) { m.wait = true; add(m); stats.triangles += m.tris; } stats.sectors++;
                     }));
@@ -214,32 +239,36 @@ export function installOld({ THREE: T, CANNON: C, scene, physicsWorld, profile =
         let asked = 0; for (const c of kit.cells) if (c.asked) asked++;
         for (const c of kit.cells) {
             const d = c.d = Math.hypot(gap(c.box, x, z), Math.max(0, y - c.h));
-            if (c.mesh && d > nearR + REACH.hyst) { drop(c.mesh); c.mesh = null; stats.cells--; }
-            else if (!c.mesh && d < nearR) {
+            if (c.mesh && d > near + REACH.hyst) { drop(c.mesh); c.mesh = null; stats.cells--; }
+            else if (!c.mesh && d < near) {
                 pending++;
-                if (!c.asked && asked < 6) { c.asked = true; asked++; const mine = gen; job('near', { id: c.id, fine }).then(timed('near', p => { c.asked = false; if (mine !== gen || c.d > nearR + REACH.hyst) return; c.mesh = add(single(p, kit.mats.solid, 'near ' + c.id, round(c.box, c.y0, c.h), { order: -5 })); stats.cells++; stats.triangles += c.mesh.tris; })); }
+                if (!c.asked && asked < 6) { c.asked = true; asked++; const mine = gen; job('near', { id: c.id, fine }).then(timed('near', p => { c.asked = false; if (mine !== gen || c.d > near + REACH.hyst) return; c.mesh = add(single(p, kit.mats.solid, 'near ' + c.id, round(c.box, c.y0, c.h), { order: -5 })); stats.cells++; stats.triangles += c.mesh.tris; })); }
             }
         }
+        if (kit.dirty || kit.whole && !(Math.abs(x - kit.sx) + Math.abs(z - kit.sz) < 90)) sift(x, z);
         stats.pending = pending;
     }
+    const one = [0, 0, 0, 0, 0, 0, 0];      // a plant out of a packed list
     // ---- furniture: what stands within its radius and in front of the camera (all of it within 34 m, for its shadows).
     function fill(x, z, fx, fz) {
         const t = performance.now();
         kit.x = x; kit.z = z; kit.fx = fx; kit.fz = fz;
         const half = view && view.isPerspectiveCamera ? Math.atan(Math.tan(view.fov * Math.PI / 360) * view.aspect) + 0.32 : 1.2, cut = Math.cos(Math.min(Math.PI, half)), l = Math.hypot(fx, fz);
-        for (const id in PROPS) {
-            const [far, cap] = PROPS[id], m = kit.props[id], R = far * (low ? id === 'tree' || id === 'blossom' ? 0.5 : 0.6 : 1), R2 = R * R, a = m.instanceMatrix.array, c = m.instanceColor.array, cell = m.geometry.attributes.iCell.array, L = id === 'pool' ? city.pools : city.props[id === 'goods' ? 'stall' : id], lamps = id === 'pool'; let n = 0;
+        for (const id in POOLS) {
+            const [far, cap] = POOLS[id], m = kit.props[id], R = far * (low ? leafy(id) ? 0.5 : 0.6 : 1), R2 = R * R, a = m.instanceMatrix.array, c = m.instanceColor.array, cell = m.geometry.attributes.iCell.array, L = id === 'pool' ? city.pools : city.props[id === 'goods' ? 'stall' : id], lamps = id === 'pool', F = L.data, N = F ? F.length / 7 : L.length; let n = 0;
             // The near half of the circle first: where there is more than fits, the rest is far away.
-            for (let j = 0, half2 = R2 * 0.25; j < 2 * L.length; j++) {
-                const i = j % L.length, e = L[i], ex = e[0], ez = lamps ? e[2] : e[1], dx = ex - x, dz = ez - z, d2 = dx * dx + dz * dz;
-                if (d2 > R2 || d2 < half2 === j >= L.length || e[6] < 1 && d2 > R2 * e[6] || l > 0.2 && d2 > 1156 && (dx * fx + dz * fz) / l < cut * Math.sqrt(d2)) continue;
+            for (let j = 0, half2 = R2 * 0.25; j < 2 * N; j++) {
+                const i = j % N, e = F ? one : L[i]; if (F) { if ((F[i * 7] - x) ** 2 + (F[i * 7 + 1] - z) ** 2 > R2) continue; for (let k = 0; k < 7; k++) one[k] = F[i * 7 + k]; }
+                const ex = e[0], ez = lamps ? e[2] : e[1], dx = ex - x, dz = ez - z, d2 = dx * dx + dz * dz;
+                if (d2 > R2 || d2 < half2 === j >= N || e[6] < 1 && d2 > R2 * e[6] || l > 0.2 && d2 > 1156 && (dx * fx + dz * fz) / l < cut * Math.sqrt(d2)) continue;
                 if (n >= cap) { stats.overflow++; stats.full = id; break; }
                 const p = n * 16, o = n * 3, q = n * 4;
                 if (lamps) { place(a, p, ex, e[1], ez, e[3], 1, e[4], e[5]); const h = e[6]; c[o] = (h >> 16) / 255; c[o + 1] = (h >> 8 & 255) / 255; c[o + 2] = (h & 255) / 255; }
                 else {
-                    const leafy = id === 'tree' || id === 'blossom', k = e[3];
-                    place(a, p, ex, e[4], ez, e[2], leafy ? k : id === 'lamp' && k ? 0.82 : 1);
-                    if (leafy) { tint(id, ex, ez, c, o); cell[q + 2] = ex * 0.13 + ez * 0.09; cell[q + 3] = 1; }
+                    const leaf = leafy(id), k = e[3];
+                    place(a, p, ex, e[4], ez, e[2], leaf ? k : id === 'lamp' && k ? 0.82 : 1);
+                    if (town.pools && id in town.pools) { town.tint(id, e, c, o); cell[q] = e[6] || 0; cell[q + 2] = 0; cell[q + 3] = e[6] ? 4 : 1; }
+                    else if (leaf) { tint(id, ex, ez, c, o); cell[q + 2] = ex * 0.13 + ez * 0.09; cell[q + 3] = 1; }
                     else {
                         const h = id === 'car' ? PAINTS[Math.floor(hash(ex, ez, 1) * PAINTS.length)] : id === 'bistro' || id === 'square' ? CLOTHS[k % CLOTHS.length] : id === 'stall' ? CLOTHS[Math.floor(hash(ex, ez, 3) * CLOTHS.length)] : id === 'pot' ? POT[Math.floor(hash(ex, ez, 4) * POT.length)] : WHITE;
                         c[o] = h[0]; c[o + 1] = h[1]; c[o + 2] = h[2];
@@ -260,7 +289,7 @@ export function installOld({ THREE: T, CANNON: C, scene, physicsWorld, profile =
         if (kit) {
             scene.remove(kit.group);
             for (const o of kit.group.children) free(o);
-            kit.fountains?.dispose(); kit.texture.dispose();
+            kit.fountains?.dispose(); kit.leaves?.dispose(); if (kit.leaves) kit.mats.leaf.uniforms.uLayers.value = null; if (!--ATLAS.users) { ATLAS.texture.dispose(); ATLAS.texture = null; }
             if (kept) kept.shared.uLayers.value = null;
             kit = null;
         }
@@ -268,12 +297,11 @@ export function installOld({ THREE: T, CANNON: C, scene, physicsWorld, profile =
         if (state !== 'idle') stats.disposals++;
         state = 'idle'; stats.ready = false; stats.sectors = stats.cells = stats.pending = stats.triangles = 0;
     }
-    const away = (x, z) => Math.hypot(Math.max(EDGE.west - x, 0, x - EDGE.east), Math.max(590 - z, 0, z - EDGE.south));
     let loading = null;
     function update(x, z, u = x, v = z, force = false, dt = 0, busy = false) {
         const t0 = performance.now(), d = Math.min(away(x, z), away(u, v));
         if (d > REACH.unload) { if (state !== 'idle') dispose(); return; }
-        if (state === 'idle') { if (d <= (busy ? REACH.turn : REACH.load)) loading = build().catch(e => { console.error('old town', e); }); return; }
+        if (state === 'idle') { if (d <= (busy ? REACH.turn : REACH.load)) loading = build().catch(e => { console.error(NAME, e); }); return; }
         if (slow.length || current) slice(REACH.sliceMs);
         if (city) solids(x, z, u, v, force);
         if (kit?.fountains) {
@@ -293,7 +321,7 @@ export function installOld({ THREE: T, CANNON: C, scene, physicsWorld, profile =
         if (!kit || state !== 'ready') return;
         camera.getWorldDirection(ahead);
         const p = camera.position, l = Math.hypot(ahead.x, ahead.z), fx = l > 0.2 ? ahead.x / l : 0, fz = l > 0.2 ? ahead.z / l : 0;
-        if (away(p.x, p.z) > 140) { if (kit.x === kit.x) { for (const id in PROPS) flush(kit.props[id], 0); kit.mats.shared.uNearTrees.value.set(0, 0, 0, 0); kit.x = kit.z = NaN; } return; }
+        if (away(p.x, p.z) > (town.still || 140)) { if (kit.x === kit.x) { for (const id in POOLS) flush(kit.props[id], 0); kit.mats.shared.uNearTrees.value.set(0, 0, 0, 0); kit.x = kit.z = NaN; } return; }
         if (!((p.x - kit.x) ** 2 + (p.z - kit.z) ** 2 < 25 && (l <= 0.2 ? kit.fx === 0 && kit.fz === 0 : fx * kit.fx + fz * kit.fz > 0.985))) fill(p.x, p.z, fx, fz);
     }
     // The follow camera stops in front of the first house between it and the player.
@@ -318,8 +346,8 @@ export function installOld({ THREE: T, CANNON: C, scene, physicsWorld, profile =
         return true;
     }
     return {
-        stats, update, attach, dispose, clampCamera, spawn: SPAWN, REACH, PROPS, HEADS,
-        load: () => { if (state === 'idle') loading = build().catch(e => { console.error('old town', e); }); return loading; },
+        stats, update, attach, dispose, clampCamera, spawn: town.spawn, REACH, PROPS, HEADS: town.heads,
+        load: () => { if (state === 'idle') loading = build().catch(e => { console.error(NAME, e); }); return loading; },
         // Tests: everything built and shown round the camera.
         async settle() { while (state === 'loading' || slow.length || current) { slice(8); await new Promise(r => setTimeout(r, 4)); } return state; },
         show() { if (kit) reveal(true); },

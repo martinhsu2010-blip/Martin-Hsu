@@ -4,6 +4,7 @@ import { Mesh, tile, plain, light, stripes, mapped, shine, pic, M, lin } from '.
 import { L } from './paint.js';
 import { boxOf } from './houses.js';
 import { SET, SET_KINDS, setGeo, setMask } from '../shops.js';
+import { TOWN } from './land.js';
 
 const TINT = m => ({ ...m, t: 1 }), IRON = plain(0x2a3230), set = (m, n) => ({ ...m, t: 10 * n });
 const crown = (g, layer, list) => { for (const [x, y, z, r, turn] of list) for (let k = 0; k < 3; k++) { const a = turn + k * Math.PI / 3, c = Math.cos(a) * r, s = Math.sin(a) * r, m = { l: layer, k: 1, t: 1, p: 0, c: [1, 1, 1] }, n = [x, y, z]; quadOut(g, [x - c, y - r * 0.86, z - s], [x + c, y - r * 0.86, z + s], [x + c, y + r * 0.86, z + s], [x - c, y + r * 0.86, z - s], m, n); } };
@@ -65,6 +66,7 @@ function setOf(g, kind, fine) {
     }
     if (S.mesh === 'seats') { const h = kind === 'high' ? 1.045 : 0.75; g.box(0.06, h + 0.05, 0.05, 0.035, 0.05, 0.035, { ...light(0xffc070, 90), t: 10 * CANDLE }, 0.4, 'frblt'); }
 }
+if (TOWN) Object.assign(MAKE, TOWN.trees({ quadOut, L, lin }));
 export const KINDS = [...Object.keys(MAKE), ...SET_KINDS.filter(k => !POOL[k])];
 export function prop(kind, fine = true) { const g = new Mesh(600); if (SET[kind]) setOf(g, kind, fine); else MAKE[kind](g, fine); return g; }
 export const PAINT = [0xe8e4da, 0x2a3a4a, 0x8a2f2a, 0x5a7a6a, 0xb8bcbe, 0x1f2224, 0xc8a45a, 0x3f6a8a], CLOTH = [0xb23a34, 0x2f6f5f, 0x2c5480, 0xd39a3a, 0x8a3a5a, 0xc8643a], POTS = [0xb0643c, 0x9a5236, 0x5a7f8a, 0xd8c8a8];

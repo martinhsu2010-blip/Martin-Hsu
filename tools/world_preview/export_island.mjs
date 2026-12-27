@@ -8,6 +8,7 @@
 // --north: with the north coast of ?north=1 (js/world2/north): the port on land won from the sea, the bank behind it, the new roads, written to island_north.bin.
 // --grow: with the land of downtown's western quarter (?grow=1, js/world2/grow) cut out of the hills behind it, written to island_grow.bin.
 // --east: with Palm Harbour of ?east=1 (js/world2/east) between the west-coast city and the bay city: its slopes and streets, written to island_east.bin.
+// --uptown: with the land of the uptown quarter, the vineyards and the brook park (?uptown=1, js/world2/uptown), written to island_uptown.bin.
 import { readFileSync, writeFileSync } from 'node:fs';
 import { bakeTerrain, heightFn, GRID } from '../../js/world2/terrain.js';
 import { ROADS2, JUNCTIONS, DECKS } from '../../js/world2/roads.js';
@@ -38,6 +39,11 @@ if (process.argv.includes('--east')) {      // what the new district changes in 
     const land = on => { const r = on ? m : n, t = bakeTerrain({ roads: r.roads, junctions: r.junctions }); Q.dig(t); O.dig(t, r.roads); B.dig(t); S.dig(t); T.dig(t, r.roads); W.dig(t, r.roads); if (on) E.dig(t, r.roads); return t.heightAt; }, was = land(false), now = land(true);
     for (let j = 0; j < 395; j++) for (let i = 0; i < 285; i++) { const x = -1760 + i * 16, z = -2900 + j * 16, y = E.inside(x, z) ? E.groundY(x, z) : null; if (x > 980 && x < 2140 && z > 1600 && z < 2400 && (y !== null || Math.abs(now(x, z) - was(x, z)) >= 0.05)) out.writeInt16LE(Math.round((y ?? now(x, z)) * 10), 2 * (j * 285 + i)); }
     writeFileSync(file ?? new URL('./island_east.bin', import.meta.url), out); process.exit(0);
+}
+if (process.argv.includes('--uptown')) {      // the ground the quarter draws; elsewhere the published map
+    const U = await import('../../js/world2/uptown/land.js'), out = readFileSync(new URL('./island_s2e2.bin', import.meta.url));
+    for (let j = 0; j < 395; j++) for (let i = 0; i < 285; i++) { const x = -1760 + i * 16, z = -2900 + j * 16; if (U.covers(x, z) > 0) out.writeInt16LE(Math.round(U.base(x, z) * 10), 2 * (j * 285 + i)); }
+    writeFileSync(file ?? new URL('./island_uptown.bin', import.meta.url), out); process.exit(0);
 }
 const bake = () => river ? bakeTerrain({ roads: ROADS2, junctions: JUNCTIONS }) : bakeTerrain(), terrain = bake(), { heightAt } = terrain;
 if (river) river.dig(terrain);

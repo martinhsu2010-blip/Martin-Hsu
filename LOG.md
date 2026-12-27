@@ -279,3 +279,4 @@
 2026-12-27: T-052 spec written and approved (D-409).
 2026-12-27: released vh-2026-12-27-04: pedestrians seen farther ahead (D-410).
 2026-12-27: released vh-2026-12-27-05: Palm Harbour stage 1 behind ?east=1, offline pedestrians fixed (D-411).
+2026-12-27: released vh-2026-12-27-06: uptown, vineyards and brook park behind ?uptown=1 (D-412).

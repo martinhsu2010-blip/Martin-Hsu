@@ -59,6 +59,23 @@ function parks(plan) {
     };
 }
 
+// The old town and what is built like it: L, the land and its streets.
+async function townOf(L, city) {
+    const P = city.plan.props, basins = city.plan.water, flat = f => r => f(...r);
+    // The zebras as ground.js draws them: the piece of about 6 m that begins 12.5 m before a street ends at another one.
+    const crossings = []; for (const s of L.STREETS) { if (s.kind === 'lane' || s.id === 'quay' || s.loop) continue;
+        for (let i = 0; i < L.spans(s); i++) { const a = s.line[i], b = s.line[i + 1], l = hyp(b[0] - a[0], b[1] - a[1]), u = [(b[0] - a[0]) / l, (b[1] - a[1]) / l], N = Math.max(1, Math.ceil(l / 6));
+            for (let k = 0; k < N; k++) { const q = (k + 0.5) / N * l, at = s.s[i] + q; if (![at, s.length - at].some((d, e) => s.join[e] && d > 12.5 && d < 12.5 + l / N)) continue; const x = a[0] + u[0] * q, z = a[1] + u[1] * q, h = s.h; crossings.push({ a: [x - u[1] * h, z + u[0] * h], b: [x + u[1] * h, z - u[0] * h], half: l / N / 2 - 0.4 }); } } }
+    return {
+        box: city.box || [L.EDGE.west, 570, L.EDGE.east, L.EDGE.south], floorAt: L.floorAt, crossings, ...boxes(city.spots),
+        walkAt: (x, z) => (L.inside(x, z) > 0.6 && !L.onRoad(x, z) || L.onApron(x, z, -0.6) || L.onWalk?.(x, z)) && !basins.some(w => w.r && (w.x - x) ** 2 + (w.z - z) ** 2 < (w.r + 0.8) ** 2),
+        things: [...await hedges(), ...lists(P, ['bistro', 'square', 'high', 'stall'], flat((x, z) => [x, z, 1.15])), ...lists(P, ['bench', 'flowers', 'fruit', 'books', 'planter', 'planters', 'pot', 'menu'], flat((x, z) => [x, z, 0.6]))],
+        lamps: lists(P, ['lamp'], flat((x, z, ry, k, y) => [x, y + 3.6, z])), seats: lists(P, ['bench'], flat((x, z, ry, k, y) => [x, y + 0.472, z, ry])), cafes: lists(P, ['bistro', 'square'], flat((x, z) => [x, z])), beaches: [], base: 0.15,
+        tables: ['bistro', 'square'].flatMap(k => (P[k] || []).map(([x, z, ry, , y]) => ends(x, y + 0.475, z, ry, CHAIRS[k]))),
+        // The squares of the old town; the hill and the park in the south are quiet.
+        heart: hearts(L.SQUARES.map(s => ['dome', 'park'].includes(s.id) ? [s.x, s.z, s.r * 0.5, s.r + 70, 0.5] : [s.x, s.z, s.r + 45, s.r + 165])), dim: 0.35, lean: true, cast: 'old'
+    };
+}
 const PLACES = {
     async cbd(city) {
         const p = city.plan, P = p.props, WALK = city.CBD.walk, base = city.base, row = k => (P[k] ? P[k].data || P[k] : []), clock = () => city.signalClock.now(), park = parks(p);
@@ -71,22 +88,9 @@ const PLACES = {
             heart: hearts([[-60, -60, 250, 470]]), dim: 0.45, lean: true, cast: 'cbd'
         };
     },
-    async old(city) {
-        const L = await import('../oldtown/land.js'), P = city.plan.props, flat = f => r => f(...r);
-        // The zebras as ground.js draws them: the piece of about 6 m that begins 12.5 m before a street ends at another one.
-        const crossings = []; for (const s of L.STREETS) { if (s.kind === 'lane' || s.id === 'quay' || s.loop) continue;
-            for (let i = 0; i < L.spans(s); i++) { const a = s.line[i], b = s.line[i + 1], l = hyp(b[0] - a[0], b[1] - a[1]), u = [(b[0] - a[0]) / l, (b[1] - a[1]) / l], N = Math.max(1, Math.ceil(l / 6));
-                for (let k = 0; k < N; k++) { const q = (k + 0.5) / N * l, at = s.s[i] + q; if (![at, s.length - at].some((d, e) => s.join[e] && d > 12.5 && d < 12.5 + l / N)) continue; const x = a[0] + u[0] * q, z = a[1] + u[1] * q, h = s.h; crossings.push({ a: [x - u[1] * h, z + u[0] * h], b: [x + u[1] * h, z - u[0] * h], half: l / N / 2 - 0.4 }); } } }
-        return {
-            box: [L.EDGE.west, 570, L.EDGE.east, L.EDGE.south], floorAt: L.floorAt, crossings, ...boxes(city.spots),
-            walkAt: (x, z) => (L.inside(x, z) > 0.6 && !L.onRoad(x, z) || L.onApron(x, z, -0.6)) && !city.plan.water.some(w => w.r && (w.x - x) ** 2 + (w.z - z) ** 2 < (w.r + 0.8) ** 2),
-            things: [...await hedges(), ...lists(P, ['bistro', 'square', 'high', 'stall'], flat((x, z) => [x, z, 1.15])), ...lists(P, ['bench', 'flowers', 'fruit', 'books', 'planter', 'planters', 'pot', 'menu'], flat((x, z) => [x, z, 0.6]))],
-            lamps: lists(P, ['lamp'], flat((x, z, ry, k, y) => [x, y + 3.6, z])), seats: lists(P, ['bench'], flat((x, z, ry, k, y) => [x, y + 0.472, z, ry])), cafes: lists(P, ['bistro', 'square'], flat((x, z) => [x, z])), beaches: [], base: 0.15,
-            tables: ['bistro', 'square'].flatMap(k => (P[k] || []).map(([x, z, ry, , y]) => ends(x, y + 0.475, z, ry, CHAIRS[k]))),
-            // The squares of the old town; the hill and the park in the south are quiet.
-            heart: hearts(L.SQUARES.map(s => ['dome', 'park'].includes(s.id) ? [s.x, s.z, s.r * 0.5, s.r + 70, 0.5] : [s.x, s.z, s.r + 45, s.r + 165])), dim: 0.35, lean: true, cast: 'old'
-        };
-    },
+    old: async city => townOf(await import('../oldtown/land.js'), city),
+    // T-050 stage 2: the uptown quarter is planned like the old town.
+    uptown: async city => townOf(await import('../uptown/people.js'), city),
     async bay(city) {
         const L = await import('../bay/land.js'), p = city.plan, P = p.props, flat = f => r => f(...r), clock = () => city.signalClock.now(), floorAt = (x, z, y) => L.floorAt(x, z, y);
         const beds = p.beds.map(b => { const c = b.poly.reduce((s, q) => [s[0] + q[0] / b.poly.length, s[1] + q[1] / b.poly.length], [0, 0]); return { c, r: Math.max(...b.poly.map(q => hyp(q[0] - c[0], q[1] - c[1]))), P: b.poly }; });

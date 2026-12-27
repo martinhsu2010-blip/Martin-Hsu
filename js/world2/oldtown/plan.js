@@ -6,10 +6,10 @@
 import { KEYS, LET, roomOf, naming } from './names.js';
 import { VARIANTS } from '../shops.js';
 import { furnish } from './place.js';
-import { STREETS, SQUARES, SQ, EDGE, quad, spans, lineGap, inside, ground, south, QUAY } from './land.js';
+import { STREETS, SQUARES, SQ, EDGE, quad, spans, lineGap, inside, ground, south, QUAY, TOWN, JOINS } from './land.js';
 
 export const random = seed => () => { seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t ^= t + Math.imul(t ^ t >>> 7, 61 | t); return ((t ^ t >>> 14) >>> 0) / 4294967296; };
-export const SEED = 20261224;
+export const SEED = TOWN ? TOWN.seed : 20261224;
 
 // ---- convex polygons: [x, z, label of the side that starts here], clockwise seen from above (x east, z south)
 export const area = P => { let a = 0; for (let i = 0; i < P.length; i++) { const p = P[i], q = P[(i + 1) % P.length]; a += p[0] * q[1] - q[0] * p[1]; } return a / 2; };
@@ -52,8 +52,8 @@ function seeds(R) {
         }
     }
     // The land between the streets, evenly filled.
-    for (let round = 0; round < 3; round++) for (let j = 0; j < 17; j++) for (let i = 0; i < 21; i++) {
-        const x = -540 + i * 47 + (j % 2) * 23 + (R() - 0.5) * 30, z = 640 + j * 41 + (R() - 0.5) * 26;
+    for (let round = 0; round < 3; round++) for (let j = 0; j < 17 + (TOWN ? 3 : 0); j++) for (let i = 0; i < 21; i++) {
+        const x = (TOWN ? EDGE.west : -540) + i * 47 + (j % 2) * 23 + (R() - 0.5) * 30, z = (TOWN ? EDGE.north : 640) + j * 41 + (R() - 0.5) * 26;
         if (clear(x, z, null, 13 - round) && !near(x, z, 43 - round * 3)) out.push({ x, z });
     }
     return out;
@@ -74,7 +74,7 @@ function simplify(P) {
 }
 export function layout() {
     const R = random(SEED), pts = seeds(R), gaps = new Map(), gap = (i, j) => { const k = pairKey(i, j); if (!gaps.has(k)) { const r = random(SEED + k)(); gaps.set(k, 4.7 + 1.7 * r); } return gaps.get(k); };
-    const frame = [[EDGE.west + 7, 560], [EDGE.east - 7, 560], [EDGE.east - 7, EDGE.south - 7], [EDGE.west + 7, EDGE.south - 7]].map(p => [...p, 'edge']);
+    const frame = [[EDGE.west + 7, EDGE.north ?? 560], [EDGE.east - 7, EDGE.north ?? 560], [EDGE.east - 7, EDGE.south - 7], [EDGE.west + 7, EDGE.south - 7]].map(p => [...p, 'edge']);
     const blocks = [], borders = new Map();
     pts.forEach((a, i) => {
         let P = frame, V = frame;
@@ -105,10 +105,10 @@ export function layout() {
 // from everything a convex block grows until it meets a street, a square or the passage in front of another block.
 // What is too small for a block becomes a nook. Distances on a grid of 2.5 m.
 function infill(blocks) {
-    const S = 2.5, x0 = EDGE.west + 7, z0 = 600, nx = Math.floor((EDGE.east - 7 - x0) / S), nz = Math.floor((EDGE.south - 7 - z0) / S), D = new Float32Array(nx * nz), R = random(SEED + 5), first = blocks.length, passages = [], nooks = [], things = [], FAR = 44;
+    const S = 2.5, x0 = EDGE.west + 7, z0 = EDGE.north ?? 600, nx = Math.floor((EDGE.east - 7 - x0) / S), nz = Math.floor((EDGE.south - 7 - z0) / S), D = new Float32Array(nx * nz), R = random(SEED + 5), first = blocks.length, passages = [], nooks = [], things = [], FAR = 44;
     // The nearest point of a convex outline; inside it the distance is negative.
     const to = (P, x, z) => { let d = Infinity, qx = 0, qz = 0, out = false; for (let i = 0; i < P.length; i++) { const a = P[i], b = P[(i + 1) % P.length], dx = b[0] - a[0], dz = b[1] - a[1], l2 = dx * dx + dz * dz; if (l2 < 1e-6) continue; if (dx * (z - a[1]) - dz * (x - a[0]) < 0) out = true; const t = Math.max(0, Math.min(1, ((x - a[0]) * dx + (z - a[1]) * dz) / l2)), u = a[0] + t * dx, v = a[1] + t * dz, e = Math.hypot(x - u, z - v); if (e < d) { d = e; qx = u; qz = v; } } return [out ? d : -d, qx, qz]; };
-    for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) { const z = z0 + (j + 0.5) * S - south(x0 + (i + 0.5) * S) - QUAY.line; D[j * nx + i] = z < 0 ? 0 : Math.min(i, nx - 1 - i, nz - 1 - j) * S + S / 2; }
+    for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) { const z = z0 + (j + 0.5) * S - south(x0 + (i + 0.5) * S) - QUAY.line; D[j * nx + i] = z < 0 ? 0 : Math.min(i, nx - 1 - i, nz - 1 - j) * S + S / 2; if (TOWN) D[j * nx + i] = Math.max(0, Math.min(D[j * nx + i], inside(x0 + (i + 0.5) * S, z0 + (j + 0.5) * S) - 6)); }
     const lower = o => { for (let j = Math.max(0, Math.floor((o.box[2] - FAR - z0) / S)); j < Math.min(nz, (o.box[3] + FAR - z0) / S); j++) for (let i = Math.max(0, Math.floor((o.box[0] - FAR - x0) / S)); i < Math.min(nx, (o.box[1] + FAR - x0) / S); i++) { const k = j * nx + i; if (D[k] <= 0) continue; const x = x0 + (i + 0.5) * S, z = z0 + (j + 0.5) * S, u = Math.max(o.box[0] - x, x - o.box[1], 0), v = Math.max(o.box[2] - z, z - o.box[3], 0); if (u * u + v * v > (D[k] + o.gap) ** 2) continue; D[k] = Math.min(D[k], o.near(x, z)[0] - o.gap); } };
     const add = (near, box, gap, label) => { const o = { near, box, gap, label }; things.push(o); lower(o); }, boxOf = P => { const x = P.map(p => p[0]), z = P.map(p => p[1]); return [Math.min(...x), Math.max(...x), Math.min(...z), Math.max(...z)]; };
     const block = b => { const P = area(b.poly) > 0 ? b.poly : b.poly.slice().reverse(); add((x, z) => to(P, x, z), boxOf(P), 4.9, b.id); };
@@ -123,7 +123,7 @@ function infill(blocks) {
         for (const [nX, nZ, m] of [[1, 0, EDGE.west + 7], [-1, 0, 7 - EDGE.east], [0, -1, 7 - EDGE.south]]) P = clip(P, nX, nZ, m, 'edge');
         for (const [o, e, u, v] of seen) { if (e <= 0) continue; const nX = (x - u) / e, nZ = (z - v) / e; P = clip(P, nX, nZ, nX * u + nZ * v + o.gap, o.label); }
         const q = simplify(P);
-        if (d > 6.3 && q.length > 2 && inradius(q) > 6.4 && Math.abs(area(q)) > 330) {
+        if (d > 6.3 && q.length > 2 && !(TOWN && q.some(p => inside(p[0], p[1]) < 5)) && inradius(q) > 6.4 && Math.abs(area(q)) > 330) {
             const m = centre(q), b = { id: blocks.length, cell: -1, part: 0, poly: q, area: Math.abs(area(q)), x: m[0], z: m[1], fill: true };
             blocks.push(b); block(b); if (D[k] > 3) D[k] = 0;
             q.forEach((p, i) => { const r = q[(i + 1) % q.length], l = Math.hypot(r[0] - p[0], r[1] - p[1]); if (typeof p[2] !== 'number' || l < 5) return; const nX = (r[1] - p[1]) / l * 2.45, nZ = -(r[0] - p[0]) / l * 2.45; passages.push({ a: [p[0] + nX, p[1] + nZ], b: [r[0] + nX, r[1] + nZ] }); });
@@ -191,7 +191,7 @@ function build() {
         b.kind = list[w.findIndex(q => v < q)]; count[b.kind]++; if (b.kind === 'court') courts++;
     }
     // Which blocks are built out: 280 m from the wall, and round the market park with the way to it.
-    const far = b => Math.min(...b.poly.map(p => p[1] - south(p[0]))), P = SQ.park, way = STREETS.filter(s => s.id === 'south-east' || s.id === 'lane-4');
+    const far = b => TOWN ? 0 : Math.min(...b.poly.map(p => p[1] - south(p[0]))), P = SQ.park, way = STREETS.filter(s => s.id === 'south-east' || s.id === 'lane-4');
     for (const b of blocks) b.built = far(b) < 262 || Math.min(...b.poly.map(p => Math.hypot(p[0] - P.x, p[1] - P.z))) < 134 || way.some(s => b.poly.some(p => lineGap(s, p[0], p[1]) < 24));
     // ---- foot passages: the borders between the cells where they are neither street nor square
     // Only where there are blocks on both sides: beside an open place it is part of the place.
@@ -212,7 +212,7 @@ function build() {
     for (const b of blocks) {
         const H = random(SEED + 977 * (b.id + 1));
         if (b.kind === 'garden') { city.gardens.push({ poly: inset(b.poly, 0.5) || b.poly, y: ground(b.x, b.z), built: b.built, block: b.id }); continue; }
-        const base = { b, H, floors: 5.2 + 1.3 * H(), man: manner(b.x, b.z) };
+        const base = { b, H, floors: (TOWN ? TOWN.floors : 5.2) + 1.3 * H(), man: manner(b.x, b.z) };
         if (b.kind === 'grand') { b.use = GRAND[Math.floor(H() * GRAND.length)]; grand(city, base, corners(b.poly, 5)); }
         else if (b.kind === 'split') {
             // A passage through the middle, across the longest side.
@@ -226,7 +226,13 @@ function build() {
     }
     arcades(city);
     shops(city);
-    return furnish(city);
+    return JOINS.length ? passable(furnish(city)) : furnish(city);
+}
+// Lanes that were laid through the town later (JOINS): nothing stands on them any more.
+function passable(city) {
+    const on = (x, z, r) => JOINS.some(s => lineGap(s, x, z) < s.h + 0.35 + r);
+    for (const k in city.props) city.props[k] = city.props[k].filter(e => !on(e[0], e[1], k === 'car' ? 1.6 : k === 'bollard' ? 0.1 : k === 'tree' || k === 'blossom' || k === 'lamp' ? 0.3 : 0.8));
+    return city;
 }
 // Corners are cut: 5 m where streets meet, 2.4 m at a passage; blunt ones stay.
 export function corners(P, c) {
@@ -299,12 +305,13 @@ function put(city, base, P, kind, level, last, tower = false, wing = false) {
     if (level && area(P) < 1) return last;            // nothing is left between the rows
     const { b, H } = base, m = centre(P), man = base.man, F = P.map((p, i) => i).filter(i => !['party', 'rear'].includes(P[i][2])), front = F.length ? F.reduce((a, i) => unit(P[i], P[(i + 1) % P.length])[2] > unit(P[a], P[(a + 1) % P.length])[2] + 0.01 ? i : a) : 0;
     let style = choose(H, man), wall = pick(H, WALLS[style]); if (last && last.wall === wall) wall = WALLS[style][(WALLS[style].indexOf(wall) + 1 + Math.floor(H() * (WALLS[style].length - 1))) % WALLS[style].length];
-    const mid = i => { const p = P[i], q = P[(i + 1) % P.length]; return [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2]; }, y = Math.max(ground(...mid(front)), ground(...m) - 0.4), low = Math.min(...P.map(p => ground(p[0], p[1]))) - 0.6;
-    let floors = Math.round(base.floors + (H() - 0.5) * 2.2) - level * (1 + (H() < 0.5 ? 1 : 0)); floors = Math.max(level ? 3 : 5, Math.min(7, floors)); if (kind === 'core') floors = Math.max(3, floors - 1);
+    const mid = i => { const p = P[i], q = P[(i + 1) % P.length]; return [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2]; }, y = Math.max(ground(...mid(front)), ground(...m) - (TOWN ? 2.4 : 0.4)), low = Math.min(...P.map(p => ground(p[0], p[1]))) - 0.6;
+    let floors = Math.round(base.floors + (H() - 0.5) * 2.2) - level * (1 + (H() < 0.5 ? 1 : 0)); floors = TOWN ? Math.max(3, Math.min(5, floors)) : Math.max(level ? 3 : 5, Math.min(7, floors)); if (kind === 'core') floors = Math.max(3, floors - 1);
     const sh = 3 + 0.35 * H(), gh = 4 + 0.6 * H(), hill = b.kind === 'stepped' && level === 0 ? 0.5 + 0.45 * H() : 0;
     // Roofs: mansards for the first manner, terraces and low tiles for the second, gables and parapets for the others.
-    const flat = b.kind === 'terrace' ? 0.6 : kind === 'core' ? 0.24 : 0.1, form = tower ? 'spire' : H() < flat ? 'flat' : kind !== 'run' ? (style === 0 || H() < 0.35 ? 'mansard' : 'hip') : style === 0 ? 'mansard' : style === 1 ? (H() < 0.45 ? 'flat' : 'gable') : style === 2 ? (H() < 0.45 ? 'front' : 'gable') : (H() < 0.6 ? 'front' : 'gable');
+    const flat = b.kind === 'terrace' ? 0.6 : kind === 'core' ? 0.24 : 0.1, form = tower ? 'spire' : H() < flat * (TOWN ? 0.3 : 1) ? 'flat' : kind !== 'run' ? (style === 0 && !TOWN || H() < 0.35 ? 'mansard' : 'hip') : style === 0 && !TOWN ? 'mansard' : style === 1 ? (H() < (TOWN ? 0 : 0.45) ? 'flat' : 'gable') : style === 2 ? (H() < 0.45 ? 'front' : 'gable') : (H() < 0.6 ? 'front' : 'gable');
     const tone = form === 'mansard' ? ['slate', 'zinc', 'slate', 'copper', 'zinc'] : form === 'spire' ? ['copper', 'slate', 'copper'] : style === 0 ? ['zinc', 'slate', 'zinc'] : style === 2 ? ['slate', 'slate', 'brown', 'tile'] : style === 1 ? ['tile', 'tile', 'copper', 'zinc', 'brown'] : ['tile', 'tile', 'slate', 'brown', 'copper'];
+    if (TOWN && form !== 'spire') tone.splice(0, 9, ...TOWN.roofs);
     const h = { id: city.houses.length, block: b.id, kind, level, P, F, front, x: m[0], z: m[1], y, low, hill, floors, sh, gh, h: hill + gh + (floors - 1) * sh, style, wall, trim: pick(H, TRIM), accent: Math.floor(H() * SHUTTER.length), form, roof: pick(H, ROOFS[pick(H, tone)]), rise: form === 'flat' ? 0 : form === 'mansard' ? 4.4 + H() : form === 'spire' ? 15 : 3.4 + 2.4 * H(), seed: Math.floor(H() * 256), shop: null, built: b.built };
     if (b.open) h.open = true;
     // What is too narrow for a house of its own is a wing of the one before it.
@@ -320,21 +327,21 @@ function put(city, base, P, kind, level, last, tower = false, wing = false) {
 // A single large building on the whole block: tall storeys, a crown in the middle.
 function grand(city, base, P) {
     const { b, H } = base, m = centre(P), F = P.map((_, i) => i), front = F.reduce((a, i) => { const v = k => ({ square: 40, street: 25, lane: 12 })[sideOf(P[k][2])] || 0, l = k => unit(P[k], P[(k + 1) % P.length])[2]; return v(i) + l(i) > v(a) + l(a) + 0.01 ? i : a; });
-    const p = P[front], q = P[(front + 1) % P.length], y = Math.max(ground((p[0] + q[0]) / 2, (p[1] + q[1]) / 2), ground(...m) - 0.4), floors = b.use === 'hotel' ? 6 : 4, sh = b.use === 'hotel' ? 3.5 : 4.4, gh = 5.6;
+    const p = P[front], q = P[(front + 1) % P.length], y = Math.max(ground((p[0] + q[0]) / 2, (p[1] + q[1]) / 2), ground(...m) - (TOWN ? 2.4 : 0.4)), floors = b.use === 'hotel' ? (TOWN ? 4 : 6) : TOWN ? 3 : 4, sh = b.use === 'hotel' ? 3.5 : 4.4, gh = 5.6;
     city.houses.push({ id: city.houses.length, block: b.id, kind: 'grand', use: b.use, level: 0, P, F, front, x: m[0], z: m[1], y, low: Math.min(...P.map(r => ground(r[0], r[1]))) - 0.6, hill: 0, floors, sh, gh, h: gh + (floors - 1) * sh, style: b.use === 'hotel' ? 0 : pick(H, [0, 1, 0]), wall: pick(H, WALLS[0]), trim: TRIM[0], accent: Math.floor(H() * SHUTTER.length), form: b.use === 'hotel' ? 'mansard' : pick(H, ['hip', 'mansard', 'flat']), roof: pick(H, ROOFS[pick(H, ['copper', 'zinc', 'slate'])]), rise: 4.6, seed: Math.floor(H() * 256), shop: b.use === 'hotel' || b.use === 'gallery' ? { awning: pick(H, AWNING), cloth: pick(H, AWNING), trade: '', name: '' } : null, built: b.built });
 }
 export { SHUTTER, AWNING, TRIM, unit };
 
 // ---- the two arms of arcades round the river square: one design, front on the inner arc, back to the street behind.
-export const ARCADE = { r0: 72, r1: 86, deep: 3.6, arms: [[-10, 70], [110, 190]], gate: [78, 102] };
+export const ARCADE = TOWN ? TOWN.arcade : { r0: 72, r1: 86, deep: 3.6, arms: [[-10, 70], [110, 190]], gate: [78, 102] };
 function arcades(city) {
-    const c = SQ.river, at = (r, a) => [c.x + r * Math.cos(a * Math.PI / 180), c.z + r * Math.sin(a * Math.PI / 180)];
+    const c = TOWN ? SQ[TOWN.arcade.square] : SQ.river, at = (r, a) => [c.x + r * Math.cos(a * Math.PI / 180), c.z + r * Math.sin(a * Math.PI / 180)];
     ARCADE.arms.forEach(([a0, a1], k) => {
-        const id = 9000 + k, n = 8, R = random(SEED + 31 * (k + 1)), b = { id, kind: 'arcade', near: [], built: true, area: 0, r: 7, front: ['square', 'street'], slope: 0, x: at(79, (a0 + a1) / 2)[0], z: at(79, (a0 + a1) / 2)[1], open: true }, W = [0xeee3ca, 0xf0e6d4, 0xe9dcc2];
-        b.poly = [...Array.from({ length: n + 1 }, (_, i) => [...at(ARCADE.r1, a0 + (a1 - a0) * i / n), 's:arc']), ...Array.from({ length: n + 1 }, (_, i) => [...at(ARCADE.r0, a1 - (a1 - a0) * i / n), 'q:river'])];
+        const id = 9000 + k, n = ARCADE.count ? ARCADE.count[k] : 8, R = random(SEED + 31 * (k + 1)), b = { id, kind: 'arcade', near: [], built: true, area: 0, r: 7, front: ['square', 'street'], slope: 0, x: at(79, (a0 + a1) / 2)[0], z: at(79, (a0 + a1) / 2)[1], open: true }, W = [0xeee3ca, 0xf0e6d4, 0xe9dcc2];
+        b.poly = [...Array.from({ length: n + 1 }, (_, i) => [...at(ARCADE.r1, a0 + (a1 - a0) * i / n), 's:arc']), ...Array.from({ length: n + 1 }, (_, i) => [...at(ARCADE.r0, a1 - (a1 - a0) * i / n), 'q:' + c.id])];
         for (let i = 0; i < n; i++) {
-            const u = a0 + (a1 - a0) * i / n, v = a0 + (a1 - a0) * (i + 1) / n, end = i === 0 || i === n - 1, P = [[...at(ARCADE.r1, u), 's:arc'], [...at(ARCADE.r1, v), i === n - 1 ? 'yard' : 'party'], [...at(ARCADE.r0, v), 'q:river'], [...at(ARCADE.r0, u), i === 0 ? 'yard' : 'party']], m = centre(P), y = ground(...m);
-            city.houses.push({ id: city.houses.length, block: id, kind: 'arcade', level: 0, P, F: P.map((_, q) => q).filter(q => P[q][2] !== 'party'), front: 2, x: m[0], z: m[1], y, low: Math.min(...P.map(p => ground(p[0], p[1]))) - 0.6, hill: 0, floors: 5, sh: 3.35, gh: 5.4, h: 5.4 + 4 * 3.35 + (end ? 1.2 : 0), style: 0, wall: W[i % 3], trim: TRIM[0], accent: 7, form: 'mansard', roof: ROOFS[end ? 'copper' : 'zinc'][0], rise: end ? 6.4 : 4.6, seed: Math.floor(R() * 256), open: true, shop: { awning: 0, cloth: pick(R, AWNING), trade: '', name: '' }, built: true });
+            const u = a0 + (a1 - a0) * i / n, v = a0 + (a1 - a0) * (i + 1) / n, end = i === 0 || i === n - 1, P = [[...at(ARCADE.r1, u), 's:arc'], [...at(ARCADE.r1, v), i === n - 1 ? 'yard' : 'party'], [...at(ARCADE.r0, v), 'q:' + c.id], [...at(ARCADE.r0, u), i === 0 ? 'yard' : 'party']], m = centre(P), y = ground(...m);
+            city.houses.push({ id: city.houses.length, block: id, kind: 'arcade', level: 0, P, F: P.map((_, q) => q).filter(q => P[q][2] !== 'party'), front: 2, x: m[0], z: m[1], y, low: Math.min(...P.map(p => ground(p[0], p[1]))) - 0.6, hill: 0, floors: ARCADE.floors || 5, sh: 3.35, gh: 5.4, h: 5.4 + ((ARCADE.floors || 5) - 1) * 3.35 + (end ? 1.2 : 0), style: 0, wall: W[i % 3], trim: TRIM[0], accent: 7, form: 'mansard', roof: ROOFS[ARCADE.roof || (end ? 'copper' : 'zinc')][0], rise: end ? 6.4 : 4.6, seed: Math.floor(R() * 256), open: true, shop: { awning: 0, cloth: pick(R, AWNING), trade: '', name: '' }, built: true });
         }
         city.blocks.push(b);
     });

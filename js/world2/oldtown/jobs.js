@@ -1,6 +1,6 @@
 // T-032 L3b-2: the heavy work of the old town as named jobs with plain arrays as results, so that worker.js can do
 // it on another thread. Where there is no worker index.js runs the same jobs in the frame.
-import { EDGE, STREETS, ground } from './land.js';
+import { EDGE, STREETS, ground, join } from './land.js';
 import { planCity, forgetCity, centre, sideOf } from './plan.js';
 import { colliders, prisms } from './solids.js';
 import { Mesh, buffers } from './mesh.js';
@@ -14,7 +14,7 @@ import { paintLayers } from './paint.js';
 
 // Near detail comes in cells of this size.
 export const CELL = 80, NX = Math.ceil((EDGE.east - EDGE.west) / CELL);
-const cellOf = (x, z) => Math.max(0, Math.min(NX - 1, Math.floor((x - EDGE.west) / CELL))) + NX * Math.max(0, Math.floor((z - 560) / CELL));
+const cellOf = (x, z) => Math.max(0, Math.min(NX - 1, Math.floor((x - EDGE.west) / CELL))) + NX * Math.max(0, Math.floor((z - (EDGE.north ?? 560)) / CELL));
 const middle = q => [(q.a[0] + q.b[0]) / 2, (q.a[1] + q.b[1]) / 2];
 const done = g => { const value = g.pack(); return { value, transfer: buffers(value) }; };
 // What belongs to each sector and cell; made once per plan.
@@ -32,11 +32,12 @@ function sorted() {
     return index;
 }
 export const JOBS = {
-    *plan() {
+    *plan({ joins } = {}) {
+        if (joins) join(joins);
         const t = performance.now(), city = planCity(), planMs = performance.now() - t; yield;
         const spots = colliders(city); yield;
         const solid = prisms(city), I = sorted();
-        const sectors = I.sector.map((s, id) => { const B = sectorBox(id), H = s.houses; return { id, box: [Math.min(B[0], ...H.map(h => Math.min(...h.P.map(p => p[0])))), Math.max(B[1], ...H.map(h => Math.max(...h.P.map(p => p[0])))), Math.min(B[2], ...H.map(h => Math.min(...h.P.map(p => p[1])))), Math.max(B[3], ...H.map(h => Math.max(...h.P.map(p => p[1]))))], y: [Math.min(1, ...H.map(h => h.low)), Math.max(12, ...H.map(h => top(h) + h.rise), ...s.special.map(o => o.y + (o.kind === 'dome' ? 58 : o.kind === 'clock' ? 56 : o.kind === 'column' ? 26 : 24)))] }; });
+        const sectors = I.sector.map((s, id) => { const B = sectorBox(id), H = s.houses; return { id, box: [Math.min(B[0], ...H.map(h => Math.min(...h.P.map(p => p[0])))), Math.max(B[1], ...H.map(h => Math.max(...h.P.map(p => p[0])))), Math.min(B[2], ...H.map(h => Math.min(...h.P.map(p => p[1])))), Math.max(B[3], ...H.map(h => Math.max(...h.P.map(p => p[1]))))], y: [Math.min(1, ...H.map(h => h.low)), Math.max(12, ...H.map(h => top(h) + h.rise), ...s.special.map(o => o.y + (o.tall ?? (o.kind === 'dome' ? 58 : o.kind === 'clock' ? 56 : o.kind === 'column' ? 26 : 24))))] }; });
         const cells = [...I.cell.values()].filter(c => c.houses.length || c.strings.length || c.passages.length).map(c => { const x = c.houses.flatMap(h => h.P.map(p => p[0])).concat(c.strings.map(s => s[0][0]), c.passages.map(q => middle(q)[0])), z = c.houses.flatMap(h => h.P.map(p => p[1])).concat(c.strings.map(s => s[0][2]), c.passages.map(q => middle(q)[1])), y = c.houses.map(top); return { id: c.id, box: [Math.min(...x) - 2, Math.max(...x) + 2, Math.min(...z) - 2, Math.max(...z) + 2], h: Math.max(8, ...y) + 6, y0: Math.min(...c.houses.map(h => h.low), 1.5) }; });
         return { value: { planMs, spots, prisms: solid, sectors, cells, props: pooled(city.props), water: city.water, pools: lightPools(city), blocks: city.blocks.map(b => b.poly.map(p => [p[0], p[1]])), counts: { blocks: city.blocks.length, houses: city.houses.length, passages: city.passages.length, shops: city.houses.filter(h => h.shop).length } } };
     },

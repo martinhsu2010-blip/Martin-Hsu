@@ -84,6 +84,8 @@ function clearRows(city, gone) {
         const p = city.props[kind], w = p.width, last = p.start.length - 2, from = p.start[last] * w; let n = from;
         for (let i = from; i < p.data.length; i += w) if (!gone(kind, p.data[i], p.data[i + 2])) { p.data.copyWithin(n, i, i + w); n += w; }
         p.data = p.data.slice(0, n); p.count = p.start[last + 1] = n / w;
+        // T-050 stage 2 (?uptown=1): in the other cells too, each of which begins where the one before it ends.
+        if (gone.everywhere) { const keep = [], start = [0]; for (let c = 0; c <= last; c++) { for (let i = p.start[c] * w; i < p.start[c + 1] * w; i += w) if (!gone(kind, p.data[i], p.data[i + 2])) for (let q = 0; q < w; q++) keep.push(p.data[i + q]); start.push(keep.length / w); } p.data = p.data.constructor.from(keep); p.count = keep.length / w; for (let c = 0; c <= last + 1; c++) p.start[c] = start[c]; }
     }
     return city;
 }
