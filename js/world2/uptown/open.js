@@ -147,7 +147,7 @@ const row = (g, a, b, y0, t, m, top, h0, h1, ridge = false) => {
 export const KINDS = {
     bridge,
     brook(g, o, fine) {
-        const m = shine(0x46646a, 96);
+        const m = shine(0x1c464c, 96);      // the colour of the river it runs into
         for (const [a, b] of o.items) {
             const l = hyp(b[0] - a[0], b[1] - a[1]), nx = -(b[1] - a[1]) / l, nz = (b[0] - a[0]) / l, fall = a[3] - b[3] > 0.34;
             // Neighbours share their edges, so that the water has no gaps in a bend.

@@ -44,7 +44,7 @@ export function joinWater(T, water, terrain) {
     sea.material.fragmentShader = sea.material.fragmentShader.replace('uniform float uTime;', 'uniform float uTime, uRiver;').replace(line, line + cut);
     water.waterAt = riverWaterAt(water.waterAt, terrain.heightAt);
     water.shared = {
-        uTime, uRiver, grid: meshGrid(terrain), arc: uv.getX(last * 3), flowMat: river.material, mist: mist.material,
+        uTime, uRiver, grid: meshGrid(terrain), arc: uv.getX(last * 3), flowMat: river.material, ribbon: river, mist: mist.material,
         makeUniforms: () => ({ ...T.UniformsUtils.clone(T.UniformsLib.fog), uTime, uSunDir, uSunColor, uSkyColor })
     };
 }
