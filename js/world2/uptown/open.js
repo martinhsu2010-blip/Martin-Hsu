@@ -170,9 +170,10 @@ export const KINDS = {
     },
     // From afar a wall is its face and its coping: the hill hides its back.
     terrace(g, o, fine) { for (const [a, b, y] of o.items) if (!fine) { const l = hyp(b[0] - a[0], b[1] - a[1]) || 1, s = base(a[0] - (b[1] - a[1]) / l, a[1] + (b[0] - a[0]) / l) < y ? 0.3 : -0.3, u = -(b[1] - a[1]) / l * s, v = (b[0] - a[0]) / l * s, [p, q] = s > 0 ? [a, b] : [b, a], V = (e, h) => [e[0] + u, h, e[1] + v]; g.panel(V(p, y - 1.1), V(q, y - 1.1), V(q, y + 0.72), V(p, y + 0.72), DRY); } else wallRun(g, a, b, y - 1.1, y + 0.72, 0.26, DRY, COPE); },
-    fence(g, o) { for (const [a, b] of o.items) { const h0 = base(...a) + 0.9, h1 = base(...b) + 0.9, l = hyp(b[0] - a[0], b[1] - a[1]), d = [(b[0] - a[0]) / l, (b[1] - a[1]) / l]; wallRun(g, a, b, Math.min(h0, h1) - 2.2, 0, 0.26, DRY, COPE, h0, h1); ends(g, a, d, h0 - 2, h0, 0.26, DRY); ends(g, b, d, h1 - 2, h1, 0.26, DRY); } },
-    cypress(g, o, fine) { for (const [x, y, z, h] of o.items) { g.turn(x, z, (fine ? [[0.15, 0.08], [0.55, 0.17], [0.68, 0.36], [0.56, 0.6], [0.3, 0.82], [0, 0.96]] : [[0.4, 0.05], [1, 0.2], [1.02, 0.42], [0.6, 0.76], [0, 1]]).map(([r, t]) => [r * h / 9, y + h * t]), fine ? 7 : 5, CYPRESS, hash(x, z) * 3); } },
+    fence(g, o, fine) { for (const [a, b] of o.items) { const h0 = base(...a) + 0.9, h1 = base(...b) + 0.9, l = hyp(b[0] - a[0], b[1] - a[1]), d = [(b[0] - a[0]) / l, (b[1] - a[1]) / l]; wallRun(g, a, b, Math.min(h0, h1) - 2.2, 0, 0.26, DRY, COPE, h0, h1); if (fine) ends(g, a, d, h0 - 2, h0, 0.26, DRY); if (fine) ends(g, b, d, h1 - 2, h1, 0.26, DRY); } },
+    cypress(g, o, fine) { for (const [x, y, z, h] of o.items) { g.turn(x, z, (fine ? [[0.15, 0.08], [0.55, 0.17], [0.68, 0.36], [0.56, 0.6], [0.3, 0.82], [0, 0.96]] : [[0.5, 0.05], [1.12, 0.3], [0.7, 0.75], [0, 1]]).map(([r, t]) => [r * h / 9, y + h * t]), fine ? 7 : 4, CYPRESS, hash(x, z) * 3); } },
     sign(g, o, fine) {
+        if (!fine) return;
         const red = plain(0xb3262a), blue = plain(0x274a7a), post = M.iron;
         for (const e of o.items) {
             const c = Math.cos(e.ry), s = Math.sin(e.ry), P = (u, y, w) => [e.x + u * c + w * s, e.y + y, e.z - u * s + w * c]; g.box(e.x, e.y + 1.4, e.z, 0.035, 1.5, 0.035, post, e.ry, 'frbl');

@@ -9,7 +9,7 @@ const quarter = {
     leaves: true, pools: { vine: [74, 620, 0], cypress: [150, 110, 0], shrub: [62, 420, 0] },
     // One mesh for all that is far. The detail begins closer the farther one stands outside: from the old town or downtown the
     // quarter is a view, a few draws; the empty foot of the mountain (sector 0) has some only for who is on it.
-    whole: true, detail: (id, out, R) => id === 0 ? 60 - out : Math.min(R, 240) - 2.6 * out, still: 70,
+    whole: true, detail: (id, out, R) => id === 0 ? 60 - out : Math.min(R, 240) - 4 * out, still: 70,
     tint(id, e, a, o) { const v = shade(e[0], e[1]), h = id === 'vine' ? VINES[e[5]] : VINES[0]; for (let k = 0; k < 3; k++) a[o + k] = v * (id === 'vine' ? h[k] : 1); },
     name: 'uptown', centre: [-735, 760], spawn: SPAWN, heads: [], setBasins, open: () => new Worker(new URL('./worker.js', import.meta.url), { type: 'module' }),
     // The files of the old town can serve one town on a thread: without a worker there are only the land and its floor.

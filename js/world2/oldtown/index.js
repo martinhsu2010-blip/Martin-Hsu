@@ -208,10 +208,10 @@ export function installOld({ THREE: T, CANNON: C, scene, physicsWorld, profile =
         const m = new T.InstancedMesh(g, kit.mats.solid, 1); m.setMatrixAt(0, new T.Matrix4()); m.setColorAt(0, new T.Color(1, 1, 1)); m.boundingSphere = EVERY; m.tris = p.index.length / 3; kit.whole = add(dress(m, 'far', { order: -4 })); kit.ranges = p.ranges.map(([at, n], i) => ({ at, n, i }));
         kit.sectors.forEach((s, i) => { let on = true; s.far = { tris: p.ranges[i][1] / 3, wait: false, shown: true, get visible() { return on; }, set visible(v) { if (v !== on) { on = v; kit.dirty = true; } } }; }); stats.triangles += m.tris;
     }
-    // Moves the hidden ones behind the others; a few times on a walk through the town.
-    function sift() {
-        kit.dirty = false; const a = kit.whole.geometry.index, was = a.array.slice(), on = r => kit.sectors[r.i].far.visible; let at = 0, n = 0;
-        kit.ranges.sort((p, q) => on(q) - on(p) || p.i - q.i); for (const r of kit.ranges) { a.array.set(was.subarray(r.at, r.at + r.n), at); r.at = at; at += r.n; if (on(r)) n = at; } a.needsUpdate = true; kit.whole.geometry.setDrawRange(0, n);
+    // Moves the hidden ones behind the others, and the nearest to the front, so that they cover what they hide before it is painted.
+    function sift(x, z) {
+        kit.dirty = false; kit.sx = x; kit.sz = z; const a = kit.whole.geometry.index, was = a.array.slice(), on = r => kit.sectors[r.i].far.visible; let at = 0, n = 0;
+        kit.ranges.sort((p, q) => on(q) - on(p) || kit.sectors[p.i].d - kit.sectors[q.i].d || p.i - q.i); for (const r of kit.ranges) { a.array.set(was.subarray(r.at, r.at + r.n), at); r.at = at; at += r.n; if (on(r)) n = at; } a.needsUpdate = true; kit.whole.geometry.setDrawRange(0, n);
     }
     // ---- levels of the sectors and cells round the camera
     const gap = (b, x, z) => Math.hypot(Math.max(b[0] - x, 0, x - b[1]), Math.max(b[2] - z, 0, z - b[3]));
@@ -245,7 +245,7 @@ export function installOld({ THREE: T, CANNON: C, scene, physicsWorld, profile =
                 if (!c.asked && asked < 6) { c.asked = true; asked++; const mine = gen; job('near', { id: c.id, fine }).then(timed('near', p => { c.asked = false; if (mine !== gen || c.d > near + REACH.hyst) return; c.mesh = add(single(p, kit.mats.solid, 'near ' + c.id, round(c.box, c.y0, c.h), { order: -5 })); stats.cells++; stats.triangles += c.mesh.tris; })); }
             }
         }
-        if (kit.dirty) sift();
+        if (kit.dirty || kit.whole && !(Math.abs(x - kit.sx) + Math.abs(z - kit.sz) < 90)) sift(x, z);
         stats.pending = pending;
     }
     const one = [0, 0, 0, 0, 0, 0, 0];      // a plant out of a packed list

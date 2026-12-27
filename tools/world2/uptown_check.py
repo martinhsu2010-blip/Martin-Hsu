@@ -201,7 +201,7 @@ def memory(a, profile):
         # Without pedestrians on either side: they come with any city, whichever one stands in.
         ctx, page, errors, cdp = gc.session(a, profile, query + '&people=0', viewport=(320, 148))
         rows, counts = [], []
-        for _ in range(3):
+        for _ in range(3 if side == 'main' else 7):
             page.evaluate(gc.STAY, [-640, 30, 900, -700, 8, 850])
             inside = min(heap(page, cdp)['total'] for _ in range(2)) / MIB
             gpu = page.evaluate(GPU)
@@ -214,8 +214,9 @@ def memory(a, profile):
         ctx.close()
     total = {k: median(r[0] + r[2] for r in v['rows']) for k, v in out.items()}
     more, gone = total['uptown'] - total['main'], out['uptown']['counts']
-    leak = out['uptown']['rows'][-1][1] - out['uptown']['rows'][1][1]
-    return more <= 40 and leak < 1 and gone[1] == gone[2] and not out['uptown']['errors'], dict(moreMiB=round(more, 2), leftPerVisitMiB=round(leak, 2), **out)
+    left = [r[1] for r in out['uptown']['rows']]      # one visit differs from the next by 2 MiB: the last three against three before
+    leak = (sum(left[-3:]) - sum(left[1:4])) / 9
+    return more <= 40 and leak < 1 and gone[1] == gone[-1] and not out['uptown']['errors'], dict(moreMiB=round(more, 2), leftPerVisitMiB=round(leak, 2), **out)
 
 
 frame_names = ['core', 'corner', 'river', 'old_square', 'old_roofs', 'old_look_west']
@@ -223,7 +224,8 @@ frame_names = ['core', 'corner', 'river', 'old_square', 'old_roofs', 'old_look_w
 
 def frame(a, profile):
     a.view = a.view or ','.join(frame_names)
-    return gc.frame(a, profile)
+    ok, data = gc.frame(a, profile)
+    return ok, dict(worstView=max((round(r[2] / r[1], 3), r[0]) for r in data['rows']), **data)
 
 
 # The limits are those of the new quarter with land and sky: every other city, downtown included, is counted in the second pair.
