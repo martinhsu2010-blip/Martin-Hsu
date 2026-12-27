@@ -23,7 +23,8 @@ HERE = Path(__file__).parent
 gc.VIEWS = json.loads((HERE / 'east_views.json').read_text())
 gc.FLAG, gc.WITHOUT = '?east=1', '?'
 gc.session.__defaults__ = (gc.FLAG, *gc.session.__defaults__[1:])
-gc.LIMIT = dict(PHONE_LOW=(110, 320000), PHONE_MED=(110, 700000), TABLET_MED=(110, 800000))
+# PHONE_LOW 320k -> 330k (D-411): the farther people of D-410 add about 6k to one view; Martin allows some performance slack.
+gc.LIMIT = dict(PHONE_LOW=(110, 330000), PHONE_MED=(110, 700000), TABLET_MED=(110, 800000))
 gc.SETUP = gc.SETUP.replace("'tokyo', 'west']", "'tokyo', 'west', 'east']")
 
 # Views of the older cities, near the district and looking at it: what they cost without and with it.
