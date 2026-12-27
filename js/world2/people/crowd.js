@@ -8,7 +8,7 @@ import { JOBS, looksOf, weightNow } from './cast.js';
 const hyp = Math.hypot, TAU = Math.PI * 2, wrap = a => { while (a > Math.PI) a -= TAU; while (a < -Math.PI) a += TAU; return a; };
 export const random = seed => () => { seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t ^= t + Math.imul(t ^ t >>> 7, 61 | t); return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 // Counted up to `full`; beyond it people come and go by fading, seen up to `sight` from the camera.
-export const REACH = { full: 60, spawn: 62, far: 90, drop: 97, sight: 92 };
+export const REACH = { full: 60, spawn: 62, far: 150, drop: 158, sight: 152 };
 const CLOSE = 10, NEARER = 2.2, HOME = 0.5;      // how people gather round the player: metres from which on they get fewer, how fast; share of them within 20 m, else those farther off turn back
 // Ways to make room for the player: angle to the push, metres; in a crowd a short one will do.
 const ASIDE = [[1.9, 1.7], [-1.9, 1.7], [1.3, 1.7], [-1.3, 1.7], [0.4, 1.7], [1.6, 1.1], [-1.6, 1.1], [0.9, 1.1], [-0.9, 1.1], [0, 1.1], [1.1, 0.8], [-1.1, 0.8], [0.5, 0.7], [-0.5, 0.7]];
@@ -130,6 +130,8 @@ export function createCrowd({ place, nav, clips, seed, inside, extra, edge: leas
     }
     function put(min, max, anywhere) {
         const n = candidate(min, max); if (!n || n.zebra) return false; const d = hyp(n.x - me.x, n.z - me.z);
+        // The far ones are there to be seen: nearly all of them go where the camera looks.
+        if (min > REACH.full && eye.planes && outside(n.x, n.y, n.z) && rnd() < 0.9) return false;
         // People are for the streets one sees from here; behind the houses only a few, and more of them only if there is no room in the streets.
         if (rnd() > level(n.x, n.z) * pull(n) || away(n) && rnd() > (misses > 400 ? 0.6 : 0.04) || d < 22 && around[side(n)] > goal * 0.07 && rnd() < 0.85) { misses++; return false; }
         const out = (x, z) => anywhere || hyp(x - me.x, z - me.z) > REACH.spawn || safe(x, nav.yAt(x, z), z, 0.3); if (crowded(n.x, n.z, 1.5) || !out(n.x, n.z) || !nav.fine(n.x, n.z)) return false; const room = min > REACH.full ? free.length : Math.min(free.length, goal - near);
@@ -288,10 +290,12 @@ export function createCrowd({ place, nav, clips, seed, inside, extra, edge: leas
             // Behind the houses for a while: his place is better filled in a street one sees.
             if ((p.lookT = (p.lookT ?? rnd()) - dt) <= 0) { p.lookT = 1; const h = p.dist > 14 && p.dist < REACH.full && nav.hidden(me.x, p.y + 1.6, me.z, p.x, p.y + 1.6, p.z); p.away = h ? (p.away || 0) + 1 : 0; }
             const back = p.away > 3 && full && behind > inside * 0.12 && misses < 400, spare = back || p.leave > 1 || p.dist > REACH.spawn + 4 && far > ring || full && near > wanted && p.dist > 12 && p.dist < REACH.full; if (p.dist < REACH.full) p.going = false; else if (spare && p.dist > REACH.spawn && !p.going) { p.going = true; far--; }
+            // Far off and out of the picture: the place is wanted where one looks.
+            if (p.dist > REACH.spawn && !p.going && far >= ring * 0.9 && rnd() < 0.5 * dt && outside(p.x, p.y, p.z)) { p.going = true; far--; }
             p.fade = Math.max(0, Math.min(1, p.fade + (p.going ? -dt : dt) / FADING));
             if (p.dist > REACH.drop || p.going && !p.fade || spare && p.dist < REACH.spawn && safe(p.x, p.y, p.z, p.dist > 40 ? 0.2 : 0.5)) { if (p.dist < REACH.full) near--; else if (!p.going) far--; if (back) behind--; remove(p); }
         }
-        if ((wait -= dt) <= 0 && bodies.size) { wait = 0.04; if (near < wanted) for (let k = 0; k < 12; k++) if (spawn(5, REACH.full - 1)) break; for (let k = 0; k < 6 && far < ring && free.length; k++) if (spawn(REACH.spawn, REACH.far)) break; }
+        if ((wait -= dt) <= 0 && bodies.size) { wait = 0.04; if (near < wanted) for (let k = 0; k < 12; k++) if (spawn(5, REACH.full - 1)) break; for (let k = 0, got = 0; k < 24 && got < 2 && far < ring && free.length; k++) if (spawn(REACH.spawn, REACH.far)) { got++; far++; } }
         return near;
     }
     // After a jump of the player to another place everything in the picture is new anyway: the street is full at once.

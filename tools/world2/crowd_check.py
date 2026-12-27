@@ -31,7 +31,7 @@ import people_check as pc
 import people_walk_check as walk
 
 # inside 60 m: heart, edge; draws and triangles of the people; triangles of the scene
-TABLE = dict(PHONE_LOW=(48, 14, 14, 100000, 260000), PHONE_MED=(130, 30, 24, 260000, 550000), TABLET_MED=(140, 32, 40, 170000, 550000), DESKTOP_HIGH=(220, 50, 70, 420000, 9e9))
+TABLE = dict(PHONE_LOW=(60, 18, 14, 100000, 260000), PHONE_MED=(170, 38, 24, 260000, 550000), TABLET_MED=(185, 42, 40, 200000, 550000), DESKTOP_HIGH=(270, 60, 70, 420000, 9e9))
 MEMORY = dict(PHONE_LOW=30, PHONE_MED=42, TABLET_MED=52.4, DESKTOP_HIGH=104.4)      # MiB of pictures and skeletons: 8 more than before T-048
 OPEN = 24      # of 54: metres of pavement or square on three rays of the view between 2 and 20 m
 HEART = dict(cbd=[(-56, -48), (-230, -30), (100, 0)], old=[(-75, 625), (-92, 800), (-338, 1050)], bay=[(1052, 2046), (905, 2130), (790, 2160)],
