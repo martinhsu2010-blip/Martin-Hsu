@@ -40,7 +40,7 @@ export function installWest({ THREE: T, CANNON: C, scene, physicsWorld, profile 
     const stop = () => { workers.forEach(w => w && w.terminate()); workers = [null, null]; };
     function job(name, args, lane = 0) {
         if (!sorry && !workers[lane]) {
-            try { const w = workers[lane] = new Worker(new URL('./worker.js', import.meta.url), { type: 'module' }); w.onmessage = ({ data }) => { const q = waiting.get(data.id); if (!q) return; waiting.delete(data.id); if (data.error) { console.error('west job', data.error); here(q); } else q.done(data.value); }; w.onerror = e => { e.preventDefault?.(); stop(); sorry = true; stats.worker = false; const all = [...waiting.values()]; waiting.clear(); all.forEach(here); }; }
+            try { const w = workers[lane] = new Worker(new URL(globalThis.__VH_EAST ? '../east/west.js' : './worker.js', import.meta.url), { type: 'module' }); w.onmessage = ({ data }) => { const q = waiting.get(data.id); if (!q) return; waiting.delete(data.id); if (data.error) { console.error('west job', data.error); here(q); } else q.done(data.value); }; w.onerror = e => { e.preventDefault?.(); stop(); sorry = true; stats.worker = false; const all = [...waiting.values()]; waiting.clear(); all.forEach(here); }; }
             catch (_) { sorry = true; stats.worker = false; }
         }
         return new Promise(done => { const q = { name, args, done }; if (workers[lane]) { const id = ++serial; waiting.set(id, q); workers[lane].postMessage({ id, job: name, args }); } else here(q); });
@@ -161,7 +161,7 @@ export function installWest({ THREE: T, CANNON: C, scene, physicsWorld, profile 
         if (q.kind === 'house') { const a = x - q.x, b = z - q.z; dx = Math.max(0, Math.abs(a * q.c - b * q.s) - q.hx); dz = Math.max(0, Math.abs(a * q.s + b * q.c) - q.hz); }
         else if (q.kind === 'cell') { dx = Math.max(q.box[0] - x, 0, x - q.box[2]); dz = Math.max(q.box[1] - z, 0, z - q.box[3]); }
         else return hyp(Math.max(0, hyp(x - q.x, z - q.z) - q.r), up);
-        return Math.sqrt(dx * dx + dz * dz + up * up);
+        return Math.sqrt(dx * dx + dz * dz + up * up) * (kit.ease || 1);
     };
     const reachOf = (q, f) => f === 3 ? q.kind === 'unit' ? MARKS : NEAR : f === 2 ? q.kind === 'unit' ? MID * 1.5 : MID : q.kind === 'cell' ? FAR : -1e3;
     function release(q, f) { const p = q.part[f]; if (!p) return; kit.arena.drop(p[0]); kit.arena.drop(p[1]); q.part[f] = null; if (q.form === f) q.form = 0; }

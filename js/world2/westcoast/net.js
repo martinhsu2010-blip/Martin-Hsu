@@ -11,7 +11,11 @@ function line(p) {      // arc lengths, unit tangents of the segments and mitred
     for (let i = 0; i < p.length; i++) { const a = T[Math.max(0, i - 1)], b = T[Math.min(T.length - 1, i)], x = a[0] + b[0], z = a[1] + b[1], l = hyp(x, z), c = Math.max(0.5, (x * b[0] + z * b[1]) / l); N.push([-z / l / c, x / l / c]); }
     return { p, S, T, N, len: S.at(-1) };
 }
-export const streets = STREETS.map((s, i) => ({ ...s, ...line(s.p), i, walk: WALKS[s.k] }));
+// T-051 (?east=1 only: ../index.js and ../east/west.js say so): three streets that ended here go on into the district to the
+// south; without it the list is empty and nothing changes.
+const EAST = !!globalThis.__VH_EAST;
+const JOINTS = EAST ? (await import('../east/data.js')).JOINT_STREETS : [];
+export const streets = [...STREETS, ...JOINTS].map((s, i) => ({ ...s, ...line(s.p), i, walk: WALKS[s.k] }));
 export const byId = Object.fromEntries(streets.map(s => [s.id, s]));
 export const halfAt = (s, q) => s.half0 === undefined ? s.half : s.half0 + (s.half - s.half0) * Math.min(1, q / Math.min(70, s.len));
 // Point at arc length q: right normal is (-tz, tx) as seen when walking along (z points south).

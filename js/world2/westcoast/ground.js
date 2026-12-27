@@ -13,7 +13,8 @@ export { CELL };
 export const X0 = Math.floor(EB[0] / CELL), Z0 = Math.floor(EB[1] / CELL), NX = Math.ceil(EB[2] / CELL) - X0, NZ = Math.ceil(EB[3] / CELL) - Z0, CELLS = NX * NZ;
 export const cellOf = (x, z) => { const i = Math.floor(x / CELL) - X0, j = Math.floor(z / CELL) - Z0; return Math.max(0, Math.min(NX - 1, i)) + NX * Math.max(0, Math.min(NZ - 1, j)); };
 export const boxOf = id => { const x = (id % NX + X0) * CELL, z = (Math.floor(id / NX) + Z0) * CELL; return [x, z, x + CELL, z + CELL]; };
-export const used = id => { const [a, b, c, d] = boxOf(id); return inside((a + c) / 2, (b + d) / 2) || crosses(a, b, c, d); };
+let more = null; export const alsoUsed = set => { more = set; };      // T-051: squares outside of the city with a piece of link (../east/west.js)
+export const used = id => { const [a, b, c, d] = boxOf(id); return inside((a + c) / 2, (b + d) / 2) || crosses(a, b, c, d) || !!more && more.has(id); };
 const crosses = (x0, z0, x1, z1) => EDGE.some((a, i) => { const b = EDGE[(i + 1) % EDGE.length]; return Math.max(a[0], b[0]) > x0 && Math.min(a[0], b[0]) < x1 && Math.max(a[1], b[1]) > z0 && Math.min(a[1], b[1]) < z1; });
 // ---- convex polygons: what of P lies in C, and the pieces of it outside
 const cut = (P, ax, az, bx, bz, keep, least = 0.02) => { const out = [], dx = bx - ax, dz = bz - az, s = p => ((p[1] - az) * dx - (p[0] - ax) * dz) * keep; for (let i = 0; i < P.length; i++) { const p = P[i], q = P[(i + 1) % P.length], a = s(p), b = s(q); if (a >= 0) out.push(p); if (a > 0 && b < 0 || a < 0 && b > 0) { const t = a / (a - b); out.push([p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t]); } } return out.length > 2 && Math.abs(areaOf(out)) > least ? out : null; };
