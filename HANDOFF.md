@@ -208,3 +208,4 @@ T-032 L1 S1 C4 gate (#492, D-353): `tools/world2/check.js` `leak()` takes 60 sam
 2026-12-26: vh-2026-12-26-04: north coast port in `js/world2/north/` (`?north=1`, flag off loads nothing).
 2026-12-26: vh-2026-12-26-05: player jump with 8 CMU clips in `models/people/hero.glb`, state machine in `RealisticCharacter` (`_jmp`).
 2026-12-27: vh-2026-12-27-01: far people instanced (`people/far.js`), north planting (`north/brush.js`), west quarter of downtown behind `?grow=1` (`js/world2/grow/`).
+2026-12-27: vh-2026-12-27-02: `onByDefault()` in `js/world2/index.js` turns people, grow, north and forest on; people `update(x, z, u, v)` uses (u, v) at the wheel; `spotCap` caps the headlight on people.

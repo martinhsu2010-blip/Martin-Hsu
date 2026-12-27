@@ -73,7 +73,7 @@ export function installPeople({ THREE: T, scene, profile = '', player, state, su
         await Promise.all([one(), one(), one()]); if (mine === gen) k.state = 'ready';
     }
     function close() {
-        gen++; if (!city) return; const k = city; city = null; stats.disposals++;
+        gen++; if (!city) return; const k = city; city = null; stats.disposals++; shown.length = 0;      // or those last on screen keep the whole city alive
         if (k.crowd) k.crowd.clear(); for (const b of [...k.bodies.values(), ...k.order]) { b.geometry.dispose(); b.map.dispose(); b.mask.dispose(); b.big?.dispose?.(); }
         if (kit) { scene.remove(kit.group); if (kit.far) { kit.group.remove(kit.far.mesh); kit.far.dispose(); kit.far = null; } for (const v of kit.list) { v.who = null; v.mesh.visible = v.mesh.castShadow = false; v.mesh.geometry = EMPTY; const u = v.mesh.material.people; u.uPeople.value = u.uMask.value = null; } kit.patch.count = 0; kit.bones.texture.dispose(); kit.bones.texture.needsUpdate = true; }
         kit = null; stats.inside = stats.total = stats.drawn = stats.triangles = 0; stats.textureMB = 0; lastX = NaN; since = -1;
@@ -88,11 +88,13 @@ export function installPeople({ THREE: T, scene, profile = '', player, state, su
     }
     let asked = 0;
     function update(x, z, u, v, dt) {
-        const t0 = performance.now(); if ((asked -= dt) <= 0) { asked = 0.4; choose(x, z); }
+        // (x, z) is where the player's body is, (u, v) the car's; at the wheel the body stays behind.
+        const t0 = performance.now(), driving = state.mode === 'CAR', px = driving ? u : x, pz = driving ? v : z; // A city that has been unloaded has no plan any more: its people go in the same frame.
+        if ((asked -= dt) <= 0 || city?.inst.state === 'idle') { asked = 0.4; choose(px, pz); }
         const k = city; if (!k?.crowd || !(dt > 0)) { stats.ms = performance.now() - t0; return; }
-        const { nav, crowd: C } = k, me = C.me, driving = state.mode === 'CAR', y = player.position.y; dt = Math.min(dt, 0.1);
-        const leap = lastX === lastX && hyp(x - lastX, z - lastZ) > Math.max(12, 60 * dt); if (leap) { since = 0; C.clear(); }
-        me.on = !driving; me.x = driving ? u : x; me.z = driving ? v : z; me.vx = leap || !(lastX === lastX) ? 0 : (me.x - lastX) / dt; me.vz = leap || !(lastX === lastX) ? 0 : (me.z - lastZ) / dt; me.y = y;
+        const { nav, crowd: C } = k, me = C.me, y = player.position.y; dt = Math.min(dt, 0.1);
+        const leap = lastX === lastX && hyp(px - lastX, pz - lastZ) > Math.max(12, 60 * dt); if (leap) { since = 0; C.clear(); }
+        me.on = !driving; me.x = px; me.z = pz; me.vx = leap || !(lastX === lastX) ? 0 : (me.x - lastX) / dt; me.vz = leap || !(lastX === lastX) ? 0 : (me.z - lastZ) / dt; me.y = y;
         const c = C.car; c.on = driving && hyp(me.vx, me.vz) > 0.5; c.x = me.x; c.z = me.z; c.vx = me.vx; c.vz = me.vz;
         if (me.on) block(C, dt); lastX = me.x; lastZ = me.z;
         const coming = since >= 0, done = nav.work(coming ? 5 : 1.2, me.x, me.z, coming ? 64 : 98); nav.trim(me.x, me.z);
