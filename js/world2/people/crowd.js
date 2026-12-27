@@ -13,6 +13,7 @@ const CLOSE = 10, NEARER = 2.2, HOME = 0.5;      // how people gather round the 
 // Ways to make room for the player: angle to the push, metres; in a crowd a short one will do.
 const ASIDE = [[1.9, 1.7], [-1.9, 1.7], [1.3, 1.7], [-1.3, 1.7], [0.4, 1.7], [1.6, 1.1], [-1.6, 1.1], [0.9, 1.1], [-0.9, 1.1], [0, 1.1], [1.1, 0.8], [-1.1, 0.8], [0.5, 0.7], [-0.5, 0.7]];
 const FADING = 0.7;
+const LIGHT = new Set(['Sports_Female_01', 'Sports_Male_01', 'Sports_Male_04', 'Female_Party_01', 'Male_Adult_01', 'Female_Adult_17']);      // dressed for the sand
 const TOES = [17, 21], FOOT = [[0, 0, 0], [0, 0, 0]];      // L and R Toe0 of tools/people/cast.mjs
 const GAITS = ['stroll', 'walk', 'brisk'], FADE = 0.25, OFF = [0, 0.26, -0.26, 0.55, -0.55, 0.95, -0.95, 1.4, -1.4];
 
@@ -40,10 +41,13 @@ export function createCrowd({ place, nav, clips, seed, inside, extra, edge: leas
     let night = 0, free = Array.from({ length: inside + extra }, (_, i) => inside + extra - 1 - i), bodies = new Map(), clock = 0;
     const taken = new Set(), used = new Set(), key = (id, v) => id + v;
     // How full a place is by day, 0..1: 1 in the heart of the city, least / inside at its edge.
-    const level = (x, z) => place.heart ? (least + (inside - least) * place.heart(x, z)) / inside : Math.min(1, place.busy(x, z, 0)), dark = (x, z) => place.heart ? 1 - place.dim * night : Math.min(1, place.busy(x, z, night)) / level(x, z);
+    const shore = place.shore || null, SAND = [0.85, 0.13], whole = (x, z) => place.heart ? (least + (inside - least) * place.heart(x, z)) / inside : Math.min(1, place.busy(x, z, 0)), late0 = (x, z) => place.heart ? 1 - place.dim * night : Math.min(1, place.busy(x, z, night)) / whole(x, z);
+    // By the sea: full by day, a few at night.
+    const level = !shore ? whole : (x, z) => { const s = shore(x, z), v = whole(x, z); return v + (Math.max(v, SAND[0]) - v) * s; }, dark = !shore ? late0 : (x, z) => { const s = shore(x, z), v = late0(x, z); return v + (1 + (SAND[1] - 1) * night - v) * s; };
     // Where one can sit: benches for two, tables with their chairs. spots: [x, y of the seat, z, looking to].
     const sets = []; for (let i = 0; i < place.seats.length; i += 4) { const [x, y, z, ry] = [0, 1, 2, 3].map(k => place.seats[i + k]); sets.push({ x, z, table: false, spots: [0.42, -0.42].map(s => [x + Math.cos(ry) * s, y, z - Math.sin(ry) * s, ry]) }); }
     for (const spots of place.tables || []) sets.push({ x: spots.reduce((s, q) => s + q[0], 0) / spots.length, z: spots.reduce((s, q) => s + q[2], 0) / spots.length, table: true, spots });
+    for (const spots of place.rests || []) sets.push({ x: spots.reduce((s, q) => s + q[0], 0) / spots.length, z: spots.reduce((s, q) => s + q[2], 0) / spots.length, table: true, rest: true, spots });
     const seats = new Map(), square = (x, z) => Math.floor(x / 20) * 4096 + Math.floor(z / 20); for (const s of sets) { const k = square(s.x, s.z); seats.has(k) ? seats.get(k).push(s) : seats.set(k, [s]); }
     const pick = (list, w) => { let s = 0; for (const e of list) s += w(e); if (s <= 0) return null; let r = rnd() * s; for (const e of list) if ((r -= w(e)) <= 0) return e; return list[list.length - 1]; };
     const clipOf = (p, name) => clips[p.sex][name];
@@ -59,22 +63,22 @@ export function createCrowd({ place, nav, clips, seed, inside, extra, edge: leas
     const nearRow = (list, n, x, z, r) => { for (let i = 0; i < list.length; i += n) if ((list[i] - x) ** 2 + (list[i + 1] - z) ** 2 < r * r) return true; return false; };
     function fits(id, x, z) {
         const job = JOBS[id]; if (!job) return true; const beach = job === 'beach'; if (beach && night > 0.5) return false;
-        let n = 0; for (const p of people) if (p.id === id) n++; if (n >= (beach ? 2 : 1)) return false;
+        let n = 0; for (const p of people) if (p.id === id) n++; if (n >= (beach ? shore ? 16 : 2 : 1)) return false;
         if (beach) { for (let i = 0; i < place.beaches.length; i += 3) if ((place.beaches[i] - x) ** 2 + (place.beaches[i + 1] - z) ** 2 < place.beaches[i + 2] ** 2) return true; return false; }
         return job === 'cafe' ? nearRow(place.cafes, 2, x, z, 14) : job === 'police' ? nav.roomAt(x, z) >= 6 : true;
     }
     // No look twice in the whole crowd; the same person in other clothes as far off as can be, and then not in the same top.
-    function look(x, z) {
-        const all = []; for (const b of bodies.keys()) {
+    function look(x, z, rest = false) {
+        const all = [], sand = shore ? shore(x, z) * (1 - night) : 0; for (const b of bodies.keys()) {
             if (!fits(b, x, z)) continue; let n = 0, d = 1e9; const tops = new Set(); for (const p of people) if (p.id === b) { n++; const e = hyp(p.x - x, p.z - z); d = Math.min(d, e); if (e < 30) tops.add(p.dye3); }
-            const L = looksOf(b), w = weightNow(place.cast, b, night) / (1 + 2 * n) * Math.min(1, (d / 18) ** 3 + 1e-4); if (!(w > 0)) continue;
+            const L = looksOf(b), w = weightNow(place.cast, b, night) / (1 + 2 * n) * Math.min(1, (d / 18) ** 3 + 1e-4) * (sand ? 1 + sand * (LIGHT.has(b) ? 5 : rest ? -0.97 : -0.55) : 1); if (!(w > 0)) continue;
             for (let v = 0; v < L.length; v++) if (!used.has(key(b, v))) all.push([b, v, w * (tops.has(L[v][2]) ? 0.02 : 1) * (v < 4 ? 1 : 0.4) / L.length]);
         }
         return pick(all, a => a[2]);
     }
     const floor = (x, z) => { const y = nav.yAt(x, z), h = place.floorAt(x, z); return h !== null && Math.abs(h - y) < 0.35 ? h : y; };
     function add(x, z, yaw, o = {}) {
-        const l = free.length ? look(x, z) : null; if (!l) return null;
+        const l = free.length ? look(x, z, !!o.seat?.[4]) : null; if (!l) return null;
         const body = bodies.get(l[0]), pace = rnd(), p = {
             row: free.pop(), id: l[0], v: l[1], body, sex: body.sex, x, y: floor(x, z), z, yaw, want: yaw, vx: 0, vz: 0, r: 0.3, on: true, serial: ++stats.spawned,
             mode: 'walk', gait: pace < 0.25 ? 'stroll' : pace < 0.85 ? 'walk' : 'brisk', rate: 1, keep: 1, pace: 0.96 + 0.1 * rnd(), a: null, ta: 0, b: null, tb: 0, mix: 0, turnBy: 1,
@@ -135,10 +139,10 @@ export function createCrowd({ place, nav, clips, seed, inside, extra, edge: leas
         // People are for the streets one sees from here; behind the houses only a few, and more of them only if there is no room in the streets.
         if (rnd() > level(n.x, n.z) * pull(n) || away(n) && rnd() > (misses > 400 ? 0.6 : 0.04) || d < 22 && around[side(n)] > goal * 0.07 && rnd() < 0.85) { misses++; return false; }
         const out = (x, z) => anywhere || hyp(x - me.x, z - me.z) > REACH.spawn || safe(x, nav.yAt(x, z), z, 0.3); if (crowded(n.x, n.z, 1.5) || !out(n.x, n.z) || !nav.fine(n.x, n.z)) return false; const room = min > REACH.full ? free.length : Math.min(free.length, goal - near);
-        let still = 0; for (const p of people) if (p.mode !== 'walk' && !p.lead) still++; const r = rnd();
-        if (still < 0.36 * people.length || r < 0.12) {
+        let still = 0; for (const p of people) if (p.mode !== 'walk' && !p.lead) still++; const r = rnd(), sandy = shore && night < 0.5 ? shore(n.x, n.z) : 0;
+        if (still < (0.36 + 0.26 * sandy) * people.length || r < 0.12) {
             // Somebody who stays: on seats near by, some talking in a ring, or one alone at the edge of the way.
-            if (rnd() < 0.5) { const p = seated(n, min, anywhere, room); if (p) return true; }
+            if (rnd() < 0.5 + 0.35 * sandy) { const p = seated(n, min, anywhere, room); if (p) return true; }
             if (rnd() < 0.62 && n.room >= 6 && room >= 2) {
                 const k = n.room >= 8 && room >= 3 && rnd() < 0.4 ? 3 : 2, a = rnd() * TAU, g = (k === 3 ? 0.66 : 0.5) + 0.08 * rnd(), s = edge(n, 1.5), Q = Array.from({ length: k }, (_, i) => { const b = a + i / k * TAU; return [s.x + Math.sin(b) * g, s.z + Math.cos(b) * g, b + Math.PI]; });
                 if (Q.every(([x, z]) => nav.kindAt(x, z) === 1 && nav.fine(x, z) && out(x, z)) && !crowded(s.x, s.z, 1.9)) { const end = clock + 40 + 90 * rnd(), C = []; for (const [x, z, yaw] of Q) { const p = add(x, z, yaw, { mode: 'stand', act: C.length ? 'listen' : 'talk', until: end }); if (p) C.push(p); } if (C.length > 1) { C.swap = clock + 6 + 10 * rnd(); for (const p of C) p.circle = C; } else if (C.length) act(C[0], 'idle'); return C.length > 0; }
@@ -161,7 +165,8 @@ export function createCrowd({ place, nav, clips, seed, inside, extra, edge: leas
         const near = []; for (let a = -20; a <= 20; a += 20) for (let b = -20; b <= 20; b += 20) for (const s of seats.get(square(n.x + a, n.z + b)) || []) if ((s.x - n.x) ** 2 + (s.z - n.z) ** 2 < 625) near.push(s); if (!near.length) return null;
         const s = near[Math.floor(rnd() * near.length)], most = Math.min(room, s.table ? 1 + Math.floor(rnd() * s.spots.length) : 1 + Math.floor(rnd() * 2)), from = Math.floor(rnd() * s.spots.length); let first = null, k = 0;
         for (let i = 0; i < s.spots.length && k < most; i++) {
-            const q = s.spots[(from + i) % s.spots.length], [x, y, z, ry] = q; if (taken.has(q) || hyp(x - me.x, z - me.z) < min || !anywhere && hyp(x - me.x, z - me.z) < REACH.spawn && !safe(x, y - 0.47, z, 0.3) || crowded(x, z, 0.6)) continue;
+            const q = s.spots[(from + i) % s.spots.length], [x, y, z, ry] = q; if (taken.has(q) || q[4] && (night > 0.5 || place.gone(q[5])) || hyp(x - me.x, z - me.z) < min || !anywhere && hyp(x - me.x, z - me.z) < REACH.spawn && !safe(x, y - 0.47, z, 0.3) || crowded(x, z, 0.6)) continue;
+            if (q[4]) { const p = add(x, z, ry, { mode: 'sit', act: q[4], seat: q, until: Infinity }); if (!p) break; taken.add(q); p.dy = y - place.floorAt(x, z); p.y = y; first ||= p; k++; continue; }
             const fx = s.table ? x : x + Math.sin(ry) * 0.62, fz = s.table ? z : z + Math.cos(ry) * 0.62, ground = nav.yAt(fx, fz); if (ground < -1e8 || Math.abs(y - 0.46 - ground) > 0.12) continue;
             const p = add(x, z, ry, { mode: 'sit', act: 'sit', seat: q, until: Infinity }); if (!p) break; taken.add(q); p.dy = Math.max(-0.02, y - ground - p.body.sit.sit - p.body.lift.sit); p.y = ground + p.dy; first ||= p; k++;
         }
@@ -184,7 +189,7 @@ export function createCrowd({ place, nav, clips, seed, inside, extra, edge: leas
         if (n.zebra && p.from !== n && !p.cross && rnd() < 0.55) { const o = n.zebra[n.end < 0 ? 'to' : 'from'], c = n.zebra; if (o && nav.clear(n.x, n.z, o.x, o.z, true) && Math.cos(Math.atan2(o.x - n.x, o.z - n.z) - p.yaw) > -0.5) { p.zebra = [n, o, c]; return; } }
         if (rnd() < 0.05) p.course = rnd() * TAU;
         const away = p.dist > REACH.full - 2 && full ? Math.atan2(p.x - me.x, p.z - me.z) : null, back = p.dist > 14 && p.dist < REACH.full - 4 && close < near * HOME ? Math.atan2(me.x - p.x, me.z - p.z) : null;
-        for (const q of L) { const a = Math.atan2(q.x - n.x, q.z - n.z), d = hyp(q.x - n.x, q.z - n.z); let v = 1.2 * Math.cos(a - p.course) + 0.9 * Math.cos(a - Math.atan2(n.x - p.from.x, n.z - p.from.z)) + 0.08 * Math.min(8, q.room) + 0.05 * d + 0.4 * rnd() - (q === p.from ? 2.5 : 0) - (q === p.last ? 1 : 0); if (away !== null) v += 3.2 * Math.cos(a - away); if (back !== null) v += 2.2 * Math.cos(a - back); if (v > bv) { bv = v; best = q; } }
+        for (const q of L) { const a = Math.atan2(q.x - n.x, q.z - n.z), d = hyp(q.x - n.x, q.z - n.z); let v = 1.2 * Math.cos(a - p.course) + 0.9 * Math.cos(a - Math.atan2(n.x - p.from.x, n.z - p.from.z)) + 0.08 * Math.min(8, q.room) + 0.05 * d + 0.4 * rnd() + (place.like ? place.like(q.x, q.z) : 0) - (q === p.from ? 2.5 : 0) - (q === p.last ? 1 : 0); if (away !== null) v += 3.2 * Math.cos(a - away); if (back !== null) v += 2.2 * Math.cos(a - back); if (v > bv) { bv = v; best = q; } }
         p.last = p.from; p.from = n; if (!best) { p.to = p.last || n; if (p.to === n) p.lost = true; return; }
         const a = Math.atan2(best.x - n.x, best.z - n.z); p.course += wrap(a - p.course) * 0.25; p.to = best;
     }
@@ -276,6 +281,11 @@ export function createCrowd({ place, nav, clips, seed, inside, extra, edge: leas
         p.nudged = 0.4;
     }
 
+    // A car comes at somebody who rests, or his place has been knocked away: up, and to the nearest free ground.
+    function rise(p) {
+        taken.delete(p.seat); p.seat = null; p.mode = 'stand'; p.until = clock + 0.5; p.lost = true; p.dy = 0; let best = null, bd = 1e9; for (let a = 0; a < TAU; a += TAU / 12) for (const r of [0.8, 1.3, 1.9, 2.6]) { const x = p.x + Math.sin(a) * r, z = p.z + Math.cos(a) * r, d = r - (car.on ? 0.6 * hyp(x - car.x, z - car.z) : 0); if (d < bd && nav.kindAt(x, z) === 1 && nav.fine(x, z)) { bd = d; best = [x, z]; } }
+        if (best) [p.x, p.z] = best; p.y = floor(p.x, p.z); act(p, 'look');
+    }
     let full = false, wait = 0, near = 0, close = 0, goal = 0;      // close: within 20 m
     function update(dt, wanted) {
         clock += dt; others.length = 0; for (const p of people) others.push(p); others.push(me, car);
@@ -283,6 +293,7 @@ export function createCrowd({ place, nav, clips, seed, inside, extra, edge: leas
         full = near >= wanted;
         for (let i = people.length - 1; i >= 0; i--) {
             const p = people[i]; if ((p.think -= dt) <= 0) { p.think += p.dist < 20 ? 0.12 : 0.2; if (p.aside && hyp(p.to.x - p.x, p.to.z - p.z) < 0.7) { p.aside = false; p.stopping = true; p.rest = 5; p.lost = true; } else think(p, p.dist < 20 ? 0.12 : 0.2); }
+            if (p.seat && p.seat[4] && (car.on && (p.x - car.x) ** 2 + (p.z - car.z) ** 2 < 42 || place.gone(p.seat[5]))) rise(p);
             motion(p, dt); yields(p, dt);
             // Somebody who has not got anywhere for 3 s, though not standing on purpose, tries another way.
             if (p.mode !== 'walk' || p.pause || hyp(p.x - p.mx, p.z - p.mz) > 1.1) { p.mark = clock; p.mx = p.x; p.mz = p.z; } else if (clock - p.mark > 3) { stats.stuck++; p.mark = clock; quit(p); if (++p.leave > 1 && nav.kindAt(p.x, p.z) === 1) { p.pause = 0; p.until = clock + 9; p.stopping = false; p.mode = 'stand'; act(p, 'look'); } }      // in the end he stands and looks round

@@ -2,7 +2,7 @@
 // light things, and the pictures (slopes of sand, ripples, footprints, water, the lace of foam), all made by rule: no files.
 import { beach, layout, SEA } from './golden.js';
 import { COLS, WATER, A, noise } from './shore.js';
-import { softs } from './things.js';
+import { softs, shade } from './things.js';
 
 const TAU = Math.PI * 2, clamp = (v, a, b) => v < a ? a : v > b ? b : v, ss = t => { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); };
 const random = seed => () => { seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t ^= t + Math.imul(t ^ t >>> 7, 61 | t); return ((t ^ t >>> 14) >>> 0) / 4294967296; };
@@ -39,7 +39,7 @@ const tiled = (u, v, n, seed) => { const x = u * n, y = v * n, i = Math.floor(x)
 // Distance to the borders of cells round scattered points: the lace that foam makes.
 function lace(n, seed) { const R = random(seed), P = Array.from({ length: n * n }, () => [R(), R()]); return (u, v) => { const x = u * n, y = v * n, i = Math.floor(x), j = Math.floor(y); let a = 9, b = 9; for (let q = -1; q < 2; q++) for (let p = -1; p < 2; p++) { const o = P[((j + q + n) % n) * n + (i + p + n) % n], d = Math.hypot(i + p + o[0] - x, j + q + o[1] - y); if (d < a) { b = a; a = d; } else if (d < b) b = d; } return b - a; }; }
 export const JOBS = {
-    *coast({ low = false }) { const s = sand(); yield; const w = water(low); yield; const { light, groups } = layout(), value = { sand: s, water: w, soft: softs(), light: light.map(({ k, x, y, z, ry, hue }) => ({ k, x, y, z, ry, hue })), camps: groups.length }; return { value, transfer: [s.pos.buffer, s.nor.buffer, s.at.buffer, s.index.buffer, w.pos.buffer, w.at.buffer, w.index.buffer] }; },
+    *coast({ low = false }) { const s = sand(); yield; const w = water(low); yield; const { light, groups } = layout(), value = { sand: s, water: w, soft: softs(), shade: shade(), light: light.map(({ k, x, y, z, ry, hue }) => ({ k, x, y, z, ry, hue })), camps: groups.length }; return { value, transfer: [s.pos.buffer, s.nor.buffer, s.at.buffer, s.index.buffer, w.pos.buffer, w.at.buffer, w.index.buffer] }; },
     // 'grain' 1.1 m wide: grains; 'ripple' 5 m: what the wind makes, blue = tone; 'print' 7 m: feet, blue = depth; 'sea' waves, blue = lace, alpha = height.
     *pictures({ size = 512 }) {
         const n = size, R = random(5), k = n / 512;

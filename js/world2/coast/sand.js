@@ -63,7 +63,7 @@ void main() {
 ${low ? '' : `    vec4 more = texture2D( uPrint, vec2( p.y, - p.x ) / 9.1 + 0.37 ); float crowd = trod * smoothstep( 0.45, 0.7, soft( p / 23.0 ) ); slope += ( more.rg - 0.5 ) * 1.9 * crowd * near; hole = max( hole, ( more.b - 0.5 ) * crowd );`}
     // The lifeguards' car drives along the berm, up and down.
     for ( int i = 0; i < 2; i ++ ) { float k = float( i ), o = land - ( 17.4 + 4.2 * k + 1.7 * sin( vWorld.z / ( 31.0 + 9.0 * k ) + k * 2.0 ) ), e = abs( abs( o ) - 0.78 ), in_ = smoothstep( 0.17, 0.12, e ) * smoothstep( 0.30, 0.44, soft( p / 19.0 + k ) ) * dry; if ( in_ > 0.0 ) { float side = ( abs( o ) - 0.78 ) * sign( o ), tread = sin( ( vWorld.z + 0.55 * abs( side ) * 2.0 ) * 48.0 ); slope += vec2( smoothstep( 0.08, 0.15, e ) * sign( side ) * 0.6, tread * 0.42 * near ) * in_; hole = max( hole, 0.24 * in_ ); } }
-    slope *= mix( 1.0, 0.35, fresh ); vec3 N = normalize( vNorm + vec3( - slope.x, 0.0, - slope.y ) );
+    slope *= mix( 1.0, 0.35, fresh ); slope *= mix( 0.62, 1.0, smoothstep( 0.10, 0.60, uSunDir.y ) ); vec3 N = normalize( vNorm + vec3( - slope.x, 0.0, - slope.y ) );
     // Light: as in the city.
     vec3 amb = mix( uGround, uSky, 0.5 * N.y + 0.5 ) + uSunCol * vec3( 0.105, 0.100, 0.094 ) * ( 0.3 + 0.7 * max( uSunDir.y, 0.0 ) ) * ( 1.0 - 0.6 * abs( N.y ) ); float sun = dot( N, uSunDir ), shade = 1.0; vec3 light = amb * ( 1.0 - 0.55 * max( hole, 0.0 ) );
     if ( sun > 0.0 ) { shade = getShadowMask(); light += uSunCol * sun * shade; }

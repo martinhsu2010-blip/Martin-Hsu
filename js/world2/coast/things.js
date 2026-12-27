@@ -4,9 +4,9 @@
 // right, y up, z towards the sea.
 import { tile, light, shine, random, L, Kit } from '../westcoast/geo.js';
 import { CUT } from '../westcoast/paint.js';
-import { festoon } from '../westcoast/pieces.js';
+import { festoon, scene } from '../westcoast/pieces.js';
 import * as P from '../westcoast/parts.js';
-import { beach } from './golden.js';
+import { beach, layout } from './golden.js';
 
 const { cut, cutUv, TAU, hyp } = P, plaster = (c, dm = 20) => tile(L.PLASTER, c, dm, 1, 14), timber = (c, dm = 22) => tile(L.TIMBER, c, dm, 1, 20);
 const WHITE = plaster(0xf4f2ea), STEEL = shine(0xb4bcc0, 110), DARK = plaster(0x2a2d30), WOOD = timber(0xa8875e, 14), PALE = timber(0xd2b88e, 18), DECK = timber(0xb49a78, 26), RED = plaster(0xc8342a), ROPE = plaster(0xd8c8a0, 8);
@@ -113,7 +113,7 @@ export const DRAW = {
     shells(c, p, n) {
         if (n < 2) return; const g = c.g, R = random(p.i * 13 + 1); for (let i = 0; i < 9; i++) { const x = (R() - 0.5) * 1.7, z = (R() - 0.5) * 2.6, y = sandAt(g, x, z), v = R(); if (v < 0.5) { const r = 0.02 + 0.035 * R(), m = plaster([0x8a8a86, 0xb0a898, 0x6a6e70, 0xd0c8b8][i & 3], 9); g.cylinder(x, y - r * 0.3, z, r, r * 1.02, r * 0.5, 6, m, false, R()); g.cylinder(x, y + r * 0.2, z, r * 1.02, r * 0.45, r * 0.5, 6, m, true, R()); }
             else if (v < 0.86) { const r = 0.035 + 0.035 * R(), a0 = R() * 6, m = plaster([0xf4e4d4, 0xe8b8a0, 0xf0d8b8, 0xd8a088][i & 3], 9), P0 = [x, y + 0.004, z]; for (let k = 0; k < 6; k++) { const q = (j, h) => { const a = a0 + (j / 6 - 0.5) * 2.5; return [x + Math.sin(a) * r * 2 * h, y + (h > 0.6 ? 0.004 : 0.45 * r), z + Math.cos(a) * r * 2 * h]; }; g.quad(q(k, 1), q(k + 1, 1), q(k + 1, 0.5), q(k, 0.5), m); g.tri(q(k, 0.5), q(k + 1, 0.5), P0, m); } }
-            else { const m = plaster(0x4a5230, 9); let a = R() * 6, q = [x, y + 0.012, z]; for (let k = 0; k < 4; k++) { a += (R() - 0.5) * 1.6; const X = q[0] + Math.sin(a) * 0.12, Z = q[2] + Math.cos(a) * 0.12, t = [X, sandAt(g, X, Z) + 0.012, Z]; g.rod(q, t, 0.014, m, 4); q = t; } } }
+            else { const m = plaster([0x5e5a34, 0x6b5a38, 0x4e5a36][i % 3], 9); let a = R() * 6, q = [x, y + 0.012, z]; for (let k = 0; k < 4; k++) { a += (R() - 0.5) * 1.6; const X = q[0] + Math.sin(a) * 0.12, Z = q[2] + Math.cos(a) * 0.12, t = [X, sandAt(g, X, Z) + 0.012, Z]; g.rod(q, t, 0.006 + 0.003 * (k & 1), m, 4); q = t; } } }
     }
 };
 // Tips everything drawn since vertex o back about x at (y, z), slope k: boards that lean on their rack.
@@ -141,6 +141,9 @@ export function decks(p) {
     if (p.k === 'bar') return [at(0, 4.5, -3.0, 4.1, p.y + 0.32, p.y + 0.32), at(0, 2.1, 4.1, 4.5, p.y + 0.16, p.y + 0.16)];
     return [];
 }
+
+// The heavy things once more in one simple body, for the shadow map alone.
+export function shade() { const g = new Kit(20000), c = scene(g, new Kit(500), 1, 11, () => 0); for (const p of layout().heavy) if (p.k !== 'grass' && p.k !== 'shells') { g.push(p.x, p.y, p.z, p.ry); DRAW[p.k](c, p, 1); g.pop(); } const { pos, index } = g.pack(); return { pos, index }; }
 
 // ---- the light things, each made once: near (every rib, seam and fold) and far (the same body with few faces). Cloth takes the
 // colours of the instance: `dye` 1 and 2.

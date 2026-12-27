@@ -2,7 +2,7 @@
 import { makeShore, noise } from './shore.js';
 
 const hyp = Math.hypot, ss = t => { t = t < 0 ? 0 : t > 1 ? 1 : t; return t * t * (3 - 2 * t); };
-export const FILES = ['coast/shore.js', 'coast/golden.js', 'coast/things.js', 'coast/worker.js', 'coast/jobs.js', 'coast/sand.js', 'coast/sea.js', 'coast/index.js', 'coast/light.js'];
+export const FILES = ['coast/shore.js', 'coast/golden.js', 'coast/things.js', 'coast/worker.js', 'coast/jobs.js', 'coast/sand.js', 'coast/sea.js', 'coast/index.js', 'coast/light.js', 'coast/people.js'];
 let shore = null, ground = null;
 export const LIP = 1.2;      // metres from the promenade down to the sand
 // Called by ../westcoast/land.js with what it knows of its beach.

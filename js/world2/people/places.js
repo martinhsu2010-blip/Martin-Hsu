@@ -15,6 +15,9 @@
 //   heart(x, z)        0..1, smooth: 1 in the middle of the city (as many people as the profile allows), 0 at its edge
 //   dim                how much of them late at night stays away, 0..1; cast: weights of the people (cast.js)
 //                      (a place may have busy(x, z, night), 0..1, in place of these two)
+//   shore(x, z)        0..1, how much of a beach a place is; there most people rest, by day it is full, at night nearly empty
+//   rests              [[[x, y, z, looking to, clip, number], ...], ...]: towels, loungers of a group; gone(number): no more there
+//   like(x, z)         where one would rather walk, about -1..1; fit(clips, body): clips of its own (these four: ../coast/people.js)
 //   lean               true: the city alone comes near the limit of draws, the people do with fewer meshes of their own
 import { lampAt } from '../cbd/signals.js';
 import { SET_KINDS } from '../shops.js';
@@ -128,12 +131,13 @@ const PLACES = {
     },
     async west(city) {
         const [N, L, G, plan, P] = await Promise.all([import('../westcoast/net.js'), import('../westcoast/land.js'), import('../westcoast/ground.js'), import('../westcoast/plan.js'), city.people()]);
-        return {
+        const place = {
             box: [L.BOX[0], L.BOX[1], L.BOX[2], L.BOX[3]], floorAt: (x, z, y) => L.floorAt(x, z, y), crossings: zebras(N, G), ...boxes(city.spots), things: loose(P),
             walkAt: (x, z) => { if (L.pierAt(x, z)) return true; if (!L.inside(x, z) || N.onRoad(x, z, 0.12)) return false; const e = x - L.sandX(z); if (e > 0.2) return false; return N.onWalk(x, z) || e > -L.PROM + 0.4; },
             lamps: rows([...(P.lamp || []), ...(P.globe || [])], 5, (x, y, z) => [x, y + 4.4, z]), seats: rows(P.bench, 5, (x, y, z, ry) => [x, y + 0.47, z, ry]), cafes: [], beaches: [], base: 0.10, glow: (x, z) => 0.4 * plan.bright(x, z),
             heart: (x, z) => ss((plan.bright(x, z) - 0.25) / 0.33), dim: 0.3, cast: 'west'
         };
+        return L.COAST ? (await import('../coast/people.js')).peopled(place, L, city) : place;      // T-052, ?coast=1: the sand as well
     }
 };
 // Zebras of tokyo/ and westcoast/: { s, q, w }: street, place on it, width.

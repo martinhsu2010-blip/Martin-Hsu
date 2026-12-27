@@ -66,7 +66,7 @@ void main() {
     foam = max( foam, smoothstep( 0.72, 0.95, w0.y ) * smoothstep( 46.0, 22.0, s ) * smoothstep( 0.45, 0.95, lace ) * 0.6 );
     float rim = smoothstep( 0.0, 0.08, front ) * smoothstep( 0.55 + 0.35 * size, 0.10, front ) * ( 0.55 + 0.45 * smoothstep( 0.9, 0.3, run.w ) ), swash = smoothstep( 3.4, -1.0, s );
     foam = max( foam, swash * max( rim * ( 0.55 + 0.7 * lace ), smoothstep( 0.50 + 0.55 * run.w, 0.95 + 0.4 * run.w, lace + 0.30 * exp( - front * 0.8 ) ) * 0.85 ) ); foam *= vEdge;
-    vec3 white = vec3( 0.90, 0.93, 0.94 ) * ( uSky * 0.95 + uSunCol * ( 0.10 + 0.72 * max( uSunDir.y, 0.0 ) ) ) + lamp.rgb * 0.8; white *= 0.80 + 0.35 * l2.a + 0.12 * l1.b; c.rgb = mix( c.rgb, white, clamp( foam, 0.0, 0.96 ) ); c.a = max( c.a, clamp( foam * 1.1, 0.0, 0.97 ) );
+    vec3 white = vec3( 0.90, 0.93, 0.94 ) * ( uSky * 0.95 + uSunCol * ( 0.10 + 0.72 * max( uSunDir.y, 0.0 ) ) ) + lamp.rgb * 0.8; white *= ( 0.80 + 0.35 * l2.a + 0.12 * l1.b ) * ( 1.0 - 0.32 * uNight ); c.rgb = mix( c.rgb, white, clamp( foam, 0.0, 0.96 ) ); c.a = max( c.a, clamp( foam * 1.1, 0.0, 0.97 ) );
     c.a = max( c.a, 0.16 * smoothstep( 0.0, 0.2, front ) );
     vec4 old = vec4( 0.0 ); if ( vEdge < 0.999 ) { oldSea(); old = gl_FragColor; c = mix( old, c, max( vEdge, look( p ) ) ); }
     gl_FragColor = c;
