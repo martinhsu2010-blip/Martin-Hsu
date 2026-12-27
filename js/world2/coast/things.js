@@ -94,7 +94,7 @@ export const DRAW = {
         if (n) { const S = []; for (let i = 0; i < 5; i++) S.push([-2.6 + i * 1.3, Z + 0.25]); for (const s of [-1, 1]) for (const z of [-0.7, 0.6]) S.push([s * (X + 0.45), z]); for (const [x, z] of S) { g.cylinder(x, y, z, 0.2, 0.2, 0.03, near ? 10 : 5, STEEL); g.cylinder(x, y, z, 0.03, 0.03, 0.7, near ? 6 : 3, STEEL, false); g.cylinder(x, y + 0.7, z, 0.19, 0.19, 0.08, near ? 10 : 5, plaster(p.i ? 0xe8b040 : 0xd8452f)); if (near) { const k = 10, h = y + 0.28; for (let i = 0; i < k; i++) { const a = i / k * TAU, b = (i + 1) / k * TAU; g.rod([x + 0.15 * Math.sin(a), h, z + 0.15 * Math.cos(a)], [x + 0.15 * Math.sin(b), h, z + 0.15 * Math.cos(b)], 0.01, STEEL, 3); } } } }
         // Sign, menu, bulbs along the eaves.
         g.block(-1.7, 1.7, hY + 0.05, hY + 0.75, E0[1] - 0.2, E0[1] - 0.12, plaster(col), 'frbltu'); word(g, p.i ? 'TIKI' : 'BAR', 0, hY + 0.16, E0[1] - 0.1, 0.48, light(0xfff2d8, 120)); if (n) { g.block(-X - 0.75, -X - 0.69, y, y + 1.2, Z + 0.55, Z + 1.25, DARK, 'frbltu'); for (let i = 0; i < 4; i++) festoon(g, down(eave[i]), down(eave[(i + 1) % 4]), 0.1, n, 0.8); g.block(-0.5, 0.5, 2.5, 2.56, -0.1, 0.1, light(0xffd9a0, 200), 'frbltu'); }
-        if (n) for (const s of [-1, 1]) g.block(s * 1.1 - 1.0, s * 1.1 + 1.0, -0.4, y - 0.16, Z + 1.6, Z + 2.0, DECK, 'frblt');
+        for (let i = 0; i < (n ? 4 : 0); i++) g.block(-2.1, 2.1, -0.9, y - 0.16 * (i + 1), Z + 1.6 + 0.4 * i, Z + 2.0 + 0.4 * i, DECK, 'frlt');
     },
     shower(c, p, n) {
         if (!n) return; const g = c.g, near = n === 2, m = plaster(0x2f8f9a), f = 0; g.block(-0.75, 0.75, -0.35, f + 0.07, -0.75, 0.75, P.CON, 'frblt'); g.block(-0.6, 0.6, f + 0.07, f + 0.085, -0.6, 0.6, tile(L.CERAMIC, 0xb8c4c4, 6), 't'); g.cylinder(0, f + 0.07, 0, 0.085, 0.075, 2.35, near ? 10 : 5, m); g.cylinder(0, f + 2.42, 0, 0.1, 0.03, 0.08, near ? 10 : 5, m);
@@ -138,7 +138,7 @@ export function boxes(p) {
 export function decks(p) {
     const at = (cx, ...r) => [p.x + Math.cos(p.ry) * cx, p.z - Math.sin(p.ry) * cx, p.ry, ...r];
     if (p.k === 'tower') { const s = beach(), m = (STAIR.x0 + STAIR.x1) / 2, foot = (dz => { const x = p.x + Math.cos(p.ry) * m + Math.sin(p.ry) * dz, z = p.z - Math.sin(p.ry) * m + Math.cos(p.ry) * dz; return s.yAt(x, z); })(STAIR.z0); return [at(0, 2.15, -1.7, 2.75, p.y + LIFT, p.y + LIFT), at(m, 0.55, STAIR.z0, STAIR.z1, foot, p.y + LIFT)]; }
-    if (p.k === 'bar') return [at(0, 4.5, -3.0, 4.1, p.y + 0.32, p.y + 0.32), at(0, 2.1, 4.1, 4.5, p.y + 0.16, p.y + 0.16)];
+    if (p.k === 'bar') return [at(0, 4.5, -3.0, 4.1, p.y + 0.32, p.y + 0.32), ...[0, 1, 2, 3].map(i => at(0, 2.1, 4.1 + 0.4 * i, 4.5 + 0.4 * i, p.y + 0.16 - 0.16 * i, p.y + 0.16 - 0.16 * i))];
     return [];
 }
 
@@ -183,7 +183,7 @@ const SOFT = {
     },
     // A straw bag with a towel in it, sandals and a ball beside it.
     bag(g, near) {
-        const k = near ? 10 : 5, straw = tile(L.SHAKE, 0xe0c080, 4); g.cylinder(0, -0.02, 0, 0.15, 0.2, 0.3, k, straw, false); g.cylinder(0, 0.265, 0, 0.19, 0.16, 0.012, k, TWO); if (!near) { g.block(0.3, 0.48, 0, 0.18, 0.05, 0.23, ONE, 'frblt'); return; } g.cylinder(0, 0.255, 0, 0.202, 0.205, 0.03, k, ONE, false); for (const s of [-1, 1]) g.tube([[-0.09, 0.26, s * 0.17], [-0.07, 0.43, s * 0.12], [0.07, 0.43, s * 0.12], [0.09, 0.26, s * 0.17]], 0.011, 5, PALE); g.tube([[-0.1, 0.28, 0.02], [0.02, 0.35, 0.0], [0.12, 0.29, -0.04]], 0.055, 7, ONE); ball(g, 0.42, 0.115, 0.12, 0.125, ONE, TWO); for (const [x, z, a] of [[-0.42, 0.2, 0.3], [-0.3, 0.3, 0.05]]) { g.push(x, 0, z, a); g.block(-0.045, 0.045, -0.005, 0.022, -0.12, 0.12, TWO, 'frblt'); g.tube([[-0.04, 0.02, 0.0], [0, 0.05, 0.045], [0.0, 0.022, 0.08]], 0.006, 4, DARK); g.tube([[0.04, 0.02, 0.0], [0, 0.05, 0.045]], 0.006, 4, DARK); g.pop(); }
+        const k = near ? 10 : 5, straw = tile(L.SHAKE, 0xe0c080, 4); g.cylinder(0, -0.02, 0, 0.15, 0.2, 0.3, k, straw, false); g.cylinder(0, 0.265, 0, 0.198, 0.17, 0.016, k, TWO); if (!near) { g.block(0.3, 0.48, 0, 0.18, 0.05, 0.23, ONE, 'frblt'); return; } g.cylinder(0, 0.255, 0, 0.202, 0.205, 0.03, k, ONE, false); for (const s of [-1, 1]) g.tube([[-0.09, 0.26, s * 0.17], [-0.07, 0.43, s * 0.12], [0.07, 0.43, s * 0.12], [0.09, 0.26, s * 0.17]], 0.011, 5, PALE); g.tube([[-0.1, 0.28, 0.02], [0.02, 0.35, 0.0], [0.12, 0.29, -0.04]], 0.055, 7, ONE); ball(g, 0.42, 0.115, 0.12, 0.125, ONE, TWO); for (const [x, z, a] of [[-0.42, 0.2, 0.3], [-0.3, 0.3, 0.05]]) { g.push(x, 0, z, a); g.block(-0.045, 0.045, -0.005, 0.022, -0.12, 0.12, TWO, 'frblt'); g.tube([[-0.04, 0.02, 0.0], [0, 0.05, 0.045], [0.0, 0.022, 0.08]], 0.006, 4, DARK); g.tube([[0.04, 0.02, 0.0], [0, 0.05, 0.045]], 0.006, 4, DARK); g.pop(); }
     }
 };
 // Meshes of all light things: { kind: [near, far] }, packed for ../westcoast/geo.js geometry().

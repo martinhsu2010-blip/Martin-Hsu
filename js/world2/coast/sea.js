@@ -2,7 +2,7 @@
 // sand, so that the film of water lies on it), with waves that rise, break and run up; and the same colours in the old, endless
 // sheet (../water.js), which leaves this piece out and fades back to its own look a kilometre away. Nothing here is asked by
 // anybody who swims or drives: for them the water stays as it was, flat and at the same height.
-import { WAVES } from './sand.js';
+import { WAVES, banded } from './sand.js';
 import { SEA } from './golden.js';
 
 const f = v => { const s = String(+v.toFixed(5)); return /\./.test(s) ? s : s + '.0'; };
@@ -80,15 +80,18 @@ void main() {
 const WHERE = `float look( vec2 p ) { vec2 d = vec2( max( abs( p.x - 2160.0 ) - 260.0, 0.0 ), max( abs( p.y - 1200.0 ) - 420.0, 0.0 ) ); return smoothstep( 900.0, 60.0, length( d ) ); }`;
 const TAIL = '#include <tonemapping_fragment>';
 
-export function createSea(T, data, S, pictures, water, ends, low) {
-    const old = water.meshes.sea.material, text = old.fragmentShader, cut = text.lastIndexOf(TAIL), start = text.indexOf('void main() {'); if (cut < 0 || start < 0) throw Error('coast: the shader of the sea has changed');
-    const tail = text.slice(cut), pars = text.slice(0, start), body = text.slice(start, cut).replace('void main() {', 'void oldSea() {') + '}\n', uni = { ...old.uniforms };
+// The old sheet of water stays when the city goes: its material is changed once, and what it was is kept here.
+const JOINED = new WeakMap();
+let blank = null;
+export function createSea(T, data, S, pictures, water, ends, low, zrows) {
+    const old = water.meshes.sea.material, known = JOINED.get(old), text = known ? known.text : old.fragmentShader, cut = text.lastIndexOf(TAIL), start = text.indexOf('void main() {'); if (cut < 0 || start < 0) throw Error('coast: the shader of the sea has changed');
+    const tail = text.slice(cut), pars = text.slice(0, start), body = text.slice(start, cut).replace('void main() {', 'void oldSea() {') + '}\n', uni = known ? known.uni : { ...old.uniforms };
     for (const k of ['uSunCol', 'uSky', 'uHorizon', 'uZenith', 'uNight', 'uGlow', 'uGlowAt']) uni[k] = S[k]; uni.uWaves = { value: pictures.sea }; uni.uCoast = { value: 0 }; uni.uEnds = { value: new T.Vector2(...ends) };
     const g = new T.BufferGeometry(), free = a => { a.onUpload(function () { this.array = null; }); return a; }; g.setAttribute('position', new T.BufferAttribute(data.pos, 3)); g.computeBoundingSphere(); g.boundingSphere.radius += 2; free(g.attributes.position); g.setAttribute('aShore', free(new T.BufferAttribute(data.at, 2))); g.setIndex(free(new T.BufferAttribute(data.index, 1))); g.setDrawRange(0, data.near);
     const zs = VERT.replace(`smoothstep( 0.0, 34.0, z )`, `smoothstep( ${f(ends[0])}, ${f(ends[0] + 34)}, z )`).replace(`smoothstep( 1.0, -33.0, z )`, `smoothstep( ${f(ends[1])}, ${f(ends[1] - 34)}, z )`);
     const u = { ...uni }; const m = new T.ShaderMaterial({ name: 'W2 coast sea', uniforms: u, vertexShader: zs, fragmentShader: pars.replace('varying float vDepth;', 'varying float vDepth, vSeaward, vBed, vEdge; uniform sampler2D uGlow; uniform vec4 uGlowAt;') + HEAD + WAVES + SWELL + WHERE + LOOK(low) + body + MAIN + tail, transparent: true, depthWrite: false, fog: true, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 });
-    const mesh = new T.Mesh(g, m); mesh.name = 'W2 coast sea'; mesh.matrixAutoUpdate = false; mesh.raycast = () => {}; mesh.renderOrder = 0; mesh.detail = far => g.setDrawRange(far ? data.near : 0, far ? data.far : data.near);
+    const mesh = new T.Mesh(g, m); mesh.name = 'W2 coast sea'; mesh.matrixAutoUpdate = false; mesh.raycast = () => {}; mesh.renderOrder = 0; banded(T, mesh, data, zrows);
     // The old sheet gets its second look once; `on` switches it (0: exactly as it was).
-    const mine = pars + 'uniform float uCoast; uniform vec2 uEnds;' + HEAD + WHERE + LOOK(true) + body + CUT + tail; let kept = null;
-    mesh.twin = new T.Mesh(g, new T.ShaderMaterial({ uniforms: uni, vertexShader: old.vertexShader, fragmentShader: mine, transparent: old.transparent, depthWrite: old.depthWrite, side: old.side, fog: old.fog, lights: old.lights })); mesh.twin.visible = false; mesh.join = on => { if (on && !kept) { kept = [text, old.uniforms]; old.uniforms = uni; old.fragmentShader = mine; old.needsUpdate = true; } uni.uCoast.value = on ? 1 : 0; }; return mesh;
+    const mine = pars + 'uniform float uCoast; uniform vec2 uEnds;' + HEAD + WHERE + LOOK(true) + body + CUT + tail; blank ||= new T.DataTexture(new Uint8Array(4), 1, 1); blank.needsUpdate = true;
+    mesh.twin = new T.Mesh(g, new T.ShaderMaterial({ uniforms: uni, vertexShader: old.vertexShader, fragmentShader: mine, transparent: old.transparent, depthWrite: old.depthWrite, side: old.side, fog: old.fog, lights: old.lights })); mesh.twin.visible = false; mesh.join = on => { if (on && !JOINED.has(old)) { JOINED.set(old, { text, uni }); old.uniforms = uni; old.fragmentShader = mine; old.needsUpdate = true; } uni.uCoast.value = on ? 1 : 0; if (!on) uni.uWaves = uni.uGlow = { value: blank }; }; return mesh;
 }
