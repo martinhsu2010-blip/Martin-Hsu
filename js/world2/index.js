@@ -59,8 +59,8 @@ const RIVER_PLAN = CBD ? await import('./river/world.js').catch(e => { console.e
 // T-032 L3b-2: the old town on its south bank (oldtown/) levels the land it stands on, with the same flag.
 const OLD_PLAN = RIVER_PLAN ? await import('./oldtown/land.js').catch(e => { console.error('old town', e); return null; }) : null;
 
-// T-050 stage 2: the uptown quarter with its vineyards and the brook park, west of the old town. Only ?uptown=1, and with the quarter of stage 1.
-const UPTOWN_ON = !!GROW && CBD && !!OLD_PLAN && new URLSearchParams(location.search).get('uptown') === '1';
+// T-050 stage 2: the uptown quarter with its vineyards and the brook park, west of the old town. On by default since D-415 (?uptown=0 leaves it out), and only with the quarter of stage 1.
+const UPTOWN_ON = !!GROW && CBD && !!OLD_PLAN && onByDefault('uptown');
 const UPTOWN = UPTOWN_ON ? await import('./uptown/land.js').catch(e => { console.error('uptown', e); return null; }) : null;
 if (UPTOWN) OLD_PLAN.join(UPTOWN.joints());
 
