@@ -1,6 +1,6 @@
 // T-032 L3b-1: the great river as part of the streamed city (../cbd/index.js): built in its slices, shown one
 // mesh per frame, disposed with it. The plan (plan.js) stays: terrain, colliders and floors are its business.
-import { waterSteps, waterMaterials } from './water.js';
+import { waterSteps, waterMaterials, upperMaterial } from './water.js';
 import { weirSteps, weirChunks, weirWater, weirMaterials } from './weir.js';
 import { bankSteps, bankChunks } from './banks.js';
 import { lifeSteps, lifeChunks, boat } from './life.js';
@@ -93,7 +93,8 @@ export function* riverSteps({ T, Geo, group, mats, city, base, heightAt, water, 
         yield;
     }
     name('water');
-    const own = mats.river || (mats.river = { ...waterMaterials(T, mats.shared, water, low), ...weirMaterials(T, mats.shared, water) }), materials = Object.values(own), wake = own.water.uniforms;
+    const own = mats.river || (mats.river = { ...waterMaterials(T, mats.shared, water, low), ...weirMaterials(T, mats.shared, water), upper: upperMaterial(T, {}, water.shared.flowMat) }); own.upper.uniforms = own.water.uniforms;
+    const materials = Object.values(own), wake = own.water.uniforms;
     yield;
     const it = waterSteps({ T, city, bedAt: (x, z) => meshHeightAt(water.shared.grid, x, z), materials: own, low, name });
     while (!(r = it.next()).done) yield;
@@ -102,7 +103,8 @@ export function* riverSteps({ T, Geo, group, mats, city, base, heightAt, water, 
     add(wet.shore); add(wet.sheet);   // in this order: the sheet takes the place of the sea (onShow)
     yield;
     const waters = [wet.shore, wet.sheet, ...weirWater({ T, heightAt, water, materials: own, centre: riverCenter, width: riverWidth }).map(add)];
-    wet.sheet.onShow = () => { water.shared.uRiver.value = 1; };
+    waters[2].material = own.upper;      // the pool above the weir and, once the pictures are there, the whole ribbon
+    wet.sheet.onShow = () => { water.shared.uRiver.value = 1; water.shared.ribbon.material = own.upper; };
     yield;
 
     let level = -1;
@@ -133,7 +135,7 @@ export function* riverSteps({ T, Geo, group, mats, city, base, heightAt, water, 
         away: (x, z) => Math.hypot(Math.max(0, SHEET.x0 - x, x - SHEET.x1), Math.max(0, SHEET.z0 - z, z - SHEET.z1)),
         update(p, fleet) { show(p); if (fleet) sail(fleet); },
         dispose() {
-            water.shared.uRiver.value = 0;
+            water.shared.uRiver.value = 0; water.shared.ribbon.material = water.shared.flowMat;
             for (const t of wet.textures) t.dispose();
             for (const m of materials) for (const k of ['uRipple', 'uMap', 'uCity', 'uLights']) if (m.uniforms[k]) m.uniforms[k].value = null;
         }

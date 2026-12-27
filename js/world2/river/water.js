@@ -298,6 +298,76 @@ export function waterMaterials(T, shared, water, low) {
     return { water: make('W2 river', false), shore: make('W2 river shore', true) };
 }
 
+// The river above the weir is the ribbon of ../water.js (position, normal, uv = metres along and -1..1 across, alpha,
+// rapid). With this city it is drawn as the great river is: the same body colours, ripples, mirror of the sky and
+// sun, with the green of its banks in the edges, and nearly opaque.
+export function upperMaterial(T, uniforms, like) {
+    return new T.ShaderMaterial({ name: 'W2 river upper', uniforms, transparent: true, depthWrite: like.depthWrite, side: like.side, fog: true,
+        vertexShader: `
+attribute float alpha, rapid;
+varying vec3 vWorld, vNorm;
+varying vec2 vUvw;
+varying float vAlpha, vRapid;
+#include <common>
+#include <fog_pars_vertex>
+void main() {
+    vec4 wp = modelMatrix * vec4(position, 1.0);
+    vWorld = wp.xyz; vNorm = normalize(mat3(modelMatrix) * normal); vUvw = uv; vAlpha = alpha; vRapid = rapid;
+    vec4 mvPosition = viewMatrix * wp;
+    gl_Position = projectionMatrix * mvPosition;
+    #include <fog_vertex>
+}`,
+        fragmentShader: `
+#include <common>
+#include <fog_pars_fragment>
+uniform sampler2D uRipple;
+uniform vec3 uSunDir, uSunCol, uSky, uHorizon, uZenith;
+uniform float uTime;
+varying vec3 vWorld, vNorm;
+varying vec2 vUvw;
+varying float vAlpha, vRapid;
+void main() {
+    if (vAlpha <= 0.002) discard;
+    vec3 eye = cameraPosition - vWorld;
+    float dist = length(eye), t = uTime, across = abs(vUvw.y), far = smoothstep(30.0, 420.0, dist);
+    vec3 V = eye / max(dist, 0.001);
+    vec2 q = vec2(vUvw.x - t * 1.6 * vRapid, vUvw.y * 13.0);
+    float lineA = texture2D(uRipple, vec2((q.x - t * 0.55) / 310.0, q.y / 61.0)).a;
+    float lineB = texture2D(uRipple, vec2((q.x - t * 0.80) / 127.0 + 0.37, q.y / 23.0 + 0.11)).a;
+    float lines = smoothstep(0.30, 0.72, lineA * 0.62 + lineB * 0.38);
+    vec4 gust = texture2D(uRipple, vec2(q.x * 0.921 - q.y * 0.389 - t * 0.9, q.x * 0.389 + q.y * 0.921) / 71.0);
+    vec4 r1 = texture2D(uRipple, vec2(q.x - t * 1.05, q.y + t * 0.16) / 13.7);
+    vec4 r2 = texture2D(uRipple, vec2(q.x * 0.788 + q.y * 0.616 - t * 0.7, q.y * 0.788 - q.x * 0.616 + t * 0.22) / 5.1);
+    float rough = (0.45 + 0.75 * smoothstep(0.35, 0.68, gust.b)) * (1.0 - 0.45 * lines) * (1.0 - 0.4 * smoothstep(0.55, 0.95, across)) + 1.3 * vRapid;
+    vec2 slope = ((r1.rg - 0.5) * 0.62 + (r2.rg - 0.5) * 0.55 * (1.0 - far) + (gust.rg - 0.5) * 0.30) * rough;
+    vec3 N = normalize(vNorm + vec3(-slope.x, 0.0, -slope.y) * mix(0.34, 0.15, far));
+    float g = 1.0 - clamp(dot(N, V), 0.0, 1.0), g2 = g * g;
+    float fresnel = (0.02 + 0.98 * g2 * g2 * g) * mix(0.92, 0.58, far);
+    vec3 body = mix(vec3(0.028, 0.176, 0.176), vec3(0.100, 0.300, 0.235), smoothstep(0.72, 0.98, across));
+    body = mix(body, vec3(0.007, 0.080, 0.105), 0.86 * (1.0 - smoothstep(0.25, 0.85, across)));
+    float day = max(uSunDir.y, 0.0);
+    body *= 1.0 + 0.30 * (lines - 0.5) + 0.75 * (r1.b - 0.5) * (1.0 - 0.85 * far) + 0.35 * (gust.b - 0.5);
+    vec3 col = body * (uSky * 0.62 + uSunCol * (0.10 + 0.52 * day));
+    vec3 R = reflect(-V, N);
+    R.y = abs(R.y) + 0.035;
+    vec3 mirror = mix(uHorizon, uZenith * 1.25 + uHorizon * 0.12, smoothstep(-0.05, 0.42, R.y + 0.10)) * vec3(0.72, 0.93, 1.01);
+    mirror = mix(mirror, vec3(0.050, 0.095, 0.035) * (uSky * 0.75 + uSunCol * 0.55), 0.75 * smoothstep(0.55, 0.92, across + (r1.r - 0.5) * 0.3));
+    col = mix(col, mirror, fresnel);
+    vec3 H = normalize(V + uSunDir);
+    vec2 need = H.xz / max(H.y, 0.05), have = N.xz / max(N.y, 0.2), miss = need - have * 1.7;
+    float path = exp(-dot(need, need) / 0.030), glint = exp(-dot(miss, miss) / 0.0016);
+    col += uSunCol * smoothstep(0.0, 0.05, uSunDir.y) * (0.10 * path + (0.35 + 1.5 * path) * glint * mix(1.0, 0.45, far)) * (0.35 + 1.4 * fresnel + 0.25 * day);
+    float cells = r1.b * 0.5 + r2.b * 0.5;
+    float foam = clamp(smoothstep(0.90, 0.99, across + (cells - 0.5) * 0.14) * 0.35 * cells + vRapid * smoothstep(0.42, 0.72, cells), 0.0, 0.9) * (1.0 - 0.6 * far);
+    col = mix(col, vec3(0.78, 0.86, 0.86) * (uSky * 0.85 + uSunCol * (0.16 + 0.55 * day)), foam);
+    gl_FragColor = vec4(col, max(0.95, foam) * vAlpha * (1.0 - smoothstep(0.90, 1.0, across)));
+    #include <tonemapping_fragment>
+    #include <colorspace_fragment>
+    float haze = 1.0 - exp(-fogDensity * fogDensity * vFogDepth * vFogDepth);
+    gl_FragColor.rgb = mix(gl_FragColor.rgb, fogColor, haze * 0.52);
+}` });
+}
+
 // Bakes the textures in slices (yields); returns the sheet.
 export function* waterSteps({ T, city, bedAt, materials, low, name }) {
     const texture = (data, w, h, options = {}) => {
