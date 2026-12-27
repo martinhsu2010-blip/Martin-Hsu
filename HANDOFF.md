@@ -207,3 +207,4 @@ T-032 L1 S1 C4 gate (#492, D-353): `tools/world2/check.js` `leak()` takes 60 sam
 2026-12-26: vh-2026-12-26-03: pedestrians live in `js/world2/people/` (`?people=1`, flag off loads nothing; models `models/people/cast/`, `clips.bin`); default-on needs `people: true` in `__VH_WORLD` in index.html.
 2026-12-26: vh-2026-12-26-04: north coast port in `js/world2/north/` (`?north=1`, flag off loads nothing).
 2026-12-26: vh-2026-12-26-05: player jump with 8 CMU clips in `models/people/hero.glb`, state machine in `RealisticCharacter` (`_jmp`).
+2026-12-27: vh-2026-12-27-01: far people instanced (`people/far.js`), north planting (`north/brush.js`), west quarter of downtown behind `?grow=1` (`js/world2/grow/`).
