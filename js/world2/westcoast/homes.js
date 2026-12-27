@@ -188,3 +188,4 @@ export function palm(c, x, y, z, h, s = 1) {
 const MAKE = { vict, bung, span, apts, cott };
 export function home(g, leaf, h, lod, ground) { const c = context(g, leaf, h, lod, ground); MAKE[h.f](c, h); yard(c, h); }
 void lamp; void flowers; void shine;
+export { archRow, shed };      // T-051: ../east/villas.js
