@@ -93,6 +93,7 @@ vec3 ground( float dry ) { return mix( vec3( .17, .31, .085 ), vec3( .37, .355, 
     grass: `float d_ = distance( at.xyz, cameraPosition ), g_ = grown( d_ ), h_ = ( ${HIGH[0]} + ${HIGH[1]} * mark.y / 255. ), k_ = mark.x, t_ = blade.y / 3., r1 = fract( blade.w * 7.31 + mark.z * .0173 ), r2 = fract( blade.w * 13.7 + mark.z * .0671 ), r3 = fract( r1 * 9.7 + r2 * 3.1 );
 bool fern = k_ > 2.5, head = !fern && k_ > .5 && mod( blade.x, k_ > 1.5 ? 2. : 3. ) < .5; if ( head ) t_ = blade.y < .5 ? 0. : blade.y < 1.5 ? ( k_ > 1.5 ? .90 : .74 ) : blade.y < 2.5 ? ( k_ > 1.5 ? .955 : .87 ) : 1.; else t_ = blade.y < .5 ? 0. : blade.y < 1.5 ? .42 : blade.y < 2.5 ? .76 : 1.;
 if ( blade.x > uBrush.z - .5 ) g_ *= 1. - smoothstep( uBrush.y * .72, uBrush.y, d_ );
+g_ *= smoothstep( .7, 1.7, distance( at.xyz + vec3( 0., .6, 0. ), cameraPosition ) );      // none against the lens
 float az = 6.2832 * ( blade.w + mark.z / 256. ), lean = fern ? .85 : head ? .10 + .16 * r1 : .16 + .52 * r1, tall = h_ * g_ * ( fern ? .62 : head ? .92 + .22 * r2 : .62 + .38 * r2 ); vec2 out_ = vec2( cos( az ), sin( az ) );
 float sway = ( sin( uTime * 1.5 + at.x * .31 + at.z * .23 ) + .45 * sin( uTime * 3.7 + at.x * .9 + r1 * 6. ) ) * .055 * t_ * t_;
 vec3 p_ = vec3( out_ * ( ( fern ? .05 : .04 + .24 * r3 ) + lean * tall * t_ * t_ ) + vec2( .8, .6 ) * sway * tall, tall * t_ * ( 1. - .28 * lean * t_ ) ).xzy;
