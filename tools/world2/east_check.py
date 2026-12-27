@@ -59,7 +59,7 @@ def off(a, profile):
     rows, files, loads = {}, {}, 0
     # main itself holds 274 objects after most loads and 275 after some (1 of 9 measured): when that count is the only
     # difference both sides are loaded again and the least count of each is compared. Every other value has to be right each time.
-    sides = {'main': ('?', gc.old_files()), 'east0': ('?east=0', None)}
+    sides = {'main': ('?', gc.old_files()), 'east0': ('?east=0&coast=0', None)}
     order = ['main', 'east0']
     while order:
         side = order.pop(0); query, serve = sides[side]; loads += 1

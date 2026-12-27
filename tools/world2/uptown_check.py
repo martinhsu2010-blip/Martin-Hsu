@@ -168,7 +168,7 @@ assert '-940, -480' in STATE and "'here', -700" in STATE and '[-606, 853]' in ST
 
 def off(a, profile):
     rows, files = {}, {}
-    pairs = [('grow', '?grow=1&uptown=0'), ('plain', '?uptown=0'), ('alone', '?grow=0&uptown=1')]
+    pairs = [('grow', '?grow=1&uptown=0&coast=0'), ('plain', '?uptown=0&coast=0'), ('alone', '?grow=0&uptown=1&coast=0')]
     pairs = pairs[part(a)[0]::part(a)[1]]
     for name, query in pairs:
         for side in ('head', 'main'):

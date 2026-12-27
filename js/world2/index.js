@@ -34,6 +34,8 @@ const WEST_ON = CHOICE.west ?? (!!CHOICE.active && new URLSearchParams(location.
 // because the streets that join the two belong to that city's own list (westcoast/net.js).
 const EAST_ON = !!BAY && WEST_ON && onByDefault('east');
 if (EAST_ON) globalThis.__VH_EAST = true;
+// T-052 stage 1: the beach and sea of Golden Shore; on by default since D-417, ?coast=0 leaves them out. westcoast/land.js reads it.
+if (WEST_ON) globalThis.__COAST = onByDefault('coast');
 const WEST = WEST_ON ? await import('./westcoast/land.js').catch(e => { console.error('west', e); return null; }) : null;
 // T-045: the forest between them, with roads of its own in place of the old ones; the same rule: only ?forest=1 turns it on.
 const FOREST_ON = CHOICE.forest ?? onByDefault('forest');
