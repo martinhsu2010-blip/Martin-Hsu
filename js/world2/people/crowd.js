@@ -8,7 +8,7 @@ import { JOBS, looksOf, weightNow } from './cast.js';
 const hyp = Math.hypot, TAU = Math.PI * 2, wrap = a => { while (a > Math.PI) a -= TAU; while (a < -Math.PI) a += TAU; return a; };
 export const random = seed => () => { seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t ^= t + Math.imul(t ^ t >>> 7, 61 | t); return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 // Counted up to `full`; beyond it people come and go by fading, seen up to `sight` from the camera.
-export const REACH = { full: 60, spawn: 62, far: 150, drop: 158, sight: 152 };
+export const REACH = { full: 60, spawn: 62, far: 220, drop: 228, sight: 222 };
 const CLOSE = 10, NEARER = 2.2, HOME = 0.5;      // how people gather round the player: metres from which on they get fewer, how fast; share of them within 20 m, else those farther off turn back
 // Ways to make room for the player: angle to the push, metres; in a crowd a short one will do.
 const ASIDE = [[1.9, 1.7], [-1.9, 1.7], [1.3, 1.7], [-1.3, 1.7], [0.4, 1.7], [1.6, 1.1], [-1.6, 1.1], [0.9, 1.1], [-0.9, 1.1], [0, 1.1], [1.1, 0.8], [-1.1, 0.8], [0.5, 0.7], [-0.5, 0.7]];

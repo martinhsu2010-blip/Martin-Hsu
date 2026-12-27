@@ -1030,3 +1030,4 @@ T-051 bay city east: spec ready (D-406), Claude-impl; starts after the next rele
 vh-2026-12-27-02 released (D-407); Martin device test pending. To do: update `default_route.mjs` for the forest roads and the default-address expectations in `default_check.py` / flag-off gates.
 vh-2026-12-27-03 (D-408) released; Martin to report frame rate on the tablet.
 T-052 coast: spec ready (D-409), Claude-impl.
+vh-2026-12-27-04 (D-410) released; Martin to check frame rate.
