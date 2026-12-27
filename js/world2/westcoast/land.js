@@ -9,9 +9,12 @@ import { CUTS, GONE, EDGE, GRID, GROUND, SAND, BRIDGE } from './data.js';
 import { CURB, streets, byId, halfAt, along, nearest, streetAt, onRoad, inRing, toRing, bounds, Hash } from './net.js';
 
 export { EDGE, SAND, BRIDGE };
+// T-052, ?coast=1: the beach as a coast of its own (../coast/): sand with a relief, sea with waves, things on the sand; null without
+// the flag, and nothing of it is loaded. ../coast/worker.js, and a check in Node, set __COAST first.
+export const COAST = (globalThis.__COAST ?? new URLSearchParams(globalThis.location?.search || '').get('coast') === '1') ? await import('../coast/golden.js') : null;
 export const REPLACES = ['midvale', 'farmgate', 'eastfield', 'downside'];
 // Everything the city is made of (kept for the next start without a network, see ../index.js).
-export const FILES = Object.entries({ 'bay': 'geo land material plan streets water', 'cbd': 'axes geometry homes material plan residences signs', '': 'fountains roads shops', 'tokyo': 'arena facade geo material paint signs', 'westcoast': 'data geo ground homes houses index jobs kits land landmarks material net paint parts pieces plan props shops signs sky solids tower worker' }).flatMap(([d, l]) => l.split(' ').map(f => (d ? d + '/' : '') + f + '.js'));
+export const FILES = Object.entries({ 'bay': 'geo land material plan streets water', 'cbd': 'axes geometry homes material plan residences signs', '': 'fountains roads shops', 'tokyo': 'arena facade geo material paint signs', 'westcoast': 'data geo ground homes houses index jobs kits land landmarks material net paint parts pieces plan props shops signs sky solids tower worker' }).flatMap(([d, l]) => l.split(' ').map(f => (d ? d + '/' : '') + f + '.js')).concat(COAST ? COAST.FILES : []);
 const hyp = Math.hypot, ss = t => { t = t < 0 ? 0 : t > 1 ? 1 : t; return t * t * (3 - 2 * t); }, clamp = (v, a, b) => v < a ? a : v > b ? b : v, mix = (a, b, t) => a + (b - a) * t;
 
 // ---- the line of the city: inside it the terrain is dug away and the city draws everything
@@ -105,7 +108,7 @@ export function dig(terrain, kept = []) {
     const free = (x, z) => { let b = 1; for (const [ax, az, dx, dz, h] of near.get(key(Math.floor(x / cell) + 200, Math.floor(z / cell) + 200)) || []) { const t = clamp(((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz), 0, 1); b = Math.min(b, ss((hyp(x - ax - dx * t, z - az - dz * t) - h - 5) / 26)); } return b; };
     for (let j = Math.ceil((BOX[1] - wide - G.z0) / G.step); j <= (BOX[3] + wide - G.z0) / G.step; j++) for (let i = Math.ceil((BOX[0] - wide - G.x0) / G.step); i <= (BOX[2] + wide - G.x0) / G.step && i < G.nx; i++) {
         const x = G.x0 + i * G.step, z = G.z0 + j * G.step, d = depthIn(x, z); if (d < -wide) continue; const k = j * G.nx + i, h = get(k); let y = h;
-        if (d >= 0) { const g = d < 14 ? groundY(x, z) : smooth(x, z); y = g - 0.07 - Math.min(0.42 * d, d < 14 ? 9 : 5); if (g > 0.6) y = Math.max(y, Math.min(g - 0.35, 0.3)); }      // what is land stays above the sea, or the sea would be drawn through it
+        if (d >= 0) { let g = d < 14 ? groundY(x, z) : smooth(x, z); if (COAST && onSand(x, z)) g = Math.min(g, COAST.beach().yAt(x, z)); y = g - 0.07 - Math.min(0.42 * d, d < 14 ? 9 : 5); if (g > 0.6) y = Math.max(y, Math.min(g - 0.35, 0.3)); }      // what is land stays above the sea, or the sea would be drawn through it
         else if (h > 0.3) { const g = smooth(x, z), w = clamp(46 + 3.2 * Math.abs(h - g), 46, wide); y = mix(h, mix(g - 0.05, h, ss(-d / w)), free(x, z)); }
         if (y !== h) set(k, y);
     }
@@ -139,6 +142,7 @@ const lift = (x, z) => { const e = x - sandX(z); return e <= 0 ? CURB : e >= 1.2
 export function surfaceAt(x, z) {
     if (x < REACHX[0] || x > REACHX[1] || z < REACHX[2] || z > REACHX[3]) return null;
     const y = linkAt(x, z); if (y !== null) return y;
+    if (COAST && x > sandX(z) + COAST.LIP && inside(x, z)) return COAST.beach().yAt(x, z);
     return inside(x, z) ? onRoad(x, z) ? groundY(x, z) : groundY(x, z) + lift(x, z) : null;
 }
 // yRef: height of the body that asks; the highest floor it can stand on wins (a pier over the beach, a porch over the lot).
@@ -167,4 +171,5 @@ export function landing(x, z) {
     const a = along(s, clamp(n.q, 12, s.len - 12)); return { x: a.x + a.nx * 5, z: a.z + a.nz * 5, y: groundY(a.x + a.nx * 5, a.z + a.nz * 5), yaw: Math.atan2(a.tx, a.tz) };
 }
 export const SPAWN = [1172, 948], REGION = BOX;
+if (COAST) COAST.bind({ SAND, sandX, inside, groundY, pierAt, onRoad });
 void streetAt;

@@ -8,7 +8,7 @@
 // geometry and painting run in worker.js; without a worker the same jobs run here in slices.
 import { PARKS } from './data.js';
 import { streets, halfAt, along } from './net.js';
-import { inside, onSand, setBasins, setFloors, SPAWN, REGION } from './land.js';
+import { inside, onSand, setBasins, setFloors, SPAWN, REGION, COAST } from './land.js';
 import { loadPlan } from './plan.js';
 import { boxOf } from './ground.js';
 import { BIG, RIDE } from './landmarks.js';
@@ -17,7 +17,7 @@ import { createMaterials, layerTexture, signTexture, glowTexture, lightMaterials
 import { createArena, createBatch } from '../tokyo/arena.js';
 import { createFountains } from '../fountains.js';
 
-const hyp = Math.hypot;
+const hyp = Math.hypot, SHORE = COAST ? await import('../coast/index.js') : null;      // T-052, ?coast=1
 export const REACH = { load: 900, unload: 1150, bodies: 46, hysteresis: 12, maxBodies: 40, sliceMs: 3 };
 // By profile: near form, middle form, near form of landmarks, far form (metres); vertices of the buffer.
 export const LEVELS = { PHONE_LOW: [44, 130, 60, 320, 920e3], PHONE_MED: [84, 210, 100, 560, 1800e3], TABLET: [84, 210, 100, 560, 1800e3], IGPU: [84, 210, 100, 560, 1800e3], DESKTOP: [90, 280, 130, 760, 2350e3] };
@@ -29,10 +29,12 @@ export function mapLayer() {
     return { streets: S, bulbR: 0, greens: PARKS.flatMap(q => [0, 0.785].map(a => [q.x, q.z, a, q.r * 1.7, q.r * 1.7])), buildings: p.houses.filter(h => h.w * h.d > 90).map(mid), water: { colour: [226, 206, 160], box: [REGION[0], REGION[2], REGION[1], REGION[3]], inside: (x, z) => onSand(x, z) && inside(x, z) } };
 }
 
-export function installWest({ THREE: T, CANNON: C, scene, physicsWorld, profile = '', material = null, sunVector = null, sunLight = null, bodyCap = null, sky = null }) {
+export function installWest({ THREE: T, CANNON: C, scene, physicsWorld, profile = '', material = null, sunVector = null, sunLight = null, bodyCap = null, sky = null, water = null, player = null, game = null }) {
     const device = profile.split('_')[0], low = profile === 'PHONE_LOW', size = low ? 128 : 256, [NEAR, MID, MARKS, FAR, ROOM] = LEVELS[profile] || LEVELS[device === 'PHONE' ? 'PHONE_MED' : device] || LEVELS.TABLET;
     const stats = { builds: 0, disposals: 0, maxSliceMs: 0, maxStep: '', slices: [], planMs: 0, loadMs: 0, live: 0, peak: 0, dropped: 0, bodiesMade: 0, ready: false, pending: 0, overflow: 0, triangles: 0, uploads: 0, uploadedMB: 0, vertices: 0, peakVertices: 0, indices: 0, texture: size * 4, worker: true };
     let state = 'idle', plan = null, kit = null, kept = null, renderer = null, view = null, hemi = null, gen = 0, began = 0;
+
+    const coast = SHORE ? SHORE.installCoast({ THREE: T, scene, profile, water, player, state: game }) : null;
 
     // ---- jobs: on two workers (one of them paints), or here a slice per frame.
     let workers = [null, null], serial = 0, slow = [], current = null, jobs = null, sorry = false;
@@ -40,7 +42,7 @@ export function installWest({ THREE: T, CANNON: C, scene, physicsWorld, profile 
     const stop = () => { workers.forEach(w => w && w.terminate()); workers = [null, null]; };
     function job(name, args, lane = 0) {
         if (!sorry && !workers[lane]) {
-            try { const w = workers[lane] = new Worker(new URL('./worker.js', import.meta.url), { type: 'module' }); w.onmessage = ({ data }) => { const q = waiting.get(data.id); if (!q) return; waiting.delete(data.id); if (data.error) { console.error('west job', data.error); here(q); } else q.done(data.value); }; w.onerror = e => { e.preventDefault?.(); stop(); sorry = true; stats.worker = false; const all = [...waiting.values()]; waiting.clear(); all.forEach(here); }; }
+            try { const w = workers[lane] = new Worker(new URL(COAST ? '../coast/worker.js' : './worker.js', import.meta.url), { type: 'module' }); w.onmessage = ({ data }) => { const q = waiting.get(data.id); if (!q) return; waiting.delete(data.id); if (data.error) { console.error('west job', data.error); here(q); } else q.done(data.value); }; w.onerror = e => { e.preventDefault?.(); stop(); sorry = true; stats.worker = false; const all = [...waiting.values()]; waiting.clear(); all.forEach(here); }; }
             catch (_) { sorry = true; stats.worker = false; }
         }
         return new Promise(done => { const q = { name, args, done }; if (workers[lane]) { const id = ++serial; waiting.set(id, q); workers[lane].postMessage({ id, job: name, args }); } else here(q); });
@@ -48,7 +50,7 @@ export function installWest({ THREE: T, CANNON: C, scene, physicsWorld, profile 
     function slice(ms) {
         const t0 = performance.now();
         while (slow.length || current) {
-            if (!jobs) { if (jobs === null) { jobs = false; import('./jobs.js').then(m => { jobs = m.JOBS; }); } return; }
+            if (!jobs) { if (jobs === null) { jobs = false; import('./jobs.js').then(async m => { jobs = SHORE ? { ...m.JOBS, ...(await import('../coast/jobs.js')).JOBS } : m.JOBS; }); } return; }
             if (!current) { const w = slow.shift(); current = { w, it: jobs[w.name](w.args || {}) }; }
             let r; try { r = current.it.next(); } catch (e) { console.error('west job', e); current = null; continue; }
             if (r.done) { current.w.done(r.value.value); current = null; }
@@ -131,7 +133,7 @@ export function installWest({ THREE: T, CANNON: C, scene, physicsWorld, profile 
         S.uTime = kit.fountains.time; for (const m of [mats.solid, mats.leaf, mats.wheel]) m.uniforms.uTime = kit.fountains.time;
         for (const m of kit.fountains.meshes) { m.visible = false; m.updateMatrixWorld(true); group.add(m); }
         yield; const [layers, signs, glow] = yield pictures; step = 'textures'; const sharp = device === 'DESKTOP' ? 8 : low ? 1 : device === 'PHONE' ? 2 : 4;
-        kit.texture = layerTexture(T, layers, size, sharp); S.uLayers.value = kit.texture; kit.signs = signTexture(T, signs, size * 2, sharp); S.uSigns.value = kit.signs; kit.glow = glowTexture(T, glow.data, Math.sqrt(glow.data.length / 4)); S.uGlow.value = kit.glow; S.uGlowAt.value.set(...glow.at);
+        kit.texture = layerTexture(T, layers, size, sharp); S.uLayers.value = kit.texture; kit.signs = signTexture(T, signs, size * 2, sharp); S.uSigns.value = kit.signs; kit.glow = glowTexture(T, glow.data, Math.sqrt(glow.data.length / 4)); S.uGlow.value = kit.glow; S.uGlowAt.value.set(...glow.at); coast?.load(job, mats);
         yield; step = 'wheel'; kit.wheel = [];
         const spin = mats.ride ||= mats.wheel.clone(); spin.uniforms = mats.wheel.uniforms; spin.name = 'W2 west carousel'; spin.vertexShader = mats.wheel.vertexShader.replace('uTime * 0.035', 'uTime * 0.42');
         for (const [near, ride] of [[true, 0], [false, 0], [true, 1]]) { const p = yield job('wheel', { near: near && !low, ride }), m = new T.Mesh(geometry(T, p, new T.Sphere(new T.Vector3(), 32)), ride ? spin : mats.wheel); m.name = ride ? 'W2 west carousel' : 'W2 west wheel'; m.matrixAutoUpdate = false; const u = kit.marks.find(q => q.name === 'pier end'), y = plan.units.find(q => q.id === 'pier end').deck; void u; if (ride) { m.position.set(RIDE.x, y, RIDE.z); m.rotation.x = -Math.PI / 2; } else { m.position.set(BIG.x, y + BIG.hub, BIG.z); m.rotation.y = BIG.ry; } m.updateMatrix(); m.updateMatrixWorld(true); m.visible = false; m.raycast = () => {}; m.renderOrder = -4; for (const a of [...Object.values(m.geometry.attributes), m.geometry.index]) a.onUpload(function () { this.array = null; }); kit.wheel.push(m); group.add(m); }
@@ -261,7 +263,7 @@ export function installWest({ THREE: T, CANNON: C, scene, physicsWorld, profile 
     }
 
     function dispose() {
-        gen++; waiting.clear(); slow = []; current = null; busy = 0;
+        coast?.drop(); gen++; waiting.clear(); slow = []; current = null; busy = 0;
         stop(); if (jobs) import('./jobs.js').then(m => { if (state === 'idle') m.forgetCity(); });
         if (kit) {
             scene.remove(kit.group); for (const m of kit.wheel || []) m.geometry.dispose();
@@ -282,6 +284,7 @@ export function installWest({ THREE: T, CANNON: C, scene, physicsWorld, profile 
         if (state === 'idle') { if (d <= REACH.load) loading = start(); return; }
         if (slow.length || current) slice(REACH.sliceMs);
         if (plan) solids(x, z, u, v, force);
+        coast?.update(dt);
         if (kit?.fountains) {
             kit.fountains.tick(dt);
             lightMaterials(kit.mats.shared, sunVector, sunLight, hemi || (hemi = scene.children.find(o => o.isHemisphereLight)), scene.fog);
@@ -299,7 +302,7 @@ export function installWest({ THREE: T, CANNON: C, scene, physicsWorld, profile 
     }
     // Before a frame is drawn, with the final camera.
     function attach(r, camera) {
-        renderer = r; view = camera;
+        renderer = r; view = camera; coast?.attach(r, camera, kit?.compiled);
         if (!kit?.open || !kit.compiled) return;
         camera.updateMatrixWorld(); frustum(camera); const t0 = performance.now(); lists(camera.position); stats.listMs = performance.now() - t0;
     }
@@ -325,12 +328,12 @@ export function installWest({ THREE: T, CANNON: C, scene, physicsWorld, profile 
         return true;
     }
     return {
-        stats, update, attach, dispose, clampCamera, map: mapLayer(), spawn: SPAWN, icon: ICON, get label() { return cityName(); }, REACH, levels: [NEAR, MID, MARKS, FAR, ROOM],
+        ...(coast ? { coast } : {}), stats, update, attach, dispose, clampCamera, map: mapLayer(), spawn: SPAWN, icon: ICON, get label() { return cityName(); }, REACH, levels: [NEAR, MID, MARKS, FAR, ROOM],
         people: () => job('people'),
         load: () => { if (state === 'idle') loading = start(); return loading; },
         // Tests: the plan and all materials are there.
         async settle() { while (state === 'loading' || slow.length || current) { slice(8); await new Promise(r => setTimeout(r, 4)); } return state; },
-        get settled() { return stats.ready && !stats.pending; }, get state() { return state; }, get plan() { return plan; }, get group() { return kit?.group; }, get kit() { return kit; }, get fountains() { return kit?.fountains; },
+        get settled() { return stats.ready && !stats.pending && (!coast || coast.stats.ready); }, get state() { return state; }, get plan() { return plan; }, get group() { return kit?.group; }, get kit() { return kit; }, get fountains() { return kit?.fountains; },
         get spots() { return plan?.spots; }, get liveSet() { return live; }, liveBodies: () => bodies.filter((b, i) => live[i])
     };
 }

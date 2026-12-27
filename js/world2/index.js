@@ -527,7 +527,7 @@ export function installWorld2({ THREE, CANNON, scene, physicsWorld, material, pr
     // Alone (?world=2&west=1) the game starts by its central park.
     let west = null;
     const loadWest = () => import('./westcoast/index.js').then(m => {
-        west = m.installWest({ THREE, CANNON, scene, physicsWorld, profile, material: rails.material, sunVector, sunLight, bodyCap, sky });
+        west = m.installWest({ THREE, CANNON, scene, physicsWorld, profile, material: rails.material, sunVector, sunLight, bodyCap, sky, ...(WEST.COAST ? { water, player, game: state } : {}) });
         PLACES.teleports.push({ id: 'WEST', label: west.label, x: west.spawn[0], z: west.spawn[1], h: 0, icon: west.icon });
         drawLand.paint(west.map);
         if (!cbdFlag && !BAY && !RESORT && !TOKYO && !flagTown) { [spawn.x, spawn.z] = west.spawn; return west.load(); }

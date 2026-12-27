@@ -3,7 +3,7 @@
 // where it bends. Every point is covered exactly once, so nothing flickers from afar.
 import { EDGE, SAND, PARKS } from './data.js';
 import { streets, along, halfAt, junctions, ROADS, WALKWAYS, roadHash, walkHash, onRoad, CURB, Hash, areaOf, bounds, toRing } from './net.js';
-import { groundY, vertexY, inside, linkY, linkEnds, sandX, CELL } from './land.js';
+import { groundY, vertexY, inside, linkY, linkEnds, sandX, CELL, COAST } from './land.js';
 import { tile, road, mapped, detail, L, triangulate, lin } from './geo.js';
 import { poolsOf, gardensOf } from './props.js';
 import { noise, yards, cornersOf, weights } from './plan.js';
@@ -113,7 +113,7 @@ export function ground(g, leaf, id, lod, plan) {
     const near = lod === 2, tol = near ? 0.012 : lod ? 0.06 : 0.4, p = pieces(id), [x0, z0, x1, z1] = boxOf(id), on = (list, up, m) => { for (const P of list) lay(g, id, P, up, m, tol); }; let rest = p.plot;
     for (const q of poolsOf(plan)) if (q.x > x0 - 6 && q.x < x1 + 6 && q.z > z0 - 6 && q.z < z1 + 6) rest = carve(rest, cornersOf({ x: q.x + Math.sin(q.ry) * (q.hz + 1.6), z: q.z + Math.cos(q.ry) * (q.hz + 1.6), ry: q.ry, w: q.hx * 2 + 3.4, d: q.hz * 2 + 3.2 }))[1];
     if (lod > 0 && rest.length) { const Y = yardsOf(plan), ids = [...Y.hash.in(x0, z0, x1, z1)].sort((a, b) => a - b); for (const k of ids) { if (!rest.length) break; const [P, m] = Y.list[k], [i, o] = carve(rest, P); on(i, CURB, m); rest = o; } parkPaths(); for (const k of pathHash.in(x0, z0, x1, z1)) { const [i, o] = carve(rest, PATHS[k]); on(i, CURB, PATH); rest = o; } }
-    on(rest, CURB, turf); on(p.walk, CURB, WALK); on(p.sand, -0.1, BEACH); on(p.lip, (x, z) => CURB - 0.24 * Math.max(0, Math.min(1, (x - sandX(z)) / 1.2)), near ? PROMENADE : BEACH);
+    on(rest, CURB, turf); on(p.walk, CURB, WALK); if (!COAST) on(p.sand, -0.1, BEACH); on(p.lip, (x, z) => CURB - 0.24 * Math.max(0, Math.min(1, (x - sandX(z)) / 1.2)), near ? PROMENADE : BEACH);
     for (const r of ribbons().get(id) || []) {
         const m = road(r.mark + (r.rail || 0), r.half); m.t = 0; if (r.fan) { const P = r.P; for (let i = 1; i < P.length - 1; i++) { const T = [P[0], P[i], P[i + 1]], b = bounds(T); void b; clipped(g, T, m, tol); } continue; }
         if (!r.out) { patch(g, r, r.a, r.b, -1, 1, m, near ? 0.012 : lod ? 0.05 : 0.3, 0); continue; }
