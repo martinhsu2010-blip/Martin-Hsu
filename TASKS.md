@@ -1041,3 +1041,5 @@ vh-2026-12-27-07 (D-413): Palm Harbour on by default. Next: T-051 stage 2 spec.
 vh-2026-12-27-08 (D-414): T-052 stage 1 behind `?coast=1`; Martin to test frame rate on the phone and tablet. Stage 2 after that.
 
 vh-2026-12-27-09 (D-415): uptown on by default.
+
+vh-2026-12-27-10 (D-416): new upstream river water; Martin to check on the phone.
