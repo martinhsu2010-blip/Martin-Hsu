@@ -7,12 +7,13 @@ import * as ship from './ship.js';
 import * as quay from './quay.js';
 import * as roads from './roads.js';
 import { tree, woods } from './trees.js';
+import { brush } from './brush.js';
 import { containers, relief, signs, noise, light } from './paint.js';
 
 const of = (detail, ...fns) => function* () { const g = new Mesh(detail); for (const f of fns) { f(g); yield; } return g.done(); };
 const line = f => function* () { const g = new Mesh(2); yield* f(g); const v = g.done(); v.points = g.points; return v; };
 export const SHAPES = {
-    asphalt: of(2, roads.asphalt), ground: of(2, roads.ground, roads.walls, roads.stones), over: of(2, roads.patches), lines: of(2, roads.lines, quay.marks), overLines: of(2, roads.overLines), tree: of(2, g => tree(g, 0)), treeMid: of(2, g => tree(g, 1)), treeFar: of(1, g => tree(g, 2)), woods: line(woods),
+    asphalt: of(2, roads.asphalt), ground: of(2, roads.ground, roads.walls, roads.stones), over: of(2, roads.patches), lines: of(2, roads.lines, quay.marks), overLines: of(2, roads.overLines), tree: () => tree(0), treeMid: () => tree(1), treeFar: () => tree(2), treeDot: () => tree(3), woods: line(woods), brush,
     rails: of(2, roads.rails, roads.lampPosts, roads.boards), railsFar: of(1, roads.rails, roads.lampPosts, roads.boards),
     base: of(2, quay.base), mast: of(2, quay.mast), body: of(2, cranes.body), boom: of(2, cranes.boom),
     shipA: of(2, g => ship.hull(g, 0, 0.3), ship.house), shipB: of(2, g => ship.hull(g, 0.3, 1), ship.marks, g => ship.cargoDeck(g, plan().cargo), ship.bow, ship.lines),

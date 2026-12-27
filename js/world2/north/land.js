@@ -9,11 +9,11 @@ import { improveSea } from './sea.js';
 import { build, line, along, heightOn, nearest, paved, toRing, clamp, ss, mix, WIDE, VERGE, MAIN_Z } from './net.js';
 
 export const REPLACES = ['knoll', 'northgate', 'ridgeview'];
-export const FILES = ['land', 'net', 'plan', 'index', 'jobs', 'worker', 'geo', 'paint', 'material', 'quay', 'cranes', 'ship', 'roads', 'trees', 'sea'].map(f => 'north/' + f + '.js');
+export const FILES = ['land', 'net', 'plan', 'index', 'jobs', 'worker', 'geo', 'paint', 'material', 'quay', 'cranes', 'ship', 'roads', 'trees', 'brush', 'sea'].map(f => 'north/' + f + '.js');
 export const SPAWN = [104, -2060], LADDERS = Array.from({ length: Math.ceil((PORT.x1 - PORT.x0 - 21) / 48) }, (_, i) => PORT.x0 + 21 + i * 48);
 // The bank between the coast road and port-main, on a grid of its own; and the land about Knoll, for the paving there.
-export const BANK = { x0: -260, z0: -2012, nx: 221, nz: 28 }, INLAND = { x0: -800, z0: -1700, nx: 71, nz: 36 };
-export const HILLS = { x0: -490, z0: -1928, nx: 339, nz: 79 };      // the slopes south of the coast road, every 4 m, for the trees
+export const BANK = { x0: -260, z0: -2012, nx: 221, nz: 28 }, INLAND = { x0: -800, z0: -1700, nx: 79, nz: 36 };
+export const HILLS = { x0: -488, z0: -2012, nx: 338, nz: 100 };      // the slopes south of the coast road and the shore north of it, every 4 m, for the plants
 const hyp = Math.hypot, SLOPE = 0.62, STEEP = 0.074, WALL = { from: -146, to: 503 };      // WALL: x between which a wall holds the sea side of port-main
 export const land = { net: null, bank: null, inland: null, flags: {}, over: null };
 
@@ -116,10 +116,17 @@ const zOf = (P, x) => { let i = 1; while (i < P.length - 1 && P[i][0] < x) i++; 
 export const bankAt = x => { const { edge, rim } = land.net; if (x < edge[0][0] || x > edge.at(-1)[0]) return null; return [zOf(edge, x), zOf(rim, x)]; };      // z of its two sides
 const between = (x, z, m, c) => m.o > 0 && c.o < 0 && c.d > 10 && m.d > land.net.main.half && x > land.net.edge[0][0] && x < land.net.edge.at(-1)[0];
 
+export function onBank(x, z) { const { main, old, edge } = land.net; if (x <= edge[0][0] || x >= edge.at(-1)[0] || z < -2000 || z > -1900) return false; const m = nearest(main, x, z); return m.d > main.half + VERGE && between(x, z, m, nearest(old.coast, x, z)); }
+
 // The worker works on a copy.
 export const state = () => ({ old: Object.fromEntries(Object.entries(land.net.old).map(([k, L]) => [k, { P: Array.from(L.x, (x, i) => [x, L.z[i]]), y: L.y, wide: { half: L.half, line: L.line } }])), bank: land.bank, inland: land.inland, hills: land.hills, knoll: land.net.knoll.y, flags: land.flags });
 export function restore(s) { const old = {}; for (const k in s.old) old[k] = line(k, s.old[k].P, s.old[k].wide, 0, s.old[k].y); land.flags = s.flags; land.bank = s.bank; land.inland = s.inland; land.hills = s.hills; land.base = () => 0; const net = land.net = build(old); heights(net); net.knoll.y.set(s.knoll); walls(net); ends(net); return land; }
 export const inlandY = (x, z) => read(INLAND, land.inland, x, z), hillY = (x, z) => read(HILLS, land.hills, x, z);
+// The ground round the roads as one sees it: the island is drawn in squares of 8 m, each of two triangles (../clipmap.js). null: not known here. fine: as wheels feel it.
+export function landY(x, z, fine = false) {
+    const h = x >= HILLS.x0 && x < HILLS.x0 + 1344 && z >= -2008 && z < -1616 ? hillY : x >= INLAND.x0 && x < INLAND.x0 + 312 && z >= -1696 && z < -1560 ? inlandY : null; if (!h) return null; if (fine) return h(x, z);
+    const i = Math.floor(x / 8) * 8, j = Math.floor(z / 8) * 8, u = (x - i) / 8, v = (z - j) / 8, b = h(i + 8, j), c = h(i, j + 8); if (u + v <= 1) { const a = h(i, j); return a + u * (b - a) + v * (c - a); } return (1 - u) * c + (1 - v) * b + (u + v - 1) * h(i + 8, j + 8);
+}
 
 // ---- floors: null where the island's terrain is the ground. yRef: height of the body that asks.
 export function floorAt(x, z, yRef = NaN) {

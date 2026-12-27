@@ -2,6 +2,7 @@
 // one for containers (instances), one for painted lines, one for the wire of the fence, one for the halos of the lamps. They
 // take the sun, the sky, the fog and the shadows of the game; at night a small map of the lamps' light is added.
 import { PAINT_AT } from './plan.js';
+import { HIGH } from './brush.js';
 
 const HEAD = /* glsl */`
 varying vec3 wP; varying vec3 wN; uniform sampler2D NZ, LT; uniform vec4 LQ; uniform float uNight;
@@ -80,14 +81,49 @@ vec3 nW = normalize( wN ), aN = abs( nW ), nq_ = texture2D( NZ, ( aN.y > .6 ? wP
 ${ SURFACE }#endif
 ` + 'float rough_ = .62, metal_ = .15; vec3 glow_ = vec3( 0. ); diffuseColor.rgb *= 1. - .30 * dirt; diffuseColor.rgb = mix( diffuseColor.rgb, ' + RUST + ', streak * .20 + chip * .25 );';
 
+// Trees: the place of a corner in the form of this tree; the lumps of a pine are flat, those of a cypress tall.
+const FORM = { pars: 'attribute vec3 form1, form2, form3; attribute float form;\n', at: 'transformed = form < .5 ? transformed : form < 1.5 ? form1 : form < 2.5 ? form2 : form3;', normal: 'objectNormal = normalize( objectNormal * vec3( 1., form < .5 ? 1. : form < 1.5 ? 2. : form < 2.5 ? .55 : 1.05, 1. ) );' };
+// Tall grass. blade: number, row (0 ground, 3 tip), side, a random number; at: place and dryness; mark: kind, size, turn, rank. The
+// higher the rank, the farther from the eye a tuft still stands; it grows in over the last metres. Blades turn their broad side to the eye
+// and are never thinner than a pixel or so. uBrush: reach, end of the fine form, blades of the coarse form, metres a pixel covers at 1 m.
+const BRUSH = {
+    pars: `attribute vec4 at, mark; uniform vec4 uBrush; uniform float uTime; varying vec3 vTint; varying vec3 vFrond;
+float grown( float d ) { float lim = uBrush.x * ( .30 + .70 * mark.w / 255. ); return 1. - smoothstep( lim * .78, lim, d ); }
+vec3 ground( float dry ) { return mix( vec3( .17, .31, .085 ), vec3( .37, .355, .135 ), dry ); }\n`,
+    grass: `float d_ = distance( at.xyz, cameraPosition ), g_ = grown( d_ ), h_ = ( ${HIGH[0]} + ${HIGH[1]} * mark.y / 255. ), k_ = mark.x, t_ = blade.y / 3., r1 = fract( blade.w * 7.31 + mark.z * .0173 ), r2 = fract( blade.w * 13.7 + mark.z * .0671 ), r3 = fract( r1 * 9.7 + r2 * 3.1 );
+bool fern = k_ > 2.5, head = !fern && k_ > .5 && mod( blade.x, k_ > 1.5 ? 2. : 3. ) < .5; if ( head ) t_ = blade.y < .5 ? 0. : blade.y < 1.5 ? ( k_ > 1.5 ? .90 : .74 ) : blade.y < 2.5 ? ( k_ > 1.5 ? .955 : .87 ) : 1.; else t_ = blade.y < .5 ? 0. : blade.y < 1.5 ? .42 : blade.y < 2.5 ? .76 : 1.;
+if ( blade.x > uBrush.z - .5 ) g_ *= 1. - smoothstep( uBrush.y * .72, uBrush.y, d_ );
+g_ *= smoothstep( .7, 1.7, distance( at.xyz + vec3( 0., .6, 0. ), cameraPosition ) );      // none against the lens
+float az = 6.2832 * ( blade.w + mark.z / 256. ), lean = fern ? .85 : head ? .10 + .16 * r1 : .16 + .52 * r1, tall = h_ * g_ * ( fern ? .62 : head ? .92 + .22 * r2 : .62 + .38 * r2 ); vec2 out_ = vec2( cos( az ), sin( az ) );
+float sway = ( sin( uTime * 1.5 + at.x * .31 + at.z * .23 ) + .45 * sin( uTime * 3.7 + at.x * .9 + r1 * 6. ) ) * .055 * t_ * t_;
+vec3 p_ = vec3( out_ * ( ( fern ? .05 : .04 + .24 * r3 ) + lean * tall * t_ * t_ ) + vec2( .8, .6 ) * sway * tall, tall * t_ * ( 1. - .28 * lean * t_ ) ).xzy;
+vec2 eye_ = normalize( cameraPosition.xz - at.xz - p_.xz + 1e-4 ), across = vec2( - out_.y, out_.x ), flat_ = vec2( eye_.y, - eye_.x ); if ( dot( across, flat_ ) < 0. ) across = - across; across = normalize( mix( across, flat_, fern ? .35 : .62 ) );
+float w_ = fern ? .085 * ( blade.y < .5 ? .25 : blade.y < 1.5 ? 1. : .72 ) : head && blade.y > .5 ? ( blade.y < 1.5 ? .006 : k_ > 1.5 ? .034 : .017 ) : head ? .008 : .020 * ( 1. - .55 * t_ );
+if ( ! fern ) w_ = max( w_, uBrush.w * d_ * ( head && blade.y > 1.5 && k_ > 1.5 ? 1.3 : .75 ) ); w_ *= min( 1., g_ * 1.6 ); transformed = at.xyz + p_ + vec3( across.x, 0., across.y ) * w_ * blade.z;
+vec3 low_ = ground( at.w ), top_ = mix( low_ * vec3( 1.10, 1.14, .95 ), vec3( .46, .40, .17 ), .20 * r2 + .30 * at.w ); if ( fern ) { low_ = vec3( .06, .13, .035 ); top_ = vec3( .13, .27, .07 ) * ( .8 + .5 * r1 ); }
+vTint = mix( low_ * mix( .42, .85, smoothstep( 8., 45., d_ ) ), top_, t_ ); if ( head && blade.y > 1.5 ) { float c_ = fract( mark.z * .173 ); vTint = k_ < 1.5 ? vec3( .56, .44, .22 ) : c_ < .34 ? vec3( .80, .78, .70 ) : c_ < .62 ? vec3( .78, .52, .05 ) : c_ < .82 ? vec3( .62, .10, .07 ) : vec3( .36, .24, .62 ); }
+vTint *= .86 + .26 * fract( mark.z * .0371 ); vFrond = vec3( blade.z, t_, fern ? 1. : 0. );`,
+    shrub: `float d_ = distance( at.xyz, cameraPosition ), s_ = ( .75 + 1.1 * mark.y / 255. ) * grown( d_ ), a_ = mark.z * .02454, c_ = cos( a_ ), q_ = sin( a_ ); vec3 p_ = position * s_ * vec3( 1., .8 + .4 * fract( mark.z * .137 ), 1. ); transformed = at.xyz + vec3( c_ * p_.x + q_ * p_.z, p_.y, c_ * p_.z - q_ * p_.x );
+vTint = tint.rgb * ( .84 + .30 * fract( mark.z * .0713 ) ) * vec3( 1. + .25 * at.w, 1., .9 ) * ( .72 + .28 * smoothstep( 0., .5, position.y ) );`,
+    turn: 'float a0_ = mark.z * .02454; objectNormal = vec3( cos( a0_ ) * normal.x + sin( a0_ ) * normal.z, normal.y, cos( a0_ ) * normal.z - sin( a0_ ) * normal.x );'
+};
+// Trees on a phone: only what leaves and wood need, with two looks into the noise instead of five.
+const LEAVES = `vec3 nW = normalize( wN ), glow_ = vec3( 0. ), c = vTint * vTint; if ( vKind.x > 15.5 ) { vec3 a_ = texture2D( NZ, wP.xy * .47 + wP.z * .31 ).rgb, b_ = texture2D( NZ, wP.zy * 1.15 + wP.x * vec2( .83, .41 ) ).rgb; c *= .42 + .55 * a_.b + .40 * b_.r;
+c *= .74 + .26 * smoothstep( -.7, .5, nW.y );      // no shadows of others on them: darker below instead
+if ( abs( dot( nW, normalize( cameraPosition - wP ) ) ) < .55 * smoothstep( .36, .62, b_.b ) ) discard; } lampK = .22; diffuseColor.rgb = c;`;
+const GRASS = `if ( vFrond.z > .5 && abs( vFrond.x ) > .30 + .62 * abs( fract( vFrond.y * 11. - abs( vFrond.x ) * .6 ) * 2. - 1. ) ) discard;
+float rough_ = .95, metal_ = 0.; vec3 glow_ = vec3( 0. ), nW = vec3( 0., 1., 0. ); lampK = .24; diffuseColor.rgb = vTint;`;
+
 export function createMaterials(T, { low = false, sharp = 4, normals = !low } = {}) {
-    const shared = { NZ: { value: null }, LT: { value: null }, SG: { value: null }, LQ: { value: new T.Vector4(...PAINT_AT) }, uNight: { value: 0 } };
-    const make = (key, opts, surface, { pars = '', vpars = '', vert = '' } = {}) => {
+    const shared = { NZ: { value: null }, LT: { value: null }, SG: { value: null }, LQ: { value: new T.Vector4(...PAINT_AT) }, uNight: { value: 0 }, uTime: { value: 0 }, uBrush: { value: new T.Vector4(60, 20, 4, 0.002) } };
+    const make = (key, opts, surface, { pars = '', vpars = '', vert = '', shape = '', normal = '', flat = false } = {}) => {
         const m = low ? new T.MeshLambertMaterial(opts) : new T.MeshStandardMaterial({ roughness: 0.6, metalness: 0.1, envMapIntensity: 0.75, ...opts }); m.name = 'W2 north ' + key;
         m.onBeforeCompile = s => {
             Object.assign(s.uniforms, shared); const put = (k, a, b) => { if (!s[k].includes(a)) throw new Error('north material: ' + a); s[k] = s[k].replace(a, b); };
             put('vertexShader', '#include <common>', '#include <common>\nvarying vec3 wP; varying vec3 wN;\n' + vpars); put('vertexShader', '#include <uv_vertex>', '#include <uv_vertex>\n' + vert);
-            put('vertexShader', '#include <fog_vertex>', '#include <fog_vertex>\nvec4 wq = vec4( transformed, 1. ); vec3 nq = normal;\n#ifdef USE_INSTANCING\nwq = instanceMatrix * wq; nq = mat3( instanceMatrix ) * nq;\n#endif\nwP = ( modelMatrix * wq ).xyz; wN = mat3( modelMatrix ) * nq;');
+            put('vertexShader', '#include <fog_vertex>', '#include <fog_vertex>\nvec4 wq = vec4( transformed, 1. ); vec3 nq = objectNormal;\n#ifdef USE_INSTANCING\nwq = instanceMatrix * wq; nq = mat3( instanceMatrix ) * nq;\n#endif\nwP = ( modelMatrix * wq ).xyz; wN = mat3( modelMatrix ) * nq;');
+            if (shape) put('vertexShader', '#include <begin_vertex>', '#include <begin_vertex>\n' + shape); if (normal) put('vertexShader', '#include <beginnormal_vertex>', '#include <beginnormal_vertex>\n' + normal);
+            if (flat) put('fragmentShader', '#include <normal_fragment_begin>', '#include <normal_fragment_begin>\nnormal = normalize( vNormal );');      // both sides of a blade take the light of the ground they stand on
             put('fragmentShader', '#include <common>', '#include <common>\n' + (low ? '#define LITE\n' : '') + HEAD + pars); put('fragmentShader', '#include <color_fragment>', '#include <color_fragment>\n' + surface);
             if (!low) { put('fragmentShader', '#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = rough_;'); put('fragmentShader', '#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\nmetalnessFactor = metal_;'); }
             // Phones: the edge of a shadow from four points of its map instead of seventeen.
@@ -101,7 +137,9 @@ export function createMaterials(T, { low = false, sharp = 4, normals = !low } = 
     const M = { shared,
         solid: make('solid', {}, SOLID, { pars, vpars, vert }),
         // Trees: where one looks along the skin of the crown it is ragged.
-        leaf: make('leaf', {}, SOLID + 'if ( kd == 16 ) { float e = abs( dot( nW, normalize( cameraPosition - wP ) ) ), q = leaves( wP * 2.3 ); if ( e < .55 * smoothstep( .36, .62, q ) ) discard; }', { pars, vpars, vert }),
+        leaf: make('leaf', {}, low ? LEAVES : SOLID + 'if ( kd == 16 ) { float e = abs( dot( nW, normalize( cameraPosition - wP ) ) ), q = leaves( wP * 2.3 ); if ( e < .55 * smoothstep( .36, .62, q ) ) discard; }', { pars, vpars: vpars + FORM.pars, vert, shape: FORM.at, normal: FORM.normal }),
+        grass: make('grass', { side: T.DoubleSide }, GRASS, { pars: 'varying vec3 vTint; varying vec3 vFrond;\n', vpars: 'attribute vec4 blade;' + BRUSH.pars, shape: BRUSH.grass, normal: 'objectNormal = vec3( 0., 1., 0. );', flat: true }),
+        shrub: make('shrub', {}, 'float rough_ = .95, metal_ = 0.; vec3 glow_ = vec3( 0. ), nW = normalize( wN ), c = vTint * vTint * ( .42 + .95 * leaves( wP * 1.6 ) ); lampK = .22; { float e = abs( dot( nW, normalize( cameraPosition - wP ) ) ), q = leaves( wP * 3.1 ); if ( e < .6 * smoothstep( .36, .62, q ) ) discard; } diffuseColor.rgb = c;', { pars: 'varying vec3 vTint;\n', vpars: 'attribute vec4 tint;' + BRUSH.pars, shape: BRUSH.shrub, normal: BRUSH.turn }),
         over: make('over', { polygonOffset: true, polygonOffsetFactor: -8, polygonOffsetUnits: -5 }, SOLID, { pars, vpars, vert }),      // laid over the older roads
         lines: make('lines', { transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -11, polygonOffsetUnits: -8 }, DECAL, { pars, vpars, vert }),
         marks: make('marks', { transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 }, DECAL, { pars, vpars, vert }),
@@ -111,6 +149,8 @@ export function createMaterials(T, { low = false, sharp = 4, normals = !low } = 
         halo: new T.ShaderMaterial({ name: 'W2 north halo', transparent: true, depthWrite: false, blending: T.AdditiveBlending, uniforms: { uNight: shared.uNight, uScale: { value: 400 } },
             vertexShader: 'attribute vec4 lamp; varying vec3 c; uniform float uScale, uNight; void main() { vec4 p = modelViewMatrix * vec4( position, 1. ); float d = -p.z; p.xyz *= 1. - min( .8 / max( d, 1. ), .3 ); gl_Position = projectionMatrix * p; gl_PointSize = clamp( lamp.w * 3.4 * uScale / max( d, 1. ), 2., 180. ); c = lamp.rgb * uNight * min( 1., 900. / max( d, 1. ) ); }',
             fragmentShader: 'varying vec3 c; void main() { float r = length( gl_PointCoord - .5 ) * 2.; float a = max( 0., 1. - r ), q = a * a * a; gl_FragColor = vec4( c * ( .20 * a * a + .75 * q * q * q ), 1. );\n#include <colorspace_fragment>\n}' }) };
+    // The shadow of a tree has its form.
+    M.shade = new T.MeshDepthMaterial({ depthPacking: T.RGBADepthPacking }); M.shade.onBeforeCompile = s => { s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\n' + FORM.pars).replace('#include <begin_vertex>', '#include <begin_vertex>\n' + FORM.at); }; M.shade.customProgramCacheKey = () => 'north shade';
     if (M.box.normalMap) M.box.normalScale.set(0.9, 0.9);
     // Pictures arrive as bitmaps; on the GPU they need nothing of the page's memory.
     M.take = (name, image) => {
@@ -118,6 +158,6 @@ export function createMaterials(T, { low = false, sharp = 4, normals = !low } = 
         t.image = image; t.flipY = false; t.name = 'W2 north ' + name; if (name === 'containers' || name === 'signs') t.colorSpace = T.SRGBColorSpace; if (name === 'noise' || name === 'relief') t.wrapS = t.wrapT = T.RepeatWrapping; t.anisotropy = name === 'light' || name === 'noise' && sharp < 8 ? 1 : sharp;
         t.onUpdate = () => { image.close?.(); t.onUpdate = null; }; t.needsUpdate = true; const slot = { noise: 'NZ', light: 'LT', signs: 'SG' }[name]; if (slot) shared[slot].value = t; return t;
     };
-    M.dispose = () => { for (const t of [M.box.map, M.box.normalMap, shared.NZ.value, shared.LT.value, shared.SG.value]) t?.dispose(); for (const k of ['solid', 'leaf', 'over', 'lines', 'marks', 'wire', 'box', 'halo']) M[k].dispose(); };
+    M.dispose = () => { for (const t of [M.box.map, M.box.normalMap, shared.NZ.value, shared.LT.value, shared.SG.value]) t?.dispose(); for (const k of ['solid', 'leaf', 'over', 'lines', 'marks', 'wire', 'box', 'halo', 'grass', 'shrub', 'shade']) M[k].dispose(); };
     return M;
 }
