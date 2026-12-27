@@ -51,7 +51,7 @@ gate('PH1 file', () => {
 gate('PH2 licence', () => {
     const sha = f => createHash('sha256').update(file(f)).digest('hex');
     assert.equal(sha('models/people/LICENSE-ROCKETBOX.md'), '9ffb0f829a6cf76078e8ac6f93e2a40dc818a4427410fa9751657bdade6e0523');
-    assert.equal(sha('models/people/CREDITS.md'), '05fc20126f73a3e03b963d53265854d0675213a65f02608d100cdcc1888f9d32');
+    assert.equal(sha('models/people/CREDITS.md'), 'cd736eb992e33551dbca260e0136646df1f9c6a1422080ff7a06d188468ecaa5');
 });
 gate('PH3 meshes', () => {
     const prims = j.meshes.flatMap(m => m.primitives), tris = prims.reduce((s, p) => s + j.accessors[p.indices].count / 3, 0);
@@ -93,7 +93,7 @@ function extent(world) {
 const SCALE = 1.02;                              // attachGLTF()
 
 gate('PH4 clips', () => {
-    assert.deepEqual(j.animations.map(a => a.name), ['Idle', 'Walk', 'Run', 'Phone', 'Wave', 'Talk', 'Look']);
+    assert.deepEqual(j.animations.map(a => a.name), ['Idle', 'Walk', 'Run', 'Phone', 'Wave', 'Talk', 'Look', 'JumpStandStart', 'JumpStandAir', 'JumpStandLand', 'JumpMoveStart', 'JumpMoveAir', 'JumpMoveLand', 'JumpFall', 'JumpLandDeep']);
     // The loader picks by name: one clip each may answer to idle/agree, walk and run.
     for (const k of ['idle', 'walk', 'run']) assert.equal(j.animations.filter(a => a.name.toLowerCase().includes(k)).length, 1);
     for (const [c, t] of Object.entries(tracks)) for (const k of t) {
@@ -105,6 +105,7 @@ gate('PH4 clips', () => {
 gate('PH5 loop seams', () => {
     const out = {};
     for (const [c, t] of Object.entries(tracks)) {
+        if (c.startsWith('Jump')) continue;      // T-044: the jump clips play once
         let deg = 0, mm = 0;
         for (const k of t) {
             const a = k.v[0], b = k.v.at(-1);
