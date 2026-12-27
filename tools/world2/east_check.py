@@ -92,7 +92,7 @@ gc.RIDE = gc.RIDE.replace(gc.RIDE[gc.RIDE.index('const V = [['):gc.RIDE.index('c
 WALLS = """async ([part, parts]) => {
     const P = await import('/js/world2/east/plan.js'), {world2: w, PLAYER, STATE, INPUT} = __VH, list = P.loadPlan().houses.filter((h, i) => i % 3 === 0).filter((h, i) => i % parts === part), out = {runs: 0, entered: [], under: [], crashes: 0, camera: []};
     const inside = (h, x, y, z, m) => { const dx = x - h.x, dz = z - h.z, c = Math.cos(h.ry), s = Math.sin(h.ry), u = dx * c - dz * s, v = dx * s + dz * c; return P.masses(h).some(b => u > b[0] + m && u < b[1] - m && v > b[4] + m && v < b[5] - m && y > h.y + b[2] && y < h.y + b[3]); };
-    for (const h of list) { const c = Math.cos(h.ry), s = Math.sin(h.ry), at = (u, v) => [h.x + u * c + v * s, h.z - u * s + v * c];
+    for (const h of list) { if (!w.east.plan) { H.foot(h.x, h.z + h.d, 0); w.prime(h.x, h.z); for (let i = 0; i < 9000 && !w.east.plan; i++) { w.update(h.x, h.z, 1 / 60); await C.wait(4); } if (!w.east.plan) throw Error('no plan'); } const c = Math.cos(h.ry), s = Math.sin(h.ry), at = (u, v) => [h.x + u * c + v * s, h.z - u * s + v * c];
         for (const [u, v, U, V] of [[0.2 * h.w, 5, 0.2 * h.w, -4], [0, -h.d - 5, 0, -h.d + 4], [h.w / 2 + 4, -h.d / 2, 0, -h.d / 2], [-h.w / 2 - 4, -h.d / 2, 0, -h.d / 2]]) {
             const a = at(u, v), b = at(U, V); if (!Number.isFinite(C.floor(...a, 99))) continue; H.foot(a[0], a[1], Math.atan2(b[0] - a[0], b[1] - a[1])); w.prime(...a); PLAYER.body.position.y = C.floor(...a, 99) + 1.25; out.runs++; let low = 9;
             for (let n = 0; n < 130; n++) { PLAYER.body.velocity.x = (b[0] - a[0]) / Math.hypot(b[0] - a[0], b[1] - a[1]) * 5; PLAYER.body.velocity.z = (b[1] - a[1]) / Math.hypot(b[0] - a[0], b[1] - a[1]) * 5; H.step(); const p = PLAYER.body.position; low = Math.min(low, p.y - 1.22 - C.floor(p.x, p.z, p.y)); }
@@ -153,7 +153,22 @@ def memory(a, profile):
 
 for name in ('gate', 'frame'):
     gc.GATES.pop(name)
-gc.GATES.update(off=off, budget=budget, walls=walls, floors=floors, heap=memory)
+
+# Walkers come and go by chance and cost up to ten draws: out of the picture on both sides here (budget counts them).
+def old(a, profile):
+    keep = gc.BUDGET
+    gc.BUDGET = keep.replace("C.count(); const all", "{ const g = __VH.world2.people?.group; if (g?.parent) g.parent.remove(g); } C.count(); const all", 1)
+    assert gc.BUDGET != keep
+    views, (part, parts) = gc.OLD_VIEWS, map(int, a.part.split('/'))
+    gc.OLD_VIEWS = {n: v for i, (n, v) in enumerate(views.items()) if i % parts == part}
+    try:
+        return gc_old(a, profile)
+    finally:
+        gc.BUDGET, gc.OLD_VIEWS = keep, views
+
+
+gc_old = gc.GATES['old']
+gc.GATES.update(old=old, off=off, budget=budget, walls=walls, floors=floors, heap=memory)
 
 if __name__ == '__main__':
     gc.main()

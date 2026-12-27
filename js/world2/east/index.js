@@ -14,7 +14,7 @@ import { createFountains } from '../fountains.js';
 const hyp = Math.hypot, named = M => { for (const m of Object.values(M)) if (m?.isMaterial) m.name = m.name.replace('W2 west', 'W2 east'); return M; };
 export const REACH = { load: 640, unload: 760, bodies: 46, hysteresis: 12, maxBodies: 40, sliceMs: 3 };
 // By profile: near form, middle form, far form (metres); vertices of the buffer.
-export const LEVELS = { PHONE_LOW: [40, 105, 300, 520e3], PHONE_MED: [72, 175, 520, 1050e3], TABLET: [76, 185, 520, 1050e3], IGPU: [76, 185, 520, 1050e3], DESKTOP: [90, 260, 700, 1500e3] };
+export const LEVELS = { PHONE_LOW: [40, 105, 300, 520e3], PHONE_MED: [66, 160, 520, 1200e3], TABLET: [72, 175, 520, 1250e3], IGPU: [72, 175, 520, 1250e3], DESKTOP: [90, 260, 700, 1900e3] };
 // From outside of the district its forms get simpler within these metres of the line: a neighbour sees it, but pays little.
 const RIM = [10, 70];
 const AHEAD = [0, 60, 30, 15], HOLD = [0, 40, 24, 14];      // metres: loaded this much earlier than shown, dropped this much later

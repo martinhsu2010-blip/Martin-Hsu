@@ -97,9 +97,16 @@ export function dig(terrain, kept = []) {
     const free = (x, z, m = 5, w = 16) => { let b = 1; for (const [ax, az, dx, dz, h] of beds) { const t = clamp(((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz), 0, 1); b = Math.min(b, ss((hyp(x - ax - dx * t, z - az - dz * t) - h - m) / w)); if (!b) return 0; } return b; };
     for (let j = Math.ceil((BOX[1] - wide - G.z0) / G.step); j <= (BOX[3] + wide - G.z0) / G.step; j++) for (let i = Math.ceil((BOX[0] - wide - G.x0) / G.step); i <= (BOX[2] + wide - G.x0) / G.step && i < G.nx; i++) {
         const x = G.x0 + i * G.step, z = G.z0 + j * G.step, d = depthIn(x, z); if (d < -wide || WEST.inside(x, z)) continue; const k = j * G.nx + i, h = offset + quantum * heights[k]; let y = h;
-        if (d >= 0) { const g = d < 14 ? groundY(x, z) : Math.min(groundY(x, z), smooth(x, z)); y = g - 0.07 - Math.min((ENDS.some(e => hyp(x - e[0], z - e[1]) < 26) ? 0.05 : 0.42) * d, d < 14 ? 9 : 5); if (g > 0.6) y = Math.max(y, Math.min(g - 0.35, 0.3)); }      // what is land stays above the sea
-        else if (!(z > 1840 && x < 1450 && (BAY.toEdge(paving, x, z) < 30 || BAY.inside(paving, x, z)))) { const e = Math.min(wide, 14 + 3 * Math.abs(h - own(x, z))), g = own(x, z); y = mix(mix(Math.max(h, Math.min(g - 0.1, h + 14)), Math.min(h, g - 0.1), 0.5), h, ss(-d / e)); y = mix(h, d > -5 ? Math.min(y, g - 0.1) : y, d > -6 && Math.abs(h - g) < 1.5 ? free(x, z, 1.2, 3) : free(x, z)); }
+        if (d >= 0) { let g = d < 14 ? groundY(x, z) : Math.min(groundY(x, z), smooth(x, z)); if (d < 8) for (const [a, b] of [[4, 0], [-4, 0], [0, 4], [0, -4]]) if (inside(x + a, z + b)) g = Math.min(g, groundY(x + a, z + b) + 0.3); y = g - 0.07 - Math.min((ENDS.some(e => hyp(x - e[0], z - e[1]) < 26) ? 0.05 : 0.42) * d, d < 14 ? 9 : 5); if (g > 0.6) y = Math.max(y, Math.min(g - 0.35, 0.3)); }      // what is land stays above the sea
+        else if (!(z > 1840 && x < 1450 && (BAY.toEdge(paving, x, z) < 30 || BAY.inside(paving, x, z)))) { const e = Math.min(wide, 14 + 3 * Math.abs(h - own(x, z))), g = own(x, z); y = mix(mix(Math.max(h, Math.min(g - 0.1, h + 14)), Math.min(h, g - 0.1), 0.5), h, ss(-d / e)); y = mix(h, d > -5 ? Math.min(y, g - 0.1, base(x, z) - 0.1) : y, d > -6 && h - g > -1.5 ? free(x, z, 1.2, 3) : free(x, z)); if (d > -12 && Math.abs(hyp(x - 1488, z - 2288) - 10) < 3) y = Math.min(y, h - 0.06); }      // the coast road's last metres: the grass stays under it
+        else if (d > -14 && !BAY.inside(paving, x, z)) y = Math.min(h, base(x, z) - 0.1);        // the strip between the bay city's paving and the district
         if (y !== h) heights[k] = clamp(Math.round((y - offset) / quantum), -32768, 32767);
+    }
+    // Phones draw the terrain with 8 m squares: in the middle of such an edge or diagonal it stays below the ground too. The end deeper inside gives way.
+    const low = (x, z) => offset + quantum * heights[Math.round((z - G.z0) / G.step) * G.nx + Math.round((x - G.x0) / G.step)];
+    for (let z = Math.ceil(BOX[1] / 4) * 4; z < BOX[3]; z += 4) for (let x = Math.ceil(BOX[0] / 4) * 4; x < BOX[2]; x += 4) {
+        const a = x % 8 ? 4 : 0, b = z % 8 ? 4 : 0, d = depthIn(x, z); if (!a && !b || d < -3 || d > 14 || WEST.inside(x, z) || ENDS.some(e => hyp(x - e[0], z - e[1]) < 20)) continue;
+        for (const e of a && b ? [1, -1] : [1]) { const over = (low(x - a, z - b * e) + low(x + a, z + b * e)) / 2 - groundY(x, z) + 0.12; if (over <= 0) continue; const t = depthIn(x - a, z - b * e) > depthIn(x + a, z + b * e) ? -1 : 1, X = x + a * t, Z = z + b * e * t; heights[Math.round((Z - G.z0) / G.step) * G.nx + Math.round((X - G.x0) / G.step)] -= Math.ceil(2 * over / quantum); }
     }
 }
 
