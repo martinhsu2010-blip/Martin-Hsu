@@ -26,7 +26,7 @@ ${low ? '' : '    vec3 c = hills( p + 3.7, 3.1, 3.4, uTime * 0.75 ), e = hills( 
     // Light that comes back out of the water: turquoise over the sand, then green-blue, then deep.
     vec3 light = uSky * 0.75 + uSunCol * ( 0.12 + 0.62 * max( uSunDir.y, 0.0 ) ), deep = mix( vec3( 0.095, 0.50, 0.475 ), vec3( 0.018, 0.235, 0.32 ), 1.0 - exp( - depth * 0.42 ) ); deep = mix( deep, vec3( 0.006, 0.070, 0.155 ), 1.0 - exp( - ( max( depth - 2.0, 0.0 ) * 0.22 + far * 0.008 ) ) );
     vec3 col = deep * light * ( 0.90 + 0.5 * a.z + 0.35 * b.z ); col += vec3( 0.05, 0.36, 0.32 ) * light * max( crest - 0.25, 0.0 ) * smoothstep( 0.05, 0.4, lift ) * 0.75;      // the sun shines through a crest
-    vec3 R = reflect( - V, N ); R.y = abs( R.y ); vec3 sky = mix( uHorizon, uZenith, 1.0 - pow( 1.0 - clamp( R.y + 0.10 * wide, 0.0, 1.0 ), 3.0 ) );
+    vec3 R = reflect( - V, N ); R.y = abs( R.y ); vec3 sky = mix( uHorizon, uZenith, 1.0 - pow( 1.0 - clamp( R.y + 0.10 * wide, 0.0, 1.0 ), 3.0 ) ); sky *= mix( vec3( 1.0 ), vec3( 0.58, 0.80, 1.06 ), 1.0 - smoothstep( 0.08, 0.5, uSunDir.y ) );      // under a low sun the water stays bluer than the glow over it
     float seen = clamp( fres, 0.0, 0.80 ); col = mix( col, sky * 0.92, seen ) + lamp * ( 0.10 + 0.6 * fres );
     vec3 H = normalize( uSunDir + V ); float NH = max( dot( N, H ), 0.0 ), sharp = mix( 420.0, 60.0, wide ), glit = pow( NH, sharp ) * mix( 5.0, 0.75, wide ) + pow( NH, 24.0 ) * 0.05; col += uSunCol * glit * smoothstep( -0.02, 0.08, uSunDir.y ) * ( 0.25 + 0.75 * smoothstep( 0.02, 0.5, depth ) );
     return vec4( col, clamp( max( 1.0 - exp( - depth * 1.45 ), seen ), 0.0, 1.0 ) );
@@ -57,7 +57,7 @@ void main() {
     vec4 run = runUp( z, t ); float front = run.x * vEdge - land + wob * 0.55; if ( land > -0.6 && front < 0.0 ) discard;
     float depth = max( vWorldPos.y - vBed, 0.0 );
     vec2 w0 = swell( s + wob * 0.8, z, t ), w1 = swell( s + wob * 0.8 + 0.5, z, t ), w2 = swell( s, z + 0.8, t ); vec2 tilt = vec2( ( w1.x - w0.x ) / 0.5, 0.0 ) * vEdge * smoothstep( -1.0, 2.0, s );
-    vec4 lamp = vec4( 0.0 ); if ( uNight > 0.02 ) { lamp = texture2D( uGlow, ( p + vec2( - 9.0, 0.0 ) - uGlowAt.xy ) * uGlowAt.zw ); lamp.rgb *= lamp.rgb * uNight; }
+    vec4 lamp = vec4( 0.0 ); if ( uNight > 0.02 ) { vec2 lg = ( p + vec2( - 9.0, 0.0 ) - uGlowAt.xy ) * uGlowAt.zw, room = smoothstep( 0.5, 0.485, abs( lg - 0.5 ) ); lamp = texture2D( uGlow, lg ); lamp.rgb *= lamp.rgb * uNight * room.x * room.y; }
     vec4 c = coastSea( p, vWorldPos.y, depth, max( s - 55.0, 0.0 ), w0.x, w0.y * vEdge, tilt, lamp.rgb );
     // Foam. The breaker: a white front that tumbles from 19 m in, its lace torn apart behind it; then the edge of the run-up.
     float phase = phaseOf( s + wob * 1.1, z, t ), age = fract( phase ), n = floor( phase ), size = sizeOf( n, z ), breaks = smoothstep( 24.0 * size + 3.0, 10.0 * size + 3.0, s ), lace = l1.b * 0.75 + l2.b * 0.55;
@@ -90,7 +90,7 @@ export function createSea(T, data, S, pictures, water, ends, low, zrows) {
     const g = new T.BufferGeometry(), free = a => { a.onUpload(function () { this.array = null; }); return a; }; g.setAttribute('position', new T.BufferAttribute(data.pos, 3)); g.computeBoundingSphere(); g.boundingSphere.radius += 2; free(g.attributes.position); g.setAttribute('aShore', free(new T.BufferAttribute(data.at, 2))); g.setIndex(free(new T.BufferAttribute(data.index, 1))); g.setDrawRange(0, data.near);
     const zs = VERT.replace(`smoothstep( 0.0, 34.0, z )`, `smoothstep( ${f(ends[0])}, ${f(ends[0] + 34)}, z )`).replace(`smoothstep( 1.0, -33.0, z )`, `smoothstep( ${f(ends[1])}, ${f(ends[1] - 34)}, z )`);
     const u = { ...uni }; const m = new T.ShaderMaterial({ name: 'W2 coast sea', uniforms: u, vertexShader: zs, fragmentShader: pars.replace('varying float vDepth;', 'varying float vDepth, vSeaward, vBed, vEdge; uniform sampler2D uGlow; uniform vec4 uGlowAt;') + HEAD + WAVES + SWELL + WHERE + LOOK(low) + body + MAIN + tail, transparent: true, depthWrite: false, fog: true, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 });
-    const mesh = new T.Mesh(g, m); mesh.name = 'W2 coast sea'; mesh.matrixAutoUpdate = false; mesh.raycast = () => {}; mesh.renderOrder = 0; banded(T, mesh, data, zrows);
+    const mesh = new T.Mesh(g, m); mesh.name = 'W2 coast sea'; mesh.matrixAutoUpdate = false; mesh.raycast = () => {}; mesh.renderOrder = 0; banded(T, mesh, data, zrows, low ? 90 : 130);
     // The old sheet gets its second look once; `on` switches it (0: exactly as it was).
     const mine = pars + 'uniform float uCoast; uniform vec2 uEnds;' + HEAD + WHERE + LOOK(true) + body + CUT + tail; blank ||= new T.DataTexture(new Uint8Array(4), 1, 1); blank.needsUpdate = true;
     mesh.twin = new T.Mesh(g, new T.ShaderMaterial({ uniforms: uni, vertexShader: old.vertexShader, fragmentShader: mine, transparent: old.transparent, depthWrite: old.depthWrite, side: old.side, fog: old.fog, lights: old.lights })); mesh.twin.visible = false; mesh.join = on => { if (on && !JOINED.has(old)) { JOINED.set(old, { text, uni }); old.uniforms = uni; old.fragmentShader = mine; old.needsUpdate = true; } uni.uCoast.value = on ? 1 : 0; if (!on) uni.uWaves = uni.uGlow = { value: blank }; }; return mesh;

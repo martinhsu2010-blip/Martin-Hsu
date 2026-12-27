@@ -57,7 +57,7 @@ void main() {
     float near = 1.0 - smoothstep( 14.0, 70.0, dist ), patches = smoothstep( 0.42, 0.68, soft( p / 31.0 + 0.3 ) );
     vec4 g = texture2D( uGrain, p / 1.13 ), r = texture2D( uRipple, p / 4.7 + 0.02 * vec2( broken ) ), r2 = texture2D( uRipple, vec2( p.y, p.x ) / 13.7 + 0.31 );
     float ripples = mix( smoothstep( 0.0, 1.2, - land ) * 0.9, 0.28 + 0.62 * patches, step( 0.0, land ) * dry ) * ( land > 0.0 ? dry : 1.0 );
-    vec2 slope = ( g.rg - 0.5 ) * ( 0.85 - 0.6 * wet ) * near + ( r.rg - 0.5 ) * 0.62 * ripples + ( r2.gr - 0.5 ) * 0.34 * dry;
+    vec2 slope = ( g.rg - 0.5 ) * ( 0.85 - 0.6 * wet ) * near + ( ( r.rg - 0.5 ) * 0.62 * ripples + ( r2.gr - 0.5 ) * 0.34 * dry ) * mix( 0.42, 1.0, smoothstep( 0.10, 0.62, uSunDir.y ) );      // a low sun draws them long enough
     float trod = smoothstep( 0.36, 0.60, soft( p / 47.0 + 0.7 ) + 0.10 * dry ) * smoothstep( 0.7, 1.8, land - run.x ) * ( 1.0 - 0.5 * fresh ) * ( 1.0 - 0.65 * smoothstep( 24.0, 60.0, land ) ); vec4 feet = texture2D( uPrint, p / 7.0 ); float hole = 0.0;
     slope += ( feet.rg - 0.5 ) * 2.1 * trod * near; hole = ( feet.b - 0.5 ) * trod;
 ${low ? '' : `    vec4 more = texture2D( uPrint, vec2( p.y, - p.x ) / 9.1 + 0.37 ); float crowd = trod * smoothstep( 0.45, 0.7, soft( p / 23.0 ) ); slope += ( more.rg - 0.5 ) * 1.9 * crowd * near; hole = max( hole, ( more.b - 0.5 ) * crowd );`}
@@ -86,13 +86,13 @@ ${low ? '' : `    vec4 more = texture2D( uPrint, vec2( p.y, - p.x ) / 9.1 + 0.37
 export const texture = (T, data, aniso = 1) => { const n = Math.sqrt(data.length / 4), t = new T.DataTexture(data, n, n, T.RGBAFormat); t.wrapS = t.wrapT = T.RepeatWrapping; t.magFilter = T.LinearFilter; t.minFilter = T.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = aniso; t.needsUpdate = true; t.onUpdate = () => { t.image.data = null; t.onUpdate = null; }; return t; };
 // The uniforms that the city's light gives, shared, so that they are set once a frame.
 export const shared = (T, S) => { const u = T.UniformsUtils.merge([T.UniformsLib.fog, T.UniformsLib.lights]); for (const k of ['uSunDir', 'uSunCol', 'uSky', 'uGround', 'uHorizon', 'uZenith', 'uNight', 'uGlow', 'uGlowAt']) u[k] = S[k]; return u; };
-// A net is drawn fine for 130 m before and behind the eye and coarse beyond, from one buffer in three ranges: `detail(far, z)`
+// A net is drawn fine for so many metres (`reach`) before and behind the eye and coarse beyond, from one buffer in three ranges: `detail(far, z)`
 // chooses them, by blocks of rows in which the fine and the coarse net both end.
-export function banded(T, mesh, data, zs) {
+export function banded(T, mesh, data, zs, reach) {
     const g = mesh.geometry, { near, far, rows, step } = data, BLOCK = 28, strips = step.map(d => Math.ceil((rows - 1) / d)), size = [near / strips[0], far / strips[1]], row = z => { let i = 0; while (i < rows - 1 && zs[i] < z) i++; return i; };
     const wings = [0, 1].map(() => { const h = new T.BufferGeometry(); for (const k in g.attributes) h.setAttribute(k, g.attributes[k]); h.setIndex(g.index); h.boundingSphere = g.boundingSphere; const m = new T.Mesh(h, mesh.material); m.name = mesh.name + ' far'; m.receiveShadow = mesh.receiveShadow; m.renderOrder = mesh.renderOrder; m.matrixAutoUpdate = false; m.raycast = () => {}; m.visible = false; mesh.add(m); return m; });
     let was = null, at = 0; mesh.detail = (wide, z) => {
-        if (wide === was && (wide || Math.abs(z - at) < 4)) return; was = wide; at = z; const a = Math.floor(row(z - 130) / BLOCK) * BLOCK, b = Math.min(rows - 1, Math.ceil(row(z + 130) / BLOCK) * BLOCK); if (wide) { g.setDrawRange(near, far); wings[0].visible = wings[1].visible = false; return; }
+        if (wide === was && (wide || Math.abs(z - at) < 4)) return; was = wide; at = z; const a = Math.floor(row(z - reach) / BLOCK) * BLOCK, b = Math.min(rows - 1, Math.ceil(row(z + reach) / BLOCK) * BLOCK); if (wide) { g.setDrawRange(near, far); wings[0].visible = wings[1].visible = false; return; }
         const s = (i, k) => i >= rows - 1 ? strips[k] : i / step[k]; g.setDrawRange(s(a, 0) * size[0], (s(b, 0) - s(a, 0)) * size[0]); wings[0].geometry.setDrawRange(near, s(a, 1) * size[1]); wings[0].visible = a > 0; wings[1].geometry.setDrawRange(near + s(b, 1) * size[1], far - s(b, 1) * size[1]); wings[1].visible = b < rows - 1;
     }; mesh.detail(true, 0); return mesh;
 }
@@ -100,5 +100,5 @@ export function createSand(T, data, S, pictures, time, low, zs) {
     const g = new T.BufferGeometry(), free = a => { a.onUpload(function () { this.array = null; }); return a; }; g.boundingSphere = null;
     g.setAttribute('position', new T.BufferAttribute(data.pos, 3)); g.computeBoundingSphere(); free(g.attributes.position); g.setAttribute('normal', free(new T.BufferAttribute(data.nor, 4, true))); g.setAttribute('aShore', free(new T.BufferAttribute(data.at, 2))); g.setIndex(free(new T.BufferAttribute(data.index, 1))); g.setDrawRange(0, data.near);
     const u = Object.assign(shared(T, S), { uTime: time, uGrain: { value: pictures.grain }, uRipple: { value: pictures.ripple }, uPrint: { value: pictures.print } }), m = new T.ShaderMaterial({ name: 'W2 coast sand', uniforms: u, vertexShader: VERT, fragmentShader: FRAG(low), fog: true, lights: true });
-    const mesh = new T.Mesh(g, m); mesh.name = 'W2 coast sand'; mesh.receiveShadow = true; mesh.renderOrder = -5.5; mesh.matrixAutoUpdate = false; mesh.raycast = () => {}; return banded(T, mesh, data, zs);
+    const mesh = new T.Mesh(g, m); mesh.name = 'W2 coast sand'; mesh.receiveShadow = true; mesh.renderOrder = -5.5; mesh.matrixAutoUpdate = false; mesh.raycast = () => {}; return banded(T, mesh, data, zs, low ? 90 : 130);
 }

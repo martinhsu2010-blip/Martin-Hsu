@@ -37,6 +37,7 @@ TOOLS = """(() => {
     K.bare = () => { for (const o of K.cars) o.visible = false; };
     // The player stands at the eye, the shadows round it as in the game; people: until the streets and the sand are full.
     K.at = async (v, people = true) => { let grown = performance.now(), most = 0; const [x, , z] = v.p, put = () => { B.x = x; B.z = z; B.y = C.floor(x, z) + 1.22; }; put(); await C.view(C.eye(v)); const Q = w.people, t0 = performance.now();
+        const hour = __VH.STATE.timeOfDay; if (people && Q?.crowd && K.hour !== hour) for (const p of [...Q.crowd.people]) Q.crowd.remove(p); K.hour = hour;
         if (people && Q) while (performance.now() - t0 < 30000) { put(); w.update(B.x, B.z, 1 / 30); Q.attach(renderer, camera); const k = Q.city; if (k?.state === 'ready' && !k.order.length && Q.stats.inside >= Q.stats.wanted * 0.8 || !k && performance.now() - t0 > 4000) break; if (Q.stats.inside > most || k?.state !== 'ready') { most = Q.stats.inside; grown = performance.now(); } else if (performance.now() - grown > (most ? 2500 : 12000)) break; await C.wait(2); }
         for (let i = 0; i < 20; i++) { put(); w.update(B.x, B.z, 1 / 30); Q?.attach(renderer, camera); } await C.view(C.eye(v)); K.light(v); S.draw(); };
     K.light = v => { const L = K.sun; if (!L) return; const d = L.position.clone().sub(L.target.position); L.target.position.set(v.p[0], 0, v.p[2]); L.position.copy(L.target.position).add(d); L.target.updateMatrixWorld(); L.updateMatrixWorld(); };
@@ -129,7 +130,7 @@ def cb2(a, profile):
 
 FOLK = """async ([hours, near]) => {
     const {world2: w, PLAYER, renderer, camera} = __VH, L = await import('/js/world2/westcoast/land.js'), S = w.west.coast.shore, B = PLAYER.body.position, out = [], bad = [];
-    for (const h of hours) { C.hour(h); const v = {p: near}; w.people.crowd?.clear?.(); await K.at(v); const Q = w.people; let on = 0, sea = 0, off = 0, walk = 0, rest = 0, stand = 0, high = 0, most = 0; const seen = new Map();
+    for (const h of hours) { C.hour(h); const v = {p: near}; await K.at(v); const Q = w.people; let on = 0, sea = 0, off = 0, walk = 0, rest = 0, stand = 0, high = 0, most = 0; const seen = new Map();
         for (let i = 0; i < 360; i++) { B.x = near[0]; B.z = near[2]; B.y = C.floor(near[0], near[2]) + 1.22; w.update(B.x, B.z, 1 / 20); Q.attach(renderer, camera);
             if (i % 12 === 0) for (const p of Q.crowd.people) { const g = L.pierAt(p.x, p.z) ? null : S.waterline(p.z) - p.x; if (g === null || p.x < L.sandX(p.z) + 0.3 || !L.inside(p.x, p.z)) continue; seen.set(p, 1); if (g < 1.0 || S.yAt(p.x, p.z) < 0.03) { sea++; bad.push(['sea', h, p.act, +p.x.toFixed(1), +p.z.toFixed(1), +g.toFixed(2)]); } if (!p.seat && !p.fall) { const d = Math.abs(p.y - (C.floor(p.x, p.z, p.y))); most = Math.max(most, d); if (d > 0.12) { off++; bad.push(['height', h, p.act, +p.x.toFixed(1), +p.z.toFixed(1), +d.toFixed(2)]); } } }
             if (i % 60 === 0) await C.wait(1); }
