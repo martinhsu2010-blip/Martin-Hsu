@@ -1029,3 +1029,4 @@ T-048, T-049, T-050 stage 1 released as vh-2026-12-27-01 (D-405); Martin's devic
 T-051 bay city east: spec ready (D-406), Claude-impl; starts after the next release. T-050 stage 2 (`?uptown=1`) likewise.
 vh-2026-12-27-02 released (D-407); Martin device test pending. To do: update `default_route.mjs` for the forest roads and the default-address expectations in `default_check.py` / flag-off gates.
 vh-2026-12-27-03 (D-408) released; Martin to report frame rate on the tablet.
+T-052 coast: spec ready (D-409), Claude-impl.
