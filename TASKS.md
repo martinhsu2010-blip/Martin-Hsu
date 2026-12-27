@@ -1037,3 +1037,5 @@ vh-2026-12-27-05 (D-411) released: T-051 stage 1 behind `?east=1`; Martin to tes
 vh-2026-12-27-06 (D-412) released: T-050 stage 2 behind `?uptown=1`; Martin to test on the phone.
 
 vh-2026-12-27-07 (D-413): Palm Harbour on by default. Next: T-051 stage 2 spec.
+
+vh-2026-12-27-08 (D-414): T-052 stage 1 behind `?coast=1`; Martin to test frame rate on the phone and tablet. Stage 2 after that.
