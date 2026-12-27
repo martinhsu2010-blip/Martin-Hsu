@@ -18,8 +18,8 @@ export const FILES = ['index', 'body', 'cast', 'places', 'nav', 'crowd', 'far'].
 // inside 60 m in the heart of a city and at its edge; more between 60 and 90 m; bodies in memory; size of the pictures; how many
 // nearest have the sharp ones; near and middle bodies (lean: middle ones where the city itself needs most of the draws); shadows
 export const LEVELS = {
-    PHONE_LOW: { people: 48, edge: 14, beyond: 18, bodies: 13, size: 512, sharp: 1, near: 2, mid: 5, tile: 128 }, PHONE_MED: { people: 130, edge: 30, beyond: 55, bodies: 16, size: 512, sharp: 2, near: 4, mid: 10, lean: 2, shadow: 3 },
-    TABLET: { people: 140, edge: 32, beyond: 60, bodies: 17, size: 512, sharp: 3, near: 8, mid: 14, shadow: 5, tile: 160 }, DESKTOP: { people: 220, edge: 50, beyond: 90, bodies: 17, size: 1024, sharp: 0, near: 14, mid: 2, shadow: 10 }
+    PHONE_LOW: { people: 60, edge: 18, beyond: 30, bodies: 13, size: 512, sharp: 1, near: 2, mid: 5, tile: 128 }, PHONE_MED: { people: 170, edge: 38, beyond: 180, bodies: 16, size: 512, sharp: 2, near: 4, mid: 10, lean: 2, shadow: 3 },
+    TABLET: { people: 185, edge: 42, beyond: 220, bodies: 17, size: 512, sharp: 3, near: 8, mid: 14, shadow: 5, tile: 160 }, DESKTOP: { people: 270, edge: 60, beyond: 240, bodies: 17, size: 1024, sharp: 0, near: 14, mid: 2, shadow: 10 }
 };
 const NEAR = [12.5, 15], MID = [29, 32], WARM = [1.0, 0.74, 0.48], RATE = [0, 1 / 30];
 const hyp = Math.hypot, wait = ms => new Promise(r => setTimeout(r, ms));
@@ -94,10 +94,12 @@ export function installPeople({ THREE: T, scene, profile = '', player, state, su
         const k = city; if (!k?.crowd || !(dt > 0)) { stats.ms = performance.now() - t0; return; }
         const { nav, crowd: C } = k, me = C.me, y = player.position.y; dt = Math.min(dt, 0.1);
         const leap = lastX === lastX && hyp(px - lastX, pz - lastZ) > Math.max(12, 60 * dt); if (leap) { since = 0; C.clear(); }
-        me.on = !driving; me.x = px; me.z = pz; me.vx = leap || !(lastX === lastX) ? 0 : (me.x - lastX) / dt; me.vz = leap || !(lastX === lastX) ? 0 : (me.z - lastZ) / dt; me.y = y;
-        const c = C.car; c.on = driving && hyp(me.vx, me.vz) > 0.5; c.x = me.x; c.z = me.z; c.vx = me.vx; c.vz = me.vz;
-        if (me.on) block(C, dt); lastX = me.x; lastZ = me.z;
-        const coming = since >= 0, done = nav.work(coming ? 5 : 1.2, me.x, me.z, coming ? 64 : 98); nav.trim(me.x, me.z);
+        const still = leap || !(lastX === lastX), vx = still ? 0 : (px - lastX) / dt, vz = still ? 0 : (pz - lastZ) / dt;
+        // At the wheel the crowd is laid out round a point ahead of the car, so that the street is peopled before one gets there.
+        const lead = driving ? Math.min(1.6, 45 / (hyp(vx, vz) || 1)) : 0; me.on = !driving; me.x = px + vx * lead; me.z = pz + vz * lead; me.vx = vx; me.vz = vz; me.y = y;
+        const c = C.car; c.on = driving && hyp(vx, vz) > 0.5; c.x = px; c.z = pz; c.vx = vx; c.vz = vz;
+        if (me.on) block(C, dt); lastX = px; lastZ = pz;
+        const coming = since >= 0, done = nav.work(coming ? 5 : 1.2, me.x, me.z, coming ? 64 : REACH.far + 8); nav.trim(me.x, me.z);
         night = sunVector ? Math.min(1, Math.max(0, (0.12 - sunVector.y) / 0.2)) : sky?.night ? 1 : 0; C.setNight(night);
         const wanted = Math.max(1, Math.round(limit * C.wanted(me.x, me.z))); stats.wanted = wanted;
         // Who arrives finds the street full at once, as soon as enough of the bodies are there; nobody is put in before that.
