@@ -1,7 +1,7 @@
 // T-051: what stands in the streets, on the promenade and in the parks of Palm Harbour. layout() places everything once by fixed
 // rules, props() draws one square. The lamps, trees, benches and signs are those of Golden Shore (../westcoast/props.js).
 import { PARKS, NAMES } from './data.js';
-import { streets, byId, along, nearest, halfAt, junctions, ISLANDS, CURB, onRoad, onWalk, onPave, onProm, Hash, bounds } from './net.js';
+import { streets, byId, along, nearest, halfAt, junctions, ISLANDS, CURB, onRoad, onWalk, Hash, bounds } from './net.js';
 import { groundY, inside } from './land.js';
 import { tile, light, pick, random, L } from '../westcoast/geo.js';
 import { cellOf, crossings, onPath } from './ground.js';
@@ -79,4 +79,3 @@ export function solidsOf(plan, id) { const out = []; for (const p of layout(plan
 export const BASINS = plan => plan.houses.filter(h => h.pool).map(({ pool: p }) => ({ x: p.x, z: p.z, ry: p.ry, hx: p.hx, hz: p.hz, floor: p.y - 1.3, level: p.y - 0.12, rim: p.y }));
 // The terraces round the pools, as rows of floors.
 export const DECKS = plan => plan.houses.filter(h => h.pool).flatMap(({ pool: p }) => { const X = p.hx, Z = p.hz, r = (cx, half, z0, z1) => [p.x + Math.cos(p.ry) * cx, p.z - Math.sin(p.ry) * cx, p.ry, half, z0, z1, p.y, p.y]; return [r(0, X + 1.7, Z, Z + 1.6), r(0, X + 1.7, -Z - 1.6, -Z), r(X + 0.85, 0.85, -Z, Z), r(-X - 0.85, 0.85, -Z, Z)]; });
-void onPave; void onProm;

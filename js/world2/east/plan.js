@@ -28,7 +28,7 @@ export const VILLAS = [
     { name: 'torre', style: 'tiled', w: [19, 23], d: [13.5, 15.5], yard: 9.5, fh: 3.4, hw: 1.5, pw: 1.2, of: (a, d) => ({ V: [{ x0: -a, x1: a * 0.4, z0: -d, z1: -2.6, n: 2, roof: 'hip', f: ['a', 'f'], b: ['g', 'f'] }, { x0: a * 0.4, x1: a, z0: -6.6, z1: -0.6, n: 3, roof: 'hip', f: ['G', 'T', 'a'], hide: 'b' }, { x0: a * 0.4, x1: a, z0: -d, z1: -6.6, n: 1, roof: 'terrace', b: ['f'], hide: 'l' }], A: [{ x0: -a, x1: a * 0.4, z0: -2.6, z1: 0.2, top: 'terrace' }], door: [-a * 0.3, -2.6] }) },
     { name: 'palazzo', style: 'tiled', w: [18, 22], d: [14, 16], yard: 10, fh: 3.4, hw: 1.9, pw: 1.5, of: (a, d) => ({ V: [{ x0: -a, x1: a, z0: -d, z1: -2.2, n: 3, roof: 'hip', f: ['a', 'f', 'T'], b: ['g', 'f', 'f'], band: 1 }, { x0: -2.9, x1: 2.9, z0: -2.2, z1: 0, n: 2, roof: 'terrace', P: [0, 3.8, 5.9], hide: 'b' }], door: [0, 0] }) },
     { name: 'casa', style: 'tiled', w: [18, 22], d: [13, 15], yard: 9.5, fh: 3.4, hw: 1.5, pw: 1.2, of: (a, d) => ({ V: [{ x0: -a, x1: a, z0: -d, z1: -3, n: 2, roof: 'hip', f: ['a', 'f'], b: ['g', 'f'], fx: [-a, a * 0.34] }, { x0: a * 0.34, x1: a, z0: -3, z1: 0, n: 1, roof: 'terrace', f: ['G'], doors: 2, hide: 'b' }], A: [{ x0: -a, x1: a * 0.34, z0: -3, z1: 0, top: 'terrace' }], door: [-a * 0.33, -3] }) }];
-export const YARD = 9.5, styleOf = h => h.f === 'mid' ? 'tiled' : VILLAS[h.kit].style;
+export const styleOf = h => h.f === 'mid' ? 'tiled' : VILLAS[h.kit].style;
 // The five kinds of blocks of flats: shops along the street, a court or terraces behind.
 export const BLOCKS = [
     { name: 'court', w: [32, 40], d: [27, 31], of: (a, d, n) => ({ V: [{ x0: -a, x1: a, z0: -12.5, z1: 0, n, roof: 'flat' }, { x0: -a, x1: -a + 10.5, z0: -d, z1: -12.5, n: n - 1, roof: 'garden', hide: 'f' }, { x0: a - 10.5, x1: a, z0: -d, z1: -12.5, n: n - 2, roof: 'garden', hide: 'f' }], court: [-a + 10.5, a - 10.5, -d, -12.5] }) },
@@ -83,4 +83,3 @@ export function loadPlan(full = true) {
     const houses = rows(), taken = new Hash(24), solid = [], claim = Q => { taken.add(solid.length, ...bounds(Q)); solid.push(Q); }; if (!full) return { houses, taken, solid }; setPads(houses);
     for (const h of houses) { settle(h); claim(plotOf(h)); } return { houses, taken, solid, parks: PARKS };
 }
-void hyp;

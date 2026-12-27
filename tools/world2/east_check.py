@@ -9,6 +9,8 @@
   floors  the floor under feet and wheels is the ground one sees; pools can be left again
   heap    memory with the flag against without it, and after leaving; longest slice of work while arriving
   black   no black or non-finite picture at any view, day and night
+  people  the pedestrians: 90 s standing, walking and running with them, day and night; nobody on the road, in a wall, in water,
+          off the floor, stuck, or appearing in view (the same measures as gate pw1 of people_walk_check.py)
   shots   pictures of every view, day and night, to --out
 `python3 tools/world2/east_check.py --only drive,walls PHONE_MED` from the root of the repository; CHROMIUM names the browser."""
 import json
@@ -52,8 +54,13 @@ assert "'here', 1500" in gc.STATE and '[1300, 1900]' in gc.STATE
 
 
 def off(a, profile):
-    rows, files = {}, {}
-    for side, query, serve in (('head', '?', None), ('east0', '?east=0', None), ('main', '?', gc.old_files())):
+    rows, files, loads = {}, {}, 0
+    # main itself holds 274 objects after most loads and 275 after some (1 of 9 measured): when that count is the only
+    # difference both sides are loaded again and the least count of each is compared. Every other value has to be right each time.
+    sides = {'main': ('?', gc.old_files()), 'head': ('?', None), 'east0': ('?east=0', None)}
+    order = ['main', 'head', 'east0']
+    while order:
+        side = order.pop(0); query, serve = sides[side]; loads += 1
         seen, new = [], a.browser.new_context
 
         def patched(**kw):
@@ -63,13 +70,16 @@ def off(a, profile):
         a.browser.new_context = patched
         try:
             ctx, page, errors, _ = gc.session(a, profile, query, viewport=(480, 222), serve=serve)
-            rows[side] = dict(**page.evaluate(gc.STATE), files=len(set(seen)), errors=errors[:2])
+            row = dict(**page.evaluate(gc.STATE), files=len(set(seen)), errors=errors[:2])
+            row['sceneObjects'] = min(row['sceneObjects'], rows.get(side, row)['sceneObjects']); rows[side] = row
         finally:
             a.browser.new_context = new
         files[side] = sum('/world2/east/' in u for u in seen)
         ctx.close()
+        if side != 'main' and loads < 9 and [k for k in rows['main'] if rows[side][k] != rows['main'][k]] == ['sceneObjects']:
+            order[:0] = ['main', side]
     different = [(side, k, rows[side][k], rows['main'][k]) for side in ('head', 'east0') for k in rows['main'] if rows[side][k] != rows['main'][k]]
-    return not different and not any(files.values()), dict(different=[d[:2] for d in different], sample=different[:3], eastFilesLoaded=files, values=len(rows['main']))
+    return not different and not any(files.values()), dict(different=[d[:2] for d in different], sample=different[:3], eastFilesLoaded=files, values=len(rows['main']), loads=loads)
 
 
 # ---- drive: every street from end to end, both ways, on the right; round the islands of the roundabouts; and through each join
@@ -167,8 +177,30 @@ def old(a, profile):
         gc.BUDGET, gc.OLD_VIEWS = keep, views
 
 
+def people(a, profile):
+    import people_walk_check as walk
+    helps = walk.HELP.replace("else { const d = id === 'west' ? 'westcoast/' : 'tokyo/'", "else { const d = id === 'east' ? 'east/' : id === 'west' ? 'westcoast/' : 'tokyo/'")
+    assert helps != walk.HELP
+    ctx, page, errors, _ = gc.session(a, profile, '?people=1&east=1', viewport=(480, 222))
+    page.set_default_timeout(600000)
+    page.evaluate(helps)
+    total, first = dict(inside=[], bad=[]), True
+    for x, z, seconds, how, hour in [(1891, 2063, 40, 'stand', 12), (1540, 2100, 60, 'walk', 21.5), (1700, 2010, 30, 'run', 15), (1450, 1850, 40, 'walk', 10)]:
+        if first:
+            page.evaluate('a => G.go(...a)', ['east', x, z])
+        else:
+            page.evaluate("async a => { G.put(...a); for (let i = 0; i < 60; i++) { G.tick(1 / 60, i % 20 === 0); await G.wait(2); } await G.full('east'); }", [x, z])
+        first, r = False, page.evaluate(walk.SIM, ['east', seconds, how, hour])
+        for q in ('samples', 'road', 'solid', 'water', 'off', 'stuck', 'overlap', 'pops', 'twins', 'seats'):
+            total[q] = total.get(q, 0) + r[q]
+        total['bad'] += r['bad']
+        total['inside'].append([r['minIn'], r['mean'], r['maxIn']])
+    ctx.close()
+    return total['samples'] >= 1000 and not any(total[q] for q in ('road', 'solid', 'water', 'off', 'stuck', 'overlap', 'pops', 'twins')) and not errors, dict(**total, errors=errors[:3])
+
+
 gc_old = gc.GATES['old']
-gc.GATES.update(old=old, off=off, budget=budget, walls=walls, floors=floors, heap=memory)
+gc.GATES.update(old=old, off=off, budget=budget, walls=walls, floors=floors, heap=memory, people=people)
 
 if __name__ == '__main__':
     gc.main()

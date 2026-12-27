@@ -4,10 +4,10 @@
 // Like Golden Shore (westcoast/land.js) the ground is one surface for everything, read on a grid of 4 m, each square cut in two
 // triangles, by the meshes, the wheels and the feet. Along Golden Shore it is that city's own surface, along the bay city the
 // level of its paving, at the three roads that end here their height: no step anywhere. Plots with a building are terraces.
-import { EDGE, STREETS } from './data.js';
+import { EDGE } from './data.js';
 import { GRID, GROUND, ENDS } from './field.js';
 import { LOTS } from './lots.js';
-import { CURB, streets, byId, along, nearest, onRoad, onIsland, inRing, toRing, bounds, Hash, areaOf } from './net.js';
+import { CURB, streets, byId, along, nearest, onRoad, onIsland, inRing, toRing, bounds, Hash } from './net.js';
 import * as WEST from '../westcoast/land.js';
 import { streets as WSTREETS } from '../westcoast/net.js';
 import * as BAY from '../bay/land.js';
@@ -143,4 +143,3 @@ export function landing(x, z) {
 }
 const START = along(byId.shore, 470); export const SPAWN = [START.x + START.nx * 14, START.z + START.nz * 14], REGION = BOX;
 export const DISTRICT = 'Palm Harbour';
-void STREETS; void areaOf;

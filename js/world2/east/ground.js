@@ -2,7 +2,7 @@
 // pavements, the promenade, drives, lawns, paths of the parks. After westcoast/ground.js: everything lies on the one surface of
 // land.js, polygons are cut along its 4 m squares only where it bends, every point is covered exactly once.
 import { EDGE, PARKS } from './data.js';
-import { streets, along, halfAt, junctions, ROADS, WALKWAYS, PROMS, ISLANDS, roadHash, walkHash, promHash, islandHash, onRoad, CURB, Hash, areaOf, bounds, toRing, byId, nearest } from './net.js';
+import { streets, along, halfAt, junctions, ROADS, WALKWAYS, PROMS, ISLANDS, roadHash, walkHash, promHash, onRoad, CURB, Hash, areaOf, bounds, toRing, byId, nearest } from './net.js';
 import { groundY, vertexY, inside, CELL } from './land.js';
 import { tile, road, mapped, detail, L, triangulate, lin } from '../westcoast/geo.js';
 import { noise, yards, cornersOf } from './plan.js';
@@ -53,7 +53,7 @@ function emit(g, P, up, m) { const b = g.count, a = areaOf(P), dyn = typeof up =
 function drape(g, P, up, m, tol, i, j, n) {
     if (n > 1 && bent(i, j, n) > tol) { const h = n / 2, x = (i + h) * 4, z = (j + h) * 4; for (const [k, a] of [[1, 0], [-1, 1]]) { const A = cut(P, x, z, x, z + 1, -k, 1e-4); if (!A) continue; for (const [l, b] of [[1, 0], [-1, 1]]) { const B = cut(A, x, z, x + 1, z, -l, 1e-4); if (B) drape(g, B, up, m, tol, i + a * h, j + b * h, h); } } return; }
     const a = vertexY(i, j), b = vertexY(i + n, j), c = vertexY(i + n, j + n), d = vertexY(i, j + n); if (Math.abs(a + c - b - d) <= tol) { emit(g, P, up, m); return; }
-    const x = i * 4, z = j * 4; for (const k of [1, -1]) { const A = cut(P, x, z, x + 1, z + 1, k, 1e-4); if (A) emit(g, A, up, m); } void deep;
+    const x = i * 4, z = j * 4; for (const k of [1, -1]) { const A = cut(P, x, z, x + 1, z + 1, k, 1e-4); if (A) emit(g, A, up, m); }
 }
 export const lay = (g, id, P, up, m, tol) => { const [x, z] = boxOf(id); drape(g, P, up, m, tol, x / 4, z / 4, SQ); };
 
@@ -65,7 +65,7 @@ function ribbons() {
     if (RIB) return RIB; RIB = new Map(); zebras.length = 0; const put = (x, z, v) => { const k = cellOf(x, z); (RIB.get(k) || RIB.set(k, []).get(k)).push(v); };
     for (const s of streets) {
         const rail = 0, base = s.half > 6 ? 2 : s.half >= 3.2 ? 1 : 3, zones = [];      // [from, to, marks]
-        for (const { j, a, b, q } of s.at) { zones.push([a, b, 0]); const w = s.half > 6 ? 4 : 3; if (j.arms.length < 3) continue; for (const d of [-1, 1]) { const e = d < 0 ? a : b; if (d < 0 ? a < w + 7 : s.len - b < w + 7) continue; const f = e + d * 0.6, g = f + d * w, h = g + d * 1.4; if (s.at.some(o => o.j !== j && Math.max(f, h) > o.a - 1 && Math.min(f, h) < o.b + 1)) continue; zones.push([Math.min(f, g), Math.max(f, g), 4]); zones.push([Math.min(h, h + d * 0.45), Math.max(h, h + d * 0.45), 5]); zones.push([Math.min(e, h), Math.max(e, h), 7]); zebras.push({ s, q: (f + g) / 2, w, j, d, stop: h + d * 0.4 }); } void q; }
+        for (const { j, a, b, q } of s.at) { zones.push([a, b, 0]); const w = s.half > 6 ? 4 : 3; if (j.arms.length < 3) continue; for (const d of [-1, 1]) { const e = d < 0 ? a : b; if (d < 0 ? a < w + 7 : s.len - b < w + 7) continue; const f = e + d * 0.6, g = f + d * w, h = g + d * 1.4; if (s.at.some(o => o.j !== j && Math.max(f, h) > o.a - 1 && Math.min(f, h) < o.b + 1)) continue; zones.push([Math.min(f, g), Math.max(f, g), 4]); zones.push([Math.min(h, h + d * 0.45), Math.max(h, h + d * 0.45), 5]); zones.push([Math.min(e, h), Math.max(e, h), 7]); zebras.push({ s, q: (f + g) / 2, w, j, d, stop: h + d * 0.4 }); } }
         const cuts = [s.skip, s.len, ...s.S.filter(q => q > s.skip)]; for (const z of zones) cuts.push(Math.max(0, z[0]), Math.min(s.len, z[1])); cuts.sort((a, b) => a - b);
         const Q = [s.skip]; for (const c of cuts) { const l = Q.at(-1); if (c - l < 0.04) { if (s.S.includes(c)) Q[Q.length - 1] = c; continue; } const n = Math.ceil((c - l) / 32); for (let k = 1; k <= n; k++) Q.push(l + (c - l) * k / n); }
         for (let k = 1; k < Q.length; k++) {
@@ -118,7 +118,7 @@ export function ground(g, leaf, id, lod, plan) {
     on(p.walk, CURB, WALK); on(p.prom, CURB, PROMENADE);
     for (const r of ribbons().get(id) || []) { const m = road(r.mark, r.half); m.t = 0; if (r.fan) { const P = r.P; for (let i = 1; i < P.length - 1; i++) clipped(g, [P[0], P[i], P[i + 1]], m, tol); continue; } patch(g, r, r.a, r.b, -1, 1, m, near ? 0.012 : lod ? 0.05 : 0.3, 0); }
     const A = road(0, 4); A.t = 0; for (const { j, rest: R } of rounds()) if (cellOf(j.x, j.z) === id) for (const P of R) clipped(g, P, A, tol);
-    isles(g, id, lod); if (near) prom(g, id); rim(g, id, lod); if (near) kerbs(g, ribbons().get(id) || [], id); void leaf; void mapped;
+    isles(g, id, lod); if (near) prom(g, id); rim(g, id, lod); if (near) kerbs(g, ribbons().get(id) || [], id);
 }
 // Planted strips and islands: a kerb all round, grass on top.
 const LAWN = tile(L.GRASS, 0xc4e0a4, 30), BLOOM = tile(L.FLOWERS, 0xffffff, 7);
@@ -165,4 +165,3 @@ function rim(g, id, lod) {
         for (let k = 0; k < n; k++) { const p = [a[0] + t[0] * l * k / n, a[1] + t[1] * l * k / n], q = [a[0] + t[0] * l * (k + 1) / n, a[1] + t[1] * l * (k + 1) / n], mx = (p[0] + q[0]) / 2, mz = (p[1] + q[1]) / 2; if (cellOf(mx, mz) !== id) continue; const e = onRoad(mx, mz, 0.3) ? 0 : CURB; g.side(p, q, v => groundY(...v) - 2.4, v => groundY(...v) + e, o, seaside(mx, mz) ? ROCK : BANK); }
     }
 }
-void islandHash;

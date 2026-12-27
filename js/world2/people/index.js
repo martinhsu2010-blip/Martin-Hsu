@@ -83,8 +83,10 @@ export function installPeople({ THREE: T, scene, profile = '', player, state, su
     // ---- each frame
     const within = (b, x, z, m) => x > b[0] - m && x < b[2] + m && z > b[1] - m && z < b[3] + m;
     function choose(x, z) {
-        if (city?.place && (!within(city.place.box, x, z, 170) || city.inst.state === 'idle')) close();
-        if (city) return; for (const [id, inst] of cities()) if (inst && inst.settled && inst.state === 'ready' && inst.spots && within(id === 'cbd' && inst.plan?.grow ? [-1130, -760, 420, 330] : BOXES[id] || inst.box || [0, 0, 0, 0], x, z, 60)) { open(id, inst).catch(e => { console.error('people', e); }); return; }
+        // A city that lies against others says itself what ground is its own (holds): its people come at its line, not 170 m behind it.
+        const own = cities().find(([, inst]) => inst?.holds?.(x, z, 0));
+        if (city?.place && (!within(city.place.box, x, z, 170) || city.inst.state === 'idle' || (city.inst.holds ? !city.inst.holds(x, z, 25) : own && own[1].settled && own[1].state === 'ready'))) close();
+        if (city) return; for (const [id, inst] of own ? [own] : cities()) if (inst && !(inst.holds && !own) && inst.settled && inst.state === 'ready' && inst.spots && within(id === 'cbd' && inst.plan?.grow ? [-1130, -760, 420, 330] : BOXES[id] || inst.box || [0, 0, 0, 0], x, z, 60)) { open(id, inst).catch(e => { console.error('people', e); }); return; }
     }
     let asked = 0;
     function update(x, z, u, v, dt) {

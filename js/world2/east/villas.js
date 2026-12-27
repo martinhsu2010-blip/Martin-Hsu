@@ -39,7 +39,7 @@ function volume(c, v, i) {
     });
     if (!hide.includes('b')) onSide(c, v, 2, l => { const H = list(v.b || ['-'], l, {}); facade(c, 0, l, y0, y1, H); balconies(c, H, y0); });
     for (const [k, n] of [[1, 'r'], [3, 'l']]) if (!hide.includes(n)) onSide(c, v, k, l => facade(c, 0, l, y0, y1, l > 2.2 && v[n] !== '-' ? list(v[n] ? [v[n]] : [c.style === 'tiled' ? 'w' : 's'], l, { plain: 1 }) : []));
-    if (!v.y) plinth(c, { ...v, z1: v.z1 - (i ? 0.02 : 0) }, c.base, 0.0); else g.under(v.x0, v.x1, v.z0, v.z1, y0, c.trim); void wide;
+    if (!v.y) plinth(c, { ...v, z1: v.z1 - (i ? 0.02 : 0) }, c.base, 0.0); else g.under(v.x0, v.x1, v.z0, v.z1, y0, c.trim);
     if (lod && !c.white) { for (let k = 1; k < v.n; k++) if (v.band || k === 1) { const y = y0 + k * fh; g.block(v.x0 - 0.05, v.x1 + 0.05, y - 0.1, y + 0.06, v.z0 - 0.05, v.z1 + 0.05, c.trim, 'frbltu'); } g.block(v.x0 - 0.09, v.x1 + 0.09, y1 - 0.22, y1 - 0.02, v.z0 - 0.09, v.z1 + 0.09, c.trim, 'frblu'); if (lod === 2) for (const [x, s] of [[v.x0, 1], [v.x1, -1]]) for (let y = y0 + 0.1, n = 0; y < y1 - 0.5 && n < 16 && v.band; y += 0.62, n++) g.block(x - (s > 0 ? 0.04 : 0.5), x + (s > 0 ? 0.5 : 0.04), y, y + 0.42, v.z1 - 0.3, v.z1 + 0.04, c.trim, 'frltu'); }
     roofOf(c, v, y1, i); c.wall = wall;
 }
@@ -120,4 +120,3 @@ export function bare(g, leaf, h, ground) {
     for (const v of h.V) { const y0 = v.y ? heightOf(h, v.y) : c.low - 0.4, y1 = topOf(h, v), q = Math.min(v.x1 - v.x0, v.z1 - v.z0); g.block(v.x0, v.x1, y0, y1, v.z0, v.z1, c.wall, v.roof === 'hip' || v.roof === 'metal' ? 'frbl' : 'frblt'); if (v.roof === 'hip' || v.roof === 'tiles' || v.roof === 'crown') hip(c, v, y1, q * 0.21, { over: 0.4 }); else if (v.roof === 'metal') E.metalRoof(c, v, y1); else if (v.roof === 'vault') vault(c, v, y1, 2.2); }
     if (h.pool) { const p = h.pool; g.top(p.u - p.hx, p.u + p.hx, p.v - p.hz, p.v + p.hz, p.y - h.y + 0.05, shine(0x3fb4cc, 60)); }
 }
-void top;

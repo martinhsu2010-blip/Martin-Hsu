@@ -4,7 +4,7 @@
 // this district is (its reach is larger): no texture of them twice.
 import { PARKS, NAMES } from './data.js';
 import { streets, halfAt, along, nearest } from './net.js';
-import { inside, depthIn, setBasins, setFloors, SPAWN, REGION } from './land.js';
+import { BOX, inside, depthIn, setBasins, setFloors, SPAWN, REGION } from './land.js';
 import { loadPlan } from './plan.js';
 import { boxOf } from './ground.js';
 import { createMaterials, glowTexture, lightMaterials, mirrorSky } from '../westcoast/material.js';
@@ -14,7 +14,7 @@ import { createFountains } from '../fountains.js';
 const hyp = Math.hypot, named = M => { for (const m of Object.values(M)) if (m?.isMaterial) m.name = m.name.replace('W2 west', 'W2 east'); return M; };
 export const REACH = { load: 640, unload: 760, bodies: 46, hysteresis: 12, maxBodies: 40, sliceMs: 3 };
 // By profile: near form, middle form, far form (metres); vertices of the buffer.
-export const LEVELS = { PHONE_LOW: [22, 78, 270, 520e3], PHONE_MED: [62, 150, 520, 1250e3], TABLET: [66, 165, 520, 1350e3], IGPU: [66, 165, 520, 1350e3], DESKTOP: [90, 260, 700, 1900e3] };
+export const LEVELS = { PHONE_LOW: [8, 24, 90, 520e3], PHONE_MED: [62, 150, 520, 1250e3], TABLET: [66, 165, 520, 1350e3], IGPU: [66, 165, 520, 1350e3], DESKTOP: [90, 260, 700, 1900e3] };
 // From outside of the district its forms get simpler within these metres of the line: a neighbour sees it, but pays little.
 const RIM = [10, 70];
 const AHEAD = [0, 60, 30, 15], HOLD = [0, 40, 24, 14];      // metres: loaded this much earlier than shown, dropped this much later
@@ -155,8 +155,9 @@ export function installEast({ THREE: T, CANNON: C, scene, physicsWorld, profile 
         else { dx = Math.max(q.box[0] - x, 0, x - q.box[2]); dz = Math.max(q.box[1] - z, 0, z - q.box[3]); }
         return Math.sqrt(dx * dx + dz * dz + up * up);
     };
-    let near = NEAR, mid = MID, wide = FAR; const view0 = (x, z) => { const k = Math.max(0, Math.min(1, 1 - (-depthIn(x, z) - RIM[0]) / (RIM[1] - RIM[0]))), e = k * k * (3 - 2 * k); near = NEAR * e; mid = Math.min(MID, 45) + (MID - Math.min(MID, 45)) * e; wide = Math.min(FAR, 210) + (FAR - Math.min(FAR, 210)) * e; };
-    const reachOf = (q, f) => f === 3 ? near : f === 2 ? mid : q.kind === 'cell' ? wide : -1e3;
+    // On a small phone Golden Shore's houses change to their simple forms sooner while the eye is in this district.
+    let near = NEAR, mid = MID, wide = FAR; const view0 = (x, z) => { const k = Math.max(0, Math.min(1, 1 - (-depthIn(x, z) - RIM[0]) / (RIM[1] - RIM[0]))), e = k * k * (3 - 2 * k); near = NEAR * e; if (low) { const w = pictures(); if (w) w.ease = 1 + 3 * e; } mid = Math.min(MID, 45) + (MID - Math.min(MID, 45)) * e; wide = Math.min(FAR, 210) + (FAR - Math.min(FAR, 210)) * e; };
+    const reachOf = (q, f) => f === 3 ? low && q.kind === 'house' ? near / 3 : near : f === 2 ? mid : q.kind === 'cell' ? wide : -1e3;
     function release(q, f) { const p = q.part[f]; if (!p) return; kit.arena.drop(p[0]); kit.arena.drop(p[1]); q.part[f] = null; if (q.form === f) q.form = 0; }
     function arrive(q, f, v) {
         const a = kit.arena.put(v.a), b = a && kit.arena.put(v.b);
@@ -318,7 +319,7 @@ export function installEast({ THREE: T, CANNON: C, scene, physicsWorld, profile 
     }
     return {
         stats, update, attach, dispose, clampCamera, map: mapLayer(), spawn: SPAWN, icon: ICON, get label() { return cityName(); }, REACH, levels: [NEAR, MID, FAR, ROOM],
-        people: () => job('people'),
+        people: () => job('people'), box: BOX, holds: (x, z, m) => x > BOX[0] - m && x < BOX[2] + m && z > BOX[1] - m && z < BOX[3] + m && depthIn(x, z) > -m,
         load: () => { if (state === 'idle') loading = start(); return loading; },
         // Tests: the plan and all materials are there.
         async settle() { while (state === 'loading' || slow.length || current) { slice(8); await new Promise(r => setTimeout(r, 4)); } return state; },
