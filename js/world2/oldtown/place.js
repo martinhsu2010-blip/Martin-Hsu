@@ -1,7 +1,7 @@
 // T-032 L3b-2: what stands in the streets, on the squares and in the market park, as data: buildings of the squares,
 // fountains, trees, lamps, tables, stalls, parked cars. Nothing is put down before its whole outline, turned as it
 // is drawn, has been tried against houses, doors, carriageways, the ways kept clear for walking and what stands already.
-import { STREETS, SQUARES, SQ, EDGE, KERB, ground, onRoad, inside, onApron, inHead, lineGap, quad, spans, south, APRONS, QUAY } from './land.js';
+import { STREETS, SQUARES, SQ, EDGE, KERB, ground, onRoad, inside, onApron, inHead, lineGap, quad, spans, south, APRONS, QUAY, TOWN } from './land.js';
 import { TOP } from '../river/plan.js';
 import { setsOf } from './names.js';
 import { SET, SET_KINDS } from '../shops.js';
@@ -32,7 +32,7 @@ const SHIFT = [-0.5, -0.25, 0, 0.25, 0.5].flatMap(d => [-1.6, -1.2, -0.8, -0.4, 
 // ---- where cars must stop: every opening through which the ground between the houses is reached from a street, a
 // square or the open land, as lines [[x, z], ...] from wall to wall. Found on a grid of half a metre.
 export function thresholds(city) {
-    const S = 0.5, x0 = EDGE.west, z0 = 580, nx = Math.ceil((EDGE.east - x0) / S), nz = Math.ceil((EDGE.south - z0) / S), G = new Uint8Array(nx * nz);   // 0 between the houses, 1 cars, 2 house
+    const S = 0.5, x0 = EDGE.west, z0 = EDGE.north ?? 580, nx = Math.ceil((EDGE.east - x0) / S), nz = Math.ceil((EDGE.south - z0) / S), G = new Uint8Array(nx * nz);   // 0 between the houses, 1 cars, 2 house
     const fill = (P, v) => {
         let a = 1e9, b = -1e9; for (const p of P) { a = Math.min(a, p[1]); b = Math.max(b, p[1]); }
         for (let j = Math.max(0, Math.ceil((a - z0) / S - 0.5)); j <= Math.min(nz - 1, (b - z0) / S - 0.5); j++) {
@@ -41,7 +41,7 @@ export function thresholds(city) {
             for (let i = Math.max(0, Math.ceil((l - x0) / S - 0.5)); i <= Math.min(nx - 1, (r - x0) / S - 0.5); i++) G[j * nx + i] = v;
         }
     };
-    for (let i = 0; i < nx; i++) { const quay = (south(x0 + (i + 0.5) * S) + QUAY.line - z0) / S - 0.5, side = i < 14 || i > nx - 15; for (let j = 0; j < nz; j++) if (side || j > nz - 15 || j < quay) G[j * nx + i] = 1; }
+    for (let i = 0; i < nx; i++) { const quay = (south(x0 + (i + 0.5) * S) + QUAY.line - z0) / S - 0.5, side = i < 14 || i > nx - 15; for (let j = 0; j < nz; j++) if (side || j > nz - 15 || (TOWN ? inside(x0 + (i + 0.5) * S, z0 + (j + 0.5) * S) < 2 : j < quay)) G[j * nx + i] = 1; }
     for (const s of STREETS) for (let i = 0; i < spans(s); i++) fill(quad(s, i, 0, s.b), 1);
     for (const q of SQUARES) fill(disc(q.x, q.z, q.id === 'river' ? 102 : q.id === 'dome' ? 118 : q.r, 48), 1);
     for (const y of city.yards) if (y.kind !== 'court') fill(y.poly, 3);
@@ -77,9 +77,12 @@ export function furnish(city) {
     const R = random(SEED + 99), F = new Field(), props = city.props = Object.fromEntries(['tree', 'blossom', 'lamp', 'bench', ...SET_KINDS, 'planter', 'pot', 'bollard', 'car', 'stall'].map(k => [k, []]));
     city.special = []; city.water = []; city.doors = []; city.strings = [];
     const paved = (x, z) => inside(x, z) > 0.3 ? !onRoad(x, z) : onApron(x, z, -0.2);
+    const steep = (x, z, r) => Math.hypot(ground(x + r, z) - ground(x - r, z), ground(x, z + r) - ground(x, z - r)) / (2 * r) > 0.075;
     // One piece. y: level under it (its lowest corner), so that nothing floats.
     function put(kind, x, z, ry = 0, param = 0, { skip = '', grow = 0.06, y = null } = {}) {
+        if (TOWN && kind === 'blossom') kind = 'tree';                             // its blossoms are willows
         const [hx, hz] = FOOT[kind], P = rect(x, z, ry, hx + grow, hz + grow);
+        if (TOWN && hx > 0.5 && steep(x, z, hx)) return false;                     // tables and benches stand level
         if (inHead(x, z, hx) || !outline(P, paved) || !F.free(P, skip)) return false;
         F.add(rect(x, z, ry, hx, hz)); props[kind].push([x, z, ry, param, y ?? (inside(x, z) < 0 ? TOP : ground(x, z))]); return true;
     }
@@ -120,6 +123,7 @@ export function furnish(city) {
     const polar = (c, r, deg) => [c.x + r * Math.cos(deg * Math.PI / 180), c.z + r * Math.sin(deg * Math.PI / 180)];
     // Facing the centre of a circle (inward) or away from it.
     const face = (c, x, z, out = false) => Math.atan2((c.x - x) * (out ? -1 : 1), (c.z - z) * (out ? -1 : 1));
+    if (TOWN) TOWN.squares({ city, put, table, special, water, polar, face, row, rect, disc, field: F }); else {
     // ---- river square: half-round, open to the river; column, two fountains, arcades (plan.js), gate, cafes
     const rs = SQ.river;
     special({ id: 'column', kind: 'column', x: rs.x, z: 637, hx: 3.4, hz: 3.4, h: 25 });
@@ -172,6 +176,7 @@ export function furnish(city) {
     for (let k = 0; k < 6; k++) table(...polar(d, 46, -90 + (k - 2.5) * 6 + (k > 2 ? 14 : -14)), 0, k);
 
     marketPark();
+    }
     passages();
     streets();
     embankment();
@@ -231,7 +236,7 @@ export function furnish(city) {
                     if (s.lights.length === was) for (const o of [0, 1.2, -1.2, 2.4, -2.4]) { const [u, v, p, q] = walk(s, at + o); if (put('lamp', u + p * (s.b + 0.4) * d, v + q * (s.b + 0.4) * d, Math.atan2(-p * d, -q * d), 0)) break; } }
                 continue;
             }
-            if (['circus', 'park-ring'].includes(s.id)) continue;
+            if (['circus', 'park-ring'].includes(s.id) || s.bare) continue;
             const grand = s.kind === 'axis' || s.kind === 'avenue', gap = s.kind === 'axis' ? 9 : 11, off = s.h + (grand ? s.kind === 'axis' ? 1.35 : 0.72 : 0.5);
             for (let at = 7, k = 0; at < s.length - 6; at += gap, k++) {
                 const [x, z, nx, nz] = walk(s, at);
@@ -286,7 +291,7 @@ export function furnish(city) {
     // ---- parked cars: at the kerb of streets, on one side of lanes; 4.5 m stay free, joins and crossings too
     function parking() {
         for (const s of STREETS) {
-            if (['circus', 'crescent', 'hill-ring', 'arc'].includes(s.id) || s.kind === 'quay') continue;
+            if (['circus', 'crescent', 'hill-ring', 'arc'].includes(s.id) || s.kind === 'quay' || s.bare) continue;
             const T = random(SEED + s.id.length * 77 + Math.floor(s.length)), others = STREETS.filter(o => o !== s), sides = s.kind === 'lane' ? null : s.h >= 5 ? [1, -1] : [1];
             for (let at = 16; at < s.length - 16; at += 6.3) {
                 if (s.kind === 'lane' && Math.abs(at % 38 - 19) > 12.7) continue;       // room to swing over where the parked cars change sides
@@ -295,7 +300,7 @@ export function furnish(city) {
                     const o = s.h - 1.17, px = x + nx * o * d, pz = z + nz * o * d; if (T() > (s.kind === 'lane' ? 0.42 : 0.62) || others.some(q => lineGap(q, px, pz) < q.h + 7)) continue;
                     const [x1, z1] = city.walk(s, at - 1.5), [x2, z2] = city.walk(s, at + 1.5), ry = Math.atan2(x2 - x1, z2 - z1) + (d > 0 ? Math.PI : 0), P = rect(px, pz, ry, FOOT.car[0] + 0.05, FOOT.car[1]);
                     // All of it on the carriageway, and what is left beside it is wide enough.
-                    if (!outline(P, onRoad) || !P.every(p => lineGap(s, p[0], p[1]) > 4.55 - s.h) || !F.free(P, 'lane')) continue;
+                    if (!outline(P, onRoad) || !P.every(p => lineGap(s, p[0], p[1]) > 4.55 - s.h) || !F.free(P, 'lane') || TOWN && Math.abs(ground(x2, z2) - ground(x1, z1)) > 0.12) continue;
                     F.add(P, 'car'); props.car.push([px, pz, ry, T(), ground(px, pz) - KERB]);
                 }
             }

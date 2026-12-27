@@ -7,12 +7,12 @@ import { L } from './paint.js';
 import { lights } from './houses.js';
 
 const TAU = Math.PI * 2, COPPER = tile(L.ZINC, 0x6aa38c, 26), CREAM = tile(L.ASHLAR, 0xf0e7d4, 34), RED = 0xb23a34;
-const local = o => { const c = Math.cos(o.ry), s = Math.sin(o.ry), P = (u, y, v) => [o.x + u * c + v * s, o.y + y, o.z - u * s + v * c]; return { P, box: (g, u, y, v, hx, hy, hz, m, f = 'frblt') => { const p = P(u, y, v); g.box(p[0], p[1], p[2], hx, hy, hz, m, o.ry, f); } }; };
-const win = (hex, style, seed, top = 7) => ({ l: L.ASHLAR + 4 * style, k: 2, t: seed, p: 7 + 8 * top, c: lin(hex) });
+export const local = o => { const c = Math.cos(o.ry), s = Math.sin(o.ry), P = (u, y, v) => [o.x + u * c + v * s, o.y + y, o.z - u * s + v * c]; return { P, box: (g, u, y, v, hx, hy, hz, m, f = 'frblt') => { const p = P(u, y, v); g.box(p[0], p[1], p[2], hx, hy, hz, m, o.ry, f); } }; };
+export const win = (hex, style, seed, top = 7) => ({ l: L.ASHLAR + 4 * style, k: 2, t: seed, p: 7 + 8 * top, c: lin(hex) });
 // The four sides of a box as facades: bays along x and z, storeys v0 to v1.
-function block(g, o, u, v, hx, hz, y0, y1, m, bx, bz, v0, v1) { const { P } = local(o); for (const [a, b, n] of [[[-1, 1], [1, 1], bx], [[1, 1], [1, -1], bz], [[1, -1], [-1, -1], bx], [[-1, -1], [-1, 1], bz]]) g.quad(P(u + a[0] * hx, y0, v + a[1] * hz), P(u + b[0] * hx, y0, v + b[1] * hz), P(u + b[0] * hx, y1, v + b[1] * hz), P(u + a[0] * hx, y1, v + a[1] * hz), m, [[0, v0], [n, v0], [n, v1], [0, v1]]); }
+export function block(g, o, u, v, hx, hz, y0, y1, m, bx, bz, v0, v1) { const { P } = local(o); for (const [a, b, n] of [[[-1, 1], [1, 1], bx], [[1, 1], [1, -1], bz], [[1, -1], [-1, -1], bx], [[-1, -1], [-1, 1], bz]]) g.quad(P(u + a[0] * hx, y0, v + a[1] * hz), P(u + b[0] * hx, y0, v + b[1] * hz), P(u + b[0] * hx, y1, v + b[1] * hz), P(u + a[0] * hx, y1, v + a[1] * hz), m, [[0, v0], [n, v0], [n, v1], [0, v1]]); }
 // A wall with an arched opening of half width w and spring height s: from u0 to u1, faces +v and -v, thickness 2t.
-function archWall(g, o, u0, u1, y1, t, w, s, m, n = 8, v = 0) {
+export function archWall(g, o, u0, u1, y1, t, w, s, m, n = 8, v = 0) {
     const { P } = local(o), c = (u0 + u1) / 2, at = i => { const a = Math.PI * (1 - i / n); return [c + w * Math.cos(a), s + w * Math.sin(a)]; };
     for (const q of [1, -1]) {
         const F = (a, b, c1, d) => q > 0 ? g.panel(P(a[0], a[1], v + t), P(b[0], b[1], v + t), P(c1[0], c1[1], v + t), P(d[0], d[1], v + t), m) : g.panel(P(b[0], b[1], v - t), P(a[0], a[1], v - t), P(d[0], d[1], v - t), P(c1[0], c1[1], v - t), m);
@@ -22,7 +22,7 @@ function archWall(g, o, u0, u1, y1, t, w, s, m, n = 8, v = 0) {
     g.panel(P(c - w, 0, v + t), P(c - w, 0, v - t), P(c - w, s, v - t), P(c - w, s, v + t), m); g.panel(P(c + w, 0, v - t), P(c + w, 0, v + t), P(c + w, s, v + t), P(c + w, s, v - t), m);
     for (let i = 0; i < n; i++) { const a = at(i), b = at(i + 1); g.panel(P(a[0], a[1], v + t), P(a[0], a[1], v - t), P(b[0], b[1], v - t), P(b[0], b[1], v + t), m); }
 }
-const BUILD = {
+export const BUILD = {
     column(g, o, fine) {
         const { box } = local(o), n = fine ? 14 : 7; box(g, 0, 0.12, 0, 3.4, 0.42, 3.4, CREAM); box(g, 0, 0.72, 0, 2.7, 0.2, 2.7, CREAM); box(g, 0, 2.2, 0, 1.75, 1.3, 1.75, M.stone); box(g, 0, 3.7, 0, 2.05, 0.22, 2.05, CREAM, 'frbltu');
         g.turn(o.x, o.z, [[1.55, 3.9], [1.35, 4.3], [1.12, 4.7], [0.98, 18.6], [1.1, 19], [1.6, 19.9]].map(([r, y]) => [r, o.y + y]), n, CREAM); box(g, 0, 20.1, 0, 1.6, 0.22, 1.6, CREAM, 'frbltu');

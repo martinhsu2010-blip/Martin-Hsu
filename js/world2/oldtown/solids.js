@@ -1,7 +1,7 @@
 // T-032 L3b-2: what stops people, cars and the camera in the old town, from the same plan as the picture.
 // Boxes [x, y, z, half x, half y, half z, turn] grouped into spots of about 45 m, each one static body; index.js
 // keeps the bodies near the player in the world. All houses have them, the far ones of phase 2 too. y is absolute.
-import { ground } from './land.js';
+import { ground, TOWN } from './land.js';
 import { ARCADE, centre, sideOf } from './plan.js';
 import { RIM, postsOf } from './squares.js';
 import { foot, top } from './houses.js';
@@ -29,7 +29,7 @@ export function colliders(city) {
             if (i === h.front) {        // the shop wall behind the covered walk; the pillars in front
                 a = [a[0] - u[1] * d, a[1] + u[0] * d]; b = [b[0] - u[1] * d, b[1] + u[0] * d];
                 const n = Math.max(1, Math.round(l / 3.2)); for (let k = 0; k <= n; k++) { const s = Math.min(l - 0.02, Math.max(0.02, k * l / n)); box('pillar', h.P[i][0] + u[0] * s - u[1] * 0.36, h.low, foot(h) + h.gh, h.P[i][1] + u[1] * s + u[0] * 0.36, 0.36, 0.36, Math.atan2(-u[1], u[0])); }
-            } else if (sideOf(h.P[i][2]) !== 'street') { const f = h.P[h.front]; if (Math.hypot(a[0] - f[0], a[1] - f[1]) < 0.1 || i === (h.front + 1) % h.P.length) a = [a[0] + u[0] * d, a[1] + u[1] * d]; else b = [b[0] - u[0] * d, b[1] - u[1] * d]; }
+            } else if (sideOf(h.P[i][2]) !== 'street' || TOWN && h.P[i][2] === 'party') { const f = h.P[h.front]; if (Math.hypot(a[0] - f[0], a[1] - f[1]) < 0.1 || i === (h.front + 1) % h.P.length) a = [a[0] + u[0] * d, a[1] + u[1] * d]; else b = [b[0] - u[0] * d, b[1] - u[1] * d]; }
         }
         const e = { a, b, u, y0: h.low, y1: top(h), next: null, used: false }; list.push(e); edges.set(key(a), e);
     }
@@ -39,7 +39,8 @@ export function colliders(city) {
     // ---- the buildings of the squares
     for (const o of city.special) {
         const c = Math.cos(o.ry), s = Math.sin(o.ry), P = (u, v) => [o.x + u * c + v * s, o.z - u * s + v * c], put = (kind, u, v, hx, hz, h, y = -1) => { const p = P(u, v); box(kind, p[0], o.y + y, o.y + h, p[1], hx, hz, o.ry); };
-        if (o.kind === 'gate') { for (const [u, w] of [[-4.4, 0.8], [4.4, 0.8], [-12.55, 1.05], [12.55, 1.05]]) put('gate', u, 0, w, 4.2, 14); put('gate', -6.25, 0, 1.05, 4.2, 14); put('gate', 6.25, 0, 1.05, 4.2, 14); }
+        if (o.boxes) { for (const [u, v, hx, hz, y0, y1, ry = 0] of o.boxes) { const p = P(u, v); box(o.kind, p[0], o.y + y0, o.y + y1, p[1], hx, hz, o.ry + ry); } }
+        else if (o.kind === 'gate') { for (const [u, w] of [[-4.4, 0.8], [4.4, 0.8], [-12.55, 1.05], [12.55, 1.05]]) put('gate', u, 0, w, 4.2, 14); put('gate', -6.25, 0, 1.05, 4.2, 14); put('gate', 6.25, 0, 1.05, 4.2, 14); }
         else if (o.kind === 'hall') { for (const u of [-21, -14, -7, 0, 7, 14, 21]) for (const v of [-11.5, 11.5]) put('hall', u, v, 0.36, 0.36, 6.4); }
         else if (o.kind === 'church') { put('church', 0, 0, 16.6, 7.4, 20); put('church', 0, 0, 16.6, 8.1, 11); put('church', -18.6, 0, 3, 3.6, 10); put('church', 0, -7.8, 3.6, 0.9, 15); }
         else if (o.kind === 'column') put('column', 0, 0, 2.7, 2.7, 4); else if (o.kind === 'bandstand') { for (let k = 0; k < 4; k++) box('bandstand', o.x, o.y - 1, o.y + 0.9, o.z, 5.1, 2.1, k * Math.PI / 4); }
@@ -52,7 +53,7 @@ export function colliders(city) {
     // ---- furniture: what a person walks into; the sets of T-036 bring their own boxes.
     const P = city.props, small = (id, hx, hz, h, turn = false) => { for (const [x, z, ry, , y] of P[id]) box(id, x, y - 0.5, y + h, z, hx, hz, turn ? ry : 0); };
     small('tree', 0.22, 0.22, 3.4); small('blossom', 0.2, 0.2, 2.4); small('lamp', 0.16, 0.16, 4.4); small('bench', 0.95, 0.3, 0.55, true); small('planter', 0.57, 0.57, 0.7, true);
-    small('pot', 0.3, 0.3, 0.8); small('bollard', 0.14, 0.14, 0.95); small('car', 0.88, 2.2, 1.3, true); small('stall', 1.42, 0.97, 1.25, true);
+    small('pot', 0.3, 0.3, 0.8); small('bollard', 0.14, 0.14, TOWN ? 4.6 : 0.95); small('car', 0.88, 2.2, 1.3, true); small('stall', 1.42, 0.97, 1.25, true);
     for (const k of SET_KINDS) for (const [x, z, ry, , y] of P[k]) { const c = Math.cos(ry), s = Math.sin(ry); for (const [u, v, hu, hv, h] of SET_SOLID[k]) box(k, x + u * c + v * s, y - 0.5, y + h, z - u * s + v * c, hu, hv, ry); }
     for (const [x, z] of postsOf(city)) { const y = ground(x, z); box('post', x, y - 0.5, y + 3, z, 0.08, 0.08); }
     for (const c of cells.values()) {
@@ -70,6 +71,6 @@ export function prisms(city) {
         const a = h.P[h.front], b = h.P[(h.front + 1) % h.P.length], l = Math.hypot(b[0] - a[0], b[1] - a[1]), n = [-(b[1] - a[1]) / l * ARCADE.deep, (b[0] - a[0]) / l * ARCADE.deep];
         return of(h.P.map((p, i) => i === h.front || i === (h.front + 1) % h.P.length ? [p[0] + n[0], p[1] + n[1]] : p), h.low - 1, top(h) + h.rise * 0.6);
     });
-    for (const o of city.special) { const s = { church: [16.8, 7.6, 18], clock: [4.4, 4.4, 40], dome: [18, 18, 34], theatre: [5, 3.7, 6], glasshouse: [8.2, 4.6, 5.6], kiosk: [1.7, 1.7, 3] }[o.kind]; if (!s) continue; const c = Math.cos(o.ry), q = Math.sin(o.ry); out.push(of([[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([u, v]) => [o.x + u * s[0] * c + v * s[1] * q, o.z - u * s[0] * q + v * s[1] * c]), o.y - 1, o.y + s[2])); }
+    for (const o of city.special) { const s = o.prism || { church: [16.8, 7.6, 18], clock: [4.4, 4.4, 40], dome: [18, 18, 34], theatre: [5, 3.7, 6], glasshouse: [8.2, 4.6, 5.6], kiosk: [1.7, 1.7, 3] }[o.kind]; if (!s) continue; const c = Math.cos(o.ry), q = Math.sin(o.ry); out.push(of([[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([u, v]) => [o.x + u * s[0] * c + v * s[1] * q, o.z - u * s[0] * q + v * s[1] * c]), o.y - 1, o.y + s[2])); }
     return out;
 }

@@ -6,19 +6,19 @@
 //   STREETS        centre lines with the half width of the carriageway (h) and of the building line (b)
 //   floorAt        what one stands on: the pavement, or KERB lower on a carriageway
 import { GRID } from '../grid.js';
-import { TOP, south, southSlope, RIVER2S } from '../river/plan.js';
+import { TOP, south as bank, southSlope, RIVER2S } from '../river/plan.js';
 
-export { south };
+export let south = bank;
 export const KERB = 0.12, SINK = 0.5;                    // pavement above the road; terrain below the pavement
-export const EDGE = { west: -548, east: 400, south: 1304 };
-export const QUAY = { off: 35.5, from: 28, line: 46 };   // the quay street behind the river wall: its middle, where the city begins, the building line
+export let EDGE = { west: -548, east: 400, south: 1304 };
+export let QUAY = { off: 35.5, from: 28, line: 46 };   // the quay street behind the river wall: its middle, where the city begins, the building line
 export const FILES = ['oldtown/land.js', 'oldtown/index.js', 'oldtown/worker.js', 'oldtown/jobs.js', 'oldtown/plan.js', 'oldtown/names.js', 'oldtown/place.js', 'oldtown/mesh.js', 'oldtown/houses.js', 'oldtown/ground.js', 'oldtown/squares.js', 'oldtown/props.js', 'oldtown/solids.js', 'oldtown/material.js', 'oldtown/paint.js', 'shops.js', 'fountains.js'];
 export const smooth = (a, b, v) => { const t = Math.min(1, Math.max(0, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
 // Straight between a and b with ends rounded over r: gentler than smooth() for the same rise.
 const ramp = (a, b, r, v) => { const f = t => t <= -r ? 0 : t >= r ? t : (t + r) * (t + r) / (4 * r); return (f(v - a) - f(v - b)) / (b - a); };
 
 // ---- squares: centre, radius of the building line; the open middle of the plan
-export const SQUARES = [
+export let SQUARES = [
     { id: 'river', x: -92, z: 642, r: 72, name: 'River Square', zh: '河岸廣場' },
     { id: 'circus', x: -92, z: 838, r: 46, name: 'The Circus', zh: '圓環廣場' },
     { id: 'church', x: -326, z: 772, r: 46, name: 'Clock Tower Square', zh: '鐘樓廣場' },
@@ -29,7 +29,7 @@ export const SQUARES = [
     { id: 'east', x: 322, z: 668, r: 23, name: 'Lantern Place', zh: '提燈小廣場' },
     { id: 'dome', x: -92, z: 1172, r: 103, name: 'Dome Hill', zh: '圓頂山丘' }
 ];
-export const SQ = Object.fromEntries(SQUARES.map(s => [s.id, s]));
+export let SQ = Object.fromEntries(SQUARES.map(s => [s.id, s]));
 
 // ---- height of the pavement
 export function ground(x, z) {
@@ -54,7 +54,7 @@ const quayAt = x => [x, south(x) + QUAY.off], arc = (c, r, a0, a1, n) => Array.f
 const range = (a, b, s) => Array.from({ length: Math.round((b - a) / s) + 1 }, (_, i) => a + (b - a) * i / Math.round((b - a) / s));
 const S = (id, kind, pts, o = {}) => ({ id, kind, h: o.h || TYPE[kind][0], b: o.b || TYPE[kind][1], pts, loop: !!o.loop, name: o.name || '' });
 const HILL = 110;
-export const STREETS = [
+export let STREETS = [
     S('quay', 'quay', range(-536, 384, 46).map(quayAt), { name: 'Quai of Lamps' }),
     S('arc', 'street', [quayAt(-186), ...arc(SQ.river, 94, 180, 0, 14), quayAt(2)], { b: 8, name: 'Arcade Row' }),
     S('axis-n', 'axis', [[-92, 736], [-92, 764], [-92, 810]], { name: 'Dome Avenue' }),
@@ -89,7 +89,7 @@ export const STREETS = [
     S('lane-9', 'lane', [[-92, 962], [-138, 974], [-164, 1012], [-226, 1004], [-280, 985]], { name: 'Mint Lane' })
 ];
 // Smooth centre lines: Catmull-Rom through the points, one sample every ~11 m. Tangent continuous, passes every point.
-function curve(P, loop, step = 11) {
+export function curve(P, loop, step = 11) {
     const n = P.length, at = k => loop ? P[(k + n) % n] : k < 0 ? [2 * P[0][0] - P[1][0], 2 * P[0][1] - P[1][1]] : k >= n ? [2 * P[n - 1][0] - P[n - 2][0], 2 * P[n - 1][1] - P[n - 2][1]] : P[k], out = [];
     for (let k = 0; k < (loop ? n : n - 1); k++) {
         const a = at(k - 1), b = at(k), c = at(k + 1), d = at(k + 2), l = Math.hypot(c[0] - b[0], c[1] - b[1]), m = Math.max(1, Math.round(l / step));
@@ -102,7 +102,12 @@ function curve(P, loop, step = 11) {
     if (!loop) out.push(P[n - 1].slice());
     return out;
 }
-for (const s of STREETS) {
+export function weave(list, all = list) {
+    for (const s of list) measure(s);
+    for (const s of list) widen(s, all);
+    return list;
+}
+function measure(s) {
     const P = s.line = curve(s.pts, s.loop), n = P.length;
     s.s = [0]; for (let i = 1; i < n + (s.loop ? 1 : 0); i++) s.s.push(s.s[i - 1] + Math.hypot(P[i % n][0] - P[i - 1][0], P[i % n][1] - P[i - 1][1]));
     s.length = s.s.at(-1);
@@ -112,8 +117,8 @@ for (const s of STREETS) {
 // Kerbs turn into the street a road ends at: the carriageway widens over its last metres.
 const segmentGap = (x, z, a, b) => { const dx = b[0] - a[0], dz = b[1] - a[1], t = Math.max(0, Math.min(1, ((x - a[0]) * dx + (z - a[1]) * dz) / (dx * dx + dz * dz || 1))); return Math.hypot(x - a[0] - t * dx, z - a[1] - t * dz); };
 export const lineGap = (s, x, z) => { let d = Infinity; const n = s.line.length; for (let i = 0; i < (s.loop ? n : n - 1); i++) d = Math.min(d, segmentGap(x, z, s.line[i], s.line[(i + 1) % n])); return d; };
-for (const s of STREETS) {
-    const flare = e => { if (s.loop) return 0; const p = e ? s.line.at(-1) : s.line[0]; let best = null, bd = 9; for (const o of STREETS) if (o !== s) { const d = lineGap(o, p[0], p[1]); if (d < bd) { bd = d; best = o; } } return best ? best.h : 0; };
+function widen(s, list) {
+    const flare = e => { if (s.loop) return 0; const p = e ? s.line.at(-1) : s.line[0]; let best = null, bd = 9; for (const o of list) if (o !== s) { const d = lineGap(o, p[0], p[1]); if (d < bd) { bd = d; best = o; } } return best ? best.h : 0; };
     const h0 = flare(0), h1 = flare(1), turn = (d, h) => h && d < h + 6 ? 3.4 * ((h + 6 - Math.max(d, h - 0.5)) / 6.5) ** 2 : 0;
     // More samples where it widens.
     if (!s.loop) for (const [e, h] of [[0, h0], [1, h1]]) if (h) for (const d of [h - 0.5, h + 1.5, h + 3.5, h + 6.2]) insert(s, e ? s.length - d : d);
@@ -126,6 +131,7 @@ function insert(s, at) {
     const t = (at - s.s[i - 1]) / (s.s[i] - s.s[i - 1]), mix = (a, b) => a.map((v, k) => v + (b[k] - v) * t), n = mix(s.n[i - 1], s.n[i]), l = Math.hypot(...n);
     s.line.splice(i, 0, mix(s.line[i - 1], s.line[i])); s.n.splice(i, 0, n.map(v => v / l)); s.s.splice(i, 0, at);
 }
+weave(STREETS);
 // The carriageway between two samples as a quad, counter-clockwise from above, d metres wider.
 export function quad(s, i, d = 0, half = null) {
     const n = s.line.length, j = (i + 1) % n, a = s.line[i], b = s.line[j], p = s.n[i], r = s.n[j], u = half ?? s.w[i] + d, v = half ?? s.w[j] + d;
@@ -134,13 +140,13 @@ export function quad(s, i, d = 0, half = null) {
 export const spans = s => s.loop ? s.line.length : s.line.length - 1;
 
 // ---- where the town is: distance inside its outline (positive inside)
-export const inside = (x, z) => Math.min(x - EDGE.west, EDGE.east - x, EDGE.south - z, (z - south(x) - QUAY.from) / Math.hypot(1, southSlope(x)));
+export let inside = (x, z) => Math.min(x - EDGE.west, EDGE.east - x, EDGE.south - z, (z - south(x) - QUAY.from) / Math.hypot(1, southSlope(x)));
 // Paved from the quay street to the river walk: in front of the river square, at the bridgeheads and where people sit.
 // [x0, x1, what for]. Between them the lawn of the embankment stays as it is.
-export const APRONS = [[-408, -384, 'cafe'], [-340, -310, 'head'], [-288, -262, 'cafe'], [-168, -16, 'square'], [-12, 18, 'head'], [58, 90, 'cafe'], [186, 212, 'cafe'], [260, 290, 'head'], [326, 350, 'cafe']];
+export let APRONS = [[-408, -384, 'cafe'], [-340, -310, 'head'], [-288, -262, 'cafe'], [-168, -16, 'square'], [-12, 18, 'head'], [58, 90, 'cafe'], [186, 212, 'cafe'], [260, 290, 'head'], [326, 350, 'cafe']];
 export const onApron = (x, z, m = 0) => { const d = z - south(x); return d > RIVER2S.walk - 0.5 && d <= QUAY.from + 0.5 && APRONS.some(a => x > a[0] - m && x < a[1] + m); };
 // Clear places for the bridges of L3c: the middle on the wall of each bank and the width kept free.
-export const HEADS = [
+export let HEADS = [
     { id: 'A', south: [2, south(2)], north: [0, RIVER2S.north], half: 11 }, { id: 'B', south: [275, south(275)], north: [240, RIVER2S.north], half: 11 }, { id: 'C', south: [-325, south(-325)], north: [-360, RIVER2S.north], half: 11 }
 ];
 // Nothing may stand here: from the wall back to the street behind the walk (26 m on the north bank).
@@ -151,18 +157,27 @@ export const inHead = (x, z, m = 0) => HEADS.some(h => Math.abs(x - h.south[0]) 
 export const keepClear = (kind, x, z) => inHead(x, z, kind === 'pool' ? -2 : 0) || (kind === 'tree' || kind === 'bin') && z - south(x) > RIVER2S.walk && onApron(x, z, 2) || z - south(x) > QUAY.from - 0.6 && z - south(x) < 60 && x > EDGE.west && x < EDGE.east;
 
 // ---- carriageways in squares of 16 m for floorAt
-const CELL = 16, bins = new Map(), key = (i, j) => i * 4096 + j;
-for (const s of STREETS) for (let i = 0; i < spans(s); i++) {
-    const Q = quad(s, i), E = []; let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9;
-    for (let k = 0; k < 4; k++) { const a = Q[k], b = Q[(k + 1) % 4], l = Math.hypot(b[0] - a[0], b[1] - a[1]); if (l > 1e-6) { const nx = -(b[1] - a[1]) / l, nz = (b[0] - a[0]) / l; E.push(nx, nz, nx * a[0] + nz * a[1]); } x0 = Math.min(x0, a[0]); x1 = Math.max(x1, a[0]); z0 = Math.min(z0, a[1]); z1 = Math.max(z1, a[1]); }
-    const e = Float64Array.from(E);
-    for (let a = Math.floor(x0 / CELL); a <= x1 / CELL; a++) for (let b = Math.floor(z0 / CELL); b <= z1 / CELL; b++) { const k = key(a + 2048, b); let l = bins.get(k); if (!l) bins.set(k, l = []); l.push(e); }
+const CELL = 16, key = (i, j) => i * 4096 + j;
+export function paver() {
+    const bins = new Map();
+    return {
+        pave(list) {
+            for (const s of list) for (let i = 0; i < spans(s); i++) {
+                const Q = quad(s, i), E = []; let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9;
+                for (let k = 0; k < 4; k++) { const a = Q[k], b = Q[(k + 1) % 4], l = Math.hypot(b[0] - a[0], b[1] - a[1]); if (l > 1e-6) { const nx = -(b[1] - a[1]) / l, nz = (b[0] - a[0]) / l; E.push(nx, nz, nx * a[0] + nz * a[1]); } x0 = Math.min(x0, a[0]); x1 = Math.max(x1, a[0]); z0 = Math.min(z0, a[1]); z1 = Math.max(z1, a[1]); }
+                const e = Float64Array.from(E);
+                for (let a = Math.floor(x0 / CELL); a <= x1 / CELL; a++) for (let b = Math.floor(z0 / CELL); b <= z1 / CELL; b++) { const k = key(a + 2048, b); let l = bins.get(k); if (!l) bins.set(k, l = []); l.push(e); }
+            }
+        },
+        onRoad(x, z) {
+            const l = bins.get(key(Math.floor(x / CELL) + 2048, Math.floor(z / CELL)));
+            if (l) for (const e of l) { let hit = true; for (let k = 0; k < e.length && hit; k += 3) hit = e[k] * x + e[k + 1] * z - e[k + 2] <= 1e-6; if (hit) return true; }
+            return false;
+        }
+    };
 }
-export function onRoad(x, z) {
-    const l = bins.get(key(Math.floor(x / CELL) + 2048, Math.floor(z / CELL)));
-    if (l) for (const e of l) { let hit = true; for (let k = 0; k < e.length && hit; k += 3) hit = e[k] * x + e[k + 1] * z - e[k + 2] <= 1e-6; if (hit) return true; }
-    return false;
-}
+const paved = paver(); paved.pave(STREETS);
+export let onRoad = paved.onRoad;
 // Level of the pavement or the road; null outside the town. yRef is not needed: nothing here lies above anything else.
 export function floorAt(x, z) {
     if (z < 560 || x < EDGE.west || x > EDGE.east || z > EDGE.south) return null;
@@ -209,4 +224,13 @@ export function waterAt(x, z, out) {
         return o;
     }
     return null;
+}
+
+// ---- T-050 stage 2 (?uptown=1). JOINS: pieces of carriageway laid after the town is planned, so that its houses stand where
+// they stood. TOWN: another quarter of the same city, planned and built by these files in a worker of its own (../uptown).
+export let JOINS = [], TOWN = null;
+export function join(list) { if (JOINS.length) return; JOINS = list; paved.pave(list); }
+export function use(town) {
+    TOWN = town; JOINS = town.JOINS || [];
+    ({ EDGE, QUAY, south, SQUARES, SQ, STREETS, inside, APRONS, HEADS, onRoad } = town); ground = town.ground;
 }
