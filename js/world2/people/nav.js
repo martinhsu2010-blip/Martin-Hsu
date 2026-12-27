@@ -105,7 +105,7 @@ export function createNav(place) {
         return false;
     }
     // ---- work: the nearest missing tile first
-    let ring = []; { for (let a = -7; a <= 7; a++) for (let b = -7; b <= 7; b++) if (hyp(a, b) < 7.1) ring.push([a, b, hyp(a, b)]); ring.sort((a, b) => a[2] - b[2]); }
+    let ring = []; { for (let a = -15; a <= 15; a++) for (let b = -15; b <= 15; b++) if (hyp(a, b) < 15.1) ring.push([a, b, hyp(a, b)]); ring.sort((a, b) => a[2] - b[2]); }      // 240 m: as far as people are seen
     function next(x, z, reach) {
         if (!filed) return file();
         const ci = Math.floor(x / TILE), cj = Math.floor(z / TILE), last = reach / TILE; let raw = null;
@@ -123,7 +123,7 @@ export function createNav(place) {
         return idle;
     }
     let trimmed = 0;
-    function trim(x, z, far = 230) { if (tiles.size < 500 || ++trimmed % 60) return; for (const [k, t] of tiles) if (hyp(t.x + 8 - x, t.z + 8 - z) > far && t.state) { tiles.delete(k); for (const q of t.nodes) if (q.zebra) q.zebra[q.end < 0 ? 'from' : 'to'] = null; } for (const t of tiles.values()) for (const q of t.nodes) q.next = null; }
+    function trim(x, z, far = 310) { if (tiles.size < 950 || ++trimmed % 60) return; for (const [k, t] of tiles) if (hyp(t.x + 8 - x, t.z + 8 - z) > far && t.state) { tiles.delete(k); for (const q of t.nodes) if (q.zebra) q.zebra[q.end < 0 ? 'from' : 'to'] = null; } for (const t of tiles.values()) for (const q of t.nodes) q.next = null; }
     return { work, trim, fine, flatAt, kindAt, yAt, roomAt, clear, links, hidden, tiles, stats, get ready() { return !job && filed; } };
 }
 function ringGap(q, x, z) { let inside = false, d = 1e9; for (let i = 0, j = q.length - 2; i < q.length; j = i, i += 2) { const ax = q[j], az = q[j + 1], dx = q[i] - ax, dz = q[i + 1] - az, t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1))); d = Math.min(d, hyp(x - ax - dx * t, z - az - dz * t)); if ((q[i + 1] > z) !== (q[j + 1] > z) && x < (q[j] - q[i]) * (z - q[i + 1]) / (q[j + 1] - q[i + 1]) + q[i]) inside = !inside; } return inside ? 0 : d; }

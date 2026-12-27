@@ -18,8 +18,8 @@ export const FILES = ['index', 'body', 'cast', 'places', 'nav', 'crowd', 'far'].
 // inside 60 m in the heart of a city and at its edge; more between 60 and 90 m; bodies in memory; size of the pictures; how many
 // nearest have the sharp ones; near and middle bodies (lean: middle ones where the city itself needs most of the draws); shadows
 export const LEVELS = {
-    PHONE_LOW: { people: 60, edge: 18, beyond: 30, bodies: 13, size: 512, sharp: 1, near: 2, mid: 5, tile: 128 }, PHONE_MED: { people: 170, edge: 38, beyond: 180, bodies: 16, size: 512, sharp: 2, near: 4, mid: 10, lean: 2, shadow: 3 },
-    TABLET: { people: 185, edge: 42, beyond: 220, bodies: 17, size: 512, sharp: 3, near: 8, mid: 14, shadow: 5, tile: 160 }, DESKTOP: { people: 270, edge: 60, beyond: 240, bodies: 17, size: 1024, sharp: 0, near: 14, mid: 2, shadow: 10 }
+    PHONE_LOW: { people: 60, edge: 18, beyond: 40, bodies: 13, size: 512, sharp: 1, near: 2, mid: 5, tile: 128 }, PHONE_MED: { people: 170, edge: 38, beyond: 250, bodies: 16, size: 512, sharp: 2, near: 4, mid: 10, lean: 2, shadow: 3 },
+    TABLET: { people: 185, edge: 42, beyond: 310, bodies: 17, size: 512, sharp: 3, near: 8, mid: 14, shadow: 5, tile: 160 }, DESKTOP: { people: 270, edge: 60, beyond: 340, bodies: 17, size: 1024, sharp: 0, near: 14, mid: 2, shadow: 10 }
 };
 const NEAR = [12.5, 15], MID = [29, 32], WARM = [1.0, 0.74, 0.48], RATE = [0, 1 / 30];
 const hyp = Math.hypot, wait = ms => new Promise(r => setTimeout(r, ms));
