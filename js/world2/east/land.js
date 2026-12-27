@@ -14,7 +14,7 @@ import * as BAY from '../bay/land.js';
 
 export { EDGE };
 // Everything the district is made of (kept for the next start without a network, see ../index.js).
-export const FILES = 'data field ground index jobs land letters lots midrise net plan props solids villas west worker'.split(' ').map(f => 'east/' + f + '.js');
+export const FILES = 'data field ground index estate jobs land letters lots midrise net plan props solids villas west worker'.split(' ').map(f => 'east/' + f + '.js');
 const hyp = Math.hypot, ss = t => { t = t < 0 ? 0 : t > 1 ? 1 : t; return t * t * (3 - 2 * t); }, clamp = (v, a, b) => v < a ? a : v > b ? b : v, mix = (a, b, t) => a + (b - a) * t;
 
 export const BOX = bounds(EDGE);
@@ -68,7 +68,7 @@ export function base(x, z) {
 }
 function shaped(x, z) {
     let y = base(x, z); if (pads === null) setPads(rows());
-    for (const i of pads.at(x, z)) { const h = PADS[i], c = Math.cos(h.ry), s = Math.sin(h.ry), dx = x - h.x, dz = z - h.z, u = dx * c - dz * s, v = dx * s + dz * c, e = Math.min(u + h.w / 2 + h.l, h.w / 2 + h.r - u, Math.min(3, h.yard) - v, v + h.d + h.back); if (e > 0) y = mix(y, h.pad, ss((e + 0.6) / 3.6)); }
+    for (const i of pads.at(x, z)) { const h = PADS[i], c = Math.cos(h.ry), s = Math.sin(h.ry), dx = x - h.x, dz = z - h.z, u = dx * c - dz * s, v = dx * s + dz * c, e = Math.min(u + h.w / 2 + h.l, h.w / 2 + h.r - u, (h.f === 'mid' ? Math.min(3, h.yard) : h.yard - 3.6) - v, v + h.d + h.back); if (e > 0) y = mix(y, h.pad, ss((e + 0.6) / 3.6)); }
     return y;
 }
 export const CELL = 64, STEP = 4, N = CELL / STEP; const tiles = new Map();

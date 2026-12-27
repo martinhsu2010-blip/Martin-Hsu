@@ -52,28 +52,29 @@ const L = await load('east/land.js'), Q = await load('east/plan.js'), out = [], 
 const claim = R => { taken.add(solid.length, ...N.bounds(R)); solid.push(R); }, clash = R => { for (const i of taken.in(...N.bounds(R))) if (!Q.apart(R, solid[i])) return true; return false; };
 for (const p of D.PARKS) claim([0, 1, 2, 3, 4, 5, 6, 7].map(i => [p.x + Math.sin(i * 0.785) * p.r, p.z + Math.cos(i * 0.785) * p.r]));
 const good = h => {
-    const R = Q.plotOf(h); if (clash(R)) return false; const c = Math.cos(h.ry), s = Math.sin(h.ry), x0 = -h.w / 2 - h.l, x1 = h.w / 2 + h.r, z0 = -h.d - h.back, P = (u, v) => [h.x + u * c + v * s, h.z - u * s + v * c];
+    const R = Q.plotOf(h); if (clash(Q.plotOf({ ...h, l: h.l + 0.08, r: h.r + 0.08, back: h.back + 0.08, yard: h.yard + 0.05 }))) return false; const c = Math.cos(h.ry), s = Math.sin(h.ry), x0 = -h.w / 2 - h.l, x1 = h.w / 2 + h.r, z0 = -h.d - h.back, P = (u, v) => [h.x + u * c + v * s, h.z - u * s + v * c];
     for (let i = 0; i <= 6; i++) for (let j = 0; j <= 6; j++) { if (i % 6 && j % 6) continue; const [x, z] = P(x0 + (x1 - x0) * i / 6, z0 + (h.yard - z0) * j / 6); if (N.onPave(x, z) || N.onProm(x, z) || N.onRoad(x, z, 0.5) || L.depthIn(x, z) < 3) return false; }
     let lo = 99, hi = -99, a = 99, b = -99; for (let i = 0; i <= 4; i++) { const f = L.base(...P(-h.w / 2 + h.w * i / 4, h.yard)); a = Math.min(a, f); b = Math.max(b, f); for (let j = 0; j <= 3; j++) { const y = L.base(...P(x0 + (x1 - x0) * i / 4, z0 * j / 3)); lo = Math.min(lo, y); hi = Math.max(hi, y); } }
-    if (hi - lo > (h.f === 'mid' ? 4.2 : 8.4) || b - a > (h.f === 'mid' ? 2 : 2.6)) return false; const m = (a + b) / 2; h.pad = h.f === 'mid' ? b * 0.6 + a * 0.4 : clamp((lo + hi) / 2, m - 0.75, m + 0.95); return Math.min(...R.map(p => L.base(...p))) > 2.4 && Math.abs(h.pad - lo) < 5 && Math.abs(h.pad - hi) < 5;
+    if (hi - lo > (h.f === 'mid' ? 4.2 : 10.4) || b - a > (h.f === 'mid' ? 2 : 2.6)) return false; const m = (a + b) / 2; h.pad = h.f === 'mid' ? b * 0.6 + a * 0.4 : clamp((lo + hi) / 2, m - 0.75, m + 0.95); return Math.min(...R.map(p => L.base(...p))) > 2.4 && Math.abs(h.pad - lo) < 5 && Math.abs(h.pad - hi) < 5;
 };
 const near = (x, z, r) => out.filter(o => hyp(o.x - x, o.z - z) < r), R = (a, b, k) => Q.noise(a, b, k);
-function side(s, e, only = '') {
+function side(s, e, only = '', fill = false) {
     for (let q = s.skip + 4; q < s.len - 8;) {
-        const at = N.along(s, q), mid0 = R(q, s.i * 5 + e, 1) < Q.belt(at.x + at.nx * e * 20, at.z + at.nz * e * 20), kind = only || (mid0 ? 'mid' : 'villa'); let done = null;
+        const at = N.along(s, q), mid0 = R(q, s.i * 5 + e, 12) < Q.belt(at.x + at.nx * e * 20, at.z + at.nz * e * 20), kind = only || (mid0 ? 'mid' : 'villa'); let done = null;
         for (const f of only ? [kind] : kind === 'mid' ? ['mid', 'villa'] : ['villa']) {
-            const list = f === 'mid' ? Q.BLOCKS : Q.VILLAS, order = list.map((_, k) => k).sort((a, b) => R(q + a * 7, s.i + e, 2) - R(q + b * 7, s.i + e, 2));
-            const w0 = near(at.x + at.nx * e * 26, at.z + at.nz * e * 26, 62); if (f === 'villa' && Q.belt(at.x, at.z) > 0.93) continue;
-            for (const back of f === 'mid' ? [5, 2] : [24, 19, 15.5, 13, 10.9]) { if (done) break;
-            for (const k of [...order.filter(k => !w0.some(o => o.f === f && o.kit === k)), ...(f === 'mid' ? order.filter(k => w0.some(o => o.f === f && o.kit === k)) : [])]) {
+            const list = f === 'mid' ? Q.BLOCKS : Q.VILLAS, liked = k => R(q + k * 7, s.i + e, 2) - (f === 'villa' ? { estate: 0.5, modern: 0.3, tiled: list[k].name === 'patio' ? 0.5 : 0 }[list[k].style] - 0.07 * out.filter(o => o.f === f && o.kit === k).length : 0), order = list.map((_, k) => k).sort((a, b) => liked(a) - liked(b));
+            const w0 = near(at.x + at.nx * e * 26, at.z + at.nz * e * 26, 62); if (f === 'villa' && Q.belt(at.x, at.z) > (fill ? 0.985 : 0.93)) continue;
+            // A block takes the first design that fits; a villa tries its favourite design on every depth of plot, the white estates first.
+            const depths = f === 'mid' ? [[5, 0], [2, 0]] : [[24, 0], [19, 0], [15.5, 0], [13, 0], [12, 2.5], [10.9, 3.5]], fresh = order.filter(k => !w0.some(o => o.f === f && o.kit === k && (!fill || hyp(o.x - at.x, o.z - at.z) < 40))), tries = f === 'mid' ? depths.flatMap(d => [...fresh, ...order.filter(k => !fresh.includes(k))].map(k => [k, d])) : fresh.flatMap(k => depths.map(d => [k, d]));
+            for (const [k, [back, less]] of tries) {
                 for (const big of f === 'mid' ? [1, 0.5, 0] : [0.9, 0.4, 0]) for (const off of [0, 0.8, 1.8, 3.2]) {
-                    if (done) break; const T = list[k], w = T.w[0] + (T.w[1] - T.w[0]) * big, d = T.d[0] + (T.d[1] - T.d[0]) * big, strip = f === 'mid' ? 1.4 : 3, car = f === 'villa' && T.name === 'galeria', l = car ? 4.4 : strip, r = strip, W = w + l + r, m = N.along(s, Math.min(s.len, q + W / 2)); if (q + W > s.len - 5) continue;
+                    if (done) break; const T = list[k], w = T.w[0] + (T.w[1] - T.w[0]) * big, d = T.d[0] + (T.d[1] - T.d[0]) * big, strip = f === 'mid' ? 1.4 : 2.6, car = f === 'villa' && T.name === 'palazzo', l = car ? 4.4 : strip, r = strip, W = w + l + r, m = N.along(s, Math.min(s.len, q + W / 2)); if (q + W > s.len - 5) continue;
                     // The middle of a front on a bend: the chord between its ends.
-                    const A = N.along(s, q), B = N.along(s, q + W), tx = B.x - A.x, tz = B.z - A.z, tl = hyp(tx, tz), nx = -tz / tl * e, nz = tx / tl * e, yard = f === 'mid' ? 1.6 : 6.6, o = N.halfAt(s, q + W / 2) + s.walk + 0.25 + off + yard, flip = car ? 1 : R(q, k, 3) < 0.5 ? 1 : -1, sh = (r - l) / 2 * (e > 0 ? 1 : -1);
+                    const A = N.along(s, q), B = N.along(s, q + W), tx = B.x - A.x, tz = B.z - A.z, tl = hyp(tx, tz), nx = -tz / tl * e, nz = tx / tl * e, yard = f === 'mid' ? 1.6 : T.yard - less, o = N.halfAt(s, q + W / 2) + s.walk + 0.25 + off + yard, flip = car ? 1 : R(q, k, 3) < 0.5 ? 1 : -1, sh = (r - l) / 2 * (e > 0 ? 1 : -1);
                     const h = { f, kit: k, x: m.x + nx * o - tx / tl * sh, z: m.z + nz * o - tz / tl * sh, ry: Math.atan2(-nx, -nz), w, d, yard, back, l, r, flip, n: 0 }; if (!good(h)) continue; done = h;
                 }
                 if (done) break;
-            } }
+            }
             if (done) break;
         }
         if (!done) { q += 2; continue; }
@@ -81,7 +82,10 @@ function side(s, e, only = '') {
         h.col = pick(h.f === 'mid' ? 8 : 10, 'col'); h.roof = Math.floor(R(h.x, h.z, 8) * 4); if (h.f === 'mid') h.n = clamp(Math.round(3.6 + 3.4 * ss((h.z - 1950) / 150) * b + 1.6 * g), 4, 8); h.seed = Math.floor(R(h.x, h.z, 7) * 30000); h.wall = Math.floor(R(h.x, h.z, 9) * 4); h.s = Math.floor(R(h.x, h.z, 10) * 48); out.push(h); claim(Q.plotOf(h)); q += h.w + h.l + h.r + (h.f === 'mid' ? 2 + 7 * (g < 0.3) : 0.35 + (1 - b) * 0.4);
     }
 }
-for (const [id, sides] of [['avenue', [1, -1]], ['shore', [-1]], ['court', [1, -1]], ['drive', [1, -1]], ['hibiscus', [1, -1]], ['citron', [1, -1]], ['terrace', [1, -1]], ['marina', [1, -1]], ['almond', [1, -1]], ['olive', [1, -1]], ['ridge', [1, -1]], ['crest', [1, -1]], ['breeze', [1, -1]]]) for (const e of sides) side(N.byId[id], e);
+const SIDES = [['avenue', [1, -1]], ['shore', [-1]], ['court', [1, -1]], ['drive', [1, -1]], ['hibiscus', [1, -1]], ['citron', [1, -1]], ['terrace', [1, -1]], ['marina', [1, -1]], ['almond', [1, -1]], ['olive', [1, -1]], ['ridge', [1, -1]], ['crest', [1, -1]], ['breeze', [1, -1]]];
+for (const [id, sides] of SIDES) for (const e of sides) side(N.byId[id], e);
+// Once more for the gaps, with villas.
+for (const [id, sides] of SIDES) for (const e of sides) side(N.byId[id], e, 'villa', true);
 const data = b64(out.flatMap(h => [h.x * 12, h.z * 12, h.ry * 5000, h.w * 50, h.d * 50, 0, h.kit | (h.f === 'mid' ? 256 : 0), h.col | h.roof << 8, h.n | h.s << 8, h.seed, h.yard * 50, h.back * 50, Math.round(h.l * 10) | Math.round(h.r * 10) << 8, h.pad * 100, (h.flip < 0 ? 1 : 0) | h.wall << 1].map(Math.round)));
 const lots = `// Written by tools/world2/east_plan.mjs: the buildings of Palm Harbour, 15 numbers each (see rows() in land.js). Do not edit.\nexport const LOTS = '${data}';\n`;
 if (check) { if (lots !== was.lots) { console.error('lots.js is not what the plan gives'); process.exitCode = 1; } else console.log('plan up to date'); } else { writeFileSync(at('lots.js'), lots); console.log('villas', out.filter(h => h.f === 'villa').length, 'blocks', out.filter(h => h.f === 'mid').length); }
