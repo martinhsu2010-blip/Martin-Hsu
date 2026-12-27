@@ -176,6 +176,19 @@ def cd5(a, page):
     return ok, rows
 
 
+def cd6(a, page):
+    # At the wheel the player's body stays where they got in: the people round the car must stay the same people.
+    c = cities(a)[0]
+    page.evaluate('a => G.go(...a)', [c, *HEART[c][0]])
+    r = page.evaluate(r"""async ([x, z]) => {
+        const S0 = __VH.STATE, P = G.P, was = S0.mode, C = P.city.crowd; S0.mode = 'CAR'; P.update(x + 40, z, x, z, 1 / 30);
+        const removed = C.stats.removed, before = C.people.length;
+        for (let i = 0; i < 90; i++) { P.update(x + 40, z, x, z, 1 / 30); if (i % 5 === 0) await G.wait(1); }
+        S0.mode = was; return {before, after: C.people.length, removed: C.stats.removed - removed};
+    }""", HEART[c][0])
+    return r['removed'] <= r['before'] * 0.25 and r['after'] >= r['before'] * 0.8, r
+
+
 MAP = r"""() => { const p = G.P.city.place, [x0, z0, x1, z1] = p.box, m = 2.5, w = Math.ceil((x1 - x0) / m), h = Math.ceil((z1 - z0) / m), c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'), d = g.createImageData(w, h);
     for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const x = x0 + (i + 0.5) * m, z = z0 + (j + 0.5) * m, o = (j * w + i) * 4, y = p.floorAt(x, z), k = y !== null && p.walkAt(x, z, y) ? 1 : 0.28, q = p.heart(x, z); d.data[o] = (60 + 195 * q) * k; d.data[o + 1] = (90 + 240 * q * (1 - q)) * k; d.data[o + 2] = (200 * (1 - q) + 30) * k; d.data[o + 3] = 255; }
     g.putImageData(d, 0, 0); return {box: [x0, z0, x1, z1], png: c.toDataURL('image/png')}; }"""
@@ -247,12 +260,12 @@ def sheet(before, after, out):
         im.save(out / f'{name}.jpg', quality=82, optimize=True)
 
 
-GATES = dict(cd1=cd1, cd2=cd2, cd3=cd3, cd4=cd4, cd5=cd5, maps=maps, shots=shots)
+GATES = dict(cd1=cd1, cd2=cd2, cd3=cd3, cd4=cd4, cd5=cd5, cd6=cd6, maps=maps, shots=shots)
 
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument('--only', default='cd1,cd2,cd3,cd4,cd5')
+    ap.add_argument('--only', default='cd1,cd2,cd3,cd4,cd5,cd6')
     ap.add_argument('--out')
     ap.add_argument('--city')
     ap.add_argument('--sheet')

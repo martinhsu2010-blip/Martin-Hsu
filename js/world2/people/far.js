@@ -1,7 +1,7 @@
 // T-048: everybody who is not near, in two draws: up to 30 m and beyond. The light bodies (<id>.far.bin, at most 900 and 300 triangles) of a city lie in one
 // integer texture, a corner a texel; the vertex shader fetches them by body and corner and bends them with the same skeleton
 // texture as the near bodies. Their pictures lie side by side in one atlas, painted once from the pictures of the near bodies.
-import { POS, FADE } from './body.js';
+import { POS, FADE, spotCap } from './body.js';
 
 // Corners of the two forms of a body, one behind the other: up to 30 m and beyond.
 export const CORNERS = 2700, LIGHT = 900, WIDTH = 1024, REST = Math.ceil((CORNERS + LIGHT) / WIDTH), CLOTH = 96;
@@ -52,7 +52,8 @@ export function createFar(T, bones, bodies, rows, TILE = 176) {
         s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>' + FRAGMENT)
             .replace('#include <map_fragment>', `if ( faded( vWho.w ) ) discard; vec4 own = tile( uPeople, ${TILE}.0, 3.0 ); if ( own.a < 0.36 ) discard;
 	vec2 cloth = tile( uMask, ${CLOTH}.0, 3.0 ).rg; own.rgb = dye( dye( own.rgb, vTop, vMean.x, cloth.r ), vLow, vMean.y, cloth.g ); diffuseColor.rgb = own.rgb * 0.975 + 0.022;`)
-            .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n\ttotalEmissiveRadiance += diffuseColor.rgb * uWarm * vWho.z;');
+            .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n\ttotalEmissiveRadiance += diffuseColor.rgb * uWarm * vWho.z;')
+            .replace('#include <lights_fragment_begin>', spotCap(T));
     };
     material.customProgramCacheKey = () => 'w2-people-far' + TILE;
     const forms = [[0, CORNERS], [CORNERS, LIGHT]].map(([from, corners], form) => {

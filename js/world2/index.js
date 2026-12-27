@@ -21,7 +21,9 @@ const BAY = CHOICE.bay ? await import('./bay/land.js').catch(() => null) : null;
 const RESORT = CHOICE.resort ? await import('./resort/land.js').catch(e => { console.error('resort', e); return null; }) : null;
 // T-039: the large city in the north-east stands where six small towns would be; when it is off nothing of it is fetched.
 // T-041 stage 2: pedestrians, only with ?people=1 until index.html has a `people` of its own.
-const PEOPLE_ON = CHOICE.people ?? (!!CHOICE.active && new URLSearchParams(location.search).get('people') === '1');
+// D-407: on by default with all cities (?people=0 and so on leaves one out); with ?world=2 only with its flag.
+const onByDefault = k => { if (!CHOICE.active) return false; const v = new URLSearchParams(location.search).get(k); return CHOICE.all ? v !== '0' : v === '1'; };
+const PEOPLE_ON = CHOICE.people ?? onByDefault('people');
 const PEOPLE = PEOPLE_ON ? await import('./people/index.js').catch(e => { console.error('people', e); return null; }) : null;
 // The decision in index.html does not know this city yet: until it has a `tokyo` of its own, only ?tokyo=1 turns it on.
 const TOKYO_ON = CHOICE.tokyo ?? (!!CHOICE.active && new URLSearchParams(location.search).get('tokyo') === '1');
@@ -30,13 +32,13 @@ const TOKYO = TOKYO_ON ? await import('./tokyo/land.js').catch(e => { console.er
 const WEST_ON = CHOICE.west ?? (!!CHOICE.active && new URLSearchParams(location.search).get('west') === '1');
 const WEST = WEST_ON ? await import('./westcoast/land.js').catch(e => { console.error('west', e); return null; }) : null;
 // T-045: the forest between them, with roads of its own in place of the old ones; the same rule: only ?forest=1 turns it on.
-const FOREST_ON = CHOICE.forest ?? (!!CHOICE.active && new URLSearchParams(location.search).get('forest') === '1');
+const FOREST_ON = CHOICE.forest ?? onByDefault('forest');
 const FOREST = FOREST_ON ? await import('./forest/land.js').catch(e => { console.error('forest', e); return null; }) : null;
 // T-046: the north coast with its container port, where three small towns were; the same rule: only ?north=1 turns it on.
-const NORTH_ON = CHOICE.north ?? (!!CHOICE.active && new URLSearchParams(location.search).get('north') === '1');
+const NORTH_ON = CHOICE.north ?? onByDefault('north');
 const NORTH = NORTH_ON ? await import('./north/land.js').catch(e => { console.error('north', e); return null; }) : null;
 // T-050 stage 1 (?grow=1, with downtown): the Foundry Quarter west of downtown; cbd/city.js plans it on its own grid.
-const GROW_ON = !!CHOICE.active && !!CHOICE.cbd && new URLSearchParams(location.search).get('grow') === '1';
+const GROW_ON = !!CHOICE.cbd && onByDefault('grow');
 const GROW = GROW_ON ? await import('./grow/land.js').catch(e => { console.error('grow', e); return null; }) : null;
 const GONE = [...(BAY ? BAY.REPLACES : []), ...(TOKYO ? TOKYO.REPLACES : []), ...(WEST ? WEST.REPLACES : []), ...(FOREST ? FOREST.REPLACES : []), ...(NORTH ? NORTH.REPLACES : [])];
 const TOWNS = GONE.length ? ALL_TOWNS.filter(t => !GONE.includes(t.id)) : ALL_TOWNS;

@@ -274,3 +274,4 @@
 2026-12-26: reviewed, merged and released #576 (T-044 jump), vh-2026-12-26-05 (D-403). Density request (GTA level) posted on #579.
 2026-12-27: reviewed, merged and released #579, #584, #585 (+#586), vh-2026-12-27-01 (D-405).
 2026-12-27: T-051 spec written and approved (D-406).
+2026-12-27: released vh-2026-12-27-02: people, west quarter, north coast and forest on by default; in-car crowd and headlight fixes (D-407).

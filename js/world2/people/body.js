@@ -91,6 +91,9 @@ void bone( float j, float w, inout vec4 a, inout vec4 b, inout vec4 c ) { if ( w
 void skin( out vec4 a, out vec4 b, out vec4 c ) { a = b = c = vec4( 0.0 ); bone( aJoint.x, aWeight.x, a, b, c ); bone( aJoint.y, aWeight.y, a, b, c ); bone( aJoint.z, aWeight.z, a, b, c ); bone( aJoint.w, aWeight.w, a, b, c ); }
 `;
 const PLACE = `vec4 place = vec4( aPlace.xyz * ${POS.toFixed(1)}, 1.0 ); place.y += aPlace.w * ${POS.toFixed(1)} * uBlink;`;
+// The player's headlights are a very strong spot light, made for the road: on people it is held down, or they shine white.
+export const spotCap = T => T.ShaderChunk.lights_fragment_begin.replace('getSpotLightInfo( spotLight, geometryPosition, directLight );', '$& directLight.color = min( directLight.color, vec3( 1.5 ) );');
+
 export function createMaterial(T, bones) {
     const u = { uBones: { value: bones.texture }, uRow: { value: 0 }, uBlink: { value: 0 }, uPeople: { value: null }, uMask: { value: null }, uTop: { value: new T.Vector4() }, uLow: { value: new T.Vector4() }, uMean: { value: new T.Vector2(1, 1) }, uFade: { value: 1 }, uGlow: { value: new T.Color(0, 0, 0) } };
     const m = new T.MeshLambertMaterial({ side: T.DoubleSide }); m.name = 'W2 person'; m.people = u;
@@ -104,7 +107,8 @@ varying vec2 vPerson; uniform sampler2D uPeople; uniform sampler2D uMask; unifor
 vec3 dye( vec3 c, vec4 to, float mean, float k ) { float l = dot( c, vec3( 0.2126, 0.7152, 0.0722 ) ); return mix( c, to.rgb * clamp( ( l + 0.05 ) / ( mean + 0.05 ), 0.0, 2.4 ), k * to.a ); }`)
             .replace('#include <map_fragment>', `if ( faded( uFade ) ) discard; vec4 own = texture2D( uPeople, vPerson ); if ( own.a < 0.42 ) discard;
 	vec2 cloth = texture2D( uMask, vPerson ).rg; own.rgb = dye( dye( own.rgb, uTop, uMean.x, cloth.r ), uLow, uMean.y, cloth.g ); diffuseColor.rgb = own.rgb * 0.975 + 0.022;      // no cloth is quite black`)
-            .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n\ttotalEmissiveRadiance += diffuseColor.rgb * uGlow;');
+            .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n\ttotalEmissiveRadiance += diffuseColor.rgb * uGlow;')
+            .replace('#include <lights_fragment_begin>', spotCap(T));
     };
     m.customProgramCacheKey = () => 'w2-person';
     return m;
