@@ -14,8 +14,8 @@ function line(p) {      // arc lengths, unit tangents of the segments and mitred
 }
 export const streets = STREETS.map((s, i) => ({ ...s, ...line(s.p), i, walk: WALKS[s.k] }));
 export const byId = Object.fromEntries(streets.map(s => [s.id, s]));
-// The roads of the island that end here are wider or narrower than the streets that go on: half1 at the end, over 60 m.
-export const halfAt = (s, q) => s.half1 === undefined ? s.half : s.half1 + (s.half - s.half1) * Math.min(1, (s.len - q) / 60);
+// The roads that end here are wider or narrower than the streets that go on: half0 at the start, over 45 m, half1 at the end, over 60 m.
+export const halfAt = (s, q) => { const h = s.half0 === undefined ? s.half : s.half0 + (s.half - s.half0) * Math.max(0, Math.min(1, q / 45)); return s.half1 === undefined ? h : s.half1 + (h - s.half1) * Math.min(1, (s.len - q) / 60); };
 // The narrow streets have parked cars on one side only (1 right, -1 left of the direction of the line; 0 both): 5 m stay free.
 export const parkSide = s => s.half > 6 ? 0 : s.i & 1 ? 1 : -1;
 const segs = new Hash(32), SEG = [];
