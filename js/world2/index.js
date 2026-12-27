@@ -30,9 +30,9 @@ const TOKYO_ON = CHOICE.tokyo ?? (!!CHOICE.active && new URLSearchParams(locatio
 const TOKYO = TOKYO_ON ? await import('./tokyo/land.js').catch(e => { console.error('tokyo', e); return null; }) : null;
 // T-040: the west-coast city stands where four other small towns would be; the same rule: only ?west=1 turns it on.
 const WEST_ON = CHOICE.west ?? (!!CHOICE.active && new URLSearchParams(location.search).get('west') === '1');
-// T-051 stage 1: Palm Harbour between that city and the bay city, only with ?east=1. Asked before the west coast is loaded,
+// T-051 stage 1: Palm Harbour between that city and the bay city; on by default since D-413, ?east=0 leaves it out. Asked before the west coast is loaded,
 // because the streets that join the two belong to that city's own list (westcoast/net.js).
-const EAST_ON = !!BAY && WEST_ON && !!CHOICE.active && new URLSearchParams(location.search).get('east') === '1';
+const EAST_ON = !!BAY && WEST_ON && onByDefault('east');
 if (EAST_ON) globalThis.__VH_EAST = true;
 const WEST = WEST_ON ? await import('./westcoast/land.js').catch(e => { console.error('west', e); return null; }) : null;
 // T-045: the forest between them, with roads of its own in place of the old ones; the same rule: only ?forest=1 turns it on.
