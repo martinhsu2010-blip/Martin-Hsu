@@ -9,13 +9,13 @@ const random = seed => () => { seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(s
 
 // ---- meshes
 export const RUN = 8;      // columns of the sand's net inland of the waterline that the water can reach
-function sand() {
+function sand(low) {
     const S = beach(), { R, X, Y, W, zs } = S, n = R * COLS, pos = new Float32Array(n * 3), nor = new Int8Array(n * 4), at = new Float32Array(n * 2);
     for (let j = 0; j < R; j++) for (let i = 0; i < COLS; i++) {
         const k = j * COLS + i, a = j * COLS + Math.max(0, i - 1), b = j * COLS + Math.min(COLS - 1, i + 1), c = Math.max(0, j - 1), d = Math.min(R - 1, j + 1), z = zs[j], x = X[k]; pos[k * 3] = x; pos[k * 3 + 1] = Y[k]; pos[k * 3 + 2] = z;
         const dx = (Y[b] - Y[a]) / (X[b] - X[a]), u = Y[c * COLS + i] - dx * (X[c * COLS + i] - x), v = Y[d * COLS + i] - dx * (X[d * COLS + i] - x), dz = (v - u) / (zs[d] - zs[c]), l = Math.hypot(dx, 1, dz); nor[k * 4] = -dx / l * 127; nor[k * 4 + 1] = 127 / l; nor[k * 4 + 2] = -dz / l * 127; at[k * 2] = x - W[j]; at[k * 2 + 1] = x - X[j * COLS];
     }
-    return { pos, nor, at, ...weave(R, COLS, 1, 1, [4, 3]) };
+    return { pos, nor, at, ...weave(R, COLS, low ? 2 : 1, 1, [4, 3]) };
 }
 // Two sets of triangles over a net, fine and coarse (from afar), one after the other. Cut from (row, column) to (next row, next column).
 function weave(R, C, r, c, far) {
@@ -39,7 +39,7 @@ const tiled = (u, v, n, seed) => { const x = u * n, y = v * n, i = Math.floor(x)
 // Distance to the borders of cells round scattered points: the lace that foam makes.
 function lace(n, seed) { const R = random(seed), P = Array.from({ length: n * n }, () => [R(), R()]); return (u, v) => { const x = u * n, y = v * n, i = Math.floor(x), j = Math.floor(y); let a = 9, b = 9; for (let q = -1; q < 2; q++) for (let p = -1; p < 2; p++) { const o = P[((j + q + n) % n) * n + (i + p + n) % n], d = Math.hypot(i + p + o[0] - x, j + q + o[1] - y); if (d < a) { b = a; a = d; } else if (d < b) b = d; } return b - a; }; }
 export const JOBS = {
-    *coast({ low = false }) { const s = sand(); yield; const w = water(low); yield; const { light, groups } = layout(), value = { sand: s, water: w, soft: softs(), shade: shade(), light: light.map(({ k, x, y, z, ry, hue }) => ({ k, x, y, z, ry, hue })), camps: groups.length }; return { value, transfer: [s.pos.buffer, s.nor.buffer, s.at.buffer, s.index.buffer, w.pos.buffer, w.at.buffer, w.index.buffer] }; },
+    *coast({ low = false }) { const s = sand(low); yield; const w = water(low); yield; const { light, groups } = layout(), value = { sand: s, water: w, soft: softs(), shade: shade(), light: light.map(({ k, x, y, z, ry, hue }) => ({ k, x, y, z, ry, hue })), camps: groups.length }; return { value, transfer: [s.pos.buffer, s.nor.buffer, s.at.buffer, s.index.buffer, w.pos.buffer, w.at.buffer, w.index.buffer] }; },
     // 'grain' 1.1 m wide: grains; 'ripple' 5 m: what the wind makes, blue = tone; 'print' 7 m: feet, blue = depth; 'sea' waves, blue = lace, alpha = height.
     *pictures({ size = 512 }) {
         const n = size, R = random(5), k = n / 512;

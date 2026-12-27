@@ -143,7 +143,7 @@ export function decks(p) {
 }
 
 // The heavy things once more in one simple body, for the shadow map alone.
-export function shade() { const g = new Kit(20000), c = scene(g, new Kit(500), 1, 11, () => 0); for (const p of layout().heavy) if (p.k !== 'grass' && p.k !== 'shells') { g.push(p.x, p.y, p.z, p.ry); DRAW[p.k](c, p, 1); g.pop(); } const { pos, index } = g.pack(); return { pos, index }; }
+export function shade() { const g = new Kit(20000), c = scene(g, new Kit(500), 1, 11, () => 0), rows = []; for (const p of layout().heavy.filter(p => p.k !== 'grass' && p.k !== 'shells').sort((a, b) => a.z - b.z)) { g.push(p.x, p.y, p.z, p.ry); DRAW[p.k](c, p, 1); g.pop(); rows.push([p.x, p.y, p.z, g.n]); } const { pos, index } = g.pack(); return { pos, index, rows }; }      // rows: from south to north, where each ends in the index
 
 // ---- the light things, each made once: near (every rib, seam and fold) and far (the same body with few faces). Cloth takes the
 // colours of the instance: `dye` 1 and 2.

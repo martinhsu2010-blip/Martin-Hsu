@@ -146,7 +146,7 @@ export function installPeople({ THREE: T, scene, profile = '', player, state, su
         // Who has a mesh of his own keeps it against others who are hardly nearer.
         shown.length = 0; for (const p of C.people) { p.dye ||= colours(p); p.seen = inView(p); p.eye = hyp(p.x - e.x, p.z - e.z); p.veil = Math.min(p.fade, (REACH.sight - p.eye) / 6); p.rank = p.eye - (p.slot >= 0 ? p.lod ? 1.5 : 3 : 0); if (p.seen && p.veil > 0.01) shown.push(p); else p.drawn = false; }
         shown.sort(byDistance);
-        const most = L.near + (L.lean && k.place.lean ? L.lean : L.mid); let near = 0, own = 0, n = 0, triangles = 0, cast = 0; const data = kit.bones.data, S = kit.patch.instanceMatrix.array, shared = kit.far; let sent = false;
+        const most = L.near + (L.lean && k.place.lean ? L.lean : k.place.shore && L.people < 100 ? 2 : L.mid); let near = 0, own = 0, n = 0, triangles = 0, cast = 0; const data = kit.bones.data, S = kit.patch.instanceMatrix.array, shared = kit.far; let sent = false;
         for (const p of shown) { const l = near < L.near && own < most && p.eye < NEAR[p.slot >= 0 && p.lod === 0 ? 1 : 0] ? 0 : own < most && p.eye < MID[p.slot >= 0 ? 1 : 0] ? 1 : 2; if (l === 0) near++; if (l < 2) own++; p.lod = l; p.keeps = l < 2; }
         for (let i = 0; i < near0; i++) { const v = kit.list[i], p = v.who; if (p && !(p.slot === i && p.keeps && p.drawn && C.people.includes(p))) { if (p.slot === i) p.slot = -1; v.who = null; v.mesh.visible = v.mesh.castShadow = false; } }
         let open = 0; shared.begin();

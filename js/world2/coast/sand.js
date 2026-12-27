@@ -102,5 +102,5 @@ export function createSand(T, data, S, pictures, time, low, zs) {
     const g = new T.BufferGeometry(), free = a => { a.onUpload(function () { this.array = null; }); return a; }; g.boundingSphere = null;
     g.setAttribute('position', new T.BufferAttribute(data.pos, 3)); g.computeBoundingSphere(); free(g.attributes.position); g.setAttribute('normal', free(new T.BufferAttribute(data.nor, 4, true))); g.setAttribute('aShore', free(new T.BufferAttribute(data.at, 2))); g.setIndex(free(new T.BufferAttribute(data.index, 1))); g.setDrawRange(0, data.near);
     const u = Object.assign(shared(T, S), { uTime: time, uGrain: { value: pictures.grain }, uRipple: { value: pictures.ripple }, uPrint: { value: pictures.print } }), m = new T.ShaderMaterial({ name: 'W2 coast sand', uniforms: u, vertexShader: VERT, fragmentShader: FRAG(low), fog: true, lights: true });
-    const mesh = new T.Mesh(g, m); mesh.name = 'W2 coast sand'; mesh.receiveShadow = true; mesh.renderOrder = -5.5; mesh.matrixAutoUpdate = false; mesh.raycast = () => {}; return banded(T, mesh, data, zs, low ? 80 : 100);
+    const mesh = new T.Mesh(g, m); mesh.name = 'W2 coast sand'; mesh.receiveShadow = true; mesh.renderOrder = -5.5; mesh.matrixAutoUpdate = false; mesh.raycast = () => {}; return banded(T, mesh, data, zs, low ? 40 : 100);
 }
