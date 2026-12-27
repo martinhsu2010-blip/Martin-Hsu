@@ -81,6 +81,9 @@ export function texture(T, bitmap, colour, sharp = 1) {
 }
 
 // ---- material
+// Who comes or goes far away does it pixel by pixel.
+export const FADE = `
+bool faded( float k ) { return k < 0.999 && fract( 52.9829189 * fract( dot( gl_FragCoord.xy, vec2( 0.06711056, 0.00583715 ) ) ) ) >= k; }`;
 const VERTEX = `
 attribute vec4 aPlace; attribute vec4 aJoint; attribute vec4 aWeight;
 uniform highp sampler2D uBones; uniform float uRow; uniform float uBlink;
@@ -89,7 +92,7 @@ void skin( out vec4 a, out vec4 b, out vec4 c ) { a = b = c = vec4( 0.0 ); bone(
 `;
 const PLACE = `vec4 place = vec4( aPlace.xyz * ${POS.toFixed(1)}, 1.0 ); place.y += aPlace.w * ${POS.toFixed(1)} * uBlink;`;
 export function createMaterial(T, bones) {
-    const u = { uBones: { value: bones.texture }, uRow: { value: 0 }, uBlink: { value: 0 }, uPeople: { value: null }, uMask: { value: null }, uTop: { value: new T.Vector4() }, uLow: { value: new T.Vector4() }, uMean: { value: new T.Vector2(1, 1) }, uGlow: { value: new T.Color(0, 0, 0) } };
+    const u = { uBones: { value: bones.texture }, uRow: { value: 0 }, uBlink: { value: 0 }, uPeople: { value: null }, uMask: { value: null }, uTop: { value: new T.Vector4() }, uLow: { value: new T.Vector4() }, uMean: { value: new T.Vector2(1, 1) }, uFade: { value: 1 }, uGlow: { value: new T.Color(0, 0, 0) } };
     const m = new T.MeshLambertMaterial({ side: T.DoubleSide }); m.name = 'W2 person'; m.people = u;
     m.onBeforeCompile = s => {
         Object.assign(s.uniforms, u);
@@ -97,9 +100,9 @@ export function createMaterial(T, bones) {
             .replace('#include <beginnormal_vertex>', 'vec4 k0, k1, k2; skin( k0, k1, k2 ); vec3 objectNormal = vec3( dot( k0.xyz, normal ), dot( k1.xyz, normal ), dot( k2.xyz, normal ) );')
             .replace('#include <begin_vertex>', PLACE + ' vec3 transformed = vec3( dot( k0, place ), dot( k1, place ), dot( k2, place ) ); vPerson = uv;');
         s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
-varying vec2 vPerson; uniform sampler2D uPeople; uniform sampler2D uMask; uniform vec4 uTop; uniform vec4 uLow; uniform vec2 uMean; uniform vec3 uGlow;
+varying vec2 vPerson; uniform sampler2D uPeople; uniform sampler2D uMask; uniform vec4 uTop; uniform vec4 uLow; uniform vec2 uMean; uniform vec3 uGlow; uniform float uFade;${FADE}
 vec3 dye( vec3 c, vec4 to, float mean, float k ) { float l = dot( c, vec3( 0.2126, 0.7152, 0.0722 ) ); return mix( c, to.rgb * clamp( ( l + 0.05 ) / ( mean + 0.05 ), 0.0, 2.4 ), k * to.a ); }`)
-            .replace('#include <map_fragment>', `vec4 own = texture2D( uPeople, vPerson ); if ( own.a < 0.42 ) discard;
+            .replace('#include <map_fragment>', `if ( faded( uFade ) ) discard; vec4 own = texture2D( uPeople, vPerson ); if ( own.a < 0.42 ) discard;
 	vec2 cloth = texture2D( uMask, vPerson ).rg; own.rgb = dye( dye( own.rgb, uTop, uMean.x, cloth.r ), uLow, uMean.y, cloth.g ); diffuseColor.rgb = own.rgb * 0.975 + 0.022;      // no cloth is quite black`)
             .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n\ttotalEmissiveRadiance += diffuseColor.rgb * uGlow;');
     };
