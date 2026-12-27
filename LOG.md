@@ -273,3 +273,4 @@
 2026-12-26: reviewed, merged and released #575 (north coast port behind ?north=1), vh-2026-12-26-04 (D-401).
 2026-12-26: reviewed, merged and released #576 (T-044 jump), vh-2026-12-26-05 (D-403). Density request (GTA level) posted on #579.
 2026-12-27: reviewed, merged and released #579, #584, #585 (+#586), vh-2026-12-27-01 (D-405).
+2026-12-27: T-051 spec written and approved (D-406).

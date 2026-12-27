@@ -1026,3 +1026,4 @@ T-049 north coast polish (D-402): English signs, denser woods, tall grass; promp
 T-044 jump released as vh-2026-12-26-05 (D-403); phone test pending.
 T-050 downtown/old-town west expansion: spec ready (D-404), Claude-impl.
 T-048, T-049, T-050 stage 1 released as vh-2026-12-27-01 (D-405); Martin's device test pending. T-050 stage 2 may start.
+T-051 bay city east: spec ready (D-406), Claude-impl; starts after the next release. T-050 stage 2 (`?uptown=1`) likewise.
