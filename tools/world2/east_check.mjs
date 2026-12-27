@@ -78,6 +78,6 @@ if (want('EC7')) {
     // The same modules in a process without the flag: no street of Golden Shore more, no file of the district asked for.
     const code = `const N = await import(${JSON.stringify(at('westcoast/net.js'))}), G = await import(${JSON.stringify(at('westcoast/ground.js'))}); console.log(JSON.stringify([N.streets.length, N.streets.some(s => ['e5', 'e80', 'e88'].includes(s.id))]))`;
     const [n, extra] = JSON.parse(execFileSync(process.execPath, ['--input-type=module', '-e', code]).toString()), src = readFileSync(new URL('../../js/world2/index.js', import.meta.url), 'utf8'), sw = readFileSync(new URL('../../sw.js', import.meta.url), 'utf8');
-    gate('EC7 flag off', !extra && WN.streets.length === n + D.JOINTS.length && /=== '1'/.test(src.split('\n').find(l => l.includes('EAST_ON ='))), { streetsOfGoldenShore: [n, WN.streets.length], inPrecache: sw.includes('world2/east/') });
+    gate('EC7 flag off', !extra && WN.streets.length === n + D.JOINTS.length && /onByDefault\('east'\)/.test(src.split('\n').find(l => l.includes('EAST_ON ='))), { streetsOfGoldenShore: [n, WN.streets.length], inPrecache: sw.includes('world2/east/') });
 }
 console.log(out.every(Boolean) ? 'ALL PASS' : 'FAILED'); process.exitCode = out.every(Boolean) ? 0 : 1;
