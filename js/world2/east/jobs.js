@@ -5,7 +5,7 @@ import { ground, boxOf, cellOf, forget, relax, used, CELLS } from './ground.js';
 import { groundY, setBasins, BOX } from './land.js';
 import { CURB } from './net.js';
 import { villa, bare } from './villas.js';
-import { block } from './midrise.js';
+import { block, WALL } from './midrise.js';
 import { props, layout, dropLayout, BASINS } from './props.js';
 import { colliders, floors } from './solids.js';
 import { Kit } from '../westcoast/geo.js';
@@ -17,7 +17,7 @@ export function forgetCity() { plan = byCell = null; G = LEAF = null; forget(); 
 // Both kits are kept and emptied: their arrays grow once.
 function kits() { if (!G) { G = new Kit(30000); LEAF = new Kit(8000); LEAF.of = G; } G.count = G.n = LEAF.count = LEAF.n = 0; return [G, LEAF]; }
 // lod -1: on the horizon; 0 far, 1 middle, 2 near.
-export const build = (g, l, h, lod) => { g.push(h.x, h.y, h.z, h.ry); if (lod < 0) bare(g, l, h, up); else (h.f === 'mid' ? block : villa)(g, l, h, lod, up); g.pop(); };
+export const build = (g, l, h, lod) => { g.push(h.x, h.y, h.z, h.ry); if (lod < 0) bare(g, l, h, up, h.f === 'mid' ? WALL : undefined); else (h.f === 'mid' ? block : villa)(g, l, h, lod, up); g.pop(); };
 // One block of bytes for the buffers of arena.js: 32 bytes a vertex (position, normal, colour, uv, material), then the indices.
 function bytes(k) {
     const n = k.count, out = new ArrayBuffer(n * 32 + k.n * 4), u = new Uint32Array(out), of = (a, w) => new Uint32Array(a.buffer, a.byteOffset, n * w), pos = of(k.pos, 3), tex = of(k.tex, 2), nor = of(k.nor, 1), col = of(k.col, 1), mat = of(k.mat, 1);

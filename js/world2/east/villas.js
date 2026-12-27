@@ -1,12 +1,12 @@
 // T-051: the villas of Palm Harbour. plan.js holds the ten designs as volumes and arcades; here they get walls with real
 // openings, roofs, balconies, chimneys, and the plot round them its wall, gate, court with a car, basins, pool, terrace, palms.
 // Large parts are in estate.js, small ones those of Golden Shore (../westcoast/parts.js). Frame: front at z = 0, +z to the street.
-import { tile, light, shine, pick, lin, L } from '../westcoast/geo.js';
+import { tile, light, shine, pick, lin, wall as painted, L, S } from '../westcoast/geo.js';
 import * as P from '../westcoast/parts.js';
 import { archRow, shed, palm, umbrella, parked } from '../westcoast/homes.js';
 import { poolside, cypress } from '../westcoast/landmarks.js';
 import { scene } from '../westcoast/pieces.js';
-import { heightOf, top, topOf, walls, styleOf } from './plan.js';
+import { SHOP, UP, heightOf, top, topOf, walls, styleOf } from './plan.js';
 import * as E from './estate.js';
 
 const { WHITE, IRON, CON, WOOD, STEEL, TAU, F, clamp, facade, onSide, glass, plinth, hip, gable, rail, railZ, stoop, chimney, under, fence, hedge, shrub } = P;
@@ -114,9 +114,11 @@ export function villa(g, leaf, h, lod, ground) {
     if (!h.A.length) { g.block(e.porch[0], e.porch[1], c.low - 0.3, -0.012, e.porch[2], e.porch[3], c.deckM, 'frlt'); if (lod && !h.V.some(v => v.P)) { g.block(e.porch[0] - 0.4, e.porch[1] + 0.4, 3.0, 3.16, e.z, e.porch[3] + 0.3, SLAB, 'frltu'); } }
     if (lod) E.steps(c, e.stair, c.white ? E.PALE : TERRA); garden(c, h);
 }
-// On the horizon: bodies and roofs.
-export function bare(g, leaf, h, ground) {
-    const c = context(g, leaf, h, 0, ground);
-    for (const v of h.V) { const y0 = v.y ? heightOf(h, v.y) : c.low - 0.4, y1 = topOf(h, v), q = Math.min(v.x1 - v.x0, v.z1 - v.z0); g.block(v.x0, v.x1, y0, y1, v.z0, v.z1, c.wall, v.roof === 'hip' || v.roof === 'metal' ? 'frbl' : 'frblt'); if (v.roof === 'hip' || v.roof === 'tiles' || v.roof === 'crown') hip(c, v, y1, q * 0.21, { over: 0.4 }); else if (v.roof === 'metal') E.metalRoof(c, v, y1); else if (v.roof === 'vault') vault(c, v, y1, 2.2); }
+// On the horizon: bodies with their windows in the picture of the wall, and roofs.
+export function bare(g, leaf, h, ground, palette) {
+    const c = context(g, leaf, h, 0, ground, palette), mid = h.f === 'mid';
+    for (const v of h.V) { const y0 = v.y ? heightOf(h, v.y) : c.low - 0.4, y1 = topOf(h, v), q = Math.min(v.x1 - v.x0, v.z1 - v.z0); if (v.roof !== 'hip' && v.roof !== 'metal') g.top(v.x0, v.x1, v.z0, v.z1, y1, c.wall);
+        const floor = v.y ? y0 : mid ? SHOP : 0, storey = mid ? UP : h.fh; for (let k = 0; k < 4; k++) onSide(c, v, k, l => { const n = Math.max(1, Math.round(l / 3.5)); g.face(0, l, y0, y1, 0, painted(k || !mid ? S.SASH : S.PAIR, c.col, h.seed + k * 31, l / n, storey), [[0, (y0 - floor) / storey], [n, (y0 - floor) / storey], [n, (y1 - floor) / storey], [0, (y1 - floor) / storey]]); });
+        if (v.roof === 'hip' || v.roof === 'tiles' || v.roof === 'crown') hip(c, v, y1, q * 0.21, { over: 0.4 }); else if (v.roof === 'metal') E.metalRoof(c, v, y1); else if (v.roof === 'vault') vault(c, v, y1, 2.2); }
     if (h.pool) { const p = h.pool; g.top(p.u - p.hx, p.u + p.hx, p.v - p.hz, p.v + p.hz, p.y - h.y + 0.05, shine(0x3fb4cc, 60)); }
 }
