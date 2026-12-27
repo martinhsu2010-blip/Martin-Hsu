@@ -21,7 +21,7 @@ import grow_check as gc
 
 HERE = Path(__file__).parent
 gc.VIEWS = json.loads((HERE / 'east_views.json').read_text())
-gc.FLAG, gc.WITHOUT = '?east=1', '?'
+gc.FLAG, gc.WITHOUT = '?east=1', '?east=0'
 gc.session.__defaults__ = (gc.FLAG, *gc.session.__defaults__[1:])
 # PHONE_LOW 320k -> 330k (D-411): the farther people of D-410 add about 6k to one view; Martin allows some performance slack.
 gc.LIMIT = dict(PHONE_LOW=(110, 330000), PHONE_MED=(110, 700000), TABLET_MED=(110, 800000))
@@ -59,8 +59,8 @@ def off(a, profile):
     rows, files, loads = {}, {}, 0
     # main itself holds 274 objects after most loads and 275 after some (1 of 9 measured): when that count is the only
     # difference both sides are loaded again and the least count of each is compared. Every other value has to be right each time.
-    sides = {'main': ('?', gc.old_files()), 'head': ('?', None), 'east0': ('?east=0', None)}
-    order = ['main', 'head', 'east0']
+    sides = {'main': ('?', gc.old_files()), 'east0': ('?east=0', None)}
+    order = ['main', 'east0']
     while order:
         side = order.pop(0); query, serve = sides[side]; loads += 1
         seen, new = [], a.browser.new_context
@@ -80,7 +80,7 @@ def off(a, profile):
         ctx.close()
         if side != 'main' and loads < 9 and [k for k in rows['main'] if rows[side][k] != rows['main'][k]] == ['sceneObjects']:
             order[:0] = ['main', side]
-    different = [(side, k, rows[side][k], rows['main'][k]) for side in ('head', 'east0') for k in rows['main'] if rows[side][k] != rows['main'][k]]
+    different = [(side, k, rows[side][k], rows['main'][k]) for side in ('east0',) for k in rows['main'] if rows[side][k] != rows['main'][k]]
     return not different and not any(files.values()), dict(different=[d[:2] for d in different], sample=different[:3], eastFilesLoaded=files, values=len(rows['main']), loads=loads)
 
 
