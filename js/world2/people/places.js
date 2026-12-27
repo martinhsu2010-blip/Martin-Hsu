@@ -63,7 +63,7 @@ const PLACES = {
     async cbd(city) {
         const p = city.plan, P = p.props, WALK = city.CBD.walk, base = city.base, row = k => (P[k] ? P[k].data || P[k] : []), clock = () => city.signalClock.now(), park = parks(p);
         return {
-            box: [-860, -900, 420, 330], floorAt: (x, z) => { const f = p.floorAt(x, z); return f === null ? null : base + f + park.rise(x, z); }, walkAt: (x, z) => p.pavedAt(x, z) === WALK && !park.lawn(x, z),
+            box: [p.grow ? -1130 : -860, -900, 420, 330], floorAt: (x, z) => { const f = p.floorAt(x, z); return f === null ? null : base + f + park.rise(x, z); }, walkAt: (x, z) => p.pavedAt(x, z) === WALK && !park.lawn(x, z),
             crossings: p.crossings.map(c => ({ a: c.a, b: c.b, half: 1.4, go: green(p, c.signal, clock) })), ...boxes(city.spots, base),
             things: [...await hedges(), ...rows(row('set'), 5, (x, y, z) => [x, z, 0.9]), ...rows(row('bench'), 5, (x, y, z) => [x, z, 0.7]), ...rows(row('rail'), 5, (x, y, z) => [x, z, 0.9]), ...p.cells.flatMap(c => c.extras.flatMap(e => SMALL[e.kind] ? [e.x, e.z, Math.max(SMALL[e.kind], (e.r || 0) + 0.2)] : []))],
             lamps: rows(row('lamp'), 5, (x, y, z) => [x, base + 6, z]), seats: rows(row('bench'), 5, (x, y, z, ry) => [x, base + y + 0.47, z, ry]), cafes: rows(row('set'), 5, (x, y, z) => [x, z]), beaches: [], base: 0.17,

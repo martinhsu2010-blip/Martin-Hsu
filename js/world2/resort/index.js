@@ -28,7 +28,8 @@ export function mapLayer() {
     return { streets: S, bulbR: 0, greens: [], buildings: unpackHouses(HOUSES).map(({ q }) => { const dx = q[1][0] - q[0][0], dz = q[1][1] - q[0][1]; return [(q[0][0] + q[2][0]) / 2, (q[0][1] + q[2][1]) / 2, Math.atan2(-dz, dx), Math.hypot(dx, dz) * 0.7, Math.hypot(q[3][0] - q[0][0], q[3][1] - q[0][1]) * 0.7]; }) };
 }
 
-export function installResort({ THREE: T, CANNON: C, scene, physicsWorld, profile = '', material = null, sunVector = null, sunLight = null, bodyCap = null, sky = null }) {
+export function installResort({ THREE: T, CANNON: C, scene, physicsWorld, profile = '', material = null, sunVector = null, sunLight = null, bodyCap = null, sky = null, woods = '' }) {
+    if (woods) globalThis.__VH_WOODS = woods;      // T-050: see plan.js; for the case that there is no worker
     const device = profile.split('_')[0], low = profile === 'PHONE_LOW', fine = !low, size = low ? 128 : 256, [NEAR, MID, WOODS, LAND] = LEVELS[profile] || LEVELS[device === 'PHONE' ? 'PHONE_MED' : device] || LEVELS.TABLET, HYST = low ? 4 : 10;
     const stats = { builds: 0, disposals: 0, maxSliceMs: 0, maxStep: '', planMs: 0, live: 0, peak: 0, dropped: 0, bodiesMade: 0, ready: false, sectors: 0, cells: 0, pending: 0, overflow: 0, triangles: 0, nearTriangles: 0, midTriangles: 0, fillMs: 0, maxFillMs: 0, texture: size * 4, worker: true };
     let state = 'idle', plan = null, kit = null, kept = null, renderer = null, view = null, hemi = null, gen = 0;
@@ -39,7 +40,7 @@ export function installResort({ THREE: T, CANNON: C, scene, physicsWorld, profil
     const stop = () => { if (worker) worker.terminate(); };
     function job(name, args) {
         if (worker === null) {
-            try { worker = new Worker(new URL('./worker.js', import.meta.url), { type: 'module' }); worker.onmessage = ({ data }) => { const w = waiting.get(data.id); if (!w) return; waiting.delete(data.id); if (data.error) { console.error('resort job', data.error); here(w); } else w.done(data.value); }; worker.onerror = e => { e.preventDefault?.(); stop(); worker = false; stats.worker = false; const all = [...waiting.values()]; waiting.clear(); all.forEach(here); }; }
+            try { worker = new Worker(new URL('./worker.js', import.meta.url), { type: 'module', ...(woods ? { name: woods } : {}) }); worker.onmessage = ({ data }) => { const w = waiting.get(data.id); if (!w) return; waiting.delete(data.id); if (data.error) { console.error('resort job', data.error); here(w); } else w.done(data.value); }; worker.onerror = e => { e.preventDefault?.(); stop(); worker = false; stats.worker = false; const all = [...waiting.values()]; waiting.clear(); all.forEach(here); }; }
             catch (_) { worker = false; stats.worker = false; }
         }
         return new Promise(done => { const w = { name, args, done }; if (worker) { const id = ++serial; waiting.set(id, w); worker.postMessage({ id, job: name, args }); } else here(w); });

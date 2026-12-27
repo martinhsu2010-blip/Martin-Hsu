@@ -24,7 +24,7 @@ function sweep(a, line, closed, profile) {
 // A pergola post on a stone foot; climb: leaves up to the beam.
 function post(a, u, v, h, turn, climb) { a.box(u, 0.22, v, 0.19, 0.24, 0.19, ASH, 'frblt', turn); a.box(u, 0.46 + (h - 0.46) / 2, v, 0.09, (h - 0.46) / 2 + 0.03, 0.09, TIMBER, 'frbl', turn); a.box(u, h - 0.02, v, 0.15, 0.05, 0.15, TIMBER, 'frblu', turn); if (climb) { a.box(u, 1.1, v, 0.17, 0.66, 0.17, HEDGE, 'frblt', turn + 0.5); a.box(u, 2.1, v, 0.14, 0.4, 0.14, BLOOM, 'frbltu', turn + 0.2); } }
 
-const PIECES = {
+export const PIECES = {
     fence(g, e, a, fine) {
         const { hx, h, style } = e, hz = FENCE[style].hz, n = hx * 2, sheet = (l, width) => { for (const s of [1, -1]) a.quad([-hx * s, -0.05, hz * s], [hx * s, -0.05, hz * s], [hx * s, h, hz * s], [-hx * s, h, hz * s], UV(l, e.hex), [[0, 0], [n / width, 0], [n / width, 1], [0, 1]]); };
         if (style === 'hedge') a.box(0, h / 2 - 0.03, 0, hx, h / 2 + 0.03, hz, HEDGE);
@@ -206,5 +206,6 @@ const PIECES = {
 export function structure(g, e, base, fine = true, far = false) {
     const make = PIECES[e.kind];
     if (!make) return extra(g, e, base, far);
+    if (far && e.far) return e.far(g, axes(g, e, base + (e.lift || 0) + CBD.walk), e);
     if (!far) make(g, e, axes(g, e, base + (e.lift || 0) + CBD.walk), fine);
 }

@@ -87,8 +87,8 @@ function clearRows(city, gone) {
     }
     return city;
 }
-export function installCbd({ THREE: T, CANNON: C, scene, physicsWorld, heightAt, profile = '', material = null, sunVector = null, sunLight = null, bodyCap = null, river = null, water = null, keepClear = null }) {
-    const planned = performance.now(), city = river ? clearRows(river.furnish(planCity(heightAt), heightAt), keepClear) : planCity(heightAt), planMs = performance.now() - planned, base = city.base, device = profile.split('_')[0], N = CITY.n * CITY.n;
+export function installCbd({ THREE: T, CANNON: C, scene, physicsWorld, heightAt, profile = '', material = null, sunVector = null, sunLight = null, bodyCap = null, river = null, water = null, keepClear = null, grow = null }) {
+    const planned = performance.now(), city = river ? clearRows(river.furnish(planCity(heightAt, grow), heightAt), keepClear) : planCity(heightAt, grow), planMs = performance.now() - planned, base = city.base, device = profile.split('_')[0], N = city.cells.length;
     const low = profile === 'PHONE_LOW', size = low ? 128 : 256;
     const stats = { builds: 0, disposals: 0, buildMs: 0, maxSliceMs: 0, maxStepMs: 0, maxStep: '', showMs: 0, live: 0, peak: 0, dropped: 0, ready: false, planMs,
         near: 0, nearInstances: 0, nearTriangles: 0, triangles: 0, lodMs: 0, maxLodMs: 0, texture: size * 4,
@@ -199,25 +199,40 @@ export function installCbd({ THREE: T, CANNON: C, scene, physicsWorld, heightAt,
     const blocks = city.cells.filter(c => c.buildings.length || c.extras.length).map(c => {
         let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity, h = 0;
         for (const b of c.buildings) { x0 = Math.min(x0, b.r[0]); x1 = Math.max(x1, b.r[1]); z0 = Math.min(z0, b.r[2]); z1 = Math.max(z1, b.r[3]); h = Math.max(h, b.h + (b.lift || 0)); }
-        for (const e of c.extras) { const r = Math.max(e.hx || 0, e.hz || 0, e.kind === 'fence' ? 0 : 7); x0 = Math.min(x0, e.x - r); x1 = Math.max(x1, e.x + r); z0 = Math.min(z0, e.z - r); z1 = Math.max(z1, e.z + r); h = Math.max(h, e.kind === 'monument' ? 41 : 6); }
+        for (const e of c.extras) { const r = Math.max(e.hx || 0, e.hz || 0, e.kind === 'fence' ? 0 : e.r1 || 7); x0 = Math.min(x0, e.x - r); x1 = Math.max(x1, e.x + r); z0 = Math.min(z0, e.z - r); z1 = Math.max(z1, e.z + r); h = Math.max(h, e.kind === 'monument' ? 41 : (e.h1 || 6) + (e.r1 ? e.lift || 0 : 0)); }
         // Camera collision: every tier a convex prism, planes [normal x, normal z, offset] and heights.
         const prisms = c.buildings.flatMap(b => b.tiers.map(t => ({ y0: base + (b.lift || 0) + t.y0 - 1, y1: base + (b.lift || 0) + t.y1 + 1.3, planes: Float64Array.from(t.runs.flatMap(r => [r.n[0], r.n[1], r.n[0] * r.a[0] + r.n[1] * r.a[1]])) })));
+        if (c.walls) for (const [x, z, hx, hz, y0, y1, ry] of c.walls) { const s = Math.sin(ry), k = Math.cos(ry); prisms.push({ y0: base + y0, y1: base + y1, planes: Float64Array.from([[k, -s, hx], [-k, s, hx], [s, k, hz], [-s, -k, hz]].flatMap(([a, b, d]) => [a, b, a * x + b * z + d])) }); }
         return { c, x0, x1, z0, z1, h, d: Infinity, mesh: null, near: null, shellCount: 0, count: 0, prisms, sphere: new T.Sphere(new T.Vector3((x0 + x1) / 2, base + h / 2, (z0 + z1) / 2), Math.hypot(x1 - x0, z1 - z0, h) / 2 + 24) };
     });
     // The shadow pass draws the walls without entrances, signs and roof plant.
-    function onBeforeShadow() { this.geometry.setDrawRange(0, this.block.shellCount); }
-    function onAfterShadow() { this.geometry.setDrawRange(0, this.block.full ? Infinity : this.block.shellCount); }
+    // T-050: blocks of the new quarters hold a plain version in front of the full one, for a second step of distance:
+    // [plain walls | plain details | walls | details]; `plain` is where the full one begins.
+    const GROW_FULL = 78, GROW_PLAIN = 113, GROW_STANDS = 105, tiers = b => !!grow && !low && (b.c.type === 'W' || b.c.type === 'Y');
+    function onBeforeShadow() { const b = this.block; if (b.plain && b.full === 2) this.geometry.setDrawRange(b.plain, b.shellCount - b.plain); else this.geometry.setDrawRange(0, b.plain ? b.plainShell : b.shellCount); }
+    function onAfterShadow() { range(this.block); }
+    function range(b) { if (b.plain) tierRange(b); else b.mesh.geometry.setDrawRange(0, b.full ? Infinity : b.shellCount); }
+    function tierRange(b) { if (b.full === 2) b.mesh.geometry.setDrawRange(b.plain, Infinity); else b.mesh.geometry.setDrawRange(0, b.full ? b.plain : b.plainShell); }
     let scratch = null;
     function* blockSteps(b) {
         const g = scratch || (scratch = new Geo(24000));
-        g.count = g.n = 0;
+        g.count = g.n = 0; b.plain = b.plainShell = 0;
+        if (tiers(b)) {
+            step = 'plain ' + b.c.id;
+            for (const _ of shell(g, b.c.buildings, base, false)) yield;
+            b.plainShell = g.n;
+            for (const _ of detail(g, b.c.buildings, base, parts)) yield;
+            let n = 0; for (const e of b.c.extras) { structure(g, e, base, false); if (++n % 6 === 0 || b.c.type === 'Y') yield; }
+            if (!b.plainShell) b.plainShell = g.n;
+            b.plain = g.n; yield;
+        }
         step = 'walls ' + b.c.id;
         for (const _ of shell(g, b.c.buildings, base, !low)) yield;
         b.shellCount = g.n;
         step = 'detail ' + b.c.id;
         for (const _ of detail(g, b.c.buildings, base, parts)) yield;
         let n = 0;
-        for (const e of b.c.extras) { structure(g, e, base, !low); if (++n % 12 === 0) yield; }
+        for (const e of b.c.extras) { structure(g, e, base, !low); if (++n % 12 === 0 || b.c.type === 'Y') yield; }
         yield;
         step = 'block mesh ' + b.c.id;
         b.mesh = single(g.build(T, b.sphere), kit.mats.solid, 'block ' + b.c.id, b.sphere, 0, { cast: true, order: -3 });
@@ -246,6 +261,11 @@ export function installCbd({ THREE: T, CANNON: C, scene, physicsWorld, heightAt,
         stats.blocks--; stats.blockDrops++; stats.triangles -= b.count / 3;
     }
     function setFull(b) {
+        if (b.plain) {
+            const want = b.d < GROW_FULL + (b.full === 2 ? 12 : 0) ? 2 : b.d < GROW_PLAIN + (b.full ? RADII.HYST : 0) ? 1 : 0;
+            if (want !== b.full) { b.full = want; range(b); }
+            return;
+        }
         const want = b.d < RADII.FULL - (low ? 45 : 0) + (b.full ? RADII.HYST : 0);
         if (want === b.full) return;
         b.full = want;
@@ -377,7 +397,7 @@ export function installCbd({ THREE: T, CANNON: C, scene, physicsWorld, heightAt,
     // ---- build of the far level and the shared meshes
     function* buildSteps() {
         step = 'paint';
-        const paint = paintLayers(size);
+        const paint = paintLayers(size, grow?.layers);
         let r;
         while (!(r = paint.next()).done) yield;
         const texture = layerTexture(T, r.value, size, device === 'DESKTOP' ? 8 : low ? 1 : 4);
@@ -543,11 +563,12 @@ export function installCbd({ THREE: T, CANNON: C, scene, physicsWorld, heightAt,
     // street furniture stands within NEARER of the usual radius.
     let current = null;
     const load = low ? RADII.LOAD - 58 : RADII.LOAD, gap = (b, x, y, z) => { const dx = Math.max(b.x0 - x, 0, x - b.x1), dy = Math.max(0, y - base - b.h), dz = Math.max(b.z0 - z, 0, z - b.z1); return Math.sqrt(dx * dx + dy * dy + dz * dz); };
+    const loadOf = b => grow && b.c.type === 'Y' ? Math.min(load, GROW_STANDS) : load;      // the stadium's far form is good enough beyond
     function measure(x, y, z) {
         kit.x = x; kit.y = y; kit.z = z;
         for (const b of blocks) {
             b.d = gap(b, x, y, z);
-            if (b.mesh && b.d > load + RADII.HYST) { if (current?.b === b) { job = null; current = null; } dropBlock(b); }
+            if (b.mesh && b.d > loadOf(b) + RADII.HYST) { if (current?.b === b) { job = null; current = null; } dropBlock(b); }
             else if (b.mesh && b !== current?.b) setFull(b);
             if (b.near && b.d > RADII.BANDS + RADII.HYST) { b.near = null; kit.near.dirty.fill(1); }
         }
@@ -555,7 +576,7 @@ export function installCbd({ THREE: T, CANNON: C, scene, physicsWorld, heightAt,
     function nextJob(reach) {
         let best = null, bd = reach, bands = false, pending = 0;
         for (const b of blocks) {
-            const want = !b.mesh ? load : kit.near && !b.near && b.c.buildings.length ? RADII.BANDS : 0;
+            const want = !b.mesh ? loadOf(b) : kit.near && !b.near && b.c.buildings.length ? RADII.BANDS : 0;
             if (b.d >= want) continue;
             if (!b.mesh) pending++;
             // Bands of a block 60 m away and its neighbour's walls 120 m away are equally urgent.
@@ -581,7 +602,7 @@ export function installCbd({ THREE: T, CANNON: C, scene, physicsWorld, heightAt,
         } while (force);
     }
 
-    const distance = (x, z) => Math.hypot(Math.max(CITY.x0 - x, 0, x - CITY.x0 - CITY.n * CITY.pitch), Math.max(CITY.z0 - z, 0, z - CITY.z0 - CITY.n * CITY.pitch));
+    const west = CITY.x0 - (grow ? grow.reach : 0), distance = (x, z) => Math.hypot(Math.max(west - x, 0, x - CITY.x0 - CITY.n * CITY.pitch), Math.max(CITY.z0 - z, 0, z - CITY.z0 - CITY.n * CITY.pitch));
     function update(x, z, u = x, v = z, force = false, dt = 0) {
         const d = Math.min(distance(x, z), distance(u, v));
         if (d > CITY.unload) { if (state !== 'idle') dispose(); return; }
