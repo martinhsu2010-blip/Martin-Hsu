@@ -79,7 +79,7 @@ export function cut(net) {
 // ---- the links: from the height and slope of the older road to those of the ground; o metres beside the middle
 const LINKS = streets.filter(s => s.k === 'link'); let link = null;
 export const linkY = (s, q, o = 0) => { const l = link && link.get(s.id), side = !l || q > l.q - 24, a = side && along(s, q), g = side ? groundY(a.x + a.nx * o, a.z + a.nz * o) : 0; if (!l || q >= l.q) return g; const t = q / l.q, u = t * t, v = u * t; return (o && side ? (g - groundY(a.x, a.z)) * ss(1 - (l.q - q) / 24) : 0) + (2 * v - 3 * u + 1) * l.y0 + (v - 2 * u + t) * l.q * l.m0 + (3 * u - 2 * v) * l.y1 + (v - u) * l.q * l.m1; };
-export const linkEnds = () => link;
+export const linkEnds = () => link, setLinks = m => { link = m; };      // T-051: the worker is told (../east/west.js)
 function join(terrain) {
     link = new Map();
     for (const s of LINKS) {

@@ -10,10 +10,10 @@ import { FH, SHOP, UP, heightOf, top, walls } from './plan.js';
 
 const { WHITE, IRON, CON, WOOD, STEEL, TAU, F, clamp, facade, onSide, glass, plinth, hip, gable, rail, railZ, stoop, chimney, under, fence, hedge, shrub } = P;
 // Walls: sand, cream, ochre, blush, white; the shutters and doors that go with them; roof tiles.
-const WALL = [[0xf0dfbe, 0x2f6a5c], [0xf6ecd6, 0x7a4a2c], [0xe6c48e, 0x3a5f7c], [0xeccbb0, 0x4d6a48], [0xf3e4c8, 0x9a5a34], [0xe2b888, 0x2e5a56], [0xf8f2e4, 0x3f7390], [0xefd3a4, 0x6a3f2a], [0xe9d8c4, 0x566a44], [0xf4d9b8, 0x8a4a36]], TILES = [0xc4643c, 0xb8583a, 0xcf7448, 0xb56a4a];
+const WALL = [[0xfaf0d8, 0x2f6a5c], [0xfdf7ea, 0x7a4a2c], [0xf3ddb0, 0x3a5f7c], [0xf6ded0, 0x4d6a48], [0xfcf2dc, 0x9a5a34], [0xf0d2a4, 0x2e5a56], [0xfffdf6, 0x3f7390], [0xf7e2ba, 0x6a3f2a], [0xf4eadc, 0x566a44], [0xfbe8cc, 0x8a4a36]], TILES = [0xc87850, 0xbc6c4a, 0xd48a5e, 0xb87a5c];
 export const TERRA = tile(L.CERAMIC, 0xc98a64, 18, 1, 30), POT = tile(L.PLASTER, 0xb8643e, 10), METAL = tile(L.SHUTTER, 0x8aa4ba, 9, 1, 60), SLAB = tile(L.PLASTER, 0xf6f3ea, 26);
 export function context(g, leaf, h, lod, ground, palette = WALL, white = false) {
-    const [wall, acc] = white ? [0xf7f5ef, 0x3c4a54] : palette[h.col % palette.length], v = 0.95 + 0.08 * ((h.seed % 13) / 12), col = lin(wall).map(q => q * v), c = scene(g, leaf, lod, h.seed & 0xffff, ground, { accent: acc, low: h.low, wall: tile(L.PLASTER, col, 26, 1, 8) }), roof = lin(TILES[h.roof % 4]);
+    const [wall, acc] = white ? [0xf7f5ef, 0x3c4a54] : palette[h.col % palette.length], v = 0.98 + 0.06 * ((h.seed % 13) / 12), col = lin(wall).map(q => q * v), c = scene(g, leaf, lod, h.seed & 0xffff, ground, { accent: acc, low: h.low, wall: tile(L.PLASTER, col, 78, 1, 8) }), roof = lin(TILES[h.roof % 4]);
     return Object.assign(c, { h, col, clay: true, roof, ridge: tile(L.PLASTER, roof.map(q => q * 0.8), 10), gutter: tile(L.PLASTER, 0x7a4a30, 20), base: tile(L.STONE, white ? 0xd8d4c8 : 0xcdb892, 14), trim: white ? SLAB : tile(L.PLASTER, 0xf8efdc, 24), sash: white ? tile(L.PLASTER, 0x3a434a, 24) : tile(L.PLASTER, acc, 24), white, shutter: white ? 0 : acc });
 }
 // Openings of one storey over a wall of length l.

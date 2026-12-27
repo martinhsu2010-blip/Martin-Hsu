@@ -94,11 +94,11 @@ export function dig(terrain, kept = []) {
     const { heights, quantum, offset, GRID: G } = terrain, wide = 64, links = WSTREETS.filter(s => s.k === 'link');
     const beds = []; for (const r of kept) for (let n = 1; n < r.pts.length; n++) { const [ax, az] = r.pts[n - 1], [bx, bz] = r.pts[n]; if (Math.max(ax, bx) > BOX[0] - 90 && Math.min(ax, bx) < BOX[2] + 90 && Math.max(az, bz) > BOX[1] - 90 && Math.min(az, bz) < BOX[3] + 90) beds.push([ax, az, bx - ax, bz - az, r.half]); }
     for (const s of links) for (let i = 0; i < s.T.length; i++) { const [ax, az] = s.p[i], [bx, bz] = s.p[i + 1]; if (Math.max(ax, bx) > BOX[0] - 90 && az > BOX[1] - 90) beds.push([ax, az, bx - ax, bz - az, Math.max(s.half0 || 0, s.half)]); }
-    const free = (x, z) => { let b = 1; for (const [ax, az, dx, dz, h] of beds) { const t = clamp(((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz), 0, 1); b = Math.min(b, ss((hyp(x - ax - dx * t, z - az - dz * t) - h - 5) / 16)); if (!b) return 0; } return b; };
+    const free = (x, z, m = 5, w = 16) => { let b = 1; for (const [ax, az, dx, dz, h] of beds) { const t = clamp(((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz), 0, 1); b = Math.min(b, ss((hyp(x - ax - dx * t, z - az - dz * t) - h - m) / w)); if (!b) return 0; } return b; };
     for (let j = Math.ceil((BOX[1] - wide - G.z0) / G.step); j <= (BOX[3] + wide - G.z0) / G.step; j++) for (let i = Math.ceil((BOX[0] - wide - G.x0) / G.step); i <= (BOX[2] + wide - G.x0) / G.step && i < G.nx; i++) {
         const x = G.x0 + i * G.step, z = G.z0 + j * G.step, d = depthIn(x, z); if (d < -wide || WEST.inside(x, z)) continue; const k = j * G.nx + i, h = offset + quantum * heights[k]; let y = h;
         if (d >= 0) { const g = d < 14 ? groundY(x, z) : Math.min(groundY(x, z), smooth(x, z)); y = g - 0.07 - Math.min(0.42 * d, d < 14 ? 9 : 5); if (g > 0.6) y = Math.max(y, Math.min(g - 0.35, 0.3)); }      // what is land stays above the sea
-        else if (!(z > 1840 && x < 1450 && (BAY.toEdge(paving, x, z) < 30 || BAY.inside(paving, x, z)))) { const e = Math.min(wide, 14 + 3 * Math.abs(h - own(x, z))), g = own(x, z); y = mix(mix(Math.max(h, Math.min(g - 0.1, h + 14)), Math.min(h, g - 0.1), 0.5), h, ss(-d / e)); y = mix(h, d > -5 ? Math.min(y, g - 0.1) : y, free(x, z)); }
+        else if (!(z > 1840 && x < 1450 && (BAY.toEdge(paving, x, z) < 30 || BAY.inside(paving, x, z)))) { const e = Math.min(wide, 14 + 3 * Math.abs(h - own(x, z))), g = own(x, z); y = mix(mix(Math.max(h, Math.min(g - 0.1, h + 14)), Math.min(h, g - 0.1), 0.5), h, ss(-d / e)); y = mix(h, d > -5 ? Math.min(y, g - 0.1) : y, d > -6 && Math.abs(h - g) < 1.5 ? free(x, z, 1.2, 3) : free(x, z)); }
         if (y !== h) heights[k] = clamp(Math.round((y - offset) / quantum), -32768, 32767);
     }
 }

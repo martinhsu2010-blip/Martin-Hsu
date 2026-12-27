@@ -129,7 +129,7 @@ function isles(g, id, lod) {
 }
 const near2 = (P, x, z) => { for (let i = 0; i < P.length; i++) { const a = P[i], b = P[(i + 1) % P.length], dx = b[0] - a[0], dz = b[1] - a[1], t = Math.max(0, Math.min(1, ((x - a[0]) * dx + (z - a[1]) * dz) / (dx * dx + dz * dz))); if (hyp(x - a[0] - dx * t, z - a[1] - dz * t) < 0.15) return true; } return false; };
 // Bands of darker stone across the promenade.
-function prom(g, id) { const s = byId.shore; for (let q = 6; q < s.len - 4; q += 8) { const a = along(s, q), o = s.half + s.sea / 2; if (cellOf(a.x + a.nx * o, a.z + a.nz * o) !== id || !inside(a.x + a.nx * o, a.z + a.nz * o)) continue; const P = (d, e) => [a.x + a.nx * d + a.tx * e, a.z + a.nz * d + a.tz * e], R = [P(s.half + 0.5, -0.35), P(s.half + 0.5, 0.35), P(s.half + s.sea - 0.5, 0.35), P(s.half + s.sea - 0.5, -0.35)]; if (R.some(p => onRoad(p[0], p[1], 0.3))) continue; clipped(g, R, BAND, 0.012, CURB + 0.012); } }
+function prom(g, id) { const s = byId.shore; for (let q = 6; q < s.len - 4; q += 8) { const a = along(s, q), o = s.half + s.sea / 2; if (cellOf(a.x + a.nx * o, a.z + a.nz * o) !== id || !inside(a.x + a.nx * o, a.z + a.nz * o)) continue; const P = (d, e) => [a.x + a.nx * d + a.tx * e, a.z + a.nz * d + a.tz * e], R = [P(s.half + 0.5, -0.35), P(s.half + 0.5, 0.35), P(s.half + s.sea - 0.5, 0.35), P(s.half + s.sea - 0.5, -0.35)]; if (R.some(p => onRoad(p[0], p[1], 0.3))) continue; clipped(g, R, BAND, 0.012, CURB + 0.035); } }
 // From the horizon: the bare ground a little lower, pavements and streets as long strips above each other.
 function horizon(g, id) {
     for (const P of pieces(id, true)) lay(g, id, P, -1.4, turf, 1);
@@ -161,7 +161,7 @@ const BANK = tile(L.GRASS, 0xdcc89a, 40), ROCK = tile(L.STONE, 0xa8a08e, 22);
 function rim(g, id, lod) {
     const [x0, z0, x1, z1] = boxOf(id); if (!crosses(x0 - 1, z0 - 1, x1 + 1, z1 + 1)) return;
     for (let i = 0; i < EDGE.length; i++) {
-        const a = EDGE[i], b = EDGE[(i + 1) % EDGE.length], l = hyp(b[0] - a[0], b[1] - a[1]), t = [(b[0] - a[0]) / l, (b[1] - a[1]) / l], n = Math.ceil(l / (lod === 2 ? 4 : 12)); let o = [-t[1], t[0]]; if (inside((a[0] + b[0]) / 2 + o[0], (a[1] + b[1]) / 2 + o[1])) o = [-o[0], -o[1]];
+        const a = EDGE[i], b = EDGE[(i + 1) % EDGE.length], l = hyp(b[0] - a[0], b[1] - a[1]), t = [(b[0] - a[0]) / l, (b[1] - a[1]) / l], n = Math.ceil(l / (lod === 2 ? 1.6 : 12)); let o = [-t[1], t[0]]; if (inside((a[0] + b[0]) / 2 + o[0], (a[1] + b[1]) / 2 + o[1])) o = [-o[0], -o[1]];
         for (let k = 0; k < n; k++) { const p = [a[0] + t[0] * l * k / n, a[1] + t[1] * l * k / n], q = [a[0] + t[0] * l * (k + 1) / n, a[1] + t[1] * l * (k + 1) / n], mx = (p[0] + q[0]) / 2, mz = (p[1] + q[1]) / 2; if (cellOf(mx, mz) !== id) continue; const e = onRoad(mx, mz, 0.3) ? 0 : CURB; g.side(p, q, v => groundY(...v) - 2.4, v => groundY(...v) + e, o, seaside(mx, mz) ? ROCK : BANK); }
     }
 }

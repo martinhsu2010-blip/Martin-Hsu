@@ -8,7 +8,7 @@ import { context, pergola, seats, SLAB, TERRA } from './villas.js';
 import { SHOP, UP, heightOf, top } from './plan.js';
 
 const { IRON, WOOD, F, clamp, facade, onSide, plinth, hip, flatRoof, cornice, rail, railZ, under, shrub } = P;
-const WALL = [[0xf2e2c4, 0x3f7390], [0xf7f0e2, 0x8a5a3a], [0xe8c79c, 0x2f6a5c], [0xefd2bc, 0x5a4a44], [0xf4ead6, 0x4d6a48], [0xe4bd92, 0x3a4f64], [0xf8f5ec, 0x2e7f86], [0xecd9bd, 0x9a5236]];
+const WALL = [[0xfbf0d8, 0x3f7390], [0xfffbf0, 0x8a5a3a], [0xf4dcb8, 0x2f6a5c], [0xf8e2d2, 0x5a4a44], [0xfcf4e2, 0x4d6a48], [0xf1d4b0, 0x3a4f64], [0xfffdf8, 0x2e7f86], [0xf6e8d0, 0x9a5236]];
 // Openings of a storey: bays of 3.5 m, by turns a pair of glass doors on a balcony and a window.
 function bays(c, l, y, k, side) {
     const { h } = c, n = Math.max(1, Math.round((l - 0.6) / 3.5)), out = []; for (let i = 0; i < n; i++) { const x = 0.3 + (l - 0.6) * (i + 0.5) / n, odd = (i + h.seed + (side ? 1 : 0)) % 2, wide = !side && ((h.kit === 2 || h.kit === 4) || odd) || side && i === n - 1 && n > 2; out.push(wide ? { x, y: y + 0.06, w: 2.1, h: 2.3, k: 'win', v: 2, q: 0, bare: h.col & 1, balcony: 1 } : { x, y: y + 0.8, w: 1.25, h: 1.6, k: h.kit === 3 && k === 1 ? 'arch' : 'win', v: 1, q: 1, bare: 1, shut: l / n > 3.1 && h.col % 3 === 0 && !side ? c.shutter : 0 }); } return out;

@@ -424,7 +424,7 @@ export function installWorld2({ THREE, CANNON, scene, physicsWorld, material, pr
     if (RESORT) RESORT.dig(terrain);
     if (TOKYO) TOKYO.dig(terrain, NET_CITY.roads);
     if (WEST) WEST.dig(terrain, NET_CITY.roads);
-    if (EAST) EAST.dig(terrain, NET_CITY.roads);
+    if (EAST) EAST.dig(terrain, EAST.cut(NET_CITY).roads);
     if (FOREST) FOREST.dig(terrain, { flags: FOREST_FLAGS, TOKYO, WEST, net: NET_CITY, decks: NET_CITY.decks });      // last: it joins what the others have dug
     if (GROW && CBD) GROW.dig(terrain);
     if (NORTH) NORTH.dig(terrain, { net: NET, flags: FOREST_FLAGS });

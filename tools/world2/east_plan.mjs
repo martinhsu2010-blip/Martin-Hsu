@@ -40,6 +40,9 @@ const field = `// Written by tools/world2/east_plan.mjs: heights of the ground o
 // that end there: x, z, direction away from the district, height, slope. Do not edit.
 export const GRID = ${JSON.stringify(G)};
 export const ENDS = ${JSON.stringify(ends.map(e => e.map(v => +v.toFixed(4))))};
+// The same three roads of Golden Shore on their way here: [road, [from which metre on they lie on that city's ground, to which,
+// heights and slopes at both ends]]; its worker does not know them (west.js).
+export const LINKS = ${JSON.stringify(['vice', 'freeway', 'southcoast'].map(id => [id, Object.fromEntries(Object.entries(WEST.linkEnds().get(id)).map(([k, v]) => [k, +v.toFixed(5)]))]))};
 export const GROUND = '${b64([...C].map(v => Math.round(v * 200)))}';
 `;
 if (check) { if (field !== was.field) { console.error('field.js is not what the plan gives'); process.exitCode = 1; } } else writeFileSync(at('field.js'), field);
@@ -52,7 +55,7 @@ const good = h => {
     const R = Q.plotOf(h); if (clash(R)) return false; const c = Math.cos(h.ry), s = Math.sin(h.ry), x0 = -h.w / 2 - h.l, x1 = h.w / 2 + h.r, z0 = -h.d - h.back, P = (u, v) => [h.x + u * c + v * s, h.z - u * s + v * c];
     for (let i = 0; i <= 6; i++) for (let j = 0; j <= 6; j++) { if (i % 6 && j % 6) continue; const [x, z] = P(x0 + (x1 - x0) * i / 6, z0 + (h.yard - z0) * j / 6); if (N.onPave(x, z) || N.onProm(x, z) || N.onRoad(x, z, 0.5) || L.depthIn(x, z) < 3) return false; }
     let lo = 99, hi = -99, a = 99, b = -99; for (let i = 0; i <= 4; i++) { const f = L.base(...P(-h.w / 2 + h.w * i / 4, h.yard)); a = Math.min(a, f); b = Math.max(b, f); for (let j = 0; j <= 3; j++) { const y = L.base(...P(x0 + (x1 - x0) * i / 4, z0 * j / 3)); lo = Math.min(lo, y); hi = Math.max(hi, y); } }
-    if (hi - lo > (h.f === 'mid' ? 4.2 : 6.5) || b - a > (h.f === 'mid' ? 2 : 2.6)) return false; const m = (a + b) / 2; h.pad = h.f === 'mid' ? b * 0.6 + a * 0.4 : clamp((lo + hi) / 2, m - 0.75, m + 0.95); return Math.min(...R.map(p => L.base(...p))) > 2.4 && Math.abs(h.pad - lo) < 5 && Math.abs(h.pad - hi) < 5;
+    if (hi - lo > (h.f === 'mid' ? 4.2 : 8.4) || b - a > (h.f === 'mid' ? 2 : 2.6)) return false; const m = (a + b) / 2; h.pad = h.f === 'mid' ? b * 0.6 + a * 0.4 : clamp((lo + hi) / 2, m - 0.75, m + 0.95); return Math.min(...R.map(p => L.base(...p))) > 2.4 && Math.abs(h.pad - lo) < 5 && Math.abs(h.pad - hi) < 5;
 };
 const near = (x, z, r) => out.filter(o => hyp(o.x - x, o.z - z) < r), R = (a, b, k) => Q.noise(a, b, k);
 function side(s, e, only = '') {
@@ -78,7 +81,7 @@ function side(s, e, only = '') {
         h.col = pick(h.f === 'mid' ? 8 : 10, 'col'); h.roof = Math.floor(R(h.x, h.z, 8) * 4); if (h.f === 'mid') h.n = clamp(Math.round(3.6 + 3.4 * ss((h.z - 1950) / 150) * b + 1.6 * g), 4, 8); h.seed = Math.floor(R(h.x, h.z, 7) * 30000); h.wall = Math.floor(R(h.x, h.z, 9) * 4); h.s = Math.floor(R(h.x, h.z, 10) * 48); out.push(h); claim(Q.plotOf(h)); q += h.w + h.l + h.r + (h.f === 'mid' ? 2 + 7 * (g < 0.3) : 0.35 + (1 - b) * 0.4);
     }
 }
-for (const [id, sides] of [['avenue', [1, -1]], ['shore', [-1]], ['court', [1, -1]], ['drive', [1, -1]], ['citron', [1, -1]], ['terrace', [1, -1]], ['marina', [1, -1]], ['almond', [1, -1]], ['olive', [1, -1]], ['ridge', [1, -1]], ['crest', [1, -1]], ['breeze', [1, -1]]]) for (const e of sides) side(N.byId[id], e);
+for (const [id, sides] of [['avenue', [1, -1]], ['shore', [-1]], ['court', [1, -1]], ['drive', [1, -1]], ['hibiscus', [1, -1]], ['citron', [1, -1]], ['terrace', [1, -1]], ['marina', [1, -1]], ['almond', [1, -1]], ['olive', [1, -1]], ['ridge', [1, -1]], ['crest', [1, -1]], ['breeze', [1, -1]]]) for (const e of sides) side(N.byId[id], e);
 const data = b64(out.flatMap(h => [h.x * 12, h.z * 12, h.ry * 5000, h.w * 50, h.d * 50, 0, h.kit | (h.f === 'mid' ? 256 : 0), h.col | h.roof << 8, h.n | h.s << 8, h.seed, h.yard * 50, h.back * 50, Math.round(h.l * 10) | Math.round(h.r * 10) << 8, h.pad * 100, (h.flip < 0 ? 1 : 0) | h.wall << 1].map(Math.round)));
 const lots = `// Written by tools/world2/east_plan.mjs: the buildings of Palm Harbour, 15 numbers each (see rows() in land.js). Do not edit.\nexport const LOTS = '${data}';\n`;
 if (check) { if (lots !== was.lots) { console.error('lots.js is not what the plan gives'); process.exitCode = 1; } else console.log('plan up to date'); } else { writeFileSync(at('lots.js'), lots); console.log('villas', out.filter(h => h.f === 'villa').length, 'blocks', out.filter(h => h.f === 'mid').length); }

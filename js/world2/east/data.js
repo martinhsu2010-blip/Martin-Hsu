@@ -34,8 +34,10 @@ put('terrace', 'street', 4.2, [[1626, 1936], [1614, 1988], [1612, 2049], [1626, 
 put('marina', 'street', 4.2, [[1732, 1908], [1736, 1968], [1740, 2034], [1766, 2084], [1814, 2124]], { from: 'drive', to: 'shore' });
 put('court', 'street', 3.6, [[1331, 1983], [1400, 1984], [1494, 1990], [1614, 1990], [1735, 1972], [1804, 1938], [1862, 1892], [1912, 1868], [1931, 1856], [1936.6, 1840]], { from: 'almond', half1: 5 });
 put('breeze', 'street', 3.6, [[1868, 1888], [1908, 1908], [1974, 1908]], { from: 'court', to: 'shore' });
+// The upper lane, behind the villas of the drive: a second row of plots between them and Golden Shore.
+put('hibiscus', 'street', 3.6, [[1098, 1829], [1120, 1813], [1160, 1809], [1230, 1822], [1312, 1834], [1410, 1854], [1470, 1863], [1548, 1870], [1580, 1873], [1611, 1870], [1645, 1879], [1680, 1874], [1715, 1861], [1752, 1843], [1798, 1836], [1838, 1832]], { from: 'drive', to: 'drive' });
 export const STREETS = S;
-export const NAMES = { shore: ['Palm Harbour Boulevard', '棕櫚港大道'], avenue: ['Lantana Avenue', '馬纓丹大街'], drive: ['Bougainvillea Drive', '九重葛路'], ridge: ['Ridge Lane', '山脊巷'], crest: ['Crest Lane', '嶺頂巷'], almond: ['Almond Street', '杏仁街'], olive: ['Olive Street', '橄欖街'], citron: ['Citron Street', '香櫞街'], terrace: ['Terrace Street', '露臺街'], marina: ['Marina View Street', '望港街'], court: ['Court Street', '庭院街'], breeze: ['Breeze Street', '微風街'] };
+export const NAMES = { shore: ['Palm Harbour Boulevard', '棕櫚港大道'], avenue: ['Lantana Avenue', '馬纓丹大街'], drive: ['Bougainvillea Drive', '九重葛路'], ridge: ['Ridge Lane', '山脊巷'], crest: ['Crest Lane', '嶺頂巷'], almond: ['Almond Street', '杏仁街'], olive: ['Olive Street', '橄欖街'], citron: ['Citron Street', '香櫞街'], terrace: ['Terrace Street', '露臺街'], marina: ['Marina View Street', '望港街'], court: ['Court Street', '庭院街'], breeze: ['Breeze Street', '微風街'], hibiscus: ['Hibiscus Lane', '朱槿巷'] };
 // Roundabouts on the boulevard: [streets that meet there, radius of the outer kerb, radius of the island].
 export const ROUNDS = [['terrace', 'shore', 20, 8.5], ['avenue', 'shore', 20, 8.5]];
 export const PARKS = [{ x: 1566, z: 2168, r: 38 }, { x: 1722, z: 2134, r: 27 }, { x: 1398, z: 2136, r: 24 }];
