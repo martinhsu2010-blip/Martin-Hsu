@@ -139,10 +139,10 @@ function bridge(g, o, fine) {
     if (!foot && fine) for (const q of [b.s0 + 0.3, b.s1 - 0.3]) for (const s of [1, -1]) { const p = V(q, (W - 0.18) * s, 0), y = deck(b, q); g.turn(p[0], p[2], [[0.42, y - 0.3], [0.42, y + 1.3], [0.52, y + 1.36], [0.52, y + 1.5], [0, y + 1.8]], 4, COPE, Math.PI / 4); }
 }
 // A row of leaves takes light from the sky on both of its sides.
-const row = (g, a, b, y0, t, m, top, h0, h1) => {
+const row = (g, a, b, y0, t, m, top, h0, h1, ridge = false) => {
     const l = hyp(b[0] - a[0], b[1] - a[1]) || 1, nx = -(b[1] - a[1]) / l, nz = (b[0] - a[0]) / l, V = (p, s, y) => [p[0] + nx * t * s, y, p[1] + nz * t * s], q = hash(a[0], a[1]) * 3;
-    for (const s of [1, -1]) { const [p, r, hp, hr] = s > 0 ? [a, b, h0, h1] : [b, a, h1, h0], k = g.count, w = l / 1.4; [[V(p, s, y0), q, 0.7], [V(r, s, y0), q + w, 0.7], [V(r, s, hr), q + w, 0], [V(p, s, hp), q, 0]].forEach(([v, u, e]) => g.vertex(v, nx * s * 0.83, 0.55, nz * s * 0.83, u, e, m)); for (const i of [0, 1, 2, 0, 2, 3]) g.index(k + i); }
-    g.panel(V(a, 1, h0), V(b, 1, h1), V(b, -1, h1), V(a, -1, h0), top);
+    for (const s of [1, -1]) { const [p, r, hp, hr] = s > 0 ? [a, b, h0, h1] : [b, a, h1, h0], k = g.count, w = l / 1.4; [[V(p, s, y0), q, 0.7], [V(r, s, y0), q + w, 0.7], [V(r, ridge ? 0 : s, hr), q + w, 0], [V(p, ridge ? 0 : s, hp), q, 0]].forEach(([v, u, e]) => g.vertex(v, nx * s * 0.83, 0.55, nz * s * 0.83, u, e, m)); for (const i of [0, 1, 2, 0, 2, 3]) g.index(k + i); }
+    if (!ridge) g.panel(V(a, 1, h0), V(b, 1, h1), V(b, -1, h1), V(a, -1, h0), top);
 };
 export const KINDS = {
     bridge,
@@ -166,9 +166,10 @@ export const KINDS = {
     },
     // The body of a row; near the player the vines of plants.js grow round it.
     vines(g, o, fine) {
-        for (const [a, b, y, k, hue] of o.items) { if (!fine && k % 2) continue; const h0 = 1.4 + 0.22 * hash(a[0], a[1]), h1 = 1.4 + 0.22 * hash(b[0], b[1]); row(g, a, b, y + (fine ? 0.78 : -0.1), fine ? 0.16 : 0.55, HUES[hue], TOPS[hue], y + h0, y + h1); }
+        for (const [a, b, y, k, hue] of o.items) { if (!fine && k % 2) continue; const h0 = 1.4 + 0.22 * hash(a[0], a[1]), h1 = 1.4 + 0.22 * hash(b[0], b[1]); row(g, a, b, y + (fine ? 0.78 : -0.1), fine ? 0.16 : 0.8, HUES[hue], TOPS[hue], y + h0, y + h1, !fine); }
     },
-    terrace(g, o) { for (const [a, b, y] of o.items) wallRun(g, a, b, y - 1.1, y + 0.72, 0.26, DRY, COPE); },
+    // From afar a wall is its face and its coping: the hill hides its back.
+    terrace(g, o, fine) { for (const [a, b, y] of o.items) if (!fine) { const l = hyp(b[0] - a[0], b[1] - a[1]) || 1, s = base(a[0] - (b[1] - a[1]) / l, a[1] + (b[0] - a[0]) / l) < y ? 0.3 : -0.3, u = -(b[1] - a[1]) / l * s, v = (b[0] - a[0]) / l * s, [p, q] = s > 0 ? [a, b] : [b, a], V = (e, h) => [e[0] + u, h, e[1] + v]; g.panel(V(p, y - 1.1), V(q, y - 1.1), V(q, y + 0.72), V(p, y + 0.72), DRY); } else wallRun(g, a, b, y - 1.1, y + 0.72, 0.26, DRY, COPE); },
     fence(g, o) { for (const [a, b] of o.items) { const h0 = base(...a) + 0.9, h1 = base(...b) + 0.9, l = hyp(b[0] - a[0], b[1] - a[1]), d = [(b[0] - a[0]) / l, (b[1] - a[1]) / l]; wallRun(g, a, b, Math.min(h0, h1) - 2.2, 0, 0.26, DRY, COPE, h0, h1); ends(g, a, d, h0 - 2, h0, 0.26, DRY); ends(g, b, d, h1 - 2, h1, 0.26, DRY); } },
     cypress(g, o, fine) { for (const [x, y, z, h] of o.items) { g.turn(x, z, (fine ? [[0.15, 0.08], [0.55, 0.17], [0.68, 0.36], [0.56, 0.6], [0.3, 0.82], [0, 0.96]] : [[0.4, 0.05], [1, 0.2], [1.02, 0.42], [0.6, 0.76], [0, 1]]).map(([r, t]) => [r * h / 9, y + h * t]), fine ? 7 : 5, CYPRESS, hash(x, z) * 3); } },
     sign(g, o, fine) {

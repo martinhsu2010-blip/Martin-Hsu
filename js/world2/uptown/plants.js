@@ -99,10 +99,10 @@ export const PLANTS = {
     treeFar(g) { for (const [k, kind] of ['tree', 'blossom'].entries()) { const n = g.count; PLANTS[kind](g, false); for (let i = n; i < g.count; i++) g.mat[i * 4 + 2] += 10 * (k + 1); } },
     // Willow: boughs that rise and curtains of twigs in two rings.
     blossom(g, fine) {
-        const w = wood(0x7d6c54); g.turn(0, 0, [[0.5, -0.25], [0.33, 0.7], [0.27, 2.6], [0.14, 4.9]], fine ? 7 : 4, w);
+        const w = wood(0x7d6c54); g.turn(0, 0, fine ? [[0.5, -0.25], [0.33, 0.7], [0.27, 2.6], [0.14, 4.9]] : [[0.4, -0.25], [0.14, 4.9]], fine ? 7 : 4, w);
         if (fine) for (let i = 0; i < 6; i++) { const a = i * 1.047 + 0.3, c = Math.cos(a), s = Math.sin(a); g.tube([[0, 2.5 + 0.2 * (i % 3), 0], [c * 1.1, 4.8, s * 1.1], [c * 2.3, 5.7, s * 2.3]], 0.09, 3, w); }
         const ring = (n, r, top, l, w, ph, lean) => { for (let i = 0; i < n; i++) { const a = ph + i / n * TAU, c = Math.cos(a), s = Math.sin(a), h = l * (0.86 + 0.14 * Math.sin(i * 2.7)); card(g, 'willow', leaf('willow'), [c * (r + lean), top - h, s * (r + lean)], [-s * w, 0, c * w], [-c * lean, h, -s * lean], [0, 3.6, 0]); } };
-        ring(fine ? 11 : 6, 3, 5.9, 4.7, fine ? 1.15 : 1.9, 0, 0.35); ring(fine ? 8 : 5, 1.7, 7, 3.6, fine ? 1 : 1.5, 0.3, 0.9); ring(fine ? 5 : 3, 0.35, 7.6, 2.6, 1, 0.1, 1.3);
+        ring(fine ? 11 : 6, 3, 5.9, 4.7, fine ? 1.15 : 1.9, 0, 0.35); ring(fine ? 8 : 4, 1.7, 7, 3.6, fine ? 1 : 1.5, 0.3, 0.9); ring(fine ? 5 : 2, 0.35, 7.6, 2.6, 1, 0.1, 1.3);
     },
     blossomFar(g) { PLANTS.blossom(g, false); }
 };
