@@ -33,7 +33,7 @@ import cbd_oldtown_check as oc  # noqa: E402
 subprocess.check_output = _ask
 
 HERE = Path(__file__).parent
-FLAG, WITHOUT, MIB = '?grow=1&uptown=1', '?grow=1', 2 ** 20
+FLAG, WITHOUT, MIB = '?grow=1&uptown=1', '?grow=1&uptown=0', 2 ** 20
 gc.VIEWS = json.loads((HERE / 'uptown_views.json').read_text())
 gc.FLAG, gc.WITHOUT = FLAG, WITHOUT
 gc.session.__defaults__ = (FLAG, *gc.session.__defaults__[1:])      # its default was read before the line above
@@ -168,7 +168,7 @@ assert '-940, -480' in STATE and "'here', -700" in STATE and '[-606, 853]' in ST
 
 def off(a, profile):
     rows, files = {}, {}
-    pairs = [('grow', '?grow=1'), ('plain', '?'), ('alone', '?grow=0&uptown=1')]
+    pairs = [('grow', '?grow=1&uptown=0'), ('plain', '?uptown=0'), ('alone', '?grow=0&uptown=1')]
     pairs = pairs[part(a)[0]::part(a)[1]]
     for name, query in pairs:
         for side in ('head', 'main'):

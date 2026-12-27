@@ -282,3 +282,4 @@
 2026-12-27: released vh-2026-12-27-06: uptown, vineyards and brook park behind ?uptown=1 (D-412).
 2026-12-27: the owner's phone test of -05 passed; vh-2026-12-27-07: Palm Harbour on by default (D-413).
 2026-12-27: released vh-2026-12-27-08: Golden Shore beach and sea behind ?coast=1 (D-414).
+2026-12-27: the owner's phone test of -06 passed; vh-2026-12-27-09: uptown on by default (D-415).
