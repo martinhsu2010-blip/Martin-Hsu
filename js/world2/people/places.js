@@ -134,6 +134,16 @@ const PLACES = {
             lamps: rows([...(P.lamp || []), ...(P.globe || [])], 5, (x, y, z) => [x, y + 4.4, z]), seats: rows(P.bench, 5, (x, y, z, ry) => [x, y + 0.47, z, ry]), cafes: [], beaches: [], base: 0.10, glow: (x, z) => 0.4 * plan.bright(x, z),
             heart: (x, z) => ss((plan.bright(x, z) - 0.25) / 0.33), dim: 0.3, cast: 'west'
         };
+    },
+    // T-051: Palm Harbour.
+    async east(city) {
+        const [N, L, G, plan, P] = await Promise.all([import('../east/net.js'), import('../east/land.js'), import('../east/ground.js'), import('../east/plan.js'), city.people()]);
+        return {
+            box: [...L.BOX], floorAt: (x, z, y) => L.floorAt(x, z, y), crossings: zebras(N, G), ...boxes(city.spots), things: loose(P),
+            walkAt: (x, z) => L.inside(x, z) && !N.onRoad(x, z, 0.12) && (N.onWalk(x, z) || N.onProm(x, z)),
+            lamps: rows([...(P.lamp || []), ...(P.globe || [])], 5, (x, y, z) => [x, y + 4.4, z]), seats: rows(P.bench, 5, (x, y, z, ry) => [x, y + 0.47, z, ry]), cafes: [], beaches: [], base: 0.10, glow: (x, z) => 0.4 * plan.bright(x, z),
+            heart: (x, z) => ss((plan.bright(x, z) - 0.25) / 0.33), dim: 0.3, cast: 'west', spare: [1, 1]      // near and middle bodies on a small phone, where two cities stand round this one
+        };
     }
 };
 // Zebras of tokyo/ and westcoast/: { s, q, w }: street, place on it, width.

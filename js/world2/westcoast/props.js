@@ -147,3 +147,4 @@ export const BASINS = plan => poolsOf(plan).map(p => ({ x: p.x, z: p.z, ry: p.ry
 // Floors above the ground: terraces round the pools, decks and ramps of the lifeguard huts. Rows like those of land.js.
 export const DECKS = plan => { const R = poolsOf(plan).flatMap(p => { const X = p.hx, Z = p.hz, r = (cx, half, z0, z1) => [p.x + Math.cos(p.ry) * cx, p.z - Math.sin(p.ry) * cx, p.ry, half, z0, z1, p.y, p.y]; return [r(0, X + 1.7, Z, Z + 1.6), r(0, X + 1.7, -Z - 1.6, -Z), r(X + 0.85, 0.85, -Z, Z), r(-X - 0.85, 0.85, -Z, Z)]; }); for (const L of layout(plan).cells.values()) for (const p of L) if (p.k === 'hut') R.push([p.x, p.z, p.ry, 1.75, -1.7, 2.6, p.y + 1.84, p.y + 1.84], [p.x, p.z, p.ry, 0.62, -5.4, -1.7, p.y - 0.15, p.y + 1.84]); return R; };
 void 0; void hyp; void lin; void TAU; void CON;
+export { DRAW, BOX };      // T-051: the district in the east (../east/props.js) stands the same things in its streets
