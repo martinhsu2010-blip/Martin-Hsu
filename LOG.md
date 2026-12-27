@@ -276,3 +276,4 @@
 2026-12-27: T-051 spec written and approved (D-406).
 2026-12-27: released vh-2026-12-27-02: people, west quarter, north coast and forest on by default; in-car crowd and headlight fixes (D-407).
 2026-12-27: released vh-2026-12-27-03: more pedestrians, seen farther, peopled ahead of the car (D-408).
+2026-12-27: T-052 spec written and approved (D-409).
