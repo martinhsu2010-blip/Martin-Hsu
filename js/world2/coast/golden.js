@@ -31,7 +31,7 @@ export function layout() {
     for (let z = zA + 20, i = 0; z < zB - 12; z += 47, i++) { const x = sandX(z) + 2.6; if (free(x, z, 1)) put(heavy, 'shower', x, z, E, 1.1); }
     for (let z = zA + 9, i = 0; z < zB - 6; z += 31, i++) { const x = sandX(z) + 2.1; if (free(x, z, 0.6)) put(heavy, 'bin', x, z, E, 0.6, { i }); }
     // Grass on the dunes.
-    for (let z = zA + 4; z < zB - 4; z += 1.7) for (let d = 1.8; d < 21; d += 1.7) { const x = sandX(z) + d + 1.4 * noise(d, z, 31), Z = z + 1.4 * noise(z, d, 32), h = S.dune(x, Z); if (h > 0.17 && noise(x / 3, Z / 3, 33) < 0.2 + 0.8 * h && free(x, Z, 0.5)) put(heavy, 'grass', x, Z, 6 * noise(x, Z, 34), 0, { s: 0.75 + 0.5 * noise(x, Z, 35) }); }
+    for (let z = zA + 4; z < zB - 4; z += 1.95) for (let d = 1.8; d < 21; d += 1.95) { const x = sandX(z) + d + 1.4 * noise(d, z, 31), Z = z + 1.4 * noise(z, d, 32), h = S.dune(x, Z); if (h > 0.17 && noise(x / 3, Z / 3, 33) < 0.2 + 0.8 * h && free(x, Z, 0.5)) put(heavy, 'grass', x, Z, 6 * noise(x, Z, 34), 0, { s: 0.75 + 0.5 * noise(x, Z, 35) }); }
     // The wrack line: shells, pebbles and weed where the highest waves end.
     for (let z = zA + 6; z < zB - 6; z += 2.6) { const x = S.waterline(z) - 5.1 - 1.7 * noise(z / 6, 1, 41); if (!pierAt(x, z, 1)) put(heavy, 'shells', x, z, 6 * noise(x, z, 42), 0); }
     // Camps: umbrella with loungers, chairs or towels round it, towards the water; denser near it and near the bars.

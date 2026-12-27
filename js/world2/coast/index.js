@@ -5,9 +5,9 @@ import { createSea } from './sea.js';
 import { createLight } from './light.js';
 
 // Metres round the eye in which the light things are drawn whole.
-const NEAR = { PHONE_LOW: 20, PHONE_MED: 42, TABLET_MED: 48, DESKTOP: 70 };
+const NEAR = { PHONE_LOW: 20, PHONE_MED: 34, TABLET_MED: 48, DESKTOP: 70 };
 export function installCoast({ THREE: T, scene, profile, water, player, state }) {
-    const low = profile === 'PHONE_LOW', S = beach(), z0 = S.zs[0], z1 = S.zs.at(-1), ends = [z0, z1], out = [0, 0], stats = { ready: false, slices: [], maxSliceMs: 0 }; let kit = null, mine = 0, busy = false;
+    const low = profile === 'PHONE_LOW', S = beach(), z0 = S.zs[0], z1 = S.zs.at(-1), ends = [z0, z1], out = [0, 0], frustum = new T.Frustum(), turned = new T.Matrix4(), inverse = new T.Matrix4(), stats = { ready: false, slices: [], maxSliceMs: 0 }; let kit = null, mine = 0, busy = false;
     const away = (x, z) => Math.hypot(Math.max(0, S.X[0] - 30 - x, x - 2200), Math.max(z0 - z, 0, z - z1));
     // Called by the city while it loads, once its materials are there; job: its workers.
     async function load(job, mats) {
@@ -28,6 +28,6 @@ export function installCoast({ THREE: T, scene, profile, water, player, state })
     function attach(renderer, camera, open) {
         if (!kit) return; if (!stats.ready) { // shown with the city, once its shaders are linked
             if (!open) return; if (!kit.asked) { kit.asked = true; scene.add(kit.group); renderer.compile?.(kit.group, camera, scene); return; } let wait = false; kit.group.traverse(o => { const p = o.material && renderer.properties?.get(o.material).programs; if (p) for (const q of p.values()) if (q.isReady && !q.isReady()) wait = true; }); if (wait) return; kit.group.visible = true; kit.sea.join(true); stats.ready = true; }
-        const { x, y, z } = camera.position, d = Math.hypot(away(x, z), Math.max(0, y - 40)), form = d > 260 ? 'far' : 'near'; kit.sand.detail(form !== 'near', z); kit.sea.detail(form !== 'near', z); const things = d < 450; if (things !== kit.things) kit.light.show(kit.things = things); if (form === 'near') kit.light.lists(camera); }
+        const { x, y, z } = camera.position, d = Math.hypot(away(x, z), Math.max(0, y - 40)), form = d > 260 ? 'far' : 'near'; frustum.setFromProjectionMatrix(turned.multiplyMatrices(camera.projectionMatrix, inverse.copy(camera.matrixWorld).invert())); kit.sand.detail(form !== 'near', z, frustum); kit.sea.detail(form !== 'near', z, frustum); const things = d < 450; if (things !== kit.things) kit.light.show(kit.things = things); if (things) kit.light.look(frustum); if (form === 'near') kit.light.lists(camera); }
     return { load, drop, update, attach, stats, get kit() { return kit; }, get busy() { return busy; }, shore: S };
 }

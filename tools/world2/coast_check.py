@@ -37,7 +37,7 @@ TOOLS = """(() => {
     K.bare = () => { for (const o of K.cars) o.visible = false; };
     // The player stands at the eye, the shadows round it as in the game; people: until the streets and the sand are full.
     K.at = async (v, people = true) => { let grown = performance.now(), most = 0; const [x, , z] = v.p, put = () => { B.x = x; B.z = z; B.y = C.floor(x, z) + 1.22; }; put(); await C.view(C.eye(v)); const Q = w.people, t0 = performance.now();
-        const hour = __VH.STATE.timeOfDay; if (people && Q?.crowd && K.hour !== hour) for (const p of [...Q.crowd.people]) Q.crowd.remove(p); K.hour = hour;
+        const hour = __VH.STATE.timeOfDay; if (people && Q?.crowd && K.hour !== hour) { for (const p of [...Q.crowd.people]) Q.crowd.remove(p); w.update(B.x, B.z, 1 / 30); Q.crowd.fill(Q.stats.wanted); } K.hour = hour;
         if (people && Q) while (performance.now() - t0 < 30000) { put(); w.update(B.x, B.z, 1 / 30); Q.attach(renderer, camera); const k = Q.city; if (k?.state === 'ready' && !k.order.length && Q.stats.inside >= Q.stats.wanted * 0.8 || !k && performance.now() - t0 > 4000) break; if (Q.stats.inside > most || k?.state !== 'ready') { most = Q.stats.inside; grown = performance.now(); } else if (performance.now() - grown > (most ? 2500 : 12000)) break; await C.wait(2); }
         for (let i = 0; i < 20; i++) { put(); w.update(B.x, B.z, 1 / 30); Q?.attach(renderer, camera); } await C.view(C.eye(v)); K.light(v); S.draw(); };
     K.light = v => { const L = K.sun; if (!L) return; const d = L.position.clone().sub(L.target.position); L.target.position.set(v.p[0], 0, v.p[2]); L.position.copy(L.target.position).add(d); L.target.updateMatrixWorld(); L.updateMatrixWorld(); };

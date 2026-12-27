@@ -41,7 +41,7 @@ export function createCrowd({ place, nav, clips, seed, inside, extra, edge: leas
     let night = 0, free = Array.from({ length: inside + extra }, (_, i) => inside + extra - 1 - i), bodies = new Map(), clock = 0;
     const taken = new Set(), used = new Set(), key = (id, v) => id + v;
     // How full a place is by day, 0..1: 1 in the heart of the city, least / inside at its edge.
-    const shore = place.shore || null, SAND = [0.85, 0.13], whole = (x, z) => place.heart ? (least + (inside - least) * place.heart(x, z)) / inside : Math.min(1, place.busy(x, z, 0)), late0 = (x, z) => place.heart ? 1 - place.dim * night : Math.min(1, place.busy(x, z, night)) / whole(x, z);
+    const shore = place.shore || null, SAND = [0.70, 0.13], whole = (x, z) => place.heart ? (least + (inside - least) * place.heart(x, z)) / inside : Math.min(1, place.busy(x, z, 0)), late0 = (x, z) => place.heart ? 1 - place.dim * night : Math.min(1, place.busy(x, z, night)) / whole(x, z);
     // By the sea: full by day, a few at night.
     const level = !shore ? whole : (x, z) => { const s = shore(x, z), v = whole(x, z); return v + (Math.max(v, SAND[0]) - v) * s; }, dark = !shore ? late0 : (x, z) => { const s = shore(x, z), v = late0(x, z); return v + (1 + (SAND[1] - 1) * night - v) * s; };
     // Where one can sit: benches for two, tables with their chairs. spots: [x, y of the seat, z, looking to].
