@@ -285,3 +285,4 @@
 2026-12-27: the owner's phone test of -06 passed; vh-2026-12-27-09: uptown on by default (D-415).
 2026-12-27: released vh-2026-12-27-10: upstream river water as the great river (D-416).
 2026-12-27: the owner's phone tests passed; vh-2026-12-27-11: the beach on by default (D-417).
+2026-12-28: released vh-2026-12-28-12: new map behind ?map2=1 and the other shores behind ?shores=1 (D-418).
