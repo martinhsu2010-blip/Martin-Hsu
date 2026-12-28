@@ -14,7 +14,9 @@ import { placeOf } from './places.js';
 import { createNav } from './nav.js';
 import { createCrowd, phases, REACH } from './crowd.js';
 
-export const FILES = ['index', 'body', 'cast', 'places', 'nav', 'crowd', 'far'].map(f => 'people/' + f + '.js');
+// T-055 (?bodies=1, off by default): people are solid, react to being struck, and are heard; bodies.js. Without it none of that is fetched.
+const BODIES = new URLSearchParams(globalThis.location?.search).get('bodies') === '1' ? await import('./bodies.js').catch(e => { console.error('bodies', e); return null; }) : null;
+export const FILES = ['index', 'body', 'cast', 'places', 'nav', 'crowd', 'far', ...(BODIES ? BODIES.FILES : [])].map(f => 'people/' + f + '.js');
 // inside 60 m in the heart of a city and at its edge; more between 60 and 90 m; bodies in memory; size of the pictures; how many
 // nearest have the sharp ones; near and middle bodies (lean: middle ones where the city itself needs most of the draws); shadows
 export const LEVELS = {
@@ -25,10 +27,11 @@ const NEAR = [12.5, 15], MID = [29, 32], WARM = [1.0, 0.74, 0.48], RATE = [0, 1 
 const hyp = Math.hypot, wait = ms => new Promise(r => setTimeout(r, ms));
 const root = new URL('../../../models/people/', import.meta.url).href;
 
-export function installPeople({ THREE: T, scene, profile = '', player, state, sunVector = null, sunLight = null, sky = null, waterAt = null, shores = null, cities, seed = 41 }) {
+export function installPeople({ THREE: T, scene, profile = '', player, state, sunVector = null, sunLight = null, sky = null, waterAt = null, shores = null, cities, seed = 41, audio = null, vehicles = null }) {
     const device = profile.split('_')[0], L = LEVELS[profile] || LEVELS[device === 'PHONE' ? 'PHONE_MED' : device] || LEVELS.TABLET, extra = L.beyond, rows = L.people + extra, near0 = L.near + L.mid;
     const stats = { ms: 0, attachMs: 0, inside: 0, total: 0, drawn: 0, triangles: 0, textureMB: 0, bytes: 0, files: 0, loads: 0, disposals: 0, over: 0, blocked: 0, maxLoadMs: 0, shared: 0, arrivedMs: 0 };
-    let gen = 0, city = null, kit = null, kept = null, lastX = NaN, lastZ = NaN, night = 0, limit = 1, since = -1;      // since: seconds after an arrival that still waits for its people
+    let gen = 0, city = null, kit = null, kept = null, lastX = NaN, lastZ = NaN, night = 0, dust = null, solid = null, limit = 1, since = -1;      // since: seconds after an arrival that still waits for its people
+    const voice = BODIES?.createVoice({ audio }) || null;
     const custom = new Map();      // places of cities this folder does not know: id -> place
 
     // ---- what stays from city to city: materials (their programs), the patch
@@ -45,6 +48,7 @@ export function installPeople({ THREE: T, scene, profile = '', player, state, su
         const dark = new T.DataTexture(a, S, S, T.RGBAFormat); dark.magFilter = dark.minFilter = T.LinearFilter; dark.needsUpdate = true;
         const plane = new T.PlaneGeometry(1, 1); plane.rotateX(-Math.PI / 2); const patch = new T.InstancedMesh(plane, new T.MeshBasicMaterial({ map: dark, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2, toneMapped: false }), rows);
         patch.name = 'W2 people patch'; patch.frustumCulled = false; patch.matrixAutoUpdate = patch.matrixWorldAutoUpdate = false; patch.renderOrder = 1; patch.count = 0; group.add(patch);
+        if (BODIES) group.add((dust = BODIES.createDust(T)).mesh);
         return kept = { bones, group, list, patch, compiled: 0, far: null };
     }
 
@@ -63,7 +67,7 @@ export function installPeople({ THREE: T, scene, profile = '', player, state, su
         const clips = await loadClips(root); if (mine !== gen) return; k.clips = clips; stats.bytes += clips.bytes; stats.files++; 
         const timed = f => { const t0 = performance.now(), r = f(); stats.maxLoadMs = Math.max(stats.maxLoadMs, performance.now() - t0); return r; }, steps = phases(clips); while (!timed(() => steps.next()).done) { await wait(12); if (mine !== gen) return; }
         kit = timed(materials);
-        k.crowd = createCrowd({ place, nav: k.nav, clips, seed, inside: L.people, extra, edge: L.edge }); scene.add(kit.group);
+        k.crowd = createCrowd({ place, nav: k.nav, clips, seed, inside: L.people, extra, edge: L.edge }); scene.add(kit.group); if (BODIES) solid = BODIES.createBodies({ crowd: k.crowd, nav: k.nav, place, clips, dust, voice, vehicles: vehicles || [], audio, waterAt, most: device === 'PHONE' && profile !== 'PHONE_MED' ? 4 : 8, seed });
         const R = ROSTER[place.cast], ids = Object.keys(R).sort((a, b) => R[b] * (JOBS[b] === 'beach' ? 0.5 : JOBS[b] ? 3 : 1) - R[a] * (JOBS[a] === 'beach' ? 0.5 : JOBS[a] ? 3 : 1)).slice(0, L.bodies); let next = 0; kit.far = createFar(T, kit.bones, ids.length, rows, L.tile); kit.group.add(kit.far.mesh); since = Math.max(since, 0);
         k.state = 'open';
         const one = async () => {
@@ -80,7 +84,7 @@ export function installPeople({ THREE: T, scene, profile = '', player, state, su
     }
     function close() {
         gen++; if (!city) return; const k = city; city = null; stats.disposals++; shown.length = 0;      // or those last on screen keep the whole city alive
-        if (k.crowd) k.crowd.clear(); for (const b of [...k.bodies.values(), ...k.order]) { b.geometry.dispose(); b.map.dispose(); b.mask.dispose(); b.big?.dispose?.(); }
+        solid?.close(); solid = null; if (k.crowd) k.crowd.clear(); for (const b of [...k.bodies.values(), ...k.order]) { b.geometry.dispose(); b.map.dispose(); b.mask.dispose(); b.big?.dispose?.(); }
         if (kit) { scene.remove(kit.group); if (kit.far) { kit.group.remove(kit.far.mesh); kit.far.dispose(); kit.far = null; } for (const v of kit.list) { v.who = null; v.mesh.visible = v.mesh.castShadow = false; v.mesh.geometry = EMPTY; const u = v.mesh.material.people; u.uPeople.value = u.uMask.value = null; } kit.patch.count = 0; kit.bones.texture.dispose(); kit.bones.texture.needsUpdate = true; }
         kit = null; stats.inside = stats.total = stats.drawn = stats.triangles = 0; stats.textureMB = 0; lastX = NaN; since = -1;
     }
@@ -135,20 +139,20 @@ export function installPeople({ THREE: T, scene, profile = '', player, state, su
         // (x, z) is where the player's body is, (u, v) the car's; at the wheel the body stays behind.
         const t0 = performance.now(), driving = state.mode === 'CAR', px = driving ? u : x, pz = driving ? v : z; // A city that has been unloaded has no plan any more: its people go in the same frame.
         if ((city?.towns && (px < city.towns.line) !== (city.id === 'uptown')) || (asked -= dt) <= 0 || city?.inst.state === 'idle') { asked = 0.4; choose(px, pz); }
-        const k = city; if (!k?.crowd || !(dt > 0)) { stats.ms = performance.now() - t0; return; }
+        const k = city; if (!k?.crowd || !(dt > 0)) { voice?.hush(); stats.ms = performance.now() - t0; return; }
         const { nav, crowd: C } = k, me = C.me, y = player.position.y; dt = Math.min(dt, 0.1);
         const leap = lastX === lastX && hyp(px - lastX, pz - lastZ) > Math.max(12, 60 * dt); if (leap) { since = 0; C.clear(); }
         const still = leap || !(lastX === lastX), vx = still ? 0 : (px - lastX) / dt, vz = still ? 0 : (pz - lastZ) / dt;
         // At the wheel the crowd is laid out round a point ahead of the car, so that the street is peopled before one gets there.
         const lead = driving ? Math.min(1.6, 45 / (hyp(vx, vz) || 1)) : 0; me.on = !driving; me.x = px + vx * lead; me.z = pz + vz * lead; me.vx = vx; me.vz = vz; me.y = y;
         const c = C.car; c.on = driving && hyp(vx, vz) > 0.5; c.x = px; c.z = pz; c.vx = vx; c.vz = vz;
-        if (me.on) block(C, dt); lastX = px; lastZ = pz;
+        if (me.on) block(C, dt); solid?.before(px, pz, me, dt, leap); lastX = px; lastZ = pz;
         const coming = since >= 0, done = nav.work(coming ? 5 : 1.2, me.x, me.z, coming ? 64 : REACH.far + 8); nav.trim(me.x, me.z);
         night = sunVector ? Math.min(1, Math.max(0, (0.12 - sunVector.y) / 0.2)) : sky?.night ? 1 : 0; C.setNight(night);
         const wanted = Math.max(1, Math.round(limit * C.wanted(me.x, me.z))); stats.wanted = C.localGoal(wanted);
         // Who arrives finds the street full at once, as soon as enough of the bodies are there; nobody is put in before that.
         if (coming) { since += dt; const all = k.state === 'ready' && !k.order.length; if (done && (all || C.bodies.size >= Math.min(L.bodies, since > 3 ? 5 : 9))) { if (C.fill(wanted, since, 2)) { stats.arrivedMs = Math.round(since * 1000); since = -1; } } }
-        stats.inside = since >= 0 ? 0 : C.update(dt, wanted); stats.total = C.people.length;
+        stats.inside = since >= 0 ? 0 : C.update(dt, wanted); solid?.after(px, pz, hyp(vx, vz), night, dt); stats.total = C.people.length;
         stats.ms = performance.now() - t0;
     }
     // The player does not walk through people: what the step went into somebody is taken back, never more than that, so no wall
@@ -156,14 +160,14 @@ export function installPeople({ THREE: T, scene, profile = '', player, state, su
     function block(C, dt) {
         const p = player.position, w = player.velocity; let hit = false; C.me.push = false;
         for (const q of C.people) {
-            const dx = p.x - q.x, dz = p.z - q.z, d = hyp(dx, dz); if (d > 1 || d < 1e-4 || Math.abs(p.y - q.y - 1) > 1.7) continue; const nx = dx / d, nz = dz / d, in0 = w.x * nx + w.z * nz;
+            const dx = p.x - q.x, dz = p.z - q.z, d = hyp(dx, dz); if (d > 1 || d < 1e-4 || Math.abs(p.y - q.y - 1) > 1.7 || q.held?.state === 'down') continue; const nx = dx / d, nz = dz / d, in0 = w.x * nx + w.z * nz;
             if (in0 < -0.2) { C.me.push = true; const l = hyp(w.x, w.z); C.me.px = w.x / l; C.me.pz = w.z / l; }
-            if (d > 0.58) continue;
+            if (d > 0.58) continue; if (solid && in0 < -0.6) solid.touch(q, -in0, nx, nz);
             const mx = p.x - lastX, mz = p.z - lastZ, into = mx * nx + mz * nz; if (into < 0 && lastX === lastX && hyp(mx, mz) < 1) { p.x -= nx * into; p.z -= nz * into; hit = true; }
             if (in0 < 0) { w.x -= nx * in0; w.z -= nz * in0; hit = true; }
         }
         // Between two people what one gives back may go into the other: then the whole step is taken back.
-        if (hit && lastX === lastX) for (const q of C.people) { const d = hyp(p.x - q.x, p.z - q.z); if (d < 0.55 && Math.abs(p.y - q.y - 1) < 1.7 && d < hyp(lastX - q.x, lastZ - q.z) - 1e-4 && hyp(p.x - lastX, p.z - lastZ) < 1) { p.x = lastX; p.z = lastZ; w.x = w.z = 0; break; } }
+        if (hit && lastX === lastX) for (const q of C.people) { const d = hyp(p.x - q.x, p.z - q.z); if (d < 0.55 && q.held?.state !== 'down' && Math.abs(p.y - q.y - 1) < 1.7 && d < hyp(lastX - q.x, lastZ - q.z) - 1e-4 && hyp(p.x - lastX, p.z - lastZ) < 1) { p.x = lastX; p.z = lastZ; w.x = w.z = 0; break; } }
         if (hit) { stats.blocked++; C.me.x = p.x; C.me.z = p.z; } void dt;
     }
 
@@ -180,7 +184,7 @@ export function installPeople({ THREE: T, scene, profile = '', player, state, su
     const byDistance = (a, b) => a.rank - b.rank, shown = [];
     let clock = 0, last = 0, turn = 0;
     function attach(renderer, camera) {
-        const k = city; if (!k?.crowd || !kit) return; const t0 = performance.now(), dt = Math.min(0.1, last ? (t0 - last) / 1000 : 0.016), C = k.crowd; last = t0; clock += dt;
+        const k = city; if (!k?.crowd || !kit) return; const t0 = performance.now(), dt = Math.min(0.1, last ? (t0 - last) / 1000 : 0.016), C = k.crowd; voice?.listen(camera); last = t0; clock += dt;
         camera.updateMatrixWorld(); frustum(camera); const e = camera.position; const ex = 2 * (e.x - C.eye.x), ez = 2 * (e.z - C.eye.z), far = hyp(ex, ez) > 3; C.eye.dx = far ? 0 : ex; C.eye.dz = far ? 0 : ez; C.eye.x = e.x; C.eye.y = e.y; C.eye.z = e.z; C.eye.planes = planes;
         if (kit.compiled < 2 && k.order.length) {      // the programs first, in the background
             if (!kit.compiled) { kit.compiled = 1; const m = kit.list[0].mesh, b = k.order[0], u = m.material.people; m.geometry = b.geometry; u.uPeople.value = b.map; u.uMask.value = b.mask; m.visible = true; kit.far.show(true); renderer.initTexture(kit.patch.material.map); renderer.compile(kit.group, camera, scene); m.visible = false; kit.far.show(false); }
@@ -196,7 +200,7 @@ export function installPeople({ THREE: T, scene, profile = '', player, state, su
         for (let i = 0; i < near0; i++) { const v = kit.list[i], p = v.who; if (p && !(p.slot === i && p.keeps && p.drawn && C.people.includes(p))) { if (p.slot === i) p.slot = -1; v.who = null; v.mesh.visible = v.mesh.castShadow = false; } }
         let open = 0; shared.begin();
         for (const p of shown) {
-            const l = p.lod, b = p.body; p.dirty += dt; if (!p.drawn || p.dirty >= (l < 2 ? RATE[l] : p.eye < 30 ? 1 / 24 : p.eye < 60 ? 1 / 12 : 1 / 8)) { pose(data, kit.bones.row(p.row), k.clips.parent, b, p.a, p.ta, p.b, p.tb, p.b ? p.mix * p.mix * (3 - 2 * p.mix) : 0); p.dirty = 0; sent = true; } p.drawn = true;
+            const l = p.lod, b = p.body; p.dirty += dt; if (!p.drawn || p.bend && l < 2 || p.dirty >= (l < 2 ? RATE[l] : p.eye < 30 ? 1 / 24 : p.eye < 60 ? 1 / 12 : 1 / 8)) { pose(data, kit.bones.row(p.row), k.clips.parent, b, p.a, p.ta, p.b, p.tb, p.b ? p.mix * p.mix * (3 - 2 * p.mix) : 0); if (p.bend) solid.bent(data, kit.bones.row(p.row), p); p.dirty = 0; sent = true; } p.drawn = true;
             if (night > 0.01) { if ((p.lampT = (p.lampT || 0) - dt) <= 0) { p.lampT = 0.35; p.glowTo = lampLight(k, p); if (!p.glow) p.glow = p.glowTo; } p.glow += (p.glowTo - p.glow) * Math.min(1, 4 * dt); }
             const glow = night > 0.01 ? p.glow * night : 0;
             if (l === 2) shared.put(p, b.tile, glow, p.veil, p.plain = p.eye > (p.plain ? 28 : 31));
@@ -212,7 +216,7 @@ export function installPeople({ THREE: T, scene, profile = '', player, state, su
             if (p.veil < 0.5) continue;
             // The patch lies on the slope of the ground.
             const o = n * 16, q = p.mode === 'sit' ? 0.7 : 0.78; if ((p.slopeT = (p.slopeT || 0) - dt) <= 0) { p.slopeT = p.eye < 30 ? 0.25 : 1; const y1 = k.nav.yAt(p.x + 0.5, p.z), y0 = k.nav.yAt(p.x - 0.5, p.z), z1 = k.nav.yAt(p.x, p.z + 0.5), z0 = k.nav.yAt(p.x, p.z - 0.5); p.gx = Math.abs(y1 - y0) < 0.5 ? y1 - y0 : 0; p.gz = Math.abs(z1 - z0) < 0.5 ? z1 - z0 : 0; }
-            S.fill(0, o, o + 16); S[o] = q; S[o + 1] = p.gx * q; S[o + 5] = 1; S[o + 9] = p.gz * q; S[o + 10] = q; if (p.seat?.[4]) { const c = Math.cos(p.yaw), s = Math.sin(p.yaw); S[o] = c * q; S[o + 2] = -s * q; S[o + 1] = (p.gx * c - p.gz * s) * q; S[o + 8] = s * 1.9; S[o + 10] = c * 1.9; S[o + 9] = (p.gx * s + p.gz * c) * 1.9; } S[o + 12] = p.x; S[o + 13] = p.y - p.dy + 0.018; S[o + 14] = p.z; S[o + 15] = 1; n++;
+            S.fill(0, o, o + 16); S[o] = q; S[o + 1] = p.gx * q; S[o + 5] = 1; S[o + 9] = p.gz * q; S[o + 10] = q; if (p.seat?.[4] || p.held?.long) { const c = Math.cos(p.yaw), s = Math.sin(p.yaw); S[o] = c * q; S[o + 2] = -s * q; S[o + 1] = (p.gx * c - p.gz * s) * q; S[o + 8] = s * 1.9; S[o + 10] = c * 1.9; S[o + 9] = (p.gx * s + p.gz * c) * 1.9; } S[o + 12] = p.x; S[o + 13] = p.y - p.dy + 0.018; S[o + 14] = p.z; S[o + 15] = 1; n++;
         }
         triangles += shared.end(); stats.shared = shared.count;
         kit.patch.count = n; kit.patch.visible = n > 0; if (n) kit.patch.instanceMatrix.needsUpdate = true; if (sent) kit.bones.texture.needsUpdate = true;
@@ -232,7 +236,7 @@ export function installPeople({ THREE: T, scene, profile = '', player, state, su
     // The floor one sees under the player, for index.html; null outside of the city.
     const footAt = (x, z, y) => city?.place && within(city.place.box, x, z, 0) ? city.place.floorAt(x, z, y) : null;
     return {
-        update, attach, close, footAt, stats, LEVEL: L, rows, get textureMB() { return megabytes(); }, get city() { return city; }, get crowd() { return city?.crowd; }, get kit() { return kit; }, get night() { return night; },
+        update, attach, close, footAt, stats, LEVEL: L, rows, get textureMB() { return megabytes(); }, get city() { return city; }, get crowd() { return city?.crowd; }, get kit() { return kit; }, get night() { return night; }, get bodies() { return solid; }, voice,
         // Other cities: people.add('name', place, () => instance). See places.js for what a place is.
         add(id, place) { custom.set(id, place); BOXES[id] = place.box; }, set limit(v) { limit = v; }, get limit() { return limit; },
         jump() { since = 0; if (city?.crowd) city.crowd.clear(); }

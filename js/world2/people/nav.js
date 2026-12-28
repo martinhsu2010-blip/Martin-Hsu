@@ -78,6 +78,16 @@ export function createNav(place) {
         }
         return false;
     }
+    // T-055: anything solid within r metres of a point, furniture too, between a hand above y and the head of somebody there; on roads as well.
+    function solidAt(x, z, y, r) {
+        const list = solids.get(key(Math.floor(x / TILE), Math.floor(z / TILE))); if (!list) return false;
+        for (let i = 0; i < list.length; i++) {
+            const o = list[i]; if (o.c) continue; if (o.q) { if (o.y1 > y + 0.18 && o.y0 < y + 1.8 && x > o.x0 - r && x < o.x1 + r && z > o.z0 - r && z < o.z1 + r && ringGap(o.q, x, z) < r) return true; continue; }
+            if (o[7] < y + 0.18 || o[6] > y + 1.8) continue; const a = x - o[0], b = z - o[1], m = o[8] ? r * 0.5 : r;
+            if (o[8]) { if (a * a + b * b < (o[2] + m) ** 2) return true; continue; } const u = Math.max(0, Math.abs(a * o[4] - b * o[5]) - o[2]), v = Math.max(0, Math.abs(a * o[5] + b * o[4]) - o[3]); if (u * u + v * v < m * m) return true;
+        }
+        return false;
+    }
     function fine(x, z, c) { if (roomAt(x, z) >= 4) return true; if (touches(x, z)) return false; if (place.walkAt(x, z)) return true; if (!c) return false; const u = x - c.a[0], v = z - c.a[1], q = u * c.u[0] + v * c.u[1]; return q > -1 && q < c.l + 1 && Math.abs(v * c.u[0] - u * c.u[1]) < c.half + 0.15; }
     const flatAt = (x, z) => { const t = get(x, z); return !!t && t.state === 2 && t.flat[cell(t, x, z)] === 1; };
     // Free way for one person in a straight line; crossings only where `zebra` allows.
@@ -172,6 +182,6 @@ export function createNav(place) {
     }
     let trimmed = 0;
     function trim(x, z, far = 310) { if (tiles.size < 950 || ++trimmed % 60) return; for (const [k, t] of tiles) if (hyp(t.x + 8 - x, t.z + 8 - z) > far && t.state) { tiles.delete(k); for (const q of t.nodes) if (q.zebra) q.zebra[q.end < 0 ? 'from' : 'to'] = null; } for (const t of tiles.values()) for (const q of t.nodes) q.next = null; }
-    return { work, trim, extend, connected, accessible, touches, fine, flatAt, kindAt, yAt, roomAt, clear, links, hidden, tiles, stats, get ready() { return !job && filed; } };
+    return { work, trim, extend, connected, accessible, touches, solidAt, fine, flatAt, kindAt, yAt, roomAt, clear, links, hidden, tiles, stats, get ready() { return !job && filed; } };
 }
 function ringGap(q, x, z) { let inside = false, d = 1e9; for (let i = 0, j = q.length - 2; i < q.length; j = i, i += 2) { const ax = q[j], az = q[j + 1], dx = q[i] - ax, dz = q[i + 1] - az, t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1))); d = Math.min(d, hyp(x - ax - dx * t, z - az - dz * t)); if ((q[i + 1] > z) !== (q[j + 1] > z) && x < (q[j] - q[i]) * (z - q[i + 1]) / (q[j + 1] - q[i + 1]) + q[i]) inside = !inside; } return inside ? 0 : d; }

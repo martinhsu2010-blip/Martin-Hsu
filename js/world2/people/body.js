@@ -59,6 +59,11 @@ export function pose(out, at, parent, body, a, ta, b, tb, mix) {
         for (let r = 0; r < 12; r += 4) { const m0 = world[o + r], m1 = world[o + r + 1], m2 = world[o + r + 2], b0 = bind, k = o, t = at + o + r; out[t] = m0 * b0[k] + m1 * b0[k + 4] + m2 * b0[k + 8]; out[t + 1] = m0 * b0[k + 1] + m1 * b0[k + 5] + m2 * b0[k + 9]; out[t + 2] = m0 * b0[k + 2] + m1 * b0[k + 6] + m2 * b0[k + 10]; out[t + 3] = m0 * b0[k + 3] + m1 * b0[k + 7] + m2 * b0[k + 11] + world[o + r + 3]; }
     }
 }
+// T-055 (fall.js): the last pose once more, after `change` has moved its joints.
+export function again(out, at, body, change) {
+    change(world); const { bind } = body;
+    for (let o = 0; o < JOINTS * 12; o += 12) for (let r = 0; r < 12; r += 4) { const m0 = world[o + r], m1 = world[o + r + 1], m2 = world[o + r + 2], t = at + o + r; for (let c = 0; c < 4; c++) out[t + c] = m0 * bind[o + c] + m1 * bind[o + 4 + c] + m2 * bind[o + 8 + c]; out[t + 3] += world[o + r + 3]; }
+}
 // Where a joint of the last pose is, in the person's own axes (tests, props).
 export const jointAt = (j, out = [0, 0, 0]) => { out[0] = world[j * 12 + 3]; out[1] = world[j * 12 + 7]; out[2] = world[j * 12 + 11]; return out; };
 
