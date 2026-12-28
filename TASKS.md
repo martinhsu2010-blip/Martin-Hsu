@@ -1047,4 +1047,4 @@ vh-2026-12-27-10 (D-416): new upstream river water; Martin to check on the phone
 vh-2026-12-27-11 (D-417): the beach on by default; the phone test of -08 and -10 passed.
 T-053 (spec 2026-12-28, implementer Codex): new light map and minimap with relief and landmark teleport markers, behind ?map2=1.
 T-054 (spec 2026-12-28, Codex): pedestrian routes and crowd spread.
-T-055 (spec 2026-12-28, Codex, after T-054): solid pedestrians, hit reactions, voices, interface for later fighting; behind ?bodies=1.
+T-055 (spec 2026-12-28, Claude-impl, after T-054): solid pedestrians, hit reactions, voices, interface for later fighting; behind ?bodies=1.

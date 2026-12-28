@@ -1,6 +1,6 @@
-# Codex prompt — T-055: pedestrians with bodies, hit reactions and voices (ready for fighting later)
+# Claude-impl prompt — T-055: pedestrians with bodies, hit reactions and voices (ready for fighting later)
 
-Martin 2026-12-28: "like GTA": pedestrians are solid, collisions have an effect, one hears people when passing a crowd; leave room for NPC-to-NPC and player fights and gunfights later. Step 2, after T-054 is merged. Implementer: **Codex**, one PR on `codex/T-055-bodies`. Never merge, review or release; never touch `sw.js`, docs or `specs/`; no binary assets. `index.html` is H-W2 locked: at most 15 added lines inside `T032-WORLD2-INSTALL` (to hand over the audio context, sound setting and vehicles); `node tools/test/hw2_lock_check.mjs` must pass.
+Martin 2026-12-28: "like GTA": pedestrians are solid, collisions have an effect, one hears people when passing a crowd; leave room for NPC-to-NPC and player fights and gunfights later. Step 2, after T-054 is merged. Implementer: **Claude-impl** (a new Claude Code conversation; follow the AGENTS.md Claude implementer section), one PR on `claude-impl/T-055-bodies`. Never merge, review or release; never touch `sw.js`, docs or `specs/`; no binary assets. `index.html` is H-W2 locked: at most 15 added lines inside `T032-WORLD2-INSTALL` (to hand over the audio context, sound setting and vehicles); `node tools/test/hw2_lock_check.mjs` must pass.
 
 Behind `?bodies=1`, default off; without it the game is as main.
 
