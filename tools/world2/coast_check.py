@@ -8,6 +8,14 @@ cb4   waves: the picture moves with the time and stands still without it; no bla
 cb5   draw calls and triangles of coast_views.json, people included, main beside branch (--part, --query, PROFILE).
 cb6   leaving and coming back gives back every geometry, texture and body.
 shots pictures of the views, noon, sunset and night, main beside branch, into --out (--view, --part).
+Stage 2, the other beaches (?shores=1; coast_shores.json), --part over the beaches, --view for some of them:
+cb7   flag off, and ?coast=0: files, world and pictures as main.
+cb8   on foot and by car from the land over the sand to the water on every beach; what stops a car and what flies.
+cb9   people on every beach by day and night, none in the sea.
+cb10  waves on every beach: they move with the time and stand still without it.
+cb11  draw calls and triangles of every beach and away from the coast, main beside branch; --time: frame times too.
+cb12  beaches that come and go give everything back; what it costs to make one.
+pictures  the views of every beach, noon, sunset, night, main beside branch, into --out.
 Usage: python3 tools/world2/coast_check.py [--only cb2,cb3] [--part 0/4] [PROFILE ...]   (default PHONE_MED)
 CHROMIUM=<path> uses that browser.
 """
@@ -221,16 +229,218 @@ def shots(a, profile):
     return not bad, dict(shots=n, errors=bad[:3])
 
 
-GATES = dict(cb1=cb1, cb2=cb2, cb3=cb3, cb4=cb4, cb5=cb5, cb6=cb6, shots=shots)
+# ---- stage 2: every other beach (?shores=1), views and addresses in coast_shores.json; each group of beaches with the cities it needs.
+SHORES = json.loads((Path(__file__).parent / 'coast_shores.json').read_text())
+# The helpers of the cities' checks, for any address.
+ANY = """(() => {
+    const {world2: w, camera, PLAYER, renderer, STATE, skyAtHour, applySkyParams} = __VH, C = window.C = {};
+    C.towns = ['cbd', 'old', 'bay', 'resort', 'tokyo', 'west', 'forest', 'north', 'east', 'grow', 'uptown', 'shores'].map(k => w[k]).filter(q => q && 'state' in q);
+    C.hour = h => { STATE.timeOfDay = h; applySkyParams(skyAtHour(h)); };
+    C.wait = ms => new Promise(r => setTimeout(r, ms));
+    C.set = v => { PLAYER.body.position.set(v[0], v[1] - 1.55, v[2]); PLAYER.group.visible = false; camera.position.set(v[0], v[1], v[2]); camera.lookAt(v[3], v[4], v[5]); camera.updateMatrixWorld(true); };
+    C.settled = () => C.towns.every(q => q.state === 'idle' || q.settled !== false && q.state !== 'loading');
+    C.until = async test => { const t0 = performance.now(); while (!test() && performance.now() - t0 < 400000) { const p = PLAYER.body.position; w.update(p.x, p.z, 1 / 60); S.draw(); await C.wait(5); } if (!test()) throw Error('timeout: ' + C.towns.map(q => q.state + q.settled)); };
+    C.view = async v => { C.set(v); w.update(v[0], v[2], 1 / 60); C.set(v); S.draw(); await C.until(() => { C.set(v); return C.settled(); }); C.set(v); w.update(v[0], v[2], 0); C.set(v); };
+    C.count = () => { const i = renderer.info; i.autoReset = false; i.reset(); S.draw(); i.autoReset = true; return [i.render.calls, i.render.triangles]; };
+    C.floor = (x, z, y) => w.deckHeightAt(x, z, y) ?? w.heightAt(x, z);
+    C.eye = v => [v.p[0], Math.max(0, C.floor(v.p[0], v.p[2])) + v.p[1], v.p[2], v.p[3], C.floor(v.p[3], v.p[5]) + v.p[4], v.p[5]];
+    C.ms = (n = 7) => { const gl = renderer.getContext(), px = new Uint8Array(4), T = []; for (let i = 0; i < n; i++) { const t0 = performance.now(); S.draw(); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); T.push(performance.now() - t0); } return +T.sort((a, b) => a - b)[n >> 1].toFixed(1); };
+})()"""
+
+
+def anywhere(a, profile, query, viewport=(480, 222), main=False):
+    ctx, page, errors, cdp = t.session(a, profile, query, viewport=viewport, main=main, help=False)
+    page.evaluate(ANY)
+    page.evaluate(TOOLS)
+    return ctx, page, errors, cdp
+
+
+def beaches(a, sandy=False):
+    """The beaches of this part (--part, --view), those of one address together: [(address, [(name, beach), ...]), ...]."""
+    part, parts = map(int, a.part.split('/'))
+    names = [k for k in SHORES['beaches'] if a.view in k and not (sandy and k.startswith('Palm'))]
+    groups = {}
+    for k in names[part::parts]:
+        groups.setdefault(SHORES['queries'][SHORES['beaches'][k]['query']], []).append((k, SHORES['beaches'][k]))
+    return list(groups.items())
+
+
+def each(a, profile, script, sandy=False, people=True, viewport=(320, 148), move=False):
+    out, errors = {}, []
+    for query, group in beaches(a, sandy):
+        ctx, page, more, _ = anywhere(a, profile, query + ('&people=1' if people else '') + '&shores=1', viewport)
+        if move:
+            page.evaluate(t.MOVE)
+        for name, beach in group:
+            out[name] = page.evaluate(script, beach)
+        errors += more
+        ctx.close()
+    return out, errors
+
+
+def cb7(a, profile):
+    """Flag off: every number of the world and the pictures of the beaches as on main; ?coast=0 turns stage 2 off as well."""
+    part, parts = map(int, a.part.split('/'))
+    wrong, files, errors, apart_, counted = [], {}, [], {}, 0
+    for query, name in [('?world=2', 'island'), ('?world=2&bay=1', 'bay'), ('?world=2&resort=1', 'resort'), ('?world=2&west=1&coast=1', 'stage 1'), ('?world=2&bay=1&resort=1&shores=1&coast=0', 'coast=0'), ('', 'default')][part::parts]:
+        rows, pictures = {}, {}
+        for main in (False, True):
+            seen, new = [], a.browser.new_context
+
+            def patched(**kw):
+                c = new(**kw)
+                c.on('request', lambda q: seen.append(q.url.split('?')[0]) if not q.url.startswith('blob:') else None)
+                return c
+            a.browser.new_context = patched
+            address = query.replace('&shores=1&coast=0', '') if main else query
+            try:
+                ctx, page, more, _ = t.session(a, profile, address, help=False, main=main)
+                rows[main] = dict(**page.evaluate(w.STATE), files=len(set(seen)))
+                errors += more
+            finally:
+                a.browser.new_context = new
+            ctx.close()
+            files[name + (' main' if main else '')] = sorted({u.split('/coast/')[1] for u in seen if '/coast/' in u})
+            views = [[k, b['views']['walking height']] for k, b in SHORES['beaches'].items() if b['query'] == name]
+            if name == 'stage 1':      # Golden Shore itself, as it is by default
+                views = [[k, v['p']] for k, v in VIEWS.items() if not v.get('away')][:4]
+            if views:
+                ctx, page, more, _ = anywhere(a, profile, address, main=main)
+                pictures[main] = page.evaluate(SAME, [[k, dict(p=v)] for k, v in views])
+                errors += more
+                ctx.close()
+        counted = len(rows[True])
+        wrong += [(name, k, rows[False][k], rows[True][k]) for k in rows[True] if rows[False][k] != rows[True][k]]
+        if files[name] != files[name + ' main']:
+            wrong.append((name, 'files', files[name], files[name + ' main']))
+        for k, v in pictures.get(True, {}).items():
+            q = apart_[k] = apart(pictures[False][k][1], v[1])
+            if pictures[False][k][0] != v[0] or q[0] > GRAIN[0] or q[1] > GRAIN[1]:
+                wrong.append((name, 'picture', k, pictures[False][k][0], v[0], q))
+    return not wrong and not errors, dict(part=a.part, values=counted, pictures=apart_, coastFiles=files, wrong=wrong[:4], errors=errors[:3])
+
+
+# On foot from the land over the sand into the water and out; by car from the land to the wet sand; what stops it and what flies.
+SANDS = """async beach => {
+    const {world2: w, INPUT} = __VH, F = await import('/js/world2/coast/frame.js'), b = H.b, out = {foot: 0, rides: 0, low: 9, gap: 0, flown: 0, stopped: 0}, bad = [], mid = (beach.from + beach.to) / 2, at = (s, a) => F.place(s, a, [0, 0]), all = w.shores.list.filter(q => q.strand.a0 >= beach.from && q.strand.a1 <= beach.to);
+    const near = async a => { const [x, z] = at(-8, a); await C.view([x, C.floor(x, z) + 1.7, z, x + 1, 1, z]); }, of = a => all.find(q => a >= q.strand.a0 && a < q.strand.a1);
+    // Whether a row of the beach is free of things, not under a road on a bridge, and free of what the city has there.
+    const clear = (a, from, to, r) => { const S = of(a)?.S; if (!S) return false; const k = of(a); for (let s = from; s <= to; s += 1) { const [x, z] = at(s, a); if ([-2, 0, 2].some(e => w.deckHeightAt(x + e, z) !== null && w.deckHeightAt(x + e, z) > w.heightAt(x + e, z) + 1)) return false; for (let i = 0; i < k.things.length; i += 3) if (Math.hypot(k.things[i] - x, k.things[i + 1] - z) < r + k.things[i + 2]) return false; for (const p of k.items) if (p.k !== 'towel' && Math.hypot(p.x - x, p.z - z) < r + 0.9) return false; for (const g of [...k.spots, ...(w.bay?.spots || []), ...(w.resort?.spots || [])]) for (let i = 0; i < g.items.length; i += 7) if (Math.hypot(g.items[i] - x, g.items[i + 2] - z) < r + Math.hypot(g.items[i + 3], g.items[i + 5]) && g.items[i + 1] + g.items[i + 4] > C.floor(x, z) + 0.2 && g.items[i + 1] - g.items[i + 4] < C.floor(x, z) + 2) return false; } return true; };
+    const ride = (from, to, v, limit = 700) => { const [x, z] = from, dx = to[0] - x, dz = to[1] - z, far = Math.hypot(dx, dz), yaw = Math.atan2(dx, dz), ST = __VH.STATE, was = [ST.mode, ST.currentVehicle]; ST.mode = 'CAR'; ST.currentVehicle = {chassisBody: b}; M.car(x, z, yaw, v); let run = 0, gap = 0, n = 0; for (; n < limit && run < far; n++) { INPUT.forward = Math.hypot(b.velocity.x, b.velocity.z) < v; b.quaternion.setFromEuler(0, yaw, 0); b.angularVelocity.setZero(); H.step(); w.shores.update(b.position.x, b.position.z, b.position.x, b.position.z, false, 1 / 60); run = ((b.position.x - x) * dx + (b.position.z - z) * dz) / far; if (n > 40) gap = Math.max(gap, Math.abs(H.tire() - C.floor(b.position.x, b.position.z, b.position.y))); } M.stop(); ST.mode = was[0]; ST.currentVehicle = was[1]; const hit = run >= far ? 0 : __VH.physicsWorld.contacts.filter(c => c.bi === b || c.bj === b).map(c => { const o = c.bi === b ? c.bj : c.bi; return [o.mass, ...[o.position.x, o.position.y, o.position.z, b.position.x, b.position.z].map(v => +v.toFixed(1)), o.shapes.length]; }).slice(0, 2); return {hit, done: run >= far, gap: +gap.toFixed(2), run: +run.toFixed(1), far: +far.toFixed(1)}; };
+    const step = (beach.to - beach.from) / 5, rows = []; for (let k = 0; k < 5; k++) { await near(beach.from + (k + 0.5) * step); for (let q = 0; q < step * 0.9; q += 1.5) { const a = beach.from + k * step + 4 + q, S = of(a)?.S; if (!S || S.waterline(a) - S.innerAt(a) < 9 || !clear(a, S.innerAt(a) + 0.5, S.waterline(a) + 2, 1.3)) continue; rows.push(a);
+        const inner = S.innerAt(a) + (S.strand.wall ? 3.4 : S.strand.city === 'resort' ? 1.5 : -8), W = S.waterline(a), pts = []; for (let s = inner; s < W + 3; s += 3) pts.push(at(s, a)); const r = M.walk([...pts, ...pts.slice().reverse()], C.floor(...pts[0]), null, 2600); out.foot++; out.low = Math.min(out.low, r.low); if (!r.done || r.low < -0.3) bad.push(['foot', +a.toFixed(1), r]);
+        const i2 = inner + (S.strand.wall ? 4 : 1.5), e = W - 5; if (e - i2 > (S.strand.city ? 4.5 : 7)) for (const [p, q] of [[at(i2, a), at(e, a)], [at(e, a), at(i2, a)]]) { const d = ride(p, q, 6); out.rides++; out.gap = Math.max(out.gap, d.gap); if (!d.done || d.gap > 0.6) bad.push(['ride', +a.toFixed(1), d]); } break; } }
+    out.rows = rows.length; if (rows.length < Math.min(3, Math.floor((beach.to - beach.from) / 44))) bad.push(['few free rows', rows.length]);
+    // A light thing gives way and lies on the sand afterwards; a tower does not.
+    let tried = 0; for (const k of all) { const light = k.kit?.light; if (!light) continue; for (const p of k.items.filter(q => q.k === 'cooler' || q.k === 'chair')) { if (tried > 1) break; const a = p.a, i = k.items.indexOf(p); await near(a); const e = [Math.cos(p.ry), -Math.sin(p.ry)], A = [p.x - e[0] * 7, p.z - e[1] * 7], B2 = [p.x + e[0] * 5, p.z + e[1] * 5]; if (w.shores.over(...A) === null || w.shores.over(...B2) === null || k.spots.some(s => { for (let j = 0; j < s.items.length; j += 7) for (let u = -8; u <= 7; u++) if (Math.hypot(s.items[j] - p.x - e[0] * u, s.items[j + 2] - p.z - e[1] * u) < 2 + Math.hypot(s.items[j + 3], s.items[j + 5])) return true; return false; })) continue; tried++; ride(A, B2, 8, 300); for (let n = 0; n < 200; n++) light.fly(1 / 40); if (light.gone(i)) out.flown++; else bad.push(['not moved', p.k, +a.toFixed(1)]); } if (tried > 1) break; }
+    for (const k of all) for (const s of k.spots) for (let j = 0; j < s.items.length && out.stopped < 1; j += 7) if (s.items[j + 1] + s.items[j + 4] > 1.4 && s.items[j + 1] - s.items[j + 4] < 0.6 && s.items[j + 4] > 0.5) { const [x, z] = [s.items[j], s.items[j + 2]], r = [0, 0]; if (!F.solve(x, z, Math.round(F.iOf(mid)), r) && !k.S.find(x, z, r)) continue; k.S.find(x, z, r); const n = F.toSea(r[1], [0, 0]), A = [x - n[1] * 9, z + n[0] * 9], B2 = [x + n[1] * 6, z - n[0] * 6]; if (w.shores.over(...A) === null || w.shores.over(...B2) === null) continue; await near(r[1]); const d = ride(A, B2, 8, 360); out.stopped++; if (d.done) bad.push(['through', d, x, z]); }
+    M.stop(); return {...out, bad: [bad.length, ...bad.slice(0, 4)]};
+}"""
+
+
+def cb8(a, profile):
+    rows, errors = each(a, profile, SANDS, sandy=True, people=False, move=True)
+    return all(not r['bad'][0] for r in rows.values()) and not errors, dict(part=a.part, **rows, errors=errors[:3])
+
+
+CROWD = """async beach => {
+    const {world2: w, PLAYER, renderer, camera} = __VH, B = PLAYER.body.position, near = beach.views['walking height'], out = {}, bad = [];
+    for (const h of [13, 21.5]) { C.hour(h); await K.at({p: near}); const Q = w.people, seen = new Set(); let sea = 0, off = 0, most = 0, sum = 0, looks = 0; const acts = {};
+        for (let i = 0; i < 300; i++) { B.x = near[0]; B.z = near[2]; B.y = C.floor(near[0], near[2]) + 1.22; w.update(B.x, B.z, 1 / 20); Q.attach(renderer, camera); if (i % 12 === 0) { looks++; for (const p of Q.crowd.people) { const k = w.shores.list.find(q => q.S && !q.S.bare && q.S.at(p.x, p.z) !== null); if (!k) { const u = w.waterAt?.(p.x, p.z); if (u && u.kind === 'sea' && p.y < 0.2 && !p.seat) { sea++; bad.push(['at sea', h, +p.x.toFixed(1), +p.z.toFixed(1), +p.y.toFixed(2)]); } continue; } sum++; seen.add(p); const y = k.S.at(p.x, p.z), g = -k.S.where[0]; if (p.y < y + 0.1 && (g < 1 || y < 0.03)) { sea++; bad.push(['sea', h, p.act, +p.x.toFixed(1), +p.z.toFixed(1), +g.toFixed(2)]); } if (!p.seat && !p.fall) { const d = Math.abs(p.y - C.floor(p.x, p.z, p.y)); most = Math.max(most, d); if (d > 0.14) { off++; bad.push(['height', h, +p.x.toFixed(1), +p.z.toFixed(1), +d.toFixed(2)]); } } if (i === 288) { const m = p.mode === 'walk' ? 'walk' : p.act || p.mode || 'stand'; acts[m] = (acts[m] || 0) + 1; } } } if (i % 60 === 0) await C.wait(1); }
+        out[h] = {people: Q.stats.inside, wanted: Q.stats.wanted, onTheSand: Math.round(sum / looks), followed: seen.size, inTheSea: sea, offTheFloor: off, mostOffM: +most.toFixed(3), acts}; }
+    const [d, n] = [out[13], out[21.5]]; if (d.onTheSand < 12) bad.push(['empty by day', d.onTheSand]); if (n.onTheSand > 0.45 * d.onTheSand) bad.push(['full at night', n.onTheSand]); if (Object.keys(d.acts).length < 4) bad.push(['one thing only', d.acts]);
+    return {day: d, night: n, bad: [bad.length, ...bad.slice(0, 5)]};
+}"""
+
+
+def cb9(a, profile):
+    rows, errors = each(a, profile, CROWD, sandy=True)
+    return all(not r['bad'][0] for r in rows.values()) and not errors, dict(part=a.part, **rows, errors=errors[:3])
+
+
+# And the chart of the sea has no single row or column of shallow water in the deep: it would show as a line across the sea.
+SURF = """async beach => { const bad = [], move = []; let still = 0; for (const [n, p] of Object.entries(beach.views).slice(1)) for (const h of [13, 18.6, 21.5]) { C.hour(h); await K.at({p}, false); const shot = q => { K.time.value = q; return new Uint8ClampedArray(K.pixels()); }, T = 50 + h, a = shot(T), b = shot(T), c = shot(T + 1.5), s = K.apart(a, b)[0], m = K.apart(a, c); let last = null, jump = 0, dark = 0; for (let k = 0; k < 6; k++) { const q = shot(T + k / 30); if (last) jump = Math.max(jump, K.apart(last, q)[0]); last = q; let d = 0; for (let i = 0; i < q.length; i += 4) if (q[i] + q[i + 1] + q[i + 2] === 0) d++; dark = Math.max(dark, d / (q.length / 4)); }
+    still = Math.max(still, s); move.push([n, h, ...m, +jump.toFixed(2)]); if (s > 0.02) bad.push(['stands not still', n, h, s]); if (n === 'waterline' && (h > 20 ? m[0] < 0.1 : m[1] < (h > 15 ? 0.015 : 0.02))) bad.push(['no motion', n, h, m]); if (jump > 3) bad.push(['flicker', n, h, jump]); if (dark > 0.02) bad.push(['black', n, h, dark]); } let sea; __VH.scene.traverse(o => { if (o.name === 'W2 water sea') sea = o; }); const {data: A, width: nx, height: nz} = sea.material.uniforms.uChart.value.image, h = v => { const e = (v >> 10) & 31, m = v & 1023; return (v >> 15 ? -1 : 1) * (e ? 2 ** (e - 15) * (1 + m / 1024) : 2 ** -14 * m / 1024); }; let lines = 0; for (let k = nx; k < nx * (nz - 1); k++) for (const q of [1, nx]) if (h(A[k * 4]) > 30 && Math.min(h(A[(k - q) * 4 + 2]), h(A[(k + q) * 4 + 2])) > 6 && h(A[k * 4 + 2]) < Math.min(h(A[(k - q) * 4 + 2]), h(A[(k + q) * 4 + 2])) - 3) lines++; if (lines) bad.push(['shallow lines in the deep', lines]); return {still, move, lines, bad}; }"""
+
+
+def cb10(a, profile):
+    rows, errors = each(a, profile, SURF, people=False, viewport=(480, 222))
+    return all(not r['bad'] for r in rows.values()) and not errors, dict(part=a.part, **rows, errors=errors[:3])
+
+
+LOOK = """async ([views, hours, time]) => { const out = []; for (const [n, p, away] of views) for (const h of hours) { C.hour(h); await K.at({p}); K.bare(); const s = __VH.world2.people?.stats, c = C.count(); out.push([n, h, ...c, s?.inside ?? 0, s?.draws ?? 0, Math.round(s?.triangles ?? 0), time && h < 20 ? C.ms() : 0, !!away]); } return out; }"""
+
+
+def cb11(a, profile):
+    """Draw calls, triangles and, with --time, the time of a frame at every view of every beach, main beside branch, and away from the coast."""
+    hours, rows, over, errors, (calls, triangles) = [float(h) for h in a.hours.split(',')], [], [], [], LIMIT[profile]
+    jobs = [(q, [[n + ': ' + k, v, 0] for n, b in group for k, v in b['views'].items()]) for q, group in beaches(a)]
+    part, parts = map(int, a.part.split('/'))
+    for name, (group, p) in list(SHORES['away'].items())[part::parts]:
+        if a.view in 'away: ' + name:
+            jobs.append((SHORES['queries'][group], [['away: ' + name, p, 1]]))
+    if a.time and part == 0:
+        jobs.append(('?world=2&west=1&coast=1', [['Golden Shore: ' + k, VIEWS[k]['p'], 0] for k in ('from the car', 'walking height', 'waterline')]))
+    if a.all:       # every city at once, as in the game: slow without a GPU, one page for all of them
+        jobs = [('?people=1', [v for _, views in jobs for v in views if not v[0].startswith('Golden')])]
+    for query, views in jobs:
+        got = {}
+        for main in (True, False):
+            ctx, page, more, _ = anywhere(a, profile, query + ('' if a.all else '&people=1') + ('' if main else '&shores=1'), viewport=(844, 390), main=main)
+            got[main] = page.evaluate(LOOK, [views, hours, a.time])
+            errors += more
+            ctx.close()
+        for m, b in zip(got[True], got[False]):
+            row = dict(view=m[0], hour=m[1], main=m[2:4], branch=b[2:4], people=[m[4], b[4]], **({'ms': [m[7], b[7]]} if m[7] else {}))
+            if m[8]:
+                row['more'] = [b[2] - b[5] - m[2] + m[5], b[3] - b[6] - m[3] + m[6]]
+            rows.append(row)
+            if (row['more'][0] > AWAY[0] or row['more'][1] > AWAY[1]) if m[8] else (b[2] > calls or b[3] > triangles):
+                over.append(row)
+    return not over and not errors, dict(part=a.part, limit=[calls, triangles], awayLimit=AWAY, over=over, rows=rows, errors=errors[:3])
+
+
+# Beaches of the island come and go with the distance, those of a city with their city: what they cost to make, and what stays behind.
+COME = """async beach => { const {world2: w, renderer, physicsWorld, scene} = __VH, out = [], p = beach.views['walking height'], Z = w.shores; for (let i = 0; i < 4; i++) { await K.at({p}, false); const live = Z.list.filter(b => b.kit).length, ms = Z.stats.loads.slice(-live), slice = +Z.stats.maxSliceMs.toFixed(1); await C.view([-300, 60, 300, -200, 20, 300]); for (let k = 0; k < 30; k++) { w.update(-300, 300, 1 / 10); S.draw(); await C.wait(3); } let n = 0; scene.traverse(() => n++); out.push([live, Z.list.filter(b => b.kit).length, renderer.info.memory.geometries, renderer.info.memory.textures, physicsWorld.bodies.length, n, Z.stats.live, ms, slice]); } return {rounds: out, chartMs: Math.round(Z.stats.chartMs), worker: Z.stats.worker}; }"""
+
+
+def cb12(a, profile):
+    a.view = a.view or 'north west'
+    rows, errors = each(a, profile, COME, people=False)
+    good = all(all(q[0] and not q[1] and not q[6] for q in r['rounds']) and r['rounds'][2][2:6] == r['rounds'][3][2:6] for r in rows.values())
+    return good and not errors, dict(**rows, note='beaches there, left behind; geometries, textures, bodies, objects, bodies of beaches; [beach, ms to make], longest slice ms', errors=errors[:3])
+
+
+def pictures(a, profile):
+    """The three views of every beach at noon, sunset and night, main beside branch, into --out (--part, --view)."""
+    out, n, bad = Path(a.out), 0, []
+    out.mkdir(parents=True, exist_ok=True)
+    for query, group in beaches(a):
+        for main in (False, True):
+            ctx, page, errors, _ = anywhere(a, profile, query + '&people=1' + ('' if main else '&shores=1'), viewport=(960, 540), main=main)
+            for name, beach in group:
+                for k, v in beach['views'].items():
+                    for tag, hour in (('noon', 13), ('sunset', 18.6), ('night', 21.5)):
+                        data = page.evaluate('async ([p, h]) => { C.hour(h); await K.at({p}); K.bare(); return K.shot(); }', [v, hour])
+                        (out / f"{name.split(' (')[0].replace(' ', '-')}--{k.replace(' ', '-')}--{tag}--{'main' if main else 'branch'}.jpg").write_bytes(base64.b64decode(data.split(',')[1]))
+                        n += 1
+            bad += errors
+            ctx.close()
+    return not bad, dict(part=a.part, shots=n, errors=bad[:3])
+
+
+GATES = dict(cb1=cb1, cb2=cb2, cb3=cb3, cb4=cb4, cb5=cb5, cb6=cb6, cb7=cb7, cb8=cb8, cb9=cb9, cb10=cb10, cb11=cb11, cb12=cb12, shots=shots, pictures=pictures)
 
 
 def main():
     p = argparse.ArgumentParser()
-    p.add_argument('--only', default=','.join(k for k in GATES if k != 'shots'))
+    p.add_argument('--only', default=','.join(k for k in GATES if k not in ('shots', 'pictures')))
     p.add_argument('--part', default='0/1')
     p.add_argument('--view', default='')
     p.add_argument('--hours', default='13,21.5')
     p.add_argument('--query', default=CITY, help="cb5: the address without &coast=1; '' is the default address with every city")
+    p.add_argument('--all', action='store_true', help='cb11: the default address, with every city (many minutes)')
+    p.add_argument('--time', action='store_true', help='cb11: frame times as well; run it alone')
     p.add_argument('--out', default='coast_shots')
     p.add_argument('profiles', nargs='*')
     a = p.parse_args()

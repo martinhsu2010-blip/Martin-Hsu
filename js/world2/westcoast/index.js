@@ -29,12 +29,12 @@ export function mapLayer() {
     return { streets: S, bulbR: 0, greens: PARKS.flatMap(q => [0, 0.785].map(a => [q.x, q.z, a, q.r * 1.7, q.r * 1.7])), buildings: p.houses.filter(h => h.w * h.d > 90).map(mid), water: { colour: [226, 206, 160], box: [REGION[0], REGION[2], REGION[1], REGION[3]], inside: (x, z) => onSand(x, z) && inside(x, z) } };
 }
 
-export function installWest({ THREE: T, CANNON: C, scene, physicsWorld, profile = '', material = null, sunVector = null, sunLight = null, bodyCap = null, sky = null, water = null, player = null, game = null }) {
+export function installWest({ THREE: T, CANNON: C, scene, physicsWorld, profile = '', material = null, sunVector = null, sunLight = null, bodyCap = null, sky = null, water = null, player = null, game = null, shores = null }) {
     const device = profile.split('_')[0], low = profile === 'PHONE_LOW', size = low ? 128 : 256, [NEAR, MID, MARKS, FAR, ROOM] = LEVELS[profile] || LEVELS[device === 'PHONE' ? 'PHONE_MED' : device] || LEVELS.TABLET;
     const stats = { builds: 0, disposals: 0, maxSliceMs: 0, maxStep: '', slices: [], planMs: 0, loadMs: 0, live: 0, peak: 0, dropped: 0, bodiesMade: 0, ready: false, pending: 0, overflow: 0, triangles: 0, uploads: 0, uploadedMB: 0, vertices: 0, peakVertices: 0, indices: 0, texture: size * 4, worker: true };
     let state = 'idle', plan = null, kit = null, kept = null, renderer = null, view = null, hemi = null, gen = 0, began = 0;
 
-    const coast = SHORE ? SHORE.installCoast({ THREE: T, scene, profile, water, player, state: game }) : null;
+    const coast = SHORE ? SHORE.installCoast({ THREE: T, scene, profile, water, player, state: game, shores }) : null;
 
     // ---- jobs: on two workers (one of them paints), or here a slice per frame.
     let workers = [null, null], serial = 0, slow = [], current = null, jobs = null, sorry = false;

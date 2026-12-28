@@ -18,7 +18,7 @@ function sand(low) {
     return { pos, nor, at, ...weave(R, COLS, low ? 2 : 1, 1, [4, 3]) };
 }
 // Two sets of triangles over a net, fine and coarse (from afar), one after the other. Cut from (row, column) to (next row, next column).
-function weave(R, C, r, c, far) {
+export function weave(R, C, r, c, far) {
     const list = (dr, dc) => { const I = [], step = (n, d) => { const a = []; for (let i = 0; i < n - 1; i += d) a.push(i); a.push(n - 1); return a; }, J = step(R, dr), K = step(C, dc); for (let j = 1; j < J.length; j++) for (let i = 1; i < K.length; i++) { const a = J[j - 1] * C + K[i - 1], b = J[j - 1] * C + K[i], d = J[j] * C + K[i - 1], e = J[j] * C + K[i]; I.push(a, d, e, a, e, b); } return I; }, near = list(r, c), wide = list(...far), index = new Uint32Array(near.length + wide.length); index.set(near); index.set(wide, near.length); return { index, near: near.length, far: wide.length, rows: R, step: [r, far[0]] };
 }
 // The water: the columns of the sand from where the waves run up, then on over the deep to a straight line where the old sheet takes over.

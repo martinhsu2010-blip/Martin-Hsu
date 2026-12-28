@@ -133,7 +133,7 @@ export function installBay({ THREE: T, CANNON: C, scene, physicsWorld, profile =
     }
     function* steps() {
         state = 'loading';
-        step = 'plan'; const plan = yield job('plan');
+        step = 'plan'; const plan = yield job('plan'), shores = !!globalThis.__SHORES; if (shores) plan.props.sunbed = [];      // T-052 stage 2: the beach is that of ../coast/
         const ground = groundIndex(plan.blocks); setKerbs(ground.kerbed); setBasins(basinsOf(plan.water));
         city = Object.assign(plan, ground); bodies = new Array(plan.spots.length).fill(null); live = new Uint8Array(plan.spots.length); stats.planMs = plan.planMs; lastX = NaN;
         const [paint, map, data] = yield Promise.all([job('paint', { size }), job('cityMap'), job('water', { fine })]); step = 'materials';
@@ -150,9 +150,9 @@ export function installBay({ THREE: T, CANNON: C, scene, physicsWorld, profile =
         mats.shared.uTime = kit.fountains.time;
         for (const m of [mats.solid, mats.leaf, mats.ground]) m.uniforms.uTime = kit.fountains.time;
         yield; step = 'canal';
-        kit.canal = canalMesh(T, { shared: Object.fromEntries(['uSunDir', 'uSunCol', 'uSky', 'uGround', 'uHorizon', 'uZenith', 'uNight'].map(k => [k, mats.shared[k]])), noise: kit.fountains.noise, time: kit.fountains.time, map: cityMap, mirror: mirror.glsl, kept: mats.water });
+        kit.canal = canalMesh(T, { shared: Object.fromEntries(['uSunDir', 'uSunCol', 'uSky', 'uGround', 'uHorizon', 'uZenith', 'uNight'].map(k => [k, mats.shared[k]])), noise: kit.fountains.noise, time: kit.fountains.time, map: cityMap, mirror: mirror.glsl, kept: mats.water, shores });
         for (const m of [...kit.canal.meshes, ...kit.fountains.meshes]) add(m);
-        for (const [name, args, mat, options] of [['ground', {}, mats.ground, { receive: true, order: -2 }], ['works', { fine }, mats.solid, { order: -4 }], ['skyline', { fine }, mats.solid, { order: -5 }], ['shade', {}, null, { cast: true }]]) {
+        for (const [name, args, mat, options] of [['ground', shores ? { shores } : {}, mats.ground, { receive: true, order: -2 }], ['works', { fine }, mats.solid, { order: -4 }], ['skyline', { fine }, mats.solid, { order: -5 }], ['shade', {}, null, { cast: true }]]) {
             const p = yield job(name, args); step = name;
             if (name === 'ground') { const m = dress(new T.Mesh(once(geometry(T, p, EVERY)), mat), name, options); m.tris = p.index.length / 3; add(m); }
             else if (name === 'shade') { const g = once(geometry(T, p, EVERY)); const m = dress(new T.Mesh(g, mats.ghost ||= new T.MeshBasicMaterial({ colorWrite: false, depthWrite: false })), name, options); m.tris = p.index.length / 3; add(m); }

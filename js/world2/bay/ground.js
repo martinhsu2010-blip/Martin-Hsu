@@ -18,7 +18,7 @@ function inset(P, m) {
 const GREEN = { crest: 5, upper: 4, verge: 3, east: 4 }, SKIN = { centre: M.plaza, gardens: M.plaza, corniche: tile(L.PLAZA, 0xf3f7f8, 44), quayW: M.paving, quayM: M.paving, quayE: M.paving };
 
 // ---- everything flat, in one mesh with the ground material
-export function* buildGround(g, city) {
+export function* buildGround(g, city, shores = false) {      // shores: the beach is that of ../coast/ (T-052 stage 2)
     const { blocks, runs, streets, beds } = city, stone = tile(L.PLASTER, 0xd9d2c4, 30);
     for (const G of GROUND) { const P = G.P; g.flat(P, (x, z) => roadY(x, z) - 0.07, road(0, 7), inside(G, LAKE.x, LAKE.z) ? [Array.from({ length: 48 }, (_, k) => lakeEdge(-k / 48 * TAU, 1.6))] : []); g.skirt(P.slice().reverse(), (x, z) => roadY(x, z) - 0.07, () => 3, tile(L.STONE, 0xd8d0c0, 40), true); yield; }
     // Streets: the two edges are the lines the blocks were cut with, so nothing opens at a bend.
@@ -70,9 +70,11 @@ export function* buildGround(g, city) {
     for (const b of beds) { const R = ccw(b.poly), y = (x, z) => walkY(x, z) + 0.16; g.flat(R, y, b.kind === 'grass' ? M.grass : M.flowers); g.skirt(R, y, walkY, stone); }
     yield;
     // The beach: sand from the foot of the steps to below the water line.
+    if (!shores) {
     const D = [EDGE.steps, -104, -109, -113.5, -118, -126], A = SOUTH[0] - 26, Z = SOUTH[1] + 26, n = Math.ceil((Z - A) / 9), base = g.count;
     for (let i = 0; i <= n; i++) for (const d of D) { const p = at(A + (Z - A) * i / n, d); g.vertex([p[0], landY(p[0], p[1], 0) + 0.12, p[1]], 0, 1, 0, 0, 0, M.sand); }
     for (let i = 0; i < n; i++) for (let k = 0; k + 1 < D.length; k++) { const a = base + i * D.length + k, b = a + D.length; g.index(a); g.index(a + 1); g.index(b + 1); g.index(a); g.index(b + 1); g.index(b); }
+    }
     // Lower walks of the canal.
     for (const q of [1, -1]) for (const [s0, s1] of q > 0 ? [[ENDS[0], -CASCADE.half], [CASCADE.half, ENDS[1]]] : [[ENDS[0], ENDS[1]]]) { const A2 = curve(q * CANAL.half, s0, s1, 8), B2 = curve(q * CANAL.wall, s0, s1, 8); for (let k = 0; k + 1 < A2.length; k++) { const P = [A2[k], A2[k + 1], B2[k + 1], B2[k]].map(([x, z]) => [x, CANAL.low, z]); q > 0 ? g.panel(P[0], P[1], P[2], P[3], M.paving) : g.panel(P[3], P[2], P[1], P[0], M.paving); } }
 }

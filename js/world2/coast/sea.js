@@ -7,13 +7,13 @@ import { SEA } from './golden.js';
 
 const f = v => { const s = String(+v.toFixed(5)); return /\./.test(s) ? s : s + '.0'; };
 // Height of the swell over the still level: h, and how much of a crest it is. calm: 0 at the borders of the sheet.
-const SWELL = /* glsl */`
+export const SWELL = /* glsl */`
 vec2 swell( float seaward, float z, float t ) {
     float p = phaseOf( seaward, z, t ), q = fract( p ), a = sizeOf( floor( p + 0.5 ), z ), near = smoothstep( 60.0, 8.0, seaward ), k = 1.0 - pow( 1.0 - q, mix( 1.0, 0.62, near ) );
     float crest = pow( 0.5 + 0.5 * cos( 6.2831853 * k ), mix( 1.4, 4.0, near ) ), high = 0.10 + 0.24 * smoothstep( 140.0, 45.0, seaward ) + 0.34 * smoothstep( 45.0, 17.0, seaward ); high *= mix( 0.22, 1.0, smoothstep( 1.0, 14.0, seaward ) );
     return vec2( high * a * ( crest - mix( 0.42, 0.20, near ) ), crest );
 }`;
-const LOOK = low => /* glsl */`
+export const LOOK = low => /* glsl */`
 vec3 hills( vec2 p, float s, float d, float t ) { return texture2D( uWaves, p / s + t * vec2( cos( d ), sin( d ) ) / s ).rga - vec3( 0.5, 0.5, 0.5 ); }
 // The colour of the sea at p: xyz, and how much it hides what lies under it.
 vec4 coastSea( vec2 p, float y, float depth, float far, float lift, float crest, vec2 tilt, vec3 lamp ) {
@@ -31,8 +31,8 @@ ${low ? '' : '    vec3 c = hills( p + 3.7, 3.1, 3.4, uTime * 0.75 ), e = hills( 
     vec3 H = normalize( uSunDir + V ); float NH = max( dot( N, H ), 0.0 ), sharp = mix( 420.0, 60.0, wide ), glit = pow( NH, sharp ) * mix( 5.0, 0.75, wide ) + pow( NH, 24.0 ) * 0.05; col += uSunCol * glit * smoothstep( -0.02, 0.08, uSunDir.y ) * ( 0.25 + 0.75 * smoothstep( 0.02, 0.5, depth ) );
     return vec4( col, clamp( max( 1.0 - exp( - depth * 1.45 ), seen ), 0.0, 1.0 ) );
 }`;
-const HEAD = `uniform vec3 uSunCol, uSky, uHorizon, uZenith; uniform float uNight; uniform sampler2D uWaves;`;
-const VERT = `
+export const HEAD = `uniform vec3 uSunCol, uSky, uHorizon, uZenith; uniform float uNight; uniform sampler2D uWaves;`;
+export const VERT = `
 attribute vec2 aShore;
 uniform float uTime;
 varying vec3 vWorldPos;
@@ -50,7 +50,7 @@ void main() {
     vec4 mvPosition = viewMatrix * wp; gl_Position = projectionMatrix * mvPosition;
 #include <fog_vertex>
 }`;
-const MAIN = `
+export const MAIN = `
 void main() {
     vec3 toEye = cameraPosition - vWorldPos; float t = uTime, s = vSeaward, land = - s, z = vWorldPos.z, dist = length( toEye ); vec2 p = vWorldPos.xz;
     vec2 q = p / 6.3 + vec2( - t * 0.035, 0.012 * t ); vec4 l1 = texture2D( uWaves, q ), l2 = texture2D( uWaves, p.yx / 2.9 + vec2( 0.02 * t, t * 0.05 ) ); float wob = ( l1.a - 0.5 ) * 1.5 + ( l2.a - 0.5 ) * 0.5;
@@ -78,12 +78,14 @@ void main() {
 `;
 // Where the new colours hold: all round the beach, fading out over the open sea and before the river and the harbour in the south.
 const WHERE = `float look( vec2 p ) { vec2 d = vec2( max( abs( p.x - 2160.0 ) - 260.0, 0.0 ), max( abs( p.y - 1200.0 ) - 420.0, 0.0 ) ); return smoothstep( 900.0, 60.0, length( d ) ); }`;
-const TAIL = '#include <tonemapping_fragment>';
+export const TAIL = '#include <tonemapping_fragment>';
 
 // The old sheet of water stays when the city goes: its material is changed once, and what it was is kept here.
 const JOINED = new WeakMap();
 let blank = null;
-export function createSea(T, data, S, pictures, water, ends, low, zrows) {
+// ocean (./ocean.js, ?shores=1): the endless sheet and the colour that this one fades into are its affair, all round the island.
+export function createSea(T, data, S, pictures, water, ends, low, zrows, ocean = null) {
+    if (ocean) return ocean.golden(data, S, pictures, zrows);
     const old = water.meshes.sea.material, known = JOINED.get(old), text = known ? known.text : old.fragmentShader, cut = text.lastIndexOf(TAIL), start = text.indexOf('void main() {'); if (cut < 0 || start < 0) throw Error('coast: the shader of the sea has changed');
     const tail = text.slice(cut), pars = text.slice(0, start), body = text.slice(start, cut).replace('void main() {', 'void oldSea() {') + '}\n', uni = known ? known.uni : { ...old.uniforms };
     for (const k of ['uSunCol', 'uSky', 'uHorizon', 'uZenith', 'uNight', 'uGlow', 'uGlowAt']) uni[k] = S[k]; uni.uWaves = { value: pictures.sea }; uni.uCoast = { value: 0 }; uni.uEnds = { value: new T.Vector2(...ends) };

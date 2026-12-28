@@ -6,6 +6,12 @@
 // CO5 waves: they come in, rise, break and run up; the same numbers in the shader and here.
 // CO6 what stops a car; the tower's stairs and the bar's step can be climbed.
 // CO7 people: where they may walk, poses that touch what they rest on.
+// Stage 2, the beaches of ?shores=1, all of them:
+// CO8 the shore is found from the ground: ring.js is what shores_plan.mjs makes of today's island.
+// CO9 floor from the land over the sand into the water: no step, no steep slope, the drawn sand is the floor, neighbours meet.
+// CO10 nothing floats, nothing is sunk, nothing on a road, in the water or in another thing.
+// CO11 one sea: the sheets with waves, Golden Shore's and the endless one cover every place once; the waves go on across the joins.
+// CO12 people: where they may walk and rest on every beach; few on the small and remote ones.
 // Every number is printed; exit code 1 if a gate fails.
 import { execFileSync } from 'node:child_process';
 import { mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
@@ -87,5 +93,52 @@ if (want('CO7')) {
     const place = people.peopled({ walkAt: (x, z) => x <= L.sandX(z) + 0.2, things: [] }, L, {}); let n = 0, sea = 0, low = 9; for (let z = z0 + 1; z < z1 - 1; z += 1.5) for (let x = L.sandX(z) + 0.5; x < L.sandX(z) + 120; x += 0.5) if (place.walkAt(x, z)) { n++; const y = S.yAt(x, z); low = Math.min(low, y); if (!(y > 0.02) || x > S.waterline(z)) sea++; }
     const used = {}; for (const s of place.rests) for (const q of s) used[q[4]] = (used[q[4]] || 0) + 1; if (sea || n < 5000 || Object.keys(used).length < 6) bad.push(['ground', n, sea]);
     gate('CO7 people', !bad.length, { bodies: CAST.length, lowestJointFromToHeadFromTo: rows, walkable: n, inTheSea: sea, lowestGround: r3(low), places: used, wrong: few(bad) });
+}
+if (['CO8', 'CO9', 'CO10', 'CO11', 'CO12'].some(want)) {
+    const { plan: planned } = await import('./shores_plan.mjs'), P2 = await planned(), { W } = P2, [ring, F, ST, SJ, crowd, clip] = await Promise.all(['coast/ring', 'coast/frame', 'coast/strands', 'coast/shorejobs', 'coast/crowd', 'clipmap'].map(at)), net = clip.meshGrid(W.terrain), land = (x, z) => Math.max(W.landAt(x, z), clip.meshHeightAt(net, x, z)), run = it => { let r; while (!(r = it.next()).done); return r.value.value || r.value; }, soft = run(SJ.JOBS.softs());
+    const free = ST.freeOf(W.net.roads, W.BAY, W.RESORT), all = ST.STRANDS.map((strand, index) => { const G = run(ST.ground(strand, land, free)), v = run(SJ.JOBS.strand({ index, G, low: false })), low = run(SJ.JOBS.strand({ index, G, low: true })); return { index, strand, G, v, low, S: ST.shoreOf(strand, v.net), L: ST.plain(strand) ? null : ST.layout(ST.shoreOf(strand, v.net), G) }; }), sandy = all.filter(b => !b.S.bare), p = [0, 0], q = [0, 0], old = globalThis.__SHORES;
+    if (want('CO8')) {
+        const now = new Int16Array(P2.N * 5); P2.points.forEach((o, i) => now.set([o.x * 10, o.z * 10, Math.atan2(o.w, o.u) * 10000, P2.widths[i] * 10, P2.surf[i] * 1000].map(Math.round), i * 5)); const same = Buffer.from(now.buffer).toString('base64') === ring.DATA && JSON.stringify(P2.strands) === JSON.stringify(ring.STRANDS);
+        gate('CO8 the shore from the ground', same && P2.A0 === ring.A0, { points: P2.N, beaches: ring.STRANDS.map(s => { F.place(0, s.a0, p); F.place(0, s.a1, q); return `${s.id} (${p.map(Math.round)}) to (${q.map(Math.round)}) ${s.a1 - s.a0} m${s.city ? ', with ' + s.city : ''}${ST.plain(s) ? ', sea only' : ''}`; }) });
+    }
+    if (want('CO9')) {
+        const rows = {}, bad = [], over = (b, x, z) => { const y = b.S.at(x, z), g = W.landAt(x, z); return y === null ? g : Math.max(y, g); };
+        for (const b of sandy) { const { S, strand } = b; let step = [0], slope = [0], edge = [0], gap = [0], wet = 0, n = 0; const inland = strand.wall ? a => ST.walled(strand, a) : () => false;
+            for (let a = S.a0 + 2.3; a < Math.min(S.a1, strand.a1) - 2; a += 3.1) { const w = S.waterline(a), from = S.innerAt(a) + 0.3; let last = null; for (let s = from; s < w + 8; s += 0.1) { F.place(s, a, p); const y = S.inFrame(s, a); if (last !== null) { const d = Math.abs(y - last); if (d > step[0]) step = [r3(d), r3(p[0]), r3(p[1])]; if (d / 0.1 > slope[0]) slope = [r3(d / 0.1), r3(p[0]), r3(p[1])]; } last = y; n++; } if (S.inFrame(w - 1, a) > 0 && S.inFrame(w + 1, a) < 0) wet++; else if (strand.open[1] !== 1 || a < strand.a1 - 8) bad.push(['water', strand.id, r3(a)]); if (!inland(a) && a > S.a0 + 14 && a < S.a1 - 14) { F.place(from - 0.4, a, p); const y0 = over(b, ...p); F.place(from + 0.6, a, q); const d = Math.abs(over(b, ...q) - y0); if (d > edge[0]) edge = [r3(d), r3(p[0]), r3(p[1])]; } }
+            for (let a = S.a0 + 1; a < Math.min(S.a1, strand.a1) - 1; a += 0.5) for (const s of [2, 8, 14]) { const d = Math.abs(S.inFrame(S.waterline(a) - s, a + 0.25) - S.inFrame(S.waterline(a) - s, a)); if (d > step[0]) { F.place(0, a, p); step = [r3(d), r3(p[0]), r3(p[1]), 'along']; } }
+            const { pos, index, near } = b.v.sand; for (let k = 0; k < near; k += 3 * 11) { const [i, j, l] = [0, 1, 2].map(c => index[k + c] * 3), mid = c => pos[i + c] * 0.5 + pos[j + c] * 0.3 + pos[l + c] * 0.2, y = S.at(mid(0), mid(2)); if (y === null) continue; const d = Math.abs(y - mid(1)); if (d > gap[0]) gap = [r3(d), r3(mid(0)), r3(mid(2))]; }
+            rows[strand.id] = { samples: n, stepOver10cm: step, steepest: slope, landToSand: edge, drawnAgainstFloor: gap, rowsThatReachTheWater: wet }; if (step[0] > (strand.city === 'resort' ? 0.12 : 0.08) || slope[0] > (strand.city === 'resort' ? 1.2 : 0.7) || edge[0] > 0.3 || gap[0] > 0.04) bad.push([strand.id, rows[strand.id]]); }
+        // Where one piece ends and the next begins: the same heights, the same waterline, the same light.
+        let join = 0; for (const b of all) if (b.strand.open[1] === 2) { const c = all[b.index + 1], o = b.S.zs.length - 1, C = 57; for (let i = 0; i < C; i++) join = Math.max(join, Math.abs(b.S.X[o * C + i] - c.S.X[i]), Math.abs(b.S.Y[o * C + i] - c.S.Y[i])); join = Math.max(join, Math.abs(b.S.W[o] - c.S.W[0])); } if (join > 0.002) bad.push(['join', join]);
+        gate('CO9 floors of all beaches', !bad.length, { ...rows, piecesApart: r3(join), wrong: few(bad) });
+    }
+    if (want('CO10')) {
+        const rows = {}, bad = [], R = { umbrella: 0.05, towel: 0.4, cooler: 0.2, bag: 0.2, lounger: 0.35, chair: 0.35, tower: 2.4, bar: 4, rack: 1, bin: 0.4, shower: 0.6, net: 0.3 }, roads = W.net.roads; for (const { S, L, strand, v } of sandy) {
+            const things = [...L.heavy, ...L.light], count = {}; let feet = [9, -9], road = 1e9, close = 1e9; for (const o of things) { count[o.k] = (count[o.k] || 0) + 1; const y = S.at(o.x, o.z); if (y === null || Math.abs(o.y - y) > 0.01) bad.push(['height', strand.id, o.k, r3(o.x), r3(o.z), y === null ? null : r3(o.y - y)]); else if (S.where[0] > -1.5 || S.where[2] < 0.3 || !S.full(S.where[1])) bad.push(['place', strand.id, o.k, S.where.map(r3)]); if (y !== null && W.landAt(o.x, o.z) > y + 0.12) bad.push(['under the land', strand.id, o.k, r3(o.x), r3(o.z), r3(W.landAt(o.x, o.z) - y)]);
+                for (const r of roads) if (o.k !== 'grass' && o.k !== 'shells') for (let i = 1; i < r.pts.length; i++) { const [ax, az] = r.pts[i - 1], [bx, bz] = r.pts[i], u = bx - ax, w = bz - az, t = Math.max(0, Math.min(1, ((o.x - ax) * u + (o.z - az) * w) / (u * u + w * w || 1))); road = Math.min(road, hyp(o.x - ax - u * t, o.z - az - w * t) - (r.width || 8) / 2); } }
+            for (const o of L.light) { const [near] = soft[o.k], c = Math.cos(o.ry), s = Math.sin(o.ry), e = o.k === 'cooler' || o.k === 'bag' ? 0.3 : 0.8, flat = o.k === 'umbrella', Y = (x, z) => S.yAt(x, z), gx = flat ? 0 : (Y(o.x + e, o.z) - Y(o.x - e, o.z)) / 2 / e, gz = flat ? 0 : (Y(o.x, o.z + e) - Y(o.x, o.z - e)) / 2 / e; let low = 9; for (let i = 0; i < near.count; i++) { const h = near.pos[i * 3 + 1]; if (h > 0.06) continue; const x = near.pos[i * 3] * c + near.pos[i * 3 + 2] * s, z = near.pos[i * 3 + 2] * c - near.pos[i * 3] * s; low = Math.min(low, o.y + h + gx * x + gz * z - Y(o.x + x, o.z + z)); } feet = [Math.min(feet[0], low), Math.max(feet[1], low)]; if (low > 0.03 || !flat && low < -0.17) bad.push(['feet', strand.id, o.k, r3(low)]); }
+            const solid = things.filter(o => R[o.k]); for (let i = 0; i < solid.length; i++) for (let j = i + 1; j < solid.length; j++) { const a = solid[i], c = solid[j]; if (Math.abs(a.x - c.x) > 8 || Math.abs(a.z - c.z) > 8) continue; const d = hyp(a.x - c.x, a.z - c.z) - R[a.k] - R[c.k]; close = Math.min(close, d); if (d < 0) bad.push(['together', strand.id, a.k, c.k, r3(d)]); }
+            // What stops a car stands where its picture is.
+            const missing = []; for (const o of L.heavy) if (['tower', 'bar', 'net', 'rack', 'bin', 'shower'].includes(o.k) && !(v.spots || []).some(s => hyp(s.x - o.x, s.z - o.z) < s.r + 3)) missing.push(o.k); if (missing.length) bad.push(['no body', strand.id, missing]); if (road < 1) bad.push(['road', strand.id, r3(road)]);
+            rows[strand.id] = { things: count, lowestFootFromTo: feet.map(r3), nearestRoad: r3(road), nearestPair: r3(close) };
+        }
+        gate('CO10 things of all beaches', !bad.length, { ...rows, wrong: few(bad) });
+    }
+    if (want('CO11')) {
+        // A place at sea belongs to one sheet with waves at most, and to one of them wherever the endless sheet leaves it out.
+        const [G0, G1] = ST.GOLDEN, bad = [], r = [0, 0]; let n = 0, none = 0, twice = 0, bend = 0; for (const { strand: s } of all) for (let a = s.a0 - 30; a <= s.a1 + 30; a += 6.7) for (let d = 3; d < s.out - 8; d += 9.1) { F.place(d, a, p); const inGolden = p[0] > golden.SEA.x0 && p[0] < golden.SEA.x1 && p[1] > G0 && p[1] < G1, own = all.filter(b => b.S.find(p[0], p[1], r) && r[1] > b.strand.a0 && r[1] < b.strand.a1).length + (inGolden ? 1 : 0), inside = a > s.a0 + 0.1 && a < s.a1 - 0.1; n++; if (own > 1) { twice++; bad.push(['twice', s.id, r3(a), r3(d)]); } if (inside && !own) { none++; bad.push(['none', s.id, r3(a), r3(d)]); } }
+        // At Golden Shore's ends the two rows of waves have the same line.
+        const ends = [['eastSouth', G0], ['palm1', G1]].map(([id, z]) => { const b = all.find(o => o.strand.id === id), w = b.S.waterline(z); F.place(w, z, p); return [id, r3(p[0] - S.waterline(z)), r3(p[1] - z)]; }); for (const [id, dx, dz] of ends) if (Math.abs(dx) > 0.6 || Math.abs(dz) > 0.01) bad.push(['end', id, dx, dz]);
+        for (const { v: { water }, strand } of all) { for (let i = 0; i < water.at.length; i++) if (!Number.isFinite(water.at[i])) bad.push(['number', strand.id]); } const T = Object.fromEntries(all.map(b => [b.strand.id, [b.v.water.near / 3, b.v.water.far / 3, b.low.water.near / 3, (b.v.sand?.near || 0) / 3, (b.v.sand?.far || 0) / 3]])); void bend;
+        gate('CO11 one sea', !bad.length, { places: n, twice, none, waterlineAgainstGoldenShore: ends, trianglesWaterNearFarLowSandNearFar: T, wrong: few(bad) });
+    }
+    if (want('CO12')) {
+        const rows = {}, bad = [], stub = { list: [], floorAt: () => null }; for (const kind of ['resort', 'bay', 'island']) for (const beach of [...new Set(sandy.filter(b => (b.strand.city || 'island') === kind && b.strand.full.length).map(b => b.strand.beach))]) {
+            const list = sandy.filter(b => b.strand.beach === beach).map(b => ({ index: b.index, strand: b.strand, S: b.S, first: b.strand.open[0] !== 2, last: b.strand.open[1] !== 2, spots: b.v.spots || [], things: b.v.things || [], items: b.v.light, groups: b.v.groups, centres: [], kit: {} })), place = crowd.peopled(kind === 'island' ? null : { box: list[0].S.box, floorAt: () => null, walkAt: () => false, things: [], solids: [], beaches: [], heart: () => 1, cast: kind }, stub, list, kind); let n = 0, sea = 0, most = 0; const used = {};
+            for (const { S, strand } of list) for (let a = S.a0 + 1; a < S.a1; a += 1.9) for (let s = S.innerAt(a); s < S.waterline(a) + 6; s += 0.7) { F.place(s, a, p); if (!place.walkAt(...p)) continue; n++; most = Math.max(most, place.shore(...p)); if (S.waterline(a) - s < 1.2 || S.inFrame(s, a) < 0.04) sea++; void strand; }
+            for (const s of place.rests) for (const o of s) { used[o[4]] = (used[o[4]] || 0) + 1; if (land(o[0], o[2]) > o[1] + 0.2) bad.push(['rest under the land', beach, o.map(v => typeof v === 'number' ? r3(v) : v)]); } if (sea || n < 300) bad.push([beach, n, sea]); rows[beach] = { walkable: n, inTheSea: sea, howFullByDay: r3(most), places: used };
+        }
+        gate('CO12 people of all beaches', !bad.length && old === globalThis.__SHORES, { ...rows, wrong: few(bad) });
+    }
 }
 process.exit(out.every(Boolean) ? 0 : 1);

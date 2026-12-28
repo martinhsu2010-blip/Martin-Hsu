@@ -177,14 +177,14 @@ void main() {
 #include <colorspace_fragment>
 #include <fog_fragment>
 }`;
-export function canalMesh(T, { shared, noise, time, map, mirror, order = -3, kept = {} }) {
+export function canalMesh(T, { shared, noise, time, map, mirror, order = -3, kept = {}, shores = false }) {
     const P = [], S = [], I = [], X = [], y = 0.05, add = (x, z, s, d, k, o, n) => { P.push(x, y, z); S.push(s, d, k, o); I.push(n[0], n[1]); return P.length / 3 - 1; };
     const grid = (rows, cols, f) => { const base = P.length / 3; for (let i = 0; i <= rows; i++) for (let k = 0; k < cols; k++) f(i, k); for (let i = 0; i < rows; i++) for (let k = 0; k + 1 < cols; k++) { const a = base + i * cols + k, b = a + cols; X.push(a, a + 1, b + 1, a, b + 1, b); } };
     // The canal, a little beyond its mouths; then the bay from the beach outwards.
     const D = [-20.05, -10, 0, 10, 20.05], s0 = ENDS[0] - 26, s1 = ENDS[1] + 26, n = 128;
     grid(n, D.length, (i, k) => { const s = s0 + (s1 - s0) * i / n, m = Math.max(-575, Math.min(575, s)), a = at(m, D[k]), q = inland(m), o = Math.min(1, (26 - Math.abs(s - m)) / 26); add(a[0] - q[1] * (s - m), a[1] + q[0] * (s - m), s, D[k], 0, Math.max(0, o), q); });
     const R = [0, 6, 14, 26, 44, 74, 120, 190, 290, 420], A = -470, Z = 500, m = 60;
-    grid(m, R.length, (i, k) => {
+    if (!shores) grid(m, R.length, (i, k) => {      // shores: the sea is that of ../coast/ocean.js
         const s = A + (Z - A) * i / m, a = at(s, -109), to = [900 + (s - 15) * 1.75, 3060], l = Math.hypot(to[0] - a[0], to[1] - a[1]), t = R[k] / l, side = Math.min(1, Math.min(s - A, Z - s) / 150), far = k > 6 ? (R[9] - R[k]) / (R[9] - R[6]) : 1;
         add(a[0] + (to[0] - a[0]) * t, a[1] + (to[1] - a[1]) * t, s, -109 - R[k], 1, Math.max(0, Math.min(side, far)), inland(s));
     });
