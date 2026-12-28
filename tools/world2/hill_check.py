@@ -8,7 +8,7 @@
   rails    a car steered at rails, lookout walls and the parapets of the decks from the road stays on it
   water    the stream and the sea at the foot of the falls; the sound of the falls by distance
   budget   draws, triangles and frame time at the views of hill_views.json against downtown on the same profile (phones: at most 1.25)
-  arrive   coming near for the first time and along the whole road at 30 m/s: longest slice of work, longest update, bodies, overflow
+  arrive   coming near for the first time and along the whole road (--part) at 30 m/s: longest slice of work, longest update, bodies, overflow
   leave    five visits: nothing is left behind
   black    no black, non-finite or flickering picture, day, dusk and night
   offline  one visit online, then a start without network and a visit
@@ -95,10 +95,10 @@ WATER = """async () => {
     const v = [-1346, 60, 1275, -1351, 105, 1190]; await C.view(v); const a = f(); for (let i = 0; i < 20; i++) w.update(v[0], v[2], 1 / 60); C.set(v); const b = f(); let moved = 0; for (let y = 10; y < 70; y++) for (let x = 60; x < 100; x++) { const k = (y * 160 + x) * 4; if (Math.abs(a[k] - b[k]) > 12) moved++; } rows.pixelsMovedIn20Frames = moved; void t0; return rows;
 }"""
 
-ARRIVE = """async () => {
+ARRIVE = """async ([part, parts]) => {
     const w = __VH.world2, W = await C.way(false); C.set([1500, 60, -900, 1400, 40, -900]); w.prime(1500, -900); for (let i = 0; i < 3000 && w.hill.state !== 'idle'; i++) { w.update(1500, -900, 1 / 60); await C.wait(1); } S.draw();
     // The whole way at 30 m/s, a frame every sixtieth of a second, drawn every tenth: what each frame's own work costs without the drawing.
-    let worst = 0, at = null, over = 0, frames = 0; const list = [], h = w.hill; for (let u = 0; u < W.length - 9; u += 0.5) { const p = W[Math.floor(u)], q = W[Math.floor(u) + 8], y = C.floor(p[0], p[1]); C.set([p[0], y + 2.2, p[1], q[0], y + 1.5, q[1]]); const t = performance.now(); w.update(p[0], p[1], 1 / 60); const d = performance.now() - t; list.push(d); frames++; if (d > 50) over++; if (d > worst) { worst = d; at = [Math.round(u), h.stats.maxStep]; } if (frames % 60 === 0) S.draw(); await C.wait(frames % 4 ? 0 : 1); }
+    let worst = 0, at = null, over = 0, frames = 0; const list = [], h = w.hill; const end = Math.floor((W.length - 9) * (part + 1) / parts); for (let u = Math.floor((W.length - 9) * part / parts); u < end; u += 0.5) { const p = W[Math.floor(u)], q = W[Math.floor(u) + 8], y = C.floor(p[0], p[1]); C.set([p[0], y + 2.2, p[1], q[0], y + 1.5, q[1]]); const t = performance.now(); w.update(p[0], p[1], 1 / 60); const d = performance.now() - t; list.push(d); frames++; if (d > 50) over++; if (d > worst) { worst = d; at = [Math.round(u), h.stats.maxStep]; } if (frames % 60 === 0) S.draw(); await C.wait(frames % 4 ? 0 : 1); }
     list.sort((a, b) => a - b); const s = h.stats; return {frames, longestUpdateMs: C.r(worst), at, over50ms: over, p99: C.r(list[Math.floor(frames * 0.99)]), hill: {longestSliceMs: C.r(s.maxSliceMs), slice: s.maxStep, loadMs: Math.round(s.loadMs), worker: s.worker, bodies: s.peak, dropped: s.dropped, overflow: s.overflow, vertices: s.peakVertices}};
 }"""
 
@@ -134,8 +134,12 @@ assert '-1620, -724' in STATE and "'here', -1170" in STATE and '[-1240, 747]' in
 LOADED = '''async () => { const {world2: w} = __VH; await w.ready; await w.townsReady(); let last = null, same = 0; for (let i = 0; i < 80 && same < 6; i++) { let s = 0; for (let x = -3000; x <= 3000; x += 40) for (let z = -3000; z <= 3000; z += 40) s += w.deckHeightAt(x, z, w.heightAt(x, z)) ?? 0; same = s === last ? same + 1 : 0; last = s; await new Promise(r => setTimeout(r, 500)); } }'''
 
 
+# Without the city and the towns there is no plan of streets to compare: floors, the water and where one can go.
+BARE = '''() => { const {world2: w, scene, physicsWorld} = __VH, o = {level: 0, depth: 0, flow: [0, 0], kind: ''}; let s = 0, d = 0; for (let x = -3000; x <= 3000; x += 30) for (let z = -3000; z <= 3000; z += 30) { s += w.heightAt(x, z) + (w.deckHeightAt(x, z, 1e3) ?? 0); const r = w.waterAt(x, z, o); if (r) d += r.depth; } return {heights: s, water: d, teleports: w.PLACES.teleports.map(t => t.id).join(), objects: scene.children.length, bodies: physicsWorld.bodies.length, hill: !!w.hill}; }'''
+
+
 def off(a, profile):
-    pairs = [('plain', ''), ('noGrow', '?grow=0&hill=1'), ('noResort', '?world=2&hill=1'), ('noUptown', '?uptown=0&hill=1')]
+    pairs = [('plain', ''), ('noGrow', '?grow=0&hill=1'), ('bare', '?world=2&hill=1'), ('noUptown', '?uptown=0&hill=1')]
     k, n = part(a)
     pairs, rows, files = pairs[k::n], {}, {}
     for name, query in pairs:
@@ -151,7 +155,7 @@ def off(a, profile):
                 changed = subprocess.run(['git', 'diff', '--name-only', '--diff-filter=M', gc.merge_base(), '--', 'js'], capture_output=True, text=True, check=True).stdout.split()
                 ctx, page, errors, _ = gc.session(a, profile, query, viewport=(480, 222), serve={f: gc.merge_base() for f in changed} if side == 'main' else None)
                 page.evaluate(LOADED)
-                rows[name, side] = dict(**page.evaluate(STATE), files=len(set(seen)), errors=errors[:2])
+                rows[name, side] = dict(**page.evaluate(STATE if name != 'bare' else BARE), files=len(set(seen)), errors=errors[:2])
                 ctx.close()
             finally:
                 a.browser.new_context = new
@@ -209,7 +213,7 @@ def budget(a, profile):
 
 def arrive(a, profile):
     ctx, page, errors, _ = session(a, profile, viewport=(320, 148))
-    r = page.evaluate(ARRIVE)
+    r = page.evaluate(ARRIVE, list(part(a)))
     ctx.close()
     h = r['hill']
     return h['longestSliceMs'] <= 50 and not h['dropped'] and not h['overflow'] and h['bodies'] <= 200 and not errors, dict(**r, errors=errors[:3])
