@@ -456,8 +456,10 @@ function slopeSuspension(CANNON, heightOf) {
             const { x, z } = hit.hitPointWorld, y = w.chassisConnectionPointWorld.y, v = this.chassisBody.velocity;
             const a = heightOf(x + 0.5, z, y), b = heightOf(x - 0.5, z, y), c = heightOf(x, z + 0.5, y), d = heightOf(x, z - 0.5, y);
             if (a === null || b === null || c === null || d === null) continue;
-            const sx = Math.max(-0.3, Math.min(0.3, a - b)), sz = Math.max(-0.3, Math.min(0.3, c - d));
-            w.suspensionRelativeVelocity -= (sx * v.x + sz * v.z) * w.clippedInvContactDotSuspension;
+            // A difference steeper than any road here is a step (the edge of a deck), not a slope.
+            const sx = Math.abs(a - b) > 0.2 ? 0 : a - b, sz = Math.abs(c - d) > 0.2 ? 0 : c - d;
+            // Only going down: climbing was never held back, and rail hits on a rising deck keep their old damping.
+            const fall = sx * v.x + sz * v.z; if (fall < 0) w.suspensionRelativeVelocity -= fall * w.clippedInvContactDotSuspension;
         }
         old.call(this, dt);
     };
