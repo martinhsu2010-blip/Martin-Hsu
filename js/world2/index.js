@@ -265,6 +265,24 @@ function landMask(grid, river2EndX, towns = TOWNS.map(t => t.map)) {
         ctx.fillStyle = rgb(MAP_TOWN.green); for (const [x, z, r] of greens) { ctx.beginPath(); ctx.arc((x - left) / px, (z - top) / px, r / px, 0, 7); ctx.fill(); }
         ctx.strokeStyle = rgb(MAP_TOWN.street); for (const [P, half, loop] of streets) { trace(P); if (loop) ctx.closePath(); ctx.lineWidth = Math.max(1.1, 2 * half / px); ctx.stroke(); }
     };
+    if (new URLSearchParams(globalThis.location?.search).get('map2') === '1') {
+        const layers = towns.map(map => ['paint', map]);
+        // Street plans exist before streamed block footprints arrive.
+        const plan = lines => ({ blocks: [], greens: [], streets: lines.map(s => [s.line, s.h, s.loop]) });
+        if (OLD_PLAN) layers.push(['oldTown', plan(OLD_PLAN.STREETS.concat(OLD_PLAN.JOINS))]);
+        if (UPTOWN) layers.push(['oldTown', plan(UPTOWN.ALL)]);
+        draw.sources = { layers, roads: NET.roads, decks: NET.decks };
+        for (const key of ['paint', 'forest', 'north', 'river', 'oldTown']) {
+            const paint = draw[key];
+            draw[key] = map => {
+                const row = key === 'oldTown' && layers.find(([k, m]) => k === key && m.streets[0][0] === map.streets[0][0]);
+                if (row) row[1] = map;
+                else layers.push([key, map]);
+                draw.sources.changed?.(row || layers.at(-1));
+                return paint(map);
+            };
+        }
+    }
     return draw;
 }
 
