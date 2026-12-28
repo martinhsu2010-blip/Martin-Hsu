@@ -366,6 +366,14 @@ export function createCrowd({ place, nav, clips, seed, inside, extra, edge: leas
         p.nudged = 0.4;
     }
 
+    // T-055 (react.js): somebody is taken out of the crowd's hands: off the seat, out of the ring, nobody follows them and they follow nobody.
+    function take(p) { part(p); follow(p); if (p.seat) { taken.delete(p.seat); p.seat = null; } p.lead = null; p.keep = 1; p.tuck = p.cross = p.pause = 0; p.zebra = null; p.stopping = p.aside = p.turned = false; p.lost = true; p.nudged = 0; }
+    // And back, where they are now: false if one may not walk there or the place is full (`force`: full or not).
+    function give(p, force = false) {
+        const x = p.x, z = p.z; if (!may(p, x, z)) return false; const bin = bucket(x, z);
+        if (bin !== p.bin) { if (!force && (!space(bin) || !p.cross && !nav.accessible(x, z, false, p))) return false; release(p.bin); counts.set(bin, (counts.get(bin) || 0) + 1); p.bin = bin; }
+        p.cell = cell(x, z); p.held = null; p.r = 0.3; p.dy = p.leave = p.hit = p.blockT = 0; p.mark = clock; p.mx = x; p.mz = z; return true;
+    }
     // A car comes at somebody who rests, or his place has been knocked away: up, and to the nearest free ground.
     function rise(p) {
         taken.delete(p.seat); p.seat = null; p.mode = 'stand'; p.until = clock + 0.5; p.lost = true; p.dy = 0; let best = null, bd = 1e9; for (let a = 0; a < TAU; a += TAU / 12) for (const r of [0.8, 1.3, 1.9, 2.6]) { const x = p.x + Math.sin(a) * r, z = p.z + Math.cos(a) * r, d = r - (car.on ? 0.6 * hyp(x - car.x, z - car.z) : 0); if (d < bd && nav.kindAt(x, z) === 1 && nav.fine(x, z)) { bd = d; best = [x, z]; } }
@@ -386,9 +394,11 @@ export function createCrowd({ place, nav, clips, seed, inside, extra, edge: leas
         const ring = Math.round(extra * Math.min(1, budget / inside)) + budget - wanted;
         full = near >= wanted;
         for (let i = people.length - 1; i >= 0; i--) {
-            const p = people[i]; neighbours(p); if ((p.think -= dt) <= 0) { p.think += p.dist < 20 ? 0.12 : 0.2; if (p.aside && hyp(p.to.x - p.x, p.to.z - p.z) < 0.7) { p.aside = false; p.stopping = true; p.rest = 5; p.lost = true; } else think(p, p.dist < 20 ? 0.12 : 0.2); }
+            const p = people[i];
+            if (p.held) { p.held.step(p, dt); p.mark = clock; p.mx = p.x; p.mz = p.z; }      // T-055: only with ?bodies=1
+            else { neighbours(p); if ((p.think -= dt) <= 0) { p.think += p.dist < 20 ? 0.12 : 0.2; if (p.aside && hyp(p.to.x - p.x, p.to.z - p.z) < 0.7) { p.aside = false; p.stopping = true; p.rest = 5; p.lost = true; } else think(p, p.dist < 20 ? 0.12 : 0.2); }
             if (p.seat && p.seat[4] && (car.on && (p.x - car.x) ** 2 + (p.z - car.z) ** 2 < 42 || place.gone(p.seat[5]))) rise(p);
-            motion(p, dt); yields(p, dt);
+            motion(p, dt); yields(p, dt); }
             // Somebody who has not got anywhere for 3 s, though not standing on purpose, tries another way.
             if (p.mode !== 'walk' || p.pause || hyp(p.x - p.mx, p.z - p.mz) > 1.1) { p.mark = clock; p.mx = p.x; p.mz = p.z; } else if (clock - p.mark > 3) { stats.stuck++; p.mark = clock; quit(p); if (++p.leave > 1 && nav.kindAt(p.x, p.z) === 1) { p.pause = 0; p.until = clock + 9; p.stopping = false; p.mode = 'stand'; act(p, 'look'); } }      // in the end he stands and looks round
             // Out of the way: far behind, or out of sight and not needed.
@@ -416,5 +426,5 @@ export function createCrowd({ place, nav, clips, seed, inside, extra, edge: leas
         cutting = late = false; if (done) tries = -1; return done;
     }
 
-    return { people, localGoal, addSeats, stats, eye, me, car, bodies, update, fill, remove, seen, spawn, act, begin, level, dark, wanted: (x, z) => Math.max(1, Math.round(inside * level(x, z) * dark(x, z))), get clock() { return clock; }, setNight(v) { night = v; }, clear() { tries = -1; cutting = true; while (people.length) remove(people[0]); cutting = false; } };
+    return { people, localGoal, addSeats, stats, eye, me, car, bodies, update, fill, remove, seen, safe, spawn, act, play, clipOf, take, give, home, begin, level, dark, wanted: (x, z) => Math.max(1, Math.round(inside * level(x, z) * dark(x, z))), get clock() { return clock; }, setNight(v) { night = v; }, clear() { tries = -1; cutting = true; while (people.length) remove(people[0]); cutting = false; } };
 }
