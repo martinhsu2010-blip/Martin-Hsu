@@ -1,7 +1,7 @@
 // T-050 stage 2 (?uptown=1): streams the uptown quarter with the code of the old town (../oldtown/index.js), planned and
 // built in a worker of its own. land.js holds what World 2 needs before.
 import { installOld } from '../oldtown/index.js';
-import { STREETS, ROADS, OUT, MINSTER, EDGE, SPAWN, BOX, along, walk, setBasins, floorAt, waterAt } from './land.js';
+import { STREETS, ROADS, OUT, MINSTER, EDGE, SPAWN, BOX, along, walk, setBasins, floorAt, waterAt, HILL } from './land.js';
 
 // The plants of ./plants.js: radius, capacity. Their colours: vines by the parcel, flowers by the bed.
 const VINES = [[1, 1, 0.92], [0.84, 0.98, 0.8], [1, 0.94, 0.62], [1, 0.8, 0.6]], shade = (x, z) => { const s = Math.sin(x * 12.9898 + z * 78.233) * 43758.5453; return 0.86 + 0.2 * (s - Math.floor(s)); };
@@ -11,7 +11,7 @@ const quarter = {
     // quarter is a view, a few draws; the empty foot of the mountain (sector 0) has some only for who is on it.
     whole: true, detail: (id, out, R) => id === 0 ? 60 - out : Math.min(R, 240) - 4 * out, still: 70,
     tint(id, e, a, o) { const v = shade(e[0], e[1]), h = id === 'vine' ? VINES[e[5]] : VINES[0]; for (let k = 0; k < 3; k++) a[o + k] = v * (id === 'vine' ? h[k] : 1); },
-    name: 'uptown', centre: [-735, 760], spawn: SPAWN, heads: [], setBasins, open: () => new Worker(new URL('./worker.js', import.meta.url), { type: 'module' }),
+    name: 'uptown', centre: [-735, 760], spawn: SPAWN, heads: [], setBasins, open: () => new Worker(new URL(HILL ? './worker.js?hill' : './worker.js', import.meta.url), { type: 'module' }),
     // The files of the old town can serve one town on a thread: without a worker there are only the land and its floor.
     jobs: () => Promise.reject(Error('the uptown quarter needs a module worker')), plan: () => undefined,
     map: plan => ({ blocks: plan.blocks, streets: [...STREETS, ...ROADS, ...OUT].map(s => [s.line, s.h, s.loop]), greens: [[MINSTER.x, MINSTER.z, 17]] }),

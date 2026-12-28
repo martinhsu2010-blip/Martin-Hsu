@@ -7,7 +7,7 @@
 // A block that shows a nearer level folds its farther one away through a bit list in the shader.
 //
 // Planning, geometry and painting run in worker.js; without a worker the same jobs run here in slices.
-import { streets, squares, SPAWN, REGION } from './land.js';
+import { streets, squares, SPAWN, REGION, HILL } from './land.js';
 import { geometry } from './geo.js';
 import { TILES } from './streets.js';
 import { createMaterials, layerTexture, lightMaterials, mirrorSky } from './material.js';
@@ -25,7 +25,7 @@ function dropArray() { this.array = null; }
 // Streets, squares and roofs for the small map.
 export function mapLayer() {
     const S = []; for (const s of streets) { const n = Math.max(1, Math.round(s.p.length / 6)); let a = s.p[0]; for (let i = 1; i <= n; i++) { const b = s.p[Math.round(i / n * (s.p.length - 1))]; S.push([a[0], a[2], b[0], b[2], s.half * 0.6, 0, 0]); a = b; } }
-    return { streets: S, bulbR: 0, greens: [], buildings: unpackHouses(HOUSES).map(({ q }) => { const dx = q[1][0] - q[0][0], dz = q[1][1] - q[0][1]; return [(q[0][0] + q[2][0]) / 2, (q[0][1] + q[2][1]) / 2, Math.atan2(-dz, dx), Math.hypot(dx, dz) * 0.7, Math.hypot(q[3][0] - q[0][0], q[3][1] - q[0][1]) * 0.7]; }) };
+    return { streets: S, bulbR: 0, greens: [], buildings: unpackHouses(HOUSES).filter(h => !HILL || h.id !== HILL.house).map(({ q }) => { const dx = q[1][0] - q[0][0], dz = q[1][1] - q[0][1]; return [(q[0][0] + q[2][0]) / 2, (q[0][1] + q[2][1]) / 2, Math.atan2(-dz, dx), Math.hypot(dx, dz) * 0.7, Math.hypot(q[3][0] - q[0][0], q[3][1] - q[0][1]) * 0.7]; }) };
 }
 
 export function installResort({ THREE: T, CANNON: C, scene, physicsWorld, profile = '', material = null, sunVector = null, sunLight = null, bodyCap = null, sky = null, woods = '' }) {
@@ -40,7 +40,7 @@ export function installResort({ THREE: T, CANNON: C, scene, physicsWorld, profil
     const stop = () => { if (worker) worker.terminate(); };
     function job(name, args) {
         if (worker === null) {
-            try { worker = new Worker(new URL('./worker.js', import.meta.url), { type: 'module', ...(woods || globalThis.__SHORES ? { name: woods + (globalThis.__SHORES ? ' shores' : '') } : {}) }); worker.onmessage = ({ data }) => { const w = waiting.get(data.id); if (!w) return; waiting.delete(data.id); if (data.error) { console.error('resort job', data.error); here(w); } else w.done(data.value); }; worker.onerror = e => { e.preventDefault?.(); stop(); worker = false; stats.worker = false; const all = [...waiting.values()]; waiting.clear(); all.forEach(here); }; }
+            try { worker = new Worker(new URL(HILL ? './worker.js?hill' : './worker.js', import.meta.url), { type: 'module', ...(woods || globalThis.__SHORES ? { name: woods + (globalThis.__SHORES ? ' shores' : '') } : {}) }); worker.onmessage = ({ data }) => { const w = waiting.get(data.id); if (!w) return; waiting.delete(data.id); if (data.error) { console.error('resort job', data.error); here(w); } else w.done(data.value); }; worker.onerror = e => { e.preventDefault?.(); stop(); worker = false; stats.worker = false; const all = [...waiting.values()]; waiting.clear(); all.forEach(here); }; }
             catch (_) { worker = false; stats.worker = false; }
         }
         return new Promise(done => { const w = { name, args, done }; if (worker) { const id = ++serial; waiting.set(id, w); worker.postMessage({ id, job: name, args }); } else here(w); });
