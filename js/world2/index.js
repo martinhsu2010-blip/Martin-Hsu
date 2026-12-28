@@ -23,6 +23,9 @@ const RESORT = CHOICE.resort ? await import('./resort/land.js').catch(e => { con
 // T-041 stage 2: pedestrians, only with ?people=1 until index.html has a `people` of its own.
 // D-407: on by default with all cities (?people=0 and so on leaves one out); with ?world=2 only with its flag.
 const onByDefault = k => { if (!CHOICE.active) return false; const v = new URLSearchParams(location.search).get(k); return CHOICE.all ? v !== '0' : v === '1'; };
+// T-056: the light interface and the new map, on by default since D-420; ?ui2=0 keeps the old interface, ?map2=0 the old interface and map.
+const UI2_ON = onByDefault('ui2') && new URLSearchParams(location.search).get('map2') !== '0', MAP2_ON = UI2_ON || onByDefault('map2');
+globalThis.__UI2 = UI2_ON;
 const PEOPLE_ON = CHOICE.people ?? onByDefault('people');
 const PEOPLE = PEOPLE_ON ? await import('./people/index.js').catch(e => { console.error('people', e); return null; }) : null;
 // The decision in index.html does not know this city yet: until it has a `tokyo` of its own, only ?tokyo=1 turns it on.
@@ -269,8 +272,7 @@ function landMask(grid, river2EndX, towns = TOWNS.map(t => t.map)) {
         ctx.fillStyle = rgb(MAP_TOWN.green); for (const [x, z, r] of greens) { ctx.beginPath(); ctx.arc((x - left) / px, (z - top) / px, r / px, 0, 7); ctx.fill(); }
         ctx.strokeStyle = rgb(MAP_TOWN.street); for (const [P, half, loop] of streets) { trace(P); if (loop) ctx.closePath(); ctx.lineWidth = Math.max(1.1, 2 * half / px); ctx.stroke(); }
     };
-    const flags = new URLSearchParams(globalThis.location?.search);
-    if (flags.get('map2') === '1' || flags.get('ui2') === '1') {
+    if (MAP2_ON) {
         const layers = towns.map(map => ['paint', map]);
         // Street plans exist before streamed block footprints arrive.
         const plan = lines => ({ blocks: [], greens: [], streets: lines.map(s => [s.line, s.h, s.loop]) });

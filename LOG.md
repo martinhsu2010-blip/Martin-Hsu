@@ -287,3 +287,4 @@
 2026-12-27: the owner's phone tests passed; vh-2026-12-27-11: the beach on by default (D-417).
 2026-12-28: released vh-2026-12-28-12: new map behind ?map2=1 and the other shores behind ?shores=1 (D-418).
 2026-12-28: released vh-2026-12-28-13: pedestrian routes (T-054) and the light interface behind ?ui2=1 (T-056) (D-419).
+2026-12-28: the owner's phone test passed; vh-2026-12-28-14: light interface and new map on by default (D-420).

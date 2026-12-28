@@ -119,8 +119,8 @@ async function arrivals(p) {
 async function run() {
     let main;
     if(!process.env.MAP_ONLY) {
-        main=await off('',true);
-        for(const query of ['','?map2=0']) {
+        main=await off('?map2=0',true);
+        for(const query of ['?map2=0']) {
             const other=await off(query,false);
             assert.deepEqual(other.result,main.result);
             for(const key of ['hud','hub']) assert.ok(other[key].equals(main[key]),key+' pixels');

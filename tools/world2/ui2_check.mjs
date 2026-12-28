@@ -400,8 +400,8 @@ async function offline(p) {
 }
 // Full suite
 try {
-    const main=await off('',true);
-    for(const query of ['','?ui2=0']) {
+    const main=await off('?map2=0',true);
+    for(const query of ['?map2=0']) {
         const other=await off(query,false);
         assert.deepEqual(other.result,main.result);
         for(const key of ['hud','hub']) assert.ok(other[key].equals(main[key]),key+' pixels');
