@@ -1045,3 +1045,4 @@ vh-2026-12-27-09 (D-415): uptown on by default.
 vh-2026-12-27-10 (D-416): new upstream river water; Martin to check on the phone.
 
 vh-2026-12-27-11 (D-417): the beach on by default; the phone test of -08 and -10 passed.
+T-053 (spec 2026-12-28, implementer Codex): new light map and minimap with relief and landmark teleport markers, behind ?map2=1.
