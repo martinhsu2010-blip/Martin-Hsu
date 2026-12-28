@@ -11,7 +11,7 @@
 import { GRID as WORLD } from '../grid.js';
 import { fromText } from '../resort/codec.js';
 import { STREETS as OLD, KERB, curve, weave, paver, spans, lineGap, smooth } from '../oldtown/land.js';
-import { LINES, OPEN, JOINED, STUBS, MINSTER, BROOK, BRIDGES as SPANS, REGION, ESTATE } from './map.js';
+import { LINES, OPEN, JOINED, STUBS, MINSTER, BROOK, BRIDGES as SPANS, REGION, ESTATE, HILL, lip } from './map.js';
 import { GRID, LEVELS, PROFILES, FLOW } from './data.js';
 
 export { KERB, MINSTER, JOINED };
@@ -92,7 +92,7 @@ export function base(x, z) {
     const v = (x - ESTATE.x) * ES + (z - ESTATE.z) * EC, t = Math.min(1, Math.max(0, (-ESTATE.hv - v) / ESTATE.drive)); return ESTATE.level + (y - ESTATE.level) * t;
 }
 function land(x, z) {
-    let y = plain(x, z); const list = bins.get(key(x, z));
+    let y = plain(x, z); if (HILL && x < -880 && z > 950 && z < 1090) y = Math.min(y, lip(x, z)); const list = bins.get(key(x, z));
     if (list) {
         let sum = 0, all = 0, most = 0;
         for (let i = 0; i < list.length; i++) {

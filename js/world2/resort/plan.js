@@ -3,7 +3,7 @@
 import { HOUSES, SPANS, BOATS, TREES } from './data.js';
 import { unpackHouses, fromText } from './codec.js';
 import { along } from './net.js';
-import { net, streets, squares, ground, surfaceAt, isDeck, inZone } from './land.js';
+import { net, streets, squares, ground, surfaceAt, isDeck, inZone, HILL } from './land.js';
 import { TYPES, FLOOR, GROUND, TRADES, SERVES } from './types.js';
 import { sides, prisms, openings } from './house.js';
 
@@ -29,7 +29,7 @@ export function town() { return cached || (cached = make()); }
 
 const sideOf = (a, b, x, z) => (b[0] - a[0]) * (z - a[1]) - (b[1] - a[1]) * (x - a[0]);
 function make() {
-    const houses = unpackHouses(HOUSES), rnd = random(404);
+    const houses = unpackHouses(HOUSES).filter(h => !HILL || h.id !== HILL.house), rnd = random(404);
     // ---- houses: lookup, frame, heights
     const cells = new Map(), C = 12;
     for (const h of houses) {
@@ -166,10 +166,11 @@ function make() {
     const T = fromText(TREES), trees = []; // T-050 (?grow=1): where downtown's West Park has cut the back of the hill the old wood is gone; index.js names the worker after the line.
     const east = Number(/^woods:(-?\d+)(?: shores)?$/.exec(globalThis.__VH_WOODS || globalThis.name || '')?.[1] ?? Infinity);
     for (let i = 0; i < T.length; i += 6) if (T[i + 1] / 10 < east) trees.push([T[i], T[i + 1] / 10, T[i + 2] / 50, T[i + 3] / 10, T[i + 4] / 100, T[i + 5] / 100]);
+    if (HILL) { const free = trees.filter(t => net.depth(t[1], t[3], id => streets[id]?.n !== 'hillS') < -1.4); trees.length = 0; trees.push(...free); }
     for (const [x, yy, z, ry, k] of props.tree) trees.push([k, x, yy, z, k === 0 ? 0.8 : 0.7, ry]);
     // ---- cells of 34 m built at the near level together, sectors of 2 x 2 cells at the middle level
-    const group = (size, items) => { const m = new Map(); for (const [x, z, h] of items) { const a = Math.floor(x / size), b = Math.floor(z / size), k = a * 4096 + b; if (!m.has(k)) m.set(k, { key: k, up: Math.floor(a / 2) * 4096 + Math.floor(b / 2), cells: [], houses: [], box: [1e9, -1e9, 1e9, -1e9], y0: 1e9, y1: -1e9 }); const c = m.get(k); if (h) { c.houses.push(h.id); c.y0 = Math.min(c.y0, h.foot); c.y1 = Math.max(c.y1, h.top + 4); for (const [a, b] of h.q) { c.box[0] = Math.min(c.box[0], a); c.box[1] = Math.max(c.box[1], a); c.box[2] = Math.min(c.box[2], b); c.box[3] = Math.max(c.box[3], b); } } else { const y0 = y(x, z); c.y0 = Math.min(c.y0, y0 - 2); c.y1 = Math.max(c.y1, y0 + 4); c.box[0] = Math.min(c.box[0], x - 2); c.box[1] = Math.max(c.box[1], x + 2); c.box[2] = Math.min(c.box[2], z - 2); c.box[3] = Math.max(c.box[3], z + 2); } } return [...m.values()].sort((a, b) => a.key - b.key); };
-    const items = houses.map(h => [h.cx, h.cz, h]); for (const st of streets) if (st.k === 'step') for (let s = 2; s < st.length; s += 6) { const c = along(st, s); items.push([c.x, c.z, null]); } for (const id in props) if (id !== 'tree' && id !== 'palm') for (const e of props[id]) items.push([e[0], e[2], null]);
+    const group = (size, items) => { const m = new Map(); for (const [x, z, h] of items) { const a = Math.floor(x / size), b = Math.floor(z / size), k = a * 4096 + b; if (!m.has(k)) m.set(k, { key: k, up: Math.floor(a / 2) * 4096 + Math.floor(b / 2), cells: [], houses: [], box: [1e9, -1e9, 1e9, -1e9], y0: 1e9, y1: -1e9 }); const c = m.get(k); if (h) { c.houses.push(place ? place.get(h) : h.id); c.y0 = Math.min(c.y0, h.foot); c.y1 = Math.max(c.y1, h.top + 4); for (const [a, b] of h.q) { c.box[0] = Math.min(c.box[0], a); c.box[1] = Math.max(c.box[1], a); c.box[2] = Math.min(c.box[2], b); c.box[3] = Math.max(c.box[3], b); } } else { const y0 = y(x, z); c.y0 = Math.min(c.y0, y0 - 2); c.y1 = Math.max(c.y1, y0 + 4); c.box[0] = Math.min(c.box[0], x - 2); c.box[1] = Math.max(c.box[1], x + 2); c.box[2] = Math.min(c.box[2], z - 2); c.box[3] = Math.max(c.box[3], z + 2); } } return [...m.values()].sort((a, b) => a.key - b.key); };
+    const place = HILL ? new Map(houses.map((h, i) => [h, i])) : null, items = houses.map(h => [h.cx, h.cz, h]); for (const st of streets) if (st.k === 'step') for (let s = 2; s < st.length; s += 6) { const c = along(st, s); items.push([c.x, c.z, null]); } for (const id in props) if (id !== 'tree' && id !== 'palm') for (const e of props[id]) items.push([e[0], e[2], null]);
     const cells34 = group(CELL, items), list = group(CELL * 2, items), index = new Map(cells34.map((c, i) => [c.key, i])); cells34.forEach((c, i) => { c.index = i; for (const h of c.houses) houses[h].cell = i; });
     list.forEach((s, i) => { s.index = i; s.cells = cells34.filter(c => c.up === s.key).map(c => c.index); });
     const cellAt = (x, z) => index.get(Math.floor(x / CELL) * 4096 + Math.floor(z / CELL)) ?? -1;

@@ -6,7 +6,10 @@ import { createNet, along } from './net.js';
 import { ZONE, DEEP, decode, createGround, hills } from './ground.js';
 
 export const FILES = ['land.js', 'data.js', 'codec.js', 'net.js', 'ground.js', 'types.js', 'index.js', 'worker.js', 'jobs.js', 'plan.js', 'geo.js', 'streets.js', 'house.js', 'landmarks.js', 'props.js', 'solids.js', 'material.js', 'paint.js'].map(f => 'resort/' + f).concat('fountains.js', 'shops.js', 'cbd/geometry.js', 'cbd/material.js', 'bay/geo.js', 'bay/material.js', 'bay/props.js', 'bay/paint.js');
-export const streets = unpackStreets(STREETS), squares = SQUARES.map(q => ({ ...q }));
+// T-057 (?hill=1): the mountain road leaves through the southern row of houses; one house makes room. ../hill/line.js gives the numbers. A worker is
+// told by the address of its script (index.js).
+export const HILL = globalThis.__HILL || globalThis.location?.search === '?hill' ? { house: 260, street: { n: 'hillS', k: 'main', w: 10, p: [[-1332, 52.6, 358], [-1329.95, 52.78, 362], [-1327.89, 52.97, 366], [-1325.83, 53.19, 370], [-1323.79, 53.46, 374], [-1321.72, 53.76, 378], [-1319.66, 54.1, 382], [-1317.6, 54.48, 386], [-1315.55, 54.88, 390], [-1313.5, 55.3, 394], [-1311.44, 55.73, 398], [-1309.38, 56.16, 402], [-1308.36, 56.38, 404]] } } : null;
+export const streets = unpackStreets(STREETS).concat(HILL ? [HILL.street] : []), squares = SQUARES.map(q => ({ ...q }));
 export const net = createNet(streets, squares);
 export const ground = createGround(decode(RASTER));
 export const COAST = ['coastN', 'coastS'], SPAWN = [-1428, 6];
