@@ -7,8 +7,8 @@ export const tabs={map:sv('<path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 
 export const districts = [
     ['東京城','Tokyo',1100,-1150], ['市中心','Downtown',-330,-420],
     ['金岸城','Golden Shore',1450,800], ['海灣城','Bay City',200,2150],
-    ['上城區','Uptown',-1350,1400], ['河岸舊城','Riverside Old Town',-100,1100],
-    ['峭壁港','Cliff Harbour',-1850,700], ['棕櫚港','Palm Harbour',2500,2150],
+    ['上城區','Uptown',-760,1310], ['河岸舊城','Riverside Old Town',-100,1100],
+    ['峭壁港','Cliff Harbour',-1850,700], ['棕櫚港','Palm Harbour',2050,2200],
     ['北岸','North Shore',-550,-2100], ['森林公園','Forest Park']
 ];
 

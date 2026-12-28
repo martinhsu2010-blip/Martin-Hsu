@@ -65,9 +65,7 @@ export function* terrain(world, stats) {
                 const dz=(sample(lift,u,v+1.75)-sample(lift,u,v-1.75))/28;
                 const lum=(dx*.55+.66+dz*.5)/Math.hypot(dx,1,dz);
                 f=Math.sqrt(Math.max(.62,Math.min(1.45,1+(lum-.66)*1.45)));
-                if(y>14) f*=1-.13*clamp(1-Math.abs(y%22-11)/Math.max(.1,4*Math.hypot(dx,dz)));
-                if(h>9 && h<170 && (seed=seed*16807%2147483647)<2.5e8 &&
-                    Math.sin(x*.021)+Math.sin(z*.017)+Math.sin((x+z)*.009)>.2) f*=.78;
+                if(y>14) f*=1-.2*clamp(1-Math.abs(y%22-11)/Math.max(.1,5*Math.hypot(dx,dz)));
             }
             const col=colour(h,f);
             for(let k=previous;k<=end;k++) pixels[k*relief.width+i]=col;
@@ -76,7 +74,15 @@ export function* terrain(world, stats) {
         yield;
     }
     flat.getContext('2d',{willReadFrequently:true}).putImageData(base,0,0);
-    relief.getContext('2d').putImageData(im,0,0);
+    const paint=relief.getContext('2d'), rnd=()=>(seed=seed*16807%2147483647)/2147483647;
+    paint.putImageData(im,0,0);
+    // Woods: clumps of round tree dots, 3 to 6.5 m, lying on the relief.
+    for(let n=0;n<45000;n++) {
+        const x=left+rnd()*width, z=top+rnd()*depth, h=sample(raw,(x-left)/step,(z-top)/step);
+        if(h<9 || h>170 || Math.sin(x*.021)+Math.sin(z*.017)+Math.sin((x+z)*.009)<.5+rnd()*1.3) continue;
+        paint.fillStyle=rnd()<.5?'rgba(74,118,98,.75)':'rgba(92,136,110,.7)';
+        paint.beginPath(); paint.arc((x-left)/4,(project(x,z)-top)/4,(3+rnd()*3.5)/4,0,7); paint.fill();
+    }
     stats.terrainBytes=lift.byteLength+pixels.byteLength+plain.byteLength;
     return {flat,relief,project,ground};
 }
