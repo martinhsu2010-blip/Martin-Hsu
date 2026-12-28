@@ -25,7 +25,7 @@ const NEAR = [12.5, 15], MID = [29, 32], WARM = [1.0, 0.74, 0.48], RATE = [0, 1 
 const hyp = Math.hypot, wait = ms => new Promise(r => setTimeout(r, ms));
 const root = new URL('../../../models/people/', import.meta.url).href;
 
-export function installPeople({ THREE: T, scene, profile = '', player, state, sunVector = null, sunLight = null, sky = null, waterAt = null, cities, seed = 41 }) {
+export function installPeople({ THREE: T, scene, profile = '', player, state, sunVector = null, sunLight = null, sky = null, waterAt = null, shores = null, cities, seed = 41 }) {
     const device = profile.split('_')[0], L = LEVELS[profile] || LEVELS[device === 'PHONE' ? 'PHONE_MED' : device] || LEVELS.TABLET, extra = L.beyond, rows = L.people + extra, near0 = L.near + L.mid;
     const stats = { ms: 0, attachMs: 0, inside: 0, total: 0, drawn: 0, triangles: 0, textureMB: 0, bytes: 0, files: 0, loads: 0, disposals: 0, over: 0, blocked: 0, maxLoadMs: 0, shared: 0, arrivedMs: 0 };
     let gen = 0, city = null, kit = null, kept = null, lastX = NaN, lastZ = NaN, night = 0, limit = 1, since = -1;      // since: seconds after an arrival that still waits for its people
@@ -52,7 +52,7 @@ export function installPeople({ THREE: T, scene, profile = '', player, state, su
     const blob = async name => { const r = await fetch(root + name); if (!r.ok) throw Error(name + ' ' + r.status); const b = await r.blob(); stats.bytes += b.size; stats.files++; return b; };
     async function open(id, inst) {
         const mine = ++gen, k = city = { id, inst, state: 'loading', place: null, nav: null, crowd: null, clips: null, bodies: new Map(), order: [], x: NaN, z: NaN }; stats.loads++;
-        const place = custom.get(id) || await placeOf(id, inst); if (mine !== gen) return;
+        const place = custom.get(id) || await (shores ? shores.people(id, async () => id.startsWith('shore:') ? null : placeOf(id, inst)) : placeOf(id, inst)); if (mine !== gen) return; if (shores) place.id = id;
         if (waterAt && !place.dry) { const walk = place.walkAt; const wet = (x, z, y) => (waterAt(x, z)?.level ?? -1e9) > y - 0.02; place.dry = (x, z, y = place.floorAt(x, z)) => { if (!walk(x, z, y)) return false; return !(wet(x, z, y) || !place.pools && (wet(x + 0.4, z, y) || wet(x - 0.4, z, y) || wet(x, z + 0.4, y) || wet(x, z - 0.4, y))); }; place.walkAt = place.dry; } k.place = place; k.nav = createNav(place);
         const clips = await loadClips(root); if (mine !== gen) return; k.clips = clips; stats.bytes += clips.bytes; stats.files++; 
         const timed = f => { const t0 = performance.now(), r = f(); stats.maxLoadMs = Math.max(stats.maxLoadMs, performance.now() - t0); return r; }, steps = phases(clips); while (!timed(() => steps.next()).done) { await wait(12); if (mine !== gen) return; }
@@ -148,7 +148,8 @@ export function installPeople({ THREE: T, scene, profile = '', player, state, su
         // Who has a mesh of his own keeps it against others who are hardly nearer.
         shown.length = 0; for (const p of C.people) { p.dye ||= colours(p); p.seen = inView(p); p.eye = hyp(p.x - e.x, p.z - e.z); p.veil = Math.min(p.fade, (REACH.sight - p.eye) / 6); p.rank = p.eye - (p.slot >= 0 ? p.lod ? 1.5 : 3 : 0); if (p.seen && p.veil > 0.01) shown.push(p); else p.drawn = false; }
         shown.sort(byDistance);
-        const spare = profile === 'PHONE_LOW' && k.place.spare, close = spare ? spare[0] : L.near, most = spare ? spare[0] + spare[1] : L.near + (L.lean && k.place.lean ? L.lean : k.place.shore && L.people < 100 ? 2 : L.mid); let near = 0, own = 0, n = 0, triangles = 0, cast = 0; const data = kit.bones.data, S = kit.patch.instanceMatrix.array, shared = kit.far; let sent = false;
+        const trim = k.place.fewer ? k.place.fewer(C.me.x, C.me.z) : 0, shadows = trim ? Math.min(L.shadow || 0, 1) : L.shadow;
+        const spare = profile === 'PHONE_LOW' && (k.place.spare || trim && k.place.close), close = spare ? spare[0] : L.near, most = spare ? spare[0] + spare[1] : L.near + (L.lean && k.place.lean ? L.lean : k.place.shore && L.people < 100 ? 2 : L.mid - (L.mid > 10 ? trim : 0)); let near = 0, own = 0, n = 0, triangles = 0, cast = 0; const data = kit.bones.data, S = kit.patch.instanceMatrix.array, shared = kit.far; let sent = false;
         for (const p of shown) { const l = near < close && own < most && p.eye < NEAR[p.slot >= 0 && p.lod === 0 ? 1 : 0] ? 0 : own < most && p.eye < MID[p.slot >= 0 ? 1 : 0] ? 1 : 2; if (l === 0) near++; if (l < 2) own++; p.lod = l; p.keeps = l < 2; }
         for (let i = 0; i < near0; i++) { const v = kit.list[i], p = v.who; if (p && !(p.slot === i && p.keeps && p.drawn && C.people.includes(p))) { if (p.slot === i) p.slot = -1; v.who = null; v.mesh.visible = v.mesh.castShadow = false; } }
         let open = 0; shared.begin();
@@ -164,7 +165,7 @@ export function installPeople({ THREE: T, scene, profile = '', player, state, su
                 const u = m.material.people; if (l === 0) { const t = (clock + p.blink * 7) % (3.1 + p.blink * 0.4); u.uBlink.value = t < 0.16 ? 1 - Math.abs(t - 0.08) / 0.08 : 0; } else u.uBlink.value = 0;
                 u.uGlow.value.setRGB(WARM[0] * glow, WARM[1] * glow, WARM[2] * glow); u.uFade.value = p.veil;
                 const big = b.big?.isTexture ? b.big : b.map; if (u.uPeople.value !== big) u.uPeople.value = big;
-                const shade = !!L.shadow && l === 0 && cast < L.shadow && !!sunLight?.castShadow; if (shade) { cast++; triangles += v.far[1] / 3; } m.castShadow = shade;
+                const shade = !!shadows && l === 0 && cast < shadows && !!sunLight?.castShadow; if (shade) { cast++; triangles += v.far[1] / 3; } m.castShadow = shade;
             }
             if (p.veil < 0.5) continue;
             // The patch lies on the slope of the ground.

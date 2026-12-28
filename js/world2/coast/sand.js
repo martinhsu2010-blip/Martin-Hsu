@@ -14,7 +14,7 @@ const SHADE = `#include <packing>
 #include <lights_pars_begin>
 #include <shadowmap_pars_fragment>
 #include <shadowmask_pars_fragment>`;
-const VERT = `
+export const VERT = `
 attribute vec2 aShore;
 uniform vec3 uSunDir, uSunCol, uSky, uGround;
 varying vec3 vWorld, vNorm;
@@ -33,7 +33,7 @@ void main() {
 }`;
 export const SKY = /* glsl */`
 vec3 skyAt( vec3 r ) { vec3 c = mix( uHorizon, uZenith, smoothstep( 0.0, 0.62, r.y ) ); float s = max( dot( r, uSunDir ), 0.0 ); s *= s; s *= s; s *= s; c += uSunCol * 0.20 * s; s *= s; s *= s; s *= s; return c + uSunCol * 1.1 * s; }`;
-const FRAG = low => `
+export const FRAG = low => `
 uniform vec3 uSunDir, uSunCol, uHorizon, uZenith, uSky, uGround;
 uniform float uNight, uTime;
 uniform sampler2D uGrain, uRipple, uPrint, uGlow;

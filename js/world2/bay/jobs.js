@@ -26,7 +26,7 @@ export const JOBS = {
     *paint({ size }) { const value = yield* paintLayers(size); return { value, transfer: [value.buffer] }; },
     *water({ fine }) { const value = yield* prepare(planCity().water, !fine); return { value, transfer: Object.values(value).map(a => a.buffer) }; },
     *cityMap() { const value = yield* cityMap(planCity(), FRAME); return { value, transfer: [value.buffer] }; },
-    *ground() { const g = new Mesh(34000); yield* buildGround(g, planCity()); return done(g); },
+    *ground({ shores = false }) { const g = new Mesh(34000); yield* buildGround(g, planCity(), shores); return done(g); },
     *works({ fine }) { const g = new Mesh(64000), city = planCity(); yield* buildWorks(g, city, fine); buildBasins(g, city.water, fine); return done(g); },
     *skyline({ fine }) { const g = new Mesh(180000), city = planCity(); for (const b of [...city.buildings, ...city.low]) { one(g, b, false, fine && b.part !== 2); yield; } return done(g); },
     // Boxes that only throw shadows.

@@ -17,6 +17,21 @@ export const size = (n, z) => 0.72 + 0.28 * Math.sin(n * 2.4 + z * 0.045) * Math
 export const runUp = (z, t) => { const p = phaseOf(0, z, t), n = Math.floor(p); return WAVE.run * size(n, z) * Math.sin(Math.PI * Math.pow(p - n, 0.72)); };
 
 export const A = 22, B = 24, C = 10, COLS = A + B + C + 1, WATER = A + 14;      // columns: dry sand, run-up, under water; WATER is the still waterline
+// Reads a net: zs its rows, X, Y its corners, W its waterline.
+export function reader(zs, X, Y, W) {
+    const R = zs.length;
+    const row = z => { let a = 0, b = R - 1; while (b - a > 1) { const m = (a + b) >> 1; if (zs[m] <= z) a = m; else b = m; } return a; };
+    // Height at (x, z); outside of the net that of its nearest edge.
+    function yAt(x, z) {
+        const j = row(z), v = clamp((z - zs[j]) / (zs[j + 1] - zs[j]), 0, 1), p = j * COLS, q = p + COLS, at = i => X[p + i] + (X[q + i] - X[p + i]) * v; let a = 0, b = COLS - 1; if (x <= at(0)) { a = 0; b = 1; } else while (b - a > 1) { const m = (a + b) >> 1; if (at(m) <= x) a = m; else b = m; }
+        // Each quad is cut from (row, column) to (next row, next column).
+        const l = at(a), r = at(b), m = X[p + a] + (X[q + b] - X[p + a]) * v, y00 = Y[p + a], y01 = Y[p + b], y10 = Y[q + a], y11 = Y[q + b], ym = y00 + (y11 - y00) * v; x = clamp(x, l, r);
+        if (x <= m) { const yl = y00 + (y10 - y00) * v; return m - l < 1e-9 ? ym : yl + (ym - yl) * (x - l) / (m - l); }
+        const yr = y01 + (y11 - y01) * v; return r - m < 1e-9 ? ym : ym + (yr - ym) * (x - m) / (r - m);
+    }
+    const waterline = z => { const j = row(z), v = clamp((z - zs[j]) / (zs[j + 1] - zs[j]), 0, 1); return W[j] + (W[j + 1] - W[j]) * v; };
+    return { yAt, waterline };
+}
 export function makeShore(def) {
     const { z0, z1, inner, outer, base, calm = () => 1, seed = 1, step = 2 } = def;
     const zs = [...new Set([z0, z1, ...(def.rows || []), ...Array.from({ length: Math.floor((z1 - z0) / step) + 1 }, (_, i) => Math.ceil(z0 / step) * step + i * step)])].filter(z => z >= z0 && z <= z1).sort((a, b) => a - b).filter((z, i, a) => !i || z - a[i - 1] > 1e-3 || (def.rows || []).includes(z));
@@ -44,15 +59,6 @@ export function makeShore(def) {
         if (base(o, z) < -0.5) { Y[j * COLS + WATER] = 0; for (let i = WATER - 1; i >= A; i--) Y[j * COLS + i] = Math.max(Y[j * COLS + i], 0.045 * (WATER - i)); for (let i = WATER + 1; i < COLS; i++) Y[j * COLS + i] = Math.min(Y[j * COLS + i], -0.05 * (X[j * COLS + i] - W[j])); }      // at the ends the city stops before the water does
     });
     function dune(d, z, width) { if (width < 34) return 0; const n = noise(z / 13, 7, seed + 3), band = ss((d - 1) / 5) * ss((17 + 5 * noise(z / 21, 5, seed + 5) - d) / 7), gap = ss((n - 0.34) / 0.22); return band * gap * (0.25 + 0.62 * noise(d / 6 + 3, z / 8, seed + 4)); }
-    const row = z => { let a = 0, b = R - 1; while (b - a > 1) { const m = (a + b) >> 1; if (zs[m] <= z) a = m; else b = m; } return a; };
-    // Height at (x, z); outside of the net that of its nearest edge.
-    function yAt(x, z) {
-        const j = row(z), v = clamp((z - zs[j]) / (zs[j + 1] - zs[j]), 0, 1), p = j * COLS, q = p + COLS, at = i => X[p + i] + (X[q + i] - X[p + i]) * v; let a = 0, b = COLS - 1; if (x <= at(0)) { a = 0; b = 1; } else while (b - a > 1) { const m = (a + b) >> 1; if (at(m) <= x) a = m; else b = m; }
-        // Each quad is cut from (row, column) to (next row, next column).
-        const l = at(a), r = at(b), m = X[p + a] + (X[q + b] - X[p + a]) * v, y00 = Y[p + a], y01 = Y[p + b], y10 = Y[q + a], y11 = Y[q + b], ym = y00 + (y11 - y00) * v; x = clamp(x, l, r);
-        if (x <= m) { const yl = y00 + (y10 - y00) * v; return m - l < 1e-9 ? ym : yl + (ym - yl) * (x - l) / (m - l); }
-        const yr = y01 + (y11 - y01) * v; return r - m < 1e-9 ? ym : ym + (yr - ym) * (x - m) / (r - m);
-    }
-    const waterline = z => { const j = row(z), v = clamp((z - zs[j]) / (zs[j + 1] - zs[j]), 0, 1); return W[j] + (W[j + 1] - W[j]) * v; };
+    const { yAt, waterline } = reader(zs, X, Y, W);
     return { def, zs, R, X, Y, W, yAt, waterline, dune: (x, z) => { const a = inner(z), w = waterline(z); return dune(x - a, z, w - a) * calm(x, z) * ends(z) * ss((w - x - 15) / 6); } };
 }

@@ -12,7 +12,7 @@ const { cut, cutUv, TAU, hyp } = P, plaster = (c, dm = 20) => tile(L.PLASTER, c,
 const WHITE = plaster(0xf4f2ea), STEEL = shine(0xb4bcc0, 110), DARK = plaster(0x2a2d30), WOOD = timber(0xa8875e, 14), PALE = timber(0xd2b88e, 18), DECK = timber(0xb49a78, 26), RED = plaster(0xc8342a), ROPE = plaster(0xd8c8a0, 8);
 const SEAS = [0xe8452f, 0x2f8fa8, 0xf0b02f, 0x58b0a0];
 // Height of the sand at (x, z) of the frame, measured from the frame's own foot.
-const sandAt = (g, x, z) => { const o = g.world(0, 0, 0), w = g.world(x, 0, z); return beach().yAt(w[0], w[2]) - o[1]; };
+const sandAt = (g, x, z) => { const o = g.world(0, 0, 0), w = g.world(x, 0, z); return (g.sand || beach()).yAt(w[0], w[2]) - o[1]; };      // g.sand: the beach the kit builds on, else Golden Shore's
 const both = (g, a, b, c, d, m, back = m) => { g.quad(a, b, c, d, m); g.quad(d, c, b, a, back); };
 // A strip of cloth t thick through points [y, z] (its upper side), from x0 to x1.
 function cloth(g, S, x0, x1, t, m, under = m, sag = 0) {
@@ -135,15 +135,15 @@ export function boxes(p) {
     }
 }
 // Floors above the sand: rows [x, z, turn, half width, z0, z1, y0, y1].
-export function decks(p) {
+export function decks(p, sand = null) {
     const at = (cx, ...r) => [p.x + Math.cos(p.ry) * cx, p.z - Math.sin(p.ry) * cx, p.ry, ...r];
-    if (p.k === 'tower') { const s = beach(), m = (STAIR.x0 + STAIR.x1) / 2, foot = (dz => { const x = p.x + Math.cos(p.ry) * m + Math.sin(p.ry) * dz, z = p.z - Math.sin(p.ry) * m + Math.cos(p.ry) * dz; return s.yAt(x, z); })(STAIR.z0); return [at(0, 2.15, -1.7, 2.75, p.y + LIFT, p.y + LIFT), at(m, 0.55, STAIR.z0, STAIR.z1, foot, p.y + LIFT)]; }
+    if (p.k === 'tower') { const s = sand || beach(), m = (STAIR.x0 + STAIR.x1) / 2, foot = (dz => { const x = p.x + Math.cos(p.ry) * m + Math.sin(p.ry) * dz, z = p.z - Math.sin(p.ry) * m + Math.cos(p.ry) * dz; return s.yAt(x, z); })(STAIR.z0); return [at(0, 2.15, -1.7, 2.75, p.y + LIFT, p.y + LIFT), at(m, 0.55, STAIR.z0, STAIR.z1, foot, p.y + LIFT)]; }
     if (p.k === 'bar') return [at(0, 4.5, -3.0, 4.1, p.y + 0.32, p.y + 0.32), ...[0, 1, 2, 3].map(i => at(0, 2.1, 4.1 + 0.4 * i, 4.5 + 0.4 * i, p.y + 0.16 - 0.16 * i, p.y + 0.16 - 0.16 * i))];
     return [];
 }
 
 // The heavy things once more in one simple body, for the shadow map alone.
-export function shade() { const g = new Kit(20000), c = scene(g, new Kit(500), 1, 11, () => 0), rows = []; for (const p of layout().heavy.filter(p => p.k !== 'grass' && p.k !== 'shells').sort((a, b) => a.z - b.z)) { g.push(p.x, p.y, p.z, p.ry); DRAW[p.k](c, p, 1); g.pop(); rows.push([p.x, p.y, p.z, g.n]); } const { pos, index } = g.pack(); return { pos, index, rows }; }      // rows: from south to north, where each ends in the index
+export function shade(heavy = layout().heavy, sand = null) { const g = new Kit(20000), c = scene(g, new Kit(500), 1, 11, () => 0), rows = []; g.sand = sand; for (const p of heavy.filter(p => p.k !== 'grass' && p.k !== 'shells').sort((a, b) => sand ? a.a - b.a : a.z - b.z)) { g.push(p.x, p.y, p.z, p.ry); DRAW[p.k](c, p, 1); g.pop(); rows.push([p.x, p.y, p.z, g.n]); } const { pos, index } = g.pack(); return { pos, index, rows }; }      // rows: from south to north, where each ends in the index
 
 // ---- the light things, each made once: near (every rib, seam and fold) and far (the same body with few faces). Cloth takes the
 // colours of the instance: `dye` 1 and 2.
