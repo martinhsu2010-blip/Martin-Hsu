@@ -1049,3 +1049,4 @@ T-053 (spec 2026-12-28, implementer Codex): new light map and minimap with relie
 T-054 (spec 2026-12-28, Codex): pedestrian routes and crowd spread.
 T-055 (spec 2026-12-28, Claude-impl, after T-054): solid pedestrians, hit reactions, voices, interface for later fighting; behind ?bodies=1.
 vh-2026-12-28-12 (D-418): T-053 (?map2=1) and T-052 stage 2 (?shores=1) released, both off by default; the owner's phone test is open.
+T-056 (spec 2026-12-28, Codex): the whole interface in the light style and a route line along the roads; behind ?ui2=1.
