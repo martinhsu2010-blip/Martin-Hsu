@@ -2,7 +2,7 @@
 // switch __HILL must not reach the resort and the uptown quarter of the page.
 import { hillGround } from './hill_ground.js';
 
-const { hill: L } = await hillGround(), P = await import('../../js/world2/hill/plan.js');
+const { hill: L, uptown, resort } = await hillGround(), P = await import('../../js/world2/hill/plan.js'), { IN_VINES } = await import('../../js/world2/hill/line.js');
 const pos = [], cs = []; let c = [1, 1, 1];
 const lin = v => (v /= 255) <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4, col = (hex, k = 1) => { c = [hex >> 16 & 255, hex >> 8 & 255, hex & 255].map(v => lin(v) * k); };
 const tri = (...T) => { for (const p of T) { pos.push(...p); cs.push(...c); } }, quad = (a, b, d, e) => { tri(a, b, d); tri(a, d, e); }, run = g => { let r; while (!(r = g.next()).done); return r.value; };
@@ -12,8 +12,12 @@ const S = 8; for (let x = L.BOX[0]; x < L.BOX[2]; x += S) for (let z = L.BOX[1];
     const steep = Math.hypot(p[2][1] - p[0][1], p[3][1] - p[1][1]) / (S * 1.41); steep > 0.95 ? col(0x9a8264, 0.75 + 0.25 * ((x + z) / S & 1)) : col(0xb88a35, 0.9); quad(...p);
 }
 // Roads, a little above it; decks where they are.
-let km = 0; for (const r of L.roads) { km += r.len / 1000; for (let q = 0; q < r.len; q += 5) { const e = Math.min(r.len, q + 5), at = (s, o, h) => { const p = L.along(r, s); return [p.x + p.nx * o, p.y + h, p.z + p.nz * o]; }; col(0x33353a); quad(at(q, -5, 1.4), at(q, 5, 1.4), at(e, 5, 1.4), at(e, -5, 1.4)); col(0xe0a820); quad(at(q, -0.5, 1.7), at(q, 0.5, 1.7), at(e, 0.5, 1.7), at(e, -0.5, 1.7)); } }
+let km = 0; for (const r of L.roads) { km += r.len / 1000; for (let q = 0; q < r.len; q += 5) { const e = Math.min(r.len, q + 5), at = (s, o, h) => { const p = L.along(r, s); return [p.x + p.nx * o, p.y + h, p.z + p.nz * o]; }; const g = L.gateAt(r, (q + e) / 2), a = L.halfAt(r, q), b = L.halfAt(r, e), setts = g && g[1] < g[0].setts + 2; col(setts ? 0x8f7f63 : 0x33353a); quad(at(q, -a, 1.4), at(q, a, 1.4), at(e, b, 1.4), at(e, -b, 1.4)); if (setts) continue; col(0xe0a820); quad(at(q, -0.5, 1.7), at(q, 0.5, 1.7), at(e, 0.5, 1.7), at(e, -0.5, 1.7)); } }
 for (const s of L.SPANS) if (s.kind === 'viaduct') for (const p of P.piers(s)) { col(0xa8a49a); const w = 1.2; quad([p.x - w, p.foot, p.z], [p.x + w, p.foot, p.z], [p.x + w, p.top, p.z], [p.x - w, p.top, p.z]); quad([p.x, p.foot, p.z - w], [p.x, p.foot, p.z + w], [p.x, p.top, p.z + w], [p.x, p.top, p.z - w]); }
+// The streets of the cliff town and of the vineyards it goes over into: their districts draw them only with ?hill=1.
+for (const [line, half, hex] of [[resort.HILL.street.p, resort.HILL.street.w / 2, 0x8f7f63], [IN_VINES[2].map(([x, z]) => [x, uptown.base(x, z), z]), IN_VINES[3].b, 0x5c606a]]) for (let i = 1; i < line.length; i++) { const [a, b] = [line[i - 1], line[i]], l = Math.hypot(b[0] - a[0], b[2] - a[2]), n = [-(b[2] - a[2]) / l * half, (b[0] - a[0]) / l * half], at = (p, s) => [p[0] + n[0] * s, p[1] + 1.4, p[2] + n[1] * s]; col(hex); quad(at(a, -1), at(a, 1), at(b, 1), at(b, -1)); }
+// The gates at both ends: a pillar with its lantern at each side.
+for (const p of P.pillars()) for (const [w, a, b, hex] of [[0.7, 0, 4.4, 0xb8ab92], [0.4, 4.4, 5.4, 0xfff0c0]]) { col(hex); const c = [[-w, -w], [w, -w], [w, w], [-w, w]].map(([u, v]) => [p.x + u, p.z + v]); for (let k = 0; k < 4; k++) { const m = c[k], n = c[(k + 1) % 4]; quad([m[0], p.y + a, m[1]], [n[0], p.y + a, n[1]], [n[0], p.y + b, n[1]], [m[0], p.y + b, m[1]]); } quad(...c.map(m => [m[0], p.y + b, m[1]])); }
 // The red bridge.
 for (const s of L.SPANS) if (s.kind === 'arch') for (const o of [-6, 6]) for (let k = 0; k < 16; k++) { col(0xb02a22); const at = (t, d) => { const p = L.along(s.r, s.a + (s.b - s.a) * t); return [p.x + p.nx * o, p.y + 1 + 36 * t * (1 - t) + d, p.z + p.nz * o]; }; quad(at(k / 16, 0), at((k + 1) / 16, 0), at((k + 1) / 16, 1.6), at(k / 16, 1.6)); }
 // Stream and waterfall.

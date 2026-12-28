@@ -11,6 +11,7 @@
   arrive   coming near for the first time and along the whole road (--part) at 30 m/s: longest slice of work, longest update, bodies, overflow
   leave    five visits: nothing is left behind
   black    no black, non-finite or flickering picture, day, dusk and night
+  cached   with the service worker as on a phone: the workers of the cliff town and the uptown quarter plan with the mountain as the page does
   offline  one visit online, then a start without network and a visit
   shots    pictures of every view to --out (--size, --hours)
 `python3 tools/world2/hill_check.py --only drive --part 0/2 PHONE_MED` from the root of the repository; CHROMIUM names the browser. The
@@ -272,6 +273,35 @@ def offline(a, profile):
     return not missing and r['state'] == 'ready' and r['trees'] > 1000 and not errors, dict(files=len(want), notCachedAfterOneVisit=missing, offline=r, errors=errors[:3])
 
 
+# What the workers of the game planned, taken from their answers, against the same plan made on the page, where ?hill=1 is known.
+LISTEN = """(() => { const W = Worker, got = window.__plans = {}; window.Worker = class extends W { constructor(url, o) { super(url, o); this.addEventListener('message', ({data}) => { const v = data.value; if (v?.props?.vine) got.uptown = Array.from(v.props.vine.data || v.props.vine.flat()); if (v?.counts?.walls) got.resort = v.counts; }); } }; })()"""
+CACHED = """async () => {
+    const run = it => { let r; while (!(r = it.next()).done); return r.value.value; }, U = run((await (await import('/js/world2/uptown/build.js')).quarter()).plan({})), R = run((await import('/js/world2/resort/jobs.js')).JOBS.plan({})), {uptown: V, resort} = __plans, own = Array.from(U.props.vine.data || U.props.vine.flat()); let inRoad = 0;
+    for (let i = 0; i < V.length; i += 7) if (Math.hypot(V[i] + 910, V[i + 1] - 1119) < 9) inRoad++;
+    return {controller: !!navigator.serviceWorker.controller, flag: globalThis.__HILL === true, vines: [V.length / 7, own.length / 7], vinesMoved: V.length === own.length ? own.filter((v, i) => Math.abs(v - V[i]) > 0.01).length : -1, vinesInRoad: inRoad, cliffTown: resort, cliffTownOnPage: R.counts};
+}"""
+
+
+def cached(a, profile):
+    device, quality = profile.split('_')
+    ctx = a.browser.new_context(viewport=dict(width=320, height=148), user_agent={'PHONE': 'Android Mobile', 'TABLET': 'iPad', 'DESKTOP': 'Desktop'}[device])
+    page, errors = ctx.new_page(), []
+    page.set_default_timeout(120000)
+    page.on('pageerror', lambda e: errors.append(str(e)[:200]))
+    page.add_init_script("localStorage.setItem('vh_settings', JSON.stringify({quality: '%s', qualityDevice: '%s'}))" % (quality, device))
+    page.add_init_script(LISTEN)
+    for _ in range(2):      # the second visit comes out of the cache from its first file on
+        page.goto(a.url + FLAG, wait_until='commit')
+        page.wait_for_function('() => navigator.serviceWorker.controller && window.__VH?.world2?.hill')
+    for x, z in ((-1315, 392), (-915, 1119)):
+        page.evaluate('([x, z]) => { __VH.teleportTo(x, z, 0); __VH.world2.prime(x, z); }', [x, z])
+        page.wait_for_function('() => __plans.%s' % ('resort' if x < -1200 else 'uptown'))
+    r = page.evaluate(CACHED)
+    ctx.close()
+    ok = r['controller'] and r['flag'] and r['vines'][0] == r['vines'][1] and r['vinesMoved'] == 0 and r['vinesInRoad'] == 0 and r['cliffTown'] == r['cliffTownOnPage']
+    return ok and not errors, dict(**r, errors=errors[:3])
+
+
 def shots(a, profile):
     w, h = map(int, a.size.split('x'))
     ctx, page, errors, _ = session(a, profile, viewport=(w, h))
@@ -287,7 +317,7 @@ def shots(a, profile):
     return not errors, dict(out=a.out, views=eyes(a), errors=errors[:3])
 
 
-GATES = dict(off=off, drive=drive, rails=rails, water=water, budget=budget, arrive=arrive, leave=leave, black=black, offline=offline, shots=shots)
+GATES = dict(off=off, drive=drive, rails=rails, water=water, budget=budget, arrive=arrive, leave=leave, black=black, cached=cached, offline=offline, shots=shots)
 
 
 def main():

@@ -2,7 +2,7 @@
 // HI1 determinism, list of files; HI2 what the cliff town and the uptown quarter repeat of its line; HI3 one road without a dead end:
 // joins, grades, bends; HI4 its floor without steps, both ways; HI5 a rail or wall at every drop; HI6 nothing stands in the paving;
 // HI7 the island's terrain keeps below it and is untouched elsewhere; HI8 the falls and the bridge;
-// HI9 the map's navigation knows the road. Exit code 1 if a gate fails.
+// HI9 the map's navigation knows the road; HI10 the seams with the streets of the cliff town and of the vineyards. Exit code 1 if a gate fails.
 import { readdirSync, readFileSync } from 'node:fs';
 import { hillGround } from '../world_preview/hill_ground.js';
 
@@ -22,7 +22,7 @@ const trees = run(P.trees()), solids = run(P.solids(trees.list)), sum = () => [h
 }
 {   // One way through: town, up, loop, down, vineyards.
     const rows = {}, end = (r, e) => { const p = L.along(r, e ? r.len : 0); return [p.x, p.z, p.y]; }, off = ([x, z, y], r) => { const [q, d] = L.nearestOn(r, x, z); return [r2(d), r2(Math.abs(L.heightOn(r, q) - y))]; };
-    const T0 = resort.HILL.street.p, V0 = uptown.STREETS.concat(uptown.ROADS || [], uptown.ALL).find(s => s.id === 'hill-gate'), a = end(up, 0), z = end(down, 1), toTown = [r2(hyp(T0.at(-1)[0] - a[0], T0.at(-1)[2] - a[1])), r2(Math.abs(T0.at(-1)[1] - a[2]))], toVines = [r2(hyp(V0.line[0][0] - z[0], V0.line[0][1] - z[1])), r2(Math.abs(uptown.levelAt('hill-gate', 0) - z[2]))];
+    const T0 = resort.HILL.street.p, V0 = uptown.STREETS.concat(uptown.ROADS || [], uptown.ALL).find(s => s.id === 'hill-gate'), a = end(up, 0), z = end(down, 1), toTown = [r2(hyp(T0.at(-1)[0] - a[0], T0.at(-1)[2] - a[1])), r2(Math.abs(T0.at(-1)[1] - a[2]))], toVines = [r2(hyp(V0.line[0][0] - z[0], V0.line[0][1] - z[1])), r2(Math.abs(uptown.levelAt('hill-gate', 0) - 0.12 /* its carriageway lies a kerb below the land */ - z[2]))];
     const others = resort.streets.filter(s => s.n !== 'hillS'), first = T0[0], town = Math.min(...others.flatMap(s => { const p = s.p || s.line || []; return p.slice(1).map((b, i) => { const a = p[i], u = b[0] - a[0], v = b.at(-1) - a.at(-1), t = Math.max(0, Math.min(1, ((first[0] - a[0]) * u + (first[2] - a.at(-1)) * v) / (u * u + v * v || 1))); return hyp(first[0] - a[0] - t * u, first[2] - a.at(-1) - t * v); }); }));
     const villa = uptown.ALL.find(s => s.id === 'villa-road'), last = V0.line.at(-1), vines = Math.min(...villa.line.map(p => hyp(p[0] - last[0], p[1] - last[1]))), ends = { upOnLoop: off(end(up, 1), loop), downOnLoop: off(end(down, 0), loop), loopCloses: r2(hyp(end(loop, 0)[0] - end(loop, 1)[0], end(loop, 0)[1] - end(loop, 1)[1])), toTown, townStreet: r2(town), toVines, villaRoad: r2(vines) };
     let steep = 0, tight = 1e9; for (const r of L.roads) { let g = 0, R = 1e9; for (let q = 0; q + 10 <= r.len; q += 1) g = Math.max(g, Math.abs(L.heightOn(r, q + 10) - L.heightOn(r, q)) / 10); for (let q = 8; q + 8 < r.len; q += 2) { const p = L.along(r, q - 8), o = L.along(r, q + 8), k = Math.abs(p.tx * o.tz - p.tz * o.tx) / 16; if (k > 1e-6) R = Math.min(R, 1 / k); } rows[r.id] = { metres: Math.round(r.len), from: r2(L.heightOn(r, 0)), to: r2(L.heightOn(r, r.len)), gradePct: r2(g * 100), radius: r2(R) }; steep = Math.max(steep, g); tight = Math.min(tight, R); }
@@ -49,5 +49,15 @@ const trees = run(P.trees()), solids = run(P.solids(trees.list)), sum = () => [h
     const { buildGraph } = await import('../../js/map2/route.js'), { mapLayer } = await import('../../js/world2/hill/index.js'), T0 = resort.HILL.street.p.map(p => [p[0], p[2]]), town = resort.streets.filter(s => s.n !== 'hillS').map(s => [s.p.map(p => [p[0], p.at(-1)]), 4]), quarter = uptown.ALL.map(s => [s.line, s.h, s.loop]), nav = run(buildGraph({ roads: [], layers: [['oldTown', { streets: [...town, [T0, 5]] }], ['oldTown', { streets: quarter }], ['hill', mapLayer()]] }));
     const v = uptown.ALL.find(s => s.id === 'villa-road').line[4], go = (a, b) => { const r = nav.path({ x: a[0], z: a[1] }, { x: b[0], z: b[1] }); return [!r.length, Math.round(r.reduce((s, p, i) => s + (i ? hyp(p.x - r[i - 1].x, p.z - r[i - 1].z) : 0), 0))]; }, there = go(T0[0], v), back = go(v, T0[0]);
     gate('HI9', !there[0] && !back[0] && there[1] > 4000 && there[1] < 5600 && Math.abs(there[1] - back[1]) < 5, { there, back });
+}
+{   // Over both seams, from the street of a town onto the road, in tracks half a metre apart: no step, no grass on the paving, the paving no wider or
+    // narrower than the street's. cityFloor of index.js: the higher of both floors.
+    const floor = (x, z) => { const l = [resort.floorAt(x, z), uptown.floorAt(x, z), L.floorAt(x, z)].filter(v => v !== null && v !== undefined); return l.length ? Math.max(...l) : null; }, rows = {}; let ok = true;
+    for (const [id, r, e] of [['town', up, 0], ['vines', down, 1]]) {
+        const a = L.along(r, e ? r.len : 0), s = e ? -1 : 1; let worst = 0, at = null, holes = 0; for (let o = -3.5; o <= 3.5; o += 0.5) { let last = null; for (let d = -5; d < 40; d += 0.25) { const p = d < 0 ? { x: a.x + a.tx * s * d, z: a.z + a.tz * s * d, nx: a.nx, nz: a.nz } : L.along(r, e ? r.len - d : d), y = floor(p.x + p.nx * o, p.z + p.nz * o); if (y === null) { holes++; continue; } if (last !== null && Math.abs(y - last) > worst) { worst = Math.abs(y - last); at = [d, o]; } last = y; } }
+        let jump = 0; for (let d = 0.25; d < 60; d += 0.25) { const w = d => { const q = e ? r.len - d : d; return L.halfAt(r, q); }; jump = Math.max(jump, Math.abs(w(d) - w(d - 0.25))); }
+        const street = e ? uptown.ALL.find(s => s.id === 'hill-gate').h : resort.HILL.street.w / 2 - 0.45, seam = Math.abs(L.halfAt(r, e ? r.len : 0) - street); rows[id] = { worstStepIn25cm: +worst.toFixed(3), at, holes, widthAtSeam: r2(seam), widthChangeIn25cm: +jump.toFixed(3) }; ok &&= worst < 0.06 && !holes && seam < 0.06 && jump < 0.02;
+    }
+    gate('HI10', ok, rows);
 }
 console.log(out.every(Boolean) ? 'ALL PASS' : 'FAILED'); process.exit(out.every(Boolean) ? 0 : 1);

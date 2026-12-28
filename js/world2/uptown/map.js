@@ -22,10 +22,15 @@ export const OPEN = [
     ['park-street', 'street', [[-600, 204], [-602, 245], [-624, 290], [-662, 324], [-690, 352], [-700, 386], [-704, 420], [-702, 455], [-690, 492], [-668, 521]], { b: 7, g: 0.075, name: ['Brook Park Road', '河谷公園路'] }],
     ['villa-road', 'street', [[-722.5, 800], [-737, 810], [-747, 850], [-767, 905], [-793, 960], [-830, 1003], [-862, 1040], [-884, 1080], [-898, 1118], [-890, 1140], [-868, 1136], [-842, 1106], [-815, 1072], [-796, 1040], [-780, 1014], [-757.5, 1002]], { h: 3, b: 5, g: 0.08, name: ['Villa Road', '別墅道'] }]
 ];
-// T-057 (?hill=1): from the bend of the villa road to the rim of this land, where the mountain road begins (../hill/line.js). A worker is told by the
-// address of its script (index.js).
-export const HILL = !!globalThis.__HILL || globalThis.location?.search === '?hill';
-if (HILL) OPEN.push(['hill-gate', 'street', [[-920, 1121], [-913.38, 1116.51], [-898, 1118]], { h: 4.2, b: 7, g: 0.1, name: ['Mountain Road', '盤山公路'] }]);
+// T-057 (?hill=1): from the bend of the villa road to the rim of this land, where the mountain road begins (../hill/line.js). A worker is told by its
+// name (index.js): its address loses what follows the ? when the service worker answers from the cache.
+export const HILL = !!globalThis.__HILL || typeof document === 'undefined' && / hill$/.test(globalThis.name || '');
+if (HILL) OPEN.push(['hill-gate', 'street', [[-920, 1121], [-913.38, 1116.51], [-898, 1118]], { h: 4.2, b: 5.4, g: 0.1, name: ['Mountain Road', '盤山公路'] }]);
+// The rim of this land crosses the mountain road aslant: before the street begins a wedge of land would lie on its paving. There the
+// paving of ../hill/ground.js goes on, and this land has neither ground nor floor. Corners of that piece, metres into it.
+const GATE = [-920, 1121, 0.828, -0.561], OPENING = [6, 4.68];
+export const gateway = HILL ? [[0, 1], [0, -1], [-1, -1], [-1, 1]].map(([a, b]) => [GATE[0] + GATE[2] * OPENING[0] * a - GATE[3] * OPENING[1] * b, GATE[1] + GATE[3] * OPENING[0] * a + GATE[2] * OPENING[1] * b, 0]) : null;
+export const inGateway = (x, z) => { const u = (x - GATE[0]) * GATE[2] + (z - GATE[1]) * GATE[3], v = (z - GATE[1]) * GATE[2] - (x - GATE[0]) * GATE[3]; return HILL && u < 0 && u > -OPENING[0] && Math.abs(v) < OPENING[1]; };
 // Beside the mountain road the old crest stood on as a thin ridge: no higher than this there. hill/land.js has the same line.
 export const lip = (x, z) => 82.6 - 0.105 * (z - 953) - 0.3 * Math.max(0, x + 926) + 0.7 * Math.max(0, 992 - z);
 // Into the old town: up to its kerbs, and as lanes through two openings between its houses that were foot passages. What lies

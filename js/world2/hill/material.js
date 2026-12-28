@@ -112,6 +112,17 @@ void main() {
             c = vec3( 0.052, 0.053, 0.058 ) * ( 0.70 + 0.45 * a.r + 0.45 * b.g ); float wheel = abs( abs( e - 2.45 ) - 0.85 ); c *= 1.0 - 0.14 * smoothstep( 0.45, 0.05, wheel ) + 0.10 * smoothstep( 4.2, 5.0, e );
             c = mix( c, vec3( 0.34, 0.12, 0.028 ), smoothstep( 0.45, 0.7, leaves ) * smoothstep( 3.4, 5.2, e + 1.6 * ( b.g - 0.5 ) ) * 0.85 );
             float worn = 0.92 - 0.30 * smoothstep( 0.55, 0.85, a.g ), y = vMat.y > 0.5 ? line( o, 0.075, w ) : 0.0, m = vMat.y > 0.5 ? line( e - 4.62, 0.06, w ) : 0.0; c = mix( c, vec3( 0.80, 0.42, 0.030 ), y * worn ); c = mix( c, vec3( 0.66, 0.64, 0.58 ), m * worn * 0.85 ); back = ( y + m ) * 0.35; shine = 0.05;
+            // At a gate: a course of light flags across the road, then setts as in the street of the town.
+            if ( vMat.w > 0.5 ) {
+                float d = vMat.z / 8.0, S = vMat.w > 1.5 ? 7.0 : 10.0, wd = fwidth( d ) + 0.0005, on = smoothstep( S + 0.9 + wd, S + 0.9 - wd, d );
+                if ( on > 0.0 ) {
+                    float flag = max( smoothstep( S - wd, S + wd, d ), vMat.w > 1.5 ? smoothstep( 0.9 + wd, 0.9 - wd, d ) : 0.0 ), far_ = smoothstep( 45.0, 12.0, dist );
+                    vec2 q = vec2( vUvw.x / 0.22, d / 0.17 ); float r = floor( q.y ); q.x += 0.5 * mod( r, 2.0 ); vec2 u = abs( fract( q ) - 0.5 ), k = fwidth( q ), g = smoothstep( vec2( 0.40 ) - k, vec2( 0.5 ), u ); float gap = max( g.x, g.y ) * far_, one = hash( vec2( floor( q.x ), r ) );
+                    vec3 setts = vec3( 0.232, 0.182, 0.112 ) * ( 0.80 + 0.30 * mix( 0.5, one, far_ ) + 0.22 * a.r + 0.16 * b.g ) * ( 1.0 - 0.50 * gap );
+                    float x = abs( fract( vUvw.x / 0.9 ) - 0.5 ), joint = smoothstep( 0.485 - fwidth( vUvw.x ) / 0.9, 0.5, x ) * far_; vec3 slab = vec3( 0.42, 0.355, 0.265 ) * ( 0.82 + 0.30 * a.r + 0.2 * hash( vec2( floor( vUvw.x / 0.9 ), S ) ) ) * ( 1.0 - 0.4 * joint );
+                    c = mix( c, mix( setts, slab, flag ), on ); back *= 1.0 - on; shine *= 1.0 - 0.6 * on;
+                }
+            }
         } else {
             vec2 q = vMat.y > 0.5 ? vWorld.xz / 1.25 : vec2( o / 1.2, vUvw.y / 1.6 ), i = floor( q ), u = abs( fract( q ) - 0.5 ); float tile = hash( i ), gap = smoothstep( 0.5 - 0.02 - 0.9 * fwidth( q.y ), 0.5, max( u.x, u.y ) ) * smoothstep( 60.0, 15.0, dist );
             c = vec3( 0.42, 0.355, 0.265 ) * ( 0.74 + 0.30 * tile * smoothstep( 90.0, 20.0, dist ) + 0.28 * a.r + 0.2 * ( b.g - 0.5 ) ) * ( 1.0 - 0.45 * gap ); c = mix( c, vec3( 0.42, 0.15, 0.030 ), smoothstep( 0.45, 0.7, leaves ) * 0.8 );

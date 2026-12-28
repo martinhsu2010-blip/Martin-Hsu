@@ -55,8 +55,12 @@ export function extra(r, q, side) {
     for (const j of JOINS) if (j.r === r) { const s = (j.end ? r.len - q : q) - HALF; if (s < CORNER) { const c = CORNER - Math.max(0, s); w = Math.max(w, CORNER - Math.sqrt(CORNER * CORNER - c * c)); } }
     return w;
 }
-// Half the carriageway: at the vineyards it takes the width of the lane there.
-export const halfAt = (r, q) => r.id === 'down' ? mix(4.2, HALF, ss((r.len - q) / 45)) : HALF;
+// The two gates, where the road comes from the cliff town and where it leaves for the vineyards: the asphalt gives way to setts `setts` metres
+// before the town's own street begins, the carriageway and its shoulder narrow to that street, and two pillars stand at its sides.
+export const GATES = [{ r: ROAD.up, end: 0, half: 4.55, long: 24, setts: 10, kind: 1 }, { r: ROAD.down, end: 1, half: 4.2, long: 45, setts: 7, kind: 2, fall: 0.02 }], CURB = 0.45;      // CURB: width of the shoulder there
+export const gateAt = (r, q) => { for (const g of GATES) if (g.r === r) { const d = g.end ? r.len - q : q; if (d < 48) return [g, d]; } return null; };
+// Half the carriageway, the width of its stone shoulder.
+export const halfAt = (r, q) => { const a = gateAt(r, q); return a ? mix(a[0].half, HALF, ss(a[1] / a[0].long)) : HALF; }, kerbAt = (r, q) => { const a = gateAt(r, q); return a ? mix(CURB, KERB, ss(a[1] / 24)) : KERB; };
 export const edgeAt = (r, q, side) => halfAt(r, q) + extra(r, q, side);
 export const cutAt = (r, q, side) => { for (const c of r.cuts) if (c[0] === side && q > c[1] && q < c[2]) return true; return false; };
 // Spans: between them the road is a deck and the ground below goes its own way.
@@ -65,6 +69,10 @@ export const DECK = 6.3, SPANS = [span('up', [-1326, 605], [-1428, 618], 'viaduc
 export const spanAt = (r, q) => { for (const s of r.spans) if (q > s.a && q < s.b) return s; return null; };
 // The last metres of a road that meets the loop take the level of the loop there.
 for (const j of JOINS) { const r = j.r; for (let k = 0; k <= r.n; k++) { const s = j.end ? r.len - r.s[k] : r.s[k]; if (s > 16) continue; r.y[k] = mix(heightOn(ROAD.loop, nearestOn(ROAD.loop, r.x[k], r.z[k])[0]), r.y[k], ss((s - 5) / 11)); } }
+
+// The street of the vineyards lies a kerb below its land and climbs with 6 %: the road goes over into its level and its slope.
+const STEP = 0.12, EASE = 4;
+{ const r = ROAD.down; for (let k = 0; k <= r.n; k++) { const s = r.len - r.s[k]; if (s < EASE) r.y[k] -= STEP * (1 - s / EASE) ** 2; } }
 
 // ---- the stream
 export const flow = (() => { const P = [], Q = SPRING, at = i => Q[clamp(i, 0, Q.length - 1)]; for (let i = 0; i < Q.length - 1; i++) for (let k = 0; k < 8; k++) { const t = k / 8, a = at(i - 1), b = at(i), c = at(i + 1), d = at(i + 2); P.push([0, 1].map(e => b[e] + 0.5 * t * (c[e] - a[e] + t * (2 * a[e] - 5 * b[e] + 4 * c[e] - d[e] + t * (3 * (b[e] - c[e]) + d[e] - a[e]))))); } P.push(Q.at(-1)); return P; })();
@@ -132,12 +140,15 @@ export function restore(s) { land.H = s.H; land.mask = s.mask; stream.y = s.flow
 const MOUTH = HALF + 17, melt = (v, y, d) => mix(y, v, ss((d - HALF) / 12));
 export function levelAt(r, q, x, z) { const v = heightOn(r, q); for (const j of JOINS) if (j.r === r && (j.end ? r.len - q : q) < MOUTH) { const [s, d] = nearestOn(ROAD.loop, x, z); return melt(v, heightOn(ROAD.loop, s), d); } return v; }
 // ---- floors. yRef: height of the body that asks; a deck above its head is not its floor.
+const APRON = 2.7;
 export function floorAt(x, z, yRef = NaN) {
     if (!land.H || !cellOf(x, z)) return null;
     const list = near(x, z), top = yRef === yRef ? yRef + 0.7 : Infinity; let y = null, strip = null;
     for (let k = 0; k < list.length; k++) {
         const h = list[k]; if (h.d > REACH) continue; const r = h.r, side = h.o < 0 ? 0 : 1, half = edgeAt(r, h.q, side ? 1 : -1), e = h.d - half;
-        if (!r.loop && (h.q <= 0 || h.q >= r.len)) { const i = h.q <= 0 ? 0 : r.n, s = ((x - r.x[i]) * r.tx[i] + (z - r.z[i]) * r.tz[i]) * (i ? 1 : -1); if (s > 0.02) continue; }
+        if (!r.loop && (h.q <= 0 || h.q >= r.len)) { const i = h.q <= 0 ? 0 : r.n, s = ((x - r.x[i]) * r.tx[i] + (z - r.z[i]) * r.tz[i]) * (i ? 1 : -1); if (s > 0.02) {      // Towns end at a line of their own, aslant to the road: under the last metres of the street its floor goes on.
+                const a = i ? r.n - 1 : 1, g = gateAt(r, h.q); if (s < APRON && g && Math.abs(h.d * h.d - s * s) < (half + VERGE) ** 2) { const v = r.y[i] + (r.y[i] - r.y[a]) / Math.abs(r.s[i] - r.s[a]) * s - (g[0].fall || 0) * s; if (v <= top && (y === null || v > y)) y = v; } continue;
+            } }
         let v = r.y[h.i] + (r.y[h.i + 1] - r.y[h.i]) * (h.q - r.s[h.i]) / (r.s[h.i + 1] - r.s[h.i]);
         if (!r.loop && (r.id === 'up' ? r.len - h.q : h.q) < MOUTH) { const o = list[ROAD.loop.i]; if (o.d < 1e8) v = melt(v, heightOn(o.r, o.q), o.d); }
         if (spanAt(r, h.q)) { if (h.d < DECK && v <= top && (y === null || v > y)) y = v; continue; }

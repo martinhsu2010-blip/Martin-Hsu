@@ -137,7 +137,7 @@ function carriageway(g, s, i, Q, r) {
         const L0 = mix(Q[0], Q[1], k / N), L1 = mix(Q[0], Q[1], (k + 1) / N), R0 = mix(Q[3], Q[2], k / N), R1 = mix(Q[3], Q[2], (k + 1) / N), M0 = mix(L0, R0, 0.5), M1 = mix(L1, R1, 0.5);
         let P = side ? [M0, M1, L1, L0] : [R0, R1, M1, M0]; if (area(P) < 0) P.reverse();
         let rest = [P]; for (const o of rivals.get(s)) for (let q = 0; q < spans(o) && rest.length; q++) { const p0 = o.line[q]; if (Math.abs(p0[0] - M0[0]) > 30 || Math.abs(p0[1] - M0[1]) > 30) continue; const T = quad(o, q), W = area(T) < 0 ? T.slice().reverse() : T, next = []; for (const p of rest) { if (!overlap(p, W, 1e-3)) next.push(p); else split(p, W, next); } rest = next; }
-        const walk = !lane && s.id !== 'quay' && !s.loop && [s.s[i] + (k + 0.5) / N * l, s.length - s.s[i] - (k + 0.5) / N * l].some((d, e) => s.join[e] && d > 12.5 && d < 12.5 + l / N);
+        const walk = !lane && s.id !== 'quay' && !s.loop && !s.plain && [s.s[i] + (k + 0.5) / N * l, s.length - s.s[i] - (k + 0.5) / N * l].some((d, e) => s.join[e] && d > 12.5 && d < 12.5 + l / N);
         for (const p of rest) put(p, walk ? zebra : m);
         // The kerb: its face, seen from the road.
         const [e, f] = side ? [L0, L1] : [R0, R1], mid = [(e[0] + f[0]) / 2, (e[1] + f[1]) / 2], c = [(M0[0] + M1[0]) / 2, (M0[1] + M1[1]) / 2], o = Math.hypot(mid[0] - c[0], mid[1] - c[1]);

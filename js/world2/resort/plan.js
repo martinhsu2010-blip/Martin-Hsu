@@ -69,6 +69,7 @@ function make() {
                 else if (out) { kind = isDeck(id, M.x, M.z) ? 'deck' : 'guard'; high = 0.85; foot = kind === 'deck' ? y - 1.5 : y - 1.4; }
                 else if (drop < -0.7) { kind = 'retain'; high = -drop + 0.5; foot = y - 0.6; if (high > 7) high = 7; }
                 else if (drop > 0.7) { kind = 'parapet'; high = 0.95; foot = g - 0.7; }
+                else if (st.n === 'hillS') { kind = 'parapet'; high = 0.95; foot = Math.min(y, g) - 0.7; }
                 else { kind = 'garden'; high = st.k === 'step' ? 1.25 : 1.5 + 0.7 * ((Math.floor(s0 / 13) * 0.37 + id * 0.61) % 1); foot = Math.min(y, g) - 0.7; }
                 walls.push({ ax: A.x, az: A.z, bx: B.x, bz: B.z, ya, yb, high, foot, kind, nx: (A.nx + B.nx) / 2, nz: (A.nz + B.nz) / 2, white: zone && M.z < (M.x < -1480 ? -218 : -258) && !out ? 1 : 0, step: st.k === 'step' ? 1 : 0, st: id });
             };
@@ -160,11 +161,11 @@ function make() {
         }
     });
     // The beaches.
-    const shores = globalThis.__SHORES || / shores$/.test(globalThis.name || '');      // T-052 stage 2: ../coast/ furnishes the beaches
+    const shores = globalThis.__SHORES || / shores\b/.test(globalThis.name || '');      // T-052 stage 2: ../coast/ furnishes the beaches
     for (const b of BEACHES) for (let i = 0; i < 90; i++) { const a = rnd() * TAU, d = Math.sqrt(rnd()) * b.r * 0.8, x = b.x + Math.cos(a) * d, z = b.z + Math.sin(a) * d, h = ground.inside(x, z) ? ground.at(x, z) : -9; if (h < 0.7 || h > 3 || !clear(x, z, 2) || net.depth(x, z) > -1.2) continue; if (!shores) { add('parasol', x, z, 0, i % 5, h); add('sunbed', x + 1.1, z + 0.3, 1.4, 0, ground.at(x + 1.1, z + 0.3)); add('sunbed', x - 1.1, z + 0.3, 1.4, 0, ground.at(x - 1.1, z + 0.3)); } take(x, z, 2.2); }
 
     const T = fromText(TREES), trees = []; // T-050 (?grow=1): where downtown's West Park has cut the back of the hill the old wood is gone; index.js names the worker after the line.
-    const east = Number(/^woods:(-?\d+)(?: shores)?$/.exec(globalThis.__VH_WOODS || globalThis.name || '')?.[1] ?? Infinity);
+    const east = Number(/^woods:(-?\d+)(?: shores)?(?: hill)?$/.exec(globalThis.__VH_WOODS || globalThis.name || '')?.[1] ?? Infinity);
     for (let i = 0; i < T.length; i += 6) if (T[i + 1] / 10 < east) trees.push([T[i], T[i + 1] / 10, T[i + 2] / 50, T[i + 3] / 10, T[i + 4] / 100, T[i + 5] / 100]);
     if (HILL) { const free = trees.filter(t => net.depth(t[1], t[3], id => streets[id]?.n !== 'hillS') < -1.4); trees.length = 0; trees.push(...free); }
     for (const [x, yy, z, ry, k] of props.tree) trees.push([k, x, yy, z, k === 0 ? 0.8 : 0.7, ry]);
