@@ -1052,3 +1052,4 @@ vh-2026-12-28-12 (D-418): T-053 (?map2=1) and T-052 stage 2 (?shores=1) released
 T-056 (spec 2026-12-28, Codex): the whole interface in the light style and a route line along the roads; behind ?ui2=1.
 
 T-057 (spec 2026-12-28, Claude-impl, three stages): southwest mountain road, autumn forest, cable car, waterfall, walk-through castle; behind ?hill=1.
+vh-2026-12-28-13 (D-419): T-054 (#607) released; T-056 (#608) released behind ?ui2=1. T-055 may start. Owner's phone test open.
