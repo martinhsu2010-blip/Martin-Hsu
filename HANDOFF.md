@@ -215,3 +215,5 @@ T-032 L1 S1 C4 gate (#492, D-353): `tools/world2/check.js` `leak()` takes 60 sam
 2026-12-28: vh-2026-12-28-13: the light interface is `js/ui2/` with road routing in `js/map2/route.js` (`?ui2=1`, `vh_ui` in localStorage); route classes and their limits are `ROUTES` in `people/places.js`; gates `tools/world2/{ui2_check,routes_check}`.
 2026-12-28: vh-2026-12-28-14: `MAP2_ON`/`UI2_ON` in `js/world2/index.js` turn the new map and interface on (default); `__UI2` is read by `js/map2/index.js`.
 2026-12-28: vh-2026-12-28-15: the autumn mountain is `js/world2/hill/` (`?hill=1`, gates `tools/world2/hill_check.{mjs,py}`); pedestrian bodies, reactions and voices are `js/world2/people/{actor,bodies,contact,fall,react,voice}.js` (`?bodies=1`, `audio/people/manifest.json` still empty, gates `tools/world2/bodies_check.{mjs,py}`).
+
+2026-12-28 (D-422): `js/world2/index.js` `slopeSuspension` damps deck wheels against the slope (patches `CANNON.RaycastVehicle.prototype.updateSuspension`).
