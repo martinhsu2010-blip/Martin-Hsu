@@ -14,7 +14,7 @@ import { STREETS as OLD, KERB, curve, weave, paver, spans, lineGap, smooth } fro
 import { LINES, OPEN, JOINED, STUBS, MINSTER, BROOK, BRIDGES as SPANS, REGION, ESTATE, HILL, lip } from './map.js';
 import { GRID, LEVELS, PROFILES, FLOW } from './data.js';
 
-export { KERB, MINSTER, JOINED };
+export { KERB, MINSTER, JOINED, HILL };
 export const FILES = ['map', 'data', 'land', 'town', 'open', 'build', 'minster', 'worker', 'index', 'people', 'plants', 'estate'].map(f => 'uptown/' + f + '.js').concat('resort/codec.js');
 export const EDGE = { west: -806, east: -548, north: 500, south: 1304 };
 const TYPE = { street: [4, 8.5], lane: [3.5, 5.4] }, hyp = Math.hypot;

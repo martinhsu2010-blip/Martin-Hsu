@@ -1,7 +1,8 @@
 // T-057 stage A: gates of the autumn mountain (?hill=1) that need no browser. Usage: node tools/world2/hill_check.mjs
 // HI1 determinism, list of files; HI2 what the cliff town and the uptown quarter repeat of its line; HI3 one road without a dead end:
 // joins, grades, bends; HI4 its floor without steps, both ways; HI5 a rail or wall at every drop; HI6 nothing stands in the paving;
-// HI7 the island's terrain keeps below it and is untouched elsewhere; HI8 the falls and the bridge. Exit code 1 if a gate fails.
+// HI7 the island's terrain keeps below it and is untouched elsewhere; HI8 the falls and the bridge;
+// HI9 the map's navigation knows the road. Exit code 1 if a gate fails.
 import { readdirSync, readFileSync } from 'node:fs';
 import { hillGround } from '../world_preview/hill_ground.js';
 
@@ -44,4 +45,9 @@ const trees = run(P.trees()), solids = run(P.solids(trees.list)), sum = () => [h
 }
 {   const s = L.SPANS.find(s => s.kind === 'arch'), c = L.along(s.r, (s.a + s.b) / 2), [d, i] = L.toStream(c.x, c.z), under = r2(c.y - L.streamY(i)), top = L.streamY(L.flow.length - 1); let last = 1e9, uphill = 0; for (let k = 0; k < L.flow.length; k++) { const y = L.streamY(k); if (y > last + 1e-3) uphill++; last = y; }
     const foot = L.groundAt(L.FALL.x + L.FALL.tx * 48, L.FALL.z + L.FALL.tz * 48); gate('HI8', d < 1 && under > 4 && top > 150 && foot < 0 && !uphill, { bridgeOverStream: under, streamBesideMiddle: r2(d), lip: r2(top), seabedAtFoot: r2(foot), uphill }); }
+{   // The navigation of the map (?map2=1) goes over the mountain: from the street of the town to the villas.
+    const { buildGraph } = await import('../../js/map2/route.js'), { mapLayer } = await import('../../js/world2/hill/index.js'), T0 = resort.HILL.street.p.map(p => [p[0], p[2]]), town = resort.streets.filter(s => s.n !== 'hillS').map(s => [s.p.map(p => [p[0], p.at(-1)]), 4]), quarter = uptown.ALL.map(s => [s.line, s.h, s.loop]), nav = run(buildGraph({ roads: [], layers: [['oldTown', { streets: [...town, [T0, 5]] }], ['oldTown', { streets: quarter }], ['hill', mapLayer()]] }));
+    const v = uptown.ALL.find(s => s.id === 'villa-road').line[4], go = (a, b) => { const r = nav.path({ x: a[0], z: a[1] }, { x: b[0], z: b[1] }); return [!r.length, Math.round(r.reduce((s, p, i) => s + (i ? hyp(p.x - r[i - 1].x, p.z - r[i - 1].z) : 0), 0))]; }, there = go(T0[0], v), back = go(v, T0[0]);
+    gate('HI9', !there[0] && !back[0] && there[1] > 4000 && there[1] < 5600 && Math.abs(there[1] - back[1]) < 5, { there, back });
+}
 console.log(out.every(Boolean) ? 'ALL PASS' : 'FAILED'); process.exit(out.every(Boolean) ? 0 : 1);

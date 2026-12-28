@@ -1,8 +1,7 @@
 // T-050 stage 2 (?uptown=1): streams the uptown quarter with the code of the old town (../oldtown/index.js), planned and
 // built in a worker of its own. land.js holds what World 2 needs before.
 import { installOld } from '../oldtown/index.js';
-import { HILL } from './map.js';
-import { STREETS, ROADS, OUT, MINSTER, EDGE, SPAWN, BOX, along, walk, setBasins, floorAt, waterAt } from './land.js';
+import { STREETS, ROADS, OUT, MINSTER, EDGE, SPAWN, BOX, along, walk, setBasins, floorAt, waterAt, HILL } from './land.js';
 
 // The plants of ./plants.js: radius, capacity. Their colours: vines by the parcel, flowers by the bed.
 const VINES = [[1, 1, 0.92], [0.84, 0.98, 0.8], [1, 0.94, 0.62], [1, 0.8, 0.6]], shade = (x, z) => { const s = Math.sin(x * 12.9898 + z * 78.233) * 43758.5453; return 0.86 + 0.2 * (s - Math.floor(s)); };

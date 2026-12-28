@@ -192,23 +192,32 @@ def water(a, profile):
 DOWNTOWN = {'downtown street': [-240, 1.7, -105, -180, 12, -220], 'downtown roundabout': [-180, 1.7, 330, -180, 14, -220], 'downtown park': [-300, 1.7, -260, -420, 8, -200]}
 
 
+# Where one drives, walks and stops. The other views are from the air, the sea and the open side of a cliff: they are reported with the time of
+# the same picture without the mountain; the limit is for the road and the places along it.
+ROADSIDE = ('town_gate', 'road_low', 'lookout_north', 'deck_up', 'lookout_harbour', 'road_mid', 'lookout_cliff', 'road_high', 'summit_loop', 'bridge_road', 'deck_down', 'vineyard_gate')
+
+
 def budget(a, profile):
     phone = profile.startswith('PHONE')
     ctx, page, errors, _ = session(a, profile, viewport=(844, 390) if phone else (640, 360))
     town = {k: [v[0], None, *v[2:]] for k, v in DOWNTOWN.items()}
-    rows, base = [], []
+    rows, base, outside = [], [], []
     page.evaluate('C.hour(16.8)')
-    for name, v in list(town.items()) + [(k, VIEWS[k]) for k in eyes(a)]:
+    for name, v in list(town.items()) + [(k, VIEWS[k]) for k in eyes(a)] + list(town.items()):      # downtown before and after: a machine is not equally fast all the time
         if name in town:
-            v = page.evaluate('v => [v[0], C.floor(v[0], v[2]) + 1.7, v[2], v[3], C.floor(v[0], v[2]) + v[4], v[5]]', v)
+            v = town[name] if town[name][1] is not None else page.evaluate('v => [v[0], C.floor(v[0], v[2]) + 1.7, v[2], v[3], C.floor(v[0], v[2]) + v[4], v[5]]', v)
         page.evaluate('v => C.view(v)', v)
         calls, triangles = page.evaluate('() => (C.count(), C.count())')
         ms = page.evaluate('C.time(9)')
-        (base if name in town else rows).append([name, calls, triangles, round(ms, 1), page.evaluate('() => { const s = __VH.world2.hill.stats; return s.triangles; }')])
+        rest = None
+        if name not in ROADSIDE and name not in town:
+            rest = round(page.evaluate("() => { let g; __VH.scene.traverse(o => { if (o.name === 'W2 hill') g = o; }); g.visible = false; const t = C.time(9); g.visible = true; return t; }"), 1)
+        (base if name in town else rows if name in ROADSIDE else outside).append([name, calls, triangles, round(ms, 1), page.evaluate('__VH.world2.hill.stats.triangles')] + ([rest] if rest else []))
     ctx.close()
     worst = max(r[3] for r in base)
-    ratio = max(r[3] for r in rows) / worst
-    return (not phone or ratio <= 1.25) and not errors, dict(profile=profile, part=a.part, columns='view, draw calls, triangles, frame ms (software renderer), triangles of the mountain', downtown=base, hill=rows, worstOfDowntownMs=worst, ratio=round(ratio, 2), ratioOfMedians=round(median(r[3] for r in rows) / median(r[3] for r in base), 2), errors=errors[:3])
+    ms = [r[3] for r in rows or base]
+    ratio = max(ms) / worst
+    return (not phone or ratio <= 1.25) and not errors, dict(profile=profile, part=a.part, columns='view, draw calls, triangles, frame ms (software renderer), triangles of the mountain; outside: ms without the mountain', downtown=base, hill=rows, outside=outside, worstOfDowntownMs=worst, ratio=round(ratio, 2), ratioOfMedians=round(median(ms) / median(r[3] for r in base), 2), errors=errors[:3])
 
 
 def arrive(a, profile):

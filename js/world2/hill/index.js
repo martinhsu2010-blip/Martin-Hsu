@@ -15,7 +15,7 @@ import { createArena, createBatch } from '../tokyo/arena.js';
 const hyp = Math.hypot;
 export const REACH = { load: 700, unload: 950, bodies: 20, maxBodies: 56, sliceMs: 3 };
 // By profile: end of the near and the middle form of trees, of what grows below; ground in 4 m and in 8 m; share of the small plants.
-export const LEVELS = { PHONE_LOW: [15, 52, 22, 84, 200, 0.4], PHONE_MED: [17, 56, 30, 110, 300, 0.8], TABLET: [38, 118, 44, 170, 380, 1], IGPU: [36, 112, 42, 160, 360, 1], DESKTOP: [46, 150, 56, 220, 480, 1] };
+export const LEVELS = { PHONE_LOW: [11, 34, 16, 76, 180, 0.4], PHONE_MED: [17, 56, 30, 110, 300, 0.8], TABLET: [38, 118, 44, 170, 380, 1], IGPU: [36, 112, 42, 160, 360, 1], DESKTOP: [46, 150, 56, 220, 480, 1] };
 const NEARS = 420, MIDS = 3600, LOWS = 6000;
 
 // The road, the woods and the falls for the small map.
@@ -84,7 +84,7 @@ export function installHill({ THREE: T, CANNON: C, scene, physicsWorld, profile 
         const A = yield shapes; step = 'textures'; const sharp = device === 'DESKTOP' ? 8 : device === 'PHONE' ? 1 : 4;
         // The places of all trees go behind the shapes in the same texture.
         const texels = Math.ceil((A.base[3] + n) / 1024) * 1024, data = new Uint32Array(texels * 4); data.set(A.data); data.set(P.places, A.base[3] * 4); kit.quads = A.quads; yield;
-        const M = kit.mats = createMaterials(T, { sizes: A.boxes.map(b => new T.Vector2(b[0], b[1])), base: new T.Vector4(...A.base), quads: A.quads }), U = M.shared; U.uReach.value.set(NEAR, MID, UNDER, device === 'PHONE' ? 1 : 0);
+        const M = kit.mats = createMaterials(T, { sizes: A.boxes.map(b => new T.Vector2(b[0], b[1])), base: new T.Vector4(...A.base), quads: A.quads, plain: low }), U = M.shared; U.uReach.value.set(NEAR, MID, UNDER, device === 'PHONE' ? 1 : 0);
         const shapesT = shapeTexture(T, data), sheet = sheetTexture(T, A.sheet), farT = sheetTexture(T, A.far); sheet.anisotropy = Math.min(4, sharp); kit.textures.push(shapesT, sheet, farT); U.uShapes.value = shapesT; U.uSheet.value = sheet; U.uFar.value = farT; yield;
         const D = yield grain, noise = noiseTexture(T, D, sharp); kit.textures.push(noise); U.uNoise.value = noise; yield;
         { step = 'water'; const W = kit.flow = water(), g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(W.position, 3)); g.setAttribute('uv', new T.BufferAttribute(W.uv, 2)); g.setAttribute('aFlow', new T.BufferAttribute(W.flow, 4)); g.setIndex(new T.BufferAttribute(W.index, 1)); kit.water = new T.Mesh(g, M.water); kit.water.renderOrder = 3; } yield;

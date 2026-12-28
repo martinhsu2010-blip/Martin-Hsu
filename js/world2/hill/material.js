@@ -64,14 +64,26 @@ ${VARY}
 #include <shadowmap_pars_fragment>
 #include <shadowmask_pars_fragment>
 ${SPOT}
+#ifdef PLAIN
+#define LITE true
+#else
+#define LITE false
+#endif
 float line( float x, float half_, float w ) { return clamp( ( half_ + 0.5 * w - abs( x ) ) / max( w, 0.0001 ), 0.0, 1.0 ) * min( 1.0, 2.0 * half_ / max( w, 0.0001 ) + 0.25 ); }
 // Golden grass, earth under fallen leaves, bare rock where it is steep.
 vec3 ground( vec4 tone, vec3 N, float dist, float field ) {
     vec2 p = vWorld.xz; vec4 a = texture2D( uNoise, p / 7.3 ), b = texture2D( uNoise, p.yx / 61.0 + 0.3 ), c = texture2D( uNoise, p / 23.0 + 0.7 ); float lum = 0.62 + 0.55 * ( a.r - 0.5 ) + 0.75 * ( a.g - 0.5 ) + 0.35 * ( c.g - 0.5 );
     vec3 g = mix( vec3( 0.150, 0.150, 0.045 ), vec3( 0.430, 0.285, 0.085 ), clamp( tone.r + 1.0 * ( b.g - 0.5 ) + 0.4 * ( c.g - 0.5 ), 0.0, 1.0 ) ) * ( 0.55 + 0.75 * lum );
-    float drift = clamp( tone.b * 1.25 + ( c.g - 0.5 ) * 1.1, 0.0, 1.0 ), leaf = max( a.a, dist < 90.0 ? texture2D( uNoise, p.yx / 4.1 + 0.4 ).a : 0.35 );
+    float drift = clamp( tone.b * 1.25 + ( c.g - 0.5 ) * 1.1, 0.0, 1.0 ), leaf = LITE ? max( a.a, 0.2 ) : max( a.a, dist < 90.0 ? texture2D( uNoise, p.yx / 4.1 + 0.4 ).a : 0.35 );
     vec3 litter = mix( vec3( 0.36, 0.115, 0.026 ), vec3( 0.52, 0.27, 0.050 ), b.r * 0.5 + c.g * 0.5 ); g = mix( g, mix( vec3( 0.135, 0.075, 0.034 ) * ( 0.6 + 0.7 * lum ), litter, 0.30 + 0.70 * leaf ), drift );
     float bare = smoothstep( 0.36, 0.66, tone.g + ( a.g - 0.5 ) * 0.35 + ( c.g - 0.5 ) * 0.3 );
+#ifdef PLAIN
+    if ( bare > 0.0 ) {
+        // The weakest phones: the beds and the large cracks, seen along one axis.
+        vec2 q = vec2( abs( N.x ) > abs( N.z ) ? p.y : p.x, vWorld.y ); vec4 r = texture2D( uNoise, q / vec2( 71.0, 53.0 ) ), s = texture2D( uNoise, q / vec2( 15.0, 21.0 ) + 0.5 ); float l = texture2D( uNoise, vec2( 0.11, ( vWorld.y + 14.0 * b.g + 4.0 * s.g ) / 23.0 ) ).g;
+        vec3 k = mix( vec3( 0.235, 0.172, 0.122 ), vec3( 0.560, 0.440, 0.300 ), clamp( 1.25 * l - 0.15 + 0.75 * ( s.g - 0.5 ) + 0.55 * ( r.g - 0.5 ), 0.0, 1.0 ) ) * ( 0.66 + 0.34 * smoothstep( 0.0, 0.10, r.b ) ) * ( 0.62 + 0.30 * smoothstep( 0.0, 0.14, s.b ) ); g = mix( g, mix( k, vec3( 0.11, 0.105, 0.085 ), 0.75 * smoothstep( 5.0, 0.5, vWorld.y ) ), bare );
+    }
+#else
     if ( bare > 0.0 ) {
         // Beds that dip and bend, joints across them; bleached where the sun reaches, dark in the cracks.
         // Seen along x and along z, and mixed at the corners between.
@@ -82,6 +94,7 @@ vec3 ground( vec4 tone, vec3 N, float dist, float field ) {
         k *= crack * mix( 1.0, 0.70 + 0.60 * u.r, near_ ); k = mix( k, vec3( 0.11, 0.105, 0.085 ), 0.75 * smoothstep( 5.0, 0.5, vWorld.y ) );
         g = mix( g, k, bare );
     }
+#endif
     // At the rim the plain green and yellow of the island.
     float y = vWorld.y; vec3 plain = mix( mix( vec3( 0.17, 0.32, 0.09 ), vec3( 0.39, 0.38, 0.13 ), smoothstep( 10.0, 50.0, y ) ), vec3( 0.12, 0.19, 0.075 ), smoothstep( 65.0, 145.0, y ) ) * 0.62; g = mix( mix( plain, g, max( bare, 0.0 ) ), g, field ); return g * mix( 0.42 + 0.58 * tone.a, 0.25 + 0.95 * tone.a, bare );
 }
@@ -92,7 +105,7 @@ void main() {
         // The shadow map knows the slope without its rocks: on a cliff its shadow would be stripes.
         shadow = mix( shadow, 1.0, smoothstep( 0.72, 0.50, N.y ) );
         // Grain in the slope of the ground: the light plays on it near by.
-        if ( dist < 160.0 ) { vec2 p = vWorld.xz / 3.7; float h = texture2D( uNoise, p ).g; N = normalize( N + vec3( h - texture2D( uNoise, p + vec2( 0.02, 0.0 ) ).g, 0.0, h - texture2D( uNoise, p + vec2( 0.0, 0.02 ) ).g ) * 2.2 * smoothstep( 160.0, 40.0, dist ) * smoothstep( 0.45, 0.80, N.y ) ); }
+        if ( ! LITE && dist < 160.0 ) { vec2 p = vWorld.xz / 3.7; float h = texture2D( uNoise, p ).g; N = normalize( N + vec3( h - texture2D( uNoise, p + vec2( 0.02, 0.0 ) ).g, 0.0, h - texture2D( uNoise, p + vec2( 0.0, 0.02 ) ).g ) * 2.2 * smoothstep( 160.0, 40.0, dist ) * smoothstep( 0.45, 0.80, N.y ) ); }
     } else if ( kind < 2.5 ) {
         lamp = vTone.a; vec4 a = texture2D( uNoise, vWorld.xz / 2.9 ), b = texture2D( uNoise, vWorld.zx / 37.0 ); float o = vUvw.x, e = abs( o ), w = fwidth( o ) + 0.0005, leaves = texture2D( uNoise, vWorld.xz / 5.3 + 0.2 ).a * smoothstep( 70.0, 20.0, dist );
         if ( kind < 1.5 ) {
@@ -195,12 +208,17 @@ ${LEAF_VARY}
 #include <fog_pars_fragment>
 void main() {
 ${mode === 'low' ? '' : `    if ( vLeaf.w < 0.999 ) { float g = fract( 52.9829189 * fract( dot( gl_FragCoord.xy, vec2( 0.06711056, 0.00583715 ) ) ) ); if ( vKind.z > 0.5 ? g < 1.0 - vLeaf.w : g >= vLeaf.w ) discard; }`}
+#ifdef PLAIN
+    vec4 t = ${mode === 'far' ? 'texture2D( uFar, vLeaf.xy, - 0.35 )' : mode === 'mid' ? '( vKind.x > 0.5 ? texture2D( uFar, vLeaf.xy, - 0.35 ) : texture2D( uSheet, vLeaf.xy, - 0.35 ) )' : 'texture2D( uSheet, vLeaf.xy, - 0.35 )'}; if ( t.a < 0.5 ) discard;
+    gl_FragColor = vec4( t.rgb * vLight + vec3( 0.0022, 0.0030, 0.0042 ) * uNight, 1.0 );
+#else
     vec2 size = vec2( 1024.0 ), dx = dFdx( vLeaf.xy ) * size, dy = dFdy( vLeaf.xy ) * size; float level = max( 0.0, 0.5 * log2( max( max( dot( dx, dx ), dot( dy, dy ) ), 1.0 ) ) - 0.35 );
     vec4 t = ${mode === 'far' ? 'textureLod( uFar, vLeaf.xy, min( level, 5.0 ) )' : mode === 'mid' ? '( vKind.x > 0.5 ? textureLod( uFar, vLeaf.xy, min( level, 5.0 ) ) : textureLod( uSheet, vLeaf.xy, min( level, 5.0 ) ) )' : 'textureLod( uSheet, vLeaf.xy, min( level, 5.0 ) )'};
 ${mode === 'near' ? `    // A spray seen from its edge is only a streak: it gives way.
     vec3 flat_ = normalize( cross( dFdx( vView ), dFdy( vView ) ) ); t.a *= mix( 0.45, 1.0, smoothstep( 0.10, 0.34, abs( dot( flat_, normalize( vView ) ) ) ) );
 ` : ''}    float a = clamp( ( t.a - 0.5 ) / max( fwidth( t.a ), 0.04 ) + 0.5, 0.0, 1.0 ); if ( a < ( uSoft > 0.5 ? 0.05 : 0.5 ) ) discard;
     gl_FragColor = vec4( t.rgb * vLight + vec3( 0.0022, 0.0030, 0.0042 ) * uNight, uSoft > 0.5 ? a : 1.0 );
+#endif
 #include <tonemapping_fragment>
 #include <colorspace_fragment>
 #include <fog_fragment>
@@ -270,12 +288,12 @@ void main() {
 #include <fog_fragment>
 }`;
 
-export function createMaterials(T, { sizes, base, quads }) {
+export function createMaterials(T, { sizes, base, quads, plain = false }) {      // plain: without the grain that only shows near by
     const S = { uSunDir: { value: new T.Vector3(0, 1, 0) }, uSunCol: { value: new T.Color(0, 0, 0) }, uSky: { value: new T.Color(0.3, 0.3, 0.3) }, uGround: { value: new T.Color(0.1, 0.1, 0.1) }, uHorizon: { value: new T.Color(0.6, 0.6, 0.6) }, uZenith: { value: new T.Color(0.2, 0.3, 0.6) }, uNight: { value: 0 }, uTime: { value: 0 },
         uNoise: { value: null }, uSheet: { value: null }, uFar: { value: null }, uShapes: { value: null }, uSoft: { value: 0 }, uReach: { value: new T.Vector4(35, 120, 50, 0) }, uWind: { value: new T.Vector3(0.83, 0.55, 1) }, uBase: { value: base }, uSize: { value: Array.from({ length: 16 }, (_, i) => sizes[i] || new T.Vector2()) } };
     const make = (name, vert, frag, options = {}, lights = true) => new T.ShaderMaterial({ name: 'W2 hill ' + name, uniforms: { ...T.UniformsUtils.merge([T.UniformsLib.fog, lights ? T.UniformsLib.lights : {}]), ...S }, vertexShader: vert, fragmentShader: frag, lights, fog: true, ...options });
-    const leaf = (mode, n) => make(mode, PULL(mode), LEAF_FRAG(mode), { side: T.DoubleSide, defines: n ? { QUADS: n } : {} });
-    return { shared: S, ground: make('ground', GROUND_VERT, GROUND_FRAG, { vertexColors: true }), near: leaf('near', quads[0]), mid: leaf('mid', quads[1]), low: leaf('low', quads[2]), far: leaf('far', 0),
+    const leaf = (mode, n) => make(mode, PULL(mode), LEAF_FRAG(mode), { side: T.DoubleSide, defines: { ...(n ? { QUADS: n } : {}), ...(plain ? { PLAIN: 1 } : {}) } });
+    return { shared: S, ground: make('ground', GROUND_VERT, GROUND_FRAG, { vertexColors: true, defines: plain ? { PLAIN: 1 } : {} }), near: leaf('near', quads[0]), mid: leaf('mid', quads[1]), low: leaf('low', quads[2]), far: leaf('far', 0),
         water: make('water', WATER_VERT, WATER_FRAG, { transparent: true, depthWrite: false, side: T.DoubleSide }, false), shade: new T.ShaderMaterial({ name: 'W2 hill shade', uniforms: S, vertexShader: SHADE_VERT, fragmentShader: SHADE_FRAG, side: T.DoubleSide }), ghost: new T.MeshBasicMaterial({ colorWrite: false, depthWrite: false }) };
 }
 const once = t => { t.onUpdate = () => { t.image = { ...t.image, data: null }; t.mipmaps = []; t.onUpdate = null; }; t.needsUpdate = true; return t; };      // the bytes live on the GPU only
