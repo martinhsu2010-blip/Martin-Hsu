@@ -14,7 +14,7 @@ export const foot = (x, z) => { const y = floorAt(x, z, -1e6); return y === null
 
 // ---- furniture of the road
 let things = null;
-export const forget = () => { things = lit = null; };
+export const forget = () => { things = null; };
 export function furniture() {
     if (things) return things; const rails = [], chevrons = [], posts = [], lamps = [], benches = [], scopes = [];
     for (const r of roads) {
@@ -34,10 +34,9 @@ export function furniture() {
     return things = { rails, chevrons, posts, lamps, benches, scopes };
 }
 // Light of the lamps near a point, for the shader.
-let lit = null;
-export function lampLight(x, z) { let v = 0; for (const l of lit ||= [...furniture().lamps, ...pillars()]) { const d = (l.x - x) ** 2 + (l.z - z) ** 2; if (d < 500) v += Math.exp(-d / 95); } return Math.min(1, v); }
-// The gates: a pillar at each side of the seam between the road and the street, and a low wall that opens from it to the guard rail or runs
-// out into the slope.
+export function lampLight(x, z) { let v = 0; for (const l of furniture().lamps) { const d = (l.x - x) ** 2 + (l.z - z) ** 2; if (d < 500) v += Math.exp(-d / 95); } return Math.min(1, v); }
+// The gates: a pillar with a lantern at each side of the seam between the road and the street, and a low wall that opens from it to the guard rail or runs
+// out into the slope. The lanterns light nothing: the street beyond the seam does not know of them.
 const inGate = (g, d, o) => { const p = along(g.r, g.end ? g.r.len - d : d); return [p.x + p.nx * o, p.y, p.z + p.nz * o, p]; };
 export const pillars = () => GATES.flatMap(g => [-1, 1].map(s => { const [x, y, z, p] = inGate(g, 0.7, s * (g.half + CURB + 0.62)); return { x, y, z, tx: p.tx, tz: p.tz, nx: p.nx, nz: p.nz }; }));
 function gateWalls() { const out = []; for (const g of GATES) for (const s of [-1, 1]) { const at = k => { const d = 0.9 + 8.4 * k / 3, q = g.end ? g.r.len - d : d; return inGate(g, d, s * (halfAt(g.r, q) + mix(CURB + 0.55, VERGE - 0.2, ss(k / 3)))); }; for (let k = 0; k < 3; k++) { const a = at(k), b = at(k + 1); out.push([a[0], a[2], b[0], b[2], a[1], b[1]]); } } return out; }
