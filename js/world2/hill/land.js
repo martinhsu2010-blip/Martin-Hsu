@@ -67,7 +67,7 @@ export const spanAt = (r, q) => { for (const s of r.spans) if (q > s.a && q < s.
 for (const j of JOINS) { const r = j.r; for (let k = 0; k <= r.n; k++) { const s = j.end ? r.len - r.s[k] : r.s[k]; if (s > 16) continue; r.y[k] = mix(heightOn(ROAD.loop, nearestOn(ROAD.loop, r.x[k], r.z[k])[0]), r.y[k], ss((s - 5) / 11)); } }
 
 // ---- the stream
-const flow = (() => { const P = [], Q = SPRING, at = i => Q[clamp(i, 0, Q.length - 1)]; for (let i = 0; i < Q.length - 1; i++) for (let k = 0; k < 8; k++) { const t = k / 8, a = at(i - 1), b = at(i), c = at(i + 1), d = at(i + 2); P.push([0, 1].map(e => b[e] + 0.5 * t * (c[e] - a[e] + t * (2 * a[e] - 5 * b[e] + 4 * c[e] - d[e] + t * (3 * (b[e] - c[e]) + d[e] - a[e]))))); } P.push(Q.at(-1)); return P; })();
+export const flow = (() => { const P = [], Q = SPRING, at = i => Q[clamp(i, 0, Q.length - 1)]; for (let i = 0; i < Q.length - 1; i++) for (let k = 0; k < 8; k++) { const t = k / 8, a = at(i - 1), b = at(i), c = at(i + 1), d = at(i + 2); P.push([0, 1].map(e => b[e] + 0.5 * t * (c[e] - a[e] + t * (2 * a[e] - 5 * b[e] + 4 * c[e] - d[e] + t * (3 * (b[e] - c[e]) + d[e] - a[e]))))); } P.push(Q.at(-1)); return P; })();
 export const stream = { p: flow, y: null, s: flow.reduce((s, p, i) => { s.push(i ? s[i - 1] + hyp(p[0] - flow[i - 1][0], p[1] - flow[i - 1][1]) : 0); return s; }, []) };
 const brook = [1e9, 0, 0, 0];      // distance from its middle, place (index), direction
 export function toStream(x, z) { brook[0] = 1e9; if (x < -1400 || x > -1270 || z < 960 || z > 1230) return brook; for (let i = 1; i < flow.length; i++) { const a = flow[i - 1], u = flow[i][0] - a[0], v = flow[i][1] - a[1], l2 = u * u + v * v, t = clamp(((x - a[0]) * u + (z - a[1]) * v) / l2, 0, 1), d = hyp(x - a[0] - t * u, z - a[1] - t * v); if (d < brook[0]) { brook[0] = d; brook[1] = i - 1 + t; const l = Math.sqrt(l2); brook[2] = u / l; brook[3] = v / l; } } return brook; }
@@ -128,6 +128,9 @@ export function dig(terrain) {
 export const state = () => ({ H: land.H, mask: land.mask, flow: stream.y, sides: roads.map(r => r.sides) });
 export function restore(s) { land.H = s.H; land.mask = s.mask; stream.y = s.flow; roads.forEach((r, i) => { r.sides = s.sides[i]; }); return land; }
 
+// The mouth of a road at the loop is as wide as sixteen metres of it, and the loop slopes: there the paving goes over into its level.
+const MOUTH = HALF + 17, melt = (v, y, d) => mix(y, v, ss((d - HALF) / 12));
+export function levelAt(r, q, x, z) { const v = heightOn(r, q); for (const j of JOINS) if (j.r === r && (j.end ? r.len - q : q) < MOUTH) { const [s, d] = nearestOn(ROAD.loop, x, z); return melt(v, heightOn(ROAD.loop, s), d); } return v; }
 // ---- floors. yRef: height of the body that asks; a deck above its head is not its floor.
 export function floorAt(x, z, yRef = NaN) {
     if (!land.H || !cellOf(x, z)) return null;
@@ -135,7 +138,8 @@ export function floorAt(x, z, yRef = NaN) {
     for (let k = 0; k < list.length; k++) {
         const h = list[k]; if (h.d > REACH) continue; const r = h.r, side = h.o < 0 ? 0 : 1, half = edgeAt(r, h.q, side ? 1 : -1), e = h.d - half;
         if (!r.loop && (h.q <= 0 || h.q >= r.len)) { const i = h.q <= 0 ? 0 : r.n, s = ((x - r.x[i]) * r.tx[i] + (z - r.z[i]) * r.tz[i]) * (i ? 1 : -1); if (s > 0.02) continue; }
-        const v = r.y[h.i] + (r.y[h.i + 1] - r.y[h.i]) * (h.q - r.s[h.i]) / (r.s[h.i + 1] - r.s[h.i]);
+        let v = r.y[h.i] + (r.y[h.i + 1] - r.y[h.i]) * (h.q - r.s[h.i]) / (r.s[h.i + 1] - r.s[h.i]);
+        if (!r.loop && (r.id === 'up' ? r.len - h.q : h.q) < MOUTH) { const o = list[ROAD.loop.i]; if (o.d < 1e8) v = melt(v, heightOn(o.r, o.q), o.d); }
         if (spanAt(r, h.q)) { if (h.d < DECK && v <= top && (y === null || v > y)) y = v; continue; }
         if (e <= VERGE) { if (y === null || v > y) y = v; } else if (e <= VERGE + BANK) { const a = r.sides[side], g = mix(v, mix(a[h.i], a[h.i + 1], (h.q - r.s[h.i]) / (r.s[h.i + 1] - r.s[h.i])), (e - VERGE) / BANK); if (strip === null || g > strip) strip = g; }
     }
@@ -156,6 +160,13 @@ export function joinWater(water) {
     };
 }
 // Where a towed car goes: the nearest place on the road.
+// The mountain reaches farther west than the coast index.js holds everyone within 40 m of: here that rule does not count. A swimmer may go
+// 30 m from the rim; out(x, z): metres off the old coast.
+export function hold(body, out) {
+    const p = body.position, v = body.velocity, { x, z } = p; if (x < BOX[0] - 60 || x > -1100 || z < BOX[1] || z > BOX[3] + 60) return false; if (inRing(REGION, x, z)) return true; if (out(x, z) <= 38) return false;
+    let d = 1e9, u = 0, w = 0; for (let a = 0, b = REGION.length - 1; a < REGION.length; b = a++) { const P = REGION[a], Q = REGION[b], e = Q[0] - P[0], f = Q[1] - P[1], t = clamp(((x - P[0]) * e + (z - P[1]) * f) / (e * e + f * f), 0, 1), g = x - P[0] - t * e, h = z - P[1] - t * f, l = hyp(g, h); if (l < d) { d = l; u = g / l; w = h / l; } }
+    if (d > 60) return false; if (d > 30) { p.x -= u * (d - 30); p.z -= w * (d - 30); const o = Math.max(0, v.x * u + v.z * w); v.x -= u * o; v.z -= w * o; body.aabbNeedsUpdate = true; } return true;
+}
 export function landing(x, z) { if (!holds(x, z) || groundAt(x, z) < 1) return null; let b = 1e9, r = null, q = 0; for (const o of roads) { const [s, d] = nearestOn(o, x, z); if (d < b) { b = d; r = o; q = clamp(s, 12, o.len - 12); } } const a = along(r, q); return { x: a.x + a.nx * 2.5, y: a.y, z: a.z + a.nz * 2.5, yaw: Math.atan2(a.tx, a.tz) }; }
 
 // ---- names

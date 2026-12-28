@@ -5,7 +5,7 @@
 //   2 stone     uv = metres across, along: the light shoulder; a = 1: flags of a lookout
 //   3 solid     colour; a = shine, b = grain      4 sign: colour      5 reflector: colour      6 light: colour
 import { noise } from '../forest/random.js';
-import { land, G, S, HALF, VERGE, BANK, KERB, DECK, SPANS, JOINS, CASTLE, roads, along, halfAt, extra, edgeAt, cutAt, spanAt, near, toStream, BED, maskAt, beside, clamp, ss, mix } from './land.js';
+import { land, G, S, HALF, VERGE, BANK, KERB, DECK, SPANS, JOINS, CASTLE, roads, along, halfAt, extra, edgeAt, cutAt, spanAt, near, levelAt, toStream, BED, maskAt, beside, clamp, ss, mix } from './land.js';
 import { CELLS, cellOf, boxOfCell, furniture, lampLight, walls, piers, wood, offRoad } from './plan.js';
 import { Kit, TONE, rail, chevron, post, lamp, bench, scope, pier, arch } from './shapes.js';
 
@@ -81,7 +81,8 @@ function ribbon(K, r, from, lod) {
     const [lo, hi] = ends(r), q0 = Math.max(lo, from), q1 = Math.min(hi, from + BLOCK); if (q1 - q0 < 0.01) return; const rows = new Set([q0, q1]), put = q => { if (q > q0 && q < q1) rows.add(q); };
     for (let q = from; q < q1; q += PACE[lod]) put(q); for (const s of r.spans) { put(s.a); put(s.b); } for (const c of r.cuts) { put(c[1]); put(c[2]); } if (lod < 2) for (const b of r.bays) for (let t = -b.long; t <= b.long; t += 2.5) put(b.q + t); for (const j of JOINS) if (j.r === r) for (let s = HALF; s < HALF + 9.5; s += 0.75) put(j.end ? r.len - s : s);
     const Q = [...rows].sort((a, b) => a - b), mouth = q => JOINS.some(j => j.r === r && (j.end ? r.len - q : q) < HALF + 9.2);
-    const row = q => { const p = along(r, q), l = 1 / hyp(1, p.g), n = [-p.tx * p.g * l, l, -p.tz * p.g * l], y = p.y - (mouth(q) && (q === lo || q === hi) ? 0.02 : 0); return { q, p, y, n, h: halfAt(r, q), at: (o, yy = y) => [p.x + p.nx * o, yy, p.z + p.nz * o] }; };
+    const wide = q => JOINS.some(j => j.r === r && (j.end ? r.len - q : q) < HALF + 17);
+    const row = q => { const p = along(r, q), l = 1 / hyp(1, p.g), n = [-p.tx * p.g * l, l, -p.tz * p.g * l], y = p.y - (mouth(q) && (q === lo || q === hi) ? 0.02 : 0); return { q, p, y, n, h: halfAt(r, q), at: (o, yy) => { const x = p.x + p.nx * o, z = p.z + p.nz * o; return [x, yy ?? (wide(q) ? levelAt(r, q, x, z) + y - p.y : y), z]; } }; };
     const flat = (A, B, a0, a1, b0, b1, kind, mat) => { const v = (R, o) => { const P = R.at(o); return K.v(P, R.n, o, R.q, [1, 1, 1, lit(P[0], P[2])], [kind, mat]); }, a = v(A, a0), b = v(A, a1), c = v(B, b1), d = v(B, b0); K.tri(a, b, c); K.tri(a, c, d); };
     for (let k = 1; k < Q.length; k++) {
         const a = Q[k - 1], b = Q[k], m = (a + b) / 2; if (b - a < 0.01) continue; const A = row(a), B = row(b), deck = spanAt(r, m), yellow = mouth(m) ? 0 : 1;
@@ -92,7 +93,7 @@ function ribbon(K, r, from, lod) {
             const wa = extra(r, a, s), wb = extra(r, b, s), ea = A.h + wa, eb = B.h + wb; if (wa + wb > 0.01) strip(ea, A.h, eb, B.h, mouth(m) ? 1 : 2, mouth(m) ? 0 : 1); strip(ea + KERB, ea, eb + KERB, eb, 2, 0);
             // The verge and the bank down (or up) to the ground.
             const g = R => { const k = s < 0 ? 0 : 1, E = R === A ? ea : eb; let i = 0, j = r.n; while (j - i > 1) { const m = i + j >> 1; if (r.s[m] <= R.q) i = m; else j = m; } const t = clamp((R.q - r.s[i]) / (r.s[i + 1] - r.s[i]), 0, 1); return [E, mix(r.sides[k][i], r.sides[k][i + 1], t)]; }, pt = (R, E, e, y, n, rock) => { const P = R.at(s * (E + e), y); return K.v(P, n, P[0], P[2], [0.88, rock, 0.12, 1], [0, Math.round(255 * lit(P[0], P[2])), rim(P[0], P[2])]); };
-            const X = [A, B].map(R => { const [E, low] = g(R), t = (low - R.y) / BANK, l = 1 / hyp(1, t), n = [-R.p.nx * s * t * l, l, -R.p.nz * s * t * l], rock = ss((Math.abs(t) - 0.75) / 0.5); return [pt(R, E, KERB, R.y, R.n, 0), pt(R, E, VERGE, R.y, [(R.n[0] + n[0]) / 2, (R.n[1] + n[1]) / 2, (R.n[2] + n[2]) / 2], rock * 0.4), pt(R, E, VERGE + BANK, low, n, rock), pt(R, E, VERGE + BANK + 0.5, low - 2.2, n, rock)]; });
+            const X = [A, B].map(R => { const [E, low] = g(R), t = (low - R.y) / BANK, l = 1 / hyp(1, t), n = [-R.p.nx * s * t * l, l, -R.p.nz * s * t * l], rock = ss((Math.abs(t) - 0.75) / 0.5); return [pt(R, E, KERB, undefined, R.n, 0), pt(R, E, VERGE, undefined, [(R.n[0] + n[0]) / 2, (R.n[1] + n[1]) / 2, (R.n[2] + n[2]) / 2], rock * 0.4), pt(R, E, VERGE + BANK, low, n, rock), pt(R, E, VERGE + BANK + 0.5, low - 2.2, n, rock)]; });
             for (let i = 1; i < 4; i++) { const [p, q, u, v] = [X[0][i - 1], X[0][i], X[1][i - 1], X[1][i]]; if (s > 0) { K.tri(p, q, v); K.tri(p, v, u); } else { K.tri(q, p, u); K.tri(q, u, v); } }
         }
     }

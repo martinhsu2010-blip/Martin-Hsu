@@ -129,7 +129,7 @@ function make() {
             const q = seaSide(st, s), p = rim(st, s, q, -1.5); if (net.depth(p.x, p.z, i => i === id) < -1 && clear(p.x, p.z, 0.8)) { add('palm', p.x, p.z, rnd() * 6, 0.85 + rnd() * 0.3); take(p.x, p.z, 0.5); }
             const b = rim(st, s + 4.7, q, -1.3); if (net.depth(b.x, b.z, i => i === id) < -1 && clear(b.x, b.z, 1)) { add('bench', b.x, b.z, Math.atan2(b.nx, b.nz)); take(b.x, b.z, 1); }
         }
-        if (main && !out || prom) for (let s = 20; s < len - 16; s += 7.4) {
+        if (main && !out && st.n !== 'hillS' || prom) for (let s = 20; s < len - 16; s += 7.4) {
             if (rnd() > (prom ? 0.45 : 0.30)) continue; const q = prom ? -seaSide(st, s) : st.n === 'mainS' ? 1 : -1, p = rim(st, s, q, prom ? -3.6 : -1.15), a = along(st, s);
             if ([-2.6, 0, 2.6].some(t => net.depth(p.x + a.dx * t, p.z + a.dz * t, i => i === id) > -1.2) || !clear(p.x, p.z, 2.6) || prom && Math.abs(s - len / 2) < 60) continue;
             if (!prom && net.near(p.x, p.z).some(k => net.segs[k].id !== id)) continue;
