@@ -269,7 +269,8 @@ function landMask(grid, river2EndX, towns = TOWNS.map(t => t.map)) {
         ctx.fillStyle = rgb(MAP_TOWN.green); for (const [x, z, r] of greens) { ctx.beginPath(); ctx.arc((x - left) / px, (z - top) / px, r / px, 0, 7); ctx.fill(); }
         ctx.strokeStyle = rgb(MAP_TOWN.street); for (const [P, half, loop] of streets) { trace(P); if (loop) ctx.closePath(); ctx.lineWidth = Math.max(1.1, 2 * half / px); ctx.stroke(); }
     };
-    if (new URLSearchParams(globalThis.location?.search).get('map2') === '1') {
+    const flags = new URLSearchParams(globalThis.location?.search);
+    if (flags.get('map2') === '1' || flags.get('ui2') === '1') {
         const layers = towns.map(map => ['paint', map]);
         // Street plans exist before streamed block footprints arrive.
         const plan = lines => ({ blocks: [], greens: [], streets: lines.map(s => [s.line, s.h, s.loop]) });
@@ -485,6 +486,7 @@ export function installWorld2({ THREE, CANNON, scene, physicsWorld, material, pr
     const landAt = shores ? shores.heightAt : plainAt;
     const maskStart = performance.now();
     const drawLand = landMask(terrain.grid, water.river2EndX);
+    if (drawLand.sources && EAST) drawLand.sources.roads = NETWORK.roads; // Exclude island links replaced by city streets.
     // ms: the town layer alone; maskMs: the whole bake (TD7 compares it with main's installMs share).
     const townMap = { done: true, ms: drawLand.townMs, maskMs: performance.now() - maskStart };
     // L3-1 towns (L3-0 Capeside generalized): the minimap layers above come from towns/maps.js (no

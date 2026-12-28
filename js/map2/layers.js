@@ -24,11 +24,6 @@ export function* compile([kind,m], project) {
         if(closed) b.p.closePath();
         vertices+=points.length;
     }
-    function road(p,w,major=false,loop=false,urban=0) {
-        if(urban) path(p,1,pavement,w+urban,loop);
-        path(p,major?8:7,major?'#ece3ac':'#e6e8ec',Math.round(w*2)/2,loop);
-        roads++;
-    }
     function box([x,z,a,w,d],green=false) {
         const c=Math.cos(a)/2,s=Math.sin(a)/2;
         if(green) [w,d]=[d,w];
@@ -37,12 +32,16 @@ export function* compile([kind,m], project) {
     function oval(x,z,r,d,order,colour) {
         path(Array.from({length:64},(_,i)=>[x+r*Math.cos(i*Math.PI/32),z+d*Math.sin(i*Math.PI/32)]),order,colour,0,true);
     }
+    for(const [p,w,major,loop,urban] of roadLines(kind,m)) {
+        if(urban) path(p,1,pavement,w+urban,loop);
+        path(p,major?8:7,major?'#ece3ac':'#e6e8ec',Math.round(w*2)/2,loop);
+        roads++;
+        yield;
+    }
     if(kind==='paint') {
-        for(const [x,z,u,v,r] of m.streets) { road([[x,z],[u,v]],2*r,false,false,44); yield; }
         for(const g of m.greens || [m.green]) box(g,true);
         for(const b of m.buildings) { box(b); yield; }
     } else if(kind==='oldTown') {
-        for(const [p,r,loop] of m.streets) road(p,2*r,false,loop,34);
         for(const [x,z,r] of m.greens) oval(x,z,r,r,2,park);
         for(const b of m.blocks) { path(b,6,roof,0,true); yield; }
     } else if(kind==='river') {
@@ -51,11 +50,6 @@ export function* compile([kind,m], project) {
         for(const p of m.walks) path(p,4,'#dfe3e8',4);
         path(m.island,5,park,0,true);
     } else if(kind==='island') {
-        for(const r of m.roads) {
-            if(r.needsDeck && !r.deck) continue;
-            road(r.pts,({freeway:24,coast:14,mountain:10})[r.cls] || 9,/freeway|coast/.test(r.cls));
-            yield;
-        }
         for(const d of m.decks) if(d.kind==='platform') oval(...d.pts[0].slice(0,2),d.half,d.half,5,'#ece3ac');
     } else {
         if(kind==='forest') {
@@ -63,7 +57,6 @@ export function* compile([kind,m], project) {
             path([[a,c],[b,c],[b,d],[a,d]],0,'rgba(109,152,133,.58)',0,true);
             oval(...m.lake,3,sea);
         } else for(const [p] of m.areas) path(p,3,pavement,0,true);
-        for(const [c,p] of m.roads) road(p,/high|free/.test(c)?18:11,/high|freeway|coast|port/.test(c));
     }
     return {groups,roads,vertices};
 }
@@ -98,4 +91,19 @@ export function paint(g,image,layers,x,y,s,tilt,w,h) {
         }
     }
     g.restore();
+}
+
+// Shared centre lines for both projections and navigation. Deck roads already
+// carry their deck's polyline. A platform is the common end of its spokes.
+export function* roadLines(kind,m) {
+    if(kind==='paint') {
+        for(const [x,z,u,v,r] of m.streets) yield [[[x,z],[u,v]],2*r,false,false,44];
+    } else if(kind==='oldTown') {
+        for(const [p,r,loop] of m.streets) yield [p,2*r,false,loop,34];
+    } else if(kind==='island') {
+        for(const r of m.roads) if(!r.needsDeck || r.deck)
+            yield [r.pts,({freeway:24,coast:14,mountain:10})[r.cls] || 9,/freeway|coast/.test(r.cls),false,0,!!r.deck];
+    } else if(m.roads) {
+        for(const [c,p] of m.roads) yield [p,/high|free/.test(c)?18:11,/high|freeway|coast|port/.test(c)];
+    }
 }

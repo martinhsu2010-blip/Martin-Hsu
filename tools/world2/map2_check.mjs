@@ -218,12 +218,11 @@ async function testMap(p) {
         for(let drive=0;drive<2;drive++) {
             const bad=await p.evaluate(()=>{
                 const rect=s=>document.querySelector(s).getBoundingClientRect(), errors=[];
-                for(const id of ['#radar-container','.nearby']) {
-                    const a=rect(id);
-                    for(const s of ['#status-column','#joystick-zone','#steer-cluster','#context-controls','#drive-controls-cluster','#foot-controls-cluster','#zone-arrival']) {
-                        const b=rect(s);
-                        if(a.left<b.right && a.right>b.left && a.top<b.bottom && a.bottom>b.top && b.width*b.height) errors.push([id,s]);
-                    }
+                if(document.querySelector('.nearby')) errors.push('landmark bar');
+                const a=rect('#radar-container');
+                for(const s of ['#status-column','#joystick-zone','#steer-cluster','#context-controls','#drive-controls-cluster','#foot-controls-cluster','#zone-arrival']) {
+                    const b=rect(s);
+                    if(a.left<b.right && a.right>b.left && a.top<b.bottom && a.bottom>b.top && b.width*b.height) errors.push(['#radar-container',s]);
                 }
                 __VH.toggleEnterExitCar();
                 return errors;
