@@ -446,6 +446,25 @@ async function installFrameDiag({ renderer, scene, camera, state, profile, townO
     window.__diag = { snapshot, stats: s, fields: FIELDS };
 }
 
+// The wheels of index.html damp the car against the world's vertical: going down a slope that pushed it up off the road, the
+// wheels lost the ground and the car would not gather speed. Wheels on a deck (a body without shapes) are damped against the slope.
+function slopeSuspension(CANNON, heightOf) {
+    const P = CANNON.RaycastVehicle.prototype, old = P.updateSuspension;
+    P.updateSuspension = function (dt) {
+        for (const w of this.wheelInfos) {
+            const hit = w.raycastResult; if (!hit.hasHit || !hit.body || hit.body.shapes.length) continue;
+            const { x, z } = hit.hitPointWorld, y = w.chassisConnectionPointWorld.y, v = this.chassisBody.velocity;
+            const a = heightOf(x + 0.5, z, y), b = heightOf(x - 0.5, z, y), c = heightOf(x, z + 0.5, y), d = heightOf(x, z - 0.5, y);
+            if (a === null || b === null || c === null || d === null) continue;
+            // A difference steeper than any road here is a step (the edge of a deck), not a slope.
+            const sx = Math.abs(a - b) > 0.2 ? 0 : a - b, sz = Math.abs(c - d) > 0.2 ? 0 : c - d;
+            // Only going down: climbing was never held back, and rail hits on a rising deck keep their old damping.
+            const fall = sx * v.x + sz * v.z; if (fall < 0) w.suspensionRelativeVelocity -= fall * w.clippedInvContactDotSuspension;
+        }
+        old.call(this, dt);
+    };
+}
+
 export function installWorld2({ THREE, CANNON, scene, physicsWorld, material, profile, player, state,
     camera, sunVector, sunLight, DETAIL_LAYER, showBanner, audio = null, vehicles = null }) {
     const installStart = performance.now();
@@ -870,6 +889,7 @@ export function installWorld2({ THREE, CANNON, scene, physicsWorld, material, pr
         installMs = performance.now() - installStart;
     });
     const extent = Math.max(...LAND.map(([x, z]) => Math.max(Math.abs(x - home.x), Math.abs(z - home.z))));
+    slopeSuspension(CANNON, shores ? shoreFloor : cityFloor);
     return { ready, PLACES, deckHeightAt: shores ? shoreFloor : cityFloor, heightAt: landAt, waterAt, meshHeightAt: visual.meshHeightAt,
         prime, update, districtAt, drawLand, extent, bakeMs, get installMs() { return installMs; },
         sky, swim, rails, roads, get town() { return nearestTown(); }, TOWNS, get cbd() { return cbd; }, get bay() { return bay; }, get old() { return old; }, get uptown() { return uptown; }, get resort() { return resort; }, get tokyo() { return tokyo; }, get west() { return west; }, get east() { return east; }, get forest() { return forest; }, get north() { return north; }, get hill() { return hill; }, get people() { return people; }, get shores() { return shores; }, footAt: people ? people.footAt : null,
