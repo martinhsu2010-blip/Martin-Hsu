@@ -212,3 +212,4 @@ T-032 L1 S1 C4 gate (#492, D-353): `tools/world2/check.js` `leak()` takes 60 sam
 2026-12-27: vh-2026-12-27-03: `REACH.far` 150 in `people/crowd.js`; levels in `people/index.js`.
 2026-12-27: vh-2026-12-27-04: path tiles ring radius 15 in `people/nav.js` (was 7 = 112 m).
 2026-12-28: vh-2026-12-28-12: the new map lives in `js/map2/` (installed from the T032-WORLD2-INSTALL block, `?map2=1`); the shores in `js/world2/coast/shores.js` and neighbours (`?shores=1`).
+2026-12-28: vh-2026-12-28-13: the light interface is `js/ui2/` with road routing in `js/map2/route.js` (`?ui2=1`, `vh_ui` in localStorage); route classes and their limits are `ROUTES` in `people/places.js`; gates `tools/world2/{ui2_check,routes_check}`.
