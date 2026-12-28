@@ -50,7 +50,7 @@ export async function install(api) {
     const graph=await run(buildGraph(sources));
     stats.nodes=graph.nodes.length; stats.edges=graph.edges.length;
     const nav=navigation(graph,api,stats);
-    const ui=new URLSearchParams(location.search).get('ui2')==='1';
+    const ui=!!globalThis.__UI2;
     const pad=window.__VH.WMAP;
     stats.buildMs=performance.now()-start;
     element(document.head,'style').textContent=style;
