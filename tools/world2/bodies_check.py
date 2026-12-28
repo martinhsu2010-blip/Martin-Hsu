@@ -40,7 +40,8 @@ HELP = r"""() => {
     G.park = () => { for (const v of WORLD.vehicles) { v.chassisBody.position.set(0, -500, 0); v.chassisBody.velocity.set(0, 0, 0); } };
     G.run = async (seconds, dt = 1 / 30, f) => { for (let i = 0; i < seconds / dt; i++) { G.tick(dt); f?.(i * dt); if (i % 60 === 0) await G.wait(1); } };
     G.fresh = async (x, z) => { G.park(); G.P.jump(); G.put(x, z); for (let i = 0; i < 4000; i++) { G.tick(); const s = G.P.stats; if (i > 1 && s.inside >= s.wanted * 0.6) break; if (i === 3999) throw Error('people do not come'); await G.wait(2); } await G.run(1.5); };
-    G.clear = (p, r = 6) => p.on && !p.held && !p.zebra && G.P.city.nav.kindAt(p.x, p.z) === 1 && G.P.city.nav.roomAt(p.x, p.z) >= r;
+    // Who came in the very last frame has no actor yet: he gets it at the start of the next one.
+    G.clear = (p, r = 6) => !!p.actor && p.on && !p.held && !p.zebra && G.P.city.nav.kindAt(p.x, p.z) === 1 && G.P.city.nav.roomAt(p.x, p.z) >= r;
     G.nearest = f => { const at = G.at(); let b = null, d = 1e9; for (const p of C().people) { const e = Math.hypot(p.x - at.x, p.z - at.z); if (e < d && f(p)) { d = e; b = p; } } return b; };
     // A level strip of carriageway, 26 m by 4 m, with nothing solid on it.
     G.lane = async (x, z) => { const T = await G.truth(G.P.city.id); let lane = null; for (let r = 4; r < 40 && !lane; r += 3) for (let k = 0; k < 20 && !lane; k++) for (let m = 0; m < 16 && !lane; m++) {
