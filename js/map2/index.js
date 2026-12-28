@@ -2,6 +2,7 @@ import {icons,tabs,districts,landmarks} from './places.js';
 import {style} from './style.js';
 import {terrain} from './terrain.js';
 import {compile,paint} from './layers.js';
+import {buildGraph,navigation,metres} from './route.js';
 import {mini} from './radar.js';
 
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -46,16 +47,22 @@ export async function install(api) {
     }
     await build(['island',sources],0);
     for(let i=0;i<sources.layers.length;i++) await build(sources.layers[i],i+1);
+    const graph=await run(buildGraph(sources));
+    stats.nodes=graph.nodes.length; stats.edges=graph.edges.length;
+    const nav=navigation(graph,api,stats);
+    const ui=new URLSearchParams(location.search).get('ui2')==='1';
+    const pad=window.__VH.WMAP;
     stats.buildMs=performance.now()-start;
     element(document.head,'style').textContent=style;
     const places=landmarks(api), en=()=>language()==='en', travel=()=>en()?'Travel':'傳送';
-    const radar=mini(api,places,land,local,stats,travel);
+    const radar=mini(api,places,land,local,stats,nav);
     const panel=document.getElementById('world-map'), root=element(panel,'section','m2 screen');
     // The game's document-wide double-tap guard cancels the second button click.
     // Map gestures already own touch-action, including repeated zoom taps.
     root.addEventListener('touchend',e=>e.stopPropagation(),{passive:true});
     const canvas=element(root,'canvas'), g=canvas.getContext('2d');
     const labels=districts.slice(0,9).map(()=>element(root,'span','label'));
+    const badge=element(root,'span','distance');
     const pins=places.map(p=>button(root,'pin','<i>'+icons[p.key]+'</i>',()=>select(p)));
     pins.forEach((el,i)=>el.dataset.key=places[i].key);
     const rail=element(root,'div','glass rail');
@@ -72,10 +79,11 @@ export async function install(api) {
     let selected=null, cx,cy,scale,fit,w,h,tilt,ratio,pending=false,opened=false;
     const screenX=x=>w/2+(x-cx)*scale;
     const screenY=(x,z)=>h/2+(land.project(x,z)-cy)*scale*tilt;
-    const distance=p=>{
-        const a=getActivePosition(),d=Math.hypot(p.x-a.x,p.z-a.z);
-        return d>=1000?(d/1000).toFixed(1)+' km':Math.round(d)+' m';
-    };
+    function description(p) {
+        const route=nav.plan(getActivePosition(),p);
+        return (p.key?districts[p.d][en()?1:0]+' · ':'')+
+            (route.direct?(en()?'No road route · Direct ':'無道路路線 · 直線 '):'')+metres(route.length);
+    }
     function position(el,x,y) {
         el.style.left=x+'px'; el.style.top=y+'px';
     }
@@ -87,7 +95,7 @@ export async function install(api) {
             element(row,'i','',icons[p.key] || tabs.map);
             const text=element(row,'div');
             element(text,'strong').textContent=p.name;
-            element(text,'small').textContent=(p.key?districts[p.d][en()?1:0]+' · ':'')+distance(p);
+            element(text,'small').textContent=description(p);
             const actions=element(card,'div','row');
             if(p.arrival) button(actions,'dark',travel(),()=>api.fastTravelTo(p.arrival));
             button(actions,'navigate',en()?'Navigate':'導航',()=>{
@@ -110,10 +118,10 @@ export async function install(api) {
     }
     function focus(p) {
         cx=p.x; cy=land.project(p.x,p.z);
-        scale=Math.max(scale,.45);
+        view(cx,cy,Math.max(scale,.45));
     }
     function view(x,y,s) {
-        cx=x; cy=y; scale=s;
+        cx=pad.cx=x; cy=pad.cz=y; scale=pad.scale=s;
         request();
     }
     function reset() {
@@ -130,6 +138,28 @@ export async function install(api) {
         select(null);
     }
     const tiltAt=s=>Math.sin((54-8*clamp((s-fit)/Math.max(.01,.43-fit),0,1))*Math.PI/180);
+    function layoutLabels(player,wp) {
+        const occupied=places.map(p=>[screenX(p.x),screenY(p.x,p.z)-18,20,23]);
+        occupied.push([screenX(player.x),screenY(player.x,player.z),12,12]);
+        if(wp) occupied.push([screenX(wp.x),screenY(wp.x,wp.z)+10,32,18]);
+        for(let i=0;i<labels.length;i++) {
+            const label=labels[i],[,,u,v]=districts[i];
+            label.hidden=scale>.23 || scale<.075;
+            if(label.hidden) continue;
+            const half=label.offsetWidth/2+3;
+            let placed=false;
+            for(let j=0;j<13 && !placed;j++) {
+                const x=screenX(u),y=screenY(u,v)+Math.ceil(j/2)*(j%2?16:-16);
+                if(x-half<0 || x+half>w || y<8 || y>h-8 || (x-half<66 && y<212) ||
+                    (x+half>w-60 && (y<112 || y>h-148))) continue;
+                if(occupied.some(([a,b,r,s])=>Math.abs(a-x)<half+r && Math.abs(b-y)<8+s)) continue;
+                position(label,x,y);
+                occupied.push([x,y,half,8]);
+                placed=true;
+            }
+            label.hidden=!placed;
+        }
+    }
     function draw() {
         pending=false;
         if(!opened) return;
@@ -137,17 +167,23 @@ export async function install(api) {
         tilt=tiltAt(scale);
         g.setTransform(ratio,0,0,ratio,0,0);
         paint(g,land.relief,big,cx,cy,scale,tilt,w,h);
-        for(let i=0;i<labels.length;i++) {
-            const [,,x,z]=districts[i];
-            labels[i].hidden=scale>.23 || scale<.075;
-            position(labels[i],screenX(x),screenY(x,z));
+        const p=getActivePosition(), wp=STATE.waypoint;
+        nav.update(t);
+        g.save();
+        g.translate(w/2,h/2);
+        nav.draw(g,p,cx,cy,scale,tilt,land.project);
+        g.restore();
+        badge.hidden=!wp;
+        if(wp) {
+            badge.textContent=nav.current.label;
+            position(badge,screenX(wp.x),screenY(wp.x,wp.z)+9);
         }
+        layoutLabels(p,wp);
         places.forEach((p,i)=>{
             const el=pins[i];
             position(el,screenX(p.x),screenY(p.x,p.z));
             el.classList.toggle('on',selected===p);
         });
-        const p=getActivePosition(), wp=STATE.waypoint;
         g.strokeStyle='#1f2a44'; g.lineWidth=2.6;
         if(wp) {
             g.beginPath(); g.arc(screenX(wp.x),screenY(wp.x,wp.z),6,0,7);
@@ -159,7 +195,7 @@ export async function install(api) {
         if(selected) {
             const x=screenX(selected.x),y=screenY(selected.x,selected.z);
             const cw=card.offsetWidth,ch=card.offsetHeight;
-            position(card,clamp(x+30+cw>w-54?x-30-cw:x+30,68,w-54-cw),
+            position(card,clamp(x+30+cw>w-60?x-30-cw:x+30,68,w-60-cw),
                 clamp(y>ch+12?y-ch:y-6,8,h-ch-8));
         }
         stats.draws++;
@@ -171,10 +207,13 @@ export async function install(api) {
     const fingers=new Map();
     function refresh() {
         const visible=!panel.classList.contains('hidden') && api.radar.actions.open;
-        if(visible===opened) return;
+        if(visible===opened) {
+            if(opened && (STATE.waypoint || nav.current)) request();
+            return;
+        }
         opened=visible;
         fingers.clear();
-        if(opened) { reset(); controls[0].focus({preventScroll:true}); }
+        if(opened) { reset(); if(!ui) controls[0].focus({preventScroll:true}); }
     }
     new MutationObserver(refresh).observe(panel,{attributes:true,attributeFilter:['class']});
     window.addEventListener('resize',()=>{ if(opened) reset(); });
@@ -218,7 +257,26 @@ export async function install(api) {
         if(selected || !list.hidden) return select(null);
         const x=cx+(e.clientX-w/2)/scale;
         const z=land.ground(x,cy+(e.clientY-h/2)/(scale*tilt));
-        select({x,z,name:en()?'Waypoint':'導航點'});
+        const point={x,z,name:en()?'Waypoint':'導航點'};
+        api.setWaypoint(x,z,point.name);
+        select(point);
     };
-    return {radar:radar.render,refresh,stats,places,view,project:land.project,ground:land.ground};
+    // The existing controller pans WMAP in screen axes and invokes pick at
+    // centre. Resolve that point on the relief before handing it to the game.
+    function pan() {
+        if(opened && (pad.cx!==cx || pad.cz!==cy || pad.scale!==scale))
+            view(pad.cx,pad.cz,clamp(pad.scale,fit*.75,4));
+    }
+    function pick() {
+        pan();
+        const p=places.find(p=>Math.hypot(screenX(p.x)-w/2,screenY(p.x,p.z)-h/2)<23);
+        pad.sel=p?{...p.arrival}: {x:cx,z:land.ground(cx,cy),name:en()?'Waypoint':'導航點'};
+        select(p || pad.sel);
+    }
+    const hud=ui?(await import('../ui2/index.js')).install(api,radar):null;
+    function tick(now) {
+        if(opened) pan();
+        else radar.render(now);
+    }
+    return {radar:tick,hud,refresh,stats,places,view,pick,nav,project:land.project,ground:land.ground};
 }

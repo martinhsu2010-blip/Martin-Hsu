@@ -16088,7 +16088,10 @@
                         const map = await install({ world: W2, fastTravelTo, setWaypoint, clearWaypoint, STATE,
                             getActivePosition, getActiveHeading, FAST_TRAVEL, openGameHub, closeWorldMap,
                             getQuality: currentPreset, vehicles: WORLD.vehicles, language: () => VH_I18N.language,
-                            radar: RADAR, profile: PROFILE });
+                            radar: RADAR, profile: PROFILE, audio: AUDIO, levels: QUALITY_CONFIG.devices[PROFILE].levels,
+                            tr, getActiveSpeed, updateZoneArrival, SKY_PRESETS, updateSkyLabel, saveSettings });
+                        padPick = map.pick;
+                        if (map.hud) renderDrivingHUD = window.__VH.renderDrivingHUD = map.hud;
                         drawRadar = map.radar;
                         drawWorldMap = map.refresh;
                         window.__VH.map2 = map;
