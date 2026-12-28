@@ -10,7 +10,7 @@ export function createNav(place) {
     let job = null, filed = false;
     const at = (map, k) => map.get(k) || (map.set(k, []), map.get(k));
     // ---- everything solid, filed by the tiles it touches: [x, z, half x, half z, cos, sin, y0, y1] or a ring
-    function* file() {
+    function* file(place) {
         let n = 0; const put = (o, x0, z0, x1, z1) => { for (let i = Math.floor((x0 - 1) / TILE); i <= Math.floor((x1 + 1) / TILE); i++) for (let j = Math.floor((z0 - 1) / TILE); j <= Math.floor((z1 + 1) / TILE); j++) at(solids, key(i, j)).push(o); };
         for (const a of place.solids) for (let k = 0; k < a.length; k += 7) { const c = Math.cos(a[k + 6]), s = Math.sin(a[k + 6]), X = Math.abs(c * a[k + 3]) + Math.abs(s * a[k + 5]), Z = Math.abs(s * a[k + 3]) + Math.abs(c * a[k + 5]); put([a[k], a[k + 2], a[k + 3], a[k + 5], c, s, a[k + 1] - a[k + 4], a[k + 1] + a[k + 4]], a[k] - X, a[k + 2] - Z, a[k] + X, a[k + 2] + Z); if (++n % 60 === 0) yield; }
         for (const [q, y0, y1] of place.prisms) { let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; for (let i = 0; i < q.length; i += 2) { x0 = Math.min(x0, q[i]); x1 = Math.max(x1, q[i]); z0 = Math.min(z0, q[i + 1]); z1 = Math.max(z1, q[i + 1]); } put({ q, y0, y1, x0, x1, z0, z1 }, x0, z0, x1, z1); if (++n % 60 === 0) yield; }
@@ -32,11 +32,15 @@ export function createNav(place) {
         const e = STEP * 0.5; let n = 0;
         for (const o of list) {
             if (o.c) continue; if (++n % 25 === 0) yield;
-            if (o.q) { for (let j = Math.max(0, Math.floor((o.z0 - FAT - t.z) / STEP)); j < N && t.z + j * STEP < o.z1 + FAT; j++) for (let i = Math.max(0, Math.floor((o.x0 - FAT - t.x) / STEP)); i < N && t.x + i * STEP < o.x1 + FAT; i++) { const x = t.x + i * STEP + e, z = t.z + j * STEP + e, d = ringGap(o.q, x, z); if (d < FAT + 0.05) mark(t, j * N + i, o.y0, o.y1); } continue; }
-            const [ox, oz, hx, hz, c, s, y0, y1, low] = o, X = Math.abs(c * hx) + Math.abs(s * hz) + FAT + e, Z = Math.abs(s * hx) + Math.abs(c * hz) + FAT + e;
+            if (o.q) { const margin = o.y1 - o.y0 > 2 ? 1.05 : FAT + 0.05; for (let j = Math.max(0, Math.floor((o.z0 - margin - t.z) / STEP)); j < N && t.z + j * STEP < o.z1 + margin; j++) for (let i = Math.max(0, Math.floor((o.x0 - margin - t.x) / STEP)); i < N && t.x + i * STEP < o.x1 + margin; i++) { const x = t.x + i * STEP + e, z = t.z + j * STEP + e, d = ringGap(o.q, x, z); if (d < margin) mark(t, j * N + i, o.y0, o.y1); } continue; }
+            const [ox, oz, hx, hz, c, s, y0, y1, low] = o;
+            // Keep at least a metre from building faces. Opposite setbacks close
+            // service slots under 2 m without sealing paths beside trees or rails.
+            const margin = !low && y1 - y0 > 2 && Math.max(hx, hz) > 1 ? 1.05 : FAT + 0.08;
+            const X = Math.abs(c * hx) + Math.abs(s * hz) + margin + e, Z = Math.abs(s * hx) + Math.abs(c * hz) + margin + e;
             for (let j = Math.max(0, Math.floor((oz - Z - t.z) / STEP)); j < N && t.z + j * STEP < oz + Z; j++) for (let i = Math.max(0, Math.floor((ox - X - t.x) / STEP)); i < N && t.x + i * STEP < ox + X; i++) {
                 const a = t.x + i * STEP + e - ox, b = t.z + j * STEP + e - oz, u = Math.max(0, Math.abs(a * c - b * s) - hx), v = Math.max(0, Math.abs(a * s + b * c) - hz), d = Math.sqrt(u * u + v * v);
-                if (low) { if (d < 0.2) t.kind[j * N + i] = 0; } else if (d < FAT + 0.08) mark(t, j * N + i, y0, y1);
+                if (low) { if (d < 0.2) t.kind[j * N + i] = 0; } else if (d < margin) mark(t, j * N + i, y0, y1);
             }
         }
         yield;
@@ -56,7 +60,7 @@ export function createNav(place) {
         for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const k = j * N + i, x = t.x + (i + 0.5) * STEP, z = t.z + (j + 0.5) * STEP, y = t.y[k]; t.flat[k] = t.room[k] >= 4 && Math.abs(yAt(x + STEP, z) - y) + Math.abs(yAt(x - STEP, z) - y) + Math.abs(yAt(x, z + STEP) - y) + Math.abs(yAt(x, z - STEP) - y) < 0.004 ? 1 : 0; }
         t.nodes = [];
         for (let b = 0; b < 4; b++) for (let a = 0; a < 4; a++) { let best = -1, v = 1; for (let j = b * 8; j < b * 8 + 8; j++) for (let i = a * 8; i < a * 8 + 8; i++) { const r = t.room[j * N + i], w = r - 0.05 * (Math.abs(i - a * 8 - 3.5) + Math.abs(j - b * 8 - 3.5)); if (r >= 2 && w > v) { v = w; best = j * N + i; } } if (best >= 0) t.nodes.push(node(t.x + (best % N + 0.5) * STEP, t.z + (Math.floor(best / N) + 0.5) * STEP, t.y[best], t.room[best])); }
-        for (const o of solids.get(t.key) || []) if (o.c) for (const [e, d] of [[o.c.a, -1], [o.c.b, 1]]) if (Math.floor(e[0] / TILE) === t.i && Math.floor(e[1] / TILE) === t.j) for (const [out, off] of ENDS) { const [u, w] = o.c.u, side = off * Math.min(1, o.c.half / 1.4), x = e[0] + u * d * out - w * side, z = e[1] + w * d * out + u * side; if (kindAt(x, z) !== 1) continue; let free = true; for (let s = out; s > -2 && free; s -= 0.35) free = kindAt(x + u * d * (s - out), z + w * d * (s - out)) !== 0; if (!free) continue; const q = node(x, z, yAt(x, z), roomAt(x, z)); q.zebra = o.c; q.end = d; o.c[d < 0 ? 'from' : 'to'] = q; t.nodes.push(q); break; }
+        for (const o of solids.get(t.key) || []) if (o.c) for (const [e, d] of [[o.c.a, -1], [o.c.b, 1]]) if (Math.floor(e[0] / TILE) === t.i && Math.floor(e[1] / TILE) === t.j) for (const [out, off] of ENDS) { const [u, w] = o.c.u, side = off * Math.min(1, o.c.half / 1.4), x = e[0] + u * d * out - w * side, z = e[1] + w * d * out + u * side; if (kindAt(x, z) !== 1) continue; let free = true; for (let s = out; s > -2 && free; s -= 0.35) free = kindAt(x + u * d * (s - out), z + w * d * (s - out)) !== 0; if (!free) continue; const h = place.floorAt(x, z); if (h === null || Math.abs(h - yAt(x, z)) > UP) continue; const q = node(x, z, h, roomAt(x, z)); q.zebra = o.c; q.end = d; o.c[d < 0 ? 'from' : 'to'] = q; t.nodes.push(q); break; }
         t.state = 2; yield;
     }
     const node = (x, z, y, room) => ({ x, z, y, room, next: null, zebra: null, end: 0 });
@@ -67,8 +71,8 @@ export function createNav(place) {
     function yAt(x, z) { const t = get(x, z); return t && t.state ? t.y[cell(t, x, z)] : -1e9; }
     function roomAt(x, z) { const t = get(x, z); return t && t.state === 2 ? t.room[cell(t, x, z)] : 0; }
     // Exactly here, not only in the middle of the cell?
-    function touches(x, z) {
-        const y = yAt(x, z); for (const o of solids.get(key(Math.floor(x / TILE), Math.floor(z / TILE))) || []) {
+    function touches(x, z, lift = 0) {
+        const y = yAt(x, z) + lift; for (const o of solids.get(key(Math.floor(x / TILE), Math.floor(z / TILE))) || []) {
             if (o.c || o[8]) continue; if (o.q) { if (o.y1 > y + 0.18 && o.y0 < y + 1.8 && x > o.x0 - 0.22 && x < o.x1 + 0.22 && z > o.z0 - 0.22 && z < o.z1 + 0.22 && ringGap(o.q, x, z) < 0.22) return true; continue; }
             if (o[7] < y + 0.18 || o[6] > y + 1.8) continue; const a = x - o[0], b = z - o[1], u = Math.max(0, Math.abs(a * o[4] - b * o[5]) - o[2]), v = Math.max(0, Math.abs(a * o[5] + b * o[4]) - o[3]); if (u * u + v * v < 0.0484) return true;
         }
@@ -86,6 +90,50 @@ export function createNav(place) {
         if (p.next) return p.next; const out = []; let whole = true;
         for (let a = -7.5; a <= 7.5; a += 7.5) for (let b = -7.5; b <= 7.5; b += 7.5) { const t = get(p.x + a, p.z + b); if (!t || t.state < 2) { whole = false; continue; } for (const q of t.nodes) { if (q === p || out.includes(q)) continue; const d = (q.x - p.x) ** 2 + (q.z - p.z) ** 2; if (d < 56 && d > 0.5 && clear(p.x, p.z, q.x, q.z)) out.push(q); } }
         if (whole) p.next = out; return out;
+    }
+    // A component is long enough once its distinct edges total 30 m. Only
+    // positive results survive the arrival of new tiles on the rim.
+    const queue = [];
+    let search = 0;
+    function connected(start) {
+        if (start.connected) return true;
+        queue.length = 0; queue.push(start); start.visit = ++search;
+        let length = 0;
+        for (let i = 0; i < queue.length; i++) {
+            const p = queue[i];
+            for (const q of links(p)) {
+                if (q.visit !== search) { q.visit = search; queue.push(q); }
+                if (q.done !== search) length += hyp(p.x - q.x, p.z - q.z);
+                if (q.connected || length >= 30) {
+                    for (const n of queue) n.connected = true;
+                    return true;
+                }
+            }
+            p.done = search;
+        }
+        return false;
+    }
+    function accessible(x, z, seat = false, walker = null) {
+        const anchor = walker?.anchor;
+        if (anchor && (x-anchor.x)**2 + (z-anchor.z)**2 < 16 && clear(x, z, anchor.x, anchor.z)) return true;
+        for (let a = -8; a <= 8; a += 8) for (let b = -8; b <= 8; b += 8) {
+            const t = get(x + a, z + b);
+            if (t?.state !== 2) continue;
+            for (const n of t.nodes) if ((x-n.x)**2 + (z-n.z)**2 < 64 && (seat || clear(x, z, n.x, n.z)) && connected(n)) { if (walker) walker.anchor = n; return true; }
+        }
+        return false;
+    }
+    function extend(other, line, west) {
+        // Finish any partially sampled tile before indexing the adjoining plan.
+        const pending = job || (!filed && file(place));
+        job = (function* () {
+            if (pending) yield* pending;
+            yield* file(other);
+            for (const [k, t] of tiles) {
+                if (west ? t.x + TILE <= line + TILE : t.x + TILE > line) tiles.delete(k);
+                else if (Math.abs(t.x - line) < 32) for (const n of t.nodes) n.next = null;
+            }
+        })();
     }
     // Whether something wide and tall (no post, rail, furniture) stands between the eye and a point.
     let stamp = 0;
@@ -107,7 +155,7 @@ export function createNav(place) {
     // ---- work: the nearest missing tile first
     let ring = []; { for (let a = -15; a <= 15; a++) for (let b = -15; b <= 15; b++) if (hyp(a, b) < 15.1) ring.push([a, b, hyp(a, b)]); ring.sort((a, b) => a[2] - b[2]); }      // 240 m: as far as people are seen
     function next(x, z, reach) {
-        if (!filed) return file();
+        if (!filed) return file(place);
         const ci = Math.floor(x / TILE), cj = Math.floor(z / TILE), last = reach / TILE; let raw = null;
         for (const [a, b, d] of ring) {
             if (d > last) break; const i = ci + a, j = cj + b, k = key(i, j); let t = tiles.get(k);
@@ -124,6 +172,6 @@ export function createNav(place) {
     }
     let trimmed = 0;
     function trim(x, z, far = 310) { if (tiles.size < 950 || ++trimmed % 60) return; for (const [k, t] of tiles) if (hyp(t.x + 8 - x, t.z + 8 - z) > far && t.state) { tiles.delete(k); for (const q of t.nodes) if (q.zebra) q.zebra[q.end < 0 ? 'from' : 'to'] = null; } for (const t of tiles.values()) for (const q of t.nodes) q.next = null; }
-    return { work, trim, fine, flatAt, kindAt, yAt, roomAt, clear, links, hidden, tiles, stats, get ready() { return !job && filed; } };
+    return { work, trim, extend, connected, accessible, touches, fine, flatAt, kindAt, yAt, roomAt, clear, links, hidden, tiles, stats, get ready() { return !job && filed; } };
 }
 function ringGap(q, x, z) { let inside = false, d = 1e9; for (let i = 0, j = q.length - 2; i < q.length; j = i, i += 2) { const ax = q[j], az = q[j + 1], dx = q[i] - ax, dz = q[i + 1] - az, t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1))); d = Math.min(d, hyp(x - ax - dx * t, z - az - dz * t)); if ((q[i + 1] > z) !== (q[j + 1] > z) && x < (q[j] - q[i]) * (z - q[i + 1]) / (q[j + 1] - q[i + 1]) + q[i]) inside = !inside; } return inside ? 0 : d; }

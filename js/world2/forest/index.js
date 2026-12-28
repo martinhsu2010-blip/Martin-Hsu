@@ -7,7 +7,7 @@
 //   shade    pictures across the sun, in the shadow map only
 //   lake     the reservoir
 // Planning, painting and geometry run in two workers; without them the same jobs run here in slices.
-import { land, state as groundState, SPAWN, BOX, maskAt } from './land.js';
+import { land, state as groundState, SPAWN, BOX, maskAt, cityAt } from './land.js';
 import { CELLS, CELL, COLS, boxOfCell, cellOf, reader, PATCH, PW, SOLID, CLASSES, WAYS, WAY } from './plan.js';
 import { LAKE, DAM, PLACES, REGION } from './data.js';
 import { inRing } from './net.js';
@@ -191,6 +191,7 @@ export function installForest({ THREE: T, CANNON: C, scene, physicsWorld, profil
         if (!same) { frustum(camera); lists(camera.position); shadeDirty ||= kit.dirty; kit.dirty = false; } shades(); stats.listMs = performance.now() - t0;
     }
     return {
+        holds: (x, z) => maskAt(x, z) > 0 && cityAt(x, z) > 8,
         stats, update, attach, dispose, map: mapLayer(), spawn: SPAWN, icon: ICON, get label() { return forestName(); }, REACH, levels: [NEAR, MID, UNDER, FINE, ROUGH], variants: VARIANTS,
         load: () => { if (state === 'idle') loading = start(); return loading; },
         async settle() { while (state === 'loading' || slow.length || current) { slice(8); await new Promise(r => setTimeout(r, 4)); } return state; },

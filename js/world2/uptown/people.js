@@ -2,7 +2,7 @@
 import { covers, bridgeAt, inside } from './land.js';
 import { PATHS } from './map.js';
 import { MINSTER, OUT, ROADS, STREETS as TOWN } from './land.js';
-export { EDGE, floorAt, inside, onRoad } from './land.js';
+export { bridgeAt, EDGE, floorAt, inside, onRoad } from './land.js';
 export { spans } from '../oldtown/land.js';
 export const STREETS = [...TOWN, ...ROADS, ...OUT], SQUARES = [{ id: 'minster', x: MINSTER.x, z: MINSTER.z, r: 49 }];
 export const onApron = () => false;

@@ -50,10 +50,16 @@ export function installPeople({ THREE: T, scene, profile = '', player, state, su
 
     // ---- loading: the clips and one body after the other, some milliseconds apart, only once the city stands
     const blob = async name => { const r = await fetch(root + name); if (!r.ok) throw Error(name + ' ' + r.status); const b = await r.blob(); stats.bytes += b.size; stats.files++; return b; };
+    function keepDry(place) {
+        if (!waterAt || place.dry) return;
+        const walk = place.walkAt, wet = (x, z, y) => (waterAt(x, z)?.level ?? -1e9) > y - 0.02;
+        place.walkAt = place.dry = (x, z, y = place.floorAt(x, z)) => walk(x, z, y) && !wet(x, z, y) &&
+            (place.pools || !(wet(x + 0.4, z, y) || wet(x - 0.4, z, y) || wet(x, z + 0.4, y) || wet(x, z - 0.4, y)));
+    }
     async function open(id, inst) {
         const mine = ++gen, k = city = { id, inst, state: 'loading', place: null, nav: null, crowd: null, clips: null, bodies: new Map(), order: [], x: NaN, z: NaN }; stats.loads++;
         const place = custom.get(id) || await (shores ? shores.people(id, async () => id.startsWith('shore:') ? null : placeOf(id, inst)) : placeOf(id, inst)); if (mine !== gen) return; if (shores) place.id = id;
-        if (waterAt && !place.dry) { const walk = place.walkAt; const wet = (x, z, y) => (waterAt(x, z)?.level ?? -1e9) > y - 0.02; place.dry = (x, z, y = place.floorAt(x, z)) => { if (!walk(x, z, y)) return false; return !(wet(x, z, y) || !place.pools && (wet(x + 0.4, z, y) || wet(x - 0.4, z, y) || wet(x, z + 0.4, y) || wet(x, z - 0.4, y))); }; place.walkAt = place.dry; } k.place = place; k.nav = createNav(place);
+        keepDry(place); k.place = place; k.nav = createNav(place);
         const clips = await loadClips(root); if (mine !== gen) return; k.clips = clips; stats.bytes += clips.bytes; stats.files++; 
         const timed = f => { const t0 = performance.now(), r = f(); stats.maxLoadMs = Math.max(stats.maxLoadMs, performance.now() - t0); return r; }, steps = phases(clips); while (!timed(() => steps.next()).done) { await wait(12); if (mine !== gen) return; }
         kit = timed(materials);
@@ -82,17 +88,53 @@ export function installPeople({ THREE: T, scene, profile = '', player, state, su
 
     // ---- each frame
     const within = (b, x, z, m) => x > b[0] - m && x < b[2] + m && z > b[1] - m && z < b[3] + m;
+    // Both quarters use the same cast. Extend the running nav when the second plan
+    // arrives, so walkers, seats, meshes and fades survive crossing in either direction.
+    async function join(k, id, inst) {
+        k.joining = true;
+        const other = await placeOf(id, inst);
+        if (city !== k || inst.state === 'idle') { k.joining = false; return; }
+        keepDry(other);
+        k.crowd.addSeats(other);
+        const p = k.place, west = id === 'uptown', line = (west ? other : p).box[2];
+        for (const name of ['floorAt', 'walkAt', 'route', 'heart']) {
+            const first = p[name], second = other[name];
+            p[name] = (x, z, y) => (x < line) === west ? second(x, z, y) : first(x, z, y);
+        }
+        for (const name of ['lamps', 'cafes', 'seats', 'crossings']) p[name] = p[name].concat(other[name]);
+        p.box = p.box.map((v, i) => i < 2 ? Math.min(v, other.box[i]) : Math.max(v, other.box[i]));
+        k.nav.extend(other, line, west);
+        k.towns = { old: west ? k.inst : inst, uptown: west ? inst : k.inst, line };
+    }
     function choose(x, z) {
-        // A city that lies against others says itself what ground is its own (holds): its people come at its line, not 170 m behind it.
-        const own = cities().find(([, inst]) => inst?.holds?.(x, z, 0));
-        if (city?.place && (!within(city.place.box, x, z, 170) || city.inst.state === 'idle' || (city.inst.holds ? !city.inst.holds(x, z, 25) : own && own[1].settled && own[1].state === 'ready'))) close();
-        if (city) return; for (const [id, inst] of own ? [own] : cities()) if (inst && !(inst.holds && !own) && inst.settled && inst.state === 'ready' && inst.spots && within(id === 'cbd' && inst.plan?.grow ? [-1130, -760, 420, 330] : BOXES[id] || inst.box || [0, 0, 0, 0], x, z, 60)) { open(id, inst).catch(e => { console.error('people', e); if (city?.inst === inst && !city.place) close(); }); return; }      // a city unloaded while it opened: try again, not no people for good
+        const list = cities(), up = list.find(([id]) => id === 'uptown')?.[1];
+        const ready = inst => inst?.settled && inst.state === 'ready';
+        const own = list.find(([, inst]) => inst?.holds?.(x, z, 0));
+        const town = up && x < up.box[2] && (city?.towns || within(up.box, x, z, 0)) ? 'uptown' : 'old';
+        if (city?.place && !own && (city.id === 'old' || city.id === 'uptown')) {
+            if (city.towns) {
+                city.inst = city.towns[town]; city.id = city.place.id = town;
+            } else if (!city.joining && city.crowd) {
+                const other = list.find(([id]) => id === (city.id === 'old' ? 'uptown' : 'old'));
+                if (other && ready(other[1])) join(city, ...other).catch(e => console.error('people', e));
+            }
+        }
+        if (city?.place && (!within(city.place.box, x, z, 170) || city.inst.state === 'idle' ||
+            (city.inst.holds ? !city.inst.holds(x, z, 25) : own && ready(own[1])))) close();
+        if (city) return;
+        for (const [id, inst] of own ? [own] : list) {
+            if (!ready(inst) || inst.holds && !own || id === 'old' && town === 'uptown' && ready(up)) continue;
+            if (id === 'forest' ? !inst.kit : !inst.spots ||
+                !within(id === 'cbd' && inst.plan?.grow ? [-1130, -760, 420, 330] : BOXES[id] || inst.box || [0, 0, 0, 0], x, z, 60)) continue;
+            open(id, inst).catch(e => { console.error('people', e); if (city?.inst === inst && !city.place) close(); });
+            return;
+        }
     }
     let asked = 0;
     function update(x, z, u, v, dt) {
         // (x, z) is where the player's body is, (u, v) the car's; at the wheel the body stays behind.
         const t0 = performance.now(), driving = state.mode === 'CAR', px = driving ? u : x, pz = driving ? v : z; // A city that has been unloaded has no plan any more: its people go in the same frame.
-        if ((asked -= dt) <= 0 || city?.inst.state === 'idle') { asked = 0.4; choose(px, pz); }
+        if ((city?.towns && (px < city.towns.line) !== (city.id === 'uptown')) || (asked -= dt) <= 0 || city?.inst.state === 'idle') { asked = 0.4; choose(px, pz); }
         const k = city; if (!k?.crowd || !(dt > 0)) { stats.ms = performance.now() - t0; return; }
         const { nav, crowd: C } = k, me = C.me, y = player.position.y; dt = Math.min(dt, 0.1);
         const leap = lastX === lastX && hyp(px - lastX, pz - lastZ) > Math.max(12, 60 * dt); if (leap) { since = 0; C.clear(); }
@@ -103,7 +145,7 @@ export function installPeople({ THREE: T, scene, profile = '', player, state, su
         if (me.on) block(C, dt); lastX = px; lastZ = pz;
         const coming = since >= 0, done = nav.work(coming ? 5 : 1.2, me.x, me.z, coming ? 64 : REACH.far + 8); nav.trim(me.x, me.z);
         night = sunVector ? Math.min(1, Math.max(0, (0.12 - sunVector.y) / 0.2)) : sky?.night ? 1 : 0; C.setNight(night);
-        const wanted = Math.max(1, Math.round(limit * C.wanted(me.x, me.z))); stats.wanted = wanted;
+        const wanted = Math.max(1, Math.round(limit * C.wanted(me.x, me.z))); stats.wanted = C.localGoal(wanted);
         // Who arrives finds the street full at once, as soon as enough of the bodies are there; nobody is put in before that.
         if (coming) { since += dt; const all = k.state === 'ready' && !k.order.length; if (done && (all || C.bodies.size >= Math.min(L.bodies, since > 3 ? 5 : 9))) { if (C.fill(wanted, since, 2)) { stats.arrivedMs = Math.round(since * 1000); since = -1; } } }
         stats.inside = since >= 0 ? 0 : C.update(dt, wanted); stats.total = C.people.length;
