@@ -1048,3 +1048,4 @@ vh-2026-12-27-11 (D-417): the beach on by default; the phone test of -08 and -10
 T-053 (spec 2026-12-28, implementer Codex): new light map and minimap with relief and landmark teleport markers, behind ?map2=1.
 T-054 (spec 2026-12-28, Codex): pedestrian routes and crowd spread.
 T-055 (spec 2026-12-28, Claude-impl, after T-054): solid pedestrians, hit reactions, voices, interface for later fighting; behind ?bodies=1.
+vh-2026-12-28-12 (D-418): T-053 (?map2=1) and T-052 stage 2 (?shores=1) released, both off by default; the owner's phone test is open.

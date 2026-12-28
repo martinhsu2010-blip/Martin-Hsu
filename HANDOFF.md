@@ -211,3 +211,4 @@ T-032 L1 S1 C4 gate (#492, D-353): `tools/world2/check.js` `leak()` takes 60 sam
 2026-12-27: vh-2026-12-27-02: `onByDefault()` in `js/world2/index.js` turns people, grow, north and forest on; people `update(x, z, u, v)` uses (u, v) at the wheel; `spotCap` caps the headlight on people.
 2026-12-27: vh-2026-12-27-03: `REACH.far` 150 in `people/crowd.js`; levels in `people/index.js`.
 2026-12-27: vh-2026-12-27-04: path tiles ring radius 15 in `people/nav.js` (was 7 = 112 m).
+2026-12-28: vh-2026-12-28-12: the new map lives in `js/map2/` (installed from the T032-WORLD2-INSTALL block, `?map2=1`); the shores in `js/world2/coast/shores.js` and neighbours (`?shores=1`).
