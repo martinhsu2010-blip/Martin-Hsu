@@ -42,7 +42,7 @@ export function installWest({ THREE: T, CANNON: C, scene, physicsWorld, profile 
     const stop = () => { workers.forEach(w => w && w.terminate()); workers = [null, null]; };
     function job(name, args, lane = 0) {
         if (!sorry && !workers[lane]) {
-            try { const w = workers[lane] = new Worker(new URL(COAST ? globalThis.__VH_EAST ? '../coast/worker.js?east' : '../coast/worker.js' : globalThis.__VH_EAST ? '../east/west.js' : './worker.js', import.meta.url), { type: 'module' }); w.onmessage = ({ data }) => { const q = waiting.get(data.id); if (!q) return; waiting.delete(data.id); if (data.error) { console.error('west job', data.error); here(q); } else q.done(data.value); }; w.onerror = e => { e.preventDefault?.(); stop(); sorry = true; stats.worker = false; const all = [...waiting.values()]; waiting.clear(); all.forEach(here); }; }
+            try { const w = workers[lane] = new Worker(new URL(COAST ? '../coast/worker.js' : globalThis.__VH_EAST ? '../east/west.js' : './worker.js', import.meta.url), { type: 'module', ...(COAST && globalThis.__VH_EAST ? { name: 'east' } : {}) }); w.onmessage = ({ data }) => { const q = waiting.get(data.id); if (!q) return; waiting.delete(data.id); if (data.error) { console.error('west job', data.error); here(q); } else q.done(data.value); }; w.onerror = e => { e.preventDefault?.(); stop(); sorry = true; stats.worker = false; const all = [...waiting.values()]; waiting.clear(); all.forEach(here); }; }
             catch (_) { sorry = true; stats.worker = false; }
         }
         return new Promise(done => { const q = { name, args, done }; if (workers[lane]) { const id = ++serial; waiting.set(id, q); workers[lane].postMessage({ id, job: name, args }); } else here(q); });
