@@ -1059,3 +1059,5 @@ vh-2026-12-28-15 (D-421): T-055 (#612, ?bodies=1) and T-057 stage A (#613, ?hill
 vh-2026-12-28-16 (D-422): downhill speed fix released. Open from the owner phone test of ?hill=1: road joins to redesign, broken view behind the vineyard; then T-057 stage B.
 
 vh-2026-12-29-01 (D-423): #616 released (mountain road gates, vineyard walls, coast worker east flag). Owner phone test open. T-057 stage B prompt handed out.
+
+vh-2026-12-29-02 (D-424): T-057 stage B released behind ?hill=1; owner phone test open. Stage C (interiors) after that test.
