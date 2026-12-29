@@ -260,7 +260,8 @@ DOWNTOWN = {'downtown street': [-240, 1.7, -105, -180, 12, -220], 'downtown roun
 
 # Where one drives, walks and stops. The other views are from the air, the sea and the open side of a cliff: they are reported with the time of
 # the same picture without the mountain; the limit is for the road and the places along it.
-ROADSIDE = ('town_gate', 'road_low', 'lookout_north', 'deck_up', 'lookout_harbour', 'road_mid', 'lookout_cliff', 'road_high', 'summit_loop', 'bridge_road', 'deck_down', 'vineyard_gate')
+ROADSIDE = ('town_gate', 'road_low', 'lookout_north', 'deck_up', 'lookout_harbour', 'road_mid', 'lookout_cliff', 'road_high', 'summit_loop', 'bridge_road', 'deck_down', 'vineyard_gate',
+            'castle_entry', 'castle_gate', 'castle_court', 'castle_door', 'cable_harbour', 'cable_cabin', 'cable_summit', 'cable_terrace')
 
 
 def budget(a, profile):
