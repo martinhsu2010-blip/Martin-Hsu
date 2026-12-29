@@ -201,15 +201,36 @@ export function solids() {
 }
 // Large things in the rooms: [x, z, half length, half thickness, yaw, foot, top, 1].
 export const ARCADE = [44.2, 47.7, 50.1, 52.5, 54.9, 57.3];      // z of the columns of the throne room
-export const TABLE = { x: -15.5, z0: 34.0, z1: 47.2, half: 1.05 };
+export const TABLE = { x: -15.5, z0: 34.0, z1: 47.2, half: 0.95, chairs: 1.42 }, ROUND = { x: 10, z: 39.2, r: 0.95, star: 3.4 };
+// What stands about: [kind, x, z, yaw, foot, more], looking south at yaw 0. sizes: half its width and depth, height.
+const S = PI, E = PI / 2, W = -PI / 2, SIZE = { console: [0.78, 0.25, 1.4], chair: [0.37, 0.34, 1.1], bust: [0.27, 0.27, 1.7], bench: [0.86, 0.27, 0.62], sofa: [1.05, 0.40, 1.1], torch: [0.15, 0.15, 1.8], shelf: [0.88, 0.23, 5.1], globe: [0.42, 0.42, 1.2], desk: [1.6, 0.62, 0.85], scope: [0.3, 0.3, 1.5], chest: [0.55, 0.36, 0.75], flowers: [0.24, 0.24, 1.7], lectern: [0.32, 0.28, 1.2], fire: [0, 0, 0] };
+export const SET = {
+    hall: [['console', 21.93, 41.6, W], ['chair', 21.72, 40.1, W], ['chair', 21.72, 43.0, W], ['console', 21.93, 50.1, W], ['bust', 21.75, 52.0, W], ['bust', 21.75, 56.15, W], ['console', 21.93, 58.2, W], ['bust', 21.75, 48.2, W], ['bust', -1.75, 39.5, E], ['bust', -1.75, 43.7, E], ['bust', -1.75, 48.2, E], ['bust', -1.75, 52.0, E], ['bust', -1.75, 56.15, E], ['bench', -1.75, 49.95, E], ['bench', -1.75, 54.07, E], ['bench', -1.75, 58.23, E], ['console', 2.95, 35.07, 0], ['console', 17.05, 35.07, 0], ['chair', 7.0, 35.35, 0], ['chair', 13.0, 35.35, 0], ['flowers', 7.55, 63.75, S], ['flowers', 12.45, 63.75, S], ['console', 19.2, 63.93, S], ['chair', 2.95, 63.6, S], ['chair', 17.05, 63.6, S]].map(q => [...q, G]).concat([['chair', -1.7, 60.3, E, U], ['chair', 21.7, 60.3, W, U], ['console', 21.93, 57.6, W, U], ['bust', 7.55, 63.75, S, U], ['bust', 12.45, 63.75, S, U]]),
+    banquet: [['console', -10.07, 40.73, W, G], ['console', -20.93, 40.73, E, G], ['chair', -20.7, 50.6, E, G], ['torch', -20.6, 32.0, 0, G], ['torch', -10.4, 32.0, 0, G]],
+    throne: [...[46.0, 48.9, 51.3, 53.7].flatMap(z => (z === 46.0 ? [1] : [-1, 1]).map(s => ['torch', 28.5 + s * 2.62, z, 0, G])), ['torch', 26.0, 58.9, 0, G + 0.9], ['torch', 31.0, 58.9, 0, G + 0.9], ['bust', 24.25, 51.6, E, G], ['bust', 24.25, 55.0, E, G], ['bench', 32.85, 52.0, W, G], ['chair', 32.7, 60.3, W, G], ['chair', 24.3, 60.3, E, G]],
+    view: [['sofa', 28.7, 48.4, E, V], ['sofa', 28.7, 56.6, E, V], ['scope', 32.0, 52.1, E, V], ['bust', 24.25, 53.6, E, V], ['console', 24.07, 56.4, E, V], ['bust', 24.25, 59.2, E, V], ['flowers', 32.7, 42.3 + 1.0, 0, V]],
+    library: [...[30.33, 33.8, 37.27, 40.73, 47.67].flatMap(z => [['shelf', -20.96, z, E, V], ['shelf', -10.04, z, W, V]]), ['shelf', -20.96, 44.2, E, V], ['desk', -15.5, 37.3, E, V], ['desk', -15.5, 44.6, E, V], ['globe', -15.5, 41.0, 0, V], ['chair', -16.75, 37.9, E, V], ['chair', -14.25, 36.7, W, V], ['chair', -16.75, 44.0, E, V], ['chair', -14.25, 45.2, W, V], ['chest', -15.5, 50.1, S, V], ['chair', -18.2, 49.9, S, V], ['chair', -12.7, 49.9, S, V], ['lectern', -13.6, 27.6, 0, V], ['bust', -17.7, 27.2, 0, V]],
+    terrace: [['chest', -14.75, 11.6, 0, T]]
+};
+export const CHESTS = [SET.terrace[0], SET.library.find(q => q[0] === 'chest')];
 export function FURNITURE() {
     const out = [], put = (x, z, a, b, yaw, y, h) => out.push([x, z, a, b, yaw, y, y + h, 1]);
-    for (const a of [0, PI / 4]) put(HALL.cx, 38.9, 0.9, 0.9, a, G, 1.0);      // the round table
+    for (const a of [0, PI / 4]) put(ROUND.x, ROUND.z, 0.9, 0.9, a, G, 1.0);      // the round table
     for (const s of [-1, 1]) for (const z of ARCADE) put(THRONE.cx + s * (THRONE.nave + 0.12), z, 0.27, 0.27, 0, G, 8);
-    put(THRONE.cx, 60.0, 0.75, 0.6, 0, G + THRONE.up, 2.4); put(TABLE.x, (TABLE.z0 + TABLE.z1) / 2, 1.62, (TABLE.z1 - TABLE.z0) / 2 + 0.1, 0, G, 1.0);
+    put(THRONE.cx, 60.0, 0.75, 0.6, 0, G + THRONE.up, 2.4); put(TABLE.x, (TABLE.z0 + TABLE.z1) / 2, 1.72, (TABLE.z1 - TABLE.z0) / 2 + 0.75, 0, G, 1.0);
     for (const o of [-4.2, -1.4, 1.4, 4.2]) put(BANQUET.cx + o, 31.45, 0.2, 0.2, 0, G, 8);
+    for (const k in SET) for (const [kind, x, z, yaw, y] of SET[k]) { const [a, b, h] = SIZE[kind]; put(x, z, a, b, yaw, y, h); }
     return out;
 }
+// ---- light: the lustres of a room [x, lowest point, z, radius], its smaller lamps [x, y, z, strength], how its walls look in a mirror:
+// rows of windows [foot, crown, foot, crown] above the floor, bays [a window, the next one] of the walls that face east or west, north or south.
+export const LUSTRES = {
+    hall: [[10, 8.7, 44.6, 2.35], [1.0, 11.0, 39.4, 1.15], [19.0, 11.0, 39.4, 1.15], [3.2, 12.6, 59.4, 1.1], [16.8, 12.6, 59.4, 1.1]], banquet: [[-15.5, 5.6, 35.5, 1.35], [-15.5, 5.6, 40.7, 1.35], [-15.5, 5.6, 45.9, 1.35]], throne: [[28.5, 6.3, 48.9, 1.3], [28.5, 6.3, 54.0, 1.3]],
+    view: [[30.0, 14.9, 51.8, 1.05]], library: [[-15.5, 16.6, 33.6, 1.05], [-15.5, 16.6, 44.4, 1.05]], passage: [[-6, 4.15, 45.95, 0.42]], steps: [[-6, 13.7, 45.95, 0.5]], bridge: [[-20, 14.75, 24, 0.4]], tower: [], turret: []
+};
+const spiral = (c, h, r, step, from) => { const o = []; for (let a = h.from + from; a < h.to; a += step) o.push([c.x + r * Math.cos(a * DEG), h.y0 + (h.y1 - h.y0) * (a - h.from) / (h.to - h.from) + 2.0, c.z + r * Math.sin(a * DEG), a]); return o; };
+export const TOWER_LAMPS = [...spiral(TOWER, UPWARD, TOWER.r - 0.12, 100, 50), ...spiral(TOWER, DOWNWARD, TOWER.r - 0.12, 100, 100)], TURRET_LAMPS = spiral(TURRET, SIDE, TURRET.r - 0.12, 130, 170);
+export const MIRROR = { hall: [[1.7, 5.4, 9.7, 14.1], [49.9, 4.15, 0.8, 4.4]], banquet: [[1.1, 4.1, 6.7, 9.9], [28.6, 3.467, -19.2, 3.7]], throne: [[1.1, 4.1, 6.5, 9.7], [44.6, 3.7, 31.4, 9]], view: [[0.35, 4.55, 9, 9], [44.6, 3.7, 24.95, 3.2]], library: [[1.3, 4.2, 9, 9], [28.6, 3.467, -19.2, 3.7]], passage: [[1.3, 3.9, 9, 9], [30, 60, -6, 9]], steps: [[3.0, 5.4, 9, 9], [30, 60, -6, 9]], bridge: [[0.9, 3.1, 9, 9], [24, 9, 30, 60]], tower: [[90, 91, 90, 91], [0, 60, 0, 60]], turret: [[90, 91, 90, 91], [0, 60, 0, 60]] };
 
 // ---- holes for ../castle.js: what of the outside goes where one walks through [x0, y0, z0, x1, y1, z1], above HIGH.
 export const HOLES = [
@@ -219,4 +240,4 @@ export const HOLES = [
 export const ROUND_HOLES = ROUND_GATES.map(g => ({ x: g.c.x, z: g.c.z, a: g.a * DEG, half: g.half, r0: g.r0, r1: g.r1 + 0.4, y0: g.y0, y1: g.y1 }));
 
 export const NAMES = { hall: ['Grand Hall', '宮廷大廳'], banquet: ['Banquet Hall', '宴會廳'], throne: ['Throne Room', '王座廳'], view: ['Window Gallery', '觀景畫廊'], library: ['Library', '圖書室'], tower: ['Great Tower', '主塔'], turret: ['Stair Turret', '側梯'], terrace: ['Tower Terrace', '塔頂露台'], wall: ['Wall Walk', '城牆走道'], passage: ['West Passage', '西側走道'], steps: ['West Passage', '西側走道'], bridge: ['Tower Bridge Passage', '塔樓廊橋'] };
-export const FILES = ['plan', 'view', 'shell', 'carve', 'outside', 'jobs', 'worker', 'index'].map(f => 'hill/palace/' + f + '.js');
+export const FILES = ['plan', 'view', 'relief', 'ornament', 'paint', 'shell', 'rooms', 'carve', 'outside', 'jobs', 'worker', 'index'].map(f => 'hill/palace/' + f + '.js');

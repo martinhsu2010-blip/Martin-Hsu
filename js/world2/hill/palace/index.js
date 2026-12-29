@@ -4,16 +4,17 @@
 //   a frame    draws the room of the camera and those one sees from it through open doors (cells and doors of plan.js)
 //   bodies     walls, columns, furniture and railings near the walker and at his height; floors come from plan.js
 //   view.js    the camera
-import { CELLS, GATES, ROUND_GATES, NAMES, FILES, OX, OZ, OY, T as TERRACE, TOWER, floorAt, solids, cellAt, air } from './plan.js';
+import { CELLS, GATES, ROUND_GATES, NAMES, FILES, ROOMS, WINDOWS, LUSTRES, TOWER_LAMPS, TURRET_LAMPS, MIRROR, ROUND, THRONE, LIBRARY, G, V, OX, OZ, OY, T as TERRACE, TOWER, floorAt, solids, cellAt, air } from './plan.js';
 import { CASTLE, WARD } from '../summit.js';
 import { NAMES as OUTSIDE, BOUNDS } from './outside.js';
 import { createView, addWalls, indoors, NEAR } from './view.js';
 import { clampCamera as clampBy } from '../walls.js';
+import { createPaint, sheet, WINDOWS as PANES } from './paint.js';
 export { FILES, floorAt };
 
 const hyp = Math.hypot, REACH = { load: 170, drop: 300, walls: 6.5, most: 70 };
 export function createPalace({ T, C, physicsWorld, material, bodyCap, player, state, device, low, scene, say, bare = false }) {
-    const stats = { ready: false, rooms: 0, drawn: [], triangles: 0, walls: 0, guard: 0, dropped: 0, bodiesMade: 0, uploads: 0, worstUploadMs: 0, vertices: 0 }, group = new T.Group(), view = createView(); group.name = 'W2 palace'; group.matrixAutoUpdate = false;
+    const stats = { ready: false, rooms: 0, drawn: [], triangles: 0, walls: 0, guard: 0, dropped: 0, mirrors: 0, bodiesMade: 0, uploads: 0, worstUploadMs: 0, vertices: 0 }, group = new T.Group(), view = createView(); group.name = 'W2 palace'; group.matrixAutoUpdate = false;
     let worker = null, broken = false, serial = 0, jobs = null, live = 0, clock = 0, seen = 0; const waiting = new Map();
     function ask(name, args) {
         if (!worker && !broken) try { worker = new Worker(new URL('./worker.js', import.meta.url), { type: 'module', name: 'palace' }); worker.onmessage = ({ data }) => { const q = waiting.get(data.id); waiting.delete(data.id); if (!q) return; if (data.error) { console.error('palace', data.error); q.done(null); } else q.done(data.value); }; worker.onerror = e => { e.preventDefault?.(); worker.terminate(); worker = null; broken = true; const all = [...waiting.values()]; waiting.clear(); all.forEach(here); }; } catch (_) { broken = true; }
@@ -23,12 +24,52 @@ export function createPalace({ T, C, physicsWorld, material, bodyCap, player, st
     let chain = Promise.resolve(); const here = q => { chain = chain.then(async () => { jobs ||= (await import('./jobs.js')).JOBS; q.done(jobs[q.name](q.args)); await new Promise(r => setTimeout(r, 8)); }).catch(e => { console.error('palace', e); q.done(null); }); };
 
     // ---- rooms
-    const rooms = new Map(CELLS.map(id => [id, { id, mesh: null, asked: false }])), ready = []; let paint = null;
+    // quality: 3 desktop, 2 tablet, 1 phone, 0 a slow phone. Grade of the rooms, sizes of the sheets, share of the screen the floor mirrors.
+    const quality = low ? 0 : device === 'PHONE' ? 1 : device === 'DESKTOP' ? 3 : 2, GRADE = [2, 1, 1, 0][quality], SHEETS = [[512, 512], [1024, 512], [1024, 1024], [2048, 1024]][quality], GLASSY = bare ? 0 : [0, 0, 0.5, 0.6][quality], LIST = bare ? CELLS : [...CELLS, 'terrace', 'lid terrace', 'lid library'];
+    const rooms = new Map(LIST.map(id => [id, { id, mesh: null, asked: false }])), ready = []; let paint = null, skin = null, sheets = null, linked = false;
     function geometry(b) { const g = new T.BufferGeometry(), F = new T.InterleavedBuffer(new Float32Array(b.data, 0, b.n * 8), 8), I8 = new T.InterleavedBuffer(new Int8Array(b.data, 0, b.n * 32), 32), U8 = new T.InterleavedBuffer(new Uint8Array(b.data, 0, b.n * 32), 32), A = T.InterleavedBufferAttribute; g.setAttribute('position', new A(F, 3, 0)); g.setAttribute('uv', new A(F, 2, 5)); g.setAttribute('normal', new A(I8, 4, 12, true)); g.setAttribute('color', new A(U8, 4, 16, true)); g.setAttribute('aMat', new A(U8, 4, 28)); g.setIndex(new T.BufferAttribute(new Uint32Array(b.data.slice(b.n * 32)), 1)); g.boundingSphere = new T.Sphere(new T.Vector3(), 1e5); return g; }
-    function open() { paint = new T.ShaderMaterial({ name: 'W2 palace bare', vertexColors: true, vertexShader: 'varying vec3 vN, vC; void main() { vN = normal; vC = color.rgb; gl_Position = projectionMatrix * viewMatrix * vec4( position, 1.0 ); }', fragmentShader: 'varying vec3 vN, vC; void main() { vec3 n = normalize( vN ); gl_FragColor = vec4( vC * vC * ( 0.62 + 0.24 * n.y + 0.16 * n.x + 0.1 * n.z ), 1.0 );\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}' }); scene.add(group); }
-    function load(d) { for (const r of rooms.values()) if (!r.asked) { r.asked = true; const mine = live; ask('room', { id: r.id, lod: low ? 1 : 0, bare }).then(b => { if (b && mine === live) ready.push([r, b]); }); } void d; }
-    function put() { const e = ready.shift(); if (!e) return; const t = performance.now(), [r, b] = e; if (!paint) open(); r.mesh = new T.Mesh(geometry(b), paint); Object.assign(r.mesh, { name: 'W2 palace ' + r.id, matrixAutoUpdate: false, frustumCulled: false, visible: false, renderOrder: -9 }); r.mesh.raycast = () => {}; r.triangles = b.m / 3; group.add(r.mesh); stats.rooms++; stats.uploads++; stats.vertices += b.n; stats.ready = stats.rooms === CELLS.length; stats.worstUploadMs = Math.max(stats.worstUploadMs, performance.now() - t); }
-    function drop() { live++; ready.length = 0; for (const r of rooms.values()) { r.asked = false; if (r.mesh) { group.remove(r.mesh); r.mesh.geometry.dispose(); r.mesh = null; } } if (paint) { scene.remove(group); paint.dispose(); paint = null; } if (worker) { worker.terminate(); worker = null; waiting.clear(); } stats.rooms = stats.vertices = 0; stats.ready = false; }
+    const plainPaint = () => new T.ShaderMaterial({ name: 'W2 palace bare', vertexColors: true, vertexShader: 'varying vec3 vN, vC; void main() { vN = normal; vC = color.rgb; gl_Position = projectionMatrix * viewMatrix * vec4( position, 1.0 ); }', fragmentShader: 'varying vec3 vN, vC; void main() { vec3 n = normalize( vN ); gl_FragColor = vec4( vC * vC * ( 0.62 + 0.24 * n.y + 0.16 * n.x + 0.1 * n.z ), 1.0 );\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}' });
+    // What the shader knows of a room: its box, windows, lamps, the pattern under its lustre.
+    function look(id) {
+        const of = id === 'lid library' ? 'library' : id.endsWith('terrace') ? 'terrace' : id, R = ROOMS[of], v3 = (x, y, z) => ({ value: new T.Vector3(x, y, z) }), v4 = (...a) => ({ value: new T.Vector4(...a) }), lamps = (LUSTRES[of] || []).map(l => [l[0], l[1] + l[3] * 0.75, l[2], l[3]]); if (of === 'tower') lamps.push(...TOWER_LAMPS.slice(0, 3).map(l => [...l.slice(0, 3), 0.3])); if (of === 'turret') lamps.push(...TURRET_LAMPS.slice(0, 3).map(l => [...l.slice(0, 3), 0.3])); while (lamps.length < 3) lamps.push([0, 0, 0, 0]);
+        if (!R) return { open: true, uBox0: v3(-60, TERRACE - 1, -60), uBox1: v3(60, 90, 90), uLamps: { value: lamps.map(l => new T.Vector4(...l)) }, uWin: { value: Array.from({ length: PANES }, () => new T.Vector4()) }, uSide: { value: [0, 0, 0, 0] }, uMed: v4(0, 0, 0, 0), uRows: v4(90, 91, 90, 91), uBays: v4(0, 60, 0, 60) };
+        const box = R.r ? [R.x - R.r, 0, R.z - R.r, R.x + R.r, R.y1, R.z + R.r] : [R.x0, id === 'steps' || id === 'view' ? V : R.y0, R.z0, R.x1, of === 'library' ? LIBRARY.crown : of === 'throne' ? R.y1 + THRONE.nave * 0.8 : R.y1, R.z1], W = WINDOWS[of] || [], list = [], side = 'EWSN'.split('').map(k => { for (const w of W) if (w.side === k) list.push(new T.Vector4(w.s, w.y, w.w / 2, w.h)); return list.length; }); while (list.length < PANES) list.push(new T.Vector4()); if (list.length > PANES) throw new Error('palace windows');
+        const star = of === 'hall' ? [ROUND.x, ROUND.z, ROUND.star, 1] : of === 'throne' ? [THRONE.cx, 48.9, 2.5, 1] : [0, 0, 0, 0], [rows, bays] = MIRROR[of]; return { gallery: of === 'hall', uBox0: v3(...box.slice(0, 3)), uBox1: v3(...box.slice(3)), uLamps: { value: lamps.slice(0, 3).map(l => new T.Vector4(...l)) }, uWin: { value: list }, uSide: { value: side }, uMed: v4(...star), uRows: v4(...rows), uBays: v4(...bays) };
+    }
+    function open() { if (bare) paint = plainPaint(); else { skin = createPaint(T, quality); paint = true; } group.position.set(bare ? 0 : OX, bare ? 0 : OY, bare ? 0 : OZ); group.updateMatrix(); group.matrixWorldNeedsUpdate = true; scene.add(group); }
+    function load() {
+        if (!bare && !sheets) { sheets = []; const mine = live, more = (job, size, key, o) => ask(job, { size }).then(d => { if (d && mine === live) ready.unshift([null, d, key, o]); }); more('clouds', 256, 'uNoise', { repeat: true, anisotropy: 4 }); more('relief', SHEETS[0], 'uRelief', { anisotropy: quality > 1 ? 8 : 2 }); more('pictures', SHEETS[1], 'uPictures', { anisotropy: 4 }); }
+        for (const r of rooms.values()) if (!r.asked) { r.asked = true; const mine = live; ask('room', { id: r.id, lod: bare ? low ? 1 : 0 : GRADE, bare }).then(b => { if (b && mine === live) ready.push([r, b]); }); }
+    }
+    function put() {
+        const e = ready.shift(); if (!e) return; const t = performance.now(), [r, b, key, o] = e; if (!paint) open();
+        if (!r) { const q = sheet(T, b, o); skin.S[key].value = q; sheets.push(q); if (canvas) canvas.initTexture(q); }
+        else {
+            r.mesh = new T.Mesh(geometry(b), bare ? paint : r.paint = skin.make(look(r.id))); Object.assign(r.mesh, { name: 'W2 palace ' + r.id, matrixAutoUpdate: false, frustumCulled: false, visible: false, renderOrder: -9 }); r.mesh.raycast = () => {}; r.triangles = b.m / 3; stats.vertices += b.n; stats.rooms++;
+            if (r.id.startsWith('lid')) hang(r); group.add(r.mesh); r.mesh.updateMatrixWorld(true);
+        }
+        stats.uploads++; stats.ready = stats.rooms === LIST.length && (bare || sheets.length === 3); stats.worstUploadMs = Math.max(stats.worstUploadMs, performance.now() - t);
+    }
+    // The program is made off the frame, before anything of it is shown.
+    function link(camera) { if (linked || !canvas || !stats.ready) return linked; if (bare) return linked = true; if (!r0) { r0 = true; for (const r of rooms.values()) r.mesh.visible = true; canvas.compile(group, camera, scene); for (const r of rooms.values()) r.mesh.visible = false; return false; } for (const r of rooms.values()) { const p = canvas.properties?.get(r.paint).programs; if (p) for (const q of p.values()) if (q.isReady && !q.isReady()) return false; } return linked = true; }
+    let canvas = null, r0 = false;
+    function drop() { live++; ready.length = 0; for (const r of rooms.values()) { r.asked = false; if (r.mesh) { group.remove(r.mesh); r.mesh.geometry.dispose(); if (r.paint) r.paint.dispose(); r.mesh = r.paint = null; } } if (paint) { scene.remove(group); if (bare) paint.dispose(); paint = skin = null; } if (sheets) { for (const t of sheets) t.dispose(); sheets = null; } if (glass) { glass.dispose(); glass = null; } linked = r0 = false; if (worker) { worker.terminate(); worker = null; waiting.clear(); } stats.rooms = stats.vertices = 0; stats.ready = false; }
+
+    // ---- light: by day what comes from the sky, by night the candles. The eye gets used to a room: exposure is taken out again.
+    const white = new T.Vector3(), lum = c => c.r * 0.3 + c.g * 0.6 + c.b * 0.1;
+    function shine(S) {
+        if (!skin || !S) return; const u = skin.S, e = 1 / Math.max(0.05, canvas.toneMappingExposure), sky = S.uSky.value, sun = S.uSunCol.value, n = S.uNight.value, day = Math.min(1, Math.max(0, (lum(sky) + lum(sun) * 0.35) / e / 1.0)) * (1 - 0.9 * n), k = Math.max(lum(sky), 1e-4); stats.day = day;
+        white.set(sky.r / k, sky.g / k, sky.b / k).lerp(back.set(1.03, 1, 0.94), 0.72); u.uDay.value.copy(white).multiplyScalar(e * (0.05 + 1.0 * day)); u.uSkyIn.value.set(S.uHorizon.value.r, S.uHorizon.value.g, S.uHorizon.value.b).multiplyScalar(1.2); u.uLampC.value.set(1.0, 0.85, 0.64).multiplyScalar(e * (0.40 + 0.76 * n)); u.uSunL.value.copy(S.uSunDir.value).normalize(); u.uSunC.value.set(sun.r, sun.g, sun.b).multiplyScalar(n > 0.6 || S.uSunDir.value.y < 0.03 ? 0 : 1.1); u.uTime.value = S.uTime.value; const p = player?.position; if (p) u.uFoot.value.set(p.x - OX, p.y - OY - 1.22, p.z - OZ, !state || state.mode === 'FOOT' ? 1 : 0);
+    }
+    // ---- the polished floors: the rooms once more, upside down below their floor, at a part of the size, by the same camera.
+    let glass = null; const size = new T.Vector2(), flip = new T.Matrix4(), keep = new T.Color(), FLOORS = { hall: G, banquet: G, throne: G, passage: G, view: V };
+    function mirror(camera, cell, y) {
+        const u = skin.S; u.uMirrorOn.value = 0; const h = FLOORS[cell]; if (!GLASSY || h === undefined || y < h + 0.2) return; canvas.getDrawingBufferSize(size); const target = canvas.getRenderTarget(); if (target) size.set(target.width, target.height); const w = Math.round(size.x * GLASSY), q = Math.round(size.y * GLASSY); if (!glass) glass = new T.WebGLRenderTarget(w, q, { type: T.HalfFloatType, generateMipmaps: false }); else if (glass.width !== w || glass.height !== q) glass.setSize(w, q);
+        flip.makeTranslation(OX, OY + 2 * h, OZ); flip.elements[5] = -1; const list = []; for (const r of rooms.values()) if (r.mesh?.visible) { list.push(r); r.mesh.matrixWorld.multiplyMatrices(flip, r.mesh.matrix); } const eye = u.uEye.value.y; u.uEye.value.y = 2 * h - eye; u.uPlane.value = h; u.uFlip.value = 1; u.uMirror.value = null; const auto = scene.matrixWorldAutoUpdate, a = canvas.getClearAlpha(), clear = canvas.autoClear, shadow = canvas.shadowMap.autoUpdate; canvas.getClearColor(keep); const c = u.uSkyIn.value; canvas.setRenderTarget(glass); tint.setRGB(Math.min(1, c.x), Math.min(1, c.y), Math.min(1, c.z)); canvas.setClearColor(tint, 1); canvas.shadowMap.autoUpdate = false; canvas.autoClear = true; group.matrixWorldAutoUpdate = false; group.visible = true; canvas.clear(); canvas.render(group, camera); canvas.setRenderTarget(target); canvas.setClearColor(keep, a); canvas.autoClear = clear; canvas.shadowMap.autoUpdate = shadow; void auto;
+        for (const r of list) r.mesh.matrixWorld.multiplyMatrices(group.matrixWorld, r.mesh.matrix); u.uEye.value.y = eye; u.uFlip.value = 0; u.uMirror.value = glass.texture; u.uMirrorOn.value = 1; u.uScreen.value.copy(size); stats.mirrors++;
+    }
+    const tint = new T.Color();
+    function hang() {}
 
     // ---- bodies
     const S = solids(), W = S.map(b => [OX + b[0], OZ + b[1], b[2], b[3], b[4], OY + b[5], OY + b[6]]), bodies = new Map(), close = [], turnUp = new C.Vec3(0, 1, 0); let atX = NaN, atY = 0, atZ = 0;
@@ -56,9 +97,11 @@ export function createPalace({ T, C, physicsWorld, material, bodyCap, player, st
     const behind = (g, e) => { back.set(-e[8], -e[9], -e[10]); const x = g.c ? g.c.x + Math.cos(g.a * Math.PI / 180) * g.r1 : g.axis === 'x' ? (g.w0 + g.w1) / 2 : (g.a + g.b) / 2, z = g.c ? g.c.z + Math.sin(g.a * Math.PI / 180) * g.r1 : g.axis === 'x' ? (g.a + g.b) / 2 : (g.w0 + g.w1) / 2, y = (g.y0 + g.y1) / 2; return (OX + x - e[12]) * back.x + (OY + y - e[13]) * back.y + (OZ + z - e[14]) * back.z < -4.5; };
     function visit(cell, x0, y0, x1, y1, depth, from, e) { if (cell) shown.add(cell); if (depth > 5) return; for (const g of ALL) { if (g === from || !g.cells.includes(cell)) continue; const other = g.cells[g.cells[0] === cell ? 1 : 0]; if (!other || behind(g, e)) continue; const r = rectOf(g, matrix), a = Math.max(x0, r[0]), b = Math.max(y0, r[1]), c = Math.min(x1, r[2]), d = Math.min(y1, r[3]); if (a >= c || b >= d) continue; visit(other, a, b, c, d, depth + 1, g, e); } }
     let near0 = 0;
-    function attach(renderer, camera) {
+    function attach(renderer, camera, shared) {
+        canvas = renderer;
         const inside = view.now.on && view.now.w > 0, near = inside ? NEAR : near0; if (inside && !near0) near0 = camera.near; if (near && camera.near !== near) { camera.near = near; camera.updateProjectionMatrix(); } if (!inside) near0 = 0;
-        if (inside) hide(); if (!stats.rooms) return; const e = camera.matrixWorld.elements, x = e[12] - OX, y = e[13] - OY, z = e[14] - OZ; camera.updateMatrixWorld(); matrix.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse); shown.clear(); if (hyp(x - 5, z - 40) < 130) visit(cellAt(x, y, z), -1, -1, 1, 1, 0, null, e); stats.triangles = 0; for (const r of rooms.values()) if (r.mesh) { r.mesh.visible = shown.has(r.id); if (r.mesh.visible) stats.triangles += r.triangles; } stats.drawn = [...shown];
+        if (inside) hide(); if (!stats.rooms || !link(camera)) return; const e = camera.matrixWorld.elements, x = e[12] - OX, y = e[13] - OY, z = e[14] - OZ; camera.updateMatrixWorld(); matrix.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse); shown.clear(); const cell = cellAt(x, y, z), far = hyp(x - 5, z - 40); if (far < 130) visit(cell, -1, -1, 1, 1, 0, null, e); if (!bare) { if (shown.has('library')) shown.add('lid library'); if (far < 90 && y > TERRACE - 3 && (cell === '' || cell === 'tower')) { shown.add('terrace'); shown.add('lid terrace'); } } stats.triangles = 0; for (const r of rooms.values()) if (r.mesh) { r.mesh.visible = shown.has(r.id); if (r.mesh.visible) stats.triangles += r.triangles; } stats.drawn = [...shown];
+        if (skin) { shine(shared); skin.S.uEye.value.set(x, y, z); if (!scene.overrideMaterial && inside) mirror(camera, cell, y); else skin.S.uMirrorOn.value = 0; }
         // The pass that draws the normals for the shade in corners knows another near plane: in here, where the shade is in the walls already, it sees nothing.
         if (inside && scene.overrideMaterial) { seen = camera.layers.mask; camera.layers.mask = 0; blind = camera; }
     }
@@ -71,7 +114,7 @@ export function createPalace({ T, C, physicsWorld, material, bodyCap, player, st
         const look = view.place(p, x, y, z, player.position, dt); if (look && eye && view.now.w > 0) { eye.position.copy(p); eye.lookAt(look.x, look.y, look.z); } return true;
     }
     function update(x, z, u, v, dt, force) {
-        clock += dt; const d = Math.min(hyp(x - CASTLE.x, z - CASTLE.z - 30), hyp(u - CASTLE.x, v - CASTLE.z - 30)); if (d > REACH.drop) { if (stats.rooms || worker) drop(); dropStones(); return; } if (d < REACH.load) load(d); put();
+        clock += dt; const d = Math.min(hyp(x - CASTLE.x, z - CASTLE.z - 30), hyp(u - CASTLE.x, v - CASTLE.z - 30)); if (d > REACH.drop) { if (stats.rooms || worker) drop(); dropStones(); return; } if (d < REACH.load) load(); put();
         if (d < 60) { const p = player && (!state || state.mode === 'FOOT') ? player.position : null; if (p) { stones(p.x, p.y, p.z, force); guard(); } else { stones(u, OY + 1, v, force); good.on = false; } } else if (stats.walls) dropStones();
     }
     return { addWalls, stats, group, view, update, attach, clampCamera, floorAt, placeAt, W, part: (g, lod) => ask(g.of ? 'outside' : 'part', { i: g.i, lod }), outside: [2, OUTSIDE, BOUNDS], liveBodies: () => [...bodies.values()].filter(b => b.on), dispose() { drop(); dropStones(); if (near0) near0 = 0; }, indoors: () => !!player && indoors(player.position.x - OX, player.position.y - OY, player.position.z - OZ), inside: id => rooms.get(id), device };

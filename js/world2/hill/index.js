@@ -305,7 +305,7 @@ export function installHill({ THREE: T, CANNON: C, scene, physicsWorld, profile 
     }
     // Before a frame is drawn, with the final camera. Nothing is listed anew while neither the camera nor what is loaded moves.
     function attach(r, camera) {
-        renderer = r; view = camera; if (halls) halls.attach(r, camera); if (!kit?.open || !kit.compiled) return; camera.updateMatrixWorld(); const t0 = performance.now(), m = camera.matrixWorld.elements, p = camera.projectionMatrix.elements; let same = !kit.dirty; for (let i = 0; i < 16; i++) { if (before[i] !== Math.fround(m[i]) || before[16 + i] !== Math.fround(p[i])) same = false; before[i] = m[i]; before[16 + i] = p[i]; }
+        renderer = r; view = camera; if (halls) halls.attach(r, camera, kit?.mats?.shared); if (!kit?.open || !kit.compiled) return; camera.updateMatrixWorld(); const t0 = performance.now(), m = camera.matrixWorld.elements, p = camera.projectionMatrix.elements; let same = !kit.dirty; for (let i = 0; i < 16; i++) { if (before[i] !== Math.fround(m[i]) || before[16 + i] !== Math.fround(p[i])) same = false; before[i] = m[i]; before[16 + i] = p[i]; }
         const fountain = kit.fountain, centre = fountain.list[0], eye = camera.position;
         if (!same) { frustum(camera); lists(camera.position); shadeDirty ||= kit.dirty; kit.dirty = false; } else frustum(camera);
         kit.court.visible = hyp(eye.x - centre.x, eye.z - centre.z) < 180 && seesBall(centre.x, centre.y + 2, centre.z, 5);
