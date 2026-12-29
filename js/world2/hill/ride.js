@@ -22,7 +22,7 @@ export function pose(i, t, P, k = 0) {
 export const waiting = far => { const [x, z] = far ? onCable(CABLE.len - CABLE.stop, R + BOX.wide + 1.4) : onCable(CABLE.stop, -R - BOX.wide - 1.4), [u, v] = far ? onCable(CABLE.len - CABLE.stop, R) : onCable(CABLE.stop, -R); return [x, z, Math.atan2(u - x, v - z)]; };
 
 export function createRide({ player = null, state = null, onBoard = null } = {}) {
-    const now = new Float32Array(CABINS * POSE), before = new Float32Array(CABINS * POSE), at = new Int8Array(CABINS), FEET = 1.22, BODY = 0.36, stats = { boarded: 0, left: 0 }; let clock = 0, inside = -1, last = -1;
+    const now = new Float32Array(CABINS * POSE), before = new Float32Array(CABINS * POSE), at = new Int8Array(CABINS), FEET = 1.22, BODY = 0.36, EYES = 1.64, stats = { boarded: 0, left: 0 }; let clock = 0, inside = -1, last = -1;
     const place = t => { for (let i = 0; i < CABINS; i++) at[i] = pose(i, t, now, i * POSE); }; place(0); before.set(now);
     const put = (x, y, z) => { const b = player, dx = x - b.position.x, dy = y - b.position.y, dz = z - b.position.z; b.position.x = x; b.position.y = y; b.position.z = z; for (const q of [b.previousPosition, b.interpolatedPosition]) if (q) { q.x += dx; q.y += dy; q.z += dz; } b.aabbNeedsUpdate = true; };
     const on = () => player && (!state || state.mode === 'FOOT');
@@ -46,5 +46,7 @@ export function createRide({ player = null, state = null, onBoard = null } = {})
     }
     // The floor of the cabin one rides in, for a body that stands in it.
     function floorAt(x, z, yRef) { if (inside < 0 || yRef !== yRef) return null; for (const Q of [now, before]) { const k = inside * POSE, dx = x - Q[k], dz = z - Q[k + 2], u = dx * Q[k + 3] + dz * Q[k + 4], v = -dx * Q[k + 4] + dz * Q[k + 3]; if (Math.abs(u) < BOX.long + 0.1 && Math.abs(v) < BOX.wide + 0.2 && yRef > Q[k + 1] - 0.4 && yRef < Q[k + 1] + 3) return Q[k + 1]; } return null; }
-    return { update, floorAt, stats, poses: before, now, at, get inside() { return inside; }, get last() { return last; }, get clock() { return clock; }, set clock(t) { clock = t; place(clock); before.set(now); }, leave() { inside = -1; } };
+    // The camera of one who rides: at his eyes, for a cabin has no room behind him; in the cabin as it is drawn. Its near plane hides his figure.
+    function eye(p) { if (inside < 0) return false; const k = inside * POSE, q = player.position, dx = q.x - now[k], dz = q.z - now[k + 2], c = now[k + 3], s = now[k + 4], u = dx * c + dz * s, v = -dx * s + dz * c, C = before[k + 3], S = before[k + 4]; p.x = before[k] + u * C - v * S; p.y = before[k + 1] + q.y - FEET - now[k + 1] + EYES; p.z = before[k + 2] + u * S + v * C; return true; }
+    return { update, floorAt, eye, stats, poses: before, now, at, get inside() { return inside; }, get last() { return last; }, get clock() { return clock; }, set clock(t) { clock = t; place(clock); before.set(now); }, leave() { inside = -1; } };
 }

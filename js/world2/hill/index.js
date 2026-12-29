@@ -225,7 +225,7 @@ export function installHill({ THREE: T, CANNON: C, scene, physicsWorld, profile 
         if (!same) { frustum(camera); lists(camera.position); shadeDirty ||= kit.dirty; kit.dirty = false; } else frustum(camera); cabins(camera.position); shades(); stats.listMs = performance.now() - t0;
     }
     return {
-        holds, stats, update, attach, dispose, ride, clampCamera: (p, x, y, z) => kit?.walls ? clampBy(kit.walls, p, x, y, z) : false, map: mapLayer(), spawn: SPAWN, icon: ICON, get label() { return name(); }, sound, REACH, levels: [NEAR, MID, UNDER, FINE, ROUGH],
+        holds, stats, update, attach, dispose, ride, clampCamera: (p, x, y, z) => ride.eye(p) || (kit?.walls ? clampBy(kit.walls, p, x, y, z) : false), map: mapLayer(), spawn: SPAWN, icon: ICON, get label() { return name(); }, sound, REACH, levels: [NEAR, MID, UNDER, FINE, ROUGH],
         load: () => { if (state === 'idle') loading = start(); return loading; },
         async settle() { while (state === 'loading' || slow.length || current) { slice(8); await new Promise(r => setTimeout(r, 4)); } return state; },
         get settled() { return stats.ready && !stats.pending; }, get state() { return state; }, get group() { return kit?.group; }, get kit() { return kit; }, roads: ROAD, land, cellOf, CELL, COLS, liveBodies: () => [...used.values(), ...[...bricks.values()].filter(b => b.on)]
