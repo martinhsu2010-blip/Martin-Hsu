@@ -181,7 +181,7 @@ BARE = '''() => { const {world2: w, scene, physicsWorld} = __VH, o = {level: 0, 
 
 
 def off(a, profile):
-    pairs = [('plain', ''), ('noGrow', '?grow=0&hill=1'), ('bare', '?world=2&hill=1'), ('noUptown', '?uptown=0&hill=1')]
+    pairs = [('plain', '?hill=0&highway=0'), ('noGrow', '?grow=0&hill=1&highway=0'), ('bare', '?world=2&hill=1&highway=0'), ('noUptown', '?uptown=0&hill=1&highway=0')]
     k, n = part(a)
     pairs, rows, files = pairs[k::n], {}, {}
     for name, query in pairs:

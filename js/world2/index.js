@@ -17,9 +17,9 @@ const { installWater, riverCenter, riverWidth } = waterModule;
 const CHOICE = globalThis.__VH_WORLD || {};
 // T-035-1: the bay city stands where two small towns would be; when it is off nothing of it is fetched.
 const BAY = CHOICE.bay ? await import('./bay/land.js').catch(() => null) : null;
-// T-057 stage A (?hill=1, off by default): the southwest mountain with its road from the cliff town to the vineyards; only with both of them.
+// T-057 (on by default since D-427, ?hill=0 leaves it out): the southwest mountain with its road from the cliff town to the vineyards; only with both of them.
 // Settled before they are loaded: their streets meet that road (resort/land.js, uptown/map.js).
-const asked = k => new URLSearchParams(location.search).get(k), HILL_ON = !!CHOICE.active && asked('hill') === '1' && !!CHOICE.all && !!CHOICE.resort && !!CHOICE.cbd && asked('grow') !== '0' && asked('uptown') !== '0';
+const asked = k => new URLSearchParams(location.search).get(k), HILL_ON = !!CHOICE.active && asked('hill') !== '0' && !!CHOICE.all && !!CHOICE.resort && !!CHOICE.cbd && asked('grow') !== '0' && asked('uptown') !== '0';
 if (HILL_ON) globalThis.__HILL = true;
 // T-037: the cliff town on the west coast; when it is off nothing of it is fetched.
 const RESORT = CHOICE.resort ? await import('./resort/land.js').catch(e => { console.error('resort', e); return null; }) : null;
