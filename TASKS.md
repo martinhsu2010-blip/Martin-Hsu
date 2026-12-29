@@ -1057,3 +1057,5 @@ vh-2026-12-28-14 (D-420): the light interface and new map on by default (?ui2=0 
 vh-2026-12-28-15 (D-421): T-055 (#612, ?bodies=1) and T-057 stage A (#613, ?hill=1) released, both off by default; owner's phone test open. Voice recordings for T-055 not yet made. T-057 stage B may start.
 
 vh-2026-12-28-16 (D-422): downhill speed fix released. Open from the owner phone test of ?hill=1: road joins to redesign, broken view behind the vineyard; then T-057 stage B.
+
+vh-2026-12-29-01 (D-423): #616 released (mountain road gates, vineyard walls, coast worker east flag). Owner phone test open. T-057 stage B prompt handed out.

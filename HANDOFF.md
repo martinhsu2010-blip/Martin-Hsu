@@ -217,3 +217,5 @@ T-032 L1 S1 C4 gate (#492, D-353): `tools/world2/check.js` `leak()` takes 60 sam
 2026-12-28: vh-2026-12-28-15: the autumn mountain is `js/world2/hill/` (`?hill=1`, gates `tools/world2/hill_check.{mjs,py}`); pedestrian bodies, reactions and voices are `js/world2/people/{actor,bodies,contact,fall,react,voice}.js` (`?bodies=1`, `audio/people/manifest.json` still empty, gates `tools/world2/bodies_check.{mjs,py}`).
 
 2026-12-28 (D-422): `js/world2/index.js` `slopeSuspension` damps deck wheels against the slope (patches `CANNON.RaycastVehicle.prototype.updateSuspension`).
+
+2026-12-29 (D-423): never pass flags to a worker by query string; a precached worker script loses it behind the service worker. Use the worker `name`.

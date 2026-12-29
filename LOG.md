@@ -290,3 +290,4 @@
 2026-12-28: the owner's phone test passed; vh-2026-12-28-14: light interface and new map on by default (D-420).
 2026-12-28: released vh-2026-12-28-15: pedestrian bodies (?bodies=1) and the mountain road (?hill=1) (D-421).
 2026-12-28: released vh-2026-12-28-16: downhill speed fix (D-422).
+2026-12-29: released vh-2026-12-29-01: mountain road gates and worker flags behind the service worker (#616, D-423).
