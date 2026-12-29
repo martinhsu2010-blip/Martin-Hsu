@@ -221,3 +221,5 @@ T-032 L1 S1 C4 gate (#492, D-353): `tools/world2/check.js` `leak()` takes 60 sam
 2026-12-29 (D-423): never pass flags to a worker by query string; a precached worker script loses it behind the service worker. Use the worker `name`.
 
 2026-12-29 (D-424): castle and cable car in `js/world2/hill/` (plan numbers in `summit.js`, colliders `walls.js`, ride `ride.js`).
+
+2026-12-29 (D-425): fountains on the mountain use `js/world2/fountains.js`.

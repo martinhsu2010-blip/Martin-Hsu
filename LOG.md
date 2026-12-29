@@ -292,3 +292,4 @@
 2026-12-28: released vh-2026-12-28-16: downhill speed fix (D-422).
 2026-12-29: released vh-2026-12-29-01: mountain road gates and worker flags behind the service worker (#616, D-423).
 2026-12-29: released vh-2026-12-29-02: castle, cable car and summit (#618, D-424).
+2026-12-29: released vh-2026-12-29-03: fountain water and cabin interior (#620, D-425).

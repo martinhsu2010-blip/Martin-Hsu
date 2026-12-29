@@ -1061,3 +1061,5 @@ vh-2026-12-28-16 (D-422): downhill speed fix released. Open from the owner phone
 vh-2026-12-29-01 (D-423): #616 released (mountain road gates, vineyard walls, coast worker east flag). Owner phone test open. T-057 stage B prompt handed out.
 
 vh-2026-12-29-02 (D-424): T-057 stage B released behind ?hill=1; owner phone test open. Stage C (interiors) after that test.
+
+vh-2026-12-29-03 (D-425): castle fountain water and cable cabin interior released behind ?hill=1; owner phone test open. Then T-057 stage C.
