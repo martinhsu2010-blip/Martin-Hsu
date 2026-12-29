@@ -38,8 +38,8 @@ HELP = """async () => {
         ['banquet', 0.9, [[7, 38.5], [-0.9, 42.5], [-0.9, DOOR], [-6, DOOR], [-11.4, DOOR], [-11.4, 50], [-19.6, 50], [-19.6, 33]]], ['stage', 1.4, [[-15.5, 33], [-15.5, 29]]], ['banquet out', 0.9, [[-15.5, 32.8], [-11.4, 33], [-11.4, DOOR], [-6, DOOR], [-0.9, DOOR], [-0.9, 42.5]]],
         ['throne', 0.9, [[1, 38], [19, 38], [20.9, 42.5], [20.9, DOOR], [24.7, DOOR], [28.5, DOOR], [28.5, 55]]], ['dais', 1.8, [[28.5, 58.6]]], ['throne out', 0.9, [[28.5, DOOR], [24.7, DOOR], [20.9, DOOR], [20.9, 42.5], [19, 38]]],
         ['right stair', U, [[13, 37.6], [11.4, 40.2], ...stair(1), [18, 56]]], ['gallery', U, [[21.1, 55.8], [21.1, DOOR], [24.7, DOOR]]], ['window gallery', V, [[24.7, 47], [24.7, 51.6], [27.5, 52], [31, 59], [31, 45]]], ['window gallery out', U, [[27.5, 51.8], [24.7, 51.6], [24.7, 47], [24.7, DOOR], [21.1, DOOR], [21.1, 55.8]]],
-        ['gallery west', U, [[10, 58], [-1.1, 55.8], [-1.1, DOOR]]], ['library', V, [[-6, DOOR], [-11.4, DOOR], [-13, 40], [-15.5, 34], [-20, 28.4]]], ['bridge', V, [[-20, 24]]], ['tower', V, [[-20, 19]]],
-        ['up to the terrace', T, [...wind(L.UPWARD, L.TOWER, 2.6), around(L.TOWER, 45, 3.2), around(L.TOWER, 45, 7)]], ['round the terrace', T, [[-14.9, 21], [-20, 21.5], [-25, 21], [-25.5, 16], [-25.1, 11]]],
+        ['gallery west', U, [[10, 58], [-1.1, 55.8], [-1.1, DOOR]]], ['library', V, [[-6, DOOR], [-11.4, DOOR], [-12, 48.8], [-15.5, 48.9], [-12, 48.6], [-12, 33], [-16, 32], [-20, 29.6], [-20, 28.4]]], ['bridge', V, [[-20, 24]]], ['tower', V, [[-20, 19]]],
+        ['up to the terrace', T, [...wind(L.UPWARD, L.TOWER, 2.6), around(L.TOWER, 45, 3.2), around(L.TOWER, 45, 7)]], ['round the terrace', T, [[-14.9, 21], [-14.9, 12.9], [-14.9, 21], [-20, 21.5], [-25, 21], [-25.5, 16], [-25.1, 11]]],
         ['down to the ward', 0, [around(L.TOWER, 225, 7), around(L.TOWER, 225, 3.2), ...wind(L.DOWNWARD, L.TOWER, 2.6, true), ...[290, 250, 210, 170, 130, 95].map(q => around(L.TOWER, q, 2.6)), [-20, 19.4], [-20, 24.4]]],
         ['wall walk', 0, [[-24.5, 25], [-27.6, 28.5], [-27.6, 44], [-22.8, 58.2], [-12, 67.8], [8, 72.6], [25.4, 70], [35.3, 62.4], [38.3, 48.4], [36.9, 33.6], [31.5, 33.5]]],
         ['stair turret', 0, [around(L.TURRET, -50, 5), around(L.TURRET, -50, 1.8)]], ['side stair', V, [...wind(L.SIDE, L.TURRET, 1.7), [26.4, 41], [26.4, 44.2]]],
@@ -59,7 +59,7 @@ HELP = """async () => {
 WALK = """async ([run, from, to]) => {
     const rows = [], s = await Q.ready(), R = Q.route.slice(from, to); INPUT = __VH.INPUT; const first = from ? Q.route[from - 1] : null, a = first ? first[2].at(-1) : [10, 25]; Q.put(a[0], first ? first[1] : 0, a[1], 0); __VH.CAM.pitch = 0.21; Q.begin();
     for (const [name, level, points] of R) { INPUT.shift = run; let ok = true, at = null; for (const p of points) if (!await Q.go(p)) { ok = false; at = p; break; } const y = Q.at()[1]; rows.push({name, ok: ok && Math.abs(y - level) < 0.15, level: y, ...(ok ? {} : {at: Q.at(), wanted: at}), place: __VH.world2.districtAt(__VH.PLAYER.body.position.x, __VH.PLAYER.body.position.z)}); if (!ok) break; }
-    INPUT.joyX = INPUT.joyY = 0; const o = Q.log; delete o.before; o.jumps = (o.jumps || []).slice(0, 14); for (const k of ['nearest', 'jump', 'step', 'fast']) o[k] = C.r(o[k]); o.inWall = o.cameraIn.length; o.cameraIn = o.cameraIn.filter((_, i) => i % Math.ceil(o.inWall / 6) === 0); return {rows, camera: o, guard: s.guard, dropped: s.dropped, walls: s.walls, rooms: s.rooms};
+    INPUT.joyX = INPUT.joyY = 0; const o = Q.log; delete o.before; o.jumps = (o.jumps || []).slice(0, 14); for (const k of ['nearest', 'jump', 'step', 'fast']) o[k] = C.r(o[k]); o.inWall = o.cameraIn.length; o.cameraIn = o.cameraIn.filter((_, i) => i % Math.ceil(o.inWall / 6) === 0); return {rows, camera: o, guard: s.guard, chests: s.chests, cash: __VH.STATE.cash, dropped: s.dropped, walls: s.walls, rooms: s.rooms};
 }"""
 
 
@@ -96,8 +96,10 @@ def walk(a, profile):
     k, n = hc.part(a)
     count = page.evaluate('Q.route.length')
     r = page.evaluate(WALK.replace('INPUT = __VH.INPUT; ', 'const INPUT = __VH.INPUT; '), [a.run, count * k // n, count * (k + 1) // n])
+    # Whoever comes to a chest opens it, once, for 5 000; there are none in the bare rooms.
+    chests = 0 if 'palace=plain' in (a.query or '') else sum(x['name'] in ('library', 'round the terrace') for x in r['rows'])
     ctx.close()
-    return all(x['ok'] for x in r['rows']) and not r['camera']['inWall'] and not r['guard'] and not r['dropped'] and not errors, dict(**r, errors=errors[:3])
+    return r['chests'] == chests and r['cash'] == 3500 + 5000 * chests and all(x['ok'] for x in r['rows']) and not r['camera']['inWall'] and not r['guard'] and not r['dropped'] and not errors, dict(**r, errors=errors[:3])
 
 
 def solid(a, profile):

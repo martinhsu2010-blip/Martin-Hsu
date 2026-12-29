@@ -240,4 +240,4 @@ export const HOLES = [
 export const ROUND_HOLES = ROUND_GATES.map(g => ({ x: g.c.x, z: g.c.z, a: g.a * DEG, half: g.half, r0: g.r0, r1: g.r1 + 0.4, y0: g.y0, y1: g.y1 }));
 
 export const NAMES = { hall: ['Grand Hall', '宮廷大廳'], banquet: ['Banquet Hall', '宴會廳'], throne: ['Throne Room', '王座廳'], view: ['Window Gallery', '觀景畫廊'], library: ['Library', '圖書室'], tower: ['Great Tower', '主塔'], turret: ['Stair Turret', '側梯'], terrace: ['Tower Terrace', '塔頂露台'], wall: ['Wall Walk', '城牆走道'], passage: ['West Passage', '西側走道'], steps: ['West Passage', '西側走道'], bridge: ['Tower Bridge Passage', '塔樓廊橋'] };
-export const FILES = ['plan', 'view', 'relief', 'ornament', 'paint', 'shell', 'rooms', 'carve', 'outside', 'jobs', 'worker', 'index'].map(f => 'hill/palace/' + f + '.js');
+export const FILES = ['plan', 'view', 'relief', 'ornament', 'paint', 'lid', 'shell', 'rooms', 'carve', 'outside', 'jobs', 'worker', 'index'].map(f => 'hill/palace/' + f + '.js');

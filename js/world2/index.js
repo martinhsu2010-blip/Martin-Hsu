@@ -674,7 +674,7 @@ export function installWorld2({ THREE, CANNON, scene, physicsWorld, material, pr
     // T-057: the southwest mountain, streamed like the forest.
     let hill = null;
     const loadHill = () => import('./hill/index.js').then(m => {
-        hill = m.installHill({ THREE, CANNON, scene, physicsWorld, profile, material: rails.material, sunVector, sunLight, bodyCap, sky, player, playing: state, showBanner, palace: PALACE && { ...PALACE, bare: asked('palace') === 'plain' }, roads: [...NETWORK.roads.map(r => ({ half: r.half, pts: r.pts })), ...UPTOWN.ALL.map(s => ({ half: s.b, pts: s.line }))] });
+        hill = m.installHill({ THREE, CANNON, scene, physicsWorld, profile, material: rails.material, sunVector, sunLight, bodyCap, sky, player, playing: state, showBanner, palace: PALACE && { ...PALACE, audio, bare: asked('palace') === 'plain' }, roads: [...NETWORK.roads.map(r => ({ half: r.half, pts: r.pts })), ...UPTOWN.ALL.map(s => ({ half: s.b, pts: s.line }))] });
         PLACES.teleports.push({ id: 'HILL', label: hill.label, x: hill.spawn[0], z: hill.spawn[1], h: hill.spawn[2], icon: hill.icon });
         drawLand.hill(hill.map);
     }).catch(e => console.error('hill', e));

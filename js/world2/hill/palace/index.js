@@ -4,17 +4,18 @@
 //   a frame    draws the room of the camera and those one sees from it through open doors (cells and doors of plan.js)
 //   bodies     walls, columns, furniture and railings near the walker and at his height; floors come from plan.js
 //   view.js    the camera
-import { CELLS, GATES, ROUND_GATES, NAMES, FILES, ROOMS, WINDOWS, LUSTRES, TOWER_LAMPS, TURRET_LAMPS, MIRROR, ROUND, THRONE, LIBRARY, G, V, OX, OZ, OY, T as TERRACE, TOWER, floorAt, solids, cellAt, air } from './plan.js';
+import { CELLS, GATES, ROUND_GATES, NAMES, FILES, ROOMS, WINDOWS, LUSTRES, TOWER_LAMPS, TURRET_LAMPS, MIRROR, ROUND, THRONE, LIBRARY, SET, G, V, OX, OZ, OY, T as TERRACE, TOWER, floorAt, solids, cellAt, air } from './plan.js';
 import { CASTLE, WARD } from '../summit.js';
 import { NAMES as OUTSIDE, BOUNDS } from './outside.js';
 import { createView, addWalls, indoors, NEAR } from './view.js';
 import { clampCamera as clampBy } from '../walls.js';
+import { LID } from './lid.js';
 import { createPaint, sheet, WINDOWS as PANES } from './paint.js';
 export { FILES, floorAt };
 
 const hyp = Math.hypot, REACH = { load: 170, drop: 300, walls: 6.5, most: 70 };
-export function createPalace({ T, C, physicsWorld, material, bodyCap, player, state, device, low, scene, say, bare = false }) {
-    const stats = { ready: false, rooms: 0, drawn: [], triangles: 0, walls: 0, guard: 0, dropped: 0, mirrors: 0, bodiesMade: 0, uploads: 0, worstUploadMs: 0, vertices: 0 }, group = new T.Group(), view = createView(); group.name = 'W2 palace'; group.matrixAutoUpdate = false;
+export function createPalace({ T, C, physicsWorld, material, bodyCap, player, state, device, low, scene, say, showBanner = null, audio = null, bare = false }) {
+    const stats = { ready: false, rooms: 0, drawn: [], triangles: 0, walls: 0, guard: 0, dropped: 0, mirrors: 0, chests: 0, bodiesMade: 0, uploads: 0, worstUploadMs: 0, vertices: 0 }, group = new T.Group(), view = createView(); group.name = 'W2 palace'; group.matrixAutoUpdate = false;
     let worker = null, broken = false, serial = 0, jobs = null, live = 0, clock = 0, seen = 0; const waiting = new Map();
     function ask(name, args) {
         if (!worker && !broken) try { worker = new Worker(new URL('./worker.js', import.meta.url), { type: 'module', name: 'palace' }); worker.onmessage = ({ data }) => { const q = waiting.get(data.id); waiting.delete(data.id); if (!q) return; if (data.error) { console.error('palace', data.error); q.done(null); } else q.done(data.value); }; worker.onerror = e => { e.preventDefault?.(); worker.terminate(); worker = null; broken = true; const all = [...waiting.values()]; waiting.clear(); all.forEach(here); }; } catch (_) { broken = true; }
@@ -59,7 +60,7 @@ export function createPalace({ T, C, physicsWorld, material, bodyCap, player, st
     const white = new T.Vector3(), lum = c => c.r * 0.3 + c.g * 0.6 + c.b * 0.1;
     function shine(S) {
         if (!skin || !S) return; const u = skin.S, e = 1 / Math.max(0.05, canvas.toneMappingExposure), sky = S.uSky.value, sun = S.uSunCol.value, n = S.uNight.value, day = Math.min(1, Math.max(0, (lum(sky) + lum(sun) * 0.35) / e / 1.0)) * (1 - 0.9 * n), k = Math.max(lum(sky), 1e-4); stats.day = day;
-        white.set(sky.r / k, sky.g / k, sky.b / k).lerp(back.set(1.03, 1, 0.94), 0.72); u.uDay.value.copy(white).multiplyScalar(e * (0.05 + 1.0 * day)); u.uSkyIn.value.set(S.uHorizon.value.r, S.uHorizon.value.g, S.uHorizon.value.b).multiplyScalar(1.2); u.uLampC.value.set(1.0, 0.85, 0.64).multiplyScalar(e * (0.40 + 0.76 * n)); u.uSunL.value.copy(S.uSunDir.value).normalize(); u.uSunC.value.set(sun.r, sun.g, sun.b).multiplyScalar(n > 0.6 || S.uSunDir.value.y < 0.03 ? 0 : 1.1); u.uTime.value = S.uTime.value; const p = player?.position; if (p) u.uFoot.value.set(p.x - OX, p.y - OY - 1.22, p.z - OZ, !state || state.mode === 'FOOT' ? 1 : 0);
+        white.set(sky.r / k, sky.g / k, sky.b / k).lerp(back.set(1.07, 1, 0.89), 0.85); u.uDay.value.copy(white).multiplyScalar(e * (0.05 + 1.0 * day)); u.uSkyIn.value.set(S.uHorizon.value.r, S.uHorizon.value.g, S.uHorizon.value.b).multiplyScalar(1.2); u.uLampC.value.set(1.0, 0.85, 0.64).multiplyScalar(e * (0.40 + 0.76 * n)); u.uSunL.value.copy(S.uSunDir.value).normalize(); u.uSunC.value.set(sun.r, sun.g, sun.b).multiplyScalar(n > 0.6 || S.uSunDir.value.y < 0.03 ? 0 : 1.1); u.uTime.value = S.uTime.value; const p = player?.position; if (p) u.uFoot.value.set(p.x - OX, p.y - OY - 1.22, p.z - OZ, !state || state.mode === 'FOOT' ? 1 : 0);
     }
     // ---- the polished floors: the rooms once more, upside down below their floor, at a part of the size, by the same camera.
     let glass = null; const size = new T.Vector2(), flip = new T.Matrix4(), keep = new T.Color(), FLOORS = { hall: G, banquet: G, throne: G, passage: G, view: V };
@@ -69,7 +70,21 @@ export function createPalace({ T, C, physicsWorld, material, bodyCap, player, st
         for (const r of list) r.mesh.matrixWorld.multiplyMatrices(group.matrixWorld, r.mesh.matrix); u.uEye.value.y = eye; u.uFlip.value = 0; u.uMirror.value = glass.texture; u.uMirrorOn.value = 1; u.uScreen.value.copy(size); stats.mirrors++;
     }
     const tint = new T.Color();
-    function hang() {}
+
+    // ---- the two chests: whoever comes up to one opens it. What is in it is his once; the save of the game remembers which are open.
+    const chests = [['terrace', SET.terrace[0]], ['library', SET.library.find(q => q[0] === 'chest')]].map(([id, q]) => ({ id, x: q[1], z: q[2], yaw: q[3], y: q[4], lid: null, open: 0, wide: -1 })), saved = () => globalThis.__VH?.SAVE, taken = id => !!saved()?.palaceChests?.[id];
+    function hang(r) { const c = chests.find(c => r.id === 'lid ' + c.id); c.lid = r.mesh; c.wide = -1; if (taken(c.id)) c.open = 1; }
+    const hinge = new T.Matrix4(), turnBy = new T.Matrix4(), PRIZE = 5000;
+    function treasure(dt) {
+        const p = player && (!state || state.mode === 'FOOT') ? player.position : null; for (const c of chests) {
+            if (!c.lid) continue; if (p && !c.open && hyp(p.x - OX - c.x, p.z - OZ - c.z) < 1.35 && Math.abs(p.y - OY - 1.22 - c.y) < 1) {
+                c.open = 1e-3; stats.chests++; const S = saved(); if (!taken(c.id)) { if (state) state.cash += PRIZE; if (S) { (S.palaceChests ||= {})[c.id] = 1; S.cash = state?.cash ?? S.cash; try { localStorage.setItem(globalThis.__VH_W2_ACTIVE ? 'vh_save_w2' : 'vh_save', JSON.stringify(S)); } catch (_) { /* no store */ } } const hud = document.getElementById('hud-cash'); if (hud && state) hud.textContent = state.cash.toLocaleString(); showBanner?.(() => say(['Treasure chest', '寶箱']), () => say(NAMES[c.id]) + '  +$' + PRIZE.toLocaleString('en-US')); [523, 659, 784, 1047].forEach((f, i) => setTimeout(() => audio?.tone?.(f, 0.28, 'triangle', 0.05), i * 110)); }
+            }
+            if (c.open && c.open < 1) c.open = Math.min(1, c.open + dt * 1.3); if (c.wide === c.open) continue; c.wide = c.open; const e = c.open * c.open * (3 - 2 * c.open), s = Math.sin(c.yaw), k = Math.cos(c.yaw), hx = c.x + LID.z * s, hz = c.z + LID.z * k, hy = c.y + LID.y;
+            hinge.makeTranslation(hx, hy, hz).multiply(turnBy.makeRotationAxis(axis.set(k, 0, -s), -1.9 * e)).multiply(turnBy.makeTranslation(-hx, -hy, -hz)); c.lid.matrix.copy(hinge); c.lid.matrixWorldNeedsUpdate = true;
+        }
+    }
+    const axis = new T.Vector3();
 
     // ---- bodies
     const S = solids(), W = S.map(b => [OX + b[0], OZ + b[1], b[2], b[3], b[4], OY + b[5], OY + b[6]]), bodies = new Map(), close = [], turnUp = new C.Vec3(0, 1, 0); let atX = NaN, atY = 0, atZ = 0;
@@ -114,7 +129,7 @@ export function createPalace({ T, C, physicsWorld, material, bodyCap, player, st
         const look = view.place(p, x, y, z, player.position, dt); if (look && eye && view.now.w > 0) { eye.position.copy(p); eye.lookAt(look.x, look.y, look.z); } return true;
     }
     function update(x, z, u, v, dt, force) {
-        clock += dt; const d = Math.min(hyp(x - CASTLE.x, z - CASTLE.z - 30), hyp(u - CASTLE.x, v - CASTLE.z - 30)); if (d > REACH.drop) { if (stats.rooms || worker) drop(); dropStones(); return; } if (d < REACH.load) load(); put();
+        clock += dt; const d = Math.min(hyp(x - CASTLE.x, z - CASTLE.z - 30), hyp(u - CASTLE.x, v - CASTLE.z - 30)); if (d > REACH.drop) { if (stats.rooms || worker) drop(); dropStones(); return; } if (d < REACH.load) load(); put(); if (d < 60 && !bare) treasure(dt);
         if (d < 60) { const p = player && (!state || state.mode === 'FOOT') ? player.position : null; if (p) { stones(p.x, p.y, p.z, force); guard(); } else { stones(u, OY + 1, v, force); good.on = false; } } else if (stats.walls) dropStones();
     }
     return { addWalls, stats, group, view, update, attach, clampCamera, floorAt, placeAt, W, part: (g, lod) => ask(g.of ? 'outside' : 'part', { i: g.i, lod }), outside: [2, OUTSIDE, BOUNDS], liveBodies: () => [...bodies.values()].filter(b => b.on), dispose() { drop(); dropStones(); if (near0) near0 = 0; }, indoors: () => !!player && indoors(player.position.x - OX, player.position.y - OY, player.position.z - OZ), inside: id => rooms.get(id), device };

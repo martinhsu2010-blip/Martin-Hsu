@@ -63,7 +63,7 @@ export function installHill({ THREE: T, CANNON: C, scene, physicsWorld, profile 
     const ride = createRide({ player, state: playing, onBoard: up => { if (showBanner) showBanner(say(NAMES.cable), say(up ? ['To the summit', '往山頂'] : ['To the harbour', '往海港'])); } });
     const stats = { builds: 0, disposals: 0, maxSliceMs: 0, maxStep: '', slices: [], loadMs: 0, live: 0, walls: 0, peak: 0, built: 0, dropped: 0, bodiesMade: 0, ready: false, pending: 0, overflow: 0, triangles: 0, near: 0, mid: 0, low: 0, far: 0, ground: 0, trees: 0, vertices: 0, peakVertices: 0, listMs: 0, worker: true };
     // T-057 stage C (?palace=1): the halls inside. Its worker builds the castle, with the doors open.
-    const halls = palace && palace.createPalace({ T, C, physicsWorld, material, bodyCap, player, state: playing, device, low, scene, say, bare: palace.bare }); if (halls) { moving.halls = halls.floorAt; moving.placeAt = halls.placeAt; } const partOf = (g, l) => halls && g.of !== 1 ? halls.part(g, l) : job('part', { of: g.of, i: g.i, lod: l }, 0);
+    const halls = palace && palace.createPalace({ T, C, physicsWorld, material, bodyCap, player, state: playing, device, low, scene, say, showBanner, audio: palace.audio, bare: palace.bare }); if (halls) { moving.halls = halls.floorAt; moving.placeAt = halls.placeAt; } const partOf = (g, l) => halls && g.of !== 1 ? halls.part(g, l) : job('part', { of: g.of, i: g.i, lod: l }, 0);
     let state = 'idle', kit = null, renderer = null, view = null, hemi = null, gen = 0, began = 0, clock = 0;
 
     // ---- jobs: on two workers, or here a slice per frame.
