@@ -293,3 +293,4 @@
 2026-12-29: released vh-2026-12-29-01: mountain road gates and worker flags behind the service worker (#616, D-423).
 2026-12-29: released vh-2026-12-29-02: castle, cable car and summit (#618, D-424).
 2026-12-29: released vh-2026-12-29-03: fountain water and cabin interior (#620, D-425).
+2026-12-29: released vh-2026-12-29-04: coast highway and lions (#622, D-426).
