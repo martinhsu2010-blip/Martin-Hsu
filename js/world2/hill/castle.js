@@ -114,7 +114,28 @@ const PARTS = {
         // The floor: setts in arcs, a ring of slabs round the fountain.
         const Fx = FOUNTAIN; field(K, -X, GATE.z1 + 0.7, X, COURT.z1, y + 0.02, 2, (a, b) => !(Math.abs(a - STAIR.x) < STAIR.half - 0.5 && b > STAIR.z0 + 1)); const n = K.pick(40, 20, 10), Rg = (a, b, h, t) => { for (let i = 0; i < n; i++) { const p = (r, k) => [Fx.x + r * Math.cos(k / n * TAU), h, Fx.z + r * Math.sin(k / n * TAU)]; K.poly([p(a, i), p(a, i + 1), p(b, i + 1), p(b, i)], UP, [1, 1, 1], [2, t]); } }; Rg(Fx.r, Fx.r + 1.5, y + 0.05, 1);
         // The fountain: a basin with eight sides, a bowl on a stem with four lions' heads, a smaller bowl, water that falls from both.
-        { const x = Fx.x, z = Fx.z, W = [0.33, 0.47, 0.52], wm = [3, 235, 0]; K.lathe(x, z, [[Fx.r + 0.3, y], [Fx.r + 0.3, y + 0.16], [Fx.r + 0.05, y + 0.22], [Fx.r - 0.05, y + 0.62], [Fx.r + 0.16, y + 0.72], [Fx.r + 0.16, y + 0.86], [Fx.r - 0.24, y + 0.86], [Fx.r - 0.28, y + 0.4]], K.pick(32, 16, 8), C.PALE, SMOOTH); K.lathe(x, z, [[Fx.r - 0.2, y + 0.62], [0.01, y + 0.62]], K.pick(24, 12, 8), W, wm); K.lathe(x, z, [[0.9, y + 0.4], [0.85, y + 0.8], [0.5, y + 1.0], [0.34, y + 1.4], [0.42, y + 1.6], [0.3, y + 1.8], [0.5, y + 2.1], [1.5, y + 2.42], [1.62, y + 2.55], [1.56, y + 2.62], [1.4, y + 2.52]], K.pick(24, 12, 6), C.PALE, SMOOTH); K.lathe(x, z, [[1.45, y + 2.56], [0.01, y + 2.56]], K.pick(20, 10, 6), W, wm); K.lathe(x, z, [[0.24, y + 2.5], [0.18, y + 3.1], [0.26, y + 3.2], [0.72, y + 3.42], [0.76, y + 3.5], [0.62, y + 3.48], [0.01, y + 3.46]], K.pick(18, 10, 6), C.PALE, SMOOTH); K.statue(x, z, y + 3.46, 1.5, PI, C.PALE); if (K.lod < 2) for (let i = 0; i < 16; i++) { const a = i / 16 * TAU, c = Math.cos(a), s = Math.sin(a), T = [[1.6, 2.56], [1.86, 2.3], [2.02, 1.7], [2.12, 0.64]]; for (let k = 1; k < T.length; k++) K.bar([x + c * T[k - 1][0], y + T[k - 1][1], z + s * T[k - 1][0]], [x + c * T[k][0], y + T[k][1], z + s * T[k][0]], 0.022, 0.022, [0.75, 0.84, 0.88], [3, 200, 0]); } }
+        const x = Fx.x, z = Fx.z;
+        K.lathe(x, z, [[Fx.r + 0.3, y], [Fx.r + 0.3, y + 0.16], [Fx.r + 0.05, y + 0.22], [Fx.r - 0.05, y + 0.62], [Fx.r + 0.16, y + 0.72], [Fx.r + 0.16, y + 0.86], [Fx.r - 0.24, y + 0.86], [Fx.r - 0.28, y + 0.4]], K.pick(32, 16, 8), C.PALE, SMOOTH);
+        K.lathe(x, z, [[0.9, y + 0.4], [0.85, y + 0.8], [0.5, y + 1.0], [0.34, y + 1.4], [0.42, y + 1.6], [0.3, y + 1.8], [0.5, y + 2.1], [1.5, y + 2.42], [1.62, y + 2.55], [1.56, y + 2.62], [1.4, y + 2.52]], K.pick(24, 12, 6), C.PALE, SMOOTH);
+        K.lathe(x, z, [[0.24, y + 2.5], [0.18, y + 3.1], [0.26, y + 3.2], [0.72, y + 3.42], [0.76, y + 3.5], [0.62, y + 3.48], [0.01, y + 3.46]], K.pick(18, 10, 6), C.PALE, SMOOTH);
+        K.statue(x, z, y + 3.46, 1.5, PI, C.PALE);
+        // Bronze masks projecting from the lower lip, aligned with the four nozzles.
+        if (K.lod < 2) for (let i = 0; i < 4; i++) {
+            const a = i * PI / 2, c = Math.cos(a), s = Math.sin(a);
+            const face = (r, u, h, dx, dy, dz, tone = [0.64, 0.42, 0.19]) =>
+                K.blob(x + c * r - s * u, y + h, z + s * r + c * u, dx, dy, dz, a, tone, [3, 85, 12], K.pick(8, 5));
+            face(1.51, 0, 2.39, 0.25, 0.32, 0.32);
+            for (let j = 0; j < 10; j++) {
+                const b = j * TAU / 10;
+                face(1.63, 0.25 * Math.cos(b), 2.39 + 0.25 * Math.sin(b), 0.1, 0.1, 0.1);
+            }
+            for (const k of [-1, 1]) {
+                face(1.74, k * 0.09, 2.48, 0.04, 0.035, 0.04, C.IRON);
+                face(1.76, k * 0.065, 2.36, 0.12, 0.08, 0.09, C.GILT);
+            }
+            face(1.85, 0, 2.41, 0.055, 0.045, 0.06, C.IRON);
+            face(1.79, 0, 2.28, 0.08, 0.07, 0.095, C.IRON);
+        }
         // The great stair up to the ward, between walls that end in lions; the wall of the terrace with its arcade.
         const st = STAIR, m = K.pick(st.steps, 20, 1), hs = (HIGH - LOW) / m, ds = (st.z1 - st.z0) / m, SF = frame(st.x, st.z0, 0, -1); if (m === 1) K.poly([K.at(SF, -6, y, 0), K.at(SF, 6, y, 0), K.at(SF, 6, HIGH, -(st.z1 - st.z0)), K.at(SF, -6, HIGH, -(st.z1 - st.z0))], [0, 0.89, -0.45], C.PALE, FINE); else for (let i = 0; i < m; i++) { K.poly([K.at(SF, -6, y + i * hs, -i * ds), K.at(SF, 6, y + i * hs, -i * ds), K.at(SF, 6, y + (i + 1) * hs, -i * ds), K.at(SF, -6, y + (i + 1) * hs, -i * ds)], [0, 0, -1], shade(C.PALE, 0.88), SMOOTH); K.poly([K.at(SF, -6, y + (i + 1) * hs, -i * ds), K.at(SF, 6, y + (i + 1) * hs, -i * ds), K.at(SF, 6, y + (i + 1) * hs, -(i + 1) * ds), K.at(SF, -6, y + (i + 1) * hs, -(i + 1) * ds)], UP, C.PALE, SMOOTH); }
         for (const e of [-1, 1]) { const x0 = st.x + e * st.half, x1 = x0 + e * 0.9, G = frame(x1, (st.z0 + st.z1) / 2, e, 0), I = frame(x0, (st.z0 + st.z1) / 2, -e, 0), D = st.z1 - st.z0, sg = G.t[1] > 0 ? 1 : -1, slope = z => y + (HIGH - y) * (z - st.z0) / D + 0.75; for (const Q of [G, I]) { const q = Q.t[1] > 0 ? 1 : -1; K.poly([[-q * D / 2, y - 0.1], [q * D / 2, y - 0.1], [q * D / 2, slope(st.z1)], [-q * D / 2, slope(st.z0)]].map(([s, v]) => K.at(Q, s, v, 0)), K.dir(Q, 0, 0, 1), C.WHITE, ASHLAR, [[0, 0], [D, 0], [D, HIGH - y + 0.8], [0, 0.8]]); } void sg; const a = Math.min(x0, x1) - 0.1, b = Math.max(x0, x1) + 0.1, L = hyp(D, HIGH - y); K.poly([[a, slope(st.z0), st.z0], [b, slope(st.z0), st.z0], [b, slope(st.z1), st.z1], [a, slope(st.z1), st.z1]], [0, D / L, -(HIGH - y) / L], C.PALE, SMOOTH); for (const s of [a, b]) K.poly([[s, slope(st.z0), st.z0], [s, slope(st.z1), st.z1], [s, slope(st.z1) - 0.22, st.z1], [s, slope(st.z0) - 0.22, st.z0]], [s === a ? -1 : 1, 0, 0], C.PALE, SMOOTH);

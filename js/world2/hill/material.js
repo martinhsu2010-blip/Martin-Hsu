@@ -34,6 +34,7 @@ varying vec2 vUvw;`;
 const GROUND_VERT = `
 attribute vec4 aMat;
 #ifdef CABIN
+varying vec3 vLocal;
 attribute vec4 iAt; attribute vec2 iWay;      // x, floor, z, doors; its way (ride.js)
 #endif
 ${VARY}
@@ -43,6 +44,7 @@ ${VARY}
 void main() {
     vec4 worldPosition = vec4( position, 1.0 ); vec3 worldNormal = normalize( normal );
 #ifdef CABIN
+    vLocal = position;
     float leaf = aMat.w > 1.5 ? 0.6 : aMat.w > 0.5 ? - 0.6 : 0.0; vec3 q_ = position + vec3( leaf * iAt.w, 0.0, 0.0 ); worldPosition.xyz = iAt.xyz + vec3( q_.x * iWay.x - q_.z * iWay.y, q_.y, q_.x * iWay.y + q_.z * iWay.x ); worldNormal = vec3( worldNormal.x * iWay.x - worldNormal.z * iWay.y, worldNormal.y, worldNormal.x * iWay.y + worldNormal.z * iWay.x );
 #endif
     vWorld = worldPosition.xyz; vNorm = worldNormal; vTone = color; vMat = aMat; vUvw = uv;
@@ -51,6 +53,11 @@ void main() {
     float up = aMat.x > 2.5 ? 0.0 : aMat.x > 1.5 ? 1.2 : aMat.x > 0.5 ? 2.4 : 0.0, away = max( - mvPosition.z, 0.6 );
     vec4 nearer = projectionMatrix * vec4( mvPosition.xyz * ( 1.0 - up * ( 0.0006 + 0.003 / away ) ), 1.0 );
     gl_Position = projectionMatrix * mvPosition; if ( mvPosition.z < - 0.6 ) gl_Position.z = nearer.z / nearer.w * gl_Position.w;
+#ifdef INSIDE
+    // Give just the occupied shell a 3 cm near plane. Reserve the front
+    // of the depth range for it without changing the world camera.
+    gl_Position.z = -0.6 * gl_Position.w - 0.012;
+#endif
     vec3 transformedNormal = normalize( ( viewMatrix * vec4( worldNormal, 0.0 ) ).xyz );
 #include <shadowmap_vertex>
 #include <fog_vertex>
@@ -74,6 +81,9 @@ ${SPOT}
 #define LITE true
 #else
 #define LITE false
+#endif
+#ifdef CABIN
+varying vec3 vLocal;
 #endif
 float line( float x, float half_, float w ) { return clamp( ( half_ + 0.5 * w - abs( x ) ) / max( w, 0.0001 ), 0.0, 1.0 ) * min( 1.0, 2.0 * half_ / max( w, 0.0001 ) + 0.25 ); }
 // Golden grass, earth under fallen leaves, bare rock where it is steep.
@@ -175,10 +185,25 @@ void main() {
     else if ( kind < 5.5 ) { c = vTone.rgb; back = 6.0; glow = c * uNight * 0.05; }
     else if ( kind < 6.5 ) { c = vTone.rgb; glow = c * ( 0.25 + 9.0 * uNight ); }
     else { lamp = vTone.a; c = masonry( kind, vTone.rgb, vUvw, dist, shine, glow, tint ); }
+#ifdef INSIDE
+    vec3 delta = vec3( abs( vLocal.x ) - 0.61, vLocal.y - 2.15, vLocal.z );
+    lamp = 0.19 + 0.64 / ( 1.0 + dot( delta, delta ) );
+    if ( kind == 6.0 ) glow = c * ( 0.15 + 1.35 * uNight );
+    if ( kind == 3.0 && vMat.z >= 90.0 ) {
+        vec2 wood = vec2( vLocal.x + vLocal.y, vLocal.z + vLocal.y );
+        float grain = texture2D( uNoise, wood * vec2( 0.37, 5.2 ) ).r;
+        c = vTone.rgb * vTone.rgb * ( 0.75 + 0.45 * grain + 0.055 * sin( 385.0 * wood.y + grain * 13.0 ) );
+    }
+#endif
     vec3 sun = uSunCol * mix( vec3( 1.0 ), LOWSUN, field ), light = mix( uGround, uSky, 0.5 * N.y + 0.5 ) * 1.2 + sun * 0.075 + sun * max( dot( N, uSunDir ), 0.0 ) * shadow + WARM * uNight * ( lamp * 1.7 + 0.012 ) + vec3( 0.022, 0.030, 0.044 ) * uNight;
     light += headlights( vView, normalize( ( viewMatrix * vec4( N, 0.0 ) ).xyz ), 0.0, back );
     c = c * light + glow; if ( shine > ( phone ? 0.06 : 0.0 ) ) { float g = 1.0 - max( dot( N, V ), 0.0 ), g2 = g * g; c += min( skyAt( reflect( - V, N ) ), vec3( 2.0 ) ) * tint * shine * ( 0.25 + 0.75 * g2 * g2 ); }
+#ifdef PANE
+    float rim = pow( 1.0 - abs( dot( N, V ) ), 3.0 );
+    gl_FragColor = vec4( mix( uHorizon, WARM, uNight * 0.38 ), 0.055 + 0.24 * rim );
+#else
     gl_FragColor = vec4( c, 1.0 );
+#endif
 #include <tonemapping_fragment>
 #include <colorspace_fragment>
 #include <fog_fragment>
@@ -351,7 +376,10 @@ export function createMaterials(T, { sizes, base, quads, plain = false }) {     
         uNoise: { value: null }, uSheet: { value: null }, uFar: { value: null }, uShapes: { value: null }, uSoft: { value: 0 }, uReach: { value: new T.Vector4(35, 120, 50, 0) }, uWind: { value: new T.Vector3(0.83, 0.55, 1) }, uBase: { value: base }, uSize: { value: Array.from({ length: 16 }, (_, i) => sizes[i] || new T.Vector2()) } };
     const make = (name, vert, frag, options = {}, lights = true) => new T.ShaderMaterial({ name: 'W2 hill ' + name, uniforms: { ...T.UniformsUtils.merge([T.UniformsLib.fog, lights ? T.UniformsLib.lights : {}]), ...S }, vertexShader: vert, fragmentShader: frag, lights, fog: true, ...options });
     const leaf = (mode, n) => make(mode, PULL(mode), LEAF_FRAG(mode), { side: T.DoubleSide, defines: { ...(n ? { QUADS: n } : {}), ...(plain ? { PLAIN: 1 } : {}) } });
-    return { shared: S, ground: make('ground', GROUND_VERT, GROUND_FRAG, { vertexColors: true, defines: plain ? { PLAIN: 1 } : {} }), cabin: make('cabin', GROUND_VERT, GROUND_FRAG, { vertexColors: true, defines: { CABIN: 1, ...(plain ? { PLAIN: 1 } : {}) } }), solid: new T.ShaderMaterial({ name: 'W2 hill solid', uniforms: {}, vertexShader: SOLID_VERT, fragmentShader: SOLID_FRAG }), near: leaf('near', quads[0]), mid: leaf('mid', quads[1]), low: leaf('low', quads[2]), far: leaf('far', 0),
+    return { shared: S,
+        interior: make('interior', GROUND_VERT, GROUND_FRAG, { vertexColors: true, defines: { CABIN: 1, INSIDE: 1 } }),
+        glass: make('glass', GROUND_VERT, GROUND_FRAG, { vertexColors: true, transparent: true, depthWrite: false, defines: { CABIN: 1, INSIDE: 1, PANE: 1 } }),
+        ground: make('ground', GROUND_VERT, GROUND_FRAG, { vertexColors: true, defines: plain ? { PLAIN: 1 } : {} }), cabin: make('cabin', GROUND_VERT, GROUND_FRAG, { vertexColors: true, defines: { CABIN: 1, ...(plain ? { PLAIN: 1 } : {}) } }), solid: new T.ShaderMaterial({ name: 'W2 hill solid', uniforms: {}, vertexShader: SOLID_VERT, fragmentShader: SOLID_FRAG }), near: leaf('near', quads[0]), mid: leaf('mid', quads[1]), low: leaf('low', quads[2]), far: leaf('far', 0),
         water: make('water', WATER_VERT, WATER_FRAG, { transparent: true, depthWrite: false, side: T.DoubleSide }, false), shade: new T.ShaderMaterial({ name: 'W2 hill shade', uniforms: S, vertexShader: SHADE_VERT, fragmentShader: SHADE_FRAG, side: T.DoubleSide }), ghost: new T.MeshBasicMaterial({ colorWrite: false, depthWrite: false }) };
 }
 const once = t => { t.onUpdate = () => { t.image = { ...t.image, data: null }; t.mipmaps = []; t.onUpdate = null; }; t.needsUpdate = true; return t; };      // the bytes live on the GPU only

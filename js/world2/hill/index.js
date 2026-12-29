@@ -9,13 +9,38 @@
 import { PART as CASTLE_PARTS, BOUNDS as CASTLE_BOUNDS } from './castle.js';
 import { PART as CABLE_PARTS, BOUNDS as CABLE_BOUNDS, cabin } from './cable.js';
 import { createRide, CABINS, POSE } from './ride.js';
-import { CASTLE as PLACE, BASTION, GATE, COURT, WARD, BLOCKS, PLAZAS, TERRACE, CABLE } from './summit.js';
+import { CASTLE as PLACE, LOW, FOUNTAIN, BASTION, GATE, COURT, WARD, BLOCKS, PLAZAS, TERRACE, CABLE } from './summit.js';
 import { walls, clampCamera as clampBy } from './walls.js';
 import { moving, land, state as groundState, SPAWN, BOX, REGION, NAMES, say, maskAt, holds, inRing, toRing, roads as WAYS_, ROAD } from './land.js';
 import { CELLS, CELL, COLS, boxOfCell, cellOf, reader, PATCH, PW, SOLID, CLASSES, WAYS, WAY } from './plan.js';
+import { createFountains, prepare, frameOf, poolOf, throwJet } from '../fountains.js';
 import { build as water, loudness, installSound } from './water.js';
 import { createMaterials, noiseTexture, sheetTexture, shapeTexture, lightMaterials, mirrorSky } from './material.js';
 import { createArena, createBatch } from '../tokyo/arena.js';
+
+// The statue occupies the centre. Four small plumes rise around its feet.
+function courtWater() {
+    const f = { kind: 'parts', x: PLACE.x + FOUNTAIN.x, z: PLACE.z + FOUNTAIN.z, y: LOW, pools: [], sheets: [], jets: [] };
+    const F = frameOf(f), polar = (r, a) => [r * Math.cos(a), r * Math.sin(a)];
+    const ring = r => Array.from({ length: 32 }, (_, i) => F.at(...polar(r, i * Math.PI / 16)));
+    f.pools.push(poolOf(F, f, ring(FOUNTAIN.r - 0.22), 0.62, [1, 1.95, 0, 0.8], [1, 2.64, 4, 1], 0.42, 1));
+    for (const [r, h, land, hit] of [[1.62, 2.65, 0.62, 0.94], [0.76, 3.53, 2.65, 0.55]]) {
+        f.pools.push(poolOf(F, f, ring(r - 0.04), h, [1, hit, 0, 0.85], null, 0.14));
+        // Leave the bronze masks clear of the lower curtain.
+        const sheet = { centre: [f.x, f.z], y0: LOW + h - 0.015, y1: LOW + land - 0.02, thin: 0.35 };
+        if (r < 1) f.sheets.push({ ...sheet, line: ring(r), closed: true, out: 0.42 });
+        else for (let i = 0; i < 4; i++) {
+            const line = Array.from({ length: 9 }, (_, j) => F.at(...polar(r, i * Math.PI / 2 + 0.20 + j * (Math.PI / 2 - 0.40) / 8)));
+            f.sheets.push({ ...sheet, line, closed: false, out: 0.52 });
+        }
+    }
+    for (let i = 0; i < 4; i++) {
+        const a = i * Math.PI / 2, b = a + Math.PI / 4;
+        f.jets.push(throwJet(F, f, ...polar(1.85, a), 2.28, { to: polar(2.64, a), h: 0.065, land: 0.62, r: 0.054, i: a }));
+        f.jets.push(throwJet(F, f, ...polar(0.38, b), 3.53, { to: polar(0.55, b), h: 0.84, prog: 1, r: 0.04, i: b }));
+    }
+    return f;
+}
 
 const hyp = Math.hypot;
 export const REACH = { load: 700, unload: 950, bodies: 20, maxBodies: 56, walls: 14, maxWalls: 48, sliceMs: 3 };
@@ -111,16 +136,48 @@ export function installHill({ THREE: T, CANNON: C, scene, physicsWorld, profile 
         const shapesT = shapeTexture(T, data), sheet = sheetTexture(T, A.sheet), farT = sheetTexture(T, A.far); sheet.anisotropy = Math.min(4, sharp); kit.textures.push(shapesT, sheet, farT); U.uShapes.value = shapesT; U.uSheet.value = sheet; U.uFar.value = farT; yield;
         const D = yield grain, noise = noiseTexture(T, D, sharp); kit.textures.push(noise); U.uNoise.value = noise; yield;
         { step = 'water'; const W = kit.flow = water(), g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(W.position, 3)); g.setAttribute('uv', new T.BufferAttribute(W.uv, 2)); g.setAttribute('aFlow', new T.BufferAttribute(W.flow, 4)); g.setIndex(new T.BufferAttribute(W.index, 1)); kit.water = new T.Mesh(g, M.water); kit.water.renderOrder = 3; } yield;
+        const features = [courtWater()], dataWater = yield* prepare(features, low);
+        kit.fountain = createFountains(T, { shared: U, features, data: dataWater, low, name: 'court', order: 3 });
+        const [pool, jets] = kit.fountain.meshes;
+        kit.court = new T.Group();
+        kit.court.add(pool, jets);
+        for (const mesh of kit.fountain.meshes) mesh.raycast = () => {};
+        kit.group.add(kit.court);
+        yield;
         step = 'built'; for (let i = 0; i < base.length; i++) kit.blocks.push([kit.grand[i], 2, yield base[i]]);
         for (const q of far) kit.far.push(...yield q); state = 'ready'; stats.builds++;
     }
     const still = (m, name, order) => { m.name = 'W2 hill ' + name; m.matrixAutoUpdate = false; m.frustumCulled = false; m.raycast = () => {}; m.renderOrder = order; kit.group.add(m); return m; };
-    // The buffers need the renderer: made at the first frame that has one, the model of the cabins at the next, the rest at the third.
+    // The buffers need the renderer: made at the first frame that has one, then the outer and inner cabin models on successive frames.
     function open() {
         const gl = renderer.getContext(), M = kit.mats; if (!kit.arena) { kit.arena = createArena(T, gl, (low ? 200e3 : 440e3) + 350e3 + MOST * 1.15, (low ? 800e3 : 1900e3) + 650e3 + MOST * 2.4); return; }
-        if (!kit.model) { kit.model = cabin(device === 'PHONE' ? 1 : 0); return; } kit.group.name = 'W2 hill'; const g = kit.arena.geometry; kit.ground = createBatch(T, g, M.ground, 'ground', 700); still(kit.ground, 'ground', -3.5); kit.ground.receiveShadow = true;
+        if (!kit.model) { kit.model = cabin(device === 'PHONE' ? 1 : 0); return; }
+        if (!kit.interiorModel) { kit.interiorModel = cabin(0, 'inside'); kit.glassModel = cabin(0, 'glass'); return; }
+        kit.group.name = 'W2 hill'; const g = kit.arena.geometry; kit.ground = createBatch(T, g, M.ground, 'ground', 700); still(kit.ground, 'ground', -3.5); kit.ground.receiveShadow = true;
         // The cabins on their ropes: one model, ten places. The shadows of all that is built: coarse forms, in the shadow map only.
-        { const b = kit.model, g = new T.InstancedBufferGeometry(), F = new T.InterleavedBuffer(new Float32Array(b.data, 0, b.n * 8), 8), I8 = new T.InterleavedBuffer(new Int8Array(b.data, 0, b.n * 32), 32), U8 = new T.InterleavedBuffer(new Uint8Array(b.data, 0, b.n * 32), 32), A = T.InterleavedBufferAttribute; g.setAttribute('position', new A(F, 3, 0)); g.setAttribute('uv', new A(F, 2, 5)); g.setAttribute('normal', new A(I8, 4, 12, true)); g.setAttribute('color', new A(U8, 4, 16, true)); g.setAttribute('aMat', new A(U8, 4, 28)); g.setIndex(new T.BufferAttribute(new Uint32Array(b.data.slice(b.n * 32)), 1)); const at = new T.InstancedBufferAttribute(new Float32Array(CABINS * 4), 4), way = new T.InstancedBufferAttribute(new Float32Array(CABINS * 2), 2); at.setUsage(T.DynamicDrawUsage); way.setUsage(T.DynamicDrawUsage); g.setAttribute('iAt', at); g.setAttribute('iWay', way); g.boundingSphere = new T.Sphere(new T.Vector3(), 1e5); g.instanceCount = 0; kit.cabins = still(new T.Mesh(g, M.cabin), 'cabins', -3); kit.cabins.receiveShadow = true; kit.cabinTriangles = b.m / 3; }
+        const model = (b, material, name, count) => {
+            const g = new T.InstancedBufferGeometry(), F = new T.InterleavedBuffer(new Float32Array(b.data, 0, b.n * 8), 8), I8 = new T.InterleavedBuffer(new Int8Array(b.data, 0, b.n * 32), 32), U8 = new T.InterleavedBuffer(new Uint8Array(b.data, 0, b.n * 32), 32), A = T.InterleavedBufferAttribute;
+            g.setAttribute('position', new A(F, 3, 0));
+            g.setAttribute('uv', new A(F, 2, 5));
+            g.setAttribute('normal', new A(I8, 4, 12, true));
+            g.setAttribute('color', new A(U8, 4, 16, true));
+            g.setAttribute('aMat', new A(U8, 4, 28));
+            g.setIndex(new T.BufferAttribute(new Uint32Array(b.data.slice(b.n * 32)), 1));
+            const at = new T.InstancedBufferAttribute(new Float32Array(count * 4), 4), way = new T.InstancedBufferAttribute(new Float32Array(count * 2), 2);
+            at.setUsage(T.DynamicDrawUsage);
+            way.setUsage(T.DynamicDrawUsage);
+            g.setAttribute('iAt', at);
+            g.setAttribute('iWay', way);
+            g.boundingSphere = new T.Sphere(new T.Vector3(), 1e5);
+            g.instanceCount = 0;
+            const mesh = still(new T.Mesh(g, material), name, material.transparent ? 30 : -3);
+            mesh.receiveShadow = true;
+            return mesh;
+        };
+        kit.cabins = model(kit.model, M.cabin, 'cabins', CABINS);
+        kit.cabinTriangles = kit.model.m / 3;
+        kit.interior = model(kit.interiorModel, M.interior, 'interior', 1);
+        kit.glass = model(kit.glassModel, M.glass, 'glass', 1);
         kit.bulk = createBatch(T, g, M.ghost, 'bulk', 20); still(kit.bulk, 'bulk', -7); kit.bulk.castShadow = true; kit.bulk.customDepthMaterial = M.solid; kit.bulk.ranges = 0; kit.bulk.onBeforeShadow = () => { kit.bulk._multiDrawCount = kit.bulk.ranges; }; kit.bulk.onBeforeRender = () => { kit.bulk._multiDrawCount = 0; };
         // Two triangles for each four numbers of a vertex.
         const quads = n => { const I = n * 4 > 65535 ? new Uint32Array(n * 6) : new Uint16Array(n * 6); for (let i = 0; i < n; i++) I.set([i * 4, i * 4 + 1, i * 4 + 2, i * 4, i * 4 + 2, i * 4 + 3], i * 6); const a = new T.BufferAttribute(I, 1); a.onUpload(function () { this.array = new I.constructor(0); }); return a; }, ball = () => new T.Sphere(new T.Vector3(), 1e5);
@@ -136,7 +193,7 @@ export function installHill({ THREE: T, CANNON: C, scene, physicsWorld, profile 
         kit.distant.onBeforeRender = (r, s, c, g, used) => { soft(r); if (used !== M.far) { kit.distant.ranges = kit.distant._multiDrawCount; kit.distant._multiDrawCount = 0; } }; kit.distant.onAfterRender = (r, s, c, g, used) => { if (used !== M.far) kit.distant._multiDrawCount = kit.distant.ranges; };
         still(kit.water, 'water', 3); kit.open = true; scene.add(kit.group); if (renderer.compile) renderer.compile(kit.group, view, scene);
     }
-    const linked = () => { const M = kit.mats; for (const m of [M.ground, M.cabin, M.near, M.mid, M.low, M.far, M.water]) { const p = renderer.properties?.get(m).programs; if (p) for (const q of p.values()) if (q.isReady && !q.isReady()) return false; } return true; };
+    const linked = () => { const M = kit.mats; for (const m of [M.ground, M.cabin, M.interior, M.glass, ...kit.fountain.materials, M.near, M.mid, M.low, M.far, M.water]) { const p = renderer.properties?.get(m).programs; if (p) for (const q of p.values()) if (q.isReady && !q.isReady()) return false; } return true; };
 
     // ---- the ground: which grade of each square is wanted, asked for, put into the buffer, let go
     const outside = (q, x, z) => hyp(Math.max(q.x0 - x, 0, x - q.x1), Math.max(q.z0 - z, 0, z - q.z1)), WANT = [FINE, ROUGH];
@@ -184,7 +241,31 @@ export function installHill({ THREE: T, CANNON: C, scene, physicsWorld, profile 
         tris = near * K.quads[0] * 2 + mid * K.quads[1] * 2 + small * K.quads[2] * 2 + K.ground.triangles + K.distant.triangles; Object.assign(stats, { near, mid, low: small, far: K.distant.triangles / 2, ground: K.ground.triangles, triangles: tris });
     }
     // Cabins one sees, where they were when the figures of this frame were put in their places.
-    function cabins(eye) { const g = kit.cabins, A = g.geometry.attributes, P = ride.poses, a = A.iAt.array, w = A.iWay.array; let n = 0; for (let i = 0; i < CABINS; i++) { const k = i * POSE; if (hyp(P[k] - eye.x, P[k + 2] - eye.z) > (device === 'PHONE' ? 420 : 900) || !seesBall(P[k], P[k + 1] + 2, P[k + 2], 4)) continue; a[n * 4] = P[k]; a[n * 4 + 1] = P[k + 1]; a[n * 4 + 2] = P[k + 2]; a[n * 4 + 3] = P[k + 5]; w[n * 2] = P[k + 3]; w[n * 2 + 1] = P[k + 4]; n++; } g.geometry.instanceCount = n; g.visible = n > 0; if (n) A.iAt.needsUpdate = A.iWay.needsUpdate = true; stats.cabins = n; }
+    function putCabin(mesh, n, k) {
+        const P = ride.poses, A = mesh.geometry.attributes, a = A.iAt.array, w = A.iWay.array;
+        a[n * 4] = P[k]; a[n * 4 + 1] = P[k + 1]; a[n * 4 + 2] = P[k + 2]; a[n * 4 + 3] = P[k + 5]; w[n * 2] = P[k + 3]; w[n * 2 + 1] = P[k + 4];
+    }
+    function showCabins(mesh, n) {
+        mesh.visible = n > 0;
+        mesh.geometry.instanceCount = n;
+        const A = mesh.geometry.attributes;
+        if (n) A.iAt.needsUpdate = A.iWay.needsUpdate = true;
+    }
+    function cabins(eye) {
+        const P = ride.poses, inside = ride.inside;
+        let n = 0;
+        for (let i = 0; i < CABINS; i++) {
+            const k = i * POSE;
+            if (i === inside) {
+                putCabin(kit.interior, 0, k);
+                putCabin(kit.glass, 0, k);
+            } else if (hyp(P[k] - eye.x, P[k + 2] - eye.z) <= (device === 'PHONE' ? 420 : 900) && seesBall(P[k], P[k + 1] + 2, P[k + 2], 4)) putCabin(kit.cabins, n++, k);
+        }
+        showCabins(kit.cabins, n);
+        showCabins(kit.interior, inside >= 0 ? 1 : 0);
+        showCabins(kit.glass, inside >= 0 ? 1 : 0);
+        stats.cabins = n + (inside >= 0 ? 1 : 0);
+    }
     let shadeDirty = true; const cast = { on: false, x: 0, z: 0, u: 0, v: 0 };
     function shades() {
         const g = kit.shade, V = kit.mats.shared.uSunDir.value, on = !!(sunLight && sunLight.castShadow && sunLight.visible && V.y > 0.03 && !(device === 'PHONE' && kit.mats.shared.uNight.value > 0.6)), at = on ? sunLight.target.position : V;
@@ -205,7 +286,7 @@ export function installHill({ THREE: T, CANNON: C, scene, physicsWorld, profile 
 
     function dispose() {
         gen++; waiting.clear(); slow = []; current = null; stop(); if (jobs) import('./jobs.js').then(m => { if (state === 'idle') m.forgetHill(); });
-        if (kit) { scene.remove(kit.group); for (const m of [kit.near, kit.mid, kit.low]) m?.geometry.dispose(); kit.index?.dispose(); kit.water?.geometry.dispose(); kit.arena?.dispose(); kit.cabins?.geometry.dispose(); for (const t of kit.textures) t.dispose(); if (kit.mats) for (const k in kit.mats) if (kit.mats[k].isMaterial) kit.mats[k].dispose(); dropSolids(); kit = null; } moving.floorAt = null; ride.leave();
+        if (kit) { scene.remove(kit.group); for (const m of [kit.near, kit.mid, kit.low]) m?.geometry.dispose(); kit.index?.dispose(); kit.water?.geometry.dispose(); if (kit.fountain) { kit.fountain.dispose(); for (const m of kit.fountain.materials) m.dispose(); } kit.arena?.dispose(); kit.cabins?.geometry.dispose(); kit.interior?.geometry.dispose(); kit.glass?.geometry.dispose(); for (const t of kit.textures) t.dispose(); if (kit.mats) for (const k in kit.mats) if (kit.mats[k].isMaterial) kit.mats[k].dispose(); dropSolids(); kit = null; } moving.floorAt = null; ride.leave();
         sound.set(0); if (state !== 'idle') stats.disposals++; state = 'idle'; stats.ready = false; stats.pending = stats.triangles = stats.vertices = 0;
     }
     const away = (x, z) => inRing(REGION, x, z) ? 0 : toRing(REGION, x, z);
@@ -215,6 +296,7 @@ export function installHill({ THREE: T, CANNON: C, scene, physicsWorld, profile 
         if (slow.length || current) slice(REACH.sliceMs); if (kit?.solids) solids(x, z, u, v, force); if (kit?.walls) stones(x, z, u, v, force);
         if (kit?.open && !force) { moving.floorAt = ride.floorAt; ride.update(dt); }
         if (kit?.mats) { const S = kit.mats.shared; clock = (clock + dt) % 3600; S.uTime.value = clock; lightMaterials(S, sunVector, sunLight, hemi || (hemi = scene.children.find(o => o.isHemisphereLight)), scene.fog); if (sky) mirrorSky(S, sky); }
+        kit?.fountain?.tick(dt);
         if (kit?.flow && view) { const e = view.position; sound.set(loudness(e.x, e.y, e.z, kit.flow.foot, kit.flow.lip)); }
         if (kit && state === 'ready' && renderer) { if (!kit.open) open(); else if (kit.compiled || linked()) { kit.compiled = true; upload(stats.ready ? 1.6 : 4); sweep(view.position.x, view.position.z); if (!kit.far.length && !stats.pending) stats.ready = true; } }
         const ms = performance.now() - t0; if (!force) spent(ms, state);
@@ -222,7 +304,11 @@ export function installHill({ THREE: T, CANNON: C, scene, physicsWorld, profile 
     // Before a frame is drawn, with the final camera. Nothing is listed anew while neither the camera nor what is loaded moves.
     function attach(r, camera) {
         renderer = r; view = camera; if (!kit?.open || !kit.compiled) return; camera.updateMatrixWorld(); const t0 = performance.now(), m = camera.matrixWorld.elements, p = camera.projectionMatrix.elements; let same = !kit.dirty; for (let i = 0; i < 16; i++) { if (before[i] !== Math.fround(m[i]) || before[16 + i] !== Math.fround(p[i])) same = false; before[i] = m[i]; before[16 + i] = p[i]; }
-        if (!same) { frustum(camera); lists(camera.position); shadeDirty ||= kit.dirty; kit.dirty = false; } else frustum(camera); cabins(camera.position); shades(); stats.listMs = performance.now() - t0;
+        const fountain = kit.fountain, centre = fountain.list[0], eye = camera.position;
+        if (!same) { frustum(camera); lists(camera.position); shadeDirty ||= kit.dirty; kit.dirty = false; } else frustum(camera);
+        kit.court.visible = hyp(eye.x - centre.x, eye.z - centre.z) < 180 && seesBall(centre.x, centre.y + 2, centre.z, 5);
+        if (kit.court.visible) fountain.update(eye.x, eye.z);
+        cabins(eye); shades(); stats.listMs = performance.now() - t0;
     }
     return {
         holds, stats, update, attach, dispose, ride, clampCamera: (p, x, y, z) => ride.eye(p) || (kit?.walls ? clampBy(kit.walls, p, x, y, z) : false), map: mapLayer(), spawn: SPAWN, icon: ICON, get label() { return name(); }, sound, REACH, levels: [NEAR, MID, UNDER, FINE, ROUGH],

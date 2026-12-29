@@ -102,8 +102,12 @@ export function part(i, lod) { const K = new Mason(lod); PARTS[i](K); return K.b
 // ---- the cabin: x forward, z to the doors, its floor at 0, the rope at CABLE.hang. The leaves of the door carry their number in the last
 // number of aMat: 1 slides back, 2 forward. ride.js turns and moves it.
 export const CABIN = { long: 1.42, wide: 1.0, high: 2.28, door: 0.62 };
-export function cabin(lod) {
+export function cabin(lod, mode = 'outside') {
     const K = new Mason(lod), { long: l, wide: w, high: h, door: d } = CABIN, c4 = c => [...c, 0.35], P = c4(PAINT), G = c4([0.86, 0.66, 0.28]), I = c4(CREAM), T = c4(TIMBER), sill = 0.92, head = 1.92, r = 0.42;
+    if (mode !== 'outside') {
+        furnish(K, mode === 'glass', sill, head);
+        if (mode === 'glass') return K.block();
+    }
     // The outline seen from above: rounded corners.
     const ring = (e, n) => { const o = []; for (const [cx, cz, a0] of [[l - r, w - r, 0], [-l + r, w - r, PI / 2], [-l + r, -w + r, PI], [l - r, -w + r, 1.5 * PI]]) for (let i = 0; i <= n; i++) { const a = a0 + i / n * PI / 2; o.push([cx + (r + e) * Math.cos(a), cz + (r + e) * Math.sin(a)]); } return o; }, n = lod ? 2 : 5, R = ring(0, n), S = ring(-0.06, n), N = R.length, gap = (a, b) => a[1] > w - 0.01 && b[1] > w - 0.01 && Math.abs(a[0] + b[0]) < 0.1;
     const wall = (y0, y1, c, m, skip = null, Q = R, V = S) => { for (let i = 0; i < N; i++) { const a = Q[i], b = Q[(i + 1) % N], p = V[i], q = V[(i + 1) % N]; let runs = [[a, b, p, q]]; if (gap(a, b)) { const at = x => [[x, a[1]], [x, p[1]]]; const [f, g] = at(d), [u, v] = at(-d); runs = [[a, f, p, g], [u, b, v, q]]; } for (const [e, f, g, k] of runs) { const nx = f[1] - e[1], nz = e[0] - f[0], t = hyp(nx, nz); if (t < 1e-4) continue; if (skip && skip(e, f)) continue; K.poly([[e[0], y0, e[1]], [f[0], y0, f[1]], [f[0], y1, f[1]], [e[0], y1, e[1]]], [nx / t, 0, nz / t], c, m); K.poly([[g[0], y0, g[1]], [k[0], y0, k[1]], [k[0], y1, k[1]], [g[0], y1, g[1]]], [-nx / t, 0, -nz / t], y0 < sill - 0.05 ? T : I, y0 < sill - 0.05 ? WOOD : SMOOTH); } } };
@@ -112,7 +116,8 @@ export function cabin(lod) {
     if (lod < 2) { band(sill - 0.04, 0.07, 0.005); band(head - 0.03, 0.06, 0.005); }
     // Slender posts in the windows, a rail to hold, the closed upper light of the opening.
     for (const x of [-0.45, 0.45]) K.bar([x, sill, -w + 0.03], [x, head, -w + 0.03], 0.03, 0.03, P, LACQUER); for (const x of [-d - 0.04, d + 0.04]) K.bar([x, 0, w - 0.03], [x, head, w - 0.03], 0.04, 0.035, P, LACQUER); for (const s of [-1, 1]) K.bar([s * (l - 0.03), sill, 0], [s * (l - 0.03), head, 0], 0.03, 0.03, P, LACQUER); K.poly([[-d, head, w], [d, head, w], [d, h, w], [-d, h, w]], [0, 0, 1], P, LACQUER); K.poly([[-d, head, w - 0.06], [d, head, w - 0.06], [d, h, w - 0.06], [-d, h, w - 0.06]], [0, 0, -1], I, SMOOTH); K.poly([[-d, head, w - 0.06], [d, head, w - 0.06], [d, head, w], [-d, head, w]], [0, -1, 0], P, LACQUER);
-    if (lod < 2) { K.bar([-l + 0.3, 1.02, -w + 0.14], [l - 0.3, 1.02, -w + 0.14], 0.02, 0.02, G, GILT); K.bar([-0.85, 0.44, -w + 0.30], [0.85, 0.44, -w + 0.30], 0.2, 0.03, T, WOOD, true); K.bar([-0.8, 0.2, -w + 0.30], [0.8, 0.2, -w + 0.30], 0.14, 0.2, T, WOOD, true); }
+    if (lod < 2) { K.bar([-l + 0.3, 1.02, -w + 0.14], [l - 0.3, 1.02, -w + 0.14], 0.02, 0.02, G, GILT); }
+    if (lod < 2 && mode === 'outside') { K.bar([-0.85, 0.44, -w + 0.30], [0.85, 0.44, -w + 0.30], 0.2, 0.03, T, WOOD, true); K.bar([-0.8, 0.2, -w + 0.30], [0.8, 0.2, -w + 0.30], 0.14, 0.2, T, WOOD, true); }
     // The roof: a low dome with a gilt edge; a lamp under it; the arm to the rope.
     slab(S, h - 0.01, -1, I, SMOOTH); K.sweep(ring(0.06, n), true, [[0, h - 0.04], [0.05, h], [0, h + 0.06]], G, GILT, { out: -1 }); { const A = ring(0.05, n), M = A.map(p => [p[0] * 0.62, p[1] * 0.62]); for (let i = 0; i < N; i++) { const a = A[i], b = A[(i + 1) % N], c = M[i], e = M[(i + 1) % N], u = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], t = hyp(...u); K.poly([[a[0], h + 0.05, a[1]], [b[0], h + 0.05, b[1]], [e[0], h + 0.26, e[1]], [c[0], h + 0.26, c[1]]], [u[0] / t * 0.38, 0.92, u[1] / t * 0.38], I, LACQUER); } slab(M, h + 0.26, 1, I, LACQUER); }
     K.lathe(0, 0, [[0.05, h - 0.18], [0.11, h - 0.12], [0.11, h - 0.02]], 8, C.LIGHT, LAMP); const y = CABLE.hang, arm = [[0, h + 0.24, 0], [0, h + 0.75, 0], [0, h + 1.05, 0.30], [0, y - 0.35, 0.34], [0, y - 0.02, 0.22], [0, y + 0.02, 0]]; for (let i = 1; i < arm.length; i++) K.bar(arm[i - 1], arm[i], 0.07, 0.07, c4(STEEL), METAL, true); K.bar([-0.32, y, 0], [0.32, y, 0], 0.075, 0.085, c4(DARK), METAL, true); K.lathe(0, 0, [[0.26, h + 0.24], [0.2, h + 0.4], [0.09, h + 0.48]], 8, G, GILT);
@@ -120,4 +125,98 @@ export function cabin(lod) {
     // Two leaves with a window each.
     for (const s of [-1, 1]) { const m = q => [q[0], q[1], q[2] || 0, s < 0 ? 1 : 2], F = frame(s * d / 2, w + 0.045, 0, 1), e = d / 2; K.box(F, -e, e, 0.02, sill, -0.04, 0, P, m(LACQUER), ''); K.box(F, -e, e, head - 0.10, head + 0.04, -0.04, 0, P, m(LACQUER), ''); for (const k of [-1, 1]) K.box(F, k * (e - 0.035) - 0.035, k * (e - 0.035) + 0.035, sill, head - 0.1, -0.04, 0, P, m(LACQUER), 'tb'); if (!lod) K.box(F, -s * (e - 0.06) - 0.012, -s * (e - 0.06) + 0.012, 0.8, 1.15, 0, 0.03, G, m(GILT), 'w'); }
     return K.block();
+}
+
+// Only the occupied cabin needs the inside faces, trim and glass. All dimensions
+// are in cabin space. Door hardware and panes use the same leaf IDs as the shell.
+function furnish(K, glass, sill, head) {
+    const oak = [0.56, 0.33, 0.17], leather = [0.15, 0.37, 0.35], brass = C.GILT;
+    const { long: l, wide: w, door: d, high: h } = CABIN;
+    const box = (x, y, z, a, b, e, c, m, leaf = 0) =>
+        K.box(frame(x, z, 0, 1), -a / 2, a / 2, y - b / 2, y + b / 2, -e / 2, e / 2, c, [...m.slice(0, 3), leaf], '');
+    const pane = (x, z, nx, nz, half, top, leaf = 0) => {
+        const F = frame(x, z, nx, nz);
+        K.poly([[-half, sill], [half, sill], [half, top], [-half, top]].map(([a, y]) => K.at(F, a, y)), [nx, 0, nz], C.GLASS, [3, 0, 0, leaf]);
+    };
+    if (glass) {
+        pane(0, -0.97, 0, 1, 1, head);
+        for (const s of [-1, 1]) {
+            pane(1.39 * s, 0, -s, 0, 0.58, head);
+            pane(0.81 * s, 0.97, 0, -1, 0.19, head);
+            pane(s * d / 2, 1.02, 0, -1, d / 2 - 0.06, head - 0.1, s < 0 ? 1 : 2);
+        }
+        return;
+    }
+    const pole = (x, z, a, b) => {
+        K.lathe(x, z, [[0.041, a], [0.041, a + 0.043], [0.022, a + 0.064],
+            [0.022, b - 0.064], [0.041, b - 0.043], [0.041, b]], 12, brass, GILT);
+    };
+    // Walnut planks with brass threshold and a narrow shadow joint.
+    for (let i = -7; i <= 7; i++) {
+        const end = Math.abs(i) === 7 ? 1.13 : Math.abs(i) === 6 ? 1.26 : 1.33;
+        box(0, 0.009, i * 0.124, end * 2, 0.016, 0.121, shade(oak, 0.9 + 0.09 * Math.cos(i * 7)), OAK);
+    }
+    box(0, 0.021, 0.95, 1.3, 0.038, 0.12, brass, GILT);
+    // Slatted seat and curved, piped upholstery swept along the bench.
+    for (let i = 0; i < 5; i++) box(0, 0.435, -0.87 + i * 0.1, 1.96, 0.056, 0.094, oak, WOOD);
+    for (const s of [-1, 1]) {
+        box(s * 0.78, 0.225, -0.67, 0.09, 0.42, 0.38, oak, WOOD);
+        pole(s * 0.94, -0.49, 0.46, 0.71);
+        K.bar([s * 0.94, 0.71, -0.9], [s * 0.94, 0.71, -0.46], 0.034, 0.023, oak, WOOD, true);
+    }
+    for (const x of [-0.59, 0, 0.59]) {
+        const cushion = (z, y, depth, height) => {
+            const path = [], profile = [];
+            for (let j = 0; j < 4; j++) for (let i = 0; i <= 4; i++) {
+                const a = (j + i / 4) * PI / 2;
+                path.push([x + (j === 0 || j === 3 ? 0.24 : -0.24) + 0.05 * Math.cos(a),
+                    z + (j < 2 ? 1 : -1) * (depth - 0.05) + 0.05 * Math.sin(a)]);
+            }
+            for (const [e, t] of [[-0.025, 0], [0, 0.022], [0, height - 0.028], [-0.012, height - 0.01], [-0.03, height]]) profile.push([e, y + t]);
+            K.sweep(path, true, profile, leather, LACQUER, { round: true });
+            K.sweep(path, true, [[0.002, y + height - 0.038], [0.002, y + height - 0.031]], brass, GILT, { round: true });
+            const { M } = K.rail_(path, true, 1);
+            for (const [offset, level, normal] of [[0.03, height, UP], [0.025, 0, [0, -1, 0]]])
+                K.poly(path.map(([u, v], i) => [u - M[i][0] * offset, y + level, v - M[i][1] * offset]), normal, leather, LACQUER);
+        };
+        cushion(-0.65, 0.46, 0.21, 0.11);
+        cushion(-0.86, 0.535, 0.078, 0.35);
+    }
+    for (const s of [-1, 1]) {
+        // Deep reveals close the gap between the outer lacquer and the lining.
+        for (const y of [sill, head]) {
+            box(s * (l - 0.05), y, 0, 0.114, 0.045, 1.19, oak, WOOD);
+            box(s * 0.81, y, 0.95, 0.4, 0.045, 0.11, oak, WOOD);
+        }
+        box(s * 1.35, 1.42, 0, 0.038, 1.01, 0.056, brass, GILT);
+        for (const z of [-0.57, 0.57]) {
+            box(s * 1.36, 1.42, z, 0.09, 1.02, 0.065, oak, WOOD);
+            box(0.99 * s, 1.42, Math.sign(z) * 0.95, 0.065, 1.02, 0.1, oak, WOOD);
+            pole(s * 1.21, z, 0.04, h - 0.02);
+        }
+        K.bar([s * 1.21, 1.03, -0.57], [s * 1.21, 1.03, 0.57], 0.023, 0.023, brass, GILT, true);
+        box(0, s < 0 ? sill : head, -0.95, 2.02, 0.045, 0.11, oak, WOOD);
+        box(s * 0.45, 1.42, -0.936, 0.048, 1, 0.036, brass, GILT);
+        box(s * 0.66, 0.97, w - 0.065, 0.09, 1.94, 0.085, oak, WOOD);
+        pole(s * 0.73, 0.82, 0.04, h - 0.025);
+        const leaf = s < 0 ? 1 : 2;
+        box(s * 0.033, 0.97, 0.998, 0.055, 1.9, 0.02, DARK, METAL, leaf);
+        box(s * 0.31, 0.47, 0.995, 0.49, 0.71, 0.022, oak, WOOD, leaf);
+        for (const y of [0.86, 1.23]) box(s * 0.093, y, 0.97, 0.04, 0.038, 0.08, brass, GILT, leaf);
+        box(s * 0.093, 1.045, 0.935, 0.032, 0.4, 0.034, brass, GILT, leaf);
+        box(0, h - 0.045, s * 0.63, 2.58, 0.07, 0.075, oak, WOOD);
+        box(s * 0.96, h - 0.046, 0, 0.073, 0.074, 1.82, oak, WOOD);
+        K.lathe(s * 0.61, 0, [[0, 2.135], [0.115, 2.15], [0.158, 2.19]], 24, C.LIGHT, LAMP);
+        K.lathe(s * 0.61, 0, [[0.15, 2.185], [0.178, 2.19], [0.185, 2.215], [0.16, 2.23], [0.21, 2.27]], 24, brass, GILT);
+    }
+    // Cap the existing octagonal pendant and frame it in a turned oak rosette.
+    K.lathe(0, 0, [[0, 2.083], [0.038, 2.085], [0.056, 2.102], [0.055, 2.115]], 16, brass, GILT);
+    K.lathe(0, 0, [[0.103, 2.151], [0.12, 2.16], [0.12, 2.174], [0.108, 2.18]], 16, brass, GILT);
+    K.lathe(0, 0, [[0.106, 2.235], [0.158, 2.235], [0.19, 2.255], [0.244, 2.255], [0.26, 2.27]], 32, oak, WOOD);
+    K.lathe(0, 0, [[0.19, 2.254], [0.20, 2.247], [0.21, 2.255]], 32, brass, GILT);
+    for (const s of [-1, 1]) {
+        box(s * 0.335, 2.248, 0, 0.044, 0.05, 1.26, oak, WOOD);
+        box(0, 2.248, s * 0.36, 1.92, 0.05, 0.044, oak, WOOD);
+    }
+    box(0, 1.97, 0.94, 1.32, 0.11, 0.125, oak, WOOD);
 }
