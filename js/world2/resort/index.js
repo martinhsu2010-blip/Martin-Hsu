@@ -40,7 +40,7 @@ export function installResort({ THREE: T, CANNON: C, scene, physicsWorld, profil
     const stop = () => { if (worker) worker.terminate(); };
     function job(name, args) {
         if (worker === null) {
-            try { worker = new Worker(new URL(HILL ? './worker.js?hill' : './worker.js', import.meta.url), { type: 'module', ...(woods || globalThis.__SHORES ? { name: woods + (globalThis.__SHORES ? ' shores' : '') } : {}) }); worker.onmessage = ({ data }) => { const w = waiting.get(data.id); if (!w) return; waiting.delete(data.id); if (data.error) { console.error('resort job', data.error); here(w); } else w.done(data.value); }; worker.onerror = e => { e.preventDefault?.(); stop(); worker = false; stats.worker = false; const all = [...waiting.values()]; waiting.clear(); all.forEach(here); }; }
+            try { worker = new Worker(new URL('./worker.js', import.meta.url), { type: 'module', ...(woods || globalThis.__SHORES || HILL ? { name: woods + (globalThis.__SHORES ? ' shores' : '') + (HILL ? ' hill' : '') } : {}) }); worker.onmessage = ({ data }) => { const w = waiting.get(data.id); if (!w) return; waiting.delete(data.id); if (data.error) { console.error('resort job', data.error); here(w); } else w.done(data.value); }; worker.onerror = e => { e.preventDefault?.(); stop(); worker = false; stats.worker = false; const all = [...waiting.values()]; waiting.clear(); all.forEach(here); }; }
             catch (_) { worker = false; stats.worker = false; }
         }
         return new Promise(done => { const w = { name, args, done }; if (worker) { const id = ++serial; waiting.set(id, w); worker.postMessage({ id, job: name, args }); } else here(w); });

@@ -11,7 +11,7 @@
 import { GRID as WORLD } from '../grid.js';
 import { fromText } from '../resort/codec.js';
 import { STREETS as OLD, KERB, curve, weave, paver, spans, lineGap, smooth } from '../oldtown/land.js';
-import { LINES, OPEN, JOINED, STUBS, MINSTER, BROOK, BRIDGES as SPANS, REGION, ESTATE, HILL, lip } from './map.js';
+import { LINES, OPEN, JOINED, STUBS, MINSTER, BROOK, BRIDGES as SPANS, REGION, ESTATE, HILL, lip, inGateway } from './map.js';
 import { GRID, LEVELS, PROFILES, FLOW } from './data.js';
 
 export { KERB, MINSTER, JOINED, HILL };
@@ -150,6 +150,7 @@ export function floorAt(x, z, y) {
     const b = bridgeAt(x, z);
     if (b) { const top = deck(b[0], b[1]); if (!(y < top - 1.9)) return b[0].street && Math.abs(b[2]) < b[0].street.h ? top - KERB : top; return covers(x, z) > 0 ? base(x, z) : null; }
     if (covers(x, z) < 0) return null;
+    if (HILL && inGateway(x, z)) return null;
     const h = base(x, z); return onRoad(x, z) ? h - KERB : h;
 }
 const POOL = { level: 0, depth: 0, flow: [0, 0], kind: 'river' };

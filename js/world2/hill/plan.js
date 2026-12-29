@@ -1,7 +1,7 @@
 // T-057: what stands on the mountain and where: trees, what grows under them, guard rails, lookouts, bends with chevrons, and
 // what of it a car cannot pass. Runs in the worker and in the checks; no three.js.
 import { hash, noise } from '../forest/random.js';
-import { land, BOX, HALF, VERGE, BANK, DECK, CASTLE, SPANS, LOOKOUTS, JOINS, BED, roads, near, along, edgeAt, extra, cutAt, spanAt, heightOn, halfAt, groundAt, maskAt, floorAt, toStream, clamp, ss, mix } from './land.js';
+import { land, BOX, HALF, VERGE, BANK, DECK, CASTLE, SPANS, LOOKOUTS, JOINS, BED, roads, near, along, edgeAt, extra, cutAt, spanAt, heightOn, halfAt, GATES, CURB, groundAt, maskAt, floorAt, toStream, clamp, ss, mix } from './land.js';
 import { TRUNK, TALL, CONIFER, LOW, LOWQ } from './trees.js';
 
 const hyp = Math.hypot, TAU = 2 * Math.PI;
@@ -18,7 +18,7 @@ export const forget = () => { things = null; };
 export function furniture() {
     if (things) return things; const rails = [], chevrons = [], posts = [], lamps = [], benches = [], scopes = [];
     for (const r of roads) {
-        const step = 4, n = Math.floor(r.len / step), joined = (q, side) => cutAt(r, q, side) || JOINS.some(j => j.r === r && (j.end ? r.len - q : q) < HALF + 12), town = q => r.id === 'up' && q < 2 || r.id === 'down' && r.len - q < 3;
+        const step = 4, n = Math.floor(r.len / step), joined = (q, side) => cutAt(r, q, side) || JOINS.some(j => j.r === r && (j.end ? r.len - q : q) < HALF + 12), town = q => GATES.some(g => g.r === r && (g.end ? r.len - q : q) < 10);      // there the walls of the gate stand
         for (const side of [-1, 1]) {
             // A rail where the ground falls away: how far down is it a few metres beside the road?
             const want = new Uint8Array(n + 1); for (let i = 0; i <= n; i++) { const q = i * step; if (joined(q, side) || town(q) || extra(r, q, side) > 0.3) continue; const a = along(r, q), h = HALF + VERGE, low = Math.min(...[7, 12].map(e => groundAt(a.x + a.nx * side * (h + e), a.z + a.nz * side * (h + e)))); want[i] = spanAt(r, q) ? 2 : a.y - low > 2.6 ? 1 : 0; }
@@ -35,8 +35,13 @@ export function furniture() {
 }
 // Light of the lamps near a point, for the shader.
 export function lampLight(x, z) { let v = 0; for (const l of furniture().lamps) { const d = (l.x - x) ** 2 + (l.z - z) ** 2; if (d < 500) v += Math.exp(-d / 95); } return Math.min(1, v); }
-// Stone walls along the outer edge of the lookouts: [x, z, x, z, y].
-export function walls() { const out = []; for (const l of LOOKOUTS) { const at = q => { const p = along(l.r, q), e = halfAt(l.r, q) + extra(l.r, q, l.side) + 0.35; return [p.x + p.nx * l.side * e, p.z + p.nz * l.side * e, p.y]; }; for (let q = -48; q < 48; q += 3) { if (Math.max(extra(l.r, l.q + q, l.side), extra(l.r, l.q + q + 3, l.side)) < 0.2) continue; const a = at(l.q + q), b = at(l.q + q + 3); out.push([a[0], a[1], b[0], b[1], a[2], b[2]]); } } return out; }
+// The gates: a pillar with a lantern at each side of the seam between the road and the street, and a low wall that opens from it to the guard rail or runs
+// out into the slope. The lanterns light nothing: the street beyond the seam does not know of them.
+const inGate = (g, d, o) => { const p = along(g.r, g.end ? g.r.len - d : d); return [p.x + p.nx * o, p.y, p.z + p.nz * o, p]; };
+export const pillars = () => GATES.flatMap(g => [-1, 1].map(s => { const [x, y, z, p] = inGate(g, 0.7, s * (g.half + CURB + 0.62)); return { x, y, z, tx: p.tx, tz: p.tz, nx: p.nx, nz: p.nz }; }));
+function gateWalls() { const out = []; for (const g of GATES) for (const s of [-1, 1]) { const at = k => { const d = 0.9 + 8.4 * k / 3, q = g.end ? g.r.len - d : d; return inGate(g, d, s * (halfAt(g.r, q) + mix(CURB + 0.55, VERGE - 0.2, ss(k / 3)))); }; for (let k = 0; k < 3; k++) { const a = at(k), b = at(k + 1); out.push([a[0], a[2], b[0], b[2], a[1], b[1]]); } } return out; }
+// Stone walls along the outer edge of the lookouts and at the gates: [x, z, x, z, y].
+export function walls() { const out = gateWalls(); for (const l of LOOKOUTS) { const at = q => { const p = along(l.r, q), e = halfAt(l.r, q) + extra(l.r, q, l.side) + 0.35; return [p.x + p.nx * l.side * e, p.z + p.nz * l.side * e, p.y]; }; for (let q = -48; q < 48; q += 3) { if (Math.max(extra(l.r, l.q + q, l.side), extra(l.r, l.q + q + 3, l.side)) < 0.2) continue; const a = at(l.q + q), b = at(l.q + q + 3); out.push([a[0], a[1], b[0], b[1], a[2], b[2]]); } } return out; }
 
 // ---- trees: one in each square of a grid, moved about in it, where a tree can stand
 export const GAP = 5.5, TREE = 8;      // numbers of a tree: x, y, z, scale, yaw, lean, tint, variant
@@ -89,6 +94,7 @@ export function* solids(T) {
     for (const s of SPANS) { const n = Math.ceil((s.b - s.a) / 4); for (const side of [-1, 1]) for (let k = 0; k < n; k++) boxLine(add, 3, 0.45, at(s.r, mix(s.a, s.b, k / n), side * (DECK - 0.35)), at(s.r, mix(s.a, s.b, (k + 1) / n), side * (DECK - 0.35))); }
     for (const [x0, z0, x1, z1, y0, y1] of walls()) boxLine(add, 4, 0.42, [x0, y0, z0], [x1, y1, z1]);
     for (const l of O.lamps) add(5, l.x, l.y + 1.6, l.z); for (const c of O.chevrons) add(5, c.x, c.y + 1.2, c.z); for (const s of O.scopes) add(5, s.x, s.y + 0.2, s.z);
+    for (const p of pillars()) add(6, p.x, p.y + 0.8, p.z, -Math.atan2(p.tz, p.tx));
     for (const s of SPANS) if (s.kind === 'viaduct') for (const p of piers(s)) for (let y = p.top - 3; y > p.foot - 2; y -= 6) add(7, p.x, y, p.z, Math.atan2(p.tx, p.tz)); 
     return Float32Array.from(out);
 }

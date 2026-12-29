@@ -2,7 +2,8 @@
 // itself, so what is sent before they are there waits.
 self.__COAST = true; let JOBS = null; const waiting = [];
 // With Palm Harbour (?east, ../westcoast/index.js) the city's jobs are those of ../east/west.js. The flag stands before any import.
-const EAST = self.location.search === '?east'; if (EAST) self.__VH_EAST = true;
+// Told by its name, not by its address: that loses what follows the ? when the service worker answers from the cache.
+const EAST = self.name === 'east'; if (EAST) self.__VH_EAST = true;
 function run({ id, job, args }) {
     try { const it = JOBS[job](args || {}); let r; while (!(r = it.next()).done); self.postMessage({ id, value: r.value.value }, r.value.transfer || []); } catch (e) { self.postMessage({ id, error: String(e && e.stack || e) }); }
 }

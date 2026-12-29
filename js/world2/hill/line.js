@@ -23,5 +23,5 @@ export const IN_TOWN = { n: 'hillS', k: 'main', w: 10, p: way.slice(0, first + 1
 export const HOUSE = [-1330.8, 369];
 // In the vineyards: from the bend of the villa road to the rim of the uptown land.
 const e = WAYS.down.at(-1), f = WAYS.down.at(-4), l = hyp(e[0] - f[0], e[1] - f[1]), u = (e[0] - f[0]) / l, v = (e[1] - f[1]) / l;
-export const IN_VINES = ['hill-gate', 'street', [[e[0], e[1]], [e[0] + 8 * u, e[1] + 8 * v], [-898, 1118]], { h: 4.2, b: 7, g: 0.1, name: ['Mountain Road', '盤山公路'] }];
+export const IN_VINES = ['hill-gate', 'street', [[e[0], e[1]], [e[0] + 8 * u, e[1] + 8 * v], [-898, 1118]], { h: 4.2, b: 5.4, g: 0.1, name: ['Mountain Road', '盤山公路'] }];
 export const VINES_LEVEL = [e[2], 43.55];      // at its ends

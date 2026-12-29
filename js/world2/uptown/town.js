@@ -2,10 +2,10 @@
 // what the ground is made of. Loaded by build.js only.
 import * as U from './land.js';
 import { STREETS as LINES, ROADS, OUT, MINSTER, EDGE, OUTLINES, BRIDGES, base, covers, inside, onRoad, ground, KERB, inEstate } from './land.js';
-import { PATHS, ESTATE } from './map.js';
+import { PATHS, ESTATE, HILL, gateway } from './map.js';
 
 // Nothing of ../oldtown but land.js may be imported here: its files read TOWN when they are loaded (see build.js).
-for (const s of ROADS) { s.bare = true; s.soft = s.id === 'villa-road'; }
+for (const s of ROADS) { s.bare = true; s.soft = s.id === 'villa-road' || s.id === 'hill-gate'; s.plain = s.id === 'hill-gate'; }
 const SQUARES = [{ id: 'minster', x: MINSTER.x, z: MINSTER.z, r: 49 }, { id: 'close', x: MINSTER.church - 1, z: MINSTER.z - 2, r: 21 }], SQ = Object.fromEntries(SQUARES.map(s => [s.id, s]));
 const DIAG = Math.SQRT1_2, half = (x0, x1, z0, z1) => Math.max(x1 - x0, z1 - z0) * DIAG;
 const slope = (x, z, r = 1.5) => Math.hypot(base(x + r, z) - base(x - r, z), base(x, z + r) - base(x, z - r)) / (2 * r);
@@ -47,6 +47,7 @@ export const TOWN = {
         // The court of the estate, cut out along its walls so that the ground steps down behind them, and its drive.
         const e = ESTATE, at = (u, v) => [e.x + u * Math.cos(e.ry) + v * Math.sin(e.ry), e.z - u * Math.sin(e.ry) + v * Math.cos(e.ry), 0], court = (a, b, c, d) => add([at(a, c), at(b, c), at(b, d), at(a, d)], GRAVEL, 1);
         for (const t of [-0.03, 0.05]) { court(-e.hu - t, e.hu + t, -e.hv - t, e.hv + t); court(e.gate[0] - t, e.gate[1] + t, -e.hv - e.drive, -e.hv + 1); }
+        if (gateway) add(gateway, null, 0);
         for (const p of PATHS) strip(add, p, 1.3, 'gravel', 2);
     },
     // The outline goes down into the land.
@@ -56,7 +57,8 @@ export const TOWN = {
         for (const e of SIDES) {
             if (e.a[0] === EDGE.east && e.b[0] === EDGE.east) continue;
             const l = Math.hypot(e.b[0] - e.a[0], e.b[1] - e.a[1]), n = Math.max(1, Math.round(l / 6)), at = k => { const x = e.a[0] + (e.b[0] - e.a[0]) * k / n, z = e.a[1] + (e.b[1] - e.a[1]) * k / n; return [x, base(x, z) - (onRoad(x, z) ? KERB : 0), z]; };
-            for (let k = 0; k < n; k++) { let a = at(k), b = at(k + 1); const mx = (a[0] + b[0]) / 2, mz = (a[2] + b[2]) / 2; if (sectorOf(mx, mz) !== id || !own(e, mz) || covers(mx + e.nx * -3, mz + e.nz * -3) > 0) continue; if (e.turn > 0) [a, b] = [b, a]; const low = mz < 430 ? 3.4 : 1.6; g.panel([a[0], a[1] - low, a[2]], [b[0], b[1] - low, b[2]], b, a, DRY); }
+            for (let k = 0; k < n; k++) { let a = at(k), b = at(k + 1); const mx = (a[0] + b[0]) / 2, mz = (a[2] + b[2]) / 2; if (sectorOf(mx, mz) !== id || !own(e, mz) || covers(mx + e.nx * -3, mz + e.nz * -3) > 0) continue; if (e.turn > 0) [a, b] = [b, a]; const low = mz < 430 ? 3.4 : HILL && mx < -840 ? 7 : 1.6;      // the mountain lies lower there than the old land did
+                g.panel([a[0], a[1] - low, a[2]], [b[0], b[1] - low, b[2]], b, a, DRY); }
         }
     },
     // From far away: the land in squares of 12 m, finer where the rows of vines stand on it.

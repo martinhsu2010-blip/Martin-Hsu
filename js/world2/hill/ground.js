@@ -1,13 +1,14 @@
 // T-057: the meshes of the mountain that do not move, square by square: ground, road, shoulders, spans, rails, signs. One layout
 // for all (shapes.js). aMat = (kind, a, b, c); the alpha of the colour is the light of the lamps near by, but for kind 0:
 //   0 ground    colour = (golden grass, bare rock, fallen leaves, shade); a = light of the lamps, b = 0 at the rim of the mountain
-//   1 asphalt   uv = metres from the middle, along; a = 1: with the yellow line
+//   1 asphalt   uv = metres from the middle (as if it were HALF wide), along; a = 1: with the lines; c = 1, 2: near a gate (GATES of land.js),
+//               b = metres from it * 8
 //   2 stone     uv = metres across, along: the light shoulder; a = 1: flags of a lookout
 //   3 solid     colour; a = shine, b = grain      4 sign: colour      5 reflector: colour      6 light: colour
 import { noise } from '../forest/random.js';
-import { land, G, S, HALF, VERGE, BANK, KERB, DECK, SPANS, JOINS, CASTLE, roads, along, halfAt, extra, edgeAt, cutAt, spanAt, near, levelAt, toStream, BED, maskAt, beside, clamp, ss, mix } from './land.js';
-import { CELLS, cellOf, boxOfCell, furniture, lampLight, walls, piers, wood, offRoad } from './plan.js';
-import { Kit, TONE, rail, chevron, post, lamp, bench, scope, pier, arch } from './shapes.js';
+import { land, G, S, HALF, VERGE, BANK, KERB, DECK, SPANS, JOINS, CASTLE, roads, along, halfAt, kerbAt, gateAt, extra, edgeAt, cutAt, spanAt, near, levelAt, toStream, BED, maskAt, beside, clamp, ss, mix } from './land.js';
+import { CELLS, cellOf, boxOfCell, furniture, lampLight, walls, piers, wood, offRoad, pillars } from './plan.js';
+import { Kit, TONE, rail, chevron, post, lamp, pillar, bench, scope, pier, arch } from './shapes.js';
 
 const hyp = Math.hypot, UP = [0, 1, 0], lit = lampLight, rim = (x, z) => Math.round(255 * ss((maskAt(x, z) - 2) / 34));
 // ---- the ground: the 4 m grid, coarser far away, a skirt all round. Where it is steep it is no height field any more: each square is
@@ -79,21 +80,21 @@ function blocksOf(id) { if (!blocks) { blocks = Array.from({ length: CELLS }, ()
 const ends = r => { let a = 0, b = r.len; for (const j of JOINS) if (j.r === r) { if (j.end) b = r.len - HALF + 0.5; else a = HALF - 0.5; } return [a, b]; };
 function ribbon(K, r, from, lod) {
     const [lo, hi] = ends(r), q0 = Math.max(lo, from), q1 = Math.min(hi, from + BLOCK); if (q1 - q0 < 0.01) return; const rows = new Set([q0, q1]), put = q => { if (q > q0 && q < q1) rows.add(q); };
-    for (let q = from; q < q1; q += PACE[lod]) put(q); for (const s of r.spans) { put(s.a); put(s.b); } for (const c of r.cuts) { put(c[1]); put(c[2]); } if (lod < 2) for (const b of r.bays) for (let t = -b.long; t <= b.long; t += 2.5) put(b.q + t); for (const j of JOINS) if (j.r === r) for (let s = HALF; s < HALF + 9.5; s += 0.75) put(j.end ? r.len - s : s);
+    for (let q = from; q < q1; q += PACE[lod]) put(q); for (const s of r.spans) { put(s.a); put(s.b); } for (const c of r.cuts) { put(c[1]); put(c[2]); } if (lod < 2) for (const b of r.bays) for (let t = -b.long; t <= b.long; t += 2.5) put(b.q + t); for (let d = 0; d <= 16; d++) for (const e of [0, 1]) if (gateAt(r, e ? r.len - d : d)?.[0].end === e) put(e ? r.len - d : d); for (const j of JOINS) if (j.r === r) for (let s = HALF; s < HALF + 9.5; s += 0.75) put(j.end ? r.len - s : s);
     const Q = [...rows].sort((a, b) => a - b), mouth = q => JOINS.some(j => j.r === r && (j.end ? r.len - q : q) < HALF + 9.2);
     const wide = q => JOINS.some(j => j.r === r && (j.end ? r.len - q : q) < HALF + 17);
     const row = q => { const p = along(r, q), l = 1 / hyp(1, p.g), n = [-p.tx * p.g * l, l, -p.tz * p.g * l], y = p.y - (mouth(q) && (q === lo || q === hi) ? 0.02 : 0); return { q, p, y, n, h: halfAt(r, q), at: (o, yy) => { const x = p.x + p.nx * o, z = p.z + p.nz * o; return [x, yy ?? (wide(q) ? levelAt(r, q, x, z) + y - p.y : y), z]; } }; };
-    const flat = (A, B, a0, a1, b0, b1, kind, mat) => { const v = (R, o) => { const P = R.at(o); return K.v(P, R.n, o, R.q, [1, 1, 1, lit(P[0], P[2])], [kind, mat]); }, a = v(A, a0), b = v(A, a1), c = v(B, b1), d = v(B, b0); K.tri(a, b, c); K.tri(a, c, d); };
+    const flat = (A, B, a0, a1, b0, b1, kind, mat) => { const v = (R, o) => { const P = R.at(o); const G = kind === 1 && gateAt(r, R.q); return K.v(P, R.n, kind === 1 ? o * HALF / R.h : o, R.q, [1, 1, 1, lit(P[0], P[2])], G && G[1] < 31.8 ? [kind, mat, Math.round(G[1] * 8), G[0].kind] : [kind, mat]); }, a = v(A, a0), b = v(A, a1), c = v(B, b1), d = v(B, b0); K.tri(a, b, c); K.tri(a, c, d); };
     for (let k = 1; k < Q.length; k++) {
         const a = Q[k - 1], b = Q[k], m = (a + b) / 2; if (b - a < 0.01) continue; const A = row(a), B = row(b), deck = spanAt(r, m), yellow = mouth(m) ? 0 : 1;
         flat(A, B, -A.h, 0, -B.h, 0, 1, yellow); flat(A, B, 0, A.h, 0, B.h, 1, yellow);
         for (const s of [-1, 1]) {
             const strip = (oa, ia, ob, ib, kind, mat) => s > 0 ? flat(A, B, ia, oa, ib, ob, kind, mat) : flat(A, B, -oa, -ia, -ob, -ib, kind, mat); if (cutAt(r, m, s)) continue;
             if (deck) { side(K, r, A, B, s, deck, lod); continue; }
-            const wa = extra(r, a, s), wb = extra(r, b, s), ea = A.h + wa, eb = B.h + wb; if (wa + wb > 0.01) strip(ea, A.h, eb, B.h, mouth(m) ? 1 : 2, mouth(m) ? 0 : 1); strip(ea + KERB, ea, eb + KERB, eb, 2, 0);
+            const wa = extra(r, a, s), wb = extra(r, b, s), ea = A.h + wa, eb = B.h + wb; if (wa + wb > 0.01) strip(ea, A.h, eb, B.h, mouth(m) ? 1 : 2, mouth(m) ? 0 : 1); strip(ea + kerbAt(r, a), ea, eb + kerbAt(r, b), eb, 2, 0);
             // The verge and the bank down (or up) to the ground.
             const g = R => { const k = s < 0 ? 0 : 1, E = R === A ? ea : eb; let i = 0, j = r.n; while (j - i > 1) { const m = i + j >> 1; if (r.s[m] <= R.q) i = m; else j = m; } const t = clamp((R.q - r.s[i]) / (r.s[i + 1] - r.s[i]), 0, 1); return [E, mix(r.sides[k][i], r.sides[k][i + 1], t)]; }, pt = (R, E, e, y, n, rock) => { const P = R.at(s * (E + e), y); return K.v(P, n, P[0], P[2], [0.88, rock, 0.12, 1], [0, Math.round(255 * lit(P[0], P[2])), rim(P[0], P[2])]); };
-            const X = [A, B].map(R => { const [E, low] = g(R), t = (low - R.y) / BANK, l = 1 / hyp(1, t), n = [-R.p.nx * s * t * l, l, -R.p.nz * s * t * l], rock = ss((Math.abs(t) - 0.75) / 0.5); return [pt(R, E, KERB, undefined, R.n, 0), pt(R, E, VERGE, undefined, [(R.n[0] + n[0]) / 2, (R.n[1] + n[1]) / 2, (R.n[2] + n[2]) / 2], rock * 0.4), pt(R, E, VERGE + BANK, low, n, rock), pt(R, E, VERGE + BANK + 0.5, low - 2.2, n, rock)]; });
+            const X = [A, B].map(R => { const [E, low] = g(R), t = (low - R.y) / BANK, l = 1 / hyp(1, t), n = [-R.p.nx * s * t * l, l, -R.p.nz * s * t * l], rock = ss((Math.abs(t) - 0.75) / 0.5); return [pt(R, E, kerbAt(r, R.q), undefined, R.n, 0), pt(R, E, VERGE, undefined, [(R.n[0] + n[0]) / 2, (R.n[1] + n[1]) / 2, (R.n[2] + n[2]) / 2], rock * 0.4), pt(R, E, VERGE + BANK, low, n, rock), pt(R, E, VERGE + BANK + 0.5, low - 2.2, n, rock)]; });
             for (let i = 1; i < 4; i++) { const [p, q, u, v] = [X[0][i - 1], X[0][i], X[1][i - 1], X[1][i]]; if (s > 0) { K.tri(p, q, v); K.tri(p, v, u); } else { K.tri(q, p, u); K.tri(q, u, v); } }
         }
     }
@@ -115,6 +116,7 @@ export function cell(id, lod) {
     if (lod === 2) return K.block();
     for (const l of O.rails) { const n = Math.max(1, Math.round((l.b - l.a) / 4)); for (let k = 0; k < n; k++) { const q = mix(l.a, l.b, k / n), t = mix(l.a, l.b, (k + 1) / n), h = v => l.side * (halfAt(l.r, v) + VERGE - 0.25), a = at(l.r, q, h(q)); if (!here(a[0], a[2])) continue; const p = along(l.r, (q + t) / 2); rail(K, a, at(l.r, t, h(t)), [-p.nx * l.side, 0, -p.nz * l.side], lod); } }
     for (let [a0, b0, a1, b1, y0, y1] of walls()) if (here(a0, b0)) { const u = (a1 - a0) * 0.02, v = (b1 - b0) * 0.02; a0 -= u; b0 -= v; a1 += u; b1 += v; K.bar([a0, y0 + 0.25, b0], [a1, y1 + 0.25, b1], 0.22, 0.55, TONE.STONE, [3, 8, 220]); K.bar([a0, y0 + 0.84, b0], [a1, y1 + 0.84, b1], 0.29, 0.06, TONE.STONE.map(v => v * 1.12), [3, 12, 120]); }
+    for (const p of pillars()) if (here(p.x, p.z)) pillar(K, p);
     for (const c of O.chevrons) if (here(c.x, c.z)) chevron(K, c); if (lod === 0) for (const p of O.posts) if (here(p.x, p.z)) post(K, p); for (const l of O.lamps) if (here(l.x, l.z)) lamp(K, l); for (const b of O.benches) if (here(b.x, b.z)) bench(K, b); for (const s of O.scopes) if (here(s.x, s.z)) scope(K, s);
     return K.block();
 }
