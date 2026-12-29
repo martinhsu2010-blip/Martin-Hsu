@@ -1,7 +1,8 @@
 // T-057: what stands on the mountain and where: trees, what grows under them, guard rails, lookouts, bends with chevrons, and
 // what of it a car cannot pass. Runs in the worker and in the checks; no three.js.
 import { hash, noise } from '../forest/random.js';
-import { land, BOX, HALF, VERGE, BANK, DECK, CASTLE, SPANS, LOOKOUTS, JOINS, BED, roads, near, along, edgeAt, extra, cutAt, spanAt, heightOn, halfAt, GATES, CURB, groundAt, maskAt, floorAt, toStream, clamp, ss, mix } from './land.js';
+import { land, BOX, HALF, VERGE, BANK, DECK, SPANS, offPlaza, atWalls, LOOKOUTS, JOINS, BED, roads, near, along, edgeAt, extra, cutAt, spanAt, heightOn, halfAt, GATES, CURB, groundAt, maskAt, floorAt, toStream, clamp, ss, mix } from './land.js';
+import { outside, CABLE, toCable, ropeAt, TERRACE } from './summit.js';
 import { TRUNK, TALL, CONIFER, LOW, LOWQ } from './trees.js';
 
 const hyp = Math.hypot, TAU = 2 * Math.PI;
@@ -18,7 +19,7 @@ export const forget = () => { things = null; };
 export function furniture() {
     if (things) return things; const rails = [], chevrons = [], posts = [], lamps = [], benches = [], scopes = [];
     for (const r of roads) {
-        const step = 4, n = Math.floor(r.len / step), joined = (q, side) => cutAt(r, q, side) || JOINS.some(j => j.r === r && (j.end ? r.len - q : q) < HALF + 12), town = q => GATES.some(g => g.r === r && (g.end ? r.len - q : q) < 10);      // there the walls of the gate stand
+        const step = 4, n = Math.floor(r.len / step), joined = (q, side) => atWalls(r, q) < 3 || cutAt(r, q, side) || JOINS.some(j => j.r === r && (j.end ? r.len - q : q) < HALF + 12), town = q => GATES.some(g => g.r === r && (g.end ? r.len - q : q) < 10);      // there the walls of the gate stand
         for (const side of [-1, 1]) {
             // A rail where the ground falls away: how far down is it a few metres beside the road?
             const want = new Uint8Array(n + 1); for (let i = 0; i <= n; i++) { const q = i * step; if (joined(q, side) || town(q) || extra(r, q, side) > 0.3) continue; const a = along(r, q), h = HALF + VERGE, low = Math.min(...[7, 12].map(e => groundAt(a.x + a.nx * side * (h + e), a.z + a.nz * side * (h + e)))); want[i] = spanAt(r, q) ? 2 : a.y - low > 2.6 ? 1 : 0; }
@@ -26,8 +27,8 @@ export function furniture() {
             for (let i = 0; i <= n;) { if (want[i] !== 1) { i++; continue; } let j = i; while (j < n && want[j + 1] === 1) j++; const a = Math.max(0, i * step - 4), b = Math.min(r.len, j * step + 4); if (b - a > 7) rails.push({ r, side, a: SPANS.reduce((v, s) => s.r === r && v < s.b && b > s.b ? Math.max(v, s.b) : v, a), b: SPANS.reduce((v, s) => s.r === r && b > s.a && a < s.a ? Math.min(v, s.a) : v, b) }); i = j + 1; }
         }
         // Bends: boards on the outer side; reflectors on small posts elsewhere.
-        for (let q = 14; q < r.len - 14; q += 9) { const a = along(r, q - 6), b = along(r, q + 6), k = (a.tx * b.tz - a.tz * b.tx) / 12, side = k > 0 ? -1 : 1; if (Math.abs(k) < 1 / 30 || joined(q, side) || extra(r, q, side) > 0.2 || spanAt(r, q)) continue; const p = along(r, q), h = HALF + VERGE + 0.75; chevrons.push({ x: p.x + p.nx * side * h, z: p.z + p.nz * side * h, y: p.y, nx: -p.nx * side, nz: -p.nz * side, tx: p.tx, tz: p.tz, way: side }); }
-        for (let q = 20; q < r.len - 20; q += 26) for (const side of [-1, 1]) { if (joined(q, side) || extra(r, q, side) > 0 || spanAt(r, q) || rails.some(l => l.r === r && l.side === side && q > l.a && q < l.b)) continue; const p = along(r, q), h = HALF + VERGE - 0.45; posts.push({ x: p.x + p.nx * side * h, z: p.z + p.nz * side * h, y: p.y, tx: p.tx, tz: p.tz }); }
+        for (let q = 14; q < r.len - 14; q += 9) { const a = along(r, q - 6), b = along(r, q + 6), k = (a.tx * b.tz - a.tz * b.tx) / 12, side = k > 0 ? -1 : 1; if (Math.abs(k) < 1 / 30 || joined(q, side) || extra(r, q, side) > 0.2 || spanAt(r, q) || atWalls(r, q) < 16) continue; const p = along(r, q), h = HALF + VERGE + 0.75; chevrons.push({ x: p.x + p.nx * side * h, z: p.z + p.nz * side * h, y: p.y, nx: -p.nx * side, nz: -p.nz * side, tx: p.tx, tz: p.tz, way: side }); }
+        for (let q = 20; q < r.len - 20; q += 26) for (const side of [-1, 1]) { if (joined(q, side) || extra(r, q, side) > 0 || spanAt(r, q) || atWalls(r, q) < 12 || rails.some(l => l.r === r && l.side === side && q > l.a && q < l.b)) continue; const p = along(r, q), h = HALF + VERGE - 0.45; posts.push({ x: p.x + p.nx * side * h, z: p.z + p.nz * side * h, y: p.y, tx: p.tx, tz: p.tz }); }
     }
     for (const l of LOOKOUTS) for (const [s, kind] of [[-11, 'lamp'], [-5.5, 'bench'], [0, 'scope'], [5.5, 'bench'], [11, 'lamp']]) { const p = along(l.r, l.q + s), e = halfAt(l.r, l.q + s) + extra(l.r, l.q + s, l.side) - (kind === 'bench' ? 1.5 : 1.0), o = { x: p.x + p.nx * l.side * e, z: p.z + p.nz * l.side * e, y: p.y, nx: p.nx * l.side, nz: p.nz * l.side }; (kind === 'lamp' ? lamps : kind === 'bench' ? benches : scopes).push(o); }
     for (const s of SPANS) if (s.kind === 'arch') for (const q of [s.a - 1.5, s.b + 1.5]) for (const side of [-1, 1]) { const p = along(s.r, q); lamps.push({ x: p.x + p.nx * side * 6.4, z: p.z + p.nz * side * 6.4, y: p.y, nx: -p.nx * side, nz: -p.nz * side }); }
@@ -47,18 +48,20 @@ export function walls() { const out = gateWalls(); for (const l of LOOKOUTS) { c
 export const GAP = 5.5, TREE = 8;      // numbers of a tree: x, y, z, scale, yaw, lean, tint, variant
 const apart = (list, x, z) => { let d = 1e9; for (const P of list) for (let i = 1; i < P.pts.length; i++) { const a = P.pts[i - 1], u = P.pts[i][0] - a[0], v = P.pts[i][1] - a[1], t = clamp(((x - a[0]) * u + (z - a[1]) * v) / (u * u + v * v || 1), 0, 1); d = Math.min(d, hyp(x - a[0] - t * u, z - a[1] - t * v) - P.half); } return d; };
 // 0 in a clearing, 1 in the wood. Also colours the ground (fallen leaves).
-export function wood(x, z) { return ss((0.76 - noise(x / 52, z / 52, 9)) / 0.10) * ss((hyp(x - CASTLE.x, z - CASTLE.z) - CASTLE.r - 4) / 14); }
+export function wood(x, z) { return ss((0.76 - noise(x / 52, z / 52, 9)) / 0.10) * ss((outside(x, z) - 7) / 9) * ss((offPlaza(x, z) - 3) / 8); }
 const slopeAt = (x, z) => hyp(groundAt(x + 3, z) - groundAt(x - 3, z), groundAt(x, z + 3) - groundAt(x, z - 3)) / 6;
 // From a lookout one sees out: no tree in the fan before it.
 const viewed = (x, z, y) => LOOKOUTS.some(l => { const u = x - l.x, v = z - l.z, d = hyp(u, v), c = u * Math.sin(l.a) + v * Math.cos(l.a); return d < 60 && c > 0.62 * d && y + 11 > heightOn(l.r, l.q) - 0.10 * d; });
 // The red bridge stands free, and one sees the stream from it.
-const glade = (x, z) => SPANS.some(s => { if (s.kind !== 'arch') return false; const p = along(s.r, (s.a + s.b) / 2); return hyp(x - p.x, z - p.z) < 27; }) || toStream(x, z)[0] < BED + 7;
+const glade = (x, z) => SPANS.some(s => { if (s.kind !== 'arch') return false; const p = along(s.r, (s.a + s.b) / 2); return hyp(x - p.x, z - p.z) < 27; }) || toStream(x, z)[0] < BED + 7 || lane(x, z);
+// Under the rope no tree reaches a cabin; and from the summit's lookout one sees the harbour.
+const lane = (x, z) => { const [a, b] = toCable(x, z); if (a > -8 && a < CABLE.len + 8 && Math.abs(b) < 7.5 && groundAt(x, z) + 18 > ropeAt(a) - CABLE.hang - 1) return true; const u = x - TERRACE.x, v = TERRACE.z - z, d = hyp(u, v); return d < 75 && v > 0.45 * d && groundAt(x, z) + 14 > CABLE.high - 0.05 * d; };
 export function* trees({ others = [] } = {}) {
     const nx = Math.floor((BOX[2] - BOX[0]) / GAP), nz = Math.floor((BOX[3] - BOX[1]) / GAP), out = [];
     for (let j = 0; j < nz; j++) { for (let i = 0; i < nx; i++) {
         const x = BOX[0] + (i + 0.06 + 0.88 * hash(i, j, 1)) * GAP, z = BOX[1] + (j + 0.06 + 0.88 * hash(i, j, 2)) * GAP; if (maskAt(x, z) < 5) continue; const y = groundAt(x, z); if (y < 1.7) continue;
         const e = offRoad(x, z), rag = noise(x / 13, z / 13, 5); if (e < VERGE + 1.5 + 4.5 * rag * rag) continue; const slope = slopeAt(x, z); if (slope > 1.12) continue; if (glade(x, z)) continue;
-        const w = wood(x, z), edge = ss((30 - e) / 18) * ss((hyp(x - CASTLE.x, z - CASTLE.z) - CASTLE.r) / 10); if (hash(i, j, 3) > Math.max(0.94 * w, 0.75 * edge) * mix(1, 0.45, ss((slope - 0.75) / 0.35)) + 0.012) continue; if (viewed(x, z, y) || others.length && apart(others, x, z) < 11) continue;
+        const w = wood(x, z), edge = ss((30 - e) / 18) * ss((outside(x, z) - 6) / 6) * ss((offPlaza(x, z) - 3) / 5); if (hash(i, j, 3) > Math.max(0.94 * w, 0.75 * edge) * mix(1, 0.45, ss((slope - 0.75) / 0.35)) + 0.012) continue; if (viewed(x, z, y) || others.length && apart(others, x, z) < 11) continue;
         // Groves of one colour, dark conifers among them, more of them high up and in the hollows.
         const grove = noise(x / 62, z / 62, 21), dark = noise(x / 40, z / 40, 33), p = hash(i, j, 4), k = hash(i, j, 5), fir = p < 0.10 + 0.42 * ss((dark - 0.52) / 0.2) - (e < 12 ? 0.08 : 0), small = e < 9 ? 0.5 : 0.12;
         const v = fir ? k < 0.5 ? 6 + Math.floor(hash(i, j, 6) * 2) : Math.floor(hash(i, j, 6) * 3) : k < small ? k < small * 0.5 ? 9 : 5 : [3, 4, 8, 3, 8][Math.floor(hash(i, j, 6) * 5)], q = hash(i, j, 7);
@@ -75,7 +78,7 @@ export const PATCH = 32, PW = Math.ceil((BOX[2] - BOX[0]) / PATCH), PH = Math.ce
 export function under(id, thin = 1, others = []) {
     const X = BOX[0] + id % PW * PATCH, Z = BOX[1] + Math.floor(id / PW) * PATCH, out = [], g = 1.12, n = Math.floor(PATCH / g); if (maskAt(X + 16, Z + 16) < -30) return new Float32Array(0);
     for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
-        const I = id * 64 + i, J = j + 1000, x = X + (i + hash(I, J, 1)) * g, z = Z + (j + hash(I, J, 2)) * g; if (x > BOX[2] - 4 || z > BOX[3] - 4 || maskAt(x, z) < 1) continue; const e = offRoad(x, z); if (e < 1.45) continue; const y = foot(x, z); if (y < 1.2) continue; const s = toStream(x, z)[0]; if (s < BED + 0.6) continue;
+        const I = id * 64 + i, J = j + 1000, x = X + (i + hash(I, J, 1)) * g, z = Z + (j + hash(I, J, 2)) * g; if (x > BOX[2] - 4 || z > BOX[3] - 4 || maskAt(x, z) < 1) continue; const e = offRoad(x, z); if (e < 1.45 || outside(x, z) < 0.8 || offPlaza(x, z) < 0.5) continue; const y = foot(x, z); if (y < 1.2) continue; const s = toStream(x, z)[0]; if (s < BED + 0.6) continue;
         const slope = slopeAt(x, z); if (slope > 1.5) continue; const open = 1 - wood(x, z), sun = Math.max(ss((11 - e) / 8), open), patch = noise(x / 8, z / 8, 40), p = hash(I, J, 3), k = hash(I, J, 4); let kind = null, size = 0.75 + 0.55 * hash(I, J, 5);
         if (p < (0.62 * sun * (0.30 + patch) + 0.07) * thin * (slope > 0.9 ? 0.3 : 1)) kind = k < 0.62 ? 'grass' : k < 0.9 ? 'grass2' : 'reed'; else if (e > VERGE + 0.6) { const q = hash(I, J, 6); if (q < 0.020 * thin) kind = k < 0.5 ? 'bush' : 'bush2'; else if (q < 0.030 * thin && open < 0.5) kind = 'fern'; else if (e > 4 && q < 0.0325) kind = 'log'; else if (q < (s < 9 ? 0.25 : slope > 0.8 ? 0.075 : 0.040)) kind = e > 4 && k < 0.45 ? 'rock' : 'rock2'; }
         if (!kind || others.length && apart(others, x, z) < 7) continue; out.push(x, y - 0.03 - (kind === 'rock' ? 0.3 * slope : 0), z, size * (kind === 'rock' ? 0.7 + 0.9 * k : 1), hash(I, J, 7) * TAU, 0, hash(I, J, 8), KIND[kind]);

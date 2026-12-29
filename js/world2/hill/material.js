@@ -33,13 +33,19 @@ varying vec4 vTone, vMat;
 varying vec2 vUvw;`;
 const GROUND_VERT = `
 attribute vec4 aMat;
+#ifdef CABIN
+attribute vec4 iAt; attribute vec2 iWay;      // x, floor, z, doors; its way (ride.js)
+#endif
 ${VARY}
 #include <common>
 #include <fog_pars_vertex>
 #include <shadowmap_pars_vertex>
 void main() {
     vec4 worldPosition = vec4( position, 1.0 ); vec3 worldNormal = normalize( normal );
-    vWorld = position; vNorm = worldNormal; vTone = color; vMat = aMat; vUvw = uv;
+#ifdef CABIN
+    float leaf = aMat.w > 1.5 ? 0.6 : aMat.w > 0.5 ? - 0.6 : 0.0; vec3 q_ = position + vec3( leaf * iAt.w, 0.0, 0.0 ); worldPosition.xyz = iAt.xyz + vec3( q_.x * iWay.x - q_.z * iWay.y, q_.y, q_.x * iWay.y + q_.z * iWay.x ); worldNormal = vec3( worldNormal.x * iWay.x - worldNormal.z * iWay.y, worldNormal.y, worldNormal.x * iWay.y + worldNormal.z * iWay.x );
+#endif
+    vWorld = worldPosition.xyz; vNorm = worldNormal; vTone = color; vMat = aMat; vUvw = uv;
     vec4 mvPosition = viewMatrix * worldPosition; vView = mvPosition.xyz;
     // Things that lie flat on one another: the upper one a hair nearer to the eye, at the same place of the picture.
     float up = aMat.x > 2.5 ? 0.0 : aMat.x > 1.5 ? 1.2 : aMat.x > 0.5 ? 2.4 : 0.0, away = max( - mvPosition.z, 0.6 );
@@ -98,8 +104,40 @@ vec3 ground( vec4 tone, vec3 N, float dist, float field ) {
     // At the rim the plain green and yellow of the island.
     float y = vWorld.y; vec3 plain = mix( mix( vec3( 0.17, 0.32, 0.09 ), vec3( 0.39, 0.38, 0.13 ), smoothstep( 10.0, 50.0, y ) ), vec3( 0.12, 0.19, 0.075 ), smoothstep( 65.0, 145.0, y ) ) * 0.62; g = mix( mix( plain, g, max( bare, 0.0 ) ), g, field ); return g * mix( 0.42 + 0.58 * tone.a, 0.25 + 0.95 * tone.a, bare );
 }
+// What the mason and the roofer made (masonry.js): stones, bricks, slates, leaded glass, gilding, clipped green. uv in metres on the face;
+// what is smaller than a pixel fades to its mean. tint: colour of what it mirrors.
+float joints( vec2 u, vec2 half_, vec2 w ) { vec2 e = min( u, 1.0 - u ), g = smoothstep( half_ - 0.4 * w, half_ + w, e ); return 1.0 - min( g.x, g.y ); }
+vec3 masonry( float kind, vec3 c, vec2 p, float dist, inout float shine, inout vec3 glow, inout vec3 tint ) {
+    vec4 a = texture2D( uNoise, p / 3.7 ); c *= c;
+#ifndef PLAIN
+    vec4 b = texture2D( uNoise, vec2( p.x / 2.6, p.y / 29.0 ) );      // rain has run down the walls
+#else
+    vec4 b = vec4( 0.5 );
+#endif
+    if ( kind < 7.5 ) {
+        float h = vMat.y / 100.0, rough = vMat.z / 255.0; c *= 1.0 + rough * ( 0.42 * ( a.g - 0.5 ) + 0.30 * ( a.r - 0.5 ) ) - 0.20 * smoothstep( 0.52, 0.85, b.g ) * min( 1.0, 2.0 * rough );
+        if ( h > 0.0 ) {
+            vec2 s = vec2( h * 1.9, h ), q = p / s, w = fwidth( q ); float r = floor( q.y ), far_ = 1.0 - smoothstep( 0.22, 0.75, max( w.x, w.y ) ); q.x += 0.5 * mod( r, 2.0 ) + 0.34 * hash( vec2( r, 3.0 ) ); vec2 u = fract( q ); float one = hash( vec2( floor( q.x ), r ) ), two = fract( one * 7.7 );
+            c *= mix( vec3( 1.0 ), vec3( 0.87 + 0.22 * one, 0.87 + 0.21 * one, 0.86 + 0.18 * one + 0.03 * two ), far_ * ( 0.45 + 0.9 * rough ) ); c *= 1.0 - joints( u, vec2( 0.011 ) / s, w ) * 0.36 * far_; c *= 1.0 + 0.11 * far_ * ( smoothstep( 0.80, 0.97, u.y ) - smoothstep( 0.20, 0.03, u.y ) );
+        }
+    } else if ( kind < 8.5 ) {
+        vec2 s = vec2( 0.44, 0.155 ), q = p / s, w = fwidth( q ); float r = floor( q.y ), far_ = 1.0 - smoothstep( 0.25, 0.8, w.y ), head = mod( r, 2.0 ); q.x = q.x * ( 1.0 + head ) + 0.5 * head + 0.25; vec2 u = fract( q ), i = vec2( floor( q.x ), r ); float one = hash( i );
+        // Burnt bricks draw a net of lozenges over the wall.
+        vec2 m = vec2( ( i.x + 0.5 ) / ( 1.0 + head ) * s.x, r * s.y ), d = abs( fract( vec2( m.x + m.y, m.x - m.y ) / 2.6 ) - 0.5 ); float net = smoothstep( 0.075, 0.055, min( d.x, d.y ) );
+        c *= mix( 0.94, ( 0.74 + 0.50 * one ) * ( 1.0 - 0.42 * net ), far_ ) * ( 1.0 + 0.5 * ( a.g - 0.5 ) ) * ( 1.0 - 0.22 * smoothstep( 0.5, 0.85, b.g ) ); c = mix( c, vec3( 0.52, 0.46, 0.38 ), joints( u, vec2( 0.018, 0.05 ), w * vec2( 1.0 + head, 1.0 ) ) * 0.55 * far_ + 0.05 * ( 1.0 - far_ ) );
+    } else if ( kind < 9.5 ) {
+        vec2 q = p / vec2( 0.30, 0.24 ), w = fwidth( q ); float r = floor( q.y ), far_ = 1.0 - smoothstep( 0.25, 0.9, max( w.x, w.y ) ); q.x += 0.5 * mod( r, 2.0 ); vec2 u = fract( q ); float bow = u.x - 0.5, y = u.y - 1.5 * bow * bow; if ( y < 0.0 ) { r -= 1.0; q.x += 0.5; } float one = hash( vec2( floor( q.x ), r ) );
+        c *= mix( 1.0, ( 0.72 + 0.56 * one ) * ( y < 0.0 ? 0.86 : 0.55 + 0.45 * smoothstep( 0.0, 0.16 + w.y, y ) ), far_ ) * ( 1.0 + 0.55 * ( a.g - 0.5 ) + 0.4 * ( b.g - 0.5 ) ); c = mix( c, c * vec3( 0.86, 1.08, 0.92 ), step( 0.86, one ) * far_ ); shine = 0.10 + 0.05 * one * far_;
+    } else if ( kind < 10.5 ) {
+        float seed = vMat.y; vec2 q = vec2( p.x + p.y * 0.62, p.x - p.y * 0.62 ) / 0.27, w = fwidth( q ); float far_ = 1.0 - smoothstep( 0.2, 0.7, max( w.x, w.y ) ), lead = joints( fract( q ), vec2( 0.035 ), w ) * far_, pane = hash( floor( q ) + seed ), lit = step( 0.30, hash( vec2( seed, 7.0 ) ) ) * ( vMat.z > 127.0 ? 0.4 : 1.0 );
+        c *= ( 0.55 + 0.5 * mix( 0.5, pane, far_ ) ) * ( 1.0 - 0.75 * lead ); shine = ( 0.62 + 0.25 * ( pane - 0.5 ) * far_ ) * ( 1.0 - lead ); tint = vec3( 0.86, 0.93, 1.0 );
+        glow = mix( vec3( 1.0, 0.56, 0.22 ), vec3( 1.0, 0.70, 0.40 ), hash( vec2( seed, 3.0 ) ) ) * lit * uNight * ( 0.95 + 0.35 * mix( 0.5, pane, far_ ) ) * ( 1.0 - 0.85 * lead ) * ( 0.75 + 0.35 * smoothstep( 3.5, 0.0, p.y ) );
+    } else if ( kind < 11.5 ) { shine = 0.85; tint = c * 1.25; c *= 0.55; }
+    else { float leaf = vMat.y > 0.5 ? a.r : a.g; c *= 0.62 + 0.75 * leaf + 0.35 * ( texture2D( uNoise, vWorld.xz / 1.3 + vWorld.y ).r - 0.5 ); }
+    return c;
+}
 void main() {
-    float kind = floor( vMat.x + 0.5 ), dist = length( vView ); vec3 N = normalize( vNorm ), V = normalize( cameraPosition - vWorld ), c, glow = vec3( 0.0 ); float lamp = 0.0, shine = 0.0, back = 0.0, field = 1.0, shadow = getShadowMask(); bool phone = uReach.w > 0.5;
+    float kind = floor( vMat.x + 0.5 ), dist = length( vView ); vec3 N = normalize( vNorm ), V = normalize( cameraPosition - vWorld ), c, glow = vec3( 0.0 ); float lamp = 0.0, shine = 0.0, back = 0.0, field = 1.0, shadow = getShadowMask(); bool phone = uReach.w > 0.5; vec3 tint = vec3( 1.0 );
     if ( kind < 0.5 ) {
         lamp = vMat.y / 255.0; field = vMat.z / 255.0; c = ground( vTone, N, dist, field );
         // The shadow map knows the slope without its rocks: on a cliff its shadow would be stripes.
@@ -123,6 +161,10 @@ void main() {
                     c = mix( c, mix( setts, slab, flag ), on ); back *= 1.0 - on; shine *= 1.0 - 0.6 * on;
                 }
             }
+        } else if ( vMat.y > 1.5 ) {
+            // Setts of the castle: small stones in rows, darker in the tracks of the wheels.
+            vec2 q = vUvw / vec2( 0.21, 0.165 ), k = fwidth( q ); float r = floor( q.y ), far_ = 1.0 - smoothstep( 0.25, 0.8, max( k.x, k.y ) ); q.x += 0.5 * mod( r, 2.0 ) + 0.2 * hash( vec2( r, 1.0 ) ); float one = hash( vec2( floor( q.x ), r ) );
+            c = mix( vec3( 0.275, 0.245, 0.205 ), vec3( 0.335, 0.300, 0.250 ), b.g ) * ( 0.80 + 0.40 * mix( 0.5, one, far_ ) + 0.24 * ( a.r - 0.5 ) ) * ( 1.0 - 0.52 * joints( fract( q ), vec2( 0.06, 0.075 ), k ) * far_ ); c = mix( c, vec3( 0.42, 0.15, 0.030 ), smoothstep( 0.62, 0.8, leaves ) * 0.55 );
         } else {
             vec2 q = vMat.y > 0.5 ? vWorld.xz / 1.25 : vec2( o / 1.2, vUvw.y / 1.6 ), i = floor( q ), u = abs( fract( q ) - 0.5 ); float tile = hash( i ), gap = smoothstep( 0.5 - 0.02 - 0.9 * fwidth( q.y ), 0.5, max( u.x, u.y ) ) * smoothstep( 60.0, 15.0, dist );
             c = vec3( 0.42, 0.355, 0.265 ) * ( 0.74 + 0.30 * tile * smoothstep( 90.0, 20.0, dist ) + 0.28 * a.r + 0.2 * ( b.g - 0.5 ) ) * ( 1.0 - 0.45 * gap ); c = mix( c, vec3( 0.42, 0.15, 0.030 ), smoothstep( 0.45, 0.7, leaves ) * 0.8 );
@@ -131,10 +173,11 @@ void main() {
     else if ( kind < 3.5 ) { vec2 q = vec2( dot( vWorld.xz, vec2( N.z, - N.x ) ) + vWorld.x * 0.2, vWorld.y + vWorld.z * 0.2 ); vec4 a = texture2D( uNoise, q / 3.1 ); c = vTone.rgb * vTone.rgb * ( 1.0 - vMat.z / 255.0 * ( 0.55 * a.r + 0.35 * ( 1.0 - smoothstep( 0.0, 0.25, a.b ) ) ) ); shine = vMat.y / 255.0 * 0.5; }
     else if ( kind < 4.5 ) { c = vTone.rgb * vTone.rgb; glow = c * uNight * 0.10; back = 0.55; }
     else if ( kind < 5.5 ) { c = vTone.rgb; back = 6.0; glow = c * uNight * 0.05; }
-    else { c = vTone.rgb; glow = c * ( 0.25 + 9.0 * uNight ); }
+    else if ( kind < 6.5 ) { c = vTone.rgb; glow = c * ( 0.25 + 9.0 * uNight ); }
+    else { lamp = vTone.a; c = masonry( kind, vTone.rgb, vUvw, dist, shine, glow, tint ); }
     vec3 sun = uSunCol * mix( vec3( 1.0 ), LOWSUN, field ), light = mix( uGround, uSky, 0.5 * N.y + 0.5 ) * 1.2 + sun * 0.075 + sun * max( dot( N, uSunDir ), 0.0 ) * shadow + WARM * uNight * ( lamp * 1.7 + 0.012 ) + vec3( 0.022, 0.030, 0.044 ) * uNight;
     light += headlights( vView, normalize( ( viewMatrix * vec4( N, 0.0 ) ).xyz ), 0.0, back );
-    c = c * light + glow; if ( shine > ( phone ? 0.06 : 0.0 ) ) { float g = 1.0 - max( dot( N, V ), 0.0 ), g2 = g * g; c += min( skyAt( reflect( - V, N ) ), vec3( 2.0 ) ) * shine * ( 0.25 + 0.75 * g2 * g2 ); }
+    c = c * light + glow; if ( shine > ( phone ? 0.06 : 0.0 ) ) { float g = 1.0 - max( dot( N, V ), 0.0 ), g2 = g * g; c += min( skyAt( reflect( - V, N ) ), vec3( 2.0 ) ) * tint * shine * ( 0.25 + 0.75 * g2 * g2 ); }
     gl_FragColor = vec4( c, 1.0 );
 #include <tonemapping_fragment>
 #include <colorspace_fragment>
@@ -234,6 +277,10 @@ ${mode === 'near' ? `    // A spray seen from its edge is only a streak: it give
 #include <colorspace_fragment>
 #include <fog_fragment>
 }`;
+// The shadow of what is built, from its coarsest form, a little thinner than what one sees.
+const SOLID_VERT = 'void main() { gl_Position = projectionMatrix * viewMatrix * vec4( position - normalize( normal ) * 0.14, 1.0 ); }', SOLID_FRAG = `
+#include <packing>
+void main() { gl_FragColor = packDepthToRGBA( gl_FragCoord.z ); }`;
 // Shadows: the picture of the tree on a card across the light.
 const SHADE_VERT = `
 precision highp usampler2D;
@@ -304,7 +351,7 @@ export function createMaterials(T, { sizes, base, quads, plain = false }) {     
         uNoise: { value: null }, uSheet: { value: null }, uFar: { value: null }, uShapes: { value: null }, uSoft: { value: 0 }, uReach: { value: new T.Vector4(35, 120, 50, 0) }, uWind: { value: new T.Vector3(0.83, 0.55, 1) }, uBase: { value: base }, uSize: { value: Array.from({ length: 16 }, (_, i) => sizes[i] || new T.Vector2()) } };
     const make = (name, vert, frag, options = {}, lights = true) => new T.ShaderMaterial({ name: 'W2 hill ' + name, uniforms: { ...T.UniformsUtils.merge([T.UniformsLib.fog, lights ? T.UniformsLib.lights : {}]), ...S }, vertexShader: vert, fragmentShader: frag, lights, fog: true, ...options });
     const leaf = (mode, n) => make(mode, PULL(mode), LEAF_FRAG(mode), { side: T.DoubleSide, defines: { ...(n ? { QUADS: n } : {}), ...(plain ? { PLAIN: 1 } : {}) } });
-    return { shared: S, ground: make('ground', GROUND_VERT, GROUND_FRAG, { vertexColors: true, defines: plain ? { PLAIN: 1 } : {} }), near: leaf('near', quads[0]), mid: leaf('mid', quads[1]), low: leaf('low', quads[2]), far: leaf('far', 0),
+    return { shared: S, ground: make('ground', GROUND_VERT, GROUND_FRAG, { vertexColors: true, defines: plain ? { PLAIN: 1 } : {} }), cabin: make('cabin', GROUND_VERT, GROUND_FRAG, { vertexColors: true, defines: { CABIN: 1, ...(plain ? { PLAIN: 1 } : {}) } }), solid: new T.ShaderMaterial({ name: 'W2 hill solid', uniforms: {}, vertexShader: SOLID_VERT, fragmentShader: SOLID_FRAG }), near: leaf('near', quads[0]), mid: leaf('mid', quads[1]), low: leaf('low', quads[2]), far: leaf('far', 0),
         water: make('water', WATER_VERT, WATER_FRAG, { transparent: true, depthWrite: false, side: T.DoubleSide }, false), shade: new T.ShaderMaterial({ name: 'W2 hill shade', uniforms: S, vertexShader: SHADE_VERT, fragmentShader: SHADE_FRAG, side: T.DoubleSide }), ghost: new T.MeshBasicMaterial({ colorWrite: false, depthWrite: false }) };
 }
 const once = t => { t.onUpdate = () => { t.image = { ...t.image, data: null }; t.mipmaps = []; t.onUpdate = null; }; t.needsUpdate = true; return t; };      // the bytes live on the GPU only

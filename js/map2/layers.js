@@ -56,7 +56,14 @@ export function* compile([kind,m], project) {
             const [a,b,c,d]=m.tint.box;
             path([[a,c],[b,c],[b,d],[a,d]],0,'rgba(109,152,133,.58)',0,true);
             oval(...m.lake,3,sea);
-        } else if(kind==='hill') path(m.region,0,'rgba(196,132,62,.55)',0,true);
+        } else if(kind==='hill') {
+            path(m.region,0,'rgba(196,132,62,.55)',0,true);
+            // T-057: the castle, the squares before the cable car, its rope.
+            for(const p of m.castle) path(p,3,pavement,0,true);
+            for(const p of m.squares) path(p,3,pavement,0,true);
+            for(const p of m.houses) path(p,6,roof,0,true);
+            path(m.cable,8,'#b3342b',2);
+        }
         else for(const [p] of m.areas) path(p,3,pavement,0,true);
     }
     return {groups,roads,vertices};
