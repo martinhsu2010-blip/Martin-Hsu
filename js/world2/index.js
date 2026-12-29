@@ -261,8 +261,10 @@ function landMask(grid, river2EndX, towns = TOWNS.map(t => t.map)) {
     draw.hill = map => {
         const { box: [x0, x1, z0, z1], colour, inside } = map.tint, a = Math.floor((x0 - left) / px), b = Math.floor((z0 - top) / px), patch = ctx.getImageData(a, b, Math.ceil((x1 - x0) / px) + 1, Math.ceil((z1 - z0) / px) + 1), d = patch.data;
         for (let j = 0, k = 0; j < patch.height; j++) for (let i = 0; i < patch.width; i++, k += 4) if (!(d[k] === 24 && d[k + 1] === 62 && d[k + 2] === 92) && inside(left + (a + i + 0.5) * px, top + (b + j + 0.5) * px)) for (let c = 0; c < 3; c++) d[k + c] = 0.45 * d[k + c] + 0.55 * colour[c];
-        ctx.putImageData(patch, a, b);
-        for (const [cls, P] of map.roads) { [ctx.lineWidth, ctx.strokeStyle] = MAP_ROADS[cls]; ctx.beginPath(); P.forEach(([x, z], i) => i ? ctx.lineTo((x - left) / px, (z - top) / px) : ctx.moveTo((x - left) / px, (z - top) / px)); ctx.stroke(); }
+        ctx.putImageData(patch, a, b); const trace = P => { ctx.beginPath(); P.forEach(([x, z], i) => i ? ctx.lineTo((x - left) / px, (z - top) / px) : ctx.moveTo((x - left) / px, (z - top) / px)); };
+        for (const [cls, P] of map.roads) { [ctx.lineWidth, ctx.strokeStyle] = MAP_ROADS[cls]; trace(P); ctx.stroke(); }
+        ctx.fillStyle = 'rgb(222,214,196)'; for (const P of [...map.castle, ...map.squares]) { trace(P); ctx.fill(); } ctx.fillStyle = 'rgb(96,112,138)'; for (const P of map.houses) { trace(P); ctx.fill(); }
+        ctx.lineWidth = 0.8; ctx.strokeStyle = 'rgb(179,52,43)'; trace(map.cable); ctx.stroke();
     };
     // T-032 L3b-1 (?cbd=1): the great river, its walks and its island.
     draw.river = ({ water, walks, island }) => {
@@ -670,7 +672,7 @@ export function installWorld2({ THREE, CANNON, scene, physicsWorld, material, pr
     // T-057: the southwest mountain, streamed like the forest.
     let hill = null;
     const loadHill = () => import('./hill/index.js').then(m => {
-        hill = m.installHill({ THREE, CANNON, scene, physicsWorld, profile, material: rails.material, sunVector, sunLight, bodyCap, sky, roads: [...NETWORK.roads.map(r => ({ half: r.half, pts: r.pts })), ...UPTOWN.ALL.map(s => ({ half: s.b, pts: s.line }))] });
+        hill = m.installHill({ THREE, CANNON, scene, physicsWorld, profile, material: rails.material, sunVector, sunLight, bodyCap, sky, player, playing: state, showBanner, roads: [...NETWORK.roads.map(r => ({ half: r.half, pts: r.pts })), ...UPTOWN.ALL.map(s => ({ half: s.b, pts: s.line }))] });
         PLACES.teleports.push({ id: 'HILL', label: hill.label, x: hill.spawn[0], z: hill.spawn[1], h: hill.spawn[2], icon: hill.icon });
         drawLand.hill(hill.map);
     }).catch(e => console.error('hill', e));
@@ -791,6 +793,7 @@ export function installWorld2({ THREE, CANNON, scene, physicsWorld, material, pr
             if (west) west.clampCamera(p, focus.x, focus.y + (driving ? 1.1 : 1.55), focus.z);
             if (east) east.clampCamera(p, focus.x, focus.y + (driving ? 1.1 : 1.55), focus.z);
             if (north) north.clampCamera(p, focus.x, focus.y + (driving ? 1.1 : 1.55), focus.z);
+            if (hill) hill.clampCamera(p, focus.x, focus.y + (driving ? 1.1 : 1.55), focus.z);
             p.y = Math.max(p.y, landAt(p.x,p.z) + .6);
             // The land behind a quay wall is hollow: the camera stays above the walk, not above the terrain.
             if (RIVER_PLAN && p.y < 3) { const f = floorAt(p.x, p.z); if (f !== null) p.y = Math.max(p.y, f + .5); }

@@ -6,12 +6,13 @@
 // Where the mountain draws its ground (`mask` > 0) the island's terrain lies below it.
 import { WAYS } from './line.js';
 import { noise } from '../forest/random.js';
+import { DRIVES, CASTLE as PLACE, castleFloor, crag, outside, PLAZAS, TERRACE, CABLE, toCable, ropeAt, ringOut, plazaEdge } from './summit.js';
 
-export const FILES = ['data', 'line', 'land', 'plan', 'shapes', 'ground', 'paint', 'trees', 'material', 'jobs', 'worker', 'water', 'index'].map(f => 'hill/' + f + '.js').concat('forest/random.js', 'tokyo/arena.js', 'resort/codec.js', 'forest/trees.js', 'forest/paint.js', 'cbd/material.js', 'bay/material.js');
+export const FILES = ['data', 'line', 'summit', 'masonry', 'castle', 'cable', 'ride', 'walls', 'land', 'plan', 'shapes', 'ground', 'paint', 'trees', 'material', 'jobs', 'worker', 'water', 'index'].map(f => 'hill/' + f + '.js').concat('forest/random.js', 'tokyo/arena.js', 'resort/codec.js', 'forest/trees.js', 'forest/paint.js', 'cbd/material.js', 'bay/material.js');
 export const BOX = [-1620, 324, -724, 1412], S = 4, G = { x0: BOX[0], z0: BOX[1], step: S, nx: (BOX[2] - BOX[0]) / S + 1, nz: (BOX[3] - BOX[1]) / S + 1 };
 export const HALF = 5, VERGE = 2.2, BANK = 3.6, KERB = 1.2;      // half the carriageway; stone shoulder and grass beside it; the slope to the ground; width of the shoulder
 export const REGION = [[-1614, 404], [-1216, 404], [-1216, 336], [-1060, 336], [-930, 372], [-862, 412], [-848, 440], [-856, 492], [-842, 550], [-803, 592], [-769, 625], [-765, 698], [-798, 765], [-843, 846], [-891, 937], [-918, 1008], [-920, 1040], [-921.5, 1090], [-918, 1160], [-926, 1230], [-1040, 1334], [-1112, 1352], [-1230, 1262], [-1400, 1250], [-1540, 1210], [-1614, 1090]];
-export const CASTLE = { x: -1397, z: 1030, r: 62 };      // stage B builds it here; until then a meadow
+export const CASTLE = PLACE;
 export const SPRING = [[-1322, 1008], [-1331, 1036], [-1326, 1064], [-1333, 1092], [-1337, 1120], [-1343, 1142], [-1346, 1160], [-1348, 1174]], BED = 2.6;      // the stream from its spring to the lip of the cliff; half its bed
 const hyp = Math.hypot;
 export const clamp = (v, a, b) => v < a ? a : v > b ? b : v, ss = t => { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); }, mix = (a, b, t) => a + (b - a) * t;
@@ -25,7 +26,7 @@ function build(id, P, i) {
     for (let k = 0; k <= n; k++) { const a = loop && k === 0 ? n - 1 : Math.max(0, k - 1), b = loop && k === n ? 1 : Math.min(n, k + 1), u = r.x[b] - r.x[a], v = r.z[b] - r.z[a], l = hyp(u, v); r.tx[k] = u / l; r.tz[k] = v / l; }
     return r;
 }
-export const roads = Object.entries(WAYS).map(([id, P], i) => build(id, P, i)), ROAD = Object.fromEntries(roads.map(r => [r.id, r]));
+export const roads = Object.entries({ ...WAYS, ...DRIVES }).map(([id, P], i) => build(id, P, i)), ROAD = Object.fromEntries(roads.map(r => [r.id, r]));
 const row = (r, q) => { let a = 0, b = r.n; q = clamp(q, 0, r.len); while (b - a > 1) { const m = a + b >> 1; if (r.s[m] <= q) a = m; else b = m; } return a; };
 export const heightOn = (r, q) => { const i = row(r, q); return r.y[i] + (r.y[i + 1] - r.y[i]) * clamp((q - r.s[i]) / (r.s[i + 1] - r.s[i]), 0, 1); };
 export function along(r, q) { const i = row(r, q), f = clamp((q - r.s[i]) / (r.s[i + 1] - r.s[i]), 0, 1); let tx = mix(r.tx[i], r.tx[i + 1], f), tz = mix(r.tz[i], r.tz[i + 1], f); const l = hyp(tx, tz); tx /= l; tz /= l; return { x: mix(r.x[i], r.x[i + 1], f), z: mix(r.z[i], r.z[i + 1], f), y: mix(r.y[i], r.y[i + 1], f), tx, tz, nx: -tz, nz: tx, g: (r.y[i + 1] - r.y[i]) / (r.s[i + 1] - r.s[i]) }; }
@@ -45,10 +46,12 @@ export function nearestOn(r, x, z) { let b = 1e9, q = 0; for (let i = 0; i < r.n
 // ---- what is special along the way
 // Where a road comes to the loop: q of the loop, the end of the road, its way out. The paving opens in a round corner.
 const CORNER = 9;
-export const JOINS = [['up', 1], ['down', 0]].map(([id, end]) => { const r = ROAD[id], k = end ? r.n : 0, [q] = nearestOn(ROAD.loop, r.x[k], r.z[k]), a = along(ROAD.loop, q), side = Math.sign((r.tx[k] * a.nx + r.tz[k] * a.nz) * (end ? -1 : 1)); return { r, end, q, side }; });
+export const JOINS = [['up', 1], ['down', 0], ['ascent', 0], ['descent', 1]].map(([id, end]) => { const r = ROAD[id], k = end ? r.n : 0, [q] = nearestOn(ROAD.loop, r.x[k], r.z[k]), a = along(ROAD.loop, q), side = Math.sign((r.tx[k] * a.nx + r.tz[k] * a.nz) * (end ? -1 : 1)); return { r, end, q, side }; });
 for (const j of JOINS) for (const c of [0, ROAD.loop.len]) ROAD.loop.cuts.push([j.side, j.q + c - HALF - CORNER, j.q + c + HALF + CORNER], [j.side, j.q - c - HALF - CORNER, j.q - c + HALF + CORNER]);
 // Places to stop and look, on the outer side of a bend: [road, near which point, name].
 export const LOOKOUTS = [['up', -893, 588, ['North Lookout', '北望觀景台']], ['up', -1459, 655, ['Harbour Lookout', '海港觀景台']], ['up', -1444, 836, ['Cliff Lookout', '斷崖觀景台']]].map(([id, x, z, name]) => { const r = ROAD[id], [q] = nearestOn(r, x, z), a = along(r, q - 8), b = along(r, q + 8), side = a.tx * b.tz - a.tz * b.tx > 0 ? -1 : 1; r.bays.push({ q, side, long: 25, deep: 12.5 }); const m = along(r, q); return { r, q, side, name, x: m.x + m.nx * side * (HALF + 6), z: m.z + m.nz * side * (HALF + 6), a: Math.atan2(m.nx * side, m.nz * side) }; });
+// Bays before the stations of the cable car: one stops there beside the way and drives on.
+for (const [id, x, z, long, deep] of [['up', -1305.5, 418.5, 13, 5.5], ['loop', -1406, 950, 19, 5]]) { const r = ROAD[id], [q] = nearestOn(r, x, z), a = along(r, q); r.bays.push({ q, side: (x - a.x) * a.nx + (z - a.z) * a.nz > 0 ? 1 : -1, long, deep }); }
 // Metres of paving beyond the carriageway on one side (-1, 1).
 export function extra(r, q, side) {
     let w = 0; for (const b of r.bays) if (b.side === side) { const t = (q - b.q) / b.long; if (t > -1 && t < 1) { const c = 1 - t * t; w = Math.max(w, b.deep * c * (0.35 + 0.65 * c)); } }
@@ -62,6 +65,8 @@ export const gateAt = (r, q) => { for (const g of GATES) if (g.r === r) { const 
 // Half the carriageway, the width of its stone shoulder.
 export const halfAt = (r, q) => { const a = gateAt(r, q); return a ? mix(a[0].half, HALF, ss(a[1] / a[0].long)) : HALF; }, kerbAt = (r, q) => { const a = gateAt(r, q); return a ? mix(CURB, KERB, ss(a[1] / 24)) : KERB; };
 export const edgeAt = (r, q, side) => halfAt(r, q) + extra(r, q, side);
+const CASTLE_END = { ascent: 1, descent: 0 };
+export const atWalls = (r, q) => r.id in CASTLE_END ? CASTLE_END[r.id] ? r.len - q : q : 1e9;      // metres to where a drive meets the walls of the castle
 export const cutAt = (r, q, side) => { for (const c of r.cuts) if (c[0] === side && q > c[1] && q < c[2]) return true; return false; };
 // Spans: between them the road is a deck and the ground below goes its own way.
 const span = (id, a, b, kind) => { const r = ROAD[id], s = { r, kind, a: nearestOn(r, ...a)[0], b: nearestOn(r, ...b)[0], y: 0 }; if (s.a > s.b) [s.a, s.b] = [s.b, s.a]; r.spans.push(s); return s; };
@@ -112,13 +117,18 @@ export function dig(terrain) {
     const rise = membrane(soft, M);
     for (let j = 0, k = 0; j < nz; j++) for (let i = 0; i < nx; i++, k++) H[k] = M[k] > 0 ? soft[k] + rise(i, j) * ss(M[k] / 12) : Raw[k];
     // Knolls and hollows, away from the road.
-    const E = new Float32Array(K).fill(60); for (let j = 0, k = 0; j < nz; j++) for (let i = 0; i < nx; i++, k++) { if (M[k] <= 0) continue; const x = G.x0 + i * S, z = G.z0 + j * S; for (const h of near(x, z)) if (h.d < 1e8) E[k] = Math.min(E[k], h.d - edgeAt(h.r, h.q, h.o < 0 ? -1 : 1)); const f = ss((M[k] - 6) / 30) * ss((E[k] - 6) / 14) * ss((H[k] - 4) / 10) * ss((hyp(x - CASTLE.x, z - CASTLE.z) - 50) / 40); if (f > 0) H[k] += f * ((noise(x / 31, z / 31, 90) - 0.5) * 5.5 + (noise(x / 12, z / 12, 91) - 0.5) * 2.4); }
+    const E = new Float32Array(K).fill(60); for (let j = 0, k = 0; j < nz; j++) for (let i = 0; i < nx; i++, k++) { if (M[k] <= 0) continue; const x = G.x0 + i * S, z = G.z0 + j * S; for (const h of near(x, z)) if (h.d < 1e8) E[k] = Math.min(E[k], h.d - edgeAt(h.r, h.q, h.o < 0 ? -1 : 1)); const f = ss((M[k] - 6) / 30) * ss((E[k] - 6) / 14) * ss((H[k] - 4) / 10) * ss((outside(x, z) - 8) / 26) * ss((offPlaza(x, z) - 3) / 14); if (f > 0) H[k] += f * ((noise(x / 31, z / 31, 90) - 0.5) * 5.5 + (noise(x / 12, z / 12, 91) - 0.5) * 2.4); }
+    // The crag of the castle.
+    for (let j = 0, k = 0; j < nz; j++) for (let i = 0; i < nx; i++, k++) { const x = G.x0 + i * S, z = G.z0 + j * S; if (outside(x, z) > 46) continue; H[k] = crag(x, z, H[k], heightOn(ROAD.loop, nearestOn(ROAD.loop, x, z)[0]), noise(x / 11, z / 11, 95)); }
     // Beds: the level of the road under it, a slope beside it as long as it is high. Between two legs both count, by their nearness.
     for (let j = 0, k = 0; j < nz; j++) for (let i = 0; i < nx; i++, k++) {
         if (M[k] <= -1) continue; const x = G.x0 + i * S, z = G.z0 + j * S; let W = 0, Y = 0, keep = 1, close = 1e9;
         for (const h of near(x, z)) { if (h.d > 1e8 || spanAt(h.r, h.q)) continue; const e = h.d - edgeAt(h.r, h.q, h.o < 0 ? -1 : 1) - VERGE, y = heightOn(h.r, h.q), far = clamp(6 + 1.5 * Math.abs(H[k] - y), 6, 15), f = e <= 0 ? 1 : 1 - ss(e / far); if (f <= 0) continue; const w = f / Math.max(0.35, e + 0.35) ** 2; W += w; Y += w * y; keep *= 1 - f; close = Math.min(close, e); }
         if (W > 0) { H[k] = mix(Y / W, H[k], keep); if (close < 7) H[k] -= 0.62 * (1 - ss((close - 0.4) / 6)) * ss((M[k] + 1) / 4); }
     }
+    // The squares of the cable car lie on their ground, which rises or falls from their rims; no slope stands in the way of a cabin.
+    for (let j = 0, k = 0; j < nz; j++) for (let i = 0; i < nx; i++, k++) { const x = G.x0 + i * S, z = G.z0 + j * S; if (M[k] <= 0) continue; const e = offPlaza(x, z), p = plazaNear; if (e < 26) { let d = 1e9; for (const h of near(x, z)) if (h.d < 1e8) d = Math.min(d, h.d - edgeAt(h.r, h.q, h.o < 0 ? -1 : 1)); if (d > KERB) { const Y = d < 9 ? plazaLevel(p, x, z) - 0.9 : p.level - 0.9, f = Math.max(0, e - 0.5); H[k] = clamp(H[k], Y - (e < 1 ? 0 : 0.6 + f * 0.62), Y + f * 0.95); } }
+        const [a, b] = toCable(x, z), w = Math.abs(b); if (a > 0 && a < CABLE.len && w < 16) H[k] = Math.min(H[k], Math.max(ropeAt(a) - CABLE.hang - 3.4 + Math.max(0, w - 6) * 0.9, a < CABLE.front + 3 ? CABLE.low - 0.9 : a > CABLE.len - CABLE.front - 1 ? CABLE.high - 0.9 : -99)); }
     // Room under the decks.
     for (const s of SPANS) if (s.kind === 'viaduct') for (let q = s.a; q <= s.b; q += 2) { const p = along(s.r, q), free = Math.min(q - s.a, s.b - q), low = p.y - mix(0.9, 5.5, ss(free / 22)), a = Math.round((p.x - G.x0) / S), b = Math.round((p.z - G.z0) / S); for (let j = b - 4; j <= b + 4; j++) for (let i = a - 4; i <= a + 4; i++) { const k = j * nx + i, d = hyp(G.x0 + i * S - p.x, G.z0 + j * S - p.z), top = low + Math.max(0, d - 8) * 0.8; if (d < 16 && H[k] > top) H[k] = top; } }
     // The stream: ever downhill, a gully where the ground stands higher.
@@ -139,18 +149,33 @@ export function restore(s) { land.H = s.H; land.mask = s.mask; stream.y = s.flow
 // The mouth of a road at the loop is as wide as sixteen metres of it, and the loop slopes: there the paving goes over into its level.
 const MOUTH = HALF + 17, melt = (v, y, d) => mix(y, v, ss((d - HALF) / 12));
 export function levelAt(r, q, x, z) { const v = heightOn(r, q); for (const j of JOINS) if (j.r === r && (j.end ? r.len - q : q) < MOUTH) { const [s, d] = nearestOn(ROAD.loop, x, z); return melt(v, heightOn(ROAD.loop, s), d); } return v; }
+// The squares before the stations: beside the paving of the road they take its level.
+let plazaNear = null;
+export function offPlaza(x, z) { let d = 1e9; for (const p of PLAZAS) { let e = ringOut(p.ring, x, z); if (p.id === 'summit') e = Math.min(e, hyp(x - TERRACE.x, z - TERRACE.z) - TERRACE.r); if (e < d) { d = e; plazaNear = p; } } return d; }
+export function plazaLevel(p, x, z) { let y = p.level; for (const h of near(x, z)) if (h.d < 1e8 && h.r.id === p.road) y = mix(heightOn(h.r, h.q), y, ss((h.d - edgeAt(h.r, h.q, h.o < 0 ? -1 : 1) - KERB) / 5)); return y; }
+// The walls on the rim of a square, [a, b, level]: where it bends down or up to the road they step with it.
+export function rim(p) {
+    const o = []; for (const [a, b] of plazaEdge(p)) { const l = hyp(b[0] - a[0], b[1] - a[1]), n = Math.max(1, Math.round(l / 1.5)), at = i => [a[0] + (b[0] - a[0]) * i / n, a[1] + (b[1] - a[1]) * i / n], ys = Array.from({ length: n + 1 }, (_, i) => plazaLevel(p, ...at(i))); let i = 0; while (i < n) { let j = i + 1; while (j < n && Math.abs(ys[j] - ys[i]) < 0.12 && Math.abs(ys[j + 1] - ys[i]) < 0.12) j++; o.push([at(i), at(j), (ys[i] + ys[j]) / 2]); i = j; } } return o;
+}
+// Stone posts between a square and its bay, so that no car gets among the people.
+const kerbPosts = new Map();
+export function bollards(p) { if (kerbPosts.has(p)) return kerbPosts.get(p); const r = ROAD[p.road], b = r.bays.find(b => { const a = along(r, b.q); return hyp(a.x - p.ring[0][0], a.z - p.ring[0][1]) < 90 && !LOOKOUTS.some(l => l.r === r && l.q === b.q); }), o = []; for (let q = b.q - 40; q < b.q + 40; q += 1.65) { const a = along(r, q), e = edgeAt(r, q, b.side) + KERB + 0.55, x = a.x + a.nx * b.side * e, z = a.z + a.nz * b.side * e; if (offPlaza(x, z) < -0.35 && plazaNear === p) o.push([x, z]); } kerbPosts.set(p, o); return o; }
+function plazaFloor(x, z, list) { if (z > 960 || z < 408 || z > 445 && z < 908 || offPlaza(x, z) > 0) return null; const p = plazaNear; for (const h of list) if (h.d < 1e8 && h.d - edgeAt(h.r, h.q, h.o < 0 ? -1 : 1) < KERB) return null; return plazaLevel(p, x, z); }
 // ---- floors. yRef: height of the body that asks; a deck above its head is not its floor.
-const APRON = 2.7;
+const APRON = 2.7, END_AT = roads.map(r => JOINS.find(j => j.r === r)?.end);      // which end of a road is at the loop
+export const moving = { floorAt: null };      // ride.js: the floor of a cabin on the rope
 export function floorAt(x, z, yRef = NaN) {
+    if (moving.floorAt) { const y = moving.floorAt(x, z, yRef); if (y !== null) return y; }
     if (!land.H || !cellOf(x, z)) return null;
-    const list = near(x, z), top = yRef === yRef ? yRef + 0.7 : Infinity; let y = null, strip = null;
+    const inside = castleFloor(x, z); if (inside !== null) return inside;
+    const list = near(x, z), square = plazaFloor(x, z, list); if (square !== null) return square; const top = yRef === yRef ? yRef + 0.7 : Infinity; let y = null, strip = null;
     for (let k = 0; k < list.length; k++) {
         const h = list[k]; if (h.d > REACH) continue; const r = h.r, side = h.o < 0 ? 0 : 1, half = edgeAt(r, h.q, side ? 1 : -1), e = h.d - half;
         if (!r.loop && (h.q <= 0 || h.q >= r.len)) { const i = h.q <= 0 ? 0 : r.n, s = ((x - r.x[i]) * r.tx[i] + (z - r.z[i]) * r.tz[i]) * (i ? 1 : -1); if (s > 0.02) {      // Towns end at a line of their own, aslant to the road: under the last metres of the street its floor goes on.
                 const a = i ? r.n - 1 : 1, g = gateAt(r, h.q); if (s < APRON && g && Math.abs(h.d * h.d - s * s) < (half + VERGE) ** 2) { const v = r.y[i] + (r.y[i] - r.y[a]) / Math.abs(r.s[i] - r.s[a]) * s - (g[0].fall || 0) * s; if (v <= top && (y === null || v > y)) y = v; } continue;
             } }
         let v = r.y[h.i] + (r.y[h.i + 1] - r.y[h.i]) * (h.q - r.s[h.i]) / (r.s[h.i + 1] - r.s[h.i]);
-        if (!r.loop && (r.id === 'up' ? r.len - h.q : h.q) < MOUTH) { const o = list[ROAD.loop.i]; if (o.d < 1e8) v = melt(v, heightOn(o.r, o.q), o.d); }
+        if (!r.loop && (END_AT[r.i] ? r.len - h.q : h.q) < MOUTH) { const o = list[ROAD.loop.i]; if (o.d < 1e8) v = melt(v, heightOn(o.r, o.q), o.d); }
         if (spanAt(r, h.q)) { if (h.d < DECK && v <= top && (y === null || v > y)) y = v; continue; }
         if (e <= VERGE) { if (y === null || v > y) y = v; } else if (e <= VERGE + BANK) { const a = r.sides[side], g = mix(v, mix(a[h.i], a[h.i + 1], (h.q - r.s[h.i]) / (r.s[h.i + 1] - r.s[h.i])), (e - VERGE) / BANK); if (strip === null || g > strip) strip = g; }
     }
@@ -181,10 +206,10 @@ export function hold(body, out) {
 export function landing(x, z) { if (!holds(x, z) || groundAt(x, z) < 1) return null; let b = 1e9, r = null, q = 0; for (const o of roads) { const [s, d] = nearestOn(o, x, z); if (d < b) { b = d; r = o; q = clamp(s, 12, o.len - 12); } } const a = along(r, q); return { x: a.x + a.nx * 2.5, y: a.y, z: a.z + a.nz * 2.5, yaw: Math.atan2(a.tx, a.tz) }; }
 
 // ---- names
-export const NAMES = { hill: ['Autumn Mountain', '秋色山'], road: ['Mountain Road', '盤山公路'], summit: ['Summit Loop', '山頂環線'], falls: ['Sea Falls', '瀑布落海'], bridge: ['Red Arch Bridge', '紅拱橋'] };
+export const NAMES = { hill: ['Autumn Mountain', '秋色山'], road: ['Mountain Road', '盤山公路'], summit: ['Summit Loop', '山頂環線'], falls: ['Sea Falls', '瀑布落海'], bridge: ['Red Arch Bridge', '紅拱橋'], castle: ['Autumn Crest Castle', '秋嶺城堡'], harbour: ['Cable Car, Harbour Station', '纜車海港站'], top: ['Cable Car, Summit Station', '纜車山頂站'], terrace: ['Summit Lookout', '山頂觀景台'], cable: ['Summit Cable Car', '山頂纜車'] };
 export const say = n => n[globalThis.document?.documentElement.lang === 'en' ? 0 : 1];
 export function districtAt(x, z) {
-    if (!holds(x, z)) return null; for (const l of LOOKOUTS) if (hyp(x - l.x, z - l.z) < 17) return say(l.name);
+    if (!holds(x, z)) return null; if (outside(x, z) < 4) return say(NAMES.castle); if (z < 445 && offPlaza(x, z) < 3) return say(NAMES.harbour); if (z > 900 && z < 960 && offPlaza(x, z) < 3) return say(hyp(x - TERRACE.x, z - TERRACE.z) < TERRACE.r + 1 ? NAMES.terrace : NAMES.top); for (const l of LOOKOUTS) if (hyp(x - l.x, z - l.z) < 17) return say(l.name);
     for (const h of near(x, z)) if (h.d < 9) { const s = spanAt(h.r, h.q); return say(NAMES[s?.kind === 'arch' ? 'bridge' : h.r.loop ? 'summit' : 'road']); }
     return say(NAMES.hill);
 }

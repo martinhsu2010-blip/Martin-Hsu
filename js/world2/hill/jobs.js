@@ -7,6 +7,9 @@ import { paintHill, paintNoise } from './paint.js';
 import { paintFar } from '../forest/paint.js';
 import { COUNT, LOW, model, understory, boxOf, pack } from './trees.js';
 
+import * as castle from './castle.js';
+import * as cable from './cable.js';
+
 let around = [];
 export function forgetHill() { forget(); forgetGround(); }
 const packed = (list, deep) => { const n = list.length / TREE, P = new Uint32Array(n * 4); for (let i = 0; i < n; i++) { const k = i * TREE; packPlace(P, i * 4, list[k], list[k + 1], list[k + 2], list[k + 3], list[k + 4], list[k + 5], list[k + 6], list[k + 7], deep(list[k], list[k + 2]), lampLight(list[k], list[k + 2])); } return P; };
@@ -23,6 +26,8 @@ export const JOBS = {
     },
     *noise() { const v = yield* paintNoise(); return { value: v, transfer: [v.buffer] }; },
     *cells({ lod, ids }) { const out = []; for (const id of ids) { out.push(cell(id, lod)); yield; } return { value: out, transfer: out.map(b => b.data) }; },
+    // A part of the castle (0) or of the cable car (1).
+    *part({ of, i, lod }) { const b = (of ? cable : castle).part(i, lod); return { value: b, transfer: [b.data] }; },
     *under({ id, thin }) { const P = packed(under(id, thin, around), (x, z) => Math.min(1, Math.max(0, (offRoad(x, z) - 5) / 14))); return { value: P, transfer: [P.buffer] }; }
 };
 export { CELLS, land };

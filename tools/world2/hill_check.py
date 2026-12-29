@@ -5,6 +5,9 @@
            the merge base with main: state, collisions, floors, water, map, travel menu
   drive    the car, with wheel and pedals only, from the street of the cliff town over the summit to the vineyards (--part 0/2) and back
            (1/2): no touch, no step, no gap, never off the paving, never slower than a walk
+  castle   the same up the drive of the castle, through its gatehouse and court and out by the east gate, and the other way round
+  solid    walls of the castle and of the stations against a runner, a car and the camera, from all sides (--part)
+  ride     on foot into a cabin of the cable car, up (--part 0/2) and down (1/2), out and to the road
   rails    a car steered at rails, lookout walls and the parapets of the decks from the road stays on it
   water    the stream and the sea at the foot of the falls; the sound of the falls by distance
   budget   draws, triangles and frame time at the views of hill_views.json against downtown on the same profile (phones: at most 1.25)
@@ -60,25 +63,63 @@ HELP = """() => {
         return E.map((p, i) => { const a = E[Math.max(0, i - 2)], b = E[Math.min(E.length - 1, i + 2)], l = Math.hypot(b[0] - a[0], b[1] - a[1]), x = p[0] - (b[1] - a[1]) / l * 2.2, z = p[1] + (b[0] - a[0]) / l * 2.2; return [x, z]; });
     };
     C.car = (x, z, yaw, v, y) => { H.place(x, z, yaw, v); const b = H.b; b.position.y = y + 0.9; b.previousPosition.copy(b.position); b.interpolatedPosition.copy(b.position); PLAYER.body.position.y = b.position.y + 40; b.aabbNeedsUpdate = true; w.prime(x, z); };
+    // From the ring road up the drive, round the bed on the bastion, through the gatehouse, round the fountain, out by the east gate and down to the
+    // ring road again: [x, z] every metre, in the middle of the gates.
+    C.castleWay = async back => {
+        const L = await import('/js/world2/hill/land.js'), Y = await import('/js/world2/hill/summit.js'), {ascent: u, descent: d, loop} = L.ROAD, [a, b] = ['ascent', 'descent'].map(id => L.JOINS.find(j => j.r.id === id).q), out = [], line = (r, q0, q1) => { const s = Math.sign(q1 - q0); for (let q = q0; s * (q1 - q) >= 0; q += s) { const p = L.along(r, q); out.push([p.x, p.z]); } };
+        line(loop, a - 40, a - 6); line(u, 6, u.len); for (const p of [[-22, -39.6], [-14, -41.2], [-8.5, -41], [-4, -38.8], [-1.1, -35], [0, -30.5], [0, -18.5], [1.6, -13.4], [6.6, -10], [13, -7], [20, -5], [27, -5]]) out.push([Y.CASTLE.x + p[0], Y.CASTLE.z + p[1]]); line(d, 0, d.len - 6); line(loop, b + 6, b + 40); if (back) out.reverse();
+        const even = P => { const o = [P[0]]; let left = 1; for (let i = 1; i < P.length; i++) { let [x, z] = o.at(-1), [u, v] = P[i], d = Math.hypot(u - x, v - z); while (d >= left) { x += (u - x) / d; z += (v - z) / d; o.push([x, z]); d = Math.hypot(u - x, v - z); } } return o; };
+        let E = even(out); for (let n = 0; n < 6; n++) E = E.map((p, i) => i && i < E.length - 1 ? [0, 1].map(k => (E[i - 1][k] + 2 * p[k] + E[i + 1][k]) / 4) : p); return even(E);
+    };
+    C.foot = (x, z, yaw, y, go = true) => { H.foot(x, z, yaw); H.b.position.y += 160; H.b.previousPosition.copy(H.b.position); H.b.aabbNeedsUpdate = true; H.b.sleep(); const b = PLAYER.body; b.position.set(x, y + 1.22, z); b.previousPosition.copy(b.position); b.interpolatedPosition.copy(b.position); b.velocity.setZero(); b.aabbNeedsUpdate = true; PLAYER.resetJump(); INPUT.joyY = go ? -1 : 0; INPUT.shift = go; w.prime(x, z); };
+    C.face = (x, z) => { __VH.CAM.yaw = PLAYER.heading = Math.atan2(x - P.x, z - P.z); };
     C.stop = () => { INPUT.forward = INPUT.backward = INPUT.joyActive = false; INPUT.joyX = INPUT.joyY = 0; };
     C.hits = []; H.b.addEventListener('collide', e => { if (e.body.type === 2 || e.body.mass === 0) { const n = e.contact.ni, up = Math.abs(n.y); if (up < 0.6) C.hits.push([C.r(H.b.position.x), C.r(H.b.position.z)]); } });
     C.off = async (x, z) => { const L = C.land ||= await import('/js/world2/hill/land.js'); let e = 1e9; for (const h of L.near(x, z)) if (h.d < 1e8) e = Math.min(e, h.d - L.edgeAt(h.r, h.q, h.o < 0 ? -1 : 1)); return e; };
 }"""
 
-DRIVE = """async back => {
-    const {INPUT} = __VH, L = C.land = await import('/js/world2/hill/land.js'), W = await C.way(back), b = H.b, n = W.length, out = {metres: n}, at = i => W[Math.max(0, Math.min(n - 1, i))]; C.hits.length = 0;
+DRIVE = """async ([back, castle]) => {
+    const {INPUT} = __VH, L = C.land = await import('/js/world2/hill/land.js'), W = castle ? await C.castleWay(back) : await C.way(back), b = H.b, Y = castle ? await import('/js/world2/hill/summit.js') : null, slowest = castle ? 4 : 6, n = W.length, out = {metres: n}, at = i => W[Math.max(0, Math.min(n - 1, i))]; C.hits.length = 0;
     await C.view([W[0][0], C.floor(...W[0]) + 3, W[0][1], ...[W[8][0], C.floor(...W[8]), W[8][1]]]);
-    C.car(...W[0], Math.atan2(W[4][0] - W[0][0], W[4][1] - W[0][1]), 6, C.floor(...W[0])); let u = 0, step = 0, stepAt = 0, slow = 99, top = 0, wide = 0, wideAt = 0, air = 0, time = 0, gap = 0; const off = (x, z) => { let e = 1e9; for (const h of L.near(x, z)) if (h.d < 1e8) e = Math.min(e, h.d - L.edgeAt(h.r, h.q, h.o < 0 ? -1 : 1)); return e; };
+    C.car(...W[0], Math.atan2(W[4][0] - W[0][0], W[4][1] - W[0][1]), 6, C.floor(...W[0])); let u = 0, step = 0, stepAt = 0, slow = 99, top = 0, wide = 0, wideAt = 0, air = 0, time = 0, gap = 0; const off = (x, z) => { let e = Y && Y.outside(x, z) < 1 ? 0 : 1e9; for (const h of L.near(x, z)) if (h.d < 1e8) e = Math.min(e, h.d - L.edgeAt(h.r, h.q, h.o < 0 ? -1 : 1)); return e; };
     for (let k = 0; k < 60000 && u < n - 6; k++) {
         const v = Math.hypot(b.velocity.x, b.velocity.z), yaw = 2 * Math.atan2(b.quaternion.y, b.quaternion.w); let best = 1e9; for (let i = u; i < Math.min(n, u + 12); i++) { const d = Math.hypot(W[i][0] - b.position.x, W[i][1] - b.position.z); if (d < best) { best = d; u = i; } }
         // How sharp the way turns ahead decides the speed.
-        const A = at(u + 6), B = at(u + 16), D = at(u + 26), t1 = Math.atan2(B[0] - A[0], B[1] - A[1]), t2 = Math.atan2(D[0] - B[0], D[1] - B[1]), bend = Math.abs(Math.atan2(Math.sin(t2 - t1), Math.cos(t2 - t1))) / 10, want = Math.min(15, Math.max(6, Math.sqrt(3.2 / Math.max(bend, 1e-3))));
-        const l = Math.round(5 + v * 0.32), p = at(u + l), d = Math.hypot(p[0] - b.position.x, p[1] - b.position.z), t = Math.atan2(p[0] - b.position.x, p[1] - b.position.z) - yaw, a = Math.atan(2.8 * 2 * Math.sin(t) / d); INPUT.joyActive = true; INPUT.joyX = -Math.max(-1, Math.min(1, a / (0.5 * Math.max(0.42, 1 - v / 78)))); INPUT.forward = v < want; INPUT.backward = v > want + 1.5; INPUT.joyY = 0;
+        const A = at(u + 6), B = at(u + 16), D = at(u + 26), t1 = Math.atan2(B[0] - A[0], B[1] - A[1]), t2 = Math.atan2(D[0] - B[0], D[1] - B[1]), bend = Math.abs(Math.atan2(Math.sin(t2 - t1), Math.cos(t2 - t1))) / 10, want = Math.min(15, Math.max(slowest, Math.sqrt(3.2 / Math.max(bend, 1e-3))));
+        const l = Math.round(castle ? 3.4 + v * 0.3 : 5 + v * 0.32), p = at(u + l), d = Math.hypot(p[0] - b.position.x, p[1] - b.position.z), t = Math.atan2(p[0] - b.position.x, p[1] - b.position.z) - yaw, a = Math.atan(2.8 * 2 * Math.sin(t) / d); INPUT.joyActive = true; INPUT.joyX = -Math.max(-1, Math.min(1, a / (0.5 * Math.max(0.42, 1 - v / 78)))); INPUT.forward = v < want; INPUT.backward = v > want + 1.5; INPUT.joyY = 0;
         H.step(); time += 1 / 60; if (k % 40 === 0) await C.wait(0); if (k < 90) continue; top = Math.max(top, v); if (v < slow) slow = v; if (best > wide) { wide = best; wideAt = W[u]; }
         const f = C.floor(b.position.x, b.position.z, b.position.y), y = Math.abs(H.tire() - f); if (y > step) { step = y; stepAt = W[u]; } if (y > 0.25) air++; if (L.holds(b.position.x, b.position.z)) gap = Math.max(gap, off(b.position.x, b.position.z));
         if (v < 0.5 && k > 600) break;
     }
     C.stop(); return {...out, reached: u, done: u >= n - 6, seconds: Math.round(time), kmhTop: Math.round(top * 3.6), kmhSlow: Math.round(slow * 3.6), aside: C.r(wide), asideAt: wideAt, wheelFromFloor: C.r(step), at: stepAt, framesOver25cm: air, metresOffPaving: C.r(Math.max(0, gap)), touches: C.hits.length, where: C.hits.slice(0, 4)};
+}"""
+
+# Round the castle and the stations, from outside and from within: against every wall at two slants, on foot and by car.
+SOLID = """async ([part, parts]) => {
+    const {INPUT, PLAYER, camera} = __VH, P = PLAYER.body.position, b = H.b.position, V = await import('/js/world2/hill/walls.js'), Y = await import('/js/world2/hill/summit.js'), L = await import('/js/world2/hill/land.js'), W = V.walls(), out = {walls: W.length, foot: 0, car: 0, camera: 0, entered: [], cameraIn: []}; await C.view([-1405, 262, 975, -1397, 262, 1000]);
+    const inside = (x, y, z, m) => W.findIndex(w => { const dx = x - w[0], dz = z - w[1], c = Math.cos(w[4]), s = Math.sin(w[4]); return y > w[5] && y < w[6] && Math.abs(dx * c - dz * s) < w[2] - m && Math.abs(dx * s + dz * c) < w[3] - m; }), floor = (x, z, y) => L.floorAt(x, z, y) ?? L.groundAt(x, z);
+    for (let i = part; i < W.length; i += parts) { const w = W[i], c = Math.cos(w[4]), s = Math.sin(w[4]);
+        for (const [n, half, side] of [[0, w[3], 1], [0, w[3], -1], [1, w[2], 1], [1, w[2], -1]]) { const nx = (n ? c : s) * side, nz = (n ? -s : c) * side; if (half < 0.1) continue;
+            const from = o => { const x = w[0] + nx * (half + o), z = w[1] + nz * (half + o), y = floor(x, z, (w[5] + w[6]) / 2); return y < w[6] - 0.7 && y > w[5] - 0.3 && [0.3, 1, 1.8].every(h => [0, 0.45, -0.45].every(e => inside(x + nz * e, y + h, z - nx * e, 0) < 0 && inside(x - nx * (o / 2) + nz * e, y + h, z - nz * (o / 2) - nx * e, 0) < 0)) ? [x, z, y] : null; }, a = from(1.6), d = i % 3 === 0 && from(5.5), yaw = Math.atan2(-nx, -nz);
+            if (a) { C.foot(a[0], a[1], yaw + 0.3, a[2]); out.foot++; for (let q = 0; q < 55; q++) { H.step(); const k = inside(P.x, P.y - 0.2, P.z, 0.12); if (k >= 0) { out.entered.push([i, k, 'foot', C.r(P.x), C.r(P.y), C.r(P.z)]); break; } }
+                // The camera behind someone who stands with his back to it.
+                const p = {x: a[0] - nx * 5, y: a[2] + 2.6, z: a[1] - nz * 5}; __VH.world2.hill.clampCamera(p, a[0], a[2] + 1.55 + 1.22, a[1]); out.camera++; const k = inside(p.x, p.y, p.z, 0.02); if (k >= 0) out.cameraIn.push([i, k, C.r(p.x), C.r(p.y), C.r(p.z)]); }
+            if (d) { C.car(d[0], d[1], yaw + 0.25, 14, d[2]); out.car++; for (let q = 0; q < 50; q++) { INPUT.forward = true; H.step(); const k = inside(b.x, b.y, b.z, 0.2); if (k >= 0) { out.entered.push([i, k, 'car', C.r(b.x), C.r(b.y), C.r(b.z)]); break; } } C.stop(); }
+        } if (i % 24 < parts) await C.wait(0); }
+    return out;
+}"""
+
+# On foot from the lay-by to the platform, into the first cabin that stands there with open doors, up (or down), out again and to the road.
+RIDE = """async down => {
+    const {INPUT, PLAYER} = __VH, w = __VH.world2, P = PLAYER.body.position, R = await import('/js/world2/hill/ride.js'), Y = await import('/js/world2/hill/summit.js'), L = await import('/js/world2/hill/land.js'), ride = w.hill.ride, out = {}, far = down ? 1 : 0, wait = R.waiting(far), other = R.waiting(1 - far), stop = f => f ? Y.onCable(Y.CABLE.len - Y.CABLE.stop, Y.CABLE.side) : Y.onCable(Y.CABLE.stop, -Y.CABLE.side), start = down ? [-1412, 943] : [-1308, 424], end = down ? [-1308, 424] : [-1412, 943];
+    await C.view([start[0], C.floor(...start) + 3, start[1], wait[0], C.floor(...start) + 2, wait[1]]);
+    const walk = async (to, near, limit) => { for (let k = 0; k < limit; k++) { C.face(...to); INPUT.joyY = -1; H.step(); if (k % 60 === 0) await C.wait(0); if (Math.hypot(P.x - to[0], P.z - to[1]) < near) { INPUT.joyY = 0; return true; } } INPUT.joyY = 0; return false; }, stand = () => { INPUT.joyY = 0; H.step(); };
+    C.foot(...start, 0, C.floor(...start)); out.toPlatform = await walk(wait, 0.6, 1500); INPUT.shift = false; let t = 0; const open = f => { for (let i = 0; i < R.CABINS; i++) if (ride.at[i] === f && ride.now[i * R.POSE + 5] > 0.9) return true; return false; };
+    // It has just come in: there is time to get in.
+    for (; t < 3000 && open(far); t++) stand(); for (; t < 6000 && !open(far); t++) stand(); out.waited = Math.round(t / 60); out.boarded = await walk(stop(far), 0.35, 240) && ride.inside >= 0; if (!out.boarded) return {...out, at: [C.r(P.x), C.r(P.y), C.r(P.z)], inside: ride.inside}; const cabin = ride.inside; INPUT.joyY = 0; for (; t < 9999 && ride.now[cabin * R.POSE + 5] > 0; t++) stand();
+    // Under way: he runs against the walls, jumps, and stays inside.
+    let step = 0, rise = 0, high = -1e9, low = 1e9, n = 0, sunk = 0, clear = 99, eye = 0, lx = P.x, ly = P.y, lz = P.z; for (; n < 12000; n++) { const riding = ride.inside === cabin; if (!riding) break; __VH.CAM.yaw = n / 40; INPUT.joyY = n % 200 < 80 ? -1 : 0; INPUT.shift = true; INPUT.space = n % 500 === 300; H.step(); if (n % 60 === 0) await C.wait(0); step = Math.max(step, Math.hypot(P.x - lx, P.z - lz)); rise = Math.max(rise, Math.abs(P.y - ly)); lx = P.x; ly = P.y; lz = P.z; high = Math.max(high, P.y - 1.22); low = Math.min(low, P.y - 1.22); const k = cabin * R.POSE; { /* the game asks right after its own update of the cabins; here he has taken one more step */ const e = {x: P.x + 4, y: P.y + 3, z: P.z}, Q = ride.poses; w.hill.clampCamera(e, P.x, P.y + 1.55, P.z); const a = e.x - Q[k], b = e.z - Q[k + 2], h = e.y - Q[k + 1]; if (!(Math.abs(a * Q[k + 3] + b * Q[k + 4]) < R.BOX.long - 0.15 && Math.abs(-a * Q[k + 4] + b * Q[k + 3]) < R.BOX.wide - 0.15 && h > 1.4 && h < 2.2)) eye++; } sunk = Math.max(sunk, ride.now[k + 1] + 1.22 - P.y); clear = Math.min(clear, ride.now[k + 1] - L.groundAt(P.x, P.z)); if (ride.at[cabin] === 1 - far && ride.now[k + 5] > 0.9) break; }
+    INPUT.space = false; INPUT.shift = false; Object.assign(out, {seconds: Math.round(n / 60), from: C.r(down ? high : low), to: C.r(down ? low : high), longestStep: C.r(step), highestStep: C.r(rise), sunkInFloor: C.r(sunk), cameraOutside: eye, stayedIn: ride.inside === cabin}); out.left = await walk(other, 0.5, 400) && ride.inside < 0; INPUT.shift = true; out.toRoad = await walk(end, 1.2, 1500); out.floor = C.r(P.y - 1.22 - C.floor(P.x, P.z, P.y)); return out;
 }"""
 
 RAILS = """async () => {
@@ -168,10 +209,34 @@ def off(a, profile):
 def drive(a, profile):
     ctx, page, errors, _ = session(a, profile, viewport=(320, 148))
     k, n = part(a)
-    rows = {('back' if d else 'there'): page.evaluate(DRIVE, bool(d)) for d in (0, 1) if d % n == k}
+    rows = {('back' if d else 'there'): page.evaluate(DRIVE, [bool(d), False]) for d in (0, 1) if d % n == k}
     ctx.close()
     ok = all(r['done'] and not r['touches'] and r['wheelFromFloor'] <= 0.3 and r['metresOffPaving'] < 1 and r['kmhSlow'] >= 7 for r in rows.values())
     return bool(rows) and ok and not errors, dict(**rows, errors=errors[:3])
+
+
+def castle(a, profile):
+    ctx, page, errors, _ = session(a, profile, viewport=(320, 148))
+    rows = {('down' if d else 'up'): page.evaluate(DRIVE, [bool(d), True]) for d in (0, 1)}
+    ctx.close()
+    ok = all(r['done'] and not r['touches'] and r['wheelFromFloor'] <= 0.3 and r['metresOffPaving'] < 1 and r['kmhSlow'] >= 7 for r in rows.values())
+    return ok and not errors, dict(**rows, errors=errors[:3])
+
+
+def solid(a, profile):
+    ctx, page, errors, _ = session(a, profile, viewport=(320, 148))
+    r = page.evaluate(SOLID, list(part(a)))
+    ctx.close()
+    return r['foot'] * part(a)[1] > 200 and r['car'] * part(a)[1] > 20 and not r['entered'] and not r['cameraIn'] and not errors, dict(part=a.part, **r, errors=errors[:3])
+
+
+def ride(a, profile):
+    ctx, page, errors, _ = session(a, profile, viewport=(320, 148))
+    k, n = part(a)
+    rows = {('down' if d else 'up'): page.evaluate(RIDE, bool(d)) for d in (0, 1) if d % n == k}
+    ctx.close()
+    ok = all(r['toPlatform'] and r['boarded'] and r['stayedIn'] and r['left'] and r['toRoad'] and abs(r['to'] - r['from']) > 180 and r['longestStep'] < 0.4 and r['sunkInFloor'] < 0.05 and not r['cameraOutside'] for r in rows.values()) if rows and all(r['boarded'] for r in rows.values()) else False
+    return ok and not errors, dict(**rows, errors=errors[:3])
 
 
 def rails(a, profile):
@@ -195,7 +260,8 @@ DOWNTOWN = {'downtown street': [-240, 1.7, -105, -180, 12, -220], 'downtown roun
 
 # Where one drives, walks and stops. The other views are from the air, the sea and the open side of a cliff: they are reported with the time of
 # the same picture without the mountain; the limit is for the road and the places along it.
-ROADSIDE = ('town_gate', 'road_low', 'lookout_north', 'deck_up', 'lookout_harbour', 'road_mid', 'lookout_cliff', 'road_high', 'summit_loop', 'bridge_road', 'deck_down', 'vineyard_gate')
+ROADSIDE = ('town_gate', 'road_low', 'lookout_north', 'deck_up', 'lookout_harbour', 'road_mid', 'lookout_cliff', 'road_high', 'summit_loop', 'bridge_road', 'deck_down', 'vineyard_gate',
+            'castle_entry', 'castle_gate', 'castle_court', 'castle_door', 'cable_harbour', 'cable_cabin', 'cable_summit', 'cable_terrace')
 
 
 def budget(a, profile):
@@ -317,7 +383,7 @@ def shots(a, profile):
     return not errors, dict(out=a.out, views=eyes(a), errors=errors[:3])
 
 
-GATES = dict(off=off, drive=drive, rails=rails, water=water, budget=budget, arrive=arrive, leave=leave, black=black, cached=cached, offline=offline, shots=shots)
+GATES = dict(off=off, drive=drive, castle=castle, solid=solid, ride=ride, rails=rails, water=water, budget=budget, arrive=arrive, leave=leave, black=black, cached=cached, offline=offline, shots=shots)
 
 
 def main():

@@ -6,7 +6,7 @@
 //   2 stone     uv = metres across, along: the light shoulder; a = 1: flags of a lookout
 //   3 solid     colour; a = shine, b = grain      4 sign: colour      5 reflector: colour      6 light: colour
 import { noise } from '../forest/random.js';
-import { land, G, S, HALF, VERGE, BANK, KERB, DECK, SPANS, JOINS, CASTLE, roads, along, halfAt, kerbAt, gateAt, extra, edgeAt, cutAt, spanAt, near, levelAt, toStream, BED, maskAt, beside, clamp, ss, mix } from './land.js';
+import { land, G, S, HALF, VERGE, BANK, KERB, DECK, SPANS, JOINS, roads, along, halfAt, kerbAt, gateAt, extra, edgeAt, cutAt, spanAt, near, levelAt, toStream, BED, maskAt, beside, clamp, ss, mix, offPlaza } from './land.js';
 import { CELLS, cellOf, boxOfCell, furniture, lampLight, walls, piers, wood, offRoad, pillars } from './plan.js';
 import { Kit, TONE, rail, chevron, post, lamp, pillar, bench, scope, pier, arch } from './shapes.js';
 
@@ -92,6 +92,7 @@ function ribbon(K, r, from, lod) {
             const strip = (oa, ia, ob, ib, kind, mat) => s > 0 ? flat(A, B, ia, oa, ib, ob, kind, mat) : flat(A, B, -oa, -ia, -ob, -ib, kind, mat); if (cutAt(r, m, s)) continue;
             if (deck) { side(K, r, A, B, s, deck, lod); continue; }
             const wa = extra(r, a, s), wb = extra(r, b, s), ea = A.h + wa, eb = B.h + wb; if (wa + wb > 0.01) strip(ea, A.h, eb, B.h, mouth(m) ? 1 : 2, mouth(m) ? 0 : 1); strip(ea + kerbAt(r, a), ea, eb + kerbAt(r, b), eb, 2, 0);
+            { const P = A.at(s * (ea + VERGE + 0.8)), Q = B.at(s * (eb + VERGE + 0.8)); if (offPlaza(P[0], P[2]) < 0 && offPlaza(Q[0], Q[2]) < 0) continue; }      // the paving of a square begins at the kerb
             // The verge and the bank down (or up) to the ground.
             const g = R => { const k = s < 0 ? 0 : 1, E = R === A ? ea : eb; let i = 0, j = r.n; while (j - i > 1) { const m = i + j >> 1; if (r.s[m] <= R.q) i = m; else j = m; } const t = clamp((R.q - r.s[i]) / (r.s[i + 1] - r.s[i]), 0, 1); return [E, mix(r.sides[k][i], r.sides[k][i + 1], t)]; }, pt = (R, E, e, y, n, rock) => { const P = R.at(s * (E + e), y); return K.v(P, n, P[0], P[2], [0.88, rock, 0.12, 1], [0, Math.round(255 * lit(P[0], P[2])), rim(P[0], P[2])]); };
             const X = [A, B].map(R => { const [E, low] = g(R), t = (low - R.y) / BANK, l = 1 / hyp(1, t), n = [-R.p.nx * s * t * l, l, -R.p.nz * s * t * l], rock = ss((Math.abs(t) - 0.75) / 0.5); return [pt(R, E, kerbAt(r, R.q), undefined, R.n, 0), pt(R, E, VERGE, undefined, [(R.n[0] + n[0]) / 2, (R.n[1] + n[1]) / 2, (R.n[2] + n[2]) / 2], rock * 0.4), pt(R, E, VERGE + BANK, low, n, rock), pt(R, E, VERGE + BANK + 0.5, low - 2.2, n, rock)]; });
@@ -120,4 +121,3 @@ export function cell(id, lod) {
     for (const c of O.chevrons) if (here(c.x, c.z)) chevron(K, c); if (lod === 0) for (const p of O.posts) if (here(p.x, p.z)) post(K, p); for (const l of O.lamps) if (here(l.x, l.z)) lamp(K, l); for (const b of O.benches) if (here(b.x, b.z)) bench(K, b); for (const s of O.scopes) if (here(s.x, s.z)) scope(K, s);
     return K.block();
 }
-void CASTLE;
