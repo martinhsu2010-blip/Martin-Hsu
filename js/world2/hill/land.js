@@ -194,10 +194,11 @@ export function bollards(p) { if (kerbPosts.has(p)) return kerbPosts.get(p); con
 function plazaFloor(x, z, list) { if (z > 960 || z < 408 || z > 445 && z < 908 || offPlaza(x, z) > 0) return null; const p = plazaNear; for (const h of list) if (h.d < 1e8 && h.d - edgeAt(h.r, h.q, h.o < 0 ? -1 : 1) < KERB) return null; return plazaLevel(p, x, z); }
 // ---- floors. yRef: height of the body that asks; a deck above its head is not its floor.
 const APRON = 2.7, END_AT = roads.map(r => JOINS.find(j => j.r === r)?.end);      // which end of a road is at the loop
-export const moving = { floorAt: null };      // ride.js: the floor of a cabin on the rope
+export const moving = { floorAt: null, halls: null, placeAt: null };      // ride.js: the floor of a cabin on the rope; palace/: the floors of the halls and where one is in them
 export function floorAt(x, z, yRef = NaN) {
     if (moving.floorAt) { const y = moving.floorAt(x, z, yRef); if (y !== null) return y; }
     if (!land.H || !cellOf(x, z)) return null;
+    if (moving.halls) { const y = moving.halls(x, z, yRef); if (y !== null) return y; }
     const inside = castleFloor(x, z); if (inside !== null) return inside;
     const list = near(x, z), square = plazaFloor(x, z, list); if (square !== null) return square; const top = yRef === yRef ? yRef + 0.7 : Infinity; let y = null, strip = null;
     for (let k = 0; k < list.length; k++) {
@@ -240,7 +241,7 @@ export function landing(x, z) { if (!holds(x, z) || groundAt(x, z) < 1) return n
 export const NAMES = { hill: ['Autumn Mountain', '秋色山'], road: ['Mountain Road', '盤山公路'], summit: ['Summit Loop', '山頂環線'], falls: ['Sea Falls', '瀑布落海'], bridge: ['Red Arch Bridge', '紅拱橋'], castle: ['Autumn Crest Castle', '秋嶺城堡'], harbour: ['Cable Car, Harbour Station', '纜車海港站'], top: ['Cable Car, Summit Station', '纜車山頂站'], terrace: ['Summit Lookout', '山頂觀景台'], cable: ['Summit Cable Car', '山頂纜車'] };
 export const say = n => n[globalThis.document?.documentElement.lang === 'en' ? 0 : 1];
 export function districtAt(x, z) {
-    if (!holds(x, z)) return null; if (outside(x, z) < 4) return say(NAMES.castle); if (z < 445 && offPlaza(x, z) < 3) return say(NAMES.harbour); if (z > 900 && z < 960 && offPlaza(x, z) < 3) return say(hyp(x - TERRACE.x, z - TERRACE.z) < TERRACE.r + 1 ? NAMES.terrace : NAMES.top); for (const l of LOOKOUTS) if (hyp(x - l.x, z - l.z) < 17) return say(l.name);
+    if (!holds(x, z)) return null; if (moving.placeAt) { const n = moving.placeAt(x, z); if (n) return n; } if (outside(x, z) < 4) return say(NAMES.castle); if (z < 445 && offPlaza(x, z) < 3) return say(NAMES.harbour); if (z > 900 && z < 960 && offPlaza(x, z) < 3) return say(hyp(x - TERRACE.x, z - TERRACE.z) < TERRACE.r + 1 ? NAMES.terrace : NAMES.top); for (const l of LOOKOUTS) if (hyp(x - l.x, z - l.z) < 17) return say(l.name);
     for (const h of near(x, z)) if (h.d < 9) { const s = spanAt(h.r, h.q); return say(NAMES[s?.kind === 'arch' ? 'bridge' : h.r.loop ? 'summit' : 'road']); }
     return say(NAMES.hill);
 }

@@ -1,0 +1,191 @@
+#!/usr/bin/env python3
+"""T-057 stage C browser gates of the halls inside the castle (?palace=1). Numbers without a browser: palace_check.mjs.
+
+  walk     on foot, by the stick only, from the ward into every room, up both stairs, up the tower, along the wall and back out of the front door;
+           the camera of the game follows: it is never outside of the air of the plan, never jumps
+  shots    pictures of the views of palace_views.json to --out (--hours, --size)
+  video    the same walk frame by frame through the loop of the game, as PNGs to --out
+`python3 tools/world2/palace_check.py --only walk PHONE_MED` from the root of the repository; CHROMIUM names the browser (software renderer)."""
+import argparse
+import base64
+import http.server
+import json
+import os
+import sys
+import threading
+from pathlib import Path
+
+from playwright.sync_api import sync_playwright
+
+import hill_check as hc
+from hw2_check import Quiet
+
+FLAG = '?hill=1&palace=1'
+VIEWS_FILE = Path(__file__).parent / 'palace_views.json'
+
+HELP = """async () => {
+    const {world2: w, camera, PLAYER, INPUT, CAM, STATE} = __VH, Q = window.Q = {}, P = PLAYER.body.position, L = Q.plan = await import('/js/world2/hill/palace/plan.js'), {OX, OZ, OY, U, V, T, DOOR} = L, D = Math.PI / 180;
+    Q.at = () => [C.r(P.x - OX), C.r(P.y - 1.22 - OY), C.r(P.z - OZ)];
+    Q.halls = () => w.hill.halls;
+    Q.ready = async () => { await C.view([OX + 10, OY + 4, OZ + 20, OX + 10, OY + 4, OZ + 34]); for (let i = 0; i < 3000 && !Q.halls().stats.ready; i++) { w.update(OX + 10, OZ + 20, 1 / 60); await C.wait(5); } return Q.halls().stats; };
+    Q.put = (x, y, z, yaw = 0) => { C.foot(OX + x, OZ + z, yaw, OY + y, false); PLAYER.group.visible = true; w.update(OX + x, OZ + z, 1 / 60); };
+    // The camera of the game (updateCameraAndLights and index.js) for a frame that is not drawn.
+    Q.eye = () => { const t = [P.x, P.y + 1.55, P.z], a = CAM.yaw, b = CAM.pitch, d = 4.2, p = camera.position; p.set(t[0] - Math.sin(a) * Math.cos(b) * d, t[1] + Math.sin(b) * d, t[2] - Math.cos(a) * Math.cos(b) * d); w.hill.clampCamera(p, ...t); const f = w.deckHeightAt(p.x, p.z, Math.max(p.y, P.y - 1)); if (f !== null && f < P.y + 2.5) p.y = Math.max(p.y, f + 0.5); return [p.x - OX, p.y - OY, p.z - OZ]; };
+    const wind = (h, c, r, down) => { const o = []; for (let a = h.from; a < h.to; a += 12) o.push(a); o.push(h.to); if (down) o.reverse(); return o.map(a => [c.x + r * Math.cos(a * D), c.z + r * Math.sin(a * D)]); }, around = (c, a, r) => [c.x + r * Math.cos(a * D), c.z + r * Math.sin(a * D)], stair = (s, down) => { const o = [0.02, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1].map(t => { const p = L.stairAt(t); return [10 + s * p[0], p[1]]; }); return down ? o.reverse() : o; };
+    // [name, level at its end, points]: the whole way.
+    Q.route = [
+        ['front door', 0.9, [[10, 27], [10, 31], [10, 34]]], ['hall', 0.9, [[10, 36.4]]],
+        ['banquet', 0.9, [[7, 38.5], [-0.9, 42.5], [-0.9, DOOR], [-6, DOOR], [-11.4, DOOR], [-11.4, 50], [-19.6, 50], [-19.6, 33]]], ['stage', 1.4, [[-15.5, 33], [-15.5, 29]]], ['banquet out', 0.9, [[-15.5, 32.8], [-11.4, 33], [-11.4, DOOR], [-6, DOOR], [-0.9, DOOR], [-0.9, 42.5]]],
+        ['throne', 0.9, [[1, 38], [19, 38], [20.9, 42.5], [20.9, DOOR], [24.7, DOOR], [28.5, DOOR], [28.5, 55]]], ['dais', 1.8, [[28.5, 58.6]]], ['throne out', 0.9, [[28.5, DOOR], [24.7, DOOR], [20.9, DOOR], [20.9, 42.5], [19, 38]]],
+        ['right stair', U, [[13, 37.6], [11.4, 40.2], ...stair(1), [18, 56]]], ['gallery', U, [[21.1, 55.8], [21.1, DOOR], [24.7, DOOR]]], ['window gallery', V, [[24.7, 47], [24.7, 51.6], [27.5, 52], [31, 59], [31, 45]]], ['window gallery out', U, [[27.5, 51.8], [24.7, 51.6], [24.7, 47], [24.7, DOOR], [21.1, DOOR], [21.1, 55.8]]],
+        ['gallery west', U, [[10, 58], [-1.1, 55.8], [-1.1, DOOR]]], ['library', V, [[-6, DOOR], [-11.4, DOOR], [-13, 40], [-15.5, 34], [-20, 28.4]]], ['bridge', V, [[-20, 24]]], ['tower', V, [[-20, 19]]],
+        ['up to the terrace', T, [...wind(L.UPWARD, L.TOWER, 2.6), around(L.TOWER, 45, 3.2), around(L.TOWER, 45, 7)]], ['round the terrace', T, [[-14.9, 21], [-20, 21.5], [-25, 21], [-25.5, 16], [-25.1, 11]]],
+        ['down to the ward', 0, [around(L.TOWER, 225, 7), around(L.TOWER, 225, 3.2), ...wind(L.DOWNWARD, L.TOWER, 2.6, true), ...[290, 250, 210, 170, 130, 95].map(q => around(L.TOWER, q, 2.6)), [-20, 19.4], [-20, 24.4]]],
+        ['wall walk', 0, [[-24.5, 25], [-27.6, 28.5], [-27.6, 44], [-22.8, 58.2], [-12, 67.8], [8, 72.6], [25.4, 70], [35.3, 62.4], [38.3, 48.4], [36.9, 33.6], [31.5, 33.5]]],
+        ['stair turret', 0, [around(L.TURRET, -50, 5), around(L.TURRET, -50, 1.8)]], ['side stair', V, [...wind(L.SIDE, L.TURRET, 1.7), [26.4, 41], [26.4, 44.2]]],
+        ['window gallery again', U, [[27.2, 46], [27.2, 51.9], [24.7, 51.8], [24.7, 47], [24.7, DOOR], [21.1, DOOR], [21.1, 55.8], [10, 58], [2, 56]]], ['left stair', 0.9, [...stair(-1, true), [8, 40.7]]], ['out', 0, [[7.6, 38], [10, 36], [10, 31.5], [10, 26]]]
+    ];
+    // Walks to a point. Every frame is looked at.
+    Q.log = null;
+    Q.begin = () => Q.log = {frames: 0, camera: 0, cameraIn: [], nearest: 9, jump: 0, jumpAt: null, step: 0, sunk: 0, falls: 0, before: null, fast: 0, fastAt: null};
+    Q.watch = async () => { const o = Q.log, e = Q.eye(), b = [P.x - OX, P.y - OY, P.z - OZ], d = Math.hypot(e[0] - b[0], e[1] - b[1] - 0.5, e[2] - b[2]); o.frames++; if (d < o.nearest) { o.nearest = d; o.nearestAt = Q.at(); } if (d < 0.9) o.close = (o.close || 0) + 1; if (w.hill.halls.view.now.on) { o.camera++; if (!L.air(...e, 0.13)) o.cameraIn.push([...e, ...Q.at()]); }
+        if (o.before) { const [E, B, F] = o.before, m = Math.hypot(e[0] - E[0] - b[0] + B[0], e[1] - E[1] - b[1] + B[1], e[2] - E[2] - b[2] + B[2]), y = Math.abs(b[1] - B[1]); if (m > 0.5) (o.jumps ||= []).push([C.r(m), ...Q.at(), ...[0, 1, 2].map(i => C.r(E[i] - B[i])), ...[0, 1, 2].map(i => C.r(e[i] - b[i]))]); if (m > o.jump) { o.jump = m; o.jumpAt = [...Q.at(), C.r(d)]; } if (d - F > o.fast) { o.fast = d - F; o.fastAt = Q.at(); } o.step = Math.max(o.step, y); if (__VH.PLAYER._jmp.fallCount > o.count) o.falls++; } o.count = __VH.PLAYER._jmp.fallCount; o.before = [e, b, d]; };
+    Q.turn = 0.09;
+    Q.go = async (to, near = 0.3, each = Q.watch) => { let still = 0, last = 1e9; for (let k = 0; k < 2400; k++) { const x = OX + to[0], z = OZ + to[1], d = Math.hypot(P.x - x, P.z - z); if (d < near) return true; still = d > last - 0.004 ? still + 1 : 0; last = Math.min(d, last); if (still > 80) return false;
+            // The player turns the camera with the way, as fast as a thumb does; the stick points where he goes.
+            const yaw = Math.atan2(x - P.x, z - P.z), a = Math.atan2(Math.sin(yaw - CAM.yaw), Math.cos(yaw - CAM.yaw)); CAM.yaw += Math.max(-Q.turn, Math.min(Q.turn, a * 0.12)); const r = CAM.yaw - yaw; INPUT.joyActive = true; const pace = Math.min(1, 0.35 + d / 1.2); INPUT.joyX = Math.sin(r) * pace; INPUT.joyY = -Math.cos(r) * pace; H.step(); await each(); if (k % 90 === 0) await C.wait(0); } return false; };
+}"""
+
+WALK = """async ([run, from, to]) => {
+    const rows = [], s = await Q.ready(), R = Q.route.slice(from, to); INPUT = __VH.INPUT; const first = from ? Q.route[from - 1] : null, a = first ? first[2].at(-1) : [10, 25]; Q.put(a[0], first ? first[1] : 0, a[1], 0); __VH.CAM.pitch = 0.21; Q.begin();
+    for (const [name, level, points] of R) { INPUT.shift = run; let ok = true, at = null; for (const p of points) if (!await Q.go(p)) { ok = false; at = p; break; } const y = Q.at()[1]; rows.push({name, ok: ok && Math.abs(y - level) < 0.15, level: y, ...(ok ? {} : {at: Q.at(), wanted: at}), place: __VH.world2.districtAt(__VH.PLAYER.body.position.x, __VH.PLAYER.body.position.z)}); if (!ok) break; }
+    INPUT.joyX = INPUT.joyY = 0; const o = Q.log; delete o.before; o.jumps = (o.jumps || []).slice(0, 14); for (const k of ['nearest', 'jump', 'step', 'fast']) o[k] = C.r(o[k]); o.inWall = o.cameraIn.length; o.cameraIn = o.cameraIn.filter((_, i) => i % Math.ceil(o.inWall / 6) === 0); return {rows, camera: o, guard: s.guard, dropped: s.dropped, walls: s.walls, rooms: s.rooms};
+}"""
+
+
+# From places all over the halls: run and jump against whatever is there, in all directions. Nobody may get into a wall, over a railing or below the floor.
+SOLID = """async ([k, n, seconds]) => {
+    const {CAM, INPUT, PLAYER} = __VH, L = Q.plan, P = PLAYER.body.position, out = {spots: 0, runs: 0, frames: 0, metres: 0, inWall: [], below: [], over: [], stuck: [], camera: [], jumps: 0, rooms: {}}; await Q.ready(); const list = new Float64Array(24), spots = [];
+    for (let x = -26; x < 34; x += 1.7) for (let z = 10; z < 64; z += 1.7) { const m = L.levels(x, z, list); for (let i = 0; i < m; i += 2) { const y = list[i]; let under = false; for (let j = 0; j < m; j += 2) under ||= list[j] > y && list[j + 1] <= y; if (under || !L.air(x, y + 1.22, z, 0.45)) continue; const id = L.cellAt(x, y + 1.22, z) || (y > 30 ? 'terrace' : ''); if (!id) continue; if (Q.halls().W.some(w => { const dx = L.OX + x - w[0], dz = L.OZ + z - w[1], c = Math.cos(w[4]), s = Math.sin(w[4]); return w[5] - L.OY < y + 1.6 && w[6] - L.OY > y + 0.3 && Math.abs(dx * c - dz * s) < w[2] + 0.5 && Math.abs(dx * s + dz * c) < w[3] + 0.5; })) continue; spots.push([x, y, z, id]); } }
+    const mine = spots.filter((_, i) => i % n === k), t0 = performance.now(); let g = k * 0.37; const order = mine.map((_, i) => mine[(i * 7919) % mine.length]);
+    for (let q = 0; performance.now() - t0 < seconds * 1000; q++) { const [x, y, z, id] = order[q % order.length]; if (q < order.length) out.spots++; out.runs++; out.rooms[id] = (out.rooms[id] || 0) + 1; g = (g + 0.618034) % 1; const yaw = g * 2 * Math.PI; Q.put(x, y, z, yaw); CAM.yaw = yaw; INPUT.shift = true; let last = [P.x, P.y, P.z], ground = last, far = 0;
+        for (let f = 0; f < 130; f++) { INPUT.joyActive = true; const side = f % 60 < 30 ? 0.35 : -0.35; INPUT.joyX = f > 50 ? side : 0; INPUT.joyY = -1; INPUT.space = f % 45 === 20; if (INPUT.space) out.jumps++; H.step(); const X = P.x - L.OX, Y = P.y - L.OY, Z = P.z - L.OZ, e = Q.eye(); out.frames++; far += Math.hypot(P.x - last[0], P.z - last[2]); const at = [C.r(X), C.r(Y - 1.22), C.r(Z), id, C.r(x), C.r(y), C.r(z), C.r(yaw)];
+            if (!L.air(X, Y, Z, 0.1, false)) { out.inWall.push(at); break; } if (!L.air(...e, 0.13)) out.camera.push([...e.map(C.r), ...at]); const fl = L.floorAt(P.x, P.z, P.y); if (fl !== null && P.y - 1.22 < fl - 0.35) { out.below.push(at); break; } if (P.y < ground[1] - 1.4 - 0.9 * Math.hypot(P.x - ground[0], P.z - ground[2])) { out.over.push([...at, 'from', C.r(ground[0] - L.OX), C.r(ground[1] - 1.22 - L.OY), C.r(ground[2] - L.OZ)]); break; } if (fl !== null && P.y - 1.22 < fl + 0.06) ground = [P.x, P.y, P.z]; last = [P.x, P.y, P.z]; }
+        out.metres += far; if (far < 0.3) out.stuck.push([C.r(x), C.r(y), C.r(z), id, C.r(yaw)]); if (q % 6 === 0) await C.wait(0); }
+    INPUT.joyX = INPUT.joyY = 0; INPUT.space = false; out.all = mine.length; out.guard = Q.halls().stats.guard; out.dropped = Q.halls().stats.dropped; out.metres = Math.round(out.metres); for (const i of ['inWall', 'below', 'over', 'stuck', 'camera']) { out[i + 'Count'] = out[i].length; out[i] = out[i].slice(0, 8); } return out;
+}"""
+
+
+# The same walk through the loop of the game, every so-many-th frame as a picture.
+FILM = """async ([from, to, every, hour]) => { await Q.ready(); C.hour(hour); const first = from ? Q.route[from - 1] : null, a = first ? first[2].at(-1) : [10, 25]; Q.put(a[0], first ? first[1] : 0, a[1], 0); __VH.CAM.pitch = 0.21; Q.film = {left: Q.route.slice(from, to).flatMap(r => r[2]), every, n: 0, still: 0, last: 1e9}; }"""
+SHOOT = """async count => { const F = Q.film, out = [], {CAM, INPUT, PLAYER} = __VH, P = PLAYER.body.position, cv = __VH.renderer.domElement; INPUT.shift = false;
+    while (F.left.length && out.length < count) { const to = F.left[0], x = Q.plan.OX + to[0], z = Q.plan.OZ + to[1], d = Math.hypot(P.x - x, P.z - z); if (d < 0.3) { F.left.shift(); F.last = 1e9; F.still = 0; continue; } F.still = d > F.last - 0.004 ? F.still + 1 : 0; F.last = Math.min(F.last, d); if (F.still > 120) { F.stuck = Q.at(); F.left = []; break; }
+        const yaw = Math.atan2(x - P.x, z - P.z), a = Math.atan2(Math.sin(yaw - CAM.yaw), Math.cos(yaw - CAM.yaw)); CAM.yaw += Math.max(-Q.turn, Math.min(Q.turn, a * 0.12)); const r = CAM.yaw - yaw, pace = Math.min(1, 0.35 + d / 1.2); INPUT.joyActive = true; INPUT.joyX = Math.sin(r) * pace; INPUT.joyY = -Math.cos(r) * pace;
+        if (++F.n % F.every) { H.step(); Q.eye(); } else { S.tick(1000 / 60); S.draw(); out.push(cv.toDataURL('image/jpeg', 0.86).split(',')[1]); await C.wait(0); } }
+    return {out, more: F.left.length > 0, stuck: F.stuck || null}; }"""
+
+
+def session(a, profile, query=FLAG, viewport=(480, 222)):
+    got = hc.session(a, profile, query=query, viewport=viewport)
+    got[1].evaluate(HELP)
+    return got
+
+
+def walk(a, profile):
+    ctx, page, errors, _ = session(a, profile, viewport=(320, 148))
+    k, n = hc.part(a)
+    count = page.evaluate('Q.route.length')
+    r = page.evaluate(WALK.replace('INPUT = __VH.INPUT; ', 'const INPUT = __VH.INPUT; '), [a.run, count * k // n, count * (k + 1) // n])
+    ctx.close()
+    return all(x['ok'] for x in r['rows']) and not r['camera']['inWall'] and not r['guard'] and not r['dropped'] and not errors, dict(**r, errors=errors[:3])
+
+
+def solid(a, profile):
+    ctx, page, errors, _ = session(a, profile, viewport=(320, 148))
+    r = page.evaluate(SOLID, [*hc.part(a), a.seconds])
+    ctx.close()
+    return r['runs'] > 40 and not any(r[k + 'Count'] for k in ('inWall', 'below', 'over', 'camera')) and not r['dropped'] and not errors, dict(part=a.part, **r, errors=errors[:3])
+
+
+def shots(a, profile):
+    """Views in the axes of the castle: [eye x, y, z, looks at x, y, z], heights above the ward."""
+    ctx, page, errors, _ = session(a, profile, query=a.query, viewport=tuple(map(int, a.size.split('x'))))
+    views, (k, n) = json.loads(VIEWS_FILE.read_text()), hc.part(a)
+    names = (a.view.split(',') if a.view else list(views))[k::n]
+    out, rows = Path(a.out), {}
+    out.mkdir(parents=True, exist_ok=True)
+    page.evaluate('Q.ready()')
+    for name in names:
+        for hour in a.hours.split(','):
+            page.evaluate("""async ([v, h]) => { const {OX, OZ, OY} = Q.plan, w = [OX + v[0], OY + v[1], OZ + v[2], OX + v[3], OY + v[4], OZ + v[5]]; C.hour(h); if (v[6]) { const c = __VH.camera; c.fov = v[6]; c.updateProjectionMatrix(); } await C.view(w); for (let i = 0; i < 40; i++) { __VH.world2.update(w[0], w[2], 1 / 60); if (i % 8 === 0) await C.wait(8); } C.set(w); S.draw(); }""", [views[name], float(hour)])
+            data = page.evaluate("() => { S.draw(); S.draw(); return __VH.renderer.domElement.toDataURL('image/png').split(',')[1]; }")
+            (out / f"{name}-{float(hour):04.1f}{a.tag}.png").write_bytes(base64.b64decode(data))
+            rows[f'{name} {hour}'] = page.evaluate("() => { const s = Q.halls().stats; return [s.drawn.join(' '), ...C.count()]; }")
+    ctx.close()
+    return not errors, dict(views=rows, errors=errors[:3])
+
+
+def video(a, profile):
+    w, h = map(int, a.size.split('x'))
+    ctx, page, errors, _ = session(a, profile, query=a.query, viewport=(w, h))
+    k, n = hc.part(a)
+    count = page.evaluate('Q.route.length')
+    page.evaluate(FILM, [count * k // n, count * (k + 1) // n, a.every, float(a.hours.split(',')[0])])
+    out, i, stuck = Path(a.out), 0, None
+    out.mkdir(parents=True, exist_ok=True)
+    while True:
+        r = page.evaluate(SHOOT, 20)
+        for b in r['out']:
+            (out / f'{k}_{i:05d}.jpg').write_bytes(base64.b64decode(b))
+            i += 1
+        stuck = r['stuck']
+        if not r['more']:
+            break
+    ctx.close()
+    return not stuck and not errors, dict(part=a.part, frames=i, stuck=stuck, errors=errors[:3])
+
+
+GATES = dict(walk=walk, solid=solid, shots=shots, video=video)
+
+
+def main():
+    p = argparse.ArgumentParser()
+    p.add_argument('--only', default='walk')
+    p.add_argument('--part', default='0/1')
+    p.add_argument('--view', default='')
+    p.add_argument('--parts', type=int, default=0, help='as so many processes at once')
+    p.add_argument('--run', action='store_true')
+    p.add_argument('--every', type=int, default=6, help='video: one picture for so many steps')
+    p.add_argument('--seconds', type=float, default=40)
+    p.add_argument('--out', default='/tmp/palace_shots')
+    p.add_argument('--tag', default='')
+    p.add_argument('--size', default='960x540')
+    p.add_argument('--hours', default='16.8')
+    p.add_argument('--query', default=FLAG)
+    p.add_argument('profiles', nargs='*')
+    a = p.parse_args()
+    if a.parts:      # the parts of a gate do not depend on each other
+        import subprocess
+        rest = [v for i, v in enumerate(sys.argv[1:]) if v != '--parts' and (i == 0 or sys.argv[i] != '--parts')]
+        jobs = [subprocess.Popen([sys.executable, __file__, *rest, '--part', f'{k}/{a.parts}']) for k in range(a.parts)]
+        sys.exit(max([j.wait() for j in jobs]))
+    server = http.server.ThreadingHTTPServer(('127.0.0.1', 0), Quiet)
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    a.url, ok = f'http://127.0.0.1:{server.server_port}/index.html', True
+    with sync_playwright() as pw:
+        exe = os.environ.get('CHROMIUM')
+        a.browser = pw.chromium.launch(**({'executable_path': exe} if exe else {}), args=['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--js-flags=--expose-gc', '--enable-precise-memory-info'])
+        for profile in a.profiles or ['PHONE_MED']:
+            for name in a.only.split(','):
+                try:
+                    good, row = GATES[name](a, profile)
+                except Exception as e:      # noqa: BLE001 - a gate that breaks is a failed gate
+                    good, row = False, dict(error=str(e)[:900])
+                ok = ok and good
+                print(('PASS ' if good else 'FAIL ') + name + ' ' + profile + ' ' + json.dumps(row, ensure_ascii=False), flush=True)
+        a.browser.close()
+    sys.exit(0 if ok else 1)
+
+
+if __name__ == '__main__':
+    main()
