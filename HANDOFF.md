@@ -223,3 +223,5 @@ T-032 L1 S1 C4 gate (#492, D-353): `tools/world2/check.js` `leak()` takes 60 sam
 2026-12-29 (D-424): castle and cable car in `js/world2/hill/` (plan numbers in `summit.js`, colliders `walls.js`, ride `ride.js`).
 
 2026-12-29 (D-425): fountains on the mountain use `js/world2/fountains.js`.
+
+2026-12-29 (D-426): `js/world2/resort/highway.js` builds coastS as a highway; `hill/land.js` cutCoast keeps the mountain off it.
