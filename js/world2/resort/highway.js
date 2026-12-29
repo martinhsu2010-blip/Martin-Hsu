@@ -3,7 +3,7 @@ import { along } from './net.js';
 
 export const enabled = typeof document === 'undefined'
     ? !!globalThis.__HIGHWAY || /(?:^| )highway(?: |$)/.test(globalThis.name || '')
-    : new URLSearchParams(location.search).get('highway') === '1';
+    : new URLSearchParams(location.search).get('highway') !== '0';      // on by default since D-427
 export const chunks = 8, span = 24, first = 168, last = 1704;
 const smooth = t => { t = Math.max(0, Math.min(1, t)); return t*t*(3-2*t); };
 export const halfAt = (s, length) => 5 + 6 * smooth((s - 26) / 114) - smooth((s - length + 110) / 100);
