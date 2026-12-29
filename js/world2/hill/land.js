@@ -106,8 +106,38 @@ function membrane(base, M) {
     for (let n = 0; n < 110; n++) for (let c = 0; c < 2; c++) for (let j = 1; j < h - 1; j++) for (let i = 1 + (j + c & 1), q = j * w + i; i < w - 1; i += 2, q += 2) if (!pin[q]) F[q] += 1.86 * ((F[q - 1] + F[q + 1] + F[q - w] + F[q + w]) / 4.035 - F[q]);
     return (i, j) => { const u = i / 2, v = j / 2, a = Math.min(w - 2, u | 0), b = Math.min(h - 2, v | 0), f = u - a, g = v - b, q = b * w + a; return (F[q] * (1 - f) + F[q + 1] * f) * (1 - g) + (F[q + w] * (1 - f) + F[q + w + 1] * f) * g; };
 }
+// T-058: distance to the outer rail on the same grid as the hill. Walk the
+// road segments once at bake time. Workers need only this field, not town data.
+export const coastGap = (x, z) => land.coast && cellOf(x, z) ? read(land.coast, x, z) : Infinity;
+function cutCoast(st, H) {
+    const { nx, nz, x0, z0 } = G, gap = new Float32Array(H.length).fill(64);
+    const level = new Float32Array(H.length), reach = st.half + 32;
+    for (let i = 1; i < st.p.length; i++) {
+        const [x, y, z] = st.p[i-1], [u, v, w] = st.p[i], dx = u-x, dz = w-z;
+        const l2 = dx*dx + dz*dz;
+        const left = Math.max(0, Math.ceil((Math.min(x,u)-reach-x0)/S));
+        const right = Math.min(nx-1, Math.floor((Math.max(x,u)+reach-x0)/S));
+        const top = Math.max(0, Math.ceil((Math.min(z,w)-reach-z0)/S));
+        const bottom = Math.min(nz-1, Math.floor((Math.max(z,w)+reach-z0)/S));
+        for (let b = top; b <= bottom; b++) for (let a = left; a <= right; a++) {
+            const rx = x0+a*S-x, rz = z0+b*S-z, t = clamp((rx*dx + rz*dz)/l2, 0, 1);
+            const e = hyp(rx-dx*t, rz-dz*t)-st.half, k = b*nx+a;
+            if (e >= gap[k]) continue;
+            gap[k] = e;
+            level[k] = mix(y,v,t) - 1.4;
+        }
+    }
+    // Cut once against the nearest segment. A grid diagonal beyond each
+    // rail protects the deck even where a cell straddles the sloping road.
+    for (let k = 0; k < H.length; k++) {
+        if (gap[k] >= 16 || H[k] <= level[k]) continue;
+        H[k] = mix(level[k], H[k], ss((gap[k]-S*Math.SQRT2)/10));
+    }
+    return gap;
+}
+
 // After all other districts. terrain: ../terrain.js.
-export function dig(terrain) {
+export function dig(terrain, highway = null) {
     const t0 = performance.now(), { heights, quantum, offset, GRID: I } = terrain, { nx, nz } = G, K = nx * nz, node = (i, j) => (j + (G.z0 - I.z0) / S) * I.nx + i + (G.x0 - I.x0) / S, H = new Float32Array(K), M = new Float32Array(K), Own = new Float32Array(K), Raw = new Float32Array(K);
     for (let j = 0, k = 0; j < nz; j++) for (let i = 0; i < nx; i++, k++) { const x = G.x0 + i * S, z = G.z0 + j * S; Own[k] = offset + quantum * heights[node(i, j)]; if (x > -950 && x < -880 && z > 950 && z < 1090) Own[k] = Math.min(Own[k], lip(x, z)); M[k] = (inRing(REGION, x, z) ? 1 : -1) * toRing(REGION, x, z); }
     // The old cliffs run straight and turn at right angles: the place a height is read from wanders, so they get bays and noses.
@@ -134,6 +164,7 @@ export function dig(terrain) {
     // The stream: ever downhill, a gully where the ground stands higher.
     { const Y = stream.y = new Float32Array(flow.length); let y = 1e9; flow.forEach(([x, z], i) => { const f = i / (flow.length - 1); y = Math.min(y - 0.035, read(H, x, z) - mix(0.7, 2.6, ss(f * 2))); const s = SPANS[2], [q, d] = nearestOn(s.r, x, z); if (d < 9) y = Math.min(y, heightOn(s.r, q) - 6.6); Y[i] = y; }); for (let i = flow.length - 2; i >= 0; i--) Y[i] = Math.min(Y[i], Y[i + 1] + 0.32 * (stream.s[i + 1] - stream.s[i])); for (let n = 0; n < 6; n++) for (let i = 1; i < Y.length - 1; i++) Y[i] = (Y[i - 1] + 2 * Y[i] + Y[i + 1]) / 4;
         for (let j = 0, k = 0; j < nz; j++) for (let i = 0; i < nx; i++, k++) { const x = G.x0 + i * S, z = G.z0 + j * S, b = toStream(x, z); if (b[0] > 30 || z > 1174 + 14) continue; const y = streamY(b[1]) - 0.35, d = Math.max(0, b[0] - BED - 0.8), end = b[1] <= 0 ? ss((b[0] - 3) / 5) : 0; H[k] = Math.min(H[k], mix(y + d * 0.62 + d * d * 0.012, H[k], end)); } }
+    land.coast = highway ? cutCoast(highway, H) : null;
     Object.assign(land, { H, mask: M });
     for (const r of roads) r.sides = [-1, 1].map(s => { const o = new Float32Array(r.n + 1); for (let i = 0; i <= r.n; i++) { const h = edgeAt(r, r.s[i], s) + VERGE + BANK, x = r.x[i] - r.tz[i] * h * s, z = r.z[i] + r.tx[i] * h * s; o[i] = cellOf(x, z) ? groundAt(x, z) : r.y[i] - 0.3; } return o; });
     // The island's own terrain lies below: the lowest ground within reach of a coarse ring of the clipmap, less near the rim.
@@ -143,8 +174,8 @@ export function dig(terrain) {
     land.digMs = performance.now() - t0; return land;
 }
 // For the worker: what dig() found.
-export const state = () => ({ H: land.H, mask: land.mask, flow: stream.y, sides: roads.map(r => r.sides) });
-export function restore(s) { land.H = s.H; land.mask = s.mask; stream.y = s.flow; roads.forEach((r, i) => { r.sides = s.sides[i]; }); return land; }
+export const state = () => ({ H: land.H, mask: land.mask, coast: land.coast, flow: stream.y, sides: roads.map(r => r.sides) });
+export function restore(s) { land.H = s.H; land.mask = s.mask; land.coast = /(?:^| )highway(?: |$)/.test(globalThis.name || '') ? s.coast : null; stream.y = s.flow; roads.forEach((r, i) => { r.sides = s.sides[i]; }); return land; }
 
 // The mouth of a road at the loop is as wide as sixteen metres of it, and the loop slopes: there the paving goes over into its level.
 const MOUTH = HALF + 17, melt = (v, y, d) => mix(y, v, ss((d - HALF) / 12));

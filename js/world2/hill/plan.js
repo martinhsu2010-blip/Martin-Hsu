@@ -1,7 +1,7 @@
 // T-057: what stands on the mountain and where: trees, what grows under them, guard rails, lookouts, bends with chevrons, and
 // what of it a car cannot pass. Runs in the worker and in the checks; no three.js.
 import { hash, noise } from '../forest/random.js';
-import { land, BOX, HALF, VERGE, BANK, DECK, SPANS, offPlaza, atWalls, LOOKOUTS, JOINS, BED, roads, near, along, edgeAt, extra, cutAt, spanAt, heightOn, halfAt, GATES, CURB, groundAt, maskAt, floorAt, toStream, clamp, ss, mix } from './land.js';
+import { coastGap, land, BOX, HALF, VERGE, BANK, DECK, SPANS, offPlaza, atWalls, LOOKOUTS, JOINS, BED, roads, near, along, edgeAt, extra, cutAt, spanAt, heightOn, halfAt, GATES, CURB, groundAt, maskAt, floorAt, toStream, clamp, ss, mix } from './land.js';
 import { outside, CABLE, toCable, ropeAt, TERRACE } from './summit.js';
 import { TRUNK, TALL, CONIFER, LOW, LOWQ } from './trees.js';
 
@@ -59,7 +59,7 @@ const lane = (x, z) => { const [a, b] = toCable(x, z); if (a > -8 && a < CABLE.l
 export function* trees({ others = [] } = {}) {
     const nx = Math.floor((BOX[2] - BOX[0]) / GAP), nz = Math.floor((BOX[3] - BOX[1]) / GAP), out = [];
     for (let j = 0; j < nz; j++) { for (let i = 0; i < nx; i++) {
-        const x = BOX[0] + (i + 0.06 + 0.88 * hash(i, j, 1)) * GAP, z = BOX[1] + (j + 0.06 + 0.88 * hash(i, j, 2)) * GAP; if (maskAt(x, z) < 5) continue; const y = groundAt(x, z); if (y < 1.7) continue;
+        const x = BOX[0] + (i + 0.06 + 0.88 * hash(i, j, 1)) * GAP, z = BOX[1] + (j + 0.06 + 0.88 * hash(i, j, 2)) * GAP; if (maskAt(x, z) < 5 || coastGap(x, z) < 10) continue; const y = groundAt(x, z); if (y < 1.7) continue;
         const e = offRoad(x, z), rag = noise(x / 13, z / 13, 5); if (e < VERGE + 1.5 + 4.5 * rag * rag) continue; const slope = slopeAt(x, z); if (slope > 1.12) continue; if (glade(x, z)) continue;
         const w = wood(x, z), edge = ss((30 - e) / 18) * ss((outside(x, z) - 6) / 6) * ss((offPlaza(x, z) - 3) / 5); if (hash(i, j, 3) > Math.max(0.94 * w, 0.75 * edge) * mix(1, 0.45, ss((slope - 0.75) / 0.35)) + 0.012) continue; if (viewed(x, z, y) || others.length && apart(others, x, z) < 11) continue;
         // Groves of one colour, dark conifers among them, more of them high up and in the hollows.
@@ -78,7 +78,7 @@ export const PATCH = 32, PW = Math.ceil((BOX[2] - BOX[0]) / PATCH), PH = Math.ce
 export function under(id, thin = 1, others = []) {
     const X = BOX[0] + id % PW * PATCH, Z = BOX[1] + Math.floor(id / PW) * PATCH, out = [], g = 1.12, n = Math.floor(PATCH / g); if (maskAt(X + 16, Z + 16) < -30) return new Float32Array(0);
     for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
-        const I = id * 64 + i, J = j + 1000, x = X + (i + hash(I, J, 1)) * g, z = Z + (j + hash(I, J, 2)) * g; if (x > BOX[2] - 4 || z > BOX[3] - 4 || maskAt(x, z) < 1) continue; const e = offRoad(x, z); if (e < 1.45 || outside(x, z) < 0.8 || offPlaza(x, z) < 0.5) continue; const y = foot(x, z); if (y < 1.2) continue; const s = toStream(x, z)[0]; if (s < BED + 0.6) continue;
+        const I = id * 64 + i, J = j + 1000, x = X + (i + hash(I, J, 1)) * g, z = Z + (j + hash(I, J, 2)) * g; if (x > BOX[2] - 4 || z > BOX[3] - 4 || maskAt(x, z) < 1 || coastGap(x, z) < 5) continue; const e = offRoad(x, z); if (e < 1.45 || outside(x, z) < 0.8 || offPlaza(x, z) < 0.5) continue; const y = foot(x, z); if (y < 1.2) continue; const s = toStream(x, z)[0]; if (s < BED + 0.6) continue;
         const slope = slopeAt(x, z); if (slope > 1.5) continue; const open = 1 - wood(x, z), sun = Math.max(ss((11 - e) / 8), open), patch = noise(x / 8, z / 8, 40), p = hash(I, J, 3), k = hash(I, J, 4); let kind = null, size = 0.75 + 0.55 * hash(I, J, 5);
         if (p < (0.62 * sun * (0.30 + patch) + 0.07) * thin * (slope > 0.9 ? 0.3 : 1)) kind = k < 0.62 ? 'grass' : k < 0.9 ? 'grass2' : 'reed'; else if (e > VERGE + 0.6) { const q = hash(I, J, 6); if (q < 0.020 * thin) kind = k < 0.5 ? 'bush' : 'bush2'; else if (q < 0.030 * thin && open < 0.5) kind = 'fern'; else if (e > 4 && q < 0.0325) kind = 'log'; else if (q < (s < 9 ? 0.25 : slope > 0.8 ? 0.075 : 0.040)) kind = e > 4 && k < 0.45 ? 'rock' : 'rock2'; }
         if (!kind || others.length && apart(others, x, z) < 7) continue; out.push(x, y - 0.03 - (kind === 'rock' ? 0.3 * slope : 0), z, size * (kind === 'rock' ? 0.7 + 0.9 * k : 1), hash(I, J, 7) * TAU, 0, hash(I, J, 8), KIND[kind]);

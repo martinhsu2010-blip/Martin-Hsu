@@ -119,22 +119,10 @@ const PARTS = {
         K.lathe(x, z, [[0.9, y + 0.4], [0.85, y + 0.8], [0.5, y + 1.0], [0.34, y + 1.4], [0.42, y + 1.6], [0.3, y + 1.8], [0.5, y + 2.1], [1.5, y + 2.42], [1.62, y + 2.55], [1.56, y + 2.62], [1.4, y + 2.52]], K.pick(24, 12, 6), C.PALE, SMOOTH);
         K.lathe(x, z, [[0.24, y + 2.5], [0.18, y + 3.1], [0.26, y + 3.2], [0.72, y + 3.42], [0.76, y + 3.5], [0.62, y + 3.48], [0.01, y + 3.46]], K.pick(18, 10, 6), C.PALE, SMOOTH);
         K.statue(x, z, y + 3.46, 1.5, PI, C.PALE);
-        // Bronze masks projecting from the lower lip, aligned with the four nozzles.
+        // The same local throat centre feeds the four jets in index.js.
         if (K.lod < 2) for (let i = 0; i < 4; i++) {
-            const a = i * PI / 2, c = Math.cos(a), s = Math.sin(a);
-            const face = (r, u, h, dx, dy, dz, tone = [0.64, 0.42, 0.19]) =>
-                K.blob(x + c * r - s * u, y + h, z + s * r + c * u, dx, dy, dz, a, tone, [3, 85, 12], K.pick(8, 5));
-            face(1.51, 0, 2.39, 0.25, 0.32, 0.32);
-            for (let j = 0; j < 10; j++) {
-                const b = j * TAU / 10;
-                face(1.63, 0.25 * Math.cos(b), 2.39 + 0.25 * Math.sin(b), 0.1, 0.1, 0.1);
-            }
-            for (const k of [-1, 1]) {
-                face(1.74, k * 0.09, 2.48, 0.04, 0.035, 0.04, C.IRON);
-                face(1.76, k * 0.065, 2.36, 0.12, 0.08, 0.09, C.GILT);
-            }
-            face(1.85, 0, 2.41, 0.055, 0.045, 0.06, C.IRON);
-            face(1.79, 0, 2.28, 0.08, 0.07, 0.095, C.IRON);
+            const a = i * PI / 2;
+            K.lionHead(frame(x, z, Math.cos(a), Math.sin(a)), y + Fx.mouth, Fx.nozzle, .91);
         }
         // The great stair up to the ward, between walls that end in lions; the wall of the terrace with its arcade.
         const st = STAIR, m = K.pick(st.steps, 20, 1), hs = (HIGH - LOW) / m, ds = (st.z1 - st.z0) / m, SF = frame(st.x, st.z0, 0, -1); if (m === 1) K.poly([K.at(SF, -6, y, 0), K.at(SF, 6, y, 0), K.at(SF, 6, HIGH, -(st.z1 - st.z0)), K.at(SF, -6, HIGH, -(st.z1 - st.z0))], [0, 0.89, -0.45], C.PALE, FINE); else for (let i = 0; i < m; i++) { K.poly([K.at(SF, -6, y + i * hs, -i * ds), K.at(SF, 6, y + i * hs, -i * ds), K.at(SF, 6, y + (i + 1) * hs, -i * ds), K.at(SF, -6, y + (i + 1) * hs, -i * ds)], [0, 0, -1], shade(C.PALE, 0.88), SMOOTH); K.poly([K.at(SF, -6, y + (i + 1) * hs, -i * ds), K.at(SF, 6, y + (i + 1) * hs, -i * ds), K.at(SF, 6, y + (i + 1) * hs, -(i + 1) * ds), K.at(SF, -6, y + (i + 1) * hs, -(i + 1) * ds)], UP, C.PALE, SMOOTH); }

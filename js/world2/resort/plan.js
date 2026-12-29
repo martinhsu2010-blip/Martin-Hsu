@@ -52,7 +52,7 @@ function make() {
     const walls = [], rim = (st, s, q, off) => { const a = along(st, Math.max(0, s - 1.6)), b = along(st, Math.min(st.length, s + 1.6)), c = along(st, s); let dx = b.x - a.x, dz = b.z - a.z; const l = Math.hypot(dx, dz) || 1; return { x: c.x + dz / l * q * (st.half + off), z: c.z - dx / l * q * (st.half + off), nx: dz / l * q, nz: -dx / l * q, y: c.y }; };
     const landY = (x, z) => inZone(x, z) ? ground.at(x, z) : NaN;
     streets.forEach((st, id) => {
-        if (st.k === 'pier') return;
+        if (st.k === 'pier' || st.halfAt) return;
         const deck = st.n === 'coastS', out = st.n === 'coastN' || deck, unit = out ? 6 : 2.6, zone = st.p[0];
         for (const q of [1, -1]) {
             const N = Math.max(1, Math.round(st.length / unit));
@@ -165,7 +165,7 @@ function make() {
     for (const b of BEACHES) for (let i = 0; i < 90; i++) { const a = rnd() * TAU, d = Math.sqrt(rnd()) * b.r * 0.8, x = b.x + Math.cos(a) * d, z = b.z + Math.sin(a) * d, h = ground.inside(x, z) ? ground.at(x, z) : -9; if (h < 0.7 || h > 3 || !clear(x, z, 2) || net.depth(x, z) > -1.2) continue; if (!shores) { add('parasol', x, z, 0, i % 5, h); add('sunbed', x + 1.1, z + 0.3, 1.4, 0, ground.at(x + 1.1, z + 0.3)); add('sunbed', x - 1.1, z + 0.3, 1.4, 0, ground.at(x - 1.1, z + 0.3)); } take(x, z, 2.2); }
 
     const T = fromText(TREES), trees = []; // T-050 (?grow=1): where downtown's West Park has cut the back of the hill the old wood is gone; index.js names the worker after the line.
-    const east = Number(/^woods:(-?\d+)(?: shores)?(?: hill)?$/.exec(globalThis.__VH_WOODS || globalThis.name || '')?.[1] ?? Infinity);
+    const east = Number(/^woods:(-?\d+)(?: shores)?(?: highway)?(?: hill)?$/.exec(globalThis.__VH_WOODS || globalThis.name || '')?.[1] ?? Infinity);
     for (let i = 0; i < T.length; i += 6) if (T[i + 1] / 10 < east) trees.push([T[i], T[i + 1] / 10, T[i + 2] / 50, T[i + 3] / 10, T[i + 4] / 100, T[i + 5] / 100]);
     if (HILL) { const free = trees.filter(t => net.depth(t[1], t[3], id => streets[id]?.n !== 'hillS') < -1.4); trees.length = 0; trees.push(...free); }
     for (const [x, yy, z, ry, k] of props.tree) trees.push([k, x, yy, z, k === 0 ? 0.8 : 0.7, ry]);

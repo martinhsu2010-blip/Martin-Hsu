@@ -6,7 +6,7 @@
 //   2 stone     uv = metres across, along: the light shoulder; a = 1: flags of a lookout
 //   3 solid     colour; a = shine, b = grain      4 sign: colour      5 reflector: colour      6 light: colour
 import { noise } from '../forest/random.js';
-import { land, G, S, HALF, VERGE, BANK, KERB, DECK, SPANS, JOINS, roads, along, halfAt, kerbAt, gateAt, extra, edgeAt, cutAt, spanAt, near, levelAt, toStream, BED, maskAt, beside, clamp, ss, mix, offPlaza } from './land.js';
+import { coastGap, land, G, S, HALF, VERGE, BANK, KERB, DECK, SPANS, JOINS, roads, along, halfAt, kerbAt, gateAt, extra, edgeAt, cutAt, spanAt, near, levelAt, toStream, BED, maskAt, beside, clamp, ss, mix, offPlaza } from './land.js';
 import { CELLS, cellOf, boxOfCell, furniture, lampLight, walls, piers, wood, offRoad, pillars } from './plan.js';
 import { Kit, TONE, rail, chevron, post, lamp, pillar, bench, scope, pier, arch } from './shapes.js';
 
@@ -33,7 +33,9 @@ function spot(u, v) {
     const ledge = (1.2 + 4.6 * rise) * (t < 0.86 ? 0.35 + 0.65 * t : (1 - t) / 0.14 * 0.9), joint = 1 - ss(Math.abs(mid - 0.5) / 0.055), d = w * ss((beside(x, z) - 5) / 9) * ((big - 0.42) * 17 + (mid - 0.5) * 9 + (small - 0.5) * 3 + ledge - 3 * joint - 0.6);
     // How much light the hollows get.
     spot.shade = mix(1, clamp(0.60 + 1.5 * (mid - 0.42) + 0.8 * (small - 0.45) - 0.45 * joint + (t < 0.14 ? -0.28 * (1 - t / 0.14) : 0.12 * t), 0.12, 1), w);
-    return [x + gx * d, y + 1.5 * w * (small - 0.5), z + gz * d];
+    // Keep the rock relief outside the cut, including overhanging ledges.
+    const limit = Math.max(0, coastGap(x, z) - 3), shift = clamp(d, -limit, limit);
+    return [x + gx * shift, y + 1.5 * w * (small - 0.5), z + gz * shift];
 }
 // Its normal, from places so far away as the rows are.
 function facing(u, v) { const i = clamp(Math.floor(u), 0, G.nx - 2), j = clamp(Math.floor(v), 0, G.nz - 2), d = clamp(2.4 / (0.1 + Math.abs(H(i + 1, j) - H(i, j) + H(i + 1, j + 1) - H(i, j + 1)) / 2), 0.03, 0.28), D = clamp(2.4 / (0.1 + Math.abs(H(i, j + 1) - H(i, j) + H(i + 1, j + 1) - H(i + 1, j)) / 2), 0.03, 0.28), e = spot(u + d, v), f = spot(u - d, v), g = spot(u, v + D), h = spot(u, v - D), p = [e[0] - f[0], e[1] - f[1], e[2] - f[2]], q = [g[0] - h[0], g[1] - h[1], g[2] - h[2]], n = [q[1] * p[2] - q[2] * p[1], q[2] * p[0] - q[0] * p[2], q[0] * p[1] - q[1] * p[0]], l = hyp(...n) || 1; return n.map(c => c / l); }
@@ -46,7 +48,7 @@ function floor(K, id, lod) {
     const [x0, z0] = boxOfCell(id), s = STEPS[lod], i0 = Math.round((x0 - G.x0) / S), j0 = Math.round((z0 - G.z0) / S), w = 16 / s, deepest = -7; let any = false;
     const P = new Map(), wet = (i, j) => H(i, j) < deepest, mask = (i, j) => land.mask[node(i, j)];
     // Coarse nodes near a road lie as low as the lowest ground of their squares: the road never drowns.
-    const Y = (i, j) => { const x = G.x0 + i * S, z = G.z0 + j * S; let y = H(i, j); if (s > 1) { let low = 1e9; for (const h of near(x, z)) if (h.d < 1e8) low = Math.min(low, h.d - edgeAt(h.r, h.q, h.o < 0 ? -1 : 1)); if (low < VERGE + s * 5) for (let q = -s; q <= s; q++) for (let p = -s; p <= s; p++) y = Math.min(y, H(i + p, j + q)); } return mask(i, j) <= 0 ? y - 0.35 : y; };
+    const Y = (i, j) => { const x = G.x0 + i * S, z = G.z0 + j * S; let y = H(i, j); if (s > 1 && coastGap(x, z) > 20) { let low = 1e9; for (const h of near(x, z)) if (h.d < 1e8) low = Math.min(low, h.d - edgeAt(h.r, h.q, h.o < 0 ? -1 : 1)); if (low < VERGE + s * 5) for (let q = -s; q <= s; q++) for (let p = -s; p <= s; p++) y = Math.min(y, H(i + p, j + q)); } return mask(i, j) <= 0 ? y - 0.35 : y; };
     // A vertex at a place of the grid in sixteenths of a square. fine: with the shape of the cliffs.
     const get = (a, b) => {
         const k = b * 1024 + a; let v = P.get(k); if (v !== undefined) return v; const u = i0 + a / 16, t = j0 + b / 16, whole = a % 16 === 0 && b % 16 === 0, i = Math.floor(u + 1e-6), j = Math.floor(t + 1e-6), W = lerp4(cliffs(), clamp(j, 0, G.nz - 2) * G.nx + clamp(i, 0, G.nx - 2), u - i, t - j); let p, n, dark = 1;
@@ -57,7 +59,11 @@ function floor(K, id, lod) {
     const skirt = (A, B, D) => { const low = k => { const f = K.f, o = k * 8, u = K.u, e = o * 4, n = [K.c[e + 12] / 127, K.c[e + 13] / 127, K.c[e + 14] / 127]; return K.v([f[o] - n[0] * D, f[o + 1] - Math.max(0.35, n[1]) * D, f[o + 2] - n[2] * D], n, f[o], f[o + 2], [u[e + 16] / 255, u[e + 17] / 255, u[e + 18] / 255, u[e + 19] / 255], [0, u[e + 29], u[e + 30]]); }, r = low(A), t = low(B); K.tri(A, B, t); K.tri(A, t, r); if (K.c[A * 32 + 13] < 90) { K.tri(A, t, B); K.tri(A, r, t); } };
     // One edge, from one corner to the other (in sixteenths), in as many pieces as its squares have.
     const edge = (a0, b0, a1, b1, n, D) => { for (let k = 0; k < n; k++) skirt(get(a0 + (a1 - a0) * k / n, b0 + (b1 - b0) * k / n), get(a0 + (a1 - a0) * (k + 1) / n, b0 + (b1 - b0) * (k + 1) / n), D); };
-    const quad = (a, b, d, e = d) => { const p = get(a, b), q = get(a + d, b), r = get(a + d, b + e), t = get(a, b + e); K.tri(p, r, q); K.tri(p, t, r); }, rough = (i, j) => { for (let q = 0; q < s; q++) for (let p = 0; p < s; p++) if (steep(i + p, j + q)) return true; return false; }, D = [1.5, 4, 8][lod];
+    const quad = (a, b, d, e = d) => { const p = get(a, b), q = get(a + d, b), r = get(a + d, b + e), t = get(a, b + e); K.tri(p, r, q); K.tri(p, t, r); }, rough = (i, j) => {
+        // Keep 4 m triangles at every LOD across the cut. A single 16 m
+        // triangle from the hillside to the foot would cover the road again.
+        if (land.coast && coastGap(G.x0+(i+s/2)*S, G.z0+(j+s/2)*S) < 20) return true;
+        for (let q = 0; q < s; q++) for (let p = 0; p < s; p++) if (steep(i + p, j + q)) return true; return false; }, D = [1.5, 4, 8][lod];
     // Pieces of a steep square both ways: 1, 2, 4, 8 or 16.
     const parts = rise => { const n = rise / ROWS[lod]; return Math.max(lod ? 1 : 2, n > 8 ? 16 : n > 4 ? 8 : n > 2 ? 4 : n > 1 ? 2 : 1); }, across = (i, j) => steep(i, j) ? parts(Math.max(Math.abs(H(i + 1, j) - H(i, j)), Math.abs(H(i + 1, j + 1) - H(i, j + 1)))) : 1, down = (i, j) => steep(i, j) ? parts(Math.max(Math.abs(H(i, j + 1) - H(i, j)), Math.abs(H(i + 1, j + 1) - H(i + 1, j)))) : 1;
     for (let b = 0; b < w; b++) for (let a = 0; a < w; a++) {

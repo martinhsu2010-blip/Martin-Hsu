@@ -1,5 +1,8 @@
 // T-037: the heavy work of the cliff town as named jobs with plain arrays as results, for worker.js; without a worker
 // index.js runs the same jobs in slices of the frame.
+import { prop } from '../bay/props.js';
+import { highway } from './land.js';
+import { intervals, lamp } from './highway.js';
 import { town, forget, LANDMARKS } from './plan.js';
 import { colliders, level, RIM } from './solids.js';
 import { Mesh, buffers, tile, light, L } from './geo.js';
@@ -11,7 +14,7 @@ import { paintLayers } from './paint.js';
 import { prepare } from '../fountains.js';
 
 const TAU = Math.PI * 2;
-const done = g => { const value = g.pack(); return { value, transfer: buffers(value) }; };
+const done = g => { const value = g.pack(); if (g.coarse) value.coarse = g.coarse; return { value, transfer: buffers(value) }; };
 export const ZONES = [[-1e9, -262], [-262, 60], [60, 1e9]];          // far houses and far trees: one mesh each
 const tileOf = (x, z) => { const k = [-400, -200, -20, 172, 1e9].findIndex(v => z < v); return 2 * k + (x < TILES[2 * k][1] ? 0 : 1); };
 const zoneOf = z => z < ZONES[0][1] ? 0 : z < ZONES[1][1] ? 1 : 2;
@@ -23,6 +26,9 @@ function lampGrid(t) {
     if (lamps) return lamps;
     const all = [], add = (x, y, z, r, k) => all.push([x, y, z, r, k]);
     for (const [x, y, z] of t.props.post) add(x, y + 2.7, z, 10, 1); for (const [x, y, z, ry] of t.props.wall) add(x + Math.sin(ry) * 0.6, y - 0.1, z + Math.cos(ry) * 0.6, 8, 0.95);
+    if (highway) for (const [a] of intervals(highway)) if (lamp(a.s)) {
+        for (const q of [-1, 1]) add(...a.at(q*(a.h-.32), 4.6), 16, 1.3);
+    }
     for (const h of t.houses) if (h.shop) add((h.q[0][0] + h.q[1][0]) / 2 + h.nx * 1.3, h.base + 1.7, (h.q[0][1] + h.q[1][1]) / 2 + h.nz * 1.3, 6.5, 0.7);
     for (const f of features(t)) add(f.x, f.y + 0.9, f.z, 7, 0.4);
     { const c = LANDMARKS.cathedral, s = Math.sin(c.ry), q = Math.cos(c.ry), P = (u, v, y, r, k) => add(c.x + u * q + v * s, c.y + y, c.z - u * s + v * q, r, k); for (const u of [-8, 0, 8]) for (const y of [2, 13]) P(u, 24, y, 17, 1.1); for (const y of [6, 20, 34, 46]) P(19.5, 14, y, 15, 0.9); P(0, 4, 26, 16, 0.8); P(0, -14, 27, 15, 0.8); }
@@ -65,6 +71,7 @@ export const JOBS = {
     *paint({ size }) { const value = yield* paintLayers(size); return { value, transfer: [value.buffer] }; },
     *water({ fine }) { const value = yield* prepare(features(town()), !fine); return { value, transfer: Object.values(value).map(a => a.buffer) }; },
     *tile({ id, lod }) { const g = new Mesh(90000), t = town(), b = TILES[id]; yield* buildGround(g, b, t, lod); yield* buildStreets(g, b, lod); buildWalls(g, b, t, lod); yield; if (lod) { buildSpans(g, b, t, lod === 2); basins(g, t, b); } return done(glow(g, t)); },
+    *cars({ fine }) { return done(prop('car', fine)); },
     *coast({ part }) { const g = new Mesh(30000), t = town(); if (part === 'rocks') buildRocks(g); else yield* buildCoast(g, part, t); yield; return done(glow(g, t)); },
     *far({ id, fine = true }) { const g = new Mesh(50000), t = town(); let n = 0; for (const h of t.houses) if (tileOf(h.cx, h.cz) === id) { buildHouse(g, h, 0, t, !fine); if (++n % 60 === 0) yield; } return done(g); },
     *lights() { const g = new Mesh(4000); glints(g, town()); return done(g); },

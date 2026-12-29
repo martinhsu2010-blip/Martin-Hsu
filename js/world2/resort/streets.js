@@ -1,7 +1,8 @@
 // T-037: the ground of the cliff town, its paving, steps, walls, arches over lanes, jetties, the viaduct of the coast
 // road and the rocks in the sea. Everything is cut from the plan (plan.js, land.js), so the picture, the floors and
 // the colliders are one thing.
-import { tile, mapped, dyed, pane, part, lin, L } from './geo.js';
+import { intervals, guarded, first, last, section, chunks, span, lamp } from './highway.js';
+import { light, tile, mapped, dyed, pane, part, lin, L } from './geo.js';
 import { along } from './net.js';
 import { net, streets, squares, ground, isDeck } from './land.js';
 import { ZONE, TERRACE, DEEP, tread, hills } from './ground.js';
@@ -161,7 +162,7 @@ function row(st, id, s, O, sink = 0) {
 export function* buildStreets(g, box, lod = 2) {
     const fine = lod === 2;
     for (let id = 0; id < streets.length; id++) {
-        const st = streets[id], out = st.n === 'coastN' || st.n === 'coastS'; if (st.k === 'pier') { pier(g, st, box); continue; }
+        const st = streets[id]; if (st.halfAt) continue; const out = st.n === 'coastN' || st.n === 'coastS'; if (st.k === 'pier') { pier(g, st, box); continue; }
         const h = st.half, O = !lod && !out ? [h, -h] : !fine && !out && st.k !== 'step' && st.k !== 'prom' ? [h, 0, -h] : st.k === 'step' ? [h, 0, -h] : out ? [h, h - 1.3, h - 1.5, 0.08, -0.08, 1.5 - h, 1.3 - h, -h] : st.k === 'prom' ? [h, h - 0.5, h - 4.4, h - 4.8, 0, 4.8 - h, 4.4 - h, 0.5 - h, -h] : [h, h - 0.45, 0, 0.45 - h, -h], sink = st.k === 'step' ? 0.09 : 0, plain = !lod && !out;
         const N = Math.max(1, Math.round(st.length / (out ? 4 : fine ? 2.5 : lod ? 4 : 7))); let last = null;
         for (let i = 0; i <= N; i++) {
@@ -294,6 +295,10 @@ export function buildSpans(g, box, town, near = true) {
 
 // ---- the coast road outside the town, and what stands in the sea
 export function* buildCoast(g, which, town) {
+    if (typeof which === 'number') {
+        yield* buildHighway(g, streets.find(s => s.n === 'coastS'), which);
+        return;
+    }
     const box = [-1800, -500, which === 'N' ? -1540 : 410, which === 'N' ? -670 : 1520], id = streets.findIndex(s => s.n === 'coast' + which), st = streets[id];
     // The parts inside the zone are in the tiles; here everything else.
     const all = { 0: -1e9, 1: 1e9, 2: -1e9, 3: 1e9 }, inTile = (x, z) => TILES.some(b => inBox(b, x, z)); void box; void all;
@@ -331,3 +336,144 @@ export function buildRocks(g) {
     for (let i = 1; i <= S; i++) for (let k = 0; k < n; k++) { const j = (k + 1) % n; g.panel(R[i - 1][k], R[i][k], R[i][j], R[i - 1][j], M(0.74 + 0.26 * ((i * 3 + k) % 4) / 3)); }
 }
 export { dyed };
+
+// T-058. All ribbons use the same section at their shared end, including chunk boundaries.
+// With positive offsets on the left, a strip running from left to right faces up.
+const ashlar = tile(L.STONE, 0xdac9ad, 42), coping = tile(L.STONE, 0xffefd3, 27);
+const shadow = tile(L.STONE, 0x958471, 35), iron = tile(L.PLASTER, 0x243335, 20);
+function lantern(g, [x,y,z], trim = false) {
+    const turn = (h,r,t,l,m = iron) => g.cylinder(x,y+h,z,r,t,l,6,m,false);
+    if (!trim) {
+        turn(1,.19,.13,.55);
+        turn(1.55,.081,.052,2.54);
+
+        turn(4.28,.19,.29,.59,light(0xffdfa5,165));
+        turn(4.87,.36,.065,.29);
+        return;
+    }
+    turn(4.09,.08,.27,.19);
+    turn(5.16,.07,.012,.17);
+    for (let i = 0; i < 4; i++) {
+        const a = i*Math.PI/2, p = (r,h) => [x+r*Math.cos(a),y+h,z+r*Math.sin(a)];
+        g.beam(p(.19,4.28),p(.295,4.87),.022,iron);
+    }
+}
+
+function pierStone(g, st, s) {
+    const a = section(st,s), [x,y,z] = a.at(0), c = Math.cos(a.yaw), t = -Math.sin(a.yaw);
+    const ring = k => [[-1.65,-10.22],[0,-13],[1.65,-10.22],[1.65,10.22],[0,13],[-1.65,10.22]]
+        .map(([u,v]) => [x+k*(c*u-t*v),z+k*(t*u+c*v)]);
+    // Extend through the deepest baked sea bed, including when the mountain is active.
+    const R = ring(1), cap = ring(1.065);
+    g.skirt(R,y-.68,-48,ashlar,true);
+    g.flat(R,y-.68,ashlar);
+    g.skirt(cap,y-1.55,y-2.05,coping,true);
+    g.flat(cap,y-1.55,coping);
+}
+function arch(g, st, s) {
+    const rise = 3 + 5.6 * ease((1550-s)/300), n = 17;
+    const wedge = i => {
+        const a = i*Math.PI/n, u = Math.cos(a), v = Math.sin(a);
+        const point = (r, side, top = false) => section(st,s+span/2-(10.55+r)*u)
+            .at(side*10.12, top ? -.75 : -2.25-rise+(rise+r)*v);
+        return point;
+    };
+    let A = wedge(0);
+    for (let i = 1; i <= n; i++) {
+        const B = wedge(i), trim = tile(L.STONE, i === 9 ? 0xfff1ce : i%2 ? 0xeedfc6 : 0xcdbda4, 32);
+        g.panel(A(0,-1),B(0,-1),B(0,1),A(0,1),shadow);
+        for (const q of [-1,1]) {
+            const [U,V] = q > 0 ? [A,B] : [B,A];
+            g.panel(U(0,q),V(0,q),V(.86,q),U(.86,q),trim);
+            g.panel(U(.86,q),V(.86,q),V(.86,q,true),U(.86,q,true),ashlar);
+        }
+        A = B;
+    }
+    pierStone(g,st,s);
+    if (s+span === last) pierStone(g,st,last);
+}
+
+function balcony(g, a) {
+    const [x,y,z] = a.at(a.h-.18), R = [], n = 12;
+    for (let i = 0; i <= n; i++) {
+        const angle = Math.PI*i/n - a.yaw;
+        R.push([x+3.6*Math.cos(angle),z+3.6*Math.sin(angle)]);
+    }
+    g.flat(R,y+.09,coping);
+    g.skirt(R,y+.09,y-1.22,ashlar,true);
+    g.band(R,y+1,.15,.18,coping);
+    for (let i = 0; i < n; i++) {
+        const [u,v] = R[i];
+        g.cylinder(u,y,v,.14,.115,1.06,5,ashlar);
+    }
+}
+
+export function* buildHighway(g, st, chunk) {
+    for (const [a,b] of intervals(st,chunk,chunks)) {
+        const s = a.s, bridge = s >= first && s < last;
+        const strip = (p,r,m) => g.panel(p(a),p(b),r(b),r(a),m);
+        const road = f => e => {
+            const p = e.at(f(e));
+            if (e.s < 30) p[1] = net.heightAt(p[0],p[2]) ?? p[1];
+            return p;
+        };
+        const median = e => .08+.67*ease((e.s-32)/88)*ease((st.length-e.s)/82);
+        const lane = e => (e.h-1.6+median(e))/2;
+        const edge = e => e.h-1.6;
+        strip(road(median),road(e => -median(e)),s < 32 ? STONE.line : STONE.edge);
+        for (const q of [-1,1]) {
+            const band = (l,r,m) => q > 0 ? strip(l,r,m) : strip(r,l,m);
+            const at = (o,y) => e => e.at(q*(e.h+o),y);
+            const line = (f,k = 0) => road(e => q*(f(e)+k));
+            band(at(0,0),line(edge,.16),STONE.road);
+            band(line(edge,.16),line(edge),STONE.line);
+            band(line(edge),line(lane,.075),STONE.road);
+            band(line(lane,.075),line(lane,-.075),s > 96 && s%12 === 0 ? STONE.line : STONE.road);
+            band(line(lane,-.075),line(median,.12),STONE.road);
+            band(line(median,.12),line(median),STONE.line);
+            // Fascia, projecting drip moulding and the underside of the cornice.
+            band(at(.14,-.24),at(0,0),coping);
+            band(at(.14,-.76),at(.14,-.24),ashlar);
+            band(at(-.88,-.91),at(.14,-.76),shadow);
+            if (!bridge) {
+                const bottom = s < 168 ? -48 : -16;
+                band(at(-.88,bottom),at(-.88,-.91),ashlar);
+                band(at(2.6,bottom),at(-.88,-.95),tile(L.ROCK,0xbfae91,54));
+            }
+            if (!guarded(st,s)) continue;
+            band(at(-.06,.3),at(-.74,.3),coping);
+            band(at(-.74,.3),at(-.74,0),ashlar);
+            band(at(-.06,-.15),at(-.06,.3),ashlar);
+            const rail = at;
+            band(rail(-.08,1.18),rail(-.61,1.18),coping);
+            band(rail(-.61,1.18),rail(-.61,.96),ashlar);
+            band(rail(-.08,.96),rail(-.08,1.18),ashlar);
+            band(rail(-.61,.96),rail(-.08,.96),shadow);
+            const [x,y,z] = a.at(q*(a.h-.34));
+            if (lamp(s)) lantern(g,[x,y,z]);
+        }
+        if (bridge && s%span === 0) {
+            arch(g,st,s);
+            if (s%144 === 0) balcony(g,a);
+        }
+        if (s%span === 0) yield;
+    }
+    // Append the fine carving to the same index buffer. A distant chunk
+    // stops before this range, so the extra detail never costs another draw.
+    g.coarse = g.n;
+    for (const [a,b] of intervals(st,chunk,chunks)) {
+        if (!guarded(st,a.s)) continue;
+        for (const q of [-1,1]) {
+            const [x,y,z] = a.at(q*(a.h-.34));
+            g.box(x,y+.75,z,.26,.52,.33,ashlar,a.yaw);
+            g.box(x,y+1.29,z,.32,.065,.37,coping,a.yaw);
+            for (let i = 1; i < 4; i++) {
+                const p = a.at(q*(a.h-.34)), r = b.at(q*(b.h-.34));
+                const [u,v,w] = p.map((t,j) => mix(t,r[j],i/4));
+                g.cylinder(u,v+.28,w,.14,.088,.72,5,coping,false);
+            }
+            if (lamp(a.s)) lantern(g,[x,y,z],true);
+        }
+        if (a.s%span === 0) yield;
+    }
+}

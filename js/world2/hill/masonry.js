@@ -171,7 +171,79 @@ export class Mason extends Kit {
     }
     // ---- carved figures: someone in a long coat, with a staff or a sword; a seated lion; a shield with a crown.
     statue(x, z, y, h, a, c = C.PALE, staff = true) { const n = this.pick(9, 6, 4), k = h / 1.8, F = frame(x, z, Math.sin(a), Math.cos(a)); this.lathe(x, z, [[0.30, 0], [0.27, 0.10], [0.22, 0.6], [0.19, 0.95], [0.25, 1.2], [0.25, 1.38], [0.10, 1.5], [0.075, 1.55]].map(([r, v]) => [r * k, y + v * k]), n, c, SMOOTH); const H = this.at(F, 0, y + 1.66 * k, 0.02 * k); if (this.lod === 2) { this.pole(H[0], y + 1.5 * k, y + 1.8 * k, H[2], 0.1 * k, c, SMOOTH, 4); return; } this.blob(H[0], H[1], H[2], 0.105 * k, 0.14 * k, 0.11 * k, 0, c, SMOOTH, 7); this.lathe(H[0], H[2], [[0.12 * k, H[1] + 0.05 * k], [0.13 * k, H[1] + 0.13 * k], [0.10 * k, H[1] + 0.13 * k]], 7, C.GILT, GILT); for (const s of [-1, 1]) { this.bar(this.at(F, s * 0.24 * k, y + 1.34 * k, 0), this.at(F, s * 0.30 * k, y + 1.02 * k, 0.10 * k), 0.065 * k, 0.065 * k, c, SMOOTH); this.bar(this.at(F, s * 0.30 * k, y + 1.02 * k, 0.10 * k), this.at(F, s * 0.17 * k, y + 1.06 * k, 0.26 * k), 0.055 * k, 0.055 * k, c, SMOOTH, true); } if (staff) this.bar(this.at(F, 0.2 * k, y, 0.27 * k), this.at(F, 0.17 * k, y + 1.95 * k, 0.26 * k), 0.022 * k, 0.022 * k, C.GILT, GILT, true); }
-    lion(x, z, y, h, a, c = C.PALE) { const F = frame(x, z, Math.sin(a), Math.cos(a)), k = h, yaw = Math.atan2(F.n[1], F.n[0]), B = (s, v, d, rx, ry, rz, n = 8) => { const p = this.at(F, s * k, y + v * k, d * k); this.blob(p[0], p[1], p[2], rx * k, ry * k, rz * k, yaw, c, SMOOTH, n); }; if (this.lod) { B(0, 0.42, 0, 0.3, 0.42, 0.2, 5); B(0, 0.84, 0.16, 0.2, 0.2, 0.18, 5); return; } B(0, 0.30, -0.14, 0.30, 0.30, 0.22); B(0, 0.50, 0.08, 0.20, 0.36, 0.17); B(0, 0.82, 0.16, 0.20, 0.23, 0.22, 10); B(0, 0.86, 0.28, 0.15, 0.14, 0.12); B(0, 0.80, 0.40, 0.09, 0.07, 0.075, 6); for (const s of [-1, 1]) { B(s * 0.12, 0.24, 0.24, 0.06, 0.26, 0.06, 6); B(s * 0.12, 0.04, 0.30, 0.10, 0.045, 0.065, 6); B(s * 0.2, 0.16, -0.06, 0.20, 0.17, 0.09, 6); B(s * 0.22, 0.04, 0.10, 0.12, 0.045, 0.06, 6); B(s * 0.12, 1.0, 0.20, 0.03, 0.05, 0.04, 5); } }
+    // Sections [height, lateral centre, depth, half width, half depth].
+    // Use the same carving at the stair and on the bowl. Local origin is the open throat.
+    carving(F, y, d, scale, c) {
+        const point = (x, h, z) => this.at(F, x * scale, y + h * scale, d + z * scale);
+        return (rows, tint = 1, n = this.pick(10, 7, 5), turn = 0) => {
+            let prev;
+            for (const [h, x, z, w, r] of rows) {
+                const ring = Array.from({ length: n }, (_, i) => {
+                    const a = TAU * i / n;
+                    const u = x + w*Math.sin(a), v = h-.1;
+                    return point(u*Math.cos(turn) + v*Math.sin(turn), .1 + v*Math.cos(turn) - u*Math.sin(turn), z + r*Math.cos(a));
+                });
+                if (prev) for (let i = 0; i < n; i++) {
+                    const j = (i + 1) % n;
+                    const A = prev[i], B = prev[j], D = ring[i];
+                    const u = B.map((v, k) => v - A[k]), v = D.map((v, k) => v - A[k]);
+                    const N = [u[1]*v[2]-u[2]*v[1], u[2]*v[0]-u[0]*v[2], u[0]*v[1]-u[1]*v[0]];
+                    const l = hyp(...N) || 1;
+                    this.poly([A, B, ring[j], D], N.map(t => t/l), shade(c, tint), SMOOTH);
+                }
+                prev = ring;
+            }
+        };
+    }
+    lionHead(F, y, d, scale, c = C.PALE) {
+        const cut = this.carving(F, y, d, scale, c);
+        cut([[-.17,0,-.28,.01,.01],[-.08,0,-.27,.21,.18],[.17,0,-.26,.29,.23],[.34,0,-.28,.24,.19],[.43,0,-.3,.01,.01]], .88);
+        if (this.lod === 2) return;
+        // Swept, overlapping locks with a second row falling over the cheeks.
+        for (let layer = this.lod ? 1 : 0; layer < 2; layer++) {
+            const count = layer ? 17 : 13;
+            for (let i = 0; i < count; i++) {
+                const a = TAU * (i + .35 * layer) / count, u = Math.sin(a), v = Math.cos(a);
+                const depth = -.32 + layer*.14;
+                const length = .46 + .025*Math.sin(5*a) - .025*layer;
+                // Each lock has its own radial axis. The tips curl toward the chest.
+                cut([[.24,0,-.26,.07,.06],[.36,.01,depth,.112,.14],
+                    [.45,.052*u,depth+.008,.089,.096],
+                    [.1+length-.065*v,.102*u,depth-.065,.003,.003]],
+                    .73 + layer*.13 + .045*Math.cos(i*4), 7, a);
+            }
+        }
+        cut([[-.11,0,-.06,.08,.01],[0,0,-.065,.147,.075],[.11,0,-.07,.12,.04]], .24);
+        cut([[-.19,0,-.12,.015,.01],[-.13,0,-.065,.13,.13],[-.074,0,-.065,.155,.14],[-.062,0,-.07,.01,.01]], .91);
+        for (const k of [-1,1]) {
+            const side = (rows, tone) => cut(rows.map(([h,x,...rest]) => [h,k*x,...rest]), tone, 8);
+            side([[.2,.22,-.26,.065,.055],[.36,.29,-.25,.072,.055],[.405,.31,-.27,.006,.005]], .87);
+            side([[.065,.13,-.12,.03,.03],[.16,.16,-.12,.10,.10],[.24,.17,-.12,.09,.065]], .91);
+            side([[.172,.125,-.05,.01,.01],[.204,.135,-.045,.067,.032],[.245,.135,-.055,.04,.02]], .4);
+            side([[.19,.125,-.016,.01,.006],[.205,.13,-.016,.026,.016],[.223,.13,-.02,.009,.01]], .78);
+            side([[.21,.084,-.045,.045,.043],[.265,.145,-.07,.13,.096],[.334,.15,-.135,.093,.067],[.38,.11,-.2,.025,.012]], 1);
+            side([[.04,.08,0,.015,.02],[.074,.083,.01,.095,.095],[.126,.085,.007,.092,.106],[.173,.07,-.01,.04,.04]], .98);
+            if (!this.lod) side([[-.018,.118,.045,.003,.003],[.078,.12,.04,.023,.023]], 1.08);
+        }
+        cut([[.095,0,.017,.08,.04],[.17,0,.009,.094,.073],[.28,0,-.076,.06,.085],[.36,0,-.17,.045,.05]]);
+        cut([[.098,0,.082,.018,.02],[.146,0,.085,.09,.056],[.172,0,.068,.081,.045],[.18,0,.07,.01,.01]], .48, 8);
+    }
+    lion(x, z, y, h, a, c = C.PALE) {
+        const F = frame(x, z, Math.sin(a), Math.cos(a)), cut = this.carving(F, y, 0, h, c);
+        cut([[0,0,-.1,.16,.19],[.21,0,-.11,.215,.27],[.43,0,-.03,.16,.235],[.6,0,.05,.214,.21],[.78,0,.08,.14,.12]]);
+        if (!this.lod) cut([[.45,0,.09,.08,.065],[.61,0,.06,.22,.22],[.78,0,.078,.234,.21],[.94,0,.096,.15,.13],[1,0,.1,.01,.01]], .82);
+        for (const s of [-1,1]) {
+            const leg = (rows, tint) => cut(rows.map(([v,u,...p]) => [v,s*u,...p]), tint, this.lod ? 5 : 9);
+            leg([[0,.175,-.085,.1,.21],[.15,.17,-.125,.117,.18],[.31,.173,-.08,.109,.145],[.42,.14,-.08,.01,.01]], .89);
+            leg([[0,.128,.267,.09,.12],[.075,.128,.27,.09,.124],[.125,.125,.221,.062,.08],[.34,.122,.18,.052,.077],[.53,.128,.133,.09,.105],[.65,.127,.103,.03,.05]], .98);
+            if (!this.lod) for (let i = -1; i <= 1; i++) {
+                const u = .128 + i*.053;
+                leg([[0,u,.356,.031,.062],[.047,u,.36,.03,.057],[.086,u,.328,.018,.024]]);
+            }
+        }
+        this.lionHead(F, y + .765*h, .305*h, .57*h, c);
+    }
+
     shield(F, s, y, w, h, d, c = C.BLUE, crown = true) { const P = e => [[-1, 1], [1, 1], [1, 0.42], [0.72, 0.16], [0, -0.12], [-0.72, 0.16], [-1, 0.42]].map(([a, b]) => [s + a * w / 2 * e, y + h * (0.5 + (b - 0.45) * 0.9 * e)]), N = this.dir(F, 0, 0, 1); this.poly(P(1.16).map(([a, b]) => this.at(F, a, b, d + 0.06)), N, C.GILT, GILT); this.poly(P(1).map(([a, b]) => this.at(F, a, b, d + 0.10)), N, c, [3, 40, 20]); if (this.lod) return; const O = P(1.16); for (let i = 0; i < O.length; i++) { const a = O[i], b = O[(i + 1) % O.length], u = b[0] - a[0], v = b[1] - a[1], l = hyp(u, v); this.poly([this.at(F, a[0], a[1], d), this.at(F, b[0], b[1], d), this.at(F, b[0], b[1], d + 0.06), this.at(F, a[0], a[1], d + 0.06)], this.dir(F, -v / l, u / l, 0), C.GILT, GILT); }
         // On the field a gilt mountain with a star over it.
         this.poly([[-0.36, 0.28], [0.36, 0.28], [0.12, 0.60], [0.02, 0.46], [-0.12, 0.70]].map(([a, b]) => this.at(F, s + a * w, y + b * h, d + 0.12)), N, C.GILT, GILT); for (let i = 0; i < 3; i++) { const a = i / 3 * PI; this.poly([[-1, -0.25], [1, -0.25], [1, 0.25], [-1, 0.25]].map(([p, q]) => this.at(F, s + (p * Math.cos(a) - q * Math.sin(a)) * w * 0.09 + w * 0.17, y + h * 0.78 + (p * Math.sin(a) + q * Math.cos(a)) * w * 0.09, d + 0.12)), N, C.GILT, GILT); }

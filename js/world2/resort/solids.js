@@ -1,6 +1,7 @@
 // T-037: what stops people, cars, swimmers and the camera in the cliff town, from the same plan as the picture.
 // Boxes [x, y, z, half x, half y, half z, turn] and upright prisms, grouped in spots of 28 m, each one static body.
-import { net, ground } from './land.js';
+import { intervals, guarded } from './highway.js';
+import { net, ground, highway } from './land.js';
 import { eachGround, THICK, TILES } from './streets.js';
 import { STACKS, ARCH } from './plan.js';
 import { buildLandmarks } from './landmarks.js';
@@ -16,6 +17,15 @@ export function colliders(town) {
     const spot = (x, z) => { const k = Math.floor(x / SPOT) * 4096 + Math.floor(z / SPOT); let c = spots.get(k); if (!c) spots.set(k, c = { items: [], kinds: [], prisms: [] }); return c; };
     const box = (kind, x, y0, y1, z, hx, hz, ry = 0) => { if (y1 - y0 < 0.05) return; const c = spot(x, z); c.items.push(x, (y0 + y1) / 2, z, hx, (y1 - y0) / 2, hz, ry); c.kinds.push(kind); };
     const wall = (kind, a, b, y0, y1, t) => { const dx = b[0] - a[0], dz = b[1] - a[1], l = Math.hypot(dx, dz); if (l > 0.05) box(kind, (a[0] + b[0]) / 2, y0, y1, (a[1] + b[1]) / 2, l / 2, t, Math.atan2(-dz, dx)); };
+    // Shared cross sections. Overlap the ends to close the outside of bends.
+    if (highway) for (const [a,b] of intervals(highway)) if (guarded(highway,a.s)) {
+        for (const q of [-1,1]) {
+            const A = a.at(q*(a.h-.10)), B = b.at(q*(b.h-.10));
+            const dx = B[0]-A[0], dz = B[2]-A[2];
+            box('guard', (A[0]+B[0])/2, Math.min(A[1],B[1])-.65, Math.max(A[1],B[1])+1.32,
+                (A[2]+B[2])/2, Math.hypot(dx,dz)/2+.09, .56, Math.atan2(-dz,dx));
+        }
+    }
     for (const h of town.houses) { const c = spot(h.cx, h.cz); c.prisms.push([h.turn > 0 ? [h.q[1], h.q[0], h.q[3], h.q[2]].flat() : h.q.flat(), h.foot - 0.6, h.top + 0.32]); }
     for (const w of town.walls) {
         let t = DEEP[w.kind]; const mx = (w.ax + w.bx) / 2, mz = (w.az + w.bz) / 2, o = net.owner(mx + w.nx * (t + 0.4), mz + w.nz * (t + 0.4)); if (o && o.id !== w.st) t = THICK[w.kind];

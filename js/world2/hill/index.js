@@ -36,7 +36,7 @@ function courtWater() {
     }
     for (let i = 0; i < 4; i++) {
         const a = i * Math.PI / 2, b = a + Math.PI / 4;
-        f.jets.push(throwJet(F, f, ...polar(1.85, a), 2.28, { to: polar(2.64, a), h: 0.065, land: 0.62, r: 0.054, i: a }));
+        f.jets.push(throwJet(F, f, ...polar(FOUNTAIN.nozzle, a), FOUNTAIN.mouth, { to: polar(2.64, a), h: 0.065, land: 0.62, r: 0.054, i: a }));
         f.jets.push(throwJet(F, f, ...polar(0.38, b), 3.53, { to: polar(0.55, b), h: 0.84, prog: 1, r: 0.04, i: b }));
     }
     return f;
@@ -69,7 +69,7 @@ export function installHill({ THREE: T, CANNON: C, scene, physicsWorld, profile 
     const waiting = new Map(), here = w => { slow.push(w); }, stop = () => { workers.forEach(w => w && w.terminate()); workers = [null, null]; };
     function job(name, args, lane = 0) {
         if (!sorry && !workers[lane]) {
-            try { const w = workers[lane] = new Worker(new URL('./worker.js', import.meta.url), { type: 'module' }); w.onmessage = ({ data }) => { const q = waiting.get(data.id); if (!q) return; waiting.delete(data.id); if (data.error) { console.error('hill job', data.error); here(q); } else q.done(data.value); }; w.onerror = e => { e.preventDefault?.(); stop(); sorry = true; stats.worker = false; const all = [...waiting.values()]; waiting.clear(); all.forEach(here); }; w.postMessage({ id: 0, job: 'start', args: { state: groundState(), ...around() } }); }
+            try { const w = workers[lane] = new Worker(new URL('./worker.js', import.meta.url), { type: 'module', ...(land.coast ? { name: 'highway hill' } : {}) }); w.onmessage = ({ data }) => { const q = waiting.get(data.id); if (!q) return; waiting.delete(data.id); if (data.error) { console.error('hill job', data.error); here(q); } else q.done(data.value); }; w.onerror = e => { e.preventDefault?.(); stop(); sorry = true; stats.worker = false; const all = [...waiting.values()]; waiting.clear(); all.forEach(here); }; w.postMessage({ id: 0, job: 'start', args: { state: groundState(), ...around() } }); }
             catch (_) { sorry = true; stats.worker = false; }
         }
         return new Promise(done => { const q = { name, args, done }; if (workers[lane]) { const id = ++serial; waiting.set(id, q); workers[lane].postMessage({ id, job: name, args }); } else here(q); });

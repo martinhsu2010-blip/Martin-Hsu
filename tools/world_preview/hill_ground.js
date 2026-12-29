@@ -6,5 +6,5 @@ export async function hillGround(flag = true) {
     const river = await at('river/world'), [old, bay, resort, tokyo, west, east, forest, grow, uptown, north, hill] = await Promise.all(['oldtown', 'bay', 'resort', 'tokyo', 'westcoast', 'east', 'forest', 'grow', 'uptown', 'north', 'hill'].map(n => at(n + '/land')));
     old.join(uptown.joints()); const flags = { cbd: true, tokyo: true, west: true }, n = west.cut(tokyo.cut(ROADS2, JUNCTIONS, DECKS)), terrain = bakeTerrain({ roads: n.roads, junctions: n.junctions });
     river.dig(terrain); old.dig(terrain, n.roads); bay.dig(terrain); resort.dig(terrain); tokyo.dig(terrain, n.roads); west.dig(terrain, n.roads); east.dig(terrain, east.cut(n).roads); forest.dig(terrain, { flags, TOKYO: tokyo, WEST: west, net: n, decks: n.decks }); grow.dig(terrain); uptown.dig(terrain); north.dig(terrain, { net: forest.cut(n, flags), flags });
-    const before = Int16Array.from(terrain.heights); if (flag) hill.dig(terrain); return { hill, terrain, before, uptown, resort };
+    const before = Int16Array.from(terrain.heights); if (flag) hill.dig(terrain, resort.highway); return { hill, terrain, before, uptown, resort };
 }
