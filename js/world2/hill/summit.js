@@ -6,7 +6,7 @@
 const hyp = Math.hypot, clamp = (v, a, b) => v < a ? a : v > b ? b : v, ss = t => { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); };
 export const CASTLE = { x: -1397, z: 1030 }, LOW = 252, HIGH = 258.2;      // floor of bastion and court; of the upper ward
 export const BASTION = { x: -4, z: -39, r: 22, wall: 1.1, lawn: 5.6, gx: 0, gz: -49.2 }, GATE = { x: 18, z0: -30, z1: -19, half: 3.3, high: 6.6 }, COURT = { x: 24, z0: -19, z1: 17, wall: 1.3 };      // GATE.half: of the passage
-export const EXIT = { z: -5, half: 3.6, x0: 21.4, x1: 27.4, high: 6 }, FOUNTAIN = { x: 1, z: -5.5, r: 3.3 }, STAIR = { x: 4, half: 6, z0: 4.6, z1: 17, steps: 40 };
+export const EXIT = { z: -5, half: 3.6, x0: 21.4, x1: 27.4, high: 6 }, FOUNTAIN = { x: 1, z: -5.5, r: 3.3, nozzle: 1.85, mouth: 2.28 }, STAIR = { x: 4, half: 6, z0: 4.6, z1: 17, steps: 40 };
 export const ROUND = [[-21, -24.5, 4.5], [21, -24.5, 4.5]];      // the two towers of the gatehouse
 // The upper ward: a wall that bends with the crag; its north side is the wall above the court.
 const corner = (P, n) => { for (let k = 0; k < n; k++) { const o = [P[0]]; for (let i = 0; i + 1 < P.length; i++) { const a = P[i], b = P[i + 1]; if (i) o.push([a[0] * 0.75 + b[0] * 0.25, a[1] * 0.75 + b[1] * 0.25]); if (i + 2 < P.length) o.push([a[0] * 0.25 + b[0] * 0.75, a[1] * 0.25 + b[1] * 0.75]); } o.push(P.at(-1)); P = o; } return P; };

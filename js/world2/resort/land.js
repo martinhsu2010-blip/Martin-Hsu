@@ -1,15 +1,28 @@
 // T-037: what World 2 needs of the cliff town before the town itself is loaded: the land dug and raised for it,
 // the floors people and cars stand on, and where the sea is. Pure numbers, no three.js; only with ?resort=1.
+import { enabled, halfAt } from './highway.js';
 import { RASTER, STREETS, SQUARES } from './data.js';
 import { unpackStreets } from './codec.js';
 import { createNet, along } from './net.js';
 import { ZONE, DEEP, decode, createGround, hills } from './ground.js';
 
-export const FILES = ['land.js', 'data.js', 'codec.js', 'net.js', 'ground.js', 'types.js', 'index.js', 'worker.js', 'jobs.js', 'plan.js', 'geo.js', 'streets.js', 'house.js', 'landmarks.js', 'props.js', 'solids.js', 'material.js', 'paint.js'].map(f => 'resort/' + f).concat('fountains.js', 'shops.js', 'cbd/geometry.js', 'cbd/material.js', 'bay/geo.js', 'bay/material.js', 'bay/props.js', 'bay/paint.js');
+export const FILES = ['land.js', 'highway.js', 'data.js', 'codec.js', 'net.js', 'ground.js', 'types.js', 'index.js', 'worker.js', 'jobs.js', 'plan.js', 'geo.js', 'streets.js', 'house.js', 'landmarks.js', 'props.js', 'solids.js', 'material.js', 'paint.js'].map(f => 'resort/' + f).concat('fountains.js', 'shops.js', 'cbd/geometry.js', 'cbd/material.js', 'bay/geo.js', 'bay/material.js', 'bay/props.js', 'bay/paint.js');
 // T-057 (?hill=1): the mountain road leaves through the southern row of houses; one house makes room. ../hill/line.js gives the numbers. A worker is
 // told by its name (index.js), not by its address: that loses what follows the ? when the service worker answers from the cache.
 export const HILL = globalThis.__HILL || typeof document === 'undefined' && / hill$/.test(globalThis.name || '') ? { house: 260, street: { n: 'hillS', k: 'main', w: 10, p: [[-1332, 52.6, 358], [-1329.95, 52.78, 362], [-1327.89, 52.97, 366], [-1325.83, 53.19, 370], [-1323.79, 53.46, 374], [-1321.72, 53.76, 378], [-1319.66, 54.1, 382], [-1317.6, 54.48, 386], [-1315.55, 54.88, 390], [-1313.5, 55.3, 394], [-1311.44, 55.73, 398], [-1309.38, 56.16, 402], [-1308.36, 56.38, 404]] } } : null;
 export const streets = unpackStreets(STREETS).concat(HILL ? [HILL.street] : []), squares = SQUARES.map(q => ({ ...q }));
+export const highway = enabled && streets.find(st => st.n === 'coastS');
+if (highway) {
+    // Turn into C23–C24 along its tangent, clear of the old grass wedge.
+    const p = highway.p, start = p.length - 79, [x,y,z] = p[start];
+    for (let i = start + 1; i < p.length; i++) {
+        const t = (i-start)/78, u = 1-t;
+        p[i] = [x*u**3 + 3*(x+100)*t*u*u - 560*t*t*(3-2*t),
+            y + (10.75-y)*t*(2-t), z*u**3 + 3*(z+51)*t*u*u + 3*1408*t*t*u + 1488*t**3];
+    }
+    highway.w = 22;
+    highway.halfAt = halfAt;
+}
 export const net = createNet(streets, squares);
 export const ground = createGround(decode(RASTER));
 export const COAST = ['coastN', 'coastS'], SPAWN = [-1428, 6];
@@ -44,14 +57,15 @@ export function dig(terrain) {
     // the coast roads outside the zone: a bed for the road, slopes that meet the land; the viaduct touches nothing
     const reach = 34, bed = new Map();
     for (const s of coast) for (let i = 0; i < s.p.length; i++) {
-        const p = s.p[i]; if (isDeck(streets.indexOf(s), p[0], p[2])) continue;
+        const p = s.p[i]; if (s === highway ? s.S[i] > 180 && s.S[i] < 1680 : isDeck(streets.indexOf(s), p[0], p[2])) continue;
         for (let b = Math.ceil((p[2] - reach - G.z0) / step); b <= (p[2] + reach - G.z0) / step; b++) for (let a = Math.max(0, Math.ceil((p[0] - reach - G.x0) / step)); a <= (p[0] + reach - G.x0) / step; a++) {
-            const x = G.x0 + a * step, z = G.z0 + b * step; if (x < X1 && z > z0 && z < Z1) continue;
-            const d = Math.hypot(x - p[0], z - p[2]), k = b * G.nx + a, o = bed.get(k); if (!o) bed.set(k, [d, p[1], x, z]); else if (d < o[0]) { o[0] = d; o[1] = p[1]; }
+            const x = G.x0 + a * step, z = G.z0 + b * step; if (x < X1 && z > z0 && z < Z1 && (s !== highway || z < 384)) continue;
+            const d = Math.hypot(x - p[0], z - p[2]), k = b * G.nx + a, o = bed.get(k); if (!o) bed.set(k, [d, p[1], x, z, s === highway]); else if (d < o[0]) { o[0] = d; o[1] = p[1]; }
         }
     }
     const joint = (x, z) => ss((Math.min(Math.hypot(x + 704, z + 1504), Math.hypot(x + 560, z - 1488)) - 12) / 16);      // the ends of the older roads keep their own bed
-    for (const [k, [d, y, x, z]] of bed) { const h = get(k), e = Math.max(0, d - 7.4), v = clamp(h, y - 0.34 - 0.55 * e, y - 0.34 + 0.6 * e); set(k, h + (v - h) * joint(x, z) * ss((reach - d) / 6)); }
+    for (const [k, [d, y, x, z, wide]] of bed) { const h = get(k), e = Math.max(0, d - (wide ? 16 : 7.4)), v = clamp(h, y - 0.34 - 0.55 * e, y - 0.34 + 0.6 * e); const target = wide ? Math.min(h, v - 0.52) : v;
+        set(k, h + (target - h) * joint(x, z) * ss((reach - d) / 6)); }
 }
 
 // ---- floors
@@ -105,9 +119,16 @@ export function joinWater(water) {
 const pierAt = (x, z) => { const o = net.owner(x, z); return !!o && pierIds.has(o.id); };
 // Where a towed car goes: the seafront beside the nearest part of the harbour, else a street above the coast.
 const parks = [];
-for (const [n, d] of [['prom', 26], ['white1', 60], ['mainS', 60], ['hotelN', 60], ['coastS', 90], ['coastN', 120]]) { const s = streets.find(o => o.n === n); if (s) for (let a = 20; a < s.length - 10; a += d) { const c = along(s, a); parks.push({ x: c.x, y: c.y, z: c.z, yaw: Math.atan2(c.dx, c.dz) }); } }
+for (const [n, d] of [['prom', 26], ['white1', 60], ['mainS', 60], ['hotelN', 60], ['coastS', 90], ['coastN', 120]]) { const s = streets.find(o => o.n === n); if (s) for (let a = 20; a < s.length - 10; a += d) { const c = along(s, a); const o = s === highway ? 2.4 : 0; parks.push({ x: c.x - c.dz*o, y: c.y, z: c.z + c.dx*o, yaw: Math.atan2(c.dx, c.dz) }); } }
 export function landing(x, z) {
     if (!nearCoast(x, z)) return null;
     let best = null, bd = Infinity; for (const p of parks) { const d = (p.x - x) ** 2 + (p.z - z) ** 2; if (d < bd) { bd = d; best = p; } }
     return bd < 420 ** 2 ? best : null;
+}
+
+const southOnly = id => streets[id] === highway;
+export function onHighway(p) {
+    if (p.x > -546 || p.x < -1620 || p.z < 320 || p.z > 1500) return false;
+    const y = net.heightAt(p.x,p.z,southOnly);
+    return y !== null && p.y >= y-1;
 }

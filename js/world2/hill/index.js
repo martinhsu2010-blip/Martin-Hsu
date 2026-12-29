@@ -36,7 +36,7 @@ function courtWater() {
     }
     for (let i = 0; i < 4; i++) {
         const a = i * Math.PI / 2, b = a + Math.PI / 4;
-        f.jets.push(throwJet(F, f, ...polar(1.85, a), 2.28, { to: polar(2.64, a), h: 0.065, land: 0.62, r: 0.054, i: a }));
+        f.jets.push(throwJet(F, f, ...polar(FOUNTAIN.nozzle, a), FOUNTAIN.mouth, { to: polar(2.64, a), h: 0.065, land: 0.62, r: 0.054, i: a }));
         f.jets.push(throwJet(F, f, ...polar(0.38, b), 3.53, { to: polar(0.55, b), h: 0.84, prog: 1, r: 0.04, i: b }));
     }
     return f;

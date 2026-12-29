@@ -7,7 +7,8 @@
 // A block that shows a nearer level folds its farther one away through a bit list in the shader.
 //
 // Planning, geometry and painting run in worker.js; without a worker the same jobs run here in slices.
-import { streets, squares, SPAWN, REGION, HILL } from './land.js';
+import { streets, squares, SPAWN, REGION, HILL, highway } from './land.js';
+import { chunks, traffic } from './highway.js';
 import { geometry } from './geo.js';
 import { TILES } from './streets.js';
 import { createMaterials, layerTexture, lightMaterials, mirrorSky } from './material.js';
@@ -24,7 +25,7 @@ const hash = (x, z, k) => { const s = Math.sin(x * 12.9898 + z * 78.233 + k * 37
 function dropArray() { this.array = null; }
 // Streets, squares and roofs for the small map.
 export function mapLayer() {
-    const S = []; for (const s of streets) { const n = Math.max(1, Math.round(s.p.length / 6)); let a = s.p[0]; for (let i = 1; i <= n; i++) { const b = s.p[Math.round(i / n * (s.p.length - 1))]; S.push([a[0], a[2], b[0], b[2], s.half * 0.6, 0, 0]); a = b; } }
+    const S = []; for (const s of streets) { const n = Math.max(1, Math.round(s.p.length / 6)); let a = s.p[0]; for (let i = 1; i <= n; i++) { const b = s.p[Math.round(i / n * (s.p.length - 1))]; S.push([a[0], a[2], b[0], b[2], s.halfAt ? s.halfAt(s.length * (i - 0.5) / n, s.length) : s.half * 0.6, 0, 0]); a = b; } }
     return { streets: S, bulbR: 0, greens: [], buildings: unpackHouses(HOUSES).filter(h => !HILL || h.id !== HILL.house).map(({ q }) => { const dx = q[1][0] - q[0][0], dz = q[1][1] - q[0][1]; return [(q[0][0] + q[2][0]) / 2, (q[0][1] + q[2][1]) / 2, Math.atan2(-dz, dx), Math.hypot(dx, dz) * 0.7, Math.hypot(q[3][0] - q[0][0], q[3][1] - q[0][1]) * 0.7]; }) };
 }
 
@@ -40,7 +41,7 @@ export function installResort({ THREE: T, CANNON: C, scene, physicsWorld, profil
     const stop = () => { if (worker) worker.terminate(); };
     function job(name, args) {
         if (worker === null) {
-            try { worker = new Worker(new URL('./worker.js', import.meta.url), { type: 'module', ...(woods || globalThis.__SHORES || HILL ? { name: woods + (globalThis.__SHORES ? ' shores' : '') + (HILL ? ' hill' : '') } : {}) }); worker.onmessage = ({ data }) => { const w = waiting.get(data.id); if (!w) return; waiting.delete(data.id); if (data.error) { console.error('resort job', data.error); here(w); } else w.done(data.value); }; worker.onerror = e => { e.preventDefault?.(); stop(); worker = false; stats.worker = false; const all = [...waiting.values()]; waiting.clear(); all.forEach(here); }; }
+            try { worker = new Worker(new URL('./worker.js', import.meta.url), { type: 'module', ...(woods || globalThis.__SHORES || HILL || highway ? { name: woods + (globalThis.__SHORES ? ' shores' : '') + (highway ? ' highway' : '') + (HILL ? ' hill' : '') } : {}) }); worker.onmessage = ({ data }) => { const w = waiting.get(data.id); if (!w) return; waiting.delete(data.id); if (data.error) { console.error('resort job', data.error); here(w); } else w.done(data.value); }; worker.onerror = e => { e.preventDefault?.(); stop(); worker = false; stats.worker = false; const all = [...waiting.values()]; waiting.clear(); all.forEach(here); }; }
             catch (_) { worker = false; stats.worker = false; }
         }
         return new Promise(done => { const w = { name, args, done }; if (worker) { const id = ++serial; waiting.set(id, w); worker.postMessage({ id, job: name, args }); } else here(w); });
@@ -140,16 +141,24 @@ export function installResort({ THREE: T, CANNON: C, scene, physicsWorld, profil
         const [paint, data] = yield Promise.all([job('paint', { size }), job('water', { fine })]); step = 'materials';
         const texture = layerTexture(T, paint, size, device === 'DESKTOP' ? 8 : low ? 1 : device === 'PHONE' ? 2 : 4), mats = kept || (kept = createMaterials(T, texture, true, low)); mats.shared.uLayers.value = texture; mats.shared.uHidden.value.fill(0);
         const level = s => ({ ...s, mesh: null, asked: false, shown: false, d: Infinity });
-        kit = { group: new T.Group(), texture, mats, queue: [], sectors: plan.sectors.map(level), cells: plan.cells.map(level), trees: [], tiles: [], fresh: [], near: new Uint8Array(plan.woods.length), x: NaN, z: NaN, fx: 0, fz: 0, compiled: false };
+        kit = { group: new T.Group(), texture, mats, queue: [], sectors: plan.sectors.map(level), cells: plan.cells.map(level), trees: [], tiles: [], viaduct: [], fresh: [], near: new Uint8Array(plan.woods.length), x: NaN, z: NaN, fx: 0, fz: 0, compiled: false };
         kit.group.name = 'W2 resort'; kit.group.matrixAutoUpdate = false;
         stats.triangles = 0;
         yield; step = 'fountains';
         kit.fountains = createFountains(T, { shared: mats.shared, features: plan.features, data, low, name: 'resort', order: -1, kept: mats.water ||= {} });
         mats.shared.uTime = kit.fountains.time; for (const m of [mats.solid, mats.leaf]) m.uniforms.uTime = kit.fountains.time;
         for (const m of kit.fountains.meshes) add(m);
-        const S = mats.solid, ALL = [7, 6, 5, 4, 3, 2, 9, 8, 1, 0], wanted = [...ALL.map(id => ['tile', { id, lod: low ? 0 : 1 }, 'land ' + id, { receive: true, order: -2 }, 0]), ...ALL.map(id => ['tile', { id, lod: low ? 1 : 2 }, 'ground ' + id, { receive: true, order: -2 }, 0]), ...ALL.map(id => ['far', { id, fine }, 'houses ' + id, { receive: true, order: -5 }, 0]), ...[0, 1, 2, 3].map(part => ['marks', { fine, part }, 'landmarks ' + part, { receive: true, order: -5 }, 0]), ...['N', 'S', 'rocks'].map(part => ['coast', { part }, 'coast ' + part, { receive: true, order: -3 }, 0]), ...[2, 3, 0, 1, 4, 5].map(zone => ['woods', { zone, fine }, 'woods ' + zone, { order: -3 }, BANK.woods]), ['lights', {}, 'lights', { order: -3 }, 0]];
+        const S = mats.solid, ALL = [7, 6, 5, 4, 3, 2, 9, 8, 1, 0], wanted = [...ALL.map(id => ['tile', { id, lod: low ? 0 : 1 }, 'land ' + id, { receive: true, order: -2 }, 0]), ...ALL.map(id => ['tile', { id, lod: low ? 1 : 2 }, 'ground ' + id, { receive: true, order: -2 }, 0]), ...ALL.map(id => ['far', { id, fine }, 'houses ' + id, { receive: true, order: -5 }, 0]), ...[0, 1, 2, 3].map(part => ['marks', { fine, part }, 'landmarks ' + part, { receive: true, order: -5 }, 0]), ...['N', ...(highway ? Array.from({ length: chunks }, (_, i) => i) : ['S']), 'rocks'].map(part => ['coast', { part }, 'coast ' + part, { receive: true, order: -3 }, 0]), ...[2, 3, 0, 1, 4, 5].map(zone => ['woods', { zone, fine }, 'woods ' + zone, { order: -3 }, BANK.woods]), ['lights', {}, 'lights', { order: -3 }, 0]];
+        if (highway) {
+            const cars = yield job('cars', { fine }), count = low ? 24 : 40;
+            const m = add(pool(geometry(T,cars), S, 'highway cars', count, {}, cars.index.length/3));
+            for (let i = 0; i < count; i++) m.setColorAt(i, new T.Color([0xe5dfd4,0x814033,0x294665,0x536367,0xb5babf][i%5]));
+            kit.traffic = traffic(highway,m,place);
+        }
         for (const [name, args, label, options, mode] of wanted) { const p = yield job(name, args); step = label; if (!p.index.length) continue;
-            const m = add(single(p, S, label, options, mode)); if (name === 'tile') { const t = kit.tiles[args.id] ||= { box: TILES[args.id], full: false, meshes: [] }; t.meshes[label[0] === 'g' ? 1 : 0] = m; m.idle = label[0] === 'g'; }
+            const m = add(single(p, S, label, options, mode));
+            if (p.coarse) kit.viaduct.push({ mesh: m, coarse: p.coarse, full: p.index.length });
+            if (name === 'tile') { const t = kit.tiles[args.id] ||= { box: TILES[args.id], full: false, meshes: [] }; t.meshes[label[0] === 'g' ? 1 : 0] = m; m.idle = label[0] === 'g'; }
         }
         for (const id of ALL) {
             const p = yield job('shade', { id }); step = 'shade'; if (!p.index.length) continue; const m = dress(new T.Mesh(once(geometry(T, p, sphereOf(p))), mats.ghost ||= new T.MeshBasicMaterial({ colorWrite: false, depthWrite: false })), 'shade ' + id, { cast: true }); m.tris = p.index.length / 3;
@@ -209,6 +218,11 @@ export function installResort({ THREE: T, CANNON: C, scene, physicsWorld, profil
     }
     // ---- the ground: every tile in full near the camera, else in its coarse form.
     function lands(x, z) {
+        for (const chunk of kit.viaduct) {
+            const { center, radius } = chunk.mesh.boundingSphere;
+            const near = Math.hypot(x-center.x,z-center.z) < radius + (low ? 74 : 145);
+            chunk.mesh.geometry.setDrawRange(0, near ? chunk.full : chunk.coarse);
+        }
         for (const t of kit.tiles) if (t && t.meshes[1]?.shown && t.meshes[0]?.shown) {
             const d = Math.hypot(Math.max(t.box[0] - x, 0, x - t.box[1]), Math.max(t.box[2] - z, 0, z - t.box[3])), full = d < LAND + (t.full ? HYST : 0);
             if (full !== t.full) { t.full = full; t.meshes[0].idle = full; t.meshes[1].idle = !full; for (const m of t.meshes) if (m.frustumCulled) m.visible = !m.idle; }
@@ -245,7 +259,7 @@ export function installResort({ THREE: T, CANNON: C, scene, physicsWorld, profil
         if (state !== 'idle') stats.disposals++;
         state = 'idle'; stats.ready = false; stats.sectors = stats.cells = stats.pending = stats.triangles = stats.nearTriangles = stats.midTriangles = 0;
     }
-    const away = (x, z) => Math.hypot(Math.max(REGION.x0 + 200 - x, 0, x - REGION.x1), Math.max(REGION.z0 + 60 - z, 0, z - REGION.z1 + 40));
+    const away = (x, z) => Math.min(highway ? Math.hypot(Math.max(-1590-x, 0, x+560), Math.max(332-z, 0, z-1488)) : Infinity, Math.hypot(Math.max(REGION.x0 + 200 - x, 0, x - REGION.x1), Math.max(REGION.z0 + 60 - z, 0, z - REGION.z1 + 40)));
     let loading = null;
     const start = () => build().catch(e => { console.error('resort', e); });
     function update(x, z, u = x, v = z, force = false, dt = 0) {
@@ -255,6 +269,7 @@ export function installResort({ THREE: T, CANNON: C, scene, physicsWorld, profil
         if (slow.length || current) slice(REACH.sliceMs);
         if (plan) solids(x, z, u, v, force);
         if (kit?.fountains) {
+            kit.traffic?.(dt,u,v);
             kit.fountains.tick(dt);
             lightMaterials(kit.mats.shared, sunVector, sunLight, hemi || (hemi = scene.children.find(o => o.isHemisphereLight)), scene.fog);
             if (sky) mirrorSky(kit.mats.shared, sky);

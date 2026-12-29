@@ -8,12 +8,14 @@ export function createNet(streets, squares) {
     const segs = [], grid = new Map();
     const file = (x0, x1, z0, z1, k) => { for (let i = Math.floor(x0 / CELL); i <= Math.floor(x1 / CELL); i++) for (let j = Math.floor(z0 / CELL); j <= Math.floor(z1 / CELL); j++) { const q = i * 4096 + j; let c = grid.get(q); if (!c) grid.set(q, c = []); c.push(k); } };
     streets.forEach((s, id) => {
+        const length = s.halfAt && s.p.reduce((sum, p, i) => i ? sum + Math.hypot(p[0]-s.p[i-1][0], p[2]-s.p[i-1][2]) : 0, 0);
         s.half = s.w / 2; s.S = [0];
         for (let i = 1; i < s.p.length; i++) {
             const a = s.p[i - 1], b = s.p[i], dx = b[0] - a[0], dz = b[2] - a[2], l = Math.hypot(dx, dz);
             s.S.push(s.S[i - 1] + l);
             const m = s.half + 1.5;
-            segs.push({ id, i: i - 1, x: a[0], y: a[1], z: a[2], dx, dy: b[1] - a[1], dz, l2: dx * dx + dz * dz, l, half: s.half });
+            segs.push({ id, i: i - 1, x: a[0], y: a[1], z: a[2], dx, dy: b[1] - a[1], dz, l2: dx * dx + dz * dz, l, half: s.halfAt ? s.halfAt(s.S[i-1], length) : s.half,
+                taper: s.halfAt ? s.halfAt(s.S[i], length) - s.halfAt(s.S[i-1], length) : 0 });
             file(Math.min(a[0], b[0]) - m, Math.max(a[0], b[0]) + m, Math.min(a[2], b[2]) - m, Math.max(a[2], b[2]) + m, segs.length - 1);
         }
         s.length = s.S.at(-1);
@@ -27,7 +29,7 @@ export function createNet(streets, squares) {
         for (const k of near(x, z)) {
             const g = segs[k];
             if (skip && skip(g.id)) continue;
-            const u = x - g.x, v = z - g.z, t = g.disc ? 0 : Math.max(0, Math.min(1, (u * g.dx + v * g.dz) / g.l2)), d = g.half - Math.hypot(u - t * g.dx, v - t * g.dz);
+            const u = x - g.x, v = z - g.z, t = g.disc ? 0 : Math.max(0, Math.min(1, (u * g.dx + v * g.dz) / g.l2)), d = g.half + (g.taper || 0) * t - Math.hypot(u - t * g.dx, v - t * g.dz);
             if (d > best) best = d;
         }
         return best;
@@ -39,7 +41,7 @@ export function createNet(streets, squares) {
         for (const k of near(x, z)) {
             const g = segs[k];
             if (only && !only(g.id)) continue;
-            const u = x - g.x, v = z - g.z, t = g.disc ? 0 : Math.max(0, Math.min(1, (u * g.dx + v * g.dz) / g.l2)), d = g.half + slack - Math.hypot(u - t * g.dx, v - t * g.dz);
+            const u = x - g.x, v = z - g.z, t = g.disc ? 0 : Math.max(0, Math.min(1, (u * g.dx + v * g.dz) / g.l2)), d = g.half + (g.taper || 0) * t + slack - Math.hypot(u - t * g.dx, v - t * g.dz);
             if (d < 0) continue;
             let i = 0; while (i < n && ids[i] !== g.id) i++;
             if (i === n) { if (n === 24) continue; n++; ids[i] = g.id; ds[i] = -1; }
@@ -57,7 +59,7 @@ export function createNet(streets, squares) {
         for (const k of near(x, z)) {
             const g = segs[k];
             if (skip && skip(g.id)) continue;
-            const u = x - g.x, v = z - g.z, t = g.disc ? 0 : Math.max(0, Math.min(1, (u * g.dx + v * g.dz) / g.l2)), d = g.half - Math.hypot(u - t * g.dx, v - t * g.dz);
+            const u = x - g.x, v = z - g.z, t = g.disc ? 0 : Math.max(0, Math.min(1, (u * g.dx + v * g.dz) / g.l2)), d = g.half + (g.taper || 0) * t - Math.hypot(u - t * g.dx, v - t * g.dz);
             if (d >= bd) { bd = d; best = { id: g.id, d, y: g.y + g.dy * t, i: g.i, t }; }
         }
         return best;

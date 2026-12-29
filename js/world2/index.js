@@ -843,7 +843,10 @@ export function installWorld2({ THREE, CANNON, scene, physicsWorld, material, pr
         if (sky) sky.follow();
         const driving = state.mode === 'CAR';
         const focus = driving ? state.currentVehicle.chassisBody : player;
-        if ((!HILL || !HILL.hold(focus, offshore)) && (!RESORT || !RESORT.hold(focus, offshore)) && (!WEST || !WEST.hold(focus, offshore)) && (!NORTH || !NORTH.hold(focus, offshore))) limit(focus, heightAt, driving ? 0.17 : 1.22);
+        // The mountain swimmer boundary crosses the viaduct. Never project a
+        // vehicle on the deck sideways onto the shore.
+        const onBridge = RESORT?.highway && RESORT.onHighway(focus.position);
+        if (!onBridge && (!HILL || !HILL.hold(focus, offshore)) && (!RESORT || !RESORT.hold(focus, offshore)) && (!WEST || !WEST.hold(focus, offshore)) && (!NORTH || !NORTH.hold(focus, offshore))) limit(focus, heightAt, driving ? 0.17 : 1.22);
         // S2c-4: water depth rules on the focus body before the step (may move a recovered car).
         swim.update(dt, driving);
         x = focus.position.x;

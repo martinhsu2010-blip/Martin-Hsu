@@ -11,7 +11,7 @@ import * as RIVER from '../../js/world2/river/plan.js';
 import { planCity as planOld } from '../../js/world2/oldtown/plan.js';
 import { STREETS as OLD_STREETS, SQ as OLD_SQ, HEADS as OLD_HEADS, inside as inOld, ground as oldGround } from '../../js/world2/oldtown/land.js';
 import { town as planResort, LANDMARKS as RESORT_MARKS, STACKS } from '../../js/world2/resort/plan.js';
-import { ground as resortGround, inZone as inResort } from '../../js/world2/resort/land.js';
+import { highway, ground as resortGround, inZone as inResort } from '../../js/world2/resort/land.js';
 import { WALLS as RESORT_WALLS } from '../../js/world2/resort/types.js';
 import * as TOKYO from '../../js/world2/tokyo/land.js';
 import * as TNET from '../../js/world2/tokyo/net.js';
@@ -242,7 +242,21 @@ const resort = new THREE.Group(); world.add(resort);
     }
     // streets, stairs, moles and jetties; squares with their fountains
     const PAVE = { main: 0x8d8478, coast: 0x5b5f63, lane: 0xb5a58c, step: 0xe6dcc6, prom: 0xe2d3b4, mole: 0xd3c7ae, pier: 0xa8835c };
-    for (const s of T.streets) { c.setHex(PAVE[s.n.startsWith('coast') ? 'coast' : s.k] || 0xb5a58c); for (let i = 1; i < s.p.length; i++) { const a = s.p[i - 1], b = s.p[i], l = Math.hypot(b[0] - a[0], b[2] - a[2]) || 1, u = -(b[2] - a[2]) / l * s.w / 2, v = (b[0] - a[0]) / l * s.w / 2, y = 0.5; tri([a[0] + u, a[1] + y, a[2] + v], [b[0] + u, b[1] + y, b[2] + v], [b[0] - u, b[1] + y, b[2] - v]); tri([a[0] + u, a[1] + y, a[2] + v], [b[0] - u, b[1] + y, b[2] - v], [a[0] - u, a[1] + y, a[2] - v]); } }
+    if (highway) {
+        const { Mesh, geometry } = await import('../../js/world2/resort/geo.js');
+        const { buildHighway } = await import('../../js/world2/resort/streets.js');
+        const { chunks } = await import('../../js/world2/resort/highway.js');
+        const mat = new THREE.MeshBasicMaterial({ vertexColors: true });
+        for (let i = 0; i < chunks; i++) {
+            const g = new Mesh(30000);
+            for (const _ of buildHighway(g, highway, i)) {}
+            const geo = geometry(THREE, g.pack());
+            const colors = geo.attributes.color;
+            for (let j = 0; j < colors.count; j++) colors.setW(j,1);
+            resort.add(new THREE.Mesh(geo,mat));
+        }
+    }
+    for (const s of T.streets) { if (s === highway) continue; c.setHex(PAVE[s.n.startsWith('coast') ? 'coast' : s.k] || 0xb5a58c); for (let i = 1; i < s.p.length; i++) { const a = s.p[i - 1], b = s.p[i], l = Math.hypot(b[0] - a[0], b[2] - a[2]) || 1, u = -(b[2] - a[2]) / l * s.w / 2, v = (b[0] - a[0]) / l * s.w / 2, y = 0.5; tri([a[0] + u, a[1] + y, a[2] + v], [b[0] + u, b[1] + y, b[2] + v], [b[0] - u, b[1] + y, b[2] - v]); tri([a[0] + u, a[1] + y, a[2] + v], [b[0] - u, b[1] + y, b[2] - v], [a[0] - u, a[1] + y, a[2] - v]); } }
     for (const q of T.squares) { fan(round(q.x, q.z, q.r, 24), q.y + 0.7, 0xeadfc6); fan(round(q.x, q.z, 2.4, 12), q.y + 1.4, 0x55b7c8); }
     // houses: walls in their own colour, roofs by their kind
     const TILE = [0xc9714d, 0xbd6443, 0xd17f58];
@@ -410,6 +424,15 @@ const shores = new THREE.Group(); world.add(shores);
 async function setMap(name) { let a = await load(name === 'river' && document.getElementById('old').checked ? 'oldtown' : name); const city = document.getElementById('bay').checked;
   if (city) { a = a.slice(); for (let j = 0; j < G.nz; j++) for (let i = 0; i < G.nx; i++) { const x = G.x0 + i * G.step, z = G.z0 + j * G.step, k = j * G.nx + i; if (x > 330 && x < 1470 && z > 1790 && z < 2480) a[k] = Math.round(bayLand(x, z, a[k] / 10) * 10); } }
   if (resort.visible = document.getElementById('resort').checked) { const was = await load('s2e2'), now = await load('resort'); a = a.slice(); for (let k = 0; k < a.length; k++) { const x = G.x0 + k % G.nx * G.step, z = G.z0 + Math.floor(k / G.nx) * G.step; if ([-24, 24].every(d => inResort(x + d, z) && inResort(x, z + d))) a[k] = -400; else if (now[k] !== was[k]) a[k] = now[k]; } }
+  if (resort.visible && highway) {
+      for (const [x,y,z] of highway.p) {
+          const i = Math.round((x-G.x0)/G.step), j = Math.round((z-G.z0)/G.step);
+          for (let u = i-1; u <= i+1; u++) for (let v = j-1; v <= j+1; v++) {
+              const k = v*G.nx+u;
+              a[k] = Math.min(a[k],Math.floor(10*y)-6);
+          }
+      }
+  }
   if (tokyo.visible = document.getElementById('tokyo').checked) { const was = await load('s2e2'), now = await load('tokyo'); a = a.slice(); for (let k = 0; k < a.length; k++) { const x = G.x0 + k % G.nx * G.step, z = G.z0 + Math.floor(k / G.nx) * G.step; if (x > 380 && x < 2140 && z > -1920 && z < -520 && [-24, 24].every(d => TOKYO.inside(x + d, z) && TOKYO.inside(x, z + d))) a[k] = -20; else if (now[k] !== was[k]) a[k] = now[k]; } }
   if (west.visible = document.getElementById('west').checked) { const was = await load('s2e2'), now = await load('west'), [bx, bz, ex, ez] = WEST.REGION; a = a.slice(); for (let k = 0; k < a.length; k++) { const x = G.x0 + k % G.nx * G.step, z = G.z0 + Math.floor(k / G.nx) * G.step; if (x > bx && x < ex && z > bz && z < ez && [-24, 24].every(d => WEST.inside(x + d, z) && WEST.inside(x, z + d))) a[k] = now[k] - 25; else if (now[k] !== was[k]) a[k] = now[k]; } }
   if (forest.visible = document.getElementById('forest').checked) { const now = await load('forest'); a = a.slice(); for (let k = 0; k < a.length; k++) { const x = G.x0 + k % G.nx * G.step, z = G.z0 + Math.floor(k / G.nx) * G.step; if (FOREST.maskAt(x, z) > 0) a[k] = now[k]; } } for (const l of forest.userData.labels) l.visible = forest.visible;
@@ -425,7 +448,7 @@ async function setMap(name) { let a = await load(name === 'river' && document.ge
   maps.name = name; showBay(city); maps.cur = a; build(a); riverY(); townY(); cbdY(); great.visible = name === 'river'; oldTown.visible = great.visible && document.getElementById('old').checked; for (const l of great.userData.labels) l.visible = great.visible; for (const l of oldTown.userData.labels) l.visible = oldTown.visible; document.querySelectorAll('[data-m]').forEach(b => b.classList.toggle('on', b.dataset.m === name)); }
 const V = { top: [[-700, 6600, 6000], [550, 0, 250]], sol: [[650, 420, 450], [1450, 60, -420]], river: [[1500, 480, 800], [2150, 20, -20]], bay: [[2100, 320, 900], [2480, 0, 300]], ridge: [[-300, 700, -1000], [500, 30, -2150]], beach: [[2250, 160, -480], [2650, 0, -800]],
     baycity: [[1330, 520, 2960], [880, 60, 2060]], baylake: [[1010, 130, 2330], [900, 60, 2010]], baycanal: [[560, 190, 2330], [905, 20, 2130]],
-    resort: [[-2150, 420, 60], [-1450, 30, -40]], resorthill: [[-1720, 230, 420], [-1420, 90, 260]], resortwhite: [[-1840, 210, -330], [-1500, 70, -400]],
+    highway: [[-1775, 115, 1040], [-1589, 38, 855]], resort: [[-2150, 420, 60], [-1450, 30, -40]], resorthill: [[-1720, 230, 420], [-1420, 90, 260]], resortwhite: [[-1840, 210, -330], [-1500, 70, -400]],
     tokyo: [[330, 1150, 60], [1240, 120, -1240]], tokyotower: [[1990, 560, -2080], [1570, 330, -1660]], tokyocanal: [[2160, 330, -780], [1460, 40, -1090]], tokyoharbour: [[2330, 420, -1120], [1880, 30, -960]],
     west: [[2700, 900, 2150], [1330, 40, 900]], westdown: [[1660, 420, 1330], [1200, 90, 860]], westbeach: [[2420, 240, 1720], [1960, 10, 1200]], westhills: [[1120, 330, 980], [690, 60, 560]], westwharf: [[2180, 200, 250], [1860, 10, 520]],
     forest: [[1250, 900, 1150], [1130, 20, -60]], reservoir: [[1330, 420, 560], [1100, 12, 190]], summit: [[880, 420, -40], [1225, 90, -430]],
@@ -437,6 +460,7 @@ const V = { top: [[-700, 6600, 6000], [550, 0, 250]], sol: [[650, 420, 450], [14
     hill: [[-1750, 1350, 2300], [-1230, 260, 900]], hillroad: [[-420, 1000, 120], [-1130, 260, 760]], hillfalls: [[-1560, 420, 1960], [-1340, 330, 1180]], hillbridge: [[-1400, 760, 1290], [-1337, 590, 1105]], hillcastle: [[-1540, 900, 600], [-1392, 700, 1040]], hillcable: [[-1120, 330, 230], [-1345, 270, 560]], hilltown: [[-1370, 400, 250], [-1306, 190, 385]], hillvines: [[-800, 300, 1230], [-905, 150, 1135]],
     shoreRN: [[-1790, 90, -600], [-1590, 5, -530]], shoreRS: [[-1790, 90, 390], [-1590, 5, 310]], shoreBay: [[880, 260, 2720], [880, 5, 2260]], shoreNE: [[900, 330, -2560], [900, 5, -2030]], shoreE: [[2560, 330, -300], [2060, 5, -300]], shoreES: [[2640, 280, 560], [2110, 5, 600]], shoreS: [[-240, 360, 2780], [-190, 5, 2190]], shoreNW: [[-760, 360, -2580], [-570, 5, -1990]], shorePalm: [[2250, 280, 2560], [1850, 5, 2130]],
     park: [[-470, 640, -100], [-420, 0, -220]], mansions: [[560, 260, -120], [290, 0, -400]], terraces: [[-430, 200, -500], [-420, 0, -700]], founders: [[180, 200, -330], [180, 0, -462]], square: [[-300, 330, -60], [-300, 20, -340]] };
+document.getElementById('highway').hidden = !highway;
 function go(k) { controls.lookFrom(new THREE.Vector3(...V[k][0]), new THREE.Vector3(...V[k][1])); }
 document.querySelectorAll('[data-m]').forEach(b => b.onclick = () => setMap(b.dataset.m));
 document.querySelectorAll('[data-v]').forEach(b => b.onclick = () => go(b.dataset.v));
