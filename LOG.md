@@ -294,3 +294,4 @@
 2026-12-29: released vh-2026-12-29-02: castle, cable car and summit (#618, D-424).
 2026-12-29: released vh-2026-12-29-03: fountain water and cabin interior (#620, D-425).
 2026-12-29: released vh-2026-12-29-04: coast highway and lions (#622, D-426).
+2026-12-29: released vh-2026-12-29-05: mountain and coast highway on by default (D-427).
