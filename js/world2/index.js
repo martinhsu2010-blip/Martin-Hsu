@@ -494,7 +494,7 @@ export function installWorld2({ THREE, CANNON, scene, physicsWorld, material, pr
     if (GROW && CBD) GROW.dig(terrain);
     if (UPTOWN) UPTOWN.dig(terrain);
     if (NORTH) NORTH.dig(terrain, { net: NET, flags: FOREST_FLAGS });
-    if (HILL) HILL.dig(terrain);
+    if (HILL) HILL.dig(terrain, RESORT.highway);
     const NET_NORTH = NORTH ? NORTH.cut(NET, terrain) : NET, NETWORK = EAST ? EAST.cut(NET_NORTH) : NET_NORTH;
     const { heightAt } = terrain;
     // T-037: the streets and terraces of the cliff town lie above the dug terrain. The same function without the flag.
