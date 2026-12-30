@@ -4,7 +4,7 @@
 //   4 puffs     behind wheels and under running feet; their place, way and birth are written once, the shader does the rest
 // What of it a place has says a small texture over the region: height of the ground, how much sand, how open to the wind.
 import { G, S, dry, near, TUNNEL, WIND, ROAD, outside } from './plan.js';
-import { land, groundAt, holds, wallAt } from './land.js';
+import { land, groundAt, holds, wallAt, roadFloor } from './land.js';
 import { ss, clamp } from './line.js';
 import { mulberry } from '../forest/random.js';
 import { HEAD } from './material.js';
@@ -81,7 +81,8 @@ export function* placeTexture(T) {
         for (let i = 0; i < nx; i++, k += 4) {
             const x = G.x0 + i * S, z = G.z0 + j * S; D[k] = half(land.H[k / 4]); D[k + 3] = half(1); if (!holds(x, z)) continue; let sand = ss((dry(x, z) - 0.28) / 0.5), open = 1;
             const u = (x - TUNNEL.x) * TUNNEL.tx + (z - TUNNEL.z) * TUNNEL.tz, v = (x - TUNNEL.x) * TUNNEL.nx + (z - TUNNEL.z) * TUNNEL.nz; if (Math.abs(v) < 12) sand *= ss((Math.abs(u) - 40) / 22);
-            for (const h of near(x, z)) if (h.r === C && h.d < 45) { const w = Math.max(wallAt(h.q, 1), wallAt(h.q, -1)); open = 1 - w * (1 - ss((h.d - 26) / 16)); sand *= 1 - 0.12 * w; }
+            const L = near(x, z); if (L.some(h => h.d < 13)) { const y = roadFloor(x, z, L); if (y !== null && y > land.H[k / 4]) D[k] = half(y); }      // a road lies above the ground
+            for (const h of L) if (h.r === C && h.d < 45) { const w = Math.max(wallAt(h.q, 1), wallAt(h.q, -1)); open = 1 - w * (1 - ss((h.d - 26) / 16)); sand *= 1 - 0.12 * w; }
             D[k + 1] = half(sand); D[k + 2] = half(open);
         } if (j % 6 === 5) yield;
     }

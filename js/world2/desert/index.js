@@ -16,7 +16,7 @@ import { createArena, createBatch } from '../tokyo/arena.js';
 const hyp = Math.hypot;
 export const REACH = { load: 700, unload: 950, walls: 13, near: 44, maxWalls: 44, sliceMs: 3 };
 // By profile: how far the full and the middle form of a piece reach, share of the small plants, vertices and indices of the buffer, texels of the rock.
-export const LEVELS = { PHONE_LOW: [16, 110, 0.35, 200e3, 480e3, 512], PHONE_MED: [34, 180, 0.6, 270e3, 700e3, 512], TABLET: [64, 300, 0.9, 400e3, 900e3, 1024], IGPU: [58, 280, 0.9, 400e3, 900e3, 1024], DESKTOP: [120, 480, 1, 640e3, 1250e3, 1024] };
+export const LEVELS = { PHONE_LOW: [16, 110, 0.35, 215e3, 530e3, 512], PHONE_MED: [34, 180, 0.6, 270e3, 760e3, 512], TABLET: [64, 300, 0.9, 400e3, 1000e3, 1024], IGPU: [58, 280, 0.9, 400e3, 1000e3, 1024], DESKTOP: [120, 480, 1, 640e3, 1400e3, 1024] };
 
 // The roads and the land for the small map.
 export function mapLayer() {
