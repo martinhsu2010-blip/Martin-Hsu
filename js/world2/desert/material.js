@@ -63,6 +63,8 @@ ${VARY}
 ${SPOT}
 float tile( vec2 p ) { return texture2D( uTile, p ).r; }
 float line( float x, float half_, float w ) { return clamp( ( half_ + 0.5 * w - abs( x ) ) / max( w, 0.0001 ), 0.0, 1.0 ) * min( 1.0, 2.0 * half_ / max( w, 0.0001 ) + 0.25 ); }
+// A direction, also where the normals of a triangle cancel out.
+vec3 unit( vec3 v ) { float l = dot( v, v ); return l > 1e-9 ? v * inversesqrt( l ) : vec3( 0.0, 1.0, 0.0 ); }
 vec3 bed( float y ) { vec3 c = texture2D( uBeds, vec2( y / 128.0, 0.5 ) ).rgb; return c * c; }
 // The rock at this pixel; N is given its relief.
 vec3 rock( inout vec3 N, float dist, float ao ) {
@@ -87,7 +89,7 @@ vec3 rock( inout vec3 N, float dist, float ao ) {
     c *= 1.0 - 0.45 * near_ * smoothstep( 0.22, 0.04, lum );
     // Sand lies on ledges and at the foot.
     float drift = clamp( smoothstep( 0.55, 0.90, N.y + ( broad - 0.5 ) * 0.35 ) * 0.75 + smoothstep( 0.30, 0.75, vMat.y / 255.0 + ( broad - 0.5 ) * 0.7 ), 0.0, 1.0 ); c = mix( c, SAND * ( 0.78 + 0.34 * lum ), drift );
-    N = normalize( N + bump * ( 0.95 * near_ + 0.12 ) * ( 1.0 - 0.6 * drift ) ); return c * mix( 0.30, 1.0, ao );
+    N = unit( N + bump * ( 0.95 * near_ + 0.12 ) * ( 1.0 - 0.6 * drift ) ); return c * mix( 0.30, 1.0, ao );
 }
 // Bands of sand that the wind drives over the ground: how much of it is over this place now.
 float drifting( vec2 p, float dist ) {
@@ -104,7 +106,7 @@ vec3 earth( inout vec3 N, float dist, inout float fly ) {
     vec3 c = v < 0.5 ? mix( green, dryg, smoothstep( 0.02, 0.48, v ) ) : mix( dryg, sand, smoothstep( 0.50, 0.92, v ) ); c *= mix( 1.0, 0.74 + 0.52 * g.z, near_ * field );
     // Ripples, across the wind; small stones between them.
     float loose = smoothstep( 0.6, 0.95, v ) * ( 1.0 - salt );
-    if ( near_ * loose > 0.01 ) { float u = dot( p, WIND ) + 1.7 * tile( p / 9.0 ) + 0.55 * tile( p.yx / 3.1 ), r = sin( u * 15.0 ), fade = near_ * loose * smoothstep( 0.20, 0.55, tile( p / 31.0 + 0.5 ) ) * smoothstep( 0.30, 0.04, fwidth( u ) ); N = normalize( N + vec3( WIND.x, 0.0, WIND.y ) * cos( u * 15.0 ) * 0.17 * fade ); c *= 1.0 + 0.05 * r * fade; }
+    if ( near_ * loose > 0.01 ) { float u = dot( p, WIND ) + 1.7 * tile( p / 9.0 ) + 0.55 * tile( p.yx / 3.1 ), r = sin( u * 15.0 ), fade = near_ * loose * smoothstep( 0.20, 0.55, tile( p / 31.0 + 0.5 ) ) * smoothstep( 0.30, 0.04, fwidth( u ) ); N = unit( N + vec3( WIND.x, 0.0, WIND.y ) * cos( u * 15.0 ) * 0.17 * fade ); c *= 1.0 + 0.05 * r * fade; }
     c = mix( c, vec3( 0.40, 0.235, 0.145 ) * ( 0.45 + 1.0 * g.z ), smoothstep( 0.35, 0.8, vMat.y / 255.0 + ( g.z - 0.5 ) * 0.5 ) * 0.75 * field );
     if ( salt > 0.02 ) {
         float s = smoothstep( 0.18, 0.62, salt + ( mid - 0.5 ) * 0.5 ); vec3 white = vec3( 0.80, 0.755, 0.68 ) * ( 0.86 + 0.24 * mid );
@@ -124,9 +126,9 @@ vec3 road( float dist, inout float fly ) {
     float in_ = 1.0 - vMat.w / 255.0, edge = vTone.r * 12.0, lies = smoothstep( 0.75, -0.15, edge + ( mid - 0.42 ) * 1.5 + ( big - 0.4 ) * 0.9 ) * 0.85 + 0.07 * smoothstep( 0.55, 0.85, big ); c = mix( c, SAND * ( 0.72 + 0.3 * grain ), lies * in_ ); fly *= - in_; return c;
 }
 void main() {
-    float kind = floor( vMat.x + 0.5 ), dist = length( vView ), ao = 1.0, back = 0.0, shine = 0.0, dark = 0.0, fly = 0.0, shadow = getShadowMask(); vec3 N = normalize( vNorm ), V = normalize( cameraPosition - vWorld ), c, glow = vec3( 0.0 );
+    float kind = floor( vMat.x + 0.5 ), dist = length( vView ), ao = 1.0, back = 0.0, shine = 0.0, dark = 0.0, fly = 0.0, shadow = getShadowMask(); vec3 N = unit( vNorm ), V = normalize( cameraPosition - vWorld ), c, glow = vec3( 0.0 );
     if ( kind < 0.5 ) { ao = vMat.w / 255.0; c = rock( N, dist, ao ); }
-    else if ( kind < 1.5 ) { fly = 1.0; vec3 M = N; float steep = smoothstep( 0.86, 0.72, N.y + ( tile( vWorld.xz / 6.0 ) - 0.5 ) * 0.10 ); c = earth( M, dist, fly ); if ( steep > 0.0 ) { vec3 R = N; vec4 keep = vMat; c = mix( c, rock( R, dist, vTone.a ), steep ); M = normalize( mix( M, R, steep ) ); fly *= 1.0 - steep; } N = M; ao = 0.5 + 0.5 * vTone.a; }
+    else if ( kind < 1.5 ) { fly = 1.0; vec3 M = N; float steep = smoothstep( 0.86, 0.72, N.y + ( tile( vWorld.xz / 6.0 ) - 0.5 ) * 0.10 ); c = earth( M, dist, fly ); if ( steep > 0.0 ) { vec3 R = N; vec4 keep = vMat; c = mix( c, rock( R, dist, vTone.a ), steep ); M = unit( mix( M, R, steep ) ); fly *= 1.0 - steep; } N = M; ao = 0.5 + 0.5 * vTone.a; }
     else if ( kind < 2.5 ) { fly = 1.0; c = road( dist, fly ); dark = vMat.w / 255.0; }
     else if ( kind < 3.5 ) { float g = texture2D( uRock, ( abs( N.y ) > 0.7 ? vWorld.xz : vec2( vWorld.x + vWorld.z, vWorld.y ) ) / 2.3 ).z; c = vTone.rgb * mix( 1.0, 0.45 + 1.1 * g, vMat.z / 255.0 ); shine = vMat.y / 255.0; dark = step( 0.5, vMat.w ); glow = c * WARM * vMat.w / 255.0 * 0.95; c = mix( c, SAND * 0.8, dark > 0.0 ? 0.0 : 0.30 * smoothstep( 0.7, 1.0, N.y ) ); }
     else if ( kind < 4.5 ) { c = texture2D( uSigns, vUvw ).rgb * ( 0.90 + 0.1 * tile( vUvw * 3.0 ) ); glow = c * ( 0.06 + 0.22 * uNight ); back = 0.6; }
@@ -141,6 +143,8 @@ void main() {
     if ( abs( fly ) > 0.01 ) { float s = drifting( vWorld.xz, dist ) * abs( fly ) * smoothstep( 620.0, 240.0, dist ); if ( fly < 0.0 ) s = 0.60 * smoothstep( 0.45, 1.0, s ); vec3 lit = uSky * 0.95 + uSunCol * ( 0.35 + 0.5 * max( uSunDir.y, 0.0 ) ) * mix( 0.5, 1.0, shadow ) + vec3( 0.030, 0.034, 0.042 ) * uNight + headlights( vView, VN, 1.0 ) * 0.7; c = mix( c * light, vec3( 0.80, 0.555, 0.310 ) * lit, clamp( s * 0.62, 0.0, 0.62 ) ); }
     else c = c * light;
     c += glow; if ( shine > 0.05 ) { float g = 1.0 - max( dot( N, V ), 0.0 ); g *= g; c += mix( uHorizon, uZenith, clamp( reflect( -V, N ).y, 0.0, 1.0 ) ) * shine * 0.5 * ( 0.2 + 0.8 * g * g ) * open; }
+    // One bad number would spread over the picture in the glow.
+    if ( ! ( dot( c, vec3( 1.0 ) ) < 1000.0 ) ) c = vec3( 0.30, 0.16, 0.09 );
     gl_FragColor = vec4( c, 1.0 );
 #include <tonemapping_fragment>
 #include <colorspace_fragment>
