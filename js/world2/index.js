@@ -77,6 +77,8 @@ const UPTOWN_ON = !!GROW && CBD && !!OLD_PLAN && onByDefault('uptown');
 const UPTOWN = UPTOWN_ON ? await import('./uptown/land.js').catch(e => { console.error('uptown', e); return null; }) : null;
 if (UPTOWN) OLD_PLAN.join(UPTOWN.joints());
 const HILL = HILL_ON && RESORT && UPTOWN ? await import('./hill/land.js').catch(e => { console.error('hill', e); return null; }) : null;
+// T-057 stage C (?palace=1, off by default): the halls inside the castle; without the flag nothing of them is fetched. ?palace=plain: the bare rooms.
+const PALACE = HILL && /^(1|plain)$/.test(asked('palace')) ? await import('./hill/palace/index.js').catch(e => { console.error('palace', e); return null; }) : null;
 
 // The files of the island itself and of downtown with its river; the other cities bring their lists (land.js).
 export const FILES = ['index.js', 'grid.js', 'terrain.js', 'base.js', 'cresta-data.js', 'chunks.js', 'clipmap.js', 'water.js', 'swim.js', 'splash.js', 'rails.js', 'roads.js', 'roadmesh.js', 'graphs.js',
@@ -474,7 +476,7 @@ export function installWorld2({ THREE, CANNON, scene, physicsWorld, material, pr
     // that the next start needs no network. On a first visit the imports can precede the worker's activation.
     const sw = navigator.serviceWorker;
     if (sw && globalThis.caches) {
-        const files = [...FILES, ...(CBD ? CBD_FILES : []), ...(BAY ? BAY.FILES : []), ...(OLD_PLAN ? OLD_PLAN.FILES : []), ...(RESORT ? RESORT.FILES : []), ...(TOKYO ? TOKYO.FILES : []), ...(WEST ? WEST.FILES : []), ...(EAST ? EAST.FILES : []), ...(FOREST ? FOREST.FILES : []), ...(NORTH ? NORTH.FILES : []), ...(GROW && CBD ? GROW.FILES : []), ...(UPTOWN ? UPTOWN.FILES : []), ...(HILL ? HILL.FILES : []), ...(PEOPLE ? PEOPLE.FILES : []), ...(SHORES ? SHORES.FILES : []), ...TOWNS.map(t => 'towns/' + t.id + '.js')];
+        const files = [...FILES, ...(CBD ? CBD_FILES : []), ...(BAY ? BAY.FILES : []), ...(OLD_PLAN ? OLD_PLAN.FILES : []), ...(RESORT ? RESORT.FILES : []), ...(TOKYO ? TOKYO.FILES : []), ...(WEST ? WEST.FILES : []), ...(EAST ? EAST.FILES : []), ...(FOREST ? FOREST.FILES : []), ...(NORTH ? NORTH.FILES : []), ...(GROW && CBD ? GROW.FILES : []), ...(UPTOWN ? UPTOWN.FILES : []), ...(HILL ? HILL.FILES : []), ...(PALACE ? PALACE.FILES : []), ...(PEOPLE ? PEOPLE.FILES : []), ...(SHORES ? SHORES.FILES : []), ...TOWNS.map(t => 'towns/' + t.id + '.js')];
         const keep = () => { for (const file of new Set(files)) { const url = new URL(file, import.meta.url); caches.match(url).then(hit => hit || fetch(url)).catch(() => {}); } };
         if (sw.controller) setTimeout(keep, 8000); else sw.addEventListener('controllerchange', keep, { once: true });
     }
@@ -672,7 +674,7 @@ export function installWorld2({ THREE, CANNON, scene, physicsWorld, material, pr
     // T-057: the southwest mountain, streamed like the forest.
     let hill = null;
     const loadHill = () => import('./hill/index.js').then(m => {
-        hill = m.installHill({ THREE, CANNON, scene, physicsWorld, profile, material: rails.material, sunVector, sunLight, bodyCap, sky, player, playing: state, showBanner, roads: [...NETWORK.roads.map(r => ({ half: r.half, pts: r.pts })), ...UPTOWN.ALL.map(s => ({ half: s.b, pts: s.line }))] });
+        hill = m.installHill({ THREE, CANNON, scene, physicsWorld, profile, material: rails.material, sunVector, sunLight, bodyCap, sky, player, playing: state, showBanner, palace: PALACE && { ...PALACE, audio, bare: asked('palace') === 'plain' }, roads: [...NETWORK.roads.map(r => ({ half: r.half, pts: r.pts })), ...UPTOWN.ALL.map(s => ({ half: s.b, pts: s.line }))] });
         PLACES.teleports.push({ id: 'HILL', label: hill.label, x: hill.spawn[0], z: hill.spawn[1], h: hill.spawn[2], icon: hill.icon });
         drawLand.hill(hill.map);
     }).catch(e => console.error('hill', e));

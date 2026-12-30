@@ -58,10 +58,12 @@ export function mapLayer() {
     return { roads, castle, houses, squares, cable: [CABLE.A, CABLE.B], region: REGION, names: NAMES, tint: { colour: [142, 98, 50], box: [Math.min(...X), Math.max(...X), Math.min(...Z), Math.max(...Z)], inside: (x, z) => maskAt(x, z) > 2 && land.H !== null } };
 }
 
-export function installHill({ THREE: T, CANNON: C, scene, physicsWorld, profile = '', material = null, sunVector = null, sunLight = null, bodyCap = null, sky = null, roads = [], player = null, playing = null, showBanner = null }) {
+export function installHill({ THREE: T, CANNON: C, scene, physicsWorld, profile = '', material = null, sunVector = null, sunLight = null, bodyCap = null, sky = null, roads = [], player = null, playing = null, showBanner = null, palace = null }) {
     const device = profile.split('_')[0], low = profile === 'PHONE_LOW', [NEAR, MID, UNDER, FINE, ROUGH, THIN] = LEVELS[profile] || LEVELS[device === 'PHONE' ? 'PHONE_MED' : device] || LEVELS.TABLET, [FULL, PLAIN, MOST] = BUILT[profile] || BUILT[device === 'PHONE' ? 'PHONE_MED' : device] || BUILT.TABLET;
     const ride = createRide({ player, state: playing, onBoard: up => { if (showBanner) showBanner(say(NAMES.cable), say(up ? ['To the summit', '往山頂'] : ['To the harbour', '往海港'])); } });
     const stats = { builds: 0, disposals: 0, maxSliceMs: 0, maxStep: '', slices: [], loadMs: 0, live: 0, walls: 0, peak: 0, built: 0, dropped: 0, bodiesMade: 0, ready: false, pending: 0, overflow: 0, triangles: 0, near: 0, mid: 0, low: 0, far: 0, ground: 0, trees: 0, vertices: 0, peakVertices: 0, listMs: 0, worker: true };
+    // T-057 stage C (?palace=1): the halls inside. Its worker builds the castle, with the doors open.
+    const halls = palace && palace.createPalace({ T, C, physicsWorld, material, bodyCap, player, state: playing, device, low, scene, say, showBanner, audio: palace.audio, bare: palace.bare }); if (halls) { moving.halls = halls.floorAt; moving.placeAt = halls.placeAt; } const partOf = (g, l) => halls && g.of !== 1 ? halls.part(g, l) : job('part', { of: g.of, i: g.i, lod: l }, 0);
     let state = 'idle', kit = null, renderer = null, view = null, hemi = null, gen = 0, began = 0, clock = 0;
 
     // ---- jobs: on two workers, or here a slice per frame.
@@ -126,8 +128,8 @@ export function installHill({ THREE: T, CANNON: C, scene, physicsWorld, profile 
         for (let i = 0; i < m; i++) first[spot(i) + 1]++; yield; for (let i = 0; i < PW * rows; i++) { first[i + 1] += first[i]; at[i] = first[i]; } for (let i = 0; i < m; i++) order[at[spot(i)]++] = i; yield;
         kit = { places: P.places, start: P.first, count: n, solids: S, first, order, rows, X: null, Z: null, group: new T.Group(), mats: null, textures: [], cells: [], done: [], asked: 0, arena: null, model: null, under: new Map(), walls: null, blocks: [], grand: [], full: 0, open: false, compiled: false, dirty: true, far: [] };
         const get = reader(P.places); kit.X = new Float32Array(n); kit.Z = new Float32Array(n); yield; for (let i = 0; i < n; i++) { kit.X[i] = get.x(i); kit.Z[i] = get.z(i); if (i % 4000 === 3999) yield; } stats.trees = n; yield;
-        kit.sortedCards = P.cards; step = 'walls'; kit.walls = walls(); yield;
-        for (const [of, names, B] of [[0, CASTLE_PARTS, CASTLE_BOUNDS], [1, CABLE_PARTS, CABLE_BOUNDS]]) names.forEach((name, i) => kit.grand.push({ of, i, name, b: B[i], part: [null, null, null], size: 0, ask: 0, late: 0, d: 1e9 })); const base = kit.grand.map(g => job('part', { of: g.of, i: g.i, lod: 2 }, 0)); yield;
+        kit.sortedCards = P.cards; step = 'walls'; kit.walls = walls(!!halls); halls?.addWalls(kit.walls); yield;
+        for (const [of, names, B] of [[0, CASTLE_PARTS, CASTLE_BOUNDS], [1, CABLE_PARTS, CABLE_BOUNDS], ...halls ? [halls.outside] : []]) names.forEach((name, i) => kit.grand.push({ of, i, name, b: B[i], part: [null, null, null], size: 0, ask: 0, late: 0, d: 1e9 })); const base = kit.grand.map(g => partOf(g, 2)); yield;
         step = 'cells'; for (let i = 0; i < CELLS; i++) { const [x0, z0, x1, z1] = boxOfCell(i); let lo = 999, hi = -99; for (let k = P.first[i]; k < P.first[i + 1]; k++) { const y = (P.places[k * 4 + 1] & 0xffff) * 0.005 - 10; lo = Math.min(lo, y); hi = Math.max(hi, y); } kit.cells.push({ id: i, x: (x0 + x1) / 2, z: (z0 + z1) / 2, x0, z0, x1, z1, lo: lo - 1, hi: hi + 24, trees: hi > -99, part: [null, null, null], ask: 0, d: 0, low: -20, top: 300 }); } yield;
         const A = yield shapes; step = 'textures'; const sharp = device === 'DESKTOP' ? 8 : device === 'PHONE' ? 1 : 4;
         // The places of all trees go behind the shapes in the same texture.
@@ -202,7 +204,7 @@ export function installHill({ THREE: T, CANNON: C, scene, physicsWorld, profile 
         let pending = kit.far.length + kit.done.length + kit.asked; for (const q of kit.cells) { const d = q.d = outside(q, x, z); for (let l = 0; l < 2; l++) { if (q.part[l]) { if (d > WANT[l] + 60) release(q, l); } else if (d < WANT[l] + 40 && !(q.ask & 1 << l) && kit.asked < 24 && !(q.late > clock)) { q.ask |= 1 << l; kit.asked++; const mine = gen; job('cells', { lod: l, ids: [q.id] }, kit.asked & 1).then(([v]) => { if (mine !== gen) return; kit.asked--; kit.done.push([q, l, v]); }); if (d < WANT[l]) pending++; } } }
         // The castle and the stations: the nearest in full as far as the room for them goes.
         const G = kit.nearest ||= kit.grand.slice(); for (const g of G) { const b = g.b; g.d = hyp(Math.max(b[0] - x, 0, x - b[3]), Math.max(b[2] - z, 0, z - b[5])); } for (let i = 1; i < G.length; i++) { const v = G[i]; let j = i - 1; for (; j >= 0 && G[j].d > v.d; j--) G[j + 1] = G[j]; G[j + 1] = v; }
-        pending += kit.blocks.length; let room = MOST; for (const g of G) { room -= g.size || 45e3; g.full = g.d < FULL && room >= 0; for (let l = 0; l < 2; l++) { const want = l ? g.d < PLAIN : g.full; if (g.part[l]) { if (l ? g.d > PLAIN + 60 : g.d > FULL + 25 || room < 0) release(g, l); } else if (want && !(g.ask & 1 << l) && !(g.late > clock)) { g.ask |= 1 << l; const mine = gen; job('part', { of: g.of, i: g.i, lod: l }, 0).then(v => { if (mine === gen) kit.blocks.push([g, l, v]); }); } if (want && !g.part[l]) pending++; } }
+        pending += kit.blocks.length; let room = MOST; for (const g of G) { room -= g.size || 45e3; g.full = g.d < FULL && room >= 0; for (let l = 0; l < 2; l++) { const want = l ? g.d < PLAIN : g.full; if (g.part[l]) { if (l ? g.d > PLAIN + 60 : g.d > FULL + 25 || room < 0) release(g, l); } else if (want && !(g.ask & 1 << l) && !(g.late > clock)) { g.ask |= 1 << l; const mine = gen; partOf(g, l).then(v => { if (mine === gen) kit.blocks.push([g, l, v]); }); } if (want && !g.part[l]) pending++; } }
         // Small plants round the eye.
         const R = UNDER + 10; for (let j = Math.floor((z - R - BOX[1]) / PATCH); j <= (z + R - BOX[1]) / PATCH; j++) for (let i = Math.floor((x - R - BOX[0]) / PATCH); i <= (x + R - BOX[0]) / PATCH; i++) { if (i < 0 || j < 0 || i >= PW || j >= kit.rows) continue; const id = j * PW + i; if (kit.under.has(id)) { if (!kit.under.get(id)) pending++; continue; } kit.under.set(id, null); pending++; const mine = gen; job('under', { id, thin: THIN }, 1).then(P => { if (mine !== gen || !kit.under.has(id)) return; const n = P.length / 4, get = reader(P), X = new Float32Array(n), Z = new Float32Array(n); for (let k = 0; k < n; k++) { X[k] = get.x(k); Z[k] = get.z(k); } kit.under.set(id, { P, X, Z, n }); kit.dirty = true; }); }
         for (const id of kit.under.keys()) if (hyp(BOX[0] + (id % PW + 0.5) * PATCH - x, BOX[1] + (Math.floor(id / PW) + 0.5) * PATCH - z) > R + 60) kit.under.delete(id);
@@ -220,7 +222,7 @@ export function installHill({ THREE: T, CANNON: C, scene, physicsWorld, profile 
     const wayOf = (u, v) => ((Math.round(Math.atan2(v, u) / WAY) + WAYS) % WAYS) * kit.count * 6;
     const planes = new Float32Array(24), matrix = new T.Matrix4(), before = new Float32Array(32), sortKey = new Float32Array(NEARS), sortId = new Uint32Array(NEARS), sorted = new Uint16Array(NEARS), midId = new Uint32Array(MIDS), midAt = new Uint8Array(MIDS), ring = new Uint32Array(257);
     function frustum(camera) { const m = matrix.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse).elements; for (let i = 0; i < 6; i++) { const s = i & 1 ? 1 : -1, r = i >> 1, a = m[3] + s * m[r], b = m[7] + s * m[4 + r], c = m[11] + s * m[8 + r], d = m[15] + s * m[12 + r], l = Math.hypot(a, b, c) || 1; planes[i * 4] = a / l; planes[i * 4 + 1] = b / l; planes[i * 4 + 2] = c / l; planes[i * 4 + 3] = d / l; } }
-    const seesBall = (x, y, z, r) => { for (let i = 0; i < 24; i += 4) if (planes[i] * x + planes[i + 1] * y + planes[i + 2] * z + planes[i + 3] < -r) return false; return true; }, seesBox = (x0, x1, y0, y1, z0, z1) => { for (let i = 0; i < 24; i += 4) if (planes[i] * (planes[i] > 0 ? x1 : x0) + planes[i + 1] * (planes[i + 1] > 0 ? y1 : y0) + planes[i + 2] * (planes[i + 2] > 0 ? z1 : z0) + planes[i + 3] < 0) return false; return true; };
+    const seesBall = (x, y, z, r) => { for (let i = 0; i < 24; i += 4) if (planes[i] * x + planes[i + 1] * y + planes[i + 2] * z + planes[i + 3] < -r) return false; return true; }, seesBox = (x0, x1, y0, y1, z0, z1) => { for (let i = 0; i < 24; i += 4) if (planes[i] * (planes[i] > 0 ? x1 : x0) + planes[i + 1] * (planes[i + 1] > 0 ? y1 : y0) + planes[i + 2] * (planes[i + 2] > 0 ? z1 : z0) + planes[i + 3] < 0) return false; return !halls || halls.sees(x0, x1, y0, y1, z0, z1); };
     const send = (m, n) => { m.n = n; m.geometry.instanceCount = n; m.visible = n > 0; if (n) { m.list.clearUpdateRanges(); m.list.addUpdateRange(0, n * 4); m.list.needsUpdate = true; } };
     const copy = (to, k, from, i) => { to[k * 4] = from[i * 4]; to[k * 4 + 1] = from[i * 4 + 1]; to[k * 4 + 2] = from[i * 4 + 2]; to[k * 4 + 3] = from[i * 4 + 3]; };
     function lists(eye) {
@@ -287,13 +289,13 @@ export function installHill({ THREE: T, CANNON: C, scene, physicsWorld, profile 
     function dispose() {
         gen++; waiting.clear(); slow = []; current = null; stop(); if (jobs) import('./jobs.js').then(m => { if (state === 'idle') m.forgetHill(); });
         if (kit) { scene.remove(kit.group); for (const m of [kit.near, kit.mid, kit.low]) m?.geometry.dispose(); kit.index?.dispose(); kit.water?.geometry.dispose(); if (kit.fountain) { kit.fountain.dispose(); for (const m of kit.fountain.materials) m.dispose(); } kit.arena?.dispose(); kit.cabins?.geometry.dispose(); kit.interior?.geometry.dispose(); kit.glass?.geometry.dispose(); for (const t of kit.textures) t.dispose(); if (kit.mats) for (const k in kit.mats) if (kit.mats[k].isMaterial) kit.mats[k].dispose(); dropSolids(); kit = null; } moving.floorAt = null; ride.leave();
-        sound.set(0); if (state !== 'idle') stats.disposals++; state = 'idle'; stats.ready = false; stats.pending = stats.triangles = stats.vertices = 0;
+        halls?.dispose(); sound.set(0); if (state !== 'idle') stats.disposals++; state = 'idle'; stats.ready = false; stats.pending = stats.triangles = stats.vertices = 0;
     }
     const away = (x, z) => inRing(REGION, x, z) ? 0 : toRing(REGION, x, z);
     let loading = null; const start = () => build().catch(e => { console.error('hill', e); });
     function update(x, z, u = x, v = z, force = false, dt = 0) {
         const t0 = performance.now(), d = Math.min(away(x, z), away(u, v)); if (d > REACH.unload) { if (state !== 'idle') dispose(); return; } if (state === 'idle') { if (d <= REACH.load) loading = start(); return; }
-        if (slow.length || current) slice(REACH.sliceMs); if (kit?.solids) solids(x, z, u, v, force); if (kit?.walls) stones(x, z, u, v, force);
+        if (slow.length || current) slice(REACH.sliceMs); if (kit?.solids) solids(x, z, u, v, force); if (kit?.walls) stones(x, z, u, v, force); if (halls) halls.update(x, z, u, v, dt, force);
         if (kit?.open && !force) { moving.floorAt = ride.floorAt; ride.update(dt); }
         if (kit?.mats) { const S = kit.mats.shared; clock = (clock + dt) % 3600; S.uTime.value = clock; lightMaterials(S, sunVector, sunLight, hemi || (hemi = scene.children.find(o => o.isHemisphereLight)), scene.fog); if (sky) mirrorSky(S, sky); }
         kit?.fountain?.tick(dt);
@@ -303,7 +305,7 @@ export function installHill({ THREE: T, CANNON: C, scene, physicsWorld, profile 
     }
     // Before a frame is drawn, with the final camera. Nothing is listed anew while neither the camera nor what is loaded moves.
     function attach(r, camera) {
-        renderer = r; view = camera; if (!kit?.open || !kit.compiled) return; camera.updateMatrixWorld(); const t0 = performance.now(), m = camera.matrixWorld.elements, p = camera.projectionMatrix.elements; let same = !kit.dirty; for (let i = 0; i < 16; i++) { if (before[i] !== Math.fround(m[i]) || before[16 + i] !== Math.fround(p[i])) same = false; before[i] = m[i]; before[16 + i] = p[i]; }
+        renderer = r; view = camera; if (halls) halls.attach(r, camera, kit?.mats?.shared); if (!kit?.open || !kit.compiled) return; camera.updateMatrixWorld(); const t0 = performance.now(), m = camera.matrixWorld.elements, p = camera.projectionMatrix.elements; let same = !kit.dirty; for (let i = 0; i < 16; i++) { if (before[i] !== Math.fround(m[i]) || before[16 + i] !== Math.fround(p[i])) same = false; before[i] = m[i]; before[16 + i] = p[i]; }
         const fountain = kit.fountain, centre = fountain.list[0], eye = camera.position;
         if (!same) { frustum(camera); lists(camera.position); shadeDirty ||= kit.dirty; kit.dirty = false; } else frustum(camera);
         kit.court.visible = hyp(eye.x - centre.x, eye.z - centre.z) < 180 && seesBall(centre.x, centre.y + 2, centre.z, 5);
@@ -311,9 +313,9 @@ export function installHill({ THREE: T, CANNON: C, scene, physicsWorld, profile 
         cabins(eye); shades(); stats.listMs = performance.now() - t0;
     }
     return {
-        holds, stats, update, attach, dispose, ride, clampCamera: (p, x, y, z) => ride.eye(p) || (kit?.walls ? clampBy(kit.walls, p, x, y, z) : false), map: mapLayer(), spawn: SPAWN, icon: ICON, get label() { return name(); }, sound, REACH, levels: [NEAR, MID, UNDER, FINE, ROUGH],
+        holds, stats, update, attach, dispose, ride, halls, clampCamera: (p, x, y, z) => ride.eye(p) || halls && halls.clampCamera(p, x, y, z, view?.position === p ? view : null) || (kit?.walls ? clampBy(kit.walls, p, x, y, z) : false), map: mapLayer(), spawn: SPAWN, icon: ICON, get label() { return name(); }, sound, REACH, levels: [NEAR, MID, UNDER, FINE, ROUGH],
         load: () => { if (state === 'idle') loading = start(); return loading; },
         async settle() { while (state === 'loading' || slow.length || current) { slice(8); await new Promise(r => setTimeout(r, 4)); } return state; },
-        get settled() { return stats.ready && !stats.pending; }, get state() { return state; }, get group() { return kit?.group; }, get kit() { return kit; }, roads: ROAD, land, cellOf, CELL, COLS, liveBodies: () => [...used.values(), ...[...bricks.values()].filter(b => b.on)]
+        get settled() { return stats.ready && !stats.pending; }, get state() { return state; }, get group() { return kit?.group; }, get kit() { return kit; }, roads: ROAD, land, cellOf, CELL, COLS, liveBodies: () => [...used.values(), ...[...bricks.values()].filter(b => b.on), ...halls ? halls.liveBodies() : []]
     };
 }

@@ -17,7 +17,8 @@ export function clampCamera(list, p, sx, sy, sz) {
     }
     if (best >= 1) return false; p.x = sx + dx * best; p.y = sy + dy * best; p.z = sz + dz * best; const left = best * hyp(dx, dy, dz); if (left < 1.4) p.y += (1.4 - left) * 0.5; return true;
 }
-export function walls() {
+// open: with the halls of palace/ the buildings are hollow; that part has the walls of its own.
+export function walls(open = false) {
     const out = [], add = (x, z, hx, hz, yaw, y0, y1) => out.push([x, z, hx, hz, yaw, y0, y1]);
     // Of the castle, in its own axes.
     const box = (x0, z0, x1, z1, y0, y1) => add(OX + (x0 + x1) / 2, OZ + (z0 + z1) / 2, (x1 - x0) / 2, (z1 - z0) / 2, 0, y0, y1);
@@ -35,8 +36,8 @@ export function walls() {
     const S = STAIR, n = 6; box(-14.2, S.z1 - 0.35, S.x - S.half, S.z1 + 0.15, LOW - 1, HIGH + 1.15); box(S.x + S.half, S.z1 - 0.35, 22, S.z1 + 0.15, LOW - 1, HIGH + 1.15);
     for (const s of [-1, 1]) { const a = S.x + s * S.half, b = a + s * 0.95; for (let i = 0; i < n; i++) { const z0 = S.z0 + (S.z1 - S.z0) * i / n, z1 = S.z0 + (S.z1 - S.z0) * (i + 1) / n; box(Math.min(a, b), z0, Math.max(a, b), z1, LOW - 1, LOW + (HIGH - LOW) * (i + 0.6) / n + 1.0); } box(Math.min(a, b) - 0.2, S.z0 - 1.6, Math.max(a, b) + 0.2, S.z0 + 0.1, LOW - 1, LOW + 3.5); }
     for (const x of BOLLARDS) box(x - 0.2, S.z0 - 2.3, x + 0.2, S.z0 - 1.9, LOW - 1, LOW + 1); const F = FOUNTAIN; round(F.x, F.z, F.r + 0.3, LOW - 1, LOW + 0.95); round(F.x, F.z, 1.7, LOW, LOW + 5);
-    const tall = { tower: 0.75, wing: 0.35, palace: 0.62, east: 0.35 }; for (const [name, x0, z0, x1, z1, h] of BLOCKS) { const e = tall[name]; box(x0 - e, z0 - e, x1 + e, z1 + e, name === 'tower' ? foot : HIGH - 2, HIGH + h); } for (const [, x, z, r, h] of DRUMS) round(x, z, r + 0.35, LOW - 11, HIGH + h);
-    for (const s of [-1, 1]) box(10 + s * 2.95 - 0.5, 34 - 1.95, 10 + s * 2.95 + 0.5, 34, HIGH, HIGH + 9);      // the porch of the palace
+    const tall = { tower: 0.75, wing: 0.35, palace: 0.62, east: 0.35 }; for (const [name, x0, z0, x1, z1, h] of open ? [] : BLOCKS) { const e = tall[name]; box(x0 - e, z0 - e, x1 + e, z1 + e, name === 'tower' ? foot : HIGH - 2, HIGH + h); } for (const [name, x, z, r, h] of DRUMS) if (!open || name !== 'stairs') round(x, z, r + 0.35, LOW - 11, HIGH + h);
+    if (!open) for (const s of [-1, 1]) box(10 + s * 2.95 - 0.5, 34 - 1.95, 10 + s * 2.95 + 0.5, 34, HIGH, HIGH + 9);      // the porch of the palace
     { const L = WARD; chain(L, -0.35, 1.7, 1, HIGH - 24, HIGH + 2.05); }
     for (const [x, y, z] of POSTS) box(x - 0.16, z - 0.16, x + 0.16, z + 0.16, y - 1, y + 4.4); for (const [x, z] of TUBS) box(x - 0.55, z - 0.55, x + 0.55, z + 0.55, HIGH - 1, HIGH + 2.6);
 
