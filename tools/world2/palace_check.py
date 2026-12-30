@@ -192,7 +192,7 @@ ARRIVE = """async () => {
     for (const f of ['bufferData', 'bufferSubData', 'texImage2D', 'texSubImage2D', 'texStorage2D', 'generateMipmap']) { const was = gl[f]; gl[f] = function (...a) { const t = performance.now(); was.apply(this, a); sentMs += performance.now() - t; const q = a.find(v => v?.byteLength); if (q) sent += q.byteLength; }; }
     const draw = () => { sent = sentMs = 0; const own = H.stats.ready && !H.stats.linked; S.draw(); if (own) mostSent = Math.max(mostSent, sent); if (own) mostMs = Math.max(mostMs, sentMs); };
     for (let k = 0; k < 2400; k++) { const t0 = Math.min(1, k * 0.5 / 440), x = far[0] + (OX + 10 - far[0]) * t0, z = far[1] + (OZ + 26 - far[1]) * t0, d = Math.hypot(x - OX, z - OZ - 30); C.set([x, OY + 3, z, OX + 10, OY + 4, OZ + 40]); const t = performance.now(); w.update(x, z, 1 / 60); const ms = performance.now() - t; list.push(ms); frames++; if (ms > 50) over++; if (ms > worst) { worst = ms; at = [Math.round(d), w.hill.stats.maxStep]; } if (built === null && H.stats.uploads > idle.uploads) built = Math.round(d); if (k % 20 === 0 || H.stats.rooms && !H.stats.linked) draw(); await C.wait(4); if (t0 === 1 && H.stats.linked && k > 1000) { draw(); draw(); break; } }
-    list.sort((a, b) => a - b); const s = H.stats; return {atRest: idle, firstRoomAtMetres: built, frames, longestUpdateMs: C.r(worst), at, over50ms: over, p99: C.r(list[Math.floor(frames * 0.99)]), halls: {ready: s.linked, mostSentToTheCardInAFrameMB: C.r(mostSent / 1e6), msOfThatWithTheQueueOfTheSoftwareRenderer: C.r(mostMs), rooms: s.rooms, longestUploadMs: C.r(s.worstUploadMs), vertices: s.vertices}};
+    list.sort((a, b) => a - b); const s = H.stats; return {atRest: idle, firstRoomAtMetres: built, frames, longestUpdateMs: C.r(worst), at, over50ms: over, p99: C.r(list[Math.floor(frames * 0.99)]), halls: {ready: s.linked, mostSentToTheCardInAFrameMB: C.r(mostSent / 1e6), itsMs: C.r(mostMs), rooms: s.rooms, longestUploadMs: C.r(s.worstUploadMs), vertices: s.vertices}};
 }"""
 
 
@@ -200,7 +200,7 @@ def arrive(a, profile):
     ctx, page, errors, _ = session(a, profile, viewport=(320, 148))
     r = page.evaluate(ARRIVE)
     ctx.close()
-    return r['halls']['ready'] and r['atRest']['rooms'] == 0 and (r['firstRoomAtMetres'] or 999) <= 175 and r['halls']['longestUploadMs'] <= 50 and 0 < r['halls']['mostSentToTheCardInAFrameMB'] <= 20 and not errors, dict(**r, errors=errors[:3])
+    return r['halls']['ready'] and r['atRest']['rooms'] == 0 and (r['firstRoomAtMetres'] or 999) <= 175 and max(r['halls']['longestUploadMs'], r['halls']['itsMs']) <= 50 and 0 < r['halls']['mostSentToTheCardInAFrameMB'] <= 8 and not errors, dict(**r, errors=errors[:3])
 
 
 LEAVE = """async () => {
