@@ -1,9 +1,9 @@
 // T-057 stage C: what the halls add to the outside of the castle: the two small houses that join its buildings, and the stone round the doors.
 // In the manner and with the tools of ../castle.js; HIGH is the ward, axes of the castle.
 import { CASTLE, HIGH } from '../summit.js';
-import { Mason, C, shade, frame, sides, ASHLAR, SMOOTH } from '../masonry.js';
+import { Mason, C, shade, frame, sides, ASHLAR, SMOOTH, GILT } from '../masonry.js';
 import { light } from '../castle.js';
-import { T, TOWER, ROUND_GATES } from './plan.js';
+import { T, TOWER, ROUND_GATES, POSTS } from './plan.js';
 
 const y = HIGH, DEG = Math.PI / 180;
 // A doorway: the front with its arch where carve.js took out a square, mouldings, a stone on top. deep: how thick the front is.
@@ -35,6 +35,7 @@ const PARTS = {
     doors(K) {
         // The front door of the palace: its arch, less the oak; the other doors with a surround each.
         const F = frame(10, 34, 0, -1), door = { s: 0, y: y + 0.9, w: 3.2, h: 5.4 }; K.wall(F, -1.6, 1.6, y + 0.9, y + 6.3, [door], C.WHITE, ASHLAR, 0.004);
+        for (const x of POSTS.x) { const f = y + POSTS.y, n = K.pick(16, 10, 6); K.lathe(x, POSTS.z, [[0.24, f - 0.3], [0.24, f + 0.16], [0.17, f + 0.24], [0.135, f + 0.74], [0.20, f + 0.80], [0.20, f + 0.87], [0.09, f + 0.91]], n, C.PALE, SMOOTH); K.lathe(x, POSTS.z, [[0.07, f + 0.90], [0.125, f + 0.96], [0.155, f + 1.05], [0.125, f + 1.14], [0.02, f + 1.20]], n, C.GILT, GILT); }
         portal(K, frame(-20, 22.05, 0, 1), { s: 0, y, w: 1.9, h: 3.4, open: true }, 1.5, y + 4.1, 1.2, { proud: 0.72 });
         for (const g of ROUND_GATES) { const a = g.a * DEG, r = g.c === TOWER ? 4.95 : 3.35, c = Math.cos(a), s = Math.sin(a), top = g.y0 === T ? 3.3 : 3.2; portal(K, frame(g.c.x + c * r, g.c.z + s * r, c, s), { s: 0, y: y + g.y0, w: 2 * g.half - 0.1, h: g.y1 - g.y0 - 0.05, open: true }, g.half + 0.45, y + g.y0 + top, g.c === TOWER ? 1.05 : 0.75); }
     }

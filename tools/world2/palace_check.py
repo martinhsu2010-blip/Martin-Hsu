@@ -4,6 +4,7 @@
   walk     on foot, by the stick only, from the ward into every room, up both stairs, up the tower, along the wall and back out of the front door;
            the camera of the game follows: it is never outside of the air of the plan, never jumps
   cost     draw calls, triangles and frame time in every room against downtown; phones: no worse than 1.25 times
+  cars     driven at every door: none gets in; the horn is not heard inside
   arrive   from the road into the castle at 30 m/s: what a frame's own work costs, no slice over 50 ms
   leave    five visits: geometries, textures and bodies are given back
   off      without the flag: the numbers of the base commit, no file of the halls is loaded, the front door stays shut
@@ -187,9 +188,11 @@ def cost(a, profile):
 
 
 ARRIVE = """async () => {
-    const w = __VH.world2, {OX, OZ, OY} = Q.plan, H = Q.halls(); C.set([1500, 60, -900, 1400, 40, -900]); w.prime(1500, -900); for (let i = 0; i < 3000 && w.hill.state !== 'idle'; i++) { w.update(1500, -900, 1 / 60); await C.wait(1); } S.draw(); const idle = {rooms: H.stats.rooms, uploads: H.stats.uploads}, far = [OX + 420, OZ - 40]; let built = null, frames = 0, worst = 0, at = null, over = 0; const list = [];
-    for (let k = 0; k < 2400; k++) { const t0 = Math.min(1, k * 0.5 / 440), x = far[0] + (OX + 10 - far[0]) * t0, z = far[1] + (OZ + 26 - far[1]) * t0, d = Math.hypot(x - OX, z - OZ - 30); C.set([x, OY + 3, z, OX + 10, OY + 4, OZ + 40]); const t = performance.now(); w.update(x, z, 1 / 60); const ms = performance.now() - t; list.push(ms); frames++; if (ms > 50) over++; if (ms > worst) { worst = ms; at = [Math.round(d), w.hill.stats.maxStep]; } if (built === null && H.stats.uploads > idle.uploads) built = Math.round(d); if (k % 20 === 0) S.draw(); await C.wait(4); if (t0 === 1 && H.stats.ready && k > 1000) break; }
-    list.sort((a, b) => a - b); const s = H.stats; return {atRest: idle, firstRoomAtMetres: built, frames, longestUpdateMs: C.r(worst), at, over50ms: over, p99: C.r(list[Math.floor(frames * 0.99)]), halls: {ready: s.ready, rooms: s.rooms, longestUploadMs: C.r(s.worstUploadMs), longestSliceMs: C.r(s.worstSliceMs || 0), vertices: s.vertices}};
+    const w = __VH.world2, {OX, OZ, OY} = Q.plan, H = Q.halls(); C.set([1500, 60, -900, 1400, 40, -900]); w.prime(1500, -900); for (let i = 0; i < 3000 && w.hill.state !== 'idle'; i++) { w.update(1500, -900, 1 / 60); await C.wait(1); } S.draw(); const idle = {rooms: H.stats.rooms, uploads: H.stats.uploads}, far = [OX + 420, OZ - 40]; let built = null, sent = 0, mostSent = 0, sentMs = 0, mostMs = 0, frames = 0, worst = 0, at = null, over = 0; const list = [], gl = __VH.renderer.getContext();
+    for (const f of ['bufferData', 'bufferSubData', 'texImage2D', 'texSubImage2D', 'texStorage2D', 'generateMipmap']) { const was = gl[f]; gl[f] = function (...a) { const t = performance.now(); was.apply(this, a); sentMs += performance.now() - t; const q = a.find(v => v?.byteLength); if (q) sent += q.byteLength; }; }
+    const draw = () => { sent = sentMs = 0; const own = H.stats.ready && !H.stats.linked; S.draw(); if (own) mostSent = Math.max(mostSent, sent); if (own) mostMs = Math.max(mostMs, sentMs); };
+    for (let k = 0; k < 2400; k++) { const t0 = Math.min(1, k * 0.5 / 440), x = far[0] + (OX + 10 - far[0]) * t0, z = far[1] + (OZ + 26 - far[1]) * t0, d = Math.hypot(x - OX, z - OZ - 30); C.set([x, OY + 3, z, OX + 10, OY + 4, OZ + 40]); const t = performance.now(); w.update(x, z, 1 / 60); const ms = performance.now() - t; list.push(ms); frames++; if (ms > 50) over++; if (ms > worst) { worst = ms; at = [Math.round(d), w.hill.stats.maxStep]; } if (built === null && H.stats.uploads > idle.uploads) built = Math.round(d); if (k % 20 === 0 || H.stats.rooms && !H.stats.linked) draw(); await C.wait(4); if (t0 === 1 && H.stats.linked && k > 1000) { draw(); draw(); break; } }
+    list.sort((a, b) => a - b); const s = H.stats; return {atRest: idle, firstRoomAtMetres: built, frames, longestUpdateMs: C.r(worst), at, over50ms: over, p99: C.r(list[Math.floor(frames * 0.99)]), halls: {ready: s.linked, mostSentToTheCardInAFrameMB: C.r(mostSent / 1e6), msOfThatWithTheQueueOfTheSoftwareRenderer: C.r(mostMs), rooms: s.rooms, longestUploadMs: C.r(s.worstUploadMs), vertices: s.vertices}};
 }"""
 
 
@@ -197,7 +200,7 @@ def arrive(a, profile):
     ctx, page, errors, _ = session(a, profile, viewport=(320, 148))
     r = page.evaluate(ARRIVE)
     ctx.close()
-    return r['halls']['ready'] and r['atRest']['rooms'] == 0 and (r['firstRoomAtMetres'] or 999) <= 175 and r['halls']['longestUploadMs'] <= 50 and not errors, dict(**r, errors=errors[:3])
+    return r['halls']['ready'] and r['atRest']['rooms'] == 0 and (r['firstRoomAtMetres'] or 999) <= 175 and r['halls']['longestUploadMs'] <= 50 and 0 < r['halls']['mostSentToTheCardInAFrameMB'] <= 20 and not errors, dict(**r, errors=errors[:3])
 
 
 LEAVE = """async () => {
@@ -210,6 +213,24 @@ def leave(a, profile):
     r = page.evaluate(LEAVE)
     ctx.close()
     return all(q[0] == 'idle' and q[3] and not q[6] and not q[7] for q in r) and r[1][4:] == r[-1][4:] and not errors, dict(columns='state; geometries, textures, rooms inside; geometries, textures, rooms, walls, bodies after leaving', rows=r, errors=errors[:3])
+
+
+# A car at every door one can drive up to, from in front and at a slant, slow and fast, forwards and backwards.
+CARS = """async () => {
+    const s = await Q.ready(), {INPUT} = __VH, b = H.b, {OX, OZ, OY} = Q.plan, rows = []; const doors = [['front', 10, 34, 0, -1, 0], ['tower', -21.2, 23.6, -1, 0, 0], ['turret', 28.4, 37.2, 0.64, -0.77, 0]];
+    for (const [name, x, z, nx, nz, y] of doors) for (const turn of [0, 0.25, -0.25]) for (const [speed, back] of [[6, 0], [16, 0], [5, 1]]) { const a = Math.atan2(nx, nz) + turn, d = name === 'front' ? 11 : 4.5, px = x + Math.sin(a) * d, pz = z + Math.cos(a) * d, yaw = Math.atan2(-Math.sin(a), -Math.cos(a)) + (back ? Math.PI : 0); C.set([OX + px, OY + 4, OZ + pz, OX + x, OY + 2, OZ + z]);
+        C.car(OX + px, OZ + pz, yaw, back ? -speed : speed, OY + y); let deep = 0, at = null; for (let i = 0; i < 200; i++) { INPUT[back ? 'backward' : 'forward'] = true; H.step(); const c = [b.position.x - OX, b.position.y - OY, b.position.z - OZ], id = Q.plan.cellAt(c[0], c[1] + 0.3, c[2]); if (id) { deep++; at = [id, ...c.map(C.r)]; } } INPUT.forward = INPUT.backward = false; C.stop(); rows.push([name, turn, back ? -speed : speed, deep, at || [C.r(b.position.x - OX), C.r(b.position.z - OZ)]]); await C.wait(0); }
+    // The horn's button: heard in the court, not in the hall.
+    const horn = document.getElementById('btn-horn'), hush = []; let heard = 0; horn.addEventListener('click', () => heard++); __VH.STATE.mode = 'FOOT'; for (const [px, py, pz] of [[10, 0, 26], [10, G0, 50], [-15.5, U0, 40]]) { __VH.PLAYER.body.position.set(OX + px, OY + py + 1.22, OZ + pz); const was = heard; horn.click(); hush.push(heard - was); }
+    rows.push(['horn', 0, 0, hush.join() === '1,0,0' ? 0 : 1, hush]); return rows;
+}""".replace('G0', '0.9').replace('U0', '12.3')
+
+
+def cars(a, profile):
+    ctx, page, errors, _ = session(a, profile, viewport=(320, 148))
+    r = page.evaluate(CARS)
+    ctx.close()
+    return not any(q[3] for q in r) and not errors, dict(columns='door, slant, speed, frames inside, where it ended', rows=r, errors=errors[:3])
 
 
 # The mountain as it is by default, near the castle: what is there, what stops one, where one stands, what a place is called.
@@ -277,7 +298,7 @@ def offline(a, profile):
     return not missing and won == 5000 and r['kept'] == cash + 5000 and r['wonAgain'] == 0 and r['opened'] == 0 and r['rooms'] > 9 and not errors, dict(files=len(want), notCachedAfterOneVisit=missing, won=won, offline=r, errors=errors[:3])
 
 
-GATES = dict(walk=walk, solid=solid, cost=cost, arrive=arrive, leave=leave, off=off, offline=offline, shots=shots, video=video)
+GATES = dict(walk=walk, solid=solid, cars=cars, cost=cost, arrive=arrive, leave=leave, off=off, offline=offline, shots=shots, video=video)
 
 
 def main():

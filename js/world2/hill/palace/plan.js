@@ -29,6 +29,7 @@ export const TURRET = { x: 26.4, z: 39.6, r: 2.75, core: 0.3, y1: 16.6, a: -50 *
 const helix = (from, to, y0, y1) => ({ from, to, y0, y1 });      // degrees, clockwise seen from above
 export const UPWARD = helix(115, 720, V, T), DOWNWARD = helix(320.6, 1260, 0, T), SIDE = helix(0, 785, 0, V);
 export const DOORS = [[45, 'up'], [225, 'down']];      // from the head of the tower to the terrace, in degrees
+export const POSTS = { x: [9.05, 10.95], z: 32.5, y: 0.9 };      // before the open front door: people pass between them, cars do not
 export const DECK = 6.35;      // half the terrace, to the inner face of its battlements
 
 // ---- the two curved stairs of the hall: the right one as points of its middle line [metres from the axis, z], the left one mirrored
@@ -184,6 +185,7 @@ export function solids() {
     // The rest of what the closed buildings were (../walls.js): the turret above, the battlements of the terrace with its corner turrets, the porch.
     const deck = DECK + 0.25; for (const [a, b] of [[[-deck, -deck], [deck, -deck]], [[deck, -deck], [deck, deck]], [[deck, deck], [-deck, deck]], [[-deck, deck], [-deck, -deck]]]) bar([a[0] + TOWER.x, a[1] + TOWER.z], [b[0] + TOWER.x, b[1] + TOWER.z], 0.3, T - 1, T + 2.6, 2, 0.3); for (const u of [-6.55, 6.55]) for (const v of [-6.55, 6.55]) for (const a of [0, PI / 4]) out.push([TOWER.x + u, TOWER.z + v, 1.15, 1.15, a, T - 2, T + 4, 1]);
     for (const s of [-1, 1]) box(10 + s * 2.95 - 0.5, 32.05, 10 + s * 2.95 + 0.5, 34, 0, 9, 1);
+    for (const x of POSTS.x) box(x - 0.18, POSTS.z - 0.18, x + 0.18, POSTS.z + 0.18, -0.5, POSTS.y + 1.15, 1);
     // Railings where a floor ends over a stair or a lower one.
     const rail = (a, b, y, kind = 2) => bar(a, b, 0.07, y - 0.3, y + 1.6, kind), spoke = (c, r0, r1, a, y) => rail([c.x + r0 * Math.cos(a * DEG), c.z + r0 * Math.sin(a * DEG)], [c.x + r1 * Math.cos(a * DEG), c.z + r1 * Math.sin(a * DEG)], y);
     for (const a of [90, 270]) spoke(TOWER, 0.8, 4.1, a, T); spoke(TOWER, 0.8, 4.1, 65, V); { const t = VIEW.pit; rail([t.x1 + 0.05, t.z0 - 0.05], [t.x1 + 0.05, t.head], V); rail([23.8, t.z0 - 0.05], [t.x1 + 0.05, t.z0 - 0.05], V); box(t.x1, t.z0 - 0.2, t.x1 + 0.12, t.head, U - 0.4, V, 0); box(23.8, t.z0 - 0.15, t.x1, t.z0, U - 0.4, V, 0); }
