@@ -87,7 +87,7 @@ export const BUTTES = [
     [-1106, -1092, 4.4, 21, 1], [-1088, -1078, 3.4, 16, 1], [-1150, -1024, 3.8, 18, 1], [-618, -1036, 3.6, 17, 1], [-604, -1062, 4.8, 23, 1], [-520, -1034, 3.2, 14, 1], [-664, -1468, 4.4, 17, 1], [-648, -1478, 3.2, 12, 1], [-250, -1466, 4, 15, 1], [94, -1436, 4.2, 18, 1], [270, -1230, 4.2, 20, 1], [286, -1246, 3.4, 15, 1], [290, -1080, 4.6, 19, 1], [164, -1010, 3.6, 15, 1], [-20, -1016, 3, 11, 1], [-812, -1000, 3.6, 15, 1], [-800, -988, 3, 12, 1], [-836, -1062, 4.6, 21, 1], [-1296, -1066, 4, 18, 1], [-140, -1040, 3.4, 13, 1]
 ].map((b, i) => ({ x: b[0], z: b[1], r: b[2], h: b[3], kind: b[4], seed: 11 + i * 7.3 }));
 // The ridge before the large city, with the tunnel through it.
-export const TUNNEL = (() => { const r = ROAD.main, m = nearest(r, 309, -1370), a = along(r, m.q); return { q: m.q, q0: m.q - 37, q1: m.q + 37, x: a.x, z: a.z, tx: a.tx, tz: a.tz, nx: a.nx, nz: a.nz, long: 92, thick: 29, h: 37, half: 6.9, high: 7.3 }; })();
+export const TUNNEL = (() => { const r = ROAD.main, m = nearest(r, 309, -1370), a = along(r, m.q); return { q: m.q, q0: m.q - 37, q1: m.q + 37, x: a.x, z: a.z, tx: a.tx, tz: a.tz, nx: a.nx, nz: a.nz, long: 86, thick: 29, h: 37, half: 6.9, high: 7.3 }; })();
 export const RIDGE = { x: TUNNEL.x, z: TUNNEL.z, r: TUNNEL.long, r2: TUNNEL.thick, ry: Math.atan2(TUNNEL.nz, TUNNEL.nx), h: TUNNEL.h, kind: 3, seed: 401.5 };
 export const SALT = { x: 74, z: -1563, a: 96, b: 40, y: 13.2 };
 export const saltAt = (x, z) => { const u = (x - SALT.x) / SALT.a, v = (z - SALT.z) / SALT.b, d = hyp(u, v) + (noise(x / 24, z / 24, 40) - 0.5) * 0.35; return 1 - ss((d - 0.52) / 0.62); };

@@ -1,5 +1,5 @@
 // T-059: what people have built in the desert at this stage: the four gateways, guard rails, posts, signs, the tunnel. And all that is solid.
-import { ROAD, roads, near, halfAt, edgeAt, outside, levelAt, JOINS, TUNNEL, RIDGE, HUB, noise } from './plan.js';
+import { ROAD, roads, near, halfAt, edgeAt, outside, levelAt, JOINS, TUNNEL, HUB, noise } from './plan.js';
 import { along, clamp, mix, nearest } from './line.js';
 import { groundAt, oldAt, wallAt, capY } from './land.js';
 import { cellAt, CELLS } from './ground.js';
@@ -65,8 +65,6 @@ export function props() {
                 // Stones round the mouth, the board, lamps beside it.
                 if (lod < 2) for (let i = 0; i <= 14; i++) { const a = Math.PI * i / 14, c = Math.cos(a), s = Math.sin(a), q0 = P(c * (W + 0.05), 3.0 + s * (T.high - 2.95), 0.12), q1 = P(c * (W + 1.0), 3.0 + s * (T.high - 2.0), 0.12); K.bar(q0, q1, 0.12, i === 7 ? 0.62 : 0.50, i === 7 ? [0.60, 0.48, 0.36] : [0.48 + 0.06 * (i % 2), 0.37 + 0.05 * (i % 2), 0.28], m); }
                 board(K, 'tunnel', ...P(0, 8.75, 0.32), N[0], N[2], 6.4, 1.9, null); K.bar(P(-6.6, 9.7, 0.12), P(6.6, 9.7, 0.12), 0.14, 1.12, DARK, m3(30, 40)); for (const s of [-1, 1]) { K.bar(P(s * 9.6, 5.0, 0.1), P(s * 9.6, 5.0, 0.7), 0.05, 0.05, DARK, m3(40, 20)); K.box(P(s * 9.6, 0, 0.7)[0], P(s * 9.6, 0, 0.7)[2], y + 4.5, y + 5.1, 0.18, 0.18, p.nx, p.nz, BULB, [5, 0]); } }); }
-        // The rock itself: slices across the ridge on both sides of the tube.
-        const c = T; for (const s of [-1, 1]) for (let o = W + 6; o < RIDGE.r * 1.1; o += 8) { const f = 1 - ((o + 4) / (RIDGE.r * 1.22)) ** 2; if (f <= 0.02) break; const d = RIDGE.r2 * 1.16 * Math.sqrt(f); solid(c.x + c.nx * s * (o + 2), c.z + c.nz * s * (o + 2), 5, d, c.nx, c.nz, RIDGEY() - 3, RIDGEY() + RIDGE.h * 0.8); }
     }
 
     // North: the salt flat. Three tanks with their ladders and pipes, trailers left standing, a gantry over the way to the port.
@@ -78,7 +76,7 @@ export function props() {
     }
     return items;
 }
-const mixT = (a, b, t) => a.map((v, i) => mix(v, b[i], t)), RIDGEY = () => place(BODIES.at(-1)).base;
+const mixT = (a, b, t) => a.map((v, i) => mix(v, b[i], t));
 export function rail(K, a, b, n, lod) {
     const up = (p, y, o = 0) => [p[0] + n[0] * o, p[1] + y, p[2] + n[2] * o], m = m3(110, 60), G = STEEL; if (lod) { K.sheet(up(a, 0.42), up(b, 0.42), up(b, 0.76), up(a, 0.76), n, G, m); return; }
     const S = [[0.44, 0.02], [0.50, 0.09], [0.57, 0.09], [0.61, 0.03], [0.65, 0.09], [0.72, 0.09], [0.78, 0.02]]; for (let i = 1; i < S.length; i++) { const [y0, o0] = S[i - 1], [y1, o1] = S[i], l = hyp(y1 - y0, o1 - o0), q = [n[0] * (y1 - y0) / l, -(o1 - o0) / l, n[2] * (y1 - y0) / l]; K.face(up(a, y0, o0), up(b, y0, o0), up(b, y1, o1), up(a, y1, o1), q, G, m); } K.face(up(a, 0.44), up(b, 0.44), up(b, 0.78), up(a, 0.78), [-n[0], 0, -n[2]], G.map(v => v * 0.75), m); K.bar(up(a, -0.5, -0.06), up(a, 0.74, -0.06), 0.06, 0.07, RUST, m3(20, 200));
@@ -89,13 +87,13 @@ export function build(K, id, lod) { for (const p of props()[id]) if (lod <= p.lo
 export function solids() {
     props(); const out = boxes.slice(), wide = (x, z, hx, hz, tx, tz, y0, y1) => out.push([x, z, hx, hz, yawOf(tx, tz), y0, y1]);
     // The walls of the canyon: a box each four metres, its front where the rock is at the height of a body.
-    for (const s of [-1, 1]) for (let q = 2; q < C.len; q += 4) { const f = wallAt(q, s); if (f < 0.02) continue; const p = along(C, q); let o = 1e9; for (const d of [-2, 0, 2]) for (const y of [0.7, 1.6, 2.6]) o = Math.min(o, faceAt(q + d, s, y)); const d = 4.5, h = (capY(q, s) - p.y) * f; if (h < 0.6) continue; wide(p.x + p.nx * s * (o + 0.25 + d), p.z + p.nz * s * (o + 0.25 + d), 2 * (1 + (s * bend(q) > 0 ? 0 : 0.42)) + 0.25, d, p.tx, p.tz, p.y - 3, p.y + h - 1.2); }
-    // Buttes, towers and hoodoos: a ring of boxes along the foot, each with its front on the rock.
+    for (const s of [-1, 1]) for (let q = 2; q < C.len; q += 4) { const f = wallAt(q, s); if (f < 0.02) continue; const p = along(C, q); let o = 1e9; for (const d of [-2, 0, 2]) for (const y of [0.4, 1, 1.6, 2.6, 3.6]) o = Math.min(o, faceAt(q + d, s, y)); const d = 4.5, h = (capY(q, s) - p.y) * f; if (h < 0.6) continue; wide(p.x + p.nx * s * (o + 0.25 + d), p.z + p.nz * s * (o + 0.25 + d), 2 * (1 + (s * bend(q) > 0 ? 0 : 0.42)) + 0.25, d, p.tx, p.tz, p.y - 3, p.y + h - 1.2); }
+    // Buttes, towers, hoodoos and the ridge: a ring of boxes along the foot, each with its front on the rock; the ridge has its portals between.
     for (const b of BODIES) {
-        if (b.kind === 3) continue; place(b); const R = g => { let r = 0, low = 1e9; for (const y of [0.7, 1.4, 2.1]) { const v = skin(b, (g % TAU + TAU) % TAU, y / topOf(b, Math.cos(g))); r = Math.max(r, v); low = Math.min(low, v); } return Math.max(low, r - 0.4); }, cs = Math.cos(b.ry || 0), sn = Math.sin(b.ry || 0), top = b.base + topOf(b, 0) * 0.97, put = (u, v, hx, hz, tu, tv) => wide(b.x + u * cs - v * sn, b.z + u * sn + v * cs, hx, hz, tu * cs - tv * sn, tu * sn + tv * cs, b.base - 3, top);
-        const n = Math.max(6, Math.round(TAU * b.r / 2.5)), P = [], at = g => { const r = R(g); return [Math.cos(g) * r, Math.sin(g) * r, r]; }; for (let k = 0; k <= n * 6; k++) P.push(at(k / n / 6 * TAU));
+        place(b); const R = g => { let r = 0, low = 1e9; for (const y of [0.7, 1.4, 2.1]) { const v = skin(b, (g % TAU + TAU) % TAU, y / topOf(b, Math.cos(g))); r = Math.max(r, v); low = Math.min(low, v); } return Math.max(low, r - 0.4); }, cs = Math.cos(b.ry || 0), sn = Math.sin(b.ry || 0), top = b.base + topOf(b, 0) * 0.97, put = (u, v, hx, hz, tu, tv) => wide(b.x + u * cs - v * sn, b.z + u * sn + v * cs, hx, hz, tu * cs - tv * sn, tu * sn + tv * cs, b.base - 3, top);
+        const n = Math.max(6, Math.round(TAU * (b.kind === 3 ? 0.75 * b.r : b.r) / 2.5)), P = [], at = g => { const r = R(g); return [Math.cos(g) * r, Math.sin(g) * r, r]; }; for (let k = 0; k <= n * 6; k++) P.push(at(k / n / 6 * TAU));
         // What stands out between the ends of a box moves it out.
-        for (let k = 0; k < n; k++) { const [x0, z0, r0] = P[k * 6], [x1, z1, r1] = P[k * 6 + 6], l = Math.hypot(x1 - x0, z1 - z0), tx = (x1 - x0) / l, tz = (z1 - z0) / l; let o = 0; for (let i = 1; i < 6; i++) { const [x, z] = P[k * 6 + i]; o = Math.max(o, (x - x0) * tz - (z - z0) * tx); } const d = Math.min(3.2, 0.36 * Math.min(r0, r1)), e = Math.max(0, o - 0.2) - d - 0.1; put((x0 + x1) / 2 + tz * e, (z0 + z1) / 2 - tx * e, l / 2 + 0.2, d, tx, tz); }
+        for (let k = 0; k < n; k++) { const [x0, z0, r0] = P[k * 6], [x1, z1, r1] = P[k * 6 + 6], l = Math.hypot(x1 - x0, z1 - z0), tx = (x1 - x0) / l, tz = (z1 - z0) / l; let o = 0; for (let i = 1; i < 6; i++) { const [x, z] = P[k * 6 + i]; o = Math.max(o, (x - x0) * tz - (z - z0) * tx); } const d = Math.min(3.2, 0.36 * Math.min(r0, r1)), e = Math.max(0, o - 0.2) - d - 0.1; if (b.kind === 3 && Math.min(Math.abs(x0), Math.abs(x1)) < TUNNEL.half + 1.2) continue; put((x0 + x1) / 2 + tz * e, (z0 + z1) / 2 - tx * e, l / 2 + 0.2, d, tx, tz); }
     }
     return out.concat(plantSolids());
 }
