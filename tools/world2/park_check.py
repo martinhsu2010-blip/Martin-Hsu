@@ -1,0 +1,300 @@
+#!/usr/bin/env python3
+"""T-060 stage A browser gates of Starlight Park (?park=1). Numbers without a browser: park_check.mjs.
+
+  off      without park=1 the game is that of the merge base with main: state, collisions, floors, water, map, travel menu; no file of js/world2/park/
+           is loaded. With park=1 floors and water outside of the region are the same as without
+  walk     on foot along every path from end to end (--part): never stopped, no step, no hole
+  drive    the car, with wheel and pedals only, from the old town to the gate and along the parkway to both ends (--part 0..3/4)
+  solid    houses, stalls, rides and trees against a runner and the camera (--part)
+  live     every ride moves by itself; the train stops at both stations; the fireworks at their hour only; travel to the gate; English signs
+  budget   draws, triangles, textures and frame time at the views of park_views.json against downtown on the same profile (phones: at most 1.25)
+  arrive   coming near for the first time and along the main street and the paths at 15 m/s: longest slice of work, bodies, overflow
+  leave    four visits: nothing is left behind
+  black    no black, non-finite or flickering picture, day, dusk and night
+  offline  one visit online, then a start without network and a visit
+  shots    pictures of every view to --out (--size, --hours)
+`python3 tools/world2/park_check.py --only walk --part 0/4 PHONE_MED` from the root of the repository; CHROMIUM names the browser. The renderer is
+software (SwiftShader): its frame times are only good for comparing two places."""
+import argparse
+import base64
+import http.server
+import json
+import os
+import subprocess
+import sys
+import threading
+from pathlib import Path
+from statistics import median
+
+from playwright.sync_api import sync_playwright
+
+import bay_check as bc
+import grow_check as gc
+import hill_check as hc
+import town_black_check as tb
+import town_check as tc
+from hw2_check import Quiet
+
+VIEWS = json.loads((Path(__file__).parent / 'park_views.json').read_text())
+FLAG = '?park=1&palace=0'
+HELP = hc.HELP.replace("'uptown', 'hill', 'bay']", "'uptown', 'hill', 'bay', 'park']").replace('w.hill?.stats', 'w.park?.stats')
+assert HELP.count("'park']") == 2 and 'w.park?.stats' in HELP
+# The sun's shadow map is drawn round the player: he stands where the view looks.
+VIEW = """async v => { const d = Math.hypot(v[3] - v[0], v[5] - v[2]) || 1, q = Math.min(40, d) / d; await C.view(v, 90000); __VH.PLAYER.group.position.set(v[0] + (v[3] - v[0]) * q, v[1], v[2] + (v[5] - v[2]) * q); __VH.updateCameraAndLights(1 / 60); C.set(v); S.draw(); }"""
+
+
+def session(a, profile, query=FLAG, viewport=(480, 222), serve=None):
+    ctx, page, errors, cdp = tc.open_page(a.browser, a.url, profile, query=query, viewport=viewport, serve=serve)
+    bc.preset(page, profile)
+    page.evaluate(tb.SETUP)
+    page.evaluate(HELP)
+    return ctx, page, errors, cdp
+
+
+part, eyes = hc.part, lambda a: (a.view.split(',') if a.view else list(VIEWS))[part(a)[0]::part(a)[1]]
+
+STATE = gc.STATE.replace('near = [-1200, -500, -760, 330]', 'near = [-640, 400, 1340, 2300]').replace("['here', -960, -220, 2]", "['here', -100, 1392, 1.7]").replace('[[-960, -280], [-720, -160], [-1100, 60], [-780, 240], [96, 24]]', '[[-100, 1392], [-262, 1580], [230, 1668], [70, 1990], [96, 24]]')
+assert '-640, 400' in STATE and "'here', -100" in STATE and '[230, 1668]' in STATE
+# Floors, water and terrain on a grid of 40 m over the island where the park is not.
+ROUND = """async () => { const w = __VH.world2, P = await import('/js/world2/park/plan.js'), out = [], o = {level: 0, depth: 0, flow: [0, 0], kind: ''}; for (let z = -2080; z <= 2480; z += 40) for (let x = -1720; x <= 2280; x += 40) { if (P.inRing(P.REGION, x, z) || P.toRing(P.REGION, x, z) < 12) continue; const r = w.waterAt?.(x, z, o); out.push([x, z, +w.heightAt(x, z).toFixed(3), +(w.deckHeightAt(x, z, Infinity) ?? -99).toFixed(3), r ? +r.level.toFixed(3) : null].join()); } return out; }"""
+
+
+def off(a, profile):
+    rows, files, new = {}, {}, a.browser.new_context
+    for side in ('main', 'head'):
+        seen = []
+
+        def patched(**kw):
+            c = new(**kw)
+            c.on('request', lambda q: seen.append(q.url.split('?')[0]) if not q.url.startswith('blob:') else None)
+            return c
+        a.browser.new_context = patched
+        try:
+            changed = subprocess.run(['git', 'diff', '--name-only', '--diff-filter=M', gc.merge_base(), '--', 'js'], capture_output=True, text=True, check=True).stdout.split()
+            ctx, page, errors, _ = gc.session(a, profile, '?palace=0', viewport=(480, 222), serve={f: gc.merge_base() for f in changed} if side == 'main' else None)
+            rows[side] = dict(**page.evaluate(STATE), files=len(set(seen)), errors=errors[:2])
+            files[side] = sum('/world2/park/' in u for u in seen)
+            if side == 'head':
+                without = page.evaluate(ROUND)
+            ctx.close()
+        finally:
+            a.browser.new_context = new
+    ctx, page, errors, _ = session(a, profile)
+    with_ = page.evaluate(ROUND)
+    ctx.close()
+    different = [(k, rows['head'][k], rows['main'][k]) for k in rows['main'] if rows['head'][k] != rows['main'][k]]
+    moved = [(p, q) for p, q in zip(without, with_) if p != q]
+    return not different and not any(files.values()) and not moved and len(without) == len(with_), dict(different=[d[0] for d in different], sample=different[:3], parkFilesLoaded=files, values=len(rows['main']), placesOutside=len(with_), changedOutside=len(moved), examples=moved[:4], errors=errors[:3])
+
+
+WALK = """async ([part, parts]) => {
+    const {INPUT, PLAYER} = __VH, w = __VH.world2, P = PLAYER.body.position, L = await import('/js/world2/park/plan.js'), G = await import('/js/world2/park/land.js'), rows = []; const all = L.LINES.filter(l => l.kind === 'path').sort((a, b) => b.len - a.len), mine = all.filter((_, i) => i % parts === part);
+    for (const l of mine) { const s0 = 1, s1 = l.len - 1, a = L.along(l, s0), row = {path: l.id, metres: Math.round(l.len)}; let y = G.floorAt(a.x, a.z); await C.view([a.x, y + 3, a.z, a.x + a.tx * 9, y + 2, a.z + a.tz * 9]); C.foot(a.x, a.z, Math.atan2(a.tx, a.tz), y); let s = s0, still = 0, step = 0, sunk = 0, k = 0, fall = 0, lx = P.x, lz = P.z, ly = P.y, side = 0, detours = 0; const limit = l.len / 4 * 60 + 600;
+        for (; k < limit && s < s1 - 1.5; k++) { let b = 1e9; for (let q = Math.max(0, s - 3); q < Math.min(l.len, s + 6); q += 0.5) { const p = L.along(l, q), d = Math.hypot(p.x - P.x, p.z - P.z); if (d < b) { b = d; s = q; } } const p = L.along(l, Math.min(l.len, s + 4)); C.face(p.x - p.tz * side, p.z + p.tx * side); INPUT.joyY = -1; H.step(); if (k % 60 === 0) await C.wait(0); const v = Math.hypot(P.x - lx, P.z - lz); if (k > 30) { if (v < 0.01) still++; else still = 0; step = Math.max(step, Math.abs(P.y - ly)); const f = C.floor(P.x, P.z, P.y); sunk = Math.max(sunk, f + 1.22 - P.y); fall = Math.max(fall, P.y - 1.22 - f); } lx = P.x; ly = P.y; lz = P.z;
+            // Fountains, the carousel, the wheel stand in the middle of squares: one goes round them.
+            if (still > 12) { side = side ? -side : 5; still = 0; detours++; if (detours > 40) break; } else if (side && k % 90 === 0) side = 0; }
+        INPUT.joyY = 0; Object.assign(row, {arrived: s >= s1 - 1.5, seconds: Math.round(k / 60), detours, highestStep: C.r(step), sunk: C.r(sunk), overFloor: C.r(fall)}); if (!row.arrived) row.at = [C.r(P.x), C.r(P.y), C.r(P.z)]; rows.push(row); }
+    return rows;
+}"""
+
+
+def walk(a, profile):
+    ctx, page, errors, _ = session(a, profile, viewport=(320, 148))
+    rows = page.evaluate(WALK, list(part(a)))
+    ctx.close()
+    return bool(rows) and all(r['arrived'] and r['sunk'] < 0.3 and r['overFloor'] < 0.8 for r in rows) and not errors, dict(part=a.part, rows=rows, errors=errors[:3])
+
+
+# The way of hill_check.py's driver, along the roads of the park in the right-hand lane.
+DRIVE = hc.DRIVE.replace("async ([back, castle]) => {", "async trip => { const castle = false;").replace("/js/world2/hill/land.js", "/js/world2/park/land.js").replace("castle ? await C.castleWay(back) : await C.way(back)", "await C.trip(trip)").replace("castle ? await import('/js/world2/hill/summit.js') : null", "await import('/js/world2/park/plan.js')").replace("let e = Y && Y.outside(x, z) < 1 ? 0 : 1e9; for (const h of L.near(x, z)) if (h.d < 1e8) e = Math.min(e, h.d - L.edgeAt(h.r, h.q, h.o < 0 ? -1 : 1)); return e;", "return Y.off(x, z, 'road path');")
+assert 'C.trip(trip)' in DRIVE and "'road path'" in DRIVE and '/hill/' not in DRIVE
+TRIPS = """() => { C.trip = async t => {
+    const P = await import('/js/world2/park/plan.js'), l = id => P.lineOf(id).pts.map(p => [p[0], p[1]]), way = l('parkway'), link = l('link'), mid = way.reduce((b, p, i) => Math.hypot(p[0] + 97, p[1] - 1371) < Math.hypot(way[b][0] + 97, way[b][1] - 1371) ? i : b, 0);
+    let out = t === 0 ? [...link.slice(2, -4), ...way.slice(mid + 6)] : t === 1 ? [...way.slice(mid + 6).reverse(), ...link.slice(2, -4).reverse()] : t === 2 ? [...link.slice(2, -4), ...way.slice(0, mid - 5).reverse()] : [...way.slice(0, mid - 5), ...link.slice(2, -4).reverse()]; out = out.slice(4, -4);
+    const even = P => { const o = [P[0]]; for (let i = 1; i < P.length; i++) { let [x, z] = o.at(-1), [u, v] = P[i], d = Math.hypot(u - x, v - z); while (d >= 1) { x += (u - x) / d; z += (v - z) / d; o.push([x, z]); d = Math.hypot(u - x, v - z); } } return o; };
+    let E = even(out); for (let n = 0; n < 24; n++) E = E.map((p, i) => i && i < E.length - 1 ? [0, 1].map(k => (E[i - 1][k] + 2 * p[k] + E[i + 1][k]) / 4) : p); E = even(E);
+    return E.map((p, i) => { const a = E[Math.max(0, i - 2)], b = E[Math.min(E.length - 1, i + 2)], l = Math.hypot(b[0] - a[0], b[1] - a[1]); return [p[0] - (b[1] - a[1]) / l * 2.2, p[1] + (b[0] - a[0]) / l * 2.2]; }); }; }"""
+
+
+def drive(a, profile):
+    ctx, page, errors, _ = session(a, profile, viewport=(320, 148))
+    page.evaluate(TRIPS)
+    k, n = part(a)
+    rows = {['townToBay', 'bayToTown', 'townToCoast', 'coastToTown'][t]: page.evaluate(DRIVE, t) for t in range(4) if t % n == k}
+    ctx.close()
+    ok = all(r['done'] and not r['touches'] and r['wheelFromFloor'] <= 0.3 and r['metresOffPaving'] < 1 for r in rows.values())
+    return bool(rows) and ok and not errors, dict(**rows, errors=errors[:3])
+
+
+SOLID = """async ([part, parts]) => {
+    const {INPUT, PLAYER} = __VH, w = __VH.world2, P = PLAYER.body.position, L = await import('/js/world2/park/plan.js'), G = await import('/js/world2/park/land.js'), out = {bodies: 0, foot: 0, camera: 0, entered: [], cameraIn: [], fell: []}; await C.view([-100, 20, 1500, -100, 18, 1560]); const S = w.park.kit.solids, n = S.length / 7; out.bodies = n;
+    const box = (i, x, y, z, m) => { const k = i * 7, dx = x - S[k], dz = z - S[k + 2], c = Math.cos(S[k + 6]), s = Math.sin(S[k + 6]); return y > S[k + 1] && y < S[k + 1] + S[k + 4] && Math.abs(dx * c - dz * s) < S[k + 3] - m && Math.abs(dx * s + dz * c) < S[k + 5] - m; }, close = (x, z) => { const o = []; for (let i = 0; i < n; i++) if (Math.hypot(S[i * 7] - x, S[i * 7 + 2] - z) < Math.hypot(S[i * 7 + 3], S[i * 7 + 5]) + 8) o.push(i); return o; };
+    const pick = []; for (let i = 0; i < n; i += 71) pick.push(i); for (let i = 0; i < n; i++) if (S[i * 7 + 3] > 5 && S[i * 7 + 4] > 1.5) pick.push(i); let t = -1;
+    for (const i of pick) { t++; if (t % parts !== part) continue; const k = i * 7, c = Math.cos(S[k + 6]), s = Math.sin(S[k + 6]), top = S[k + 1] + S[k + 4]; for (const [nx, nz, half] of [[s, c, S[k + 5]], [-c, s, S[k + 3]]]) { if (half < 0.08) continue; const x = S[k] + nx * (half + 1.7), z = S[k + 2] + nz * (half + 1.7), y = G.floorAt(x, z, S[k + 1] + 1.2) ?? 0; if (top < y + 0.75 || S[k + 1] > y + 0.4 || L.offWater(x, z) < 0.6) continue; const near = close(x, z); if ([0.3, 1, 1.7].some(h => near.some(j => box(j, x, y + h, z, -0.42)))) continue;
+        C.foot(x, z, Math.atan2(-nx, -nz) + 0.25, y); w.update(x, z, 1 / 60); out.foot++; for (let q = 0; q < 50; q++) { H.step(); const j = near.find(j => box(j, P.x, P.y - 0.2, P.z, 0.14)); if (j !== undefined) { out.entered.push([i, j, C.r(P.x), C.r(P.y), C.r(P.z), ...S.slice(j * 7, j * 7 + 7)].map(v => C.r(v))); break; } if (P.y - 1.22 < G.groundAt(P.x, P.z) - 0.6) { out.fell.push([C.r(P.x), C.r(P.y), C.r(P.z)]); break; } }
+        const p = {x: x - nx * 5, y: y + 2.6, z: z - nz * 5}; w.park.clampCamera(p, x, y + 2.77, z); out.camera++; const j = close(p.x, p.z).find(j => box(j, p.x, p.y, p.z, 0.02)); if (j !== undefined) out.cameraIn.push([i, j, C.r(p.x), C.r(p.y), C.r(p.z)]); }
+        if (t % 24 < parts) await C.wait(0); }
+    return out;
+}"""
+
+
+def solid(a, profile):
+    ctx, page, errors, _ = session(a, profile, viewport=(320, 148))
+    r = page.evaluate(SOLID, list(part(a)))
+    ctx.close()
+    return r['foot'] * part(a)[1] > 200 and not r['entered'] and not r['fell'] and not r['cameraIn'] and not errors, dict(part=a.part, **r, errors=errors[:3])
+
+
+LIVE = """async () => {
+    const w = __VH.world2, out = {}, k = w.park, v = [-100, 17, 1500, -110, 17, 1610]; await C.view(v); const M = k.kit.motion.M, list = k.kit.motion.list, was = M.slice(), far = list.map(() => 0), stops = []; let clock = 0; const train = list.find(r => r.id === 'train'), b = train.from * 12; let lx = M[b + 3], lz = M[b + 11], still = 0;
+    for (let i = 0; i < 9800; i++) { w.update(v[0], v[2], 0.05); clock += 0.05; list.forEach((r, j) => { if (i % 20) return; for (let q = r.from; q < r.from + r.count; q++) far[j] = Math.max(far[j], Math.hypot(...[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map(e => M[q * 12 + e] - was[q * 12 + e]))); }); const d = Math.hypot(M[b + 3] - lx, M[b + 11] - lz); lx = M[b + 3]; lz = M[b + 11]; if (d < 0.001) { if (++still === 60) stops.push([Math.round(lx), Math.round(lz)]); } else still = 0; if (i % 400 === 0) await C.wait(0); }
+    out.rides = Object.fromEntries(list.filter(r => !r.id.startsWith('spin')).map(r => [r.id, C.r(far[list.indexOf(r)])])); const spins = list.map((r, j) => [r.id, far[j]]).filter(r => r[0].startsWith('spin')); out.smallRides = [spins.length, C.r(Math.min(...spins.map(r => r[1])))]; out.trainStops = stops; out.stoodStill = list.filter((r, j) => far[j] < 0.05).map(r => r.id);
+    out.fireworks = {}; for (const h of [12, 20, 20.75, 21.25, 21.75]) { __VH.STATE.timeOfDay = h; for (let i = 0; i < 40; i++) w.update(v[0], v[2], 0.05); out.fireworks[h] = k.kit.show.fire.visible; }
+    const t = w.PLACES.teleports.find(t => t.id === 'PARK'); __VH.teleportTo(t.x, t.z, t.h || 0); const p = __VH.PLAYER.body.position; out.travel = [t.x, t.z, C.r(p.x), C.r(p.z), C.r(p.y - C.floor(p.x, p.z))]; out.label = t.label; const m = (await import('/js/map2/places.js')).landmarks({world: w, language: () => 'en'}).find(l => l.key === 'wheel' && l.x === -100); out.landmark = m ? [m.name, m.arrival.x, m.arrival.z] : null; return out;
+}"""
+
+
+def live(a, profile):
+    ctx, page, errors, _ = session(a, profile, viewport=(320, 148))
+    r = page.evaluate(LIVE)
+    ctx.close()
+    ok = not r['stoodStill'] and len({tuple(s) for s in r['trainStops']}) >= 2 and list(r['fireworks'].values()) == [False, False, True, True, False] and r['landmark'] and abs(r['travel'][2] - r['travel'][0]) < 6
+    return ok and not errors, dict(**r, errors=errors[:3])
+
+
+# From the air one sees the whole park at once: these are reported, the limit is for the places one walks to.
+AIR = ('plan', 'air')
+
+
+def budget(a, profile):
+    phone = profile.startswith('PHONE')
+    ctx, page, errors, _ = session(a, profile, viewport=(844, 390) if phone else (640, 360))
+    base, rows = [], []
+    page.evaluate('h => { S.scan = false; C.hour(h); }', float(a.hours.split(',')[0]))
+    for name in list(hc.DOWNTOWN) + eyes(a) + list(hc.DOWNTOWN):      # downtown before and after: a machine is not equally fast all the time
+        town = name in hc.DOWNTOWN
+        v = page.evaluate('v => [v[0], C.floor(v[0], v[2]) + 1.7, v[2], v[3], C.floor(v[0], v[2]) + v[4], v[5]]', hc.DOWNTOWN[name]) if town else VIEWS[name]
+        page.evaluate(VIEW, v)
+        calls, triangles = page.evaluate('() => (C.count(), C.count())')
+        ms = round(page.evaluate('C.time(9)'), 1)
+        (base if town else rows).append([name, calls, triangles, ms] + ([] if town else page.evaluate('() => [__VH.world2.park.stats.triangles, __VH.world2.park.stats.shade, __VH.renderer.info.memory.textures]')))
+    stats = page.evaluate('() => { const s = __VH.world2.park.stats; return {vertices: s.peakVertices, overflow: s.overflow, bodies: s.peak}; }')
+    ctx.close()
+    worst, ms = max(r[3] for r in base), [r[3] for r in rows if r[0] not in AIR] or [0]
+    ratio = max(ms) / worst
+    return (not phone or ratio <= 1.25) and not stats['overflow'] and not errors, dict(profile=profile, part=a.part, columns='view, draw calls, triangles, frame ms (software renderer); triangles of the park, of its shadows; textures', downtown=base, park=rows, worstOfDowntownMs=worst, ratio=round(ratio, 2), ratioOfMedians=round(median(ms) / median(r[3] for r in base), 2), **stats, errors=errors[:3])
+
+
+ARRIVE = """async () => {
+    const w = __VH.world2, L = await import('/js/world2/park/plan.js'), W = []; C.set([1500, 60, -900, 1400, 40, -900]); w.prime(1500, -900); for (let i = 0; i < 3000 && w.park.state !== 'idle'; i++) { w.update(1500, -900, 1 / 60); await C.wait(1); } S.draw();
+    for (const [id, a, b] of [['link', 0, 60], ['path0', 0, 160], ['path1', 30, 150], ['path7', 0, 170], ['path11', 0, 500]]) { const l = L.lineOf(id); for (let s = a; s < Math.min(b, l.len); s += 0.25) { const p = L.along(l, s); W.push([p.x, p.z]); } }
+    let worst = 0, at = null, over = 0, frames = 0; const list = [], h = w.park; for (let u = 0; u < W.length - 40; u++) { const p = W[u], q = W[u + 32], y = C.floor(p[0], p[1]); C.set([p[0], y + 1.8, p[1], q[0], y + 1.5, q[1]]); const t = performance.now(); w.update(p[0], p[1], 1 / 60); const d = performance.now() - t; list.push(d); frames++; if (d > 50) over++; if (d > worst) { worst = d; at = [u, h.stats.maxStep]; } if (frames % 60 === 0) S.draw(); await C.wait(frames % 4 ? 0 : 1); }
+    list.sort((a, b) => a - b); const s = h.stats; return {frames, longestUpdateMs: C.r(worst), at, over50ms: over, p99: C.r(list[Math.floor(frames * 0.99)]), park: {longestSliceMs: C.r(s.maxSliceMs), slice: s.maxStep, loadMs: Math.round(s.loadMs), worker: s.worker, bodies: s.peak, dropped: s.dropped, overflow: s.overflow, vertices: s.peakVertices, full: s.full}};
+}"""
+
+
+def arrive(a, profile):
+    ctx, page, errors, _ = session(a, profile, viewport=(320, 148))
+    r = page.evaluate(ARRIVE)
+    ctx.close()
+    h = r['park']
+    return h['longestSliceMs'] <= 50 and not h['dropped'] and not h['overflow'] and h['bodies'] <= 70 and h['worker'] and not errors, dict(**r, errors=errors[:3])
+
+
+LEAVE = hc.LEAVE.replace('[-1240, 201, 747, -1279, 203, 753]', '[-100, 17, 1500, -110, 17, 1610]').replace("['hill', 'resort', 'old', 'uptown', 'cbd']", "['park', 'hill', 'resort', 'old', 'uptown', 'cbd', 'bay']").replace('w.hill.state', 'w.park.state').replace('k < 5', 'k < 4')
+assert 'w.park.state' in LEAVE and "['park'" in LEAVE and '[-100, 17' in LEAVE
+
+
+def leave(a, profile):
+    ctx, page, errors, _ = session(a, profile, viewport=(320, 148))
+    r = page.evaluate(LEAVE)
+    ctx.close()
+    return all(q[0] == 'idle' for q in r) and r[1][4:] == r[-1][4:] and not errors, dict(columns='state, then geometries, textures, bodies: inside, after leaving', rows=r, errors=errors[:3])
+
+
+def black(a, profile):
+    ctx, page, errors, _ = session(a, profile)
+    k, n = part(a)
+    r = page.evaluate(bc.STILLS, [[v[:3] for v in VIEWS.values()], k, n])
+    ctx.close()
+    return not (r['nonFinite'] or r['black'] or r['glErrors'] or r['changed'] or r['flips']) and not errors, dict(part=a.part, **r, errors=errors[:3])
+
+
+def offline(a, profile):
+    device, quality = profile.split('_')
+    ctx = a.browser.new_context(viewport=dict(width=320, height=148), user_agent={'PHONE': 'Android Mobile', 'TABLET': 'iPad', 'DESKTOP': 'Desktop'}[device])
+    page, errors = ctx.new_page(), []
+    page.set_default_timeout(120000)
+    page.on('pageerror', lambda e: errors.append(str(e)[:200]))
+    page.add_init_script("localStorage.setItem('vh_settings', JSON.stringify({quality: '%s', qualityDevice: '%s'}))" % (quality, device))
+    page.goto(a.url + FLAG, wait_until='commit')
+    page.wait_for_function('() => navigator.serviceWorker.controller && window.__VH?.world2?.park')
+    there = "() => { const w = __VH.world2, t = w.PLACES.teleports.find(t => t.id === 'PARK'); __VH.teleportTo(t.x, t.z, 0); }"
+    page.evaluate(there)
+    page.wait_for_function('() => __VH.world2.park.settled')
+    want = sorted('./' + str(p) for p in Path('js/world2/park').glob('*.js'))
+    missing = want
+    for _ in range(40):
+        missing = page.evaluate('async files => { const hit = await Promise.all(files.map(f => caches.match(f, {ignoreSearch: true}))); return files.filter((f, i) => !hit[i]); }', want)
+        if not missing:
+            break
+        page.wait_for_timeout(250)
+    ctx.set_offline(True)
+    page.goto(a.url + FLAG, wait_until='commit')
+    page.wait_for_function('() => window.__VH?.world2?.park')
+    page.evaluate(there)
+    page.wait_for_function('() => __VH.world2.park.settled')
+    r = page.evaluate('() => { const h = __VH.world2.park; return {state: h.state, worker: h.stats.worker, trees: h.stats.trees, items: h.stats.items}; }')
+    ctx.close()
+    return not missing and r['state'] == 'ready' and r['trees'] > 1000 and not errors, dict(files=len(want), notCachedAfterOneVisit=missing, offline=r, errors=errors[:3])
+
+
+def shots(a, profile):
+    w, h = map(int, a.size.split('x'))
+    ctx, page, errors, _ = session(a, profile, viewport=(w, h))
+    Path(a.out).mkdir(parents=True, exist_ok=True)
+    page.evaluate('() => { S.scan = false; }')
+    for hour in [float(x) for x in a.hours.split(',')]:
+        for name in eyes(a):
+            v = VIEWS[name]
+            page.evaluate('h => C.hour(h)', hour)
+            page.evaluate(VIEW, v)
+            data = page.evaluate("v => { for (let i = 0; i < 90; i++) __VH.world2.update(v[0], v[2], 0.05); C.set(v); S.draw(); return document.getElementById('game-canvas').toDataURL('image/jpeg', 0.92); }", v)
+            (Path(a.out) / f'{name}_{profile}_{hour:g}.jpg').write_bytes(base64.b64decode(data.split(',')[1]))
+    ctx.close()
+    return not errors, dict(out=a.out, views=eyes(a), errors=errors[:3])
+
+
+GATES = dict(off=off, walk=walk, drive=drive, solid=solid, live=live, budget=budget, arrive=arrive, leave=leave, black=black, offline=offline, shots=shots)
+
+
+def main():
+    p = argparse.ArgumentParser()
+    p.add_argument('--only', default=','.join(k for k in GATES if k != 'shots'))
+    p.add_argument('--view', default='')
+    p.add_argument('--part', default='0/1')
+    p.add_argument('--out', default='/tmp/park_shots')
+    p.add_argument('--size', default='960x540')
+    p.add_argument('--hours', default='16')
+    p.add_argument('profiles', nargs='*')
+    a = p.parse_args()
+    server = http.server.ThreadingHTTPServer(('127.0.0.1', 0), Quiet)
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    a.url, ok = f'http://127.0.0.1:{server.server_port}/index.html', True
+    with sync_playwright() as pw:
+        exe = os.environ.get('CHROMIUM')
+        a.browser = pw.chromium.launch(**({'executable_path': exe} if exe else {}), args=['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--js-flags=--expose-gc', '--enable-precise-memory-info'])
+        for profile in a.profiles or ['PHONE_MED']:
+            for name in a.only.split(','):
+                try:
+                    good, row = GATES[name](a, profile)
+                except Exception as e:      # noqa: BLE001 - a gate that breaks is a failed gate
+                    good, row = False, dict(error=str(e)[:900])
+                ok = ok and good
+                print(('PASS ' if good else 'FAIL ') + name + ' ' + profile + ' ' + json.dumps(row, ensure_ascii=False), flush=True)
+        a.browser.close()
+    sys.exit(0 if ok else 1)
+
+
+if __name__ == '__main__':
+    main()

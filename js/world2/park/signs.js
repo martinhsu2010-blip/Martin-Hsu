@@ -13,15 +13,15 @@ const AT = {}; { let k = 0; const taken = new Set(); for (const s of LIST) { whi
 export const uvOf = id => { const [x, y, n] = AT[id] || AT.info, e = 0.004; return [(x + e * 4) / COLS, (y + n - 0.02) / ROWS, (x + n - e * 4) / COLS, (y + 0.02) / ROWS]; };
 export const SIGN_IDS = LIST.map(s => s[0]);
 const css = c => '#' + c.toString(16).padStart(6, '0');
-// On the main thread, in steps: draws a sign or two between yields. scale 0.5 on phones.
+// On a worker, or where that has no canvas on the main thread in steps: a sign or two between yields. scale 0.5 on phones.
 export function* paintSigns(scale = 1) {
-    const canvas = document.createElement('canvas'); canvas.width = COLS * W * scale; canvas.height = ROWS * H * scale; const g = canvas.getContext('2d'); g.scale(scale, scale); g.fillStyle = '#2a2230'; g.fillRect(0, 0, COLS * W, ROWS * H); g.textAlign = 'center'; g.textBaseline = 'middle'; let n = 0;
+    const canvas = typeof document === 'undefined' ? new OffscreenCanvas(8, 8) : document.createElement('canvas'); canvas.width = COLS * W * scale; canvas.height = ROWS * H * scale; const g = canvas.getContext('2d'); g.scale(scale, scale); g.fillStyle = '#2a2230'; g.fillRect(0, 0, COLS * W, ROWS * H); g.textAlign = 'center'; g.textBaseline = 'middle'; let n = 0;
     for (const [id, text, ground, ink, style] of LIST) {
         const [cx, cy, big] = AT[id], x = cx * W, y = cy * H, w = W * big, h = H * big; g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip(); g.fillStyle = css(ground); g.fillRect(x, y, w, h);
         if (style === 2) { g.globalAlpha = 0.28; for (let i = 0; i < 4; i++) { g.fillStyle = i % 2 ? '#000' : '#fff'; g.globalAlpha = 0.10; g.fillRect(x, y + h * i / 4, w, h / 4); g.globalAlpha = 0.4; g.fillStyle = '#000'; g.fillRect(x, y + h * i / 4, w, 2); } g.globalAlpha = 0.10; for (let i = 0; i < 40; i++) { g.fillRect(x + (i * 97) % w, y + (i * 41) % h, 60 + i % 5 * 30, 1.5); } g.globalAlpha = 1; }
         if (style === 0 || style === 1) { g.lineWidth = 6 * big; g.strokeStyle = css(style ? ink : 0xe0b04a); g.strokeRect(x + 7 * big, y + 7 * big, w - 14 * big, h - 14 * big); if (style === 1) { g.fillStyle = css(ink); for (let i = 0; i < 24; i++) { for (const q of [15, h - 15]) { g.beginPath(); g.arc(x + 22 + i * (w - 44) / 23, y + q, 3.2, 0, 7); g.fill(); } } } }
         if (style === 3) { g.fillStyle = css(ink); g.fillRect(x, y + h - 14, w, 6); } let size = 64 * big; const face = style === 2 ? 'Georgia, "Times New Roman", serif' : style === 4 ? '"Trebuchet MS", Verdana, sans-serif' : style === 3 ? 'Arial, Helvetica, sans-serif' : 'Georgia, "Times New Roman", serif';
-        const font = () => { g.font = `${style === 3 || style === 4 ? 'bold' : 'bold'} ${size}px ${face}`; }; font(); const room = w - 62 * big, wide = g.measureText(text).width; if (wide > room) { size *= room / wide; font(); } if (style === 4) { g.shadowColor = css(ink); g.shadowBlur = 18 * scale * big; } else { g.fillStyle = 'rgba(0,0,0,.45)'; g.fillText(text, x + w / 2 + 3 * big, y + h / 2 + 6 * big); } g.fillStyle = css(ink); g.fillText(text, x + w / 2, y + h / 2 + 2 * big); g.restore(); if (++n % 8 === 0) yield;
+        const font = () => { g.font = `${style === 3 || style === 4 ? 'bold' : 'bold'} ${size}px ${face}`; }; font(); const room = w - 62 * big, wide = g.measureText(text).width; if (wide > room) { size *= room / wide; font(); } if (style === 4) { g.shadowColor = css(ink); g.shadowBlur = 18 * scale * big; } else { g.fillStyle = 'rgba(0,0,0,.45)'; g.fillText(text, x + w / 2 + 3 * big, y + h / 2 + 6 * big); } g.fillStyle = css(ink); g.fillText(text, x + w / 2, y + h / 2 + 2 * big); g.restore(); if (++n % 2 === 0) yield;
     }
     return canvas;
 }

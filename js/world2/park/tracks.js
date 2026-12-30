@@ -32,9 +32,10 @@ const over = (Q, free) => { const n = Q.length - 1; let L = Q.map(p => Math.max(
 const even = (Q, times) => { const n = Q.length - 1; for (let r = 0; r < times; r++) { Q = Q.map((p, i) => { const a = Q[(i - 1 + n) % n], b = Q[(i + 1) % n]; return [0, 1, 2].map(k => (a[k] + 2 * p[k] + b[k]) / 4); }); Q[n] = Q[0].slice(); } return Q; };
 
 let made = null;
-// All courses; laying() is the same in steps, for the page.
+// All courses. The page takes them as its worker found them: take().
 export function tracks() { if (made && made.H === land.H) return made; const it = laying(); let r; while (!(r = it.next()).done); return r.value; }
-export function* laying() {
+export function take(T) { T.H = land.H; return made = T; }
+function* laying() {
     if (made && made.H === land.H) return made; const L = land.level, T = { H: land.H };
     // ---- the steel coaster: over the hill, down its west side, a loop at its northern foot, back over its shoulder.
     { const y0 = L.station + 1.5, yl = L.loop + 2.6, loop = []; for (let i = 1; i < 24; i++) { const a = i / 24 * 2 * Math.PI, f = Math.sin(a / 2) ** 2, r = mix(23, 15, f); loop.push([-196 + r * Math.sin(a) * 0.86, 1787 + 7 * i / 24 - 3.5, yl + mix(21, 19.5, f) * (1 - Math.cos(a)), 1]); }

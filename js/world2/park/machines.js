@@ -21,7 +21,7 @@ export function supports() {
     { const c = T.steel, L = FEET.steel = []; let last = -99; for (let i = 0; i < c.n; i++) { const f = frameAt(c, i); if (c.S[i] - last < 11) continue; const top = on(f, 0, -0.62), g = groundAt(top[0], top[2]); if (f.u[1] < 0.35) continue; if (top[1] - g < 1.2) continue; if (!freeFoot(top[0], top[2]) || clash(c, i, top[0], top[2], top[1])) continue; L.push([top[0], top[2], top[1], 0.32, i, g]); last = c.S[i]; } }
     { const c = T.family, L = FEET.family = []; for (let i = 3; i < c.n; i += 6) { const top = on(frameAt(c, i), 0, -0.34), g = groundAt(top[0], top[2]); if (top[1] - g > 0.7 && !clash(c, i, top[0], top[2], top[1], 1.1)) L.push([top[0], top[2], top[1], 0.12, i, g]); } }
     { const c = T.flume, L = FEET.flume = []; for (let i = 2; i < c.n; i += 7) { const p = c.P[i], g = groundAt(p[0], p[2]); if (p[1] - g < 1 || hyp((p[0] - LAKES[1].x) / LAKES[1].rx, (p[2] - LAKES[1].z) / LAKES[1].rz) < 1.05 && p[1] < land.level.flume + 6) continue; if (freeFoot(p[0], p[2], 1)) L.push([p[0], p[2], p[1] - 0.8, 1, i, g]); } }
-    { const c = T.wood, L = FEET.wood = []; for (let i = 0; i < c.n; i += 3) { const p = c.P[i], g = groundAt(p[0], p[2]); L.push([p[0], p[2], p[1] - 0.45, 1.4, i, g, clash(c, i, p[0], p[2], p[1], 1.5)]); } } return FEET;
+    { const c = T.wood, L = FEET.wood = []; for (let i = 0; i < c.n; i += 3) { const p = c.P[i], g = groundAt(p[0], p[2]); L.push([p[0], p[2], p[1] - 0.45, 1.4, i, g, clash(c, i, p[0], p[2], p[1], 2.1)]); } } return FEET;
 }
 const span = (c, k) => { const n = Math.round(c.len / SEG), a = Math.floor(c.n * k / n), b = Math.floor(c.n * (k + 1) / n); return [a, b, n]; };
 function railsSteel(K, c, a, b, lod, col, spine, g = c.gauge, r = 0.075) {

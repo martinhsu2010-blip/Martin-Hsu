@@ -118,7 +118,7 @@ function relief(x, z, h, sea) {
         if (h > bed) h = h + (bed + (h - bed) * ease(wd, wd + 70, dist) - h) * src;
     }
     { const bx = x - SBAY.x, bz = z - SBAY.z, r = Math.hypot(bx / SBAY.rx, bz / SBAY.rz);
-      if (r < 1.4) h += (softmin(h, -SBAY.depth + (SBAY.depth + 5) * ease(0, 1.15, r)) - h) * ease(1.4, 1.1, r); // fades out: no cliff at r = 1.4 }
+      if (r < 1.4) h += (softmin(h, -SBAY.depth + (SBAY.depth + 5) * ease(0, 1.15, r)) - h) * ease(1.4, 1.1, r); } // fades out: no cliff at r = 1.4
     // 5. east bay: an elliptical depression open to the sea
     { const bx = x - BAY.x, bz = z - BAY.z, c = Math.cos(BAY.rot), s = Math.sin(BAY.rot), r = Math.hypot((bx * c + bz * s) / BAY.rx, (-bx * s + bz * c) / BAY.rz);
       if (r < 1.4) h += (softmin(h, -BAY.depth + (BAY.depth + 3) * ease(0, 1.25, r)) - h) * ease(1.4, 1.1, r); }

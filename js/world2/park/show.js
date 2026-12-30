@@ -96,9 +96,9 @@ void main() { float r = length( gl_PointCoord - 0.5 ) * 2.0; float a = vColour.a
 }`;
 // Nozzles of the lake: a ring, a crown in the middle, arcs along the shore; the fall of the flume; the slides' ends.
 export function nozzles(low, foot) {
-    const N = [], l = LAKES[0], y = land.level.centreWater, drop = (p, v, life, size, kind, n) => { for (let i = 0; i < n; i++) { const j = 0.04 * Math.hypot(...v); N.push([...p, v[0] + (Math.random() - 0.5) * j, v[1] + (Math.random() - 0.5) * j * 0.7, v[2] + (Math.random() - 0.5) * j, (i + Math.random() * 0.6) / n, life, size, kind]); } }, m = low ? 0.4 : 1;
+    let seed = 1; const rnd = () => { seed = seed * 16807 % 2147483647; return seed / 2147483647; }, N = [], l = LAKES[0], y = land.level.centreWater, drop = (p, v, life, size, kind, n) => { for (let i = 0; i < n; i++) { const j = 0.04 * Math.hypot(...v); N.push([...p, v[0] + (rnd() - 0.5) * j, v[1] + (rnd() - 0.5) * j * 0.7, v[2] + (rnd() - 0.5) * j, (i + rnd() * 0.6) / n, life, size, kind]); } }, m = low ? 0.4 : 1;
     const jet = (p, vy, a, vr, kind, n, size = 0.34) => drop(p, [cos(a) * vr, vy, sin(a) * vr], 2 * vy / 9.8, size, kind, Math.round(n * m)); jet([l.x, y, l.z], 21, 0, 0.2, 1, 150, 0.62); for (let i = 0; i < 12; i++) { const a = i / 12 * TAU; jet([l.x + cos(a) * 9, y, l.z + sin(a) * 6.5], 13, a + PI, 1.7, 0, 60, 0.42); } for (let i = 0; i < 22; i++) { const a = i / 22 * TAU; jet([l.x + cos(a) * 32, y, l.z + sin(a) * 17], 8.4, a, -2.6, 0, 34, 0.32); }
-    for (const [x, h, z, r, k] of foot) for (let i = 0; i < 120 * m * k; i++) { const a = Math.random() * TAU, q = Math.random() * r; N.push([x + cos(a) * q, h, z + sin(a) * q, cos(a) * 1.4, 2.2 + 2.6 * Math.random(), sin(a) * 1.4, Math.random(), 1.5, 0.75, 2]); }
+    for (const [x, h, z, r, k] of foot) for (let i = 0; i < 120 * m * k; i++) { const a = rnd() * TAU, q = rnd() * r; N.push([x + cos(a) * q, h, z + sin(a) * q, cos(a) * 1.4, 2.2 + 2.6 * rnd(), sin(a) * 1.4, rnd(), 1.5, 0.75, 2]); }
     return N;
 }
 export function createShow(T, { shared, lights, low, foot }) {

@@ -14,6 +14,8 @@ import { heart } from './show.js';
 import { paintHill, paintNoise } from '../hill/paint.js';
 import { paintFar } from '../forest/paint.js';
 import { BOX, TAU, PLAZA } from './plan.js';
+import { tracks } from './tracks.js';
+import { paintSigns } from './signs.js';
 export const CLASS = { GROUND: 0, RIDE: 1, THINGS: 2, TREES: 3, FLAT: 4 }, SQUARE = 48;
 let P = null, lit = null, table = null; export function forgetPark(all = true) { if (!all) { lit = null; return; } P = null; lit = null; table = null; forgetLayout(); }
 const HEIGHT = { shop: 13, saloon: 10, watertower: 12.5, mushroom: 7, cottage: 8, garage: 6, pod: 8.5, prism: 8, gazebo: 8, tiki: 7, court: 7, stall: 7, spin: 7.5, arch: 9, garland: 6, lamp: 7.5, garden: 5.5, topiary: 5.5, playground: 7, balloons: 6 };
@@ -42,7 +44,7 @@ export const JOBS = {
         const n = lights.length, D = new Float32Array(n * 9), lamps = []; lights.forEach(([x, y, z, size, c, mode, bone], i) => { const [r, g, b] = rgb(c); D.set([x, y, z, size, r * r, g * g, b * b, mode, bone], i * 9); if (bone < 0 && mode >= 8) { const h = Math.max(1.5, Math.min(9, y - groundAt(x, z))), k = mode === 8 ? 1.15 : 0.55 + 0.3 * Math.min(size, 1.6); lamps.push([x, h, z, r * r * k, g * g * k, b * b * k, mode === 8 ? 17 : 8 + 5 * size]); } });
         for (const r of motion.list) if (r.count) { const k = { wheel: 1.5, carousel: 1.2, swing: 1, cups: 0.8, drop: 0.7, ship: 0.5 }[r.id]; if (k) lamps.push([r.x, 6, r.z, k, k * 0.75, k * 0.85, r.id === 'wheel' ? 48 : 26]); }
         const C = yield* chart(lamps); yield; const B = new Float32Array(list.length * 7); list.forEach((p, i) => { B.set(p.box, i * 7); B[i * 7 + 6] = p.kind; }); const S = solids(L);
-        return { value: { boxes: B, solids: S, spins: L.spins, decks: [...floors(L), ...bridges(), ...platforms()], lights: D, chart: C, H: land.H, counts: { items: L.items.length, trees: L.trees.length } }, transfer: [B.buffer, D.buffer, S.buffer] };
+        return { value: { boxes: B, solids: S, spins: L.spins, decks: [...floors(L), ...bridges(), ...platforms()], lights: D, chart: C, H: land.H, tracks: { ...tracks(), H: null }, counts: { items: L.items.length, trees: L.trees.length } }, transfer: [B.buffer, D.buffer, S.buffer] };
     },
     *light({ B }) { lit = lightOf(B); yield* parts(); return { value: true }; },
     *many({ ids, lod }) { const all = yield* parts(), out = [], fine = new Kit(4000), rough = new Coarse(4000); fine.lit = rough.lit = lit; for (const i of ids) { const K = lod === 2 && all[i].kind === CLASS.THINGS ? rough : fine; K.count = 0; K.m = 0; all[i].build(K, lod); out.push(K.block()); if (out.length % 8 === 7) yield; } return { value: out, transfer: out.map(b => b.data) }; },
@@ -50,6 +52,8 @@ export const JOBS = {
     *model({ i, lod }) { const L = layout(), r = createMotion(L.spins).list[i], K = new Kit(6000); K.light = 0.55; M.model(K, r, lod); const b = K.block(); return { value: b, transfer: [b.data] }; },
     // The pictures: sprays of leaves, whole trees from afar, the grain.
     *leaves() { const sheet = yield* paintHill(); yield; const { near, boxes } = shapes(); yield; const far = yield* paintFar(near, sheet, boxes); return { value: { sheet: { size: sheet.size, levels: sheet.levels }, far: { size: far.size, levels: far.levels } }, transfer: [...sheet.levels.map(l => l.buffer), ...far.levels.map(l => l.buffer)] }; },
+    // null: this worker has no canvas, the page paints them itself.
+    *signs({ scale }) { if (typeof OffscreenCanvas === 'undefined') return { value: null }; let c = null; try { c = yield* paintSigns(scale); } catch (_) { return { value: null }; } if (!c.transferToImageBitmap) return { value: c }; const b = c.transferToImageBitmap(); return { value: b, transfer: [b] }; },
     *noise() { const v = yield* paintNoise(); return { value: v, transfer: [v.buffer] }; }
 };
 export { parts }; void FORMS; void bed; void strip; void oval; void BLOOMS; void TAU;

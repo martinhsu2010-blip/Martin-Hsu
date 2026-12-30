@@ -10,7 +10,7 @@ import { TAU, SITE, LAKES, REGION, inRing, toRing, landAt, LINES, PLAZAS, PLAZA,
 import { land, state as groundState, holds, SPAWN, NAMES, say, groundAt } from './land.js';
 import { DECKS, addDeck, clearDecks } from './decks.js';
 import { createMotion, WHEEL, SHIP } from './motion.js';
-import { laying } from './tracks.js';
+import { take } from './tracks.js';
 import { paintSigns } from './signs.js';
 import { createShow, SHELLS } from './show.js';
 import { createSound } from './sound.js';
@@ -20,7 +20,7 @@ const hyp = Math.hypot; export const SOLID = 7, REACH = { load: 700, unload: 950
 // By profile, for each class of parts (jobs.js: ground, rides and houses, things, trees, flat things): within which distance the full
 // form, the plain form; beyond which nothing. Then the cars of rides; vertices and indices of the buffer.
 export const LEVELS = {
-    PHONE_LOW: { at: [[0, 90, 9e3], [0, 95, 9e3], [0, 34, 210], [0, 26, 9e3], [0, 90, 500]], cars: [0, 60, 420], room: [330e3, 800e3] }, PHONE_MED: { at: [[0, 150, 9e3], [22, 150, 9e3], [14, 60, 300], [12, 52, 9e3], [40, 150, 900]], cars: [18, 90, 600], room: [560e3, 1.3e6] },
+    PHONE_LOW: { at: [[0, 90, 9e3], [0, 95, 9e3], [0, 34, 210], [0, 26, 9e3], [0, 90, 500]], cars: [0, 60, 420], room: [360e3, 860e3] }, PHONE_MED: { at: [[0, 150, 9e3], [22, 150, 9e3], [14, 60, 300], [12, 52, 9e3], [40, 150, 900]], cars: [18, 90, 600], room: [720e3, 1.6e6] },
     TABLET: { at: [[0, 240, 9e3], [60, 260, 9e3], [30, 120, 520], [30, 110, 9e3], [80, 240, 9e3]], cars: [36, 160, 1200], room: [1.25e6, 2.7e6] }, IGPU: { at: [[0, 240, 9e3], [60, 260, 9e3], [28, 115, 520], [28, 105, 9e3], [80, 240, 9e3]], cars: [36, 160, 1200], room: [1.2e6, 2.6e6] },
     DESKTOP: { at: [[0, 320, 9e3], [110, 380, 9e3], [46, 170, 800], [44, 150, 9e3], [120, 320, 9e3]], cars: [60, 240, 2e3], room: [1.9e6, 4.2e6] }
 };
@@ -95,25 +95,26 @@ export function installPark({ THREE: T, CANNON: C, scene, physicsWorld, profile 
     let step = ''; const spent = (ms, name) => { stats.slices.push(ms); if (stats.slices.length > 4000) stats.slices.splice(0, 2000); if (ms > stats.maxSliceMs) { stats.maxSliceMs = ms; stats.maxStep = name; } };
     async function build() { const mine = ++gen, it = steps(); for (let v; ;) { const t0 = performance.now(), r = it.next(v); spent(performance.now() - t0, step); if (r.done) return; v = await (r.value || new Promise(next => setTimeout(next, 4))); if (mine !== gen) return; } }
     function* steps() {
-        state = 'loading'; began = performance.now(); step = 'start'; const plan = job('plan', {}, 0), leaves = job('leaves', {}, 1), grain = job('noise', {}, 1); yield;
+        state = 'loading'; began = performance.now(); step = 'start'; const plan = job('plan', {}, 0), leaves = job('leaves', {}, 1), grain = job('noise', {}, 1), boards = job('signs', { scale: phone ? 0.5 : 1 }, 1); yield;
         const P = yield plan; step = 'plan'; land.H = P.H; clearDecks(); for (const d of P.decks) addDeck({ ...d }); yield;
         step = 'bodies'; const S = P.solids, m = S.length / SOLID, cols = Math.ceil((BOX[2] - BOX[0]) / 16), rows = Math.ceil((BOX[3] - BOX[1]) / 16), first = new Uint32Array(cols * rows + 1), cells = (i, f) => { const k = i * SOLID, r = hyp(S[k + 3], S[k + 5]) + REACH.bodies; for (let b = Math.max(0, Math.floor((S[k + 2] - r - BOX[1]) / 16)); b <= Math.min(rows - 1, Math.floor((S[k + 2] + r - BOX[1]) / 16)); b++) for (let a = Math.max(0, Math.floor((S[k] - r - BOX[0]) / 16)); a <= Math.min(cols - 1, Math.floor((S[k] + r - BOX[0]) / 16)); a++) f(b * cols + a); };
         for (let i = 0; i < m; i++) { cells(i, c => first[c + 1]++); if (i % 2000 === 1999) yield; } yield; for (let i = 0; i < cols * rows; i++) first[i + 1] += first[i]; const at = first.slice(), order = new Uint16Array(first[cols * rows]); for (let i = 0; i < m; i++) { cells(i, c => { order[at[c]++] = i; }); if (i % 2000 === 1999) yield; } yield;
-        step = 'tracks'; yield* laying(); step = 'motion'; const motion = createMotion(P.spins); yield; const n = P.boxes.length / 7;
+        step = 'motion'; take(P.tracks); const motion = createMotion(P.spins); yield; const n = P.boxes.length / 7;
         kit = { solids: S, first, order, cols, rows, motion, parts: [], cars: motion.list.map((r, i) => ({ i, r, form: [null, null, null], ask: 0, late: 0, d: 1e9 })), group: new T.Group(), mats: null, textures: [], arena: null, base: [], done: [], asked: 0, first2: 0, open: false, compiled: false, dirty: true, show: null, bones: null };
         for (let i = 0; i < n; i++) { const b = P.boxes.subarray(i * 7, i * 7 + 6); kit.parts.push({ i, kind: P.boxes[i * 7 + 6], x0: b[0], y0: b[1], z0: b[2], x1: b[3], y1: b[4], z1: b[5], form: [null, null, null], ask: 0, late: 0, d: 1e9 }); } Object.assign(stats, { parts: n, items: P.counts.items, trees: P.counts.trees, lights: P.lights.length / 9 }); yield;
         for (const lane of [0, 1]) job('light', { B: P.chart.B }, lane); kit.far = kit.parts.filter(p => L.at[p.kind][2] > 1000); const all = kit.far.map(p => p.i), base = []; for (let i = 0; i < all.length; i += 60) base.push(job('many', { ids: all.slice(i, i + 60), lod: 2 }, (i / 60) & 1)); const cars = motion.list.map((_, i) => job('model', { i, lod: 2 }, i & 1)); yield;
-        step = 'signs'; const canvas = yield* paint(phone ? 0.5 : 1); yield;
+        step = 'signs'; const canvas = (yield boards) || (yield* paintSigns(phone ? 0.5 : 1)); yield;
         step = 'textures'; const sharp = device === 'DESKTOP' ? 8 : phone ? 1 : 4, M = kit.mats = createMaterials(T, low), U = M.shared, keepT = (k, t) => { kit.textures.push(t); U[k].value = t; return t; }; yield;
         keepT('uSigns', signTexture(T, canvas, sharp)); keepT('uChartA', chartTexture(T, P.chart.A, P.chart.w, P.chart.h)); keepT('uChartB', chartTexture(T, P.chart.B.slice(), P.chart.w, P.chart.h)); motion.update(0); kit.bones = keepT('uBones', boneTexture(T, motion.M)); yield;
         const A = yield leaves; keepT('uSheet', sheetTexture(T, A.sheet)).anisotropy = Math.min(4, sharp); keepT('uFar', sheetTexture(T, A.far)); yield; keepT('uNoise', noiseTexture(T, yield grain, sharp)); yield;
         step = 'show'; const f = LAKES[1]; kit.show = createShow(T, { shared: U, lights: P.lights, low, foot: [[f.x - 6, land.level.flumeWater + 0.2, f.z - 8, 5, 1]] }); yield;
         step = 'parts'; for (const b of base) for (const v of yield b) kit.base.push(v); for (let i = 0; i < cars.length; i++) kit.done.push([kit.cars[i], 2, yield cars[i]]); state = 'ready'; stats.builds++;
     }
-    function* paint(scale) { return yield* paintSigns(scale); }
+    // Big blocks from the front of the buffer, small ones from its end: the holes that small ones leave do not split the room of the big ones.
+    const tidy = (space, small) => { const front = space.take.bind(space); space.take = n => { if (n >= small) return front(n); const { at, len } = space; for (let i = at.length - 1; i >= 0; i--) if (len[i] >= n) { const a = at[i] + len[i] - n; if ((len[i] -= n) === 0) { at.splice(i, 1); len.splice(i, 1); } space.used += n; return a; } return -1; }; };
     const still = (m, name, order) => { m.name = 'W2 park ' + name; m.matrixAutoUpdate = false; m.frustumCulled = false; m.raycast = () => {}; m.renderOrder = order; kit.group.add(m); return m; };
     function open() {
-        const gl = renderer.getContext(), M = kit.mats; if (!kit.arena) { kit.arena = createArena(T, gl, L.room[0], L.room[1]); return; } const g = kit.arena.geometry, cap = kit.parts.length; kit.group.name = 'W2 park';
+        const gl = renderer.getContext(), M = kit.mats; if (!kit.arena) { kit.arena = createArena(T, gl, L.room[0], L.room[1]); tidy(kit.arena.V, 5000); tidy(kit.arena.I, 8000); return; } const g = kit.arena.geometry, cap = kit.parts.length; kit.group.name = 'W2 park';
         kit.solid = still(createBatch(T, g, M.solid, 'solid', cap), 'solid', -3.4); kit.solid.receiveShadow = true; kit.leaf = still(createBatch(T, g, M.leaf, 'leaves', cap), 'leaves', -2.4); kit.mover = still(createBatch(T, g, M.mover, 'movers', 900), 'movers', -3.2); kit.mover.receiveShadow = true;
         const shade = (name, material, cap) => { const m = still(createBatch(T, g, M.ghost, name, cap), name, -7); m.castShadow = true; m.customDepthMaterial = material; m.ranges = 0; m.onBeforeShadow = () => { m._multiDrawCount = m.ranges; }; m.onBeforeRender = () => { m._multiDrawCount = 0; }; return m; }; kit.shades = [shade('shade solid', M.bulk, cap), shade('shade leaves', M.leafy, cap), shade('shade movers', M.moving, 900)];
         // The pass that draws the normals of everything (desktop) knows nothing of bones or cut leaves: they sit it out.
@@ -135,7 +136,7 @@ export function installPark({ THREE: T, CANNON: C, scene, physicsWorld, profile 
     function runs(v) { const n = v.n, ix = new Uint32Array(v.data, n * STRIDE, v.m), B = new Uint8Array(v.data, 0, n * STRIDE), out = []; let was = -1; for (let i = 0; i < v.m; i += 3) { const o = ix[i] * STRIDE, b = B[o + 30] + 256 * B[o + 31]; if (b !== was) { out.push([b, i, 0]); was = b; } out.at(-1)[2] += 3; } return out; }
     function upload(ms) {
         const t0 = performance.now(); let n = 0; const time = () => n === 0 || performance.now() - t0 < ms;
-        while (kit.done.length && time()) { const [q, l, v] = kit.done.shift(); q.ask &= ~(1 << l); n++; const at = q.r ? L.cars : L.at[q.kind]; if ((l < 2 || !q.r) && q.d > at[l] * 1.15 + 14) continue; const list = q.r ? runs(v) : null, p = kit.arena.put(v); if (!p) { stats.overflow++; q.late = clock + 5; continue; } if (list) p.runs = list; q.form[l] = p; kit.dirty = true; if (l === 2) shadeDirty = true; }
+        while (kit.done.length && time()) { const [q, l, v] = kit.done.shift(); q.ask &= ~(1 << l); n++; const at = q.r ? L.cars : L.at[q.kind]; if ((l < 2 || !q.r) && q.d > at[l] * 1.15 + 14) continue; const list = q.r ? runs(v) : null, p = kit.arena.put(v); if (!p) { stats.full = [v.n, kit.arena.V.used, Math.max(...kit.arena.V.len), v.m, kit.arena.I.used, Math.max(...kit.arena.I.len)]; stats.overflow++; q.late = clock + 5; continue; } if (list) p.runs = list; q.form[l] = p; kit.dirty = true; if (l === 2) shadeDirty = true; }
         while (kit.first2 < kit.base.length && time()) { const q = kit.far[kit.first2], v = kit.base[kit.first2++], p = kit.arena.put(v); n++; if (!p) stats.overflow++; q.form[2] = p; kit.dirty = shadeDirty = true; if (kit.first2 === kit.base.length) { kit.base.length = kit.first2 = 0; kit.based = true; stats.loadMs = performance.now() - began; } }
         stats.vertices = kit.arena.V.used; stats.peakVertices = Math.max(stats.peakVertices, stats.vertices);
     }
