@@ -19,7 +19,7 @@ attribute vec4 iA, iB; attribute vec2 iC;
 uniform sampler2D uPlace; uniform vec4 uBox, uDevil[ ${DEVILS} ];
 uniform float uSize, uBlow;
 ${HEAD}
-varying vec2 vUv; varying vec4 vHow; varying vec3 vLit;
+varying vec2 vUv; varying vec4 vHow; varying vec3 vLit; varying float vUp;
 #include <common>
 #include <fog_pars_vertex>
 vec4 place( vec2 p ) { return texture2D( uPlace, ( p - uBox.xy ) / uBox.zw ); }
@@ -44,9 +44,9 @@ void main() {
     }
     if ( a < 0.004 ) { gl_Position = vec4( 2.0, 2.0, 2.0, 1.0 ); return; }
     vec3 look = normalize( cameraPosition - c ), right, top; if ( along_ > 0.5 ) { right = vec3( WIND.x, 0.0, WIND.y ); top = normalize( cross( look, right ) ); if ( top.y < 0.0 ) top = - top; } else { right = normalize( vec3( look.z, 0.0, - look.x ) ); top = normalize( cross( look, right ) ); if ( kind > 2.5 ) { float s = sin( r * 6.28 ), o = cos( r * 6.28 ); vec3 x = right * o + top * s; top = top * o - right * s; right = x; } }
-    vec4 mvPosition = viewMatrix * vec4( c + right * q.x * wide + top * q.y * high, 1.0 );
+    vec3 at_ = c + right * q.x * wide + top * q.y * high; vec4 mvPosition = viewMatrix * vec4( at_, 1.0 );
     // Close to the eye a sprite would be a flat sheet over the picture.
-    float close = along_ > 0.5 ? 1.0 : smoothstep( 0.4 * wide, 1.6 * wide, - ( viewMatrix * vec4( c, 1.0 ) ).z ); if ( kind > 2.5 ) close = max( close, 0.10 ); m = kind > 2.5 ? place( c.xz ) : m;
+    float close = along_ > 0.5 ? 1.0 : smoothstep( 0.4 * wide, 1.6 * wide, - ( viewMatrix * vec4( c, 1.0 ) ).z ); if ( kind > 2.5 ) close = max( close, 0.10 ); m = kind > 2.5 ? place( c.xz ) : m; vUp = kind > 3.5 ? ( at_.y - m.r ) / ( 0.12 + 0.45 * high ) : 1.0;
     vUv = q; vHow = vec4( a * close, kind, r, along_ > 0.5 ? wide / max( high, 0.01 ) : 1.0 ); float open = 0.45 + 0.55 * m.b;
     vLit = uSky * 0.80 + uGround * 0.35 + uSunCol * ( 0.26 + 0.42 * max( uSunDir.y, 0.0 ) + 0.25 * pow( max( dot( - look, uSunDir ), 0.0 ), 4.0 ) ) * open + vec3( 0.036, 0.040, 0.048 ) * uNight; if ( kind > 2.5 ) vLit *= 0.80 + 0.28 * q.y;
     gl_Position = projectionMatrix * mvPosition;
@@ -57,7 +57,7 @@ void main() {
 }`;
 const FRAG = `
 ${HEAD}
-varying vec2 vUv; varying vec4 vHow; varying vec3 vLit;
+varying vec2 vUv; varying vec4 vHow; varying vec3 vLit; varying float vUp;   // vUp: height over the ground, so that no puff is cut by it
 #include <common>
 #include <fog_pars_fragment>
 void main() {
@@ -66,7 +66,7 @@ void main() {
     else {
         float d = dot( p, p ); if ( d > 1.0 ) discard; float soft = 1.0 - d;
         if ( kind < 0.5 ) { float n = texture2D( uTile, vec2( p.x * 0.45 + vHow.z - uTime * 0.12, p.y * 0.10 + vHow.z * 7.0 ) ).r; a = soft * soft * smoothstep( 0.22, 0.80, n ) * smoothstep( -1.0, -0.2, p.y ) * 1.35; }
-        else { float n = texture2D( uTile, p * 0.17 + vec2( vHow.z, vHow.z * 3.7 ) ).r, m = texture2D( uTile, p * 0.40 + vec2( vHow.z * 5.0 - uTime * 0.02, vHow.z ) ).r; a = soft * smoothstep( 0.12, 0.72, n * 0.65 + m * 0.35 + soft * 0.42 - 0.20 ); if ( kind < 2.5 ) a *= smoothstep( -1.0, -0.45, p.y ); }
+        else { float n = texture2D( uTile, p * 0.17 + vec2( vHow.z, vHow.z * 3.7 ) ).r, m = texture2D( uTile, p * 0.40 + vec2( vHow.z * 5.0 - uTime * 0.02, vHow.z ) ).r; a = soft * smoothstep( 0.12, 0.72, n * 0.65 + m * 0.35 + soft * 0.42 - 0.20 ); if ( kind < 2.5 ) a *= smoothstep( -1.0, -0.45, p.y ); a *= smoothstep( 0.0, 1.0, vUp ); }
     }
     a *= vHow.x; if ( a < 0.004 ) discard;
     gl_FragColor = vec4( mix( vec3( 0.96, 0.75, 0.50 ), vec3( 0.86, 0.66, 0.43 ), clamp( kind * 0.5, 0.0, 1.0 ) ) * vLit, min( a, 0.85 ) );

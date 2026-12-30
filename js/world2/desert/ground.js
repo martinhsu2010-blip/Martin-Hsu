@@ -47,7 +47,7 @@ function ribbon(K, r, from, lod) {
     const [lo, hi] = ends[r.i], q0 = Math.max(lo, from), q1 = Math.min(hi, from + BLOCK); if (q1 - q0 < 0.05) return; const Q = [q0], meet = q => { for (const j of JOINS) if ((j.r === r || j.o === r) && Math.abs((j.r === r ? j.q : jOn(j)) - q) < 40) return true; return false; };
     // The bar to stop at, 0.55 m deep, has rows of its own.
     const bars = lod < 2 ? JOINS.filter(j => j.r === r && j.end !== null).map(j => j.end ? [hi - 5.3, hi - 4.75, 8] : [lo + 4.75, lo + 5.3, 16]) : [], cuts = bars.flatMap(b => b.slice(0, 2));
-    for (let q = q0; q < q1 - 0.05;) { const was = q; q = Math.min(q1, q + (meet(q) ? lod === 2 ? 4 : 1.5 : PACE[lod])); if (q1 - q < 0.6) q = q1; for (const c of cuts) if (c > was + 0.02 && c < q) q = c; Q.push(q); }
+    for (let q = q0; q < q1 - 0.05;) { const was = q; q = Math.min(q1, q + (meet(q) ? lod === 2 ? 4 : 1.5 : PACE[lod])); if (lod < 2 && [-1, 1].some(v => Math.abs(edgeAt(r, q, v) - edgeAt(r, was, v)) > 0.7)) q = Math.min(q, was + 0.5); if (q1 - q < 0.6) q = q1; for (const c of cuts) if (c > was + 0.02 && c < q) q = c; Q.push(q); }
     const row = q => { const p = along(r, q), l = 1 / hyp(1, p.g), n = [-p.tx * p.g * l, l, -p.tz * p.g * l], m = meet(q), sink = r !== ROAD.main && m && (q - lo < 9 || hi - q < 9) ? 0.012 : 0; return { q, p, n, m, h: halfAt(r, q), e: [edgeAt(r, q, -1), edgeAt(r, q, 1)], dark: r === ROAD.main ? 255 * inside(q) : 0, at: (o, y) => { const x = p.x + p.nx * o, z = p.z + p.nz * o; return [x, y ?? seamY(r, q, x, z, m ? levelAt(r, q, x, z) : p.y) - sink, z]; } }; };
     const open = (X, o) => { if (!X.m) return 0; const P = X.at(o + Math.sign(o) * 0.4); return others(r, P[0], P[2]) < 0 ? 0.25 : 0; };      // more paving there
     let A = row(q0); for (let k = 1; k < Q.length; k++) {
@@ -55,13 +55,25 @@ function ribbon(K, r, from, lod) {
         const put = (X, o) => K.v(X.at(o), X.n, o, X.q, [o ? open(X, o) : Math.min(1, (X.e[0] + X.e[1]) / 24), 1, 1, 1], [2, lines, X.h * 20, X.dark]), a = put(A, -A.e[0]), b = put(A, 0), d = put(A, A.e[1]), e = put(B, -B.e[0]), f = put(B, 0), g = put(B, B.e[1]); K.tri(a, b, f); K.tri(a, f, e); K.tri(b, d, g); K.tri(b, g, f);
         // Gravel beside it and the bank down (or up) to the ground.
         if (A.dark < 120 && B.dark < 120) for (const s of [-1, 1]) {
-            const i = s < 0 ? 0 : 1, bad = X => { const P = X.at(s * (X.e[i] + 0.5)), Z = X.at(s * (X.e[i] + VERGE)); return (X.m || r.id === 'north' || r.id === 'south') && (others(r, P[0], P[2]) < 0.4 || others(r, Z[0], Z[2]) < 0); }; if (bad(A) && bad(B)) continue; const side = land.sides[r.i][i];
+            const i = s < 0 ? 0 : 1, bad = X => { const P = X.at(s * (X.e[i] + 0.5)), Z = X.at(s * (X.e[i] + VERGE)); return (X.m || r.id === 'north' || r.id === 'south') && (others(r, P[0], P[2]) < 0.4 || others(r, Z[0], Z[2]) < 0); }; const a = bad(A), b = bad(B); if (a && b || (a || b) && (A.m || B.m)) continue; const side = land.sides[r.i][i];
             const strip = X => { const E = X.e[i], u = clamp(X.q, 0, side.length - 1.001), n0 = Math.floor(u), low = mix(side[n0], side[n0 + 1], u - n0), y = X.at(s * (E + VERGE))[1], t = (low - y) / BANK, l = 1 / hyp(1, t), N = [-X.p.nx * s * t * l, l, -X.p.nz * s * t * l], v = (o, h, n, gravel) => { const P = X.at(s * (E + o), h); return K.v(P, n, P[0], P[2], tone(P[0], P[2]), [1, gravel, rim(P[0], P[2]), 0]); }; return [v(0, undefined, X.n, 255), v(VERGE, y - 0.05, [(X.n[0] + N[0]) / 2, (X.n[1] + N[1]) / 2, (X.n[2] + N[2]) / 2], 150), v(VERGE + BANK, low, N, 0), v(VERGE + BANK + 0.8, low - 1.6, N, 0)]; }, U = strip(A), V = strip(B);
             for (let j = 1; j < 4; j++) if (s > 0) { K.tri(U[j - 1], U[j], V[j]); K.tri(U[j - 1], V[j], V[j - 1]); } else { K.tri(U[j], U[j - 1], V[j - 1]); K.tri(U[j], V[j - 1], V[j]); }
         }
         A = B;
     }
 }
+// What the rows of two roads leave open between them at a rounded corner: small squares of asphalt, once for each meeting.
+const GAP = 0.4, gores = new Map();
+function gore(j) {
+    if (gores.has(j)) return gores.get(j); const p = along(j.r, j.q), n = 75, W = 2 * n + 1, O = new Float32Array(W * W).fill(9), hit = new Array(W * W), out = [];
+    for (let b = 0, k = 0; b < W; b++) for (let a = 0; a < W; a++, k++) { const x = p.x + (a - n) * GAP, z = p.z + (b - n) * GAP; let open = 9; for (const h of near(x, z)) { if (h.d > 34) continue; const e = outside(h, x, z); if (e < O[k]) { O[k] = e; hit[k] = [h.r, h.q]; } if (h.q > 1e-3 && h.q < h.r.len - 1e-3) open = Math.min(open, h.d - edgeAt(h.r, h.q, h.o < 0 ? -1 : 1)); } if (O[k] < 0 && Math.min(open, oldAt(x, z)) > -0.7) out.push(k); }
+    const cells = new Set(); for (const k of out) for (const c of [k, k - 1, k - W, k - W - 1]) if (c >= 0 && c % W < W - 1 && c < W * (W - 1) && [c, c + 1, c + W, c + W + 1].every(i => O[i] < 0.02 && hit[i])) cells.add(c);
+    const G = { cells: [...cells], at: k => [p.x + (k % W - n) * GAP, p.z + (Math.floor(k / W) - n) * GAP], O, hit, W }; gores.set(j, G); return G;
+}
+function patch(K, j) {
+    const g = gore(j), seen = new Map(), v = k => { if (!seen.has(k)) { const [x, z] = g.at(k), [r, q] = g.hit[k]; seen.set(k, K.v([x, seamY(r, q, x, z, levelAt(r, q, x, z)) - 0.015, z], [0, 1, 0], x, z, [clamp(-g.O[k] / 12, 0, 1), 1, 1, 1], [2, 0, 0, 0])); } return seen.get(k); };
+    for (const c of g.cells) { const a = v(c), b = v(c + 1), d = v(c + g.W), e = v(c + g.W + 1); K.tri(a, d, e); K.tri(a, e, b); }
+}
 const spots = new Map(), jOn = j => { if (!spots.has(j)) { const a = along(j.r, j.q); spots.set(j, j.old ? 1e9 : nearest(j.o, a.x, a.z).q); } return spots.get(j); };
-export function ground(K, id, lod) { floor(K, id, lod); for (const [r, a] of blocksOf(id)) ribbon(K, r, a, lod); }
+export function ground(K, id, lod) { floor(K, id, lod); for (const [r, a] of blocksOf(id)) { ribbon(K, r, a, lod); if (lod < 2) for (const j of JOINS) if (j.r === r && Math.min(j.q, r.len - 0.01) >= a && Math.min(j.q, r.len - 0.01) < a + BLOCK) patch(K, j); } }
 export { groundAt };
