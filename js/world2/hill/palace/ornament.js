@@ -24,7 +24,9 @@ export class Decor extends Mason {
     }
     // Something made round its own middle, looking to its south, set down at a place.
     put(x, y, z, yaw, f, k = 1) { const was = this.at_; this.at_ = { x, y, z, c: Math.cos(yaw), s: Math.sin(yaw), k }; f(); this.at_ = was; }
-    outline(h) { return super.outline(h, this.pick(16, 10, 6)); }
+    // Arches keep their curve in every grade; the moulding round one has the same corners as the hole.
+    outline(h) { return super.outline(h, this.pick(16, 10, 8)); }
+    mould(...a) { this.pick = (x, y, z) => super.pick(...(x === 10 && y === 5 ? [16, 10, 8] : [x, y, z])); super.mould(...a); delete this.pick; }
     // Large faces in pieces, so that light can change across them.
     poly(P, n, c, m, uv) {
         const S = this.at_ ? 9 : this.step; if (P.length === 4) { const e = (a, b) => hyp(a[0] - b[0], a[1] - b[1], a[2] - b[2]), i = Math.min(40, Math.ceil(Math.max(e(P[0], P[1]), e(P[3], P[2])) / S)), j = Math.min(40, Math.ceil(Math.max(e(P[1], P[2]), e(P[0], P[3])) / S)); if (i > 1 || j > 1) {

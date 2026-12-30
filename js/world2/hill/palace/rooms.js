@@ -2,6 +2,7 @@
 import { rect } from '../masonry.js';
 import { Decor, TINT, MAT, FIELD, FLOOR, tone, frame, hyp, mix, DEG, UP, DOWN } from './ornament.js';
 import { G, U, V, T, DOOR, ROOMS, HALL, BANQUET, LIBRARY, THRONE, VIEW, PASSAGE, BRIDGE, TOWER, TURRET, UPWARD, DOWNWARD, SIDE, STAIRS, GALLERY, ROUND_GATES, WINDOWS, LUSTRES, TOWER_LAMPS, TURRET_LAMPS, ARCADE, TABLE, ROUND, SET, stairAt, front, closet } from './plan.js';
+import { familyOf } from './paint.js';
 import { sidesIn, holesOf, winder, vault, sector, round, steps } from './shell.js';
 
 const PI = Math.PI, { CREAM, WHITE, SHADE, IVORY, GOLD, OLD, BLUE, NIGHT, CRIMSON, WALNUT, DARK, GREEN, STONE, WAX, SILK: PALE } = TINT, { PAINT, GLOSS, GILT, SATIN, MARBLE, VEINED, VELVET, SILK, WOOD, STARS, ASHLAR } = MAT, id = n => FIELD.indexOf(n), MOSAIC = [14, 0, 0], CARPET = w => [15, Math.round(w * 10), 0];
@@ -137,7 +138,13 @@ const MAKE = {
     'lid terrace'(K) { K.src = { windows: [], lamps: [] }; const [, x, z, a, y] = SET.terrace[0]; K.lid(x, y, z, a); }, 'lid library'(K) { const [, x, z, a, y] = SET.library.find(q => q[0] === 'chest'); K.lid(x, y, z, a); }
 };
 export const EXTRA = ['terrace', 'lid terrace', 'lid library'];
-export function furnish(name, lod = 0) { const room = ROOMS[name] ? name : name === 'lid library' ? 'library' : 'tower', K = new Hall(room, lod); MAKE[name](K); return K.block(); }
+export function furnish(name, lod = 0) { const room = ROOMS[name] ? name : name === 'lid library' ? 'library' : 'tower', K = new Hall(room, lod); MAKE[name](K); return sorted(K.block(), room === 'hall' ? [ROUND.x, ROUND.z, ROUND.star] : room === 'throne' ? [THRONE.cx, 48.9, 2.5] : null); }
+// The faces in the order of their families (paint.js): a group for each, [family, first index, count].
+function sorted(b, star) {
+    const mat = new Uint8Array(b.data, 0, b.n * 32), index = new Uint32Array(b.data, b.n * 32, b.m), count = new Map(), uv = new Float32Array(b.data, 0, b.n * 8), away = (i, k) => { const p = [0, 1, 2].map(q => uv[index[i + q] * 8 + 5 + k] - star[k]); return Math.max(0, Math.min(...p), -Math.max(...p)); }, of = i => { const q = index[i] * 32 + 28, f = familyOf(mat[q], mat[q + 1]); return star && (f === 11 && mat[q + 1] === 1 || f === 13) && hyp(away(i, 0), away(i, 1)) < star[2] * 1.03 ? f + 10 : f; }; for (let i = 0; i < b.m; i += 3) { const f = of(i); if (f < 0) throw new Error('palace: a face of no family'); count.set(f, (count.get(f) || 0) + 3); }
+    let at = 0; const groups = [...count].sort((p, q) => p[0] - q[0]).map(([f, n]) => { const g = [f, at, n]; at += n; return g; }), next = new Map(groups.map(g => [g[0], g[1]])), out = new Uint32Array(b.m);
+    for (let i = 0; i < b.m; i += 3) { const f = of(i), k = next.get(f); out[k] = index[i]; out[k + 1] = index[i + 1]; out[k + 2] = index[i + 2]; next.set(f, k + 3); } index.set(out); return { ...b, groups };
+}
 
 // ---- the hall: gallery, stairs, the round table
 function gallery(K) {

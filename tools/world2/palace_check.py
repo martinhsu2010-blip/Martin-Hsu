@@ -3,6 +3,11 @@
 
   walk     on foot, by the stick only, from the ward into every room, up both stairs, up the tower, along the wall and back out of the front door;
            the camera of the game follows: it is never outside of the air of the plan, never jumps
+  cost     draw calls, triangles and frame time in every room against downtown; phones: no worse than 1.25 times
+  arrive   from the road into the castle at 30 m/s: what a frame's own work costs, no slice over 50 ms
+  leave    five visits: geometries, textures and bodies are given back
+  off      without the flag: the numbers of the base commit, no file of the halls is loaded, the front door stays shut
+  offline  after one visit every file is in the cache and the halls open without a network; a chest stays open
   shots    pictures of the views of palace_views.json to --out (--hours, --size)
   video    the same walk frame by frame through the loop of the game, as PNGs to --out
 `python3 tools/world2/palace_check.py --only walk PHONE_MED` from the root of the repository; CHROMIUM names the browser (software renderer)."""
@@ -57,9 +62,9 @@ HELP = """async () => {
 }"""
 
 WALK = """async ([run, from, to]) => {
-    const rows = [], s = await Q.ready(), R = Q.route.slice(from, to); INPUT = __VH.INPUT; const first = from ? Q.route[from - 1] : null, a = first ? first[2].at(-1) : [10, 25]; Q.put(a[0], first ? first[1] : 0, a[1], 0); __VH.CAM.pitch = 0.21; Q.begin();
+    const rows = [], cash0 = __VH.STATE.cash, s = await Q.ready(), R = Q.route.slice(from, to); INPUT = __VH.INPUT; const first = from ? Q.route[from - 1] : null, a = first ? first[2].at(-1) : [10, 25]; Q.put(a[0], first ? first[1] : 0, a[1], 0); __VH.CAM.pitch = 0.21; Q.begin();
     for (const [name, level, points] of R) { INPUT.shift = run; let ok = true, at = null; for (const p of points) if (!await Q.go(p)) { ok = false; at = p; break; } const y = Q.at()[1]; rows.push({name, ok: ok && Math.abs(y - level) < 0.15, level: y, ...(ok ? {} : {at: Q.at(), wanted: at}), place: __VH.world2.districtAt(__VH.PLAYER.body.position.x, __VH.PLAYER.body.position.z)}); if (!ok) break; }
-    INPUT.joyX = INPUT.joyY = 0; const o = Q.log; delete o.before; o.jumps = (o.jumps || []).slice(0, 14); for (const k of ['nearest', 'jump', 'step', 'fast']) o[k] = C.r(o[k]); o.inWall = o.cameraIn.length; o.cameraIn = o.cameraIn.filter((_, i) => i % Math.ceil(o.inWall / 6) === 0); return {rows, camera: o, guard: s.guard, chests: s.chests, cash: __VH.STATE.cash, dropped: s.dropped, walls: s.walls, rooms: s.rooms};
+    INPUT.joyX = INPUT.joyY = 0; const o = Q.log; delete o.before; o.jumps = (o.jumps || []).slice(0, 14); for (const k of ['nearest', 'jump', 'step', 'fast']) o[k] = C.r(o[k]); o.inWall = o.cameraIn.length; o.cameraIn = o.cameraIn.filter((_, i) => i % Math.ceil(o.inWall / 6) === 0); return {rows, camera: o, guard: s.guard, chests: s.chests, won: __VH.STATE.cash - cash0, dropped: s.dropped, walls: s.walls, rooms: s.rooms};
 }"""
 
 
@@ -99,7 +104,7 @@ def walk(a, profile):
     # Whoever comes to a chest opens it, once, for 5 000; there are none in the bare rooms.
     chests = 0 if 'palace=plain' in (a.query or '') else sum(x['name'] in ('library', 'round the terrace') for x in r['rows'])
     ctx.close()
-    return r['chests'] == chests and r['cash'] == 3500 + 5000 * chests and all(x['ok'] for x in r['rows']) and not r['camera']['inWall'] and not r['guard'] and not r['dropped'] and not errors, dict(**r, errors=errors[:3])
+    return r['chests'] == chests and r['won'] == 5000 * chests and all(x['ok'] for x in r['rows']) and not r['camera']['inWall'] and not r['guard'] and not r['dropped'] and not errors, dict(**r, errors=errors[:3])
 
 
 def solid(a, profile):
@@ -147,7 +152,132 @@ def video(a, profile):
     return not stuck and not errors, dict(part=a.part, frames=i, stuck=stuck, errors=errors[:3])
 
 
-GATES = dict(walk=walk, solid=solid, shots=shots, video=video)
+
+# Where one stands in each room; the terrace and the ward before the door with the open castle belong to it.
+STAND = ('door_outside', 'hall', 'hall_stair', 'hall_gallery', 'banquet', 'throne', 'view', 'library', 'tower', 'passage', 'terrace')
+
+
+def cost(a, profile):
+    phone = profile.startswith('PHONE')
+    ctx, page, errors, _ = session(a, profile, viewport=(844, 390) if phone else (640, 360))
+    views, (k, n), town, base, rooms = json.loads(VIEWS_FILE.read_text()), hc.part(a), {}, [], []
+    page.evaluate('C.hour(16.8)')
+    page.evaluate('Q.ready()')
+
+    def measure(name, v, out):
+        page.evaluate('v => C.view(v)', v)
+        page.evaluate('v => { for (let i = 0; i < 6; i++) { __VH.world2.update(v[0], v[2], 1 / 60); S.draw(); } }', v)
+        calls, triangles = page.evaluate('() => (C.count(), C.count())')
+        out.append([name, calls, triangles, round(min(page.evaluate('C.time(1)') for _ in range(12)), 1), page.evaluate("() => Q.halls().stats.drawn.join(' ')")])
+
+    def downtown():
+        for name, v in hc.DOWNTOWN.items():
+            if name not in town:
+                town[name] = page.evaluate('v => [v[0], C.floor(v[0], v[2]) + 1.7, v[2], v[3], C.floor(v[0], v[2]) + v[4], v[5]]', [v[0], None, *v[2:]])
+            measure(name, town[name], base)
+    downtown()
+    for name in STAND[k::n]:
+        page.evaluate('Q.ready()')
+        measure(name, page.evaluate('v => { const {OX, OZ, OY} = Q.plan; return [OX + v[0], OY + v[1], OZ + v[2], OX + v[3], OY + v[4], OZ + v[5]]; }', views[name][:6]), rooms)
+    downtown()      # before and after: a machine is not equally fast all the time
+    ctx.close()
+    worst = max(q[3] for q in base)
+    ratio = max(q[3] for q in rooms) / worst
+    return (not phone or ratio <= 1.25) and not errors, dict(part=a.part, columns='view, draw calls, triangles, the fastest of 12 frames in ms (software renderer), rooms drawn', downtown=base, rooms=rooms, worstOfDowntownMs=worst, ratio=round(ratio, 2), errors=errors[:3])
+
+
+ARRIVE = """async () => {
+    const w = __VH.world2, {OX, OZ, OY} = Q.plan, H = Q.halls(); C.set([1500, 60, -900, 1400, 40, -900]); w.prime(1500, -900); for (let i = 0; i < 3000 && w.hill.state !== 'idle'; i++) { w.update(1500, -900, 1 / 60); await C.wait(1); } S.draw(); const idle = {rooms: H.stats.rooms, uploads: H.stats.uploads}, far = [OX + 420, OZ - 40]; let built = null, frames = 0, worst = 0, at = null, over = 0; const list = [];
+    for (let k = 0; k < 2400; k++) { const t0 = Math.min(1, k * 0.5 / 440), x = far[0] + (OX + 10 - far[0]) * t0, z = far[1] + (OZ + 26 - far[1]) * t0, d = Math.hypot(x - OX, z - OZ - 30); C.set([x, OY + 3, z, OX + 10, OY + 4, OZ + 40]); const t = performance.now(); w.update(x, z, 1 / 60); const ms = performance.now() - t; list.push(ms); frames++; if (ms > 50) over++; if (ms > worst) { worst = ms; at = [Math.round(d), w.hill.stats.maxStep]; } if (built === null && H.stats.uploads > idle.uploads) built = Math.round(d); if (k % 20 === 0) S.draw(); await C.wait(4); if (t0 === 1 && H.stats.ready && k > 1000) break; }
+    list.sort((a, b) => a - b); const s = H.stats; return {atRest: idle, firstRoomAtMetres: built, frames, longestUpdateMs: C.r(worst), at, over50ms: over, p99: C.r(list[Math.floor(frames * 0.99)]), halls: {ready: s.ready, rooms: s.rooms, longestUploadMs: C.r(s.worstUploadMs), longestSliceMs: C.r(s.worstSliceMs || 0), vertices: s.vertices}};
+}"""
+
+
+def arrive(a, profile):
+    ctx, page, errors, _ = session(a, profile, viewport=(320, 148))
+    r = page.evaluate(ARRIVE)
+    ctx.close()
+    return r['halls']['ready'] and r['atRest']['rooms'] == 0 and (r['firstRoomAtMetres'] or 999) <= 175 and r['halls']['longestUploadMs'] <= 50 and not errors, dict(**r, errors=errors[:3])
+
+
+LEAVE = """async () => {
+    const w = __VH.world2, i = __VH.renderer.info.memory, rows = [], {OX, OZ, OY} = Q.plan; for (let k = 0; k < 5; k++) { await Q.ready(); const v = [OX + 10, OY + 2.5, OZ + 36, OX + 10, OY + 5, OZ + 58]; await C.view(v); S.draw(); S.draw(); const inside = [i.geometries, i.textures, Q.halls().stats.rooms]; C.set([1500, 60, -900, 1400, 40, -900]); w.prime(1500, -900); for (let n = 0; n < 3000 && ['hill', 'resort', 'old', 'uptown', 'cbd'].some(k => w[k] && w[k].state !== 'idle'); n++) { w.update(1500, -900, 1 / 60); await C.wait(1); } S.draw(); rows.push([w.hill.state, ...inside, i.geometries, i.textures, Q.halls().stats.rooms, Q.halls().stats.walls, __VH.physicsWorld.bodies.length]); } return rows;
+}"""
+
+
+def leave(a, profile):
+    ctx, page, errors, _ = session(a, profile, viewport=(320, 148))
+    r = page.evaluate(LEAVE)
+    ctx.close()
+    return all(q[0] == 'idle' and q[3] and not q[6] and not q[7] for q in r) and r[1][4:] == r[-1][4:] and not errors, dict(columns='state; geometries, textures, rooms inside; geometries, textures, rooms, walls, bodies after leaving', rows=r, errors=errors[:3])
+
+
+# The mountain as it is by default, near the castle: what is there, what stops one, where one stands, what a place is called.
+SHUT = """async () => {
+    const w = __VH.world2, L = await import('/js/world2/hill/land.js'), {CASTLE, HIGH} = await import('/js/world2/hill/summit.js'), x0 = CASTLE.x, z0 = CASTLE.z; await C.view([x0 + 10, HIGH + 3, z0 + 18, x0 + 10, HIGH + 5, z0 + 40]); let floors = 0, n = 0; for (let x = -40; x <= 50; x += 0.75) for (let z = -10; z <= 90; z += 0.75) for (const y of [1.2, 11.1, 13.5, 35.8]) { const f = L.floorAt(x0 + x, z0 + z, HIGH + y); if (f !== null) { floors += f; n++; } }
+    const {INPUT} = __VH, P = __VH.PLAYER.body.position; C.foot(x0 + 10, z0 + 27, 0, HIGH); for (let i = 0; i < 260; i++) { __VH.CAM.yaw = 0; INPUT.joyActive = true; INPUT.joyX = 0; INPUT.joyY = -1; H.step(); } INPUT.joyY = 0; const s = w.hill.stats;
+    return {floors, n, triangles: s.triangles, vertices: s.vertices, walls: s.walls, built: s.built, atDoor: [C.r(P.x - x0), C.r(P.z - z0)], place: w.districtAt(x0 + 10, z0 + 30), halls: !!w.hill.halls, teleports: w.PLACES.teleports.map(t => t.id).join(), children: __VH.scene.children.map(o => o.name || o.type).sort().join()};
+}"""
+
+
+def off(a, profile):
+    import subprocess
+    rows, files, bad, base = {}, {}, [], hc.gc.merge_base()
+    changed = subprocess.run(['git', 'diff', '--name-only', '--diff-filter=M', base, '--', 'js', 'index.html'], capture_output=True, text=True, check=True).stdout.split()
+    for side in ('head', 'main'):
+        seen, new = [], a.browser.new_context
+
+        def patched(**kw):
+            c = new(**kw)
+            c.on('request', lambda q: seen.append(q.url.split('?')[0].split('/', 3)[-1]) if not q.url.startswith('blob:') else None)
+            return c
+        a.browser.new_context = patched
+        try:
+            ctx, page, errors, _ = hc.session(a, profile, query='', viewport=(320, 148), serve={f: base for f in changed} if side == 'main' else None)
+            rows[side] = page.evaluate(SHUT)
+            bad += errors[:2]
+            ctx.close()
+        finally:
+            a.browser.new_context = new
+        files[side] = sorted(set(q for q in seen if 'js/' in q))
+    different = [(k, str(v)[:200], str(rows['main'][k])[:200]) for k, v in rows['head'].items() if rows['main'][k] != v]
+    return not different and files['head'] == files['main'] and not any('palace' in f for f in files['head']) and rows['head']['atDoor'][1] < 33.6 and not bad, dict(different=different, files=len(files['head']), filesDifferent=sorted(set(files['head']) ^ set(files['main'])), values={k: v for k, v in rows['head'].items() if k not in ('children', 'teleports')}, errors=bad)
+
+
+OPEN = """async () => { const w = __VH.world2, L = await import('/js/world2/hill/palace/plan.js'), q = L.SET.library.find(q => q[0] === 'chest'); __VH.teleportTo(L.OX + 10, L.OZ + 26, 0); window.__near = () => { w.update(L.OX + 10, L.OZ + 26, 1 / 60); return w.hill.halls.stats.ready; }; window.__chest = () => { const P = __VH.PLAYER.body.position; P.set(L.OX + q[1], L.OY + q[4] + 1.24, L.OZ + q[2] - 1.2); __VH.PLAYER.body.velocity.set(0, 0, 0); return w.hill.halls.stats.chests; }; return true; }"""
+
+
+def offline(a, profile):
+    device, quality = profile.split('_')
+    ctx = a.browser.new_context(viewport=dict(width=320, height=148), user_agent={'PHONE': 'Android Mobile', 'TABLET': 'iPad', 'DESKTOP': 'Desktop'}[device])
+    page, errors = ctx.new_page(), []
+    page.set_default_timeout(90000)
+    page.on('pageerror', lambda e: errors.append(str(e)[:200]))
+    page.add_init_script("localStorage.setItem('vh_settings', JSON.stringify({quality: '%s', qualityDevice: '%s'}))" % (quality, device))
+    page.goto(a.url + FLAG, wait_until='commit')
+    page.wait_for_function('() => navigator.serviceWorker.controller && window.__VH?.world2?.hill?.halls')
+    page.evaluate(OPEN)
+    page.wait_for_function('() => __near()')
+    cash = page.evaluate('__VH.STATE.cash')
+    page.wait_for_function('() => __chest() === 1')
+    won = page.evaluate('__VH.STATE.cash') - cash
+    want, missing = sorted('./' + str(p) for p in Path('js/world2/hill').glob('**/*.js')), None
+    for _ in range(40):
+        missing = page.evaluate("async files => { const hit = await Promise.all(files.map(f => caches.match(f, {ignoreSearch: true}))); return files.filter((f, i) => !hit[i]); }", want)
+        if not missing:
+            break
+        page.wait_for_timeout(250)
+    ctx.set_offline(True)
+    page.goto(a.url + FLAG, wait_until='commit')
+    page.wait_for_function('() => window.__VH?.world2?.hill?.halls')
+    page.evaluate(OPEN)
+    page.wait_for_function('() => __near()')
+    r = page.evaluate("async () => { const s = __VH.world2.hill.halls.stats, before = __VH.STATE.cash; for (let i = 0; i < 40; i++) { __chest(); await new Promise(r => setTimeout(r, 25)); } return {rooms: s.rooms, vertices: s.vertices, kept: before, wonAgain: __VH.STATE.cash - before, opened: s.chests, saved: __VH.SAVE.palaceChests}; }")
+    ctx.close()
+    return not missing and won == 5000 and r['kept'] == cash + 5000 and r['wonAgain'] == 0 and r['opened'] == 0 and r['rooms'] > 9 and not errors, dict(files=len(want), notCachedAfterOneVisit=missing, won=won, offline=r, errors=errors[:3])
+
+
+GATES = dict(walk=walk, solid=solid, cost=cost, arrive=arrive, leave=leave, off=off, offline=offline, shots=shots, video=video)
 
 
 def main():
