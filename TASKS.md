@@ -1075,3 +1075,5 @@ vh-2026-12-30-02 (D-429): castle interior on by default. T-057 is complete (stag
 T-059 (D-430): northwest desert, spec written; two stages (A land/rock/roads/gateways/sand, B places); not started.
 
 T-060 (D-431): Starlight Park on the southwest plain (all rides and the cable car in first person, other Ferris wheels rideable, visitors and queues), spec written; four stages; not started.
+
+vh-2026-12-30-03 (D-432): T-059 stage A (#632) released behind ?desert=1; owner phone test open. Stage B (places) after it. Found on main, not from T-059: invisible walls cross the cape road near (-707, -1509).
