@@ -8,7 +8,7 @@ import { REGION, WIND } from './plan.js';
 import { inRing, toRing, clamp, ss } from './line.js';
 import { PIECES } from './jobs.js';
 import { CELLS } from './ground.js';
-import { createMaterials, lightMaterials, mirrorSky, tileTexture, bedTexture, packRock, signTexture } from './material.js';
+import { createMaterials, lightMaterials, mirrorSky, tileTexture, bedTexture, packRock, paintSigns, signSize, signTexture } from './material.js';
 import { createSand, placeTexture, sandAt } from './sand.js';
 import { installWind } from './sound.js';
 import { createArena, createBatch } from '../tokyo/arena.js';
@@ -16,7 +16,7 @@ import { createArena, createBatch } from '../tokyo/arena.js';
 const hyp = Math.hypot;
 export const REACH = { load: 700, unload: 950, walls: 13, near: 44, maxWalls: 44, sliceMs: 3 };
 // By profile: how far the full and the middle form of a piece reach, share of the small plants, vertices and indices of the buffer, texels of the rock.
-export const LEVELS = { PHONE_LOW: [16, 110, 0.35, 200e3, 480e3, 512], PHONE_MED: [34, 180, 0.6, 270e3, 560e3, 512], TABLET: [64, 300, 0.9, 400e3, 800e3, 1024], IGPU: [58, 280, 0.9, 400e3, 800e3, 1024], DESKTOP: [120, 480, 1, 640e3, 1250e3, 1024] };
+export const LEVELS = { PHONE_LOW: [16, 110, 0.35, 200e3, 480e3, 512], PHONE_MED: [34, 180, 0.6, 270e3, 640e3, 512], TABLET: [64, 300, 0.9, 400e3, 800e3, 1024], IGPU: [58, 280, 0.9, 400e3, 800e3, 1024], DESKTOP: [120, 480, 1, 640e3, 1250e3, 1024] };
 
 // The roads and the land for the small map.
 export function mapLayer() {
@@ -78,10 +78,10 @@ export function installDesert({ THREE: T, CANNON: C, scene, physicsWorld, profil
     async function build() { const mine = ++gen, it = steps(); for (let v; ;) { const t0 = performance.now(), r = it.next(v); spent(performance.now() - t0, step); if (r.done) return; v = await (r.value || new Promise(next => setTimeout(next, 4))); if (mine !== gen) return; } }
     const picture = name => new Promise((done, no) => { const i = new Image(); i.onload = () => done(i); i.onerror = no; i.src = new URL('../../../textures/polyhaven/rock_face/' + name, import.meta.url).href; }).then(i => i.decode ? i.decode().then(() => i, () => i) : i);
     function* steps() {
-        state = 'loading'; began = performance.now(); step = 'start'; const all = Array.from({ length: PIECES }, (_, i) => i), tables = job('tables', {}, 0), solid = job('solids', {}, 1), far = []; for (let i = 0; i < PIECES; i += 48) far.push(job('pieces', { lod: 2, ids: all.slice(i, i + 48), thin: THIN }, (i / 48) & 1)); yield;
+        state = 'loading'; began = performance.now(); step = 'start'; const all = Array.from({ length: PIECES }, (_, i) => i), tables = job('tables', {}, 0), solid = job('solids', {}, 1), boards = job('signs', { size: signSize(low) }, 1), far = []; for (let i = 0; i < PIECES; i += 48) far.push(job('pieces', { lod: 2, ids: all.slice(i, i + 48), thin: THIN }, (i / 48) & 1)); yield;
         kit = { group: new T.Group(), pieces: all.map(id => ({ id, part: [null, null, null], ask: 0, late: 0, d: 0, b: null, cell: id < CELLS })), far: [], done: [], asked: 0, walls: null, close: [], arena: null, mats: null, textures: [], sand: null, open: false, compiled: false, dirty: true };
         const [colour, relief] = yield Promise.all([picture('rock_face_diff_1k.jpg'), picture('rock_face_nor_gl_1k.jpg')]); step = 'rock'; const M = kit.mats = createMaterials(T, low), U = M.shared; const tex = t => { kit.textures.push(t); return t; }; U.uRock.value = tex(yield* packRock(T, colour, relief, TEXELS, device === 'DESKTOP' ? 8 : device === 'PHONE' ? 1 : 4)); yield;
-        const { tile, size, beds } = yield tables; step = 'tables'; U.uTile.value = tex(tileTexture(T, tile, size)); U.uBeds.value = tex(bedTexture(T, beds)); yield; step = 'signs'; U.uSigns.value = tex(yield* signTexture(T, low)); yield;
+        const { tile, size, beds } = yield tables; step = 'tables'; U.uTile.value = tex(tileTexture(T, tile, size)); U.uBeds.value = tex(bedTexture(T, beds)); yield; step = 'signs'; let sheet = yield boards; if (!sheet) { sheet = document.createElement('canvas'); sheet.width = sheet.height = signSize(low); yield* paintSigns(sheet); } U.uSigns.value = tex(signTexture(T, sheet)); yield;
         step = 'sand'; const place = yield* placeTexture(T); yield; kit.sand = createSand(T, U, profile, place); yield;
         const W = yield solid; step = 'walls'; kit.walls = Array.from({ length: W.length / 7 }, (_, i) => Array.from(W.subarray(i * 7, i * 7 + 7))); yield;
         for (const q of far) for (const v of yield q) kit.far.push(v); state = 'ready'; stats.builds++;
@@ -97,14 +97,14 @@ export function installDesert({ THREE: T, CANNON: C, scene, physicsWorld, profil
     const linked = () => { for (const m of [kit.mats.ground, kit.sand.material]) { const p = renderer.properties?.get(m).programs; if (p) for (const q of p.values()) if (q.isReady && !q.isReady()) return false; } return true; };
 
     // ---- which grade of each piece is wanted, asked for, put into the buffer, let go
-    const outside = (b, x, z) => hyp(Math.max(b[0] - x, 0, x - b[3]), Math.max(b[2] - z, 0, z - b[5])), WANT = [FINE, ROUGH];
+    const outside = (b, x, z) => hyp(Math.max(b[0] - x, 0, x - b[3]), Math.max(b[2] - z, 0, z - b[5])), WANT = [FINE, ROUGH], AHEAD = WANT.map(w => Math.min(36, 8 + w * 0.25));      // asked for that much earlier, let go 14 m later than that
     function release(q, l) { if (q.part[l]) { kit.arena.drop(q.part[l]); q.part[l] = null; kit.dirty = true; } }
     let turn = 0; function sweep(x, z) {
-        let pending = kit.far.length + kit.done.length + kit.asked; for (const q of kit.pieces) { if (!q.b) continue; const d = q.d = outside(q.b, x, z); for (let l = 0; l < 2; l++) { if (q.part[l]) { if (d > WANT[l] + 50) release(q, l); } else if (d < WANT[l] + 36 && !(q.ask & 1 << l) && kit.asked < 20 && !(q.late > clock)) { q.ask |= 1 << l; kit.asked++; const mine = gen; job('pieces', { lod: l, ids: [q.id], thin: THIN }, turn++ & 1).then(([v]) => { if (mine !== gen) return; kit.asked--; kit.done.push([q, l, v]); }); if (d < WANT[l]) pending++; } } } stats.pending = pending;
+        let pending = kit.far.length + kit.done.length + kit.asked; for (const q of kit.pieces) { if (!q.b) continue; const d = q.d = outside(q.b, x, z); for (let l = 0; l < 2; l++) { if (q.part[l]) { if (d > WANT[l] + AHEAD[l] + 14) release(q, l); } else if (d < WANT[l] + AHEAD[l] && !(q.ask & 1 << l) && kit.asked < 20 && !(q.late > clock)) { q.ask |= 1 << l; kit.asked++; const mine = gen; job('pieces', { lod: l, ids: [q.id], thin: THIN }, turn++ & 1).then(([v]) => { if (mine !== gen) return; kit.asked--; kit.done.push([q, l, v]); }); if (d < WANT[l]) pending++; } } } stats.pending = pending;
     }
     function upload(ms) {
         const t0 = performance.now(); let n = 0; while (kit.far.length && (n === 0 || performance.now() - t0 < ms)) { const v = kit.far.shift(), q = kit.pieces[PIECES - kit.far.length - 1]; q.part[2] = kit.arena.put(v); if (!q.part[2]) stats.overflow++; q.b = v.box[0] < 1e8 ? v.box.map((e, i) => e + (i < 3 ? -2 : 2)) : null; n++; kit.dirty = true; if (!kit.far.length) stats.loadMs = performance.now() - began; }
-        while (kit.done.length && (n === 0 || performance.now() - t0 < ms)) { const [q, l, v] = kit.done.shift(); q.ask &= ~(1 << l); n++; if (q.d > WANT[l] + 50) continue; const p = kit.arena.put(v); if (!p) { stats.overflow++; q.late = clock + 5; continue; } q.part[l] = p; kit.dirty = true; } stats.vertices = kit.arena.V.used; stats.peakVertices = Math.max(stats.peakVertices, stats.vertices); stats.peakIndices = Math.max(stats.peakIndices, kit.arena.I.used);
+        while (kit.done.length && (n === 0 || performance.now() - t0 < ms)) { const [q, l, v] = kit.done.shift(); q.ask &= ~(1 << l); n++; if (q.d > WANT[l] + AHEAD[l] + 14) continue; const p = kit.arena.put(v); if (!p) { stats.overflow++; q.late = clock + 5; continue; } q.part[l] = p; kit.dirty = true; } stats.vertices = kit.arena.V.used; stats.peakVertices = Math.max(stats.peakVertices, stats.vertices); stats.peakIndices = Math.max(stats.peakIndices, kit.arena.I.used);
     }
 
     // ---- the lists of a frame

@@ -6,6 +6,7 @@ import { planPlants, plants, forgetPlants } from './plants.js';
 import { build, solids, forgetProps } from './props.js';
 import { WALLS, wall, BODIES, body, arch, noiseTile, bedTable, TILE } from './rock.js';
 import { Kit } from './shapes.js';
+import { paintSigns } from './material.js';
 
 let ready = false;
 export function forgetDesert() { ready = false; forgetPlants(); forgetProps(); }
@@ -21,5 +22,7 @@ export const JOBS = {
     *start({ state }) { if (state) restore(state); return { value: true }; },
     *pieces({ ids, lod, thin = 1 }) { yield* plan(); const out = []; for (const id of ids) { out.push(piece(id, lod, thin)); yield; } return { value: out, transfer: out.map(b => b.data) }; },
     *solids() { yield* plan(); yield; const L = solids(), A = new Float32Array(L.length * 7); L.forEach((b, i) => A.set(b, i * 7)); return { value: A, transfer: [A.buffer] }; },
+    // null: this browser has no canvas off the page; then index.js paints the signs.
+    *signs({ size }) { const c = typeof OffscreenCanvas === 'undefined' ? null : new OffscreenCanvas(size, size); if (!c || !c.getContext('2d')) return { value: null }; yield* paintSigns(c); const image = c.transferToImageBitmap(); return { value: image, transfer: [image] }; },
     *tables() { const T = Uint8Array.from(noiseTile()), B = Float32Array.from(bedTable()); return { value: { tile: T, size: TILE, beds: B }, transfer: [T.buffer, B.buffer] }; }
 };

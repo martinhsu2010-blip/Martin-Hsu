@@ -26,10 +26,10 @@ vec4 place( vec2 p ) { return texture2D( uPlace, ( p - uBox.xy ) / uBox.zw ); }
 void main() {
     float kind = iC.x, r = iC.y, a = 0.0, wide = 1.0, high = 1.0, up = 0.0, along_ = 0.0, t = uTime; vec3 c = vec3( 0.0 ); vec4 m; vec2 side = vec2( - WIND.y, WIND.x ), q = position.xy, eye = cameraPosition.xz;
     if ( kind < 2.5 ) {
-        // A square of sprites round the eye that the wind carries on; what leaves it on one side comes in on the other.
-        float R = kind < 0.5 ? 150.0 : kind < 1.5 ? 34.0 : 460.0 / uSize, v = ( kind < 0.5 ? 9.0 : kind < 1.5 ? 13.0 : 6.5 ) * ( 0.75 + 0.5 * iB.x ); vec2 p = iA.xy * R + WIND * v * t + side * sin( t * ( 0.3 + iB.y ) + iB.z * 40.0 ) * ( kind < 1.5 ? 1.2 : 5.0 ); p = eye + mod( p - eye + 0.5 * R, R ) - 0.5 * R; m = place( p ); float d = length( p - eye );
+        // A square of sprites round the eye (the fewer they are, the smaller) that the wind carries on; what leaves it on one side comes in on the other.
+        float R = kind < 0.5 ? 150.0 / ( uSize * uSize ) : kind < 1.5 ? 34.0 / uSize : 460.0 / ( uSize * uSize ), v = ( kind < 0.5 ? 9.0 : kind < 1.5 ? 13.0 : 6.5 ) * ( 0.75 + 0.5 * iB.x ); vec2 p = iA.xy * R + WIND * v * t + side * sin( t * ( 0.3 + iB.y ) + iB.z * 40.0 ) * ( kind < 1.5 ? 1.2 : 5.0 ); p = eye + mod( p - eye + 0.5 * R, R ) - 0.5 * R; m = place( p ); float d = length( p - eye );
         a = m.g * smoothstep( 0.5 * R, 0.36 * R, d ) * ( 0.45 + 0.55 * uGust );
-        if ( kind < 0.5 ) { float life = 0.5 + 0.5 * sin( t * ( 0.8 + iB.z ) + iB.w * 40.0 ); wide = ( 3.2 + 5.5 * iB.z ) * uSize; high = ( 0.16 + 0.55 * iB.w * iB.w ) * uSize; up = high * 0.42; along_ = 1.0; a *= 0.80 * life * smoothstep( 1.5, 5.0, d ); }
+        if ( kind < 0.5 ) { float life = 0.5 + 0.5 * sin( t * ( 0.8 + iB.z ) + iB.w * 40.0 ); wide = ( 3.2 + 5.5 * iB.z ) * uSize; high = ( 0.16 + 0.55 * iB.w * iB.w ) * uSize; up = high * 0.42; along_ = 1.0; a *= 0.95 * life * smoothstep( 1.5, 5.0, d ); }
         else if ( kind < 1.5 ) { float h = iB.z * iB.z * iB.z * 2.6; wide = ( 0.12 + 0.24 * iB.w ) * ( 0.6 + 0.4 * uSize ); high = ( 0.012 + 0.012 * iB.y ) * uSize; up = 0.04 + h + 0.12 * sin( t * 7.0 + iB.w * 30.0 ); along_ = 1.0; high *= 1.0 + d * 0.05; a *= 0.85 * smoothstep( 0.6, 1.6, d ); }
         else { float life = 0.5 + 0.5 * sin( t * ( 0.10 + 0.08 * iB.z ) + iB.w * 40.0 ); wide = ( 13.0 + 17.0 * iB.z ) * uSize * ( 0.40 + 0.60 * m.b ); high = ( 3.4 + 5.0 * iB.w ) * uSize * ( 0.55 + 0.45 * m.b ) * ( 0.75 + 0.35 * life ); up = high * 0.62; a *= 0.55 * life * ( 0.55 + 0.45 * m.b ) * smoothstep( wide * 0.7, wide * 2.4, d ); }
         c = vec3( p.x, m.r + up, p.y );

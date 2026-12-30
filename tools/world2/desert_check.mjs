@@ -6,12 +6,8 @@
 // the new mouths on the coast; DS10 the map's navigation knows the roads. Exit code 1 if a gate fails.
 import { readdirSync, readFileSync } from 'node:fs';
 
-globalThis.__DESERT = {};       // resort/plan.js then opens the guard walls of the coast road, as in the game with the flag
-const { hillGround } = await import('../world_preview/hill_ground.js'), at = n => import(`../../js/world2/${n}.js`), { terrain: T, resort } = await hillGround(true);
-const [north, tokyo, west, roadsFile, tokyoNet] = await Promise.all(['north/land', 'tokyo/land', 'westcoast/land', 'roads', 'tokyo/net'].map(at)), before = Int16Array.from(T.heights);
+const { desertGround } = await import('../world_preview/desert_ground.js'), at = n => import(`../../js/world2/${n}.js`), { terrain: T, before, others, resort, north, tokyo } = await desertGround();
 const [D, L, G, J] = await Promise.all(['desert/plan', 'desert/land', 'desert/line', 'desert/jobs'].map(at)), { ROAD, roads, JOINS, older } = D, { along, nearest, heightOn } = G;
-const net = L.cut(north.cut(west.cut(tokyo.cut(roadsFile.ROADS2, roadsFile.JUNCTIONS, roadsFile.DECKS)), T), T), edge = tokyoNet.streets.filter(s => s.id === 'windridge');
-const others = [...net.roads.map(r => ({ id: r.id, half: r.half, pts: r.pts })), ...resort.streets.map(s => ({ id: s.n, half: s.w / 2, pts: s.p.map(p => [p[0], p[2]]), y: s.p.map(p => p[1]) })), ...edge.map(s => ({ id: s.id, half: s.half, pts: s.p }))];
 const dig = () => { T.heights.set(before); J.forgetDesert(); L.dig(T, others); [...J.JOBS.start({ state: null })]; };
 const out = [], gate = (id, ok, rows) => { out.push(!!ok); console.log(`${ok ? 'PASS' : 'FAIL'} ${id}`); for (const [k, v] of Object.entries(rows)) console.log(`   ${k}: ${typeof v === 'string' ? v : JSON.stringify(v)}`); };
 const hyp = Math.hypot, r2 = v => +v.toFixed(2), run = g => { let r; while (!(r = g.next()).done); return r.value; }, hash = A => { let h = 2166136261; const b = new Uint8Array(A.buffer, A.byteOffset, A.byteLength); for (let i = 0; i < b.length; i++) { h ^= b[i]; h = Math.imul(h, 16777619); } return (h >>> 0).toString(16); };

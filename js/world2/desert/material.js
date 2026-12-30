@@ -166,14 +166,17 @@ export function* packRock(T, colour, relief, size, anisotropy) {
     mean /= size * size; const g = 128 / mean, wrap = v => (v + N) % N; for (let i = 0; i < N * N; i++) sum[i] *= g / (cell * cell); for (let y = 0; y < size; y++) { const v = (y + 0.5) / cell - 0.5, j = Math.floor(v), q = v - j; for (let x = 0; x < size; x++) { const u = (x + 0.5) / cell - 0.5, i = Math.floor(u), p = u - i, o = (y * size + x) * 4, m = (sum[wrap(j) * N + wrap(i)] * (1 - p) + sum[wrap(j) * N + wrap(i + 1)] * p) * (1 - q) + (sum[wrap(j + 1) * N + wrap(i)] * (1 - p) + sum[wrap(j + 1) * N + wrap(i + 1)] * p) * q; out[o + 2] = Math.min(255, out[o + 2] * g); out[o + 3] = Math.max(0, Math.min(255, 128 + (m - 128) * 2.2)); } if (y % 128 === 127) yield; }
     const t = new T.DataTexture(out, size, size, T.RGBAFormat); t.wrapS = t.wrapT = T.RepeatWrapping; t.magFilter = T.LinearFilter; t.minFilter = T.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = anisotropy; return once(t);
 }
-// The sheet of signs, painted.
-export function* signTexture(T, low) {
-    const w = low ? 1024 : 2048, h = w, c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'), U = w / SHEET.cols, V = h / SHEET.rows; g.textAlign = 'center'; g.textBaseline = 'middle'; for (const f of ['600 40px "Helvetica Neue", Arial, sans-serif', '700 40px Georgia, "Times New Roman", serif']) { g.font = f; g.fillText('W', 9, 9); yield; }
+// The sheet of signs, painted on the canvas c: by the worker, whose first look for a font holds no frame up.
+export const signSize = low => low ? 1024 : 2048;
+export function* paintSigns(c) {
+    const w = c.width, h = c.height, g = c.getContext('2d'), U = w / SHEET.cols, V = h / SHEET.rows; g.textAlign = 'center'; g.textBaseline = 'middle';
     for (const s of Object.values(SIGNS)) {
         // Drawn as wide as its board is, then pressed into its place on the sheet.
         const [a, b, n, m] = s.at, H = m * V, W = H * s.wide, style = s.style, pad = H * 0.07, L = s.lines; g.save(); g.translate(a * U, b * V); g.scale(n * U / W, 1); g.fillStyle = s.back; g.fillRect(0, 0, W, H); g.strokeStyle = s.ink; g.lineWidth = Math.max(2, H * 0.028); if (style !== 'diamond') g.strokeRect(pad, pad, W - 2 * pad, H - 2 * pad);
         if (style === 'marquee') { g.fillStyle = '#e2a13a'; for (let k = 0; k < 40; k++) for (const e of [0.17, 0.83]) { g.beginPath(); g.arc(W * (0.035 + 0.93 * k / 39), H * e, H * 0.022, 0, 7); g.fill(); } }
         g.fillStyle = s.ink; L.forEach((t, i) => { let e = H * (L.length > 1 ? s.wide > 1.3 ? 0.27 : 0.30 : 0.50); const font = () => { g.font = `${style === 'marquee' ? '700' : '600'} ${Math.round(e)}px ${style === 'marquee' ? 'Georgia, "Times New Roman", serif' : '"Helvetica Neue", Arial, sans-serif'}`; }; font(); while (g.measureText(t).width > W - 3.6 * pad && e > 8) { e *= 0.95; font(); } g.fillText(t, W / 2, H * (L.length > 1 ? 0.33 + 0.35 * i : 0.52)); }); g.restore(); yield;
     }
-    const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.flipY = false; t.generateMipmaps = true; t.minFilter = T.LinearMipmapLinearFilter; t.anisotropy = 4; return t;
+}
+export function signTexture(T, image) {
+    const t = new T.Texture(image); t.needsUpdate = true; t.colorSpace = T.SRGBColorSpace; t.flipY = false; t.generateMipmaps = true; t.minFilter = T.LinearMipmapLinearFilter; t.anisotropy = 4; return t;
 }
