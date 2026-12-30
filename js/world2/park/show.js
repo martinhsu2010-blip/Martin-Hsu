@@ -1,0 +1,115 @@
+// T-060: lights, garlands, fireworks and spray: points of light in one draw each, reckoned in the vertex shader from a clock, so that
+// a frame costs nothing here. Also the figure in the middle of the central square.
+import { TAU, FIREWORKS, LAKES, mix, ss } from './plan.js';
+import { land } from './land.js';
+import { KIND, hex } from './kit.js';
+import { C, PAL } from './shapes.js';
+import { star } from './houses.js';
+import { bed, strip, oval, BLOOMS } from './things.js';
+const { sin, cos, PI } = Math;
+// The heart of the park: Twinkle, a small fox with a star, on a column in a ring of beds and fountain bowls. Its own figure.
+export function heart(K, lod) {
+    const n = lod === 2 ? 10 : 28, stone = hex(0xe6dcc8); K.pen(stone, KIND.WALL, 1); K.lathe(0, 0, [[5.6, -1], [5.6, 0.55], [5.2, 0.6], [5.2, 0.15]], n); K.pen(hex(0x3a9ab8), KIND.WATER, 0); K.disc(0, 0.42, 0, 5.2, n); K.pen(stone, KIND.WALL, 1); K.lathe(0, 0, [[2.3, 0], [2.3, 0.9], [1.7, 1.1], [1.5, 3.6], [2.2, 3.9], [2.2, 4.2], [0, 4.2]], n); K.pen(C.gold, KIND.METAL, 130); for (const y of [1.15, 3.5]) K.lathe(0, 0, [[1.62, y], [1.76, y + 0.1], [1.62, y + 0.2]], n);
+    for (let i = 0; i < 8; i++) { const a = i / 8 * TAU + PI / 8, b = a + TAU / 8 * 0.78, arc = r => Array.from({ length: 6 }, (_, k) => { const t = mix(a, b, k / 5); return [cos(t) * r, sin(t) * r]; }); strip(K, arc(7.0), arc(9.4), BLOOMS[[0, 1, 4, 3][i % 4]], lod, () => 0, 0.42); }
+    const m = lod ? 8 : 16, fox = hex(0xd8a23a), pale = hex(0xf6e6b8); K.push(0, 4.2, 0, PI, 1.35); K.pen(fox, KIND.METAL, 100); for (const s of [-1, 1]) { K.tube([[s * 0.3, 0, 0.12], [s * 0.3, 0.7, 0.05], [s * 0.26, 1.2, 0]], 0.2, m); K.ball(s * 0.3, 0.14, 0.24, 0.24, m, 6, 0.6); } K.ball(0, 1.75, 0, 0.72, m, 9, 1.15); K.pen(pale, KIND.METAL, 100); K.ball(0, 1.7, 0.22, 0.58, m, 9, 1.1); K.pen(fox, KIND.METAL, 100); K.ball(0, 3.0, 0.05, 0.72, m, 9, 0.92); K.push(0, 2.88, 0.55); K.frame([1, 0, 0], [0, 0, 1], [0, -1, 0], [0, 0, 0]); K.lathe(0, 0, [[0.4, 0], [0.24, 0.34], [0.08, 0.62], [0, 0.66]], m); K.pop(); K.pop();
+    for (const s of [-1, 1]) { K.push(s * 0.42, 3.45, 0, 0); K.frame([1, 0, 0], [s * 0.25, 1, 0], [0, 0, 1], [0, 0, 0]); K.lathe(0, 0, [[0.27, 0], [0.16, 0.5], [0, 0.86]], lod ? 5 : 9); K.pop(); K.pop(); K.pen(C.black, KIND.PAINT, 200); K.ball(s * 0.27, 3.1, 0.68, 0.09, 7, 5, 1.4); K.pen(fox, KIND.METAL, 100); } K.pen(C.black, KIND.PAINT, 180); K.ball(0, 2.92, 1.2, 0.09, 7, 5); K.pen(fox, KIND.METAL, 100); K.tube([[-0.6, 2.1, 0.1], [-1.0, 1.8, 0.35], [-0.95, 1.5, 0.6]], 0.17, m); K.tube([[0.6, 2.15, 0.1], [1.05, 2.7, 0.2], [1.25, 3.5, 0.25]], 0.17, m); K.tube([[0, 0.9, -0.5], [0, 0.8, -1.2], [0.1, 1.5, -1.7], [0.1, 2.4, -1.6]], t => 0.18 + 0.36 * sin(t * PI * 0.92), m); K.pen(hex(0xffe070), KIND.LIGHT, 170, 2); star(K, 1.3, 4.25, 0.25, 0.8, 0.2); K.pop(); K.bulb(-1.75, 9.9, -0.33, 1.9, 0xffd860, 2);
+    for (let i = 0; i < 16; i++) { const a = i / 16 * TAU; K.bulb(cos(a) * 5.5, 0.7, sin(a) * 5.5, 0.2, i % 2 ? 0xffd890 : 0x9fdcff, 0); } for (let i = 0; i < 4; i++) K.bulb(cos(i * PI / 2) * 4, 0.8, sin(i * PI / 2) * 4, 0.9, 0xffe0b0, 9); void bed; void oval; void PAL;
+}
+
+const COMMON = `
+attribute vec4 aColour; attribute float aBone;
+uniform highp sampler2D uBones; uniform float uNight, uTime, uPixels;
+varying vec4 vColour; varying float vCore;
+#include <common>
+#include <fog_pars_vertex>
+vec3 placed( vec3 p ) { if ( aBone < - 0.5 ) return p; int b = int( aBone + 0.5 ) * 3; vec4 q = vec4( p, 1.0 ), r0 = texelFetch( uBones, ivec2( b & 127, b >> 7 ), 0 ), r1 = texelFetch( uBones, ivec2( ( b + 1 ) & 127, ( b + 1 ) >> 7 ), 0 ), r2 = texelFetch( uBones, ivec2( ( b + 2 ) & 127, ( b + 2 ) >> 7 ), 0 ); return vec3( dot( r0, q ), dot( r1, q ), dot( r2, q ) ); }`;
+// ---- bulbs: a small ball by day, a ball with a glow by night. Modes: 0 steady, 1 runs round, 2 breathes, 3 flickers, 4-7 shows, 8 lamp, 9 light of a room.
+const GLOW_VERT = `${COMMON}
+void main() {
+    vec4 world = vec4( placed( position ), 1.0 ), mvPosition = viewMatrix * world; float mode = aColour.a, id = float( gl_VertexID ), on = 1.0, size = normal.x;
+    if ( mode > 0.5 && mode < 1.5 ) on = 0.35 + 0.65 * step( 0.34, fract( id * 0.3333 - floor( uTime * 5.0 ) * 0.3333 ) ); else if ( mode > 1.5 && mode < 2.5 ) on = 0.72 + 0.28 * sin( uTime * 1.7 + id ); else if ( mode > 2.5 && mode < 3.5 ) on = 0.55 + 0.45 * sin( uTime * 9.0 + id ) * sin( uTime * 5.3 + id * 1.7 ); else if ( mode > 3.5 && mode < 6.5 ) on = 0.3 + 0.7 * smoothstep( - 0.2, 0.6, sin( uTime * 2.2 - id * 0.35 ) );
+    bool room = mode > 7.5; float glow = room ? 3.4 : 2.7, dist = max( - mvPosition.z, 0.5 ), px = size * glow * uPixels / dist * mix( 0.42, 1.0, uNight ); vColour = vec4( aColour.rgb, on ); vCore = room && mode > 8.5 ? 0.0 : 1.0;
+    if ( uNight < 0.04 && ( mode > 7.5 || px < 1.6 ) ) px = 0.0; float least = 1.5; if ( px < least ) { vColour.a *= max( 0.0, px / least ); px = px > 0.12 ? least : 0.0; }
+    gl_PointSize = min( px, 220.0 ); gl_Position = px > 0.0 ? projectionMatrix * vec4( mvPosition.xyz * ( 1.0 - min( 0.4, size ) / dist ), 1.0 ) : vec4( 2.0, 2.0, 2.0, 1.0 );
+#include <fog_vertex>
+}`;
+const GLOW_FRAG = `
+uniform float uNight; varying vec4 vColour; varying float vCore;
+#include <common>
+#include <fog_pars_fragment>
+void main() {
+    float r = length( gl_PointCoord - 0.5 ) * 2.0, edge = mix( 0.9, 0.30, uNight ), core = smoothstep( edge + 0.12, edge - 0.12, r ) * vCore, halo = pow( max( 0.0, 1.0 - r ), 2.6 ) * uNight; float a = core * mix( 0.85, 0.9, uNight ); if ( a + halo < 0.004 ) discard;
+    vec3 c = vColour.rgb * ( core * mix( 0.55, 2.6, uNight ) + halo * ( vCore > 0.5 ? 0.75 : 0.42 ) ) * vColour.a;
+    gl_FragColor = vec4( c, a * vColour.a );
+#include <tonemapping_fragment>
+#include <colorspace_fragment>
+#ifdef USE_FOG
+    float fogFactor = 1.0 - exp( - fogDensity * fogDensity * vFogDepth * vFogDepth * 0.3 ); gl_FragColor *= 1.0 - fogFactor;
+#endif
+}`;
+// ---- fireworks: a shell is SPARKS stars that share a seed, each with a tail of points (position.z: how far back in it);
+// each shell flies again and again while the show lasts.
+export const SHELLS = 26, SPARKS = 110;
+const FIRE_VERT = `
+attribute vec4 aColour; uniform float uShow, uPixels; uniform vec3 uFrom; varying vec4 vColour;
+#include <common>
+float hash( float n ) { return fract( sin( n * 91.3458 ) * 47453.5453 ); }
+void main() {
+    float shell = position.x, spark = position.y, period = 7.5, t0 = uShow + shell * period / ${SHELLS}.0, turn = floor( t0 / period ), t = t0 - turn * period, s = shell * 7.13 + turn * 3.77, tail = position.z; vec4 mvPosition; float px = 0.0; vColour = vec4( 0.0 );
+    if ( uShow > 0.0 && turn > 0.5 ) {
+        vec3 start = uFrom + vec3( ( hash( s ) - 0.5 ) * 40.0, 0.0, ( hash( s + 1.0 ) - 0.5 ) * 22.0 ), top = start + vec3( ( hash( s + 2.0 ) - 0.5 ) * 160.0, 75.0 + 75.0 * hash( s + 3.0 ), ( hash( s + 4.0 ) - 0.5 ) * 80.0 ); float rise = 1.9, k = hash( s + 5.0 ); vec3 colour = 0.55 + 0.45 * cos( 6.2832 * ( k + vec3( 0.0, 0.33, 0.67 ) ) ), p;
+        if ( t < rise ) { float lag = spark * 0.012, q = clamp( ( t - lag ) / rise, 0.0, 1.0 ); p = mix( start, top, 1.0 - ( 1.0 - q ) * ( 1.0 - q ) ); if ( spark < 14.0 && tail < 0.5 ) { vColour = vec4( vec3( 1.0, 0.72, 0.38 ) * ( 1.0 - spark / 14.0 ), 1.0 ); px = 0.55; } }
+        else {
+            float e = max( 0.0, t - rise - tail * 0.075 * min( 1.0, ( t - rise ) * 1.4 ) ), life = 2.6 + 1.2 * hash( s + 6.0 ), kind = floor( 4.0 * hash( s + 7.0 ) ), z = 1.0 - 2.0 * ( spark + 0.5 ) / ${SPARKS}.0, a = spark * 2.39996, w = sqrt( 1.0 - z * z ); vec3 d = vec3( cos( a ) * w, z, sin( a ) * w ); if ( kind > 2.5 ) d = normalize( vec3( cos( a ), 0.25 * sin( a * 3.0 ), sin( a ) ) + 0.05 * d ); else if ( kind > 1.5 ) d *= 0.55 + 0.45 * step( 0.5, fract( spark * 0.5 ) );
+            float v = 62.0 + 30.0 * hash( s + 8.0 ), drag = 1.7; p = top + d * v * ( 1.0 - exp( - drag * e ) ) / drag - vec3( 0.0, 2.6 * e * e, 0.0 ); float f = clamp( 1.0 - e / life, 0.0, 1.0 ), tw = kind > 0.5 && kind < 1.5 ? 0.5 + 0.5 * sin( e * 40.0 + spark * 7.0 ) : 1.0; vec3 second = 0.55 + 0.45 * cos( 6.2832 * ( k + 0.4 + vec3( 0.0, 0.33, 0.67 ) ) );
+            vColour = vec4( mix( mix( colour, second, step( 0.5, fract( spark * 0.5 ) ) * step( 1.5, kind ) ), vec3( 1.0, 0.95, 0.8 ), smoothstep( 0.35, 0.0, e ) ) * f * f * tw * 3.4 * exp( - tail * 0.62 ), 1.0 ); px = f > 0.0 ? 2.3 - 0.2 * tail : 0.0;
+            if ( spark < 0.5 && tail < 0.5 && e < 0.5 ) { p = top; px = 70.0; vColour = vec4( mix( colour, vec3( 1.0 ), 0.4 ) * 0.5 * ( 1.0 - e * 2.0 ), 1.0 ); }
+        }
+        mvPosition = viewMatrix * vec4( p, 1.0 ); px *= uPixels / max( - mvPosition.z, 1.0 ); gl_PointSize = clamp( px, 1.6, 200.0 );
+    }
+    gl_Position = px > 0.0 ? projectionMatrix * mvPosition : vec4( 2.0, 2.0, 2.0, 1.0 );
+}`;
+const FIRE_FRAG = `
+varying vec4 vColour;
+void main() { float r = length( gl_PointCoord - 0.5 ) * 2.0, a = max( 0.0, 1.0 - r ); gl_FragColor = vec4( vColour.rgb * ( a * a * 1.3 + smoothstep( 0.35, 0.1, r ) ), 0.0 );
+#include <tonemapping_fragment>
+#include <colorspace_fragment>
+}`;
+// ---- spray: drops on their way out of nozzles; lit by colours at night. position: nozzle; normal: speed; aColour: phase, life, size, kind
+const SPRAY_VERT = `
+attribute vec4 aColour; uniform float uTime, uPixels, uNight; varying vec4 vColour;
+#include <common>
+#include <fog_pars_vertex>
+void main() {
+    float life = aColour.y, t = fract( uTime / life + aColour.x ) * life, kind = aColour.w, beat = kind < 0.5 ? 0.62 + 0.38 * sin( uTime * 0.7 + position.x * 0.35 + position.z * 0.2 ) : kind < 1.5 ? 0.72 + 0.28 * sin( uTime * 0.23 ) : 1.0; vec3 v = normal * vec3( sqrt( beat ) ); float e = t * sqrt( beat ); vec3 p = position + normal * vec3( 1.0, 1.0, 1.0 ) * e * sqrt( beat ) - vec3( 0.0, 4.9 * e * e, 0.0 ); if ( kind > 1.5 ) p = position + normal * t + vec3( 0.0, - 2.2 * t * t, 0.0 ); void_( v );
+    vec4 mvPosition = viewMatrix * vec4( p, 1.0 ); float px = aColour.z * ( 0.7 + 0.9 * t / life ) * uPixels / max( - mvPosition.z, 1.0 ); vec3 tint = 0.6 + 0.4 * cos( 6.2832 * ( uTime * 0.03 + position.x * 0.013 + vec3( 0.0, 0.33, 0.67 ) ) );
+    vColour = vec4( mix( vec3( 0.86, 0.93, 0.97 ), tint * 0.95, uNight ), ( kind > 1.5 ? 0.20 : 0.42 ) * smoothstep( 0.0, 0.05, t / life ) * smoothstep( 1.0, 0.72, t / life ) ); if ( p.y < position.y - 0.3 && kind < 1.5 ) vColour.a = 0.0; if ( px < 1.3 ) { vColour.a *= px / 1.3; px = 1.3; } gl_PointSize = min( px, 60.0 ); gl_Position = vColour.a > 0.004 ? projectionMatrix * mvPosition : vec4( 2.0, 2.0, 2.0, 1.0 );
+#include <fog_vertex>
+}`.replace('void main', 'void void_( vec3 v ) {}\nvoid main'), SPRAY_FRAG = `
+uniform float uNight; uniform vec3 uSky, uSunCol; varying vec4 vColour;
+#include <common>
+#include <fog_pars_fragment>
+void main() { float r = length( gl_PointCoord - 0.5 ) * 2.0; float a = vColour.a * smoothstep( 1.0, 0.1, r ); if ( a < 0.004 ) discard; gl_FragColor = vec4( vColour.rgb * ( uSky * 1.1 + uSunCol * 0.55 + uNight * 0.55 ), a );
+#include <tonemapping_fragment>
+#include <colorspace_fragment>
+#include <fog_fragment>
+}`;
+// Nozzles of the lake: a ring, a crown in the middle, arcs along the shore; the fall of the flume; the slides' ends.
+export function nozzles(low, foot) {
+    const N = [], l = LAKES[0], y = land.level.centreWater, drop = (p, v, life, size, kind, n) => { for (let i = 0; i < n; i++) { const j = 0.04 * Math.hypot(...v); N.push([...p, v[0] + (Math.random() - 0.5) * j, v[1] + (Math.random() - 0.5) * j * 0.7, v[2] + (Math.random() - 0.5) * j, (i + Math.random() * 0.6) / n, life, size, kind]); } }, m = low ? 0.4 : 1;
+    const jet = (p, vy, a, vr, kind, n, size = 0.34) => drop(p, [cos(a) * vr, vy, sin(a) * vr], 2 * vy / 9.8, size, kind, Math.round(n * m)); jet([l.x, y, l.z], 21, 0, 0.2, 1, 150, 0.62); for (let i = 0; i < 12; i++) { const a = i / 12 * TAU; jet([l.x + cos(a) * 9, y, l.z + sin(a) * 6.5], 13, a + PI, 1.7, 0, 60, 0.42); } for (let i = 0; i < 22; i++) { const a = i / 22 * TAU; jet([l.x + cos(a) * 32, y, l.z + sin(a) * 17], 8.4, a, -2.6, 0, 34, 0.32); }
+    for (const [x, h, z, r, k] of foot) for (let i = 0; i < 120 * m * k; i++) { const a = Math.random() * TAU, q = Math.random() * r; N.push([x + cos(a) * q, h, z + sin(a) * q, cos(a) * 1.4, 2.2 + 2.6 * Math.random(), sin(a) * 1.4, Math.random(), 1.5, 0.75, 2]); }
+    return N;
+}
+export function createShow(T, { shared, lights, low, foot }) {
+    const points = (n, data, name, order, vert, frag, extra, blend) => { const g = new T.BufferGeometry(); for (const [k, size, a] of data) g.setAttribute(k, new T.BufferAttribute(a, size)); g.boundingSphere = new T.Sphere(new T.Vector3(), 1e5); const m = new T.ShaderMaterial({ name: 'W2 park ' + name, uniforms: { ...T.UniformsUtils.merge([T.UniformsLib.fog]), ...shared, ...extra }, vertexShader: vert, fragmentShader: frag, transparent: true, depthWrite: false, fog: !!blend.fog, ...blend.how }), p = new T.Points(g, m); p.frustumCulled = false; p.matrixAutoUpdate = false; p.raycast = () => {}; p.renderOrder = order; p.name = 'W2 park ' + name; return p; };
+    const over = { blending: T.CustomBlending, blendSrc: T.OneFactor, blendDst: T.OneMinusSrcAlphaFactor, blendSrcAlpha: T.ZeroFactor, blendDstAlpha: T.OneFactor }, n = lights.length / 9, P = new Float32Array(n * 3), N = new Float32Array(n * 3), A = new Float32Array(n * 4), B = new Float32Array(n); for (let i = 0; i < n; i++) { const k = i * 9; P.set(lights.subarray(k, k + 3), i * 3); N[i * 3] = lights[k + 3]; A.set(lights.subarray(k + 4, k + 8), i * 4); B[i] = lights[k + 8]; }
+    const glow = points(n, [['position', 3, P], ['normal', 3, N], ['aColour', 4, A], ['aBone', 1, B]], 'lights', 28, GLOW_VERT, GLOW_FRAG, {}, { fog: true, how: over });
+    const tail = low ? 3 : 7, all = SHELLS * SPARKS * tail, F = new Float32Array(all * 3); for (let i = 0; i < all; i++) { const j = Math.floor(i / tail); F[i * 3] = Math.floor(j / SPARKS); F[i * 3 + 1] = j % SPARKS; F[i * 3 + 2] = i % tail; } const uShow = { value: 0 }, uFrom = { value: new T.Vector3(FIREWORKS.x, land.level.centreWater, FIREWORKS.z) }, fire = points(0, [['position', 3, F], ['aColour', 4, new Float32Array(all * 4)]], 'fireworks', 29, FIRE_VERT, FIRE_FRAG, { uShow, uFrom }, { fog: false, how: over }); fire.visible = false;
+    const Z = nozzles(low, foot), sp = new Float32Array(Z.length * 3), sv = new Float32Array(Z.length * 3), sa = new Float32Array(Z.length * 4); Z.forEach((q, i) => { sp.set(q.slice(0, 3), i * 3); sv.set(q.slice(3, 6), i * 3); sa.set(q.slice(6, 10), i * 4); }); const spray = points(0, [['position', 3, sp], ['normal', 3, sv], ['aColour', 4, sa]], 'spray', 27, SPRAY_VERT, SPRAY_FRAG, {}, { fog: true, how: {} });
+    let began = -1; return { meshes: [glow, fire, spray], materials: [glow.material, fire.material, spray.material], glow, fire, spray, count: n,
+        // hour of the game; clock in seconds. Sparks still fall when the show ends.
+        tick(hour, clock) { const on = hour >= FIREWORKS.from && hour < FIREWORKS.to; if (on && began < 0) began = clock; if (!on || clock < began) began = on ? clock : -1; uShow.value = began < 0 ? 0 : clock - began + 5.5; fire.visible = began >= 0; shared.uFlash.value = fire.visible ? 0.5 + 0.5 * Math.pow(Math.abs(sin(clock * 2.9) * sin(clock * 1.7 + 1)), 3) : 0; return fire.visible; },
+        dispose() { for (const m of [glow, fire, spray]) { m.geometry.dispose(); m.material.dispose(); } } };
+}
+void ss;

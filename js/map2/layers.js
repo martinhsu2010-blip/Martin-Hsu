@@ -63,6 +63,16 @@ export function* compile([kind,m], project) {
             for(const p of m.squares) path(p,3,pavement,0,true);
             for(const p of m.houses) path(p,6,roof,0,true);
             path(m.cable,8,'#b3342b',2);
+        } else if(kind==='park') {
+            // T-060: Starlight Park: lawns, water, squares and paths, the park railway, the race track, houses.
+            path(m.region,0,'rgba(122,176,100,.6)',0,true);
+            for(const p of m.lakes) path(p,3,sea,0,true);
+            path(m.river,3,sea,11,true);
+            for(const p of m.rails) path(p,4,'#8a6f58',2);
+            for(const p of m.kart) path(p,4,'#7d828c',8);
+            for(const p of m.squares) path(p,5,'#e9dcc0',0,true);
+            for(const p of m.paths) path(p,5,'#e9dcc0',9);
+            for(const p of m.houses) path(p,6,roof,0,true);
         }
         else for(const [p] of m.areas) path(p,3,pavement,0,true);
     }
