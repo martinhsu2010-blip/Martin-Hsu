@@ -39,7 +39,7 @@ import town_check as tc
 from hw2_check import Quiet
 
 VIEWS = json.loads((Path(__file__).parent / 'hill_views.json').read_text())
-FLAG = '?hill=1'
+FLAG = '?hill=1&palace=0'      # the mountain alone; palace_check.py has the halls
 
 HELP = """() => {
     const {world2: w, camera, PLAYER, renderer, STATE, skyAtHour, applySkyParams, physicsWorld, INPUT} = __VH, C = window.C = {}, P = PLAYER.body.position;
@@ -181,7 +181,7 @@ BARE = '''() => { const {world2: w, scene, physicsWorld} = __VH, o = {level: 0, 
 
 
 def off(a, profile):
-    pairs = [('plain', '?hill=0&highway=0'), ('noGrow', '?grow=0&hill=1&highway=0'), ('bare', '?world=2&hill=1&highway=0'), ('noUptown', '?uptown=0&hill=1&highway=0')]
+    pairs = [('plain', '?hill=0&highway=0&palace=0'), ('noGrow', '?grow=0&hill=1&highway=0&palace=0'), ('bare', '?world=2&hill=1&highway=0&palace=0'), ('noUptown', '?uptown=0&hill=1&highway=0&palace=0')]
     k, n = part(a)
     pairs, rows, files = pairs[k::n], {}, {}
     for name, query in pairs:

@@ -256,7 +256,7 @@ def off(a, profile):
             return c
         a.browser.new_context = patched
         try:
-            ctx, page, errors, _ = hc.session(a, profile, query='', viewport=(320, 148), serve={f: base for f in changed} if side == 'main' else None)
+            ctx, page, errors, _ = hc.session(a, profile, query='?palace=0', viewport=(320, 148), serve={f: base for f in changed} if side == 'main' else None)
             rows[side] = page.evaluate(SHUT)
             bad += errors[:2]
             ctx.close()
