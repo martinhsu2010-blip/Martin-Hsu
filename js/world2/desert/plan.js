@@ -4,7 +4,7 @@
 //   west    the coast road of the cliff town (../resort, 10 m wide) at (-1418.6, -1180.6), 8.46 m, and at (-1428.4, -1009.8), 6.22 m
 //   main    the coast road C0-C1 of the island (20 m) at (-718.4, -1532.8), 17.6 m
 //   north   the coast road C2-C3 of the island (20 m) at (48.1, -1920), 11.5 m; port-main leaves it 248 m to the west at (-200, -1920)
-//   east    the street "windridge" of the large city (../tokyo, 7 m) at (389, -1325.5), 3.48 m
+//   east    the street "windridge" of the large city (../tokyo, there 10 m wide, 7 m from 70 m on) at (389, -1325.5), 3.48 m
 //   south   the crossing x = -120, z = -880 of downtown (10 m), whose asphalt ends at z = -885, 2.46 m
 //   lanes   two lanes of the island, taken up where they came into the old crossing of Windridge
 import { line, along, nearest, hashed, heightOn, clamp, ss, mix } from './line.js';
@@ -32,11 +32,13 @@ const WAYS = {
     south: [[-120, -978, 5.6], [-120, -940, 4], [-120, -884.6, 2.46]],
     rim: [[-900, -966, 5.8], [-894, -986, 6.6], [-866, -1016, 8.9], [-780, -1056, 15.6], [-640, -1106, 27.5], [-520, -1138, 38], [-430, -1168, 46], [-330, -1186, 51], [-210, -1236, 52], [-110, -1252, 52], [-20, -1218, 50.6], [50, -1192, 46.4], [82, -1170, 43.6], [84, -1140, 41], [52, -1122, 38.2], [-60, -1120, 28.8], [-176, -1108, 18.8], [-238, -1080, 13], [-274, -1040, 9.2], [-283, -995.5, 6.35]]
 };
-export const roads = Object.entries(WAYS).map(([id, P], i) => line(id, i, P, HALF[id], { smooth: 26 })), ROAD = Object.fromEntries(roads.map(r => [r.id, r]));
+// Where the older road that goes on beyond an end comes from: both lie in one line there.
+const BEYOND = { knoll: { from: [-423.4, -1572] }, gate: { from: [217.1, -1570.2] }, main: { to: [401.5, -1319.3] } };
+export const roads = Object.entries(WAYS).map(([id, P], i) => line(id, i, P, HALF[id], { smooth: 26, ...BEYOND[id] })), ROAD = Object.fromEntries(roads.map(r => [r.id, r]));
 // The main street is narrower beyond the crossing and as narrow as the city's street where it ends.
 const hub = nearest(ROAD.main, 236, -1428).q;
 export const HUB = hub;
-export const halfAt = (r, q) => r === ROAD.main ? mix(mix(7, 5.5, ss((q - hub - 14) / 34)), 3.5, ss((q - r.len + 46) / 40)) : r === ROAD.south ? mix(5.5, 5, ss((q - 30) / 40)) : r.half;
+export const halfAt = (r, q) => r === ROAD.main ? mix(mix(7, 5.5, ss((q - hub - 14) / 34)), 5, ss((q - r.len + 46) / 40)) : r === ROAD.south ? mix(5.5, 5, ss((q - 30) / 40)) : r.half;
 // ---- where they meet. The older roads near those places, [half, [x, z, height of the paving]], as their own files have them (desert_check.mjs compares).
 const OLDER = {
     cliffs: [5, [[-1412.63, -1237.31, 8.75], [-1414.25, -1228.44, 8.68], [-1415.63, -1219.5, 8.63], [-1416.63, -1210.56, 8.58], [-1417.38, -1201.63, 8.54], [-1417.94, -1192.63, 8.51], [-1418.44, -1183.63, 8.47], [-1418.81, -1174.63, 8.43], [-1419.19, -1165.63, 8.39], [-1419.63, -1156.63, 8.33], [-1420.13, -1147.63, 8.27], [-1420.69, -1138.63, 8.19], [-1421.19, -1129.63, 8.1]]],

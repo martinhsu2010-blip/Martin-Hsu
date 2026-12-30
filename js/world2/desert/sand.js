@@ -2,8 +2,8 @@
 //   0 streaks   low ribbons that the wind drives along the ground       1 grains   near the eye
 //   2 clouds    wide rolls of dust over the open plain                    3 devils   whirls that wander over the flats
 //   4 puffs     behind wheels and under running feet; their place, way and birth are written once, the shader does the rest
-// What of it a place has says a small texture over the region: height of the ground, how much sand, how open to the wind.
-import { G, S, dry, near, TUNNEL, WIND, ROAD, outside } from './plan.js';
+// What of it a place has says a small texture over the region: height of the ground, how much sand, how open to the wind, how far from paving.
+import { G, S, dry, near, TUNNEL, WIND, ROAD, halfAt, outside } from './plan.js';
 import { land, groundAt, holds, wallAt, roadFloor } from './land.js';
 import { ss, clamp } from './line.js';
 import { mulberry } from '../forest/random.js';
@@ -29,8 +29,8 @@ void main() {
         // A square of sprites round the eye (the fewer they are, the smaller) that the wind carries on; what leaves it on one side comes in on the other.
         float R = kind < 0.5 ? 120.0 / ( uSize * uSize ) : kind < 1.5 ? 34.0 / uSize : 460.0 / ( uSize * uSize ), v = ( kind < 0.5 ? 9.0 : kind < 1.5 ? 13.0 : 6.5 ) * ( 0.75 + 0.5 * iB.x ); vec2 p = iA.xy * R + WIND * v * t + side * sin( t * ( 0.3 + iB.y ) + iB.z * 40.0 ) * ( kind < 1.5 ? 1.2 : 5.0 ); p = eye + mod( p - eye + 0.5 * R, R ) - 0.5 * R; m = place( p ); float d = length( p - eye );
         a = m.g * smoothstep( 0.5 * R, 0.36 * R, d ) * ( 0.45 + 0.55 * uGust );
-        if ( kind < 0.5 ) { float life = 0.5 + 0.5 * sin( t * ( 0.8 + iB.z ) + iB.w * 40.0 ); wide = ( 3.2 + 5.5 * iB.z ) * uSize; high = ( 0.16 + 0.55 * iB.w * iB.w ) * uSize; up = high * 0.42; along_ = 1.0; a *= 0.95 * life * smoothstep( 1.5, 5.0, d ); }
-        else if ( kind < 1.5 ) { float h = iB.z * iB.z * iB.z * 2.6; wide = ( 0.12 + 0.24 * iB.w ) * ( 0.6 + 0.4 * uSize ); high = ( 0.012 + 0.012 * iB.y ) * uSize; up = 0.04 + h + 0.12 * sin( t * 7.0 + iB.w * 30.0 ); along_ = 1.0; high *= 1.0 + d * 0.05; a *= 0.85 * smoothstep( 0.6, 1.6, d ); }
+        if ( kind < 0.5 ) { float life = 0.5 + 0.5 * sin( t * ( 0.8 + iB.z ) + iB.w * 40.0 ); wide = ( 3.2 + 5.5 * iB.z ) * uSize; high = ( 0.16 + 0.55 * iB.w * iB.w ) * uSize; up = high * 0.42; along_ = 1.0; a *= 0.95 * min( m.a, min( place( p + WIND * wide * 0.8 ).a, place( p - WIND * wide * 0.8 ).a ) ) * life * smoothstep( 1.5, 5.0, d ); }
+        else if ( kind < 1.5 ) { float h = iB.z * iB.z * iB.z * 2.6; wide = ( 0.12 + 0.24 * iB.w ) * ( 0.6 + 0.4 * uSize ); high = ( 0.012 + 0.012 * iB.y ) * uSize; up = 0.04 + h + 0.12 * sin( t * 7.0 + iB.w * 30.0 ); along_ = 1.0; high *= 1.0 + d * 0.05; a *= 0.85 * ( 0.5 + 0.5 * m.a ) * smoothstep( 0.6, 1.6, d ); }
         else { float life = 0.5 + 0.5 * sin( t * ( 0.10 + 0.08 * iB.z ) + iB.w * 40.0 ); wide = ( 13.0 + 17.0 * iB.z ) * uSize * ( 0.40 + 0.60 * m.b ); high = ( 3.4 + 5.0 * iB.w ) * uSize * ( 0.55 + 0.45 * m.b ) * ( 0.75 + 0.35 * life ); up = high * 0.62; a *= 0.55 * life * ( 0.55 + 0.45 * m.b ) * smoothstep( wide * 0.7, wide * 2.4, d ); }
         c = vec3( p.x, m.r + up, p.y );
     } else if ( kind < 3.5 ) {
@@ -75,7 +75,7 @@ void main() {
 #include <fog_fragment>
 }`;
 
-// Height, sand and openness, one texel for each point of the grid.
+// Height, sand, openness and distance from paving, one texel for each point of the grid.
 export function* placeTexture(T) {
     const { nx, nz } = G, D = new Uint16Array(nx * nz * 4), half = T.DataUtils.toHalfFloat, C = ROAD.canyon; for (let j = 0, k = 0; j < nz; j++) {
         for (let i = 0; i < nx; i++, k += 4) {
@@ -83,7 +83,8 @@ export function* placeTexture(T) {
             const u = (x - TUNNEL.x) * TUNNEL.tx + (z - TUNNEL.z) * TUNNEL.tz, v = (x - TUNNEL.x) * TUNNEL.nx + (z - TUNNEL.z) * TUNNEL.nz; if (Math.abs(v) < 12) sand *= ss((Math.abs(u) - 40) / 22);
             const L = near(x, z); if (L.some(h => h.d < 13)) { const y = roadFloor(x, z, L); if (y !== null && y > land.H[k / 4]) D[k] = half(y); }      // a road lies above the ground
             for (const h of L) if (h.r === C && h.d < 45) { const w = Math.max(wallAt(h.q, 1), wallAt(h.q, -1)); open = 1 - w * (1 - ss((h.d - 26) / 16)); sand *= 1 - 0.12 * w; }
-            D[k + 1] = half(sand); D[k + 2] = half(open);
+            // Over dark paving a pale ribbon looks like light between the shadows of trees: there it is faint.
+            let e = land.old[k / 4]; for (const h of L) if (h.d < 1e8) e = Math.min(e, h.d - halfAt(h.r, h.q)); D[k + 1] = half(sand); D[k + 2] = half(open); D[k + 3] = half(0.16 + 0.84 * ss((e - 1) / 9));
         } if (j % 6 === 5) yield;
     }
     const t = new T.DataTexture(D, nx, nz, T.RGBAFormat, T.HalfFloatType); t.magFilter = t.minFilter = T.LinearFilter; t.generateMipmaps = false; t.needsUpdate = true; return t;

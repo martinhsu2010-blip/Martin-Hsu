@@ -2,12 +2,12 @@
 //   0 rock      (0, sand on it, -, light that reaches it)                                   rock.js
 //   1 ground    colour = (desert, salt, scrub, light); b = 0 at the rim of the region; a = gravel beside a road
 //   2 asphalt   colour r = metres to the edge of the paving / 12; uv = metres from the middle to the right, along; a = lines (1 middle, 2 left edge, 4 right edge, 8, 16 bar to stop at on the right, left);
-//               b = half its width * 20; c = 255 inside the tunnel
+//               b = half its width * 20; c = 255 inside the tunnel; a + 128: the paving under the roads of the neighbours, grey as theirs
 //   3 solid     colour; a = shine, b = grain, c = 255 inside the tunnel      4 sign: uv in the sheet of signs      5 light: colour; a = 1: by day too
 //   6 plant     colour; a = how much light goes through
-import { BOX, S, G, VERGE, BANK, ROAD, roads, near, halfAt, edgeAt, outside, levelAt, JOINS, dry, saltAt, fbm, rimAt, footAt, CAP, TUNNEL, noise } from './plan.js';
-import { along, clamp, ss, mix, nearest } from './line.js';
-import { land, groundAt, maskAt, oldAt, wallAt, seamY } from './land.js';
+import { BOX, S, G, VERGE, BANK, ROAD, roads, near, halfAt, edgeAt, outside, levelAt, JOINS, older, dry, saltAt, fbm, rimAt, footAt, CAP, TUNNEL, noise } from './plan.js';
+import { along, clamp, ss, mix, nearest, heightOn } from './line.js';
+import { land, groundAt, maskAt, oldAt, wallAt, seamY, linesNear, lineEdge, lineY, beside, capeGap } from './land.js';
 
 const hyp = Math.hypot;
 export const CELL = 64, COLS = Math.ceil((BOX[2] - BOX[0]) / CELL), ROWS = Math.ceil((BOX[3] - BOX[1]) / CELL), CELLS = COLS * ROWS;
@@ -17,12 +17,14 @@ const rim = (x, z) => 255 * ss((maskAt(x, z) - 2) / 40), node = (i, j) => clamp(
 export const tone = (x, z, light = 1) => { const d = dry(x, z), w = clamp(d + (noise(x / 13, z / 13, 60) - 0.5) * 0.55 * 4 * d * (1 - d) + (noise(x / 41, z / 41, 61) - 0.5) * 0.6 * 4 * d * (1 - d), 0, 1); return [w, saltAt(x, z), ss((fbm(x / 95, z / 95, 62) - 0.5) / 0.22), light]; };
 
 const STEPS = [1, 2, 4], C = ROAD.canyon;
+// Under the cape road and the roads of the neighbours lower still: there the paving has a verge of its own (strip).
+const low = (x, z) => { let e = nearest(older.cape, x, z).d - older.cape.half; if (land.lines.length) for (const h of linesNear(x, z)) if (h.d < 30) e = Math.min(e, beside(h, x, z)); for (const r of [ROAD.knoll, ROAD.gate]) e = Math.min(e, hyp(x - r.x[0], z - r.z[0]) - 9); return 1 - ss((e + 1) / 4); };
 // How the walls stand over a place: 0 nothing, 1 squares there stay fine, 2 it cannot be seen (under the rock of the rim).
 function cover(x, z) { const h = near(x, z)[C.i]; if (h.d > 46) return 0; const s = h.o < 0 ? -1 : 1, R = rimAt(h.q, s); if (h.d > R + 3.5 && h.d < R + CAP - 6 && wallAt(h.q, s) > 0.99) return 2; return h.d > footAt(h.q, s) - 9 && h.d < R + CAP + 9 ? 1 : 0; }
 function floor(K, id, lod) {
     const [x0, z0] = boxOfCell(id), s = STEPS[lod], i0 = Math.round((x0 - G.x0) / S), j0 = Math.round((z0 - G.z0) / S), w = 16 / s, P = new Map(), M = (i, j) => i < 0 || j < 0 || i >= G.nx || j >= G.nz ? -9 : land.mask[j * G.nx + i], wet = (i, j) => H(i, j) < -7;
     // Beside older roads and, on coarse squares, beside ours the picture of the ground lies a little lower: no road drowns.
-    const Y = (i, j, fine) => { const x = G.x0 + i * S, z = G.z0 + j * S, k = node(i, j), e = land.old[k]; let y = land.H[k]; if (!fine && s > 1) { let g = e; for (const h of near(x, z)) if (h.d < 1e8) g = Math.min(g, h.d - halfAt(h.r, h.q)); if (g < VERGE + s * 5.5) for (let q = -s; q <= s; q++) for (let p = -s; p <= s; p++) y = Math.min(y, H(i + p, j + q)); } if (e < 3) y -= 0.16 * (1 - ss(e / 3)); return M(i, j) <= 0 ? y - 0.35 : y; };
+    const Y = (i, j, fine) => { const x = G.x0 + i * S, z = G.z0 + j * S, k = node(i, j), e = land.old[k]; let y = land.H[k]; if (!fine && s > 1) { let g = e; for (const h of near(x, z)) if (h.d < 1e8) g = Math.min(g, h.d - halfAt(h.r, h.q)); if (g < VERGE + s * 5.5) for (let q = -s; q <= s; q++) for (let p = -s; p <= s; p++) y = Math.min(y, H(i + p, j + q)); } if (e < 3) y -= 0.16 * (1 - ss(e / 3)); y -= 0.3 * low(x, z); return M(i, j) <= 0 ? y - 0.35 : y; };
     const get = (i, j, fine) => { const k = (j * 4096 + i) * 2 + (fine ? 1 : 0); let v = P.get(k); if (v !== undefined) return v; const x = G.x0 + i * S, z = G.z0 + j * S, gx = (H(i + 1, j) - H(i - 1, j)) / 8, gz = (H(i, j + 1) - H(i, j - 1)) / 8, l = 1 / hyp(gx, 1, gz), dip = (H(i + 2, j) + H(i - 2, j) + H(i, j + 2) + H(i, j - 2)) / 4 - H(i, j); v = K.v([x, Y(i, j, fine), z], [-gx * l, l, -gz * l], x, z, tone(x, z, clamp(0.97 - 0.10 * dip, 0.55, 1)), [1, 0, rim(x, z), 0]); P.set(k, v); return v; };
     const skirt = (a, b, D) => { const low = k => { const f = K.f, o = k * 8, c = K.u, e = o * 4; return K.v([f[o], f[o + 1] - D, f[o + 2]], [K.c[e + 12] / 127, K.c[e + 13] / 127, K.c[e + 14] / 127], f[o], f[o + 2], [c[e + 16] / 255, c[e + 17] / 255, c[e + 18] / 255, c[e + 19] / 255], [1, 0, c[e + 30], 0]); }, r = low(a), t = low(b); K.tri(a, b, t); K.tri(a, t, r); };
     // On a steep slope the coarse squares of a neighbour may lie far lower than ours.
@@ -50,9 +52,11 @@ function ribbon(K, r, from, lod) {
     // The bar to stop at, 0.55 m deep, has rows of its own.
     const bars = lod < 2 ? JOINS.filter(j => j.r === r && j.end !== null).map(j => j.end ? [hi - 5.3, hi - 4.75, 8] : [lo + 4.75, lo + 5.3, 16]) : [], cuts = bars.flatMap(b => b.slice(0, 2));
     for (let q = q0; q < q1 - 0.05;) { const was = q; q = Math.min(q1, q + (meet(q) ? lod === 2 ? 4 : 1.5 : PACE[lod])); if (lod < 2 && [-1, 1].some(v => Math.abs(edgeAt(r, q, v) - edgeAt(r, was, v)) > 0.7)) q = Math.min(q, was + 0.5); if (q1 - q < 0.6) q = q1; for (const c of cuts) if (c > was + 0.02 && c < q) q = c; Q.push(q); }
-    const row = q => { const p = along(r, q), l = 1 / hyp(1, p.g), n = [-p.tx * p.g * l, l, -p.tz * p.g * l], m = meet(q), sink = r !== ROAD.main && m && (q - lo < 9 || hi - q < 9) ? 0.012 : 0; return { q, p, n, m, h: halfAt(r, q), e: [edgeAt(r, q, -1), edgeAt(r, q, 1)], dark: r === ROAD.main ? 255 * inside(q) : 0, at: (o, y) => { const x = p.x + p.nx * o, z = p.z + p.nz * o; return [x, y ?? seamY(r, q, x, z, m ? levelAt(r, q, x, z) : p.y) - sink, z]; } }; };
+    const row = q => { const p = along(r, q); if (q < 0) { p.x += p.tx * q; p.z += p.tz * q; } const l = 1 / hyp(1, p.g), n = [-p.tx * p.g * l, l, -p.tz * p.g * l], m = meet(q), sink = r !== ROAD.main && m && (q - lo < 9 || hi - q < 9) ? q < 0 ? 0.03 : 0.012 : 0; return { q, p, n, m, h: halfAt(r, q), e: [edgeAt(r, q, -1), edgeAt(r, q, 1)], dark: r === ROAD.main ? 255 * inside(q) : 0, at: (o, y) => { const x = p.x + p.nx * o, z = p.z + p.nz * o; return [x, y ?? seamY(r, q, x, z, m ? levelAt(r, q, x, z) : p.y) - sink, z]; } }; };
     const open = (X, o) => { if (!X.m) return 0; const P = X.at(o + Math.sign(o) * 0.4); return others(r, P[0], P[2]) < 0 ? 0.25 : 0; };      // more paving there
-    let A = row(q0); for (let k = 1; k < Q.length; k++) {
+    // Where it goes on from the end of an older lane it begins a little under that.
+    if (q0 === 0 && (r === ROAD.knoll || r === ROAD.gate)) Q.unshift(-1.2);
+    let A = row(Q[0]); for (let k = 1; k < Q.length; k++) {
         const B = row(Q[k]), m = (A.q + B.q) / 2, c = along(r, m), free = s => { if (!A.m && !B.m) return true; const o = s * (halfAt(r, m) + 0.3); return edgeAt(r, m, s) - halfAt(r, m) < 0.25 && others(r, c.x + c.nx * o, c.z + c.nz * o) > 0.1; }, L = free(-1), R = free(1), mid = !A.m && !B.m || others(r, c.x, c.z) > 1.4, stop = bars.reduce((v, b) => m > b[0] && m < b[1] ? b[2] : v, 0), lines = (mid ? 1 : 0) + (L ? 2 : 0) + (R ? 4 : 0) + stop;
         const put = (X, o) => K.v(X.at(o), X.n, o, X.q, [o ? open(X, o) : Math.min(1, (X.e[0] + X.e[1]) / 24), 1, 1, 1], [2, lines, X.h * 20, X.dark]), a = put(A, -A.e[0]), b = put(A, 0), d = put(A, A.e[1]), e = put(B, -B.e[0]), f = put(B, 0), g = put(B, B.e[1]); K.tri(a, b, f); K.tri(a, f, e); K.tri(b, d, g); K.tri(b, g, f);
         // Gravel beside it and the bank down (or up) to the ground.
@@ -77,5 +81,20 @@ function patch(K, j) {
     for (const c of g.cells) { const a = v(c), b = v(c + 1), d = v(c + g.W), e = v(c + g.W + 1); K.tri(a, d, e); K.tri(a, e, b); }
 }
 const spots = new Map(), jOn = j => { if (!spots.has(j)) { const a = along(j.r, j.q); spots.set(j, j.old ? 1e9 : nearest(j.o, a.x, a.z).q); } return spots.get(j); };
-export function ground(K, id, lod) { floor(K, id, lod); for (const [r, a] of blocksOf(id)) { ribbon(K, r, a, lod); if (lod < 2) for (const j of JOINS) if (j.r === r && Math.min(j.q, r.len - 0.01) >= a && Math.min(j.q, r.len - 0.01) < a + BLOCK) patch(K, j); } }
+// The paving under the roads of the neighbours (land.js lay): what one sees while they load, and for good in the bend at the cape road and at the
+// place to stop. 5 cm lower than theirs; a verge on both sides, with which the cape road is edged as well.
+let strips = null; const stripsOf = id => { if (!strips || strips.of !== land.lines) { strips = Array.from({ length: CELLS }, () => []); strips.of = land.lines; for (const r of [...land.lines, older.cape]) for (let a = 0; a < r.len; a += BLOCK) { const p = along(r, Math.min(r.len, a + BLOCK / 2)); if (r !== older.cape || maskAt(p.x, p.z) > 0) strips[cellAt(p.x, p.z)].push([r, a]); } } return strips[id]; };
+function strip(K, r, from, lod) {
+    const cape = r === older.cape, coast = r.id === 'coast', to = Math.min(r.len, from + BLOCK), Q = [from], edge = (q, s) => cape ? r.half : lineEdge(r, q, s); for (let q = from; q < to - 0.05;) { const fine = coast && (q < 66 || Math.abs(q - r.bay) < 44); q = Math.min(to, q + (fine ? [1.5, 2, 4][lod] : PACE[lod])); if (to - q < 0.6) q = to; Q.push(q); }
+    const row = q => {
+        const p = along(r, q), l = 1 / hyp(1, p.g), n = [-p.tx * p.g * l, l, -p.tz * p.g * l], w = [edge(q, -1), edge(q, 1)], y = (x, z) => cape ? heightOn(r, q) : lineY(r, q, x, z), at = o => [p.x + p.nx * o, p.z + p.nz * o];
+        const put = (o, d) => { const [x, z] = at(o); if (coast && q < 70 && capeGap(x, z) < 0.3) d = 0.07; return K.v([x, y(x, z) - d, z], n, o, q, [Math.max(0, Math.min(w[1] - o, o + w[0])) / 12, 1, 1, 1], [2, 128 + (r.id === 'wind' ? 7 : coast && q > 66 ? 6 : 0), r.half * 20, 0]); }, thin = coast && q < 40 ? 0.012 : 0.05;
+        const mid = cape ? [] : [[-w[0], 0.012], [-w[0] / 2, thin], [0, thin], [Math.min(4.9, w[1] / 2), thin], [Math.min(5.3, w[1] * 0.8), 0.012], [w[1], 0.012]].map(([o, d]) => put(o, Math.abs(o) < 5 ? d === 0.012 && q > 66 && w[1] < 5.5 ? thin : d : 0.012));
+        // The verge: gravel, down into the ground.
+        const side = s => { const [x, z] = at(s * w[s < 0 ? 0 : 1]), h = y(x, z), u = coast && q < 10 ? [(p.tx * (q - 10) + p.nx * s * w[0]) / 10, (p.tz * (q - 10) + p.nz * s * w[0]) / 10] : [p.nx * s, p.nz * s]; return [[0, 0.02, 255], [1.7, 0.16, 190], [4.2, 1.5, 0]].map(([o, d, g]) => { const X = x + u[0] * o, Z = z + u[1] * o; return K.v([X, h - d, Z], [u[0] * 0.2, 0.96, u[1] * 0.2], X, Z, tone(X, Z), [1, g, rim(X, Z), 0]); }); };
+        return { mid, side: [side(-1), side(1)] };
+    };
+    let A = row(from); for (let k = 1; k < Q.length; k++) { const B = row(Q[k]); for (let i = 1; i < A.mid.length; i++) { K.tri(A.mid[i - 1], A.mid[i], B.mid[i]); K.tri(A.mid[i - 1], B.mid[i], B.mid[i - 1]); } for (let i = 1; i < 3; i++) { const [a, b] = [A.side[0], B.side[0]], [c, d] = [A.side[1], B.side[1]]; K.tri(a[i], a[i - 1], b[i - 1]); K.tri(a[i], b[i - 1], b[i]); K.tri(c[i - 1], c[i], d[i]); K.tri(c[i - 1], d[i], d[i - 1]); } A = B; }
+}
+export function ground(K, id, lod) { floor(K, id, lod); for (const [r, a] of stripsOf(id)) strip(K, r, a, lod); for (const [r, a] of blocksOf(id)) { ribbon(K, r, a, lod); if (lod < 2) for (const j of JOINS) if (j.r === r && Math.min(j.q, r.len - 0.01) >= a && Math.min(j.q, r.len - 0.01) < a + BLOCK) patch(K, j); } }
 export { groundAt };

@@ -504,7 +504,7 @@ export function installWorld2({ THREE, CANNON, scene, physicsWorld, material, pr
     if (NORTH) NORTH.dig(terrain, { net: NET, flags: FOREST_FLAGS });
     if (HILL) HILL.dig(terrain, RESORT.highway);
     const NET_NORTH = NORTH ? NORTH.cut(NET, terrain) : NET, NET_PALM = EAST ? EAST.cut(NET_NORTH) : NET_NORTH, NETWORK = DESERT ? DESERT.cut(NET_PALM, terrain) : NET_PALM;
-    if (DESERT) DESERT.dig(terrain, [...NETWORK.roads.map(r => ({ half: r.half, pts: r.pts })), ...RESORT.streets.map(s => ({ half: s.w / 2, pts: s.p.map(p => [p[0], p[2]]) })), ...EDGE_TOKYO.map(s => ({ half: s.half, pts: s.p }))]);
+    if (DESERT) DESERT.dig(terrain, [...NETWORK.roads.map(r => ({ id: r.id, half: r.half, pts: r.pts })), ...RESORT.streets.map(s => ({ half: s.w / 2, pts: s.p.map(p => [p[0], p[2]]) })), ...EDGE_TOKYO.map(s => ({ half: s.half0, pts: s.p }))], { coast: [...RESORT.DESERT.start, ...RESORT.streets.find(s => s.n === 'coastN').p], wind: [EDGE_TOKYO[0], TOKYO.linkY] });
     const { heightAt } = terrain;
     // T-037: the streets and terraces of the cliff town lie above the dug terrain. The same function without the flag.
     const coastAt = RESORT ? RESORT.withTown(heightAt) : heightAt, eastAt = TOKYO ? TOKYO.withTown(coastAt) : coastAt, westLand = WEST ? WEST.withTown(eastAt) : eastAt, woodLand = FOREST ? FOREST.withTown(westLand) : westLand, northLand = NORTH ? NORTH.withTown(woodLand) : woodLand, palmLand = EAST ? EAST.withTown(northLand) : northLand, hillLand = HILL ? HILL.withTown(palmLand) : palmLand, plainAt = DESERT ? DESERT.withTown(hillLand) : hillLand;
@@ -606,7 +606,7 @@ export function installWorld2({ THREE, CANNON, scene, physicsWorld, material, pr
     // T-039: the large city, streamed like the cliff town. Alone (?tokyo=1) the game starts beside its great crossing.
     let tokyo = null;
     const loadTokyo = () => import('./tokyo/index.js').then(m => {
-        tokyo = m.installTokyo({ THREE, CANNON, scene, physicsWorld, profile, material: rails.material, sunVector, sunLight, bodyCap, sky, ...(FOREST ? { links: true } : {}) });
+        tokyo = m.installTokyo({ THREE, CANNON, scene, physicsWorld, profile, material: rails.material, sunVector, sunLight, bodyCap, sky, ...(FOREST ? { links: true } : {}), ...(DESERT ? { ends: new Map(EDGE_TOKYO.map(s => [s.id, Object.assign(TOKYO.linkEnds().get(s.id), { bare: true })])) } : {}) });
         PLACES.teleports.push({ id: 'TOKYO', label: tokyo.label, x: tokyo.spawn[0], z: tokyo.spawn[1], h: 0, icon: tokyo.icon });
         drawLand.paint(tokyo.map);
         if (!cbdFlag && !BAY && !RESORT && !flagTown) { [spawn.x, spawn.z] = tokyo.spawn; return tokyo.load(); }

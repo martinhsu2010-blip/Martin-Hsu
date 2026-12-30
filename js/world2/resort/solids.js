@@ -1,7 +1,7 @@
 // T-037: what stops people, cars, swimmers and the camera in the cliff town, from the same plan as the picture.
 // Boxes [x, y, z, half x, half y, half z, turn] and upright prisms, grouped in spots of 28 m, each one static body.
 import { intervals, guarded } from './highway.js';
-import { net, ground, highway } from './land.js';
+import { net, ground, highway, streets, DESERT } from './land.js';
 import { eachGround, THICK, TILES } from './streets.js';
 import { STACKS, ARCH } from './plan.js';
 import { buildLandmarks } from './landmarks.js';
@@ -27,7 +27,12 @@ export function colliders(town) {
         }
     }
     for (const h of town.houses) { const c = spot(h.cx, h.cz); c.prisms.push([h.turn > 0 ? [h.q[1], h.q[0], h.q[3], h.q[2]].flat() : h.q.flat(), h.foot - 0.6, h.top + 0.32]); }
+    // T-059: beyond z = -670 nobody draws the guard walls of the coast road. None may stand across the cape road, in whose middle it begins; where
+    // the desert is, with rails of its own that one can see, none at all.
+    const north = streets.findIndex(s => s.n === 'coastN'), capeAt = (x, z) => { const t = Math.max(0, (704 + x) * -0.4472 + (1504 + z) * -0.8944); return Math.hypot(704 + x + 0.4472 * t, 1504 + z + 0.8944 * t); };
+    const unseen = w => { if (w.st !== north) return false; const x = (w.ax + w.bx) / 2, z = (w.az + w.bz) / 2; return DESERT ? z < DESERT.z : Math.min(capeAt(x, z), capeAt(w.ax, w.az), capeAt(w.bx, w.bz)) < 11; };
     for (const w of town.walls) {
+        if (unseen(w)) continue;
         let t = DEEP[w.kind]; const mx = (w.ax + w.bx) / 2, mz = (w.az + w.bz) / 2, o = net.owner(mx + w.nx * (t + 0.4), mz + w.nz * (t + 0.4)); if (o && o.id !== w.st) t = THICK[w.kind];
         const y = (w.ya + w.yb) / 2, long = Math.hypot(w.bx - w.ax, w.bz - w.az), slope = Math.abs(w.yb - w.ya); void long;
         wall(w.kind, [w.ax + w.nx * t / 2, w.az + w.nz * t / 2], [w.bx + w.nx * t / 2, w.bz + w.nz * t / 2], Math.min(w.foot, y - 0.8 - slope / 2), y + w.high, t / 2);

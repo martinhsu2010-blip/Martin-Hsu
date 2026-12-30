@@ -3,13 +3,13 @@
 //
 // One height field H on the 4 m grid of the island, over the box of plan.js. Where the desert draws its ground (`mask` > 0) the terrain
 // asked by physics is H, and the island's own grid lies below it, for its picture only.
-import { S, G, REGION, MESA, HALF, VERGE, BANK, ROAD, roads, near, outside, levelAt, edgeAt, halfAt, dry, fbm, footAt, rimAt, STEP, CAP, ARCH, BUTTES, RIDGE, TUNNEL, SALT, saltAt, BUTTS, noise } from './plan.js';
-import { along, heightOn, nearest, inRing, toRing, clamp, ss, mix } from './line.js';
+import { S, G, REGION, MESA, HALF, VERGE, BANK, ROAD, roads, older, near, outside, levelAt, edgeAt, halfAt, dry, fbm, footAt, rimAt, STEP, CAP, ARCH, BOX, BUTTES, RIDGE, TUNNEL, SALT, saltAt, BUTTS, noise } from './plan.js';
+import { line, hashed, along, heightOn, nearest, inRing, toRing, clamp, ss, mix } from './line.js';
 
 export const FILES = ['line', 'plan', 'land', 'rock', 'shapes', 'ground', 'plants', 'props', 'material', 'sand', 'sound', 'jobs', 'worker', 'index'].map(f => 'desert/' + f + '.js').concat('forest/random.js', 'tokyo/arena.js', 'cbd/material.js', 'bay/material.js');
 export const SPAWN = [-420, -1512, -Math.PI / 2];
 const hyp = Math.hypot;
-export const land = { H: null, mask: null, old: null, sides: null, digMs: 0 };
+export const land = { H: null, mask: null, old: null, sides: null, lines: [], digMs: 0 };
 const cellOf = (x, z) => x >= G.x0 && z >= G.z0 && x < G.x0 + (G.nx - 1) * S && z < G.z0 + (G.nz - 1) * S;
 const read = (A, x, z) => { const u = (x - G.x0) / S, v = (z - G.z0) / S, i = Math.floor(u), j = Math.floor(v), a = u - i, b = v - j, k = j * G.nx + i, p = A[k], q = A[k + G.nx + 1]; return a > b ? p + (A[k + 1] - p) * a + (q - A[k + 1]) * b : p + (A[k + G.nx] - p) * b + (q - A[k + G.nx]) * a; };      // the triangles of the picture and of the physics
 export const groundAt = (x, z) => read(land.H, x, z), maskAt = (x, z) => cellOf(x, z) ? read(land.mask, x, z) : -99, oldAt = (x, z) => cellOf(x, z) ? read(land.old, x, z) : 64, holds = (x, z) => maskAt(x, z) > 0;
@@ -17,11 +17,37 @@ export const groundAt = (x, z) => read(land.H, x, z), maskAt = (x, z) => cellOf(
 const ours = (x, z) => { if (!cellOf(x, z)) return false; const k = Math.floor((z - G.z0) / S) * G.nx + Math.floor((x - G.x0) / S), M = land.mask; return M[k] > 0 || M[k + 1] > 0 || M[k + G.nx] > 0 || M[k + G.nx + 1] > 0; };
 
 // ---- the older roads that end at those of the desert
+const CAPE = 'C0–C1#0';
 export function cut(net, terrain = null) {
-    const roads = [], P = terrain && terrain.profiles;
+    const roads = [], P = terrain && terrain.profiles, F = terrain && terrain.fills.get(CAPE);
+    // The rail of the cape road (roadmesh.js: where its bed is raised) is open where the main street comes in.
+    if (F) terrain.fills.set(CAPE, F.map((A, side) => { const p = net.roads.find(r => r.id === CAPE).pts, i = p.findIndex(p => Math.abs(p[0] + 718.4) < 1), B = Float32Array.from(A), t = ROAD.main, right = (p[i + 1][0] - p[i][0]) * t.tz[0] - (p[i + 1][1] - p[i][1]) * t.tx[0] > 0; if (right === (side === 1)) for (let k = i - 1; k <= i + 1; k++) B[k] = -99; return B; }));
     for (const r of net.roads) { const b = BUTTS.find(b => b[2] === r.id); if (!b) { roads.push(r); continue; } if (!b[3]) continue; const o = { ...r, pts: r.pts.slice(0, b[3]), to: null }; for (const k of ['context', 'offset', 'exit', 'exitInset', 'rim']) delete o[k]; if (P && P.has(r.id)) P.set(r.id, P.get(r.id).slice(0, b[3])); roads.push(o); }
     const have = new Set(roads.map(r => r.id)); return { ...net, roads, junctions: net.junctions.map(j => ({ ...j, roads: j.roads.filter(id => have.has(id)) })).filter(j => j.roads.length && j.id !== 'Windridge') };
 }
+// The roads of the cliff town and of the large city that go on from ours are drawn by those districts, which load later than this one, sometimes after
+// one has arrived. Until then, and wherever they leave a gap, one sees the paving this district lays under them (ground.js), all along the coast road
+// down to the town and as far as the city's own streets. It also paves two places beside the coast road: the bend in which it comes out of the cape
+// road, KNEE metres long, and a place to stop above the sea. Lines as in line.js; the coast road's begins 10 m before the old one.
+export const KNEE = 34, BAY = { x: -1423, z: -1096, half: 34, taper: 16, deep: 11.5 }; const FILLET = 9, START = 10, THEIRS = START + 30;
+// coast: its points [x, y, z]; wind: the street of the city (tokyo/net.js) and its height q metres along (tokyo/land.js linkY).
+export function lay({ coast, wind: [street, high] }) {
+    const wind = []; for (let i = 0, q = 0; i < street.p.length; i++) { const [x, z] = street.p[i], [u, v] = street.p[i + 1] || [x, z], l = hyp(u - x, v - z), n = Math.max(1, Math.ceil(l / 2)); for (let k = 0; k < n; k++) wind.push([mix(x, u, k / n), mix(z, v, k / n), high(street, q + l * k / n)]); q += l; }
+    const [a, b] = coast, l = hyp(b[0] - a[0], b[2] - a[2]), c = line('coast', 0, [[a[0] - (b[0] - a[0]) / l * START, a[2] - (b[2] - a[2]) / l * START, a[1]], ...coast.filter(p => p[2] < -664).map(p => [p[0], p[2], p[1]])], 5, { bent: false }), m = along(ROAD.main, ROAD.main.len - 4);
+    c.bay = nearest(c, BAY.x, BAY.z).q; const w = line('wind', 1, [[m.x, m.z, m.y], ...wind], 3.5, { bent: false }); land.lines = [c, w]; found = null;
+    // How far the paving goes to either side, every metre: to its edge, or a little way into the cape road.
+    const h = { r: c, d: 0, q: 0, o: 0 }; for (const r of land.lines) r.wide = [-1, 1].map(s => Float32Array.from({ length: Math.ceil(r.len) + 1 }, (_, i) => { const q = Math.min(r.len, i); let v = lineHalf(r, q, s); if (r === c && s > 0 && q > START && q < 70) { const p = along(c, q); h.q = q; for (; v < 40; v += 0.25) { const x = p.x + p.nx * (v + 0.25), z = p.z + p.nz * (v + 0.25); h.d = h.o = v + 0.25; if (capeGap(x, z) < -1.5 || beside(h, x, z) > 0) break; } } return v; })); return land.lines;
+}
+let found = null; export const linesNear = (x, z) => (found ||= hashed(land.lines, [BOX[0], BOX[1], 540, -650], 26))(x, z);
+export const lineHalf = (r, q, s) => r.id !== 'coast' ? 5 - 1.5 * clamp((q - 4) / 70, 0, 1) : q < START ? Math.sqrt(Math.max(0, START * START - (START - q) ** 2)) : s < 0 ? mix(START, 5, ss((q - START) / KNEE)) : 5 + BAY.deep * ss((BAY.half - Math.abs(q - r.bay)) / BAY.taper);
+export const lineEdge = (r, q, s) => { const A = r.wide[s < 0 ? 0 : 1], u = clamp(q, 0, A.length - 1.001), i = Math.floor(u); return mix(A[i], A[i + 1], u - i); };
+export const capeGap = (x, z) => nearest(older.cape, x, z).d - older.cape.half;
+// Metres outside that paving; the inner corner of the bend is round.
+export function beside(h, x, z) { const r = h.r; let e = h.d - lineHalf(r, h.q, h.o < 0 ? -1 : 1); if (h.q >= r.len - 1e-6) return Math.max(e, h.d); if (r.id !== 'coast') return h.q <= 1e-6 ? h.d : e; if (e > 0 && h.o > 0 && h.q > START && h.q < 70) { const f = Math.max(0, capeGap(x, z)); if (e < FILLET && f < FILLET) e = Math.min(e, FILLET - hyp(FILLET - e, FILLET - f)); } return e; }
+// Its height: from that of the cape road, which falls to the north, over into that of the coast road.
+export function lineY(r, q, x, z) { const y = heightOn(r, q); if (r.id !== 'coast' || q > 60) return y; const n = nearest(older.cape, x, z); return mix(heightOn(older.cape, n.q), y, ss((n.d - older.cape.half) / 16)); }
+// What wheels stand on there, where it is not the floor of a neighbour.
+const lineFloor = (x, z) => { if (!land.lines.length) return null; const h = linesNear(x, z)[0]; if (h.d > 40 || h.q >= THEIRS && Math.abs(h.o) < 4.9 || beside(h, x, z) > 0 || h.q < 70 && capeGap(x, z) < 0) return null; return lineY(h.r, h.q, x, z); };
 // Metres to the paving of the nearest older road, up to 64. list: [{ half, pts: [[x, z], ...] }].
 function gaps(list) {
     const A = new Float32Array(G.nx * G.nz).fill(64);
@@ -50,7 +76,28 @@ function heap(x, z) {
 }
 // Metres into a road of ours that goes on where an older one was cut: there the land is ours, close as the end of the older one is.
 const beyondCut = L => { let t = 0; for (const [id, end] of BUTTS) { const h = L[ROAD[id].i]; if (id === 'south' || h.d > halfAt(h.r, h.q) + 5) continue; const v = end ? h.r.len - h.q : h.q; if (v < 16) t = Math.max(t, v); } return t; };
-export function dig(terrain, others) {
+// The island draws its ground in squares of 8 m; on a slope it came through the edges of its own roads by up to 0.4 m, although the finer
+// heights on which wheels stand are right there. Within NEARBY metres of our meetings the corners of such squares are lowered, by DEEP at most:
+// so much only those BESIDE metres from the paving of every road, where no floor of a road depends on them, nearer ones by a hand; none in our
+// own region.
+export const NEARBY = 140, DEEP = 1.3, BESIDE = 4.3;
+export function clearOf({ heights, quantum, offset, GRID: I, profiles }, roads) {
+    const T = [[ROAD.knoll, 0], [ROAD.gate, 0], [ROAD.north, 195], [ROAD.north, 1e9], [ROAD.main, 0]].map(([r, q]) => along(r, q)), done = new Map(), y = k => offset + quantum * heights[k], here = [];
+    for (const o of roads) { const P = o.id && profiles.get(o.id); if (P && P.length === o.pts.length) for (let n = 1; n < o.pts.length; n++) { const [a, b] = o.pts[n - 1], [c, d] = o.pts[n]; if (T.some(t => hyp(t.x - a, t.z - b) < NEARBY + 20)) here.push({ a, b, c, d, l: hyp(c - a, d - b), y0: P[n - 1], y1: P[n], half: o.half, in_: T.some(t => hyp(t.x - a, t.z - b) < NEARBY) }); } }
+    const aside = (x, z) => { let e = 1e9; for (const s of here) { const u = clamp(((x - s.a) * (s.c - s.a) + (z - s.b) * (s.d - s.b)) / (s.l * s.l), 0, 1); e = Math.min(e, hyp(x - s.a - (s.c - s.a) * u, z - s.b - (s.d - s.b) * u) - s.half); } return e; }, free = new Map();
+    const corners = (X, Z) => [[X, Z], [X + 8, Z], [X, Z + 8], [X + 8, Z + 8]].map(([x, z]) => (z - I.z0) / 4 * I.nx + (x - I.x0) / 4), seen = ([A, B, C, D], s, t) => s + t <= 1 ? A + (B - A) * s + (C - A) * t : D + (C - D) * (1 - s) + (B - D) * (1 - t);      // as clipmap.js cuts the square
+    const lower = (k, to) => { if (!free.has(k)) { const x = I.x0 + k % I.nx * 4, z = I.z0 + Math.floor(k / I.nx) * 4; const e = aside(x, z); free.set(k, inRing(REGION, x, z) ? 0 : e > BESIDE ? DEEP : e > 1.5 ? 0.22 : 0); } if (!free.get(k)) return; if (!done.has(k)) done.set(k, y(k)); to = Math.max(to, done.get(k) - free.get(k)); if (to < y(k)) heights[k] = Math.floor((to - offset) / quantum); }, squares = new Set();
+    for (let pass = 0; pass < 6; pass++) for (const s of here) if (s.in_) for (let u = 0; u < 1; u += 0.125) for (let e = -1; e <= 1; e += 0.2) {
+        const x = s.a + (s.c - s.a) * u - (s.d - s.b) / s.l * e * (s.half - 0.3), z = s.b + (s.d - s.b) * u + (s.c - s.a) / s.l * e * (s.half - 0.3), top = mix(s.y0, s.y1, u) - 0.01, X = Math.floor(x / 8) * 8, Z = Math.floor(z / 8) * 8, p = (x - X) / 8, q = (z - Z) / 8;
+        const K = corners(X, Z), Y = K.map(y), h = seen(Y, p, q); if (h <= top) continue; squares.add(X + ',' + Z); const W = p + q <= 1 ? [1 - p - q, p, q, 0] : [0, 1 - q, 1 - p, p + q - 1]; let sum = 0; K.forEach((k, m) => { if (free.get(k) !== 0 && Y[m] > top) sum += W[m] ** 2; }); if (sum > 1e-4) K.forEach((k, m) => { if (W[m] > 0.02 && Y[m] > top) lower(k, Y[m] - (h - top) * W[m] / sum); });
+    }
+    // The heights between those corners follow, so that one stands on what one sees.
+    for (const [k] of [...done]) { const x = I.x0 + k % I.nx * 4, z = I.z0 + Math.floor(k / I.nx) * 4; for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) if (i || j) { const u = x + i * 4, v = z + j * 4, X = Math.floor(u / 8) * 8, Z = Math.floor(v / 8) * 8; lower(k + j * I.nx + i, seen(corners(X, Z).map(y), (u - X) / 8, (v - Z) / 8) + 0.02); } }
+    for (const [k, was] of done) if (y(k) > was - 0.5 * quantum) done.delete(k); land.lowered = done; return done.size;
+}
+// next: the lines of the neighbours, for lay(); without it those of the last time stay.
+export function dig(terrain, others, next = null) {
+    if (next) lay(next);
     const t0 = performance.now(), { heights, quantum, offset, GRID: I, heightAt: was } = terrain, { nx, nz } = G, K = nx * nz, node = (i, j) => (j + (G.z0 - I.z0) / S) * I.nx + i + (G.x0 - I.x0) / S, H = new Float32Array(K), M = new Float32Array(K), Own = new Float32Array(K), E = gaps(others), C = ROAD.canyon;
     for (let j = 0, k = 0; j < nz; j++) for (let i = 0; i < nx; i++, k++) { const x = G.x0 + i * S, z = G.z0 + j * S; Own[k] = offset + quantum * heights[node(i, j)]; M[k] = (inRing(REGION, x, z) ? 1 : -1) * toRing(REGION, x, z); }
     const low = plains(Own, M);
@@ -75,6 +122,12 @@ export function dig(terrain, others) {
         for (const h of near(x, z)) { if (h.d > 1e8) continue; const e = outside(h, x, z) - VERGE, y = levelAt(h.r, h.q, x, z), far = clamp(6 + 1.7 * Math.abs(H[k] - y), 6, 30), f = e <= 0 ? 1 : 1 - ss(e / far); if (f <= 0) continue; const w = f / Math.max(0.35, e + 0.35) ** 2; W += w; Y += w * y; keep *= 1 - f; close = Math.min(close, e); }
         if (W > 0) { const f = ss((E[k] - 0.5) / 5); H[k] = mix(H[k], mix(Y / W, H[k], keep), f); if (close < 7) H[k] -= 0.62 * (1 - ss((close - 0.4) / 6)) * ss((M[k] - 1) / 5) * f; }
     }
+    // The bend at the cape road and the place to stop: a bed for each.
+    if (land.lines.length) for (let j = 0, k = 0; j < nz; j++) for (let i = 0; i < nx; i++, k++) {
+        const x = G.x0 + i * S, z = G.z0 + j * S, h = M[k] > 0 ? linesNear(x, z)[0] : null; if (!h || h.d > 40) continue; const r = h.r, here = Math.max(1 - ss((h.q - START - KNEE - 6) / 14), h.o > 0 ? ss((BAY.half + 14 - Math.abs(h.q - r.bay)) / 12) : 0) * (h.q < 70 ? ss(capeGap(x, z) / 2.5) : 1); if (here <= 0) continue;
+        const e = beside(h, x, z), y = lineY(r, h.q, x, z) - 0.07; H[k] = mix(H[k], y, here * (e <= 1.6 ? 1 : 1 - ss((e - 1.6) / clamp(4 + 1.7 * Math.abs(H[k] - y), 5, 24)))); E[k] = Math.min(E[k], e);
+    }
+    clearOf(terrain, others);
     Object.assign(land, { H, mask: M, old: E });
     land.sides = roads.map(r => [-1, 1].map(s => { const n = Math.ceil(r.len), A = new Float32Array(n + 1); for (let i = 0; i <= n; i++) { const q = Math.min(i, r.len), a = along(r, q), o = s * (edgeAt(r, q, s) + VERGE + BANK), x = a.x + a.nx * o, z = a.z + a.nz * o; A[i] = cellOf(x, z) ? groundAt(x, z) : was(x, z); } return A; }));
     // The island's own grid, now for the picture alone, lies lower: under the lowest ground within reach of a coarse ring of the clipmap.
@@ -87,8 +140,8 @@ export function dig(terrain, others) {
     terrain.hueHeight = (x, z, h) => { const i = Math.round((x - G.x0) / S), j = Math.round((z - G.z0) / S); return i >= 0 && j >= 0 && i < nx && j < nz && M[j * nx + i] > 0 ? Own[j * nx + i] : h; };
     land.digMs = performance.now() - t0; return land;
 }
-export const state = () => ({ H: land.H, mask: land.mask, old: land.old, sides: land.sides });
-export const restore = s => Object.assign(land, s);
+export const state = () => ({ H: land.H, mask: land.mask, old: land.old, sides: land.sides, lines: land.lines });
+export const restore = s => { Object.assign(land, s); found = null; };
 
 // ---- floors. yRef: height of the body that asks; what is above its head is not its floor.
 const sideAt = (r, q, s) => { const A = land.sides[r.i][s < 0 ? 0 : 1], u = clamp(q, 0, A.length - 1.001), i = Math.floor(u); return mix(A[i], A[i + 1], u - i); };
@@ -105,7 +158,7 @@ export const WALL = 9;      // the least height of a wall
 // How much of a wall stands at q: none where another road comes in, or where the land is no higher.
 export function wallAt(q, s) { const C = ROAD.canyon; if (q < 40 || q > C.len - 26) return 0; const a = along(C, q); let f = ss((capY(q, s) - a.y - WALL) / 6); if (f > 0) for (const o of [footAt(q, s), rimAt(q, s), rimAt(q, s) + CAP]) for (const h of near(a.x + a.nx * o * s, a.z + a.nz * o * s)) if (h.r !== C && h.d < 1e8) f = Math.min(f, ss((h.d - halfAt(h.r, h.q) - 5) / 7)); return f; }
 export function floorAt(x, z, yRef = NaN) {
-    if (!land.H || !cellOf(x, z)) return null; const L = near(x, z), road = land.old && oldAt(x, z) < -0.3 && !(beyondCut(L) > 0.05) && !(z > -1704 && z < -1688 && x > 38 && x < 60) ? null : roadFloor(x, z, L);
+    if (!land.H || !cellOf(x, z)) return null; const L = near(x, z), road = lineFloor(x, z) ?? (land.old && oldAt(x, z) < -0.3 && !(beyondCut(L) > 0.05) && !(z > -1704 && z < -1688 && x > 38 && x < 60) ? null : roadFloor(x, z, L));
     if (yRef === yRef) { const c = L[ROAD.canyon.i]; if (c.d < 45) { const s = c.o < 0 ? -1 : 1, R = rimAt(c.q, s); if (c.d > R - 0.8 && c.d < R + CAP) { if (yRef > road + 12 || road === null) { const y = capY(c.q, s); if (yRef > y - 2.2 && wallAt(c.q, s) > 0.6) return Math.max(y, cellOf(x, z) ? groundAt(x, z) : y); } } const u = c.q - ARCH.q; if (Math.abs(u) < ARCH.half) { const y = ARCH.top(c.o); if (y !== null && yRef > y - 2.2) return y; } } }
     return road;
 }
@@ -120,6 +173,6 @@ export function districtAt(x, z) {
 // Trees and street furniture of downtown (cbd/index.js clearRows): none where the grass has ended, none on the road that comes in there.
 export const keepClear = before => Object.assign((kind, x, z) => !!before && before(kind, x, z) || holds(x, z) && (dry(x, z) > 0.3 || near(x, z).some(h => h.d < 1e8 && outside(h, x, z) < 2.5)), { everywhere: true });
 // Plants of a neighbour (points of `stride` numbers, x y z first) on land that the desert has reshaped: down below on its roads, else on the new ground.
-export function settle(P, stride, gap) { for (let i = 0; i < P.length; i += stride) { const x = P[i], z = P[i + 2]; if (!holds(x, z)) continue; let d = 1e9; for (const h of near(x, z)) if (h.d < 1e8) d = Math.min(d, outside(h, x, z)); const y = groundAt(x, z); if (d < gap) P[i + 1] = -500; else if (Math.abs(P[i + 1] - y) > 0.12) P[i + 1] = y - 0.05; } return P; }
+export function settle(P, stride, gap) { for (let i = 0; i < P.length; i += stride) { const x = P[i], z = P[i + 2], own = holds(x, z); let d = 1e9; for (const h of near(x, z)) if (h.d < 1e8) d = Math.min(d, outside(h, x, z)); const y = groundAt(x, z); if (d < gap) P[i + 1] = -500; else if (own && Math.abs(P[i + 1] - y) > 0.12) P[i + 1] = y - 0.05; } return P; }
 // Metres to a way of the desert, for the sand under the wheels: 0 on the paving.
 export { ROAD, roads, along, nearest, HALF };
