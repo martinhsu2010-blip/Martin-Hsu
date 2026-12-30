@@ -127,10 +127,12 @@ export function clipmap(T, scene, terrain) {
         for (let j = 0, p = 0; j < SIDE; j++) {
             const z = cz + (j-32)*cell;
             for (let i = 0; i < SIDE; i++, p += 9) {
-                const x = cx + (i-32)*cell, h = node(nodeZ(z)*NX+nodeX(x));
+                const x = cx + (i-32)*cell; let h = node(nodeZ(z)*NX+nodeX(x));
                 const n = normalAt(x,z);
                 a[p] = x; a[p+1] = h; a[p+2] = z;
                 a[p+3] = n.x; a[p+4] = n.y; a[p+5] = n.z;
+                // T-059: the ground under the desert is lowered; its colour goes by the height it had.
+                if (terrain.hueHeight) h = terrain.hueHeight(x, z, h);
                 // Linear RGB. Steep slopes override the elevation bands at cliffs.
                 const rock = unit((1-n.y-.035)*8);
                 const sand = unit((2.5-h)/1.5)*(1-rock);

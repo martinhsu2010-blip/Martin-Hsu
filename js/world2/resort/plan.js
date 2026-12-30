@@ -23,6 +23,7 @@ export const STACKS = [[-1668, -292, 9, 21, 1], [-1684, -312, 6, 13, 2], [-1652,
 export const ARCH = { x: -1640, z: 208, ry: 0.35, span: 17, h: 19 };
 export const BEACHES = [{ x: -1600, z: 314, r: 46 }, { x: -1606, z: -522, r: 42 }];
 
+const GAPS = [[-1418.6, -1180.6, 16.5, 1, 0.04], [-1428.4, -1009.8, 14, 0.99, -0.11]];      // T-059: ends of the canyon road and of the flats loop (desert/plan.js JOINS)
 let cached = null;
 export const forget = () => { cached = null; };
 export function town() { return cached || (cached = make()); }
@@ -49,6 +50,8 @@ function make() {
     function neighbour(h, right) { const a = right ? h.q[1] : h.q[0], q = right ? 1 : -1, o = houseAt(a[0] + h.ux * q * 0.4 - h.nx * 2, a[1] + h.uz * q * 0.4 - h.nz * 2); return o && o !== h ? o.top : 0; }
 
     // ---- edges of the paving: open where another paving begins, a house front, or a wall
+    // T-059 (?desert=1): the two roads of the desert that meet the coast road need its guard wall open: [x, z, reach, the way they leave].
+    const gaps = globalThis.__DESERT || typeof document === 'undefined' && / desert\b/.test(globalThis.name || '') ? GAPS : null;
     const walls = [], rim = (st, s, q, off) => { const a = along(st, Math.max(0, s - 1.6)), b = along(st, Math.min(st.length, s + 1.6)), c = along(st, s); let dx = b.x - a.x, dz = b.z - a.z; const l = Math.hypot(dx, dz) || 1; return { x: c.x + dz / l * q * (st.half + off), z: c.z - dx / l * q * (st.half + off), nx: dz / l * q, nz: -dx / l * q, y: c.y }; };
     const landY = (x, z) => inZone(x, z) ? ground.at(x, z) : NaN;
     streets.forEach((st, id) => {
@@ -62,6 +65,7 @@ function make() {
                 if (hid.every(v => v)) return;
                 if (hid.some(v => v) && depth < 2) { const k = depth ? 2 : 3; for (let i = 0; i < k; i++) piece(mix(s0, s1, i / k), mix(s0, s1, (i + 1) / k), depth + 1); return; }
                 if (hid[1]) return;
+                if (gaps && out) for (const [x, z, r, dx, dz] of gaps) { const c = rim(st, m, q, 0); if (c.nx * dx + c.nz * dz < 0.3) continue; if (s1 - s0 > 1.6 && Math.hypot(c.x - x, c.z - z) < r + 8) { for (let i = 0; i < 4; i++) piece(mix(s0, s1, i / 4), mix(s0, s1, (i + 1) / 4), depth); return; } if (Math.hypot(c.x - x, c.z - z) < r) return; }
                 const A = rim(st, s0, q, 0), B = rim(st, s1, q, 0), M = rim(st, m, q, 1.5), ya = net.heightAt(A.x - A.nx * 0.05, A.z - A.nz * 0.05) ?? A.y, yb = net.heightAt(B.x - B.nx * 0.05, B.z - B.nz * 0.05) ?? B.y, sea = st.k === 'prom' && Math.hypot(M.x + 1590, (M.z + 30) / 0.85) < 176 || st.k === 'mole';
                 let g = landY(M.x, M.z); if (g !== g) g = isDeck(id, M.x, M.z) ? -30 : (ya + yb) / 2 - 0.3;
                 const y = (ya + yb) / 2, drop = y - g; let kind, high, foot;
@@ -165,7 +169,7 @@ function make() {
     for (const b of BEACHES) for (let i = 0; i < 90; i++) { const a = rnd() * TAU, d = Math.sqrt(rnd()) * b.r * 0.8, x = b.x + Math.cos(a) * d, z = b.z + Math.sin(a) * d, h = ground.inside(x, z) ? ground.at(x, z) : -9; if (h < 0.7 || h > 3 || !clear(x, z, 2) || net.depth(x, z) > -1.2) continue; if (!shores) { add('parasol', x, z, 0, i % 5, h); add('sunbed', x + 1.1, z + 0.3, 1.4, 0, ground.at(x + 1.1, z + 0.3)); add('sunbed', x - 1.1, z + 0.3, 1.4, 0, ground.at(x - 1.1, z + 0.3)); } take(x, z, 2.2); }
 
     const T = fromText(TREES), trees = []; // T-050 (?grow=1): where downtown's West Park has cut the back of the hill the old wood is gone; index.js names the worker after the line.
-    const east = Number(/^woods:(-?\d+)(?: shores)?(?: highway)?(?: hill)?$/.exec(globalThis.__VH_WOODS || globalThis.name || '')?.[1] ?? Infinity);
+    const east = Number(/^woods:(-?\d+)(?: shores)?(?: highway)?(?: desert)?(?: hill)?$/.exec(globalThis.__VH_WOODS || globalThis.name || '')?.[1] ?? Infinity);
     for (let i = 0; i < T.length; i += 6) if (T[i + 1] / 10 < east) trees.push([T[i], T[i + 1] / 10, T[i + 2] / 50, T[i + 3] / 10, T[i + 4] / 100, T[i + 5] / 100]);
     if (HILL) { const free = trees.filter(t => net.depth(t[1], t[3], id => streets[id]?.n !== 'hillS') < -1.4); trees.length = 0; trees.push(...free); }
     for (const [x, yy, z, ry, k] of props.tree) trees.push([k, x, yy, z, k === 0 ? 0.8 : 0.7, ry]);
