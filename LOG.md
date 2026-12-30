@@ -298,3 +298,4 @@
 2026-12-30: released vh-2026-12-30-01: castle interior (#626, D-428).
 2026-12-30: released vh-2026-12-30-02: castle interior on by default (D-429).
 2026-12-30: T-059 desert spec and concept pictures (D-430).
+2026-12-30: T-060 theme park spec and concept pictures (D-431).

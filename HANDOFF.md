@@ -233,3 +233,4 @@ T-032 L1 S1 C4 gate (#492, D-353): `tools/world2/check.js` `leak()` takes 60 sam
 2026-12-30 (D-429): `?palace` is now an opt-out.
 
 2026-12-30 (D-430): next map area is the northwest desert, `specs/T-059-claude-impl-prompt.md`.
+2026-12-30 (D-431): theme park on the southwest plain, `specs/T-060-claude-impl-prompt.md` (four stages).

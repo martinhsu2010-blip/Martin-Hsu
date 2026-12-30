@@ -1,0 +1,45 @@
+# Claude-impl prompt — T-060: Starlight Park: a theme park on the southwest plain, rides in first person, and visitors who use it
+
+Martin 2026-12-30 asked for a theme park whose rides can really be ridden, approved the second concept, and added: **fill the whole plain**, **every ride and the cable car in first person with fine interiors**, **other Ferris wheels of the map rideable too**, and **the people, the things and the sense of being there must be thought through**. You are **Claude-impl** (AGENTS.md, Claude implementer). Four stages, **one PR each**, in order, on `claude-impl/T-060-<stage>`, behind `?park=1` (off by default; `?park=0` wins once it is on).
+
+`specs/T-060-park/` holds the concept: `01-plan` layout, `02-air`, `03-night`, `04-gate`, `05-seats` seat views, `reference-park.html` the scene that made them (not runnable in the game; take coordinates and proportions from it). Its buildings, people and hands are crude blocks: the game must be far finer. The park, its name ("Starlight Park"), mascot, signs and music are original; copy no real park's brand, character or tune.
+
+## Where
+World metres, x east, z south: about x -640..400, z 1340..2300, south of the coast road; on today's terrain (a hill about 49 m near (-150, 1900), used by the coaster). The castle mountain west of x = -640, the old town north and Bay City east of x = 416 do not change. Measure the real ends of the existing roads and join them; outside the region the world with and without the flag is identical.
+
+## Layout (all stages build into it)
+A gate with car park on the north, a main street of stalls, a central plaza with fountain lake, loop paths round themed lands, a park railway round everything. **No dead end** in paths, rail or roads. Lands: fairytale (teacups, family coaster, hedge maze, carousel), speed (go-kart track with grandstand, drop tower), water (lazy river, slide tower, wave pool), west (wooden coaster, haunted mansion, saloon-style food), future (pirate ship, chair swing, amphitheatre), centre (steel coaster with a vertical loop, log flume, 80-100 m Ferris wheel, bumper cars, hotel). Every land has its own paving, lamps, planting, buildings, signs and sound. Every gap between paths holds something of its land (food court, small ride, garden, shop); measured: at least 85 % of the land inside the region lies within 25 m of a path, building, ride or designed planting.
+
+## Stage A — land, paths, roads, buildings, scenery, rides standing and moving
+Everything of the layout, solid, with the rides running their motion on their own (empty). Day and night: lamps, garlands, lit rides, and fireworks over the lake at a fixed game time. Signs in English; a map landmark (`?map2=1`) with travel to the gate; the park in `tools/world_preview/island.html` with labels, camera button and regenerated heightmap.
+
+## Stage B — riding, all in first person
+- **One ride system** (extend the pattern of `js/world2/hill/ride.js`): walk to the entrance → prompt "Ride" → sit → restraint closes visibly → start → ride → stop → restraint opens → step out at the exit onto a path. Touch button, keyboard and gamepad. Camera at the rider's eyes; drag / right stick looks round freely, within what a seated head can do. A "get off" is offered only when the ride stands. No falling out, no stuck state: a map journey, reload or lost graphics while riding leaves the player on foot at the exit.
+- **Rides**: steel coaster, wooden coaster, family coaster, Ferris wheel, carousel, drop tower, pirate ship, chair swing, teacups (player may spin the cup), log flume, park train, water slide, go-karts (player drives, lap times, computer opponents), bumper cars (player drives, bumps push and shake).
+- **Cable car**: riding is first person already; bring its interior and hands to the same level.
+- **Other Ferris wheels of the map** (list every one you find, with position): rideable with the same system, cabin level while the wheel turns, with an interior.
+- **Interiors and body**: each vehicle has its own seat, restraint, rails, fittings and number plate, modelled to be seen from 30 cm: bevelled, textured, no bare boxes. The player's arms, hands and legs are the player character's own (same skin and clothes), hands on the bar or wheel, arms up on drops while a button is held. An interior is built when one boards and freed afterwards.
+- **Feel of speed**: camera follows the track with softened roll, head sway from the forces, field of view widening with speed, track-synced rattle, wind sound, clack on the lift, short phone vibration where the browser has it. A comfort setting turns sway, shake and field-of-view change off. No motion may flip the camera abruptly.
+- **Ride photo**: the coasters and drop tower take one picture at the big moment (seen from in front, the player and neighbours), shown at the exit booth.
+
+## Stage C — visitors, staff and queues
+Use the existing people system (`js/world2/people/`): add the place `park` (floor, walk ways, solids, seats, tables), the same counts per profile as a city, `actor.hit()`, reactions and collisions unchanged.
+- **Visitors have a plan, they do not just wander**: come from the car park, pass the gate, choose a ride by how attractive and how full it is, queue, ride, leave by the exit, eat, rest, take a photo, watch, choose again, and go home late. Families, couples and groups of friends walk and wait together and face each other when talking. Children (a smaller body with child proportions, not a shrunk adult if the budget allows) in the fairytale land.
+- **Queues are real**: marked switchback lines; people stand with varied poses (talk, phone, look up at the ride), move up together when a train loads, and **the same people are then seen in the seats**. The player joins the line, moves up with it, and waits at most 25 s; "express pass" skips it.
+- **Seats**: riders on every moving vehicle, also seen from the ground, with arms up and screams on drops; the player's neighbour turns the head, laughs, grips the bar.
+- **Staff in uniform**: gate and ticket sellers, ride operators who check the restraint, give a thumb up and press the button, food and balloon sellers, cleaners, the park's own mascot posing for photos, street performers with a ring of onlookers.
+- **Things people carry**: balloons, ice cream, drinks, popcorn, bags, plush prizes; bins, benches in use, strollers. Instanced.
+- **Time of day**: opening crowd in the morning, fullest in the afternoon, at night fewer children, a parade along the main street (floats on a fixed route, people line the kerb and wave), then everyone looks up at the fireworks.
+- **No strange places**: nobody on rails, water, ride areas, roofs or through fences; checked by script over 10 minutes of game time.
+- Far visitors use the simplified and far forms; only those near have plans in full detail, the rest keep a queue count.
+
+## Stage D — things to do, sound and show
+Tickets and food paid with `STATE.cash` (a free day pass if the player has too little: nobody is locked out); eating and drinking with a short first-person animation; a stamp card for riding everything with a reward; shooting gallery and ring toss at the stalls with plush prizes (the gallery uses its own toy gun, no weapon system yet); haunted-mansion walk-through with timed scares; photo spots. Sound, synthesised or CC0 only, placed in the world so it swells as one approaches: carousel organ with an original tune, coaster roar, water, crowd murmur, stall calls, announcements as text with a chime. Voice recordings are not part of this task: use the existing voice hooks, silent if files are missing.
+
+## Budgets and rules
+- PHONE_LOW / PHONE_MED in the plaza, in a queue and while riding: frame time no worse than 1.25 × downtown on the same profile; report draw calls, triangles, textures and frame times per profile and view. The small scenery is instanced or merged per tile; chunked, built in workers, no hitch over 50 ms on a desktop GPU. Pass flags to workers by the worker `name`, never a query string.
+- Code in `js/world2/park/`. `index.html` is H-W2 locked: only the `T032-WORLD2-INSTALL` block, smallest change; `node tools/test/hw2_lock_check.mjs` must pass. Never edit `sw.js` or docs; list new files for PRECACHE in the PR. Changes to `js/world2/people/` must leave the cities' behaviour unchanged (show by test).
+- `tools/world2/relief_proto.mjs` does not run today (a comment on the south-bay line swallows its closing brace): fix that line if T-059 has not.
+
+## Done when
+`tools/world2/park_check.{mjs,py}` per stage: flag off identical; paths, rail and roads continuous with no dead end; coverage number; every ride boarded, ridden a full cycle and left by script at keyboard and touch, player on foot on a path afterwards; (C) 10-minute crowd run with nobody in a forbidden place and queues that move; budgets reported. Playwright 1.55.0 as CI; wait for all GitHub CI jobs to be green and list each job's result. Each PR includes screenshots from poses like the concept, and a short video (B: every ride from the seat; C: a queue boarding; D: the night show). Do not merge, review or release.
