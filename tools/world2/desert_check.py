@@ -214,13 +214,15 @@ def budget(a, profile):
             v = page.evaluate('v => [v[0], C.floor(v[0], v[2]) + 1.7, v[2], v[3], C.floor(v[0], v[2]) + v[4], v[5]]', v)
         else:
             v = page.evaluate('v => C.eye(v)', VIEWS[name])
-        page.evaluate('v => C.view(v)', v)
+        # The sun's shadow map is drawn round the place looked at, as it is round the player.
+        page.evaluate("""v => { let sun; __VH.scene.traverse(o => { if (o.isDirectionalLight && o.castShadow) sun ||= o; });
+            if (sun) { const t = sun.target, dx = v[0] - t.position.x, dz = v[2] - t.position.z; t.position.x += dx; t.position.z += dz; sun.position.x += dx; sun.position.z += dz; t.updateMatrixWorld(); sun.updateMatrixWorld(); } return C.view(v); }""", v)
         calls, triangles = page.evaluate('() => (C.count(), C.count())')
         ms = round(page.evaluate('C.time(9)'), 1)
         if name in town:
             base.append([name, calls, triangles, ms])
             continue
-        rows.append([name, calls, triangles, ms, *page.evaluate("() => { const d = __VH.world2.desert; d.quiet(true); C.set([P0.x, 0, 0, 1, 1, 1].slice(0, 0).concat(V)); const n = C.count(), t = C.time(9), s = d.stats.triangles; d.quiet(false); return [n[0], C.r(t), s, d.stats.shade]; }".replace('[P0.x, 0, 0, 1, 1, 1].slice(0, 0).concat(V)', json.dumps(v)))])
+        rows.append([name, calls, triangles, ms, *page.evaluate("() => { const d = __VH.world2.desert; d.quiet(true); C.set(VIEW); const n = C.count(), t = C.time(9), s = d.stats.triangles; d.quiet(false); return [n[0], C.r(t), s, d.stats.shade]; }".replace('VIEW', json.dumps(v)))])
     ctx.close()
     worst = max(r[3] for r in base)
     ms = [r[3] for r in rows if r[0] in CANYON] or [0]
