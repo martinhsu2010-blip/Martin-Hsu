@@ -11,7 +11,7 @@ import { HEAD } from './material.js';
 
 const hyp = Math.hypot;
 // By profile: streaks, grains, clouds, sprites of each devil, puffs; size of the sprites. The weakest phone has few and large ones.
-export const AMOUNT = { PHONE_LOW: [80, 110, 12, 18, 90, 1.5], PHONE_MED: [150, 210, 18, 30, 170, 1.2], TABLET: [220, 320, 24, 44, 260, 1.05], IGPU: [220, 320, 24, 44, 260, 1.05], DESKTOP: [420, 760, 38, 64, 420, 1] };
+export const AMOUNT = { PHONE_LOW: [80, 110, 12, 18, 90, 1.5], PHONE_MED: [150, 210, 18, 30, 170, 1.2], TABLET: [280, 380, 24, 44, 260, 1.05], IGPU: [280, 380, 24, 44, 260, 1.05], DESKTOP: [420, 760, 38, 64, 420, 1] };
 const DEVILS = 3, PUFF = 4;
 
 const VERT = `
@@ -27,7 +27,7 @@ void main() {
     float kind = iC.x, r = iC.y, a = 0.0, wide = 1.0, high = 1.0, up = 0.0, along_ = 0.0, t = uTime; vec3 c = vec3( 0.0 ); vec4 m; vec2 side = vec2( - WIND.y, WIND.x ), q = position.xy, eye = cameraPosition.xz;
     if ( kind < 2.5 ) {
         // A square of sprites round the eye (the fewer they are, the smaller) that the wind carries on; what leaves it on one side comes in on the other.
-        float R = kind < 0.5 ? 150.0 / ( uSize * uSize ) : kind < 1.5 ? 34.0 / uSize : 460.0 / ( uSize * uSize ), v = ( kind < 0.5 ? 9.0 : kind < 1.5 ? 13.0 : 6.5 ) * ( 0.75 + 0.5 * iB.x ); vec2 p = iA.xy * R + WIND * v * t + side * sin( t * ( 0.3 + iB.y ) + iB.z * 40.0 ) * ( kind < 1.5 ? 1.2 : 5.0 ); p = eye + mod( p - eye + 0.5 * R, R ) - 0.5 * R; m = place( p ); float d = length( p - eye );
+        float R = kind < 0.5 ? 120.0 / ( uSize * uSize ) : kind < 1.5 ? 34.0 / uSize : 460.0 / ( uSize * uSize ), v = ( kind < 0.5 ? 9.0 : kind < 1.5 ? 13.0 : 6.5 ) * ( 0.75 + 0.5 * iB.x ); vec2 p = iA.xy * R + WIND * v * t + side * sin( t * ( 0.3 + iB.y ) + iB.z * 40.0 ) * ( kind < 1.5 ? 1.2 : 5.0 ); p = eye + mod( p - eye + 0.5 * R, R ) - 0.5 * R; m = place( p ); float d = length( p - eye );
         a = m.g * smoothstep( 0.5 * R, 0.36 * R, d ) * ( 0.45 + 0.55 * uGust );
         if ( kind < 0.5 ) { float life = 0.5 + 0.5 * sin( t * ( 0.8 + iB.z ) + iB.w * 40.0 ); wide = ( 3.2 + 5.5 * iB.z ) * uSize; high = ( 0.16 + 0.55 * iB.w * iB.w ) * uSize; up = high * 0.42; along_ = 1.0; a *= 0.95 * life * smoothstep( 1.5, 5.0, d ); }
         else if ( kind < 1.5 ) { float h = iB.z * iB.z * iB.z * 2.6; wide = ( 0.12 + 0.24 * iB.w ) * ( 0.6 + 0.4 * uSize ); high = ( 0.012 + 0.012 * iB.y ) * uSize; up = 0.04 + h + 0.12 * sin( t * 7.0 + iB.w * 30.0 ); along_ = 1.0; high *= 1.0 + d * 0.05; a *= 0.85 * smoothstep( 0.6, 1.6, d ); }

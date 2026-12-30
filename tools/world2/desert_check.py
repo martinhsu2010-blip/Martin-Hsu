@@ -11,7 +11,7 @@
            puffs under running feet, none outside the region and none in the tunnel
   budget   draws, triangles and frame time in the canyon and at the other views, sand on and off, against downtown on the same profile
            (phones in the canyon: at most 1.25)
-  arrive   coming near for the first time and through the canyon at 30 m/s: longest slice of work, longest update, bodies, overflow
+  arrive   coming near for the first time and through the canyon at 30 m/s (--part: a stretch of the way): longest slice of work, longest update, bodies, overflow
   leave    five visits: nothing is left behind
   black    no black, non-finite or flickering picture, day, dusk and night
   offline  one visit online, then a start without network and a visit
@@ -114,9 +114,9 @@ SAND = """async views => {
 }"""
 
 ARRIVE = """async ([part, parts]) => {
-    const w = __VH.world2, W = C.way(0, part % 2 === 1), h = w.desert; C.set([1500, 60, 900, 1400, 40, 900]); w.prime(1500, 900); for (let i = 0; i < 3000 && h.state !== 'idle'; i++) { w.update(1500, 900, 1 / 60); await C.wait(1); } S.draw(); h.stats.maxSliceMs = 0; h.stats.maxStep = '';
+    const w = __VH.world2, all = C.way(0, false), W = all.slice(Math.floor(all.length * part / parts), Math.floor(all.length * (part + 1) / parts) + 10), h = w.desert; C.set([1500, 60, 900, 1400, 40, 900]); w.prime(1500, 900); for (let i = 0; i < 3000 && h.state !== 'idle'; i++) { w.update(1500, 900, 1 / 60); await C.wait(1); } S.draw(); h.stats.maxSliceMs = 0; h.stats.maxStep = '';
     let worst = 0, at = null, over = 0, frames = 0; const list = [], own = [];
-    for (let u = 0; u < W.length - 9; u += 0.5) { const p = W[Math.floor(u)], q = W[Math.floor(u) + 8], y = C.floor(p[0], p[1]); C.set([p[0], y + 2.2, p[1], q[0], y + 1.5, q[1]]); const t = performance.now(); w.update(p[0], p[1], 1 / 60); const d = performance.now() - t; list.push(d); own.push(h.stats.slices.at(-1) || 0); frames++; if (d > worst) { worst = d; at = p.map(C.r); } if (d > 50) over++; if (frames % 10 === 0) { S.draw(); await C.wait(1); } else if (frames % 2) await C.wait(0); }
+    for (let u = 0; u < W.length - 9; u += 0.5) { const p = W[Math.floor(u)], q = W[Math.floor(u) + 8], y = C.floor(p[0], p[1]); C.set([p[0], y + 2.2, p[1], q[0], y + 1.5, q[1]]); const t = performance.now(); w.update(p[0], p[1], 1 / 60); const d = performance.now() - t; list.push(d); own.push(h.stats.slices.at(-1) || 0); frames++; if (d > worst) { worst = d; at = p.map(C.r); } if (d > 50) over++; if (frames % 24 === 0) { S.draw(); await C.wait(1); } else if (frames % 2) await C.wait(0); }
     list.sort((a, b) => a - b); own.sort((a, b) => a - b); const s = h.stats; return {frames, longestUpdateMs: C.r(worst), at, over50ms: over, p99: C.r(list[Math.floor(frames * 0.99)]), desert: {longestSliceMs: C.r(s.maxSliceMs), slice: s.maxStep, p99: C.r(own[Math.floor(frames * 0.99)]), loadMs: Math.round(s.loadMs), worker: s.worker, bodies: s.peak, dropped: s.dropped, overflow: s.overflow, vertices: s.peakVertices, indices: s.peakIndices}};
 }"""
 
