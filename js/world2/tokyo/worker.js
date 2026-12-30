@@ -1,6 +1,8 @@
 // T-039: plans the city and builds its meshes and pictures off the main thread. Asked by index.js: { id, job, args }.
 import { JOBS } from './jobs.js';
-self.onmessage = ({ data: { id, job, args } }) => {
+import { setLinkEnds } from './land.js';
+self.onmessage = ({ data: { id, job, args, ends } }) => {
+    if (ends) { setLinkEnds(ends); return; }
     try {
         const it = JOBS[job](args || {});
         let r;

@@ -5,9 +5,10 @@ export const clamp = (v, a, b) => v < a ? a : v > b ? b : v, ss = t => { t = cla
 export const inRing = (P, x, z) => { let c = false; for (let a = 0, b = P.length - 1; a < P.length; b = a++) { const p = P[a], q = P[b]; if ((p[1] > z) !== (q[1] > z) && x < (q[0] - p[0]) * (z - p[1]) / (q[1] - p[1]) + p[0]) c = !c; } return c; };
 export const toRing = (P, x, z) => { let d = 1e18; for (let a = 0, b = P.length - 1; a < P.length; b = a++) { const p = P[a], q = P[b], u = q[0] - p[0], v = q[1] - p[1], t = clamp(((x - p[0]) * u + (z - p[1]) * v) / (u * u + v * v || 1), 0, 1); d = Math.min(d, (x - p[0] - t * u) ** 2 + (z - p[1] - t * v) ** 2); } return Math.sqrt(d); };
 
-// Centripetal Catmull-Rom through points [x, z, y], sampled every half metre; y goes along linearly.
-function curve(P) {
-    const e = (a, b) => [2 * a[0] - b[0], 2 * a[1] - b[1], a[2]], Q = [e(P[0], P[1]), ...P, e(P.at(-1), P.at(-2))], out = [];
+// Centripetal Catmull-Rom through points [x, z, y], sampled every half metre; y goes along linearly. from, to: a point [x, z] of the road that
+// goes on beyond an end, so that the two lie in one line there.
+function curve(P, from, to) {
+    const e = (a, b) => [2 * a[0] - b[0], 2 * a[1] - b[1], a[2]], Q = [from || e(P[0], P[1]), ...P, to || e(P.at(-1), P.at(-2))], out = [];
     for (let k = 1; k < Q.length - 2; k++) {
         const [a, b, c, d] = [Q[k - 1], Q[k], Q[k + 1], Q[k + 2]], t1 = Math.sqrt(hyp(b[0] - a[0], b[1] - a[1])), t2 = t1 + Math.sqrt(hyp(c[0] - b[0], c[1] - b[1])), t3 = t2 + Math.sqrt(hyp(d[0] - c[0], d[1] - c[1])), n = Math.ceil(hyp(c[0] - b[0], c[1] - b[1]) / 0.5);
         for (let i = k === 1 ? 0 : 1; i <= n; i++) { const t = t1 + (t2 - t1) * i / n, L = (p, q, s, f) => { const u = (f - t) / (f - s); return [p[0] * u + q[0] * (1 - u), p[1] * u + q[1] * (1 - u)]; }, A = L(a, b, 0, t1), B = L(b, c, t1, t2), C = L(c, d, t2, t3), p = L(L(A, B, 0, t2), L(B, C, t1, t3), t1, t2); out.push([p[0], p[1], mix(b[2], c[2], i / n)]); }
@@ -15,8 +16,8 @@ function curve(P) {
     return out;
 }
 // A line with rows every `step` metres. half: half the paving. smooth: metres over which its height is evened out; the ends stay.
-export function line(id, i, P, half, { step = 4, smooth = 0, bent = true } = {}) {
-    const D = bent ? curve(P) : P, S = [0]; for (let k = 1; k < D.length; k++) S.push(S[k - 1] + hyp(D[k][0] - D[k - 1][0], D[k][1] - D[k - 1][1])); const len = S.at(-1), n = Math.ceil(len / step), F = () => new Float64Array(n + 1), r = { id, i, n, len, half, x: F(), z: F(), y: F(), tx: F(), tz: F(), d: len / n };
+export function line(id, i, P, half, { step = 4, smooth = 0, bent = true, from = null, to = null } = {}) {
+    const D = bent ? curve(P, from, to) : P, S = [0]; for (let k = 1; k < D.length; k++) S.push(S[k - 1] + hyp(D[k][0] - D[k - 1][0], D[k][1] - D[k - 1][1])); const len = S.at(-1), n = Math.ceil(len / step), F = () => new Float64Array(n + 1), r = { id, i, n, len, half, x: F(), z: F(), y: F(), tx: F(), tz: F(), d: len / n };
     for (let a = 0, k = 1; a <= n; a++) { const q = len * a / n; while (k < D.length - 1 && S[k] < q) k++; const u = (q - S[k - 1]) / (S[k] - S[k - 1] || 1); r.x[a] = mix(D[k - 1][0], D[k][0], u); r.z[a] = mix(D[k - 1][1], D[k][1], u); r.y[a] = mix(D[k - 1][2], D[k][2], u); }
     for (let k = 0; k <= n; k++) { const a = Math.max(0, k - 1), b = Math.min(n, k + 1), u = r.x[b] - r.x[a], v = r.z[b] - r.z[a], l = hyp(u, v) || 1; r.tx[k] = u / l; r.tz[k] = v / l; }
     if (smooth) { const w = Math.round(smooth / r.d), raw = r.y.slice(), get = k => k < 0 ? 2 * raw[0] - raw[Math.min(n, -k)] : k > n ? 2 * raw[n] - raw[Math.max(0, 2 * n - k)] : raw[k]; for (let k = 0; k <= n; k++) { let s = 0, m = 0; for (let e = -w; e <= w; e++) { const g = 1 - Math.abs(e) / (w + 1); s += g * get(k + e); m += g; } r.y[k] = s / m; } }

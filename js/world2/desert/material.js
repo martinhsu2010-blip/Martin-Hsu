@@ -40,7 +40,7 @@ void main() {
     vWorld = worldPosition.xyz; vNorm = worldNormal; vTone = color; vMat = aMat; vUvw = uv;
     vec4 mvPosition = viewMatrix * worldPosition; vView = mvPosition.xyz;
     // The road lies on the ground: a hair nearer to the eye, at the same place of the picture.
-    float up = aMat.x > 1.5 && aMat.x < 2.5 ? 2.0 : aMat.x > 0.5 && aMat.x < 1.5 && aMat.y > 0.0 ? 1.0 : 0.0, away = max( - mvPosition.z, 0.6 );
+    float up = aMat.x > 1.5 && aMat.x < 2.5 ? ( aMat.y > 127.5 ? - 1.0 : 2.0 ) : aMat.x > 0.5 && aMat.x < 1.5 && aMat.y > 0.0 ? 1.0 : 0.0, away = max( - mvPosition.z, 0.6 );
     vec4 nearer = projectionMatrix * vec4( mvPosition.xyz * ( 1.0 - up * ( 0.0006 + 0.003 / away ) ), 1.0 );
     gl_Position = projectionMatrix * mvPosition; if ( mvPosition.z < - 0.6 ) gl_Position.z = nearer.z / nearer.w * gl_Position.w;
     vec3 transformedNormal = normalize( ( viewMatrix * vec4( worldNormal, 0.0 ) ).xyz );
@@ -121,8 +121,8 @@ vec3 earth( inout vec3 N, float dist, inout float fly ) {
     fly *= smoothstep( 0.35, 0.9, v ); return c * vTone.a;
 }
 vec3 road( float dist, inout float fly ) {
-    float x = vUvw.x, half_ = vMat.z / 20.0, w = max( fwidth( x ), 0.001 ), lines = floor( vMat.y + 0.5 ), mid = tile( vWorld.xz / 7.0 ), big = tile( vWorld.zx / 41.0 ), grain = texture2D( uRock, vWorld.xz / 1.9 ).z, near_ = smoothstep( 60.0, 8.0, dist ); vec3 c = vec3( 0.066, 0.058, 0.053 ) * ( 0.84 + 0.30 * big ) * mix( 1.0, 0.70 + 0.60 * grain, near_ );
-    float lane = abs( abs( x ) - half_ * 0.5 ); c *= 1.0 - 0.16 * smoothstep( 0.55, 0.15, abs( lane - 0.78 ) ) * step( abs( x ), half_ ); c *= 1.0 - 0.30 * smoothstep( 0.012, 0.004, abs( tile( vWorld.xz / 23.0 ) - 0.5 ) ) * near_;
+    float x = vUvw.x, half_ = vMat.z / 20.0, w = max( fwidth( x ), 0.001 ), lines = floor( vMat.y + 0.5 ), mid = tile( vWorld.xz / 7.0 ), big = tile( vWorld.zx / 41.0 ), grain = texture2D( uRock, vWorld.xz / 1.9 ).z, near_ = smoothstep( 60.0, 8.0, dist ); float grey = step( 127.5, lines ); lines -= 128.0 * grey; vec3 c = mix( vec3( 0.066, 0.058, 0.053 ), vec3( 0.078, 0.077, 0.077 ), grey ) * ( 0.84 + 0.30 * big ) * mix( 1.0, 0.70 + 0.60 * grain, near_ );
+    float lane = abs( abs( x ) - half_ * 0.5 ); c *= 1.0 - 0.16 * smoothstep( 0.55, 0.15, abs( lane - 0.78 ) ) * step( abs( x ), half_ ); c *= 1.0 - 0.30 * smoothstep( 0.012, 0.004, abs( tile( vWorld.xz / 23.0 ) - 0.5 ) ) * near_ * ( 1.0 - 0.5 * grey );
     float worn = 0.62 + 0.38 * smoothstep( 0.28, 0.5, mid ), centre = mod( lines, 2.0 ), l = floor( mod( lines, 4.0 ) / 2.0 ), r = floor( mod( lines, 8.0 ) / 4.0 ), bar = floor( lines / 8.0 );
     c = mix( c, vec3( 0.63, 0.40, 0.055 ), worn * centre * ( line( x - 0.16, 0.06, w ) + line( x + 0.16, 0.06, w ) ) ); c = mix( c, vec3( 0.62, 0.59, 0.53 ), worn * ( l * line( x + half_ - 0.34, 0.07, w ) + r * line( x - half_ + 0.34, 0.07, w ) ) ); float on = bar > 1.5 ? - x : x; if ( bar > 0.5 && on > 0.35 && on < half_ - 0.4 ) c = mix( c, vec3( 0.62, 0.59, 0.53 ), worn );
     // Sand has blown in from the edges.
@@ -143,7 +143,7 @@ void main() {
     light = light * mix( 1.0, 0.035, dark ) + vec3( 0.024, 0.030, 0.042 ) * uNight * open; if ( kind > 1.5 && kind < 2.5 ) light += WARM * 0.85 * dark;
     vec3 VN = normalize( ( viewMatrix * vec4( N, 0.0 ) ).xyz ); light += headlights( vView, VN, back );
     // Over asphalt (fly < 0) only the crests of the bands show.
-    if ( abs( fly ) > 0.01 ) { float s = drifting( vWorld.xz, dist ) * abs( fly ) * smoothstep( 620.0, 240.0, dist ); if ( fly < 0.0 ) s = 0.60 * smoothstep( 0.45, 1.0, s ); vec3 lit = uSky * 0.95 + uSunCol * ( 0.35 + 0.5 * max( uSunDir.y, 0.0 ) ) * mix( 0.5, 1.0, shadow ) + vec3( 0.030, 0.034, 0.042 ) * uNight + headlights( vView, VN, 1.0 ) * 0.7; c = mix( c * light, vec3( 0.80, 0.555, 0.310 ) * lit, clamp( s * 0.62, 0.0, 0.62 ) ); }
+    if ( abs( fly ) > 0.01 ) { float s = drifting( vWorld.xz, dist ) * abs( fly ) * smoothstep( 620.0, 240.0, dist ); if ( fly < 0.0 ) s = 0.15 * smoothstep( 0.20, 1.0, s ); vec3 lit = uSky * 0.95 + uSunCol * ( 0.35 + 0.5 * max( uSunDir.y, 0.0 ) ) * mix( 0.5, 1.0, shadow ) + vec3( 0.030, 0.034, 0.042 ) * uNight + headlights( vView, VN, 1.0 ) * 0.7; c = mix( c * light, vec3( 0.80, 0.555, 0.310 ) * lit, clamp( s * 0.62, 0.0, 0.62 ) ); }
     else c = c * light;
     // The island's ground is also lit by the sky picture; measured against it at five hours, so that no line shows where the two meet.
     { float low = 1.0 - clamp( uSunDir.y, 0.0, 1.0 ); low *= low; c += lawn * ( 0.446 * uZenith + vec3( 0.84, 0.49, 0.49 ) * low * low * uSunCol + vec3( 0.04, 0.04, 0.17 ) * uNight * ( 1.0 - low ) ) + lawn.g * 3.8 * vec3( 0.014, 0.0, 0.013 ) * uZenith; }

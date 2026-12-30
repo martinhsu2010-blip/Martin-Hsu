@@ -42,7 +42,7 @@ export function cut(roads, junctions, decks) {
 // ---- the links: from the height of the older road to that of the plain, level again where the city's ground begins
 const LINKS = streets.filter(s => s.k === 'link'); let link = null;
 export const linkY = (s, q) => { const l = link && link.get(s.id); if (!l) return plane(along(s, q).x, along(s, q).z); if (q >= l.q) { const a = along(s, q); return plane(a.x, a.z); } const t = q / l.q, e = 0.2, u = t < e ? t * t / (2 * e) : t > 1 - e ? 1 - e - (1 - t) ** 2 / (2 * e) : t - e / 2; return l.y0 + (l.y1 - l.y0) * u / (1 - e); };
-export const linkEnds = () => link;
+export const linkEnds = () => link, setLinkEnds = ends => { link = ends; };
 function join(terrain) {
     link = new Map();
     for (const s of LINKS) {

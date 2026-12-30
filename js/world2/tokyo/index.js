@@ -27,7 +27,7 @@ export function mapLayer() {
     return { streets: S, bulbR: 0, greens: [...p.fields.map(mid), ...Object.keys(M).filter(k => /park|temple/.test(k)).map(k => mid(M[k])), [HILL.x, HILL.z, 0, 2 * HILL.b, 2 * HILL.a]].map(([x, z, ry, w, d]) => [x, z, ry, d, w]), buildings: p.houses.filter(h => h.w * h.d > 90).map(mid), water: { colour: [70, 130, 165], box: [REGION[0], REGION[2], REGION[1], REGION[3]], inside: (x, z) => !!inCanal(x, z, 1) && inside(x, z) } };
 }
 
-export function installTokyo({ THREE: T, CANNON: C, scene, physicsWorld, profile = '', material = null, sunVector = null, sunLight = null, bodyCap = null, sky = null, links = false }) {
+export function installTokyo({ THREE: T, CANNON: C, scene, physicsWorld, profile = '', material = null, sunVector = null, sunLight = null, bodyCap = null, sky = null, links = false, ends = null }) {
     const device = profile.split('_')[0], low = profile === 'PHONE_LOW', size = low ? 128 : 256, [NEAR, MID, MARKS, ROOM] = LEVELS[profile] || LEVELS[device === 'PHONE' ? 'PHONE_MED' : device] || LEVELS.TABLET;
     const stats = { builds: 0, disposals: 0, maxSliceMs: 0, maxStep: '', slices: [], planMs: 0, loadMs: 0, live: 0, peak: 0, dropped: 0, bodiesMade: 0, ready: false, pending: 0, overflow: 0, triangles: 0, uploads: 0, uploadedMB: 0, vertices: 0, peakVertices: 0, indices: 0, texture: size * 4, worker: true };
     let state = 'idle', plan = null, kit = null, kept = null, renderer = null, view = null, hemi = null, gen = 0, began = 0;
@@ -40,6 +40,8 @@ export function installTokyo({ THREE: T, CANNON: C, scene, physicsWorld, profile
         if (!sorry && !workers[lane]) {
             try { const w = workers[lane] = new Worker(new URL('./worker.js', import.meta.url), { type: 'module' }); w.onmessage = ({ data }) => { const q = waiting.get(data.id); if (!q) return; waiting.delete(data.id); if (data.error) { console.error('tokyo job', data.error); here(q); } else q.done(data.value); }; w.onerror = e => { e.preventDefault?.(); stop(); sorry = true; stats.worker = false; const all = [...waiting.values()]; waiting.clear(); all.forEach(here); }; }
             catch (_) { sorry = true; stats.worker = false; }
+            // T-059: the worker does not know the terrain, so it lays the links at the height of the plain; those in `ends` it lays where they run (bare: somebody else lays the verge).
+            if (ends && workers[lane]) workers[lane].postMessage({ ends });
         }
         return new Promise(done => { const q = { name, args, done }; if (workers[lane]) { const id = ++serial; waiting.set(id, q); workers[lane].postMessage({ id, job: name, args }); } else here(q); });
     }
