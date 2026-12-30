@@ -296,3 +296,4 @@
 2026-12-29: released vh-2026-12-29-04: coast highway and lions (#622, D-426).
 2026-12-29: released vh-2026-12-29-05: mountain and coast highway on by default (D-427).
 2026-12-30: released vh-2026-12-30-01: castle interior (#626, D-428).
+2026-12-30: released vh-2026-12-30-02: castle interior on by default (D-429).

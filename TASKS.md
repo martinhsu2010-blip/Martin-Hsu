@@ -1069,3 +1069,5 @@ T-058 (D-426): coast highway `?highway=1` and stone lions released in vh-2026-12
 vh-2026-12-29-05 (D-427): mountain and coast highway on by default. Next: T-057 stage C (castle interiors).
 
 vh-2026-12-30-01 (D-428): castle interior released behind ?palace=1; owner phone test open.
+
+vh-2026-12-30-02 (D-429): castle interior on by default. T-057 is complete (stages A-C).
