@@ -155,6 +155,9 @@ LIVE = """async () => {
     for (let i = 0; i < 9800; i++) { w.update(v[0], v[2], 0.05); clock += 0.05; list.forEach((r, j) => { if (i % 20) return; for (let q = r.from; q < r.from + r.count; q++) far[j] = Math.max(far[j], Math.hypot(...[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map(e => M[q * 12 + e] - was[q * 12 + e]))); }); const d = Math.hypot(M[b + 3] - lx, M[b + 11] - lz); lx = M[b + 3]; lz = M[b + 11]; if (d < 0.001) { if (++still === 60) stops.push([Math.round(lx), Math.round(lz)]); } else still = 0; if (i % 400 === 0) await C.wait(0); }
     out.rides = Object.fromEntries(list.filter(r => !r.id.startsWith('spin')).map(r => [r.id, C.r(far[list.indexOf(r)])])); const spins = list.map((r, j) => [r.id, far[j]]).filter(r => r[0].startsWith('spin')); out.smallRides = [spins.length, C.r(Math.min(...spins.map(r => r[1])))]; out.trainStops = stops; out.stoodStill = list.filter((r, j) => far[j] < 0.05).map(r => r.id);
     out.fireworks = {}; for (const h of [12, 20, 20.75, 21.25, 21.75]) { __VH.STATE.timeOfDay = h; for (let i = 0; i < 40; i++) w.update(v[0], v[2], 0.05); out.fireworks[h] = k.kit.show.fire.visible; }
+    // Beside the track, the lines and the big wheels: boxes come and go with the cars.
+    __VH.STATE.timeOfDay = 12; out.carts = {}; const B = __VH.physicsWorld.bodies; for (const [id, x, z] of [['kart', -498, 1650], ['train', 75, 2246], ['cups', -430, 1532], ['wood', 155, 2027]]) { const had = B.length; let most = 0; k.update(x, z, x, z, true, 0); const s = k.stats.bodiesMade; for (let i = 0; i < 1800; i++) { k.update(x, z, x, z, false, id === 'train' ? 0.27 : 0.05); most = Math.max(most, k.stats.carts); if (i % 400 === 0) await C.wait(0); } out.carts[id] = [most, k.stats.bodiesMade - s, B.length - had]; }
+    k.update(v[0], v[2], v[0], v[2], true, 0);
     const t = w.PLACES.teleports.find(t => t.id === 'PARK'); __VH.teleportTo(t.x, t.z, t.h || 0); const p = __VH.PLAYER.body.position; out.travel = [t.x, t.z, C.r(p.x), C.r(p.z), C.r(p.y - C.floor(p.x, p.z))]; out.label = t.label; const m = (await import('/js/map2/places.js')).landmarks({world: w, language: () => 'en'}).find(l => l.key === 'wheel' && l.x === -100); out.landmark = m ? [m.name, m.arrival.x, m.arrival.z] : null; return out;
 }"""
 
@@ -163,7 +166,7 @@ def live(a, profile):
     ctx, page, errors, _ = session(a, profile, viewport=(320, 148))
     r = page.evaluate(LIVE)
     ctx.close()
-    ok = not r['stoodStill'] and len({tuple(s) for s in r['trainStops']}) >= 2 and list(r['fireworks'].values()) == [False, False, True, True, False] and r['landmark'] and abs(r['travel'][2] - r['travel'][0]) < 6
+    ok = all(c[0] > 0 for c in r['carts'].values()) and not r['stoodStill'] and len({tuple(s) for s in r['trainStops']}) >= 2 and list(r['fireworks'].values()) == [False, False, True, True, False] and r['landmark'] and abs(r['travel'][2] - r['travel'][0]) < 6
     return ok and not errors, dict(**r, errors=errors[:3])
 
 
