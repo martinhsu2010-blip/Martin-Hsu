@@ -34,6 +34,8 @@ HELP = """async () => {
     Q.at = () => [C.r(P.x - OX), C.r(P.y - 1.22 - OY), C.r(P.z - OZ)];
     Q.halls = () => w.hill.halls;
     Q.ready = async () => { await C.view([OX + 10, OY + 4, OZ + 20, OX + 10, OY + 4, OZ + 34]); for (let i = 0; i < 3000 && !Q.halls().stats.ready; i++) { w.update(OX + 10, OZ + 20, 1 / 60); await C.wait(5); } return Q.halls().stats; };
+    // And everything of them on the graphics card: before that nothing in here is drawn.
+    Q.shown = async () => { await Q.ready(); for (let i = 0; i < 400 && !Q.halls().stats.linked; i++) { S.draw(); await C.wait(1); } if (!Q.halls().stats.linked) throw new Error('the rooms never got to the card'); };
     Q.put = (x, y, z, yaw = 0) => { C.foot(OX + x, OZ + z, yaw, OY + y, false); PLAYER.group.visible = true; w.update(OX + x, OZ + z, 1 / 60); };
     // The camera of the game (updateCameraAndLights and index.js) for a frame that is not drawn.
     Q.eye = () => { const t = [P.x, P.y + 1.55, P.z], a = CAM.yaw, b = CAM.pitch, d = 4.2, p = camera.position; p.set(t[0] - Math.sin(a) * Math.cos(b) * d, t[1] + Math.sin(b) * d, t[2] - Math.cos(a) * Math.cos(b) * d); w.hill.clampCamera(p, ...t); const f = w.deckHeightAt(p.x, p.z, Math.max(p.y, P.y - 1)); if (f !== null && f < P.y + 2.5) p.y = Math.max(p.y, f + 0.5); return [p.x - OX, p.y - OY, p.z - OZ]; };
@@ -83,7 +85,7 @@ SOLID = """async ([k, n, seconds]) => {
 
 
 # The same walk through the loop of the game, every so-many-th frame as a picture.
-FILM = """async ([from, to, every, hour]) => { await Q.ready(); C.hour(hour); const first = from ? Q.route[from - 1] : null, a = first ? first[2].at(-1) : [10, 25]; Q.put(a[0], first ? first[1] : 0, a[1], 0); __VH.CAM.pitch = 0.21; Q.film = {left: Q.route.slice(from, to).flatMap(r => r[2]), every, n: 0, still: 0, last: 1e9}; }"""
+FILM = """async ([from, to, every, hour]) => { await Q.shown(); C.hour(hour); const first = from ? Q.route[from - 1] : null, a = first ? first[2].at(-1) : [10, 25]; Q.put(a[0], first ? first[1] : 0, a[1], 0); __VH.CAM.pitch = 0.21; Q.film = {left: Q.route.slice(from, to).flatMap(r => r[2]), every, n: 0, still: 0, last: 1e9}; }"""
 SHOOT = """async count => { const F = Q.film, out = [], {CAM, INPUT, PLAYER} = __VH, P = PLAYER.body.position, cv = __VH.renderer.domElement; INPUT.shift = false;
     while (F.left.length && out.length < count) { const to = F.left[0], x = Q.plan.OX + to[0], z = Q.plan.OZ + to[1], d = Math.hypot(P.x - x, P.z - z); if (d < 0.3) { F.left.shift(); F.last = 1e9; F.still = 0; continue; } F.still = d > F.last - 0.004 ? F.still + 1 : 0; F.last = Math.min(F.last, d); if (F.still > 120) { F.stuck = Q.at(); F.left = []; break; }
         const yaw = Math.atan2(x - P.x, z - P.z), a = Math.atan2(Math.sin(yaw - CAM.yaw), Math.cos(yaw - CAM.yaw)); CAM.yaw += Math.max(-Q.turn, Math.min(Q.turn, a * 0.12)); const r = CAM.yaw - yaw, pace = Math.min(1, 0.35 + d / 1.2); INPUT.joyActive = true; INPUT.joyX = Math.sin(r) * pace; INPUT.joyY = -Math.cos(r) * pace;
@@ -122,7 +124,7 @@ def shots(a, profile):
     names = (a.view.split(',') if a.view else list(views))[k::n]
     out, rows = Path(a.out), {}
     out.mkdir(parents=True, exist_ok=True)
-    page.evaluate('Q.ready()')
+    page.evaluate('Q.shown()')
     for name in names:
         for hour in a.hours.split(','):
             page.evaluate("""async ([v, h]) => { const {OX, OZ, OY} = Q.plan, w = [OX + v[0], OY + v[1], OZ + v[2], OX + v[3], OY + v[4], OZ + v[5]]; C.hour(h); if (v[6]) { const c = __VH.camera; c.fov = v[6]; c.updateProjectionMatrix(); } await C.view(w); for (let i = 0; i < 40; i++) { __VH.world2.update(w[0], w[2], 1 / 60); if (i % 8 === 0) await C.wait(8); } C.set(w); S.draw(); }""", [views[name], float(hour)])
@@ -163,7 +165,7 @@ def cost(a, profile):
     ctx, page, errors, _ = session(a, profile, viewport=(844, 390) if phone else (640, 360))
     views, (k, n), town, base, rooms = json.loads(VIEWS_FILE.read_text()), hc.part(a), {}, [], []
     page.evaluate('C.hour(16.8)')
-    page.evaluate('Q.ready()')
+    page.evaluate('Q.shown()')
 
     def measure(name, v, out):
         page.evaluate('v => C.view(v)', v)
@@ -178,7 +180,7 @@ def cost(a, profile):
             measure(name, town[name], base)
     downtown()
     for name in STAND[k::n]:
-        page.evaluate('Q.ready()')
+        page.evaluate('Q.shown()')
         measure(name, page.evaluate('v => { const {OX, OZ, OY} = Q.plan; return [OX + v[0], OY + v[1], OZ + v[2], OX + v[3], OY + v[4], OZ + v[5]]; }', views[name][:6]), rooms)
     downtown()      # before and after: a machine is not equally fast all the time
     ctx.close()
@@ -204,7 +206,7 @@ def arrive(a, profile):
 
 
 LEAVE = """async () => {
-    const w = __VH.world2, i = __VH.renderer.info.memory, rows = [], {OX, OZ, OY} = Q.plan; for (let k = 0; k < 5; k++) { await Q.ready(); const v = [OX + 10, OY + 2.5, OZ + 36, OX + 10, OY + 5, OZ + 58]; await C.view(v); S.draw(); S.draw(); const inside = [i.geometries, i.textures, Q.halls().stats.rooms]; C.set([1500, 60, -900, 1400, 40, -900]); w.prime(1500, -900); for (let n = 0; n < 3000 && ['hill', 'resort', 'old', 'uptown', 'cbd'].some(k => w[k] && w[k].state !== 'idle'); n++) { w.update(1500, -900, 1 / 60); await C.wait(1); } S.draw(); rows.push([w.hill.state, ...inside, i.geometries, i.textures, Q.halls().stats.rooms, Q.halls().stats.walls, __VH.physicsWorld.bodies.length]); } return rows;
+    const w = __VH.world2, i = __VH.renderer.info.memory, rows = [], {OX, OZ, OY} = Q.plan; for (let k = 0; k < 5; k++) { await Q.shown(); const v = [OX + 10, OY + 2.5, OZ + 36, OX + 10, OY + 5, OZ + 58]; await C.view(v); S.draw(); S.draw(); const inside = [i.geometries, i.textures, Q.halls().stats.rooms]; C.set([1500, 60, -900, 1400, 40, -900]); w.prime(1500, -900); for (let n = 0; n < 3000 && ['hill', 'resort', 'old', 'uptown', 'cbd'].some(k => w[k] && w[k].state !== 'idle'); n++) { w.update(1500, -900, 1 / 60); await C.wait(1); } S.draw(); rows.push([w.hill.state, ...inside, i.geometries, i.textures, Q.halls().stats.rooms, Q.halls().stats.walls, __VH.physicsWorld.bodies.length]); } return rows;
 }"""
 
 

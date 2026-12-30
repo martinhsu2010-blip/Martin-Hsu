@@ -23,7 +23,7 @@ export const LIBRARY = { x0: -21.2, z0: 26.8, x1: -9.8, z1: 51.2, y0: V, y1: 18.
 export const THRONE = { x0: 23.8, z0: 42.8, x1: 33.2, z1: 61.2, y0: G, y1: 9.1, cx: 28.5, nave: 2.65, dais: 56.4, up: 0.9, west: 9.1, east: 10.9 };
 export const VIEW = { x0: 23.8, z0: 42.8, x1: 33.2, z1: 61.2, y0: V, y1: 17.6, cx: 28.5, pit: { x1: 25.75, z0: 44.5, foot: 47.3, head: 50.9 } };
 export const PASSAGE = { x0: -8.6, z0: 44.2, x1: -3.4, z1: 47.7, low: 5.5, y1: 16.0, foot: -4.2, head: -7.8 };      // between the palace and the west wing: two floors
-export const BRIDGE = { x0: -21.4, z0: 22.4, x1: -18.6, z1: 25.6, y0: V, y1: 16.0, cx: -20 };
+export const BRIDGE = { x0: -21.4, z0: 22.4, x1: -18.6, z1: 25.6, y0: V, y1: 16.0, cx: -20, arch: 21.0 };
 export const TOWER = { x: -20, z: 16, r: 4.05, core: 0.85, pitch: 13.24, y1: 40.6, door: 0.95 };
 export const TURRET = { x: 26.4, z: 39.6, r: 2.75, core: 0.3, y1: 16.6, a: -50 * DEG };      // the stair turret; a: its door to the ward
 const helix = (from, to, y0, y1) => ({ from, to, y0, y1 });      // degrees, clockwise seen from above

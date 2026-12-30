@@ -2,7 +2,7 @@
 // The first proof of walking and of the camera is made with these alone (?palace=plain).
 import { Mason, frame } from '../masonry.js';
 import { CASTLE, HIGH } from '../summit.js';
-import { G, U, V, T, ROOMS, HALL, BANQUET, LIBRARY, THRONE, VIEW, PASSAGE, TOWER, TURRET, UPWARD, DOWNWARD, SIDE, STAIRS, GALLERY, GATES, ROUND_GATES, WINDOWS, stairAt, flare, front, solids } from './plan.js';
+import { G, U, V, T, ROOMS, HALL, BANQUET, LIBRARY, THRONE, VIEW, PASSAGE, BRIDGE, TOWER, TURRET, UPWARD, DOWNWARD, SIDE, STAIRS, GALLERY, GATES, ROUND_GATES, WINDOWS, stairAt, flare, front, solids } from './plan.js';
 
 const PI = Math.PI, DEG = PI / 180, UP = [0, 1, 0], DOWN = [0, -1, 0];
 export class Room extends Mason {
@@ -67,4 +67,5 @@ export function sector(K, c, a, b, top, under, col, m = STONE, cm = mix(col, 0.7
 export function round(K, c, doors, y0, y1, col, dark, n = 48, m = STONE) { const k = 360 / n; for (let i = 0; i < n; i++) { const mid = (i + 0.5) * k, a = mid * DEG, r = c.r * Math.cos(PI / n), F = frame(c.x + r * Math.cos(a), c.z + r * Math.sin(a), -Math.cos(a), -Math.sin(a)), half = c.r * Math.sin(PI / n), cuts = []; for (const [d, w, f, t] of doors) { const off = Math.atan2(Math.sin((d - mid) * DEG), Math.cos((d - mid) * DEG)); if (Math.abs(off) < 1.2) { const s0 = c.r * Math.sin(off), lo = Math.max(-half, s0 - w), hi = Math.min(half, s0 + w); if (hi - lo > 0.005) cuts.push([lo, hi, f, t]); } }
     const put = (a, b, e, f) => { if (b - a > 1e-3 && f - e > 1e-3) K.poly([K.at(F, a, e), K.at(F, b, e), K.at(F, b, f), K.at(F, a, f)], K.dir(F, 0, 0, 1), col, m); }; if (!cuts.length) { put(-half, half, y0, y1); continue; } cuts.sort((p, q) => p[2] - q[2]); let y = y0; for (const [lo, hi, f, t] of cuts) { put(-half, half, y, f); put(-half, lo, f, t); put(hi, half, f, t); y = t; } put(-half, half, y, y1); }
     // The linings of the doors.
-    for (const [d, w, f, t] of doors) { const F = frame(c.x + c.r * 0.97 * Math.cos(d * DEG), c.z + c.r * 0.97 * Math.sin(d * DEG), -Math.cos(d * DEG), -Math.sin(d * DEG)); K.reveal(F, { s: 0, y: f, w: 2 * w, h: t - f, flat: true, open: true }, c === TOWER ? d === 90 ? f > 1 ? 2.45 : 2.75 : 1.2 : f > 1 ? 0.5 : 1.1, dark, m); } }
+    if (c === TOWER) { const F = frame(c.x, BRIDGE.arch, 0, -1), h = 15.6 - V; K.wall(F, -0.95, 0.95, V, 15.6, [{ s: 0, y: V, w: 1.9, h, open: true }], dark, m); }      // where the arch of the bridge begins
+    for (const [d, w, f, t] of doors) { const F = frame(c.x + c.r * 0.97 * Math.cos(d * DEG), c.z + c.r * 0.97 * Math.sin(d * DEG), -Math.cos(d * DEG), -Math.sin(d * DEG)); K.reveal(F, { s: 0, y: f, w: 2 * w, h: t - f, flat: true, open: true }, c === TOWER ? d === 90 ? f > 1 ? BRIDGE.arch - 19.93 : 2.75 : 1.2 : f > 1 ? 0.5 : 1.1, dark, m); } }
