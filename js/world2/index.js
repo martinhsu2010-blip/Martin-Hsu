@@ -83,9 +83,9 @@ const OLD_PLAN = RIVER_PLAN ? await import('./oldtown/land.js').catch(e => { con
 // T-050 stage 2: the uptown quarter with its vineyards and the brook park, west of the old town. On by default since D-415 (?uptown=0 leaves it out), and only with the quarter of stage 1.
 const UPTOWN_ON = !!GROW && CBD && !!OLD_PLAN && onByDefault('uptown');
 const UPTOWN = UPTOWN_ON ? await import('./uptown/land.js').catch(e => { console.error('uptown', e); return null; }) : null;
-if (UPTOWN) OLD_PLAN.join(UPTOWN.joints());
 const HILL = HILL_ON && RESORT && UPTOWN ? await import('./hill/land.js').catch(e => { console.error('hill', e); return null; }) : null;
-const PARK = PARK_ON ? await import('./park/land.js').catch(e => { console.error('park', e); return null; }) : null;
+const PARK = PARK_ON && OLD_PLAN ? await import('./park/land.js').catch(e => { console.error('park', e); return null; }) : null;
+if (UPTOWN || PARK) OLD_PLAN.join([...(UPTOWN ? UPTOWN.joints() : []), ...(PARK ? PARK.joints(OLD_PLAN) : [])]);
 // T-057 stage C (on by default since D-429): the halls inside the castle; with ?palace=0 nothing of them is fetched. ?palace=plain: the bare rooms.
 const PALACE = HILL && asked('palace') !== '0' ? await import('./hill/palace/index.js').catch(e => { console.error('palace', e); return null; }) : null;
 
@@ -513,8 +513,8 @@ export function installWorld2({ THREE, CANNON, scene, physicsWorld, material, pr
     if (UPTOWN) UPTOWN.dig(terrain);
     if (NORTH) NORTH.dig(terrain, { net: NET, flags: FOREST_FLAGS });
     if (HILL) HILL.dig(terrain, RESORT.highway);
-    if (PARK) PARK.dig(terrain);
-    const NET_NORTH = NORTH ? NORTH.cut(NET, terrain) : NET, NET_PALM = EAST ? EAST.cut(NET_NORTH) : NET_NORTH, NET_PARK = PARK ? PARK.cut(NET_PALM) : NET_PALM, NETWORK = DESERT ? DESERT.cut(NET_PARK, terrain) : NET_PARK, SPANS = PARK ? PARK.cut(NET).decks : NET.decks;
+    if (PARK) PARK.dig(terrain, (x, z) => OLD_PLAN.ground(x, z) - OLD_PLAN.KERB);
+    const NET_NORTH = NORTH ? NORTH.cut(NET, terrain) : NET, NET_PALM = EAST ? EAST.cut(NET_NORTH) : NET_NORTH, NET_PARK = PARK ? PARK.cut(NET_PALM, terrain) : NET_PALM, NETWORK = DESERT ? DESERT.cut(NET_PARK, terrain) : NET_PARK, SPANS = PARK ? PARK.cut(NET).decks : NET.decks;
     if (DESERT) DESERT.dig(terrain, [...NETWORK.roads.map(r => ({ half: r.half, pts: r.pts })), ...RESORT.streets.map(s => ({ half: s.w / 2, pts: s.p.map(p => [p[0], p[2]]) })), ...EDGE_TOKYO.map(s => ({ half: s.half, pts: s.p }))]);
     const { heightAt } = terrain;
     // T-037: the streets and terraces of the cliff town lie above the dug terrain. The same function without the flag.
@@ -590,7 +590,7 @@ export function installWorld2({ THREE, CANNON, scene, physicsWorld, material, pr
     const waterAt = cbdFlag ? (x, z, out) => cbd?.waterAt(x, z, out) || OLD_PLAN?.waterAt(x, z, out) || UPTOWN?.waterAt(x, z, out) || water.waterAt(x, z, out) : water.waterAt;
     // T-035-1: the bay city, streamed like downtown. Alone (?bay=1) the game starts on its plaza.
     const loadBay = () => import('./bay/index.js').then(m => {
-        bay = m.installBay({ THREE, CANNON, scene, physicsWorld, profile, material: rails.material, sunVector, sunLight, bodyCap, sky });
+        bay = m.installBay({ THREE, CANNON, scene, physicsWorld, profile, material: rails.material, sunVector, sunLight, bodyCap, sky, ...(PARK ? { inward: PARK.CLEAR } : {}) });
         PLACES.teleports.push({ id: 'BAY', label: 'bay_city', x: bay.spawn[0], z: bay.spawn[1], h: 0, icon: '🌇' });
         drawLand.paint(bay.map);
         if (!cbdFlag && !flagTown) { [spawn.x, spawn.z] = bay.spawn; return bay.load(); }

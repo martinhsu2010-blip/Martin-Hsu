@@ -59,7 +59,7 @@ export function installPark({ THREE: T, CANNON: C, scene, physicsWorld, profile 
     }
 
     // ---- colliders: a body for each box near the player and the car, and boxes that ride along with the cars of rides
-    const bricks = new Map(), close = [], keep = new Set(), UP = new C.Vec3(0, 1, 0), near = []; let lastX = NaN, lastZ = NaN, lastU = NaN, lastV = NaN;
+    const bricks = new Map(), close = [], keep = new Set(), UP = new C.Vec3(0, 1, 0), near = [], thin = []; let lastX = NaN, lastZ = NaN, lastU = NaN, lastV = NaN;
     const reach = (S, k, x, z) => { const dx = x - S[k], dz = z - S[k + 2], c = Math.cos(S[k + 6]), s = Math.sin(S[k + 6]); return hyp(Math.max(0, Math.abs(dx * c - dz * s) - S[k + 3]), Math.max(0, Math.abs(dx * s + dz * c) - S[k + 5])); };
     const settle_ = b => { b.previousPosition.copy(b.position); b.interpolatedPosition.copy(b.position); b.previousQuaternion.copy(b.quaternion); b.interpolatedQuaternion.copy(b.quaternion); b.aabbNeedsUpdate = true; };
     function solids(x, z, u, v, force) {
@@ -72,7 +72,7 @@ export function installPark({ THREE: T, CANNON: C, scene, physicsWorld, profile 
             if (!b) { const k = i * SOLID; b = new C.Body({ mass: 0, type: C.Body.STATIC, material: material || undefined }); b.addShape(new C.Box(new C.Vec3(S[k + 3], S[k + 4] / 2, S[k + 5]))); b.position.set(S[k], S[k + 1] + S[k + 4] / 2, S[k + 2]); b.quaternion.setFromAxisAngle(UP, S[k + 6]); settle_(b); b.updateAABB(); b.cityBlock = { x: Math.floor(S[k] / 120), z: Math.floor(S[k + 2] / 120), margin: 9 + Math.max(S[k + 3], S[k + 5]) }; b.park = i; stats.bodiesMade++; bricks.set(i, b); }
             b.on = true; physicsWorld.addBody(b); stats.live++; if (bodyCap) bodyCap.live++;
         }
-        near.length = 0; for (const b of bricks.values()) if (b.on && Math.max(b.shapes[0].halfExtents.x, b.shapes[0].halfExtents.z) > 0.55) near.push(b.park); physicsWorld.broadphase.dirty = true; stats.peak = Math.max(stats.peak, stats.live + stats.carts);
+        near.length = thin.length = 0; for (const b of bricks.values()) if (b.on) (Math.max(b.shapes[0].halfExtents.x, b.shapes[0].halfExtents.z) > 0.55 ? near : thin).push(b.park); physicsWorld.broadphase.dirty = true; stats.peak = Math.max(stats.peak, stats.live + stats.carts);
     }
     // Cars: kinematic boxes, taken from a small stock; they push what stands in their way. No cityBlock: those are for what never moves.
     const stock = [], found = []; let cartClock = 0; const q1 = new T.Quaternion(), m1 = new T.Matrix4();
@@ -83,11 +83,12 @@ export function installPark({ THREE: T, CANNON: C, scene, physicsWorld, profile 
         for (const s of stock) if (s.on) place(s, M, dt);
     }
     function place(s, M, dt) { const k = s.bone * 12, b = s.body, h = s.H[3], x = M[k + 3] + M[k + 1] * h, y = M[k + 7] + M[k + 5] * h, z = M[k + 11] + M[k + 9] * h; if (dt > 0) b.velocity.set(clamp((x - b.position.x) / dt, -40, 40), clamp((y - b.position.y) / dt, -40, 40), clamp((z - b.position.z) / dt, -40, 40)); else b.velocity.set(0, 0, 0); b.position.set(x, y, z); m1.set(M[k], M[k + 1], M[k + 2], 0, M[k + 4], M[k + 5], M[k + 6], 0, M[k + 8], M[k + 9], M[k + 10], 0, 0, 0, 0, 1); q1.setFromRotationMatrix(m1); b.quaternion.set(q1.x, q1.y, q1.z, q1.w); settle_(b); }
-    function dropSolids() { for (const b of bricks.values()) if (b.on) { physicsWorld.removeBody(b); if (bodyCap) bodyCap.live--; } bricks.clear(); for (const s of stock) if (s.on) { physicsWorld.removeBody(s.body); if (bodyCap) bodyCap.live--; } stock.length = 0; found.length = near.length = 0; stats.live = stats.carts = 0; lastX = lastZ = lastU = lastV = NaN; physicsWorld.broadphase.dirty = true; }
+    function dropSolids() { for (const b of bricks.values()) if (b.on) { physicsWorld.removeBody(b); if (bodyCap) bodyCap.live--; } bricks.clear(); for (const s of stock) if (s.on) { physicsWorld.removeBody(s.body); if (bodyCap) bodyCap.live--; } stock.length = 0; found.length = near.length = thin.length = 0; stats.live = stats.carts = 0; lastX = lastZ = lastU = lastV = NaN; physicsWorld.broadphase.dirty = true; }
     // The camera stays on this side of a wall.
     function clampCamera(p, sx, sy, sz) {
-        if (!kit?.solids || !near.length) return false; const S = kit.solids, dx = p.x - sx, dy = p.y - sy, dz = p.z - sz; let best = 1; if (dx * dx + dy * dy + dz * dz > 900) return false;
-        for (const n of near) { const k = n * SOLID, c = Math.cos(S[k + 6]), s = Math.sin(S[k + 6]), ox = sx - S[k], oz = sz - S[k + 2], o = [ox * c - oz * s, sy - S[k + 1] - S[k + 4] / 2, ox * s + oz * c], d = [dx * c - dz * s, dy, dx * s + dz * c], h = [S[k + 3] + 0.25, S[k + 4] / 2, S[k + 5] + 0.25]; let a = 0, b = 1, out = false; for (let e = 0; e < 3; e++) { if (Math.abs(o[e]) > h[e]) out = true; if (Math.abs(d[e]) < 1e-6) { if (Math.abs(o[e]) > h[e]) b = -1; continue; } const g = (-h[e] - o[e]) / d[e], q = (h[e] - o[e]) / d[e]; a = Math.max(a, Math.min(g, q)); b = Math.min(b, Math.max(g, q)); } if (out && a < b) best = Math.min(best, a); }
+        if (!kit?.solids || !near.length && !thin.length) return false; const S = kit.solids, dx = p.x - sx, dy = p.y - sy, dz = p.z - sz; let best = 1; if (dx * dx + dy * dy + dz * dz > 900) return false;
+        // A post does not hold the camera back, unless it would stand in it.
+        for (let q = 0; q < near.length + thin.length; q++) { const post = q >= near.length, n = post ? thin[q - near.length] : near[q], k = n * SOLID, c = Math.cos(S[k + 6]), s = Math.sin(S[k + 6]), ox = sx - S[k], oz = sz - S[k + 2], o = [ox * c - oz * s, sy - S[k + 1] - S[k + 4] / 2, ox * s + oz * c], d = [dx * c - dz * s, dy, dx * s + dz * c], h = [S[k + 3] + 0.25, S[k + 4] / 2, S[k + 5] + 0.25]; let a = 0, b = 1, out = false; for (let e = 0; e < 3; e++) { if (Math.abs(o[e]) > h[e]) out = true; if (Math.abs(d[e]) < 1e-6) { if (Math.abs(o[e]) > h[e]) b = -1; continue; } const g = (-h[e] - o[e]) / d[e], q = (h[e] - o[e]) / d[e]; a = Math.max(a, Math.min(g, q)); b = Math.min(b, Math.max(g, q)); } if (out && a < b && (!post || a < best && b >= best)) best = Math.min(best, a); }
         if (best >= 1) return false; p.x = sx + dx * best; p.y = sy + dy * best; p.z = sz + dz * best; return true;
     }
 

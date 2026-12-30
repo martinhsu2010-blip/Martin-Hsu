@@ -2,7 +2,7 @@
 // shader reads (material.js): borders are distances, so that kerbs are sharp at any scale.
 //   chart A: metres inside of paths and squares, of asphalt, of ballast, sand or soil (128 + 20 d); which land and square (nearest)
 //   chart B: light of the lamps by night (root of it), what the third kind is (nearest)
-import { BOX, REGION, inRing, PLAZAS, LINES, PARKING, RAIL_HALF, SPLASH, POOL, SITE, STATIONS, near, halfOf, landAt, clamp, mix, along, offSite, LAKES, RIVER, offEllipse, TAU, KART_HALF, SPEED } from './plan.js';
+import { BOX, REGION, inRing, PLAZAS, LINES, PARKING, RAIL_HALF, SPLASH, POOL, SITE, STATIONS, near, halfOf, landAt, clamp, mix, along, offSite, LAKES, RIVER, offEllipse, TAU, KART_HALF, SPEED, MOUTHS, onAsphalt } from './plan.js';
 import { land, G, S, groundAt } from './land.js';
 import { Kit, KIND, hex } from './kit.js';
 import { C, PAL } from './shapes.js';
@@ -13,9 +13,10 @@ export function* chart(lamps) {
     for (const [x, h, z, r, g, b, R] of lamps) { const i0 = Math.max(0, Math.floor((x - R - BOX[0]) / TEXEL)), i1 = Math.min(CW - 1, Math.ceil((x + R - BOX[0]) / TEXEL)), j0 = Math.max(0, Math.floor((z - R - BOX[1]) / TEXEL)), j1 = Math.min(CH - 1, Math.ceil((z + R - BOX[1]) / TEXEL)); for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) { const u = BOX[0] + (i + 0.5) * TEXEL - x, v = BOX[1] + (j + 0.5) * TEXEL - z, d = u * u + v * v; if (d > R * R) continue; const f = (1 - d / (R * R)) ** 2 * (h * h + 4) / (h * h + 4 + d), k = (j * CW + i) * 3; L[k] += r * f; L[k + 1] += g * f; L[k + 2] += b * f; } } yield;
     for (let j = 0; j < CH; j++) { for (let i = 0; i < CW; i++) {
         const x = BOX[0] + (i + 0.5) * TEXEL, z = BOX[1] + (j + 0.5) * TEXEL, k = (j * CW + i) * 4; let path = -7, road = -7, third = -7, what = 0, plaza = 0, best = -1e9; const zone = landAt(x, z); let of = zone;
-        for (const h of near(x, z)) { const d = halfOf(h.line, h.s) - h.d; if (h.line.kind === 'path') { if (d > path) path = d; } else if (h.line.kind === 'rail') { if (d > third) { third = d; what = BALLAST; } } else road = Math.max(road, d); }
+        for (const h of near(x, z)) { const d = halfOf(h.line, h.s) - h.d; if (h.line.kind === 'path') { if (d > path) path = d; } else if (h.line.kind === 'rail') { if (d > third) { third = d; what = BALLAST; } } else if (h.line.kind === 'kart') road = Math.max(road, d); }
         for (let p = 0; p < PLAZAS.length; p++) { const q = PLAZAS[p], d = q.r - hyp(x - q.x, z - q.z); if (d > path) path = d; if (d > -4 && d > best) { best = d; plaza = p + 1; of = q.land; } }
-        road = Math.max(road, Math.min(x - PARKING[0], PARKING[2] - x, z - PARKING[1], PARKING[3] - z)); const sand = Math.max(5 - offEllipse(SPLASH, x, z), Math.min(4 - Math.max(Math.abs(x - POOL.x) - POOL.hx, POOL.z - POOL.hz - 7 - z, z - POOL.z - POOL.hz), 30)); if (sand > third) { third = sand; what = SAND; } for (const id of ['maze', 'house']) { const d = 1 - offSite(SITE[id], x, z); if (d > third) { third = d; what = DIRT; } }
+        const asphalt = onAsphalt(x, z); path = Math.min(path, -asphalt);      // a path stops at the kerb; the crossing before the gate is painted on the road
+        road = Math.max(road, asphalt, Math.min(x - PARKING[0], PARKING[2] - x, z - PARKING[1], PARKING[3] - z)); const sand = Math.max(5 - offEllipse(SPLASH, x, z), Math.min(4 - Math.max(Math.abs(x - POOL.x) - POOL.hx, POOL.z - POOL.hz - 7 - z, z - POOL.z - POOL.hz), 30)); if (sand > third) { third = sand; what = SAND; } for (const id of ['maze', 'house']) { const d = 1 - offSite(SITE[id], x, z); if (d > third) { third = d; what = DIRT; } }
         A[k] = enc(path); A[k + 1] = enc(road); A[k + 2] = enc(third); A[k + 3] = of + plaza * 8; for (let e = 0; e < 3; e++) B[k + e] = clamp(Math.sqrt(L[(j * CW + i) * 3 + e] / 4) * 255, 0, 255); B[k + 3] = what * 100;
     } if (j % 24 === 23) yield; }
     return { A, B, w: CW, h: CH };
@@ -53,13 +54,21 @@ export const waterBox = id => { const l = LAKES.find(q => q.id === id) || (id ==
 // ---- what is painted on the ground: strips that follow it, a hair above. MARK: material.js pulls them to the eye.
 export const MARK = 18; const flat = (K, P, Q) => { for (let i = 1; i < P.length; i++) { const a = P[i - 1], b = P[i], c = Q[i], d = Q[i - 1], y = p => [p[0], groundAt(p[0], p[1]) + 0.012, p[1]]; K.face(y(a), y(b), y(c), y(d), [0, 1, 0]); } };
 const lane = (K, l, s0, s1, o, w, dash = 0, gap = 0) => { if (dash) { for (let s = s0; s < s1; s += dash + gap) lane(K, l, s, Math.min(s1, s + dash), o, w); return; } const n = Math.max(1, Math.ceil((s1 - s0) / 2.5)), P = [], Q = []; for (let i = 0; i <= n; i++) { const q = along(l, mix(s0, s1, i / n)); P.push([q.x - q.tz * (o - w), q.z + q.tx * (o - w)]); Q.push([q.x - q.tz * (o + w), q.z + q.tx * (o + w)]); } flat(K, P, Q); };
+const STOP = 12.5;
+// The white line at the side of a road, with the kerb where it opens, broken where another road comes in; none on the bed of the island's own.
+function edge(K, l, a, b, e) {
+    const P = []; let run = []; for (let s = a; s <= b + 0.01; s += Math.max(0.5, (b - a) / Math.max(1, Math.round((b - a) / 1.5)))) { const q = along(l, s), w = halfOf(l, s) - 0.45; let o = w, x, z; do { x = q.x - q.tz * e * o; z = q.z + q.tx * e * o; o += 0.1; } while (o < w + 4 && onAsphalt(x, z) > 0.5); const open = o >= w + 4 || MOUTHS.some(m => x > m.x - 0.5 && Math.abs(z - m.z) < m.half + 2); if (open) { P.push(run); run = []; } else run.push([x, z, -q.tz, q.tx]); }
+    P.push(run); for (const R of P) if (R.length > 1) flat(K, R.map(r => [r[0] - r[2] * 0.075, r[1] - r[3] * 0.075]), R.map(r => [r[0] + r[2] * 0.075, r[1] + r[3] * 0.075]));
+}
 export const marks = () => { const out = []; for (const l of LINES) { if (l.kind !== 'road' && l.kind !== 'kart') continue; const n = Math.max(1, Math.round(l.len / 60)); for (let i = 0; i < n; i++) { const a = l.len * i / n, b = l.len * (i + 1) / n, B = [1e9, 1e9, 1e9, -1e9, -1e9, -1e9]; for (let s = a; s <= b; s += 5) { const q = along(l, s), y = groundAt(q.x, q.z); B[0] = Math.min(B[0], q.x - 8); B[1] = Math.min(B[1], y - 1); B[2] = Math.min(B[2], q.z - 8); B[3] = Math.max(B[3], q.x + 8); B[4] = Math.max(B[4], y + 1); B[5] = Math.max(B[5], q.z + 8); } out.push({ line: l.i, a, b, box: B }); } } out.push({ line: -1, box: [PARKING[0], 0, PARKING[1], PARKING[2], 30, 1388] }); return out; };
 export function mark(K, { line, a, b }, lod) {
     const Y = hex(0xf0b429), W = hex(0xf2f2ee), pen = c => K.pen(c, MARK, 0); if (line < 0) {
         pen(W); if (lod < 2) for (const [z0, z1] of [[1318.4, 1324], [1332.4, 1338], [1337.6, 1343], [1350.4, 1356]]) for (let x = PARKING[0] + 3.6; x < PARKING[2] - 3; x += 2.75) if (Math.abs(x + 97) > 9) flat(K, [[x - 0.06, z0], [x - 0.06, (z0 + z1) / 2], [x - 0.06, z1]], [[x + 0.06, z0], [x + 0.06, (z0 + z1) / 2], [x + 0.06, z1]]);
         for (let i = 0; i < 12; i++) { const x = -110 + i * 2; flat(K, [[x, 1364.2], [x, 1371], [x, 1378.6]], [[x + 1, 1364.2], [x + 1, 1371], [x + 1, 1378.6]]); } return;      // the crossing before the gate
     }
-    const l = LINES[line]; if (l.kind === 'road') { pen(Y); if (l.half > 5.5) lane(K, l, Math.max(a, 9), Math.min(b, l.len - 9), 0, 0.075, lod === 2 ? 0 : 3.2, 4.2); pen(W); for (const e of [-1, 1]) lane(K, l, Math.max(a, l.id === 'parkway' ? 0 : 8), Math.min(b, l.len - 8), e * (l.half - 0.45), 0.075); return; }
+    const l = LINES[line]; if (l.kind === 'road') { pen(Y); if (l.half > 5.5) lane(K, l, Math.max(a, 9), Math.min(b, l.len - 9), 0, 0.075, lod === 2 ? 0 : 3.2, 4.2); pen(W); for (const e of [-1, 1]) edge(K, l, a, b, e);
+        // Side roads stop at the parkway: a bar across the lane that comes to it (one drives on the right).
+        if ((l.id === 'east' || l.id === 'bay') && a <= STOP) lane(K, l, STOP, STOP + 0.45, -l.half / 2, l.half / 2 - 0.35); if (l.id === 'link' && b > l.len - STOP) lane(K, l, l.len - STOP - 0.45, l.len - STOP, l.half / 2, l.half / 2 - 0.35); return; }
     pen(W); for (const e of [-1, 1]) lane(K, l, a, b, e * (KART_HALF - 0.35), 0.07); for (let s = Math.ceil(a / 1.5) * 1.5; s < b; s += 1.5) { const q = along(l, s), r = along(l, s + 7), t = q.tx * r.tz - q.tz * r.tx; if (Math.abs(t) < 0.09) continue; pen(Math.round(s / 1.5) % 2 ? hex(0xd02a26) : W); for (const e of [-1, 1]) lane(K, l, s, s + 1.5, e * (KART_HALF + 0.12), 0.42); }
     // The start: a chequered band and boxes of the grid.
     const s0 = 60; if (a <= s0 && b > s0) { for (let i = 0; i < 14; i++) for (let j = 0; j < 3; j++) { pen((i + j) % 2 ? C.black : W); lane(K, l, s0 + j * 0.7, s0 + (j + 1) * 0.7, mix(-KART_HALF + 0.4, KART_HALF - 0.4, (i + 0.5) / 14), 0.33); } pen(W); for (let i = 0; i < 6; i++) lane(K, l, s0 - 5 - i * 5, s0 - 4.85 - i * 5, i % 2 ? 1.8 : -1.8, 0.9); }

@@ -4,7 +4,7 @@
 // One height field H on the 4 m grid of the island, as in ../hill/land.js: at the rim it is the island's own ground, inside the old
 // roads are smoothed away, squares and buildings stand level, paths, roads and rails lie on beds. Where the park draws its ground
 // (`mask` > 0) the island's terrain lies below it.
-import { REGION, BOX, inRing, toRing, clamp, mix, ss, LINES, lineOf, near, halfOf, PLAZAS, SITES, SITE, offSite, LAKES, RIVER, POOL, SPLASH, offEllipse, offRiver, offPool, off, along, nearestOn, landAt, REMOVE, TRIM, PARKING, RAIL_HALF } from './plan.js';
+import { REGION, BOX, inRing, toRing, clamp, mix, ss, LINES, lineOf, near, halfOf, PLAZAS, SITES, SITE, offSite, LAKES, RIVER, POOL, SPLASH, offEllipse, offRiver, offPool, off, along, nearestOn, landAt, REMOVE, TRIM, MOUTHS, TOWN_EDGE, GATE_ROAD, PARKING, RAIL_HALF } from './plan.js';
 import { floorOf } from './decks.js';
 
 export { REGION, BOX, inRing, toRing };
@@ -15,16 +15,17 @@ const cellOf = (x, z) => { const u = (x - G.x0) / S, v = (z - G.z0) / S; return 
 const read = (A, x, z) => { const u = (x - G.x0) / S, v = (z - G.z0) / S, i = Math.floor(u), j = Math.floor(v), a = u - i, b = v - j, k = j * G.nx + i, p = A[k], q = A[k + G.nx + 1]; return a > b ? p + (A[k + 1] - p) * a + (q - A[k + 1]) * b : p + (A[k + G.nx] - p) * b + (q - A[k + G.nx]) * a; };      // the triangles of the picture
 export const groundAt = (x, z) => read(land.H, clamp(x, G.x0, BOX[2] - 0.01), clamp(z, G.z0, BOX[3] - 0.01)), maskAt = (x, z) => cellOf(x, z) ? read(land.mask, x, z) : -99, holds = (x, z) => land.H !== null && maskAt(x, z) > 0;
 
-// ---- the roads of the island: some go, some end at the rim. net: { roads, junctions, decks }.
-export function cut(net) {
-    const roads = [], gone = new Set(REMOVE); for (const r of net.roads) { if (gone.has(r.id)) continue; const x = TRIM[r.id]; if (x === undefined) { roads.push(r); continue; } let n = r.pts.length; while (n > 2 && r.pts[n - 1][0] < x) n--; const { context, offset, exit, exitInset, rim, ...rest } = r; roads.push({ ...rest, pts: r.pts.slice(0, n) }); }
+// ---- the roads of the island: some go, some end a few metres inside. net: { roads, junctions, decks }.
+export function cut(net, terrain = null) {
+    const roads = [], gone = new Set(REMOVE); for (const r of net.roads) { if (gone.has(r.id)) continue; const x = TRIM[r.id]; if (x === undefined) { roads.push(r); continue; } let n = r.pts.length; while (n > 2 && r.pts[n - 1][0] < x) n--; const a = r.pts[n - 1], b = r.pts[n], t = b ? (a[0] - x) / (a[0] - b[0]) : 0, last = b ? [a.map((v, i) => mix(v, b[i], t))] : [], ys = terrain?.profiles.get(r.id); if (ys && b) terrain.profiles.set(r.id, ys.constructor.from([...ys.slice(0, n), mix(ys[n - 1], ys[n], t)])); const { context, offset, exit, exitInset, rim, ...rest } = r; roads.push({ ...rest, pts: [...r.pts.slice(0, n), ...last] }); }
     const have = new Set(roads.map(r => r.id));
     return { ...net, roads, junctions: net.junctions.filter(j => !inRing(REGION, j.x, j.z)).map(j => ({ ...j, roads: j.roads.filter(id => have.has(id)) })).filter(j => j.roads.length), decks: net.decks.filter(d => !gone.has(d.id)) };
 }
 
 // ---- heights
 function blur(A, times, M) { const { nx, nz } = G; let a = A.slice(), b = a.slice(); for (let n = 0; n < times; n++) { for (let j = 1; j < nz - 1; j++) for (let i = 1; i < nx - 1; i++) { const k = j * nx + i; if (M[k] < 2) continue; b[k] = 0.25 * a[k] + 0.125 * (a[k - 1] + a[k + 1] + a[k - nx] + a[k + nx]) + 0.0625 * (a[k - nx - 1] + a[k - nx + 1] + a[k + nx - 1] + a[k + nx + 1]); } [a, b] = [b, a]; } return a; }
-export function dig(terrain) {
+// townAt: level of a carriageway of the old town (../oldtown/land.js).
+export function dig(terrain, townAt = null) {
     const t0 = performance.now(), { heights, quantum, offset, GRID: I } = terrain, { nx, nz } = G, K = nx * nz, node = (i, j) => (j + (G.z0 - I.z0) / S) * I.nx + i + (G.x0 - I.x0) / S, X = i => G.x0 + i * S, Z = j => G.z0 + j * S, M = new Float32Array(K), Own = new Float32Array(K);
     for (let j = 0, k = 0; j < nz; j++) for (let i = 0; i < nx; i++, k++) { Own[k] = offset + quantum * heights[node(i, j)]; M[k] = (inRing(REGION, X(i), Z(j)) ? 1 : -1) * toRing(REGION, X(i), Z(j)); }
     let H = blur(Own, 34, M); for (let k = 0; k < K; k++) H[k] = mix(Own[k], H[k], ss(M[k] / 22));
@@ -52,6 +53,8 @@ export function dig(terrain) {
     const lineY = h => mix(h.line.y[h.i], h.line.y[h.i + 1], h.t);
     const bed = kinds => { const O = H.slice(); for (let j = 0, k = 0; j < nz; j++) for (let i = 0; i < nx; i++, k++) { if (M[k] <= 0) continue; let W = 0, Y = 0, keep = 1; for (const h of near(X(i), Z(j))) { if (!kinds.includes(h.line.kind)) continue; const e = h.d - halfOf(h.line, h.s) - (h.line.kind === 'path' ? 2.5 : 3.5), y = lineY(h), far = clamp(5 + 1.8 * Math.abs(O[k] - y), 7, 26), f = e <= 0 ? 1 : 1 - ss(e / far); if (f <= 0) continue; const w = f / Math.max(0.4, e + 0.4) ** 2; W += w; Y += w * y; keep *= 1 - f; } if (W > 0) H[k] = mix(O[k], mix(Y / W, O[k], keep), ss((M[k] + 1) / 6)); } };
     bed('path'); bed('kart'); bed('rail'); bed('road');
+    // Under the last metres of a road of the island lies the bed it was given, so that its surface goes on over the park's asphalt.
+    for (const m of MOUTHS) for (let j = 0, k = 0; j < nz; j++) for (let i = 0; i < nx; i++, k++) { if (M[k] <= 0) continue; const a = (m.x - 3 - X(i)) / 14, e = (Math.abs(Z(j) - m.z) - m.half - 4) / 7; if (a < 1 && e < 1) H[k] = mix(Own[k], H[k], Math.max(ss(a), ss(e))); }
     // Where paths cross a square its level counts again.
     for (let j = 0, k = 0; j < nz; j++) for (let i = 0; i < nx; i++, k++) { if (M[k] <= 0) continue; for (const s of pads) { const e = offSite(s, X(i), Z(j)); if (e < 5 && !(off(X(i), Z(j), 'road rail') < 5)) H[k] = mix(level[s.id], H[k], ss((e - 1) / 4)); } }
     // The main street and the railway cross at one level.
@@ -63,13 +66,16 @@ export function dig(terrain) {
     wet('river', offRiver, level.river, RIVER.deep, 3); wet('splash', (x, z) => offEllipse(SPLASH, x, z), level.river, SPLASH.deep, 3);
     level.poolWater = level.pool - 0.3; for (let j = 0, k = 0; j < nz; j++) for (let i = 0; i < nx; i++, k++) { const x = X(i), z = Z(j); if (offPool(x, z) < -0.5) H[k] = level.pool - POOL.deep * ss((z - POOL.z + POOL.hz) / (2 * POOL.hz) * 1.25) - 0.02; }
     for (let k = 0; k < K; k++) if (M[k] <= 0) H[k] = Own[k];
+    // The way in from the old town starts at the level of its carriageway.
+    if (townAt) for (let j = 0, k = 0; j < nz; j++) for (let i = 0; i < nx; i++, k++) { const x = X(i), z = Z(j), e = Math.abs(x - GATE_ROAD.pts.at(-1)[0]) - GATE_ROAD.h; if (e > 6 || z < TOWN_EDGE - S || z > TOWN_EDGE + 24) continue; H[k] = mix(townAt(x, Math.min(z, TOWN_EDGE)), H[k], Math.max(ss((z - TOWN_EDGE) / 24), ss((e - 2) / 4))); }
     Object.assign(land, { H, mask: M });
     for (const l of LINES) l.y = Float32Array.from(l.pts, p => groundAt(p[0], p[1]));
     { const l = lineOf('rail'), n = l.y.length; for (let t = 0; t < 40; t++) { const o = l.y.slice(); for (let i = 0; i < n; i++) l.y[i] = 0.5 * o[i] + 0.25 * (o[i ? i - 1 : n - 2] + o[i < n - 1 ? i + 1 : 1]); } }
-    // The island's own terrain lies below: the lowest ground within reach of a coarse ring of the clipmap, less near the rim.
+    // The island's own terrain lies below: the lowest ground within reach of a coarse ring of the clipmap, less near the rim;
+    // hardly at all where a road crosses the rim, or wheels would feel a dip there.
     const least = (A, n) => { const a = new Float32Array(K), b = new Float32Array(K); for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) { let v = 1e9; for (let q = Math.max(0, i - n); q <= Math.min(nx - 1, i + n); q++) v = Math.min(v, A[j * nx + q]); a[j * nx + i] = v; } for (let i = 0; i < nx; i++) for (let j = 0; j < nz; j++) { let v = 1e9; for (let q = Math.max(0, j - n); q <= Math.min(nz - 1, j + n); q++) v = Math.min(v, a[q * nx + i]); b[j * nx + i] = v; } return b; };
     const L = [H, least(H, 1), least(H, 2), least(H, 4), least(H, 8), least(H, 16)];
-    for (let j = 0, k = 0; j < nz; j++) for (let i = 0; i < nx; i++, k++) { const m = M[k]; if (m <= 0) continue; if (H[k] < 0.4) { heights[node(i, j)] = clamp(Math.floor((Math.min(Own[k], H[k]) - 0.3 - offset) / quantum), -32768, 32767); continue; } const n = m < 7 ? 1 : m < 13 ? 2 : m < 24 ? 3 : m < 48 ? 4 : 5, y = Math.max(0.35, Math.min(H[k] - Math.min(3, 0.3 * m), L[n][k] - Math.min(3, 0.3 * m))); heights[node(i, j)] = clamp(Math.round((y - offset) / quantum), -32768, 32767); }
+    for (let j = 0, k = 0; j < nz; j++) for (let i = 0; i < nx; i++, k++) { const m = M[k]; if (m <= 0) continue; if (H[k] < 0.4) { heights[node(i, j)] = clamp(Math.floor((Math.min(Own[k], H[k]) - 0.3 - offset) / quantum), -32768, 32767); continue; } const n = m < 7 ? 1 : m < 13 ? 2 : m < 24 ? 3 : m < 48 ? 4 : 5, drop = m < 6 && MOUTHS.some(q => Math.abs(X(i) - q.x) < 9 && Math.abs(Z(j) - q.z) < q.half + 5) ? 0.04 : Math.min(3, 0.3 * m), y = Math.max(0.35, Math.min(H[k], drop < 0.1 ? 1e9 : L[n][k]) - drop); heights[node(i, j)] = clamp(Math.round((y - offset) / quantum), -32768, 32767); }
     land.digMs = performance.now() - t0; return land;
 }
 // For the worker: what dig() found.
@@ -82,6 +88,10 @@ export function lineAt(l, s) { const p = along(l, s); return { ...p, y: mix(l.y[
 export function floorAt(x, z, yRef = NaN) {
     if (!holds(x, z)) return null; const g = groundAt(x, z), top = yRef === yRef ? yRef + 0.7 : Infinity, d = floorOf(x, z, top, g); return d === null ? g : Math.max(d, g);
 }
+// Blocks of Bay City whose lawn would lie on the road from the park (I14–I18): it is drawn inside of their kerb.
+export const CLEAR = ['upper', 'verge'];
+// The street through the pavement of the old town, for join() of its land.js. town: that module.
+export const joints = town => town.weave([{ ...GATE_ROAD }], [...town.STREETS]);
 export const withTown = heightAt => (x, z) => holds(x, z) ? groundAt(x, z) : heightAt(x, z);
 
 // ---- water: lakes, river, pools. The sea at the south rim is the island's own.

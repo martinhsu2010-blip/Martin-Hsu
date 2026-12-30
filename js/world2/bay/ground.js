@@ -18,7 +18,7 @@ function inset(P, m) {
 const GREEN = { crest: 5, upper: 4, verge: 3, east: 4 }, SKIN = { centre: M.plaza, gardens: M.plaza, corniche: tile(L.PLAZA, 0xf3f7f8, 44), quayW: M.paving, quayM: M.paving, quayE: M.paving };
 
 // ---- everything flat, in one mesh with the ground material
-export function* buildGround(g, city, shores = false) {      // shores: the beach is that of ../coast/ (T-052 stage 2)
+export function* buildGround(g, city, shores = false, inward = []) {      // shores: the beach is that of ../coast/ (T-052 stage 2)
     const { blocks, runs, streets, beds } = city, stone = tile(L.PLASTER, 0xd9d2c4, 30);
     for (const G of GROUND) { const P = G.P; g.flat(P, (x, z) => roadY(x, z) - 0.07, road(0, 7), inside(G, LAKE.x, LAKE.z) ? [Array.from({ length: 48 }, (_, k) => lakeEdge(-k / 48 * TAU, 1.6))] : []); g.skirt(P.slice().reverse(), (x, z) => roadY(x, z) - 0.07, () => 3, tile(L.STONE, 0xd8d0c0, 40), true); yield; }
     // Streets: the two edges are the lines the blocks were cut with, so nothing opens at a bend.
@@ -51,7 +51,7 @@ export function* buildGround(g, city, shores = false) {      // shores: the beac
     // Blocks: a slab with a kerb. The outer ones are lawn behind a pavement.
     for (const b of blocks) {
         const R = ccw(b.ring), skin = SKIN[b.id] || M.paving, green = GREEN[b.id], H = b.holes || [];
-        let inner = green && inset(R, green);
+        let inner = green && inset(R, inward.includes(b.id) ? -green : green);       // inward: blocks beside a road that stays clear of their lawn (T-060)
         if (inner && inner.length > 8) { g.flat(R, walkY, skin, [inner]); yield; g.flat(inner, walkY, M.grass); } else g.flat(R, walkY, skin, H);
         g.skirt(R, walkY, (x, z) => roadY(x, z) - 0.1, stone);
         for (const f of b.fans) for (let k = 0; k + 1 < f.bend.length; k++) { const p = [f.c, f.bend[k], f.bend[k + 1]], m = road(0, 7), up = (p[1][0] - p[0][0]) * (p[2][1] - p[0][1]) - (p[1][1] - p[0][1]) * (p[2][0] - p[0][0]) < 0 ? p : [p[0], p[2], p[1]]; g.facet(...up.map(([x, z]) => [x, roadY(x, z) - 0.002, z]), m); }

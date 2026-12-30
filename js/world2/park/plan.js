@@ -4,7 +4,7 @@ export const TAU = 2 * Math.PI, hyp = Math.hypot;
 export const clamp = (v, a, b) => v < a ? a : v > b ? b : v, mix = (a, b, t) => a + (b - a) * t, ss = t => { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); };
 
 // ---- where the park draws the ground. Outside of this line nothing of the island changes.
-export const REGION = [[-110, 1288], [-81, 1288], [-81, 1307], [24, 1307], [44, 1346], [140, 1362], [262, 1402], [344, 1456], [396, 1526], [424, 1600], [428, 1700], [428, 2098], [431, 2112], [431, 2144], [402, 2166], [378, 2240], [366, 2300], [320, 2326], [200, 2308], [60, 2284], [-60, 2260], [-150, 2216], [-262, 2150], [-380, 2086], [-470, 2016], [-560, 1956], [-622, 1896], [-654, 1800], [-662, 1700], [-664, 1600], [-660, 1530], [-630, 1500], [-576, 1490], [-576, 1482], [-544, 1482], [-538, 1494], [-508, 1474], [-470, 1440], [-400, 1392], [-300, 1360], [-222, 1348], [-222, 1307], [-110, 1307]];
+export const REGION = [[-110, 1303.6], [-81, 1303.6], [-81, 1307], [24, 1307], [44, 1346], [140, 1362], [262, 1402], [344, 1456], [396, 1526], [424, 1600], [428, 1700], [428, 2098], [431, 2112], [431, 2144], [402, 2166], [378, 2240], [366, 2300], [320, 2326], [200, 2308], [60, 2284], [-60, 2260], [-150, 2216], [-262, 2150], [-380, 2086], [-470, 2016], [-560, 1956], [-622, 1896], [-654, 1800], [-662, 1700], [-664, 1600], [-660, 1530], [-630, 1500], [-576, 1490], [-576, 1482], [-544, 1482], [-538, 1494], [-508, 1474], [-470, 1440], [-400, 1392], [-300, 1360], [-222, 1348], [-222, 1307], [-110, 1307]];
 export const BOX = [-684, 1276, 444, 2340];
 export const inRing = (P, x, z) => { let c = false; for (let a = 0, b = P.length - 1; a < P.length; b = a++) { const p = P[a], q = P[b]; if ((p[1] > z) !== (q[1] > z) && x < (q[0] - p[0]) * (z - p[1]) / (q[1] - p[1]) + p[0]) c = !c; } return c; };
 export const toRing = (P, x, z) => { let d = 1e9; for (let a = 0, b = P.length - 1; a < P.length; b = a++) { const p = P[a], q = P[b], u = q[0] - p[0], v = q[1] - p[1], t = clamp(((x - p[0]) * u + (z - p[1]) * v) / (u * u + v * v || 1), 0, 1); d = Math.min(d, (x - p[0] - t * u) ** 2 + (z - p[1] - t * v) ** 2); } return Math.sqrt(d); };
@@ -26,16 +26,20 @@ export function landAt(x, z) {
 
 // ---- roads for cars: [name, half width, points, joins]. The first and last points lie on another road or on a road of the island.
 export const ROAD_HALF = 7;
-const PARKWAY = [[-560, 1488], [-558, 1500], [-549, 1512], [-534, 1514], [-520, 1505], [-498, 1482], [-460, 1450], [-400, 1418], [-300, 1390], [-200, 1375], [-97, 1371], [20, 1376], [130, 1394], [236, 1430], [316, 1480], [370, 1546], [397, 1612], [404, 1680], [405, 1780], [405, 1900], [404, 2020], [402, 2068], [402, 2092], [404, 2106], [412, 2119], [431, 2128]];
+const PARKWAY = [[-560, 1488], [-558, 1500], [-549, 1512], [-534, 1514], [-520, 1505], [-498, 1482], [-460, 1450], [-400, 1418], [-300, 1390], [-200, 1375], [-97, 1371], [20, 1376], [130, 1394], [236, 1430], [316, 1480], [370, 1546], [397, 1612], [404, 1680], [405, 1780], [405, 1900], [404, 2020], [402, 2068], [402, 2090], [403.5, 2103], [409, 2114.5], [418, 2123.5], [428, 2127.7], [440, 2128]];
 export const ROADS = [
     { id: 'parkway', half: ROAD_HALF, end: [10, 10], pts: curve(PARKWAY) },
-    { id: 'link', half: 6, end: [6, 6], pts: curve([[-95.5, 1284], [-96, 1320], [-97, 1371]]) },
-    { id: 'east', half: 5, end: [5, 5], pts: curve([[405, 1664.5], [431, 1664.5]]) },
-    { id: 'bay', half: 5, end: [5, 5], pts: curve([[405, 1966.5], [418, 1961.5], [431, 1957.6]]) }
+    { id: 'link', half: 6, end: [6, 6], pts: curve([[-96, 1304], [-96, 1320], [-97, 1371]]) },
+    { id: 'east', half: 5, end: [5, 5], pts: curve([[403.4, 1665.4], [421.2, 1664.2], [429.3, 1664], [437.3, 1664]]) },
+    { id: 'bay', half: 5, end: [5, 5], pts: curve([[404.7, 1966.4], [415.6, 1962.5], [423.2, 1959.8], [430.9, 1957.5], [438.7, 1955.2]]) }
 ];
-// Pieces of the island's roads that go, and those that end at the rim of the park: [id, first x that belongs to the park, z].
+// Where roads of the island come in: each goes on over the rim, over the park's asphalt, up to x (land.js: the ground there is its own bed).
+export const MOUTHS = [{ id: 'east', road: 'Airport Town–Cargo Park#0', x: 424, z: 1664, half: 5 }, { id: 'bay', road: 'I14–I18#0', x: 424, z: 1959.6, half: 5 }, { id: 'parkway', road: 'C21–C22#19', x: 427, z: 2128, half: 10 }];
+// The street of the old town that leads to the car park: laid through its pavement from the ring of the dome to its south edge.
+export const TOWN_EDGE = 1304, GATE_ROAD = { id: 'join-park', kind: 'street', h: 6, b: 12, pts: [[-95.6, 1282], [-96, 1293], [-96, TOWN_EDGE]], loop: false, name: 'Park Gate Road' };
+// Pieces of the island's roads that go, and those that end in the park: [id, last x].
 export const REMOVE = ['F8–I18#0', 'West Rise–Vice Speedway#0', 'West Rise–Cargo Park#0', 'Airport Town–Cargo Park#55', 'Airport Town–Cargo Park#64', 'Vice Speedway–Cargo Park#0', 'Cargo Park–I18#0', 'Vice Speedway–I18#0', 'C22–C23#0', 'C23–C24#0'];
-export const TRIM = { 'Airport Town–Cargo Park#0': 427, 'I14–I18#0': 427, 'C21–C22#19': 430 };
+export const TRIM = Object.fromEntries(MOUTHS.map(m => [m.road, m.x]));
 export const PARKING = [-214, 1317, 14, 1357];      // both sides of the link
 
 // ---- paths for people: [land, half width, points]. Ends lie on squares or on other paths.
@@ -97,11 +101,18 @@ export function near(x, z) {
     for (const h of touched) { h.d = Math.sqrt(h.d); h.s = h.line.s[h.i] + h.t * (h.line.s[h.i + 1] - h.line.s[h.i]); } return touched;
 }
 export const halfOf = (l, s) => l.end ? Math.max(l.half, mix(l.end[0], l.half, ss(s / 40)), mix(l.end[1], l.half, ss((l.len - s) / 40))) : l.half;
+// Metres inside the asphalt of the roads (negative: beside it). Where two meet, their kerbs run together in an arc of CORNER metres;
+// the end of a side road, in the middle of the parkway, does not reach through to its other kerb.
+const CORNER = 7;
+export function onAsphalt(x, z) {
+    let a = 99, b = 99; for (const h of near(x, z)) { if (h.line.kind !== 'road' || h.line.id !== 'parkway' && (h.line.id === 'link' ? h.line.len - h.s : h.s) < 1) continue; const d = h.d - halfOf(h.line, h.s); if (d < a) { b = a; a = d; } else if (d < b) b = d; }
+    return b < CORNER ? -(Math.max(CORNER, a) - hyp(CORNER - a, CORNER - b)) : -a;
+}
 // Metres outside of paved ground of a kind (negative: on it).
 export function off(x, z, kinds = 'path') {
     let d = 99; for (const h of near(x, z)) if (kinds.includes(h.line.kind)) d = Math.min(d, h.d - halfOf(h.line, h.s));
     if (kinds.includes('path')) for (const p of PLAZAS) d = Math.min(d, hyp(x - p.x, z - p.z) - p.r);
-    if (kinds.includes('road')) d = Math.min(d, Math.max(PARKING[0] - x, x - PARKING[2], PARKING[1] - z, z - PARKING[3])); return d;
+    if (kinds.includes('road')) d = Math.min(d, -onAsphalt(x, z), Math.max(PARKING[0] - x, x - PARKING[2], PARKING[1] - z, z - PARKING[3])); return d;
 }
 // Where a line is at s metres: x, z, and its direction.
 export function along(l, s) { if (l.loop) s = ((s % l.len) + l.len) % l.len; else s = clamp(s, 0, l.len); let a = 0, b = l.s.length - 1; while (b - a > 1) { const m = a + b >> 1; if (l.s[m] <= s) a = m; else b = m; } const p = l.pts[a], q = l.pts[a + 1], d = l.s[a + 1] - l.s[a] || 1, t = (s - l.s[a]) / d; return { x: mix(p[0], q[0], t), z: mix(p[1], q[1], t), tx: (q[0] - p[0]) / d, tz: (q[1] - p[1]) / d, i: a, t }; }

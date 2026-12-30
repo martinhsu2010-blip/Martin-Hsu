@@ -4,7 +4,10 @@
   off      without park=1 the game is that of the merge base with main: state, collisions, floors, water, map, travel menu; no file of js/world2/park/
            is loaded. With park=1 floors and water outside of the region are the same as without
   walk     on foot along every path from end to end and round every square (--part): never stopped, no step, no hole
-  drive    the car, with wheel and pedals only, from the old town to the gate and along the parkway to both ends (--part 0..3/4)
+  drive    the car, with wheel and pedals only, from the old town to the gate and along the parkway to both ends, over every joint, and in by the
+           one side road and out by the other (--part 0..5/6)
+  joints   where the roads of the park meet those of the island and of the old town: 120 m to each side of each joint, one ray a metre in four lines from
+           above; the topmost surface is road, and no collider stands on it. With desert=1 as well
   solid    houses, stalls, rides and trees against a runner and the camera (--part)
   live     every ride moves by itself; the train stops at both stations; the fireworks at their hour only; travel to the gate; English signs
   budget   draws, triangles, textures and frame time at the views of park_views.json against downtown on the same profile (phones: at most 1.25)
@@ -111,11 +114,14 @@ def walk(a, profile):
 
 
 # The way of hill_check.py's driver, along the roads of the park in the right-hand lane.
-DRIVE = hc.DRIVE.replace("async ([back, castle]) => {", "async trip => { const castle = false;").replace("/js/world2/hill/land.js", "/js/world2/park/land.js").replace("castle ? await C.castleWay(back) : await C.way(back)", "await C.trip(trip)").replace("castle ? await import('/js/world2/hill/summit.js') : null", "await import('/js/world2/park/plan.js')").replace("let e = Y && Y.outside(x, z) < 1 ? 0 : 1e9; for (const h of L.near(x, z)) if (h.d < 1e8) e = Math.min(e, h.d - L.edgeAt(h.r, h.q, h.o < 0 ? -1 : 1)); return e;", "return Y.off(x, z, 'road path');")
+DRIVE = hc.DRIVE.replace("async ([back, castle]) => {", "async trip => { const castle = false;").replace("/js/world2/hill/land.js", "/js/world2/park/land.js").replace("castle ? await C.castleWay(back) : await C.way(back)", "await C.trip(trip)").replace("castle ? await import('/js/world2/hill/summit.js') : null", "await import('/js/world2/park/plan.js')").replace("let e = Y && Y.outside(x, z) < 1 ? 0 : 1e9; for (const h of L.near(x, z)) if (h.d < 1e8) e = Math.min(e, h.d - L.edgeAt(h.r, h.q, h.o < 0 ? -1 : 1)); return e;", "return Y.inRing(Y.REGION, x, z) ? Y.off(x, z, 'road path') : 0;")
 assert 'C.trip(trip)' in DRIVE and "'road path'" in DRIVE and '/hill/' not in DRIVE
 TRIPS = """() => { C.trip = async t => {
     const P = await import('/js/world2/park/plan.js'), l = id => P.lineOf(id).pts.map(p => [p[0], p[1]]), way = l('parkway'), link = l('link'), mid = way.reduce((b, p, i) => Math.hypot(p[0] + 97, p[1] - 1371) < Math.hypot(way[b][0] + 97, way[b][1] - 1371) ? i : b, 0);
-    let out = t === 0 ? [...link.slice(2, -4), ...way.slice(mid + 6)] : t === 1 ? [...way.slice(mid + 6).reverse(), ...link.slice(2, -4).reverse()] : t === 2 ? [...link.slice(2, -4), ...way.slice(0, mid - 5).reverse()] : [...way.slice(0, mid - 5), ...link.slice(2, -4).reverse()]; out = out.slice(4, -4);
+    const {ROADS2} = await import('/js/world2/roads.js'), isle = (id, x, l) => ROADS2.find(r => r.id === id).pts.map(p => [p[0], p[1]]).filter(p => p[0] > x && p[0] < x + l).reverse(), at = p => way.reduce((b, q, i) => Math.hypot(q[0] - p[0], q[1] - p[1]) < Math.hypot(way[b][0] - p[0], way[b][1] - p[1]) ? i : b, 0);
+    // From the ring of the dome through the pavement of the old town; out to the island 100 m beyond the rim of the park.
+    const town = [...Array.from({length: 12}, (_, i) => { const a = Math.PI / 2 + 0.6 - i * 0.045; return [-92 + 110 * Math.cos(a), 1172 + 110 * Math.sin(a)]; }), [-95.7, 1290], [-96, 1304], ...link.slice(2, -4)], bay = [...way.slice(mid + 6).filter(p => p[0] < 431), ...isle('C21–C22#19', 431, 100)], e = l('east'), b = l('bay'), side = (q, id) => [...q.filter(p => p[0] < 431).slice(6), ...isle(id, 431, 100)];
+    let out = t === 0 ? [...town, ...bay] : t === 1 ? [...bay.reverse(), ...town.reverse()] : t === 2 ? [...town, ...way.slice(0, mid - 5).reverse()] : t === 3 ? [...way.slice(0, mid - 5), ...town.reverse()] : [...side(e, 'Airport Town–Cargo Park#0').reverse(), ...way.slice(at(e[0]) + 5, at(b[0]) - 5), ...side(b, 'I14–I18#0')]; if (t === 5) out.reverse(); out = out.slice(4, -4);
     const even = P => { const o = [P[0]]; for (let i = 1; i < P.length; i++) { let [x, z] = o.at(-1), [u, v] = P[i], d = Math.hypot(u - x, v - z); while (d >= 1) { x += (u - x) / d; z += (v - z) / d; o.push([x, z]); d = Math.hypot(u - x, v - z); } } return o; };
     let E = even(out); for (let n = 0; n < 24; n++) E = E.map((p, i) => i && i < E.length - 1 ? [0, 1].map(k => (E[i - 1][k] + 2 * p[k] + E[i + 1][k]) / 4) : p); E = even(E);
     return E.map((p, i) => { const a = E[Math.max(0, i - 2)], b = E[Math.min(E.length - 1, i + 2)], l = Math.hypot(b[0] - a[0], b[1] - a[1]); return [p[0] - (b[1] - a[1]) / l * 2.2, p[1] + (b[0] - a[0]) / l * 2.2]; }); }; }"""
@@ -125,10 +131,63 @@ def drive(a, profile):
     ctx, page, errors, _ = session(a, profile, viewport=(320, 148))
     page.evaluate(TRIPS)
     k, n = part(a)
-    rows = {['townToBay', 'bayToTown', 'townToCoast', 'coastToTown'][t]: page.evaluate(DRIVE, t) for t in range(4) if t % n == k}
+    rows = {['townToBay', 'bayToTown', 'townToCoast', 'coastToTown', 'eastToBay', 'bayToEast'][t]: page.evaluate(DRIVE, t) for t in range(6) if t % n == k}
     ctx.close()
     ok = all(r['done'] and not r['touches'] and r['wheelFromFloor'] <= 0.3 and r['metresOffPaving'] < 1 for r in rows.values())
     return bool(rows) and ok and not errors, dict(**rows, errors=errors[:3])
+
+
+# One ray a metre from above, as the picture shows it: the camera looks straight down, its near plane lies CLEAR metres over the road (crowns of trees and
+# bridges are above it, all that a car could meet is below). The colour of the topmost surface decides; what must come out as grass and paving is measured
+# in the same pictures (`known`). Rays between the metres look for colliders at three heights, both ways.
+JOINTS = """async ([part, parts, debug]) => {
+    const THREE = await import('three'), CANNON = await import('cannon-es'), P = await import('/js/world2/park/plan.js'), {ROADS2} = await import('/js/world2/roads.js'), {camera, physicsWorld} = __VH, w = __VH.world2, CLEAR = 5.5, UP = 48, out = {};
+    const even = R => { const o = [[...R[0]]]; for (let i = 1; i < R.length; i++) { let [x, z] = o.at(-1), [u, v] = R[i], d = Math.hypot(u - x, v - z); while (d >= 1) { x += (u - x) / d; z += (v - z) / d; o.push([x, z]); d = Math.hypot(u - x, v - z); } } return o; }, line = id => P.lineOf(id).pts.map(p => [p[0], p[1]]), near = (R, x, z) => R.reduce((b, p, i) => Math.hypot(p[0] - x, p[1] - z) < Math.hypot(R[b][0] - x, R[b][1] - z) ? i : b, 0);
+    const way = line('parkway'), both = p => { const i = near(way, ...p); return [way.slice(0, i + 1).reverse(), way.slice(i)]; }, isle = (id, x) => ROADS2.find(r => r.id === id).pts.map(p => [p[0], p[1]]).filter(p => p[0] > x).reverse(), ring = s => Array.from({length: 30}, (_, i) => { const t = Math.PI / 2 + s * (0.035 + i * 0.04); return [-92 + 110 * Math.cos(t), 1172 + 110 * Math.sin(t)]; });
+    // [the joint, half the width between the lanes measured, its arms from the joint outwards]
+    const link = line('link').filter(p => p[1] > 1304), ends = both(link.at(-1)), side = id => both(line(id)[0]).map(b => [...line(id).filter(p => p[0] < 431).reverse(), ...b]);
+    const J = {link: [[-96, 1304], [...ends.map(b => [...link, ...b]), ...[-1, 1].map(s => [[-96, 1293], [-95.6, 1283], ...ring(s)])]], east: [[431, 1664], [...side('east'), isle('Airport Town–Cargo Park#0', 431)]], bay: [[431, 1957.5], [...side('bay'), isle('I14–I18#0', 431)]], parkway: [[431, 2128], [way.filter(p => p[0] < 431).reverse(), [...isle('C21–C22#19', 431), ...ROADS2.find(r => r.id === 'C21–C22#0').pts.map(p => [p[0], p[1]]).reverse()]]], west: [way[0], [way]]};
+    const canvas = document.getElementById('game-canvas'), flat = document.createElement('canvas').getContext('2d', {willReadFrequently: true}), W = flat.canvas.width = canvas.width, H = flat.canvas.height = canvas.height, v = new THREE.Vector3(), ray = new CANNON.Ray(), hit = new CANNON.RaycastResult(), floor = (x, z) => w.deckHeightAt(x, z, Infinity) ?? w.heightAt(x, z);
+    const shoot = async (x, z) => { const y = floor(x, z), n = camera.near, up = [x, y + UP, z, x, y, z - 0.5]; await C.view(up, 90000); camera.near = UP - CLEAR; camera.updateProjectionMatrix(); C.set(up); S.draw(); flat.drawImage(canvas, 0, 0, W, H); const D = flat.getImageData(0, 0, W, H).data; camera.near = n; camera.updateProjectionMatrix(); return (x, y, z) => { v.set(x, y, z).project(camera); const i = Math.round((v.x + 1) / 2 * W), j = Math.round((1 - v.y) / 2 * H), A = []; if (i < 1 || j < 1 || i > W - 2 || j > H - 2) return null; for (let q = 0; q < 9; q++) { const k = ((j - 1 + (q / 3 | 0)) * W + i - 1 + q % 3) * 4; A.push([D[k], D[k + 1], D[k + 2]]); } return [0, 1, 2].map(c => A.map(a => a[c]).sort((a, b) => a - b)[4]); }; };
+    // What stands between two places: anything but the player and what moves by itself.
+    const blocked = (A, B) => { ray.from.set(...A); ray.to.set(...B); hit.reset(); ray.intersectWorld(physicsWorld, {mode: CANNON.Ray.CLOSEST, skipBackfaces: false, result: hit}); const b = hit.body; return hit.hasHit && b !== __VH.PLAYER.body && b.type !== CANNON.Body.DYNAMIC ? b : null; };
+    // Asphalt and white paint are grey, dark or light; setts and slabs are warm and light, grass is green, paint of a lane yellow. How warm setts look
+    // on this profile is measured first.
+    let setts = 1; const tint = c => Math.max(0, c[0] - c[2]) / Math.max(...c), what = c => { const [r, g, b] = c, t = tint(c); if (g > r * 1.08 && g > b * 1.15) return 'grass'; if (t < setts * 0.75) return Math.max(r, g, b) < 122 ? 'road' : 'line'; if (r > 110 && t > setts * 1.4) return 'line'; return 'other'; };
+    // Shadows would make setts as dark as asphalt.
+    __VH.scene.traverse(o => { if (o.isDirectionalLight) o.castShadow = false; });
+    const arms = Object.entries(J).flatMap(([id, [at, A]]) => A.map((a, n) => [id, n, at, a])).filter((_, i) => i % parts === part);
+    __VH.STATE.timeOfDay = 12; C.hour(12);
+    const SETTS = [[-60, 1294], [-130, 1296], [-100, 1392]]; for (const [x, z] of SETTS) setts = Math.min(setts, tint((await shoot(x, z))(x, floor(x, z), z)));
+    for (const [id, n, at, arm] of arms) {
+        const R = even([at, ...arm]).slice(0, 121), row = out[id + ' ' + n] = {metres: R.length - 1, rays: 0, road: 0, line: 0, bad: [], bodies: []};
+        for (let a = 0; a < R.length; a += 24) { const m = R[Math.min(R.length - 1, a + 12)], look = await shoot(...m);
+            for (let i = a; i < Math.min(R.length, a + 24); i++) { const [x, z] = R[i], p = R[Math.max(0, i - 2)], q = R[Math.min(R.length - 1, i + 2)], l = Math.hypot(q[0] - p[0], q[1] - p[1]) || 1, nx = -(q[1] - p[1]) / l, nz = (q[0] - p[0]) / l;
+                for (const o of [-2.6, -1.2, 1.2, 2.6]) { const u = x + nx * o, t = z + nz * o, y = floor(u, t), c = look(u, y, t), k = c ? what(c) : 'unseen'; row.rays++; if (k === 'road' || k === 'line') row[k]++; else row.bad.push([i, o, k, C.r(u), C.r(t), c]);
+                    if (i + 1 < R.length) for (const h of [0.6, 1.2, 2.2]) for (const s of [0, 1]) { const e = R[i + 1], A = [u, y + h, t], B = [e[0] + nx * o, floor(e[0] + nx * o, e[1] + nz * o) + h, e[1] + nz * o], b = s ? blocked(B, A) : blocked(A, B); if (b) row.bodies.push([i, o, h, C.r(b.position.x), C.r(b.position.y), C.r(b.position.z), b.type]); } } } }
+        row.badCount = row.bad.length; row.bodyCount = row.bodies.length; if (!debug) { row.bad = row.bad.slice(0, 6); row.bodies = row.bodies.slice(0, 4); }
+    }
+    const known = {}; for (const [k, x, z] of [['grass', 460, 1690], ['grass', 415, 1640], ...SETTS.map(p => ['other', ...p]), ['road', 480, 1666.2], ['road', 405, 1800]]) { const c = (await shoot(x, z))(x, floor(x, z), z); (known[k] ||= []).push([what(c), c]); }
+    // A box put on the road for a moment is found by the same rays.
+    { const y = floor(415, 1666) + 1, b = new CANNON.Body({mass: 0, shape: new CANNON.Box(new CANNON.Vec3(1, 1, 1)), position: new CANNON.Vec3(415, y, 1666)}); physicsWorld.addBody(b); b.updateAABB(); const m = blocked([413.5, y, 1666], [414.5, y, 1666]); physicsWorld.removeBody(b); known.body = [[m === b ? 'body' : 'missed', []]]; } out.known = known;
+    return out;
+}"""
+
+
+def joints(a, profile):
+    rows, ok = {}, True
+    for name, query in (('park', FLAG), ('park and desert', FLAG + '&desert=1')):
+        if a.with_ and a.with_ != name.split()[-1]:
+            continue
+        ctx, page, errors, _ = session(a, profile, query, viewport=(844, 390))
+        page.evaluate('() => { S.scan = false; }')
+        assert page.evaluate('() => [!!__VH.world2.park, !!__VH.world2.desert]') == [True, 'desert' in name]
+        r = page.evaluate(JOINTS, [*part(a), a.view == 'all'])
+        ctx.close()
+        known = r.pop('known')
+        ok = ok and bool(r) and not errors and all(k == q[0] for k, v in known.items() for q in v) and all(not v['badCount'] and not v['bodyCount'] and v['metres'] == 120 for v in r.values())
+        rows[name] = dict(arms=r, known=known, errors=errors[:3])
+    return ok, rows
 
 
 SOLID = """async ([part, parts]) => {
@@ -273,7 +332,7 @@ def shots(a, profile):
     return not errors, dict(out=a.out, views=eyes(a), errors=errors[:3])
 
 
-GATES = dict(off=off, walk=walk, drive=drive, solid=solid, live=live, budget=budget, arrive=arrive, leave=leave, black=black, offline=offline, shots=shots)
+GATES = dict(off=off, walk=walk, drive=drive, joints=joints, solid=solid, live=live, budget=budget, arrive=arrive, leave=leave, black=black, offline=offline, shots=shots)
 
 
 def main():
@@ -282,6 +341,7 @@ def main():
     p.add_argument('--view', default='')
     p.add_argument('--part', default='0/1')
     p.add_argument('--out', default='/tmp/park_shots')
+    p.add_argument('--with', dest='with_', choices=['', 'park', 'desert'], default='', help='joints: only this set of flags')
     p.add_argument('--size', default='960x540')
     p.add_argument('--hours', default='16')
     p.add_argument('profiles', nargs='*')

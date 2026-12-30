@@ -14,7 +14,7 @@ const toLine = (x, z, R) => { let b = 1e9; for (let i = 1; i < R.length; i++) { 
 const dugH = L.land.H.slice(), dugT = T.heights.slice(), plan = layout(), S = solids(plan), levelled = L.land.H, items = plan.items, of = k => P.LINES.filter(l => l.kind === k);
 
 {   // Digging and planning again gives the same park, in this process as in the workers.
-    const sum = p => [hash(Float32Array.from(p.items.flatMap(i => [i[1], i[2], i[3], i[4]]))), hash(Float32Array.from(p.trees.flat())), hash(L.land.H)], a = [hash(dugH), hash(dugT), ...sum(plan)]; T.heights.set(g.without); L.dig(T); const b = [hash(L.land.H), hash(T.heights)]; forgetLayout(); b.push(...sum(layout()));
+    const sum = p => [hash(Float32Array.from(p.items.flatMap(i => [i[1], i[2], i[3], i[4]]))), hash(Float32Array.from(p.trees.flat())), hash(L.land.H)], a = [hash(dugH), hash(dugT), ...sum(plan)]; T.heights.set(g.without); L.dig(T, g.townAt); const b = [hash(L.land.H), hash(T.heights)]; forgetLayout(); b.push(...sum(layout()));
     const dir = new URL('../../js/world2/park/', import.meta.url), have = readdirSync(dir).filter(f => f.endsWith('.js')), listed = L.FILES.filter(f => f.startsWith('park/')).map(f => f.split('/').pop()), missing = have.filter(f => !listed.includes(f)), extra = listed.filter(f => !have.includes(f)), chance = have.filter(f => !['sound.js', 'index.js'].includes(f) && /Math\.random|Date\.now/.test(readFileSync(new URL(f, dir), 'utf8'))), third = have.filter(f => /https?:\/\//.test(readFileSync(new URL(f, dir), 'utf8')));
     gate('PK1', a.join() === b.join() && !missing.length && !extra.length && !chance.length && !third.length, { hashes: a, again: b, files: have.length, missing, extra, chance, third });
 }
@@ -22,8 +22,13 @@ const { ROADS2, JUNCTIONS, DECKS } = await at('roads'), [old, tokyo, west, fores
 {   // Both ends of each road of the park, and the ends of the island's roads that were cut at its rim.
     const town = old.STREETS.concat(old.JOINS, uptown.ALL).map(s => [s.id || 'street', s.line, s.h ?? 4, null]), highway = resort.highway?.p ? [['highway', resort.highway.p.map(p => [p[0], p[2]]), 8, null]] : [], isle = net.roads.map(r => [r.id, r.pts.map(p => [p[0], p[1]]), 6, r]), own = of('road'), rows = {}; let ok = true;
     for (const l of own) for (const e of [0, 1]) { const p = l.pts[e ? l.pts.length - 1 : 0], c = [...town, ...highway, ...isle, ...own.filter(m => m !== l).map(m => ['park ' + m.id, m.pts, m.half])].map(([id, R, h]) => [id, r2(toLine(p[0], p[1], R)), h]).sort((a, b) => a[1] - b[1])[0], on = c[1] <= c[2] + 1; ok &&= on; rows[l.id + (e ? ' end' : ' start')] = [c[0], c[1], on]; }
-    const loose = []; for (const r of net.roads) for (const p of [r.pts[0], r.pts.at(-1)]) if (P.inRing(P.REGION, p[0], p[1])) loose.push([r.id, p.map(r2)]);
-    const lost = P.REMOVE.filter(id => !whole.roads.some(r => r.id === id)); gate('PK2', ok && !loose.length && !lost.length, { joins: rows, endsInsideThePark: loose, takenAway: P.REMOVE.length, notFound: lost });
+    // A road of the island ends in the park only where it lies on the asphalt of a road of the park, some metres inside of the rim.
+    const loose = []; for (const r of net.roads) for (const p of [r.pts[0], r.pts.at(-1)]) if (P.inRing(P.REGION, p[0], p[1]) && !(P.TRIM[r.id] === p[0] && P.onAsphalt(p[0], p[1]) > 4 && P.toRing(P.REGION, p[0], p[1]) > 2)) loose.push([r.id, p.map(r2)]);
+    // Every metre of every road of the park and of the 120 m of the island's road behind each end is on asphalt.
+    const paved = (x, z) => P.inRing(P.REGION, x, z) && (P.onAsphalt(x, z) > 1 || P.off(x, z, 'road') < 0) || old.floorAt(x, z) !== null && old.onRoad(x, z) || isle.some(([, R, , r]) => toLine(x, z, R) < r.half - 1) || highway.some(([, R, h]) => toLine(x, z, R) < h), bare = [];
+    const walkOn = (id, R, from = 0, to = 1e9) => { let s = 0; for (let i = 1; i < R.length; i++) { const [a, b] = [R[i - 1], R[i]], l = hyp(b[0] - a[0], b[1] - a[1]); for (let q = 0; q < l; q++) { if (s + q < from || s + q > to) continue; const x = a[0] + (b[0] - a[0]) * q / l, z = a[1] + (b[1] - a[1]) * q / l; if (!paved(x, z)) bare.push([id, r2(x), r2(z)]); } s += l; } };
+    for (const l of own) walkOn(l.id, l.pts); for (const m of P.MOUTHS) walkOn(m.road, net.roads.find(r => r.id === m.road).pts.slice().reverse(), 0, 130); for (const s of old.JOINS.filter(s => s.id === 'join-park')) walkOn(s.id, s.line);
+    const lost = P.REMOVE.filter(id => !whole.roads.some(r => r.id === id)); gate('PK2', ok && !bare.length && !loose.length && !lost.length, { joins: rows, endsInsideThePark: loose, metresWithoutAsphalt: bare.length, where: bare.slice(0, 6), takenAway: P.REMOVE.length, notFound: lost });
 }
 for (const d of run(JOBS.plan()).value.decks) addDeck({ ...d });      // platforms, stairs, bridges: floors like the ground
 {   // Nodes: squares, path ends and crossings; edges: the pieces of paths between them. Without a dead end every edge lies on a round way.
