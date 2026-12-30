@@ -77,8 +77,8 @@ const UPTOWN_ON = !!GROW && CBD && !!OLD_PLAN && onByDefault('uptown');
 const UPTOWN = UPTOWN_ON ? await import('./uptown/land.js').catch(e => { console.error('uptown', e); return null; }) : null;
 if (UPTOWN) OLD_PLAN.join(UPTOWN.joints());
 const HILL = HILL_ON && RESORT && UPTOWN ? await import('./hill/land.js').catch(e => { console.error('hill', e); return null; }) : null;
-// T-057 stage C (?palace=1, off by default): the halls inside the castle; without the flag nothing of them is fetched. ?palace=plain: the bare rooms.
-const PALACE = HILL && /^(1|plain)$/.test(asked('palace')) ? await import('./hill/palace/index.js').catch(e => { console.error('palace', e); return null; }) : null;
+// T-057 stage C (on by default since D-429): the halls inside the castle; with ?palace=0 nothing of them is fetched. ?palace=plain: the bare rooms.
+const PALACE = HILL && asked('palace') !== '0' ? await import('./hill/palace/index.js').catch(e => { console.error('palace', e); return null; }) : null;
 
 // The files of the island itself and of downtown with its river; the other cities bring their lists (land.js).
 export const FILES = ['index.js', 'grid.js', 'terrain.js', 'base.js', 'cresta-data.js', 'chunks.js', 'clipmap.js', 'water.js', 'swim.js', 'splash.js', 'rails.js', 'roads.js', 'roadmesh.js', 'graphs.js',
