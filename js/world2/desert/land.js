@@ -83,6 +83,8 @@ export function dig(terrain, others) {
     for (let j = 0, k = 0; j < nz; j++) for (let i = 0; i < nx; i++, k++) { const m = M[k]; if (m <= 0 || H[k] < 0.4) continue; const n = m < 7 ? 1 : m < 13 ? 2 : m < 24 ? 3 : m < 48 ? 4 : 5, y = Math.max(0.35, Math.min(Own[k], L[n][k]) - Math.min(3, 0.3 * m)); heights[node(i, j)] = clamp(Math.round((y - offset) / quantum), -32768, 32767); }
     // Physics, roads, water and the other districts ask here from now on. `was` still reads the old heights of squares that are not ours.
     terrain.heightAt = (x, z) => ours(x, z) ? read(H, x, z) : was(x, z);
+    // The picture of the old ground beside us keeps its colour: no pale line along the rim.
+    terrain.hueHeight = (x, z, h) => { const i = Math.round((x - G.x0) / S), j = Math.round((z - G.z0) / S); return i >= 0 && j >= 0 && i < nx && j < nz && M[j * nx + i] > 0 ? Own[j * nx + i] : h; };
     land.digMs = performance.now() - t0; return land;
 }
 export const state = () => ({ H: land.H, mask: land.mask, old: land.old, sides: land.sides });

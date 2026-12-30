@@ -97,13 +97,16 @@ float drifting( vec2 p, float dist ) {
     float a = tile( vec2( q.x / 58.0 - t * 0.155, q.y / 9.5 ) ), b = tile( vec2( q.x / 21.0 - t * 0.52, q.y / 2.6 + 0.4 ) ), g = tile( vec2( q.x / 210.0 - t * 0.045, q.y / 120.0 ) );
     return smoothstep( 0.60, 1.02, a * 0.62 + b * 0.48 * smoothstep( 160.0, 30.0, dist ) + 0.12 + ( g - 0.5 ) * 0.5 ) * ( 0.55 + 0.45 * uGust );
 }
-vec3 plain( float y ) { return mix( mix( vec3( 0.17, 0.32, 0.09 ), vec3( 0.39, 0.38, 0.13 ), smoothstep( 10.0, 50.0, y ) ), vec3( 0.12, 0.19, 0.075 ), smoothstep( 65.0, 145.0, y ) ) * 0.62; }
+// The grass of the island's own ground (clipmap.js), and the part of a pixel that is this grass.
+vec3 lawn = vec3( 0.0 );
+vec3 plain( float y ) { return mix( mix( vec3( 0.17, 0.32, 0.09 ), vec3( 0.39, 0.38, 0.13 ), smoothstep( 10.0, 50.0, y ) ), vec3( 0.12, 0.19, 0.075 ), smoothstep( 65.0, 145.0, y ) ) * 0.8; }
 vec3 earth( inout vec3 N, float dist, inout float fly ) {
     vec2 p = vWorld.xz; float w = vTone.r, salt = vTone.g, big = tile( p / 83.0 ), mid = tile( p.yx / 17.0 + 0.3 ), near_ = smoothstep( 110.0, 14.0, dist ), field = vMat.z / 255.0; vec4 g = texture2D( uRock, p / 5.3 );
     vec3 sand = SAND * mix( vec3( 0.86, 0.80, 0.74 ), vec3( 1.10, 1.12, 1.16 ), big ) * ( 0.86 + 0.28 * mid ); sand = mix( sand, vec3( 0.50, 0.205, 0.085 ) * ( 0.8 + 0.5 * mid ), 0.55 * smoothstep( 26.0, 44.0, vWorld.y ) + 0.30 * smoothstep( 0.62, 0.86, big ) );
     sand = mix( sand, vec3( 0.36, 0.265, 0.110 ), 0.42 * vTone.b * smoothstep( 0.35, 0.7, mid ) );
-    vec3 dryg = vec3( 0.385, 0.290, 0.105 ) * ( 0.72 + 0.55 * mid ), green = plain( vWorld.y ) * mix( 1.0, 0.75 + 0.5 * mid, field ); float v = clamp( w + ( g.z - 0.5 ) * 0.35 * w * ( 1.0 - w ) * 4.0, 0.0, 1.0 );
+    vec3 dryg = vec3( 0.385, 0.290, 0.105 ) * ( 0.72 + 0.55 * mid ), green = mix( plain( vWorld.y ), vec3( 0.584, 0.472, 0.272 ), ( 1.0 - field ) * clamp( ( 2.5 - vWorld.y - 0.3 * smoothstep( 0.03, 0.0, field ) ) / 1.5, 0.0, 1.0 ) ) * mix( 1.0, 0.75 + 0.5 * mid, field ); float v = clamp( w + ( g.z - 0.5 ) * 0.35 * w * ( 1.0 - w ) * 4.0, 0.0, 1.0 );
     vec3 c = v < 0.5 ? mix( green, dryg, smoothstep( 0.02, 0.48, v ) ) : mix( dryg, sand, smoothstep( 0.50, 0.92, v ) ); c *= mix( 1.0, 0.74 + 0.52 * g.z, near_ * field );
+    lawn = green * ( 1.0 - smoothstep( 0.02, 0.48, v ) );
     // Ripples, across the wind; small stones between them.
     float loose = smoothstep( 0.6, 0.95, v ) * ( 1.0 - salt );
     if ( near_ * loose > 0.01 ) { float u = dot( p, WIND ) + 1.7 * tile( p / 9.0 ) + 0.55 * tile( p.yx / 3.1 ), r = sin( u * 15.0 ), fade = near_ * loose * smoothstep( 0.20, 0.55, tile( p / 31.0 + 0.5 ) ) * smoothstep( 0.30, 0.04, fwidth( u ) ); N = unit( N + vec3( WIND.x, 0.0, WIND.y ) * cos( u * 15.0 ) * 0.17 * fade ); c *= 1.0 + 0.05 * r * fade; }
@@ -128,7 +131,7 @@ vec3 road( float dist, inout float fly ) {
 void main() {
     float kind = floor( vMat.x + 0.5 ), dist = length( vView ), ao = 1.0, back = 0.0, shine = 0.0, dark = 0.0, fly = 0.0, shadow = getShadowMask(); vec3 N = unit( vNorm ), V = normalize( cameraPosition - vWorld ), c, glow = vec3( 0.0 );
     if ( kind < 0.5 ) { ao = vMat.w / 255.0; c = rock( N, dist, ao ); }
-    else if ( kind < 1.5 ) { fly = 1.0; vec3 M = N; float steep = smoothstep( 0.86, 0.72, N.y + ( tile( vWorld.xz / 6.0 ) - 0.5 ) * 0.10 ); c = earth( M, dist, fly ); if ( steep > 0.0 ) { vec3 R = N; vec4 keep = vMat; c = mix( c, rock( R, dist, vTone.a ), steep ); M = unit( mix( M, R, steep ) ); fly *= 1.0 - steep; } N = M; ao = 0.5 + 0.5 * vTone.a; }
+    else if ( kind < 1.5 ) { fly = 1.0; vec3 M = N; float steep = smoothstep( 0.86, 0.72, N.y + ( tile( vWorld.xz / 6.0 ) - 0.5 ) * 0.10 ); c = earth( M, dist, fly ); if ( steep > 0.0 ) { vec3 R = N; vec4 keep = vMat; c = mix( c, rock( R, dist, vTone.a ), steep ); M = unit( mix( M, R, steep ) ); fly *= 1.0 - steep; lawn *= 1.0 - steep; } N = M; ao = 0.5 + 0.5 * vTone.a; }
     else if ( kind < 2.5 ) { fly = 1.0; c = road( dist, fly ); dark = vMat.w / 255.0; }
     else if ( kind < 3.5 ) { float g = texture2D( uRock, ( abs( N.y ) > 0.7 ? vWorld.xz : vec2( vWorld.x + vWorld.z, vWorld.y ) ) / 2.3 ).z; c = vTone.rgb * mix( 1.0, 0.45 + 1.1 * g, vMat.z / 255.0 ); shine = vMat.y / 255.0; dark = step( 0.5, vMat.w ); glow = c * WARM * vMat.w / 255.0 * 0.95; c = mix( c, SAND * 0.8, dark > 0.0 ? 0.0 : 0.30 * smoothstep( 0.7, 1.0, N.y ) ); }
     else if ( kind < 4.5 ) { c = texture2D( uSigns, vUvw ).rgb * ( 0.90 + 0.1 * tile( vUvw * 3.0 ) ); glow = c * ( 0.06 + 0.22 * uNight ); back = 0.6; }
@@ -142,6 +145,8 @@ void main() {
     // Over asphalt (fly < 0) only the crests of the bands show.
     if ( abs( fly ) > 0.01 ) { float s = drifting( vWorld.xz, dist ) * abs( fly ) * smoothstep( 620.0, 240.0, dist ); if ( fly < 0.0 ) s = 0.60 * smoothstep( 0.45, 1.0, s ); vec3 lit = uSky * 0.95 + uSunCol * ( 0.35 + 0.5 * max( uSunDir.y, 0.0 ) ) * mix( 0.5, 1.0, shadow ) + vec3( 0.030, 0.034, 0.042 ) * uNight + headlights( vView, VN, 1.0 ) * 0.7; c = mix( c * light, vec3( 0.80, 0.555, 0.310 ) * lit, clamp( s * 0.62, 0.0, 0.62 ) ); }
     else c = c * light;
+    // The island's ground is also lit by the sky picture; measured against it at five hours, so that no line shows where the two meet.
+    { float low = 1.0 - clamp( uSunDir.y, 0.0, 1.0 ); low *= low; c += lawn * ( 0.446 * uZenith + vec3( 0.84, 0.49, 0.49 ) * low * low * uSunCol + vec3( 0.04, 0.04, 0.17 ) * uNight * ( 1.0 - low ) ) + lawn.g * 3.8 * vec3( 0.014, 0.0, 0.013 ) * uZenith; }
     c += glow; if ( shine > 0.05 ) { float g = 1.0 - max( dot( N, V ), 0.0 ); g *= g; c += mix( uHorizon, uZenith, clamp( reflect( -V, N ).y, 0.0, 1.0 ) ) * shine * 0.5 * ( 0.2 + 0.8 * g * g ) * open; }
     // One bad number would spread over the picture in the glow.
     if ( ! ( dot( c, vec3( 1.0 ) ) < 1000.0 ) ) c = vec3( 0.30, 0.16, 0.09 );
