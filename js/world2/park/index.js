@@ -107,7 +107,7 @@ export function installPark({ THREE: T, CANNON: C, scene, physicsWorld, profile 
         step = 'textures'; const sharp = device === 'DESKTOP' ? 8 : phone ? 1 : 4, M = kit.mats = createMaterials(T, low), U = M.shared, keepT = (k, t) => { kit.textures.push(t); U[k].value = t; return t; }; yield;
         keepT('uSigns', signTexture(T, canvas, sharp)); keepT('uChartA', chartTexture(T, P.chart.A, P.chart.w, P.chart.h)); keepT('uChartB', chartTexture(T, P.chart.B.slice(), P.chart.w, P.chart.h)); motion.update(0); kit.bones = keepT('uBones', boneTexture(T, motion.M)); yield;
         const A = yield leaves; keepT('uSheet', sheetTexture(T, A.sheet)).anisotropy = Math.min(4, sharp); keepT('uFar', sheetTexture(T, A.far)); yield; keepT('uNoise', noiseTexture(T, yield grain, sharp)); yield;
-        step = 'show'; const f = LAKES[1]; kit.show = createShow(T, { shared: U, lights: P.lights, low, foot: [[f.x - 6, land.level.flumeWater + 0.2, f.z - 8, 5, 1]] }); yield;
+        step = 'show'; const f = LAKES[1]; kit.show = yield* createShow(T, { shared: U, lights: P.lights, low, foot: [[f.x - 6, land.level.flumeWater + 0.2, f.z - 8, 5, 1]] }); yield;
         step = 'parts'; for (const b of base) for (const v of yield b) kit.base.push(v); for (let i = 0; i < cars.length; i++) kit.done.push([kit.cars[i], 2, yield cars[i]]); state = 'ready'; stats.builds++;
     }
     // Big blocks from the front of the buffer, small ones from its end: the holes that small ones leave do not split the room of the big ones.
