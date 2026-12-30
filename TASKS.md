@@ -1067,3 +1067,5 @@ vh-2026-12-29-03 (D-425): castle fountain water and cable cabin interior release
 T-058 (D-426): coast highway `?highway=1` and stone lions released in vh-2026-12-29-04; owner phone test open.
 
 vh-2026-12-29-05 (D-427): mountain and coast highway on by default. Next: T-057 stage C (castle interiors).
+
+vh-2026-12-30-01 (D-428): castle interior released behind ?palace=1; owner phone test open.
