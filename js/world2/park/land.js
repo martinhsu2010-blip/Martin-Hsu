@@ -56,8 +56,9 @@ export function dig(terrain) {
     for (let j = 0, k = 0; j < nz; j++) for (let i = 0; i < nx; i++, k++) { if (M[k] <= 0) continue; for (const s of pads) { const e = offSite(s, X(i), Z(j)); if (e < 5 && !(off(X(i), Z(j), 'road rail') < 5)) H[k] = mix(level[s.id], H[k], ss((e - 1) / 4)); } }
     // The main street and the railway cross at one level.
     { const c = [-100, 1474], y = read(H, ...c); for (let j = 0, k = 0; j < nz; j++) for (let i = 0; i < nx; i++, k++) { const d = hyp(X(i) - c[0], Z(j) - c[1]); if (d < 18) H[k] = mix(y, H[k], ss((d - 9) / 9)); } }
-    // Water: the level is a hand below the rim, the bed falls from the shore.
-    const wet = (id, at, y, deep, run) => { level[id + 'Water'] = y - 0.28; for (let j = 0, k = 0; j < nz; j++) for (let i = 0; i < nx; i++, k++) { const d = at(X(i), Z(j)); if (d > 6) continue; H[k] = d > -1.5 ? Math.max(H[k], d < 6 ? y - 0.02 : H[k]) : y - 0.28 - deep * ss((-d - 1) / run); if (d > -1.5 && d < 3) H[k] = y; } };
+    // Water: the level is a hand below the rim, the bed falls from the shore in one slope through it: a jump there would
+    // show the squares of the grid as teeth.
+    const wet = (id, at, y, deep, run) => { level[id + 'Water'] = y - 0.28; for (let j = 0, k = 0; j < nz; j++) for (let i = 0; i < nx; i++, k++) { const d = at(X(i), Z(j)); if (d > 6) continue; H[k] = d > 3 ? Math.max(H[k], y - 0.02) : d > 0 ? Math.min(y, y - 0.28 + 0.3 * d) : y - 0.28 - Math.max(Math.min(-0.3 * d, 0.9, deep), deep * ss((-d - 1) / run)); } };
     for (const l of LAKES) wet(l.id, (x, z) => offEllipse(l, x, z), l.id === 'centre' ? level.lake : level.flume, l.deep, 5);
     wet('river', offRiver, level.river, RIVER.deep, 3); wet('splash', (x, z) => offEllipse(SPLASH, x, z), level.river, SPLASH.deep, 3);
     level.poolWater = level.pool - 0.3; for (let j = 0, k = 0; j < nz; j++) for (let i = 0; i < nx; i++, k++) { const x = X(i), z = Z(j); if (offPool(x, z) < -0.5) H[k] = level.pool - POOL.deep * ss((z - POOL.z + POOL.hz) / (2 * POOL.hz) * 1.25) - 0.02; }

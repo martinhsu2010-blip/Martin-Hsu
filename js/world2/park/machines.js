@@ -1,6 +1,6 @@
 // T-060: the rides as meshes. parts(): what stands (tracks with their supports in pieces, frames, towers, platforms), each with a box
 // round it; models(): what moves, by ride, every vertex with its bone (motion.js). lod 0 near, 1 middle, 2 far.
-import { TAU, PLAZA, SITE, LAKES, RIVER, POOL, SPLASH, KART, KART_HALF, STATIONS, off, near, lineOf, nearestOn, clamp, mix } from './plan.js';
+import { TAU, PLAZA, SITE, LAKES, RIVER, POOL, SPLASH, KART, KART_HALF, STATIONS, off, near, lineOf, nearestOn, clamp, mix, along, offRiver } from './plan.js';
 import { land, groundAt } from './land.js';
 import { KIND, hex, tint, unit, cross, sub, add } from './kit.js';
 import { C, PAL, loft, rib, fence, bench } from './shapes.js';
@@ -196,8 +196,22 @@ export function parts() {
     WOOD_Y = T.wood.P[near2(T.wood, 155, 2033)][1] - 0.35; put('wood', [126, L.swing, 2020, 184, L.swing + 14, 2044], (K, lod) => { const y = WOOD_Y; stationRoof(K, 155, y, 2033, 0, 17, 6, lod, 'wood', hex(0x6a4a2e), hex(0xd8b888), 5.0, 3); for (const s of [-1, 1]) { K.pen(C.plank, KIND.WOOD, 40); K.box(138, y - 2, 2033 + s * 3.6 - 1.9, 172, y, 2033 + s * 3.6 + 1.9, 'y'); } steps(K, 146, y - 1.4, 2027.6, PI, 1.4, 3, lod); steps(K, 164, y - 1.4, 2027.6, PI, 1.4, 3, lod); });
     put('family', [-276, L.family - 1, 1486, -248, L.family + 9, 1500], (K, lod) => { const y = L.family + 1.2; stationRoof(K, -262, y, 1494, 0, 9, 4.2, lod, 'family', hex(0xc8543a), hex(0x3f9a6a), 3.8); K.pen(C.plank, KIND.WOOD, 40); K.box(-271, y - 2, 1490.4, -253, y, 1493, 'y'); K.box(-271, y - 2, 1495, -253, y, 1497, 'y'); steps(K, -262, L.family, 1490.3, PI, 1.2, 2.4, lod); });
     put('flume', [134, L.landing - 1, 1748, 174, L.landing + 9, 1764], (K, lod) => { const y = L.landing + 1.2; stationRoof(K, 154, y, 1757, 0, 12, 5.2, lod, 'flume', hex(0x3f5a3a), hex(0x8a6a48), 4.2, 3); K.pen(C.plank, KIND.WOOD, 40); for (const s of [-1, 1]) K.box(142, y - 2, 1757 + s * 3.0 - 1.6, 166, y, 1757 + s * 3.0 + 1.6, 'y'); steps(K, 154, L.landing, 1752.4, PI, 1.2, 4, lod); });
+    for (const b of bridges()) put('bridge', [b.x - b.hx - 2, b.y - 1, b.z - b.hx - 2, b.x + b.hx + 2, b.y + 4, b.z + b.hx + 2], (K, lod) => bridge(K, b, lod));
     for (const st of STATIONS) { const [s] = nearestOn(lineOf('rail'), st.x, st.z), c = T.train; poseAt(c, s, P); const y = P[1] - 0.42 + 0.35, a = Math.atan2(-P[5], P[3]), o = st.side * 3.6, x = P[0] - P[5] * o, z = P[2] + P[3] * o; put('train', [x - 22, y - 2, z - 10, x + 22, y + 11, z + 10], (K, lod) => { platform(K, x, y, z, st.side > 0 ? a : a, 18, 2.4, lod, { roof: st.id === 'north' ? hex(0x2f5a44) : hex(0x7a4a2c), trim: st.id === 'north' ? hex(0xb8322c) : hex(0x5a3a20), sign: st.id, posts: 6 }); if (lod < 2) for (const u of [-11, -4, 4, 11]) { K.push(x + cos(a) * u, y, z - sin(a) * u, a + (st.side > 0 ? 0 : PI)); K.push(0, 0, 0.9, PI); bench(K, lod); K.pop(); K.pop(); } }); STATION_AT[st.id] = { x, y, z, a, side: st.side }; }
     return out;
+}
+// The raised platforms of four rides: a strip on both sides of the rails, the near one with stairs. { x, z, hx, off, half, y, h, stairs at x, wide }
+export const quays = () => { const L = land.level; return [{ x: 40, z: 1749, hx: 17, off: 3.4, half: 2.1, y: L.station + 1.25, h: 1.25, stairs: [30, 50], wide: 3 }, { x: -262, z: 1494, hx: 9, off: 2.3, half: 1.3, y: L.family + 1.2, h: 1.2, stairs: [-262], wide: 2.4 }, { x: 154, z: 1757, hx: 12, off: 3, half: 1.6, y: L.landing + 1.2, h: 1.2, stairs: [154], wide: 4 }, { x: 155, z: 2033, hx: 17, off: 3.6, half: 1.9, y: WOOD_Y, h: 1.4, stairs: [146, 164], wide: 3 }]; };
+// Two arched bridges carry a path over the lazy river: { x, z, a, hx, hz, y, arch } as floors (decks.js) take them.
+export function bridges() {
+    const l = lineOf('path15'), out = []; let from = -1; for (let s = 0; s < l.len; s += 0.5) { const p = along(l, s), wet = [-1, 0, 1].some(k => offRiver(p.x - p.tz * k * l.half, p.z + p.tx * k * l.half) < 1); if (wet && from < 0) from = s; if (!wet && from >= 0) { const m = (from + s) / 2, half = (s - from) / 2 + 0.8, A = along(l, m - half), a = [A.x, A.z], B = along(l, m + half), b = [B.x, B.z]; out.push({ x: (a[0] + b[0]) / 2, z: (a[1] + b[1]) / 2, a: Math.atan2(a[1] - b[1], b[0] - a[0]), hx: hyp(b[0] - a[0], b[1] - a[1]) / 2, hz: l.half - 0.1, y: land.level.river + 0.03, arch: 1.25 }); from = -1; } } return out;
+}
+function bridge(K, b, lod) {
+    const n = lod === 2 ? 4 : lod ? 8 : 16, at = i => { const u = (i / n * 2 - 1) * b.hx; return [u, b.arch * (1 - (u / b.hx) ** 2)]; }, w = b.hz; K.push(b.x, b.y, b.z, b.a);
+    for (let i = 0; i < n; i++) { const [u, h] = at(i), [v, g] = at(i + 1); K.pen(C.plank, KIND.WOOD, 40); K.quad([u, h, w], [v, g, w], [v, g, -w], [u, h, -w]); K.pen(hex(0x7a5232), KIND.WOOD, 20); K.quad([u, h - 0.34, -w], [v, g - 0.34, -w], [v, g - 0.34, w], [u, h - 0.34, w]); for (const s of [-1, 1]) { const q = [[u, h - 0.34, s * w], [v, g - 0.34, s * w], [v, g + 0.05, s * w], [u, h + 0.05, s * w]]; if (s < 0) q.reverse(); K.quad(...q); } }
+    if (!lod) { K.pen(tint(C.plank, 0.82), KIND.WOOD, 40); for (let i = 1; i < n * 3; i++) { const u = (i / n / 3 * 2 - 1) * b.hx, h = b.arch * (1 - (u / b.hx) ** 2) + 0.004; K.strip([u, h, -w], [u, h, w], 0.012); } }
+    for (const s of [-1, 1]) { const Q = Array.from({ length: (lod ? 4 : 8) + 1 }, (_, i) => { const u = (i / (lod ? 4 : 8) * 2 - 1) * b.hx; return [u, b.arch * (1 - (u / b.hx) ** 2), s * (w - 0.08)]; }); fence(K, Q, 2, lod, 1.05); if (lod < 2) for (const e of [-1, 1]) { K.pen(hex(0x7a5232), KIND.WOOD, 20); K.box(e * b.hx - 0.16, -0.5, s * (w - 0.08) - 0.16, e * b.hx + 0.16, 1.45, s * (w - 0.08) + 0.16, 'y'); K.pen(C.warm, KIND.LIGHT, 170); K.ball(e * b.hx, 1.68, s * (w - 0.08), 0.2, lod ? 5 : 10, lod ? 3 : 6); } }
+    K.pop();
 }
 export const STATION_AT = {}; export let WOOD_Y = 0;
 const near2 = (c, x, z) => { let b = 1e9, k = 0; c.P.forEach((p, i) => { const d = hyp(p[0] - x, p[2] - z); if (d < b) { b = d; k = i; } }); return k; };

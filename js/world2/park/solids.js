@@ -4,7 +4,7 @@ import { TAU, PLAZA, along, LINES, STATIONS, POOL } from './plan.js';
 import { land, groundAt } from './land.js';
 import { MAKE } from './things.js';
 import { GATE_SOLIDS, HOTEL_SOLIDS, MANSION_SOLIDS, STAND_SOLIDS, THEATRE_SOLIDS, MAZE } from './houses.js';
-import { supports, STATION_AT, SLIDES } from './machines.js';
+import { supports, STATION_AT, SLIDES, quays, bridges } from './machines.js';
 import { WHEEL, SHIP, HALL } from './motion.js';
 const { sin, cos } = Math; export const SOLID = 7;
 const TRUNK = [0.4, 0.42, 0.44, 0.26, 0.28, 0.2, 0.22, 0.24, 0.3, 0.14, 0.26, 0.26];
@@ -21,6 +21,9 @@ export function solids(L) {
     round(PLAZA.tower, V.tower, 7.2, 14, 1.3, 0.35, TAU - 0.35); put(PLAZA.swing.x, V.swing, PLAZA.swing.z, 2, 2, 12); round(PLAZA.swing, V.swing, 15.5, 20, 1, 0.3, TAU - 0.3); put(PLAZA.carousel.x, V.carousel, PLAZA.carousel.z, 3, 3, 8); put(PLAZA.teacups.x, V.teacups, PLAZA.teacups.z, 2, 2, 5);
     { const p = PLAZA.bumper, X = HALL.hx, Z = HALL.hz; for (const s of [-1, 1]) { put(p.x, V.bumper + 0.3, p.z + s * Z, X, 0.14, 0.8); put(p.x + s * X, V.bumper + 0.3, p.z, 0.14, Z, 0.8); for (let i = 0; i < 6; i++) put(p.x + (i / 5 * 2 - 1) * (X + 1.6), V.bumper, p.z + s * (Z + 1.7), 0.25, 0.25, 5); } }
     for (const a of [-3, 3]) for (const b of [-4, 4]) put(SLIDES.x + a, V.river, SLIDES.z + b, 0.3, 0.3, 20); for (const s of [-1, 1]) put(POOL.x + s * POOL.hx, V.pool - 1.5, POOL.z + 5, 0.6, POOL.hz * 0.75, 1.8); put(POOL.x, V.pool - 1.5, POOL.z + POOL.hz + 0.5, POOL.hx, 1.1, 4.4);
+    // Under the platforms, so that one takes the stairs; the rails of the bridges.
+    for (const q of quays()) for (const s of [-1, 1]) put(q.x, q.y - q.h, q.z + s * q.off, q.hx, q.half, q.h - 0.45); for (const q of quays()) for (const x of q.stairs) for (const s of [-1, 1]) put(x + s * q.wide / 2, q.y - q.h, q.z - q.off - q.half - q.h * 0.85, 0.05, q.h * 0.85, q.h + 0.8);
+    for (const b of bridges()) for (let i = 0; i < 4; i++) { const u = (i / 4 + 0.125) * 2 - 1; for (const s of [-1, 1]) group(b.x, b.y + b.arch * (1 - u * u), b.z, b.a, [[u * b.hx, s * (b.hz - 0.08), b.hx / 4, 0.08, 1.05]]); }
     for (const st of STATIONS) { const q = STATION_AT[st.id]; if (q) for (let i = 0; i < 6; i++) for (const s of [-1, 1]) group(q.x, q.y, q.z, q.a, [[(i / 5 * 2 - 1) * 17.4, s * 1.9, 0.15, 0.15, 4]]); } void along; void LINES;
     return Float32Array.from(out);
 }

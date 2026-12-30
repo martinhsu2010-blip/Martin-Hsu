@@ -85,9 +85,8 @@ export function layout() {
     for (let j = 0; BOX[1] + j * STEP < BOX[3]; j++) for (let i = 0; BOX[0] + i * STEP < BOX[2]; i++) { const x = BOX[0] + (i + 0.15 + 0.7 * hash(i, j, 11)) * STEP, z = BOX[1] + (j + 0.15 + 0.7 * hash(i, j, 12)) * STEP; if (inRing(REGION, x, z) && hash(i, j, 13) < 0.86) plant(x, z, landAt(x, z), 1.9); }
     kept = { H: land.H, items, spins, trees, arches, taken }; return kept;
 }
-// Where the floors stand over the ground (decks.js): the pads of what the layout put, the platforms of the stations, two bridges.
+// Where the floors stand over the ground (decks.js): the pads of what the layout put. Platforms, stairs and bridges: machines.js.
 export function floors(L, stations) {
     const out = []; for (const [type, x, y, z, a, args] of L.items) { const M = MAKE[type]; if (!M?.flat) continue; if (type === 'court') out.push({ x, z, hx: 9, hz: 8, a, y }); else if (M.r) out.push({ x, z, hx: 7, hz: 7, r: 7.2, a, y }); else if (type === 'shop') out.push({ x, z, hx: args.w / 2, hz: 4.2, a, y }); } void stations; return out;
 }
-export const bridges = () => { const l = LINES.find(q => q.id === 'path15'), out = []; for (const x of [-446, -324]) { let b = 1e9, s = 0; for (let i = 0; i < l.pts.length; i++) { const d = abs(l.pts[i][0] - x); if (d < b) { b = d; s = l.s[i]; } } const q = along(l, s), t = Math.atan2(-q.tz, q.tx); out.push({ x: q.x, z: q.z, a: t, hx: 12, hz: 3.6, y: land.level.river + 0.75 }); } return out; };
 void clamp; void PATHS; void halfOf; void LAKES; void POOL; void MAZE;

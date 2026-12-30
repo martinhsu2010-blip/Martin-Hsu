@@ -2,7 +2,7 @@
 // same jobs in slices of the frame. A part of the picture has a box, a class (how far away it is still drawn fine) and three forms.
 import { land, restore, groundAt } from './land.js';
 import { Kit, Coarse, hex } from './kit.js';
-import { layout, forgetLayout, floors, bridges } from './layout.js';
+import { layout, forgetLayout, floors } from './layout.js';
 import * as M from './machines.js';
 import * as H from './houses.js';
 import { MAKE, bed, strip, oval, BLOOMS } from './things.js';
@@ -33,7 +33,7 @@ const local = (x, y, z, a) => { const c = Math.cos(a), s = Math.sin(a); return (
 const rgb = h => hex(h);
 // Floors one can stand on that belong to rides: platforms of stations, the round floors.
 const platforms = () => { const V = land.level, out = Object.values(M.STATION_AT).map(q => ({ x: q.x, z: q.z, a: q.a, hx: 18, hz: 2.4, y: q.y, ends: 1.6 })), disc = (p, r, y) => out.push({ x: p.x, z: p.z, hx: r, hz: r, r, a: 0, y }); disc(PLAZA.carousel, 15, V.carousel + 0.34); disc(PLAZA.tower, 7, V.tower + 0.2); disc(PLAZA.swing, 15, V.swing + 0.15); disc(PLAZA.teacups, 13, V.teacups + 0.3); { const p = PLAZA.bumper; out.push({ x: p.x, z: p.z, a: 0, hx: 23, hz: 14.4, y: V.bumper + 0.3 }); } { const p = PLAZA.ferris; out.push({ x: p.x, z: p.z, a: WHEEL.turn, hx: 13, hz: 4.6, y: V.ferris + 0.55, ends: 1.5 }); }
-    const quay = (x, z, hx, hz, y) => { for (const s of [-1, 1]) out.push({ x, z: z + s * hz[0], a: 0, hx, hz: hz[1], y, ends: 2.5 }); }; quay(40, 1749, 17, [3.4, 2.1], V.station + 1.25); quay(-262, 1494, 9, [2.2, 1.2], V.family + 1.2); quay(154, 1757, 12, [3, 1.6], V.landing + 1.2); quay(155, 2033, 17, [3.6, 1.9], M.WOOD_Y); return out; };
+    for (const q of M.quays()) { for (const s of [-1, 1]) out.push({ x: q.x, z: q.z + s * q.off, a: 0, hx: q.hx, hz: q.half, y: q.y }); for (const x of q.stairs) out.push({ x, z: q.z - q.off - q.half - q.h, a: 0, hx: q.wide / 2, hz: q.h, y: q.y, stairs: q.h }); } return out; };
 export const JOBS = {
     *start({ state }) { if (state) restore(state); return { value: true }; },
     // Everything the page needs to know: boxes, bodies, small rides, floors, lights, the ground as the layout left it.
@@ -44,7 +44,7 @@ export const JOBS = {
         const n = lights.length, D = new Float32Array(n * 9), lamps = []; lights.forEach(([x, y, z, size, c, mode, bone], i) => { const [r, g, b] = rgb(c); D.set([x, y, z, size, r * r, g * g, b * b, mode, bone], i * 9); if (bone < 0 && mode >= 8) { const h = Math.max(1.5, Math.min(9, y - groundAt(x, z))), k = mode === 8 ? 1.15 : 0.55 + 0.3 * Math.min(size, 1.6); lamps.push([x, h, z, r * r * k, g * g * k, b * b * k, mode === 8 ? 17 : 8 + 5 * size]); } });
         for (const r of motion.list) if (r.count) { const k = { wheel: 1.5, carousel: 1.2, swing: 1, cups: 0.8, drop: 0.7, ship: 0.5 }[r.id]; if (k) lamps.push([r.x, 6, r.z, k, k * 0.75, k * 0.85, r.id === 'wheel' ? 48 : 26]); }
         const C = yield* chart(lamps); yield; const B = new Float32Array(list.length * 7); list.forEach((p, i) => { B.set(p.box, i * 7); B[i * 7 + 6] = p.kind; }); const S = solids(L);
-        return { value: { boxes: B, solids: S, spins: L.spins, decks: [...floors(L), ...bridges(), ...platforms()], lights: D, chart: C, H: land.H, tracks: { ...tracks(), H: null }, counts: { items: L.items.length, trees: L.trees.length } }, transfer: [B.buffer, D.buffer, S.buffer] };
+        return { value: { boxes: B, solids: S, spins: L.spins, decks: [...floors(L), ...M.bridges(), ...platforms()], lights: D, chart: C, H: land.H, tracks: { ...tracks(), H: null }, counts: { items: L.items.length, trees: L.trees.length } }, transfer: [B.buffer, D.buffer, S.buffer] };
     },
     *light({ B }) { lit = lightOf(B); yield* parts(); return { value: true }; },
     *many({ ids, lod }) { const all = yield* parts(), out = [], fine = new Kit(4000), rough = new Coarse(4000); fine.lit = rough.lit = lit; for (const i of ids) { const K = lod === 2 && all[i].kind === CLASS.THINGS ? rough : fine; K.count = 0; K.m = 0; all[i].build(K, lod); out.push(K.block()); if (out.length % 8 === 7) yield; } return { value: out, transfer: out.map(b => b.data) }; },
