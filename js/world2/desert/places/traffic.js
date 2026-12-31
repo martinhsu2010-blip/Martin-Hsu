@@ -31,7 +31,7 @@ export function fleet(rows, share) {
     function pose(c) { const u = c.s / STEP, i = Math.floor(u) % c.n, j = (i + 1) % c.n, t = u - Math.floor(u), a = c.a, X = i * 4, Z = j * 4, back = ((i + c.n - 1) % c.n) * 4, on = ((j + 1) % c.n) * 4; c.x = a[X] + (a[Z] - a[X]) * t; c.y = a[X + 1] + (a[Z + 1] - a[X + 1]) * t; c.z = a[X + 2] + (a[Z + 2] - a[X + 2]) * t; const dx = (a[Z] - a[back]) * (1 - t) + (a[on] - a[X]) * t, dz = (a[Z + 2] - a[back + 2]) * (1 - t) + (a[on + 2] - a[X + 2]) * t, dy = (a[Z + 1] - a[back + 1]) * (1 - t) + (a[on + 1] - a[X + 1]) * t; c.ry = Math.atan2(dx, dz); c.pitch = Math.atan2(dy, hyp(dx, dz)); }
     cars.forEach(pose);
     return {
-        cars, zebras,
+        cars, routes, zebras,
         // Asked by a pedestrian at the kerb each time it looks: from then on cars stop, and it goes once none is close. While anybody walks they
         // stay; after a while no more may start, so that the cars get their turn.
         go(i) { const z = zebras[i]; if (clock < z.rest) return false; z.want = Math.max(z.want, clock + 3); if (!z.open) return false; if (!z.since) z.since = clock; if (clock - z.since > 9) { z.rest = z.want + 14; z.since = 0; return false; } z.want = clock + 23; return true; },
@@ -40,7 +40,7 @@ export function fleet(rows, share) {
                 r.line.sort((a, b) => a.s - b.s); const L = r.line; for (let k = 0; k < L.length; k++) {
                     const c = L[k], ahead = L[(k + 1) % L.length]; let v = c.a[(Math.floor(c.s / STEP) % c.n) * 4 + 3], room = gapTo(c.s, ahead.s, r.len) - 7.6;
                     if (r === M) for (const z of zebras) if (z.want > clock) for (const s of z.s) { const g = gapTo(c.s, s, r.len) - 6; if (g > -1.5 && g < 60 && g > c.v * c.v / 9) room = Math.min(room, Math.max(0, g)); }
-                    for (const o of stops) { if (!o[3]) continue; const dx = o[0] - c.x, dz = o[1] - c.z; if (dx * dx + dz * dz > 2600) continue; const i0 = Math.floor(c.s / STEP); for (let i = 1; i < 22; i++) { const q = ((i0 + i) % c.n) * 4; if ((c.a[q] - o[0]) ** 2 + (c.a[q + 2] - o[1]) ** 2 < (o[2] + 1.35) ** 2) { room = Math.min(room, Math.max(0, i * STEP - 3.6)); break; } } }
+                    for (const o of stops) { if (!o[3]) continue; const dx = o[0] - c.x, dz = o[1] - c.z; if (dx * dx + dz * dz > 2600) continue; const i0 = Math.floor(c.s / STEP); for (let i = 1; i < 22; i++) { const q = ((i0 + i) % c.n) * 4; if ((c.a[q] - o[0]) ** 2 + (c.a[q + 2] - o[1]) ** 2 < (o[2] + 1.35) ** 2) { room = Math.min(room, Math.max(0, i * STEP - c.s % STEP - 3.8)); break; } } }
                     v = Math.min(v, Math.sqrt(Math.max(0, 2 * 3.2 * room))); c.v = v > c.v ? Math.min(v, c.v + 2.2 * dt) : Math.max(v, c.v - 7.5 * dt); c.s = (c.s + Math.min(c.v * dt, Math.max(0, room))) % r.len; pose(c);
                 }
             }

@@ -3,10 +3,10 @@
 //
 // One height field H on the 4 m grid of the island, over the box of plan.js. Where the desert draws its ground (`mask` > 0) the terrain
 // asked by physics is H, and the island's own grid lies below it, for its picture only.
-import { S, G, REGION, MESA, HALF, VERGE, BANK, ROAD, roads, older, near, outside, levelAt, edgeAt, halfAt, dry, fbm, footAt, rimAt, STEP, CAP, ARCH, BOX, BUTTES, RIDGE, TUNNEL, SALT, saltAt, BUTTS, noise, MORE } from './plan.js';
+import { S, G, REGION, MESA, HALF, VERGE, BANK, ROAD, roads, older, near, outside, levelAt, edgeAt, halfAt, dry, fbm, footAt, rimAt, STEP, CAP, ARCH, BOX, BUTTES, RIDGE, TUNNEL, SALT, saltAt, BUTTS, noise, MORE, PLACES } from './plan.js';
 import { line, hashed, along, heightOn, nearest, inRing, toRing, clamp, ss, mix } from './line.js';
 
-export const FILES = ['line', 'plan', 'land', 'rock', 'shapes', 'ground', 'plants', 'props', 'material', 'sand', 'sound', 'jobs', 'worker', 'index'].map(f => 'desert/' + f + '.js').concat('forest/random.js', 'tokyo/arena.js', 'cbd/material.js', 'bay/material.js');
+export const FILES = ['line', 'plan', 'land', 'rock', 'shapes', 'ground', 'plants', 'props', 'material', 'sand', 'sound', 'jobs', 'worker', 'index'].map(f => 'desert/' + f + '.js').concat('forest/random.js', 'tokyo/arena.js', 'cbd/material.js', 'bay/material.js', ...(PLACES ? ['on', 'plan', 'yards', 'kit', 'signs', 'town', 'road', 'outback', 'movers', 'traffic', 'people', 'jobs', 'worker', 'ground', 'index'].map(f => 'desert/places/' + f + '.js').concat('westcoast/geo.js', 'westcoast/paint.js', 'westcoast/parts.js', 'westcoast/material.js', 'westcoast/signs.js', 'tokyo/facade.js', 'tokyo/geo.js', 'tokyo/paint.js', 'tokyo/signs.js', 'tokyo/material.js', 'cbd/geometry.js', 'fountains.js', 'shops.js') : []));
 export const SPAWN = [-420, -1512, -Math.PI / 2];
 const hyp = Math.hypot;
 export const land = { H: null, mask: null, old: null, sides: null, lines: [], digMs: 0 };

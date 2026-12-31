@@ -1,6 +1,7 @@
 // T-059 stage B: the heavy work of the places as named jobs with plain arrays as results, for worker.js; without a worker index.js runs the same
 // jobs in slices of the frame. A piece is one item of plan.js (a shop, a row of cars, a tower) in one of three grades.
-import { restore, groundAt, floorAt } from '../land.js';
+import { restore, groundAt, floorAt, oldAt, maskAt, wallAt } from '../land.js';
+import { ROAD, near, footAt } from '../plan.js';
 import { ITEMS, outdoors, yardAt, levelOf, slabAt, LIFT } from './plan.js';
 import { Kit, context } from './kit.js';
 import { TOWN } from './town.js';
@@ -15,7 +16,9 @@ import { lanes } from './traffic.js';
 const DRAW = { ...TOWN, ...ROADSIDE, ...OUTBACK };
 let all = null, G = null, LEAF = null;
 export function forgetPlaces() { all = G = LEAF = null; }
-export const items = () => all || (all = [...ITEMS, ...outdoors(groundAt)]);
+// Between the walls of the canyon and in their rock.
+const inCanyon = (x, z) => { for (const h of near(x, z)) if (h.r === ROAD.canyon && h.d < 74) { const s = h.o < 0 ? -1 : 1; if (wallAt(h.q, s) > 0.05 && h.d > footAt(h.q, s) - 7) return true; } return false; };
+export const items = () => all || (all = [...ITEMS, ...outdoors(groundAt, (x, z) => oldAt(x, z) > 7 && maskAt(x, z) > 6 && !inCanyon(x, z))]);
 // What one stands on without any house: paving, pavement, land.
 export function footing(x, z) { const h = yardAt(x, z); return h.e <= 0 ? levelOf(h.y, h.q) + (slabAt(h.y, h.q, h.u) ? LIFT : 0) : groundAt(x, z); }
 function kits() { if (!G) { G = new Kit(30000); LEAF = new Kit(6000); LEAF.of = G; } G.count = G.n = LEAF.count = LEAF.n = 0; return [G, LEAF]; }

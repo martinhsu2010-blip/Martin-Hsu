@@ -1,4 +1,5 @@
 """T-059 stage A fix: what is drawn on the roads and what stands on them, for desert_check.py (gates `paved` and `clear`).
+With the places of stage B (?places=1) the same for their yards: YARDS below, and lines through them for SOLIDS.
 
 The districts keep their meshes in buffers of the graphics card only, so no ray of three.js can meet them. The ray from above is therefore a
 picture from above: the game makes its lists of a frame for the driving camera as always; then the same scene is drawn once more straight
@@ -103,15 +104,18 @@ STATIONS = """async ([names, arrived, step]) => {
 # Whatever stops somebody must be there to see: along every road of the desert, the coast road and 120 m of each older road that meets them, every 16 m, the
 # solid boxes round the player, each seen from above at places along its middle: something at least half as high as the box (half of 2 m for
 # those taller than a man) has to be drawn there, at half of the places at least.
-SOLIDS = """async ([part, of, arrived]) => {
+SOLIDS = """async ([which, arrived]) => {
     const {world2: w, physicsWorld, CANNON} = __VH, R = window.R, D = C.D, G = C.G, T = await import('three'), q = new T.Quaternion(), turn = new T.Quaternion(), v = new T.Vector3(), out = {}; await C.view([-300, 40, -1380, -260, 38, -1380], 120000); if (!R.cam) await R.open();
     const busy = () => ['desert', 'resort', 'tokyo', 'north'].some(d => w[d] && (/loading|building/.test(w[d].state) || w[d].state !== 'idle' && w[d].settled === false)), floor = (x, z) => C.floor(x, z), lines = [...D.roads.map(r => [r.id, r]), ['coast road', C.L.land.lines?.[0] || null], ...['cape', 'coast', 'lane'].map(k => ['older ' + k, D.older[k]])].filter(l => l[1]);
+    // Through each yard of the places along its road, 13 m in and then every 24 m farther from it.
+    if (C.P) { lines.length = 0; for (const y of C.P.yards) for (let u = 13; u < y.deep; u += 24) lines.push(['yard ' + y.name, {len: y.q1 - y.q0, at: s => { const p = G.along(y.r, y.q0 + s); return {...p, x: p.x + p.nx * y.s * u, z: p.z + p.nz * y.s * u}; }}]); }
+    const along = (r, s) => r.at ? r.at(s) : G.along(r, s);
     const jobs = []; for (const [k, r] of lines) for (let a = 0; a < r.len; a += 260) jobs.push([k, r, a, Math.min(r.len, a + 260)]);
     for (const [k, r, a, b] of jobs.filter((_, i) => i % of === part)) {
-        const o = out[k] ||= {stations: 0, boxes: 0, unseen: 0, where: []}, done = new Set(), first = G.along(r, a);
+        const o = out[k] ||= {stations: 0, boxes: 0, unseen: 0, where: []}, done = new Set(), first = along(r, a);
         if (arrived) { C.set([first.x > -500 ? -2600 : 2600, 60, 1500, 0, 40, 0]); w.prime(first.x > -500 ? -2600 : 2600, 1500); for (let n = 0; n < 1500 && ['desert', 'resort', 'north', 'tokyo'].some(d => w[d] && w[d].state === 'loading'); n++) { w.update(first.x > -500 ? -2600 : 2600, 1500, 1 / 60); await C.wait(1); } w.prime(first.x, first.z); C.set([first.x, first.y + 2.3, first.z, first.x + first.tx * 30, first.y + 1.2, first.z + first.tz * 30]); for (let n = 0; n < 900 && !(w.desert.state === 'ready' && w.desert.settled); n++) { w.update(first.x, first.z, 1 / 60); if (n % 8 === 0) S.draw(); await C.wait(4); } }      // the desert itself is there 700 m ahead; its neighbours not yet
         for (let s = a; s <= b; s += 16) {
-            const p = G.along(r, s), y = floor(p.x, p.z), set = () => C.set([p.x, y + 2.3, p.z, p.x + p.tx * 30, y + 1.2, p.z + p.tz * 30]); set();
+            const p = along(r, s), y = floor(p.x, p.z), set = () => C.set([p.x, y + 2.3, p.z, p.x + p.tx * 30, y + 1.2, p.z + p.tz * 30]); set();
             if (!arrived) w.prime(p.x, p.z); for (let n = 0; n < (arrived ? 32 : 400) && (arrived || n < 3 || busy()); n++) { w.update(p.x, p.z, 1 / 60); set(); if (n % 8 === 0) S.draw(); await C.wait(arrived ? 16 : 2); } set(); S.draw(); o.stations++;
             const Q = [], own = []; for (const B of physicsWorld.bodies) { if (B.type !== CANNON.Body.STATIC) continue; for (let i = 0; i < B.shapes.length; i++) { const h = B.shapes[i].halfExtents; if (!h) continue; const c = B.pointToWorldFrame(B.shapeOffsets[i]); if (Math.hypot(c.x - p.x, c.z - p.z) > 16 + Math.max(h.x, h.z)) continue; const f = y, key = [c.x, c.y, c.z].map(n => Math.round(n * 10)).join(); if (done.has(key) || c.y + h.y < f + 0.3 || c.y - h.y > f + 2) continue; done.add(key); q.copy(B.quaternion).multiply(turn.copy(B.shapeOrientations[i])); const m = own.push({x: c.x, z: c.z, top: c.y + h.y, f, h, n: 0, up: []}) - 1;
                 for (let e = -2; e <= 2; e++) { const at = []; for (const g of [-1, 0, 1]) { v.set(h.x >= h.z ? e / 2.6 * h.x : g / 2.2 * h.x, h.y, h.x >= h.z ? g / 2.2 * h.z : e / 2.6 * h.z).applyQuaternion(q); const x = c.x + v.x, z = c.z + v.z; if (Math.hypot(x - p.x, z - p.z) < 24) at.push([x, z, floor(x, z), m]); } const up = v.y + c.y - floor(c.x + v.x, c.z + v.z); if (at.length && up > 0.3) { own[m].n++; own[m].up.push(up); at.forEach(t => t.push(own[m].n)); Q.push(...at); } } } }
@@ -121,5 +125,28 @@ SOLIDS = """async ([part, of, arrived]) => {
             // What lies beside or behind was not in the picture: turn to it.
             own.forEach((b, m) => { if (!b.n) return; o.boxes++; let [ok, high, list] = judge(b, m); if (!ok) { C.set([p.x, y + 2.3, p.z, b.x, Math.max(y, Math.min(b.top, y + 6)), b.z]); S.draw(); see(Q.filter(t => t[3] === m), thin[m] ? 8 : 1, tall[m] ? 45 : 5, tall[m] ? 12 : 6); [ok, high, list] = judge(b, m); if (!ok && !tall[m]) { for (let n = 1; n <= b.n; n++) see(Q.filter(t => t[3] === m && t[4] === n), 4, 5, 6); [ok, high, list] = judge(b, m); } } if (ok) return; o.unseen++; if (o.where.length < 8) o.where.push([C.r(b.x), C.r(b.z), 'top ' + C.r(b.top - b.f), 'drawn to ' + C.r(high), list.join(' '), 'half ' + C.r(b.h.x) + ' ' + C.r(b.h.z)]); });
         }
+    } return out;
+}"""
+
+
+# The yards of the places: each whole yard, a point every 1.4 m, seen from above as in STATIONS from the road beside it, both ways: on top there must
+# be its own surface (paving, a kerbed pavement, or its gravel), or something of the places that stands or lies there; never the ground of the desert
+# or grass, and nothing solid may cross the way in from the road: a ray along the edge of the paving at the height of a shin meets no box
+# but of a thing of the places, and those `clear` looks at.
+YARDS = """async ([which, arrived]) => {
+    const {camera, world2: w, physicsWorld, CANNON} = __VH, R = window.R, G = C.G, P = C.P, T = await import('three'), v = new T.Vector3(), out = {}, ray = new CANNON.RaycastResult(), A = new CANNON.Vec3(), B = new CANNON.Vec3(); await C.view([-300, 40, -1380, -260, 38, -1380], 120000); if (!R.cam) await R.open();
+    const floor = (x, z) => C.floor(x, z), busy = () => !w.desert.settled || w.desert.state !== 'ready';
+    for (const y of P.yards.filter((_, i) => which.includes(i))) {
+        const at = (q, u) => { const p = G.along(y.r, q); return [p.x + p.nx * y.s * u, p.z + p.nz * y.s * u]; }, bad = new Map(), across = new Map(), seen = new Set(), all = []; for (let q = y.q0 + 0.8; q < y.q1 - 0.6; q += 1.4) for (let u = 0.5; u < y.deep - 0.8; u += 1.4) { const [x, z] = at(q, u); all.push([x, z, all.length]); }
+        const jobs = []; for (let q = Math.max(2, y.q0 - 6); q < y.q1 + 8; q += 13) for (const d of [1, -1]) for (const u of y.deep > 32 ? [2, y.deep * 0.5] : [2]) jobs.push([Math.min(q, y.r.len - 2), d, u]);
+        if (arrived) { const p = at(y.q0, 0), far = p[0] > -500 ? -2600 : 2600; C.set([far, 60, 1500, 0, 40, 0]); w.prime(far, 1500); for (let n = 0; n < 2500 && w.desert.state !== 'idle'; n++) { w.update(far, 1500, 1 / 60); await C.wait(1); }
+            const a = G.along(y.r, Math.max(0, y.q0 - 6)); for (let s = 700; s > 0; s -= 0.5) { const x = a.x - a.tx * s, z = a.z - a.tz * s; C.set([x, Math.max(0, floor(x, z)) + 2.3, z, a.x, a.y + 1.5, a.z]); w.update(x, z, 1 / 60); if (s % 4 === 0) await C.wait(16); if (s % 40 === 0) S.draw(); } }
+        for (const [q, d, u] of jobs) {
+            const [x, z] = at(q, u), [a, b] = at(Math.max(0, Math.min(y.r.len, q + 14 * d)), u + 9), h = floor(x, z) + 2.3, set = () => C.set([x, h, z, a, floor(a, b) + 0.6, b]); set(); if (!arrived) w.prime(x, z); for (let n = 0; n < (arrived ? 26 : 500) && (arrived || n < 3 || busy()); n++) { w.update(x, z, 1 / 60); set(); if (n % 8 === 0) S.draw(); await C.wait(arrived ? 16 : 2); } set(); S.draw();
+            const Q = []; for (const p of all) { const e = Math.hypot(p[0] - x, p[1] - z); if (e > 40) continue; const f = floor(p[0], p[1]); v.set(p[0], f, p[1]).project(camera); if (v.z < 1 && v.z > -1 && Math.abs(v.x) < 0.97 && Math.abs(v.y) < 0.97) Q.push([p[0], p[1], f, e, p[2]]); }
+            for (let from = 0; from < 40; from += 20) { const L = Q.filter(p => p[3] >= from && p[3] < from + 20); if (L.length < 3) continue; R.look(L, 2.2, 5.8, 0.04).forEach(([name, l, k, dy], i) => { seen.add(L[i][4]); if (name && /^W2 places/.test(name) || /^W2 (person|people)/.test(name || '')) return; const fine = R.paved(name, l, k) || /^W2 desert ground/.test(name || '') && (l === 3 || l === 1 && (y.top === 'gravel' && k > 200)); if (fine && Math.abs(dy) < 0.3) return; const key = Math.round(L[i][0]) + ',' + Math.round(L[i][1]); if (!bad.has(key)) bad.set(key, [C.r(L[i][0]), C.r(L[i][1]), name || 'nothing', l, k, C.r(dy)]); }); }
+            if (d > 0) for (let e = q - 9; e < q + 9; e += 0.9) { if (e < y.q0 + 1 || e > y.q1 - 1) continue; const edge = C.D.edgeAt(y.r, e, y.s), a = at(e, edge - 1.5), b = at(e, edge + 0.3); for (const up of [0.45, 1.1]) { A.set(a[0], floor(...a) + up, a[1]); B.set(b[0], floor(...b) + up, b[1]); ray.reset(); physicsWorld.raycastClosest(A, B, {skipBackfaces: false}, ray); if (ray.hasHit && ray.body.type === CANNON.Body.STATIC) across.set(Math.round(e), [C.r(ray.hitPointWorld.x), C.r(ray.hitPointWorld.z)]); } }
+        }
+        out[y.name] = {road: y.r.id, points: all.length, seen: seen.size, wrong: bad.size, sample: [...bad.values()].slice(0, 6), across: across.size, at: [...across.values()].slice(0, 4), drawn: w.desert.places.stats.ranges};
     } return out;
 }"""

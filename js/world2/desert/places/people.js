@@ -6,7 +6,7 @@ import { groundAt, floorAt } from '../land.js';
 import { ZEBRAS, KERB, FRONT, yardAt, slabAt, yards } from './plan.js';
 
 // How many are about, a part of what a full street holds: by day and at night.
-const BUSY = { oldtown: [0.3, 0.2], south1: [0.32, 0.24], south2: [0.24, 0.16], south3: [0.18, 0.1], north2: [0.18, 0.1], diner: [0.3, 0.26], fuel: [0.2, 0.12], motel: [0.24, 0.14], feed: [0.08, 0.01], camp: [0.14, 0.08], stand: [0.1, 0.02], homes: [0.08, 0.02], junk: [0.03, 0], cinema: [0.05, 0.16], mine: [0.015, 0], ranch: [0.04, 0.01] };
+const BUSY = { oldtown: [0.2, 0.15], south1: [0.22, 0.17], south2: [0.17, 0.12], south3: [0.18, 0.1], north2: [0.18, 0.1], diner: [0.3, 0.26], fuel: [0.2, 0.12], motel: [0.24, 0.14], feed: [0.08, 0.01], camp: [0.14, 0.08], stand: [0.1, 0.02], homes: [0.08, 0.02], junk: [0.03, 0], cinema: [0.05, 0.16], mine: [0.015, 0], ranch: [0.04, 0.01] };
 const MAIN = [192, 762], TOWN = new Set(['oldtown', 'south1', 'south2', 'south3', 'north2']);
 // On the side of the main street where there is no yard: a strip beside the paving, so that no pavement ends in the open.
 const strip = h => h.r === ROAD.main && h.q > MAIN[0] && h.q < MAIN[1] ? h.d - edgeAt(h.r, h.q, h.o < 0 ? -1 : 1) : 1e9;
@@ -24,7 +24,7 @@ export function place(plan, walls, zebra) {
         },
         route: (x, z) => { const h = yardAt(x, z); return h.e < 0 && (TOWN.has(h.y.name) || slabAt(h.y, h.q, h.u)) ? 'pavement' : 'park'; },
         // Rather along the fronts than over the open yard.
-        like: (x, z) => { const h = yardAt(x, z); return h.e < 0 && slabAt(h.y, h.q, h.u) ? 0.7 : h.e > 0 ? -0.6 : 0; },
+        like: (x, z) => { for (const c of crossings) for (const e of [c.a, c.b]) if (Math.abs(e[0] - x) < 4 && Math.abs(e[1] - z) < 4) return 2.4; const h = yardAt(x, z); return h.e < 0 && slabAt(h.y, h.q, h.u) ? 0.7 : h.e > 0 ? -0.6 : 0; },
         busy, base: 0.1, glow: (x, z) => { const h = yardAt(x, z); return h.e < 0 && (TOWN.has(h.y.name) || h.y.top === 'asphalt') ? 0.22 : 0; }, cast: 'west', lean: true, spare: [1, 1]
     };
 }

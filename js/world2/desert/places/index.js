@@ -15,9 +15,10 @@ import { createFountains } from '../../fountains.js';
 import { fleet, KINDS } from './traffic.js';
 import { place as peopled, holds } from './people.js';
 
+let seed = 5; const chance = () => (seed = Math.imul(seed, 48271) % 2147483647, (seed & 0xffffff) / 16777216);
 const hyp = Math.hypot, HUB = [46.9, 3.4], PUMP = [9.15, 0.45];
 // By profile: how far the near and the middle form reach, vertices and indices of the buffer, texels of layers and signs, share of the cars, tumbleweeds.
-export const LEVELS = { PHONE_LOW: [22, 90, 150e3, 240e3, 128, 512, 0.6, 5], PHONE_MED: [46, 170, 260e3, 420e3, 256, 512, 1, 9], TABLET: [70, 260, 420e3, 680e3, 256, 1024, 1, 10], IGPU: [70, 260, 420e3, 680e3, 256, 1024, 1, 10], DESKTOP: [130, 480, 720e3, 1150e3, 256, 1024, 1, 14] };
+export const LEVELS = { PHONE_LOW: [22, 90, 190e3, 290e3, 128, 512, 0.6, 5], PHONE_MED: [46, 170, 320e3, 480e3, 256, 512, 1, 9], TABLET: [70, 260, 420e3, 680e3, 256, 1024, 1, 10], IGPU: [70, 260, 420e3, 680e3, 256, 1024, 1, 10], DESKTOP: [130, 480, 720e3, 1150e3, 256, 1024, 1, 14] };
 const TONES = [0xe8dcc0, 0xa8322a, 0x3f7f8c, 0x2f4f7a, 0xd8b45a, 0x6a8a6c, 0xc86a34, 0x9aa4a8, 0x7a2f3a, 0x3a3e44, 0xb8c8c0, 0xd8d4c8];
 
 // The solid material for things that are drawn many times and move: the texture sticks to the thing, the paint of a car has its own colour.
@@ -29,7 +30,7 @@ function moving(T, M) {
 
 export function installPlaces({ T, C, scene, physicsWorld, material, profile, device, low, sunVector, sunLight, bodyCap, sky, player, playing, vehicles, state: land, stats, addWalls, walls, wake, ground, near: boxes, crowd }) {
     const [FINE, ROUGH, VERTICES, INDICES, SIZE, SIGNS, SHARE, WEEDS] = LEVELS[profile] || LEVELS[device === 'PHONE' ? 'PHONE_MED' : device] || LEVELS.TABLET, AHEAD = [Math.min(30, 12 + FINE * 0.2), Math.min(70, 30 + ROUGH * 0.15)], WANT = [FINE, ROUGH], spent = stats.spent;
-    const my = stats.places = { ready: false, pending: 0, overflow: 0, vertices: 0, peakVertices: 0, peakIndices: 0, triangles: 0, ranges: 0, shade: 0, solids: 0, cars: 0, worker: true, loadMs: 0 };
+    const my = stats.places = { ready: false, pending: 0, overflow: 0, coarse: 0, vertices: 0, peakVertices: 0, peakIndices: 0, triangles: 0, ranges: 0, shade: 0, solids: 0, cars: 0, worker: true, loadMs: 0 };
     let kit = null, gen = 0, renderer = null, view = null, hemi = null, began = 0, clock = 0;
 
     // ---- jobs: a worker of its own for the pieces, another one that paints first
@@ -85,10 +86,12 @@ export function installPlaces({ T, C, scene, physicsWorld, material, profile, de
     function sweep(x, z, u, v) {
         let pending = kit.far.length + kit.done.length + kit.asked; for (const q of kit.pieces) { if (!q.b) continue; const d = q.d = Math.min(outside(q.b, x, z), outside(q.b, u, v)); for (let l = 1; l >= 0; l--) { if (q.part[l]) { if (d > WANT[l] + AHEAD[l] + 14) release(q, l); } else if (d < WANT[l] + AHEAD[l] && !(q.ask & 1 << l) && kit.asked < 14 && !(q.late > clock)) { q.ask |= 1 << l; kit.asked++; const mine = gen; job('pieces', { lod: 2 - l, ids: [q.id] }, l).then(([p]) => { if (mine !== gen) return; kit.asked--; kit.done.push([q, l, p]); }); if (d < WANT[l]) pending++; } } } my.pending = pending;
     }
+    // No room: the farthest piece that is drawn finely goes back to its middle grade; walls stand from the middle grade on, so that one comes first.
+    function room(q, l) { let w = null; for (const p of kit.pieces) if (p !== q && p.part[0] && p.part[1] && (l === 1 || p.d > q.d) && (!w || p.d > w.d)) w = p; if (!w) return false; release(w, 0); w.late = clock + 5; return true; }
     function upload(ms) {
         const t0 = performance.now(); let n = 0; while (kit.far.length && (n === 0 || performance.now() - t0 < ms)) { const v = kit.far.shift(), q = kit.pieces[v.id]; q.part[2] = put(v); if (!q.part[2]) my.overflow++; q.b = v.box[0] < 1e8 ? v.box.map((e, i) => e + (i < 3 ? -1 : 1)) : null; n++; kit.left--; kit.dirty = true; if (!kit.left) my.loadMs = performance.now() - began; }
         // The nearest of what has come first.
-        if (kit.done.length > 1) kit.done.sort((a, b) => a[0].d - b[0].d); while (kit.done.length && (n === 0 || performance.now() - t0 < ms)) { const [q, l, v] = kit.done.shift(); q.ask &= ~(1 << l); n++; if (q.d > WANT[l] + AHEAD[l] + 14) continue; const p = put(v); if (!p) { my.overflow++; q.late = clock + 5; continue; } q.part[l] = p; for (let e = 0; e < 3; e++) { q.b[e] = Math.min(q.b[e], v.box[e] - 1); q.b[e + 3] = Math.max(q.b[e + 3], v.box[e + 3] + 1); } kit.dirty = true; solid(q); }
+        if (kit.done.length > 1) kit.done.sort((a, b) => a[0].d - b[0].d); while (kit.done.length && (n === 0 || performance.now() - t0 < ms)) { const [q, l, v] = kit.done.shift(); q.ask &= ~(1 << l); n++; if (q.d > WANT[l] + AHEAD[l] + 14) continue; let p = put(v); for (let t = 0; !p && t < 12 && room(q, l); t++) p = put(v); if (!p) { if (l) my.overflow++; else my.coarse++; q.late = clock + 5; continue; } q.part[l] = p; for (let e = 0; e < 3; e++) { q.b[e] = Math.min(q.b[e], v.box[e] - 1); q.b[e + 3] = Math.max(q.b[e + 3], v.box[e + 3] + 1); } kit.dirty = true; solid(q); }
         my.vertices = kit.arena.V.used; my.peakVertices = Math.max(my.peakVertices, my.vertices); my.peakIndices = Math.max(my.peakIndices, kit.arena.I.used);
     }
 
@@ -117,7 +120,7 @@ export function installPlaces({ T, C, scene, physicsWorld, material, profile, de
     // Balls of twigs that the wind rolls along, in hops; they come from upwind, out of sight, and go round no house: one that meets a wall starts anew.
     function weeds(dt, eye, gust) {
         const m = kit.movers.weed, L = kit.weeds; let n = 0; while (L.length < WEEDS) L.push({ x: 1e9, z: 0, s: 0, r: 0.8 + 0.5 * ((L.length * 37 % 11) / 11), y: 0, h: 0, v: 0, t: 0 }); for (let i = 0; i < WEEDS; i++) {
-            const w = L[i], dx = w.x - eye.x, dz = w.z - eye.z, along = dx * WIND[0] + dz * WIND[1]; if (Math.abs(dx) + Math.abs(dz) > 190 || along > 110) { const side = (Math.random() - 0.5) * 150, back = w.x > 1e8 ? Math.random() * 160 - 80 : 60 + Math.random() * 40; w.x = eye.x - WIND[0] * back - WIND[1] * side; w.z = eye.z - WIND[1] * back + WIND[0] * side; w.h = 0; w.v = 0; w.s = 0; w.t = Math.random() * 6; if (blocked(w.x, w.z)) { w.x = 1e7; continue; } }
+            const w = L[i], dx = w.x - eye.x, dz = w.z - eye.z, along = dx * WIND[0] + dz * WIND[1]; if (Math.abs(dx) + Math.abs(dz) > 190 || along > 110) { const side = (chance() - 0.5) * 150, back = w.x > 1e8 ? chance() * 160 - 80 : 60 + chance() * 40; w.x = eye.x - WIND[0] * back - WIND[1] * side; w.z = eye.z - WIND[1] * back + WIND[0] * side; w.h = 0; w.v = 0; w.s = 0; w.t = chance() * 6; if (blocked(w.x, w.z)) { w.x = 1e7; continue; } }
             const f = (0.4 + gust) * 4.6 * (0.7 + 0.6 * ((i * 29 % 17) / 17)); w.t += dt; const wob = Math.sin(w.t * 0.7 + i) * 0.9, vx = WIND[0] * f - WIND[1] * wob, vz = WIND[1] * f + WIND[0] * wob; w.x += vx * dt; w.z += vz * dt; if (blocked(w.x, w.z)) { w.x = 1e7; continue; } const base = groundOf(w.x, w.z); w.v -= 9.8 * dt; w.h += w.v * dt; if (w.h <= 0) { w.h = 0; w.v = 1.2 + 2.2 * gust * Math.abs(Math.sin(w.t * 1.7 + i * 2)); } w.s = Math.min(1, w.s + dt * 0.8); const r = 0.5 * w.r * w.s; if (!inView(w.x, base + r + w.h, w.z, 1)) continue; const ry = Math.atan2(vx, vz), a = m.instanceMatrix.array; place(a, n * 16, w.x, base + r * 0.9 + w.h, w.z, ry, -w.t * f / 0.55, w.r * w.s); n++;
         } done(m, n);
     }
