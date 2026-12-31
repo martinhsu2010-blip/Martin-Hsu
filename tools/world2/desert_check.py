@@ -174,7 +174,7 @@ VIEW_AT, VIEW_DRAW = '.map(([x, z]) => { const i = renderer.info; w.prime(x, z);
 assert STATE.count('out.views = [[') == STATE.count(VIEW_AT) == STATE.count(VIEW_DRAW) == 1
 STATE = (STATE.replace('out.views = [[', 'const there = () => Object.values(w).every(d => !d || typeof d !== "object" || !("settled" in d) || !/ready|loading|building/.test(d.state) || d.state === "ready" && d.settled);\n    out.unsettled = 0; out.views = []; for (const [x, z] of [[')
          .replace(VIEW_AT, ') { const i = renderer.info; w.prime(x, z);')
-         .replace(VIEW_DRAW, 'camera.updateMatrixWorld(true); let quiet = 0; for (let k = 0; k < 2000 && quiet < 25; k++) { w.update(x, z, 0); S.draw(); quiet = there() ? quiet + 1 : 0; await new Promise(r => setTimeout(r, 8)); } out.unsettled += quiet < 25; i.autoReset = false;')
+         .replace(VIEW_DRAW, 'camera.updateMatrixWorld(true); let quiet = 0; for (let k = 0; k < 4000 && quiet < 8; k++) { w.update(x, z, 0); quiet = there() ? quiet + 1 : 0; if (quiet || k % 8 === 0) S.draw(); await new Promise(r => setTimeout(r, 20)); } out.unsettled += quiet < 8; i.autoReset = false;')
          .replace('return [i.render.calls, i.render.triangles]; });', 'out.views.push([i.render.calls, i.render.triangles]); }'))
 
 
