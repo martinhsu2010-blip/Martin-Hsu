@@ -3,8 +3,8 @@
 
   off      with desert=0 no file of js/world2/desert/ is loaded and the scene is that of the merge base with main: state, collisions,
            floors, water, map, travel menu. (With the flag the land outside its region is compared by desert_check.mjs.)
-  drive    the car, with wheel and pedals only, over every road and out of all four exits onto the older roads, and back (--part 0/8 .. 7/8:
-           four tours, two ways): no touch, no step, never off the paving, never slower than a walk
+  drive    the car, with wheel and pedals only, over every road and out of all four exits onto the older roads, and back (--part 0/10 .. 9/10:
+           five tours, two ways; with --places 0/14 .. 13/14, the back street and the yards too): no touch, no step, never off the paving, never slower than a walk
   solid    walls of the canyon, buttes, the ridge, the tunnel, boulders against a runner and a car on sampled headings (--part): nobody gets
            into the rock that is drawn, nobody falls through; the camera stays outside
   sand     from the driving camera, day, dusk and night: how many pixels the flying sand changes, that it moves, the plume of a car by speed,
@@ -17,9 +17,18 @@
   offline  one visit online, then a start without network and a visit
   paved    every meeting of roads, 120 m each way along each of them, every metre and at five places across: seen from straight above the topmost
            thing drawn is paving, at the height where wheels stand, and no solid body stands over it; once with everything loaded, once for a
-           player who has just driven there while the neighbours still load (--part: which of the 18 meetings)
+           player who has just driven there while the neighbours still load (--part: which of the 18 meetings, 20 with --places)
   clear    along every road of the desert and those it meets: whatever is solid has something to see in the same place; both ways as above
+  yards    (only with --places) every yard of the places, a point every 1.4 m: on top lies its own paving or gravel or a thing of the places, nothing
+           solid across the way in from the road; both ways as in `paved` (--part of 32: 16 yards, settled and just arrived)
+  walls    (only with --places) a runner and a car against the boxes of the places: nobody gets into one, nobody falls through (--part)
+  people   (only with --places) half a minute of the town, the motel and the open road: people about, more in the town, nobody in a wall, cars
+           keep apart, stop for the player and for people at a zebra, no car jumps
+  travel   (only with --places) the landmark of the map (?map2=1): its pin travels to the main street; one stands there on the pavement, free on
+           all sides; without ?places=1 there is no such pin
   shots    pictures of every view to --out (--size, --hours, --view)
+With --places everything runs with ?places=1 (stage B) and its own views; `off` always compares both the game without the desert and the game
+without the places.
 `python3 tools/world2/desert_check.py --only drive --part 0/8 PHONE_MED` from the root of the repository; CHROMIUM names the browser. The
 renderer is software (SwiftShader): its frame times are only good for comparing two places."""
 import argparse
@@ -45,14 +54,16 @@ from hw2_check import Quiet
 
 VIEWS = json.loads((Path(__file__).parent / 'desert_views.json').read_text())
 FLAG = '?desert=1&palace=0'      # without the halls of the castle, which the desert never sees
+PLACES_VIEWS = json.loads((Path(__file__).parent / 'desert_places_views.json').read_text())
 CITIES = "['cbd', 'resort', 'old', 'uptown', 'hill', 'bay', 'north', 'tokyo', 'desert']"
 
 HELP = hc.HELP.replace("['cbd', 'resort', 'old', 'uptown', 'hill', 'bay']", CITIES)
 assert HELP.count(CITIES) == 2
 MORE = """async () => {
     const D = C.D = await import('/js/world2/desert/plan.js'), L = C.L = await import('/js/world2/desert/land.js'), G = C.G = await import('/js/world2/desert/line.js'), {ROAD, JOINS, older} = D;
+    if (globalThis.__PLACES) { C.P = await import('/js/world2/desert/places/plan.js'); C.still = () => { const c = __VH.world2.desert.places?.kit?.fleet; if (c) c.cars.length = 0, c.routes.forEach(r => { r.line.length = 0; }); }; }
     // Metres from the paving of the desert, of an older road or a street; 0 on it.
-    C.gap = (x, z) => { let e = 1e9; for (const h of D.near(x, z)) if (h.d < 1e8) e = Math.min(e, D.outside(h, x, z)); return Math.max(0, Math.min(e, L.oldAt(x, z))); };
+    C.gap = (x, z) => { let e = 1e9; for (const h of D.near(x, z)) if (h.d < 1e8) e = Math.min(e, D.outside(h, x, z)); return Math.max(0, Math.min(e, L.oldAt(x, z), D.MORE.gap ? D.MORE.gap(x, z) : 1e9)); };
     const line = (r, a, b) => { const out = [], s = Math.sign(b - a); for (let q = a; s * (b - q) > 0; q += s) { const p = G.along(r, q); out.push([p.x, p.z]); } const p = G.along(r, b); out.push([p.x, p.z]); return out; }, at = (r, x, z) => G.nearest(r, x, z).q, J = (id, end) => JOINS.find(j => j.r.id === id && j.end === end), on = (o, r, end) => { const p = G.along(r, end ? r.len : 0); return at(o, p.x, p.z); };
     const T = await import('/js/world2/tokyo/net.js'), wind = T.streets.find(s => s.id === 'windridge').p.map(p => [p[0], p[1]]).filter(p => p[0] > 392 && p[0] < 500), {canyon: c, main: m, north: n, flats: f, south: s, rim: k, knoll: o, gate: g} = ROAD, port = older.coast, qp = on(port, n, 1), qc = on(older.cliffs, c, 0), qf = on(older.cove, f, 1), qm = on(older.cape, m, 0);
     // Four tours that together use every road and every exit. A turn cuts the corner by 7 m.
@@ -63,23 +74,26 @@ MORE = """async () => {
         ['cape road, main street, port', [line(L.land.lines[0], 150, 30), [[-716, -1511]], line(older.cape, 22, qm - e), line(m, e, on(m, n, 0) - e), line(n, e, n.len - e), line(port, qp + e, Math.min(port.len, qp + 60))]],
         ['mesa loop, flats, canyon, knoll road', [line(k, e, k.len - e), line(f, on(f, k, 1) - e, e), line(c, on(c, f, 0) + e, c.len - e), line(m, on(m, c, 1) - e, on(m, o, 1) + e), line(o, o.len - e, 0)]],
         ['gate road', [line(g, 0, g.len - e), line(m, on(m, g, 1) - e, on(m, g, 1) - 90)]]];
+    // Stage B: down the main street, round the back street, and across the yards of the diner, the pumps and the motel behind their planters.
+    if (C.P) { const b = ROAD.back, q0 = on(m, b, 0), q1 = on(m, b, 1), yard = (q, u) => { const p = G.along(m, q); return [p.x - p.nx * u, p.z - p.nz * u]; }; C.tours.push(['main street, back street', [line(m, q0 - 90, q0 - e), line(b, e, b.len - e), line(m, q1 + e, q1 + 70)]], ['across the yards', [line(m, 330, 356), [yard(371, 7.5), yard(377, 13.4), yard(417.5, 13.4), yard(425, 7.5)], line(m, 437, 455), [yard(471, 7.5), yard(476.5, 14), yard(517.5, 14), yard(525, 7.5)], line(m, 533, 540), [yard(553.5, 7), yard(556, 11), yard(557.5, 17), yard(562, 20), yard(568.5, 18), yard(573, 12), yard(609, 11.9), yard(617, 7.5)], line(m, 630, 690)], 5.5]); }
     C.way = (i, back) => { let out = C.tours[i][1].flat(); if (back) out.reverse();
         const even = P => { const o = [P[0]]; let left = 1; for (let i = 1; i < P.length; i++) { let [x, z] = o.at(-1), [u, v] = P[i], d = Math.hypot(u - x, v - z); while (d >= left) { x += (u - x) / d; z += (v - z) / d; o.push([x, z]); d = Math.hypot(u - x, v - z); } } return o; };
         let E = even(out); for (let n = 0; n < 24; n++) E = E.map((p, i) => i && i < E.length - 1 ? [0, 1].map(k => (E[i - 1][k] + 2 * p[k] + E[i + 1][k]) / 4) : p); E = even(E);
+        if (C.tours[i][2]) return E;      // down the middle: the lanes of the yards
         return E.map((p, i) => { const a = E[Math.max(0, i - 2)], b = E[Math.min(E.length - 1, i + 2)], l = Math.hypot(b[0] - a[0], b[1] - a[1]); return [p[0] - (b[1] - a[1]) / l * 2.2, p[1] + (b[0] - a[0]) / l * 2.2]; }); };
     // A view: numbers above the ground there.
     C.eye = v => { const y = (x, z, h) => C.floor(x, z) + h; return v[6] === 'land' ? [v[0], y(v[0], v[2], v[1]), v[2], v[3], y(v[3], v[5], v[4]), v[5]] : v.slice(0, 6); };
 }"""
 
 DRIVE = """async ([tour, back]) => {
-    const {INPUT} = __VH, L = C.L, W = C.way(tour, back), b = H.b, slowest = 6, n = W.length, out = {tour: C.tours[tour][0], back, metres: n}, at = i => W[Math.max(0, Math.min(n - 1, i))]; C.hits.length = 0;
+    const {INPUT} = __VH, L = C.L, W = C.way(tour, back), b = H.b, slowest = 6, still = C.still || (() => {}), n = W.length, out = {tour: C.tours[tour][0], back, metres: n}, at = i => W[Math.max(0, Math.min(n - 1, i))]; C.hits.length = 0;
     await C.view([W[0][0], C.floor(...W[0]) + 3, W[0][1], W[8][0], C.floor(...W[8]), W[8][1]]);
     C.car(...W[0], Math.atan2(W[4][0] - W[0][0], W[4][1] - W[0][1]), 6, C.floor(...W[0])); let u = 0, step = 0, stepAt = 0, slow = 99, top = 0, wide = 0, wideAt = 0, air = 0, time = 0, gap = 0, gapAt = 0;
     for (let k = 0; k < 60000 && u < n - 6; k++) {
         const v = Math.hypot(b.velocity.x, b.velocity.z), yaw = 2 * Math.atan2(b.quaternion.y, b.quaternion.w); let best = 1e9; for (let i = u; i < Math.min(n, u + 12); i++) { const d = Math.hypot(W[i][0] - b.position.x, W[i][1] - b.position.z); if (d < best) { best = d; u = i; } }
-        const A = at(u + 6), B = at(u + 16), D = at(u + 26), t1 = Math.atan2(B[0] - A[0], B[1] - A[1]), t2 = Math.atan2(D[0] - B[0], D[1] - B[1]), bend = Math.abs(Math.atan2(Math.sin(t2 - t1), Math.cos(t2 - t1))) / 10, want = Math.min(19, Math.max(slowest, Math.sqrt(3.2 / Math.max(bend, 1e-3))));
-        const l = Math.round(5 + v * 0.32), p = at(u + l), d = Math.hypot(p[0] - b.position.x, p[1] - b.position.z), t = Math.atan2(p[0] - b.position.x, p[1] - b.position.z) - yaw, a = Math.atan(2.8 * 2 * Math.sin(t) / d); INPUT.joyActive = true; INPUT.joyX = -Math.max(-1, Math.min(1, a / (0.5 * Math.max(0.42, 1 - v / 78)))); INPUT.forward = v < want; INPUT.backward = v > want + 1.5; INPUT.joyY = INPUT.forward ? -1 : INPUT.backward ? 1 : 0;
-        H.step(); time += 1 / 60; if (k % 40 === 0) await C.wait(0); if (k < 90) continue; top = Math.max(top, v); if (v < slow) slow = v; if (best > wide) { wide = best; wideAt = W[u]; }
+        const A = at(u + 6), B = at(u + 16), D = at(u + 26), t1 = Math.atan2(B[0] - A[0], B[1] - A[1]), t2 = Math.atan2(D[0] - B[0], D[1] - B[1]), bend = Math.abs(Math.atan2(Math.sin(t2 - t1), Math.cos(t2 - t1))) / 10, want = Math.min(C.tours[tour][2] || 19, Math.max(slowest, Math.sqrt(3.2 / Math.max(bend, 1e-3))));
+        const l = C.tours[tour][2] ? 4 : Math.round(5 + v * 0.32), p = at(u + l), d = Math.hypot(p[0] - b.position.x, p[1] - b.position.z), t = Math.atan2(p[0] - b.position.x, p[1] - b.position.z) - yaw, a = Math.atan(2.8 * 2 * Math.sin(t) / d); INPUT.joyActive = true; INPUT.joyX = -Math.max(-1, Math.min(1, a / (0.5 * Math.max(0.42, 1 - v / 78)))); INPUT.forward = v < want; INPUT.backward = v > want + (C.tours[tour][2] ? 0.5 : 1.5); INPUT.joyY = INPUT.forward ? -1 : INPUT.backward ? 1 : 0;
+        still(); H.step(); time += 1 / 60; if (k % 40 === 0) await C.wait(0); if (k < 90) continue; top = Math.max(top, v); if (v < slow) slow = v; if (best > wide) { wide = best; wideAt = W[u]; }
         const f = C.floor(b.position.x, b.position.z, b.position.y), y = Math.abs(H.tire() - f); if (y > step) { step = y; stepAt = W[u]; } if (y > 0.25) air++; if (L.holds(b.position.x, b.position.z)) { const g = C.gap(b.position.x, b.position.z); if (g > gap) { gap = g; gapAt = W[u]; } }
         if (v < 0.5 && k > 600) break;
     }
@@ -133,8 +147,8 @@ LEAVE = """async v => {
 }"""
 
 
-def session(a, profile, query=FLAG, viewport=(480, 222), serve=None):
-    ctx, page, errors, cdp = tc.open_page(a.browser, a.url, profile, query=query, viewport=viewport, serve=serve)
+def session(a, profile, query=None, viewport=(480, 222), serve=None):
+    ctx, page, errors, cdp = tc.open_page(a.browser, a.url, profile, query=query or FLAG, viewport=viewport, serve=serve)
     bc.preset(page, profile)
     page.evaluate(tb.SETUP)
     page.evaluate(HELP)
@@ -154,9 +168,29 @@ def eyes(a):
 
 STATE = gc.STATE.replace('near = [-1200, -500, -760, 330]', 'near = [-1600, 520, -2000, -820]').replace("['here', -960, -220, 2]", "['here', -480, -1400, 2]").replace('[[-960, -280], [-720, -160], [-1100, 60], [-780, 240], [96, 24]]', '[[-480, -1100], [-1330, -1100], [40, -1700], [330, -1340], [96, 24]]')
 assert '-1600, 520' in STATE and "'here', -480" in STATE and '[-480, -1100]' in STATE
+# The districts load a piece at a time, on main as well: the resort's water came in time for the picture, or not, and the forest near the start stood in
+# the scene when it was counted, or not. So before anything is counted, and at each view, all that is near gets there first, with the clock standing still.
+CALM = """const there = () => Object.values(w).every(d => !d || typeof d !== 'object' || !('settled' in d) || !/ready|loading|building/.test(d.state) || d.state === 'ready' && d.settled);
+    const calm = async (x, z) => { let quiet = 0; for (let k = 0; k < 4000 && quiet < 8; k++) { w.update(x, z, 0); quiet = there() ? quiet + 1 : 0; if (quiet || k % 8 === 0) S.draw(); await new Promise(r => setTimeout(r, 20)); } out.unsettled += quiet < 8; };
+    out.unsettled = 0; { const p = __VH.PLAYER.body.position; await calm(p.x, p.z); }
+    const grid ="""
+for old, new in (('const grid =', CALM), ('out.views = [[', 'out.views = []; for (const [x, z] of [['), ('.map(([x, z]) => { const i = renderer.info; w.prime(x, z);', ') { const i = renderer.info; w.prime(x, z);'),
+                 ('camera.updateMatrixWorld(true); S.draw(); i.autoReset = false;', 'camera.updateMatrixWorld(true); await calm(x, z); i.autoReset = false;'),
+                 ('return [i.render.calls, i.render.triangles]; });', 'out.views.push([i.render.calls, i.render.triangles]); }')):
+    assert STATE.count(old) == 1, old
+    STATE = STATE.replace(old, new)
 
 
 def off(a, profile):
+    """Without the desert, and with it but without the places: the game of the merge base in both."""
+    ok, out = True, {}
+    for query, folder in (('?palace=0&desert=0', '/desert/'), ('?palace=0', '/desert/places/')):
+        good, out[query] = same(a, profile, query, folder)
+        ok = ok and good
+    return ok, out
+
+
+def same(a, profile, query, folder):
     rows, files = {}, {}
     for side in ('head', 'main'):
         seen, new = [], a.browser.new_context
@@ -168,21 +202,21 @@ def off(a, profile):
         a.browser.new_context = patched
         try:
             changed = subprocess.run(['git', 'diff', '--name-only', '--diff-filter=M', gc.merge_base(), '--', 'js'], capture_output=True, text=True, check=True).stdout.split()
-            ctx, page, errors, _ = gc.session(a, profile, '?palace=0&desert=0', viewport=(480, 222), serve={f: gc.merge_base() for f in changed} if side == 'main' else None)
+            ctx, page, errors, _ = gc.session(a, profile, query, viewport=(480, 222), serve={f: gc.merge_base() for f in changed} if side == 'main' else None)
             page.evaluate(hc.LOADED)
             rows[side] = dict(**page.evaluate(STATE), files=len(set(seen)), errors=errors[:2])
             ctx.close()
         finally:
             a.browser.new_context = new
-        files[side] = sum('/desert/' in u for u in seen)
+        files[side] = sum(folder in u for u in seen)
     different = [(k, rows['head'][k], rows['main'][k]) for k in rows['main'] if rows['head'][k] != rows['main'][k]]
-    return not different and not any(files.values()), dict(different=[d[0] for d in different], sample=different[:3], desertFilesLoaded=files, values=len(rows['main']))
+    return not different and not any(files.values()) and not rows['main']['unsettled'], dict(different=[d[0] for d in different], sample=different[:3], filesLoaded=files, values=len(rows['main']))
 
 
 def drive(a, profile):
     ctx, page, errors, _ = session(a, profile, viewport=(320, 148))
     k, n = part(a)
-    rows = [page.evaluate(DRIVE, [t, bool(d)]) for t, d in [(t, d) for t in range(5) for d in (0, 1)][k::n]]
+    rows = [page.evaluate(DRIVE, [t, bool(d)]) for t, d in [(t, d) for t in range(7 if a.places else 5) for d in (0, 1)][k::n]]
     ctx.close()
     ok = all(r['done'] and not r['touches'] and r['wheelFromFloor'] <= 0.3 and r['metresOffPaving'] < 1 and r['kmhSlow'] >= 7 for r in rows)
     return bool(rows) and ok and not errors, dict(part=a.part, rows=rows, errors=errors[:3])
@@ -204,7 +238,7 @@ def sand(a, profile):
     return ok and not errors, dict(**r, errors=errors[:3])
 
 
-CANYON = ('canyon', 'canyon_low', 'arch', 'wall')
+CANYON = ('canyon', 'canyon_low', 'arch', 'wall', 'main_east', 'main_west', 'diner', 'fuel', 'motel', 'pool', 'junkyard')      # and the town
 
 
 def budget(a, profile):
@@ -271,7 +305,7 @@ def offline(a, profile):
     there = '() => __VH.teleportTo(-420, -1512, 0)'
     page.evaluate(there)
     page.wait_for_function('() => __VH.world2.desert.settled')
-    want = sorted('./' + str(p) for p in Path('js/world2/desert').glob('*.js')) + ['./textures/polyhaven/rock_face/rock_face_diff_1k.jpg', './textures/polyhaven/rock_face/rock_face_nor_gl_1k.jpg']
+    want = sorted('./' + str(p) for p in Path('js/world2/desert').glob('*.js')) + (sorted('./' + str(p) for p in Path('js/world2/desert/places').glob('*.js')) if a.places else []) + ['./textures/polyhaven/rock_face/rock_face_diff_1k.jpg', './textures/polyhaven/rock_face/rock_face_nor_gl_1k.jpg']
     missing = want
     for _ in range(40):
         missing = page.evaluate('async files => { const hit = await Promise.all(files.map(f => caches.match(f, {ignoreSearch: true}))); return files.filter((f, i) => !hit[i]); }', want)
@@ -332,6 +366,88 @@ def clear(a, profile):
     return ok and not errors, dict(profile=profile, part=a.part, roads=out, errors=errors[:3])
 
 
+def yards(a, profile):
+    k, n = part(a)
+    out, ok = {}, True
+    ctx, page, errors = probe(a, profile)
+    for arrived in (False, True):      # 16 yards in two states: 32 rows
+        r = page.evaluate(roads.YARDS, [[y for y in range(16) if (y * 2 + arrived) % n == k], arrived])
+        if not r:
+            continue
+        ok = ok and all(not v['wrong'] and not v['across'] and v['seen'] >= 0.9 * v['points'] for v in r.values())
+        out['just arrived' if arrived else 'settled'] = r
+    ctx.close()
+    return ok and bool(out) and not errors, dict(profile=profile, part=a.part, yards=out, errors=errors[:3])
+
+
+# Every box of the places higher than 1.2 m, from two sides: 7 m away, straight at it, on foot at a run and in the car.
+WALLS = """async ([part, parts]) => {
+    const {INPUT, PLAYER, physicsWorld, CANNON} = __VH, w = __VH.world2, P = PLAYER.body.position, b = H.b.position, out = {foot: 0, car: 0, camera: 0, skipped: 0, entered: [], fell: [], cameraIn: []}; await C.view([-300, C.floor(-300, -1512) + 3, -1512, -280, C.floor(-280, -1512) + 2, -1512]); const F = w.desert.places.plan.solids, n = F.length / 7;
+    const inn = (i, x, y, z) => { const k = i * 7, c = Math.cos(F[k + 4]), s = Math.sin(F[k + 4]), u = x - F[k], v = z - F[k + 1]; return y > F[k + 6] || y < F[k + 5] ? -9 : Math.min(F[k + 2] - Math.abs(u * c - v * s), F[k + 3] - Math.abs(u * s + v * c)); }, deepest = (x, y, z) => { let d = -9; for (let i = 0; i < n; i++) if (Math.abs(F[i * 7] - x) < 40 && Math.abs(F[i * 7 + 1] - z) < 40) d = Math.max(d, inn(i, x, y, z)); return d; };
+    // How near the fixed boxes of the rest of the world are (a cliff behind a board): nothing starts in them.
+    const others = (x, y, z) => { let d = 99; const v = new CANNON.Vec3(), q = new CANNON.Quaternion(); for (const o of physicsWorld.bodies) { if (o.mass) continue; const e = o.shapes[0]?.halfExtents; if (!e || o.shapes.length > 1 || Math.abs(o.position.x - x) > 60 || Math.abs(o.position.z - z) > 60) continue; v.set(x - o.position.x, y - o.position.y, z - o.position.z); o.quaternion.inverse(q); q.vmult(v, v); d = Math.min(d, Math.hypot(Math.max(0, Math.abs(v.x) - e.x), Math.max(0, Math.abs(v.y) - e.y), Math.max(0, Math.abs(v.z) - e.z))); } return d; };
+    const jobs = []; for (let i = 0; i < n; i++) { const k = i * 7, h = F[k + 6] - F[k + 5]; if (h < 1.2 || F[k + 6] < C.floor(F[k], F[k + 1]) + 1.2 || F[k + 5] > C.floor(F[k], F[k + 1]) + 0.6) continue; for (const s of [1, -1]) { const side = F[k + 2] > F[k + 3], a = F[k + 4], o = (side ? F[k + 3] : F[k + 2]) + 7, nx = side ? Math.sin(a) : Math.cos(a), nz = side ? Math.cos(a) : -Math.sin(a), x = F[k] + nx * o * s, z = F[k + 1] + nz * o * s; if (deepest(x, C.floor(x, z) + 1, z) > -1.6) continue; jobs.push([i, x, z, Math.atan2(-nx * s, -nz * s) + 0.12 * ((i % 3) - 1)]); } }
+    for (let j = part; j < jobs.length; j += parts) {
+        const [i, x, z, yaw] = jobs[j], y = C.floor(x, z); w.prime(x, z); C.set([x, y + 2, z, F[i * 7], y + 1, F[i * 7 + 1]]); for (let k = 0; k < 600 && (k < 12 || !w.desert.settled); k++) { w.update(x, z, 1 / 60); if (k % 5 === 0) S.draw(); await C.wait(3); }
+        for (const kind of ['foot', 'car']) { C.still(); if (kind === 'car' && deepest(x, y + 1, z) > -2.7 || others(x, y + 1, z) < (kind === 'car' ? 2.7 : 0.4)) { out.skipped++; continue; } if (kind === 'foot') { C.foot(x, z, yaw, y); out.foot++; } else { C.car(x, z, yaw, 15, y); out.car++; } let deep = -9, low = 0; const p = kind === 'foot' ? P : b;
+            for (let k = 0; k < (kind === 'foot' ? 130 : 60); k++) { if (kind === 'foot') { INPUT.joyY = -1; INPUT.shift = true; } else INPUT.forward = true; C.still(); H.step(); deep = Math.max(deep, deepest(p.x, p.y + 0.2, p.z)); low = Math.max(low, C.floor(p.x, p.z, p.y) - p.y); }
+            C.stop(); INPUT.shift = false; const name = [i, C.r(F[i * 7]), C.r(F[i * 7 + 1])]; if (deep > 0.12) out.entered.push([kind, ...name, C.r(deep)]); if (low > 0.4) out.fell.push([kind, ...name, C.r(low)]);
+            if (kind === 'foot') { const e = {x: p.x + Math.sin(yaw) * 5, y: p.y + 1.4, z: p.z + Math.cos(yaw) * 5}; w.desert.clampCamera(e, p.x, p.y + 1.55, p.z); out.camera++; const d = Math.min(deepest(e.x, e.y - 0.15, e.z), deepest(e.x, e.y + 0.15, e.z));      // skimming the top or the underside of a box is not in it
+                if (d > 0.4) out.cameraIn.push([...name, C.r(d)]); }
+        } if (j % 8 < parts) await C.wait(0);
+    } return {...out, jobs: jobs.length, overflow: w.desert.places.stats.overflow, dropped: w.desert.stats.dropped};
+}"""
+
+
+def walls(a, profile):
+    ctx, page, errors, _ = session(a, profile, viewport=(320, 148))
+    r = page.evaluate(WALLS, list(part(a)))
+    ctx.close()
+    return r['foot'] > 0 and not r['entered'] and not r['fell'] and not r['cameraIn'] and not r['overflow'] and not r['dropped'] and not errors, dict(part=a.part, **r, errors=errors[:3])
+
+
+PEOPLE = """async ([name, x, z, u, v, hour]) => {
+    const w = __VH.world2, P = w.people, e = [x, C.floor(x, z) + 2.2, z, u, C.floor(u, v) + 1.4, v]; C.hour(hour); await C.view(e, 60000); const step = async (n, dt = 1 / 15, each) => { for (let k = 0; k < n; k++) { w.update(x, z, dt); C.set(e); if (k % 6 === 0) { await C.wait(2); } if (k % 24 === 0) S.draw(); each?.(k); } };
+    const t0 = performance.now(); while (performance.now() - t0 < (name === 'open road' ? 9000 : 60000) && !(P.city?.id === 'desert' && P.city.state === 'ready')) await step(8); await step(60);
+    const pl = w.desert.places, F = pl.plan.solids, f = pl.kit.fleet, out = {name, state: P.city?.state, city: P.city?.id, inAWall: 0, where: [], modes: {}, jump: 0, closest: 99, hitPeople: 0, crossed0: P.crowd?.stats.crossed}; let last = f.cars.map(c => [c.x, c.z]);
+    await step(450, 1 / 15, k => {
+        f.cars.forEach((c, i) => { out.jump = Math.max(out.jump, Math.hypot(c.x - last[i][0], c.z - last[i][1])); last[i] = [c.x, c.z]; for (const d of f.cars) if (d !== c && c.a === d.a) out.closest = Math.min(out.closest, Math.hypot(c.x - d.x, c.z - d.z)); });
+        if (!P.crowd) return; for (const p of P.crowd.people) for (const c of f.cars) { const dx = p.x - c.x, dz = p.z - c.z; if (Math.abs(dx * Math.sin(c.ry) + dz * Math.cos(c.ry)) < 2.3 && Math.abs(dx * Math.cos(c.ry) - dz * Math.sin(c.ry)) < 0.9 && c.v > 1) out.hitPeople++; }
+        if (k % 15) return; for (const p of P.crowd.people) { out.modes[p.mode] = (out.modes[p.mode] || 0) + 1; if (p.mode === 'sit') continue; for (let i = 0; i < F.length; i += 7) { const a = p.x - F[i], b = p.z - F[i + 1]; if (Math.abs(a) > 30 || Math.abs(b) > 30) continue; const c = Math.cos(F[i + 4]), s = Math.sin(F[i + 4]); if (Math.abs(a * c - b * s) < F[i + 2] - 0.05 && Math.abs(a * s + b * c) < F[i + 3] - 0.05 && F[i + 6] > p.y + 0.5 && F[i + 5] < p.y + 1.4) { out.inAWall++; if (out.where.length < 5) out.where.push([C.r(p.x), C.r(p.z), p.mode]); } } } });
+    out.people = P.crowd?.people.length || 0; out.crossed = P.crowd ? P.crowd.stats.crossed - out.crossed0 : 0; delete out.crossed0; out.jump = C.r(out.jump); out.closest = C.r(out.closest);
+    // The player stands in the way of a car: does it stop?
+    const c = f.cars.find(c => c.a === f.routes[0].a && c.v > 6); if (c) { const i = (Math.floor(c.s / 2) + 18) % c.n, X = c.a[i * 4], Z = c.a[i * 4 + 2]; const Y = C.floor(X, Z); __VH.PLAYER.body.position.set(X, Y + 1, Z); __VH.STATE.mode = 'FOOT'; let near = 99; for (let k = 0; k < 160; k++) { __VH.PLAYER.body.position.set(X, Y + 1, Z); C.set([X, Y + 2, Z, X + 5, Y + 1, Z]); w.update(X, Z, 1 / 20); if (k % 6 === 0) await C.wait(1); near = Math.min(near, Math.hypot(c.x - X, c.z - Z)); } out.stoppedMetresBefore = C.r(near); out.speedThen = C.r(c.v); } return out;
+}"""
+
+
+def people(a, profile):
+    ctx, page, errors, _ = session(a, profile, viewport=(320, 148))
+    rows = [page.evaluate(PEOPLE, v) for v in (['town', -396, -1502, -440, -1500, 14], ['motel at dusk', -165, -1516, -130, -1533, 19.5], ['open road', -560, -1020, -500, -1016, 14])[part(a)[0]::part(a)[1]]]
+    ctx.close()
+    ok = all(not r['inAWall'] and r['jump'] < 2.2 and r['closest'] > 4.8 and r['hitPeople'] == 0 and r.get('stoppedMetresBefore', 9) > 2.2 for r in rows)
+    ok = ok and all(r['people'] >= (10 if profile == 'PHONE_LOW' else 20) for r in rows if r['name'] != 'open road') and all(r['people'] < 12 for r in rows if r['name'] == 'open road')
+    return ok and not errors, dict(rows=rows, errors=errors[:3])
+
+
+TRAVEL = """async () => {
+    for (let k = 0; k < 400 && !document.querySelector('.m2 .pin'); k++) await C.wait(50); const w = __VH.world2, pin = document.querySelector('.m2 .pin[data-key=dust]'), out = {pins: document.querySelectorAll('.m2 .pin').length, pin: !!pin, places: w.desertPlaces}; if (!pin) return out;
+    pin.click(); await C.wait(100); const go = [...document.querySelectorAll('.m2 button')].find(b => /^(傳送|Travel)$/.test(b.textContent.trim())); out.button = go?.textContent; out.name = document.querySelector('.m2')?.innerText.match(/[^\\n]*(塵溪鎮|Dust Creek)[^\\n]*/)?.[0]; go.click(); await C.wait(300);
+    const P = __VH.PLAYER.body.position, at = [P.x, P.z]; out.at = at.map(C.r); for (let k = 0; k < 900 && !(w.desert?.settled && k > 40); k++) { w.update(...at, 1 / 60); if (k % 6 === 0) S.draw(); await C.wait(5); }
+    out.loaded = [C.r(P.x), C.r(P.z)]; __VH.STATE.mode = 'FOOT'; C.stop(); C.still(); for (let k = 0; k < 120; k++) H.step(); out.mode = __VH.STATE.mode; out.stands = [C.r(P.x), C.r(P.y - C.floor(P.x, P.z)), C.r(P.z)]; const h = C.P.yardAt(P.x, P.z); out.pavement = h.e < 0 && C.P.slabAt(h.y, h.q, h.u); out.free = 9; for (const b of w.desert.places.plan.solids.length ? w.desert.kit.walls : []) { const c = Math.cos(b[4]), s = Math.sin(b[4]), x = P.x - b[0], z = P.z - b[1]; if (b[6] > P.y - 0.5) out.free = Math.min(out.free, Math.max(Math.abs(x * c - z * s) - b[2], Math.abs(x * s + z * c) - b[3])); } out.free = C.r(out.free); return out;
+}"""
+
+
+def travel(a, profile):
+    ctx, page, errors, _ = session(a, profile, query=FLAG + '&map2=1')
+    r = page.evaluate(TRAVEL)
+    ctx.close()
+    ctx, page, more, _ = session(a, profile, query='?palace=0&map2=1')
+    without = page.evaluate(TRAVEL)
+    ctx.close()
+    ok = r['pin'] and r['pavement'] and r['free'] > 1 and abs(r['stands'][1]) < 1.6 and not without['pin'] and without['pins'] == r['pins'] - 1
+    return ok and not errors and not more, {**r, 'without': without, 'errors': (errors + more)[:3]}
+
+
 def shots(a, profile):
     w, h = map(int, a.size.split('x'))
     ctx, page, errors, _ = session(a, profile, viewport=(w, h))
@@ -347,19 +463,26 @@ def shots(a, profile):
     return not errors, dict(out=a.out, views=eyes(a), errors=errors[:3])
 
 
-GATES = dict(off=off, drive=drive, solid=solid, sand=sand, budget=budget, arrive=arrive, leave=leave, black=black, offline=offline, paved=paved, clear=clear, shots=shots)
+GATES = dict(off=off, drive=drive, solid=solid, sand=sand, budget=budget, arrive=arrive, leave=leave, black=black, offline=offline, paved=paved, clear=clear, yards=yards, walls=walls, people=people, travel=travel, shots=shots)
+WITH_PLACES = ('yards', 'walls', 'people', 'travel')
 
 
 def main():
     p = argparse.ArgumentParser()
-    p.add_argument('--only', default=','.join(k for k in GATES if k != 'shots'))
+    p.add_argument('--only', default='')
     p.add_argument('--view', default='')
     p.add_argument('--part', default='0/1')
     p.add_argument('--out', default='/tmp/desert_shots')
     p.add_argument('--size', default='960x540')
     p.add_argument('--hours', default='16')
     p.add_argument('profiles', nargs='*')
+    p.add_argument('--places', action='store_true')
     a = p.parse_args()
+    if a.places:
+        global FLAG
+        FLAG = '?places=1&palace=0'
+        VIEWS.update(PLACES_VIEWS)
+    a.only = a.only or ','.join(k for k in GATES if k != 'shots' and (a.places or k not in WITH_PLACES))
     server = http.server.ThreadingHTTPServer(('127.0.0.1', 0), Quiet)
     threading.Thread(target=server.serve_forever, daemon=True).start()
     a.url, ok = f'http://127.0.0.1:{server.server_port}/index.html', True
