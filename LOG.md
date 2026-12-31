@@ -302,3 +302,4 @@
 2026-12-30: released vh-2026-12-30-03: northwest desert stage A behind ?desert=1 (#632, D-432).
 2026-12-30: released vh-2026-12-30-04: desert stage A fixes (#635, D-433).
 2026-12-31: released vh-2026-12-31-01: desert on by default (D-434).
+2026-12-31: released vh-2026-12-31-02: Starlight Park stage A behind ?park=1 (#634, D-435).
