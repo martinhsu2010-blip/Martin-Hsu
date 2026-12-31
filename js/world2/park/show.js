@@ -1,6 +1,6 @@
 // T-060: lights, garlands, fireworks and spray: points of light in one draw each, reckoned in the vertex shader from a clock, so that
 // a frame costs nothing here. Also the figure in the middle of the central square.
-import { TAU, NIGHT, FIREWORKS, LAKES, CASTLE, mix, ss, clamp } from './plan.js';
+import { TAU, NIGHT, FIREWORKS, LAKES, SPLASH, CASTLE, mix, ss, clamp } from './plan.js';
 import { land } from './land.js';
 import { KIND, hex } from './kit.js';
 import { C, PAL } from './shapes.js';
@@ -46,6 +46,21 @@ void main() {
 #ifdef USE_FOG
     float fogFactor = 1.0 - exp( - fogDensity * fogDensity * vFogDepth * vFogDepth * 0.3 ); gl_FragColor *= 1.0 - fogFactor;
 #endif
+}`;
+// ---- the bulbs mirrored in still water: each at the place of the surface where the eye sees its image, as a trembling streak. uLakes: ellipse; its level.
+const MIRROR_VERT = `${COMMON}
+uniform vec4 uLakes[ 4 ]; uniform float uLevels[ 4 ];
+void main() {
+    vec3 p = placed( position ), at = p; float px = 0.0, mode = aColour.a, id = float( gl_VertexID ), d = distance( p.xz, cameraPosition.xz ); vColour = vec4( aColour.rgb, 1.0 ); vCore = id;
+    if ( d < 230.0 ) for ( int n = 0; n < 4; n ++ ) { float a = cameraPosition.y - uLevels[ n ], b = p.y - uLevels[ n ]; if ( a < 0.1 || b < 0.05 || b > 45.0 ) continue; vec2 x = mix( cameraPosition.xz, p.xz, a / ( a + b ) ), e = ( x - uLakes[ n ].xy ) / uLakes[ n ].zw; if ( dot( e, e ) > 0.985 ) continue; at = vec3( x.x, uLevels[ n ] + 0.06, x.y ); px = normal.x * ( mode > 7.5 ? 5.5 : 5.0 ) * uPixels / max( length( vec2( d, a + b ) ), 1.0 ); break; }
+    if ( mode > 8.5 ) px = 0.0; vColour.a = smoothstep( 230.0, 120.0, d ) * min( 1.0, px / 5.0 ) * ( mode > 7.5 ? 1.0 : 0.62 ); px = px < 1.2 ? 0.0 : clamp( px, 5.0, 150.0 ); vec4 mvPosition = viewMatrix * vec4( at, 1.0 ); gl_PointSize = px; gl_Position = px > 0.0 ? projectionMatrix * mvPosition : vec4( 2.0, 2.0, 2.0, 1.0 );
+}`, MIRROR_FRAG = `
+uniform float uNight, uTime; varying vec4 vColour; varying float vCore;
+void main() {
+    vec2 q = ( gl_PointCoord - 0.5 ) * 2.0; float s = q.y * 7.0 + vCore, bend = 0.16 * sin( s * 1.7 - uTime * 2.3 ) + 0.09 * sin( s * 3.9 + uTime * 3.1 ), x = ( q.x - bend * ( 0.4 + abs( q.y ) ) ) * 4.2, a = exp( - x * x ) * ( 1.0 - q.y * q.y ) * ( 0.55 + 0.45 * sin( s * 2.6 - uTime * 2.9 ) ); if ( a < 0.01 ) discard;
+    gl_FragColor = vec4( vColour.rgb * a * vColour.a * uNight * 0.85, 0.0 );
+#include <tonemapping_fragment>
+#include <colorspace_fragment>
 }`;
 // ---- fireworks: a shell is SPARKS stars, each with a tail of points (position.z: how far back in it). Where and when each one goes up is worked out
 // here (shellOf), so that the light on the park and the bang come from the very shell one sees. Waves of WAVE seconds: a fan of five over the towers,
@@ -123,18 +138,19 @@ export function* createShow(T, { shared, lights, low, foot }) {
     const over = { blending: T.CustomBlending, blendSrc: T.OneFactor, blendDst: T.OneMinusSrcAlphaFactor, blendSrcAlpha: T.ZeroFactor, blendDstAlpha: T.OneFactor }, n = lights.length / 9, P = new Float32Array(n * 3), N = new Float32Array(n * 3), A = new Float32Array(n * 4), B = new Float32Array(n); for (let i = 0; i < n; i++) { const k = i * 9; P.set(lights.subarray(k, k + 3), i * 3); N[i * 3] = lights[k + 3]; A.set(lights.subarray(k + 4, k + 8), i * 4); B[i] = lights[k + 8]; }
     const glow = points(n, [['position', 3, P], ['normal', 3, N], ['aColour', 4, A], ['aBone', 1, B]], 'lights', 28, GLOW_VERT, GLOW_FRAG, {}, { fog: true, how: over });
     yield; const tail = low ? 4 : 7, all = SHELLS * SPARKS * tail, F = new Float32Array(all * 3); for (let i = 0; i < all; i++) { const j = Math.floor(i / tail); F[i * 3] = Math.floor(j / SPARKS); F[i * 3 + 1] = j % SPARKS; F[i * 3 + 2] = i % tail; } const uFrom = { value: new T.Vector3(FIREWORKS.x, land.level.centre, FIREWORKS.z) }, uTop = { value: Array.from({ length: SHELLS }, () => new T.Vector4(0, 0, 0, -1)) }, uShell = { value: Array.from({ length: SHELLS }, () => new T.Vector4()) }, fire = points(0, [['position', 3, F], ['aColour', 4, new Float32Array(all * 4)]], 'fireworks', 29, FIRE_VERT, FIRE_FRAG, { uFrom, uTop, uShell }, { fog: false, how: over }); fire.visible = false;
+    const lakes = [...LAKES, SPLASH], mirror = new T.Points(glow.geometry, new T.ShaderMaterial({ name: 'W2 park mirrored lights', uniforms: { ...T.UniformsUtils.merge([T.UniformsLib.fog]), ...shared, uLakes: { value: lakes.map(l => new T.Vector4(l.x, l.z, l.rx, l.rz)) }, uLevels: { value: [...LAKES.map(l => land.level[l.id + 'Water']), land.level.splashWater] } }, vertexShader: MIRROR_VERT, fragmentShader: MIRROR_FRAG, transparent: true, depthWrite: false, ...over })); mirror.frustumCulled = false; mirror.matrixAutoUpdate = false; mirror.raycast = () => {}; mirror.renderOrder = 25; mirror.name = 'W2 park mirrored lights'; mirror.visible = false;
     const rays = low ? 4 : BEAMS, Q = new Float32Array(rays * 12), J = []; for (let i = 0; i < rays; i++) { const b = low ? i + 1 : i; Q.set([b, -1, 0, b, 1, 0, b, 1, 1, b, -1, 1], i * 12); J.push(...[0, 1, 2, 0, 2, 3].map(v => v + i * 4)); } const bg = new T.BufferGeometry(); bg.setAttribute('position', new T.BufferAttribute(Q, 3)); bg.setIndex(J); bg.boundingSphere = new T.Sphere(new T.Vector3(), 1e5);
     const beams = new T.Mesh(bg, new T.ShaderMaterial({ name: 'W2 park searchlights', uniforms: { ...shared, uFrom }, vertexShader: BEAM_VERT, fragmentShader: BEAM_FRAG, transparent: true, depthWrite: false, side: T.DoubleSide, ...over })); beams.frustumCulled = false; beams.matrixAutoUpdate = false; beams.raycast = () => {}; beams.renderOrder = 26; beams.name = 'W2 park searchlights'; beams.visible = false; shared.uCastle.value.set(CASTLE.x, land.level.centre, CASTLE.z, CASTLE.hx);
     yield; const Z = nozzles(low, foot); yield; const sp = new Float32Array(Z.length * 3), sv = new Float32Array(Z.length * 3), sa = new Float32Array(Z.length * 4); Z.forEach((q, i) => { sp.set(q.slice(0, 3), i * 3); sv.set(q.slice(3, 6), i * 3); sa.set(q.slice(6, 10), i * 4); }); const spray = points(0, [['position', 3, sp], ['normal', 3, sv], ['aColour', 4, sa]], 'spray', 27, SPRAY_VERT, SPRAY_FRAG, {}, { fog: true, how: {} });
-    let began = -1, over_ = -1, was = -1, flash = 0; const slot = []; return { meshes: [glow, fire, spray, beams], materials: [glow.material, fire.material, spray.material, beams.material], glow, fire, spray, beams, count: n, bursts: [], stats: { waves: 0, bursts: 0, sinceBurst: 0, longestPause: 0 },
+    let began = -1, over_ = -1, was = -1, flash = 0; const slot = []; return { meshes: [glow, fire, spray, beams, mirror], materials: [glow.material, fire.material, spray.material, beams.material, mirror.material], glow, fire, spray, beams, mirror, lakes, count: n, bursts: [], stats: { waves: 0, bursts: 0, sinceBurst: 0, longestPause: 0 },
         // hour of the game; clock in seconds. After the last launch the stars that are in the air burn out. bursts: places [x, y, z] of what went off since the last call.
         tick(hour, clock) {
             const on = hour >= NIGHT.from || hour < NIGHT.to, dt = clamp(clock - was, 0, 0.5), S = this.stats; if (clock < was) began = over_ = -1; was = clock; this.bursts.length = 0; if (on && began < 0) { began = clock; over_ = -1; S.sinceBurst = 0; } if (!on && began >= 0 && over_ < 0) over_ = hour < NIGHT.to + 0.6 ? clock : clock - LIFE; if (over_ >= 0 && clock >= over_ + LIFE) began = over_ = -1;
-            shared.uStage.value = clamp(shared.uStage.value + (on ? dt : -dt) / 2.5, 0, 1); beams.visible = shared.uStage.value > 0; fire.visible = began >= 0; flash *= Math.exp(-2.6 * dt);
+            shared.uStage.value = clamp(shared.uStage.value + (on ? dt : -dt) / 2.5, 0, 1); beams.visible = shared.uStage.value > 0; fire.visible = began >= 0; flash *= Math.exp(-2.6 * dt); for (const b of shared.uBurst.value) b.w = b.w < 0.01 ? 0 : b.w * Math.exp(-0.75 * dt);
             if (began >= 0) { const t = clock - began, w = Math.floor(t / WAVE); S.waves = w + 1; S.sinceBurst += dt; for (let j = 0; j < SHELLS; j++) { const set = j < SET ? 0 : 1, wave = (w & 1) === set ? w : w - 1, i = j % SET, top = uTop.value[j]; if (wave < 0) { top.w = -1; continue; } let q = slot[j]; if (!q || q.wave !== wave || q.began !== began) { q = slot[j] = { ...shellOf(wave, i), wave, began, done: false }; top.set(q.x, q.y, q.z, -1); uShell.value[j].set(q.hue, q.kind, q.speed, q.life); }
-                const age = t - q.at; top.w = age > LIFE || over_ >= 0 && began + q.at > over_ ? -1 : age; if (!q.done && top.w >= RISE) { q.done = true; if (age < RISE + 0.6) { this.bursts.push([uFrom.value.x + q.x, uFrom.value.y + q.y, uFrom.value.z + q.z]); flash = Math.min(1, flash + 0.42); S.bursts++; S.longestPause = Math.max(S.longestPause, S.sinceBurst); S.sinceBurst = 0; } } } }
+                const age = t - q.at; top.w = age > LIFE || over_ >= 0 && began + q.at > over_ ? -1 : age; if (!q.done && top.w >= RISE) { q.done = true; if (age < RISE + 0.6) { this.bursts.push([uFrom.value.x + q.x, uFrom.value.y + q.y, uFrom.value.z + q.z]); flash = Math.min(1, flash + 0.42); const o = S.bursts % 3; shared.uBurst.value[o].set(...this.bursts.at(-1), 1); shared.uBurstTone.value[o].set(...[0, 0.33, 0.67].map(v => 0.55 + 0.45 * Math.cos(TAU * (q.hue + v)))); S.bursts++; S.longestPause = Math.max(S.longestPause, S.sinceBurst); S.sinceBurst = 0; } } } }
             shared.uFlash.value = flash; return fire.visible;
         },
-        dispose() { for (const m of [glow, fire, spray, beams]) { m.geometry.dispose(); m.material.dispose(); } } };
+        dispose() { for (const m of [glow, fire, spray, beams, mirror]) { m.geometry.dispose(); m.material.dispose(); } } };
 }
 void ss;

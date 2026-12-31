@@ -13,7 +13,7 @@
            everywhere; the water moves between two frames (--part)
   live     every ride moves by itself; the train stops at both stations; the fireworks at their hours only; travel to the gate; English signs
   show     at 19:30, 0:30 and 4:30 fireworks, searchlights, the light on the castle and the floats are there and move; at 12:00 none of them. Pauses between
-           bursts, a bang for each. A float waits for a player and for a car in its way, never moves one that stands beside it, bears no one off
+           bursts, a bang for each. The lake by the castle is lit and mirrors lights in several colours. A float waits for a player and for a car in its way, never moves one that stands beside it, bears no one off
   queue    on foot through the line of every large ride, in at the front, twice round, out by the ride
   budget   draws, triangles, textures and frame time at the views of park_views.json against downtown on the same profile (phones: the plaza at most 1.25, any other at most 1.35)
   arrive   coming near for the first time and along the main street and the paths at 15 m/s: longest slice of work, bodies, overflow
@@ -285,7 +285,7 @@ def live(a, profile):
     ctx, page, errors, _ = session(a, profile, viewport=(320, 148))
     r = page.evaluate(LIVE)
     ctx.close()
-    ok = all(c[0] > 0 for c in r['carts'].values()) and not r['stoodStill'] and len({tuple(s) for s in r['trainStops']}) >= 2 and list(r['fireworks'].values()) == [False, False, True, True, True, True, False] and r['landmark'] and abs(r['travel'][2] - r['travel'][0]) < 6
+    ok = all(c[0] > 0 for c in r['carts'].values()) and not r['stoodStill'] and len({tuple(s) for s in r['trainStops']}) >= 2 and r['fireworks'] == {'12': False, '18.9': False, '19.1': True, '23.9': True, '0.1': True, '4.9': True, '6': False} and r['landmark'] and abs(r['travel'][2] - r['travel'][0]) < 6
     return ok and not errors, dict(**r, errors=errors[:3])
 
 
@@ -298,6 +298,9 @@ SHOW = """async hours => {
         C.hour(h); await C.view(wall, 90000); C.hour(h); for (let i = 0; i < 200; i++) w.update(wall[0], wall[2], 0.05); const F = kit().motion.parade.floats, s0 = kit().show.stats, was = F.map(f => [f.x, f.z]), b0 = s0.bursts, g0 = bangs, A = shot(); let shown = 1e9, visible = 0, beams = 0, n = 0; s0.longestPause = 0;
         for (let i = 0; i < 1200; i++) { w.update(wall[0], wall[2], 0.05); shown = Math.min(shown, kit().motion.parade.stats.shown); visible += kit().show.fire.visible; beams += kit().show.beams.visible; n++; if (i === 40) { const B = shot(); let q = 0; for (let p = 0; p < A.length; p += 4) if (Math.abs(A[p] - B[p]) + Math.abs(A[p + 1] - B[p + 1]) + Math.abs(A[p + 2] - B[p + 2]) > 8) q++; out[h] = {castleChanges: C.r(q / (A.length / 4))}; } if (i % 200 === 0) await C.wait(0); }
         Object.assign(out[h], {fireworks: C.r(visible / n), searchlights: C.r(beams / n), bursts: s0.bursts - b0, bangs: bangs - g0, longestPause: C.r(s0.longestPause), floats: shown, metres: F.map((f, i) => C.r(Math.hypot(f.x - was[i][0], f.z - was[i][1])))}); }
+    // The lake by the castle: how much of its surface is lit, and how much of that moves within a second. The same place at noon has neither lanterns' light nor streaks.
+    const lake = [-35, 12.2, 1702, -50, 11, 1650], part = () => { C.set(lake); S.draw(); flat.drawImage(canvas, 0, 0); return flat.getImageData(Math.round(canvas.width * 0.15), Math.round(canvas.height * 0.56), Math.round(canvas.width * 0.8), Math.round(canvas.height * 0.3)).data; };
+    for (const h of [22, 12]) { C.hour(h); await C.view(lake, 90000); C.hour(h); for (let i = 0; i < 80; i++) w.update(lake[0], lake[2], 0.05); const A = part(); for (let i = 0; i < 20; i++) w.update(lake[0], lake[2], 0.05); const B = part(); let lit = 0, moves = 0, tones = new Set(), n = A.length / 4; for (let p = 0; p < A.length; p += 4) { const m = Math.max(A[p], A[p + 1], A[p + 2]), l = Math.min(A[p], A[p + 1], A[p + 2]); if (m > 90) lit++; if (m > 60 && m - l > 40) tones.add([0, 1, 2].map(i => A[p + i] > (m + l) / 2 ? 1 : 0).join('')); if (Math.abs(A[p] - B[p]) + Math.abs(A[p + 1] - B[p + 1]) + Math.abs(A[p + 2] - B[p + 2]) > 24) moves++; } out['lake' + h] = {lit: C.r(lit / n), moves: C.r(moves / n), hues: tones.size, mirroredLights: kit().show.mirror.visible}; }
     k.sound.bang = bang; return out;
 }"""
 
@@ -323,11 +326,12 @@ def show(a, profile):
     hours = page.evaluate(SHOW, [19.5, 0.5, 4.5, 12])
     y = page.evaluate(YIELD)
     ctx.close()
-    day = hours.pop('12')
+    day, lake, lake12 = hours.pop('12'), hours.pop('lake22'), hours.pop('lake12')
     night = all(r['fireworks'] == 1 and r['searchlights'] == 1 and r['bursts'] >= 55 and r['bangs'] == r['bursts'] and 0 < r['longestPause'] <= 4 and r['castleChanges'] > 0.25 and r['floats'] >= 4 and min(r['metres']) > 3 for r in hours.values())
     noon = day['fireworks'] == day['searchlights'] == day['bursts'] == day['bangs'] == day['floats'] == 0 and day['castleChanges'] < 0.02 and max(day['metres']) == 0
     waits = y['before']['moved'] < 0.05 and y['before']['stands'] and y['before']['metresLeft'] > 0.5 and y['before']['wentOn'] > 2 and y['beside']['moved'] < 0.05 and all(q[1] > 0.1 and q[2] > -0.3 and q[3] > 1.5 for q in y['against']) and y['onTop']['stands'] and y['onTop']['moved'] < 0.1 and y['car']['moved'] < 0.1 and y['car']['stands'] and y['bodiesByNightAndDay'][1] == 0
-    return night and noon and waits and not errors, dict(night=hours, noon=day, floats=y, errors=errors[:3])
+    water_ = lake['lit'] > 0.15 and lake['moves'] > 0.25 and lake['hues'] >= 5 and lake['mirroredLights'] and not lake12['mirroredLights']
+    return night and noon and waits and water_ and not errors, dict(lake=lake, lakeAtNoon=lake12, night=hours, noon=day, floats=y, errors=errors[:3])
 
 
 QUEUE = """async () => {

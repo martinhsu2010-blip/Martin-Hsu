@@ -1,7 +1,7 @@
 // T-060: the shaders of the park. One program paints the ground (from the charts of ground.js) and everything solid (kinds: kit.js);
 // with MOVER it takes the place of a vertex from the bones of motion.js. A second one is for leaves. What lies finer than a pixel fades
 // to its mean, so nothing crawls. Light as on the mountain (../hill/material.js): sun with shadow, sky, lamps, the car's headlights.
-import { BOX, PLAZAS, FALLS } from './plan.js';
+import { LAKES, BOX, PLAZAS, FALLS } from './plan.js';
 import { CW, CH, TEXEL } from './ground.js';
 export { lightMaterials } from '../cbd/material.js';
 export { mirrorSky } from '../bay/material.js';
@@ -57,7 +57,7 @@ void main() {
 }`;
 const FRAG = `
 uniform sampler2D uNoise, uSigns, uChartA, uChartB, uRock;
-uniform vec4 uPlaza[ ${PLAZAS.length + 1} ], uCastle;
+uniform vec4 uPlaza[ ${PLAZAS.length + 1} ], uCastle, uBurst[ 3 ]; uniform vec3 uBurstTone[ 3 ];
 ${HEAD}
 ${VARY}
 #include <common>
@@ -163,6 +163,25 @@ vec3 falling( float mode, vec3 V, vec3 light ) {
     vec3 c = mix( mode > 3.5 ? vec3( 0.16, 0.34, 0.41 ) : vec3( 0.20, 0.46, 0.54 ), mode > 3.5 ? vec3( 0.70, 0.80, 0.84 ) : vec3( 0.86, 0.94, 0.97 ), smoothstep( 0.36, 0.66, k ) ); return c * light + skyAt( reflect( - V, normalize( vNorm + vec3( a.r - 0.5, b - 0.5, 0.0 ) ) ) ) * 0.06;
 }
 const vec4 FALLS[ ${FALLS.length} ] = vec4[ ${FALLS.length} ]( ${FALLS.map(v => `vec4( ${v.map(f).join(', ')} )`).join(', ')} );
+// ---- the park in the water by night. The mirrored line of sight r is followed to the height of the lamps, where the chart tells how bright it is; to the plane
+// through the castle, whose outline and coloured light are known; and to the last three bursts. Ripples (in r) break it all up. No second picture is drawn.
+vec3 lampsAt( vec2 p ) { vec3 l = texture2D( uChartB, ( p - vec2( ${f(BOX[0])}, ${f(BOX[1])} ) ) / ( ${f(TEXEL)} * vec2( ${f(CW)}, ${f(CH)} ) ) ).rgb; l *= l * 4.0; return l * l; }
+vec3 mirrored( vec2 p, vec3 r, float still ) {
+    float flat_ = max( length( r.xz ), 0.02 ); vec2 h = r.xz / flat_; float slope = max( r.y, 0.045 ) / flat_; vec3 sum = lampsAt( p + h * min( 3.7 / slope, 75.0 ) ) * vec3( 0.95, 0.86, 0.76 ); if ( ! LITE ) sum += lampsAt( p + h * min( 6.5 / slope, 90.0 ) ) * 0.5;
+#ifndef MOVER
+    if ( still > 0.5 ) { vec2 d = uCastle.xz - p; float along = dot( d, h ); if ( along > 8.0 && along < 190.0 ) { float u = abs( d.x * h.y - d.y * h.x ), y = r.y / flat_ * along + vWorld.y - uCastle.y, w = y < 19.0 ? mix( 15.0, uCastle.w, abs( h.y ) ) : y < 33.0 ? 14.0 - 0.35 * ( y - 19.0 ) : y < 47.0 ? 5.0 : 5.6 * ( 63.0 - y ) / 16.0, on = smoothstep( 1.2, - 0.6, u - w ) * step( 0.0, y ); vec2 q = p + h * along - uCastle.xz; vec3 lit = mix( vec3( 0.30, 0.22, 0.13 ), washed( vec3( q.x, y, q.y ), vec3( 0.0, 0.0, 1.0 ) ) * 0.95, uStage ); lit += vec3( 0.7, 0.5, 0.25 ) * smoothstep( 0.72, 0.9, sin( u * 1.15 ) * sin( y * 0.95 ) ); sum += lit * on * 1.25; } }
+#endif
+    for ( int n = 0; n < 3; n ++ ) if ( uBurst[ n ].w > 0.01 ) { float c = max( dot( r, normalize( uBurst[ n ].xyz - vWorld ) ), 0.0 ); sum += uBurstTone[ n ] * uBurst[ n ].w * ( 1.5 * pow( c, 90.0 ) + 0.30 * pow( c, 12.0 ) ); }
+    return sum;
+}
+// Light under the water: a hem along the shore, and in the lake by the castle rings of changing colours under the fountains.
+vec3 sunken( vec2 p, vec3 tone, float t, float ripple ) {
+    vec3 c = ( tone * 0.95 + vec3( 0.0, 0.08, 0.09 ) ) * ( exp( - max( t - 0.3, 0.0 ) * 0.55 ) + 0.10 ) * ( 0.55 + 0.9 * ripple ); vec2 d = p - vec2( ${f(LAKES[0].x)}, ${f(LAKES[0].z)} );
+    if ( uStage > 0.0 && abs( d.x ) < ${f(LAKES[0].rx)} && abs( d.y ) < ${f(LAKES[0].rz)} ) { float a = atan( d.y, d.x ), r1 = ( length( d / vec2( 9.0, 6.5 ) ) - 1.0 ) * 7.5, r2 = ( length( d / vec2( 32.0, 17.0 ) ) - 1.0 ) * 22.0, l = length( d ); vec3 one = 0.5 + 0.5 * cos( 6.2832 * ( uTime * 0.045 + vec3( 0.0, 0.33, 0.67 ) ) ), two = 0.5 + 0.5 * cos( a * 2.0 - uTime * 0.6 + 6.2832 * vec3( 0.55, 0.88, 0.22 ) ); c += uStage * ( 0.55 + 0.9 * ripple ) * ( one * ( 0.75 * exp( - r1 * r1 * 0.11 ) + 0.6 * exp( - l * l * 0.10 ) ) + two * 0.55 * exp( - r2 * r2 * 0.09 ) ); }
+    // In the other lakes: lamps on the bed, 14 m apart, each of its own colour, that breathe.
+    else { vec2 g = p / 14.0, i = floor( g ), u = g - i - 0.5 + 0.10 * ( ripple - 0.4 ); float h = hash( i ); c += ( 0.45 + 0.9 * ripple ) * ( 0.75 + 0.25 * sin( uTime * 0.7 + h * 40.0 ) ) * exp( - dot( u, u ) * 21.0 ) * smoothstep( 1.0, 5.0, t ) * ( h < 0.34 ? vec3( 0.95, 0.42, 0.10 ) : h < 0.67 ? vec3( 0.10, 0.75, 0.62 ) : vec3( 0.62, 0.20, 0.85 ) ) * 0.85; }
+    return c;
+}
 vec3 water( float mode, vec3 tone, vec3 V, vec3 light, float shadow, float dist ) {
     if ( mode > 1.5 && mode < 2.5 || mode > 4.5 ) return falling( mode, V, light );
     bool river = mode > 0.5 && mode < 1.5, pool = mode > 2.5 && mode < 3.5, tiled = river || pool; vec2 p = vWorld.xz, q = river ? vec2( vUvw.y - uTime * 0.75, vMat.z / 18.0 ) : p, o = river ? vec2( - 0.02, 0.012 ) * uTime : vec2( 0.045, 0.030 ) * uTime; float t = vUvw.x, near = 1.0 / ( 1.0 + dist * 0.012 );
@@ -180,6 +199,7 @@ vec3 water( float mode, vec3 tone, vec3 V, vec3 light, float shadow, float dist 
     // The sky, and near the horizon the trees round the water.
     vec3 r = reflect( - V, N ); r.y = abs( r.y ); vec3 sky = min( skyAt( r ), vec3( 2.2 ) ); if ( mode < 3.5 ) sky = mix( sky, vec3( 0.075, 0.115, 0.045 ) * light, 0.62 * smoothstep( 0.20, 0.03, r.y + 0.10 * ( A.x - 0.45 ) ) );
     c = mix( c, sky * vec3( 0.66, 0.80, 0.92 ), fres ); if ( ! LITE ) c += uSunCol * shadow * 2.2 * pow( max( dot( N, normalize( uSunDir + V ) ), 0.0 ), 260.0 ) * near;
+    if ( uNight > 0.02 ) c += uNight * ( mirrored( p, r, mode < 0.5 ? 1.0 : 0.0 ) * ( 0.17 + 0.95 * fres ) + ( mode < 1.5 ? sunken( p, tone, t, A.x + B.y - 0.45 ) * ( 1.0 - fres ) * ( river ? 0.24 : 0.55 ) : vec3( 0.0 ) ) );
     return mix( c, vec3( 0.84, 0.90, 0.92 ) * light, clamp( foam, 0.0, 0.92 ) ) + ( body * 0.5 + 0.02 * tone ) * uNight * ( tiled || mode > 3.5 ? 0.42 : 0.20 );
 }
 // ---- rock: vMat = (kind, style, moss, light in the clefts). Grain and relief from the photograph textures/polyhaven/rock_face, seen from the side that
@@ -314,7 +334,7 @@ void main() {
     gl_FragColor = packDepthToRGBA( gl_FragCoord.z ); }`;
 
 export function createMaterials(T, plain) {
-    const P = [new T.Vector4(), ...PLAZAS.map(p => new T.Vector4(p.x, p.z, p.r, p.land))], col = (r, g, b) => ({ value: new T.Color(r, g, b) }), S = { uSunDir: { value: new T.Vector3(0, 1, 0) }, uSunCol: col(0, 0, 0), uSky: col(0.3, 0.3, 0.3), uGround: col(0.1, 0.1, 0.1), uHorizon: col(0.6, 0.6, 0.6), uZenith: col(0.2, 0.3, 0.6), uNight: { value: 0 }, uTime: { value: 0 }, uFlash: { value: 0 }, uStage: { value: 0 }, uCastle: { value: new T.Vector4(0, 0, 0, 0) }, uPixels: { value: 800 }, uSoft: { value: 0 }, uWind: { value: new T.Vector3(0.83, 0.55, 1) }, uPlaza: { value: P } };
+    const P = [new T.Vector4(), ...PLAZAS.map(p => new T.Vector4(p.x, p.z, p.r, p.land))], col = (r, g, b) => ({ value: new T.Color(r, g, b) }), S = { uSunDir: { value: new T.Vector3(0, 1, 0) }, uSunCol: col(0, 0, 0), uSky: col(0.3, 0.3, 0.3), uGround: col(0.1, 0.1, 0.1), uHorizon: col(0.6, 0.6, 0.6), uZenith: col(0.2, 0.3, 0.6), uNight: { value: 0 }, uTime: { value: 0 }, uFlash: { value: 0 }, uStage: { value: 0 }, uBurst: { value: [0, 1, 2].map(() => new T.Vector4()) }, uBurstTone: { value: [0, 1, 2].map(() => new T.Vector3()) }, uCastle: { value: new T.Vector4(0, 0, 0, 0) }, uPixels: { value: 800 }, uSoft: { value: 0 }, uWind: { value: new T.Vector3(0.83, 0.55, 1) }, uPlaza: { value: P } };
     for (const k of ['uNoise', 'uSigns', 'uChartA', 'uChartB', 'uRock', 'uBones', 'uSheet', 'uFar']) S[k] = { value: null };
     const make = (name, vert, frag, defines = {}, more = {}) => new T.ShaderMaterial({ name: 'W2 park ' + name, uniforms: { ...T.UniformsUtils.merge([T.UniformsLib.fog, T.UniformsLib.lights]), ...S }, vertexShader: vert, fragmentShader: frag, lights: true, fog: true, vertexColors: true, defines: { ...(plain ? { PLAIN: 1 } : {}), ...defines }, ...more }), shade = (name, defines) => new T.ShaderMaterial({ name: 'W2 park shade ' + name, uniforms: S, vertexShader: SHADE_VERT, fragmentShader: SHADE_FRAG, side: T.DoubleSide, defines });
     return { shared: S, solid: make('solid', VERT, FRAG), mover: make('mover', VERT, FRAG, { MOVER: 1 }), leaf: make('leaf', LEAF_VERT, LEAF_FRAG, {}, { side: T.DoubleSide }), bulk: shade('solid', { THIN: 1 }), moving: shade('mover', { MOVER: 1 }), leafy: shade('leaf', { LEAFY: 1 }), ghost: new T.MeshBasicMaterial({ colorWrite: false, depthWrite: false }) };

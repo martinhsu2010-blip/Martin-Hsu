@@ -91,6 +91,8 @@ function queue(K, lod, { land = 0, ride = 'wheel', s = 0 }) {
 }
 export const MAKE = {
     queue: { hx: QX, hz: QZ, flat: 1, build: queue, solids: () => [...RAILS.map(([a, b, u, v]) => [(a + u) / 2, (b + v) / 2, Math.abs(u - a) / 2 + 0.04, Math.abs(v - b) / 2 + 0.04, 1.05, 0]), [-2.7, QZ, 0.12, 0.12, 4.8, 0], [2.7, QZ, 0.12, 0.12, 4.8, 0], ...[LANE / 2, QZ].map(z => [-QX, z, 0.1, 0.1, 3.1, 0]), ...[0.4, QX].flatMap(x => [-QZ, QZ].map(z => [x, z, 0.07, 0.07, 2.7, 0]))] },
+    lotus: { hx: 0.55, hz: 0.55, build(K, lod, a) { const c = [0xffb060, 0xff8fc0, 0xffe08a, 0x9fd8ff][a.s % 4], n = lod === 2 ? 5 : lod ? 6 : 9; if (lod < 2) { K.pen(hex(0x2f7a3a), KIND.PAINT, 60); K.lathe(0, 0, [[0.62, 0.0], [0.6, 0.03], [0, 0.03]], n + 2); K.lathe(0.75, 0.35, [[0.36, 0.0], [0.34, 0.02], [0, 0.02]], n); }
+        K.pen(tint(hex(c), 0.9), KIND.LIGHT, 34); if (lod < 2) for (let i = 0; i < n; i++) { const t = i / n * TAU, u = (i + 0.5) / n * TAU; K.sheet([sin(t) * 0.2, 0.04, cos(t) * 0.2], [sin(t + TAU / n) * 0.2, 0.04, cos(t + TAU / n) * 0.2], [sin(u) * 0.46, 0.34, cos(u) * 0.46], [sin(u) * 0.46, 0.34, cos(u) * 0.46]); } K.lathe(0, 0, [[0.17, 0.03], [0.2, 0.2], [0.12, 0.42], [0, 0.44]], n); K.bulb(0, 0.36, 0, 0.42, c, 2); }, solids: () => [[0, 0, 0.3, 0.3, 0.5, 0]] },
     umbrella: { hx: 1.25, hz: 1.25, build: (K, lod, a) => table(K, 0, 0, PAL[a.s % 8], lod), solids: () => [TABLE(0, 0)] },
     shop: { hx: 5.2, hz: 4.6, flat: 1, build: shop, solids: a => [[0, 0, (a.w || 10) / 2, 4, 9, 0]] },
     stall: { hx: 3.6, hz: 2.6, flat: 1, build: (K, lod, a) => stall(K, lod, { ...a, sign: a.sign || pick(GOODS[a.land], a.s) }), solids: () => STALL },

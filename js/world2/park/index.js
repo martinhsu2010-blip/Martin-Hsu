@@ -21,7 +21,7 @@ const hyp = Math.hypot; export const SOLID = 7, REACH = { load: 700, unload: 950
 // By profile, for each class of parts (jobs.js: ground, rides and houses, things, trees, flat things): within which distance the full
 // form, the plain form; beyond which nothing. Then the cars of rides; vertices and indices of the buffer.
 export const LEVELS = {
-    PHONE_LOW: { at: [[0, 90, 9e3], [0, 95, 9e3], [0, 34, 210], [0, 26, 9e3], [0, 90, 500]], cars: [0, 60, 420], room: [376e3, 900e3] }, PHONE_MED: { at: [[0, 150, 9e3], [22, 150, 9e3], [14, 60, 300], [11, 47, 9e3], [40, 150, 900]], cars: [18, 90, 600], room: [736e3, 1.64e6] },
+    PHONE_LOW: { at: [[0, 90, 9e3], [0, 95, 9e3], [0, 34, 210], [0, 26, 9e3], [0, 90, 500]], cars: [0, 60, 420], room: [376e3, 990e3] }, PHONE_MED: { at: [[0, 150, 9e3], [22, 150, 9e3], [14, 60, 300], [11, 47, 9e3], [40, 150, 900]], cars: [18, 90, 600], room: [736e3, 1.64e6] },
     TABLET: { at: [[0, 240, 9e3], [60, 260, 9e3], [30, 120, 520], [26, 98, 9e3], [80, 240, 9e3]], cars: [36, 160, 1200], room: [1.34e6, 2.9e6] }, IGPU: { at: [[0, 240, 9e3], [60, 260, 9e3], [28, 115, 520], [26, 98, 9e3], [80, 240, 9e3]], cars: [36, 160, 1200], room: [1.34e6, 2.9e6] },
     DESKTOP: { at: [[0, 320, 9e3], [110, 380, 9e3], [46, 170, 800], [40, 140, 9e3], [120, 320, 9e3]], cars: [60, 240, 2e3], room: [1.9e6, 4.2e6] }
 };
@@ -218,7 +218,7 @@ export function installPark({ THREE: T, CANNON: C, scene, physicsWorld, profile 
     function attach(r, camera) {
         renderer = r; view = camera; if (!kit?.open || !kit.compiled) return; camera.updateMatrixWorld(); const t0 = performance.now(), m = camera.matrixWorld.elements, p = camera.projectionMatrix.elements; let same = !kit.dirty; for (let i = 0; i < 16; i++) { if (before[i] !== Math.fround(m[i]) || before[16 + i] !== Math.fround(p[i])) same = false; before[i] = m[i]; before[16 + i] = p[i]; }
         kit.mats.shared.uPixels.value = p[5] * r.domElement.height / 2; if (!same) { frustum(camera); lists(camera.position); kit.dirty = false; } cars(camera.position); shades();
-        const S = kit.show, e = camera.position, far = hyp(e.x - LAKES[0].x, e.z - LAKES[0].z); S.spray.visible = far < (low ? 180 : 700); stats.triangles = stats.solid + stats.leaves + stats.movers; stats.listMs = performance.now() - t0;
+        const S = kit.show, e = camera.position, far = hyp(e.x - LAKES[0].x, e.z - LAKES[0].z); S.spray.visible = far < (low ? 180 : 700); S.mirror.visible = kit.mats.shared.uNight.value > 0.04 && S.lakes.some(l => hyp(e.x - l.x, e.z - l.z) < l.rx + (low ? 60 : 120)); stats.triangles = stats.solid + stats.leaves + stats.movers; stats.listMs = performance.now() - t0;
     }
     return {
         holds, stats, update, attach, dispose, clampCamera, map: mapLayer(), spawn: SPAWN, icon: ICON, get label() { return name(); }, sound, REACH, levels: L, wheel: WHEEL, ship: SHIP, decks: DECKS,
