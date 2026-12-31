@@ -10,8 +10,8 @@ export const districts = [
     ['上城區','Uptown',-760,1310], ['河岸舊城','Riverside Old Town',-100,1100],
     ['峭壁港','Cliff Harbour',-1850,700], ['棕櫚港','Palm Harbour',2050,2200],
     ['北岸','North Shore',-550,-2100], ['森林公園','Forest Park'],
-    ['西北沙漠','Northwest Desert'],      // T-059, for the names of its places
-    ['南岸','South Shore']
+    ['南岸','South Shore'],
+    ['西北沙漠','Northwest Desert']      // T-059, for the names of its places
 ];
 
 export function landmarks({world, language}) {
@@ -33,7 +33,7 @@ export function landmarks({world, language}) {
         ['hill','cable','纜車海港站','Cable Car, Harbour Station',6,-1328,425,-1311,427],
         ['hill','summit','纜車山頂站','Cable Car, Summit Station',6,-1401,925,-1416,934],
         // T-059 stage B (?places=1): one arrives on the pavement across from the saloon, facing it.
-        ['desertPlaces','dust','塵溪鎮主街','Dust Creek Main Street',10,-477,-1531,-469.5,-1501.5],
+        ['desertPlaces','dust','塵溪鎮主街','Dust Creek Main Street',11,-477,-1531,-469.5,-1501.5],
         // T-060: one arrives on the forecourt before the gate.
         ['park','wheel','星光樂園','Starlight Park',10,-100,1424,-100,1392]
     ];
