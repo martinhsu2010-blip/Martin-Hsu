@@ -242,3 +242,5 @@ T-032 L1 S1 C4 gate (#492, D-353): `tools/world2/check.js` `leak()` takes 60 sam
 2026-12-31 (D-434): the desert is on by default; `?desert=0` for comparisons with a build without it.
 
 2026-12-31 (D-435): the park lives in `js/world2/park/`, checks `tools/world2/park_check.{mjs,py}`.
+
+2026-12-31 (D-436): park polish is specified in `specs/T-060-a2-claude-impl-prompt.md`; pictures `specs/T-060-park/06`-`09`.
