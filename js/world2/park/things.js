@@ -69,7 +69,29 @@ function landGate(K, lod, { w: half, land: L }) {
     // The ring of chrome with a band of light; the garden keeps the same line in cream and green.
     const c = L === 5 ? hex(0xb4c0cf) : C.cream, ring = (r, z, k) => Array.from({ length: m + 1 }, (_, i) => { const a = PI * (1.08 * i / m - 0.04); return [cos(a) * (w + k), -0.3 + sin(a) * 6.9, z]; }); K.pen(c, L === 5 ? KIND.METAL : KIND.PAINT, 170); K.tube(ring(0, 0, 0), 0.42, lod ? 5 : 10); K.pen(L === 5 ? hex(0x8fe9ff) : C.gold, KIND.LIGHT, L === 5 ? 200 : 60); if (lod < 2) for (const z of [-0.34, 0.34]) K.tube(ring(0, z, -0.28), 0.06, 4); K.pen(L === 5 ? hex(0x14294f) : hex(0x235c3a), KIND.PAINT, 130); K.box(-bw * 0.78 - 0.15, 4.35, -0.14, bw * 0.78 + 0.15, 5.95, 0.14, ''); names(5.15, bw * 0.78, 0.68, 0.17); for (let i = 1; i < 18; i++) K.bulb(cos(PI * i / 18) * (w - 0.45), -0.3 + sin(PI * i / 18) * 6.45, 0, 0.14, i % 2 ? 0x8fe9ff : 0xffe0a0, 1);
 }
+// ---- the line before a ride: three lanes between rails that turn twice. One comes in at the left end of the front lane (+z), under the arch, and
+// leaves at the right end of the lane at the back, by the ride. A sign as the land has it; a roof of cloth over half of it.
+export const LANE = 1.5, QUEUE = { hx: 4.4, hz: 1.5 * LANE, gap: 1.6 }; const QX = QUEUE.hx, QZ = QUEUE.hz;
+const RAILS = [[-QX, QZ, QX, QZ], [-QX, LANE / 2, QX - QUEUE.gap, LANE / 2], [-QX + QUEUE.gap, -LANE / 2, QX, -LANE / 2], [-QX, -QZ, QX, -QZ], [QX, -LANE / 2, QX, QZ], [-QX, -QZ, -QX, LANE / 2]];
+function queue(K, lod, { land = 0, ride = 'wheel', s = 0 }) {
+    const L = land, style = [1, 0, 3, 2, 2, 4][L], c = [C.green, C.purple, C.red, C.teal, hex(0x9c5a2a), C.blue][L], post = [hex(0x1d3a30), hex(0x8a5a9c), hex(0xd4d8de), hex(0xc8a24e), hex(0x6f4526), hex(0xb4c0cf)][L], kind = L === 3 || L === 4 ? KIND.WOOD : L === 1 ? KIND.PAINT : KIND.METAL, r = L === 4 ? 0.16 : L === 3 ? 0.11 : 0.09, n = lod ? 5 : 9;
+    for (const [a, b, u, v] of RAILS) { const m = lod ? 2 : Math.max(1, Math.round(hyp(u - a, v - b) / 1.45)); fence(K, Array.from({ length: m + 1 }, (_, i) => [mix(a, u, i / m), 0, mix(b, v, i / m)]), style, lod, 1.0); }
+    // The arch at the way in and the sign over the front rail.
+    K.pen(post, kind, 90); for (const z of [LANE / 2, QZ]) { K.pole(-QX, 0, 3.1, z, r, n); if (lod < 2) K.ball(-QX, 3.2, z, r * 1.7, 7, 5); } K.pen(c, KIND.PAINT, 110); K.box(-QX - 0.09, 2.5, LANE / 2, -QX + 0.09, 3.0, QZ, ''); for (const x of [-2.7, 2.7]) { K.pen(post, kind, 90); K.pole(x, 0, 4.9, QZ, r, n); }
+    const y = 4.05, w = 2.6, h = 0.65; K.pen(post, L === 2 ? KIND.PAINT : kind, 90); K.box(-w - 0.16, y - h - 0.16, QZ - 0.12, w + 0.16, y + h + 0.16, QZ + 0.12, ''); for (const q of [0, PI]) { K.push(0, 0, QZ, q); K.board(uvOf(ride), 0, y, 0.14, w, h); K.pop(); }
+    if (L === 1) { K.pen(hex(0x3f8a3a), KIND.HEDGE, 0); if (lod < 2) for (let i = 0; i < 9; i++) { const x = mix(-w, w, i / 8), e = y + h + 0.16 + 0.3 * sin(i / 8 * PI); K.pen(i % 2 ? hex(0x3f8a3a) : BLOOMS[(i + s) % 8], i % 2 ? KIND.HEDGE : KIND.FLOWER, i); K.ball(x, e, QZ, 0.26, lod ? 5 : 8, lod ? 3 : 5, 0.8); } }
+    else if (L === 2) { if (lod < 2) for (let i = 0; i < 16; i++) for (let j = 0; j < 2; j++) { K.pen((i + j) % 2 ? C.white : C.black, KIND.PAINT, 50); const x = mix(-w - 0.16, w + 0.16, i / 16), x1 = mix(-w - 0.16, w + 0.16, (i + 1) / 16); K.box(x, y + h + 0.16 + j * 0.2, QZ - 0.05, x1, y + h + 0.36 + j * 0.2, QZ + 0.05, 'yxX'); } }
+    else if (L === 3) { K.pen(hex(0xc79a52), KIND.ROOF, 2); K.push(0, 0, QZ); K.gable(w + 0.5, 0.5, y + h + 0.16, 0.7, 0.25); K.pop(); }
+    else if (L === 4) { K.pen(C.gold, KIND.METAL, 90); if (lod < 2) for (const e of [-1, 1]) { K.lathe(e * 2.7, QZ, [[0.2, 4.6], [0.24, 4.75], [0.2, 4.9]], n); K.pen(hex(0x6f4526), KIND.WOOD, 20); K.bar([e * (w + 0.5), y + h + 0.25, QZ], [0, y + h + 0.7, QZ], 0.1); } }
+    else if (L === 5) { K.pen(hex(0x8fe9ff), KIND.LIGHT, 200); if (lod < 2) K.tube(Array.from({ length: lod ? 8 : 16 }, (_, i, m = lod ? 7 : 15) => { const a = PI * i / m; return [cos(a) * (w + 0.3), y + h - 0.1 + 0.8 * sin(a), QZ]; }), 0.07, 5); }
+    else { K.pen(C.gold, KIND.METAL, 130); if (lod < 2) { K.tube([[-w, y + h + 0.16, QZ], [-1.1, y + h + 0.5, QZ], [0, y + h + 0.95, QZ], [1.1, y + h + 0.5, QZ], [w, y + h + 0.16, QZ]], 0.07, 5); star(K, 0, y + h + 0.95, QZ, 0.34, 0.1); } }
+    for (let i = 0; i <= 12; i++) for (const e of [-1, 1]) K.bulb(mix(-w, w, i / 12), y + e * (h + 0.1), QZ + 0.2, 0.12, [0xffe0a0, 0xffc0e8, 0xffffff, 0xffd890, 0xffc070, 0xa8ecff][L], L === 2 || L === 5 ? 1 : 0); K.bulb(QX / 2, 2.5, -0.4, 0.9, 0xffd0a0, 9);
+    // The roof stands on the rails.
+    for (const x of [0.4, QX]) for (const z of [-QZ, QZ]) { K.pen(post, kind, 90); K.pole(x, 0, 2.75, z, 0.06, lod ? 4 : 6); } K.push((QX + 0.4) / 2, 0, 0); K.pen(L === 4 || L === 3 ? hex(0xe8d8b0) : c, L === 5 ? KIND.PAINT : KIND.CLOTH, L === 5 ? 120 : 8); K.hip((QX - 0.4) / 2, QZ, 2.75, 0.9, 0.35, 0.5); K.pop();
+}
 export const MAKE = {
+    queue: { hx: QX, hz: QZ, flat: 1, build: queue, solids: () => [...RAILS.map(([a, b, u, v]) => [(a + u) / 2, (b + v) / 2, Math.abs(u - a) / 2 + 0.04, Math.abs(v - b) / 2 + 0.04, 1.05, 0]), [-2.7, QZ, 0.12, 0.12, 4.8, 0], [2.7, QZ, 0.12, 0.12, 4.8, 0], ...[LANE / 2, QZ].map(z => [-QX, z, 0.1, 0.1, 3.1, 0]), ...[0.4, QX].flatMap(x => [-QZ, QZ].map(z => [x, z, 0.07, 0.07, 2.7, 0]))] },
+    umbrella: { hx: 1.25, hz: 1.25, build: (K, lod, a) => table(K, 0, 0, PAL[a.s % 8], lod), solids: () => [TABLE(0, 0)] },
     shop: { hx: 5.2, hz: 4.6, flat: 1, build: shop, solids: a => [[0, 0, (a.w || 10) / 2, 4, 9, 0]] },
     stall: { hx: 3.6, hz: 2.6, flat: 1, build: (K, lod, a) => stall(K, lod, { ...a, sign: a.sign || pick(GOODS[a.land], a.s) }), solids: () => STALL },
     cart: { hx: 1.3, hz: 1.0, flat: 1, build: cart, solids: () => [[0, 0, 0.9, 0.6, 2.2, 0]] }, balloons: { hx: 1.3, hz: 1.2, flat: 1, build: balloons, solids: () => [[0, 0, 0.9, 0.6, 2.2, 0]] },

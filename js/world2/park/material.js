@@ -9,7 +9,7 @@ export { mirrorSky } from '../bay/material.js';
 const f = v => Number.isInteger(v) ? v.toFixed(1) : String(v), HAZE = 0.72;
 const HEAD = `
 uniform vec3 uSunDir, uSunCol, uHorizon, uZenith, uSky, uGround;
-uniform float uNight, uTime, uFlash;
+uniform float uNight, uTime, uFlash, uStage;
 const vec3 WARM = vec3( 1.0, 0.70, 0.42 ), SUNTONE = vec3( 1.08, 0.98, 0.84 );
 float hash( vec2 p ) { vec3 q = fract( vec3( p.xyx ) * 0.1031 ); q += dot( q, q.yzx + 33.33 ); return fract( ( q.x + q.y ) * q.z ); }
 vec3 skyAt( vec3 r ) { vec3 c = mix( uHorizon, uZenith, smoothstep( 0.0, 0.62, r.y ) ); float s = max( dot( r, uSunDir ), 0.0 ); s *= s; s *= s; s *= s; c += uSunCol * 0.20 * s; s *= s; s *= s; s *= s; return c + uSunCol * 1.1 * s; }`;
@@ -57,7 +57,7 @@ void main() {
 }`;
 const FRAG = `
 uniform sampler2D uNoise, uSigns, uChartA, uChartB, uRock;
-uniform vec4 uPlaza[ ${PLAZAS.length + 1} ];
+uniform vec4 uPlaza[ ${PLAZAS.length + 1} ], uCastle;
 ${HEAD}
 ${VARY}
 #include <common>
@@ -78,6 +78,19 @@ float near_( vec2 w ) { return 1.0 - smoothstep( 0.22, 0.75, max( w.x, w.y ) ); 
 float bond( vec2 p, vec2 s, float shift, vec2 half_, out float one, out float far_ ) { vec2 q = p / s, w = fwidth( q ); far_ = near_( w ); float r = floor( q.y ); q.x += shift * mod( r, 2.0 ); one = hash( vec2( floor( q.x ), r ) ); return seam( fract( q ), half_, w ) * far_; }
 
 #ifndef MOVER
+// ---- the show on the castle: light in three colours from below, patterns that move over its faces, one after the other for 11 s each. q: metres from the middle
+// of its foot, x to the left as one sees it from the main street. Light like any other: it falls on the stone, so stones and windows stay to be read.
+vec3 washed( vec3 q, vec3 N ) {
+    float t = uTime / 11.0, one = floor( mod( t, 3.0 ) ), next = floor( mod( t + 1.0, 3.0 ) ), k = smoothstep( 0.82, 1.0, fract( t ) ), l = smoothstep( 1.0, 15.0, q.x ), r = smoothstep( 1.0, 15.0, - q.x ); vec3 sum = vec3( 0.0 );
+    for ( int n = 0; n < 2; n ++ ) {
+        float s = n == 0 ? one : next, p; vec3 a, b, c;
+        if ( s < 0.5 ) { a = vec3( 1.0, 0.13, 0.50 ); b = vec3( 1.0, 0.56, 0.20 ); c = vec3( 0.07, 0.36, 1.0 ); p = 0.52 + 0.48 * smoothstep( - 0.35, 0.55, sin( q.x * 0.24 + q.y * 0.20 - uTime * 1.2 ) ); }      // slanting bands climb
+        else if ( s < 1.5 ) { a = vec3( 0.20, 0.42, 1.0 ); b = vec3( 0.66, 0.34, 1.0 ); c = vec3( 0.10, 0.80, 0.72 ); vec2 g = ( q.xy + vec2( uTime * 0.9, - uTime * 0.6 ) ) / 3.6, i = floor( g ), u = fract( g ) - 0.5; float h = hash( i ), e = atan( u.y, u.x ) + h * 6.0, d = length( u ) * ( 1.0 + 0.32 * cos( e * 5.0 ) ), size = 0.17 + 0.16 * h; p = 0.55 + 0.75 * smoothstep( size + 0.05, size - 0.05, d ) * step( 0.34, h ) * ( 0.6 + 0.4 * sin( uTime * 3.0 + h * 40.0 ) ); }      // stars drift
+        else { a = vec3( 1.0, 0.72, 0.20 ); b = vec3( 1.0, 0.34, 0.44 ); c = vec3( 0.42, 0.90, 0.36 ); p = 0.50 + 0.50 * smoothstep( - 0.3, 0.6, sin( length( q.xy - vec2( 0.0, 22.0 ) ) * 0.42 - uTime * 1.9 ) ); }      // rings run out from the rose window
+        sum += ( b * ( 1.0 - l - r ) + a * l + c * r ) * p * ( n == 0 ? 1.0 - k : k );
+    }
+    return sum * ( 0.42 + 0.58 * abs( N.z ) ) * mix( 1.0, 0.72, clamp( q.y / 70.0, 0.0, 1.0 ) );
+}
 // ---- paving of the lands: stones of a path; q: metres. ring: over a square, metres from its middle (0: on a path)
 vec3 paving( float land, vec2 p, vec3 ring, vec4 a, vec4 b ) {
     vec3 c; float one, far_, j; vec2 q = ring.z > 0.5 ? vec2( ring.y * ring.x, ring.x ) : p; float grain = 0.86 + 0.20 * a.r + 0.10 * b.g;
@@ -226,6 +239,11 @@ void main() {
         float on = clamp( 0.5 - t / max( w, 0.001 ), 0.0, 1.0 ), mean = vMat.y > 1.5 ? 0.30 : 0.34; on = mix( on, mean, smoothstep( 0.15, 0.9, w * ( vMat.y > 1.5 ? 12.0 : 0.8 ) ) ); if ( on < 0.5 && fract( 52.9829189 * fract( dot( gl_FragCoord.xy, vec2( 0.06711056, 0.00583715 ) ) ) ) >= on ) discard; c *= 0.85 + 0.25 * a.r; shine = 0.10; }
     else { c *= 0.86 + 0.20 * a.r; c *= 1.0 - 0.25 * smoothstep( 0.5, 0.8, texture2D( uNoise, vWorld.xz / 2.3 ).g ); }
     vec3 light = mix( uGround, uSky, 0.5 * N.y + 0.5 ) * 1.2 + uSunCol * SUNTONE * ( 0.07 + max( dot( N, uSunDir ), 0.0 ) * shadow ) + ( lamp * 1.7 + WARM * 0.012 + vec3( 0.024, 0.032, 0.050 ) ) * uNight + uFlash * vec3( 0.10, 0.075, 0.10 ) * ( 0.4 + 0.6 * max( N.y, 0.0 ) );
+#ifndef MOVER
+    if ( uStage > 0.0 && kind > 0.5 ) { vec3 q = vec3( vWorld.x - uCastle.x, vWorld.y - uCastle.y, vWorld.z - uCastle.z ); if ( abs( q.x ) < uCastle.w + 3.0 && abs( q.z ) < 19.0 && q.y > - 0.4 ) { float on = uStage * uNight; light = light * ( 1.0 - 0.80 * on ) + washed( q, N ) * 0.66 * on;
+        // The gilt of arches, gable, ridges and the rims of the roofs is lit from within: a light runs up along it.
+        if ( kind > 1.5 && kind < 2.5 && vTone.r > vTone.b * 2.0 ) glow += vec3( 1.0, 0.56, 0.16 ) * on * ( 0.34 + 0.40 * smoothstep( 0.2, 1.0, sin( q.y * 0.42 - uTime * 2.4 ) ) ); } }
+#endif
     light += headlights( vView, normalize( ( viewMatrix * vec4( N, 0.0 ) ).xyz ), 0.0 ); c = c * light + glow;
     if ( shine > ( LITE ? 0.09 : 0.0 ) ) { float g = 1.0 - max( dot( N, V ), 0.0 ), g2 = g * g; c += min( skyAt( reflect( - V, N ) ), vec3( 2.0 ) ) * tint * shine * ( 0.22 + 0.78 * g2 * g2 ); }
     gl_FragColor = vec4( c, 1.0 );
@@ -296,7 +314,7 @@ void main() {
     gl_FragColor = packDepthToRGBA( gl_FragCoord.z ); }`;
 
 export function createMaterials(T, plain) {
-    const P = [new T.Vector4(), ...PLAZAS.map(p => new T.Vector4(p.x, p.z, p.r, p.land))], col = (r, g, b) => ({ value: new T.Color(r, g, b) }), S = { uSunDir: { value: new T.Vector3(0, 1, 0) }, uSunCol: col(0, 0, 0), uSky: col(0.3, 0.3, 0.3), uGround: col(0.1, 0.1, 0.1), uHorizon: col(0.6, 0.6, 0.6), uZenith: col(0.2, 0.3, 0.6), uNight: { value: 0 }, uTime: { value: 0 }, uFlash: { value: 0 }, uPixels: { value: 800 }, uSoft: { value: 0 }, uWind: { value: new T.Vector3(0.83, 0.55, 1) }, uPlaza: { value: P } };
+    const P = [new T.Vector4(), ...PLAZAS.map(p => new T.Vector4(p.x, p.z, p.r, p.land))], col = (r, g, b) => ({ value: new T.Color(r, g, b) }), S = { uSunDir: { value: new T.Vector3(0, 1, 0) }, uSunCol: col(0, 0, 0), uSky: col(0.3, 0.3, 0.3), uGround: col(0.1, 0.1, 0.1), uHorizon: col(0.6, 0.6, 0.6), uZenith: col(0.2, 0.3, 0.6), uNight: { value: 0 }, uTime: { value: 0 }, uFlash: { value: 0 }, uStage: { value: 0 }, uCastle: { value: new T.Vector4(0, 0, 0, 0) }, uPixels: { value: 800 }, uSoft: { value: 0 }, uWind: { value: new T.Vector3(0.83, 0.55, 1) }, uPlaza: { value: P } };
     for (const k of ['uNoise', 'uSigns', 'uChartA', 'uChartB', 'uRock', 'uBones', 'uSheet', 'uFar']) S[k] = { value: null };
     const make = (name, vert, frag, defines = {}, more = {}) => new T.ShaderMaterial({ name: 'W2 park ' + name, uniforms: { ...T.UniformsUtils.merge([T.UniformsLib.fog, T.UniformsLib.lights]), ...S }, vertexShader: vert, fragmentShader: frag, lights: true, fog: true, vertexColors: true, defines: { ...(plain ? { PLAIN: 1 } : {}), ...defines }, ...more }), shade = (name, defines) => new T.ShaderMaterial({ name: 'W2 park shade ' + name, uniforms: S, vertexShader: SHADE_VERT, fragmentShader: SHADE_FRAG, side: T.DoubleSide, defines });
     return { shared: S, solid: make('solid', VERT, FRAG), mover: make('mover', VERT, FRAG, { MOVER: 1 }), leaf: make('leaf', LEAF_VERT, LEAF_FRAG, {}, { side: T.DoubleSide }), bulk: shade('solid', { THIN: 1 }), moving: shade('mover', { MOVER: 1 }), leafy: shade('leaf', { LEAFY: 1 }), ghost: new T.MeshBasicMaterial({ colorWrite: false, depthWrite: false }) };

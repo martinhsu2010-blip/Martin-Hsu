@@ -4,6 +4,7 @@
 import { TAU, clamp, ss, PLAZA, RIVER, SITE, KART_HALF } from './plan.js';
 import { land } from './land.js';
 import { tracks, sAt, poseAt } from './tracks.js';
+import { createParade, FLOATS, BONES, LENGTH } from './parade.js';
 const P = new Float64Array(13), Q = new Float64Array(13), sin = Math.sin, cos = Math.cos, hyp = Math.hypot;
 
 // ---- sizes the models share
@@ -50,8 +51,9 @@ export function createMotion(spin = []) {
     add('bumper', PLAZA.bumper.x, PLAZA.bumper.z, 26, HALL.cars, bumpers(L.bumper + 0.34), L.bumper);
     { const y = L.riverWater, n = 18; add('tubes', RIVER.x, RIVER.z, 70, n, (t, M, b) => { for (let i = 0; i < n; i++) { const e = i / n * TAU + t * 0.0105 + 0.05 * sin(i * 5.1), o = RIVER.wide / 2 + 2.6 * sin(i * 3.7 + t * 0.05); tipped(M, b + i, RIVER.x + cos(e) * (RIVER.rx - o), y + 0.03 * sin(t * 1.3 + i), RIVER.z + sin(e) * (RIVER.rz - o), t * 0.12 * (i % 2 ? 1 : -1) + i, 0.03 * sin(t * 1.1 + i * 2)); } }, y); }
     for (const [x, y, z, kind, phase] of spin) add('spin' + kind, x, z, 6, 1, (t, M, b) => kind === 2 ? tipped(M, b, x, y, z, phase, 0.75 * sin(t * 1.5 + phase)) : turned(M, b, x, y + (kind === 1 ? 0.5 + 0.5 * sin(t * 0.7 + phase) : 0), z, t * (kind === 1 ? 0.8 : 0.55) + phase), y);
+    const parade = createParade(); add('parade', -110, 1540, LENGTH / 4, FLOATS * BONES, (t, M, b) => parade.write(t, M, b));      // moved by index.js: it waits for people
     const bones = list.at(-1).from + list.at(-1).count, M = new Float32Array(Math.ceil(bones * 3 / 128) * 128 * 4);
-    return { list, bones, M, tracks: T, byId: Object.fromEntries(list.map(r => [r.id, r])), update(t, near = null) { for (const r of list) if (!near || near(r)) r.move(t, M, r.from); return M; } };
+    return { list, bones, M, parade, tracks: T, byId: Object.fromEntries(list.map(r => [r.id, r])), update(t, near = null) { for (const r of list) if (!near || near(r)) r.move(t, M, r.from); return M; } };
 }
 // The rotor of the wheel: turned by the way it faces, then about its own axle (z of the model).
 function tippedAxis(M, b, x, y, z, a) { const c = cos(WHEEL.turn), s = sin(WHEEL.turn), k = cos(a), n = sin(a); put(M, b, c * k, n, -s * k, -c * n, k, s * n, s, 0, c, x, y, z); }

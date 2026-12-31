@@ -1,5 +1,6 @@
 // T-060: the rides as meshes. parts(): what stands (tracks with their supports in pieces, frames, towers, platforms), each with a box
 // round it; models(): what moves, by ride, every vertex with its bone (motion.js). lod 0 near, 1 middle, 2 far.
+import { floatModel, FLOATS, BONES } from './parade.js';
 import { TAU, PLAZA, SITE, LAKES, RIVER, POOL, SPLASH, KART, KART_HALF, STATIONS, off, near, lineOf, nearestOn, clamp, mix, along, offRiver } from './plan.js';
 import { land, groundAt } from './land.js';
 import { KIND, hex, tint, unit, cross, sub, add } from './kit.js';
@@ -223,7 +224,7 @@ function stationRoof(K, x, y, z, a, hx, hz, lod, sign, roof, trim, h, wall = 0) 
 // The moving parts of a ride (motion.js), into K; the ride tells its first bone.
 export function model(K, ride, lod) {
     const { id, from: b, count } = ride, each = f => { for (let i = 0; i < count; i++) f(K, b + i, i, lod); };
-    if (id === 'wheel') wheelRotor(K, b, lod); else if (id === 'carousel') carouselRotor(K, b, lod); else if (id === 'cups') cups(K, b, lod); else if (id === 'drop') towerRing(K, b, lod); else if (id === 'ship') ship(K, b, lod); else if (id === 'swing') swing(K, b, lod); else if (id === 'bumper') each(bumperCar); else if (id === 'kart') each(kart); else if (id === 'tubes') each(tube); else if (id === 'flume') each(logBoat); else if (id.startsWith('spin')) spinner(K, b, +id[4], lod);
+    if (id === 'wheel') wheelRotor(K, b, lod); else if (id === 'carousel') carouselRotor(K, b, lod); else if (id === 'cups') cups(K, b, lod); else if (id === 'drop') towerRing(K, b, lod); else if (id === 'ship') ship(K, b, lod); else if (id === 'swing') swing(K, b, lod); else if (id === 'bumper') each(bumperCar); else if (id === 'kart') each(kart); else if (id === 'tubes') each(tube); else if (id === 'flume') each(logBoat); else if (id.startsWith('spin')) spinner(K, b, +id[4], lod); else if (id === 'parade') for (let i = 0; i < FLOATS; i++) floatModel(K, b + i * BONES, i, lod);
     else { const { trains, cars } = TRAINS[id], f = { steel: steelCar, wood: woodCar, family: familyCar, train: trainCar, mine: (K, b, i, lod) => { K.bone = b; mineCar(K, i, lod); K.bone = -1; } }[id]; for (let t = 0; t < trains; t++) for (let i = 0; i < cars; i++) f(K, b + t * cars + i, i, lod, t); }
 }
 void add; void cross; void near; void KART; void KART_HALF; void RIVER; void SPLASH; void sub;

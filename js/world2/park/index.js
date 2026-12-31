@@ -3,7 +3,7 @@
 //   solid    ground, buildings, tracks, things: parts in three forms in one buffer (../tokyo/arena.js), one draw
 //   leaves   trees, tile by tile in three forms, in the same buffer; one draw
 //   movers   cars, cabins, horses: vertices bound to bones (motion.js), one draw
-//   lights   bulbs and lamps as points, one draw; spray, fireworks: one each while they are to be seen
+//   lights   bulbs and lamps as points, one draw; spray, fireworks, searchlights: one each while they are to be seen
 //   shade    the coarse forms of all that, in the shadow map only
 // Planning, painting and geometry run in two workers; without them the same jobs run here in slices.
 import { TAU, SITE, CASTLE, LAKES, FALLS, REGION, inRing, toRing, landAt, LINES, PLAZAS, PLAZA, RIVER, POOL, PARKING, BOX, offWater, clamp } from './plan.js';
@@ -12,7 +12,8 @@ import { DECKS, addDeck, clearDecks } from './decks.js';
 import { createMotion, WHEEL, SHIP } from './motion.js';
 import { take } from './tracks.js';
 import { paintSigns } from './signs.js';
-import { createShow, SHELLS } from './show.js';
+import { createShow } from './show.js';
+import { atNight, HALF, ROUTE } from './parade.js';
 import { createSound } from './sound.js';
 import { createMaterials, noiseTexture, sheetTexture, chartTexture, boneTexture, signTexture, rockTexture, lightMaterials, mirrorSky } from './material.js';
 import { createArena, createBatch, STRIDE } from '../tokyo/arena.js';
@@ -36,7 +37,7 @@ const CARTS = { steel: [0.85, 0.75, 1.4, 0.6], wood: [0.85, 0.7, 1.3, 0.6], mine
 
 export function installPark({ THREE: T, CANNON: C, scene, physicsWorld, profile = '', material = null, sunVector = null, sunLight = null, bodyCap = null, sky = null, state: game = null, audio = null }) {
     const device = profile.split('_')[0], low = profile === 'PHONE_LOW', phone = device === 'PHONE', L = LEVELS[profile] || LEVELS[phone ? 'PHONE_MED' : device] || LEVELS.TABLET, RAW = groundState();
-    const stats = { builds: 0, disposals: 0, maxSliceMs: 0, maxStep: '', slices: [], loadMs: 0, live: 0, peak: 0, dropped: 0, bodiesMade: 0, carts: 0, ready: false, pending: 0, overflow: 0, triangles: 0, solid: 0, leaves: 0, movers: 0, shade: 0, lights: 0, parts: 0, items: 0, trees: 0, vertices: 0, peakVertices: 0, listMs: 0, worker: true };
+    const stats = { builds: 0, disposals: 0, maxSliceMs: 0, maxStep: '', slices: [], loadMs: 0, live: 0, peak: 0, dropped: 0, bodiesMade: 0, carts: 0, floats: 0, ready: false, pending: 0, overflow: 0, triangles: 0, solid: 0, leaves: 0, movers: 0, shade: 0, lights: 0, parts: 0, items: 0, trees: 0, vertices: 0, peakVertices: 0, listMs: 0, worker: true };
     let state = 'idle', kit = null, renderer = null, view = null, hemi = null, gen = 0, began = 0, clock = 0;
 
     // ---- jobs: on two workers, or here a slice per frame. Every worker begins with the ground as dig() left it: the plan levels it.
@@ -85,7 +86,21 @@ export function installPark({ THREE: T, CANNON: C, scene, physicsWorld, profile 
         for (const s of stock) if (s.on) place(s, M, dt);
     }
     function place(s, M, dt) { const k = s.bone * 12, b = s.body, h = s.H[3], x = M[k + 3] + M[k + 1] * h, y = M[k + 7] + M[k + 5] * h, z = M[k + 11] + M[k + 9] * h; if (dt > 0) b.velocity.set(clamp((x - b.position.x) / dt, -40, 40), clamp((y - b.position.y) / dt, -40, 40), clamp((z - b.position.z) / dt, -40, 40)); else b.velocity.set(0, 0, 0); b.position.set(x, y, z); m1.set(M[k], M[k + 1], M[k + 2], 0, M[k + 4], M[k + 5], M[k + 6], 0, M[k + 8], M[k + 9], M[k + 10], 0, 0, 0, 0, 1); q1.setFromRotationMatrix(m1); b.quaternion.set(q1.x, q1.y, q1.z, q1.w); settle_(b); }
-    function dropSolids() { for (const b of bricks.values()) if (b.on) { physicsWorld.removeBody(b); if (bodyCap) bodyCap.live--; } bricks.clear(); for (const s of stock) if (s.on) { physicsWorld.removeBody(s.body); if (bodyCap) bodyCap.live--; } stock.length = 0; found.length = near.length = thin.length = 0; stats.live = stats.carts = 0; lastX = lastZ = lastU = lastV = NaN; physicsWorld.broadphase.dirty = true; }
+    // The floats of the parade. What can move near their loop is looked up four times a second, what is close to one of them each time; the parade waits for it
+    // (parade.js). Each float near the player or the car is a box that moves with it.
+    const floats = [], movable = [], things = [], [rx0, rx1, rz0, rz1] = ROUTE.reduce((b, p) => [Math.min(b[0], p[0] - 9), Math.max(b[1], p[0] + 9), Math.min(b[2], p[1] - 9), Math.max(b[3], p[1] + 9)], [1e9, -1e9, 1e9, -1e9]); let look = 9, met = false;
+    function parade(dt, on, x, z, u, v) {
+        const P = kit.motion.parade; if ((look += dt) > 0.25) { look = 0; movable.length = 0; for (const b of physicsWorld.bodies) if (b.type === C.Body.DYNAMIC && b.position.x > rx0 - 12 && b.position.x < rx1 + 12 && b.position.z > rz0 - 12 && b.position.z < rz1 + 12) movable.push(b); }
+        things.length = 0; for (const b of movable) { const a = b.aabb.lowerBound, e = b.aabb.upperBound, p = b.position, w = Math.min((e.x - a.x) / 2, 9), d = Math.min((e.z - a.z) / 2, 9), h = Math.min((e.y - a.y) / 2, 5), V = b.velocity; things.push([p.x + clamp(V.x * 0.4, -4, 4), p.z + clamp(V.z * 0.4, -4, 4), w, d, p.y - h, p.y + h]); if (V.x * V.x + V.z * V.z > 1) things.push([p.x, p.z, w, d, p.y - h, p.y + h]); }
+        P.step(dt, on, things, on && !met); met = true;
+        P.floats.forEach((f, i) => {
+            const near_ = f.show === 1 && Math.min(hyp(f.x - x, f.z - z), hyp(f.x - u, f.z - v)) < REACH.carts + 6; let s = floats[i];
+            if (!near_) { if (s?.on) { physicsWorld.removeBody(s.body); s.on = false; stats.floats--; if (bodyCap) bodyCap.live--; physicsWorld.broadphase.dirty = true; } return; }
+            if (!s) { const body = new C.Body({ mass: 0, type: C.Body.KINEMATIC, material: material || undefined }); body.addShape(new C.Box(new C.Vec3(...HALF))); body.park = -2; s = floats[i] = { body, on: false }; }
+            const b = s.body; b.velocity.set(0, 0, 0); if (f.v > 0) b.velocity.set(Math.sin(f.a) * f.v, 0, Math.cos(f.a) * f.v); b.position.set(f.x, f.y + HALF[1], f.z); b.quaternion.setFromAxisAngle(UP, f.a); settle_(b); if (!s.on) { if (bodyCap && bodyCap.live >= bodyCap.max) return; s.on = true; physicsWorld.addBody(b); stats.floats++; if (bodyCap) bodyCap.live++; physicsWorld.broadphase.dirty = true; }
+        });
+    }
+    function dropSolids() { for (const s of floats) if (s?.on) { physicsWorld.removeBody(s.body); if (bodyCap) bodyCap.live--; } floats.length = movable.length = 0; stats.floats = 0; met = false; for (const b of bricks.values()) if (b.on) { physicsWorld.removeBody(b); if (bodyCap) bodyCap.live--; } bricks.clear(); for (const s of stock) if (s.on) { physicsWorld.removeBody(s.body); if (bodyCap) bodyCap.live--; } stock.length = 0; found.length = near.length = thin.length = 0; stats.live = stats.carts = 0; lastX = lastZ = lastU = lastV = NaN; physicsWorld.broadphase.dirty = true; }
     // The camera stays on this side of a wall.
     function clampCamera(p, sx, sy, sz) {
         if (!kit?.solids || !near.length && !thin.length) return false; const S = kit.solids, dx = p.x - sx, dy = p.y - sy, dz = p.z - sz; let best = 1; if (dx * dx + dy * dy + dz * dz > 900) return false;
@@ -156,7 +171,7 @@ export function installPark({ THREE: T, CANNON: C, scene, physicsWorld, profile 
         solid.end(); leaf.end(); solid.visible = solid._multiDrawCount > 0; leaf.visible = leaf._multiDrawCount > 0; stats.solid = solid.triangles; stats.leaves = leaf.triangles;
     }
     // Each car by itself: in the form for its distance, if one sees it.
-    const wide = { wheel: 50, carousel: 16, cups: 14, ship: 22, swing: 14, drop: 8, train: 5 };
+    const wide = { wheel: 50, carousel: 16, cups: 14, ship: 22, swing: 14, drop: 8, train: 5, parade: 6 };
     function cars(eye) {
         const { x, y, z } = eye, m = kit.mover, M = kit.motion.M; m.begin(); for (const c of kit.cars) { const all = c.r.id.startsWith('spin') ? 6 : 0; for (let l = 0; l < 3; l++) { const p = c.form[l]; if (!p || !p.runs) continue; for (const [b, i, n] of p.runs) { const k = b * 12, r = all || (b === c.r.from ? wide[c.r.id] || 3.5 : 4), a = M[k + 3], e = M[k + 7], o = M[k + 11], d = Math.max(0, hyp(a - x, e - y, o - z) - (r > 5 ? r * 0.7 : 0)); let w = d < L.cars[0] && c.form[0] ? 0 : d < L.cars[1] && c.form[1] ? 1 : c.form[2] ? 2 : c.form[1] ? 1 : 0; if (w !== l || d > L.cars[2] || !seesBall(a, e, o, r)) continue; m.add(p.i + i, n, d); } } }
         m.end(false); m.visible = m._multiDrawCount > 0; stats.movers = m.triangles;
@@ -178,12 +193,12 @@ export function installPark({ THREE: T, CANNON: C, scene, physicsWorld, profile 
         const put = () => { const text = name(), title = document.getElementById('wm-sel-name'); for (const el of [document.querySelector('[data-map-location="PARK"]'), document.getElementById('wm-sel-icon')?.textContent === ICON ? title : null]) if (el && el.textContent !== text) el.textContent = text; }, watch = new MutationObserver(put);
         for (const id of ['wm-chips', 'wm-panel']) { const el = document.getElementById(id); if (el) watch.observe(el, { childList: true, subtree: true, characterData: true }); }
     }
-    let shells = 0, heard = 0;
+    let heard = 0;
     function noises(dt, eye) {
         if ((heard += dt) < 0.1) return; const t = heard; heard = 0; const d = away(eye.x, eye.z), near = clamp(1 - (d - 5) / 60, 0, 1) * clamp(1 - (eye.y - groundAt(eye.x, eye.z) - 25) / 120, 0, 1), M = kit.motion.M; let best = 1e9, b0 = -1; for (const c of kit.cars) { if (!CARTS[c.r.id] || c.r.id === 'cups' || c.r.id === 'carousel') continue; for (let b = c.r.from; b < c.r.from + c.r.count; b += 3) { const k = b * 12, e = hyp(M[k + 3] - eye.x, M[k + 7] - eye.y, M[k + 11] - eye.z); if (e < best) { best = e; b0 = b; } } }
         let speed = 0; if (b0 >= 0) { const k = b0 * 12; if (kit.heardBone === b0) speed = hyp(M[k + 3] - kit.hx, M[k + 7] - kit.hy, M[k + 11] - kit.hz) / t; kit.heardBone = b0; kit.hx = M[k + 3]; kit.hy = M[k + 7]; kit.hz = M[k + 11]; } const w = offWater(eye.x, eye.z);
-        sound.tick(near, landAt(eye.x, eye.z), clamp(1 - best / 55, 0, 1) ** 2 * clamp(speed / 14, 0, 1), Math.min(speed, 40), Math.max(clamp(1 - w / 40, 0, 1) ** 2, ...FALLS.map(([x, z, k]) => k * 0.8 * clamp(1 - hyp(x - eye.x, z - eye.z) / 60, 0, 1) ** 2)), kit.mats.shared.uNight.value);
-        if (kit.show.fire.visible) { const n = Math.floor(clock * SHELLS / 7.5); if (n !== shells) { shells = n; sound.bang(hyp(eye.x - LAKES[0].x, eye.z - LAKES[0].z, 110) + 40 * Math.random()); } }
+        const F = kit.motion.parade.floats; let far = 1e9; for (const f of F) if (f.show === 1) far = Math.min(far, hyp(f.x - eye.x, f.y - eye.y, f.z - eye.z));
+        sound.tick(near, landAt(eye.x, eye.z), clamp(1 - best / 55, 0, 1) ** 2 * clamp(speed / 14, 0, 1), Math.min(speed, 40), Math.max(clamp(1 - w / 40, 0, 1) ** 2, ...FALLS.map(([x, z, k]) => k * 0.8 * clamp(1 - hyp(x - eye.x, z - eye.z) / 60, 0, 1) ** 2)), kit.mats.shared.uNight.value, clamp(1 - (far - 6) / 60, 0, 1));
     }
     function dispose() {
         gen++; waiting.clear(); slow = []; current = null; stop(); if (jobs) import('./jobs.js').then(m => { if (state === 'idle') m.forgetPark(false); });
@@ -195,7 +210,7 @@ export function installPark({ THREE: T, CANNON: C, scene, physicsWorld, profile 
         const t0 = performance.now(), d = Math.min(away(x, z), away(u, v)); if (d > REACH.unload) { if (state !== 'idle') dispose(); return; } if (state === 'idle') { if (d <= REACH.load) loading = start(); return; }
         if (slow.length || current) slice(REACH.sliceMs); if (kit?.solids) solids(x, z, u, v, force);
         if (kit?.mats) { const S = kit.mats.shared; clock = (clock + dt) % 7200; S.uTime.value = clock; lightMaterials(S, sunVector, sunLight, hemi || (hemi = scene.children.find(o => o.isHemisphereLight)), scene.fog); if (sky) mirrorSky(S, sky); }
-        if (kit?.show && kit.open) { kit.motion.update(clock); kit.bones.needsUpdate = true; kit.show.tick(game ? game.timeOfDay : 12, clock); if (d < 60) carts(u, groundAt(clamp(u, BOX[0], BOX[2]), clamp(v, BOX[1], BOX[3])), v, dt); if (view) noises(dt, view.position); }
+        if (kit?.show && kit.open) { const hour = game ? game.timeOfDay : 12; parade(dt, atNight(hour), x, z, u, v); kit.motion.update(clock); kit.bones.needsUpdate = true; kit.show.tick(hour, clock); if (view) for (const b of kit.show.bursts) sound.bang(hyp(b[0] - view.position.x, b[1] - view.position.y, b[2] - view.position.z)); if (d < 60) carts(u, groundAt(clamp(u, BOX[0], BOX[2]), clamp(v, BOX[1], BOX[3])), v, dt); if (view) noises(dt, view.position); }
         if (kit && state === 'ready' && renderer) { if (!kit.open) open(); else if (kit.compiled || linked()) { kit.compiled = true; upload(stats.ready ? 1.6 : 4); sweep(view.position); if (kit.based && !stats.pending) stats.ready = true; } }
         const ms = performance.now() - t0; if (!force) spent(ms, state);
     }
@@ -209,6 +224,6 @@ export function installPark({ THREE: T, CANNON: C, scene, physicsWorld, profile 
         holds, stats, update, attach, dispose, clampCamera, map: mapLayer(), spawn: SPAWN, icon: ICON, get label() { return name(); }, sound, REACH, levels: L, wheel: WHEEL, ship: SHIP, decks: DECKS,
         load: () => { if (state === 'idle') loading = start(); return loading; },
         async settle() { while (state === 'loading' || slow.length || current) { slice(8); await new Promise(r => setTimeout(r, 4)); } return state; },
-        get settled() { return stats.ready && !stats.pending; }, get state() { return state; }, get group() { return kit?.group; }, get kit() { return kit; }, land, liveBodies: () => [...bricks.values()].filter(b => b.on).concat(stock.filter(s => s.on).map(s => s.body))
+        get settled() { return stats.ready && !stats.pending; }, get state() { return state; }, get group() { return kit?.group; }, get kit() { return kit; }, land, liveBodies: () => [...bricks.values()].filter(b => b.on).concat(stock.filter(s => s.on).map(s => s.body), floats.filter(s => s?.on).map(s => s.body))
     };
 }

@@ -22,7 +22,7 @@ import { paintSigns } from './signs.js';
 // GROVE: trees come in smaller squares than things; the fine form of 48 m of wood (93,000 vertices) found no room between the others (PK11).
 export const CLASS = { GROUND: 0, RIDE: 1, THINGS: 2, TREES: 3, FLAT: 4 }, SQUARE = 48, GROVE = 24;
 let P = null, lit = null, table = null; export function forgetPark(all = true) { if (!all) { lit = null; return; } P = null; lit = null; table = null; forgetLayout(); }
-const HEIGHT = { shop: 17, saloon: 10, watertower: 12.5, mushroom: 7, cottage: 8, garage: 6, pod: 8.5, prism: 8, gazebo: 8, tiki: 7, court: 7, stall: 7, spin: 7.5, arch: 9, garland: 6, lamp: 7.5, garden: 5.5, topiary: 5.5, playground: 7, balloons: 6 };
+const HEIGHT = { queue: 6.5, umbrella: 3, shop: 17, saloon: 10, watertower: 12.5, mushroom: 7, cottage: 8, garage: 6, pod: 8.5, prism: 8, gazebo: 8, tiki: 7, court: 7, stall: 7, spin: 7.5, arch: 9, garland: 6, lamp: 7.5, garden: 5.5, topiary: 5.5, playground: 7, balloons: 6 };
 // The list of all parts. Each: { box, kind, build(K, lod) }.
 function* parts() {
     if (table) return table; const out = [], L = layout(); yield; for (const t of tiles()) out.push({ kind: CLASS.GROUND, box: t.box, build: (K, lod) => tile(K, t.id, lod) }); for (const id of WATERS) out.push({ kind: CLASS.GROUND, box: waterBox(id), build: (K, lod) => water(K, id, lod) }); for (const m of marks()) out.push({ kind: CLASS.FLAT, box: m.box, build: (K, lod) => mark(K, m, lod) }); for (const b of banks()) out.push({ kind: CLASS.RIDE, box: b.box, build: (K, lod) => bank(K, b, lod) }); yield;
