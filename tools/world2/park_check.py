@@ -7,7 +7,7 @@
   drive    the car, with wheel and pedals only, from the old town to the gate and along the parkway to both ends, over every joint, and in by the
            one side road and out by the other (--part 0..5/6)
   joints   where the roads of the park meet those of the island and of the old town: 120 m to each side of each joint, one ray a metre in four lines from
-           above; the topmost surface is road, and no collider stands on it. With desert=1 as well. What moves on within 6 s is listed as `passing`
+           above; the topmost surface is road, and no collider stands on it. Without the desert (desert=0) and with it. What moves on within 6 s is listed as `passing`
   solid    houses, stalls, rides and trees against a runner and the camera (--part)
   live     every ride moves by itself; the train stops at both stations; the fireworks at their hour only; travel to the gate; English signs
   budget   draws, triangles, textures and frame time at the views of park_views.json against downtown on the same profile (phones: at most 1.25)
@@ -195,7 +195,7 @@ JOINTS = """async ([part, parts, debug]) => {
 
 def joints(a, profile):
     rows, ok = {}, True
-    for name, query in (('park', FLAG), ('park and desert', FLAG + '&desert=1')):
+    for name, query in (('park', FLAG + '&desert=0'), ('park and desert', FLAG + '&desert=1')):
         if a.with_ and a.with_ != name.split()[-1]:
             continue
         ctx, page, errors, _ = session(a, profile, query, viewport=(844, 390))
