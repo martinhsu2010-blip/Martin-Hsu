@@ -7,7 +7,7 @@
   drive    the car, with wheel and pedals only, from the old town to the gate and along the parkway to both ends, over every joint, and in by the
            one side road and out by the other (--part 0..5/6)
   joints   where the roads of the park meet those of the island and of the old town: 120 m to each side of each joint, one ray a metre in four lines from
-           above; the topmost surface is road, and no collider stands on it. With desert=1 as well
+           above; the topmost surface is road, and no collider stands on it. With desert=1 as well. What moves on within 6 s is listed as `passing`
   solid    houses, stalls, rides and trees against a runner and the camera (--part)
   live     every ride moves by itself; the train stops at both stations; the fireworks at their hour only; travel to the gate; English signs
   budget   draws, triangles, textures and frame time at the views of park_views.json against downtown on the same profile (phones: at most 1.25)
@@ -168,21 +168,23 @@ JOINTS = """async ([part, parts, debug]) => {
     const shoot = async (x, z) => { const y = floor(x, z), n = camera.near, up = [x, y + UP, z, x, y, z - 0.5]; await C.view(up, 90000); camera.near = UP - CLEAR; camera.updateProjectionMatrix(); C.set(up); S.draw(); flat.drawImage(canvas, 0, 0, W, H); const D = flat.getImageData(0, 0, W, H).data; camera.near = n; camera.updateProjectionMatrix(); return (x, y, z) => { v.set(x, y, z).project(camera); const i = Math.round((v.x + 1) / 2 * W), j = Math.round((1 - v.y) / 2 * H), A = []; if (i < 1 || j < 1 || i > W - 2 || j > H - 2) return null; for (let q = 0; q < 9; q++) { const k = ((j - 1 + (q / 3 | 0)) * W + i - 1 + q % 3) * 4; A.push([D[k], D[k + 1], D[k + 2]]); } return [0, 1, 2].map(c => A.map(a => a[c]).sort((a, b) => a - b)[4]); }; };
     // What stands between two places: anything but the player and what moves by itself.
     const blocked = (A, B) => { ray.from.set(...A); ray.to.set(...B); hit.reset(); ray.intersectWorld(physicsWorld, {mode: CANNON.Ray.CLOSEST, skipBackfaces: false, result: hit}); const b = hit.body; return hit.hasHit && b !== __VH.PLAYER.body && b.type !== CANNON.Body.DYNAMIC ? b : null; };
-    // Asphalt and white paint are grey, dark or light; setts and slabs are warm and light, grass is green, paint of a lane yellow. How warm setts look
+    // Asphalt and white paint are grey, dark or light; setts and slabs are warm and light, grass is green, paint of a lane yellow; any other colour is no road. How warm setts look
     // on this profile is measured first.
-    let setts = 1; const tint = c => Math.max(0, c[0] - c[2]) / Math.max(...c), what = c => { const [r, g, b] = c, t = tint(c); if (g > r * 1.08 && g > b * 1.15) return 'grass'; if (t < setts * 0.75) return Math.max(r, g, b) < 122 ? 'road' : 'line'; if (r > 110 && t > setts * 1.4) return 'line'; return 'other'; };
+    let setts = 1; const tint = c => Math.max(0, c[0] - c[2]) / Math.max(...c), what = c => { const [r, g, b] = c, t = tint(c); if (g > r * 1.08 && g > b * 1.15) return 'grass'; const top = Math.max(r, g, b); if (t < setts * 0.75) return top - Math.min(r, g, b) > Math.max(16, top * 0.3) ? 'other' : top < 122 ? 'road' : 'line'; if (r > 110 && t > setts * 1.4 && g > b * 1.12) return 'line'; return 'other'; };
     // Shadows would make setts as dark as asphalt.
     __VH.scene.traverse(o => { if (o.isDirectionalLight) o.castShadow = false; });
     const arms = Object.entries(J).flatMap(([id, [at, A]]) => A.map((a, n) => [id, n, at, a])).filter((_, i) => i % parts === part);
     __VH.STATE.timeOfDay = 12; C.hour(12);
     const SETTS = [[-60, 1294], [-130, 1296], [-100, 1392]]; for (const [x, z] of SETTS) setts = Math.min(setts, tint((await shoot(x, z))(x, floor(x, z), z)));
     for (const [id, n, at, arm] of arms) {
-        const R = even([at, ...arm]).slice(0, 121), row = out[id + ' ' + n] = {metres: R.length - 1, rays: 0, road: 0, line: 0, bad: [], bodies: []};
-        for (let a = 0; a < R.length; a += 24) { const m = R[Math.min(R.length - 1, a + 12)], look = await shoot(...m);
+        const R = even([at, ...arm]).slice(0, 121), row = out[id + ' ' + n] = {metres: R.length - 1, rays: 0, road: 0, line: 0, bad: [], passing: [], bodies: []};
+        for (let a = 0; a < R.length; a += 24) { const m = R[Math.min(R.length - 1, a + 12)], look = await shoot(...m), doubt = [];
             for (let i = a; i < Math.min(R.length, a + 24); i++) { const [x, z] = R[i], p = R[Math.max(0, i - 2)], q = R[Math.min(R.length - 1, i + 2)], l = Math.hypot(q[0] - p[0], q[1] - p[1]) || 1, nx = -(q[1] - p[1]) / l, nz = (q[0] - p[0]) / l;
-                for (const o of [-2.6, -1.2, 1.2, 2.6]) { const u = x + nx * o, t = z + nz * o, y = floor(u, t), c = look(u, y, t), k = c ? what(c) : 'unseen'; row.rays++; if (k === 'road' || k === 'line') row[k]++; else row.bad.push([i, o, k, C.r(u), C.r(t), c]);
-                    if (i + 1 < R.length) for (const h of [0.6, 1.2, 2.2]) for (const s of [0, 1]) { const e = R[i + 1], A = [u, y + h, t], B = [e[0] + nx * o, floor(e[0] + nx * o, e[1] + nz * o) + h, e[1] + nz * o], b = s ? blocked(B, A) : blocked(A, B); if (b) row.bodies.push([i, o, h, C.r(b.position.x), C.r(b.position.y), C.r(b.position.z), b.type]); } } } }
-        row.badCount = row.bad.length; row.bodyCount = row.bodies.length; if (!debug) { row.bad = row.bad.slice(0, 6); row.bodies = row.bodies.slice(0, 4); }
+                for (const o of [-2.6, -1.2, 1.2, 2.6]) { const u = x + nx * o, t = z + nz * o, y = floor(u, t), c = look(u, y, t), k = c ? what(c) : 'unseen'; row.rays++; if (k === 'road' || k === 'line') row[k]++; else doubt.push([i, o, k, C.r(u), C.r(t), c, [u, y, t]]);
+                    if (i + 1 < R.length) for (const h of [0.6, 1.2, 2.2]) for (const s of [0, 1]) { const e = R[i + 1], A = [u, y + h, t], B = [e[0] + nx * o, floor(e[0] + nx * o, e[1] + nz * o) + h, e[1] + nz * o], b = s ? blocked(B, A) : blocked(A, B); if (b) row.bodies.push([i, o, h, C.r(b.position.x), C.r(b.position.y), C.r(b.position.z), b.type]); } } }
+            // What is no road gets a second look 6 s later: what lies there is still there; what only passed is listed apart.
+            if (doubt.length) { for (let k = 0; k < 180; k++) w.update(m[0], m[1], 1 / 30); const again = await shoot(...m); for (const d of doubt) { const c = again(...d.pop()), k = c ? what(c) : 'unseen'; if (k === 'road' || k === 'line') { row[k]++; row.passing.push(d); } else row.bad.push(d); } } }
+        row.badCount = row.bad.length; row.bodyCount = row.bodies.length; if (!debug) { row.bad = row.bad.slice(0, 6); row.passing = row.passing.slice(0, 6); row.bodies = row.bodies.slice(0, 4); }
     }
     const known = {}; for (const [k, x, z] of [['grass', 460, 1690], ['grass', 415, 1640], ...SETTS.map(p => ['other', ...p]), ['road', 480, 1666.2], ['road', 405, 1800]]) { const c = (await shoot(x, z))(x, floor(x, z), z); (known[k] ||= []).push([what(c), c]); }
     // A box put on the road for a moment is found by the same rays.
@@ -202,7 +204,7 @@ def joints(a, profile):
         r = page.evaluate(JOINTS, [*part(a), a.view == 'all'])
         ctx.close()
         known = r.pop('known')
-        ok = ok and bool(r) and not errors and all(k == q[0] for k, v in known.items() for q in v) and all(not v['badCount'] and not v['bodyCount'] and v['metres'] == 120 for v in r.values())
+        ok = ok and bool(r) and not errors and all(k == q[0] for k, v in known.items() for q in v) and all(not v['badCount'] and not v['bodyCount'] and v['metres'] == 120 and len(v['passing']) < 6 for v in r.values())
         rows[name] = dict(arms=r, known=known, errors=errors[:3])
     return ok, rows
 
