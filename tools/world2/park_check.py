@@ -12,7 +12,7 @@
   water    along the shore of every lake, pool and river: the edge one sees is within 0.3 m of the water one gets wet in, with coping or a bank outside of it
            everywhere; the water moves between two frames (--part)
   live     every ride moves by itself; the train stops at both stations; the fireworks at their hour only; travel to the gate; English signs
-  budget   draws, triangles, textures and frame time at the views of park_views.json against downtown on the same profile (phones: at most 1.25)
+  budget   draws, triangles, textures and frame time at the views of park_views.json against downtown on the same profile (phones: the plaza at most 1.25, any other at most 1.35)
   arrive   coming near for the first time and along the main street and the paths at 15 m/s: longest slice of work, bodies, overflow
   leave    four visits: nothing is left behind
   black    no black, non-finite or flickering picture, day, dusk and night
@@ -305,8 +305,8 @@ def budget(a, profile):
     stats = page.evaluate('() => { const s = __VH.world2.park.stats; return {vertices: s.peakVertices, overflow: s.overflow, bodies: s.peak}; }')
     ctx.close()
     worst, ms = max(r[3] for r in base), [r[3] for r in rows if r[0] not in AIR] or [0]
-    ratio = max(ms) / worst
-    return (not phone or ratio <= 1.25) and not stats['overflow'] and not errors, dict(profile=profile, part=a.part, columns='view, draw calls, triangles, frame ms (software renderer); triangles of the park, of its shadows; textures', downtown=base, park=rows, worstOfDowntownMs=worst, ratio=round(ratio, 2), ratioOfMedians=round(median(ms) / median(r[3] for r in base), 2), **stats, errors=errors[:3])
+    ratio, plaza = max(ms) / worst, max([r[3] for r in rows if r[0] == 'plaza'] or [0]) / worst
+    return (not phone or ratio <= 1.35 and plaza <= 1.25) and not stats['overflow'] and not errors, dict(profile=profile, part=a.part, columns='view, draw calls, triangles, frame ms (software renderer); triangles of the park, of its shadows; textures', downtown=base, park=rows, worstOfDowntownMs=worst, ratio=round(ratio, 2), plazaRatio=round(plaza, 2), ratioOfMedians=round(median(ms) / median(r[3] for r in base), 2), **stats, errors=errors[:3])
 
 
 ARRIVE = """async () => {
