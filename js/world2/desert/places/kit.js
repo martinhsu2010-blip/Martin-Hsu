@@ -20,10 +20,10 @@ export function context(g, leaf, it, lod, ground, out = null) {
 }
 // Posts are open at the top, for those under a roof; ours often stand free.
 export function post(c, x, z, y0, y1, kind, m = c.trim) { P.post(c, x, z, y0, y1, kind, m); if (c.lod) { const r = c.lod === 2 && kind === 'plain' ? 0.14 : 0.09; c.g.top(x - r, x + r, z - r, z + r, y1, m); } }
-// Mesh and pickets are cut out of thin sheets: such a fence gets its rails too, seen from the side and from above.
+// Mesh, bars and pickets are cut out of thin sheets: such a fence gets its rails too, seen from the side and from above.
 export function fence(c, a, b, kind, h = 0.95, col = null) {
-    P.fence(c, a, b, kind, h, col); if (kind !== 'mesh' && kind !== 'picket' || !c.lod) return; const l = hyp(b[0] - a[0], b[1] - a[1]), k = Math.max(1, Math.round(l / (c.lod === 2 ? 2 * h : 4 * h))), at = (i, v) => { const x = a[0] + (b[0] - a[0]) * i / k, z = a[1] + (b[1] - a[1]) * i / k; return [x, under(c, x, z) + h * v, z]; };
-    for (let i = 0; i < k; i++) for (const v of kind === 'mesh' ? [1] : [0.28, 0.7]) c.g.rod(at(i, v), at(i + 1, v), 0.035, kind === 'mesh' ? STEEL : WHITE, 4);
+    P.fence(c, a, b, kind, h, col); const on = { mesh: [1], picket: [0.28, 0.7], iron: [0.12, 0.93] }[kind]; if (!on || !c.lod) return; const l = hyp(b[0] - a[0], b[1] - a[1]), k = Math.max(1, Math.round(l / (c.lod === 2 ? 2 * h : 4 * h))), at = (i, v) => { const x = a[0] + (b[0] - a[0]) * i / k, z = a[1] + (b[1] - a[1]) * i / k; return [x, under(c, x, z) + h * v, z]; };
+    for (let i = 0; i < k; i++) for (const v of on) c.g.rod(at(i, v), at(i + 1, v), 0.035, kind === 'mesh' ? STEEL : WHITE, 4);
 }
 // ---- what the plan has to know. Everything in the frame that is set.
 const yaw = g => Math.atan2(g.f[1], g.f[0]);
