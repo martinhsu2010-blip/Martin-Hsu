@@ -14,7 +14,7 @@ Read `specs/T-060-claude-impl-prompt.md` (its rules stay) and `js/world2/park/`.
 **Water** (`08`): every lake, the lazy river, the pools and fountain bowls. The standard is the city river and Golden Shore's sea (`js/world2/water.js`, uptown): see-through shallows with a visible bed, colour deepening with depth, moving ripples, sky reflection that changes with the view angle, foam at the edge and under falls, flow along the lazy river. **Smooth shorelines** (no stair steps of a grid at any distance a player can stand), stone coping or a planted bank everywhere, rocks, reeds, steps, bridges. Waterfalls with sheets, spray and sound. On phones no planar reflection pass; it must still look like water, not a flat colour.
 
 ## Part 2 — night show and detail
-- **Hours**: fireworks, fountains and lit effects from **19:00 to 23:00** (now 20:30-21:30, which is 40 real seconds in a 16-minute day, so Martin never saw them). Fireworks come in waves with short pauses, launched from behind the castle, seen from the main street as in `07`, each with its bang.
+- **Hours**: fireworks, fountains and lit effects from **19:00 to 02:00**, over midnight (now 20:30-21:30, which is 40 real seconds in a 16-minute day, so Martin never saw them; he asked for a long show: this is 4 min 40 s). Fireworks come in waves with pauses of at most 4 s, launched from behind the castle, seen from the main street as in `07`, each with its bang.
 - **Castle show**: washes of colour and patterns that move over the castle's faces (in its shader, no extra passes), searchlights behind it, lit outlines of arches, gables and roofs. No glare: at 1.0 exposure the castle's windows and stones stay readable on every profile.
 - **Parade**: at least four lit floats of original design going along a loop (main street and plaza) during the night hours, with music (synthesised). A float never traps, pushes through or drops the player or the car; say how it yields.
 - **Detail**: queue lines with rails and switchbacks at every large ride, ride entrance signs in each land's style, carts, benches, bins, planters, umbrellas, themed lamps; synthesised music that changes by land.
@@ -23,7 +23,7 @@ Read `specs/T-060-claude-impl-prompt.md` (its rules stay) and `js/world2/park/`.
 - Roads and paths: `joints`, `drive`, `walk`, `solid` still pass; no unseen collider; nothing solid can be entered; no dead end.
 - Screenshots on **PHONE_MED** and PHONE_LOW of every new view, day and night, beside the matching picture, in the PR (not committed).
 - New gate `water`: along each shoreline sample points from both sides: the drawn edge is within 0.3 m of the water's line, coping or bank everywhere, water animates between two frames.
-- New gate `show`: at 19:30 and 22:30 fireworks, castle wash and floats are present and move; at 12:00 they are not.
+- New gate `show`: at 19:30, 23:30 and 01:30 fireworks, castle wash and floats are present and move; at 12:00 they are not.
 - Budgets: plaza ≤ 1.25 × downtown on the same profile; every other view ≤ 1.35 (stage A stood at 1.24-1.38 at the water park on PHONE_LOW: report it before and after). `arrive`, `leave`, `black`, `offline`, `off` as before.
 - World preview `tools/world_preview/island.html`: castle and landmarks, labels and a camera button; map landmark updated.
 - `index.html` stays H-W2 locked; never edit `sw.js` or docs; list new files for PRECACHE. Playwright 1.55.0; wait for all GitHub CI jobs to be green and list each result. Do not merge, review or release.
