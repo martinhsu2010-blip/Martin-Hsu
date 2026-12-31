@@ -218,7 +218,7 @@ export function installPark({ THREE: T, CANNON: C, scene, physicsWorld, profile 
     function attach(r, camera) {
         renderer = r; view = camera; if (!kit?.open || !kit.compiled) return; camera.updateMatrixWorld(); const t0 = performance.now(), m = camera.matrixWorld.elements, p = camera.projectionMatrix.elements; let same = !kit.dirty; for (let i = 0; i < 16; i++) { if (before[i] !== Math.fround(m[i]) || before[16 + i] !== Math.fround(p[i])) same = false; before[i] = m[i]; before[16 + i] = p[i]; }
         kit.mats.shared.uPixels.value = p[5] * r.domElement.height / 2; if (!same) { frustum(camera); lists(camera.position); kit.dirty = false; } cars(camera.position); shades();
-        const S = kit.show, e = camera.position, far = hyp(e.x - LAKES[0].x, e.z - LAKES[0].z); S.spray.visible = far < (low ? 180 : 700); S.mirror.visible = kit.mats.shared.uNight.value > 0.04 && S.lakes.some(l => hyp(e.x - l.x, e.z - l.z) < l.rx + (low ? 60 : 120)); stats.triangles = stats.solid + stats.leaves + stats.movers; stats.listMs = performance.now() - t0;
+        const S = kit.show, e = camera.position, far = hyp(e.x - LAKES[0].x, e.z - LAKES[0].z); S.spray.visible = far < (low ? 180 : 700); S.mirror.visible = kit.mats.shared.uNight.value > 0.04 && (low ? LAKES : S.lakes).some(l => hyp(e.x - l.x, e.z - l.z) < l.rx + (low ? 60 : 120)); stats.triangles = stats.solid + stats.leaves + stats.movers; stats.listMs = performance.now() - t0;
     }
     return {
         holds, stats, update, attach, dispose, clampCamera, map: mapLayer(), spawn: SPAWN, icon: ICON, get label() { return name(); }, sound, REACH, levels: L, wheel: WHEEL, ship: SHIP, decks: DECKS,

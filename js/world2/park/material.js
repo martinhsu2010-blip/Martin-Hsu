@@ -171,7 +171,7 @@ vec3 mirrored( vec2 p, vec3 r, float still ) {
 #ifndef MOVER
     if ( still > 0.5 ) { vec2 d = uCastle.xz - p; float along = dot( d, h ); if ( along > 8.0 && along < 190.0 ) { float u = abs( d.x * h.y - d.y * h.x ), y = r.y / flat_ * along + vWorld.y - uCastle.y, w = y < 19.0 ? mix( 15.0, uCastle.w, abs( h.y ) ) : y < 33.0 ? 14.0 - 0.35 * ( y - 19.0 ) : y < 47.0 ? 5.0 : 5.6 * ( 63.0 - y ) / 16.0, on = smoothstep( 1.2, - 0.6, u - w ) * step( 0.0, y ); vec2 q = p + h * along - uCastle.xz; vec3 lit = mix( vec3( 0.30, 0.22, 0.13 ), washed( vec3( q.x, y, q.y ), vec3( 0.0, 0.0, 1.0 ) ) * 0.95, uStage ); lit += vec3( 0.7, 0.5, 0.25 ) * smoothstep( 0.72, 0.9, sin( u * 1.15 ) * sin( y * 0.95 ) ); sum += lit * on * 1.25; } }
 #endif
-    for ( int n = 0; n < 3; n ++ ) if ( uBurst[ n ].w > 0.01 ) { float c = max( dot( r, normalize( uBurst[ n ].xyz - vWorld ) ), 0.0 ); sum += uBurstTone[ n ] * uBurst[ n ].w * ( 1.5 * pow( c, 90.0 ) + 0.30 * pow( c, 12.0 ) ); }
+    if ( ! LITE || still > 0.5 ) for ( int n = 0; n < 3; n ++ ) if ( uBurst[ n ].w > 0.01 ) { float c = max( dot( r, normalize( uBurst[ n ].xyz - vWorld ) ), 0.0 ); sum += uBurstTone[ n ] * uBurst[ n ].w * ( 1.5 * pow( c, 90.0 ) + 0.30 * pow( c, 12.0 ) ); }
     return sum;
 }
 // Light under the water: a hem along the shore, and in the lake by the castle rings of changing colours under the fountains.
@@ -199,7 +199,7 @@ vec3 water( float mode, vec3 tone, vec3 V, vec3 light, float shadow, float dist 
     // The sky, and near the horizon the trees round the water.
     vec3 r = reflect( - V, N ); r.y = abs( r.y ); vec3 sky = min( skyAt( r ), vec3( 2.2 ) ); if ( mode < 3.5 ) sky = mix( sky, vec3( 0.075, 0.115, 0.045 ) * light, 0.62 * smoothstep( 0.20, 0.03, r.y + 0.10 * ( A.x - 0.45 ) ) );
     c = mix( c, sky * vec3( 0.66, 0.80, 0.92 ), fres ); if ( ! LITE ) c += uSunCol * shadow * 2.2 * pow( max( dot( N, normalize( uSunDir + V ) ), 0.0 ), 260.0 ) * near;
-    if ( uNight > 0.02 ) c += uNight * ( mirrored( p, r, mode < 0.5 ? 1.0 : 0.0 ) * ( 0.17 + 0.95 * fres ) + ( mode < 1.5 ? sunken( p, tone, t, A.x + B.y - 0.45 ) * ( 1.0 - fres ) * ( river ? 0.24 : 0.55 ) : vec3( 0.0 ) ) );
+    if ( uNight > 0.02 ) c += uNight * ( mirrored( p, r, mode < 0.5 ? 1.0 : 0.0 ) * ( 0.17 + 0.95 * fres ) + ( mode < 0.5 || mode < 1.5 && ! LITE ? sunken( p, tone, t, A.x + B.y - 0.45 ) * ( 1.0 - fres ) * ( river ? 0.24 : 0.55 ) : vec3( 0.0 ) ) );
     return mix( c, vec3( 0.84, 0.90, 0.92 ) * light, clamp( foam, 0.0, 0.92 ) ) + ( body * 0.5 + 0.02 * tone ) * uNight * ( tiled || mode > 3.5 ? 0.42 : 0.20 );
 }
 // ---- rock: vMat = (kind, style, moss, light in the clefts). Grain and relief from the photograph textures/polyhaven/rock_face, seen from the side that
