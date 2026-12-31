@@ -11,6 +11,9 @@ export const FILES = ['land.js', 'highway.js', 'data.js', 'codec.js', 'net.js', 
 // told by its name (index.js), not by its address: that loses what follows the ? when the service worker answers from the cache.
 export const HILL = globalThis.__HILL || typeof document === 'undefined' && / hill$/.test(globalThis.name || '') ? { house: 260, street: { n: 'hillS', k: 'main', w: 10, p: [[-1332, 52.6, 358], [-1329.95, 52.78, 362], [-1327.89, 52.97, 366], [-1325.83, 53.19, 370], [-1323.79, 53.46, 374], [-1321.72, 53.76, 378], [-1319.66, 54.1, 382], [-1317.6, 54.48, 386], [-1315.55, 54.88, 390], [-1313.5, 55.3, 394], [-1311.44, 55.73, 398], [-1309.38, 56.16, 402], [-1308.36, 56.38, 404]] } } : null;
 export const streets = unpackStreets(STREETS).concat(HILL ? [HILL.street] : []), squares = SQUARES.map(q => ({ ...q }));
+// T-059 (?desert=1): beyond z = -670, where no square of the town reaches, the coast road belongs to the desert (its rails, its trees), and its first
+// 30 m are paved there too: they lay up to 0.4 m over the cape road, which they meet in a bend.
+export const DESERT = globalThis.__DESERT || typeof document === 'undefined' && / desert\b/.test(globalThis.name || '') ? { z: -670, start: streets.find(st => st.n === 'coastN').p.splice(0, 10) } : null;
 export const highway = enabled && streets.find(st => st.n === 'coastS');
 if (highway) {
     // Turn into C23–C24 along its tangent, clear of the old grass wedge.

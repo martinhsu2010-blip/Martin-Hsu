@@ -47,7 +47,7 @@ function ribbons() {
         const link = s.k === 'link' ? linkEnds()?.get(s.id) : null;
         for (let k = 1; k < Q.length; k++) {
             const a = Q[k - 1], b = Q[k], m = (a + b) / 2, z = zones.filter(v => m > v[0] && m < v[1]), mark = z.some(v => v[2] === 0) ? 0 : z.length ? z[0][2] : base, ha = halfAt(s, a), hb = halfAt(s, b), c = along(s, m), out = link && m < link.q;
-            put(c.x, c.z, { P: [at(s, a, ha), at(s, b, hb), at(s, b, -hb), at(s, a, -ha)], uv: (h => [[h, a], [h, b], [-h, b], [-h, a]])((ha + hb) / 2), mark, half: (ha + hb) / 2, y: out ? [linkY(s, a), linkY(s, b)] : null, s, a, b, neon: out ? 0 : bright(c.x, c.z), out });
+            put(c.x, c.z, { P: [at(s, a, ha), at(s, b, hb), at(s, b, -hb), at(s, a, -ha)], uv: (h => [[h, a], [h, b], [-h, b], [-h, a]])((ha + hb) / 2), mark, half: (ha + hb) / 2, y: out ? [linkY(s, a), linkY(s, b)] : null, s, a, b, neon: out ? 0 : bright(c.x, c.z), out, bare: link?.bare });
         }
     }
     for (const j of junctions) for (const c of j.corners) { const m = c.arc[2]; put(m[0], m[1], { P: c.fan, fan: true, mark: 0, half: 4, y: null, neon: bright(...m), uv: null }); }
@@ -70,7 +70,7 @@ export function ground(g, leaf, id, near, plan) {
     if (W.edge > 1.05) for (const h of plan.houses) { if (h.f === 'low' || Math.abs(h.x - cx) > 62 || Math.abs(h.z - cz) > 62) continue; const s = Math.sin(h.ry), c = Math.cos(h.ry), w = h.w / 2 + 0.7, P = [[-w, -1], [w, -1], [w, 4.2], [-w, 4.2]].map(([u, v]) => [h.x + u * c + v * s, h.z - u * s + v * c]), [i, o] = carve(rest, areaOf(P) < 0 ? P : P.reverse()); for (const q of i) g.poly(q, Y, tile(L.PAVING, 0xb8b2a4, 38, 1, glow)); rest = o; }
     for (const P of rest) g.poly(P, Y, plot); for (const P of p.walk) g.poly(P, Y, walk); for (const P of p.prom) g.poly(P, Y, tile(L.PAVING, 0xd8c9b4, 36, 1, 70));
     for (const r of R) { const m = road(r.mark, r.half); m.t = Math.round(255 * r.neon); if (r.fan) { const n = r.P.length; for (let i = 1; i < n - 1; i++) g.poly([r.P[0], r.P[i], r.P[i + 1]], plane, m); continue; } const [ya, yb] = r.y || [], P = r.P, h = r.y ? [ya, yb, yb, ya] : P.map(q => plane(...q)), v = P.map((q, i) => [q[0], h[i], q[1]]); g.quad(v[0], v[1], v[2], v[3], m, r.uv);
-        if (r.out) for (const k of [0, 1]) { const a = v[k ? 3 : 0], b = v[k ? 2 : 1], c = along(r.s, (r.a + r.b) / 2), d = k ? -1 : 1, o = [c.nx * d, c.nz * d], e = (q, w, f) => [q[0] + o[0] * w, q[1] - f, q[2] + o[1] * w], A = e(a, 1.1, 0.06), B = e(b, 1.1, 0.06), m2 = tile(L.GRAVEL, 0xb0a896, 30); if (k) { g.quad(b, a, A, B, m2); g.quad(B, A, e(a, 2.4, 1.3), e(b, 2.4, 1.3), tile(L.GRASS, 0xdcc0a0, 46)); } else { g.quad(a, b, B, A, m2); g.quad(A, B, e(b, 2.4, 1.3), e(a, 2.4, 1.3), tile(L.GRASS, 0xdcc0a0, 46)); } } }
+        if (r.out && !r.bare) for (const k of [0, 1]) { const a = v[k ? 3 : 0], b = v[k ? 2 : 1], c = along(r.s, (r.a + r.b) / 2), d = k ? -1 : 1, o = [c.nx * d, c.nz * d], e = (q, w, f) => [q[0] + o[0] * w, q[1] - f, q[2] + o[1] * w], A = e(a, 1.1, 0.06), B = e(b, 1.1, 0.06), m2 = tile(L.GRAVEL, 0xb0a896, 30); if (k) { g.quad(b, a, A, B, m2); g.quad(B, A, e(a, 2.4, 1.3), e(b, 2.4, 1.3), tile(L.GRASS, 0xdcc0a0, 46)); } else { g.quad(a, b, B, A, m2); g.quad(A, B, e(b, 2.4, 1.3), e(a, 2.4, 1.3), tile(L.GRASS, 0xdcc0a0, 46)); } } }
     for (const j of junctions) if (hyp(j.x - SQUARE[0], j.z - SQUARE[1]) < 22 && cellOf(j.x, j.z) === id) scramble(g, j);
     rim(g, leaf, id, near); water(g, leaf, id, near);
     if (near) { kerbs(g, R, W); }

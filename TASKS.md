@@ -1077,3 +1077,5 @@ T-059 (D-430): northwest desert, spec written; two stages (A land/rock/roads/gat
 T-060 (D-431): Starlight Park on the southwest plain (all rides and the cable car in first person, other Ferris wheels rideable, visitors and queues), spec written; four stages; not started.
 
 vh-2026-12-30-03 (D-432): T-059 stage A (#632) released behind ?desert=1; owner phone test open. Stage B (places) after it. Found on main, not from T-059: invisible walls cross the cape road near (-707, -1509).
+
+vh-2026-12-30-04 (D-433): T-059 stage A fixes (#635) released; owner phone test open. Open on main: Tokyo's other links are drawn 1.7-9 m off their ends; about 480 unseen guard walls on the rest of the coast road.

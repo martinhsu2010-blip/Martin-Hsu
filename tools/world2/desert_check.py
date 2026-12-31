@@ -15,6 +15,10 @@
   leave    five visits: nothing is left behind
   black    no black, non-finite or flickering picture, day, dusk and night
   offline  one visit online, then a start without network and a visit
+  paved    every meeting of roads, 120 m each way along each of them, every metre and at five places across: seen from straight above the topmost
+           thing drawn is paving, at the height where wheels stand, and no solid body stands over it; once with everything loaded, once for a
+           player who has just driven there while the neighbours still load (--part: which of the 18 meetings)
+  clear    along every road of the desert and those it meets: whatever is solid has something to see in the same place; both ways as above
   shots    pictures of every view to --out (--size, --hours, --view)
 `python3 tools/world2/desert_check.py --only drive --part 0/8 PHONE_MED` from the root of the repository; CHROMIUM names the browser. The
 renderer is software (SwiftShader): its frame times are only good for comparing two places."""
@@ -32,6 +36,7 @@ from statistics import median
 from playwright.sync_api import sync_playwright
 
 import bay_check as bc
+import desert_roads as roads
 import grow_check as gc
 import hill_check as hc
 import town_black_check as tb
@@ -49,13 +54,13 @@ MORE = """async () => {
     // Metres from the paving of the desert, of an older road or a street; 0 on it.
     C.gap = (x, z) => { let e = 1e9; for (const h of D.near(x, z)) if (h.d < 1e8) e = Math.min(e, D.outside(h, x, z)); return Math.max(0, Math.min(e, L.oldAt(x, z))); };
     const line = (r, a, b) => { const out = [], s = Math.sign(b - a); for (let q = a; s * (b - q) > 0; q += s) { const p = G.along(r, q); out.push([p.x, p.z]); } const p = G.along(r, b); out.push([p.x, p.z]); return out; }, at = (r, x, z) => G.nearest(r, x, z).q, J = (id, end) => JOINS.find(j => j.r.id === id && j.end === end), on = (o, r, end) => { const p = G.along(r, end ? r.len : 0); return at(o, p.x, p.z); };
-    const T = await import('/js/world2/tokyo/net.js'), wind = T.streets.find(s => s.id === 'windridge').p.map(p => [p[0], p[1]]).filter(p => p[0] > 392 && p[0] < 440), {canyon: c, main: m, north: n, flats: f, south: s, rim: k, knoll: o, gate: g} = ROAD, port = older.coast, qp = on(port, n, 1), qc = on(older.cliffs, c, 0), qf = on(older.cove, f, 1), qm = on(older.cape, m, 0);
+    const T = await import('/js/world2/tokyo/net.js'), wind = T.streets.find(s => s.id === 'windridge').p.map(p => [p[0], p[1]]).filter(p => p[0] > 392 && p[0] < 500), {canyon: c, main: m, north: n, flats: f, south: s, rim: k, knoll: o, gate: g} = ROAD, port = older.coast, qp = on(port, n, 1), qc = on(older.cliffs, c, 0), qf = on(older.cove, f, 1), qm = on(older.cape, m, 0);
     // Four tours that together use every road and every exit. A turn cuts the corner by 7 m.
-    // The cape road is entered from the north: at its other end, (-707, -1509), an invisible rail of today's world stands across it, with and without the desert.
+    // The third one comes along the coast road and through the bend into the cape road, where an invisible rail stood until the fix of stage A.
     const e = 7; C.tours = [
         ['coast road, canyon, tunnel, Tokyo', [line(older.cliffs, Math.max(0, qc - 50), qc - e), line(c, e, c.len - e), line(m, on(m, c, 1) + e, m.len), wind]],
         ['downtown, flats, coast road', [Array.from({length: 40}, (_, i) => [-120, -842 - i]), line(s, s.len, e), line(f, on(f, s, 0) + e, f.len - e), line(older.cove, qf + e, Math.min(older.cove.len, qf + 50))]],
-        ['cape road, main street, port', [line(older.cape, older.cape.len, qm + e), line(m, e, on(m, n, 0) - e), line(n, e, n.len - e), line(port, qp + e, Math.min(port.len, qp + 60))]],
+        ['cape road, main street, port', [line(L.land.lines[0], 150, 30), [[-716, -1511]], line(older.cape, 22, qm - e), line(m, e, on(m, n, 0) - e), line(n, e, n.len - e), line(port, qp + e, Math.min(port.len, qp + 60))]],
         ['mesa loop, flats, canyon, knoll road', [line(k, e, k.len - e), line(f, on(f, k, 1) - e, e), line(c, on(c, f, 0) + e, c.len - e), line(m, on(m, c, 1) - e, on(m, o, 1) + e), line(o, o.len - e, 0)]],
         ['gate road', [line(g, 0, g.len - e), line(m, on(m, g, 1) - e, on(m, g, 1) - 90)]]];
     C.way = (i, back) => { let out = C.tours[i][1].flat(); if (back) out.reverse();
@@ -283,6 +288,50 @@ def offline(a, profile):
     return not missing and r['state'] == 'ready' and r['worker'] and not errors, dict(files=len(want), notCachedAfterOneVisit=missing, offline=r, errors=errors[:3])
 
 
+def probe(a, profile):
+    """A session whose shaders can also say what lies on top seen from above (desert_roads.py)."""
+    real = a.browser.new_context
+
+    def context(**k):
+        c = real(**k)
+        c.add_init_script(roads.INIT)
+        return c
+    a.browser.new_context = context
+    try:
+        ctx, page, errors, _ = session(a, profile, viewport=(320, 148))
+    finally:
+        a.browser.new_context = real
+    page.evaluate(roads.SETUP)
+    page.evaluate(roads.PICTURE)
+    page.evaluate('() => { S.scan = false; }')
+    return ctx, page, errors
+
+
+def paved(a, profile):
+    k, n = part(a)
+    out, ok = {}, True
+    ctx, page, errors = probe(a, profile)
+    for name in page.evaluate('() => R.joins.map(j => j.name)')[k::n]:
+        for arrived in (False, True):
+            r = page.evaluate(roads.STATIONS, [[name], arrived, 24])[name]
+            ok = ok and not r['notPaving'] and not r['walls'] and r['points'] > 1000
+            out[f"{name}, {'just arrived' if arrived else 'settled'}"] = {k: v for k, v in r.items() if v not in ([], 0) and k != 'ms'}
+    ctx.close()
+    return ok and not errors, dict(profile=profile, part=a.part, meetings=out, errors=errors[:3])
+
+
+def clear(a, profile):
+    k, n = part(a)
+    out, ok = {}, True
+    ctx, page, errors = probe(a, profile)
+    for arrived in (False, True):
+        r = page.evaluate(roads.SOLIDS, [k, n, arrived])
+        ok = ok and all(v['unseen'] == 0 for v in r.values()) and sum(v['boxes'] for v in r.values()) > 0
+        out['just arrived' if arrived else 'settled'] = r
+    ctx.close()
+    return ok and not errors, dict(profile=profile, part=a.part, roads=out, errors=errors[:3])
+
+
 def shots(a, profile):
     w, h = map(int, a.size.split('x'))
     ctx, page, errors, _ = session(a, profile, viewport=(w, h))
@@ -298,7 +347,7 @@ def shots(a, profile):
     return not errors, dict(out=a.out, views=eyes(a), errors=errors[:3])
 
 
-GATES = dict(off=off, drive=drive, solid=solid, sand=sand, budget=budget, arrive=arrive, leave=leave, black=black, offline=offline, shots=shots)
+GATES = dict(off=off, drive=drive, solid=solid, sand=sand, budget=budget, arrive=arrive, leave=leave, black=black, offline=offline, paved=paved, clear=clear, shots=shots)
 
 
 def main():
