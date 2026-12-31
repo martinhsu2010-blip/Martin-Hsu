@@ -2,7 +2,7 @@
 """T-060 stage A browser gates of Starlight Park (?park=1). Numbers without a browser: park_check.mjs.
 
   off      without park=1 the game is that of the merge base with main: state, collisions, floors, water, map, travel menu; no file of js/world2/park/
-           is loaded. With park=1 floors and water outside of the region are the same as without
+           is loaded. With park=1 floors and water outside of the region are the same as without. ONE DIFFERENCE IS INTENDED (LAWNS below)
   walk     on foot along every path from end to end and round every square (--part): never stopped, no step, no hole
   drive    the car, with wheel and pedals only, from the old town to the gate and along the parkway to both ends, over every joint, and in by the
            one side road and out by the other (--part 0..5/6)
@@ -26,6 +26,7 @@ import os
 import subprocess
 import sys
 import threading
+from collections import Counter
 from pathlib import Path
 from statistics import median
 
@@ -62,8 +63,20 @@ assert '-640, 400' in STATE and "'here', -100" in STATE and '[230, 1668]' in STA
 ROUND = """async () => { const w = __VH.world2, P = await import('/js/world2/park/plan.js'), out = [], o = {level: 0, depth: 0, flow: [0, 0], kind: ''}; for (let z = -2080; z <= 2480; z += 40) for (let x = -1720; x <= 2280; x += 40) { if (P.inRing(P.REGION, x, z) || P.toRing(P.REGION, x, z) < 12) continue; const r = w.waterAt?.(x, z, o); out.push([x, z, +w.heightAt(x, z).toFixed(3), +(w.deckHeightAt(x, z, Infinity) ?? -99).toFixed(3), r ? +r.level.toFixed(3) : null].join()); } return out; }"""
 
 
+# The one intended difference without the flag. inset() in js/world2/bay/ground.js moved the lawns of four blocks of Bay City outwards instead of inwards, so
+# that they lay 3 to 5 m over the kerb and on the road I14-I18 and the city's streets. The review of #634 asked for the fix for everyone, not with ?park=1 only. It
+# is a change of the picture alone: heights and colliders stay. The gate lets it pass where it belongs, and nowhere else: a triangle of Bay City's ground that only
+# one side has must be grass or paving within 10 m of one of these blocks (what 5 m come to at a pointed corner).
+LAWNS = ['crest', 'east', 'upper', 'verge']
+GROUND = """async ids => { const {buildGround} = await import('/js/world2/bay/ground.js'), {planCity} = await import('/js/world2/bay/plan.js'), {Mesh, M} = await import('/js/world2/bay/geo.js'), city = planCity(), g = new Mesh(34000), V = [], I = [], v = g.vertex, i = g.index;
+    g.vertex = function (p, ...r) { V.push([p, r[5]]); return v.call(this, p, ...r); }; g.index = function (k) { I.push(k); return i.call(this, k); }; for (const _ of buildGround(g, city)) void _;
+    const rings = ids.map(id => [id, city.blocks.find(b => b.id === id).ring]), to = (R, x, z) => { let c = false, d = 1e9; R.forEach((a, k) => { const b = R[(k + 1) % R.length], u = b[0] - a[0], w = b[1] - a[1], t = Math.max(0, Math.min(1, ((x - a[0]) * u + (z - a[1]) * w) / (u * u + w * w || 1))); d = Math.min(d, Math.hypot(x - a[0] - u * t, z - a[1] - w * t)); if ((a[1] > z) !== (b[1] > z) && x < u * (z - a[1]) / w + a[0]) c = !c; }); return c ? 0 : d; }, rows = [];
+    for (let k = 0; k < I.length; k += 3) { const T = [V[I[k]], V[I[k + 1]], V[I[k + 2]]], m = T[0][1], name = m === M.grass ? 'grass' : m === M.paving ? 'paving' : 'other'; let where = ''; if (name !== 'other') for (const [id, R] of rings) if (T.every(([p]) => to(R, p[0], p[2]) < 10.1)) { where = id; break; } rows.push([where, name, JSON.stringify(m), ...T.map(([p]) => p.map(q => q.toFixed(3)).join())].join(' ')); }
+    return rows; }"""
+
+
 def off(a, profile):
-    rows, files, new = {}, {}, a.browser.new_context
+    rows, files, ground, new = {}, {}, {}, a.browser.new_context
     for side in ('main', 'head'):
         seen = []
 
@@ -73,12 +86,13 @@ def off(a, profile):
             return c
         a.browser.new_context = patched
         try:
-            changed = subprocess.run(['git', 'diff', '--name-only', '--diff-filter=M', gc.merge_base(), '--', 'js'], capture_output=True, text=True, check=True).stdout.split()
-            ctx, page, errors, _ = gc.session(a, profile, '?palace=0', viewport=(480, 222), serve={f: gc.merge_base() for f in changed} if side == 'main' else None)
+            served = subprocess.run(['git', 'diff', '--name-only', '--diff-filter=M', gc.merge_base(), '--', 'js'], capture_output=True, text=True, check=True).stdout.split()
+            ctx, page, errors, _ = gc.session(a, profile, '?palace=0', viewport=(480, 222), serve={f: gc.merge_base() for f in served} if side == 'main' else None)
             rows[side] = dict(**page.evaluate(STATE), files=len(set(seen)), errors=errors[:2])
             files[side] = sum('/world2/park/' in u for u in seen)
             if side == 'head':
                 without = page.evaluate(ROUND)
+            ground[side] = Counter(page.evaluate(GROUND, LAWNS))      # last: it plans the city once more, in the game's own modules
             ctx.close()
         finally:
             a.browser.new_context = new
@@ -87,7 +101,10 @@ def off(a, profile):
     ctx.close()
     different = [(k, rows['head'][k], rows['main'][k]) for k in rows['main'] if rows['head'][k] != rows['main'][k]]
     moved = [(p, q) for p, q in zip(without, with_) if p != q]
-    return not different and not any(files.values()) and not moved and len(without) == len(with_), dict(different=[d[0] for d in different], sample=different[:3], parkFilesLoaded=files, values=len(rows['main']), placesOutside=len(with_), changedOutside=len(moved), examples=moved[:4], errors=errors[:3])
+    changed = [t for t in ((ground['main'] - ground['head']) + (ground['head'] - ground['main'])).elements()]
+    elsewhere, blocks = [t for t in changed if t.split(' ', 1)[0] not in LAWNS], sorted({t.split(' ', 1)[0] for t in changed})
+    lawns = dict(reason='lawns of Bay City now end inside of their kerb, for everyone (they lay on I14-I18)', blocks=blocks, triangles=len(changed), changedElsewhere=len(elsewhere), of=sum(ground['head'].values()), examples=elsewhere[:3])
+    return not different and not elsewhere and not any(files.values()) and not moved and len(without) == len(with_), dict(different=[d[0] for d in different], sample=different[:3], parkFilesLoaded=files, values=len(rows['main']), placesOutside=len(with_), changedOutside=len(moved), examples=moved[:4], intendedDifference=lawns, errors=errors[:3])
 
 
 WALK = """async ([part, parts]) => {

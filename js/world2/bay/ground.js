@@ -10,15 +10,24 @@ const TAU = Math.PI * 2;
 const road = (type, half) => ({ l: type, k: 7, t: 0, p: Math.round(half * 10), c: [1, 1, 1] });
 const walkY = (x, z) => WALK + lift(x, z), baseY = (x, z) => BASE + lift(x, z);
 export const roadY = (x, z) => { const [s, d] = sd(x, z); return Math.abs(d) < CANAL.wall && Math.abs(s) < 330 ? deckY(d) : BASE + lift(x, z); };
-// Moves a ring by m; band: the strip between the two, a four-sided piece for each edge.
-function inset(P, m, band = false) {
-    const n = P.length, out = P.map((p, k) => { const a = P[(k + n - 1) % n], b = P[(k + 1) % n], u = unit([p[0] - a[0], p[1] - a[1], 0]), v = unit([b[0] - p[0], b[1] - p[1], 0]), q = unit([-(u[1] + v[1]), u[0] + v[0], 0]), c = Math.max(0.5, -u[1] * q[0] + u[0] * q[1]); return [p[0] + q[0] * m / c, p[1] + q[1] * m / c]; });
-    return band ? P.map((p, k) => [p, P[(k + 1) % n], out[(k + 1) % n], out[k]]) : out.filter((p, k) => { const q = out[(k + 1) % n], a = P[k], b = P[(k + 1) % n]; return (q[0] - p[0]) * (b[0] - a[0]) + (q[1] - p[1]) * (b[1] - a[1]) > 0; });
+// A lawn behind a pavement of m metres: the ring moved inwards (R runs as ccw() leaves it) and the pavement as one four-sided piece for each edge.
+function lawn(R, m) {
+    const n = R.length, out = R.map((p, k) => { const a = R[(k + n - 1) % n], b = R[(k + 1) % n], u = unit([p[0] - a[0], p[1] - a[1], 0]), v = unit([b[0] - p[0], b[1] - p[1], 0]), q = unit([u[1] + v[1], -(u[0] + v[0]), 0]), c = Math.max(0.5, u[1] * q[0] - u[0] * q[1]); return [p[0] + q[0] * m / c, p[1] + q[1] * m / c]; });
+    // An edge shorter than its corner turns round when it is moved: its two ends become the point where its neighbours meet.
+    const L = out.map((p, k) => ({ p, own: [k] }));       // own: the corners of R that share the point
+    for (let k = 0; k < L.length && L.length > 4;) {
+        const N = L.length, A = L[(k + N - 1) % N].p, B = L[k], C = L[(k + 1) % N], D = L[(k + 2) % N].p, e = B.own.at(-1), r = R[e], t = R[(e + 1) % n], b = B.p, c = C.p;
+        const ux = b[0] - A[0], uz = b[1] - A[1], vx = D[0] - c[0], vz = D[1] - c[1], w = ux * vz - uz * vx;
+        if ((c[0] - b[0]) * (t[0] - r[0]) + (c[1] - b[1]) * (t[1] - r[1]) > 0 || Math.abs(w) < 1e-6) { k++; continue; }
+        const f = ((c[0] - A[0]) * vz - (c[1] - A[1]) * vx) / w; B.p = [A[0] + ux * f, A[1] + uz * f]; B.own.push(...C.own); L.splice((k + 1) % N, 1); k = 0;
+    }
+    for (const { p, own } of L) for (const k of own) out[k] = p;
+    return { ring: L.map(l => l.p), pavement: R.map((p, k) => [p, R[(k + 1) % n], out[(k + 1) % n], out[k]]) };
 }
 const GREEN = { crest: 5, upper: 4, verge: 3, east: 4 }, SKIN = { centre: M.plaza, gardens: M.plaza, corniche: tile(L.PLAZA, 0xf3f7f8, 44), quayW: M.paving, quayM: M.paving, quayE: M.paving };
 
 // ---- everything flat, in one mesh with the ground material
-export function* buildGround(g, city, shores = false, inward = []) {      // shores: the beach is that of ../coast/ (T-052 stage 2)
+export function* buildGround(g, city, shores = false) {      // shores: the beach is that of ../coast/ (T-052 stage 2)
     const { blocks, runs, streets, beds } = city, stone = tile(L.PLASTER, 0xd9d2c4, 30);
     for (const G of GROUND) { const P = G.P; g.flat(P, (x, z) => roadY(x, z) - 0.07, road(0, 7), inside(G, LAKE.x, LAKE.z) ? [Array.from({ length: 48 }, (_, k) => lakeEdge(-k / 48 * TAU, 1.6))] : []); g.skirt(P.slice().reverse(), (x, z) => roadY(x, z) - 0.07, () => 3, tile(L.STONE, 0xd8d0c0, 40), true); yield; }
     // Streets: the two edges are the lines the blocks were cut with, so nothing opens at a bend.
@@ -51,10 +60,10 @@ export function* buildGround(g, city, shores = false, inward = []) {      // sho
     // Blocks: a slab with a kerb. The outer ones are lawn behind a pavement.
     for (const b of blocks) {
         const R = ccw(b.ring), skin = SKIN[b.id] || M.paving, green = GREEN[b.id], H = b.holes || [];
-        let inner = green && inset(R, green);
-        // inward (T-060): blocks beside a road that stays clear of their lawn; it begins behind the pavement along their kerb.
-        if (inward.includes(b.id)) { for (const q of inset(R, -green, true)) { const P = q.map(p => [p[0], walkY(p[0], p[1]), p[1]]); g.panel(P[0], P[1], P[2], P[3], skin); } yield; g.flat(inset(R, -green), walkY, M.grass); }
-        else if (inner && inner.length > 8) { g.flat(R, walkY, skin, [inner]); yield; g.flat(inner, walkY, M.grass); } else g.flat(R, walkY, skin, H);
+        if (green) {
+            const { ring, pavement } = lawn(R, green); for (const q of pavement) g.panel(...q.map(([x, z]) => [x, walkY(x, z), z]), skin);
+            yield; g.flat(ring, walkY, M.grass);
+        } else g.flat(R, walkY, skin, H);
         g.skirt(R, walkY, (x, z) => roadY(x, z) - 0.1, stone);
         for (const f of b.fans) for (let k = 0; k + 1 < f.bend.length; k++) { const p = [f.c, f.bend[k], f.bend[k + 1]], m = road(0, 7), up = (p[1][0] - p[0][0]) * (p[2][1] - p[0][1]) - (p[1][1] - p[0][1]) * (p[2][0] - p[0][0]) < 0 ? p : [p[0], p[2], p[1]]; g.facet(...up.map(([x, z]) => [x, roadY(x, z) - 0.002, z]), m); }
         yield;

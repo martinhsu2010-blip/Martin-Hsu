@@ -590,7 +590,7 @@ export function installWorld2({ THREE, CANNON, scene, physicsWorld, material, pr
     const waterAt = cbdFlag ? (x, z, out) => cbd?.waterAt(x, z, out) || OLD_PLAN?.waterAt(x, z, out) || UPTOWN?.waterAt(x, z, out) || water.waterAt(x, z, out) : water.waterAt;
     // T-035-1: the bay city, streamed like downtown. Alone (?bay=1) the game starts on its plaza.
     const loadBay = () => import('./bay/index.js').then(m => {
-        bay = m.installBay({ THREE, CANNON, scene, physicsWorld, profile, material: rails.material, sunVector, sunLight, bodyCap, sky, ...(PARK ? { inward: PARK.CLEAR } : {}) });
+        bay = m.installBay({ THREE, CANNON, scene, physicsWorld, profile, material: rails.material, sunVector, sunLight, bodyCap, sky });
         PLACES.teleports.push({ id: 'BAY', label: 'bay_city', x: bay.spawn[0], z: bay.spawn[1], h: 0, icon: '🌇' });
         drawLand.paint(bay.map);
         if (!cbdFlag && !flagTown) { [spawn.x, spawn.z] = bay.spawn; return bay.load(); }

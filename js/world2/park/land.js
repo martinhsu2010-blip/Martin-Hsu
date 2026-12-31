@@ -88,8 +88,6 @@ export function lineAt(l, s) { const p = along(l, s); return { ...p, y: mix(l.y[
 export function floorAt(x, z, yRef = NaN) {
     if (!holds(x, z)) return null; const g = groundAt(x, z), top = yRef === yRef ? yRef + 0.7 : Infinity, d = floorOf(x, z, top, g); return d === null ? g : Math.max(d, g);
 }
-// Blocks of Bay City whose lawn would lie on the road from the park (I14–I18): it is drawn inside of their kerb.
-export const CLEAR = ['upper', 'verge'];
 // The street through the pavement of the old town, for join() of its land.js. town: that module.
 export const joints = town => town.weave([{ ...GATE_ROAD }], [...town.STREETS]);
 export const withTown = heightAt => (x, z) => holds(x, z) ? groundAt(x, z) : heightAt(x, z);

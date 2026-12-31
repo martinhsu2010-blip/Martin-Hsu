@@ -30,7 +30,7 @@ const hash = (x, z, k) => { const s = Math.sin(x * 12.9898 + z * 78.233 + k * 37
 const basinsOf = list => list.filter(f => f.kind !== 'parts').map(f => { const o = design(f).pools.reduce((a, b) => b.y < a.y ? b : a), low = f.kind === 'steps' ? 5.75 : 0; return { x: f.x + Math.sin(f.ry) * low / 2, z: f.z + Math.cos(f.ry) * low / 2, r: f.r || 0, c: Math.cos(f.ry), s: Math.sin(f.ry), hx: f.hx, hz: (f.hz || 0) - low / 2, level: o.y, floor: f.kind === 'pool' ? WALK - 0.35 : WALK }; });
 function dropArray() { this.array = null; }
 
-export function installBay({ THREE: T, CANNON: C, scene, physicsWorld, profile = '', material = null, sunVector = null, sunLight = null, bodyCap = null, sky = null, inward = null }) {
+export function installBay({ THREE: T, CANNON: C, scene, physicsWorld, profile = '', material = null, sunVector = null, sunLight = null, bodyCap = null, sky = null }) {
     const device = profile.split('_')[0], low = profile === 'PHONE_LOW', fine = !low, size = low ? 128 : 256, nearR = low ? REACH.nearLow : REACH.near;
     const stats = { builds: 0, disposals: 0, maxSliceMs: 0, maxStep: '', planMs: 0, live: 0, peak: 0, dropped: 0, bodiesMade: 0, ready: false, sectors: 0, pending: 0, overflow: 0, triangles: 0, nearTriangles: 0, fillMs: 0, maxFillMs: 0, texture: size * 4, worker: true };
     let state = 'idle', city = null, kit = null, kept = null, renderer = null, view = null, hemi = null, clock = 0, gen = 0;
@@ -152,7 +152,7 @@ export function installBay({ THREE: T, CANNON: C, scene, physicsWorld, profile =
         yield; step = 'canal';
         kit.canal = canalMesh(T, { shared: Object.fromEntries(['uSunDir', 'uSunCol', 'uSky', 'uGround', 'uHorizon', 'uZenith', 'uNight'].map(k => [k, mats.shared[k]])), noise: kit.fountains.noise, time: kit.fountains.time, map: cityMap, mirror: mirror.glsl, kept: mats.water, shores });
         for (const m of [...kit.canal.meshes, ...kit.fountains.meshes]) add(m);
-        for (const [name, args, mat, options] of [['ground', { ...(shores ? { shores } : {}), ...(inward ? { inward } : {}) }, mats.ground, { receive: true, order: -2 }], ['works', { fine }, mats.solid, { order: -4 }], ['skyline', { fine }, mats.solid, { order: -5 }], ['shade', {}, null, { cast: true }]]) {
+        for (const [name, args, mat, options] of [['ground', shores ? { shores } : {}, mats.ground, { receive: true, order: -2 }], ['works', { fine }, mats.solid, { order: -4 }], ['skyline', { fine }, mats.solid, { order: -5 }], ['shade', {}, null, { cast: true }]]) {
             const p = yield job(name, args); step = name;
             if (name === 'ground') { const m = dress(new T.Mesh(once(geometry(T, p, EVERY)), mat), name, options); m.tris = p.index.length / 3; add(m); }
             else if (name === 'shade') { const g = once(geometry(T, p, EVERY)); const m = dress(new T.Mesh(g, mats.ghost ||= new T.MeshBasicMaterial({ colorWrite: false, depthWrite: false })), name, options); m.tris = p.index.length / 3; add(m); }

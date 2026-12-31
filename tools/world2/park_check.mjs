@@ -2,7 +2,8 @@
 // PK1 the same plan twice; list of files; PK2 roads: every end on a road of the island; PK3 paths, railway and race track: joined everywhere,
 // no dead end, no step, no water; PK4 nothing stands in their way; PK5 coverage: land within 25 m of a path, building, ride or planting (>= 85 %);
 // PK6 the island is untouched outside of the region and lies below it inside; PK7 trains and cars: over the ground, clear of paths and
-// of all that is solid (the boats of the flume lie a hand deep in their lake); PK8 the navigation of the map leads from the old town to the gate and on to Bay City; PK9 every land and every ride is there.
+// of all that is solid (the boats of the flume lie a hand deep in their lake); PK8 the navigation of the map leads from the old town to the gate and on to Bay City; PK9 every land and every ride is there;
+// PK10 the lawns of Bay City end inside of their kerb, with or without the park, and their blocks have no hole.
 // Exit code 1 if a gate fails.
 import { readdirSync, readFileSync } from 'node:fs';
 import { parkGround } from '../world_preview/park_ground.js';
@@ -65,5 +66,16 @@ for (const d of run(JOBS.plan()).value.decks) addDeck({ ...d });      // platfor
 {   // What the plan of the spec names.
     const rides = createMotion(plan.spins).list.map(r => r.id), want = ['cups', 'family', 'carousel', 'kart', 'drop', 'tubes', 'wood', 'ship', 'swing', 'steel', 'flume', 'wheel', 'bumper', 'train'], places = ['maze', 'grandstand', 'mansion', 'theatre', 'hotel', 'gate'], have = new Set(items.filter(i => i[0][0] === '@').map(i => i[0].slice(1))), count = {}; for (const i of items) count[i[0]] = (count[i[0]] || 0) + 1; const wheel = r2(WHEEL.hub + WHEEL.r);
     gate('PK9', want.every(w => rides.includes(w)) && places.every(p => have.has(p)) && wheel >= 80 && wheel <= 100, { rides: want, missingRides: want.filter(w => !rides.includes(w)), missingPlaces: places.filter(p => !have.has(p)), wheelTop: wheel, smallRides: plan.spins.length, things: count, floors: DECK_LIST.length }); }
+{   // Bay City's ground as it is drawn: a metre outside of the kerb of the four blocks with a lawn no grass, and on the block every spot covered.
+    const { buildGround } = await at('bay/ground'), { planCity } = await at('bay/plan'), { Mesh, M } = await at('bay/geo'), city = planCity(), g = new Mesh(34000), V = [], I = [], v = g.vertex, i = g.index, rows = {}; let ok = true;
+    g.vertex = function (p, nx, ny, nz, a, b, m) { V.push([p[0], p[2], m === M.grass ? 2 : m === M.paving ? 1 : 0]); return v.call(this, p, nx, ny, nz, a, b, m); }; g.index = function (k) { I.push(k); return i.call(this, k); }; for (const _ of buildGround(g, city)) void _;
+    const tris = []; for (let k = 0; k < I.length; k += 3) { const [a, b, c] = [V[I[k]], V[I[k + 1]], V[I[k + 2]]], w = (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]); if (a[2] && w < -1e-9) tris.push([a, b, c, w]); }
+    for (const id of ['crest', 'upper', 'verge', 'east']) {
+        const R = city.blocks.find(b => b.id === id).ring, near = tris.filter(t => [0, 1].every(k => Math.max(t[0][k], t[1][k], t[2][k]) > Math.min(...R.map(p => p[k])) - 9 && Math.min(t[0][k], t[1][k], t[2][k]) < Math.max(...R.map(p => p[k])) + 9));
+        const on = (x, z, kind) => near.some(([a, b, c, w]) => { if (kind && a[2] !== kind) return false; const s = ((b[0] - a[0]) * (z - a[1]) - (b[1] - a[1]) * (x - a[0])) / w, t = ((x - a[0]) * (c[1] - a[1]) - (z - a[1]) * (c[0] - a[0])) / w; return s >= -1e-6 && t >= -1e-6 && s + t <= 1 + 1e-6; });
+        let kerb = 0, outside = 0, spots = 0, bare = 0; for (let k = 0; k < R.length; k++) { const a = R[k], b = R[(k + 1) % R.length], l = hyp(b[0] - a[0], b[1] - a[1]), n = Math.ceil(l / 2); for (let q = 0; q < n; q++) for (const e of [-1, 1]) { const x = a[0] + (b[0] - a[0]) * (q + 0.5) / n - (b[1] - a[1]) / l * e, z = a[1] + (b[1] - a[1]) * (q + 0.5) / n + (b[0] - a[0]) / l * e; if (P.inRing(R, x, z)) continue; kerb++; if (on(x, z, 2)) outside++; } }
+        for (let x = Math.min(...R.map(p => p[0])); x < Math.max(...R.map(p => p[0])); x += 2) for (let z = Math.min(...R.map(p => p[1])); z < Math.max(...R.map(p => p[1])); z += 2) if (P.inRing(R, x, z)) { spots++; if (!on(x, z)) bare++; }
+        ok &&= kerb > 80 && spots > 300 && !outside && !bare; rows[id] = { kerb, grassOutside: outside, spots, bare }; }
+    gate('PK10', ok, rows); }
 void before; void levelled;
 console.log(out.every(Boolean) ? 'ALL PASS' : `${out.filter(v => !v).length} FAILED`); process.exit(out.every(Boolean) ? 0 : 1);
