@@ -4,16 +4,19 @@
 // One height field H on the 4 m grid of the island, as in ../hill/land.js: at the rim it is the island's own ground, inside the old
 // roads are smoothed away, squares and buildings stand level, paths, roads and rails lie on beds. Where the park draws its ground
 // (`mask` > 0) the island's terrain lies below it.
-import { REGION, BOX, inRing, toRing, clamp, mix, ss, LINES, lineOf, near, halfOf, PLAZAS, SITES, SITE, offSite, LAKES, RIVER, POOL, SPLASH, offEllipse, offRiver, offPool, off, along, nearestOn, landAt, REMOVE, TRIM, MOUTHS, TOWN_EDGE, GATE_ROAD, PARKING, RAIL_HALF } from './plan.js';
+import { SHORES, bedAt, WATER_DROP, REGION, BOX, inRing, toRing, clamp, mix, ss, LINES, lineOf, near, halfOf, PLAZAS, SITES, SITE, offSite, LAKES, RIVER, POOL, SPLASH, offEllipse, offRiver, offPool, off, along, nearestOn, landAt, REMOVE, TRIM, MOUTHS, TOWN_EDGE, GATE_ROAD, PARKING, RAIL_HALF } from './plan.js';
 import { floorOf } from './decks.js';
 
 export { REGION, BOX, inRing, toRing };
-export const FILES = ['plan', 'land', 'decks', 'kit', 'shapes', 'tracks', 'motion', 'machines', 'houses', 'things', 'layout', 'ground', 'signs', 'leaves', 'solids', 'material', 'show', 'sound', 'jobs', 'worker', 'index'].map(f => 'park/' + f + '.js').concat('forest/random.js', 'forest/trees.js', 'forest/paint.js', 'hill/trees.js', 'hill/paint.js', 'tokyo/arena.js', 'cbd/material.js', 'bay/material.js');
+export const FILES = ['plan', 'land', 'decks', 'kit', 'shapes', 'tracks', 'motion', 'machines', 'houses', 'things', 'layout', 'ground', 'shore', 'rocks', 'castle', 'landmarks', 'signs', 'leaves', 'solids', 'material', 'show', 'sound', 'jobs', 'worker', 'index'].map(f => 'park/' + f + '.js').concat('forest/random.js', 'forest/trees.js', 'forest/paint.js', 'hill/trees.js', 'hill/paint.js', 'tokyo/arena.js', 'cbd/material.js', 'bay/material.js');
 const hyp = Math.hypot; export const S = 4, G = { x0: BOX[0], z0: BOX[1], step: S, nx: (BOX[2] - BOX[0]) / S + 1, nz: (BOX[3] - BOX[1]) / S + 1 };
 export const land = { H: null, mask: null, level: {}, digMs: 0 };
 const cellOf = (x, z) => { const u = (x - G.x0) / S, v = (z - G.z0) / S; return u >= 0 && v >= 0 && u < G.nx - 1 && v < G.nz - 1; };
 const read = (A, x, z) => { const u = (x - G.x0) / S, v = (z - G.z0) / S, i = Math.floor(u), j = Math.floor(v), a = u - i, b = v - j, k = j * G.nx + i, p = A[k], q = A[k + G.nx + 1]; return a > b ? p + (A[k + 1] - p) * a + (q - A[k + 1]) * b : p + (A[k + G.nx] - p) * b + (q - A[k + G.nx]) * a; };      // the triangles of the picture
-export const groundAt = (x, z) => read(land.H, clamp(x, G.x0, BOX[2] - 0.01), clamp(z, G.z0, BOX[3] - 0.01)), maskAt = (x, z) => cellOf(x, z) ? read(land.mask, x, z) : -99, holds = (x, z) => land.H !== null && maskAt(x, z) > 0;
+// The field H is the ground without its lakes; the bed of each is a smooth hollow in it (plan.js). NEAR: by cell, which one is near.
+const NEAR = (() => { const A = new Uint8Array(G.nx * G.nz); SHORES.forEach((s, n) => { for (let j = 0; j < G.nz - 1; j++) { const z = G.z0 + (j + 0.5) * S; if (Math.abs(z - s.e.z) > s.e.rz + 8) continue; for (let i = 0; i < G.nx - 1; i++) { const x = G.x0 + (i + 0.5) * S; if (Math.abs(x - s.e.x) <= s.e.rx + 8 && s.at(x, z) < 5) A[j * G.nx + i] = n + 1; } } }); return A; })();
+export function hollow(x, z) { const n = NEAR[Math.floor((z - G.z0) / S) * G.nx + Math.floor((x - G.x0) / S)]; if (!n) return 0; const s = SHORES[n - 1], d = s.at(x, z); return d < 0 ? bedAt(-d, s.deep) : 0; }
+export const groundAt = (x, z) => { x = clamp(x, G.x0, BOX[2] - 0.01); z = clamp(z, G.z0, BOX[3] - 0.01); return read(land.H, x, z) - hollow(x, z); }, maskAt = (x, z) => cellOf(x, z) ? read(land.mask, x, z) : -99, holds = (x, z) => land.H !== null && maskAt(x, z) > 0;
 
 // ---- the roads of the island: some go, some end a few metres inside. net: { roads, junctions, decks }.
 export function cut(net, terrain = null) {
@@ -59,11 +62,8 @@ export function dig(terrain, townAt = null) {
     for (let j = 0, k = 0; j < nz; j++) for (let i = 0; i < nx; i++, k++) { if (M[k] <= 0) continue; for (const s of pads) { const e = offSite(s, X(i), Z(j)); if (e < 5 && !(off(X(i), Z(j), 'road rail') < 5)) H[k] = mix(level[s.id], H[k], ss((e - 1) / 4)); } }
     // The main street and the railway cross at one level.
     { const c = [-100, 1474], y = read(H, ...c); for (let j = 0, k = 0; j < nz; j++) for (let i = 0; i < nx; i++, k++) { const d = hyp(X(i) - c[0], Z(j) - c[1]); if (d < 18) H[k] = mix(y, H[k], ss((d - 9) / 9)); } }
-    // Water: the level is a hand below the rim, the bed falls from the shore in one slope through it: a jump there would
-    // show the squares of the grid as teeth.
-    const wet = (id, at, y, deep, run) => { level[id + 'Water'] = y - 0.28; for (let j = 0, k = 0; j < nz; j++) for (let i = 0; i < nx; i++, k++) { const d = at(X(i), Z(j)); if (d > 6) continue; H[k] = d > 3 ? Math.max(H[k], y - 0.02) : d > 0 ? Math.min(y, y - 0.28 + 0.3 * d) : y - 0.28 - Math.max(Math.min(-0.3 * d, 0.9, deep), deep * ss((-d - 1) / run)); } };
-    for (const l of LAKES) wet(l.id, (x, z) => offEllipse(l, x, z), l.id === 'centre' ? level.lake : level.flume, l.deep, 5);
-    wet('river', offRiver, level.river, RIVER.deep, 3); wet('splash', (x, z) => offEllipse(SPLASH, x, z), level.river, SPLASH.deep, 3);
+    // Water: the level is a hand below the rim; the ground round it is level with the rim, the bed is a hollow of its own (hollow()).
+    for (const s of SHORES) { const y = level[{ centre: 'lake', splash: 'river' }[s.id] || s.id]; level[s.id + 'Water'] = y - WATER_DROP; for (let j = 0, k = 0; j < nz; j++) for (let i = 0; i < nx; i++, k++) { const d = s.at(X(i), Z(j)); if (d < 11) H[k] = d < 6 ? y : mix(y, H[k], ss((d - 6) / 5)); } }
     level.poolWater = level.pool - 0.3; for (let j = 0, k = 0; j < nz; j++) for (let i = 0; i < nx; i++, k++) { const x = X(i), z = Z(j); if (offPool(x, z) < -0.5) H[k] = level.pool - POOL.deep * ss((z - POOL.z + POOL.hz) / (2 * POOL.hz) * 1.25) - 0.02; }
     for (let k = 0; k < K; k++) if (M[k] <= 0) H[k] = Own[k];
     // The way in from the old town starts at the level of its carriageway.
@@ -74,7 +74,8 @@ export function dig(terrain, townAt = null) {
     // The island's own terrain lies below: the lowest ground within reach of a coarse ring of the clipmap, less near the rim;
     // hardly at all where a road crosses the rim, or wheels would feel a dip there.
     const least = (A, n) => { const a = new Float32Array(K), b = new Float32Array(K); for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) { let v = 1e9; for (let q = Math.max(0, i - n); q <= Math.min(nx - 1, i + n); q++) v = Math.min(v, A[j * nx + q]); a[j * nx + i] = v; } for (let i = 0; i < nx; i++) for (let j = 0; j < nz; j++) { let v = 1e9; for (let q = Math.max(0, j - n); q <= Math.min(nz - 1, j + n); q++) v = Math.min(v, a[q * nx + i]); b[j * nx + i] = v; } return b; };
-    const L = [H, least(H, 1), least(H, 2), least(H, 4), least(H, 8), least(H, 16)];
+    const F0 = H.slice(); for (let j = 0, k = 0; j < nz - 1; j++, k++) for (let i = 0; i < nx - 1; i++, k++) F0[k] -= hollow(X(i), Z(j));
+    const L = [F0, least(F0, 1), least(F0, 2), least(F0, 4), least(F0, 8), least(F0, 16)];
     for (let j = 0, k = 0; j < nz; j++) for (let i = 0; i < nx; i++, k++) { const m = M[k]; if (m <= 0) continue; if (H[k] < 0.4) { heights[node(i, j)] = clamp(Math.floor((Math.min(Own[k], H[k]) - 0.3 - offset) / quantum), -32768, 32767); continue; } const n = m < 7 ? 1 : m < 13 ? 2 : m < 24 ? 3 : m < 48 ? 4 : 5, drop = m < 6 && MOUTHS.some(q => Math.abs(X(i) - q.x) < 9 && Math.abs(Z(j) - q.z) < q.half + 5) ? 0.04 : Math.min(3, 0.3 * m), y = Math.max(0.35, Math.min(H[k], drop < 0.1 ? 1e9 : L[n][k]) - drop); heights[node(i, j)] = clamp(Math.round((y - offset) / quantum), -32768, 32767); }
     land.digMs = performance.now() - t0; return land;
 }
@@ -93,12 +94,12 @@ export const joints = town => town.weave([{ ...GATE_ROAD }], [...town.STREETS]);
 export const withTown = heightAt => (x, z) => holds(x, z) ? groundAt(x, z) : heightAt(x, z);
 
 // ---- water: lakes, river, pools. The sea at the south rim is the island's own.
-const bodies = [['centre', (x, z) => offEllipse(LAKES[0], x, z)], ['flume', (x, z) => offEllipse(LAKES[1], x, z)], ['river', offRiver], ['splash', (x, z) => offEllipse(SPLASH, x, z)], ['pool', offPool]];
+const bodies = [...SHORES.map(s => [s.id, s.at, -0.05]), ['pool', offPool, -0.4]];
 export function joinWater(water) {
     const sea = water.waterAt;
     water.waterAt = function (x, z, out) {
         if (!holds(x, z)) return sea(x, z, out); const g = groundAt(x, z); if (g < 0.2) return sea(x, z, out);
-        for (const [id, at] of bodies) { if (at(x, z) > -0.4) continue; const level = land.level[id + 'Water'], f = floorOf(x, z, Infinity, g); if (g >= level || f !== null && f > level) return null; const o = out || { flow: [0, 0] }; if (!o.flow) o.flow = [0, 0]; o.level = level; o.depth = level - g; o.kind = 'river'; if (id === 'river') { const u = x - RIVER.x, v = z - RIVER.z, l = hyp(u, v) || 1; o.flow[0] = -v / l * 0.7; o.flow[1] = u / l * 0.7; } else o.flow[0] = o.flow[1] = 0; return o; }
+        for (const [id, at, from] of bodies) { if (at(x, z) > from) continue; const level = land.level[id + 'Water'], f = floorOf(x, z, Infinity, g); if (g >= level || f !== null && f > level) return null; const o = out || { flow: [0, 0] }; if (!o.flow) o.flow = [0, 0]; o.level = level; o.depth = level - g; o.kind = 'river'; if (id === 'river') { const u = x - RIVER.x, v = z - RIVER.z, l = hyp(u, v) || 1; o.flow[0] = -v / l * 0.7; o.flow[1] = u / l * 0.7; } else o.flow[0] = o.flow[1] = 0; return o; }
         return null;
     };
 }

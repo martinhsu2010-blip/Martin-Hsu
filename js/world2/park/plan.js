@@ -47,13 +47,13 @@ const P = (land, half, ...pts) => ({ land, half, pts: curve(pts) });
 export const PATHS = [
     P(GARDEN, 11, [-100, 1424], [-100, 1505], [-112, 1600]),      // the main street
     P(GARDEN, 7.5, [-112, 1610], [-190, 1580], [-262, 1580]), P(GARDEN, 7.5, [-112, 1610], [-30, 1548], [70, 1520]), P(GARDEN, 8, [-112, 1610], [50, 1622], [150, 1645], [230, 1668]),
-    P(GARDEN, 7.5, [230, 1668], [196, 1708], [120, 1726], [40, 1716], [-40, 1730], [-96, 1704], [-112, 1610]), P(GARDEN, 7, [96, 1726], [90, 1790], [76, 1870], [70, 1990]),
+    P(GARDEN, 7.5, [230, 1668], [196, 1708], [120, 1726], [40, 1716], [-40, 1730], [-82, 1716], [-103, 1698], [-111, 1668], [-112, 1610]), P(GARDEN, 7, [96, 1726], [90, 1790], [76, 1870], [70, 1990]),
     P(GARDEN, 7, [70, 1520], [150, 1505], [244, 1508], [298, 1552], [300, 1612], [230, 1668]),
     P(SPEED, 7, [-262, 1580], [-326, 1650], [-330, 1750]), P(GARDEN, 7, [-330, 1750], [-240, 1752], [-150, 1744], [-96, 1704]), P(SPEED, 7, [-262, 1580], [-370, 1598], [-440, 1622]),
-    P(FAIRY, 7, [-262, 1580], [-334, 1534], [-430, 1545]), P(FAIRY, 7, [-430, 1545], [-386, 1496], [-326, 1473], [-230, 1472], [-160, 1490], [-103, 1530]), P(FAIRY, 6.5, [-430, 1545], [-486, 1558], [-516, 1584], [-506, 1614], [-440, 1622]),
+    P(FAIRY, 7, [-262, 1580], [-334, 1534], [-430, 1545]), P(FAIRY, 7, [-430, 1545], [-386, 1496], [-326, 1473], [-230, 1472], [-160, 1480], [-101, 1484]), P(FAIRY, 6.5, [-430, 1545], [-486, 1558], [-516, 1584], [-506, 1614], [-440, 1622]),
     P(WATER, 7, [-330, 1750], [-338, 1804], [-396, 1826], [-462, 1846], [-478, 1898], [-450, 1948], [-385, 1964], [-322, 1964], [-284, 1998], [-256, 2040], [-176, 2084], [-60, 2112]), P(WATER, 6, [-338, 1804], [-304, 1846], [-296, 1900], [-322, 1964]), P(WATER, 4, [-478, 1898], [-440, 1906], [-385, 1918], [-335, 1908], [-296, 1900]),
     P(WEST, 7, [-60, 2112], [-14, 2050], [70, 1990], [150, 2004], [240, 2008], [336, 1975]), P(WEST, 7, [-60, 2112], [14, 2200], [140, 2216], [256, 2202], [318, 2110], [336, 1975]),
-    P(GARDEN, 4.5, [70, 1520], [48, 1486], [10, 1478], [-46, 1492], [-101, 1514]),
+    P(GARDEN, 4.5, [70, 1520], [48, 1486], [10, 1478], [-46, 1484], [-101, 1487]),
     P(FUTURE, 7, [336, 1975], [335, 1880], [314, 1800], [290, 1728], [230, 1668]),
     P(GARDEN, 13, [-100, 1377.5], [-100, 1424])      // the forecourt, from the crossing to the gate
 ];
@@ -67,7 +67,7 @@ export const RAIL = curve([[-100, 1474], [-180, 1458], [-270, 1442], [-360, 1450
 export const RAIL_HALF = 2.4, STATIONS = [{ id: 'north', x: 10, z: 1462, side: 1, name: 'MAIN STREET STATION' }, { id: 'south', x: 60, z: 2237, side: -1, name: 'FRONTIER STATION' }];
 
 // ---- water: ellipses [id, x, z, rx, rz]; the level is that of the rim (land.js).
-export const LAKES = [{ id: 'centre', x: -35, z: 1668, rx: 46, rz: 27, deep: 1.3 }, { id: 'flume', x: 186, z: 1878, rx: 44, rz: 28, deep: 0.9 }];
+export const LAKES = [{ id: 'centre', x: -35, z: 1668, rx: 46, rz: 27, deep: 1.3 }, { id: 'flume', x: 186, z: 1878, rx: 44, rz: 28, deep: 0.9 }, { id: 'creek', x: 6, z: 2066, rx: 18, rz: 11, deep: 0.8 }];
 export const RIVER = { x: -385, z: 1893, rx: 66, rz: 50, wide: 13, deep: 0.9 };      // the lazy river: a ring whose outer rim is the ellipse
 export const POOL = { x: -354, z: 2005, hx: 33, hz: 19, deep: 1.7 };      // wave pool: deep in the south, a beach in the north
 export const SPLASH = { x: -362, z: 1886, rx: 13, rz: 10, deep: 0.8 };      // where the slides end
@@ -78,11 +78,15 @@ export const KART_HALF = 5, KART = curve([[-568, 1672], [-480, 1656], [-408, 168
 // ---- rides and large buildings: a foot that is levelled [x, z, half x, half z, turn], and what stands there.
 export const SITES = [
     ['gate', -100, 1424, 41, 41], ['centre', -112, 1610, 60, 60], ['ferris', 230, 1668, 58, 58], ['carousel', -262, 1580, 38, 38], ['tower', -330, 1750, 34, 34], ['bumper', 70, 1520, 40, 40], ['teacups', -430, 1545, 29, 29], ['mansion', -60, 2112, 32, 32], ['swing', 336, 1975, 29, 29], ['ship', 335, 1880, 32, 32],
-    ['house', -84, 2160, 30, 20, 0, 1], ['maze', -568, 1595, 35, 33, 0, 1], ['family', -262, 1512, 36, 23, 0, 1], ['kart', -500, 1738, 120, 94], ['stand', -470, 1637, 27, 7, 0, 1], ['river', -385, 1893, 72, 56], ['pool', -354, 2005, 40, 26, 0, 1], ['hotel', 214, 1558, 46, 24, 0, 1], ['stage', 344, 1768, 27, 27], ['wood', 150, 2108, 60, 40], ['station', 40, 1749, 26, 10, 0, 1], ['flume', 186, 1878, 50, 34], ['landing', 152, 1757, 16, 10, 0, 1], ['lake', -35, 1668, 54, 35], ['loop', -196, 1789, 44, 13], ['parking', -100, 1337, 116, 21, 0, 1], ['north', 10, 1462, 18, 8, 0, 1], ['south', 60, 2237, 18, 8, 0, 1]
+    ['house', -84, 2160, 30, 20, 0, 1], ['maze', -568, 1595, 35, 33, 0, 1], ['family', -262, 1512, 36, 23, 0, 1], ['kart', -500, 1738, 120, 94], ['stand', -470, 1637, 27, 7, 0, 1], ['river', -385, 1893, 72, 56], ['pool', -354, 2005, 40, 26, 0, 1], ['hotel', 214, 1558, 46, 24, 0, 1], ['stage', 344, 1768, 27, 27], ['wood', 150, 2108, 60, 40], ['station', 40, 1749, 26, 10, 0, 1], ['flume', 186, 1878, 50, 34], ['landing', 152, 1757, 16, 10, 0, 1], ['lake', -35, 1668, 54, 35], ['loop', -196, 1789, 44, 13], ['parking', -100, 1337, 116, 21, 0, 1], ['north', 10, 1462, 18, 8, 0, 1], ['south', 60, 2237, 18, 8, 0, 1],
+    ['tree', -345, 1508, 13, 13], ['start', -383, 1722, 10, 10], ['spire', 286, 1818, 11, 11], ['glass', 112, 1702, 19, 10, 0, 1], ['creek', 6, 2066, 26, 18]
 ].map(([id, x, z, hx, hz, a = 0, box = 0]) => ({ id, x, z, hx, hz, a, box }));
 export const SITE = Object.fromEntries(SITES.map(s => [s.id, s]));
 // Metres outside a site (negative inside).
 export function offSite(s, x, z) { const u = Math.abs(x - s.x), v = Math.abs(z - s.z); if (s.box) { const a = u - s.hx, b = v - s.hz; return a > 0 && b > 0 ? hyp(a, b) : Math.max(a, b); } const q = hyp(u / s.hx, v / s.hz); return (q - 1) * Math.min(s.hx, s.hz) * (q < 1 ? 1 : hyp(u, v) / (q * Math.min(s.hx, s.hz) || 1)); }
+// ---- the landmarks (stage A2): the castle at the end of the main street, its front to the north; the figure of Twinkle in the garden behind it;
+// a mountain for the frontier, rocks for the lagoon. Falls: [x, z of the foot, half width, reach of the foam], along x.
+export const CASTLE = { x: -111, z: 1628, hx: 35, hz: 17 }, HEART = { x: -136, z: 1658 }, FALLS = [[-364, 1858.6, 3.2, 5], [-355, 1878.8, 2.4, 4], [8, 2074.4, 4, 6]];
 export const FIREWORKS = { x: -35, z: 1668, from: 20.5, to: 21.5 };      // hours of the game
 
 // ---- how far a place is from paths, roads and rails: pieces of all lines by squares of 16 m.
@@ -122,4 +126,12 @@ export function nearestOn(l, x, z) { let b = 1e9, s = 0; for (let i = 0; i < l.p
 export const offEllipse = (e, x, z) => { const u = (x - e.x) / e.rx, v = (z - e.z) / e.rz, q = hyp(u, v); if (q < 1e-6) return -Math.min(e.rx, e.rz); const g = hyp(u / e.rx, v / e.rz) / q; return (q - 1) / g; };
 export const offRiver = (x, z) => { const o = offEllipse(RIVER, x, z); return Math.abs(o + RIVER.wide / 2) - RIVER.wide / 2; };
 export const offPool = (x, z) => Math.max(Math.abs(x - POOL.x) - POOL.hx, Math.abs(z - POOL.z) - POOL.hz);
-export function offWater(x, z) { return Math.min(offEllipse(LAKES[0], x, z), offEllipse(LAKES[1], x, z), offRiver(x, z), offPool(x, z), offEllipse(SPLASH, x, z)); }
+export function offWater(x, z) { return Math.min(offEllipse(LAKES[0], x, z), offEllipse(LAKES[1], x, z), offEllipse(LAKES[2], x, z), offRiver(x, z), offPool(x, z), offEllipse(SPLASH, x, z)); }
+// Lakes, pools and the river have a shore: a smooth line, the same for the picture (shore.js), for feet and wheels (land.js) and for the gate `water`.
+// at: metres outside of it; ways: [ellipse, metres from its rim] of each of its lines; bank: 1 stone coping, 0 stones and reeds.
+const lake = (l, bank) => ({ id: l.id, e: l, deep: l.deep, bank, at: (x, z) => offEllipse(l, x, z), lines: [[l, 0, 1]] });
+export const SHORES = [lake(LAKES[0], 1), lake(LAKES[1], 0), lake(LAKES[2], 0), { id: 'river', e: RIVER, deep: RIVER.deep, bank: 1, at: offRiver, lines: [[RIVER, 0, 1], [RIVER, -RIVER.wide, -1]] }, { ...lake(SPLASH, 1), id: 'splash' }];
+// The place at the angle t, d metres outside of the rim of an ellipse as offEllipse() counts them.
+export function onRim(e, t, d = 0) { const c = Math.cos(t), s = Math.sin(t), k = hyp(c / e.rx, s / e.rz), g = hyp(c / e.rx / e.rx, s / e.rz / e.rz) / k, r = (1 + d * g) / k; return [e.x + c * r, e.z + s * r]; }
+// How far the bed lies below the rim, t metres inside of the shore: WATER_DROP to the water, then a slope.
+export const WATER_DROP = 0.28, bedAt = (t, deep) => t <= 0 ? 0 : t < 0.2 ? 1.5 * t : Math.min(deep + WATER_DROP, 0.3 + (t - 0.2) * 0.42);
