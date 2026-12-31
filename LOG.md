@@ -300,3 +300,4 @@
 2026-12-30: T-059 desert spec and concept pictures (D-430).
 2026-12-30: T-060 theme park spec and concept pictures (D-431).
 2026-12-30: released vh-2026-12-30-03: northwest desert stage A behind ?desert=1 (#632, D-432).
+2026-12-30: released vh-2026-12-30-04: desert stage A fixes (#635, D-433).
