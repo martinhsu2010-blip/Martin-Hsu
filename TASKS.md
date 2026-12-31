@@ -1083,3 +1083,5 @@ vh-2026-12-30-04 (D-433): T-059 stage A fixes (#635) released; owner phone test 
 vh-2026-12-31-01 (D-434): desert stage A on by default. Stage B (places) not started.
 
 vh-2026-12-31-02 (D-435): T-060 stage A (#634) released behind ?park=1; owner phone test open. Stages B (riding), C (visitors), D (money, games) after it.
+
+T-060 stage A2 (D-436): spec written (`specs/T-060-a2-claude-impl-prompt.md`), not started. Stage B (riding) after it.
