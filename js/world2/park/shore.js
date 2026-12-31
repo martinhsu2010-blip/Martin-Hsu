@@ -8,7 +8,7 @@ import { bridges } from './machines.js';
 import { tracks } from './tracks.js';
 import { boulder } from './rocks.js';
 const dice = (i, k = 0) => { const v = Math.sin(i * 127.1 + k * 311.7 + 4.7) * 43758.5453; return v - Math.floor(v); };
-export const TONES = { centre: 0x2f97a8, flume: 0x2f7f7c, creek: 0x37807a, river: 0x2fb4c8, splash: 0x35bccb, pool: 0x33b6cc };
+export const TONES = { centre: 0x1f6d90, flume: 0x24686c, creek: 0x2c6b66, river: 0x1f8cb0, splash: 0x2699b8, pool: 0x2493b8 };
 const STEP = [2.2, 3.6, 8], SECTORS = { centre: 6, flume: 6, creek: 3, river: 10, splash: 2 }, shoreOf = id => SHORES.find(s => s.id === id);
 // Angles along a line, so that a whole number of sectors fits every form: the corners of a coarse form are corners of the fine one.
 const count = (e, lod) => { const len = Math.PI * (3 * (e.rx + e.rz) - Math.sqrt((3 * e.rx + e.rz) * (e.rx + 3 * e.rz))); return Math.max(24, Math.ceil(len / STEP[lod] / 60) * 60); };
