@@ -6,11 +6,14 @@ import { layout, forgetLayout, floors } from './layout.js';
 import * as M from './machines.js';
 import * as H from './houses.js';
 import { MAKE, bed, strip, oval, BLOOMS } from './things.js';
-import { chart, lightOf, tile, tiles, water, WATERS, waterBox, marks, mark } from './ground.js';
+import { chart, lightOf, tile, tiles, WATERS, waterBox, marks, mark } from './ground.js';
+import { water, bank, banks } from './shore.js';
 import { trees, shapes, FORMS } from './leaves.js';
 import { createMotion, WHEEL } from './motion.js';
 import { solids } from './solids.js';
 import { heart } from './show.js';
+import { castleParts, beds } from './castle.js';
+import { landmarkParts } from './landmarks.js';
 import { paintHill, paintNoise } from '../hill/paint.js';
 import { paintFar } from '../forest/paint.js';
 import { BOX, TAU, PLAZA } from './plan.js';
@@ -19,15 +22,15 @@ import { paintSigns } from './signs.js';
 // GROVE: trees come in smaller squares than things; the fine form of 48 m of wood (93,000 vertices) found no room between the others (PK11).
 export const CLASS = { GROUND: 0, RIDE: 1, THINGS: 2, TREES: 3, FLAT: 4 }, SQUARE = 48, GROVE = 24;
 let P = null, lit = null, table = null; export function forgetPark(all = true) { if (!all) { lit = null; return; } P = null; lit = null; table = null; forgetLayout(); }
-const HEIGHT = { shop: 13, saloon: 10, watertower: 12.5, mushroom: 7, cottage: 8, garage: 6, pod: 8.5, prism: 8, gazebo: 8, tiki: 7, court: 7, stall: 7, spin: 7.5, arch: 9, garland: 6, lamp: 7.5, garden: 5.5, topiary: 5.5, playground: 7, balloons: 6 };
+const HEIGHT = { shop: 17, saloon: 10, watertower: 12.5, mushroom: 7, cottage: 8, garage: 6, pod: 8.5, prism: 8, gazebo: 8, tiki: 7, court: 7, stall: 7, spin: 7.5, arch: 9, garland: 6, lamp: 7.5, garden: 5.5, topiary: 5.5, playground: 7, balloons: 6 };
 // The list of all parts. Each: { box, kind, build(K, lod) }.
 function* parts() {
-    if (table) return table; const out = [], L = layout(); yield; for (const t of tiles()) out.push({ kind: CLASS.GROUND, box: t.box, build: (K, lod) => tile(K, t.id, lod) }); for (const id of WATERS) out.push({ kind: CLASS.FLAT, box: waterBox(id), build: (K, lod) => water(K, id, lod) }); for (const m of marks()) out.push({ kind: CLASS.FLAT, box: m.box, build: (K, lod) => mark(K, m, lod) }); yield;
-    for (const p of M.parts()) out.push({ kind: CLASS.RIDE, box: p.box, build: p.build }); yield;
+    if (table) return table; const out = [], L = layout(); yield; for (const t of tiles()) out.push({ kind: CLASS.GROUND, box: t.box, build: (K, lod) => tile(K, t.id, lod) }); for (const id of WATERS) out.push({ kind: CLASS.GROUND, box: waterBox(id), build: (K, lod) => water(K, id, lod) }); for (const m of marks()) out.push({ kind: CLASS.FLAT, box: m.box, build: (K, lod) => mark(K, m, lod) }); for (const b of banks()) out.push({ kind: CLASS.RIDE, box: b.box, build: (K, lod) => bank(K, b, lod) }); yield;
+    for (const p of M.parts()) out.push({ kind: CLASS.RIDE, box: p.box, build: p.build }); for (const p of [...castleParts(), ...landmarkParts()]) out.push({ kind: CLASS.RIDE, box: p.box, build: p.build }); yield;
     const squares = new Map(), put = (map, x, z, v, m = SQUARE) => { const k = Math.floor((x - BOX[0]) / m) + 1000 * Math.floor((z - BOX[1]) / m); let s = map.get(k); if (!s) map.set(k, s = []); s.push(v); }, grow = (B, x, y, z, r, h) => { B[0] = Math.min(B[0], x - r); B[1] = Math.min(B[1], y - 3); B[2] = Math.min(B[2], z - r); B[3] = Math.max(B[3], x + r); B[4] = Math.max(B[4], y + h); B[5] = Math.max(B[5], z + r); }, none = () => [1e9, 1e9, 1e9, -1e9, -1e9, -1e9];
-    for (const i of L.items) { const [type, x, y, z, a, args] = i; if (type[0] !== '@') { put(squares, x, z, i); continue; } const id = type.slice(1), box = none(), r = { gate: 38, hotel: 47, mansion: 26, grandstand: 28, theatre: 28, maze: 38, heart: 14 }[id], h = { gate: 32, hotel: 48, mansion: 34, grandstand: 15, theatre: 15, maze: 10, heart: 16 }[id]; grow(box, x, y, z, r, h); const f = id === 'heart' ? heart : H[id]; out.push({ kind: CLASS.RIDE, box, build(K, lod) { K.push(x, y, z, a); f(K, lod, args, local(x, y, z, a)); K.pop(); } }); }
+    for (const i of L.items) { const [type, x, y, z, a, args] = i; if (type[0] !== '@') { put(squares, x, z, i); continue; } const id = type.slice(1), box = none(), r = { gate: 38, hotel: 47, mansion: 26, grandstand: 28, theatre: 28, maze: 38, heart: 14, beds: 14 }[id], h = { gate: 32, hotel: 48, mansion: 34, grandstand: 15, theatre: 15, maze: 10, heart: 16, beds: 6 }[id]; grow(box, x, y, z, r, h); const f = id === 'heart' ? heart : id === 'beds' ? beds : H[id]; out.push({ kind: CLASS.RIDE, box, build(K, lod) { K.push(x, y, z, a); f(K, lod, args, local(x, y, z, a)); K.pop(); } }); }
     for (const list of squares.values()) { const box = none(); for (const [type, x, y, z, , a] of list) grow(box, x, y, z, type === 'shop' ? 7 : type === 'arch' || type === 'garland' ? a.w + 1.5 : Math.hypot(MAKE[type].hx, MAKE[type].hz), HEIGHT[type] || 4); out.push({ kind: CLASS.THINGS, box, build(K, lod) { for (const [type, x, y, z, a, args] of list) { K.push(x, y, z, a); MAKE[type].build(K, lod, args, local(x, y, z, a)); K.pop(); } } }); }
-    const groves = new Map(); for (const t of L.trees) put(groves, t[0], t[2], t, GROVE); const { boxes } = shapes(); for (const list of groves.values()) { const box = none(); for (const t of list) grow(box, t[0], t[1], t[2], boxes[t[3]][0] * t[4] * 1.42, boxes[t[3]][1] * t[4]); out.push({ kind: CLASS.TREES, box, build: (K, lod) => trees(K, list, lod, lit) }); }
+    const groves = new Map(); for (const t of L.trees) put(groves, t[0], t[2], t, GROVE); const { boxes } = shapes(); for (const l of groves.values()) for (let k = 0, m = Math.ceil(l.length / 7); k < m; k++) { const list = l.filter((_, i) => Math.floor(i * m / l.length) === k), box = none(); for (const t of list) grow(box, t[0], t[1], t[2], boxes[t[3]][0] * t[4] * 1.42, boxes[t[3]][1] * t[4]); out.push({ kind: CLASS.TREES, box, build: (K, lod) => trees(K, list, lod, lit) }); }
     return table = out;
 }
 const local = (x, y, z, a) => { const c = Math.cos(a), s = Math.sin(a); return (u, v) => groundAt(x + u * c + v * s, z - u * s + v * c) - y; };

@@ -35,7 +35,8 @@ export function landmarks({world, language}) {
         // T-059 stage B (?places=1): one arrives on the pavement across from the saloon, facing it.
         ['desertPlaces','dust','塵溪鎮主街','Dust Creek Main Street',11,-477,-1531,-469.5,-1501.5],
         // T-060: one arrives on the forecourt before the gate.
-        ['park','wheel','星光樂園','Starlight Park',10,-100,1424,-100,1392]
+        ['park','wheel','星光樂園','Starlight Park',10,-100,1424,-100,1392],
+        ['park','castle','星光城堡','Starlight Castle',10,-111,1628,-106,1572]
     ];
     return rows.filter(([area,key]) => world[area] && (key !== 'stadium' ||
         world.PLACES.teleports.some(t => t.id === 'STADIUM'))).map(([,key,zh,en,d,x,z,ax,az]) => ({
