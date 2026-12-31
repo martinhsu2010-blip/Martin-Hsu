@@ -9,7 +9,7 @@ import { T as TRADE } from '../../shops.js';
 import { wideUv, tallUv, bigUv, boardUv, sheetUv, posterUv, nameUv, filmUv } from './signs.js';
 
 export { tile, mapped, dyed, light, shine, wall, pane, sign, screen, room, detail, pick, lin, random, L, S, Kit, P, CUT, TRADE, wideUv, tallUv, bigUv, boardUv, sheetUv, posterUv, nameUv, filmUv };
-export const { facade, onSide, grid, plinth, gable, hip, flatRoof, chimney, cornice, stoop, rail, railZ, post, lamp, flowers, glass, under, cut, cutUv, paint, wheelX, F, WHITE, IRON, CON, BRICK, WOOD, STEEL, RUBBER, WARM, TAU, hyp } = P;
+export const { facade, onSide, grid, plinth, gable, hip, flatRoof, chimney, cornice, stoop, rail, railZ, lamp, flowers, glass, under, cut, cutUv, paint, wheelX, F, WHITE, IRON, CON, BRICK, WOOD, STEEL, RUBBER, WARM, TAU, hyp } = P;
 export const RUST = tile(L.PLASTER, 0x8a4a28, 9), TIN = tile(L.SHUTTER, 0xb4b0a6, 12), PLANKS = tile(L.TIMBER, 0x9a7148, 14), OLD = tile(L.TIMBER, 0x8a7a66, 12), CHROME = shine(0xd8dde0, 150), NIGHT = 0x14181d, DIRT = tile(L.SAND, 0xc89058, 30), ROCK = tile(L.GRAVEL, 0xc0805a, 40), TEAL = 0x2f8f8a;
 export const LOOKS = { false: [L.CLAP, 14], clap: [L.CLAP, 14], stone: [L.STONE, 18], brick: [L.BRICK, 20], adobe: [L.PLASTER, 30], deco: [L.PLASTER, 26], metal: [L.SHUTTER, 12], plank: [L.TIMBER, 14] };
 
@@ -18,10 +18,12 @@ export function context(g, leaf, it, lod, ground, out = null) {
     const o = it.o || {}, W = LOOKS[o.look] || LOOKS.adobe, col = lin(o.col ?? 0xd8b48a), trim = tile(L.PLASTER, o.trim ?? 0xf0e6d0, 24), two = o.two ?? 0x2f6f6a, seed = it.seed & 0xffff;
     return { g, leaf, lod, out, it, o, seed, rnd: random(seed * 7 + 13), lay: random(seed * 11 + 29), ground, low: -0.45, col, wall: tile(W[0], o.look === 'brick' ? col.map(v => Math.min(1, v * 1.35)) : col, W[1], 1, 6), trim, sash: trim, accent: lin(two), accentM: tile(L.PLASTER, two, 24), base: tile(L.CONCRETE, 0xa89880, 30), roof: lin(o.roof ?? 0x8a5a3c), clay: false, ridge: tile(L.PLASTER, 0x5a4a3c, 10), gutter: IRON, top: 0xb0a084, pale: trim, dark: false, over: 0.4, p: {}, h: {}, K: { win: S.SASH, bay: 2.6, fh: 3.3, wall: W[0], tile: W[1], f: {}, p: {} } };
 }
-// Mesh between posts gets the rail on top that such fences have.
+// Posts are open at the top, for those under a roof; ours often stand free.
+export function post(c, x, z, y0, y1, kind, m = c.trim) { P.post(c, x, z, y0, y1, kind, m); if (c.lod) { const r = c.lod === 2 && kind === 'plain' ? 0.14 : 0.09; c.g.top(x - r, x + r, z - r, z + r, y1, m); } }
+// Mesh and pickets are cut out of thin sheets: such a fence gets its rails too, seen from the side and from above.
 export function fence(c, a, b, kind, h = 0.95, col = null) {
-    P.fence(c, a, b, kind, h, col); if (kind !== 'mesh' || !c.lod) return; const l = hyp(b[0] - a[0], b[1] - a[1]), k = Math.max(1, Math.round(l / (c.lod === 2 ? 2 * h : 4 * h))), at = i => { const x = a[0] + (b[0] - a[0]) * i / k, z = a[1] + (b[1] - a[1]) * i / k; return [x, under(c, x, z) + h, z]; };
-    for (let i = 0; i < k; i++) c.g.rod(at(i), at(i + 1), 0.04, STEEL, 4);
+    P.fence(c, a, b, kind, h, col); if (kind !== 'mesh' && kind !== 'picket' || !c.lod) return; const l = hyp(b[0] - a[0], b[1] - a[1]), k = Math.max(1, Math.round(l / (c.lod === 2 ? 2 * h : 4 * h))), at = (i, v) => { const x = a[0] + (b[0] - a[0]) * i / k, z = a[1] + (b[1] - a[1]) * i / k; return [x, under(c, x, z) + h * v, z]; };
+    for (let i = 0; i < k; i++) for (const v of kind === 'mesh' ? [1] : [0.28, 0.7]) c.g.rod(at(i, v), at(i + 1, v), 0.035, kind === 'mesh' ? STEEL : WHITE, 4);
 }
 // ---- what the plan has to know. Everything in the frame that is set.
 const yaw = g => Math.atan2(g.f[1], g.f[0]);
