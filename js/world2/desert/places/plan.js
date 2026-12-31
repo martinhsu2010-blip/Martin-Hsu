@@ -123,7 +123,7 @@ for (const y of yards) if (y.r === ROAD.main) for (const [a, b, o] of y.slabs) i
 }
 // Cars in the bays (material.js paints them): nose to the kerb.
 for (const y of yards) for (const [a, b, o0, o1, slant] of y.bays) {
-    const k = slant ? 0.45 * y.s : 0, u = (o0 + o1) / 2, all = []; for (let n = Math.ceil((a - k * u) / BAY); (n + 1) * BAY + k * u < b - 0.4; n++) { const q = (n + 0.5) * BAY + k * u, d = dice(n * 7 + y.i * 131); if (q < a + 1.6 || d > (slant ? 0.52 : 0.62)) continue; all.push([q, n]); }
+    const k = slant ? 0.45 * y.s : 0, u = (o0 + o1) / 2, all = []; for (let n = Math.ceil((a - k * u) / BAY); (n + 1) * BAY + k * u < b - 0.4; n++) { const q = (n + 0.5) * BAY + k * u, d = dice(n * 7 + y.i * 131); if (q < a + 1.6 || d > (slant ? 0.52 : 0.62)) continue; const [x, z] = spotOf(y.r, y.s, q, u); if (ITEMS.some(i => i.kind === 'board' && Math.hypot(i.x - x, i.z - z) < 6)) continue; all.push([q, n]); }
     for (let i = 0; i < all.length;) { const q0 = all[i][0], part = []; while (i < all.length && all[i][0] < q0 + 40) part.push(all[i++]); const qm = (q0 + part.at(-1)[0]) / 2, f = frameOf(y.r, y.s, qm, u), list = part.map(([q, n]) => { const [x, z, p] = spotOf(y.r, y.s, q, u), l = hyp(k, 1), dx = (p.nx * y.s + p.tx * k) / l, dz = (p.nz * y.s + p.tz * k) / l, back = dice(n + 5) > 0.86 ? Math.PI : 0; return [...local(f, x, z), Math.atan2(dx, dz) - f.ry + back, KINDS[Math.floor(dice(n * 3 + y.i) * 8)], TONES[Math.floor(dice(n * 11 + 3) * 12)]]; }); put('cars', y, qm, u, { list }); }
 }
 // What stands apart from the yards, on the ground of the desert; its height is asked there (jobs.js): mills [x, z], boards [road, side, q,

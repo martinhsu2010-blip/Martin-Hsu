@@ -7,7 +7,8 @@
 // With --places (?places=1, stage B) the same gates on the land with the yards of the places, and after them:
 // PL1 a yard lies level with its road all along and nothing cuts it off; PL2 boxes of the places: none in the paving of a road or on a zebra, none far
 // into another; PL3 the cars: closed loops on the paving, no jump, free of boxes; PL4 people: every door, seat and zebra can be walked to, no way into
-// a box; PL5 determinism, every item in three grades, each thing solid is drawn there in the middle grade, triangles.
+// a box; PL5 determinism, every item in three grades, each thing solid is drawn there in the middle grade, triangles; PL6 every
+// box is the same in all grades and has something drawn in it, near and middle.
 import { readdirSync, readFileSync } from 'node:fs';
 const PLACES = process.argv.includes('--places'); if (PLACES) globalThis.__PLACES = true;
 
@@ -95,5 +96,16 @@ if (PLACES) {
         const bare = [], tris = [0, 0, 0], h0 = hash(plan.solids); let wrong = 0; items.forEach((it, i) => { for (const lod of [0, 1, 2]) { const [K, V] = PJ.draw(it, lod); tris[lod] += (K.n + V.n) / 3; for (let e = 0; e < K.count * 3; e++) if (!Number.isFinite(K.pos[e])) wrong++; if (lod !== 1) continue; owner.forEach((o, b) => { if (o !== i) return; const [, , , , , y0, y1] = F.subarray(b * 7, b * 7 + 7); let top = -1e9; for (const Q of [K, V]) for (let t = 0; t < Q.n; t += 3) { const p = [0, 1, 2].map(e => Q.i[t + e] * 3), lo = Math.min(...p.map(e => Q.pos[e + 1])), hi = Math.max(...p.map(e => Q.pos[e + 1])); if (hi < y0 || lo > y1 || hi <= top) continue; for (const [u, v] of [[1, 0], [0, 1], [0, 0], [0.5, 0.5], [0.5, 0], [0, 0.5], [0.34, 0.33]]) { const x = Q.pos[p[0]] * (1 - u - v) + Q.pos[p[1]] * u + Q.pos[p[2]] * v, z = Q.pos[p[0] + 2] * (1 - u - v) + Q.pos[p[1] + 2] * u + Q.pos[p[2] + 2] * v; if (inBox(b, x, z, 0.35) > 0) { top = hi; break; } } } if (top < y0 + (y1 - y0) * 0.5) bare.push([name(b), 'from ' + r2(y0), 'to ' + r2(y1), 'drawn to ' + r2(top)]); }); } });
         const job = PJ.JOBS.pieces({ ids: items.map((_, i) => i), lod: 0 }); let r; while (!(r = job.next()).done); const nowhere = r.value.value.filter(v => !(Math.abs(v.box[0]) < 1e5 && v.box[3] >= v.box[0])).map(v => items[v.id].kind);      // without a box the game never asks for it
         gate('PL5', !bare.length && !wrong && !nowhere.length, { items: items.length, nowhere, trianglesNearMiddleFar: tris, notFinite: wrong, boxesNotDrawn: bare.length, first: bare.slice(0, 14), hash: h0 }); }
+    {   // An item has the same boxes, seats and tables whatever grade is drawn (chance must not run differently), and in the near and the middle grade
+        // something is drawn within 12 cm of each box, up to half its height at least (half of 2 m for the tall ones): nobody is stopped by nothing.
+        const differ = [], bare = [], keys = ['solids', 'floors', 'seats', 'tables', 'doors', 'things']; let boxes = 0;
+        items.forEach((it, id) => {
+            const O = [0, 1, 2].map(lod => { const o = PJ.emptyOut(); PJ.draw(it, lod, o); return o; }); for (const k of keys) if (O.some(o => JSON.stringify(o[k]) !== JSON.stringify(O[0][k]))) differ.push(`${it.kind} ${id} ${k}`);
+            const B = []; for (let i = 0; i < O[0].solids.length; i += 7) B.push(O[0].solids.slice(i, i + 7)); boxes += B.length; if (!B.length) return;
+            for (const lod of [1, 2]) { const high = B.map(() => -1e9); for (const Q of PJ.draw(it, lod)) for (let t = 0; t < Q.n; t += 3) { const [a, b, c] = [0, 1, 2].map(e => { const o = Q.i[t + e] * 3; return [Q.pos[o], Q.pos[o + 1], Q.pos[o + 2]]; }), x0 = Math.min(a[0], b[0], c[0]), x1 = Math.max(a[0], b[0], c[0]), z0 = Math.min(a[2], b[2], c[2]), z1 = Math.max(a[2], b[2], c[2]); let n = 0;
+                B.forEach((q, m) => { const r = hyp(q[2], q[3]) + 0.2; if (x0 > q[0] + r || x1 < q[0] - r || z0 > q[1] + r || z1 < q[1] - r) return; n ||= Math.max(4, Math.min(60, Math.ceil(Math.max(hyp(a[0] - b[0], a[1] - b[1], a[2] - b[2]), hyp(a[0] - c[0], a[1] - c[1], a[2] - c[2])) / 0.25)));
+                    const C = Math.cos(q[4]), S = Math.sin(q[4]); for (let u = 0; u <= n; u++) for (let v = 0; v <= n - u; v++) { const [x, y, z] = [0, 1, 2].map(e => (a[e] * u + b[e] * v + c[e] * (n - u - v)) / n), dx = x - q[0], dz = z - q[1]; if (y > high[m] && y < q[6] + 0.5 && Math.abs(dx * C - dz * S) < q[2] + 0.12 && Math.abs(dx * S + dz * C) < q[3] + 0.12) high[m] = y; } }); }
+                B.forEach((q, m) => { if (high[m] < q[5] + 0.5 * Math.min(2, q[6] - q[5])) bare.push([it.kind, id, 'grade ' + lod, r2(q[0]), r2(q[1]), 'high ' + r2(q[6] - q[5]), 'drawn to ' + r2(high[m] - q[5])]); }); } });
+        gate('PL6', !differ.length && !bare.length && boxes === F.length / 7, { boxes, differByGrade: differ.slice(0, 12), nothingDrawnIn: bare.length, first: bare.slice(0, 10) }); }
 }
 console.log(out.every(Boolean) ? 'ALL PASS' : 'FAILED'); process.exit(out.every(Boolean) ? 0 : 1);
