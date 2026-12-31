@@ -1,5 +1,5 @@
 // T-060 A2: the castle in the middle of the park, at the end of the main street: terraces on rock, a gatehouse with a pointed gate one walks
-// through, a keep over the passage and nineteen round towers of different heights, the highest 66 m. An own design in pale stone, rose, blue
+// through, a keep over the passage and seventeen round towers of different heights, the highest 66 m. An own design in pale stone, rose, blue
 // and gold. In the frame of the castle the front looks to +z, the floor of the passage is 0; the world: CASTLE of plan.js, turned to the north.
 import { CASTLE, TAU, mix } from './plan.js';
 import { land } from './land.js';

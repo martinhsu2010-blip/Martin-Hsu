@@ -93,6 +93,8 @@ export function layout() {
         trees.push([x, groundAt(x, z), z, form, size, g * TAU, tint, h]); taken.push([x, z, m, m, 1, 0, m]); };
     for (const l of paths) for (let s = 5; s < l.len - 4; s += 11) for (const e of [-1, 1]) { const q = along(l, s + (e > 0 ? 5 : 0)), o = l.half + 2.6; plant(q.x - q.tz * e * o, q.z + q.tx * e * o, landAt(q.x, q.z), 1.4); }
     { const l = LINES[0]; for (let s = 12; s < l.len - 12; s += 13) for (const e of [-1, 1]) { const q = along(l, s), o = l.half + 4.6; plant(q.x - q.tz * e * o, q.z + q.tx * e * o, GARDEN, 1.5); } }
+    // A thick belt of trees where two lands meet, so that one theme is in view at a time; only what is high shows over it.
+    for (let j = 0; BOX[1] + j * 5 < BOX[3]; j++) for (let i = 0; BOX[0] + i * 5 < BOX[2]; i++) { const x = BOX[0] + (i + 0.2 + 0.6 * hash(i, j, 15)) * 5, z = BOX[1] + (j + 0.2 + 0.6 * hash(i, j, 16)) * 5, L = landAt(x, z); if ([[7, 0], [-7, 0], [0, 7], [0, -7]].every(([u, v]) => landAt(x + u, z + v) === L) || !inRing(REGION, x, z)) continue; const n = trees.length; plant(x, z, L, 1.4); if (trees.length > n) trees.at(-1)[4] *= 1.12; }
     for (let j = 0; BOX[1] + j * STEP < BOX[3]; j++) for (let i = 0; BOX[0] + i * STEP < BOX[2]; i++) { const x = BOX[0] + (i + 0.15 + 0.7 * hash(i, j, 11)) * STEP, z = BOX[1] + (j + 0.15 + 0.7 * hash(i, j, 12)) * STEP; if (inRing(REGION, x, z) && hash(i, j, 13) < 0.86) plant(x, z, landAt(x, z), 1.9); }
     kept = { H: land.H, items, spins, trees, arches, taken }; return kept;
 }
