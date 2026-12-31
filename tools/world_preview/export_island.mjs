@@ -53,7 +53,8 @@ if (process.argv.includes('--hill')) {      // the ground the mountain draws; el
     for (let j = 0; j < 395; j++) for (let i = 0; i < 285; i++) { const x = -1760 + i * 16, z = -2900 + j * 16; if (H.maskAt(x, z) > 0) out.writeInt16LE(Math.round(H.groundAt(x, z) * 10), 2 * (j * 285 + i)); }
     writeFileSync(file ?? new URL('./island_hill.bin', import.meta.url), out); process.exit(0);
 }
-if (process.argv.includes('--desert')) {      // the ground the desert draws; elsewhere the published map
+if (process.argv.includes('--desert')) {      // the ground the desert draws, with the yards of its places; elsewhere the published map
+    globalThis.__PLACES = true; await import('../../js/world2/desert/places/plan.js'); await import('../../js/world2/desert/places/yards.js');
     const { desertGround } = await import('./desert_ground.js'), { desert: D } = await desertGround(), out = readFileSync(new URL('./island_s2e2.bin', import.meta.url));
     for (let j = 0; j < 395; j++) for (let i = 0; i < 285; i++) { const x = -1760 + i * 16, z = -2900 + j * 16; if (D.maskAt(x, z) > 0) out.writeInt16LE(Math.round(D.groundAt(x, z) * 10), 2 * (j * 285 + i)); }
     writeFileSync(file ?? new URL('./island_desert.bin', import.meta.url), out); process.exit(0);

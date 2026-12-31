@@ -4,7 +4,7 @@
 //            buffer of ../tokyo/arena.js, one draw; a second list of them for the shadow map
 //   sand     all that flies (sand.js), one draw
 import { land, state as groundState, SPAWN, roads, ROAD, districtAt, holds, groundAt, floorAt } from './land.js';
-import { REGION, WIND } from './plan.js';
+import { REGION, WIND, PLACES } from './plan.js';
 import { inRing, toRing, clamp, ss } from './line.js';
 import { PIECES } from './jobs.js';
 import { CELLS } from './ground.js';
@@ -38,23 +38,23 @@ function clampBy(list, n, p, sx, sy, sz) {
     if (best >= 1) return false; p.x = sx + dx * best; p.y = sy + dy * best; p.z = sz + dz * best; const left = best * hyp(dx, dy, dz); if (left < 1.4) p.y += (1.4 - left) * 0.5; return true;
 }
 
-export function installDesert({ THREE: T, CANNON: C, scene, physicsWorld, profile = '', material = null, sunVector = null, sunLight = null, bodyCap = null, sky = null, player = null, playing = null, vehicles = null, audio = null }) {
+export function installDesert({ THREE: T, CANNON: C, scene, physicsWorld, profile = '', material = null, sunVector = null, sunLight = null, bodyCap = null, sky = null, player = null, playing = null, vehicles = null, audio = null, crowd = null }) {
     const device = profile.split('_')[0], low = profile === 'PHONE_LOW', [FINE, ROUGH, THIN, VERTICES, INDICES, TEXELS] = LEVELS[profile] || LEVELS[device === 'PHONE' ? 'PHONE_MED' : device] || LEVELS.TABLET;
     const stats = { builds: 0, disposals: 0, maxSliceMs: 0, maxStep: '', slices: [], loadMs: 0, live: 0, walls: 0, peak: 0, dropped: 0, bodiesMade: 0, ready: false, pending: 0, overflow: 0, triangles: 0, ground: 0, vertices: 0, peakVertices: 0, peakIndices: 0, ranges: 0, shade: 0, listMs: 0, worker: true, gust: 0 };
-    let state = 'idle', kit = null, renderer = null, view = null, hemi = null, gen = 0, began = 0, clock = 0; const wind = installWind(audio);
+    let state = 'idle', kit = null, renderer = null, view = null, hemi = null, gen = 0, began = 0, clock = 0, places = null; const wind = installWind(audio);
 
     // ---- jobs: on two workers, or here a slice per frame
     let workers = [null, null], serial = 0, slow = [], current = null, jobs = null, sorry = false; const waiting = new Map(), here = w => { slow.push(w); }, stop = () => { workers.forEach(w => w && w.terminate()); workers = [null, null]; };
     function job(name, args, lane = 0) {
         if (!sorry && !workers[lane]) {
-            try { const w = workers[lane] = new Worker(new URL('./worker.js', import.meta.url), { type: 'module', name: 'desert' }); w.onmessage = ({ data }) => { const q = waiting.get(data.id); if (!q) return; waiting.delete(data.id); if (data.error) { console.error('desert job', data.error); here(q); } else q.done(data.value); }; w.onerror = e => { e.preventDefault?.(); stop(); sorry = true; stats.worker = false; const all = [...waiting.values()]; waiting.clear(); all.forEach(here); }; w.postMessage({ id: 0, job: 'start', args: { state: groundState() } }); }
+            try { const w = workers[lane] = new Worker(PLACES ? new URL('./places/ground.js', import.meta.url) : new URL('./worker.js', import.meta.url), { type: 'module', name: 'desert' }); w.onmessage = ({ data }) => { const q = waiting.get(data.id); if (!q) return; waiting.delete(data.id); if (data.error) { console.error('desert job', data.error); here(q); } else q.done(data.value); }; w.onerror = e => { e.preventDefault?.(); stop(); sorry = true; stats.worker = false; const all = [...waiting.values()]; waiting.clear(); all.forEach(here); }; w.postMessage({ id: 0, job: 'start', args: { state: groundState() } }); }
             catch (_) { sorry = true; stats.worker = false; }
         }
         return new Promise(done => { const q = { name, args, done }; if (workers[lane]) { const id = ++serial; waiting.set(id, q); workers[lane].postMessage({ id, job: name, args }); } else here(q); });
     }
     function slice(ms) {
         const t0 = performance.now(); while (slow.length || current) {
-            if (!jobs) { if (jobs === null) { jobs = false; import('./jobs.js').then(m => { [...m.JOBS.start({})]; jobs = m.JOBS; }); } return; } if (!current) { const w = slow.shift(); current = { w, it: jobs[w.name](w.args || {}) }; }
+            if (!jobs) { if (jobs === null) { jobs = false; (PLACES ? import('./places/yards.js') : Promise.resolve()).then(() => import('./jobs.js')).then(m => { [...m.JOBS.start({})]; jobs = m.JOBS; }); } return; } if (!current) { const w = slow.shift(); current = { w, it: jobs[w.name](w.args || {}) }; }
             let r; try { r = current.it.next(); } catch (e) { console.error('desert job', e); current = null; continue; } if (r.done) { current.w.done(r.value.value); current = null; } if (performance.now() - t0 > ms) return;
         }
     }
@@ -65,7 +65,7 @@ export function installDesert({ THREE: T, CANNON: C, scene, physicsWorld, profil
     function make(w) { const b = new C.Body({ mass: 0, type: C.Body.STATIC, material: material || undefined }); b.addShape(new C.Box(new C.Vec3(w[2], (w[6] - w[5]) / 2, w[3]))); b.position.set(w[0], (w[5] + w[6]) / 2, w[1]); b.quaternion.setFromAxisAngle(UP, w[4]); b.previousPosition.copy(b.position); b.interpolatedPosition.copy(b.position); b.previousQuaternion.copy(b.quaternion); b.interpolatedQuaternion.copy(b.quaternion); b.aabbNeedsUpdate = true; b.updateAABB(); b.cityBlock = { x: Math.floor(w[0] / 120), z: Math.floor(w[1] / 120), margin: 9 + Math.max(w[2], w[3]) }; b.desert = true; stats.bodiesMade++; return b; }
     function stones(x, z, u, v, force) {
         if (!force && (x - wallX) ** 2 + (z - wallZ) ** 2 < 2 && (u - wallU) ** 2 + (v - wallV) ** 2 < 2) return; wallX = x; wallZ = z; wallU = u; wallV = v; const W = kit.walls, N = kit.close; close.length = 0; N.length = 0;
-        for (let i = 0; i < W.length; i++) { const w = W[i], far = w[2] + w[3] + REACH.near, a = Math.abs(w[0] - x) < far && Math.abs(w[1] - z) < far, b = Math.abs(w[0] - u) < far && Math.abs(w[1] - v) < far; if (!a && !b) continue; const d = Math.min(reach(w, x, z), reach(w, u, v)); if (d < REACH.near) N.push(w); if (d < REACH.walls) close.push([d, i]); }
+        for (let i = 0; i < W.length; i++) { const w = W[i]; if (w.of && !w.of.solid) continue; const far = w[2] + w[3] + REACH.near, a = Math.abs(w[0] - x) < far && Math.abs(w[1] - z) < far, b = Math.abs(w[0] - u) < far && Math.abs(w[1] - v) < far; if (!a && !b) continue; const d = Math.min(reach(w, x, z), reach(w, u, v)); if (d < REACH.near) N.push(w); if (d < REACH.walls) close.push([d, i]); }
         close.sort((a, b) => a[0] - b[0]); if (close.length > REACH.maxWalls) { if (close[REACH.maxWalls][0] < 7) stats.dropped++; close.length = REACH.maxWalls; } const keep = new Set(close.map(c => c[1]));
         for (const [i, b] of bodies) if (!keep.has(i)) { physicsWorld.removeBody(b); bodies.delete(i); stats.live--; if (bodyCap) bodyCap.live--; }
         for (const [, i] of close) { if (bodies.has(i)) continue; if (bodyCap && bodyCap.live >= bodyCap.max) { stats.dropped++; break; } const b = make(W[i]); bodies.set(i, b); physicsWorld.addBody(b); stats.live++; if (bodyCap) bodyCap.live++; }
@@ -86,6 +86,7 @@ export function installDesert({ THREE: T, CANNON: C, scene, physicsWorld, profil
         const { tile, size, beds } = yield tables; step = 'tables'; U.uTile.value = tex(tileTexture(T, tile, size)); U.uBeds.value = tex(bedTexture(T, beds)); yield; step = 'signs'; let sheet = yield boards; if (!sheet) { sheet = document.createElement('canvas'); sheet.width = sheet.height = signSize(low); yield* paintSigns(sheet); } U.uSigns.value = tex(signTexture(T, sheet)); yield;
         step = 'sand'; const place = yield* placeTexture(T); yield; kit.sand = createSand(T, U, profile, place); yield;
         const W = yield solid; step = 'walls'; kit.walls = Array.from({ length: W.length / 7 }, (_, i) => Array.from(W.subarray(i * 7, i * 7 + 7))); yield;
+        if (PLACES) { step = 'places'; const m = yield import('./places/index.js'); places = m.installPlaces({ T, C, scene, physicsWorld, material, profile, device, low, sunVector, sunLight, bodyCap, sky, player, playing, vehicles, state: groundState, stats: Object.assign(stats, { spent }), addWalls: L => { if (kit) kit.walls.push(...L); }, walls: () => kit ? kit.walls : [], wake: () => { wallX = NaN; }, ground: (t, at) => { if (kit) { kit.mats.shared.uGlow.value?.dispose(); kit.mats.shared.uGlow.value = t; kit.mats.shared.uGlowAt.value.set(...at); } }, near: () => kit ? kit.close : [], crowd }); places.start(); }
         for (const q of far) for (const v of yield q) kit.far.push(v); state = 'ready'; stats.builds++;
     }
     const still = (m, name, order) => { m.name = 'W2 desert ' + name; m.matrixAutoUpdate = false; m.frustumCulled = false; m.raycast = () => {}; m.renderOrder = order; kit.group.add(m); return m; };
@@ -122,7 +123,7 @@ export function installDesert({ THREE: T, CANNON: C, scene, physicsWorld, profil
     }
 
     function dispose() {
-        gen++; waiting.clear(); slow = []; current = null; stop(); if (jobs) import('./jobs.js').then(m => { if (state === 'idle') m.forgetDesert(); }); wind.set(0);
+        gen++; waiting.clear(); slow = []; current = null; stop(); if (jobs) import('./jobs.js').then(m => { if (state === 'idle') m.forgetDesert(); }); wind.set(0); if (places) { places.dispose(); places = null; }
         if (kit) { scene.remove(kit.group); dropStones(); kit.arena?.dispose(); kit.sand?.dispose(); for (const t of kit.textures) t.dispose(); if (kit.mats) for (const k in kit.mats) if (kit.mats[k].isMaterial) kit.mats[k].dispose(); kit = null; }
         if (state !== 'idle') stats.disposals++; state = 'idle'; stats.ready = false; stats.pending = stats.triangles = stats.vertices = 0;
     }
@@ -137,19 +138,19 @@ export function installDesert({ THREE: T, CANNON: C, scene, physicsWorld, profil
             const want = e ? sandAt(e.x, e.z) * (1 - ss((e.y - groundAt2(e.x, e.z) - 20) / 60)) : 0; blow += (want - blow) * Math.min(1, dt * 1.5); wind.set(blow < 0.02 ? 0 : blow, g);
         }
         if (kit && state === 'ready' && renderer) { if (!kit.open) open(); else if (kit.compiled || linked()) { kit.compiled = true; upload(stats.ready ? 1.6 : 4); sweep(view.position.x, view.position.z); if (!kit.far.length && !stats.pending) stats.ready = true; } }
-        const ms = performance.now() - t0; if (!force) spent(ms, state);
+        if (places) places.update(dt, x, z, u, v, force); const ms = performance.now() - t0; if (!force) spent(ms, state);
     }
     const groundAt2 = (x, z) => holds(x, z) ? groundAt(x, z) : 0;
     // Before a frame is drawn, with the final camera. Nothing is listed anew while neither the camera nor what is loaded moves.
     function attach(r, camera) {
         renderer = r; view = camera; if (!kit?.open || !kit.compiled) return; camera.updateMatrixWorld(); const t0 = performance.now(), m = camera.matrixWorld.elements, p = camera.projectionMatrix.elements; let same = !kit.dirty; for (let i = 0; i < 16; i++) { if (before[i] !== Math.fround(m[i]) || before[16 + i] !== Math.fround(p[i])) same = false; before[i] = m[i]; before[16 + i] = p[i]; }
-        if (!same) { frustum(camera); lists(camera.position); shadeDirty ||= kit.dirty; kit.dirty = false; } kit.sand.mesh.visible = !kit.quiet && away(camera.position.x, camera.position.z) < 420; shades(); stats.listMs = performance.now() - t0;
+        if (!same) { frustum(camera); lists(camera.position); shadeDirty ||= kit.dirty; kit.dirty = false; } kit.sand.mesh.visible = !kit.quiet && away(camera.position.x, camera.position.z) < 420; shades(); if (places) { if (same) frustum(camera); places.attach(r, camera, sees, !same); } stats.listMs = performance.now() - t0;
     }
     return {
         holds, stats, update, attach, dispose, clampCamera: (p, x, y, z) => kit?.walls ? clampBy(kit.close, kit.close.length, p, x, y, z) : false, map: mapLayer(), spawn: SPAWN, wind, REACH, levels: [FINE, ROUGH], sandAt, WIND, districtAt, floorAt,
         // For measurements: the desert without anything that flies.
-        quiet(on = true) { if (kit) kit.quiet = on; }, load: () => { if (state === 'idle') loading = start(); return loading; },
+        quiet(on = true) { if (kit) kit.quiet = on; places?.quiet(on); }, load: () => { if (state === 'idle') loading = start(); return loading; },
         async settle() { while (state === 'loading' || slow.length || current) { slice(8); await new Promise(r => setTimeout(r, 4)); } return state; },
-        get settled() { return stats.ready && !stats.pending; }, get state() { return state; }, get group() { return kit?.group; }, get kit() { return kit; }, roads: ROAD, land, liveBodies: () => [...bodies.values()]
+        get places() { return places; }, people: { get state() { return state; }, get settled() { return !!places?.settled; }, get spots() { return places?.settled ? [] : null; }, box: [0, 0, 0, 0], holds: (x, z, m) => !!places?.kit && places.holds(x, z, m) }, get settled() { return stats.ready && !stats.pending && (!PLACES || !!places?.settled); }, get state() { return state; }, get group() { return kit?.group; }, get kit() { return kit; }, roads: ROAD, land, liveBodies: () => [...bodies.values()]
     };
 }

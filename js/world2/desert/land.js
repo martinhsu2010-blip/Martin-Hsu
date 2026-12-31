@@ -3,10 +3,10 @@
 //
 // One height field H on the 4 m grid of the island, over the box of plan.js. Where the desert draws its ground (`mask` > 0) the terrain
 // asked by physics is H, and the island's own grid lies below it, for its picture only.
-import { S, G, REGION, MESA, HALF, VERGE, BANK, ROAD, roads, older, near, outside, levelAt, edgeAt, halfAt, dry, fbm, footAt, rimAt, STEP, CAP, ARCH, BOX, BUTTES, RIDGE, TUNNEL, SALT, saltAt, BUTTS, noise } from './plan.js';
+import { S, G, REGION, MESA, HALF, VERGE, BANK, ROAD, roads, older, near, outside, levelAt, edgeAt, halfAt, dry, fbm, footAt, rimAt, STEP, CAP, ARCH, BOX, BUTTES, RIDGE, TUNNEL, SALT, saltAt, BUTTS, noise, MORE, PLACES } from './plan.js';
 import { line, hashed, along, heightOn, nearest, inRing, toRing, clamp, ss, mix } from './line.js';
 
-export const FILES = ['line', 'plan', 'land', 'rock', 'shapes', 'ground', 'plants', 'props', 'material', 'sand', 'sound', 'jobs', 'worker', 'index'].map(f => 'desert/' + f + '.js').concat('forest/random.js', 'tokyo/arena.js', 'cbd/material.js', 'bay/material.js');
+export const FILES = ['line', 'plan', 'land', 'rock', 'shapes', 'ground', 'plants', 'props', 'material', 'sand', 'sound', 'jobs', 'worker', 'index'].map(f => 'desert/' + f + '.js').concat('forest/random.js', 'tokyo/arena.js', 'cbd/material.js', 'bay/material.js', ...(PLACES ? ['on', 'plan', 'yards', 'kit', 'signs', 'town', 'road', 'outback', 'movers', 'traffic', 'people', 'jobs', 'worker', 'ground', 'index'].map(f => 'desert/places/' + f + '.js').concat('westcoast/geo.js', 'westcoast/paint.js', 'westcoast/parts.js', 'westcoast/material.js', 'westcoast/signs.js', 'tokyo/facade.js', 'tokyo/geo.js', 'tokyo/paint.js', 'tokyo/signs.js', 'tokyo/material.js', 'cbd/geometry.js', 'fountains.js', 'shops.js') : []));
 export const SPAWN = [-420, -1512, -Math.PI / 2];
 const hyp = Math.hypot;
 export const land = { H: null, mask: null, old: null, sides: null, lines: [], digMs: 0 };
@@ -62,7 +62,7 @@ function gaps(list) {
 // The land without mesa and canyon: between the heights of the roads round it, by nearness; on a grid of 16 m.
 function plains(Own, M) {
     const T = 4, w = Math.ceil((G.nx - 1) / T) + 1, h = Math.ceil((G.nz - 1) / T) + 1, F = new Float32Array(w * h), from = [];
-    for (const r of roads) { if (r.id === 'rim') continue; for (let q = 0; q <= r.len; q += 12) { if (r.id === 'canyon' && q > 70 && q < r.len - 60) continue; const a = along(r, q); from.push(a.x, a.z, a.y); } }
+    for (const r of roads) { if (r.id === 'rim' || r.id === 'back') continue; for (let q = 0; q <= r.len; q += 12) { if (r.id === 'canyon' && q > 70 && q < r.len - 60) continue; const a = along(r, q); from.push(a.x, a.z, a.y); } }
     for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const x = G.x0 + i * S * T, z = G.z0 + j * S * T; let W = 0, Y = 0; for (let k = 0; k < from.length; k += 3) { const d = (x - from[k]) ** 2 + (z - from[k + 1]) ** 2 + 60, c = 1 / (d * Math.sqrt(d)); W += c; Y += c * from[k + 2]; } F[j * w + i] = Y / W; }
     return (i, j) => { const u = i / T, v = j / T, a = Math.min(w - 2, u | 0), b = Math.min(h - 2, v | 0), f = u - a, g = v - b, k = b * w + a; return (F[k] * (1 - f) + F[k + 1] * f) * (1 - g) + (F[k + w] * (1 - f) + F[k + w + 1] * f) * g; };
 }
@@ -127,6 +127,7 @@ export function dig(terrain, others, next = null) {
         const x = G.x0 + i * S, z = G.z0 + j * S, h = M[k] > 0 ? linesNear(x, z)[0] : null; if (!h || h.d > 40) continue; const r = h.r, here = Math.max(1 - ss((h.q - START - KNEE - 6) / 14), h.o > 0 ? ss((BAY.half + 14 - Math.abs(h.q - r.bay)) / 12) : 0) * (h.q < 70 ? ss(capeGap(x, z) / 2.5) : 1); if (here <= 0) continue;
         const e = beside(h, x, z), y = lineY(r, h.q, x, z) - 0.07; H[k] = mix(H[k], y, here * (e <= 1.6 ? 1 : 1 - ss((e - 1.6) / clamp(4 + 1.7 * Math.abs(H[k] - y), 5, 24)))); E[k] = Math.min(E[k], e);
     }
+    if (MORE.gap) MORE.bed(H, M);
     clearOf(terrain, others);
     Object.assign(land, { H, mask: M, old: E });
     land.sides = roads.map(r => [-1, 1].map(s => { const n = Math.ceil(r.len), A = new Float32Array(n + 1); for (let i = 0; i <= n; i++) { const q = Math.min(i, r.len), a = along(r, q), o = s * (edgeAt(r, q, s) + VERGE + BANK), x = a.x + a.nx * o, z = a.z + a.nz * o; A[i] = cellOf(x, z) ? groundAt(x, z) : was(x, z); } return A; }));
@@ -158,16 +159,16 @@ export const WALL = 9;      // the least height of a wall
 // How much of a wall stands at q: none where another road comes in, or where the land is no higher.
 export function wallAt(q, s) { const C = ROAD.canyon; if (q < 40 || q > C.len - 26) return 0; const a = along(C, q); let f = ss((capY(q, s) - a.y - WALL) / 6); if (f > 0) for (const o of [footAt(q, s), rimAt(q, s), rimAt(q, s) + CAP]) for (const h of near(a.x + a.nx * o * s, a.z + a.nz * o * s)) if (h.r !== C && h.d < 1e8) f = Math.min(f, ss((h.d - halfAt(h.r, h.q) - 5) / 7)); return f; }
 export function floorAt(x, z, yRef = NaN) {
-    if (!land.H || !cellOf(x, z)) return null; const L = near(x, z), road = lineFloor(x, z) ?? (land.old && oldAt(x, z) < -0.3 && !(beyondCut(L) > 0.05) && !(z > -1704 && z < -1688 && x > 38 && x < 60) ? null : roadFloor(x, z, L));
+    if (!land.H || !cellOf(x, z)) return null; const L = near(x, z), road = (MORE.gap ? MORE.floor(x, z, L) : null) ?? lineFloor(x, z) ?? (land.old && oldAt(x, z) < -0.3 && !(beyondCut(L) > 0.05) && !(z > -1704 && z < -1688 && x > 38 && x < 60) ? null : roadFloor(x, z, L));
     if (yRef === yRef) { const c = L[ROAD.canyon.i]; if (c.d < 45) { const s = c.o < 0 ? -1 : 1, R = rimAt(c.q, s); if (c.d > R - 0.8 && c.d < R + CAP) { if (yRef > road + 12 || road === null) { const y = capY(c.q, s); if (yRef > y - 2.2 && wallAt(c.q, s) > 0.6) return Math.max(y, cellOf(x, z) ? groundAt(x, z) : y); } } const u = c.q - ARCH.q; if (Math.abs(u) < ARCH.half) { const y = ARCH.top(c.o); if (y !== null && yRef > y - 2.2) return y; } } }
     return road;
 }
 export const withTown = heightAt => (x, z) => floorAt(x, z) ?? heightAt(x, z);
-export const joinWater = () => {}, landing = () => null, hold = () => false;
+export const joinWater = water => { if (MORE.gap) MORE.water(water); }, landing = () => null, hold = () => false;
 export const NAMES = { desert: ['Dust Creek Desert', '塵溪沙漠'], canyon: ['Red Canyon', '紅岩峽谷'], mesa: ['Mesa Overlook', '平頂山觀景路'], salt: ['Salt Flat', '白鹽灘'], gate: ['Red Gate', '紅門'], tunnel: ['Shinmachi Tunnel', '新町隧道'], town: ['Dust Creek', '塵溪鎮'] };
 export const say = n => n[globalThis.document?.documentElement.lang === 'en' ? 0 : 1];
 export function districtAt(x, z) {
-    if (!land.H || !holds(x, z) || dry(x, z) < 0.3) return null; if (saltAt(x, z) > 0.4) return say(NAMES.salt); const T = TUNNEL, u = (x - T.x) * T.tx + (z - T.z) * T.tz, v = (x - T.x) * T.nx + (z - T.z) * T.nz; if (Math.abs(u) < 60 && Math.abs(v) < 12) return say(NAMES.tunnel);
+    if (!land.H || !holds(x, z)) return null; if (MORE.gap) { const n = MORE.name(x, z); if (n) return say(n); } if (dry(x, z) < 0.3) return null; if (saltAt(x, z) > 0.4) return say(NAMES.salt); const T = TUNNEL, u = (x - T.x) * T.tx + (z - T.z) * T.tz, v = (x - T.x) * T.nx + (z - T.z) * T.nz; if (Math.abs(u) < 60 && Math.abs(v) < 12) return say(NAMES.tunnel);
     for (const h of near(x, z)) if (h.d < 30) { if (h.r === ROAD.canyon) return say(h.q < 90 ? NAMES.gate : NAMES.canyon); if (h.r === ROAD.rim && groundAt(x, z) > 40) return say(NAMES.mesa); if (h.r === ROAD.main && h.q > 90 && h.q < 470) return say(NAMES.town); } return say(NAMES.desert);
 }
 // Trees and street furniture of downtown (cbd/index.js clearRows): none where the grass has ended, none on the road that comes in there.
