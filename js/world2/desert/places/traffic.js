@@ -1,13 +1,13 @@
 // T-059 stage B: cars on the roads of the desert. Like ../../resort/highway.js (lanes sampled once, one instanced mesh a kind), but each route is
 // a loop, out on the right and back on the other side, so that no car ever appears or vanishes on the road; and they keep their distance, slow
 // down in the town and stop for the player, the player's car and at the zebras while somebody waits there.
-import { ROAD, JOINS } from '../plan.js';
+import { ROAD } from '../plan.js';
 import { along, nearest } from '../line.js';
 import { ZEBRAS } from './plan.js';
 
 const hyp = Math.hypot, STEP = 2, TOWN = [170, 910];
 export const KINDS = ['sedan', 'pickup', 'fins'];
-const HUB = nearest(ROAD.canyon, 206, -1402.8).q; void JOINS;
+const HUB = nearest(ROAD.canyon, 206, -1402.8).q;
 // [road, from, to, metres from the middle, cars]
 export const ROUTES = [['main', 15, ROAD.main.len - 18, 3.2, 13], ['canyon', 17, HUB - 26, 3.1, 6], ['flats', 24, ROAD.flats.len - 17, 2.5, 8]];
 // Rows [x, y, z, highest speed]; `floor` gives the height of the paving.

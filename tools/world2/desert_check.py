@@ -24,6 +24,8 @@
   walls    (only with --places) a runner and a car against the boxes of the places: nobody gets into one, nobody falls through (--part)
   people   (only with --places) half a minute of the town, the motel and the open road: people about, more in the town, nobody in a wall, cars
            keep apart, stop for the player and for people at a zebra, no car jumps
+  travel   (only with --places) the landmark of the map (?map2=1): its pin travels to the main street; one stands there on the pavement, free on
+           all sides; without ?places=1 there is no such pin
   shots    pictures of every view to --out (--size, --hours, --view)
 With --places everything runs with ?places=1 (stage B) and its own views; `off` always compares both the game without the desert and the game
 without the places.
@@ -397,7 +399,7 @@ PEOPLE = """async ([name, x, z, u, v, hour]) => {
         if (k % 15) return; for (const p of P.crowd.people) { out.modes[p.mode] = (out.modes[p.mode] || 0) + 1; if (p.mode === 'sit') continue; for (let i = 0; i < F.length; i += 7) { const a = p.x - F[i], b = p.z - F[i + 1]; if (Math.abs(a) > 30 || Math.abs(b) > 30) continue; const c = Math.cos(F[i + 4]), s = Math.sin(F[i + 4]); if (Math.abs(a * c - b * s) < F[i + 2] - 0.05 && Math.abs(a * s + b * c) < F[i + 3] - 0.05 && F[i + 6] > p.y + 0.5 && F[i + 5] < p.y + 1.4) { out.inAWall++; if (out.where.length < 5) out.where.push([C.r(p.x), C.r(p.z), p.mode]); } } } });
     out.people = P.crowd?.people.length || 0; out.crossed = P.crowd ? P.crowd.stats.crossed - out.crossed0 : 0; delete out.crossed0; out.jump = C.r(out.jump); out.closest = C.r(out.closest);
     // The player stands in the way of a car: does it stop?
-    const c = f.cars.find(c => c.a === f.routes[0].a && c.v > 6); if (c) { const i = (Math.floor(c.s / 2) + 18) % c.n, X = c.a[i * 4], Z = c.a[i * 4 + 2]; const Y = C.floor(X, Z); __VH.PLAYER.body.position.set(X, Y + 1, Z); __VH.STATE.mode = 'WALK'; let near = 99; for (let k = 0; k < 160; k++) { __VH.PLAYER.body.position.set(X, Y + 1, Z); C.set([X, Y + 2, Z, X + 5, Y + 1, Z]); w.update(X, Z, 1 / 20); if (k % 6 === 0) await C.wait(1); near = Math.min(near, Math.hypot(c.x - X, c.z - Z)); } out.stoppedMetresBefore = C.r(near); out.speedThen = C.r(c.v); } return out;
+    const c = f.cars.find(c => c.a === f.routes[0].a && c.v > 6); if (c) { const i = (Math.floor(c.s / 2) + 18) % c.n, X = c.a[i * 4], Z = c.a[i * 4 + 2]; const Y = C.floor(X, Z); __VH.PLAYER.body.position.set(X, Y + 1, Z); __VH.STATE.mode = 'FOOT'; let near = 99; for (let k = 0; k < 160; k++) { __VH.PLAYER.body.position.set(X, Y + 1, Z); C.set([X, Y + 2, Z, X + 5, Y + 1, Z]); w.update(X, Z, 1 / 20); if (k % 6 === 0) await C.wait(1); near = Math.min(near, Math.hypot(c.x - X, c.z - Z)); } out.stoppedMetresBefore = C.r(near); out.speedThen = C.r(c.v); } return out;
 }"""
 
 
@@ -408,6 +410,25 @@ def people(a, profile):
     ok = all(not r['inAWall'] and r['jump'] < 2.2 and r['closest'] > 4.8 and r['hitPeople'] == 0 and r.get('stoppedMetresBefore', 9) > 2.2 for r in rows)
     ok = ok and all(r['people'] >= (10 if profile == 'PHONE_LOW' else 20) for r in rows if r['name'] != 'open road') and all(r['people'] < 12 for r in rows if r['name'] == 'open road')
     return ok and not errors, dict(rows=rows, errors=errors[:3])
+
+
+TRAVEL = """async () => {
+    for (let k = 0; k < 400 && !document.querySelector('.m2 .pin'); k++) await C.wait(50); const w = __VH.world2, pin = document.querySelector('.m2 .pin[data-key=dust]'), out = {pins: document.querySelectorAll('.m2 .pin').length, pin: !!pin, places: w.desertPlaces}; if (!pin) return out;
+    pin.click(); await C.wait(100); const go = [...document.querySelectorAll('.m2 button')].find(b => /^(傳送|Travel)$/.test(b.textContent.trim())); out.button = go?.textContent; out.name = document.querySelector('.m2')?.innerText.match(/[^\\n]*(塵溪鎮|Dust Creek)[^\\n]*/)?.[0]; go.click(); await C.wait(300);
+    const P = __VH.PLAYER.body.position, at = [P.x, P.z]; out.at = at.map(C.r); for (let k = 0; k < 900 && !(w.desert?.settled && k > 40); k++) { w.update(...at, 1 / 60); if (k % 6 === 0) S.draw(); await C.wait(5); }
+    out.loaded = [C.r(P.x), C.r(P.z)]; __VH.STATE.mode = 'FOOT'; C.stop(); C.still(); for (let k = 0; k < 120; k++) H.step(); out.mode = __VH.STATE.mode; out.stands = [C.r(P.x), C.r(P.y - C.floor(P.x, P.z)), C.r(P.z)]; const h = C.P.yardAt(P.x, P.z); out.pavement = h.e < 0 && C.P.slabAt(h.y, h.q, h.u); out.free = 9; for (const b of w.desert.places.plan.solids.length ? w.desert.kit.walls : []) { const c = Math.cos(b[4]), s = Math.sin(b[4]), x = P.x - b[0], z = P.z - b[1]; if (b[6] > P.y - 0.5) out.free = Math.min(out.free, Math.max(Math.abs(x * c - z * s) - b[2], Math.abs(x * s + z * c) - b[3])); } out.free = C.r(out.free); return out;
+}"""
+
+
+def travel(a, profile):
+    ctx, page, errors, _ = session(a, profile, query=FLAG + '&map2=1')
+    r = page.evaluate(TRAVEL)
+    ctx.close()
+    ctx, page, more, _ = session(a, profile, query='?palace=0&map2=1')
+    without = page.evaluate(TRAVEL)
+    ctx.close()
+    ok = r['pin'] and r['pavement'] and r['free'] > 1 and abs(r['stands'][1]) < 1.6 and not without['pin'] and without['pins'] == r['pins'] - 1
+    return ok and not errors and not more, {**r, 'without': without, 'errors': (errors + more)[:3]}
 
 
 def shots(a, profile):
@@ -425,8 +446,8 @@ def shots(a, profile):
     return not errors, dict(out=a.out, views=eyes(a), errors=errors[:3])
 
 
-GATES = dict(off=off, drive=drive, solid=solid, sand=sand, budget=budget, arrive=arrive, leave=leave, black=black, offline=offline, paved=paved, clear=clear, yards=yards, walls=walls, people=people, shots=shots)
-WITH_PLACES = ('yards', 'walls', 'people')
+GATES = dict(off=off, drive=drive, solid=solid, sand=sand, budget=budget, arrive=arrive, leave=leave, black=black, offline=offline, paved=paved, clear=clear, yards=yards, walls=walls, people=people, travel=travel, shots=shots)
+WITH_PLACES = ('yards', 'walls', 'people', 'travel')
 
 
 def main():

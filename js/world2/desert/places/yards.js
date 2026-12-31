@@ -37,8 +37,10 @@ function block(K, y, from, lod) {
     // Kerbed pavements: flags of 3.2 m near by, the kerb of a lighter stone.
     for (const [a, b, o0, o1] of y.slabs) {
         const q0 = Math.max(a, from), q1 = Math.min(b, to); if (q1 - q0 < 0.05) continue; const n = Math.max(1, Math.ceil((q1 - q0) / [3.2, 8, 16][lod])), P = (q, u, d) => at(q, u, d - LIFT), k = 0.28, tint = (c, f) => [c[0] * f, c[1] * f, c[2] * f, 1], M = [3, 14, 120, 0];
-        for (let i = 0; i < n; i++) {
-            const u = q0 + (q1 - q0) * i / n, w = q0 + (q1 - q0) * (i + 1) / n, f = 0.95 + 0.10 * ((Math.imul((u * 7 | 0) + y.i * 13, 2654435761) >>> 24) / 255); K.face(P(u, o0 + k, 0), P(w, o0 + k, 0), P(w, o1, 0), P(u, o1, 0), up, tint(FLAG, f), M); K.face(P(u, o0, 0), P(w, o0, 0), P(w, o0 + k, 0), P(u, o0 + k, 0), up, tint(CURB, 1), M);
+        // Open over the pool.
+        const H = y.hole && y.hole[2] > o0 && y.hole[3] < o1 ? y.hole : null, T = Array.from({ length: n + 1 }, (_, i) => q0 + (q1 - q0) * i / n); if (H) for (const q of [H[0], H[1]]) if (q > q0 && q < q1) T.push(q); T.sort((e, f) => e - f);
+        for (let i = 0; i + 1 < T.length; i++) {
+            const u = T[i], w = T[i + 1], f = 0.95 + 0.10 * ((Math.imul((u * 7 | 0) + y.i * 13, 2654435761) >>> 24) / 255), open = H && (u + w) / 2 > H[0] && (u + w) / 2 < H[1]; if (w - u < 0.01) continue; for (const [e, d] of open ? [[o0 + k, H[2]], [H[3], o1]] : [[o0 + k, o1]]) K.face(P(u, e, 0), P(w, e, 0), P(w, d, 0), P(u, d, 0), up, tint(FLAG, f), M); K.face(P(u, o0, 0), P(w, o0, 0), P(w, o0 + k, 0), P(u, o0 + k, 0), up, tint(CURB, 1), M);
             const c = along(r, u), N = [-c.nx * s, 0, -c.nz * s]; K.face(P(u, o0, 0), P(w, o0, 0), P(w, o0, LIFT + 0.05), P(u, o0, LIFT + 0.05), N, tint(CURB, 0.8), M); if (lod < 2) K.face(P(u, o1, 0), P(w, o1, 0), P(w, o1, LIFT + 0.05), P(u, o1, LIFT + 0.05), N.map(v => -v), tint(CURB, 0.8), M);
         }
         for (const [q, w] of [[a, -1], [b, 1]]) if (q >= from - 0.01 && q <= to + 0.01 && (w < 0 ? q < to : q > from)) { const c = along(r, q); K.face(P(q, o0, 0), P(q, o1, 0), P(q, o1, LIFT + 0.05), P(q, o0, LIFT + 0.05), [c.tx * w, 0, c.tz * w], tint(CURB, 0.8), M); }

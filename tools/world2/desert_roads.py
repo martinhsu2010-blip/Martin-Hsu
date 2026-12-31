@@ -104,11 +104,11 @@ STATIONS = """async ([names, arrived, step]) => {
 # Whatever stops somebody must be there to see: along every road of the desert, the coast road and 120 m of each older road that meets them, every 16 m, the
 # solid boxes round the player, each seen from above at places along its middle: something at least half as high as the box (half of 2 m for
 # those taller than a man) has to be drawn there, at half of the places at least.
-SOLIDS = """async ([which, arrived]) => {
+SOLIDS = """async ([part, of, arrived]) => {
     const {world2: w, physicsWorld, CANNON} = __VH, R = window.R, D = C.D, G = C.G, T = await import('three'), q = new T.Quaternion(), turn = new T.Quaternion(), v = new T.Vector3(), out = {}; await C.view([-300, 40, -1380, -260, 38, -1380], 120000); if (!R.cam) await R.open();
     const busy = () => ['desert', 'resort', 'tokyo', 'north'].some(d => w[d] && (/loading|building/.test(w[d].state) || w[d].state !== 'idle' && w[d].settled === false)), floor = (x, z) => C.floor(x, z), lines = [...D.roads.map(r => [r.id, r]), ['coast road', C.L.land.lines?.[0] || null], ...['cape', 'coast', 'lane'].map(k => ['older ' + k, D.older[k]])].filter(l => l[1]);
     // Through each yard of the places along its road, 13 m in and then every 24 m farther from it.
-    if (C.P) { lines.length = 0; for (const y of C.P.yards) for (let u = 13; u < y.deep; u += 24) lines.push(['yard ' + y.name, {len: y.q1 - y.q0, at: s => { const p = G.along(y.r, y.q0 + s); return {...p, x: p.x + p.nx * y.s * u, z: p.z + p.nz * y.s * u}; }}]); }
+    if (C.P) { for (const y of C.P.yards) for (let u = 13; u < y.deep; u += 24) lines.push(['yard ' + y.name, {len: y.q1 - y.q0, at: s => { const p = G.along(y.r, y.q0 + s); return {...p, x: p.x + p.nx * y.s * u, z: p.z + p.nz * y.s * u}; }}]); }
     const along = (r, s) => r.at ? r.at(s) : G.along(r, s);
     const jobs = []; for (const [k, r] of lines) for (let a = 0; a < r.len; a += 260) jobs.push([k, r, a, Math.min(r.len, a + 260)]);
     for (const [k, r, a, b] of jobs.filter((_, i) => i % of === part)) {

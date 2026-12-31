@@ -1,6 +1,6 @@
 // T-059 stage B: shapes of what moves: the rotor of a wind turbine, the wheel of a windpump, a tumbleweed, cars on the roads. Each is one mesh
 // of its own, drawn many times (index.js).
-import { L, tile, paint, shine, IRON, STEEL, TIN, TAU, P, pick } from './kit.js';
+import { L, tile, paint, IRON, STEEL, TIN, TAU, P } from './kit.js';
 
 const context = (g, lod) => ({ g, leaf: { quad() {}, tri() {} }, lod, rnd: () => 0.5, seed: 1, ground: () => 0, low: 0 });
 export const MOVING = {
@@ -14,4 +14,4 @@ export const MOVING = {
     weed(g, near) { const m = [tile(L.BARK, 0xb08a54, 3), tile(L.BARK, 0x8a6638, 3)], n = near ? 34 : 16; let s = 11; const r = () => (s = Math.imul(s, 48271) % 2147483647, (s & 0xffff) / 65536); for (let k = 0; k < n; k++) { const u = r() * TAU, v = Math.acos(2 * r() - 1), P0 = [Math.sin(v) * Math.cos(u), Math.cos(v), Math.sin(v) * Math.sin(u)], w = u + 0.9 + r(), t = Math.acos(2 * r() - 1), Q = [Math.sin(t) * Math.cos(w), Math.cos(t), Math.sin(t) * Math.sin(w)], M = P0.map((e, i) => (e + Q[i]) * 0.36), R = 0.42 + 0.1 * r(), A = P0.map(e => e * R), B = Q.map(e => e * R); g.tube([A, M, B], near ? 0.012 : 0.022, 3, m[k & 1]); } },
     ...Object.fromEntries(['sedan', 'pickup', 'fins', 'wagon', 'van'].map(kind => [kind, (g, near) => P.car(context(g, near ? 2 : 1), 0, 0, 0, 0xffffff, kind, 0)]))
 };
-void shine; void pick;
+
