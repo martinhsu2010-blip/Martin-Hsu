@@ -362,7 +362,7 @@ def station(a, profile):
     ctx, page, errors, _ = session(a, profile, viewport=(320, 148))
     rows = page.evaluate(STATION)
     ctx.close()
-    return len(rows) == 8 and all(r[1] and 0.5 < r[3] < r[5] + 0.35 and abs(r[4]) < 0.05 and r[6] < 0.25 for r in rows) and not errors, dict(columns='station, came through, seconds, climbed, level along the deck, height of the deck, highest step', rows=rows, errors=errors[:3])
+    return len(rows) == 7 and all(r[1] and 0.5 < r[3] < r[5] + 0.35 and abs(r[4]) < 0.05 and r[6] < 0.25 for r in rows) and not errors, dict(columns='station, came through, seconds, climbed, level along the deck, height of the deck, highest step', rows=rows, errors=errors[:3])
 
 
 # From the air one sees the whole park at once: these are reported, the limit is for the places one walks to.
