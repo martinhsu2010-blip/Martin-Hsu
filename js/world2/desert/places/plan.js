@@ -66,6 +66,8 @@ MORE.cuts = r => yards.filter(y => y.r === r).flatMap(y => [y.q0, y.q1]);
 MORE.name = (x, z) => { const h = yardAt(x, z); if (h.e < 3 && NAMES[h.y.name]) return NAMES[h.y.name]; for (const n of near(x, z)) if (n.d < 34 && (n.r === ROAD.back || n.r === ROAD.main && n.q > 60 && n.q < 892)) return ['Dust Creek', '塵溪鎮']; return null; };
 // The land under them: level, 8 cm below the paving; beside it a slope as long as it is high. Under the pool a pit.
 export const UNDER = 0.08;
+// For coarse squares: how high the land beside a yard may lie, so that no corner of the paving drowns.
+MORE.under = (x, z) => { const h = yardAt(x, z); return levelOf(h.y, h.q) - UNDER - 0.17; };
 MORE.bed = (H, M) => {
     for (const y of yards) {
         let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; for (let q = y.q0; q < y.q1 + 8; q += 8) { const p = along(y.r, Math.min(q, y.q1)); for (const u of [0, y.deep]) { const x = p.x + p.nx * y.s * u, z = p.z + p.nz * y.s * u; x0 = Math.min(x0, x); x1 = Math.max(x1, x); z0 = Math.min(z0, z); z1 = Math.max(z1, z); } }
