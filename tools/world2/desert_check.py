@@ -3,8 +3,8 @@
 
   off      with desert=0 no file of js/world2/desert/ is loaded and the scene is that of the merge base with main: state, collisions,
            floors, water, map, travel menu. (With the flag the land outside its region is compared by desert_check.mjs.)
-  drive    the car, with wheel and pedals only, over every road and out of all four exits onto the older roads, and back (--part 0/8 .. 7/8:
-           four tours, two ways): no touch, no step, never off the paving, never slower than a walk
+  drive    the car, with wheel and pedals only, over every road and out of all four exits onto the older roads, and back (--part 0/10 .. 9/10:
+           five tours, two ways; with --places 0/14 .. 13/14, the back street and the yards too): no touch, no step, never off the paving, never slower than a walk
   solid    walls of the canyon, buttes, the ridge, the tunnel, boulders against a runner and a car on sampled headings (--part): nobody gets
            into the rock that is drawn, nobody falls through; the camera stays outside
   sand     from the driving camera, day, dusk and night: how many pixels the flying sand changes, that it moves, the plume of a car by speed,
@@ -17,7 +17,7 @@
   offline  one visit online, then a start without network and a visit
   paved    every meeting of roads, 120 m each way along each of them, every metre and at five places across: seen from straight above the topmost
            thing drawn is paving, at the height where wheels stand, and no solid body stands over it; once with everything loaded, once for a
-           player who has just driven there while the neighbours still load (--part: which of the 18 meetings)
+           player who has just driven there while the neighbours still load (--part: which of the 18 meetings, 20 with --places)
   clear    along every road of the desert and those it meets: whatever is solid has something to see in the same place; both ways as above
   yards    (only with --places) every yard of the places, a point every 1.4 m: on top lies its own paving or gravel or a thing of the places, nothing
            solid across the way in from the road; both ways as in `paved` (--part of 32: 16 yards, settled and just arrived)
@@ -74,6 +74,8 @@ MORE = """async () => {
         ['cape road, main street, port', [line(L.land.lines[0], 150, 30), [[-716, -1511]], line(older.cape, 22, qm - e), line(m, e, on(m, n, 0) - e), line(n, e, n.len - e), line(port, qp + e, Math.min(port.len, qp + 60))]],
         ['mesa loop, flats, canyon, knoll road', [line(k, e, k.len - e), line(f, on(f, k, 1) - e, e), line(c, on(c, f, 0) + e, c.len - e), line(m, on(m, c, 1) - e, on(m, o, 1) + e), line(o, o.len - e, 0)]],
         ['gate road', [line(g, 0, g.len - e), line(m, on(m, g, 1) - e, on(m, g, 1) - 90)]]];
+    // Stage B: down the main street, round the back street, and across the yards of the diner, the pumps and the motel behind their planters.
+    if (C.P) { const b = ROAD.back, q0 = on(m, b, 0), q1 = on(m, b, 1), yard = (q, u) => { const p = G.along(m, q); return [p.x - p.nx * u, p.z - p.nz * u]; }; C.tours.push(['main street, back street', [line(m, q0 - 90, q0 - e), line(b, e, b.len - e), line(m, q1 + e, q1 + 70)]], ['across the yards', [line(m, 350, 366), [yard(378, 13.6), yard(392, 13.6), yard(410, 13.6), yard(424, 13.4)], line(m, 440, 456), line(m, 456, 520), [yard(574, 12.6), yard(584, 12.4), yard(606, 12.4), yard(618, 10)], line(m, 630, 690)]]); }
     C.way = (i, back) => { let out = C.tours[i][1].flat(); if (back) out.reverse();
         const even = P => { const o = [P[0]]; let left = 1; for (let i = 1; i < P.length; i++) { let [x, z] = o.at(-1), [u, v] = P[i], d = Math.hypot(u - x, v - z); while (d >= left) { x += (u - x) / d; z += (v - z) / d; o.push([x, z]); d = Math.hypot(u - x, v - z); } } return o; };
         let E = even(out); for (let n = 0; n < 24; n++) E = E.map((p, i) => i && i < E.length - 1 ? [0, 1].map(k => (E[i - 1][k] + 2 * p[k] + E[i + 1][k]) / 4) : p); E = even(E);
@@ -202,7 +204,7 @@ def same(a, profile, query, folder):
 def drive(a, profile):
     ctx, page, errors, _ = session(a, profile, viewport=(320, 148))
     k, n = part(a)
-    rows = [page.evaluate(DRIVE, [t, bool(d)]) for t, d in [(t, d) for t in range(5) for d in (0, 1)][k::n]]
+    rows = [page.evaluate(DRIVE, [t, bool(d)]) for t, d in [(t, d) for t in range(7 if a.places else 5) for d in (0, 1)][k::n]]
     ctx.close()
     ok = all(r['done'] and not r['touches'] and r['wheelFromFloor'] <= 0.3 and r['metresOffPaving'] < 1 and r['kmhSlow'] >= 7 for r in rows)
     return bool(rows) and ok and not errors, dict(part=a.part, rows=rows, errors=errors[:3])
