@@ -26,14 +26,15 @@ export function lanes(floor) {
 export function fleet(rows, share) {
     const cars = [], routes = rows.map((a, i) => { const n = a.length / 4, count = Math.max(2, Math.round(ROUTES[i][4] * share)), line = []; for (let k = 0; k < count; k++) { const c = { a, n, s: (k + 0.35 * ((k * 7) % 3)) / count * n * STEP, v: 8, kind: (k * 5 + i) % 3, tone: (k * 7 + i * 3) % 12, x: 0, y: 0, z: 0, ry: 0, pitch: 0, wait: 0 }; line.push(c); cars.push(c); } return { a, n, line, len: n * STEP }; });
     // Where a route passes the zebras of the main street.
-    const zebras = ZEBRAS.map(q => { const p = along(ROAD.main, q); return { x: p.x, z: p.z, tx: p.tx, tz: p.tz, want: 0, open: false, s: [] }; }); const M = routes[0]; for (let i = 0; i < M.n; i++) for (const z of zebras) { const d = (M.a[i * 4] - z.x) * z.tx + (M.a[i * 4 + 2] - z.z) * z.tz; if (Math.abs(d) <= STEP / 2 && hyp(M.a[i * 4] - z.x, M.a[i * 4 + 2] - z.z) < 5) { if (!z.s.length || Math.abs(z.s.at(-1) - i * STEP) > 8) z.s.push(i * STEP); } }
+    const zebras = ZEBRAS.map(q => { const p = along(ROAD.main, q); return { x: p.x, z: p.z, tx: p.tx, tz: p.tz, want: 0, since: 0, rest: 0, open: false, s: [] }; }); const M = routes[0]; for (let i = 0; i < M.n; i++) for (const z of zebras) { const d = (M.a[i * 4] - z.x) * z.tx + (M.a[i * 4 + 2] - z.z) * z.tz; if (Math.abs(d) <= STEP / 2 && hyp(M.a[i * 4] - z.x, M.a[i * 4 + 2] - z.z) < 5) { if (!z.s.length || Math.abs(z.s.at(-1) - i * STEP) > 8) z.s.push(i * STEP); } }
     let clock = 0; const gapTo = (from, to, len) => { const d = to - from; return d < 0 ? d + len : d; };
     function pose(c) { const u = c.s / STEP, i = Math.floor(u) % c.n, j = (i + 1) % c.n, t = u - Math.floor(u), a = c.a, X = i * 4, Z = j * 4, back = ((i + c.n - 1) % c.n) * 4, on = ((j + 1) % c.n) * 4; c.x = a[X] + (a[Z] - a[X]) * t; c.y = a[X + 1] + (a[Z + 1] - a[X + 1]) * t; c.z = a[X + 2] + (a[Z + 2] - a[X + 2]) * t; const dx = (a[Z] - a[back]) * (1 - t) + (a[on] - a[X]) * t, dz = (a[Z + 2] - a[back + 2]) * (1 - t) + (a[on + 2] - a[X + 2]) * t, dy = (a[Z + 1] - a[back + 1]) * (1 - t) + (a[on + 1] - a[X + 1]) * t; c.ry = Math.atan2(dx, dz); c.pitch = Math.atan2(dy, hyp(dx, dz)); }
     cars.forEach(pose);
     return {
         cars, zebras,
-        // Asked by a pedestrian at the kerb each time it looks: from then on cars stop, and it goes once none is close.
-        go(i) { zebras[i].want = clock + 4; return zebras[i].open; },
+        // Asked by a pedestrian at the kerb each time it looks: from then on cars stop, and it goes once none is close. While anybody walks they
+        // stay; after a while no more may start, so that the cars get their turn.
+        go(i) { const z = zebras[i]; if (clock < z.rest) return false; z.want = Math.max(z.want, clock + 3); if (!z.open) return false; if (!z.since) z.since = clock; if (clock - z.since > 9) { z.rest = z.want + 14; z.since = 0; return false; } z.want = clock + 23; return true; },
         step(dt, stops) {
             clock += dt; for (const r of routes) {
                 r.line.sort((a, b) => a.s - b.s); const L = r.line; for (let k = 0; k < L.length; k++) {
@@ -43,7 +44,7 @@ export function fleet(rows, share) {
                     v = Math.min(v, Math.sqrt(Math.max(0, 2 * 3.2 * room))); c.v = v > c.v ? Math.min(v, c.v + 2.2 * dt) : Math.max(v, c.v - 7.5 * dt); c.s = (c.s + Math.min(c.v * dt, Math.max(0, room))) % r.len; pose(c);
                 }
             }
-            for (const z of zebras) { if (z.want < clock) { z.open = false; continue; } z.open = !cars.some(c => { const d = hyp(c.x - z.x, c.z - z.z); return d < 4.5 || d < 26 && c.v > 2.2 && (z.x - c.x) * Math.sin(c.ry) + (z.z - c.z) * Math.cos(c.ry) > 0; }); }
+            for (const z of zebras) { if (z.want < clock) { z.open = false; z.since = 0; continue; } z.open = !cars.some(c => { const d = hyp(c.x - z.x, c.z - z.z); return d < 4.5 || d < 26 && c.v > 2.2 && (z.x - c.x) * Math.sin(c.ry) + (z.z - c.z) * Math.cos(c.ry) > 0; }); }
         }
     };
 }

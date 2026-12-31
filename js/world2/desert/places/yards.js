@@ -3,7 +3,7 @@
 import { MORE, edgeAt } from '../plan.js';
 import { along, clamp } from '../line.js';
 import { tone, cellAt, CELLS } from '../ground.js';
-import { yards, levelOf, LIFT, KERB, ZEBRAS } from './plan.js';
+import { yards, levelOf, LIFT, ZEBRAS } from './plan.js';
 
 const STEP = [4, 8, 16], LEN = 16, CURB = [0.46, 0.41, 0.34], FLAG = [0.40, 0.335, 0.26];
 const sorted = a => a.sort((p, q) => p - q).filter((v, i, L) => !i || v - L[i - 1] > 0.05);
@@ -36,12 +36,12 @@ function block(K, y, from, lod) {
     }
     // Kerbed pavements: flags of 3.2 m near by, the kerb of a lighter stone.
     for (const [a, b, o0, o1] of y.slabs) {
-        const q0 = Math.max(a, from), q1 = Math.min(b, to); if (q1 - q0 < 0.05) continue; const n = Math.max(1, Math.ceil((q1 - q0) / [3.2, 8, 16][lod])), P = (q, u, d) => at(q, u, -LIFT - 0.012 + 0.012 + d), k = 0.28, tint = (c, f) => [c[0] * f, c[1] * f, c[2] * f, 1], M = [3, 14, 120, 0];
+        const q0 = Math.max(a, from), q1 = Math.min(b, to); if (q1 - q0 < 0.05) continue; const n = Math.max(1, Math.ceil((q1 - q0) / [3.2, 8, 16][lod])), P = (q, u, d) => at(q, u, d - LIFT), k = 0.28, tint = (c, f) => [c[0] * f, c[1] * f, c[2] * f, 1], M = [3, 14, 120, 0];
         for (let i = 0; i < n; i++) {
             const u = q0 + (q1 - q0) * i / n, w = q0 + (q1 - q0) * (i + 1) / n, f = 0.95 + 0.10 * ((Math.imul((u * 7 | 0) + y.i * 13, 2654435761) >>> 24) / 255); K.face(P(u, o0 + k, 0), P(w, o0 + k, 0), P(w, o1, 0), P(u, o1, 0), up, tint(FLAG, f), M); K.face(P(u, o0, 0), P(w, o0, 0), P(w, o0 + k, 0), P(u, o0 + k, 0), up, tint(CURB, 1), M);
             const c = along(r, u), N = [-c.nx * s, 0, -c.nz * s]; K.face(P(u, o0, 0), P(w, o0, 0), P(w, o0, LIFT + 0.05), P(u, o0, LIFT + 0.05), N, tint(CURB, 0.8), M); if (lod < 2) K.face(P(u, o1, 0), P(w, o1, 0), P(w, o1, LIFT + 0.05), P(u, o1, LIFT + 0.05), N.map(v => -v), tint(CURB, 0.8), M);
         }
-        for (const [q, w, f] of [[a, -1, from], [b, 1, to]]) if (q >= from - 0.01 && q <= to + 0.01 && (w < 0 ? q < to : q > from)) { const c = along(r, q); K.face(P(q, o0, 0), P(q, o1, 0), P(q, o1, LIFT + 0.05), P(q, o0, LIFT + 0.05), [c.tx * w, 0, c.tz * w], tint(CURB, 0.8), M); }
+        for (const [q, w] of [[a, -1], [b, 1]]) if (q >= from - 0.01 && q <= to + 0.01 && (w < 0 ? q < to : q > from)) { const c = along(r, q); K.face(P(q, o0, 0), P(q, o1, 0), P(q, o1, LIFT + 0.05), P(q, o0, LIFT + 0.05), [c.tx * w, 0, c.tz * w], tint(CURB, 0.8), M); }
     }
 }
 MORE.draw = (K, id, lod) => { for (const [y, a] of blocksOf(id)) block(K, y, a, lod); };

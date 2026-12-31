@@ -61,6 +61,7 @@ MORE.floor = (x, z, L) => {
 };
 MORE.water = water => { const before = water.waterAt; water.waterAt = function (x, z, out) { const h = yardAt(x, z); if (h.e > 0 || !inHole(h.y, h.q, h.u)) return before(x, z, out); const o = out || { flow: [0, 0] }; if (!o.flow) o.flow = [0, 0]; o.level = levelOf(h.y, h.q) + LIFT - POOL.low; o.depth = o.level - poolBed(h.y, h.q, h.u); if (o.depth <= 0) return null; o.kind = 'pool'; o.flow[0] = o.flow[1] = 0; return o; }; };
 MORE.opens = (r, q, s) => yards.some(y => y.r === r && y.s === s && q > y.q0 && q < y.q1);
+MORE.paves = (r, q, s) => yards.some(y => y.top === 'asphalt' && y.r === r && y.s === s && q > y.q0 && q < y.q1);
 MORE.cuts = r => yards.filter(y => y.r === r).flatMap(y => [y.q0, y.q1]);
 MORE.name = (x, z) => { const h = yardAt(x, z); if (h.e < 3 && NAMES[h.y.name]) return NAMES[h.y.name]; for (const n of near(x, z)) if (n.d < 34 && (n.r === ROAD.back || n.r === ROAD.main && n.q > 60 && n.q < 892)) return ['Dust Creek', '塵溪鎮']; return null; };
 // The land under them: level, 8 cm below the paving; beside it a slope as long as it is high. Under the pool a pit.

@@ -13,6 +13,7 @@ import { geometry } from '../../westcoast/geo.js';
 import { createArena, createBatch } from '../../tokyo/arena.js';
 import { createFountains } from '../../fountains.js';
 import { fleet, KINDS } from './traffic.js';
+import { place as peopled, holds } from './people.js';
 
 const hyp = Math.hypot, HUB = [46.9, 3.4], PUMP = [9.15, 0.45];
 // By profile: how far the near and the middle form reach, vertices and indices of the buffer, texels of layers and signs, share of the cars, tumbleweeds.
@@ -26,7 +27,7 @@ function moving(T, M) {
     v = swap(v, 'vec3 a = abs( worldNormal );', 'vec3 a = abs( normal );'); v = swap(v, 'a.y > 0.7 ? vec2( worldPosition.x, - worldPosition.z ) : vec2( dot( worldPosition.xz, vec2( worldNormal.z, - worldNormal.x ) ), worldPosition.y )', 'a.y > 0.7 ? vec2( position.x, - position.z ) : vec2( dot( position.xz, vec2( normal.z, - normal.x ) ), position.y )'); m.vertexShader = v; m.fragmentShader = M.solid.fragmentShader; m.onBeforeRender = M.solid.onBeforeRender; return m;
 }
 
-export function installPlaces({ T, C, scene, physicsWorld, material, profile, device, low, sunVector, sunLight, bodyCap, sky, player, playing, vehicles, state: land, stats, addWalls, wake, ground, near: boxes }) {
+export function installPlaces({ T, C, scene, physicsWorld, material, profile, device, low, sunVector, sunLight, bodyCap, sky, player, playing, vehicles, state: land, stats, addWalls, walls, wake, ground, near: boxes, crowd }) {
     const [FINE, ROUGH, VERTICES, INDICES, SIZE, SIGNS, SHARE, WEEDS] = LEVELS[profile] || LEVELS[device === 'PHONE' ? 'PHONE_MED' : device] || LEVELS.TABLET, AHEAD = [Math.min(30, 12 + FINE * 0.2), Math.min(70, 30 + ROUGH * 0.15)], WANT = [FINE, ROUGH], spent = stats.spent;
     const my = stats.places = { ready: false, pending: 0, overflow: 0, vertices: 0, peakVertices: 0, peakIndices: 0, triangles: 0, ranges: 0, shade: 0, solids: 0, cars: 0, worker: true, loadMs: 0 };
     let kit = null, gen = 0, renderer = null, view = null, hemi = null, began = 0, clock = 0;
@@ -55,13 +56,15 @@ export function installPlaces({ T, C, scene, physicsWorld, material, profile, de
         const P = yield plan; step = 'plan'; kit = { group: new T.Group(), plan: P, pieces: Array.from({ length: P.count }, (_, id) => ({ id, part: [null, null, null], ask: 0, late: 0, d: 1e9, b: null, solid: false })), far: [], done: [], asked: 0, arena: null, open: false, compiled: false, dirty: true, mats: null, textures: [], movers: {}, bodies: [], weeds: [] }; kit.group.name = 'W2 places'; setFloors(P.floors);
         const far = []; for (let i = 0; i < P.count; i += 24) far.push(job('pieces', { lod: 0, ids: kit.pieces.slice(i, i + 24).map(q => q.id) }, 0)); yield;
         { step = 'walls'; const L = []; let k = 0; P.own.forEach((n, id) => { for (let i = 0; i < n; i++, k += 7) { const w = Array.from(P.solids.subarray(k, k + 7)); w.of = kit.pieces[id]; L.push(w); } }); addWalls(L); my.solids = L.length; yield; }
+        if (crowd) { step = 'people'; crowd.add('desert', peopled(P, walls(), i => kit?.fleet ? kit.fleet.go(i) : false)); yield; }
         step = 'materials'; const M = kit.mats = createMaterials(T, true, low, null), S = M.shared; kit.time = S.uTime; yield; step = 'layers'; const l = yield layers, tex = t => { kit.textures.push(t); return t; }, sharp = device === 'DESKTOP' ? 8 : low ? 1 : device === 'PHONE' ? 2 : 4; S.uLayers.value = tex(layerTexture(T, l, SIZE, sharp)); yield; const s = yield signs; step = 'signs'; S.uSigns.value = tex(signTexture(T, s, SIGNS, sharp)); yield;
         const g = yield glow; step = 'glow'; { const t = new T.DataTexture(g.data, g.w, g.h, T.RGBAFormat); t.magFilter = t.minFilter = T.LinearFilter; t.needsUpdate = true; t.onUpdate = () => { t.image.data = null; t.onUpdate = null; }; S.uGlow.value = tex(t); S.uGlowAt.value.set(...g.at); ground(t, g.at); } yield;
         step = 'movers'; const mat = kit.moving = moving(T, M), counts = [P.mills.length, P.pumps.length, WEEDS, ...KINDS.map(() => 14)]; for (let i = 0; i < counts.length; i++) {
             const p = yield shapes[i], name = ['rotor', 'wheel', 'weed', ...KINDS][i], m = still(new T.InstancedMesh(geometry(T, p, new T.Sphere(new T.Vector3(), 1e5)), mat, counts[i]), name, -4); m.instanceMatrix.setUsage(T.DynamicDrawUsage); m.count = 0; m.tris = p.index.length / 3; m.receiveShadow = true; m.castShadow = !low && i !== 2; m.customDepthMaterial = kit.depth ||= new T.MeshDepthMaterial({ depthPacking: T.RGBADepthPacking }); m.setColorAt(0, new T.Color(1, 1, 1)); m.instanceColor.array.fill(1); m.instanceColor.setUsage(T.DynamicDrawUsage); for (const a of [...Object.values(m.geometry.attributes), m.geometry.index]) a.onUpload(function () { this.array = null; }); kit.movers[name] = m; yield;
         }
         kit.fleet = fleet(P.lanes, SHARE); kit.tones = TONES.map(c => new T.Color(c)); my.cars = kit.fleet.cars.length; yield;
-        step = 'pool'; { const q = P.pool, features = [{ id: 'motel', kind: 'pool', x: q[0], y: q[1], z: q[2], ry: q[5], hx: q[3], hz: q[4], basin: q[6], near: 60 }], data = yield job('water', { features, low }, 1); kit.water = createFountains(T, { shared: S, features, data, low, name: 'places', order: -1 }); S.uTime = kit.water.time; for (const m of [M.solid, M.leaf, mat]) m.uniforms.uTime = S.uTime; for (const m of kit.water.meshes) { m.updateMatrixWorld(true); m.raycast = () => {}; kit.group.add(m); m.visible = false; } } yield;
+        step = 'pool'; { const q = P.pool, features = [{ id: 'motel', kind: 'pool', x: q[0], y: q[1], z: q[2], ry: q[5], hx: q[3], hz: q[4], basin: q[6], lamp: 3, near: 60 }], data = yield job('water', { features, low }, 1); kit.water = createFountains(T, { shared: S, features, data, low, name: 'places', order: -1 }); S.uTime = kit.water.time; for (const m of kit.water.materials) m.fragmentShader = m.fragmentShader.replace('uNight * ( 0.55 + 1.6', 'uNight * ( 3.4 + 1.6');      // lamps in its walls
+            for (const m of [M.solid, M.leaf, mat]) m.uniforms.uTime = S.uTime; for (const m of kit.water.meshes) { m.updateMatrixWorld(true); m.raycast = () => {}; kit.group.add(m); m.visible = false; } } yield;
         for (const q of far) for (const v of yield q) kit.far.push(v); kit.left = P.count; kit.loaded = true;
     }
     function open() {
@@ -136,6 +139,7 @@ export function installPlaces({ T, C, scene, physicsWorld, material, profile, de
             if (!kit.open) open(); else if (kit.compiled || linked()) { kit.compiled = true; const e = view.position; upload(my.ready ? 1.4 : 3); sweep(e.x, e.z, u, v); if (!kit.left && !my.pending) my.ready = true; kit.water.update(e.x, e.z); for (const m of kit.water.meshes) m.visible = !kit.left && !kit.quiet; movers(dt, e, stats.gust); }
         },
         attach(r, camera, see, moved) { renderer = r; view = camera; sees = see; if (!kit?.open || !kit.compiled) return; if (moved || kit.dirty) { lists(camera.position, see); shadeDirty ||= kit.dirty; kit.dirty = false; } shades(); },
+        holds,
         zebra: i => kit?.fleet ? kit.fleet.go(i) : false,
         quiet(on) { if (kit) { kit.quiet = on; if (on) for (const k in kit.movers) kit.movers[k].visible = false; } },
         dispose() {

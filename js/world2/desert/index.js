@@ -38,7 +38,7 @@ function clampBy(list, n, p, sx, sy, sz) {
     if (best >= 1) return false; p.x = sx + dx * best; p.y = sy + dy * best; p.z = sz + dz * best; const left = best * hyp(dx, dy, dz); if (left < 1.4) p.y += (1.4 - left) * 0.5; return true;
 }
 
-export function installDesert({ THREE: T, CANNON: C, scene, physicsWorld, profile = '', material = null, sunVector = null, sunLight = null, bodyCap = null, sky = null, player = null, playing = null, vehicles = null, audio = null }) {
+export function installDesert({ THREE: T, CANNON: C, scene, physicsWorld, profile = '', material = null, sunVector = null, sunLight = null, bodyCap = null, sky = null, player = null, playing = null, vehicles = null, audio = null, crowd = null }) {
     const device = profile.split('_')[0], low = profile === 'PHONE_LOW', [FINE, ROUGH, THIN, VERTICES, INDICES, TEXELS] = LEVELS[profile] || LEVELS[device === 'PHONE' ? 'PHONE_MED' : device] || LEVELS.TABLET;
     const stats = { builds: 0, disposals: 0, maxSliceMs: 0, maxStep: '', slices: [], loadMs: 0, live: 0, walls: 0, peak: 0, dropped: 0, bodiesMade: 0, ready: false, pending: 0, overflow: 0, triangles: 0, ground: 0, vertices: 0, peakVertices: 0, peakIndices: 0, ranges: 0, shade: 0, listMs: 0, worker: true, gust: 0 };
     let state = 'idle', kit = null, renderer = null, view = null, hemi = null, gen = 0, began = 0, clock = 0, places = null; const wind = installWind(audio);
@@ -86,7 +86,7 @@ export function installDesert({ THREE: T, CANNON: C, scene, physicsWorld, profil
         const { tile, size, beds } = yield tables; step = 'tables'; U.uTile.value = tex(tileTexture(T, tile, size)); U.uBeds.value = tex(bedTexture(T, beds)); yield; step = 'signs'; let sheet = yield boards; if (!sheet) { sheet = document.createElement('canvas'); sheet.width = sheet.height = signSize(low); yield* paintSigns(sheet); } U.uSigns.value = tex(signTexture(T, sheet)); yield;
         step = 'sand'; const place = yield* placeTexture(T); yield; kit.sand = createSand(T, U, profile, place); yield;
         const W = yield solid; step = 'walls'; kit.walls = Array.from({ length: W.length / 7 }, (_, i) => Array.from(W.subarray(i * 7, i * 7 + 7))); yield;
-        if (PLACES) { step = 'places'; const m = yield import('./places/index.js'); places = m.installPlaces({ T, C, scene, physicsWorld, material, profile, device, low, sunVector, sunLight, bodyCap, sky, player, playing, vehicles, state: groundState, stats: Object.assign(stats, { spent }), addWalls: L => { if (kit) kit.walls.push(...L); }, wake: () => { wallX = NaN; }, ground: (t, at) => { if (kit) { kit.mats.shared.uGlow.value = t; kit.mats.shared.uGlowAt.value.set(...at); } }, near: () => kit ? kit.close : [] }); places.start(); }
+        if (PLACES) { step = 'places'; const m = yield import('./places/index.js'); places = m.installPlaces({ T, C, scene, physicsWorld, material, profile, device, low, sunVector, sunLight, bodyCap, sky, player, playing, vehicles, state: groundState, stats: Object.assign(stats, { spent }), addWalls: L => { if (kit) kit.walls.push(...L); }, walls: () => kit ? kit.walls : [], wake: () => { wallX = NaN; }, ground: (t, at) => { if (kit) { kit.mats.shared.uGlow.value = t; kit.mats.shared.uGlowAt.value.set(...at); } }, near: () => kit ? kit.close : [], crowd }); places.start(); }
         for (const q of far) for (const v of yield q) kit.far.push(v); state = 'ready'; stats.builds++;
     }
     const still = (m, name, order) => { m.name = 'W2 desert ' + name; m.matrixAutoUpdate = false; m.frustumCulled = false; m.raycast = () => {}; m.renderOrder = order; kit.group.add(m); return m; };
@@ -151,6 +151,6 @@ export function installDesert({ THREE: T, CANNON: C, scene, physicsWorld, profil
         // For measurements: the desert without anything that flies.
         quiet(on = true) { if (kit) kit.quiet = on; places?.quiet(on); }, load: () => { if (state === 'idle') loading = start(); return loading; },
         async settle() { while (state === 'loading' || slow.length || current) { slice(8); await new Promise(r => setTimeout(r, 4)); } return state; },
-        get places() { return places; }, get settled() { return stats.ready && !stats.pending && (!PLACES || !!places?.settled); }, get state() { return state; }, get group() { return kit?.group; }, get kit() { return kit; }, roads: ROAD, land, liveBodies: () => [...bodies.values()]
+        get places() { return places; }, people: { get state() { return state; }, get settled() { return !!places?.settled; }, get spots() { return places?.settled ? [] : null; }, box: [0, 0, 0, 0], holds: (x, z, m) => !!places?.kit && places.holds(x, z, m) }, get settled() { return stats.ready && !stats.pending && (!PLACES || !!places?.settled); }, get state() { return state; }, get group() { return kit?.group; }, get kit() { return kit; }, roads: ROAD, land, liveBodies: () => [...bodies.values()]
     };
 }

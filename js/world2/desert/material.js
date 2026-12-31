@@ -144,7 +144,7 @@ void main() {
     // Light from sun and sky; between red walls and over bright sand much comes back from below, warm.
     vec3 light = ( mix( uGround * vec3( 1.5, 0.92, 0.62 ), uSky, 0.5 * N.y + 0.5 ) * 1.05 + uSunCol * max( uSunDir.y, 0.0 ) * vec3( 0.36, 0.205, 0.105 ) * ( 0.35 + 0.65 * side + 1.1 * max( - N.y, 0.0 ) ) ) * mix( 0.45, 1.0, ao ) * ( kind < 0.5 ? 0.45 + 0.55 * ao : 1.0 ) + uSunCol * direct * shadow;
     light = light * mix( 1.0, 0.035, dark ) + vec3( 0.024, 0.030, 0.042 ) * uNight * open; if ( kind > 1.5 && kind < 2.5 ) light += WARM * 0.85 * dark;
-    vec3 VN = normalize( ( viewMatrix * vec4( N, 0.0 ) ).xyz ); light += headlights( vView, VN, back );${PLACES ? ' if ( uNight > 0.01 ) { vec4 lamp_ = texture2D( uGlow, ( vWorld.xz - uGlowAt.xy ) * uGlowAt.zw ); light += lamp_.rgb * lamp_.rgb * 1.9 * uNight * open * smoothstep( 10.0, 0.5, vWorld.y - lamp_.a * 64.0 ); }' : ''}
+    vec3 VN = normalize( ( viewMatrix * vec4( N, 0.0 ) ).xyz ); light += headlights( vView, VN, back );${PLACES ? ' if ( uNight > 0.01 ) { vec4 lamp_ = texture2D( uGlow, ( vWorld.xz - uGlowAt.xy ) * uGlowAt.zw ); light += lamp_.rgb * lamp_.rgb * 2.6 * uNight * open * smoothstep( 10.0, 0.5, vWorld.y - lamp_.a * 64.0 ); }' : ''}
     // Over asphalt (fly < 0) only the crests of the bands show.
     if ( abs( fly ) > 0.01 ) { float s = drifting( vWorld.xz, dist ) * abs( fly ) * smoothstep( 620.0, 240.0, dist ); if ( fly < 0.0 ) s = 0.15 * smoothstep( 0.20, 1.0, s ); vec3 lit = uSky * 0.95 + uSunCol * ( 0.35 + 0.5 * max( uSunDir.y, 0.0 ) ) * mix( 0.5, 1.0, shadow ) + vec3( 0.030, 0.034, 0.042 ) * uNight + headlights( vView, VN, 1.0 ) * 0.7; c = mix( c * light, vec3( 0.80, 0.555, 0.310 ) * lit, clamp( s * 0.62, 0.0, 0.62 ) ); }
     else c = c * light;
