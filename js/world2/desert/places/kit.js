@@ -10,7 +10,7 @@ import { wideUv, tallUv, bigUv, boardUv, sheetUv, posterUv, nameUv, filmUv } fro
 
 export { tile, mapped, dyed, light, shine, wall, pane, sign, screen, room, detail, pick, lin, random, L, S, Kit, P, CUT, TRADE, wideUv, tallUv, bigUv, boardUv, sheetUv, posterUv, nameUv, filmUv };
 export const { facade, onSide, grid, plinth, gable, hip, flatRoof, chimney, cornice, stoop, rail, railZ, post, fence, lamp, flowers, glass, under, cut, cutUv, paint, wheelX, F, WHITE, IRON, CON, BRICK, WOOD, STEEL, RUBBER, WARM, TAU, hyp } = P;
-export const RUST = tile(L.PLASTER, 0x8a4a28, 9), TIN = tile(L.SHUTTER, 0xb4b0a6, 12), PLANKS = tile(L.TIMBER, 0x9a7148, 14), OLD = tile(L.TIMBER, 0x8a7a66, 12), CHROME = shine(0xd8dde0, 150), NIGHT = 0x14181d, DIRT = tile(L.SAND, 0xc89058, 30), ROCK = tile(L.STONE, 0xb06a42, 22), TEAL = 0x2f8f8a;
+export const RUST = tile(L.PLASTER, 0x8a4a28, 9), TIN = tile(L.SHUTTER, 0xb4b0a6, 12), PLANKS = tile(L.TIMBER, 0x9a7148, 14), OLD = tile(L.TIMBER, 0x8a7a66, 12), CHROME = shine(0xd8dde0, 150), NIGHT = 0x14181d, DIRT = tile(L.SAND, 0xc89058, 30), ROCK = tile(L.GRAVEL, 0xc0805a, 40), TEAL = 0x2f8f8a;
 export const LOOKS = { false: [L.CLAP, 14], clap: [L.CLAP, 14], stone: [L.STONE, 18], brick: [L.BRICK, 20], adobe: [L.PLASTER, 30], deco: [L.PLASTER, 26], metal: [L.SHUTTER, 12], plank: [L.TIMBER, 14] };
 
 // The context of an item of plan.js. o: look, col, trim, two (doors, frames, awnings), roof.

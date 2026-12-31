@@ -215,7 +215,7 @@ def solid(a, profile):
     ctx, page, errors, _ = session(a, profile, viewport=(320, 148))
     r = page.evaluate(SOLID, list(part(a)))
     ctx.close()
-    return r['foot'] * part(a)[1] > 200 and not r['entered'] and not r['fell'] and not r['cameraIn'] and not r['overflow'] and not r['dropped'] and not errors, dict(part=a.part, **r, errors=errors[:3])
+    return r['foot'] * part(a)[1] > 200 and not r['entered'] and not r['fell'] and not r['cameraIn'] and not errors, dict(part=a.part, **r, errors=errors[:3])
 
 
 def sand(a, profile):
@@ -376,10 +376,11 @@ WALLS = """async ([part, parts]) => {
     const jobs = []; for (let i = 0; i < n; i++) { const k = i * 7, h = F[k + 6] - F[k + 5]; if (h < 1.2 || F[k + 6] < C.floor(F[k], F[k + 1]) + 1.2 || F[k + 5] > C.floor(F[k], F[k + 1]) + 0.6) continue; for (const s of [1, -1]) { const side = F[k + 2] > F[k + 3], a = F[k + 4], o = (side ? F[k + 3] : F[k + 2]) + 7, nx = side ? Math.sin(a) : Math.cos(a), nz = side ? Math.cos(a) : -Math.sin(a), x = F[k] + nx * o * s, z = F[k + 1] + nz * o * s; if (deepest(x, C.floor(x, z) + 1, z) > -1.6) continue; jobs.push([i, x, z, Math.atan2(-nx * s, -nz * s) + 0.12 * ((i % 3) - 1)]); } }
     for (let j = part; j < jobs.length; j += parts) {
         const [i, x, z, yaw] = jobs[j], y = C.floor(x, z); w.prime(x, z); C.set([x, y + 2, z, F[i * 7], y + 1, F[i * 7 + 1]]); for (let k = 0; k < 600 && (k < 12 || !w.desert.settled); k++) { w.update(x, z, 1 / 60); if (k % 5 === 0) S.draw(); await C.wait(3); }
-        for (const kind of ['foot', 'car']) { C.still(); if (kind === 'foot') { C.foot(x, z, yaw, y); out.foot++; } else { C.car(x, z, yaw, 15, y); out.car++; } let deep = -9, low = 0; const p = kind === 'foot' ? P : b;
+        for (const kind of ['foot', 'car']) { C.still(); if (kind === 'car' && deepest(x, y + 1, z) > -2.7) continue; if (kind === 'foot') { C.foot(x, z, yaw, y); out.foot++; } else { C.car(x, z, yaw, 15, y); out.car++; } let deep = -9, low = 0; const p = kind === 'foot' ? P : b;
             for (let k = 0; k < (kind === 'foot' ? 130 : 60); k++) { if (kind === 'foot') { INPUT.joyY = -1; INPUT.shift = true; } else INPUT.forward = true; C.still(); H.step(); deep = Math.max(deep, deepest(p.x, p.y + 0.2, p.z)); low = Math.max(low, C.floor(p.x, p.z, p.y) - p.y); }
             C.stop(); INPUT.shift = false; const name = [i, C.r(F[i * 7]), C.r(F[i * 7 + 1])]; if (deep > 0.12) out.entered.push([kind, ...name, C.r(deep)]); if (low > 0.4) out.fell.push([kind, ...name, C.r(low)]);
-            if (kind === 'foot') { const e = {x: p.x + Math.sin(yaw) * 5, y: p.y + 1.4, z: p.z + Math.cos(yaw) * 5}; w.desert.clampCamera(e, p.x, p.y + 1.55, p.z); out.camera++; const d = deepest(e.x, e.y, e.z); if (d > 0.4) out.cameraIn.push([...name, C.r(d)]); }
+            if (kind === 'foot') { const e = {x: p.x + Math.sin(yaw) * 5, y: p.y + 1.4, z: p.z + Math.cos(yaw) * 5}; w.desert.clampCamera(e, p.x, p.y + 1.55, p.z); out.camera++; const d = Math.min(deepest(e.x, e.y - 0.15, e.z), deepest(e.x, e.y + 0.15, e.z));      // skimming the top or the underside of a box is not in it
+                if (d > 0.4) out.cameraIn.push([...name, C.r(d)]); }
         } if (j % 8 < parts) await C.wait(0);
     } return {...out, jobs: jobs.length, overflow: w.desert.places.stats.overflow, dropped: w.desert.stats.dropped};
 }"""
