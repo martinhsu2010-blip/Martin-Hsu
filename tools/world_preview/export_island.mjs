@@ -11,6 +11,7 @@
 // --uptown: with the land of the uptown quarter, the vineyards and the brook park (?uptown=1, js/world2/uptown), written to island_uptown.bin.
 // --hill: with the autumn mountain of ?hill=1 (js/world2/hill): beds of its road, gully, cliff, and the trimmed crest beside it, written to island_hill.bin.
 // --desert: with the northwest desert of ?desert=1 (js/world2/desert): canyon, mesa, dunes, salt flat, beds of its roads, written to island_desert.bin.
+// --park: with Starlight Park of ?park=1 (js/world2/park): its levelled squares and pads, beds of its paths and rails, lakes, written to island_park.bin.
 import { readFileSync, writeFileSync } from 'node:fs';
 import { bakeTerrain, heightFn, GRID } from '../../js/world2/terrain.js';
 import { ROADS2, JUNCTIONS, DECKS } from '../../js/world2/roads.js';
@@ -56,6 +57,11 @@ if (process.argv.includes('--desert')) {      // the ground the desert draws; el
     const { desertGround } = await import('./desert_ground.js'), { desert: D } = await desertGround(), out = readFileSync(new URL('./island_s2e2.bin', import.meta.url));
     for (let j = 0; j < 395; j++) for (let i = 0; i < 285; i++) { const x = -1760 + i * 16, z = -2900 + j * 16; if (D.maskAt(x, z) > 0) out.writeInt16LE(Math.round(D.groundAt(x, z) * 10), 2 * (j * 285 + i)); }
     writeFileSync(file ?? new URL('./island_desert.bin', import.meta.url), out); process.exit(0);
+}
+if (process.argv.includes('--park')) {      // the ground the park draws; elsewhere the published map
+    const { parkGround } = await import('./park_ground.js'), { park: L } = await parkGround(), { layout } = await import('../../js/world2/park/layout.js'), out = readFileSync(new URL('./island_s2e2.bin', import.meta.url)); layout();
+    for (let j = 0; j < 395; j++) for (let i = 0; i < 285; i++) { const x = -1760 + i * 16, z = -2900 + j * 16; if (L.holds(x, z)) out.writeInt16LE(Math.round(L.groundAt(x, z) * 10), 2 * (j * 285 + i)); }
+    writeFileSync(file ?? new URL('./island_park.bin', import.meta.url), out); process.exit(0);
 }
 const bake = () => river ? bakeTerrain({ roads: ROADS2, junctions: JUNCTIONS }) : bakeTerrain(), terrain = bake(), { heightAt } = terrain;
 if (river) river.dig(terrain);

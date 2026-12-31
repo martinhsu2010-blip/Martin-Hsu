@@ -143,7 +143,9 @@ export async function install(api) {
         occupied.push([screenX(player.x),screenY(player.x,player.z),12,12]);
         if(wp) occupied.push([screenX(wp.x),screenY(wp.x,wp.z)+10,32,18]);
         for(let i=0;i<labels.length;i++) {
-            const label=labels[i],[,,u,v]=districts[i];
+            const label=labels[i],v=districts[i][3],
+                // T-060: Bay City's name stands west of it, on the ground of Starlight Park.
+                u=world.park && districts[i][1]==='Bay City' ? 780 : districts[i][2];
             label.hidden=scale>.23 || scale<.075;
             if(label.hidden) continue;
             const half=label.offsetWidth/2+3;
@@ -152,6 +154,8 @@ export async function install(api) {
                 const x=screenX(u),y=screenY(u,v)+Math.ceil(j/2)*(j%2?16:-16);
                 if(x-half<0 || x+half>w || y<8 || y>h-8 || (x-half<66 && y<212) ||
                     (x+half>w-60 && (y<112 || y>h-148))) continue;
+                // T-060: the name of a district north of Starlight Park does not step down onto it.
+                if(world.park && v<1340 && y>screenY(u,1340) && Math.abs(x-screenX(-110))<half+480*scale) continue;
                 if(occupied.some(([a,b,r,s])=>Math.abs(a-x)<half+r && Math.abs(b-y)<8+s)) continue;
                 position(label,x,y);
                 occupied.push([x,y,half,8]);
