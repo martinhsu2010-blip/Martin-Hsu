@@ -24,7 +24,10 @@ if (HILL_ON) globalThis.__HILL = true;
 // T-059 stage A (on by default since D-434; ?desert=0 leaves it out): the northwest desert, with all cities round it. Loaded before the neighbours whose walls and plants
 // make way for its roads (resort/plan.js, north/index.js); with ?desert=0 nothing of it is fetched.
 const DESERT_ON = !!CHOICE.active && asked('desert') !== '0' && !!CHOICE.all && !!CHOICE.resort && asked('tokyo') !== '0' && asked('north') !== '0';
+// T-059 stage B (?places=1, off by default): the town and the other places of the desert. The flag stands before its files are loaded.
+const PLACES_ON = DESERT_ON && asked('places') === '1'; if (PLACES_ON) globalThis.__PLACES = true;
 const DESERT = DESERT_ON ? await import('./desert/land.js').catch(e => { console.error('desert', e); return null; }) : null;
+const DUST = PLACES_ON && DESERT ? await import('./desert/places/plan.js').catch(e => { console.error('places', e); return null; }) : null;
 if (DESERT) globalThis.__DESERT = { settle: DESERT.settle };
 const EDGE_TOKYO = DESERT ? (await import('./tokyo/net.js')).streets.filter(s => s.id === 'windridge') : [];
 // T-037: the cliff town on the west coast; when it is off nothing of it is fetched.

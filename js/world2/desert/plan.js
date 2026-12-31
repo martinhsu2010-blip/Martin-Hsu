@@ -20,6 +20,12 @@ const CORE = [...LANDSIDE, [-1700, -893], [-1700, -1552]];
 // 0 where the old land begins, 1 where all is desert: the change takes BLEND metres.
 export function dry(x, z) { let c = false; for (let a = 0, b = CORE.length - 1; a < CORE.length; b = a++) { const p = CORE[a], q = CORE[b]; if ((p[1] > z) !== (q[1] > z) && x < (q[0] - p[0]) * (z - p[1]) / (q[1] - p[1]) + p[0]) c = !c; } return c ? ss((toLine(LANDSIDE, x, z) - 3) / BLEND) : 0; }
 
+// T-059 stage B (?places=1): the town and the other places. The flag stands before this module is loaded: ../index.js sets it, or places/worker.js.
+// places/plan.js fills MORE in; without the flag nothing of that folder is loaded and MORE stays empty:
+//   gap(x, z) metres to the nearest yard (< 0: on it), bed(H, mask) shapes the land under the yards, floor(x, z, hits) what one stands on there,
+//   draw(K, id, lod) their paving, opens(road, q, side) whether a yard opens on that side of a road, cuts(road) where they begin and end,
+//   water(w) the pool of the motel, name(x, z) of a place
+export const PLACES = !!globalThis.__PLACES, MORE = { gap: null };
 // ---- roads [x, z, height]
 export const HALF = { canyon: 6.5, main: 7, north: 5.5, knoll: 5, gate: 5, flats: 5, south: 5.5, rim: 4.6 }, VERGE = 2.4, BANK = 4;
 const WAYS = {
@@ -32,6 +38,8 @@ const WAYS = {
     south: [[-120, -978, 5.6], [-120, -940, 4], [-120, -884.6, 2.46]],
     rim: [[-900, -966, 5.8], [-894, -986, 6.6], [-866, -1016, 8.9], [-780, -1056, 15.6], [-640, -1106, 27.5], [-520, -1138, 38], [-430, -1168, 46], [-330, -1186, 51], [-210, -1236, 52], [-110, -1252, 52], [-20, -1218, 50.6], [50, -1192, 46.4], [82, -1170, 43.6], [84, -1140, 41], [52, -1122, 38.2], [-60, -1120, 28.8], [-176, -1108, 18.8], [-238, -1080, 13], [-274, -1040, 9.2], [-283, -995.5, 6.35]]
 };
+// The back street of the town, a loop on the north side of the main street; both its ends lie on that.
+if (PLACES) { HALF.back = 3.8; WAYS.back = [[-279, -1508.9, 19.35], [-279, -1530, 19.3], [-278, -1546, 19.3], [-270, -1560, 19.2], [-253, -1567, 19], [-200, -1567, 18.2], [-150, -1566.5, 17.6], [-98, -1566, 16.9], [-81, -1560, 16.8], [-72.5, -1546, 16.8], [-71, -1528, 16.95], [-71, -1502.2, 17.05]]; }
 // Where the older road that goes on beyond an end comes from: both lie in one line there.
 const BEYOND = { knoll: { from: [-423.4, -1572] }, gate: { from: [217.1, -1570.2] }, main: { to: [401.5, -1319.3] } };
 export const roads = Object.entries(WAYS).map(([id, P], i) => line(id, i, P, HALF[id], { smooth: 26, ...BEYOND[id] })), ROAD = Object.fromEntries(roads.map(r => [r.id, r]));
@@ -49,7 +57,7 @@ const OLDER = {
 };
 export const older = Object.fromEntries(Object.entries(OLDER).map(([id, [half, P]]) => [id, line(id, -1, P, half, { bent: false })]));
 // A road (its start: 0, its end: 1) comes to another one; `null`: it crosses it on the level. R: radius of the corners.
-export const JOINS = [['canyon', 0, older.cliffs, 10], ['canyon', 1, 'main', 11], ['main', 0, older.cape, 12], ['north', 0, 'main', 10], ['north', null, older.lane, 9], ['north', 1, older.coast, 12], ['knoll', 1, 'main', 9], ['gate', 1, 'main', 9], ['flats', 0, 'canyon', 9], ['flats', 1, older.cove, 9], ['south', 0, 'flats', 10], ['rim', 0, 'flats', 9], ['rim', 1, 'flats', 9]].map(([id, end, o, R]) => { const r = ROAD[id], to = ROAD[o] || o; let q = end ? r.len : 0; if (end === null) { let b = 1e9; for (let i = 0; i <= r.n; i++) { const d = nearest(to, r.x[i], r.z[i]).d; if (d < b) { b = d; q = i * r.d; } } } return { r, end, o: to, R, q, old: !ROAD[o] }; });
+export const JOINS = [['canyon', 0, older.cliffs, 10], ['canyon', 1, 'main', 11], ['main', 0, older.cape, 12], ['north', 0, 'main', 10], ['north', null, older.lane, 9], ['north', 1, older.coast, 12], ['knoll', 1, 'main', 9], ['gate', 1, 'main', 9], ['flats', 0, 'canyon', 9], ['flats', 1, older.cove, 9], ['south', 0, 'flats', 10], ['rim', 0, 'flats', 9], ['rim', 1, 'flats', 9], ...(PLACES ? [['back', 0, 'main', 8], ['back', 1, 'main', 8]] : [])].map(([id, end, o, R]) => { const r = ROAD[id], to = ROAD[o] || o; let q = end ? r.len : 0; if (end === null) { let b = 1e9; for (let i = 0; i <= r.n; i++) { const d = nearest(to, r.x[i], r.z[i]).d; if (d < b) { b = d; q = i * r.d; } } } return { r, end, o: to, R, q, old: !ROAD[o] }; });
 const joinsOf = roads.map(r => JOINS.filter(j => j.r === r)), NEAR = 44;
 // Ends that go straight on in an older road: [road, end, the older road, how many of its points stay (from its start)].
 export const BUTTS = [['main', 1, 'Plainview–Windridge#0', 0], ['south', 1, 'x-120', 0], ['knoll', 0, 'Knoll–Windridge#0', 22], ['gate', 0, 'Northgate–Windridge#0', 61]];

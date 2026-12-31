@@ -1,5 +1,5 @@
 // T-059: what people have built in the desert at this stage: the four gateways, guard rails, posts, signs, the tunnel. And all that is solid.
-import { ROAD, roads, near, halfAt, edgeAt, outside, levelAt, JOINS, TUNNEL, HUB, noise, mulberry } from './plan.js';
+import { ROAD, roads, near, halfAt, edgeAt, outside, levelAt, JOINS, TUNNEL, HUB, noise, mulberry, MORE } from './plan.js';
 import { along, clamp, mix, nearest, ss } from './line.js';
 import { land, groundAt, oldAt, wallAt, capY, lineEdge, lineY, BAY } from './land.js';
 import { cellAt, CELLS } from './ground.js';
@@ -28,7 +28,7 @@ function board(K, id, x, y, z, nx, nz, half, high, back = [0.24, 0.25, 0.26]) { 
 let items = null, boxes = null; export const forgetProps = () => { items = boxes = null; };
 const yawOf = (tx, tz) => -Math.atan2(tz, tx);
 export function props() {
-    if (items) return items; items = Array.from({ length: CELLS }, () => []); boxes = []; const add = (x, z, lod, put) => { items[cellAt(x, z)].push({ x, z, lod, put }); }, solid = (x, z, hx, hz, tx, tz, y0, y1) => boxes.push([x, z, hx, hz, yawOf(tx, tz), y0, y1]);
+    if (items) return items; items = Array.from({ length: CELLS }, () => []); boxes = []; const kept = (x, z) => !MORE.gap || MORE.gap(x, z) > 0.4, add = (x, z, lod, put) => { if (kept(x, z)) items[cellAt(x, z)].push({ x, z, lod, put }); }, solid = (x, z, hx, hz, tx, tz, y0, y1) => { if (kept(x, z)) boxes.push([x, z, hx, hz, yawOf(tx, tz), y0, y1]); };
 
     // Signs beside the way, for those who drive along it (way 1) or against it (-1), on its right side.
     const sign = (id, r, q, way, o = 2.2, kind = 0) => {
