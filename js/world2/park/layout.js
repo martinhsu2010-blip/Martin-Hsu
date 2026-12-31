@@ -8,6 +8,7 @@ import { land, groundAt, G } from './land.js';
 import { tracks } from './tracks.js';
 import { supports, SLIDES, FEET } from './machines.js';
 import { MAKE } from './things.js';
+import { quays, placeOf } from './stations.js';
 import { offRoute } from './parade.js';
 import { rocks, boulders, inView, CROWN, PALMS } from './landmarks.js';
 import { MAZE } from './houses.js';
@@ -83,7 +84,9 @@ export function layout() {
         for (const [u, v] of [[0, 0], [hx, hz], [-hx, hz], [hx, -hz], [-hx, -hz]]) { const X = x + u * cos(a) + v * sin(a), Z = z - u * sin(a) + v * cos(a); if (!free(X, Z, m) || offWater(X, Z) < 0.4 || off(X, Z, 'rail road kart') < 1) return false; for (const s of keepOut) if (offSite(s, X, Z) < 0) return false; } add(type, x, z, a, args); return true; };
     // Before the manor: the old tree, two graveyards, straw and pumpkins, a wagon, a well, between the ways that meet there.
     { const p = PLAZA.mansion; for (const [type, deg, r, s] of [['oldtree', 0, 0, 0], ['graves', 86, 20, 1], ['graves', 158, 20, 5], ['harvest', 228, 19, 0], ['wagon', 262, 18, 0], ['harvest', 340, 19, 1], ['well', 8, 17, 0], ...[24, 84, 158, 212, 262, 338].map(d => ['lamp', d, 11.6, 0])]) { const a = deg * PI / 180, u = cos(a), v = sin(a); put(type, p.x + u * r, p.z + v * r, r ? Math.atan2(-u, -v) : 0, { land: WEST, s, kind: 0 }); } }
-    for (const p of PLAZAS) { const inner = INNER[p.id]; for (const [r, gap, kinds] of [[p.r - 1.3, 5.2, ['lamp', 'bench', 'planter', 'bench', 'lamp', 'bin']], [mix(inner + 2.5, p.r, 0.42), 7.5, p.r - inner > 14 ? ['planter', 'cart', 'umbrella', 'lamp', 'bench', 'balloons', 'umbrella', 'planter'] : []]]) { if (!kinds.length || r < 4) continue; const n = floor(TAU * r / gap); for (let i = 0; i < n; i++) { const a = (i + 0.3) / n * TAU, x = p.x + cos(a) * r, z = p.z + sin(a) * r; if (onWay(x, z, 1.4)) continue; const type = kinds[i % kinds.length]; put(type, x, z, Math.atan2(-cos(a), -sin(a)), { land: p.land, s: i + floor(p.x) & 63, sign: ['popcorn', 'ice', 'candy', 'lemon', 'hotdog', 'waffle'][i % 6] }); } } }
+    // Nothing stands before the stairs of a station.
+    const stairs = quays().flatMap(q => q.stairs.map(u => [...placeOf(q, u, -q.off - q.half - q.h * 2 - 1), q.wide / 2 + 1.5])), before = (x, z) => stairs.some(([u, v, r]) => hyp(x - u, z - v) < r);
+    for (const p of PLAZAS) { const inner = INNER[p.id]; for (const [r, gap, kinds] of [[p.r - 1.3, 5.2, ['lamp', 'bench', 'planter', 'bench', 'lamp', 'bin']], [mix(inner + 2.5, p.r, 0.42), 7.5, p.r - inner > 14 ? ['planter', 'cart', 'umbrella', 'lamp', 'bench', 'balloons', 'umbrella', 'planter'] : []]]) { if (!kinds.length || r < 4) continue; const n = floor(TAU * r / gap); for (let i = 0; i < n; i++) { const a = (i + 0.3) / n * TAU, x = p.x + cos(a) * r, z = p.z + sin(a) * r; if (onWay(x, z, 1.4) || before(x, z)) continue; const type = kinds[i % kinds.length]; put(type, x, z, Math.atan2(-cos(a), -sin(a)), { land: p.land, s: i + floor(p.x) & 63, sign: ['popcorn', 'ice', 'candy', 'lemon', 'hotdog', 'waffle'][i % 6] }); } } }
     FEET.H = null;
     // Along the main street lamps with banners, in pairs at the kerbs, outside of the lane of the parade.
     for (let s = 24; s < paths[0].len; s += 11.4) { const q = along(paths[0], s); if (q.z < 1488 || q.z > 1552) continue; for (const e of [-1, 1]) { const o = paths[0].half - 1.1, x = q.x - q.tz * e * o, z = q.z + q.tx * e * o; if (free(x, z, 0.5)) put('lamp', x, z, Math.atan2(q.tx, q.tz) + (e > 0 ? PI / 2 : -PI / 2), { land: GARDEN, s: floor(s / 11.4) * 7, flag: 1 }); } }
