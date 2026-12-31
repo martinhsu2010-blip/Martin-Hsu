@@ -6,6 +6,8 @@ import { WIND, PLACES } from './plan.js';
 export { lightMaterials } from '../cbd/material.js';
 export { mirrorSky } from '../bay/material.js';
 
+// With the places (stage B) the weakest phones do with fewer looks at the noise and the shadow map; what is lost is cracks in the asphalt and fine streaks.
+const LIGHT = (low, rest) => PLACES ? `\n#ifdef PLAIN\n    ${low}\n#else\n    ${rest}\n#endif\n    ` : rest;
 const f = v => Number.isInteger(v) ? v.toFixed(1) : String(v), HAZE = 0.72;
 export const HEAD = `
 uniform vec3 uSunDir, uSunCol, uHorizon, uZenith, uSky, uGround;
@@ -94,7 +96,7 @@ vec3 rock( inout vec3 N, float dist, float ao ) {
 // Bands of sand that the wind drives over the ground: how much of it is over this place now.
 float drifting( vec2 p, float dist ) {
     vec2 q = vec2( dot( p, WIND ), p.y * WIND.x - p.x * WIND.y ); float t = uTime; q.y += 1.6 * sin( q.x * 0.06 + t * 0.5 ) + 0.5 * sin( q.x * 0.21 - t * 1.1 );
-    float a = tile( vec2( q.x / 58.0 - t * 0.155, q.y / 9.5 ) ), b = tile( vec2( q.x / 21.0 - t * 0.52, q.y / 2.6 + 0.4 ) ), g = tile( vec2( q.x / 210.0 - t * 0.045, q.y / 120.0 ) );
+    float a = tile( vec2( q.x / 58.0 - t * 0.155, q.y / 9.5 ) ), ${LIGHT( 'b = a, g = 0.5;', 'b = tile( vec2( q.x / 21.0 - t * 0.52, q.y / 2.6 + 0.4 ) ), g = tile( vec2( q.x / 210.0 - t * 0.045, q.y / 120.0 ) );' )}
     return smoothstep( 0.60, 1.02, a * 0.62 + b * 0.48 * smoothstep( 160.0, 30.0, dist ) + 0.12 + ( g - 0.5 ) * 0.5 ) * ( 0.55 + 0.45 * uGust );
 }
 // The grass of the island's own ground (clipmap.js), and the part of a pixel that is this grass.
@@ -122,7 +124,7 @@ vec3 earth( inout vec3 N, float dist, inout float fly ) {
 }
 vec3 road( float dist, inout float fly ) {
     float x = vUvw.x, half_ = vMat.z / 20.0, w = max( fwidth( x ), 0.001 ), lines = floor( vMat.y + 0.5 ), mid = tile( vWorld.xz / 7.0 ), big = tile( vWorld.zx / 41.0 ), grain = texture2D( uRock, vWorld.xz / 1.9 ).z, near_ = smoothstep( 60.0, 8.0, dist ); float grey = step( 127.5, lines ); lines -= 128.0 * grey;${PLACES ? ' float bays = step( 63.5, lines ); lines -= 64.0 * bays; float zebra = step( 31.5, lines ); lines -= 32.0 * zebra;' : ''} vec3 c = mix( vec3( 0.066, 0.058, 0.053 ), vec3( 0.078, 0.077, 0.077 ), grey ) * ( 0.84 + 0.30 * big ) * mix( 1.0, 0.70 + 0.60 * grain, near_ );
-    float lane = abs( abs( x ) - half_ * 0.5 ); c *= 1.0 - 0.16 * smoothstep( 0.55, 0.15, abs( lane - 0.78 ) ) * step( abs( x ), half_ ); c *= 1.0 - 0.30 * smoothstep( 0.012, 0.004, abs( tile( vWorld.xz / 23.0 ) - 0.5 ) ) * near_ * ( 1.0 - 0.5 * grey );
+    float lane = abs( abs( x ) - half_ * 0.5 ); c *= 1.0 - 0.16 * smoothstep( 0.55, 0.15, abs( lane - 0.78 ) ) * step( abs( x ), half_ ); ${LIGHT( '', 'c *= 1.0 - 0.30 * smoothstep( 0.012, 0.004, abs( tile( vWorld.xz / 23.0 ) - 0.5 ) ) * near_ * ( 1.0 - 0.5 * grey );' )}
     float worn = 0.62 + 0.38 * smoothstep( 0.28, 0.5, mid ), centre = mod( lines, 2.0 ), l = floor( mod( lines, 4.0 ) / 2.0 ), r = floor( mod( lines, 8.0 ) / 4.0 ), bar = floor( lines / 8.0 );
     c = mix( c, vec3( 0.63, 0.40, 0.055 ), worn * centre * ( line( x - 0.16, 0.06, w ) + line( x + 0.16, 0.06, w ) ) ); c = mix( c, vec3( 0.62, 0.59, 0.53 ), worn * ( l * line( x + half_ - 0.34, 0.07, w ) + r * line( x - half_ + 0.34, 0.07, w ) ) ); float on = bar > 1.5 ? - x : x; if ( bar > 0.5 && on > 0.35 && on < half_ - 0.4 ) c = mix( c, vec3( 0.62, 0.59, 0.53 ), worn );
 ${PLACES ? `    // Bays to park in, 3.1 m wide, aslant beside the main street (vTone.g); a zebra; oil where cars stand.
@@ -132,7 +134,7 @@ ${PLACES ? `    // Bays to park in, 3.1 m wide, aslant beside the main street (v
     float in_ = 1.0 - vMat.w / 255.0, edge = vTone.r * 12.0, lies = smoothstep( 0.75, -0.15, edge + ( mid - 0.42 ) * 1.5 + ( big - 0.4 ) * 0.9 ) * 0.85 + 0.07 * smoothstep( 0.55, 0.85, big ); c = mix( c, SAND * ( 0.72 + 0.3 * grain ), lies * in_ ); fly *= - in_; return c;
 }
 void main() {
-    float kind = floor( vMat.x + 0.5 ), dist = length( vView ), ao = 1.0, back = 0.0, shine = 0.0, dark = 0.0, fly = 0.0, shadow = getShadowMask(); vec3 N = unit( vNorm ), V = normalize( cameraPosition - vWorld ), c, glow = vec3( 0.0 );
+    float kind = floor( vMat.x + 0.5 ), dist = length( vView ), ao = 1.0, back = 0.0, shine = 0.0, dark = 0.0, fly = 0.0, ${LIGHT( 'shadow = dist < 75.0 ? getShadowMask() : 1.0;', 'shadow = getShadowMask();' )} vec3 N = unit( vNorm ), V = normalize( cameraPosition - vWorld ), c, glow = vec3( 0.0 );
     if ( kind < 0.5 ) { ao = vMat.w / 255.0; c = rock( N, dist, ao ); }
     else if ( kind < 1.5 ) { fly = 1.0; vec3 M = N; float steep = smoothstep( 0.86, 0.72, N.y + ( tile( vWorld.xz / 6.0 ) - 0.5 ) * 0.10 ); c = earth( M, dist, fly ); if ( steep > 0.0 ) { vec3 R = N; vec4 keep = vMat; c = mix( c, rock( R, dist, vTone.a ), steep ); M = unit( mix( M, R, steep ) ); fly *= 1.0 - steep; lawn *= 1.0 - steep; } N = M; ao = 0.5 + 0.5 * vTone.a; }
     else if ( kind < 2.5 ) { fly = 1.0; c = road( dist, fly ); dark = vMat.w / 255.0; }

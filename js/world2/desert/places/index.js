@@ -70,7 +70,7 @@ export function installPlaces({ T, C, scene, physicsWorld, material, profile, de
     }
     function open() {
         const gl = renderer.getContext(), M = kit.mats; if (!kit.arena) { kit.arena = createArena(T, gl, VERTICES, INDICES); return; } const g = kit.arena.geometry, n = kit.pieces.length;
-        kit.solid = still(createBatch(T, g, M.solid, 'solid', n), 'solid', -6); kit.leaf = still(createBatch(T, g, M.leaf, 'leaf', n), 'leaf', -5); kit.solid.receiveShadow = kit.leaf.receiveShadow = true;
+        kit.solid = still(createBatch(T, g, M.solid, 'solid', n), 'solid', -8); kit.leaf = still(createBatch(T, g, M.leaf, 'leaf', n), 'leaf', -5); kit.solid.receiveShadow = kit.leaf.receiveShadow = true;
         kit.bulk = still(createBatch(T, g, kit.ghost = new T.MeshBasicMaterial({ colorWrite: false, depthWrite: false }), 'shade', n), 'shade', -7); kit.bulk.castShadow = true; kit.bulk.customDepthMaterial = M.depth; kit.bulk.ranges = 0; kit.bulk.onBeforeShadow = () => { kit.bulk._multiDrawCount = kit.bulk.ranges; }; kit.bulk.onBeforeRender = () => { kit.bulk._multiDrawCount = 0; };
         kit.open = true; scene.add(kit.group); if (renderer.compile) renderer.compile(kit.group, view, scene);
     }
