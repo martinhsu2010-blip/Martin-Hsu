@@ -123,7 +123,8 @@ void main() {
     vAt = vec2( position.y, t ); vTint = mod( i, 3.0 ) < 0.5 ? vec3( 0.62, 0.78, 1.0 ) : mod( i, 3.0 ) < 1.5 ? vec3( 1.0, 0.70, 0.86 ) : vec3( 1.0, 0.88, 0.62 ); gl_Position = projectionMatrix * viewMatrix * vec4( p + side * position.y * ( 0.7 + 9.0 * t ), 1.0 );
 }`, BEAM_FRAG = `
 uniform float uStage, uNight; varying vec2 vAt; varying vec3 vTint;
-void main() { float a = 1.0 - abs( vAt.x ), f = 1.0 - vAt.y; gl_FragColor = vec4( vTint * a * a * f * sqrt( f ) * 0.26 * uStage * uNight, 0.0 );
+// At the rim of a triangle vAt may lie a hair outside of its range: never the root of less than 0.
+void main() { float a = max( 0.0, 1.0 - abs( vAt.x ) ), f = max( 0.0, 1.0 - vAt.y ); gl_FragColor = vec4( vTint * a * a * f * sqrt( f ) * 0.26 * uStage * uNight, 0.0 );
 #include <tonemapping_fragment>
 #include <colorspace_fragment>
 }`;
