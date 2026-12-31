@@ -32,7 +32,8 @@ export function landmarks({world, language}) {
         ['hill','cable','纜車海港站','Cable Car, Harbour Station',6,-1328,425,-1311,427],
         ['hill','summit','纜車山頂站','Cable Car, Summit Station',6,-1401,925,-1416,934],
         // T-060: one arrives on the forecourt before the gate.
-        ['park','wheel','星光樂園','Starlight Park',10,-100,1424,-100,1392]
+        ['park','wheel','星光樂園','Starlight Park',10,-100,1424,-100,1392],
+        ['park','castle','星光城堡','Starlight Castle',10,-111,1628,-106,1572]
     ];
     return rows.filter(([area,key]) => world[area] && (key !== 'stadium' ||
         world.PLACES.teleports.some(t => t.id === 'STADIUM'))).map(([,key,zh,en,d,x,z,ax,az]) => ({

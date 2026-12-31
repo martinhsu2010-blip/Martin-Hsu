@@ -6,7 +6,7 @@
 //   lights   bulbs and lamps as points, one draw; spray, fireworks: one each while they are to be seen
 //   shade    the coarse forms of all that, in the shadow map only
 // Planning, painting and geometry run in two workers; without them the same jobs run here in slices.
-import { TAU, SITE, LAKES, REGION, inRing, toRing, landAt, LINES, PLAZAS, PLAZA, RIVER, POOL, PARKING, BOX, offWater, clamp } from './plan.js';
+import { TAU, SITE, CASTLE, LAKES, FALLS, REGION, inRing, toRing, landAt, LINES, PLAZAS, PLAZA, RIVER, POOL, PARKING, BOX, offWater, clamp } from './plan.js';
 import { land, state as groundState, holds, SPAWN, NAMES, say, groundAt } from './land.js';
 import { DECKS, addDeck, clearDecks } from './decks.js';
 import { createMotion, WHEEL, SHIP } from './motion.js';
@@ -14,25 +14,25 @@ import { take } from './tracks.js';
 import { paintSigns } from './signs.js';
 import { createShow, SHELLS } from './show.js';
 import { createSound } from './sound.js';
-import { createMaterials, noiseTexture, sheetTexture, chartTexture, boneTexture, signTexture, lightMaterials, mirrorSky } from './material.js';
+import { createMaterials, noiseTexture, sheetTexture, chartTexture, boneTexture, signTexture, rockTexture, lightMaterials, mirrorSky } from './material.js';
 import { createArena, createBatch, STRIDE } from '../tokyo/arena.js';
 const hyp = Math.hypot; export const SOLID = 7, REACH = { load: 700, unload: 950, bodies: 13, maxBodies: 60, sliceMs: 3, carts: 24, maxCarts: 10 }, KINDS = 5;
 // By profile, for each class of parts (jobs.js: ground, rides and houses, things, trees, flat things): within which distance the full
 // form, the plain form; beyond which nothing. Then the cars of rides; vertices and indices of the buffer.
 export const LEVELS = {
-    PHONE_LOW: { at: [[0, 90, 9e3], [0, 95, 9e3], [0, 34, 210], [0, 26, 9e3], [0, 90, 500]], cars: [0, 60, 420], room: [360e3, 860e3] }, PHONE_MED: { at: [[0, 150, 9e3], [22, 150, 9e3], [14, 60, 300], [12, 52, 9e3], [40, 150, 900]], cars: [18, 90, 600], room: [720e3, 1.6e6] },
-    TABLET: { at: [[0, 240, 9e3], [60, 260, 9e3], [30, 120, 520], [30, 110, 9e3], [80, 240, 9e3]], cars: [36, 160, 1200], room: [1.25e6, 2.7e6] }, IGPU: { at: [[0, 240, 9e3], [60, 260, 9e3], [28, 115, 520], [28, 105, 9e3], [80, 240, 9e3]], cars: [36, 160, 1200], room: [1.2e6, 2.6e6] },
-    DESKTOP: { at: [[0, 320, 9e3], [110, 380, 9e3], [46, 170, 800], [44, 150, 9e3], [120, 320, 9e3]], cars: [60, 240, 2e3], room: [1.9e6, 4.2e6] }
+    PHONE_LOW: { at: [[0, 90, 9e3], [0, 95, 9e3], [0, 34, 210], [0, 26, 9e3], [0, 90, 500]], cars: [0, 60, 420], room: [376e3, 900e3] }, PHONE_MED: { at: [[0, 150, 9e3], [22, 150, 9e3], [14, 60, 300], [11, 47, 9e3], [40, 150, 900]], cars: [18, 90, 600], room: [736e3, 1.64e6] },
+    TABLET: { at: [[0, 240, 9e3], [60, 260, 9e3], [30, 120, 520], [26, 98, 9e3], [80, 240, 9e3]], cars: [36, 160, 1200], room: [1.34e6, 2.9e6] }, IGPU: { at: [[0, 240, 9e3], [60, 260, 9e3], [28, 115, 520], [26, 98, 9e3], [80, 240, 9e3]], cars: [36, 160, 1200], room: [1.34e6, 2.9e6] },
+    DESKTOP: { at: [[0, 320, 9e3], [110, 380, 9e3], [46, 170, 800], [40, 140, 9e3], [120, 320, 9e3]], cars: [60, 240, 2e3], room: [1.9e6, 4.2e6] }
 };
 // Big blocks from the front of the buffer, small ones from its end: the holes that small ones leave do not split the room of the big ones.
 export const tidy = (space, small) => { const front = space.take.bind(space); space.take = n => { if (n >= small) return front(n); const { at, len } = space; for (let i = at.length - 1; i >= 0; i--) if (len[i] >= n) { const a = at[i] + len[i] - n; if ((len[i] -= n) === 0) { at.splice(i, 1); len.splice(i, 1); } space.used += n; return a; } return -1; }; };
 // For the small map: paths, roads, rails, lakes, houses.
 export function mapLayer() {
     const X = REGION.map(p => p[0]), Z = REGION.map(p => p[1]), ring = (x, z, a, b = a, n = 24) => Array.from({ length: n }, (_, i) => [x + a * Math.cos(i / n * TAU), z + b * Math.sin(i / n * TAU)]), box = (x, z, a, b) => [[x - a, z - b], [x + a, z - b], [x + a, z + b], [x - a, z + b]], thin = l => { const P = l.pts.filter((_, i) => i % 3 === 0).map(p => [p[0], p[1]]); P.push(l.loop ? P[0] : l.pts.at(-1)); return P; }, of = k => LINES.filter(l => l.kind === k).map(thin), s = SITE;
-    return { roads: of('road').map(p => ['coast', p]), paths: of('path'), rails: of('rail'), kart: of('kart'), squares: [...PLAZAS.map(p => ring(p.x, p.z, p.r)), box((PARKING[0] + PARKING[2]) / 2, (PARKING[1] + PARKING[3]) / 2, (PARKING[2] - PARKING[0]) / 2, (PARKING[3] - PARKING[1]) / 2)], lakes: [...LAKES.map(l => ring(l.x, l.z, l.rx, l.rz)), box(POOL.x, POOL.z, POOL.hx, POOL.hz)], river: ring(RIVER.x, RIVER.z, RIVER.rx - RIVER.wide / 2, RIVER.rz - RIVER.wide / 2, 40), houses: [box(214, 1557, 45, 20), box(-84, 2160, 23, 15), box(-470, 1637, 26, 6), box(PLAZA.bumper.x, PLAZA.bumper.z, 21, 12), box(s.maze.x, s.maze.z, 30, 22)], region: REGION, names: NAMES, tint: { colour: [126, 176, 96], box: [Math.min(...X), Math.max(...X), Math.min(...Z), Math.max(...Z)], inside: (x, z) => holds(x, z) && inRing(REGION, x, z) } };
+    return { roads: of('road').map(p => ['coast', p]), paths: of('path'), rails: of('rail'), kart: of('kart'), squares: [...PLAZAS.map(p => ring(p.x, p.z, p.r)), box((PARKING[0] + PARKING[2]) / 2, (PARKING[1] + PARKING[3]) / 2, (PARKING[2] - PARKING[0]) / 2, (PARKING[3] - PARKING[1]) / 2)], lakes: [...LAKES.map(l => ring(l.x, l.z, l.rx, l.rz)), box(POOL.x, POOL.z, POOL.hx, POOL.hz)], river: ring(RIVER.x, RIVER.z, RIVER.rx - RIVER.wide / 2, RIVER.rz - RIVER.wide / 2, 40), rocks: [ring(-362, 1867, 11, 9), ring(6, 2086, 22, 13), ring(34, 2094, 14, 12)], houses: [box(CASTLE.x, CASTLE.z, 13, 9), box(CASTLE.x - 23, CASTLE.z, 11, 6), box(CASTLE.x + 23, CASTLE.z, 11, 6), box(s.glass.x, s.glass.z, 17, 8), ring(s.tree.x, s.tree.z, 6), ring(s.start.x, s.start.z, 6), ring(s.spire.x, s.spire.z, 5), box(214, 1557, 45, 20), box(-84, 2160, 23, 15), box(-470, 1637, 26, 6), box(PLAZA.bumper.x, PLAZA.bumper.z, 21, 12), box(s.maze.x, s.maze.z, 30, 22)], region: REGION, names: NAMES, tint: { colour: [126, 176, 96], box: [Math.min(...X), Math.max(...X), Math.min(...Z), Math.max(...Z)], inside: (x, z) => holds(x, z) && inRing(REGION, x, z) } };
 }
 // Boxes that keep one from walking into a car of a ride: half sizes and the height of the middle over the bone.
-const CARTS = { steel: [0.85, 0.75, 1.4, 0.6], wood: [0.85, 0.7, 1.3, 0.6], family: [0.6, 0.6, 0.95, 0.5], flume: [0.75, 0.5, 1.9, 0.3], train: [1.05, 1.3, 3.0, 1.4], kart: [0.7, 0.45, 1.0, 0.45], bumper: [0.85, 0.5, 0.95, 0.5], cups: [0.8, 0.6, 0.8, 0.6], carousel: [0.25, 0.7, 0.75, 0.2] };
+const CARTS = { steel: [0.85, 0.75, 1.4, 0.6], wood: [0.85, 0.7, 1.3, 0.6], mine: [0.6, 0.6, 0.95, 0.5], family: [0.6, 0.6, 0.95, 0.5], flume: [0.75, 0.5, 1.9, 0.3], train: [1.05, 1.3, 3.0, 1.4], kart: [0.7, 0.45, 1.0, 0.45], bumper: [0.85, 0.5, 0.95, 0.5], cups: [0.8, 0.6, 0.8, 0.6], carousel: [0.25, 0.7, 0.75, 0.2] };
 
 export function installPark({ THREE: T, CANNON: C, scene, physicsWorld, profile = '', material = null, sunVector = null, sunLight = null, bodyCap = null, sky = null, state: game = null, audio = null }) {
     const device = profile.split('_')[0], low = profile === 'PHONE_LOW', phone = device === 'PHONE', L = LEVELS[profile] || LEVELS[phone ? 'PHONE_MED' : device] || LEVELS.TABLET, RAW = groundState();
@@ -97,6 +97,9 @@ export function installPark({ THREE: T, CANNON: C, scene, physicsWorld, profile 
     // ---- loading. What runs between two yields of steps() is one slice of the main thread.
     let step = ''; const spent = (ms, name) => { stats.slices.push(ms); if (stats.slices.length > 4000) stats.slices.splice(0, 2000); if (ms > stats.maxSliceMs) { stats.maxSliceMs = ms; stats.maxStep = name; } };
     async function build() { const mine = ++gen, it = steps(); for (let v; ;) { const t0 = performance.now(), r = it.next(v); spent(performance.now() - t0, step); if (r.done) return; v = await (r.value || new Promise(next => setTimeout(next, 4))); if (mine !== gen) return; } }
+    // The photograph of the rock is the desert's: decoded off the main thread where the browser can.
+    const drawn = url => new Promise((done, no) => { const i = new Image(); i.onload = () => done(i); i.onerror = no; i.src = url; }).then(i => i.decode ? i.decode().then(() => i, () => i) : i);
+    const picture = name => { const url = new URL('../../../textures/polyhaven/rock_face/' + name, import.meta.url).href; return typeof createImageBitmap === 'function' ? fetch(url).then(r => { if (!r.ok) throw new Error(r.status); return r.blob(); }).then(b => createImageBitmap(b)).catch(() => drawn(url)) : drawn(url); };
     function* steps() {
         state = 'loading'; began = performance.now(); step = 'start'; const plan = job('plan', {}, 0), leaves = job('leaves', {}, 1), grain = job('noise', {}, 1), boards = job('signs', { scale: phone ? 0.5 : 1 }, 1); yield;
         const P = yield plan; step = 'plan'; land.H = P.H; clearDecks(); for (const d of P.decks) addDeck({ ...d }); yield;
@@ -110,7 +113,8 @@ export function installPark({ THREE: T, CANNON: C, scene, physicsWorld, profile 
         step = 'textures'; const sharp = device === 'DESKTOP' ? 8 : phone ? 1 : 4, M = kit.mats = createMaterials(T, low), U = M.shared, keepT = (k, t) => { kit.textures.push(t); U[k].value = t; return t; }; yield;
         keepT('uSigns', signTexture(T, canvas, sharp)); keepT('uChartA', chartTexture(T, P.chart.A, P.chart.w, P.chart.h)); keepT('uChartB', chartTexture(T, P.chart.B.slice(), P.chart.w, P.chart.h)); motion.update(0); kit.bones = keepT('uBones', boneTexture(T, motion.M)); yield;
         const A = yield leaves; keepT('uSheet', sheetTexture(T, A.sheet)).anisotropy = Math.min(4, sharp); keepT('uFar', sheetTexture(T, A.far)); yield; keepT('uNoise', noiseTexture(T, yield grain, sharp)); yield;
-        step = 'show'; const f = LAKES[1]; kit.show = yield* createShow(T, { shared: U, lights: P.lights, low, foot: [[f.x - 6, land.level.flumeWater + 0.2, f.z - 8, 5, 1]] }); yield;
+        step = 'rock'; const [colour, relief] = yield Promise.all([picture('rock_face_diff_1k.jpg'), picture('rock_face_nor_gl_1k.jpg')]); keepT('uRock', yield* rockTexture(T, colour, relief, low ? 256 : phone ? 512 : 1024, sharp)); yield;
+        step = 'show'; const f = LAKES[1]; kit.show = yield* createShow(T, { shared: U, lights: P.lights, low, foot: [[f.x - 6, land.level.flumeWater + 0.2, f.z - 8, 5, 1], ...FALLS.map(([x, z, w], i) => [x, land.level[i < 2 ? 'riverWater' : 'creekWater'] + 0.1, z, w, 0.8])] }); yield;
         step = 'parts'; for (const b of base) for (const v of yield b) kit.base.push(v); for (let i = 0; i < cars.length; i++) kit.done.push([kit.cars[i], 2, yield cars[i]]); state = 'ready'; stats.builds++;
     }
     const still = (m, name, order) => { m.name = 'W2 park ' + name; m.matrixAutoUpdate = false; m.frustumCulled = false; m.raycast = () => {}; m.renderOrder = order; kit.group.add(m); return m; };
@@ -178,7 +182,7 @@ export function installPark({ THREE: T, CANNON: C, scene, physicsWorld, profile 
     function noises(dt, eye) {
         if ((heard += dt) < 0.1) return; const t = heard; heard = 0; const d = away(eye.x, eye.z), near = clamp(1 - (d - 5) / 60, 0, 1) * clamp(1 - (eye.y - groundAt(eye.x, eye.z) - 25) / 120, 0, 1), M = kit.motion.M; let best = 1e9, b0 = -1; for (const c of kit.cars) { if (!CARTS[c.r.id] || c.r.id === 'cups' || c.r.id === 'carousel') continue; for (let b = c.r.from; b < c.r.from + c.r.count; b += 3) { const k = b * 12, e = hyp(M[k + 3] - eye.x, M[k + 7] - eye.y, M[k + 11] - eye.z); if (e < best) { best = e; b0 = b; } } }
         let speed = 0; if (b0 >= 0) { const k = b0 * 12; if (kit.heardBone === b0) speed = hyp(M[k + 3] - kit.hx, M[k + 7] - kit.hy, M[k + 11] - kit.hz) / t; kit.heardBone = b0; kit.hx = M[k + 3]; kit.hy = M[k + 7]; kit.hz = M[k + 11]; } const w = offWater(eye.x, eye.z);
-        sound.tick(near, landAt(eye.x, eye.z), clamp(1 - best / 55, 0, 1) ** 2 * clamp(speed / 14, 0, 1), Math.min(speed, 40), clamp(1 - w / 40, 0, 1) ** 2, kit.mats.shared.uNight.value);
+        sound.tick(near, landAt(eye.x, eye.z), clamp(1 - best / 55, 0, 1) ** 2 * clamp(speed / 14, 0, 1), Math.min(speed, 40), Math.max(clamp(1 - w / 40, 0, 1) ** 2, ...FALLS.map(([x, z, k]) => k * 0.8 * clamp(1 - hyp(x - eye.x, z - eye.z) / 60, 0, 1) ** 2)), kit.mats.shared.uNight.value);
         if (kit.show.fire.visible) { const n = Math.floor(clock * SHELLS / 7.5); if (n !== shells) { shells = n; sound.bang(hyp(eye.x - LAKES[0].x, eye.z - LAKES[0].z, 110) + 40 * Math.random()); } }
     }
     function dispose() {

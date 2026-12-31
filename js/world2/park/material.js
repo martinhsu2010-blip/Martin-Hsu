@@ -1,7 +1,7 @@
 // T-060: the shaders of the park. One program paints the ground (from the charts of ground.js) and everything solid (kinds: kit.js);
 // with MOVER it takes the place of a vertex from the bones of motion.js. A second one is for leaves. What lies finer than a pixel fades
 // to its mean, so nothing crawls. Light as on the mountain (../hill/material.js): sun with shadow, sky, lamps, the car's headlights.
-import { BOX, PLAZAS } from './plan.js';
+import { BOX, PLAZAS, FALLS } from './plan.js';
 import { CW, CH, TEXEL } from './ground.js';
 export { lightMaterials } from '../cbd/material.js';
 export { mirrorSky } from '../bay/material.js';
@@ -56,7 +56,7 @@ void main() {
 #endif
 }`;
 const FRAG = `
-uniform sampler2D uNoise, uSigns, uChartA, uChartB;
+uniform sampler2D uNoise, uSigns, uChartA, uChartB, uRock;
 uniform vec4 uPlaza[ ${PLAZAS.length + 1} ];
 ${HEAD}
 ${VARY}
@@ -142,13 +142,42 @@ vec3 wall( float style, vec3 c, vec2 p, vec4 a, inout float shine, inout vec3 gl
         float q = p.x / 0.24, w = fwidth( q ), u = fract( q ); far_ = 1.0 - smoothstep( 0.25, 0.8, w ); one = hash( vec2( floor( q ), floor( p.y / 3.1 + hash( vec2( floor( q ), 2.0 ) ) ) ) ); return c * ( 0.62 + 0.42 * mix( 0.5, one, far_ ) + 0.5 * ( texture2D( uNoise, vec2( p.x * 1.3, p.y * 0.11 ) ).r - 0.4 ) ) * ( 1.0 - 0.55 * far_ * smoothstep( 0.12, 0.0, min( u, 1.0 - u ) ) ) * dirt; }
     j = bond( p, vec2( 1.2, 2.4 ), 0.0, vec2( 0.012, 0.006 ), one, far_ ); shine = 0.16; return c * ( 0.95 + 0.10 * mix( 0.5, one, far_ ) ) * ( 1.0 - 0.5 * j );
 }
-vec3 water( float mode, vec3 deep, vec3 V, vec3 light, float shadow ) {
-    vec2 p = vWorld.xz; vec3 N; float foam = 0.0, a, b;
-    if ( mode > 1.5 && mode < 2.5 ) { vec2 q = vec2( vUvw.x / 1.7, ( vUvw.y - uTime * 6.0 ) / 5.0 ); a = texture2D( uNoise, q ).g; b = texture2D( uNoise, q * 2.3 + 0.4 ).r; N = normalize( vNorm + vec3( a - 0.5, 0.0, b - 0.5 ) * 0.6 ); foam = smoothstep( 0.42, 0.72, 0.55 * a + 0.5 * b ); }
-    else { float k = mode > 0.5 && mode < 1.5 ? 1.7 : 1.0; vec2 o = uTime * vec2( 0.05, 0.035 ) * k; vec2 A = texture2D( uNoise, p / 9.0 + o ).rg, B = texture2D( uNoise, p.yx / 5.3 - o * 1.3 ).gr, C = texture2D( uNoise, p / 21.0 - o * 0.4 ).gb; N = normalize( vec3( ( A.x + B.x - 0.95 ) * 0.16 + ( C.x - 0.5 ) * 0.10, 1.0, ( A.y + B.y - 1.0 ) * 0.16 + ( C.y - 0.4 ) * 0.05 ) );
-        if ( mode > 2.5 ) { float s = sin( vWorld.z * 0.62 + uTime * 1.5 + 0.6 * A.x ), crest = smoothstep( 0.82, 1.0, s ); N = normalize( N + vec3( 0.0, 0.0, 0.16 * cos( vWorld.z * 0.62 + uTime * 1.5 ) ) ); foam = crest * smoothstep( 0.45, 0.65, 0.5 * A.y + 0.5 * B.x + 0.15 ); } }
-    float fres = 0.03 + 0.75 * pow( 1.0 - max( dot( N, V ), 0.0 ), 5.0 ); vec3 bed = deep * deep * ( 0.55 + 0.35 * uSunDir.y * shadow ) * light; vec3 sky = min( skyAt( reflect( - V, N ) ), vec3( 2.2 ) );
-    return mix( mix( bed, sky, fres ), vec3( 0.80, 0.86, 0.88 ) * light, foam ) + deep * deep * uNight * 0.16;
+// ---- water. The bed is not a surface of its own: what one sees of it is worked out here from the depth, which grows with the distance from the shore
+// (vUvw.x). Modes: 0 lake, 1 river (flows along vUvw.y), 2 water in a trough or on a slide, 3 wave pool, 4 bowl, 5 a fall.
+vec3 falling( float mode, vec3 V, vec3 light ) {
+    float w = mode > 3.5 ? vMat.z / 10.0 : 0.0, e = mode > 3.5 ? min( vUvw.x, w - vUvw.x ) : 1.0, run = uTime * ( mode > 3.5 ? 5.2 : 6.0 ); vec4 a = texture2D( uNoise, vec2( vUvw.x / 1.9, ( vUvw.y - run ) / 9.0 ) ); float b = LITE ? a.r : texture2D( uNoise, vec2( vUvw.x / 0.7 + 0.4, ( vUvw.y - run * 1.25 ) / 6.0 ) ).g, k = 0.55 * a.g + 0.5 * b;
+    float veil = k + 0.55 * smoothstep( 0.0, 0.30 * w + 0.15, e ) - 0.13 * vMat.w; if ( mode > 3.5 && veil < 0.86 ) discard;
+    vec3 c = mix( mode > 3.5 ? vec3( 0.16, 0.34, 0.41 ) : vec3( 0.20, 0.46, 0.54 ), mode > 3.5 ? vec3( 0.70, 0.80, 0.84 ) : vec3( 0.86, 0.94, 0.97 ), smoothstep( 0.36, 0.66, k ) ); return c * light + skyAt( reflect( - V, normalize( vNorm + vec3( a.r - 0.5, b - 0.5, 0.0 ) ) ) ) * 0.06;
+}
+const vec4 FALLS[ ${FALLS.length} ] = vec4[ ${FALLS.length} ]( ${FALLS.map(v => `vec4( ${v.map(f).join(', ')} )`).join(', ')} );
+vec3 water( float mode, vec3 tone, vec3 V, vec3 light, float shadow, float dist ) {
+    if ( mode > 1.5 && mode < 2.5 || mode > 4.5 ) return falling( mode, V, light );
+    bool river = mode > 0.5 && mode < 1.5, pool = mode > 2.5 && mode < 3.5, tiled = river || pool; vec2 p = vWorld.xz, q = river ? vec2( vUvw.y - uTime * 0.75, vMat.z / 18.0 ) : p, o = river ? vec2( - 0.02, 0.012 ) * uTime : vec2( 0.045, 0.030 ) * uTime; float t = vUvw.x, near = 1.0 / ( 1.0 + dist * 0.012 );
+    // Ripples of three sizes that run across each other.
+    vec2 A = texture2D( uNoise, q / 6.1 + o ).rg, B = texture2D( uNoise, q.yx / 3.3 - o * 1.7 ).gr, s = A + B - vec2( 0.93, 0.93 ); if ( ! LITE ) s += 0.7 * ( texture2D( uNoise, q / 1.45 + o.yx * 2.6 ).rg - vec2( 0.45, 0.47 ) ) * smoothstep( 60.0, 12.0, dist );
+    vec3 N = vec3( s.x * 0.34, 1.0, s.y * 0.34 ); float foam = 0.0, crest = 0.0; if ( pool ) { float f = vWorld.z * 0.62 + uTime * 1.5 + 0.8 * A.x; crest = smoothstep( 0.80, 1.0, sin( f ) ); N.z += 0.20 * cos( f ); }
+    // White water: a broken hem at the shore, and rings and froth under a fall.
+    if ( mode < 3.5 ) { foam = 0.55 * smoothstep( 0.50 + 0.30 * sin( uTime * 0.8 + 3.0 * A.y + q.x * 0.7 ), 0.0, t ) * smoothstep( 0.40, 0.62, 0.55 * A.x + 0.5 * B.y + 0.10 ); if ( pool ) foam = max( foam, crest * smoothstep( 0.42, 0.62, 0.5 * A.y + 0.5 * B.x + 0.12 ) * smoothstep( 6.0, 1.0, t ) + foam );
+        for ( int n = 0; n < ${FALLS.length}; n ++ ) { vec2 r = p - FALLS[ n ].xy; r.x = sign( r.x ) * max( 0.0, abs( r.x ) - FALLS[ n ].z ); float l = length( r ), R = FALLS[ n ].w; if ( l < R ) { float k = 1.0 - l / R; foam = max( foam, smoothstep( 0.62, 0.30, 1.0 - k * k + 0.55 * ( A.x - B.x ) + 0.1 * sin( l * 4.0 - uTime * 7.0 ) ) ); N.xz += r / max( l, 0.1 ) * 0.22 * k * sin( l * 4.0 - uTime * 7.0 ); } } }
+    N = normalize( N ); float facing = max( dot( N, V ), 0.0 ), fres = min( 0.62, 0.025 + 0.975 * pow( 1.0 - facing, 5.0 ) );
+    // The bed, seen through the ripples: sand and pebbles, or the pale floor of a pool, with the net of light that the waves throw on it.
+    float deep = mode > 3.5 ? 0.35 : vMat.w / 80.0, h = mode > 3.5 ? 0.35 : clamp( ( t - 0.17 ) * 0.42, 0.02, deep ), way = h * ( 1.0 + 0.8 * ( 1.0 - V.y ) ); vec2 at = p - V.xz / max( V.y, 0.28 ) * h * 0.72 + s * h * 0.55; vec4 g = texture2D( uNoise, at / 2.6 ); vec3 bed = tiled || mode > 3.5 ? vec3( 0.42, 0.48, 0.43 ) * ( 0.84 + 0.30 * g.r ) : mix( vec3( 0.30, 0.25, 0.16 ), vec3( 0.52, 0.45, 0.31 ), smoothstep( 0.25, 0.75, g.r ) ) * ( 0.70 + 0.5 * g.g );
+    vec3 sun = light; if ( ! LITE ) { float c = abs( texture2D( uNoise, at / 3.1 + o * 2.0 ).g - texture2D( uNoise, at.yx / 2.7 - o * 2.3 ).g ); sun += uSunCol * SUNTONE * shadow * max( uSunDir.y, 0.0 ) * smoothstep( 0.10, 0.0, c ) * ( 0.45 * smoothstep( 0.05, 0.45, h ) ) * smoothstep( 80.0, 25.0, dist ); }
+    vec3 clear = exp( - way * ( vec3( 1.0 ) - tone ) * ( tiled ? 2.3 : 3.0 ) ), body = tone * tone * ( tiled ? 0.45 : 0.36 ); vec3 c = bed * sun * clear + body * light * ( 1.0 - clear.g ) * ( 0.80 + 0.30 * ( A.y + B.y ) );
+    // The sky, and near the horizon the trees round the water.
+    vec3 r = reflect( - V, N ); r.y = abs( r.y ); vec3 sky = min( skyAt( r ), vec3( 2.2 ) ); if ( mode < 3.5 ) sky = mix( sky, vec3( 0.075, 0.115, 0.045 ) * light, 0.62 * smoothstep( 0.20, 0.03, r.y + 0.10 * ( A.x - 0.45 ) ) );
+    c = mix( c, sky * vec3( 0.66, 0.80, 0.92 ), fres ); if ( ! LITE ) c += uSunCol * shadow * 2.2 * pow( max( dot( N, normalize( uSunDir + V ) ), 0.0 ), 260.0 ) * near;
+    return mix( c, vec3( 0.84, 0.90, 0.92 ) * light, clamp( foam, 0.0, 0.92 ) ) + ( body * 0.5 + 0.02 * tone ) * uNight * ( tiled || mode > 3.5 ? 0.42 : 0.20 );
+}
+// ---- rock: vMat = (kind, style, moss, light in the clefts). Grain and relief from the photograph textures/polyhaven/rock_face, seen from the side that
+// faces most (phones) or from two; beds by height for the frontier.
+vec3 rock( float style, vec3 c, float dist, inout vec3 N ) {
+    vec3 n = abs( N ); vec2 q = n.x > n.z ? vec2( vWorld.z * sign( N.x ), vWorld.y ) : vec2( - vWorld.x * sign( N.z ), vWorld.y ); float up = smoothstep( 0.62, 0.86, n.y ); vec4 a = texture2D( uRock, q / 5.2 ), top = texture2D( uRock, vWorld.xz / 5.2 ); a = mix( a, top, up ); vec4 b = LITE ? a : mix( texture2D( uRock, q / 1.35 + 0.37 ), texture2D( uRock, vWorld.xz / 1.35 ), up ); vec4 m = texture2D( uNoise, vec2( vWorld.x + vWorld.z, vWorld.z - vWorld.x ) / 31.0 );
+    float fine = LITE ? 0.0 : smoothstep( 55.0, 12.0, dist ), y = vWorld.y + 1.7 * ( m.g - 0.5 ) + 0.9 * ( a.a - 0.5 ); vec2 s = ( a.rg - 0.5 ) * 1.5 + ( b.rg - 0.5 ) * 1.3 * fine; float lum = ( 0.42 + 1.12 * a.b ) * mix( 1.0, 0.55 + 0.88 * b.b, 0.75 * fine );
+    if ( style > 0.5 && style < 1.5 ) { float w = max( fwidth( y ), 0.001 ), f = texture2D( uNoise, vec2( 0.13, y / 38.0 ) ).g, k = texture2D( uNoise, vec2( 0.61, y / 13.0 ) ).r, i = floor( y / 1.65 ), one = mix( hash( vec2( i, 3.0 ) ), hash( vec2( i + 1.0, 3.0 ) ), smoothstep( 0.90 - w * 0.6, 0.90 + w * 0.6, fract( y / 1.65 ) ) ); vec3 d = mix( vec3( 0.43, 0.115, 0.055 ), vec3( 0.66, 0.27, 0.115 ), smoothstep( 0.25, 0.75, 0.6 * one + 0.5 * f ) ); d = mix( d, vec3( 0.80, 0.56, 0.345 ), smoothstep( 0.80, 0.86, one ) ); d = mix( d, vec3( 0.30, 0.075, 0.045 ), smoothstep( 0.14, 0.09, one ) * 0.7 ); c = d * ( 0.84 + 0.32 * k ); }
+    else c *= 0.80 + 0.40 * smoothstep( 0.3, 0.7, texture2D( uNoise, vec2( 0.31, y / 9.0 ) ).g ) * ( style > 1.5 ? 1.0 : 0.6 );
+    c *= lum * ( vMat.w > 0.5 ? vMat.w / 255.0 : 1.0 ) * 1.12; float moss = vMat.z / 255.0; c = mix( c, style > 0.5 && style < 1.5 ? vec3( 0.52, 0.25, 0.12 ) * lum : vec3( 0.105, 0.155, 0.040 ) * ( 0.6 + 0.7 * b.b ), moss * smoothstep( 0.45, 0.85, N.y ) * smoothstep( 0.35, 0.60, m.g + 0.4 * ( a.a - 0.5 ) + 0.15 ) );
+    vec3 side = n.x > n.z ? vec3( 0.0, 0.0, sign( N.x ) ) : vec3( - sign( N.z ), 0.0, 0.0 ); N = normalize( N - ( mix( side * s.x + vec3( 0.0, s.y, 0.0 ), vec3( s.x, 0.0, s.y ), up ) ) * smoothstep( 260.0, 40.0, dist ) ); return c;
 }
 void main() {
     float kind = floor( vMat.x + 0.5 ), dist = length( vView ), shine = 0.0, one, far_, j, shadow = getShadowMask(); vec3 N = normalize( vNorm ), V = normalize( cameraPosition - vWorld ), c = vTone.rgb * vTone.rgb, glow = vec3( 0.0 ), tint = vec3( 1.0 ), lamp = WARM * vTone.a * 0.85; vec2 p = vUvw; vec4 a = texture2D( uNoise, p / 3.7 );
@@ -173,12 +202,12 @@ void main() {
     else if ( kind < 7.5 ) { float k = vMat.y / 255.0, s = 1.0; if ( vMat.z > 1.5 ) s = 0.72 + 0.28 * sin( uTime * 1.6 + vWorld.x * 0.2 ); else if ( vMat.z > 0.5 ) s = step( 0.5, fract( uTime * 0.8 ) ); glow = c * k * s * ( 0.30 + 2.6 * uNight ); c *= 0.75; shine = 0.12; }
     else if ( kind < 8.5 ) { vec4 t = texture2D( uSigns, p, - 0.4 ); c = t.rgb; glow = c * uNight * ( 0.42 + 0.6 * vMat.y / 255.0 ); shine = 0.05; }
     else if ( kind < 9.5 ) { if ( vMat.y > 0.5 ) { float q = p.x * vMat.y / TURN, w = fwidth( q ), u = abs( fract( q ) - 0.5 ) * 2.0; if ( w > 0.7 ) { u = 0.5; w = 1.0; } c = mix( c, vec3( 0.80, 0.77, 0.70 ), smoothstep( 0.5 - w, 0.5 + w, u ) ); } c *= 0.90 + 0.16 * a.r; glow = c * 0.22 * uNight * vTone.a + c * uSunCol * 0.10 * max( dot( - N, uSunDir ), 0.0 ); }
-    else if ( kind < 10.5 ) { vec3 light = uSky * 1.25 + uSunCol * SUNTONE * ( 0.25 + 0.75 * max( uSunDir.y, 0.0 ) * shadow ) + ( lamp * 1.4 + vec3( 0.02, 0.028, 0.04 ) ) * uNight; gl_FragColor = vec4( water( floor( vMat.y + 0.5 ), vTone.rgb, V, light, shadow ) + uFlash * vec3( 0.10, 0.07, 0.10 ), 1.0 );
+    else if ( kind < 10.5 ) { vec3 light = uSky * 1.25 + uSunCol * SUNTONE * ( 0.25 + 0.75 * max( uSunDir.y, 0.0 ) * shadow ) + ( lamp * 1.4 + vec3( 0.02, 0.028, 0.04 ) ) * uNight; gl_FragColor = vec4( water( floor( vMat.y + 0.5 ), vTone.rgb, V, light, shadow, dist ) + uFlash * vec3( 0.10, 0.07, 0.10 ), 1.0 );
 #include <tonemapping_fragment>
 #include <colorspace_fragment>
 #include <fog_fragment>
         return; }
-    else if ( kind < 11.5 ) { vec2 q = abs( N.x ) > abs( N.z ) ? vWorld.zy : vWorld.xy; vec4 r = texture2D( uNoise, q / 6.5 ), s = texture2D( uNoise, vWorld.xz / 11.0 ); c *= ( 0.62 + 0.55 * r.g + 0.30 * r.r ) * ( 0.62 + 0.38 * smoothstep( 0.0, 0.14, r.b ) ); c = mix( c, vec3( 0.095, 0.120, 0.045 ), smoothstep( 0.55, 0.9, N.y ) * smoothstep( 0.45, 0.65, s.g ) * 0.7 ); }
+    else if ( kind < 11.5 ) c = rock( floor( vMat.y + 0.5 ), c, dist, N );
     else if ( kind < 12.5 ) { vec2 q = abs( N.y ) > 0.6 ? vWorld.xz : abs( N.x ) > abs( N.z ) ? vWorld.zy : vWorld.xy; vec4 r = texture2D( uNoise, q / 1.7 ), s = texture2D( uNoise, q.yx / 0.83 + 0.3 ); float k = smoothstep( 70.0, 20.0, dist ); c *= mix( 0.92, 0.38 + 0.80 * r.r + 0.42 * s.r, 0.35 + 0.65 * k ) * ( 0.86 + 0.28 * r.g ); if ( ! LITE ) N = normalize( N + ( vec3( r.r, s.r, r.g ) - 0.5 ) * 0.7 * k ); }
     else if ( kind < 13.5 ) {      // a bed: blooms over leaves, in drifts
         vec2 q = vWorld.xz / 0.17, w = fwidth( q ), i = floor( q ), u = fract( q ) - 0.5; float h = hash( i + vMat.y ), k = 1.0 - smoothstep( 0.35, 1.1, max( w.x, w.y ) ), drift = texture2D( uNoise, vWorld.xz / 5.0 + vMat.y * 0.13 ).g, on = step( 0.30, h + 0.55 * ( drift - 0.5 ) ) * smoothstep( 0.52, 0.34, length( u + ( vec2( h, fract( h * 9.7 ) ) - 0.5 ) * 0.35 ) ); on = mix( 0.62, on, k ); vec3 leaf = vec3( 0.045, 0.110, 0.022 ) * ( 0.55 + 0.9 * a.r ); c = mix( leaf, c * ( 0.80 + 0.45 * mix( 0.5, fract( h * 5.1 ), k ) ), on ); N = normalize( N + vec3( h - 0.5, 0.4, fract( h * 3.7 ) - 0.5 ) * 0.5 * k ); }
@@ -268,7 +297,7 @@ void main() {
 
 export function createMaterials(T, plain) {
     const P = [new T.Vector4(), ...PLAZAS.map(p => new T.Vector4(p.x, p.z, p.r, p.land))], col = (r, g, b) => ({ value: new T.Color(r, g, b) }), S = { uSunDir: { value: new T.Vector3(0, 1, 0) }, uSunCol: col(0, 0, 0), uSky: col(0.3, 0.3, 0.3), uGround: col(0.1, 0.1, 0.1), uHorizon: col(0.6, 0.6, 0.6), uZenith: col(0.2, 0.3, 0.6), uNight: { value: 0 }, uTime: { value: 0 }, uFlash: { value: 0 }, uPixels: { value: 800 }, uSoft: { value: 0 }, uWind: { value: new T.Vector3(0.83, 0.55, 1) }, uPlaza: { value: P } };
-    for (const k of ['uNoise', 'uSigns', 'uChartA', 'uChartB', 'uBones', 'uSheet', 'uFar']) S[k] = { value: null };
+    for (const k of ['uNoise', 'uSigns', 'uChartA', 'uChartB', 'uRock', 'uBones', 'uSheet', 'uFar']) S[k] = { value: null };
     const make = (name, vert, frag, defines = {}, more = {}) => new T.ShaderMaterial({ name: 'W2 park ' + name, uniforms: { ...T.UniformsUtils.merge([T.UniformsLib.fog, T.UniformsLib.lights]), ...S }, vertexShader: vert, fragmentShader: frag, lights: true, fog: true, vertexColors: true, defines: { ...(plain ? { PLAIN: 1 } : {}), ...defines }, ...more }), shade = (name, defines) => new T.ShaderMaterial({ name: 'W2 park shade ' + name, uniforms: S, vertexShader: SHADE_VERT, fragmentShader: SHADE_FRAG, side: T.DoubleSide, defines });
     return { shared: S, solid: make('solid', VERT, FRAG), mover: make('mover', VERT, FRAG, { MOVER: 1 }), leaf: make('leaf', LEAF_VERT, LEAF_FRAG, {}, { side: T.DoubleSide }), bulk: shade('solid', { THIN: 1 }), moving: shade('mover', { MOVER: 1 }), leafy: shade('leaf', { LEAFY: 1 }), ghost: new T.MeshBasicMaterial({ colorWrite: false, depthWrite: false }) };
 }
@@ -278,3 +307,12 @@ export function sheetTexture(T, { size, levels }) { const t = new T.DataTexture(
 export function chartTexture(T, data, w, h) { const t = new T.DataTexture(data, w, h, T.RGBAFormat); t.magFilter = t.minFilter = T.LinearFilter; t.generateMipmaps = false; return once(t); }
 export function boneTexture(T, M) { const t = new T.DataTexture(M, 128, M.length / 512, T.RGBAFormat, T.FloatType); t.magFilter = t.minFilter = T.NearestFilter; t.generateMipmaps = false; t.needsUpdate = true; return t; }
 export function signTexture(T, canvas, anisotropy) { const t = new T.CanvasTexture(canvas); t.flipY = false; t.colorSpace = T.SRGBColorSpace; t.minFilter = T.LinearMipmapLinearFilter; t.magFilter = T.LinearFilter; t.anisotropy = anisotropy; return t; }
+
+// The photograph of a rock face and its relief as one picture: relief x and y, brightness round one half, brightness of a larger patch.
+export function* rockTexture(T, colour, relief, size, anisotropy = 1) {
+    const read = image => { const c = document.createElement('canvas'); c.width = c.height = size; const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(image, 0, 0, size, size); image.close?.(); return g; }, A = read(colour); yield; const B = read(relief); yield; const out = new Uint8Array(size * size * 4), N = 16, cell = size / N, sum = new Float32Array(N * N), band = 64; let mean = 0;
+    for (let y = 0; y < size; y += band) { const a = A.getImageData(0, y, size, band).data, b = B.getImageData(0, y, size, band).data; for (let k = 0; k < a.length; k += 4) { const o = y * size * 4 + k, l = a[k] * 0.3 + a[k + 1] * 0.55 + a[k + 2] * 0.15, p = o / 4; out[o] = b[k]; out[o + 1] = b[k + 1]; out[o + 2] = l; mean += l; sum[Math.floor(Math.floor(p / size) / cell) * N + Math.floor(p % size / cell)] += l; } yield; }
+    const g = 128 / (mean / size / size), w = v => (v + N) % N; for (let i = 0; i < N * N; i++) sum[i] *= g / (cell * cell);
+    for (let y = 0; y < size; y++) { const v = (y + 0.5) / cell - 0.5, j = Math.floor(v), q = v - j; for (let x = 0; x < size; x++) { const u = (x + 0.5) / cell - 0.5, i = Math.floor(u), p = u - i, o = (y * size + x) * 4, m = (sum[w(j) * N + w(i)] * (1 - p) + sum[w(j) * N + w(i + 1)] * p) * (1 - q) + (sum[w(j + 1) * N + w(i)] * (1 - p) + sum[w(j + 1) * N + w(i + 1)] * p) * q; out[o + 2] = Math.min(255, out[o + 2] * g); out[o + 3] = Math.max(0, Math.min(255, 128 + (m - 128) * 2)); } if (y % 48 === 47) yield; }
+    const t = new T.DataTexture(out, size, size, T.RGBAFormat); t.wrapS = t.wrapT = T.RepeatWrapping; t.magFilter = T.LinearFilter; t.minFilter = T.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = anisotropy; t.needsUpdate = true; return t;
+}

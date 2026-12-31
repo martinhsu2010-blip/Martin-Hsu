@@ -72,6 +72,7 @@ export function* compile([kind,m], project) {
             for(const p of m.kart) path(p,4,'#7d828c',8);
             for(const p of m.squares) path(p,5,'#e9dcc0',0,true);
             for(const p of m.paths) path(p,5,'#e9dcc0',9);
+            for(const p of m.rocks) path(p,6,'#b9805a',0,true);
             for(const p of m.houses) path(p,6,roof,0,true);
         }
         else for(const [p] of m.areas) path(p,3,pavement,0,true);

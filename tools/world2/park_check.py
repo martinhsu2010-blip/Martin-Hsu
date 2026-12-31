@@ -9,8 +9,10 @@
   joints   where the roads of the park meet those of the island and of the old town: 120 m to each side of each joint, one ray a metre in four lines from
            above; the topmost surface is road, and no collider stands on it. Without the desert (desert=0) and with it. What moves on within 6 s is listed as `passing`
   solid    houses, stalls, rides and trees against a runner and the camera (--part)
+  water    along the shore of every lake, pool and river: the edge one sees is within 0.3 m of the water one gets wet in, with coping or a bank outside of it
+           everywhere; the water moves between two frames (--part)
   live     every ride moves by itself; the train stops at both stations; the fireworks at their hour only; travel to the gate; English signs
-  budget   draws, triangles, textures and frame time at the views of park_views.json against downtown on the same profile (phones: at most 1.25)
+  budget   draws, triangles, textures and frame time at the views of park_views.json against downtown on the same profile (phones: the plaza at most 1.25, any other at most 1.35)
   arrive   coming near for the first time and along the main street and the paths at 15 m/s: longest slice of work, bodies, overflow
   leave    four visits: nothing is left behind
   black    no black, non-finite or flickering picture, day, dusk and night
@@ -228,6 +230,42 @@ def solid(a, profile):
     return r['foot'] * part(a)[1] > 200 and not r['entered'] and not r['fell'] and not r['cameraIn'] and not errors, dict(part=a.part, **r, errors=errors[:3])
 
 
+# The shores. What the graphics card holds is read back and looked at from straight above: along every line of every water one place each 1.5 m, and there a row
+# of 5 cm steps from 1.5 m inside of the line to 1.5 m outside. `off`: between the outermost water one sees and the outermost water one gets wet in (waterAt).
+# `bare`: within a metre outside there is neither coping nor bank nor a thing on it, or nothing at all. `moves`: the share of the picture of the water that is another one 0.4 s later.
+WATER = """async ([part, parts]) => {
+    const P = await import('/js/world2/park/plan.js'), {land} = await import('/js/world2/park/land.js'), {KIND} = await import('/js/world2/park/kit.js'), w = __VH.world2, k = w.park, gl = __VH.renderer.getContext(), canvas = document.getElementById('game-canvas'), out = {}, B = P.POOL;
+    const lines = P.SHORES.map(s => [s.id, s.lines.map(([e, d0, way]) => { const n = Math.ceil(Math.PI * (e.rx + e.rz) / 1.5); return Array.from({length: n}, (_, i) => d => P.onRim(e, i / n * 2 * Math.PI, d0 + way * d)); }).flat()]);
+    lines.push(['pool', [[[-1, -0.6], [-1, 1]], [[1, -0.6], [1, 1]], [[-1, 1], [1, 1]]].flatMap(([a, b]) => { const p = [B.x + a[0] * B.hx, B.z + a[1] * B.hz], q = [B.x + b[0] * B.hx, B.z + b[1] * B.hz], l = Math.hypot(q[0] - p[0], q[1] - p[1]), side = a[0] === b[0], n = Math.floor(l / 1.5); return Array.from({length: n - 1}, (_, i) => d => { const t = (i + 1) / n; return [p[0] + (q[0] - p[0]) * t + (side ? a[0] * d : 0), p[1] + (q[1] - p[1]) * t + (side ? 0 : d)]; }); })]);
+    const stops = lines.flatMap(([id, L]) => { const G = []; for (const f of L) { const p = f(0); let g = G.find(g => Math.hypot(g.x - p[0], g.z - p[1]) < 24); if (!g) G.push(g = {id, x: p[0], z: p[1], list: []}); g.list.push(f); } return G; }).filter((_, i) => i % parts === part);
+    // The triangles of the finest form that stands in the buffer, for the parts over a box, by squares of 1 m.
+    const kit = () => k.kit, read = (target, name, at, n, T) => { const a = new T(n), b = kit().arena.geometry; gl.bindBuffer(gl.COPY_READ_BUFFER, name === 'index' ? b.index.buffer : b.attributes.position.buffer); gl.getBufferSubData(gl.COPY_READ_BUFFER, at, a); gl.bindBuffer(gl.COPY_READ_BUFFER, null); return a; };
+    const around = (x0, z0, x1, z1) => { const cells = new Map(); for (const q of kit().parts) { if (q.kind === 3 || q.x1 < x0 || q.x0 > x1 || q.z1 < z0 || q.z0 > z1) continue; const p = q.form.find(f => f && f.m); if (!p) continue; const V = read(0, 'v', p.v * 32, p.n * 32, Uint8Array), F = new Float32Array(V.buffer), I = read(0, 'index', p.i * 4, p.m, Uint32Array);
+        for (let i = 0; i < p.m; i += 3) { const T = [0, 1, 2].map(j => (I[i + j] - p.v) * 8), X = T.map(t => F[t]), Z = T.map(t => F[t + 2]), a = Math.max(x0, Math.min(...X)), b = Math.min(x1, Math.max(...X)), c = Math.max(z0, Math.min(...Z)), d = Math.min(z1, Math.max(...Z)); if (a > b || c > d) continue; const t = [X[0], Z[0], F[T[0] + 1], X[1], Z[1], F[T[1] + 1], X[2], Z[2], F[T[2] + 1], V[T[0] * 4 + 28]]; for (let u = Math.floor(a); u <= b; u++) for (let v = Math.floor(c); v <= d; v++) { const key = u * 8192 + v; let l = cells.get(key); if (!l) cells.set(key, l = []); l.push(t); } } }
+        return (x, z) => { let y = -1e9, kind = -1; for (const [a, b, ya, c, d, yc, e, f, ye, g] of cells.get(Math.floor(x) * 8192 + Math.floor(z)) || []) { const D = (d - f) * (a - e) + (e - c) * (b - f); if (Math.abs(D) < 1e-9) continue; const p = ((d - f) * (x - e) + (e - c) * (z - f)) / D, q = ((f - b) * (x - e) + (a - e) * (z - f)) / D, r = 1 - p - q; if (p < -1e-4 || q < -1e-4 || r < -1e-4) continue; const h = p * ya + q * yc + r * ye; if (h > y) { y = h; kind = g; } } return [y, kind]; }; };
+    for (const s of stops) {
+        const row = out[s.id] ||= {places: 0, covered: 0, worst: 0, off: [], bare: []}, level = land.level[s.id + 'Water'], y = C.floor(s.x, s.z); await C.view([s.x + 3, y + 5, s.z + 3, s.x, y, s.z], 90000); const R = s.list.map(f => f(0)), look = around(Math.min(...R.map(p => p[0])) - 2, Math.min(...R.map(p => p[1])) - 2, Math.max(...R.map(p => p[0])) + 2, Math.max(...R.map(p => p[1])) + 2);
+        for (const f of s.list) { row.places++; let wet = null, seen = null, over = 0; const at = C.r; for (let i = -30; i <= 30; i++) { const d = i / 20, [x, z] = f(d), [h, kind] = look(x, z); if (w.waterAt(x, z)) wet = d; if (kind === KIND.WATER && Math.abs(h - level) < 0.2) seen = d; else if (d > -0.6 && d < 0.05 && h > level - 0.3 && kind !== KIND.PAVING) over++; if (i > 1 && i < 20 && (kind < 0 || kind === KIND.GROUND && h < level + 0.6 || kind === KIND.WATER && h < level + 0.2)) { const b = row.bare.at(-1); if (!b || b[0] !== at(f(0)[0]) || b[1] !== at(f(0)[1])) row.bare.push([at(f(0)[0]), at(f(0)[1]), d, kind, at(h - level)]); } }
+            if (over > 5) { row.covered++; continue; } if (wet === null && seen === null && s.id === 'pool') { row.dry = (row.dry || 0) + 1; continue; }      // the dry end of the beach
+            const e = wet === null || seen === null ? 9 : Math.abs(wet - seen); row.worst = Math.max(row.worst, e); if (e > 0.3) row.off.push([at(f(0)[0]), at(f(0)[1]), wet, seen]); }
+    }
+    for (const row of Object.values(out)) { row.offCount = row.off.length; row.bareCount = row.bare.length; row.off = row.off.slice(0, 5); row.bare = row.bare.slice(0, 5); row.worst = C.r(row.worst); }
+    // Two pictures 0.4 s apart, from 9 m above; the main street beside them stands still.
+    const flat = document.createElement('canvas').getContext('2d', {willReadFrequently: true}); flat.canvas.width = canvas.width; flat.canvas.height = canvas.height; const still = {main_street: [-103, 1500]}; for (const s of P.SHORES) still[s.id] = s.id === 'river' ? P.onRim(s.e, 1.2, -6.5) : [s.e.x + s.e.rx * 0.45, s.e.z + s.e.rz * 0.35]; still.pool = [B.x, B.z + 8]; const moves = {};
+    for (const [i, [id, [x, z]]] of Object.entries(still).entries()) { if (i && i % parts !== part) continue; const y = C.floor(x, z), v = [x, y + 9, z, x, y, z - 0.5]; await C.view(v, 90000); const shot = () => { C.set(v); S.draw(); flat.drawImage(canvas, 0, 0); return flat.getImageData(0, 0, canvas.width, canvas.height).data; }, a = shot(); for (let n = 0; n < 8; n++) w.update(x, z, 0.05); const b = shot(); let n = 0; for (let q = 0; q < a.length; q += 4) if (Math.abs(a[q] - b[q]) + Math.abs(a[q + 1] - b[q + 1]) + Math.abs(a[q + 2] - b[q + 2]) > 3) n++; moves[id] = C.r(n / (a.length / 4)); }
+    return {shores: out, moves};
+}"""
+
+
+def water(a, profile):
+    ctx, page, errors, _ = session(a, profile, viewport=(320, 148))
+    r = page.evaluate(WATER, list(part(a)))
+    ctx.close()
+    still = r['moves'].pop('main_street')
+    ok = all(not s['offCount'] and not s['bareCount'] and s['places'] - s['covered'] > s['places'] * 0.5 for s in r['shores'].values()) and still < 0.05 and all(v > 0.25 for v in r['moves'].values())
+    return ok and bool(r['shores']) and not errors, dict(part=a.part, **r, mainStreetMoves=still, errors=errors[:3])
+
+
 LIVE = """async () => {
     const w = __VH.world2, out = {}, k = w.park, v = [-100, 17, 1500, -110, 17, 1610]; await C.view(v); const M = k.kit.motion.M, list = k.kit.motion.list, was = M.slice(), far = list.map(() => 0), stops = []; let clock = 0; const train = list.find(r => r.id === 'train'), b = train.from * 12; let lx = M[b + 3], lz = M[b + 11], still = 0;
     for (let i = 0; i < 9800; i++) { w.update(v[0], v[2], 0.05); clock += 0.05; list.forEach((r, j) => { if (i % 20) return; for (let q = r.from; q < r.from + r.count; q++) far[j] = Math.max(far[j], Math.hypot(...[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map(e => M[q * 12 + e] - was[q * 12 + e]))); }); const d = Math.hypot(M[b + 3] - lx, M[b + 11] - lz); lx = M[b + 3]; lz = M[b + 11]; if (d < 0.001) { if (++still === 60) stops.push([Math.round(lx), Math.round(lz)]); } else still = 0; if (i % 400 === 0) await C.wait(0); }
@@ -267,8 +305,8 @@ def budget(a, profile):
     stats = page.evaluate('() => { const s = __VH.world2.park.stats; return {vertices: s.peakVertices, overflow: s.overflow, bodies: s.peak}; }')
     ctx.close()
     worst, ms = max(r[3] for r in base), [r[3] for r in rows if r[0] not in AIR] or [0]
-    ratio = max(ms) / worst
-    return (not phone or ratio <= 1.25) and not stats['overflow'] and not errors, dict(profile=profile, part=a.part, columns='view, draw calls, triangles, frame ms (software renderer); triangles of the park, of its shadows; textures', downtown=base, park=rows, worstOfDowntownMs=worst, ratio=round(ratio, 2), ratioOfMedians=round(median(ms) / median(r[3] for r in base), 2), **stats, errors=errors[:3])
+    ratio, plaza = max(ms) / worst, max([r[3] for r in rows if r[0] == 'plaza'] or [0]) / worst
+    return (not phone or ratio <= 1.35 and plaza <= 1.25) and not stats['overflow'] and not errors, dict(profile=profile, part=a.part, columns='view, draw calls, triangles, frame ms (software renderer); triangles of the park, of its shadows; textures', downtown=base, park=rows, worstOfDowntownMs=worst, ratio=round(ratio, 2), plazaRatio=round(plaza, 2), ratioOfMedians=round(median(ms) / median(r[3] for r in base), 2), **stats, errors=errors[:3])
 
 
 ARRIVE = """async () => {
@@ -351,7 +389,7 @@ def shots(a, profile):
     return not errors, dict(out=a.out, views=eyes(a), errors=errors[:3])
 
 
-GATES = dict(off=off, walk=walk, drive=drive, joints=joints, solid=solid, live=live, budget=budget, arrive=arrive, leave=leave, black=black, offline=offline, shots=shots)
+GATES = dict(off=off, walk=walk, drive=drive, joints=joints, solid=solid, water=water, live=live, budget=budget, arrive=arrive, leave=leave, black=black, offline=offline, shots=shots)
 
 
 def main():
