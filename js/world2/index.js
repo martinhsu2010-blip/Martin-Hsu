@@ -30,6 +30,8 @@ const DESERT = DESERT_ON ? await import('./desert/land.js').catch(e => { console
 const DUST = PLACES_ON && DESERT ? await import('./desert/places/plan.js').catch(e => { console.error('places', e); return null; }) : null;
 if (DESERT) globalThis.__DESERT = { settle: DESERT.settle };
 const EDGE_TOKYO = DESERT ? (await import('./tokyo/net.js')).streets.filter(s => s.id === 'windridge') : [];
+// T-060 (?park=1, off by default; ?park=0 always leaves it out): Starlight Park south of the old town. Without it nothing of it is fetched.
+const PARK_ON = !!CHOICE.active && asked('park') === '1' && !!CHOICE.all && !!CHOICE.cbd;
 // T-037: the cliff town on the west coast; when it is off nothing of it is fetched.
 const RESORT = CHOICE.resort ? await import('./resort/land.js').catch(e => { console.error('resort', e); return null; }) : null;
 // T-039: the large city in the north-east stands where six small towns would be; when it is off nothing of it is fetched.
@@ -84,8 +86,9 @@ const OLD_PLAN = RIVER_PLAN ? await import('./oldtown/land.js').catch(e => { con
 // T-050 stage 2: the uptown quarter with its vineyards and the brook park, west of the old town. On by default since D-415 (?uptown=0 leaves it out), and only with the quarter of stage 1.
 const UPTOWN_ON = !!GROW && CBD && !!OLD_PLAN && onByDefault('uptown');
 const UPTOWN = UPTOWN_ON ? await import('./uptown/land.js').catch(e => { console.error('uptown', e); return null; }) : null;
-if (UPTOWN) OLD_PLAN.join(UPTOWN.joints());
 const HILL = HILL_ON && RESORT && UPTOWN ? await import('./hill/land.js').catch(e => { console.error('hill', e); return null; }) : null;
+const PARK = PARK_ON && OLD_PLAN ? await import('./park/land.js').catch(e => { console.error('park', e); return null; }) : null;
+if (UPTOWN || PARK) OLD_PLAN.join([...(UPTOWN ? UPTOWN.joints() : []), ...(PARK ? PARK.joints(OLD_PLAN) : [])]);
 // T-057 stage C (on by default since D-429): the halls inside the castle; with ?palace=0 nothing of them is fetched. ?palace=plain: the bare rooms.
 const PALACE = HILL && asked('palace') !== '0' ? await import('./hill/palace/index.js').catch(e => { console.error('palace', e); return null; }) : null;
 
@@ -98,7 +101,7 @@ export const CBD_FILES = ['index', 'plan', 'city', 'axes', 'bright', 'far', 'geo
 const spawn = { x: 96, z: 24 }, home = { ...spawn };
 export const PLACES = { spawn, teleports: [{ id: 'START', label: 'start_point', ...spawn, h: 0, icon: '📍' }] };
 let quarter = null;      // the streets of Palm Harbour by name, once that district is there
-export const districtAt = (x, z) => quarter && quarter(x, z) || GROW && CBD && GROW.districtAt(x, z) || HILL && HILL.districtAt(x, z) || DESERT && DESERT.districtAt(x, z) || UPTOWN && UPTOWN.districtAt(x, z) || 'world2_start';
+export const districtAt = (x, z) => quarter && quarter(x, z) || PARK && PARK.districtAt(x, z) || GROW && CBD && GROW.districtAt(x, z) || HILL && HILL.districtAt(x, z) || DESERT && DESERT.districtAt(x, z) || UPTOWN && UPTOWN.districtAt(x, z) || 'world2_start';
 
 function inLand(x, z) {
     let inside = false;
@@ -277,6 +280,13 @@ function landMask(grid, river2EndX, towns = TOWNS.map(t => t.map)) {
         ctx.fillStyle = 'rgb(222,214,196)'; for (const P of [...map.castle, ...map.squares]) { trace(P); ctx.fill(); } ctx.fillStyle = 'rgb(96,112,138)'; for (const P of map.houses) { trace(P); ctx.fill(); }
         ctx.lineWidth = 0.8; ctx.strokeStyle = 'rgb(179,52,43)'; trace(map.cable); ctx.stroke();
     };
+    // T-060: the park: lawns, lakes, paths, rails, houses.
+    draw.park = map => {
+        const { box: [x0, x1, z0, z1], colour, inside } = map.tint, a = Math.floor((x0 - left) / px), b = Math.floor((z0 - top) / px), patch = ctx.getImageData(a, b, Math.ceil((x1 - x0) / px) + 1, Math.ceil((z1 - z0) / px) + 1), d = patch.data;
+        for (let j = 0, k = 0; j < patch.height; j++) for (let i = 0; i < patch.width; i++, k += 4) if (inside(left + (a + i + 0.5) * px, top + (b + j + 0.5) * px)) for (let c = 0; c < 3; c++) d[k + c] = colour[c];
+        ctx.putImageData(patch, a, b); const trace = P => { ctx.beginPath(); P.forEach(([x, z], i) => i ? ctx.lineTo((x - left) / px, (z - top) / px) : ctx.moveTo((x - left) / px, (z - top) / px)); }, lines = (all, width, colour) => { ctx.lineWidth = width; ctx.strokeStyle = colour; for (const P of all) { trace(P); ctx.stroke(); } }, areas = (all, colour) => { ctx.fillStyle = colour; for (const P of all) { trace(P); ctx.closePath(); ctx.fill(); } };
+        for (const [k, P] of map.roads) lines([P], ...MAP_ROADS[k]); lines(map.rails, 0.9, 'rgb(92,66,48)'); areas(map.squares, 'rgb(236,222,190)'); lines(map.paths, 1.6, 'rgb(236,222,190)'); lines(map.kart, 1.6, 'rgb(96,98,106)'); areas(map.lakes, 'rgb(74,156,186)'); lines([[...map.river, map.river[0]]], 2.2, 'rgb(74,156,186)'); areas(map.houses, 'rgb(178,96,104)');
+    };
     // T-032 L3b-1 (?cbd=1): the great river, its walks and its island.
     draw.river = ({ water, walks, island }) => {
         const trace = P => { ctx.beginPath(); P.forEach(([x, z], i) => i ? ctx.lineTo((x - left) / px, (z - top) / px) : ctx.moveTo((x - left) / px, (z - top) / px)); };
@@ -304,7 +314,7 @@ function landMask(grid, river2EndX, towns = TOWNS.map(t => t.map)) {
         if (OLD_PLAN) layers.push(['oldTown', plan(OLD_PLAN.STREETS.concat(OLD_PLAN.JOINS))]);
         if (UPTOWN) layers.push(['oldTown', plan(UPTOWN.ALL)]);
         draw.sources = { layers, roads: NET.roads, decks: NET.decks };
-        for (const key of ['paint', 'forest', 'north', 'river', 'oldTown', ...(HILL ? ['hill'] : [])]) {
+        for (const key of ['paint', 'forest', 'north', 'river', 'oldTown', ...(HILL ? ['hill'] : []), ...(PARK ? ['park'] : [])]) {
             const paint = draw[key];
             draw[key] = map => {
                 const row = key === 'oldTown' && layers.find(([k, m]) => k === key && m.streets[0][0] === map.streets[0][0]);
@@ -485,7 +495,7 @@ export function installWorld2({ THREE, CANNON, scene, physicsWorld, material, pr
     // that the next start needs no network. On a first visit the imports can precede the worker's activation.
     const sw = navigator.serviceWorker;
     if (sw && globalThis.caches) {
-        const files = [...FILES, ...(CBD ? CBD_FILES : []), ...(BAY ? BAY.FILES : []), ...(OLD_PLAN ? OLD_PLAN.FILES : []), ...(RESORT ? RESORT.FILES : []), ...(TOKYO ? TOKYO.FILES : []), ...(WEST ? WEST.FILES : []), ...(EAST ? EAST.FILES : []), ...(FOREST ? FOREST.FILES : []), ...(NORTH ? NORTH.FILES : []), ...(GROW && CBD ? GROW.FILES : []), ...(UPTOWN ? UPTOWN.FILES : []), ...(HILL ? HILL.FILES : []), ...(DESERT ? DESERT.FILES : []), ...(PALACE ? PALACE.FILES : []), ...(PEOPLE ? PEOPLE.FILES : []), ...(SHORES ? SHORES.FILES : []), ...TOWNS.map(t => 'towns/' + t.id + '.js')];
+        const files = [...FILES, ...(CBD ? CBD_FILES : []), ...(BAY ? BAY.FILES : []), ...(OLD_PLAN ? OLD_PLAN.FILES : []), ...(RESORT ? RESORT.FILES : []), ...(TOKYO ? TOKYO.FILES : []), ...(WEST ? WEST.FILES : []), ...(EAST ? EAST.FILES : []), ...(FOREST ? FOREST.FILES : []), ...(NORTH ? NORTH.FILES : []), ...(GROW && CBD ? GROW.FILES : []), ...(UPTOWN ? UPTOWN.FILES : []), ...(HILL ? HILL.FILES : []), ...(DESERT ? DESERT.FILES : []), ...(PARK ? PARK.FILES : []), ...(PALACE ? PALACE.FILES : []), ...(PEOPLE ? PEOPLE.FILES : []), ...(SHORES ? SHORES.FILES : []), ...TOWNS.map(t => 'towns/' + t.id + '.js')];
         const keep = () => { for (const file of new Set(files)) { const url = new URL(file, import.meta.url); caches.match(url).then(hit => hit || fetch(url)).catch(() => {}); } };
         if (sw.controller) setTimeout(keep, 8000); else sw.addEventListener('controllerchange', keep, { once: true });
     }
@@ -506,16 +516,17 @@ export function installWorld2({ THREE, CANNON, scene, physicsWorld, material, pr
     if (UPTOWN) UPTOWN.dig(terrain);
     if (NORTH) NORTH.dig(terrain, { net: NET, flags: FOREST_FLAGS });
     if (HILL) HILL.dig(terrain, RESORT.highway);
-    const NET_NORTH = NORTH ? NORTH.cut(NET, terrain) : NET, NET_PALM = EAST ? EAST.cut(NET_NORTH) : NET_NORTH, NETWORK = DESERT ? DESERT.cut(NET_PALM, terrain) : NET_PALM;
+    if (PARK) PARK.dig(terrain, (x, z) => OLD_PLAN.ground(x, z) - OLD_PLAN.KERB);
+    const NET_NORTH = NORTH ? NORTH.cut(NET, terrain) : NET, NET_PALM = EAST ? EAST.cut(NET_NORTH) : NET_NORTH, NET_PARK = PARK ? PARK.cut(NET_PALM, terrain) : NET_PALM, NETWORK = DESERT ? DESERT.cut(NET_PARK, terrain) : NET_PARK, SPANS = PARK ? PARK.cut(NET).decks : NET.decks;
     if (DESERT) DESERT.dig(terrain, [...NETWORK.roads.map(r => ({ id: r.id, half: r.half, pts: r.pts })), ...RESORT.streets.map(s => ({ half: s.w / 2, pts: s.p.map(p => [p[0], p[2]]) })), ...EDGE_TOKYO.map(s => ({ half: s.half0, pts: s.p }))], { coast: [...RESORT.DESERT.start, ...RESORT.streets.find(s => s.n === 'coastN').p], wind: [EDGE_TOKYO[0], TOKYO.linkY] });
     const { heightAt } = terrain;
     // T-037: the streets and terraces of the cliff town lie above the dug terrain. The same function without the flag.
-    const coastAt = RESORT ? RESORT.withTown(heightAt) : heightAt, eastAt = TOKYO ? TOKYO.withTown(coastAt) : coastAt, westLand = WEST ? WEST.withTown(eastAt) : eastAt, woodLand = FOREST ? FOREST.withTown(westLand) : westLand, northLand = NORTH ? NORTH.withTown(woodLand) : woodLand, palmLand = EAST ? EAST.withTown(northLand) : northLand, hillLand = HILL ? HILL.withTown(palmLand) : palmLand, plainAt = DESERT ? DESERT.withTown(hillLand) : hillLand;
+    const coastAt = RESORT ? RESORT.withTown(heightAt) : heightAt, eastAt = TOKYO ? TOKYO.withTown(coastAt) : coastAt, westLand = WEST ? WEST.withTown(eastAt) : eastAt, woodLand = FOREST ? FOREST.withTown(westLand) : westLand, northLand = NORTH ? NORTH.withTown(woodLand) : woodLand, palmLand = EAST ? EAST.withTown(northLand) : northLand, hillLand = HILL ? HILL.withTown(palmLand) : palmLand, dustLand = DESERT ? DESERT.withTown(hillLand) : hillLand, plainAt = PARK ? PARK.withTown(dustLand) : dustLand;
     const bakeMs = performance.now() - start;
     const chunks = stream(CANNON, physicsWorld, heightAt, profile, 'Trimesh', material);
     // L2a-3b: physics-only deck rails, streamed around the player and the driven car.
-    const rails = installRails(CANNON, physicsWorld, NET.decks, NETWORK.roads);
-    const roads = installRoads(THREE, scene, NETWORK.roads, terrain.profiles, NETWORK.junctions, terrain.fills, CROSS, terrain.heightAt, NET.decks);
+    const rails = installRails(CANNON, physicsWorld, SPANS, NETWORK.roads);
+    const roads = installRoads(THREE, scene, NETWORK.roads, terrain.profiles, NETWORK.junctions, terrain.fills, CROSS, terrain.heightAt, SPANS);
     terrain.roadAt = roads.roadAt;
     const visual = clipmap(THREE, scene, terrain);
     const water = installWater(THREE, scene, terrain, { sunVector, sunLight, detailLayer: DETAIL_LAYER });
@@ -529,6 +540,7 @@ export function installWorld2({ THREE, CANNON, scene, physicsWorld, material, pr
     if (NORTH) NORTH.joinWater(water, { sky, sunLight, scene, low: profile === 'PHONE_LOW' });
     if (HILL) HILL.joinWater(water);
     if (DESERT) DESERT.joinWater(water);
+    if (PARK) PARK.joinWater(water);
     // T-052 stage 2: the beaches lie on all of that; heights and water are asked through them.
     let bay = null, resort = null; const bodyCap = { live: 0, max: 80 };      // town colliders share one cap (rails keep their own pool)
     const shores = SHORES ? SHORES.installShores({ THREE, CANNON, scene, physicsWorld, profile, material: rails.material, sunVector, sunLight, bodyCap, sky, water, player, state, landAt: plainAt, meshAt: visual.meshHeightAt, free: SHORES.freeOf(NETWORK.roads, BAY, RESORT), cityOf: id => id === 'bay' ? bay : resort }) : null;
@@ -536,7 +548,7 @@ export function installWorld2({ THREE, CANNON, scene, physicsWorld, material, pr
     const landAt = shores ? shores.heightAt : plainAt;
     const maskStart = performance.now();
     const drawLand = landMask(terrain.grid, water.river2EndX);
-    if (drawLand.sources && EAST) drawLand.sources.roads = NETWORK.roads; // Exclude island links replaced by city streets.
+    if (drawLand.sources && (EAST || PARK)) { drawLand.sources.roads = NETWORK.roads; if (PARK) drawLand.sources.decks = SPANS; } // Exclude island links replaced by city streets.
     // ms: the town layer alone; maskMs: the whole bake (TD7 compares it with main's installMs share).
     const townMap = { done: true, ms: drawLand.townMs, maskMs: performance.now() - maskStart };
     // L3-1 towns (L3-0 Capeside generalized): the minimap layers above come from towns/maps.js (no
@@ -576,7 +588,7 @@ export function installWorld2({ THREE, CANNON, scene, physicsWorld, material, pr
         uptown = m.installUptown({ THREE, CANNON, scene, physicsWorld, profile, material: rails.material, sunVector, sunLight, bodyCap, sky, onPlan: drawLand.oldTown });
         UPTOWN.travel(PLACES.teleports);
     }).catch(e => console.error('uptown', e));
-    const deckAt = deckJoints(NET.decks, deckIndex(NET.decks));
+    const deckAt = deckJoints(SPANS, deckIndex(SPANS));
     // T-035-1: with ?cbd=1 one can wade in downtown's fountains and ponds.
     const waterAt = cbdFlag ? (x, z, out) => cbd?.waterAt(x, z, out) || OLD_PLAN?.waterAt(x, z, out) || UPTOWN?.waterAt(x, z, out) || water.waterAt(x, z, out) : water.waterAt;
     // T-035-1: the bay city, streamed like downtown. Alone (?bay=1) the game starts on its plaza.
@@ -707,7 +719,15 @@ export function installWorld2({ THREE, CANNON, scene, physicsWorld, material, pr
         const top = yRef === yRef && yRef !== undefined ? yRef + 0.6 : Infinity;
         return a <= top && b <= top ? Math.max(a, b) : a <= top ? a : b <= top ? b : Math.min(a, b);
     };
-    const cityFloor = DESERT ? desertAt : woodedAt, shoreFloor = (x, z, yRef) => {
+    // T-060: the park, streamed like the mountain.
+    let park = null;
+    const loadPark = () => import('./park/index.js').then(m => {
+        park = m.installPark({ THREE, CANNON, scene, physicsWorld, profile, material: rails.material, sunVector, sunLight, bodyCap, sky, state, audio });
+        PLACES.teleports.push({ id: 'PARK', label: park.label, x: park.spawn[0], z: park.spawn[1], h: park.spawn[2], icon: park.icon });
+        drawLand.park(park.map);
+    }).catch(e => console.error('park', e));
+    const landFloor = DESERT ? desertAt : woodedAt, parkAt = (x, z, yRef) => PARK.holds(x, z) ? PARK.floorAt(x, z, yRef) : landFloor(x, z, yRef);
+    const cityFloor = PARK ? parkAt : landFloor, shoreFloor = (x, z, yRef) => {
         const a = cityFloor(x, z, yRef), b = shores.floorAt(x, z, yRef);
         if (a === null || b === null) return a ?? b;
         const top = yRef === yRef && yRef !== undefined ? yRef + 0.6 : Infinity;
@@ -765,6 +785,7 @@ export function installWorld2({ THREE, CANNON, scene, physicsWorld, material, pr
         if (north) north.update(x, z, u, v, force);
         if (hill) hill.update(x, z, u, v, force, dt);
         if (desert) desert.update(x, z, u, v, force, dt);
+        if (park) park.update(x, z, u, v, force, dt);
         if (shores) shores.update(x, z, u, v, force, dt);
         if (people && !force) people.update(x, z, u, v, dt);
     }
@@ -781,7 +802,7 @@ export function installWorld2({ THREE, CANNON, scene, physicsWorld, material, pr
     const westLanding = WEST ? (x, z) => WEST.landing(x, z) || eastLanding && eastLanding(x, z) : eastLanding;
     const woodLanding = FOREST ? (x, z) => FOREST.landing(x, z) || westLanding && westLanding(x, z) : westLanding;
     const northLanding = NORTH ? (x, z) => NORTH.landing(x, z) || woodLanding && woodLanding(x, z) : woodLanding;
-    const palmLanding = EAST ? (x, z) => EAST.landing(x, z) || northLanding && northLanding(x, z) : northLanding, hillLanding = HILL ? (x, z) => HILL.landing(x, z) || palmLanding && palmLanding(x, z) : palmLanding, landing = DESERT ? (x, z) => DESERT.landing(x, z) || hillLanding && hillLanding(x, z) : hillLanding;
+    const palmLanding = EAST ? (x, z) => EAST.landing(x, z) || northLanding && northLanding(x, z) : northLanding, hillLanding = HILL ? (x, z) => HILL.landing(x, z) || palmLanding && palmLanding(x, z) : palmLanding, dustLanding = DESERT ? (x, z) => DESERT.landing(x, z) || hillLanding && hillLanding(x, z) : hillLanding, landing = PARK ? (x, z) => PARK.landing(x, z) || dustLanding && dustLanding(x, z) : dustLanding;
     const swim = installSwim({ THREE, CANNON, scene, physicsWorld, heightAt: landAt, waterAt, inLand, state,
         player, showBanner, onRecover: (x, z) => chunks.prime(x, z), lagoonCurrent: RIVER_PLAN ? RIVER_PLAN.current : waterModule.lagoonCurrent, landing });
     const before = scene.onBeforeRender;
@@ -791,7 +812,7 @@ export function installWorld2({ THREE, CANNON, scene, physicsWorld, material, pr
         if (!camera || view !== camera) return;
         // T-032 MD: road layers drop their CPU copies after upload; rebuild them on a context restore.
         if (renderer !== lastRenderer && renderer.domElement && roads.restore)
-            renderer.domElement.addEventListener('webglcontextrestored', () => { roads.restore(); for (const r of resident.values()) r.town?.dispose(); cbd?.dispose(); old?.dispose(); uptown?.dispose(); bay?.dispose(); resort?.dispose(); tokyo?.dispose(); west?.dispose(); east?.dispose(); forest?.dispose(); north?.dispose(); hill?.dispose(); desert?.dispose(); shores?.dispose(); people?.close(); });
+            renderer.domElement.addEventListener('webglcontextrestored', () => { roads.restore(); for (const r of resident.values()) r.town?.dispose(); cbd?.dispose(); old?.dispose(); uptown?.dispose(); bay?.dispose(); resort?.dispose(); tokyo?.dispose(); west?.dispose(); east?.dispose(); forest?.dispose(); north?.dispose(); hill?.dispose(); desert?.dispose(); park?.dispose(); shores?.dispose(); people?.close(); });
         lastRenderer = renderer;
         if (diagWanted) {
             diagWanted = false;
@@ -821,6 +842,7 @@ export function installWorld2({ THREE, CANNON, scene, physicsWorld, material, pr
             if (north) north.clampCamera(p, focus.x, focus.y + (driving ? 1.1 : 1.55), focus.z);
             if (hill) hill.clampCamera(p, focus.x, focus.y + (driving ? 1.1 : 1.55), focus.z);
             if (desert) desert.clampCamera(p, focus.x, focus.y + (driving ? 1.1 : 1.55), focus.z);
+            if (park) park.clampCamera(p, focus.x, focus.y + (driving ? 1.1 : 1.55), focus.z);
             p.y = Math.max(p.y, landAt(p.x,p.z) + .6);
             // The land behind a quay wall is hollow: the camera stays above the walk, not above the terrain.
             if (RIVER_PLAN && p.y < 3) { const f = floorAt(p.x, p.z); if (f !== null) p.y = Math.max(p.y, f + .5); }
@@ -832,6 +854,7 @@ export function installWorld2({ THREE, CANNON, scene, physicsWorld, material, pr
             if (EAST) { const f = EAST.floorAt(p.x, p.z, Math.max(p.y, focus.y - 1)); if (f !== null && f < focus.y + 2.5) p.y = Math.max(p.y, f + 0.5); }
             if (HILL) { const f = HILL.floorAt(p.x, p.z, Math.max(p.y, focus.y - 1)); if (f !== null && f < focus.y + 2.5) p.y = Math.max(p.y, f + 0.5); }
             if (DESERT) { const f = DESERT.floorAt(p.x, p.z, Math.max(p.y, focus.y - 1)); if (f !== null && f < focus.y + 2.5) p.y = Math.max(p.y, f + 0.5); }
+            if (PARK) { const f = PARK.floorAt(p.x, p.z, Math.max(p.y, focus.y - 1)); if (f !== null && f < focus.y + 2.5) p.y = Math.max(p.y, f + 0.5); }
             if (FOREST) { const f = FOREST.floorAt(p.x, p.z, Math.max(p.y, focus.y - 1)); if (f !== null && f < focus.y + 2.5) p.y = Math.max(p.y, f + 0.5); }
             camera.updateMatrixWorld(true);
         }
@@ -847,6 +870,7 @@ export function installWorld2({ THREE, CANNON, scene, physicsWorld, material, pr
         if (north) north.attach(renderer, camera);
         if (hill) hill.attach(renderer, camera);
         if (desert) desert.attach(renderer, camera);
+        if (park) park.attach(renderer, camera);
         if (shores) shores.attach(renderer, camera);
         if (people) people.attach(renderer, camera);
         swim.underwater(camera.position, cockpit);
@@ -919,7 +943,7 @@ export function installWorld2({ THREE, CANNON, scene, physicsWorld, material, pr
     let graphs;
     const loadGraphs = () => graphs || (graphs = import('./graphs.js').then(m => m.buildGraphs()));
     let installMs;
-    const ready = (flagTown ? (townsAt(spawn.x, spawn.z), resident.get(flagTown.id)?.ready || loadTown(flagTown)) : Promise.resolve()).then(() => cbdFlag ? loadCbd().then(() => OLD_PLAN && cbd ? loadOld() : undefined).then(() => UPTOWN && old ? loadUptown() : undefined) : undefined).then(() => BAY ? loadBay() : undefined).then(() => RESORT ? loadResort() : undefined).then(() => TOKYO ? loadTokyo() : undefined).then(() => WEST ? loadWest() : undefined).then(() => EAST ? loadEast() : undefined).then(() => FOREST ? loadForest() : undefined).then(() => NORTH ? loadNorth() : undefined).then(() => HILL ? loadHill() : undefined).then(() => DESERT ? loadDesert() : undefined).then(() => {
+    const ready = (flagTown ? (townsAt(spawn.x, spawn.z), resident.get(flagTown.id)?.ready || loadTown(flagTown)) : Promise.resolve()).then(() => cbdFlag ? loadCbd().then(() => OLD_PLAN && cbd ? loadOld() : undefined).then(() => UPTOWN && old ? loadUptown() : undefined) : undefined).then(() => BAY ? loadBay() : undefined).then(() => RESORT ? loadResort() : undefined).then(() => TOKYO ? loadTokyo() : undefined).then(() => WEST ? loadWest() : undefined).then(() => EAST ? loadEast() : undefined).then(() => FOREST ? loadForest() : undefined).then(() => NORTH ? loadNorth() : undefined).then(() => HILL ? loadHill() : undefined).then(() => DESERT ? loadDesert() : undefined).then(() => PARK ? loadPark() : undefined).then(() => {
         prime(spawn.x, spawn.z);
         installMs = performance.now() - installStart;
     });
@@ -927,7 +951,7 @@ export function installWorld2({ THREE, CANNON, scene, physicsWorld, material, pr
     slopeSuspension(CANNON, shores ? shoreFloor : cityFloor);
     return { ready, PLACES, deckHeightAt: shores ? shoreFloor : cityFloor, heightAt: landAt, waterAt, meshHeightAt: visual.meshHeightAt,
         prime, update, districtAt, drawLand, extent, bakeMs, get installMs() { return installMs; },
-        sky, swim, rails, roads, get town() { return nearestTown(); }, TOWNS, get cbd() { return cbd; }, get bay() { return bay; }, get old() { return old; }, get uptown() { return uptown; }, get resort() { return resort; }, get tokyo() { return tokyo; }, get west() { return west; }, get east() { return east; }, get forest() { return forest; }, get north() { return north; }, get hill() { return hill; }, get desert() { return desert; }, desertPlaces: !!DUST, get people() { return people; }, get shores() { return shores; }, footAt: people ? people.footAt : null,
+        sky, swim, rails, roads, get town() { return nearestTown(); }, TOWNS, get cbd() { return cbd; }, get bay() { return bay; }, get old() { return old; }, get uptown() { return uptown; }, get resort() { return resort; }, get tokyo() { return tokyo; }, get west() { return west; }, get east() { return east; }, get forest() { return forest; }, get north() { return north; }, get hill() { return hill; }, get desert() { return desert; }, desertPlaces: !!DUST, get park() { return park; }, get people() { return people; }, get shores() { return shores; }, footAt: people ? people.footAt : null,
         // L3-1: the resident instances (id -> town), one by id (null when it has none).
         get towns() { const m = new Map(); for (const [id, r] of resident) if (r.town) m.set(id, r.town); return m; },
         townOf: id => resident.get(id)?.town || null, townsReady: () => Promise.all([...resident.values()].map(r => r.ready)), townMap, graphs: loadGraphs, surfaceAt: visual.surfaceAt, normalAt: visual.normalAt, setTint: visual.setTint, rebuild: visual.stats,
