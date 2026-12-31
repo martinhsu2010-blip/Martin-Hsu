@@ -238,3 +238,5 @@ T-032 L1 S1 C4 gate (#492, D-353): `tools/world2/check.js` `leak()` takes 60 sam
 2026-12-30 (D-432): desert stage A lives in `js/world2/desert/`, checks `tools/world2/desert_check.{mjs,py}`.
 
 2026-12-30 (D-433): desert road meetings are checked by `desert_check.py --only paved` and `--only clear`.
+
+2026-12-31 (D-434): the desert is on by default; `?desert=0` for comparisons with a build without it.

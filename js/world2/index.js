@@ -21,9 +21,9 @@ const BAY = CHOICE.bay ? await import('./bay/land.js').catch(() => null) : null;
 // Settled before they are loaded: their streets meet that road (resort/land.js, uptown/map.js).
 const asked = k => new URLSearchParams(location.search).get(k), HILL_ON = !!CHOICE.active && asked('hill') !== '0' && !!CHOICE.all && !!CHOICE.resort && !!CHOICE.cbd && asked('grow') !== '0' && asked('uptown') !== '0';
 if (HILL_ON) globalThis.__HILL = true;
-// T-059 stage A (?desert=1, off by default): the northwest desert, with all cities round it. Loaded before the neighbours whose walls and plants
-// make way for its roads (resort/plan.js, north/index.js); without the flag nothing of it is fetched.
-const DESERT_ON = !!CHOICE.active && asked('desert') === '1' && !!CHOICE.all && !!CHOICE.resort && asked('tokyo') !== '0' && asked('north') !== '0';
+// T-059 stage A (on by default since D-434; ?desert=0 leaves it out): the northwest desert, with all cities round it. Loaded before the neighbours whose walls and plants
+// make way for its roads (resort/plan.js, north/index.js); with ?desert=0 nothing of it is fetched.
+const DESERT_ON = !!CHOICE.active && asked('desert') !== '0' && !!CHOICE.all && !!CHOICE.resort && asked('tokyo') !== '0' && asked('north') !== '0';
 const DESERT = DESERT_ON ? await import('./desert/land.js').catch(e => { console.error('desert', e); return null; }) : null;
 if (DESERT) globalThis.__DESERT = { settle: DESERT.settle };
 const EDGE_TOKYO = DESERT ? (await import('./tokyo/net.js')).streets.filter(s => s.id === 'windridge') : [];
