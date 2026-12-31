@@ -168,14 +168,17 @@ def eyes(a):
 
 STATE = gc.STATE.replace('near = [-1200, -500, -760, 330]', 'near = [-1600, 520, -2000, -820]').replace("['here', -960, -220, 2]", "['here', -480, -1400, 2]").replace('[[-960, -280], [-720, -160], [-1100, 60], [-780, 240], [96, 24]]', '[[-480, -1100], [-1330, -1100], [40, -1700], [330, -1340], [96, 24]]')
 assert '-1600, 520' in STATE and "'here', -480" in STATE and '[-480, -1100]' in STATE
-# The resort and the other new districts load a piece at a time (the resort's water came in time for the picture, or not, on main as well): each view waits,
-# with the clock standing still, until all that is near is there.
-VIEW_AT, VIEW_DRAW = '.map(([x, z]) => { const i = renderer.info; w.prime(x, z);', 'camera.updateMatrixWorld(true); S.draw(); i.autoReset = false;'
-assert STATE.count('out.views = [[') == STATE.count(VIEW_AT) == STATE.count(VIEW_DRAW) == 1
-STATE = (STATE.replace('out.views = [[', 'const there = () => Object.values(w).every(d => !d || typeof d !== "object" || !("settled" in d) || !/ready|loading|building/.test(d.state) || d.state === "ready" && d.settled);\n    out.unsettled = 0; out.views = []; for (const [x, z] of [[')
-         .replace(VIEW_AT, ') { const i = renderer.info; w.prime(x, z);')
-         .replace(VIEW_DRAW, 'camera.updateMatrixWorld(true); let quiet = 0; for (let k = 0; k < 4000 && quiet < 8; k++) { w.update(x, z, 0); quiet = there() ? quiet + 1 : 0; if (quiet || k % 8 === 0) S.draw(); await new Promise(r => setTimeout(r, 20)); } out.unsettled += quiet < 8; i.autoReset = false;')
-         .replace('return [i.render.calls, i.render.triangles]; });', 'out.views.push([i.render.calls, i.render.triangles]); }'))
+# The districts load a piece at a time, on main as well: the resort's water came in time for the picture, or not, and the forest near the start stood in
+# the scene when it was counted, or not. So before anything is counted, and at each view, all that is near gets there first, with the clock standing still.
+CALM = """const there = () => Object.values(w).every(d => !d || typeof d !== 'object' || !('settled' in d) || !/ready|loading|building/.test(d.state) || d.state === 'ready' && d.settled);
+    const calm = async (x, z) => { let quiet = 0; for (let k = 0; k < 4000 && quiet < 8; k++) { w.update(x, z, 0); quiet = there() ? quiet + 1 : 0; if (quiet || k % 8 === 0) S.draw(); await new Promise(r => setTimeout(r, 20)); } out.unsettled += quiet < 8; };
+    out.unsettled = 0; { const p = __VH.PLAYER.body.position; await calm(p.x, p.z); }
+    const grid ="""
+for old, new in (('const grid =', CALM), ('out.views = [[', 'out.views = []; for (const [x, z] of [['), ('.map(([x, z]) => { const i = renderer.info; w.prime(x, z);', ') { const i = renderer.info; w.prime(x, z);'),
+                 ('camera.updateMatrixWorld(true); S.draw(); i.autoReset = false;', 'camera.updateMatrixWorld(true); await calm(x, z); i.autoReset = false;'),
+                 ('return [i.render.calls, i.render.triangles]; });', 'out.views.push([i.render.calls, i.render.triangles]); }')):
+    assert STATE.count(old) == 1, old
+    STATE = STATE.replace(old, new)
 
 
 def off(a, profile):
