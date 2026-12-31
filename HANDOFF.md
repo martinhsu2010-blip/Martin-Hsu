@@ -244,3 +244,4 @@ T-032 L1 S1 C4 gate (#492, D-353): `tools/world2/check.js` `leak()` takes 60 sam
 2026-12-31 (D-435): the park lives in `js/world2/park/`, checks `tools/world2/park_check.{mjs,py}`.
 
 2026-12-31 (D-436): park polish is specified in `specs/T-060-a2-claude-impl-prompt.md`; pictures `specs/T-060-park/06`-`09`.
+2026-12-31 (D-437): live vh-2026-12-31-03. Park A2 part 1 is out; part 2 of `specs/T-060-a2-claude-impl-prompt.md` is next.
