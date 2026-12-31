@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """T-059 stage A browser gates of the northwest desert (?desert=1). Numbers without a browser: desert_check.mjs.
 
-  off      without desert=1 no file of js/world2/desert/ is loaded and the scene is that of the merge base with main: state, collisions,
+  off      with desert=0 no file of js/world2/desert/ is loaded and the scene is that of the merge base with main: state, collisions,
            floors, water, map, travel menu. (With the flag the land outside its region is compared by desert_check.mjs.)
   drive    the car, with wheel and pedals only, over every road and out of all four exits onto the older roads, and back (--part 0/8 .. 7/8:
            four tours, two ways): no touch, no step, never off the paving, never slower than a walk
@@ -168,7 +168,7 @@ def off(a, profile):
         a.browser.new_context = patched
         try:
             changed = subprocess.run(['git', 'diff', '--name-only', '--diff-filter=M', gc.merge_base(), '--', 'js'], capture_output=True, text=True, check=True).stdout.split()
-            ctx, page, errors, _ = gc.session(a, profile, '?palace=0', viewport=(480, 222), serve={f: gc.merge_base() for f in changed} if side == 'main' else None)
+            ctx, page, errors, _ = gc.session(a, profile, '?palace=0&desert=0', viewport=(480, 222), serve={f: gc.merge_base() for f in changed} if side == 'main' else None)
             page.evaluate(hc.LOADED)
             rows[side] = dict(**page.evaluate(STATE), files=len(set(seen)), errors=errors[:2])
             ctx.close()
