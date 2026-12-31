@@ -24,7 +24,10 @@ if (HILL_ON) globalThis.__HILL = true;
 // T-059 stage A (on by default since D-434; ?desert=0 leaves it out): the northwest desert, with all cities round it. Loaded before the neighbours whose walls and plants
 // make way for its roads (resort/plan.js, north/index.js); with ?desert=0 nothing of it is fetched.
 const DESERT_ON = !!CHOICE.active && asked('desert') !== '0' && !!CHOICE.all && !!CHOICE.resort && asked('tokyo') !== '0' && asked('north') !== '0';
+// T-059 stage B (?places=1, off by default): the town and the other places of the desert. The flag stands before its files are loaded.
+const PLACES_ON = DESERT_ON && asked('places') === '1'; if (PLACES_ON) globalThis.__PLACES = true;
 const DESERT = DESERT_ON ? await import('./desert/land.js').catch(e => { console.error('desert', e); return null; }) : null;
+const DUST = PLACES_ON && DESERT ? await import('./desert/places/plan.js').catch(e => { console.error('places', e); return null; }) : null;
 if (DESERT) globalThis.__DESERT = { settle: DESERT.settle };
 const EDGE_TOKYO = DESERT ? (await import('./tokyo/net.js')).streets.filter(s => s.id === 'windridge') : [];
 // T-060 (?park=1, off by default; ?park=0 always leaves it out): Starlight Park south of the old town. Without it nothing of it is fetched.
@@ -647,7 +650,7 @@ export function installWorld2({ THREE, CANNON, scene, physicsWorld, material, pr
         quarter = m.streetAt;
     }).catch(e => console.error('east', e));
     // T-041 stage 2: the pedestrians, in whichever city the player is; see people/index.js.
-    const people = PEOPLE ? PEOPLE.installPeople({ THREE, scene, profile, player, state, sunVector, sunLight, sky, waterAt, audio, vehicles, ...(shores ? { shores } : {}), cities: () => [...(shores ? shores.cities : []), ['cbd', cbd], ['old', old], ...(UPTOWN ? [['uptown', uptown]] : []), ['bay', bay], ['resort', resort], ['tokyo', tokyo], ['west', west], ...(EAST ? [['east', east]] : []), ...(FOREST ? [['forest', forest]] : [])] }) : null;
+    const people = PEOPLE ? PEOPLE.installPeople({ THREE, scene, profile, player, state, sunVector, sunLight, sky, waterAt, audio, vehicles, ...(shores ? { shores } : {}), cities: () => [...(shores ? shores.cities : []), ['cbd', cbd], ['old', old], ...(UPTOWN ? [['uptown', uptown]] : []), ['bay', bay], ['resort', resort], ['tokyo', tokyo], ['west', west], ...(EAST ? [['east', east]] : []), ...(FOREST ? [['forest', forest]] : []), ...(DUST ? [['desert', desert?.people]] : [])] }) : null;
     const westAt = (x, z, yRef) => {
         const a = (TOKYO ? tokyoAt : RESORT ? resortAt : BAY ? bayAt : cbdFlag ? floorAt : deckAt)(x, z, yRef), b = WEST.floorAt(x, z, yRef);
         if (a === null || b === null) return a ?? b;
@@ -707,7 +710,7 @@ export function installWorld2({ THREE, CANNON, scene, physicsWorld, material, pr
     // T-059: the northwest desert, streamed like the mountain.
     let desert = null;
     const loadDesert = () => import('./desert/index.js').then(m => {
-        desert = m.installDesert({ THREE, CANNON, scene, physicsWorld, profile, material: rails.material, sunVector, sunLight, bodyCap, sky, player, playing: state, vehicles, audio });
+        desert = m.installDesert({ THREE, CANNON, scene, physicsWorld, profile, material: rails.material, sunVector, sunLight, bodyCap, sky, player, playing: state, vehicles, audio, ...(DUST ? { crowd: people } : {}) });
         drawLand.north(desert.map);
     }).catch(e => console.error('desert', e));
     const woodedAt = HILL ? hillAt : palmAt, desertAt = (x, z, yRef) => {
@@ -948,7 +951,7 @@ export function installWorld2({ THREE, CANNON, scene, physicsWorld, material, pr
     slopeSuspension(CANNON, shores ? shoreFloor : cityFloor);
     return { ready, PLACES, deckHeightAt: shores ? shoreFloor : cityFloor, heightAt: landAt, waterAt, meshHeightAt: visual.meshHeightAt,
         prime, update, districtAt, drawLand, extent, bakeMs, get installMs() { return installMs; },
-        sky, swim, rails, roads, get town() { return nearestTown(); }, TOWNS, get cbd() { return cbd; }, get bay() { return bay; }, get old() { return old; }, get uptown() { return uptown; }, get resort() { return resort; }, get tokyo() { return tokyo; }, get west() { return west; }, get east() { return east; }, get forest() { return forest; }, get north() { return north; }, get hill() { return hill; }, get desert() { return desert; }, get park() { return park; }, get people() { return people; }, get shores() { return shores; }, footAt: people ? people.footAt : null,
+        sky, swim, rails, roads, get town() { return nearestTown(); }, TOWNS, get cbd() { return cbd; }, get bay() { return bay; }, get old() { return old; }, get uptown() { return uptown; }, get resort() { return resort; }, get tokyo() { return tokyo; }, get west() { return west; }, get east() { return east; }, get forest() { return forest; }, get north() { return north; }, get hill() { return hill; }, get desert() { return desert; }, desertPlaces: !!DUST, get park() { return park; }, get people() { return people; }, get shores() { return shores; }, footAt: people ? people.footAt : null,
         // L3-1: the resident instances (id -> town), one by id (null when it has none).
         get towns() { const m = new Map(); for (const [id, r] of resident) if (r.town) m.set(id, r.town); return m; },
         townOf: id => resident.get(id)?.town || null, townsReady: () => Promise.all([...resident.values()].map(r => r.ready)), townMap, graphs: loadGraphs, surfaceAt: visual.surfaceAt, normalAt: visual.normalAt, setTint: visual.setTint, rebuild: visual.stats,

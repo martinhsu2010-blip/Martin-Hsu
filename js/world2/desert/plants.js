@@ -1,6 +1,6 @@
 // T-059: what grows and lies in the desert, by squares of 64 m, the same every time: boulders and fallen rock, cactus, sage, dry grass,
 // bare trees; green grass and palms only where the old land begins (south). Shapes are a few dozen faces each, without pictures.
-import { ROAD, near, halfAt, dry, saltAt, footAt, rimAt, CAP, BUTTES, rockGap, WIND, noise, mulberry } from './plan.js';
+import { ROAD, near, halfAt, dry, saltAt, footAt, rimAt, CAP, BUTTES, rockGap, WIND, noise, mulberry, MORE } from './plan.js';
 import { along, ss, mix } from './line.js';
 import { groundAt, maskAt, oldAt, wallAt } from './land.js';
 import { CELLS, boxOfCell, cellAt } from './ground.js';
@@ -13,7 +13,7 @@ function* plan() {
     if (cells) return cells; const all = Array.from({ length: CELLS }, () => []), R = mulberry(9059), put = p => { all[cellAt(p.x, p.z)].push(p); };
     const gapOf = L => { let g = 1e9; for (const h of L) if (h.d < 1e8) g = Math.min(g, h.d - halfAt(h.r, h.q)); return g; };
     // Where nothing may stand: on roads, in rock, on the rim's rock, on older paving, on the salt.
-    const free = (x, z, m) => { if (maskAt(x, z) < 5 || oldAt(x, z) < 4 + m) return -1; const L = near(x, z), g = gapOf(L); if (g < 3.4 + m || rockGap(x, z) < m) return -1; const c = L[C.i]; if (c.d < 46) { const s = c.o < 0 ? -1 : 1; if (c.d > footAt(c.q, s) - m - 1.2 && c.d < rimAt(c.q, s) + CAP + 2 && wallAt(c.q, s) > 0) return -1; } return g; };
+    const free = (x, z, m) => { if (maskAt(x, z) < 5 || oldAt(x, z) < 4 + m) return -1; const L = near(x, z), g = gapOf(L); if (g < 3.4 + m || rockGap(x, z) < m || MORE.gap && MORE.gap(x, z) < 1 + m) return -1; const c = L[C.i]; if (c.d < 46) { const s = c.o < 0 ? -1 : 1; if (c.d > footAt(c.q, s) - m - 1.2 && c.d < rimAt(c.q, s) + CAP + 2 && wallAt(c.q, s) > 0) return -1; } return g; };
     const stone = (x, z, s, sink = 0.25) => { put({ k: 0, x, z, y: groundAt(x, z) + s * (0.32 - sink), s, a: R() * TAU, w: 0.6 + 0.4 * R(), t: 0.5 + 0.35 * R(), seed: R() * 90 }); };
     for (let id = 0; id < CELLS; id++) {
         const [x0, z0] = boxOfCell(id); if (id % 24 === 23) yield; if (maskAt(x0 + 32, z0 + 32) < -46) continue;
@@ -30,7 +30,7 @@ function* plan() {
     yield;
     // Fallen rock at the foot of the walls and round the buttes.
     for (const s of [-1, 1]) for (let q = 30; q < C.len - 20; q += 2.2 + 7 * R()) { if (wallAt(q, s) < 0.7) continue; const p = along(C, q), F = footAt(q, s), z = 0.35 + 1.5 * R() ** 2.4, o = Math.max(13.2 + z, F - 0.6 - z * 0.5 - 4.6 * R() * R()); if (o > F + 0.6) continue; stone(p.x + p.nx * s * o, p.z + p.nz * s * o, z, 0.2); }
-    for (const b of BUTTES) { const n = b.kind === 1 ? 4 : 16; for (let k = 0; k < n; k++) { const a = R() * TAU, s = (0.35 + 1.4 * R() * R()) * (b.kind === 1 ? 0.6 : 1.15), d = b.r * (1.2 + 0.5 * R()) + s, x = b.x + Math.cos(a) * d, z = b.z + Math.sin(a) * d; const g = gapOf(near(x, z)); if (g > 3.5 + s && maskAt(x, z) > 5) stone(x, z, s); } }
+    for (const b of BUTTES) { const n = b.kind === 1 ? 4 : 16; for (let k = 0; k < n; k++) { const a = R() * TAU, s = (0.35 + 1.4 * R() * R()) * (b.kind === 1 ? 0.6 : 1.15), d = b.r * (1.2 + 0.5 * R()) + s, x = b.x + Math.cos(a) * d, z = b.z + Math.sin(a) * d; const g = gapOf(near(x, z)); if (g > 3.5 + s && maskAt(x, z) > 5 && !(MORE.gap && MORE.gap(x, z) < 1 + s)) stone(x, z, s); } }
     cells = all; return all;
 }
 export { plan as planPlants };

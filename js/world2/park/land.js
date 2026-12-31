@@ -68,7 +68,7 @@ export function dig(terrain, townAt = null) {
     for (let k = 0; k < K; k++) if (M[k] <= 0) H[k] = Own[k];
     // The way in from the old town starts at the level of its carriageway.
     if (townAt) for (let j = 0, k = 0; j < nz; j++) for (let i = 0; i < nx; i++, k++) { const x = X(i), z = Z(j), e = Math.abs(x - GATE_ROAD.pts.at(-1)[0]) - GATE_ROAD.h; if (e > 6 || z < TOWN_EDGE - S || z > TOWN_EDGE + 24) continue; H[k] = mix(townAt(x, Math.min(z, TOWN_EDGE)), H[k], Math.max(ss((z - TOWN_EDGE) / 24), ss((e - 2) / 4))); }
-    Object.assign(land, { H, mask: M }); level.mine = 0; for (let v = 2093; v <= 2105; v += 2) for (let u = -33; u <= -27; u += 2) level.mine = Math.max(level.mine, groundAt(u, v));      // where the mine train halts (stations.js)
+    Object.assign(land, { H, mask: M }); level.mine = groundAt(-33, 2102.4);      // at the foot of the stairs where the mine train halts (stations.js)
     for (const l of LINES) l.y = Float32Array.from(l.pts, p => groundAt(p[0], p[1]));
     { const l = lineOf('rail'), n = l.y.length; for (let t = 0; t < 40; t++) { const o = l.y.slice(); for (let i = 0; i < n; i++) l.y[i] = 0.5 * o[i] + 0.25 * (o[i ? i - 1 : n - 2] + o[i < n - 1 ? i + 1 : 1]); } }
     // The island's own terrain lies below: the lowest ground within reach of a coarse ring of the clipmap, less near the rim;

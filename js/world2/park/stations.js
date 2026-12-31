@@ -18,7 +18,7 @@ export const quays = () => { const L = land.level; return [
     { id: 'family', x: SITE.family.x, z: 1494, a: 0, hx: 9, off: 2.3, half: 1.3, y: L.family + 1.2, h: 1.2, stairs: [0], wide: 2.4, sides: [-1, 1], roof: [9, 4.2, 3.8] },
     { id: 'flume', x: 154, z: 1757, a: 0, hx: 12, off: 3, half: 1.6, y: L.landing + 1.2, h: 1.2, stairs: [0], wide: 4, sides: [-1, 1], roof: [12, 5.2, 4.2] },
     { id: 'wood', x: 155, z: 2033, a: 0, hx: 17, off: 3.6, half: 1.9, y: WOOD_Y, h: 1.4, stairs: [-9, 9], wide: 3, sides: [-1, 1], roof: [17, 6, 5.0] },
-    { id: 'mine', x: MINE.x, z: MINE.z, a: HALF, hx: MINE.hx, off: 2.15, half: 1.3, y: L.mine + 1.25, h: 1.25, stairs: [-5], wide: 2.4, sides: [-1], roof: [8.2, 3.6, 4.0] }]; };
+    { id: 'mine', x: MINE.x, z: MINE.z, a: HALF, hx: MINE.hx, off: 2.15, half: 1.3, y: L.mine + 1.25, h: 1.25, stairs: [-5.4], wide: 2.4, sides: [-1], roof: [8.2, 3.6, 4.0] }]; };
 export const placeOf = (q, u, v) => [q.x + u * cos(q.a) + v * sin(q.a), q.z - u * sin(q.a) + v * cos(q.a)];
 // The rail between deck and track, as stretches [u0, u1]: gates of 1.3 m stand open every 3 m or so.
 export const gatesOf = q => { const n = Math.max(3, Math.round(q.hx * 2 / 3.1)), w = q.hx * 2 / n; return Array.from({ length: n }, (_, i) => [-q.hx + i * w + (i ? 0.65 : 0.05), -q.hx + (i + 1) * w - (i < n - 1 ? 0.65 : 0.05)]); };
