@@ -3,7 +3,8 @@
 // no dead end, no step, no water; PK4 nothing stands in their way; PK5 coverage: land within 25 m of a path, building, ride or planting (>= 85 %);
 // PK6 the island is untouched outside of the region and lies below it inside; PK7 trains and cars: over the ground, clear of paths and
 // of all that is solid (the boats of the flume lie a hand deep in their lake); PK8 the navigation of the map leads from the old town to the gate and on to Bay City; PK9 every land and every ride is there;
-// PK10 the lawns of Bay City end inside of their kerb, with or without the park, and their blocks have no hole.
+// PK10 the lawns of Bay City end inside of their kerb, with or without the park, and their blocks have no hole;
+// PK11 the buffer of each profile has room for every part wanted, along all paths and roads and after jumps to anywhere.
 // Exit code 1 if a gate fails.
 import { readdirSync, readFileSync } from 'node:fs';
 import { parkGround } from '../world_preview/park_ground.js';
@@ -77,5 +78,15 @@ for (const d of run(JOBS.plan()).value.decks) addDeck({ ...d });      // platfor
         for (let x = Math.min(...R.map(p => p[0])); x < Math.max(...R.map(p => p[0])); x += 2) for (let z = Math.min(...R.map(p => p[1])); z < Math.max(...R.map(p => p[1])); z += 2) if (P.inRing(R, x, z)) { spots++; if (!on(x, z)) bare++; }
         ok &&= kerb > 80 && spots > 300 && !outside && !bare; rows[id] = { kerb, grassOutside: outside, spots, bare }; }
     gate('PK10', ok, rows); }
+{   // The allocator of the game with the true size of every part; the parts of a place come in random order, as from the workers.
+    const { LEVELS, tidy } = await at('park/index'), { createArena } = await at('tokyo/arena'), T = await import('../../libs/three/build/three.module.js'), { JOBS, parts } = await at('park/jobs'), motion = createMotion(plan.spins), sizes = (job, i) => [0, 1, 2].map(lod => { const b = run(JOBS[job]({ i, lod })).value; return [b.n, b.m]; });
+    const all = run(parts()).map((p, i) => ({ box: p.box, kind: p.kind, s: sizes('part', i) })), cars = motion.list.map((r, i) => ({ box: [r.x - 8, 0, r.z - 8, r.x + 8, 20, r.z + 8], kind: -1, s: sizes('model', i) })), gl = new Proxy({}, { get: (_, k) => typeof k === 'string' && /^[A-Z_]+$/.test(k) ? 1 : () => ({}) }), rows = {}; let ok = true;
+    const places = P.LINES.filter(l => l.kind === 'path' || l.kind === 'road').flatMap(l => { const o = []; let left = 0; for (let i = 1; i < l.pts.length; i++) { const a = l.pts[i - 1], b = l.pts[i], d = hyp(b[0] - a[0], b[1] - a[1]); for (; left < d; left += 8) o.push([a[0] + (b[0] - a[0]) * left / d, a[1] + (b[1] - a[1]) * left / d]); left -= d; } return o; }); let seed = 7; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647, B = P.BOX; for (let i = 0; i < 1500; i++) places.push([B[0] + rnd() * (B[2] - B[0]), B[1] + rnd() * (B[3] - B[1])]);
+    for (const [name, L] of Object.entries(LEVELS)) {
+        const { V, I } = createArena(T, gl, ...L.room), Q = [...all, ...cars].map(p => ({ ...p, at: p.kind < 0 ? L.cars : L.at[p.kind], f: [null, null, null] })); tidy(V, 5000); tidy(I, 8000); let missing = 0, peak = 0, peakIndex = 0;
+        const put = (q, l) => { const [n, m] = q.s[l]; if (!m) { q.f[l] = [0, 0, 0, 0]; return; } const v = V.take(n), i = v < 0 ? -1 : I.take(m); if (i < 0) { if (v >= 0) V.give(v, n); missing++; return; } q.f[l] = [v, n, i, m]; }; for (const q of Q) if (q.at[2] > 1000) put(q, 2);
+        for (const [x, z] of places) { const need = []; for (const q of Q) { const b = q.box, d = hyp(Math.max(b[0] - x, 0, x - b[3]), Math.max(b[2] - z, 0, z - b[5])); for (let l = 0; l < 3; l++) { const w = q.at[l], f = q.f[l]; if (l === 2 && w > 1000) continue; if (f) { if (d > w * 1.15 + 14) { V.give(f[0], f[1]); I.give(f[2], f[3]); q.f[l] = null; } } else if (w && d < w + 10) need.push([q, l]); } } for (let i = need.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [need[i], need[j]] = [need[j], need[i]]; } for (const [q, l] of need) put(q, l); peak = Math.max(peak, V.used / V.size); peakIndex = Math.max(peakIndex, I.used / I.size); }
+        ok &&= !missing; rows[name] = { places: places.length, noRoom: missing, fullest: r2(peak), fullestIndex: r2(peakIndex) }; }
+    gate('PK11', ok, { ...rows, parts: all.length, largest: Math.max(...all.map(p => p.s[0][0])) }); }
 void before; void levelled;
 console.log(out.every(Boolean) ? 'ALL PASS' : `${out.filter(v => !v).length} FAILED`); process.exit(out.every(Boolean) ? 0 : 1);

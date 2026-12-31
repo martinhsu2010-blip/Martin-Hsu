@@ -24,6 +24,8 @@ export const LEVELS = {
     TABLET: { at: [[0, 240, 9e3], [60, 260, 9e3], [30, 120, 520], [30, 110, 9e3], [80, 240, 9e3]], cars: [36, 160, 1200], room: [1.25e6, 2.7e6] }, IGPU: { at: [[0, 240, 9e3], [60, 260, 9e3], [28, 115, 520], [28, 105, 9e3], [80, 240, 9e3]], cars: [36, 160, 1200], room: [1.2e6, 2.6e6] },
     DESKTOP: { at: [[0, 320, 9e3], [110, 380, 9e3], [46, 170, 800], [44, 150, 9e3], [120, 320, 9e3]], cars: [60, 240, 2e3], room: [1.9e6, 4.2e6] }
 };
+// Big blocks from the front of the buffer, small ones from its end: the holes that small ones leave do not split the room of the big ones.
+export const tidy = (space, small) => { const front = space.take.bind(space); space.take = n => { if (n >= small) return front(n); const { at, len } = space; for (let i = at.length - 1; i >= 0; i--) if (len[i] >= n) { const a = at[i] + len[i] - n; if ((len[i] -= n) === 0) { at.splice(i, 1); len.splice(i, 1); } space.used += n; return a; } return -1; }; };
 // For the small map: paths, roads, rails, lakes, houses.
 export function mapLayer() {
     const X = REGION.map(p => p[0]), Z = REGION.map(p => p[1]), ring = (x, z, a, b = a, n = 24) => Array.from({ length: n }, (_, i) => [x + a * Math.cos(i / n * TAU), z + b * Math.sin(i / n * TAU)]), box = (x, z, a, b) => [[x - a, z - b], [x + a, z - b], [x + a, z + b], [x - a, z + b]], thin = l => { const P = l.pts.filter((_, i) => i % 3 === 0).map(p => [p[0], p[1]]); P.push(l.loop ? P[0] : l.pts.at(-1)); return P; }, of = k => LINES.filter(l => l.kind === k).map(thin), s = SITE;
@@ -111,8 +113,6 @@ export function installPark({ THREE: T, CANNON: C, scene, physicsWorld, profile 
         step = 'show'; const f = LAKES[1]; kit.show = yield* createShow(T, { shared: U, lights: P.lights, low, foot: [[f.x - 6, land.level.flumeWater + 0.2, f.z - 8, 5, 1]] }); yield;
         step = 'parts'; for (const b of base) for (const v of yield b) kit.base.push(v); for (let i = 0; i < cars.length; i++) kit.done.push([kit.cars[i], 2, yield cars[i]]); state = 'ready'; stats.builds++;
     }
-    // Big blocks from the front of the buffer, small ones from its end: the holes that small ones leave do not split the room of the big ones.
-    const tidy = (space, small) => { const front = space.take.bind(space); space.take = n => { if (n >= small) return front(n); const { at, len } = space; for (let i = at.length - 1; i >= 0; i--) if (len[i] >= n) { const a = at[i] + len[i] - n; if ((len[i] -= n) === 0) { at.splice(i, 1); len.splice(i, 1); } space.used += n; return a; } return -1; }; };
     const still = (m, name, order) => { m.name = 'W2 park ' + name; m.matrixAutoUpdate = false; m.frustumCulled = false; m.raycast = () => {}; m.renderOrder = order; kit.group.add(m); return m; };
     function open() {
         const gl = renderer.getContext(), M = kit.mats; if (!kit.arena) { kit.arena = createArena(T, gl, L.room[0], L.room[1]); tidy(kit.arena.V, 5000); tidy(kit.arena.I, 8000); return; } const g = kit.arena.geometry, cap = kit.parts.length; kit.group.name = 'W2 park';
