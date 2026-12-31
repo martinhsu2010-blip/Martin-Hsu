@@ -6,11 +6,11 @@
 //   lights   bulbs and lamps as points, one draw; spray, fireworks, searchlights: one each while they are to be seen
 //   shade    the coarse forms of all that, in the shadow map only
 // Planning, painting and geometry run in two workers; without them the same jobs run here in slices.
-import { TAU, SITE, CASTLE, LAKES, FALLS, REGION, inRing, toRing, landAt, LINES, PLAZAS, PLAZA, RIVER, POOL, PARKING, BOX, offWater, clamp } from './plan.js';
+import { TAU, SITE, CASTLE, LAKES, FALLS, WASH, REGION, inRing, toRing, landAt, LINES, PLAZAS, PLAZA, RIVER, POOL, PARKING, BOX, offWater, clamp } from './plan.js';
 import { land, state as groundState, holds, SPAWN, NAMES, say, groundAt } from './land.js';
 import { DECKS, addDeck, clearDecks } from './decks.js';
-import { createMotion, WHEEL, SHIP } from './motion.js';
-import { take } from './tracks.js';
+import { createMotion, WHEEL, SHIP, TRAINS } from './motion.js';
+import { take, tracks } from './tracks.js';
 import { paintSigns } from './signs.js';
 import { createShow } from './show.js';
 import { atNight, HALF, ROUTE } from './parade.js';
@@ -33,6 +33,8 @@ export function mapLayer() {
     return { roads: of('road').map(p => ['coast', p]), paths: of('path'), rails: of('rail'), kart: of('kart'), squares: [...PLAZAS.map(p => ring(p.x, p.z, p.r)), box((PARKING[0] + PARKING[2]) / 2, (PARKING[1] + PARKING[3]) / 2, (PARKING[2] - PARKING[0]) / 2, (PARKING[3] - PARKING[1]) / 2)], lakes: [...LAKES.map(l => ring(l.x, l.z, l.rx, l.rz)), box(POOL.x, POOL.z, POOL.hx, POOL.hz)], river: ring(RIVER.x, RIVER.z, RIVER.rx - RIVER.wide / 2, RIVER.rz - RIVER.wide / 2, 40), rocks: [ring(-362, 1867, 11, 9), ring(6, 2086, 22, 13), ring(34, 2094, 14, 12)], houses: [box(CASTLE.x, CASTLE.z, 13, 9), box(CASTLE.x - 23, CASTLE.z, 11, 6), box(CASTLE.x + 23, CASTLE.z, 11, 6), box(s.glass.x, s.glass.z, 17, 8), ring(s.tree.x, s.tree.z, 6), ring(s.start.x, s.start.z, 6), ring(s.spire.x, s.spire.z, 5), box(214, 1557, 45, 20), box(-84, 2160, 23, 15), box(-470, 1637, 26, 6), box(PLAZA.bumper.x, PLAZA.bumper.z, 21, 12), box(s.maze.x, s.maze.z, 30, 22)], region: REGION, names: NAMES, tint: { colour: [126, 176, 96], box: [Math.min(...X), Math.max(...X), Math.min(...Z), Math.max(...Z)], inside: (x, z) => holds(x, z) && inRing(REGION, x, z) } };
 }
 // Boxes that keep one from walking into a car of a ride: half sizes and the height of the middle over the bone.
+// When a log of the flume plunges into the lake, and how many seconds later the next one does (the clock of the rides is that of the shaders).
+const plungeAt = () => { const c = tracks().flume; let i = 0; while (i < c.n && c.S[i] < c.drop[1] - 7) i++; return [c.W[i], c.time / TRAINS.flume.trains]; };
 const CARTS = { steel: [0.85, 0.75, 1.4, 0.6], wood: [0.85, 0.7, 1.3, 0.6], mine: [0.6, 0.6, 0.95, 0.5], family: [0.6, 0.6, 0.95, 0.5], flume: [0.75, 0.5, 1.9, 0.3], train: [1.05, 1.3, 3.0, 1.4], kart: [0.7, 0.45, 1.0, 0.45], bumper: [0.85, 0.5, 0.95, 0.5], cups: [0.8, 0.6, 0.8, 0.6], carousel: [0.25, 0.7, 0.75, 0.2] };
 
 export function installPark({ THREE: T, CANNON: C, scene, physicsWorld, profile = '', material = null, sunVector = null, sunLight = null, bodyCap = null, sky = null, state: game = null, audio = null }) {
@@ -129,7 +131,7 @@ export function installPark({ THREE: T, CANNON: C, scene, physicsWorld, profile 
         keepT('uSigns', signTexture(T, canvas, sharp)); keepT('uChartA', chartTexture(T, P.chart.A, P.chart.w, P.chart.h)); keepT('uChartB', chartTexture(T, P.chart.B.slice(), P.chart.w, P.chart.h)); motion.update(0); kit.bones = keepT('uBones', boneTexture(T, motion.M)); yield;
         const A = yield leaves; keepT('uSheet', sheetTexture(T, A.sheet)).anisotropy = Math.min(4, sharp); keepT('uFar', sheetTexture(T, A.far)); yield; keepT('uNoise', noiseTexture(T, yield grain, sharp)); yield;
         step = 'rock'; const [colour, relief] = yield Promise.all([picture('rock_face_diff_1k.jpg'), picture('rock_face_nor_gl_1k.jpg')]); keepT('uRock', yield* rockTexture(T, colour, relief, low ? 256 : phone ? 512 : 1024, sharp)); yield;
-        step = 'show'; const f = LAKES[1]; kit.show = yield* createShow(T, { shared: U, lights: P.lights, low, foot: [[f.x - 6, land.level.flumeWater + 0.2, f.z - 8, 5, 1], ...FALLS.map(([x, z, w], i) => [x, land.level[i < 2 ? 'riverWater' : 'creekWater'] + 0.1, z, w, 0.8])] }); yield;
+        step = 'show'; kit.show = yield* createShow(T, { shared: U, lights: P.lights, low, plunge: plungeAt(), foot: [[WASH[0], land.level.flumeWater + 0.1, WASH[1], 3, 0.35], ...FALLS.map(([x, z, w], i) => [x, land.level[i < 2 ? 'riverWater' : 'creekWater'] + 0.1, z, w, 0.8])] }); yield;
         step = 'parts'; for (const b of base) for (const v of yield b) kit.base.push(v); for (let i = 0; i < cars.length; i++) kit.done.push([kit.cars[i], 2, yield cars[i]]); state = 'ready'; stats.builds++;
     }
     const still = (m, name, order) => { m.name = 'W2 park ' + name; m.matrixAutoUpdate = false; m.frustumCulled = false; m.raycast = () => {}; m.renderOrder = order; kit.group.add(m); return m; };

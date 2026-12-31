@@ -1,0 +1,72 @@
+// T-060: the stations of the rides that run on a track. Each has decks on both sides of the track (one for the mine train), gates along the edge,
+// stairs, a roof with a sign of two lines (signs.js) and on the ridge a figure that tells the ride from afar: a log in the spray, a comet in its loop,
+// a hill of timber, an acorn, a cart of gold. The two halts of the railway get a clock tower and signals.
+import { land } from './land.js';
+import { KIND, hex, tint } from './kit.js';
+import { C, fence } from './shapes.js';
+import { uvOf } from './signs.js';
+import { TAU, SITE, mix } from './plan.js';
+import { logBoat, woodCar, familyCar, WOOD_Y } from './machines.js';
+import { mineCar } from './landmarks.js';
+const { sin, cos, PI } = Math, HALF = PI / 2;
+
+export const MINE = { x: -27, z: 2097, hx: 7.5 };      // where the mine train halts; its track there runs to -z (tracks.js)
+// { id, x, z, a: the track's place and turn; hx half the length; decks at `off` to its sides, `half` deep, at the level y, h over the ground; stairs at u on the
+// side -v; wide }. World = (x + u cos a + v sin a, z - u sin a + v cos a).
+export const quays = () => { const L = land.level; return [
+    { id: 'steel', x: 40, z: 1749, a: 0, hx: 17, off: 3.4, half: 2.1, y: L.station + 1.25, h: 1.25, stairs: [-10, 10], wide: 3, sides: [-1, 1], roof: [18, 6.4, 5.6] },
+    { id: 'family', x: SITE.family.x, z: 1494, a: 0, hx: 9, off: 2.3, half: 1.3, y: L.family + 1.2, h: 1.2, stairs: [0], wide: 2.4, sides: [-1, 1], roof: [9, 4.2, 3.8] },
+    { id: 'flume', x: 154, z: 1757, a: 0, hx: 12, off: 3, half: 1.6, y: L.landing + 1.2, h: 1.2, stairs: [0], wide: 4, sides: [-1, 1], roof: [12, 5.2, 4.2] },
+    { id: 'wood', x: 155, z: 2033, a: 0, hx: 17, off: 3.6, half: 1.9, y: WOOD_Y, h: 1.4, stairs: [-9, 9], wide: 3, sides: [-1, 1], roof: [17, 6, 5.0] },
+    { id: 'mine', x: MINE.x, z: MINE.z, a: HALF, hx: MINE.hx, off: 2.15, half: 1.3, y: L.mine + 1.25, h: 1.25, stairs: [-5], wide: 2.4, sides: [-1], roof: [8.2, 3.6, 4.0] }]; };
+export const placeOf = (q, u, v) => [q.x + u * cos(q.a) + v * sin(q.a), q.z - u * sin(q.a) + v * cos(q.a)];
+// The rail between deck and track, as stretches [u0, u1]: gates of 1.3 m stand open every 3 m or so.
+export const gatesOf = q => { const n = Math.max(3, Math.round(q.hx * 2 / 3.1)), w = q.hx * 2 / n; return Array.from({ length: n }, (_, i) => [-q.hx + i * w + (i ? 0.65 : 0.05), -q.hx + (i + 1) * w - (i < n - 1 ? 0.65 : 0.05)]); };
+const LOOK = { steel: [0x3a1a5a, 0xf07a2a, 0, 0x6d6a86], family: [0xc8543a, 0x3f9a6a, 0, 0xb98d5c], flume: [0x3f5a3a, 0x8a6a48, 3, 0xa87a48], wood: [0x6a4a2e, 0xd8b888, 3, 0xb08a5a], mine: [0x7a3f26, 0x5a3a20, 3, 0x96683c] };
+export function station(K, q, lod) {
+    const [hx, hz, h] = q.roof, [roof, trim, wall, floor] = LOOK[q.id], in_ = q.off - q.half; K.push(q.x, q.y, q.z, q.a); stationRoof(K, hx, hz, h, lod, q.id, hex(roof), hex(trim), wall);
+    K.pen(tint(C.stone, 0.55), KIND.WALL, 1); K.box(-q.hx, -2, -in_, q.hx, -0.95, in_, 'y');
+    for (const s of q.sides) { const e = s * in_, o = s * (q.off + q.half), z0 = Math.min(e, o), z1 = Math.max(e, o); K.pen(hex(floor), KIND.WOOD, 40); K.box(-q.hx, -2, z0, q.hx, 0, z1, 'y'); if (lod < 2) { K.pen(hex(0xf2c21a), KIND.PAINT, 40); K.box(-q.hx, -0.05, e + (s > 0 ? 0 : -0.14), q.hx, 0.012, e + (s > 0 ? 0.14 : 0), 'y'); K.pen(hex(trim), KIND.PAINT, 90); for (const [a, b] of gatesOf(q)) { const v = e + s * 0.24; for (const x of [a, b]) K.pole(x, 0, 1.08, v, 0.05, lod ? 4 : 7); for (const y of lod ? [1.04] : [0.35, 0.7, 1.04]) K.strip([a, y, v], [b, y, v], 0.035); } }
+        // The way out on the far side has a rail and no stairs.
+        if (s > 0 && lod < 2) fence(K, Array.from({ length: 7 }, (_, i) => [mix(-q.hx + 0.1, q.hx - 0.1, i / 6), 0, o - 0.12]), q.id === 'steel' ? 2 : 3, lod, 1.0); }
+    for (const u of q.stairs) steps(K, u, 0, -q.off - q.half, q.h, q.wide, lod);
+    if (lod < 2 && q.half > 1.5) booth(K, q, hex(trim), lod); emblem(K, q.id, h + Math.min(6, hx * 0.62) / 4 + 0.55, -hz * 0.55, lod); K.pop();
+}
+// Where the man at the switch sits, at the far end of the deck behind.
+export const BOOTH = { hx: 0.95, hz: 0.7 }; export const boothAt = q => [q.hx - 1.4, q.off + q.half - 0.95];
+function booth(K, q, c, lod) { const [u, v] = boothAt(q), { hx, hz } = BOOTH; K.push(u, 0, v); K.pen(c, KIND.WALL, 3); K.box(-hx, 0, -hz, hx, 1.05, hz, 'y'); K.pen(hex(0x20303a), KIND.GLASS, 0); K.box(-hx + 0.04, 1.05, -hz + 0.04, hx - 0.04, 2.1, hz - 0.04, 'y'); K.pen(c, KIND.PAINT, 60); for (const a of [-hx, hx]) for (const b of [-hz, hz]) K.pole(a, 1, 2.15, b, 0.05, 4); K.box(-hx - 0.2, 2.1, -hz - 0.2, hx + 0.2, 2.24, hz + 0.2, ''); if (!lod) { K.pen(C.red, KIND.LIGHT, 150); K.ball(0, 2.36, 0, 0.13, 8, 5); } K.pop(); }
+function stationRoof(K, hx, hz, h, lod, sign, roof, trim, wall) {
+    K.pen(wall ? C.wood : C.white, wall ? KIND.WOOD : KIND.PAINT, 50); for (let i = 0; i < 5; i++) for (const s of [-1, 1]) { const u = mix(-hx + 0.5, hx - 0.5, i / 4); if (lod === 2) K.strip([u, -1.5, s * (hz - 0.6)], [u, h, s * (hz - 0.6)], 0.16); else K.bar([u, -1.8, s * (hz - 0.6)], [u, h, s * (hz - 0.6)], 0.15); } K.pen(roof, KIND.ROOF, 0, 60); K.gable(hx, hz, h, hz * 0.55, 0.9, () => K.pen(trim, wall ? KIND.WALL : KIND.PAINT, wall || 60));
+    K.pen(trim, KIND.PAINT, 70); for (const s of [-1, 1]) K.box(-hx - 0.7, h - 0.75, s * (hz + 0.75) - 0.06, hx + 0.7, h - 0.38, s * (hz + 0.75) + 0.06, ''); const w = Math.min(6, hx * 0.62), t = w / 4; for (let i = 0; i < 30; i++) for (const s of [-1, 1]) if (s > 0 || Math.abs(mix(-hx - 0.6, hx + 0.6, i / 29)) > w + 0.3) K.bulb(mix(-hx - 0.6, hx + 0.6, i / 29), h - 0.3, s * (hz + 0.85), 0.14, 0xffd890, 0); for (const x of [-hx / 2, hx / 2]) K.bulb(x, h - 0.4, 0, 0.8, 0xffcc88, 9);
+    K.push(0, 0, 0, PI); K.board(uvOf(sign), 0, h + 0.2, hz + 1.0, w, t); K.pen(trim, KIND.PAINT, 60); K.box(-w - 0.14, h + 0.2 - t - 0.14, hz + 0.84, w + 0.14, h + 0.2 + t + 0.14, hz + 0.97, 'Z');
+    if (lod < 2) { K.pen(C.steel, KIND.METAL, 60); for (const e of [-0.7 * w, 0.7 * w]) K.bar([e, h - 0.6, hz + 0.8], [e, h + t, hz + 0.8], 0.07); for (let i = 0; i < 26; i++) { if (Math.abs(mix(-hx, hx, (i + 0.5) / 26)) < w + 0.3) continue; K.pen(i % 2 ? hex(0xffd890) : trim, KIND.LIGHT, 200, 0); K.cube(mix(-hx, hx, (i + 0.5) / 26), h - 0.56, hz + 0.85, 0.09, 0.09, 0.05); } } K.pop(); if (lod < 2) { K.pen(C.warm, KIND.LIGHT, 170); for (let i = 0; i < 4; i++) K.cube(mix(-hx + 1.5, hx - 1.5, i / 3), h - 0.15, 0, 0.6, 0.05, 0.16); }
+}
+function steps(K, x, y, z, h, w, lod) { const n = lod ? 3 : Math.round(h / 0.17), d = h * 2; K.push(x, y - h, z, PI); K.pen(C.stone, KIND.PAVING, 0); for (let i = 0; i < n; i++) K.box(-w / 2, -0.3, d * i / n, w / 2, h * (1 - i / n), d * (i + 1) / n, 'yz'); if (!lod) for (const s of [-1, 1]) fence(K, [[s * w / 2, h, 0], [s * w / 2, 0.1, d]], 3, 0, 1.0); K.pop(); }
+
+// ---- the figures on the roof over the sign, y metres over the deck; they face the side of the stairs (-v).
+export const EMBLEM = 6.4;      // the highest stands so far over the ridge
+function emblem(K, id, y, v, lod) {
+    const n = lod === 2 ? 6 : lod ? 9 : 16; K.push(0, y, v);
+    if (id === 'flume') {      // A log rides down a chute into the spray.
+        const p = 0.24, Z = [cos(p), -sin(p), 0], Y = [sin(p), cos(p), 0], S = 2.1; K.pen(hex(0x7a5232), KIND.WOOD, 30); for (const [x, t] of [[-3.6, 2.0], [0, 1.1], [3.2, 0.45]]) for (const s of [-1, 1]) K.bar([x, -0.5, s * 1.9], [x, t, s * 1.3], 0.13); K.push(0, 1.25, 0); K.frame([0, 0, -1], Y, Z, [0, 0, 0]); K.pen(hex(0x8a6236), KIND.WOOD, 40); for (const s of [-1, 1]) K.box(Math.min(s * 1.75, s * 1.95), -0.35, -5.4, Math.max(s * 1.75, s * 1.95), 0.45, 4.6, ''); K.box(-1.75, -0.35, -5.4, 1.75, -0.15, 4.6, ''); K.pen(hex(0x3aa0c4), KIND.WATER, 2); K.quad([-1.75, 0.12, 4.6], [1.75, 0.12, 4.6], [1.75, 0.12, -5.4], [-1.75, 0.12, -5.4], [0, 1, 0], [0, 10, 3.5, 0]); K.push(0, 0.5, -0.2, 0, S); logBoat(K, -1, 0, lod); K.pop(); K.pop(); K.pop();
+        for (let i = 0; i < (lod === 2 ? 5 : 11); i++) { const k = i / (lod === 2 ? 4 : 10), a = mix(-1.35, 1.35, k), r = 1.7 + 0.5 * sin(i * 2.4), t = 2.5 + 0.7 * cos(i * 1.7); K.pen(i % 3 ? hex(0xdff2f8) : hex(0x8fd0e8), KIND.PAINT, 170); K.tube([[4.4, 0.1, sin(a) * 1.1], [4.9 + cos(a) * r * 0.5, t * 0.62, sin(a) * (1.1 + r * 0.5)], [5.3 + cos(a) * r, t, sin(a) * (1.1 + r)], [5.6 + cos(a) * r * 1.45, t * 0.82, sin(a) * (1.1 + r * 1.4)]], u => 0.34 * (1 - u) + 0.07, lod ? 4 : 7); if (!lod) K.ball(5.7 + cos(a) * r * 1.6, t * 0.62 + 0.3, sin(a) * (1.1 + r * 1.5), 0.17, 7, 5); }
+    } else if (id === 'steel') {      // A comet flies through a loop of track.
+        const ring = (r, z) => Array.from({ length: n + 9 }, (_, i) => { const a = (i / (n + 8) * 1.12 - 0.06) * TAU - HALF; return [cos(a) * r, 2.9 + sin(a) * r, z + (i / (n + 8) - 0.5) * 1.5]; }); K.pen(hex(0xe8431f), KIND.PAINT, 130); for (const z of [-0.42, 0.42]) K.tube(ring(2.7, z), 0.1, lod ? 3 : 6); K.pen(hex(0xf6a21d), KIND.PAINT, 110); K.tube(ring(3.05, 0), 0.2, lod ? 4 : 8); if (!lod) for (const [x, y, z] of ring(2.88, 0)) K.cube(x, y, z, 0.07, 0.07, 0.46); K.pen(C.white, KIND.PAINT, 70); for (const s of [-1, 1]) K.bar([s * 2.6, -1.6, 0], [s * 2.2, 1.0, 0], 0.13);
+        K.pen(hex(0xffc24a), KIND.LIGHT, 170, 2); K.ball(5.4, 3.7, 0, 1.0, n, lod ? 5 : 9); for (let i = 0; i < 5; i++) { const a = i / 5 * TAU; K.pen(hex([0xff7a2a, 0xffa23a, 0xff5a2a, 0xffc24a, 0xff8a3a][i]), KIND.LIGHT, 130); K.tube(Array.from({ length: 7 }, (_, k) => { const u = k / 6; return [mix(5.1, -6.6 + 0.9 * (i % 3), u), 3.7 - 2.0 * u * u + cos(a) * 0.62 * (1 - u * 0.4), sin(a) * 0.62 * (1 - u * 0.4)]; }), u => 0.42 * (1 - u) + 0.03, lod ? 4 : 7); } K.bulb(5.4, 3.7, 0, 1.9, 0xffa040, 2);
+    } else if (id === 'wood') {      // A hill of white timber with a car on its top.
+        const top = u => 0.35 + 3.0 * Math.exp(-((u / 3.4) ** 2)), m = lod === 2 ? 6 : 14, w = 0.75; for (let i = 0; i <= m; i++) { const u = mix(-7.5, 7.5, i / m), v = mix(-7.5, 7.5, (i + 1) / m); K.pen(C.cream, KIND.WOOD, 40); for (const s of [-1, 1]) { K.strip([u, -0.6, s * (w + 0.25)], [u, top(u), s * w], 0.09); if (i < m) { K.strip([u, 0.2, s * (w + 0.2)], [v, top(v) - 0.1, s * w], 0.06); if (top(u) > 1.6 && top(v) > 1.6) K.strip([u, 1.4, s * (w + 0.12)], [v, 1.4, s * (w + 0.12)], 0.06); } } if (i < m) { K.pen(C.red, KIND.PAINT, 90); for (const s of [-1, 1]) K.bar([u, top(u) + 0.05, s * w], [v, top(v) + 0.05, s * w], 0.09, 0.07); } if (!lod) { K.pen(C.cream, KIND.WOOD, 40); K.bar([u, top(u), -w - 0.2], [u, top(u), w + 0.2], 0.07); } }
+        for (const x of [-1.5, 1.5]) { const p = Math.atan2(top(x + 0.5) - top(x - 0.5), 1); K.push(x, top(x) + 0.12, 0); K.frame([0, 0, -1.15], [-sin(p) * 1.15, cos(p) * 1.15, 0], [cos(p) * 1.15, sin(p) * 1.15, 0], [0, 0, 0]); woodCar(K, -1, x > 0 ? 0 : 1, lod, 0); K.pop(); K.pop(); }
+    } else if (id === 'family') {      // An acorn, and its small train on the ridge.
+        K.pen(hex(0xa8682e), KIND.PAINT, 120); K.lathe(0, 0, [[0, 0.35], [0.35, 0.55], [0.95, 1.3], [1.12, 2.0], [1.05, 2.5]], n); K.pen(hex(0x6a4524), KIND.HEDGE, 0); K.lathe(0, 0, [[1.05, 2.3], [1.34, 2.38], [1.3, 2.8], [0.9, 3.3], [0.25, 3.55], [0, 3.58]], n); K.pen(hex(0x7a5232), KIND.WOOD, 0); K.tube([[0, 3.5, 0], [0.05, 3.9, 0], [0.25, 4.25, 0]], 0.13, 6); K.pen(hex(0x4f9a3e), KIND.PAINT, 60); for (const s of [-1, 1]) K.sheet([0.1, 3.85, 0], [s * 0.7, 3.75, 0.25], [s * 1.5, 4.15, 0], [s * 0.7, 4.4, -0.25]); K.pen(hex(0x8a5a9c), KIND.PAINT, 90); for (const s of [-1, 1]) K.bar([-6.4, 0.2, s * 0.4], [6.4, 0.2, s * 0.4], 0.06); for (const s of [-1, 1]) [2.5, 4.3].forEach((x, i) => { K.push(s * x, 0.24, 0, HALF, 0.95); familyCar(K, -1, s > 0 ? 1 - i : 2 + i, lod); K.pop(); });
+    } else if (id === 'mine') {      // A cart full of gold before crossed picks.
+        for (const s of [-1, 1]) { const f = (u, v) => [s * (u * 0.72 - v * 0.69), 2.1 + u * 0.69 + v * 0.72, 0.75 + 0.12 * s]; K.pen(hex(0x8a5c38), KIND.WOOD, 20); K.tube([f(-2.6, 0), f(2.5, 0)], 0.13, lod ? 4 : 7); K.pen(hex(0x8d949c), KIND.METAL, 120); K.tube([-1, -0.5, 0, 0.5, 1].map(v => f(2.4 - 0.5 * v * v, v * 1.5)), u => 0.06 + 0.17 * sin(u * PI), lod ? 4 : 7); }
+        K.pen(hex(0x3a3230), KIND.METAL, 80); for (const s of [-1, 1]) K.bar([-2.8, 0.1, s * 0.6 - 0.3], [2.8, 0.1, s * 0.6 - 0.3], 0.07); K.push(0, 0.14, -0.3, HALF, 1.45); mineCar(K, 2, lod); K.pop(); K.pen(hex(0xf2b82a), KIND.METAL, 150); for (let i = 0; i < (lod === 2 ? 3 : 11); i++) K.ball(-0.95 + (i * 0.41) % 1.9, 1.5 + 0.28 * sin(i * 1.9), -0.3 + 0.42 * sin(i * 2.7), 0.34 + 0.08 * (i % 3), lod ? 5 : 7, 4, 0.85);
+    }
+    K.pop();
+}
+// The railway's halts: a clock tower on the roof and a signal at each end of the platform. Frame: the middle of the platform; y: the ridge.
+export function halt(K, y, hx, hz, roof, trim, lod) {
+    const n = lod === 2 ? 6 : 14; y += 1.5; K.pen(C.cream, KIND.PAINT, 60); K.box(-1.15, y - 2.8, -1.15, 1.15, y + 2.1, 1.15, ''); K.pen(trim, KIND.PAINT, 70); K.box(-1.35, y + 2.0, -1.35, 1.35, y + 2.2, 1.35, ''); K.pen(roof, KIND.ROOF, 0, 60); K.lathe(0, 0, [[1.75, y + 2.2], [0.95, y + 3.2], [0.12, y + 4.4]], 4, { flat: true }); K.pen(C.gold, KIND.METAL, 140); K.ball(0, y + 4.5, 0, 0.2, 7, 5);
+    for (let i = 0; i < 4; i++) { K.push(0, y + 1.15, 0, i * HALF); K.frame([1, 0, 0], [0, 0, 1], [0, -1, 0], [0, 0, 0]); K.pen(C.gold, KIND.METAL, 120); K.disc(0, 1.17, 0, 0.92, n); K.pen(hex(0xfff6dc), KIND.LIGHT, 90); K.disc(0, 1.2, 0, 0.8, n); if (lod < 2) { K.pen(C.black, KIND.PAINT, 30); K.face([-0.05, 1.23, 0.1], [0.05, 1.23, 0.1], [0.05, 1.23, -0.66], [-0.05, 1.23, -0.66], [0, 1, 0]); K.face([-0.1, 1.24, -0.05], [0.44, 1.24, -0.05], [0.44, 1.24, 0.05], [-0.1, 1.24, 0.05], [0, 1, 0]); if (!lod) for (let k = 0; k < 12; k++) { const a = k / 12 * TAU; K.disc(cos(a) * 0.68, 1.225, sin(a) * 0.68, 0.05, 5); } } K.pop(); K.pop(); }
+    if (lod < 2) for (const s of [-1, 1]) { const x = s * (hx + 1.2), z = s * (hz - 0.6); K.pen(C.white, KIND.PAINT, 60); K.pole(x, -1.2, 5.6, z, 0.11, lod ? 5 : 8); K.pen(C.red, KIND.PAINT, 100); K.box(x, 4.7, z - 0.05, x + s * 1.7, 5.05, z + 0.05, ''); K.pen(C.white, KIND.PAINT, 60); K.box(x + s * 1.2, 4.7, z - 0.06, x + s * 1.38, 5.05, z + 0.06, ''); K.pen(hex(s > 0 ? 0x4aff8a : 0xff4a3a), KIND.LIGHT, 200); K.ball(x - s * 0.24, 4.88, z, 0.17, 8, 5); K.pen(C.black, KIND.PAINT, 30); K.ball(x, 5.7, z, 0.18, 7, 4); K.bulb(x - s * 0.24, 4.88, z, 0.4, s > 0 ? 0x4aff8a : 0xff4a3a, 0); }
+}

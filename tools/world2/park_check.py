@@ -14,6 +14,7 @@
   live     every ride moves by itself; the train stops at both stations; the fireworks at their hours only; travel to the gate; English signs
   show     at 19:30, 0:30 and 4:30 fireworks, searchlights, the light on the castle and the floats are there and move; at 12:00 none of them. Pauses between
            bursts, a bang for each. The lake by the castle is lit and mirrors lights in several colours. A float waits for a player and for a car in its way, never moves one that stands beside it, bears no one off
+  station  on foot up the stairs of every station, along its deck to a gate and to its far end
   queue    on foot through the line of every large ride, in at the front, twice round, out by the ride
   budget   draws, triangles, textures and frame time at the views of park_views.json against downtown on the same profile (phones: the plaza at most 1.25, any other at most 1.35)
   arrive   coming near for the first time and along the main street and the paths at 15 m/s: longest slice of work, bodies, overflow
@@ -350,6 +351,20 @@ def queue(a, profile):
     return len(rows) >= 14 and all(r[2] and r[4] < 0.25 for r in rows) and not errors, dict(columns='ride, land, came through, seconds, highest step', rows=rows, errors=errors[:3])
 
 
+STATION = """async () => {
+    const {INPUT, PLAYER} = __VH, P = PLAYER.body.position, G = await import('/js/world2/park/land.js'), {layout} = await import('/js/world2/park/layout.js'), M = await import('/js/world2/park/machines.js'), {quays, placeOf} = await import('/js/world2/park/stations.js'), rows = []; await C.view([-100, 20, 1500, -100, 18, 1560]); layout(); M.parts();
+    for (const q of quays()) for (const u of q.stairs) { const back = -q.off - q.half, end = u > 0 ? -q.hx + 1 : q.hx - 1, way = [[u, back - q.h * 2 - 1.2], [u, back - q.h * 2], [u, back + 0.75], [end, back + 0.75]].map(p => placeOf(q, ...p)), [sx, sz] = way[0]; await C.view([sx, q.y + 3, sz, q.x, q.y, q.z]); C.foot(sx, sz, 0, G.floorAt(sx, sz) ?? q.y - q.h); const from = P.y; let k = 0, n = 1, step = 0, ly = P.y, on = 0; for (; k < 1800 && n < way.length; k++) { const p = way[n]; C.face(...p); INPUT.joyY = -0.6; H.step(); if (Math.hypot(P.x - p[0], P.z - p[1]) < 0.35) { n++; if (n === 3) on = P.y; } if (k > 20) step = Math.max(step, Math.abs(P.y - ly)); ly = P.y; if (k % 60 === 0) await C.wait(0); } INPUT.joyY = 0; rows.push([q.id, n === way.length, Math.round(k / 60), C.r(on - from), C.r(P.y - on), C.r(q.h), C.r(step)]); }
+    return rows;
+}"""
+
+
+def station(a, profile):
+    ctx, page, errors, _ = session(a, profile, viewport=(320, 148))
+    rows = page.evaluate(STATION)
+    ctx.close()
+    return len(rows) == 8 and all(r[1] and abs(r[3] - r[5]) < 0.35 and abs(r[4]) < 0.05 and r[6] < 0.25 for r in rows) and not errors, dict(columns='station, came through, seconds, climbed, level along the deck, height of the deck, highest step', rows=rows, errors=errors[:3])
+
+
 # From the air one sees the whole park at once: these are reported, the limit is for the places one walks to.
 AIR = ('plan', 'air')
 
@@ -453,7 +468,7 @@ def shots(a, profile):
     return not errors, dict(out=a.out, views=eyes(a), errors=errors[:3])
 
 
-GATES = dict(off=off, walk=walk, drive=drive, joints=joints, solid=solid, water=water, live=live, show=show, queue=queue, budget=budget, arrive=arrive, leave=leave, black=black, offline=offline, shots=shots)
+GATES = dict(off=off, walk=walk, drive=drive, joints=joints, solid=solid, water=water, live=live, show=show, queue=queue, station=station, budget=budget, arrive=arrive, leave=leave, black=black, offline=offline, shots=shots)
 
 
 def main():

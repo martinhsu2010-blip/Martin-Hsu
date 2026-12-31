@@ -7,6 +7,8 @@
 // PK12 the castle is at least 60 m wide and high with ten towers or more, a way leads through it, every land has its landmark and the view of it from its paths is free of trees;
 // PK13 the lane of the parade is free of all that is solid for the width of a float and 0.35 m more, far from the rails, without a step; one can walk and drive past;
 // every large ride has its line, whose lanes are wide enough for one who walks;
+// PK14 every ride on rails or in a trough has a station: a train halts between its decks at their level, a log lies in that of the flume at any time, and each
+// station and line has a sign of its own;
 // PK11 the buffer of each profile has room for every part wanted, along all paths and roads and after jumps to anywhere.
 // Exit code 1 if a gate fails.
 import { readdirSync, readFileSync } from 'node:fs';
@@ -101,5 +103,11 @@ for (const d of run(JOBS.plan()).value.decks) addDeck({ ...d });      // platfor
         for (const [x, z] of places) { const need = []; for (const q of Q) { const b = q.box, d = hyp(Math.max(b[0] - x, 0, x - b[3]), Math.max(b[2] - z, 0, z - b[5])); for (let l = 0; l < 3; l++) { const w = q.at[l], f = q.f[l]; if (l === 2 && w > 1000) continue; if (f) { if (d > w * 1.15 + 14) { V.give(f[0], f[1]); I.give(f[2], f[3]); q.f[l] = null; } } else if (w && d < w + 10) need.push([q, l]); } } for (let i = need.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [need[i], need[j]] = [need[j], need[i]]; } for (const [q, l] of need) put(q, l); peak = Math.max(peak, V.used / V.size); peakIndex = Math.max(peakIndex, I.used / I.size); }
         ok &&= !missing; rows[name] = { places: places.length, noRoom: missing, fullest: r2(peak), fullestIndex: r2(peakIndex) }; }
     gate('PK11', ok, { ...rows, parts: all.length, largest: Math.max(...all.map(p => p.s[0][0])) }); }
+{   // The stations (stations.js).
+    const { quays, placeOf } = await at('park/stations'), { TRAINS } = await at('park/motion'), { sAt, poseAt } = await at('park/tracks'), { SIGN_IDS } = await at('park/signs'), C = tracks(), rows = {}, F = new Float64Array(13); let ok = true;
+    for (const q of quays()) { const c = C[q.id], { trains: n, cars, gap } = TRAINS[q.id], level = [], out = []; for (const h of c.halts) for (const s of [h.s, h.s - (cars - 1) * gap]) { poseAt(c, s, F); const [cx, cz] = placeOf(q, 0, 0), u = (F[0] - cx) * Math.cos(q.a) - (F[2] - cz) * Math.sin(q.a), v = (F[0] - cx) * Math.sin(q.a) + (F[2] - cz) * Math.cos(q.a); level.push(r2(F[1] - q.y)); if (Math.abs(u) > q.hx || Math.abs(v) > 0.7) out.push([r2(u), r2(v)]); }
+        let there = 0; const N = 3000; for (let k = 0; k < N; k++) { let any = false; for (let j = 0; j < n; j++) { poseAt(c, sAt(c, (k / N + j / n) * c.time), F); const [cx, cz] = placeOf(q, 0, 0); if (hyp(F[0] - cx, F[2] - cz) < q.hx) any = true; } if (any) there++; }
+        const share = there / N, sign = SIGN_IDS.includes(q.id), good = c.halts.length > 0 && !out.length && level.every(v => Math.abs(v) < 0.75) && sign && share >= (q.id === 'flume' ? 1 : 0.4); ok &&= good; rows[q.id] = { halts: c.halts.length, carsOverTheDeck: level, outside: out, shareOfTimeOccupied: r2(share), sign }; }
+    const unsigned = items.filter(i => i[0] === 'queue' && !SIGN_IDS.includes(i[5].ride)).map(i => i[5].ride); gate('PK14', ok && !unsigned.length && Object.keys(rows).length === 5, { ...rows, linesWithoutTheirSign: unsigned }); }
 void before; void levelled;
 console.log(out.every(Boolean) ? 'ALL PASS' : `${out.filter(v => !v).length} FAILED`); process.exit(out.every(Boolean) ? 0 : 1);

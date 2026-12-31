@@ -1,7 +1,8 @@
 // T-060: the shaders of the park. One program paints the ground (from the charts of ground.js) and everything solid (kinds: kit.js);
 // with MOVER it takes the place of a vertex from the bones of motion.js. A second one is for leaves. What lies finer than a pixel fades
 // to its mean, so nothing crawls. Light as on the mountain (../hill/material.js): sun with shadow, sky, lamps, the car's headlights.
-import { LAKES, BOX, PLAZAS, FALLS } from './plan.js';
+import { LAKES, BOX, PLAZAS, FALLS, WASH } from './plan.js';
+const FOAM = [...FALLS, WASH];
 import { CW, CH, TEXEL } from './ground.js';
 export { lightMaterials } from '../cbd/material.js';
 export { mirrorSky } from '../bay/material.js';
@@ -156,13 +157,14 @@ vec3 wall( float style, vec3 c, vec2 p, vec4 a, inout float shine, inout vec3 gl
     j = bond( p, vec2( 1.2, 2.4 ), 0.0, vec2( 0.012, 0.006 ), one, far_ ); shine = 0.16; return c * ( 0.95 + 0.10 * mix( 0.5, one, far_ ) ) * ( 1.0 - 0.5 * j );
 }
 // ---- water. The bed is not a surface of its own: what one sees of it is worked out here from the depth, which grows with the distance from the shore
-// (vUvw.x). Modes: 0 lake, 1 river (flows along vUvw.y), 2 water in a trough or on a slide, 3 wave pool, 4 bowl, 5 a fall.
+// (vUvw.x). Modes: 0 lake, 1 river (flows along vUvw.y), 2 water in a trough or on a slide, 3 wave pool, 4 bowl, 5 a fall,
+// 6 the trough of the flume (as the river, faster), 7 the same where it is white.
 vec3 falling( float mode, vec3 V, vec3 light ) {
     float w = mode > 3.5 ? vMat.z / 10.0 : 0.0, e = mode > 3.5 ? min( vUvw.x, w - vUvw.x ) : 1.0, run = uTime * ( mode > 3.5 ? 5.2 : 6.0 ); vec4 a = texture2D( uNoise, vec2( vUvw.x / 1.9, ( vUvw.y - run ) / 9.0 ) ); float b = LITE ? a.r : texture2D( uNoise, vec2( vUvw.x / 0.7 + 0.4, ( vUvw.y - run * 1.25 ) / 6.0 ) ).g, k = 0.55 * a.g + 0.5 * b;
     float veil = k + 0.55 * smoothstep( 0.0, 0.30 * w + 0.15, e ) - 0.13 * vMat.w; if ( mode > 3.5 && veil < 0.86 ) discard;
     vec3 c = mix( mode > 3.5 ? vec3( 0.16, 0.34, 0.41 ) : vec3( 0.20, 0.46, 0.54 ), mode > 3.5 ? vec3( 0.70, 0.80, 0.84 ) : vec3( 0.86, 0.94, 0.97 ), smoothstep( 0.36, 0.66, k ) ); return c * light + skyAt( reflect( - V, normalize( vNorm + vec3( a.r - 0.5, b - 0.5, 0.0 ) ) ) ) * 0.06;
 }
-const vec4 FALLS[ ${FALLS.length} ] = vec4[ ${FALLS.length} ]( ${FALLS.map(v => `vec4( ${v.map(f).join(', ')} )`).join(', ')} );
+const vec4 FALLS[ ${FOAM.length} ] = vec4[ ${FOAM.length} ]( ${FOAM.map(v => `vec4( ${v.map(f).join(', ')} )`).join(', ')} );
 // ---- the park in the water by night. The mirrored line of sight r is followed to the height of the lamps, where the chart tells how bright it is; to the plane
 // through the castle, whose outline and coloured light are known; and to the last three bursts. Ripples (in r) break it all up. No second picture is drawn.
 vec3 lampsAt( vec2 p ) { vec3 l = texture2D( uChartB, ( p - vec2( ${f(BOX[0])}, ${f(BOX[1])} ) ) / ( ${f(TEXEL)} * vec2( ${f(CW)}, ${f(CH)} ) ) ).rgb; l *= l * 4.0; return l * l; }
@@ -183,17 +185,19 @@ vec3 sunken( vec2 p, vec3 tone, float t, float ripple ) {
     return c;
 }
 vec3 water( float mode, vec3 tone, vec3 V, vec3 light, float shadow, float dist ) {
+    float race = 0.0, churn = 0.0; if ( mode > 5.5 ) { race = 1.0; churn = clamp( vMat.y - 6.0, 0.0, 1.0 ); mode = 1.0; }
     if ( mode > 1.5 && mode < 2.5 || mode > 4.5 ) return falling( mode, V, light );
-    bool river = mode > 0.5 && mode < 1.5, pool = mode > 2.5 && mode < 3.5, tiled = river || pool; vec2 p = vWorld.xz, q = river ? vec2( vUvw.y - uTime * 0.75, vMat.z / 18.0 ) : p, o = river ? vec2( - 0.02, 0.012 ) * uTime : vec2( 0.045, 0.030 ) * uTime; float t = vUvw.x, near = 1.0 / ( 1.0 + dist * 0.012 );
+    bool river = mode > 0.5 && mode < 1.5, pool = mode > 2.5 && mode < 3.5, tiled = river || pool; vec2 p = vWorld.xz, q = river ? vec2( vUvw.y - uTime * mix( 0.75, 2.2, race ), vMat.z / 18.0 ) : p, o = river ? vec2( - 0.02, 0.012 ) * uTime : vec2( 0.045, 0.030 ) * uTime; float t = vUvw.x, near = 1.0 / ( 1.0 + dist * 0.012 );
     // Ripples of three sizes that run across each other.
     vec2 A = texture2D( uNoise, q / 6.1 + o ).rg, B = texture2D( uNoise, q.yx / 3.3 - o * 1.7 ).gr, s = A + B - vec2( 0.93, 0.93 ); if ( ! LITE ) s += 0.7 * ( texture2D( uNoise, q / 1.45 + o.yx * 2.6 ).rg - vec2( 0.45, 0.47 ) ) * smoothstep( 60.0, 12.0, dist );
-    vec3 N = vec3( s.x * 0.34, 1.0, s.y * 0.34 ); float foam = 0.0, crest = 0.0; if ( pool ) { float f = vWorld.z * 0.62 + uTime * 1.5 + 0.8 * A.x; crest = smoothstep( 0.80, 1.0, sin( f ) ); N.z += 0.20 * cos( f ); }
+    s *= 1.0 + 0.5 * race; vec3 N = vec3( s.x * 0.34, 1.0, s.y * 0.34 ); float foam = 0.0, crest = 0.0; if ( pool ) { float f = vWorld.z * 0.62 + uTime * 1.5 + 0.8 * A.x; crest = smoothstep( 0.80, 1.0, sin( f ) ); N.z += 0.20 * cos( f ); }
     // White water: a broken hem at the shore, and rings and froth under a fall.
     if ( mode < 3.5 ) { foam = 0.55 * smoothstep( 0.50 + 0.30 * sin( uTime * 0.8 + 3.0 * A.y + q.x * 0.7 ), 0.0, t ) * smoothstep( 0.40, 0.62, 0.55 * A.x + 0.5 * B.y + 0.10 ); if ( pool ) foam = max( foam, crest * smoothstep( 0.42, 0.62, 0.5 * A.y + 0.5 * B.x + 0.12 ) * smoothstep( 6.0, 1.0, t ) + foam );
-        for ( int n = 0; n < ${FALLS.length}; n ++ ) { vec2 r = p - FALLS[ n ].xy; r.x = sign( r.x ) * max( 0.0, abs( r.x ) - FALLS[ n ].z ); float l = length( r ), R = FALLS[ n ].w; if ( l < R ) { float k = 1.0 - l / R; foam = max( foam, smoothstep( 0.62, 0.30, 1.0 - k * k + 0.55 * ( A.x - B.x ) + 0.1 * sin( l * 4.0 - uTime * 7.0 ) ) ); N.xz += r / max( l, 0.1 ) * 0.22 * k * sin( l * 4.0 - uTime * 7.0 ); } } }
+        if ( race > 0.5 ) { float u = vUvw.y - uTime * 2.6, x = vMat.z / 18.0, k = 0.62 * texture2D( uNoise, vec2( u / 8.0, x / 1.5 ) ).r + 0.38 * texture2D( uNoise, vec2( ( u - uTime * 0.7 ) / 2.4, x / 0.7 + 0.3 ) ).g; foam = max( 0.85 * smoothstep( mix( 0.62, 0.43, churn ), mix( 0.74, 0.62, churn ), k ), 0.7 * smoothstep( 0.24, 0.02, t ) * smoothstep( 0.36, 0.56, k ) ); }
+        for ( int n = 0; n < ${FOAM.length}; n ++ ) { vec2 r = p - FALLS[ n ].xy; r.x = sign( r.x ) * max( 0.0, abs( r.x ) - FALLS[ n ].z ); float l = length( r ), R = FALLS[ n ].w; if ( l < R ) { float k = 1.0 - l / R; foam = max( foam, smoothstep( 0.62, 0.30, 1.0 - k * k + 0.55 * ( A.x - B.x ) + 0.1 * sin( l * 4.0 - uTime * 7.0 ) ) ); N.xz += r / max( l, 0.1 ) * 0.22 * k * sin( l * 4.0 - uTime * 7.0 ); } } }
     N = normalize( N ); float facing = max( dot( N, V ), 0.0 ), fres = min( 0.62, 0.025 + 0.975 * pow( 1.0 - facing, 5.0 ) );
     // The bed, seen through the ripples: sand and pebbles, or the pale floor of a pool, with the net of light that the waves throw on it.
-    float deep = mode > 3.5 ? 0.35 : vMat.w / 80.0, h = mode > 3.5 ? 0.35 : clamp( ( t - 0.17 ) * 0.42, 0.02, deep ), way = h * ( 1.0 + 0.8 * ( 1.0 - V.y ) ); vec2 at = p - V.xz / max( V.y, 0.28 ) * h * 0.72 + s * h * 0.55; vec4 g = texture2D( uNoise, at / 2.6 ); vec3 bed = tiled || mode > 3.5 ? vec3( 0.42, 0.48, 0.43 ) * ( 0.84 + 0.30 * g.r ) : mix( vec3( 0.30, 0.25, 0.16 ), vec3( 0.52, 0.45, 0.31 ), smoothstep( 0.25, 0.75, g.r ) ) * ( 0.70 + 0.5 * g.g );
+    float deep = mode > 3.5 ? 0.35 : vMat.w / 80.0, h = mode > 3.5 ? 0.35 : race > 0.5 ? deep * smoothstep( 0.0, 0.4, t ) : clamp( ( t - 0.17 ) * 0.42, 0.02, deep ), way = h * ( 1.0 + 0.8 * ( 1.0 - V.y ) ); vec2 at = p - V.xz / max( V.y, 0.28 ) * h * 0.72 + s * h * 0.55; vec4 g = texture2D( uNoise, at / 2.6 ); vec3 bed = tiled || mode > 3.5 ? vec3( 0.42, 0.48, 0.43 ) * ( 0.84 + 0.30 * g.r ) : mix( vec3( 0.30, 0.25, 0.16 ), vec3( 0.52, 0.45, 0.31 ), smoothstep( 0.25, 0.75, g.r ) ) * ( 0.70 + 0.5 * g.g );
     vec3 sun = light; if ( ! LITE ) { float c = abs( texture2D( uNoise, at / 3.1 + o * 2.0 ).g - texture2D( uNoise, at.yx / 2.7 - o * 2.3 ).g ); sun += uSunCol * SUNTONE * shadow * max( uSunDir.y, 0.0 ) * smoothstep( 0.10, 0.0, c ) * ( 0.45 * smoothstep( 0.05, 0.45, h ) ) * smoothstep( 80.0, 25.0, dist ); }
     vec3 clear = exp( - way * ( vec3( 1.0 ) - tone ) * ( tiled ? 2.3 : 3.0 ) ), body = tone * tone * ( tiled ? 0.45 : 0.36 ); vec3 c = bed * sun * clear + body * light * ( 1.0 - clear.g ) * ( 0.80 + 0.30 * ( A.y + B.y ) );
     // The sky, and near the horizon the trees round the water.
