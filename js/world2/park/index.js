@@ -15,7 +15,7 @@ import { paintSigns } from './signs.js';
 import { createShow } from './show.js';
 import { atNight, HALF, ROUTE } from './parade.js';
 import { createSound } from './sound.js';
-import { parkPosts } from './posts.js';
+import { postSteps } from './posts.js';
 import { createMaterials, noiseTexture, sheetTexture, chartTexture, boneTexture, signTexture, rockTexture, lightMaterials, mirrorSky } from './material.js';
 import { createArena, createBatch, STRIDE } from '../tokyo/arena.js';
 const hyp = Math.hypot; export const SOLID = 7, REACH = { load: 700, unload: 950, bodies: 13, maxBodies: 60, sliceMs: 3, carts: 24, maxCarts: 10 }, KINDS = 5;
@@ -114,8 +114,8 @@ export function installPark({ THREE: T, CANNON: C, scene, physicsWorld, profile 
 
     // ---- the player on the rides (ride.js). Rides that were stopped for him gather way again once he has left.
     const clear = (x, z, y) => { const S = kit.solids; if (x < BOX[0] || z < BOX[1] || x >= BOX[2] || z >= BOX[3]) return false; const c = Math.floor((z - BOX[1]) / 16) * kit.cols + Math.floor((x - BOX[0]) / 16); for (let k = kit.first[c]; k < kit.first[c + 1]; k++) { const n = kit.order[k] * SOLID; if (S[n + 1] < y + 1.7 && S[n + 1] + S[n + 4] > y + 0.25 && reach(S, n, x, z) < 0.6) return false; } return true; };
-    const easing = [], NONE = [], settled = () => state === 'ready' && kit.open && kit.compiled, from = rides?.add({ posts: () => settled() ? kit.posts || (kit.posts = posts()) : NONE }); let hidden = -1;
-    function posts() { const M = kit.motion, list = parkPosts(kit.where, M, () => clock, clear); for (const p of list) { const r = p.ride, turns = p.def.turns || p.id === 'wheel' || p.id === 'tubes'; Object.assign(p, { from, ready: settled, attach: (r, c) => attach(r, c), settle: () => { const i = easing.findIndex(e => e.r === r); if (i >= 0) easing.splice(i, 1); if (r) r.move(clock + r.shift, M.M, r.from); rides.on.P.write?.(); kit.bones.needsUpdate = true; }, end: P => { if (r && turns) easing.push({ r, rate: P.rate || 0, soft: !!p.def.soft }); } }); } return list; }
+    const easing = [], NONE = [], settled = () => state === 'ready' && kit.open && kit.compiled, from = rides?.add({ posts: () => settled() && kit.posts || NONE }); let hidden = -1;
+    function* posts() { const M = kit.motion, list = yield* postSteps(kit.where, M, () => clock, clear); for (const p of list) { const r = p.ride, turns = p.def.turns || p.id === 'wheel' || p.id === 'tubes'; Object.assign(p, { from, ready: settled, attach: (r, c) => attach(r, c), settle: () => { const i = easing.findIndex(e => e.r === r); if (i >= 0) easing.splice(i, 1); if (r) r.move(clock + r.shift, M.M, r.from); rides.on.P.write?.(); kit.bones.needsUpdate = true; }, end: P => { if (r && turns) easing.push({ r, rate: P.rate || 0, soft: !!p.def.soft }); } }); } return list; }
     const turnCup = (b, a) => { const M = kit.motion.M, c = Math.cos(a), s = Math.sin(a), k = b * 12; for (let r = 0; r < 12; r += 4) { const X = M[k + r], Z = M[k + r + 2]; M[k + r] = X * c - Z * s; M[k + r + 2] = X * s + Z * c; } };
     function gather(dt) { for (let i = easing.length - 1; i >= 0; i--) { const e = easing[i]; e.rate = Math.min(1, e.rate + dt / 5); e.r.shift += dt * (e.rate - 1); if (e.soft) e.r.soft = e.rate; if (e.rate === 1) { easing.splice(i, 1); } } }
 
@@ -134,6 +134,7 @@ export function installPark({ THREE: T, CANNON: C, scene, physicsWorld, profile 
         kit = { solids: S, first, order, cols, rows, motion, where: P.posts, posts: null, parts: [], cars: motion.list.map((r, i) => ({ i, r, form: [null, null, null], ask: 0, late: 0, d: 1e9 })), group: new T.Group(), mats: null, textures: [], arena: null, base: [], done: [], asked: 0, first2: 0, open: false, compiled: false, dirty: true, show: null, bones: null };
         for (let i = 0; i < n; i++) { const b = P.boxes.subarray(i * 7, i * 7 + 6); kit.parts.push({ i, kind: P.boxes[i * 7 + 6], x0: b[0], y0: b[1], z0: b[2], x1: b[3], y1: b[4], z1: b[5], form: [null, null, null], ask: 0, late: 0, d: 1e9 }); } Object.assign(stats, { parts: n, items: P.counts.items, trees: P.counts.trees, lights: P.lights.length / 9 }); yield;
         for (const lane of [0, 1]) job('light', { B: P.chart.B }, lane); kit.far = kit.parts.filter(p => L.at[p.kind][2] > 1000); const all = kit.far.map(p => p.i), base = []; for (let i = 0; i < all.length; i += 60) base.push(job('many', { ids: all.slice(i, i + 60), lod: 2 }, (i / 60) & 1)); const cars = motion.list.map((_, i) => job('model', { i, lod: 2 }, i & 1)); yield;
+        if (rides) { step = 'posts'; kit.posts = yield* posts(); yield; }
         step = 'signs'; const canvas = (yield boards) || (yield* paintSigns(phone ? 0.5 : 1)); yield;
         step = 'textures'; const sharp = device === 'DESKTOP' ? 8 : phone ? 1 : 4, M = kit.mats = createMaterials(T, low), U = M.shared, keepT = (k, t) => { kit.textures.push(t); U[k].value = t; return t; }; yield;
         keepT('uSigns', signTexture(T, canvas, sharp)); keepT('uChartA', chartTexture(T, P.chart.A, P.chart.w, P.chart.h)); keepT('uChartB', chartTexture(T, P.chart.B.slice(), P.chart.w, P.chart.h)); motion.update(0); kit.bones = keepT('uBones', boneTexture(T, motion.M)); yield;
