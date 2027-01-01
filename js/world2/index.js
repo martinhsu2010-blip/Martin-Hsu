@@ -489,7 +489,7 @@ function slopeSuspension(CANNON, heightOf) {
 }
 
 export function installWorld2({ THREE, CANNON, scene, physicsWorld, material, profile, player, state,
-    camera, sunVector, sunLight, DETAIL_LAYER, showBanner, audio = null, vehicles = null, input = null, cam = null, hero = null }) {
+    camera, sunVector, sunLight, DETAIL_LAYER, showBanner, audio = null, vehicles = null }) {
     const installStart = performance.now();
     // What the chosen world can ask for, also in cities not visited yet, goes into the cache of the service worker, so
     // that the next start needs no network. On a first visit the imports can precede the worker's activation.
@@ -723,6 +723,8 @@ export function installWorld2({ THREE, CANNON, scene, physicsWorld, material, pr
     // Stage B: the player on its rides and on the big wheels of the west coast and of Tokyo, and his body in the cable car.
     let park = null, rides = null, wheels = null;
     const loadPark = () => Promise.all([import('./park/index.js'), import('./park/ride.js'), import('./park/wheels.js')]).then(([m, r, w]) => {
+        // The player's figure, the inputs and the camera's angles come from the game's own handle, as in ../ui2 and ../map2: index.html stays as it is.
+        const { PLAYER: hero, INPUT: input, CAM: cam } = window.__VH || {};
         rides = r.createRides({ THREE, scene, camera, hero, input, cam, state, player, audio, profile, sunVector });
         if (rides) wheels = w.createWheels({ THREE, rides, cityOf: id => id === 'west' ? west : tokyo, floorAt: cityFloor, heightAt: landAt });
         const left = r.leftAt(); if (left) { spawn.x = left[0]; spawn.z = left[1]; }
