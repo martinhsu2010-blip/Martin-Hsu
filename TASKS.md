@@ -1088,3 +1088,4 @@ T-060 stage A2 (D-436): spec written (`specs/T-060-a2-claude-impl-prompt.md`), n
 T-060 A2 part 1 (castle, lands, water): merged #640, released vh-2026-12-31-03 (D-437). Part 2 (night show, 19:00-05:00) next.
 T-059 stage B (desert places): merged #643, released vh-2026-12-31-04 (D-438); phone test pending. Park A2 part 1 phone test passed; log flume water and station still to fix.
 T-060 A2 part 2 (night show): merged #642, released vh-2027-01-01-01 (D-439); phone test pending. Log flume water and station still to fix.
+vh-2027-01-01-02 (D-440): Tokyo link roads drawn at their real height. Night show and desert places phone tests passed. To do later: redo the fireworks sound; the west, southeast and east links meet the older roads with unaligned width and edge lines.

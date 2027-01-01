@@ -247,3 +247,4 @@ T-032 L1 S1 C4 gate (#492, D-353): `tools/world2/check.js` `leak()` takes 60 sam
 2026-12-31 (D-437): live vh-2026-12-31-03. Park A2 part 1 is out; part 2 of `specs/T-060-a2-claude-impl-prompt.md` is next.
 2026-12-31 (D-438): live vh-2026-12-31-04. Desert places behind `?places=1`. Park night show is #642, not reviewed.
 2027-01-01 (D-439): live vh-2027-01-01-01. Park A2 complete, behind `?park=1`.
+2027-01-01 (D-440): live vh-2027-01-01-02. The Tokyo ground worker must get every link's end heights (js/world2/index.js).
