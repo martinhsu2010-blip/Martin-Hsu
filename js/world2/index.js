@@ -489,7 +489,7 @@ function slopeSuspension(CANNON, heightOf) {
 }
 
 export function installWorld2({ THREE, CANNON, scene, physicsWorld, material, profile, player, state,
-    camera, sunVector, sunLight, DETAIL_LAYER, showBanner, audio = null, vehicles = null }) {
+    camera, sunVector, sunLight, DETAIL_LAYER, showBanner, audio = null, vehicles = null, input = null, cam = null, hero = null }) {
     const installStart = performance.now();
     // What the chosen world can ask for, also in cities not visited yet, goes into the cache of the service worker, so
     // that the next start needs no network. On a first visit the imports can precede the worker's activation.
@@ -720,9 +720,13 @@ export function installWorld2({ THREE, CANNON, scene, physicsWorld, material, pr
         return a <= top && b <= top ? Math.max(a, b) : a <= top ? a : b <= top ? b : Math.min(a, b);
     };
     // T-060: the park, streamed like the mountain.
-    let park = null;
-    const loadPark = () => import('./park/index.js').then(m => {
-        park = m.installPark({ THREE, CANNON, scene, physicsWorld, profile, material: rails.material, sunVector, sunLight, bodyCap, sky, state, audio });
+    // Stage B: the player on its rides and on the big wheels of the west coast and of Tokyo, and his body in the cable car.
+    let park = null, rides = null, wheels = null;
+    const loadPark = () => Promise.all([import('./park/index.js'), import('./park/ride.js'), import('./park/wheels.js')]).then(([m, r, w]) => {
+        rides = r.createRides({ THREE, scene, camera, hero, input, cam, state, player, audio, profile, sunVector });
+        if (rides) wheels = w.createWheels({ THREE, rides, cityOf: id => id === 'west' ? west : tokyo, floorAt: cityFloor, heightAt: landAt });
+        const left = r.leftAt(); if (left) { spawn.x = left[0]; spawn.z = left[1]; }
+        park = m.installPark({ THREE, CANNON, scene, physicsWorld, profile, material: rails.material, sunVector, sunLight, bodyCap, sky, state, audio, rides });
         PLACES.teleports.push({ id: 'PARK', label: park.label, x: park.spawn[0], z: park.spawn[1], h: park.spawn[2], icon: park.icon });
         drawLand.park(park.map);
     }).catch(e => console.error('park', e));
@@ -811,6 +815,7 @@ export function installWorld2({ THREE, CANNON, scene, physicsWorld, material, pr
         roads.update(view.position.x, view.position.z);
         if (!camera || view !== camera) return;
         // T-032 MD: road layers drop their CPU copies after upload; rebuild them on a context restore.
+        if (rides && renderer !== lastRenderer && renderer.domElement) renderer.domElement.addEventListener('webglcontextlost', () => rides.lost());
         if (renderer !== lastRenderer && renderer.domElement && roads.restore)
             renderer.domElement.addEventListener('webglcontextrestored', () => { roads.restore(); for (const r of resident.values()) r.town?.dispose(); cbd?.dispose(); old?.dispose(); uptown?.dispose(); bay?.dispose(); resort?.dispose(); tokyo?.dispose(); west?.dispose(); east?.dispose(); forest?.dispose(); north?.dispose(); hill?.dispose(); desert?.dispose(); park?.dispose(); shores?.dispose(); people?.close(); });
         lastRenderer = renderer;
@@ -828,7 +833,8 @@ export function installWorld2({ THREE, CANNON, scene, physicsWorld, material, pr
             sunLight.updateMatrixWorld();
             sunLight.target.updateMatrixWorld();
         }
-        const cockpit = driving && state.cameraMode >= 2;
+        // Who rides (T-060) sees from his seat: nothing of the land or the houses moves that camera.
+        const seated = rides ? rides.view(renderer) : false, cockpit = seated || driving && state.cameraMode >= 2;
         if (!cockpit) {
             const p = camera.position;
             if (cbd) cbd.clampCamera(p, focus.x, focus.y + (driving ? 1.1 : 1.55), focus.z);
@@ -856,6 +862,7 @@ export function installWorld2({ THREE, CANNON, scene, physicsWorld, material, pr
             if (DESERT) { const f = DESERT.floorAt(p.x, p.z, Math.max(p.y, focus.y - 1)); if (f !== null && f < focus.y + 2.5) p.y = Math.max(p.y, f + 0.5); }
             if (PARK) { const f = PARK.floorAt(p.x, p.z, Math.max(p.y, focus.y - 1)); if (f !== null && f < focus.y + 2.5) p.y = Math.max(p.y, f + 0.5); }
             if (FOREST) { const f = FOREST.floorAt(p.x, p.z, Math.max(p.y, focus.y - 1)); if (f !== null && f < focus.y + 2.5) p.y = Math.max(p.y, f + 0.5); }
+            if (rides) rides.cabin(hill && hill.ride);
             camera.updateMatrixWorld(true);
         }
         if (cbd) cbd.attach(renderer, camera);
@@ -898,15 +905,17 @@ export function installWorld2({ THREE, CANNON, scene, physicsWorld, material, pr
         const focus = driving ? state.currentVehicle.chassisBody : player;
         // The mountain swimmer boundary crosses the viaduct. Never project a
         // vehicle on the deck sideways onto the shore.
-        const onBridge = RESORT?.highway && RESORT.onHighway(focus.position);
+        const aloft = rides !== null && rides.on !== null && rides.phase !== 'in';      // on a ride: the body goes with the seat
+        const onBridge = aloft || RESORT?.highway && RESORT.onHighway(focus.position);
         if (!onBridge && (!HILL || !HILL.hold(focus, offshore)) && (!RESORT || !RESORT.hold(focus, offshore)) && (!WEST || !WEST.hold(focus, offshore)) && (!NORTH || !NORTH.hold(focus, offshore))) limit(focus, heightAt, driving ? 0.17 : 1.22);
         // S2c-4: water depth rules on the focus body before the step (may move a recovered car).
-        swim.update(dt, driving);
+        if (!aloft) swim.update(dt, driving);
         x = focus.position.x;
         z = focus.position.z;
         rails.focus = focus;
         rails.update(player.position.x, player.position.z, x, z);
         updateTowns(player.position.x, player.position.z, x, z, false, dt);
+        if (rides) { wheels.tick(dt); rides.update(dt); }
         // Record ownership before S1 sleeps distant bodies. Never unpark the driver.
         for (const body of physicsWorld.bodies) {
             if (body.type !== CANNON.Body.DYNAMIC) continue;
@@ -924,6 +933,7 @@ export function installWorld2({ THREE, CANNON, scene, physicsWorld, material, pr
         updateMs = performance.now() - t;
     }
     function prime(x,z) {
+        if (rides) rides.called();
         if (sky) sky.apply();
         chunks.prime(x,z);
         rails.prime(x,z,x,z);
@@ -951,7 +961,7 @@ export function installWorld2({ THREE, CANNON, scene, physicsWorld, material, pr
     slopeSuspension(CANNON, shores ? shoreFloor : cityFloor);
     return { ready, PLACES, deckHeightAt: shores ? shoreFloor : cityFloor, heightAt: landAt, waterAt, meshHeightAt: visual.meshHeightAt,
         prime, update, districtAt, drawLand, extent, bakeMs, get installMs() { return installMs; },
-        sky, swim, rails, roads, get town() { return nearestTown(); }, TOWNS, get cbd() { return cbd; }, get bay() { return bay; }, get old() { return old; }, get uptown() { return uptown; }, get resort() { return resort; }, get tokyo() { return tokyo; }, get west() { return west; }, get east() { return east; }, get forest() { return forest; }, get north() { return north; }, get hill() { return hill; }, get desert() { return desert; }, desertPlaces: !!DUST, get park() { return park; }, get people() { return people; }, get shores() { return shores; }, footAt: people ? people.footAt : null,
+        sky, swim, rails, roads, get town() { return nearestTown(); }, TOWNS, get cbd() { return cbd; }, get bay() { return bay; }, get old() { return old; }, get uptown() { return uptown; }, get resort() { return resort; }, get tokyo() { return tokyo; }, get west() { return west; }, get east() { return east; }, get forest() { return forest; }, get north() { return north; }, get hill() { return hill; }, get desert() { return desert; }, desertPlaces: !!DUST, get park() { return park; }, get rides() { return rides; }, get wheels() { return wheels; }, get people() { return people; }, get shores() { return shores; }, footAt: people ? people.footAt : null,
         // L3-1: the resident instances (id -> town), one by id (null when it has none).
         get towns() { const m = new Map(); for (const [id, r] of resident) if (r.town) m.set(id, r.town); return m; },
         townOf: id => resident.get(id)?.town || null, townsReady: () => Promise.all([...resident.values()].map(r => r.ready)), townMap, graphs: loadGraphs, surfaceAt: visual.surfaceAt, normalAt: visual.normalAt, setTint: visual.setTint, rebuild: visual.stats,

@@ -31,7 +31,7 @@ vec3 skyAt( vec3 r ) { vec3 c = mix( uHorizon, uZenith, smoothstep( 0.0, 0.62, r
 const VERT = `
 attribute vec4 aMat;
 uniform vec3 uSunDir, uSunCol, uSky, uGround;
-uniform float uTime;
+uniform float uTime, uTurn, uHide;
 varying vec2 vUvw;
 varying vec3 vWorld, vNorm, vTone, vAmb, vSun;
 varying vec4 vMat;
@@ -41,9 +41,9 @@ varying vec4 vMat;
 void main() {
 #ifdef WHEEL
     // The big wheel: the rim turns, the cabins (their number in the alpha of the colour) stay upright.
-    float turn = uTime * 0.035, k = floor( color.a * 255.0 + 0.5 ); vec3 at = position, side = normal;
+    float turn = uTime * 0.035 + uTurn, k = floor( color.a * 255.0 + 0.5 ); vec3 at = position, side = normal;
     if ( k > 254.5 ) { mat2 r = mat2( cos( turn ), - sin( turn ), sin( turn ), cos( turn ) ); at.xy = r * at.xy; side.xy = r * side.xy; }
-    else { float a = k * 6.2831853 / WHEEL + turn; at.xy += RADIUS * vec2( sin( a ), cos( a ) ); }
+    else { float a = k * 6.2831853 / WHEEL + turn; at.xy += RADIUS * vec2( sin( a ), cos( a ) ); if ( k == uHide ) at = vec3( 0.0 ); }
 #else
     vec3 at = position, side = normal;
 #endif
@@ -279,7 +279,8 @@ void main() { ${leaf ? 'if ( texture( uLayers, vec3( vUvw, floor( vLayer + 0.5 )
 export function createMaterials(T, shade = true, low = false, wheel = null) {
     const shared = {
         uLayers: { value: null }, uSigns: { value: null }, uShop: shopUniform(), uPixel: { value: 0.001 }, uSunDir: { value: new T.Vector3(0, 1, 0) }, uSunCol: { value: new T.Color(0, 0, 0) }, uSky: { value: new T.Color(0.3, 0.3, 0.3) }, uGround: { value: new T.Color(0.1, 0.1, 0.1) },
-        uHorizon: { value: new T.Color(0.6, 0.6, 0.6) }, uZenith: { value: new T.Color(0.2, 0.3, 0.6) }, uNight: { value: 0 }, uTime: { value: 0 }
+        uHorizon: { value: new T.Color(0.6, 0.6, 0.6) }, uZenith: { value: new T.Color(0.2, 0.3, 0.6) }, uNight: { value: 0 }, uTime: { value: 0 },
+        uTurn: { value: 0 }, uHide: { value: -1 }      // the big wheel, when somebody rides it (../park/wheels.js)
     };
     const make = (name, leaf, options = {}, head = '') => { const m = new T.ShaderMaterial({ name, uniforms: { ...T.UniformsUtils.merge([T.UniformsLib.fog, shade ? T.UniformsLib.lights : {}]), ...shared }, vertexShader: head + (leaf ? '#define LEAFY\n' : '') + VERT, fragmentShader: FRAG(leaf, shade, low), vertexColors: true, fog: true, lights: shade, ...options }); if (!leaf) m.onBeforeRender = measure(shared.uPixel); return m; };
     const depth = leaf => new T.ShaderMaterial({ name: 'W2 tokyo depth', uniforms: leaf ? { uLayers: shared.uLayers } : {}, vertexShader: DEPTH_VERT, fragmentShader: DEPTH_FRAG(leaf), side: leaf ? T.DoubleSide : T.FrontSide });

@@ -16056,7 +16056,8 @@
                 const world = installWorld2({ THREE, CANNON, scene, physicsWorld, material: MAT_GROUND,
                     camera, sunVector, sunLight, DETAIL_LAYER, showBanner, getQuality: currentPreset,
                     profile: PROFILE + '_' + STATE.quality, player: PLAYER.body, state: STATE,
-                    audio: AUDIO, vehicles: WORLD.vehicles }); // T-055: people are heard and struck (?bodies=1)
+                    audio: AUDIO, vehicles: WORLD.vehicles, // T-055: people are heard and struck (?bodies=1)
+                    input: INPUT, cam: CAM, hero: PLAYER }); // T-060: the rides of the park (?park=1)
                 return world.ready.then(async () => {
                     W2 = world;
                     const { x, z } = W2.PLACES.spawn;

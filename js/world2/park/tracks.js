@@ -19,8 +19,10 @@ function course(id, P, { min = () => 3, max = 60, loss = 0.0016, bank = 1, stop 
     for (let i = 0; i <= n; i++) { if (i) clock += (S[i] - S[i - 1]) / Math.max(0.35, (V[i] + V[i - 1]) / 2); W[i] = clock; const h = halts.find(h => h.i === i); if (h && i < n) clock += h.wait; }
     return { id, n, P, S, F, V, W, len, time: clock, halts, gauge };
 }
-// The metres a car has gone at a time, with its stops.
-export function sAt(c, t) { t = ((t % c.time) + c.time) % c.time; const W = c.W; let a = 0, b = c.n; while (b - a > 1) { const m = a + b >> 1; if (W[m] <= t) a = m; else b = m; } let from = W[a]; const h = c.halts.length ? c.halts.find(h => h.i === a) : null; if (h) { from += h.wait; if (t < from) return c.S[a]; } const f = clamp((t - from) / (W[b] - from || 1), 0, 1); return mix(c.S[a], c.S[b], f); }
+// The metres a car has gone at a time, with its stops. It neither stops nor starts at a stroke: the brakes and the wheels below it take EASE seconds,
+// half of them of the time it stands.
+export const EASE = 1.6;
+export function sAt(c, t) { t = ((t % c.time) + c.time) % c.time; const W = c.W; for (const h of c.halts) { const a = t - W[h.i], b = a - h.wait; if (Math.abs(a) < EASE / 2) { t = W[h.i] - (EASE / 2 - a) ** 2 / (2 * EASE); break; } if (Math.abs(b) < EASE / 2) { t = W[h.i] + h.wait + (b + EASE / 2) ** 2 / (2 * EASE); break; } } let a = 0, b = c.n; while (b - a > 1) { const m = a + b >> 1; if (W[m] <= t) a = m; else b = m; } let from = W[a]; const h = c.halts.length ? c.halts.find(h => h.i === a) : null; if (h) { from += h.wait; if (t < from) return c.S[a]; } const f = clamp((t - from) / (W[b] - from || 1), 0, 1); return mix(c.S[a], c.S[b], f); }
 // Place and axes at s metres: into out = [x, y, z, t3, u3, r3, speed].
 export function poseAt(c, s, out) { s = ((s % c.len) + c.len) % c.len; let a = Math.min(c.n - 1, Math.floor(s / c.len * c.n)); while (a > 0 && c.S[a] > s) a--; while (a < c.n - 1 && c.S[a + 1] <= s) a++; const f = clamp((s - c.S[a]) / (c.S[a + 1] - c.S[a] || 1), 0, 1), p = c.P[a], q = c.P[a + 1]; for (let k = 0; k < 3; k++) out[k] = mix(p[k], q[k], f); for (let k = 0; k < 9; k++) out[3 + k] = mix(c.F[a * 9 + k], c.F[a * 9 + 9 + k], f); out[12] = mix(c.V[a], c.V[a + 1], f); return out; }
 
@@ -49,7 +51,7 @@ function* laying() {
         T.wood = course('wood', Q, { min: (s, l) => s < sa ? 2.6 : s < sb ? 4 : s > l - 30 ? 3 : 7, max: (s, l) => s < 60 ? 3.4 : s > l - 40 ? mix(4, 26, clamp((l - s) / 40, 0, 1)) : 26, loss: 0.0016, stop: [{ s: 50, wait: 52 }], bank: 0.55, turn: 9, gauge: 0.6 }); T.wood.lift = [sa, sb]; }
     yield;
     // ---- the family coaster of the fairytale land.
-    { const P = [[-280, 1494, 1.5], [-262, 1494, 1.5], [-244, 1495, 1.6], [-231, 1503, 3], [-230, 1517, 6.5], [-241, 1528, 8.5], [-256, 1530, 8], [-268, 1524, 4], [-274, 1514, 3.2], [-284, 1510, 5], [-294, 1516, 6.5], [-297, 1507, 5], [-293, 1497, 2.4]];
+    { const P = [[-280, 1494, 1.5], [-262, 1494, 1.5], [-244, 1495, 1.6], [-231, 1503, 3], [-230, 1517, 6.5], [-241, 1528, 8.5], [-256, 1530, 8], [-268, 1524, 4], [-274, 1514, 3.2], [-283, 1510.5, 5], [-290.5, 1513.5, 6.2], [-296.5, 1510, 5.6], [-297, 1502, 4], [-290.5, 1495.3, 2.2]];
         T.family = course('family', rise(P), { min: (s, l) => s < 40 ? 2.2 : s < 70 ? 2.8 : 3.2, max: 9, loss: 0.004, stop: [{ s: 23, wait: 24 }], turn: 5, gauge: 0.45, bank: 0.7 }); T.family.lift = [36, 70]; }
     yield;
     // ---- the mine train of the frontier: once round the mountain over the creek, up its west side, through it and round again (landmarks.js).

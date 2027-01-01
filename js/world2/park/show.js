@@ -158,6 +158,8 @@ export function* createShow(T, { shared, lights, low, foot, plunge = [0, 1e6] })
                 const age = t - q.at; top.w = age > LIFE || over_ >= 0 && began + q.at > over_ ? -1 : age; if (!q.done && top.w >= RISE) { q.done = true; if (age < RISE + 0.6) { this.bursts.push([uFrom.value.x + q.x, uFrom.value.y + q.y, uFrom.value.z + q.z]); flash = Math.min(1, flash + 0.42); const o = S.bursts % 3; shared.uBurst.value[o].set(...this.bursts.at(-1), 1); shared.uBurstTone.value[o].set(...[0, 0.33, 0.67].map(v => 0.55 + 0.45 * Math.cos(TAU * (q.hue + v)))); S.bursts++; S.longestPause = Math.max(S.longestPause, S.sinceBurst); S.sinceBurst = 0; } } } }
             shared.uFlash.value = flash; return fire.visible;
         },
+        // The logs of the flume run late by so many seconds, because somebody rode them.
+        plunge(shift) { spray.material.uniforms.uPlunge.value.x = ((plunge[0] - shift) % plunge[1] + plunge[1]) % plunge[1]; },
         dispose() { for (const m of [glow, fire, spray, beams, mirror]) { m.geometry.dispose(); m.material.dispose(); } } };
 }
 void ss;

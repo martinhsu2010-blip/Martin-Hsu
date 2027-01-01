@@ -8,7 +8,7 @@ import { SHORES, bedAt, WATER_DROP, REGION, BOX, inRing, toRing, clamp, mix, ss,
 import { floorOf } from './decks.js';
 
 export { REGION, BOX, inRing, toRing };
-export const FILES = ['plan', 'land', 'decks', 'kit', 'shapes', 'tracks', 'motion', 'parade', 'machines', 'stations', 'houses', 'things', 'layout', 'ground', 'shore', 'rocks', 'castle', 'landmarks', 'signs', 'leaves', 'solids', 'material', 'show', 'sound', 'jobs', 'worker', 'index'].map(f => 'park/' + f + '.js').concat('forest/random.js', 'forest/trees.js', 'forest/paint.js', 'hill/trees.js', 'hill/paint.js', 'tokyo/arena.js', 'cbd/material.js', 'bay/material.js');
+export const FILES = ['plan', 'land', 'decks', 'kit', 'shapes', 'tracks', 'motion', 'parade', 'machines', 'stations', 'houses', 'things', 'layout', 'ground', 'shore', 'rocks', 'castle', 'landmarks', 'signs', 'leaves', 'solids', 'material', 'show', 'sound', 'jobs', 'worker', 'index', 'seats', 'rider', 'cabin', 'cockpit', 'seat', 'rides', 'drive', 'posts', 'feel', 'hud', 'mates', 'photo', 'ride', 'wheels', 'cable'].map(f => 'park/' + f + '.js').concat('forest/random.js', 'forest/trees.js', 'forest/paint.js', 'hill/trees.js', 'hill/paint.js', 'tokyo/arena.js', 'cbd/material.js', 'bay/material.js');
 const hyp = Math.hypot; export const S = 4, G = { x0: BOX[0], z0: BOX[1], step: S, nx: (BOX[2] - BOX[0]) / S + 1, nz: (BOX[3] - BOX[1]) / S + 1 };
 export const land = { H: null, mask: null, level: {}, digMs: 0 };
 const cellOf = (x, z) => { const u = (x - G.x0) / S, v = (z - G.z0) / S; return u >= 0 && v >= 0 && u < G.nx - 1 && v < G.nz - 1; };

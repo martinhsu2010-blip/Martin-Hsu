@@ -6,6 +6,7 @@ import { KIND, hex, tint } from './kit.js';
 import { C, PAL, bench, bin, lamp, LAMP_TOP, fence, figure, pumpkin, tomb } from './shapes.js';
 import { shop, windowAt, door, awning, cornice, crate, star, WALLS } from './houses.js';
 import { uvOf } from './signs.js';
+import { booth, BOOTH } from './cockpit.js';
 const { sin, cos, PI } = Math, hyp = Math.hypot, rnd = n => { const v = Math.sin(n * 127.1 + 311.7) * 43758.5453; return v - Math.floor(v); };
 export const BLOOMS = [0xe23a5a, 0xf7c62f, 0xf08fb8, 0x8a5fd0, 0xffffff, 0xee7a22, 0xd84fb0, 0x5f7fe0].map(hex);
 const pad = (K, r, c, a, lod, y = 0) => { K.pen(c, KIND.PAVING, a); K.lathe(0, 0, [[r, -2.6], [r, y]], lod === 2 ? 10 : 24); K.disc(0, y, 0, r, lod === 2 ? 10 : 24); };
@@ -72,10 +73,13 @@ function landGate(K, lod, { w: half, land: L }) {
 // ---- the line before a ride: three lanes between rails that turn twice. One comes in at the left end of the front lane (+z), under the arch, and
 // leaves at the right end of the lane at the back, by the ride. A sign as the land has it; a roof of cloth over half of it.
 export const LANE = 1.5, QUEUE = { hx: 4.4, hz: 1.5 * LANE, gap: 1.6 }; const QX = QUEUE.hx, QZ = QUEUE.hz;
+// Rides that take a picture: at the way out, by the front rail, stands the booth that shows it (ride.js hangs it there).
+export const PHOTOS = new Set(['steel', 'wood', 'family', 'mine', 'flume', 'drop']), PHOTO_AT = [3.3, QZ + 0.42];
 const RAILS = [[-QX, QZ, QX, QZ], [-QX, LANE / 2, QX - QUEUE.gap, LANE / 2], [-QX + QUEUE.gap, -LANE / 2, QX, -LANE / 2], [-QX, -QZ, QX, -QZ], [QX, -LANE / 2, QX, QZ], [-QX, -QZ, -QX, LANE / 2]];
 function queue(K, lod, { land = 0, ride = 'wheel', s = 0, plain = 0 }) {
     const L = land, style = [1, 0, 3, 2, 2, 4][L], c = [C.green, C.purple, C.red, C.teal, hex(0x9c5a2a), C.blue][L], post = [hex(0x1d3a30), hex(0x8a5a9c), hex(0xd4d8de), hex(0xc8a24e), hex(0x6f4526), hex(0xb4c0cf)][L], kind = L === 3 || L === 4 ? KIND.WOOD : L === 1 ? KIND.PAINT : KIND.METAL, r = L === 4 ? 0.16 : L === 3 ? 0.11 : 0.09, n = lod ? 5 : 9;
     for (const [a, b, u, v] of RAILS) { const m = lod ? 2 : Math.max(1, Math.round(hyp(u - a, v - b) / 1.45)); fence(K, Array.from({ length: m + 1 }, (_, i) => [mix(a, u, i / m), 0, mix(b, v, i / m)]), style, lod, 1.0); }
+    if (lod < 2 && PHOTOS.has(ride)) { K.push(PHOTO_AT[0], 0, PHOTO_AT[1]); booth(K, lod); K.board(uvOf('photo'), 0, BOOTH.y, BOOTH.z, BOOTH.w, BOOTH.h); K.pop(); }
     // The arch at the way in and the sign over the front rail.
     K.pen(post, kind, 90); for (const z of [LANE / 2, QZ]) { K.pole(-QX, 0, 3.1, z, r, n); if (lod < 2) K.ball(-QX, 3.2, z, r * 1.7, 7, 5); } K.pen(c, KIND.PAINT, 110); K.box(-QX - 0.09, 2.5, LANE / 2, -QX + 0.09, 3.0, QZ, ''); if (!plain) for (const x of [-2.7, 2.7]) { K.pen(post, kind, 90); K.pole(x, 0, 4.9, QZ, r, n); }
     // plain: right before its station, whose own sign it leaves free; the name stands small on the arch.
@@ -93,7 +97,7 @@ function queue(K, lod, { land = 0, ride = 'wheel', s = 0, plain = 0 }) {
     for (const x of [0.4, QX]) for (const z of [-QZ, QZ]) { K.pen(post, kind, 90); K.pole(x, 0, 2.75, z, 0.06, lod ? 4 : 6); } K.push((QX + 0.4) / 2, 0, 0); K.pen(L === 4 || L === 3 ? hex(0xe8d8b0) : c, L === 5 ? KIND.PAINT : KIND.CLOTH, L === 5 ? 120 : 8); K.hip((QX - 0.4) / 2, QZ, 2.75, 0.9, 0.35, 0.5); K.pop();
 }
 export const MAKE = {
-    queue: { hx: QX, hz: QZ, flat: 1, build: queue, solids: ({ plain } = {}) => [...RAILS.map(([a, b, u, v]) => [(a + u) / 2, (b + v) / 2, Math.abs(u - a) / 2 + 0.04, Math.abs(v - b) / 2 + 0.04, 1.05, 0]), ...(plain ? [] : [-2.7, 2.7].map(x => [x, QZ, 0.12, 0.12, 4.8, 0])), ...[LANE / 2, QZ].map(z => [-QX, z, 0.1, 0.1, 3.1, 0]), ...[0.4, QX].flatMap(x => [-QZ, QZ].map(z => [x, z, 0.07, 0.07, 2.7, 0]))] },
+    queue: { hx: QX, hz: QZ, flat: 1, build: queue, solids: ({ plain, ride } = {}) => [...(PHOTOS.has(ride) ? [[...PHOTO_AT, 0.73, 0.26, 2.05, 0]] : []), ...RAILS.map(([a, b, u, v]) => [(a + u) / 2, (b + v) / 2, Math.abs(u - a) / 2 + 0.04, Math.abs(v - b) / 2 + 0.04, 1.05, 0]), ...(plain ? [] : [-2.7, 2.7].map(x => [x, QZ, 0.12, 0.12, 4.8, 0])), ...[LANE / 2, QZ].map(z => [-QX, z, 0.1, 0.1, 3.1, 0]), ...[0.4, QX].flatMap(x => [-QZ, QZ].map(z => [x, z, 0.07, 0.07, 2.7, 0]))] },
     lotus: { hx: 0.55, hz: 0.55, build(K, lod, a) { const c = [0xffb060, 0xff8fc0, 0xffe08a, 0x9fd8ff][a.s % 4], n = lod === 2 ? 5 : lod ? 6 : 9; if (lod < 2) { K.pen(hex(0x2f7a3a), KIND.PAINT, 60); K.lathe(0, 0, [[0.62, 0.0], [0.6, 0.03], [0, 0.03]], n + 2); K.lathe(0.75, 0.35, [[0.36, 0.0], [0.34, 0.02], [0, 0.02]], n); }
         K.pen(tint(hex(c), 0.9), KIND.LIGHT, 34); if (lod < 2) for (let i = 0; i < n; i++) { const t = i / n * TAU, u = (i + 0.5) / n * TAU; K.sheet([sin(t) * 0.2, 0.04, cos(t) * 0.2], [sin(t + TAU / n) * 0.2, 0.04, cos(t + TAU / n) * 0.2], [sin(u) * 0.46, 0.34, cos(u) * 0.46], [sin(u) * 0.46, 0.34, cos(u) * 0.46]); } K.lathe(0, 0, [[0.17, 0.03], [0.2, 0.2], [0.12, 0.42], [0, 0.44]], n); K.bulb(0, 0.36, 0, 0.42, c, 2); }, solids: () => [[0, 0, 0.3, 0.3, 0.5, 0]] },
     umbrella: { hx: 1.25, hz: 1.25, build: (K, lod, a) => table(K, 0, 0, PAL[a.s % 8], lod), solids: () => [TABLE(0, 0)] },
