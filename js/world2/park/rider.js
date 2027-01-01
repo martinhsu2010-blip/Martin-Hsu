@@ -8,10 +8,13 @@ const NAMES = { pelvis: ['Bip01_Pelvis', 'mixamorigHips'], spine: ['Bip01_Spine'
     collar: ['Bip01_#_Clavicle', 'mixamorig#Shoulder'], upper: ['Bip01_#_UpperArm', 'mixamorig#Arm'], fore: ['Bip01_#_Forearm', 'mixamorig#ForeArm'], hand: ['Bip01_#_Hand', 'mixamorig#Hand'] };
 const SIDES = [['L', 0, 1], ['R', 1, -1]], CLOSE = [1.02, 1.28, 0.72], STRAIGHT = [0, -0.35, 1], FINGERS = [[0, 'Thumb'], [1, 'Index'], [2, 'Middle'], [3, 'Ring'], [4, 'Pinky']];
 
+// What is near to the eye is drawn before all the rest: of what it hides nothing is shaded then (a quarter of the time of a frame in a cabin).
+export const FIRST = -50;
 export function createRider(T, hero) {
-    const V = () => new T.Vector3(), a = V(), b = V(), c = V(), d = V(), e = V(), f = V(), s0 = V(), n0 = V(), q = new T.Quaternion(), q1 = new T.Quaternion(), q2 = new T.Quaternion(), m = new T.Matrix4(), m1 = new T.Matrix4(), turn = new T.Matrix4().makeRotationY(Math.PI), one = new T.Vector3(1, 1, 1);
+    const V = () => new T.Vector3(), a = V(), b = V(), c = V(), d = V(), e = V(), f = V(), s0 = V(), n0 = V(), q = new T.Quaternion(), q1 = new T.Quaternion(), q2 = new T.Quaternion(), m = new T.Matrix4(), m1 = new T.Matrix4(), one = new T.Vector3(1, 1, 1);
     let rig = null, model = null, saved = null, seated = false, solved = null; const eye = V(), at = V(), scale = V(), seat = V();
     // ---- the bones, once the figure has come
+    const order = n => { for (const k of rig.meshes) k.renderOrder = n; };
     function find() {
         const root = hero?.group?.children.find(o => o.children.length && !o.geometry && o !== hero.fallbackRig); if (!root) return null; if (model === root) return rig; model = root; rig = null;
         const meshes = []; root.traverse(o => { if (o.isSkinnedMesh) meshes.push(o); }); if (!meshes.length) return null; const bones = new Map(); for (const k of meshes) k.skeleton.bones.forEach((o, i) => { if (!bones.has(o)) bones.set(o, k.skeleton.boneInverses[i]); });
@@ -53,7 +56,7 @@ export function createRider(T, hero) {
         // same: the pose is that of the last call; the bones are only put back to where they were found (the game's animation has moved them since).
         sit(pose, frame, same = false) {
             if (!find()) { if (hero?.group) hero.group.visible = false; eye.set(pose.hip[0], pose.hip[1] + 0.72, pose.hip[2] + 0.04); return false; }
-            const g = hero.group; g.visible = true; if (!seated) { seated = true; same = false; saved = [...rig.rest.keys()].map(o => [o, o.position.clone(), o.quaternion.clone()]); solved = saved.map(([o]) => [o, new T.Quaternion()]); }
+            const g = hero.group; g.visible = true; if (!seated) { seated = true; same = false; order(FIRST); saved = [...rig.rest.keys()].map(o => [o, o.position.clone(), o.quaternion.clone()]); solved = saved.map(([o]) => [o, new T.Quaternion()]); }
             if (same) { for (let i = 0; i < solved.length; i++) solved[i][0].quaternion.copy(solved[i][1]); rig.pelvis.position.copy(rig.rest.get(rig.pelvis)[0]); g.position.copy(seat); g.quaternion.identity(); this.at(frame); return true; }
             for (let i = 0; i < saved.length; i++) { const o = saved[i][0], p = rig.rest.get(o); if (o === rig.pelvis) o.position.copy(p[0]); o.quaternion.copy(p[1]); }
             g.position.set(0, 0, 0); g.quaternion.identity(); g.updateMatrixWorld(true); place(rig.pelvis, b); g.position.set(pose.hip[0] - b.x, pose.hip[1] - b.y, pose.hip[2] - b.z); seat.copy(g.position); g.updateMatrixWorld(true);
@@ -65,7 +68,7 @@ export function createRider(T, hero) {
         // The whole figure to where the vehicle is.
         at(frame) { const g = hero.group; if (!rig) return; m.compose(g.position, g.quaternion, one).premultiply(frame); m.decompose(g.position, g.quaternion, scale); g.updateMatrixWorld(true); },
         head(on) { if (rig) for (const k of rig.faces) k.visible = on; },
-        rise() { if (rig) { this.head(true); if (saved) for (const [o, p, t] of saved) { o.position.copy(p); o.quaternion.copy(t); } } saved = null; seated = false; const g = hero?.group; if (g) { g.visible = true; g.rotation.set(0, (hero.heading || 0) + (hero.modelForwardOffset ?? Math.PI), 0); } },
+        rise() { if (rig) { this.head(true); order(0); if (saved) for (const [o, p, t] of saved) { o.position.copy(p); o.quaternion.copy(t); } } saved = null; seated = false; const g = hero?.group; if (g) { g.visible = true; g.rotation.set(0, (hero.heading || 0) + (hero.modelForwardOffset ?? Math.PI), 0); } },
         get seated() { return seated; }
     };
 }

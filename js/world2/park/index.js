@@ -175,15 +175,17 @@ export function installPark({ THREE: T, CANNON: C, scene, physicsWorld, profile 
     const planes = new Float32Array(24), matrix = new T.Matrix4(), before = new Float32Array(32);
     function frustum(camera) { const m = matrix.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse).elements; for (let i = 0; i < 6; i++) { const s = i & 1 ? 1 : -1, r = i >> 1, a = m[3] + s * m[r], b = m[7] + s * m[4 + r], c = m[11] + s * m[8 + r], d = m[15] + s * m[12 + r], l = Math.hypot(a, b, c) || 1; planes[i * 4] = a / l; planes[i * 4 + 1] = b / l; planes[i * 4 + 2] = c / l; planes[i * 4 + 3] = d / l; } }
     const seesBall = (x, y, z, r) => { for (let i = 0; i < 24; i += 4) if (planes[i] * x + planes[i + 1] * y + planes[i + 2] * z + planes[i + 3] < -r) return false; return true; }, seesBox = q => { for (let i = 0; i < 24; i += 4) if (planes[i] * (planes[i] > 0 ? q.x1 : q.x0) + planes[i + 1] * (planes[i + 1] > 0 ? q.y1 : q.y0) + planes[i + 2] * (planes[i + 2] > 0 ? q.z1 : q.z0) + planes[i + 3] < 0) return false; return true; };
+    // On a phone who rides has his seat and himself before his eyes: that is paid for with plainer forms at a distance, little by little while he sits down.
+    let plain = 1; const SEATED = low ? 1.7 : phone ? 1.35 : 1;
     function lists(eye) {
         const { x, y, z } = eye, { solid, leaf } = kit; solid.begin(); leaf.begin();
-        for (const q of kit.parts) { const at = L.at[q.kind], d = q.d = outside(q, x, y, z); if (d > at[2] || !seesBox(q)) continue; const f = q.form, p = d < at[0] && f[0] || d < at[1] && f[1] || f[2] || f[1] || f[0]; if (p && p.m) (q.kind === 3 ? leaf : solid).add(p.i, p.m, d); }
+        for (const q of kit.parts) { const at = L.at[q.kind], d = (q.d = outside(q, x, y, z)) * plain; if (d > at[2] || !seesBox(q)) continue; const f = q.form, p = d < at[0] && f[0] || d < at[1] && f[1] || f[2] || f[1] || f[0]; if (p && p.m) (q.kind === 3 ? leaf : solid).add(p.i, p.m, d); }
         solid.end(); leaf.end(); solid.visible = solid._multiDrawCount > 0; leaf.visible = leaf._multiDrawCount > 0; stats.solid = solid.triangles; stats.leaves = leaf.triangles;
     }
     // Each car by itself: in the form for its distance, if one sees it.
     const wide = { wheel: 50, carousel: 16, cups: 14, ship: 22, swing: 14, drop: 8, train: 5, parade: 6 };
     function cars(eye) {
-        const { x, y, z } = eye, m = kit.mover, M = kit.motion.M; m.begin(); for (const c of kit.cars) { const all = c.r.id.startsWith('spin') ? 6 : 0; for (let l = 0; l < 3; l++) { const p = c.form[l]; if (!p || !p.runs) continue; for (const [b, i, n] of p.runs) { if (b === hidden) continue; const k = b * 12, r = all || (b === c.r.from || c.r.twin ? wide[c.r.id] || 3.5 : 4), a = M[k + 3], e = M[k + 7], o = M[k + 11], d = Math.max(0, hyp(a - x, e - y, o - z) - (r > 5 ? r * 0.7 : 0)); let w = d < L.cars[0] && c.form[0] ? 0 : d < L.cars[1] && c.form[1] ? 1 : c.form[2] ? 2 : c.form[1] ? 1 : 0; if (w !== l || d > L.cars[2] || !seesBall(a, e, o, r)) continue; m.add(p.i + i, n, d); } } }
+        const { x, y, z } = eye, m = kit.mover, M = kit.motion.M; m.begin(); for (const c of kit.cars) { const all = c.r.id.startsWith('spin') ? 6 : 0; for (let l = 0; l < 3; l++) { const p = c.form[l]; if (!p || !p.runs) continue; for (const [b, i, n] of p.runs) { if (b === hidden) continue; const k = b * 12, r = all || (b === c.r.from || c.r.twin ? wide[c.r.id] || 3.5 : 4), a = M[k + 3], e = M[k + 7], o = M[k + 11], d = Math.max(0, hyp(a - x, e - y, o - z) - (r > 5 ? r * 0.7 : 0)) * plain; let w = d < L.cars[0] && c.form[0] ? 0 : d < L.cars[1] && c.form[1] ? 1 : c.form[2] ? 2 : c.form[1] ? 1 : 0; if (w !== l || d > L.cars[2] || !seesBall(a, e, o, r)) continue; m.add(p.i + i, n, d); } } }
         m.end(false); m.visible = m._multiDrawCount > 0; stats.movers = m.triangles;
     }
     let shadeDirty = true; const cast = { on: false, x: 0, z: 0, u: 0, v: 0 };
@@ -227,7 +229,7 @@ export function installPark({ THREE: T, CANNON: C, scene, physicsWorld, profile 
     // Before a frame is drawn, with the final camera. Nothing is listed anew while neither the camera nor what is loaded moves.
     function attach(r, camera) {
         renderer = r; view = camera; if (!kit?.open || !kit.compiled) return; camera.updateMatrixWorld(); const t0 = performance.now(), m = camera.matrixWorld.elements, p = camera.projectionMatrix.elements; let same = !kit.dirty; for (let i = 0; i < 16; i++) { if (before[i] !== Math.fround(m[i]) || before[16 + i] !== Math.fround(p[i])) same = false; before[i] = m[i]; before[16 + i] = p[i]; }
-        hidden = rides?.on?.post.from === from ? rides.hides() : -1; kit.mats.shared.uPixels.value = p[5] * r.domElement.height / 2; if (!same) { frustum(camera); lists(camera.position); kit.dirty = false; } cars(camera.position); shades();
+        hidden = rides?.on?.post.from === from ? rides.hides() : -1; { const to = rides?.on?.post.from === from ? SEATED : 1; if (plain !== to) { plain = Math.abs(to - plain) < 0.021 ? to : plain + Math.sign(to - plain) * 0.02; same = false; } } kit.mats.shared.uPixels.value = p[5] * r.domElement.height / 2; if (!same) { frustum(camera); lists(camera.position); kit.dirty = false; } cars(camera.position); shades();
         const S = kit.show, e = camera.position, far = hyp(e.x - LAKES[0].x, e.z - LAKES[0].z); S.spray.visible = far < (low ? 180 : 700); S.mirror.visible = kit.mats.shared.uNight.value > 0.04 && (low ? LAKES : S.lakes).some(l => hyp(e.x - l.x, e.z - l.z) < l.rx + (low ? 60 : 120)); stats.triangles = stats.solid + stats.leaves + stats.movers; stats.listMs = performance.now() - t0;
     }
     return {

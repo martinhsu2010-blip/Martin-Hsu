@@ -4,7 +4,7 @@
 import { SEATS, restHand, raised } from './seats.js';
 import { cockpit } from './cockpit.js';
 import { createCabinMaterial, createGlassMaterial, createPlate, geometryOf } from './cabin.js';
-import { createRider } from './rider.js';
+import { createRider, FIRST } from './rider.js';
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v, ease = t => t * t * (3 - 2 * t);
 
 export function createSeat({ THREE: T, scene, hero, low = false, phone = false }) {
@@ -22,7 +22,7 @@ export function createSeat({ THREE: T, scene, hero, low = false, phone = false }
     const hands = { L: { p: [0, 0, 0], thumb: [0, 0, 0], palm: [0, 0, 0], r: 0.02, curl: 1 }, R: { p: [0, 0, 0], thumb: [0, 0, 0], palm: [0, 0, 0], r: 0.02, curl: 1 } }, pose = { hip: null, lean: 0, hands, sway: 0, side: 0, nod: 0 }, last = new Float64Array(9);
     function open(name, tone, plate) {
         close(); if (!has(name, tone)) { ask(name, tone); while (job) step(1e9); } now = made; made = null; if (!mats) mats = { cabin: createCabinMaterial(T, low), glass: createGlassMaterial(T) }; now.plate = createPlate(T, plate); mats.cabin.cabin.uPlate.value = now.plate; now.seat = SEATS[name]; now.meshes = []; stats.triangles = 0;
-        for (const k in now.parts) { const glass = k === 'glass', q = now.seat.parts[k], mesh = new T.Mesh(now.parts[k], glass ? mats.glass : mats.cabin); mesh.name = 'W2 ride ' + k; mesh.matrixAutoUpdate = mesh.matrixWorldAutoUpdate = false; mesh.frustumCulled = false; mesh.raycast = () => {}; mesh.receiveShadow = !glass; mesh.castShadow = !glass && !phone; mesh.renderOrder = glass ? 40 : -2; group.add(mesh); now.meshes.push({ mesh, part: q, as: q?.as || k, m: new T.Matrix4() }); stats.triangles += now.parts[k].index.count / 3; }
+        for (const k in now.parts) { const glass = k === 'glass', q = now.seat.parts[k], mesh = new T.Mesh(now.parts[k], glass ? mats.glass : mats.cabin); mesh.name = 'W2 ride ' + k; mesh.matrixAutoUpdate = mesh.matrixWorldAutoUpdate = false; mesh.frustumCulled = false; mesh.raycast = () => {}; mesh.receiveShadow = !glass; mesh.castShadow = !glass && !phone; mesh.renderOrder = glass ? 40 : FIRST; group.add(mesh); now.meshes.push({ mesh, part: q, as: q?.as || k, m: new T.Matrix4() }); stats.triangles += now.parts[k].index.count / 3; }
         stats.meshes = now.meshes.length; Object.assign(pose, { curl: 0, toe: undefined, knees: undefined, fold: undefined, elbows: undefined, shrug: 0 }, now.seat); pose.hands = hands; last.fill(NaN); scene.add(group); rider.find();
     }
     const grip = (s, out, held, up, t) => {
