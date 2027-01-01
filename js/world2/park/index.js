@@ -15,6 +15,7 @@ import { paintSigns } from './signs.js';
 import { createShow } from './show.js';
 import { atNight, HALF, ROUTE } from './parade.js';
 import { createSound } from './sound.js';
+import { postSteps } from './posts.js';
 import { createMaterials, noiseTexture, sheetTexture, chartTexture, boneTexture, signTexture, rockTexture, lightMaterials, mirrorSky } from './material.js';
 import { createArena, createBatch, STRIDE } from '../tokyo/arena.js';
 const hyp = Math.hypot; export const SOLID = 7, REACH = { load: 700, unload: 950, bodies: 13, maxBodies: 60, sliceMs: 3, carts: 24, maxCarts: 10 }, KINDS = 5;
@@ -37,7 +38,7 @@ export function mapLayer() {
 const plungeAt = () => { const c = tracks().flume; let i = 0; while (i < c.n && c.S[i] < c.drop[1] - 7) i++; return [c.W[i], c.time / TRAINS.flume.trains]; };
 const CARTS = { steel: [0.85, 0.75, 1.4, 0.6], wood: [0.85, 0.7, 1.3, 0.6], mine: [0.6, 0.6, 0.95, 0.5], family: [0.6, 0.6, 0.95, 0.5], flume: [0.75, 0.5, 1.9, 0.3], train: [1.05, 1.3, 3.0, 1.4], kart: [0.7, 0.45, 1.0, 0.45], bumper: [0.85, 0.5, 0.95, 0.5], cups: [0.8, 0.6, 0.8, 0.6], carousel: [0.25, 0.7, 0.75, 0.2] };
 
-export function installPark({ THREE: T, CANNON: C, scene, physicsWorld, profile = '', material = null, sunVector = null, sunLight = null, bodyCap = null, sky = null, state: game = null, audio = null }) {
+export function installPark({ THREE: T, CANNON: C, scene, physicsWorld, profile = '', material = null, sunVector = null, sunLight = null, bodyCap = null, sky = null, state: game = null, audio = null, rides = null }) {
     const device = profile.split('_')[0], low = profile === 'PHONE_LOW', phone = device === 'PHONE', L = LEVELS[profile] || LEVELS[phone ? 'PHONE_MED' : device] || LEVELS.TABLET, RAW = groundState();
     const stats = { builds: 0, disposals: 0, maxSliceMs: 0, maxStep: '', slices: [], loadMs: 0, live: 0, peak: 0, dropped: 0, bodiesMade: 0, carts: 0, floats: 0, ready: false, pending: 0, overflow: 0, triangles: 0, solid: 0, leaves: 0, movers: 0, shade: 0, lights: 0, parts: 0, items: 0, trees: 0, vertices: 0, peakVertices: 0, listMs: 0, worker: true };
     let state = 'idle', kit = null, renderer = null, view = null, hemi = null, gen = 0, began = 0, clock = 0;
@@ -111,6 +112,13 @@ export function installPark({ THREE: T, CANNON: C, scene, physicsWorld, profile 
         if (best >= 1) return false; p.x = sx + dx * best; p.y = sy + dy * best; p.z = sz + dz * best; return true;
     }
 
+    // ---- the player on the rides (ride.js). Rides that were stopped for him gather way again once he has left.
+    const clear = (x, z, y) => { const S = kit.solids; if (x < BOX[0] || z < BOX[1] || x >= BOX[2] || z >= BOX[3]) return false; const c = Math.floor((z - BOX[1]) / 16) * kit.cols + Math.floor((x - BOX[0]) / 16); for (let k = kit.first[c]; k < kit.first[c + 1]; k++) { const n = kit.order[k] * SOLID; if (S[n + 1] < y + 1.7 && S[n + 1] + S[n + 4] > y + 0.25 && reach(S, n, x, z) < 0.6) return false; } return true; };
+    const easing = [], NONE = [], settled = () => state === 'ready' && kit.open && kit.compiled, from = rides?.add({ posts: () => settled() && kit.posts || NONE }); let hidden = -1;
+    function* posts() { const M = kit.motion, list = yield* postSteps(kit.where, M, () => clock, clear); for (const p of list) { const r = p.ride, turns = p.def.turns || p.id === 'wheel' || p.id === 'tubes'; Object.assign(p, { from, ready: settled, attach: (r, c) => attach(r, c), settle: () => { const i = easing.findIndex(e => e.r === r); if (i >= 0) easing.splice(i, 1); if (r) r.move(clock + r.shift, M.M, r.from); rides.on.P.write?.(); kit.bones.needsUpdate = true; }, end: P => { if (r && turns) easing.push({ r, rate: P.rate || 0, soft: !!p.def.soft }); } }); } return list; }
+    const turnCup = (b, a) => { const M = kit.motion.M, c = Math.cos(a), s = Math.sin(a), k = b * 12; for (let r = 0; r < 12; r += 4) { const X = M[k + r], Z = M[k + r + 2]; M[k + r] = X * c - Z * s; M[k + r + 2] = X * s + Z * c; } };
+    function gather(dt) { for (let i = easing.length - 1; i >= 0; i--) { const e = easing[i]; e.rate = Math.min(1, e.rate + dt / 5); e.r.shift += dt * (e.rate - 1); if (e.soft) e.r.soft = e.rate; if (e.rate === 1) { easing.splice(i, 1); } } }
+
     // ---- loading. What runs between two yields of steps() is one slice of the main thread.
     let step = ''; const spent = (ms, name) => { stats.slices.push(ms); if (stats.slices.length > 4000) stats.slices.splice(0, 2000); if (ms > stats.maxSliceMs) { stats.maxSliceMs = ms; stats.maxStep = name; } };
     async function build() { const mine = ++gen, it = steps(); for (let v; ;) { const t0 = performance.now(), r = it.next(v); spent(performance.now() - t0, step); if (r.done) return; v = await (r.value || new Promise(next => setTimeout(next, 4))); if (mine !== gen) return; } }
@@ -123,9 +131,10 @@ export function installPark({ THREE: T, CANNON: C, scene, physicsWorld, profile 
         step = 'bodies'; const S = P.solids, m = S.length / SOLID, cols = Math.ceil((BOX[2] - BOX[0]) / 16), rows = Math.ceil((BOX[3] - BOX[1]) / 16), first = new Uint32Array(cols * rows + 1), cells = (i, f) => { const k = i * SOLID, r = hyp(S[k + 3], S[k + 5]) + REACH.bodies; for (let b = Math.max(0, Math.floor((S[k + 2] - r - BOX[1]) / 16)); b <= Math.min(rows - 1, Math.floor((S[k + 2] + r - BOX[1]) / 16)); b++) for (let a = Math.max(0, Math.floor((S[k] - r - BOX[0]) / 16)); a <= Math.min(cols - 1, Math.floor((S[k] + r - BOX[0]) / 16)); a++) f(b * cols + a); };
         for (let i = 0; i < m; i++) { cells(i, c => first[c + 1]++); if (i % 2000 === 1999) yield; } yield; for (let i = 0; i < cols * rows; i++) first[i + 1] += first[i]; const at = first.slice(), order = new Uint16Array(first[cols * rows]); for (let i = 0; i < m; i++) { cells(i, c => { order[at[c]++] = i; }); if (i % 2000 === 1999) yield; } yield;
         step = 'motion'; take(P.tracks); const motion = createMotion(P.spins); yield; const n = P.boxes.length / 7;
-        kit = { solids: S, first, order, cols, rows, motion, parts: [], cars: motion.list.map((r, i) => ({ i, r, form: [null, null, null], ask: 0, late: 0, d: 1e9 })), group: new T.Group(), mats: null, textures: [], arena: null, base: [], done: [], asked: 0, first2: 0, open: false, compiled: false, dirty: true, show: null, bones: null };
+        kit = { solids: S, first, order, cols, rows, motion, where: P.posts, posts: null, parts: [], cars: motion.list.map((r, i) => ({ i, r, form: [null, null, null], ask: 0, late: 0, d: 1e9 })), group: new T.Group(), mats: null, textures: [], arena: null, base: [], done: [], asked: 0, first2: 0, open: false, compiled: false, dirty: true, show: null, bones: null };
         for (let i = 0; i < n; i++) { const b = P.boxes.subarray(i * 7, i * 7 + 6); kit.parts.push({ i, kind: P.boxes[i * 7 + 6], x0: b[0], y0: b[1], z0: b[2], x1: b[3], y1: b[4], z1: b[5], form: [null, null, null], ask: 0, late: 0, d: 1e9 }); } Object.assign(stats, { parts: n, items: P.counts.items, trees: P.counts.trees, lights: P.lights.length / 9 }); yield;
         for (const lane of [0, 1]) job('light', { B: P.chart.B }, lane); kit.far = kit.parts.filter(p => L.at[p.kind][2] > 1000); const all = kit.far.map(p => p.i), base = []; for (let i = 0; i < all.length; i += 60) base.push(job('many', { ids: all.slice(i, i + 60), lod: 2 }, (i / 60) & 1)); const cars = motion.list.map((_, i) => job('model', { i, lod: 2 }, i & 1)); yield;
+        if (rides) { step = 'posts'; kit.posts = yield* posts(); yield; }
         step = 'signs'; const canvas = (yield boards) || (yield* paintSigns(phone ? 0.5 : 1)); yield;
         step = 'textures'; const sharp = device === 'DESKTOP' ? 8 : phone ? 1 : 4, M = kit.mats = createMaterials(T, low), U = M.shared, keepT = (k, t) => { kit.textures.push(t); U[k].value = t; return t; }; yield;
         keepT('uSigns', signTexture(T, canvas, sharp)); keepT('uChartA', chartTexture(T, P.chart.A, P.chart.w, P.chart.h)); keepT('uChartB', chartTexture(T, P.chart.B.slice(), P.chart.w, P.chart.h)); motion.update(0); kit.bones = keepT('uBones', boneTexture(T, motion.M)); yield;
@@ -152,7 +161,7 @@ export function installPark({ THREE: T, CANNON: C, scene, physicsWorld, profile 
     const want = (q, l, at, x) => { const d = q.d, w = at[l]; if (q.form[l]) { if (d > w * 1.15 + 14) release(q, l); return 0; } if (!w || d > w + 10) return 0; if (!(q.ask & 1 << l) && kit.asked < 16 && !(q.late > clock)) { q.ask |= 1 << l; kit.asked++; const mine = gen; job(q.r ? 'model' : 'part', { i: q.i, lod: l }, kit.asked & 1).then(v => { if (mine !== gen) return; kit.asked--; kit.done.push([q, l, v]); }); } return d < w ? 1 : 0; };
     function sweep(eye) {
         const { x, y, z } = eye; let pending = kit.base.length - kit.first2 + kit.done.length; for (const q of kit.parts) { q.d = outside(q, x, y, z); const at = L.at[q.kind]; if (q.d < at[1] * 1.15 + 14 || q.form[0] || q.form[1]) for (let l = 0; l < 2; l++) pending += want(q, l, at); if (at[2] < 1000 && (q.d < at[2] * 1.15 + 14 || q.form[2])) pending += want(q, 2, at); }
-        const M = kit.motion.M; for (const c of kit.cars) { let d = 1e9; for (let b = c.r.from; b < c.r.from + c.r.count; b++) { const k = b * 12; d = Math.min(d, hyp(M[k + 3] - x, M[k + 7] - y, M[k + 11] - z)); } if (c.r.count === 1 || c.r.id === 'wheel') d = Math.max(0, d - 12); c.d = d; for (let l = 0; l < 2; l++) pending += want(c, l, L.cars); } stats.pending = pending;
+        const M = kit.motion.M; for (const c of kit.cars) { let d = 1e9; for (let b = c.r.from; b < c.r.from + c.r.count; b++) { const k = b * 12; d = Math.min(d, hyp(M[k + 3] - x, M[k + 7] - y, M[k + 11] - z)); } if (c.r.twin || c.r.id === 'wheel') d = Math.max(0, d - 12); c.d = d; for (let l = 0; l < 2; l++) pending += want(c, l, L.cars); } stats.pending = pending;
     }
     // For the cars: which run of indices belongs to which bone.
     function runs(v) { const n = v.n, ix = new Uint32Array(v.data, n * STRIDE, v.m), B = new Uint8Array(v.data, 0, n * STRIDE), out = []; let was = -1; for (let i = 0; i < v.m; i += 3) { const o = ix[i] * STRIDE, b = B[o + 30] + 256 * B[o + 31]; if (b !== was) { out.push([b, i, 0]); was = b; } out.at(-1)[2] += 3; } return out; }
@@ -167,15 +176,17 @@ export function installPark({ THREE: T, CANNON: C, scene, physicsWorld, profile 
     const planes = new Float32Array(24), matrix = new T.Matrix4(), before = new Float32Array(32);
     function frustum(camera) { const m = matrix.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse).elements; for (let i = 0; i < 6; i++) { const s = i & 1 ? 1 : -1, r = i >> 1, a = m[3] + s * m[r], b = m[7] + s * m[4 + r], c = m[11] + s * m[8 + r], d = m[15] + s * m[12 + r], l = Math.hypot(a, b, c) || 1; planes[i * 4] = a / l; planes[i * 4 + 1] = b / l; planes[i * 4 + 2] = c / l; planes[i * 4 + 3] = d / l; } }
     const seesBall = (x, y, z, r) => { for (let i = 0; i < 24; i += 4) if (planes[i] * x + planes[i + 1] * y + planes[i + 2] * z + planes[i + 3] < -r) return false; return true; }, seesBox = q => { for (let i = 0; i < 24; i += 4) if (planes[i] * (planes[i] > 0 ? q.x1 : q.x0) + planes[i + 1] * (planes[i + 1] > 0 ? q.y1 : q.y0) + planes[i + 2] * (planes[i + 2] > 0 ? q.z1 : q.z0) + planes[i + 3] < 0) return false; return true; };
+    // On a phone who rides has his seat and himself before his eyes: that is paid for with plainer forms at a distance, little by little while he sits down.
+    let plain = 1; const SEATED = low ? 1.7 : phone ? 1.35 : 1;
     function lists(eye) {
         const { x, y, z } = eye, { solid, leaf } = kit; solid.begin(); leaf.begin();
-        for (const q of kit.parts) { const at = L.at[q.kind], d = q.d = outside(q, x, y, z); if (d > at[2] || !seesBox(q)) continue; const f = q.form, p = d < at[0] && f[0] || d < at[1] && f[1] || f[2] || f[1] || f[0]; if (p && p.m) (q.kind === 3 ? leaf : solid).add(p.i, p.m, d); }
+        for (const q of kit.parts) { const at = L.at[q.kind], d = (q.d = outside(q, x, y, z)) * plain; if (d > at[2] || !seesBox(q)) continue; const f = q.form, p = d < at[0] && f[0] || d < at[1] && f[1] || f[2] || f[1] || f[0]; if (p && p.m) (q.kind === 3 ? leaf : solid).add(p.i, p.m, d); }
         solid.end(); leaf.end(); solid.visible = solid._multiDrawCount > 0; leaf.visible = leaf._multiDrawCount > 0; stats.solid = solid.triangles; stats.leaves = leaf.triangles;
     }
     // Each car by itself: in the form for its distance, if one sees it.
     const wide = { wheel: 50, carousel: 16, cups: 14, ship: 22, swing: 14, drop: 8, train: 5, parade: 6 };
     function cars(eye) {
-        const { x, y, z } = eye, m = kit.mover, M = kit.motion.M; m.begin(); for (const c of kit.cars) { const all = c.r.id.startsWith('spin') ? 6 : 0; for (let l = 0; l < 3; l++) { const p = c.form[l]; if (!p || !p.runs) continue; for (const [b, i, n] of p.runs) { const k = b * 12, r = all || (b === c.r.from ? wide[c.r.id] || 3.5 : 4), a = M[k + 3], e = M[k + 7], o = M[k + 11], d = Math.max(0, hyp(a - x, e - y, o - z) - (r > 5 ? r * 0.7 : 0)); let w = d < L.cars[0] && c.form[0] ? 0 : d < L.cars[1] && c.form[1] ? 1 : c.form[2] ? 2 : c.form[1] ? 1 : 0; if (w !== l || d > L.cars[2] || !seesBall(a, e, o, r)) continue; m.add(p.i + i, n, d); } } }
+        const { x, y, z } = eye, m = kit.mover, M = kit.motion.M; m.begin(); for (const c of kit.cars) { const all = c.r.id.startsWith('spin') ? 6 : 0; for (let l = 0; l < 3; l++) { const p = c.form[l]; if (!p || !p.runs) continue; for (const [b, i, n] of p.runs) { if (b === hidden) continue; const k = b * 12, r = all || (b === c.r.from || c.r.twin ? wide[c.r.id] || 3.5 : 4), a = M[k + 3], e = M[k + 7], o = M[k + 11], d = Math.max(0, hyp(a - x, e - y, o - z) - (r > 5 ? r * 0.7 : 0)) * plain; let w = d < L.cars[0] && c.form[0] ? 0 : d < L.cars[1] && c.form[1] ? 1 : c.form[2] ? 2 : c.form[1] ? 1 : 0; if (w !== l || d > L.cars[2] || !seesBall(a, e, o, r)) continue; m.add(p.i + i, n, d); } } }
         m.end(false); m.visible = m._multiDrawCount > 0; stats.movers = m.triangles;
     }
     let shadeDirty = true; const cast = { on: false, x: 0, z: 0, u: 0, v: 0 };
@@ -186,7 +197,7 @@ export function installPark({ THREE: T, CANNON: C, scene, physicsWorld, profile 
             shadeDirty = false; cast.on = on; cast.x = t.x; cast.z = t.z; cast.u = V.x; cast.v = V.z; solid.begin(); leaf.begin(); if (on) for (const q of kit.parts) { const p = q.form[2]; if (!p || !p.m || q.kind === 0 || q.kind === 4 || !hit(q.x0, q.x1, q.z0, q.z1, q.y1 - q.y0)) continue; (q.kind === 3 ? leaf : solid).add(p.i, p.m, q.i); }
             for (const m of [solid, leaf]) { m.end(false); m.ranges = m._multiDrawCount; m.visible = m.ranges > 0; }
         }
-        mover.begin(); if (on && !low) for (const c of kit.cars) { const p = c.form[2], M = kit.motion.M; if (!p || !p.runs) continue; for (const [b, i, n] of p.runs) { const k = b * 12, r = b === c.r.from ? wide[c.r.id] || 5 : 4, a = M[k + 3], o = M[k + 11]; if (hit(a - r, a + r, o - r, o + r, Math.max(5, M[k + 7] - t.y + r))) mover.add(p.i + i, n, b); } } mover.end(false); mover.ranges = mover._multiDrawCount; mover.visible = mover.ranges > 0; stats.shade = solid.triangles + leaf.triangles + mover.triangles;
+        mover.begin(); if (on && !low) for (const c of kit.cars) { const p = c.form[2], M = kit.motion.M; if (!p || !p.runs) continue; for (const [b, i, n] of p.runs) { if (b === hidden) continue; const k = b * 12, r = b === c.r.from || c.r.twin ? wide[c.r.id] || 5 : 4, a = M[k + 3], o = M[k + 11]; if (hit(a - r, a + r, o - r, o + r, Math.max(5, M[k + 7] - t.y + r))) mover.add(p.i + i, n, b); } } mover.end(false); mover.ranges = mover._multiDrawCount; mover.visible = mover.ranges > 0; stats.shade = solid.triangles + leaf.triangles + mover.triangles;
     }
 
     // The travel menu has no name for the park in the text table of index.html: the label is shown as it is and follows the language.
@@ -203,7 +214,7 @@ export function installPark({ THREE: T, CANNON: C, scene, physicsWorld, profile 
         sound.tick(near, landAt(eye.x, eye.z), clamp(1 - best / 55, 0, 1) ** 2 * clamp(speed / 14, 0, 1), Math.min(speed, 40), Math.max(clamp(1 - w / 40, 0, 1) ** 2, ...FALLS.map(([x, z, k]) => k * 0.8 * clamp(1 - hyp(x - eye.x, z - eye.z) / 60, 0, 1) ** 2)), kit.mats.shared.uNight.value, clamp(1 - (far - 6) / 60, 0, 1));
     }
     function dispose() {
-        gen++; waiting.clear(); slow = []; current = null; stop(); if (jobs) import('./jobs.js').then(m => { if (state === 'idle') m.forgetPark(false); });
+        if (rides?.on?.post.from === from) rides.abort(true); easing.length = 0; gen++; waiting.clear(); slow = []; current = null; stop(); if (jobs) import('./jobs.js').then(m => { if (state === 'idle') m.forgetPark(false); });
         if (kit) { scene.remove(kit.group); kit.arena?.dispose(); kit.show?.dispose(); for (const t of kit.textures) t.dispose(); if (kit.mats) for (const k in kit.mats) if (kit.mats[k].isMaterial) kit.mats[k].dispose(); dropSolids(); kit = null; } sound.dispose(); shadeDirty = true;
         if (state !== 'idle') stats.disposals++; state = 'idle'; stats.ready = false; stats.pending = stats.triangles = stats.vertices = 0;
     }
@@ -211,15 +222,15 @@ export function installPark({ THREE: T, CANNON: C, scene, physicsWorld, profile 
     function update(x, z, u = x, v = z, force = false, dt = 0) {
         const t0 = performance.now(), d = Math.min(away(x, z), away(u, v)); if (d > REACH.unload) { if (state !== 'idle') dispose(); return; } if (state === 'idle') { if (d <= REACH.load) loading = start(); return; }
         if (slow.length || current) slice(REACH.sliceMs); if (kit?.solids) solids(x, z, u, v, force);
-        if (kit?.mats) { const S = kit.mats.shared; clock = (clock + dt) % 7200; S.uTime.value = clock; lightMaterials(S, sunVector, sunLight, hemi || (hemi = scene.children.find(o => o.isHemisphereLight)), scene.fog); if (sky) mirrorSky(S, sky); }
-        if (kit?.show && kit.open) { const hour = game ? game.timeOfDay : 12; parade(dt, atNight(hour), x, z, u, v); kit.motion.update(clock); kit.bones.needsUpdate = true; kit.show.tick(hour, clock); if (view) for (const b of kit.show.bursts) sound.bang(hyp(b[0] - view.position.x, b[1] - view.position.y, b[2] - view.position.z)); if (d < 60) carts(u, groundAt(clamp(u, BOX[0], BOX[2]), clamp(v, BOX[1], BOX[3])), v, dt); if (view) noises(dt, view.position); }
+        if (kit?.mats) { const S = kit.mats.shared; if ((clock += dt) >= 7200) { clock -= 7200; if (rides?.active && rides.on.post.ride) rides.on.post.ride.shift += 7200; } S.uTime.value = clock; lightMaterials(S, sunVector, sunLight, hemi || (hemi = scene.children.find(o => o.isHemisphereLight)), scene.fog); if (sky) mirrorSky(S, sky); }
+        if (kit?.show && kit.open) { const hour = game ? game.timeOfDay : 12; parade(dt, atNight(hour), x, z, u, v); gather(dt); rides?.tick(dt, from); kit.motion.update(clock); if (rides?.on?.P && rides.on.post.from === from) { const P = rides.on.P; P.write?.(); if (rides.on.def.spin) turnCup(P.bone, rides.spin(dt)); } kit.show.plunge?.(kit.motion.byId.flume.shift); kit.bones.needsUpdate = true; kit.show.tick(hour, clock); if (view) for (const b of kit.show.bursts) sound.bang(hyp(b[0] - view.position.x, b[1] - view.position.y, b[2] - view.position.z)); if (d < 60) carts(u, groundAt(clamp(u, BOX[0], BOX[2]), clamp(v, BOX[1], BOX[3])), v, dt); if (view) noises(dt, view.position); }
         if (kit && state === 'ready' && renderer) { if (!kit.open) open(); else if (kit.compiled || linked()) { kit.compiled = true; upload(stats.ready ? 1.6 : 4); sweep(view.position); if (kit.based && !stats.pending) stats.ready = true; } }
         const ms = performance.now() - t0; if (!force) spent(ms, state);
     }
     // Before a frame is drawn, with the final camera. Nothing is listed anew while neither the camera nor what is loaded moves.
     function attach(r, camera) {
         renderer = r; view = camera; if (!kit?.open || !kit.compiled) return; camera.updateMatrixWorld(); const t0 = performance.now(), m = camera.matrixWorld.elements, p = camera.projectionMatrix.elements; let same = !kit.dirty; for (let i = 0; i < 16; i++) { if (before[i] !== Math.fround(m[i]) || before[16 + i] !== Math.fround(p[i])) same = false; before[i] = m[i]; before[16 + i] = p[i]; }
-        kit.mats.shared.uPixels.value = p[5] * r.domElement.height / 2; if (!same) { frustum(camera); lists(camera.position); kit.dirty = false; } cars(camera.position); shades();
+        hidden = rides?.on?.post.from === from ? rides.hides() : -1; { const to = rides?.on?.post.from === from ? SEATED : 1; if (plain !== to) { plain = Math.abs(to - plain) < 0.021 ? to : plain + Math.sign(to - plain) * 0.02; same = false; } } kit.mats.shared.uHidden.value = hidden; kit.mats.shared.uPixels.value = p[5] * r.domElement.height / 2; if (!same) { frustum(camera); lists(camera.position); kit.dirty = false; } cars(camera.position); shades();
         const S = kit.show, e = camera.position, far = hyp(e.x - LAKES[0].x, e.z - LAKES[0].z); S.spray.visible = far < (low ? 180 : 700); S.mirror.visible = kit.mats.shared.uNight.value > 0.04 && (low ? LAKES : S.lakes).some(l => hyp(e.x - l.x, e.z - l.z) < l.rx + (low ? 60 : 120)); stats.triangles = stats.solid + stats.leaves + stats.movers; stats.listMs = performance.now() - t0;
     }
     return {

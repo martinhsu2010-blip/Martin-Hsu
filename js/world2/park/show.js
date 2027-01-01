@@ -18,7 +18,7 @@ export function heart(K, lod) {
 
 const COMMON = `
 attribute vec4 aColour; attribute float aBone;
-uniform highp sampler2D uBones; uniform float uNight, uTime, uPixels;
+uniform highp sampler2D uBones; uniform float uNight, uTime, uPixels, uHidden;
 varying vec4 vColour; varying float vCore;
 #include <common>
 #include <fog_pars_vertex>
@@ -29,6 +29,7 @@ void main() {
     vec4 world = vec4( placed( position ), 1.0 ), mvPosition = viewMatrix * world; float mode = aColour.a, id = float( gl_VertexID ), on = 1.0, size = normal.x;
     if ( mode > 0.5 && mode < 1.5 ) on = 0.35 + 0.65 * step( 0.34, fract( id * 0.3333 - floor( uTime * 5.0 ) * 0.3333 ) ); else if ( mode > 1.5 && mode < 2.5 ) on = 0.72 + 0.28 * sin( uTime * 1.7 + id ); else if ( mode > 2.5 && mode < 3.5 ) on = 0.55 + 0.45 * sin( uTime * 9.0 + id ) * sin( uTime * 5.3 + id * 1.7 ); else if ( mode > 3.5 && mode < 6.5 ) on = 0.3 + 0.7 * smoothstep( - 0.2, 0.6, sin( uTime * 2.2 - id * 0.35 ) );
     bool room = mode > 7.5; float glow = room ? 3.4 : 2.7, dist = max( - mvPosition.z, 0.5 ), px = size * glow * uPixels / dist * mix( 0.42, 1.0, uNight ); vColour = vec4( aColour.rgb, on ); vCore = room && mode > 8.5 ? 0.0 : 1.0;
+    if ( aBone > - 0.5 && abs( aBone - uHidden ) < 0.5 ) px = 0.0; // the car the player sits in: its lamps belong to the cockpit
     if ( uNight < 0.04 && ( mode > 7.5 || px < 1.6 ) ) px = 0.0; float least = 1.5; if ( px < least ) { vColour.a *= max( 0.0, px / least ); px = px > 0.12 ? least : 0.0; }
     gl_PointSize = min( px, 220.0 ); gl_Position = px > 0.0 ? projectionMatrix * vec4( mvPosition.xyz * ( 1.0 - min( 0.4, size ) / dist ), 1.0 ) : vec4( 2.0, 2.0, 2.0, 1.0 );
 #include <fog_vertex>
@@ -158,6 +159,8 @@ export function* createShow(T, { shared, lights, low, foot, plunge = [0, 1e6] })
                 const age = t - q.at; top.w = age > LIFE || over_ >= 0 && began + q.at > over_ ? -1 : age; if (!q.done && top.w >= RISE) { q.done = true; if (age < RISE + 0.6) { this.bursts.push([uFrom.value.x + q.x, uFrom.value.y + q.y, uFrom.value.z + q.z]); flash = Math.min(1, flash + 0.42); const o = S.bursts % 3; shared.uBurst.value[o].set(...this.bursts.at(-1), 1); shared.uBurstTone.value[o].set(...[0, 0.33, 0.67].map(v => 0.55 + 0.45 * Math.cos(TAU * (q.hue + v)))); S.bursts++; S.longestPause = Math.max(S.longestPause, S.sinceBurst); S.sinceBurst = 0; } } } }
             shared.uFlash.value = flash; return fire.visible;
         },
+        // The logs of the flume run late by so many seconds, because somebody rode them.
+        plunge(shift) { spray.material.uniforms.uPlunge.value.x = ((plunge[0] - shift) % plunge[1] + plunge[1]) % plunge[1]; },
         dispose() { for (const m of [glow, fire, spray, beams, mirror]) { m.geometry.dispose(); m.material.dispose(); } } };
 }
 void ss;

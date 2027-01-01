@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""T-060 stage A browser gates of Starlight Park (?park=1). Numbers without a browser: park_check.mjs.
+"""T-060 browser gates of Starlight Park (?park=1). Numbers without a browser: park_check.mjs.
 
   off      without park=1 the game is that of the merge base with main: state, collisions, floors, water, map, travel menu; no file of js/world2/park/
            is loaded. With park=1 floors and water outside of the region are the same as without. ONE DIFFERENCE IS INTENDED (LAWNS below)
@@ -21,7 +21,14 @@
   leave    four visits: nothing is left behind
   black    no black, non-finite or flickering picture, day, dusk and night
   offline  one visit online, then a start without network and a visit
+  ride     stage B: every ride, the cable car and the big wheels of the other cities, from the seat (--part): offered at its entrance, got on and off by keyboard, touch and
+           gamepad in turn, a full cycle; the restraint is closed before it moves and opens only when it stands, "get off" is offered only then; no abrupt turn of the camera,
+           the picture of coasters and tower at the exit; afterwards the player stands at the exit beside a path, collides again and walks away
+  spins    the same for each of the small rides in the gaps, by way of "to the end"
+  cut      a ride cut short: a journey on the map, lost graphics, the park gone, a reload, while it runs, while one gets on and at the top of the tower
+  seats    budget from the seat of every ride (--part): frame time at most 1.25 of downtown on phones
   shots    pictures of every view to --out (--size, --hours)
+  (film    frames of every ride from the seat to --out, for the video of a pull request)
 `python3 tools/world2/park_check.py --only walk --part 0/4 PHONE_MED` from the root of the repository; CHROMIUM names the browser. The renderer is
 software (SwiftShader): its frame times are only good for comparing two places."""
 import argparse
@@ -468,12 +475,148 @@ def shots(a, profile):
     return not errors, dict(out=a.out, views=eyes(a), errors=errors[:3])
 
 
-GATES = dict(off=off, walk=walk, drive=drive, joints=joints, solid=solid, water=water, live=live, show=show, queue=queue, station=station, budget=budget, arrive=arrive, leave=leave, black=black, offline=offline, shots=shots)
+# ---- stage B: from the seat
+RIDER = """() => { const w = __VH.world2, R = w.rides, P = __VH.PLAYER.body.position, B = __VH.PLAYER.body, cam = __VH.camera, Z = window.Z = {R}, dt = 1 / 30;
+    Z.posts = () => [...(w.park.kit?.posts || []), ...w.wheels.list]; Z.post = k => Z.posts().find(p => p.key === k); Z.step = s => { for (let t = 0; t < s; t += dt) w.update(P.x, P.z, dt); };
+    Z.load = async () => { if (!Z.posts().some(p => p.key === 'steel')) { await C.view([4, 12, 1740, 10, 12, 1745], 90000); for (let i = 0; i < 200 && !Z.post('steel'); i++) { S.tick(60); await C.wait(10); } } };
+    // To its entrance, until the ride is offered.
+    Z.go = async key => { R.abort(true); const far = w.wheels.list.find(p => p.key === key); if (!far) await Z.load(); const p = Z.post(key), z = p.zones[0]; await C.view([z.x, z.y + 1.6, z.z, z.x + 4, z.y + 1.5, z.z + 4], 90000); for (let i = 0; i < 1500 && !p.ready(); i++) { w.update(z.x, z.z, dt); await C.wait(20); } await C.foot(z.x, z.z, 0, z.y, false); __VH.PLAYER.group.visible = true; for (let i = 0; i < 9; i++) S.tick(33); return R.prompt?.post.key; };
+    // The same button by three ways. pad: the game's own way to it, through the button for cars.
+    Z.pads = []; navigator.getGamepads = () => Z.pads; const button = on => ({pressed: !!on, touched: !!on, value: on ? 1 : 0}), pad = down => ({id: 'test', index: 0, connected: true, mapping: 'standard', axes: [0, 0, 0, 0], buttons: Array.from({length: 17}, (_, i) => button(i === down)), timestamp: performance.now()});
+    Z.press = how => { if (how === 'key') { dispatchEvent(new KeyboardEvent('keydown', {code: 'KeyF', key: 'f', bubbles: true, cancelable: true})); dispatchEvent(new KeyboardEvent('keyup', {code: 'KeyF', key: 'f'})); } else if (how === 'touch') { const b = document.getElementById('w2-ride-main'), q = b.getBoundingClientRect(), top = document.elementFromPoint(q.x + q.width / 2, q.y + q.height / 2); if (b.hidden || q.height < 44 || !b.contains(top)) throw Error('the button cannot be touched: ' + top?.id); b.click(); } else { Z.pads = [pad(-1)]; for (let i = 0; i < 4; i++) S.tick(33); Z.pads = [pad(3)]; S.tick(33); S.tick(33); Z.pads = [pad(-1)]; S.tick(33); Z.pads = []; S.tick(33); } };
+    Z.board = async (key, how) => { const offered = await Z.go(key); if (offered !== key) return {key, offered}; Z.press(how); for (let i = 0; i < 300 && R.phase !== 'ride'; i++) { w.update(P.x, P.z, dt); if (i % 10 === 0) await C.wait(0); } return {key, how, phase: R.phase, car: __VH.STATE.mode}; };
+    // Where he is set down: on the floor, near a path, nothing solid round him, and his legs carry him away.
+    Z.away = async inPark => { const L = await import('/js/world2/park/plan.js'), g = w.deckHeightAt(P.x, P.z, P.y) ?? w.heightAt(P.x, P.z), o = {phase: R.phase, at: [C.r(P.x), C.r(P.z)], over: C.r(P.y - 1.22 - g), collides: B.collisionResponse, near: cam.near, controls: !document.body.classList.contains('w2-riding')}; if (inPark) o.offPath = C.r(L.off(P.x, P.z, 'path')); const x = P.x, y = P.y, z = P.z; o.walked = 0; for (let k = 0; k < 6 && o.walked < 1.5; k++) { const a = __VH.PLAYER.heading + Math.PI + k * 1.05; B.position.set(x, y, z); B.velocity.setZero(); __VH.CAM.yaw = a; __VH.INPUT.joyY = -1; __VH.INPUT.joyActive = true; for (let i = 0; i < 24; i++) S.tick(33); C.stop(); o.walked = Math.max(o.walked, C.r(Math.hypot(P.x - x, P.z - z))); } return o; };
+    Z.stood = (o, inPark) => o.phase === 'foot' && o.collides && o.near > 0.3 && o.controls && Math.abs(o.over) < 0.3 && o.walked >= 1.5 && (!inPark || o.offPath < -0.4);
+}"""
+CYCLE = """async ([keys, hows]) => { const w = __VH.world2, {R} = Z, P = __VH.PLAYER.body.position, cam = __VH.camera, rows = [], dt = 1 / 30;
+    for (const [n, key] of keys.entries()) { const how = hows[n % hows.length], row = await Z.board(key, how); rows.push(row); if (row.phase !== 'ride') { row.ok = false; continue; } const was = cam.quaternion.clone(), at = cam.position.clone(); let t = 0, went = 0, turn = 0, far = 0, loose = 0, early = 0, closed = 1, k = 0, shown = 0; const body = () => __VH.PLAYER.body;
+        for (; t < 420 && R.on?.P; t += dt, k++) { w.update(P.x, P.z, dt); if (!R.on?.P) break; const still = R.on.P.standing; R.view(__VH.renderer); if (!still) { went += dt; if (went > 0.2) loose = Math.max(loose, R.gate); closed = Math.min(closed, R.gate); if (R.free) early++; }
+            if (k > 2) { turn = Math.max(turn, cam.quaternion.angleTo(was) * 57.3); far = Math.max(far, cam.position.distanceTo(at)); } was.copy(cam.quaternion); at.copy(cam.position); if (R.picture?.want || k % 200 === 0) { const q = cam.quaternion.clone(); S.tick(33); if (!R.on?.P) break; shown++; was.copy(cam.quaternion); at.copy(cam.position); void q; } if (k % 90 === 0) await C.wait(0);
+            // Whoever does not drive is called in by "to the end"; everybody else rides the whole of it.
+            if (key === 'kart' && went > 40 && !still) R.jump(); if (went > 1 && R.free) break; if (!R.on.P.standing && k % 30 === 0) { const before = R.phase; R.act(); if (R.phase !== before) early++; } }
+        Object.assign(row, {seconds: Math.round(t), turnDeg: C.r(turn), metresAFrame: C.r(far), gateWhileMoving: C.r(loose), offeredWhileMoving: early, free: R.free}); if (!R.free) { row.ok = false; R.abort(true); continue; } S.tick(33); Z.press(how); for (let i = 0; i < 60 && R.phase !== 'foot'; i++) w.update(P.x, P.z, dt); for (let i = 0; i < 10; i++) { S.tick(33); await C.wait(3); }
+        const post = Z.post(key), inPark = !w.wheels.list.includes(post); row.picture = post.def.photo ? R.hud.photoOpen && !!R.hung : null; if (R.hud.photoOpen) R.hud.photo(null); row.after = await Z.away(inPark); row.ok = Z.stood(row.after, inPark) && row.car !== 'CAR' && turn < 14 && loose < 0.1 && !early && row.picture !== false; }
+    return rows; }"""
+RIDES_OF_ALL = ['steel', 'seaside', 'mine', 'cups', 'wood', 'harbour', 'drop', 'swing', 'flume', 'wheel', 'ship', 'kart', 'train', 'carousel', 'slides', 'bumper', 'family', 'tubes']
+# The cable car: in through the door on foot, with eyes, hands and the plates in the cabin, out again at the other end.
+CABLE = """async () => { const w = __VH.world2, P = __VH.PLAYER.body.position, W = (await import('/js/world2/hill/ride.js')).waiting(0), out = {}; await C.view([W[0], 20, W[1], W[0] + 3, 20, W[1]], 90000); for (let i = 0; i < 1500 && !w.hill?.kit?.open; i++) { w.update(W[0], W[1], 1 / 30); await C.wait(20); } const H = w.hill.ride, A = H.now; P.set(W[0], C.floor(W[0], W[1]) + 1.22, W[1]); __VH.PLAYER.group.visible = true; let t = 0; const put = (x, y, z) => { P.set(x, y, z); __VH.PLAYER.body.velocity.setZero(); };
+    for (; t < 90 && H.inside < 0; t += 1 / 30) { w.update(P.x, P.z, 1 / 30); for (let i = 0; i < 10 && H.inside < 0; i++) { const k = i * 6; if (H.at[i] === 0 && A[k + 5] > 0.95) { put(A[k] - 0.3 * A[k + 4], A[k + 1] + 1.22, A[k + 2] + 0.3 * A[k + 3]); w.update(P.x, P.z, 1 / 30); } } }
+    out.inside = H.inside; for (let i = 0; i < 40; i++) { S.tick(33); await C.wait(5); } const Q = Z.R.stand; out.body = Q.on && __VH.PLAYER.group.visible; out.parts = Z.R.seat.meshes?.length || 0; out.near = __VH.camera.near; let held = 0; for (let y = 0; y < 8; y++) { __VH.CAM.yaw = y * Math.PI / 4; for (let i = 0; i < 24; i++) S.tick(33); held = Math.max(held, Q.hold.L, Q.hold.R); } out.held = C.r(held);
+    for (t = 0; t < 400 && H.inside >= 0; t += 1 / 30) { w.update(P.x, P.z, 1 / 30); const k = H.inside * 6; if (H.at[H.inside] === 1 && A[k + 5] > 0.95) { const s = A[k + 4], c = A[k + 3]; put(A[k] - s * 1.5, A[k + 1] + 1.22, A[k + 2] + c * 1.5); w.update(P.x, P.z, 1 / 30); } } for (let i = 0; i < 6; i++) S.tick(33); out.out = H.inside < 0; out.closed = !Q.on && __VH.camera.near > 0.3; out.ok = out.inside >= 0 && out.body && out.parts > 0 && out.near < 0.15 && out.held > 0.6 && out.out && out.closed; return out; }"""
+
+
+def ride(a, profile):
+    ctx, page, errors, _ = session(a, profile, viewport=(480, 300))
+    page.evaluate(RIDER)
+    k, n = part(a)
+    names = (a.view.split(',') if a.view else RIDES_OF_ALL)[k::n]
+    hows = ['key', 'touch', 'pad']
+    rows = page.evaluate(CYCLE, [names, hows[k % 3:] + hows[:k % 3]])
+    if k == 0 and not a.view:
+        rows.append(dict(key='cable', **page.evaluate(CABLE)))
+    ctx.close()
+    return bool(rows) and all(r.get('ok') for r in rows) and not errors, dict(part=a.part, rows=rows, errors=errors[:3])
+
+
+SPINS = """async ([part, parts]) => { await Z.load(); const {R} = Z, w = __VH.world2, P = __VH.PLAYER.body.position, rows = [], keys = Z.posts().filter(p => p.key.startsWith('spin')).map(p => p.key).filter((_, i) => i % parts === part), hows = ['touch', 'key', 'pad']; for (const [n, key] of keys.entries()) { const how = hows[n % 3], r = await Z.board(key, how); rows.push(r); if (r.phase !== 'ride') { r.ok = false; continue; } Z.step(11); S.tick(33); r.moves = !R.on.P.standing; r.hidden = R.hides() >= 0; R.jump(); for (let i = 0; i < 150 && !R.free; i++) w.update(P.x, P.z, 1 / 30); r.free = R.free; S.tick(33); Z.press(how); for (let i = 0; i < 60 && R.phase !== 'foot'; i++) w.update(P.x, P.z, 1 / 30); S.tick(33); r.after = await Z.away(true); r.ok = r.moves && r.hidden && r.free && Z.stood(r.after, true); } return rows; }"""
+
+
+def spins(a, profile):
+    ctx, page, errors, _ = session(a, profile, viewport=(320, 200))
+    page.evaluate(RIDER)
+    rows = page.evaluate(SPINS, list(part(a)))
+    ctx.close()
+    bad = [r for r in rows if not r['ok']]
+    return bool(rows) and not bad and not errors, dict(part=a.part, rides=len(rows), bad=bad, example=rows[:1], errors=errors[:3])
+
+
+CUT = """async () => { const w = __VH.world2, {R} = Z, P = __VH.PLAYER.body.position, out = {}, T = w.PLACES.teleports.find(t => t.id === 'PARK'), clean = () => ({phase: R.phase, parts: !!R.seat.on, mates: R.mates.stats.shown, hides: R.hides(), key: sessionStorage.getItem('vh_park_ride')});
+    const go = (x, z, h = 0) => { __VH.teleportTo(x, z, h); for (let i = 0; i < 6; i++) S.tick(33); };
+    for (const [name, key, seconds] of [['while it runs', 'wood', 40], ['before it starts', 'steel', 2], ['at the top of the tower', 'drop', 33], ['in the kart', 'kart', 20]]) { await Z.board(key, 'key'); Z.step(seconds); S.tick(33); go(T.x, T.z, T.h); out['journey ' + name] = {...clean(), ...await Z.away(false), there: Math.hypot(P.x - T.x, P.z - T.z) < 12}; }
+    await Z.go('cups'); Z.press('key'); w.update(P.x, P.z, 1 / 30); go(T.x, T.z, T.h); out['journey while getting on'] = {...clean(), ...await Z.away(false), there: true};
+    // So far that the park goes, and with it the ride.
+    await Z.board('steel', 'key'); Z.step(30); go(140, 24); for (let i = 0; i < 400 && w.park.state !== 'idle'; i++) { w.update(P.x, P.z, 1 / 30); await C.wait(2); } out['journey far away'] = {...clean(), ...await Z.away(false), there: w.park.state === 'idle'};
+    await Z.board('swing', 'key'); Z.step(34); S.tick(33); const high = P.y, gl = __VH.renderer.getContext().getExtension('WEBGL_lose_context'), c = __VH.renderer.domElement; await new Promise(r => { c.addEventListener('webglcontextlost', () => setTimeout(r, 30), {once: true}); gl.loseContext(); }); out['graphics lost'] = {...clean(), high: C.r(high)}; await new Promise(r => { c.addEventListener('webglcontextrestored', () => setTimeout(r, 30), {once: true}); gl.restoreContext(); }); for (let i = 0; i < 300 && w.park.state !== 'ready'; i++) { S.tick(33); await C.wait(20); } Object.assign(out['graphics lost'], await Z.away(true), {there: w.park.state === 'ready'});
+    // Where he sits when the page is loaded anew.
+    await Z.board('ship', 'key'); Z.step(40); out.exit = Z.post('ship').out; out.kept = sessionStorage.getItem('vh_park_ride'); return out; }"""
+AGAIN = """async () => { for (let i = 0; i < 6; i++) S.tick(33); const P = __VH.PLAYER.body.position; return {phase: __VH.world2.rides.phase, at: [P.x, P.z], key: sessionStorage.getItem('vh_park_ride'), ...await Z.away(true)}; }"""
+
+
+def cut(a, profile):
+    ctx, page, errors, _ = session(a, profile, viewport=(480, 300))
+    page.evaluate(RIDER)
+    out = page.evaluate(CUT)
+    exit_ = out.pop('exit')
+    kept = out.pop('kept')
+    page.reload(wait_until='domcontentloaded')
+    page.wait_for_function('window.firstFrame?.done && !!window.__VH?.world2')
+    page.wait_for_function('!!__VH.PLAYER.mixer')
+    page.evaluate(tc.HELPERS)
+    page.evaluate(tb.SETUP)
+    page.evaluate(HELP)
+    page.evaluate(RIDER)
+    again = page.evaluate(AGAIN)
+    ctx.close()
+    near = abs(again['at'][0] - exit_[0]) + abs(again['at'][1] - exit_[2]) < 3
+    ok = all(r['phase'] == 'foot' and not r['parts'] and not r['mates'] and r['hides'] < 0 and not r['key'] and r['there'] and r['walked'] >= 1.5 and r['collides'] and r['near'] > 0.3 and r['controls'] for r in out.values())
+    return ok and bool(kept) and near and again['phase'] == 'foot' and again['walked'] >= 1.5 and not errors, dict(rows=out, reload=again, exit=exit_, errors=errors[:3])
+
+
+# A machine that others use too is slow for seconds at a time: downtown and the seats alike are measured five times with a pause between, the best counts.
+BEST = """async () => { const A = []; for (let i = 0; i < 5; i++) { A.push(C.time(3)); await C.wait(200); } return Math.min(...A); }"""
+SIT = """async ([key, seconds]) => { const r = await Z.board(key, 'key'); if (r.phase !== 'ride') return null; for (let t = 0; t < seconds; t += 2) { Z.step(2); await C.wait(20); } for (let i = 0; i < 40; i++) S.tick(33); C.count(); const [calls, triangles] = C.count(), ms = await (BEST)(), q = Z.R.seat; return [key, calls, triangles, C.r(ms), q.stats.triangles, q.stats.meshes, __VH.renderer.info.memory.textures, C.r(q.stats.maxMs), C.r(Z.R.photo.stats.ms)]; }""".replace("BEST", BEST)
+WHEN = dict(steel=36, wood=34, family=22, mine=34, flume=70, train=70, wheel=60, carousel=24, drop=34, ship=34, swing=34, cups=30, kart=16, bumper=24, slides=14, tubes=40, seaside=50, harbour=50)
+
+
+def seats(a, profile):
+    phone = profile.startswith('PHONE')
+    ctx, page, errors, _ = session(a, profile, viewport=(844, 390) if phone else (640, 360))
+    page.evaluate(RIDER)
+    base, rows = [], []
+    page.evaluate('() => { S.scan = false; C.hour(16); }')
+
+    def downtown():
+        for name in hc.DOWNTOWN:
+            v = page.evaluate('v => [v[0], C.floor(v[0], v[2]) + 1.7, v[2], v[3], C.floor(v[0], v[2]) + v[4], v[5]]', hc.DOWNTOWN[name])
+            page.evaluate(VIEW, v)
+            calls, triangles = page.evaluate('() => (C.count(), C.count())')
+            base.append([name, calls, triangles, round(page.evaluate(BEST), 1)])
+    downtown()
+    for key in (a.view.split(',') if a.view else list(WHEN))[part(a)[0]::part(a)[1]]:
+        rows.append(page.evaluate(SIT, [key, WHEN[key]]) or [key, None, None, 1e9])
+    page.evaluate('() => Z.R.abort(true)')
+    downtown()
+    ctx.close()
+    worst, ms = max(r[3] for r in base), max(r[3] for r in rows)
+    return (not phone or ms / worst <= 1.25) and not errors, dict(profile=profile, part=a.part, columns='ride, draw calls, triangles, frame ms (software renderer), triangles and meshes of the inside, textures, longest slice of building it (ms), time of the picture (ms)', downtown=base, rides=rows, worstOfDowntownMs=worst, ratio=round(ms / worst, 2), errors=errors[:3])
+
+
+# Frames for a film: key:seconds to wait:seconds to film:pitch, 15 a second.
+FILM = """async ([key, wait, seconds, pitch, arms]) => { if (Z.R.on?.post.key !== key) { const r = await Z.board(key, 'key'); if (r.phase !== 'ride') throw Error(JSON.stringify(r)); await C.wait(1500); } for (let t = 0; t < wait; t += 2) { Z.step(Math.min(2, wait - t)); await C.wait(5); } const out = [], c = document.getElementById('game-canvas'); if (arms) dispatchEvent(new KeyboardEvent('keydown', {code: 'Space'})); for (let i = 0; i < seconds * 30; i++) { if (pitch !== null) Z.R.turnHead(0, pitch); S.tick(33.33); if (i % 2 === 0) { out.push(c.toDataURL('image/jpeg', 0.9)); await C.wait(0); } } dispatchEvent(new KeyboardEvent('keyup', {code: 'Space'})); return out; }"""
+
+
+def film(a, profile):
+    out, (w, h), n = Path(a.out), map(int, a.size.split('x')), 0
+    out.mkdir(parents=True, exist_ok=True)
+    ctx, page, errors, _ = session(a, profile, viewport=(w, h))
+    page.evaluate(RIDER)
+    page.evaluate('h => { S.scan = false; C.hour(h); }', float(a.hours.split(',')[0]))
+    for i, clip in enumerate(a.view.split(',')):
+        key, wait, seconds, pitch, arms = (clip.split(':') + ['', ''])[:5]
+        for j, d in enumerate(page.evaluate(FILM, [key, float(wait), float(seconds), float(pitch) if pitch else None, bool(arms)])):
+            (out / f'{part(a)[0]:02d}_{i:02d}_{key}_{j:04d}.jpg').write_bytes(base64.b64decode(d.split(',')[1]))
+            n += 1
+    ctx.close()
+    return not errors, dict(frames=n, errors=errors[:3])
+
+
+GATES = dict(off=off, walk=walk, drive=drive, joints=joints, solid=solid, water=water, live=live, show=show, queue=queue, station=station, budget=budget, arrive=arrive, leave=leave, black=black, offline=offline, ride=ride, spins=spins, cut=cut, seats=seats, shots=shots, film=film)
 
 
 def main():
     p = argparse.ArgumentParser()
-    p.add_argument('--only', default=','.join(k for k in GATES if k != 'shots'))
+    p.add_argument('--only', default=','.join(k for k in GATES if k not in ('shots', 'film')))
     p.add_argument('--view', default='')
     p.add_argument('--part', default='0/1')
     p.add_argument('--out', default='/tmp/park_shots')
