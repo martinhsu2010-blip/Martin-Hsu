@@ -72,9 +72,13 @@ export function createRides({ THREE: T, scene, camera, hero, input, cam, state, 
     // ---- a frame, first part: the programme of the ride and what the player's hands do. `mine`: only the rides of this provider.
     function tick(dt, mine) { if (!on?.P || on.post.from !== mine) return; on.ticked = true; const up = hands(); arms += ((up && on.def.arms && !on.def.drive && gate < 0.2 ? 1 : 0) - arms) * Math.min(1, dt * 5.5); if (Math.abs(arms) < 0.002) arms = 0; if (phase === 'ride' && dark === 2) { on.P.skip(); dark = 3; feel.start(); } on.P.tick(dt, hand); }
     function spin(dt) { if (!on?.def?.spin) return 0; const going = on.P.standing ? 0 : 1; cupSpeed += (hand.steer * 2.6 * going - cupSpeed * 0.9) * dt; cupTurn += cupSpeed * dt; return cupTurn; }
+    // The weakest phones draw a little coarser as long as one sits: the seat and he himself fill much of the picture. It changes while all is black,
+    // and only if nobody else (the quality menu, a turned phone) has set it in the meantime.
+    const COARSE = 0.85; let canvas = null, fine = 0, coarse = 0;
+    function sharpness() { if (!low || !canvas) return; const want = phase === 'ride' || phase === 'out', now = canvas.getPixelRatio(); if (want && !fine) { fine = now; coarse = now * COARSE; canvas.setPixelRatio(coarse); } else if (!want && fine) { if (Math.abs(now - coarse) < 1e-6) canvas.setPixelRatio(fine); fine = 0; } }
     // Second part, when every bone is where it belongs.
     function update(dt) {
-        readPad(); time += dt; if (phase !== 'foot' && state.mode !== 'FOOT') abort(false); const b = body();
+        sharpness(); readPad(); time += dt; if (phase !== 'foot' && state.mode !== 'FOOT') abort(false); const b = body();
         if (phase === 'foot') { if (fade > 0) { fade = Math.max(0, fade - dt / FADE); hud.fade(ease(fade)); } if (picture?.due && !picture.shown && picture.image) { picture.shown = true; hud.photo(picture.image, picture.name); if (picture.booth) hang(picture.image, picture.booth); picture = null; told = 0; } else if (hud.photoOpen && (told += dt) > 14) hud.photo(null); if (state.mode !== 'FOOT') { prompt = null; if (hud.built) hud.draw({}); return; } if ((looked -= dt) <= 0) { looked = 0.12; prompt = look(); } seat.step(phone ? 2 : 3); hud.draw(prompt ? { main: [say(TEXT.board) + (document.documentElement.lang === 'en' ? ' ' : '：') + say(prompt.post.def.name), prompt.post.note ? say(prompt.post.note) : '', pad.on ? 'Y' : 'F'] } : {}); return; }
         if (phase === 'in') { b.velocity.set(0, 0, 0); fade = Math.min(1, fade + dt / FADE); hud.fade(ease(fade)); const L = on.post.look; seat.ask(L.seat, L.tone || 0); seat.step(fade < 1 ? 3 : 9); mates.load(SEATS[L.seat].mates.length); if (fade < 1 || !seat.has(L.seat, L.tone || 0)) return; if (!on.post.ready()) { phase = 'foot'; on = null; return; } sit(); on.P.tick(0, hand); on.ticked = true; on.post.settle?.(); }
         if (!on.ticked) tick(dt, on.post.from); on.ticked = false; const P = on.P, def = on.def;
@@ -97,6 +101,7 @@ export function createRides({ THREE: T, scene, camera, hero, input, cam, state, 
 
     // ---- the picture of a frame: figure, vehicle and camera, once all else has moved. true: the camera is the rider's.
     let stamp = -1, seen = 0, cabins = null; function view(renderer) {
+        canvas = renderer;
         photo.keep(renderer); if (!riding() || !on?.P || !moved) return false; const now = time; if (stamp !== now) { stamp = now;
             // What the game made of a drag or the right stick since the last frame turns the head, as far as a neck and a harness let it.
             const dy = cam.yaw, dp = cam.pitch - 0.3; cam.yaw = 0; cam.pitch = 0.3; if (Math.abs(dy) + Math.abs(dp) > 0.002) own = true; if (!own) pitch += ((on.P.standing ? -0.42 : -0.16) - pitch) * (1 - Math.exp(-1.4 * clamp(now - turned, 0, 0.1))); const lag = clamp(now - turned, 0.001, 0.1); turned = now; yaw = clamp(yaw + clamp(dy, -0.5, 0.5), -2.1, 2.1); pitch = clamp(pitch - clamp(dp, -0.3, 0.3), -1.25, 1.25);

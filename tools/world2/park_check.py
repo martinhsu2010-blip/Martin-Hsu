@@ -563,7 +563,9 @@ def cut(a, profile):
     return ok and bool(kept) and near and again['phase'] == 'foot' and again['walked'] >= 1.5 and not errors, dict(rows=out, reload=again, exit=exit_, errors=errors[:3])
 
 
-SIT = """async ([key, seconds]) => { const r = await Z.board(key, 'key'); if (r.phase !== 'ride') return null; for (let t = 0; t < seconds; t += 2) { Z.step(2); await C.wait(20); } S.tick(33); S.tick(33); C.count(); const [calls, triangles] = C.count(), ms = C.time(9), q = Z.R.seat; return [key, calls, triangles, C.r(ms), q.stats.triangles, q.stats.meshes, __VH.renderer.info.memory.textures, C.r(q.stats.maxMs), C.r(Z.R.photo.stats.ms)]; }"""
+# A machine that others use too is slow for seconds at a time: downtown and the seats alike are measured five times with a pause between, the best counts.
+BEST = """async () => { const A = []; for (let i = 0; i < 5; i++) { A.push(C.time(3)); await C.wait(200); } return Math.min(...A); }"""
+SIT = """async ([key, seconds]) => { const r = await Z.board(key, 'key'); if (r.phase !== 'ride') return null; for (let t = 0; t < seconds; t += 2) { Z.step(2); await C.wait(20); } for (let i = 0; i < 40; i++) S.tick(33); C.count(); const [calls, triangles] = C.count(), ms = await (BEST)(), q = Z.R.seat; return [key, calls, triangles, C.r(ms), q.stats.triangles, q.stats.meshes, __VH.renderer.info.memory.textures, C.r(q.stats.maxMs), C.r(Z.R.photo.stats.ms)]; }""".replace("BEST", BEST)
 WHEN = dict(steel=36, wood=34, family=22, mine=34, flume=70, train=70, wheel=60, carousel=24, drop=34, ship=34, swing=34, cups=30, kart=16, bumper=24, slides=14, tubes=40, seaside=50, harbour=50)
 
 
@@ -579,7 +581,7 @@ def seats(a, profile):
             v = page.evaluate('v => [v[0], C.floor(v[0], v[2]) + 1.7, v[2], v[3], C.floor(v[0], v[2]) + v[4], v[5]]', hc.DOWNTOWN[name])
             page.evaluate(VIEW, v)
             calls, triangles = page.evaluate('() => (C.count(), C.count())')
-            base.append([name, calls, triangles, round(page.evaluate('C.time(9)'), 1)])
+            base.append([name, calls, triangles, round(page.evaluate(BEST), 1)])
     downtown()
     for key in (a.view.split(',') if a.view else list(WHEN))[part(a)[0]::part(a)[1]]:
         rows.append(page.evaluate(SIT, [key, WHEN[key]]) or [key, None, None, 1e9])
