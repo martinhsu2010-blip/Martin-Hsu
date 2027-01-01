@@ -621,7 +621,7 @@ export function installWorld2({ THREE, CANNON, scene, physicsWorld, material, pr
     // T-039: the large city, streamed like the cliff town. Alone (?tokyo=1) the game starts beside its great crossing.
     let tokyo = null;
     const loadTokyo = () => import('./tokyo/index.js').then(m => {
-        tokyo = m.installTokyo({ THREE, CANNON, scene, physicsWorld, profile, material: rails.material, sunVector, sunLight, bodyCap, sky, ...(FOREST ? { links: true } : {}), ...(DESERT ? { ends: new Map(EDGE_TOKYO.map(s => [s.id, Object.assign(TOKYO.linkEnds().get(s.id), { bare: true })])) } : {}) });
+        tokyo = m.installTokyo({ THREE, CANNON, scene, physicsWorld, profile, material: rails.material, sunVector, sunLight, bodyCap, sky, ...(FOREST ? { links: true } : {}), ...(TOKYO?.linkEnds() ? { ends: new Map([...TOKYO.linkEnds()].map(([id, e]) => [id, Object.assign(e, { bare: EDGE_TOKYO.some(s => s.id === id) })])) } : {}) });
         PLACES.teleports.push({ id: 'TOKYO', label: tokyo.label, x: tokyo.spawn[0], z: tokyo.spawn[1], h: 0, icon: tokyo.icon });
         drawLand.paint(tokyo.map);
         if (!cbdFlag && !BAY && !RESORT && !flagTown) { [spawn.x, spawn.z] = tokyo.spawn; return tokyo.load(); }
