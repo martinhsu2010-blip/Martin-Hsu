@@ -8,7 +8,7 @@ import { SHORES, bedAt, WATER_DROP, REGION, BOX, inRing, toRing, clamp, mix, ss,
 import { floorOf } from './decks.js';
 
 export { REGION, BOX, inRing, toRing };
-export const FILES = ['plan', 'land', 'decks', 'kit', 'shapes', 'tracks', 'motion', 'parade', 'machines', 'houses', 'things', 'layout', 'ground', 'shore', 'rocks', 'castle', 'landmarks', 'signs', 'leaves', 'solids', 'material', 'show', 'sound', 'jobs', 'worker', 'index'].map(f => 'park/' + f + '.js').concat('forest/random.js', 'forest/trees.js', 'forest/paint.js', 'hill/trees.js', 'hill/paint.js', 'tokyo/arena.js', 'cbd/material.js', 'bay/material.js');
+export const FILES = ['plan', 'land', 'decks', 'kit', 'shapes', 'tracks', 'motion', 'parade', 'machines', 'stations', 'houses', 'things', 'layout', 'ground', 'shore', 'rocks', 'castle', 'landmarks', 'signs', 'leaves', 'solids', 'material', 'show', 'sound', 'jobs', 'worker', 'index'].map(f => 'park/' + f + '.js').concat('forest/random.js', 'forest/trees.js', 'forest/paint.js', 'hill/trees.js', 'hill/paint.js', 'tokyo/arena.js', 'cbd/material.js', 'bay/material.js');
 const hyp = Math.hypot; export const S = 4, G = { x0: BOX[0], z0: BOX[1], step: S, nx: (BOX[2] - BOX[0]) / S + 1, nz: (BOX[3] - BOX[1]) / S + 1 };
 export const land = { H: null, mask: null, level: {}, digMs: 0 };
 const cellOf = (x, z) => { const u = (x - G.x0) / S, v = (z - G.z0) / S; return u >= 0 && v >= 0 && u < G.nx - 1 && v < G.nz - 1; };
@@ -68,7 +68,7 @@ export function dig(terrain, townAt = null) {
     for (let k = 0; k < K; k++) if (M[k] <= 0) H[k] = Own[k];
     // The way in from the old town starts at the level of its carriageway.
     if (townAt) for (let j = 0, k = 0; j < nz; j++) for (let i = 0; i < nx; i++, k++) { const x = X(i), z = Z(j), e = Math.abs(x - GATE_ROAD.pts.at(-1)[0]) - GATE_ROAD.h; if (e > 6 || z < TOWN_EDGE - S || z > TOWN_EDGE + 24) continue; H[k] = mix(townAt(x, Math.min(z, TOWN_EDGE)), H[k], Math.max(ss((z - TOWN_EDGE) / 24), ss((e - 2) / 4))); }
-    Object.assign(land, { H, mask: M });
+    Object.assign(land, { H, mask: M }); level.mine = groundAt(-33, 2102.4);      // at the foot of the stairs where the mine train halts (stations.js)
     for (const l of LINES) l.y = Float32Array.from(l.pts, p => groundAt(p[0], p[1]));
     { const l = lineOf('rail'), n = l.y.length; for (let t = 0; t < 40; t++) { const o = l.y.slice(); for (let i = 0; i < n; i++) l.y[i] = 0.5 * o[i] + 0.25 * (o[i ? i - 1 : n - 2] + o[i < n - 1 ? i + 1 : 1]); } }
     // The island's own terrain lies below: the lowest ground within reach of a coarse ring of the clipmap, less near the rim;
