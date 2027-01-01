@@ -1,7 +1,8 @@
 // T-060: the shaders of the park. One program paints the ground (from the charts of ground.js) and everything solid (kinds: kit.js);
 // with MOVER it takes the place of a vertex from the bones of motion.js. A second one is for leaves. What lies finer than a pixel fades
 // to its mean, so nothing crawls. Light as on the mountain (../hill/material.js): sun with shadow, sky, lamps, the car's headlights.
-import { BOX, PLAZAS, FALLS } from './plan.js';
+import { LAKES, BOX, PLAZAS, FALLS, WASH } from './plan.js';
+const FOAM = [...FALLS, WASH];
 import { CW, CH, TEXEL } from './ground.js';
 export { lightMaterials } from '../cbd/material.js';
 export { mirrorSky } from '../bay/material.js';
@@ -9,7 +10,7 @@ export { mirrorSky } from '../bay/material.js';
 const f = v => Number.isInteger(v) ? v.toFixed(1) : String(v), HAZE = 0.72;
 const HEAD = `
 uniform vec3 uSunDir, uSunCol, uHorizon, uZenith, uSky, uGround;
-uniform float uNight, uTime, uFlash;
+uniform float uNight, uTime, uFlash, uStage;
 const vec3 WARM = vec3( 1.0, 0.70, 0.42 ), SUNTONE = vec3( 1.08, 0.98, 0.84 );
 float hash( vec2 p ) { vec3 q = fract( vec3( p.xyx ) * 0.1031 ); q += dot( q, q.yzx + 33.33 ); return fract( ( q.x + q.y ) * q.z ); }
 vec3 skyAt( vec3 r ) { vec3 c = mix( uHorizon, uZenith, smoothstep( 0.0, 0.62, r.y ) ); float s = max( dot( r, uSunDir ), 0.0 ); s *= s; s *= s; s *= s; c += uSunCol * 0.20 * s; s *= s; s *= s; s *= s; return c + uSunCol * 1.1 * s; }`;
@@ -57,7 +58,7 @@ void main() {
 }`;
 const FRAG = `
 uniform sampler2D uNoise, uSigns, uChartA, uChartB, uRock;
-uniform vec4 uPlaza[ ${PLAZAS.length + 1} ];
+uniform vec4 uPlaza[ ${PLAZAS.length + 1} ], uCastle, uBurst[ 3 ]; uniform vec3 uBurstTone[ 3 ];
 ${HEAD}
 ${VARY}
 #include <common>
@@ -78,6 +79,19 @@ float near_( vec2 w ) { return 1.0 - smoothstep( 0.22, 0.75, max( w.x, w.y ) ); 
 float bond( vec2 p, vec2 s, float shift, vec2 half_, out float one, out float far_ ) { vec2 q = p / s, w = fwidth( q ); far_ = near_( w ); float r = floor( q.y ); q.x += shift * mod( r, 2.0 ); one = hash( vec2( floor( q.x ), r ) ); return seam( fract( q ), half_, w ) * far_; }
 
 #ifndef MOVER
+// ---- the show on the castle: light in three colours from below, patterns that move over its faces, one after the other for 11 s each. q: metres from the middle
+// of its foot, x to the left as one sees it from the main street. Light like any other: it falls on the stone, so stones and windows stay to be read.
+vec3 washed( vec3 q, vec3 N ) {
+    float t = uTime / 11.0, one = floor( mod( t, 3.0 ) ), next = floor( mod( t + 1.0, 3.0 ) ), k = smoothstep( 0.82, 1.0, fract( t ) ), l = smoothstep( 1.0, 15.0, q.x ), r = smoothstep( 1.0, 15.0, - q.x ); vec3 sum = vec3( 0.0 );
+    for ( int n = 0; n < 2; n ++ ) {
+        float s = n == 0 ? one : next, p; vec3 a, b, c;
+        if ( s < 0.5 ) { a = vec3( 1.0, 0.13, 0.50 ); b = vec3( 1.0, 0.56, 0.20 ); c = vec3( 0.07, 0.36, 1.0 ); p = 0.52 + 0.48 * smoothstep( - 0.35, 0.55, sin( q.x * 0.24 + q.y * 0.20 - uTime * 1.2 ) ); }      // slanting bands climb
+        else if ( s < 1.5 ) { a = vec3( 0.20, 0.42, 1.0 ); b = vec3( 0.66, 0.34, 1.0 ); c = vec3( 0.10, 0.80, 0.72 ); vec2 g = ( q.xy + vec2( uTime * 0.9, - uTime * 0.6 ) ) / 3.6, i = floor( g ), u = fract( g ) - 0.5; float h = hash( i ), e = atan( u.y, u.x ) + h * 6.0, d = length( u ) * ( 1.0 + 0.32 * cos( e * 5.0 ) ), size = 0.17 + 0.16 * h; p = 0.55 + 0.75 * smoothstep( size + 0.05, size - 0.05, d ) * step( 0.34, h ) * ( 0.6 + 0.4 * sin( uTime * 3.0 + h * 40.0 ) ); }      // stars drift
+        else { a = vec3( 1.0, 0.72, 0.20 ); b = vec3( 1.0, 0.34, 0.44 ); c = vec3( 0.42, 0.90, 0.36 ); p = 0.50 + 0.50 * smoothstep( - 0.3, 0.6, sin( length( q.xy - vec2( 0.0, 22.0 ) ) * 0.42 - uTime * 1.9 ) ); }      // rings run out from the rose window
+        sum += ( b * ( 1.0 - l - r ) + a * l + c * r ) * p * ( n == 0 ? 1.0 - k : k );
+    }
+    return sum * ( 0.42 + 0.58 * abs( N.z ) ) * mix( 1.0, 0.72, clamp( q.y / 70.0, 0.0, 1.0 ) );
+}
 // ---- paving of the lands: stones of a path; q: metres. ring: over a square, metres from its middle (0: on a path)
 vec3 paving( float land, vec2 p, vec3 ring, vec4 a, vec4 b ) {
     vec3 c; float one, far_, j; vec2 q = ring.z > 0.5 ? vec2( ring.y * ring.x, ring.x ) : p; float grain = 0.86 + 0.20 * a.r + 0.10 * b.g;
@@ -143,30 +157,53 @@ vec3 wall( float style, vec3 c, vec2 p, vec4 a, inout float shine, inout vec3 gl
     j = bond( p, vec2( 1.2, 2.4 ), 0.0, vec2( 0.012, 0.006 ), one, far_ ); shine = 0.16; return c * ( 0.95 + 0.10 * mix( 0.5, one, far_ ) ) * ( 1.0 - 0.5 * j );
 }
 // ---- water. The bed is not a surface of its own: what one sees of it is worked out here from the depth, which grows with the distance from the shore
-// (vUvw.x). Modes: 0 lake, 1 river (flows along vUvw.y), 2 water in a trough or on a slide, 3 wave pool, 4 bowl, 5 a fall.
+// (vUvw.x). Modes: 0 lake, 1 river (flows along vUvw.y), 2 water in a trough or on a slide, 3 wave pool, 4 bowl, 5 a fall,
+// 6 the trough of the flume (as the river, faster), 7 the same where it is white.
 vec3 falling( float mode, vec3 V, vec3 light ) {
     float w = mode > 3.5 ? vMat.z / 10.0 : 0.0, e = mode > 3.5 ? min( vUvw.x, w - vUvw.x ) : 1.0, run = uTime * ( mode > 3.5 ? 5.2 : 6.0 ); vec4 a = texture2D( uNoise, vec2( vUvw.x / 1.9, ( vUvw.y - run ) / 9.0 ) ); float b = LITE ? a.r : texture2D( uNoise, vec2( vUvw.x / 0.7 + 0.4, ( vUvw.y - run * 1.25 ) / 6.0 ) ).g, k = 0.55 * a.g + 0.5 * b;
     float veil = k + 0.55 * smoothstep( 0.0, 0.30 * w + 0.15, e ) - 0.13 * vMat.w; if ( mode > 3.5 && veil < 0.86 ) discard;
     vec3 c = mix( mode > 3.5 ? vec3( 0.16, 0.34, 0.41 ) : vec3( 0.20, 0.46, 0.54 ), mode > 3.5 ? vec3( 0.70, 0.80, 0.84 ) : vec3( 0.86, 0.94, 0.97 ), smoothstep( 0.36, 0.66, k ) ); return c * light + skyAt( reflect( - V, normalize( vNorm + vec3( a.r - 0.5, b - 0.5, 0.0 ) ) ) ) * 0.06;
 }
-const vec4 FALLS[ ${FALLS.length} ] = vec4[ ${FALLS.length} ]( ${FALLS.map(v => `vec4( ${v.map(f).join(', ')} )`).join(', ')} );
+const vec4 FALLS[ ${FOAM.length} ] = vec4[ ${FOAM.length} ]( ${FOAM.map(v => `vec4( ${v.map(f).join(', ')} )`).join(', ')} );
+// ---- the park in the water by night. The mirrored line of sight r is followed to the height of the lamps, where the chart tells how bright it is; to the plane
+// through the castle, whose outline and coloured light are known; and to the last three bursts. Ripples (in r) break it all up. No second picture is drawn.
+vec3 lampsAt( vec2 p ) { vec3 l = texture2D( uChartB, ( p - vec2( ${f(BOX[0])}, ${f(BOX[1])} ) ) / ( ${f(TEXEL)} * vec2( ${f(CW)}, ${f(CH)} ) ) ).rgb; l *= l * 4.0; return l * l; }
+vec3 mirrored( vec2 p, vec3 r, float still ) {
+    float flat_ = max( length( r.xz ), 0.02 ); vec2 h = r.xz / flat_; float slope = max( r.y, 0.045 ) / flat_; vec3 sum = lampsAt( p + h * min( 3.7 / slope, 75.0 ) ) * vec3( 0.95, 0.86, 0.76 ); if ( ! LITE ) sum += lampsAt( p + h * min( 6.5 / slope, 90.0 ) ) * 0.5;
+#ifndef MOVER
+    if ( still > 0.5 ) { vec2 d = uCastle.xz - p; float along = dot( d, h ); if ( along > 8.0 && along < 190.0 ) { float u = abs( d.x * h.y - d.y * h.x ), y = r.y / flat_ * along + vWorld.y - uCastle.y, w = y < 19.0 ? mix( 15.0, uCastle.w, abs( h.y ) ) : y < 33.0 ? 14.0 - 0.35 * ( y - 19.0 ) : y < 47.0 ? 5.0 : 5.6 * ( 63.0 - y ) / 16.0, on = smoothstep( 1.2, - 0.6, u - w ) * step( 0.0, y ); vec2 q = p + h * along - uCastle.xz; vec3 lit = mix( vec3( 0.30, 0.22, 0.13 ), washed( vec3( q.x, y, q.y ), vec3( 0.0, 0.0, 1.0 ) ) * 0.95, uStage ); lit += vec3( 0.7, 0.5, 0.25 ) * smoothstep( 0.72, 0.9, sin( u * 1.15 ) * sin( y * 0.95 ) ); sum += lit * on * 1.25; } }
+#endif
+    if ( ! LITE || still > 0.5 ) for ( int n = 0; n < 3; n ++ ) if ( uBurst[ n ].w > 0.01 ) { float c = max( dot( r, normalize( uBurst[ n ].xyz - vWorld ) ), 0.0 ); sum += uBurstTone[ n ] * uBurst[ n ].w * ( 1.5 * pow( c, 90.0 ) + 0.30 * pow( c, 12.0 ) ); }
+    return sum;
+}
+// Light under the water: a hem along the shore, and in the lake by the castle rings of changing colours under the fountains.
+vec3 sunken( vec2 p, vec3 tone, float t, float ripple ) {
+    vec3 c = ( tone * 0.95 + vec3( 0.0, 0.08, 0.09 ) ) * ( exp( - max( t - 0.3, 0.0 ) * 0.55 ) + 0.10 ) * ( 0.55 + 0.9 * ripple ); vec2 d = p - vec2( ${f(LAKES[0].x)}, ${f(LAKES[0].z)} );
+    if ( uStage > 0.0 && abs( d.x ) < ${f(LAKES[0].rx)} && abs( d.y ) < ${f(LAKES[0].rz)} ) { float a = atan( d.y, d.x ), r1 = ( length( d / vec2( 9.0, 6.5 ) ) - 1.0 ) * 7.5, r2 = ( length( d / vec2( 32.0, 17.0 ) ) - 1.0 ) * 22.0, l = length( d ); vec3 one = 0.5 + 0.5 * cos( 6.2832 * ( uTime * 0.045 + vec3( 0.0, 0.33, 0.67 ) ) ), two = 0.5 + 0.5 * cos( a * 2.0 - uTime * 0.6 + 6.2832 * vec3( 0.55, 0.88, 0.22 ) ); c += uStage * ( 0.55 + 0.9 * ripple ) * ( one * ( 0.75 * exp( - r1 * r1 * 0.11 ) + 0.6 * exp( - l * l * 0.10 ) ) + two * 0.55 * exp( - r2 * r2 * 0.09 ) ); }
+    // In the other lakes: lamps on the bed, 14 m apart, each of its own colour, that breathe.
+    else { vec2 g = p / 14.0, i = floor( g ), u = g - i - 0.5 + 0.10 * ( ripple - 0.4 ); float h = hash( i ); c += ( 0.45 + 0.9 * ripple ) * ( 0.75 + 0.25 * sin( uTime * 0.7 + h * 40.0 ) ) * exp( - dot( u, u ) * 21.0 ) * smoothstep( 1.0, 5.0, t ) * ( h < 0.34 ? vec3( 0.95, 0.42, 0.10 ) : h < 0.67 ? vec3( 0.10, 0.75, 0.62 ) : vec3( 0.62, 0.20, 0.85 ) ) * 0.85; }
+    return c;
+}
 vec3 water( float mode, vec3 tone, vec3 V, vec3 light, float shadow, float dist ) {
+    float race = 0.0, churn = 0.0; if ( mode > 5.5 ) { race = 1.0; churn = clamp( vMat.y - 6.0, 0.0, 1.0 ); mode = 1.0; }
     if ( mode > 1.5 && mode < 2.5 || mode > 4.5 ) return falling( mode, V, light );
-    bool river = mode > 0.5 && mode < 1.5, pool = mode > 2.5 && mode < 3.5, tiled = river || pool; vec2 p = vWorld.xz, q = river ? vec2( vUvw.y - uTime * 0.75, vMat.z / 18.0 ) : p, o = river ? vec2( - 0.02, 0.012 ) * uTime : vec2( 0.045, 0.030 ) * uTime; float t = vUvw.x, near = 1.0 / ( 1.0 + dist * 0.012 );
+    bool river = mode > 0.5 && mode < 1.5, pool = mode > 2.5 && mode < 3.5, tiled = river || pool; vec2 p = vWorld.xz, q = river ? vec2( vUvw.y - uTime * mix( 0.75, 2.2, race ), vMat.z / 18.0 ) : p, o = river ? vec2( - 0.02, 0.012 ) * uTime : vec2( 0.045, 0.030 ) * uTime; float t = vUvw.x, near = 1.0 / ( 1.0 + dist * 0.012 );
     // Ripples of three sizes that run across each other.
     vec2 A = texture2D( uNoise, q / 6.1 + o ).rg, B = texture2D( uNoise, q.yx / 3.3 - o * 1.7 ).gr, s = A + B - vec2( 0.93, 0.93 ); if ( ! LITE ) s += 0.7 * ( texture2D( uNoise, q / 1.45 + o.yx * 2.6 ).rg - vec2( 0.45, 0.47 ) ) * smoothstep( 60.0, 12.0, dist );
-    vec3 N = vec3( s.x * 0.34, 1.0, s.y * 0.34 ); float foam = 0.0, crest = 0.0; if ( pool ) { float f = vWorld.z * 0.62 + uTime * 1.5 + 0.8 * A.x; crest = smoothstep( 0.80, 1.0, sin( f ) ); N.z += 0.20 * cos( f ); }
+    s *= 1.0 + 0.5 * race; vec3 N = vec3( s.x * 0.34, 1.0, s.y * 0.34 ); float foam = 0.0, crest = 0.0; if ( pool ) { float f = vWorld.z * 0.62 + uTime * 1.5 + 0.8 * A.x; crest = smoothstep( 0.80, 1.0, sin( f ) ); N.z += 0.20 * cos( f ); }
     // White water: a broken hem at the shore, and rings and froth under a fall.
     if ( mode < 3.5 ) { foam = 0.55 * smoothstep( 0.50 + 0.30 * sin( uTime * 0.8 + 3.0 * A.y + q.x * 0.7 ), 0.0, t ) * smoothstep( 0.40, 0.62, 0.55 * A.x + 0.5 * B.y + 0.10 ); if ( pool ) foam = max( foam, crest * smoothstep( 0.42, 0.62, 0.5 * A.y + 0.5 * B.x + 0.12 ) * smoothstep( 6.0, 1.0, t ) + foam );
-        for ( int n = 0; n < ${FALLS.length}; n ++ ) { vec2 r = p - FALLS[ n ].xy; r.x = sign( r.x ) * max( 0.0, abs( r.x ) - FALLS[ n ].z ); float l = length( r ), R = FALLS[ n ].w; if ( l < R ) { float k = 1.0 - l / R; foam = max( foam, smoothstep( 0.62, 0.30, 1.0 - k * k + 0.55 * ( A.x - B.x ) + 0.1 * sin( l * 4.0 - uTime * 7.0 ) ) ); N.xz += r / max( l, 0.1 ) * 0.22 * k * sin( l * 4.0 - uTime * 7.0 ); } } }
-    N = normalize( N ); float facing = max( dot( N, V ), 0.0 ), fres = min( 0.62, 0.025 + 0.975 * pow( 1.0 - facing, 5.0 ) );
+        if ( race > 0.5 ) { float u = vUvw.y - uTime * 2.6, x = vMat.z / 18.0, k = 0.62 * texture2D( uNoise, vec2( u / 8.0, x / 1.5 ) ).r + 0.38 * texture2D( uNoise, vec2( ( u - uTime * 0.7 ) / 2.4, x / 0.7 + 0.3 ) ).g; foam = max( 0.85 * smoothstep( mix( 0.62, 0.43, churn ), mix( 0.74, 0.62, churn ), k ), 0.7 * smoothstep( 0.24, 0.02, t ) * smoothstep( 0.36, 0.56, k ) ); }
+        for ( int n = 0; n < ${FOAM.length}; n ++ ) { vec2 r = p - FALLS[ n ].xy; r.x = sign( r.x ) * max( 0.0, abs( r.x ) - FALLS[ n ].z ); float l = length( r ), R = FALLS[ n ].w; if ( l < R ) { float k = 1.0 - l / R; foam = max( foam, smoothstep( 0.62, 0.30, 1.0 - k * k + 0.55 * ( A.x - B.x ) + 0.1 * sin( l * 4.0 - uTime * 7.0 ) ) ); N.xz += r / max( l, 0.1 ) * 0.22 * k * sin( l * 4.0 - uTime * 7.0 ); } } }
+    N = normalize( N ); float facing = clamp( dot( N, V ), 0.0, 1.0 ), fres = min( 0.62, 0.025 + 0.975 * pow( 1.0 - facing, 5.0 ) );
     // The bed, seen through the ripples: sand and pebbles, or the pale floor of a pool, with the net of light that the waves throw on it.
-    float deep = mode > 3.5 ? 0.35 : vMat.w / 80.0, h = mode > 3.5 ? 0.35 : clamp( ( t - 0.17 ) * 0.42, 0.02, deep ), way = h * ( 1.0 + 0.8 * ( 1.0 - V.y ) ); vec2 at = p - V.xz / max( V.y, 0.28 ) * h * 0.72 + s * h * 0.55; vec4 g = texture2D( uNoise, at / 2.6 ); vec3 bed = tiled || mode > 3.5 ? vec3( 0.42, 0.48, 0.43 ) * ( 0.84 + 0.30 * g.r ) : mix( vec3( 0.30, 0.25, 0.16 ), vec3( 0.52, 0.45, 0.31 ), smoothstep( 0.25, 0.75, g.r ) ) * ( 0.70 + 0.5 * g.g );
+    float deep = mode > 3.5 ? 0.35 : vMat.w / 80.0, h = mode > 3.5 ? 0.35 : race > 0.5 ? deep * smoothstep( 0.0, 0.4, t ) : clamp( ( t - 0.17 ) * 0.42, 0.02, deep ), way = h * ( 1.0 + 0.8 * ( 1.0 - V.y ) ); vec2 at = p - V.xz / max( V.y, 0.28 ) * h * 0.72 + s * h * 0.55; vec4 g = texture2D( uNoise, at / 2.6 ); vec3 bed = tiled || mode > 3.5 ? vec3( 0.42, 0.48, 0.43 ) * ( 0.84 + 0.30 * g.r ) : mix( vec3( 0.30, 0.25, 0.16 ), vec3( 0.52, 0.45, 0.31 ), smoothstep( 0.25, 0.75, g.r ) ) * ( 0.70 + 0.5 * g.g );
     vec3 sun = light; if ( ! LITE ) { float c = abs( texture2D( uNoise, at / 3.1 + o * 2.0 ).g - texture2D( uNoise, at.yx / 2.7 - o * 2.3 ).g ); sun += uSunCol * SUNTONE * shadow * max( uSunDir.y, 0.0 ) * smoothstep( 0.10, 0.0, c ) * ( 0.45 * smoothstep( 0.05, 0.45, h ) ) * smoothstep( 80.0, 25.0, dist ); }
     vec3 clear = exp( - way * ( vec3( 1.0 ) - tone ) * ( tiled ? 2.3 : 3.0 ) ), body = tone * tone * ( tiled ? 0.45 : 0.36 ); vec3 c = bed * sun * clear + body * light * ( 1.0 - clear.g ) * ( 0.80 + 0.30 * ( A.y + B.y ) );
     // The sky, and near the horizon the trees round the water.
     vec3 r = reflect( - V, N ); r.y = abs( r.y ); vec3 sky = min( skyAt( r ), vec3( 2.2 ) ); if ( mode < 3.5 ) sky = mix( sky, vec3( 0.075, 0.115, 0.045 ) * light, 0.62 * smoothstep( 0.20, 0.03, r.y + 0.10 * ( A.x - 0.45 ) ) );
     c = mix( c, sky * vec3( 0.66, 0.80, 0.92 ), fres ); if ( ! LITE ) c += uSunCol * shadow * 2.2 * pow( max( dot( N, normalize( uSunDir + V ) ), 0.0 ), 260.0 ) * near;
+    if ( uNight > 0.02 ) c += uNight * ( mirrored( p, r, mode < 0.5 ? 1.0 : 0.0 ) * ( 0.17 + 0.95 * fres ) + ( mode < 0.5 || mode < 1.5 && ! LITE ? sunken( p, tone, t, A.x + B.y - 0.45 ) * ( 1.0 - fres ) * ( river ? 0.24 : 0.55 ) : vec3( 0.0 ) ) );
     return mix( c, vec3( 0.84, 0.90, 0.92 ) * light, clamp( foam, 0.0, 0.92 ) ) + ( body * 0.5 + 0.02 * tone ) * uNight * ( tiled || mode > 3.5 ? 0.42 : 0.20 );
 }
 // ---- rock: vMat = (kind, style, moss, light in the clefts). Grain and relief from the photograph textures/polyhaven/rock_face, seen from the side that
@@ -226,6 +263,11 @@ void main() {
         float on = clamp( 0.5 - t / max( w, 0.001 ), 0.0, 1.0 ), mean = vMat.y > 1.5 ? 0.30 : 0.34; on = mix( on, mean, smoothstep( 0.15, 0.9, w * ( vMat.y > 1.5 ? 12.0 : 0.8 ) ) ); if ( on < 0.5 && fract( 52.9829189 * fract( dot( gl_FragCoord.xy, vec2( 0.06711056, 0.00583715 ) ) ) ) >= on ) discard; c *= 0.85 + 0.25 * a.r; shine = 0.10; }
     else { c *= 0.86 + 0.20 * a.r; c *= 1.0 - 0.25 * smoothstep( 0.5, 0.8, texture2D( uNoise, vWorld.xz / 2.3 ).g ); }
     vec3 light = mix( uGround, uSky, 0.5 * N.y + 0.5 ) * 1.2 + uSunCol * SUNTONE * ( 0.07 + max( dot( N, uSunDir ), 0.0 ) * shadow ) + ( lamp * 1.7 + WARM * 0.012 + vec3( 0.024, 0.032, 0.050 ) ) * uNight + uFlash * vec3( 0.10, 0.075, 0.10 ) * ( 0.4 + 0.6 * max( N.y, 0.0 ) );
+#ifndef MOVER
+    if ( uStage > 0.0 && kind > 0.5 ) { vec3 q = vec3( vWorld.x - uCastle.x, vWorld.y - uCastle.y, vWorld.z - uCastle.z ); if ( abs( q.x ) < uCastle.w + 3.0 && abs( q.z ) < 19.0 && q.y > - 0.4 ) { float on = uStage * uNight; light = light * ( 1.0 - 0.80 * on ) + washed( q, N ) * 0.66 * on;
+        // The gilt of arches, gable, ridges and the rims of the roofs is lit from within: a light runs up along it.
+        if ( kind > 1.5 && kind < 2.5 && vTone.r > vTone.b * 2.0 ) glow += vec3( 1.0, 0.56, 0.16 ) * on * ( 0.34 + 0.40 * smoothstep( 0.2, 1.0, sin( q.y * 0.42 - uTime * 2.4 ) ) ); } }
+#endif
     light += headlights( vView, normalize( ( viewMatrix * vec4( N, 0.0 ) ).xyz ), 0.0 ); c = c * light + glow;
     if ( shine > ( LITE ? 0.09 : 0.0 ) ) { float g = 1.0 - max( dot( N, V ), 0.0 ), g2 = g * g; c += min( skyAt( reflect( - V, N ) ), vec3( 2.0 ) ) * tint * shine * ( 0.22 + 0.78 * g2 * g2 ); }
     gl_FragColor = vec4( c, 1.0 );
@@ -296,7 +338,7 @@ void main() {
     gl_FragColor = packDepthToRGBA( gl_FragCoord.z ); }`;
 
 export function createMaterials(T, plain) {
-    const P = [new T.Vector4(), ...PLAZAS.map(p => new T.Vector4(p.x, p.z, p.r, p.land))], col = (r, g, b) => ({ value: new T.Color(r, g, b) }), S = { uSunDir: { value: new T.Vector3(0, 1, 0) }, uSunCol: col(0, 0, 0), uSky: col(0.3, 0.3, 0.3), uGround: col(0.1, 0.1, 0.1), uHorizon: col(0.6, 0.6, 0.6), uZenith: col(0.2, 0.3, 0.6), uNight: { value: 0 }, uTime: { value: 0 }, uFlash: { value: 0 }, uPixels: { value: 800 }, uSoft: { value: 0 }, uWind: { value: new T.Vector3(0.83, 0.55, 1) }, uPlaza: { value: P } };
+    const P = [new T.Vector4(), ...PLAZAS.map(p => new T.Vector4(p.x, p.z, p.r, p.land))], col = (r, g, b) => ({ value: new T.Color(r, g, b) }), S = { uSunDir: { value: new T.Vector3(0, 1, 0) }, uSunCol: col(0, 0, 0), uSky: col(0.3, 0.3, 0.3), uGround: col(0.1, 0.1, 0.1), uHorizon: col(0.6, 0.6, 0.6), uZenith: col(0.2, 0.3, 0.6), uNight: { value: 0 }, uTime: { value: 0 }, uFlash: { value: 0 }, uStage: { value: 0 }, uBurst: { value: [0, 1, 2].map(() => new T.Vector4()) }, uBurstTone: { value: [0, 1, 2].map(() => new T.Vector3()) }, uCastle: { value: new T.Vector4(0, 0, 0, 0) }, uPixels: { value: 800 }, uSoft: { value: 0 }, uWind: { value: new T.Vector3(0.83, 0.55, 1) }, uPlaza: { value: P } };
     for (const k of ['uNoise', 'uSigns', 'uChartA', 'uChartB', 'uRock', 'uBones', 'uSheet', 'uFar']) S[k] = { value: null };
     const make = (name, vert, frag, defines = {}, more = {}) => new T.ShaderMaterial({ name: 'W2 park ' + name, uniforms: { ...T.UniformsUtils.merge([T.UniformsLib.fog, T.UniformsLib.lights]), ...S }, vertexShader: vert, fragmentShader: frag, lights: true, fog: true, vertexColors: true, defines: { ...(plain ? { PLAIN: 1 } : {}), ...defines }, ...more }), shade = (name, defines) => new T.ShaderMaterial({ name: 'W2 park shade ' + name, uniforms: S, vertexShader: SHADE_VERT, fragmentShader: SHADE_FRAG, side: T.DoubleSide, defines });
     return { shared: S, solid: make('solid', VERT, FRAG), mover: make('mover', VERT, FRAG, { MOVER: 1 }), leaf: make('leaf', LEAF_VERT, LEAF_FRAG, {}, { side: T.DoubleSide }), bulk: shade('solid', { THIN: 1 }), moving: shade('mover', { MOVER: 1 }), leafy: shade('leaf', { LEAFY: 1 }), ghost: new T.MeshBasicMaterial({ colorWrite: false, depthWrite: false }) };

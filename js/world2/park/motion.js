@@ -4,11 +4,12 @@
 import { TAU, clamp, ss, PLAZA, RIVER, SITE, KART_HALF } from './plan.js';
 import { land } from './land.js';
 import { tracks, sAt, poseAt } from './tracks.js';
+import { createParade, FLOATS, BONES, LENGTH } from './parade.js';
 const P = new Float64Array(13), Q = new Float64Array(13), sin = Math.sin, cos = Math.cos, hyp = Math.hypot;
 
 // ---- sizes the models share
 export const WHEEL = { r: 44, hub: 50, cabins: 28, turn: -1.15, period: 260 }, SHIP = { arm: 17, pivot: 21, turn: Math.PI / 2 }, SWING = { h: 21, r: 8.6, rope: 8.2, chairs: 28 }, TOWER = { h: 80, r: 3.2 }, CAROUSEL = { r: 13.5, rings: [[11.6, 14], [9.2, 11], [6.9, 8]] }, CUPS = { r: 12.5, tables: 3, cups: 4 }, HALL = { hx: 21, hz: 12.5, cars: 14 };
-export const TRAINS = { steel: { trains: 2, cars: 7, gap: 2.9 }, wood: { trains: 2, cars: 6, gap: 2.7 }, family: { trains: 1, cars: 6, gap: 1.95 }, flume: { trains: 9, cars: 1, gap: 0 }, mine: { trains: 2, cars: 6, gap: 2.15 }, train: { trains: 2, cars: 8, gap: 6.6, bogie: 2.1 }, kart: { trains: 9, cars: 1, gap: 0 } };
+export const TRAINS = { steel: { trains: 2, cars: 7, gap: 2.9 }, wood: { trains: 2, cars: 6, gap: 2.7 }, family: { trains: 1, cars: 6, gap: 1.95 }, flume: { trains: 11, cars: 1, gap: 0 }, mine: { trains: 2, cars: 6, gap: 2.15 }, train: { trains: 2, cars: 8, gap: 6.6, bogie: 2.1 }, kart: { trains: 9, cars: 1, gap: 0 } };
 
 // Writes the frame X, Y, Z, O of bone b into M.
 function put(M, b, X0, X1, X2, Y0, Y1, Y2, Z0, Z1, Z2, x, y, z) { const k = b * 12; M[k] = X0; M[k + 1] = Y0; M[k + 2] = Z0; M[k + 3] = x; M[k + 4] = X1; M[k + 5] = Y1; M[k + 6] = Z1; M[k + 7] = y; M[k + 8] = X2; M[k + 9] = Y2; M[k + 10] = Z2; M[k + 11] = z; }
@@ -40,7 +41,7 @@ export const speedOf = wave;
 // spin: small rides of the gaps [x, y, z, kind, phase] (layout.js).
 export function createMotion(spin = []) {
     const T = tracks(), L = land.level, list = [], add = (id, x, z, r, count, move, y = 0) => { const ride = { id, x, z, r, from: list.length ? list.at(-1).from + list.at(-1).count : 0, count, move, y }; list.push(ride); return ride; };
-    add('steel', -110, 1870, 190, 14, runner('steel', T)); add('wood', 152, 2104, 130, 12, runner('wood', T)); add('family', -262, 1512, 40, 6, runner('family', T)); add('flume', 186, 1850, 100, 9, runner('flume', T)); add('mine', 4, 2104, 44, 12, runner('mine', T)); add('train', -120, 1840, 640, 16, runner('train', T)); add('kart', -498, 1736, 120, 9, runner('kart', T));
+    add('steel', -110, 1870, 190, 14, runner('steel', T)); add('wood', 152, 2104, 130, 12, runner('wood', T)); add('family', -262, 1512, 40, 6, runner('family', T)); add('flume', 186, 1850, 100, 11, runner('flume', T)); add('mine', 4, 2104, 44, 12, runner('mine', T)); add('train', -120, 1840, 640, 16, runner('train', T)); add('kart', -498, 1736, 120, 9, runner('kart', T));
     { const p = PLAZA.ferris, y = L.ferris + WHEEL.hub, ax = sin(WHEEL.turn), az = cos(WHEEL.turn); add('wheel', p.x, p.z, 55, 1 + WHEEL.cabins, (t, M, b) => { const a = t / WHEEL.period * TAU; tippedAxis(M, b, p.x, y, p.z, a); for (let i = 0; i < WHEEL.cabins; i++) { const e = a + i / WHEEL.cabins * TAU, u = cos(e) * WHEEL.r, v = sin(e) * WHEEL.r; turned(M, b + 1 + i, p.x + az * u, y + v, p.z - ax * u, WHEEL.turn); } }, y); }
     { const p = PLAZA.carousel, y = L.carousel, N = CAROUSEL.rings; add('carousel', p.x, p.z, 16, 1 + N.reduce((s, r) => s + r[1], 0), (t, M, b) => { const a = -t * 0.42; turned(M, b, p.x, y, p.z, a); let k = b + 1; N.forEach(([r, n], j) => { for (let i = 0; i < n; i++) { const e = i / n * TAU + j * 0.31, c = -e - a, x = p.x + cos(c) * r, z = p.z + sin(c) * r; turned(M, k++, x, y + 1.35 + 0.34 * sin(t * 2.1 + i * 2.4 + j), z, a + e + Math.PI); } }); }, y); }
     { const p = PLAZA.teacups, y = L.teacups; add('cups', p.x, p.z, 16, 1 + CUPS.tables * (1 + CUPS.cups), (t, M, b) => { const a = t * 0.32; turned(M, b, p.x, y, p.z, a); let k = b + 1; for (let j = 0; j < CUPS.tables; j++) { const e = a + j / CUPS.tables * TAU, x = p.x + sin(e) * 6.7, z = p.z + cos(e) * 6.7, g = -t * 0.75 - j; turned(M, k++, x, y + 0.34, z, g); for (let i = 0; i < CUPS.cups; i++) { const f = g + i / CUPS.cups * TAU, r = 2.75; turned(M, k++, x + sin(f) * r, y + 0.42, z + cos(f) * r, t * (1.1 + 0.5 * sin(t * 0.13 + i + j * 3)) * (i % 2 ? 1 : -1)); } } }, y); }
@@ -50,8 +51,9 @@ export function createMotion(spin = []) {
     add('bumper', PLAZA.bumper.x, PLAZA.bumper.z, 26, HALL.cars, bumpers(L.bumper + 0.34), L.bumper);
     { const y = L.riverWater, n = 18; add('tubes', RIVER.x, RIVER.z, 70, n, (t, M, b) => { for (let i = 0; i < n; i++) { const e = i / n * TAU + t * 0.0105 + 0.05 * sin(i * 5.1), o = RIVER.wide / 2 + 2.6 * sin(i * 3.7 + t * 0.05); tipped(M, b + i, RIVER.x + cos(e) * (RIVER.rx - o), y + 0.03 * sin(t * 1.3 + i), RIVER.z + sin(e) * (RIVER.rz - o), t * 0.12 * (i % 2 ? 1 : -1) + i, 0.03 * sin(t * 1.1 + i * 2)); } }, y); }
     for (const [x, y, z, kind, phase] of spin) add('spin' + kind, x, z, 6, 1, (t, M, b) => kind === 2 ? tipped(M, b, x, y, z, phase, 0.75 * sin(t * 1.5 + phase)) : turned(M, b, x, y + (kind === 1 ? 0.5 + 0.5 * sin(t * 0.7 + phase) : 0), z, t * (kind === 1 ? 0.8 : 0.55) + phase), y);
+    const parade = createParade(); add('parade', -110, 1540, LENGTH / 4, FLOATS * BONES, (t, M, b) => parade.write(t, M, b));      // moved by index.js: it waits for people
     const bones = list.at(-1).from + list.at(-1).count, M = new Float32Array(Math.ceil(bones * 3 / 128) * 128 * 4);
-    return { list, bones, M, tracks: T, byId: Object.fromEntries(list.map(r => [r.id, r])), update(t, near = null) { for (const r of list) if (!near || near(r)) r.move(t, M, r.from); return M; } };
+    return { list, bones, M, parade, tracks: T, byId: Object.fromEntries(list.map(r => [r.id, r])), update(t, near = null) { for (const r of list) if (!near || near(r)) r.move(t, M, r.from); return M; } };
 }
 // The rotor of the wheel: turned by the way it faces, then about its own axle (z of the model).
 function tippedAxis(M, b, x, y, z, a) { const c = cos(WHEEL.turn), s = sin(WHEEL.turn), k = cos(a), n = sin(a); put(M, b, c * k, n, -s * k, -c * n, k, s * n, s, 0, c, x, y, z); }

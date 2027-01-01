@@ -11,6 +11,7 @@ import { water, bank, banks } from './shore.js';
 import { trees, shapes, FORMS } from './leaves.js';
 import { createMotion, WHEEL } from './motion.js';
 import { solids } from './solids.js';
+import { quays, placeOf } from './stations.js';
 import { heart } from './show.js';
 import { castleParts, beds } from './castle.js';
 import { landmarkParts } from './landmarks.js';
@@ -22,7 +23,7 @@ import { paintSigns } from './signs.js';
 // GROVE: trees come in smaller squares than things; the fine form of 48 m of wood (93,000 vertices) found no room between the others (PK11).
 export const CLASS = { GROUND: 0, RIDE: 1, THINGS: 2, TREES: 3, FLAT: 4 }, SQUARE = 48, GROVE = 24;
 let P = null, lit = null, table = null; export function forgetPark(all = true) { if (!all) { lit = null; return; } P = null; lit = null; table = null; forgetLayout(); }
-const HEIGHT = { shop: 17, saloon: 10, watertower: 12.5, mushroom: 7, cottage: 8, garage: 6, pod: 8.5, prism: 8, gazebo: 8, tiki: 7, court: 7, stall: 7, spin: 7.5, arch: 9, garland: 6, lamp: 7.5, garden: 5.5, topiary: 5.5, playground: 7, balloons: 6 };
+const HEIGHT = { lotus: 0.6, queue: 6.5, umbrella: 3, shop: 17, saloon: 10, watertower: 12.5, mushroom: 7, cottage: 8, garage: 6, pod: 8.5, prism: 8, gazebo: 8, tiki: 7, court: 7, stall: 7, spin: 7.5, arch: 9, garland: 6, lamp: 7.5, garden: 5.5, topiary: 5.5, playground: 7, balloons: 6 };
 // The list of all parts. Each: { box, kind, build(K, lod) }.
 function* parts() {
     if (table) return table; const out = [], L = layout(); yield; for (const t of tiles()) out.push({ kind: CLASS.GROUND, box: t.box, build: (K, lod) => tile(K, t.id, lod) }); for (const id of WATERS) out.push({ kind: CLASS.GROUND, box: waterBox(id), build: (K, lod) => water(K, id, lod) }); for (const m of marks()) out.push({ kind: CLASS.FLAT, box: m.box, build: (K, lod) => mark(K, m, lod) }); for (const b of banks()) out.push({ kind: CLASS.RIDE, box: b.box, build: (K, lod) => bank(K, b, lod) }); yield;
@@ -37,7 +38,7 @@ const local = (x, y, z, a) => { const c = Math.cos(a), s = Math.sin(a); return (
 const rgb = h => hex(h);
 // Floors one can stand on that belong to rides: platforms of stations, the round floors.
 const platforms = () => { const V = land.level, out = Object.values(M.STATION_AT).map(q => ({ x: q.x, z: q.z, a: q.a, hx: 18, hz: 2.4, y: q.y, ends: 1.6 })), disc = (p, r, y) => out.push({ x: p.x, z: p.z, hx: r, hz: r, r, a: 0, y }); disc(PLAZA.carousel, 15, V.carousel + 0.34); disc(PLAZA.tower, 7, V.tower + 0.2); disc(PLAZA.swing, 15, V.swing + 0.15); disc(PLAZA.teacups, 13, V.teacups + 0.3); { const p = PLAZA.bumper; out.push({ x: p.x, z: p.z, a: 0, hx: 23, hz: 14.4, y: V.bumper + 0.3 }); } { const p = PLAZA.ferris; out.push({ x: p.x, z: p.z, a: WHEEL.turn, hx: 13, hz: 4.6, y: V.ferris + 0.55, ends: 1.5 }); }
-    for (const q of M.quays()) { for (const s of [-1, 1]) out.push({ x: q.x, z: q.z + s * q.off, a: 0, hx: q.hx, hz: q.half, y: q.y }); for (const x of q.stairs) out.push({ x, z: q.z - q.off - q.half - q.h, a: 0, hx: q.wide / 2, hz: q.h, y: q.y, stairs: q.h }); } return out; };
+    for (const q of quays()) { for (const s of q.sides) { const [x, z] = placeOf(q, 0, s * q.off); out.push({ x, z, a: q.a, hx: q.hx, hz: q.half, y: q.y }); } for (const u of q.stairs) { const [x, z] = placeOf(q, u, -q.off - q.half - q.h); out.push({ x, z, a: q.a, hx: q.wide / 2, hz: q.h, y: q.y, stairs: q.h }); } } return out; };
 export const JOBS = {
     *start({ state }) { if (state) restore(state); return { value: true }; },
     // Everything the page needs to know: boxes, bodies, small rides, floors, lights, the ground as the layout left it.

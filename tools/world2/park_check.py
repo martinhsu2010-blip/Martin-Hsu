@@ -11,7 +11,11 @@
   solid    houses, stalls, rides and trees against a runner and the camera (--part)
   water    along the shore of every lake, pool and river: the edge one sees is within 0.3 m of the water one gets wet in, with coping or a bank outside of it
            everywhere; the water moves between two frames (--part)
-  live     every ride moves by itself; the train stops at both stations; the fireworks at their hour only; travel to the gate; English signs
+  live     every ride moves by itself; the train stops at both stations; the fireworks at their hours only; travel to the gate; English signs
+  show     at 19:30, 0:30 and 4:30 fireworks, searchlights, the light on the castle and the floats are there and move; at 12:00 none of them. Pauses between
+           bursts, a bang for each. The lake by the castle is lit and mirrors lights in several colours. A float waits for a player and for a car in its way, never moves one that stands beside it, bears no one off
+  station  on foot up the stairs of every station, along its deck to a gate and to its far end
+  queue    on foot through the line of every large ride, in at the front, twice round, out by the ride
   budget   draws, triangles, textures and frame time at the views of park_views.json against downtown on the same profile (phones: the plaza at most 1.25, any other at most 1.35)
   arrive   coming near for the first time and along the main street and the paths at 15 m/s: longest slice of work, bodies, overflow
   leave    four visits: nothing is left behind
@@ -269,8 +273,8 @@ def water(a, profile):
 LIVE = """async () => {
     const w = __VH.world2, out = {}, k = w.park, v = [-100, 17, 1500, -110, 17, 1610]; await C.view(v); const M = k.kit.motion.M, list = k.kit.motion.list, was = M.slice(), far = list.map(() => 0), stops = []; let clock = 0; const train = list.find(r => r.id === 'train'), b = train.from * 12; let lx = M[b + 3], lz = M[b + 11], still = 0;
     for (let i = 0; i < 9800; i++) { w.update(v[0], v[2], 0.05); clock += 0.05; list.forEach((r, j) => { if (i % 20) return; for (let q = r.from; q < r.from + r.count; q++) far[j] = Math.max(far[j], Math.hypot(...[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map(e => M[q * 12 + e] - was[q * 12 + e]))); }); const d = Math.hypot(M[b + 3] - lx, M[b + 11] - lz); lx = M[b + 3]; lz = M[b + 11]; if (d < 0.001) { if (++still === 60) stops.push([Math.round(lx), Math.round(lz)]); } else still = 0; if (i % 400 === 0) await C.wait(0); }
-    out.rides = Object.fromEntries(list.filter(r => !r.id.startsWith('spin')).map(r => [r.id, C.r(far[list.indexOf(r)])])); const spins = list.map((r, j) => [r.id, far[j]]).filter(r => r[0].startsWith('spin')); out.smallRides = [spins.length, C.r(Math.min(...spins.map(r => r[1])))]; out.trainStops = stops; out.stoodStill = list.filter((r, j) => far[j] < 0.05).map(r => r.id);
-    out.fireworks = {}; for (const h of [12, 20, 20.75, 21.25, 21.75]) { __VH.STATE.timeOfDay = h; for (let i = 0; i < 40; i++) w.update(v[0], v[2], 0.05); out.fireworks[h] = k.kit.show.fire.visible; }
+    out.rides = Object.fromEntries(list.filter(r => !r.id.startsWith('spin')).map(r => [r.id, C.r(far[list.indexOf(r)])])); const spins = list.map((r, j) => [r.id, far[j]]).filter(r => r[0].startsWith('spin')); out.smallRides = [spins.length, C.r(Math.min(...spins.map(r => r[1])))]; out.trainStops = stops; out.stoodStill = list.filter((r, j) => far[j] < 0.05 && r.id !== 'parade').map(r => r.id);
+    out.fireworks = {}; for (const h of [12, 18.9, 19.1, 23.9, 0.1, 4.9, 6]) { __VH.STATE.timeOfDay = h; for (let i = 0; i < 40; i++) w.update(v[0], v[2], 0.05); out.fireworks[h] = k.kit.show.fire.visible; }
     // Beside the track, the lines and the big wheels: boxes come and go with the cars.
     __VH.STATE.timeOfDay = 12; out.carts = {}; const B = __VH.physicsWorld.bodies; for (const [id, x, z] of [['kart', -498, 1650], ['train', 75, 2246], ['cups', -430, 1532], ['wood', 155, 2027]]) { const had = B.length; let most = 0; k.update(x, z, x, z, true, 0); const s = k.stats.bodiesMade; for (let i = 0; i < 1800; i++) { k.update(x, z, x, z, false, id === 'train' ? 0.27 : 0.05); most = Math.max(most, k.stats.carts); if (i % 400 === 0) await C.wait(0); } out.carts[id] = [most, k.stats.bodiesMade - s, B.length - had]; }
     k.update(v[0], v[2], v[0], v[2], true, 0);
@@ -282,8 +286,83 @@ def live(a, profile):
     ctx, page, errors, _ = session(a, profile, viewport=(320, 148))
     r = page.evaluate(LIVE)
     ctx.close()
-    ok = all(c[0] > 0 for c in r['carts'].values()) and not r['stoodStill'] and len({tuple(s) for s in r['trainStops']}) >= 2 and list(r['fireworks'].values()) == [False, False, True, True, False] and r['landmark'] and abs(r['travel'][2] - r['travel'][0]) < 6
+    ok = all(c[0] > 0 for c in r['carts'].values()) and not r['stoodStill'] and len({tuple(s) for s in r['trainStops']}) >= 2 and r['fireworks'] == {'12': False, '18.9': False, '19.1': True, '23.9': True, '0.1': True, '4.9': True, '6': False} and r['landmark'] and abs(r['travel'][2] - r['travel'][0]) < 6
     return ok and not errors, dict(**r, errors=errors[:3])
+
+
+SHOW = """async hours => {
+    const w = __VH.world2, k = w.park, kit = () => k.kit, R = await import('/js/world2/park/parade.js'), out = {}, wall = [-111, 24, 1575, -111, 24, 1628], bang = k.sound.bang; let bangs = 0; k.sound.bang = far => { bangs++; return bang(far); };
+    const canvas = document.getElementById('game-canvas'), flat = document.createElement('canvas').getContext('2d', {willReadFrequently: true}); flat.canvas.width = canvas.width; flat.canvas.height = canvas.height;
+    // The castle alone: what shines in front of it and behind it is left out, the sun stands still.
+    const shot = () => { const S0 = kit().show, hide = [...S0.meshes, kit().mover], was = hide.map(m => m.visible), t = S0.materials.map(m => m.visible); S0.materials.forEach(m => { m.visible = false; }); kit().mover.material.visible = false; C.set(wall); S.draw(); S0.materials.forEach((m, i) => { m.visible = t[i]; }); kit().mover.material.visible = true; void was; flat.drawImage(canvas, 0, 0); const a = Math.round(canvas.width * 0.35), b = Math.round(canvas.height * 0.3); return flat.getImageData(a, b, Math.round(canvas.width * 0.3), Math.round(canvas.height * 0.55)).data; };
+    for (const h of hours) {
+        C.hour(h); await C.view(wall, 90000); C.hour(h); for (let i = 0; i < 200; i++) w.update(wall[0], wall[2], 0.05); const F = kit().motion.parade.floats, s0 = kit().show.stats, was = F.map(f => [f.x, f.z]), b0 = s0.bursts, g0 = bangs, A = shot(); let shown = 1e9, visible = 0, beams = 0, n = 0; s0.longestPause = 0;
+        for (let i = 0; i < 1200; i++) { w.update(wall[0], wall[2], 0.05); shown = Math.min(shown, kit().motion.parade.stats.shown); visible += kit().show.fire.visible; beams += kit().show.beams.visible; n++; if (i === 40) { const B = shot(); let q = 0; for (let p = 0; p < A.length; p += 4) if (Math.abs(A[p] - B[p]) + Math.abs(A[p + 1] - B[p + 1]) + Math.abs(A[p + 2] - B[p + 2]) > 8) q++; out[h] = {castleChanges: C.r(q / (A.length / 4))}; } if (i % 200 === 0) await C.wait(0); }
+        Object.assign(out[h], {fireworks: C.r(visible / n), searchlights: C.r(beams / n), bursts: s0.bursts - b0, bangs: bangs - g0, longestPause: C.r(s0.longestPause), floats: shown, metres: F.map((f, i) => C.r(Math.hypot(f.x - was[i][0], f.z - was[i][1])))}); }
+    // The lake by the castle: how much of its surface is lit, and how much of that moves within a second. The same place at noon has neither lanterns' light nor streaks.
+    const lake = [-35, 12.2, 1702, -50, 11, 1650], part = () => { C.set(lake); S.draw(); flat.drawImage(canvas, 0, 0); return flat.getImageData(Math.round(canvas.width * 0.15), Math.round(canvas.height * 0.56), Math.round(canvas.width * 0.8), Math.round(canvas.height * 0.3)).data; };
+    for (const h of [22, 12]) { C.hour(h); await C.view(lake, 90000); C.hour(h); for (let i = 0; i < 80; i++) w.update(lake[0], lake[2], 0.05); const A = part(); for (let i = 0; i < 20; i++) w.update(lake[0], lake[2], 0.05); const B = part(); let lit = 0, moves = 0, tones = new Set(), n = A.length / 4; for (let p = 0; p < A.length; p += 4) { const m = Math.max(A[p], A[p + 1], A[p + 2]), l = Math.min(A[p], A[p + 1], A[p + 2]); if (m > 90) lit++; if (m > 60 && m - l > 40) tones.add([0, 1, 2].map(i => A[p + i] > (m + l) / 2 ? 1 : 0).join('')); if (Math.abs(A[p] - B[p]) + Math.abs(A[p + 1] - B[p + 1]) + Math.abs(A[p + 2] - B[p + 2]) > 24) moves++; } out['lake' + h] = {lit: C.r(lit / n), moves: C.r(moves / n), hues: tones.size, mirroredLights: kit().show.mirror.visible}; }
+    k.sound.bang = bang; return out;
+}"""
+
+YIELD = """async () => {
+    const {INPUT, PLAYER, physicsWorld} = __VH, w = __VH.world2, k = w.park, P = PLAYER.body.position, R = await import('/js/world2/park/parade.js'), G = await import('/js/world2/park/land.js'), out = {}; C.hour(22); await C.view([-104, 12, 1500, -110, 12, 1540]); C.hour(22);
+    const F = k.kit.motion.parade.floats, run = async n => { for (let i = 0; i < n; i++) { H.step(); if (i % 60 === 0) await C.wait(0); } }, on = (f, u, v) => [f.x + u * Math.cos(f.a) + v * Math.sin(f.a), f.z - u * Math.sin(f.a) + v * Math.cos(f.a)], rel = f => { const x = P.x - f.x, z = P.z - f.z; return [x * Math.cos(f.a) - z * Math.sin(f.a), x * Math.sin(f.a) + z * Math.cos(f.a)]; }, pick = () => F.reduce((b, f) => f.v > 0.9 && Math.abs(f.z - 1525) < Math.abs(b.z - 1525) ? f : b, F[0]);
+    INPUT.joyX = INPUT.joyY = 0; H.b.position.set(-100, 60, 1380); { const y = C.floor(-100, 1392); C.car(-100, 1392, 0, 0, y); C.stop?.(); }
+    // Before it: it comes up, waits, and goes on once the player has left.
+    { const f = pick(), [x, z] = on(f, 0, 14); C.foot(x, z, 0, G.groundAt(x, z), false); await run(20); const a = [P.x, P.y, P.z]; await run(1500); const [u, v] = rel(f); out.before = {moved: C.r(Math.hypot(P.x - a[0], P.z - a[2])), sank: C.r(a[1] - P.y), stands: f.v === 0, metresLeft: C.r(v - R.HALF[2]), aside: C.r(u)}; const s = f.s; const [p, q] = [P.x + 9.4 * Math.cos(f.a), P.z - 9.4 * Math.sin(f.a)]; C.foot(p - 4.7 * Math.cos(f.a) * 1, q + 4.7 * Math.sin(f.a) * 1, 0, G.groundAt(p, q), false); await run(600); out.before.wentOn = C.r(((f.s - s) + R.LENGTH) % R.LENGTH); }
+    // Beside it while it goes by: not touched.
+    { const f = pick(), [x, z] = on(f, 2.6, 9); C.foot(x, z, 0, G.groundAt(x, z), false); await run(20); const a = [P.x, P.z], s = f.s; await run(1100); out.beside = {moved: C.r(Math.hypot(P.x - a[0], P.z - a[1])), itWent: C.r(((f.s - s) + R.LENGTH) % R.LENGTH)}; }
+    // Running against its side and its back for 5 s: a wall; one can leave again.
+    out.against = []; for (const [u, v, name] of [[4, 0, 'side'], [0, -6.5, 'back'], [0, 7.5, 'front']]) { const f = pick(), [x, z] = on(f, u, v); C.foot(x, z, 0, G.groundAt(x, z), false); let in_ = 9, low = 9; for (let i = 0; i < 300; i++) { C.face(f.x, f.z); INPUT.joyY = -1; H.step(); const [a, b] = rel(f); in_ = Math.min(in_, Math.max(Math.abs(a) - R.HALF[0], Math.abs(b) - R.HALF[2])); low = Math.min(low, P.y - 1.22 - C.floor(P.x, P.z, P.y)); if (i % 60 === 0) await C.wait(0); } const b0 = [P.x, P.z]; const [e, g] = on(f, u * 5, v * 5); for (let i = 0; i < 120; i++) { C.face(e, g); INPUT.joyY = -1; H.step(); } INPUT.joyY = 0; out.against.push([name, C.r(in_), C.r(low), C.r(Math.hypot(P.x - b0[0], P.z - b0[1]))]); }
+    // Put on its deck: it waits and does not bear one off. Then a car left standing in the lane.
+    { const f = pick(), y = f.y + 2 * R.HALF[1]; C.foot(f.x, f.z, 0, y, false); await run(30); const a = [P.x, P.z]; await run(300); out.onTop = {moved: C.r(Math.hypot(P.x - a[0], P.z - a[1])), stands: f.v === 0, over: C.r(P.y - 1.22 - y)}; C.foot(-100, 1440, 0, G.groundAt(-100, 1440), false); }
+    { const f = pick(), [x, z] = on(f, 0.6, 16), b = H.b; C.car(x, z, f.a + 0.4, 0, G.groundAt(x, z), false); C.stop?.(); await run(90); const a = [b.position.x, b.position.z]; await run(1500); const dx = b.position.x - f.x, dz = b.position.z - f.z; out.car = {moved: C.r(Math.hypot(b.position.x - a[0], b.position.z - a[1])), stands: f.v === 0, metresFromMiddle: C.r(Math.hypot(dx, dz))}; }
+    out.yields = k.kit.motion.parade.stats.yields; out.floatBodies = k.stats.floats; const had = physicsWorld.bodies.filter(b => b.park === -2).length; C.hour(12); __VH.STATE.timeOfDay = 12; for (let i = 0; i < 300; i++) w.update(-104, 1520, 1 / 30); out.bodiesByNightAndDay = [had, physicsWorld.bodies.filter(b => b.park === -2).length]; return out;
+}"""
+
+
+def show(a, profile):
+    ctx, page, errors, _ = session(a, profile, viewport=(480, 222))
+    hours = page.evaluate(SHOW, [19.5, 0.5, 4.5, 12])
+    y = page.evaluate(YIELD)
+    ctx.close()
+    day, lake, lake12 = hours.pop('12'), hours.pop('lake22'), hours.pop('lake12')
+    night = all(r['fireworks'] == 1 and r['searchlights'] == 1 and r['bursts'] >= 55 and r['bangs'] == r['bursts'] and 0 < r['longestPause'] <= 4 and r['castleChanges'] > 0.25 and r['floats'] >= 4 and min(r['metres']) > 3 for r in hours.values())
+    noon = day['fireworks'] == day['searchlights'] == day['bursts'] == day['bangs'] == day['floats'] == 0 and day['castleChanges'] < 0.02 and max(day['metres']) == 0
+    waits = y['before']['moved'] < 0.05 and y['before']['stands'] and y['before']['metresLeft'] > 0.5 and y['before']['wentOn'] > 2 and y['beside']['moved'] < 0.05 and all(q[1] > 0.1 and q[2] > -0.3 and q[3] > 1.5 for q in y['against']) and y['onTop']['stands'] and y['onTop']['moved'] < 0.1 and y['car']['moved'] < 0.1 and y['car']['stands'] and y['bodiesByNightAndDay'][1] == 0
+    water_ = lake['lit'] > 0.15 and lake['moves'] > 0.25 and lake['hues'] >= 5 and lake['mirroredLights'] and not lake12['mirroredLights']
+    return night and noon and waits and water_ and not errors, dict(lake=lake, lakeAtNoon=lake12, night=hours, noon=day, floats=y, errors=errors[:3])
+
+
+QUEUE = """async () => {
+    const {INPUT, PLAYER} = __VH, P = PLAYER.body.position, G = await import('/js/world2/park/land.js'), {layout} = await import('/js/world2/park/layout.js'), {QUEUE: Q, LANE: W} = await import('/js/world2/park/things.js'), rows = [], S = () => __VH.world2.park.kit.solids; await C.view([-100, 20, 1500, -100, 18, 1560]);
+    // The signs' places from the layout the worker made: this page plans it once more, from the ground as it is.
+    const L = layout().items.filter(i => i[0] === 'queue');
+    for (const [, x, y, z, a, args] of L) { const at = (u, v) => [x + u * Math.cos(a) + v * Math.sin(a), z - u * Math.sin(a) + v * Math.cos(a)], e = Q.hx - Q.gap / 2, way = [[-Q.hx - 1.4, W], [-Q.hx, W], [e, W], [e, 0], [-e, 0], [-e, -W], [e, -W], [Q.hx + 1.4, -W]].map(p => at(...p)), [sx, sz] = way[0]; await C.view([sx, y + 3, sz, x, y + 1, z]); C.foot(sx, sz, a, G.floorAt(sx, sz) ?? y); let k = 0, n = 1, step = 0, ly = P.y; for (; k < 1500 && n < way.length; k++) { const p = way[n]; C.face(...p); INPUT.joyY = -0.6; H.step(); if (Math.hypot(P.x - p[0], P.z - p[1]) < 0.35) n++; if (k > 20) step = Math.max(step, Math.abs(P.y - ly)); ly = P.y; if (k % 60 === 0) await C.wait(0); } INPUT.joyY = 0; rows.push([args.ride, args.land, n === way.length, Math.round(k / 60), C.r(step)]); }
+    return rows;
+}"""
+
+
+def queue(a, profile):
+    ctx, page, errors, _ = session(a, profile, viewport=(320, 148))
+    rows = page.evaluate(QUEUE)
+    ctx.close()
+    return len(rows) >= 14 and all(r[2] and r[4] < 0.25 for r in rows) and not errors, dict(columns='ride, land, came through, seconds, highest step', rows=rows, errors=errors[:3])
+
+
+STATION = """async () => {
+    const {INPUT, PLAYER} = __VH, P = PLAYER.body.position, G = await import('/js/world2/park/land.js'), {layout} = await import('/js/world2/park/layout.js'), M = await import('/js/world2/park/machines.js'), {quays, placeOf} = await import('/js/world2/park/stations.js'), rows = []; await C.view([-100, 20, 1500, -100, 18, 1560]); layout(); M.parts();
+    for (const q of quays()) for (const u of q.stairs) { const back = -q.off - q.half, end = u > 0 ? -q.hx + 1 : q.hx - 1, way = [[u, back - q.h * 2 - 1.2], [u, back - q.h * 2], [u, back + 0.75], [end, back + 0.75]].map(p => placeOf(q, ...p)), [sx, sz] = way[0]; await C.view([sx, q.y + 3, sz, q.x, q.y, q.z]); C.foot(sx, sz, 0, G.floorAt(sx, sz) ?? q.y - q.h); const from = P.y; let k = 0, n = 1, step = 0, ly = P.y, on = 0; for (; k < 1800 && n < way.length; k++) { const p = way[n]; C.face(...p); INPUT.joyY = -0.6; H.step(); if (Math.hypot(P.x - p[0], P.z - p[1]) < 0.35) { n++; if (n === 3) on = P.y; } if (k > 20) step = Math.max(step, Math.abs(P.y - ly)); ly = P.y; if (k % 60 === 0) await C.wait(0); } INPUT.joyY = 0; rows.push([q.id, n === way.length, Math.round(k / 60), C.r(on - from), C.r(P.y - on), C.r(q.h), C.r(step)]); }
+    return rows;
+}"""
+
+
+def station(a, profile):
+    ctx, page, errors, _ = session(a, profile, viewport=(320, 148))
+    rows = page.evaluate(STATION)
+    ctx.close()
+    return len(rows) == 7 and all(r[1] and 0.5 < r[3] < r[5] + 0.35 and abs(r[4]) < 0.05 and r[6] < 0.25 for r in rows) and not errors, dict(columns='station, came through, seconds, climbed, level along the deck, height of the deck, highest step', rows=rows, errors=errors[:3])
 
 
 # From the air one sees the whole park at once: these are reported, the limit is for the places one walks to.
@@ -389,7 +468,7 @@ def shots(a, profile):
     return not errors, dict(out=a.out, views=eyes(a), errors=errors[:3])
 
 
-GATES = dict(off=off, walk=walk, drive=drive, joints=joints, solid=solid, water=water, live=live, budget=budget, arrive=arrive, leave=leave, black=black, offline=offline, shots=shots)
+GATES = dict(off=off, walk=walk, drive=drive, joints=joints, solid=solid, water=water, live=live, show=show, queue=queue, station=station, budget=budget, arrive=arrive, leave=leave, black=black, offline=offline, shots=shots)
 
 
 def main():

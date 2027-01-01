@@ -4,7 +4,8 @@ import { SHORES, CASTLE, TAU, PLAZA, along, LINES, STATIONS, POOL } from './plan
 import { land, groundAt } from './land.js';
 import { MAKE } from './things.js';
 import { GATE_SOLIDS, HOTEL_SOLIDS, MANSION_SOLIDS, STAND_SOLIDS, THEATRE_SOLIDS, MAZE } from './houses.js';
-import { supports, STATION_AT, SLIDES, quays, bridges } from './machines.js';
+import { supports, STATION_AT, SLIDES, bridges } from './machines.js';
+import { quays, placeOf, gatesOf, boothAt, BOOTH } from './stations.js';
 import { WHEEL, SHIP, HALL } from './motion.js';
 import { landmarkSolids } from './landmarks.js';
 import { stones } from './shore.js';
@@ -27,7 +28,10 @@ export function solids(L) {
     { const p = PLAZA.bumper, X = HALL.hx, Z = HALL.hz; for (const s of [-1, 1]) { put(p.x, V.bumper + 0.3, p.z + s * Z, X, 0.14, 0.8); put(p.x + s * X, V.bumper + 0.3, p.z, 0.14, Z, 0.8); for (let i = 0; i < 6; i++) put(p.x + (i / 5 * 2 - 1) * (X + 1.6), V.bumper, p.z + s * (Z + 1.7), 0.25, 0.25, 5); } }
     for (const a of [-3, 3]) for (const b of [-4, 4]) put(SLIDES.x + a, V.river, SLIDES.z + b, 0.3, 0.3, 20); for (const s of [-1, 1]) put(POOL.x + s * POOL.hx, V.pool - 1.5, POOL.z + 5, 0.6, POOL.hz * 0.75, 1.8); put(POOL.x, V.pool - 1.5, POOL.z + POOL.hz + 0.5, POOL.hx, 1.1, 4.4);
     // Under the platforms, so that one takes the stairs; the rails of the bridges.
-    for (const q of quays()) for (const s of [-1, 1]) put(q.x, q.y - q.h, q.z + s * q.off, q.hx, q.half, q.h - 0.45); for (const q of quays()) for (const x of q.stairs) for (const s of [-1, 1]) put(x + s * q.wide / 2, q.y - q.h, q.z - q.off - q.half - q.h * 0.85, 0.05, q.h * 0.85, q.h + 0.8);
+    for (const q of quays()) {
+        const at = (u, v, y, hx, hz, h) => { const [x, z] = placeOf(q, u, v); put(x, y, z, hx, hz, h, q.a); }, foot = q.y - q.h; for (const s of q.sides) at(0, s * q.off, foot, q.hx, q.half, q.h - 0.45); for (const u of q.stairs) for (const s of [-1, 1]) at(u + s * q.wide / 2, -q.off - q.half - q.h * 0.85, foot, 0.05, q.h * 0.85, q.h + 0.8);
+        // The rail along the track with its open gates, the rail behind and the booth.
+        for (const s of q.sides) { for (const [a, b] of gatesOf(q)) at((a + b) / 2, s * (q.off - q.half + 0.24), q.y, (b - a) / 2, 0.05, 1.05); if (s > 0) at(0, q.off + q.half - 0.12, q.y, q.hx, 0.05, 1.0); } if (q.half > 1.5) at(...boothAt(q), q.y, BOOTH.hx, BOOTH.hz, 2.2); }
     for (const b of bridges()) for (let i = 0; i < 4; i++) { const u = (i / 4 + 0.125) * 2 - 1; for (const s of [-1, 1]) group(b.x, b.y + b.arch * (1 - u * u), b.z, b.a, [[u * b.hx, s * (b.hz - 0.08), b.hx / 4, 0.08, 1.05]]); }
     for (const st of STATIONS) { const q = STATION_AT[st.id]; if (q) for (let i = 0; i < 6; i++) for (const s of [-1, 1]) group(q.x, q.y, q.z, q.a, [[(i / 5 * 2 - 1) * 17.4, s * 1.9, 0.15, 0.15, 4]]); } void along; void LINES;
     return Float32Array.from(out);

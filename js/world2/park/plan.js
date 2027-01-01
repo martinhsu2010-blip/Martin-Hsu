@@ -86,8 +86,9 @@ export const SITE = Object.fromEntries(SITES.map(s => [s.id, s]));
 export function offSite(s, x, z) { const u = Math.abs(x - s.x), v = Math.abs(z - s.z); if (s.box) { const a = u - s.hx, b = v - s.hz; return a > 0 && b > 0 ? hyp(a, b) : Math.max(a, b); } const q = hyp(u / s.hx, v / s.hz); return (q - 1) * Math.min(s.hx, s.hz) * (q < 1 ? 1 : hyp(u, v) / (q * Math.min(s.hx, s.hz) || 1)); }
 // ---- the landmarks (stage A2): the castle at the end of the main street, its front to the north; the figure of Twinkle in the garden behind it;
 // a mountain for the frontier, rocks for the lagoon. Falls: [x, z of the foot, half width, reach of the foam], along x.
-export const CASTLE = { x: -111, z: 1628, hx: 35, hz: 17 }, HEART = { x: -136, z: 1658 }, FALLS = [[-364, 1858.6, 3.2, 5], [-355, 1878.8, 2.4, 4], [8, 2074.4, 4, 6]];
-export const FIREWORKS = { x: -35, z: 1668, from: 20.5, to: 21.5 };      // hours of the game
+export const CASTLE = { x: -111, z: 1628, hx: 35, hz: 17 }, HEART = { x: -136, z: 1658 }, FALLS = [[-364, 1858.6, 3.2, 5], [-355, 1878.8, 2.4, 4], [8, 2074.4, 4, 6]], WASH = [150.5, 1877, 5, 5.5];      // WASH: where the logs plunge into their lake
+// The show: from 19:00 to 05:00 over midnight (hours of the game). The fireworks rise behind the castle, seen from the main street.
+export const NIGHT = { from: 19, to: 5 }, FIREWORKS = { x: CASTLE.x, z: CASTLE.z + 88 };
 
 // ---- how far a place is from paths, roads and rails: pieces of all lines by squares of 16 m.
 const CELL = 16, NX = Math.ceil((BOX[2] - BOX[0]) / CELL), NZ = Math.ceil((BOX[3] - BOX[1]) / CELL), REACH = 28;
