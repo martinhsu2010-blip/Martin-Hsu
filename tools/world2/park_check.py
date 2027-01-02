@@ -95,8 +95,12 @@ GROUND = """async ids => { const {buildGround} = await import('/js/world2/bay/gr
 
 
 def off(a, profile):
-    rows, files, ground, new = {}, {}, {}, a.browser.new_context
-    for side in ('main', 'head'):
+    rows, files, ground, loads, new = {}, {}, {}, 0, a.browser.new_context
+    # main itself holds 274 objects after most loads and a few more after some: as in east_check.py, when that count is the only difference
+    # both sides are loaded again and the least count of each is compared. Every other value has to be right each time.
+    order = ['main', 'head']
+    while order:
+        side, loads = order.pop(0), loads + 1
         seen = []
 
         def patched(**kw):
@@ -107,14 +111,18 @@ def off(a, profile):
         try:
             served = subprocess.run(['git', 'diff', '--name-only', '--diff-filter=M', gc.merge_base(), '--', 'js'], capture_output=True, text=True, check=True).stdout.split()
             ctx, page, errors, _ = gc.session(a, profile, '?palace=0', viewport=(480, 222), serve={f: gc.merge_base() for f in served} if side == 'main' else None)
-            rows[side] = dict(**page.evaluate(STATE), files=len(set(seen)), errors=errors[:2])
-            files[side] = sum('/world2/park/' in u for u in seen)
+            row = dict(**page.evaluate(STATE), files=len(set(seen)), errors=errors[:2])
+            row['sceneObjects'] = min(row['sceneObjects'], rows.get(side, row)['sceneObjects'])
+            rows[side] = row
+            files[side] = max(files.get(side, 0), sum('/world2/park/' in u for u in seen))
             if side == 'head':
                 without = page.evaluate(ROUND)
             ground[side] = Counter(page.evaluate(GROUND, LAWNS))      # last: it plans the city once more, in the game's own modules
             ctx.close()
         finally:
             a.browser.new_context = new
+        if side == 'head' and loads < 8 and [k for k in rows['main'] if rows['head'][k] != rows['main'][k]] == ['sceneObjects']:
+            order = ['main', 'head']
     ctx, page, errors, _ = session(a, profile)
     with_ = page.evaluate(ROUND)
     ctx.close()
@@ -123,7 +131,7 @@ def off(a, profile):
     changed = [t for t in ((ground['main'] - ground['head']) + (ground['head'] - ground['main'])).elements()]
     elsewhere, blocks = [t for t in changed if t.split(' ', 1)[0] not in LAWNS], sorted({t.split(' ', 1)[0] for t in changed})
     lawns = dict(reason='lawns of Bay City now end inside of their kerb, for everyone (they lay on I14-I18)', blocks=blocks, triangles=len(changed), changedElsewhere=len(elsewhere), of=sum(ground['head'].values()), examples=elsewhere[:3])
-    return not different and not elsewhere and not any(files.values()) and not moved and len(without) == len(with_), dict(different=[d[0] for d in different], sample=different[:3], parkFilesLoaded=files, values=len(rows['main']), placesOutside=len(with_), changedOutside=len(moved), examples=moved[:4], intendedDifference=lawns, errors=errors[:3])
+    return not different and not elsewhere and not any(files.values()) and not moved and len(without) == len(with_), dict(different=[d[0] for d in different], sample=different[:3], parkFilesLoaded=files, loads=loads, values=len(rows['main']), placesOutside=len(with_), changedOutside=len(moved), examples=moved[:4], intendedDifference=lawns, errors=errors[:3])
 
 
 WALK = """async ([part, parts]) => {
