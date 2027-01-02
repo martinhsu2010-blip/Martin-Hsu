@@ -1,0 +1,42 @@
+// T-060 stage D: the short sounds of what the player does himself at the stalls and in the haunted house. All made of ./synth.js.
+import { hiss, tone, rush, noise, dice } from './synth.js';
+export function createSfx(audio) {
+    const r = dice(5), stats = { played: 0, last: null }; let out = null, of = null, low = null;
+    const on = () => audio?.ctx?.state === 'running' && !(typeof document !== 'undefined' && document.hidden);
+    function bus() { const c = audio.ctx; if (of !== c) { of = c; out = c.createGain(); out.gain.value = 0.8; const k = c.createDynamicsCompressor(); k.threshold.value = -10; k.ratio.value = 6; out.connect(k); k.connect(c.destination); } return [c, out, c.currentTime + 0.005]; }
+    const S = {
+        pop: (c, o, t) => { tone(c, o, t, { f: 420, f1: 130, long: 0.09, level: 0.5, slide: 0.06, attack: 0.002 }); rush(c, o, t, { type: 'bandpass', f: 1700, f1: 600, long: 0.07, level: 0.7, attack: 0.001 }); },
+        click: (c, o, t) => rush(c, o, t, { type: 'highpass', f: 3000, long: 0.025, level: 0.22, buffer: hiss(c), attack: 0.001 }),
+        hit: (c, o, t) => { for (const [f, l] of [[1320, 0.14], [1980, 0.07], [3520, 0.03]]) tone(c, o, t, { f, long: 0.42, level: l, attack: 0.002 }); rush(c, o, t, { type: 'bandpass', f: 900, long: 0.05, level: 0.5, attack: 0.001 }); },
+        gold: (c, o, t) => [1046, 1318, 1568, 2093].forEach((f, i) => tone(c, o, t + i * 0.07, { f, long: 0.5, level: 0.12, wave: 'triangle', attack: 0.003 })),
+        wood: (c, o, t) => { rush(c, o, t, { type: 'bandpass', f: 520, q: 2.5, long: 0.06, level: 0.8, attack: 0.001 }); tone(c, o, t, { f: 210, f1: 150, long: 0.07, level: 0.14, attack: 0.001 }); },
+        clink: (c, o, t) => { for (const [f, l] of [[2640, 0.12], [4180, 0.06], [6310, 0.025]]) tone(c, o, t, { f: f * (0.97 + 0.06 * r()), long: 0.22, level: l, attack: 0.001 }); },
+        throw: (c, o, t) => rush(c, o, t, { type: 'bandpass', f: 500, f1: 1500, q: 1.2, long: 0.24, level: 0.28, attack: 0.07 }),
+        tick: (c, o, t) => tone(c, o, t, { f: 1250, long: 0.045, level: 0.09, wave: 'triangle', attack: 0.001 }), go: (c, o, t) => tone(c, o, t, { f: 880, long: 0.5, level: 0.16, wave: 'triangle' }),
+        bell: (c, o, t) => [0, 0.16, 0.32].forEach(q => { for (const [f, l] of [[1760, 0.11], [2640, 0.05], [4700, 0.02]]) tone(c, o, t + q, { f, long: 0.5, level: l, attack: 0.002 }); }),
+        win: (c, o, t) => [[523, 0], [659, 0.11], [784, 0.22], [1046, 0.33], [784, 0.46], [1046, 0.57]].forEach(([f, q], i) => { tone(c, o, t + q, { f, long: i === 5 ? 0.8 : 0.2, level: 0.13, wave: 'triangle', attack: 0.005 }); tone(c, o, t + q, { f: f / 2, long: 0.2, level: 0.08, attack: 0.005 }); }),
+        stamp: (c, o, t) => { tone(c, o, t, { f: 120, f1: 60, long: 0.14, level: 0.55, attack: 0.002 }); rush(c, o, t, { type: 'lowpass', f: 900, long: 0.08, level: 0.7, attack: 0.001 }); [1318, 1760].forEach((f, i) => tone(c, o, t + 0.16 + i * 0.1, { f, long: 0.4, level: 0.08, wave: 'triangle' })); },
+        coin: (c, o, t) => { for (const [q, f] of [[0, 1975], [0.07, 2637]]) { tone(c, o, t + q, { f, long: 0.3, level: 0.09, wave: 'triangle', attack: 0.001 }); tone(c, o, t + q, { f: f * 2.4, long: 0.1, level: 0.03, attack: 0.001 }); } },
+        bite: (c, o, t) => { for (let i = 0; i < 5; i++) rush(c, o, t + i * 0.018 + 0.01 * r(), { type: 'bandpass', f: 1400 + 1700 * r(), q: 1.5, long: 0.03, level: 0.34, buffer: hiss(c), at: r(), attack: 0.001 }); rush(c, o, t + 0.26, { type: 'lowpass', f: 420, long: 0.09, level: 0.24 }); rush(c, o, t + 0.52, { type: 'lowpass', f: 380, long: 0.09, level: 0.18 }); },
+        soft: (c, o, t) => { rush(c, o, t, { type: 'lowpass', f: 900, f1: 300, long: 0.14, level: 0.34, attack: 0.02 }); rush(c, o, t + 0.34, { type: 'lowpass', f: 380, long: 0.09, level: 0.18 }); },
+        sip: (c, o, t) => { rush(c, o, t, { type: 'bandpass', f: 900, f1: 1900, q: 2.5, long: 0.7, level: 0.24, attack: 0.12 }); for (let i = 0; i < 7; i++) tone(c, o, t + 0.1 + i * 0.08, { f: 260 + 200 * r(), f1: 480, long: 0.05, level: 0.05 }); tone(c, o, t + 0.95, { f: 190, f1: 120, long: 0.12, level: 0.12 }); },
+        shutter: (c, o, t) => { rush(c, o, t, { type: 'bandpass', f: 3200, f1: 1900, long: 0.05, level: 0.6, attack: 0.001 }); rush(c, o, t + 0.09, { type: 'bandpass', f: 2200, long: 0.05, level: 0.4, attack: 0.001 }); tone(c, o, t + 0.14, { f: 3800, f1: 7800, long: 0.5, level: 0.014 }); },
+        // The manor.
+        slam: (c, o, t) => { tone(c, o, t, { f: 90, f1: 34, long: 0.9, level: 0.9, slide: 0.3, attack: 0.002 }); rush(c, o, t, { type: 'lowpass', f: 700, f1: 90, long: 0.8, level: 1.3, attack: 0.002 }); for (let i = 0; i < 3; i++) tone(c, o, t + 0.05 + i * 0.05, { f: 1900 + i * 420, long: 0.08, level: 0.03 }); },
+        creak: (c, o, t) => { for (let i = 0; i < 26; i++) { const q = i / 26, f = 300 + 260 * Math.sin(q * 3.1) + 60 * r(); rush(c, o, t + q * 1.5 + 0.03 * r(), { type: 'bandpass', f, q: 14, long: 0.045, level: 1.1, at: r() * 2, attack: 0.002 }); } },
+        shriek: (c, o, t) => { for (const [f, d] of [[880, 0], [932, 9], [1244, -12], [1318, 6]]) { tone(c, o, t, { f, f1: f * 1.9, slide: 0.28, long: 1.15, level: 0.085, wave: 'sawtooth', attack: 0.012, detune: d }); } rush(c, o, t, { type: 'bandpass', f: 2600, f1: 1100, q: 1.2, long: 1.0, level: 0.5, buffer: hiss(c), attack: 0.01 }); tone(c, o, t, { f: 110, f1: 38, long: 0.8, level: 0.8, slide: 0.4, attack: 0.002 }); },
+        gasp: (c, o, t) => { rush(c, o, t, { type: 'bandpass', f: 500, f1: 1500, q: 2.2, long: 1.2, level: 0.34, attack: 0.5 }); tone(c, o, t, { f: 311, f1: 294, long: 1.8, level: 0.05, attack: 0.5 }); tone(c, o, t, { f: 330, f1: 349, long: 1.8, level: 0.04, attack: 0.5 }); },
+        skitter: (c, o, t) => { for (let i = 0; i < 30; i++) rush(c, o, t + i * 0.035 + 0.02 * r(), { type: 'bandpass', f: 3800 + 2400 * r(), q: 5, long: 0.014, level: 0.5, buffer: hiss(c), at: r(), attack: 0.001 }); },
+        bones: (c, o, t) => { for (let i = 0; i < 12; i++) tone(c, o, t + i * 0.055 + 0.02 * r(), { f: 620 + 900 * r(), long: 0.05, level: 0.13, wave: 'triangle', attack: 0.001 }); },
+        heart: (c, o, t) => { for (const q of [0, 0.24]) tone(c, o, t + q, { f: 72, f1: 40, long: 0.2, level: q ? 0.4 : 0.6, attack: 0.008 }); },
+        step: (c, o, t) => { rush(c, o, t, { type: 'lowpass', f: 420, long: 0.07, level: 0.16, attack: 0.004 }); tone(c, o, t, { f: 95, f1: 60, long: 0.06, level: 0.05, attack: 0.003 }); },
+        gong: (c, o, t) => { for (const [f, l, d] of [[131, 0.3, 3], [262, 0.14, 2.6], [311, 0.12, 2.2], [392, 0.07, 1.8], [525, 0.04, 1.2]]) tone(c, o, t, { f, long: d, level: l, attack: 0.004 }); },
+        laugh: (c, o, t) => { for (let i = 0; i < 6; i++) { const f = 210 - i * 14; tone(c, o, t + i * 0.19, { f, f1: f * 0.72, long: 0.16, level: 0.16, wave: 'sawtooth', attack: 0.015 }); rush(c, o, t + i * 0.19, { type: 'bandpass', f: 760, q: 3, long: 0.14, level: 0.55, attack: 0.02 }); } },
+        fanfare: (c, o, t) => [[392, 0], [392, 0.14], [392, 0.28], [523, 0.42], [659, 0.70], [784, 0.98]].forEach(([f, q], i) => { for (const k of [1, 1.5]) tone(c, o, t + q, { f: f * k, long: i === 5 ? 1.2 : 0.24, level: 0.07, wave: 'sawtooth', attack: 0.02 }); })
+    };
+    return {
+        stats, play(name) { stats.last = name; if (!on() || !S[name]) return; stats.played++; const [c, o, t] = bus(); S[name](c, o, t); },
+        // What hangs in the air of the manor as long as one is in it. k: 0 to 1.
+        air(k) { if (!on()) { return; } const [c] = bus(); if (!low || low.c !== c) { if (k <= 0) return; const g = c.createGain(), s = c.createBufferSource(), f = c.createBiquadFilter(), L = [s]; s.buffer = noise(c); s.loop = true; f.type = 'bandpass'; f.frequency.value = 170; f.Q.value = 3; g.gain.value = 0; s.connect(f); f.connect(g); g.connect(out); const sway = c.createOscillator(), by = c.createGain(); sway.frequency.value = 0.09; by.gain.value = 60; sway.connect(by); by.connect(f.frequency); L.push(sway); for (const [q, l] of [[55, 0.10], [55.7, 0.10], [82.4, 0.05], [87.3, 0.028]]) { const o = c.createOscillator(), h = c.createGain(); o.frequency.value = q; h.gain.value = l; o.connect(h); h.connect(g); L.push(o); } for (const o of L) o.start(); low = { c, g, L }; } low.g.gain.setTargetAtTime(k * 0.9, c.currentTime, 0.6); if (k <= 0) { const was = low; low = null; setTimeout(() => { try { for (const o of was.L) o.stop(); was.g.disconnect(); } catch (_) { /* closed */ } }, 2600); } }
+    };
+}

@@ -32,6 +32,15 @@
            at the parade, eyes up at the fireworks; fewer children at night; the picture of the crowd counted
   cities   stage C: the crowd of every city, thirty seconds and more of it, with the people's code of the merge base and with this one: the same to the last digit
   crowded  stage C: budget with everybody there, in the plaza, beside and in a line, on a deck and from a seat, against a peopled downtown: on phones at most 1.25 in the plaza, in a line and riding, 1.35 elsewhere
+  money    stage D: a ticket, too little cash (a free day pass, in the same press), the pass, food and games for nothing with an empty purse, the booth by keyboard, touch and
+           gamepad; an older save and a damaged one; the whole stamp card and its rewards; all of it there after a reload
+  eat      every dish (--part): bought, eaten to the end bite by bite, on foot again
+  games    the duck gallery and the rings at every stall, by keyboard, touch and gamepad: shot, hit, counted, prize, away
+  manor    the haunted manor: through all rooms and out of the other end, each fright once; gentle and driven off by the lantern; left from every room in the midst of a fright
+  spots    the six photo spots: pose, picture, the prize for all of them
+  broken   a journey, lost graphics, the park gone, a reload in the midst of each: nothing left behind, on foot and solid
+  sound    fireworks computed offline: delay and loss by distance, whistle that climbs, deep blow, crackle, echo, four kinds unlike; organ, coaster, water, crowd, manor by place
+  doing    budget of every activity against downtown: on phones at most 1.25
   seats    budget from the seat of every ride (--part): frame time at most 1.25 of downtown on phones
   shots    pictures of every view to --out (--size, --hours)
   (film    frames of every ride from the seat to --out, for the video of a pull request; boarding: the same of a line that gets into its ride)
@@ -763,7 +772,201 @@ def boarding(a, profile):
     return not errors, dict(frames=n, errors=errors[:3])
 
 
-GATES = dict(line=line, folk=folk, cities=cities, crowded=crowded, boarding=boarding, off=off, walk=walk, drive=drive, joints=joints, solid=solid, water=water, live=live, show=show, queue=queue, station=station, budget=budget, arrive=arrive, leave=leave, black=black, offline=offline, ride=ride, spins=spins, cut=cut, seats=seats, shots=shots, film=film)
+# ---- stage D: things to do, sound
+# Y.hero: the three ways to the same button; Y.pad: one button of the pad while an activity has it (play.js reads the pad itself).
+PLAYER_ = """async () => { const w = __VH.world2, P = __VH.PLAYER.body.position, R = Z.R, Y = window.Y = {R, W: w.park.wallet, get play() { return R.play; }, get plays() { return w.park.kit?.plays || []; }}; await Z.load(); for (let i = 0; i < 400 && !Y.plays.length; i++) { S.tick(60); await C.wait(10); } S.scan = false;
+    Y.run = async s => { const n = Math.round(s * 30); for (let i = 0; i < n; i++) { if (i >= n - 1 || i % 45 === 22) S.tick(33.4); else w.update(P.x, P.z, 1 / 30); if (i % 15 === 0) await C.wait(0); } };
+    Y.key = code => { dispatchEvent(new KeyboardEvent('keydown', {code, bubbles: true, cancelable: true})); dispatchEvent(new KeyboardEvent('keyup', {code})); };
+    const button = on => ({pressed: !!on, touched: !!on, value: on ? 1 : 0}); Y.pad = n => { const set = d => { Z.pads = [{id: 'test', index: 0, connected: true, mapping: 'standard', axes: [0, 0, 0, 0], buttons: Array.from({length: 17}, (_, i) => button(i === d)), timestamp: performance.now()}]; w.update(P.x, P.z, 1 / 30); }; set(-1); set(n); set(-1); Z.pads = []; w.update(P.x, P.z, 1 / 30); };
+    Y.tap = el => { const q = el.getBoundingClientRect(), x = q.x + q.width / 2, y = q.y + q.height / 2, top = document.elementFromPoint(x, y); if (q.height < 40 || !el.contains(top)) throw Error('cannot be touched: ' + (el.id || el.textContent) + ' under ' + (top?.id || top?.className)); el.click(); };
+    Y.main = how => how === 'pad' ? Y.pad(0) : how === 'touch' ? Y.tap(document.getElementById('w2-ride-main')) : Y.key('KeyF');
+    Y.pick = (n, how) => { const M = Y.play.panel, L = [...M.E.root.querySelectorAll('button')].filter(b => b.offsetParent); if (how === 'touch') return Y.tap(L[n]); if (how === 'pad') { for (let i = 0; i < n; i++) Y.pad(13); return Y.pad(0); } Y.key('Digit' + (n + 1)); };
+    Y.off = how => { if (how === 'pad') Y.pad(1); else if (how === 'touch') Y.tap(Y.play.panel.menuOpen ? [...Y.play.panel.E.root.querySelectorAll('button')].filter(b => b.offsetParent).at(-1) : document.getElementById('w2-ride-skip')); else Y.key('KeyE'); };
+    Y.to = async p => { const z = p.zones[0], y = z.y ?? C.floor(z.x, z.z); await C.view([z.x, y + 1.6, z.z, z.x + 4, y + 1.5, z.z + 4], 90000); await C.foot(z.x, z.z, 0, y, false); __VH.PLAYER.group.visible = true; for (let i = 0; i < 12 && R.prompt?.post !== p; i++) { w.update(P.x, P.z, 1 / 30); if (i % 4 === 3) S.tick(33); } return R.prompt?.post === p; };
+    Y.begin = async (p, how = 'key') => { const offered = await Y.to(p); S.tick(33); if (!offered) return false; Z.press(how); for (let i = 0; i < 90 && !(Y.play.step === 'run' && Y.play.fade < 0.02); i++) { w.update(P.x, P.z, 1 / 30); if (i % 8 === 0) { S.tick(33); await C.wait(4); } } return Y.play.on === p; };
+    Y.end = async () => { for (let i = 0; i < 60 && R.phase === 'play'; i++) w.update(P.x, P.z, 1 / 30); S.tick(33); S.tick(33); return {phase: R.phase, left: !Y.play.on}; };
+    Y.cash = v => { __VH.STATE.cash = v; }; Y.fresh = () => { __VH.SAVE.park = undefined; }; Y.near = (id, n = 0) => Y.plays.filter(p => p.id === id)[n]; return Y.plays.length; }"""
+
+
+def playing(a, profile, viewport=(844, 390)):
+    ctx, page, errors, _ = session(a, profile, viewport=viewport)
+    page.evaluate(RIDER)
+    page.evaluate(PLAYER_)
+    return ctx, page, errors
+
+
+MONEY = """async () => { const o = {}, W = Y.W, R = Y.R, kept = () => JSON.parse(localStorage.getItem(globalThis.__VH_W2_ACTIVE ? 'vh_save_w2' : 'vh_save'));
+    // A save from before this stage: nothing of the park in it, and nothing of it is lost.
+    const S0 = __VH.SAVE, before = JSON.stringify({...S0, park: undefined, cash: 0}); o.old = {hadNone: !('park' in S0) || S0.park !== undefined, cash: W.cash, stamps: W.stamps.length, pass: W.pass};
+    Y.fresh(); Y.cash(100); const r = await Z.board('cups', 'key'); o.ticket = {phase: r.phase, cash: W.cash, fare: W.fare('cups'), pass: W.pass}; R.abort(true);
+    // Too little: aboard all the same, with a pass for nothing; then no ride costs any more.
+    Y.fresh(); Y.cash(2); const q = await Z.board('steel', 'touch'); o.poor = {phase: q.phase, cash: W.cash, pass: W.pass, hours: Math.round(W.left() / 36e5)}; R.abort(true); Y.cash(500); const s = await Z.board('ship', 'pad'); o.pass = {phase: s.phase, cash: W.cash}; R.abort(true);
+    // An empty purse, food and games: on the house. Nothing ever refuses.
+    Y.fresh(); Y.cash(0); await Y.begin(Y.plays.find(p => p.sign === 'popcorn')); Y.pick(0); await Y.run(0.4); o.food = {state: Y.play.now.state, cash: W.cash}; Y.off(); await Y.end(); await Y.begin(Y.near('toss')); Y.pick(0); await Y.run(0.5); o.game = {state: Y.play.now.state, cash: W.cash}; Y.off(); await Y.end(); await Y.begin(Y.near('manor')); o.manor = {state: Y.play.now?.state, cash: W.cash, pass: W.pass}; Y.off(); await Y.end();
+    // At the booth: the card; the pass for the price, or for nothing.
+    for (const [name, cash, how] of [['rich', 300, 'touch'], ['none', 10, 'key'], ['pad', 300, 'pad']]) { Y.fresh(); Y.cash(cash); await Y.to(Y.near('tickets')); S.tick(33); Z.press(how); await Y.run(0.2); const open = Y.play.panel.cardOpen; if (how === 'touch') Y.tap(Y.play.panel.E.card.querySelector('button')); else if (how === 'pad') Z.press('pad'); else Y.key('KeyF'); await Y.run(0.2); o['booth ' + name] = {open, cash: W.cash, pass: W.pass, phase: R.phase}; if (Y.play.panel.cardOpen) Y.play.card(false); }
+    Y.cash(777); W.pay(7); const now = kept(); o.kept = {cash: now.cash, pass: now.park.until > Date.now(), rest: JSON.stringify({...now, park: undefined, cash: 0}) === before, shown: document.getElementById('hud-cash').textContent};
+    // What may stand in a save by mistake does not stop anything.
+    for (const bad of [null, 5, 'x', [], {until: 'x', stamps: 'no', prizes: [], photos: {}}, {until: -1, stamps: ['steel', 'steel', 'nothing'], best: null}]) { __VH.SAVE.park = bad; if (W.admit('steel').price > 100 || !Array.isArray(W.stamps) || W.stamps.length > 1) o.broken = JSON.stringify(bad); }
+    Y.fresh(); return o; }"""
+AGAIN_ = """() => ({cash: __VH.STATE.cash, park: __VH.SAVE.park?.stamps, pass: __VH.world2.park.wallet.pass, gold: __VH.SAVE.park?.gold, prizes: __VH.SAVE.park?.prizes, owned: __VH.SAVE.owned, jumps: __VH.SAVE.jumps})"""
+
+
+def money(a, profile):
+    ctx, page, errors = playing(a, profile)
+    first = page.evaluate(AGAIN_)
+    o = page.evaluate(MONEY)
+    # All the fields of the card one after the other, through the wallet; the rewards; a reload.
+    card = page.evaluate("""async () => { const {STAMPS, REWARDS} = await import('/js/world2/park/wallet.js'), {RIDES} = await import('/js/world2/park/rides.js'); Y.fresh(); Y.cash(0); const got = []; for (const id of STAMPS) { const r = Y.play.stamp(id); if (r.rewards.length) got.push([r.count, r.rewards.length]); if (Y.play.stamp(id)) got.push('twice'); } const ids = new Set(__VH.world2.park.kit.posts.map(p => p.id)); return {got, cash: Y.W.cash, gold: Y.W.pass, prizes: __VH.SAVE.park.prizes, unreachable: STAMPS.filter(id => id !== 'manor' && !ids.has(id)), without: [...ids].filter(id => !STAMPS.includes(id))}; }""")
+    page.reload(wait_until='domcontentloaded')
+    page.wait_for_function('window.firstFrame?.done && !!window.__VH?.world2?.park')
+    again = page.evaluate(AGAIN_)
+    ctx.close()
+    ok = (o['old'] == {'hadNone': True, 'cash': 5213, 'stamps': 0, 'pass': None}) and o['ticket']['phase'] == 'ride' and o['ticket']['cash'] == 100 - o['ticket']['fare'] and not o['ticket']['pass'] and o['poor'] == {'phase': 'ride', 'cash': 2, 'pass': 'day', 'hours': 24} and o['pass'] == {'phase': 'ride', 'cash': 500}
+    ok = ok and o['food'] == {'state': 'eat', 'cash': 0} and o['game'] == {'state': 'play', 'cash': 0} and o['manor'] == {'state': 'walk', 'cash': 0, 'pass': 'day'} and o['booth rich'] == {'open': True, 'cash': 240, 'pass': 'day', 'phase': 'foot'} and o['booth none'] == {'open': True, 'cash': 10, 'pass': 'day', 'phase': 'foot'} and o['booth pad'] == {'open': True, 'cash': 240, 'pass': 'day', 'phase': 'foot'}
+    ok = ok and o['kept'] == {'cash': 770, 'pass': True, 'rest': True, 'shown': '770'} and 'broken' not in o and card['got'] == [[5, 1], [12, 1], [21, 1]] and card['gold'] == 'gold' and card['cash'] == 1100 and not card['unreachable'] and not card['without'] and again['cash'] == 1100 and len(again['park']) == 21 and again['pass'] == 'gold' and again['owned'] == first['owned'] == ['SUPER'] and again['jumps'] == first['jumps']
+    return ok and not errors, dict(rows=o, card=card, reload=again, errors=errors[:3])
+
+
+EAT = """async ([part, parts]) => { const {MENU, FOOD} = await import('/js/world2/park/toys.js'), rows = [], hows = ['key', 'touch', 'pad'], done = new Set(); let n = 0; for (const sign of Object.keys(MENU)) { const P = Y.plays.find(p => p.sign === sign); for (const [i, id] of MENU[sign].entries()) { if (done.has(id)) continue; done.add(id); if (n++ % parts !== part) continue; const how = hows[n % 3], r = {id, sign, how}; rows.push(r); if (!P) { r.ok = false; r.why = 'no stall'; continue; } const cash = Y.W.cash; r.begun = await Y.begin(P, how); const from = Y.play.stand.slice(); if (!r.begun) { r.ok = false; continue; } Y.pick(i, how); await Y.run(0.4); r.paid = cash - Y.W.cash; r.item = Y.play.now?.item; const M = Y.play.ACTS.meal, seen = new Set(); let t = 0; for (; t < 40 && Y.R.phase === 'play'; t += 0.2) { if (M.state === 'eat' && t % 2 < 0.2 && (!r.presses || !document.getElementById('w2-ride-main').hidden)) { Y.main(how); r.presses = (r.presses || 0) + 1; } await Y.run(0.2); seen.add(M.left.toFixed(2)); } r.seconds = +t.toFixed(1); r.bites = M.bites; r.shapes = seen.size; r.after = await Z.away(true); r.moved = +Math.hypot(r.after.at[0] - from[0], r.after.at[1] - from[2]).toFixed(2); r.ok = r.presses >= 1 && r.paid === FOOD[id][1] && r.item === id && r.bites === FOOD[id][2] && r.shapes >= 3 && Z.stood(r.after) && r.moved < 0.5; } } return rows; }"""
+
+
+def eat(a, profile):
+    ctx, page, errors = playing(a, profile)
+    rows = page.evaluate(EAT, list(part(a)))
+    ctx.close()
+    return bool(rows) and all(r['ok'] for r in rows) and not errors, dict(part=a.part, eaten=[r['id'] for r in rows], bad=[r for r in rows if not r['ok']], example=rows[:1], errors=errors[:3])
+
+
+# The gallery aims by turning the head at the nearest target, leading it; the other game waits for the right strength. And once each without a hit: a prize all the same? no: a word.
+GAMES_ = """async () => { const o = {}, w = __VH.world2, P = __VH.PLAYER.body.position, hows = ['key', 'touch', 'pad'];
+    for (const [n, post] of Y.plays.filter(p => p.id === 'gallery').entries()) { const how = hows[n % 3], begun = await Y.begin(post, how), G = Y.play.now, row = o['gallery ' + n] = {how, begun, ducks: G?.list.length}, cash = Y.W.cash; if (!begun) continue; Y.pick(0, how); await Y.run(0.3); row.paid = cash - Y.W.cash; const L = Y.play.look, eye = Y.play.host.eye; let t = 0; for (; t < 45 && G.state === 'play'; t += 1 / 30) { let best = null, d0 = 9; for (const q of G.list) { if (!q.on) continue; const x = q.x + (q.v || 0) * 0.16 * (q.kind === 2 ? 1 : 1), d = Math.abs(x) - q.kind; if (Math.abs(x) < 2.2 && d < d0) { d0 = d; best = [x, q.y + 0.1]; } } if (best) { const dx = best[0], dz = 2.62 + 1 - eye[2], dy = best[1] - eye[1]; L.yaw = Math.atan2(-dx, dz); L.pitch = Math.atan2(dy, Math.hypot(dx, dz)); if (Math.round(t * 30) % 16 === 0) Y.main(how); } w.update(P.x, P.z, 1 / 30); if (Math.round(t * 30) % 45 === 0) { S.tick(33); await C.wait(0); } } Object.assign(row, {seconds: Math.round(t), fired: G.fired, hits: G.hits, points: G.points, state: G.state, toy: !!G.toy}); Y.off(how); Object.assign(row, await Y.end()); row.prizes = Object.keys(__VH.SAVE.park?.prizes || {}).length; row.walked = (await Z.away(true)).walked; G.hits = G.fired = 0; }
+    for (const [n, post] of Y.plays.filter(p => p.id === 'toss').entries()) { const how = hows[(n + 1) % 3], begun = await Y.begin(post, how), G = Y.play.now, row = o['toss ' + n] = {how, begun}; if (!begun) continue; Y.pick(0, how); await Y.run(0.6); let t = 0; for (; t < 60 && G.state === 'play'; t += 1 / 30) { Y.play.look.yaw = 0; const goal = (await import('/js/world2/park/games.js')).marks?.[0]; if (G.left && Math.abs(G.power - (Array.isArray(goal) ? goal[0] : goal ?? 0.5)) < 0.03) Y.main(how); w.update(P.x, P.z, 1 / 30); if (Math.round(t * 30) % 45 === 0) { S.tick(33); await C.wait(0); } } Object.assign(row, {seconds: Math.round(t), thrown: G.thrown, hits: G.hits, points: G.points, state: G.state}); Y.off(how); Object.assign(row, await Y.end()); row.walked = (await Z.away(true)).walked; G.hits = G.thrown = 0; }
+    o.prizes = __VH.SAVE.park.prizes; o.best = __VH.SAVE.park.best; return o; }"""
+
+
+def games(a, profile):
+    ctx, page, errors = playing(a, profile, (568, 320))
+    o = page.evaluate(GAMES_)
+    ctx.close()
+    prizes, best = o.pop('prizes'), o.pop('best')
+    g, t = [r for k, r in o.items() if k.startswith('gallery')], [r for k, r in o.items() if k.startswith('toss')]
+    ok = len(g) >= 3 and len(t) >= 4 and all(r['begun'] and r['phase'] == 'foot' and r['left'] and r['walked'] >= 1.2 for r in g + t) and all(r['state'] == 'menu' for r in g + t) and all(r['hits'] >= 8 and r['points'] >= 11 and r['seconds'] < 40 and r['paid'] == 5 for r in g) and all(r['hits'] >= 1 and r['thrown'] == 6 for r in t)
+    return ok and sum(prizes.values()) >= 5 and not errors, dict(rows=o, prizes=prizes, best=best, errors=errors[:3])
+
+
+MANOR_ = """async () => { const o = {}, w = __VH.world2, P = __VH.PLAYER.body.position, {WAY, SCARES, ROOMS, free} = await import('/js/world2/park/manor.js'), post = Y.near('manor'), I = __VH.INPUT; Y.fresh(); Y.cash(50);
+    const through = async (gentle, drive) => { Y.play.host.calm = gentle; const r = {begun: await Y.begin(post, gentle ? 'touch' : 'key'), cash: Y.W.cash, hidden: !w.park.kit.group.visible}, M = Y.play.now; let i = 1, t = 0, heard = {...Y.play.sfx.stats}, widest = 0, black = 1; for (; t < 150 && Y.R.phase === 'play'; t += 1 / 30) { const [x, z] = WAY[Math.min(i, WAY.length - 1)], dx = x - M.at.x, dz = z - M.at.z; if (i < WAY.length - 1 && Math.hypot(dx, dz) < 0.3) { i++; continue; } let d = Math.atan2(dx, dz) - Y.play.look.yaw; d = Math.atan2(Math.sin(d), Math.cos(d)); Y.play.look.yaw += Math.max(-0.2, Math.min(0.2, d)); I.joyActive = true; I.joyX = 0; I.joyY = Math.abs(d) < 0.4 ? -1 : 0; if (drive && M.now && M.now.S.id !== 'party' && M.now.t > 0.4 && !M.now.off) Y.main('key'); if (!free(M.at.x, M.at.z) && M.at.z > 2) widest++; w.update(P.x, P.z, 1 / 30); if (Math.round(t * 30) % 25 === 0) { S.tick(33); await C.wait(0); } } I.joyActive = false; I.joyY = 0; Object.assign(r, {seconds: Math.round(t), scares: Object.keys(M.scares).length, skipped: M.skipped, inWalls: widest, phase: Y.R.phase, out: C.r(Math.hypot(P.x - post.out[0], P.z - post.out[2])), stamp: Y.W.stamps.includes('manor'), after: await Z.away(true)}); r.back = w.park.kit.group.visible; return r; };
+    o.through = await through(false, false); o.gentle = await through(true, true);
+    // Out of any room, by each of the ways, also in the middle of a fright.
+    const places = [[0, 5, 'key'], [0, 20, 'touch'], [3.1, 30, 'pad'], [12, 33.3, 'key'], [20.8, 31.5, 'touch'], [22.3, 22, 'pad'], [22.3, 9, 'key']]; o.leave = []; for (const [x, z, how] of places) { Y.play.host.calm = false; const begun = await Y.begin(post), M = Y.play.now; M.go(x, z); await Y.run(0.5); const fright = M.now?.S.id, t0 = C.r(M.now?.t || 0); S.tick(33); Y.off(how); const e = await Y.end(), q = await Z.away(true); o.leave.push({x, z, how, begun, fright, ...e, ok: begun && !!fright && e.phase === 'foot' && Z.stood(q, true)}); }
+    // The switch for the gentle way, inside.
+    await Y.begin(post); const was = Y.play.host.calm; Y.key('KeyC'); o.key = Y.play.host.calm !== was; Y.tap(document.getElementById('w2-ride-comfort')); o.touch = Y.play.host.calm === was; Y.pad(2); o.pad = Y.play.host.calm !== was; o.kept = localStorage.getItem('vh_park_gentle'); Y.off(); await Y.end(); o.rooms = ROOMS.length; o.names = SCARES.length; o.frights = new Set(o.leave.map(r => r.fright)).size; return o; }"""
+
+
+def manor(a, profile):
+    ctx, page, errors = playing(a, profile)
+    o = page.evaluate(MANOR_)
+    ctx.close()
+    ok = all(r['begun'] and r['scares'] == 7 and not r['inWalls'] and r['phase'] == 'foot' and r['out'] < 4 and r['stamp'] and r['hidden'] and r['back'] and r['after']['walked'] >= 1.5 for r in (o['through'], o['gentle'])) and o['through']['cash'] == 41 and o['gentle']['skipped'] >= 5 and all(r['ok'] for r in o['leave']) and o['frights'] == 7 and o['key'] and o['touch'] and o['pad']
+    return ok and not errors, dict(rows=o, errors=errors[:3])
+
+
+SPOTS = """async () => { const rows = [], hows = ['key', 'touch', 'pad']; for (const [n, post] of Y.plays.filter(p => p.id === 'snap').entries()) { const how = hows[n % 3], r = {id: post.snap.id, how, begun: await Y.begin(post, how)}; rows.push(r); const M = Y.play.now; if (!r.begun) continue; const was = M.pose_; if (how === 'pad') Y.pad(15); else Y.key('ArrowRight'); r.pose = M.pose_ !== was; S.tick(33); Y.main(how); for (let i = 0; i < 40 && Y.R.phase === 'play'; i++) await Y.run(0.2); for (let i = 0; i < 20 && !Y.R.hud.photoOpen; i++) { S.tick(33); await C.wait(20); } r.picture = Y.R.hud.photoOpen; const im = document.querySelector('#w2-ride-photo canvas'); r.image = im ? [im.width, im.height] : null; Y.R.hud.photo(null); r.kept = __VH.SAVE.park.photos.includes(r.id); r.after = await Z.away(true); r.ok = r.pose && r.picture && r.image?.[0] > 200 && r.kept && Z.stood(r.after, true); } return {rows, prizes: __VH.SAVE.park.prizes}; }"""
+
+
+def spots(a, profile):
+    ctx, page, errors = playing(a, profile)
+    o = page.evaluate(SPOTS)
+    ctx.close()
+    return len(o['rows']) == 6 and all(r.get('ok') for r in o['rows']) and o['prizes'].get('owl3') == 1 and not errors, dict(**o, errors=errors[:3])
+
+
+# Interrupted: a journey, a car, lost graphics, a reload, a letting go of the page; nothing of an activity is left.
+BROKEN = """async () => { const o = {}, w = __VH.world2, P = __VH.PLAYER.body.position, T = w.PLACES.teleports.find(t => t.id === 'PARK'), state = () => ({phase: Y.R.phase, on: !!Y.play.on, menu: Y.play.panel.menuOpen, near: C.r(__VH.camera.near), fov: __VH.camera.fov, body: !document.body.classList.contains('w2-riding'), group: (w.park.kit?.group.visible ?? true) && !__VH.scene.children.some(q => !q.visible && /^W2 (resort|west|coast|bay)$/.test(q.name))}), go = (x, z, h = 0) => { __VH.teleportTo(x, z, h); for (let i = 0; i < 6; i++) S.tick(33); };
+    const fine = async inPark => ({...state(), ...await Z.away(inPark)});
+    for (const [name, id] of [['gallery', 'gallery'], ['toss', 'toss'], ['food', 'food'], ['manor', 'manor'], ['snap', 'snap']]) { const ok = await Y.begin(Y.near(id)); if (id === 'gallery' || id === 'toss' || id === 'food') Y.pick(0); await Y.run(0.6); go(T.x, T.z, T.h); o['journey from ' + name] = {begun: ok, there: Math.hypot(P.x - T.x, P.z - T.z) < 14, ...await fine(false)}; }
+    await Y.to(Y.near('manor')); Z.press('key'); w.update(P.x, P.z, 1 / 30); go(T.x, T.z, T.h); o['journey while it begins'] = {begun: true, there: true, ...await fine(false)};
+    await Y.begin(Y.near('manor')); await Y.run(0.5); go(140, 24); for (let i = 0; i < 400 && w.park.state !== 'idle'; i++) { w.update(P.x, P.z, 1 / 30); await C.wait(2); } o['journey far away'] = {begun: true, there: w.park.state === 'idle', ...await fine(false)};
+    for (const id of ['manor', 'gallery']) { go(T.x, T.z, T.h); await Z.load(); for (let i = 0; i < 400 && !Y.plays.length; i++) { S.tick(60); await C.wait(10); } const ok = await Y.begin(Y.near(id)); await Y.run(0.4); const gl = __VH.renderer.getContext().getExtension('WEBGL_lose_context'), c = __VH.renderer.domElement; await new Promise(r => { c.addEventListener('webglcontextlost', () => setTimeout(r, 30), {once: true}); gl.loseContext(); }); const now = state(); await new Promise(r => { c.addEventListener('webglcontextrestored', () => setTimeout(r, 30), {once: true}); gl.restoreContext(); }); for (let i = 0; i < 300 && w.park.state !== 'ready'; i++) { S.tick(33); await C.wait(20); } o['graphics lost in ' + id] = {begun: ok, there: now.phase === 'foot', ...await fine(true)}; }
+    for (let i = 0; i < 400 && !Y.plays.length; i++) { S.tick(60); await C.wait(10); } const again = await Y.begin(Y.near('manor')); o['once more afterwards'] = {begun: again, there: true, ...(Y.off(), await Y.end(), await fine(true))}; return o; }"""
+
+
+def broken(a, profile):
+    ctx, page, errors = playing(a, profile, (480, 300))
+    o = page.evaluate(BROKEN)
+    page.evaluate("async () => { await Y.begin(Y.near('manor')); await Y.run(0.5); }")
+    page.reload(wait_until='domcontentloaded')
+    page.wait_for_function('window.firstFrame?.done && !!window.__VH?.world2 && !!__VH.PLAYER.mixer')
+    page.evaluate(tc.HELPERS)
+    page.evaluate(tb.SETUP)
+    page.evaluate(HELP)
+    page.evaluate(RIDER)
+    o['reload'] = dict(begun=True, there=True, on=False, menu=False, body=True, group=True, **page.evaluate('async () => { for (let i = 0; i < 6; i++) S.tick(33); return await Z.away(false); }'))
+    ctx.close()
+    bad = {k: r for k, r in o.items() if not (r['begun'] and r['there'] and r['phase'] == 'foot' and not r['on'] and not r['menu'] and r['near'] > 0.3 and r['collides'] and r['controls'] and r['group'] and r['walked'] >= 1.5)}
+    return not bad and not errors, dict(ways=list(o), bad=bad, errors=errors[:3])
+
+
+# What one hears: the pure fireworks offline, sample by sample; then the places in the park, as the sound is told of them.
+HEAR = """async () => { const B = await import('/js/world2/park/booms.js'), SHOW = await import('/js/world2/park/show.js'), o = {speed: B.SPEED, climb: [B.UP, SHOW.RISE]}, rate = 24000;
+    const take = async (far, what, seconds = 9) => { const c = new OfflineAudioContext(2, rate * seconds, rate), b = B.createBooms(c, c.destination); if (what.kind === undefined) b.launch(0, {far, pan: 0, ...what}); else b.burst(0, {far, pan: 0, size: 0.6, ...what}); const out = await c.startRendering(), d = out.getChannelData(0); let peak = 0, first = -1, energy = 0; for (let i = 0; i < d.length; i++) { const v = Math.abs(d[i]); energy += v * v; if (v > peak) peak = v; } for (let i = 0; i < d.length; i++) if (Math.abs(d[i]) > peak * 0.05) { first = i / rate; break; } 
+        // Energy by time and by pitch: a Fourier sum at chosen pitches over a window.
+        const band = (t0, t1, lo, hi) => { let sum = 0; const n = 2048, a = Math.floor(t0 * rate), z = Math.min(d.length - n, Math.floor(t1 * rate)); for (let s = a; s < z; s += n) for (let f = lo; f < hi; f *= 1.19) { let re = 0, im = 0; for (let i = 0; i < n; i += 1) { const w = 0.5 - 0.5 * Math.cos(6.2832 * i / n), p = 6.2832 * f * (s + i) / rate; re += d[s + i] * w * Math.cos(p); im += d[s + i] * w * Math.sin(p); } sum += (re * re + im * im) / n; } return sum; };
+        const loud = (t0, t1) => { let s = 0, n = 0; for (let i = Math.floor(t0 * rate); i < Math.min(d.length, t1 * rate); i++) { s += d[i] * d[i]; n++; } return Math.sqrt(s / n); }; return {peak, first, energy, band, loud, d}; };
+    // The delay and the loss by the distance.
+    const near = await take(40, {kind: 0, seed: 3}), mid = await take(340, {kind: 0, seed: 3}), far = await take(1020, {kind: 0, seed: 3}); o.delay = [near, mid, far].map(r => C.r(r.first)); o.peak = [near, mid, far].map(r => +r.peak.toFixed(3)); o.dull = [near, far].map(r => +(r.band(r.first, r.first + 0.8, 1500, 9000) / r.band(r.first, r.first + 0.8, 30, 250)).toFixed(7));
+    // A blow that is deep, what crackles after it, and the echo after all that.
+    o.deep = C.r(near.band(near.first, near.first + 0.7, 30, 220) / near.band(near.first, near.first + 0.7, 400, 9000)); const gl = await take(60, {kind: 1, seed: 5}); o.crackle = +(gl.loud(1, 2.2) / gl.loud(gl.first, gl.first + 0.4)).toFixed(3); o.echo = +(near.loud(4, 5.5) / near.loud(near.first, near.first + 0.4)).toFixed(5);
+    // The four kinds are not alike, and neither are two of one kind.
+    const shape = r => { const v = []; for (const [a, b] of [[0, 0.3], [0.3, 1], [1, 2.4]]) for (const [l, h] of [[30, 200], [200, 1200], [1200, 9000]]) v.push(Math.log10(1e-9 + r.band(r.first + a, r.first + b, l, h))); return v; }, kinds = [near, gl, await take(60, {kind: 2, seed: 7}), await take(60, {kind: 3, seed: 9})].map(shape); let least = 1e9; for (let i = 0; i < 4; i++) for (let j = i + 1; j < 4; j++) least = Math.min(least, Math.hypot(...kinds[i].map((v, k) => v - kinds[j][k]))); o.leastDifferenceOfKinds = C.r(least);
+    // The whistle climbs: its loudest pitch early and later.
+    const voices = {}; for (let s = 1; s < 30; s++) { const c = new OfflineAudioContext(1, 64, rate), b = B.createBooms(c, c.destination), k = b.launch(0, {far: 30, seed: s}); voices[k] = (voices[k] || 0) + 1; if (k === 0 && !o.rises) { const w = await take(30, {seed: s}, 4), top = (a, b) => { let best = 0, f0 = 0; for (let f = 500; f < 5000; f *= 1.05) { const e = w.band(a, b, f, f * 1.01); if (e > best) { best = e; f0 = f; } } return Math.round(f0); }; o.rises = [top(0.25, 0.45), top(1.0, 1.25)]; } } o.voices = voices; return o; }"""
+PLACED = """async () => { const w = __VH.world2, A = w.park.sound, P = __VH.PLAYER.body.position, o = {}, L = await import('/js/world2/park/plan.js'); if (A.ctx?.state === 'suspended') await A.ctx.resume?.(); const at = async (x, z, hour = 12) => { C.hour(hour); await C.view([x, C.floor(x, z) + 1.7, z, x + 10, C.floor(x, z) + 1.7, z], 90000); P.set(x, C.floor(x, z) + 1.22, z); __VH.camera.position.set(x, C.floor(x, z) + 1.7, z); const top = {}; for (let i = 0; i < 400; i++) { w.update(x, z, 1 / 30); for (const k in A.stats.at) top[k] = Math.max(top[k] || 0, A.stats.at[k]); } return Object.fromEntries(Object.entries(top).map(([k, v]) => [k, +v.toFixed(3)])); };
+    const C0 = L.PLAZA.carousel; o.carousel = []; for (const d of [22, 50, 120]) o.carousel.push((await at(C0.x + d * 0.6, C0.z + d * 0.8)).organ || 0); { // Beside the track of the steel coaster where its cars are at their fastest.
+        const K = w.park.kit, car = K.cars.find(c => c.r.id === 'steel').r, was = {}; let best = [0]; await at(36, 1737); for (let i = 0; i < 3600; i++) { w.update(P.x, P.z, 1 / 30); const M = K.motion.M; for (const b of [0, car.count / 2]) { const k = (car.from + b) * 12, q = [M[k + 3], M[k + 7], M[k + 11]]; if (was[b]) { const v = Math.hypot(...q.map((c, j) => c - was[b][j])) * 30; if (v > best[0] && v < 60) best = [v, ...q]; } was[b] = q; } } o.fastest = C.r(best[0]); const e = __VH.camera.position, low = [A.stats.at.ride || 0]; let top = 0; for (let i = 0; i < 3600; i++) { w.update(best[1], best[3] + 9, 1 / 30); e.set(best[1], best[2] + 1, best[3] + 9); __VH.camera.updateMatrixWorld(true); top = Math.max(top, A.stats.at.ride || 0); low[0] = Math.min(low[0], A.stats.at.ride || 0); } o.coaster = C.r(top); o.coasterGone = C.r(low[0]); } o.water = (await at(-364, 1852)).water; o.quietLawn = (await at(-100, 1420)).water || 0; o.crowd = (await at(-100, 1555)).crowd; o.manor = (await at(-84, 2143, 22)).manor; await at(-100, 1540); for (let i = 0; i < 30 * 170; i++) w.update(P.x, P.z, 1 / 30); o.news = w.park.noise.stats.news; o.text = w.park.noise.stats.last; o.chimes = A.stats.chimes; o.calls = A.stats.calls; o.music = A.stats.notes; return o; }"""
+
+
+def sound(a, profile):
+    ctx, page, errors = playing(a, profile, (320, 200))
+    page.mouse.click(160, 100)
+    o = page.evaluate(HEAR)
+    p = page.evaluate(PLACED)
+    ctx.close()
+    d = o['delay']
+    ok = o['climb'][0] == o['climb'][1] and abs(d[1] - d[0] - 300 / 340) < 0.05 and abs(d[2] - d[0] - 980 / 340) < 0.08 and o['peak'][0] > 1.3 * o['peak'][1] > 1.6 * o['peak'][2] > 0 and o['dull'][1] < 0.4 * o['dull'][0] and o['deep'] > 1 and o['crackle'] > 0.04 and o['echo'] > 0.0005 and o['leastDifferenceOfKinds'] > 0.8 and o['rises'][1] > 1.3 * o['rises'][0] and len(o['voices']) == 3
+    ok = ok and p['carousel'][0] > 2 * p['carousel'][1] > 0 and p['carousel'][2] == 0 and p['coaster'] > 0.4 and p['coasterGone'] < 0.1 and p['water'] > 0.3 and p['quietLawn'] < 0.05 and p['crowd'] > 0.1 and p['manor'] > 0.2 and p['news'] >= 2 and p['chimes'] >= 2 and p['calls'] >= 3 and p['music'] > 50
+    return ok and not errors, dict(fireworks=o, places=p, errors=errors[:3])
+
+
+# The budget where one plays, against downtown on the same profile; and what each costs to begin.
+DOING = """async ([id, kind]) => { const p = Y.near(id), o = {}; const ok = await Y.begin(p); if (!ok) return [kind, null, null, 1e9, 0, 0]; if (id === 'gallery' || id === 'toss' || id === 'food') Y.pick(0); if (kind.includes('dining')) Y.play.now.go(3, 27); if (kind.includes('party')) Y.play.now.go(22.3, 11.5); await Y.run(kind.includes('party') ? 4 : 1.2); for (let i = 0; i < 4; i++) S.tick(33); C.count(); const [calls, triangles] = C.count(), ms = await (BEST)(); const row = [kind, calls, triangles, C.r(ms), Y.play.triangles, __VH.renderer.info.memory.textures, C.r(Y.play.stats.maxMs)]; Y.off(); await Y.end(); return row; }""".replace('BEST', BEST)
+
+
+def doing(a, profile):
+    phone = profile.startswith('PHONE')
+    ctx, page, errors = playing(a, profile, (844, 390) if phone else (640, 360))
+    page.evaluate('() => { C.hour(16); }')
+    base, rows = [], []
+
+    def downtown():
+        for name in hc.DOWNTOWN:
+            v = page.evaluate('v => [v[0], C.floor(v[0], v[2]) + 1.7, v[2], v[3], C.floor(v[0], v[2]) + v[4], v[5]]', hc.DOWNTOWN[name])
+            page.evaluate(VIEW, v)
+            calls, triangles = page.evaluate('() => (C.count(), C.count())')
+            base.append([name, calls, triangles, round(page.evaluate(BEST), 1)])
+    downtown()
+    page.evaluate('async () => { await Z.load(); for (let i = 0; i < 400 && !Y.plays.length; i++) { S.tick(60); await C.wait(10); } }')
+    for id_, kind in [('gallery', 'gallery'), ('toss', 'toss'), ('food', 'food'), ('snap', 'snap'), ('manor', 'manor'), ('manor', 'manor dining'), ('manor', 'manor party')]:
+        rows.append(page.evaluate(DOING, [id_, kind]))
+    downtown()
+    ctx.close()
+    worst = max(r[3] for r in base)
+    ratios = {r[0]: round(r[3] / worst, 2) for r in rows}
+    return (not phone or max(ratios.values()) <= 1.25) and not errors, dict(profile=profile, columns='activity, draw calls, triangles, frame ms (software renderer), triangles of what it brings, textures, longest step of play.js (ms)', downtown=base, rows=rows, worstOfDowntownMs=worst, ratios=ratios, errors=errors[:3])
+
+
+GATES = dict(money=money, eat=eat, games=games, manor=manor, spots=spots, broken=broken, sound=sound, doing=doing, line=line, folk=folk, cities=cities, crowded=crowded, boarding=boarding, off=off, walk=walk, drive=drive, joints=joints, solid=solid, water=water, live=live, show=show, queue=queue, station=station, budget=budget, arrive=arrive, leave=leave, black=black, offline=offline, ride=ride, spins=spins, cut=cut, seats=seats, shots=shots, film=film)
 
 
 def main():
