@@ -650,7 +650,7 @@ export function installWorld2({ THREE, CANNON, scene, physicsWorld, material, pr
         quarter = m.streetAt;
     }).catch(e => console.error('east', e));
     // T-041 stage 2: the pedestrians, in whichever city the player is; see people/index.js.
-    const people = PEOPLE ? PEOPLE.installPeople({ THREE, scene, profile, player, state, sunVector, sunLight, sky, waterAt, audio, vehicles, ...(shores ? { shores } : {}), cities: () => [...(shores ? shores.cities : []), ['cbd', cbd], ['old', old], ...(UPTOWN ? [['uptown', uptown]] : []), ['bay', bay], ['resort', resort], ['tokyo', tokyo], ['west', west], ...(EAST ? [['east', east]] : []), ...(FOREST ? [['forest', forest]] : []), ...(DUST ? [['desert', desert?.people]] : [])] }) : null;
+    const people = PEOPLE ? PEOPLE.installPeople({ THREE, scene, profile, player, state, sunVector, sunLight, sky, waterAt, audio, vehicles, ...(shores ? { shores } : {}), cities: () => [...(shores ? shores.cities : []), ['cbd', cbd], ['old', old], ...(UPTOWN ? [['uptown', uptown]] : []), ['bay', bay], ['resort', resort], ['tokyo', tokyo], ['west', west], ...(EAST ? [['east', east]] : []), ...(FOREST ? [['forest', forest]] : []), ...(DUST ? [['desert', desert?.people]] : []), ...(park ? [['park', park.people]] : [])] }) : null;
     const westAt = (x, z, yRef) => {
         const a = (TOKYO ? tokyoAt : RESORT ? resortAt : BAY ? bayAt : cbdFlag ? floorAt : deckAt)(x, z, yRef), b = WEST.floorAt(x, z, yRef);
         if (a === null || b === null) return a ?? b;
@@ -728,7 +728,7 @@ export function installWorld2({ THREE, CANNON, scene, physicsWorld, material, pr
         rides = r.createRides({ THREE, scene, camera, hero, input, cam, state, player, audio, profile, sunVector });
         if (rides) wheels = w.createWheels({ THREE, rides, cityOf: id => id === 'west' ? west : tokyo, floorAt: cityFloor, heightAt: landAt });
         const left = r.leftAt(); if (left) { spawn.x = left[0]; spawn.z = left[1]; }
-        park = m.installPark({ THREE, CANNON, scene, physicsWorld, profile, material: rails.material, sunVector, sunLight, bodyCap, sky, state, audio, rides });
+        park = m.installPark({ THREE, CANNON, scene, physicsWorld, profile, material: rails.material, sunVector, sunLight, bodyCap, sky, state, audio, rides, crowd: people });
         PLACES.teleports.push({ id: 'PARK', label: park.label, x: park.spawn[0], z: park.spawn[1], h: park.spawn[2], icon: park.icon });
         drawLand.park(park.map);
     }).catch(e => console.error('park', e));

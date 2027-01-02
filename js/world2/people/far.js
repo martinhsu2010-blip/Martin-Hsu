@@ -38,6 +38,7 @@ vec3 dye( vec3 c, vec4 to, float mean, float k ) { float l = dot( c, vec3( 0.212
 // Coarser levels stop where the neighbour in the atlas would shine through.
 vec4 tile( sampler2D map, float size, float most ) { vec2 p = vPerson * size, a = dFdx( p ), b = dFdy( p ); float l = clamp( 0.5 * log2( max( dot( a, a ), dot( b, b ) ) + 1e-6 ), 0.0, most ), m = 0.5 * exp2( ceil( l ) ) / size; vec2 cell = vec2( mod( vWho.y + 0.5, uGrid.x ) - 0.5, floor( ( vWho.y + 0.5 ) / uGrid.x ) ); return textureLod( map, ( floor( cell + 0.5 ) + clamp( vPerson, m, 1.0 - m ) ) / uGrid, l ); }`;
 
+export const SHADER = { VERTEX, BODY, PLACE, FRAGMENT };      // T-060: ../park/riders.js draws the same bodies in moving seats
 export function createFar(T, bones, bodies, rows, TILE = 176) {
     let cols = 1; for (let k = 2; k < 8; k++) if (k * Math.ceil(bodies / k) + Math.abs(k - bodies / k) * 0.1 < cols * Math.ceil(bodies / cols) + Math.abs(cols - bodies / cols) * 0.1) cols = k;
     const lines = Math.ceil(bodies / cols), shape = new T.DataTexture(new Uint32Array(WIDTH * REST * bodies * 4), WIDTH, REST * bodies, T.RGBAIntegerFormat, T.UnsignedIntType);
@@ -74,7 +75,7 @@ export function createFar(T, bones, bodies, rows, TILE = 176) {
         q.material.uniforms.map.value = null; renderer.setRenderTarget(was); renderer.autoClear = clear;
     }
     return {
-        mesh: group, material, enter, begin() { for (const f of forms) f.n = 0; },
+        mesh: group, material, uniforms: u, tile: TILE, enter, begin() { for (const f of forms) f.n = 0; },
         put(p, slot, glow, fade, light) {
             const f = forms[light ? 1 : 0], data = f.data, o = f.n++ * FLOATS, b = p.body, c = p.dye; data[o] = p.x; data[o + 1] = p.y; data[o + 2] = p.z; data[o + 3] = p.yaw; data[o + 4] = p.row; data[o + 5] = slot; data[o + 6] = glow; data[o + 7] = fade;
             for (let i = 0; i < 8; i++) data[o + 8 + i] = c[i]; data[o + 16] = b.lum[0]; data[o + 17] = b.lum[1];

@@ -43,7 +43,10 @@ export function createReact({ crowd, nav, place, clips, actors, random, most, we
     function shape(p, h, goal, seconds) { h.was.set(p.bend); h.goal = goal; h.to = p.serial & 1 && goal.other || goal; h.pt = 0; h.pd = seconds; }
     function bending(p, h, dt) { h.pt += dt; between(p.bend, h.was, h.to, h.pt / h.pd); }
     const pool = Array.from({ length: most + RUNNERS + 8 }, () => new Hold()), bends = Array.from({ length: pool.length }, () => new Float32Array(SIZE));
+    // Somebody in a line or at a post (T-060) is let go first.
+    const loose = p => { if (p.held?.free) p.held.free(p); };
     function enter(p, state, source = null) {
+        loose(p);
         const h = p.held || pool.pop() || new Hold(); h.clear(); h.state = state; h.source = source; p.held = h; if (!p.bend) { p.bend = bends.pop() || new Float32Array(SIZE); p.bend.fill(0); } p.rate = 1; p.r = 0.3; p.on = true; p.dy = 0; known(p); return h;
     }
     // The last place on the pavement they were at: whence they came they can go back.
@@ -67,7 +70,7 @@ export function createReact({ crowd, nav, place, clips, actors, random, most, we
         if (crowd.safe(old.x, old.y, old.z, 0.5)) { stats.faded++; crowd.remove(old); } else getUp(old, old.held); return true;
     }
     function struck(p, want, hit, v) {
-        const h = p.held, source = hit.source; let dx = hit.impulse.x, dz = hit.impulse.z; const l = hyp(dx, dz) || 1; dx /= l; dz /= l;
+        loose(p); const h = p.held, source = hit.source; let dx = hit.impulse.x, dz = hit.impulse.z; const l = hyp(dx, dz) || 1; dx /= l; dz /= l;
         if (h?.want) return null;
         if (lying(p)) { if (hit.kind === 'vehicle' && h.phase === LIE) aside(p, h, hit, dx, dz, Math.min(v, 2)); return null; }
         if (want === 'aside' && h?.aside) { aside(p, h, hit, dx, dz, v); h.t = Math.min(h.t, 0.3); return null; }
@@ -144,7 +147,7 @@ export function createReact({ crowd, nav, place, clips, actors, random, most, we
     }
     // Somebody sees something frightening. `run`: how likely calm people run, 0..1; timid ones always do.
     function scare(p, source, run) {
-        const h = p.held; if (h) return false; const m = p.actor.attitude, runs = m === 'timid' || m === 'calm' && random() < run, sat = p.mode === 'sit'; if (!sat) crowd.take(p);
+        loose(p); const h = p.held; if (h) return false; const m = p.actor.attitude, runs = m === 'timid' || m === 'calm' && random() < run, sat = p.mode === 'sit'; if (!sat) crowd.take(p);
         const n = enter(p, 'idle', source); n.panic = runs; n.dur = runs ? 0.12 + 0.4 * random() : 1.6 + 2 * random(); if (sat) { shape(p, n, STAND, 0.4); leaveSeat(p, n, 0.6); } else { p.mode = 'walk'; stand(p); shape(p, n, runs && m === 'timid' ? P.shrink : STAND, 0.2); } return true;
     }
 

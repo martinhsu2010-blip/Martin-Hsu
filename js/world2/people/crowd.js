@@ -99,22 +99,22 @@ export function createCrowd({ place, nav, clips, seed, inside, extra, edge: leas
     }
     function add(x, z, yaw, o = {}) {
         const bin = bucket(x, z);
-        if (!space(bin) || !nav.accessible(x, z, !!o.seat)) return null;
+        if (!o.post && (!space(bin) || !nav.accessible(x, z, !!o.seat))) return null;      // post: put there by the place itself, which knows why (T-060: lines, staff)
         if (o.seat && (nav.touches(x, z, 0.8) || !place.walkAt(x, z))) return null;
-        const l = free.length ? look(x, z, !!o.seat?.[4]) : null; if (!l) return null;
+        const l = free.length ? o.who || look(x, z, !!o.seat?.[4]) : null; if (!l) return null;
         const body = bodies.get(l[0]), pace = rnd(), p = {
             row: free.pop(), id: l[0], v: l[1], body, sex: body.sex, x, y: floor(x, z), z, yaw, want: yaw, vx: 0, vz: 0, r: 0.3, on: true, serial: ++stats.spawned,
             mode: 'walk', gait: pace < 0.25 ? 'stroll' : pace < 0.85 ? 'walk' : 'brisk', rate: 1, keep: 1, pace: 0.96 + 0.1 * rnd(), a: null, ta: 0, b: null, tb: 0, mix: 0, turnBy: 1,
-            to: null, from: null, zebra: null, cross: 0, course: yaw, until: 0, think: rnd() * 0.15, still: 0, blink: rnd() * 5, act: 'idle', circle: null, lead: null, off: 0, back: 0, tuck: 0, seat: null, side: 1.65 * rnd() - 0.45, blockT: 0, mark: clock, mx: x, mz: z, dist: hyp(x - me.x, z - me.z), dy: 0, glow: 0, lod: 2, seen: false, drawn: false, dirty: 0, leave: 0, fade: 1, going: false, slot: -1, dye3: looksOf(l[0])[l[1]][2], dye: null
+            to: null, from: null, zebra: null, cross: 0, course: yaw, until: 0, think: rnd() * 0.15, still: 0, blink: rnd() * 5, act: 'idle', circle: null, lead: null, off: 0, back: 0, tuck: 0, seat: null, side: 1.65 * rnd() - 0.45, blockT: 0, mark: clock, mx: x, mz: z, dist: hyp(x - me.x, z - me.z), dy: 0, glow: 0, lod: 2, seen: false, drawn: false, dirty: 0, leave: 0, fade: 1, going: false, slot: -1, dye3: looksOf(l[0])[l[1]]?.[2] ?? -1, dye: null
         }; used.add(key(p.id, p.v)); if (cutting ? late : p.dist > REACH.full) p.fade = 0;
         // Slow people do not walk far below the 1.1 m/s of the slowest gait, quick ones not above 1.7.
         const s = clipOf(p, p.gait).speed * body.scale; p.pace = Math.min(1.68 / s, Math.max(1.12 / s, p.pace)); if (p.pace > 1.18) { p.gait = 'walk'; p.pace = 0.97; }
         Object.assign(p, o); if (p.mode === 'walk') { p.a = clipOf(p, p.gait); p.ta = rnd() * p.a.seconds; } else act(p, p.act);
         counts.set(bin, (counts.get(bin) || 0) + 1);
         p.bin = bin; p.cell = cell(x, z);
-        people.push(p); return p;
+        people.push(p); place.made?.(p); return p;
     }
-    function remove(p) { const i = people.indexOf(p); if (i < 0) return; release(p.bin); people.splice(i, 1); free.push(p.row); used.delete(key(p.id, p.v)); if (p.seat) taken.delete(p.seat); part(p); follow(p); stats.removed++; if (p.dist < REACH.full && seen(p.x, p.y, p.z) && !cutting) { stats.popped++; stats.lastPop = ['out', p.x, p.z, p.dist]; } }
+    function remove(p) { const i = people.indexOf(p); if (i < 0) return; p.held?.left?.(p); release(p.bin); people.splice(i, 1); free.push(p.row); used.delete(key(p.id, p.v)); if (p.seat) taken.delete(p.seat); part(p); follow(p); stats.removed++; if (p.dist < REACH.full && seen(p.x, p.y, p.z) && !cutting) { stats.popped++; stats.lastPop = ['out', p.x, p.z, p.dist]; } }
 
     // ---- together: talking in a ring, or walking side by side behind the one who knows the way
     function part(p) {      // out of the ring; who stays alone soon goes, too
@@ -186,10 +186,10 @@ export function createCrowd({ place, nav, clips, seed, inside, extra, edge: leas
         const L = nav.links(n); if (!L.length) return false; const ahead = d > REACH.full && !full ? Math.atan2(me.x - n.x, me.z - n.z) + (rnd() - 0.5) * 1.6 : rnd() * TAU;
         const to = pick(L, q => 0.05 + Math.max(0, Math.cos(Math.atan2(q.x - n.x, q.z - n.z) - ahead))), yaw = Math.atan2(to.x - n.x, to.z - n.z), p = add(n.x, n.z, yaw, { from: n, to, course: yaw }); if (!p) return false;
         // More than half do not walk alone.
-        const k = rnd(), more = Math.min(room - 1, k < 0.42 ? 0 : k < 0.82 ? 1 : 2), fx = Math.sin(yaw), fz = Math.cos(yaw), gap = 0.72 + 0.12 * rnd(), left = rnd() < 0.5 ? 1 : -1, v = p.a.speed * p.body.scale * p.pace;
+        const k = rnd(), more = Math.min(room - 1, k < 0.42 ? 0 : k < 0.82 ? 1 : 2), fx = Math.sin(yaw), fz = Math.cos(yaw), gap = 0.72 + 0.12 * rnd(), left = rnd() < 0.5 ? 1 : -1, v = p.a.speed * p.body.scale * (p.size || 1) * p.pace;
         for (let i = 0; i < more; i++) {
             const o = gap * (i ? -left : left), b = i ? 0.25 : 0.1 * rnd(), x = p.x - fz * o - fx * b, z = p.z + fx * o - fz * b; if (nav.kindAt(x, z) !== 1 || !nav.fine(x, z) || !out(x, z) || people.some(q => (q.x - x) ** 2 + (q.z - z) ** 2 < 0.45)) continue;
-            const q = add(x, z, yaw, { from: n, to, course: yaw, lead: p, off: o, back: b }); if (!q) break; q.gait = p.gait; q.a = clipOf(q, q.gait); q.ta = rnd() * q.a.seconds; q.pace = v / (q.a.speed * q.body.scale);
+            const q = add(x, z, yaw, { from: n, to, course: yaw, lead: p, off: o, back: b }); if (!q) break; q.gait = p.gait0 || p.gait; q.a = clipOf(q, q.gait); q.ta = rnd() * q.a.seconds; q.pace = v / (q.a.speed * q.body.scale * (q.size || 1));
         }
         return true;
     }
@@ -251,7 +251,7 @@ export function createCrowd({ place, nav, clips, seed, inside, extra, edge: leas
         }
         if (p.goal) p.course = Math.atan2(p.goal.x - n.x, p.goal.z - n.z);
         const away = p.dist > REACH.full - 2 && full ? Math.atan2(p.x - me.x, p.z - me.z) : null, back = p.dist > 14 && p.dist < REACH.full - 4 && close < near * HOME ? Math.atan2(me.x - p.x, me.z - p.z) : null;
-        for (const q of L) { if (q === p.from && L.length > 1 || q === p.last && L.length > 2) continue; const a = Math.atan2(q.x - n.x, q.z - n.z), d = hyp(q.x - n.x, q.z - n.z); let v = 1.2 * Math.cos(a - p.course) + 0.9 * Math.cos(a - Math.atan2(n.x - p.from.x, n.z - p.from.z)) + 0.08 * Math.min(8, q.room) + 0.05 * d + 0.4 * rnd() + (place.like ? place.like(q.x, q.z) : 0) - (q === p.from ? 2.5 : 0) - (q === p.last ? 1 : 0); if (away !== null) v += 3.2 * Math.cos(a - away); if (back !== null) v += 2.2 * Math.cos(a - back); if (v > bv) { bv = v; best = q; } }
+        for (const q of L) { if (q === p.from && L.length > 1 || q === p.last && L.length > 2) continue; const a = Math.atan2(q.x - n.x, q.z - n.z), d = hyp(q.x - n.x, q.z - n.z); let v = 1.2 * Math.cos(a - p.course) + 0.9 * Math.cos(a - Math.atan2(n.x - p.from.x, n.z - p.from.z)) + 0.08 * Math.min(8, q.room) + 0.05 * d + 0.4 * rnd() + (place.like ? place.like(q.x, q.z, p) : 0) - (q === p.from ? 2.5 : 0) - (q === p.last ? 1 : 0); if (away !== null) v += 3.2 * Math.cos(a - away); if (back !== null) v += 2.2 * Math.cos(a - back); if (v > bv) { bv = v; best = q; } }
         p.last = p.from; p.from = n; if (!best) { p.to = p.last || n; if (p.to === n) p.lost = true; return; }
         const a = Math.atan2(best.x - n.x, best.z - n.z); p.course += wrap(a - p.course) * 0.25; p.to = best;
     }
@@ -279,7 +279,7 @@ export function createCrowd({ place, nav, clips, seed, inside, extra, edge: leas
         if (!walking) return;
         by.length = 0; for (const q of others) if (q !== p && q.on && (q.x - p.x) ** 2 + (q.z - p.z) ** 2 < 30) by.push(q);
         // The best of a few directions: near the wanted one, free, and nobody on a collision course.
-        const v = p.a.name === 'start' ? 1.1 : p.a.speed * p.body.scale * p.pace, to = Math.atan2(T[0] - p.x, T[1] - p.z); let best = 0, bc = 1e9, slow = 1;
+        const v = p.a.name === 'start' ? 1.1 : p.a.speed * p.body.scale * (p.size || 1) * p.pace, to = Math.atan2(T[0] - p.x, T[1] - p.z); let best = 0, bc = 1e9, slow = 1;
         for (let n = 0; n < OFF.length; n++) {
             const o = OFF[n], a = to + o, sx = Math.sin(a), sz = Math.cos(a); let c = Math.abs(o) * 0.9 + (o > 0 ? 0.04 : 0) + Math.abs(wrap(a - p.yaw)) * 0.12;
             for (const d of [0.45, 0.9, 1.5]) { const k = nav.kindAt(p.x + sx * d, p.z + sz * d); if (k !== 1 && !(p.cross && k === 2)) { c += d < 0.5 ? 6 : d < 1 ? 3 : 1; break; } if (Math.abs(nav.yAt(p.x + sx * d, p.z + sz * d) - p.y) > 0.3 * (1 + d)) { c += 3; break; } }
@@ -328,7 +328,7 @@ export function createCrowd({ place, nav, clips, seed, inside, extra, edge: leas
             }
             p.yaw += by;
         }
-        go *= p.body.scale; const sx = Math.sin(p.yaw), sz = Math.cos(p.yaw); let x = p.x + sx * go + sideX, z = p.z + sz * go + sideZ;
+        go *= p.body.scale * (p.size || 1); const sx = Math.sin(p.yaw), sz = Math.cos(p.yaw); let x = p.x + sx * go + sideX, z = p.z + sz * go + sideZ;
         if (go > 0 || sideX || sideZ) { if (!may(p, x, z)) { if (may(p, x, p.z)) z = p.z; else if (may(p, p.x, z)) x = p.x; else { x = p.x; z = p.z; } p.hit = (p.hit || 0) + dt; p.rate = Math.min(p.rate, 0.3); if (p.hit > 0.4 && p.lead && clock > p.tuck) { p.tuck = clock + 2.5; p.hit = 0; } else if (p.hit > 0.4 && !p.stopping) { p.stopping = true; p.rest = 1; p.lost = !p.cross; } } else p.hit = 0; }
         // Nobody walks into anybody: the last centimetres are given way.
         if (go > 0) for (const q of others) { const dx = x - q.x, dz = z - q.z, need = (p.r + q.r) * 0.92; if (dx > need || dx < -need || dz > need || dz < -need || q === p || !q.on) continue; const d = hyp(dx, dz); if (d < need && d > 1e-3 && dx * sx + dz * sz < 0) { const k = Math.min(need - d, go); p.rate = Math.min(p.rate, 0.5); x += dx / d * k; z += dz / d * k; if (!may(p, x, z)) { x = p.x; z = p.z; } } }
@@ -404,9 +404,9 @@ export function createCrowd({ place, nav, clips, seed, inside, extra, edge: leas
             // Out of the way: far behind, or out of sight and not needed.
             // Behind the houses for a while: his place is better filled in a street one sees.
             if ((p.lookT = (p.lookT ?? rnd()) - dt) <= 0) { p.lookT = 1; const h = p.dist > 14 && p.dist < REACH.full && nav.hidden(me.x, p.y + 1.6, me.z, p.x, p.y + 1.6, p.z); p.away = h ? (p.away || 0) + 1 : 0; }
-            const back = p.away > 3 && full && behind > inside * 0.12 && misses < 400, spare = back || p.leave > 1 || p.dist > REACH.spawn + 4 && far > ring || full && near > wanted && p.dist > 12 && p.dist < REACH.full; if (p.dist < REACH.full) p.going = false; else if (spare && p.dist > REACH.spawn && !p.going) { p.going = true; far--; }
+            const back = p.away > 3 && full && behind > inside * 0.12 && misses < 400, spare = !p.fixed && (back || p.leave > 1 || p.dist > REACH.spawn + 4 && far > ring || full && near > wanted && p.dist > 12 && p.dist < REACH.full); if (p.dist < REACH.full) p.going = false; else if (spare && p.dist > REACH.spawn && !p.going) { p.going = true; far--; }
             // Far off and out of the picture: the place is wanted where one looks.
-            if (p.dist > REACH.spawn && !p.going && far >= ring * 0.9 && rnd() < 0.5 * dt && outside(p.x, p.y, p.z)) { p.going = true; far--; }
+            if (p.dist > REACH.spawn && !p.going && !p.fixed && far >= ring * 0.9 && rnd() < 0.5 * dt && outside(p.x, p.y, p.z)) { p.going = true; far--; }
             p.fade = Math.max(0, Math.min(1, p.fade + (p.going ? -dt : dt) / FADING));
             if (p.dist > REACH.drop || p.going && !p.fade || spare && p.dist < REACH.spawn && safe(p.x, p.y, p.z, p.dist > 40 ? 0.2 : 0.5)) { if (p.dist < REACH.full) near--; else if (!p.going) far--; if (back) behind--; remove(p); }
         }
@@ -426,5 +426,7 @@ export function createCrowd({ place, nav, clips, seed, inside, extra, edge: leas
         cutting = late = false; if (done) tries = -1; return done;
     }
 
-    return { people, localGoal, addSeats, stats, eye, me, car, bodies, update, fill, remove, seen, safe, spawn, act, play, clipOf, take, give, home, begin, level, dark, wanted: (x, z) => Math.max(1, Math.round(inside * level(x, z) * dark(x, z))), get clock() { return clock; }, setNight(v) { night = v; }, clear() { tries = -1; cutting = true; while (people.length) remove(people[0]); cutting = false; } };
+    // T-060: what a place with plans of its own for its people needs besides (../park/visitors.js).
+    const own = { add, gone, outside, seatsBy: (x, z) => seats.get(square(x, z)), taken, looks: look, get free() { return free.length; } };
+    return { own, people, localGoal, addSeats, stats, eye, me, car, bodies, update, fill, remove, seen, safe, spawn, act, play, clipOf, take, give, home, begin, level, dark, wanted: (x, z) => Math.max(1, Math.round(inside * level(x, z) * dark(x, z))), get clock() { return clock; }, setNight(v) { night = v; }, clear() { tries = -1; cutting = true; while (people.length) remove(people[0]); cutting = false; } };
 }

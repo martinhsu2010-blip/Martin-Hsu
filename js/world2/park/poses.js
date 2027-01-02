@@ -1,0 +1,49 @@
+// T-060 stage C: what the people of the park do besides walking and standing: wave, look up at a ride, take a picture, check a restraint, put a thumb up, press
+// a button, serve, sweep, perform, hold something while they walk, sit in a ride, throw the arms up, sit on a horse. Like the ways to rest of the beach
+// (../coast/people.js) they are worked out here from the standing, sitting and walking person of models/people/clips.bin; no file of its own.
+const hyp = Math.hypot, JOINTS = 34, W = JOINTS * 4 + 3, DEG = Math.PI / 180, { sin, cos } = Math;
+// ---- quaternions [x, y, z, w]
+const mul = (a, b) => [a[3] * b[0] + a[0] * b[3] + a[1] * b[2] - a[2] * b[1], a[3] * b[1] - a[0] * b[2] + a[1] * b[3] + a[2] * b[0], a[3] * b[2] + a[0] * b[1] - a[1] * b[0] + a[2] * b[3], a[3] * b[3] - a[0] * b[0] - a[1] * b[1] - a[2] * b[2]];
+const unit = v => { const l = hyp(...v) || 1; return v.map(q => q / l); }, inv = q => [-q[0], -q[1], -q[2], q[3]], turnBy = (x, y, z, a) => { const s = sin(a / 2); return [x * s, y * s, z * s, cos(a / 2)]; };
+const spin = (q, v) => { const [x, y, z, w] = q, a = 2 * (y * v[2] - z * v[1]), b = 2 * (z * v[0] - x * v[2]), c = 2 * (x * v[1] - y * v[0]); return [v[0] + w * a + y * c - z * b, v[1] + w * b + z * a - x * c, v[2] + w * c + x * b - y * a]; };
+const between = (a, b) => { const d = a[0] * b[0] + a[1] * b[1] + a[2] * b[2]; return d < -0.9999 ? [0, 1, 0, 0] : unit([a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0], 1 + d]); };
+const X = a => turnBy(1, 0, 0, a * DEG), Y = a => turnBy(0, 1, 0, a * DEG), Z = a => turnBy(0, 0, 1, a * DEG);
+// Joints of tools/people/cast.mjs: spine 1 - 3, neck 4, head 5; arms 7 upper, 8 fore, 9 hand (left, +x), 11, 12, 13; legs 14 thigh, 15 calf, 16 foot, 17 toe (left), 18 .. 21.
+// Each pose: [clip it starts from, seconds of a round, f(a) -> { aim: [[joint, next joint, where the limb points]], turn: [[joint, by how much]], up, root }], a from 0 to 2 pi.
+const L1 = [7, 8], L2 = [8, 9], R1 = [11, 12], R2 = [12, 13], arm = (l1, l2, r1, r2) => [...(l1 ? [[...L1, l1], [...L2, l2]] : []), ...(r1 ? [[...R1, r1], [...R2, r2]] : [])], HOLD = [[-0.16, -0.93, 0.28], [0.16, 0.30, 0.94]];
+const P = {
+    wave: ['idle', 1.6, a => ({ aim: arm(null, null, [-0.55, 0.62, 0.30], [-0.25 + 0.45 * sin(a * 2), 0.92, 0.15]), turn: [[3, Z(2 * sin(a))]] })], gaze: ['idle', 5, a => ({ turn: [[3, X(-5)], [4, X(-17)], [5, X(-17 + 2 * sin(a))], [5, Y(9 * sin(a))]] })],
+    point: ['idle', 4, a => ({ aim: arm(null, null, [-0.22, 0.34 + 0.05 * sin(a), 0.90], [0.02, 0.52, 0.85]), turn: [[4, X(-15)], [5, X(-16)]] })], photo: ['idle', 5, a => ({ aim: arm([0.34, -0.62, 0.70], [-0.42, 0.62, 0.66], [-0.34, -0.62, 0.70], [0.42, 0.62, 0.66]), turn: [[5, X(-5 + 2 * sin(a))], [3, Y(3 * sin(a))]] })],
+    pose: ['idle', 2.4, a => ({ aim: arm([0.72, -0.66, 0.16], [-0.74, 0.02, 0.66], [-0.50, 0.55, 0.42], [-0.05 + 0.12 * sin(a * 2), 0.95, 0.2]), turn: [[5, Z(7)], [3, Z(-3)]] })], check: ['idle', 2.2, a => ({ aim: arm([0.14, -0.62, 0.77], [0.02, -0.34 + 0.12 * sin(a), 0.94], [-0.14, -0.62, 0.77], [-0.02, -0.34 - 0.12 * sin(a), 0.94]), turn: [[1, X(20)], [4, X(10)]] })],
+    thumb: ['idle', 2, a => ({ aim: arm(null, null, [-0.40, -0.18, 0.88], [-0.10, 0.72 + 0.06 * sin(a), 0.68]), turn: [[5, X(-3)]] })], press: ['idle', 2, a => ({ aim: arm(null, null, [-0.22, -0.70, 0.68], [0.05, -0.16 - 0.16 * Math.max(0, sin(a)), 0.98]), turn: [[2, X(7)], [4, X(13)]] })],
+    serve: ['idle', 3.4, a => { const k = Math.max(0, sin(a)); return { aim: arm([0.24, -0.84, 0.48], [-0.20, 0.05, 0.98], [-0.20, -0.80 + 0.30 * k, 0.55 + 0.25 * k], [0.10 - 0.1 * k, 0.02 + 0.12 * k, 0.99]), turn: [[2, X(4 + 6 * k)], [5, Y(7 * cos(a))]] }; }], scan: ['idle', 3, a => ({ aim: arm([0.22, -0.78, 0.58], [-0.1, 0.1, 0.99], [-0.26, -0.56, 0.78], [0.06, -0.05 + 0.1 * sin(a), 0.99]), turn: [[4, X(9)], [5, Y(8 * sin(a))]] })],
+    sweep: ['idle', 1.9, a => ({ aim: arm([0.10 + 0.16 * sin(a), -0.70, 0.70], [-0.20 + 0.2 * sin(a), -0.52, 0.80], [-0.12 + 0.14 * sin(a), -0.55, 0.80], [0.22 + 0.16 * sin(a), 0.02, 0.97]), turn: [[1, X(13)], [1, Y(9 * sin(a))], [4, X(12)]] })], bunch: ['idle', 4, a => ({ aim: arm(null, null, [-0.30, -0.62, 0.72], [0.02, 0.97, 0.22]), turn: [[3, Z(1.5 * sin(a))], [5, Y(12 * sin(a))]] })],
+    clap: ['idle', 0.9, a => { const k = 0.30 + 0.22 * sin(a); return { aim: arm([0.34, -0.70, 0.62], [-0.55 + k, 0.42, 0.72], [-0.34, -0.70, 0.62], [0.55 - k, 0.42, 0.72]), turn: [[5, X(-4)]] }; }], cheer: ['idle', 1.3, a => ({ aim: arm([0.42, 0.88, 0.2], [0.12 + 0.15 * sin(a), 0.98, 0.1], [-0.42, 0.88, 0.2], [-0.12 + 0.15 * sin(a), 0.98, 0.1]), turn: [[4, X(-9)], [3, Z(3 * sin(a))]] })],
+    juggle: ['idle', 1.0, a => ({ aim: arm([0.28, -0.90, 0.33], [0.10 - 0.16 * cos(a), 0.18 + 0.30 * sin(a), 0.95], [-0.28, -0.90, 0.33], [-0.10 - 0.16 * cos(a), 0.18 - 0.30 * sin(a), 0.95]), turn: [[4, X(-13)], [5, X(-9)]] })], dance: ['idle', 1.5, a => ({ aim: arm([0.78, 0.25 + 0.4 * sin(a), 0.3], [0.30, 0.88, 0.25], [-0.78, 0.25 - 0.4 * sin(a), 0.3], [-0.30, 0.88, 0.25]), root: Z(4 * sin(a)), turn: [[2, Z(-7 * sin(a))], [5, Z(7 * sin(a))], [3, Y(10 * sin(a))]] })],
+    hug: ['idle', 3, a => ({ aim: arm([0.66, -0.48, 0.56], [-0.35, 0.1, 0.93], [-0.66, -0.48, 0.56], [0.35, 0.1, 0.93]), turn: [[2, X(5)], [5, Z(4 * sin(a))]] })], hold: ['idle', 4, a => ({ aim: arm(null, null, HOLD[0], HOLD[1]), turn: [[5, Y(9 * sin(a))], [3, Z(1.2 * sin(a))]] })],
+    eat: ['idle', 3, a => { const k = Math.max(0, sin(a)); return { aim: arm(null, null, [-0.30, -0.80 + 0.25 * k, 0.50], [0.34, 0.45 + 0.42 * k, 0.78 - 0.35 * k]), turn: [[5, X(3 + 6 * k)]] }; }], push: ['idle', 4, a => ({ aim: arm([0.10, -0.82, 0.56], [-0.06, -0.22, 0.97], [-0.10, -0.82, 0.56], [0.06, -0.22, 0.97]), turn: [[5, Y(8 * sin(a))]] })],
+    // In a ride: hands on the bar, arms on the way up, arms up, astride, leaning back.
+    bar: ['sit', 4, a => ({ aim: arm([0.14, -0.72, 0.66], [-0.12, -0.10, 0.99], [-0.14, -0.72, 0.66], [0.12, -0.10, 0.99]), turn: [[5, Y(7 * sin(a))]] })], rise1: ['sit', 2, () => ({ aim: arm([0.32, -0.10, 0.94], [0.10, 0.60, 0.80], [-0.32, -0.10, 0.94], [-0.10, 0.60, 0.80]), turn: [[5, X(-3)]] })], rise2: ['sit', 2, () => ({ aim: arm([0.42, 0.60, 0.68], [0.14, 0.90, 0.40], [-0.42, 0.60, 0.68], [-0.14, 0.90, 0.40]), turn: [[5, X(-5)]] })],
+    up: ['sit', 1.2, a => ({ aim: arm([0.40, 0.90, 0.22], [0.14 + 0.1 * sin(a), 0.98, 0.12], [-0.40, 0.90, 0.22], [-0.14 + 0.1 * sin(a), 0.98, 0.12]), turn: [[4, X(-4)], [5, X(-6)]] })], astride: ['sit', 3, () => ({ aim: [...arm([0.16, -0.62, 0.76], [-0.16, 0.16, 0.97], [-0.16, -0.62, 0.76], [0.16, 0.16, 0.97]), [14, 15, [0.66, -0.62, 0.42]], [15, 16, [0.05, -0.98, -0.20]], [18, 19, [-0.66, -0.62, 0.42]], [19, 20, [-0.05, -0.98, -0.20]]], turn: [] })],
+    back: ['sit', 3, () => ({ aim: [...arm([0.44, -0.60, 0.66], [0.10, 0.02, 0.99], [-0.44, -0.60, 0.66], [-0.10, 0.02, 0.99]), [14, 15, [0.16, 0.22, 0.96]], [15, 16, [0.05, -0.18, 0.98]], [18, 19, [-0.16, 0.22, 0.96]], [19, 20, [-0.05, -0.18, 0.98]]], turn: [[1, X(-20)], [4, X(12)]] })]
+};
+export const NAMES = Object.keys(P), RIDING = ['bar', 'rise1', 'rise2', 'up', 'astride', 'back'];
+// Gaits with something in the right hand, and behind a stroller: the arms of a pose on the legs of the clip.
+const GAITS = { stroll: 1, walk: 1, start: 1, stop: 1, left: 1, right: 1 }; export const WITH = '+', PUSH = '=';
+
+function frames(clips, body, from, n, fps, seconds, make) {
+    const { rest } = body, parent = clips.parent, data = new Int16Array(W * (n + 1)), under = clips.under ||= Array.from({ length: JOINTS }, (_, j) => { const out = []; for (let i = j; i < JOINTS; i++) { let q = i; while (q > j) q = parent[q]; if (q === j) out.push(i); } return out; }), R = Array(JOINTS);
+    for (let f = 0; f <= n; f++) {
+        const a = f / n * Math.PI * 2, t = (f / fps % from.seconds) * from.fps, i = from.loop ? Math.min(from.n - 1, Math.floor(t)) : Math.min(from.n, Math.round(f / n * from.n)), q = from.at + i * W; for (let j = 0; j < JOINTS; j++) { const l = unit([0, 1, 2, 3].map(c => from.data[q + j * 4 + c])); R[j] = parent[j] < 0 ? l : mul(R[parent[j]], l); }
+        const turn = (j, by) => { for (const k of under[j]) R[k] = mul(by, R[k]); }, p = make(a); if (p.root) turn(0, p.root); for (const [j, by] of p.turn || []) turn(j, by); for (const [j, c, d] of p.aim || []) turn(j, between(unit(spin(R[j], [rest[c * 3], rest[c * 3 + 1], rest[c * 3 + 2]])), unit(d)));
+        for (let j = 0; j < JOINTS; j++) { const l = unit(parent[j] < 0 ? R[j] : mul(inv(R[parent[j]]), R[j])); for (let c = 0; c < 4; c++) data[f * W + j * 4 + c] = Math.round(l[c] * 32767); } for (let c = 0; c < 3; c++) data[f * W + W - 3 + c] = from.data[q + W - 3 + c];
+    } void seconds; return data;
+}
+// Adds all of them for the sex of `body`, one clip a step.
+export function* fit(clips, body, only = null) {
+    const S = clips[body.sex]; for (const [name, [from, seconds, make]] of Object.entries(P)) { if (S[name] || only && !only.includes(name)) continue; const n = Math.max(8, Math.min(24, Math.round(seconds * 8))), fps = n / seconds; S[name] = { name, data: frames(clips, body, { ...S[from], seconds: 1e9, loop: true }, n, fps, seconds, make), at: 0, n, fps, loop: true, seconds, travel: null, turn: null, speed: 0 }; yield; }
+    if (only) return;
+    for (const g in GAITS) for (const [tail, pose] of [[WITH, 'hold'], [PUSH, 'push']]) { const name = g + tail, c = S[g]; if (S[name] || !c) continue; const make = P[pose][2]; S[name] = { ...c, name, at: 0, data: frames(clips, body, c, c.n, c.fps, c.seconds, a => ({ aim: make(a).aim })) }; yield; }
+}
+// How high the soles stand in them, for each body.
+export function lifts(body) { for (const [name, [from]] of Object.entries(P)) body.lift[name] = body.lift[from]; for (const g in GAITS) for (const t of [WITH, PUSH]) body.lift[g + t] = body.lift[g]; }

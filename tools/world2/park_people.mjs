@@ -1,0 +1,24 @@
+// T-060 stage C: the people of Starlight Park without a browser, for park_check.mjs: the real crowd (js/world2/people/crowd.js), net of ways, bodies and clips, with the
+// plans of js/world2/park/. createSim({ profile, hour, at: [x, z] }) -> { crowd, folk, step(dt), ... }. After parkGround() of ../world_preview/park_ground.js.
+import { readFileSync } from 'node:fs';
+import { Vector3, Matrix4, PerspectiveCamera } from '../../libs/three/build/three.module.js';
+const root = new URL('../../', import.meta.url), at = n => import(`../../js/world2/${n}.js`), run = it => { let r; while (!(r = it.next()).done); return r.value; };
+class Attribute { constructor(array, itemSize, normalized) { Object.assign(this, { array, itemSize, normalized, count: array.length / itemSize }); } onUpload() {} }
+const TINY = { Vector3, BufferAttribute: Attribute, Sphere: class {}, BufferGeometry: class { attributes = {}; setAttribute(k, v) { this.attributes[k] = v; } setIndex(i) { this.index = i; } } };
+export async function createSim({ profile = 'PHONE_MED', hour = 15, at: start = [-100, 1425], seed = 41, place = null, cast = 'park' } = {}) {
+    const own = globalThis.fetch; globalThis.fetch = async f => ({ ok: true, arrayBuffer: async () => { const b = readFileSync(new URL(f, root)); return b.buffer.slice(b.byteOffset, b.byteOffset + b.length); } });
+    try {
+        const { loadClips, loadBody } = await at('people/body'), { ROSTER, JOBS } = await at('people/cast'), { createNav } = await at('people/nav'), { createCrowd, phases, REACH } = await at('people/crowd'), { LEVELS } = await at('people/index'); const L = LEVELS[profile], clips = await loadClips('models/people/'); run(phases(clips));
+        const T = { clock: 0, hour }, motionOf = async () => { const { JOBS: PARK } = await at('park/jobs'), { createMotion } = await at('park/motion'), { DECKS, addDeck } = await at('park/decks'), P = run(PARK.plan()).value; if (!DECKS.length) for (const d of P.decks) addDeck({ ...d }); return { P, motion: createMotion(P.spins), folk: run(PARK.folk()).value }; };
+        let F = null, world = null; if (!place) { world = await motionOf(); world.motion.update(0); F = (await at('park/people')).createFolk({ folk: world.folk, solids: world.P.solids, motion: world.motion, slides: world.P.posts.slides, clock: () => T.clock, hour: () => T.hour, burst: () => T.burst ?? 99, held: () => T.held || null }); place = F.place; }
+        const nav = createNav(place), crowd = createCrowd({ place, nav, clips, seed, inside: L.people, extra: L.beyond, edge: L.edge }), R = ROSTER[place.cast || cast], ids = Object.keys(R).sort((a, b) => R[b] * (JOBS[b] === 'beach' ? 0.5 : JOBS[b] ? 3 : 1) - R[a] * (JOBS[a] === 'beach' ? 0.5 : JOBS[a] ? 3 : 1)).slice(0, L.bodies);
+        place.begin?.({ T: null, crowd, nav, clips, kit: null, level: L, profile, scene: null }); let n = 0; for (const id of ids) { const b = await loadBody(TINY, 'models/people/', id); b.lum = [0.3, 0.3]; b.tile = n++; place.fit?.(clips, b); crowd.bodies.set(id, b); }
+        const cam = new PerspectiveCamera(60, 1.9, 0.1, 2000), m = new Matrix4(), planes = new Float32Array(24), me = crowd.me; me.on = true; me.x = start[0]; me.z = start[1]; let yaw = 0, full = false, since = 0, px = start[0], pz = start[1];
+        function look() { const e = crowd.eye, x = me.x - Math.sin(yaw) * 5, z = me.z - Math.cos(yaw) * 5, y = (place.floorAt(me.x, me.z) ?? 0) + 2.6; me.y = y - 1.4; cam.position.set(x, y, z); cam.lookAt(me.x, y - 0.6, me.z); cam.updateMatrixWorld(); const q = m.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse).elements; for (let i = 0; i < 6; i++) { const s = i & 1 ? 1 : -1, r = i >> 1, a = q[3] + s * q[r], b = q[7] + s * q[4 + r], c = q[11] + s * q[8 + r], d = q[15] + s * q[12 + r], l = Math.hypot(a, b, c); planes.set([a / l, b / l, c / l, d / l], i * 4); } e.x = x; e.y = y; e.z = z; e.dx = e.dz = 0; e.planes = planes; }
+        function step(dt) {
+            T.clock += dt; if (world) { world.motion.update(T.clock); world.motion.parade.step(dt, T.hour >= 19 || T.hour < 5, [], false); } me.vx = (me.x - px) / dt; me.vz = (me.z - pz) / dt; px = me.x; pz = me.z; look(); crowd.setNight(T.hour > 19 || T.hour < 5 ? 1 : 0); nav.work(full ? 1.2 : 50, me.x, me.z, REACH.far + 8); nav.trim(me.x, me.z); const wanted = Math.max(1, Math.round(crowd.wanted(me.x, me.z)));
+            if (!full) { const done = nav.work(5000, me.x, me.z, 64); since += dt; if (done && crowd.fill(wanted, since, 50)) full = true; return false; } place.step?.(dt, wanted); crowd.update(dt, wanted); return true;
+        }
+        return { crowd, nav, place, clips, step, folk: F, world, T, me, LEVEL: L, get yaw() { return yaw; }, set yaw(v) { yaw = v; }, jump(x, z) { me.x = px = x; me.z = pz = z; full = false; since = 0; crowd.clear(); F?.visitors.clear(); }, get full() { return full; } };
+    } finally { globalThis.fetch = own; }
+}

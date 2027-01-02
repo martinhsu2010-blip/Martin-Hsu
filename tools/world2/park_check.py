@@ -26,9 +26,15 @@
            the picture of coasters and tower at the exit; afterwards the player stands at the exit beside a path, collides again and walks away
   spins    the same for each of the small rides in the gaps, by way of "to the end"
   cut      a ride cut short: a journey on the map, lost graphics, the park gone, a reload, while it runs, while one gets on and at the top of the tower
+  line     stage C: the player in the line of every ride (--part): joins at its arch by keyboard, touch and gamepad in turn, moves up between the fences, sits in the ride after
+           25 s at most; the express pass at once; leaves by walking and by the button, is on foot and solid again; a journey and a car out of the line
+  folk     stage C: who is there: staff in uniform at their posts, children, people in the seats of every ride near by, arms up on a drop, things in hands, the kerb full
+           at the parade, eyes up at the fireworks; fewer children at night; the picture of the crowd counted
+  cities   stage C: the crowd of every city, thirty seconds and more of it, with the people's code of the merge base and with this one: the same to the last digit
+  crowded  stage C: budget with everybody there, in the plaza, beside and in a line, on a deck and from a seat, against a peopled downtown: at most 1.25 on phones
   seats    budget from the seat of every ride (--part): frame time at most 1.25 of downtown on phones
   shots    pictures of every view to --out (--size, --hours)
-  (film    frames of every ride from the seat to --out, for the video of a pull request)
+  (film    frames of every ride from the seat to --out, for the video of a pull request; boarding: the same of a line that gets into its ride)
 `python3 tools/world2/park_check.py --only walk --part 0/4 PHONE_MED` from the root of the repository; CHROMIUM names the browser. The renderer is
 software (SwiftShader): its frame times are only good for comparing two places."""
 import argparse
@@ -484,7 +490,7 @@ RIDER = """() => { const w = __VH.world2, R = w.rides, P = __VH.PLAYER.body.posi
     // The same button by three ways. pad: the game's own way to it, through the button for cars.
     Z.pads = []; navigator.getGamepads = () => Z.pads; const button = on => ({pressed: !!on, touched: !!on, value: on ? 1 : 0}), pad = down => ({id: 'test', index: 0, connected: true, mapping: 'standard', axes: [0, 0, 0, 0], buttons: Array.from({length: 17}, (_, i) => button(i === down)), timestamp: performance.now()});
     Z.press = how => { if (how === 'key') { dispatchEvent(new KeyboardEvent('keydown', {code: 'KeyF', key: 'f', bubbles: true, cancelable: true})); dispatchEvent(new KeyboardEvent('keyup', {code: 'KeyF', key: 'f'})); } else if (how === 'touch') { const b = document.getElementById('w2-ride-main'), q = b.getBoundingClientRect(), top = document.elementFromPoint(q.x + q.width / 2, q.y + q.height / 2); if (b.hidden || q.height < 44 || !b.contains(top)) throw Error('the button cannot be touched: ' + top?.id); b.click(); } else { Z.pads = [pad(-1)]; for (let i = 0; i < 4; i++) S.tick(33); Z.pads = [pad(3)]; S.tick(33); S.tick(33); Z.pads = [pad(-1)]; S.tick(33); Z.pads = []; S.tick(33); } };
-    Z.board = async (key, how) => { const offered = await Z.go(key); if (offered !== key) return {key, offered}; Z.press(how); for (let i = 0; i < 300 && R.phase !== 'ride'; i++) { w.update(P.x, P.z, dt); if (i % 10 === 0) await C.wait(0); } return {key, how, phase: R.phase, car: __VH.STATE.mode}; };
+    Z.board = async (key, how) => { const offered = await Z.go(key); if (offered !== key) return {key, offered}; Z.press(how); if (R.phase === 'line') { for (let i = 0; i < 9; i++) w.update(P.x, P.z, dt); Z.press(how); } for (let i = 0; i < 300 && R.phase !== 'ride'; i++) { w.update(P.x, P.z, dt); if (i % 10 === 0) await C.wait(0); } return {key, how, phase: R.phase, car: __VH.STATE.mode}; };
     // Where he is set down: on the floor, near a path, nothing solid round him, and his legs carry him away.
     Z.away = async inPark => { const L = await import('/js/world2/park/plan.js'), g = w.deckHeightAt(P.x, P.z, P.y) ?? w.heightAt(P.x, P.z), o = {phase: R.phase, at: [C.r(P.x), C.r(P.z)], over: C.r(P.y - 1.22 - g), collides: B.collisionResponse, near: cam.near, controls: !document.body.classList.contains('w2-riding')}; if (inPark) o.offPath = C.r(L.off(P.x, P.z, 'path')); const x = P.x, y = P.y, z = P.z; o.walked = 0; for (let k = 0; k < 6 && o.walked < 1.5; k++) { const a = __VH.PLAYER.heading + Math.PI + k * 1.05; B.position.set(x, y, z); B.velocity.setZero(); __VH.CAM.yaw = a; __VH.INPUT.joyY = -1; __VH.INPUT.joyActive = true; for (let i = 0; i < 24; i++) S.tick(33); C.stop(); o.walked = Math.max(o.walked, C.r(Math.hypot(P.x - x, P.z - z))); } return o; };
     Z.stood = (o, inPark) => o.phase === 'foot' && o.collides && o.near > 0.3 && o.controls && Math.abs(o.over) < 0.3 && o.walked >= 1.5 && (!inPark || o.offPath < -0.4);
@@ -534,7 +540,7 @@ def spins(a, profile):
 CUT = """async () => { const w = __VH.world2, {R} = Z, P = __VH.PLAYER.body.position, out = {}, T = w.PLACES.teleports.find(t => t.id === 'PARK'), clean = () => ({phase: R.phase, parts: !!R.seat.on, mates: R.mates.stats.shown, hides: R.hides(), key: sessionStorage.getItem('vh_park_ride')});
     const go = (x, z, h = 0) => { __VH.teleportTo(x, z, h); for (let i = 0; i < 6; i++) S.tick(33); };
     for (const [name, key, seconds] of [['while it runs', 'wood', 40], ['before it starts', 'steel', 2], ['at the top of the tower', 'drop', 33], ['in the kart', 'kart', 20]]) { await Z.board(key, 'key'); Z.step(seconds); S.tick(33); go(T.x, T.z, T.h); out['journey ' + name] = {...clean(), ...await Z.away(false), there: Math.hypot(P.x - T.x, P.z - T.z) < 12}; }
-    await Z.go('cups'); Z.press('key'); w.update(P.x, P.z, 1 / 30); go(T.x, T.z, T.h); out['journey while getting on'] = {...clean(), ...await Z.away(false), there: true};
+    await Z.go('cups'); Z.press('key'); if (R.phase === 'line') Z.press('key'); w.update(P.x, P.z, 1 / 30); go(T.x, T.z, T.h); out['journey while getting on'] = {...clean(), ...await Z.away(false), there: true};
     // So far that the park goes, and with it the ride.
     await Z.board('steel', 'key'); Z.step(30); go(140, 24); for (let i = 0; i < 400 && w.park.state !== 'idle'; i++) { w.update(P.x, P.z, 1 / 30); await C.wait(2); } out['journey far away'] = {...clean(), ...await Z.away(false), there: w.park.state === 'idle'};
     await Z.board('swing', 'key'); Z.step(34); S.tick(33); const high = P.y, gl = __VH.renderer.getContext().getExtension('WEBGL_lose_context'), c = __VH.renderer.domElement; await new Promise(r => { c.addEventListener('webglcontextlost', () => setTimeout(r, 30), {once: true}); gl.loseContext(); }); out['graphics lost'] = {...clean(), high: C.r(high)}; await new Promise(r => { c.addEventListener('webglcontextrestored', () => setTimeout(r, 30), {once: true}); gl.restoreContext(); }); for (let i = 0; i < 300 && w.park.state !== 'ready'; i++) { S.tick(33); await C.wait(20); } Object.assign(out['graphics lost'], await Z.away(true), {there: w.park.state === 'ready'});
@@ -611,12 +617,145 @@ def film(a, profile):
     return not errors, dict(frames=n, errors=errors[:3])
 
 
-GATES = dict(off=off, walk=walk, drive=drive, joints=joints, solid=solid, water=water, live=live, show=show, queue=queue, station=station, budget=budget, arrive=arrive, leave=leave, black=black, offline=offline, ride=ride, spins=spins, cut=cut, seats=seats, shots=shots, film=film)
+
+# ---- stage C: visitors, staff and lines
+WARM = """async (most = 60000) => { const w = __VH.world2, P = __VH.PLAYER.body.position, t0 = performance.now(), s = w.people.stats; let n = 0, seen = 0; while (performance.now() - t0 < most && seen < 40) { w.update(P.x, P.z, 1 / 20); if (++n % 5 === 0) { w.people.attach(__VH.renderer, __VH.camera); await C.wait(1); } if (w.people.city?.state === 'ready' && !w.people.city.order.length && s.total > 10 && s.arrivedMs) seen++; } return seen >= 40; }"""
+LINE = """async ([keys, hows]) => { const w = __VH.world2, R = w.rides, P = __VH.PLAYER.body.position, B = __VH.PLAYER.body, rows = [], dt = 1 / 30, F = () => { __VH.PLAYER.updatePlayer(dt); w.update(P.x, P.z, dt); }, FC = await import('/js/world2/park/folk.js');
+    const warm = WARM, ready = async key => { const o = await Z.go(key); await warm(); for (let i = 0; i < 400 && !R.prompt?.post.line?.(R.prompt.zone); i++) { F(); if (i % 20 === 0) await C.wait(1); } return o === key && !!R.prompt?.post.line?.(R.prompt.zone); };
+    let clear = null; for (const [n, key] of keys.entries()) { const how = hows[n % hows.length], row = {key, how}; rows.push(row); if (!await ready(key)) { row.ok = false; row.offered = R.prompt?.post.key || null; continue; } clear ||= FC.createClear(w.park.kit.solids); const l = w.park.folk.visitors.lines.find(l => l.ride === key); row.people = l.q.length;
+        // 1. All the way: it moves up, through no fence, and then he sits.
+        Z.press(how); row.joined = R.phase === 'line'; let t = 0, jump = 0, wall = 0, moved = 0, ahead = 99, x = P.x, z = P.z, grew = 0, off = 0; for (; t < 30 && R.phase === 'line'; t += dt) { F(); if (R.phase !== 'line') break; const d = Math.hypot(P.x - x, P.z - z); jump = Math.max(jump, d); moved += d; if (t > 1 && !clear(P.x, P.z, P.y - 1.22, 0.1)) wall++; off = Math.max(off, Math.abs(P.y - 1.22 - C.floor(P.x, P.z, P.y))); x = P.x; z = P.z; const me = w.park.folk.visitors.me, a = l.q.findIndex(q => q.player); if (a > ahead) grew++; ahead = a; if (Math.round(t / dt) % 30 === 0) await C.wait(0); }
+        row.seconds = C.r(t); row.metres = C.r(moved); row.longestStep = C.r(jump); row.throughFence = wall; row.overtaken = grew; row.offFloor = C.r(off); for (let i = 0; i < 300 && R.phase === 'in'; i++) { w.update(P.x, P.z, dt); if (i % 10 === 0) await C.wait(0); } row.sits = R.phase === 'ride'; row.left = !l.q.some(q => q.player); R.abort(true); for (let i = 0; i < 30; i++) F();
+        // 2. Express pass.
+        if (await ready(key)) { Z.press(how); for (let i = 0; i < 6; i++) F(); row.shown = R.hud.E.main.textContent; Z.press(how); let k = 0; for (; k < 300 && R.phase !== 'ride'; k++) { w.update(P.x, P.z, dt); if (k % 10 === 0) await C.wait(0); } row.express = R.phase === 'ride' ? C.r(k * dt) : null; R.abort(true); for (let i = 0; i < 30; i++) F(); }
+        // 3. Out of it: by the button, then by walking off.
+        if (await ready(key)) { Z.press('key'); for (let i = 0; i < 60; i++) F(); R.hud.E.skip.click(); row.button = R.phase === 'foot' && B.collisionResponse; for (let i = 0; i < 60; i++) F(); }
+        if (await ready(key)) { Z.press('key'); for (let i = 0; i < 45; i++) F(); __VH.INPUT.joyY = -1; __VH.INPUT.joyActive = true; for (let i = 0; i < 30 && R.phase === 'line'; i++) F(); row.walked = R.phase === 'foot' && B.collisionResponse; C.stop(); }
+        row.ok = row.joined && row.sits && row.left && row.seconds <= 25.1 && row.seconds > 1 && !row.throughFence && row.longestStep < 0.5 && row.offFloor < 0.4 && row.express !== null && row.express < 6 && row.button && row.walked; }
+    // A journey and a car out of the line.
+    if (await ready(keys[0])) { Z.press('key'); const T = w.PLACES.teleports.find(t => t.id === 'PARK'); F(); __VH.teleportTo(T.x, T.z, T.h); for (let i = 0; i < 6; i++) S.tick(33); rows.push({key: 'journey', ok: R.phase === 'foot' && B.collisionResponse && Math.hypot(P.x - T.x, P.z - T.z) < 12}); }
+    if (await ready(keys[0])) { Z.press('key'); F(); const was = __VH.STATE.mode; __VH.STATE.mode = 'CAR'; R.update(dt); rows.push({key: 'car', ok: R.phase === 'foot' && B.collisionResponse}); __VH.STATE.mode = was; }
+    return rows; }""".replace('WARM', WARM)
+LINES_OF_ALL = ['steel', 'wheel', 'carousel', 'drop', 'bumper', 'cups', 'swing', 'ship', 'flume', 'mine', 'wood', 'family', 'kart', 'slides']
+
+
+def line(a, profile):
+    ctx, page, errors, _ = session(a, profile, viewport=(480, 300))
+    page.evaluate(RIDER)
+    page.evaluate('() => { S.scan = false; C.hour(15); }')
+    k, n = part(a)
+    hows = ['key', 'touch', 'pad']
+    rows = page.evaluate(LINE, [(a.view.split(',') if a.view else LINES_OF_ALL)[k::n], hows[k % 3:] + hows[:k % 3]])
+    ctx.close()
+    return bool(rows) and all(r.get('ok') for r in rows) and not errors, dict(part=a.part, longestWait=max(r.get('seconds', 0) for r in rows), rows=rows, errors=errors[:3])
+
+
+FOLK = """async ([hour, x, z]) => { const w = __VH.world2, P = __VH.PLAYER.body.position, warm = WARM, y = C.floor(x, z); C.hour(hour); await C.view([x, y + 2, z, x + 8, y + 1.5, z + 9], 90000); const ok = await warm(), K = w.park.folk, A = w.people.city.crowd.people, o = {hour, people: w.people.stats.total, ready: ok, staff: {}, watching: 0, up: 0, scream: 0, seats: 0, most: 0, sky: 0, kerb: 0, queue: 0, moved: K.visitors.stats.moved};
+    for (let i = 0; i < 900; i++) { w.update(P.x, P.z, 1 / 20); if (i % 3 === 0) { S.scan = false; w.people.attach(__VH.renderer, __VH.camera); const r = K.riders.stats; o.up = Math.max(o.up, r.up); if (r.scream > 0) o.scream++; o.most = Math.max(o.most, r.shown); o.sky = Math.max(o.sky, A.filter(p => p.held?.sky).length); o.kerb = Math.max(o.kerb, A.filter(p => p.held?.kerb).length); } if (i % 30 === 0) await C.wait(0); }
+    for (const p of A) if (p.staff) o.staff[p.staff] = (o.staff[p.staff] || 0) + 1; o.children = A.filter(p => p.small).length; o.things = A.filter(p => p.carry).length; o.drawnThings = K.carry.stats.shown; o.riders = K.seats.seats?.filter(s => s.who).length; o.queue = K.visitors.lines.reduce((n, l) => n + l.q.length, 0); o.moved = K.visitors.stats.moved - o.moved; o.stats = {...K.visitors.stats}; o.draws = w.people.stats.draws; return o; }""".replace('WARM', WARM)
+
+
+def folk(a, profile):
+    ctx, page, errors, _ = session(a, profile, viewport=(480, 300))
+    page.evaluate('() => { S.scan = false; }')
+    day, night = page.evaluate(FOLK, [15, 24, 1734]), page.evaluate(FOLK, [20, -100, 1520])
+    gate, tower = page.evaluate(FOLK, [11, -99, 1415]), page.evaluate(FOLK, [16, -343, 1750])
+    ctx.close()
+    share = lambda o: o['children'] / max(1, o['people'])      # noqa: E731
+    ok = (all(o['ready'] and o['staff'] and o['draws'] <= 24 for o in (day, night, gate, tower)) and day['queue'] >= (3 if 'LOW' in profile else 8) and day['moved'] > 0 and day['most'] > 0 and day['children'] > 0 and day['things'] > 0 and day['staff'].get('operator') and gate['staff'].get('gate')
+          and night['kerb'] >= 2 and night['sky'] + night['kerb'] >= 4 and max(day['up'], tower['up']) > 0 and max(day['scream'], tower['scream']) > 0 and share(night) <= share(tower) + 0.02)
+    return bool(ok) and not errors, dict(steel=day, mainStreetAtNight=night, gateInTheMorning=gate, tower=tower, errors=errors[:3])
+
+
+# The same place, seed, bodies and steps with crowd.js and react.js of the merge base and of the head.
+CITIES = r"""async ([id, x, z]) => { const st = await G.go(id, x, z), k = G.P.city, me = G.at(), now = await import('/js/world2/people/crowd.js'), was = await import('/js/world2/people_base/crowd.js'), nv = await import('/js/world2/people/nav.js'), place = {...k.place, crossings: k.place.crossings.map(c => ({...c, go: () => true}))}; void st;
+    const go = M => { const nav = nv.createNav(place), C = M.createCrowd({place, nav, clips: k.clips, seed: 23, inside: 60, extra: 50, edge: 20}); for (const [b, body] of [...k.bodies].sort((a, b) => a[0] < b[0] ? -1 : 1)) C.bodies.set(b, body); const out = [], m = C.me; m.on = true; for (let i = 0; i < 1400; i++) { const a = i / 1400 * 6.283; m.x = me.x + 7 * Math.sin(a); m.z = me.z + 7 * Math.cos(a) - 7; m.y = me.y; m.vx = 0.9 * Math.cos(a); m.vz = -0.9 * Math.sin(a); nav.work(i ? 50 : 5000, m.x, m.z, 64); C.setNight(i > 700 ? 1 : 0); C.update(1 / 30, 60); if (i % 50 === 49) out.push(C.people.map(p => [p.id, p.v, p.x, p.y, p.z, p.yaw, p.a?.name, p.mode, p.act, p.t].join())); } return {text: JSON.stringify(out), n: C.people.length}; };
+    const a = go(now), b = go(was); return {city: id, people: a.n, samples: 28, same: a.text === b.text, characters: a.text.length}; }"""
+
+
+def cities(a, profile):
+    import people_walk_check as walk
+    base, rows = gc.merge_base(), []
+    files = subprocess.run(['git', 'ls-tree', '--name-only', base, 'js/world2/people/'], capture_output=True, text=True, check=True).stdout.split()
+    new = a.browser.new_context
+
+    def patched(**kw):
+        c = new(**kw)
+        for f in files:
+            body = subprocess.check_output(['git', 'show', base + ':' + f])
+            c.route('**/' + f.replace('/people/', '/people_base/'), lambda route, request=None, *, b=body: route.fulfill(body=b, content_type='text/javascript'))
+        return c
+    a.browser.new_context = patched
+    try:
+        ctx, page, errors, _ = walk.session(a, profile)
+    finally:
+        a.browser.new_context = new
+    names = (a.view.split(',') if a.view else walk.CITIES)[part(a)[0]::part(a)[1]]
+    for c in names:
+        rows.append(page.evaluate(CITIES, [c, *walk.PLACES[c][0]]))
+    ctx.close()
+    return bool(rows) and all(r['same'] and r['people'] > 20 for r in rows) and not errors, dict(base=base[:9], rows=rows, errors=errors[:3])
+
+
+CROWDED = dict(plaza=[-98, None, 1560, -112, None, 1600], street=[-100, None, 1470, -106, None, 1600], line=[26, None, 1722, 16, None, 1733], deck=[36, 13.2, 1750, 28, 11.5, 1745], wheel=[256, None, 1648, 240, None, 1640], fairy=[-276, None, 1606, -262, None, 1598])
+
+
+def crowded(a, profile):
+    phone = profile.startswith('PHONE')
+    ctx, page, errors, _ = session(a, profile, viewport=(844, 390) if phone else (640, 360))
+    page.evaluate(RIDER)
+    page.evaluate('h => { S.scan = false; C.hour(h); }', float(a.hours.split(',')[0]))
+    base, rows = [], []
+    best = BEST
+
+    def look(name, v):
+        v = page.evaluate('v => [v[0], v[1] ?? C.floor(v[0], v[2]) + 1.7, v[2], v[3], v[4] ?? C.floor(v[3], v[5]) + 1.5, v[5]]', v)
+        page.evaluate(VIEW, v)
+        warm = page.evaluate(WARM)
+        page.evaluate('v => C.set(v)', v)
+        calls, triangles = page.evaluate('() => (C.count(), C.count())')
+        return [name, calls, triangles, round(page.evaluate(best), 1), *page.evaluate('() => [__VH.world2.people.stats.total, __VH.world2.people.stats.drawn, __VH.world2.people.stats.draws, __VH.world2.people.stats.triangles, __VH.renderer.info.memory.textures, C.r(__VH.world2.people.stats.ms)]'), warm]
+    town = lambda: [base.append(look(n, [v[0], None, v[2], v[3], None, v[5]])) for n, v in hc.DOWNTOWN.items()]      # noqa: E731
+    town()
+    for name in (a.view.split(',') if a.view else CROWDED):
+        rows.append(look(name, CROWDED[name]))
+    page.evaluate('async () => { await Z.go("steel"); }')
+    page.evaluate(WARM)
+    rows.append(page.evaluate("async () => { const w = __VH.world2, P = __VH.PLAYER.body.position; Z.press('key'); for (let i = 0; i < 200; i++) { __VH.PLAYER.updatePlayer(1 / 30); w.update(P.x, P.z, 1 / 30); } for (let i = 0; i < 4; i++) S.tick(33); C.count(); const [c, t] = C.count(), ms = await (BEST)(), s = w.people.stats; return ['standing in the line: ' + w.rides.phase, c, t, C.r(ms), s.total, s.drawn, s.draws, s.triangles, __VH.renderer.info.memory.textures, C.r(s.ms), true]; }".replace('BEST', best)))
+    rows.append(page.evaluate("async () => { const w = __VH.world2, P = __VH.PLAYER.body.position; Z.press('key'); for (let i = 0; i < 300 && w.rides.phase !== 'ride'; i++) { w.update(P.x, P.z, 1 / 30); await C.wait(5); } Z.step(36); for (let i = 0; i < 20; i++) S.tick(33); C.count(); const [c, t] = C.count(), ms = await (BEST)(), s = w.people.stats; return ['in the seat: ' + w.rides.phase, c, t, C.r(ms), s.total, s.drawn, s.draws, s.triangles, __VH.renderer.info.memory.textures, C.r(s.ms), true]; }".replace('BEST', best)))
+    page.evaluate('() => Z.R.abort(true)')
+    town()
+    ctx.close()
+    worst, ratios = max(r[3] for r in base), {}
+    for r in rows:
+        ratios[r[0]] = round(r[3] / worst, 2)
+    return (not phone or max(ratios.values()) <= 1.25) and all(r[-1] for r in rows + base) and not errors, dict(profile=profile, columns='view, draw calls, triangles, frame ms (software renderer), people, of them drawn, their draws and triangles, textures, ms of their step, all had come', downtown=base, park=rows, worstOfDowntownMs=worst, ratios=ratios, errors=errors[:3])
+
+
+# Frames of a line getting into its ride, 15 a second: --view key, --size, --hours, seconds in --part as 0/n.
+BOARD = """async ([v, seconds, wait]) => { const w = __VH.world2, warm = WARM, P = __VH.PLAYER.body.position, out = [], c = document.getElementById('game-canvas'); const set = k => { const a = v[0], b = v[1] || a; C.set(a.map((q, i) => q + (b[i] - q) * k * k * (3 - 2 * k))); }; await C.view(v[0], 90000); await warm(); for (let t = 0; t < wait; t += 1 / 30) { w.update(P.x, P.z, 1 / 30); if (Math.round(t * 30) % 30 === 0) await C.wait(0); }
+    for (let i = 0; i < seconds * 30; i++) { set(Math.min(1, i / (seconds * 30))); w.update(P.x, P.z, 1 / 30); if (i % 2 === 0) { set(Math.min(1, i / (seconds * 30))); S.draw(); out.push(c.toDataURL('image/jpeg', 0.9)); await C.wait(0); } } return out; }""".replace('WARM', WARM)
+
+
+def boarding(a, profile):
+    out, (w, h), n = Path(a.out), map(int, a.size.split('x')), 0
+    out.mkdir(parents=True, exist_ok=True)
+    ctx, page, errors, _ = session(a, profile, viewport=(w, h))
+    page.evaluate('h => { S.scan = false; C.hour(h); }', float(a.hours.split(',')[0]))
+    for i, clip in enumerate(json.loads(a.view)):      # [[from, to], seconds, seconds before]
+        for j, d in enumerate(page.evaluate(BOARD, clip)):
+            (out / f'{part(a)[0]:02d}_{i:02d}_{j:04d}.jpg').write_bytes(base64.b64decode(d.split(',')[1]))
+            n += 1
+    ctx.close()
+    return not errors, dict(frames=n, errors=errors[:3])
+
+
+GATES = dict(line=line, folk=folk, cities=cities, crowded=crowded, boarding=boarding, off=off, walk=walk, drive=drive, joints=joints, solid=solid, water=water, live=live, show=show, queue=queue, station=station, budget=budget, arrive=arrive, leave=leave, black=black, offline=offline, ride=ride, spins=spins, cut=cut, seats=seats, shots=shots, film=film)
 
 
 def main():
     p = argparse.ArgumentParser()
-    p.add_argument('--only', default=','.join(k for k in GATES if k not in ('shots', 'film')))
+    p.add_argument('--only', default=','.join(k for k in GATES if k not in ('shots', 'film', 'boarding')))
     p.add_argument('--view', default='')
     p.add_argument('--part', default='0/1')
     p.add_argument('--out', default='/tmp/park_shots')
