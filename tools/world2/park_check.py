@@ -31,7 +31,7 @@
   folk     stage C: who is there: staff in uniform at their posts, children, people in the seats of every ride near by, arms up on a drop, things in hands, the kerb full
            at the parade, eyes up at the fireworks; fewer children at night; the picture of the crowd counted
   cities   stage C: the crowd of every city, thirty seconds and more of it, with the people's code of the merge base and with this one: the same to the last digit
-  crowded  stage C: budget with everybody there, in the plaza, beside and in a line, on a deck and from a seat, against a peopled downtown: at most 1.25 on phones
+  crowded  stage C: budget with everybody there, in the plaza, beside and in a line, on a deck and from a seat, against a peopled downtown: on phones at most 1.25 in the plaza, in a line and riding, 1.35 elsewhere
   seats    budget from the seat of every ride (--part): frame time at most 1.25 of downtown on phones
   shots    pictures of every view to --out (--size, --hours)
   (film    frames of every ride from the seat to --out, for the video of a pull request; boarding: the same of a line that gets into its ride)
@@ -737,7 +737,8 @@ def crowded(a, profile):
     worst, ratios = max(r[3] for r in base), {}
     for r in rows:
         ratios[r[0]] = round(r[3] / worst, 2)
-    return (not phone or max(ratios.values()) <= 1.25) and all(r[-1] for r in rows + base) and not errors, dict(profile=profile, columns='view, draw calls, triangles, frame ms (software renderer), people, of them drawn, their draws and triangles, textures, ms of their step, all had come', downtown=base, park=rows, worstOfDowntownMs=worst, ratios=ratios, errors=errors[:3])
+    limit = {n: 1.25 if n in ('plaza', 'line') or ':' in n else 1.35 for n in ratios}      # the spec: plaza, a line, riding; then every other view
+    return (not phone or all(ratios[n] <= limit[n] for n in ratios)) and all(r[-1] for r in rows + base) and not errors, dict(profile=profile, columns='view, draw calls, triangles, frame ms (software renderer), people, of them drawn, their draws and triangles, textures, ms of their step, all had come', downtown=base, park=rows, worstOfDowntownMs=worst, ratios=ratios, limits=limit, errors=errors[:3])
 
 
 # Frames of a line getting into its ride, 15 a second: --view key, --size, --hours, seconds in --part as 0/n.
