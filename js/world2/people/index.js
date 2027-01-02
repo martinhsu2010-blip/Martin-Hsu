@@ -85,7 +85,7 @@ export function installPeople({ THREE: T, scene, profile = '', player, state, su
     }
     function close() {
         gen++; if (!city) return; const k = city; city = null; stats.disposals++; shown.length = 0;      // or those last on screen keep the whole city alive
-        solid?.close(); solid = null; k.place?.end?.(); if (k.crowd) k.crowd.clear(); for (const b of [...k.bodies.values(), ...k.order]) { b.geometry.dispose(); b.map.dispose(); b.mask.dispose(); b.big?.dispose?.(); }
+        solid?.close(); solid = null; if (k.crowd) k.crowd.clear(); k.place?.end?.(); for (const b of [...k.bodies.values(), ...k.order]) { b.geometry.dispose(); b.map.dispose(); b.mask.dispose(); b.big?.dispose?.(); }
         if (kit) { scene.remove(kit.group); if (kit.far) { kit.group.remove(kit.far.mesh); kit.far.dispose(); kit.far = null; } for (const v of kit.list) { v.who = null; v.mesh.visible = v.mesh.castShadow = false; v.mesh.geometry = EMPTY; const u = v.mesh.material.people; u.uPeople.value = u.uMask.value = null; } kit.patch.count = 0; kit.bones.texture.dispose(); kit.bones.texture.needsUpdate = true; }
         kit = null; stats.inside = stats.total = stats.drawn = stats.triangles = 0; stats.textureMB = 0; lastX = NaN; since = -1;
     }
@@ -161,14 +161,14 @@ export function installPeople({ THREE: T, scene, profile = '', player, state, su
     function block(C, dt) {
         const p = player.position, w = player.velocity; let hit = false; C.me.push = false;
         for (const q of C.people) {
-            const dx = p.x - q.x, dz = p.z - q.z, d = hyp(dx, dz); if (d > 1 || d < 1e-4 || Math.abs(p.y - q.y - 1) > 1.7 || q.held?.state === 'down') continue; const nx = dx / d, nz = dz / d, in0 = w.x * nx + w.z * nz;
+            const dx = p.x - q.x, dz = p.z - q.z, d = hyp(dx, dz); if (d > 1 || d < 1e-4 || Math.abs(p.y - q.y - 1) > 1.7 || q.held?.state === 'down' || q.soft) continue; const nx = dx / d, nz = dz / d, in0 = w.x * nx + w.z * nz;
             if (in0 < -0.2) { C.me.push = true; const l = hyp(w.x, w.z); C.me.px = w.x / l; C.me.pz = w.z / l; }
             if (d > 0.58) continue; if (solid && in0 < -0.6) solid.touch(q, -in0, nx, nz);
             const mx = p.x - lastX, mz = p.z - lastZ, into = mx * nx + mz * nz; if (into < 0 && lastX === lastX && hyp(mx, mz) < 1) { p.x -= nx * into; p.z -= nz * into; hit = true; }
             if (in0 < 0) { w.x -= nx * in0; w.z -= nz * in0; hit = true; }
         }
         // Between two people what one gives back may go into the other: then the whole step is taken back.
-        if (hit && lastX === lastX) for (const q of C.people) { const d = hyp(p.x - q.x, p.z - q.z); if (d < 0.55 && q.held?.state !== 'down' && Math.abs(p.y - q.y - 1) < 1.7 && d < hyp(lastX - q.x, lastZ - q.z) - 1e-4 && hyp(p.x - lastX, p.z - lastZ) < 1) { p.x = lastX; p.z = lastZ; w.x = w.z = 0; break; } }
+        if (hit && lastX === lastX) for (const q of C.people) { const d = hyp(p.x - q.x, p.z - q.z); if (d < 0.55 && q.held?.state !== 'down' && !q.soft && Math.abs(p.y - q.y - 1) < 1.7 && d < hyp(lastX - q.x, lastZ - q.z) - 1e-4 && hyp(p.x - lastX, p.z - lastZ) < 1) { p.x = lastX; p.z = lastZ; w.x = w.z = 0; break; } }
         if (hit) { stats.blocked++; C.me.x = p.x; C.me.z = p.z; } void dt;
     }
 

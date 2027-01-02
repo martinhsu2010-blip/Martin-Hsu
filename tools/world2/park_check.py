@@ -417,8 +417,8 @@ def arrive(a, profile):
     return h['longestSliceMs'] <= 50 and not h['dropped'] and not h['overflow'] and h['bodies'] <= 70 and h['worker'] and not errors, dict(**r, errors=errors[:3])
 
 
-LEAVE = hc.LEAVE.replace('[-1240, 201, 747, -1279, 203, 753]', '[-100, 17, 1500, -110, 17, 1610]').replace("['hill', 'resort', 'old', 'uptown', 'cbd']", "['park', 'hill', 'resort', 'old', 'uptown', 'cbd', 'bay']").replace('w.hill.state', 'w.park.state').replace('k < 5', 'k < 4')
-assert 'w.park.state' in LEAVE and "['park'" in LEAVE and '[-100, 17' in LEAVE
+LEAVE = hc.LEAVE.replace('[-1240, 201, 747, -1279, 203, 753]', '[-100, 17, 1500, -110, 17, 1610]').replace("['hill', 'resort', 'old', 'uptown', 'cbd']", "['park', 'hill', 'resort', 'old', 'uptown', 'cbd', 'bay']").replace('w.hill.state', 'w.park.state').replace('k < 5', 'k < 4').replace('n < 3000 && [', 'n < 3000 && (n < 4 || [').replace("!== 'idle'); n++", "!== 'idle')); n++")      # a journey unloads at once; the people of a place go in the next frame
+assert 'w.park.state' in LEAVE and "['park'" in LEAVE and '[-100, 17' in LEAVE and '(n < 4 ||' in LEAVE and "'idle')); n++" in LEAVE
 
 
 def leave(a, profile):
@@ -619,7 +619,7 @@ def film(a, profile):
 
 
 # ---- stage C: visitors, staff and lines
-WARM = """async (most = 60000) => { const w = __VH.world2, P = __VH.PLAYER.body.position, t0 = performance.now(), s = w.people.stats; let n = 0, seen = 0; while (performance.now() - t0 < most && seen < 40) { w.update(P.x, P.z, 1 / 20); if (++n % 5 === 0) { w.people.attach(__VH.renderer, __VH.camera); await C.wait(1); } if (w.people.city?.state === 'ready' && !w.people.city.order.length && s.total > 10 && s.arrivedMs) seen++; } return seen >= 40; }"""
+WARM = """async () => { const most = 60000, w = __VH.world2, P = __VH.PLAYER.body.position, t0 = performance.now(), s = w.people.stats; let n = 0, seen = 0; while (performance.now() - t0 < most && seen < 40) { w.update(P.x, P.z, 1 / 20); if (++n % 5 === 0) { w.people.attach(__VH.renderer, __VH.camera); await C.wait(1); } if (w.people.city?.state === 'ready' && !w.people.city.order.length && s.total > 10 && s.arrivedMs) seen++; } return seen >= 40; }"""
 LINE = """async ([keys, hows]) => { const w = __VH.world2, R = w.rides, P = __VH.PLAYER.body.position, B = __VH.PLAYER.body, rows = [], dt = 1 / 30, F = () => { __VH.PLAYER.updatePlayer(dt); w.update(P.x, P.z, dt); }, FC = await import('/js/world2/park/folk.js');
     const warm = WARM, ready = async key => { const o = await Z.go(key); await warm(); for (let i = 0; i < 400 && !R.prompt?.post.line?.(R.prompt.zone); i++) { F(); if (i % 20 === 0) await C.wait(1); } return o === key && !!R.prompt?.post.line?.(R.prompt.zone); };
     let clear = null; for (const [n, key] of keys.entries()) { const how = hows[n % hows.length], row = {key, how}; rows.push(row); if (!await ready(key)) { row.ok = false; row.offered = R.prompt?.post.key || null; continue; } clear ||= FC.createClear(w.park.kit.solids); const l = w.park.folk.visitors.lines.find(l => l.ride === key); row.people = l.q.length;
