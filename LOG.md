@@ -309,3 +309,4 @@
 2027-01-01: #642 merged and released as vh-2027-01-01-01 (D-439).
 2027-01-01: Tokyo link roads fixed and released as vh-2027-01-01-02 (D-440).
 2027-01-01: #648 merged and released as vh-2027-01-01-03 (D-441).
+2027-01-02: #650 merged and released as vh-2027-01-02-01 (D-442).

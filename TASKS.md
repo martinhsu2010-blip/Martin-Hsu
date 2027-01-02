@@ -1090,3 +1090,4 @@ T-059 stage B (desert places): merged #643, released vh-2026-12-31-04 (D-438); p
 T-060 A2 part 2 (night show): merged #642, released vh-2027-01-01-01 (D-439); phone test pending. Log flume water and station still to fix.
 vh-2027-01-01-02 (D-440): Tokyo link roads drawn at their real height. Night show and desert places phone tests passed. To do later: redo the fireworks sound; the west, southeast and east links meet the older roads with unaligned width and edge lines.
 T-060 B (rides): merged #648, released vh-2027-01-01-03 (D-441); phone test pending. Tokyo roads phone test passed. Minor: the speed panel still reads walking 0 km/h while riding. Next: park stage C (visitors, staff, queues).
+T-060 C (visitors and queues): merged #650, released vh-2027-01-02-01 (D-442); phone test pending. Stage B phone test passed. Next: park stage D. Later: redo the fireworks sound.
