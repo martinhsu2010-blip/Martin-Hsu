@@ -697,7 +697,9 @@ export function installWorld2({ THREE, CANNON, scene, physicsWorld, material, pr
     // T-057: the southwest mountain, streamed like the forest.
     let hill = null;
     const loadHill = () => import('./hill/index.js').then(m => {
-        hill = m.installHill({ THREE, CANNON, scene, physicsWorld, profile, material: rails.material, sunVector, sunLight, bodyCap, sky, player, playing: state, showBanner, palace: PALACE && { ...PALACE, audio, bare: asked('palace') === 'plain' }, roads: [...NETWORK.roads.map(r => ({ half: r.half, pts: r.pts })), ...UPTOWN.ALL.map(s => ({ half: s.b, pts: s.line }))] });
+        // T-060: a phone in the park lets go of the mountain soon after it is out of reach (it loads at 700 m): its trees cost as much as the crowd of the park.
+        const leave = PARK && profile.startsWith('PHONE') ? (x, z) => PARK.inRing(PARK.REGION, x, z) ? 740 : m.REACH.unload : null;
+        hill = m.installHill({ THREE, CANNON, scene, physicsWorld, profile, leave, material: rails.material, sunVector, sunLight, bodyCap, sky, player, playing: state, showBanner, palace: PALACE && { ...PALACE, audio, bare: asked('palace') === 'plain' }, roads: [...NETWORK.roads.map(r => ({ half: r.half, pts: r.pts })), ...UPTOWN.ALL.map(s => ({ half: s.b, pts: s.line }))] });
         PLACES.teleports.push({ id: 'HILL', label: hill.label, x: hill.spawn[0], z: hill.spawn[1], h: hill.spawn[2], icon: hill.icon });
         drawLand.hill(hill.map);
     }).catch(e => console.error('hill', e));

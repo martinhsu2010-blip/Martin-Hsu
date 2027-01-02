@@ -399,6 +399,9 @@ def budget(a, profile):
         town = name in hc.DOWNTOWN
         v = page.evaluate('v => [v[0], C.floor(v[0], v[2]) + 1.7, v[2], v[3], C.floor(v[0], v[2]) + v[4], v[5]]', hc.DOWNTOWN[name]) if town else VIEWS[name]
         page.evaluate(VIEW, v)
+        # Stage C: with everybody there, downtown and in the park. Before that it would measure the few frames in which they are put into their places.
+        page.evaluate(WARM)
+        page.evaluate('v => C.set(v)', v)
         calls, triangles = page.evaluate('() => (C.count(), C.count())')
         ms = round(page.evaluate('C.time(9)'), 1)
         (base if town else rows).append([name, calls, triangles, ms] + ([] if town else page.evaluate('() => [__VH.world2.park.stats.triangles, __VH.world2.park.stats.shade, __VH.renderer.info.memory.textures]')))
