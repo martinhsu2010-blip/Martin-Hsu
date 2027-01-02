@@ -142,7 +142,7 @@ export function installPeople({ THREE: T, scene, profile = '', player, state, su
         if ((city?.towns && (px < city.towns.line) !== (city.id === 'uptown')) || (asked -= dt) <= 0 || city?.inst.state === 'idle') { asked = 0.4; choose(px, pz); }
         const k = city; if (!k?.crowd || !(dt > 0)) { voice?.hush(); stats.ms = performance.now() - t0; return; }
         const { nav, crowd: C } = k, me = C.me, y = player.position.y; dt = Math.min(dt, 0.1);
-        const leap = lastX === lastX && hyp(px - lastX, pz - lastZ) > Math.max(12, 60 * dt); if (leap) { since = 0; C.clear(); }
+        const leap = lastX === lastX && hyp(px - lastX, pz - lastZ) > Math.max(12, 60 * dt); if (leap) { since = 0; C.clear(); k.place.clear?.(); }
         const still = leap || !(lastX === lastX), vx = still ? 0 : (px - lastX) / dt, vz = still ? 0 : (pz - lastZ) / dt;
         // At the wheel the crowd is laid out round a point ahead of the car, so that the street is peopled before one gets there.
         const lead = driving ? Math.min(1.6, 45 / (hyp(vx, vz) || 1)) : 0; me.on = !driving; me.x = px + vx * lead; me.z = pz + vz * lead; me.vx = vx; me.vz = vz; me.y = y;
@@ -240,7 +240,7 @@ export function installPeople({ THREE: T, scene, profile = '', player, state, su
         update, attach, close, footAt, stats, LEVEL: L, rows, get textureMB() { return megabytes(); }, get city() { return city; }, get crowd() { return city?.crowd; }, get kit() { return kit; }, get night() { return night; }, get bodies() { return solid; }, voice,
         // Other cities: people.add('name', place, () => instance). See places.js for what a place is.
         add(id, place) { custom.set(id, place); BOXES[id] = place.box; }, set limit(v) { limit = v; }, get limit() { return limit; },
-        jump() { since = 0; if (city?.crowd) city.crowd.clear(); }
+        jump() { since = 0; if (city?.crowd) { city.crowd.clear(); city.place.clear?.(); } }
     };
 }
 // Where each city lies: people start only inside.

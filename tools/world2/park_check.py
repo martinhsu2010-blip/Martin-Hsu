@@ -733,7 +733,8 @@ def crowded(a, profile):
 
 
 # Frames of a line getting into its ride, 15 a second: --view key, --size, --hours, seconds in --part as 0/n.
-BOARD = """async ([v, seconds, wait]) => { const w = __VH.world2, warm = WARM, P = __VH.PLAYER.body.position, out = [], c = document.getElementById('game-canvas'); const set = k => { const a = v[0], b = v[1] || a; C.set(a.map((q, i) => q + (b[i] - q) * k * k * (3 - 2 * k))); }; await C.view(v[0], 90000); await warm(); for (let t = 0; t < wait; t += 1 / 30) { w.update(P.x, P.z, 1 / 30); if (Math.round(t * 30) % 30 === 0) await C.wait(0); }
+BOARD = """async ([v, seconds, wait, ride]) => { const w = __VH.world2, warm = WARM, P = __VH.PLAYER.body.position, out = [], c = document.getElementById('game-canvas'); const set = k => { const a = v[0], b = v[1] || a; C.set(a.map((q, i) => q + (b[i] - q) * k * k * (3 - 2 * k))); }; await C.view(v[0], 90000); await warm(); for (let t = 0; t < wait; t += 1 / 30) { w.update(P.x, P.z, 1 / 30); if (Math.round(t * 30) % 30 === 0) await C.wait(0); }
+    const l = ride && w.park.folk.visitors.lines.find(l => l.ride === ride); for (const open of l ? [false, true] : []) for (let i = 0; i < 4000 && (l.state === 'open') !== open; i++) { w.update(P.x, P.z, 1 / 30); if (i % 30 === 0) await C.wait(0); }
     for (let i = 0; i < seconds * 30; i++) { set(Math.min(1, i / (seconds * 30))); w.update(P.x, P.z, 1 / 30); if (i % 2 === 0) { set(Math.min(1, i / (seconds * 30))); S.draw(); out.push(c.toDataURL('image/jpeg', 0.9)); await C.wait(0); } } return out; }""".replace('WARM', WARM)
 
 
@@ -742,7 +743,7 @@ def boarding(a, profile):
     out.mkdir(parents=True, exist_ok=True)
     ctx, page, errors, _ = session(a, profile, viewport=(w, h))
     page.evaluate('h => { S.scan = false; C.hour(h); }', float(a.hours.split(',')[0]))
-    for i, clip in enumerate(json.loads(a.view)):      # [[from, to], seconds, seconds before]
+    for i, clip in enumerate(json.loads(a.view)):      # [[from, to], seconds, seconds before, the ride whose next stop it then waits for]
         for j, d in enumerate(page.evaluate(BOARD, clip)):
             (out / f'{part(a)[0]:02d}_{i:02d}_{j:04d}.jpg').write_bytes(base64.b64decode(d.split(',')[1]))
             n += 1

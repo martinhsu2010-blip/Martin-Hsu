@@ -21,7 +21,7 @@ export function createFolk({ folk, solids, motion, slides = [], clock, hour, hid
     const place = {
         id: 'park', box: [BOX[0], BOX[1], BOX[2], BOX[3]], floorAt: (x, z, y) => floorAt(x, z, y), walkAt: (x, z) => walkable(x, z, zone, pad), route: (x, z) => PLAZAS.some(p => hyp(x - p.x, z - p.z) < p.r) ? 'square' : off(x, z, 'path') > 0.5 ? onAsphalt(x, z) < 0 && z < 1364 ? 'lane' : 'park' : 'promenade', busy: (x, z) => clamp(full(hour()) * near(x, z), 0.05, 1),
         seats: folk.seats, tables: folk.tables, cafes: folk.cafes, lamps: folk.lamps, rests: [], beaches: [], prisms: [], things: [], solids: [boxes], crossings: cross, base: 0.16, glow: null, cast: 'park', lean: true, spare: [1, 2], gone: () => false,
-        like: visitors.like, made: visitors.made, step(dt, n) { since += dt; visitors.bursting = burst() < 7; man(); visitors.step(dt, n); }, fit: visitors.fit, shape: visitors.shape, begin, end, drawn: null
+        like: visitors.like, made: visitors.made, step(dt, n) { since += dt; visitors.bursting = burst() < 7; man(); visitors.step(dt, n); }, clear: () => visitors.clear(), fit: visitors.fit, shape: visitors.shape, begin, end, drawn: null
     }; void offWater; void LAKES; void groundAt;
     let riders = null, carry = null, kit = null, time = 0, since = 0, M0 = null;      // since: of the world's time since the last picture; two pictures of one moment are the same
     const sum = { draws: 0, triangles: 0 };
