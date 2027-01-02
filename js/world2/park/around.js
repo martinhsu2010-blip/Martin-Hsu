@@ -16,14 +16,14 @@ export const NEWS = [
     [10, 20, ['Hungry? Food courts are marked with parasols in every land.', '肚子餓了嗎？每個園區的遮陽傘下都有美食廣場。']]
 ];
 export function noiseMaker({ sound, play, crowd, kit, view, carts, hour, phase }) {
-    const r = dice(77), stats = { news: 0, calls: 0, last: '' }; let heard = 0, bone = -1, hx = 0, hy = 0, hz = 0, here = 0, news = FIRST, turn = 0, call = 6;
+    const r = dice(77), stats = { news: 0, calls: 0, last: '' }; let heard = 0, bone = -1, rush = 0, hx = 0, hy = 0, hz = 0, here = 0, news = FIRST, turn = 0, call = 6;
     // How far something is, and on which side: [metres, { pan }].
     const place = ([x, y, z], own = view()) => { const e = own.matrixWorld.elements, dx = x - own.position.x, dy = y - own.position.y, dz = z - own.position.z, far = hyp(dx, dy, dz); return [far, clamp((dx * e[0] + dy * e[1] + dz * e[2]) / (far + 6), -1, 1)]; };
     const dull = (far, near = 45) => 700 + 9500 * Math.exp(-far / near), from = (p, reach, k = 1) => { const [far, pan] = place(p); return [k * clamp(1 - far / reach, 0, 1) ** 2, dull(far), pan]; };
     function step(dt, d) {
         if ((heard += dt) < 0.1) return; const t = heard, K = kit(), eye = view().position; heard = 0; const inside = !!play?.now?.inside, up = eye.y - groundAt(eye.x, eye.z), near = clamp(1 - (d - 5) / 60, 0, 1) * (inside ? 1 : clamp(1 - (up - 25) / 120, 0, 1)), M = K.motion.M;
         let best = 1e9, b0 = -1; for (const c of K.cars) { if (!carts[c.r.id] || c.r.id === 'cups' || c.r.id === 'carousel') continue; for (let b = c.r.from; b < c.r.from + c.r.count; b += 3) { const k = b * 12, e = hyp(M[k + 3] - eye.x, M[k + 7] - eye.y, M[k + 11] - eye.z); if (e < best) { best = e; b0 = b; } } }
-        let speed = 0, ride = [0, 9000, 0]; if (b0 >= 0) { const k = b0 * 12, x = M[k + 3], y = M[k + 7], z = M[k + 11]; if (bone === b0) speed = Math.min(40, hyp(x - hx, y - hy, z - hz) / t); bone = b0; hx = x; hy = y; hz = z; ride = from([x, y, z], 75); ride[0] *= clamp(speed / 14, 0, 1); }
+        let speed = 0, ride = [0, 9000, 0]; if (b0 >= 0) { const k = b0 * 12, x = M[k + 3], y = M[k + 7], z = M[k + 11]; rush = speed = bone === b0 ? Math.min(40, hyp(x - hx, y - hy, z - hz) / t) : rush * 0.97; bone = b0; hx = x; hy = y; hz = z; ride = from([x, y, z], 75); ride[0] *= clamp(speed / 14, 0, 1); }
         const w = offWater(eye.x, eye.z); let water = [clamp(1 - w / 40, 0, 1) ** 2 * 0.7, dull(w), 0]; FALLS.forEach(([x, z, k], i) => { const q = from([x, land.level[i < 2 ? 'riverWater' : 'creekWater'] + 2, z], 70, Math.min(1, k * 0.35)); if (q[0] > water[0]) water = q; });
         // People: as many as are near, from where most of them are.
         let n = 0, px = 0, py = 0, pz = 0; if (K.folk?.on) for (const p of K.folk.visitors.near().people) { const k = 1 / (1 + (p.dist / 9) ** 2); n += k; px += p.x * k; py += p.y * k; pz += p.z * k; } const people = n > 0.05 ? [clamp(n / 7, 0, 1), 4200, place([px / n, py / n + 1.5, pz / n])[1] * 0.6] : [0, 4000, 0];
