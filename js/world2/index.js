@@ -650,7 +650,7 @@ export function installWorld2({ THREE, CANNON, scene, physicsWorld, material, pr
         quarter = m.streetAt;
     }).catch(e => console.error('east', e));
     // T-041 stage 2: the pedestrians, in whichever city the player is; see people/index.js.
-    const people = PEOPLE ? PEOPLE.installPeople({ THREE, scene, profile, player, state, sunVector, sunLight, sky, waterAt, audio, vehicles, ...(shores ? { shores } : {}), cities: () => [...(shores ? shores.cities : []), ['cbd', cbd], ['old', old], ...(UPTOWN ? [['uptown', uptown]] : []), ['bay', bay], ['resort', resort], ['tokyo', tokyo], ['west', west], ...(EAST ? [['east', east]] : []), ...(FOREST ? [['forest', forest]] : []), ...(DUST ? [['desert', desert?.people]] : [])] }) : null;
+    const people = PEOPLE ? PEOPLE.installPeople({ THREE, scene, profile, player, state, sunVector, sunLight, sky, waterAt, audio, vehicles, ...(shores ? { shores } : {}), cities: () => [...(shores ? shores.cities : []), ['cbd', cbd], ['old', old], ...(UPTOWN ? [['uptown', uptown]] : []), ['bay', bay], ['resort', resort], ['tokyo', tokyo], ['west', west], ...(EAST ? [['east', east]] : []), ...(FOREST ? [['forest', forest]] : []), ...(DUST ? [['desert', desert?.people]] : []), ...(park ? [['park', park.people]] : [])] }) : null;
     const westAt = (x, z, yRef) => {
         const a = (TOKYO ? tokyoAt : RESORT ? resortAt : BAY ? bayAt : cbdFlag ? floorAt : deckAt)(x, z, yRef), b = WEST.floorAt(x, z, yRef);
         if (a === null || b === null) return a ?? b;
@@ -697,7 +697,9 @@ export function installWorld2({ THREE, CANNON, scene, physicsWorld, material, pr
     // T-057: the southwest mountain, streamed like the forest.
     let hill = null;
     const loadHill = () => import('./hill/index.js').then(m => {
-        hill = m.installHill({ THREE, CANNON, scene, physicsWorld, profile, material: rails.material, sunVector, sunLight, bodyCap, sky, player, playing: state, showBanner, palace: PALACE && { ...PALACE, audio, bare: asked('palace') === 'plain' }, roads: [...NETWORK.roads.map(r => ({ half: r.half, pts: r.pts })), ...UPTOWN.ALL.map(s => ({ half: s.b, pts: s.line }))] });
+        // T-060: a phone in the park lets go of the mountain soon after it is out of reach (it loads at 700 m): its trees cost as much as the crowd of the park.
+        const leave = PARK && profile.startsWith('PHONE') ? (x, z) => PARK.inRing(PARK.REGION, x, z) ? 740 : m.REACH.unload : null;
+        hill = m.installHill({ THREE, CANNON, scene, physicsWorld, profile, leave, material: rails.material, sunVector, sunLight, bodyCap, sky, player, playing: state, showBanner, palace: PALACE && { ...PALACE, audio, bare: asked('palace') === 'plain' }, roads: [...NETWORK.roads.map(r => ({ half: r.half, pts: r.pts })), ...UPTOWN.ALL.map(s => ({ half: s.b, pts: s.line }))] });
         PLACES.teleports.push({ id: 'HILL', label: hill.label, x: hill.spawn[0], z: hill.spawn[1], h: hill.spawn[2], icon: hill.icon });
         drawLand.hill(hill.map);
     }).catch(e => console.error('hill', e));
@@ -728,7 +730,7 @@ export function installWorld2({ THREE, CANNON, scene, physicsWorld, material, pr
         rides = r.createRides({ THREE, scene, camera, hero, input, cam, state, player, audio, profile, sunVector });
         if (rides) wheels = w.createWheels({ THREE, rides, cityOf: id => id === 'west' ? west : tokyo, floorAt: cityFloor, heightAt: landAt });
         const left = r.leftAt(); if (left) { spawn.x = left[0]; spawn.z = left[1]; }
-        park = m.installPark({ THREE, CANNON, scene, physicsWorld, profile, material: rails.material, sunVector, sunLight, bodyCap, sky, state, audio, rides });
+        park = m.installPark({ THREE, CANNON, scene, physicsWorld, profile, material: rails.material, sunVector, sunLight, bodyCap, sky, state, audio, rides, crowd: people });
         PLACES.teleports.push({ id: 'PARK', label: park.label, x: park.spawn[0], z: park.spawn[1], h: park.spawn[2], icon: park.icon });
         drawLand.park(park.map);
     }).catch(e => console.error('park', e));

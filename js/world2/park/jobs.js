@@ -20,6 +20,8 @@ import { paintFar } from '../forest/paint.js';
 import { BOX, TAU, PLAZA } from './plan.js';
 import { tracks } from './tracks.js';
 import { paintSigns } from './signs.js';
+import { DECKS, addDeck, clearDecks } from './decks.js';
+import { folk } from './folk.js';
 // GROVE: trees come in smaller squares than things; the fine form of 48 m of wood (93,000 vertices) found no room between the others (PK11).
 export const CLASS = { GROUND: 0, RIDE: 1, THINGS: 2, TREES: 3, FLAT: 4 }, SQUARE = 48, GROVE = 24;
 let P = null, lit = null, table = null; export function forgetPark(all = true) { if (!all) { lit = null; return; } P = null; lit = null; table = null; forgetLayout(); }
@@ -53,6 +55,8 @@ export const JOBS = {
         const C = yield* chart(lamps); yield; const B = new Float32Array(list.length * 7); list.forEach((p, i) => { B.set(p.box, i * 7); B[i * 7 + 6] = p.kind; }); const S = solids(L);
         return { value: { boxes: B, solids: S, spins: L.spins, decks: [...floors(L), ...M.bridges(), ...platforms()], lights: D, chart: C, H: land.H, tracks: { ...tracks(), H: null }, counts: { items: L.items.length, trees: L.trees.length }, posts: posts(L) }, transfer: [B.buffer, D.buffer, S.buffer] };
     },
+    // For the people of the park (folk.js). In the worker the floors are not known yet: for as long as it takes.
+    *folk() { const L = layout(), own = !DECKS.length; if (own) for (const d of [...floors(L), ...M.bridges(), ...platforms()]) addDeck({ ...d }); let value; try { value = yield* folk(L, solids(L)); } finally { if (own) clearDecks(); } return { value, transfer: [value.mask.buffer] }; },
     *light({ B }) { lit = lightOf(B); yield* parts(); return { value: true }; },
     *many({ ids, lod }) { const all = yield* parts(), out = [], fine = new Kit(4000), rough = new Coarse(4000); fine.lit = rough.lit = lit; for (const i of ids) { const K = lod === 2 && all[i].kind === CLASS.THINGS ? rough : fine; K.count = 0; K.m = 0; all[i].build(K, lod); out.push(K.block()); if (out.length % 8 === 7) yield; } return { value: out, transfer: out.map(b => b.data) }; },
     *part({ i, lod }) { const p = (yield* parts())[i], K = lod === 2 && p.kind === CLASS.THINGS ? new Coarse(1500) : new Kit(lod === 2 ? 1500 : 12000); K.lit = lit; p.build(K, lod); const b = K.block(); return { value: b, transfer: [b.data] }; },

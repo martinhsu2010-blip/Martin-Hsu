@@ -58,7 +58,7 @@ export function mapLayer() {
     return { roads, castle, houses, squares, cable: [CABLE.A, CABLE.B], region: REGION, names: NAMES, tint: { colour: [142, 98, 50], box: [Math.min(...X), Math.max(...X), Math.min(...Z), Math.max(...Z)], inside: (x, z) => maskAt(x, z) > 2 && land.H !== null } };
 }
 
-export function installHill({ THREE: T, CANNON: C, scene, physicsWorld, profile = '', material = null, sunVector = null, sunLight = null, bodyCap = null, sky = null, roads = [], player = null, playing = null, showBanner = null, palace = null }) {
+export function installHill({ THREE: T, CANNON: C, scene, physicsWorld, profile = '', material = null, sunVector = null, sunLight = null, bodyCap = null, sky = null, roads = [], player = null, playing = null, showBanner = null, palace = null, leave = null }) {
     const device = profile.split('_')[0], low = profile === 'PHONE_LOW', [NEAR, MID, UNDER, FINE, ROUGH, THIN] = LEVELS[profile] || LEVELS[device === 'PHONE' ? 'PHONE_MED' : device] || LEVELS.TABLET, [FULL, PLAIN, MOST] = BUILT[profile] || BUILT[device === 'PHONE' ? 'PHONE_MED' : device] || BUILT.TABLET;
     const ride = createRide({ player, state: playing, onBoard: up => { if (showBanner) showBanner(say(NAMES.cable), say(up ? ['To the summit', '往山頂'] : ['To the harbour', '往海港'])); } });
     const stats = { builds: 0, disposals: 0, maxSliceMs: 0, maxStep: '', slices: [], loadMs: 0, live: 0, walls: 0, peak: 0, built: 0, dropped: 0, bodiesMade: 0, ready: false, pending: 0, overflow: 0, triangles: 0, near: 0, mid: 0, low: 0, far: 0, ground: 0, trees: 0, vertices: 0, peakVertices: 0, listMs: 0, worker: true };
@@ -294,7 +294,7 @@ export function installHill({ THREE: T, CANNON: C, scene, physicsWorld, profile 
     const away = (x, z) => inRing(REGION, x, z) ? 0 : toRing(REGION, x, z);
     let loading = null; const start = () => build().catch(e => { console.error('hill', e); });
     function update(x, z, u = x, v = z, force = false, dt = 0) {
-        const t0 = performance.now(), d = Math.min(away(x, z), away(u, v)); if (d > REACH.unload) { if (state !== 'idle') dispose(); return; } if (state === 'idle') { if (d <= REACH.load) loading = start(); return; }
+        const t0 = performance.now(), d = Math.min(away(x, z), away(u, v)); if (d > (leave ? leave(x, z) : REACH.unload)) { if (state !== 'idle') dispose(); return; } if (state === 'idle') { if (d <= REACH.load) loading = start(); return; }
         if (slow.length || current) slice(REACH.sliceMs); if (kit?.solids) solids(x, z, u, v, force); if (kit?.walls) stones(x, z, u, v, force); if (halls) halls.update(x, z, u, v, dt, force);
         if (kit?.open && !force) { moving.floorAt = ride.floorAt; ride.update(dt); }
         if (kit?.mats) { const S = kit.mats.shared; clock = (clock + dt) % 3600; S.uTime.value = clock; lightMaterials(S, sunVector, sunLight, hemi || (hemi = scene.children.find(o => o.isHemisphereLight)), scene.fog); if (sky) mirrorSky(S, sky); }
