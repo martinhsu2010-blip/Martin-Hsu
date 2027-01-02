@@ -1,5 +1,6 @@
 // T-060: the heavy work of the park as named jobs with plain arrays as results, for worker.js; without a worker index.js runs the
 // same jobs in slices of the frame. A part of the picture has a box, a class (how far away it is still drawn fine) and three forms.
+import { placesOf } from './plays.js';
 import { land, restore, groundAt } from './land.js';
 import { Kit, Coarse, hex } from './kit.js';
 import { layout, forgetLayout, floors } from './layout.js';
@@ -42,7 +43,7 @@ const rgb = h => hex(h);
 const platforms = () => { const V = land.level, out = Object.values(M.STATION_AT).map(q => ({ x: q.x, z: q.z, a: q.a, hx: 18, hz: 2.4, y: q.y, ends: 1.6 })), disc = (p, r, y) => out.push({ x: p.x, z: p.z, hx: r, hz: r, r, a: 0, y }); disc(PLAZA.carousel, 15, V.carousel + 0.34); disc(PLAZA.tower, 7, V.tower + 0.2); disc(PLAZA.swing, 15, V.swing + 0.15); disc(PLAZA.teacups, 13, V.teacups + 0.3); { const p = PLAZA.bumper; out.push({ x: p.x, z: p.z, a: 0, hx: 23, hz: 14.4, y: V.bumper + 0.3 }); } { const p = PLAZA.ferris; out.push({ x: p.x, z: p.z, a: WHEEL.turn, hx: 13, hz: 4.6, y: V.ferris + 0.55, ends: 1.5 }); }
     for (const q of quays()) { for (const s of q.sides) { const [x, z] = placeOf(q, 0, s * q.off); out.push({ x, z, a: q.a, hx: q.hx, hz: q.half, y: q.y }); } for (const u of q.stairs) { const [x, z] = placeOf(q, u, -q.off - q.half - q.h); out.push({ x, z, a: q.a, hx: q.wide / 2, hz: q.h, y: q.y, stairs: q.h }); } } return out; };
 // Where one gets on (posts.js): lines, decks of the stations, platforms of the railway; and the lines of the slides.
-const posts = L => ({ queues: L.items.filter(i => i[0] === 'queue').map(([, x, y, z, a, g]) => [g.ride, x, y, z, a]), quays: Object.fromEntries(quays().map(q => [q.id, q.sides.map(s => { const [x, z] = placeOf(q, 0, s * q.off); return { x, z, y: q.y, a: q.a, hx: q.hx, hz: q.half }; })])), halts: Object.values(M.STATION_AT).map(q => ({ x: q.x, z: q.z, a: q.a, y: q.y })), slides: M.SLIDES.L.map(M.slideLine) });
+const posts = L => ({ queues: L.items.filter(i => i[0] === 'queue').map(([, x, y, z, a, g]) => [g.ride, x, y, z, a]), quays: Object.fromEntries(quays().map(q => [q.id, q.sides.map(s => { const [x, z] = placeOf(q, 0, s * q.off); return { x, z, y: q.y, a: q.a, hx: q.hx, hz: q.half }; })])), halts: Object.values(M.STATION_AT).map(q => ({ x: q.x, z: q.z, a: q.a, y: q.y })), slides: M.SLIDES.L.map(M.slideLine), ...placesOf(L) });
 export const JOBS = {
     *start({ state }) { if (state) restore(state); return { value: true }; },
     // Everything the page needs to know: boxes, bodies, small rides, floors, lights, the ground as the layout left it.

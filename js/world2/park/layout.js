@@ -3,6 +3,7 @@
 //   trees  [x, y, z, form, size, turn, tint] * n    leaves.js
 //   spins  [x, y, z, kind, phase]    small rides that turn (motion.js)
 // A place is taken once: `clear` knows paths, roads, rails, water, low track, columns, houses and everything put before.
+import { SNAPS } from './snaps.js';
 import { CASTLE, HEART, TAU, BOX, REGION, inRing, toRing, clamp, mix, PATHS, LINES, PLAZAS, PLAZA, SITES, SITE, offSite, PARKING, STATIONS, off, offWater, landAt, along, near, halfOf, LAKES, POOL, GARDEN, FAIRY, SPEED, WATER, WEST, FUTURE } from './plan.js';
 import { land, groundAt, G } from './land.js';
 import { tracks } from './tracks.js';
@@ -116,6 +117,9 @@ export function layout() {
     // A thick belt of trees where two lands meet, so that one theme is in view at a time; only what is high shows over it.
     for (let j = 0; BOX[1] + j * 5 < BOX[3]; j++) for (let i = 0; BOX[0] + i * 5 < BOX[2]; i++) { const x = BOX[0] + (i + 0.2 + 0.6 * hash(i, j, 15)) * 5, z = BOX[1] + (j + 0.2 + 0.6 * hash(i, j, 16)) * 5, L = landAt(x, z); if ([[7, 0], [-7, 0], [0, 7], [0, -7]].every(([u, v]) => landAt(x + u, z + v) === L) || !inRing(REGION, x, z)) continue; const n = trees.length; plant(x, z, L, 1.4); if (trees.length > n) trees.at(-1)[4] *= 1.12; }
     for (let j = 0; BOX[1] + j * STEP < BOX[3]; j++) for (let i = 0; BOX[0] + i * STEP < BOX[2]; i++) { const x = BOX[0] + (i + 0.15 + 0.7 * hash(i, j, 11)) * STEP, z = BOX[1] + (j + 0.15 + 0.7 * hash(i, j, 12)) * STEP; if (inRing(REGION, x, z) && hash(i, j, 13) < 0.86) plant(x, z, landAt(x, z), 1.9); }
+    // Stage D: a game of each kind near the gate too, in stalls that stand there anyway; the photo spots. Nothing else moves for them.
+    for (const [x, z, sign] of [[-73.9, 1493.7, 'duck'], [-149.9, 1491.4, 'darts']]) { let best = null, d = 6; for (const i of items) if (i[0] === 'stall' && hyp(i[1] - x, i[3] - z) < d) { d = hyp(i[1] - x, i[3] - z); best = i; } if (best) best[5] = { ...best[5], sign }; }
+    SNAPS.forEach(([, x, z, a], i) => items.push(['snap', x, groundAt(x, z), z, a, { land: landAt(x, z), i }]));
     kept = { H: land.H, items, spins, trees, arches, taken }; return kept;
 }
 // Where the floors stand over the ground (decks.js): the pads of what the layout put. Platforms, stairs and bridges: machines.js.
