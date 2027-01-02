@@ -219,8 +219,11 @@ export function installPark({ THREE: T, CANNON: C, scene, physicsWorld, profile 
         for (const id of ['wm-chips', 'wm-panel']) { const el = document.getElementById(id); if (el) watch.observe(el, { childList: true, subtree: true, characterData: true }); }
     }
     const noise = noiseMaker({ sound, play, crowd, kit: () => kit, view: () => view, carts: CARTS, hour: () => game ? game.timeOfDay : 12, phase: () => rides?.phase || 'foot' });
+    // At the counter of a game the stall is all one sees: the cities and coasts far behind it are not drawn. They are a fourth of a phone's frame.
+    const AFAR = ['W2 resort', 'W2 west', 'W2 coast', 'W2 bay']; let unseen = null;
+    function wall(on) { if (on === !!unseen) return; if (on) { unseen = scene.children.filter(o => o.visible && AFAR.includes(o.name)); for (const o of unseen) o.visible = false; } else { for (const o of unseen) o.visible = true; unseen = null; } }
     function dispose() {
-        if (rides?.on?.post.from === from) rides.abort(true); play?.close(); easing.length = 0; gen++; waiting.clear(); slow = []; current = null; stop(); if (jobs) import('./jobs.js').then(m => { if (state === 'idle') m.forgetPark(false); });
+        if (rides?.on?.post.from === from) rides.abort(true); play?.close(); wall(false); easing.length = 0; gen++; waiting.clear(); slow = []; current = null; stop(); if (jobs) import('./jobs.js').then(m => { if (state === 'idle') m.forgetPark(false); });
         if (kit) { scene.remove(kit.group); kit.arena?.dispose(); kit.show?.dispose(); for (const t of kit.textures) t.dispose(); if (kit.mats) for (const k in kit.mats) if (kit.mats[k].isMaterial) kit.mats[k].dispose(); dropSolids(); kit = null; } sound.dispose(); shadeDirty = true;
         if (state !== 'idle') stats.disposals++; state = 'idle'; stats.ready = false; stats.pending = stats.triangles = stats.vertices = 0;
     }
@@ -236,7 +239,7 @@ export function installPark({ THREE: T, CANNON: C, scene, physicsWorld, profile 
     // Before a frame is drawn, with the final camera. Nothing is listed anew while neither the camera nor what is loaded moves.
     function attach(r, camera) {
         renderer = r; view = camera; if (!kit?.open || !kit.compiled) return; camera.updateMatrixWorld(); const t0 = performance.now(), m = camera.matrixWorld.elements, p = camera.projectionMatrix.elements; let same = !kit.dirty; for (let i = 0; i < 16; i++) { if (before[i] !== Math.fround(m[i]) || before[16 + i] !== Math.fround(p[i])) same = false; before[i] = m[i]; before[16 + i] = p[i]; }
-        hidden = rides?.on?.post.from === from ? rides.hides() : -1; { const to = rides?.on?.post.from === from ? SEATED : 1; if (plain !== to) { plain = Math.abs(to - plain) < 0.021 ? to : plain + Math.sign(to - plain) * 0.02; same = false; } } if (kit.group.visible === !!play?.now?.inside) kit.group.visible = !play?.now?.inside; kit.mats.shared.uHidden.value = hidden; kit.mats.shared.uPixels.value = p[5] * r.domElement.height / 2; if (!same) { frustum(camera); lists(camera.position); kit.dirty = false; } cars(camera.position); shades();
+        hidden = rides?.on?.post.from === from ? rides.hides() : -1; { const to = rides?.on?.post.from === from ? SEATED : 1; if (plain !== to) { plain = Math.abs(to - plain) < 0.021 ? to : plain + Math.sign(to - plain) * 0.02; same = false; } } if (kit.group.visible === !!play?.now?.inside) kit.group.visible = !play?.now?.inside; wall(!!play?.now?.walled && play.step !== 'in'); kit.mats.shared.uHidden.value = hidden; kit.mats.shared.uPixels.value = p[5] * r.domElement.height / 2; if (!same) { frustum(camera); lists(camera.position); kit.dirty = false; } cars(camera.position); shades();
         const S = kit.show, e = camera.position, far = hyp(e.x - LAKES[0].x, e.z - LAKES[0].z); S.spray.visible = far < (low ? 180 : 700); S.mirror.visible = kit.mats.shared.uNight.value > 0.04 && (low ? LAKES : S.lakes).some(l => hyp(e.x - l.x, e.z - l.z) < l.rx + (low ? 60 : 120)); stats.triangles = stats.solid + stats.leaves + stats.movers; stats.listMs = performance.now() - t0;
     }
     return {
